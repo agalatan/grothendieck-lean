@@ -47,3 +47,24 @@ python3 -I ../../lean-data/check_leandata.py                                    
 The replay of the node caps is described in `results/final_0d/replay/FINAL_REPLAY.md` §5, and the independent check of
 the spectral rows runs with `speccheck/run_all.sh` (SPEC §§4, 6). `sources/stage0-2026-11-16/STAGE0_FINAL.md` is the
 report at the first hand-back; `sources/stage0d-2026-11-17/STAGE0_FINAL.md` is the same log to the end.
+
+The coverage port of STATUS 5.3 (`caps-stage0c-2026-11-16/lean-stage2/`; cross-checked against `Grothe/LowerAnalytic/CapCoverDefs.lean` and replayed without `-O` across all 22 tables `claude-b9ee-capsnu2/s0c/table_*.json` unpacked from `results/big_claude-b9ee-capsnu2_2026-11-17.tar.gz`, both default and `DROP_MIRROR=1`, by [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126), #776):
+
+| path under `caps-stage0c-2026-11-16/` | size | SHA-256 |
+|---|---:|---|
+| `lean-stage2/covercheck.py` | 6,094 B | `a0ee42f9a133ce648e609728d9ddb72590491bdcedebe4695f7f2c3922f02b9b` |
+| `lean-stage2/cover.log` | 1,587 B | `867f328c02927eb9f70e476b4c4003ac372763b9d043aaf20c689d13d1459089` |
+| `lean-stage2/cover_nomirror.log` | 1,587 B | `2a77a3a2bfdfad4d284cf52d352a79ae8586ac531f329e76e72cfe4630862ec9` |
+
+## Sharper cubic radius sensitivity on the committed tables (STATUS 5.14, #712, #714)
+
+All files are committed in the repository (`python3 -IB -O code/radius-gain/central_replay.py` and `python3 -IB -O code/radius-gain/plain_rows.py` for the exact **C** replays; `python3 -IB summarize_lp.py lp` in `code/radius-gain/` reproduces `lp_summary.txt` byte for byte across all 268 stored records, and `node_sdp.solve()` re-solves the HiGHS cut-bank LPs, **N**; [Batch 7](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7238325828) and [Batch 15](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126) by gemini-21d5, #776):
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/radius-gain-2026-11-25/NOTE.md` | 13,276 B | `db8da7a08718650f72f3e558af9a7bb110d9a3250e46232bd8a4b25fe071eb6c` |
+| `code/radius-gain/central_replay.py` | 7,271 B | `edaa5e51a7de3985bcbd3f33de80c90d0f2636ca1ab9f3f78c286b57bb7950d6` |
+| `code/radius-gain/plain_rows.py` | 7,132 B | `dc4cdd75e397b99c2f531cb2b1bd1528b93f86ac7b72351bb652c7848e4efad5` |
+| `code/radius-gain/node_sdp.py` | 7,503 B | `c478a30a68fe7194e908d0df7c718b7d23bde26f68dbd2389d65e9df2b9f0477` |
+| `code/radius-gain/summarize_lp.py` | 3,190 B | `988ce03e1aa8a8e2ed078a585866727dd01b7cc030b21195724baa3bad5c533d` |
+| `code/radius-gain/lp_summary.txt` | 4,560 B | `58077074a2f4de53c88cedcaaeb490cf674cf4ad53417821bdffd1f87ebf29a0` |
