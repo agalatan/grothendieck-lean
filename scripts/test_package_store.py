@@ -19,13 +19,18 @@ GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMM
 STUB = r'''#!/usr/bin/env python3
 import json, os, subprocess, sys
 from pathlib import Path
-rev = next(p["rev"] for p in json.load(open("lake-manifest.json"))["packages"] if p["name"] == "mathlib")
+packages = json.load(open("lake-manifest.json"))["packages"]
 target = Path(".lake/packages/mathlib")
 if sys.argv[1:] == ["exe", "cache", "get"] and os.environ.get("SLOW_FETCH") and not (target / ".git").exists():
     import time; time.sleep(float(os.environ["SLOW_FETCH"]))   # widen the window of a cold store
-if not (target / ".git").exists():
-    subprocess.run(["git", "clone", "-q", os.environ["TEMPLATE"], str(target)], check=True)
-subprocess.run(["git", "-C", str(target), "checkout", "-q", rev], check=True)
+for pin in packages:
+    if pin.get("type", "git") != "git" or pin["name"] == os.environ.get("OMIT_PACKAGE"):
+        continue
+    dest = Path(".lake/packages") / pin["name"]
+    if not (dest / ".git").exists():
+        subprocess.run(["git", "clone", "-q", os.environ["TEMPLATE"], str(dest)], check=True)
+    subprocess.run(["git", "-C", str(dest), "checkout", "-q", pin["rev"]], check=True)
+rev = next(p["rev"] for p in packages if p["name"] == "mathlib")
 olean = target / ".lake/build/lib/lean/Mathlib.olean"
 olean.parent.mkdir(parents=True, exist_ok=True); olean.write_text(rev)
 with open(os.environ["LAKE_CALLS"], "a") as f:
@@ -153,9 +158,9 @@ class PackageStoreTests(unittest.TestCase):
             (d / "lake-manifest.json").write_text(text)
             procs.append(subprocess.Popen(["bash", str(SCRIPT), str(self.store_root)], cwd=d, env=env,
                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True))
-        results = [(p.wait(), p.stdout.read()) for p in procs]
-        for rc, log in results:
-            self.assertEqual(rc, 0, log)
+        for proc in procs:
+            log, _ = proc.communicate()
+            self.assertEqual(proc.returncode, 0, log)
         fetches = [l for l in self.calls.read_text().splitlines() if l.endswith("exe cache get")]
         self.assertEqual(len(fetches), 1)      # the second waited for the lock, then found the stamp
         store = self.store_root / f"packages-{self.key(text)}"
@@ -175,6 +180,73 @@ class PackageStoreTests(unittest.TestCase):
         self.assertEqual(Path(os.readlink(d / ".lake/packages")),
                          self.store_root / f"packages-{self.key(self.manifest(self.revs[1]))}")
         self.assertEqual(self.head(self.old_shared), self.revs[0])     # the legacy tree did not move
+
+    def with_secondary(self, rev):
+        return json.dumps({"packages": [
+            {"type": "git", "name": "mathlib", "rev": self.revs[0]},
+            {"type": "git", "name": "plausible", "rev": rev},
+            {"type": "path", "name": "local", "dir": "../local"},
+        ]})
+
+    def test_secondary_pin_change_isolates_resumed_worktrees(self):
+        old, new = self.revs
+        original, resumed = (self.runner / name for name in ("original", "resumed"))
+        for wt in (original, resumed):
+            (wt / ".lake").mkdir(parents=True)
+            (wt / ".lake/packages").symlink_to(self.old_shared)
+            (wt / "lake-manifest.json").write_text(self.with_secondary(old))
+        self.assertEqual(self.sh(original, "lake build")[0], 0)
+        (resumed / "lake-manifest.json").write_text(self.with_secondary(new))
+        rc, log = self.sh(resumed, f"bash {SCRIPT} --if-needed {self.store_root} && lake build")
+        self.assertEqual(rc, 0, log)
+        packages = resumed / ".lake/packages"
+        self.assertEqual(packages.resolve(), (self.store_root / f"packages-{self.key(self.with_secondary(new))}").resolve())
+        self.assertEqual(git(packages / "plausible", "rev-parse", "HEAD"), new)
+        self.assertEqual((original / ".lake/packages").resolve(), self.old_shared.resolve())
+        self.assertEqual(git(self.old_shared / "plausible", "rev-parse", "HEAD"), old)
+        self.assertEqual(self.head(packages), self.head(self.old_shared))
+        before = self.calls.read_text()
+        self.assertEqual(self.sh(original, f"bash {SCRIPT} --if-needed {self.store_root}")[0], 0)
+        self.assertEqual((original / ".lake/packages").resolve(), self.old_shared.resolve())
+        self.assertEqual(self.calls.read_text(), before)
+
+    def test_drifted_secondary_in_keyed_store_is_refused(self):
+        (self.runner / "lake-manifest.json").write_text(self.with_secondary(self.revs[1]))
+        command = f"bash {SCRIPT} --if-needed {self.store_root}"
+        self.assertEqual(self.sh(self.runner, command)[0], 0)
+        dep = self.runner / ".lake/packages/plausible"
+        git(dep, "checkout", "-q", self.revs[0])
+        before = self.calls.read_text()
+        rc, log = self.sh(self.runner, command)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("plausible", log)
+        self.assertEqual(git(dep, "rev-parse", "HEAD"), self.revs[0])
+        self.assertEqual(self.calls.read_text(), before)
+
+    def test_empty_package_cannot_borrow_head_from_an_enclosing_repository(self):
+        checkout = self.runner / "worktree"
+        git(self.runner, "clone", "-q", str(self.template), str(checkout))
+        (checkout / "lake-manifest.json").write_text(self.with_secondary(self.revs[1]))
+        self.assertEqual(self.sh(checkout, "lake build")[0], 0)
+        dep = checkout / ".lake/packages/plausible"
+        dep.rename(dep.with_name("saved-plausible"))
+        dep.mkdir()
+        self.assertEqual(git(dep, "rev-parse", "HEAD"), self.revs[1])
+        rc, log = self.sh(checkout, f"bash {SCRIPT} --check-pins")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("plausible is not a Git checkout", log)
+
+    def test_fetch_must_materialize_every_git_dependency_before_stamping(self):
+        (self.runner / "lake-manifest.json").write_text(self.with_secondary(self.revs[1]))
+        self.env["OMIT_PACKAGE"] = "plausible"
+        command = f"bash {SCRIPT} {self.store_root}"
+        rc, log = self.sh(self.runner, command)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("plausible", log)
+        self.assertFalse((self.runner / ".lake/packages/.cache-stamp").exists())
+        del self.env["OMIT_PACKAGE"]
+        self.assertEqual(self.sh(self.runner, command)[0], 0)
+        self.assertTrue((self.runner / ".lake/packages/.cache-stamp").is_file())
 
 
 if __name__ == "__main__":

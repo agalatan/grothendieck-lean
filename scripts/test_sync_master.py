@@ -4,6 +4,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 
@@ -17,6 +18,7 @@ APPROVED = {"context": "Independent review", "state": "success",
 # Run the real report and its jq filters. Repository state and API reads are local fixtures.
 MOCKS = r"""
 git() {
+    if [[ "$1 $2" == 'rev-parse --show-toplevel' && -n "${PACKAGES_TOP:-}" ]]; then echo "$PACKAGES_TOP"; return 0; fi
     if [[ "$1" == -C ]]; then shift 2; fi
     case "$1" in
         fetch|config|worktree) return 0 ;;
@@ -55,7 +57,7 @@ source "$1"
 
 
 def audit(*, status="completed", conclusion="success", run_tip=TIP, pr_tip=TIP,
-          review=APPROVED, labels=(), hours=0, frozen=False, conflict=False, page_failure=False):
+          review=APPROVED, labels=(), hours=0, frozen=False, conflict=False, page_failure=False, packages_top=""):
     created = datetime.now(timezone.utc) - timedelta(hours=hours)
     run = {"headBranch": BRANCH, "headSha": run_tip, "status": status, "conclusion": conclusion,
            "databaseId": 123, "createdAt": created.strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -66,7 +68,7 @@ def audit(*, status="completed", conclusion="success", run_tip=TIP, pr_tip=TIP,
     result = subprocess.run(
         ["bash", "-c", MOCKS, "bash", str(SCRIPT)],
         env={**os.environ, "AGENT_ID": "codex-abcd", "TIP": TIP, "PR_TIP": pr_tip, "BRANCH": BRANCH,
-             "CONFLICT": str(int(conflict)), "PAGE_FAILURE": str(int(page_failure)),
+             "PACKAGES_TOP": str(packages_top), "CONFLICT": str(int(conflict)), "PAGE_FAILURE": str(int(page_failure)),
              "RUNS": json.dumps([run] if run_tip else []), "PRS": json.dumps([pr]), "REVIEWS": reviews, "FROZEN": "1" if frozen else "0"},
         capture_output=True, text=True, timeout=10, check=True,
     )
@@ -74,6 +76,25 @@ def audit(*, status="completed", conclusion="success", run_tip=TIP, pr_tip=TIP,
 
 
 class BranchAuditTests(unittest.TestCase):
+    def test_sync_warns_when_a_secondary_pin_is_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            top = Path(directory)
+            mathlib = top / ".lake/packages/mathlib"
+            mathlib.mkdir(parents=True)
+            subprocess.run(["git", "init", "-q", str(mathlib)], check=True)
+            subprocess.run(["git", "-C", str(mathlib), "-c", "user.name=test", "-c", "user.email=test@localhost",
+                            "commit", "-qm", "fixture", "--allow-empty"], check=True)
+            rev = subprocess.check_output(["git", "-C", str(mathlib), "rev-parse", "HEAD"], text=True).strip()
+            manifest = {"packages": [{"type": "git", "name": name, "rev": rev}
+                                     for name in ("mathlib", "plausible")]}
+            (top / "lake-manifest.json").write_text(json.dumps(manifest))
+            output = audit(packages_top=top)
+            self.assertIn("plausible is missing", output)
+            self.assertIn("package_store.sh --if-needed", output)
+            self.assertFalse((top / ".lake/packages/plausible").exists())
+            subprocess.run(["git", "clone", "-q", str(mathlib), str(mathlib.parent / "plausible")], check=True)
+            self.assertNotIn("package_store.sh --if-needed", audit(packages_top=top))
+
     def test_only_green_current_head_with_independent_review_can_land(self):
         self.assertIn("/land codex-abcd", audit(labels=["has spaces"]))
         for changes, expected in [
