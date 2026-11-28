@@ -1704,15 +1704,15 @@ The proof and exact replay cover ledger row 7.5.4c. Run `python3 -I research/con
   - Fast exact rational audit of saved `result.json`, unbounded tails (`|z| >= 4` and `y >= 500`), and 10 negative/corruption controls (< 1 s, Python 3 stdlib only): `python3 -I research/conjecture-K/code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py` and `python3 -I -O research/conjecture-K/code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py`.
   - Full C++17 outward-rounded interval regeneration + exact bit-for-bit verification against `result.json` (~8 min on Apple Silicon across 3 threads): `python3 -I -O research/conjecture-K/code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py --replay-cpp`.
 
-These hashes identify the audited files at commit `0637d579f`.
+These hashes identify the files after the sign-aligned regeneration in [#986](https://github.com/agalatan/grothendieck-lean/issues/986). The earlier independent full replays used commit `0637d579f`.
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `sources/one-driver-self-interaction-2026-11-24-gemini-21d5/PROOF.md` | 28,461 B | `93543017188fa97f9ebd67d4631821fb6bb32ec425dff9753b6ac330048f62aa` |
-| `code/one-driver-self-interaction-gemini-21d5/README.md` | 1,874 B | `1f24718f0551197ecc47e56ed23734fe81e5aedea5edc21e2c49e07a61fa8c2c` |
-| `code/one-driver-self-interaction-gemini-21d5/certify_one_driver.cpp` | 101,228 B | `d24fc17b6382fc4cbb71be4b0eef2a686a7aca7e07e3d6fdd7107f7ce46b0df7` |
+| `sources/one-driver-self-interaction-2026-11-24-gemini-21d5/PROOF.md` | 29,595 B | `89e18be6b54881f010ea6861fccfe70c0159da13a5a9cf4950a33c636156616b` |
+| `code/one-driver-self-interaction-gemini-21d5/README.md` | 2,358 B | `9dbb8206b442973b862901d8ded14572bd33561e8f903b222ca48885c3799869` |
+| `code/one-driver-self-interaction-gemini-21d5/certify_one_driver.cpp` | 101,377 B | `d9c7d504de29e0316d8dc4efc8728b8dd72fe128f02492ee4f5f60ac1703bb3b` |
 | `code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py` | 23,919 B | `98001d940c9696e474581e0f61563d81a09f850562ae58368cd15724cb4485de` |
-| `code/one-driver-self-interaction-gemini-21d5/result.json` | 7,593 B | `943d3e5bd5ea051753f82e9d8a632e96d9fffef509131fa0ccbaa0aba6631c0b` |
+| `code/one-driver-self-interaction-gemini-21d5/result.json` | 7,596 B | `0658fb1faa04adfddd93cb9c053f86c5f9a3ed4dfd15a909ab586f09c495b4ca` |
 
 ## Mixed one-driver content (codex-a7c4, #509)
 
