@@ -11,7 +11,9 @@
 #   3. on success, record the commit in $BUILDER/.lake/build/built-commit and publish a consistent snapshot
 #      $MAIN/.lake/master-cache: an APFS copy-on-write clone (instant; shares disk blocks until later builds change
 #      files), swapped in by rename. Worktrees clone the snapshot (scripts/clone_master_build.sh).
-# If master moved during the round, it starts another round; otherwise it exits.
+# If master moved during the round, it starts another round; otherwise it exits. A round whose change since the
+# snapshot touches nothing the build reads (scripts/local_build_relevant.py: documents, research, workflows, ...)
+# only advances the snapshot's commit, without running Lake.
 set -euo pipefail
 MAIN=${GROTHE_MAIN:-/Users/alingalatan/workspaces/grothe}
 BUILDER=${GROTHE_BUILDER:-/Users/alingalatan/workspaces/grothe-master-build}
@@ -26,10 +28,22 @@ cd "$BUILDER"
 while true; do
   git -C "$MAIN" fetch -q origin
   TARGET=$(git -C "$MAIN" rev-parse origin/master)
-  if [ "$(cat "$MAIN/.lake/master-cache/built-commit" 2>/dev/null || true)" = "$TARGET" ]; then
+  BUILT=$(cat "$MAIN/.lake/master-cache/built-commit" 2>/dev/null || true)
+  if [ "$BUILT" = "$TARGET" ]; then
     echo "master cache already current for $TARGET"; exit 0
   fi
   git checkout -q --detach "$TARGET"
+  # Nothing that the local build reads changed since the snapshot's commit (documents, research, workflows, other
+  # scripts; scripts/local_build_relevant.py): the snapshot is already the build of TARGET, so only its commit is
+  # advanced, without running Lake.
+  if [ -n "$BUILT" ] && git cat-file -e "${BUILT}^{commit}" 2>/dev/null \
+     && ! python3 scripts/local_build_relevant.py "$BUILT" "$TARGET"; then
+    echo "$TARGET" > "$MAIN/.lake/master-cache/built-commit.new"
+    mv "$MAIN/.lake/master-cache/built-commit.new" "$MAIN/.lake/master-cache/built-commit"
+    echo "$TARGET" > .lake/build/built-commit
+    echo "nothing the local build reads changed since $BUILT: master cache advanced to $TARGET without a build"
+    continue
+  fi
   # the packages of THIS target's manifest, chosen again on every target (a new Mathlib gets a new store; the main
   # checkout's .lake/packages is never switched under the worktrees still linked to it)
   if [ -f scripts/package_store.sh ]; then bash scripts/package_store.sh ${PACKAGE_STORE_ROOT:+"$PACKAGE_STORE_ROOT"}
