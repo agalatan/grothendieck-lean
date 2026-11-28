@@ -40,7 +40,7 @@ class ScopeTest(unittest.TestCase):
         route.git("config", "user.email", "router@example.invalid")
         route.git("config", "commit.gpgsign", "false")
         route.git("config", "core.hooksPath", "/dev/null")
-        self.master = self.commit("Grothe/Upper/Gate.lean", "old")
+        self.master = self.commit("GrotheCapsKernel/Gate.lean", "old")
         route.git("update-ref", MASTER, self.master)
 
     def commit(self, name, value):
@@ -52,7 +52,7 @@ class ScopeTest(unittest.TestCase):
         return route.git("rev-parse", "HEAD")
 
     def freeze(self):
-        self.base = self.commit("Grothe/Upper/Gate.lean", "staged")
+        self.base = self.commit("GrotheCapsKernel/Gate.lean", "staged")
         route.git("update-ref", STAGING, self.base)
         return self.base
 
@@ -159,7 +159,7 @@ class ScopeTest(unittest.TestCase):
 
     def test_new_proof_and_revert_of_staged_change_both_build(self):
         self.freeze()
-        self.commit("Grothe/Upper/Gate.lean", "old")
+        self.commit("GrotheCapsKernel/Gate.lean", "old")
         self.assertEqual(self.scope(), (True, True))
         self.commit("Grothe/New.lean", "another proof")
         self.assertEqual(self.scope(), (True, True))
@@ -171,7 +171,7 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(self.scope(), (False, False))
 
     def test_moving_lean_file_out_of_scope_is_a_heavy_deletion(self):
-        route.git("mv", "Grothe/Upper/Gate.lean", "doc.md")
+        route.git("mv", "GrotheCapsKernel/Gate.lean", "doc.md")
         route.git("commit", "-qm", "move out of proof tree")
         self.assertEqual(self.scope(), (True, True))
 

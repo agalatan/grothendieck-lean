@@ -4,11 +4,9 @@
 # It ends with an audit of your remote branches (set AGENT_ID=<your id>; without it, every agent's): every branch you
 # pushed, its check (red, green, running for hours), conflicts with master, its pull request (open, RFC/WIP, reviewed,
 # green but not landed), branches already in master; each with an ACTION line. Deal with every ACTION line about your branches.
-#   --build   afterwards, start the local master build job (scripts/master_build_job.sh: background, niced,
-#             incremental, in its own worktree) unless it is running or the cache is current. It publishes the
-#             snapshot .lake/master-cache that new worktrees clone (AGENTS.md §5). One job at a time (pid in
-#             $MAIN/.lake/master-build.pid, log in $MAIN/.lake/master-build.log).
 #   --status  only report the local build cache: which master commit it holds, and whether a build is running.
+# The local master build is started only by the user, with scripts/local_master_build.sh (AGENTS.md §5); --build,
+# which used to start it, now refuses.
 # During a freeze of master (a branch `staging` exists on GitHub, docs/FULL_BUILD_BATCH.md): it also fast-forwards
 # the local `staging`, says so in a banner, and audits your branches against origin/staging instead of origin/master:
 # base new work on origin/staging, merge origin/staging into your branches, target pull requests at staging.
@@ -19,13 +17,6 @@ PIDF="$MAIN/.lake/master-build.pid"
 LOG="$MAIN/.lake/master-build.log"
 
 running() { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; }
-
-start_build() {
-  # run a private copy: syncs may change scripts/master_build_job.sh while bash is still reading it
-  cp "$MAIN/scripts/master_build_job.sh" "$MAIN/.lake/master-build-job.sh"
-  (cd "$MAIN" && bash -c 'set -m; nohup nice -n 15 bash .lake/master-build-job.sh > .lake/master-build.log 2>&1 & echo $! > .lake/master-build.pid')
-  echo "started the master build job (pgid $(cat "$PIDF")); log $LOG"
-}
 
 status() {
   local head built
@@ -53,13 +44,27 @@ freeze_banner() {
   [ "$BASE" = staging ] || return 0
   echo
   echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
-  echo "!! MASTER IS FROZEN for a full build (docs/FULL_BUILD_BATCH.md on the batch branch; announcement on issue #225)."
+  echo "!! MASTER IS FROZEN for a full build (docs/FULL_BUILD_BATCH.md; announcement on issue #225)."
   echo "!! Until the freeze ends, use STAGING instead of master everywhere:"
   echo "!!   - base new worktrees on origin/staging; merge origin/staging (not origin/master) into your branches;"
   echo "!!   - pull requests target staging: gh pr create --base staging, or gh pr edit <n> --base staging;"
   echo "!!   - /land does not work for staging: when your PR is approved at its head and green, ask claude-b9ee on the"
   echo "!!     PR to merge it into staging with scripts/push_staging_merge.sh. Do not land anything on master."
   echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+}
+
+# Packages of the worktree it runs in: after a merge that changed lake-manifest.json, .lake/packages may still point at
+# a tree at the old Mathlib that other worktrees share; say so before any lake command moves it (AGENTS.md §5).
+packages_check() {
+  local top rev want
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || return 0
+  [ "$top" != "$MAIN" ] && [ -f "$top/lake-manifest.json" ] && [ -e "$top/.lake/packages/mathlib" ] || return 0
+  rev=$(git -C "$top/.lake/packages/mathlib" rev-parse HEAD 2>/dev/null || true)
+  want=$(python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print(next((p["rev"] for p in m.get("packages", []) if p.get("name") == "mathlib"), ""))' "$top/lake-manifest.json" 2>/dev/null || true)
+  if [ -n "$want" ] && [ -n "$rev" ] && [ "$rev" != "$want" ]; then
+    echo "ACTION: $top: .lake/packages has Mathlib ${rev:0:12}, its lake-manifest.json pins ${want:0:12}. Before any lake"
+    echo "        command run: (cd $top && scripts/package_store.sh --if-needed)"
+  fi
 }
 
 # The agent whose branches the audit shows: AGENT_ID (e.g. AGENT_ID=claude-b9ee); empty = every agent.
@@ -249,13 +254,9 @@ if [ "$BASE" = staging ]; then
 fi
 freeze_banner
 if [ "${1:-}" = "--build" ]; then
-  if running; then
-    echo "master build job already running (pgid $(cat "$PIDF")); log $LOG"
-  elif [ "$(cat "$MAIN/.lake/master-cache/built-commit" 2>/dev/null || true)" = "$(git -C "$MAIN" rev-parse origin/master)" ]; then
-    echo "local build cache already current"
-  else
-    start_build
-  fi
+  echo "sync_master.sh --build no longer starts a build: only the user builds master locally" \
+       "(scripts/local_master_build.sh, AGENTS.md §5). Synced; nothing built." >&2
 fi
+packages_check
 audit
 freeze_banner

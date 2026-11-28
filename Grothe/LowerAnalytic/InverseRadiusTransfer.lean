@@ -42,18 +42,17 @@ theorem cubic_energy_le_inverse_radius_deficit {n : ℕ} {f g z : L2G n}
   rw [show h+k=f from hOf_add_kOf ..] at ha
   rw [show h-k=g from hOf_sub_kOf ..] at hs
   have hnorm := ((Lp.memLp z).integrable (by norm_num)).norm
-  have hp := integral_mono_ae ((integrable_hre k q).const_mul (2*C))
-    (hI.add (((hnorm.const_mul (1+b^2)).sub ((integrable_hre h z).const_mul (2*b))).const_mul (C^2))) (by
-      filter_upwards [ha,hs,hf',hg',hz] with x ha hs hf hg hz
-      have hpar := parallelogram_law_with_norm ℂ (h x) (k x)
-      simp only [Pi.add_apply,Pi.sub_apply] at ha hs
-      rw [← ha,← hs,hf,hg] at hpar
-      exact phase_radius_young _ _ _ _ hC.le hb hz (by linarith only [hpar]))
-  change (∫ x, 2*C*hre (k x) (q x) ∂μ) ≤
-    ∫ x, ‖q x‖^2/‖z x‖ + C^2*((1+b^2)*‖z x‖-2*b*hre (h x) (z x)) ∂μ at hp
   have hIq : Integrable (fun x => ‖q x‖^2/‖z x‖) μ := hI
   have hIg : Integrable (fun x => C^2*((1+b^2)*‖z x‖-2*b*hre (h x) (z x))) μ :=
     ((hnorm.const_mul (1+b^2)).sub ((integrable_hre h z).const_mul (2*b))).const_mul _
+  have hp : (∫ x, 2*C*hre (k x) (q x) ∂μ) ≤
+      ∫ x, ‖q x‖^2/‖z x‖ + C^2*((1+b^2)*‖z x‖-2*b*hre (h x) (z x)) ∂μ := by
+    refine integral_mono_ae ((integrable_hre k q).const_mul (2*C)) (hIq.add hIg) ?_
+    filter_upwards [ha,hs,hf',hg',hz] with x ha hs hf hg hz
+    have hpar := parallelogram_law_with_norm ℂ (h x) (k x)
+    simp only [Pi.add_apply,Pi.sub_apply] at ha hs
+    rw [← ha,← hs,hf,hg] at hpar
+    exact phase_radius_young _ _ _ _ hC.le hb hz (by linarith only [hpar])
   rw [integral_const_mul, integral_add hIq hIg, integral_const_mul,
     integral_sub (hnorm.const_mul (1+b^2)) ((integrable_hre h z).const_mul (2*b)),
     integral_const_mul, integral_const_mul, ← re_inner_eq_integral, ← re_inner_eq_integral] at hp
