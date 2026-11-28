@@ -279,7 +279,8 @@ def trial(row):
     return [arb(i) / 10**8 for i in X], ball(data["e1"]), ball(data["eta"])
 
 
-def finish(row, sigma, tau, x, eps, eta, values):
+def defender_bounds(row, tau, x, eps, eta, values):
+    """Enclose the complex defender infimum at a fixed real attack and defender trial."""
     remainder = run_path(str(HERE / "remainder.py"))["remainder"]
     r3, rg, tail2 = remainder(row, x, tau)
     # The moments and both integrals use pi times the Gaussian expectation.
@@ -293,12 +294,17 @@ def finish(row, sigma, tau, x, eps, eta, values):
         tau * row.sqrtpi * lower_axis
     )
     price = sum(i * i for i in x[5:]) / eps - sum(i * i for i in x[:5]) / eta
-    objective = (price + values["linear"] + values["quadratic"]).lower() - r3.upper()
-    objective -= linear_tail + quadratic_tail
+    objective = price + values["linear"] + values["quadratic"]
+    error = r3.upper() + linear_tail + quadratic_tail
     grad1 = abs(values["def1"] + 2 * x[5] / eps).upper() + grad_tail
     grad2 = abs(values["def2"] + 2 * x[6] / eps).upper() + grad_tail
     norm = (grad1 * grad1 + grad2 * grad2).sqrt() + rg.upper()
-    gain = objective - eps * norm * norm / 4
+    lower = objective.lower() - error - eps * norm * norm / 4
+    upper = objective.upper() + error
+    return lower, upper, r3, rg, norm
+
+
+def check_witness(sigma, gain, r3, rg, norm):
     require(r3 < arb("2.68e-8") and rg < arb(".0001"), "Taylor remainder controls")
     require(gain > arb("6.13e-7"), f"uncertified attacker gain: {gain}")
     require(arb("6.13e-7") > arb(".3533") * arb("1.735e-6"), "share comparison")
@@ -367,16 +373,14 @@ def projection_control(row, x, sigma):
     )
 
 
-def main():
-    ctx.prec = 96
-    row = SC["Row"]()
+def trial_bounds(row, x, eps, eta):
+    """Evaluate the same trial at the archived and full row scales."""
     sigma = ball(SC["S_GATE"])
     tau = sigma * (arb(99) / 100).sqrt()
     require(
         ball(row.scale) * 5 * 23 / (10 * row.sqrt2) < 2 and ball(row.scale) >= sigma,
         "scale range and real shift enclosure",
     )
-    x, eps, eta = trial(row)
     projection_control(row, x, sigma)
     left = measures(row, x, sigma, tau, True)
     right = measures(row, x, sigma, tau, False)
@@ -387,7 +391,15 @@ def main():
         width = scale * (arb(99) / 100).sqrt()
         values = sums(row, left, right, width, ratio)
         print(values, flush=True)
-        finish(row, scale, width, x, eps, eta, values)
+        yield scale, defender_bounds(row, width, x, eps, eta, values)
+
+
+def main():
+    ctx.prec = 96
+    row = SC["Row"]()
+    x, eps, eta = trial(row)
+    for scale, (lower, _, r3, rg, norm) in trial_bounds(row, x, eps, eta):
+        check_witness(scale, lower, r3, rg, norm)
 
 
 if __name__ == "__main__":
