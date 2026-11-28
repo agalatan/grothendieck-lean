@@ -2,13 +2,13 @@
 r"""Check that the documents quote the bounds that Lean states.
 
 The two bounds are read from the Lean sources: the theorem `main_bounds` in Grothe/MainResult.lean. Each is a
-rounding of an exact value that Lean also states: the upper bound of `Grothe.UpperBivar.bound`
-(Grothe/UpperResult.lean, `IsBound ((10 : ℝ) ^ p / D)`), and the lower endpoint `endpoint_eq` of the certificate
+rounding of an exact value that Lean also states: the upper bound of `Grothe.Upper.bound`
+(Grothe/Upper/Result.lean, `IsBound ((10 : ℝ) ^ p / D)`), and the lower endpoint `endpoint_eq` of the certificate
 whose rounding lemma the proof of `main_bounds` uses (`Grothe.Lower.<Name>.rounded_lt`, in
 Grothe/Lower/Cert/<Name>.lean; the script does not fix the name). The script checks that
 
 * the upper bound of `main_bounds` is the exact upper value rounded up to its number of decimals, and
-  `Grothe.UpperBivar.constant_le` states the same rational;
+  `Grothe.Upper.constant_le` states the same rational;
 * the lower bound of `main_bounds` is the exact lower endpoint rounded strictly downward;
 * every document of QUOTING states the bounds asked of it, in decimal form;
 * docs/CONSTANTS.md also states both rationals as Lean writes them, and both exact values;
@@ -48,12 +48,12 @@ QUOTING = {
     ".claude/skills/lean-grothe/SKILL.md": BOTH,
     # the docstrings of the Lean files that state the theorems
     "Grothe/MainResult.lean": BOTH,
-    "Grothe/UpperResult.lean": ("upper",),
+    "Grothe/Upper/Result.lean": ("upper",),
 }
 # The Lean files that state the theorems and the definitions. In them (code and docstrings alike, whitespace and
 # line breaks ignored) the role checks of `check_lean_file` apply. Grothe/Statement.lean holds no number at all.
-LEAN_STATEMENT_FILES = ["Grothe/Statement.lean", "Grothe/MainResult.lean", "Grothe/UpperResult.lean"]
-UPPER_FILE = "Grothe/UpperResult.lean"
+LEAN_STATEMENT_FILES = ["Grothe/Statement.lean", "Grothe/MainResult.lean", "Grothe/Upper/Result.lean"]
+UPPER_FILE = "Grothe/Upper/Result.lean"
 # the certificate of the lower endpoint: the proof of main_bounds names its rounding lemma
 ROUNDING_LEMMA = re.compile(r"\bGrothe\.Lower\.(\w+)\.rounded_lt\b")
 BOUND_RATIONAL = re.compile(r"(?<![\d.])(14\d{2,})\s*/\s*(10{3,})(?!\d)")
@@ -66,7 +66,7 @@ FRACTION_EQ_DECIMAL = re.compile(
     + r"[`$\s]*=[`$\s]*(?P<dec>1\.40\d+)(?P<ell>…|\.\.\.|\\ldots\b|\\dots\b)"
 )
 # prose/table files where bare ellipsis decimals `1.40…` (outside `## Other numbers` in CONSTANTS.md) name current
-# bounds or one of the fixed literature / single-channel constants below
+# bounds or one of the fixed constants below
 CURRENT_EXPANSION_DOCS = (
     "README.md",
     "docs/CONSTANTS.md",
@@ -74,7 +74,7 @@ CURRENT_EXPANSION_DOCS = (
     "docs/overview.tex",
     ".claude/skills/lean-grothe/SKILL.md",
 )
-# 1/γ† = 1.404575934663742…, Haagerup's 1987 bound 1.40490913…, and the archived single-channel bound 1.40459939536120707492…
+# 1/γ† = 1.404575934663742…, Haagerup's 1987 bound 1.40490913…, and the bound 1.40459939536120707492… of the removed single-channel proof
 KNOWN_OTHER_EXPANSIONS = ("1.404575934663742", "1.40490913", "1.40459939536120707492")
 # the arguments of a claim `IsBound (…)` that starts with a number
 ROLE_CLAIM = re.compile(r"\b(IsBound)\s*\(\s*(?=[(\d])")
@@ -84,10 +84,11 @@ POWER = re.compile(r"(?:\(\s*10\s*:\s*ℝ\s*\)|10)\s*\^\s*(\d+)\s*/\s*(\d+)")
 # documents in which an older bound may not appear at all (elsewhere it may, named as what it is)
 STRICT = ["README.md", ".claude/skills/lean-grothe/SKILL.md"]
 # older bounds of this repository: the lower bounds 1.4018 (a design target), 1.401700322371, 1.40191,
-# 1.4019109461, 1.40191478 and 1.4019156097, and the upper bounds 1.40457588, 1.40455742, 1.40455741,
-# 1.40455641, 1.404556407, 1.404556392 and 1.404554025
-RETIRED = ["1.4018", "1.401700322371", "1.40191", "1.4019109461", "1.40191478", "1.4019156097", "1.40457588",
-           "1.40455742", "1.40455741", "1.40455641", "1.404556407", "1.404556392", "1.404554025"]
+# 1.4019109461, 1.40191478, 1.4019156097, 1.4020221627 and 1.4020238808, and the upper bounds 1.40457588,
+# 1.40455742, 1.40455741, 1.40455641, 1.404556407, 1.404556392 and 1.404554025
+RETIRED = ["1.4018", "1.401700322371", "1.40191", "1.4019109461", "1.40191478", "1.4019156097", "1.4020221627",
+           "1.4020238808", "1.40457588", "1.40455742", "1.40455741", "1.40455641", "1.404556407", "1.404556392",
+           "1.404554025"]
 
 # Each statement is matched whole, from the name to the `:=` of the declaration, in the text without comments: a
 # right-hand side such as `N / D + 1` is not a bound that this script understands, and is refused.
@@ -290,7 +291,7 @@ def check_constants_page(root, lower, upper, exact_upper, exact_lower, problems)
         # A typo in a long denominator can leave the rounded bound unchanged: ask for the full fraction.
         numerator = rf"10\^(?:\{{{power}\}}|{power}(?!\d))"
         if re.search(rf"(?<!\d)(?:{numerator}/{den}(?!\d)|\\frac\{{{numerator}\}}\{{{den}\}})", text) is None:
-            problems.append("docs/CONSTANTS.md: does not state the exact upper bound of Grothe.UpperBivar.bound")
+            problems.append("docs/CONSTANTS.md: does not state the exact upper bound of Grothe.Upper.bound")
     if exact_lower is not None:
         p, q = exact_lower
         if re.search(rf"(?<!\d){p}/{q}(?!\d)", text) is None:
@@ -362,7 +363,7 @@ def check_lean_file(rel, text, lower, upper, exact_upper, exact_lower, problems)
         if m[1] == "IsBound" and power:
             shown = f"IsBound (10 ^ {power[1]} / {power[2]})"
             ok = int(power[2]) != 0 and Fraction(10 ** int(power[1]), int(power[2])) == exact_up
-            what = "the exact upper bound of Grothe.UpperBivar.bound"
+            what = "the exact upper bound of Grothe.Upper.bound"
         elif plain:
             shown = f"IsBound ({plain[1]} / {plain[2]})"
             ok = int(plain[2]) != 0 and Fraction(int(plain[1]), int(plain[2])) == up

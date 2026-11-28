@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate or check Grothe/UpperBivar/ from data/upper-bivar/certificate.json.
+"""Generate or check Grothe/Upper/Bivariate/ from data/upper-bivar/certificate.json.
 
 Agent-ID: gemini-40b2. Refs #793, #879.
 All generated Lean files are byte-for-byte reproducible from data/upper-bivar/certificate.json.
 Acceptance and analytic soundness are independently verified in Lean:
-  - Grothe/UpperBivar/ContourChecks/Channel*.lean (kernel-checked Taylor-Hardy contours)
-  - Grothe/UpperBivar/Head.lean (exact interval head and rational endpoint arithmetic)
-  - Grothe/UpperBivar/Bound.lean (measure-theoretic realization and convex transfer)
+  - Grothe/Upper/Bivariate/ContourChecks/Channel*.lean (kernel-checked Taylor-Hardy contours)
+  - Grothe/Upper/Bivariate/Head.lean (exact interval head and rational endpoint arithmetic)
+  - Grothe/Upper/Bivariate/Bound.lean (measure-theoretic realization and convex transfer)
 """
 import argparse
 from fractions import Fraction
@@ -16,7 +16,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CERT_PATH = ROOT / "data/upper-bivar/certificate.json"
-OUT_DIR = ROOT / "Grothe/UpperBivar"
+OUT_DIR = ROOT / "Grothe/Upper/Bivariate"
 
 SUBARC_CHUNK = 64
 D64 = 1 << 64
@@ -110,7 +110,7 @@ def _tmc_horner(x, cs):
 def _smoothed_subarc_checkpoints(
     c: dict, p_scale: int, chunk_size: int = SUBARC_CHUNK
 ) -> list[tuple[list[int], int, int, int]]:
-    """Exact port of HaagerupKernel.TaylorHardy smoothed Simpson quadrature per chunk."""
+    """Exact port of Grothe.Upper.Kernel.TaylorHardy smoothed Simpson quadrature per chunk."""
     m00 = CT_Q * CT_Q + SE_Q * ST_Q * ST_Q
     m01 = CT_Q * ST_Q * (1 - SE_Q)
     m11 = ST_Q * ST_Q + SE_Q * CT_Q * CT_Q
@@ -273,7 +273,7 @@ def fin_fn(name: str, typ: str, vals: list[str], private: bool = False) -> list[
 
 
 def build_expected_files(dat: dict) -> dict[Path, str]:
-    assert not dat.get("use_selector", False), "UpperBivar uses the 6+M polynomial mixture"
+    assert not dat.get("use_selector", False), "the bivariate channels extend the cell and phase channels by a polynomial mixture"
     p_scale = int(dat.get("p_scale", 10**9))
     w_scale = int(dat.get("w_scale", 10**12))
     assert p_scale in (10**9, 10**12), f"unsupported p_scale={p_scale}"
@@ -299,7 +299,7 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
     # 1. Parameters.lean
     # ------------------------------------------------------------------
     p_lines = [
-        "import Grothe.UpperSix.Haagerup.Parameters",
+        "import Grothe.Upper.Rounding.Parameters",
         "",
         "set_option warningAsError true",
         "",
@@ -310,7 +310,7 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "Agent-ID: gemini-40b2",
         "-/",
         "",
-        "namespace Haagerup.UpperBivar",
+        "namespace Grothe.Upper.Bivariate",
         "",
     ]
     if p_scale == 10**9:
@@ -343,7 +343,7 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "def center : ℚ := 1",
         f"def headBudget : ℚ := {hb_num} / 10 ^ 15",
         "",
-        "end Haagerup.UpperBivar",
+        "end Grothe.Upper.Bivariate",
         "",
     ]
     files[OUT_DIR / "Parameters.lean"] = "\n".join(p_lines)
@@ -356,12 +356,12 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         m_fin = f"(⟨{m}, by decide⟩ : Fin {M})"
         use_subarc = c["kind"] == "tcell" and len(c["mean_steps"]) > 128
         th_import = (
-            "import Grothe.UpperBivar.SubArc"
+            "import Grothe.Upper.Bivariate.SubArc"
             if use_subarc
-            else "import Grothe.UpperSix.HaagerupKernel.TaylorHardy"
+            else "import Grothe.Upper.Kernel.TaylorHardy"
         )
         ch_lines = [
-            "import Grothe.UpperBivar.Parameters",
+            "import Grothe.Upper.Bivariate.Parameters",
             th_import,
             "",
             "set_option warningAsError true",
@@ -373,8 +373,8 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
             "Agent-ID: gemini-40b2",
             "-/",
             "",
-            "namespace Haagerup.UpperBivar",
-            "open HaagerupKernel.TaylorHardy",
+            "namespace Grothe.Upper.Bivariate",
+            "open Grothe.Upper.Kernel.TaylorHardy",
             "",
             f"def newRegSteps{m} : List Nat := [",
             wrap_list([str(x) for x in c["reg_steps"]]),
@@ -484,10 +484,10 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
                 "  decide +kernel",
                 "",
             ]
-        ch_lines += ["end Haagerup.UpperBivar", ""]
+        ch_lines += ["end Grothe.Upper.Bivariate", ""]
         files[OUT_DIR / "ContourChecks" / f"Channel{m}.lean"] = "\n".join(ch_lines)
 
-    c_lines = [f"import Grothe.UpperBivar.ContourChecks.Channel{m}" for m in range(M)] + [
+    c_lines = [f"import Grothe.Upper.Bivariate.ContourChecks.Channel{m}" for m in range(M)] + [
         "",
         "set_option warningAsError true",
         "",
@@ -498,7 +498,7 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "Agent-ID: gemini-40b2",
         "-/",
         "",
-        "namespace Haagerup.UpperBivar",
+        "namespace Grothe.Upper.Bivariate",
         "",
         "theorem new_tails_rat_ok :",
         f"    (List.finRange {M}).all (fun m ↦",
@@ -507,7 +507,7 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "          newTailCap m ^ 2 * (1 - (newRhoQ m)⁻¹ ^ 4))) = true := by",
         "  decide +kernel",
         "",
-        "end Haagerup.UpperBivar",
+        "end Grothe.Upper.Bivariate",
         "",
     ]
     files[OUT_DIR / "ContourChecks.lean"] = "\n".join(c_lines)
@@ -527,12 +527,12 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
             assert c["kind"] == "haag"
             k_len = int(c["K_cut"]) + 1
             head_vals.append(
-                f"bivarT {k_len} (onedRowsI {k_len} (haagMuList {k_len})) (newP{m}.map ofRatI) [] {2 * k_len + 1} 0"
+                f"bivarT {k_len} (onedRowsI {k_len} (phaseMuList {k_len})) (newP{m}.map ofRatI) [] {2 * k_len + 1} 0"
             )
 
     h_lines = [
-        "import Grothe.UpperBivar.Parameters",
-        "import Grothe.UpperSixExact.Head",
+        "import Grothe.Upper.Bivariate.Parameters",
+        "import Grothe.Upper.Certificate.Head",
         "",
         "set_option warningAsError true",
         "",
@@ -543,8 +543,8 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "Agent-ID: gemini-40b2",
         "-/",
         "",
-        "namespace Haagerup.UpperBivar",
-        "open Finset HaagerupKernel Haagerup.Data",
+        "namespace Grothe.Upper.Bivariate",
+        "open Finset Grothe.Upper.Kernel Grothe.Upper.Data",
         "",
         f"theorem weight_nonneg (i : Fin {K}) : 0 ≤ weight i := by",
         "  fin_cases i <;> decide +kernel",
@@ -554,15 +554,15 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
     ]
     h_lines += fin_fn("newHeadIntervals", "List Ival", head_vals)
     h_lines += [
-        f"def combineAll {{α : Type*}} (six : Fin 6 → α) (ext : Fin {M} → α) (i : Fin {K}) : α :=",
-        "  if h6 : i.val < 6 then six ⟨i.val, h6⟩",
+        f"def combineAll {{α : Type*}} (base : Fin 6 → α) (ext : Fin {M} → α) (i : Fin {K}) : α :=",
+        "  if h6 : i.val < 6 then base ⟨i.val, h6⟩",
         "  else ext ⟨i.val - 6, by omega⟩",
         "",
-        f"def allHeads (six : Fin 6 → List Ival) : Fin {K} → List Ival :=",
-        "  combineAll six newHeadIntervals",
+        f"def allHeads (base : Fin 6 → List Ival) : Fin {K} → List Ival :=",
+        "  combineAll base newHeadIntervals",
         "",
-        f"def allCaps (six : Fin 6 → ℚ) : Fin {K} → ℚ :=",
-        "  combineAll six newTailCap",
+        f"def allCaps (base : Fin 6 → ℚ) : Fin {K} → ℚ :=",
+        "  combineAll base newTailCap",
         "",
         "def newLinearFloorsOK : Bool :=",
         f"  (List.finRange {M}).all (fun m ↦",
@@ -571,19 +571,19 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "def newHeadLengthsOK : Bool :=",
         f"  (List.finRange {M}).all (fun m ↦ decide ((newHeadIntervals m).length = newLastIndex m + 1))",
         "",
-        "def withinBudgets (six : Fin 6 → List Ival) : Bool :=",
+        "def withinBudgets (base : Fin 6 → List Ival) : Bool :=",
         f"  decide (absSum (addL (sumL ((List.finRange {K}).map fun i ↦",
-        "    (allHeads six i).map (mulI (ofRatI (weight i)))))",
+        "    (allHeads base i).map (mulI (ofRatI (weight i)))))",
         "    [negI (ofRatI center)]) ≤ ofRatLo headBudget ∧",
         "    newLinearFloorsOK = true ∧ newHeadLengthsOK = true)",
         "",
         "set_option maxRecDepth 10000 in",
-        "theorem budgets_ok : withinBudgets SixChannelExact.headIntervals = true := by",
+        "theorem budgets_ok : withinBudgets Channels.headIntervals = true := by",
         "  native_decide",
         "",
         "theorem head_ok :",
         f"    absSum (addL (sumL ((List.finRange {K}).map fun i ↦",
-        "      (allHeads SixChannelExact.headIntervals i).map (mulI (ofRatI (weight i)))))",
+        "      (allHeads Channels.headIntervals i).map (mulI (ofRatI (weight i)))))",
         "      [negI (ofRatI center)]) ≤ ofRatLo headBudget :=",
         "  (of_decide_eq_true budgets_ok).1",
         "",
@@ -595,7 +595,7 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "  of_decide_eq_true (List.all_eq_true.1 (of_decide_eq_true budgets_ok).2.2 m",
         "    (List.mem_finRange m))",
         "",
-        "def residual : ℚ := headBudget + ∑ i, weight i * allCaps SixChannelExact.phaseTailCap i",
+        "def residual : ℚ := headBudget + ∑ i, weight i * allCaps Channels.phaseTailCap i",
         "",
         "theorem residual_eq :",
         f"    residual = {res_num} / 10 ^ {d_pow} := by decide +kernel",
@@ -607,7 +607,7 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "  rw [residual_eq]",
         "  decide +kernel",
         "",
-        "end Haagerup.UpperBivar",
+        "end Grothe.Upper.Bivariate",
         "",
     ]
     files[OUT_DIR / "Head.lean"] = "\n".join(h_lines)
@@ -616,9 +616,9 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
     # 4. Bound.lean
     # ------------------------------------------------------------------
     b_lines = [
-        "import Grothe.UpperBivar.ContourChecks",
-        "import Grothe.UpperBivar.Head",
-        "import Grothe.UpperSixExact.Bound",
+        "import Grothe.Upper.Bivariate.ContourChecks",
+        "import Grothe.Upper.Bivariate.Head",
+        "import Grothe.Upper.Certificate.Bound",
         "",
         "set_option warningAsError true",
         "",
@@ -629,10 +629,10 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "Agent-ID: gemini-40b2",
         "-/",
         "",
-        "namespace Haagerup.UpperBivar",
+        "namespace Grothe.Upper.Bivariate",
         "",
         "open Finset Polynomial MeasureTheory",
-        "open HaagerupKernel HaagerupKernel.Cell HaagerupKernel.Hardy Haagerup.Data",
+        "open Grothe.Upper.Kernel Grothe.Upper.Kernel.Cell Grothe.Upper.Kernel.Hardy Grothe.Upper.Data",
         "",
         "noncomputable section",
         "",
@@ -787,21 +787,21 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
             b_lines += [
                 "  · dsimp only [newHChan, newHeadIntervals]",
                 f"    have heq : bivarKernel (ofListQ newP{m}) (ofListQ []) (energy (memLp_phase2.toLp phase2)) n =",
-                f"        bivarKernel (ofListQ newP{m}) 0 (onedTable haagCoeff) n :=",
+                f"        bivarKernel (ofListQ newP{m}) 0 (onedTable phaseCoeff) n :=",
                 f"      (phase_bivarKernel_eq (ofListQ newP{m}) n).trans",
-                f"        (bivarKernel_oned_eq_head (ofListQ newP{m}) 0 haagCoeff (Nat.lt_succ_self n)).symm",
+                f"        (bivarKernel_oned_eq_head (ofListQ newP{m}) 0 phaseCoeff (Nat.lt_succ_self n)).symm",
                 "    rw [heq]",
-                f"    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP{m} {k_len}) haagCoeff",
-                "      (fun _ hk ↦ mem_haagMuList hk) n hn",
+                f"    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP{m} {k_len}) phaseCoeff",
+                "      (fun _ hk ↦ mem_phaseMuList hk) n hn",
             ]
     b_lines.append("")
 
     b_lines += [
         "private theorem lower_of_interval {x : ℝ} {I : Ival} {q : ℚ}",
-        "    (hm : Haagerup.mem x I) (h : ofRatHi q ≤ I.lo) : (q : ℝ) ≤ x := by",
+        "    (hm : Grothe.Upper.mem x I) (h : ofRatHi q ≤ I.lo) : (q : ℝ) ≤ x := by",
         "  have hh : (ofRatHi q : ℝ) ≤ I.lo := by exact_mod_cast h",
         "  have hd : (0 : ℝ) < (D : ℝ) := by norm_num [D]",
-        "  exact (mul_le_mul_iff_left₀ hd).mp ((Haagerup.le_ofRatHi q).trans (hh.trans hm.1))",
+        "  exact (mul_le_mul_iff_left₀ hd).mp ((Grothe.Upper.le_ofRatHi q).trans (hh.trans hm.1))",
         "",
         "private theorem tail_after_linear (h : ℕ → ℝ) (r B L T : ℝ) (K : ℕ) (hr : 1 < r)",
         "    (hL : 0 ≤ L) (h0 : L ≤ h 0) (hT : 0 ≤ T)",
@@ -851,38 +851,38 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
     b_lines.append("")
 
     b_lines += [
-        f"theorem isBound : Statement.IsBound ((10 : ℝ) ^ {d_pow} / {exact_D}) := by",
-        "  obtain ⟨hSix, hsSix, hdSix, hmSix, heSix⟩ := SixChannelExact.exists_certified_channels",
-        f"  have hlenSix (p : Fin 6) : (SixChannelExact.headIntervals p).length ≤ {n_max} + 1 := by",
-        "    rw [SixChannelExact.head_length]; simp only [SixChannelExact.lastIndex]; split <;> decide",
+        f"theorem isBound : Optima.IsBound ((10 : ℝ) ^ {d_pow} / {exact_D}) := by",
+        "  obtain ⟨hBase, hsBase, hdBase, hmBase, heBase⟩ := Channels.exists_certified_channels",
+        f"  have hlenBase (p : Fin 6) : (Channels.headIntervals p).length ≤ {n_max} + 1 := by",
+        "    rw [Channels.head_length]; simp only [Channels.lastIndex]; split <;> decide",
         f"  have hlenNew (m : Fin {M}) : (newHeadIntervals m).length ≤ {n_max} + 1 := by",
         "    rw [new_head_length]; fin_cases m <;> decide",
         f"  have htr := convex_transfer_variable_ival (N := {n_max}) (wQ := weight)",
-        "    (h := combineAll hSix newHChan)",
-        "    (headI := allHeads SixChannelExact.headIntervals)",
-        "    (tl := fun i ↦ ((allCaps SixChannelExact.phaseTailCap i : ℚ) : ℝ))",
+        "    (h := combineAll hBase newHChan)",
+        "    (headI := allHeads Channels.headIntervals)",
+        "    (tl := fun i ↦ ((allCaps Channels.phaseTailCap i : ℚ) : ℝ))",
         "    (cQ := center) (headCapQ := headBudget) (δ := (residual : ℝ))",
         "    (fun i ↦ by exact_mod_cast weight_nonneg i)",
         "    (by exact_mod_cast weight_sum)",
         "    (fun i ↦ by",
         "      dsimp only [combineAll]; split_ifs with h6",
-        "      · exact hsSix _",
+        "      · exact hsBase _",
         "      · exact newHChan_summable _)",
         "    (fun i ↦ by",
         "      dsimp only [combineAll]; split_ifs with h6",
-        "      · exact hdSix _",
+        "      · exact hdBase _",
         "      · exact newHChan_dominated _)",
         "    (fun i ↦ by",
         "      dsimp only [allHeads, combineAll]; split_ifs with h6",
-        "      · exact hlenSix _",
+        "      · exact hlenBase _",
         "      · exact hlenNew _)",
         "    (fun i n hn ↦ by",
         "      dsimp only [allHeads, combineAll] at hn ⊢; split_ifs at hn ⊢ with h6",
-        "      · exact hmSix _ n hn",
+        "      · exact hmBase _ n hn",
         "      · exact newHChan_mem _ n ((new_head_length _) ▸ hn))",
         "    (fun i ↦ by",
         "      dsimp only [allHeads, allCaps, combineAll]; split_ifs with h6",
-        "      · exact heSix _",
+        "      · exact heBase _",
         "      · rw [new_head_length]; exact newHChan_tail _)",
         "    head_ok",
         "    (by dsimp only [residual]; push_cast; exact le_rfl)",
@@ -894,7 +894,7 @@ def build_expected_files(dat: dict) -> dict[Path, str]:
         "",
         "end",
         "",
-        "end Haagerup.UpperBivar",
+        "end Grothe.Upper.Bivariate",
         "",
     ]
     files[OUT_DIR / "Bound.lean"] = "\n".join(b_lines)
@@ -932,7 +932,7 @@ def main() -> int:
             for msg in mismatches:
                 print(f"ERROR: {msg}", file=sys.stderr)
             return 1
-        print(f"OK: {len(expected)} generated files in Grothe/UpperBivar/ match data/upper-bivar/certificate.json")
+        print(f"OK: {len(expected)} generated files in Grothe/Upper/Bivariate/ match data/upper-bivar/certificate.json")
         return 0
 
     written = 0
