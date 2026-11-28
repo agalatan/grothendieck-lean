@@ -985,9 +985,10 @@ struct RowKernels {
     E_tail36[3] = (sq(r36)*r36 + I(3.0)*sq(r36) + I(6.0)*r36 + I(6.0)) * e36;
     E_tail36[4] = (sq(sq(r36)) + I(4.0)*sq(r36)*r36 + I(12.0)*sq(r36) + I(24.0)*r36 + I(24.0)) * e36;
 
-    // Precompute 4096 exact local-moment bins on [0, 36] (dr = 9/2048 exact in binary64!):
-    const int NB_U = 4096;
-    const double dr_u = 36.0 / double(2 * NB_U);  // 9 / 2048
+    // Use a dyadic mesh with an edge at R = 2. The signed moment below is
+    // multiplied by the kernel range, which requires one sign per bin.
+    const int NB_U = 36 * 128;
+    const double dr_u = 36.0 / double(2 * NB_U);  // 1 / 256
     u_bins.resize(NB_U);
     I d1(dr_u), d2 = sq(d1), d3 = d2 * d1, d5 = d3 * d2, d7 = d5 * d2;
     // int_{-d}^d e^{-s} ds       = 2*d + d^3/3 + d^5/60 + [0, 2]*d^7/2520
@@ -1004,6 +1005,7 @@ struct RowKernels {
 
     for (int k = 0; k < NB_U; ++k) {
       double lo = k * (2.0 * dr_u), hi = (k + 1) * (2.0 * dr_u);
+      require(hi <= 2.0 || lo >= 2.0, "energy bin crosses the sign change of R^2(R-2)");
       double rm_d = (2 * k + 1) * dr_u;
       I rm_i(rm_d);
       I erm = expneg(rm_i);
@@ -1197,7 +1199,7 @@ struct RowKernels {
   }
 
   // Enclose B(u)-B0, B'(u), A0(u)=-B''(u), K(u), lam(u) at point/interval u in [0, 0.05]
-  // using the 8192 exact local-exponential-moment bins on [0, 36] + closed-form R >= 36 tails.
+  // using the sign-aligned local-exponential-moment bins on [0, 36] + closed-form R >= 36 tails.
   UStats eval_u_stats(I u) const {
     UStats st{I(0.0), I(0.0), I(0.0), I(0.0), I(0.0), I(0.0), I(0.0)};
     const I u2 = sq(u);

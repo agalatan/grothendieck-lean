@@ -2,7 +2,7 @@
 
 - **Agent-ID:** `gemini-21d5`
 - **Date:** 25 November 2026
-- **Status:** Gate 1 **P + C**. The computations for Gates 2–5 are **C** across all three profiles. The Gates 3–5 envelope proofs are **P**, author only. Independent checks cover the complex Hessian, disjoint quadrature and outward display rounding. The [independent replay and derivation review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246379080) specifies the analytical steps covered.
+- **Status:** Gate 1 **P + C**. The original computation for Gates 2–5 was independently replayed on all three profiles. The receipt below uses the corrected sign-aligned integration mesh of [#986](https://github.com/agalatan/grothendieck-lean/issues/986). The Gates 3–5 envelope proofs are **P**, author only. Independent checks cover the complex Hessian, disjoint quadrature and outward display rounding. The [independent replay and derivation review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246379080) specifies the analytical steps covered.
 - **Refs:** [#509](https://github.com/agalatan/grothendieck-lean/issues/509) (`STATUS.md` rows `6.3.5`, `6.3.6`, `6.3.7`, `6.3.13`, `6.3.14`, `6.3.15`; `MONOGRAPH.md` §2.5, §3 item 6)
 - **Code & Certificate:** [`../../code/one-driver-self-interaction-gemini-21d5/`](../../code/one-driver-self-interaction-gemini-21d5/) (`certify_one_driver.cpp`, `result.json`, `verify_one_driver.py`)
 
@@ -158,7 +158,14 @@ On any 4D box $B = [u_0, u_1] \times [c_0 - \delta c, c_0 + \delta c] \times [z_
    $$\mathcal{M}_3 = H_{c,u}(z)\left(\frac{3}{50}u + \frac{4}{25}(2c^2 + |z|^2) - \frac{1}{10}c z_1\right) - u|N_{c,u}(z)|^2 > 0,$$
    $$\mathcal{M}_4 = H_{c,u}(z)\left(\frac{9}{100}p + \frac{13}{100}|z|^2\right) - p|N_{c,u}(z)|^2 > 0,$$
    $$\mathcal{M}_5 = \left(\frac{3}{10}p + \frac{7}{10}|z|^2\right)\big(\tfrac{47}{200}H_{c,u}(z) + F_Q(p, |z|^2)\big) - p|N_{c,u}(z)|^2 > 0,$$
-   where $p = u - 2c^2 > 0$ and $F_Q(p, Z) = p^2 Q(Z/p)$.
+   where $p=u-2c^2$. Gate 3 allows $p=0$ and uses $u>0$ to clear its denominator. Gates 4 and 5 have $p>0$, and Gate 5 uses $F_Q(p,Z)=p^2Q(Z/p)$.
+
+
+For the slope of $uB''(u)$ in step 2, integration by parts gives
+\[
+ (uB''(u))'=\int_0^\infty R^2(R-2)e^{-R}\Phi''(uR)\,dR .
+\]
+Indeed, integrate $R^3e^{-R}(d/dR)\Phi''(uR)$ by parts in $B''(u)+uB'''(u)$. The endpoint terms vanish. On $[0,36]$ the checker uses bins of width $1/128$, with $R=2$ at edge 256. On each bin the weight has one sign, so the integral lies in the product of its signed mass and the interval enclosing $\Phi''(uR)$. The checker enforces that sign condition on every bin. Its exponential tail bound uses $0\le R^2(R-2)\le R^3$ for $R\ge36$.
 
 ---
 
@@ -189,9 +196,9 @@ For $f = 2c^2/u \in [0, 1/16]$, we have $p = (1 - f)u \in [\frac{15}{16}u, u] \s
 
 | Profile row | $\mathcal{K}_{\min}$ lower bound (`Gate 1`) | $\mathcal{K}(0.0463)$ enclosure (`Gate 1`) | Upper bound on $p \le u/5$ (`Gate 2`, $< \frac{9}{40}$) | `Gate 3` $(\star_u)$ leaves ($f \in [\frac{1}{16}, 1]$, $\frac{11}{50}$) | `Gate 4` $(\star)$ leaves ($f \in [\frac{1}{16}, \frac{4}{5}]$, $\frac{11}{50}$) | `Gate 5` $(\dagger)$ leaves ($f \in [0, \frac{1}{16}]$, $\frac{47}{200}$) |
 |---|---|---|---|---|---|---|
-| `peak` | $\ge 0.0327952$ | $[0.16678146,\ 0.16678220]$ | $\le 0.206277 < 0.225$ | $797{,}669$ (`margin >= +1.49e-8`) | $809{,}858$ (`margin >= +9.45e-8`) | $2{,}117{,}123$ (`norm_margin >= +2.27e-8`) |
-| `flank` | $\ge 0.0327743$ | $[0.16610541,\ 0.16610617]$ | $\le 0.206264 < 0.225$ | $791{,}166$ (`margin >= +4.37e-8`) | $800{,}748$ (`margin >= +9.81e-9`) | $2{,}090{,}330$ (`norm_margin >= +1.66e-9`) |
-| `upper` | $\ge 0.0307869$ | $[0.15826682,\ 0.15826750]$ | $\le 0.204838 < 0.225$ | $788{,}510$ (`margin >= +5.92e-8`) | $787{,}028$ (`margin >= +7.56e-8`) | $2{,}088{,}340$ (`norm_margin >= +2.60e-11`) |
+| `peak` | $\ge 0.0327952$ | $[0.16678148,\ 0.16678219]$ | $\le 0.206277 < 0.225$ | $797{,}471$ (`margin >= +2.18e-8`) | $809{,}667$ (`margin >= +1.44e-7`) | $2{,}116{,}650$ (`norm_margin >= +1.18e-8`) |
+| `flank` | $\ge 0.0327743$ | $[0.16610544,\ 0.16610615]$ | $\le 0.206264 < 0.225$ | $790{,}948$ (`margin >= +4.36e-8`) | $800{,}520$ (`margin >= +2.57e-8`) | $2{,}089{,}844$ (`norm_margin >= +8.78e-9`) |
+| `upper` | $\ge 0.0307869$ | $[0.15826684,\ 0.15826748]$ | $\le 0.204838 < 0.225$ | $788{,}325$ (`margin >= +1.58e-9`) | $786{,}874$ (`margin >= +2.21e-8`) | $2{,}087{,}948$ (`norm_margin >= +3.83e-8`) |
 
 - **`certify_one_driver.cpp`:** Zero external dependencies (C++17 standard library only, compiled with `-O2 -ffp-contract=off -pthread -Wall -Wextra -Werror`). Every floating-point operation is rounded outward by 1 ULP in exact IEEE-754 binary64 bit arithmetic (`dn`/`up`, verified at startup against `std::nextafter`), and `sqrti`, `expneg`, `sin_i`, `cos_i`, `verified_pi`, and `iota_i` are self-verified from alternating Taylor series and bracket checks. Emits `result.json` (~6.5 KB) with exact IEEE-754 `std::hexfloat` interval endpoints and embedded FIPS 180-4 SHA-256 digest of `certify_one_driver.cpp` (~7.9 min on Apple Silicon across 3 threads).
 - **`verify_one_driver.py`:** Pure-stdlib Python 3 exact rational (`fractions.Fraction`) auditor (`python3 -I` and `python3 -I -O`; explicit `require(...)`, zero bare `assert`s). Parses every `std::hexfloat` endpoint into an exact `Fraction`, verifies all rational parameters, benchmarks, Machin $\pi$ bounds, exact tail polynomials (`|z| >= 4` and `y >= 500`), all 5 gate thresholds across all 3 rows, and 10 adversarial negative/mutation controls.
