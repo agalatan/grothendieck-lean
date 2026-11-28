@@ -68,4 +68,25 @@ python3 -IB -O research/higher-degree/code/ga1-original-group-share-codex-062a/v
 
 The verifier prints four lower endpoints and one baseline upper endpoint per scale, then tests the resulting group sum against the original-reference threshold. The [recentered H22 result](../ga1-group-witness-codex-062a/PROOF.md) uses the optimized deficit $Z-m$. The separate Stage 0 theta condition is open.
 
-**P + C, author only** (codex-062a, #922).
+### Checking the trials separately
+
+The [partial replay](../../code/ga1-original-group-share-codex-062a/replay.py) uses the same integer trial coordinates, order-18 quadrature and directed Arb bounds. Run these commands from the repository root. Each invocation checks both scales.
+
+```sh
+replay=research/higher-degree/code/ga1-original-group-share-codex-062a/replay.py
+for trial in baseline H11 H20/H02; do
+    python3 -IB -O "$replay" --trial "$trial" || exit 1
+done
+for trial in H22 H31; do
+    for part in value d1 d2; do
+        python3 -IB -O "$replay" --trial "$trial" --component "$part" || exit 1
+    done
+done
+python3 -IB -O "$replay" --assemble
+```
+
+The first three invocations verify one-sided endpoints for the priced trials. For H22 and H31, `value` checks the signed cubic integral and `d1`, `d2` check its two real defender derivatives. Each invocation compares the full reflected expansion with the direct polynomial before selecting the terms for its component. The angular, radial, bin, and quadrature error bounds for those terms are the same as in the full replay.
+
+`--assemble` proves the implication from these nine checks to the two group-share bounds. It encloses both defender derivatives before taking their norm and applies the full-domain tail and pricing corrections once per trial. The fixed rational intervals in `replay.py` allow each premise to be checked on a different machine. Running the assembly alone verifies only the implication.
+
+The independent review checked the proof and replayed the baseline, H11 and H20/H02. H22 and H31 exceeded the reviewer’s original time budget. [Review at the proof commit](https://github.com/agalatan/grothendieck-lean/pull/970#issuecomment-7245510262) · [Current review record](../../STATUS.md)

@@ -44,6 +44,13 @@ def check_support():
             )
 
 
+def trial_vector(label):
+    attack, defender = TRIALS[label]
+    return [arb(attack.get(k, 0)) / 10**8 for k in SHELLS] + [
+        arb(v) / 10**8 for v in defender
+    ]
+
+
 def main():
     ctx.prec = 96
     check_support()
@@ -52,9 +59,8 @@ def main():
     _, eps, eta = GAIN["trial"](row)
     scales = (GAIN["SC"]["S_GATE"], row.scale)
     endpoints = {s: {} for s in scales}
-    for label, (attack, defender) in TRIALS.items():
-        x = [arb(attack.get(k, 0)) / 10**8 for k in SHELLS]
-        x.extend(arb(v) / 10**8 for v in defender)
+    for label in TRIALS:
+        x = trial_vector(label)
         with_gradient = label != "baseline"
         results = QUAD["corrected_bounds"](row, x, eps, eta, with_gradient)
         for expected, (scale, lo, hi) in zip(scales, results, strict=True):
@@ -69,11 +75,23 @@ def main():
                 flush=True,
             )
 
+    check_share(endpoints)
+
+
+def check_share(endpoints):
     budget = Fraction("1.735e-6")  # Rows 4.57c,d
+    # Rounded lower bounds in the theorem table, indexed by the exact input scale.
+    published = {
+        Fraction(".23953"): (Fraction("6.102160e-7"), Fraction(".35170")),
+        Fraction(".23953361222480435"): (Fraction("6.102430e-7"), Fraction(".35172")),
+    }
+    require(endpoints.keys() == published.keys(), "incomplete set of scales")
     for scale, values in endpoints.items():
-        baseline_upper = values.pop("baseline")
-        require(len(values) == 4 and baseline_upper < 0, "group/baseline count")
-        numerator = sum(values.values()) - (len(values) - 1) * baseline_upper
+        require(values.keys() == TRIALS.keys(), "incomplete set of group trials")
+        baseline_upper = values["baseline"]
+        require(baseline_upper < 0, "negative baseline upper bound")
+        gains = [v for name, v in values.items() if name != "baseline"]
+        numerator = sum(gains) - (len(gains) - 1) * baseline_upper
         share = numerator / GAIN["ball"](budget)
         print(
             "scale",
@@ -84,7 +102,9 @@ def main():
             share.lower().str(13),
             flush=True,
         )
-        require(share > arb(7) / 20, "original-reference 7/20 comparison")
+        n_floor, q_floor = map(GAIN["ball"], published[scale])
+        require(numerator > n_floor, "published numerator bound")
+        require(share > q_floor and q_floor > arb(7) / 20, "published share above 7/20")
 
 
 if __name__ == "__main__":
