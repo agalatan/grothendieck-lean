@@ -69,6 +69,35 @@ def visible(row, zero, r, cp, sp):
     return z, w, width, (r * sp,) + fields[1:]
 
 
+def check_branch_signs(row):
+    # The physical rz polynomial equals the first defender polynomial on each
+    # branch. Check their branch signs before angular projection or integration.
+    parity = run_path(str(CODE / "finite-spike-parity-codex-062a/verify.py"))
+    parity["verify_sectors"]()
+    x, y, q = acb(1, 2) / 2, acb(1, 3) / 2, acb(2, -1) / 3
+    d1, d2, attack = acb(2, 3) / 7, acb(-1, 2) / 5, acb(0, 1) / 10000
+
+    def fields(x, attack, d1):
+        t = abs(x)**2
+        l = x * (row.l + row.beta * (t - 2) + row.nu * (t*t - 6*t + 6) / row.sqrt12)
+        m = q * (1 - row.a * (t - 1)) - row.b * q.conjugate() * x**2 / row.sqrt2
+        v = x * (abs(y)**2 - 1)
+        d = d1 * v + d2 * x.conjugate() * y**2 / row.sqrt2
+        return l + m + d + attack * v, l - m + d - attack * v
+
+    reflected = fields(-x, attack, d1)
+    plus, minus = fields(x, -attack, d1)
+    tol = arb("1e-24")
+    require(abs(reflected[0] + minus) < tol and abs(reflected[1] + plus) < tol,
+            "visible reflection with both complex defenders fixed")
+    original = fields(x, acb(0), d1)
+    shifted = fields(x, attack, d1 - attack)
+    residual = shifted[1] - original[1]
+    require(abs(shifted[0] - original[0]) < tol and abs(residual) > tol
+            and abs(residual + 2 * attack * x * (abs(y)**2 - 1)) < tol,
+            "the first defender cancels rz on only one branch")
+
+
 def check_projection(row, zero):
     # Test the factor indices, their signs and multiplicities against the original
     # two reflected complex fields, before taking any kernel-weighted integral.
@@ -114,6 +143,7 @@ def main():
     ctx.prec = 96
     row = GateRow()
     zero = (arb(0),) * 7
+    check_branch_signs(row)
     check_projection(row, zero)
     QUAD["check_remote_moments"]()
     ((scale, tau, values),) = QUAD["product_integrals"](row, zero, TERMS, (SCALE,), visible)

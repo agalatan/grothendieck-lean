@@ -12,7 +12,15 @@ Thus this one-dimensional optimized profile is even and violates midpoint concav
 
 Use the rotation from [row 4.57e](../ga1-retained-gain-codex-062a/PROOF.md). Write $T=r^2$ and $S=y^2$ for independent exponential radii. Put $A=1-b_A(T-1)$, $B=-b_BT/\sqrt2$ and $b e^{i\psi}=(A+B)\cos\phi+i(A-B)\sin\phi$. Here $b\ge b_0=1+b_A>0$ because $b_A<0$, $b_B<0$ and $-b_A+b_B/\sqrt2>0$. With remote angle $\theta+\psi$, let $z=L(r)\cos\phi/b+\sigma c\,y(S-2)\cos\theta/\sqrt2$ be the unperturbed shift and $\tau=\sigma\sqrt{1-c^2}$. Write $f'(z)=\operatorname{erf}(z/\tau)$, $f''(z)=2g(z)$, $g(z)=e^{-z^2/\tau^2}/(\sqrt\pi\tau)$.
 
-The imaginary attack projects to $v=r\sin\phi(S-1)$. Let $P$ be the four real projections of the two complex defender fields, with their imaginary coefficient directions included. Its two real-coefficient components are $p_1=r\cos\phi(S-1)$ and $p_2=r S\cos(2\theta+2\psi-\phi)/\sqrt2$. In particular $\|P\|^2=r^2[(S-1)^2+S^2/2]$. Reflection of the visible coordinate changes the sign of the `rz` attack while preserving the defenders and interchanging branches. For each defender vector $d$, the exact objective is even in $h$. Averaging the two signs gives, with $z_d=z+P\cdot d/b$,
+The imaginary attack projects to $v=r\sin\phi(S-1)$. Let $P$ be the four real projections of the two complex defender fields, with their imaginary coefficient directions included. Its two real-coefficient components are $p_1=r\cos\phi(S-1)$ and $p_2=r S\cos(2\theta+2\psi-\phi)/\sqrt2$. In particular $\|P\|^2=r^2[(S-1)^2+S^2/2]$.
+
+Before projection, write $x$ for the visible complex Gaussian, $v_0=x(|y|^2-1)$ and $w_0=\bar x e_{20}(y)$. For fixed complex defenders $d_1,d_2$, put $D=d_1v_0+d_2w_0$. The two [Stage 0 branch fields](../finite-spike-parity-codex-062a/PROOF.md#the-underlying-expectation) are
+\[
+ L+M+D+ihv_0,\qquad L-M+D-ihv_0.
+\]
+The $k$-side attacker has opposite signs in the two fields. Each $h$-side defender has the same sign in both. Replacing $d_1$ by $d_1-ih$ therefore leaves $-2ihv_0$ in the second field after cancelling the attack in the first.
+
+At fixed remote variables the substitution $x\mapsto-x$ negates $L,v_0,w_0$ and preserves $M$. Consequently the first field at $-x$ is the negative of the second at $x$ with $h$ replaced by $-h$, for the same $d_1,d_2\in\mathbb C$. The reflected visible variable has the same Gaussian law. This gives the even average for the full complex defender vector, including derivatives in its imaginary coordinates. The expectation in the next formula uses the full projection directions. The reduction to a quadrant for the five signed integrals below is at zero defender. With $z_d=z+P\cdot d/b$,
 
 \[
  J_h(d)-J_0(d)=\pi\mathbb E\,b\left[\tfrac12(f(z_d+hv/b)+f(z_d-hv/b))-f(z_d)\right]-h^2/\varepsilon.
