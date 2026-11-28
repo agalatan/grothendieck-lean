@@ -18,18 +18,21 @@ Verifies:
   3. Theorem 1 (Reviewed inputs 2.7, 2.7a, 7.1.6, 11.30, 11.49 + 7.5.18 Theorem 1):
      - (a) All-energy tilt-shift Stein score bound: exact Bernstein verification of the
        angular norm quartic `11/72 - (3 A^2 - 2 A B + 3 B^2)/8 >= 0` on `[0, 1]`, monotone
-       1D t-grid enclosure `0 <= m_shift''(x) < 57/200` on `[0, inf)` proving universal
-       `||c_{1/2}(q) - c_{3/5}(q)||_2 < (11/200) sqrt(delta) = 0.055 sqrt(delta)` for all u > 0,
-       7 exact 60-cell C^1 cubic spline ODE supersolutions sharpening the coefficient down to
+       1D t-grid enclosure `0 <= m_shift''(x) < 27/100` on `[0, inf)` (`m_shift''(0) = 0`,
+       positive on `(0, inf)`) proving universal
+       `||c_{1/2}(q) - c_{3/5}(q)||_2 < (13/250) sqrt(delta) = 0.052 sqrt(delta)` for all u > 0,
+       7 pinned 60-cell C^1 cubic spline ODE supersolutions sharpening the coefficient down to
        `13/400 = 0.0325` across `[0.0463, 0.40]`, and 8 refined 80-cell `11.49a` whole-ray
        score barriers on `[0.068, 0.25]`.
      - (b) Multi-slope Gaussian-probe Fenchel-Young envelopes on `[0, inf)` (with exact
        `[25, inf)` ray branch and `19 e^{-18}` tail) for both the tilt-shift `dh` and `c_{1/2}`
        from `cert_kernels.json`.
-  4. Theorem 2 (Resting on 7.5.17 Theorem 2, KUOS, **P + C, author only**, alongside reviewed
-     2.7, 3.3, 3.4, 6.3.32, 7.1.6, 7.5.13, 11.30, 11.49, 11.49a, re-verified 3.3b, 7.5.18,
-     and 3.14 [C]; full all-energy assembly with 7.5.16 on `0 <= u <= 0.0463` additionally
-     inherits 7.5.16's stated `3.19/3.29/6.3.43` author-only inputs and `11.61` exempt box):
+  4. Theorem 2 (Resting on 7.5.17 Theorem 2, KUOS, **P + C, author only**, 7.5.18, KBUC,
+     **P + C, author only**, and 6.3.43, KRAW, **P + C, author only** via 3.3b's origin radial
+     derivative formulas, alongside reviewed 2.7, 3.3, 3.3b, 3.4, 6.3.32, 7.1.6, 7.5.13, 7.5.14,
+     8.13d, 11.30, 11.49, 11.49a, and 3.14 [C]; full all-energy assembly with 7.5.16 on
+     `0 <= u <= 0.0463` additionally inherits 7.5.16's stated `3.19/3.29` author-only inputs and
+     `11.61` exempt box):
      - Exact whole-ray Bernstein verification (`check_stein_node_exact`) of every referenced
        legacy and newly generated Stein dual, with zero unused duals.
      - Exact gap-free 2D rectangle partition of `[463/10000, 2/5] x [0, 42]` and exact 1D
@@ -37,16 +40,18 @@ Verifies:
        `(u, chi) in [0.0463, 0.40] x [0, 42]` and ALL `(V, W) in [0, inf)^2`, plus high-energy
        Jensen closure across `u >= 2/5`.
   5. Theorem 3 (Zero-radius all-energy Peak-ray homothety consumer extensions, `mu = eps * p_0 <= 1`,
-     requiring ZERO response-radius or ellipsoid inputs):
-     - `8.13(i)` (`eps = 3/4`, `< 500/701`): `[516/625, 8513/10000] = [0.8256, 0.8513]`
-       (closing Rows 3 & 4 `[0.826, 0.842]` and pushing the lower central frontier from `0.8395` to `0.8256`)
-     - `8.10` (`eps = 299/400`, `< 713263/10^6`): `[4107/5000, 8499/10000] = [0.8214, 0.8499]`
-       (closing Rows 2-6 `[0.8215, 0.8465]` and pushing the lower central frontier from `0.8395` to `0.8214`)
-     - `8.13(ii)` (`eps = 94/125`, `< 500/701`): `[10359/12500, 5329/6250] = [0.82872, 0.85264]`
-       (closing all of Row 7 `[0.831, 0.840]` and `[0.82872, 0.831]` of Row 6)
-     - `8.13d` (`eps = 94/125`, `< 713245/10^6`): `[82963/100000, 85173/100000] = [0.82963, 0.85173]`
-       (within `6 * 10^-5` of `8.13d`'s finite disjoint-triple peak-ray price floor `0.82957`)
-     - `8.1 / 8.7` (`eps = 1891/2500`, `< 500/701`): `[4171/5000, 857/1000] = [0.8342, 0.8570]`.
+     requiring ZERO response-radius or ellipsoid inputs; certifies both the wider `#971` intervals
+     at `> 9e-8` and the inner `> 1e-6` subintervals):
+     - `8.13(i)` (`eps = 3/4`, `< 500/701`): `[33021/40000, 17027/20000] = [0.825525, 0.851350]` (`> 1.14e-7`;
+       inner `[516/625, 8513/10000] = [0.8256, 0.8513]` `> 1.80e-6`; closes Rows 3 & 4 `[0.826, 0.842]`)
+     - `8.10` (`eps = 299/400`, `< 713263/10^6`): `[16427/20000, 16999/20000] = [0.821350, 0.849950]` (`> 2.91e-7`;
+       inner `[4107/5000, 8499/10000] = [0.8214, 0.8499]` `> 1.71e-6`; closes Rows 2-6 `[0.8215, 0.8465]`)
+     - `8.13(ii)` (`eps = 94/125`, `< 500/701`): `[20716/25000, 21318/25000] = [0.828640, 0.852720]` (`> 9.99e-8`;
+       inner `[10359/12500, 5329/6250] = [0.82872, 0.85264]` `> 2.02e-6`; closes Row 7 `[0.831, 0.840]`)
+     - `8.13d` (`eps = 94/125`, `< 713245/10^6`): `[41479/50000, 42589/50000] = [0.829580, 0.851780]` (`> 9.18e-8`,
+       within `10^-5` of `8.13d`'s `0.82957` floor; inner `[82963/100000, 85173/100000] = [0.82963, 0.85173]` `> 1.19e-6`)
+     - `8.1 / 8.7` (`eps = 1891/2500`, `< 500/701`): `[20853/25000, 21427/25000] = [0.834120, 0.857080]` (`> 1.81e-7`;
+       inner `[4171/5000, 857/1000] = [0.8342, 0.8570]` `> 2.01e-6`).
 """
 
 import argparse
@@ -180,7 +185,16 @@ S_HI = F(13739535256616, 10**13)
 U_BAND_START = F(463, 10000)
 U_BAND_END = F(2, 5)
 
-SHIFT_DELTA_SLOPE_UNIV = F(11, 200)
+SHIFT_DELTA_SLOPE_UNIV = F(13, 250)
+EXPECTED_SHIFT_SPLINE_BANDS = [
+    (F(463, 10000), F(17, 250), F(427, 10000)),
+    (F(17, 250), F(11, 125), F(203, 5000)),
+    (F(11, 125), F(11, 100), F(389, 10000)),
+    (F(11, 100), F(13, 100), F(373, 10000)),
+    (F(13, 100), F(31, 200), F(9, 250)),
+    (F(31, 200), F(1, 5), F(173, 5000)),
+    (F(1, 5), F(2, 5), F(13, 400)),
+]
 C12_LIN_CAP = F(167, 1000)
 C35_LIN_CAP = F(139, 1000)
 ERR_LIN_CAP = F(7, 2000)
@@ -522,6 +536,10 @@ def verify_score_barriers_11_49a(ck_dir: Path, extra_rows: list[dict], rows_over
     edges = sorted({F(i, n) for n in (80, 500) for i in range(n + 1)})
     verify_score_barrier_list(rows, SCORE_BARRIERS_11_49A, sources, edges, "11.49a")
     verify_score_barrier_list(extra_rows, EXTRA_SCORE_SPECS, sources, edges, "extra_score_barriers")
+    check(
+        all(h1 == l2 and g1 > g2 for (_, h1, g1), (l2, _, g2) in zip(COMBINED_SCORE_LADDER, COMBINED_SCORE_LADDER[1:])),
+        "COMBINED_SCORE_LADDER failed continuity or strict decrease check",
+    )
     return len(rows), len(extra_rows)
 
 
@@ -667,7 +685,7 @@ def verify_radau_curvature(cert_radau: dict) -> tuple[F, F, F]:
 # 4. Theorem 1: All-Energy Tilt-Shift Stein Score & Multi-Slope Fenchel-Young
 # ============================================================================
 def verify_tilt_shift_stein_score(shift_splines: list[dict]) -> list[tuple[F, F, F]]:
-    """Verify Theorem 1(a): universal (11/200) sqrt(delta) + 7 60-cell C^1 spline supersolutions."""
+    """Verify Theorem 1(a): universal (13/250) sqrt(delta) + 7 pinned 60-cell C^1 spline supersolutions."""
     # 1. Exact Bernstein check of angular norm quartic on [0, 1] (secant_content_proof.md eq. 6):
     #    8 z^4 + 8 z^3 - 16 z^2 - 12 z + 15 has Bernstein coeffs [15, 12, 19/3, 0, 3]:
     ang_poly = [F(15), F(-12), F(-16), F(8), F(8)]
@@ -692,18 +710,25 @@ def verify_tilt_shift_stein_score(shift_splines: list[dict]) -> list[tuple[F, F,
         R = B_PK / p + 3 * B_PK / q
         um = tm * p * p
         ehi = exp_neg_hi_fast(tm, cnt=70)
-        u_lo_i = floor_int(um)
+        # Round u_m UPWARD so u_pts_int[idx] <= floor_int(x_lo^2) + floor_int(y^2)
+        # implies Q_SCALE * u_m <= u_pts_int[idx] <= Q_SCALE * (x_lo^2 + y^2) unconditionally:
+        u_hi_i = ceil_int(um)
         if idx_t > 0:
-            check(u_lo_i > u_pts_int[-1], "non-increasing 1D t-grid u_pts")
-        u_pts_int.append(u_lo_i)
+            check(u_hi_i > u_pts_int[-1], "non-increasing 1D t-grid u_pts")
+        u_pts_int.append(u_hi_i)
         g_hi_int.append(ceil_int(ehi * (1 + R) / (D * D)))
+    check(u_pts_int[0] == 0, "t-grid must start at u_0 == 0")
 
     y_cut = F(7, 2)
     Ns = 448
     dy = y_cut / Ns
     ym_sq_lo = [floor_int((m * dy) ** 2) for m in range(Ns)]
     ycut_sq_lo = floor_int(y_cut * y_cut)
-    check(u_pts_int[-1] > floor_int(F(144, 25)) + ycut_sq_lo, "t-grid does not cover x<=12/5, y<=7/2")
+    check(
+        t_pts[-1] * (A_PK + B_PK * t_pts[-1]) ** 2 > F(144, 25) + y_cut * y_cut
+        and u_pts_int[-1] > ceil_int(F(144, 25) + y_cut * y_cut),
+        "t-grid does not cover x<=12/5, y<=7/2",
+    )
     pi_lo = PI.lo
 
     fine480 = []
@@ -713,9 +738,11 @@ def verify_tilt_shift_stein_score(shift_splines: list[dict]) -> list[tuple[F, F,
         wj_lo = floor_int(xj_lo * xj_lo)
         acc = 0
         for y2 in ym_sq_lo:
-            acc += g_hi_int[bisect_right(u_pts_int, wj_lo + y2) - 1]
+            idx_g = bisect_right(u_pts_int, wj_lo + y2) - 1
+            check(0 <= idx_g < len(g_hi_int), "t-grid lookup index out of range")
+            acc += g_hi_int[idx_g]
         it = bisect_right(u_pts_int, wj_lo + ycut_sq_lo) - 1
-        check(it >= 0, "t-grid tail index underflow")
+        check(0 <= it < len(t_pts), "t-grid tail index out of range")
         tm = t_pts[it]
         pm = A_PK + B_PK * tm
         qm = A_PK + 3 * B_PK * tm
@@ -725,38 +752,89 @@ def verify_tilt_shift_stein_score(shift_splines: list[dict]) -> list[tuple[F, F,
         I_hi = F(acc, Q_SCALE) * dy + tail
         fine480.append(F(4, 5) * xj_hi * I_hi / pi_lo)
 
+    # Local peak refinement on coarse cells j = 45..67 (x in [9/40, 17/50]) to certify M_univ < 27/100
+    # and universal slope < 13/250 = 0.052:
+    t_pts_ref = (
+        [F(k, 4096) for k in range(4096)]
+        + [F(k, 1024) for k in range(1024, 4096)]
+        + [F(k, 256) for k in range(1024, 2305)]
+    )
+    u_ref_int, g_ref_int = [], []
+    for idx_t, tm in enumerate(t_pts_ref):
+        p = A_PK + B_PK * tm
+        q = A_PK + 3 * B_PK * tm
+        D = p * q
+        R = B_PK / p + 3 * B_PK / q
+        um = tm * p * p
+        ehi = exp_neg_hi_fast(tm, cnt=70)
+        u_hi_i = ceil_int(um)
+        if idx_t > 0:
+            check(u_hi_i > u_ref_int[-1], "non-increasing refined t-grid u_pts")
+        u_ref_int.append(u_hi_i)
+        g_ref_int.append(ceil_int(ehi * (1 + R) / (D * D)))
+    check(u_ref_int[0] == 0, "refined t-grid must start at u_0 == 0")
+
+    Ns_ref = 7168
+    dy_ref = y_cut / Ns_ref
+    ym_ref_sq_lo = [floor_int((m * dy_ref) ** 2) for m in range(Ns_ref)]
+    for j in range(45, 68):
+        sub_max = F(0)
+        for s in range(16 * j, 16 * (j + 1)):
+            xs_lo = F(s, 3200)
+            xs_hi = F(s + 1, 3200)
+            ws_lo = floor_int(xs_lo * xs_lo)
+            acc_r = 0
+            for y2 in ym_ref_sq_lo:
+                idx_g = bisect_right(u_ref_int, ws_lo + y2) - 1
+                check(0 <= idx_g < len(g_ref_int), "refined t-grid lookup index out of range")
+                acc_r += g_ref_int[idx_g]
+            it_r = bisect_right(u_ref_int, ws_lo + ycut_sq_lo) - 1
+            check(0 <= it_r < len(t_pts_ref), "refined t-grid tail index out of range")
+            tm_r = t_pts_ref[it_r]
+            pm_r = A_PK + B_PK * tm_r
+            qm_r = A_PK + 3 * B_PK * tm_r
+            Dm_r = pm_r * qm_r
+            Rm_r = B_PK / pm_r + 3 * B_PK / qm_r
+            tail_r = exp_neg_hi_fast(tm_r, cnt=70) * (1 + Rm_r) / (2 * y_cut * Dm_r)
+            I_hi_r = F(acc_r, Q_SCALE) * dy_ref + tail_r
+            val_r = F(4, 5) * xs_hi * I_hi_r / pi_lo
+            if val_r > sub_max:
+                sub_max = val_r
+        fine480[j] = sub_max
+
     N = 60
     M_cells_q = [max(fine480[8 * c : 8 * (c + 1)]) for c in range(N)]
 
-    # Exact x >= 12/5 tail: v(4) = 4 p(4)^2 < 144/25 <= x^2 + y^2, so t >= 4 > 1 and
+    # Exact x >= 12/5 tail: v(4) = 4 p(4)^2 = 80089/15625 < 144/25 <= x^2 + y^2, so t >= 4 > 1 and
     # v(t) g(v(t)) = t e^{-t} (1 + R(t)) / q(t)^2 <= 4 e^{-4} (1 + R(4)) / q(4)^2:
     p4 = A_PK + B_PK * F(4)
     q4 = A_PK + 3 * B_PK * F(4)
-    check(F(4) * p4 * p4 < F(144, 25), "v(4) < (12/5)^2 check failed")
+    check(F(4) * p4 * p4 == F(80089, 15625) < F(144, 25), "v(4) == 80089/15625 < (12/5)^2 check failed")
     R4 = B_PK / p4 + 3 * B_PK / q4
     M_tail_q = F(8, 5) * exp_neg_hi_fast(F(4), cnt=70) * (1 + R4) / (q4 * q4)
     M_univ = max(max(M_cells_q), M_tail_q)
-    check(M_univ < F(57, 200), f"universal m_shift'' cap {fmt_dec_up(M_univ)} >= 57/200")
+    check(M_univ < F(27, 100), f"universal m_shift'' cap {fmt_dec_up(M_univ)} >= 27/100")
     check(
         (F(3, 5) * M_univ) ** 2 * F(11, 108) < SHIFT_DELTA_SLOPE_UNIV * SHIFT_DELTA_SLOPE_UNIV,
-        "universal tilt-shift Stein slope >= 11/200",
+        "universal tilt-shift Stein slope >= 13/250",
     )
 
     # 3. Verify all 7 60-cell C^1 cubic spline ODE supersolutions on [0, 12/5] + constant [12/5, inf):
-    check(isinstance(shift_splines, list) and len(shift_splines) == 7, "expected 7 shift_splines rows")
+    check(
+        isinstance(shift_splines, list) and len(shift_splines) == len(EXPECTED_SHIFT_SPLINE_BANDS),
+        "expected 7 shift_splines rows",
+    )
     h_q = F(1, 25)
     SCALE_S = 10**8
     verified_bands = []
-    expected_edges = [
-        F(463, 10000), F(17, 250), F(11, 125), F(11, 100), F(13, 100), F(31, 200), F(1, 5), F(2, 5)
-    ]
     for idx_s, sp_row in enumerate(shift_splines):
         u_lo = parse_q(sp_row["lo"])
         u_hi = parse_q(sp_row["hi"])
         slope_cap = parse_q(sp_row["slope_cap"])
+        exp_lo, exp_hi, exp_cap = EXPECTED_SHIFT_SPLINE_BANDS[idx_s]
         check(
-            u_lo == expected_edges[idx_s] and u_hi == expected_edges[idx_s + 1] and slope_cap > 0,
-            f"shift_splines[{idx_s}] domain mismatch",
+            (u_lo, u_hi, slope_cap) == (exp_lo, exp_hi, exp_cap),
+            f"shift_splines[{idx_s}] mismatch vs pinned table: {(u_lo, u_hi, slope_cap)} != {(exp_lo, exp_hi, exp_cap)}",
         )
         v_ints = sp_row["values_1e8"]
         d_ints = sp_row["derivs_1e8"]
@@ -793,6 +871,11 @@ def verify_tilt_shift_stein_score(shift_splines: list[dict]) -> list[tuple[F, F,
             f"shift_splines[{idx_s}] K_q exceeds claimed slope_cap",
         )
         verified_bands.append((u_lo, u_hi, slope_cap))
+    check(
+        verified_bands == EXPECTED_SHIFT_SPLINE_BANDS
+        and all(s1 > s2 for (_, _, s1), (_, _, s2) in zip(verified_bands, verified_bands[1:])),
+        "shift_splines failed pinned monotonicity check",
+    )
     return verified_bands
 
 
@@ -1161,26 +1244,28 @@ def dual_price(p_coeffs: tuple[F, F, F, F], u: F, x0: F, x1: F) -> F:
 
 
 def score_gamma_35(u_lo: F, u_hi: F) -> F:
-    check(u_lo >= U_BAND_START, "score_gamma_35 expects u_lo >= 0.0463")
+    check(U_BAND_START <= u_lo < u_hi, "score_gamma_35 invalid interval")
+    overlapped = []
     for lo, hi, gam in COMBINED_SCORE_LADDER:
-        if u_lo >= lo and (hi is None or u_hi <= hi):
-            return gam
-    # Monotone decreasing gammas across [0.0463, inf): row containing u_lo bounds [u_lo, u_hi]
-    for lo, hi, gam in COMBINED_SCORE_LADDER:
-        if hi is None or u_lo < hi:
-            return gam
-    raise VerificationError("score_gamma_35 unreachable")
+        a = max(lo, u_lo)
+        b = u_hi if hi is None else min(hi, u_hi)
+        if a < b:
+            overlapped.append((a, b, gam))
+    cover_intervals_exact([(a, b) for a, b, _ in overlapped], u_lo, u_hi)
+    return max(gam for _, _, gam in overlapped)
 
 
 def shift_slope_on(u_lo: F, u_hi: F, verified_shift_bands: list[tuple[F, F, F]]) -> F:
-    for lo, hi, sl in verified_shift_bands:
-        if u_lo >= lo and u_hi <= hi:
-            return sl
-    # verified_shift_bands has decreasing slopes across [0.0463, 0.40]:
-    if u_hi <= U_BAND_END:
+    check(u_lo < u_hi, "shift_slope_on expects u_lo < u_hi")
+    if u_lo >= U_BAND_START and u_hi <= U_BAND_END:
+        overlapped = []
         for lo, hi, sl in verified_shift_bands:
-            if u_lo >= lo and u_lo < hi:
-                return sl
+            a = max(lo, u_lo)
+            b = min(hi, u_hi)
+            if a < b:
+                overlapped.append((a, b, sl))
+        cover_intervals_exact([(a, b) for a, b, _ in overlapped], u_lo, u_hi)
+        return max(sl for _, _, sl in overlapped)
     return SHIFT_DELTA_SLOPE_UNIV
 
 
@@ -1416,20 +1501,27 @@ def verify_all_energy_peak_cover(
 # 6. Theorem 3: Zero-Radius All-Energy Peak-Ray Consumer Extensions
 # ============================================================================
 CONSUMER_TARGETS = [
-    ("8.13(i)_eps_3_4_cap_500_701", F(3, 4), F(500, 701), F(516, 625), F(8513, 10000)),
-    ("8.10_eps_299_400_cap_713263e-6", F(299, 400), F(713263, 10**6), F(4107, 5000), F(8499, 10000)),
-    ("8.13(ii)_eps_94_125_cap_500_701", F(94, 125), F(500, 701), F(10359, 12500), F(5329, 6250)),
-    ("8.13d_eps_94_125_cap_713245e-6", F(94, 125), F(713245, 10**6), F(82963, 100000), F(85173, 100000)),
-    ("8.1_eps_1891_2500_cap_500_701", EPS_PK, F(500, 701), F(4171, 5000), F(857, 1000)),
+    # Wider intervals from Issue #971 (exact rational endpoint clearance > 9e-8):
+    ("8.13(i)_eps_3_4_cap_500_701_wide", F(3, 4), F(500, 701), F(33021, 40000), F(17027, 20000), F(9, 10**8)),
+    ("8.10_eps_299_400_cap_713263e-6_wide", F(299, 400), F(713263, 10**6), F(16427, 20000), F(16999, 20000), F(9, 10**8)),
+    ("8.13(ii)_eps_94_125_cap_500_701_wide", F(94, 125), F(500, 701), F(20716, 25000), F(21318, 25000), F(9, 10**8)),
+    ("8.13d_eps_94_125_cap_713245e-6_wide", F(94, 125), F(713245, 10**6), F(41479, 50000), F(42589, 50000), F(9, 10**8)),
+    ("8.1_eps_1891_2500_cap_500_701_wide", EPS_PK, F(500, 701), F(20853, 25000), F(21427, 25000), F(9, 10**8)),
+    # Inner subintervals with strict clearance > 1e-6:
+    ("8.13(i)_eps_3_4_cap_500_701_1e-6", F(3, 4), F(500, 701), F(516, 625), F(8513, 10000), F(1, 10**6)),
+    ("8.10_eps_299_400_cap_713263e-6_1e-6", F(299, 400), F(713263, 10**6), F(4107, 5000), F(8499, 10000), F(1, 10**6)),
+    ("8.13(ii)_eps_94_125_cap_500_701_1e-6", F(94, 125), F(500, 701), F(10359, 12500), F(5329, 6250), F(1, 10**6)),
+    ("8.13d_eps_94_125_cap_713245e-6_1e-6", F(94, 125), F(713245, 10**6), F(82963, 100000), F(85173, 100000), F(1, 10**6)),
+    ("8.1_eps_1891_2500_cap_500_701_1e-6", EPS_PK, F(500, 701), F(4171, 5000), F(857, 1000), F(1, 10**6)),
 ]
 
 
 def verify_zero_radius_consumers(targets=CONSUMER_TARGETS) -> list[dict]:
     """Verify exact zero-radius Peak-ray homothety intervals (mu = eps * p_0 <= 1)."""
     out = []
-    for label, eps, cap, t_lo, t_hi in targets:
+    for label, eps, cap, t_lo, t_hi, min_req in targets:
         mu = eps * P_PK
-        check(0 < mu <= 1 and mu * mu <= mu, f"{label}: invalid homothety scale mu={mu}")
+        check(0 < mu <= 1 and mu * mu <= mu and min_req > 0, f"{label}: invalid homothety scale mu={mu}")
         check(F(1) / eps == P_PK / mu, f"{label}: price identity 1/eps == p_0/mu failed")
         check(0 <= t_lo < t_hi, f"{label}: invalid t interval [{t_lo}, {t_hi}]")
         ell = mu * L0_PK
@@ -1437,7 +1529,7 @@ def verify_zero_radius_consumers(targets=CONSUMER_TARGETS) -> list[dict]:
         # By convexity of t -> t^2 - 2 ell t + 2 beta^2 / eps + mu S_HI, endpoints control [t_lo, t_hi]:
         clearances = [cap - (t * t - 2 * ell * t + 2 * beta * beta / eps + mu * S_HI) for t in (t_lo, t_hi)]
         min_cl = min(clearances)
-        check(min_cl > F(1, 10**6), f"{label}: endpoint clearance {fmt_dec(min_cl)} <= 1e-6")
+        check(min_cl > min_req, f"{label}: endpoint clearance {fmt_dec(min_cl, 10)} <= {fmt_dec_up(min_req, 10)}")
         out.append({
             "label": label,
             "mu": f"{mu.numerator}/{mu.denominator}",
@@ -1497,7 +1589,7 @@ def main() -> int:
         f"3.3b Gauss-Radau w0={res['radau_w0']}, M={res['radau_mixture_max']}"
     )
     print(
-        f"  Theorem 1: universal ||dh|| < (11/200) sqrt(delta) + {res['shift_spline_bands']} spline bands; "
+        f"  Theorem 1: universal ||dh|| < (13/250) sqrt(delta) + {res['shift_spline_bands']} spline bands; "
         f"FY slopes dh={res['dh_fy_slopes']}, c12={res['c12_fy_slopes']}, c35={res['c35_fy_slopes']}"
     )
     print(

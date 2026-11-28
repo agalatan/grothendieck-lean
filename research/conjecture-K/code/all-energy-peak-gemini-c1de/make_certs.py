@@ -64,7 +64,7 @@ SCORE_BARRIERS = [
 ]
 
 # Certified rational constants verified in verify.py:
-SHIFT_DELTA_SLOPE_UNIV = F(11, 200)  # Universal u > 0: ||dh||_2 <= (11/200) sqrt(delta) = 0.055 sqrt(delta)
+SHIFT_DELTA_SLOPE_UNIV = F(13, 250)  # Universal u > 0: ||dh||_2 <= (13/250) sqrt(delta) = 0.052 sqrt(delta)
 SHIFT_SPLINE_BANDS = [
     (F(463, 10000), F(17, 250), F(427, 10000)),     # [0.0463, 0.068]: ||dh||_2 <= 0.0427 sqrt(delta)
     (F(17, 250), F(11, 125), F(203, 5000)),         # [0.068, 0.088]:  ||dh||_2 <= 0.0406 sqrt(delta)
@@ -382,7 +382,7 @@ def compute_m2_shift_enclosures_and_splines():
         R = B_PK / p + 3 * B_PK / q
         um = tm * p * p
         ehi = exp_neg_hi(tm, cnt=70)
-        u_pts_int.append(floor_int(um))
+        u_pts_int.append(ceil_int(um))
         g_hi_int.append(ceil_int(ehi * (1 + R) / (D * D)))
 
     y_cut = F(7, 2)
@@ -409,6 +409,41 @@ def compute_m2_shift_enclosures_and_splines():
         I_hi = F(acc, Q_SCALE) * dy + tail
         fine480.append(F(4, 5) * xj_hi * I_hi / pi_lo)
 
+    t_pts_ref = (
+        [F(k, 4096) for k in range(4096)]
+        + [F(k, 1024) for k in range(1024, 4096)]
+        + [F(k, 256) for k in range(1024, 2305)]
+    )
+    u_ref_int, g_ref_int = [], []
+    for tm in t_pts_ref:
+        p = A_PK + B_PK * tm
+        q = A_PK + 3 * B_PK * tm
+        D = p * q
+        R = B_PK / p + 3 * B_PK / q
+        um = tm * p * p
+        ehi = exp_neg_hi(tm, cnt=70)
+        u_ref_int.append(ceil_int(um))
+        g_ref_int.append(ceil_int(ehi * (1 + R) / (D * D)))
+    Ns_ref = 7168
+    dy_ref = y_cut / Ns_ref
+    ym_ref_sq_lo = [floor_int((m * dy_ref) ** 2) for m in range(Ns_ref)]
+    for j in range(45, 68):
+        sub_max = F(0)
+        for s in range(16 * j, 16 * (j + 1)):
+            xs_lo, xs_hi = F(s, 3200), F(s + 1, 3200)
+            ws_lo = floor_int(xs_lo * xs_lo)
+            acc_r = sum(g_ref_int[bisect_right(u_ref_int, ws_lo + y2) - 1] for y2 in ym_ref_sq_lo)
+            it_r = bisect_right(u_ref_int, ws_lo + ycut_sq_lo) - 1
+            tm_r = t_pts_ref[it_r]
+            pm_r, qm_r = A_PK + B_PK * tm_r, A_PK + 3 * B_PK * tm_r
+            Dm_r = pm_r * qm_r
+            Rm_r = B_PK / pm_r + 3 * B_PK / qm_r
+            tail_r = exp_neg_hi(tm_r, cnt=70) * (1 + Rm_r) / (2 * y_cut * Dm_r)
+            val_r = F(4, 5) * xs_hi * (F(acc_r, Q_SCALE) * dy_ref + tail_r) / pi_lo
+            if val_r > sub_max:
+                sub_max = val_r
+        fine480[j] = sub_max
+
     N = 60
     M_cells_q = []
     for c in range(N):
@@ -420,7 +455,7 @@ def compute_m2_shift_enclosures_and_splines():
     R4 = B_PK / p4 + 3 * B_PK / q4
     M_tail_q = F(8, 5) * exp_neg_hi(F(4), cnt=70) * (1 + R4) / (q4 * q4)
     M_univ = max(max(M_cells_q), M_tail_q)
-    print(f"m_shift'' universal cap <= {float(M_univ):.6f} (< 57/200={float(F(57,200)):.4f}: {M_univ < F(57,200)})")
+    print(f"m_shift'' universal cap <= {float(M_univ):.6f} (< 27/100={float(F(27,100)):.4f}: {M_univ < F(27,100)})")
 
     # Solve 60-cell C^1 cubic spline supersolutions on [0, 12/5] (step 1/25, constant on [12/5, inf)) for each band:
     h_q = F(1, 25)

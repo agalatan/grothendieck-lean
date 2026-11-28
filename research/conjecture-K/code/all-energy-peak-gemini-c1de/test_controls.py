@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-float, zero-assert AST, parity, and 21-control suite for Issue #971 (KAEP).
+"""Zero-float, zero-assert AST, parity, and 23-control suite for Issue #971 (KAEP).
 
 Agent-ID: gemini-c1de. Closes #971.
 Run with `python3 -IB test_controls.py` or `python3 -IB -O test_controls.py`.
@@ -76,7 +76,7 @@ def main() -> int:
     audit_subprocess_parity()
     print("  [PASS] `-IB` and `-IB -O` outputs match byte-for-byte")
 
-    print("3. Running 21 negative/corruption controls...")
+    print("3. Running 23 negative/corruption controls...")
     ck_dir = REPO_ROOT / "research/conjecture-K"
     base_cert = json.loads((HERE / "cert_all_energy_peak.json").read_text(encoding="utf-8"), parse_float=F)
     radau_params = vf.verify_radau_curvature(base_cert["radau"])
@@ -249,12 +249,32 @@ def main() -> int:
     # Control 19: false consumer interval crossing 8.13d's 0.82957 price floor
     def corrupt_consumer_floor():
         bad_targets = list(vf.CONSUMER_TARGETS)
-        bad_targets[3] = ("8.13d_past_floor", F(94, 125), F(713245, 10**6), F(829, 1000), F(85173, 100000))
+        bad_targets[3] = ("8.13d_past_floor", F(94, 125), F(713245, 10**6), F(829, 1000), F(42589, 50000), F(9, 10**8))
         vf.verify_zero_radius_consumers(bad_targets)
 
     expect_reject("ctrl_19_consumer_past_8_13d_price_floor", corrupt_consumer_floor)
 
-    print("PASS: All AST, parity, and 21 negative/corruption controls succeeded.")
+    # Control 20: inflated second shift-spline slope_cap ("1/10" instead of pinned "203/5000")
+    def corrupt_unpinned_shift_cap():
+        bad_s = copy.deepcopy(base_cert["shift_splines"])
+        bad_s[1]["slope_cap"] = "1/10"
+        vf.verify_tilt_shift_stein_score(bad_s)
+
+    expect_reject("ctrl_20_unpinned_second_shift_spline_cap", corrupt_unpinned_shift_cap)
+
+    # Control 21: straddling shift_slope_on returns max over overlapped bands and rejects uncovered gaps
+    mod_bands = list(vf.EXPECTED_SHIFT_SPLINE_BANDS)
+    mod_bands[1] = (F(17, 250), F(11, 125), F(1, 10))
+    require(
+        vf.shift_slope_on(F(67, 1000), F(69, 1000), mod_bands) == F(1, 10),
+        "shift_slope_on failed to take max across straddled band boundary",
+    )
+    expect_reject(
+        "ctrl_21_shift_slope_uncovered_gap",
+        lambda: vf.shift_slope_on(F(67, 1000), F(9, 100), mod_bands[:1]),
+    )
+
+    print("PASS: All AST, parity, and 23 negative/corruption controls succeeded.")
     return 0
 
 
