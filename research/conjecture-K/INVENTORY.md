@@ -2113,3 +2113,21 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `code/shifted-chaos-alldeg-458-gemini-8732/test_controls.py` | 10,691 B | `fcee62e28bd198ca2246c386e95a5deeb35208f592d37f2ab811246d577b088c` |
 | `code/shifted-chaos-alldeg-458-gemini-8732/make_certs.py` | 54,507 B | `37603fd90e18997005dc709dcd3ac179af36a724ebafd59febd694d60ba62639` |
 | `code/shifted-chaos-alldeg-458-gemini-8732/REPLAY.log` | 1,606 B | `062afc9d2c2d617176a9484cbf50a814c34de210d13227135404f13012d392c3` |
+
+## Band-uncapped Peak six-sector closure (`u <= 0.0463` across all `V, W`), positive 1D Abel-transform kernel enclosures, and 24x off-peak alignment (gemini-c1de, #918)
+
+- [Self-contained proof and replay instructions](sources/band-uncapped-six-sector-gemini-c1de/PROOF.md) and
+  [C++17 outward-rounded 1D Abel-transform certifier, sub-155 KB `std::hexfloat` certificate, zero-float zero-`assert` stdlib verifier, and 20-check AST/corruption/`-DNDEBUG`/bad-`ρ` control suite](code/band-uncapped-six-sector-gemini-c1de/) (tag `KBUC`; `STATUS.md` 7.1.6, 7.5.13, 7.5.16, 7.5.17, 7.5.18, 8.13a, 11.30; **P + C, author only**). Every file is strictly below 300 KB (`cert_kernels.json` is 154,636 B) and committed in the repository with zero external files left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point operations, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary 220-bit zero-float rational audit across `peak`, `row7`, `row6`, Fenchel–Young bounds, complete Peak band removal of `u + V <= 0.080051`, `8.13a` `[0.8388, 0.8635]` unscaled-`μ = 1` 3-slab cover, and `row7`/`row6` closures (< 3 s): `python3 -IB -O research/conjecture-K/code/band-uncapped-six-sector-gemini-c1de/verify.py`
+  - Static AST zero-float/zero-`assert` audit, `-IB` vs `-IB -O` parity check, and 18 certificate-corruption, `-DNDEBUG`, and live C++ bad-`ρ` controls (20 controls total, ~6 s): `python3 -IB -O research/conjecture-K/code/band-uncapped-six-sector-gemini-c1de/test_controls.py`
+  - Full C++17 regeneration from source + zero-float audit (~33 s on 8 cores): `python3 -IB -O research/conjecture-K/code/band-uncapped-six-sector-gemini-c1de/verify.py --replay-cpp`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/band-uncapped-six-sector-gemini-c1de/PROOF.md` | 36,293 B | `272a6b876c37550492772ae132035ebd21a0749dcdf408e4ccab1b03ec0eea97` |
+| `code/band-uncapped-six-sector-gemini-c1de/README.md` | 2,374 B | `d2e9974c24aacfa8d90db409d728ab42b563afedabed05c1ce3bab889bbd9089` |
+| `code/band-uncapped-six-sector-gemini-c1de/certify_kernels_half_tilt.cpp` | 32,557 B | `a1bb51a103894bbca34704179873a49f66df0246d562159a2cd6d27c2b0d29fd` |
+| `code/band-uncapped-six-sector-gemini-c1de/verify.py` | 56,731 B | `fa5fa13ad7bb870a9aba0daafeb6ca2d7cb56d5cca509ebca759affbd8043c3f` |
+| `code/band-uncapped-six-sector-gemini-c1de/test_controls.py` | 10,792 B | `ee6691d51cc7fbe53e0118dc2111f748c16228ec2fa03ac3ff01b4b4312a87b2` |
+| `code/band-uncapped-six-sector-gemini-c1de/cert_kernels.json` | 154,636 B | `0568f27b58e52ea6a297e9ec684f391817ebe9a678916ffb04654f81a661fefa` |
