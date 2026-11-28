@@ -31,4 +31,4 @@ Put $r=-m$. At both scales the [baseline enclosure](../ga1-group-baseline-codex-
  =\frac{1196}{3181}>\frac{3}{8}>\frac{7}{20}.
 \]
 
-The sign of the trial value against the original reference matters here. For an allocation that counts the optimized baseline once in the numerator but retains the original deficit, the comparison is $(m+\sum_g(U_g-m))/Z$. That comparison and the separate Stage 0 theta condition remain open.
+The sign of the trial value against the original reference matters here. For an allocation that counts the optimized baseline once in the numerator but retains the original deficit, the comparison is $(m+\sum_g(U_g-m))/Z$. [Row 4.57h](../ga1-original-group-share-codex-062a/PROOF.md) settles that comparison at both scales. The separate Stage 0 theta condition remains open.

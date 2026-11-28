@@ -87,8 +87,8 @@ def magnitude(row, r, u):
                         abs(d)*exponential)
 
 
-def panels(magnitude_bound, budget, limit=7.):
-    factor = ball(Fraction(factorial(ORDER)**4, (2*ORDER+1)*factorial(2*ORDER)**2))
+def panels(magnitude_bound, budget, limit=7., order=ORDER):
+    factor = ball(Fraction(factorial(order)**4, (2*order+1)*factorial(2*order)**2))
     pending = [(0., limit, 0., 1.)]
     while pending:
         a, b, c, d = pending.pop()
