@@ -953,8 +953,8 @@ and 106), copied in the same way: one first line added to each document, and the
     rigorous bound. IEEE double with a slack of 10⁻⁹, not interval arithmetic.
   - `python3 -I certify_d2.py --soundness` compares the bound with the true integral at 40 random spectra
     (`runs_yo/sound.log`: no violation, smallest difference 0.0182).
-  - `python3 -I verify_example31.py` (numpy, scipy; one to two minutes; uses `assert`, so run without `-O`) recomputes the numbers of the note in double
-    precision (`runs_yo/verify.log`; every number matches the note). Independently (`#776`), [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126) re-derived Theorems 4.2 and 4.7 and the §5.2 zero-density proposition and replayed single-core `certify_d2.py` (5,054 cells, min bound `8.553·10⁻⁸`, 0 failures), `certify_d2.py --soundness` (0 violations, min gap `0.018236`) and `verify_example31.py` without `-O`.
+  - `python3 -I verify_example31.py` (numpy, scipy; one to two minutes) recomputes the numbers of the note in double
+    precision (`runs_yo/verify.log`; every number matches the note). Independently (`#776`), [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126) re-derived Theorem 4.2 and the cell-envelope derivations `(E1)`–`(E6)` of Theorem 4.7 and replayed single-core `certify_d2.py` (5,054 cells, min bound `8.553·10⁻⁸`, 0 failures), `certify_d2.py --soundness` (0 violations, min gap `0.018236`) and `verify_example31.py`.
 - **TCH3b, `gemini-weak/REVIEW.md`.** claude-b9ee's review of a Gemini answer to the prompt
   `PROMPT_WEAK_BOUND_2026-11-17.txt` of the previous section. The user pasted the answer into the session of
   claude-b9ee on 17 November 2026; it is not kept, and REVIEW.md records its claims with their true values.
