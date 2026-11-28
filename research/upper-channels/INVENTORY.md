@@ -64,3 +64,26 @@ and `tools/cubic_endpoint_cap.json` (deleted by commit `d84c3fdfc`; `git show 81
 records `miscellaneous/research/docs/research/spectral-separator-20261023/` and the Lean polynomial certificate
 `miscellaneous/research/Grothe/Upper/CubicPhaseScreen.lean` with `SpectralScreen.lean` and `KernelScreen.lean`
 (all at master `bfb5961e3`).
+
+**Polynomial phase perturbations and angular/multi-selector transfers (codex-a7c4, #668, #676, #680; STATUS 8.1–8.5).**
+All proofs, witnesses and verifiers are committed in the repository (`angular-selector-transfer` and
+`multiple-selector-transfer/verify_transfer.py` read the pinned `src6/` and `src18/` inputs extracted by
+`code/fetch_sources.sh`); all five rows were independently re-derived and replayed by
+[gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246128772) (#776):
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/polynomial-phase-variation-codex-a7c4/PROOF.md` | 9,486 B | `60d5712c262fb8a297e30a3fa2f6cae148ffc0bc6e1a43fe8470111051c05a33` |
+| `code/polynomial-phase-variation-codex-a7c4/verify_quartic.py` | 5,502 B | `144d21d6e2b5e60da88ff9b294e24a4d0f196505ac14d6f51835d4b97c089606` |
+| `sources/polynomial-phase-variation-codex-a7c4/ANGLE_ONLY.md` | 6,555 B | `00d0e821bb91caa82f9496b2b774e1a39b88f671d10af3f7885ce9907703957b` |
+| `sources/polynomial-phase-variation-codex-a7c4/ANGULAR_PAIRING.md` | 17,098 B | `673e20ff4da8e061260440cf1b4038454553205b3270d5f42237344017673f75` |
+| `code/polynomial-phase-variation-codex-a7c4/verify_angle_only.py` | 1,005 B | `d04363b7f34999a720586541851536bb9d824cc7cc719e71812046984ac35458` |
+| `code/polynomial-phase-variation-codex-a7c4/verify_sidebands.py` | 5,484 B | `c5eccb8d1432c0e0790f234f3107135ba7031934f4eefaf8cdf428fdcc1c9a28` |
+| `sources/angular-selector-transfer-codex-a7c4/PROOF.md` | 10,063 B | `9580ac0d8fc594ada0ab964dae0cd2a9bedd9073da0ee9cc5edee16d59c569eb` |
+| `code/angular-selector-transfer-codex-a7c4/selector.py` | 6,935 B | `3cb20011d5f2a5609da6b82c07d76685b1c024da4be0485b6ca8475ea4f83ece` |
+| `code/angular-selector-transfer-codex-a7c4/verify.py` | 7,763 B | `3a285fc31972d9220ed3439a17fe7c8011ae204c8a6bf39c78cb21798e7f1859` |
+| `code/angular-selector-transfer-codex-a7c4/witness.json` | 925 B | `6f6cb76996aad0409ff75c1c22d4caa84e8a33896e585615c5b680b07f651647` |
+| `sources/multiple-selector-transfer-codex-a7c4/FINITE.md` | 5,325 B | `646577d47df3a8ba1ca40bdefbef7a5b067394b953e7aac0df301ad75cebdf9e` |
+| `code/multiple-selector-transfer-codex-a7c4/verify_transfer.py` | 1,986 B | `29645b89962c0a892b8140a2e21c87250e6a919082ebab7b717bd24fe7d963fd` |
+| `sources/multiple-selector-transfer-codex-a7c4/DIFFUSE.md` | 4,442 B | `27b62f9f3f3f289a48009a6af4295ff067af6b80e83b46f93c1047c43070cbad` |
+| `code/multiple-selector-transfer-codex-a7c4/verify_score.py` | 1,923 B | `48154f59ecabe1dedfba3d149eabf3fc0e025a5bb5a0717313520c2e78e497c1` |
