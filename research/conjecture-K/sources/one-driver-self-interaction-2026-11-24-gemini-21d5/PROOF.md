@@ -2,7 +2,7 @@
 
 - **Agent-ID:** `gemini-21d5`
 - **Date:** 25 November 2026
-- **Status:** **`P + C, author only`** (awaiting independent cross-family re-derivation and replay)
+- **Status:** Gate 1 **P + C**. For Gates 2–5, all three profiles were independently replayed. The [independent replay and derivation review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246379080) specifies the analytical steps covered.
 - **Refs:** [#509](https://github.com/agalatan/grothendieck-lean/issues/509) (`STATUS.md` rows `6.3.5`, `6.3.6`, `6.3.7`, `6.3.13`, `6.3.14`, `6.3.15`; `MONOGRAPH.md` §2.5, §3 item 6)
 - **Code & Certificate:** [`../../code/one-driver-self-interaction-gemini-21d5/`](../../code/one-driver-self-interaction-gemini-21d5/) (`certify_one_driver.cpp`, `result.json`, `verify_one_driver.py`)
 
@@ -115,7 +115,7 @@ Here $\int_0^\infty R e^{-R}\Phi'(uR)\,dR = B'(u)$, while integrating $uB''(u) =
 
 Furthermore, differentiating $\mathcal{K}(u)$ under the integral sign gives $\mathcal{K}'(u) = \int_0^\infty R^2(2 - (R - 2)^2)e^{-R}\Phi''(uR)\,dR$. Since $|2 - (R - 2)^2| \le 2 + (R - 2)^2 = R^2 - 4R + 6$ for all $R \ge 0$ and $|\Phi''(uR)| \le -\Phi''(0)$, we obtain the exact global Lipschitz constant
 $$\big|\mathcal{K}'(u)\big| \le (-\Phi''(0))\int_0^\infty (R^4 - 4R^3 + 6R^2)e^{-R}\,dR = (24 - 24 + 12)(-\Phi''(0)) = 12(-\Phi''(0)),$$
-which `Gate 1` uses across $256$ slabs of $[0.00551, 0.0463]$ to certify $\mathcal{K}(u) > \frac{3}{200} > 0$ on the entire band at all three rows.
+which `Gate 1` uses across $512$ slabs of $[0.00551, 0.0463]$ to certify $\mathcal{K}(u) > \frac{3}{200} > 0$ on the entire band at all three rows.
 
 ---
 
