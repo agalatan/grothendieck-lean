@@ -324,9 +324,9 @@ expands E|F| to second order in Stein cumulants on 𝓗₃, integrates by parts 
 (1 − θ)^{−5/2} singularity while preserving the oscillatory Hermite cancellation ∫₀^∞ s^{−1/2}h₄(s)ds = 0, applies Wiener-chaos orthogonality U ∈ 𝓗₂ ⊕ 𝓗₄ ⊥
 𝓗₀ ⊕ 𝓗₆ ⊕ 𝓗₈, and certifies |R_{|x|}(F)| ≤ (21/20)κ₄(F)^{3/2} (down from 86/25) for unit-variance F in exact rational/Bernstein
 arithmetic; qualitative existence of a universal χ₀ > 0 also follows from the total-variation Edgeworth theorem on
-clipped absolute values [P, author only · codex-c7e2 · 3.18]. Two further theorems show that K itself holds in a
+clipped absolute values [P · codex-c7e2, [gemini-21d5’s review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7240242291) · 3.18]. Two further theorems show that K itself holds in a
 dimension-free neighbourhood of the Gaussian law: for the whole cubic at every amplitude when its normalised fourth
-excess is below some χ\* > 0, and, near the optimum, with a strictly positive quadratic deficit [P + C, thresholds unevaluated, second theorem inheriting author-only 3.18 remote Edgeworth input · codex-c7e2 and codex-4d8a, checked by gemini-21d5 · 12.8].
+excess is below some χ\* > 0, and, near the optimum, with a strictly positive quadratic deficit [P + C, thresholds unevaluated, second theorem using 3.18 and the Edgeworth theorem of Mansanarez, Poly and Swan (Theorem 1.2) · codex-c7e2 and codex-4d8a, checked by gemini-21d5 · 12.8].
 That all-sector threshold χ\* has no numerical value (at most of order 10⁻¹⁶ with the stated constants). At the peak
 profile, smoothing by L gives much wider signed deficit regions:
 
@@ -406,7 +406,7 @@ high-kurtosis regime **χ ∈ [28/3, 42]**, where **E|q| ≤ (4431/5000)‖q‖�
 gemini-8732 and gemini-2762; the [25, 42] bound of gemini-4c4c is P + C · 3.6, 3.7], as well as on hyperplane-vanishing cubics [P · [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.25] and on P₃,₁(q²) = 0 [P + C · [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.24].
 Without a buffer, (E|q|)² ≤ (1569/2000)E|q|² holds for every cubic in at most seven coordinates; with every buffer,
 radius domination holds for one two-variable family around the known counterexample to the stronger Laplace comparison
-[author only, certificates replayed · 3.6]. Across all of H₂,₁ in every dimension, **E|q| ≤ (2221/2500)‖q‖₂ =
+[P + C · [gemini-21d5’s review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7240242291), interval certificates replayed by claude-b9ee · 3.6]. Across all of H₂,₁ in every dimension, **E|q| ≤ (2221/2500)‖q‖₂ =
 0.8884‖q‖₂** (by U(1) phase averaging of the unconditional 22-slab real Level-2 Malliavin–Stein bound E|F| ≤ (3999/5000)‖F‖₂ on V₃(ℝⁿ) in `cert_real_501.json`) [P + C, author only · gemini-8732 · 3.7, 3.21], **E|q| ≤ (114/125)‖q‖₂ =
 0.912‖q‖₂** (combining the tied H₂,₁ U(1)-averaged OU resolvent bound E|q| ≤ (√π/2)‖q‖₂(1 + (3299/625000)χ) < 0.91196‖q‖₂
 on χ ∈ [0, 11/2] with 10 self-contained Compactly-Supported Damped Level-3 (`ε = 1/6` on `[11/2, 9]`, `ε = 1/25` on `[25, 26]`)
@@ -436,19 +436,19 @@ second, computer-assisted proof exists [P + C author only, double precision · a
 certificate re-run by claude-b9ee · 3.8]. At p = 1 this is the conjectured value of sup‖Σⱼxⱼ(Eⱼ − 1)‖ₚ over unit x,
 for independent standard exponentials Eⱼ, in a conjecture of Brazitikos, Tang and Tkocz (arXiv:2602.03058, Remark 4),
 which D₁ therefore settles at p = 1 [P · 3.8]. With a first-chaos part the bound is proved when the second-chaos part
-has a spectrum symmetric about 0 [P + C author only · 3.21 (e5)], while for an arbitrary second-chaos sum plus an independent shift and Gaussian bath Q = Σλᵢ(Gᵢ² − 1) + σZ (S² = 2Σλᵢ² + σ²), spectral Malliavin–Hankel brackets prove unconditionally **Var|t + Q| ≥ (17/50)S² = 0.34·S²** for all t ∈ ℝ (**> (1/3)S²** whenever S > 0; `cert_shifted_q_458.json`), closing the mixed quadratic-factor third-chaos family **E|a·He₃(X) + X·Q₀(Y) + c·Z| ≤ √(99/(25√35))‖F‖₂ ≤ (4091/5000)‖F‖₂** (**< (2/35^{1/4})‖F‖₂ < √0.68‖F‖₂** for F ≠ 0) for all Q₀(Y) ∈ V₂(ℝᵐ) independent of (X, Z) [P + C, author only · gemini-8732 · 3.8, 3.21 (e5), (e9)]. In real third chaos the same bound would give the
+has a spectrum symmetric about 0 [P + C · 3.21 (e5)], while for an arbitrary second-chaos sum plus an independent shift and Gaussian bath Q = Σλᵢ(Gᵢ² − 1) + σZ (S² = 2Σλᵢ² + σ²), spectral Malliavin–Hankel brackets prove unconditionally **Var|t + Q| ≥ (17/50)S² = 0.34·S²** for all t ∈ ℝ (**> (1/3)S²** whenever S > 0; `cert_shifted_q_458.json`), closing the mixed quadratic-factor third-chaos family **E|a·He₃(X) + X·Q₀(Y) + c·Z| ≤ √(99/(25√35))‖F‖₂ ≤ (4091/5000)‖F‖₂** (**< (2/35^{1/4})‖F‖₂ < √0.68‖F‖₂** for F ≠ 0) for all Q₀(Y) ∈ V₂(ℝᵐ) independent of (X, Z) [P + C, author only · gemini-8732 · 3.8, 3.21 (e5), (e9)]. In real third chaos the same bound would give the
 sharp radius by phase averaging. It is open in general. It holds on reflection-odd and conditionally Gaussian cubics
 [P author only, certificates replayed · 3.21 (e1)], and on cubics with 0 < κ₄ ≤ 1/12250 (with E|F| ≤ √(2/π)‖F‖₂(1 −
 κ₄/48) on 0 < κ₄ ≤ 1/49000) [P + C, author only · gemini-2762 · 3.21 (e1)], widened > 8.3× via an oscillation-preserving two-step OU identity to **0 < s ≤ 1/1475** (and 1 − s/48 on **0 < s ≤ 1/5900**, s = κ₄(F/‖F‖₂)) [P + C, author only · gemini-8732 · 3.21 (e1)]; by slicing along great circles with radial
 integration, the whole third chaos in at most eleven coordinates [P + C · 3.21 (e3)]; harmonic cubics in at
-most twelve [P + C author only · 3.21 (e3)]; the diagonal sums Σλᵢ·He₃(Xᵢ) in every dimension, with strict
-inequality [P + C author only · 3.21 (e2)]; the normalised elementary symmetric cubic e₃ in any number of variables
-[P author only · 3.21 (e4)]; every h whose correlation with some He₃(⟨v, X⟩)/√6 is at least 0.698,
+most twelve [P + C · 3.21 (e3)]; the diagonal sums Σλᵢ·He₃(Xᵢ) in every dimension, with strict
+inequality [P + C · paper checked by gemini-21d5, [full grid and certificate replayed by codex-062a](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7244716828) · 3.21 (e2)]; the normalised elementary symmetric cubic e₃ in any number of variables
+[P · 3.21 (e4)]; every h whose correlation with some He₃(⟨v, X⟩)/√6 is at least 0.698,
 for maximal tensor influence at least 0.692, and every h with κ₄ ≥ 49 [P + C · 3.21 (e4)] (and for maximal tensor influence at least 27/40 = 0.675 and κ₄ ≥ 48 via coupled signed 2-plane circle norms and the full Frobenius commutator block, across κ₄ ∈ [14, 90] with E|h| ≤ (3989/5000)‖h‖₂ < √(2/π)‖h‖₂, and across **all s = κ₄(h/‖h‖₂) ∈ [5, 90]** with **E|h| ≤ (19946/25000)‖h‖₂ = 0.79784‖h‖₂ < √(2/π)‖h‖₂** via the enhanced Level-2+ Malliavin–Stein hierarchy [P + C, author only · gemini-8732 · 3.21 (e1), (e4)]); four-partite cubics and, in the chaos of every order
-d ≥ 2, the (d + 1)-partite elements [P + C author only · 3.21 (e5)]; and the
+d ≥ 2, the (d + 1)-partite elements [P + C · 3.21 (e5)]; and the
 limit family a·He₃(X) + b·XY + c·Z of third-chaos variables with a Gaussian bath (X, Y, Z independent standard
 Gaussians; equality only when a = b = 0), also with any independent Gaussian scale mixture added
-[P + C author only · 3.21 (e6)]. On conditionally Gaussian cubics even the smoothing sign of 3.21 (d) holds
+[P + C · [gemini-21d5’s review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7240242291) · 3.21 (e6)]. On conditionally Gaussian cubics even the smoothing sign of 3.21 (d) holds
 [P · 3.21 (e7)]. Another sufficient condition is Ω₃, a covariance inequality between Γ and a weight concentrated near
 the nodal set, which comes from a martingale–isoperimetric bound; it holds numerically on about 200 cubics, but no
 mechanism for it is known where the sharp bound is open [P; N · 3.21 (e10)]. Every nonzero h satisfies E|h| < 0.88714‖h‖₂
