@@ -1,7 +1,7 @@
 # Multi-channel bivariate smoothed-cell, phase, and tiger certificate
 
 This directory holds the exact rational input data (`certificate.json`) used by
-`tools/gen_upper_bivar.py` to generate the `Grothe/UpperBivar/` Lean modules byte
+`tools/gen_upper_bivar.py` to generate the `Grothe/Upper/Bivariate/` Lean modules byte
 for byte (`AGENTS.md §13`).
 
 ## Mathematical summary
@@ -12,20 +12,20 @@ The certificate proves the unconditional upper bound
 K_G^C <= 10^30 / 711971541341811014386385764712 = 1.40455052194271506891... <= 1.404550522
 ```
 
-(`Grothe.UpperBivar.bound`, `Grothe.UpperBivar.constant_le`, and the upper half of
+(`Grothe.Upper.bound`, `Grothe.Upper.constant_le`, and the upper half of
 `Grothe.Statement.main_bounds`).
 
-It combines the established six-channel witness (`Grothe/UpperSixExact/`) with five
+It combines the established channel witness (`Grothe/Upper/Certificate/`) with five
 pruned, jointly tuned polynomial preprocessors (`10^12` rational tap scale, `10^15`
 weight scale, `59` nonzero taps across the five new channels; `7` of the `11` total
 mixture slots carry positive weight) acting solely on the three already-certified
-maps and moment/overlap tables in `Grothe/UpperSix/Haagerup/Data/OverlapData.lean`:
+maps and moment/overlap tables in `Grothe/Upper/Rounding/Data/OverlapData.lean`:
 
 1. **Reflected tiger (`tigMuList`, 1 channel):** odd degree-3 preprocessor
    `(-r(t), r(t))` with `R = [930829837991 / 10^12, -69170162009 / 10^12]` at Hardy
    radius `rho = 119603/100000` (`11` circle-mean Simpson steps), tail cap `1 / 10^15`,
-   supplementing the two reflected-tiger channels (`r3Q`, `r4Q`) of `UpperSixExact`.
-2. **Multi-term phase (`haagMuList 801`, 1 channel):** odd degree-81 polynomial
+   supplementing the two reflected-tiger channels (`r3Q`, `r4Q`) of `Grothe/Upper/Certificate/Bound.lean`.
+2. **Multi-term phase (`phaseMuList 801`, 1 channel):** odd degree-81 polynomial
    `(p(t), 0)` (`P` of degree `40` in `t^2`, `14` nonzero taps) evaluated through index
    `800` (`n <= 1601`) at `rho = 25529/25000` (`80` circle-mean Simpson steps), with
    Hardy tail cap `82 / 10^15`.
@@ -45,10 +45,10 @@ Exact endpoint budget (`/ 10^30`):
 
 All five new disk-positivity and Hardy circle-mean bounds (`3,092` total circle-mean
 Simpson steps, `154` disk-positivity steps) are verified in the Lean kernel
-(`decide +kernel`) via degree-2 Taylor models (`Grothe/UpperBivar/ContourChecks/` and
-64-step sub-arc chaining in `Grothe/UpperBivar/SubArc.lean`). The single `native_decide`
-fact added by this certificate is `Haagerup.UpperBivar.budgets_ok`
-(`Grothe/UpperBivar/Head.lean`), which checks the `2^128`-scaled interval head sum,
+(`decide +kernel`) via degree-2 Taylor models (`Grothe/Upper/Bivariate/ContourChecks/` and
+64-step sub-arc chaining in `Grothe/Upper/Bivariate/SubArc.lean`). The single `native_decide`
+fact added by this certificate is `Grothe.Upper.Bivariate.budgets_ok`
+(`Grothe/Upper/Bivariate/Head.lean`), which checks the `2^128`-scaled interval head sum,
 linear floors, and head lengths.
 
 ## Reproduction
@@ -57,5 +57,5 @@ From the repository root:
 
 ```sh
 python3 tools/gen_upper_bivar.py --check
-lake build Grothe.UpperResult
+lake build Grothe.Upper.Result
 ```

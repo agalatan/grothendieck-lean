@@ -13,11 +13,11 @@ value.
 
 ## The constants
 
-| | value | exact form in Lean | theorem |
-|---|---|---|---|
-| lower bound | $1.4020271923 < K_G^{\mathbb C}$ | `14020271923 / 10000000000` | `Grothe.Statement.main_bounds` (first part) |
-| upper bound | $K_G^{\mathbb C} \le 1.404550522$ | `1404550522 / 1000000000` | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
-| Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | `1 / gammaDagger` | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
+| | value | theorem |
+|---|---|---|
+| lower bound | $1.4020271923 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
+| upper bound | $K_G^{\mathbb C} \le 1.404550522$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
+| Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
 The two bounds are 0.00253 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
 parameters behind it and the other numbers that appear in the repository (earlier bounds, thresholds, targets).
