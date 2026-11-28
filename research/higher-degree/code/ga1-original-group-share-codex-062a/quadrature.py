@@ -202,7 +202,12 @@ def measure(row, x, sigma, tau, terms, forms, visible):
     return low, polys, masses
 
 
-def integrate(row, x, gradient):
+def scales_and_widths(row):
+    for scale in (SC["S_GATE"], row.scale):
+        yield scale, ball(scale) * (arb(99) / 100).sqrt()
+
+
+def integrate(row, x, gradient, component=None):
     sigma = ball(SC["S_GATE"])
     tau = sigma * (arb(99) / 100).sqrt()
     require(
@@ -211,12 +216,14 @@ def integrate(row, x, gradient):
     )
     terms = terms_for(x, gradient)
     check_expansion(row, x, sigma, gradient, terms)
+    if component is not None:
+        terms = [term for term in terms if term[0] == component]
+        require(terms, f"unknown or empty component {component}")
     forms = sorted({form for _, form, _, _ in terms})
     left, vs, vm = measure(row, x, sigma, tau, terms, forms, True)
     right, rs, rm = measure(row, x, sigma, tau, terms, forms, False)
-    for scale in (SC["S_GATE"], row.scale):
+    for scale, width in scales_and_widths(row):
         ratio = ball(scale / SC["S_GATE"])
-        width = ball(scale) * (arb(99) / 100).sqrt()
         polys = rs if scale == SC["S_GATE"] else GAIN["rescale"](right, rs, ratio)
         radius = 2 * ball(BASE["BIN_RADIUS"]) + 2 * abs(ratio - 1)
 
@@ -233,7 +240,7 @@ def integrate(row, x, gradient):
             1 / (6 * row.sqrtpi * width**7),
             768 / (2160 * row.pi * width**8),
         )
-        values = dict.fromkeys(("value", "d1", "d2"), arb(0))
+        values = {label: arb(0) for label, _, _, _ in terms}
         for j, (label, form, _, _) in enumerate(terms):
             h = forms.index(form)
             n = len(form) - 1
@@ -250,7 +257,9 @@ def integrate(row, x, gradient):
         yield scale, width, values
 
 
-def corrected_bounds(row, x, eps, eta, gradient):
+def corrected_bounds(row, x, eps, eta, gradient, integrals=None):
+    if integrals is None:
+        integrals = integrate(row, x, gradient)
     moments = run_path(str(CODE / "ga1-retained-gain-codex-062a/remainder.py"))[
         "radial_moments"
     ]
@@ -259,7 +268,7 @@ def corrected_bounds(row, x, eps, eta, gradient):
     tail_prob = 2 * arb(-25).exp()
     tail_p2 = row.pi * (18 * tail_prob).sqrt()
     price = sum(t * t for t in x[5:]) / eps - sum(t * t for t in x[:5]) / eta
-    for scale, width, values in integrate(row, x, gradient):
+    for scale, width, values in integrals:
         c3 = (arb(2) / arb(1).exp()).sqrt() / (3 * row.sqrtpi * width**2)
         c4 = 1 / (6 * row.sqrtpi * width**3)
         lin_tail = (row.pi * tail_prob * tail2).sqrt()
