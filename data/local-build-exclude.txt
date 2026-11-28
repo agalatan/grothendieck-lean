@@ -10,4 +10,4 @@ Grothe\.LowerAnalytic\.CapRow[0-9]+(\..*)?
 # CI and targeted upper builds check these.
 Grothe\.Upper\.Rounding\.Data\.OverlapData
 Grothe\.Upper\.Rounding\.ContourChecks\..*
-Grothe\.Upper\.Bivariate\.ContourChecks\..*
+Grothe\.Upper\.Bivariate\.(SmoothedTable|ContourChecks(\..*)?)

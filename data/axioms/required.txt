@@ -89,9 +89,15 @@ Grothe.LowerAnalytic.transferInputs_of_witnessCap
 Grothe.Statement.first_chaos_endpoint
 Grothe.Statement.main_bounds
 Grothe.Upper.Bivariate.budgets_ok
+Grothe.Upper.Bivariate.custom_tcell_rows_ok
+Grothe.Upper.Bivariate.hardy_anti_channel_tm_subarcs
+Grothe.Upper.Bivariate.hardy_phase_channel_tm_subarcs
+Grothe.Upper.Bivariate.hardy_smoothed_channel_tm_subarcs
+Grothe.Upper.Bivariate.headParsevalLo_le
 Grothe.Upper.Bivariate.isBound
 Grothe.Upper.Bivariate.new_tails_rat_ok
 Grothe.Upper.Bivariate.reciprocal_eq
+Grothe.Upper.Bivariate.tail_after_parseval
 Grothe.Upper.Channels.exists_certified_channels
 Grothe.Upper.bound
 Grothe.Upper.constant_le
