@@ -42,6 +42,9 @@ statement or from `python3 scripts/check_constants.py --print`, never from memor
        /Users/alingalatan/workspaces/grothe-<id>-<topic> origin/master
    scripts/clone_master_build.sh /Users/alingalatan/workspaces/grothe-<id>-<topic>   # only if you will build Lean
    ```
+   The local master build is the user's (`scripts/local_master_build.sh`, never run by agents). If
+   `scripts/sync_master.sh --status` says the snapshot is stale and you need more than a few small modules, build on a
+   droplet or let CI check the branch instead (AGENTS.md §5). Use the Lean language server only with a fresh snapshot.
 4. Every PR names an open issue labelled `type: task`. Create it first.
 
 ## Map
