@@ -50,6 +50,8 @@ class CheckAxiomsTests(unittest.TestCase):
         self.assertFalse([name for name in CHECKER.NATIVE if name.startswith("Grothe.UpperChaos.")])
         self.assertIn("Grothe.Upper.Bivariate.budgets_ok._native.native_decide.ax_1_1",
                       CHECKER.NATIVE)
+        self.assertIn("Grothe.Upper.Bivariate.custom_tcell_rows_ok._native.native_decide.ax_1_1",
+                      CHECKER.NATIVE)
 
     def test_data_registries_preserve_topic_modes_and_local_native_facts(self):
         self.assertEqual(set(CHECKER.MODES), set(MODES))

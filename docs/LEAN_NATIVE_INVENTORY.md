@@ -38,7 +38,8 @@ piece facts; CI replays them from a verified build cache. No per-fact timing is 
 
 ## Upper bound
 
-The upper bound of `main_bounds`, `K ≤ 1.404550522`, comes from the mixture of the cell and phase channels with the
-bivariate channels. It uses the channels' native comparisons listed above and
-`Grothe.Upper.Bivariate.budgets_ok` (`Grothe/Upper/Bivariate/Head.lean`), which evaluates the mixed head and the
-linear floors of the five bivariate preprocessors in one comparison (`data/axioms/modes/upper.native.txt`).
+The upper bound of `main_bounds`, `K ≤ 1.404549571`, comes from the mixture of the cell and phase channels with the
+bivariate channels. It uses the channels' native comparisons listed above together with
+`Grothe.Upper.Bivariate.custom_tcell_rows_ok` (`Grothe/Upper/Bivariate/SmoothedTable.lean`) for the resmoothed cell
+overlap table and `Grothe.Upper.Bivariate.budgets_ok` (`Grothe/Upper/Bivariate/Head.lean`) for the mixed head and
+Parseval energy floors (`data/axioms/modes/upper.native.txt`).

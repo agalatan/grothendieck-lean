@@ -85,10 +85,10 @@ POWER = re.compile(r"(?:\(\s*10\s*:\s*ℝ\s*\)|10)\s*\^\s*(\d+)\s*/\s*(\d+)")
 STRICT = ["README.md", ".claude/skills/lean-grothe/SKILL.md"]
 # older bounds of this repository: the lower bounds 1.4018 (a design target), 1.401700322371, 1.40191,
 # 1.4019109461, 1.40191478, 1.4019156097, 1.4020221627, 1.4020238808 and 1.4020253021, and the upper bounds
-# 1.40457588, 1.40455742, 1.40455741, 1.40455641, 1.404556407, 1.404556392 and 1.404554025
+# 1.40457588, 1.40455742, 1.40455741, 1.40455641, 1.404556407, 1.404556392, 1.404554025 and 1.404550522
 RETIRED = ["1.4018", "1.401700322371", "1.40191", "1.4019109461", "1.40191478", "1.4019156097", "1.4020221627",
            "1.4020238808", "1.4020253021", "1.40457588", "1.40455742", "1.40455741", "1.40455641", "1.404556407",
-           "1.404556392", "1.404554025"]
+           "1.404556392", "1.404554025", "1.404550522"]
 
 # Each statement is matched whole, from the name to the `:=` of the declaration, in the text without comments: a
 # right-hand side such as `N / D + 1` is not a bound that this script understands, and is refused.
