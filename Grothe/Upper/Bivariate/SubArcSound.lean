@@ -81,7 +81,7 @@ private lemma fDown_abs_err (x : ℤ) : |(x : ℝ) / (D64 : ℝ) - (fDown x : �
     exact_mod_cast Int.lt_ediv_add_one_mul_self x D64_pos_int
   have h1' : (x / D64 : ℤ) ≤ (x : ℝ) / (D64 : ℝ) := (le_div_iff₀ hD).2 h1
   have h2' : (x : ℝ) / (D64 : ℝ) < ((x / D64 : ℤ) : ℝ) + 1 := by
-    rw [div_lt_iff₀ hD]; push_cast at h2; exact h2
+    rw [div_lt_iff₀ hD]; exact_mod_cast h2
   exact abs_le.2 ⟨by linarith, by linarith⟩
 
 private lemma iHalfDown_abs_err (x : ℤ) : |(x : ℝ) / 2 - (iHalfDown x : ℝ)| ≤ 1 / 2 := by
@@ -119,6 +119,16 @@ private lemma lt_ofRatDown64_add_one (q : ℚ) : (q : ℝ) * (D64 : ℝ) < (ofRa
     unfold ofRatDown64
     simpa [Int.cast_add, Int.cast_one] using Rat.lt_floor_add_one (q * (D64 : ℚ))
   exact_mod_cast h
+
+private lemma abs_upow_le_one {u : ℝ} (hu : |u| ≤ 1) (n : ℕ) : |u ^ n| ≤ 1 := by
+  rw [abs_pow]; exact pow_le_one₀ (abs_nonneg u) hu
+
+private lemma abs_quad_le {c d q u : ℝ} (hu : |u| ≤ 1) :
+    |c + d * u + q * u ^ 2| ≤ |c| + |d| + |q| := by
+  have hdu : |d * u| ≤ |d| := by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu
+  have hqu : |q * u ^ 2| ≤ |q| := by
+    rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (abs_upow_le_one hu 2)
+  linarith [abs_add_le (c + d * u) (q * u ^ 2), abs_add_le c (d * u)]
 
 private lemma memTM2_zero : memTM2 (fun _ ↦ (0 : ℝ)) tmZero := fun _ _ ↦ by simp [tmZero]
 
@@ -161,13 +171,9 @@ private lemma memTM2_neg {f : ℝ → ℝ} {a : TM2} (hf : memTM2 f a) :
   rw [heq, abs_neg]; exact h1
 
 private lemma memTM2_sub {f g : ℝ → ℝ} {a b : TM2} (hf : memTM2 f a) (hg : memTM2 g b) :
-    memTM2 (fun u ↦ f u - g u) (tmSub a b) := by
-  have h := memTM2_add hf (memTM2_neg hg)
-  intro u hu
-  have h' := h u hu
-  simp only [tmSub, iSub, tmAdd, tmNeg, iAdd, iNeg, int_add_eq, int_sub_eq, int_neg_eq,
-    nat_add_eq, ← sub_eq_add_neg] at h' ⊢
-  exact h'
+    memTM2 (fun u ↦ f u - g u) (tmSub a b) := fun u hu ↦ by
+  simpa only [tmSub, iSub, tmAdd, tmNeg, iAdd, iNeg, int_add_eq, int_sub_eq, int_neg_eq,
+    nat_add_eq, ← sub_eq_add_neg] using memTM2_add hf (memTM2_neg hg) u hu
 
 private lemma memTM2_double {f : ℝ → ℝ} {a : TM2} (hf : memTM2 f a) :
     memTM2 (fun u ↦ 2 * f u) (tmDouble a) := by
@@ -177,7 +183,7 @@ private lemma memTM2_half {f : ℝ → ℝ} {a : TM2} (hf : memTM2 f a) :
     memTM2 (fun u ↦ f u / 2) (tmHalf a) := fun u hu ↦ by
   have h1 := hf u hu
   have hD := D64_pos
-  have hu2 : |u ^ 2| ≤ 1 := by rw [abs_pow]; exact pow_le_one₀ (abs_nonneg u) hu
+  have hu2 := abs_upow_le_one hu 2
   have hc := iHalfDown_abs_err a.c
   have hd := iHalfDown_abs_err a.d
   have hq := iHalfDown_abs_err a.q
@@ -205,10 +211,8 @@ private lemma memTM2_half {f : ℝ → ℝ} {a : TM2} (hf : memTM2 f a) :
         ((iHalfDown a.c : ℝ) + (iHalfDown a.d : ℝ) * u + (iHalfDown a.q : ℝ) * u ^ 2)) /
         (D64 : ℝ) := by ring
   have hr2 : (a.r : ℝ) / 2 ≤ ((Nat.div (Nat.add a.r 1) 2 : ℕ) : ℝ) := by
-    have : a.r ≤ 2 * ((a.r + 1) / 2) := by omega
-    have hR : (a.r : ℝ) ≤ 2 * (((a.r + 1) / 2 : ℕ) : ℝ) := by exact_mod_cast this
-    simpa only [nat_add_eq, nat_div_eq] using
-      (show (a.r : ℝ) / 2 ≤ (((a.r + 1) / 2 : ℕ) : ℝ) by linarith)
+    rw [div_le_iff₀ two_pos, nat_add_eq, nat_div_eq]
+    exact_mod_cast (show a.r ≤ (a.r + 1) / 2 * 2 by omega)
   simp only [tmHalf]
   rw [hsplit]
   have hterm1 : |(f u - ((a.c : ℝ) + (a.d : ℝ) * u + (a.q : ℝ) * u ^ 2) / (D64 : ℝ)) / 2| ≤
@@ -229,9 +233,9 @@ private lemma memTM2_half {f : ℝ → ℝ} {a : TM2} (hf : memTM2 f a) :
 private lemma memTM2_mul {f g : ℝ → ℝ} {a b : TM2} (hf : memTM2 f a) (hg : memTM2 g b) :
     memTM2 (fun u ↦ f u * g u) (tmMul a b) := fun u hu ↦ by
   have hD := D64_pos
-  have hu2 : |u ^ 2| ≤ 1 := by rw [abs_pow]; exact pow_le_one₀ (abs_nonneg u) hu
-  have hu3 : |u ^ 3| ≤ 1 := by rw [abs_pow]; exact pow_le_one₀ (abs_nonneg u) hu
-  have hu4 : |u ^ 4| ≤ 1 := by rw [abs_pow]; exact pow_le_one₀ (abs_nonneg u) hu
+  have hu2 := abs_upow_le_one hu 2
+  have hu3 := abs_upow_le_one hu 3
+  have hu4 := abs_upow_le_one hu 4
   set p1 : ℝ := ((a.c : ℝ) + (a.d : ℝ) * u + (a.q : ℝ) * u ^ 2) / (D64 : ℝ)
   set p2 : ℝ := ((b.c : ℝ) + (b.d : ℝ) * u + (b.q : ℝ) * u ^ 2) / (D64 : ℝ)
   set e1 : ℝ := f u - p1
@@ -240,22 +244,10 @@ private lemma memTM2_mul {f g : ℝ → ℝ} {a b : TM2} (hf : memTM2 f a) (hg :
   have he2 : |e2| ≤ (b.r : ℝ) / (D64 : ℝ) := hg u hu
   have hp1 : |p1| ≤ (|(a.c : ℝ)| + |(a.d : ℝ)| + |(a.q : ℝ)|) / (D64 : ℝ) := by
     dsimp only [p1]; rw [abs_div, abs_of_pos hD]
-    apply div_le_div_of_nonneg_right _ hD.le
-    have hdu : |(a.d : ℝ) * u| ≤ |(a.d : ℝ)| := by
-      rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu
-    have hqu : |(a.q : ℝ) * u ^ 2| ≤ |(a.q : ℝ)| := by
-      rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu2
-    linarith [abs_add_le ((a.c : ℝ) + (a.d : ℝ) * u) ((a.q : ℝ) * u ^ 2),
-      abs_add_le (a.c : ℝ) ((a.d : ℝ) * u)]
+    exact div_le_div_of_nonneg_right (abs_quad_le hu) hD.le
   have hp2 : |p2| ≤ (|(b.c : ℝ)| + |(b.d : ℝ)| + |(b.q : ℝ)|) / (D64 : ℝ) := by
     dsimp only [p2]; rw [abs_div, abs_of_pos hD]
-    apply div_le_div_of_nonneg_right _ hD.le
-    have hdu : |(b.d : ℝ) * u| ≤ |(b.d : ℝ)| := by
-      rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu
-    have hqu : |(b.q : ℝ) * u ^ 2| ≤ |(b.q : ℝ)| := by
-      rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu2
-    linarith [abs_add_le ((b.c : ℝ) + (b.d : ℝ) * u) ((b.q : ℝ) * u ^ 2),
-      abs_add_le (b.c : ℝ) ((b.d : ℝ) * u)]
+    exact div_le_div_of_nonneg_right (abs_quad_le hu) hD.le
   set cZ : ℤ := iMul a.c b.c
   set dZ : ℤ := iAdd (iMul a.c b.d) (iMul a.d b.c)
   set qZ : ℤ := iAdd (iAdd (iMul a.c b.q) (iMul a.d b.d)) (iMul a.q b.c)
@@ -371,7 +363,7 @@ private lemma memTM2_mul {f g : ℝ → ℝ} {a b : TM2} (hf : memTM2 f a) (hg :
 private lemma memTM2_lo {f : ℝ → ℝ} {a : TM2} (hf : memTM2 f a) {u : ℝ} (hu : |u| ≤ 1) :
     (tmLo a : ℝ) / (D64 : ℝ) ≤ f u := by
   have h1 := (abs_le.1 (hf u hu)).1
-  have hu2 : |u ^ 2| ≤ 1 := by rw [abs_pow]; exact pow_le_one₀ (abs_nonneg u) hu
+  have hu2 := abs_upow_le_one hu 2
   have hdu : -|(a.d : ℝ)| ≤ (a.d : ℝ) * u :=
     (abs_le.1 (by rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu)).1
   have hqu : -|(a.q : ℝ)| ≤ (a.q : ℝ) * u ^ 2 :=
@@ -394,18 +386,11 @@ private lemma pos_of_tmLo_pos {f : ℝ → ℝ} {a : TM2} (hf : memTM2 f a)
 private lemma memTM2_absHi {f : ℝ → ℝ} {a : TM2} (hf : memTM2 f a) {u : ℝ} (hu : |u| ≤ 1) :
     |f u| ≤ (tmAbsHi a : ℝ) / (D64 : ℝ) := by
   have h1 := hf u hu
-  have hu2 : |u ^ 2| ≤ 1 := by rw [abs_pow]; exact pow_le_one₀ (abs_nonneg u) hu
-  have hdu : |(a.d : ℝ) * u| ≤ |(a.d : ℝ)| := by
-    rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu
-  have hqu : |(a.q : ℝ) * u ^ 2| ≤ |(a.q : ℝ)| := by
-    rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) hu2
   have hD := D64_pos
   have hp : |((a.c : ℝ) + (a.d : ℝ) * u + (a.q : ℝ) * u ^ 2) / (D64 : ℝ)| ≤
       (|(a.c : ℝ)| + |(a.d : ℝ)| + |(a.q : ℝ)|) / (D64 : ℝ) := by
     rw [abs_div, abs_of_pos hD]
-    apply div_le_div_of_nonneg_right _ hD.le
-    linarith [abs_add_le ((a.c : ℝ) + (a.d : ℝ) * u) ((a.q : ℝ) * u ^ 2),
-      abs_add_le (a.c : ℝ) ((a.d : ℝ) * u)]
+    exact div_le_div_of_nonneg_right (abs_quad_le hu) hD.le
   have heq : (tmAbsHi a : ℝ) = |(a.c : ℝ)| + |(a.d : ℝ)| + |(a.q : ℝ)| + (a.r : ℝ) := by
     simp only [tmAbsHi, nat_add_eq]; push_cast; rw [iAbs_cast, iAbs_cast, iAbs_cast]
   have hf_split : f u = (f u - ((a.c : ℝ) + (a.d : ℝ) * u + (a.q : ℝ) * u ^ 2) / (D64 : ℝ)) +
@@ -625,11 +610,12 @@ private lemma aeval_conj_real (P : ℝ[X]) (z : ℂ) :
 private lemma RtGen_conj (m00 m01 m11 : ℝ) (P Q : ℝ[X]) (t : ℂ) :
     let R := RtGen m00 m01 m11 P Q t
     RtGen m00 m01 m11 P Q (conj t) = ⟨conj R.a, conj R.b, conj R.c⟩ := by
-  have hP : Polynomial.aeval ((conj t) ^ 2) P = conj (Polynomial.aeval (t ^ 2) P) := by
+  have h (P : ℝ[X]) : Polynomial.aeval ((conj t) ^ 2) P = conj (Polynomial.aeval (t ^ 2) P) := by
     rw [← map_pow (starRingEnd ℂ) t 2, aeval_conj_real]
-  have hQ : Polynomial.aeval ((conj t) ^ 2) Q = conj (Polynomial.aeval (t ^ 2) Q) := by
-    rw [← map_pow (starRingEnd ℂ) t 2, aeval_conj_real]
-  simp only [RtGen, map_add, map_mul, map_pow, hP, hQ, Complex.conj_ofReal]
+  simp only [RtGen, map_add, map_mul, map_pow, h, Complex.conj_ofReal]
+
+private lemma sand_smul_neg (S N : Sym2R) : sand (smul (-1) S) N = sand S N := by
+  simp only [sand, smul]; congr 1 <;> ring
 
 private lemma gauss_symm_neg (R : Sym2C) (j : ℝ) :
     let Rn : Sym2C := ⟨-R.a, -R.b, -R.c⟩
@@ -644,14 +630,12 @@ private lemma gauss_symm_neg (R : Sym2C) (j : ℝ) :
   have hB : Bj Rn j = Bj R j := by simp only [Bj, hA]
   have hC : Rn.Cmat = ⟨-R.Cmat.a, -R.Cmat.b, -R.Cmat.c⟩ := by
     simp only [Sym2C.Cmat, Rn, hA]; congr 1 <;> ring
-  have hsand_neg : ∀ S N : Sym2R, sand (smul (-1) S) N = sand S N := fun S N ↦ by
-    simp only [sand, smul]; congr 1 <;> ring
   have hreC : SchurKernel.re Rn.Cmat = smul (-1) (SchurKernel.re R.Cmat) := by
     simp only [hC, SchurKernel.re, smul]; congr 1 <;> simp
   have himC : SchurKernel.im Rn.Cmat = smul (-1) (SchurKernel.im R.Cmat) := by
     simp only [hC, SchurKernel.im, smul]; congr 1 <;> simp
-  have hKr : Kr (Bj Rn j) Rn.Cmat = Kr (Bj R j) R.Cmat := by simp only [Kr, hB, hreC, hsand_neg]
-  have hKi : Ki (Bj Rn j) Rn.Cmat = Ki (Bj R j) R.Cmat := by simp only [Ki, hB, himC, hsand_neg]
+  have hKr : Kr (Bj Rn j) Rn.Cmat = Kr (Bj R j) R.Cmat := by simp only [Kr, hB, hreC, sand_smul_neg]
+  have hKi : Ki (Bj Rn j) Rn.Cmat = Ki (Bj R j) R.Cmat := by simp only [Ki, hB, himC, sand_smul_neg]
   have hT : T (Bj Rn j) Rn.Cmat = T (Bj R j) R.Cmat := by unfold T; rw [hKr, hB]
   have hE : E (Bj Rn j) Rn.Cmat = E (Bj R j) R.Cmat := by unfold E; rw [hKr, hKi]
   refine ⟨by rw [hB], by rw [hT], ?_⟩
@@ -674,14 +658,12 @@ private lemma gauss_symm_conj (R : Sym2C) (j : ℝ) :
   have hZ : Z (Bj Rc j) = Z (Bj R j) := by simp only [Z, SchurKernel.re, hB, Complex.conj_re]
   have hC : Rc.Cmat = ⟨conj R.Cmat.a, conj R.Cmat.b, conj R.Cmat.c⟩ := by
     simp only [Sym2C.Cmat, Rc, hA, map_add, map_mul]
-  have hsand_neg : ∀ S N : Sym2R, sand (smul (-1) S) N = sand S N := fun S N ↦ by
-    simp only [sand, smul]; congr 1 <;> ring
   have hreC : SchurKernel.re Rc.Cmat = SchurKernel.re R.Cmat := by
     simp only [SchurKernel.re, hC, Complex.conj_re]
   have himC : SchurKernel.im Rc.Cmat = smul (-1) (SchurKernel.im R.Cmat) := by
     simp only [SchurKernel.im, hC, Complex.conj_im, smul]; congr 1 <;> ring
   have hKr : Kr (Bj Rc j) Rc.Cmat = Kr (Bj R j) R.Cmat := by simp only [Kr, hZ, hreC]
-  have hKi : Ki (Bj Rc j) Rc.Cmat = Ki (Bj R j) R.Cmat := by simp only [Ki, hZ, himC, hsand_neg]
+  have hKi : Ki (Bj Rc j) Rc.Cmat = Ki (Bj R j) R.Cmat := by simp only [Ki, hZ, himC, sand_smul_neg]
   have hT : T (Bj Rc j) Rc.Cmat = T (Bj R j) R.Cmat := by unfold T; rw [hZ, hKr]
   have hE : E (Bj Rc j) Rc.Cmat = E (Bj R j) R.Cmat := by unfold E; rw [hKr, hKi]
   refine ⟨by rw [hZ], by rw [hT], ?_⟩
@@ -779,11 +761,8 @@ private lemma gaussDen_diag_phase (r : ℂ) {j : ℝ} (hj0 : 0 < j) (hj1 : j < 1
     rw [h1, hkey1, h1mx2, hN_eq]; ring
   have hta_id : (za - cra ^ 2 / za) * za = ((1 - 2 * j - w) + j ^ 2 * s) * u / N := by
     have h1 : (za - cra ^ 2 / za) * za = za ^ 2 - cra ^ 2 := by field_simp [hza_pos.ne']
-    rw [h1]
-    have hN2 : N ^ 2 ≠ 0 := pow_ne_zero 2 hN_pos.ne'
-    have h2 : (za ^ 2 - cra ^ 2) * N ^ 2 = (((1 - 2 * j - w) + j ^ 2 * s) * u / N) * N ^ 2 := by
-      rw [mul_comm, hza2_cra2]; field_simp [hN_pos.ne']
-    exact mul_right_cancel₀ hN2 h2
+    rw [h1, eq_div_iff hN_pos.ne']
+    exact mul_left_cancel₀ hN_pos.ne' (by linear_combination hza2_cra2)
   have hta_pos : 0 < za - cra ^ 2 / za := by
     have h1 : 0 < (za - cra ^ 2 / za) * za := by
       rw [hta_id]; exact div_pos (mul_pos ht hu') hN_pos
@@ -803,22 +782,12 @@ private lemma gaussDen_diag_phase (r : ℂ) {j : ℝ} (hj0 : 0 < j) (hj1 : j < 1
     have h1 : N ^ 2 * (za ^ 2 - cra ^ 2 + j * za) =
         (u ^ 2 - x ^ 2 * (1 - x ^ 2 - y ^ 2) ^ 2) - j * u * N := by
       dsimp only [za, cra]; field_simp [hN_pos.ne']; ring
-    have h2 : N * (N * (za ^ 2 - cra ^ 2 + j * za)) = N * ((1 - j - w) * u) := by
-      calc N * (N * (za ^ 2 - cra ^ 2 + j * za))
-          = N ^ 2 * (za ^ 2 - cra ^ 2 + j * za) := by ring
-        _ = (1 - x ^ 2) * N - j * u * N := by rw [h1, hkey1]
-        _ = N * ((1 - j - w) * u) := by rw [h1mx2]; ring
-    exact mul_left_cancel₀ hN_pos.ne' h2
+    exact mul_left_cancel₀ hN_pos.ne' (by linear_combination h1 + hkey1 + N * h1mx2)
   have hfac2 : N * (za ^ 2 + cia ^ 2 + j * za) = 1 + y ^ 2 - j * u := by
     have h1 : N ^ 2 * (za ^ 2 + cia ^ 2 + j * za) =
         (u ^ 2 + y ^ 2 * (1 + x ^ 2 + y ^ 2) ^ 2) - j * u * N := by
       dsimp only [za, cia]; field_simp [hN_pos.ne']; ring
-    have h2 : N * (N * (za ^ 2 + cia ^ 2 + j * za)) = N * (1 + y ^ 2 - j * u) := by
-      calc N * (N * (za ^ 2 + cia ^ 2 + j * za))
-          = N ^ 2 * (za ^ 2 + cia ^ 2 + j * za) := by ring
-        _ = (1 + y ^ 2) * N - j * u * N := by rw [h1, hkey2]
-        _ = N * (1 + y ^ 2 - j * u) := by ring
-    exact mul_left_cancel₀ hN_pos.ne' h2
+    exact mul_left_cancel₀ hN_pos.ne' (by linear_combination h1 + hkey2)
   rw [gaussDenominator, hnorm_sq, hZ_det, hTJ_det, hTEJ_det]
   have halg : N * (za * (1 - j)) * (za - cra ^ 2 / za + j) * (za + cia ^ 2 / za + j) =
       (1 - j) * ((N * (za ^ 2 - cra ^ 2 + j * za)) * (N * (za ^ 2 + cia ^ 2 + j * za))) /
@@ -928,11 +897,8 @@ private lemma gaussDen_diag_antisym (r : ℂ) {j : ℝ}
     rw [h1, hkey1, h1mx2, hN_eq]; ring
   have hta_id : (za - cra ^ 2 / za) * za = ((1 - 2 * j - w) + j ^ 2 * s) * u / N := by
     have h1 : (za - cra ^ 2 / za) * za = za ^ 2 - cra ^ 2 := by field_simp [hza_pos.ne']
-    rw [h1]
-    have hN2 : N ^ 2 ≠ 0 := pow_ne_zero 2 hN_pos.ne'
-    have h2 : (za ^ 2 - cra ^ 2) * N ^ 2 = (((1 - 2 * j - w) + j ^ 2 * s) * u / N) * N ^ 2 := by
-      rw [mul_comm, hza2_cra2]; field_simp [hN_pos.ne']
-    exact mul_right_cancel₀ hN2 h2
+    rw [h1, eq_div_iff hN_pos.ne']
+    exact mul_left_cancel₀ hN_pos.ne' (by linear_combination hza2_cra2)
   have hta_pos : 0 < za - cra ^ 2 / za := by
     have h1 : 0 < (za - cra ^ 2 / za) * za := by
       rw [hta_id]; exact div_pos (mul_pos ht hu') hN_pos
@@ -955,22 +921,12 @@ private lemma gaussDen_diag_antisym (r : ℂ) {j : ℝ}
     have h1 : N ^ 2 * (za ^ 2 - cra ^ 2 + j * za) =
         (u ^ 2 - x ^ 2 * (1 - x ^ 2 - y ^ 2) ^ 2) - j * u * N := by
       dsimp only [za, cra]; field_simp [hN_pos.ne']; ring
-    have h2 : N * (N * (za ^ 2 - cra ^ 2 + j * za)) = N * ((1 - j - w) * u) := by
-      calc N * (N * (za ^ 2 - cra ^ 2 + j * za))
-          = N ^ 2 * (za ^ 2 - cra ^ 2 + j * za) := by ring
-        _ = (1 - x ^ 2) * N - j * u * N := by rw [h1, hkey1]
-        _ = N * ((1 - j - w) * u) := by rw [h1mx2]; ring
-    exact mul_left_cancel₀ hN_pos.ne' h2
+    exact mul_left_cancel₀ hN_pos.ne' (by linear_combination h1 + hkey1 + N * h1mx2)
   have hfac2 : N * (za ^ 2 + cia ^ 2 + j * za) = 1 + y ^ 2 - j * u := by
     have h1 : N ^ 2 * (za ^ 2 + cia ^ 2 + j * za) =
         (u ^ 2 + y ^ 2 * (1 + x ^ 2 + y ^ 2) ^ 2) - j * u * N := by
       dsimp only [za, cia]; field_simp [hN_pos.ne']; ring
-    have h2 : N * (N * (za ^ 2 + cia ^ 2 + j * za)) = N * (1 + y ^ 2 - j * u) := by
-      calc N * (N * (za ^ 2 + cia ^ 2 + j * za))
-          = N ^ 2 * (za ^ 2 + cia ^ 2 + j * za) := by ring
-        _ = (1 + y ^ 2) * N - j * u * N := by rw [h1, hkey2]
-        _ = N * (1 + y ^ 2 - j * u) := by ring
-    exact mul_left_cancel₀ hN_pos.ne' h2
+    exact mul_left_cancel₀ hN_pos.ne' (by linear_combination h1 + hkey2)
   have hNza : N * za = u * (1 - j * s) := by rw [hza_eq, hN_eq]; field_simp [hs_pos.ne']
   rw [gaussDenominator, hnorm_sq, hZ_det, hTJ_det, hTEJ_det]
   have halg1 : N * za * (za - cra ^ 2 / za + j) * (za + cia ^ 2 / za + j) =
@@ -1329,12 +1285,8 @@ private lemma gauss1DFactorTM_sound {r : ℝ → ℂ} {rT : TMC} {jQ : ℚ} {fT 
     simpa [div_eq_mul_inv] using memTM2_mul hy2 hui_tm
   have hsTM : memTM2 (fun u ↦ (1 - (r u).re ^ 2 + (r u).im ^ 2) +
       4 * (r u).re ^ 2 * ((r u).im ^ 2 / (1 - (r u).re ^ 2 + (r u).im ^ 2))) sT := by
-    have heq : (fun u ↦ (1 - (r u).re ^ 2 + (r u).im ^ 2) +
-        4 * (r u).re ^ 2 * ((r u).im ^ 2 / (1 - (r u).re ^ 2 + (r u).im ^ 2))) =
-        fun u ↦ (1 - (r u).re ^ 2 + (r u).im ^ 2) +
-        2 * (2 * ((r u).re ^ 2 * ((r u).im ^ 2 / (1 - (r u).re ^ 2 + (r u).im ^ 2)))) := by
-      funext u; ring
-    rw [heq]; exact memTM2_add huTM (memTM2_double (memTM2_double (memTM2_mul hx2 hwTM)))
+    convert memTM2_add huTM (memTM2_double (memTM2_double (memTM2_mul hx2 hwTM))) using 1
+    funext u; ring
   have hdenTM := memTM2_sub memTM2_one (memTM2_mul (memTM2_ofRatTM jQ) hsTM)
   cases hdeni : tmInvPos (tmSub tmOne (tmMul (ofRatTM jQ) sT)) with
   | none => rw [hdeni] at hok; simp at hok
@@ -1370,15 +1322,11 @@ private lemma integral_le_tm2_simpson {g : ℝ → ℝ} {inv : TM2} {a b : ℝ} 
   set h := (b - a) / 2
   have hh : 0 < h := by dsimp only [h]; linarith
   have hsub : ∫ s in a..b, g s = h * ∫ u in (-1 : ℝ)..1, g (m + h * u) := by
-    have h1 := intervalIntegral.integral_comp_mul_add (f := g) (a := -1) (b := 1) hh.ne' m
-    have hlo : h * (-1) + m = a := by dsimp only [m, h]; ring
-    have hhi : h * 1 + m = b := by dsimp only [m, h]; ring
-    rw [hlo, hhi] at h1
-    have hcomm : (fun u : ℝ ↦ g (m + h * u)) = fun u ↦ g (h * u + m) := by funext u; ring_nf
-    rw [hcomm, smul_eq_mul] at *
-    have := congrArg (h * ·) h1
-    rw [← mul_assoc, mul_inv_cancel₀ hh.ne', one_mul] at this
-    exact this.symm
+    have h1 := intervalIntegral.mul_integral_comp_mul_add (f := g) (a := -1) (b := 1) h m
+    rw [show h * -1 + m = a by dsimp only [m, h]; ring,
+      show h * 1 + m = b by dsimp only [m, h]; ring] at h1
+    rw [← h1]
+    simp_rw [add_comm m]
   set poly : ℝ → ℝ := fun u ↦
     ((inv.c : ℝ) + (inv.d : ℝ) * u + (inv.q : ℝ) * u ^ 2 + (inv.r : ℝ)) / (D64 : ℝ)
   have hpt : ∀ u ∈ Set.Icc (-1 : ℝ) 1, g (m + h * u) ≤ poly u := fun u hu ↦ hle u (abs_le.2 hu)
@@ -1484,11 +1432,14 @@ private lemma unit_mul_pow2 {k : ℕ} (hk : k ≤ 63) :
   rw [hd64, h2]
   exact Nat.mul_div_cancel' (Nat.pow_dvd_pow 2 (by omega))
 
-private lemma rat_pos_of_iPos_num {q : ℚ} (h : iPos q.num = true) : (0 : ℝ) < (q : ℝ) := by
-  have hnum : (0 : ℝ) < (q.num : ℝ) := by exact_mod_cast (iPos_iff _).1 h
-  have hden : (0 : ℝ) < (q.den : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero q.den_nz
-  rw [Rat.cast_def]
-  exact div_pos hnum hden
+private lemma rat_pos_of_iPos_num {q : ℚ} (h : iPos q.num = true) : (0 : ℝ) < (q : ℝ) :=
+  Rat.cast_pos.2 (Rat.num_pos.1 ((iPos_iff _).1 h))
+
+private lemma mem_ball_of_lt {ρ r : ℝ} (hρ : 0 ≤ ρ) (hr : ρ < r) (θ : ℝ) :
+    (ρ : ℂ) * Complex.exp (θ * Complex.I) ∈ Metric.ball (0 : ℂ) r := by
+  rw [Metric.mem_ball, dist_zero_right, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
+    Complex.norm_of_nonneg hρ]
+  exact hr
 
 /-- Pointwise 4-quadrant Schur bound at any `s ∈ [0, 1]` and any local `0 < j`. -/
 private lemma H_le_gaussDen_inv {F : ℂ × ℂ → ℂ} (hFm : Measurable F) (hF1 : ∀ u, ‖F u‖ ≤ 1)
@@ -1516,14 +1467,23 @@ private lemma H_le_gaussDen_inv {F : ℂ × ℂ → ℂ} (hFm : Measurable F) (h
       rw [Real.sq_sqrt hpos.le]
     rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, hcos, hsin, chartPt]
     simp only [sigB, Bool.false_eq_true, ↓reduceIte, one_mul]; push_cast; ring
-  have h1 : f θ ≤ (gaussDenominator (Rfn (chartPt rho false s)) j)⁻¹ := by
-    have hbd := SchurMainGaussian.norm_HholPair_sq_le _ _ hj0 hZ hT hFm hFm hF1 hF1
-    simpa only [f, one_div, gaussDenominator, ← hchart_eq] using hbd
+  set D0 := gaussDenominator (Rfn (chartPt rho false s)) j
+  have key : ∀ θ' : ℝ,
+      (Z (Bj (Rfn ((rho : ℂ) * Complex.exp (θ' * Complex.I))) j)).PD →
+      (T (Bj (Rfn ((rho : ℂ) * Complex.exp (θ' * Complex.I))) j)
+        (Rfn ((rho : ℂ) * Complex.exp (θ' * Complex.I))).Cmat).PD →
+      gaussDenominator (Rfn ((rho : ℂ) * Complex.exp (θ' * Complex.I))) j = D0 →
+      f θ' ≤ D0⁻¹ := fun θ' hZ' hT' hD' ↦ by
+    have hbd := SchurMainGaussian.norm_HholPair_sq_le _ _ hj0 hZ' hT' hFm hFm hF1 hF1
+    rw [← gaussDenominator, hD'] at hbd
+    simpa only [f, one_div] using hbd
   set z0 : ℂ := (rho : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)
   set R0 := Rfn z0
+  have hD0 : gaussDenominator R0 j = D0 := by dsimp only [R0, D0]; rw [← hchart_eq]
   have hZ0 : (Z (Bj R0 j)).PD := by simpa only [R0, z0, ← hchart_eq] using hZ
   have hT0 : (T (Bj R0 j) R0.Cmat).PD := by simpa only [R0, z0, ← hchart_eq] using hT
-  have h2 : f (Real.pi - θ) ≤ (gaussDenominator (Rfn (chartPt rho false s)) j)⁻¹ := by
+  have h1 : f θ ≤ D0⁻¹ := key θ hZ0 hT0 hD0
+  have h2 : f (Real.pi - θ) ≤ D0⁻¹ := by
     have hexp : (rho : ℂ) * Complex.exp (((Real.pi - θ : ℝ) : ℂ) * Complex.I) = -conj z0 := by
       dsimp only [z0]
       rw [Complex.ofReal_sub, sub_mul, Complex.exp_sub, Complex.exp_pi_mul_I, map_mul,
@@ -1534,40 +1494,18 @@ private lemma H_le_gaussDen_inv {F : ℂ × ℂ → ℂ} (hFm : Measurable F) (h
       dsimp only [Rfn, R0]; rw [hexp, RtGen_neg, RtGen_conj]
     obtain ⟨hZc, hTc, hDc⟩ := gauss_symm_conj R0 j
     obtain ⟨hZn, hTn, hDn⟩ := gauss_symm_neg ⟨conj R0.a, conj R0.b, conj R0.c⟩ j
-    have hZ' :
-        (Z (Bj (Rfn ((rho : ℂ) * Complex.exp (((Real.pi - θ : ℝ) : ℂ) * Complex.I))) j)).PD := by
-      rw [hR1]; exact hZn.2 (hZc.2 hZ0)
-    have hT' : (T (Bj (Rfn ((rho : ℂ) * Complex.exp (((Real.pi - θ : ℝ) : ℂ) * Complex.I))) j)
-        (Rfn ((rho : ℂ) * Complex.exp (((Real.pi - θ : ℝ) : ℂ) * Complex.I))).Cmat).PD := by
-      rw [hR1]; exact hTn.2 (hTc.2 hT0)
-    have hbd := SchurMainGaussian.norm_HholPair_sq_le _ _ hj0 hZ' hT' hFm hFm hF1 hF1
-    have hD' : gaussDenominator
-        (Rfn ((rho : ℂ) * Complex.exp (((Real.pi - θ : ℝ) : ℂ) * Complex.I))) j =
-        gaussDenominator (Rfn (chartPt rho false s)) j := by
-      rw [hR1, hDn, hDc]; dsimp only [R0]; rw [← hchart_eq]
-    rw [← gaussDenominator, hD'] at hbd
-    simpa only [f, one_div] using hbd
-  have h3 : f (θ + Real.pi) ≤ (gaussDenominator (Rfn (chartPt rho false s)) j)⁻¹ := by
+    exact key _ (by rw [hR1]; exact hZn.2 (hZc.2 hZ0)) (by rw [hR1]; exact hTn.2 (hTc.2 hT0))
+      (by rw [hR1, hDn, hDc, hD0])
+  have h3 : f (θ + Real.pi) ≤ D0⁻¹ := by
     have hexp : (rho : ℂ) * Complex.exp (((θ + Real.pi : ℝ) : ℂ) * Complex.I) = -z0 := by
       dsimp only [z0]
       rw [Complex.ofReal_add, add_mul, Complex.exp_add, Complex.exp_pi_mul_I]; ring
     have hR1 : Rfn ((rho : ℂ) * Complex.exp (((θ + Real.pi : ℝ) : ℂ) * Complex.I)) =
         ⟨-R0.a, -R0.b, -R0.c⟩ := by dsimp only [Rfn, R0]; rw [hexp, RtGen_neg]
     obtain ⟨hZn, hTn, hDn⟩ := gauss_symm_neg R0 j
-    have hZ' :
-        (Z (Bj (Rfn ((rho : ℂ) * Complex.exp (((θ + Real.pi : ℝ) : ℂ) * Complex.I))) j)).PD := by
-      rw [hR1]; exact hZn.2 hZ0
-    have hT' : (T (Bj (Rfn ((rho : ℂ) * Complex.exp (((θ + Real.pi : ℝ) : ℂ) * Complex.I))) j)
-        (Rfn ((rho : ℂ) * Complex.exp (((θ + Real.pi : ℝ) : ℂ) * Complex.I))).Cmat).PD := by
-      rw [hR1]; exact hTn.2 hT0
-    have hbd := SchurMainGaussian.norm_HholPair_sq_le _ _ hj0 hZ' hT' hFm hFm hF1 hF1
-    have hD' : gaussDenominator
-        (Rfn ((rho : ℂ) * Complex.exp (((θ + Real.pi : ℝ) : ℂ) * Complex.I))) j =
-        gaussDenominator (Rfn (chartPt rho false s)) j := by
-      rw [hR1, hDn]; dsimp only [R0]; rw [← hchart_eq]
-    rw [← gaussDenominator, hD'] at hbd
-    simpa only [f, one_div] using hbd
-  have h4 : f (2 * Real.pi - θ) ≤ (gaussDenominator (Rfn (chartPt rho false s)) j)⁻¹ := by
+    exact key _ (by rw [hR1]; exact hZn.2 hZ0) (by rw [hR1]; exact hTn.2 hT0)
+      (by rw [hR1, hDn, hD0])
+  have h4 : f (2 * Real.pi - θ) ≤ D0⁻¹ := by
     have hexp : (rho : ℂ) * Complex.exp (((2 * Real.pi - θ : ℝ) : ℂ) * Complex.I) = conj z0 := by
       dsimp only [z0]
       rw [Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_ofNat, sub_mul, Complex.exp_sub,
@@ -1577,25 +1515,12 @@ private lemma H_le_gaussDen_inv {F : ℂ × ℂ → ℂ} (hFm : Measurable F) (h
     have hR1 : Rfn ((rho : ℂ) * Complex.exp (((2 * Real.pi - θ : ℝ) : ℂ) * Complex.I)) =
         ⟨conj R0.a, conj R0.b, conj R0.c⟩ := by dsimp only [Rfn, R0]; rw [hexp, RtGen_conj]
     obtain ⟨hZc, hTc, hDc⟩ := gauss_symm_conj R0 j
-    have hZ' :
-        (Z (Bj (Rfn ((rho : ℂ) * Complex.exp (((2 * Real.pi - θ : ℝ) : ℂ) * Complex.I))) j)).PD :=
-      by
-      rw [hR1]; exact hZc.2 hZ0
-    have hT' : (T (Bj (Rfn ((rho : ℂ) * Complex.exp (((2 * Real.pi - θ : ℝ) : ℂ) * Complex.I))) j)
-        (Rfn ((rho : ℂ) * Complex.exp (((2 * Real.pi - θ : ℝ) : ℂ) * Complex.I))).Cmat).PD := by
-      rw [hR1]; exact hTc.2 hT0
-    have hbd := SchurMainGaussian.norm_HholPair_sq_le _ _ hj0 hZ' hT' hFm hFm hF1 hF1
-    have hD' : gaussDenominator
-        (Rfn ((rho : ℂ) * Complex.exp (((2 * Real.pi - θ : ℝ) : ℂ) * Complex.I))) j =
-        gaussDenominator (Rfn (chartPt rho false s)) j := by
-      rw [hR1, hDc]; dsimp only [R0]; rw [← hchart_eq]
-    rw [← gaussDenominator, hD'] at hbd
-    simpa only [f, one_div] using hbd
+    exact key _ (by rw [hR1]; exact hZc.2 hZ0) (by rw [hR1]; exact hTc.2 hT0)
+      (by rw [hR1, hDc, hD0])
   rw [mul_inv]
   dsimp only [F4]
   rw [div_le_iff₀ (by positivity)]
-  have hmul : (1 + s ^ 2)⁻¹ * (gaussDenominator (Rfn (chartPt rho false s)) j)⁻¹ *
-      (4 * (1 + s ^ 2)) = 4 * (gaussDenominator (Rfn (chartPt rho false s)) j)⁻¹ := by
+  have hmul : (1 + s ^ 2)⁻¹ * D0⁻¹ * (4 * (1 + s ^ 2)) = 4 * D0⁻¹ := by
     field_simp [hpos.ne']
   linarith
 
@@ -1628,12 +1553,8 @@ private theorem hmean_of_meanQ1ArcsCore {F : ℂ × ℂ → ℂ}
   set f : ℝ → ℝ := fun θ ↦ ‖HholPair F F (Rfn ((rho : ℂ) * Complex.exp (θ * Complex.I)))‖ ^ 2
   have hf_cont : Continuous f := by
     have hd := differentiableOn_HholPair_RtGen hFm hFm hF1 hF1 Metric.isOpen_ball hU
-    have hmaps : ∀ θ : ℝ, ((rho : ℂ) * Complex.exp (θ * Complex.I)) ∈ Metric.ball (0 : ℂ) r :=
-      fun θ ↦ by
-        rw [Metric.mem_ball, dist_zero_right, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
-          Complex.norm_of_nonneg hρ0]
-        exact hr
-    exact (continuous_norm.comp (hd.continuousOn.comp_continuous (by fun_prop) hmaps)).pow 2
+    exact (continuous_norm.comp
+      (hd.continuousOn.comp_continuous (by fun_prop) (mem_ball_of_lt hρ0 hr))).pow 2
   have hf_int : ∀ a b, IntervalIntegrable f volume a b := fun a b ↦ hf_cont.intervalIntegrable a b
   set F4 : ℝ → ℝ := fun θ ↦ f θ + f (Real.pi - θ) + f (θ + Real.pi) + f (2 * Real.pi - θ)
   have hF4_cont : Continuous F4 := by
@@ -1706,10 +1627,8 @@ private theorem hmean_of_meanQ1ArcsCore {F : ℂ × ℂ → ℂ}
       simpa [M, unit, nat_pow_eq, nat_div_eq, nat_mul_eq] using unit_mul_pow2 hk
     have hunit_mulR : (M : ℝ) * 2 * (unit : ℝ) = (D64 : ℝ) := by
       rw [← D64N_eq_R, ← hunit_mul]; push_cast; ring
-    have hunit_pos : 0 < unit := by
-      by_contra h0; push Not at h0
-      have hu0 : unit = 0 := by omega
-      rw [hu0, mul_zero] at hunit_mul; norm_num [D64N] at hunit_mul
+    have hunit_pos : 0 < unit := Nat.pos_of_ne_zero fun h0 ↦ by
+      rw [h0, mul_zero] at hunit_mul; norm_num [D64N] at hunit_mul
     have hs_param : ∀ (pos w : ℕ) (u : ℝ),
         ((pos : ℝ) / (M : ℝ) + ((pos + w : ℕ) : ℝ) / (M : ℝ)) / 2 +
           (((pos + w : ℕ) : ℝ) / (M : ℝ) - (pos : ℝ) / (M : ℝ)) / 2 * u =
@@ -1789,8 +1708,7 @@ private theorem hmean_of_meanQ1ArcsCore {F : ℂ × ℂ → ℂ}
       have hint0 := harcs_sound arcs 0 0 acc (by omega) ha
       simp only [Nat.cast_zero, zero_div, zero_add, hsum, div_self hMpos.ne', sub_zero] at hint0
       have hcapZ : 4 * acc ≤ (3 * M : ℤ) * ofRatDown64 (piLo20Q * budgetQ) := by
-        have h := (iLe_iff _ _).1 hok
-        simpa [iMul, int_mul_eq, Int.ofNat_eq_natCast, nat_mul_eq, M] using h
+        simpa [iMul, int_mul_eq, Int.ofNat_eq_natCast, nat_mul_eq, M] using (iLe_iff _ _).1 hok
       have hcapR : 4 * (acc : ℝ) ≤ 3 * (M : ℝ) * (ofRatDown64 (piLo20Q * budgetQ) : ℝ) := by
         exact_mod_cast hcapZ
       have hof : (ofRatDown64 (piLo20Q * budgetQ) : ℝ) ≤
@@ -1878,15 +1796,12 @@ theorem hardy_smoothed_channel_tm_subarcs {ctQ stQ seQ ceQ : ℚ}
     Metric.isOpen_ball hU
   have hball := hasSum_odd_of_eqOn_real (by linarith) hdiff hs
     (hreal_smoothed hdR heR hFm hF1 hFch hP hQ)
-  refine sum_sq_le_of_mean_le
+  exact sum_sq_le_of_mean_le
     (f := fun t ↦ HholPair Frot Frot
       (RtGen (m00Sym (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ)) (m01Sym (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ))
         (m11Sym (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ)) (ofListQ pl) (ofListQ ql) t))
-    (fun θ ↦ hball _ ?_)
+    (fun θ ↦ hball _ (mem_ball_of_lt (by linarith) hrr θ))
     (summable_abs_of_hasSum_ball (by linarith) hrr hball) hm J
-  rw [Metric.mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    Complex.norm_exp_ofReal_mul_I, mul_one, abs_of_pos (by linarith)]
-  exact hrr
 
 /-- Master Hardy budget theorem for the 1D phase channel `R = diag(r, 0)` with piecewise `j(s)`. -/
 theorem hardy_phase_channel_tm_subarcs {G : ℂ × ℂ → ℂ}
@@ -1966,13 +1881,10 @@ theorem hardy_phase_channel_tm_subarcs {G : ℂ × ℂ → ℂ}
   have hdiff := differentiableOn_HholPair_RtGen hGm hGm hG1 hG1 Metric.isOpen_ball hU
   have hball := hasSum_odd_of_eqOn_real (by linarith) hdiff hs
     (hreal_unsmoothed hGm hG1 hGch hGL hP hQ)
-  refine sum_sq_le_of_mean_le
+  exact sum_sq_le_of_mean_le
     (f := fun t ↦ HholPair G G (RtGen 1 0 1 (ofListQ pl) (ofListQ []) t))
-    (fun θ ↦ hball _ ?_)
+    (fun θ ↦ hball _ (mem_ball_of_lt (by linarith) hrr θ))
     (summable_abs_of_hasSum_ball (by linarith) hrr hball) hm J
-  rw [Metric.mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    Complex.norm_exp_ofReal_mul_I, mul_one, abs_of_pos (by linarith)]
-  exact hrr
 
 /-- Master Hardy budget theorem for an antisymmetric 1D channel `R = diag(-r, r)` with
 piecewise `j(s)`. -/
@@ -1991,10 +1903,8 @@ theorem hardy_anti_channel_tm_subarcs {G : ℂ × ℂ → ℂ}
       (rhoQ : ℝ) ^ (2 * (2 * n + 1)) ≤ (budgetQ : ℝ) := by
   have hnegQ : ofListQ (rl.map (- ·)) = -ofListQ rl := ofListQ_map_neg_subarc rl
   have hP : l1 (ofListQ (rl.map (- ·))) ≤ 1 := by
-    rw [hnegQ]
-    have hl1_neg : l1 (-ofListQ rl) = l1 (ofListQ rl) := by
-      simp only [l1, Polynomial.sum_def, Polynomial.support_neg, Polynomial.coeff_neg, abs_neg]
-    rwa [hl1_neg]
+    rwa [hnegQ, show l1 (-ofListQ rl) = l1 (ofListQ rl) by
+      simp only [l1, Polynomial.sum_def, Polynomial.support_neg, Polynomial.coeff_neg, abs_neg]]
   have hU := kerPos_on_ball_of_regQ1AntiOK (by linarith) hreg
   have hm := hmean_of_meanQ1ArcsCore hGm hG1 (by linarith) hB0 hrr hU hmean_ok
     (fun jQ _ pos w inv hli ↦ by
@@ -2054,13 +1964,10 @@ theorem hardy_anti_channel_tm_subarcs {G : ℂ × ℂ → ℂ}
   have hdiff := differentiableOn_HholPair_RtGen hGm hGm hG1 hG1 Metric.isOpen_ball hU
   have hball := hasSum_odd_of_eqOn_real (by linarith) hdiff hs
     (hreal_unsmoothed hGm hG1 hGch hGL hP hR)
-  refine sum_sq_le_of_mean_le
+  exact sum_sq_le_of_mean_le
     (f := fun t ↦ HholPair G G (RtGen 1 0 1 (ofListQ (rl.map (- ·))) (ofListQ rl) t))
-    (fun θ ↦ hball _ ?_)
+    (fun θ ↦ hball _ (mem_ball_of_lt (by linarith) hrr θ))
     (summable_abs_of_hasSum_ball (by linarith) hrr hball) hm J
-  rw [Metric.mem_ball, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    Complex.norm_exp_ofReal_mul_I, mul_one, abs_of_pos (by linarith)]
-  exact hrr
 
 /-! ### 6. Soundness of `headParsevalLo` and full Parseval tail subtraction -/
 
@@ -2132,8 +2039,8 @@ private lemma headParsevalAux_le {r : ℝ} {r4Lo : ℤ}
     rw [hexp] at hpow'
     have hmem_rest : ∀ k < rest.length, Grothe.Upper.mem (h (idx + 1 + k)) (rest.getD k zeroI) :=
       fun k hk ↦ by
-        have hmk := hmem (k + 1) (Nat.succ_lt_succ hk)
-        simpa only [List.getD_cons_succ, show idx + (k + 1) = idx + 1 + k by omega] using hmk
+        simpa only [List.getD_cons_succ, show idx + (k + 1) = idx + 1 + k by omega] using
+          hmem (k + 1) (Nat.succ_lt_succ hk)
     have hrec := ih h (idx + 1) (shDown (powLo * r4Lo))
       (acc + shDown (shDown (absLower a * absLower a) * powLo)) hpow'0 hpow' hmem_rest
     rw [List.length_cons, sum_range_succ']
@@ -2142,9 +2049,7 @@ private lemma headParsevalAux_le {r : ℝ} {r4Lo : ℤ}
         h (idx + (k + 1)) ^ 2 * r ^ (2 * (2 * (idx + (k + 1)) + 1))) =
         ∑ k ∈ range rest.length,
           h (idx + 1 + k) ^ 2 * r ^ (2 * (2 * (idx + 1 + k) + 1)) :=
-      sum_congr rfl fun k _ ↦ by
-        have : idx + (k + 1) = idx + 1 + k := by omega
-        rw [this]
+      sum_congr rfl fun k _ ↦ by rw [show idx + (k + 1) = idx + 1 + k by omega]
     rw [hshift]
     have hadd_div := add_div (acc : ℝ)
       (shDown (shDown (absLower a * absLower a) * powLo) : ℝ) (D : ℝ)
@@ -2160,16 +2065,8 @@ theorem headParsevalLo_le {h : ℕ → ℝ} {L : List Ival} {rhoQ E : ℚ} {K : 
   have hD := D128_pos
   set r2Q : ℚ := rhoQ * rhoQ
   have hr2R : (r2Q : ℝ) = (rhoQ : ℝ) ^ 2 := by dsimp only [r2Q]; push_cast; ring
-  have hr2_nnR : (0 : ℝ) ≤ (r2Q : ℝ) * (D : ℝ) := by rw [hr2R]; positivity
-  have hlt1 : (r2Q : ℝ) * (D : ℝ) < (ofRatLo r2Q : ℝ) + 1 := by
-    have hq : r2Q * (D : ℚ) < ((ofRatLo r2Q : ℤ) : ℚ) + 1 := by
-      unfold ofRatLo
-      simpa [Int.cast_add, Int.cast_one] using Rat.lt_floor_add_one (r2Q * (D : ℚ))
-    exact_mod_cast hq
-  have hr2Lo_gt : (-1 : ℤ) < ofRatLo r2Q := by
-    have : ((-1 : ℤ) : ℝ) < (ofRatLo r2Q : ℝ) := by push_cast; linarith
-    exact_mod_cast this
-  have hr2Lo_nn : 0 ≤ ofRatLo r2Q := by omega
+  have hr2Lo_nn : 0 ≤ ofRatLo r2Q := Rat.le_floor_iff.2 (by
+    rw [Int.cast_zero]; exact mul_nonneg (mul_self_nonneg rhoQ) (Int.cast_nonneg D128_pos_int.le))
   have hr2Lo_le : (ofRatLo r2Q : ℝ) / (D : ℝ) ≤ (rhoQ : ℝ) ^ 2 := by
     rw [div_le_iff₀ hD, ← hr2R]
     exact Grothe.Upper.ofRatLo_le r2Q

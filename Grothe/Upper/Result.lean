@@ -20,11 +20,7 @@ theorem bound : Statement.IsBound ((10 : ℝ) ^ 30 / 711972023533048975195531512
   Grothe.Upper.Bivariate.isBound
 
 /-- The upper bound rounded upward to nine decimal places. -/
-theorem constant_le : Statement.complexGrothendieckConstant ≤ 1404549571 / 1000000000 := by
-  have h :
-      Statement.complexGrothendieckConstant ≤
-        (10 : ℝ) ^ 30 / 711972023533048975195531512839 :=
-    csInf_le Grothe.Upper.Optima.bounds_bddBelow bound
-  exact h.trans (by norm_num)
+theorem constant_le : Statement.complexGrothendieckConstant ≤ 1404549571 / 1000000000 :=
+  (csInf_le Grothe.Upper.Optima.bounds_bddBelow bound).trans (by norm_num)
 
 end Grothe.Upper
