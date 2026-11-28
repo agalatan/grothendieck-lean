@@ -41,7 +41,7 @@ class CheckAxiomsTests(unittest.TestCase):
 
     def test_existing_policy_headlines_and_native_restrictions(self):
         headlines = {"Grothe.Statement.main_bounds",
-                     "Grothe.Statement.sparse_stein_endpoint", "Grothe.Upper.bound",
+                     "Grothe.Statement.first_chaos_endpoint", "Grothe.Upper.bound",
                      "Grothe.Upper.constant_le",
                      "Grothe.LowerAnalytic.tailNodeCaps_cert",
                      "Grothe.LowerAnalytic.SparseStein.actual_deductions"}

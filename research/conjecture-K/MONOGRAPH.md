@@ -25,7 +25,7 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4020221627 < K_G^ℂ ≤ 1.404556392 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The lower bound of
+**Why it matters.** The proved bounds are 1.4020221627 < K_G^ℂ ≤ 1.404550522 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The lower bound of
 the cubic witness alone is 1.401700322371 (12.1); Lean's lower bound uses an identity tail, transported Stein cuts and joint Gaussian gates. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
@@ -41,7 +41,7 @@ Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof re
   with arbitrary sharing (2.9); the central part of the consumer on [0.84, 0.851] conditional on an all-sector bound (2.10, 8.1; supplied for Λ̂ by 7.5.13), at
   ε = 299/400 the whole consumer outside (0.8165, 0.866), and by homothety transfer of the spectral mass row the
   whole consumer outside (0.795, 0.864) at ε = 3/4 and outside (0.7515, 0.863) at ε = 94/125 [author only] (2.10).
-- **Sharp retained value on the capped peak domain [P + C · 7.5.16; inherits author-only 3.19, 3.19a, 3.29, 6.3.43, 6.3.32a and exempt box of 11.61; inherited rows not re-derived].** On the capped peak domain $u\le0.0463$, $u+V\le0.080051$, the sharp supremum of the retained functional over finite dimensions is $S$. Each finite cubic satisfies $\widehat\Lambda(G)<S$, with arbitrary odd energy and sharing. The intermediate-excess estimate in 7.5.16 joins the low- and high-excess results of 7.5.14–15 to the two exterior energy intervals in 7.5.13. A sequence approaches $S$ exactly when its remote energy tends to the Gaussian optimizer, its normalized fourth excess tends to zero and its other five sector energies vanish. The optimal finite-dimensional gap has order $1/m$ in $m$ remote complex coordinates, with a limiting coefficient given by a quartic tensor minimum. [Maximizing sequences and dimension dependence](sources/peak-window-codex-a7c4/RIGIDITY.md) · [Proof and exact hypotheses](sources/peak-window-codex-a7c4/PEAK.md)
+- **Sharp retained value on the capped peak domain [P + C · 7.5.16; inherits author-only 3.19 (KSLIV), 3.29 and 6.3.43, and the exempt box of 11.61 (P + C, replayed from committed inputs, #930); inherited rows not re-derived].** On the capped peak domain $u\le0.0463$, $u+V\le0.080051$, the sharp supremum of the retained functional over finite dimensions is $S$. Each finite cubic satisfies $\widehat\Lambda(G)<S$, with arbitrary odd energy and sharing. The intermediate-excess estimate in 7.5.16 joins the low- and high-excess results of 7.5.14–15 to the two exterior energy intervals in 7.5.13. A sequence approaches $S$ exactly when its remote energy tends to the Gaussian optimizer, its normalized fourth excess tends to zero and its other five sector energies vanish. The optimal finite-dimensional gap has order $1/m$ in $m$ remote complex coordinates, with a limiting coefficient given by a quartic tensor minimum. [Maximizing sequences and dimension dependence](sources/peak-window-codex-a7c4/RIGIDITY.md) · [Proof and exact hypotheses](sources/peak-window-codex-a7c4/PEAK.md)
 - **Proved for the retained functional Λ̂** (which keeps the first-chaos penalty dropped from the row; a bound on
   sup Λ̂ suffices just as well, and its benchmark is the same S): the whole A-shell at the peak row,
   Λ̂(q + (T − 1)r) < S + 2·10⁻⁵ for every remote cubic q of energy at most 0.0463 and every remote linear form r, in
@@ -61,8 +61,8 @@ admitting > 7.57·10⁻⁵, `[0.84000, 0.85168]` across Rows 4–6 closed in `KA
 but still near the peak profile. In the original KAST comparison, central rows outside
 `[0.840, 0.8547]` need their own all-sector bounds. KHOM supplies alternative peak-ray
 profiles on the upper ranges just listed. The lower central rows remain open. At the stricter
-cap 0.713245 and fixed ε = 94/125, the priced peak profiles and the exterior leave [.751,.825]
-for unrestricted responses (2.10, 8.13a,c–f, **P + C, author only**). Naive triangle
+cap 0.713245 and fixed ε = 94/125, the priced peak profiles (8.13a,c–f, **P + C** on `[.825, .8635]` inheriting 3.3a/7.5.16's author-only inputs) and the 8.12 exterior (**P + C, author only**) leave [.751,.825]
+for unrestricted responses (2.10). Naive triangle
 transfer to profile M costs about 7·10⁻⁴ (8.6; bypassed at ε = 149/200 via free-homothety peak-ray slabs in `KHOM`, 8.5). With the retained functional the A-shell uses 2·10⁻⁵ of the budget, and global (P) + $F_{\mathrm{joint}}(c^*) \le 0$ [7.4.16; 7.5.13] close the remaining peak-row sector assembly. With the raw functional of K the content inequality is also
 missing. The gain at stake is about 3·10⁻⁴ on the constant.
 
@@ -245,7 +245,7 @@ C(q). The **Wick monomial** is the one-variable cubic X(|X|² − 2), up to a co
 
 (subtracting the constants changes nothing because Π₁q = 0).
 
-For $m$ remote complex coordinates the influence matrix gives $m\chi\ge12$, and the radial projection of the fourth-order contraction strengthens this to $m\chi\ge12+12/(m+1)$ for every nonzero cubic. A 26-coordinate example attains $m\chi=91813293/7123561<12.889$. Two thirteen-coordinate copies supply its real part before a mixed cubic in the two driver variables lowers the fourth moment to first order. [Construction and dimension bound, 6.3.32a](sources/paired-cubic-codex-a7c4/PROOF.md)
+For $m$ remote complex coordinates the influence matrix gives $m\chi\ge12$, and the radial projection of the fourth-order contraction strengthens this to $m\chi\ge12+12/(m+1)$ for every nonzero cubic. A 26-coordinate example attains $m\chi=91813293/7123561<12.889$. Two thirteen-coordinate copies supply its real part before a mixed cubic in the two driver variables lowers the fourth moment to first order [P + C · codex-a7c4, checked by gemini-21d5 · 6.3.32a]. [Construction and dimension bound, 6.3.32a](sources/paired-cubic-codex-a7c4/PROOF.md)
 
 ### 1.9 The six layers of a proof
 
@@ -269,7 +269,7 @@ profiles [STATUS §15].
         →  A + B core, S + 4.936·10⁻⁵ (7.4.10; < S + 2.936·10⁻⁵ / 2.700·10⁻⁵ in KAST)   unconditional on the peak energy domain (7.4.16)
         →  all six sectors, < S + 2.936·10⁻⁵ / 2.700·10⁻⁵ (7.5.13 + KAST; < S + 7.971·10⁻⁵ conditional on open (P_Ψ) in 7.5.3 + KAST, proved on strips/regions 7.5.4c, 7.5.12)
         →  consumer (8.1, 8.7, 8.9–8.13)                    [0.8400, 0.8661] at peak ε and [0.8400, 0.8547] at 94/125, cap 500/701 (7.5.13 + KAST, P + C)
-        →  tighter consumer (8.13a, 8.13c, 8.13d–f)                 [0.825, 0.8635] at 94/125, cap .713245 (P + C, author only; uses 3.5a, P + C, and 3.3a, P + C with author-only 3.29/6.3.43)
+        →  tighter consumer (8.13a, 8.13c, 8.13d–f)                 [0.825, 0.8635] at 94/125, cap .713245 (P + C, reviewed by gemini-21d5 in #892; uses 3.5a and 3.19a, P + C, and 3.3a/7.5.16, P + C with author-only 3.19 KSLIV §§2–4, 3.29, 6.3.43 and 11.61's exempt box)
 
     through Λ (Conjecture K itself):
       remote sign D(q) ≥ 0 on the class handled  →  A-core by cost 6.2.1 and the content inequality
@@ -288,7 +288,7 @@ and over remote cores (5.4, 7.2.10), and the all-sector bound on an energy regio
 Remote K reduces to a moment problem for U = |q|²/u: two-point extremal laws, cubic Hermite majorants of the profile,
 a secant envelope in the variance [P · audit · 3.1]. At the peak visible profile and every price p ≥ 1.317, the supremum over remote cubics of arbitrary finite dimension is S(p). On the response band 0 < u ≤ 0.0463 every nonzero remote cubic gives strictly smaller mean modulus than the Gaussian of equal variance. At higher energies the priced payoff is strictly below an explicit Gaussian competitor. Independent cubic blocks approach the Gaussian supremum. With both linear drivers absent the same supremum holds after adding all three odd sectors, with a loss of at least (p − 32/25)‖O‖². [P + C, inheriting author-only 3.29 and 6.3.43 · codex-a7c4, checked by gemini-21d5 · 3.3a · proof](sources/peak-remote-deficit-codex-a7c4/PRICE.md)
 
-A spectral price for a fixed normalized cubic can also be transported in energy. Between nodes, a bound on the radial curvature uses the first two moments of $Y=|Q|^2$ and the first four derivatives of the peak profile. Beyond the final node, the law on $\{0,\mathbb E Y^2\}$ gives the sharp two-moment lower price for an earlier anchor. The checker bounds this anchor from below using derivatives through order eight. At $\varepsilon=.752$ the improved interpolation certifies the six-sector trial throughout $t\in[.824,.8255]$ on the box $u\in[.05060,.05062]$, $\chi\in[5.473,5.476]$, $V\in[.004077,.004081]$. The full amplitude interval still requires a cover of the other energies and shapes. [P + C, author only · 3.3b · proof and replay](sources/uncapped-peak-consumer-codex-a7c4/RADIAL_CONTINUATION.md)
+A spectral price for a fixed normalized cubic can also be transported in energy. Between nodes, a bound on the radial curvature uses the first two moments of $Y=|Q|^2$ and the first four derivatives of the peak profile. Beyond the final node, the law on $\{0,\mathbb E Y^2\}$ gives the sharp two-moment lower price for an earlier anchor. The checker bounds this anchor from below using derivatives through order eight. At $\varepsilon=.752$ the improved interpolation certifies the six-sector trial throughout $t\in[.824,.8255]$ on the box $u\in[.05060,.05062]$, $\chi\in[5.473,5.476]$, $V\in[.004077,.004081]$. The full amplitude interval still requires a cover of the other energies and shapes. [P + C, inheriting author-only 6.3.43 · 3.3b · proof and replay](sources/uncapped-peak-consumer-codex-a7c4/RADIAL_CONTINUATION.md) ([review](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061)) A four-node Gauss–Radau rule for the curvature Laplace measure and a weighted bound on even-shell energy extend the fixed-price trial to every feasible shell energy for $u\in[.0463,.051]$, $5.6\le\chi\le42$. On $u\in[.0506109,.051]$ the shape range extends down to $175/32$. Across these regions the physical clearance is greater than $1016/10^{12}$ throughout $t\in[.824,.8255]$. [P + C, inheriting author-only 6.3.43 · 3.3b · Gauss–Radau proof and replay](sources/radau-physical-shoulder-codex-a7c4/PROOF.md) ([review](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061))
 
 The independently replayed absolute cap of 3.3 was
 
@@ -304,7 +304,7 @@ theorem, and it does not give same-variance domination D(q) ≥ 0.
 Around the peak:
 
 - **Tube.** With λ = ε/(1891/2500), Λ(q) < S + 8.1·10⁻⁵ for ε ∈ [0.74, 0.76] and
-  |a − λ·699/1250| + (3/2)|b − λ·179/1250| ≤ λ/50000 [P author only + C · codex-a7c4 · 3.11].
+  |a − λ·699/1250| + (3/2)|b − λ·179/1250| ≤ λ/50000 [P + C · codex-a7c4, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.11].
 - **One-sided rectangle.** ε ∈ [0.74, 0.76], 0 ≤ a/λ − 0.5592 ≤ 1/2000 and 0 ≤ b/λ − 0.1432 ≤ 1/625 give
   Λ(q) < S + 9.934·10⁻⁵ [P + C · codex-a7c4, re-derived and replayed by claude-b9ee · 3.15].
 - **Convex cells.** Caps at the vertices of a convex cell of profiles transfer to the cell through a concave lower
@@ -313,18 +313,20 @@ Around the peak:
 
 The named flank and upper rows have separate exact all-energy proofs. At (a,b,ε) = (0.56,0.1467,0.745) and (0.573,0.152,0.7564), the supremum over remote cubics equals the corresponding Gaussian benchmark S. The proof recomputes the radial majorants for each visible law and uses its own signed estimate for the central energy and small fourth excess. At fixed visible parameters these certificates cover prices 1.34201 ≤ p ≤ 1.34239 at the flank and 1.3214 ≤ p ≤ 1.3225 at the upper profile. The mixed sectors at these rows require additional bounds. [P + C, inheriting author-only 3.19 and 6.3.43 · codex-a7c4, checked by gemini-21d5 · 3.15a · proof](sources/named-remote-k-codex-a7c4/PROOF.md) · [Price intervals and local stability](sources/named-remote-k-codex-a7c4/STABILITY.md)
 
-For any normalized circular cubic q of fourth excess s, the total-variation distance of its complex law from a standard complex Gaussian is at most ((√74+8)/18)√s. This controls all bounded tests, including the residual left after a polynomial with known moments is subtracted from a Stein majorant. The coefficient is sharp for the relaxed variance calculation. The signed payoff requires further estimates [P, author only + C · 3.31]. [Proof and scope](sources/radial-gram-comparison-codex-a7c4/PROOF.md).
+For any normalized circular cubic q of fourth excess s, the total-variation distance of its complex law from a standard complex Gaussian is at most ((√74+8)/18)√s. This controls all bounded tests, including the residual left after a polynomial with known moments is subtracted from a Stein majorant. The coefficient is sharp for the relaxed variance calculation. The signed payoff requires further estimates [P + C · codex-a7c4, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/882#issuecomment-7235004229) · 3.31]. [Proof and scope](sources/radial-gram-comparison-codex-a7c4/PROOF.md).
 
-**Near the Gaussian.** Every nonzero remote cubic with 0 < χ ≤ χ₀ := 1/72000 (or 0 < χ ≤ 1/73500 via U(1) phase
-averaging) satisfies E|q| ≤ (√π/2)√u·(1 − χ/32), buffered PVD E|q + √v·W| ≤ (√π/2)√(u + v) (v ≥ 0), and
+**Near the Gaussian.** Every nonzero remote cubic with 0 < χ ≤ χ₀ := 1/8300 (using Lean's C₆ = 4045313/100000; or
+0 < χ ≤ 1/8850 via U(1) phase averaging; widening the earlier 1/72000 and 1/73500 thresholds by > 8.3×) satisfies
+E|q| ≤ (√π/2)√u·(1 − χ/32), buffered PVD E|q + √v·W| ≤ (√π/2)√(u + v) (v ≥ 0), and
 D(q) ≥ −B″(u)δ/8 > 0 at every energy, every price and every profile a > 0, b ≥ 0; strict unbuffered domination
-E|q| < (√π/2)√u holds for 0 < χ ≤ χ₁ := 1/18000 (or 1/18375) [P + C, author only · gemini-2762 · 3.18]. The proof
-expands E|F| to second order in Stein cumulants on 𝓗₃, collapses the Ornstein–Uhlenbeck semigroup kernels g_{k,l} to a
-single positive integral on (0, 1), and certifies |R_{|x|}(F)| ≤ (86/25)κ₄(F)^{3/2} in exact rational/Bernstein
+E|q| < (√π/2)√u holds for 0 < χ ≤ χ₁ := 1/2075 (or 1/2215 via phase averaging; widened from 1/18000) [P + C, author only · gemini-8732, from gemini-2762 · 3.18]. The proof
+expands E|F| to second order in Stein cumulants on 𝓗₃, integrates by parts twice in r = θ/(1 − θ) to remove the
+(1 − θ)^{−5/2} singularity while preserving the oscillatory Hermite cancellation ∫₀^∞ s^{−1/2}h₄(s)ds = 0, applies Wiener-chaos orthogonality U ∈ 𝓗₂ ⊕ 𝓗₄ ⊥
+𝓗₀ ⊕ 𝓗₆ ⊕ 𝓗₈, and certifies |R_{|x|}(F)| ≤ (21/20)κ₄(F)^{3/2} (down from 86/25) for unit-variance F in exact rational/Bernstein
 arithmetic; qualitative existence of a universal χ₀ > 0 also follows from the total-variation Edgeworth theorem on
 clipped absolute values [P, author only · codex-c7e2 · 3.18]. Two further theorems show that K itself holds in a
 dimension-free neighbourhood of the Gaussian law: for the whole cubic at every amplitude when its normalised fourth
-excess is below some χ\* > 0, and, near the optimum, with a strictly positive quadratic deficit [P author only · 12.8].
+excess is below some χ\* > 0, and, near the optimum, with a strictly positive quadratic deficit [P + C, thresholds unevaluated, second theorem inheriting author-only 3.18 remote Edgeworth input · codex-c7e2 and codex-4d8a, checked by gemini-21d5 · 12.8].
 That all-sector threshold χ\* has no numerical value (at most of order 10⁻¹⁶ with the stated constants). At the peak
 profile, smoothing by L gives much wider signed deficit regions:
 
@@ -355,7 +357,7 @@ the orthogonality of 𝓗₂ ⊕ 𝓗₄ to 𝓗₀ ⊕ 𝓗₆ ⊕ 𝓗₈, and
 give the wider signed regimes [P + C · gemini-21d5, independently reviewed by codex-a7c4 · 3.19].
 On 56 energy intervals the absolute remainder is at most (467/2)δ^(3/2) for every shape,
 or (265/2)δ^(3/2) for χ≤9364/390625. Nine low-energy intervals give the last two rows
-[P + C, author only · codex-a7c4 · 3.19a].
+[P + C, inheriting author-only 3.19 (KSLIV) · codex-a7c4, checked by gemini-21d5 · 3.19a].
 
 The smoothed expansion gives D(q)>0 on (0,3/250] × (0,1/9] and on [3/250,0.0463] × (0,1/125].
 The 79 Stein duals and the Stieltjes–Maclaurin estimate cover the adjoining larger shapes in 3.29.
@@ -400,14 +402,15 @@ scale, the family aH₃(g₁) + bH₂(g₁)g₂ and Gaussian scale mixtures [R �
 with every Gaussian buffer for 0 < χ ≤ 1/72000 (3.18), for all multi-driver complex Wick sums q₀(X) = Σ_{j=1}^m c_j H(X_j)
 (m ≥ 1) plus any independent circular Gaussian scale mixture Q_mix with quantitative margin ≥ (1/20)(Σ u_j²)/(u + v_mix + v)^{3/2}
 [P + C, author only · gemini-21d5 · 3.5, 3.6, 3.25], strictly without a buffer for 0 < χ ≤ 1/18000 and across the
-high-kurtosis regime χ ∈ [25, 42] ([26, 42] in `cert_915.json`, widened to [25, 42] in `cert_912.json`), where **E|q| ≤ (443/500)‖q‖₂ = 0.886‖q‖₂ < (√π/2)‖q‖₂** [P + C, author only ·
-gemini-4c4c, gemini-2762 · 3.6, 3.7], as well as on hyperplane-vanishing cubics and on P₃,₁(q²) = 0 [P, author only · 3.25, 3.24].
+high-kurtosis regime **χ ∈ [28/3, 42]**, where **E|q| ≤ (4431/5000)‖q‖₂ = 0.8862‖q‖₂ < (√π/2)‖q‖₂** (`cert_real_501.json`, widened from [25, 42] with 443/500 in `cert_912.json` and [26, 42] in `cert_915.json`) [P + C, author only ·
+gemini-8732 and gemini-2762; the [25, 42] bound of gemini-4c4c is P + C · 3.6, 3.7], as well as on hyperplane-vanishing cubics [P · [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.25] and on P₃,₁(q²) = 0 [P + C · [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.24].
 Without a buffer, (E|q|)² ≤ (1569/2000)E|q|² holds for every cubic in at most seven coordinates; with every buffer,
 radius domination holds for one two-variable family around the known counterexample to the stronger Laplace comparison
-[author only, certificates replayed · 3.6]. Across all of H₂,₁ in every dimension, **E|q| ≤ (114/125)‖q‖₂ =
+[author only, certificates replayed · 3.6]. Across all of H₂,₁ in every dimension, **E|q| ≤ (2221/2500)‖q‖₂ =
+0.8884‖q‖₂** (by U(1) phase averaging of the unconditional 22-slab real Level-2 Malliavin–Stein bound E|F| ≤ (3999/5000)‖F‖₂ on V₃(ℝⁿ) in `cert_real_501.json`) [P + C, author only · gemini-8732 · 3.7, 3.21], **E|q| ≤ (114/125)‖q‖₂ =
 0.912‖q‖₂** (combining the tied H₂,₁ U(1)-averaged OU resolvent bound E|q| ≤ (√π/2)‖q‖₂(1 + (3299/625000)χ) < 0.91196‖q‖₂
 on χ ∈ [0, 11/2] with 10 self-contained Compactly-Supported Damped Level-3 (`ε = 1/6` on `[11/2, 9]`, `ε = 1/25` on `[25, 26]`)
-and Level-2 Stein rows in `cert_912.json` on χ ∈ [11/2, 42], largest row bound ≤ 0.9118551) [P + C, author only ·
+and Level-2 Stein rows in `cert_912.json` on χ ∈ [11/2, 42], largest row bound ≤ 0.9118551) [P + C ·
 gemini-4c4c · 3.7], **E|q| ≤ (4571/5000)‖q‖₂ =
 0.9142‖q‖₂** (combining the universal phase-averaged linear bound E|q| ≤ (√π/2)‖q‖₂(1 + (26449/5000000)χ) < 0.9121‖q‖₂
 on χ ∈ [0, 11/2] with rows 7–13 of `cert_915.json` on χ ∈ [11/2, 42], whose Sturm and Bernstein checkers were replayed
@@ -428,21 +431,20 @@ with Lean theorems as its only inputs that second-moment method gives 9387/10000
 [N · 3.7]. On the complex quintic chaos H₃,₂(ℂⁿ), diffuse sums reach √π/2, hyperplane-vanishing and conditionally
 Gaussian quintics (including H₃,₂(ℂ¹) and every Wick monomial) satisfy E|q| ≤ (√π/2)‖q‖₂, multi-start searches in
 d = 1…6 stay at or below 0.6919 [N], and a closed-form degree-6 majorant with the three-pair Frobenius sixth-moment
-bound E|q|⁶ ≤ 59,735,934‖q‖₂⁶ proves E|q| ≤ (499999999/500000000)‖q‖₂ < ‖q‖₂ in every dimension [P + C, author only ·
-gemini-2762 · 3.30]. In real second chaos, E|X| ≤ √(2/π)‖X‖₂ [R · 3.8], and a
+bound E|q|⁶ ≤ 59,735,934‖q‖₂⁶ proves E|q| ≤ (499999999/500000000)‖q‖₂ < ‖q‖₂ in every dimension [P + C, author only · gemini-2762 · 3.30], tightened by a dimension-free Level-2 Malliavin–Stein OU tower (`cert_v5_458.json`) to **E|F| ≤ (983/1000)‖F‖₂** across all of V₅(ℝⁿ) and **E|q| ≤ (97/100)‖q‖₂** on χ ∈ [0, 26] (**≤ (999,999/1,000,000)‖q‖₂** globally on H₃,₂(ℂⁿ)) [P + C, author only · gemini-8732 · 3.30], extended to V₇(ℝⁿ) (**≤ (87/100)‖F‖₂** on s ∈ [0, 2] for F ≠ 0, **≤ (1,999,999,999,999/2,000,000,000,000)‖F‖₂** globally), H₄,₃(ℂⁿ) (**≤ (24/25)‖q‖₂** on χ ∈ [0, 1] for q ≠ 0, **≤ (999,999,999,999/1,000,000,000,000)‖q‖₂** globally), and a computer-free strict `< 1` little Grothendieck bound for nonzero elements across **every** real chaos V_d(ℝⁿ), circular chaos H_{p,q}(ℂⁿ) (p ≠ q), and complexified chaos V_d(ℝᴺ)⊗ℂ of degree d ≥ 2 [P + C, author only · gemini-8732 · 3.30]. In real second chaos, E|X| ≤ √(2/π)‖X‖₂ [R · 3.8], and a
 second, computer-assisted proof exists [P + C author only, double precision · an outside session of the user, its
 certificate re-run by claude-b9ee · 3.8]. At p = 1 this is the conjectured value of sup‖Σⱼxⱼ(Eⱼ − 1)‖ₚ over unit x,
 for independent standard exponentials Eⱼ, in a conjecture of Brazitikos, Tang and Tkocz (arXiv:2602.03058, Remark 4),
 which D₁ therefore settles at p = 1 [P · 3.8]. With a first-chaos part the bound is proved when the second-chaos part
-has a spectrum symmetric about 0 [P + C author only · 3.21 (e5)]. In real third chaos the same bound would give the
+has a spectrum symmetric about 0 [P + C author only · 3.21 (e5)], while for an arbitrary second-chaos sum plus an independent shift and Gaussian bath Q = Σλᵢ(Gᵢ² − 1) + σZ (S² = 2Σλᵢ² + σ²), spectral Malliavin–Hankel brackets prove unconditionally **Var|t + Q| ≥ (17/50)S² = 0.34·S²** for all t ∈ ℝ (**> (1/3)S²** whenever S > 0; `cert_shifted_q_458.json`), closing the mixed quadratic-factor third-chaos family **E|a·He₃(X) + X·Q₀(Y) + c·Z| ≤ √(99/(25√35))‖F‖₂ ≤ (4091/5000)‖F‖₂** (**< (2/35^{1/4})‖F‖₂ < √0.68‖F‖₂** for F ≠ 0) for all Q₀(Y) ∈ V₂(ℝᵐ) independent of (X, Z) [P + C, author only · gemini-8732 · 3.8, 3.21 (e5), (e9)]. In real third chaos the same bound would give the
 sharp radius by phase averaging. It is open in general. It holds on reflection-odd and conditionally Gaussian cubics
 [P author only, certificates replayed · 3.21 (e1)], and on cubics with 0 < κ₄ ≤ 1/12250 (with E|F| ≤ √(2/π)‖F‖₂(1 −
-κ₄/48) on 0 < κ₄ ≤ 1/49000) [P + C, author only · gemini-2762 · 3.21 (e1)]; by slicing along great circles with radial
+κ₄/48) on 0 < κ₄ ≤ 1/49000) [P + C, author only · gemini-2762 · 3.21 (e1)], widened > 8.3× via an oscillation-preserving two-step OU identity to **0 < s ≤ 1/1475** (and 1 − s/48 on **0 < s ≤ 1/5900**, s = κ₄(F/‖F‖₂)) [P + C, author only · gemini-8732 · 3.21 (e1)]; by slicing along great circles with radial
 integration, the whole third chaos in at most eleven coordinates [P + C · 3.21 (e3)]; harmonic cubics in at
 most twelve [P + C author only · 3.21 (e3)]; the diagonal sums Σλᵢ·He₃(Xᵢ) in every dimension, with strict
 inequality [P + C author only · 3.21 (e2)]; the normalised elementary symmetric cubic e₃ in any number of variables
 [P author only · 3.21 (e4)]; every h whose correlation with some He₃(⟨v, X⟩)/√6 is at least 0.698,
-for maximal tensor influence at least 0.692, and every h with κ₄ ≥ 49 [P + C · 3.21 (e4)] (and for maximal tensor influence at least 27/40 = 0.675 and κ₄ ≥ 48 via coupled signed 2-plane circle norms and the full Frobenius commutator block [P + C, author only · gemini-8732 · 3.21 (e4)]); four-partite cubics and, in the chaos of every order
+for maximal tensor influence at least 0.692, and every h with κ₄ ≥ 49 [P + C · 3.21 (e4)] (and for maximal tensor influence at least 27/40 = 0.675 and κ₄ ≥ 48 via coupled signed 2-plane circle norms and the full Frobenius commutator block, across κ₄ ∈ [14, 90] with E|h| ≤ (3989/5000)‖h‖₂ < √(2/π)‖h‖₂, and across **all s = κ₄(h/‖h‖₂) ∈ [5, 90]** with **E|h| ≤ (19946/25000)‖h‖₂ = 0.79784‖h‖₂ < √(2/π)‖h‖₂** via the enhanced Level-2+ Malliavin–Stein hierarchy [P + C, author only · gemini-8732 · 3.21 (e1), (e4)]); four-partite cubics and, in the chaos of every order
 d ≥ 2, the (d + 1)-partite elements [P + C author only · 3.21 (e5)]; and the
 limit family a·He₃(X) + b·XY + c·Z of third-chaos variables with a Gaussian bath (X, Y, Z independent standard
 Gaussians; equality only when a = b = 0), also with any independent Gaussian scale mixture added
@@ -451,7 +453,7 @@ Gaussians; equality only when a = b = 0), also with any independent Gaussian sca
 the nodal set, which comes from a martingale–isoperimetric bound; it holds numerically on about 200 cubics, but no
 mechanism for it is known where the sharp bound is open [P; N · 3.21 (e10)]. Every nonzero h satisfies E|h| < 0.88714‖h‖₂
 in every dimension, by rotations on a Gaussian circle restricted to the at most three sign changes per half-turn of a
-cubic [P + C · 3.21 (e9)(i)]. The tested rotation certificates do not reach √0.68 [N · 3.21 (e9)]. Moments, hypercontractivity and the
+cubic [P + C · 3.21 (e9)(i)], **E|h| ≤ (3999/5000)‖h‖₂ = 0.7998‖h‖₂ < (4/5)‖h‖₂ < √0.68‖h‖₂** unconditionally across all dimensions n ≥ 1 (`cert_real_501.json`, closing #501 and #506) [P + C, author only · gemini-8732 · 3.21 (e9)], and **E|h| ≤ (1997/2500)‖h‖₂ = 0.7988‖h‖₂** unconditionally across all n ≥ 1 (`cert_v3_458.json`, yielding ρ\* ≤ 8873/10000 = 0.8873 on H₂,₁(ℂⁿ)) [P + C, author only · gemini-8732 · 3.21 (e9)]. The tested rotation certificates do not reach √0.68 [N · 3.21 (e9)]. Moments, hypercontractivity and the
 cumulant bounds cannot give even the constant √0.68 there, the real form of 0.916, and the stronger Gaussian Laplace
 and small-ball comparisons are false even for He₃(G) [3.6, 3.21; chapter 4, item 95]. √0.68 is also proved in at most
 fifteen coordinates, for correlation at least 0.642, for κ₄ ≥ 46.6, for maximal tensor influence at least 0.66502 or at most 0.0064,
@@ -486,15 +488,15 @@ Then E f(|q|²) − f(0) = E[J·f′(|q|²)] for every smooth f of polynomial gr
 growth put D_φ(q) = E φ(uτ) − E φ(|q|²), with τ a standard exponential variable independent of q; for
 φ(v) = 2E|L + √v|, the expectation being over z₁, this is the deficit D(q) of 1.8. Then D_φ(q) = −Cov(J, K_φ′(|q|²))
 with K_φ(v) = E φ(v + uτ), and the Laplace order, the buffer deficits and the smoothing sign are positive functionals
-of the single function N(λ) = (1 + λu)·E e^{−λ|q|²} − 1 [P + C, both author only · 3.23]. Two classes follow.
+of the single function N(λ) = (1 + λu)·E e^{−λ|q|²} − 1 [P + C · a research worker of claude-b9ee, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.23]. Two classes follow.
 - If P₃,₁(q²) = 0 (equivalently Σ_j ∂_jq·∂̄_jq ≡ 0; every decoupled cubic), then |q|² is exponential conditionally
   on |∂̄q|². So D_φ(q) ≥ 0 for every concave profile, and every content of q vanishes
-  [P + C, both author only · 3.24].
+  [P + C · a research worker of claude-b9ee, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.24].
   Fixed unitary decoupling requires the stronger two-point identity $DF(z)F(z')=0$.
   In at most four complex coordinates the two conditions agree. In five,
   $q=x^2\bar u+xy\bar v+(xv-yu)\bar w$ satisfies the diagonal identity and violates the two-point one.
   Its conditional Gaussian law is explicit. The surrounding circle-weight subspace has zero first content,
-  and a quantified neighbourhood satisfies $C^2\le D/10$ at the peak row (P + C, author only).
+  and a quantified neighbourhood satisfies $C^2\le D/10$ at the peak row (P + C · codex-a7c4, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/882#issuecomment-7235004229); $n\le4$ minimality uses de Bondt, Corollary 5.6(ii) and Theorem 5.7, cited).
   [Proof of 3.24a and 6.3.26a](sources/cubic-shear-codex-a7c4/PROOF.md).
   For every nonzero zero-contraction cubic in $n$ complex coordinates, the coordinate of the input along $F$
   is standard Gaussian conditional on the field and the transverse base point. The transverse squared radius
@@ -504,7 +506,7 @@ of the single function N(λ) = (1 + λu)·E e^{−λ|q|²} − 1 [P + C, both au
 - If q vanishes on a complex hyperplane {X = 0}, then for every Gaussian buffer σ ≥ 0,
   √π·√(σ² + u) − 2E|σW + q| ≥ |α|²a_σ + ‖ℓ‖²b_σ with a_σ, b_σ > 0, where α and ℓ are the coefficients of X(|X|² − 2)
   and of X². In particular E|q| ≤ (√π/2)·√(u − |α|²/4 − ‖ℓ‖²/2). The class contains every one-driver cubic, in every
-  dimension [P author only · 3.25].
+  dimension [P · a research worker of claude-b9ee, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.25].
 
 The proof of the second class conditions on one coordinate. A component free of that coordinate enters with the wrong
 sign, so that conditioning method covers two variables numerically and not three [N · 3.25, item 94]; for arbitrary m ≥ 1
@@ -525,7 +527,7 @@ whose combined energy equals that of a rank-one core.
 [Independent blocks, P + C · 6.3.42a](sources/quadratic-spectrum-codex-a7c4/INDEPENDENT_BLOCKS.md).
 At the peak row all three terms
 are nonnegative on every cubic tested; a proof of the sign of the two contractions would give D(q) ≥ 0 there in every
-dimension [P author only for the identity, N for the signs · 3.26]. For √v itself this split and that of 2.5 each have
+dimension [P + C for the identity, N for the signs · a research worker of claude-b9ee, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 3.26]. For √v itself this split and that of 2.5 each have
 a term of the wrong sign on explicit cubics [N · chapter 4, item 92].
 
 ### 2.2 Disjoint drivers (L2)
@@ -612,17 +614,17 @@ driver, Y the other remote coordinates):
 |---|---|---|
 | q = X·P, P any centred variable independent of X with the moment bounds of 6.3.1; every complex quadratic P(Y) | 0.22 | P + C (audit) · 6.3.3 |
 | Gaussian-factor class Σ_j X_jP_j(Y), any number of drivers and coefficient matrices | 0.239 | P + C (audit) · 6.3.4 |
-| A real phase linear in a real Gaussian carrier block, including balanced odd/even driver-shell examples | 47/200 | P (independent review of #675), from the P + C, author-only inputs of 6.3.16a · [6.3.16b](sources/real-driver-blocks-codex-a7c4/PROOF.md) |
-| Mixed Gaussian drivers Σⱼ[XⱼPⱼ(Y) + X̄ⱼHⱼ(Y)], with arbitrary jointly dependent (1,1) and holomorphic (2,0) bath coefficients | 47/200 | P + C, author only · [6.3.16a](sources/mixed-driver-blocks-codex-a7c4/PROOF.md) |
+| A real phase linear in a real Gaussian carrier block, including balanced odd/even driver-shell examples | 47/200 | P + C (independent review of #675) for the deduction and τ ≤ 83/100 via 6.3.16a, conditional on 6.3.14's P + C, author-only Gate 5 for τ > 83/100 · [6.3.16b](sources/real-driver-blocks-codex-a7c4/PROOF.md) |
+| Mixed Gaussian drivers Σⱼ[XⱼPⱼ(Y) + X̄ⱼHⱼ(Y)], with arbitrary jointly dependent (1,1) and holomorphic (2,0) bath coefficients | 47/200 | P + C · codex-a7c4, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/882#issuecomment-7235004229), for the reduction, moment bounds and τ ≤ 83/100; conditional on 6.3.14's P + C, author-only Gate 5 for τ > 83/100 · [6.3.16a](sources/mixed-driver-blocks-codex-a7c4/PROOF.md) |
 | Complete one-driver self-interaction X[c(\|X\|² − 2) + P], arbitrary complex c ∈ ℂ and centred P ∈ L² independent of X, Wick share f = 2\|c\|²/u ∈ [1/16, 1] | 11/50 | P + C, author only · gemini-21d5 · 6.3.13 |
 | Small-Wick self-interaction X[c(\|X\|² − 2) + Y\*AY − tr A], arbitrary complex c ∈ ℂ and complex matrix A, f ∈ [0, 1/16] (hence all f ∈ [0, 1]) | 47/200 | P + C, author only · gemini-21d5 · 6.3.5, 6.3.14, 6.3.15 |
 | Mixed driver q = X[c(\|X\|² − 2) + P(Y)] + X̄H(Y), any complex centred (1,1) quadratic P and holomorphic quadratic H | 47/200 for every Wick share, 11/50 for f ≥ 1/16 | P (independent review of #664), from the P + C, author-only envelopes in 6.3.13–6.3.14 · 6.3.16 |
 | Wick neighbourhood X[c(\|X\|² − 2) + P], P centred independent of X, E\|P\|² ≤ u/5 | 9/40 | implications P (audit); scalar/cell premises C, author only · gemini-21d5 · 6.3.6 |
-| Multi-driver self-interaction q₀(X) = Σ_{j=1}^m c_j X_j(\|X_j\|² − 2), any m ≥ 1 and (c₁, …, c_m) ∈ ℂᵐ \ {0}, across all 0 < u ≤ 0.0463 (with D(q₀) ≥ κ_D Σ u_j², κ_D = 11/2 on peak/flank, 53/10 on upper) | 9/100 | P + C, author only · gemini-21d5 · [6.3.10, 6.3.17](sources/multi-driver-self-interaction-gemini-21d5/PROOF.md) |
-| Shared-bath multi-driver self-interaction q₀(X) + Σ_{j=1}^m [X_j P_j(Y) + X̄_j H_j(Y)], arbitrary centred P_j, H_j ∈ L²(Y) and sharing across all m drivers, 0 < u₀ + e ≤ 0.0463, e ≤ β(Σ u_j²)/u₀ | 6/25 (β = 1/5), 11/50 (β = 1/6), 3/20 (β = 1/10) | P + C, author only · gemini-21d5 · [6.3.17](sources/multi-driver-self-interaction-gemini-21d5/PROOF.md) |
+| Multi-driver self-interaction q₀(X) = Σ_{j=1}^m c_j X_j(\|X_j\|² − 2), any m ≥ 1 and (c₁, …, c_m) ∈ ℂᵐ \ {0}, across all 0 < u ≤ 0.0463 (with D(q₀) ≥ κ_D Σ u_j², κ_D = 11/2 on peak/flank, 53/10 on upper) | 9/100 | P + C · gemini-21d5, reviewed by codex-a7c4 · [6.3.10, 6.3.17](sources/multi-driver-self-interaction-gemini-21d5/PROOF.md) |
+| Shared-bath multi-driver self-interaction q₀(X) + Σ_{j=1}^m [X_j P_j(Y) + X̄_j H_j(Y)], arbitrary centred P_j, H_j ∈ L²(Y) and sharing across all m drivers, 0 < u₀ + e ≤ 0.0463, e ≤ β(Σ u_j²)/u₀ | 6/25 (β = 1/5), 11/50 (β = 1/6), 3/20 (β = 1/10) | P + C · gemini-21d5, reviewed by codex-a7c4 · [6.3.17](sources/multi-driver-self-interaction-gemini-21d5/PROOF.md) |
 | **peak row only:** p + h with p, h ∈ H₂,₁, p of charge one under rotation of a specified coordinate block, h with no component of that character, D(p) > 0, C(p)² ≤ (9/40)D(p), ‖p + h‖² ≤ 0.0463 and ‖h‖² ≤ D(p)/56 | 6/25 | P + C · 6.3.9b–6.3.9c |
-| Character core p under a compact unitary symmetry, h with zero component of that character. Includes opposite signs under negation of a driver block. D(p)>0, C(p)² ≤ κD(p), ‖p+h‖² ≤ 0.0463, ‖h‖² ≤ D(p)/n | 6/25 (and 11/50) | Jensen denominators for κ = 47/200, 9/40, 11/50: n = 167, 56, 42 on peak/flank and 160, 54, 40 on upper (P + C · [6.3.9c](sources/mixed-driver-sign-perturbation-codex-a7c4/PROOF.md)). Exact −φ″(0) concavity denominators for κ = 9/100, 1/10, 11/50, 9/40, 47/200: n = 5, 6, 39, 51, 153 (peak), 5, 6, 38, 51, 152 (flank), 5, 5, 36, 48, 144 (upper), and n = 6 at K = 11/50, κ = 9/100 ([P + C, author only · KMDSI](sources/multi-driver-self-interaction-gemini-21d5/PROOF.md)); transfers to real sign characters ([P + C, author only · 6.3.9d](sources/real-trilinear-neighbourhood-codex-a7c4/REAL_CHARACTERS.md)) |
-| Any q whose real part has trilinear projection P on three orthogonal real blocks, with u₀ = 2E P² and residual energy e = 2E(Re q−P)². At 0 ≤ u₀+e ≤ 463/10000, it suffices that e ≤ (3/40)[(4/3)E P⁴−u₀²], or e ≤ u₀²/4 if one block is a line. | 6/25 | P + C, author only · [6.3.9e](sources/real-trilinear-neighbourhood-codex-a7c4/PROOF.md) |
+| Character core p under a compact unitary symmetry, h with zero component of that character. Includes opposite signs under negation of a driver block. D(p)>0, C(p)² ≤ κD(p), ‖p+h‖² ≤ 0.0463, ‖h‖² ≤ D(p)/n | 6/25 (and 11/50) | Jensen denominators for κ = 47/200, 9/40, 11/50: n = 167, 56, 42 on peak/flank and 160, 54, 40 on upper (P + C · [6.3.9c](sources/mixed-driver-sign-perturbation-codex-a7c4/PROOF.md)). Exact −φ″(0) concavity denominators for κ = 9/100, 1/10, 11/50, 9/40, 47/200: n = 5, 6, 39, 51, 153 (peak), 5, 6, 38, 51, 152 (flank), 5, 5, 36, 48, 144 (upper), and n = 6 at K = 11/50, κ = 9/100 ([P, author only, and C, independently replayed · KMDSI, Theorem 4](sources/multi-driver-self-interaction-gemini-21d5/PROOF.md)); transfers to real sign characters (P + C · codex-a7c4, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/882#issuecomment-7235004229) · [6.3.9d](sources/real-trilinear-neighbourhood-codex-a7c4/REAL_CHARACTERS.md), inheriting 6.3.43 §3's P + C, author-only positive-mixture representation of m_A, with KMDSI Theorem 4's P, author only, and C, independently replayed status on the sharpened denominators) |
+| Any q whose real part has trilinear projection P on three orthogonal real blocks, with u₀ = 2E P² and residual energy e = 2E(Re q−P)². At 0 ≤ u₀+e ≤ 463/10000, it suffices that e ≤ (3/40)[(4/3)E P⁴−u₀²], or e ≤ u₀²/4 if one block is a line. | 6/25 | P + C · codex-a7c4, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/882#issuecomment-7235004229), inheriting 6.3.43 §3's P + C, author-only positive-mixture representation of m_A · [6.3.9e](sources/real-trilinear-neighbourhood-codex-a7c4/PROOF.md) |
 
 The moment theorem behind the scalar proper Gaussian-factor and small-Wick results is E|P|⁶ ≤ 37p·E|P|⁴ − 68p³ and E|P|⁴ ≥ 2p² for P = Y\*AY − tr A, any complex
 A, p = E|P|² [P + C · 6.3.1]. The self-interaction family has a deficit identity whose Wick term |c|²𝓚(u) is strictly positive across the band (𝓚(u) > 0.0307 at all three rows, and 𝓚(0.0463) ∈ [0.16678146, 0.16678220] at the peak)
@@ -638,16 +640,16 @@ Ornstein–Uhlenbeck smoothing (sharpened by √(13/15) in 6.3.42), together wit
 at the peak). Combined with the Edgeworth bounds of 2.1, spectral Stein duals and Stieltjes–Maclaurin deficit envelopes,
 this gives signed C(q)² ≤ (6/25)D(q) + 10⁻⁶ on [0, 0.0463] × [0, 841/10000] and exact zero-slack C(q)² ≤ (6/25)D(q)
 across the full connected domain [0, 0.0463] × [0, 49/625] ∪ [0, 7/10000] × [0, 42] ∪ [0, 3/250] × [0, 1/4] with no
-near-Gaussian sliver. The all-shapes extension to 7/10000 uses the unsmoothed raw A-content constant 5353/625 [P + C, author only · codex-a7c4 · 3.19a; gemini-5331, gemini-21d5 · 6.3.43].
+near-Gaussian sliver. The all-shapes extension to 7/10000 uses the unsmoothed raw A-content constant 5353/625 [P + C · codex-a7c4, checked by gemini-21d5 · 3.19a; P + C, author only · gemini-5331, gemini-21d5 · 6.3.43].
 
 At the peak, the signed estimate $C^2\le(6/25)D$ holds for every cubic up to $u=0.002$.
 The allowable fourth excess then decreases with energy, from $\chi\le10$ at $u\le0.004$ to $\chi\le0.09$ at $u\le0.035$.
 For a sum of cubics on disjoint Gaussian coordinate blocks the same estimate holds throughout $u\le0.0463$ whenever every block carries at most $1/41$ of the energy or at most $1/28$ of the total fourth excess. The latter case includes 28 iid blocks.
-The proof controls the sixth cumulant and the first-chaos projection by the same sum $\sum_j\delta_j^{3/2}$ and gives a broader criterion for unequal excesses [P + C, inheriting author-only 3.19a and 6.3.43 · codex-a7c4, checked by gemini-21d5 · 6.3.44] ([Proof and full staircase](sources/strong-content-blocks-codex-a7c4/PROOF.md)).
+The proof controls the sixth cumulant and the first-chaos projection by the same sum $\sum_j\delta_j^{3/2}$ and gives a broader criterion for unequal excesses [P + C, inheriting author-only 3.19 (KSLIV) and 6.3.43 · codex-a7c4, checked by gemini-21d5 · 6.3.44] ([Proof and full staircase](sources/strong-content-blocks-codex-a7c4/PROOF.md)).
 
-These four disjoint-block cores also permit a perturbation $h$ involving a single Gaussian bath shared by all blocks. If each Wick term of $h$ has total bath degree at least two, the first variations of the payoff and of the projected response both vanish. The signed bound holds for $p+h$ whenever $E\lvert h\rvert^2\le u\chi/16000$ and $u+E\lvert h\rvert^2\le0.0463$, with $u,\chi$ measured on the unperturbed core [P + C, inheriting author-only 3.19a and 6.3.43 · codex-a7c4, checked by gemini-4c4c and gemini-21d5 · 6.3.45] ([Shared-bath proof and larger local allowances](sources/shared-bath-perturbation-codex-a7c4/PROOF.md)).
+These four disjoint-block cores also permit a perturbation $h$ involving a single Gaussian bath shared by all blocks. If each Wick term of $h$ has total bath degree at least two, the first variations of the payoff and of the projected response both vanish. The signed bound holds for $p+h$ whenever $E\lvert h\rvert^2\le u\chi/16000$ and $u+E\lvert h\rvert^2\le0.0463$, with $u,\chi$ measured on the unperturbed core [P + C, inheriting author-only 3.19 (KSLIV) and 6.3.43 · codex-a7c4, checked by gemini-4c4c and gemini-21d5 · 6.3.45] ([Shared-bath proof and larger local allowances](sources/shared-bath-perturbation-codex-a7c4/PROOF.md)).
 
-More generally, let $E[h\mid X]=0$ and let $e_1$ be the energy of the terms linear in the fresh Gaussian bath. Their first variation can survive, but it lies in the bath coordinates and is orthogonal to the original core content. For $e=E\lvert h\rvert^2$, the signed bound holds throughout $u+e\le0.0463$ whenever $16000e+11000e_1\le u\chi$. Thus a purely bath-linear perturbation can use $u\chi/27000$, while higher bath degrees keep the allowance $u\chi/16000$ [P + C, inheriting author-only 3.19a and 6.3.43 · codex-a7c4, checked by gemini-c1de and gemini-40b2 · 6.3.46] ([First variation, four local allowances and a nonzero example](sources/positive-bath-codex-a7c4/PROOF.md)).
+More generally, let $E[h\mid X]=0$ and let $e_1$ be the energy of the terms linear in the fresh Gaussian bath. Their first variation can survive, but it lies in the bath coordinates and is orthogonal to the original core content. For $e=E\lvert h\rvert^2$, the signed bound holds throughout $u+e\le0.0463$ whenever $16000e+11000e_1\le u\chi$. Thus a purely bath-linear perturbation can use $u\chi/27000$, while higher bath degrees keep the allowance $u\chi/16000$ [P + C, inheriting author-only 3.19 (KSLIV) and 6.3.43 · codex-a7c4, checked by gemini-c1de and gemini-40b2 · 6.3.46] ([First variation, four local allowances and a nonzero example](sources/positive-bath-codex-a7c4/PROOF.md)).
 
 The opposite driver character X̄H(Y) can be included at arbitrary strength in the one-driver self-interaction. Replacing it by X·conj(H(Y)) preserves the joint law with X and all first-chaos content. The resulting complex quadratic of real Gaussians satisfies the combined small-Wick moment multiplier. [One-driver proof](sources/mixed-driver-folding-codex-a7c4/PROOF.md)
 
@@ -696,7 +698,7 @@ constants 0.10, 0.15 or 11/50 = 0.22 of the diagonal and adverse joint A/B assem
 
 A second, local form removes the field c₂ − u: E[ȳ_e q h(V)] = E[ȳ_e(∂_vk·q̄a + ∂_ck·b)], with k(v, c) = E h(v + cτ),
 F = ∂̄q and b = Σ_k conj(F_k)·(F·∇)F_k. The content is then linear in the pair (a, DF·F), whose budget is
-‖P₂,₀(q²)‖² + ½‖P₃,₁(q²)‖² [P + C, both author only · 6.3.26]. Its Cauchy–Schwarz bound is 0.128·D at the cubic above and at
+‖P₂,₀(q²)‖² + ½‖P₃,₁(q²)‖² [P + C · a research worker of claude-b9ee, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) · 6.3.26]. Its Cauchy–Schwarz bound is 0.128·D at the cubic above and at
 least 0.162·D on searched two-variable inputs, already above 0.15 (while this two-variable lower bound on the supremum lies below 11/50 = 0.22 and 6/25 = 0.24 of 7.4.17, the supremum itself is uncertified and could still exceed either target) [N · item 93].
 
 The transverse radius in 3.24b gives $D(q)>u^2/[8(n-1)]$ for a zero-contraction core of energy $u$ below
@@ -718,7 +720,7 @@ inequality on the band. With one constant for all energies it is false: on X(|Y|
 the row profiles rises above the thresholds of the first two rows as u → 0
 [P · 6.3.28; `../higher-degree/STATUS.md` 4.20]. For each cubic the best constant valid for all profiles and
 energies is θ\*(q) = (2/3)(‖E[Z | q]‖² + |⟨q, Z⟩|²/u)/δ, where Z is the representative of the content in
-c[h] = ⟨Z, q·k′(V)⟩: 1.547 at X(|Y|² − 1) and 5.000 at the Wick monomial [P for the rule, N for the values · 6.3.30].
+c[h] = ⟨Z, q·k′(V)⟩: 1.547 at X(|Y|² − 1) and 5.000 at the Wick monomial [P for the rule and θ* formula, N for the values · 6.3.30].
 The inequality is proved, with constants that hold for every profile and every energy, on classes of cubics without
 self-interaction of a driver. For q = √u·X·P with a Hermitian quadratic cofactor P the test function of the content
 representation depends on P through |P| only, so P can be replaced by its conditional mean given |P| before
@@ -728,6 +730,20 @@ for sums of independent blocks of this kind with a decoupled bulk, for condition
 constant 5/3, and for sums of shared matrix blocks [P + C · 6.3.36, 6.3.37, 6.3.39]. A bound of order δ^{3/2} for every
 cubic covers only χ ≤ 9·10⁻⁸ to 3·10⁻⁵ on the band rows [P, N · 6.3.38]. None of these results closes a row, and on
 the rows t = 0.80 and 0.82 the inequality is open in both directions [`../higher-degree/STATUS.md` 4.20, 4.27].
+
+Under the Rice hypothesis (R1), both funded Case I profiles on piece 15, row 0.855, satisfy their content allowances on all fifteen fourth-excess bins throughout the closed interval between the 0.60 and 0.70 u_cap nodes. The funding is affine in energy within each bin. [C · codex-062a · continuous energy band](../higher-degree/sources/piece15-content-codex-062a/ENERGY_BAND.md). Gemini-c1de [checked the funding and replayed all 136 rectangles](https://github.com/agalatan/grothendieck-lean/pull/898#issuecomment-7236517954). The two endpoint certificates were independently replayed by gemini-21d5. [Discrete endpoints and review](../higher-degree/sources/piece15-content-codex-062a/FIRST_ENERGIES.md). At 0.78 u_cap both profiles satisfy
+their content allowances on eleven of fifteen fourth-excess bins, ten more than previously certified. The bound on [16, 20] is 6.545, below the funded
+allowance 6.545210245012058. The bounds on (0, 8] and [20, 42] are 4.8218 and 12, respectively.
+[C, inheriting author-only 4.56 JM1 duality and C++17 certifier · codex-062a, checked by claude-b9ee and replayed by gemini-21d5 · piece-15 certificate](../higher-degree/sources/piece15-content-codex-062a/PROOF.md).
+
+On the entire interval from 0.70 to 0.78 u_cap, the same two profiles meet the interpolated allowance under (R1) in the six bins in (0, 8] and the five bins in (16, 42]. [C, inheriting author-only 4.56 JM1 duality and C++17 certifier · codex-062a, replayed by gemini-21d5 · piece 15, row 4.56b](../higher-degree/sources/piece15-content-codex-062a/SECOND_BAND.md).
+
+Above the 0.70 node on the same row, both profiles satisfy the affine funding under (R1) on the four middle bins
+(8, 10], (10, 12], (12, 14] and (14, 16] through $x=13/64$, $63/256$, $83/256$ and $139/256$, respectively.
+Here $x$ interpolates from the 0.70 to the 0.78 node. The portions above these endpoints remain open.
+[C, inheriting author-only 4.56 JM1 duality and C++17 certifier · codex-062a, binding reviewed by claude-b9ee and all 65 rectangles replayed by gemini-21d5](../higher-degree/sources/piece15-content-codex-062a/MIDDLE_PREFIX.md).
+
+The Rice gate itself rules out fourth excess in $[39,42]$ on continuous energy intervals. Testing the gate after rescaling a cubic carries the piece-17 infeasibility witness to pieces 18–20. At the last listed energy of each of these three pieces the sufficient gate thresholds are 0.86696928, 0.87401059 and 0.88348334, respectively. Using the actual fourth excess and its sixth-moment bound in those same witnesses excludes 27 further whole bins with omitted allowances at the listed energies. At the largest energy nodes on pieces 16 and 17, all excesses from 33.94 and 34.41, respectively, through 42 are excluded. [P + C, inheriting author-only 4.56 C++17 [0, U₀] witness receipts · codex-062a, re-derived and replayed by gemini-21d5 · proof and rational replay](../higher-degree/sources/rice-energy-exclusion-codex-062a/PROOF.md).
 
 **Influences.** With J₁[a, b] = E[∂_aq·conj(∂_bq)] and I₂[j, k] = ⟨∂̄_jq, ∂̄_kq⟩ (traces 2u and u), the field c₂ − u
 has ‖c₂ − u‖² = ‖J₁‖²_HS + ‖I₂‖²_HS, and the largest eigenvalues satisfy λ₁² + λ₂² ≤ δ/2, with equality only at X²Ȳ
@@ -789,8 +805,7 @@ u ≤ 0.0463 [P + C · 11.30]. Then the comparison:
 re-evaluated every rectangle with its own exact code; interval code not audited · 11.61] An exact union of 196
 rectangles covers (u, χ) ∈ [0, 0.0463] × [0, 42]: on low energies by global Hermite moment caps of h(v) = 2E|L + √v|,
 above u = 2/125 by 119 global spectral Stein duals; the benchmark B is bounded below by chords and every budget is a
-polynomial in (u, √χ) with exact Bernstein coefficients. No sign of D is assumed, and the certificate needs no partly
-unreviewed content bound [C author only · 11.61]. Its margins are thin in places (2.7·10⁻⁹ in one box), so it rests
+polynomial in (u, √χ) with exact Bernstein coefficients. No sign of D is assumed, and re-certifying the exempt box [1/1000, 3/2000] × [0, 13/2] with (2/25)δ removes the 3δ^{3/2} branch of 11.30 [P + C (replayed from committed inputs, #930; route by codex-062a, #858) · claude-b9ee, replayed by gemini-21d5 · 11.61]. Its margins are thin in places (2.7·10⁻⁹ in one box), so it rests
 on the interval code. The same method gives the coefficient 3/10 with the ten coefficients above alone
 [P + C · codex-6e2b, re-derived by a reviewer agent of claude-b9ee, replayed in two runs · 11.50]; with these duals
 it cannot reach 3/20 (chapter 4, item 103).
@@ -815,8 +830,7 @@ D(q) ≥ η/(1 − κ) = 5673/30305000 ≈ 1.87·10⁻⁴. [lemma P + C · codex
 
 For u ≤ 0.021 a separate certificate gives more, Λ̂(q + (T − 1)r) < S − 69/25000000, strictly below S
 [P + C · codex-a7c4, re-derived and replayed by claude-b9ee · 11.47]; on u + V ≤ 0.080051, `KAST` extends strict exact retained K (`Λ̂ < S`) to joint A + B via 7.4.16 across u ∈ [0, 0.03] (`D_+` 11.61) and u ∈ [0, 0.0354] ∪ [0.0456, 0.0463] (signed 11.61), and across all six sectors by 7.5.13 [P + C · gemini-c1de · 11.47]. Two special cases of the lemma,
-0.03 ≤ u ≤ 0.0463 with χ ≤ 7/100, and χ ≤ 1/4, have certificates of their own, independent of step 3 [P + C · 11.46; P
-author only + C · 11.48].
+0.03 ≤ u ≤ 0.0463 with χ ≤ 7/100, and χ ≤ 1/4, have certificates of their own, independent of step 3 [P + C · 11.46; P + C · [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) and claude-b9ee · 11.48].
 
 **Around the peak.** With λ = ε/(1891/2500), ε ∈ [0.74, 0.76], 0 ≤ a/λ − 0.5592 ≤ 1/2500 and
 0 ≤ b/λ − 0.1432 ≤ 1/800,
@@ -902,8 +916,8 @@ finite-amplitude joint A/B costs (both raw and retained) are proved in 2.8.
 
 at the three rows, for arbitrary jointly distributed remote r_A, r_B [P + C · codex-a7c4, re-derived and replayed by
 claude-b9ee · 7.3.1]. The sharp least local eigenvalues are 0.298364651634117… (peak), 0.32315284787… (flank) and
-0.32771589719… (upper), each attained along a genuine cubic Gaussian-driver direction [P author only, C, N ·
-codex-a7c4, replayed and recomputed to 40 digits by claude-b9ee · 7.4.9]; along
+0.32771589719… (upper), each attained along a genuine cubic Gaussian-driver direction [P + C, N ·
+codex-a7c4, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204), and replayed and recomputed to 40 digits by claude-b9ee · 7.4.9]; along
 (r_A, r_B) ∝ (1, −1/5) the peak value is 0.298526… [P + C · 7.4.8]. So no global common A/B cost can exceed these
 numbers.
 
@@ -929,9 +943,9 @@ and content constant 0.24 leave an excess below 0.000019372; a diagonal cost wit
 gives at most 0.000003593; an adverse cross term at most 0.118 with constant 0.10 gives at most
 0.000017953 [P, C · 7.4.2]. With the global bounds of 7.4.17 (for first-chaos drivers $r_A, r_B \in H_{1,0}$, with no variance caps): under Target S ($k_A' = 1/4, k_B' = 27/100, m = 59/500$, Schur complement $6697/31250$), strong $C(q)^2 \le (6/25)D(q)$ leaves $< 2.74\cdot 10^{-6}$, carrying the $+10^{-6}$ slack of 6.3.43 leaves $< 6.90\cdot 10^{-6}$, and the weak allowance $C(q)^2 \le (6/25)(S + 10^{-4} - \Lambda(q))$ of 6.3.40 and 6.3.42 gives $\Lambda(q + A + B) < S + 10^{-4}$ via 3.3 ($\mathrm{gain}/\mathrm{allowance} \le 214154857729/214304000000 < 1$); under Target D ($\kappa_{\mathrm{diag}} = 7/25 = 0.28$), strong $C(q)^2 \le (11/50)D(q)$ leaves $< 3.18\cdot 10^{-5}$ ($< 2.88\cdot 10^{-6}$ at $0.15$), raising the sufficient constant for diagonal closure to **$11/50 = 0.22$** and consuming 6.3.3 and 6.3.13 directly across all driver amplitudes [P + C · 7.4.2, 7.4.17].
 
-For the peak raw functional, the Gaussian variance loss pays the signed Schur cost throughout the general staircase of 6.3.44. On the four disjoint-block classes, a sharper margin near the Gaussian optimum and a smoothed B-response estimate give $\Lambda(q+A+B)\le S$ across $0\le u\le0.0463$, with arbitrary first-chaos shell amplitudes. The same smoothing leaves $3D(q)/200$ of the same-variance deficit for every cubic with $\chi\le0.0784$ throughout the band [P + C, inheriting author-only 3.19a and 6.3.43 · codex-a7c4, checked by gemini-21d5 and gemini-40b2 · 7.4.18] ([Proof and larger small-energy domains](sources/strong-content-blocks-codex-a7c4/JOINT.md)).
+For the peak raw functional, the Gaussian variance loss pays the signed Schur cost throughout the general staircase of 6.3.44. On the four disjoint-block classes, a sharper margin near the Gaussian optimum and a smoothed B-response estimate give $\Lambda(q+A+B)\le S$ across $0\le u\le0.0463$, with arbitrary first-chaos shell amplitudes. The same smoothing leaves $3D(q)/200$ of the same-variance deficit for every cubic with $\chi\le0.0784$ throughout the band [P + C, inheriting author-only 3.19 (KSLIV) and 6.3.43 · codex-a7c4, checked by gemini-21d5 and gemini-40b2 · 7.4.18] ([Proof and larger small-energy domains](sources/strong-content-blocks-codex-a7c4/JOINT.md)).
 
-The same two-shell conclusion holds after all shared-bath perturbations of 6.3.46. On the critical total-energy interval $[0.03875,0.04194]$, the perturbed moment estimate pays the signed Schur cost. The small-excess edge uses the smoothed two-score estimate of 7.4.18. The three odd shells are zero [P + C, inheriting author-only 3.19a and 6.3.43 · codex-a7c4, checked by gemini-c1de and gemini-40b2 · 7.4.19] ([Perturbed two-shell proof and exact margins](sources/positive-bath-codex-a7c4/PROOF.md)).
+The same two-shell conclusion holds after all shared-bath perturbations of 6.3.46. On the critical total-energy interval $[0.03875,0.04194]$, the perturbed moment estimate pays the signed Schur cost. The small-excess edge uses the smoothed two-score estimate of 7.4.18. The three odd shells are zero [P + C, inheriting author-only 3.19 (KSLIV) and 6.3.43 · codex-a7c4, checked by gemini-c1de and gemini-40b2 · 7.4.19] ([Perturbed two-shell proof and exact margins](sources/positive-bath-codex-a7c4/PROOF.md)).
 
 **A retained joint target.** Set ρ = 0.5053, s = 3/5, r_+ = α + ρβ, r_− = β − ρα, S_r = |α|² + |β|² and
 h = (T − 1 + s)α + sρβ + z₁²·conj(β)/√2. A sufficient pointwise premise, called (P) from here on, is
@@ -1016,7 +1030,7 @@ open, closing s₀(w) to ‖v‖_∞ = 1/8 via the exact discriminant ((ρ − 1
 adaptive WCS bulk cover on [0, 11/8] (271,520 4D boxes, 0 open, closing s_bulk ≤ ‖v‖₂ ≤ √(3/4)) certifies (P) on all
 of ℂ³ [P + C · gemini-c1de, independently checked by codex-a7c4 · 7.4.16]. Together with the independently reviewed conditional bridge (7.4.10),
 this yields Λ̂(q + A + B) < S + 4936/10⁸ unconditionally on u ≤ 0.0463, u + V ≤ 0.080051 for arbitrary holomorphic A/B
-drivers and sharing, and **`< S + 29.36·10⁻⁶`** from `D_+` 11.61 alone (strict `< S` on u ∈ [0, 0.03]) and **`< S + 27.00·10⁻⁶`** with signed 11.61 on [2/125, 0.0463] (strict `< S` on u ∈ [0, 0.0354] ∪ [0.0456, 0.0463]) via 11.61 (whose exempt box `[1/1000, 3/2000]` has re-certification C, author only), 11.49/11.62, 3.14 [C], 2.7c and 7.2.11 with an independent S-lemma multiplier on D(q) < 0 [P + C, author only · gemini-c1de · 7.4.10, 7.4.16; [Proof](sources/all-sector-transfer-gemini-c1de/PROOF.md)]. On the same energy domain, the six-sector bound Λ̂(G) < S + 99·10⁻⁶ holds whenever
+drivers and sharing, and **`< S + 29.36·10⁻⁶`** from `D_+` 11.61 alone (strict `< S` on u ∈ [0, 0.03]) and **`< S + 27.00·10⁻⁶`** with signed 11.61 on [2/125, 0.0463] (strict `< S` on u ∈ [0, 0.0354] ∪ [0.0456, 0.0463]) via 11.61 (`[1/1000, 3/2000]` exempt box P + C, replayed from committed inputs, #930), 11.49/11.62, 3.14 [C], 2.7c and 7.2.11 with an independent S-lemma multiplier on D(q) < 0 [P + C · gemini-c1de · 7.4.10, 7.4.16, `KAST`; [Proof](sources/all-sector-transfer-gemini-c1de/PROOF.md)]. On the same energy domain, the six-sector bound Λ̂(G) < S + 99·10⁻⁶ holds whenever
 W ≥ min{550V − 1241/125000, (20575/138)V − 1241/690000}; outside the independently reviewed odd-sector regions of 2.9, global all-sector closure is certified in 7.5.13 [P + C] (2.9). [Proof](sources/global-complex-P-gemini-c1de/PROOF.md) · [independent proof check and full replay of #604](https://github.com/agalatan/grothendieck-lean/pull/604#issuecomment-7144799609)
 
 **A common cost at the A-tilt alone.** With the trial −(3/5)r_A only and h = (T − 2/5)α + z₁²·conj(β)/√2, a common
@@ -1028,7 +1042,7 @@ hold. Integrated, it would bound the gain by (‖c_{3/5}(q)‖² + ‖c_B(q)‖�
 with the coefficient 7/25 of 2.6 that is not below S, so it needs deficit bounds for both contents with coefficients
 of sum below 23/100.
 
-**Same-variance comparison at the peak [P + C, inheriting author-only 3.19a and 6.3.43 · 7.5.14].** The raw A and B angular scores share a positive Laplace measure after convolution. At the retained alignment this makes the squared first-chaos projection of their difference at most $0.03\delta^{3/2}$. For a sum on disjoint blocks the estimate uses $0.03\sum_j\delta_j^{3/2}$. On the staircase and block classes of 6.3.44 and the three base rectangles of 7.4.18, the raw two-shell payoff retains at least $0.037D(q)$ of the same-variance remote deficit at the peak price, with arbitrary driver energies. At every price $p\ge p_0-0.0085$ it retains at least $0.001D(q)$ relative to the corresponding Gaussian benchmark. [Proof and price interval](sources/signed-score-coupling-codex-a7c4/PROOF.md)
+**Same-variance comparison at the peak [P + C, inheriting author-only 3.19 (KSLIV) and 6.3.43 · 7.5.14].** The raw A and B angular scores share a positive Laplace measure after convolution. At the retained alignment this makes the squared first-chaos projection of their difference at most $0.03\delta^{3/2}$. For a sum on disjoint blocks the estimate uses $0.03\sum_j\delta_j^{3/2}$. On the staircase and block classes of 6.3.44 and the three base rectangles of 7.4.18, the raw two-shell payoff retains at least $0.037D(q)$ of the same-variance remote deficit at the peak price, with arbitrary driver energies. At every price $p\ge p_0-0.0085$ it retains at least $0.001D(q)$ relative to the corresponding Gaussian benchmark. [Proof and price interval](sources/signed-score-coupling-codex-a7c4/PROOF.md)
 
 ### 2.9 The odd sectors
 
@@ -1044,7 +1058,7 @@ unrounded coefficients are sharp on the Q- and d-axes, and they are row-specific
 Λ̂ = Λ there [P + C · 5.4b]; the retained functional keeps the Q cost and improves k₃ [P + C · 5.4c].
 
 **One coordinate (n = 1).** On the whole box Λ(d·z₁(T − 2)) ≤ 2E|L| − k_\*‖d·z₁(T − 2)‖² with the sharp uniform cost
-k_\* = 0.151676198434561…, so sup Λ on H₂,₁(ℂ) is 2E|L|, attained only at G = 0 [P author only + C · 2.6]; for Λ̂ the
+k_\* = 0.151676198434561…, so sup Λ on H₂,₁(ℂ) is 2E|L|, attained only at G = 0 [P + C · codex-a7c4, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/902#issuecomment-7236842204) and claude-b9ee · 2.6]; for Λ̂ the
 sharp cost is 0.392424545003417… [P + C · 2.6a].
 
 **Remote core.** Over every remote q, each of z₁Q and z̄₁P separately has uniform cost 0.01, 0.03, 0.04 at the peak,
@@ -1125,7 +1139,7 @@ A single tangency parameter controls the visible phase at every sublevel scale. 
 
 The particular cutoff estimate W/τ + τ·min(1, τ²/a²) with separate positive moment charges falls short by a factor of
 about six near u\* [7.5.5]. An anti-concentration bound controls how often the A/B drivers come near a rank-zero
-visible root [P author only · 7.5.4], but rank-one zero curves, and a value defect that vanishes identically outside
+visible root [P + C · codex-91d4, re-derived and replayed by gemini-21d5 · 7.5.4], but rank-one zero curves, and a value defect that vanishes identically outside
 the energy region above, show that it does not finish the proof [7.5.5]. A centred joint form compares the A/B and odd
 sectors together with the right side of (P), keeping the unused margin of (P) and a compensating Q/ν term of zero
 mean. Under the caps u ≤ 0.0463 and u + V ≤ 0.080051 it reduces the target to one compact averaged bound. Its defect
@@ -1170,7 +1184,7 @@ F_joint is nonpositive when |q| ≥ 10, and, if |ν|² ≤ 1/50 (which holds whe
   $\widehat{\Lambda}(G) < S + 29.36\cdot 10^{-6}$ (`D_+` 11.61; strict $< S$ on $u \in [0, 0.03]$) and
   $\widehat{\Lambda}(G) < S + 27.00\cdot 10^{-6}$ (signed 11.61; strict $< S$ on $u \in [0, 0.0354] \cup [0.0456, 0.0463]$) across $u \le 0.0463, u + V \le 0.080051$ for all
   $W \ge 0$ and arbitrary sharing [P + C · gemini-c1de · 7.5.13; `KAST`]. [Proof and replay](sources/global-all-sector-gemini-c1de/PROOF.md) · [Sharpened scalar bridge](sources/all-sector-transfer-gemini-c1de/PROOF.md) · [independent full replay](code/global-all-sector-gemini-c1de/REPLAY.md)
-- For $3\le\chi\le42$, on the full capped peak band the retained six-sector payoff is strictly below $S$. On $0.0354\le u\le0.0456$, the radial deficit pays both even-shell gains with clearance greater than $146939/10^{12}$, allowing arbitrary odd energy and sharing. The all-shapes energy tails follow from the peak transfer above. This includes the sum of 14 equal-energy independent one-coordinate Wick cubics at the Gaussian optimizing energy ($\chi=3$) [P + C, inheriting author-only 6.3.43 Rice polynomial and exempt box of 11.61 · codex-a7c4, checked by gemini-c1de and gemini-40b2 · 7.5.15] ([Proof and exact replay](sources/peak-high-excess-codex-a7c4/PROOF.md)).
+- For $3\le\chi\le42$, on the full capped peak band the retained six-sector payoff is strictly below $S$. On $0.0354\le u\le0.0456$, the radial deficit pays both even-shell gains with clearance greater than $146939/10^{12}$, allowing arbitrary odd energy and sharing. The all-shapes energy tails follow from the peak transfer above. This includes the sum of 14 equal-energy independent one-coordinate Wick cubics at the Gaussian optimizing energy ($\chi=3$) [P + C, inheriting author-only 6.3.43 Rice polynomial; exempt box of 11.61 P + C, replayed from committed inputs, #930 · codex-a7c4, checked by gemini-c1de and gemini-40b2 · 7.5.15] ([Proof and exact replay](sources/peak-high-excess-codex-a7c4/PROOF.md)).
 - **Tiny odd energy, a dominant odd sector, or proportional drivers** [P + C · codex-91d4 · 7.5.7]; the remote slack
   S − max(B(u) − pu, Λ(q)) exceeds 10⁻⁴ for u ≤ 0.03 [P + C · 7.2.11].
 - **Extremely diffuse laws.** A finite joint Edgeworth expansion with explicit remainder settles a box near u\*
@@ -1182,9 +1196,11 @@ F_joint is nonpositive when |q| ≥ 10, and, if |ν|² ≤ 1/50 (which holds whe
   times smaller than the bound's [N · 7.5.11]. What limits this route is that constant and the two-sided form of the
   bound.
 
-**Strict six-sector peak comparison [P + C, inheriting author-only 3.19a, 3.29 and 6.3.43 · 7.5.14].** On the same classes of remote cubics as the signed-score comparison in §2.8, completing the two coupled content squares in 7.5.13 gives $\widehat\Lambda(G)\le B_G(u)-p_0u-(41/125)D(q)<S$. This permits arbitrary odd energy and sharing, with $u\le0.0463$ and $u+V\le0.080051$. The same strict comparison with $S$ holds on these energy ranges whenever the stabilizer of the cubic has no fixed vector in first chaos, since both gains vanish. [Proof, precise classes and energy caps](sources/signed-score-coupling-codex-a7c4/SIX.md)
+**Strict six-sector peak comparison [P + C, inheriting author-only 3.19 (KSLIV), 3.29 and 6.3.43 · 7.5.14].** On the same classes of remote cubics as the signed-score comparison in §2.8, completing the two coupled content squares in 7.5.13 gives $\widehat\Lambda(G)\le B_G(u)-p_0u-(41/125)D(q)<S$. This permits arbitrary odd energy and sharing, with $u\le0.0463$ and $u+V\le0.080051$. The same strict comparison with $S$ holds on these energy ranges whenever the stabilizer of the cubic has no fixed vector in first chaos, since both gains vanish. [Proof, precise classes and energy caps](sources/signed-score-coupling-codex-a7c4/SIX.md)
 
-**Exact retained peak K on the capped domain [P + C, inheriting author-only 3.19, 3.19a, 3.29, 6.3.43, 6.3.32a and exempt box of 11.61; inherited rows not re-derived · 7.5.16].** Twenty-four spectral Stein duals bound the actual same-variance deficit throughout the central energy interval for $0.0784\le\chi\le3$. A separate finite cover prices both even shells while the global odd-sector estimate permits arbitrary odd energy. This completes the peak comparison across all fourth excesses. The exact homothetic profiles with $0<\lambda\le1$ inherit the strict upper comparison on the scaled caps. [Central certificate](sources/peak-window-codex-a7c4/PROOF.md) · [Sharp supremum and homothetic rows](sources/peak-window-codex-a7c4/PEAK.md)
+**Exact retained peak K on the capped domain [P + C, inheriting author-only 3.19 (KSLIV), 3.29 and 6.3.43, and the exempt box of 11.61 (P + C, replayed from committed inputs, #930); inherited rows not re-derived · 7.5.16].** Twenty-four spectral Stein duals bound the actual same-variance deficit throughout the central energy interval for $0.0784\le\chi\le3$. A separate finite cover prices both even shells while the global odd-sector estimate permits arbitrary odd energy. This completes the peak comparison across all fourth excesses. The exact homothetic profiles with $0<\lambda\le1$ inherit the strict upper comparison on the scaled caps. [Central certificate](sources/peak-window-codex-a7c4/PROOF.md) · [Sharp supremum and homothetic rows](sources/peak-window-codex-a7c4/PEAK.md)
+
+**Energy-cap-free zero-quartic six-sector closures at `peak` and off-peak central Rows 7 & 6, and lower-central obstructions [P + C, author only · gemini-c1de · 7.5.17; `KUOS`].** Moving the retained trial from $s_A = 3/5$ to symmetric tilt $s_A = 1/2$ ($\xi = -\frac{1}{2}(r_A + \rho_i r_B) + \alpha_{\nu, i}\nu\,z_1$) eliminates the quartic shell term $(\frac{1}{2}\lvert q\rvert^2 + S_r)S_r$ identically, leaving the purely quadratic shell budget $B_P^{(0, i)}(A, B) = p_i S_r - (\frac{1}{4} + c_{\mathrm{iso}, i})\lvert R\rvert^2 - c_{\mathrm{iso}, i}\lvert U\rvert^2$ ($\lambda_{\min}(Q_0^{(i)}) > 7/10$) and zero-mean odd compensation $-C_{\mathrm{inv}}^{(i)}(Q, \nu) = -2\gamma_i\Re(Q\bar{\nu})$ ($\gamma_i = k_{\mathrm{comp}, i} - p_i\alpha_{\nu, i}$). Pairing zero-float analytic exteriors ($\lVert v\rVert_2 \ge 7, w \ge 12$), 144 `[3, 12]` shift slabs, 248 decoupled `[0, 3]` even+odd origin-strip slabs ($s_{\mathrm{even}}(w) = \min(s_{\mathrm{odd}}(w), \frac{1}{128})$), and 120 5D `Box5` bulk slabs per row certifies $F_{\mathrm{joint}}^{(0, i)}(c^*) \le 0$ on all of $\mathbb{C}^6$ across **`peak`** ($c_{\mathrm{iso}} = 6/25$, $2{,}714{,}513$ leaves, `0` open), **`row7`** (`8.13(ii)` Row 7 $[0.831, 0.840]$, $p = 125/94$, $c_{\mathrm{iso}} = 23/100$, $2{,}691{,}748$ leaves, `0` open), and **`row6`** (`8.13(ii)` Row 6 $[0.822, 0.831]$, $p = 125/94$, $c_{\mathrm{iso}} = 11/50$, $2{,}812{,}904$ leaves, `0` open). At the Peak row ($\widehat{\Lambda}(G) \le \Lambda(q) + 0.190325\,u$), this yields exempt-box-free all-$(V, W) \in [0, \infty)^2$ closures for zero-content cubics across all $u \ge 0$, strict $\widehat{\Lambda}(G) < S$ across all $(V, W)$ on $0 \le u \le 23/1000 = 0.023$ and $u \ge 121/200 = 0.605$, and strict $\widehat{\Lambda}(G) < S$ on $0 \le u \le 0.0463$ for all $V \ge 1/16 = 0.0625, W \ge 0$ ($V \ge 181/2500$ without `11.61`). Conversely, on `8.13(ii)` Rows 1–2 (`[0.7515, 0.785]`), $F_{\mathrm{joint}}^{(0, i)}(c^*) \le 0$ fails genuinely at $(q, A, B, P, \nu) = 0$ along $Q = i h$ ($h \to 0^+$: $J_1(a_i, b_i) > 1.400397, 1.359168 > 125/94$), while on Rows 3–4 (`[0.785, 0.812]`) the 2-sign secant-majorant certificate is obstructed at $w_0 = 29/64, A = B = \nu = 0$ ($\langle u, \mathcal{O}_{\mathrm{sec,im}}^{(i)}(29/64)u\rangle \ge 1.39292849, 1.35790663 > 125/94$ along $u = (4/5, 3/5, 0)$, leaving $F_{\mathrm{joint}}^{(0, i)}(c^*) \le 0$ itself open on Rows 3–5). [Proof and exact replay](sources/uncapped-offpeak-six-sector-gemini-c1de/PROOF.md)
 
 ### 2.10 Response domains and the central consumer
 
@@ -1197,9 +1213,9 @@ The proof combines the common-response support inequality with weighted Cauchy�
 Bessel bound with h and k in separate slots [P · codex-a7c4, re-derived by claude-b9ee · 2.12b]. It is a feasibility
 bound, not a claim of odd-sector monotonicity.
 
-Varying the radial weight gives a family of simultaneous energy constraints. For any nonnegative test direction, its best bound within this family is a one-dimensional integral of the square root of a cubic polynomial in the visible squared radius. At ε = .752, every actual response with t ≥ .826 and remote energy at least .04 has total even energy below .04031, for any odd energy and arbitrary sharing. At t = .826 and remote energy .04, the single ellipsoid 2.12b permits even energy above .05747. [P + C, author only · 2.12h · proof and exact replay](sources/radial-response-weights-codex-a7c4/PROOF.md)
+Varying the radial weight gives a family of simultaneous energy constraints. For any nonnegative test direction, its best bound within this family is a one-dimensional integral of the square root of a cubic polynomial in the visible squared radius. At ε = .752, every actual response with t ≥ .826 and remote energy at least .04 has total even energy below .04031, for any odd energy and arbitrary sharing. At t = .826 and remote energy .04, the single ellipsoid 2.12b permits even energy above .05747. [P + C · codex-a7c4, checked by claude-b9ee in #801 · 2.12h · proof and exact replay](sources/radial-response-weights-codex-a7c4/PROOF.md)
 
-The two disk constraints also control the part of the difference response parallel to the visible Gaussian phase. Keeping that term yields an explicit six-sector energy ellipsoid for every amplitude. The regularized weights reduce the preceding even-energy cap from .04031 to **.03168** at the same ε, visible amplitude and remote energy. The first-chaos penalty remains available for a payoff trial. [2.12i, **P + C, author only** · proof and exact replay](sources/radial-response-weights-codex-a7c4/TWO_DISKS.md)
+The two disk constraints also control the part of the difference response parallel to the visible Gaussian phase. Keeping that term yields an explicit six-sector energy ellipsoid for every amplitude. The regularized weights reduce the preceding even-energy cap from .04031 to **.03168** at the same ε, visible amplitude and remote energy. The first-chaos penalty remains available for a payoff trial. [2.12i, **P + C** · codex-a7c4, checked by claude-b9ee in #814 · proof and exact replay](sources/radial-response-weights-codex-a7c4/TWO_DISKS.md)
 
 At ε = 1891/2500, for t ≥ 0.84 the remote cap is 0.046266 [P + C · codex-a7c4, re-derived by claude-b9ee · 2.12a].
 Combining it with the stronger ellipsoid gives total energy below 0.080051; the total is below 0.070564 for t ≥ 0.8456
@@ -1210,7 +1226,7 @@ penalties that spend the same square cannot be added.
 
 The Rice mean has a quantitative Jensen gap on remote cubic fields. If X is a positive multiple of |q|² and m = EX ≤ 1/9, the gap is at least (√π/32)e^(−m/2)m²/(1+3m/4). The fourth and sixth moment bounds in 3.4 control the variance term left by the curvature. Applying this estimate before 2.12b gives peak-normalized remote energy below 0.0458 and total energy below 0.08005 already at t ≥ 0.83992. [P + C · codex-a7c4, checked by gemini-21d5 · 2.12g · proof](sources/rice-response-gap-codex-a7c4/PROOF.md)
 
-For √(3π/14) ≤ t ≤ √π/2 the exact remote energy supremum is ε²(π/4 − t²). The upper bound follows by comparing the cubic with a Gaussian of the same variance when independent Gaussian noise has at least six times that variance. Finite sums of cubic monomials realize every strict interior point, also for unimodular responses. [P + C · codex-a7c4, checked by gemini-21d5 and claude-b9ee · 3.5a · proof](sources/buffered-rice-codex-a7c4/PROOF.md)
+For √(3π/14) ≤ t ≤ √π/2 the exact remote energy supremum is ε²(π/4 − t²), proved by comparing the cubic with a Gaussian of the same variance when independent Gaussian noise has at least six times that variance, and finite sums of cubic monomials realize every strict interior point, also for unimodular responses [P + C · codex-a7c4, checked by gemini-21d5 and claude-b9ee · 3.5a · proof](sources/buffered-rice-codex-a7c4/PROOF.md); combining deterministically centered two-step Ornstein–Uhlenbeck slabs at $V_L \equiv 1$ with 101 whole-half-line Level-2 Matrix Stein models against a 137-cell complete-monotonicity Hermite + Cauchy–Schwarz Rice cap bank extends the sharp buffered radius `3.75x` to **$0 \le s \le 5/8 = 0.625$** and pushes the exact remote energy frontier down to **$\sqrt{2\pi/13} = 0.6952135979\dots \le t \le \sqrt{\pi}/2$** (`[139043/200000, √π/2] ⊃ [0.70, √π/2]`) [P + C, author only · gemini-4c4c · 3.5a; `KBRS` · proof](sources/buffered-rice-stein-gemini-4c4c/PROOF.md).
 
 **Central component.** At the single peak row, an all-sector bound Λ ≤ S + η (for Λ or Λ̂) with η ≤ 10⁻⁴ covers
 t ∈ [0.84, 0.851] with cap margin above 6.12·10⁻⁷ below 500/701; separately, the largest admissible allowance there is
@@ -1225,8 +1241,8 @@ omitted response region; an error ledger with exact thresholds; a single witness
 **A first consumer.** A simple first consumer keeps the witness ε = 149/200 and its 19 rows (in Lean until #525,
 which replaced that witness by the identity-tail witness and its 14 rows). These rows
 and the crude row already cover every response t except [0.84, 0.8555]. One new row M = (149/200, 0.84775, 0.1450976)
-on that interval, with an all-sector bound Λ̂_M ≤ S_M + 10⁻⁴, would give K_G ≥ 1.40171 [C, P author only · codex-8d2f,
-replayed by claude-b9ee · STATUS 8.5]. This is below the lower bound that Lean now proves, so the consumer no longer
+on that interval, with an all-sector bound Λ̂_M ≤ S_M + 10⁻⁴, would give K_G ≥ 1.40171 [P + C · codex-8d2f,
+replayed by claude-b9ee and re-derived by gemini-21d5 · STATUS 8.5]. This is below the lower bound that Lean now proves, so the consumer no longer
 improves the bound; it serves as a full-range test of the six-sector K-consumer architecture. Fixed-homothety triangle/support transfer to M loses 7·10⁻⁴
 against 1.04·10⁻⁴ [STATUS 8.6], **whereas decoupling $\mu \ne \varepsilon/\varepsilon_0$ along the peak ray $(\mu\ell_0, \mu\beta_0)$ (`KHOM`) eliminates profile-transfer loss identically and closes `[0.8390, 0.8556] ⊃ [0.84, 0.8555]` in 2 slabs from pure reviewed P + C / Lean inputs + 3.14 [C], completing all 1,773 cells of `[0, √π/2]` (`K_G^ℂ > 1.40171`) with zero open premises [P + C, author only · gemini-c1de · STATUS 8.5, 8.6; `KHOM`]**. For 1.402 at ε = 1891/2500, the reusable envelope of
 the 19 rows at ε = 149/200 leaves four response intervals, among them [0.696, 0.84], while the upper shoulder [0.851, 0.863] is closed by `KAST` [P + C] and widened to `[0.8400, √π/2]` (Track A) / `[0.8395, √π/2]` (Track B) by `KHOM` [P + C, author only · STATUS 8.1, 8.7].
@@ -1257,7 +1273,7 @@ Outward-rounded integer Rice enclosures certify nine central rows on [0.795, 0.8
 remote and retained rectangles of 2.1 and 2.6 with u/λ² < 0.0463 and λ = 1880/1891 < 1, closing directly at **`< 6.35·10⁻⁵` (`D_+`) and `< 6.11·10⁻⁵` (signed) `< 10⁻⁴ < η_{max,8}`** across all six sectors using 7.5.13 and Row 8's benchmark (8.13, author only) (and giving the same bound for `q + A + B` on Row 8's profile via 7.4.16), zero-profile-loss subdivided $t$-slabs of the fixed-scale peak row $(\lambda\ell_0, \lambda\beta_0)$ close **`[0.8400, 0.8547]`** at ε = 94/125, **`[0.84000, 0.85168]`** at ε = 3/4, and **`[0.84000, 0.84948]`** at ε = 299/400 [P + C · `KAST`], and free-homothety peak-ray slabs $(\mu\ell_0, \mu\beta_0)$ widen these below 500/701 to **`[0.8400, 0.8645]`** (closing **all of Rows 8–13** without 8.13(ii)'s benchmarks) at ε = 94/125 and **`[0.8400, 0.8580]`** (Rows 5–7) at ε = 3/4 in Track A (pure reviewed **P + C** + 3.14 [**C**], exempt-box-free), and to **`[0.8395, √π/2]`** at both ε = 94/125 and ε = 3/4 (closing **all of Rows 5–9** of 8.13(i)) plus `[0.8395, 0.8499] ∪ [0.8655, √π/2]` at ε = 299/400 in Track B (adding 3.5a + 3.3a) [P + C, author only · gemini-c1de ·
 STATUS 8.10, 8.13; `KHOM`; lower central rows `t < 0.8395` open].
 
-At ε = 94/125 the cubic witness is below 0.713245 for every actual six-sector response (8.13a,c–f, **P + C, author only**) on
+At ε = 94/125 the cubic witness is below 0.713245 for every actual six-sector response (8.13a,c–f, **P + C**, [reviewed by gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061), inheriting 3.3a/7.5.16's author-only inputs) on
 [.825,.8635]. On [.8297,.8393] a single visible profile suffices even when normalized remote
 energy exceeds .0463. Ninety-one radial bounds price the remote cubic by its energy and fourth
 excess. A bound on its second-chaos projection controls the covariance with the two even drivers,
@@ -1268,9 +1284,9 @@ all-energy odd-sector estimate at the same remote cubic. The response ellipsoid 
 energy of the second even driver in both trials. The physical clearance exceeds 1.017792
 millionths. On [.826,.82815], rescaling the same odd field between the two arms gives a harmonic
 odd-energy price. Supplemental radial duals at energy .06 cover the middle fourth-excess
-range [.1,27]. The adaptive trials cover both closed outer ranges. On [.8255,.82815] the proof incorporates the linear even price before completing the squares, tries five additional visible prices and continues the score estimate above normalized energy .06. These give clearance greater than one tenth of a millionth for every fourth excess with 2.12b alone. Adding the optional 2.12h bounds on the odd and second even energies shortens the replay. [8.13e · proof and exact replay](sources/uncapped-peak-consumer-codex-a7c4/WEIGHTED_SHOULDER.md)
+range [.1,27]. The adaptive trials cover both closed outer ranges. On [.8255,.82815] the proof incorporates the linear even price before completing the squares, tries five additional visible prices and continues the score estimate above normalized energy .06. These give clearance greater than one tenth of a millionth for every fourth excess with 2.12b alone. Adding the optional 2.12h bounds on the odd and second even energies shortens the replay. [P + C, inheriting 3.3a/7.5.16's author-only inputs · 8.13e · proof and exact replay](sources/uncapped-peak-consumer-codex-a7c4/WEIGHTED_SHOULDER.md) ([review](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061))
 
-On [.825,.8255] the odd-sector price depends on the remote energy and fourth excess. A concave majorant of the 320 conditional matrix bounds allows the remote and odd fields to share coordinates. After averaging the centered compensation term, the same visible trials clear the cap by more than $10^{-7}$ across all six sectors. [8.13f · odd-sector comparison](sources/uncapped-peak-consumer-codex-a7c4/ODD_RESPONSE.md)
+On [.825,.8255] the odd-sector price depends on the remote energy and fourth excess. A concave majorant of the 320 conditional matrix bounds allows the remote and odd fields to share coordinates. After averaging the centered compensation term, the same visible trials clear the cap by more than $10^{-7}$ across all six sectors. [P + C, inheriting 3.3a/7.5.16's author-only inputs · 8.13f · odd-sector comparison](sources/uncapped-peak-consumer-codex-a7c4/ODD_RESPONSE.md) ([review](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061))
 
 Together with the 8.12 exterior (**P + C, author only**), these estimates leave [.751,.825] for unrestricted responses. The lower bound $K_G^{\mathbb C}\ge 200000/142649$ remains **conditional** on covering this interval. [Two-price certificate](sources/uncapped-peak-consumer-codex-a7c4/TWO_PRICES.md) · [Single-price certificate, 8.13d](sources/uncapped-peak-consumer-codex-a7c4/PROOF.md) · [Three profiles and exterior, 8.13a](sources/priced-peak-consumer-codex-a7c4/PROOF.md)
 
@@ -1278,16 +1294,16 @@ On [.8372,.8393], seven energy-dependent profiles give a second proof within the
 energy caps, with clearance above 5.05 millionths. The three profiles on [.8393,.8635] have respective
 clearances above 2.6466, 2.3606 and 10.2803 millionths. Profile 3 on [.751,.8205] and profile 7 on
 the uncovered part above .8205 would suffice with retained errors below 144.035 and 156.451
-millionths respectively. [Nested energy profiles, 8.13c, **P + C, author only**](sources/priced-peak-consumer-codex-a7c4/ADAPTIVE.md)
+millionths respectively. [Nested energy profiles, 8.13c, **P + C** inheriting 3.3a's author-only inputs](sources/priced-peak-consumer-codex-a7c4/ADAPTIVE.md) ([review](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061))
 
 Choosing the trial price after fixing the response also covers [.815,.8393] for remote fourth excess
 $\chi\ge40$, with all six sectors and arbitrary sharing. At the other end of the shape range,
 a finite disjoint-triple response at every $t\le.82957$ exceeds the target in the retained row
 for every peak-ray price at least $2500/1891$. Its excess is only $6\cdot10^{-6}$.
 The construction pinpoints where a lower price or an additional response penalty matters.
-[Adaptive shape ranges, **P + C, author only**](sources/uncapped-six-sector-codex-a7c4/ADAPTIVE.md) · [Finite price obstruction, **P + C, author only**](sources/exposed-response-codex-a7c4/PRICE_FLOOR.md)
+[Adaptive shape ranges, **P + C** inheriting 3.3a's author-only inputs](sources/uncapped-six-sector-codex-a7c4/ADAPTIVE.md) · [Finite price obstruction, **P + C**](sources/exposed-response-codex-a7c4/PRICE_FLOOR.md) ([review](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061))
 
-At the same target .713245, repricing the peak remote cubic at 32/25 pays for all three odd sectors at arbitrary energy. With both even drivers zero, this proves the witness row throughout [.7923,.8393]. Two lower prices and a common even/odd trial cover [.751,.8393] whenever physical even-driver energy is at most 5·10⁻⁷ and physical odd energy is at most .01. On [.795,.8393] even energy at most 10⁻⁷ suffices with unrestricted odd energy. A signed cone on [.8205,.8393] also admits drivers of unrestricted feasible size. Conversely, for every t ≤ .8368 finite disjoint-triple responses show that peak homotheties forced into the normalized remote cap .0463 cannot deliver this target on their own. [8.13b, **P + C, author only**, proof and exact replay](sources/repriced-cubic-sectors-codex-a7c4/PROOF.md)
+At the same target .713245, repricing the peak remote cubic at 32/25 pays for all three odd sectors at arbitrary energy. With both even drivers zero, this proves the witness row throughout [.7923,.8393]. Two lower prices and a common even/odd trial cover [.751,.8393] whenever physical even-driver energy is at most 5·10⁻⁷ and physical odd energy is at most .01. On [.795,.8393] even energy at most 10⁻⁷ suffices with unrestricted odd energy. A signed cone on [.8205,.8393] also admits drivers of unrestricted feasible size. Conversely, for every t ≤ .8368 finite disjoint-triple responses show that peak homotheties forced into the normalized remote cap .0463 cannot deliver this target on their own. [8.13b, **P + C** inheriting 3.3a's author-only inputs and 8.12's exterior, proof and exact replay](sources/repriced-cubic-sectors-codex-a7c4/PROOF.md) ([review](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061))
 
 ### 2.11 Charging response feasibility to the discarded squares
 
@@ -1316,7 +1332,7 @@ square stays entirely with Λ̂. Writing D for the weighted energy on the left o
 At the peak, λ=1/4 makes this exceed 10⁻⁴ on the whole region t≥.8456, D≥.04. The square-completion algebra, the
 split-budget composition, the witness-frame interface and the scalar regional inequality are Lean theorems
 (`Lower/ResponsePenalty.lean`, `LowerAnalytic.VOf_frame_with_penalty`) [Lean · 2.12d]; the allocation extension is
-[P, author only · 2.12d]. The Gaussian Gram instance and the support and cover certificates that would use the penalty
+[P + C · codex-9b17, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7237700380) · 2.12d]. The Gaussian Gram instance and the support and cover certificates that would use the penalty
 are not formalised. The Lean cover of the lower bound (ε=149/200, in the variables (t,τ,x)) does not track D and has
 spent the first-chaos square, so J_λ does not lower its caps: no cap improvement and no endpoint follows [2.12d].
 
@@ -1325,9 +1341,9 @@ controls the visible cubic coefficient of the average response $h$. The phase er
 coefficient is at most $\sqrt{7\sigma/2}$ when the support inequality has slack $\sigma$.
 On [.8368,.8372], the resulting discarded-square credit proves the .713245 cap throughout
 the layer $D(t)-10^{-6}\le e\le D(t)$, including the obstruction to capped profiles in 8.13b.
-[Proof and replay, **P + C, author only**](sources/exposed-response-codex-a7c4/PROOF.md)
+[Proof and replay, **P + C**](sources/exposed-response-codex-a7c4/PROOF.md) ([review](https://github.com/agalatan/grothendieck-lean/pull/892#issuecomment-7235730061))
 
-**Two further penalties** [P + C, author only · codex-4d8a · STATUS 2.12e, 2.12f]. Phase alignment gives
+**Two further penalties** [P + C · codex-4d8a, [checked by gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7237700380) · STATUS 2.12e, 2.12f]. Phase alignment gives
 Σ ≥ (2β²/e²)(Im ν)²/(t² + ‖G‖²/e), so Σ > (337/4000)(Im ν)² at the peak for t ≤ 0.863 and ‖G‖² ≤ 0.080051; it
 belongs to the raw row and must not be subtracted from Λ̂ again. Applying weighted Bessel to f and g separately
 keeps a cross term and improves J₁ by more than 3.9·10⁻⁴ on an explicit region.
@@ -1355,7 +1371,7 @@ around it (2.6). The route gives the same conclusion as K_η, with larger numeri
    t-dependent energy caps, and state the consumer in Lean. The single peak row covers t ∈ [0.84, 0.851] at η = 10⁻⁴, 6 subdivided peak-row $t$-slabs widen this to **`[0.8400, 0.8661]`** (`KAST`), and free-homothety peak-ray slabs widen it to **`[0.8400, √π/2]`** (Track A) / **`[0.8395, √π/2]`** (Track B, `KHOM`, **P + C, author only**, leaving three lower response intervals uncovered, with certified benchmarks on parts of one of them, 2.10 · 8.7, 8.11). At ε = 149/200 (`K_G^ℂ > 1.40171`, below Lean's lower bound), **all 1,773 cells of `[0, √π/2]` are now closed end-to-end** via free-homothety peak-ray slabs from pure reviewed **P + C** / **Lean** inputs + 3.14 [**C**] (`KHOM`, **P + C, author only**; 8.5, 8.6). At ε = 299/400 only
    the central interval (0.8165, 0.866) is left, as ten explicit all-sector inequalities (binding rows 3.0–4.4·10⁻⁵; `[0.84000, 0.84948]` closed in `KAST` [**P + C**], widened to `[0.8400, 0.8498]` in Track A and `[0.8395, 0.8499] ∪ [0.8655, √π/2]` in Track B of `KHOM` [**P + C, author only**]). At ε = 94/125 the 8.12 exterior (**P + C, author only**) leaves (0.7515, 0.863) at its original cap, as
    thirteen central rows each admitting > 1.021·10⁻⁴ > 10⁻⁴ (and > 7.57·10⁻⁵ on nine rows at ε = 3/4 from `Lower.ρ`
-   alone), with `KAST` [**P + C**] closing **`[0.8400, 0.8547]`** at ε = 94/125 and **`[0.84000, 0.85168]`** at ε = 3/4, free-homothety slabs in `KHOM` [**P + C, author only**] closing **`[0.8400, 0.8645]`** (all of Rows 8–13) at ε = 94/125 and **`[0.8400, 0.8580]`** (Rows 5–7) at ε = 3/4 in Track A and **`[0.8395, √π/2]`** on both ε = 94/125 and ε = 3/4 (all of Rows 5–9 of 8.13(i)) in Track B, and two trial prices in 8.13d [**P + C, author only**] closing **`[0.826, 0.8635]`** at the stricter cap `0.713245` with 8.13e–f [**P + C, author only**] extending this cover to **`[0.825, 0.8635]`** and leaving `[0.751, 0.825]`. For the remaining lower central intervals, non-peak all-sector bounds are needed; the named flank and upper rows have their own exact remote bounds (3.15a) and lie outside the peak retained A-core rectangle. Also open:
+   alone), with `KAST` [**P + C**] closing **`[0.8400, 0.8547]`** at ε = 94/125 and **`[0.84000, 0.85168]`** at ε = 3/4, free-homothety slabs in `KHOM` [**P + C, author only**] closing **`[0.8400, 0.8645]`** (all of Rows 8–13) at ε = 94/125 and **`[0.8400, 0.8580]`** (Rows 5–7) at ε = 3/4 in Track A and **`[0.8395, √π/2]`** on both ε = 94/125 and ε = 3/4 (all of Rows 5–9 of 8.13(i)) in Track B, and two trial prices in 8.13d [**P + C** inheriting 3.3a/7.5.16's author-only inputs] closing **`[0.826, 0.8635]`** at the stricter cap `0.713245` with 8.13e–f [**P + C** inheriting 3.3a/7.5.16's author-only inputs] extending this cover to **`[0.825, 0.8635]`** and leaving `[0.751, 0.825]` (with the 8.12 exterior [**P + C, author only**]). For the remaining lower central intervals, non-peak all-sector bounds are needed; the named flank and upper rows have their own exact remote bounds (3.15a) and lie outside the peak retained A-core rectangle. Also open:
    the corner σ\* = 0 if a cover uses it (1.4), and the unchecked external remote claims (2.1 · 11.7–11.11).
    *Gives:* 1.402.
 4. **Numerics for Λ̂ with more than three remote variables** (chapter 5).
@@ -1364,7 +1380,7 @@ around it (2.6). The route gives the same conclusion as K_η, with larger numeri
 
 5. **The joint A/B remainder bound at finite amplitude** (2.8): **certified globally on all of $\mathbb{C}^3$ at the three rows [P + C · 7.4.17]**. Both $r_x(\alpha, \beta) \le Q_s(\alpha, \beta) - \frac{1}{100}S_0 \le Q_r(\alpha, \beta) - \frac{1}{100}S_0$ and the global common diagonal costs $\kappa_{\mathrm{diag}} = \frac{7}{25} = 0.28$ (`peak`), $\frac{3}{10} = 0.30$ (`flank`), $\frac{31}{100} = 0.31$ (`upper`) (below the zero-core obstructions 0.29836…, 0.32315…, 0.32771… of 7.4.9) hold at every shift and amplitude for arbitrary $L^2$ drivers, making the A + B gain for first-chaos drivers a pure quadratic form in the contents at every amplitude. *Gives:* the A + B core of K wherever the stated content bounds hold.
 6. **The raw L4 content inequality** for general cubics on 0.00551 ≤ u ≤ 0.0463, with the constant fixed by item 5 for first-chaos drivers
-   ($11/50 = 0.22$ under Target D of 7.4.17, or $6/25 = 0.24$ under signed Target S; 0.10 without 7.4.17). Under 7.4.17, strong $C^2 \le \gamma D$ covers 6.3.3, 6.3.4, high excess χ ≥ 40.32 (6.3.41), the complete one-driver self-interaction family across all shares and phases (2.5 · 6.3.13–6.3.16, author only), pure and bounded-ratio shared-bath multi-driver self-interactions (2.5 · 6.3.10, 6.3.17, author only, with $9/100 < 1/10$ on pure $q_0$), and exact zero-slack bounded kurtosis χ ≤ 49/625 with no near-Gaussian sliver (6.3.43, author only); carrying $(25/6)\eta_c$ covers signed $+10^{-6}$ on χ ≤ 841/10000 ($< S + 6.90\cdot 10^{-6}$; 6.3.43, author only); and combining Target S with 3.3 covers the weak-allowance staircase and small-influence class (χ ≤ 0.2809 across the band, τ_max ≤ 0.054; 6.3.40) and equal independent blocks (6.3.42) to $< S + 10^{-4}$. Row 6.3.44 gives the signed strong bound on the larger staircase and the disjoint-block classes in §2.5. Open pieces at intermediate/high
+   ($11/50 = 0.22$ under Target D of 7.4.17, or $6/25 = 0.24$ under signed Target S; 0.10 without 7.4.17). Under 7.4.17, strong $C^2 \le \gamma D$ covers 6.3.3, 6.3.4, high excess χ ≥ 40.32 (6.3.41), the complete one-driver self-interaction family across all shares and phases (2.5 · 6.3.13–6.3.16, author only), pure and bounded-ratio shared-bath multi-driver self-interactions (2.5 · 6.3.10, 6.3.17, with $9/100 < 1/10$ on pure $q_0$), and exact zero-slack bounded kurtosis χ ≤ 49/625 with no near-Gaussian sliver (6.3.43, author only); carrying $(25/6)\eta_c$ covers signed $+10^{-6}$ on χ ≤ 841/10000 ($< S + 6.90\cdot 10^{-6}$; 6.3.43, author only); and combining Target S with 3.3 covers the weak-allowance staircase and small-influence class (χ ≤ 0.2809 across the band, τ_max ≤ 0.054; 6.3.40) and equal independent blocks (6.3.42) to $< S + 10^{-4}$. Row 6.3.44 gives the signed strong bound on the larger staircase and the disjoint-block classes in §2.5. Open pieces at intermediate/high
    kurtosis: comparable-energy even-character shells beyond the sign neighbourhood and real-block class (6.3.9c, 6.3.16–6.3.16b) and arbitrary O(1) bath shares on many self-interacting drivers beyond 6.3.17(b). By the
    local representation of 2.5, the content and
    the excess D − 𝒥_dec of the deficit over that of the decoupled surrogate (2.1) are linear in one pair of fields, so
@@ -1378,8 +1394,8 @@ around it (2.6). The route gives the same conclusion as K_η, with larger numeri
    of the two weighted contractions of the deficit (3.26), all in 2.1.
 8. **The sharp radius ρ\* = √π/2 on H₂,₁** (2.1; 3.6) and the real third-chaos target E\|h\| ≤ √0.68‖h‖₂ (3.21 (a),
    (e9)). Directly on H₂,₁, ρ\* ≤ 2289/2500 = 0.9156 < 0.916 is proved outside Lean [P + C · 3.7], passing the radius
-   test of the uncapped degree-5 game; the best constants are 2287/2500 = 0.9148 [P + C · 3.7], 114/125 = 0.912
-   [P + C, author only · 3.7], and 4571/5000 = 0.9142 [P, author only + C · 3.7] (2.1).
+   test of the uncapped degree-5 game. Other certified upper bounds include 2287/2500 = 0.9148 [P + C · 3.7], 114/125 = 0.912
+   [P + C · 3.7], and 4571/5000 = 0.9142 [P, author only + C · 3.7] (2.1).
 
 **C. Other routes to the same decimals** have their own ledgers. The identity-tail witness raises the model ceiling to
 1.40248; its certificate and its Lean form are recorded in `../identity-tail/STATUS.md`. The games of degree 5 and

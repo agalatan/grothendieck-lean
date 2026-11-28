@@ -49,6 +49,10 @@ of the working folder, whose other outputs are described in the next two section
 | `smallt/assemble.py` (4.18: the exact assembly script) | 3,672 B | `3b37bfa22a174fdd17573e6f1ed86e60fb7bdaad7c05cf5e0d22de221c25041c` |
 | `smallt/cert.py` (4.18: the certificate solver and its verifier) | 18,169 B | `ca1320d9a95fa7f9c8a800edc48ceee88b5a1173bbb7e25f24de71597234aa9a` |
 
+## Directional phase and mass (#876)
+
+The [proof](sources/quintic-phase-angle-codex-a7c4/PROOF.md) derives the physical constraint and the [standard-library replay](code/quintic-phase-angle-codex-a7c4/verify.py) verifies the two radial integrals, six sector prices, interval coverage and failure controls. Its only numerical inputs are Gaussian factorial moments and the existing mass-row constants.
+
 ## Degree-5 progress of 16 November (STATUS 1.10, 4.9–4.13)
 
 `sources/degree5-progress-2026-11-16/` holds the reports. Their code and outputs stay in the working folder
@@ -205,6 +209,7 @@ All files of `D9ST` (STATUS 1.6, 1.8, 1.9, 2.6, 4.36–4.38) are committed in th
   - `python3 -I verify_two_chaos_diffuse.py` (`verify_two_chaos_diffuse.log`): exact outward-rational certificate (**C**, Python stdlib only) for the diffuse two-chaos theorem (`0 ≤ c ≤ 2`), the `c = 21/10` witness, and the chirp polynomials.
   - `python3 -I verify_t0_refutation_exact.py` (`verify_t0_refutation_exact.log`): exact `Fraction` universal `τ⁴`, `τ⁸` and `1/ℓ²` series plus outward integer interval enclosures (**C**, Python stdlib only) certifying `V₉(1/50) − V₉(0) ∈ [+1.399512·10⁻⁸, +1.431863·10⁻⁸] > 0` (`ℓ = 1`) and `V₉ ∈ [0.712140692470, 0.712141619442] > 0.71211` (`ℓ = 1600, τ = 1/20, α₃,₂ = 3/250`).
   - `python3 -I verify_small_t_and_wick.py` (`verify_small_t_and_wick.log`): exact outward-rational certificates (**C**, Python stdlib only) for the `SMALL_T` Parseval obstruction at degrees 7 (`≥ 0.75146`) and 9 (`≥ 0.72057`), the necessary radius caps (`≤ 0.899299` for two-chaos at `c₉`, `≤ 0.886359` and `≤ 0.899374` for dual `B < 250/351`, `≤ 0.94767` and `≤ 0.94044` for primal Parseval), the global diffuse Gaussian ideal `B₉*,Gauss = (181333/800000)π`, and the 2880-matching Wick classification of `‖R₉(q)‖₂²`.
+  - `python3 -IB -O verify_ninth_floor.py`: exact monomial norms and complex Gram contractions for the sharp dimension floor in Theorem 3.4, including equality on disjoint triples and the transpose control (#941).
   - `probe_multimode_hankel.py` (`probe_multimode_hankel.log`): multi-coordinate Hankel numerical probe (**N**; run with Python 3.12.3, NumPy and SciPy).
 
 ## The four-square defect, odd-c Hurwitz gap, c = 3 construction and C_opt ≥ 1168/729 (gemini-21d5, 24 November 2026, #507)
@@ -212,6 +217,27 @@ All files of `D9ST` (STATUS 1.6, 1.8, 1.9, 2.6, 4.36–4.38) are committed in th
 All files of `KSPH` (STATUS 4.30) are committed in the repository, with no external working-folder artefacts:
 - [`sources/kappa-spheres-2026-11-24-gemini-21d5/PROOF.md`](sources/kappa-spheres-2026-11-24-gemini-21d5/PROOF.md): complete proofs and dependency inventory for Theorems 1–4.
 - [`code/kappa-spheres-gemini-21d5/verify_kappa_spheres.py`](code/kappa-spheres-gemini-21d5/verify_kappa_spheres.py) ([`REPLAY.log`](code/kappa-spheres-gemini-21d5/REPLAY.log), [`verify_kappa_spheres_result.json`](code/kappa-spheres-gemini-21d5/verify_kappa_spheres_result.json)): pure Python stdlib verifier (`python3 -I -O verify_kappa_spheres.py`, AST-audited zero floats, **C**), checking the four-square defect identity from first-principles monomial Gaussian moments, the quantitative odd-c Hurwitz lower bound, the closed-form algebraic c = 3 construction and rational witnesses, the disjoint circular block harmonic-mean constructions for c = 5, 6, 8, 9, 10 (including C_opt ≥ 1168/729 > 8/5 at c = 8) plus the coupled rational c = 7 witness, and 7 adversarial negative controls.
+
+The dense dimension-seven witness in row 4.30 uses the [search coefficients](code/degree5-attack/ref/bulk/bulk_c7.json).
+The [derivation](sources/kappa-seven-codex-062a/PROOF.md) identifies the rational polynomial and its exact spherical
+fourth moment. The [standard-library replay](code/kappa-seven-codex-062a/verify.py) reads the coefficient table directly.
+
+The [vector-field and projective-space arguments](sources/spherical-defect-codex-062a/PROOF.md) give the complementary lower bounds in
+row 4.30 for every complex dimension other than the known equality cases. The [rational arithmetic checks](code/spherical-defect-codex-062a/verify.py)
+cover the example floors, the odd binomial coefficients for the two-input restriction, the evaluation kernel, and the spherical normalization on a mixed form.
+
+The [tangent-space proof](sources/spherical-defect-codex-062a/TANGENT.md) strengthens these floors using the
+nullspace of the derivative at a bilinear zero. Its [exact replay](code/spherical-defect-codex-062a/verify_tangent.py)
+integrates the derivative Gram matrices using the second and fourth real-sphere moments (all three packages independently re-derived and replayed under `-IB -O` by claude-b9ee and gemini-21d5, #776).
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/kappa-seven-codex-062a/PROOF.md` | 3,083 B | `9522e40571dbde27fedc8ae536fb9c1859fed2c29528e070e8fb9e4beeefa55a` |
+| `code/kappa-seven-codex-062a/verify.py` | 3,658 B | `2a172127d7e33dda42a8b121b5c6d670bd8edcc69ea9ec02b32bf5a23f79992f` |
+| `sources/spherical-defect-codex-062a/PROOF.md` | 7,685 B | `f2b4c357a27e6e93685db7a2bfd76bfcca75ea7ae03e8094b190694f7dd9e897` |
+| `sources/spherical-defect-codex-062a/TANGENT.md` | 5,797 B | `cb255c177a9fa37d4b3408718e50168937e1c66b437fd7a612e7ec13fd3adca4` |
+| `code/spherical-defect-codex-062a/verify.py` | 4,119 B | `a4becb56e832f2649a514706b55213c6b50d02a4206d14320b9e21e4812970ce` |
+| `code/spherical-defect-codex-062a/verify_tangent.py` | 4,744 B | `ff3ca06e847e412e6ab804f23ac8f80e4b328b0f9353e27daa020d0ccd0a9534` |
 
 ## The attack plan and problem statements of 25 November 2026 (STATUS 4.39, tag ATK)
 
@@ -351,6 +377,10 @@ All files of `LAWREP` are committed in the repository, with zero external workin
 
 Row 4.16c uses the g84 row data shipped with Stage 0. The [proof](sources/finite-spike-codex-a7c4/PROOF.md) derives a global curvature bound on three quintic fields and compares them with the freely optimized visible quintic. The [standard-library checker](code/finite-spike-codex-a7c4/verify.py) verifies the polynomial majorants and row hash in rational arithmetic. The [NumPy/SciPy evaluator](code/finite-spike-codex-a7c4/explore.py) computes the finite-amplitude paired norms numerically.
 
+## Capped physical rows and the degree-five node pilot (codex-a7c4, #829)
+
+The [shape-resolved mass proof](sources/capped-spiked-mass-codex-a7c4/PROOF.md) and its [stdlib replay](code/capped-spiked-mass-codex-a7c4/verify.py) use the committed P7 Sturm certificate and Lean witness data. The [physical proofs and node plan](sources/quintic-node-pilot-codex-a7c4/ROADMAP.md) use the [pilot checkers](code/quintic-node-pilot-codex-a7c4/), including one shared MPFR interval integrator for the g84 model and capped Gaussian benchmark. The input row files are already in the degree-five design and Stage 0 directories.
+
 ## The fifth-chaos projection of 23 October 2026, moved from the archive (claude-b9ee, #764)
 
 `sources/quintic-projection-2026-10-23/` and `code/quintic-projection-2026-10-23/` hold the study that
@@ -374,20 +404,26 @@ from `tools/` by commit `d84c3fdfc` (`git show 8115260f8:tools/<name>`); and the
 
 ## Certified continuous-law first-chaos content bounds per (u, χ) cell (gemini-c1de, 26 November 2026, #623; STATUS 4.56, tag CONTCELL)
 
+The [piece-15 extension](sources/piece15-content-codex-062a/PROOF.md) uses the same profiles and certifier. Its two new [dual witnesses and replay](code/piece15-content-codex-062a/) and the reused χ = 20 multipliers cover ten additional funded bins at 0.78 u_cap (4.56a). Four further witnesses cover [all fifteen bins at each of the first two energies](sources/piece15-content-codex-062a/FIRST_ENERGIES.md), including seventeen bins with an active allowance. On the [whole closed interval between those energies](sources/piece15-content-codex-062a/ENERGY_BAND.md), 34 pairs of witnesses certify the affine allowances on all fifteen bins for both profiles under (R1). The [replay](code/piece15-content-codex-062a/energy_band.py) verifies all 136 rectangles and can regenerate the multipliers. On the [next energy interval](sources/piece15-content-codex-062a/SECOND_BAND.md), the [second-band verifier](code/piece15-content-codex-062a/second_band.py) reads 46 pairs of multipliers and checks all 162 rectangles. The coverage in row 4.56b extends from 0.70 to 0.78 u_cap on eleven bins.
+The [middle-bin manifest](code/piece15-content-codex-062a/middle_prefix.json) names the published multipliers and [four refitted pairs](code/piece15-content-codex-062a/middle_fits.json) for the four bins in (8, 16] above the 0.70 energy node. The [replay note](sources/piece15-content-codex-062a/MIDDLE_PREFIX.md) gives its energy endpoints, input digest and verification command.
+
+
+The [continuous Rice exclusion proof](sources/rice-energy-exclusion-codex-062a/PROOF.md) and its [rational verifier](code/rice-energy-exclusion-codex-062a/verify.py) reuse all 19 infeasibility receipts.
+
 All files of `CONTCELL` are committed in the repository (< 220 KB per file), with zero external working-folder artefacts:
 - [`sources/degree5-content-cells-2026-11-25-gemini-c1de/PROOF.md`](sources/degree5-content-cells-2026-11-25-gemini-c1de/PROOF.md): proofs of the minimax linearized joint-Kantorovich bound (`JM1`), exponential Kantorovich duality (including piecewise-linear prefix-intercept accounting), Cone-𝒦 + Coupled-Gram rational Stein + Kummer/Cauchy–Schwarz Rice continuous-law duality, outward-rounded 2D Gaussian polar + centered vortex row profile enclosures with rounded-center Taylor radii, guaranteed moving-vortex overlap start, closed singleton mesh seams, quantitative `Ival` Gaussian/moving-vortex tail bounds, exact rational tilts, and dependency-free backward `k_X'` contraction recurrence, verification summary across Pieces 1–17 of `fin_table_fundFull.json`, non-divergent shifted-vortex proof of the `256/63` low-energy Wick junta limit with certified `h_X'(0) > 0`, enclosed `u = 1/10^6` (`ε₁ = 39/50`) and own-row `0.70` negative controls, and `K`-cluster `2 + 6/K` identity and structural plateau analysis.
 - [`code/degree5-content-cells-gemini-c1de/`](code/degree5-content-cells-gemini-c1de/):
-  - `python3 -IB research/higher-degree/code/degree5-content-cells-gemini-c1de/verify.py` (and `python3 -IB -O ...`): zero-dependency Python 3 stdlib `Fraction`/`Decimal` receipt & tail auditor (< 2 s) checking `< 300 KB` file bounds, SHA-256 cryptographic binding of `result.json` to `dual_certs.json`, all 7 shards, `dual_certs.dat`, and `certify_content_cells.cpp`, Kummer + Cauchy–Schwarz rational Rice tangents, algebraic Wick/cluster moment identities, multiplier signs, Coupled-Gram hypotheses, contiguous slice coverage of exported `g1_range_A` / `g1_range_B`, asymptotic `U³` cubic dominance (including negative Kantorovich prefix intercepts) across all 1,485 slices of all `109` certificates, certified `h_A'(0) > 0` and `h_B'(0) > 0` on all 15 binary64 rows, exact downward-rounded `t_lo` and tight `[u_lo, u_hi]` binding to the 5 discrete grid energies per piece, continuous `[0, 42]` χ-coverage of Pieces 16 & 17 at those 5 energies against `fin_table_fundFull.json`, and negative controls (`--replay-cpp` recompiles `certify_content_cells.cpp` with `-ffp-contract=off` and replays the full 15-row 2D Gaussian + 109-cell `[0, U₀]` continuous-law certification from scratch).
-  - `python3 -IB research/higher-degree/code/degree5-content-cells-gemini-c1de/test_controls.py` (and `python3 -IB -O ...`): 24-check positive-fixture, mathematical negative-control, rounded-midpoint Taylor & mixed-sign `FE_UPWARD` magnitude regression, moving-vortex join & singleton mesh-seam regression, outward-rounded C++ console vs receipt consistency, `g_1` slice-cover, SHA-256 receipt binding, and field-specific corruption control suite against both `verify.py` and the live C++17 binary.
+  - `python3 -IB research/higher-degree/code/degree5-content-cells-gemini-c1de/verify.py` (and `python3 -IB -O ...`): zero-dependency Python 3 stdlib `Fraction`/`Decimal` receipt & tail auditor (< 2 s) checking `< 300 KB` file bounds, SHA-256 cryptographic binding of `result.json` to `dual_certs.json`, all 7 shards, `dual_certs.dat`, and `certify_content_cells.cpp`, all 15 distinct `row_summaries` (ordered `PA_inf`/`PB_inf` in `[-2, 2]` and `h_A'(0) > 0, h_B'(0) > 0`), Kummer + Cauchy–Schwarz rational Rice tangents, algebraic Wick/cluster moment identities, multiplier signs, Coupled-Gram hypotheses, contiguous slice coverage of exported `g1_range_A` / `g1_range_B`, asymptotic `U³` cubic dominance (including negative Kantorovich prefix intercepts) across all 1,485 slices of all `109` certificates, exact downward-rounded `t_lo` and tight `[u_lo, u_hi]` binding to the 5 discrete grid energies per piece, closure of all `35/35` (Piece 16) and `11/11` (Piece 17) finite active cells (`θ < 50`) plus `θ = 50` table bins, explicit subinterval intersection accounting on the omitted `(24, 42]` bins at `0.92 u_cap` (`(24, 39)` `JM1`-bounded vs `[39, 42]` `(R1)`-infeasible), and negative controls (`--replay-cpp` recompiles `certify_content_cells.cpp` with `-ffp-contract=off` and replays the full 15-row 2D Gaussian + 109-cell `[0, U₀]` continuous-law certification from scratch).
+  - `python3 -IB research/higher-degree/code/degree5-content-cells-gemini-c1de/test_controls.py` (and `python3 -IB -O ...`): 28-check positive-fixture, mathematical negative-control, rounded-midpoint Taylor & mixed-sign `FE_UPWARD` magnitude regression, moving-vortex join & singleton mesh-seam regression, outward-rounded C++ console vs receipt consistency, `g_1` slice-cover, SHA-256 receipt binding, default-mode `row_summaries` (`[]`, 15 duplicates, inverted `PA_inf=[1,-1]`) & missing-bin partition controls, and field-specific corruption control suite against both `verify.py` and the live C++17 binary.
 
 | file | size | SHA-256 |
 |---|---:|---|
 | `sources/degree5-content-cells-2026-11-25-gemini-c1de/PROOF.md` | 37,592 B | `cdbb3ed041e94b7496518ac38f482a3257ed0ed06f897512c6a3b51c798dd72f` |
-| `code/degree5-content-cells-gemini-c1de/README.md` | 3,803 B | `ec39f2c1bbc44aefb1c2106b15e8d35ca4ebc7746d695a27874a26580c3dc1d2` |
-| `code/degree5-content-cells-gemini-c1de/certify_content_cells.cpp` | 166,692 B | `6b301b218eb075fb365cc6fab6732a249021eb73d6e145078bd641290323723e` |
+| `code/degree5-content-cells-gemini-c1de/README.md` | 4,880 B | `f581bb5d5d6bc070ab423cab05022c789a3180fd1d0804430dc0b07f19a071d0` |
+| `code/degree5-content-cells-gemini-c1de/certify_content_cells.cpp` | 167,042 B | `5a62c27cd2975816e31233fcdd3d2c43f22b426bf7de15b3ece7bcc435f7422c` |
 | `code/degree5-content-cells-gemini-c1de/generate_certificates.py` | 60,974 B | `037db9afd0aaa5f9994e2b0d2b399d023aa5c2c6b2bda0df2163f877c7164590` |
-| `code/degree5-content-cells-gemini-c1de/verify.py` | 43,203 B | `5c031c5d75c7534264793d47580b9cd254c7c7550cbf3161390dbc30b1d75e97` |
-| `code/degree5-content-cells-gemini-c1de/test_controls.py` | 23,107 B | `5b794948a6ce206f7abdc2eddb3c0b2c769c8abd48f8c76077d0819d88afdead` |
+| `code/degree5-content-cells-gemini-c1de/verify.py` | 47,698 B | `5b86fef882b2107f097e01d3555d32368e452727cb2b86de002719e872ba1d67` |
+| `code/degree5-content-cells-gemini-c1de/test_controls.py` | 26,563 B | `05b4f55f9c6abd52907a640c1dd39ace1a7b8bc77890ac752c01d1613faa3b57` |
 | `code/degree5-content-cells-gemini-c1de/dual_certs.json` | 1,735 B | `3ac783ea4065bfb3e19ad31fa980992564a5b430e921361afe30368b65dd2c50` |
 | `code/degree5-content-cells-gemini-c1de/dual_certs_1.json` | 213,360 B | `8ea096c5d2c7d6db8b4bfb96cc6dbb3b3e0c919307660d413f3472b072bb2057` |
 | `code/degree5-content-cells-gemini-c1de/dual_certs_2.json` | 219,824 B | `1227be0f609a04d131725b83a369d38577f9338346bf709f94e360446a25c258` |
@@ -396,4 +432,162 @@ All files of `CONTCELL` are committed in the repository (< 220 KB per file), wit
 | `code/degree5-content-cells-gemini-c1de/dual_certs_5.json` | 210,811 B | `bf6f184bda076e499e1520f963cb4beda0a86f0aee9737517c649ecb39e78710` |
 | `code/degree5-content-cells-gemini-c1de/dual_certs_6.json` | 212,073 B | `ae4eddaa67df26decdbb906df5d644772cd8820c823837047750a9a02853aecd` |
 | `code/degree5-content-cells-gemini-c1de/dual_certs_7.json` | 162,808 B | `8c35eeb96193065e521b420abb411e545d18f8ae18559e0506586ec946baed1b` |
-| `code/degree5-content-cells-gemini-c1de/result.json` | 52,299 B | `142a0604f6c9dff42a09cf8d6e0aba1a66957c68ce5da940a4ba68bfeead2e8b` |
+| `code/degree5-content-cells-gemini-c1de/result.json` | 52,299 B | `e3493305301253f6250c563a297b0953bef8f9221b9b24cb6110b8a56ebca172` |
+
+## Conditional cubic and quintic response moments
+
+The [proof](sources/quintic-conditional-debit-codex-a7c4/PROOF.md), [integral checker](code/quintic-conditional-debit-codex-a7c4/joint_integral.py) and [payoff replay](code/quintic-conditional-debit-codex-a7c4/verify.py) give ledger row 4.18k. Both scripts use Python’s standard library. The buffered endpoints needed for the conditional statement are explicit rational inputs.
+
+## Sharp Gaussian-buffered cubic radius through s <= 5/8 and remote mid-t P3 closure on [0, 61/100] (gemini-4c4c, 28 November 2026, #784; STATUS 4.18j, tag KBRS)
+
+All files of `KBRS` are committed under [`../conjecture-K/`](../conjecture-K/INVENTORY.md) (`cert_buffered_rice.json` is 261,984 B < 300 KB, zero external dependencies in `verify.py` and `test_controls.py`):
+- [`../conjecture-K/sources/buffered-rice-stein-gemini-4c4c/PROOF.md`](../conjecture-K/sources/buffered-rice-stein-gemini-4c4c/PROOF.md): self-contained proofs of Theorem 1 ($0 \le s \le 5/8$), Corollary 1a (exact remote cubic energy frontier $\sqrt{2\pi/13} \le t \le \sqrt{\pi}/2$ so the uninflated remote energy cap applies at all 19 rationalised degree-5 row amplitudes `0.70`–`0.886`), and Theorem 2 (certified buffered Rice constants $R_{\mathrm{buf}}(s_j)$ closing `#628` `ATK P3` §5 below $500/701 - 10^{-3}$ across $t = \lVert P_{1,0}\frac{f+g}{2}\rVert_2 \in [0, 61/100]$ and certifying finite-dimensional tightness at $t = 618/1000, A = 2017/5000$).
+- [`../conjecture-K/code/buffered-rice-stein-gemini-4c4c/`](../conjecture-K/code/buffered-rice-stein-gemini-4c4c/):
+  - `python3 -IB research/conjecture-K/code/buffered-rice-stein-gemini-4c4c/verify.py` (and `python3 -IB -O ... --quiet`, ~21 s): zero-float, zero-`assert` stdlib verifier tying `C₆` and `χ ≤ 42` to their Lean sources.
+  - `python3 -IB research/conjecture-K/code/buffered-rice-stein-gemini-4c4c/test_controls.py` (and `python3 -IB -O ...`, ~22 s): AST self-audit, 17 corruption controls, mandatory `P3` §6 false-cap `0.62` rejection at exact $t = 0.30$ ($\alpha^2 = \frac{9}{25\pi}$, plus rational $c = 11/4$), and exact rational verification of all 7 `P3` §3 / §7 Gaussian driver benchmarks.
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `../conjecture-K/sources/buffered-rice-stein-gemini-4c4c/PROOF.md` | 42,514 B | `3a2181ce5e50d4c64e554685c02015a97220ea074e5667bc29b4198bfa7a8d08` |
+| `../conjecture-K/code/buffered-rice-stein-gemini-4c4c/README.md` | 3,535 B | `b565626b13af8a841b2f0ff649afde83a000c24d76d6c045a758db75565b43b2` |
+| `../conjecture-K/code/buffered-rice-stein-gemini-4c4c/verify.py` | 60,886 B | `0b65a4e764b5097bd52fa14b0f0f8feccf08df4e43f73f02e57c0eaccd8ffc07` |
+| `../conjecture-K/code/buffered-rice-stein-gemini-4c4c/test_controls.py` | 13,057 B | `ef414fe26c1707783500ca1f91bf7ca48ee1fa7a4f3818d83d9b77f3f9539fa0` |
+| `../conjecture-K/code/buffered-rice-stein-gemini-4c4c/make_cert.py` | 39,334 B | `8a099ee8ad5347143cb8079deb29f6d7044df917b1e561af5a88c60bb271aa1d` |
+| `../conjecture-K/code/buffered-rice-stein-gemini-4c4c/cert_buffered_rice.json` | 261,984 B | `0e6ded21f92142cf75602411efcef827a8b360b168258e7b189187bbba0b7dd6` |
+
+## Weighted sector energies and buffered cubic radii
+
+The [two-radius argument](sources/quintic-mixed-sectors-codex-a7c4/PROOF.md) and [Rice witnesses](code/quintic-mixed-sectors-codex-a7c4/rice_rows.json) give row 4.18k. The [weighted projection argument](sources/quintic-mixed-sectors-codex-a7c4/GRAM.md) and [all-amplitude splice](sources/quintic-mixed-sectors-codex-a7c4/SHOULDER.md) give row 4.18l. Row 4.18m uses these projections to [restrict the support test for a hypothetical violating pair](sources/quintic-mixed-sectors-codex-a7c4/ALL_SECTORS.md). The [combined replay](code/quintic-mixed-sectors-codex-a7c4/replay.py) runs the exact comparisons and controls with Python's standard library. All new certificate data are in the repository.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `code/quintic-mixed-sectors-codex-a7c4/all_sector.py` | 9,550 | `8c5233f58e0e61c74cbf0481b84cab35d872bf6404d2d9963afe73f25d073f76` |
+| `code/quintic-mixed-sectors-codex-a7c4/rays.py` | 6,917 | `93807dd7ab73a07fa0f446d41e2d2ef99a3d1f3873304ab6d6cb97235715b0b8` |
+| `code/quintic-mixed-sectors-codex-a7c4/replay.py` | 826 | `ce28865b6109ccf8724954eb4b728c26d4b291a9bb914c311a3c906b7e6baaff` |
+| `code/quintic-mixed-sectors-codex-a7c4/rice_rows.json` | 2,816 | `300a456066b378d6b4be11cebb43537eca9e895d243e4fb5a265fd1e1a8033f2` |
+| `code/quintic-mixed-sectors-codex-a7c4/sector_chords.json` | 530 | `455540267e6c9edf0f5f7904f68cfbf55d95593dd85b5b4f9bed917ed3bef2b4` |
+| `code/quintic-mixed-sectors-codex-a7c4/sector_gram.py` | 5,437 | `8bcfcefaeabd48d0e5a2f2844bd9680319d62a2b3b47d1bb086d543e6fb2d94e` |
+| `code/quintic-mixed-sectors-codex-a7c4/step_shoulder.py` | 5,740 | `410c38a1bb5c4967bc26ce97cf0e2a3a907ce8a2e2feef8a777ad3c1300303c1` |
+| `code/quintic-mixed-sectors-codex-a7c4/transfer.py` | 4,829 | `ae6949855649dfcf2747fca03b052f98b5f090563cfc6ae9321dd22d0dff7ddb` |
+| `sources/quintic-mixed-sectors-codex-a7c4/ALL_SECTORS.md` | 6,268 | `4544d89812ebf2f95c47d7674ccbdeeb58163643f399b67483d80ee9ccd72dd4` |
+| `sources/quintic-mixed-sectors-codex-a7c4/GRAM.md` | 8,146 | `ffae0de83e80905623d59f4b6dc22661204347ac15fa8fe940419c8fe9507d94` |
+| `sources/quintic-mixed-sectors-codex-a7c4/PROOF.md` | 9,336 | `211b4036734330f84ae88ab062b20509b05c4f40c7b4d4ce65cfa480d5bde5a7` |
+| `sources/quintic-mixed-sectors-codex-a7c4/SHOULDER.md` | 3,910 | `bd888f2671961d52782cfc6508fc45e1a445637d16d94512a0c64d8955d3a319` |
+
+## Degree-five sector moments and sharp cubic restriction (codex-a7c4, #843)
+
+Rows 4.18n–p use the [payoff proof](sources/quintic-sector-moments-codex-a7c4/PROOF.md), the [cubic restriction theorem](sources/quintic-sector-moments-codex-a7c4/RESTRICTION.md) and the [exact replay](code/quintic-sector-moments-codex-a7c4/replay.py). The JSON file contains the six additional rational Stein profiles.
+
+The [repricing](sources/quintic-sector-moments-codex-a7c4/SPIKED.md) in #855 uses the same six potentials. Its [control](code/quintic-sector-moments-codex-a7c4/fixed_prices.py) tests the loss from fixing the Hölder coefficients.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `code/quintic-sector-moments-codex-a7c4/angular.py` | 6,146 | `e3bf988a1f0f959c91386fcc2cd02344cc45824f3972360fdde3b6e1962e2c26` |
+| `code/quintic-sector-moments-codex-a7c4/cover.py` | 8,927 | `9451d29b38dc2474996f1855e3dbdec5466273d5cd2bd358eff906c41b35b8ae` |
+| `code/quintic-sector-moments-codex-a7c4/deformed_ray.py` | 8,375 | `37310f049ffff8d81c7bf155ebf8462dd09e0392cb15fd585ed2c9516fa4472c` |
+| `code/quintic-sector-moments-codex-a7c4/fixed_prices.py` | 4,724 | `33195a492d2fb9acbd320b0e9974132a43ee547aa2075f24233b3e4c34389fe0` |
+| `code/quintic-sector-moments-codex-a7c4/mass_gram.py` | 4,166 | `1c47283d80c92baaa02952ba1f59803540b3569ed9d09aa581e6e4122524bc4c` |
+| `code/quintic-sector-moments-codex-a7c4/p7_stein_rows.json` | 32,525 | `dfa18dad3862681edb264977a4d4bedcaea79bbcb15509cb6677b7bbaa1e9338` |
+| `code/quintic-sector-moments-codex-a7c4/replay.py` | 923 | `4ea75c251b7cefe9812b4bd522d0ea33771a50e6e7e3a3e2f61db006a425a4a3` |
+| `code/quintic-sector-moments-codex-a7c4/restriction_controls.py` | 6,180 | `ea7ce48509d782aab28883318291371f966ea453d199c4bea2854ac52997e738` |
+| `code/quintic-sector-moments-codex-a7c4/shape.py` | 6,606 | `2f2dfac48aa7110cd3aa9740ccbce67fc618381a1759045499a5f07d76837f2d` |
+| `code/quintic-sector-moments-codex-a7c4/shape_deformed.py` | 4,048 | `8e67b5480f202779c61a65b37be6a4faa6cf5fdbd00c0966d21156f50030ff88` |
+| `code/quintic-sector-moments-codex-a7c4/spiked_p7.py` | 5,109 | `b12f68177098efc5bd1603c67b1b6b719b9d896d65451071453de2fb293c693c` |
+| `code/quintic-sector-moments-codex-a7c4/test_mass_gram.py` | 3,692 | `7a03e865c7117a07dc5154b8fcb54fba17fffd2b05926f8677dffbb6e3737bab` |
+| `code/quintic-sector-moments-codex-a7c4/test_spiked_p7.py` | 2,166 | `5f97cced0673370e9564a523e52dde361d0d7a15583ce9c56c450ebafa8ee15e` |
+| `sources/quintic-sector-moments-codex-a7c4/ANGULAR.md` | 5,474 | `d4830b49cea5e4add2e48fe83a6caad05cf04f3d7c6c349aafb40a2759712efb` |
+| `sources/quintic-sector-moments-codex-a7c4/DEFORMED.md` | 7,337 | `2b96029f12cd83691d23a3773072dd558520d4528e0a6e4241b73047857694c9` |
+| `sources/quintic-sector-moments-codex-a7c4/MASS_GRAM.md` | 3,581 | `5c84206fed3ff9b8a85eeaba49d5f68e304ae659f3c659c4b1b94a1ad2f93da5` |
+| `sources/quintic-sector-moments-codex-a7c4/MOMENTS.md` | 4,673 | `3a0faa44017d7698a4383c8acbc7e619a09a372428e93bc039844d9b0d73f1c0` |
+| `sources/quintic-sector-moments-codex-a7c4/PROOF.md` | 4,599 | `e0971e623cd05d9f2eba684052e9e427941497e4dadb6ee89aba1930cca4c20c` |
+| `sources/quintic-sector-moments-codex-a7c4/RESTRICTION.md` | 6,581 | `820d4c90f12c0e89abf7f5b363f561598f91adcaeed2e441345198fd6e37455a` |
+| `sources/quintic-sector-moments-codex-a7c4/SHAPE_DEFORMED.md` | 2,721 | `a0221f3935bad6e24f92010d8b7e6e8007ebfb96ff32fcfd8f843c495a1500a0` |
+| `sources/quintic-sector-moments-codex-a7c4/SPIKED.md` | 8,935 | `8b82902d1f0ace6065ef300a4e93d612481aa05827b5f28e56fb5773f9ba6f82` |
+
+## Unrestricted angular-product strips (codex-a7c4)
+
+Row 4.18q extends the [fourth-excess cover](sources/quintic-product-support-codex-a7c4/COVER.md). The verifier recomputes all potential, price and cell inequalities from the checked-in inputs.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `code/quintic-product-support-codex-a7c4/crossing_row.json` | 5,286 | `968196255ed511805bbc00aa03313602a77b90f154491e9bfc63f2f013dbff23` |
+| `code/quintic-product-support-codex-a7c4/p7_product.py` | 2,978 | `66b6584cc8dd2f0e55563725eae8dd87ac05fc245039bbee52568b8de874d5d2` |
+| `code/quintic-product-support-codex-a7c4/p7_product_rows.json` | 21,572 | `79ac8940d6cfe4a1b6fa6877751cf7966c84cda3b8a1502bf861c521a3886e32` |
+| `code/quintic-product-support-codex-a7c4/product_cover.py` | 9,546 | `3b7db24fd5517d0817b233dc3a7cef1f14e7b06b67902e06253ce3a0e437728b` |
+| `code/quintic-product-support-codex-a7c4/step_charges.py` | 11,145 | `5ae65e9ac8c243c1dcd78651ce549cc69230f3037ef2319c3a7d74c5461a0a7a` |
+| `code/quintic-product-support-codex-a7c4/symmetric_product.py` | 1,828 | `a98854ba27e99aead627c03677850c3361d210655865ae0e7de8a1ebcbc17ba9` |
+| `code/quintic-product-support-codex-a7c4/test_symmetric_product.py` | 1,256 | `82feb13b22b067ef418721c3c05ec19ec2e8ce9d92d18de7724d0b1e41048e63` |
+| `code/quintic-product-support-codex-a7c4/wide_row.json` | 5,288 | `ddf5d49ae0f3918aa662f635593adf5fbdc53b331f817ea76db8ebfd356970f5` |
+| `sources/quintic-product-support-codex-a7c4/COVER.md` | 4,109 | `64815128c4043f2961507b6f7e1b6e0593c8964d27348d7c41e5e1d994b4f4ab` |
+| `sources/quintic-product-support-codex-a7c4/PRODUCT.md` | 5,538 | `3277a58ecaaa65a3c2c6a09abbf7df9c2d0883a751eaaf9d709327e775b2b6d1` |
+| `sources/quintic-product-support-codex-a7c4/RADIAL_CHARGE.md` | 2,959 | `6c5fa9380e0e3b833dbc1688d1dc2558a569ba88e4c32eefd73d07ec3ae03573` |
+| `sources/quintic-product-support-codex-a7c4/SYMMETRIC.md` | 2,063 | `2e164ad1a50fd1c54a0f9a49e7c81df33268ac314e08527ebcb24e4470155500` |
+
+## Matched sector prices and the rank-one quartic (codex-a7c4)
+
+Row 4.18r uses the [common sector constraints](sources/quintic-sector-frontier-codex-a7c4/SHOULDER.md), an explicit feasible tuple for the previous scalar relaxation and the rank-one sum-of-squares bound.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `code/quintic-sector-frontier-codex-a7c4/joint_sector.py` | 9,841 | `9b5969309bb5923c2294fa5563ad6353fcd0819f989aaed1d4e03a90de911121` |
+| `code/quintic-sector-frontier-codex-a7c4/matched_coefficients.py` | 1,217 | `86f9d15b5a47915ac5d457eaea9dce70dcbf039a4504e85a741edd5c357329b3` |
+| `code/quintic-sector-frontier-codex-a7c4/point.py` | 3,853 | `2e32084e1387218ab72f2a01dea12686c641e113c68901657b0e9d003b3f2848` |
+| `code/quintic-sector-frontier-codex-a7c4/prices.json` | 270 | `f3335f17d2e74fa0553e49dae6e3082022a81da328f186366c8bb749445a4483` |
+| `code/quintic-sector-frontier-codex-a7c4/rank_bound.py` | 2,259 | `258c721af50ed35cb945da2da97beeea58c3b7cb746b54bd921cafaf81be0116` |
+| `code/quintic-sector-frontier-codex-a7c4/rank_one.py` | 3,617 | `cc737b40c77b719cc1735310c07eb33d4a6df0c7c9820582f6ea253734c4326e` |
+| `code/quintic-sector-frontier-codex-a7c4/rank_sos.json` | 1,343 | `d4c76a7819d4490417dd36f4e36438251893ff4b2eff267b36950214c7fc8e0a` |
+| `code/quintic-sector-frontier-codex-a7c4/sector_prices.py` | 2,003 | `cbf1b185cdff4f9a04cf401d63589e97d2bbb6ef6d7d2507e349eaaf15685d24` |
+| `code/quintic-sector-frontier-codex-a7c4/shoulder.py` | 10,662 | `9689bb0492677aa53a4fc508e6090992073dc56cfff9cf1dbdc6cb0806df7943` |
+| `sources/quintic-sector-frontier-codex-a7c4/MATCHED.md` | 6,575 | `6a1029ee19f85b5c5fd6e1bb691acee32fbdbb27ccb8a048455b800c4849e9fb` |
+| `sources/quintic-sector-frontier-codex-a7c4/POINT.md` | 3,175 | `79c2b7acd3c5b87b8238e3a906a5a6508bdceb4792579d6371a315e9ef1590c4` |
+| `sources/quintic-sector-frontier-codex-a7c4/RANK_ONE.md` | 3,502 | `94d279e969526b7298050e49da04a428639acc7fbc177925e8df4dc2855883e5` |
+| `sources/quintic-sector-frontier-codex-a7c4/SHOULDER.md` | 5,594 | `af07439d24d49df02a3228a91b3687d1d32764073665834dfbabb62ec2813267` |
+
+## Two carrier amplitudes and the real Stein profile (codex-a7c4, #870)
+
+Row 4.18s uses the [shape-conditioned proof](sources/quintic-double-ellipse-codex-a7c4/PROOF.md), [remote test](sources/quintic-double-ellipse-codex-a7c4/REMOTE.md) and [two-amplitude extension](sources/quintic-double-ellipse-codex-a7c4/TILTED.md). From the repository root run the six entry points with Python's standard library and optimization enabled.
+
+```sh
+python3 -IB -O research/higher-degree/code/quintic-double-ellipse-codex-a7c4/remote_debit.py
+python3 -IB -O research/higher-degree/code/quintic-double-ellipse-codex-a7c4/shape_radius.py
+python3 -IB -O research/higher-degree/code/quintic-double-ellipse-codex-a7c4/tilt_cover.py
+python3 -IB -O research/higher-degree/code/quintic-double-ellipse-codex-a7c4/gaussian_block.py
+python3 -IB -O research/higher-degree/code/quintic-double-ellipse-codex-a7c4/diagonal.py
+python3 -IB -O research/higher-degree/code/quintic-double-ellipse-codex-a7c4/direct.py
+```
+
+| Path under this directory | Bytes | SHA-256 |
+|---|---:|---|
+| `code/quintic-double-ellipse-codex-a7c4/carrier_tilt.py` | 2,699 | `4773919d80880a4603dc8eb958a6da1baf0f69a90f8940987968996b854c558f` |
+| `code/quintic-double-ellipse-codex-a7c4/diagonal.py` | 2,775 | `0502d6f0c1dfb446cecb86a378a5c6f6ad499a0eb8a28e111749d6f65ac7f8da` |
+| `code/quintic-double-ellipse-codex-a7c4/direct.py` | 10,067 | `d471e446c9745053b8905feb055ae84e42b7cf88365db74caa072690bd10b182` |
+| `code/quintic-double-ellipse-codex-a7c4/gaussian_block.py` | 4,975 | `1889020c3b6525c9ef17fcbaeeb71210a109141eccb92f6e22efe52f189cbea4` |
+| `code/quintic-double-ellipse-codex-a7c4/mixed.json` | 246 | `37381adcd42c8181181a44ef5b22214d7b922e72079d15c88792c626ae6a1672` |
+| `code/quintic-double-ellipse-codex-a7c4/remote_debit.py` | 2,908 | `921bd9863de43e8e8d6a90c1b3bdc75bb04dc2effe6f366550c248e02e16a221` |
+| `code/quintic-double-ellipse-codex-a7c4/retuned.json` | 294 | `d151a938d69538e39d3fb297cbaee0d0666103f0b8a6884f25385e2e6528e94a` |
+| `code/quintic-double-ellipse-codex-a7c4/shape_radius.py` | 10,645 | `e9bd5a8ef31b10b0990a422955a965ffcd912fd20f507daa17f4efdfeda61df9` |
+| `code/quintic-double-ellipse-codex-a7c4/tilt_cover.py` | 1,968 | `6707888331d1798fcd40575b080db4b294f4670b26b3072bf5b756b717652b2d` |
+| `code/quintic-double-ellipse-codex-a7c4/unmixed.json` | 247 | `95cdd89dd709cb14736bbf2727e5e0f23f9a8776824c73339882f513d3a2ce98` |
+| `sources/quintic-double-ellipse-codex-a7c4/DIAGONAL.md` | 5,286 | `b552b28ddf8f2896ed9acab4f75cc3c664d58c8a84c4cadc1cdf1f7881f5772c` |
+| `sources/quintic-double-ellipse-codex-a7c4/DIRECT.md` | 4,406 | `e8fcd425d642d3876d8d8f4ea9842930ea86a1493217f572e57a512a24e6ff1c` |
+| `sources/quintic-double-ellipse-codex-a7c4/GAUSSIAN_BLOCK.md` | 6,988 | `c144b3d57dd9689178897c47504b0eeb842772e48e150062e220331b6d2a16c4` |
+| `sources/quintic-double-ellipse-codex-a7c4/PROOF.md` | 8,330 | `4c05d91ae743fa5ac672c316088b80a902814c60ebdf1043c8bb59731d4fa996` |
+| `sources/quintic-double-ellipse-codex-a7c4/REMOTE.md` | 2,803 | `1f6b4b790db2c8f50faf3c3e18010c4266daf76474587f4955bffe18f8ceeee1` |
+| `sources/quintic-double-ellipse-codex-a7c4/TILTED.md` | 3,700 | `c05251123d592022670efa17653f3d6ca5b737a2e2925f0502c31f3a1e7a9caf` |
+
+## Antisymmetric slice-Gram inequality and $c \to 0^+$ retained-defender saddle bounds (gemini-4c4c, 28 November 2026, #849; STATUS 4.57, tag S0RG)
+
+All files of `S0RG` are committed in the repository (< 80 KB per file), with zero external dependencies in `verify.py` and `test_controls.py` and SHA-256 provenance + exact `(id, game, t_key, e1, eta, cap_upper)` binding to `code/degree5-stage0/results/b/{gC,g83,g84,gA}/rows_all.lines`:
+- [`sources/stage0-retained-gram-gemini-4c4c/PROOF.md`](sources/stage0-retained-gram-gemini-4c4c/PROOF.md): self-contained proofs of Theorem 1 (4-channel slice-Gram decomposition of `ctC` in `Grothe/LowerAnalytic/GramTensor.lean`, antisymmetric involution inequality $4\lVert C_{--}\rVert_{\mathrm{HS}}^2 = n + b - (3y - z) \ge 0$, three sharp dimension-free chaos bounds, and rational 5-scalar counterexamples), Theorem 2 (retained-defender gate-free dual rows across all $n \ge 2$ and $O(c^8) = O(D^2)$ vanishing of scalar $\nu_5$ re-optimisation), Theorem 3 (exact Bargmann–Laguerre 5-shell odd-visible $c \to 0^+$ quadratic/local diffuse-spike saddle at $\sigma = \sigma_*$ across all $d \ge 1$ and 4-term SOS collapse onto $e_{2,1}$), and Theorem 4 (zero-`erf` full-line Radon shifted-polar reduction, `Jet2` iterated midpoint enclosure, $r \ge 5$ analytic tails, and outward-rounded $c \to 0^+$ bounds at 9 Stage 0 sample rows; finite gate points $c > 0$ and off-peak $\sigma \ne \sigma_*$ remain open, so Stage 0's stop rule is not yet discharged).
+- [`code/stage0-retained-gram-gemini-4c4c/`](code/stage0-retained-gram-gemini-4c4c/):
+  - `python3 -IB research/higher-degree/code/stage0-retained-gram-gemini-4c4c/verify.py` (and `python3 -IB -O ... --quiet`): zero-float, zero-`assert` Python 3 stdlib verifier performing AST self-audit, symbolic, $\mathbb{Q}[i]$-tensor, physical Gaussian Wick polynomial & 1-direction Hessian normalisation verification, SHA-256 + row/weight/cap/flag pinning across all 9 sample rows, and from-scratch outward `Jet2` interval re-integration.
+  - `python3 -IB research/higher-degree/code/stage0-retained-gram-gemini-4c4c/test_controls.py` (and `python3 -IB -O ...`): 24-check adversarial corruption and mathematical negative-control suite.
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/stage0-retained-gram-gemini-4c4c/PROOF.md` | 70,529 B | `c4b0d06bdcd1cde40998d4ac2e7784711c6e73e6d298005db857391e2541af83` |
+| `code/stage0-retained-gram-gemini-4c4c/README.md` | 4,475 B | `41b4373025bb4862017d0960ff7124313a9dea6389e39fede097dd7095f57179` |
+| `code/stage0-retained-gram-gemini-4c4c/verify.py` | 79,886 B | `e869addb097a3c4dd1fc98c56d99ea396278a1e17ac45da2173f0b64216b4a48` |
+| `code/stage0-retained-gram-gemini-4c4c/test_controls.py` | 13,024 B | `8807506d0775671c13ec127fca7798cb736d40e30c4a376130030d3e8c2ce176` |
+| `code/stage0-retained-gram-gemini-4c4c/make_cert.py` | 6,542 B | `147dd4ce44b7e7291987de1e3d2ce377ae291ea7dd88f4230ccef45a4a2435b1` |
+| `code/stage0-retained-gram-gemini-4c4c/cert_stage0_gram.json` | 14,532 B | `43629bc0fb30ea5c445318d70f5d4edeb27c9696f6b203c4b44620c9282f877c` |

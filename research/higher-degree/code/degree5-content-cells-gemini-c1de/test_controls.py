@@ -196,7 +196,7 @@ def main():
         dat_false = os.path.join(tmpd, "false_own070.dat")
         res_false = os.path.join(tmpd, "res_false.json")
         subprocess.run(
-            ["c++", "-O3", "-ffp-contract=off", "-std=c++17", "-Wall", "-Wextra", "-Werror",
+            ["c++", "-O3", "-frounding-math", "-ffp-contract=off", "-std=c++17", "-Wall", "-Wextra", "-Werror",
              "-Wno-unknown-pragmas", "-pthread", cpp_src, "-o", bin_path],
             check=True
         )
@@ -204,11 +204,29 @@ def main():
         c_false = copy.deepcopy(cfg0)
         own_cell = copy.deepcopy(own)
         own_cell["F_claimed"] = 0.085  # False claim on own-row 0.70!
-        c_false["cells"] = [own_cell]
+        # Multiple cells on this control row need only the three low-energy control profiles.
+        c_false["cells"] = [own] * 6 + [own_cell]
         verify.emit_dat_from_json(c_false, dat_false)
         proc = subprocess.run([bin_path, "--verify-all", dat_false, res_false, "--threads", n_thr],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         check(proc.returncode != 0, "C++ certifier accepted false F_claimed = 0.085 on own-row 0.70!")
+        check("[Part 1] Enclosing 3 rows " in proc.stderr and
+              "1 cell certificate(s) failed continuous verification" in proc.stderr,
+              "expected one failed cell and only three enclosed rows for the seven-cell input")
+        unknown = dict(own, row_tag="unknown_test_row")
+        dat_unknown = os.path.join(tmpd, "unknown.dat")
+        verify.emit_dat_from_json({**cfg0, "cells": [unknown]}, dat_unknown)
+        # Neither an unknown tag nor a dump-only selector may bypass a required row.
+        for data, options, diagnostic in [
+            (dat_unknown, [], "unknown row tag unknown_test_row"),
+            (dat_false, ["--only-row", "0.700_own"], "--only-row is for --dump-rows"),
+        ]:
+            output = os.path.join(tmpd, "unexpected_receipt.json")
+            rejected = subprocess.run([bin_path, "--verify-all", data, output, *options],
+                                      capture_output=True, text=True)
+            check(rejected.returncode == 2 and diagnostic in rejected.stderr and
+                  "[Part 1]" not in rejected.stderr and not os.path.exists(output),
+                  f"expected an early rejection without a receipt: {diagnostic}")
         print(f"  [PASS] Control 15 (live C++17 binary test): rejected false F=0.085 on own-row 0.70 (rc={proc.returncode})")
 
         # Control 16: Live C++17 binary rejection test on energy-independent constant (row 0.800 at u=1/128 claiming F=1.139!)
@@ -390,7 +408,47 @@ def main():
             run_default_corruption(mfn8, "sha256", f"Control 22 ({lbl8})")
         print("  [PASS] Control 22 (8/8 reviewer certificate/receipt corruptions): all rejected by default verify.py")
 
-    print("ALL 24 NEGATIVE, POSITIVE-FIXTURE, SEAM, SHA-256, AND CORRUPTION CONTROLS PASSED!")
+        # Control 23: Default-mode (check_hashes=True, all 10 digests intact) row_summaries receipt corruptions:
+        #   (a) row_summaries = [] with rows_enclosed = 15 preserved
+        #   (b) 15 duplicate copies of row_summaries[0]
+        #   (c) inverted PA_inf = [1, -1] on row_summaries[0]
+        def mutate_result_only(fn_res):
+            def _m(ctmp):
+                rp2 = os.path.join(ctmp, "result.json")
+                rd = json.load(open(rp2))
+                fn_res(rd)
+                json.dump(rd, open(rp2, "w"))
+            return _m
+
+        run_default_corruption(
+            mutate_result_only(lambda rd: rd.__setitem__("row_summaries", [])),
+            "expected 15 row_summaries entries",
+            "Control 23a (empty row_summaries=[])",
+        )
+        run_default_corruption(
+            mutate_result_only(lambda rd: rd.__setitem__("row_summaries", [copy.deepcopy(rd["row_summaries"][0]) for _ in range(15)])),
+            "duplicate row tags in result.json row_summaries",
+            "Control 23b (15 duplicate row_summaries copies)",
+        )
+        run_default_corruption(
+            mutate_result_only(lambda rd: rd["row_summaries"][0].__setitem__("PA_inf", [1, -1])),
+            "is inverted (lo > hi)",
+            "Control 23c (inverted PA_inf=[1, -1])",
+        )
+        print("  [PASS] Control 23 (empty, duplicated, and inverted row_summaries with all 10 SHA-256 digests intact): all 3 rejected")
+
+        # Control 24: Missing-bin (24, 42] subinterval partition check on Piece 16 u_idx=4:
+        # Shrink INFEAS_R1 [39, 42] -> [40, 42] so (36, 42] has an uncovered [39, 40] hole -> rejected!
+        c24, r24 = copy.deepcopy(cfg0), copy.deepcopy(res0)
+        p16_inf_idx = next(
+            i for i, x in enumerate(c24["cells"])
+            if x["piece_idx"] == 16 and x["u_idx"] == 4 and x["kind"] == "INFEAS_R1"
+        )
+        c24["cells"][p16_inf_idx]["chi_lo"] = 40.0
+        r24["cells"][p16_inf_idx]["chi_lo"] = 40.0
+        expect_verify_reject(c24, r24, "internal chi gap at 39 in bin [36, 42]", "Control 24 (missing-bin [36, 42] partition hole)")
+
+    print("ALL 28 NEGATIVE, POSITIVE-FIXTURE, SEAM, SHA-256, ROW-SUMMARY, AND CORRUPTION CONTROLS PASSED!")
 
 
 if __name__ == "__main__":

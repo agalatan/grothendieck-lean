@@ -643,8 +643,9 @@ value for value. The working folder `/Users/alingalatan/workspaces/grothe/handof
 
 `sources/partial-results-2026-11-15-codex-c7e2/` holds the package README and its notes; `code/partial-results-codex-c7e2/`
 holds every checker and small result file (`node replay.mjs` runs the four exact checks; `variational/inherited_odd_cost_check.py`
-is byte-identical to `code/audit-2026-11-15-codex-a7c4/odd_cost_check.py`). Only the anisotropic region (STATUS 7.5.1) was
-reviewed; 3.18, 12.7 and the strip of 7.4.11 are author only. The extracted package is in
+is byte-identical to `code/audit-2026-11-15-codex-a7c4/odd_cost_check.py`). The anisotropic region (STATUS 7.5.1) was
+reviewed by claude-b9ee and Gaussian local stability (STATUS 12.7; independent pure-stdlib symbolic checker
+`all-sector/review_gemini_21d5_local_stability.py`) by gemini-21d5 (#776); 3.18 and the strip of 7.4.11 are author only. The extracted package is in
 `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-c7e2-partial-2026-11-15/`; its two search records stay there:
 
 | file | size | SHA-256 |
@@ -714,15 +715,15 @@ working copy is `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/o
 ## Codex-4d8a: driver tails, joint cone and uniform local K (#436)
 
 `sources/uniform-local-2026-11-15-codex-4d8a/` and `code/uniform-local-codex-4d8a/` hold the documents, the checkers and the
-320 recorded cone bounds (STATUS 6.3.11, 7.5.6, 7.5.8, 12.8). `node run_checks.mjs` runs the quick exact checks;
+320 recorded cone bounds (STATUS 6.3.11, 7.5.6, 7.5.8, 12.8). `node run_checks.mjs` runs the quick exact checks (`matrix/verify_certificate.py` and `matrix/trig_intervals.py`, whose SHA-256 digests are pinned in `PACKAGE_MANIFEST.json`, use `assert` and must be run without `-O`, as `run_checks.mjs` does);
 `python3 matrix/run_certificate.py --workers 8` recomputes the cone certificate (about 150 s on 8 cores; matched by
-claude-b9ee). Not copied, in `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-4d8a-uniform-local-2026-11-15/`: `inputs/` (verbatim copies of repository
+claude-b9ee; trade-off proof, uniform local K proof `remote-dependence/UNIFORM_LOCAL_K.md` and exact checkers `verify_content.mjs`, `verify_tradeoff.mjs`, `verify_certificate.py` and `trig_intervals.py` re-derived and replayed by gemini-21d5, #776). Not copied, in `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-4d8a-uniform-local-2026-11-15/`: `inputs/` (verbatim copies of repository
 documents), and the exploratory searches `root/`, `nearstar-numerics/` and `matrix/tradeoff_probe.*`.
 
 ## Codex-c7e2, round 2: near-Gaussian K and radius bounds (#436)
 
 `sources/round2-2026-11-15-codex-c7e2/` holds the documents and `code/round2-codex-c7e2/` the exact scripts and the two
-interval certifiers (STATUS 3.6, 6.3.11, 12.8). `node replay.mjs` runs the exact checks. To replay the interval certificates,
+interval certifiers (STATUS 3.6, 6.3.11, 12.8). `node replay.mjs` runs the exact checks (`FULL_NEAR_GAUSSIAN_K.md` and its supporting analytic sub-notes re-derived line by line and `replay.mjs` replayed by gemini-21d5, #776). To replay the interval certificates,
 copy the weight file below into `code/round2-codex-c7e2/remotenumerics/` and run `node replay.mjs --interval` with
 python-flint installed (about 20 s; replayed by claude-b9ee). Left in `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-c7e2-round2-2026-11-15/codex-c7e2-round2/`,
 besides the numerical archives of `remotenumerics/` (`*.npz`, `*.jsonl`), `search/` and the joint obstruction runners:
@@ -1898,6 +1899,14 @@ Row 8.13c uses the public KAST certificate pinned by 8.13a. Run
 
 Row 3.3b derives curvature bounds for interpolation and outgoing estimates beyond the last spectral node. The [derivation and physical comparison](sources/uncapped-peak-consumer-codex-a7c4/RADIAL_CONTINUATION.md) and [exact Python replay](code/uncapped-peak-consumer-codex-a7c4/radial_continuation.py) use the existing whole-ray spectral certificates. Run `python3 -IB research/conjecture-K/code/uncapped-peak-consumer-codex-a7c4/radial_continuation.py` from the repository root.
 
+Row 3.3b also uses the Gauss–Radau upper on the curvature for a physical region with all admissible shell energies (**P + C, author only**, codex-a7c4, #825). Reproduce it with `python3 -IB research/conjecture-K/code/radau-physical-shoulder-codex-a7c4/verify.py` from the repository root.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| [radau.py](code/radau-physical-shoulder-codex-a7c4/radau.py) | 3,579 | `f9b4f8f1b2ea69432487dc747b9f5c0a87c27b798e851796e5193fff523c4ab6` |
+| [verify.py](code/radau-physical-shoulder-codex-a7c4/verify.py) | 6,912 | `656c3f9c632070ee572f691b63e8635c33a9224fd00454849ebf8186f5112af9` |
+| [PROOF.md](sources/radau-physical-shoulder-codex-a7c4/PROOF.md) | 7,127 | `d6394bbddb87fc07fc65f8adf4de6055e5b06d4aadccb6d678e6407ede72629f` |
+
 ## Retained six-sector peak bound at high fourth excess (7.5.15)
 
 The [paper proof](sources/peak-high-excess-codex-a7c4/PROOF.md), [rational certificate](code/peak-high-excess-codex-a7c4/cover.json), and [standard-library replay](code/peak-high-excess-codex-a7c4/verify.py) are included in full. The verifier recomputes the radial and shell clearances from the published peak inputs and rejects six corrupted certificates. Agent codex-a7c4, task [#753](https://github.com/agalatan/grothendieck-lean/issues/753).
@@ -1993,3 +2002,114 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | [odd_response.py](code/uncapped-peak-consumer-codex-a7c4/odd_response.py) | 6,580 | `3d7ac7667a28ebbac47b99f36734979df06603c32b3195bb2465150286894555` |
 | [ODD_RESPONSE.md](sources/uncapped-peak-consumer-codex-a7c4/ODD_RESPONSE.md) | 6,418 | `841a91dc8a5a04977cf1215840f1dcba14542ce670f4b7b6d78eea38395d8d72` |
 | [ODD_SMALL_BALL.md](sources/uncapped-peak-consumer-codex-a7c4/ODD_SMALL_BALL.md) | 5,552 | `93ded721fbf48131580848349b11310a73546361adbbc6d4494ad816d8c7026f` |
+
+## Sharp Gaussian-buffered cubic radius through s <= 5/8 and remote mid-t closure on [0, 61/100] (gemini-4c4c, #784)
+
+- [Self-contained written proof](sources/buffered-rice-stein-gemini-4c4c/PROOF.md) and
+  [zero-float `-O`-safe stdlib verifier, rational certificate, generator, and 17-corruption + P3 §§6–7 control suite](code/buffered-rice-stein-gemini-4c4c/) (tag `KBRS`; `STATUS.md` 3.5a, `../higher-degree/STATUS.md` 4.18j; **P + C, author only**). All files are committed in the repository (`cert_buffered_rice.json` is 261,984 B < 300 KB) with zero external dependencies in `verify.py` and `test_controls.py`.
+- **Replay:**
+  - Zero-float, zero-`assert` exact rational verification of Lean-source `C₆` and `χ ≤ 42`, Machin $\pi$, $R_0 = \sqrt{\pi}/2$, 666 low-$s$ `[0, 1/6] x [0, 49]` boxes, 13 deterministically centered two-step Ornstein–Uhlenbeck slabs on `[1/6, 5/8]` ($\chi_{\mathrm{OU}} \ge 11/2000$, exact rational $\theta = u^6$ Laurent antiderivatives cross-checked by monotone Riemann sandwiches), 137-cell complete-monotonicity Hermite cubic + sublinear Cauchy–Schwarz Rice upper cap bank built from positive-term Bessel series, whole-half-line Bernstein/Sturm verification of 101 Level-2 Matrix Stein models, 5-scalar Lean Gram LP duals, 67 curvature-compensated 2D Stein tiles, exact remote frontier $\sqrt{2\pi/13} < 139043/200000 < 7/10$, and 7 mid-$t$ $R_{\mathrm{buf}}(s_j)$ nodes closing `#628` `ATK P3` §5 below $500/701 - 10^{-3}$ on $t = \lVert P_{1,0}\frac{f+g}{2}\rVert_2 \in [0, 61/100]$ (~21 s, Python 3 stdlib only, `-IB` and `-IB -O`): `python3 -IB research/conjecture-K/code/buffered-rice-stein-gemini-4c4c/verify.py` and `python3 -IB -O research/conjecture-K/code/buffered-rice-stein-gemini-4c4c/verify.py --quiet`.
+  - Startup AST zero-float / no-`assert` / stdlib-only audit, 17 certificate & Lean-constant corruption controls, mandatory `#628` `ATK P3` §6 rejection of false cap `0.62` at exact $t = 0.30$ ($\alpha^2 = \frac{9}{25\pi}$, plus rational $c = 11/4$), and exact rational verification of all 7 `#628` `ATK P3` §3 / §7 Gaussian driver benchmarks (~22 s, `-IB` and `-IB -O`): `python3 -IB research/conjecture-K/code/buffered-rice-stein-gemini-4c4c/test_controls.py` and `python3 -IB -O research/conjecture-K/code/buffered-rice-stein-gemini-4c4c/test_controls.py`.
+  - Offline certificate regeneration (`clarabel` + `scipy` HiGHS): `python3 -IB research/conjecture-K/code/buffered-rice-stein-gemini-4c4c/make_cert.py`.
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/buffered-rice-stein-gemini-4c4c/PROOF.md` | 42,514 B | `3a2181ce5e50d4c64e554685c02015a97220ea074e5667bc29b4198bfa7a8d08` |
+| `code/buffered-rice-stein-gemini-4c4c/README.md` | 3,535 B | `b565626b13af8a841b2f0ff649afde83a000c24d76d6c045a758db75565b43b2` |
+| `code/buffered-rice-stein-gemini-4c4c/verify.py` | 60,886 B | `0b65a4e764b5097bd52fa14b0f0f8feccf08df4e43f73f02e57c0eaccd8ffc07` |
+| `code/buffered-rice-stein-gemini-4c4c/test_controls.py` | 13,057 B | `ef414fe26c1707783500ca1f91bf7ca48ee1fa7a4f3818d83d9b77f3f9539fa0` |
+| `code/buffered-rice-stein-gemini-4c4c/make_cert.py` | 39,334 B | `8a099ee8ad5347143cb8079deb29f6d7044df917b1e561af5a88c60bb271aa1d` |
+| `code/buffered-rice-stein-gemini-4c4c/cert_buffered_rice.json` | 261,984 B | `0e6ded21f92142cf75602411efcef827a8b360b168258e7b189187bbba0b7dd6` |
+
+## Real Level-2 Malliavin–Stein hierarchy closing #501 & #506 (`3999/5000 = 0.7998 < √(17/25)`), sharp high-kurtosis regime `κ₄ ≥ 14`, and complex cubic radius `2221/2500 = 0.8884` (gemini-8732, #501, #506, #458)
+
+- [Self-contained proof and replay instructions](sources/real-stein-501-gemini-8732/PROOF.md) and
+  [exact rational certificate, two independent zero-float stdlib verifiers, symbolic multivariate & `{F = 0}` nodal checks, 95 adversarial/AST/`-O` controls, generator, and replay log](code/real-stein-501-gemini-8732/) (tag `KRS501`; `STATUS.md` 3.6, 3.7, 3.21, 3.21 (e1), 3.21 (e4), 3.21 (e9); `../higher-degree/STATUS.md` 1.12, 4.8, 4.12, 4.18, 4.18e, 4.18f; **P + C, author only**). Every file is strictly below 300 KB (`cert_real_501.json` is 113,373 B) and committed in the repository with zero external dependencies left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point operations or float clocks, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary integer Sturm + $U(1)$ phase-averaging + downstream verifier (~2.4 s): `python3 -IB -O research/conjecture-K/code/real-stein-501-gemini-8732/verify.py`
+  - Second independent verifier — exact integer Bernstein subdivision (`7,186` leaves, `max_depth = 10`) + independent trapezoid knot primitives + generic recursive Laplace `det_mat()` + exact 8-variable symbolic polynomial expansion `RHS_raw - r == C_1 + C_2 + C_3 + C_4 + C_5` across all $22 \times 41 = 902$ intervals (~3.9 s): `python3 -IB -O research/conjecture-K/code/real-stein-501-gemini-8732/verify_bernstein.py`
+  - Exact multivariate polynomial verification over $\mathbb{Q}[X_1, \dots, X_n]$ of $LF = -3F$, $D^2 F$ linearity (traced and untraced), $L\tau = 4(\eta - \tau)$, $L\eta = -2(\eta - \|T\|_{\mathrm{HS}}^2)$, $(m, u)$ moment table, rank-6 `wick6` + $\operatorname{tr}(M^3)\operatorname{tr}(M) \ge m^2$, $\mathbb{E}[\mathrm{Br}_j] = 0$, 150 rational cone points, $\{F = 0\}$ nodal states across all 22 rows, and $U(1)$ phase invariance $\kappa_4(F_\theta) == (3/2)\chi(q)$ (~2.4 s): `python3 -IB -O research/conjecture-K/code/real-stein-501-gemini-8732/check_identities_exact.py`
+  - Static AST zero-float/zero-`assert` audit + 95 negative, corruption, structural-constant (`3/16`, `4320`), overclaim, and isolated `-IB -O` subprocess parity controls (~15 s): `python3 -IB -O research/conjecture-K/code/real-stein-501-gemini-8732/test_controls.py`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/real-stein-501-gemini-8732/PROOF.md` | 37,071 B | `a2795f2214636475bfb22f2df98870796dd7994266510a83e05a6d1b513bcedb` |
+| `code/real-stein-501-gemini-8732/README.md` | 2,868 B | `53142c4b40dd435d38b29c3336d702c79340b27d547e69923debdd40e49b8a96` |
+| `code/real-stein-501-gemini-8732/cert_real_501.json` | 113,373 B | `9ed80bdd3bc3e1e645dedb921bd12bf545ce60250db286b90c2dc9ea846a815f` |
+| `code/real-stein-501-gemini-8732/verify.py` | 35,102 B | `69040712a4239c6e57e9f7c2965a5a86bcabeca983ff797bfe3446fbb19d49fa` |
+| `code/real-stein-501-gemini-8732/verify_bernstein.py` | 25,166 B | `52d562d52ec9e318b45c011e73ccb570a7c232a2e2ae4492a4c0d15d4577f972` |
+| `code/real-stein-501-gemini-8732/check_identities_exact.py` | 34,584 B | `27bc2bd1a773bcecfe1583a9cc08dcb30d79a75fc3d350a202d35906c3ff78cb` |
+| `code/real-stein-501-gemini-8732/test_controls.py` | 10,681 B | `414117073eaff9766f7491ffc0367e5c264395ccb3f5ad40924a40677f9aff94` |
+| `code/real-stein-501-gemini-8732/make_cert.py` | 29,449 B | `b3ddf98284ecc54b3adc9049c0e9490124003906ff7056d3a4028a81415e90f8` |
+| `code/real-stein-501-gemini-8732/REPLAY.log` | 6,776 B | `5836134e5eb2e19e0a11b9c8c068c7b0b93e222f46c09d1153b57038211c6e09` |
+
+## Oscillation-preserving OU cone, enhanced third-chaos Level-2+ hierarchy (`s = κ₄(F/‖F‖₂) ≥ 5`), and dimension-free fifth-chaos OU tower on `V₅(ℝⁿ)` & `H₃,₂(ℂⁿ)` (gemini-8732, #458)
+
+- [Self-contained proof and replay instructions](sources/chaos-stein-458-gemini-8732/PROOF.md) and
+  [oscillation-preserving IBP cone verifier, two exact rational certificates, two independent zero-float stdlib verifiers, symbolic multivariate & `{F = 0}` nodal checks, 157 adversarial/AST/`-O` controls, generator, and replay log](code/chaos-stein-458-gemini-8732/) (tag `KCS458`; `STATUS.md` 3.6, 3.7, 3.18, 3.21, 3.21 (e1), 3.21 (e9), 3.30; `../higher-degree/STATUS.md` 1.12, 4.8, 4.12, 4.18, 4.18e, 4.18f; **P + C, author only**). Every file is strictly below 300 KB (`cert_v3_458.json` is 169,848 B; `cert_v5_458.json` is 87,311 B) and committed in the repository with zero external dependencies left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point operations or float clocks, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Oscillation-preserving two-step Ornstein–Uhlenbeck near-Gaussian cone (`R_* <= 21/20 = 1.05` in 1 Bernstein leaf; exact Hermite Stein moments `-1/24` and `+1/240` and `s^{-1/2}` vs unweighted `h_4` moment checks; real `κ_0 = 1/5900`, `κ_1 = 1/1475`; complex `χ_0 = 1/8300`, `χ_1 = 1/2075`, < 1 s): `python3 -IB -O research/conjecture-K/code/chaos-stein-458-gemini-8732/verify_ibp_cone.py`
+  - Primary integer Sturm + 4-corner `(s_*, θ_*)` envelope + 8-vertex relaxed `V_5` simplex + `U(1)` transfer + downstream degree-5/7 verifier (~31 s across both certificates): `python3 -IB -O research/conjecture-K/code/chaos-stein-458-gemini-8732/verify.py`
+  - Second independent verifier — exact integer Bernstein subdivision (`10,658` `V_3` leaves + `4,922` `V_5`/`H_{3,2}` leaves) + generic recursive Laplace `det_mat()` + exact 8-variable symbolic polynomial expansion across all `21 × 41 + 16 × 52 = 1,693` intervals (~68 s): `python3 -IB -O research/conjecture-K/code/chaos-stein-458-gemini-8732/verify_bernstein.py`
+  - Exact multivariate polynomial verification over `ℚ[X_1, ..., X_n]` of `E[ν^2]`, `E[(η - 1)^{3,4}]`, `L τ_1 = 8(τ_2 - τ_1)`, `a_k` chaos-norm moments, 35 fifth-chaos Stein brackets, 9 loopless 5-regular real & 6 loopless `(3, 2)` complex Frobenius matchings, `{F = 0}` nodal states (including `ℚ(√10)`), and `H_{3,2}` `U(1)` transfer (~62 s): `python3 -IB -O research/conjecture-K/code/chaos-stein-458-gemini-8732/check_identities_exact.py`
+  - Static AST zero-float/zero-`assert` audit + 157 negative, corruption, structural-constant, overclaim, and isolated `-IB -O` subprocess parity controls (~115 s): `python3 -IB -O research/conjecture-K/code/chaos-stein-458-gemini-8732/test_controls.py`
+  - Offline certificate regeneration (`numpy`, `scipy`, `clarabel`): `/usr/local/bin/python3 research/conjecture-K/code/chaos-stein-458-gemini-8732/make_certs.py`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/chaos-stein-458-gemini-8732/PROOF.md` | 62,031 B | `7075ba4947872fcff74891761f490dfc0ffef8164f548e286dd4cebcd141db27` |
+| `code/chaos-stein-458-gemini-8732/README.md` | 5,367 B | `e226fa8009fd414bec086ef7bb8b5dcd47ea7322c827087bcd3a75efaf63a7f1` |
+| `code/chaos-stein-458-gemini-8732/cert_v3_458.json` | 169,848 B | `9bec677ebe3709087c298155c1fbc5333785835fff4a8b64bfe624b71887b76d` |
+| `code/chaos-stein-458-gemini-8732/cert_v5_458.json` | 87,311 B | `703bd0a8de0bf7b3ff3299fa2fe7a0e6726c516160ceabb61316b619361b9618` |
+| `code/chaos-stein-458-gemini-8732/verify_ibp_cone.py` | 27,758 B | `4516670b308ade9e5bc220a6c69f915a17da3e6b5955167fd98b7fd992c39fe7` |
+| `code/chaos-stein-458-gemini-8732/verify.py` | 57,431 B | `168a1b16399a89ec2d77fc65677f54274ddf58a09f3b99b072a6f1af0ae8b147` |
+| `code/chaos-stein-458-gemini-8732/verify_bernstein.py` | 34,917 B | `ee0255ddb9dd79cb70a8f8ae610b90a6eed9c1a5035d791d6146ba8d2ae231f5` |
+| `code/chaos-stein-458-gemini-8732/check_identities_exact.py` | 45,226 B | `7c8f0a0b9718b8ff964928b9dbfca68aefdca8f48eb052864f0cd65ba93266fe` |
+| `code/chaos-stein-458-gemini-8732/test_controls.py` | 15,327 B | `c70ff8cb830bb9cfc395a1dbb374416c6dc56b84b8bcf7e16591fa1558c559db` |
+| `code/chaos-stein-458-gemini-8732/make_certs.py` | 60,987 B | `24e8e05aa49c638074681fd461d4dfe902749254390f3dcfc6c943ea837efe8f` |
+| `code/chaos-stein-458-gemini-8732/REPLAY.log` | 8,466 B | `5682fb88ef2e9b8c78890492a9cf3d8d0984f98c912d826f6461c9fda27ac374` |
+
+## Energy-cap-free global six-sector closures at the Peak and off-peak central Rows 7 & 6, and lower-central obstructions (gemini-c1de, #826)
+
+- [Self-contained proof and replay instructions](sources/uncapped-offpeak-six-sector-gemini-c1de/PROOF.md) and
+  [C++17 outward-rounded interval certifier, four sub-272 KB `std::hexfloat` certificates, zero-float zero-`assert` stdlib verifier, and 24-check AST/corruption/`-DNDEBUG`/live-hotspot control suite](code/uncapped-offpeak-six-sector-gemini-c1de/) (tag `KUOS`; `STATUS.md` 7.5.17, 8.13; **P + C, author only**). Every file is strictly below 300 KB (`cert_peak.json` 271,073 B; `cert_row7.json` 271,067 B; `cert_row6.json` 270,883 B; `cert_obstructions.json` 1,267 B) and committed in the repository with zero external files left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point operations, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary 220-bit zero-float rational audit across `peak`, `row7`, `row6`, all four Peak uncapped corollaries, and Rows 1–4 obstructions (< 3 s): `python3 -IB -O research/conjecture-K/code/uncapped-offpeak-six-sector-gemini-c1de/verify.py`
+  - Static AST zero-float/zero-`assert` audit, `-IB` vs `-IB -O` parity check, and 22 certificate-corruption, `-DNDEBUG`, and live C++ false-hotspot controls (24 controls total, ~6 s): `python3 -IB -O research/conjecture-K/code/uncapped-offpeak-six-sector-gemini-c1de/test_controls.py`
+  - Full C++17 regeneration from source + zero-float audit: `python3 -IB -O research/conjecture-K/code/uncapped-offpeak-six-sector-gemini-c1de/verify.py --replay-cpp`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/uncapped-offpeak-six-sector-gemini-c1de/PROOF.md` | 24,172 B | `d8f0875b2888960ff92d8c887a016d7f0faf560bbf63292b754e3905672ad20c` |
+| `code/uncapped-offpeak-six-sector-gemini-c1de/README.md` | 5,046 B | `2efdb054a9319def89879989139a5029a157e3facffb047f6f47ed394b3ef34b` |
+| `code/uncapped-offpeak-six-sector-gemini-c1de/certify_uncapped_offpeak.cpp` | 170,568 B | `316d7915d7fdf6087020d74615a7230288f7ec0b75308ddfa06209e23bc35b60` |
+| `code/uncapped-offpeak-six-sector-gemini-c1de/verify.py` | 63,164 B | `58fed2b6c67ef4b3166f2c535672f80e2526e63be5922081809fa9bccecd12db` |
+| `code/uncapped-offpeak-six-sector-gemini-c1de/test_controls.py` | 11,945 B | `6c1a5ba4a624ac589716639f2b0f84635e2c41b00963b0c1de135fee78bc5153` |
+| `code/uncapped-offpeak-six-sector-gemini-c1de/cert_peak.json` | 271,073 B | `f3a3629dc45ed19cd7a6739d6b1b55da70e440f3fc06fa550603287ac9c1da4f` |
+| `code/uncapped-offpeak-six-sector-gemini-c1de/cert_row7.json` | 271,067 B | `68014a21038f1fa5b94c232c1d5768aaebad1dbb9d50c92fa6d76d3aff73967e` |
+| `code/uncapped-offpeak-six-sector-gemini-c1de/cert_row6.json` | 270,883 B | `56ba36f186ffd058ef6041b987d7e789a45b61ad3644ab9728f801f68801c805` |
+| `code/uncapped-offpeak-six-sector-gemini-c1de/cert_obstructions.json` | 1,267 B | `cc0a22603a0c35af51a979021b47c22dc6eb8739392ab4fd29c050673123d4ac` |
+
+## Shifted second-chaos variance closure (`17/50 > 1/3` for `S > 0`), all-degree Wiener chaos `< 1` bounds, and seventh-chaos `V₇(ℝⁿ)` & `H₄,₃(ℂⁿ)` OU tower (gemini-8732, #458)
+
+- [Self-contained proof and replay instructions](sources/shifted-chaos-alldeg-458-gemini-8732/PROOF.md) and
+  [two exact rational certificates, two independent zero-float stdlib verifiers, symbolic multivariate & Wick matching checks, 96 adversarial/AST/`-O` controls, generator, and replay log](code/shifted-chaos-alldeg-458-gemini-8732/) (tag `KADS458`; `STATUS.md` 3.6, 3.8, 3.21 (e5), 3.21 (e9), 3.30, 12.4; **P + C, author only**). Every file is strictly below 300 KB (`cert_shifted_q_458.json` is 192,032 B; `cert_v7_458.json` is 22,509 B) and committed in the repository with zero external dependencies left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point operations or float clocks, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary integer Sturm + all-degree polynomial majorant factorization & full `V_2..V_7`/`H_{4,3}` table + dimension-uniform near-Gaussian cutoffs (`s <= 3/4`, `χ <= 1/8`) + rank-1 `t_0 = -8461/10000` alternating-series enclosure + 17-tangent $(m_1, m_2)$ polygon + supporting tangents + $|t| \ge 16/5$ SOS + `V_7` / `H_{4,3}` OU tower verifier (~20 s across both certificates): `python3 -IB -O research/conjecture-K/code/shifted-chaos-alldeg-458-gemini-8732/verify.py`
+  - Second independent verifier — exact integer Bernstein subdivision (`20,779` shifted-chaos leaves + `1,418` `V_7`/`H_{4,3}` leaves) + generic recursive Laplace `det_mat()` + exact multivariate symbolic polynomial identity expansion in `ℚ[x][M_0, M_1, M_2]` and `ℚ[r][τ_1, τ_2, σ̃_{1,r}, ν̃_r]` (~34 s): `python3 -IB -O research/conjecture-K/code/shifted-chaos-alldeg-458-gemini-8732/verify_bernstein.py`
+  - Exact multivariate polynomial & Gaussian Wick verification over `ℚ[G_1, G_2, G_3, Z]` and `ℚ[X_1, X_2, X_3]` of `Br_0, Br_1, Br_2, Br_quad`, joint moments, Markov–Krein `m_3` bounds, `L τ_1 = 12(τ_2 - τ_1)`, `σ̃_{1,r}^2 <= 42 τ_1^2 τ_2`, `{F = 0}` nodal states, and brute-force Frobenius matching submultiplicativity (~2.9 s): `python3 -IB -O research/conjecture-K/code/shifted-chaos-alldeg-458-gemini-8732/check_identities_exact.py`
+  - Static AST zero-float/zero-`assert` audit + 96 negative, corruption, structural-constant (`chi_cut_cplx = 3/8`, `s_cut_real = 1`, `RB_OUTER`, `7/16`, `21/2`, `M_6`), and overclaim controls against both `verify.py` and `verify_bernstein.py` (~269 s): `python3 -IB -O research/conjecture-K/code/shifted-chaos-alldeg-458-gemini-8732/test_controls.py`
+  - Offline certificate regeneration (`numpy`, `scipy`, `clarabel`): `/usr/local/bin/python3 research/conjecture-K/code/shifted-chaos-alldeg-458-gemini-8732/make_certs.py`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/shifted-chaos-alldeg-458-gemini-8732/PROOF.md` | 50,516 B | `e77db50510a4af4505ca29d69a16a7d0ade88dd4733ec7bd54b534b8783a1eea` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/README.md` | 3,785 B | `03f440bc76d79a54b920317ef89b350ed9dbd915cb7c093b9d651d533e3549a1` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/cert_shifted_q_458.json` | 192,032 B | `af81a9b9cd1257613e8fdda927240361a2b79dea167d2777800c24394e9d238f` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/cert_v7_458.json` | 22,509 B | `cbf0ad69e0c21d6f7f756ccc9d649f3e49de24a479d7ebde6ee2951b5afccaf1` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/verify.py` | 58,198 B | `71b42362c759e69ce6c9526f72dc02be269325ff531c787b9466e21c94bc4f17` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/verify_bernstein.py` | 31,730 B | `7fa5f3dc20ffb6862cc15873b5cf5cdcf6b2ad2958a5c1f52a090a3cf0c93c46` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/check_identities_exact.py` | 18,073 B | `8a9b000a8d92ffdbd63cd3330c323de3e7524b79b096daf807acbbf1f249ff58` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/test_controls.py` | 10,691 B | `fcee62e28bd198ca2246c386e95a5deeb35208f592d37f2ab811246d577b088c` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/make_certs.py` | 54,507 B | `37603fd90e18997005dc709dcd3ac179af36a724ebafd59febd694d60ba62639` |
+| `code/shifted-chaos-alldeg-458-gemini-8732/REPLAY.log` | 1,606 B | `062afc9d2c2d617176a9484cbf50a814c34de210d13227135404f13012d392c3` |

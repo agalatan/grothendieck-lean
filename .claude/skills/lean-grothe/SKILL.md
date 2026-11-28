@@ -12,15 +12,18 @@ version plus what the rulebook does not say.
 
 `Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`), without hypotheses:
 
-    1.4020221627 < K_G^ℂ ≤ 1.404556392 < 1/γ† = 1.40457593…
+    1.4020271923 < K_G^ℂ ≤ 1.404550522 < 1/γ† = 1.40457593…
 
-- Lower bound: `14020221627 / 10000000000`, strict. Witness `P₁,₀ − εP₂,₁ + ν(1 − P₁,₀ − P₂,₁)` with
-  (ε, ν) = (191/250, 47/2000); certificate in `Grothe/Lower/`, analysis and node caps in `Grothe/LowerAnalytic/`.
-  The bound is the exact endpoint `sparse_stein_endpoint` rounded strictly downward.
-- Upper bound: `1404556392 / 1000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
+- The strict lower bound is `14020271923 / 10000000000`. Its exact endpoint is `Grothe.Statement.first_chaos_endpoint`.
+  The witness mixes the identity-tail operator with the first-chaos projector at weight 9856587/200000000000.
+  The physical amplitude certificate and finite-matrix transfer are in `Grothe/LowerAnalytic/FirstChaosProfile.lean`.
+  The 38-cell schedule gives the scalar budget `713252927947/1000000000000`.
+- Upper bound: `1404550522 / 1000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
   count: the cell and phase channels in `Grothe/Upper/Rounding/` and `Grothe/Upper/Kernel/` with their certificate
-  `Grothe/Upper/Certificate/`, the angular selector in `Grothe/Upper/Selector/`. `Grothe/Upper/Result.lean` has
-  exactly two theorems: `Grothe.Upper.bound` (the exact value, for every finite matrix) and `constant_le` (rounded up).
+  `Grothe/Upper/Certificate/`, and the bivariate channels in `Grothe/Upper/Bivariate/` (polynomial preprocessors on
+  the same certified maps, generated from `data/upper-bivar/` by `tools/gen_upper_bivar.py`).
+  `Grothe/Upper/Result.lean` has exactly two theorems: `Grothe.Upper.bound` (the exact value, for every finite
+  matrix) and `constant_le` (rounded up).
 - `1/γ†` is Haagerup's proposed value; K is strictly below it. That comparison is proved in the article's own
   package (`haagerup-article/anc`, `Haagerup.constant_lt_inv_gammaDagger`), not in the main target.
 
@@ -49,8 +52,8 @@ statement or from `python3 scripts/check_constants.py --print`, never from memor
 | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` | the theorems |
 | `Grothe/Lower/` | lower certificate: exact rational checker, rows, Stein cuts, mass row, envelope, transfer to matrices |
 | `Grothe/LowerAnalytic/` | Gaussian analysis for the lower bound; the node caps (`Cap*.lean`, `CapRowKK`, `CapPieces/`, `CapNodes`) |
-| `Grothe/Upper/Selector/` | the angular selector, the mixed head and transfer of the mixture |
-| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (the channels' library), `Certificate/` (their certificate), `Selector/`, `Result.lean` |
+| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (the channels' library), `Certificate/` (their certificate), `Bivariate/` (the bivariate channels and the transfer of the mixture), `Result.lean` |
+| `Grothe/Upper/Selector/` | the angular selector: an earlier, weaker mixture; not used by `main_bounds` |
 | `GrotheCapsKernel/` | the Mathlib-free checker program of the node caps, a precompiled library |
 | `Grothe.lean`, `GrotheCapsKernel.lean` | generated roots (`python3 tools/gen_root_imports.py`); never edit by hand |
 | `data/` | inputs of generated modules; `data/axioms/` the lists the axiom check reads |
@@ -70,9 +73,12 @@ statement or from `python3 scripts/check_constants.py --print`, never from memor
 - The upper bound alone builds locally: `lake build Grothe.Upper.Result`, then
   `lake env lean scratch/UpperAxioms.lean | python3 scripts/check_axioms.py --upper`.
 - Where: `ssh yo` (8 vCPUs) if its load is at most 4, else `ssh big` or `ssh mega` if one exists and its CI runner is
-  offline or the managing agent announced an interval (at most 8 cores, pinned inside the upper half of the cores; the other half stays free for heavy CI:
-  AGENTS.md §12), else the laptop; in your own folder `~/<id>-<topic>` with
-  `~/grothe-caps/.lake/packages` symlinked. One heavy job at a time on the laptop, across all agents.
+  offline or the managing agent announced an interval (runner offline: at most half of the idle cores and of the
+  available memory when you start; runner online: 8 cores in an atomically reserved `~/research-slots/<slot>` in the
+  upper half via `scripts/run_research_slot.sh`, with 48 GiB per slot on mega and 16/16/15 GiB on big,
+  aggregate research memory below half the RAM, Lean forbidden: AGENTS.md §12), else the laptop; in your own folder
+  `~/<id>-<topic>` with `~/grothe-caps/.lake/packages` symlinked. Check `scripts/droplet_status.sh` first. One heavy
+  job at a time on the laptop, across all agents.
 - Long jobs run in their own process group (`set -m; nohup … & echo $! > job.pid`); stop with
   `kill -- -"$(cat job.pid)"`. Never `pkill -f`, never `killall`, never wait with `pgrep -f`.
 - `export PATH="$HOME/.elan/bin:$PATH"`. Quick experiment: `lake env lean scratch/File.lean`.

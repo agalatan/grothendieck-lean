@@ -30,21 +30,22 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4020221627\;<\;\KG\;\le\;1.404556392$\\[6pt]
+\Large $1.4020271923\;<\;\KG\;\le\;1.404550522$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact transported Stein lower endpoint is rounded down to $14020221627/10000000000$.
-The seven Gaussian rounding channels give the upper bound rounded up to $1404556392/1000000000$.\vspace{4pt}
+The exact first-chaos-retuned lower endpoint is rounded down to $14020271923/10000000000$.
+The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $1404550522/1000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
 
-The upper certificate adds a Gaussian angular selector to three smoothed cell channels, one phase channel and
-two reflected tiger channels. The six original channels retain their certified interval heads and Hardy tails.
-At angle $17/100$ with preprocessor $23/25-(2/25)X$, Lean computes the selector's signed head and a bound
-on its full absolute coefficient error. The weighted sum is formed before taking absolute values.
+The upper certificate combines the cell and phase channels of \path{Grothe/Upper/Certificate/} with five additional
+preprocessors on the already-certified smoothed cell, phase and reflected tiger maps (\path{Grothe/Upper/Bivariate/}),
+including bivariate second-coordinate polynomials $Q(X)$ of degree up to $17$ in $X=t^2$ with $Q(0)=0$. Every new disk positivity check,
+Hardy circle budget and rational tail comparison reduces in Lean's kernel; the weighted interval head is formed
+before taking absolute values.
 The theorem \lean{Grothe.Upper.bound} gives
-$V(A)\le[10^{27}/711968565817136711740669035]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4045563919697\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.404556392$.
+$V(A)\le[10^{30}/711971541341811014386385764712]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4045505219427\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.404550522$.
 
 The comparison of the infimum with the reciprocal phase integral is proved in the article's own Lean package
 (\path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
@@ -52,7 +53,7 @@ The comparison of the infimum with the reciprocal phase integral is proved in th
 \begin{abstract}
 Grothendieck's inequality bounds how much a semidefinite (vector) relaxation of a bilinear optimisation problem can exceed the
 true optimum. The best constant in the complex case, $\KG$, has been known since 1987 to lie roughly in $[1.338,1.405]$; its
-first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0025346452$, and verify
+first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0025266412$, and verify
 the arguments in Lean. This note explains the problem, the two constructions, exactly what the computer checks, the new inequalities and
 obstructions found along the way, and why the remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear (cubic and
 higher) structure of bounded functions of Gaussian vectors.
@@ -93,13 +94,13 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020221627}$ & $\mathbf{1.404556392}$\\\bottomrule
+Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020271923}$ & $\mathbf{1.404550522}$\\\bottomrule
 \end{tabular}
 \end{center}
-The upper bound is $1404556392/1000000000$ (the seven-channel transfer factor $1/(c-\delta)$ rounded up).
+The upper bound is $1404550522/1000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
 For Haagerup's phase integral
 $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt$,
-an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.404556392<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
+an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.404550522<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
 $1/\gamma^\dagger$, the value that Haagerup proposed for $\KG$ in 1987 (proved in the article's own Lean package,
 \path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
 For the real constant the corresponding
@@ -121,8 +122,11 @@ The six original channels, their data and their checker are in
 and the two reflected channels feed interval coefficients. The phase channel
 uses its analytic Hermite coefficients. The finite check takes absolute values
 after mixing the signed coefficients. Each infinite tail is controlled by a
-mean on its own circle. The seventh channel, in \path{Grothe/Upper/Selector/}, adds a Gaussian angular selector.
-A finite Fourier sum and the scalar phase expansion give its signed head and its full Wiener allowance.
+mean on its own circle. The certificate of the bound, in \path{Grothe/Upper/Bivariate/}, adds five preprocessors
+to these six channels, acting on the same three certified maps: one reflected tiger channel at a steeper scale,
+one odd phase polynomial of degree 81 (evaluated through index 800), and three smoothed cell channels whose second coordinate is a
+polynomial $t\,Q(t^2)$ with $Q(0)=0$, where $Q$ has degree at most $17$ (so $t\,Q(t^2)$ has degree up to $35$ in $t$). For these three cell channels, the smoothed second-coordinate covariance
+keeps these preprocessors strictly contractive on their Hardy circles, so their tails are again controlled by circle means.
 The advertised rational bound follows from the reciprocal
 gap in the transfer theorem. The production theorem applies to every finite
 complex matrix and uses the scalar and vector optima in \path{Grothe/Statement.lean}.
@@ -134,35 +138,33 @@ quadrature of its energy table, was removed from the Lean libraries because the 
 it last existed at commit \texttt{460c76731}.
 
 \subsection{Lower bounds: Hermite projection games}
-A lower bound needs an operator $T$ whose \emph{vector} value is close to $1$ while its \emph{scalar} value is small. We use
+Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$ respectively. The witness is
 \[
- T=P_{1,0}-e\,P_{2,1}+\nu\,(\mathrm{Id}-P_{1,0}-P_{2,1}),\qquad (e,\nu)=\bigl(\tfrac{191}{250},\tfrac{47}{2000}\bigr),
+ T=(1-w)T_0+wP_1,\quad T_0=P_1-eP_3+\nu(I-P_1-P_3),
 \]
-the projection onto linear functions minus a multiple of the projection onto the cubic chaos, plus a small multiple of
-the identity on all the other chaoses (an \emph{identity tail}).
-\begin{itemize}
-\item \emph{Vector value.} With $u_\ell=z_\ell/\|z\|$, $\sum_\ell\langle u_\ell,Tu_\ell\rangle\ge1-(1+e)/(n+1)\to1$.
-\item \emph{Scalar value.} For all $|f|,|g|\le1$, $|\langle f,Tg\rangle|\le B=(1-\nu)\hat B+\nu$, with
- $\hat B=8829435313/12500000000$.
-\end{itemize}
-The finite-partition transfer gives $\KG\ge 1/B=25000000000000/17831387166289$.
+where $(e,\nu)=(191/250,47/2000)$ and $w=9856587/200000000000$.
+For $u_\ell=z_\ell/\|z\|$, the real vector payoff of $T$ is at least $1-2/(n+1)$ and tends to one.
+On unimodular scalar functions the absolute payoff is at most $B=713252927947/10^{12}$.
+The finite-partition transfer gives $\KG\ge1/B=1000000000000/713252927947$.
 The lower half of \lean{main\_bounds} rounds this exact value strictly down.
 The two central rows use the same circular cubic, fourth excess and residual scale.
 Dilating eleven plain Stein polynomials to four target scales gives fourteen new
 bounds on their expectations. Within each of nineteen common shape intervals, Lean
-checks nine mixture prices on the closed intersections of the two scale chords, globally and up to scale $21/100$.
+checks the forty-three mixture weights on the closed intersections of the scale chords, globally and up to scale $21/100$.
+The Gaussian shift bound on the remote fibre energy supplies 55 additional prices on thirteen restricted scales.
 The Schur complement has curvature $-g''/2\ge2019911/10^{10}$, giving a quadratic saving at
 intermediate weights. A second pair combines two quadratic majorants with its shared Gaussian gate.
-The ordinary rows 13 and 14 interpolate across their crossover on amplitude cell 34.
-The 38 amplitude intervals then cover the full range of the witness.
+On the portion of cell 34 below $t=0.886151109950$, the ordinary rows 13 and 14 interpolate.
+At and above the switch, a signed visible-cubic bound controls the same payoff. The combined estimates cover all 38 original amplitude intervals.
 
 The scalar cap is the hard part. For unimodular $f,g$ write $h=\tfrac12(f+g)$, $k=\tfrac12(f-g)$ and $t=\|P_{1,0}h\|$.
 The tail acts pointwise, $\Re\langle f,g\rangle=1-2\|k\|^2$, so in the \emph{hat units} $\hat\epsilon=(e+\nu)/(1-\nu)=25/31$
-and $\hat\nu=\nu/(1-\nu)=47/1953$ one has $\Re\langle f,Tg\rangle=(1-\nu)\hat V+\nu$ with
+and $\hat\nu=\nu/(1-\nu)=47/1953$ one has $\Re\langle f,T_0g\rangle=(1-\nu)\hat V+\nu$ with
 \[
  \hat V=t^2-\hat\epsilon\|P_{2,1}h\|^2-\|P_{1,0}k\|^2+\hat\epsilon\|P_{2,1}k\|^2-2\hat\nu\|k\|^2,
 \]
-and it suffices to show $\hat V\le\hat B$.
+The physical payoff of $T$ is at most
+$(1-w)(1-\nu)\hat V+wt^2+(1-w)\nu$.
 Only the term $\hat\epsilon\|P_{2,1}k\|^2$ is positive: we must show that a \emph{bounded} function cannot have too large a
 cubic part without paying elsewhere. After a rotation $P_{1,0}h=t\,z_1$, the cubic part of $k$ splits into pieces that
 involve $z_1$ (\emph{visible} sectors) and a \emph{remote} residual $q\in H_{2,1}$ in the other coordinates. The proof then
@@ -193,7 +195,7 @@ has four layers.
  $(\ell,\beta,C)=(\lambda m,0,\lambda+S+\lambda m^2)$ are rows. At each witness scale $\tau$, the majorant bounds the sum of the separate spectral cut and
  the potential. Lean checks this on the quadratic and affine branches of $\varphi_c(\tau v/\delta)$ in $v=\sqrt U$, with $\delta=3/4$. Convexity gives the bounds
  between witness scales. The kernel checks these polynomial inequalities and the cover of $0\le x\le31/4$.
- The amplitude cover has 38 base intervals. In the active intervals the mixing weight is
+ The amplitude cover has 38 base intervals and 57 segments. Sixteen segments in cells 20--26 use new endpoint shares. Within a segment the row mixture is
  a clipped affine function of $t$. The discount is bounded below by the chord between its
  endpoint weights. Subtracting it leaves a quadratic in the segment parameter, whose
  maximum is checked at the endpoints and at an interior vertex when one is present.
@@ -207,12 +209,12 @@ has four layers.
  argument: a cover of the parameter space by pieces cut out by one to three linear constraints, up to two symmetries of
  the potential, with one S-lemma certificate per piece.
 \end{enumerate}
-\lean{SparseStein.profile} combines the rows and the mass bound for $0\le t\le9/10$.
+\lean{FirstChaosProfile.phase\_budget} combines the mass bound and the row estimates for $0\le t\le9/10$.
+On each closed segment, it maximizes the weighted sum of the row quadratic and the additional $t^2$ term.
 The cubic first-moment inequality bounds the residual scale $\tau$ by $93/100$.
 Rows $0.835$ and $0.845$ share that scale, their fourth excess and the Gaussian gate.
-The resulting cap passes through \lean{witnessCap\_of\_circular\_profile} to the matrix transfer
-\lean{SparseStein.lower\_of\_nodeCaps}. The certified node caps \lean{tailNodeCaps\_cert}
-then give $25000000000000/17831387166289\le\KG$ independently of Conjecture~K.
+The certified node caps \lean{tailNodeCaps\_cert} and the mixed transfer give
+$1000000000000/713252927947\le\KG$ independently of Conjecture~K.
 
 \subsection{The primal/dual viewpoint}
 For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel
@@ -256,22 +258,22 @@ class, at every odd amplitude and sharing. These are separate subclasses;
 odd sectors over A/B cores remain open. Neither result is a premise of the Lean endpoint.
 
 \section{What exactly the computer checks}\label{sec:trust}
-The six-channel proof checks the Hardy-space disk and circle-mean contours of five channels
-(\lean{TaylorHardySound.lean}) and the rational tail comparisons directly in
-Lean's kernel. \lean{native\_decide} is used for the two bounded cell-map
+For the six channels of the upper proof, Lean's kernel checks the Hardy-space disk and circle-mean contours of five
+of them (\lean{TaylorHardySound.lean}) and the rational tail comparisons directly. \lean{native\_decide} is used for the two bounded cell-map
 norm witnesses and their overlap tables, for the weighted head with the six
 lower bounds of the linear coefficients, and for the contour of the first channel
 (\path{Grothe/Upper/Certificate/}). Their soundness is proved in Lean.
-The seven-channel proof adds one \lean{native\_decide} comparison for the mixed head and selector allowance.
+The five preprocessors of \path{Grothe/Upper/Bivariate/} have all their disk and circle-mean contours and tail bounds
+checked in the kernel; they add one \lean{native\_decide} comparison, for the mixed head and the linear floors.
 The physical meaning and the error budget of each integer are proved in the kernel.
-The report of the upper proof alone, selector included, is in \path{scratch/UpperAxioms.lean}.
+The report of the upper proof alone is in \path{scratch/UpperAxioms.lean}.
 The discussion below records the lower certificates.
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}\toprule
 \textbf{Proved in Lean, checked by the kernel} & \textbf{Finite computations (\lean{native\_decide})}\\\midrule
-\multicolumn{2}{@{}p{0.96\textwidth}@{}}{\raggedright\emph{Lower bound.}\newline\lean{main\_bounds}, first part: the lower bound for $\KG$, hence for every Grothendieck bound, without hypotheses. The intermediate theorem \lean{SparseStein.lower\_of\_nodeCaps} ($K\ge1/((1-\nu)\hat B+\nu)$ for every Grothendieck bound $K$) keeps the node caps \lean{TailNodeCaps (nuHat (47/2000))} as a hypothesis, which \lean{tailNodeCaps\_cert} discharges.}\\[2pt]
-the witness $T$ with its identity tail on $L^2$ of the Gaussian measure and its vector value; the transfer to matrices;
-the polarisation identity in hat units; the per-row Gaussian reduction of $\langle f,Tg\rangle$ for every unimodular pair
+\multicolumn{2}{@{}p{0.96\textwidth}@{}}{\raggedright\emph{Lower bound.}\newline\lean{main\_bounds}, first part: the lower bound for $\KG$, hence for every Grothendieck bound, without hypotheses. The amplitude theorem \lean{FirstChaosProfile.phase\_budget} and \lean{tailNodeCaps\_cert} give the scalar cap of the retuned witness. The vector test and \lean{transferInputs\_of\_witnessCap} give finite-matrix transfer inputs.}\\[2pt]
+the retuned identity-tail witness on Gaussian $L^2$ and its vector value; the transfer to matrices;
+the polarisation identity in hat units; the per-row Gaussian reduction of $\langle f,T_0g\rangle$ for every unimodular pair
 (frames, fibre decomposition, Parseval, gates); the three facts of the mass row; all moment, Stein, spectral and
 contraction-Gram inequalities for every circular cubic, including the sixth-cumulant Wick identity; the soundness of the
 row checkers (Stein and spectral nodes), the envelope mixture argument and the kernel check of its intervals;
@@ -605,8 +607,8 @@ a bound below the earlier threshold $1.404599395362$, by the single-channel proo
 \item Run a complex primal/dual search, alternating linear programs over games of degree $\le D$ and pools of roundings, to
  locate $\KG$ to about $10^{-4}$ using higher-degree games. A first search
  (\path{research/higher-degree/}, [N]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
- degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.404556392$. No rounding built from the binding responses
- beats Haagerup's $\gamma_H$ within that family. The independent seven-channel comparison is stated above.
+ degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.404550522$. No rounding built from the binding responses
+ beats Haagerup's $\gamma_H$ within that family. The independent multi-channel comparison is stated above.
 \item Prove the sharp first-moment bound $\E|q|\le\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials. It is natural, it
  appears to be open, and it is the largest single lever on the law side. The best proved constant is $0.93$; a constant
  $0.916$ would already remove the cap that the first moment puts on the cubic weight of a degree-5 game (item~2).

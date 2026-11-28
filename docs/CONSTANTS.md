@@ -8,20 +8,20 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4020221627 < K \le 1.404556392 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4020271923 < K \le 1.404550522 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.4020221627` | `14020221627 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
-| upper bound (weak, $\le$) | `1.404556392` | `1404556392 / 1000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
+| lower bound (strict) | `1.4020271923` | `14020271923 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| upper bound (weak, $\le$) | `1.404550522` | `1404550522 / 1000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
 `main_bounds` reads
 
 ```lean
 theorem main_bounds :
-    (14020221627 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
-      complexGrothendieckConstant ≤ 1404556392 / 1000000000
+    (14020271923 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+      complexGrothendieckConstant ≤ 1404550522 / 1000000000
 ```
 
 It has no hypotheses. Its axioms are Lean's three standard ones and `native_decide` facts that are all among those
@@ -32,8 +32,8 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | the fraction `SparseEnvelope.endpoint` [below](#behind-the-lower-bound) | $1.402022162766089736\ldots$ | `Grothe.Statement.sparse_stein_endpoint` | strictly downward (`SparseEnvelope.rounded_lt`) |
-| upper bound ($K \le$) | $10^{27}/711968565817136711740669035$ | $1.404556391969756991\ldots$ | `Grothe.Upper.bound` | up to nine decimals (`Grothe.Upper.constant_le`) |
+| lower endpoint ($\le K$) | `1000000000000 / 713252927947` | $1.402027192343061003\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
+| upper bound ($K \le$) | $10^{30}/711971541341811014386385764712$ | $1.404550521942715068\ldots$ | `Grothe.Upper.bound` | up to nine decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
 $\lvert\sum a_{ij}\overline{\varepsilon_i}\delta_j\rvert$ over unimodular scalars and $V(A)$ the supremum of
@@ -41,8 +41,8 @@ $\lvert\sum a_{ij}\langle x_i,y_j\rangle\rvert$ over unit vectors of a complex H
 (`scalarOpt`, `vectorOpt` in `Grothe/Statement.lean`). A number $K$ is a *Grothendieck bound* (`IsBound K`) if
 $V(A)\le K\,C(A)$ for every $A$, and $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds.
 
-- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 27 / 711968565817136711740669035)`. For every finite
-  complex matrix, $V(A)\le [10^{27}/711968565817136711740669035]\,C(A)$.
+- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 711971541341811014386385764712)`. For every finite
+  complex matrix, $V(A)\le [10^{30}/711971541341811014386385764712]\,C(A)$.
 - Lower bound: every Grothendieck bound is at least the lower endpoint; for every $K$ below the endpoint some
   matrix has $V(A) > K\,C(A)$.
 
@@ -52,30 +52,33 @@ $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt = 0.711958659\ld
 is the value Haagerup proposed for $K$ in 1987. The comparison $K < 1/\gamma^\dagger$ is proved in the article's package [`haagerup-article/anc`](../haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` (from
 its own bound and $0.711958633 < \gamma^\dagger < 0.711958683$); the main target does not define $\gamma^\dagger$.
 
-The upper bound is below Haagerup's value by about $1.95\cdot10^{-5}$. Haagerup's own 1987 theorem is the weaker
+The upper bound is below Haagerup's value by about $2.54\cdot10^{-5}$. Haagerup's own 1987 theorem is the weaker
 bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
 
-The witness is $T = P_{1,0} - \varepsilon P_{2,1} + \nu(1 - P_{1,0} - P_{2,1})$. Lean bounds
-$\lvert\langle f, Tg\rangle\rvert$ for unimodular $f$, $g$ by $B = (1-\nu)\hat B + \nu$, and the transfer to matrices
-gives $K \ge 1/B$ (`Grothe.Statement.sparse_stein_endpoint`).
+Let $T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$. The witness is
+$T=(1-w)T_0+wP_{1,0}$. Its vector payoff tends to one, so its scalar cap $B$ gives $K\ge 1/B$.
+[Payoff and transfer](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Exact endpoint](../Grothe/Lower/Cert/FirstChaos.lean).
 
 | Quantity | Exact value | Role |
 |---|---|---|
-| $\varepsilon,\nu$ | $191/250,\ 47/2000$ | cubic coefficient and identity-tail weight |
-| $\hat\varepsilon,\hat\nu$ | $25/31,\ 47/1953$ | normalized coefficients of the rows |
-| $\hat B$ | $8829435313/12500000000$ | scalar cap from the transported Stein cuts, the two pairs of Gaussian gates and the curvature of the central Schur complement |
-| $B=(1-\nu)\hat B+\nu$ | $17831387166289/25000000000000$ | witness scalar cap |
-| $1/B$ | `25000000000000 / 17831387166289` | exact lower endpoint, $1.4020221627660897369\ldots$ |
+| $w$ | $9856587/200000000000$ | weight on the first-chaos projector |
+| $\hat\varepsilon,\hat\nu$ | $25/31,\ 47/1953$ | normalized coefficients of the original identity-tail rows |
+| $B$ | `713252927947 / 1000000000000` | physical scalar cap |
+| $1/B$ | `1000000000000 / 713252927947` | exact lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
+
+For $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_{1,0}h\|$, the first-chaos payoff is $t^2-\|P_{1,0}k\|^2$.
+The certificate bounds the sum of the original normalized row payoff and the $t^2$ term with their retuned coefficients.
+At this weight the maximum is in cell 34 at $t=17723022199/20000000000$, where the high-amplitude estimate takes over. The predecessor row shares exceed the new cap at the new weight. [Current and predecessor replays](../research/identity-tail/PRICED_RICE.md).
 
 In the central rows (0.835 and 0.845), a single circular cubic supplies the fourth excess and the residual scale.
 Dilating eleven plain Stein polynomials gives fourteen additional bounds for the row expectations. Lean checks
-the two expectations on each common shape interval at nine mixture weights, both globally and on scales
-up to 0.21. The Schur curvature floor $2019911/10^{10}$ and the small-scale prices yield a quadratic
+the two expectations on each common shape interval at forty-three mixture weights, globally and on scales
+up to 0.21. The Gaussian shift inequality for the physical response certifies 55 further prices on 13 restricted scales. The Schur curvature floor $2019911/10^{10}$ and the small-scale prices yield a quadratic
 discount between the weights. Rows 0.82 and 0.83 use quadratic bounds for their potentials and their
 joint gate. The existing scalar rows 13 and 14 interpolate on the amplitude interval containing their crossover.
-Taking the maximum on the 38-cell amplitude cover gives $\hat B$. [Exact endpoint](../Grothe/Lower/Cert/SparseEnvelope.lean) · [Proof and replay](../research/identity-tail/CURVED_SCHUR.md).
+On each closed segment the checker bounds the weighted sum of the row estimate and the $t^2$ term. The signed visible-cubic estimate covers the remaining high-amplitude region. Taking the maximum of these two estimates gives $B$. [Physical Rice price](../research/identity-tail/PRICED_RICE.md) · [Mixed amplitude profile](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Original row estimates](../research/identity-tail/CURVED_SCHUR.md).
 
 The mass row uses $\lambda=1/2$, $c=2\hat\nu+\lambda=2141/3906$ and $\delta=3/4$.
 At witness scale $\tau$, its potential $\varphi_c(\tau v/\delta)$ changes from quadratic to affine
@@ -83,21 +86,18 @@ at $v=c\delta/(\hat\varepsilon\tau)$. Lean checks both branches in the kernel. [
 
 ## Behind the upper bound
 
-The certificate mixes six established Gaussian rounding channels with an angular selector. The original channels are three smoothed cell roundings, one phase rounding, and two reflected tiger roundings. Their certified heads contain 321 terms for the phase channel and 251 for each of the three smoothed cell channels and the two reflected tiger channels. Their individual Hardy tail caps carry over from `Grothe/Upper/Certificate/`.
-
-The seventh channel uses angle parameter `17/100` and polynomial `23/25 − (2/25)X`. Lean computes its first 251 signed coefficients at denominator `2^89` from 1,856 scalar phase grades, 72 folded frequencies, 240 radial terms and 296 binomial coefficients. Its full Wiener error pays for every omitted coefficient, rounding step and tail. Taking absolute values after mixing all seven heads preserves signed cancellation.
+The certificate mixes the established Gaussian rounding channels of `Grothe/Upper/Certificate/` with five additional preprocessors on the same three certified maps (`Grothe/Upper/Bivariate/`): three smoothed cell channels (`tcellRows`, 251 head terms each, with bivariate second-coordinate polynomials `Q(X)` of degree up to `17` in `X = t^2` and `Q(0) = 0`), one phase channel (`phaseMuList 801`, 801 head terms), and one reflected tiger channel (`tigMuList`, 251 head terms). Seven of the eleven slots carry positive weight. Taking absolute values after mixing all heads preserves signed cancellation, and every new disk positivity check, Hardy circle budget, and rational tail comparison reduces in Lean's kernel (`TaylorHardy`).
 
 | quantity | exact value | Lean declaration |
 |---|---|---|
-| target slope | `1` | `NumericWitness.center` |
-| weighted head deviation | at most `288031377559546 / 10^15` | `NumericWitness.head_ok` |
-| seventh column's full Wiener allowance | at most `162464451464 / 10^15` | `NumericWitness.selector_budget_ok` |
-| weighted sum of the six tail caps and the selector allowance | `56623317288259330965 / 10^27` | weighted error in `NumericWitness.residual` |
-| total residual | `288031434182863288259330965 / 10^27` | `NumericWitness.residual_eq` |
-| transfer factor | `10^27 / 711968565817136711740669035` | `Grothe.Upper.Selector.isBound`, `Grothe.Upper.bound` |
-| bound rounded upward | `1404556392 / 1000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
+| target slope | `1` | `Bivariate.center` |
+| weighted head deviation | at most `288028401556608 / 10^15` | `Bivariate.head_ok` |
+| weighted sum of the tail caps | `57101580985613614235288 / 10^30` | weighted error in `Bivariate.residual` |
+| total residual | `288028458658188985613614235288 / 10^30` | `Bivariate.residual_eq` |
+| transfer factor | `10^30 / 711971541341811014386385764712` | `Grothe.Upper.Bivariate.isBound`, `Grothe.Upper.bound` |
+| bound rounded upward | `1404550522 / 1000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
 
-The analytic realization, integer algorithms and full-error theorem use Lean's kernel. The additional native comparison evaluates the seven weighted heads and the selector allowance from their definitions. [Physical column](../Grothe/Upper/Selector/PhysicalColumn.lean) · [Finite comparison](../Grothe/Upper/Selector/NumericWitness.lean) · [Transfer theorem](../Grothe/Upper/Selector/MixedPhysical.lean).
+The analytic realization, kernel-checked Taylor-model contour budgets, and variable-cutoff transfer use Lean's kernel. One native comparison (`Grothe.Upper.Bivariate.budgets_ok`) evaluates the weighted interval head and the five linear floors from their definitions. [Parameters](../Grothe/Upper/Bivariate/Parameters.lean) · [Contour checks](../Grothe/Upper/Bivariate/ContourChecks.lean) · [Head comparison](../Grothe/Upper/Bivariate/Head.lean) · [Transfer theorem](../Grothe/Upper/Bivariate/Bound.lean).
 
 ## Other numbers you will meet
 
@@ -105,6 +105,11 @@ None of these is the current bound.
 
 | number | what it is | where |
 |---|---|---|
+| `1.404554025` | an earlier upper bound of this repository: the initial twelve-preprocessor bivariate certificate (#856), $10^{27}/711969765819834623238463058 = 1.4045540246340\ldots$ rounded up to nine decimals | git history |
+| `1.404556392` | an earlier upper bound of this repository: the angular-selector mixture, $10^{27}/711968565817136711740669035 = 1.4045563919697\ldots$ rounded up to nine decimals | `Grothe.Upper.Selector.isBound` (`Grothe/Upper/Selector/Bound.lean`) |
+| `1.4020253021` | an earlier lower bound: the first-chaos retuning at weight $391473741/6250000000000$, $1/B = 500000000000/356626944773$, before the retuned row shares of #906 | git history |
+| `1.4020238808` | an earlier lower bound: the first-chaos retuning before it used both physical prices (#886) | git history |
+| `1.4020221627` | an earlier lower bound of this repository: the identity-tail witness with transported Stein cuts and the amplitude envelope, $1/B = 25000000000000/17831387166289$ | `Grothe.Lower.SparseEnvelope.endpoint_eq` |
 | `1.4020110501` | earlier endpoint of the identity-tail witness with the original two Stein chord tables and their common gate, $1/B=4000000000000/2853044560237$ | [original profile and replay](../research/identity-tail/COUPLED_STEIN.md) |
 | `1.4019156097` | an earlier lower bound of this repository: the sharp envelope of the scalar rows with the common Gaussian gate of rows `0.835` and `0.845` (gain $243/10^8$, $1/B = 1.401915609708473171\ldots$) | [archived Lean certificate](https://github.com/agalatan/grothendieck-lean/blob/8c08cc4285123b688dbc5f6a796c0fe78a0509b1/Grothe/Lower/Cert/SharedGate.lean) |
 | `1.40191478` | an earlier lower bound of this repository: the shared gate with its first parameters (gain $2/10^6$) | git history |

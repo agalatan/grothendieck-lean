@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.4020221627 < K_G^{\mathbb C} \le 1.404556392 < 1/\gamma^\dagger = 1.40457593\ldots
+1.4020271923 < K_G^{\mathbb C} \le 1.404550522 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -15,8 +15,8 @@ value.
 
 | | value | exact form in Lean | theorem |
 |---|---|---|---|
-| lower bound | $1.4020221627 < K_G^{\mathbb C}$ | `14020221627 / 10000000000` | `Grothe.Statement.main_bounds` (first part) |
-| upper bound | $K_G^{\mathbb C} \le 1.404556392$ | `1404556392 / 1000000000` | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
+| lower bound | $1.4020271923 < K_G^{\mathbb C}$ | `14020271923 / 10000000000` | `Grothe.Statement.main_bounds` (first part) |
+| upper bound | $K_G^{\mathbb C} \le 1.404550522$ | `1404550522 / 1000000000` | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | `1 / gammaDagger` | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
 The two bounds are 0.00253 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Nov 2026 | **this repository (Lean theorem)** | $\mathbf{1.4020221627 < K}$ | $\mathbf{K\le 1.404556392}$ |
+| Oct–Nov 2026 | **this repository (Lean theorem)** | $\mathbf{1.4020271923 < K}$ | $\mathbf{K\le 1.404550522}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -49,7 +49,7 @@ where $1/\gamma^\dagger$ is the value that Haagerup proposed in 1987.
 - **The Lean proof.** The article's ancillary folder [`haagerup-article/anc/`](haagerup-article/anc) is a
   Lean package of its own that proves the article's bound without hypotheses. The article is frozen: it states
   its own bound and is not updated when the bounds of this repository change. The upper bound of `main_bounds`
-  adds a seventh Gaussian angular selector to the six channels
+  adds five bivariate smoothed-cell, phase and reflected-tiger channels to the six channels
   ([the upper bound](#the-upper-bound)).
   [Build instructions and trust](haagerup-article/anc/README.md) · [The article's exact bound](docs/CONSTANTS.md#other-numbers-you-will-meet).
 - **How it was found.** The construction was found by numerical optimisation with the assistance of AI systems,
@@ -91,34 +91,31 @@ definitions, so reading it is enough to know what the theorems say:
 - `Grothe.Statement.main_bounds`: the two bounds of the table above, as the rationals given there. Since
   $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds, the first part says that every $K$ with `IsBound K`
   is above the lower bound.
-- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 27 / 711968565817136711740669035)`: for every finite complex matrix
-  $A$, $V(A) \le 1.4045563919697\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
-  `Grothe.Upper.constant_le` restates it, rounded up to nine decimals, as $K_G^{\mathbb C} \le 1.404556392$.
+- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 711971541341811014386385764712)`: for every finite complex matrix
+  $A$, $V(A) \le 1.4045505219427\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
+  `Grothe.Upper.constant_le` restates it, rounded up to nine decimals, as $K_G^{\mathbb C} \le 1.404550522$.
 - $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
   this target.
-- `Grothe.Statement.sparse_stein_endpoint`: $K_G^{\mathbb C}$ is at least an exact rational, the reciprocal of the
+- `Grothe.Statement.first_chaos_endpoint`: $K_G^{\mathbb C}$ is at least an exact rational, the reciprocal of the
   bound $B$ below; the lower bound of `main_bounds` is this rational rounded strictly downward.
 
 [Statement](Grothe/Statement.lean) · [Upper bound](Grothe/Upper/Result.lean) · [Both bounds](Grothe/MainResult.lean).
 
 ### The lower bound
 
-The witness is the operator $T = P_{1,0} - \tfrac{191}{250} P_{2,1} + \tfrac{47}{2000}(1 - P_{1,0} - P_{2,1})$ on
-$L^2$ of the standard Gaussian measure of $\mathbb{C}^n$, where $P_{1,0}$ and $P_{2,1}$ are the orthogonal
-projections onto the linear functions of $z$ and onto the cubic Wick chaos of bidegree $(2,1)$, and the last term is
-an identity tail on the complement of the two chaoses (`witness`,
-[`Grothe/LowerAnalytic/Witness.lean`](Grothe/LowerAnalytic/Witness.lean)). The proof shows that
-$\lvert \langle f, Tg \rangle \rvert \le B = (1-\nu)\,\hat B + \nu$ for all unimodular $f$, $g$ and all $n \ge 2$, with
-$\nu = 47/2000$ and an exact rational $\hat B$ (`SparseEnvelope.cap`); $1/B$ is the exact endpoint
-(`SparseEnvelope.endpoint`). [`docs/CONSTANTS.md`](docs/CONSTANTS.md#behind-the-lower-bound) gives their values.
+On standard complex Gaussian space let $P_{p,q}$ project onto the Wick chaos of bidegree $(p,q)$.
+The witness is $T=(1-w)T_0+wP_{1,0}$, with
+$T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$ and $w=9856587/200000000000$.
+Its scalar cap is $B=713252927947/1000000000000$. Its reciprocal is `Grothe.Lower.FirstChaos.endpoint`.
+[Witness and transfer](Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Exact constants](docs/CONSTANTS.md#behind-the-lower-bound).
 
-1. **Transfer.** For $u_\ell = z_\ell / \lVert z \rVert$ the sum $\sum_\ell \langle u_\ell, T u_\ell \rangle$ has
-   modulus at least $1 - (1+e)/(n+1)$ with $e = 191/250$ (`norm_pairVal_witness`), so every Grothendieck bound is
-   at least $1/B$ (`transfer_lower`, `transferInputs_of_witnessCap`).
-2. **Reduction.** With $h = (f+g)/2$, $k = (f-g)/2$ and $t = \lVert P_{1,0} h \rVert \le 9/10$, the polarisation
-   identity gives $\mathrm{Re} \langle f, Tg \rangle = (1-\nu)\hat V + \nu$, where $\hat V$ has the weights
-   $\hat\varepsilon = 25/31$ and $\hat\nu = 47/1953$ (`VOf_eq_hat`). From the hypothesis `TailNodeCaps` of step 4,
-   `circularReductionHyp_of_nodeCaps` (`Grothe/LowerAnalytic/Reduction.lean`) proves 14 inequalities for $\hat V$, the
+1. **Transfer.** For $u_\ell=z_\ell/\lVert z\rVert$, the real vector payoff of the mixture is at least
+   $1-2/(n+1)$. It tends to one, so the scalar bound in every $n\ge2$ gives $K_G^{\mathbb C}\ge1/B$ by finite-matrix transfer.
+2. **Reduction.** Write $h=(f+g)/2$, $k=(f-g)/2$ and $t=\lVert P_{1,0}h\rVert\le9/10$. The identity-tail payoff
+   is $(1-\nu)\hat V+\nu$, where $\nu=47/2000$ and the normalized row weights are
+   $\hat\varepsilon=25/31$ and $\hat\nu=47/1953$. The first-chaos payoff is bounded by $t^2$, so a joint upper bound for the normalized payoff and $t^2$ controls the retuned operator.
+   From the hypothesis `TailNodeCaps` of step 4,
+   `circularReductionHyp_of_nodeCaps_rice` (`Grothe/LowerAnalytic/Reduction.lean`) proves 14 inequalities for $\hat V$, the
    rows. Row $r$ contains a convex function $\Psi_r$ of one real variable, the fibre potential with the tail
    $\hat\nu$: a supremum over real parameters of an explicit integral against one complex Gaussian variable minus a
    quadratic form (`pot`, `Grothe/LowerAnalytic/FibreSup.lean`). Lean proves the facts it uses about the law of a
@@ -127,23 +124,22 @@ $\nu = 47/2000$ and an exact rational $\hat B$ (`SparseEnvelope.cap`); $1/B$ is 
    cubic part $\lVert P_{2,1} k \rVert$ (`massRow`, `Grothe/Lower/MassRow.lean`).
 3. **The common scale and the amplitude envelope.** Rows 0.835 and 0.845 use a single circular cubic.
    Its fourth excess selects one of nineteen common shape intervals. Dilating eleven ordinary Stein polynomials
-   provides fourteen further bounds on the row expectations. Nine mixture weights have separate discounts for
-   the whole scale range and for scales up to 0.21. The curvature of their common Schur complement gives
+   provides fourteen further bounds on the row expectations. Sixteen amplitude segments use retuned row shares. Forty-three mixture weights have separate discounts over the whole scale range and up to 0.21.
+   Applying the Gaussian shift estimate to both responses also bounds the remote cubic energy,
+   which certifies 55 additional discounts on 13 restricted scales. The curvature of their common Schur complement gives
    an additional quadratic discount between the weights. Two outer rows combine quadratic potential bounds
-   with their joint gate. The existing scalar rows 13 and 14 interpolate across their crossover. The kernel checks the resulting upper bound on the
-   scalar value throughout 38 amplitude cells. [Central row inequalities](Grothe/LowerAnalytic/SparseSteinRows.lean) ·
-   [Outer rows](Grothe/LowerAnalytic/SparseOuterRows.lean) · [Amplitude bound](Grothe/Lower/SparseSteinEnvelope.lean).
+   with their joint gate. The existing scalar rows 13 and 14 interpolate across their crossover. The kernel maximizes the mixed payoff bound on every closed segment of the 38 amplitude cells, including interior vertices. [Central row inequalities](Grothe/LowerAnalytic/SparseSteinRows.lean) ·
+   [Outer rows](Grothe/LowerAnalytic/SparseOuterRows.lean) · [Mixed amplitude bound](Grothe/LowerAnalytic/FirstChaosProfile.lean).
 4. **The node caps.** `TailNodeCaps` says that each $\Psi_r$, less $10^{-11}$, lies below a stored rational at each
    stored node. `tailNodeCaps_cert` (`Grothe/LowerAnalytic/CapNodes.lean`) proves them with the checker
-   `GrotheCapsKernel/CapCheckNu.lean` ([CAPS.md](docs/CAPS.md)), and `sparse_stein_endpoint` is
-   `sparseSteinEndpoint_le_of_tailNodeCaps tailNodeCaps_cert`, applied with the Grothendieck bound of the upper proof
-   (`Grothe/MainResult.lean`).
+   `GrotheCapsKernel/CapCheckNu.lean` ([CAPS.md](docs/CAPS.md)), and `first_chaos_endpoint` combines those caps with the mixed profile and the finite-matrix transfer.
+   [Combined statement](Grothe/MainResult.lean).
 
 ### The upper bound
 
-The certificate mixes seven Gaussian rounding channels. Three smoothed cell channels, one phase channel and two reflected tiger channels retain their certified interval heads and Hardy tail caps. The seventh channel combines an angular selector at `17/100` with the signed preprocessor `23/25 − (2/25)X`.
+The certificate mixes the cell and phase channels of `Grothe/Upper/Certificate/`, which keep their certified interval heads and Hardy tail caps, with five additional preprocessors on the already-certified smoothed cell (`tcellRows`), phase (`phaseMuList 801`) and reflected tiger (`tigMuList`) maps, including bivariate second-coordinate polynomials `Q(X)` of degree up to `17` in `X = t^2` with `Q(0) = 0`.
 
-Lean computes the selector’s 251-entry signed head and a bound on the total absolute coefficient error. The transfer takes absolute values after summing all seven heads, then adds their weighted allowances. The resulting factor is `10^27 / 711968565817136711740669035`. [Selector and mixture](Grothe/Upper/Selector/Bound.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
+Every new disk positivity check, Hardy circle budget, and rational tail comparison reduces in Lean's kernel (`TaylorHardy`). The transfer takes absolute values after summing all interval heads, then adds their weighted tail caps. The resulting factor is `10^30 / 711971541341811014386385764712`. [Bivariate mixture](Grothe/Upper/Bivariate/Bound.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
 
 ### What the computer checks and what is trusted
 
@@ -157,10 +153,10 @@ Lean computes the selector’s 251-entry signed head and a bound on the total ab
   allowed facts are listed in `data/axioms/native.txt`: for the lower bound, the checks of the rows of the
   certificate and the node caps (chord nodes, ranges of nodes, pieces and their coverage); for the upper
   bound, the cell witnesses, the overlap tables, the weighted head with the lower bounds of the linear
-  coefficients, the disk and circle-mean checks of the first channel, and one comparison for the seven-channel
-  mixed head and full selector allowance. The mass row and the envelope of the lower
-  bound, the disk and circle-mean checks of the other five channels and the six rational tail comparisons reduce in
-  the kernel. The precise list is in the axiom report.
+  coefficients, the disk and circle-mean checks of the first channel, and one comparison for the mixed head and
+  linear floors of the five additional preprocessors (`Grothe.Upper.Bivariate.budgets_ok`). The mass row and the
+  envelope of the lower bound, the disk and circle-mean checks of the other five channels, those of the five
+  preprocessors and the rational tail comparisons reduce in the kernel. The precise list is in the axiom report.
 - **The axiom report** is produced and checked by
   `lake env lean scratch/Axioms.lean | python3 scripts/check_axioms.py`. The check fails if a theorem of
   `data/axioms/required.txt` (including `main_bounds` and the upper-bound theorems) is missing from the report, or if
@@ -180,7 +176,7 @@ Lean computes the selector’s 251-entry signed head and a bound on the total ab
 |---|---|
 | `Grothe/Statement.lean`, `Grothe/StatementBridges.lean` | the statement (definitions only) and what its targets say about the constant |
 | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` | the theorem `main_bounds` with both bounds; the upper bound |
-| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (channels, transfer theorem, interval and Hardy soundness, cell data), `Certificate/` (parameters, head, contour of the first channel, unequal cutoffs, `isBound`), `Selector/` (the angular selector), `Result.lean` |
+| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (channels, transfer theorem, interval and Hardy soundness, cell data), `Certificate/` (parameters, head, contour of the first channel, unequal cutoffs), `Bivariate/` (the bivariate channels, generated from `data/upper-bivar/`: contours, mixed head, transfer, `isBound`), `Result.lean`; `Selector/` holds an earlier angular-selector mixture that `main_bounds` does not use |
 | `haagerup-article/` | the article, frozen, with its own Lean package under `anc/` |
 | `Grothe/Transfer.lean` | `IsGrothendieckBound`, dominated kernels, the transfer inequality |
 | `Grothe/Lower/` | the lower certificate: its checker in exact rational arithmetic with the soundness of rows, Stein cuts, the mass row and the envelope; the generated row data; the transfer to finite matrices |
@@ -215,11 +211,11 @@ lake build Grothe.Upper.Result
 lake env lean scratch/UpperAxioms.lean | python3 scripts/check_axioms.py --upper
 ```
 
-`Grothe.Upper.Result` builds the upper proof independently of the lower node caps. The separate upper audit checks the whole upper bound, selector included, against its own list of named computations. [Required theorems](data/axioms/modes/upper.required.txt) · [Upper native allowlist](data/axioms/modes/upper.native.txt).
+`Grothe.Upper.Result` builds the upper proof independently of the lower node caps. The separate upper audit checks the whole upper bound against its own list of named computations. [Required theorems](data/axioms/modes/upper.required.txt) · [Upper native allowlist](data/axioms/modes/upper.native.txt).
 
 ### Full proof check
 
-CI runs `lake build Grothe` for the combined development, then checks the generated imports, the sources and both axiom reports. The combined build includes all lower node caps. A cold build takes several CPU-days. The upper-only command above is the local build for the seven-channel theorem. [Proof workflow](.github/workflows/lean.yml) · [Pinned dependencies and build costs](lakefile.toml).
+CI runs `lake build Grothe` for the combined development, then checks the generated imports, the sources and both axiom reports. The combined build includes all lower node caps. A cold build takes several CPU-days. The upper-only command above is the local build for the upper bound of `main_bounds`. [Proof workflow](.github/workflows/lean.yml) · [Pinned dependencies and build costs](lakefile.toml).
 
 ## Related work
 

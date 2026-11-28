@@ -147,35 +147,14 @@ jobs:
         id: scope
         env:
           BEFORE: ${{ github.event.before }}
+          LAND: ${{ inputs.land }}
+          PINNED_MASTER: ${{ steps.merge.outputs.base }}
+          MODE: ${{ inputs.mode }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ steps.wipcap.outputs.skip }}" = true ]; then echo "lean=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          # a branch commit already contained in master: master's own check covers it
-          if [ "${GITHUB_REF_NAME}" != master ] && [ "${{ inputs.land }}" != true ]; then
-            git fetch -q origin master
-            if git merge-base --is-ancestor HEAD origin/master; then
-              echo "already contained in master: skipping this branch check"; echo "lean=false" >> "$GITHUB_OUTPUT"; exit 0
-            fi
-          fi
-          # files that affect the Lean build or its checks; everything else (README, docs/, AGENTS.md, ...) needs no build
-          LEAN_PATHS='^(Grothe/|GrotheKernel/|GrotheCapsKernel/|GrotheQuadKernel/|GrotheQuadExtKernel/|Grothe\.lean$|GrotheKernel\.lean$|GrotheCapsKernel\.lean$|GrotheQuadKernel\.lean$|GrotheQuadExtKernel\.lean$|QuadRun\.lean$|lakefile\.toml$|lake-manifest\.json$|lean-toolchain$|scratch/(Axioms|UpperAxioms)\.lean$|data/axioms/|data/root-imports-exclude\.txt$|tools/gen_root_imports\.py$|scripts/check_axioms\.py$|scripts/test_check_axioms\.py$|scripts/caps_stamp\.py$|scripts/lake_failfast\.sh$|scripts/test_lake_failfast\.py$|scripts/test_caps_stamp\.py$|scripts/(package_store|land_push_refusal)\.sh$|scripts/test_(package_store|land_push_refusal|cache_paths|laptop_packages)\.py$|data/tail-caps/|data/tail-rows/|scripts/(build_caps_batches|caps_coexist|test_build_caps_batches)\.py$|tools/gen_tail_caps\.py$|\.github/workflows/)'
-          if [ "${{ inputs.land }}" = true ]; then base="${{ steps.merge.outputs.base }}"  # HEAD = base + this commit
-          elif [ "${GITHUB_REF_NAME}" = master ]; then base="$BEFORE"                # the previous master
-          else base=$(git merge-base origin/master HEAD); fi                         # what the branch adds to master
-          if [ "${{ inputs.mode }}" = caps ] || [ -z "$base" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-            echo "full check"; echo "lean=true" >> "$GITHUB_OUTPUT"; echo "heavy=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          changed=$(git diff --name-only "$base" HEAD)
-          echo "changed files:"; echo "$changed"
-          if echo "$changed" | grep -qE "$LEAN_PATHS"; then echo "lean=true" >> "$GITHUB_OUTPUT"
-          else echo "no Lean-relevant file changed: skipping the build and the checks"; echo "lean=false" >> "$GITHUB_OUTPUT"; fi
-          # Memory: rebuilding the big kernel-checked modules (the Q0 base-pair leaves, ~7.5 GB each, four in
-          # parallel) kills a GitHub-hosted 16 GB VM. Only a MODIFIED or deleted file can force such a rebuild (a
-          # new module rebuilds nothing that exists), so a change that only adds modules, or touches nothing under
-          # the kernel-heavy trees, is checked on a hosted runner (the restored cache replays the rest).
-          HEAVY_TREE='^(Grothe/UpperChaos/|Grothe/Upper/|GrotheKernel/|GrotheCapsKernel/|lakefile\.toml$|lake-manifest\.json$|lean-toolchain$)'
-          if git diff --name-status "$base" HEAD | awk '$1 !~ /^A/ {print $NF}' | grep -qE "$HEAVY_TREE"; then
-            echo "modifies existing files under the kernel-heavy trees: the heavy runners build this"; echo "heavy=true" >> "$GITHUB_OUTPUT"
-          else echo "heavy=false" >> "$GITHUB_OUTPUT"; fi
+          export LEAN_PATHS='^(Grothe/|GrotheKernel/|GrotheCapsKernel/|GrotheQuadKernel/|GrotheQuadExtKernel/|Grothe\.lean$|GrotheKernel\.lean$|GrotheCapsKernel\.lean$|GrotheQuadKernel\.lean$|GrotheQuadExtKernel\.lean$|QuadRun\.lean$|lakefile\.toml$|lake-manifest\.json$|lean-toolchain$|scratch/(Axioms|UpperAxioms)\.lean$|data/axioms/|data/root-imports-exclude\.txt$|tools/gen_root_imports\.py$|scripts/check_axioms\.py$|scripts/test_check_axioms\.py$|scripts/caps_stamp\.py$|scripts/lake_failfast\.sh$|scripts/test_lake_failfast\.py$|scripts/test_caps_stamp\.py$|scripts/(package_store|land_push_refusal)\.sh$|scripts/test_(package_store|land_push_refusal|cache_paths|laptop_packages)\.py$|data/tail-caps/|data/tail-rows/|scripts/(build_caps_batches|caps_coexist|test_build_caps_batches)\.py$|tools/gen_tail_caps\.py$|scripts/(test_)?proof_scope\.py$|\.github/workflows/)'
+          python3 scripts/proof_scope.py
 
       - name: Is there a verified build cache for these node-cap sources? (no -> the droplet builds them)
         id: where
@@ -336,11 +315,13 @@ jobs:
     # older check of the same branch, on GitHub-hosted and heavy runners alike (the build runs in its own process
     # group, killed whole on cancellation, so nothing is orphaned). Master: never cancelled; every master commit gets
     # its own check (a cancelled run marks its commit with a cross, and a long first build would be lost), so its
-    # group is per commit. Runs that really build the node caps (no verified cache, or mode=caps) are per run too:
+    # group is per commit. Staging (the freeze branch, AGENTS.md §6) too, and its older checks are not cancelled
+    # even after a newer one is green: each fork point keeps its own proof, which docs-only PRs based on it inherit
+    # (scripts/proof_scope.py, #888). Runs that really build the node caps (no verified cache, or mode=caps) are per run too:
     # hours of work that a push must not throw away.
     concurrency:
-      group: ${{ needs.route.outputs.caps_build == 'true' && format('caps-{0}', github.run_id) || (github.ref_name == 'master' && format('check-master-{0}', github.sha) || format('{0}-{1}', inputs.land && 'land' || 'check', github.ref)) }}
-      cancel-in-progress: ${{ needs.route.outputs.caps_build != 'true' && github.ref_name != 'master' }}
+      group: ${{ needs.route.outputs.caps_build == 'true' && format('caps-{0}', github.run_id) || ((github.ref_name == 'master' || github.ref_name == 'staging') && format('check-{0}-{1}', github.ref_name, github.sha) || format('{0}-{1}', inputs.land && 'land' || 'check', github.ref)) }}
+      cancel-in-progress: ${{ needs.route.outputs.caps_build != 'true' && github.ref_name != 'master' && github.ref_name != 'staging' }}
     env:
       LEAN: ${{ needs.route.outputs.lean }}
       DROPLET: ${{ needs.route.outputs.droplet }}
@@ -455,6 +436,7 @@ jobs:
           python3 scripts/test_caps_stamp.py
           python3 scripts/test_check_axioms.py
           python3 scripts/test_lake_failfast.py
+          python3 scripts/test_proof_scope.py
           python3 scripts/test_package_store.py
           python3 scripts/test_land_push_refusal.py
           python3 scripts/test_cache_paths.py

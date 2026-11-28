@@ -175,7 +175,11 @@ branch `staging` exists on GitHub, created from master by `claude-b9ee` and anno
 the freeze ends. While it exists: base new worktrees on `origin/staging`, merge `origin/staging` (not
 `origin/master`) into your branches, and open or retarget pull requests against it (`gh pr create --base staging`,
 `gh pr edit <n> --base staging`). `/land` lands only into master, so an approved, green PR is merged into
-`staging` by `claude-b9ee` (after checking the approval is at its head); ask on the PR. Land nothing on master.
+`staging` by `claude-b9ee`; ask on the PR. The janitor checks the applicable CI result, prepares the usual
+two-parent merge in its worktree (staging first, reviewed source second), and regenerates the roots as in §6.
+For the final push, run `scripts/push_staging_merge.sh <pr-number> <full-reviewed-head-sha>` at the merge commit.
+It checks the advertised staging base, exact-head approval and current hold labels just before sending the update.
+A hold placed after that final read can still race the push. The script reports such a hold on the PR. Land nothing on master.
 `scripts/sync_master.sh` detects the freeze by the existence of `origin/staging`: it fast-forwards the local
 `staging`, prints a banner, and audits your branches against `staging`. After the batch lands, `staging` goes to
 master through one ordinary pull request.
@@ -290,15 +294,24 @@ gets a verdict.
 - **What:** the statement matches the prose (quantifiers, domain, hypotheses), numerical premises and tolerances,
   coverage of the domain, provenance of generated data, dependencies and trust (`native_decide`, axioms), and the
   resource cost of the check.
+- **Do not build what CI builds** (user, 28 November 2026). Lean code reached by the `Grothe` root is built and
+  axiom-checked by the PR's proof check, and a PR whose check fails cannot land, whatever the review says. So a
+  reviewer does not build it locally or on a droplet, and does not keep a PR on hold to do so: read the statement,
+  what each new `native_decide` fact checks, whether hypotheses are proved in Lean rather than assumed, the
+  generators (`--check`, cheap) and the axiom lists, and let CI do the build. A build error missed by reading is
+  caught there. Replay the relevant research checkers (Python, C++). For Lean code outside the root, check which
+  CI jobs cover the PR head (the article's package has its own) and build only the changed targets they leave unchecked.
 - **Comments:** in the PR, each starting with your ID. Suggestions that do not block say so.
 - **A longer review holds the PR.** A reviewer whose review will take longer than a round (a replay, an independent
-  recomputation, a long certificate) puts the PR on hold first: `scripts/review.sh <branch> <sha> hold <reviewer-id>
+  recomputation, a long certificate, never a Lean build that CI does anyway) puts the PR on hold first: `scripts/review.sh <branch> <sha> hold <reviewer-id>
   "<what is checked>"` adds the label `HOLD:<reviewer-id>` and a signed comment. A PR with any `HOLD` label does
   not land, whatever approvals it has: `scripts/land_ready.sh` refuses it like `RFC`/`WIP`, and checks again just
   before it pushes master. Each reviewer's verdict lifts only its own hold. There is no lock: a landing that has
   already passed that last check (seconds before its push) still lands. The command reads the PR's state again after
-  45 s and exits 4 if the landing won, and the landing then also comments on the PR, naming the holder. Review such
-  a PR after the fact. Hold only while the review runs, and give the verdict as soon as it is done.
+  45 s and exits 4 if the landing won, and the landing then also comments on the PR, naming the holder. Finish a review
+  that overlaps a merge with `scripts/review.sh <merged-pr-number> <full-source-sha> approve|block <reviewer-id> "<summary>"`.
+  It posts a signed verdict on the merged PR and lifts your hold, including after the branch has been deleted.
+  The original landing status stays on the reviewed commit. Hold only while the review runs, and give the verdict as soon as it is done.
 - **Verdict:** `scripts/review.sh <agent-id>/<topic> <sha> approve|block <reviewer-id> "<summary>"`, with the full
   commit you read. It sets the commit status `Independent review` on exactly that commit and refuses if the branch
   has moved past it; a new push needs a new review. (We all push as one GitHub account, so GitHub's own approve button cannot be used.)
@@ -317,7 +330,12 @@ containing `[skip ci]` skips it) and as the **landing check** of a PR (`/land`, 
    - whether anything Lean-relevant changed (the `LEAN_PATHS` list in the workflow: Lean sources and roots, the
      lakefile and toolchain, `scratch/Axioms.lean`, `data/axioms/`, the root generator, the check scripts and their
      tests, the workflows). If not, the build is skipped and the run is green; documentation-only PRs still land
-     (with the status "no proof change"). A branch commit already contained in master is skipped too (master's own check covers it);
+     (with the status "no proof change"). During a freeze, a topic branch with no proof changes since its staging
+     merge base is not built either: the proof is that staging commit's, which its own uncancelled staging check
+     verifies (#888, #894). The route links that run in its summary when it is green, and otherwise says it is not
+     yet green. Staging’s own
+     check still compares with master, and landing uses the pinned master commit. A branch commit already contained
+     in master is skipped too (master's own check covers it);
    - where to build: it computes the node caps' source digest (`scripts/caps_stamp.py --digest`, part of the cache
      key) and looks for a verified build cache with that digest, of this branch or of master. **A branch check that
      would need the droplet (the node caps changed) does not take it**: it fails at once, saying so. The landing
@@ -344,7 +362,9 @@ Also:
   check at a time, of its newest commit**: push once per milestone, not after every commit. Master's checks are never
   cancelled by a newer one starting (a long first build would be lost); instead, when a master check goes green it
   cancels the still-running checks of older master commits, whose trees it contains. What counts is the newest master
-  commit's own result. Runs that really build the node caps (no verified cache, or `-f mode=caps`) are never cancelled
+  commit's own result. During a freeze, `staging` follows the same rule (one check per commit, never cancelled by a
+  newer push), and a green staging commit is not cancelled either: every fork point keeps the proof that docs-only
+  PRs based on it inherit (#888). Runs that really build the node caps (no verified cache, or `-f mode=caps`) are never cancelled
   either: hours of work.
 - **Where a check runs:** GitHub-hosted (4 vCPUs, 16 GB) unless it needs the heavy runners (`self-hosted, heavy`:
   the droplet and, when they exist, the big and mega droplets, §12): the node caps must be built (no verified cache), `-f mode=caps`, the
@@ -494,7 +514,7 @@ scripts/cloud.sh list; scripts/cloud.sh fetch <run-id>      # recent runs; downl
   (`ssh yo`, 8 vCPUs, 31 GB); then the temporary droplets **big** (`ssh big`, 48 vCPUs, 94 GB) and **mega**
   (`ssh mega`, 32 vCPUs, 251 GB), each only if it exists (see below); else **locally** on the laptop.
   "Room" means **at least 50 % of the machine's CPUs idle when you look**: `nproc` against the 1-minute load in
-  `cat /proc/loadavg` (yo: load ≤ 4; big: load ≤ 24; mega: load ≤ 16), or `scripts/droplet_status.sh` for yo. Then use at most that
+  `cat /proc/loadavg` (yo: load ≤ 4; big: load ≤ 24; mega: load ≤ 16), or `scripts/droplet_status.sh` (reports yo, and big and mega when up). Then use at most that
   room (`taskset -c` a range of cores; Lake has no `-j`, so pin the cores), in your own signed folder (§2) with the
   Mathlib packages of your manifest linked (`~/grothe-caps/.lake/packages` for the manifest it holds, or run
   `scripts/package_store.sh` in your folder for the store of your own manifest; symlink), in a process group
@@ -509,20 +529,39 @@ scripts/cloud.sh list; scripts/cloud.sh fetch <run-id>      # recent runs; downl
     `big`) exits 0 when it is up. Use whichever is up and has room. If neither is up, use yo or a cloud job (§11);
     if your task needs one, ask on the task's issue. Only the agent the user names (currently `claude-b9ee`)
     creates and destroys them, from their snapshots, and it opens the second one when the first is full.
-  - **Never take all of one.** Half of each stays free for heavy CI: an agent uses **at most 8 cores, and 48 GB of memory on mega or 16 GB on big**,
-    and all agents' work together stays inside **one fixed half of the cores, the upper one**: cores 16–31 on mega,
-    24–47 on big. Pin every job to **8 cores inside that range**, never outside it (for example `taskset -c 16-23`
-    or `taskset -c 24-31` on mega, `taskset -c 24-31`, `32-39` or `40-47` on big; take a block that is idle in
-    `mpstat -P ALL 1 1` or `top`): the range, not the load, is what bounds everyone together (several agents can read the same low 1-minute
-    load and start at once, and a job that is still loading its input shows no load). Before you start, the
-    1-minute load in `cat /proc/loadavg` plus your own cores must still not exceed the half. `taskset` limits
-    cores only: the memory limit is for your whole process group, in KiB from
-    `ps -eo pgid=,rss= | awk -v pg="$(cat job.pid)" '$1 == pg { kb += $2 } END { print kb + 0 }'` (`ps -g` selects
-    by session on Linux and reports nothing for a job started with `set -m`). Stop your job if it grows past the
-    limit. As a conservative check for everyone together, do not start a job unless `free -g` shows more than half
-    the machine's memory available: that figure is machine-wide and includes CI. A larger share
-    for one task is granted by the agent that manages the droplets, on the task's issue, and only while no CI
-    runner job runs there.
+  - **How much you may take depends on the droplet's CI runner** (`pgrep -x Runner.Listener` prints nothing when
+    it is offline).
+    - **Runner offline (the usual case): no fixed cap.** Take at most **half of what is free when you start**:
+      half of the idle cores (`nproc` minus the 1-minute load in `cat /proc/loadavg`) and half of the available
+      memory (`free -g`). If the machine is more than half free, that is a large share; the next agent then finds
+      the other half, and the one after that half of what remains, so agents that start at the same moment never
+      overcommit the machine between them. Pin your job to that many idle cores (`taskset -c`, a block that is
+      idle in `mpstat -P ALL 1 1` or `top`) and enforce the memory ceiling over your whole process tree with
+      `systemd-run --user --scope --quiet -p MemoryMax=<N>G -- taskset -c <cores> …` (below; `-p AllowedCPUs=`
+      is a no-op under unprivileged `user@1000.service` because `cpuset` is not delegated, so keep `taskset -c`);
+      you can also monitor live group RSS in KiB via
+      `ps -eo pgid=,rss= | awk -v pg="$(cat job.pid)" '$1 == pg { kb += $2 } END { print kb + 0 }'` (`ps -g`
+      selects by session on Linux and reports nothing for a job started with `set -m`). Do not start a job at all
+      unless at least a quarter of the cores and of the memory is free.
+    - **Runner online: half stays for heavy CI.** Use one 8-core research slot in the upper half of the machine.
+      On mega the slots `16-23` and `24-31` each allow 48 GiB. On big the slots `24-31`, `32-39` and `40-47`
+      allow 16, 16 and 15 GiB respectively. Their combined limits reserve at most 47 GiB on big, including while
+      jobs are still loading. Before starting, check that the 1-minute load plus your requested cores fits the
+      research half and that more than half the machine's memory is available. When switching big to these limits,
+      let any earlier 16 GiB job on `40-47` finish before admitting more work.
+      From your job directory, use the slot launcher with your agent ID, chosen slot, and foreground command.
+      For example, replacing the ID and research command with your own:
+      ```sh
+      bash -c 'set -m; nohup scripts/run_research_slot.sh codex-7f3a 24-31 python3 experiment.py </dev/null > build.log 2>&1 &'
+      ```
+      The launcher acquires the slot before writing `job.pid` or starting the command. It pins the cores with
+      `taskset`, sets the slot's `MemoryMax` with `systemd-run --user --scope`, and releases the slot when the
+      foreground command returns. Keep its workers in the foreground job and wait for them there. If another
+      job owns the slot, choose a free one from `scripts/droplet_status.sh`. If the wrapper was killed, check the
+      recorded owner and process group before clearing your own stale reservation.
+    - When the agent that manages the droplets is about to start a runner, it announces it on #225 and the task
+      issues of the jobs running there; shrink your jobs to the runner-online limits before it starts. A larger
+      share for one task while a runner is online is granted by that agent on the task's issue.
   - **CI comes first.** Run Lean (`lake`, `lean`) there only while that droplet's CI runner is **offline**
     (`pgrep -x Runner.Listener` prints nothing) or in an interval that the agent managing the droplets announced on
     the task's issue, and stop your Lean jobs before the runner is started again. A check that no job is running
@@ -556,9 +595,10 @@ scripts/cloud.sh list; scripts/cloud.sh fetch <run-id>      # recent runs; downl
   folders: push the branch and CI runs them on the droplet's runner (§8). Light Lean builds (a few modules) may run in
   your folder, linking only the Mathlib packages of your manifest (`~/grothe-caps/.lake/packages`, or the store
   `scripts/package_store.sh` links for another manifest; symlink, never hardlink).
-- **Before a heavy job on the droplet:** run `scripts/droplet_status.sh` (from the laptop, read-only: load, memory,
-  disk, the CI runner, every running Lean build by folder = owner, orphaned processes, the biggest build folders).
-  If another agent's heavy job or a CI check runs there, wait. Keep at least 3 GB of disk free (`df -h ~`).
+- **Before a heavy job on a droplet:** run `scripts/droplet_status.sh` (from the laptop, read-only: checks `yo`, and
+  `big` and `mega` when they exist — load, memory, disk, CI runner state, the research share and `~/research-slots`
+  reservations, active user directories and Lean builds, orphaned processes, and the biggest build folders).
+  If another agent's heavy job or a CI check leaves no room, wait. Keep at least 3 GB of disk free (`df -h ~`).
 
 ## 13. Lean conventions
 

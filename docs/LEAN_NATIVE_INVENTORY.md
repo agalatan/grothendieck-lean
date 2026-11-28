@@ -38,7 +38,9 @@ piece facts; CI replays them from a verified build cache. No per-fact timing is 
 
 ## Upper bound
 
-The upper bound of `main_bounds`, `K ≤ 1.404556392`, comes from the seven-channel proof. It uses the six-channel
-native comparisons listed above (`data/axioms/modes/upper.native.txt`) and
-`Grothe.Upper.Selector.NumericWitness.budgets_ok` (`Grothe/Upper/Selector/NumericWitness.lean`), which evaluates
-the signed mixed head and the selector allowance in one comparison.
+The upper bound of `main_bounds`, `K ≤ 1.404550522`, comes from the mixture of the cell and phase channels with the
+bivariate channels. It uses the channels' native comparisons listed above and
+`Grothe.Upper.Bivariate.budgets_ok` (`Grothe/Upper/Bivariate/Head.lean`), which evaluates the mixed head and the
+linear floors of the five bivariate preprocessors in one comparison (`data/axioms/modes/upper.native.txt`). The
+earlier angular-selector mixture (`Grothe/Upper/Selector/`, not used by `main_bounds`) keeps its own comparison
+`Grothe.Upper.Selector.NumericWitness.budgets_ok`.
