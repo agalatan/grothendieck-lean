@@ -107,6 +107,19 @@ def main() -> None:
     audit_python_ast(HERE / "test_controls.py")
     print("  [PASS] static AST audit (zero float, zero assert, parse_float=F)")
 
+    # 1b. Exact regression for unclipped convex-wedge extrapolation (codex-062a review check):
+    #     P(x) = max(1/2, 5/2 - x), N(x) = max(1/10, 3 - 2x) on nodes x = 0, 1, 2, 3 -> P(29/20) - N(29/20) = 19/20.
+    reg_nodes = [
+        (F(0), (F(5, 2), F(5, 2)), (F(3), F(3)), (F(5, 2), F(5, 2))),
+        (F(1), (F(3, 2), F(3, 2)), (F(1), F(1)), (F(3, 2), F(3, 2))),
+        (F(2), (F(1, 2), F(1, 2)), (F(1, 10), F(1, 10)), (F(1, 2), F(1, 2))),
+        (F(3), (F(1, 2), F(1, 2)), (F(1, 10), F(1, 10)), (F(1, 2), F(1, 2))),
+    ]
+    w_diff = verify.cell_wedge_diff_exact(reg_nodes, 1, F(1), 1, F(1), 2)
+    w_align = verify.cell_wedge_align_exact(reg_nodes, 1, F(1))
+    verify.check(w_diff == F(19, 20) and w_align == F(19, 20), f"convex-wedge regression failed: got {w_diff}, {w_align}")
+    print("  [PASS] exact convex-wedge unclipped extrapolation regression (19/20 at x = 29/20)")
+
     # 2. Subprocess -IB vs -IB -O parity on verify.py
     p_norm = subprocess.run([sys.executable, "-IB", str(HERE / "verify.py")], capture_output=True, text=True, check=True)
     p_opt = subprocess.run([sys.executable, "-IB", "-O", str(HERE / "verify.py")], capture_output=True, text=True, check=True)
@@ -264,7 +277,7 @@ def main() -> None:
             verify.check("CONTROL_PASS[bad_rho]" in bad_rho.stdout, "missing CONTROL_PASS[bad_rho]")
             print("  [PASS] live C++ bad-rho adversarial control")
 
-    print("[test_controls] ALL 20 CONTROLS PASSED (zero-float, zero-assert)")
+    print("[test_controls] ALL 21 CONTROLS PASSED (zero-float, zero-assert)")
 
 
 if __name__ == "__main__":

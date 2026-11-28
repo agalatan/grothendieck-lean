@@ -392,6 +392,12 @@ struct AbelTable {
     }
     double tau_hi = std::min(1.0, std::max(0.0, mul_up(sub_up(x, c.xl), c.inv_dx)));
     double omt_lo = std::max(0.0, sub_dn(1.0, tau_hi));
+    if (k == 0) {
+      uD_lo = add_dn(c.uD1_lo, mul_dn(c.dD2, omt_lo));
+      uA_lo = add_dn(c.uA1_lo, mul_dn(c.dA2, omt_lo));
+      vB_lo = add_dn(c.vB1_lo, mul_dn(c.dB2, omt_lo));
+      return;
+    }
     uD_lo = std::max({c.uD1_lo, sub_dn(c.uD0_lo, mul_up(c.dD1, tau_hi)), add_dn(c.uD1_lo, mul_dn(c.dD2, omt_lo))});
     uA_lo = std::max({c.uA1_lo, sub_dn(c.uA0_lo, mul_up(c.dA1, tau_hi)), add_dn(c.uA1_lo, mul_dn(c.dA2, omt_lo))});
     vB_lo = std::max({c.vB1_lo, sub_dn(c.vB0_lo, mul_up(c.dB1, tau_hi)), add_dn(c.vB1_lo, mul_dn(c.dB2, omt_lo))});
@@ -520,7 +526,7 @@ static AbelTable build_abel_table(I a, I b, unsigned nthreads) {
     c.vB1_lo = tab.knots[k + 1].vB.l; c.vB1_hi = tab.knots[k + 1].vB.h;
 
     if (k == 0) {
-      c.dD1 = c.uD0_lo; c.dA1 = c.uA0_lo; c.dB1 = c.vB0_lo;  // disables left line at k=0
+      c.dD1 = 0.0; c.dA1 = 0.0; c.dB1 = 0.0;  // left secant disabled at k=0 in both eval_lower and affine_mid_lo
     } else {
       double dx_prev = tab.knots[k].x - tab.knots[k - 1].x;
       c.dD1 = mul_up(dx, div_up(std::max(0.0, sub_up(tab.knots[k - 1].uD.h, c.uD0_lo)), dx_prev));
@@ -596,18 +602,23 @@ static inline double affine_mid_hi(I w_m, I c2_m, double v, double xl, double in
 }
 
 static inline double affine_mid_lo(I w_m, I c2_m, double v, size_t k, double xl, double inv_dx, double u0_lo, double u1_lo, double d1, double dth2_24) {
+  // Smooth constant lower bound L_const(x) = u1_lo on [xl, xh]: |g''| <= 2 * u1_lo
+  double rem_c = mul_up(dth2_24, mul_up(2.0, u1_lo));
+  double const_lo = std::max(0.0, sub_dn(mul_dn(w_m.l, u1_lo), rem_c));
   if (k == 0) {
-    // Constant lower bound L_lo(x) = u1_lo on [0, x_1]: |g''| <= 2 * u1_lo
-    double rem = mul_up(dth2_24, mul_up(2.0, u1_lo));
-    return std::max(0.0, sub_dn(mul_dn(w_m.l, u1_lo), rem));
+    return const_lo;
   }
-  // Left supporting line on [xl, xh]: L_lo(x) = u0_lo - slope * (x - xl), slope = d1 * inv_dx >= 0
+  // Unclipped left supporting line on [xl, xh]: L_lo(x) = u0_lo - slope * (x - xl), slope = d1 * inv_dx >= 0
   double slope = mul_up(d1, inv_dx);
   double xm_hi = mul_up(v, c2_m.h);
-  double L_mid_lo = std::max(0.0, sub_dn(u0_lo, mul_up(slope, std::max(0.0, sub_up(xm_hi, xl)))));
+  double L_mid_lo = sub_dn(u0_lo, mul_up(slope, std::max(0.0, sub_up(xm_hi, xl))));
+  if (L_mid_lo <= 0.0) {
+    return const_lo;
+  }
   double alpha_abs = add_up(u0_lo, mul_up(slope, xl));
   double g2_hi = add_up(mul_up(2.0, alpha_abs), mul_up(4.0, mul_up(slope, v)));
-  return std::max(0.0, sub_dn(mul_dn(w_m.l, L_mid_lo), mul_up(dth2_24, g2_hi)));
+  double line_lo = sub_dn(mul_dn(w_m.l, L_mid_lo), mul_up(dth2_24, g2_hi));
+  return std::max(const_lo, line_lo);
 }
 
 static NodeEnc eval_node_from_table(double v, const AbelTable& tab, const ThetaGrid& tg, I inv_2s2) {
@@ -682,7 +693,8 @@ static double cell_wedge_align_hi(const std::vector<NodeEnc>& out, size_t i, I r
   double d2 = std::max(0.0, mul_dn(dv, div_dn(sub_dn(out[i + 1].kA_iv.l, out[i + 2].kA_iv.h), dv_next)));
 
   double q10 = sub_up(B0, mul_dn(rho.l, out[i].kA_iv.l));
-  double q11 = sub_up(B1, mul_dn(rho.l, std::max(0.0, sub_dn(out[i].kA_iv.l, d1))));
+  I L1_end(sub_dn(out[i].kA_iv.l, d1), sub_up(out[i].kA_iv.l, d1));
+  double q11 = (I(B1) - rho * L1_end).h;
   double q20 = sub_up(B0, mul_dn(rho.l, add_dn(out[i + 1].kA_iv.l, d2)));
   double q21 = sub_up(B1, mul_dn(rho.l, out[i + 1].kA_iv.l));
 
@@ -709,6 +721,16 @@ static void run_self_tests() {
   assert(add_dn(1.0, -1e-300) < 1.0);
   I tenth = rat(1, 10);
   assert(tenth.l < tenth.h && tenth.l < 0.1 && tenth.h >= 0.1);
+  // Regression for unclipped convex-wedge extrapolation:
+  // P(x) = max(1/2, 5/2 - x), N(x) = max(1/10, 3 - 2x) at nodes 0, 1, 2, 3 -> max on [1, 2] is 19/20 at x = 29/20.
+  std::vector<NodeEnc> reg = {
+      {0.0, I(1.0), I(3.0), I(2.5)},
+      {1.0, I(1.0), I(1.0), I(1.5)},
+      {2.0, I(1.0), tenth, I(0.5)},
+      {3.0, I(1.0), tenth, I(0.5)},
+  };
+  double w_reg = cell_wedge_align_hi(reg, 1, I(1.0));
+  assert(w_reg >= rat(19, 20).l && w_reg <= add_up(rat(19, 20).h, 1e-14));
 }
 
 static std::vector<NodeEnc> certify_row(const RowTarget& rt, const ThetaGrid& tg, unsigned nthreads) {

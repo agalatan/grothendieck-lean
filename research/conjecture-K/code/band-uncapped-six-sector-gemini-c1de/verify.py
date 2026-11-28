@@ -20,38 +20,43 @@ Verifies:
        complete monotonicity of `k_A, k_B`, STATUS 2.7):
          * `peak`: `0 <= k_B - (5053/10000) k_A < 7/1000`   => `||e^(peak)(q)||_2 <= (7/2000) sqrt(u)`
            (independent Arb-free re-proof of STATUS 7.1.4 & 7.1.6)
-         * `row7`: `0 <= k_B - (5067/10000) k_A < 704/10^5` => `||e^(row7)(q)||_2 <= (88/25000) sqrt(u)`
+         * `row7`: `0 <= k_B - (5067/10000) k_A < 22/3125`  => `||e^(row7)(q)||_2 <= (11/3125) sqrt(u)`
            (24.1x sharper than 0.084839 sqrt(u) in KUOS)
          * `row6`: `0 <= k_B - (1273/2500) k_A < 7/1000`    => `||e^(row6)(q)||_2 <= (7/2000) sqrt(u)`
            (24.2x sharper than 0.084966 sqrt(u) in KUOS)
-     - Monotone continuum bounds on `h_{1/2}^(i)(v) = (1/2) j^(i)(v) - k_A^(i)(v)` across `[0, inf)`
-       and global centered linear bounds (STATUS 11.30 at `s_A = 1/2`):
-         * `peak`: `||c_{1/2}^(peak)(q)||_2 <= (33/200) sqrt(u) = 0.165 sqrt(u)`
-         * `row7`: `||c_{1/2}^(row7)(q)||_2 <= (167/1000) sqrt(u) = 0.167 sqrt(u)`
-         * `row6`: `||c_{1/2}^(row6)(q)||_2 <= (169/1000) sqrt(u) = 0.169 sqrt(u)`
+     - Convex-wedge & monotone continuum bounds on `h_{1/2}^(i)(v) = (1/2) j^(i)(v) - k_A^(i)(v)`
+       across `[0, inf)` and global centered linear bounds (STATUS 11.30 at `s_A = 1/2`):
+         * `peak`: `||c_{1/2}^(peak)(q)||_2 <= (167/1000) sqrt(u) = 0.167 sqrt(u)`
+         * `row7`: `||c_{1/2}^(row7)(q)||_2 <= (17/100) sqrt(u) = 0.170 sqrt(u)`
+         * `row6`: `||c_{1/2}^(row6)(q)||_2 <= (173/1000) sqrt(u) = 0.173 sqrt(u)`
   3. Zero-float Gaussian-probe Fenchel-Young uniform content bounds (`Pi_1 q = 0`):
      - `peak`: `||c_{1/2}^(peak)(q)||_2 < 129/5000 = 0.0258` and tilt-shift
        `||(1/10) Pi_1[q (j_0 - j(|q|^2))]||_2 < 29/5000 = 0.0058` across `0 <= u <= 463/10000 = 0.0463`
      - `row7`: `||c_{1/2}^(row7)(q)||_2 < 3/100 = 0.030` across `0 <= u <= 54531/10^6`
-     - `row6`: `||c_{1/2}^(row6)(q)||_2 < 33/1000 = 0.033` across `0 <= u <= 63332/10^6`
-  4. Orthogonal `(R, U)` decomposition & Complete Band-Uncapped Peak Closure + Consumer Extensions:
+     - `row6`: `||c_{1/2}^(row6)(q)||_2 < 33/1000 = 0.033` across `0 <= u <= 15833/250000 = 0.063332`
+  4. Orthogonal `(R, U)` decomposition & Band-Uncapped Peak Closure + Consumer Extensions
+     (resting on `7.5.17` Theorem 2, KUOS, **P + C, author only**):
      - Exact polynomial identity `r_B = (rho_i R + U)/(1 + rho_i^2)` in KUOS Theorem 2, yielding
-       `Lambda_hat_i(G) <= Lambda_i(q) + 2 sqrt(a_{q,i}^2 + b_{q,i}^2) sqrt(d_i V) - c_{iso,i} d_i V`.
-     - Sharp Peak all-`(V, W)` quadratic slope `kappa_uncap < 1185/10000 = 0.1185` (37.7% below KUOS's
+       `Lambda_hat_i(G) <= Lambda_i(q) + 2 sqrt((a_{q,i}^2 + b_{q,i}^2) d_i V) - c_{iso,i} d_i V`.
+     - Sharp Peak all-`(V, W)` quadratic slope `kappa_uncap < 1185/10000 = 0.1185` (37.9% below KUOS's
        0.190325) and Jensen high-energy closure `Lambda_hat(G) < S` across ALL `u >= 2/5 = 0.40`
        and ALL `(V, W) in [0, inf)^2` (lowering KUOS's 121/200 = 0.605 by 33.9%).
-     - Complete unconditional elimination of `u + V <= 0.080051` across 100% of the Peak band
-       `0 <= u <= 463/10000 = 0.0463`: combining KUOS Corollary 2(b) on `[0, 11/500]` with reviewed
-       exempt-box-free `11.61` on `[11/500, 463/10000] subset [2/125, 463/10000]` + the `29/5000`
-       tilt-shift Fenchel-Young bound proves `Lambda_hat(G) < S` strictly across ALL `V >= 3/100 = 0.030`
-       (halving KUOS's `1/16 = 0.0625`), and `Lambda_hat(G) < S - 8.1e-4` across `V >= 0.080051 - u`
-       (`V >= 19/500 = 0.038` and `0 <= u <= 211/5000 = 0.0422` on `V >= 0.080051 - u` from `3.3` alone
-       without `11.61`), upgrading `7.5.13/KAST` and `7.5.16` to unrestricted `(V, W) in [0, inf)^2`
-       across `0 <= u <= 0.0463`.
-     - Single-scale `mu = 5003/5000 = 1.0006` Peak-ray consumer extension in `8.13a` (`eps = 94/125`,
-       cap `713245/10^6`) from `[0.8393, 0.8529]` down to `[16775/20000, 8529/10000] = [0.83875, 0.8529]`
-       with clearance `> 2.08e-6` via `3.5a` alone (eliminating `2.12b`'s `7H/4 <= 0.080051` bottleneck).
-     - Off-peak all-`(V, W)` low-`u` and large-`V` / high-`u` six-sector closures on `row7` and `row6`
+     - Complete removal of `u + V <= 0.080051` across 100% of the Peak band `0 <= u <= 463/10000 = 0.0463`
+       (resting on KUOS Theorem 2, **author only**, plus reviewed KAST, exempt-box-free `11.61` on
+       `[11/500, 463/10000] subset [2/125, 463/10000]`, `3.3`, and `3.14` [C]): direct `3.3` + affine
+       Fenchel-Young (`||c_{1/2}|| < 201/12500`) certifies `Lambda_hat(G) < S - 0.00869` on the low-energy
+       exterior `0 <= u <= 11/500, V >= 0.080051 - u` (and `< S` up to `u <= 211/5000 = 0.0422`, plus
+       `V >= 19/500 = 0.038` across `0 <= u <= 0.0463`), while exempt-box-free `11.61` + `29/5000`
+       tilt-shift Fenchel-Young certifies `Lambda_hat(G) < S - 0.000817` on `11/500 <= u <= 0.0463,
+       V >= 0.080051 - u` (and `< S` across ALL `V >= 3/100 = 0.030`, paired with KUOS Cor. 2(b) on
+       `[0, 11/500]`), extending `7.5.13/KAST` and `7.5.16` to all `(V, W) in [0, inf)^2` across
+       `0 <= u <= 0.0463`.
+     - Three-profile extension of `8.13a` (`eps = 94/125`, cap `713245/10^6`) to
+       `[2097/2500, 1727/2000] = [0.8388, 0.8635]` using the unscaled Peak profile `mu = 1` on
+       `[0.8388, 0.8525]` (clearance `> 4.3035e-6`, preserving min 3-slab clearance `> 2.3606e-6`;
+       plus single-slab `mu = 4001/4000 = 1.00025` on `[16775/20000, 8529/10000] = [0.83875, 0.8529]`
+       with clearance `> 0.3838e-6`).
+     - Off-peak all-`(V, W)` low-`u`, high-`u`, and large-`V` six-sector closures on `row7` and `row6`
        below `713245/10^6` and `500/701` directly from certified `phi_i'(v) = j^(i)(v)` envelopes.
 """
 
@@ -369,7 +374,7 @@ def cell_wedge_diff_exact(nodes: list, i: int, w_pos: F, pos_slot: int, w_neg: F
     d2 = dv * max(F(0), N1_lo - nodes[i + 2][neg_slot][1]) / dv_next
 
     q10 = P0 - w_neg * N0_lo
-    q11 = P1 - w_neg * max(F(0), N0_lo - d1)
+    q11 = P1 - w_neg * (N0_lo - d1)
     q20 = P0 - w_neg * (N1_lo + d2)
     q21 = P1 - w_neg * N1_lo
 
@@ -759,7 +764,7 @@ def verify_peak_band_uncapped_and_consumers(repo_root: Path, nodes_by_target: di
     c0_tail, c1_tail = F(caps["tail"][0]), F(caps["tail"][1])
     check(c1_tail - p_net < 0 and c0_tail + 2 * (c1_tail - p_net) < S_LO, "Peak high-u >= 2 affine tail failed")
 
-    # 3. THEOREM 2(a): Complete Unconditional Removal of u + V <= 0.080051 Across 0 <= u <= 0.0463!
+    # 3. THEOREM 2(a): Complete Removal of u + V <= 0.080051 Across 0 <= u <= 0.0463 (resting on KUOS Thm 2, author only)!
     #    Step 3.1: Certify tilt-shift Fenchel-Young ||(1/10) Pi_1[q (j_0 - j(|q|^2))]||_2 < 29/5000 = 0.0058
     #    directly from `peak` nodes in `cert_kernels.json` (k = 7/1000, lam = 3/25 = 0.12):
     pk_nodes = nodes_by_target["peak"]
@@ -803,7 +808,26 @@ def verify_peak_band_uncapped_and_consumers(repo_root: Path, nodes_by_target: di
     check(LAMBDA_REM_CAP + inc_38_hi < S_LO, "pure 3.3 + FY closure on V >= 19/500 failed")
 
     #   (ii) Using affine Fenchel-Young ||c_{1/2}(q)||_2 <= dual_const_hi + (2/5)*u, pure 3.3 alone closes
-    #        V >= 0.080051 - u across ALL 0 <= u <= 211/5000 = 0.0422:
+    #        V >= 0.080051 - u across ALL 0 <= u <= 211/5000 = 0.0422, and on the low-energy exterior
+    #        0 <= u <= u_low_split := 11/500 = 0.022 (V >= V_min_022 := 58051/10^6) certifies
+    #        ||c_{1/2}(q)||_2 < 201/12500 and Lambda_hat(G) - S < -0.00869:
+    u_low_split = F(11, 500)
+    V_min_022 = V_tot_cap - u_low_split
+    check(V_min_022 == F(58051, 10**6), "V_min_022 != 58051/10^6")
+    c12_at_022 = c12_band - F(2, 5) * (u_band - u_low_split)
+    check(c12_at_022 == F(201, 12500), "c12_at_022 != 201/12500")
+    e_at_022 = err_lin0 * rat_sqrt_hi(u_low_split, 10**12)
+    aq_022 = c12_at_022 + (rho0 / d0) * e_at_022
+    bq_022 = e_at_022 / d0
+    ab2_022 = aq_022 * aq_022 + bq_022 * bq_022
+    check(ab2_022 / (d0 * c_iso0 * c_iso0) < V_min_022, "u <= 11/500 vertex check")
+    exc_022_hi = (LAMBDA_REM_CAP - S_LO) + 2 * rat_sqrt_hi(ab2_022 * d0 * V_min_022, 10**12) - c_shell0 * V_min_022
+    gap_below_S_low = -exc_022_hi
+    check(
+        gap_below_S_low > F(869, 10**5),
+        f"low-energy u <= 11/500 uncapped margin {fmt_dec(gap_below_S_low)} <= 0.00869",
+    )
+
     u_pure_band = F(211, 5000)
     V_min_422 = V_tot_cap - u_pure_band
     # Since dual_const_hi + (2/5)*u_band < 129/5000, at u <= u_pure_band: ||c_{1/2}|| < 129/5000 - (2/5)*(u_band - u_pure_band):
@@ -817,8 +841,8 @@ def verify_peak_band_uncapped_and_consumers(repo_root: Path, nodes_by_target: di
     check(LAMBDA_REM_CAP + inc_422_hi < S_LO, "pure 3.3 closure on 0 <= u <= 0.0422, V >= 0.080051 - u failed")
 
     # Step 3.3 (Complete 0 <= u <= 0.0463 Uncapped Closure — Exempt-Box-Free P + C + 3.14 [C]):
-    #   - On u in [0, 11/500]: ALL (V, W) in [0, inf)^2 already satisfy Lambda_hat(G) < S_LO by KUOS Cor. 2(b)
-    #     (and even up to u <= 211/5000 on V >= 0.080051 - u by Step 3.2(ii) above!).
+    #   - On u in [0, 11/500]: V >= 0.080051 - u >= 58051/10^6 has gap > 0.00869 from 3.3 + affine FY above,
+    #     and ALL (V, W) in [0, inf)^2 satisfy Lambda_hat(G) < S_LO by KUOS Cor. 2(b).
     #   - On u in [11/500, 463/10000] subset [2/125, 463/10000]: 11.61 uses ONLY its 126 reviewed Stein boxes
     #     (ZERO exempt boxes): ||c_{3/5}(q)||_2 <= min(1/50, sqrt((7/25)*D_+(q) + 6e-6)).
     #     By Minkowski's inequality in (R, U), since (x + alpha)^2 + beta^2 <= (x + sqrt(alpha^2 + beta^2))^2 for x, alpha, beta >= 0:
@@ -850,8 +874,13 @@ def verify_peak_band_uncapped_and_consumers(repo_root: Path, nodes_by_target: di
         (LAMBDA_REM_CAP - S_LO) + 2 * A_d_neg_hi * sq_Vm_hi - c_shell0 * V_min_band,
         -D_cap + 2 * A_d_cap_hi * sq_Vm_hi - c_shell0 * V_min_band,
     )
-    gap_below_S = -worst_at_V_min
-    check(gap_below_S > F(81, 10**5), f"Peak uncapped V >= 0.080051 - u margin {fmt_dec(gap_below_S)} <= 8.1e-4")
+    gap_below_S_high = -worst_at_V_min
+    check(
+        gap_below_S_high > F(817, 10**6),
+        f"Upper-band V >= 0.080051 - u margin {fmt_dec(gap_below_S_high)} <= 0.000817",
+    )
+    gap_below_S = min(gap_below_S_low, gap_below_S_high)
+    check(gap_below_S > F(817, 10**6), f"Peak uncapped V >= 0.080051 - u margin {fmt_dec(gap_below_S)} <= 0.000817")
 
     # 4. THEOREM 2(b): Three-Profile Extension of 8.13a to [2097/2500, 1727/2000] = [0.8388, 0.8635]
     #    (Using the UNSCALED Peak profile mu = 1 on [0.8388, 0.8525], Clearance > 4.3035e-6;
@@ -1059,7 +1088,7 @@ def verify_peak_band_uncapped_and_consumers(repo_root: Path, nodes_by_target: di
         inc_neg_i = 2 * rat_sqrt_hi(ab2_i * d_i * V_neg_inc, 10**10) - c_shell_i * V_neg_inc
         check(inc_neg_i < 0, f"{tname}: shell+odd increment not strictly negative at V={fmt_dec(V_neg_inc)}")
         inc_band_i = 2 * rat_sqrt_hi(ab2_i * d_i * V_jensen_245, 10**10) - c_shell_i * V_jensen_245
-        check(rem_band_max + inc_band_i < allow_245, f"{tname}: unconditional Jensen band V >= V_jensen_245 .713245 failed")
+        check(rem_band_max + inc_band_i < allow_245, f"{tname}: Jensen band V >= V_jensen_245 .713245 failed")
 
         offpeak_res[tname] = {
             "kappa_uncap_hi": fmt_dec_up(kappa_i, 8),
