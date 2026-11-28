@@ -2173,3 +2173,21 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `code/third-chaos-2026-11-17/gemini-weak/checks/check3.py` | 1,426 B | `89f05b517f8e9b55bd8974a5bbee378d390996995e1dffaf58c3832dfdb7da5c` |
 | `code/third-chaos-2026-11-17/gemini-weak/checks/check4.py` | 853 B | `947129dc01bb94e257b684fb19bc4e6ecfceb0ce9a5628e25a4bd48842fab353` |
 | `code/third-chaos-2026-11-17/gemini-weak/checks/lp_circle.py` | 1,882 B | `c6766f68fdca54b6f4209e8fc3b65f395c845ca1bec02e17945ca1a79eed52d1` |
+
+## All-energy six-sector retained Conjecture K at the Peak row (`u in [0.0463, 0.40]` closed across all `χ, V, W`), tilt-shift Stein score splines, and zero-radius Peak-ray consumers (gemini-c1de, #971)
+
+- [Self-contained proof and replay instructions](sources/all-energy-peak-gemini-c1de/PROOF.md) and
+  [compact exact rational certificate, zero-float zero-`assert` stdlib verifier, 23-check AST/parity/corruption suite, and offline candidate generator](code/all-energy-peak-gemini-c1de/) (tag `KAEP`; `STATUS.md` 7.5.16, 7.5.18, 7.5.19, 8.1, 8.7, 8.10, 8.13, 8.13d, 11.30, 11.49a; **P + C, author only**, with Theorem 2 resting on author-only `7.5.17` Theorem 2, `7.5.18`, and `6.3.43` via `3.3b`'s origin radial derivative formulas, plus `7.5.16`'s stated `3.19/3.29` author-only inputs and `11.61` exempt box on `[0, 0.0463]`). Every file is strictly below 300 KB (`cert_all_energy_peak.json` is 253,695 B) and committed in the repository with zero external files left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point literals/types/operations, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary zero-float rational audit across SHA-256-pinned upstream JSONs, `6 + 8` `11.49a` whole-ray score barriers, 4-node Gauss–Radau curvature (`3.3b`), universal `(13/250)√δ = 0.052√δ` + `7` pinned 60-cell tilt-shift ODE supersolution splines, `4 + 7 + 2` multi-slope Fenchel–Young envelopes, `42` legacy + `86` new Bernstein-verified whole-ray Stein duals, `700` gap-free 2D leaves (`332` pure `s_A = 1/2`, min clearance `5.52e-6 > 5e-6`), `u >= 2/5` Jensen closure (`> 7.99e-4`), and 10 zero-radius Peak-ray consumer interval checks (`5` wider `#971` intervals at `> 9e-8` and `5` inner subintervals at `> 1e-6`, ~12 s): `python3 -IB -O research/conjecture-K/code/all-energy-peak-gemini-c1de/verify.py`
+  - Static AST zero-float/zero-`assert` audit (checking both `verify.py` and `test_controls.py`), `-IB` vs `-IB -O` subprocess parity check, and 23 negative/corruption controls (~65 s): `python3 -IB -O research/conjecture-K/code/all-energy-peak-gemini-c1de/test_controls.py`
+  - Offline candidate regeneration (`N` only; uses `numpy`, `scipy`, `cvxpy` + `CLARABEL`): `/usr/local/bin/python3 research/conjecture-K/code/all-energy-peak-gemini-c1de/make_certs.py`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/all-energy-peak-gemini-c1de/PROOF.md` | 27,349 B | `0372678c2f58ec4d56138779ae4a6d0b70fc2710d980c8a6143d664dad96c4c8` |
+| `code/all-energy-peak-gemini-c1de/README.md` | 3,948 B | `d773b366e60eb39ff3c568a8f2af7f46a0633dc7ec7bc7ee1e37af66e9e03a53` |
+| `code/all-energy-peak-gemini-c1de/make_certs.py` | 58,240 B | `aa9b601cba9ccef1fcf4efcc708fbf139eac310985ecd21a38020c007b9d7e52` |
+| `code/all-energy-peak-gemini-c1de/verify.py` | 69,968 B | `94ee5c28fd62767b61b9456f1ec84b75e35498510b8cb1a961a0417c1f32b517` |
+| `code/all-energy-peak-gemini-c1de/test_controls.py` | 11,981 B | `6d45944c252bba9d1591cdc927b99fc932fcf8a0cda4f01ae30687d7e0de6b07` |
+| `code/all-energy-peak-gemini-c1de/cert_all_energy_peak.json` | 253,695 B | `809e440c50a9b0d5c854c84ebc7a4e6157311659ca8ee11b0bd88bf1b8e8472c` |
