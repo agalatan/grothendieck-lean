@@ -6,8 +6,9 @@ import re
 import subprocess
 
 
+# AGENTS.md §8: only the cap checker and the lake files force a rebuild that a 16 GB hosted VM cannot hold.
 HEAVY_PATHS = """
-Grothe/UpperChaos Grothe/Upper GrotheKernel GrotheCapsKernel
+GrotheCapsKernel
 lakefile.toml lake-manifest.json lean-toolchain
 """.split()
 

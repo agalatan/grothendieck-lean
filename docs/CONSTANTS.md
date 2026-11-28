@@ -106,7 +106,7 @@ None of these is the current bound.
 | number | what it is | where |
 |---|---|---|
 | `1.404554025` | an earlier upper bound of this repository: the initial twelve-preprocessor bivariate certificate (#856), $10^{27}/711969765819834623238463058 = 1.4045540246340\ldots$ rounded up to nine decimals | git history |
-| `1.404556392` | an earlier upper bound of this repository: the angular-selector mixture, $10^{27}/711968565817136711740669035 = 1.4045563919697\ldots$ rounded up to nine decimals | `Grothe.Upper.Selector.isBound` (`Grothe/Upper/Selector/Bound.lean`) |
+| `1.404556392` | an earlier upper bound of this repository: the angular-selector mixture, $10^{27}/711968565817136711740669035 = 1.4045563919697\ldots$ rounded up to nine decimals | `Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/Bound.lean` |
 | `1.4020253021` | an earlier lower bound: the first-chaos retuning at weight $391473741/6250000000000$, $1/B = 500000000000/356626944773$, before the retuned row shares of #906 | git history |
 | `1.4020238808` | an earlier lower bound: the first-chaos retuning before it used both physical prices (#886) | git history |
 | `1.4020221627` | an earlier lower bound of this repository: the identity-tail witness with transported Stein cuts and the amplitude envelope, $1/B = 25000000000000/17831387166289$ | `Grothe.Lower.SparseEnvelope.endpoint_eq` |

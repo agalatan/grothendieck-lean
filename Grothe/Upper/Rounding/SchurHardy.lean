@@ -14,7 +14,7 @@ set_option warningAsError true
 /-!
 # Holomorphic Hardy continuation, Gaussian-amplitude circle cover, and real Mehler identification
 
-Connects the precompiled interval checkers `circleMeanOK` and `regionOK` (`Grothe.Upper.Kernel.Hardy`)
+Connects the interval checkers `circleMeanOK` and `regionOK` (`Grothe.Upper.Kernel.Hardy`)
 to the weighted square-sum Hardy tail hypothesis `∀ J, ∑_{n < J} h_n² ρ^{2(2n+1)} ≤ B` of
 `hardy_tail` (`Transfer.lean`):
 1. Holomorphy of Gaussian-type parametric integrals (`differentiableOn_integral_exp`);

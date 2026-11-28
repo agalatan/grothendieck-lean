@@ -1,8 +1,7 @@
 # abandonware
 
 Lean modules that left the libraries and are kept because a planned or running line of work would reuse them.
-Nothing here is built, imported or checked: the folder is outside the Lake libraries (`Grothe/`, `GrotheKernel/`,
-`GrotheCapsKernel/`, `GrotheQuadKernel/`, `GrotheQuadExtKernel/`), CI's forbidden-code scan is limited to those
+Nothing here is built, imported or checked: the folder is outside the Lake libraries (`Grothe/`, `GrotheCapsKernel/`), CI's forbidden-code scan is limited to those
 folders, and `tools/gen_root_imports.py` does not import these modules (it only drops axiom-list entries that name
 declarations found here and not in the libraries).
 
@@ -28,8 +27,10 @@ and the task that would use it.
 | angular selector | 24 | `Upper/Selector/**`: the angular-selector mixture (a Gaussian angular selector with a signed linear preprocessor, its Wiener approximation `PhysicalColumn`, the native comparison `NumericWitness.budgets_ok`), which proved K ≤ 1.404556392 (`Selector.isBound`) until the bivariate channels replaced it (#951); last built at master 5f0a086a5 | undecided (user, 28 November 2026: kept here for now); a mixture that adds an angular selector to the bivariate channels |
 | packed-dyadic decoder | 4 | `UpperChaos/LegacySingleCharacterSplit`, `PackedDyadicStructural`, `PackedDyadicLegacyDelimiter`, `PackedDyadicSourceAssembly`: kernel-checked statements about the decoder of the stored Taylor centres | retiring the native fact `Grothe.UpperChaos.taylor_centers_decode_check` |
 
-**These files are not kept compiling.** Their imports from `Grothe.*` all exist, in the libraries or in this folder,
-but none was rebuilt after it left the build, and the library has changed since. To revive a module: move it back to
+**These files are not kept compiling.** None was rebuilt after it left the build, and the library has changed since:
+some of their imports no longer exist (`Grothe.Upper.Disk` for `ScalarOpt`, `Grothe.Haagerup.Phase` for
+`Haagerup/PhaseStability`, `Grothe.UpperChaos.PackedDyadic` and `PackedDyadicChunks` for the packed-dyadic files;
+they are in git history). To revive a module: move it back to
 its path under `Grothe/`, run `python3 tools/gen_root_imports.py`, repair what changed, and connect it to the main
 proof (a module that `Grothe.MainResult` does not import is removed again).
 

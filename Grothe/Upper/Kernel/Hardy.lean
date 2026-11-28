@@ -3,7 +3,7 @@ import Grothe.Upper.Kernel.Basic
 set_option warningAsError true
 
 /-!
-# Hardy-space Gaussian Schur checker & disc quadtree (Mathlib-free, precompiled)
+# Hardy-space Gaussian Schur checker & disc quadtree (Mathlib-free)
 
 Interval evaluation of:
 1. the fixed-amplitude Gaussian Schur bound
