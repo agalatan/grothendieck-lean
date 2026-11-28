@@ -176,7 +176,7 @@ Every new disk positivity check, Hardy circle budget, and rational tail comparis
 |---|---|
 | `Grothe/Statement.lean`, `Grothe/StatementBridges.lean` | the statement (definitions only) and what its targets say about the constant |
 | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` | the theorem `main_bounds` with both bounds; the upper bound |
-| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (channels, transfer theorem, interval and Hardy soundness, cell data), `Certificate/` (parameters, head, contour of the first channel, unequal cutoffs), `Bivariate/` (the bivariate channels, generated from `data/upper-bivar/`: contours, mixed head, transfer, `isBound`), `Result.lean`; `Selector/` holds an earlier angular-selector mixture that `main_bounds` does not use |
+| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (channels, transfer theorem, interval and Hardy soundness, cell data), `Certificate/` (parameters, head, contour of the first channel, unequal cutoffs), `Bivariate/` (the bivariate channels, generated from `data/upper-bivar/`: contours, mixed head, transfer, `isBound`), `Result.lean` |
 | `haagerup-article/` | the article, frozen, with its own Lean package under `anc/` |
 | `Grothe/Transfer.lean` | `IsGrothendieckBound`, dominated kernels, the transfer inequality |
 | `Grothe/Lower/` | the lower certificate: its checker in exact rational arithmetic with the soundness of rows, Stein cuts, the mass row and the envelope; the generated row data; the transfer to finite matrices |
