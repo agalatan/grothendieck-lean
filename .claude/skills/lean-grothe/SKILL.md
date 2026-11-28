@@ -53,7 +53,6 @@ statement or from `python3 scripts/check_constants.py --print`, never from memor
 | `Grothe/Lower/` | lower certificate: exact rational checker, rows, Stein cuts, mass row, envelope, transfer to matrices |
 | `Grothe/LowerAnalytic/` | Gaussian analysis for the lower bound; the node caps (`Cap*.lean`, `CapRowKK`, `CapPieces/`, `CapNodes`) |
 | `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (the channels' library), `Certificate/` (their certificate), `Bivariate/` (the bivariate channels and the transfer of the mixture), `Result.lean` |
-| `Grothe/Upper/Selector/` | the angular selector: an earlier, weaker mixture; not used by `main_bounds` |
 | `GrotheCapsKernel/` | the Mathlib-free checker program of the node caps, a precompiled library |
 | `Grothe.lean`, `GrotheCapsKernel.lean` | generated roots (`python3 tools/gen_root_imports.py`); never edit by hand |
 | `data/` | inputs of generated modules; `data/axioms/` the lists the axiom check reads |

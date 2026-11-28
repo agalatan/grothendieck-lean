@@ -6,7 +6,7 @@ Nothing here is built, imported or checked: the folder is outside the Lake libra
 folders, and `tools/gen_root_imports.py` does not import these modules (it only drops axiom-list entries that name
 declarations found here and not in the libraries).
 
-The repository proves 1.4020221627 < K_G^ℂ ≤ 1.404550522 (`Grothe.Statement.main_bounds`; the constants are stated
+The repository proves 1.4020271923 < K_G^ℂ ≤ 1.404550522 (`Grothe.Statement.main_bounds`; the constants are stated
 exactly in [`docs/CONSTANTS.md`](../docs/CONSTANTS.md)). No module of this folder is part of that proof.
 
 Policy (user, 4 and 15 November 2026): Lean code that `main_bounds` does not use leaves the libraries. On
@@ -25,6 +25,7 @@ and the task that would use it.
 | cubic-chaos budgets | 8 | `Lower/SteinFusion`, `Lower/Reserve`, `Lower/MomentLift`, `LowerAnalytic/FourthMoment` (E F⁴ ≤ 93 (E F²)² on the real third chaos), `JointSixth`, `JointBudget`, `MomentCone`, `MomentConeBoundary` | the row certificates of Conjecture K ([`research/conjecture-K`](../research/conjecture-K/README.md)) and of a degree-5 game, when they need fused Stein cuts or joint sixth-moment budgets |
 | cubic-witness ceiling | 1 | `LowerAnalytic/ScalarCubicFamilyCeiling`: the arithmetic behind the ceiling 1.4022581233 of the witnesses P₁,₀ − zP₂,₁; the Gaussian inputs are hypotheses | the Lean part of `research/conjecture-K/STATUS.md` 12.2; its written proof is in `research/conjecture-K/sources/cubic-witness-ceiling-2026-10-23/` |
 | phase Taylor bounds | 5 | `Haagerup/PhaseStability`, `PhaseTaylorAlgebra`, `PhaseTaylorSharp`, `PhaseTaylorOptimal`, `PhaseTaylorCubic`: ‖ph z − 1 − (z − Re z)‖ ≤ 2‖z − 1‖², the optimality of the coefficient 2, and the cubic refinement | a certificate for a perturbed phase channel ([`research/upper-channels`](../research/upper-channels/STATUS.md), 8.1 and 9.5) |
+| angular selector | 24 | `Upper/Selector/**`: the angular-selector mixture (a Gaussian angular selector with a signed linear preprocessor, its Wiener approximation `PhysicalColumn`, the native comparison `NumericWitness.budgets_ok`), which proved K ≤ 1.404556392 (`Selector.isBound`) until the bivariate channels replaced it (#951); last built at master 5f0a086a5 | undecided (user, 28 November 2026: kept here for now); a mixture that adds an angular selector to the bivariate channels |
 | packed-dyadic decoder | 4 | `UpperChaos/LegacySingleCharacterSplit`, `PackedDyadicStructural`, `PackedDyadicLegacyDelimiter`, `PackedDyadicSourceAssembly`: kernel-checked statements about the decoder of the stored Taylor centres | retiring the native fact `Grothe.UpperChaos.taylor_centers_decode_check` |
 
 **These files are not kept compiling.** Their imports from `Grothe.*` all exist, in the libraries or in this folder,
