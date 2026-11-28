@@ -4,11 +4,9 @@
 # It ends with an audit of your remote branches (set AGENT_ID=<your id>; without it, every agent's): every branch you
 # pushed, its check (red, green, running for hours), conflicts with master, its pull request (open, RFC/WIP, reviewed,
 # green but not landed), branches already in master; each with an ACTION line. Deal with every ACTION line about your branches.
-#   --build   afterwards, start the local master build job (scripts/master_build_job.sh: background, niced,
-#             incremental, in its own worktree) unless it is running or the cache is current. It publishes the
-#             snapshot .lake/master-cache that new worktrees clone (AGENTS.md §5). One job at a time (pid in
-#             $MAIN/.lake/master-build.pid, log in $MAIN/.lake/master-build.log).
 #   --status  only report the local build cache: which master commit it holds, and whether a build is running.
+# The local master build is started only by the user, with scripts/local_master_build.sh (AGENTS.md §5); --build,
+# which used to start it, now refuses.
 # During a freeze of master (a branch `staging` exists on GitHub, docs/FULL_BUILD_BATCH.md): it also fast-forwards
 # the local `staging`, says so in a banner, and audits your branches against origin/staging instead of origin/master:
 # base new work on origin/staging, merge origin/staging into your branches, target pull requests at staging.
@@ -19,13 +17,6 @@ PIDF="$MAIN/.lake/master-build.pid"
 LOG="$MAIN/.lake/master-build.log"
 
 running() { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; }
-
-start_build() {
-  # run a private copy: syncs may change scripts/master_build_job.sh while bash is still reading it
-  cp "$MAIN/scripts/master_build_job.sh" "$MAIN/.lake/master-build-job.sh"
-  (cd "$MAIN" && bash -c 'set -m; nohup nice -n 15 bash .lake/master-build-job.sh > .lake/master-build.log 2>&1 & echo $! > .lake/master-build.pid')
-  echo "started the master build job (pgid $(cat "$PIDF")); log $LOG"
-}
 
 status() {
   local head built
@@ -263,13 +254,8 @@ if [ "$BASE" = staging ]; then
 fi
 freeze_banner
 if [ "${1:-}" = "--build" ]; then
-  if running; then
-    echo "master build job already running (pgid $(cat "$PIDF")); log $LOG"
-  elif [ "$(cat "$MAIN/.lake/master-cache/built-commit" 2>/dev/null || true)" = "$(git -C "$MAIN" rev-parse origin/master)" ]; then
-    echo "local build cache already current"
-  else
-    start_build
-  fi
+  echo "sync_master.sh --build no longer starts a build: only the user builds master locally" \
+       "(scripts/local_master_build.sh, AGENTS.md §5). Synced; nothing built." >&2
 fi
 packages_check
 audit

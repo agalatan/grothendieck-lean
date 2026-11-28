@@ -19,7 +19,7 @@ if [ -z "$COMMON" ] || [ "$(cd "$COMMON" && pwd -P)" != "$(cd "$MAIN/.git" && pw
 fi
 SRC="$MAIN/.lake/master-cache"
 if [ ! -f "$SRC/built-commit" ]; then
-  echo "no published master cache yet ($SRC); run scripts/sync_master.sh --build and wait for it" >&2; exit 1
+  echo "no published master cache yet ($SRC); ask the user to build master locally (scripts/local_master_build.sh)" >&2; exit 1
 fi
 mkdir -p "$WT/.lake"
 if [ -f "$MAIN/scripts/package_store.sh" ]; then

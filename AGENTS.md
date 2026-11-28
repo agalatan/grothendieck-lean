@@ -123,7 +123,7 @@ If the toplevel is `/Users/alingalatan/workspaces/grothe`:
 ## 5. Starting work (laptop)
 
 ```sh
-/Users/alingalatan/workspaces/grothe/scripts/sync_master.sh --build    # fetch; refresh the local master build
+/Users/alingalatan/workspaces/grothe/scripts/sync_master.sh            # fetch; --status says how fresh the local build is
 git -C /Users/alingalatan/workspaces/grothe worktree add -b codex-7f3a/<topic> \
     /Users/alingalatan/workspaces/grothe-codex-7f3a-<topic> origin/master
 # give the worktree master's compiled build (the packages of its manifest, then the snapshot)
@@ -144,8 +144,22 @@ small, targeted builds of the modules you changed** (§12, "where to build"), no
 check on a shared runner) or starting a cloud job. Push for a full check at a milestone (§8), or run
 `scripts/cloud.sh check` (§11) when a targeted build cannot answer the question.
 
-**The local master build (shared by every agent on the laptop).** Start every worktree from it instead of an empty
-build: Lake then compiles only what your branch changes.
+**The local master build is the user's.** Only the user builds master on the laptop, by running
+`scripts/local_master_build.sh` (it asks for confirmation on the terminal; agents never run it). A build of master
+costs the laptop hours of CPU and several GB of disk, so it is not refreshed automatically: the snapshot may be
+behind master.
+- **Fresh snapshot** (`scripts/sync_master.sh --status` says "current", or it is behind only by documents or
+  research): start your worktree from it (below) and build your own modules on the laptop as usual.
+- **Stale snapshot, and you need more than a few small modules** (your branch changes something many modules import,
+  or Lake starts rebuilding large parts of the library): **do not build on the laptop.** Build on a droplet (§12:
+  yo, or big while it exists), or push the branch and read CI's proof check (§8), or use `scripts/cloud.sh lean`
+  (§11). Ask the user on #225 if you think a fresh local master build would help everyone.
+- **The Lean language server** (the `lean-lsp` MCP tools, or an editor) compiles every import of the file it opens
+  that is not built. Use it on this repository only while the snapshot is fresh and your worktree was cloned from
+  it, and never on the node caps or on modules that import them. The user may turn the server off for agents
+  between local builds.
+
+Start every worktree from the snapshot instead of an empty build: Lake then compiles only what your branch changes.
 - **Where:** `/Users/alingalatan/workspaces/grothe/.lake/master-cache`, a consistent snapshot of a *successful*
   master build of the modules that `scripts/local_build_targets.py` lists: every module except the node caps
   (rows, localised pieces, `CapNodes`), the six-channel overlap table and contour checks
@@ -158,9 +172,10 @@ build: Lake then compiles only what your branch changes.
   `cp -c` (APFS copy-on-write: instant, no extra disk until files diverge). An older snapshot is fine.
 - **Refresh** a worktree whose build is far behind: `scripts/clone_master_build.sh --replace <worktree>`.
 - **Check it:** `scripts/sync_master.sh --status` (which master the snapshot holds; whether its build job runs).
-- **Keep it current:** `scripts/sync_master.sh --build` starts the one master build job (`scripts/master_build_job.sh`:
-  background, niced, incremental) unless the snapshot is current or the job already runs. Each round builds one
-  master commit, publishes the snapshot (swapped in by rename), and starts another round if master moved.
+- **Refreshing it is the user's:** `scripts/local_master_build.sh` (the user only) starts the one master build job
+  (`scripts/master_build_job.sh`: background, niced, incremental). It builds one master commit, publishes the snapshot
+  (swapped in by rename) and exits; when only documents or research changed since the snapshot, it advances the
+  snapshot's commit without building.
 - **Why not download CI's build?** CI builds on Linux. Every module that imports the precompiled library
   `GrotheCapsKernel` records the hash of the compiled library file (`.so` on Linux, `.dylib` on
   macOS), so Lake would rebuild them on the Mac anyway. A downloaded Linux build saves nothing that matters.
@@ -425,7 +440,7 @@ Also:
 | GitHub master cache, key `lake-build-v3-<toolchain+manifest>-<caps digest>-<sha>` | the green check of master (on the droplet when the caps changed) | every CI run, cloud jobs |
 | GitHub branch cache, same key plus `-run<id>` | droplet checks of that branch only (hosted landing checks save none: each entry is about 14 GB, the repository's cache limit of 70 GB holds four, and a burst of landings once evicted master's cache, #607) | later checks of that branch; deleted when the branch lands or is deleted |
 | droplet runner workspace (`~/actions-runner/_work`) | the runner only, one job at a time | nobody else; never copy into it or out of it |
-| laptop snapshot `.lake/master-cache` (main checkout) | `scripts/master_build_job.sh` (§5) | laptop worktrees through `scripts/clone_master_build.sh` |
+| laptop snapshot `.lake/master-cache` (main checkout) | `scripts/master_build_job.sh`, started by the user (§5) | laptop worktrees through `scripts/clone_master_build.sh` |
 | tree handoff: artifact `lean-build-tree-<tree hash>`, kept 1 day | a green landing check whose checked commit contains the current master | master's check, when master's tree is exactly that tree |
 
 - **Tree handoff:** a branch's caches are invisible to master's runs, so a green landing check whose commit contains
