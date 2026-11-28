@@ -9,7 +9,6 @@ import contextlib
 import io
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -221,7 +220,7 @@ class TestGenUpperBivar(unittest.TestCase):
             finally:
                 sym_dir.unlink()
 
-    def test_legacy_haag_alias_and_baseline_certificate(self) -> None:
+    def test_legacy_haag_alias(self) -> None:
         self.assertEqual(gen._normalize_channel_kind("haag"), "phase")
         for kind in ("tcell", "tig", "phase"):
             self.assertEqual(gen._normalize_channel_kind(kind), kind)
@@ -264,24 +263,18 @@ class TestGenUpperBivar(unittest.TestCase):
                     (out_phase / rel).read_text(encoding="utf-8"),
                 )
 
-            # Replay origin/master's baseline certificate directly if available in git history.
-            for ref in ("origin/master:data/upper-bivar/certificate.json",):
-                proc = subprocess.run(
-                    ["git", "show", ref],
-                    cwd=ROOT,
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-                if proc.returncode == 0 and '"haag"' in proc.stdout:
-                    base_cert = tmp / "master_cert.json"
-                    base_out = tmp / "master_out"
-                    base_cert.write_text(proc.stdout, encoding="utf-8")
-                    rc_b, out_b, err_b = _run_gen(base_cert, base_out, check=False)
-                    self.assertEqual(rc_b, 0, msg=err_b)
-                    self.assertIn("Synced 76 files", out_b)
-                    rc_b_chk, _, err_b_chk = _run_gen(base_cert, base_out, check=True)
-                    self.assertEqual(rc_b_chk, 0, msg=err_b_chk)
+    def test_full_legacy_certificate(self) -> None:
+        # Unmodified certificate from 11826b338, before "haag" was named "phase".
+        cert = ROOT / "scripts/fixtures/upper-bivar/legacy-certificate.json"
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td) / "generated"
+            rc, _, err = _run_gen(cert, out_dir)
+            self.assertEqual(rc, 0, err)
+            self.assertEqual(len(list(out_dir.rglob("*.lean"))), 76)
+            phase_check = (out_dir / "ContourChecks/Channel3.lean").read_text(encoding="utf-8")
+            self.assertIn("meanQ1PhaseArcsOK newP3", phase_check)
+            rc, _, err = _run_gen(cert, out_dir, check=True)
+            self.assertEqual(rc, 0, err)
 
 
 if __name__ == "__main__":

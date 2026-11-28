@@ -1,0 +1,24 @@
+name: Bivariate generator regressions
+
+on:
+  push:
+    paths:
+      - 'tools/gen_upper_bivar.py'
+      - 'scripts/test_gen_upper_bivar.py'
+      - 'scripts/fixtures/upper-bivar/**'
+      - 'data/upper-bivar/certificate.json'
+      - 'Grothe/Upper/Rounding/Data/TCellData.lean'
+      - '.github/workflows/upper-bivar-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test bivariate generator compatibility and file handling
+        run: python3 -IB scripts/test_gen_upper_bivar.py -v
