@@ -5,7 +5,7 @@ set_option warningAsError true
 /-!
 # Mathlib-free Fejér–Riesz SOS, 1024-bit Laguerre table, and Hermite overlap kernels
 
-Pure `Init` + `Grothe.Upper.Kernel.Table` module (precompiled to native C):
+Pure `Init` + `Grothe.Upper.Kernel.Table` module:
 1. Compact 5-char base-64 ASCII decoder for `36 × 64 × 64` integer Fourier tables;
 2. Exact integer Fejér–Riesz Sum-of-Squares unit-disk checker `sosAllOK` (`SH = 24`, `CAP = 2⁴⁸`);
 3. Square-root-free, `π`-free, `Γ`-free 1024-bit integer-interval Laguerre cell integral table

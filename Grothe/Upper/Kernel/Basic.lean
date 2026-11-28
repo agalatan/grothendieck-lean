@@ -1,11 +1,11 @@
 set_option warningAsError true
 
 /-!
-# Fixed-point 128-bit interval arithmetic kernel (Mathlib-free, precompiled)
+# Fixed-point 128-bit interval arithmetic kernel (Mathlib-free)
 
 Intervals are pairs of integers `⟨lo, hi⟩` representing `[lo / D, hi / D]` with `D = 2^128`.
-All operations round outward. This module imports only `Init` so that `Grothe.Upper.Kernel` compiles to
-native C code (`precompileModules = true`) for fast `native_decide` verification.
+All operations round outward. This module imports only `Init` so that `native_decide` evaluates it
+with compiled code, without Mathlib.
 
 Agent-ID: gemini-21d5
 -/

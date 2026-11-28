@@ -1,8 +1,9 @@
 # The batch for the next full build
 
-This file exists only on the branch `claude-b9ee/full-build-batch`. It is removed by the last commit before the
-branch lands. The list of what the batch contains is the epic
-[#786](https://github.com/agalatan/grothendieck-lean/issues/786); this file holds the rules of the branch.
+The runbook of a full build: the rules of the batch branch that collects the changes, how the build is started,
+the package store of the cold build, and the freeze of master meanwhile. It was first used for #787 (epic #786,
+landed on 28 November 2026, freeze ended by #951). The epic of the next batch lists what it contains; "this branch"
+below is that batch branch, owned by the agent the user names.
 
 ## What the branch is for
 
@@ -51,7 +52,7 @@ Mathlib are then upgraded to the latest stable versions in the same build.
    that the first one saved for this branch and, because the lake files changed, runs on a heavy runner again:
    minutes if it gets the runner whose workspace holds the first build and the caps closure did not change again,
    a full build otherwise (so keep one heavy runner online for the landing).
-4. Merge master, remove this file, and push **with `[skip ci]` on this final commit too**: for a new node-cap
+4. Merge master and push **with `[skip ci]` on this final commit too**: for a new node-cap
    digest an ordinary push check fails at once by design (AGENTS.md §8), and with `FORCE_HEAVY` on it would start a
    second heavy build beside the landing build. Remove the `WIP` label, get the review at the head
    (`scripts/review.sh`), and comment `/land claude-b9ee`. The one full build is started by that comment:

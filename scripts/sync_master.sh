@@ -53,7 +53,7 @@ freeze_banner() {
   [ "$BASE" = staging ] || return 0
   echo
   echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
-  echo "!! MASTER IS FROZEN for a full build (docs/FULL_BUILD_BATCH.md on the batch branch; announcement on issue #225)."
+  echo "!! MASTER IS FROZEN for a full build (docs/FULL_BUILD_BATCH.md; announcement on issue #225)."
   echo "!! Until the freeze ends, use STAGING instead of master everywhere:"
   echo "!!   - base new worktrees on origin/staging; merge origin/staging (not origin/master) into your branches;"
   echo "!!   - pull requests target staging: gh pr create --base staging, or gh pr edit <n> --base staging;"

@@ -3,7 +3,7 @@ import Grothe.Upper.Kernel.Basic
 set_option warningAsError true
 
 /-!
-# Truncated bivariate kernel composition (Mathlib-free, precompiled)
+# Truncated bivariate kernel composition (Mathlib-free)
 
 Encloses the first `K` coefficients of
 
