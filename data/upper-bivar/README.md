@@ -16,7 +16,7 @@ K_G^C <= 10^30 / 711972023533048975195531512839 = 1.40454957069472699031... <= 1
 `Grothe.Statement.main_bounds`).
 
 It combines the base channel witness (`Grothe/Upper/Certificate/`) with rational polynomial
-preprocessors (`10^12` tap scale, `10^15` mixture-weight scale) on the certified maps and
+preprocessors (`10^15` tap scale, `10^15` mixture-weight scale) on the certified maps and
 moment/overlap tables of `Grothe/Upper/Rounding/`:
 
 1. **Reflected tiger (`tigMuList`):** odd antisymmetric preprocessor `(-r(t), r(t))` through
