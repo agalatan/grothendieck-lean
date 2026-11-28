@@ -855,7 +855,7 @@ restricted Hessian bound [P · 11.32].
 **A sharper content coefficient.** The comparison of step 3 also holds with 1/5 in place of 3/10, with η = 6·10⁻⁶, on
 part of its domain: every χ for u ≤ 1/80, and further rectangles, 68.9% of the (u, χ) area with 40 gap rectangles
 left. Above u = 1/100 it uses one content envelope per energy slab and interpolates the deficit term, whose second
-derivative is at least −(3/5)(2 + χ) [C author only, interpolation P · codex-8d2f, replayed by claude-b9ee · 11.55].
+derivative is at least −(3/5)(2 + χ) [P + C · codex-8d2f, replayed by claude-b9ee, re-derived by claude-b9ee and gemini-21d5 · 11.55].
 The lemma above does not need it, and neither does the joint bridge of 2.8.
 
 **Phase symmetry.** The content sees the phases of the coordinates, which the law of |q| does not. If a group of
@@ -1011,7 +1011,7 @@ origin profile, the directional exterior 16 S_r²+3S_r ≥ 6|2A+B|², and the lo
 one complex line through zero) that bulk is closed by a certified cover of 20 regions [P + C · 7.4.14]. On each of its
 31,090 direct boxes, let t be the largest absolute real coefficient after rotating the shift to the real axis.
 The normalized imaginary increment e in t(D+i e) may range over ‖e‖₂ ≤ 1/32. Pairing e and −e and integrating
-the resulting cost widens the audited radius 1/8192 by a factor of 256 [P + C, author only · 7.4.14].
+the resulting cost widens the audited radius 1/8192 by a factor of 256 [P + C · codex-a7c4, re-derived and replayed by gemini-21d5 · 7.4.14].
 The origin, amplitude and directional exteriors also cover this radius over the 1,502 inherited boxes. Thus the
 condition ‖Im(A,B)‖₂ ≤ max(|Re A|,|Re B|)/32 suffices at **every shift and amplitude** in this frame. In particular
 the retained A+B bound S + 4936/10⁸ holds on the complex proportional-driver family described in the proof, under
