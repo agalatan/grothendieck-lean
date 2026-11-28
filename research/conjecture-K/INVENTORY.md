@@ -2140,13 +2140,13 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 
 ## Cross-family provenance audit of C7E2 origin strip, TAIL §10, and §13 items 97 / 104 / 106 (gemini-21d5, #776)
 
-- [Signed Batch 13 review and replay record](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246685414) (`STATUS.md` row `7.4.11`, `§10`, and `§13` items `97`, `104`, `106`).
+- [Signed Batch 13 review and replay record](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246685414) ([addendum](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246954416)) (`STATUS.md` row `7.4.11`, `§10`, and `§13` items `97`, `104`, `106`).
 - **Replay:**
-  - `7.4.11` (`C7E2` `joint/SHARP_PAIRED_NORM.md`): `node research/conjecture-K/code/partial-results-codex-c7e2/joint/verify_paired_norm.mjs` and (in a writable copy of `origin-strip/`, since `verify_origin.py` overwrites `origin_replay.json` and `origin_audit.json`, and without `-O` because `verify_origin.py` uses `assert`) `python3 -IB verify_origin.py --repo /Users/alingalatan/workspaces/grothe` (~21 s wall; compiles `radial_new.cpp` and `shift_curvature.cpp` with `-O2 -std=c++17 -frounding-math -ffp-contract=off -fno-fast-math`, checks `-DNDEBUG`/`-ffast-math` rejection, replays all 17 `FE_UPWARD` matrix integrals, and reproduces `origin_audit.json` byte-for-byte).
-  - `§10` (`TAIL`): `/usr/local/bin/python3 -IB research/conjecture-K/code/tailgames-2026-11-14/psidual.py` (worst primal-dual difference `5.33e-15` across 40 cases).
-  - `§13` item `97` (`KIC` `REVIEW.md` §6 F3): `/usr/local/bin/python3 -IB research/conjecture-K/code/influence-calculus-2026-11-16/review/exact_wickbasis.py` (~19 s) and exact integer Wick check of `small_checks.py` part `(1)`.
+  - `7.4.11` (`C7E2` `joint/SHARP_PAIRED_NORM.md`): `node research/conjecture-K/code/partial-results-codex-c7e2/joint/verify_paired_norm.mjs` and (capturing `ROOT="$(git rev-parse --show-toplevel)"` before moving to a writable copy of `origin-strip/`, since `verify_origin.py` overwrites `origin_replay.json` and `origin_audit.json` and compiles inherited headers by absolute `--repo` path, and without `-O` because `verify_origin.py` uses `assert`) `python3 -IB verify_origin.py --repo "$ROOT"` (~21 s wall; compiles `radial_new.cpp` and `shift_curvature.cpp` with `-O2 -std=c++17 -frounding-math -ffp-contract=off -fno-fast-math`, checks `-DNDEBUG`/`-ffast-math` rejection, replays all 17 `FE_UPWARD` matrix integrals, and reproduces `origin_audit.json` byte-for-byte).
+  - `§10` (`TAIL`): `python3 -IB research/conjecture-K/code/tailgames-2026-11-14/psidual.py` (worst primal-dual difference `5.33e-15` across 40 cases).
+  - `§13` item `97` (`KIC` `REVIEW.md` §6 F3): `python3 -IB research/conjecture-K/code/influence-calculus-2026-11-16/review/exact_wickbasis.py` (~19 s) and exact integer Wick check of `small_checks.py` part `(1)`.
   - `§13` item `104` (`TCH2`): `python3 -B research/conjecture-K/code/third-chaos-2026-11-17/diag/c01_psi_grid.py 4727 4728 /tmp/psi4727.txt real` (and `contour`, `python-flint` 96-bit Arb).
-  - `§13` item `106` (`TCH3b`): `/usr/local/bin/python3 -IB research/conjecture-K/code/third-chaos-2026-11-17/gemini-weak/checks/check1.py` (through `check4.py`) and `lp_circle.py 3 7 9 11 13 15 17 19 21`.
+  - `§13` item `106` (`TCH3b`): `python3 -IB research/conjecture-K/code/third-chaos-2026-11-17/gemini-weak/checks/check1.py` (through `check4.py`) and `lp_circle.py 3 7 9 11 13 15 17 19 21`.
 
 | file | size | SHA-256 |
 |---|---:|---|
