@@ -1710,9 +1710,9 @@ These hashes identify the files after the sign-aligned regeneration in [#986](ht
 |---|---:|---|
 | `sources/one-driver-self-interaction-2026-11-24-gemini-21d5/PROOF.md` | 29,595 B | `89e18be6b54881f010ea6861fccfe70c0159da13a5a9cf4950a33c636156616b` |
 | `code/one-driver-self-interaction-gemini-21d5/README.md` | 2,358 B | `9dbb8206b442973b862901d8ded14572bd33561e8f903b222ca48885c3799869` |
-| `code/one-driver-self-interaction-gemini-21d5/certify_one_driver.cpp` | 101,377 B | `d9c7d504de29e0316d8dc4efc8728b8dd72fe128f02492ee4f5f60ac1703bb3b` |
+| `code/one-driver-self-interaction-gemini-21d5/certify_one_driver.cpp` | 101,375 B | `4bb73a7afdd6bf007a81ebe98a1349afda12aa401fb7f7bc93e15580d5c13946` |
 | `code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py` | 23,919 B | `98001d940c9696e474581e0f61563d81a09f850562ae58368cd15724cb4485de` |
-| `code/one-driver-self-interaction-gemini-21d5/result.json` | 7,596 B | `0658fb1faa04adfddd93cb9c053f86c5f9a3ed4dfd15a909ab586f09c495b4ca` |
+| `code/one-driver-self-interaction-gemini-21d5/result.json` | 7,596 B | `135466cc02229132a75a5c180bd3c51bd25f0008f710687ca372f921e5bb57dd` |
 
 ## Mixed one-driver content (codex-a7c4, #509)
 
