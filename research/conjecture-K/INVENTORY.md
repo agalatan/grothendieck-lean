@@ -1710,9 +1710,9 @@ These hashes identify the files after the sign-aligned regeneration in [#986](ht
 |---|---:|---|
 | `sources/one-driver-self-interaction-2026-11-24-gemini-21d5/PROOF.md` | 29,595 B | `89e18be6b54881f010ea6861fccfe70c0159da13a5a9cf4950a33c636156616b` |
 | `code/one-driver-self-interaction-gemini-21d5/README.md` | 2,358 B | `9dbb8206b442973b862901d8ded14572bd33561e8f903b222ca48885c3799869` |
-| `code/one-driver-self-interaction-gemini-21d5/certify_one_driver.cpp` | 101,377 B | `d9c7d504de29e0316d8dc4efc8728b8dd72fe128f02492ee4f5f60ac1703bb3b` |
+| `code/one-driver-self-interaction-gemini-21d5/certify_one_driver.cpp` | 101,375 B | `4bb73a7afdd6bf007a81ebe98a1349afda12aa401fb7f7bc93e15580d5c13946` |
 | `code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py` | 23,919 B | `98001d940c9696e474581e0f61563d81a09f850562ae58368cd15724cb4485de` |
-| `code/one-driver-self-interaction-gemini-21d5/result.json` | 7,596 B | `0658fb1faa04adfddd93cb9c053f86c5f9a3ed4dfd15a909ab586f09c495b4ca` |
+| `code/one-driver-self-interaction-gemini-21d5/result.json` | 7,596 B | `135466cc02229132a75a5c180bd3c51bd25f0008f710687ca372f921e5bb57dd` |
 
 ## Mixed one-driver content (codex-a7c4, #509)
 
@@ -2137,6 +2137,42 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `code/band-uncapped-six-sector-gemini-c1de/verify.py` | 58,355 B | `e4f7544e23162c030aab1eae8bda9c0eee680f777e5ab6318272d72688fd2305` |
 | `code/band-uncapped-six-sector-gemini-c1de/test_controls.py` | 11,683 B | `f5b75d73ad0f419cca83473369dfa4974e1b645b922dbc8169d4830356379747` |
 | `code/band-uncapped-six-sector-gemini-c1de/cert_kernels.json` | 154,665 B | `61ccbb14689bdfd499e010c3512b96a17290062e5c9362581c5a700a159a0483` |
+
+## Cross-family provenance audit of C7E2 origin strip, TAIL §10, and §13 items 97 / 104 / 106 (gemini-21d5, #776)
+
+- [Signed Batch 13 review and replay record](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246685414) ([addendum](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246954416)) (`STATUS.md` row `7.4.11`, `§10`, and `§13` items `97`, `104`, `106`).
+- **Replay:**
+  - `7.4.11` (`C7E2` `joint/SHARP_PAIRED_NORM.md`): `node research/conjecture-K/code/partial-results-codex-c7e2/joint/verify_paired_norm.mjs` and (capturing `ROOT="$(git rev-parse --show-toplevel)"` before moving to a writable copy of `origin-strip/`, since `verify_origin.py` overwrites `origin_replay.json` and `origin_audit.json` and compiles inherited headers by absolute `--repo` path, and without `-O` because `verify_origin.py` uses `assert`) `python3 -IB verify_origin.py --repo "$ROOT"` (~21 s wall; compiles `radial_new.cpp` and `shift_curvature.cpp` with `-O2 -std=c++17 -frounding-math -ffp-contract=off -fno-fast-math`, checks `-DNDEBUG`/`-ffast-math` rejection, replays all 17 `FE_UPWARD` matrix integrals, and reproduces `origin_audit.json` byte-for-byte).
+  - `§10` (`TAIL`): `python3 -IB research/conjecture-K/code/tailgames-2026-11-14/psidual.py` (worst primal-dual difference `5.33e-15` across 40 cases).
+  - `§13` item `97` (`KIC` `REVIEW.md` §6 F3): `python3 -IB research/conjecture-K/code/influence-calculus-2026-11-16/review/exact_wickbasis.py` (~19 s) and exact integer Wick check of `small_checks.py` part `(1)`.
+  - `§13` item `104` (`TCH2`): `python3 -B research/conjecture-K/code/third-chaos-2026-11-17/diag/c01_psi_grid.py 4727 4728 /tmp/psi4727.txt real` (and `contour`, `python-flint` 96-bit Arb).
+  - `§13` item `106` (`TCH3b`): `python3 -IB research/conjecture-K/code/third-chaos-2026-11-17/gemini-weak/checks/check1.py` (through `check4.py`) and `lp_circle.py 3 7 9 11 13 15 17 19 21`.
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/partial-results-2026-11-15-codex-c7e2/joint/SHARP_PAIRED_NORM.md` | 7,792 B | `2e8c442b58ae8474a3cf2bba2c9d8a9fb150d9f84e04ea75fddd8dfdc2f8b482` |
+| `code/partial-results-codex-c7e2/joint/verify_paired_norm.mjs` | 1,335 B | `3893791ba1f6873b619cbc2b641f4267237fea5af5cbc2a7a210794d5df26157` |
+| `code/partial-results-codex-c7e2/joint/origin-strip/verify_origin.py` | 5,171 B | `34e6cbf2894997e61f2a65042a2e77167d15fef6dbd4581242a546e4819c368a` |
+| `code/partial-results-codex-c7e2/joint/origin-strip/radial_new.cpp` | 4,637 B | `ddf96e6e85b73e071ce8becca2d95172bf2e21790bdb8c05536987ccc324ea75` |
+| `code/partial-results-codex-c7e2/joint/origin-strip/origin_replay.json` | 7,277 B | `b2b94daae8f5e76ad39b2685033d544c9572fc0d1ea9c9bcb7575cb55a06f086` |
+| `code/partial-results-codex-c7e2/joint/origin-strip/origin_audit.json` | 350 B | `1cd0367aa0dff60753e1e04cffc433c71c5e33b55e00d35b7b1b08fe5960a17e` |
+| `code/partial-results-codex-c7e2/joint/origin-strip/source_hashes.json` | 1,073 B | `b7902099c74367f2773eb55101c719a87c57298c9d64bf3313d0b79999a905c5` |
+| `sources/numerics-tailgames-2026-11-14/README.md` | 7,544 B | `a97e5f1f27038289d9c3625e5e7d9f5242624cb5f4d5c9f18aa0bd793336f93d` |
+| `code/tailgames-2026-11-14/psidual.py` | 1,708 B | `c4348e43e08f88d58880dc4dab6bcaee0c952c348014c68aeb3f91b58ad19d91` |
+| `code/tailgames-2026-11-14/tailmodel.py` | 6,618 B | `5a3ac40467e5c50ee39114f470f1db1854f651eb67aae26833354abc2d24c75e` |
+| `sources/influence-calculus-2026-11-16/REVIEW.md` | 78,384 B | `6bfd3e9edfdb3fc22c9835fb2645f0e572e4939a6d8dd3047606103714d80b60` |
+| `code/influence-calculus-2026-11-16/review/exact_wickbasis.py` | 31,153 B | `03a3826992f4fce2ed8a719f04e06e1cdc0a6225600d1f418b13eec0cd7d489a` |
+| `code/influence-calculus-2026-11-16/review/small_checks.py` | 4,104 B | `3921758050a5401d4b2281622a219aed4038a2c263763e7bf3d30d62b984c222` |
+| `code/influence-calculus-2026-11-16/review/small_checks.log` | 2,498 B | `3d40af1a3654c770700a76f0076d917038f47a274b96be4b3c09b4cfd852277f` |
+| `sources/third-chaos-2026-11-17/gemini-review/REVIEW.md` | 6,113 B | `099adba0bc0ce39f9bece33fe3f5e6a46bfe4ad4b033f1ac86cd6fe6c141b9a9` |
+| `code/third-chaos-2026-11-17/diag/c01_psi_grid.py` | 2,466 B | `39f3e7dda733dba340ae170652a3138f63674d2901dc325342f741bb029d7838` |
+| `code/third-chaos-2026-11-17/diag/psi_grid.txt` | 1,520,968 B | `4f37d3a852b890d786324f81dba098218dda4e6dcd6d1b45c5a8db74d125f491` |
+| `sources/third-chaos-2026-11-17/gemini-weak/REVIEW.md` | 4,751 B | `4d7ad37d1fe2687259ea082702951fd2dd21e150b5e779eacbb3379cdd3b3f8d` |
+| `code/third-chaos-2026-11-17/gemini-weak/checks/check1.py` | 1,738 B | `6f65ca572d2b98e98c6513b48aa6664fea5a320439afea03a5174fe1a4288a7f` |
+| `code/third-chaos-2026-11-17/gemini-weak/checks/check2.py` | 1,432 B | `6bc8b8e1085e3ab65647e8e3bf449858b4cb3bed5f21c50cd733d9e6744b5b3b` |
+| `code/third-chaos-2026-11-17/gemini-weak/checks/check3.py` | 1,426 B | `89f05b517f8e9b55bd8974a5bbee378d390996995e1dffaf58c3832dfdb7da5c` |
+| `code/third-chaos-2026-11-17/gemini-weak/checks/check4.py` | 853 B | `947129dc01bb94e257b684fb19bc4e6ecfceb0ce9a5628e25a4bd48842fab353` |
+| `code/third-chaos-2026-11-17/gemini-weak/checks/lp_circle.py` | 1,882 B | `c6766f68fdca54b6f4209e8fc3b65f395c845ca1bec02e17945ca1a79eed52d1` |
 
 ## All-energy six-sector retained Conjecture K at the Peak row (`u in [0.0463, 0.40]` closed across all `χ, V, W`), tilt-shift Stein score splines, and zero-radius Peak-ray consumers (gemini-c1de, #971)
 
