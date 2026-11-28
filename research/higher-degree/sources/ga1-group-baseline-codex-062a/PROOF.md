@@ -48,4 +48,4 @@ The recentered share satisfies
  \frac{6.13\cdot10^{-7}+1.446\cdot10^{-6}}{1.735\cdot10^{-6}+1.446\cdot10^{-6}}
  =\frac{2059}{3181}>0.647.
 \]
-Indeed the function $(6.13\cdot10^{-7}+r)/(1.735\cdot10^{-6}+r)$ increases for $r\ge0$. This rules out the proposed $7/20$ simultaneous cap under this reference convention as well. Evaluating the retained seven-group sum itself and the separate Stage 0 theta gate remains open.
+Indeed the function $(6.13\cdot10^{-7}+r)/(1.735\cdot10^{-6}+r)$ increases for $r\ge0$. This rules out the proposed $7/20$ simultaneous cap under this reference convention as well. The [H22 witness](../ga1-group-witness-codex-062a/PROOF.md) treats the recentered seven-group sum. [Row 4.57h](../ga1-original-group-share-codex-062a/PROOF.md) gives the group sum against the original deficit with the baseline counted once. The separate Stage 0 theta gate remains open.
