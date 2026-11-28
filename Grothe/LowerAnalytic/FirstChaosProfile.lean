@@ -17,9 +17,9 @@ namespace Grothe.LowerAnalytic.FirstChaosProfile
 
 open Grothe.Lower
 
-private abbrev a : ℚ := 12205485451783827/12500000000000000
-private abbrev b : ℚ := 391473741/6250000000000
-private abbrev c : ℚ := 293731600734173/12500000000000000
+private abbrev a : ℚ := 390580750085589/400000000000000
+private abbrev b : ℚ := 9856587/200000000000
+private abbrev c : ℚ := 9399536740411/400000000000000
 
 private theorem lowCheck : SparseEnvelope.riceMixedCheck a b c FirstChaos.cap = true := by
   decide +kernel
