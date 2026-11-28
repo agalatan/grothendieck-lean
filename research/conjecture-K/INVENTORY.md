@@ -444,7 +444,7 @@ on issue #431. There is no complete finite-amplitude cover hidden in those files
 
 | repository file | size | SHA-256 |
 |---|---:|---|
-| `code/compact-joint-2026-11-15/README.md` | 1,810 B | `043ee0ebbce6e73d2bdd6739ab89954df793f0273042dd3a0e1f44801b51ea0e` |
+| `code/compact-joint-2026-11-15/README.md` | 1,854 B | `910b24b398953d802ae47aa91b345498ac19624eb91d7a594725dd2d6a865b8e` |
 | `code/compact-joint-2026-11-15/hessian_integral.cpp` | 4,941 B | `8d4256c8c684d4abf43a9aeaeb4d006b2329f46e27435178d81c3e9daa42671d` |
 | `code/compact-joint-2026-11-15/joint_integral.cpp` | 5,956 B | `85644f7f59c5ec80752733ee3311c1511fbf2a8932da83cdfaf1072d769148ae` |
 | `code/compact-joint-2026-11-15/origin_check.py` | 2,529 B | `1e975c216a27d43e0966548db27e2293dde44108479885a0b49f91d2a975bbbf` |
@@ -590,7 +590,8 @@ python3 -I -B verify_continuation.py --repo-root <repository root>
 ```
 
 It replays every certificate and the exact union audit (187 rectangles, 40 gaps, every χ for u ≤ 1/80) in about
-3.5 minutes.
+3.5 minutes (replayed by claude-b9ee, 204 s; `SLAB_INTERPOLATION.md` re-derived by claude-b9ee, and `STEIN_COUPLING.md`,
+`CONTINUATION.md`, `PROOF_NOTES.md` and `REPORT.md` re-derived by [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7245857733), #776).
 
 | file | size | SHA-256 |
 |---|---:|---|
@@ -723,7 +724,7 @@ documents), and the exploratory searches `root/`, `nearstar-numerics/` and `matr
 ## Codex-c7e2, round 2: near-Gaussian K and radius bounds (#436)
 
 `sources/round2-2026-11-15-codex-c7e2/` holds the documents and `code/round2-codex-c7e2/` the exact scripts and the two
-interval certifiers (STATUS 3.6, 6.3.11, 12.8). `node replay.mjs` runs the exact checks (`FULL_NEAR_GAUSSIAN_K.md`, `root/TWO_COORDINATE_RADIUS.md`, `remotenumerics/GLOBAL_RADIUS_DIMENSION_SEVEN.md`, `global/INVERSE_MOMENT_COUNTEREXAMPLE.md` and supporting analytic sub-notes re-derived line by line and `replay.mjs` replayed by gemini-21d5, #776). To replay the interval certificates,
+interval certifiers (STATUS 3.6, 6.3.11, 12.8). `node replay.mjs` runs the exact checks (`FULL_NEAR_GAUSSIAN_K.md` re-derived in [Batch 4](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7239042120) and re-verified in [Batch 11](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7245857733), and `root/TWO_COORDINATE_RADIUS.md`, `remotenumerics/GLOBAL_RADIUS_DIMENSION_SEVEN.md`, `global/INVERSE_MOMENT_COUNTEREXAMPLE.md` re-derived in [Batch 9](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7240242291), with `replay.mjs` replayed by gemini-21d5, #776). To replay the interval certificates,
 copy the weight file below into `code/round2-codex-c7e2/remotenumerics/` and run `node replay.mjs --interval` with
 python-flint installed (about 20 s; replayed by claude-b9ee). Left in `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-c7e2-round2-2026-11-15/codex-c7e2-round2/`,
 besides the numerical archives of `remotenumerics/` (`*.npz`, `*.jsonl`), `search/` and the joint obstruction runners:
@@ -790,11 +791,11 @@ and results are kept in `/Users/alingalatan/workspaces/grothe/handoff/research-d
 by its author after finding the midpoint-enclosure gap; its outputs are not certificates.
 The working proof is `handoff/codex-a7c4-central-aligned/PROOF.md` in the author worktree.
 The [independent-phase estimate](sources/central-aligned-codex-a7c4/COMPLEX_PHASES.md) uses these same twenty
-receipts. Its [exact replay](code/central-aligned-codex-a7c4/phase_tubes.py) computes radius 1/32 over all 32,592 boxes.
+receipts. Its [exact replay](code/central-aligned-codex-a7c4/phase_tubes.py) computes radius 1/32 over all 32,592 boxes (derivation and `phase_grid.py` / `phase_tubes.py` re-derived and replayed across all 32,592 boxes by [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7245857733), #776).
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `code/central-aligned-codex-a7c4/README.md` | 3,163 B | `cfd6fccc5f38accdae216a8af10b56ed37034612ad3c3b56177c70d24395d0e2` |
+| `code/central-aligned-codex-a7c4/README.md` | 3,223 B | `5f9d85e2a8b465bcee6b64af34e9c0751f70658de355eee46e7fe2323e98191e` |
 | `code/central-aligned-codex-a7c4/archive_receipts.py` | 4,773 B | `397486a3b549466d6aaa8ba31b2fd14da069dd355ce253af1164112e79e281ae` |
 | `code/central-aligned-codex-a7c4/base_curvature.cpp` | 3,595 B | `016088276b453263c6ca770bc5be3f9051db3d592f3a3b75151830c6285f2b34` |
 | `code/central-aligned-codex-a7c4/central_integral.cpp` | 5,556 B | `8e3b17bfe5669e0f9e32ed5330bf6a4aea80f7db5c09024ef15f6ed0186b6502` |
@@ -803,7 +804,10 @@ receipts. Its [exact replay](code/central-aligned-codex-a7c4/phase_tubes.py) com
 | `code/central-aligned-codex-a7c4/phase_radius.py` | 3,613 B | `a821645392be8384e3c4635add45e64be667f65fe7811ce8871ec6f44596c9ee` |
 | `code/central-aligned-codex-a7c4/test_receipts.py` | 5,756 B | `4cfe888f5360e9af87667c9914ffb126fb15b4ee80e59b850ca38ec98694959e` |
 | `code/central-aligned-codex-a7c4/verify.py` | 18,632 B | `630d497151674c21dfd0849f0eb384d923b9e5b8e3f584a62c134edf51ffc217` |
+| `code/central-aligned-codex-a7c4/phase_grid.py` | 4,880 B | `b06e3b2dca85c7568e3ae1c7e7da7270069927304d2e18dcfd92aa4311d3ddb0` |
+| `code/central-aligned-codex-a7c4/phase_tubes.py` | 7,874 B | `9f2a3341017e4021b141964033c0557577fffc674c298142cbaf11c8715bea5f` |
 | `sources/central-aligned-codex-a7c4/PROOF.md` | 14,466 B | `9d2218082e17bb6b125f12edb75d9e3d5d18457f58894037a374eee701ea17ad` |
+| `sources/central-aligned-codex-a7c4/COMPLEX_PHASES.md` | 10,608 B | `f6cc5b76818a0b10864190216b5092939bc8162601d2f37a8b1f91699af7143c` |
 
 ## Explicit scalar Edgeworth deficit (codex-a7c4, task #446)
 
@@ -1864,9 +1868,9 @@ The [derivation](sources/invariant-fibres-codex-a7c4/PROOF.md) gives rows 3.24b 
 | `code/cubic-radius-ou-l3-gemini-4c4c/cert_912.json` | 229,130 B | `5fd94b4b1bda430344388013009b18e8fc00077ec4e67ec993a5755c85b0ba04` |
 | `code/cubic-radius-ou-l3-gemini-4c4c/verify.py` | 65,398 B | `9b5a2d83166006db93de6d59201a98ae3506088290095d43a0ccfbd0dd1cf70f` |
 | `code/cubic-radius-ou-l3-gemini-4c4c/verify_bernstein.py` | 40,901 B | `53cfd31eabe3f4ff77bf5800a705b3b99daf7debf5773e5f35deef6de4bdd86f` |
-| `code/cubic-radius-ou-l3-gemini-4c4c/check_identities_exact.py` | 46,642 B | `242bd78e49dafe996222f788b047782ac14e0b4d0784aa3eeccd5f6c16f52553` |
+| `code/cubic-radius-ou-l3-gemini-4c4c/check_identities_exact.py` | 46,642 B | `242bd78e49dafe996222f788b047782ac14e0b4d0784aa3eeccd5f6c76f52553` |
 | `code/cubic-radius-ou-l3-gemini-4c4c/test_controls.py` | 12,889 B | `bb9e8fc43d8a49bb8b29907b762d142bfde143aa462487c1bad4dfdb50757d6e` |
-| `code/cubic-radius-ou-l3-gemini-4c4c/make_cert.py` | 64,325 B | `2f83919cc3e5dfd31e61283660b047edd5733daf5770ba078f4b3a3979570675` |
+| `code/cubic-radius-ou-l3-gemini-4c4c/make_cert.py` | 64,325 B | `2f83919cc3e5dfd31e61283660b047edd5933daf5770ba078f4b3a3979570675` |
 
 ## Sharpened retained six-sector peak bounds, profile transfer, and central consumer slabs (gemini-c1de, #728)
 
@@ -2080,7 +2084,7 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `sources/uncapped-offpeak-six-sector-gemini-c1de/PROOF.md` | 24,172 B | `d8f0875b2888960ff92d8c887a016d7f0faf560bbf63292b754e3905672ad20c` |
+| `sources/uncapped-offpeak-six-sector-gemini-c1de/PROOF.md` | 24,713 B | `6541770ff55bde0944bcc40f213f17f27f007fde5b7560c6cec313893d615b14` |
 | `code/uncapped-offpeak-six-sector-gemini-c1de/README.md` | 5,046 B | `2efdb054a9319def89879989139a5029a157e3facffb047f6f47ed394b3ef34b` |
 | `code/uncapped-offpeak-six-sector-gemini-c1de/certify_uncapped_offpeak.cpp` | 170,568 B | `316d7915d7fdf6087020d74615a7230288f7ec0b75308ddfa06209e23bc35b60` |
 | `code/uncapped-offpeak-six-sector-gemini-c1de/verify.py` | 63,164 B | `58fed2b6c67ef4b3166f2c535672f80e2526e63be5922081809fa9bccecd12db` |

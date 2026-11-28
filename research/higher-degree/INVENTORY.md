@@ -75,12 +75,16 @@ folder `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/claude-res
 - `smallt/` (1.1 MB): the 412 certificates of 4.18, with `reverify.py` and the exact `assemble.py`;
 - `content5/` (19 MB; the folder is in use and grows): the scripts and outputs of 4.19 (`code/`, `out/`). Copied
   from it into `code/degree5-content/`:
-  the profile generator (`prof.py`, `tilt.py`), `rows5.lines`, `rowlib.py`, `t4lib.py`, `t4fam.py`, `rice.py` and
-  `lawstein.py`, unedited. The six JSON tables `code/degree5-content/profiles/band_row_<t>.json` were exported from
+  the profile generator (`prof.py`, `tilt.py`), `rows5.lines`, `rowlib.py`, `t4lib.py`, `t4fam.py`, `rice.py`,
+  `lawstein.py` and `respcap_exact.py`, unedited. The six JSON tables `code/degree5-content/profiles/band_row_<t>.json` were exported from
   its `out/prof_<k>.npz` (k = 5, 7, 9, 10, 11, 12) by `export_profiles.py`; `check_profiles.py` and its log check
   them against the definitions. The `.npz` tables, the searches and the logs stay in the working folder.
 
 The certificate needs python-flint; it ran on a rented droplet whose run folders are deleted.
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `code/degree5-content/respcap_exact.py` (copied from `content5/code/respcap_exact.py`; replayed under `-IB` by gemini-21d5, #776) | 2,121 B | `d6963564fca2b0bb4853c800951b96a534eb64ac782b4ec4e69d3e81beac3eae` |
 
 ## The searches in more than two variables (16 November 2026)
 
