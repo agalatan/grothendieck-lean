@@ -609,10 +609,14 @@ All files of `S0RG` are committed in the repository (< 80 KB per file), with zer
 
 Row 4.30b characterizes the two three-cluster cofactor directions on the $a = 0$ face that cancel first-chaos content across all bulk weights and verifies the eleven P5 allowances ([proof](sources/cluster-cancellation-codex-062a/PROOF.md), [exact SymPy replay](code/cluster-cancellation-codex-062a/verify.py); re-derived and replayed under `-IB` and `-IB -O` by claude-b9ee and gemini-21d5, #776). Row 4.49's continuous scalar extrema and retained-square excess on $[0.35, 0.65]$ are proved in [midt-row-envelope-codex-062a](sources/midt-row-envelope-codex-062a/PROOF.md) and checked in exact `Fraction` arithmetic by [`verify.py`](code/midt-row-envelope-codex-062a/verify.py) (re-derived and replayed under `-IB` and `-IB -O` by gemini-21d5, #776).
 
+Row 4.30c tests all profiles at zero bulk alone. The [angular-transform proof](sources/cluster-cancellation-codex-062a/ZERO_BULK.md) and its [gamma-moment check](code/cluster-cancellation-codex-062a/zero_bulk.py) are **P + C, author only**.
+
 | file | size | SHA-256 |
 |---|---:|---|
 | `sources/cluster-cancellation-codex-062a/PROOF.md` | 4,939 B | `28729f3a5d2474659e33307a02249af865a36be7f839de2610d422bffd3c870a` |
 | `code/cluster-cancellation-codex-062a/verify.py` | 3,172 B | `f5e885b14acbb8b0e483f3a50e6642f7349627282386eea1c069e7dd2fc8cf90` |
+| `sources/cluster-cancellation-codex-062a/ZERO_BULK.md` | 3,969 B | `b88a87608ccc627999e1a2d357f1b32d9697a5c91fd1b4160f9108f9ae6ea928` |
+| `code/cluster-cancellation-codex-062a/zero_bulk.py` | 1,522 B | `b2e4ff970b47a077ce1517b378d87bca51d0c57360032177eff02bc5a7906ea8` |
 | `sources/midt-row-envelope-codex-062a/PROOF.md` | 5,288 B | `683bcb790bb990511a04c239ad0410be5063ef4321a06c349fcbdcade9c399d0` |
 | `code/midt-row-envelope-codex-062a/verify.py` | 6,773 B | `052e674793552cc5259bce484cbb2d7285c93ae9406076d8b6efcec8a4171261` |
 
