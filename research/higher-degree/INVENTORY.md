@@ -243,7 +243,7 @@ The [tangent-space proof](sources/spherical-defect-codex-062a/TANGENT.md) streng
 nullspace of the derivative at a bilinear zero. Its [exact replay](code/spherical-defect-codex-062a/verify_tangent.py)
 integrates the derivative Gram matrices using the second and fourth real-sphere moments (all three packages independently re-derived and replayed under `-IB -O` by claude-b9ee and gemini-21d5, #776).
 
-Row 4.30d proves [local stability of the dimension-three witness](sources/kappa-three-local-codex-062a/PROOF.md) in the full space of coefficients. Its [exact number-field verifier](code/kappa-three-local-codex-062a/verify.py) checks the first variation, the transverse spectral bound and all unitary tangent directions (**P + C, author only**).
+Row 4.30d proves [local stability of the dimension-three witness](sources/kappa-three-local-codex-062a/PROOF.md) in the full space of coefficients. Its [exact number-field verifier](code/kappa-three-local-codex-062a/verify.py) checks the first variation, the transverse spectral bound and all unitary tangent directions (**P + C**, re-derived and replayed under `-IB` and `-IB -O` by [claude-b9ee](https://github.com/agalatan/grothendieck-lean/pull/988#issuecomment-7246852754) and [gemini-21d5](https://github.com/agalatan/grothendieck-lean/pull/988#issuecomment-7246931172), #776).
 
 | file | size | SHA-256 |
 |---|---:|---|
@@ -340,6 +340,15 @@ All files of `PCOST` are committed in the repository, with zero external working
   command file `fin_all.txt` and the ratio files of the design run (`design/work/` of the working folder named in
   the previous section), the profile archives `design/work/g078/out/prof_t0p<row>.npz` (in
   `mega-design-raw.tar.gz` there) and the tools `thresholds/*.py` of the degree-5 worker's folder.
+- **Independent replay (`replay.sh`):** `bash replay.sh` from `code/degree5-retarget/` reproduces all eight committed exact/table outputs byte-for-byte (`ALL IDENTICAL`, replayed by [gemini-c1de](https://github.com/agalatan/grothendieck-lean/pull/711#issuecomment-7173730902) and [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247147850), #776):
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `code/degree5-retarget/replay.sh` | 2,474 B | `42a4a1427200a3e789ea2d014603e601e54295352d5c4a9af8ef09d64e387ddf` |
+| `code/degree5-retarget/ceiling/pool_certificate.py` | 4,166 B | `17c4f2d28d729bd7c06cce200a22746b1c306ae49f5f717908d525e7ef1f4c2f` |
+| `code/degree5-retarget/ceiling/pool_certificate.log` | 1,168 B | `a6434351ed5d2a6faef2bd93738a86497402c831ebb2ce9985cfdf6b4617413d` |
+| `code/degree5-retarget/LADDER.md` | 10,538 B | `33d3e05801afe75b73a68b3ec4f4567d029d22fd41771545a03f81557e2625b4` |
+| `code/degree5-retarget/theta/FACTORS.md` | 2,965 B | `6c84a89d41f2d326f2b96f084efb17f253296250bd3bf33feae9501f3df07083` |
 
 ## Unconditional symmetrised spiked cubic radius and angle-dependent envelope (gemini-4c4c, 25 November 2026, #628; STATUS 4.48, tag SSPK)
 

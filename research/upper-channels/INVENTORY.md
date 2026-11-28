@@ -35,6 +35,22 @@ Outside `code/`: `channels/channel-21.json` (the committed cell channel)
 `tails-2026-11-24/mixture_real.json` in the working folder are earlier outputs of the same scripts without the exact
 allowance fields; the values the ledger quotes are the same in both.
 
+**Independent replay of §§1–4 ([gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247147850), #776; STATUS 5.1).** Running `fetch_sources.sh` and the single-threaded chain (`OMP_NUM_THREADS=1`, without `-O`) in a fresh temporary directory reproduced `out/channel-21.json`, `results.json`, `colgen.json`, `colgen2.json`, `colgen3.json`, `heads-250.json` and `mixture_real.json` byte-for-byte, `schur_tail.py` across all 4 validation channels and 13 values of `a` to relative difference ≤ `3.41·10⁻¹⁶`, `cmp_grades.py` on all 126 Lean interval inclusions, and a single-core 3072-bit Arb prefix recomputation `μ_0,…,μ_31` of `cell_grades.py` (`N = 31`, `nproc = 1`; on macOS Python 3.8+, pass `multiprocessing.set_start_method("fork")` before running `cell_grades.py` because `Pool` workers read the module globals `G` and `V`):
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `code/fetch_sources.sh` | 3,001 B | `3980d9ec31eda17bc1b09e03172c73932507cf307795219a045bfb9d59dd2234` |
+| `code/channels.py` | 6,106 B | `bf36502c0a1fb01ec3b3fe9ddd9020c8c52a83adccb305bcb88ff2c64818df85` |
+| `code/analyse.py` | 13,150 B | `224d2d4ac17263007db7507dcc4af85cc932b59e1a4a0720c7883eaddc110044` |
+| `code/colgen.py` | 6,254 B | `14cc586b72aa11e4cca5f0c61cca5e98a5b7f6045d0cfc5f4bca20bf264dd35a` |
+| `code/colgen2.py` | 4,648 B | `f1b4cd40973c3536bb4ffe1dc41ff4f101cd4c85fa4cba0974bb733b75917c64` |
+| `code/colgen3.py` | 3,872 B | `585a76d5bc0d43c864b659c69cb0270d0f71f7bd7a319619ccad7003881dd9e2` |
+| `code/cell_grades.py` | 5,528 B | `8ef45f6ee63a27d3142c614ac85ceb54889e3cf57a5600b8240839b12487031d` |
+| `code/cmp_grades.py` | 1,768 B | `b1290b73e5361837396bcc1e5df21b7a152d85ab5b5fa0a2b6dc6d73178edae4` |
+| `code/cell_heads.py` | 3,981 B | `9670016f9b19b72814a7649060c2e6198c767bfc3b0b27a16f5df0b79ad8e12e` |
+| `code/schur_tail.py` | 5,723 B | `eb34b71684e0ad00b460d4edb89cacce07aef00d125e255863d0f114209bb441` |
+| `code/mixture_real.py` | 11,459 B | `b9618207d959ab3cce2d19067e8a62da7a20f1acc49d957fd7b1028131e3df51` |
+
 Inputs that live in git, not in this folder:
 
 - the six-channel data: `Grothe/UpperSix/Haagerup/Parameters.lean` and `Grothe/UpperSix/Haagerup/Data/OverlapData.lean`
