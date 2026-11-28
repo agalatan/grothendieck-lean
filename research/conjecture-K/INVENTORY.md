@@ -644,8 +644,8 @@ value for value. The working folder `/Users/alingalatan/workspaces/grothe/handof
 `sources/partial-results-2026-11-15-codex-c7e2/` holds the package README and its notes; `code/partial-results-codex-c7e2/`
 holds every checker and small result file (`node replay.mjs` runs the four exact checks; `variational/inherited_odd_cost_check.py`
 is byte-identical to `code/audit-2026-11-15-codex-a7c4/odd_cost_check.py`). The anisotropic region (STATUS 7.5.1) was
-reviewed by claude-b9ee and Gaussian local stability (STATUS 12.7; independent pure-stdlib symbolic checker
-`all-sector/review_gemini_21d5_local_stability.py`) by gemini-21d5 (#776); 3.18 and the strip of 7.4.11 are author only. The extracted package is in
+reviewed by claude-b9ee, Gaussian local stability (STATUS 12.7; independent pure-stdlib symbolic checker
+`all-sector/review_gemini_21d5_local_stability.py`) by gemini-21d5 (#776), and the near-Gaussian remote proof and exact checker (`remote/NEAR_GAUSSIAN_REMOTE.md`, `remote/check_constants.py`; STATUS 3.18; `remote/check_constants.py` uses `assert`, so run without `-O`, as `node replay.mjs` invokes it) by gemini-21d5 (#776); the strip of 7.4.11 is author only. The extracted package is in
 `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-c7e2-partial-2026-11-15/`; its two search records stay there:
 
 | file | size | SHA-256 |
@@ -723,7 +723,7 @@ documents), and the exploratory searches `root/`, `nearstar-numerics/` and `matr
 ## Codex-c7e2, round 2: near-Gaussian K and radius bounds (#436)
 
 `sources/round2-2026-11-15-codex-c7e2/` holds the documents and `code/round2-codex-c7e2/` the exact scripts and the two
-interval certifiers (STATUS 3.6, 6.3.11, 12.8). `node replay.mjs` runs the exact checks (`FULL_NEAR_GAUSSIAN_K.md` and its supporting analytic sub-notes re-derived line by line and `replay.mjs` replayed by gemini-21d5, #776). To replay the interval certificates,
+interval certifiers (STATUS 3.6, 6.3.11, 12.8). `node replay.mjs` runs the exact checks (`FULL_NEAR_GAUSSIAN_K.md`, `root/TWO_COORDINATE_RADIUS.md`, `remotenumerics/GLOBAL_RADIUS_DIMENSION_SEVEN.md`, `global/INVERSE_MOMENT_COUNTEREXAMPLE.md` and supporting analytic sub-notes re-derived line by line and `replay.mjs` replayed by gemini-21d5, #776). To replay the interval certificates,
 copy the weight file below into `code/round2-codex-c7e2/remotenumerics/` and run `node replay.mjs --interval` with
 python-flint installed (about 20 s; replayed by claude-b9ee). Left in `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-c7e2-round2-2026-11-15/codex-c7e2-round2/`,
 besides the numerical archives of `remotenumerics/` (`*.npz`, `*.jsonl`), `search/` and the joint obstruction runners:
@@ -872,7 +872,7 @@ every file there is copied or listed below.
   `source/gemini-rigurous.txt`, which the proofs and the review cite by line number, are the two Gemini logs (below).
 - **Replay** (Python 3.12 with python-flint 0.9.0 for Arb, sympy, mpmath, numpy and scipy). The certificates and
   exact checks ran on the droplet (two numerical scripts of `fourpartite/` on the laptop); claude-b9ee replayed every
-  certificate and exact check, with identical output.
+  certificate and exact check, with identical output. Independently (`#776`), gemini-21d5 re-derived `PROOF_BATH.md`, `PROOF_DIAGONAL.md`, `PROOF_4PARTITE.md` and `PROOF_HARMONIC.md`, verified `diag/SHA256SUMS`, and replayed `verify_constants.py`, `certify_caseB.py`, `c00_exact.py`, `c02_bnd.py`, `c03_main.py`, `c01_K_certify.py` and `verify_harmonic.py` (`run_c01.sh` and `c02_K_crosscheck_iv.py` were replayed by claude-b9ee).
   - `bath/`: `python3 -I verify_constants.py` (77 exact checks), `python3 -I certify_caseB.py` (Arb: the 172 boxes
     of Case B and the 106-box cross-check of Case C), `python3 -I numerics.py` (**N**); about a minute in all.
   - `diag/`: `run_c01.sh` writes `psi_grid.txt` and `psi_grid_contour.txt` in about 6 minutes on 4 cores. Its `cd`
@@ -999,10 +999,10 @@ scripts, logs and run times of the first four, in folders of the same names, and
   replays `c01_H.py` to `c04_Psi.py` (Arb) and `n01_floats.py` (floating point) and rewrites the logs, `env.log` and the
   `*.time` files; every script ends with RESULT: ALL CHECKS PASSED. The worker ran it on the laptop and on the droplet,
   with byte-identical logs (`env.log`, `env_yo.log`).
-- **TCH4b, `slice-cert/`.** `python3 -I harmonic_exact.py` (standard library, exact rationals),
+- **TCH4b, `slice-cert/`.** `python3 -I harmonic_exact.py` (standard library, exact rationals; `harmonic_exact.py` and `radial_cert.py` use `assert`, so run without `-O`),
   `python3 -I radial_cert.py 1000` (Arb, about 35 s), `python3 -I lp_cert.py` (exact maxima over the restricted
   patterns, and Arb; about 10 s), `python3 -I lp_scan.py` and `python3 -I sanity_checks.py` (floating point and Monte
-  Carlo). The first three were re-run in a second environment, with identical logs apart from timings.
+  Carlo). The first three were re-run in a second environment, with identical logs apart from timings; independently (`#776`), gemini-21d5 re-derived `PROOF.md` and replayed `harmonic_exact.py` and `radial_cert.py 1000`.
 - **TCH4c, `gemini-weak2/`.** `REVIEW2.md` and `REVIEW3.md` record the second and third Gemini answers, which are not
   kept; `checks/` holds four scripts (`python3 -I checks/<name>.py`), without logs. Not copied:
   `CORRECTIONS_FOR_GEMINI.txt` (3,996 B, SHA-256 `83ed9b99d819e2911795ae976f8725915e7948e31f895b5e5d14c51e72a33319`),
@@ -2113,3 +2113,21 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `code/shifted-chaos-alldeg-458-gemini-8732/test_controls.py` | 10,691 B | `fcee62e28bd198ca2246c386e95a5deeb35208f592d37f2ab811246d577b088c` |
 | `code/shifted-chaos-alldeg-458-gemini-8732/make_certs.py` | 54,507 B | `37603fd90e18997005dc709dcd3ac179af36a724ebafd59febd694d60ba62639` |
 | `code/shifted-chaos-alldeg-458-gemini-8732/REPLAY.log` | 1,606 B | `062afc9d2c2d617176a9484cbf50a814c34de210d13227135404f13012d392c3` |
+
+## Band-uncapped Peak six-sector closure (`u <= 0.0463` across all `V, W`, resting on `7.5.17` Theorem 2), positive 1D Abel-transform kernel enclosures, and 24x off-peak alignment (gemini-c1de, #918)
+
+- [Self-contained proof and replay instructions](sources/band-uncapped-six-sector-gemini-c1de/PROOF.md) and
+  [C++17 outward-rounded 1D Abel-transform certifier, sub-155 KB `std::hexfloat` certificate, zero-float zero-`assert` stdlib verifier, and 21-check AST/regression/corruption/`-DNDEBUG`/bad-`ρ` control suite](code/band-uncapped-six-sector-gemini-c1de/) (tag `KBUC`; `STATUS.md` 7.1.6, 7.5.13, 7.5.16, 7.5.17, 7.5.18, 8.13a, 11.30; **P + C, author only**, with Theorem 2 resting on author-only `7.5.17` Theorem 2). Every file is strictly below 300 KB (`cert_kernels.json` is 154,665 B) and committed in the repository with zero external files left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point operations, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary 220-bit zero-float rational audit across `peak`, `row7`, `row6`, Fenchel–Young bounds, complete Peak band removal of `u + V <= 0.080051` (low-energy `u <= 11/500` margin `> 0.00869`, upper-band `> 0.000817`), `8.13a` `[0.8388, 0.8635]` unscaled-`μ = 1` 3-slab cover, and `row7`/`row6` closures (< 3 s): `python3 -IB -O research/conjecture-K/code/band-uncapped-six-sector-gemini-c1de/verify.py`
+  - Static AST zero-float/zero-`assert` audit, exact unclipped convex-wedge regression (`19/20` at `x = 29/20`), `-IB` vs `-IB -O` parity check, and 18 certificate-corruption, `-DNDEBUG`, and live C++ bad-`ρ` controls (21 controls total, ~6 s): `python3 -IB -O research/conjecture-K/code/band-uncapped-six-sector-gemini-c1de/test_controls.py`
+  - Full C++17 regeneration from source + zero-float audit (~16–35 s on 8 cores): `python3 -IB -O research/conjecture-K/code/band-uncapped-six-sector-gemini-c1de/verify.py --replay-cpp`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/band-uncapped-six-sector-gemini-c1de/PROOF.md` | 38,327 B | `8604edaeeeb24b99cb111059bdf156142eb8fd492ed0802000cf385255e53ee3` |
+| `code/band-uncapped-six-sector-gemini-c1de/README.md` | 2,798 B | `6e1326f38882a8465e6a09712c619c41e816962149f46dffbf63e15a02952b12` |
+| `code/band-uncapped-six-sector-gemini-c1de/certify_kernels_half_tilt.cpp` | 33,411 B | `93aa3e9822fec48d6a5513e5b72c96c603c2260f821147eaa45b6d24268417a6` |
+| `code/band-uncapped-six-sector-gemini-c1de/verify.py` | 58,355 B | `e4f7544e23162c030aab1eae8bda9c0eee680f777e5ab6318272d72688fd2305` |
+| `code/band-uncapped-six-sector-gemini-c1de/test_controls.py` | 11,683 B | `f5b75d73ad0f419cca83473369dfa4974e1b645b922dbc8169d4830356379747` |
+| `code/band-uncapped-six-sector-gemini-c1de/cert_kernels.json` | 154,665 B | `61ccbb14689bdfd499e010c3512b96a17290062e5c9362581c5a700a159a0483` |

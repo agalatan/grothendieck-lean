@@ -87,22 +87,22 @@ def magnitude(row, r, u):
                         abs(d)*exponential)
 
 
-def panels(magnitude_bound, budget):
-    factor = ball(Fraction(factorial(ORDER)**4, (2*ORDER+1)*factorial(2*ORDER)**2))
-    pending = [(0., 7., 0., 1.)]
+def panels(magnitude_bound, budget, limit=7., order=ORDER):
+    factor = ball(Fraction(factorial(order)**4, (2*order+1)*factorial(2*order)**2))
+    pending = [(0., limit, 0., 1.)]
     while pending:
         a, b, c, d = pending.pop()
         hr, hu = (b-a)/2, (d-c)/2
         r, u = a+hr, c+hu
-        # Up to this depth all binary64 panel geometry is exact (initial widths 7 and 1).
-        require(hr >= 7*2.0**-40 and hu >= 2.0**-40, "panel depth exceeds exact geometry")
+        # Up to this depth all binary64 panel geometry is exact (dyadic initial widths 7, 5 or 1).
+        require(hr >= limit*2.0**-40 and hu >= 2.0**-40, "panel depth exceeds exact geometry")
         mr = magnitude_bound(complex_box(r, hr, True), complex_box(u, hu, False))
         mu = magnitude_bound(complex_box(r, hr, False), complex_box(u, hu, True))
         good_r = mr is not None and factor*mr < budget
         good_u = mu is not None and factor*mu < budget
         if good_r and good_u:
             yield a, b, c, d
-        elif not good_r and (good_u or hr/7 >= hu):
+        elif not good_r and (good_u or hr/limit >= hu):
             pending.extend([(a,r,c,d), (r,b,c,d)])
         else:
             pending.extend([(a,b,c,u), (a,b,u,d)])
