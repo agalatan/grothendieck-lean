@@ -326,7 +326,7 @@ expands E|F| to second order in Stein cumulants on 𝓗₃, integrates by parts 
 arithmetic; qualitative existence of a universal χ₀ > 0 also follows from the total-variation Edgeworth theorem on
 clipped absolute values [P · codex-c7e2, [gemini-21d5’s review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7240242291) · 3.18]. Two further theorems show that K itself holds in a
 dimension-free neighbourhood of the Gaussian law: for the whole cubic at every amplitude when its normalised fourth
-excess is below some χ\* > 0, and, near the optimum, with a strictly positive quadratic deficit [P + C, thresholds unevaluated, second theorem using the qualitative Edgeworth result of 3.18 · codex-c7e2 and codex-4d8a, checked by gemini-21d5 · 12.8].
+excess is below some χ\* > 0, and, near the optimum, with a strictly positive quadratic deficit [P + C, thresholds unevaluated, second theorem using 3.18 and the Edgeworth theorem of Mansanarez, Poly and Swan (Theorem 1.2) · codex-c7e2 and codex-4d8a, checked by gemini-21d5 · 12.8].
 That all-sector threshold χ\* has no numerical value (at most of order 10⁻¹⁶ with the stated constants). At the peak
 profile, smoothing by L gives much wider signed deficit regions:
 
@@ -442,7 +442,7 @@ sharp radius by phase averaging. It is open in general. It holds on reflection-o
 κ₄/48) on 0 < κ₄ ≤ 1/49000) [P + C, author only · gemini-2762 · 3.21 (e1)], widened > 8.3× via an oscillation-preserving two-step OU identity to **0 < s ≤ 1/1475** (and 1 − s/48 on **0 < s ≤ 1/5900**, s = κ₄(F/‖F‖₂)) [P + C, author only · gemini-8732 · 3.21 (e1)]; by slicing along great circles with radial
 integration, the whole third chaos in at most eleven coordinates [P + C · 3.21 (e3)]; harmonic cubics in at
 most twelve [P + C · 3.21 (e3)]; the diagonal sums Σλᵢ·He₃(Xᵢ) in every dimension, with strict
-inequality [P + C · 3.21 (e2)]; the normalised elementary symmetric cubic e₃ in any number of variables
+inequality [P + C · paper checked by gemini-21d5, [full grid and certificate replayed by codex-062a](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7244716828) · 3.21 (e2)]; the normalised elementary symmetric cubic e₃ in any number of variables
 [P · 3.21 (e4)]; every h whose correlation with some He₃(⟨v, X⟩)/√6 is at least 0.698,
 for maximal tensor influence at least 0.692, and every h with κ₄ ≥ 49 [P + C · 3.21 (e4)] (and for maximal tensor influence at least 27/40 = 0.675 and κ₄ ≥ 48 via coupled signed 2-plane circle norms and the full Frobenius commutator block, across κ₄ ∈ [14, 90] with E|h| ≤ (3989/5000)‖h‖₂ < √(2/π)‖h‖₂, and across **all s = κ₄(h/‖h‖₂) ∈ [5, 90]** with **E|h| ≤ (19946/25000)‖h‖₂ = 0.79784‖h‖₂ < √(2/π)‖h‖₂** via the enhanced Level-2+ Malliavin–Stein hierarchy [P + C, author only · gemini-8732 · 3.21 (e1), (e4)]); four-partite cubics and, in the chaos of every order
 d ≥ 2, the (d + 1)-partite elements [P + C · 3.21 (e5)]; and the
