@@ -70,7 +70,14 @@ By `STATUS.md` §0 and `7.1.6`, $\mathbb{E}_{z_1}[\operatorname{ph}(L_i + q)] = 
 $$\mathbb{E}\!\left[2\Re\Bigl(\bigl((T - \tfrac{1}{2})r_A + \tfrac{\rho_i}{2}r_B\bigr)\overline{\operatorname{ph}(L_i + q)} + \frac{z_1^2}{\sqrt{2}}\overline{r_B}\overline{\operatorname{ph}(L_i + q)}\Bigr)\right] = 2\Re\left\langle R, c_{1/2}^{(i)}(q)\right\rangle + 2\Re\left\langle r_B, e^{(i)}(q)\right\rangle,$$
 whose Cauchy–Schwarz upper bound is $2(\|R\|_2\|c_{1/2}^{(i)}(q)\|_2 + \|r_B\|_2\|e^{(i)}(q)\|_2) \le 2(\sqrt{1 + \rho_i^2}\|c_{1/2}^{(i)}(q)\|_2 + \|e^{(i)}(q)\|_2)\sqrt{V}$ since $\|R\|_2 \le \sqrt{1 + \rho_i^2}\sqrt{V}$ and $\|r_B\|_2 \le \sqrt{V}$.
 
-Furthermore, by `STATUS.md` `7.1.6` (**P**, A15T `ALIGNMENT.md`), for **every** $a_i, b_i > 0$, $k_A^{(i)}(v)$ and $k_B^{(i)}(v)$ share a common nonnegative spectral mixture with ratio $r(t) \in [k_B^{(i)}(0)/k_A^{(i)}(0),\, 1/\sqrt{2}]$. In `verify.py` (`check_target_foundations`), 220-bit interval enclosures of $J_0(a_i, b_i)$ certify $k_B^{(i)}(0)/k_A^{(i)}(0) > \rho_i$ on all three rows (`0.50534060 > 0.5053`, `0.50675337 > 0.5067`, `0.50928827 > 0.5092`). Hence $0 \le k_B^{(i)}(v) - \rho_i k_A^{(i)}(v) \le (1/\sqrt{2} - \rho_i)k_A^{(i)}(v) \le (1/\sqrt{2} - \rho_i)k_A^{(i)}(0)$ for all $v \ge 0$, so centering at the midpoint gives $\|e^{(i)}(q)\|_2 \le \frac{1}{2}(1/\sqrt{2} - \rho_i)k_A^{(i)}(0)\sqrt{u} \le 0.085\sqrt{u}$ on all three rows, with the last comparison strict when $u>0$ (sharpened at `peak` to $\frac{7}{2000}\sqrt{u}$ by the 79-cell cover of `7.1.6`).
+For each row put $c_i=k_B^{(i)}(0)/k_A^{(i)}(0)$. The kernel comparison in row 7.1.6 gives
+\[
+ c_i k_A^{(i)}(v)\le k_B^{(i)}(v)\le k_A^{(i)}(v)/\sqrt{2}
+ \qquad(v\ge0).
+\]
+Indeed, the positive Abel transforms $U,V$ satisfy $V(0)/U(0)\le V(x)/U(x)\le1$. Multiplying by the positive angular weight and integrating gives the displayed inequalities, with $c_i=V(0)/(\sqrt{2}\,U(0))$. [Proof of the kernel comparison, equations (8)–(10)](../progress-2026-11-15-codex-a7c4/JOINT_CONTENT.md)
+
+In `verify.py` (`check_target_foundations`), 220-bit interval enclosures of $J_0(a_i, b_i)$ certify $k_B^{(i)}(0)/k_A^{(i)}(0) > \rho_i$ on all three rows (`0.50534060 > 0.5053`, `0.50675337 > 0.5067`, `0.50928827 > 0.5092`). Hence $0 \le k_B^{(i)}(v) - \rho_i k_A^{(i)}(v) \le (1/\sqrt{2} - \rho_i)k_A^{(i)}(v) \le (1/\sqrt{2} - \rho_i)k_A^{(i)}(0)$ for all $v \ge 0$, so centering at the midpoint gives $\|e^{(i)}(q)\|_2 \le \frac{1}{2}(1/\sqrt{2} - \rho_i)k_A^{(i)}(0)\sqrt{u} \le 0.085\sqrt{u}$ on all three rows, with the last comparison strict when $u>0$ (sharpened at `peak` to $\frac{7}{2000}\sqrt{u}$ by the 79-cell cover of `7.1.6`).
 
 ### 2.3 Proof of the Four Peak Uncapped Corollaries
 At the Peak row, $h_{1/2}(v) - h_{3/5}(v) = \frac{1}{10}(j_0 - j(v))$. By `11.2` (**P**, `ch20`), $w \mapsto \mathbb{E}_{z_1}|L + w|$ is convex and radially nondecreasing with $j_0$-Lipschitz gradient, so $0 \le j(v) \le j_0 = \frac{1}{2}J_0(a_0, b_0) < 1.431974$ for all $v \ge 0$. Since $\Pi_1 q = 0$, centering $j_0 - j(v)$ at $j_0/2$ and using $j_0/20 < 179/2500$ gives, for every $u\ge 0$,
