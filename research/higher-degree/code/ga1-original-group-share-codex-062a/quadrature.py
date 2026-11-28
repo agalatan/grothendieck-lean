@@ -100,14 +100,14 @@ def check_remote_moments():
         require((moment(2) * moment(4)).sqrt() < 100, "remote cubic moment")
 
 
-def measure(row, x, sigma, tau, terms, forms, visible):
-    scale_box = sigma.union(ball(row.scale))
+def measure(row, x, sigma, tau, terms, forms, visible, visible_field, max_scale):
+    scale_box = sigma.union(ball(max_scale))
 
     def bound(r, u):
         angle = row.pi * u / (2 if visible else 1)
         co, si = angle.cos(), angle.sin()
         if visible:
-            data = GAIN["visible"](row, x, r, co, si)
+            data = visible_field(row, x, r, co, si)
             if data is None:
                 return None
             z, w, speed, values = data
@@ -157,7 +157,7 @@ def measure(row, x, sigma, tau, terms, forms, visible):
         for r, wr in rule(a, b):
             for co, si, wu in angles(c, d):
                 if visible:
-                    z, w, speed, vec = GAIN["visible"](row, x, r, co, si)
+                    z, w, speed, vec = visible_field(row, x, r, co, si)
                     require(abs(z) < 64, "visible shift exceeds remote bound")
                     mult = wr * wu * w
                     mults = (mult, mult / speed, mult / speed**2)
@@ -208,23 +208,37 @@ def scales_and_widths(row):
 
 
 def integrate(row, x, gradient, component=None):
-    sigma = ball(SC["S_GATE"])
-    tau = sigma * (arb(99) / 100).sqrt()
-    require(
-        ball(row.scale) >= sigma and ball(row.scale) * 5 * 23 / (10 * row.sqrt2) < 2,
-        "continuous remote shift bound",
-    )
     terms = terms_for(x, gradient)
-    check_expansion(row, x, sigma, gradient, terms)
+    check_expansion(row, x, ball(SC["S_GATE"]), gradient, terms)
     if component is not None:
         terms = [term for term in terms if term[0] == component]
         require(terms, f"unknown or empty component {component}")
+    scales = (SC["S_GATE"], row.scale)
+    yield from product_integrals(row, x, terms, scales, GAIN["visible"])
+
+
+def product_integrals(row, x, terms, scales, visible_field):
+    """Integrate grouped products with kernels erf, g, g'/3 by degree.
+
+    The caller verifies the projected products and that the analytic bounds in
+    measure dominate their visible factors and multiplicities. The six remote
+    factors and the coupling c=1/10 are shared by the two certificates.
+    """
+    reference = scales[0]
+    max_scale = max(scales)
+    sigma = ball(reference)
+    tau = sigma * (arb(99) / 100).sqrt()
+    require(
+        min(scales) == reference and ball(max_scale) * 5 * 23 / (10 * row.sqrt2) < 2,
+        "continuous remote shift bound",
+    )
     forms = sorted({form for _, form, _, _ in terms})
-    left, vs, vm = measure(row, x, sigma, tau, terms, forms, True)
-    right, rs, rm = measure(row, x, sigma, tau, terms, forms, False)
-    for scale, width in scales_and_widths(row):
-        ratio = ball(scale / SC["S_GATE"])
-        polys = rs if scale == SC["S_GATE"] else GAIN["rescale"](right, rs, ratio)
+    left, vs, vm = measure(row, x, sigma, tau, terms, forms, True, visible_field, max_scale)
+    right, rs, rm = measure(row, x, sigma, tau, terms, forms, False, visible_field, max_scale)
+    for scale in scales:
+        ratio = ball(scale / reference)
+        width = ball(scale) * (arb(99) / 100).sqrt()
+        polys = rs if scale == reference else GAIN["rescale"](right, rs, ratio)
         radius = 2 * ball(BASE["BIN_RADIUS"]) + 2 * abs(ratio - 1)
 
         @lru_cache(None)
