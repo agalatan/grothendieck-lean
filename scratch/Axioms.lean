@@ -257,6 +257,11 @@ import Grothe
 #print axioms Grothe.Statement.first_chaos_endpoint
 #print axioms Grothe.Statement.main_bounds
 #print axioms Grothe.Upper.Bivariate.budgets_ok
+#print axioms Grothe.Upper.Bivariate.custom_tcell_rows_ok
+#print axioms Grothe.Upper.Bivariate.hardy_anti_channel_tm_subarcs
+#print axioms Grothe.Upper.Bivariate.hardy_phase_channel_tm_subarcs
+#print axioms Grothe.Upper.Bivariate.hardy_smoothed_channel_tm_subarcs
+#print axioms Grothe.Upper.Bivariate.headParsevalLo_le
 #print axioms Grothe.Upper.Bivariate.isBound
 #print axioms Grothe.Upper.Bivariate.newMean0_ok
 #print axioms Grothe.Upper.Bivariate.newMean1_ok
@@ -270,6 +275,7 @@ import Grothe
 #print axioms Grothe.Upper.Bivariate.newReg4_ok
 #print axioms Grothe.Upper.Bivariate.new_tails_rat_ok
 #print axioms Grothe.Upper.Bivariate.reciprocal_eq
+#print axioms Grothe.Upper.Bivariate.tail_after_parseval
 #print axioms Grothe.Upper.Channels.exists_certified_channels
 #print axioms Grothe.Upper.Channels.isBound
 #print axioms Grothe.Upper.Data.tcell_rows_ok

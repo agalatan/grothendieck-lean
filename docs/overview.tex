@@ -30,22 +30,22 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4020271923\;<\;\KG\;\le\;1.404550522$\\[6pt]
+\Large $1.4020271923\;<\;\KG\;\le\;1.404549571$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
 The exact first-chaos-retuned lower endpoint is rounded down to $14020271923/10000000000$.
-The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $1404550522/1000000000$.\vspace{4pt}
+The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $1404549571/1000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
 
-The upper certificate combines the cell and phase channels of \path{Grothe/Upper/Certificate/} with five additional
-preprocessors on the already-certified smoothed cell, phase and reflected tiger maps (\path{Grothe/Upper/Bivariate/}),
-including bivariate second-coordinate polynomials $Q(X)$ of degree up to $17$ in $X=t^2$ with $Q(0)=0$. Every new disk positivity check,
+The upper certificate combines the cell and phase channels of \path{Grothe/Upper/Certificate/} with bivariate
+preprocessors on a resmoothed cell overlap table and on the certified phase and reflected tiger maps (\path{Grothe/Upper/Bivariate/}),
+including second-coordinate polynomials $Q(X)$ of degree up to $37$ in $X=t^2$ with $Q(0)=0$. Every new disk positivity check,
 Hardy circle budget and rational tail comparison reduces in Lean's kernel; the weighted interval head is formed
 before taking absolute values.
 The theorem \lean{Grothe.Upper.bound} gives
-$V(A)\le[10^{30}/711971541341811014386385764712]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4045505219427\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.404550522$.
+$V(A)\le[10^{30}/711972023533048975195531512839]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4045495706947\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.404549571$.
 
 The comparison of the infimum with the reciprocal phase integral is proved in the article's own Lean package
 (\path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
@@ -53,7 +53,7 @@ The comparison of the infimum with the reciprocal phase integral is proved in th
 \begin{abstract}
 Grothendieck's inequality bounds how much a semidefinite (vector) relaxation of a bilinear optimisation problem can exceed the
 true optimum. The best constant in the complex case, $\KG$, has been known since 1987 to lie roughly in $[1.338,1.405]$; its
-first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0025266412$, and verify
+first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0025223787$, and verify
 the arguments in Lean. This note explains the problem, the two constructions, exactly what the computer checks, the new inequalities and
 obstructions found along the way, and why the remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear (cubic and
 higher) structure of bounded functions of Gaussian vectors.
@@ -94,13 +94,13 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020271923}$ & $\mathbf{1.404550522}$\\\bottomrule
+Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020271923}$ & $\mathbf{1.404549571}$\\\bottomrule
 \end{tabular}
 \end{center}
-The upper bound is $1404550522/1000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
+The upper bound is $1404549571/1000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
 For Haagerup's phase integral
 $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt$,
-an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.404550522<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
+an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.404549571<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
 $1/\gamma^\dagger$, the value that Haagerup proposed for $\KG$ in 1987 (proved in the article's own Lean package,
 \path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
 For the real constant the corresponding
@@ -263,8 +263,9 @@ of them (\lean{TaylorHardySound.lean}) and the rational tail comparisons directl
 norm witnesses and their overlap tables, for the weighted head with the six
 lower bounds of the linear coefficients, and for the contour of the first channel
 (\path{Grothe/Upper/Certificate/}). Their soundness is proved in Lean.
-The five preprocessors of \path{Grothe/Upper/Bivariate/} have all their disk and circle-mean contours and tail bounds
-checked in the kernel; they add one \lean{native\_decide} comparison, for the mixed head and the linear floors.
+The bivariate channels of \path{Grothe/Upper/Bivariate/} have all their disk and sub-arc circle-mean contours and tail
+bounds checked in the kernel, adding \lean{native\_decide} checks for the resmoothed cell overlap table and for the
+mixed head and Parseval energy floors.
 The physical meaning and the error budget of each integer are proved in the kernel.
 The report of the upper proof alone is in \path{scratch/UpperAxioms.lean}.
 The discussion below records the lower certificates.
@@ -298,7 +299,7 @@ in addition to the kernel. Other finite calculations reduce in Lean's kernel and
 No step of either bound rests on a certificate that is checked outside Lean.
 
 The repository-wide audit covers the native facts listed in \path{data/axioms/native.txt}, read by \path{scripts/check_axioms.py}. These check, for the upper bound, the cell witnesses and overlap tables, the weighted head with the
-lower bounds of the linear coefficients, the contour of the first channel and the mixed head with the linear floors of the five bivariate preprocessors;
+lower bounds of the linear coefficients, the contour of the first channel, the resmoothed cell overlap table and the mixed head with the Parseval energy floors of the bivariate preprocessors;
 for the lower bound, the row checks and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
 The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
 No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
@@ -607,7 +608,7 @@ a bound below the earlier threshold $1.404599395362$, by the single-channel proo
 \item Run a complex primal/dual search, alternating linear programs over games of degree $\le D$ and pools of roundings, to
  locate $\KG$ to about $10^{-4}$ using higher-degree games. A first search
  (\path{research/higher-degree/}, [N]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
- degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.404550522$. No rounding built from the binding responses
+ degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.404549571$. No rounding built from the binding responses
  beats Haagerup's $\gamma_H$ within that family. The independent multi-channel comparison is stated above.
 \item Prove the sharp first-moment bound $\E|q|\le\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials. It is natural, it
  appears to be open, and it is the largest single lever on the law side. The best proved constant is $0.93$; a constant
