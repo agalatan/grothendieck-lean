@@ -10,8 +10,7 @@
 // polynomial bracket checks without trusting unverified libm outputs.
 //
 // Build:
-//   c++ -std=c++17 -O2 -ffp-contract=off -Wall -Wextra -Werror \
-//       certify_one_driver.cpp -o certify_one_driver
+//   c++ -std=c++17 -O2 -ffp-contract=off -Wall -Wextra -Werror -pthread certify_one_driver.cpp -o certify_one_driver
 //
 // Agent-ID: gemini-21d5
 

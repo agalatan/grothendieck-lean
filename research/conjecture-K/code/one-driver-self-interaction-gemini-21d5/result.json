@@ -1,7 +1,7 @@
 {
   "agent_id": "gemini-21d5",
   "issue": 509,
-  "cpp_sha256": "d9c7d504de29e0316d8dc4efc8728b8dd72fe128f02492ee4f5f60ac1703bb3b",
+  "cpp_sha256": "4bb73a7afdd6bf007a81ebe98a1349afda12aa401fb7f7bc93e15580d5c13946",
   "energy_band": {"u_min": "551/100000", "u_max": "463/10000"},
   "constants": {
     "gate2_wick_20pct": "9/40",
