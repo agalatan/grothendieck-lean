@@ -141,7 +141,7 @@ def newRegSteps3 : List Nat :=
     )))))))))))))))))
 
 theorem newReg3_ok :
-    regQ1DiagOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)) 12 newRegSteps3 = true :=
+    regQ1DiagOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 6)) 12 newRegSteps3 = true :=
   regQ1DiagOK_of_parts
     (checkPartBool_chain newReg3_part0
     (checkPartBool_chain newReg3_part1
@@ -255,8 +255,8 @@ def newMeanArcs3 : List (Rat × List Nat) :=
     )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) ))))))))))))))))))))))))))))))
 
 theorem newMean3_ok :
-    meanQ1PhaseArcsOK newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5))
-      (newBudgetQ (⟨3, by decide⟩ : Fin 5)) 13 newMeanArcs3 = true :=
+    meanQ1PhaseArcsOK newP3 (newRhoQ (⟨3, by decide⟩ : Fin 6))
+      (newBudgetQ (⟨3, by decide⟩ : Fin 6)) 13 newMeanArcs3 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean3_part0
     (sumSimpsonArcs_chain newMean3_part1

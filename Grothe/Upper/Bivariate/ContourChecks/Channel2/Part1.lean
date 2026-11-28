@@ -21,7 +21,7 @@ def newRegSteps2_3 : List Nat := [
 theorem newReg2_part3 :
     checkPartBool (q1Unit 10)
       (regSmoothedLeafOK ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRegRQ (⟨2, by decide⟩ : Fin 5)))
+        (newRegRQ (⟨2, by decide⟩ : Fin 6)))
       652 newRegSteps2_3 = true := by
   decide +kernel
 
@@ -32,7 +32,7 @@ def newRegSteps2_4 : List Nat := [
 theorem newReg2_part4 :
     checkPartBool (q1Unit 10)
       (regSmoothedLeafOK ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRegRQ (⟨2, by decide⟩ : Fin 5)))
+        (newRegRQ (⟨2, by decide⟩ : Fin 6)))
       744 newRegSteps2_4 = true := by
   decide +kernel
 
@@ -43,7 +43,7 @@ def newMeanArcs2_0 : List (Rat × List Nat) := [
 theorem newMean2_part0 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRhoQ (⟨2, by decide⟩ : Fin 5)))
+        (newRhoQ (⟨2, by decide⟩ : Fin 6)))
       0 newMeanArcs2_0
       0 = some 3792267080286228525272 := by
   decide +kernel

@@ -22,7 +22,7 @@ def newRegSteps4_0 : List Nat := [
 theorem newReg4_part0 :
     checkPartBool (q1Unit 11)
       (regSmoothedLeafOK ctCustomQ stCustomQ seCustomQ newP4 newQ4
-        (newRegRQ (⟨4, by decide⟩ : Fin 5)))
+        (newRegRQ (⟨4, by decide⟩ : Fin 6)))
       0 newRegSteps4_0 = true := by
   decide +kernel
 
@@ -33,7 +33,7 @@ def newRegSteps4_1 : List Nat := [
 theorem newReg4_part1 :
     checkPartBool (q1Unit 11)
       (regSmoothedLeafOK ctCustomQ stCustomQ seCustomQ newP4 newQ4
-        (newRegRQ (⟨4, by decide⟩ : Fin 5)))
+        (newRegRQ (⟨4, by decide⟩ : Fin 6)))
       292 newRegSteps4_1 = true := by
   decide +kernel
 
@@ -44,7 +44,7 @@ def newRegSteps4_2 : List Nat := [
 theorem newReg4_part2 :
     checkPartBool (q1Unit 11)
       (regSmoothedLeafOK ctCustomQ stCustomQ seCustomQ newP4 newQ4
-        (newRegRQ (⟨4, by decide⟩ : Fin 5)))
+        (newRegRQ (⟨4, by decide⟩ : Fin 6)))
       388 newRegSteps4_2 = true := by
   decide +kernel
 

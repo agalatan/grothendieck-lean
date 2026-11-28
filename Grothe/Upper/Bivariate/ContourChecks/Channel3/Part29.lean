@@ -21,7 +21,7 @@ def newMeanArcs3_68 : List (Rat × List Nat) := [
 
 theorem newMean3_part68 :
     sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
+      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 6)))
       1665 newMeanArcs3_68
       91121043635234810310970 = some 91974574251355590152615 := by
   decide +kernel
@@ -32,7 +32,7 @@ def newMeanArcs3_69 : List (Rat × List Nat) := [
 
 theorem newMean3_part69 :
     sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
+      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 6)))
       1681 newMeanArcs3_69
       91974574251355590152615 = some 92827410074668081812372 := by
   decide +kernel
@@ -43,7 +43,7 @@ def newMeanArcs3_70 : List (Rat × List Nat) := [
 
 theorem newMean3_part70 :
     sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
+      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 6)))
       1697 newMeanArcs3_70
       92827410074668081812372 = some 93679545849127516363469 := by
   decide +kernel

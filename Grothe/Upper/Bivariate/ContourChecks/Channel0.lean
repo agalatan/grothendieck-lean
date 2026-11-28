@@ -16,9 +16,6 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part12
 import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part13
 import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part14
 import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part15
-import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part16
-import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part17
-import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part18
 
 set_option warningAsError true
 set_option Elab.async false
@@ -36,11 +33,11 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps0 : List Nat := [
-  1, 1, 2, 2, 2, 4, 4, 16
+  2, 2, 1, 1, 2, 4, 4, 16
 ]
 
 theorem newReg0_ok :
-    regQ1DiagOK newP0 (newRegRQ (⟨0, by decide⟩ : Fin 5)) 5 newRegSteps0 = true := by
+    regQ1DiagOK newP0 (newRegRQ (⟨0, by decide⟩ : Fin 6)) 5 newRegSteps0 = true := by
   decide +kernel
 
 def newMeanArcs0 : List (Rat × List Nat) :=
@@ -54,14 +51,12 @@ def newMeanArcs0 : List (Rat × List Nat) :=
     (newMeanArcs0_30 ++ (newMeanArcs0_31 ++ (newMeanArcs0_32 ++ (newMeanArcs0_33 ++
     (newMeanArcs0_34 ++ (newMeanArcs0_35 ++ (newMeanArcs0_36 ++ (newMeanArcs0_37 ++
     (newMeanArcs0_38 ++ (newMeanArcs0_39 ++ (newMeanArcs0_40 ++ (newMeanArcs0_41 ++
-    (newMeanArcs0_42 ++ (newMeanArcs0_43 ++ (newMeanArcs0_44 ++ (newMeanArcs0_45 ++
-    (newMeanArcs0_46 ++ (newMeanArcs0_47 ++ (newMeanArcs0_48 ++ (newMeanArcs0_49 ++
-    (newMeanArcs0_50 ++ (newMeanArcs0_51 ++ (newMeanArcs0_52 ++ (newMeanArcs0_53 ++
-    (newMeanArcs0_54 ++ newMeanArcs0_55 ))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    (newMeanArcs0_42 ++ (newMeanArcs0_43 ++ (newMeanArcs0_44 ++ newMeanArcs0_45
+    ))))))))))))))))))))))))))))))))))))))))))))
 
 theorem newMean0_ok :
-    meanQ1AntiArcsOK newP0 (newRhoQ (⟨0, by decide⟩ : Fin 5))
-      (newBudgetQ (⟨0, by decide⟩ : Fin 5)) 12 newMeanArcs0 = true :=
+    meanQ1AntiArcsOK newP0 (newRhoQ (⟨0, by decide⟩ : Fin 6))
+      (newBudgetQ (⟨0, by decide⟩ : Fin 6)) 11 newMeanArcs0 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean0_part0
     (sumSimpsonArcs_chain newMean0_part1
@@ -107,18 +102,8 @@ theorem newMean0_ok :
     (sumSimpsonArcs_chain newMean0_part41
     (sumSimpsonArcs_chain newMean0_part42
     (sumSimpsonArcs_chain newMean0_part43
-    (sumSimpsonArcs_chain newMean0_part44
-    (sumSimpsonArcs_chain newMean0_part45
-    (sumSimpsonArcs_chain newMean0_part46
-    (sumSimpsonArcs_chain newMean0_part47
-    (sumSimpsonArcs_chain newMean0_part48
-    (sumSimpsonArcs_chain newMean0_part49
-    (sumSimpsonArcs_chain newMean0_part50
-    (sumSimpsonArcs_chain newMean0_part51
-    (sumSimpsonArcs_chain newMean0_part52
-    (sumSimpsonArcs_chain newMean0_part53
-    (sumSimpsonArcs_chain newMean0_part54 newMean0_part55
-    )))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    (sumSimpsonArcs_chain newMean0_part44 newMean0_part45
+    )))))))))))))))))))))))))))))))))))))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

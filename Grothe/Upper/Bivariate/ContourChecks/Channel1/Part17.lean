@@ -22,7 +22,7 @@ def newMeanArcs1_51 : List (Rat × List Nat) := [
 theorem newMean1_part51 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCustomQ stCustomQ seCustomQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
+        (newRhoQ (⟨1, by decide⟩ : Fin 6)))
       943 newMeanArcs1_51
       56900582344310492093671 = some 57922462920684078408248 := by
   decide +kernel
@@ -34,7 +34,7 @@ def newMeanArcs1_52 : List (Rat × List Nat) := [
 theorem newMean1_part52 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCustomQ stCustomQ seCustomQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
+        (newRhoQ (⟨1, by decide⟩ : Fin 6)))
       959 newMeanArcs1_52
       57922462920684078408248 = some 58944666769035166486685 := by
   decide +kernel
@@ -46,7 +46,7 @@ def newMeanArcs1_53 : List (Rat × List Nat) := [
 theorem newMean1_part53 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCustomQ stCustomQ seCustomQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
+        (newRhoQ (⟨1, by decide⟩ : Fin 6)))
       975 newMeanArcs1_53
       58944666769035166486685 = some 59967150677985318081480 := by
   decide +kernel

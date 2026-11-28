@@ -222,7 +222,7 @@ class TestGenUpperBivar(unittest.TestCase):
 
     def test_legacy_haag_alias(self) -> None:
         self.assertEqual(gen._normalize_channel_kind("haag"), "phase")
-        for kind in ("tcell", "tig", "phase"):
+        for kind in ("tcell", "tig", "tig_wide", "phase"):
             self.assertEqual(gen._normalize_channel_kind(kind), kind)
         with self.assertRaises(AssertionError):
             gen._normalize_channel_kind("unknown")
@@ -275,6 +275,67 @@ class TestGenUpperBivar(unittest.TestCase):
             self.assertIn("meanQ1PhaseArcsOK newP3", phase_check)
             rc, _, err = _run_gen(cert, out_dir, check=True)
             self.assertEqual(rc, 0, err)
+
+    def test_tig_wide_channel_and_overlap_generation(self) -> None:
+        """Verify `tig_wide` deterministic WideTigerOverlap.lean emission and stale cleanup."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            wt_lean = tmp / "WideTigerData.lean"
+            # 2 modes (mCenter=0, aMax=1) on 2x2 dyadic grid [0, 768, 1536] (8 entries = RLE run of 8 zeros -> u=67108871)
+            u_rle8 = 67108864 + 7
+            enc = [chr(v + 49 if (v + 48) >= 92 else v + 48) for v in range(64)]
+            rle8 = "".join(enc[(u_rle8 >> (6 * b)) & 63] for b in range(5))
+            wt_lean.write_text(
+                "\n".join(
+                    [
+                        "def wideTigNModes : Nat := 2",
+                        "def wideTigMCenter : Nat := 0",
+                        "def wideTigAMax : Nat := 1",
+                        "def wideTigU1 : Array Nat := #[0, 768, 1536]",
+                        "def wideTigU2 : Array Nat := #[0, 768, 1536]",
+                        'def wideTigCreStrs : List String := [\n  "' + rle8 + '"\n]',
+                        'def wideTigCimStrs : List String := [\n  "' + rle8 + '"\n]',
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            cert = _make_synthetic_cert("tig_wide")
+            cert["certified_new"][0]["last_index"] = 250
+            cert_path = tmp / "cert_tw.json"
+            out_dir = tmp / "out_tw"
+            cert_path.write_text(json.dumps(cert), encoding="utf-8")
+
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                rc = gen.main(
+                    [
+                        "--root",
+                        str(ROOT),
+                        "--cert",
+                        str(cert_path),
+                        "--widetig-data",
+                        str(wt_lean),
+                        "--out-dir",
+                        str(out_dir),
+                    ]
+                )
+            self.assertEqual(rc, 0, msg=stderr.getvalue())
+            self.assertTrue((out_dir / "WideTigerOverlap.lean").is_file())
+            bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
+            self.assertIn("tig_bivarKernel_eq_wide", bound_txt)
+            self.assertIn("mem_muTigWideOf wide_tig_mu_ok", bound_txt)
+
+            # Switching back to a `phase`-only certificate must flag and remove stale WideTigerOverlap.lean
+            cert_ph = tmp / "cert_ph.json"
+            cert_ph.write_text(json.dumps(_make_synthetic_cert("phase")), encoding="utf-8")
+            rc_chk, _, err_chk = _run_gen(cert_ph, out_dir, check=True)
+            self.assertEqual(rc_chk, 1)
+            self.assertIn("WideTigerOverlap.lean", err_chk)
+            rc_clean, _, err_clean = _run_gen(cert_ph, out_dir, check=False)
+            self.assertEqual(rc_clean, 0, msg=err_clean)
+            self.assertFalse((out_dir / "WideTigerOverlap.lean").exists())
 
 
 if __name__ == "__main__":

@@ -16,38 +16,37 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs0_42 : List (Rat × List Nat) := [
-  (89 / 1000, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
-  (57 / 500, [57]),
-  (23 / 200, [1, 1])
+  (3 / 10, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16])
 ]
 
 theorem newMean0_part42 :
-    sumSimpsonArcs (q1Unit 12)
-      (antiLeafInv newP0 (newRhoQ (⟨0, by decide⟩ : Fin 5)))
-      705 newMeanArcs0_42
-      19514106626515735761329293 = some 20683021360576249730018902 := by
+    sumSimpsonArcs (q1Unit 11)
+      (antiLeafInv newP0 (newRhoQ (⟨0, by decide⟩ : Fin 6)))
+      1344 newMeanArcs0_42
+      25560479941882550617378470 = some 25571866947440226106582374 := by
   decide +kernel
 
 def newMeanArcs0_43 : List (Rat × List Nat) := [
-  (23 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (3 / 10, [16]),
+  (17 / 50, [8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 16, 16, 16])
 ]
 
 theorem newMean0_part43 :
-    sumSimpsonArcs (q1Unit 12)
-      (antiLeafInv newP0 (newRhoQ (⟨0, by decide⟩ : Fin 5)))
-      777 newMeanArcs0_43
-      20683021360576249730018902 = some 20885624830226087625654821 := by
+    sumSimpsonArcs (q1Unit 11)
+      (antiLeafInv newP0 (newRhoQ (⟨0, by decide⟩ : Fin 6)))
+      1488 newMeanArcs0_43
+      25571866947440226106582374 = some 25582566641506026483848126 := by
   decide +kernel
 
 def newMeanArcs0_44 : List (Rat × List Nat) := [
-  (23 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2])
+  (17 / 50, [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16])
 ]
 
 theorem newMean0_part44 :
-    sumSimpsonArcs (q1Unit 12)
-      (antiLeafInv newP0 (newRhoQ (⟨0, by decide⟩ : Fin 5)))
-      793 newMeanArcs0_44
-      20885624830226087625654821 = some 21086240235620106218464357 := by
+    sumSimpsonArcs (q1Unit 11)
+      (antiLeafInv newP0 (newRhoQ (⟨0, by decide⟩ : Fin 6)))
+      1680 newMeanArcs0_44
+      25582566641506026483848126 = some 25593103021182838044422526 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

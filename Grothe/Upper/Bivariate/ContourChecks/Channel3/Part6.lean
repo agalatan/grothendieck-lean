@@ -21,7 +21,7 @@ def newRegSteps3_18 : List Nat := [
 
 theorem newReg3_part18 :
     checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)))
+      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 6)))
       3296 newRegSteps3_18 = true := by
   decide +kernel
 
@@ -31,7 +31,7 @@ def newMeanArcs3_0 : List (Rat × List Nat) := [
 
 theorem newMean3_part0 :
     sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
+      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 6)))
       0 newMeanArcs3_0
       0 = some 13744985869400901556432 := by
   decide +kernel
@@ -42,7 +42,7 @@ def newMeanArcs3_1 : List (Rat × List Nat) := [
 
 theorem newMean3_part1 :
     sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
+      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 6)))
       248 newMeanArcs3_1
       13744985869400901556432 = some 20830999815670018390264 := by
   decide +kernel

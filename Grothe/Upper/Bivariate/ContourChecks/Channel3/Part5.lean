@@ -21,7 +21,7 @@ def newRegSteps3_15 : List Nat := [
 
 theorem newReg3_part15 :
     checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)))
+      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 6)))
       3014 newRegSteps3_15 = true := by
   decide +kernel
 
@@ -31,7 +31,7 @@ def newRegSteps3_16 : List Nat := [
 
 theorem newReg3_part16 :
     checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)))
+      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 6)))
       3046 newRegSteps3_16 = true := by
   decide +kernel
 
@@ -41,7 +41,7 @@ def newRegSteps3_17 : List Nat := [
 
 theorem newReg3_part17 :
     checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)))
+      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 6)))
       3104 newRegSteps3_17 = true := by
   decide +kernel
 

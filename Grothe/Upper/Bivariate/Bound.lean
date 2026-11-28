@@ -2,6 +2,7 @@ import Grothe.Upper.Bivariate.ContourChecks
 import Grothe.Upper.Bivariate.Head
 import Grothe.Upper.Bivariate.SubArcSound
 import Grothe.Upper.Certificate.Bound
+import Grothe.Upper.Rounding.WideCell
 
 set_option warningAsError true
 
@@ -16,6 +17,7 @@ namespace Grothe.Upper.Bivariate
 
 open Finset Polynomial MeasureTheory
 open Grothe.Upper.Kernel Grothe.Upper.Kernel.Cell Grothe.Upper.Kernel.Hardy Grothe.Upper.Data
+open Grothe.Upper.Kernel.WideCell
 
 noncomputable section
 
@@ -30,7 +32,7 @@ private lemma l1_ofListQ_le_one {l : List ℚ}
     l1 (ofListQ l) ≤ 1 :=
   (l1_ofListQ_le l).trans (by simpa only [Rat.cast_one] using Rat.cast_le.2 (of_decide_eq_true h))
 
-private lemma new_tail_cmp_of_fin (m : Fin 5) :
+private lemma new_tail_cmp_of_fin (m : Fin 6) :
     (((newBudgetQ m : ℝ) - (newEnergyFloor m : ℝ)) /
       (newRhoQ m : ℝ) ^ 4) * (newRhoQ m : ℝ)⁻¹ ^ (2 * (2 * newLastIndex m + 1)) ≤
       (newTailCap m : ℝ) ^ 2 * (1 - (newRhoQ m : ℝ)⁻¹ ^ 4) := by
@@ -72,11 +74,15 @@ private lemma gSmoothedCustomLp_eq_nat :
   unfold fSmoothedCustom
   rw [hct, hst, hse, hce]
 
-private def fTig : ℂ × ℂ → ℂ := cellFn tigCreArr tigCimArr
+private def fTigWide : ℂ × ℂ → ℂ :=
+  wideCellFn wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+    wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr
 
-private lemma memLp_fTig : MemLp fTig 2 mu2 := memLp_cellFn tig_sos_ok
+private lemma memLp_fTigWide : MemLp fTigWide 2 mu2 :=
+  memLp_wideCellFn wide_tig_u1_ok wide_tig_u2_ok
+    wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok
 
-private def gTigLp : Lp ℂ 2 mu2 := memLp_fTig.toLp fTig
+private def gTigWideLp : Lp ℂ 2 mu2 := memLp_fTigWide.toLp fTigWide
 
 private lemma hq_nil : l1 (ofListQ []) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewP0_neg : l1 (ofListQ (newP0.map (- ·))) ≤ 1 :=
@@ -89,18 +95,23 @@ private lemma hnewQ2 : l1 (ofListQ newQ2) ≤ 1 := l1_ofListQ_le_one (by decide 
 private lemma hnewP3 : l1 (ofListQ newP3) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewP4 : l1 (ofListQ newP4) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewQ4 : l1 (ofListQ newQ4) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP5_neg : l1 (ofListQ (newP5.map (- ·))) ≤ 1 :=
+  l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP5 : l1 (ofListQ newP5) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 
-private def newHChan : Fin 5 → ℕ → ℝ
-  | ⟨0, _⟩ => bivarKernel (ofListQ (newP0.map (- ·))) (ofListQ newP0) (energy gTigLp)
+private def newHChan : Fin 6 → ℕ → ℝ
+  | ⟨0, _⟩ => bivarKernel (ofListQ (newP0.map (- ·))) (ofListQ newP0) (energy gTigWideLp)
   | ⟨1, _⟩ => bivarKernel (ofListQ newP1) (ofListQ newQ1) (energy gSmoothedCustomLp)
   | ⟨2, _⟩ => bivarKernel (ofListQ newP2) (ofListQ newQ2) (energy gSmoothedCustomLp)
   | ⟨3, _⟩ => bivarKernel (ofListQ newP3) (ofListQ []) (energy (memLp_phase2.toLp phase2))
   | ⟨4, _⟩ => bivarKernel (ofListQ newP4) (ofListQ newQ4) (energy gSmoothedCustomLp)
-  | ⟨_ + 5, h⟩ => absurd h (by omega)
+  | ⟨5, _⟩ => bivarKernel (ofListQ (newP5.map (- ·))) (ofListQ newP5) (energy gTigWideLp)
+  | ⟨_ + 6, h⟩ => absurd h (by omega)
 
-private lemma newHChan_summable (m : Fin 5) : Summable fun n ↦ |newHChan m n| := by
+private lemma newHChan_summable (m : Fin 6) : Summable fun n ↦ |newHChan m n| := by
   fin_cases m
-  · exact summable_abs_bivarKernel _ _ hnewP0_neg hnewP0 _ (summable_abs_energy gTigLp)
+  · exact summable_abs_bivarKernel _ _ hnewP0_neg hnewP0 _
+      (summable_abs_energy gTigWideLp)
   · exact summable_abs_bivarKernel _ _ hnewP1 hnewQ1 _
       (summable_abs_energy gSmoothedCustomLp)
   · exact summable_abs_bivarKernel _ _ hnewP2 hnewQ2 _
@@ -109,8 +120,10 @@ private lemma newHChan_summable (m : Fin 5) : Summable fun n ↦ |newHChan m n| 
       (summable_abs_energy (memLp_phase2.toLp phase2))
   · exact summable_abs_bivarKernel _ _ hnewP4 hnewQ4 _
       (summable_abs_energy gSmoothedCustomLp)
+  · exact summable_abs_bivarKernel _ _ hnewP5_neg hnewP5 _
+      (summable_abs_energy gTigWideLp)
 
-private lemma newHChan_dominated (m : Fin 5) : DominatedKernel (radialKernel (newHChan m)) := by
+private lemma newHChan_dominated (m : Fin 6) : DominatedKernel (radialKernel (newHChan m)) := by
   have hsm_mCustom := measurable_smoothMap (ctCustomQ : ℝ) (stCustomQ : ℝ)
     (seCustomQ : ℝ) (ceCustomQ : ℝ) (measurable_cellFn tcellCreArr tcellCimArr)
   have hsm_1Custom := norm_smoothMap_le (ctCustomQ : ℝ) (stCustomQ : ℝ)
@@ -119,9 +132,14 @@ private lemma newHChan_dominated (m : Fin 5) : DominatedKernel (radialKernel (ne
     fun c x hc ↦ smoothMap_rot2 (ctCustomQ : ℝ) (stCustomQ : ℝ) (seCustomQ : ℝ) (ceCustomQ : ℝ)
       (fun _ v hc' ↦ cellFn_rot2 tcellCreArr tcellCimArr hc' v) hc x
   fin_cases m
-  · exact (rounding_diskKernel (measurable_cellFn tigCreArr tigCimArr)
-      (norm_cellFn_le tig_sos_ok) (fun _ u hc ↦ cellFn_rot2 tigCreArr tigCimArr hc u)
-      memLp_fTig hnewP0_neg hnewP0).dominated
+  · exact (rounding_diskKernel
+      (measurable_wideCellFn wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok)
+      (fun _ u hc ↦ wideCellFn_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide hnewP0_neg hnewP0).dominated
   · exact (rounding_diskKernel hsm_mCustom hsm_1Custom hsm_rotCustom memLp_fSmoothedCustom
       hnewP1 hnewQ1).dominated
   · exact (rounding_diskKernel hsm_mCustom hsm_1Custom hsm_rotCustom memLp_fSmoothedCustom
@@ -130,18 +148,30 @@ private lemma newHChan_dominated (m : Fin 5) : DominatedKernel (radialKernel (ne
       (fun _ u hc ↦ phase2_rot2 hc u) memLp_phase2 hnewP3 hq_nil).dominated
   · exact (rounding_diskKernel hsm_mCustom hsm_1Custom hsm_rotCustom memLp_fSmoothedCustom
       hnewP4 hnewQ4).dominated
+  · exact (rounding_diskKernel
+      (measurable_wideCellFn wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok)
+      (fun _ u hc ↦ wideCellFn_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide hnewP5_neg hnewP5).dominated
 
-private lemma newHChan_mem (m : Fin 5) (n : ℕ) (hn : n < newLastIndex m + 1) :
+private lemma newHChan_mem (m : Fin 6) (n : ℕ) (hn : n < newLastIndex m + 1) :
     mem (newHChan m n) ((newHeadIntervals m).getD n zeroI) := by
   have hdCustomR : ((924825 : ℝ) / 968633) ^ 2 + ((288008 : ℝ) / 968633) ^ 2 = 1 := by
     norm_num
   have heCustomR : ((145435 : ℝ) / 165037) ^ 2 + ((78012 : ℝ) / 165037) ^ 2 = 1 := by
     norm_num
   fin_cases m
-  · dsimp only [newHChan, newHeadIntervals, gTigLp, memLp_fTig, fTig]
-    rw [ofListQ_map_neg, tig_bivarKernel_eq tig_sos_ok (ofListQ newP0) n]
-    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP0 251) (muTigOf tigCreArr tigCimArr)
-      (fun _ hk ↦ mem_muTigOf tig_mu_ok hk) n hn
+  · dsimp only [newHChan, newHeadIntervals, gTigWideLp, memLp_fTigWide, fTigWide]
+    rw [ofListQ_map_neg,
+      tig_bivarKernel_eq_wide wide_tig_u1_ok wide_tig_u2_ok wide_tig_lut1_ok
+        wide_tig_lut2_ok wide_tig_sos_ok (ofListQ newP0) n]
+    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP0 251)
+      (muTigWideOf wideTigU1 wideTigU2 wideTigNModes wideTigMCenter
+        wideTigCreArr wideTigCimArr)
+      (fun _ hk ↦ mem_muTigWideOf wide_tig_mu_ok hk) n hn
   · dsimp only [newHChan, newHeadIntervals]
     rw [gSmoothedCustomLp_eq_nat]
     exact mem_bivarT_smoothed tcell_sos_ok hdCustomR heCustomR custom_tcell_rows_ok
@@ -162,8 +192,16 @@ private lemma newHChan_mem (m : Fin 5) (n : ℕ) (hn : n < newLastIndex m + 1) :
     rw [gSmoothedCustomLp_eq_nat]
     exact mem_bivarT_smoothed tcell_sos_ok hdCustomR heCustomR custom_tcell_rows_ok
       (by simp [newQ4, ofListQ]) (memB_ofListQ newP4 251) (memB_ofListQ newQ4 251) n hn
+  · dsimp only [newHChan, newHeadIntervals, gTigWideLp, memLp_fTigWide, fTigWide]
+    rw [ofListQ_map_neg,
+      tig_bivarKernel_eq_wide wide_tig_u1_ok wide_tig_u2_ok wide_tig_lut1_ok
+        wide_tig_lut2_ok wide_tig_sos_ok (ofListQ newP5) n]
+    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP5 251)
+      (muTigWideOf wideTigU1 wideTigU2 wideTigNModes wideTigMCenter
+        wideTigCreArr wideTigCimArr)
+      (fun _ hk ↦ mem_muTigWideOf wide_tig_mu_ok hk) n hn
 
-private lemma newHChan_tail (m : Fin 5) :
+private lemma newHChan_tail (m : Fin 6) :
     ∑' n, |newHChan m (n + (newLastIndex m + 1))| ≤ (newTailCap m : ℝ) := by
   have hr1 : 1 < (newRhoQ m : ℝ) := by fin_cases m <;> norm_num [newRhoQ]
   have hT0 : 0 ≤ (newTailCap m : ℝ) := by fin_cases m <;> norm_num [newTailCap]
@@ -176,9 +214,14 @@ private lemma newHChan_tail (m : Fin 5) :
     (new_tail_cmp_of_fin m)
   intro J
   fin_cases m
-  · exact hardy_anti_channel_tm_subarcs (measurable_cellFn tigCreArr tigCimArr)
-      (norm_cellFn_le tig_sos_ok) (fun _ u hc ↦ cellFn_rot2 tigCreArr tigCimArr hc u)
-      memLp_fTig hnewP0 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+  · exact hardy_anti_channel_tm_subarcs
+      (measurable_wideCellFn wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok)
+      (fun _ u hc ↦ wideCellFn_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide hnewP0 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg0_ok newMean0_ok J
   · exact hardy_smoothed_channel_tm_subarcs hdCustomQ heCustomQ
       (measurable_cellFn tcellCreArr tcellCimArr) (norm_cellFn_le tcell_sos_ok)
@@ -199,12 +242,21 @@ private lemma newHChan_tail (m : Fin 5) :
       (fun _ v hc ↦ cellFn_rot2 tcellCreArr tcellCimArr hc v)
       hnewP4 hnewQ4 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg4_ok newMean4_ok J
+  · exact hardy_anti_channel_tm_subarcs
+      (measurable_wideCellFn wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok)
+      (fun _ u hc ↦ wideCellFn_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide hnewP5 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+      (by norm_num [newBudgetQ]) newReg5_ok newMean5_ok J
 
-theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 711972023533048975195531512839) := by
+theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 711980611173494524452439174984) := by
   obtain ⟨hBase, hsBase, hdBase, hmBase, heBase⟩ := Channels.exists_certified_channels
   have hlenBase (p : Fin 6) : (Channels.headIntervals p).length ≤ 880 + 1 := by
     rw [Channels.head_length]; simp only [Channels.lastIndex]; split <;> decide
-  have hlenNew (m : Fin 5) : (newHeadIntervals m).length ≤ 880 + 1 := by
+  have hlenNew (m : Fin 6) : (newHeadIntervals m).length ≤ 880 + 1 := by
     rw [new_head_length]; fin_cases m <;> decide
   have htr := convex_transfer_variable_ival (N := 880) (wQ := weight)
     (h := combineAll hBase newHChan)
@@ -237,7 +289,7 @@ theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 7119720235330489751955315128
     (by dsimp only [residual]; push_cast; exact le_rfl)
     (by exact_mod_cast residual_lt_center)
   have hv :
-      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 711972023533048975195531512839 := by
+      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 711980611173494524452439174984 := by
     rw [center, residual_eq]; norm_num
   rwa [← hv]
 

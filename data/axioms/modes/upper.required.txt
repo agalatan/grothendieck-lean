@@ -1,4 +1,5 @@
 Grothe.Upper.bound
 Grothe.Upper.mem_bivarT_smoothed
 Grothe.Upper.mem_muTigOf
+Grothe.Upper.mem_muTigWideOf
 Grothe.Upper.modeOverlapsAt_sound
