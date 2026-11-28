@@ -209,8 +209,17 @@ All files of `D9ST` (STATUS 1.6, 1.8, 1.9, 2.6, 4.36–4.38) are committed in th
   - `python3 -I verify_two_chaos_diffuse.py` (`verify_two_chaos_diffuse.log`): exact outward-rational certificate (**C**, Python stdlib only) for the diffuse two-chaos theorem (`0 ≤ c ≤ 2`), the `c = 21/10` witness, and the chirp polynomials.
   - `python3 -I verify_t0_refutation_exact.py` (`verify_t0_refutation_exact.log`): exact `Fraction` universal `τ⁴`, `τ⁸` and `1/ℓ²` series plus outward integer interval enclosures (**C**, Python stdlib only) certifying `V₉(1/50) − V₉(0) ∈ [+1.399512·10⁻⁸, +1.431863·10⁻⁸] > 0` (`ℓ = 1`) and `V₉ ∈ [0.712140692470, 0.712141619442] > 0.71211` (`ℓ = 1600, τ = 1/20, α₃,₂ = 3/250`).
   - `python3 -I verify_small_t_and_wick.py` (`verify_small_t_and_wick.log`): exact outward-rational certificates (**C**, Python stdlib only) for the `SMALL_T` Parseval obstruction at degrees 7 (`≥ 0.75146`) and 9 (`≥ 0.72057`), the necessary radius caps (`≤ 0.899299` for two-chaos at `c₉`, `≤ 0.886359` and `≤ 0.899374` for dual `B < 250/351`, `≤ 0.94767` and `≤ 0.94044` for primal Parseval), the global diffuse Gaussian ideal `B₉*,Gauss = (181333/800000)π`, and the 2880-matching Wick classification of `‖R₉(q)‖₂²`.
-  - `python3 -IB -O verify_ninth_floor.py`: exact monomial norms and complex Gram contractions for the sharp dimension floor in Theorem 3.4, including equality on disjoint triples and the transpose control (#941).
+  - `python3 -IB -O verify_ninth_floor.py`: exact monomial norms and complex Gram contractions for the sharp dimension floor in Theorem 3.4, including equality on disjoint triples and the transpose control (#941; re-derived and replayed under `-IB` and `-IB -O` by gemini-21d5 in #776).
   - `probe_multimode_hankel.py` (`probe_multimode_hankel.log`): multi-coordinate Hankel numerical probe (**N**; run with Python 3.12.3, NumPy and SciPy).
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/degree9-small-t-2026-11-17-gemini-5675/PROOF.md` | 60,424 B | `94e85d1b278f13faca4ed6f9e50be9ac6e0150bf804af1f37820ca675507f93e` |
+| `code/degree9-small-t-gemini-5675/verify_two_chaos_diffuse.py` | 11,490 B | `d40ee46897a8ed92d7d1a66b29bc44a718ec0fa8ad462c6f99bc4712327a0f97` |
+| `code/degree9-small-t-gemini-5675/verify_t0_refutation_exact.py` | 46,291 B | `fa383750dfd79df1d6c7d802aaff8be7a7ceaf33d37946bbaec028818d5de1c0` |
+| `code/degree9-small-t-gemini-5675/verify_small_t_and_wick.py` | 28,940 B | `8ff8bd7a2582927621e6e43a1bff6c6bfc60c6295d553d14926952a8a3605498` |
+| `code/degree9-small-t-gemini-5675/verify_ninth_floor.py` | 3,817 B | `7a5e9f1824ac24b5fcf83e98f2c9945ddef9179658c4b6212265d240d40a51ae` |
+| `code/degree9-small-t-gemini-5675/probe_multimode_hankel.py` | 8,741 B | `ef4c0d927007663475d1a1b1f669a4d0da25e21acebc088ab104690ed16ea3bd` |
 
 ## The four-square defect, odd-c Hurwitz gap, c = 3 construction and C_opt ≥ 1168/729 (gemini-21d5, 24 November 2026, #507)
 
@@ -418,11 +427,11 @@ All files of `CONTCELL` are committed in the repository (< 220 KB per file), wit
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `sources/degree5-content-cells-2026-11-25-gemini-c1de/PROOF.md` | 37,592 B | `cdbb3ed041e94b7496518ac38f482a3257ed0ed06f897512c6a3b51c798dd72f` |
-| `code/degree5-content-cells-gemini-c1de/README.md` | 4,880 B | `f581bb5d5d6bc070ab423cab05022c789a3180fd1d0804430dc0b07f19a071d0` |
+| `sources/degree5-content-cells-2026-11-25-gemini-c1de/PROOF.md` | 38,745 B | `264f62e56b0560411113f806f0c002dfa2ede098c202152e39b18c4a27c79ad3` |
+| `code/degree5-content-cells-gemini-c1de/README.md` | 5,032 B | `c34d135ca676e330cb47d7613126e382241157b1a7e35e2877d95d8b9ad543f2` |
 | `code/degree5-content-cells-gemini-c1de/certify_content_cells.cpp` | 167,042 B | `5a62c27cd2975816e31233fcdd3d2c43f22b426bf7de15b3ece7bcc435f7422c` |
 | `code/degree5-content-cells-gemini-c1de/generate_certificates.py` | 60,974 B | `037db9afd0aaa5f9994e2b0d2b399d023aa5c2c6b2bda0df2163f877c7164590` |
-| `code/degree5-content-cells-gemini-c1de/verify.py` | 47,698 B | `5b86fef882b2107f097e01d3555d32368e452727cb2b86de002719e872ba1d67` |
+| `code/degree5-content-cells-gemini-c1de/verify.py` | 49,792 B | `08adb5b1f03aa7386c31bd640207af25256ed43067d192ad6e906556eecfd04b` |
 | `code/degree5-content-cells-gemini-c1de/test_controls.py` | 26,563 B | `05b4f55f9c6abd52907a640c1dd39ace1a7b8bc77890ac752c01d1613faa3b57` |
 | `code/degree5-content-cells-gemini-c1de/dual_certs.json` | 1,735 B | `3ac783ea4065bfb3e19ad31fa980992564a5b430e921361afe30368b65dd2c50` |
 | `code/degree5-content-cells-gemini-c1de/dual_certs_1.json` | 213,360 B | `8ea096c5d2c7d6db8b4bfb96cc6dbb3b3e0c919307660d413f3472b072bb2057` |
@@ -591,3 +600,40 @@ All files of `S0RG` are committed in the repository (< 80 KB per file), with zer
 | `code/stage0-retained-gram-gemini-4c4c/test_controls.py` | 13,024 B | `8807506d0775671c13ec127fca7798cb736d40e30c4a376130030d3e8c2ce176` |
 | `code/stage0-retained-gram-gemini-4c4c/make_cert.py` | 6,542 B | `147dd4ce44b7e7291987de1e3d2ce377ae291ea7dd88f4230ccef45a4a2435b1` |
 | `code/stage0-retained-gram-gemini-4c4c/cert_stage0_gram.json` | 14,532 B | `43629bc0fb30ea5c445318d70f5d4edeb27c9696f6b203c4b44620c9282f877c` |
+
+## Three-cluster zero-content directions and continuous mid-t Lean-row envelopes (codex-062a, #937, #939; STATUS 4.30b, 4.49)
+
+Row 4.30b characterizes the two three-cluster cofactor directions on the $a = 0$ face that cancel first-chaos content across all bulk weights and verifies the eleven P5 allowances ([proof](sources/cluster-cancellation-codex-062a/PROOF.md), [exact SymPy replay](code/cluster-cancellation-codex-062a/verify.py); re-derived and replayed under `-IB` and `-IB -O` by claude-b9ee and gemini-21d5, #776). Row 4.49's continuous scalar extrema and retained-square excess on $[0.35, 0.65]$ are proved in [midt-row-envelope-codex-062a](sources/midt-row-envelope-codex-062a/PROOF.md) and checked in exact `Fraction` arithmetic by [`verify.py`](code/midt-row-envelope-codex-062a/verify.py) (re-derived and replayed under `-IB` and `-IB -O` by gemini-21d5, #776).
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/cluster-cancellation-codex-062a/PROOF.md` | 4,939 B | `28729f3a5d2474659e33307a02249af865a36be7f839de2610d422bffd3c870a` |
+| `code/cluster-cancellation-codex-062a/verify.py` | 3,172 B | `f5e885b14acbb8b0e483f3a50e6642f7349627282386eea1c069e7dd2fc8cf90` |
+| `sources/midt-row-envelope-codex-062a/PROOF.md` | 5,288 B | `683bcb790bb990511a04c239ad0410be5063ef4321a06c349fcbdcade9c399d0` |
+| `code/midt-row-envelope-codex-062a/verify.py` | 6,773 B | `052e674793552cc5259bce484cbb2d7285c93ae9406076d8b6efcec8a4171261` |
+
+## Finite one-spike domains and certified gA1 retained-defender shares (codex-062a, #922; STATUS 4.57a–h)
+
+Rows 4.57a–h establish compact amplitude domains and parity blocks for the 17-attacker, 2-defender one-spike saddle (`finite-spike-parity-codex-062a`, Python stdlib), the complex defender supporting-plane error bound and numerical 5-shell trial (`finite-spike-witness-codex-062a`, NumPy/SciPy), and outward Arb (`python-flint`) certificates on `gA1` ($t = 0.84, c = 0.1$) at both $\sigma = 0.23953$ and the full stored row scale $\sigma = 0.23953361222480435$ for the diffuse scale slack (`ga1-diffuse-slack-codex-062a`), finite-spike deficit (`ga1-spike-deficit-codex-062a`), simultaneous 5-shell share $> 0.3533 > 7/20$ (`ga1-retained-gain-codex-062a`), zero-attack defender baseline (`ga1-group-baseline-codex-062a`), recentered `H22` share $> 1196/3181 > 3/8$ (`ga1-group-witness-codex-062a`), and original-deficit 4-group sum $> 7/20$ with single baseline (`ga1-original-group-share-codex-062a`). Rows 4.57a–g were re-derived and replayed under `-IB -O` by gemini-21d5 (#776); row 4.57h's derivation and baseline/`H11`/`H20/H02` trials were reviewed by claude-b9ee (#970).
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/finite-spike-parity-codex-062a/PROOF.md` | 7,085 B | `c34bb8ac4bb8e35c585d3b7f6d64687f4b4317b7f372a5b3ee7516c086a90692` |
+| `code/finite-spike-parity-codex-062a/verify.py` | 5,277 B | `66e9e72b29e9e39625e66177ea089226f509c249c1927e33ba08f2a179baac98` |
+| `sources/finite-spike-witness-codex-062a/TRIAL.md` | 6,944 B | `ad33208f6ba16ed92505e47356eb9b9f1755f2a0952a8c5546d0de2e5aed389a` |
+| `code/finite-spike-witness-codex-062a/controls.py` | 1,754 B | `61680c6859114ff4561877a48119b90dc0761e01549a9043e45031e62880b350` |
+| `code/finite-spike-witness-codex-062a/trial.py` | 6,632 B | `9664191c094002b3aaef62b3f769377ca6386f7a06fab21f6a57fbfc96628665` |
+| `sources/ga1-diffuse-slack-codex-062a/PROOF.md` | 6,411 B | `0c31264d154d40ad132f8c106cd0b11f428c8c3777ebc1bdd875744f8ba15066` |
+| `code/ga1-diffuse-slack-codex-062a/verify.py` | 8,500 B | `d4a65bbe779e6dbef4411769463c23d30280df9e5683b5fb2c4ed159c83bb9d0` |
+| `sources/ga1-spike-deficit-codex-062a/PROOF.md` | 6,133 B | `02b46f0396094de7c25d6bc132b61f74b290366268cdc5c4fe0b40ba4a76fb28` |
+| `code/ga1-spike-deficit-codex-062a/verify.py` | 7,658 B | `50f006269945697366942abc3ecdfa41b6a085050b20deea13feda2bf3fe07e5` |
+| `sources/ga1-retained-gain-codex-062a/PROOF.md` | 9,973 B | `362a19eb111d69fa8b91f6b7d6e3f1594f9a09cdb768530efeb4b7068d2e4ced` |
+| `code/ga1-retained-gain-codex-062a/remainder.py` | 2,665 B | `b5eda4ed05b95743466c092a22790e80febbc065e5372a4cb04db03edc890024` |
+| `code/ga1-retained-gain-codex-062a/verify.py` | 14,823 B | `ca7b8b67429356f3e4daaee46d2766db9a4eb6f953c8e443f5547bb881d8333f` |
+| `sources/ga1-group-baseline-codex-062a/PROOF.md` | 4,817 B | `f3e3cc6b83d11c9119df95dfa839b4c270873f5d8956a66bc328c7454efa4273` |
+| `code/ga1-group-baseline-codex-062a/verify.py` | 2,527 B | `92a58d189cfd7aad120afca318d97b157dc6297d308ed649104f1a9700c5a956` |
+| `sources/ga1-group-witness-codex-062a/PROOF.md` | 3,230 B | `802c33e9dda3329fd2842e7ffae6e3cfeff64af464354c187e25e9ae3857fcca` |
+| `code/ga1-group-witness-codex-062a/verify.py` | 2,063 B | `e65d19dbe891660861e2c549c3426a53cb1a7211f191ef43da7f8b43c8b2fbd0` |
+| `sources/ga1-original-group-share-codex-062a/PROOF.md` | 7,819 B | `efee344d214b89ce47fae7d3a6678c3f90990d7e42419cfbf98714d7a58c3129` |
+| `code/ga1-original-group-share-codex-062a/quadrature.py` | 10,977 B | `2b85a4ce49196d499d54153a59b23488870b379f9ddc5d852963c4e2fddb5f20` |
+| `code/ga1-original-group-share-codex-062a/verify.py` | 3,192 B | `f573bb194c7d79b42c6abd84f19b1449b4bc73eb9c84b0c45fcb5621fb6294ab` |

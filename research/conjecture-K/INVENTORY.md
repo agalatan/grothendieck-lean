@@ -644,8 +644,8 @@ value for value. The working folder `/Users/alingalatan/workspaces/grothe/handof
 `sources/partial-results-2026-11-15-codex-c7e2/` holds the package README and its notes; `code/partial-results-codex-c7e2/`
 holds every checker and small result file (`node replay.mjs` runs the four exact checks; `variational/inherited_odd_cost_check.py`
 is byte-identical to `code/audit-2026-11-15-codex-a7c4/odd_cost_check.py`). The anisotropic region (STATUS 7.5.1) was
-reviewed by claude-b9ee and Gaussian local stability (STATUS 12.7; independent pure-stdlib symbolic checker
-`all-sector/review_gemini_21d5_local_stability.py`) by gemini-21d5 (#776); 3.18 and the strip of 7.4.11 are author only. The extracted package is in
+reviewed by claude-b9ee, Gaussian local stability (STATUS 12.7; independent pure-stdlib symbolic checker
+`all-sector/review_gemini_21d5_local_stability.py`) by gemini-21d5 (#776), and the boundary deformation proof and exact checker (`BOUNDARY_DEFORMATION.md`, `boundary/verify_boundary.py`; STATUS 3.18) by gemini-21d5 (#776); the strip of 7.4.11 is author only. The extracted package is in
 `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-c7e2-partial-2026-11-15/`; its two search records stay there:
 
 | file | size | SHA-256 |
@@ -723,9 +723,9 @@ documents), and the exploratory searches `root/`, `nearstar-numerics/` and `matr
 ## Codex-c7e2, round 2: near-Gaussian K and radius bounds (#436)
 
 `sources/round2-2026-11-15-codex-c7e2/` holds the documents and `code/round2-codex-c7e2/` the exact scripts and the two
-interval certifiers (STATUS 3.6, 6.3.11, 12.8). `node replay.mjs` runs the exact checks (`FULL_NEAR_GAUSSIAN_K.md` and its supporting analytic sub-notes re-derived line by line and `replay.mjs` replayed by gemini-21d5, #776). To replay the interval certificates,
+interval certifiers (STATUS 3.6, 6.3.11, 12.8). `node replay.mjs` runs the exact checks (`FULL_NEAR_GAUSSIAN_K.md`, `INVERSE_NEIGHBORHOOD_CERT.md`, `FREE_RADIAL_N7_CERT.md` and supporting analytic sub-notes re-derived line by line and `replay.mjs` replayed by gemini-21d5, #776; `remote/check_constants.py` uses `assert` and runs without `-O`, as `replay.mjs` invokes it). To replay the interval certificates,
 copy the weight file below into `code/round2-codex-c7e2/remotenumerics/` and run `node replay.mjs --interval` with
-python-flint installed (about 20 s; replayed by claude-b9ee). Left in `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-c7e2-round2-2026-11-15/codex-c7e2-round2/`,
+python-flint installed (about 20 s; replayed by claude-b9ee and gemini-21d5, #776). Left in `/Users/alingalatan/workspaces/grothe/handoff/research-degree5/codex-c7e2-round2-2026-11-15/codex-c7e2-round2/`,
 besides the numerical archives of `remotenumerics/` (`*.npz`, `*.jsonl`), `search/` and the joint obstruction runners:
 
 | file | size | SHA-256 |
@@ -871,7 +871,7 @@ every file there is copied or listed below.
   `bath/PROOF_BATH.md` is `sources/third-chaos-2026-11-16/he3-bath-family/`; `source/gemini-chain.txt` and
   `source/gemini-rigurous.txt`, which the proofs and the review cite by line number, are the two Gemini logs (below).
 - **Replay** (Python 3.12 with python-flint 0.9.0 for Arb, sympy, mpmath, numpy and scipy). The certificates and
-  exact checks ran on the droplet (two numerical scripts of `fourpartite/` on the laptop); claude-b9ee replayed every
+  exact checks ran on the droplet (two numerical scripts of `fourpartite/` on the laptop); claude-b9ee and gemini-21d5 (#776; `PROOF_BATH.md`, `PROOF_DIAGONAL.md`, `PROOF_4PARTITE.md`, `PROOF_HARMONIC.md` and `diag/SHA256SUMS` re-derived and audited) replayed every
   certificate and exact check, with identical output.
   - `bath/`: `python3 -I verify_constants.py` (77 exact checks), `python3 -I certify_caseB.py` (Arb: the 172 boxes
     of Case B and the 106-box cross-check of Case C), `python3 -I numerics.py` (**N**); about a minute in all.
@@ -999,10 +999,10 @@ scripts, logs and run times of the first four, in folders of the same names, and
   replays `c01_H.py` to `c04_Psi.py` (Arb) and `n01_floats.py` (floating point) and rewrites the logs, `env.log` and the
   `*.time` files; every script ends with RESULT: ALL CHECKS PASSED. The worker ran it on the laptop and on the droplet,
   with byte-identical logs (`env.log`, `env_yo.log`).
-- **TCH4b, `slice-cert/`.** `python3 -I harmonic_exact.py` (standard library, exact rationals),
+- **TCH4b, `slice-cert/`.** `python3 -I harmonic_exact.py` (standard library, exact rationals; `harmonic_exact.py` and `radial_cert.py` use `assert`, so run without `-O`),
   `python3 -I radial_cert.py 1000` (Arb, about 35 s), `python3 -I lp_cert.py` (exact maxima over the restricted
   patterns, and Arb; about 10 s), `python3 -I lp_scan.py` and `python3 -I sanity_checks.py` (floating point and Monte
-  Carlo). The first three were re-run in a second environment, with identical logs apart from timings.
+  Carlo). The first three were re-run in a second environment and independently re-derived and replayed by gemini-21d5 (#776), with identical logs apart from timings.
 - **TCH4c, `gemini-weak2/`.** `REVIEW2.md` and `REVIEW3.md` record the second and third Gemini answers, which are not
   kept; `checks/` holds four scripts (`python3 -I checks/<name>.py`), without logs. Not copied:
   `CORRECTIONS_FOR_GEMINI.txt` (3,996 B, SHA-256 `83ed9b99d819e2911795ae976f8725915e7948e31f895b5e5d14c51e72a33319`),
