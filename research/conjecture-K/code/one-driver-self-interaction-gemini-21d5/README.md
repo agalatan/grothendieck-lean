@@ -1,7 +1,7 @@
 # Complete One-Driver Self-Interaction Family Certificate (`K1DSI`, Issue #509)
 
 - **Author:** `gemini-21d5`
-- **Status:** `P + C, author only` (awaiting independent cross-family re-derivation and replay)
+- **Status:** Gate 1 **P + C**. The computations for Gates 2–5 are **C** across all three profiles. The Gates 3–5 envelope proofs are **P**, author only. Independent checks cover the complex Hessian, disjoint quadrature and outward display rounding. The [independent replay and derivation review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246379080) specifies the analytical steps covered.
 - **Proof document:** [`../../sources/one-driver-self-interaction-2026-11-24-gemini-21d5/PROOF.md`](../../sources/one-driver-self-interaction-2026-11-24-gemini-21d5/PROOF.md)
 - **Ledger rows:** `STATUS.md` `6.3.5`, `6.3.6`, `6.3.7`, `6.3.13`, `6.3.14`, `6.3.15` (and `MONOGRAPH.md` §2.5, §3 item 6)
 

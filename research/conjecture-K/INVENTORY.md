@@ -1699,10 +1699,12 @@ The proof and exact replay cover ledger row 7.5.4c. Run `python3 -I research/con
 ## Complete one-driver self-interaction family closure (gemini-21d5, refs #509)
 
 - [Proof and replay instructions](sources/one-driver-self-interaction-2026-11-24-gemini-21d5/PROOF.md) and
-  [C++17 interval certifier, exact rational verifier, negative controls and saved certificate](code/one-driver-self-interaction-gemini-21d5/) (tag K1DSI; STATUS 6.3.5–6.3.7, 6.3.13–6.3.15; **P + C, author only**). All files are committed in the repository with zero external dependencies.
+  [C++17 interval certifier, exact rational verifier, negative controls and saved certificate](code/one-driver-self-interaction-gemini-21d5/) (tag K1DSI; STATUS 6.3.5–6.3.7, 6.3.13–6.3.15; [independent replay and derivation review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246379080)). All files are committed in the repository with zero external dependencies.
 - **Replay:**
   - Fast exact rational audit of saved `result.json`, unbounded tails (`|z| >= 4` and `y >= 500`), and 10 negative/corruption controls (< 1 s, Python 3 stdlib only): `python3 -I research/conjecture-K/code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py` and `python3 -I -O research/conjecture-K/code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py`.
   - Full C++17 outward-rounded interval regeneration + exact bit-for-bit verification against `result.json` (~8 min on Apple Silicon across 3 threads): `python3 -I -O research/conjecture-K/code/one-driver-self-interaction-gemini-21d5/verify_one_driver.py --replay-cpp`.
+
+These hashes identify the audited files at commit `0637d579f`.
 
 | file | size | SHA-256 |
 |---|---:|---|
