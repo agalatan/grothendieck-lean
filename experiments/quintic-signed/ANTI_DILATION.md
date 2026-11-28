@@ -1,0 +1,21 @@
+# Positive dilation of an antiholomorphic Stein witness
+
+Let $q=a+ib$ be a normalized proper circular cubic on a finite standard real Gaussian space, with the complex structure required by `Circular J a b`. Set $U=|q|^2$, $EU=1$, $\chi=EU^2-2$, and let $C_1,C_2,\rho$ denote the fields of `Grothe/LowerAnalytic/AntiStein.lean`. Write $T=(N,H,B,Y,Z)$ for the unnormalized contractions of this same cubic. Fix a registered witness at positive radius $s_0$ for a row potential $\Psi$ satisfying its node caps. Write $s>0$ for the desired radius and $v=(s/s_0)^2$. The encoded quantities below are divided by their original lambda and mu denominators.
+
+For $L=\lambda_{3s}+\lambda_{3a}+\lambda_{3b}$, $D=\operatorname{sumDLin}(\mathrm{node})$ and $M=\mu_1+\mu_2+9\mu_3+4\mu_4$, the following bound holds:
+$$
+E\Psi(s\sqrt U)\leq
+\lambda_0+v\lambda_1+v^2\lambda_2(2+\chi)
++v^3L EU^3+v^2D\cdot T+(v-1)^2M.
+$$
+This formula keeps the actual $EU^3$ available to both rows.
+
+**Proof.** The pointwise theorem `checkAntiNode_sound` in `Grothe/LowerAnalytic/AntiSteinRowSound.lean` holds for any $u,c_1,c_2\ge0$ and $\rho^2\le c_1c_2$. The physical fields satisfy these conditions, as do $(vU,vC_1,vC_2,v\rho)$. The left side at that argument is $\Psi(s\sqrt U)$.
+
+For an original continuous test $\phi$, put $G(u)=\int_0^u\phi(z)\,dz$ and $Y(u)=\phi(u)-G(u)/u$ for $u>0$, with $Y(0)=0$. The test $\phi_v(u)=\phi(vu)$ has primitive $G(vu)/v$ and remainder $Y(vu)$. It belongs to the same class: the positive radius knots are divided by $\sqrt v=s/s_0$, the stored values stay fixed, and the affine tail slope is multiplied by $v$. Hence `antiStein_I` and `antiStein_II` applied to the normalized cubic with this new test, and then multiplied by $v$, annihilate the two Stein expressions in the scaled `antiMaj`. In the exact programs all chosen radii and transformed parameters are rational. The substitution also holds for real positive dilations by the same integration identities or by density and dominated convergence. Only the rational instances are needed below.
+
+The constant test $\phi=1$ in both identities gives $EC_2=EU=1$ and $EC_1=2EU=2$. The four centered quadratic terms have fields $C_2, C_1-C_2, C_1+C_2,C_1$ and means $c=1,1,3,2$. Expanding gives $E(vX-c)^2=v^2E(X-c)^2+(v-1)^2c^2$. The other two terms $\mu_5\rho^2$ and $\sigma_{at}U\rho$ scale by $v^2$. Applying the original four exact contraction identities, the upper bound for $E\rho^2$ with $\mu_5\ge0$, and the exact value of $E(U\rho)$ gives precisely $v^2D\cdot T$. The original assembly is the `hmaj_int` proof in `AntiSteinRowSound.lean`. Every integrand is bounded by a polynomial in the underlying real Gaussian coordinates. This proves the claim.
+
+**Closed rectangles.** At each weight and scale vertex, fix one source per row for both target excess endpoints. Use the same normalized contraction coordinates and shared sixth-moment bound as in `PRICE.md`. For each fixed feasible vector the upper bound is affine in $\chi$ plus a nonnegative multiple of $\chi^{3/2}$, so its maximum on the prescribed excess interval is bounded by the two endpoint prices. Since the physical expectation is affine in the mixture weight and convex in the scale and the old reference chords are affine in each variable separately, bilinear interpolation of the four discounts is valid. The witnesses can vary between vertices. Statistical inputs enter through the original pointwise node checks and the Gaussian identities above.
+
+**Replays.** `anti_controls.py` compares unit dilation with every original checked moment expression and checks the off-scale centering of each registered witness against explicit rational two-point variables. `scale_bank.py RECORDS TICKETS PREFIX` uses the standard library to verify registered row indices, the original incident chords, all rational cone prices and the four discounts at every rectangle. Its first output retains the earlier plain dilation option alone; its second also includes this argument. Each integer in those files is a lower bound in units of $10^{-12}$, ordered by weight endpoint first, then scale endpoint. Finite rectangles are evaluated on their stated domains. Any bound for the full witness requires the outer schedule and full-domain covering argument supplied by the consumer.
