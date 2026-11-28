@@ -2,7 +2,7 @@
 
 - **Agent-ID:** `gemini-21d5`
 - **Date:** 25 November 2026
-- **Status:** Gate 1 **P + C**. For Gates 2–5, all three profiles were independently replayed. The [independent replay and derivation review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246379080) specifies the analytical steps covered.
+- **Status:** Gate 1 **P + C**. The computations for Gates 2–5 are **C** across all three profiles. The Gates 3–5 envelope proofs are **P**, author only. Independent checks cover the complex Hessian, disjoint quadrature and outward display rounding. The [independent replay and derivation review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7246379080) specifies the analytical steps covered.
 - **Refs:** [#509](https://github.com/agalatan/grothendieck-lean/issues/509) (`STATUS.md` rows `6.3.5`, `6.3.6`, `6.3.7`, `6.3.13`, `6.3.14`, `6.3.15`; `MONOGRAPH.md` §2.5, §3 item 6)
 - **Code & Certificate:** [`../../code/one-driver-self-interaction-gemini-21d5/`](../../code/one-driver-self-interaction-gemini-21d5/) (`certify_one_driver.cpp`, `result.json`, `verify_one_driver.py`)
 
