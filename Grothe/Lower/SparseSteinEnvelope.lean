@@ -329,35 +329,8 @@ theorem mixed_profile_bound (a b c budget : ℚ) (ha : 0 < a)
     (a : ℝ)*V+(b : ℝ)*t^2+(c : ℝ) ≤ (budget : ℝ) :=
   mixed_profile_bound_band (fun _ ↦ .whole) a b c budget ha check hv ht₀ ht₁ hred hrows (fun _ _ _ ↦ hcentral)
 
-/-- The physical budget below the switch; every remaining segment is priced with its
-own admissible scale. The upper closed half is handled by the visible cubic projection. -/
-def riceMixedCheck (a b c budget : ℚ) : Bool :=
-  cells.all (fun s ↦ decide (splitAmplitude ≤ s.base.lo) || valid riceBand (b/a) ((budget-c)/a) s)
-
-theorem rice_mixed_profile_below (a b c budget : ℚ) (ha : 0 < a)
-    (check : riceMixedCheck a b c budget = true) {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10) (ht : t < splitAmplitude)
-    (hred : CircularSharedReduction rowData V t Qh v)
-    (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
-    (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) → CentralDeductions V t Qh v (riceBand l)) :
-    (a : ℝ)*V+(b : ℝ)*t^2+(c : ℝ) ≤ (budget : ℝ) := by
-  obtain ⟨s, hs, hlo, bound⟩ := profile_cell riceBand hv ht₀ ht₁ hred hrows hcentral
-  have hl : ¬ splitAmplitude ≤ s.base.lo := by
-    intro h
-    exact ht.not_ge (((Rat.cast_le (K := ℝ)).2 h).trans hlo)
-  have hc := List.all_eq_true.mp check s hs
-  simp only [hl,decide_false,Bool.false_or] at hc
-  have h := bound _ _ hc
-  push_cast at h
-  have ha' : (0 : ℝ) < a := Rat.cast_pos.mpr ha
-  have hv' := (le_div_iff₀ ha').mp h
-  have he : (V+(b:ℝ)/a*t^2)*a = (a:ℝ)*V+(b:ℝ)*t^2 := by
-    field_simp
-  rw [he] at hv'
-  linarith
-
-/-- Row-09 shares at the 16 existing closed central intervals for the signed witness. -/
-def signedShares : List (ℚ × ℚ × ℚ) := [
+/-- Row-09 shares at the 16 existing closed central intervals for the retuned first-chaos witness. -/
+def riceShares : List (ℚ × ℚ × ℚ) := [
   (855/1024, 2183/10000, 1731/5000),
   (8559/10240, 1061/5000, 1717/5000),
   (1071/1280, 1717/5000, 409/1000),
@@ -375,57 +348,43 @@ def signedShares : List (ℚ × ℚ × ℚ) := [
   (4059539762943421294892413284173771/4837034420756823638085206016000000, 271/400, 1953/2500),
   (2031669766038241228652199472973771/2418517210378411819042603008000000, 1967/2500, 508/625)]
 
-private def signedCells : List Segment := cells.map fun s ↦
-  match signedShares.lookup s.base.lo with
+private def riceCells : List Segment := cells.map fun s ↦
+  match riceShares.lookup s.base.lo with
   | some (w,z) => {s with leftWeight := w, rightWeight := z}
   | none => s
 
-private theorem signedChain :
-    chainTo (fun s : Segment ↦ s.base.lo) (fun s ↦ s.base.hi) 0 (9/10) signedCells = true ∧
-    signedCells.all (fun s ↦ decide (s.base.lo < s.base.hi ∧ 0 ≤ s.leftWeight ∧
+private theorem riceChain :
+    chainTo (fun s : Segment ↦ s.base.lo) (fun s ↦ s.base.hi) 0 (9/10) riceCells = true ∧
+    riceCells.all (fun s ↦ decide (s.base.lo < s.base.hi ∧ 0 ≤ s.leftWeight ∧
       s.leftWeight ≤ 1 ∧ 0 ≤ s.rightWeight ∧ s.rightWeight ≤ 1)) = true := by
   decide +kernel
 
-/-- Two amplitude prices with a common positive multiplier of the original payoff.
-The upper price can only be selected on a whole segment above the threshold. -/
-def riceGuardedCheck (stop cut a b₀ c₀ b₁ c₁ budget : ℚ) : Bool :=
-  signedCells.all fun s ↦ decide (stop ≤ s.base.lo) ||
-    if cut ≤ s.base.lo then valid riceBand (b₁/a) ((budget-c₁)/a) s
-    else valid riceBand (b₀/a) ((budget-c₀)/a) s
+/-- The physical budget below the switch; every remaining segment is priced with its
+own admissible scale. The upper closed half is handled by the visible cubic projection. -/
+def riceMixedCheck (a b c budget : ℚ) : Bool :=
+  riceCells.all (fun s ↦ decide (splitAmplitude ≤ s.base.lo) || valid riceBand (b/a) ((budget-c)/a) s)
 
-private theorem of_tilted_price {a b c budget : ℚ} {V t : ℝ} (ha : 0 < a)
-    (h : V+((b/a : ℚ):ℝ)*t^2 ≤ (((budget-c)/a : ℚ):ℝ)) :
-    (a:ℝ)*V+(b:ℝ)*t^2+(c:ℝ) ≤ (budget:ℝ) := by
-  push_cast at h
-  have ha' : (0:ℝ) < a := Rat.cast_pos.mpr ha
-  have hv := (le_div_iff₀ ha').mp h
-  have he : (V+(b:ℝ)/a*t^2)*a = (a:ℝ)*V+(b:ℝ)*t^2 := by field_simp
-  rw [he] at hv
-  linarith
-
-/-- Every amplitude below the switch pays the first price, or it lies above the
-specified threshold and pays the second. A segment straddling the threshold
-uses the first price throughout. -/
-theorem rice_guarded_profile_below (stop cut a b₀ c₀ b₁ c₁ budget : ℚ) (ha : 0 < a)
-    (check : riceGuardedCheck stop cut a b₀ c₀ b₁ c₁ budget = true)
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10)
-    (ht : t < (stop:ℝ)) (hred : CircularSharedReduction rowData V t Qh v)
+theorem rice_mixed_profile_below (a b c budget : ℚ) (ha : 0 < a)
+    (check : riceMixedCheck a b c budget = true) {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10) (ht : t < splitAmplitude)
+    (hred : CircularSharedReduction rowData V t Qh v)
     (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
-    (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) →
-      CentralDeductions V t Qh v (riceBand l)) :
-    (a:ℝ)*V+(b₀:ℝ)*t^2+(c₀:ℝ) ≤ (budget:ℝ) ∨
-    ((cut:ℝ) ≤ t ∧ (a:ℝ)*V+(b₁:ℝ)*t^2+(c₁:ℝ) ≤ (budget:ℝ)) := by
-  obtain ⟨s,hs,hlo,bound⟩ := profile_chain signedCells signedChain.1 signedChain.2 riceBand hv ht₀ ht₁ hred hrows hcentral
-  have hl : ¬ stop ≤ s.base.lo := fun h ↦
-    ht.not_ge (((Rat.cast_le (K := ℝ)).2 h).trans hlo)
+    (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) → CentralDeductions V t Qh v (riceBand l)) :
+    (a : ℝ)*V+(b : ℝ)*t^2+(c : ℝ) ≤ (budget : ℝ) := by
+  obtain ⟨s, hs, hlo, bound⟩ :=
+    profile_chain riceCells riceChain.1 riceChain.2 riceBand hv ht₀ ht₁ hred hrows hcentral
+  have hl : ¬ splitAmplitude ≤ s.base.lo := by
+    intro h
+    exact ht.not_ge (((Rat.cast_le (K := ℝ)).2 h).trans hlo)
   have hc := List.all_eq_true.mp check s hs
   simp only [hl,decide_false,Bool.false_or] at hc
-  by_cases high : cut ≤ s.base.lo
-  · rw [ite_eq_left high] at hc
-    exact Or.inr ⟨((Rat.cast_le (K := ℝ)).2 high).trans hlo,
-      of_tilted_price ha (bound _ _ hc)⟩
-  · rw [ite_eq_right high] at hc
-    exact Or.inl (of_tilted_price ha (bound _ _ hc))
+  have h := bound _ _ hc
+  push_cast at h
+  have ha' : (0 : ℝ) < a := Rat.cast_pos.mpr ha
+  have hv' := (le_div_iff₀ ha').mp h
+  have he : (V+(b:ℝ)/a*t^2)*a = (a:ℝ)*V+(b:ℝ)*t^2 := by
+    field_simp
+  rw [he] at hv'
+  linarith
 
 end Grothe.Lower.SparseEnvelope

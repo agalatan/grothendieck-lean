@@ -15,15 +15,13 @@ import priced_rice_profile as rice
 from physical_rice_scale import CUTS, clipped_model
 
 DEN = 10**13
-W = Q(49315639, 10**12)
-D = Q(1, 10**8)
-BUDGET = Q(713252930042, 10**12)
-RADIAL = Q(885868, 10**6)
+WEIGHT = Q(9856587, 200000000000)
+CAP = Q(713252927947, 10**12)
 
 
 def read_shares():
     text = Path("Grothe/Lower/SparseSteinEnvelope.lean").read_text()
-    body = text.split("def signedShares : List (ℚ × ℚ × ℚ) := [", 1)[1].split("]", 1)[0]
+    body = text.split("def riceShares : List (ℚ × ℚ × ℚ) := [", 1)[1].split("]", 1)[0]
     rows = [
         (Q(l), Q(w), Q(z))
         for l, w, z in re.findall(r"\(([0-9/]+), ([0-9/]+), ([0-9/]+)\)", body)
@@ -110,50 +108,15 @@ def candidates():
     return pieces, changed
 
 
-def worst(pieces, weight, debit):
-    scales = rice.first.physical_scales(weight)
-    a, b, c = scales
-    high = rice.high_arm(rice.SWITCH, scales) - Q(13, 500) * debit
-    values = [high]
-    for s in pieces:
-        if s.low >= rice.SWITCH:
-            continue
-        coefficients = (
-            (a, b, c - Q(13, 500) * debit)
-            if s.low >= RADIAL
-            else (a, b - Q(41, 20) * debit, c + Q(3371, 2000) * debit)
-        )
-        end = (min(s.high, rice.SWITCH) - s.low) / (s.high - s.low)
-        values.append(
-            rice.quadratic_maximum(s.transformed(coefficients), Q(0), end, True)[0]
-        )
-    return max(values)
-
-
 def main():
-    old, new = candidates()
-    value = worst(new, W, D)
-    rice.checked(
-        Q(ceil(value * 10**12), 10**12) == BUDGET and 1 / BUDGET > Q("1.4020271882"),
-        "signed physical budget",
-    )
-    rice.checked(
-        worst(old, W, D) > BUDGET and rice.CAP > BUDGET,
-        "original schedule deletion control",
-    )
-    zero_at_w = worst(new, W, Q(0))
-    zero_retuned = worst(new, Q(9856587, 200000000000), Q(0))
-    rice.checked(
-        ceil(zero_at_w * 10**12) == 713252930302 and zero_at_w > BUDGET,
-        "zero signed coefficient at the same weight",
-    )
-    rice.checked(
-        ceil(zero_retuned * 10**12) == 713252927947 and zero_retuned < value,
-        "independently retuned zero-fifth comparison",
-    )
-    print(
-        "57 intervals and 16 repriced central mixtures. Signed reciprocal > 1.4020271882."
-    )
+    original, repriced = candidates()
+    bound, cell, amplitude = rice.endpoint(repriced, WEIGHT)
+    rice.checked(Q(ceil(bound * 10**12), 10**12) == CAP, "upward scalar rounding")
+    rice.checked(1 / CAP > Q("1.4020271923"), "strict reciprocal rounding")
+    rice.checked(rice.endpoint(original, WEIGHT)[0] > CAP, "original mixtures at the retuned weight")
+    rice.checked(CAP < rice.CAP, "improvement over the preceding scalar cap")
+    print(f"Retuned cap {CAP}; reciprocal > 1.4020271923.")
+    print(f"Maximum in cell {cell} at amplitude {amplitude}; 57 closed intervals, 16 repriced.")
 
 
 if __name__ == "__main__":
