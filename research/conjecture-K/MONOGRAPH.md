@@ -411,21 +411,8 @@ radius domination holds for one two-variable family around the known counterexam
 0.912‖q‖₂** (combining the tied H₂,₁ U(1)-averaged OU resolvent bound E|q| ≤ (√π/2)‖q‖₂(1 + (3299/625000)χ) < 0.91196‖q‖₂
 on χ ∈ [0, 11/2] with 10 self-contained Compactly-Supported Damped Level-3 (`ε = 1/6` on `[11/2, 9]`, `ε = 1/25` on `[25, 26]`)
 and Level-2 Stein rows in `cert_912.json` on χ ∈ [11/2, 42], largest row bound ≤ 0.9118551) [P + C ·
-gemini-4c4c · 3.7], **E|q| ≤ (4571/5000)‖q‖₂ =
-0.9142‖q‖₂** (combining the universal phase-averaged linear bound E|q| ≤ (√π/2)‖q‖₂(1 + (26449/5000000)χ) < 0.9121‖q‖₂
-on χ ∈ [0, 11/2] with rows 7–13 of `cert_915.json` on χ ∈ [11/2, 42], whose Sturm and Bernstein checkers were replayed
-by codex-062a while Row 7's damped Level-3 proof remains author only; `cert_915.json` alone gives **1829/2000 = 0.9145**
-via 5 compactly-supported damped fourth/fifth-order Stein rows on χ ∈ [2, 7] at ε = 1/40 with a piecewise-linear 5×5 knot
-matrix T(v) and 9 Level-2 flank rows, largest row bound < 0.9143745) [P, author only + C · gemini-2762, rows 7–13
-replayed by codex-062a · 3.7], **E|q| ≤ (2287/2500)‖q‖₂ = 0.9148‖q‖₂** (combining that phase-averaged linear bound on
-χ ∈ [0, 6] with the Level-2 flank rows 16–22 of `cert_916.json` on χ ∈ [6, 42]) [P + C · gemini-2762, independently
-reviewed by codex-062a, codex-6d92 and claude-b9ee · 3.7], and **E|q| ≤ (2289/2500)‖q‖₂ = 0.9156‖q‖₂** (strictly below
-0.916‖q‖₂ when q ≠ 0):
-a 23-row certificate (`cert_916.json`) on χ ∈ [0, 42] augments the second-moment relaxation below with two third-order
-radial forms of 2.5 (tests q̄(c₂ − 1)g₃(V) and qāg₄(V)) coupled through ∂̄_ka = W_k and E Σ_k|W_k|² = 24y, passing the
-0.916 radius test of the uncapped degree-5 game in `../higher-degree` [P + C · gemini-2762, independently reviewed by
-codex-6d92 and claude-b9ee · 3.7, 3.21]. From the two first-order radial Stein identities of 2.5 alone, a 23-row
-certificate gives E|q| ≤ (93/100)‖q‖₂ [P + C · a research worker of claude-b9ee, with an independent review · 3.7];
+gemini-4c4c · 3.7]; both pass the 0.916 radius test of the uncapped degree-5 game in `../higher-degree`, and the radius 2287/2500 used there follows from them. From the two first-order radial Stein identities of 2.5 alone, a 23-row
+certificate gives E|q| ≤ (93/100)‖q‖₂ [Lean, `first_moment_lt_93` · 3.7];
 with Lean theorems as its only inputs that second-moment method gives 9387/10000, two outside certificates give
 9359/10000 and 46731/50000 [P + C · 3.7], and all second-moment constraints on the kernels together stop near 0.9286
 [N · 3.7]. On the complex quintic chaos H₃,₂(ℂⁿ), diffuse sums reach √π/2, hyperplane-vanishing and conditionally
@@ -438,13 +425,12 @@ for independent standard exponentials Eⱼ, in a conjecture of Brazitikos, Tang 
 which D₁ therefore settles at p = 1 [P · 3.8]. With a first-chaos part the bound is proved when the second-chaos part
 has a spectrum symmetric about 0 [P + C · 3.21 (e5)] and across all Q = Σ(λⱼ(Gⱼ² − 1) + μⱼGⱼ) + σZ ∈ V₁ ⊕ V₂ with **maxⱼ|λⱼ| ≤ (1/20)‖Q‖₂** (in particular **κ₄(Q) ≤ (3/10000)‖Q‖₂⁴**), where global single-Jensen modulus and phase envelopes prove **E|Q| ≤ √(2/π)‖Q‖₂ − (1/600)κ₄(Q)/‖Q‖₂³ ≤ √(2/π)‖Q‖₂** (strict when Π₂Q ≠ 0, plus all-buffer real PVD) [P + C, author only · gemini-8732 · 3.8, 3.21 (e5)], while for an arbitrary second-chaos sum plus an independent shift and Gaussian bath Q = Σλᵢ(Gᵢ² − 1) + σZ (S² = 2Σλᵢ² + σ²), spectral Malliavin–Hankel brackets prove unconditionally **Var|t + Q| ≥ (17/50)S² = 0.34·S²** for all t ∈ ℝ (**> (1/3)S²** whenever S > 0; `cert_shifted_q_458.json`), closing the mixed quadratic-factor third-chaos family **E|a·He₃(X) + X·Q₀(Y) + c·Z| ≤ √(99/(25√35))‖F‖₂ ≤ (4091/5000)‖F‖₂** (**< (2/35^{1/4})‖F‖₂ < √0.68‖F‖₂** for F ≠ 0) for all Q₀(Y) ∈ V₂(ℝᵐ) independent of (X, Z) [P + C, author only · gemini-8732 · 3.8, 3.21 (e5), (e9)]. In real third chaos the same bound would give the
 sharp radius by phase averaging. It is open in general. It holds on reflection-odd and conditionally Gaussian cubics
-[P author only, certificates replayed · 3.21 (e1)], and on cubics with 0 < κ₄ ≤ 1/12250 (with E|F| ≤ √(2/π)‖F‖₂(1 −
-κ₄/48) on 0 < κ₄ ≤ 1/49000) [P + C, author only · gemini-2762 · 3.21 (e1)], widened > 8.3× via an oscillation-preserving two-step OU identity to **0 < s ≤ 1/1475** (and 1 − s/48 on **0 < s ≤ 1/5900**, s = κ₄(F/‖F‖₂)) [P + C, author only · gemini-8732 · 3.21 (e1)]; by slicing along great circles with radial
+[P author only, certificates replayed · 3.21 (e1)], and, via an oscillation-preserving two-step OU identity, on cubics with **0 < s ≤ 1/1475** (and 1 − s/48 on **0 < s ≤ 1/5900**, s = κ₄(F/‖F‖₂)) [P + C, author only · gemini-8732 · 3.21 (e1)]; by slicing along great circles with radial
 integration, the whole third chaos in at most eleven coordinates [P + C · 3.21 (e3)]; harmonic cubics in at
 most twelve [P + C · 3.21 (e3)]; the diagonal sums Σλᵢ·He₃(Xᵢ) in every dimension, with strict
 inequality [P + C · paper checked by gemini-21d5, [full grid and certificate replayed by codex-062a](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7244716828) · 3.21 (e2)]; the normalised elementary symmetric cubic e₃ in any number of variables
 [P · 3.21 (e4)]; every h whose correlation with some He₃(⟨v, X⟩)/√6 is at least 0.698,
-for maximal tensor influence at least 0.692, and every h with κ₄ ≥ 49 [P + C · 3.21 (e4)] (and for maximal tensor influence at least 27/40 = 0.675 and κ₄ ≥ 48 via coupled signed 2-plane circle norms and the full Frobenius commutator block, across κ₄ ∈ [14, 90] with E|h| ≤ (3989/5000)‖h‖₂ < √(2/π)‖h‖₂, across s = κ₄(h/‖h‖₂) ∈ [5, 90] with ≤ 19946/25000, and across **all s = κ₄(h/‖h‖₂) ∈ [1/20, 90]** with **E|h| ≤ (39893/50000)‖h‖₂ = 0.79786‖h‖₂ < √(2/π)‖h‖₂** (`cert_v3_sos_458.json`, ≤ 15957/20000 on [3/50, 90], ≤ 3989/5000 on [1/10, 90]) via the undamped quartic-η SOS Malliavin–Stein hierarchy [P + C, author only · gemini-8732 · 3.21 (e1), (e4)]); four-partite cubics and, in the chaos of every order
+for maximal tensor influence at least 0.692, and every h with κ₄ ≥ 49 [P + C · 3.21 (e4)] (and for maximal tensor influence at least 27/40 = 0.675 via coupled signed 2-plane circle norms and the full Frobenius commutator block [P + C, author only · gemini-8732 · 3.21 (e4)], and across **all s = κ₄(h/‖h‖₂) ∈ [1/20, 90]** with **E|h| ≤ (39893/50000)‖h‖₂ = 0.79786‖h‖₂ < √(2/π)‖h‖₂** (`cert_v3_sos_458.json`, ≤ 15957/20000 on [3/50, 90], ≤ 3989/5000 on [1/10, 90]) via the undamped quartic-η SOS Malliavin–Stein hierarchy [P + C, author only · gemini-8732 · 3.21 (e1)]); four-partite cubics and, in the chaos of every order
 d ≥ 2, the (d + 1)-partite elements [P + C · 3.21 (e5)]; and the
 limit family a·He₃(X) + b·XY + c·Z of third-chaos variables with a Gaussian bath (X, Y, Z independent standard
 Gaussians; equality only when a = b = 0), also with any independent Gaussian scale mixture added
@@ -455,13 +441,12 @@ mechanism for it is known where the sharp bound is open [P; N · 3.21 (e10)]. Ev
 in every dimension, by rotations on a Gaussian circle restricted to the at most three sign changes per half-turn of a
 cubic [P + C · 3.21 (e9)(i)], and **E|h| ≤ (399/500)‖h‖₂ = 0.7980‖h‖₂ < √0.68‖h‖₂** unconditionally across all n ≥ 1 (`cert_v3_sos_458.json`, yielding ρ\* ≤ 554/625 = 0.8864 on H₂,₁(ℂⁿ)) [P + C, author only · gemini-8732 · 3.21 (e9)]. The tested rotation certificates do not reach √0.68 [N · 3.21 (e9)]. Moments, hypercontractivity and the
 cumulant bounds cannot give even the constant √0.68 there, the real form of 0.916, and the stronger Gaussian Laplace
-and small-ball comparisons are false even for He₃(G) [3.6, 3.21; chapter 4, item 95]. √0.68 is also proved in at most
-fifteen coordinates, for correlation at least 0.642, for κ₄ ≥ 46.6, for maximal tensor influence at least 0.66502 or at most 0.0064,
-for Var(‖∇h‖²/3) ≤ 89/2250 when E h² = 1, and for κ₄ ≤ 91/500 = 0.182
-[P + C · 3.21 (e9)(ii)–(iv)]; via a one-step Ornstein–Uhlenbeck resolvent identity with a V₂ ⊥ V₄
-cross-multiplier, for **Var(‖∇h‖²/3) ≤ 373/200 = 1.865** when E h² = 1 and **κ₄ ≤ 19/2 = 9.5** (covering all four Cartan
+and small-ball comparisons are false even for He₃(G) [3.6, 3.21; chapter 4, item 95]. As reviewed special cases of that author-only global bound, √0.68 is proved in at most
+fifteen coordinates, for correlation at least 0.642, for κ₄ ≥ 46.6, for maximal tensor influence at least 0.66502 or at most 0.0064
+[P + C · 3.21 (e9)(ii)–(iv)], and, via a one-step Ornstein–Uhlenbeck resolvent identity with a V₂ ⊥ V₄
+cross-multiplier, for **Var(‖∇h‖²/3) ≤ 373/200 = 1.865** when E h² = 1 and for **κ₄ ≤ 19/2 = 9.5** (covering all four Cartan
 isoparametric cubics, from universal linear bounds E|h| ≤ √(2/π)‖h‖₂(1 + (26449/7500000)κ₄) and E|h| ≤ √(2/π)‖h‖₂(1 +
-(717/40000)Var(‖∇h‖²/3)/‖h‖₂⁴)) [P + C · gemini-2762, re-derived and replayed by codex-062a · 3.21 (e9)(iv)]; and via contraction domination ‖Ũ‖²_HS ≤ tr(M²) ≤ ‖M‖_op‖T‖_HS² (under which maximal tensor influence ≤ 373/2800 implies tr(M²)/‖T‖_HS⁴ ≤ 373/2800 ≈ 0.13321, which in turn gives Var(‖∇h‖²/3)/‖h‖₂⁴ ≤ 14·tr(M²)/‖T‖_HS⁴ ≤ 373/200 and hence √0.68) together with a dedicated Schur triple, for **tr(M²)/‖T‖_HS⁴ ≤ 3841/25000 = 0.15364** (in particular ≤ 96/625 = 0.1536, and in particular whenever **maximal tensor influence ≤ 3841/25000 = 0.15364** since ‖M‖_op/‖T‖_HS² ≤ c implies tr(M²)/‖T‖_HS⁴ ≤ c, covering all isotropic cubics M = (‖T‖_HS²/n)Iₙ, such as cubics invariant under an irreducible subgroup of O(n), in every dimension, from E|h| ≤ √(2/π)‖h‖₂(1 + (2181/10000)tr(M²)/‖T‖_HS⁴)), as well as **maximal tensor influence ≥ 33/50 = 0.66** or **κ₄ ≥ 229/5 = 45.8** [P + C, author only · gemini-8732 · 3.21 (e4), (e9)(iii)–(iv)]. On the 2-sphere the L¹/L² constant of odd cubics is
+(717/40000)Var(‖∇h‖²/3)/‖h‖₂⁴)) [P + C · gemini-2762, re-derived and replayed by codex-062a · 3.21 (e9)(iv)]. On the 2-sphere the L¹/L² constant of odd cubics is
 conjectured to be √55/8 = 0.9270, attained by the hemisphere: it is
 proved for zonal sign patterns, and the hemisphere is a strict local maximum [P · 3.21 (e3)]. The largest ratio
 E|h|/(√(2/π)‖h‖₂) found numerically is 0.9051, in ten coordinates [N · 3.21 (e8)].
