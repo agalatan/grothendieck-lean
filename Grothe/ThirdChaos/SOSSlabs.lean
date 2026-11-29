@@ -41,6 +41,13 @@ Chaining `chaos3SOSRow_sound` across the 24 kernel-certified slabs `Row00..Row23
    `0 < gaussE d (F * F)`).
 -/
 
+open Lean Elab Command in
+run_cmd do
+  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
+  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
+    elabCommand (← `(set_option allowUnsafeReducibility true in
+      attribute [local irreducible] $(mkIdent (pre ++ n))))
+
 open Finset MeasureTheory MvPolynomial
 
 namespace Grothe.ThirdChaos

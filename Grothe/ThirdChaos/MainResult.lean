@@ -26,6 +26,13 @@ of `Grothe/ThirdChaos/Statement.lean`:
      norm is positive.
 -/
 
+open Lean Elab Command in
+run_cmd do
+  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
+  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
+    elabCommand (← `(set_option allowUnsafeReducibility true in
+      attribute [local irreducible] $(mkIdent (pre ++ n))))
+
 namespace Grothe.ThirdChaos.Statement
 
 open Filter MeasureTheory MvPolynomial Grothe.ThirdChaos
@@ -41,46 +48,63 @@ private lemma gaussianMeasure_eq_stdGaussian (d : ℕ) :
 private lemma ornsteinUhlenbeck_eq_ouL {d : ℕ} (F : MvPolynomial (Fin d) ℝ) :
     ornsteinUhlenbeck F = ouL F := rfl
 
+private lemma totalDegree_finset_sum {ι α : Type*} (s : Finset α)
+    (f : α → MvPolynomial ι ℝ) :
+    (∑ a ∈ s, f a).totalDegree ≤ s.sup fun a ↦ (f a).totalDegree := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sup_insert]
+    exact (totalDegree_add _ _).trans (max_le_max le_rfl ih)
+
 private lemma totalDegree_pderiv_le {d : ℕ} (i : Fin d) (P : MvPolynomial (Fin d) ℝ) :
     (pderiv i P).totalDegree ≤ P.totalDegree - 1 := by
-  rw [P.as_sum, map_sum]
-  refine (MvPolynomial.totalDegree_finset_sum P.support _).trans ?_
+  conv_lhs => rw [P.as_sum, map_sum]
+  refine (totalDegree_finset_sum P.support _).trans ?_
   refine Finset.sup_le fun s hs ↦ ?_
-  have hs_le : (s.sum fun _ e ↦ e) ≤ P.totalDegree := Finset.le_sup hs
+  have hs_le : (s.sum fun _ ↦ id) ≤ P.totalDegree := by
+    rw [totalDegree]
+    exact Finset.le_sup (f := fun v : Fin d →₀ ℕ ↦ v.sum fun _ ↦ id) hs
   rw [MvPolynomial.pderiv_monomial]
   rcases Nat.eq_zero_or_pos (s i) with h0 | hpos
-  · rw [h0, zero_smul, monomial_zero, totalDegree_zero]
+  · rw [h0, Nat.cast_zero, mul_zero, monomial_zero, totalDegree_zero]
     exact Nat.zero_le _
-  · refine (MvPolynomial.totalDegree_monomial_le _).trans ?_
-    have hsum_s : (s.sum fun _ e ↦ e) = ∑ m : Fin d, s m :=
+  · refine (MvPolynomial.totalDegree_monomial_le _ _).trans ?_
+    have hsum_s : (s.sum fun _ ↦ id) = ∑ m : Fin d, s m :=
       Finsupp.sum_fintype _ _ fun _ ↦ rfl
-    have hsum_sub : ((s - Finsupp.single i 1).sum fun _ e ↦ e)
-        = ∑ m : Fin d, (s - Finsupp.single i 1) m :=
+    have hsum_sub : ((s - Finsupp.single i 1).sum fun _ ↦ id)
+        = ∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m :=
       Finsupp.sum_fintype _ _ fun _ ↦ rfl
     have hle_single : ∀ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m ≤ s m := fun m ↦ by
       by_cases hm : m = i
-      · subst hm; simpa using hpos
+      · subst hm; simp; omega
       · simp [Finsupp.single_eq_of_ne hm]
-    have hadd_one : (∑ m : Fin d, (s - Finsupp.single i 1) m) + 1 = ∑ m : Fin d, s m := by
-      have h1 : (1 : ℕ) = ∑ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m := by
-        rw [Finset.sum_eq_single i]
-        · simp
-        · intro m _ hmi; simp [Finsupp.single_eq_of_ne hmi]
-        · simp
-      rw [h1, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun m _ ↦ ?_
-      rw [Finsupp.tsub_apply]
-      exact Nat.sub_add_cancel (hle_single m)
+    have h1 : ∑ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m = 1 := by
+      rw [Finset.sum_eq_single i]
+      · simp
+      · intro m _ hmi; simp [Finsupp.single_eq_of_ne hmi]
+      · simp
+    have hadd_one : (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m) + 1
+        = ∑ m : Fin d, s m := by
+      calc (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m) + 1
+          = (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m)
+              + ∑ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m := by rw [h1]
+        _ = ∑ m : Fin d, s m := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun m _ ↦ ?_
+          rw [Finsupp.tsub_apply]
+          exact Nat.sub_add_cancel (hle_single m)
     rw [hsum_sub]
     rw [hsum_s] at hs_le
     omega
 
 private lemma eq_C_of_totalDegree_le_zero {d : ℕ} {Q : MvPolynomial (Fin d) ℝ}
-    (hQ : Q.totalDegree ≤ 0) : Q = C (coeff 0 Q) := by
+    (hQ : Q.totalDegree ≤ 0) : Q = C (Q.coeff 0) := by
   ext m
   by_cases hm : m = 0
   · subst hm; simp
-  · rw [coeff_C, if_neg (Ne.symm hm)]
+  · simp only [coeff_C, Ne.symm hm, ↓reduceIte]
     by_contra hne
     have hmem : m ∈ Q.support := mem_support_iff.2 hne
     have hdeg : (m.sum fun _ e ↦ e) ≤ 0 := (Finset.le_sup hmem).trans hQ
@@ -102,7 +126,7 @@ private lemma isRealThirdChaos_toChaos3 {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
       have h := totalDegree_pderiv_le j (pderiv k F); omega
     have hd3 : (pderiv i (pderiv j (pderiv k F))).totalDegree ≤ 0 := by
       have h := totalDegree_pderiv_le i (pderiv j (pderiv k F)); omega
-    exact ⟨coeff 0 (pderiv i (pderiv j (pderiv k F))), eq_C_of_totalDegree_le_zero hd3⟩
+    exact ⟨(pderiv i (pderiv j (pderiv k F))).coeff 0, eq_C_of_totalDegree_le_zero hd3⟩
 
 private lemma gaussE_sq_eq_integral {d : ℕ} (F : MvPolynomial (Fin d) ℝ) :
     gaussE d (F * F) = ∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d) := by
@@ -118,7 +142,7 @@ theorem real_third_chaos_l1_le_sqrt_two_div_pi {d : ℕ} {F : MvPolynomial (Fin 
     (hF : IsRealThirdChaos F) :
     ∫ x, |eval x F| ∂(gaussianMeasure d)
       ≤ √(2 / Real.pi) * √(∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d)) := by
-  rw [gaussianMeasure_eq_stdGaussian, ← gaussE_sq_eq_integral]
+  rw [← gaussE_sq_eq_integral, gaussianMeasure_eq_stdGaussian]
   exact chaos3_l1_le_sqrt_two_div_pi (isRealThirdChaos_toChaos3 hF)
 
 /-- **Sharp strict `L¹`–`L²` inequality on `V₃(ℝ^d)`**: whenever `0 < ∫ (eval x F)²`,
@@ -138,7 +162,7 @@ theorem real_third_chaos_l1_le_sqrt17_div_5 {d : ℕ} {F : MvPolynomial (Fin d) 
     (hF : IsRealThirdChaos F) :
     ∫ x, |eval x F| ∂(gaussianMeasure d)
       ≤ (√17 / 5 : ℝ) * √(∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d)) := by
-  rw [gaussianMeasure_eq_stdGaussian, ← gaussE_sq_eq_integral]
+  rw [← gaussE_sq_eq_integral, gaussianMeasure_eq_stdGaussian]
   exact chaos3_l1_le_sqrt17_div_5 (isRealThirdChaos_toChaos3 hF)
 
 /-- **Near-Gaussian linear-slope bound on `V₃(ℝ^d)`**: for unit-variance `IsRealThirdChaos F` with
@@ -184,12 +208,12 @@ private lemma chaos3_wickCubicTerm {d : ℕ} (i j k : Fin d) : Chaos3 (wickCubic
     simp only [map_sub, ouL_cub, ouL_C_mul, ouL_X]
     ring
   cubic a b c := by
-    refine ⟨coeff 0 (pderiv a (pderiv b (pderiv c (wickCubicTerm i j k)))), ?_⟩
+    refine ⟨(pderiv a (pderiv b (pderiv c (wickCubicTerm i j k)))).coeff 0, ?_⟩
     apply eq_C_of_totalDegree_le_zero
     have hdeg : (wickCubicTerm i j k).totalDegree ≤ 3 := by
       unfold wickCubicTerm
-      have hX : ∀ m : Fin d, (X m : MvPolynomial (Fin d) ℝ).totalDegree ≤ 1 :=
-        fun m ↦ totalDegree_X_le m
+      have hX : ∀ m : Fin d, (X m : MvPolynomial (Fin d) ℝ).totalDegree ≤ 1 := fun m ↦ by
+        rw [X]; exact (totalDegree_monomial_le _ _).trans (by simp)
       have hC : ∀ r : ℝ, (C r : MvPolynomial (Fin d) ℝ).totalDegree = 0 :=
         fun r ↦ totalDegree_C r
       have h12 : (X i * X j : MvPolynomial (Fin d) ℝ).totalDegree ≤ 2 :=
@@ -218,7 +242,8 @@ private lemma chaos3_wickCubicPoly {d : ℕ} (T : Fin d → Fin d → Fin d → 
 theorem wickCubic_l1_le_sqrt_two_div_pi {d : ℕ} (T : Fin d → Fin d → Fin d → ℝ) :
     ∫ x, |wickCubic T x| ∂(gaussianMeasure d)
       ≤ √(2 / Real.pi) * √(∫ x, (wickCubic T x) ^ 2 ∂(gaussianMeasure d)) := by
-  simp_rw [← eval_wickCubicPoly, gaussianMeasure_eq_stdGaussian, ← gaussE_sq_eq_integral]
+  simp_rw [← eval_wickCubicPoly]
+  rw [← gaussE_sq_eq_integral, gaussianMeasure_eq_stdGaussian]
   exact chaos3_l1_le_sqrt_two_div_pi (chaos3_wickCubicPoly T)
 
 /-- **Sharp strict `L¹`–`L²` inequality for nonzero real Wick cubics**: whenever
@@ -296,12 +321,12 @@ private lemma complexWick21_eq_re_im {n : ℕ} (c : Fin n → Fin n → Fin n �
       simp only [Complex.sub_re, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
         map_sub, map_add, map_mul, eval_C, eval_X]
       split_ifs <;> simp only [Complex.zero_re] <;> field_simp [hs2_ne] <;>
-        linear_combination (norm := ring) 0
+        rw [hs2_sq] <;> ring
     · unfold stdComplexCoord imW xP yP
       simp only [Complex.sub_im, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
         map_sub, map_add, map_mul, eval_C, eval_X]
       split_ifs <;> simp only [Complex.zero_im] <;> field_simp [hs2_ne] <;>
-        linear_combination (norm := ring) 0
+        rw [hs2_sq] <;> ring
   unfold complexWick21 reP21 imP21
   simp_rw [hterm]
   apply Complex.ext
@@ -420,14 +445,18 @@ theorem complex_wick21_l1_le_sqrt_pi_div_two {n : ℕ} (c : Fin n → Fin n → 
       have hiN : Integrable (fun x ↦ ‖complexWick21 c x‖) (stdGaussian (n + n)) := by
         refine Integrable.mono'
           ((integrable_eval (reP21 c)).norm.add (integrable_eval (imP21 c)).norm) ?_ ?_
-        · have hce : (fun x ↦ complexWick21 c x)
-              = fun x ↦ (⟨eval x (reP21 c), eval x (imP21 c)⟩ : ℂ) :=
-            funext (complexWick21_eq_re_im c)
+        · have hce : (fun x : Fin (n + n) → ℝ ↦ ‖complexWick21 c x‖)
+              = fun x ↦ ‖Complex.ofReal (eval x (reP21 c))
+                  + Complex.ofReal (eval x (imP21 c)) * Complex.I‖ := by
+            ext x
+            rw [complexWick21_eq_re_im]
+            congr 1
+            apply Complex.ext <;> simp
           rw [hce]
           exact ((Complex.continuous_ofReal.comp (continuous_eval (reP21 c))).add
             ((Complex.continuous_ofReal.comp (continuous_eval (imP21 c))).mul
               continuous_const)).norm.aestronglyMeasurable
-        ·refine Eventually.of_forall fun x ↦ ?_
+        · refine Eventually.of_forall fun x ↦ ?_
           rw [Real.norm_eq_abs, abs_norm, complexWick21_eq_re_im, Complex.norm_def,
             Complex.normSq_mk]
           dsimp only [Pi.add_apply, Real.norm_eq_abs]
@@ -445,9 +474,10 @@ theorem complex_wick21_l1_le_sqrt_pi_div_two {n : ℕ} (c : Fin n → Fin n → 
           refine Real.sqrt_le_sqrt ?_
           nlinarith [abs_nonneg (eval x (reP21 c)), abs_nonneg (eval x (imP21 c)),
             sq_abs (eval x (reP21 c)), sq_abs (eval x (imP21 c))]
-      dsimp only [Pi.add_apply, Real.norm_eq_abs] at hm
-      rw [integral_add (integrable_eval (reP21 c)).norm (integrable_eval (imP21 c)).norm,
-        h1, h2, add_zero] at hm
+      dsimp only [Pi.add_apply] at hm
+      rw [integral_add (integrable_eval (reP21 c)).norm (integrable_eval (imP21 c)).norm] at hm
+      simp_rw [Real.norm_eq_abs] at hm
+      rw [h1, h2, add_zero] at hm
       exact hm
     have hge0 : 0 ≤ ∫ x, ‖complexWick21 c x‖ ∂(gaussianMeasure (n + n)) :=
       integral_nonneg fun _ ↦ norm_nonneg _

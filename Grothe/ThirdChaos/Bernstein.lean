@@ -14,7 +14,7 @@ run_cmd do
   let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
   for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
     elabCommand (← `(set_option allowUnsafeReducibility true in
-      attribute [irreducible] $(mkIdent (pre ++ n))))
+      attribute [local irreducible] $(mkIdent (pre ++ n))))
 
 open Finset
 

@@ -18,6 +18,13 @@ This module assembles the near-Gaussian two-step Stein resolvent on `(0, 1 / 173
    `Circular J a b` (`Chaos3 a`, `gaussE d (a * a) = 1 / 2`).
 -/
 
+open Lean Elab Command in
+run_cmd do
+  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
+  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
+    elabCommand (← `(set_option allowUnsafeReducibility true in
+      attribute [local irreducible] $(mkIdent (pre ++ n))))
+
 open Filter MeasureTheory MvPolynomial Real Set
 open scoped Topology
 

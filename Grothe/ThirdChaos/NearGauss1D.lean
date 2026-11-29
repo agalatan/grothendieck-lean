@@ -25,6 +25,13 @@ overhead):
    `|kernelJ k l ε x - cCenter k l ε| ≤ (A + B |x|) / 10⁶ + bdryErr k l ε * (1 + x²)`.
 -/
 
+open Lean Elab Command in
+run_cmd do
+  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
+  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
+    elabCommand (← `(set_option allowUnsafeReducibility true in
+      attribute [local irreducible] $(mkIdent (pre ++ n))))
+
 open Finset Filter MeasureTheory Real Set
 open scoped Topology
 

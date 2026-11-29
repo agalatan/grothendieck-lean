@@ -30,6 +30,13 @@ regime `0 < s(F) ≤ 1 / 1730` (`1 / 2000 < 1 / 1730`):
    * `chaos3_l1_lt_sqrt_two_div_pi_of_s_le`: `s ≤ 1 / 1730 ⟹ ∫ |F| < √(2 / π)`.
 -/
 
+open Lean Elab Command in
+run_cmd do
+  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
+  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
+    elabCommand (← `(set_option allowUnsafeReducibility true in
+      attribute [local irreducible] $(mkIdent (pre ++ n))))
+
 open Finset Filter MeasureTheory MvPolynomial Real Set
 open scoped Topology
 
@@ -1201,6 +1208,7 @@ private lemma nearGaussP5Term_eval_eq {k l : ℕ} (hk : k = 2 ∨ k = 4)
      rw [evalInt_mul, evalInt_add, evalInt_add, evalInt_scale, evalInt_scale, evalInt_scale]
      push_cast; ring)
 
+set_option maxHeartbeats 800000 in
 /-- Exact bound on a single `(k, ℓ)` two-step kernel mode against
 `prodProj F 2 k l + prodProj F 4 k l` in terms of `nearGaussP5Term k l` (`s ≤ 1 / 100`). -/
 private lemma single_mode_kernelJ_bound {d : ℕ} {F : MvPolynomial (Fin d) ℝ}

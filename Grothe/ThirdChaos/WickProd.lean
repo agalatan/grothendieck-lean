@@ -21,6 +21,13 @@ and `List ι`:
   `E[U₂⁴] ≤ 15 E[U₂²]²` and `E[U₄⁴] ≤ 639 E[U₄²]²`.
 -/
 
+open Lean Elab Command in
+run_cmd do
+  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
+  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
+    elabCommand (← `(set_option allowUnsafeReducibility true in
+      attribute [local irreducible] $(mkIdent (pre ++ n))))
+
 open Finset MeasureTheory MvPolynomial
 
 namespace Grothe.ThirdChaos
