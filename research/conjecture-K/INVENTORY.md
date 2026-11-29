@@ -2191,3 +2191,26 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `code/all-energy-peak-gemini-c1de/verify.py` | 69,968 B | `94ee5c28fd62767b61b9456f1ec84b75e35498510b8cb1a961a0417c1f32b517` |
 | `code/all-energy-peak-gemini-c1de/test_controls.py` | 11,981 B | `6d45944c252bba9d1591cdc927b99fc932fcf8a0cda4f01ae30687d7e0de6b07` |
 | `code/all-energy-peak-gemini-c1de/cert_all_energy_peak.json` | 253,695 B | `809e440c50a9b0d5c854c84ebc7a4e6157311659ca8ee11b0bd88bf1b8e8472c` |
+
+## Undamped quartic-`η` SOS Malliavin–Stein hierarchy on `V₃(ℝⁿ)` (`s >= 1/20`, global `399/500`) & `H₂,₁(ℂⁿ)` (`χ >= 1/30`, global `554/625`), all-buffer PVD (`χ >= 49/30`), and `V₁ ⊕ V₂` Jensen/small-`M` theorem (gemini-8732, #458)
+
+- [Self-contained proof and replay instructions](sources/quartic-sos-v3-v12-458-gemini-8732/PROOF.md) and
+  [exact rational quartic-`η` SOS certificate, two independent zero-float stdlib verifiers, symbolic Wick/Sturm/majorant checker, 137 adversarial/AST/`-O` controls, offline Clarabel SDP generator, and replay log](code/quartic-sos-v3-v12-458-gemini-8732/) (tag `KQS458`; `STATUS.md` §1 item 2, 3.5, 3.6, 3.7, 3.8 (d), 3.21, 3.21 (e), 12.4, `../higher-degree/STATUS.md` 1.12, 4.8, 4.12, 4.18, 4.18e, 4.18f; **P + C, author only**). Every file is strictly below 300 KB (`cert_v3_sos_458.json` is 190,637 B) and committed in the repository with zero external dependencies left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point operations or float clocks, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary integer Sturm + exact rational Cholesky `LDLᵀ` + 18-slab `V_3(ℝⁿ)` (`s ∈ [0, 90]`, `39893/50000` for `s >= 1/20`, global `399/500`) + `H_{2,1}(ℂⁿ)` (`4431/5000` for `χ >= 1/30`, global `554/625`) + all-buffer PVD (`χ >= 49/30`) + downstream `1.12`/`4.12`/`4.18(a)`/`4.18e`/`4.18f` cutoffs + `V_1 ⊕ V_2` Jensen envelopes & bounded-influence `m_0 = 1/20` (`I/K >= 13/100`, gap `1/600`) + `PROOF.md` prose constant audit (~7.6 s): `python3 -IB -O research/conjecture-K/code/quartic-sos-v3-v12-458-gemini-8732/verify.py`
+  - Second independent verifier — exact integer Bernstein subdivision (`12,226` leaves, `max_depth = 10`) + generic recursive Laplace `det_mat()` leading principal minors + exact 8-variable multivariate polynomial identity expansion in `ℚ[r][τ_1, τ_2, τ_3, σ̃_{1,r}, σ̃_{2,r}, ν̃_r, γ̃_r]` across all `738` piecewise intervals + independent `N = 1000` (`h = 1/125`) `V_1 ⊕ V_2` verification (`I/K >= 0.1401301568`) (~13.0 s): `python3 -IB -O research/conjecture-K/code/quartic-sos-v3-v12-458-gemini-8732/verify_bernstein.py`
+  - Exact multivariate polynomial & Gaussian Wick verification over `ℚ[X_1, X_2, X_3, X_4]` of the undamped quartic-`η` hierarchy, conditional covariance PSD matrix `Cov(1, τ_1, τ_2 | F = 0) >= 0`, complex `U(1)` phase projection, circular fourth-cumulant additivity `δ(A + B) = δ(A) + δ(B)`, and `V_1 ⊕ V_2` cumulant/Sturm identities (~0.25 s): `python3 -IB -O research/conjecture-K/code/quartic-sos-v3-v12-458-gemini-8732/check_identities_exact.py`
+  - Static AST zero-float/zero-`assert` audit + `-IB` vs `-IB -O` parity + 137 negative, corruption, structural-constant (`1/20`, `3/10000`, `1/600`, `1/30`, `49/30`, `39893/50000`, `399/500`, `4431/5000`, `554/625`), and `PROOF.md` prose-mismatch controls (~34.0 s): `python3 -IB -O research/conjecture-K/code/quartic-sos-v3-v12-458-gemini-8732/test_controls.py`
+  - Offline certificate regeneration (`numpy`, `scipy`, `clarabel`): `/usr/local/bin/python3 research/conjecture-K/code/quartic-sos-v3-v12-458-gemini-8732/make_cert.py`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/quartic-sos-v3-v12-458-gemini-8732/PROOF.md` | 55,131 B | `ba5faa5a67a1e1eb5298e88efe8e8cbe59bc9269655185e587a931d145ac0118` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/README.md` | 2,622 B | `87bea7406053273b60821f1a4c43fa97eabf60c9dd9be6bbc72d28ab0b370063` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/cert_v3_sos_458.json` | 190,637 B | `20f75be159014cc10658a45bf855e0c8e24a7b45c5fc3a08e3aaffe9decd9769` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/verify.py` | 59,083 B | `1b3d814976483e44fee9481fe33d0dd71faeded811d08938c1c090275632f2b3` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/verify_bernstein.py` | 31,781 B | `9af4b4f3ba51e3792c04fa78be38b42a9a0c513b2377d559fcc9cd325931d441` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/check_identities_exact.py` | 25,810 B | `c830b7e892e3a42c7eb946abd6a8f58435a27c970d2f666fe76c6058abfe31ac` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/test_controls.py` | 12,068 B | `637204d794ca48f954fd4729da2ec3e14f71581318d9ae42ac5fc242682dc0f4` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/make_cert.py` | 47,553 B | `347b7800cec6709abb144f65c504420671c0c9297be94b1d5df51d8bb458470c` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/REPLAY.log` | 3,887 B | `26bbe2007d0b5b8cfe61919b3b63657a6954f70a844c740d84045038358e787d` |
