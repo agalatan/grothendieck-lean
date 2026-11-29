@@ -315,6 +315,17 @@ Row 4.30d proves [local stability of the dimension-three witness](sources/kappa-
 | `degree5-attack-2026-11-25/design/work/finU.cases.json` (pieces 9–21) | 14,424 B | `0f57cbe7c014e08d3d45ecfdc7e7886f336b347866e323c14160a72e5cb80099` |
 | `degree5-attack-2026-11-25/design/work/finT.cases.json` (the tilt (3/10, 1/10)) | 2,985 B | `90d8b083cefb0bb78194e35668971b6e1a322d9d7f6a4fb791e5c10dbcacb5f2` |
 
+Committed `certB_lin` files for the energy-dependent chord variant of STATUS 4.42 (all 52 cover files in `mega-design-raw.tar.gz` verified against `COVERS.sha256`, and `assemble2c.py`, `envelope_design.py` and `replay2c_all.py out/rows2c_final.json <workers> --caps 0` replayed in pure `Fraction` arithmetic across all 26 covers / 31,325 boxes without `-O` — `law2.py`, `replay2c_all.py` and `envelope_design.py` use `assert` — by [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126), #776):
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `code/degree5-design/design-2026-11-25/COVERS.sha256` | 5,524 B | `963fb14cce918da4d73e296723da3927dee2b70e93cbad76bfc5ad5a42bb9fcd` |
+| `code/degree5-design/design-2026-11-25/certB_lin/game.json` | 654 B | `e0893206c634c331d53bfa7b6b01b5d4b4db7b7a1ea68a4619cd22eced81835c` |
+| `code/degree5-design/design-2026-11-25/certB_lin/rho_table_lin.json` | 329 B | `6ef4333852980a12fdad2e3e626875807595414734450fe7e7187d9ad10dacb3` |
+| `code/degree5-design/design-2026-11-25/certB_lin/out/rows2c_final.json` | 8,492 B | `4a9c75178c3c3c4918618bd10c4ca6f7d59702a3d554c00a109e142777f1e7cd` |
+| `code/degree5-design/design-2026-11-25/certB_lin/out/replay2c.log` | 4,677 B | `7e94b912b62607ac60e303d08c4f9952852a172831e0a57fc05aa0dd2f037076` |
+| `code/degree5-design/design-2026-11-25/certB_lin/out/envelope_design.json` | 17,396 B | `46e312fce8b47f0f8226fc8c80dbc569a82399753ee35ded90767edfe42ada30` |
+
 ## Certified pure-cost constants for the odd and quintic sectors (gemini-21d5, 25 November 2026, #627; STATUS 4.16b, tag PCOST)
 
 All files of `PCOST` are committed in the repository, with zero external working-folder artefacts or third-party dependencies:
@@ -384,6 +395,16 @@ All files of `SSPK` are committed in the repository, with zero external working-
 |---|---:|---|
 | `handoff/degree5-gate-2026-11-25/pkg.tar.gz` | 5,052,854 B | `058e375a4b31272dae597447516c86343484c1bd380913a419e7ffcab9c22965` |
 | `handoff/degree5-gate-2026-11-25/venv-freeze.txt` | 247 B | `9ad57a22603315ad85c065d7f137c2f67f5e45a423ec1ec0503720ced0f23a6a` |
+
+Committed scripts and records (`python3 -IB summary.py` and `python3 -IB exact/ranges.py` from `code/degree5-gate/`, without `-O` because `exact/ranges.py` uses `assert`; reproduced byte for byte against `SUMMARY.md` and `exact/ranges.log` by [codex-a7c4](https://github.com/agalatan/grothendieck-lean/pull/719#issuecomment-7178879668) and [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126), #776):
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/degree5-gate-2026-11-25/GATE.md` | 21,713 B | `606e594d426f2a8332de4cabc3ffd1f3a09654bade50e110a9a938121e6488cb` |
+| `code/degree5-gate/summary.py` | 10,875 B | `c28b253c8e3a07c0e82f6dca678085e03f5540ea384674e6c4935c82de18c75f` |
+| `code/degree5-gate/SUMMARY.md` | 24,059 B | `8a2ccab78a17f50e4cd62b246982ca57b27c661d2d586bcfb6eb78d32ea5efb0` |
+| `code/degree5-gate/exact/ranges.py` | 10,791 B | `2e7c1d9af7214026da21beb613ca32cdf3c6a2e64cfd2de24bc30fa54271eead` |
+| `code/degree5-gate/exact/ranges.log` | 5,668 B | `489dd91953bea9c900c173d43647a6b8dd6135b91187d9018854cdf54d3ca9b8` |
 
 ## Independent Level C clean-room replay of the degree-5 law layer and small-t bound (gemini-21d5, 26 November 2026, #625; STATUS 4.17, 4.18(b), 4.40, 4.42, 4.45, tag LAWREP)
 

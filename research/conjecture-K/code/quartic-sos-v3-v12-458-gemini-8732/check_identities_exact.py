@@ -23,9 +23,13 @@ Part 1 — Quartic-eta SOS Malliavin-Stein & OU Identities on V_3(R^n) (`cert_v3
     - Exact contraction formulas:
         E[F^2 (tau - ||T||_HS^2)] == (1/3)(E[F^4] - 3 ||T||_HS^4),
         E[F^2 (eta - ||T||_HS^2)] == 6 m,
-        E[nu^2] == 9 ||Sym_3(T M)||_HS^2 + 6 ||tr(T_. M)||_2^2,
+        E[(tau - ||T||_HS^2)^2] == 8 m + 6 u,   E[(tau - ||T||_HS^2)(eta - ||T||_HS^2)] == 4 m,
+        E[w_tau] == 16 m + 24 u,   E[w_{tau,eta}] == 8 m,   E[w_eta] == 4 m,
+        kappa_6(F) <= 216((135/2)u^(3/2) + 45 m^(1/2) u + 150 m u^(1/2)) - 4320 tr(M^3) (saturated at 52380 on h_3),
+        E[nu^2] == 9 ||Sym_3(T M)||_HS^2 + 6 ||tr(T_. M)||_2^2 <= 9 tr(M^3) + 6 ||T||_HS m^(3/2),
         E[(eta - ||T||_HS^2)^3] == 8 tr(M^3),
-        E[(eta - ||T||_HS^2)^4] == 12 m^2 + 48 tr(M^4),   (tr(M^4))^2 <= m (tr(M^3))^2;
+        E[(eta - ||T||_HS^2)^4] == 12 m^2 + 48 tr(M^4),   (tr(M^4))^2 <= m (tr(M^3))^2,
+        and H_{2,1} Wick cubic fourth excess delta(H) == E|H|^4 - 2(E|H|^2)^2 == 44 - 2 == 42;
     - Pointwise operator-norm and 2x2 quadratic-eta Schur cones:
         w_eta^2 <= 16 m eta^2,    nu^4 <= 9 m tau^2 eta^2,
         3*sqrt_m_ub * alpha_1 * eta*(eta - ||T||_HS^2)^2 + L_{nu,1}*(eta - ||T||_HS^2)*nu + c_1*tau >= 0
@@ -339,11 +343,41 @@ def verify_v3_quartic_sos(cert_path=V3_SOS_CERT):
                 require(qp_expect(br9_poly) == 0, f"{label} (c={c_val}): E[Br_9] != 0")
                 n_br89 += 2
 
-        # 3. Exact Wiener-Ito contraction formulas:
+        # 3. Exact Wiener-Ito contraction formulas (including 4m, 8m, and KRS501 Prop. 2.4 sixth-cumulant bound):
+        Dtau = [qp_diff(tau, i) for i in range(n)]
+        w_tau, w_tau_eta = {}, {}
+        for i in range(n):
+            w_tau = qp_add(w_tau, qp_mul(Dtau[i], Dtau[i]))
+            w_tau_eta = qp_add(w_tau_eta, qp_mul(Dtau[i], Deta[i]))
+        U_raw = [[[[sum(T[r][a][b] * T[r][c][d] for r in range(n)) for d in range(n)] for c in range(n)] for b in range(n)] for a in range(n)]
+        u_inv = Fr(0)
+        for a in range(n):
+            for b in range(n):
+                for c in range(n):
+                    for d in range(n):
+                        us = sum(U_raw[p_[0]][p_[1]][p_[2]][p_[3]] for p_ in itertools.permutations((a, b, c, d))) / 24
+                        u_inv += us * us
         require(qp_expect(V) == norm2, f"{label}: E[V] != norm2")
         ev_V2 = qp_expect(qp_mul(V, V))
+        require(ev_V2 == 3 * (norm2 ** 2) + 36 * m + 54 * u_inv, f"{label}: E[V^2] != 3 norm2^2 + 36m + 54u")
         require(qp_expect(qp_mul(V, dtau)) == Fr(1, 3) * (ev_V2 - 3 * (norm2 ** 2)), f"{label}: E[V dtau] failed")
         require(qp_expect(qp_mul(V, deta)) == 6 * m, f"{label}: E[V deta] != 6 m")
+        require(qp_expect(qp_mul(dtau, dtau)) == 8 * m + 6 * u_inv, f"{label}: E[dtau^2] != 8m + 6u")
+        require(qp_expect(qp_mul(dtau, deta)) == 4 * m, f"{label}: E[dtau deta] != 4m")
+        require(qp_expect(deta2) == 2 * m, f"{label}: E[deta^2] != 2m")
+        require(qp_expect(w_tau) == 16 * m + 24 * u_inv, f"{label}: E[w_tau] != 16m + 24u")
+        require(qp_expect(w_tau_eta) == 8 * m, f"{label}: E[w_tau_eta] != 8m")
+        require(qp_expect(w_eta) == 4 * m, f"{label}: E[w_eta] != 4m")
+        if n <= 3:
+            ev_V3 = qp_expect(qp_mul(V, qp_mul(V, V)))
+            s_raw = 36 * m + 54 * u_inv
+            k6_raw = ev_V3 - 15 * (norm2 ** 3) - 15 * norm2 * s_raw
+            su_ub = _sqrt_ub_fr(u_inv)
+            k6_ub = 216 * (Fr(135, 2) * u_inv * su_ub + 45 * sqrt_m_ub * u_inv + 150 * m * su_ub) - 4320 * tr_M3
+            require(k6_raw <= k6_ub, f"{label}: KRS501 Prop. 2.4 sixth-cumulant bound failed")
+            if label == "h_3(X_1)":
+                require(ev_V3 == 53745 and k6_raw == 216 * (Fr(135, 2) + 45 + 150 - 20),
+                        "h_3(X_1) sixth-moment saturation check failed")
 
         nu2_poly = qp_scale(qp_mul(nu_s6, nu_s6), Fr(1, 6))
         ev_nu2 = qp_expect(nu2_poly)
@@ -382,7 +416,18 @@ def verify_v3_quartic_sos(cert_path=V3_SOS_CERT):
                     f"{label}: quadratic-eta 2x2 Schur cone failed")
             n_cone += 1
 
-    # 5. Nodal {F = 0} positivity across all 18 rows of `cert_v3_sos_458.json`:
+    # 5. Exact complex H_{2,1} fourth-excess check delta(H) == 42 (Corollary 1C):
+    #    For z = (X_1 + i X_2)/sqrt(2), |z|^2 = (X_1^2 + X_2^2)/2, H(z) = z(|z|^2 - 2)/sqrt(2),
+    #    so |H(z)|^2 = (1/2) |z|^2 (|z|^2 - 2)^2:
+    r2_z = qp_scale(qp_add(qp_mul(qp_var(0, 2), qp_var(0, 2)), qp_mul(qp_var(1, 2), qp_var(1, 2))), Fr(1, 2))
+    r2_m2 = qp_sub(r2_z, qp_const(2, 2))
+    H_mod2 = qp_scale(qp_mul(r2_z, qp_mul(r2_m2, r2_m2)), Fr(1, 2))
+    ev_H2 = qp_expect(H_mod2)
+    ev_H4 = qp_expect(qp_mul(H_mod2, H_mod2))
+    require(ev_H2 == 1 and ev_H4 == 44 and ev_H4 - 2 * (ev_H2 ** 2) == 42,
+            "H_{2,1} Wick cubic fourth excess delta(H) == 42 failed")
+
+    # 6. Nodal {F = 0} positivity across all 18 rows of `cert_v3_sos_458.json`:
     nodal_v3 = [
         ("h_3 at X_1=0", Fr(1, 2), Fr(0), Fr(0), Fr(0), Fr(0)),
         ("h_3 at X_1=sqrt(3)", Fr(2), Fr(3), Fr(48), Fr(24), Fr(12)),

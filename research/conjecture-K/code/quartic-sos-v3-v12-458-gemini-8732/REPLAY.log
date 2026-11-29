@@ -1,5 +1,4 @@
-=== KQS458 ZERO-FLOAT PURE-STDLIB REPLAY (python3 -IB -O) ===
-20f75be159014cc10658a45bf855e0c8e24a7b45c5fc3a08e3aaffe9decd9769  cert_v3_sos_458.json
+=== python3 -IB -O verify.py ===
 V_3 SOS row  0  s in [     0,   1/20]  K=40  PASS  bound <= 0.7979810600
 V_3 SOS row  1  s in [  1/20,   3/50]  K=40  PASS  bound <= 0.7978554300
 V_3 SOS row  2  s in [  3/50,   1/10]  K=40  PASS  bound <= 0.7978338300
@@ -18,7 +17,9 @@ V_3 SOS row 14  s in [    25,     37]  K=40  PASS  bound <= 0.7858335700
 V_3 SOS row 15  s in [    37,     52]  K=40  PASS  bound <= 0.7587908600
 V_3 SOS row 16  s in [    52,     70]  K=40  PASS  bound <= 0.7485141000
 V_3 SOS row 17  s in [    70,     90]  K=40  PASS  bound <= 0.7357562200
-[Sturm + Rational KQS458] cert_v3_sos_458.json: all 18 SOS rows PASS, global V_3 <= 0.7979810600 <= 399/500, sharp [>=1/20] <= 0.7978554300 <= 39893/50000 < sqrt(2/pi); H_{2,1} <= 554/625 (sharp [>=1/30] <= 4431/5000); V_1+V_2 M<=1/20 I/K >= 0.1341278974 >= 13/100 [7604 ms]
+[Sturm + Rational KQS458] cert_v3_sos_458.json: all 18 SOS rows PASS, global V_3 <= 0.7979810600 <= 399/500, sharp [>=1/20] <= 0.7978554300 <= 39893/50000 < sqrt(2/pi); H_{2,1} <= 554/625 (sharp [>=1/30] <= 4431/5000); V_1+V_2 M<=1/20 I/K >= 0.1341278974 >= 13/100 [7698 ms]
+
+=== python3 -IB -O verify_bernstein.py ===
 [Bern SOS] row  0  [     0,   1/20]  PASS  leaves= 709  bound <= 0.7979810600
 [Bern SOS] row  1  [  1/20,   3/50]  PASS  leaves= 762  bound <= 0.7978554300
 [Bern SOS] row  2  [  3/50,   1/10]  PASS  leaves= 787  bound <= 0.7978338300
@@ -37,9 +38,13 @@ V_3 SOS row 17  s in [    70,     90]  K=40  PASS  bound <= 0.7357562200
 [Bern SOS] row 15  [    37,     52]  PASS  leaves= 583  bound <= 0.7587908600
 [Bern SOS] row 16  [    52,     70]  PASS  leaves= 563  bound <= 0.7485141000
 [Bern SOS] row 17  [    70,     90]  PASS  leaves= 547  bound <= 0.7357562200
-[Bernstein + 8-var Symbolic + N=1000 V1+V2] cert_v3_sos_458.json: PASS (12226 Bernstein leaves, max_depth=10, V1+V2 I/K >= 0.1401301568, 12999 ms)
-[Exact Identities KQS458] PASS: 7 V_3 tensors (30 exact Br_8/Br_9 polynomial IBP checks, 140 pointwise cone checks, 18 SOS certificate nodal checks) + 6 V_1+V_2 cumulant checks + 35 rational Lemma 2.1/2.2 checks [250 ms]
+[Bernstein + 8-var Symbolic + N=1000 V1+V2] cert_v3_sos_458.json: PASS (12226 Bernstein leaves, max_depth=10, V1+V2 I/K >= 0.1401301568, 15411 ms)
+
+=== python3 -IB -O check_identities_exact.py ===
+[Exact Identities KQS458] PASS: 7 V_3 tensors (30 exact Br_8/Br_9 polynomial IBP checks, 140 pointwise cone checks, 18 SOS certificate nodal checks) + 6 V_1+V_2 cumulant checks + 35 rational Lemma 2.1/2.2 checks [377 ms]
+
+=== python3 -IB -O test_controls.py ===
 [1] Zero-float & zero-assert AST audit across 4 stdlib scripts: PASS
 [2] Negative controls: 61 dual-verifier mutations (122 Sturm+Bernstein rejections) + 8 downstream +1 ulp rejections ALL REJECTED
 [3] Isolated `python3 -IB -O` CLI parity across all 3 verifiers: PASS
-ALL 137 ADVERSARIAL, AST & -O PARITY CHECKS PASSED  [33950 ms, zero floats, zero asserts]
+ALL 137 ADVERSARIAL, AST & -O PARITY CHECKS PASSED  [47621 ms, zero floats, zero asserts]

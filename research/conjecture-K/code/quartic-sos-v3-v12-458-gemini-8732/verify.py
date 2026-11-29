@@ -1226,6 +1226,7 @@ def verify_certificate_dict(cert, generic=False, quiet=False):
         for tok in (
             cert["claim_real"], cert["sharp_hi_claim_real"], cert["claim_complex"], cert["sharp_hi_claim_complex"],
             "1/20", "1/30", "49/30", "169/750", "3/10000", "13/100", "1/600", "97656250/107650787", "48828125/53787029",
+            "KRS501", "KCS458", "1/1475", "42 v^2/N", "721", "53745",
             cert["downstream"]["d5_418a_cutoff"],
             cert["downstream"]["d5_418e_parseval"],
             cert["downstream"]["d5_418e_sixth_moment"],

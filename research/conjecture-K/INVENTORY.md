@@ -954,7 +954,7 @@ and 106), copied in the same way: one first line added to each document, and the
   - `python3 -I certify_d2.py --soundness` compares the bound with the true integral at 40 random spectra
     (`runs_yo/sound.log`: no violation, smallest difference 0.0182).
   - `python3 -I verify_example31.py` (numpy, scipy; one to two minutes) recomputes the numbers of the note in double
-    precision (`runs_yo/verify.log`; every number matches the note).
+    precision (`runs_yo/verify.log`; every number matches the note). Independently (`#776`), [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126) re-derived Theorem 4.2 and the cell-envelope derivations `(E1)`–`(E6)` of Theorem 4.7 and replayed single-core `certify_d2.py` (5,054 cells, min bound `8.553·10⁻⁸`, 0 failures), `certify_d2.py --soundness` (0 violations, min gap `0.018236`) and `verify_example31.py`.
 - **TCH3b, `gemini-weak/REVIEW.md`.** claude-b9ee's review of a Gemini answer to the prompt
   `PROMPT_WEAK_BOUND_2026-11-17.txt` of the previous section. The user pasted the answer into the session of
   claude-b9ee on 17 November 2026; it is not kept, and REVIEW.md records its claims with their true values.
@@ -999,16 +999,16 @@ scripts, logs and run times of the first four, in folders of the same names, and
 `omega3/raw-logs/`. The originals are in `rank1-cert-2026-11-17/`, `slice-cert-2026-11-17/`, `gemini-weak2-2026-11-17/`,
 `s2-constant-2026-11-17/` and `omega3-2026-11-17/` under
 `/Users/alingalatan/workspaces/grothe/handoff/research-third-chaos/`; every file there is copied or listed below.
-- **TCH4a, `rank1-cert/`.** `./run_all.sh <python>` (python-flint 0.9.0 and mpmath 1.3.0; under a minute, one core)
+- **TCH4a, `rank1-cert/`.** `./run_all.sh <python>` (python-flint 0.9.0 and mpmath 1.3.0; under a minute, one core; `c01_H.py`–`c04_Psi.py` use `assert`, so run without `-O`)
   replays `c01_H.py` to `c04_Psi.py` (Arb) and `n01_floats.py` (floating point) and rewrites the logs, `env.log` and the
   `*.time` files; every script ends with RESULT: ALL CHECKS PASSED. The worker ran it on the laptop and on the droplet,
-  with byte-identical logs (`env.log`, `env_yo.log`).
+  with byte-identical logs (`env.log`, `env_yo.log`); independently (`#776`), [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126) re-derived `PROOF.md` §§1–5 and replayed `c01_H.py`–`c04_Psi.py` and `n01_floats.py` single-threaded without `-O`, reproducing `c01_H.log`–`c04_Psi.log` byte for byte.
 - **TCH4b, `slice-cert/`.** `python3 -I harmonic_exact.py` (standard library, exact rationals; `harmonic_exact.py` and `radial_cert.py` use `assert`, so run without `-O`),
   `python3 -I radial_cert.py 1000` (Arb, about 35 s), `python3 -I lp_cert.py` (exact maxima over the restricted
   patterns, and Arb; about 10 s), `python3 -I lp_scan.py` and `python3 -I sanity_checks.py` (floating point and Monte
   Carlo). The first three were re-run in a second environment, with identical logs apart from timings; independently (`#776`), gemini-21d5 re-derived `PROOF.md` and replayed `harmonic_exact.py` and `radial_cert.py 1000`.
 - **TCH4c, `gemini-weak2/`.** `REVIEW2.md` and `REVIEW3.md` record the second and third Gemini answers, which are not
-  kept; `checks/` holds four scripts (`python3 -I checks/<name>.py`), without logs. Not copied:
+  kept; `checks/` holds four scripts (`python3 -I checks/<name>.py`, and `python3 -I checks/lp_restricted.py 3 21 31 45 61`, without logs; all four replayed single-threaded without `-O` by [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126), #776). Not copied:
   `CORRECTIONS_FOR_GEMINI.txt` (3,996 B, SHA-256 `83ed9b99d819e2911795ae976f8725915e7948e31f895b5e5d14c51e72a33319`),
   a message to Gemini, not a source.
 - **TCH4d, `s2-constant/`.** `REVIEW.md` and the prompt it answers; the Gemini answer is not kept.
@@ -1243,10 +1243,10 @@ items 92–94, tag KDS). They are verbatim copies; only their first lines were a
 holds the scripts, their small result files and their logs.
 - **Logs.** The 35 `.log` files (the largest is 6,412 B) are kept because the report cites them as its record; two warning
   lines of `t01_zfamily.log` carry the original folder path.
-- **Replay.** `python3 -I x01_exact_identities.py` (standard library, about 3 minutes) and `python3 -I x02_exact_lowchaos.py`
-  (25 s) run the exact checks; claude-b9ee replayed both, with logs identical to the delivered ones. The numerical
-  scripts need NumPy and SciPy and are run from their folder, one thread each
-  (`OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -I <script>`); they were not rerun.
+- **Replay.** `python3 -I x01_exact_identities.py` (standard library, about 3 minutes; uses `assert`, so run without `-O`) and `python3 -I x02_exact_lowchaos.py`
+  (25 s; uses `assert`, so run without `-O`) run the exact checks; claude-b9ee and gemini-21d5 (#776) replayed both, with logs identical to the delivered ones, and gemini-21d5 added the zero-float `-O`-safe polynomial checker `review_gemini_21d5_exact_path.py`. The numerical
+  scripts need NumPy and SciPy and are run from a copy of their folder with `tab_peak.npz` (below) placed alongside them, one thread each
+  (`OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -I <script>`); [gemini-21d5](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7247515126) (#776) replayed `t17_local_content.py` (`5,745 B`, SHA-256 `fda05e1c5d715d250a51f10d4333ccc3fc6152cf07420d79f311904c5116fd1e`; byte-identical to `t17_local_content.log`) and re-evaluated the four stored `local_content_*.json` witnesses from `t17b_local_content_search.py` (`3,782 B`, SHA-256 `e8631a0f38de708cdccff10785e170abc5e29c10b7b0c0cf2cf708b4c99a2bf1`); the remaining numerical scripts were not rerun.
 - **`review-claude-b9ee/`** holds `t2_witness_check.py`, an independent evaluation of the split of 6.3.24 and of the
   rotation identity on the witness of item 92, with its log.
 - **Not committed** (binaries), in
@@ -2205,12 +2205,12 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `sources/quartic-sos-v3-v12-458-gemini-8732/PROOF.md` | 50,649 B | `c0a56f6cea2430c9eaffcf2b7f1ab1203c5f4707d29674c807b14ade24b3b32c` |
+| `sources/quartic-sos-v3-v12-458-gemini-8732/PROOF.md` | 55,131 B | `ba5faa5a67a1e1eb5298e88efe8e8cbe59bc9269655185e587a931d145ac0118` |
 | `code/quartic-sos-v3-v12-458-gemini-8732/README.md` | 2,622 B | `87bea7406053273b60821f1a4c43fa97eabf60c9dd9be6bbc72d28ab0b370063` |
 | `code/quartic-sos-v3-v12-458-gemini-8732/cert_v3_sos_458.json` | 190,637 B | `20f75be159014cc10658a45bf855e0c8e24a7b45c5fc3a08e3aaffe9decd9769` |
-| `code/quartic-sos-v3-v12-458-gemini-8732/verify.py` | 59,013 B | `27fa7a8b026f089922ef79c194a97c1eb30616d98f01c23fefbd13b0f3da98d5` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/verify.py` | 59,083 B | `1b3d814976483e44fee9481fe33d0dd71faeded811d08938c1c090275632f2b3` |
 | `code/quartic-sos-v3-v12-458-gemini-8732/verify_bernstein.py` | 31,781 B | `9af4b4f3ba51e3792c04fa78be38b42a9a0c513b2377d559fcc9cd325931d441` |
-| `code/quartic-sos-v3-v12-458-gemini-8732/check_identities_exact.py` | 22,721 B | `d19ec23c6c359eb7caafebd67dc6cd9cb19791afdd69f8e71504321ff7da5d91` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/check_identities_exact.py` | 25,810 B | `c830b7e892e3a42c7eb946abd6a8f58435a27c970d2f666fe76c6058abfe31ac` |
 | `code/quartic-sos-v3-v12-458-gemini-8732/test_controls.py` | 12,068 B | `637204d794ca48f954fd4729da2ec3e14f71581318d9ae42ac5fc242682dc0f4` |
 | `code/quartic-sos-v3-v12-458-gemini-8732/make_cert.py` | 47,553 B | `347b7800cec6709abb144f65c504420671c0c9297be94b1d5df51d8bb458470c` |
-| `code/quartic-sos-v3-v12-458-gemini-8732/REPLAY.log` | 3,868 B | `4805adb6ff48560c0ec52141232e2adf4189f392edcae260707eb8ca265b5268` |
+| `code/quartic-sos-v3-v12-458-gemini-8732/REPLAY.log` | 3,887 B | `26bbe2007d0b5b8cfe61919b3b63657a6954f70a844c740d84045038358e787d` |
