@@ -9,7 +9,7 @@ set_option exponentiation.threshold 2048
 /-!
 # Soundness of Closed-Form Algebraic `cayleyCellFn` & 32-Bit `wideCellFn32`
 
-Proves with zero `sorry`s and standard Lean axioms only:
+Proves from standard Lean axioms only:
 1. 32-bit (`2³²`, `CAP = 2⁶⁴`) `WideTiger` soundness:
    `measurable_wideCellFn32`, `wideCellFn32_rot2`, `norm_wideCellFn32_le`, `memLp_wideCellFn32`,
    `tig_bivarKernel_eq_wide32`, and `mem_muTigWideOf32`;
