@@ -2,20 +2,6 @@ import Grothe.Upper.Bivariate.Parameters
 import Grothe.Upper.Bivariate.SubArc
 import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part0
 import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part1
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part2
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part3
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part4
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part5
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part6
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part7
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part8
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part9
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part10
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part11
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part12
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part13
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part14
-import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part15
 
 set_option warningAsError true
 set_option Elab.async false
@@ -33,78 +19,27 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps7 : List Nat := [
-  2, 2, 1, 1, 2, 4, 4, 16
+  2, 1, 1, 2, 2, 8
 ]
 
 theorem newReg7_ok :
-    regQ1DiagOK newP7 (newRegRQ (⟨7, by decide⟩ : Fin 10)) 5 newRegSteps7 = true := by
+    regQ1DiagOK newP7 (newRegRQ (⟨7, by decide⟩ : Fin 10)) 4 newRegSteps7 = true := by
   decide +kernel
 
 def newMeanArcs7 : List (Rat × List Nat) :=
-  newMeanArcs7_0 ++ (newMeanArcs7_1 ++ (newMeanArcs7_2 ++ (newMeanArcs7_3 ++ (newMeanArcs7_4 ++
-    (newMeanArcs7_5 ++ (newMeanArcs7_6 ++ (newMeanArcs7_7 ++ (newMeanArcs7_8 ++ (newMeanArcs7_9 ++
-    (newMeanArcs7_10 ++ (newMeanArcs7_11 ++ (newMeanArcs7_12 ++ (newMeanArcs7_13 ++
-    (newMeanArcs7_14 ++ (newMeanArcs7_15 ++ (newMeanArcs7_16 ++ (newMeanArcs7_17 ++
-    (newMeanArcs7_18 ++ (newMeanArcs7_19 ++ (newMeanArcs7_20 ++ (newMeanArcs7_21 ++
-    (newMeanArcs7_22 ++ (newMeanArcs7_23 ++ (newMeanArcs7_24 ++ (newMeanArcs7_25 ++
-    (newMeanArcs7_26 ++ (newMeanArcs7_27 ++ (newMeanArcs7_28 ++ (newMeanArcs7_29 ++
-    (newMeanArcs7_30 ++ (newMeanArcs7_31 ++ (newMeanArcs7_32 ++ (newMeanArcs7_33 ++
-    (newMeanArcs7_34 ++ (newMeanArcs7_35 ++ (newMeanArcs7_36 ++ (newMeanArcs7_37 ++
-    (newMeanArcs7_38 ++ (newMeanArcs7_39 ++ (newMeanArcs7_40 ++ (newMeanArcs7_41 ++
-    (newMeanArcs7_42 ++ (newMeanArcs7_43 ++ (newMeanArcs7_44 ++ (newMeanArcs7_45 ++ newMeanArcs7_46
-    )))))))))))))))))))))))))))))))))))))))))))))
+  newMeanArcs7_0 ++ (newMeanArcs7_1 ++ (newMeanArcs7_2 ++ (newMeanArcs7_3 ++
+    (newMeanArcs7_4 ++ newMeanArcs7_5 ))))
 
 theorem newMean7_ok :
     meanQ1AntiArcsOK newP7 (newRhoQ (⟨7, by decide⟩ : Fin 10))
-      (newBudgetQ (⟨7, by decide⟩ : Fin 10)) 11 newMeanArcs7 = true :=
+      (newBudgetQ (⟨7, by decide⟩ : Fin 10)) 7 newMeanArcs7 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean7_part0
     (sumSimpsonArcs_chain newMean7_part1
     (sumSimpsonArcs_chain newMean7_part2
     (sumSimpsonArcs_chain newMean7_part3
-    (sumSimpsonArcs_chain newMean7_part4
-    (sumSimpsonArcs_chain newMean7_part5
-    (sumSimpsonArcs_chain newMean7_part6
-    (sumSimpsonArcs_chain newMean7_part7
-    (sumSimpsonArcs_chain newMean7_part8
-    (sumSimpsonArcs_chain newMean7_part9
-    (sumSimpsonArcs_chain newMean7_part10
-    (sumSimpsonArcs_chain newMean7_part11
-    (sumSimpsonArcs_chain newMean7_part12
-    (sumSimpsonArcs_chain newMean7_part13
-    (sumSimpsonArcs_chain newMean7_part14
-    (sumSimpsonArcs_chain newMean7_part15
-    (sumSimpsonArcs_chain newMean7_part16
-    (sumSimpsonArcs_chain newMean7_part17
-    (sumSimpsonArcs_chain newMean7_part18
-    (sumSimpsonArcs_chain newMean7_part19
-    (sumSimpsonArcs_chain newMean7_part20
-    (sumSimpsonArcs_chain newMean7_part21
-    (sumSimpsonArcs_chain newMean7_part22
-    (sumSimpsonArcs_chain newMean7_part23
-    (sumSimpsonArcs_chain newMean7_part24
-    (sumSimpsonArcs_chain newMean7_part25
-    (sumSimpsonArcs_chain newMean7_part26
-    (sumSimpsonArcs_chain newMean7_part27
-    (sumSimpsonArcs_chain newMean7_part28
-    (sumSimpsonArcs_chain newMean7_part29
-    (sumSimpsonArcs_chain newMean7_part30
-    (sumSimpsonArcs_chain newMean7_part31
-    (sumSimpsonArcs_chain newMean7_part32
-    (sumSimpsonArcs_chain newMean7_part33
-    (sumSimpsonArcs_chain newMean7_part34
-    (sumSimpsonArcs_chain newMean7_part35
-    (sumSimpsonArcs_chain newMean7_part36
-    (sumSimpsonArcs_chain newMean7_part37
-    (sumSimpsonArcs_chain newMean7_part38
-    (sumSimpsonArcs_chain newMean7_part39
-    (sumSimpsonArcs_chain newMean7_part40
-    (sumSimpsonArcs_chain newMean7_part41
-    (sumSimpsonArcs_chain newMean7_part42
-    (sumSimpsonArcs_chain newMean7_part43
-    (sumSimpsonArcs_chain newMean7_part44
-    (sumSimpsonArcs_chain newMean7_part45 newMean7_part46
-    ))))))))))))))))))))))))))))))))))))))))))))))
+    (sumSimpsonArcs_chain newMean7_part4 newMean7_part5
+    )))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

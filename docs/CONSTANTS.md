@@ -8,12 +8,12 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4020271923 < K \le 1.4044934005 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4020271923 < K \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
 | lower bound (strict) | `1.4020271923` | `14020271923 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
-| upper bound (weak, $\le$) | `1.4044934005` | `14044934005 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
+| upper bound (weak, $\le$) | `1.4044933607` | `14044933607 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
 `main_bounds` reads
@@ -21,7 +21,7 @@ $$1.4020271923 < K \le 1.4044934005 < 1/\gamma^\dagger = 1.40457593\ldots$$
 ```lean
 theorem main_bounds :
     (14020271923 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
-      complexGrothendieckConstant ≤ 14044934005 / 10000000000
+      complexGrothendieckConstant ≤ 14044933607 / 10000000000
 ```
 
 It has no hypotheses. Its axioms are Lean's three standard ones and `native_decide` facts that are all among those
@@ -33,7 +33,7 @@ Each bound is the rounding of an exact value that Lean also states.
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
 | lower endpoint ($\le K$) | `1000000000000 / 713252927947` | $1.402027192343061003\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
-| upper bound ($K \le$) | $10^{30}/712000497586255998863530726815$ | $1.404493400482285504\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
+| upper bound ($K \le$) | $10^{30}/712000517754988500304244238354$ | $1.404493360697410369\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
 $\lvert\sum a_{ij}\overline{\varepsilon_i}\delta_j\rvert$ over unimodular scalars and $V(A)$ the supremum of
@@ -41,8 +41,8 @@ $\lvert\sum a_{ij}\langle x_i,y_j\rangle\rvert$ over unit vectors of a complex H
 (`scalarOpt`, `vectorOpt` in `Grothe/Statement.lean`). A number $K$ is a *Grothendieck bound* (`IsBound K`) if
 $V(A)\le K\,C(A)$ for every $A$, and $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds.
 
-- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712000497586255998863530726815)`. For every finite
-  complex matrix, $V(A)\le [10^{30}/712000497586255998863530726815]\,C(A)$.
+- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712000517754988500304244238354)`. For every finite
+  complex matrix, $V(A)\le [10^{30}/712000517754988500304244238354]\,C(A)$.
 - Lower bound: every Grothendieck bound is at least the lower endpoint; for every $K$ below the endpoint some
   matrix has $V(A) > K\,C(A)$.
 
@@ -92,10 +92,10 @@ The certificate mixes bivariate closed-form rational-Chebyshev algebraic unit-di
 |---|---|---|
 | target slope | `1` | `Bivariate.center` |
 | weighted head deviation | at most `287999460425868 / 10^15` | `Bivariate.head_ok` |
-| weighted sum of the tail caps | `41987876001136469273185 / 10^30` | weighted error in `Bivariate.residual` |
-| total residual | `287999502413744001136469273185 / 10^30` | `Bivariate.residual_eq` |
-| transfer factor | `10^30 / 712000497586255998863530726815` | `Grothe.Upper.Bivariate.isBound`, `Grothe.Upper.bound` |
-| bound rounded upward | `14044934005 / 10000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
+| weighted sum of the tail caps | `21819143499695755761646 / 10^30` | weighted error in `Bivariate.residual` |
+| total residual | `287999482245011499695755761646 / 10^30` | `Bivariate.residual_eq` |
+| transfer factor | `10^30 / 712000517754988500304244238354` | `Grothe.Upper.Bivariate.isBound`, `Grothe.Upper.bound` |
+| bound rounded upward | `14044933607 / 10000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
 
 The analytic realization, algebraic unit-disk Cayley identity, kernel-checked Taylor-model sub-arc contour budgets, Parseval tail subtraction, and variable-cutoff transfer use Lean's kernel. The native checks `Grothe.Upper.Data.cayley_harm_ok`, `Grothe.Upper.Bivariate.cayley_tcell_rows_ok`, `Grothe.Upper.Bivariate.cayley_tcell_rows2_ok`, `Grothe.Upper.Data.wide_tig_sos_ok`, `Grothe.Upper.Bivariate.wide_tig_mu_ok`, and `Grothe.Upper.Bivariate.budgets_ok` verify the closed-form Cayley harmonic bound, both smoothed Cayley cell overlap tables, the 32-bit wide reflected-tiger SOS and overlap tables, and the weighted interval head, Parseval energy floors, and head lengths from their definitions. [Parameters](../Grothe/Upper/Bivariate/Parameters.lean) · [Cayley cell data](../Grothe/Upper/Rounding/Data/CayleyTCellData.lean) · [Cayley smoothed table](../Grothe/Upper/Bivariate/CayleySmoothedTable.lean) · [Wide tiger overlap](../Grothe/Upper/Bivariate/WideTigerOverlap.lean) · [Contour checks](../Grothe/Upper/Bivariate/ContourChecks.lean) · [Head comparison](../Grothe/Upper/Bivariate/Head.lean) · [Transfer theorem](../Grothe/Upper/Bivariate/Bound.lean).
 

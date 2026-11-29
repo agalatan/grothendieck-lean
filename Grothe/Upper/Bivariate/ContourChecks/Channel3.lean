@@ -15,6 +15,13 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part11
 import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part12
 import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part13
 import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part14
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part15
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part16
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part17
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part18
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part19
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part20
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part21
 
 set_option warningAsError true
 set_option Elab.async false
@@ -51,12 +58,18 @@ def newMeanArcs3 : List (Rat × List Nat) :=
     (newMeanArcs3_30 ++ (newMeanArcs3_31 ++ (newMeanArcs3_32 ++ (newMeanArcs3_33 ++
     (newMeanArcs3_34 ++ (newMeanArcs3_35 ++ (newMeanArcs3_36 ++ (newMeanArcs3_37 ++
     (newMeanArcs3_38 ++ (newMeanArcs3_39 ++ (newMeanArcs3_40 ++ (newMeanArcs3_41 ++
-    (newMeanArcs3_42 ++ newMeanArcs3_43 ))))))))))))))))))))))))))))))))))))))))))
+    (newMeanArcs3_42 ++ (newMeanArcs3_43 ++ (newMeanArcs3_44 ++ (newMeanArcs3_45 ++
+    (newMeanArcs3_46 ++ (newMeanArcs3_47 ++ (newMeanArcs3_48 ++ (newMeanArcs3_49 ++
+    (newMeanArcs3_50 ++ (newMeanArcs3_51 ++ (newMeanArcs3_52 ++ (newMeanArcs3_53 ++
+    (newMeanArcs3_54 ++ (newMeanArcs3_55 ++ (newMeanArcs3_56 ++ (newMeanArcs3_57 ++
+    (newMeanArcs3_58 ++ (newMeanArcs3_59 ++ (newMeanArcs3_60 ++ (newMeanArcs3_61 ++
+    (newMeanArcs3_62 ++ (newMeanArcs3_63 ++ newMeanArcs3_64
+    )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) )))
 
 theorem newMean3_ok :
     meanQ1SmoothedArcsOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
       (newRhoQ (⟨3, by decide⟩ : Fin 10)) (newBudgetQ (⟨3, by decide⟩ : Fin 10))
-      11 newMeanArcs3 = true :=
+      12 newMeanArcs3 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean3_part0
     (sumSimpsonArcs_chain newMean3_part1
@@ -100,8 +113,29 @@ theorem newMean3_ok :
     (sumSimpsonArcs_chain newMean3_part39
     (sumSimpsonArcs_chain newMean3_part40
     (sumSimpsonArcs_chain newMean3_part41
-    (sumSimpsonArcs_chain newMean3_part42 newMean3_part43
-    )))))))))))))))))))))))))))))))))))))))))))
+    (sumSimpsonArcs_chain newMean3_part42
+    (sumSimpsonArcs_chain newMean3_part43
+    (sumSimpsonArcs_chain newMean3_part44
+    (sumSimpsonArcs_chain newMean3_part45
+    (sumSimpsonArcs_chain newMean3_part46
+    (sumSimpsonArcs_chain newMean3_part47
+    (sumSimpsonArcs_chain newMean3_part48
+    (sumSimpsonArcs_chain newMean3_part49
+    (sumSimpsonArcs_chain newMean3_part50
+    (sumSimpsonArcs_chain newMean3_part51
+    (sumSimpsonArcs_chain newMean3_part52
+    (sumSimpsonArcs_chain newMean3_part53
+    (sumSimpsonArcs_chain newMean3_part54
+    (sumSimpsonArcs_chain newMean3_part55
+    (sumSimpsonArcs_chain newMean3_part56
+    (sumSimpsonArcs_chain newMean3_part57
+    (sumSimpsonArcs_chain newMean3_part58
+    (sumSimpsonArcs_chain newMean3_part59
+    (sumSimpsonArcs_chain newMean3_part60
+    (sumSimpsonArcs_chain newMean3_part61
+    (sumSimpsonArcs_chain newMean3_part62
+    (sumSimpsonArcs_chain newMean3_part63 newMean3_part64
+    ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

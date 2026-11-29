@@ -16,29 +16,29 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps2_9 : List Nat := [
-  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8
 ]
 
 theorem newReg2_part9 :
     checkPartBool (q1Unit 11)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRegRQ (⟨2, by decide⟩ : Fin 10)))
-      1468 newRegSteps2_9 = true := by
+      1464 newRegSteps2_9 = true := by
   decide +kernel
 
 def newRegSteps2_10 : List Nat := [
-  16, 16, 16, 16, 16, 32, 32, 32, 64, 128
+  8, 16, 16, 16, 16, 16, 32, 32, 32, 64, 128
 ]
 
 theorem newReg2_part10 :
     checkPartBool (q1Unit 11)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRegRQ (⟨2, by decide⟩ : Fin 10)))
-      1680 newRegSteps2_10 = true := by
+      1672 newRegSteps2_10 = true := by
   decide +kernel
 
 def newMeanArcs2_0 : List (Rat × List Nat) := [
-  (469 / 1000, [4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+  (47 / 100, [16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8])
 ]
 
 theorem newMean2_part0 :
@@ -46,7 +46,7 @@ theorem newMean2_part0 :
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRhoQ (⟨2, by decide⟩ : Fin 10)))
       0 newMeanArcs2_0
-      0 = some 2119256223374610252998 := by
+      0 = some 7614214436387189640536 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
