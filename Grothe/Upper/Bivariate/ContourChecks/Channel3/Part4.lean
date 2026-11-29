@@ -15,34 +15,40 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps3_12 : List Nat := [
-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+def newMeanArcs3_12 : List (Rat × List Nat) := [
+  (6 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newReg3_part12 :
-    checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)))
-      2866 newRegSteps3_12 = true := by
+theorem newMean3_part12 :
+    sumSimpsonArcs (q1Unit 11)
+      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRhoQ (⟨3, by decide⟩ : Fin 10)))
+      266 newMeanArcs3_12
+      39689711631186607503656 = some 44968289235779429209688 := by
   decide +kernel
 
-def newRegSteps3_13 : List Nat := [
-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+def newMeanArcs3_13 : List (Rat × List Nat) := [
+  (6 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4])
 ]
 
-theorem newReg3_part13 :
-    checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)))
-      2930 newRegSteps3_13 = true := by
+theorem newMean3_part13 :
+    sumSimpsonArcs (q1Unit 11)
+      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRhoQ (⟨3, by decide⟩ : Fin 10)))
+      298 newMeanArcs3_13
+      44968289235779429209688 = some 52335983019620846666136 := by
   decide +kernel
 
-def newRegSteps3_14 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+def newMeanArcs3_14 : List (Rat × List Nat) := [
+  (6 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
-theorem newReg3_part14 :
-    checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)))
-      2982 newRegSteps3_14 = true := by
+theorem newMean3_part14 :
+    sumSimpsonArcs (q1Unit 11)
+      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRhoQ (⟨3, by decide⟩ : Fin 10)))
+      344 newMeanArcs3_14
+      52335983019620846666136 = some 62107914500575269937568 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

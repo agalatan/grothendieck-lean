@@ -4,6 +4,8 @@ import Grothe.Upper.Result
 set_option pp.fullNames true
 
 #print axioms Grothe.Upper.bound
+#print axioms Grothe.Upper.mem_bivarT_cayleySmoothed
 #print axioms Grothe.Upper.mem_bivarT_smoothed
 #print axioms Grothe.Upper.mem_muTigOf
+#print axioms Grothe.Upper.mem_muTigWideOf32
 #print axioms Grothe.Upper.modeOverlapsAt_sound

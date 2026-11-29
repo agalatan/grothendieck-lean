@@ -222,7 +222,7 @@ class TestGenUpperBivar(unittest.TestCase):
 
     def test_legacy_haag_alias(self) -> None:
         self.assertEqual(gen._normalize_channel_kind("haag"), "phase")
-        for kind in ("tcell", "tig", "phase"):
+        for kind in ("tcell", "tcell_cayley", "tig", "tig_wide32", "phase"):
             self.assertEqual(gen._normalize_channel_kind(kind), kind)
         with self.assertRaises(AssertionError):
             gen._normalize_channel_kind("unknown")
@@ -275,6 +275,155 @@ class TestGenUpperBivar(unittest.TestCase):
             self.assertIn("meanQ1PhaseArcsOK newP3", phase_check)
             rc, _, err = _run_gen(cert, out_dir, check=True)
             self.assertEqual(rc, 0, err)
+
+    def test_tig_wide32_channel_and_overlap_generation(self) -> None:
+        """Verify `tig_wide32` 6-char RLE32 WideTigerOverlap.lean emission and stale cleanup."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            wt32_lean = tmp / "WideTigerData32.lean"
+            # 2 modes (mCenter=0, aMax=1) on 2x2 dyadic grid [0, 768, 1536] -> 8 entries = RLE32 run of 8 zeros
+            u_rle8_32 = 34359738368 + 7
+            enc = [chr(v + 49 if (v + 48) >= 92 else v + 48) for v in range(64)]
+            rle8_32 = "".join(enc[(u_rle8_32 >> (6 * b)) & 63] for b in range(6))
+            wt32_lean.write_text(
+                "\n".join(
+                    [
+                        "def wideTigNModes : Nat := 2",
+                        "def wideTigMCenter : Nat := 0",
+                        "def wideTigAMax : Nat := 1",
+                        "def wideTigU1 : Array Nat := #[0, 768, 1536]",
+                        "def wideTigU2 : Array Nat := #[0, 768, 1536]",
+                        'def wideTigCreStrs : List String := [\n  "' + rle8_32 + '"\n]',
+                        'def wideTigCimStrs : List String := [\n  "' + rle8_32 + '"\n]',
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            cert = _make_synthetic_cert("tig_wide32")
+            cert["certified_new"][0]["last_index"] = 250
+            cert_path = tmp / "cert_tw32.json"
+            out_dir = tmp / "out_tw32"
+            cert_path.write_text(json.dumps(cert), encoding="utf-8")
+
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                rc = gen.main(
+                    [
+                        "--root",
+                        str(ROOT),
+                        "--cert",
+                        str(cert_path),
+                        "--widetig-data",
+                        str(wt32_lean),
+                        "--out-dir",
+                        str(out_dir),
+                    ]
+                )
+            self.assertEqual(rc, 0, msg=stderr.getvalue())
+            ov_txt = (out_dir / "WideTigerOverlap.lean").read_text(encoding="utf-8")
+            self.assertIn("tigMuWideCheck32", ov_txt)
+            bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
+            self.assertIn("wideCellFn32", bound_txt)
+            self.assertIn("tig_bivarKernel_eq_wide32", bound_txt)
+            self.assertIn("mem_muTigWideOf32 wide_tig_mu_ok", bound_txt)
+
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+                rc_chk0 = gen.main(
+                    [
+                        "--root",
+                        str(ROOT),
+                        "--cert",
+                        str(cert_path),
+                        "--widetig-data",
+                        str(wt32_lean),
+                        "--out-dir",
+                        str(out_dir),
+                        "--check",
+                    ]
+                )
+            self.assertEqual(rc_chk0, 0, msg=stderr.getvalue())
+
+            # Switching back to a `phase`-only certificate must flag and remove stale WideTigerOverlap.lean
+            cert_ph = tmp / "cert_ph.json"
+            cert_ph.write_text(json.dumps(_make_synthetic_cert("phase")), encoding="utf-8")
+            rc_chk, _, err_chk = _run_gen(cert_ph, out_dir, check=True)
+            self.assertEqual(rc_chk, 1)
+            self.assertIn("WideTigerOverlap.lean", err_chk)
+            rc_clean, _, err_clean = _run_gen(cert_ph, out_dir, check=False)
+            self.assertEqual(rc_clean, 0, msg=err_clean)
+            self.assertFalse((out_dir / "WideTigerOverlap.lean").exists())
+
+    def test_tcell_cayley_channel_and_table_generation(self) -> None:
+        """Verify `tcell_cayley` CayleySmoothedTable(.lean / 2.lean) generation and stale cleanup."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            cay_lean = tmp / "CayleyTCellData.lean"
+            w_zero_h = "  #[\n    #[\n      0, 0\n    ],\n    #[\n      0, 0\n    ]\n  ]"
+            cay_lean.write_text(
+                "\n".join(
+                    [
+                        "def cayleyTCellPMax : Nat := 2",
+                        "def cayleyTCellU : Array Nat := #[0, 768, 1536]",
+                        "def cayleyWMat32 : Array (Array (Array Int)) := #[",
+                        ",\n".join([w_zero_h] * 7),
+                        "]",
+                        "theorem cayley_u_ok : True := trivial",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            cert = _make_synthetic_cert("tcell_cayley")
+            ch0 = cert["certified_new"][0]
+            ch0["last_index"] = 250
+            ch0["q_ints"] = [0]
+            ch0["cell_params"] = [3, 4, 5, 3, 4, 5]
+            ch1 = dict(ch0)
+            ch1["cell_params"] = [5, 12, 13, 3, 4, 5]
+            cert["certified_new"].append(ch1)
+            cert["w_ints"].append(0)
+
+            cert_path = tmp / "cert_cay.json"
+            out_dir = tmp / "out_cay"
+            cert_path.write_text(json.dumps(cert), encoding="utf-8")
+
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                rc = gen.main(
+                    [
+                        "--root",
+                        str(ROOT),
+                        "--cert",
+                        str(cert_path),
+                        "--cayley-data",
+                        str(cay_lean),
+                        "--out-dir",
+                        str(out_dir),
+                    ]
+                )
+            self.assertEqual(rc, 0, msg=stderr.getvalue())
+            self.assertTrue((out_dir / "CayleySmoothedTable.lean").is_file())
+            self.assertTrue((out_dir / "CayleySmoothedTable2.lean").is_file())
+            t1_txt = (out_dir / "CayleySmoothedTable.lean").read_text(encoding="utf-8")
+            t2_txt = (out_dir / "CayleySmoothedTable2.lean").read_text(encoding="utf-8")
+            self.assertIn("theorem cayley_tcell_rows_ok", t1_txt)
+            self.assertIn("theorem cayley_tcell_rows2_ok", t2_txt)
+            bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
+            self.assertIn("cayleyCellFn", bound_txt)
+            self.assertIn("mem_bivarT_cayleySmoothed", bound_txt)
+
+            # Switching back to `phase` must flag and remove both stale CayleySmoothedTable*.lean files
+            cert_ph = tmp / "cert_ph2.json"
+            cert_ph.write_text(json.dumps(_make_synthetic_cert("phase")), encoding="utf-8")
+            rc_chk, _, err_chk = _run_gen(cert_ph, out_dir, check=True)
+            self.assertEqual(rc_chk, 1)
+            self.assertIn("CayleySmoothedTable.lean", err_chk)
+            self.assertIn("CayleySmoothedTable2.lean", err_chk)
+            rc_clean, _, err_clean = _run_gen(cert_ph, out_dir, check=False)
+            self.assertEqual(rc_clean, 0, msg=err_clean)
+            self.assertFalse((out_dir / "CayleySmoothedTable.lean").exists())
+            self.assertFalse((out_dir / "CayleySmoothedTable2.lean").exists())
 
 
 if __name__ == "__main__":
