@@ -71,15 +71,13 @@
 \begin{document}
 
 \begin{abstract}
-Let $\KGC$ denote the complex Grothendieck constant. In 1987 Haagerup proved $\KGC\le 1.40491$ and mentioned $1/\gd = 1.40457\ldots$ as a perhaps more plausible candidate for the value of $\KGC$, where
-\[
-  \gd \;=\; \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}\,dt \;=\; 0.71195\ldots
-\]
-We prove that
+In 1987 Haagerup proved $\KGC\le 1.40491$ for the complex Grothendieck constant $\KGC$ and mentioned $1/\gd = 1.40457\ldots$ as a perhaps more plausible candidate for its value. We prove
 \[
   \KGC \;\le\; 1.40456 \;<\; \frac{1}{\gd},
+  \qquad
+  \gd \;=\; \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}\,dt \;=\; 0.71195\ldots
 \]
-so that $\KGC$ is strictly below Haagerup's value; in particular $\KGC\ne1/\gd$. The proof uses a mixture of six Gaussian rounding schemes and bounds the Grothendieck ratio directly by the $\ell^1$ distance between the correlation series of the mixture and a linear function. We show that the bound obtainable in this way from a scheme is limited by the alternating sum of its coefficients, that this sum is at most $\gd$ for phase rounding with any contractive preprocessing, and we construct a pair of rounding maps of two complex Gaussian coordinates for which it exceeds $\gd$. The whole proof, including its finite computations, is formalized in Lean~4.
+As in all upper bounds since Grothendieck~\cite{Gro53,Kai73,Rie74,Pis78,Kri79,Haa87,BMMN11,HJM26}, we convert inner products into Gaussian correlation series; rather than inverting a single series~\cite{Gro53,Kri79,Haa87}, we mix six rounding schemes so that $\sum_{k\ge0} H_k \zeta |\zeta|^{2k}$ is nearly linear, giving $\KGC \le 1/D(H)$ with net slope $D(H) := H_0 - \sum_{k\ge1} |H_k|$. Going below $1/\gd$ thus requires $D(H) > \gd$. Every scheme satisfies $D(h) \le W(h) := \sum_{k\ge0} (-1)^k h_k$, and $W(h) \le \gd$ for one-coordinate phase rounding with any contractive preprocessing; we construct a reflected pair of two-coordinate rounding maps with $W > \gd$ and mix it with four companion channels to reach $D(H) > \gd$. The whole proof, including its finite computations, is formalized in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -89,17 +87,31 @@ so that $\KGC$ is strictly below Haagerup's value; in particular $\KGC\ne1/\gd$.
 \subsection{Grothendieck's inequality}
 Let $\mathbb{F}\in\{\R,\C\}$. For a matrix $A=(A_{rs})\in\mathbb{F}^{m\times n}$ put
 \begin{equation}\label{eq:CV-def}
-  C(A) \;:=\; \sup_{|\epsilon_r| \le 1,\ |\epsilon'_s| \le 1}\ \Bigl|\sum_{r=1}^m \sum_{s=1}^n A_{rs}\, \overline{\epsilon_r}\, \epsilon'_s\Bigr|,
+  C(A) \;:=\; \sup_{|\epsilon_r| \le 1,\ |\delta_s| \le 1}\ \Bigl|\sum_{r=1}^m \sum_{s=1}^n A_{rs}\, \overline{\epsilon_r}\, \delta_s\Bigr|,
   \qquad
   V(A) \;:=\; \sup_{\|u_r\| \le 1,\ \|v_s\| \le 1}\ \Bigl| \sum_{r=1}^m \sum_{s=1}^n A_{rs}\, \langle u_r, v_s \rangle \Bigr|,
 \end{equation}
-where the first supremum is over scalars $\epsilon_r,\epsilon'_s\in\mathbb{F}$ and the second over vectors $u_r,v_s$ in a Hilbert space over $\mathbb{F}$ of arbitrary dimension. Grothendieck's inequality~\cite{Gro53} asserts that there is a constant $K<\infty$, independent of $m$, $n$ and $A$, such that
+where the first supremum is over scalars $\epsilon_r,\delta_s\in\mathbb{F}$ and the second over vectors $u_r,v_s$ in a Hilbert space over $\mathbb{F}$ of arbitrary dimension. Grothendieck's inequality~\cite{Gro53} asserts that for each field $\mathbb{F}\in\{\R,\C\}$ there is a constant $K=K(\mathbb{F})<\infty$, depending only on $\mathbb{F}$ and independent of $m$, $n$ and $A$, such that
 \begin{equation}\label{eq:groth-def}
-  V(A) \;\le\; K\, C(A)\qquad\text{for every matrix } A ,
+  V(A) \;\le\; K\, C(A)\qquad\text{for every } A\in\mathbb{F}^{m\times n} ,
 \end{equation}
-and the Grothendieck constant $K_G^{\mathbb{F}}$ is the least such $K$; see Pisier's survey~\cite{Pis12}. Both suprema in~\eqref{eq:CV-def} are suprema of convex functions of each variable separately, so they are unchanged if one restricts to $|\epsilon_r|=|\epsilon'_s|=1$ and $\|u_r\|=\|v_s\|=1$; and since only the span of the vectors matters, the Hilbert space may be taken to be $\C^N$ (respectively $\R^N$) with $N$ arbitrary.
+and the Grothendieck constant $K_G^{\mathbb{F}}$ is the least such $K$ (with $\KGC<\KGR$); see Pisier's survey~\cite{Pis12}. Both suprema in~\eqref{eq:CV-def} are suprema of convex functions of each variable separately, so they are unchanged if one restricts to $|\epsilon_r|=|\delta_s|=1$ and $\|u_r\|=\|v_s\|=1$. For $\mathbb{F}=\C$, the history of upper bounds is as follows:
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Year & Reference & Upper bound \\
+\midrule
+1953 & Grothendieck~\cite{Gro53} & $\KGC < \infty$ \\
+1973 & Kaijser~\cite{Kai73} & $\KGC < 1.607$ \\
+1978 & Pisier~\cite{Pis78} & $\KGC \le e^{1-\gamma} = 1.5262\ldots$ \\
+1987 & Haagerup~\cite{Haa87} & $\KGC \le 1/\gamma_H = 1.40490913\ldots$ \\
+Sep 2026 & Heilman, Jones, Malavolta~\cite{HJM26} & $\KGC < 1.404898554746$ \\
+Nov 2026 & \textbf{this paper (Theorem~\ref{thm:main})} & $\mathbf{\KGC \le 1.40456 < 1/\gd = 1.40457593\ldots}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
 
-Over $\R$, Krivine proved $\KGR \le \pi / (2\ln(1 + \sqrt{2})) = 1.78221\ldots$ and conjectured equality; the bound was announced in 1977~\cite{Kri77}, and the proofs appeared in 1979~\cite{Kri79}. Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} proved that the inequality is strict, using a rounding of two Gaussian coordinates in place of Krivine's rounding of one.
+Over $\R$, Krivine proved $\KGR \le \pi / (2\ln(1 + \sqrt{2})) = 1.78221\ldots$ and conjectured equality~\cite{Kri77,Kri79}. Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} proved that the inequality is strict, using a rounding of two Gaussian coordinates in place of Krivine's rounding of one; inspired by their passage from one coordinate to two, we do the exact counterpart here in the complex case, replacing one-coordinate phase rounding by rounding maps of two complex Gaussian coordinates.
 
 \subsection{Haagerup's bound and Haagerup's value}
 In the complex case, after the bounds of Kaijser~\cite{Kai73} and Pisier~\cite{Pis78}, the latter being $\KGC \le e^{1-\gamma} = 1.5262\ldots$ with $\gamma$ Euler's constant, Haagerup~\cite{Haa87} adapted Krivine's method to complex Gaussian phase rounding. Write $\ph(z) := z/|z|$ for $z \ne 0$ and $\ph(0) := 0$. If $(X, Y)$ is a Gaussian pair with correlation $t \in [-1,1]$, that is, a pair of standard complex Gaussian variables with $\E[\overline{X} Y] = t$ in the sense of Definition~\ref{def:pair}, then
@@ -110,11 +122,11 @@ In the complex case, after the bounds of Kaijser~\cite{Kai73} and Pisier~\cite{P
   \qquad
   r_k \;:=\; \frac{\pi}{4(k+1)}\binom{2k}{k}^{\!2} 16^{-k} ,
 \end{equation}
-so that $r_0 = \frac{\pi}{4}$ and $r_{k+1}/r_k = \frac{(2k+1)^2}{4(k+1)(k+2)}$. Writing $\varphi^{-1}(u) = \sum_{k\ge0} b_k u^{2k+1}$, Haagerup's bound is determined by the solution $\gamma_H\in(0,1)$ of $\sum_{k\ge0} |b_k| \gamma_H^{2k+1}=1$: he proves
+where ${}_2F_1(a,b;c;z) = \sum_{k=0}^\infty \frac{(a)_k(b)_k}{(c)_k\,k!}\,z^k$ is the Gauss hypergeometric function, so that $r_0 = \frac{\pi}{4}$ and $r_{k+1}/r_k = \frac{(2k+1)^2}{4(k+1)(k+2)}$. Writing $\varphi^{-1}(u) = \sum_{k\ge0} b_k u^{2k+1}$, Haagerup's bound is determined by the solution $\gamma_H\in(0,1)$ of $\sum_{k\ge0} |b_k| \gamma_H^{2k+1}=1$: he proves
 \[
   \KGC \;\le\; \frac{1}{\gamma_H} \;=\; 1.4049091327\ldots \qquad (\gamma_H = 0.7117898066\ldots).
 \]
-The series converges absolutely on the closed unit disk, and its value at the imaginary unit gives Haagerup's integral
+The series~\eqref{eq:phi-haagerup} converges absolutely on the closed unit disk, and its value at the imaginary unit gives Haagerup's integral
 \begin{equation}\label{eq:gd-def}
   \begin{gathered}
   \gd \;:=\; |\varphi(\ii)| \;=\; \sum_{k=0}^\infty (-1)^k r_k
@@ -123,16 +135,13 @@ The series converges absolutely on the closed unit disk, and its value at the im
   \frac{1}{\gd} \;=\; 1.4045759346637420\ldots
   \end{gathered}
 \end{equation}
-Haagerup~\cite[p.~202]{Haa87} remarked that the bound $1/\gamma_H$ is probably not sharp and called $1/\gd$ ``a perhaps more plausible candidate'' for $\KGC$. We call $1/\gd$ \emph{Haagerup's value}. Pisier's survey~\cite[Section~4]{Pis12} records the inequality $\KGC\le1/\gd$ as a conjecture.
+Haagerup~\cite[p.~202]{Haa87} remarked that the bound $1/\gamma_H$ is probably not sharp and called $1/\gd$ ``a perhaps more plausible candidate'' for $\KGC$; as noted by K\"onig~\cite[p.~183]{Kon90}, this is motivated by the fact that Krivine's real bound $\pi/(2\ln(1+\sqrt{2}))$ equals $|\varphi_{\R}(\ii)|^{-1}$ for the real sign-correlation function $\varphi_{\R}(t) = \frac{2}{\pi}\arcsin t$. We call $1/\gd$ \emph{Haagerup's value}. Pisier's survey~\cite[Section~4]{Pis12} records the inequality $\KGC\le1/\gd$ as a conjecture.
 
-Haagerup's bound was first improved by Heilman, Jones, and Malavolta~\cite{HJM26}, who proved
+Haagerup's upper bound was first improved by Heilman, Jones, and Malavolta~\cite{HJM26}, who proved
 \[
-  1.4 \;<\; \KGC \;<\; 1.404898554746 \;<\; \frac{1}{\gamma_H} - 10^{-5}.
+  \KGC \;<\; 1.404898554746 \;<\; \frac{1}{\gamma_H} - 10^{-5}
 \]
-Their upper bound mixes six correlation kernels: five preprocessed phase kernels and a sixth kernel built from perturbed phase functions, related to the rounding of Naor, Regev, and Vidick for the noncommutative inequality~\cite{NRV14}. Their lower bound improves on Davie's $1.33807$~\cite{Dav84} and on the bound $1.35584$ of Guo, Fang, and Lu~\cite{GFL26}. They list the equality $\KGC = 1/\gd$ as a remaining conjecture~\cite[Section~1.1]{HJM26}.
-
-\subsection{The result}
-In this paper we prove that $\KGC$ is strictly below Haagerup's value: the inequality $\KGC\le1/\gd$ holds and is strict, so that $\KGC\ne1/\gd$.
+by mixing six correlation kernels: five preprocessed phase kernels and a sixth kernel built from perturbed phase functions, related to the rounding of Naor, Regev, and Vidick for the noncommutative inequality~\cite{NRV14}. They list the equality $\KGC = 1/\gd$ as a remaining conjecture~\cite[Section~1.1]{HJM26}.
 
 \begin{theorem}\label{thm:main}
 The complex Grothendieck constant satisfies
@@ -143,43 +152,66 @@ The complex Grothendieck constant satisfies
 In particular, $\KGC$ is strictly below Haagerup's value $1/\gd$.
 \end{theorem}
 
-The decimal expansions of $\gd$ and $1/\gd$ in~\eqref{eq:gd-def}, and those of $\gamma_H$ and $1/\gamma_H$ above, are numerical evaluations, given for orientation; the bounds of~\cite{HJM26} are quoted as stated there. The proof of Theorem~\ref{thm:main} uses only the rational enclosure $0.711958633<\gd<0.711958683$ of Lemma~\ref{lem:gd-upper}, which gives $1.4045758<1/\gd<1.4045760$.
+The certificate constructed below proves the slightly smaller rational bound $\KGC\le 1.4045574031\ldots$ (Theorem~\ref{thm:cert}), which we round to five decimals since the rational enclosure $0.711958633<\gd<0.711958683$ of Lemma~\ref{lem:gd-upper} ($1/\gd>1.4045758$) already gives the strict comparison with $1/\gd$.
 
-Together with the lower bound of~\cite{HJM26}, Theorem~\ref{thm:main} gives $1.4 < \KGC \le 1.40456$. The certificate constructed below proves the slightly smaller rational bound $\KGC\le 1.4045574031\ldots$ (Theorem~\ref{thm:cert}); we state the rounded value because the fifth decimal is all that the comparison with $1/\gd$ needs.
+\subsection{From matrices to a matrix-free game}\label{sec:game}
+At first sight, proving an upper bound on $\KGC$ is an unwieldy extremal problem over matrices: one must bound $V(A)/C(A)$ uniformly over all matrix sizes $m,n$, all complex entries $A_{rs}$, and all unit vectors $u_r,v_s$ in arbitrary dimension. In practice, however, modern upper-bound constructions never touch a matrix. A two-step reduction translates~\eqref{eq:groth-def} into a concrete, matrix-free game on power-series coefficients.
 
-\subsection{Overview of the proof}\label{sec:overview}
-A Gaussian rounding scheme turns unit vectors $u_r,v_s$ with inner products $\zeta_{rs}=\langle u_r,v_s\rangle$ into random scalars $Z_r,Z'_s$ of modulus at most one whose correlations are a fixed function of $\zeta_{rs}$,
+\emph{Step~1: Oblivious rounding and harmonic distortion.} Given unit vectors $u_r,v_s$ with inner products $\zeta_{rs}=\langle u_r,v_s\rangle\in\overline{\D}$, a Gaussian rounding scheme draws shared Gaussian randomness and converts each vector $u_r$ into a random scalar $Z_r\in\overline{\D}$ and each $v_s$ into $Z'_s\in\overline{\D}$, without inspecting $A$. Because $|Z_r|\le 1$ and $|Z'_s|\le 1$ pointwise, every realization of the randomness obeys $|\sum_{r,s} A_{rs}\overline{Z_r}Z'_s|\le C(A)$, and averaging gives
 \[
-  \E\bigl[\overline{Z_r}\,Z'_s\bigr] \;=\; \sum_{k\ge0} h_k\,\zeta_{rs}\,|\zeta_{rs}|^{2k},\qquad h_k\in\R .
+  \Bigl|\sum_{r=1}^m\sum_{s=1}^n A_{rs}\,\E\bigl[\overline{Z_r}\,Z'_s\bigr]\Bigr| \;\le\; C(A).
 \]
-We call such a scheme a \emph{channel} and $(h_k)_{k\ge0}$ its series. Averaging over the randomness shows that the bilinear form of $A$ evaluated on the right-hand side is at most $C(A)$ in modulus. The proof rests on three ideas.
-
-\emph{Direct transfer.} Each monomial $\zeta|\zeta|^{2k}$ is itself the inner product of unit vectors (tensor powers of the original ones). Hence the terms with $k\ge1$ can be moved to the other side at the cost of $|h_k|\,V(A)$ each, and one obtains $\KGC\le 1/D(h)$ with the \emph{slope}
+When the rounding respects unitary geometry and global phase ($G(cz)=c\,G(z)$ for $|c|=1$, or \emph{charge one}), the correlation depends only on $\zeta_{rs}$ and expands as an odd radial power series
 \[
-  D(h) \;:=\; h_0-\sum_{k\ge1}|h_k|
+  \E\bigl[\overline{Z_r}\,Z'_s\bigr] \;=\; \sum_{k=0}^\infty h_k\,\zeta_{rs}\,|\zeta_{rs}|^{2k},\qquad h_k\in\R .
 \]
-whenever $D(h)>0$ (Lemma~\ref{lem:transfer}). No inversion of power series is needed, and the set of admissible series is convex, so channels may be mixed.
+We call such a rounding procedure a \emph{channel} and $h=(h_k)_{k\ge0}$ its \emph{channel series}. One may picture a channel as a nonlinear signal transducer: fed the pure inner-product signal $\zeta$, it emits a fundamental linear component $h_0\zeta$ accompanied by odd-degree harmonic echoes $h_1\zeta|\zeta|^2,\,h_2\zeta|\zeta|^4,\,\dots$ forced by clipping vectors into the unit disk. If a channel had no echoes ($h_k=0$ for $k\ge1$) and $h_0>0$, we would immediately read off $h_0 V(A)\le C(A)$, hence $\KGC\le 1/h_0$.
 
-\emph{The alternating ceiling.} For every series, $D(h)\le W(h):=\sum_{k\ge0}(-1)^kh_k$, and $W$ is linear in $h$ (Proposition~\ref{prop:nogo}). For phase rounding preceded by any contractive polynomial preprocessing of the inner products, $W\le\gd$ (Proposition~\ref{prop:phase-ceiling}). Therefore no mixture of such channels can give a slope above $\gd$, that is, a bound below Haagerup's value: a channel with $W>\gd$ is necessary.
+\emph{Step~2: Absorbing echoes via tensor powers.} How does one pass from the distorted correlation series back to the pure bilinear form $\sum_{r,s}A_{rs}\zeta_{rs}$? The classical proofs of Grothendieck~\cite{Gro53}, Krivine~\cite{Kri77,Kri79}, and Haagerup~\cite{Haa87} (and~\cite{BMMN11} in $\R^2$) inverted the correlation function $\Phi(\zeta)$ algebraically, writing $\zeta=\Phi^{-1}(\Phi(\zeta))$ and bounding the $\ell^1$ norm of the Taylor series of $\Phi^{-1}$---a delicate analytic problem even for a single explicit function. An alternative, already implicit in the truncated-Gaussian bounds of~\cite{Kai73,Rie74,Pis78} and central to recent multi-channel bounds~\cite{LSX26,SLX26,HJM26,HJM26b}, avoids inversion altogether: shape the forward correlation series so that it is \emph{already} nearly linear, and fold the residual echoes directly back into $V(A)$.
 
-\emph{A reflected pair of two-coordinate maps.} We construct a rounding map $\ftig$ of two complex Gaussian coordinates and pair it with its reflection $\gtig(z_1,z_2)=\ftig(-z_1,z_2)$. In the resulting channel the Hermite components of odd degree in the first coordinate enter the alternating sum with the opposite sign, and $W=0.712901\ldots>\gd$ (Section~\ref{sec:tiger}).
+Why can $V(A)$ absorb every echo $\zeta|\zeta|^{2k}$? Because for any unit vector $x\in\C^N$, the tensor product $\Psi_k(x):=x^{\otimes(k+1)}\otimes\overline{x}^{\,\otimes k}\in\C^{N^{2k+1}}$ is again a unit vector, with inner products $\langle\Psi_k(u_r),\Psi_k(v_s)\rangle=\zeta_{rs}^{k+1}\overline{\zeta_{rs}}^{\,k}=\zeta_{rs}|\zeta_{rs}|^{2k}$. Thus for every $k\ge1$ the $k$-th echo sum $\sum_{r,s}A_{rs}\zeta_{rs}|\zeta_{rs}|^{2k}$ is simply $A$ evaluated on another valid tuple of unit vectors, so its modulus never exceeds $V(A)$. Moving all $k\ge1$ echoes across the inequality by the triangle inequality costs $|h_k|\,V(A)$ at degree $2k+1$ and yields $(h_0-\sum_{k\ge1}|h_k|)V(A)\le C(A)$. Every trace of $A$, $m$, $n$, and $u_r,v_s$ disappears, leaving a self-contained \emph{harmonic-sculpting game}:
+\begin{itemize}
+  \item \emph{The scoreboard.} A realizable sequence $h=(h_k)_{k\ge0}$ is scored by its \emph{net linear slope}
+  \[
+    D(h) \;:=\; h_0 - \sum_{k=1}^\infty |h_k|
+  \]
+  (fundamental linear signal minus an $\ell^1$ harmonic-distortion tax). Whenever $D(h)>0$, Lemma~\ref{lem:transfer} gives $\KGC\le 1/D(h)$. Pushing the upper bound on $\KGC$ below $1/\gd$ is therefore \emph{equivalent} to building a realizable sequence with score $D(h)>\gd=0.71195865\ldots$
+  \item \emph{Move~1: Choosing a rounding map.} Pick a charge-one measurable map $G:\C^2\to\overline{\D}$. Expanding $G$ in the orthonormal complex Hermite basis (Section~\ref{sec:hermite}) endows it with non-negative bidegree energies $E_G(d_1,d_2)\ge0$ ($d_1+d_2$ odd) summing to $\|G\|_{L^2}^2\le 1$; the pointwise constraint $|G(z)|\le 1$ prevents concentrating all energy in the linear modes $d_1+d_2=1$.
+  \item \emph{Move~2: Polynomial pre-filtering.} Apply real polynomials $P,Q$ with $\lone{P}\le1$, $\lone{Q}\le1$ to the inner products via direct sums of tensor powers (Lemma~\ref{lem:lift}), replacing the input correlation $\zeta$ by $(\zeta P(|\zeta|^2),\,\zeta Q(|\zeta|^2))$. By Mehler's formula (Proposition~\ref{prop:channel}), each energy $E_G(d_1,d_2)$ then contributes the polynomial packet $E_G(d_1,d_2)\,X^{(d_1+d_2-1)/2}P(X)^{d_1}Q(X)^{d_2}$ to $\sum_{k\ge0}h_k X^k$, shifting degrees and flipping signs wherever $P$ or $Q$ has negative coefficients.
+  \item \emph{Move~3: Mixing a team of channels.} Flip a shared random coin to pick one channel $(G_p,P_p,Q_p)$ with probability $w_p$ ($\sum_p w_p=1$) and apply it to all vectors simultaneously. The combined sequence is the convex combination $H=\sum_p w_p h^{(p)}$. Crucially, signed harmonics add \emph{before} the absolute value $|H_k|$ is taken: opposite-sign echoes in different channels cancel each other like noise-cancelling waveforms, and for a fixed pool of channels, maximizing $D(\sum_p w_p h^{(p)})$ over the weights $w_p$ is a linear program.
+\end{itemize}
 
-The reflected channels have a large slope deficit $W-D$ of their own. They are therefore mixed, with total weight about $5.65\%$, with four further channels whose higher coefficients nearly cancel theirs: three channels built from a second two-coordinate map $\fsm$ (a cell map smoothed by a Gaussian average) and one phase channel. The mixture has $H_0=0.711974\ldots$ and $\sum_{k\ge1}|H_k|<6.21\times10^{-6}$, which gives the slope $0.711968\ldots>\gd$.
+\subsection{Winning the game: the alternating ceiling and the six-channel mixture}\label{sec:overview}
+Once the rules above are in view, a natural first attempt is to take one-coordinate phase rounding $G(z_1)=\ph(z_1)$ and mix many polynomial pre-filters $P_p$ to cancel all echoes $k\ge1$. Our first observation is an obstruction showing why that attempt can \emph{never} cross $\gd$.
 
-The verification of the last statement has a finite part and an analytic part. The coefficients $H_k$ with $k\le250$ are finite expressions in Hermite coefficients of the rounding maps, which are integrals of Laguerre functions over the cells on which the maps are trigonometric polynomials; they are enclosed in interval arithmetic (Section~\ref{sec:head}). The tails $\sum_{k>250}|h_k|$ of the six channels are bounded by extending the correlation function of each channel holomorphically to a disk of radius greater than one, bounding it on a circle by an explicit Gaussian integral, and applying Parseval's identity and the Cauchy--Schwarz inequality (Section~\ref{sec:tails}).
+\emph{The alternating ceiling.} Notice that $D(h)=\inf_{\varepsilon_k\in[-1,1]}\bigl(h_0+\sum_{k\ge1}\varepsilon_k h_k\bigr)$. Any fixed choice of signs $\varepsilon_k\in[-1,1]$ defines a linear functional bounding $D(h)$ from above---and because a linear upper bound is preserved under convex combinations, Move~3 cannot bypass it. Evaluating against the alternating signs $\varepsilon_k=(-1)^k$ gives the \emph{alternating sum}
+\[
+  W(h) \;:=\; \sum_{k=0}^\infty (-1)^k h_k \;\ge\; D(h)
+\]
+(Proposition~\ref{prop:nogo}), which formally evaluates $\sum_{k\ge0}h_k X^k$ at $X=-1$. For one-coordinate phase rounding preceded by \emph{any} contractive polynomial $\lone{P}\le1$, setting $X=-1$ in~\eqref{eq:phase-series} collapses the sum to $\sum_{m\ge0}(-1)^m r_m P(-1)^{2m+1}=-\ii\,\varphi(\ii P(-1))$, which is bounded in modulus by $|\varphi(\ii)|=\gd$ because $|P(-1)|\le\lone{P}\le1$ (Proposition~\ref{prop:phase-ceiling}). Thus $1/\gd$ is the exact alternating barrier of preprocessed one-coordinate phase rounding: to reach $D(H)>\gd$, the mixture \emph{must} include at least one channel with $W>\gd$.
+
+\emph{Breaking the ceiling with a reflected two-coordinate pair.} Why do two complex Gaussian coordinates allow $W>\gd$? For a two-coordinate channel $(G,P,Q)$ with $P(-1)=\epsilon_1$ and $Q(-1)=\epsilon_2$ in $\{\pm1\}$, evaluating~\eqref{eq:bivar-kernel} at $X=-1$ gives
+\[
+  W(h) \;=\; \sum_{d_1+d_2=2n+1} (-1)^n\,\epsilon_1^{d_1}\epsilon_2^{d_2}\,E_G(d_1,d_2).
+\]
+Whenever $\epsilon_1=\epsilon_2=1$, every cubic Hermite mode ($n=1$, $d_1+d_2=3$) enters $W(h)$ with a minus sign $(-1)^1=-1$. If instead we choose \emph{antisymmetric} preprocessing $(P,Q)=(-R,R)$ with $R(-1)=1$---which probabilistically means rounding $u_r$ with the reflected map $\gtig(z_1,z_2):=\ftig(-z_1,z_2)$ and $v_s$ with $\ftig(z_1,z_2)$---the sign becomes $(-1)^{n+d_1}$: every Hermite component of odd degree $d_1$ in the first coordinate flips sign (Remark~\ref{rem:signs}). Cubic modes such as $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ now \emph{boost} $W(h)$ instead of penalizing it, while the linear weight is placed on $z_2$ where $d_1=0$. Optimizing a cell map $\ftig$ on $\C^2$ achieves $W=0.712901\ldots>\gd$, clearing $\gd$ by $9.43\times10^{-4}$ (Section~\ref{sec:tiger}, Figure~\ref{fig:tiger-mu}).
+
+\emph{Division of labor across six channels.} On its own, the reflected pair $(\ftig,\gtig)$ has high ceiling $W$ but heavy nonlinear echoes ($1/D\approx 1.664$ without mixing). In our six-channel certificate (Table~\ref{tab:cert}) the two reflected channels ($p=3,4$) therefore act as ``ceiling specialists'' carrying only about $5.65\%$ of the total weight---enough to lift the mixture's ceiling $W(H)$ safely above $\gd$---while the remaining $94.35\%$ goes to four ``echo-cancelling'' channels: three built from a Gaussian-smoothed two-coordinate cell map $\fsm$ ($p=0,1,5$) and one preprocessed phase channel ($p=2$). Across the mixture, signed cancellation drives the total distortion down to $\sum_{k\ge1}|H_k|<6.21\times10^{-6}$ around $H_0=0.71197425\ldots$, giving $D(H)\ge 0.71196805\ldots>\gd$.
+
+Certifying $D(H)$ splits into a finite head and an analytic tail. The head coefficients $H_k$ for $k\le250$ reduce to finite polynomial expressions in the Hermite overlaps and energies of the cell maps, which factor into one-dimensional Laguerre integrals over polar cells and are enclosed in exact interval and fixed-point arithmetic (Section~\ref{sec:head}). The tails $\sum_{k>250}|h_k^{(p)}|$ are bounded by continuing each channel's odd correlation series holomorphically past the unit disk via an explicit $2\times2$ complex-covariance Gaussian integral, bounding its $L^2$ mean on a circle $|t|=\varrho_p>1$ by a weighted Schur test, and applying Parseval's identity and Cauchy--Schwarz (Section~\ref{sec:tails}).
+
+Notice how modular this game is: any new charge-one map $G$ with larger alternating sum $W$ (in $\C^2$ or $\C^d$), any richer family of bivariate pre-filters $(P_p,Q_p)$ whose correlations remain contractive on a circle $|t|=\varrho_p>1$, or any tighter echo-cancelling pool plugs directly into the same transfer inequality $\KGC\le 1/D(H)$.
 
 \subsection{Relation to earlier work}\label{sec:prior}
-\textbf{The real case.} Krivine's bound stood for over thirty years as the conjectured value of $\KGR$. Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} showed that it is not sharp by replacing the one-dimensional sign rounding with a rounding of two Gaussian coordinates. Naor and Regev~\cite{NR14} showed that rounding schemes of Krivine type approximate $\KGR$ arbitrarily well. Explicit improvements followed only recently: Heilman~\cite{Hei26} showed that projecting onto a random plane and thresholding a Hermite polynomial of degree five suffices, as conjectured in~\cite{BMMN11}, and Li et~al.~\cite{LSX26} and Saha et~al.~\cite{SLX26} obtained quantitative gains below Krivine's bound; on the other side, Heilman~\cite{Hei26b}, Jones and Malavolta~\cite{JM26}, and Saha et~al.~\cite{SLX26} improved the Davie--Reeds lower bound, and Heilman, Jones, and Malavolta~\cite{HJM26b} determined the second decimal, $1.773\le\KGR\le1.7799$. The present paper is the complex counterpart of the first of these steps: Haagerup's value $1/\gd$ is the candidate value that comes from one-coordinate phase rounding, as Krivine's bound comes from one-coordinate sign rounding, and we go below it with a rounding of two complex Gaussian coordinates.
+\textbf{The real case.} After Grothendieck's $\KGR\le\sinh(\pi/2)=2.301\ldots$~\cite{Gro53} and Rietz's Gaussian bound $2.261$~\cite{Rie74}, Krivine's bound $\pi/(2\ln(1+\sqrt2))$ stood for over thirty years as the conjectured value of $\KGR$. Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} showed that it is not sharp via two-coordinate Gaussian rounding, and Naor and Regev~\cite{NR14} showed that Krivine-type schemes approximate $\KGR$ arbitrarily well. Explicit numerical improvements followed very recently: Heilman~\cite{Hei26} showed that thresholding a degree-five Hermite polynomial in $\R^2$ suffices, as conjectured in~\cite{BMMN11}, and Li et~al.~\cite{LSX26} and Saha et~al.~\cite{SLX26} obtained quantitative upper bounds below Krivine's constant; together with lower bounds improving on Davie--Reeds~\cite{Hei26b,JM26,SLX26}, Heilman, Jones, and Malavolta~\cite{HJM26b} determined the second decimal, $1.773\le\KGR\le1.7799$. Our Theorem~\ref{thm:main} is the complex counterpart of passing strictly below Krivine's constant: $1/\gd$ is the one-coordinate phase-rounding ceiling, just as Krivine's bound is the one-coordinate sign-rounding value, and two complex Gaussian coordinates break it. (On the complex lower-bound side, Davie's $1.33807$~\cite{Dav84} was recently improved in~\cite{GFL26,HJM26} and further in~\cite{Gal26}; lower bounds play no role in this paper.)
 
-\textbf{The complex case.} Our proof owes three ideas to Heilman, Jones, and Malavolta~\cite{HJM26}.
+\textbf{The complex case.} Our proof builds on three ingredients from Heilman, Jones, and Malavolta~\cite{HJM26}:
 \begin{enumerate}
-  \item \emph{Mixtures of kernels.} As in the real case~\cite{BMMN11,NR14,LSX26,SLX26}, they choose one of several rounding procedures at random, so that the correlation kernel of the scheme is a convex combination of kernels and the nonlinear parts of different kernels can cancel. Our certificate is such a mixture, of six channels.
-  \item \emph{The slope of a nearly linear kernel.} If a realizable kernel is $a\,\zeta$ plus a remainder whose coefficients have absolute sum $\delta<a$, they obtain $\KGC\le 1/(a-\delta)$ by composing with an inverse germ~\cite[Lemma~3.6]{HJM26}. Lemma~\ref{lem:transfer} below gives the same slope $a-\delta$ by a direct tensor-power argument, without inversion.
-  \item \emph{Rounding maps other than the phase.} Their sixth kernel applies unimodular functions that are not the phase map, expanded in the Laguerre basis $z\,L_k^{(1)}(|z|^2)/\sqrt{k+1}$ of the charge-one subspace. Our channels use this basis in two complex variables (Section~\ref{sec:construction}).
+  \item \emph{Mixtures of kernels.} As in the real case~\cite{BMMN11,NR14,LSX26,SLX26}, choosing one of several rounding schemes at random makes the correlation series a convex combination and lets nonlinear terms cancel across channels.
+  \item \emph{The slope of a nearly linear kernel.} When a realizable kernel equals $a\,\zeta$ plus a remainder of $\ell^1$ coefficient norm $\delta<a$, they obtain $\KGC\le 1/(a-\delta)$ via composition with an inverse germ~\cite[Lemma~3.6]{HJM26}; Lemma~\ref{lem:transfer} obtains the same net slope $a-\delta$ directly by tensor powers, with no inversion.
+  \item \emph{Non-phase rounding maps in the Laguerre basis.} Their sixth kernel perturbs the phase map in the one-variable charge-one basis $z\,L_k^{(1)}(|z|^2)/\sqrt{k+1}$, which we extend here to product Hermite--Laguerre expansions on $\C^2$ (Section~\ref{sec:construction}).
 \end{enumerate}
-Their method and ours also share the form of the verification: interval arithmetic for finitely many coefficients and an analytic bound for the tail.
-
-What is new here is the following. First, Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling} identify an obstruction: the slope certified by any kernel is at most its alternating coefficient sum $W$, and every phase kernel with a contractive polynomial preprocessor has $W\le\gd$. So no mixture of such kernels can certify a slope above $\gd$ by Lemma~\ref{lem:transfer}, however its weights and preprocessors are chosen. Second, we construct a rounding map of two complex Gaussian coordinates whose pairing with its reflection in the first coordinate has $W=0.712901\ldots>\gd$. Third, the rounding maps are piecewise trigonometric polynomials on a grid of cells, with values in the closed unit disk rather than on the unit circle (a convenience: by Proposition~\ref{prop:unimodular} unimodular maps of the same two coordinates give the same bounds); their boundedness is certified by sums of squares, and their coefficients are enclosed in exact arithmetic. Fourth, every step of the proof of Theorem~\ref{thm:main}, including the finite computations, is checked in Lean.
+Both works also share the head-plus-tail verification architecture. What is new here is: first, the alternating-sum obstruction (Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}) explaining why preprocessed one-coordinate phase channels are capped at $\gd$; second, the reflected two-coordinate construction $(\ftig,\gtig)$ achieving $W=0.712901\ldots>\gd$; third, unit-disk piecewise trigonometric cell maps certified by exact integer Fej\'er--Riesz sums of squares (with Proposition~\ref{prop:unimodular} showing unimodular maps achieve the same bounds); and fourth, complete formalization of the theorem and all eight finite computations in Lean~4.
 
 \subsection{Formal verification}
 The proof below is complete as a mathematical text up to eight finite computations, which are stated precisely in Section~\ref{sec:computations} and whose methods are justified in Appendix~\ref{app:comp}. The ancillary files of this paper contain a Lean~4 package, described in Appendix~\ref{app:lean}, which proves Theorem~\ref{thm:main} without hypotheses; it contains the formal counterparts of all statements of Sections~\ref{sec:prelim}--\ref{sec:proof} that are used in the proof of Theorem~\ref{thm:main}, and it carries out the eight computations. Three of the computations (Computations~\ref{comp:sos}--\ref{comp:energies}, four Boolean facts in all) are evaluated by Lean's compiled evaluator (\texttt{native\_decide}) and the other five inside Lean's kernel. The package is self-contained and fixed with this paper; it was extracted from the larger development~\cite{Gal26}, which continues to evolve and on which nothing here depends. This work was carried out with substantial assistance from AI systems, which is the reason why the whole proof was formalized; see the section ``Use of AI tools'' at the end of the paper.
@@ -204,7 +236,7 @@ Inner products are conjugate-linear in the first argument and linear in the seco
 \[
   \lone{P} \;:=\; \sum_j |\varpi_j| .
 \]
-This norm is submultiplicative, $\lone{PQ}\le\lone{P}\lone{Q}$, and $|P(x)|\le\lone{P}$ for $x\in[-1,1]$. By~\eqref{eq:CV-def} and the remark following~\eqref{eq:groth-def}, $\KGC$ is the least constant $K$ with $V(A)\le K\,C(A)$ for all complex matrices $A$, where $V(A)$ is the supremum over all $N\ge1$ and all unit vectors $u_r,v_s\in\C^N$.
+This norm is submultiplicative, $\lone{PQ}\le\lone{P}\lone{Q}$, and $|P(x)|\le\lone{P}$ for $x\in[-1,1]$. Since any finite family of vectors in a complex Hilbert space spans a subspace isometric to some $\C^N$, $V(A)$ in~\eqref{eq:CV-def} is the supremum over all $N\ge1$ and all unit vectors $u_r,v_s\in\C^N$, and $\KGC$ is the least constant $K$ with $V(A)\le K\,C(A)$ for all complex matrices $A$.
 
 \subsection{Complex Gaussian variables}
 The standard complex Gaussian measure on $\C$ is $\gC(dz) = \pi^{-1} e^{-|z|^2}\,dA(z)$, where $dA$ is Lebesgue measure; a random variable with law $\gC$ is called a \emph{standard complex Gaussian}. If $x_1,x_2$ are independent real standard Gaussians, then $(x_1+\ii x_2)/\sqrt2$ has law $\gC$. In polar coordinates $z=\sqrt{s}\,e^{\ii\theta}$,
@@ -279,6 +311,8 @@ and $\wick{z^{\mathbf{a}}}:=\wick{z_1^{a_1}\bar z_1^{\,b_1}}\,\wick{z_2^{a_2}\ba
   \widehat{G}(\mathbf{a}) \;:=\; \langle \mathcal{H}_{\mathbf{a}},G\rangle_{L^2(\gCC)} \;=\; \int_{\C^2}\overline{\mathcal{H}_{\mathbf{a}}}\;G\;d\gCC .
 \]
 
+The symmetry that makes a Gaussian correlation expand solely in odd radial powers $\zeta|\zeta|^{2k}$ is equivariance under simultaneous scalar phase rotations.
+
 \begin{definition}\label{def:charge}
 A function $G:\C^2\to\C$ has \emph{charge one} if $G(cz_1,cz_2)=c\,G(z_1,z_2)$ for all $(z_1,z_2)\in\C^2$ and all $c\in\T$.
 \end{definition}
@@ -331,6 +365,8 @@ $\Gamma_p(t)$, $t_\varrho(\sigma)$, $\Lambda_\beta(\Gamma)$, $\Om$ & correlation
 \end{center}
 
 \section{General theory}\label{sec:theory}
+
+We now formalize the matrix-free game described in Section~\ref{sec:game}. Subsection~3.1 proves the scoreboard inequality $\KGC\le1/D(h)$ (Lemma~\ref{lem:transfer}), Subsection~3.2 establishes the alternating ceiling $D(h)\le W(h)$ (Proposition~\ref{prop:nogo}), Subsection~\ref{sec:realization} realizes two-coordinate channels and polynomial pre-filters via Gaussian projections (Proposition~\ref{prop:channel}), and Subsection~\ref{sec:phase} proves the $\gd$ ceiling for one-coordinate phase channels (Proposition~\ref{prop:phase-ceiling}).
 
 \subsection{The transfer lemma}
 \begin{definition}\label{def:dominated}
@@ -522,7 +558,7 @@ Thus a mixture of channels can only reach a slope above $\gd$ if it contains a c
 \section{The construction}\label{sec:construction}
 
 \subsection{Cell maps}\label{sec:cellmaps}
-Both two-coordinate maps of the certificate are built from one family of piecewise trigonometric polynomials. Divide $[0,6)$ into the $64$ intervals $I_i := [\frac{3i}{32}, \frac{3(i+1)}{32})$, $0 \le i < 64$.
+Both two-coordinate maps of the certificate are built from one family of piecewise trigonometric polynomials in polar coordinates. Working on a polar grid serves two purposes simultaneously: on each cell, the pointwise bound $|F|\le1$ reduces to a univariate trigonometric inequality in the relative phase $\mathsf{u}=e^{\ii(\theta_1-\theta_2)}$ that can be certified in exact integer arithmetic by a sum of squares (Lemma~\ref{lem:sos}), while the two-dimensional Hermite integrals factor cleanly into one-dimensional Laguerre integrals over the radial intervals (Lemma~\ref{lem:cell-hermite}). Divide $[0,6)$ into the $64$ intervals $I_i := [\frac{3i}{32}, \frac{3(i+1)}{32})$, $0 \le i < 64$.
 
 \begin{definition}[Cell map]\label{def:cellmap}
 A \emph{cell table} is a family of integers $c^{\mathrm{re}}_{\ell,i,j}, c^{\mathrm{im}}_{\ell,i,j}$ indexed by $0 \le \ell < 36$ and $0\le i,j<64$; we write $c_{\ell,i,j}:=c^{\mathrm{re}}_{\ell,i,j} + \ii\, c^{\mathrm{im}}_{\ell,i,j}$. Its \emph{cell map} $F:\C^2\to\C$ is defined as follows: $F(z_1, z_2) := 0$ if $z_1 = 0$, $z_2 = 0$, $|z_1| \ge 6$, or $|z_2| \ge 6$; otherwise, if $(|z_1|, |z_2|) \in I_i \times I_j$,
@@ -655,7 +691,7 @@ so that $W-\gd=9.42622\ldots\times10^{-4}$. (The tail bound $\tau_3$ of channel~
 \end{remark}
 
 \subsection{The smoothed map}\label{sec:smooth}
-The second two-coordinate map is obtained from the cell map $\Tcell$ by a rotation and a Gaussian average. Fix the rational numbers
+The second two-coordinate map is obtained from the cell map $\Tcell$ by a coordinate rotation and a Gaussian average in the second coordinate. The reason for this smoothing lies in the interplay between the head and tail estimates: in the certificate $\fsm$ is paired with $Q(X)=-X$ so that the head coefficients $h_0,\dots,h_{250}$ depend on only finitely many energies $E_{\fsm}(d_1,d_2)$ with $d_1+3d_2\le501$ (Lemma~\ref{lem:banded}). Without smoothing, however, $Q(X)=-X$ would give second-coordinate correlation $\rho_2(t)=-t^3$, which exceeds $1$ in modulus on every circle $|t|=\varrho>1$ and would obstruct the analytic continuation of Section~\ref{sec:tails}; averaging the second coordinate with weight $s_\eta\approx0.894$ damps that covariance entry by $s_\eta^2\approx0.800$, keeping the correlation matrix strictly contractive out to $|t|=1.038$ (Lemma~\ref{lem:six-corr}). Fix the rational numbers
 \begin{equation}\label{eq:smooth-params}
   (c_\theta, s_\theta) \;:=\; \left(\frac{23187}{24245},\, \frac{7084}{24245}\right),
   \qquad
@@ -791,7 +827,7 @@ For a single channel put $D_{250}(h)=h_0-\sum_{k=1}^{250}|h_k|$. The midpoints o
 \end{remark}
 
 \subsection{Correlation matrices and Schur denominators}\label{sec:schur-def}
-To state the computations that concern the tails we need some notation; its meaning is explained in Section~\ref{sec:tails}. Let
+To state the computations that concern the tails we introduce the matrices $\Gamma_p(t)$ and the positive quantity $\Lambda_\beta(\Gamma)$ whose analytic role is proved in Section~\ref{sec:tails}: for real $t\in(0,1)$, $\Gamma_p(t)$ is the $2\times2$ cross-covariance matrix between the Gaussian inputs of channel~$p$, and along a circle $|t|=\varrho_p>1$ in the complex plane, $1/\sqrt{\Lambda_{\beta_p}(\Gamma_p(t))}$ bounds the modulus of the analytically continued correlation function via a weighted Schur test (Lemma~\ref{lem:schur}). Let
 \[
   U:=\begin{pmatrix}c_\theta&s_\theta\\-s_\theta&c_\theta\end{pmatrix},\qquad
   M:=U^{\mathsf{T}}\begin{pmatrix}1&0\\0&s_\eta\end{pmatrix}U
@@ -922,6 +958,8 @@ The maps $\ftig$ and $\Tcell$ are measurable maps into $\overline{\D}$ of charge
 \end{proof}
 
 \section{The head}\label{sec:head}
+
+For the first $251$ coefficients ($0\le k\le250$), each channel series reduces to a finite polynomial combination of enclosed overlaps or energies, and the weighted sum $H_k=\sum_{p=0}^5 w_p h_k^{(p)}$ is formed before taking absolute values so that opposite-sign harmonics cancel across the six channels.
 
 \begin{proposition}[Head formulas]\label{prop:head-formulas}
 For $0\le k\le250$ the coefficients of the six channel series are given by the following finite sums. For $p\in\{0,1,5\}$,
@@ -1546,7 +1584,7 @@ The first three give~\eqref{eq:scalar-gates} for $\pm\gamma$; the fourth implies
 The ancillary directory \path{anc/} of this paper is a self-contained Lean~4 package which depends only on Mathlib (version \texttt{v4.34.1}, pinned together with the Lean toolchain). It proves Theorem~\ref{thm:main} without hypotheses. All certificate data are Lean literals in the source tree; there are no external data files and no external verifier.
 
 \subsection{The statement}
-The file \path{Haagerup/Statement.lean} contains the definitions that occur in the statement: for a complex $m\times n$ matrix $A$, \texttt{scalarOpt}~$A$ is the supremum of $|\sum A_{rs}\overline{\epsilon_r}\epsilon'_s|$ over unimodular scalars, and \texttt{vectorOpt}~$A$ the supremum of $|\sum A_{rs}\langle u_r,v_s\rangle|$ over unit vectors of $\C^\iota$, for all finite types $\iota$; \texttt{IsBound}~$K$ states $\texttt{vectorOpt}\,A\le K\cdot\texttt{scalarOpt}\,A$ for every finite complex matrix $A$; \texttt{complexGrothendieckConstant} is the infimum of all such $K$; and \texttt{gammaDagger} is the integral $\int_0^{\pi/2}\cos^2t/\sqrt{1+\sin^2t}\,dt$. These are the quantities $C(A)$, $V(A)$, $\KGC$ and $\gd$ of Section~\ref{sec:prelim}. The six public theorems, all in the namespace \texttt{Haagerup}, are the following; the first is proved in \path{Haagerup/CertCheck.lean} and the others in \path{Haagerup.lean}:
+The file \path{Haagerup/Statement.lean} contains the definitions that occur in the statement: for a complex $m\times n$ matrix $A$, \texttt{scalarOpt}~$A$ is the supremum of $|\sum A_{rs}\overline{\epsilon_r}\delta_s|$ over unimodular scalars, and \texttt{vectorOpt}~$A$ the supremum of $|\sum A_{rs}\langle u_r,v_s\rangle|$ over unit vectors of $\C^\iota$, for all finite types $\iota$; \texttt{IsBound}~$K$ states $\texttt{vectorOpt}\,A\le K\cdot\texttt{scalarOpt}\,A$ for every finite complex matrix $A$; \texttt{complexGrothendieckConstant} is the infimum of all such $K$; and \texttt{gammaDagger} is the integral $\int_0^{\pi/2}\cos^2t/\sqrt{1+\sin^2t}\,dt$. These are the quantities $C(A)$, $V(A)$, $\KGC$ and $\gd$ of Section~\ref{sec:prelim}. The six public theorems, all in the namespace \texttt{Haagerup}, are the following; the first is proved in \path{Haagerup/CertCheck.lean} and the others in \path{Haagerup.lean}:
 \begin{quote}\footnotesize\ttfamily
 theorem isBound\_cert : Statement.IsBound (1 / ((cCertQ : $\R$) - (deltaCertQ : $\R$)))\\[2pt]
 theorem certificate\_value :\\
@@ -1649,6 +1687,11 @@ S.~Kaijser,
 \emph{A note on the Grothendieck constant with an application to harmonic analysis},
 UUDM Report 1973:10, Uppsala University, 1973.
 
+\bibitem{Kon90}
+H.~K\"onig,
+\emph{On the complex Grothendieck constant in the $n$-dimensional case},
+in \emph{Geometry of Banach Spaces} (Strobl, 1989), London Math.\ Soc.\ Lecture Note Ser., vol.~158, Cambridge Univ.\ Press, Cambridge, 1990, pp.~181--198.
+
 \bibitem{Kri77}
 J.-L.~Krivine,
 \emph{Sur la constante de Grothendieck},
@@ -1683,6 +1726,11 @@ J.\ Funct.\ Anal.\ \textbf{29} (1978), no.~3, 397--415.
 G.~Pisier,
 \emph{Grothendieck's theorem, past and present},
 Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{49} (2012), no.~2, 237--323.
+
+\bibitem{Rie74}
+R.~E.~Rietz,
+\emph{A proof of the Grothendieck inequality},
+Israel J.\ Math.\ \textbf{19} (1974), 271--276.
 
 \bibitem{SLX26}
 R.~Saha, A.~Li, A.~Xue, S.~Chaudhuri, A.~Klivans, P.~K.~Kothari, and R.~Meka,
