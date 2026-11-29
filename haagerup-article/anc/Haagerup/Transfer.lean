@@ -43,7 +43,7 @@ This file contains the elementary part of Section 3 (General theory) of the arti
 * `l1_mul_le`, `l1_pow_le`, `summable_abs_bivarKernel`: submultiplicativity of the `ℓ¹` norm and the absolute
   summability of the channel series, Proposition 3.7 (Channel series), part (1).
 * `bivarKernel_eq_head`: for `Q` without constant term, the coefficients `hⱼ` with `2j + 1 ≤ N` are finite sums
-  over `headIdx N`; with `Q = -X` this is Lemma 4.11 (Banded head).
+  over `headIdx N`; with `Q = -X` this is Lemma 4.9 (Banded head).
 * `bivarKernel_oned_eq_head`: for a table supported on the pairs `(2k + 1, 0)` (`onedTable`), the series is
   `hⱼ = ∑ₖ νₖ [Xʲ] (Xᵏ P^(2k+1))`, the form of the series in Lemma 3.8 (energies of the phase map) and Lemma 4.5
   (Antisymmetric preprocessing).
@@ -475,7 +475,7 @@ lemma mem_headIdx {N : ℕ} {p : ℕ × ℕ} : p ∈ headIdx N ↔ p.1 + 3 * p.2
 
 /-- If `Q` has no constant term and `μ` vanishes on the pairs with `d₁ + d₂` even, then for `2j + 1 ≤ N` the
 coefficient `bivarKernel P Q μ j` is the finite sum over the pairs with `d₁ + 3 d₂ ≤ N`. For `Q = -X` this is
-Lemma 4.11 (Banded head) of the article. -/
+Lemma 4.9 (Banded head) of the article. -/
 theorem bivarKernel_eq_head (P Q : ℝ[X]) (hQ : Q.coeff 0 = 0) (μ : ℕ × ℕ → ℝ)
     (hpar : ∀ p : ℕ × ℕ, (p.1 + p.2) % 2 = 0 → μ p = 0) {N j : ℕ} (hj : 2 * j + 1 ≤ N) :
     bivarKernel P Q μ j = ∑ p ∈ headIdx N, μ p * (termOf P Q p).coeff j := by

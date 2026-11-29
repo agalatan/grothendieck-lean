@@ -30,7 +30,7 @@ the smoothed map (Appendix A.4, The energies of `f_sm`). No square roots occur i
 * `tig_bivarKernel_eq`: for a cell map `F` with `|F| ≤ 1`, the channel series of `(F, -R, R)` is
   `h_k = ∑_{n ≤ k} μ_n(F) [X^(k-n)] R^(2n+1)` with `μ_n(F) = muTigOf creArr cimArr n`. This is Lemma 4.5
   (Antisymmetric preprocessing) together with Proposition 4.6 (Overlaps of a cell map).
-* `smoothed_energy_eq`: the energy formula (A.5) for the smoothed map of a cell map, obtained from Lemma 4.10
+* `smoothed_energy_eq`: the energy formula (A.5) for the smoothed map of a cell map, obtained from Lemma 4.8
   (Hermite coefficients of the smoothed map, `integral_H2_smoothMap`) and Lemma 4.4.
 -/
 

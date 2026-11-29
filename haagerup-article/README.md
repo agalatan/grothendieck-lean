@@ -13,7 +13,6 @@ folder is needed to build either of them, and they do not change when the reposi
 ## The article: `main.tex`, `main.pdf`
 
 - Build with `latexmk -pdf main.tex` (pdflatex). The bibliography is inside the file.
-- `figures/` holds the figures that `main.tex` includes.
 
 ## The Lean package: `anc/`
 
@@ -27,7 +26,7 @@ theorem Haagerup.constant_lt_inv_gammaDagger :
 ```
 
 [`anc/README.md`](anc/README.md) states the six public theorems and explains the layout, the build and the axiom
-report. `anc/scripts/` contains Python scripts that reproduce figures and numbers of the article; they are not part
+report. `anc/scripts/` contains Python scripts that reproduce numbers of the article; they are not part
 of the proof. The Lean code and the scripts are released under the Apache License 2.0 (`anc/LICENSE`); the text of
 the article is licensed separately, through arXiv.
 

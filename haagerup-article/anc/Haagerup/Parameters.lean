@@ -7,7 +7,7 @@ import Mathlib.Data.Rat.Defs
 /-!
 # The rational parameters of the six-channel certificate
 
-The numbers of Table 1 and of equations (4.8) and (5.2) of the article, as rational numbers and as lists of rational
+The numbers of Table 1 and of equations (4.7) and (5.2) of the article, as rational numbers and as lists of rational
 coefficients (a list `[a₀, a₁, …]` stands for the polynomial `a₀ + a₁ X + …`). The channels are indexed by
 `p : Fin 6` as in the article: channels 0, 1 and 5 use the smoothed cell map with the polynomials `(P_p, Q_p)`,
 channel 2 is Haagerup's phase channel with the polynomial `P₂`, and channels 3 and 4 use the reflected pair with the
@@ -26,13 +26,13 @@ def d12Q : ℚ := 1000000000000
 /-- The denominator `Δ₆ = 10⁶` of Table 1. -/
 def d6Q : ℚ := 1000000
 
-/-- `c_θ` of (4.8): the cosine of the rotation of the smoothing; `c_θ² + s_θ² = 1`. -/
+/-- `c_θ` of (4.7): the cosine of the rotation of the smoothing; `c_θ² + s_θ² = 1`. -/
 def ctQ : ℚ := 23187 / 24245
-/-- `s_θ` of (4.8): the sine of the rotation of the smoothing. -/
+/-- `s_θ` of (4.7): the sine of the rotation of the smoothing. -/
 def stQ : ℚ := 7084 / 24245
-/-- `s_η` of (4.8): the weight of the map in the smoothing; `s_η² + c_η² = 1`. -/
+/-- `s_η` of (4.7): the weight of the map in the smoothing; `s_η² + c_η² = 1`. -/
 def seQ : ℚ := 87841 / 98209
-/-- `c_η` of (4.8): the weight of the noise in the smoothing. -/
+/-- `c_η` of (4.7): the weight of the noise in the smoothing. -/
 def ceQ : ℚ := 43920 / 98209
 
 /-- The weights `w_p` of the six channels; they are positive and their sum is `1`. -/

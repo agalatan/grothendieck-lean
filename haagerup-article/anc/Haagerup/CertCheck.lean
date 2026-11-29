@@ -85,7 +85,7 @@ private lemma toLp_congr_fn {F₁ F₂ : ℂ × ℂ → ℂ} (h₁ : MemLp F₁ 
 /-- The cell map `T_cell` of the cell table of `Haagerup/Data/TCellData.lean`. -/
 private def fTCell : ℂ × ℂ → ℂ := cellFn tcellCreArr tcellCimArr
 
-/-- The smoothed map `f_sm` of (4.9): `T_cell` smoothed with the parameters of (4.8). The map of channels 0, 1, 5. -/
+/-- The smoothed map `f_sm` of (4.8): `T_cell` smoothed with the parameters of (4.7). The map of channels 0, 1, 5. -/
 private def fSmoothed : ℂ × ℂ → ℂ :=
   smoothMap (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ) (ceQ : ℝ) fTCell
 

@@ -144,7 +144,7 @@ Other files: `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` (the packag
 
 ## `scripts/`
 
-The Python scripts in `scripts/` reproduce the figures and some numbers quoted in the article from the data of this
+The Python scripts in `scripts/` reproduce some numbers quoted in the article from the data of this
 package. They are not part of the proof: Lean does not run them, and no theorem depends on their output.
 
 ## License

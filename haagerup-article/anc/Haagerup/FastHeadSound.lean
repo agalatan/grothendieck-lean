@@ -27,7 +27,7 @@ head bound with the tail bounds: Lemma 3.2 (transfer) in the form used for Theor
 3. The invariant `kronRep S M err F z` (an integer `z` packs an integer polynomial of `ℓ¹` norm at most `M` which
    represents the real polynomial `F` at scale `1 / S` with error at most `err`), and its behaviour under sums,
    products (`mul_prod_kron_bounds`: Lemma A.1) and the powers `buildPows16L` of `Q = X P²`.
-4. The block Horner scheme (A.8) (`kronRep_hornerD128`, `kronRep_hornerD80`: Lemma A.2).
+4. The block Horner scheme (A.7) (`kronRep_hornerD128`, `kronRep_hornerD80`: Lemma A.2).
 5. The data: `encPolyAux` (the channel polynomials), `haagMu80` (the coefficients of the phase channel),
    `tigMu128Acc` (the overlaps) and `packRowsNat` (the energies, as the polynomials `EPoly`, `OPoly`).
 6. The identity of Appendix A.5 which writes the head of a channel series of the smoothed map through the

@@ -45,7 +45,6 @@ SCRIPTS = Path(__file__).resolve().parent
 ANC = SCRIPTS.parent
 PARAMETERS = ANC / "Haagerup" / "Parameters.lean"
 DATA = ANC / "Haagerup" / "Data"
-FIGURES = ANC.parent / "figures"
 
 SCALE_BITS = 128           # HaagerupKernel.K: intervals are integers over 2^128
 SCALE = 1 << SCALE_BITS

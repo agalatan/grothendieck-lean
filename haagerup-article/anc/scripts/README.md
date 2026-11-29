@@ -39,7 +39,7 @@ The article lists eight finite computations used in the proof. The scripts follo
 | Rational arithmetic for γ† | `02_gamma_dagger.py` | inside `gammaDagger_bounds`, `inv_gammaDagger_gt` |
 
 `07_alternating_sums.py` reproduces the alternating sums that the article quotes for orientation (they are not
-used in the proof), and `make_figures.py` the figure. Part (c) of `02_gamma_dagger.py` evaluates Haagerup's
+used in the proof). Part (c) of `02_gamma_dagger.py` evaluates Haagerup's
 constant γ_H of 1987, which the introduction quotes.
 
 Not reproduced here: the error constants of the fixed-point algorithm for the head in the article's appendix (the
@@ -54,8 +54,8 @@ denominator Λ_β are `RtGen` and `gaussDenominator` in `SchurHardy.lean`. The s
 
 ## Requirements
 
-Python 3.9 or later. No network access; nothing is written outside this folder, except by `make_figures.py` (the
-figure file) and by `run_all.sh --save` (the reference outputs).
+Python 3.9 or later. No network access; nothing is written outside this folder, except by `run_all.sh --save` (the
+reference outputs).
 
 | script | third-party packages |
 |---|---|
@@ -64,7 +64,6 @@ figure file) and by `run_all.sh --save` (the reference outputs).
 | `03_cell_maps.py` | `numpy` (sampled maximum only; the sum-of-squares check is standard library) |
 | `04_overlaps.py` | `mpmath` |
 | `06_tails.py` | `numpy` |
-| `make_figures.py` | `numpy`, `matplotlib` |
 
 ```sh
 python3 -m venv ~/haagerup-venv && ~/haagerup-venv/bin/pip install -r requirements.txt
@@ -74,9 +73,8 @@ PYTHON=~/haagerup-venv/bin/python ./run_all.sh
 A script whose package is missing prints a failed check `mpmath is installed` (or `numpy is installed`) and exits
 with status 1.
 
-Tested: the reference outputs were produced on Linux (x86-64) with Python 3.12.3, mpmath 1.4.1, numpy 2.5.5 and
-matplotlib 3.11.2. The same Python with the minimum versions of `requirements.txt` (mpmath 1.3.0, numpy 1.26.4,
-matplotlib 3.8.4) gives identical outputs, and so do the standard-library scripts 01, 05 and 07 with Python 3.9.6
+Tested: the reference outputs were produced on Linux (x86-64) with Python 3.12.3, mpmath 1.4.1 and numpy 2.5.5.
+The same Python with the minimum versions of `requirements.txt` (mpmath 1.3.0, numpy 1.26.4) gives identical outputs, and so do the standard-library scripts 01, 05 and 07 with Python 3.9.6
 on macOS (arm64).
 
 ## Running
@@ -104,7 +102,6 @@ Times measured on one core of a cloud VM (x86-64, Python 3.12):
 | `05_head.py` | interval, exact endpoints | 22 s |
 | `06_tails.py` | floating point; one interval check | 15 s |
 | `07_alternating_sums.py` | interval, exact endpoints | 12 s |
-| `make_figures.py` | floating point (plots) | 2 s |
 
 ### Comparing with the reference outputs
 
@@ -309,15 +306,6 @@ article's 0.711975481; `c - delta = 0.711968053274152`; `1 / 0.712901282245 = 1.
 
 *Lean*: none of these statements; they rest on `Haagerup.Data.tig_mu_ok`, `Haagerup.Data.tcell_rows_ok` and the
 tail bounds inside `Haagerup.isBound_cert`.
-
-### `make_figures.py`: the figure
-
-Writes `../../figures/tiger_mu.pdf` (the article's figure: the overlaps μ_n and the alternating partial sums minus
-γ†) from the midpoints of `tigMuList`, and prints `S_250 - gamma-dagger = 9.429143e-04`, the number of the
-caption. `python3 make_figures.py --out DIR` writes elsewhere; `--phase` also writes `tiger_phase.pdf`, a picture of
-the argument of f_tig that is not in the article. Not run by `run_all.sh`. With matplotlib 3.11.2 the file is
-identical, byte for byte, to the one in `figures/`; other versions give the same picture in a different file (the
-PDF records the version of matplotlib).
 
 ### `common.py`
 
