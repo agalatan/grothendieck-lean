@@ -1,0 +1,8 @@
+{
+  "bulk_claim": "39893/50000",
+  "collar_claim": "1595769/2000000",
+  "global_claim": "399/500",
+  "kind": "real_chaos3_quartic_sos_24",
+  "n_rows": 24,
+  "sha256": "5647d55ff38b058e94a9a646d2079feb217efb3467e8b9fd7fdde27ff06f6e1c"
+}
