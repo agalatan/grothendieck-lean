@@ -51,7 +51,7 @@ article, and `isBound_cert` is the last assertion of its Theorem 5.1.
 
 ## Build
 
-The Lean version is pinned in `lean-toolchain` and Mathlib in `lake-manifest.json` (both `v4.34.1`). With
+The Lean version is pinned in `lean-toolchain` and Mathlib in `lake-manifest.json` (both `v4.36.0`). With
 [elan](https://github.com/leanprover/elan) installed:
 
 ```sh
@@ -132,6 +132,7 @@ which do not import Mathlib.
 | the rational enclosure `0.711958633 < γ† < 0.711958683` | `Haagerup/GammaDagger.lean` |
 | the theorems | `Haagerup.lean` |
 | the interval type shared by the checkers | `HaagerupKernel/Basic.lean` |
+| the arithmetic operations of `ℝ` kept irreducible for the elaborator (no mathematical content) | `Haagerup/RealOpaque.lean` |
 
 Every Lean file begins with a description of its contents that names the lemmas, propositions and computations of
 the article to which it corresponds; Appendix B of the article gives the same correspondence from the article's

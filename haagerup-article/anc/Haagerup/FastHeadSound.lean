@@ -1873,15 +1873,15 @@ private lemma kronRep_encPolyAux {l : List (Nat × Int)} {den : ℕ}
           (Polynomial.monomial d ((c : ℝ) / (den : ℝ)))
           (iMul cd (Int.ofNat (Nat.pow B1N d))) := by
         refine ⟨Polynomial.monomial d cd,
-          fun j hj => by rw [coeff_monomial, ite_eq_right (by omega)],
+          fun j hj => by rw [coeff_monomial_of_ne _ (by omega)],
           by rw [iMul_eq, eval_monomial]; unfold B1I; rfl, ?_, ?_⟩
-        · rw [sum_eq_single d (fun b _ hbd => by rw [coeff_monomial, ite_eq_right hbd.symm]; simp)
+        · rw [sum_eq_single d (fun b _ hbd => by rw [coeff_monomial_of_ne _ hbd]; simp)
             (fun h => absurd (mem_range.2 hd251) h)]
-          rw [coeff_monomial, ite_eq_left rfl]; exact hcd_m
+          rw [coeff_monomial_same]; exact hcd_m
         · rw [sum_eq_single d
-            (fun b _ hbd => by rw [coeff_monomial, coeff_monomial, ite_eq_right hbd.symm, ite_eq_right hbd.symm]; simp)
+            (fun b _ hbd => by rw [coeff_monomial_of_ne _ hbd, coeff_monomial_of_ne _ hbd]; simp)
             (fun h => absurd (mem_range.2 hd251) h)]
-          rw [coeff_monomial, coeff_monomial, ite_eq_left rfl, ite_eq_left rfl]; exact hcd_e
+          rw [coeff_monomial_same, coeff_monomial_same]; exact hcd_e
       have hacc' := kronRep_add hacc hmono
       obtain ⟨hl1_rest, hrep_rest⟩ := ih (d + 1) k (tot + iNatAbs c)
         (iAdd accZ (iMul cd (Int.ofNat (Nat.pow B1N d))))
@@ -1910,7 +1910,7 @@ private lemma kronRep_encPolyAux {l : List (Nat × Int)} {den : ℕ}
         by_cases hc0 : (c : ℝ) / (den : ℝ) = 0
         · rw [hc0, map_zero, Polynomial.sum_zero_index]; positivity
         · rw [Polynomial.sum_def, Polynomial.support_monomial d hc0, Finset.sum_singleton,
-            coeff_monomial, ite_eq_left rfl, abs_div, abs_of_pos hdenR, ← iNatAbs_cast_R]
+            coeff_monomial_same, abs_div, abs_of_pos hdenR, ← iNatAbs_cast_R]
       have hsp_cons : sparsePoly ((d, c) :: rest) den =
           Polynomial.monomial d ((c : ℝ) / (den : ℝ)) + sparsePoly rest den := by
         simp [sparsePoly]

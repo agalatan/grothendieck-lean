@@ -973,7 +973,7 @@ The proof is elementary algebra ($|1-\gamma^2|^2=\upsilon_0\varsigma$ and $\RePa
 
 \section{The Lean package}\label{app:lean}
 
-The ancillary directory \path{anc/} is a self-contained Lean~4 package which depends only on Mathlib (version \texttt{v4.34.1}, pinned together with the Lean toolchain). It proves Theorem~\ref{thm:main} without hypotheses; all certificate data are Lean literals in the source tree.
+The ancillary directory \path{anc/} is a self-contained Lean~4 package which depends only on Mathlib (version \texttt{v4.36.0}, pinned together with the Lean toolchain). It proves Theorem~\ref{thm:main} without hypotheses; all certificate data are Lean literals in the source tree.
 
 \subsection{The statement}
 \path{Haagerup/Statement.lean} defines \texttt{scalarOpt}~$A$ and \texttt{vectorOpt}~$A$ (the quantities $C(A)$ and $V(A)$, over unimodular scalars and over unit vectors of $\C^\iota$ for all finite types $\iota$), \texttt{IsBound}~$K$ ($V(A)\le K\,C(A)$ for every finite complex matrix $A$), \texttt{complexGrothendieckConstant} (the infimum of such $K$) and \texttt{gammaDagger} ($\int_0^{\pi/2}\cos^2t/\sqrt{1+\sin^2t}\,dt$). The six public theorems, in the namespace \texttt{Haagerup}, are (the first in \path{Haagerup/CertCheck.lean}, the others in \path{Haagerup.lean}):
@@ -1002,6 +1002,7 @@ The Lean files correspond to the article as follows; each file begins with a des
   \item \path{Haagerup/HeadCheck.lean}, \path{Haagerup/FastHeadSound.lean}: Computation~\ref{comp:head} and Appendix~\ref{app:head}, and the combination of head and tails (\texttt{convex\_transfer\_head}).
   \item \path{Haagerup/GammaDagger.lean}: Lemma~\ref{lem:gd-upper} (\texttt{gammaDagger\_bounds}).
   \item \path{Haagerup/CertCheck.lean}, \path{Haagerup/Parameters.lean}, \path{Haagerup/Data/}: the parameters of Table~\ref{tab:cert}, the cell tables with their witnesses, the tables of Computations~\ref{comp:mu} and~\ref{comp:energies}, and the assembly (\texttt{isBound\_cert}).
+  \item \path{Haagerup/RealOpaque.lean}: no mathematical content; it keeps the arithmetic operations of $\R$ irreducible for Lean's elaborator, which only changes how definitions are unfolded during elaboration.
   \item \path{HaagerupKernel/}: the executable checkers, which do not import Mathlib. \path{Axioms.lean}, \path{native.txt}, \path{check_axioms.py}: the axiom report and the list of the four \texttt{native\_decide} facts. \path{README.md}, \path{LICENSE} (Apache License~2.0 for the code and scripts; the article is licensed separately, through arXiv).
   \item \path{scripts/}: recomputations of the finite computations (\path{01_certificate_arithmetic.py}, \path{02_gamma_dagger.py}, \path{03_cell_maps.py}, \path{04_overlaps.py}, \path{05_head.py}, \path{06_tails.py}) and of the alternating sums of Remark~\ref{rem:W-tig} and Section~\ref{sec:remarks} (\path{07_alternating_sums.py}), with a driver, recorded outputs and a \path{README.md}. Scripts 01, 02, 03, 05 and 07 use exact arithmetic for the rational parts; 04 and 06 use floating point without rigorous error control. The scripts are not part of the proof.
 \end{itemize}

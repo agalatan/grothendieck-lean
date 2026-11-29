@@ -2,6 +2,7 @@
 Copyright (c) 2026 Alin Galatan. Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alin Galatan
 -/
+import Haagerup.RealOpaque
 import Haagerup.Statement
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
