@@ -71,13 +71,13 @@
 \begin{document}
 
 \begin{abstract}
-We prove that the complex Grothendieck constant $\KGC$ satisfies
+We show that $\KGC \le 1.40456 < 1/\gd$ for the complex Grothendieck constant $\KGC$, where
 \[
-  \KGC \;\le\; 1.40456 \;<\; \frac{1}{\gd},
+  \gd \;=\; \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}\,dt \;=\; 0.71195\ldots,
   \qquad
-  \gd \;=\; \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}\,dt \;=\; 0.71195\ldots
+  \frac{1}{\gd} \;=\; 1.40457\ldots
 \]
-This improves on Haagerup's 1987 bound $1.40491$~\cite{Haa87} and the recent bound $1.404899$ of Heilman, Jones, and Malavolta~\cite{HJM26}, and shows that $1/\gd = 1.40457\ldots$---mentioned by Haagerup~\cite{Haa87} as a perhaps more plausible candidate---is a strict upper bound. Every Gaussian rounding scheme since Grothendieck~\cite{Gro53} turns inner products into a correlation power series and bounds $1/\KGC$ from below by its linear slope minus the $\ell^1$ norm of its higher-order terms: classical proofs~\cite{Gro53,Kri79,Haa87,BMMN11} invert the series so the higher-order terms vanish, whereas non-inversion proofs~\cite{Kai73,Rie74,Pis78,LSX26,SLX26,HJM26} choose or mix schemes so they nearly cancel. For one-coordinate phase rounding with any contractive preprocessing---and hence any mixture of such schemes---we show that this lower bound cannot exceed $\gd$. Inspired by Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} in the real case, we surpass $\gd$ by mixing a reflected pair of two-coordinate complex rounding maps with four companion schemes. The proof and all finite computations are formalized in Lean~4.
+This improves on Haagerup's 1987 bound $1.404909\ldots$~\cite{Haa87} and the recent bound $1.404898\ldots$ of Heilman, Jones, and Malavolta~\cite{HJM26}, and shows that $1/\gd$---mentioned by Haagerup~\cite{Haa87} as a perhaps more plausible candidate for $\KGC$---is a strict upper bound. Inspired by the $\R^2$ Gaussian rounding and ``tiger'' partition of Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} for the real constant, we round pairs of coordinates in $\C^2$ rather than single coordinates in $\C$: whereas~\cite{BMMN11} mixed two rounding schemes in $\R^2$ (and~\cite{HJM26} mixed six one-coordinate kernels in $\C$), we mix six channels built from a complex tiger-type reflected pair, a smoothed $\C^2$ map, and phase rounding. The proof and all finite computations are formalized in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -87,15 +87,15 @@ This improves on Haagerup's 1987 bound $1.40491$~\cite{Haa87} and the recent bou
 \subsection{Grothendieck's inequality}
 Let $\mathbb{F}\in\{\R,\C\}$. For a matrix $A=(A_{rs})\in\mathbb{F}^{m\times n}$ put
 \begin{equation}\label{eq:CV-def}
-  C(A) \;:=\; \sup_{|\epsilon_r| \le 1,\ |\delta_s| \le 1}\ \Bigl|\sum_{r=1}^m \sum_{s=1}^n A_{rs}\, \overline{\epsilon_r}\, \delta_s\Bigr|,
-  \qquad
   V(A) \;:=\; \sup_{\|u_r\| \le 1,\ \|v_s\| \le 1}\ \Bigl| \sum_{r=1}^m \sum_{s=1}^n A_{rs}\, \langle u_r, v_s \rangle \Bigr|,
+  \qquad
+  C(A) \;:=\; \sup_{|\epsilon_r| \le 1,\ |\delta_s| \le 1}\ \Bigl|\sum_{r=1}^m \sum_{s=1}^n A_{rs}\, \overline{\epsilon_r}\, \delta_s\Bigr|,
 \end{equation}
-where the first supremum is over scalars $\epsilon_r,\delta_s\in\mathbb{F}$ and the second over vectors $u_r,v_s$ in a Hilbert space over $\mathbb{F}$ of arbitrary dimension. Grothendieck's inequality~\cite{Gro53} asserts that for each field $\mathbb{F}\in\{\R,\C\}$ there is a constant $K=K(\mathbb{F})<\infty$, depending only on $\mathbb{F}$ and independent of $m$, $n$ and $A$, such that
+where the first supremum is over vectors $u_r,v_s$ in a Hilbert space over $\mathbb{F}$ of arbitrary dimension and the second over scalars $\epsilon_r,\delta_s\in\mathbb{F}$. Grothendieck's inequality~\cite{Gro53} asserts that for each field $\mathbb{F}\in\{\R,\C\}$ there is a constant $K=K(\mathbb{F})<\infty$, depending only on $\mathbb{F}$ and independent of $m$, $n$ and $A$, such that
 \begin{equation}\label{eq:groth-def}
   V(A) \;\le\; K\, C(A)\qquad\text{for every } A\in\mathbb{F}^{m\times n} ,
 \end{equation}
-and the Grothendieck constant $K_G^{\mathbb{F}}$ is the least such $K$ (with $\KGC<\KGR$); see Pisier's survey~\cite{Pis12}. Both suprema in~\eqref{eq:CV-def} are suprema of convex functions of each variable separately, so they are unchanged if one restricts to $|\epsilon_r|=|\delta_s|=1$ and $\|u_r\|=\|v_s\|=1$. For $\mathbb{F}=\C$, the history of upper bounds is as follows:
+and the Grothendieck constant $K_G^{\mathbb{F}}$ is the least such $K$ (with $\KGC<\KGR$); see Pisier's survey~\cite{Pis12}. Both suprema in~\eqref{eq:CV-def} are suprema of convex functions of each variable separately, so they are unchanged if one restricts to $\|u_r\|=\|v_s\|=1$ and $|\epsilon_r|=|\delta_s|=1$. For $\mathbb{F}=\C$, the history of upper bounds is as follows:
 \begin{center}\footnotesize
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -113,35 +113,23 @@ Nov 2026 & \textbf{this paper (Theorem~\ref{thm:main})} & $\mathbf{\KGC \le 1.40
 
 Over $\R$, Krivine proved $\KGR \le \pi / (2\ln(1 + \sqrt{2})) = 1.78221\ldots$ and conjectured equality~\cite{Kri77,Kri79}. Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} proved that the inequality is strict, using a rounding of two Gaussian coordinates in place of Krivine's rounding of one; inspired by their passage from one coordinate to two, we do the exact counterpart here in the complex case, replacing one-coordinate phase rounding by rounding maps of two complex Gaussian coordinates.
 
-\subsection{Haagerup's bound and Haagerup's value}
-In the complex case, after the bounds of Kaijser~\cite{Kai73} and Pisier~\cite{Pis78}, the latter being $\KGC \le e^{1-\gamma} = 1.5262\ldots$ with $\gamma$ Euler's constant, Haagerup~\cite{Haa87} adapted Krivine's method to complex Gaussian phase rounding. Write $\ph(z) := z/|z|$ for $z \ne 0$ and $\ph(0) := 0$. If $(X, Y)$ is a Gaussian pair with correlation $t \in [-1,1]$, that is, a pair of standard complex Gaussian variables with $\E[\overline{X} Y] = t$ in the sense of Definition~\ref{def:pair}, then
+\subsection{Haagerup's value and the main result}
+To relate unit vectors $u_r,v_s$ to unit-disk scalars as in~\eqref{eq:CV-def}, Haagerup~\cite{Haa87} projected them onto a random complex Gaussian vector and rounded each resulting complex Gaussian variable $z$ to its phase $\ph(z) := z/|z|$ (with $\ph(0) := 0$). When two standard complex Gaussian variables $X, Y$ have correlation $\E[\overline{X}Y] = t \in [-1,1]$, the correlation of their phases expands as the odd power series
 \begin{equation}\label{eq:phi-haagerup}
   \varphi(t) \;:=\; \E\!\left[\overline{\ph(X)}\,\ph(Y)\right]
-  \;=\; \frac{\pi}{4}\, t \, {}_2F_1\!\left(\tfrac{1}{2}, \tfrac{1}{2}; 2; t^2\right)
   \;=\; \sum_{k=0}^\infty r_k \, t^{2k+1},
   \qquad
-  r_k \;:=\; \frac{\pi}{4(k+1)}\binom{2k}{k}^{\!2} 16^{-k} ,
+  r_k \;:=\; \frac{\pi}{4(k+1)}\binom{2k}{k}^{\!2} 16^{-k}
 \end{equation}
-where ${}_2F_1(a,b;c;z) = \sum_{k=0}^\infty \frac{(a)_k(b)_k}{(c)_k\,k!}\,z^k$ is the Gauss hypergeometric function, so that $r_0 = \frac{\pi}{4}$ and $r_{k+1}/r_k = \frac{(2k+1)^2}{4(k+1)(k+2)}$. Writing $\varphi^{-1}(u) = \sum_{k\ge0} b_k u^{2k+1}$, Haagerup's bound is determined by the solution $\gamma_H\in(0,1)$ of $\sum_{k\ge0} |b_k| \gamma_H^{2k+1}=1$: he proves
-\[
-  \KGC \;\le\; \frac{1}{\gamma_H} \;=\; 1.4049091327\ldots \qquad (\gamma_H = 0.7117898066\ldots).
-\]
-The series~\eqref{eq:phi-haagerup} converges absolutely on the closed unit disk, and its value at the imaginary unit gives Haagerup's integral
+(derived in Lemma~\ref{lem:phase-energy}). By inverting this series, Haagerup proved $\KGC \le 1/\gamma_H = 1.40490913\ldots$, remarked that this bound is probably not sharp, and called $1/\gd$ ``a perhaps more plausible candidate'' for $\KGC$~\cite[p.~202]{Haa87}, where
 \begin{equation}\label{eq:gd-def}
-  \begin{gathered}
-  \gd \;:=\; |\varphi(\ii)| \;=\; \sum_{k=0}^\infty (-1)^k r_k
+  \gd \;:=\; \sum_{k=0}^\infty (-1)^k r_k
   \;=\; \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}\,dt
-  \;=\; 0.7119586597782638\ldots,\\
-  \frac{1}{\gd} \;=\; 1.4045759346637420\ldots
-  \end{gathered}
+  \;=\; 0.7119586597\ldots,
+  \qquad
+  \frac{1}{\gd} \;=\; 1.4045759346\ldots
 \end{equation}
-Haagerup~\cite[p.~202]{Haa87} remarked that the bound $1/\gamma_H$ is probably not sharp and called $1/\gd$ ``a perhaps more plausible candidate'' for $\KGC$; as noted by K\"onig~\cite[p.~183]{Kon90}, this is motivated by the fact that Krivine's real bound $\pi/(2\ln(1+\sqrt{2}))$ equals $|\varphi_{\R}(\ii)|^{-1}$ for the real sign-correlation function $\varphi_{\R}(t) = \frac{2}{\pi}\arcsin t$. We call $1/\gd$ \emph{Haagerup's value}. Pisier's survey~\cite[Section~4]{Pis12} records the inequality $\KGC\le1/\gd$ as a conjecture.
-
-Haagerup's upper bound was first improved by Heilman, Jones, and Malavolta~\cite{HJM26}, who proved
-\[
-  \KGC \;<\; 1.404898554746 \;<\; \frac{1}{\gamma_H} - 10^{-5}
-\]
-by mixing six correlation kernels: five preprocessed phase kernels and a sixth kernel built from perturbed phase functions, related to the rounding of Naor, Regev, and Vidick for the noncommutative inequality~\cite{NRV14}. They list the equality $\KGC = 1/\gd$ as a remaining conjecture~\cite[Section~1.1]{HJM26}.
+We call $1/\gd$ \emph{Haagerup's value}; the inequality $\KGC\le1/\gd$ (and equality $\KGC=1/\gd$) was subsequently recorded as a conjecture~\cite[Section~4]{Pis12}, \cite[Section~1.1]{HJM26}.
 
 \begin{theorem}\label{thm:main}
 The complex Grothendieck constant satisfies
@@ -149,7 +137,6 @@ The complex Grothendieck constant satisfies
   \KGC \;\le\; 1.40456
   \;<\; \frac{1}{\gd} .
 \]
-In particular, $\KGC$ is strictly below Haagerup's value $1/\gd$.
 \end{theorem}
 
 The certificate constructed below proves the slightly smaller rational bound $\KGC\le 1.4045574031\ldots$ (Theorem~\ref{thm:cert}), which we round to five decimals since the rational enclosure $0.711958633<\gd<0.711958683$ of Lemma~\ref{lem:gd-upper} ($1/\gd>1.4045758$) already gives the strict comparison with $1/\gd$.
@@ -169,7 +156,7 @@ We call such a rounding procedure a \emph{channel} and $h=(h_k)_{k\ge0}$ its \em
 
 \emph{Step~2: Two ways to handle the echoes.} Every Gaussian upper bound since Grothendieck~\cite{Gro53} faces the same obstacle: how to pass from the distorted correlation series $\sum_{k\ge0}h_k\zeta_{rs}|\zeta_{rs}|^{2k}$ back to the pure linear inner product $\zeta_{rs}$? Historically there are two routes:
 \begin{itemize}
-  \item \emph{Exact cancellation by series inversion}~\cite{Gro53,Kri77,Kri79,Haa87,BMMN11}. Before rounding, embed $u_r,v_s$ into an infinite direct sum of tensor powers engineered to have inner product $\Phi^{-1}(c\,\zeta_{rs})$. Rounding with $\Phi$ then produces $\Phi(\Phi^{-1}(c\,\zeta_{rs}))=c\,\zeta_{rs}$ with \emph{zero} higher-order echoes ($h_k=0$ for all $k\ge1$), giving $\KGC\le 1/c$ for the largest $c$ that keeps the preprocessed vectors inside the unit ball. The catch is analytic: checking unit-ball norm requires controlling the $\ell^1$ norm of the Taylor series of the inverse function $\Phi^{-1}$, which is tractable for classical special functions such as $\arcsin$ or ${}_2F_1$ but prohibitive for custom piecewise maps on $\C^2$.
+  \item \emph{Exact cancellation by series inversion}~\cite{Gro53,Kri77,Kri79,Haa87,BMMN11}. Before rounding, embed $u_r,v_s$ into an infinite direct sum of tensor powers engineered to have inner product $\Phi^{-1}(c\,\zeta_{rs})$. Rounding with $\Phi$ then produces $\Phi(\Phi^{-1}(c\,\zeta_{rs}))=c\,\zeta_{rs}$ with \emph{zero} higher-order echoes ($h_k=0$ for all $k\ge1$), giving $\KGC\le 1/c$ for the largest $c$ that keeps the preprocessed vectors inside the unit ball. The catch is analytic: checking unit-ball norm requires controlling the $\ell^1$ norm of the Taylor series of the inverse function $\Phi^{-1}$, which is tractable for classical special functions such as $\arcsin$ or Haagerup's series~\eqref{eq:phi-haagerup} but prohibitive for custom piecewise maps on $\C^2$.
   \item \emph{Direct echo absorption without inversion}~\cite{Kai73,Rie74,Pis78,LSX26,SLX26,HJM26,HJM26b}. Skip $\Phi^{-1}$ altogether and work directly with a forward series whose $k\ge1$ echoes are merely small rather than zero, absorbing the leftover echoes back into $V(A)$ via tensor powers.
 \end{itemize}
 
@@ -192,13 +179,13 @@ Once the rules above are in view, a natural first attempt is to take one-coordin
 \[
   W(h) \;:=\; \sum_{k=0}^\infty (-1)^k h_k \;\ge\; D(h)
 \]
-(Proposition~\ref{prop:nogo}), which formally evaluates $\sum_{k\ge0}h_k X^k$ at $X=-1$. For one-coordinate phase rounding preceded by \emph{any} contractive polynomial $\lone{P}\le1$, setting $X=-1$ in~\eqref{eq:phase-series} collapses the sum to $\sum_{m\ge0}(-1)^m r_m P(-1)^{2m+1}=-\ii\,\varphi(\ii P(-1))$, which is bounded in modulus by $|\varphi(\ii)|=\gd$ because $|P(-1)|\le\lone{P}\le1$ (Proposition~\ref{prop:phase-ceiling}). Thus $1/\gd$ is the exact alternating barrier of preprocessed one-coordinate phase rounding: to reach $D(H)>\gd$, the mixture \emph{must} include at least one channel with $W>\gd$.
+(Proposition~\ref{prop:nogo}), which formally evaluates $\sum_{k\ge0}h_k X^k$ at $X=-1$. For one-coordinate phase rounding preceded by \emph{any} contractive polynomial $\lone{P}\le1$, setting $X=-1$ in~\eqref{eq:phase-series} collapses the sum to $\sum_{m\ge0}(-1)^m r_m \varkappa^{2m+1}=\varkappa\int_0^{\pi/2}\frac{\cos^2 t}{\sqrt{1+\varkappa^2\sin^2 t}}\,dt$ with $\varkappa:=P(-1)\in[-1,1]$, whose modulus is maximized at $|\varkappa|=1$ where it equals $\gd$ (Proposition~\ref{prop:phase-ceiling}). Thus $1/\gd$ is the exact alternating barrier of preprocessed one-coordinate phase rounding: to reach $D(H)>\gd$, the mixture \emph{must} include at least one channel with $W>\gd$.
 
 \emph{Breaking the ceiling with a reflected two-coordinate pair.} Why do two complex Gaussian coordinates allow $W>\gd$? For a two-coordinate channel $(G,P,Q)$ with $P(-1)=\epsilon_1$ and $Q(-1)=\epsilon_2$ in $\{\pm1\}$, evaluating~\eqref{eq:bivar-kernel} at $X=-1$ gives
 \[
   W(h) \;=\; \sum_{d_1+d_2=2n+1} (-1)^n\,\epsilon_1^{d_1}\epsilon_2^{d_2}\,E_G(d_1,d_2).
 \]
-Whenever $\epsilon_1=\epsilon_2=1$, every cubic Hermite mode ($n=1$, $d_1+d_2=3$) enters $W(h)$ with a minus sign $(-1)^1=-1$. If instead we choose \emph{antisymmetric} preprocessing $(P,Q)=(-R,R)$ with $R(-1)=1$---which probabilistically means rounding $u_r$ with the reflected map $\gtig(z_1,z_2):=\ftig(-z_1,z_2)$ and $v_s$ with $\ftig(z_1,z_2)$---the sign becomes $(-1)^{n+d_1}$: every Hermite component of odd degree $d_1$ in the first coordinate flips sign (Remark~\ref{rem:signs}). Cubic modes such as $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ now \emph{boost} $W(h)$ instead of penalizing it, while the linear weight is placed on $z_2$ where $d_1=0$. Optimizing a cell map $\ftig$ on $\C^2$ achieves $W=0.712901\ldots>\gd$, clearing $\gd$ by $9.43\times10^{-4}$ (Section~\ref{sec:tiger}, Figure~\ref{fig:tiger-mu}).
+Whenever $\epsilon_1=\epsilon_2=1$, every cubic Hermite mode ($n=1$, $d_1+d_2=3$) enters $W(h)$ with a minus sign $(-1)^1=-1$. If instead we choose \emph{antisymmetric} preprocessing $(P,Q)=(-R,R)$ with $R(-1)=1$---which probabilistically means rounding $u_r$ with the reflected map $\gtig(z_1,z_2):=\ftig(-z_1,z_2)$ and $v_s$ with $\ftig(z_1,z_2)$---the sign becomes $(-1)^{n+d_1}$: every Hermite component of odd degree $d_1$ in the first coordinate flips sign (Remark~\ref{rem:signs}). Cubic modes such as $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ now \emph{boost} $W(h)$ instead of penalizing it, while the linear weight is placed on $z_2$ where $d_1=0$. Optimizing a striped polar cell map $\ftig$ on $\C^2$---a complex counterpart of the real ``tiger'' partition of~\cite{BMMN11,LSX26}---achieves $W=0.712901\ldots>\gd$, clearing $\gd$ by $9.43\times10^{-4}$ (Section~\ref{sec:tiger}, Figure~\ref{fig:tiger-mu}).
 
 \emph{Division of labor across six channels.} On its own, the reflected pair $(\ftig,\gtig)$ has high ceiling $W$ but heavy nonlinear echoes ($1/D\approx 1.664$ without mixing). In our six-channel certificate (Table~\ref{tab:cert}) the two reflected channels ($p=3,4$) therefore act as ``ceiling specialists'' carrying only about $5.65\%$ of the total weight---enough to lift the mixture's ceiling $W(H)$ safely above $\gd$---while the remaining $94.35\%$ goes to four ``echo-cancelling'' channels: three built from a Gaussian-smoothed two-coordinate cell map $\fsm$ ($p=0,1,5$) and one preprocessed phase channel ($p=2$). Across the mixture, signed cancellation drives the total distortion down to $\sum_{k\ge1}|H_k|<6.21\times10^{-6}$ around $H_0=0.71197425\ldots$, giving $D(H)\ge 0.71196805\ldots>\gd$.
 
@@ -209,7 +196,7 @@ Notice how modular this game is: any new charge-one map $G$ with larger alternat
 \subsection{Relation to earlier work}\label{sec:prior}
 \textbf{The real case.} After Grothendieck's $\KGR\le\sinh(\pi/2)=2.301\ldots$~\cite{Gro53} and Rietz's Gaussian bound $2.261$~\cite{Rie74}, Krivine's bound $\pi/(2\ln(1+\sqrt2))$ stood for over thirty years as the conjectured value of $\KGR$. Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} showed that it is not sharp via two-coordinate Gaussian rounding, and Naor and Regev~\cite{NR14} showed that Krivine-type schemes approximate $\KGR$ arbitrarily well. Explicit numerical improvements followed very recently: Heilman~\cite{Hei26} showed that thresholding a degree-five Hermite polynomial in $\R^2$ suffices, as conjectured in~\cite{BMMN11}, and Li et~al.~\cite{LSX26} and Saha et~al.~\cite{SLX26} obtained quantitative upper bounds below Krivine's constant; together with lower bounds improving on Davie--Reeds~\cite{Hei26b,JM26,SLX26}, Heilman, Jones, and Malavolta~\cite{HJM26b} determined the second decimal, $1.773\le\KGR\le1.7799$. Our Theorem~\ref{thm:main} is the complex counterpart of passing strictly below Krivine's constant: $1/\gd$ is the one-coordinate phase-rounding ceiling, just as Krivine's bound is the one-coordinate sign-rounding value, and two complex Gaussian coordinates break it. (On the complex lower-bound side, Davie's $1.33807$~\cite{Dav84} was recently improved in~\cite{GFL26,HJM26} and further in~\cite{Gal26}; lower bounds play no role in this paper.)
 
-\textbf{The complex case.} Our proof builds on three ingredients from Heilman, Jones, and Malavolta~\cite{HJM26}:
+\textbf{The complex case.} Heilman, Jones, and Malavolta~\cite{HJM26} first improved on Haagerup's bound ($\KGC < 1.404898554746$) by mixing five preprocessed phase kernels and a sixth perturbed-phase kernel related to the noncommutative rounding of Naor, Regev, and Vidick~\cite{NRV14}. Our proof builds on three ingredients from~\cite{HJM26}:
 \begin{enumerate}
   \item \emph{Mixtures of kernels.} As in the real case~\cite{BMMN11,NR14,LSX26,SLX26}, choosing one of several rounding schemes at random makes the correlation series a convex combination and lets nonlinear terms cancel across channels.
   \item \emph{The slope of a nearly linear kernel.} When a realizable kernel equals $a\,\zeta$ plus a remainder of $\ell^1$ coefficient norm $\delta<a$, they obtain $\KGC\le 1/(a-\delta)$ via composition with an inverse germ~\cite[Lemma~3.6]{HJM26}; Lemma~\ref{lem:transfer} obtains the same net slope $a-\delta$ directly by tensor powers, with no inversion.
@@ -351,7 +338,7 @@ For the reader's convenience we list the main symbols and where they are defined
 \small
 \begin{tabular}{@{}ll@{}}
 \toprule
-$C(A)$, $V(A)$, $\KGC$ & scalar and vector optima of a matrix, the constant; \eqref{eq:CV-def}, \eqref{eq:groth-def}\\
+$V(A)$, $C(A)$, $\KGC$ & vector and scalar optima of a matrix, the constant; \eqref{eq:CV-def}, \eqref{eq:groth-def}\\
 $r_k$, $\gd$ & Haagerup's coefficients and integral; \eqref{eq:phi-haagerup}, \eqref{eq:gd-def}\\
 $\lone{P}$, $[X^j]P$ & $\ell^1$ norm and coefficients of a real polynomial\\
 $\gC$, $\gCC$, $\mathcal{N}_\rho$ & Gaussian measures, law of a Gaussian pair; Definition~\ref{def:pair}\\
@@ -1588,7 +1575,7 @@ The first three give~\eqref{eq:scalar-gates} for $\pm\gamma$; the fourth implies
 The ancillary directory \path{anc/} of this paper is a self-contained Lean~4 package which depends only on Mathlib (version \texttt{v4.34.1}, pinned together with the Lean toolchain). It proves Theorem~\ref{thm:main} without hypotheses. All certificate data are Lean literals in the source tree; there are no external data files and no external verifier.
 
 \subsection{The statement}
-The file \path{Haagerup/Statement.lean} contains the definitions that occur in the statement: for a complex $m\times n$ matrix $A$, \texttt{scalarOpt}~$A$ is the supremum of $|\sum A_{rs}\overline{\epsilon_r}\delta_s|$ over unimodular scalars, and \texttt{vectorOpt}~$A$ the supremum of $|\sum A_{rs}\langle u_r,v_s\rangle|$ over unit vectors of $\C^\iota$, for all finite types $\iota$; \texttt{IsBound}~$K$ states $\texttt{vectorOpt}\,A\le K\cdot\texttt{scalarOpt}\,A$ for every finite complex matrix $A$; \texttt{complexGrothendieckConstant} is the infimum of all such $K$; and \texttt{gammaDagger} is the integral $\int_0^{\pi/2}\cos^2t/\sqrt{1+\sin^2t}\,dt$. These are the quantities $C(A)$, $V(A)$, $\KGC$ and $\gd$ of Section~\ref{sec:prelim}. The six public theorems, all in the namespace \texttt{Haagerup}, are the following; the first is proved in \path{Haagerup/CertCheck.lean} and the others in \path{Haagerup.lean}:
+The file \path{Haagerup/Statement.lean} contains the definitions that occur in the statement: for a complex $m\times n$ matrix $A$, \texttt{vectorOpt}~$A$ is the supremum of $|\sum A_{rs}\langle u_r,v_s\rangle|$ over unit vectors of $\C^\iota$, for all finite types $\iota$, and \texttt{scalarOpt}~$A$ the supremum of $|\sum A_{rs}\overline{\epsilon_r}\delta_s|$ over unimodular scalars; \texttt{IsBound}~$K$ states $\texttt{vectorOpt}\,A\le K\cdot\texttt{scalarOpt}\,A$ for every finite complex matrix $A$; \texttt{complexGrothendieckConstant} is the infimum of all such $K$; and \texttt{gammaDagger} is the integral $\int_0^{\pi/2}\cos^2t/\sqrt{1+\sin^2t}\,dt$. These are the quantities $V(A)$, $C(A)$, $\KGC$ and $\gd$ of Section~1. The six public theorems, all in the namespace \texttt{Haagerup}, are the following; the first is proved in \path{Haagerup/CertCheck.lean} and the others in \path{Haagerup.lean}:
 \begin{quote}\footnotesize\ttfamily
 theorem isBound\_cert : Statement.IsBound (1 / ((cCertQ : $\R$) - (deltaCertQ : $\R$)))\\[2pt]
 theorem certificate\_value :\\
@@ -1690,11 +1677,6 @@ Preprint, \texttt{arXiv:2603.30039}, March 2026.
 S.~Kaijser,
 \emph{A note on the Grothendieck constant with an application to harmonic analysis},
 UUDM Report 1973:10, Uppsala University, 1973.
-
-\bibitem{Kon90}
-H.~K\"onig,
-\emph{On the complex Grothendieck constant in the $n$-dimensional case},
-in \emph{Geometry of Banach Spaces} (Strobl, 1989), London Math.\ Soc.\ Lecture Note Ser., vol.~158, Cambridge Univ.\ Press, Cambridge, 1990, pp.~181--198.
 
 \bibitem{Kri77}
 J.-L.~Krivine,
