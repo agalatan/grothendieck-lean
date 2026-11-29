@@ -15,37 +15,40 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs3_8 : List (Rat × List Nat) := [
-  (97 / 200, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+def newMeanArcs3_27 : List (Rat × List Nat) := [
+  (6 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newMean3_part8 :
-    sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
-      656 newMeanArcs3_8
-      36291847402041667979666 = some 38054153030319830631656 := by
+theorem newMean3_part27 :
+    sumSimpsonArcs (q1Unit 11)
+      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRhoQ (⟨3, by decide⟩ : Fin 10)))
+      1092 newMeanArcs3_27
+      147925428722371401681842 = some 151036768534450847549946 := by
   decide +kernel
 
-def newMeanArcs3_9 : List (Rat × List Nat) := [
-  (97 / 200, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+def newMeanArcs3_28 : List (Rat × List Nat) := [
+  (6 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newMean3_part9 :
-    sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
-      688 newMeanArcs3_9
-      38054153030319830631656 = some 39815335614664774155812 := by
+theorem newMean3_part28 :
+    sumSimpsonArcs (q1Unit 11)
+      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRhoQ (⟨3, by decide⟩ : Fin 10)))
+      1124 newMeanArcs3_28
+      151036768534450847549946 = some 154011907815038768233458 := by
   decide +kernel
 
-def newMeanArcs3_10 : List (Rat × List Nat) := [
-  (97 / 200, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+def newMeanArcs3_29 : List (Rat × List Nat) := [
+  (6 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newMean3_part10 :
-    sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
-      720 newMeanArcs3_10
-      39815335614664774155812 = some 41575354911025560193686 := by
+theorem newMean3_part29 :
+    sumSimpsonArcs (q1Unit 11)
+      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRhoQ (⟨3, by decide⟩ : Fin 10)))
+      1156 newMeanArcs3_29
+      154011907815038768233458 = some 156886054762714927842872 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

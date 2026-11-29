@@ -8,12 +8,12 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4020271923 < K \le 1.404549571 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4020271923 < K \le 1.4044934005 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
 | lower bound (strict) | `1.4020271923` | `14020271923 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
-| upper bound (weak, $\le$) | `1.404549571` | `1404549571 / 1000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
+| upper bound (weak, $\le$) | `1.4044934005` | `14044934005 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
 `main_bounds` reads
@@ -21,7 +21,7 @@ $$1.4020271923 < K \le 1.404549571 < 1/\gamma^\dagger = 1.40457593\ldots$$
 ```lean
 theorem main_bounds :
     (14020271923 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
-      complexGrothendieckConstant ≤ 1404549571 / 1000000000
+      complexGrothendieckConstant ≤ 14044934005 / 10000000000
 ```
 
 It has no hypotheses. Its axioms are Lean's three standard ones and `native_decide` facts that are all among those
@@ -33,7 +33,7 @@ Each bound is the rounding of an exact value that Lean also states.
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
 | lower endpoint ($\le K$) | `1000000000000 / 713252927947` | $1.402027192343061003\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
-| upper bound ($K \le$) | $10^{30}/711972023533048975195531512839$ | $1.404549570694726990\ldots$ | `Grothe.Upper.bound` | up to nine decimals (`Grothe.Upper.constant_le`) |
+| upper bound ($K \le$) | $10^{30}/712000497586255998863530726815$ | $1.404493400482285504\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
 $\lvert\sum a_{ij}\overline{\varepsilon_i}\delta_j\rvert$ over unimodular scalars and $V(A)$ the supremum of
@@ -41,8 +41,8 @@ $\lvert\sum a_{ij}\langle x_i,y_j\rangle\rvert$ over unit vectors of a complex H
 (`scalarOpt`, `vectorOpt` in `Grothe/Statement.lean`). A number $K$ is a *Grothendieck bound* (`IsBound K`) if
 $V(A)\le K\,C(A)$ for every $A$, and $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds.
 
-- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 711972023533048975195531512839)`. For every finite
-  complex matrix, $V(A)\le [10^{30}/711972023533048975195531512839]\,C(A)$.
+- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712000497586255998863530726815)`. For every finite
+  complex matrix, $V(A)\le [10^{30}/712000497586255998863530726815]\,C(A)$.
 - Lower bound: every Grothendieck bound is at least the lower endpoint; for every $K$ below the endpoint some
   matrix has $V(A) > K\,C(A)$.
 
@@ -52,7 +52,7 @@ $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt = 0.711958659\ld
 is the value Haagerup proposed for $K$ in 1987. The comparison $K < 1/\gamma^\dagger$ is proved in the article's package [`haagerup-article/anc`](../haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` (from
 its own bound and $0.711958633 < \gamma^\dagger < 0.711958683$); the main target does not define $\gamma^\dagger$.
 
-The upper bound is below Haagerup's value by about $2.64\cdot10^{-5}$. Haagerup's own 1987 theorem is the weaker
+The upper bound is below Haagerup's value by about $8.25\cdot10^{-5}$. Haagerup's own 1987 theorem is the weaker
 bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
@@ -86,18 +86,18 @@ at $v=c\delta/(\hat\varepsilon\tau)$. Lean checks both branches in the kernel. [
 
 ## Behind the upper bound
 
-The certificate mixes the base Gaussian rounding channels of `Grothe/Upper/Certificate/` with bivariate resmoothed-cell channels (`customTCellRows` at Pythagorean parameters `(924825/968633, 288008/968633)` and `(145435/165037, 78012/165037)`, 251 head terms each, with second-coordinate polynomials `Q(X)` of degree up to `37` in `X = t^2` and `Q(0) = 0`), extended multi-term phase rounding (`phaseMuList 881`, 881 head terms), and reflected tiger rounding (`tigMuList`, 251 head terms) in `Grothe/Upper/Bivariate/`. Taking absolute values after mixing all interval heads preserves signed cancellation, and every disk positivity check, piecewise-`j` sub-arc Hardy circle budget, and rational tail comparison after Parseval head-energy subtraction (`headParsevalLo`) reduces in Lean's kernel.
+The certificate mixes bivariate closed-form rational-Chebyshev algebraic unit-disk Cayley cell channels (`cayleyTCellRows` at Pythagorean parameters `(924825/968633, 288008/968633)` and `(145435/165037, 78012/165037)`, and `cayleyTCellRows2` at `(23187/24245, 7084/24245)` and `(87841/98209, 43920/98209)`, 251 head terms each, from `2,800` integer harmonic coefficients on a `160 × 160` dyadic mesh in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `37` in `X = t^2` and `Q(0) = 0`), extended multi-term phase rounding (`phaseMuList 881`, 881 head terms), and three wide non-uniform dyadic 32-bit reflected-tiger vortex channels (`wideTigMuList` on `112 × 144 × 64`, `mCenter = 31`, `aMax = 33`, 251 head terms) in `Grothe/Upper/Bivariate/`. Taking absolute values after mixing all interval heads preserves signed cancellation, and every disk positivity check, piecewise-`j` sub-arc Hardy circle budget, and rational tail comparison after Parseval head-energy subtraction (`headParsevalLo`) reduces in Lean's kernel.
 
 | quantity | exact value | Lean declaration |
 |---|---|---|
 | target slope | `1` | `Bivariate.center` |
-| weighted head deviation | at most `288027898244473 / 10^15` | `Bivariate.head_ok` |
-| weighted sum of the tail caps | `78222478024804468487161 / 10^30` | weighted error in `Bivariate.residual` |
-| total residual | `288027976466951024804468487161 / 10^30` | `Bivariate.residual_eq` |
-| transfer factor | `10^30 / 711972023533048975195531512839` | `Grothe.Upper.Bivariate.isBound`, `Grothe.Upper.bound` |
-| bound rounded upward | `1404549571 / 1000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
+| weighted head deviation | at most `287999460425868 / 10^15` | `Bivariate.head_ok` |
+| weighted sum of the tail caps | `41987876001136469273185 / 10^30` | weighted error in `Bivariate.residual` |
+| total residual | `287999502413744001136469273185 / 10^30` | `Bivariate.residual_eq` |
+| transfer factor | `10^30 / 712000497586255998863530726815` | `Grothe.Upper.Bivariate.isBound`, `Grothe.Upper.bound` |
+| bound rounded upward | `14044934005 / 10000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
 
-The analytic realization, kernel-checked Taylor-model sub-arc contour budgets, Parseval tail subtraction, and variable-cutoff transfer use Lean's kernel. The native checks `Grothe.Upper.Bivariate.custom_tcell_rows_ok` and `Grothe.Upper.Bivariate.budgets_ok` verify the resmoothed cell overlap table and evaluate the weighted interval head, Parseval energy floors, and head lengths from their definitions. [Parameters](../Grothe/Upper/Bivariate/Parameters.lean) · [Smoothed table](../Grothe/Upper/Bivariate/SmoothedTable.lean) · [Contour checks](../Grothe/Upper/Bivariate/ContourChecks.lean) · [Head comparison](../Grothe/Upper/Bivariate/Head.lean) · [Transfer theorem](../Grothe/Upper/Bivariate/Bound.lean).
+The analytic realization, algebraic unit-disk Cayley identity, kernel-checked Taylor-model sub-arc contour budgets, Parseval tail subtraction, and variable-cutoff transfer use Lean's kernel. The native checks `Grothe.Upper.Data.cayley_harm_ok`, `Grothe.Upper.Bivariate.cayley_tcell_rows_ok`, `Grothe.Upper.Bivariate.cayley_tcell_rows2_ok`, `Grothe.Upper.Data.wide_tig_sos_ok`, `Grothe.Upper.Bivariate.wide_tig_mu_ok`, and `Grothe.Upper.Bivariate.budgets_ok` verify the closed-form Cayley harmonic bound, both smoothed Cayley cell overlap tables, the 32-bit wide reflected-tiger SOS and overlap tables, and the weighted interval head, Parseval energy floors, and head lengths from their definitions. [Parameters](../Grothe/Upper/Bivariate/Parameters.lean) · [Cayley cell data](../Grothe/Upper/Rounding/Data/CayleyTCellData.lean) · [Cayley smoothed table](../Grothe/Upper/Bivariate/CayleySmoothedTable.lean) · [Wide tiger overlap](../Grothe/Upper/Bivariate/WideTigerOverlap.lean) · [Contour checks](../Grothe/Upper/Bivariate/ContourChecks.lean) · [Head comparison](../Grothe/Upper/Bivariate/Head.lean) · [Transfer theorem](../Grothe/Upper/Bivariate/Bound.lean).
 
 ## Other numbers you will meet
 
@@ -105,6 +105,7 @@ None of these is the current bound.
 
 | number | what it is | where |
 |---|---|---|
+| `1.404549571` | an earlier upper bound of this repository: the resmoothed bivariate mixture before the wide dyadic reflected-tiger map (#962), $10^{30}/711972023533048975195531512839 = 1.4045495706947\ldots$ rounded up to nine decimals | git history |
 | `1.404550522` | an earlier upper bound of this repository: the unresmoothed bivariate mixture certificate, $10^{30}/711971541341811014386385764712 = 1.4045505219427\ldots$ rounded up to nine decimals | git history |
 | `1.404554025` | an earlier upper bound of this repository: the initial twelve-preprocessor bivariate certificate (#856), $10^{27}/711969765819834623238463058 = 1.4045540246340\ldots$ rounded up to nine decimals | git history |
 | `1.404556392` | an earlier upper bound of this repository: the angular-selector mixture, $10^{27}/711968565817136711740669035 = 1.4045563919697\ldots$ rounded up to nine decimals | `Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/Bound.lean` |

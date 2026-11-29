@@ -15,40 +15,40 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs2_64 : List (Rat × List Nat) := [
+def newMeanArcs2_58 : List (Rat × List Nat) := [
   (469 / 1000, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean2_part64 :
+theorem newMean2_part58 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRhoQ (⟨2, by decide⟩ : Fin 5)))
-      1517 newMeanArcs2_64
-      83921813969366738943245 = some 84788717093284366697611 := by
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
+        (newRhoQ (⟨2, by decide⟩ : Fin 10)))
+      1088 newMeanArcs2_58
+      60742283923427397802617 = some 61626507124826349791353 := by
   decide +kernel
 
-def newMeanArcs2_65 : List (Rat × List Nat) := [
+def newMeanArcs2_59 : List (Rat × List Nat) := [
   (469 / 1000, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean2_part65 :
+theorem newMean2_part59 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRhoQ (⟨2, by decide⟩ : Fin 5)))
-      1533 newMeanArcs2_65
-      84788717093284366697611 = some 85654965204187129170242 := by
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
+        (newRhoQ (⟨2, by decide⟩ : Fin 10)))
+      1104 newMeanArcs2_59
+      61626507124826349791353 = some 62510951123928266314052 := by
   decide +kernel
 
-def newMeanArcs2_66 : List (Rat × List Nat) := [
+def newMeanArcs2_60 : List (Rat × List Nat) := [
   (469 / 1000, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean2_part66 :
+theorem newMean2_part60 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRhoQ (⟨2, by decide⟩ : Fin 5)))
-      1549 newMeanArcs2_66
-      85654965204187129170242 = some 86520544294760603122849 := by
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
+        (newRhoQ (⟨2, by decide⟩ : Fin 10)))
+      1120 newMeanArcs2_60
+      62510951123928266314052 = some 63395580675688200464113 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

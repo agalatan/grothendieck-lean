@@ -2,6 +2,7 @@ import Grothe.Upper.Bivariate.ContourChecks
 import Grothe.Upper.Bivariate.Head
 import Grothe.Upper.Bivariate.SubArcSound
 import Grothe.Upper.Certificate.Bound
+import Grothe.Upper.Rounding.CayleyCell
 
 set_option warningAsError true
 
@@ -16,6 +17,8 @@ namespace Grothe.Upper.Bivariate
 
 open Finset Polynomial MeasureTheory
 open Grothe.Upper.Kernel Grothe.Upper.Kernel.Cell Grothe.Upper.Kernel.Hardy Grothe.Upper.Data
+open Grothe.Upper.Kernel.WideCell
+open Grothe.Upper.Kernel.CayleyCell
 
 noncomputable section
 
@@ -30,7 +33,7 @@ private lemma l1_ofListQ_le_one {l : List ℚ}
     l1 (ofListQ l) ≤ 1 :=
   (l1_ofListQ_le l).trans (by simpa only [Rat.cast_one] using Rat.cast_le.2 (of_decide_eq_true h))
 
-private lemma new_tail_cmp_of_fin (m : Fin 5) :
+private lemma new_tail_cmp_of_fin (m : Fin 10) :
     (((newBudgetQ m : ℝ) - (newEnergyFloor m : ℝ)) /
       (newRhoQ m : ℝ) ^ 4) * (newRhoQ m : ℝ)⁻¹ ^ (2 * (2 * newLastIndex m + 1)) ≤
       (newTailCap m : ℝ) ^ 2 * (1 - (newRhoQ m : ℝ)⁻¹ ^ 4) := by
@@ -43,127 +46,285 @@ private lemma toLp_congr_fn {F₁ F₂ : ℂ × ℂ → ℂ} (h₁ : MemLp F₁ 
     (heq : F₁ = F₂) : h₁.toLp F₁ = h₂.toLp F₂ := by
   subst heq; rfl
 
-private def fTCell : ℂ × ℂ → ℂ := cellFn tcellCreArr tcellCimArr
+private def fCayleyTCell : ℂ × ℂ → ℂ :=
+  cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16
 
-private def fSmoothedCustom : ℂ × ℂ → ℂ :=
-  smoothMap (ctCustomQ : ℝ) (stCustomQ : ℝ) (seCustomQ : ℝ) (ceCustomQ : ℝ) fTCell
+private def fSmoothedCayley : ℂ × ℂ → ℂ :=
+  smoothMap (ctCayleyQ : ℝ) (stCayleyQ : ℝ) (seCayleyQ : ℝ) (ceCayleyQ : ℝ) fCayleyTCell
 
-private lemma memLp_fSmoothedCustom : MemLp fSmoothedCustom 2 mu2 :=
-  memLp_smoothMap (ctCustomQ : ℝ) (stCustomQ : ℝ) (seCustomQ : ℝ) (ceCustomQ : ℝ)
-    (measurable_cellFn tcellCreArr tcellCimArr) (norm_cellFn_le tcell_sos_ok)
+private lemma memLp_fSmoothedCayley : MemLp fSmoothedCayley 2 mu2 :=
+  memLp_smoothMap (ctCayleyQ : ℝ) (stCayleyQ : ℝ) (seCayleyQ : ℝ) (ceCayleyQ : ℝ)
+    (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
 
-private def gSmoothedCustomLp : Lp ℂ 2 mu2 := memLp_fSmoothedCustom.toLp fSmoothedCustom
+private def gSmoothedCayleyLp : Lp ℂ 2 mu2 := memLp_fSmoothedCayley.toLp fSmoothedCayley
 
-private lemma hdCustomQ : ctCustomQ ^ 2 + stCustomQ ^ 2 = 1 := by norm_num [ctCustomQ, stCustomQ]
-private lemma heCustomQ : seCustomQ ^ 2 + ceCustomQ ^ 2 = 1 := by norm_num [seCustomQ, ceCustomQ]
+private lemma hdCayleyQ : ctCayleyQ ^ 2 + stCayleyQ ^ 2 = 1 := by
+  norm_num [ctCayleyQ, stCayleyQ]
+private lemma heCayleyQ : seCayleyQ ^ 2 + ceCayleyQ ^ 2 = 1 := by
+  norm_num [seCayleyQ, ceCayleyQ]
 
-private lemma gSmoothedCustomLp_eq_nat :
-    gSmoothedCustomLp =
+private lemma gSmoothedCayleyLp_eq_nat :
+    gSmoothedCayleyLp =
       (memLp_smoothMap ((924825 : ℝ) / 968633) ((288008 : ℝ) / 968633)
         ((145435 : ℝ) / 165037) ((78012 : ℝ) / 165037)
-        (measurable_cellFn tcellCreArr tcellCimArr) (norm_cellFn_le tcell_sos_ok)).toLp
+        (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+        (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)).toLp
       (smoothMap ((924825 : ℝ) / 968633) ((288008 : ℝ) / 968633)
-        ((145435 : ℝ) / 165037) ((78012 : ℝ) / 165037) fTCell) := by
-  have hct : (ctCustomQ : ℝ) = (924825 : ℝ) / 968633 := by norm_num [ctCustomQ]
-  have hst : (stCustomQ : ℝ) = (288008 : ℝ) / 968633 := by norm_num [stCustomQ]
-  have hse : (seCustomQ : ℝ) = (145435 : ℝ) / 165037 := by norm_num [seCustomQ]
-  have hce : (ceCustomQ : ℝ) = (78012 : ℝ) / 165037 := by norm_num [ceCustomQ]
-  refine toLp_congr_fn memLp_fSmoothedCustom _ ?_
-  unfold fSmoothedCustom
+        ((145435 : ℝ) / 165037) ((78012 : ℝ) / 165037) fCayleyTCell) := by
+  have hct : (ctCayleyQ : ℝ) = (924825 : ℝ) / 968633 := by norm_num [ctCayleyQ]
+  have hst : (stCayleyQ : ℝ) = (288008 : ℝ) / 968633 := by norm_num [stCayleyQ]
+  have hse : (seCayleyQ : ℝ) = (145435 : ℝ) / 165037 := by norm_num [seCayleyQ]
+  have hce : (ceCayleyQ : ℝ) = (78012 : ℝ) / 165037 := by norm_num [ceCayleyQ]
+  refine toLp_congr_fn memLp_fSmoothedCayley _ ?_
+  unfold fSmoothedCayley
   rw [hct, hst, hse, hce]
 
-private def fTig : ℂ × ℂ → ℂ := cellFn tigCreArr tigCimArr
+private def fSmoothedCayley2 : ℂ × ℂ → ℂ :=
+  smoothMap (ctCayley2Q : ℝ) (stCayley2Q : ℝ) (seCayley2Q : ℝ) (ceCayley2Q : ℝ) fCayleyTCell
 
-private lemma memLp_fTig : MemLp fTig 2 mu2 := memLp_cellFn tig_sos_ok
+private lemma memLp_fSmoothedCayley2 : MemLp fSmoothedCayley2 2 mu2 :=
+  memLp_smoothMap (ctCayley2Q : ℝ) (stCayley2Q : ℝ) (seCayley2Q : ℝ) (ceCayley2Q : ℝ)
+    (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
 
-private def gTigLp : Lp ℂ 2 mu2 := memLp_fTig.toLp fTig
+private def gSmoothedCayley2Lp : Lp ℂ 2 mu2 := memLp_fSmoothedCayley2.toLp fSmoothedCayley2
+
+private lemma hdCayley2Q : ctCayley2Q ^ 2 + stCayley2Q ^ 2 = 1 := by
+  norm_num [ctCayley2Q, stCayley2Q]
+private lemma heCayley2Q : seCayley2Q ^ 2 + ceCayley2Q ^ 2 = 1 := by
+  norm_num [seCayley2Q, ceCayley2Q]
+
+private lemma gSmoothedCayley2Lp_eq_nat :
+    gSmoothedCayley2Lp =
+      (memLp_smoothMap ((23187 : ℝ) / 24245) ((7084 : ℝ) / 24245)
+        ((87841 : ℝ) / 98209) ((43920 : ℝ) / 98209)
+        (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+        (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)).toLp
+      (smoothMap ((23187 : ℝ) / 24245) ((7084 : ℝ) / 24245)
+        ((87841 : ℝ) / 98209) ((43920 : ℝ) / 98209) fCayleyTCell) := by
+  have hct : (ctCayley2Q : ℝ) = (23187 : ℝ) / 24245 := by norm_num [ctCayley2Q]
+  have hst : (stCayley2Q : ℝ) = (7084 : ℝ) / 24245 := by norm_num [stCayley2Q]
+  have hse : (seCayley2Q : ℝ) = (87841 : ℝ) / 98209 := by norm_num [seCayley2Q]
+  have hce : (ceCayley2Q : ℝ) = (43920 : ℝ) / 98209 := by norm_num [ceCayley2Q]
+  refine toLp_congr_fn memLp_fSmoothedCayley2 _ ?_
+  unfold fSmoothedCayley2
+  rw [hct, hst, hse, hce]
+
+private lemma wide_tig_sos_ok' :
+    sosAllOKWide32 wideTigNModes ((wideTigU1.size - 1) * (wideTigU2.size - 1))
+      wideTigCreArr wideTigCimArr wideTigQreArr wideTigQimArr = true := by
+  have h : (wideTigU1.size - 1) * (wideTigU2.size - 1) = 16128 := by
+    decide +kernel
+  rw [h]
+  exact wide_tig_sos_ok
+
+private def fTigWide32 : ℂ × ℂ → ℂ :=
+  wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+    wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr
+
+private lemma memLp_fTigWide32 : MemLp fTigWide32 2 mu2 :=
+  memLp_wideCellFn32 wide_tig_u1_ok wide_tig_u2_ok
+    wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok'
+
+private def gTigWide32Lp : Lp ℂ 2 mu2 := memLp_fTigWide32.toLp fTigWide32
 
 private lemma hq_nil : l1 (ofListQ []) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
-private lemma hnewP0_neg : l1 (ofListQ (newP0.map (- ·))) ≤ 1 :=
-  l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewP0 : l1 (ofListQ newP0) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewQ0 : l1 (ofListQ newQ0) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewP1 : l1 (ofListQ newP1) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewQ1 : l1 (ofListQ newQ1) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewP2 : l1 (ofListQ newP2) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewQ2 : l1 (ofListQ newQ2) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewP3 : l1 (ofListQ newP3) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewQ3 : l1 (ofListQ newQ3) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewP4 : l1 (ofListQ newP4) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewQ4 : l1 (ofListQ newQ4) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP5 : l1 (ofListQ newP5) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewQ5 : l1 (ofListQ newQ5) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP6 : l1 (ofListQ newP6) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP7_neg : l1 (ofListQ (newP7.map (- ·))) ≤ 1 :=
+  l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP7 : l1 (ofListQ newP7) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP8_neg : l1 (ofListQ (newP8.map (- ·))) ≤ 1 :=
+  l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP8 : l1 (ofListQ newP8) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP9_neg : l1 (ofListQ (newP9.map (- ·))) ≤ 1 :=
+  l1_ofListQ_le_one (by decide +kernel)
+private lemma hnewP9 : l1 (ofListQ newP9) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 
-private def newHChan : Fin 5 → ℕ → ℝ
-  | ⟨0, _⟩ => bivarKernel (ofListQ (newP0.map (- ·))) (ofListQ newP0) (energy gTigLp)
-  | ⟨1, _⟩ => bivarKernel (ofListQ newP1) (ofListQ newQ1) (energy gSmoothedCustomLp)
-  | ⟨2, _⟩ => bivarKernel (ofListQ newP2) (ofListQ newQ2) (energy gSmoothedCustomLp)
-  | ⟨3, _⟩ => bivarKernel (ofListQ newP3) (ofListQ []) (energy (memLp_phase2.toLp phase2))
-  | ⟨4, _⟩ => bivarKernel (ofListQ newP4) (ofListQ newQ4) (energy gSmoothedCustomLp)
-  | ⟨_ + 5, h⟩ => absurd h (by omega)
+private def newHChan : Fin 10 → ℕ → ℝ
+  | ⟨0, _⟩ => bivarKernel (ofListQ newP0) (ofListQ newQ0) (energy gSmoothedCayleyLp)
+  | ⟨1, _⟩ => bivarKernel (ofListQ newP1) (ofListQ newQ1) (energy gSmoothedCayleyLp)
+  | ⟨2, _⟩ => bivarKernel (ofListQ newP2) (ofListQ newQ2) (energy gSmoothedCayleyLp)
+  | ⟨3, _⟩ => bivarKernel (ofListQ newP3) (ofListQ newQ3) (energy gSmoothedCayley2Lp)
+  | ⟨4, _⟩ => bivarKernel (ofListQ newP4) (ofListQ newQ4) (energy gSmoothedCayley2Lp)
+  | ⟨5, _⟩ => bivarKernel (ofListQ newP5) (ofListQ newQ5) (energy gSmoothedCayley2Lp)
+  | ⟨6, _⟩ => bivarKernel (ofListQ newP6) (ofListQ []) (energy (memLp_phase2.toLp phase2))
+  | ⟨7, _⟩ => bivarKernel (ofListQ (newP7.map (- ·))) (ofListQ newP7) (energy gTigWide32Lp)
+  | ⟨8, _⟩ => bivarKernel (ofListQ (newP8.map (- ·))) (ofListQ newP8) (energy gTigWide32Lp)
+  | ⟨9, _⟩ => bivarKernel (ofListQ (newP9.map (- ·))) (ofListQ newP9) (energy gTigWide32Lp)
+  | ⟨_ + 10, h⟩ => absurd h (by omega)
 
-private lemma newHChan_summable (m : Fin 5) : Summable fun n ↦ |newHChan m n| := by
+private lemma newHChan_summable (m : Fin 10) : Summable fun n ↦ |newHChan m n| := by
   fin_cases m
-  · exact summable_abs_bivarKernel _ _ hnewP0_neg hnewP0 _ (summable_abs_energy gTigLp)
+  · exact summable_abs_bivarKernel _ _ hnewP0 hnewQ0 _
+      (summable_abs_energy gSmoothedCayleyLp)
   · exact summable_abs_bivarKernel _ _ hnewP1 hnewQ1 _
-      (summable_abs_energy gSmoothedCustomLp)
+      (summable_abs_energy gSmoothedCayleyLp)
   · exact summable_abs_bivarKernel _ _ hnewP2 hnewQ2 _
-      (summable_abs_energy gSmoothedCustomLp)
-  · exact summable_abs_bivarKernel _ _ hnewP3 hq_nil _
-      (summable_abs_energy (memLp_phase2.toLp phase2))
+      (summable_abs_energy gSmoothedCayleyLp)
+  · exact summable_abs_bivarKernel _ _ hnewP3 hnewQ3 _
+      (summable_abs_energy gSmoothedCayley2Lp)
   · exact summable_abs_bivarKernel _ _ hnewP4 hnewQ4 _
-      (summable_abs_energy gSmoothedCustomLp)
+      (summable_abs_energy gSmoothedCayley2Lp)
+  · exact summable_abs_bivarKernel _ _ hnewP5 hnewQ5 _
+      (summable_abs_energy gSmoothedCayley2Lp)
+  · exact summable_abs_bivarKernel _ _ hnewP6 hq_nil _
+      (summable_abs_energy (memLp_phase2.toLp phase2))
+  · exact summable_abs_bivarKernel _ _ hnewP7_neg hnewP7 _
+      (summable_abs_energy gTigWide32Lp)
+  · exact summable_abs_bivarKernel _ _ hnewP8_neg hnewP8 _
+      (summable_abs_energy gTigWide32Lp)
+  · exact summable_abs_bivarKernel _ _ hnewP9_neg hnewP9 _
+      (summable_abs_energy gTigWide32Lp)
 
-private lemma newHChan_dominated (m : Fin 5) : DominatedKernel (radialKernel (newHChan m)) := by
-  have hsm_mCustom := measurable_smoothMap (ctCustomQ : ℝ) (stCustomQ : ℝ)
-    (seCustomQ : ℝ) (ceCustomQ : ℝ) (measurable_cellFn tcellCreArr tcellCimArr)
-  have hsm_1Custom := norm_smoothMap_le (ctCustomQ : ℝ) (stCustomQ : ℝ)
-    (seCustomQ : ℝ) (ceCustomQ : ℝ) (norm_cellFn_le tcell_sos_ok)
-  have hsm_rotCustom : ∀ c x, ‖c‖ = 1 → fSmoothedCustom (rot2 c x) = c * fSmoothedCustom x :=
-    fun c x hc ↦ smoothMap_rot2 (ctCustomQ : ℝ) (stCustomQ : ℝ) (seCustomQ : ℝ) (ceCustomQ : ℝ)
-      (fun _ v hc' ↦ cellFn_rot2 tcellCreArr tcellCimArr hc' v) hc x
+private lemma newHChan_dominated (m : Fin 10) : DominatedKernel (radialKernel (newHChan m)) := by
+  have hsm_mCayley := measurable_smoothMap (ctCayleyQ : ℝ) (stCayleyQ : ℝ)
+    (seCayleyQ : ℝ) (ceCayleyQ : ℝ)
+    (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+  have hsm_1Cayley := norm_smoothMap_le (ctCayleyQ : ℝ) (stCayleyQ : ℝ)
+    (seCayleyQ : ℝ) (ceCayleyQ : ℝ)
+    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+  have hsm_rotCayley : ∀ c x, ‖c‖ = 1 → fSmoothedCayley (rot2 c x) = c * fSmoothedCayley x :=
+    fun c x hc ↦ smoothMap_rot2 (ctCayleyQ : ℝ) (stCayleyQ : ℝ)
+      (seCayleyQ : ℝ) (ceCayleyQ : ℝ)
+      (fun _ v hc' ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc' v) hc x
+  have hsm_mCayley2 := measurable_smoothMap (ctCayley2Q : ℝ) (stCayley2Q : ℝ)
+    (seCayley2Q : ℝ) (ceCayley2Q : ℝ)
+    (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+  have hsm_1Cayley2 := norm_smoothMap_le (ctCayley2Q : ℝ) (stCayley2Q : ℝ)
+    (seCayley2Q : ℝ) (ceCayley2Q : ℝ)
+    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+  have hsm_rotCayley2 : ∀ c x, ‖c‖ = 1 → fSmoothedCayley2 (rot2 c x) = c * fSmoothedCayley2 x :=
+    fun c x hc ↦ smoothMap_rot2 (ctCayley2Q : ℝ) (stCayley2Q : ℝ)
+      (seCayley2Q : ℝ) (ceCayley2Q : ℝ)
+      (fun _ v hc' ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc' v) hc x
   fin_cases m
-  · exact (rounding_diskKernel (measurable_cellFn tigCreArr tigCimArr)
-      (norm_cellFn_le tig_sos_ok) (fun _ u hc ↦ cellFn_rot2 tigCreArr tigCimArr hc u)
-      memLp_fTig hnewP0_neg hnewP0).dominated
-  · exact (rounding_diskKernel hsm_mCustom hsm_1Custom hsm_rotCustom memLp_fSmoothedCustom
+  · exact (rounding_diskKernel hsm_mCayley hsm_1Cayley hsm_rotCayley memLp_fSmoothedCayley
+      hnewP0 hnewQ0).dominated
+  · exact (rounding_diskKernel hsm_mCayley hsm_1Cayley hsm_rotCayley memLp_fSmoothedCayley
       hnewP1 hnewQ1).dominated
-  · exact (rounding_diskKernel hsm_mCustom hsm_1Custom hsm_rotCustom memLp_fSmoothedCustom
+  · exact (rounding_diskKernel hsm_mCayley hsm_1Cayley hsm_rotCayley memLp_fSmoothedCayley
       hnewP2 hnewQ2).dominated
-  · exact (rounding_diskKernel measurable_phase2 norm_phase2_le
-      (fun _ u hc ↦ phase2_rot2 hc u) memLp_phase2 hnewP3 hq_nil).dominated
-  · exact (rounding_diskKernel hsm_mCustom hsm_1Custom hsm_rotCustom memLp_fSmoothedCustom
+  · exact (rounding_diskKernel hsm_mCayley2 hsm_1Cayley2 hsm_rotCayley2 memLp_fSmoothedCayley2
+      hnewP3 hnewQ3).dominated
+  · exact (rounding_diskKernel hsm_mCayley2 hsm_1Cayley2 hsm_rotCayley2 memLp_fSmoothedCayley2
       hnewP4 hnewQ4).dominated
+  · exact (rounding_diskKernel hsm_mCayley2 hsm_1Cayley2 hsm_rotCayley2 memLp_fSmoothedCayley2
+      hnewP5 hnewQ5).dominated
+  · exact (rounding_diskKernel measurable_phase2 norm_phase2_le
+      (fun _ u hc ↦ phase2_rot2 hc u) memLp_phase2 hnewP6 hq_nil).dominated
+  · exact (rounding_diskKernel
+      (measurable_wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn32_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok')
+      (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide32 hnewP7_neg hnewP7).dominated
+  · exact (rounding_diskKernel
+      (measurable_wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn32_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok')
+      (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide32 hnewP8_neg hnewP8).dominated
+  · exact (rounding_diskKernel
+      (measurable_wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn32_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok')
+      (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide32 hnewP9_neg hnewP9).dominated
 
-private lemma newHChan_mem (m : Fin 5) (n : ℕ) (hn : n < newLastIndex m + 1) :
+private lemma newHChan_mem (m : Fin 10) (n : ℕ) (hn : n < newLastIndex m + 1) :
     mem (newHChan m n) ((newHeadIntervals m).getD n zeroI) := by
-  have hdCustomR : ((924825 : ℝ) / 968633) ^ 2 + ((288008 : ℝ) / 968633) ^ 2 = 1 := by
+  have hdCayleyR : ((924825 : ℝ) / 968633) ^ 2 + ((288008 : ℝ) / 968633) ^ 2 = 1 := by
     norm_num
-  have heCustomR : ((145435 : ℝ) / 165037) ^ 2 + ((78012 : ℝ) / 165037) ^ 2 = 1 := by
+  have heCayleyR : ((145435 : ℝ) / 165037) ^ 2 + ((78012 : ℝ) / 165037) ^ 2 = 1 := by
+    norm_num
+  have hdCayley2R : ((23187 : ℝ) / 24245) ^ 2 + ((7084 : ℝ) / 24245) ^ 2 = 1 := by
+    norm_num
+  have heCayley2R : ((87841 : ℝ) / 98209) ^ 2 + ((43920 : ℝ) / 98209) ^ 2 = 1 := by
     norm_num
   fin_cases m
-  · dsimp only [newHChan, newHeadIntervals, gTigLp, memLp_fTig, fTig]
-    rw [ofListQ_map_neg, tig_bivarKernel_eq tig_sos_ok (ofListQ newP0) n]
-    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP0 251) (muTigOf tigCreArr tigCimArr)
-      (fun _ hk ↦ mem_muTigOf tig_mu_ok hk) n hn
   · dsimp only [newHChan, newHeadIntervals]
-    rw [gSmoothedCustomLp_eq_nat]
-    exact mem_bivarT_smoothed tcell_sos_ok hdCustomR heCustomR custom_tcell_rows_ok
+    rw [gSmoothedCayleyLp_eq_nat]
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+      hdCayleyR heCayleyR cayley_tcell_rows_ok
+      (by simp [newQ0, ofListQ]) (memB_ofListQ newP0 251) (memB_ofListQ newQ0 251) n hn
+  · dsimp only [newHChan, newHeadIntervals]
+    rw [gSmoothedCayleyLp_eq_nat]
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+      hdCayleyR heCayleyR cayley_tcell_rows_ok
       (by simp [newQ1, ofListQ]) (memB_ofListQ newP1 251) (memB_ofListQ newQ1 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
-    rw [gSmoothedCustomLp_eq_nat]
-    exact mem_bivarT_smoothed tcell_sos_ok hdCustomR heCustomR custom_tcell_rows_ok
+    rw [gSmoothedCayleyLp_eq_nat]
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+      hdCayleyR heCayleyR cayley_tcell_rows_ok
       (by simp [newQ2, ofListQ]) (memB_ofListQ newP2 251) (memB_ofListQ newQ2 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
-    have heq : bivarKernel (ofListQ newP3) (ofListQ []) (energy (memLp_phase2.toLp phase2)) n =
-        bivarKernel (ofListQ newP3) 0 (onedTable phaseCoeff) n :=
-      (phase_bivarKernel_eq (ofListQ newP3) n).trans
-        (bivarKernel_oned_eq_head (ofListQ newP3) 0 phaseCoeff (Nat.lt_succ_self n)).symm
-    rw [heq]
-    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP3 881) phaseCoeff
-      (fun _ hk ↦ mem_phaseMuList hk) n hn
+    rw [gSmoothedCayley2Lp_eq_nat]
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+      hdCayley2R heCayley2R cayley_tcell_rows2_ok
+      (by simp [newQ3, ofListQ]) (memB_ofListQ newP3 251) (memB_ofListQ newQ3 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
-    rw [gSmoothedCustomLp_eq_nat]
-    exact mem_bivarT_smoothed tcell_sos_ok hdCustomR heCustomR custom_tcell_rows_ok
+    rw [gSmoothedCayley2Lp_eq_nat]
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+      hdCayley2R heCayley2R cayley_tcell_rows2_ok
       (by simp [newQ4, ofListQ]) (memB_ofListQ newP4 251) (memB_ofListQ newQ4 251) n hn
+  · dsimp only [newHChan, newHeadIntervals]
+    rw [gSmoothedCayley2Lp_eq_nat]
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+      hdCayley2R heCayley2R cayley_tcell_rows2_ok
+      (by simp [newQ5, ofListQ]) (memB_ofListQ newP5 251) (memB_ofListQ newQ5 251) n hn
+  · dsimp only [newHChan, newHeadIntervals]
+    have heq : bivarKernel (ofListQ newP6) (ofListQ []) (energy (memLp_phase2.toLp phase2)) n =
+        bivarKernel (ofListQ newP6) 0 (onedTable phaseCoeff) n :=
+      (phase_bivarKernel_eq (ofListQ newP6) n).trans
+        (bivarKernel_oned_eq_head (ofListQ newP6) 0 phaseCoeff (Nat.lt_succ_self n)).symm
+    rw [heq]
+    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP6 881) phaseCoeff
+      (fun _ hk ↦ mem_phaseMuList hk) n hn
+  · dsimp only [newHChan, newHeadIntervals, gTigWide32Lp, memLp_fTigWide32, fTigWide32]
+    rw [ofListQ_map_neg,
+      tig_bivarKernel_eq_wide32 wide_tig_u1_ok wide_tig_u2_ok wide_tig_lut1_ok
+        wide_tig_lut2_ok wide_tig_sos_ok' (ofListQ newP7) n]
+    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP7 251)
+      (muTigWideOf32 wideTigU1 wideTigU2 wideTigNModes wideTigMCenter
+        wideTigCreArr wideTigCimArr)
+      (fun _ hk ↦ mem_muTigWideOf32 wide_tig_mu_ok hk) n hn
+  · dsimp only [newHChan, newHeadIntervals, gTigWide32Lp, memLp_fTigWide32, fTigWide32]
+    rw [ofListQ_map_neg,
+      tig_bivarKernel_eq_wide32 wide_tig_u1_ok wide_tig_u2_ok wide_tig_lut1_ok
+        wide_tig_lut2_ok wide_tig_sos_ok' (ofListQ newP8) n]
+    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP8 251)
+      (muTigWideOf32 wideTigU1 wideTigU2 wideTigNModes wideTigMCenter
+        wideTigCreArr wideTigCimArr)
+      (fun _ hk ↦ mem_muTigWideOf32 wide_tig_mu_ok hk) n hn
+  · dsimp only [newHChan, newHeadIntervals, gTigWide32Lp, memLp_fTigWide32, fTigWide32]
+    rw [ofListQ_map_neg,
+      tig_bivarKernel_eq_wide32 wide_tig_u1_ok wide_tig_u2_ok wide_tig_lut1_ok
+        wide_tig_lut2_ok wide_tig_sos_ok' (ofListQ newP9) n]
+    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP9 251)
+      (muTigWideOf32 wideTigU1 wideTigU2 wideTigNModes wideTigMCenter
+        wideTigCreArr wideTigCimArr)
+      (fun _ hk ↦ mem_muTigWideOf32 wide_tig_mu_ok hk) n hn
 
-private lemma newHChan_tail (m : Fin 5) :
+private lemma newHChan_tail (m : Fin 10) :
     ∑' n, |newHChan m (n + (newLastIndex m + 1))| ≤ (newTailCap m : ℝ) := by
   have hr1 : 1 < (newRhoQ m : ℝ) := by fin_cases m <;> norm_num [newRhoQ]
   have hT0 : 0 ≤ (newTailCap m : ℝ) := by fin_cases m <;> norm_num [newTailCap]
@@ -176,35 +337,79 @@ private lemma newHChan_tail (m : Fin 5) :
     (new_tail_cmp_of_fin m)
   intro J
   fin_cases m
-  · exact hardy_anti_channel_tm_subarcs (measurable_cellFn tigCreArr tigCimArr)
-      (norm_cellFn_le tig_sos_ok) (fun _ u hc ↦ cellFn_rot2 tigCreArr tigCimArr hc u)
-      memLp_fTig hnewP0 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+  · exact hardy_smoothed_channel_tm_subarcs hdCayleyQ heCayleyQ
+      (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
+      hnewP0 hnewQ0 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg0_ok newMean0_ok J
-  · exact hardy_smoothed_channel_tm_subarcs hdCustomQ heCustomQ
-      (measurable_cellFn tcellCreArr tcellCimArr) (norm_cellFn_le tcell_sos_ok)
-      (fun _ v hc ↦ cellFn_rot2 tcellCreArr tcellCimArr hc v)
+  · exact hardy_smoothed_channel_tm_subarcs hdCayleyQ heCayleyQ
+      (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP1 hnewQ1 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg1_ok newMean1_ok J
-  · exact hardy_smoothed_channel_tm_subarcs hdCustomQ heCustomQ
-      (measurable_cellFn tcellCreArr tcellCimArr) (norm_cellFn_le tcell_sos_ok)
-      (fun _ v hc ↦ cellFn_rot2 tcellCreArr tcellCimArr hc v)
+  · exact hardy_smoothed_channel_tm_subarcs hdCayleyQ heCayleyQ
+      (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP2 hnewQ2 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg2_ok newMean2_ok J
-  · exact hardy_phase_channel_tm_subarcs measurable_phase2 norm_phase2_le
-      (fun _ u hc ↦ phase2_rot2 hc u) memLp_phase2 hnewP3
-      (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+  · exact hardy_smoothed_channel_tm_subarcs hdCayley2Q heCayley2Q
+      (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
+      hnewP3 hnewQ3 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg3_ok newMean3_ok J
-  · exact hardy_smoothed_channel_tm_subarcs hdCustomQ heCustomQ
-      (measurable_cellFn tcellCreArr tcellCimArr) (norm_cellFn_le tcell_sos_ok)
-      (fun _ v hc ↦ cellFn_rot2 tcellCreArr tcellCimArr hc v)
+  · exact hardy_smoothed_channel_tm_subarcs hdCayley2Q heCayley2Q
+      (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP4 hnewQ4 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg4_ok newMean4_ok J
+  · exact hardy_smoothed_channel_tm_subarcs hdCayley2Q heCayley2Q
+      (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
+      hnewP5 hnewQ5 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+      (by norm_num [newBudgetQ]) newReg5_ok newMean5_ok J
+  · exact hardy_phase_channel_tm_subarcs measurable_phase2 norm_phase2_le
+      (fun _ u hc ↦ phase2_rot2 hc u) memLp_phase2 hnewP6
+      (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+      (by norm_num [newBudgetQ]) newReg6_ok newMean6_ok J
+  · exact hardy_anti_channel_tm_subarcs
+      (measurable_wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn32_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok')
+      (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide32 hnewP7 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+      (by norm_num [newBudgetQ]) newReg7_ok newMean7_ok J
+  · exact hardy_anti_channel_tm_subarcs
+      (measurable_wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn32_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok')
+      (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide32 hnewP8 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+      (by norm_num [newBudgetQ]) newReg8_ok newMean8_ok J
+  · exact hardy_anti_channel_tm_subarcs
+      (measurable_wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
+      (norm_wideCellFn32_le wide_tig_u1_ok wide_tig_u2_ok
+        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok')
+      (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
+        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
+      memLp_fTigWide32 hnewP9 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
+      (by norm_num [newBudgetQ]) newReg9_ok newMean9_ok J
 
-theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 711972023533048975195531512839) := by
+theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 712000497586255998863530726815) := by
   obtain ⟨hBase, hsBase, hdBase, hmBase, heBase⟩ := Channels.exists_certified_channels
   have hlenBase (p : Fin 6) : (Channels.headIntervals p).length ≤ 880 + 1 := by
     rw [Channels.head_length]; simp only [Channels.lastIndex]; split <;> decide
-  have hlenNew (m : Fin 5) : (newHeadIntervals m).length ≤ 880 + 1 := by
+  have hlenNew (m : Fin 10) : (newHeadIntervals m).length ≤ 880 + 1 := by
     rw [new_head_length]; fin_cases m <;> decide
   have htr := convex_transfer_variable_ival (N := 880) (wQ := weight)
     (h := combineAll hBase newHChan)
@@ -237,7 +442,7 @@ theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 7119720235330489751955315128
     (by dsimp only [residual]; push_cast; exact le_rfl)
     (by exact_mod_cast residual_lt_center)
   have hv :
-      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 711972023533048975195531512839 := by
+      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 712000497586255998863530726815 := by
     rw [center, residual_eq]; norm_num
   rwa [← hv]
 

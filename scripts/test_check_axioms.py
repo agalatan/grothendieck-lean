@@ -48,10 +48,15 @@ class CheckAxiomsTests(unittest.TestCase):
         self.assertTrue(headlines <= CHECKER.audit_policy("default")[0])
         self.assertEqual(CHECKER.audit_policy("default")[1], CHECKER.NATIVE)
         self.assertFalse([name for name in CHECKER.NATIVE if name.startswith("Grothe.UpperChaos.")])
-        self.assertIn("Grothe.Upper.Bivariate.budgets_ok._native.native_decide.ax_1_1",
-                      CHECKER.NATIVE)
-        self.assertIn("Grothe.Upper.Bivariate.custom_tcell_rows_ok._native.native_decide.ax_1_1",
-                      CHECKER.NATIVE)
+        for fact in (
+            "Grothe.Upper.Bivariate.budgets_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.cayley_tcell_rows_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.cayley_tcell_rows2_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.wide_tig_mu_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Data.cayley_harm_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Data.wide_tig_sos_ok._native.native_decide.ax_1_1",
+        ):
+            self.assertIn(fact, CHECKER.NATIVE)
 
     def test_data_registries_preserve_topic_modes_and_local_native_facts(self):
         self.assertEqual(set(CHECKER.MODES), set(MODES))

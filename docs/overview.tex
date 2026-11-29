@@ -30,22 +30,22 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4020271923\;<\;\KG\;\le\;1.404549571$\\[6pt]
+\Large $1.4020271923\;<\;\KG\;\le\;1.4044934005$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
 The exact first-chaos-retuned lower endpoint is rounded down to $14020271923/10000000000$.
-The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $1404549571/1000000000$.\vspace{4pt}
+The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044934005/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
 
-The upper certificate combines the cell and phase channels of \path{Grothe/Upper/Certificate/} with bivariate
-preprocessors on a resmoothed cell overlap table and on the certified phase and reflected tiger maps (\path{Grothe/Upper/Bivariate/}),
+The upper certificate combines bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map,
+a wide non-uniform dyadic 32-bit reflected-tiger vortex map, and the certified phase map (\path{Grothe/Upper/Bivariate/}),
 including second-coordinate polynomials $Q(X)$ of degree up to $37$ in $X=t^2$ with $Q(0)=0$. Every new disk positivity check,
 Hardy circle budget and rational tail comparison reduces in Lean's kernel; the weighted interval head is formed
 before taking absolute values.
 The theorem \lean{Grothe.Upper.bound} gives
-$V(A)\le[10^{30}/711972023533048975195531512839]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4045495706947\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.404549571$.
+$V(A)\le[10^{30}/712000497586255998863530726815]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4044934004822\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.4044934005$.
 
 The comparison of the infimum with the reciprocal phase integral is proved in the article's own Lean package
 (\path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
@@ -53,7 +53,7 @@ The comparison of the infimum with the reciprocal phase integral is proved in th
 \begin{abstract}
 Grothendieck's inequality bounds how much a semidefinite (vector) relaxation of a bilinear optimisation problem can exceed the
 true optimum. The best constant in the complex case, $\KG$, has been known since 1987 to lie roughly in $[1.338,1.405]$; its
-first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0025223787$, and verify
+first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0024662082$, and verify
 the arguments in Lean. This note explains the problem, the two constructions, exactly what the computer checks, the new inequalities and
 obstructions found along the way, and why the remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear (cubic and
 higher) structure of bounded functions of Gaussian vectors.
@@ -94,13 +94,13 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020271923}$ & $\mathbf{1.404549571}$\\\bottomrule
+Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020271923}$ & $\mathbf{1.4044934005}$\\\bottomrule
 \end{tabular}
 \end{center}
-The upper bound is $1404549571/1000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
+The upper bound is $14044934005/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
 For Haagerup's phase integral
 $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt$,
-an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.404549571<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
+an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.4044934005<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
 $1/\gamma^\dagger$, the value that Haagerup proposed for $\KG$ in 1987 (proved in the article's own Lean package,
 \path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
 For the real constant the corresponding
@@ -608,7 +608,7 @@ a bound below the earlier threshold $1.404599395362$, by the single-channel proo
 \item Run a complex primal/dual search, alternating linear programs over games of degree $\le D$ and pools of roundings, to
  locate $\KG$ to about $10^{-4}$ using higher-degree games. A first search
  (\path{research/higher-degree/}, [N]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
- degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.404549571$. No rounding built from the binding responses
+ degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4044934005$. No rounding built from the binding responses
  beats Haagerup's $\gamma_H$ within that family. The independent multi-channel comparison is stated above.
 \item Prove the sharp first-moment bound $\E|q|\le\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials. It is natural, it
  appears to be open, and it is the largest single lever on the law side. The best proved constant is $0.93$; a constant

@@ -15,38 +15,37 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps2_0 : List Nat := [
-  32, 16, 16, 16, 16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8,
-  8
+  32, 16, 16, 32, 16, 16, 16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+  4, 4
 ]
 
 theorem newReg2_part0 :
-    checkPartBool (q1Unit 10)
-      (regSmoothedLeafOK ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRegRQ (⟨2, by decide⟩ : Fin 5)))
+    checkPartBool (q1Unit 11)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
+        (newRegRQ (⟨2, by decide⟩ : Fin 10)))
       0 newRegSteps2_0 = true := by
   decide +kernel
 
 def newRegSteps2_1 : List Nat := [
-  8, 8, 8, 8, 8, 8, 16, 16, 16, 32, 64, 32, 32, 16, 16, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2,
-  2, 2, 2
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 ]
 
 theorem newReg2_part1 :
-    checkPartBool (q1Unit 10)
-      (regSmoothedLeafOK ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRegRQ (⟨2, by decide⟩ : Fin 5)))
-      256 newRegSteps2_1 = true := by
+    checkPartBool (q1Unit 11)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
+        (newRegRQ (⟨2, by decide⟩ : Fin 10)))
+      292 newRegSteps2_1 = true := by
   decide +kernel
 
 def newRegSteps2_2 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1
 ]
 
 theorem newReg2_part2 :
-    checkPartBool (q1Unit 10)
-      (regSmoothedLeafOK ctCustomQ stCustomQ seCustomQ newP2 newQ2
-        (newRegRQ (⟨2, by decide⟩ : Fin 5)))
-      614 newRegSteps2_2 = true := by
+    checkPartBool (q1Unit 11)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
+        (newRegRQ (⟨2, by decide⟩ : Fin 10)))
+      388 newRegSteps2_2 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
