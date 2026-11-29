@@ -2481,7 +2481,7 @@ def build_expected_files(
             f"private lemma memLp_fSmoothed{suf} : MemLp fSmoothed{suf} 2 mu2 :=",
             f"  memLp_smoothMap ({ct_e} : ℝ) ({st_e} : ℝ) ({se_e} : ℝ) ({ce_e} : ℝ)",
             "    (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)",
-            "    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)",
+            "    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)",
             "",
             f"private def gSmoothed{suf}Lp : Lp ℂ 2 mu2 := memLp_fSmoothed{suf}.toLp fSmoothed{suf}",
             "",
@@ -2495,7 +2495,7 @@ def build_expected_files(
             f"      (memLp_smoothMap (({cn} : ℝ) / {chyp}) (({sn} : ℝ) / {chyp})",
             f"        (({se} : ℝ) / {ehyp}) (({ce} : ℝ) / {ehyp})",
             "        (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)",
-            "        (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)).toLp",
+            "        (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)).toLp",
             f"      (smoothMap (({cn} : ℝ) / {chyp}) (({sn} : ℝ) / {chyp})",
             f"        (({se} : ℝ) / {ehyp}) (({ce} : ℝ) / {ehyp}) fCayleyTCell) := by",
             f"  have hct : ({ct_e} : ℝ) = ({cn} : ℝ) / {chyp} := by norm_num [{ct_e}]",
@@ -2526,7 +2526,7 @@ def build_expected_files(
             f"  have h : (wideTigU1.size - 1) * (wideTigU2.size - 1) = {wt_n_cells} := by",
             "    decide +kernel",
             "  rw [h]",
-            "  exact wide_tig_sos_ok",
+            "  exact wide_tig_sos_bound_ok",
             "",
             "private def fTigWide32 : ℂ × ℂ → ℂ :=",
             "  wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2",
@@ -2638,7 +2638,7 @@ def build_expected_files(
             "    (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)",
             f"  have hsm_1{suf} := norm_smoothMap_le ({ct_e} : ℝ) ({st_e} : ℝ)",
             f"    ({se_e} : ℝ) ({ce_e} : ℝ)",
-            "    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)",
+            "    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)",
             f"  have hsm_rot{suf} : ∀ c x, ‖c‖ = 1 →"
             f" fSmoothed{suf} (rot2 c x) = c * fSmoothed{suf} x :=",
             f"    fun c x hc ↦ smoothMap_rot2 ({ct_e} : ℝ) ({st_e} : ℝ)",
@@ -2728,7 +2728,7 @@ def build_expected_files(
             b_lines += [
                 "  · dsimp only [newHChan, newHeadIntervals]",
                 f"    rw [gSmoothed{suf}Lp_eq_nat]",
-                "    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok",
+                "    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok",
                 f"      hd{suf}R he{suf}R {rows_ok}",
                 f"      (by simp [newQ{m}, ofListQ]) (memB_ofListQ newP{m} 251) (memB_ofListQ newQ{m} 251) n hn",
             ]
@@ -2793,7 +2793,7 @@ def build_expected_files(
             b_lines += [
                 f"  · exact hardy_smoothed_channel_tm_subarcs hd{suf}Q he{suf}Q",
                 "      (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)",
-                "      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)",
+                "      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)",
                 "      (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)",
                 f"      hnewP{m} hnewQ{m} (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])",
                 f"      (by norm_num [newBudgetQ]) newReg{m}_ok newMean{m}_ok J",

@@ -735,12 +735,26 @@ def cayleyPhi32 : Array (Array Int) :=
 def cayleyHarm16 : Array (Array Int) :=
   evalFullHarm16 (cayleyTCellU.size - 1) cayleyTCellPMax cayleyPhi32 cayleyWMat32
 
-theorem cayley_u_ok : dyadEdges256OK cayleyTCellU = true := by decide +kernel
+private theorem and_left_of_true {a b : Bool} (h : (a && b) = true) : a = true := by
+  cases a <;> cases b <;> cases h <;> rfl
 
-theorem cayley_lut_ok : binLUT256OK cayleyTCellU cayleyTCellLut = true := by decide +kernel
+private theorem and_right_of_true {a b : Bool} (h : (a && b) = true) : b = true := by
+  cases a <;> cases b <;> cases h <;> rfl
 
 theorem cayley_harm_ok :
-    harmBoundOK ((cayleyTCellU.size - 1) * (cayleyTCellU.size - 1)) cayleyHarm16 = true := by
+    (dyadEdges256OK cayleyTCellU &&
+      binLUT256OK cayleyTCellU cayleyTCellLut &&
+      harmBoundOK ((cayleyTCellU.size - 1) * (cayleyTCellU.size - 1)) cayleyHarm16) = true := by
   native_decide
+
+theorem cayley_u_ok : dyadEdges256OK cayleyTCellU = true :=
+  and_left_of_true (and_left_of_true cayley_harm_ok)
+
+theorem cayley_lut_ok : binLUT256OK cayleyTCellU cayleyTCellLut = true :=
+  and_right_of_true (and_left_of_true cayley_harm_ok)
+
+theorem cayley_harm_bound_ok :
+    harmBoundOK ((cayleyTCellU.size - 1) * (cayleyTCellU.size - 1)) cayleyHarm16 = true :=
+  and_right_of_true cayley_harm_ok
 
 end Grothe.Upper.Data

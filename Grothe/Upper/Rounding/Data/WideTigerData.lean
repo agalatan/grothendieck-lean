@@ -432,15 +432,37 @@ def wideTigCimArr : Array Int := decodeWideTable32 1032192 wideTigCimStrs
 def wideTigQreArr : Array Int := decodeWideTable32 1032192 wideTigQreStrs
 def wideTigQimArr : Array Int := decodeWideTable32 1032192 wideTigQimStrs
 
-theorem wide_tig_u1_ok : dyadEdges256OK wideTigU1 = true := by decide +kernel
-theorem wide_tig_u2_ok : dyadEdges256OK wideTigU2 = true := by decide +kernel
-theorem wide_tig_lut1_ok : binLUT256OK wideTigU1 wideTigLut1 = true := by decide +kernel
-theorem wide_tig_lut2_ok : binLUT256OK wideTigU2 wideTigLut2 = true := by decide +kernel
+private theorem and_left_of_true {a b : Bool} (h : (a && b) = true) : a = true := by
+  cases a <;> cases b <;> cases h <;> rfl
+
+private theorem and_right_of_true {a b : Bool} (h : (a && b) = true) : b = true := by
+  cases a <;> cases b <;> cases h <;> rfl
 
 set_option maxRecDepth 20000 in
 theorem wide_tig_sos_ok :
-    sosAllOKWide32 wideTigNModes 16128
-      wideTigCreArr wideTigCimArr wideTigQreArr wideTigQimArr = true := by
+    (dyadEdges256OK wideTigU1 &&
+      dyadEdges256OK wideTigU2 &&
+      binLUT256OK wideTigU1 wideTigLut1 &&
+      binLUT256OK wideTigU2 wideTigLut2 &&
+      sosAllOKWide32 wideTigNModes 16128
+        wideTigCreArr wideTigCimArr wideTigQreArr wideTigQimArr) = true := by
   native_decide
+
+theorem wide_tig_u1_ok : dyadEdges256OK wideTigU1 = true :=
+  and_left_of_true (and_left_of_true (and_left_of_true (and_left_of_true wide_tig_sos_ok)))
+
+theorem wide_tig_u2_ok : dyadEdges256OK wideTigU2 = true :=
+  and_right_of_true (and_left_of_true (and_left_of_true (and_left_of_true wide_tig_sos_ok)))
+
+theorem wide_tig_lut1_ok : binLUT256OK wideTigU1 wideTigLut1 = true :=
+  and_right_of_true (and_left_of_true (and_left_of_true wide_tig_sos_ok))
+
+theorem wide_tig_lut2_ok : binLUT256OK wideTigU2 wideTigLut2 = true :=
+  and_right_of_true (and_left_of_true wide_tig_sos_ok)
+
+theorem wide_tig_sos_bound_ok :
+    sosAllOKWide32 wideTigNModes 16128
+      wideTigCreArr wideTigCimArr wideTigQreArr wideTigQimArr = true :=
+  and_right_of_true wide_tig_sos_ok
 
 end Grothe.Upper.Data

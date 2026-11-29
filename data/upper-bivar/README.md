@@ -47,7 +47,11 @@ The `native_decide` checks in `Grothe/Upper/Bivariate/` are `cayley_tcell_rows_o
 (`CayleySmoothedTable.lean`), `cayley_tcell_rows2_ok` (`CayleySmoothedTable2.lean`),
 `wide_tig_mu_ok` (`WideTigerOverlap.lean`), and `budgets_ok` (`Head.lean`).
 
-## Reproduction
+## Provenance & Reproduction
+
+The continuous-to-discrete optimiser and exact certificate emitter that produced
+`CayleyTCellData.lean`, `WideTigerData.lean`, and `certificate.json` live in
+[`research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/`](../../research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/README.md).
 
 From the repository root:
 

@@ -55,7 +55,7 @@ private def fSmoothedCayley : ℂ × ℂ → ℂ :=
 private lemma memLp_fSmoothedCayley : MemLp fSmoothedCayley 2 mu2 :=
   memLp_smoothMap (ctCayleyQ : ℝ) (stCayleyQ : ℝ) (seCayleyQ : ℝ) (ceCayleyQ : ℝ)
     (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
 
 private def gSmoothedCayleyLp : Lp ℂ 2 mu2 := memLp_fSmoothedCayley.toLp fSmoothedCayley
 
@@ -69,7 +69,7 @@ private lemma gSmoothedCayleyLp_eq_nat :
       (memLp_smoothMap ((924825 : ℝ) / 968633) ((288008 : ℝ) / 968633)
         ((145435 : ℝ) / 165037) ((78012 : ℝ) / 165037)
         (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-        (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)).toLp
+        (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)).toLp
       (smoothMap ((924825 : ℝ) / 968633) ((288008 : ℝ) / 968633)
         ((145435 : ℝ) / 165037) ((78012 : ℝ) / 165037) fCayleyTCell) := by
   have hct : (ctCayleyQ : ℝ) = (924825 : ℝ) / 968633 := by norm_num [ctCayleyQ]
@@ -86,7 +86,7 @@ private def fSmoothedCayley2 : ℂ × ℂ → ℂ :=
 private lemma memLp_fSmoothedCayley2 : MemLp fSmoothedCayley2 2 mu2 :=
   memLp_smoothMap (ctCayley2Q : ℝ) (stCayley2Q : ℝ) (seCayley2Q : ℝ) (ceCayley2Q : ℝ)
     (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
 
 private def gSmoothedCayley2Lp : Lp ℂ 2 mu2 := memLp_fSmoothedCayley2.toLp fSmoothedCayley2
 
@@ -100,7 +100,7 @@ private lemma gSmoothedCayley2Lp_eq_nat :
       (memLp_smoothMap ((23187 : ℝ) / 24245) ((7084 : ℝ) / 24245)
         ((87841 : ℝ) / 98209) ((43920 : ℝ) / 98209)
         (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-        (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)).toLp
+        (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)).toLp
       (smoothMap ((23187 : ℝ) / 24245) ((7084 : ℝ) / 24245)
         ((87841 : ℝ) / 98209) ((43920 : ℝ) / 98209) fCayleyTCell) := by
   have hct : (ctCayley2Q : ℝ) = (23187 : ℝ) / 24245 := by norm_num [ctCayley2Q]
@@ -117,7 +117,7 @@ private lemma wide_tig_sos_ok' :
   have h : (wideTigU1.size - 1) * (wideTigU2.size - 1) = 16128 := by
     decide +kernel
   rw [h]
-  exact wide_tig_sos_ok
+  exact wide_tig_sos_bound_ok
 
 private def fTigWide32 : ℂ × ℂ → ℂ :=
   wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
@@ -195,7 +195,7 @@ private lemma newHChan_dominated (m : Fin 10) : DominatedKernel (radialKernel (n
     (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
   have hsm_1Cayley := norm_smoothMap_le (ctCayleyQ : ℝ) (stCayleyQ : ℝ)
     (seCayleyQ : ℝ) (ceCayleyQ : ℝ)
-    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
   have hsm_rotCayley : ∀ c x, ‖c‖ = 1 → fSmoothedCayley (rot2 c x) = c * fSmoothedCayley x :=
     fun c x hc ↦ smoothMap_rot2 (ctCayleyQ : ℝ) (stCayleyQ : ℝ)
       (seCayleyQ : ℝ) (ceCayleyQ : ℝ)
@@ -205,7 +205,7 @@ private lemma newHChan_dominated (m : Fin 10) : DominatedKernel (radialKernel (n
     (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
   have hsm_1Cayley2 := norm_smoothMap_le (ctCayley2Q : ℝ) (stCayley2Q : ℝ)
     (seCayley2Q : ℝ) (ceCayley2Q : ℝ)
-    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+    (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
   have hsm_rotCayley2 : ∀ c x, ‖c‖ = 1 → fSmoothedCayley2 (rot2 c x) = c * fSmoothedCayley2 x :=
     fun c x hc ↦ smoothMap_rot2 (ctCayley2Q : ℝ) (stCayley2Q : ℝ)
       (seCayley2Q : ℝ) (ceCayley2Q : ℝ)
@@ -263,32 +263,32 @@ private lemma newHChan_mem (m : Fin 10) (n : ℕ) (hn : n < newLastIndex m + 1) 
   fin_cases m
   · dsimp only [newHChan, newHeadIntervals]
     rw [gSmoothedCayleyLp_eq_nat]
-    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok
       hdCayleyR heCayleyR cayley_tcell_rows_ok
       (by simp [newQ0, ofListQ]) (memB_ofListQ newP0 251) (memB_ofListQ newQ0 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
     rw [gSmoothedCayleyLp_eq_nat]
-    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok
       hdCayleyR heCayleyR cayley_tcell_rows_ok
       (by simp [newQ1, ofListQ]) (memB_ofListQ newP1 251) (memB_ofListQ newQ1 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
     rw [gSmoothedCayleyLp_eq_nat]
-    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok
       hdCayleyR heCayleyR cayley_tcell_rows_ok
       (by simp [newQ2, ofListQ]) (memB_ofListQ newP2 251) (memB_ofListQ newQ2 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
     rw [gSmoothedCayley2Lp_eq_nat]
-    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok
       hdCayley2R heCayley2R cayley_tcell_rows2_ok
       (by simp [newQ3, ofListQ]) (memB_ofListQ newP3 251) (memB_ofListQ newQ3 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
     rw [gSmoothedCayley2Lp_eq_nat]
-    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok
       hdCayley2R heCayley2R cayley_tcell_rows2_ok
       (by simp [newQ4, ofListQ]) (memB_ofListQ newP4 251) (memB_ofListQ newQ4 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
     rw [gSmoothedCayley2Lp_eq_nat]
-    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_ok
+    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok
       hdCayley2R heCayley2R cayley_tcell_rows2_ok
       (by simp [newQ5, ofListQ]) (memB_ofListQ newP5 251) (memB_ofListQ newQ5 251) n hn
   · dsimp only [newHChan, newHeadIntervals]
@@ -339,37 +339,37 @@ private lemma newHChan_tail (m : Fin 10) :
   fin_cases m
   · exact hardy_smoothed_channel_tm_subarcs hdCayleyQ heCayleyQ
       (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
       (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP0 hnewQ0 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg0_ok newMean0_ok J
   · exact hardy_smoothed_channel_tm_subarcs hdCayleyQ heCayleyQ
       (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
       (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP1 hnewQ1 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg1_ok newMean1_ok J
   · exact hardy_smoothed_channel_tm_subarcs hdCayleyQ heCayleyQ
       (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
       (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP2 hnewQ2 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg2_ok newMean2_ok J
   · exact hardy_smoothed_channel_tm_subarcs hdCayley2Q heCayley2Q
       (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
       (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP3 hnewQ3 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg3_ok newMean3_ok J
   · exact hardy_smoothed_channel_tm_subarcs hdCayley2Q heCayley2Q
       (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
       (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP4 hnewQ4 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg4_ok newMean4_ok J
   · exact hardy_smoothed_channel_tm_subarcs hdCayley2Q heCayley2Q
       (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
-      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_ok)
+      (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)
       (fun _ v hc ↦ cayleyCellFn_rot2 cayleyTCellU cayleyTCellLut cayleyHarm16 hc v)
       hnewP5 hnewQ5 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg5_ok newMean5_ok J

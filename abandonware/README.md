@@ -5,7 +5,7 @@ Nothing here is built, imported or checked: the folder is outside the Lake libra
 folders, and `tools/gen_root_imports.py` does not import these modules (it only drops axiom-list entries that name
 declarations found here and not in the libraries).
 
-The repository proves 1.4020271923 < K_G^ℂ ≤ 1.404549571 (`Grothe.Statement.main_bounds`; the constants are stated
+The repository proves 1.4020271923 < K_G^ℂ ≤ 1.4044934005 (`Grothe.Statement.main_bounds`; the constants are stated
 exactly in [`docs/CONSTANTS.md`](../docs/CONSTANTS.md)). No module of this folder is part of that proof.
 
 Policy (user, 4 and 15 November 2026): Lean code that `main_bounds` does not use leaves the libraries. On
