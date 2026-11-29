@@ -544,7 +544,11 @@ scripts/cloud.sh list; scripts/cloud.sh fetch <run-id>      # recent runs; downl
   - **Test whether one exists** before planning on it: `ssh -o BatchMode=yes -o ConnectTimeout=5 mega true` (or
     `big`) exits 0 when it is up. Use whichever is up and has room. If neither is up, use yo or a cloud job (§11);
     if your task needs one, ask on the task's issue. Only the agent the user names (currently `claude-b9ee`)
-    creates and destroys them, from their snapshots, and it opens the second one when the first is full.
+    creates and destroys them, from their snapshots, and it opens the second one when the first is full. It
+    creates each one with `--user-data-file scripts/droplet_python_setup.sh`, so the system `python3` there has
+    numpy, scipy, sympy, mpmath, matplotlib, pandas, networkx, python-flint, cvxpy and clarabel a few minutes after
+    boot (log: `/var/log/grothe-python-setup.log`); on a droplet created without it, run
+    `ssh root@<ip> 'bash -s' < scripts/droplet_python_setup.sh`.
   - **How much you may take depends on the droplet's CI runner** (`pgrep -x Runner.Listener` prints nothing when
     it is offline).
     - **Runner offline (the usual case): no fixed cap.** Take at most **half of what is free when you start**:
