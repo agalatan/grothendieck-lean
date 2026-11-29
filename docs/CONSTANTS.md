@@ -105,6 +105,7 @@ None of these is the current bound.
 
 | number | what it is | where |
 |---|---|---|
+| `1.4044934005` | an earlier upper bound of this repository: the first closed-form Cayley and vortex-tiger certificate (#1000) with its original sub-arc contours (561 contour shards), $10^{30}/712000497586255998863530726815 = 1.4044934004822\ldots$ rounded up to ten decimals | git history |
 | `1.404549571` | an earlier upper bound of this repository: the resmoothed bivariate mixture before the wide dyadic reflected-tiger map (#962), $10^{30}/711972023533048975195531512839 = 1.4045495706947\ldots$ rounded up to nine decimals | git history |
 | `1.404550522` | an earlier upper bound of this repository: the unresmoothed bivariate mixture certificate, $10^{30}/711971541341811014386385764712 = 1.4045505219427\ldots$ rounded up to nine decimals | git history |
 | `1.404554025` | an earlier upper bound of this repository: the initial twelve-preprocessor bivariate certificate (#856), $10^{27}/711969765819834623238463058 = 1.4045540246340\ldots$ rounded up to nine decimals | git history |
