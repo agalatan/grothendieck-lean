@@ -14,12 +14,14 @@
 # C compiler.
 name = "haagerup"
 defaultTargets = ["HaagerupKernel", "Haagerup"]
+# The files are ordinary Lean files, not modules of the module system (`Haagerup/RealOpaque.lean`).
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.34.1"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "HaagerupKernel"

@@ -2,6 +2,7 @@
 Copyright (c) 2026 Alin Galatan. Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alin Galatan
 -/
+import Haagerup.RealOpaque
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
@@ -694,10 +695,10 @@ theorem poly_complete {d : ℕ} {f : (Fin d → ℝ) → ℝ} (hf : MemLp f 2 (s
   have hfmm : AEMeasurable fm γ := hf1.neg.aemeasurable.ennreal_ofReal
   have hfpi : ∫⁻ x, fp x ∂γ ≠ ∞ := by
     refine ne_of_lt (lt_of_le_of_lt (lintegral_mono fun x => ?_) hf1.hasFiniteIntegral)
-    rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+    rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)
   have hfmi : ∫⁻ x, fm x ∂γ ≠ ∞ := by
     refine ne_of_lt (lt_of_le_of_lt (lintegral_mono fun x => ?_) hf1.hasFiniteIntegral)
-    rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (neg_le_abs _)
+    rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (neg_le_abs _)
   have : IsFiniteMeasure (γ.withDensity fp) := isFiniteMeasure_withDensity hfpi
   have : IsFiniteMeasure (γ.withDensity fm) := isFiniteMeasure_withDensity hfmi
   have hchar : charFunDual (γ.withDensity fp) = charFunDual (γ.withDensity fm) := by

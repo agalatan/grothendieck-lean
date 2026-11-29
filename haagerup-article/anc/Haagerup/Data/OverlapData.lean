@@ -16,7 +16,7 @@ facts about them:
   `Haagerup/Data/TigerData.lean`, succeeds and returns exactly `tigMuList`;
 * `tcell_rows_ok`: the algorithm of Appendix A.4 (`HaagerupKernel.Cell.computeSmoothedRows`), run on the cell table
   of `Haagerup/Data/TCellData.lean` with the smoothing parameters `c_θ = 23187/24245`, `s_θ = 7084/24245`,
-  `s_η = 87841/98209`, `c_η = 43920/98209` of (4.8), succeeds and returns exactly `tcellRows`.
+  `s_η = 87841/98209`, `c_η = 43920/98209` of (4.7), succeeds and returns exactly `tcellRows`.
 
 Both facts are proved by `native_decide` and are among the four facts of `native.txt`; `tcell_rows_ok` accounts for
 almost all of the build time of the package.
@@ -1794,7 +1794,7 @@ theorem tig_mu_ok : tigMuCheck tigCreArr tigCimArr tigMuList = true := by
   native_decide
 
 /-- Computation 3: the algorithm of Appendix A.4 succeeds on the cell table of `T_cell`, with the smoothing parameters
-of (4.8), and returns `tcellRows`. Evaluated by `native_decide`. -/
+of (4.7), and returns `tcellRows`. Evaluated by `native_decide`. -/
 theorem tcell_rows_ok :
     smoothedRowsCheck tcellCreArr tcellCimArr 23187 7084 24245 87841 43920 98209 tcellRows = true := by
   native_decide

@@ -27,7 +27,7 @@ head bound with the tail bounds: Lemma 3.2 (transfer) in the form used for Theor
 3. The invariant `kronRep S M err F z` (an integer `z` packs an integer polynomial of `ℓ¹` norm at most `M` which
    represents the real polynomial `F` at scale `1 / S` with error at most `err`), and its behaviour under sums,
    products (`mul_prod_kron_bounds`: Lemma A.1) and the powers `buildPows16L` of `Q = X P²`.
-4. The block Horner scheme (A.8) (`kronRep_hornerD128`, `kronRep_hornerD80`: Lemma A.2).
+4. The block Horner scheme (A.7) (`kronRep_hornerD128`, `kronRep_hornerD80`: Lemma A.2).
 5. The data: `encPolyAux` (the channel polynomials), `haagMu80` (the coefficients of the phase channel),
    `tigMu128Acc` (the overlaps) and `packRowsNat` (the energies, as the polynomials `EPoly`, `OPoly`).
 6. The identity of Appendix A.5 which writes the head of a channel series of the smoothed map through the
@@ -1873,15 +1873,15 @@ private lemma kronRep_encPolyAux {l : List (Nat × Int)} {den : ℕ}
           (Polynomial.monomial d ((c : ℝ) / (den : ℝ)))
           (iMul cd (Int.ofNat (Nat.pow B1N d))) := by
         refine ⟨Polynomial.monomial d cd,
-          fun j hj => by rw [coeff_monomial, ite_eq_right (by omega)],
+          fun j hj => by rw [coeff_monomial_of_ne _ (by omega)],
           by rw [iMul_eq, eval_monomial]; unfold B1I; rfl, ?_, ?_⟩
-        · rw [sum_eq_single d (fun b _ hbd => by rw [coeff_monomial, ite_eq_right hbd.symm]; simp)
+        · rw [sum_eq_single d (fun b _ hbd => by rw [coeff_monomial_of_ne _ hbd]; simp)
             (fun h => absurd (mem_range.2 hd251) h)]
-          rw [coeff_monomial, ite_eq_left rfl]; exact hcd_m
+          rw [coeff_monomial_same]; exact hcd_m
         · rw [sum_eq_single d
-            (fun b _ hbd => by rw [coeff_monomial, coeff_monomial, ite_eq_right hbd.symm, ite_eq_right hbd.symm]; simp)
+            (fun b _ hbd => by rw [coeff_monomial_of_ne _ hbd, coeff_monomial_of_ne _ hbd]; simp)
             (fun h => absurd (mem_range.2 hd251) h)]
-          rw [coeff_monomial, coeff_monomial, ite_eq_left rfl, ite_eq_left rfl]; exact hcd_e
+          rw [coeff_monomial_same, coeff_monomial_same]; exact hcd_e
       have hacc' := kronRep_add hacc hmono
       obtain ⟨hl1_rest, hrep_rest⟩ := ih (d + 1) k (tot + iNatAbs c)
         (iAdd accZ (iMul cd (Int.ofNat (Nat.pow B1N d))))
@@ -1910,7 +1910,7 @@ private lemma kronRep_encPolyAux {l : List (Nat × Int)} {den : ℕ}
         by_cases hc0 : (c : ℝ) / (den : ℝ) = 0
         · rw [hc0, map_zero, Polynomial.sum_zero_index]; positivity
         · rw [Polynomial.sum_def, Polynomial.support_monomial d hc0, Finset.sum_singleton,
-            coeff_monomial, ite_eq_left rfl, abs_div, abs_of_pos hdenR, ← iNatAbs_cast_R]
+            coeff_monomial_same, abs_div, abs_of_pos hdenR, ← iNatAbs_cast_R]
       have hsp_cons : sparsePoly ((d, c) :: rest) den =
           Polynomial.monomial d ((c : ℝ) / (den : ℝ)) + sparsePoly rest den := by
         simp [sparsePoly]

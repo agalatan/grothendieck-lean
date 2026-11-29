@@ -21,8 +21,8 @@ of `Haagerup/Transfer.lean`.
 * `polyKernel P`: the function `ζ ↦ ζ P(|ζ|²)`; `realL P`, `realR P`: the maps `𝓛_P`, `𝓡_P` of Lemma 3.4
   (Polynomial lift).
 * `DiskKernel Q`: `Q(⟪xᵢ, yⱼ⟫) = E[conj εᵢ δⱼ]` for random variables `εᵢ`, `δⱼ` with values in the closed unit disc.
-* `smoothMap ct st se ce F`: the smoothed map of equation (4.9), for an arbitrary map `F` and parameters
-  `(c_θ, s_θ, s_η, c_η) = (ct, st, se, ce)`; `bCoeff`: the coefficients `χ(a₁, a₂; k)` of Lemma 4.10.
+* `smoothMap ct st se ce F`: the smoothed map of equation (4.8), for an arbitrary map `F` and parameters
+  `(c_θ, s_θ, s_η, c_η) = (ct, st, se, ce)`; `bCoeff`: the coefficients `χ(a₁, a₂; k)` of Lemma 4.8.
 * `ph`, `phase2`, `haagCoeff`: the phase `z / |z|`, the phase map `(z₁, z₂) ↦ ph z₁` of Section 3.4 (Phase
   channels), and Haagerup's coefficients `r_k` of equation (1.3).
 
@@ -40,15 +40,15 @@ of `Haagerup/Transfer.lean`.
 * `rounding_diskKernel`, `DiskKernel.dominated`: Proposition 3.7 (Channel series), part (3): the channel series
   of `(G, P, Q)` is dominated. The proof of `rounding_diskKernel` contains Lemma 3.5 (Gaussian projection), in
   the form of the private lemma `map_pairProj`.
-* `measurable_smoothMap`, `norm_smoothMap_le`, `smoothMap_rot2`: Lemma 4.9 (the smoothed map is measurable,
+* `measurable_smoothMap`, `norm_smoothMap_le`, `smoothMap_rot2`: Lemma 4.7 (the smoothed map is measurable,
   bounded by one and of charge one).
-* `integral_H2_smoothMap`: Lemma 4.10 (Hermite coefficients of the smoothed map).
+* `integral_H2_smoothMap`: Lemma 4.8 (Hermite coefficients of the smoothed map).
 * `smoothMap_eq_sym`: the smoothed map written with symmetric matrices, used for the tail bounds in
   `Haagerup/SchurHardy.lean`.
 * `phase_energy`, `energy_phase2_odd_zero`, `phase_bivarKernel_eq`: Lemma 3.8 (energies and channel series of the
   phase map).
 
-The article's smoothing (4.9) integrates over one variable `ξ`; here `smoothMap` integrates over
+The article's smoothing (4.8) integrates over one variable `ξ`; here `smoothMap` integrates over
 `mu2` and uses only the second coordinate, which gives the same function.
 -/
 
@@ -1043,14 +1043,14 @@ def uRot (ct st : ℝ) (u : ℂ × ℂ) : ℂ × ℂ :=
 def uRotInv (ct st : ℝ) (v : ℂ × ℂ) : ℂ × ℂ :=
   ((ct : ℂ) * v.1 - (st : ℂ) * v.2, (st : ℂ) * v.1 + (ct : ℂ) * v.2)
 
-/-- The argument of the cell map in equation (4.9) of the article:
+/-- The argument of the cell map in equation (4.8) of the article:
 `(c_θ x₁ + s_θ x₂, s_η (-s_θ x₁ + c_θ x₂) + c_η ξ)`, with `(c_θ, s_θ, s_η, c_η) = (ct, st, se, ce)` and
 `ξ = z.2`; the coordinate `z.1` is not used. -/
 def smoothEff (ct st se ce : ℝ) (x z : ℂ × ℂ) : ℂ × ℂ :=
   ((ct : ℂ) * x.1 + (st : ℂ) * x.2,
    -(((se * st : ℝ) : ℂ)) * x.1 + ((se * ct : ℝ) : ℂ) * x.2 + (ce : ℂ) * z.2)
 
-/-- The smoothed map of equation (4.9) of the article, for an arbitrary map `F` and parameters
+/-- The smoothed map of equation (4.8) of the article, for an arbitrary map `F` and parameters
 `(c_θ, s_θ, s_η, c_η) = (ct, st, se, ce)`:
 `x ↦ ∫ F(c_θ x₁ + s_θ x₂, s_η (-s_θ x₁ + c_θ x₂) + c_η ξ) dγ_ℂ(ξ)`.
 The integral is written over `mu2`, with an unused first coordinate. -/
@@ -1160,14 +1160,14 @@ lemma smoothMap_eq_sym {ct st se ce : ℝ} (hd : ct ^ 2 + st ^ 2 = 1)
   rw [hi, smoothMap]
   exact integral_congr_ae (Filter.Eventually.of_forall fun z => congrArg F (hpt z).symm)
 
-/-- Lemma 4.9 of the article, first assertion: the smoothed map of a measurable map is measurable. -/
+/-- Lemma 4.7 of the article, first assertion: the smoothed map of a measurable map is measurable. -/
 theorem measurable_smoothMap (ct st se ce : ℝ) {F : ℂ × ℂ → ℂ} (hFm : Measurable F) :
     Measurable (smoothMap ct st se ce F) := by
   have hm : Measurable fun p : (ℂ × ℂ) × (ℂ × ℂ) => F (smoothEff ct st se ce p.1 p.2) :=
     hFm.comp (by unfold smoothEff; fun_prop)
   exact hm.stronglyMeasurable.integral_prod_right'.measurable
 
-/-- Lemma 4.9 of the article, second assertion: if `|F| ≤ 1`, then the smoothed map is bounded by `1`. -/
+/-- Lemma 4.7 of the article, second assertion: if `|F| ≤ 1`, then the smoothed map is bounded by `1`. -/
 theorem norm_smoothMap_le (ct st se ce : ℝ) {F : ℂ × ℂ → ℂ} (hF1 : ∀ v, ‖F v‖ ≤ 1) (x : ℂ × ℂ) :
     ‖smoothMap ct st se ce F x‖ ≤ 1 := by
   calc ‖∫ z, F (smoothEff ct st se ce x z) ∂mu2‖
@@ -1178,7 +1178,7 @@ theorem norm_smoothMap_le (ct st se ce : ℝ) {F : ℂ × ℂ → ℂ} (hF1 : �
         · rw [integral_undef hi]; simp
     _ = 1 := by simp
 
-/-- Lemma 4.9 of the article, third assertion: the smoothed map of a map of charge one has charge one. -/
+/-- Lemma 4.7 of the article, third assertion: the smoothed map of a map of charge one has charge one. -/
 theorem smoothMap_rot2 (ct st se ce : ℝ) {F : ℂ × ℂ → ℂ}
     (hch : ∀ c v, ‖c‖ = 1 → F (rot2 c v) = c * F v) {c : ℂ} (hc : ‖c‖ = 1) (x : ℂ × ℂ) :
     smoothMap ct st se ce F (rot2 c x) = c * smoothMap ct st se ce F x := by
@@ -1208,7 +1208,7 @@ lemma memLp_smoothMap (ct st se ce : ℝ) {F : ℂ × ℂ → ℂ} (hFm : Measur
 /-! ### 5. Hermite coefficients of the smoothed map (`bCoeff`, `integral_H2_smoothMap`) -/
 
 /-- `bCoeff u0 u1 v0 v1 a b j` is the coefficient of `x^j y^(a+b-j)` in `(u0 x + u1 y)^a (v0 x + v1 y)^b`. The
-coefficient `χ(a₁, a₂; k)` of Lemma 4.10 of the article is `bCoeff c_θ (-(s_η s_θ)) s_θ (s_η c_θ) a₁ a₂ k`. -/
+coefficient `χ(a₁, a₂; k)` of Lemma 4.8 of the article is `bCoeff c_θ (-(s_η s_θ)) s_θ (s_η c_θ) a₁ a₂ k`. -/
 def bCoeff (u0 u1 v0 v1 : ℝ) : ℕ → ℕ → ℕ → ℝ
   | 0, 0, j => if j = 0 then 1 else 0
   | 0, b + 1, j =>
@@ -1965,7 +1965,7 @@ private lemma integral_coord2_ou {se ce : ℝ} (he : se ^ 2 + ce ^ 2 = 1)
   simp_rw [hrhs]
   exact integral_const_mul _ _
 
-/-- **Hermite coefficients of the smoothed map** (Lemma 4.10 of the article). For a measurable `F` with `|F| ≤ 1`,
+/-- **Hermite coefficients of the smoothed map** (Lemma 4.8 of the article). For a measurable `F` with `|F| ≤ 1`,
 parameters with `c_θ² + s_θ² = 1` and `s_η² + c_η² = 1`, and `𝐚 = ((a₁, b₁), (a₂, b₂))`,
 `⟨:z^𝐚:, smoothMap F⟩ = ∑_{k ≤ a₁+a₂} ∑_{l ≤ b₁+b₂} χ(a₁, a₂; k) χ(b₁, b₂; l) ⟨:z^(k, l, a₁+a₂-k, b₁+b₂-l):, F⟩`,
 where `χ(a₁, a₂; k) = bCoeff ct (-(se * st)) st (se * ct) a₁ a₂ k`. -/

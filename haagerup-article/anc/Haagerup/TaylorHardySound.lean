@@ -25,7 +25,7 @@ derives the Parseval bounds from which Proposition 7.11 (tail bounds) follows.
 3. Soundness of Computation 5 (positivity on the outer circles): `kerPos_on_ball_of_regQ1SmoothedOK`,
    `kerPos_on_ball_of_regQ1PhaseOK`, `kerPos_on_ball_of_regQ1AntiOK`.
 4. Lemma 7.9 (symmetries) (`gauss_symm_neg`, `gauss_symm_conj`), Lemma A.4 for the diagonal matrices of the
-   channels `2, 3, 4` (`gaussDen_diag_phase`, `gaussDen_diag_antisym`), the bound (A.9) of an integral by a Taylor
+   channels `2, 3, 4` (`gaussDen_diag_phase`, `gaussDen_diag_antisym`), the bound (A.8) of an integral by a Taylor
    model of the integrand, and the soundness of Computation 6 (circle means): if a checker `meanQ1…OK` returns
    `true`, the mean of `‖Θ[Γ_p(t)]‖²` over the circle `|t| = ρ` is at most the stated bound, by Lemma 7.8
    (pointwise bound).
@@ -1234,7 +1234,7 @@ theorem kerPos_on_ball_of_regQ1AntiOK {rl : List ℚ} {regRQ : ℚ} {k : ℕ} {s
     rw [hRt]
     exact ⟨⟨by simp; linarith, by simp [det]; nlinarith⟩, ⟨by simp; linarith, by simp [det]; nlinarith⟩⟩
 
-/-! ### 6. Symmetries (Lemma 7.9), diagonal matrices (Lemma A.4), and the bound (A.9) of the circle means -/
+/-! ### 6. Symmetries (Lemma 7.9), diagonal matrices (Lemma A.4), and the bound (A.8) of the circle means -/
 
 private lemma gauss_symm_neg (R : Sym2C) (j : ℝ) :
     let Rn : Sym2C := ⟨-R.a, -R.b, -R.c⟩
@@ -1943,7 +1943,7 @@ private lemma gauss1DFactorTM_sound {r : ℝ → ℂ} {rT : TMC} {jQ : ℚ} {fT 
   refine ⟨fun u hu => ⟨hu_pos u hu, hden_pos u hu, pos_of_tmLo_pos htGateTM hgates.1.1 hu⟩, ?_⟩
   simpa only [div_eq_mul_inv] using memTM2_mul (memTM2_mul hnum1TM hnum2TM) hdeni_tm
 
-/-- The bound (A.9): if a Taylor model `inv` bounds `g` from above on `[a, b]`, then
+/-- The bound (A.8): if a Taylor model `inv` bounds `g` from above on `[a, b]`, then
 `∫ g ≤ (b - a) (3 c + q + 3 r) / (3 * 2⁶⁴)`, the integral of the model polynomial plus its remainder. -/
 private lemma integral_le_tm2_simpson {g : ℝ → ℝ} {inv : TM2} {a b : ℝ} (hab : a ≤ b)
     (hg_cont : Continuous g)

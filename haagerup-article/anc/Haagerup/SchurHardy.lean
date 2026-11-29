@@ -301,7 +301,7 @@ theorem hasSum_odd_of_eqOn_real {f : ℂ → ℂ} {r : ℝ} (hr : 1 < r)
     exact (hEq hw).symm
   rw [hfc.hasFPowerSeriesAt.eq_formalMultilinearSeries hfp] at hfc
   have hmem : z ∈ Metric.eball (0 : ℂ) R' := by
-    rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm, ENNReal.coe_lt_coe,
+    rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm, ENNReal.coe_lt_coe,
       ← NNReal.coe_lt_coe]
     exact hzr'
   have h1 := hfc.hasSum hmem
@@ -1196,7 +1196,7 @@ theorem law_swap_gen {m00 m01 m11 n00 n01 n11 p q : ℝ}
   simp only [L_apply]
   simp only [Prod.fst_zero, Prod.snd_zero, Prod.mk_add_mk, mul_one, mul_zero, add_zero, zero_add,
     map_zero, dual_ofReal_mul, dual_ofReal]
-  rw [← add_div, ← neg_add, ← Complex.ofReal_add, div_left_inj' (show (4 : ℂ) ≠ 0 by norm_num),
+  rw [← add_div, ← neg_add, ← Complex.ofReal_add, div_left_inj₀ (show (4 : ℂ) ≠ 0 by norm_num),
     neg_inj, Complex.ofReal_inj]
   linear_combination e1 + e2
 
