@@ -412,9 +412,8 @@ radius domination holds for one two-variable family around the known counterexam
 on χ ∈ [0, 11/2] with 10 self-contained Compactly-Supported Damped Level-3 (`ε = 1/6` on `[11/2, 9]`, `ε = 1/25` on `[25, 26]`)
 and Level-2 Stein rows in `cert_912.json` on χ ∈ [11/2, 42], largest row bound ≤ 0.9118551) [P + C ·
 gemini-4c4c · 3.7]; both pass the 0.916 radius test of the uncapped degree-5 game in `../higher-degree`, and the radius 2287/2500 used there follows from them. From the two first-order radial Stein identities of 2.5 alone, a 23-row
-certificate gives E|q| ≤ (93/100)‖q‖₂ [Lean, `first_moment_lt_93` · 3.7];
-with Lean theorems as its only inputs that second-moment method gives 9387/10000, two outside certificates give
-9359/10000 and 46731/50000 [P + C · 3.7], and all second-moment constraints on the kernels together stop near 0.9286
+certificate gives E|q| ≤ (93/100)‖q‖₂ [Lean, `first_moment_lt_93` · 3.7], which also gives the
+ρ = 46731/50000 used in 8.12, and all second-moment constraints on the kernels together stop near 0.9286
 [N · 3.7]. On the complex quintic chaos H₃,₂(ℂⁿ), diffuse sums reach √π/2, hyperplane-vanishing and conditionally
 Gaussian quintics (including H₃,₂(ℂ¹) and every Wick monomial) satisfy E|q| ≤ (√π/2)‖q‖₂, multi-start searches in
 d = 1…6 stay at or below 0.6919 [N], and a closed-form degree-6 majorant with the three-pair Frobenius sixth-moment
