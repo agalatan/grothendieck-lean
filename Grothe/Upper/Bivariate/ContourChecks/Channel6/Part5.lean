@@ -15,34 +15,37 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps6_15 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+def newMeanArcs6_3 : List (Rat × List Nat) := [
+  (97 / 200, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1])
 ]
 
-theorem newReg6_part15 :
-    checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP6 (newRegRQ (⟨6, by decide⟩ : Fin 10)))
-      3014 newRegSteps6_15 = true := by
+theorem newMean6_part3 :
+    sumSimpsonArcs (q1Unit 11)
+      (phaseLeafInv newP6 (newRhoQ (⟨6, by decide⟩ : Fin 10)))
+      240 newMeanArcs6_3
+      13299217432277976285190 = some 14807911703990491194217 := by
   decide +kernel
 
-def newRegSteps6_16 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4
+def newMeanArcs6_4 : List (Rat × List Nat) := [
+  (97 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newReg6_part16 :
-    checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP6 (newRegRQ (⟨6, by decide⟩ : Fin 10)))
-      3046 newRegSteps6_16 = true := by
+theorem newMean6_part4 :
+    sumSimpsonArcs (q1Unit 11)
+      (phaseLeafInv newP6 (newRhoQ (⟨6, by decide⟩ : Fin 10)))
+      267 newMeanArcs6_4
+      14807911703990491194217 = some 15685771517239841604810 := by
   decide +kernel
 
-def newRegSteps6_17 : List Nat := [
-  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16
+def newMeanArcs6_5 : List (Rat × List Nat) := [
+  (97 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newReg6_part17 :
-    checkPartBool (q1Unit 12)
-      (regDiagLeafOK newP6 (newRegRQ (⟨6, by decide⟩ : Fin 10)))
-      3104 newRegSteps6_17 = true := by
+theorem newMean6_part5 :
+    sumSimpsonArcs (q1Unit 11)
+      (phaseLeafInv newP6 (newRhoQ (⟨6, by decide⟩ : Fin 10)))
+      283 newMeanArcs6_5
+      15685771517239841604810 = some 16566171767430731953899 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

@@ -9,7 +9,7 @@ for byte (`AGENTS.md §13`).
 The certificate proves the unconditional upper bound
 
 ```text
-K_G^C <= 10^30 / 712000497586255998863530726815 = 1.40449340048228550408... <= 1.4044934005
+K_G^C <= 10^30 / 712000517754988500304244238354 = 1.40449336069741036988... <= 1.4044933607
 ```
 
 (`Grothe.Upper.bound`, `Grothe.Upper.constant_le`, and the upper half of
@@ -35,9 +35,16 @@ three analytic rounding families in `Grothe/Upper/Rounding/`:
 
 Exact endpoint budget (`/ 10^30`):
 - `headBudget = 287999460425868 / 10^15`
-- weighted tail sum `= 41987876001136469273185 / 10^30`
-- `residual = 287999502413744001136469273185 / 10^30`
-- `1 - residual = 712000497586255998863530726815 / 10^30`
+- weighted tail sum `= 21819143499695755761646 / 10^30`
+- `residual = 287999482245011499695755761646 / 10^30`
+- `1 - residual = 712000517754988500304244238354 / 10^30`
+
+The ten preprocessors keep their PR #1000 polynomials; their sub-arc contours are re-certified
+by the part-minimizing search in
+[`research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/`](../../research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/README.md)
+(`226` `ContourChecks/Channel*/Part*.lean` shards instead of `561`). Finer arcs on the two
+heaviest Cayley channels tighten their tail caps (`5.98e-8 -> 1.59e-8`, `1.95e-8 -> 5.2e-9`),
+which pays for coarse arcs on the light channels.
 
 Every disk-positivity check, piecewise-`j` sub-arc Simpson circle-mean bound, and rational
 tail comparison after full Parseval head-energy subtraction (`headParsevalLo`) reduces in

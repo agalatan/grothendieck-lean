@@ -2,11 +2,6 @@ import Grothe.Upper.Bivariate.Parameters
 import Grothe.Upper.Bivariate.SubArc
 import Grothe.Upper.Bivariate.ContourChecks.Channel9.Part0
 import Grothe.Upper.Bivariate.ContourChecks.Channel9.Part1
-import Grothe.Upper.Bivariate.ContourChecks.Channel9.Part2
-import Grothe.Upper.Bivariate.ContourChecks.Channel9.Part3
-import Grothe.Upper.Bivariate.ContourChecks.Channel9.Part4
-import Grothe.Upper.Bivariate.ContourChecks.Channel9.Part5
-import Grothe.Upper.Bivariate.ContourChecks.Channel9.Part6
 
 set_option warningAsError true
 set_option Elab.async false
@@ -24,44 +19,25 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps9 : List Nat := [
-  1, 1, 2, 4, 8, 16, 32
+  1, 1, 2, 4, 8, 16
 ]
 
 theorem newReg9_ok :
-    regQ1DiagOK newP9 (newRegRQ (⟨9, by decide⟩ : Fin 10)) 6 newRegSteps9 = true := by
+    regQ1DiagOK newP9 (newRegRQ (⟨9, by decide⟩ : Fin 10)) 5 newRegSteps9 = true := by
   decide +kernel
 
 def newMeanArcs9 : List (Rat × List Nat) :=
-  newMeanArcs9_0 ++ (newMeanArcs9_1 ++ (newMeanArcs9_2 ++ (newMeanArcs9_3 ++ (newMeanArcs9_4 ++
-    (newMeanArcs9_5 ++ (newMeanArcs9_6 ++ (newMeanArcs9_7 ++ (newMeanArcs9_8 ++ (newMeanArcs9_9 ++
-    (newMeanArcs9_10 ++ (newMeanArcs9_11 ++ (newMeanArcs9_12 ++ (newMeanArcs9_13 ++
-    (newMeanArcs9_14 ++ (newMeanArcs9_15 ++ (newMeanArcs9_16 ++ (newMeanArcs9_17 ++
-    (newMeanArcs9_18 ++ newMeanArcs9_19 ))))))))))))))))))
+  newMeanArcs9_0 ++ (newMeanArcs9_1 ++ (newMeanArcs9_2 ++ (newMeanArcs9_3 ++ newMeanArcs9_4 )))
 
 theorem newMean9_ok :
     meanQ1AntiArcsOK newP9 (newRhoQ (⟨9, by decide⟩ : Fin 10))
-      (newBudgetQ (⟨9, by decide⟩ : Fin 10)) 11 newMeanArcs9 = true :=
+      (newBudgetQ (⟨9, by decide⟩ : Fin 10)) 7 newMeanArcs9 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean9_part0
     (sumSimpsonArcs_chain newMean9_part1
     (sumSimpsonArcs_chain newMean9_part2
-    (sumSimpsonArcs_chain newMean9_part3
-    (sumSimpsonArcs_chain newMean9_part4
-    (sumSimpsonArcs_chain newMean9_part5
-    (sumSimpsonArcs_chain newMean9_part6
-    (sumSimpsonArcs_chain newMean9_part7
-    (sumSimpsonArcs_chain newMean9_part8
-    (sumSimpsonArcs_chain newMean9_part9
-    (sumSimpsonArcs_chain newMean9_part10
-    (sumSimpsonArcs_chain newMean9_part11
-    (sumSimpsonArcs_chain newMean9_part12
-    (sumSimpsonArcs_chain newMean9_part13
-    (sumSimpsonArcs_chain newMean9_part14
-    (sumSimpsonArcs_chain newMean9_part15
-    (sumSimpsonArcs_chain newMean9_part16
-    (sumSimpsonArcs_chain newMean9_part17
-    (sumSimpsonArcs_chain newMean9_part18 newMean9_part19
-    )))))))))))))))))))
+    (sumSimpsonArcs_chain newMean9_part3 newMean9_part4
+    ))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

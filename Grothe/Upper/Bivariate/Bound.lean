@@ -405,7 +405,7 @@ private lemma newHChan_tail (m : Fin 10) :
       memLp_fTigWide32 hnewP9 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg9_ok newMean9_ok J
 
-theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 712000497586255998863530726815) := by
+theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 712000517754988500304244238354) := by
   obtain ⟨hBase, hsBase, hdBase, hmBase, heBase⟩ := Channels.exists_certified_channels
   have hlenBase (p : Fin 6) : (Channels.headIntervals p).length ≤ 880 + 1 := by
     rw [Channels.head_length]; simp only [Channels.lastIndex]; split <;> decide
@@ -442,7 +442,7 @@ theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 7120004975862559988635307268
     (by dsimp only [residual]; push_cast; exact le_rfl)
     (by exact_mod_cast residual_lt_center)
   have hv :
-      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 712000497586255998863530726815 := by
+      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 712000517754988500304244238354 := by
     rw [center, residual_eq]; norm_num
   rwa [← hv]
 

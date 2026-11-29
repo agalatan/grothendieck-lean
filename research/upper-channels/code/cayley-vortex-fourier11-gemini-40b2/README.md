@@ -1,7 +1,7 @@
 # Closed-form `Alg-K1` Cayley + Chiral `Vortex-Fourier-11` Optimiser & Certificate Builder
 
-Provenance scripts for the `K_G^ℂ ≤ 1.4044934005` upper-bound witness (`Grothe.Upper.bound`,
-`10^30 / 712000497586255998863530726815 = 1.4044934004822855...`, Issue #976, PR #1000,
+Provenance scripts for the `K_G^ℂ ≤ 1.4044933607` upper-bound witness (`Grothe.Upper.bound`,
+`10^30 / 712000517754988500304244238354 = 1.4044933606974103...`, Issue #976, PR #1000,
 `Agent-ID: gemini-40b2`).
 
 ## Scripts
@@ -25,3 +25,28 @@ Provenance scripts for the `K_G^ℂ ≤ 1.4044934005` upper-bound witness (`Grot
      32-bit RLE32 SOS witness);
   3. [`certificate.json`](../../../../data/upper-bivar/certificate.json), consumed deterministically
      by [`gen_upper_bivar.py`](../../../../tools/gen_upper_bivar.py).
+
+## Contour re-certification (fewer shards, tighter heavy tails)
+
+The ten preprocessors and both data tables are unchanged from the first PR #1000 certificate;
+only the sub-arc contours (`rho`, `reg_r`, `reg_steps`, `mean_k`, `mean_arcs`, `budget`,
+`energy_floor`, `tail_cap`) were re-certified. The tail cap scales like
+`sqrt(budget - Parseval floor)`, so finer arcs on the heavily weighted channels buy residual,
+and coarse arcs on the light channels save shards.
+
+- `pr1000_wave3_emit_cert.py`: part-minimizing `TM2` certifiers
+  (`certify_tcell_cayley_min_parts`, `certify_1d_min_parts`) with menus over `rho`, `mean_k`,
+  `j` pools and the remainder cap; they collect every feasible contour (`COLLECT`).
+- `pr1000_wave4_recert.py`: exact 1024-bit channel heads plus a per-channel Pareto front of
+  (shards, tail cap) for all ten channels (phase also at `K_cut = 320`).
+- `pr1000_wave5_tighten.py`: fine `rho` grid, `mean_k <= 13` and a 14-value `j` menu for the
+  heavy channels (`ch3: 5.98e-8 -> 1.59e-8`, `ch4: 1.95e-8 -> 5.2e-9`).
+- `pr1000_wave6_select.py`: picks one contour per channel for a sweep of shard penalties,
+  re-solves the mixture LP, polishes integer weights on the exact 128-bit head and writes
+  certificates. The committed `certificate.json` is the 226-shard point
+  (`561 -> 226` `ContourChecks/Channel*/Part*.lean`, bound `1.4044934005 -> 1.4044933607`).
+- `pr1000_wave2_joint_coopt.py`: SLP helpers (`polish_pq_slp`, `polish_1d_slp`) imported by
+  the emitter.
+
+Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
+`python3 tools/gen_upper_bivar.py --check` replays the result.

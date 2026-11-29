@@ -15,36 +15,25 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs9_3 : List (Rat × List Nat) := [
-  (11 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+  (11 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4])
 ]
 
 theorem newMean9_part3 :
-    sumSimpsonArcs (q1Unit 11)
+    sumSimpsonArcs (q1Unit 7)
       (antiLeafInv newP9 (newRhoQ (⟨9, by decide⟩ : Fin 10)))
-      104 newMeanArcs9_3
-      6182979754333527372010 = some 8264630111092720095448 := by
+      56 newMeanArcs9_3
+      3799668784057246770679 = some 5660117937859916364915 := by
   decide +kernel
 
 def newMeanArcs9_4 : List (Rat × List Nat) := [
-  (11 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+  (11 / 25, [4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean9_part4 :
-    sumSimpsonArcs (q1Unit 11)
+    sumSimpsonArcs (q1Unit 7)
       (antiLeafInv newP9 (newRhoQ (⟨9, by decide⟩ : Fin 10)))
-      136 newMeanArcs9_4
-      8264630111092720095448 = some 10432475750926831249400 := by
-  decide +kernel
-
-def newMeanArcs9_5 : List (Rat × List Nat) := [
-  (11 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4])
-]
-
-theorem newMean9_part5 :
-    sumSimpsonArcs (q1Unit 11)
-      (antiLeafInv newP9 (newRhoQ (⟨9, by decide⟩ : Fin 10)))
-      168 newMeanArcs9_5
-      10432475750926831249400 = some 12955035488797462906066 := by
+      96 newMeanArcs9_4
+      5660117937859916364915 = some 6706560250378287627083 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
