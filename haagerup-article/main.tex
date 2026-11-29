@@ -141,71 +141,94 @@ The complex Grothendieck constant satisfies
 
 The certificate constructed below proves the slightly smaller rational bound $\KGC\le 1.4045574031\ldots$ (Theorem~\ref{thm:cert}), which we round to five decimals since the rational enclosure $0.711958633<\gd<0.711958683$ of Lemma~\ref{lem:gd-upper} ($1/\gd>1.4045758$) already gives the strict comparison with $1/\gd$.
 
-\subsection{From matrices to a matrix-free game}\label{sec:game}
-At first sight, proving an upper bound on $\KGC$ is an unwieldy extremal problem over matrices: one must bound $V(A)/C(A)$ uniformly over all matrix sizes $m,n$, all complex entries $A_{rs}$, and all unit vectors $u_r,v_s$ in arbitrary dimension. In practice, however, modern upper-bound constructions never touch a matrix. A two-step reduction translates~\eqref{eq:groth-def} into a concrete, matrix-free game on power-series coefficients.
+\subsection{An \texorpdfstring{$\omega$}{omega}-parametrized family of scalar inequalities and the hunt for linearity}\label{sec:game}
+Why can a scalar bound $C(A)$ control the arbitrary-dimensional vector supremum $V(A)$ in~\eqref{eq:groth-def}? Plugging a single choice of scalars $\epsilon_r,\delta_s\in\overline{\D}$ into~\eqref{eq:CV-def}---or averaging two or three choices---can never reproduce general inner products $\langle u_r,v_s\rangle$: each scalar product matrix $(\overline{\epsilon_r}\,\delta_s)_{r,s}$ has rank one, whereas the Gram block $(\langle u_r,v_s\rangle)_{r,s}$ of unit vectors $u_1,\dots,u_m,v_1,\dots,v_n\in\C^N$ can have arbitrarily high rank.
 
-\emph{Step~1: Oblivious rounding and harmonic distortion.} Given unit vectors $u_r,v_s$ with inner products $\zeta_{rs}=\langle u_r,v_s\rangle\in\overline{\D}$, a Gaussian rounding scheme draws shared Gaussian randomness and converts each vector $u_r$ into a random scalar $Z_r\in\overline{\D}$ and each $v_s$ into $Z'_s\in\overline{\D}$, without inspecting $A$. Because $|Z_r|\le 1$ and $|Z'_s|\le 1$ pointwise, every realization of the randomness obeys $|\sum_{r,s} A_{rs}\overline{Z_r}Z'_s|\le C(A)$, and averaging gives
+Instead, every upper bound on $K_G^{\mathbb{F}}$ constructs a probability space $(\Omega,\mathbb{P})$ and Borel measurable maps $\epsilon_1,\dots,\epsilon_m:\Omega\to\overline{\D}$ and $\delta_1,\dots,\delta_n:\Omega\to\overline{\D}$ from the vectors $u_r,v_s$, without inspecting $A$. Because $|\epsilon_r(\omega)|\le 1$ and $|\delta_s(\omega)|\le 1$ at every point $\omega\in\Omega$, the definition~\eqref{eq:CV-def} of $C(A)$ furnishes an entire \emph{$\omega$-parametrized family of scalar inequalities}:
 \[
-  \Bigl|\sum_{r=1}^m\sum_{s=1}^n A_{rs}\,\E\bigl[\overline{Z_r}\,Z'_s\bigr]\Bigr| \;\le\; C(A).
+  \Bigl|\sum_{r=1}^m \sum_{s=1}^n A_{rs}\,\overline{\epsilon_r(\omega)}\,\delta_s(\omega)\Bigr| \;\le\; C(A)
+  \qquad\text{for every }\omega\in\Omega .
 \]
-When the rounding respects unitary geometry and global phase ($G(cz)=c\,G(z)$ for $|c|=1$, or \emph{charge one}), the correlation depends only on $\zeta_{rs}$ and expands as an odd radial power series
+Integrating this family over $(\Omega,\mathbb{P})$ and applying convexity of $|\cdot|$ on $\C$ (Jensen's inequality) together with finite linearity pushes the integral inside the sum:
 \[
-  \E\bigl[\overline{Z_r}\,Z'_s\bigr] \;=\; \sum_{k=0}^\infty h_k\,\zeta_{rs}\,|\zeta_{rs}|^{2k},\qquad h_k\in\R .
+  \Bigl|\sum_{r=1}^m \sum_{s=1}^n A_{rs}\Bigl(\int_\Omega \overline{\epsilon_r(\omega)}\,\delta_s(\omega)\,d\mathbb{P}(\omega)\Bigr)\Bigr|
+  \le \int_\Omega \Bigl|\sum_{r=1}^m \sum_{s=1}^n A_{rs}\,\overline{\epsilon_r(\omega)}\,\delta_s(\omega)\Bigr|\,d\mathbb{P}(\omega)
+  \le \int_\Omega C(A)\,d\mathbb{P} = C(A).
 \]
-We call such a rounding procedure a \emph{channel} and $h=(h_k)_{k\ge0}$ its \emph{channel series}. One may picture a channel as a nonlinear signal transducer: fed the pure inner-product signal $\zeta$, it emits a fundamental linear component $h_0\zeta$ accompanied by odd-degree harmonic echoes $h_1\zeta|\zeta|^2,\,h_2\zeta|\zeta|^4,\,\dots$ forced by clipping vectors into the unit disk. If a channel had no echoes ($h_k=0$ for $k\ge1$) and $h_0>0$, we would immediately read off $h_0 V(A)\le C(A)$, hence $\KGC\le 1/h_0$.
-
-\emph{Step~2: Two ways to handle the echoes.} Every Gaussian upper bound since Grothendieck~\cite{Gro53} faces the same obstacle: how to pass from the distorted correlation series $\sum_{k\ge0}h_k\zeta_{rs}|\zeta_{rs}|^{2k}$ back to the pure linear inner product $\zeta_{rs}$? Historically there are two routes:
+One can read this inequality from two complementary directions:
 \begin{itemize}
-  \item \emph{Exact cancellation by series inversion}~\cite{Gro53,Kri77,Kri79,Haa87,BMMN11}. Before rounding, embed $u_r,v_s$ into an infinite direct sum of tensor powers engineered to have inner product $\Phi^{-1}(c\,\zeta_{rs})$. Rounding with $\Phi$ then produces $\Phi(\Phi^{-1}(c\,\zeta_{rs}))=c\,\zeta_{rs}$ with \emph{zero} higher-order echoes ($h_k=0$ for all $k\ge1$), giving $\KGC\le 1/c$ for the largest $c$ that keeps the preprocessed vectors inside the unit ball. The catch is analytic: checking unit-ball norm requires controlling the $\ell^1$ norm of the Taylor series of the inverse function $\Phi^{-1}$, which is tractable for classical special functions such as $\arcsin$ or Haagerup's series~\eqref{eq:phi-haagerup} but prohibitive for custom piecewise maps on $\C^2$.
-  \item \emph{Direct echo absorption without inversion}~\cite{Kai73,Rie74,Pis78,LSX26,SLX26,HJM26,HJM26b}. Skip $\Phi^{-1}$ altogether and work directly with a forward series whose $k\ge1$ echoes are merely small rather than zero, absorbing the leftover echoes back into $V(A)$ via tensor powers.
+  \item \emph{From parametrized scalars back to vectors.} Integration over $(\Omega,\mathbb{P})$ lifts the rank-one scalar products $\overline{\epsilon_r(\omega)}\,\delta_s(\omega)$ into inner products $\int_\Omega \overline{\epsilon_r(\omega)}\,\delta_s(\omega)\,d\mathbb{P}(\omega)$ in $L^2(\Omega,\mathbb{P})$. If this integral were a pure linear multiple $h_0\,\zeta_{rs}$ ($h_0>0$) of $\zeta_{rs}:=\langle u_r,v_s\rangle$, the vector bilinear form would gather cleanly inside the integral as $h_0\bigl|\sum_{r=1}^m\sum_{s=1}^n A_{rs}\langle u_r,v_s\rangle\bigr|\le C(A)$, yielding $\KGC\le 1/h_0$ at once.
+  \item \emph{From vectors forward to $\epsilon_r(\omega),\delta_s(\omega)$.} In practice one is handed unit vectors $u_r,v_s\in\C^N$ and must manufacture $(\Omega,\mathbb{P})$ and the maps $\epsilon_r,\delta_s:\Omega\to\overline{\D}$. Equipping $(\Omega,\mathbb{P})$ with a standard Gaussian random vector $g:\Omega\to\C^N$ produces linear projections $\omega\mapsto\langle g(\omega),u_r\rangle$ whose joint law for each pair $(r,s)$ depends \emph{solely} on $\zeta_{rs}=\langle u_r,v_s\rangle$ by unitary invariance. Because $\langle g(\omega),u_r\rangle$ is unbounded in $\C$, a nonlinear rounding rule must map it back into $\overline{\D}$---taking a hyperplane sign over $\R$~\cite{Gro53,Kri77}, taking the phase $\ph(z)=z/|z|$ over $\C$~\cite{Haa87}, or applying a measurable map $G:\C^2\to\overline{\D}$ to two independent Gaussian projections~\cite{BMMN11}. When $G$ respects global phase ($G(cz)=c\,G(z)$ for $|c|=1$, or \emph{charge one}), only odd radial powers survive:
+  \[
+    \int_\Omega \overline{\epsilon_r(\omega)}\,\delta_s(\omega)\,d\mathbb{P}(\omega) \;=\; \sum_{k=0}^\infty h_k\,\zeta_{rs}\,|\zeta_{rs}|^{2k},\qquad h_k\in\R .
+  \]
 \end{itemize}
+Every rounding mechanism faces the same fundamental tension: compressing unbounded Gaussian projections into $\overline{\D}$ accompanies the desired linear term $h_0\zeta_{rs}$ with higher-degree nonlinear terms ($k\ge1$), and the goal is to make the integral as linear in $\zeta_{rs}$ as possible.
 
-Why can $V(A)$ absorb every echo $\zeta|\zeta|^{2k}$? Because for any unit vector $x\in\C^N$, the tensor product $\Psi_k(x):=x^{\otimes(k+1)}\otimes\overline{x}^{\,\otimes k}\in\C^{N^{2k+1}}$ is again a unit vector, with inner products $\langle\Psi_k(u_r),\Psi_k(v_s)\rangle=\zeta_{rs}^{k+1}\overline{\zeta_{rs}}^{\,k}=\zeta_{rs}|\zeta_{rs}|^{2k}$. Thus for every $k\ge1$ the $k$-th echo sum $\sum_{r,s}A_{rs}\zeta_{rs}|\zeta_{rs}|^{2k}$ is simply $A$ evaluated on another valid tuple of unit vectors, so its modulus never exceeds $V(A)$. Moving all $k\ge1$ echoes across the inequality by the triangle inequality costs $|h_k|\,V(A)$ at degree $2k+1$ and yields $(h_0-\sum_{k\ge1}|h_k|)V(A)\le C(A)$. Every trace of $A$, $m$, $n$, and $u_r,v_s$ disappears, leaving a self-contained \emph{harmonic-sculpting game}:
+Historically there are two ways to pass from the series $\sum_{k\ge0}h_k\zeta_{rs}|\zeta_{rs}|^{2k}$ back to $\zeta_{rs}$:
 \begin{itemize}
-  \item \emph{The scoreboard.} A realizable sequence $h=(h_k)_{k\ge0}$ is scored by its \emph{net linear slope}
+  \item \emph{Exact linearization by series inversion}~\cite{Gro53,Kri77,Kri79,Haa87,BMMN11}. Before rounding, embed $u_r,v_s$ into an infinite direct sum of tensor powers engineered to have inner product $\Phi^{-1}(c\,\zeta_{rs})$, so rounding with $\Phi$ outputs $\Phi(\Phi^{-1}(c\,\zeta_{rs}))=c\,\zeta_{rs}$ with zero nonlinear remainder, giving $\KGC\le 1/c$. Checking unit-ball norm, however, requires bounding the $\ell^1$ Taylor majorant of the inverse series $\Phi^{-1}$, which is tractable for $\arcsin$ or Haagerup's~\eqref{eq:phi-haagerup} but prohibitive for custom piecewise maps on $\C^2$.
+  \item \emph{Direct tensor-power absorption without inversion}~\cite{Kai73,Rie74,Pis78,HJM26,HJM26b,Pen26b}. Skip $\Phi^{-1}$ altogether and absorb small $k\ge1$ remainders directly back into $V(A)$: for any unit vector $x\in\C^N$ and $k\ge0$, the mixed tensor power $\Psi_k(x):=x^{\otimes(k+1)}\otimes\overline{x}^{\,\otimes k}\in\C^{N^{2k+1}}$ is again a unit vector with $\langle\Psi_k(u_r),\Psi_k(v_s)\rangle=\zeta_{rs}^{k+1}\overline{\zeta_{rs}}^{\,k}=\zeta_{rs}|\zeta_{rs}|^{2k}$, so $\bigl|\sum_{r=1}^m\sum_{s=1}^n A_{rs}\zeta_{rs}|\zeta_{rs}|^{2k}\bigr|\le V(A)$. Moving all $k\ge1$ terms across the integrated inequality by the triangle inequality yields $D(h)\,V(A)\le C(A)$, where
   \[
     D(h) \;:=\; h_0 - \sum_{k=1}^\infty |h_k|
   \]
-  (fundamental linear signal minus an $\ell^1$ harmonic-distortion tax). Whenever $D(h)>0$, Lemma~\ref{lem:transfer} gives $\KGC\le 1/D(h)$. Pushing the upper bound on $\KGC$ below $1/\gd$ is therefore \emph{equivalent} to building a realizable sequence with score $D(h)>\gd=0.71195865\ldots$
-  \item \emph{Move~1: Choosing a rounding map.} Pick a charge-one measurable map $G:\C^2\to\overline{\D}$. Expanding $G$ in the orthonormal complex Hermite basis (Section~\ref{sec:hermite}) endows it with non-negative bidegree energies $E_G(d_1,d_2)\ge0$ ($d_1+d_2$ odd) summing to $\|G\|_{L^2}^2\le 1$; the pointwise constraint $|G(z)|\le 1$ prevents concentrating all energy in the linear modes $d_1+d_2=1$.
-  \item \emph{Move~2: Polynomial pre-filtering.} Apply real polynomials $P,Q$ with $\lone{P}\le1$, $\lone{Q}\le1$ to the inner products via direct sums of tensor powers (Lemma~\ref{lem:lift}), replacing the input correlation $\zeta$ by $(\zeta P(|\zeta|^2),\,\zeta Q(|\zeta|^2))$. By Mehler's formula (Proposition~\ref{prop:channel}), each energy $E_G(d_1,d_2)$ then contributes the polynomial packet $E_G(d_1,d_2)\,X^{(d_1+d_2-1)/2}P(X)^{d_1}Q(X)^{d_2}$ to $\sum_{k\ge0}h_k X^k$, shifting degrees and flipping signs wherever $P$ or $Q$ has negative coefficients.
-  \item \emph{Move~3: Mixing a team of channels.} Flip a shared random coin to pick one channel $(G_p,P_p,Q_p)$ with probability $w_p$ ($\sum_p w_p=1$) and apply it to all vectors simultaneously. The combined sequence is the convex combination $H=\sum_p w_p h^{(p)}$. Crucially, signed harmonics add \emph{before} the absolute value $|H_k|$ is taken: opposite-sign echoes in different channels cancel each other like noise-cancelling waveforms, and for a fixed pool of channels, maximizing $D(\sum_p w_p h^{(p)})$ over the weights $w_p$ is a linear program.
+  is the \emph{net linear slope} of $h$. Whenever $D(h)>0$, Lemma~\ref{lem:transfer} gives $\KGC\le 1/D(h)$ with no matrix $A$ left in sight: proving $\KGC<1/\gd$ reduces to realizing a sequence $h$ with $D(h)>\gd=0.71195865\ldots$
 \end{itemize}
 
-\subsection{Winning the game: the alternating ceiling and the six-channel mixture}\label{sec:overview}
-Once the rules above are in view, a natural first attempt is to take one-coordinate phase rounding $G(z_1)=\ph(z_1)$ and mix many polynomial pre-filters $P_p$ to cancel all echoes $k\ge1$. Our first observation is an obstruction showing why that attempt can \emph{never} cross $\gd$.
+Within $(\Omega,\mathbb{P})$, we sculpt $h$ using three operations:
+\begin{enumerate}
+  \item \emph{Two-coordinate rounding.} Expanding a charge-one map $G:\C^2\to\overline{\D}$ in the complex Hermite basis (Section~\ref{sec:hermite}) assigns non-negative bidegree energies $E_G(d_1,d_2)\ge0$ ($d_1+d_2$ odd) summing to $\|G\|_{L^2}^2\le1$.
+  \item \emph{Polynomial preprocessing.} Applying real polynomials $P,Q$ with $\lone{P},\lone{Q}\le1$ via finite tensor-power direct sums (Lemma~\ref{lem:lift}) feeds correlations $(\zeta_{rs}P(|\zeta_{rs}|^2),\,\zeta_{rs}Q(|\zeta_{rs}|^2))$ into the two Gaussian coordinates; by Mehler's formula (Proposition~\ref{prop:channel}), each energy $E_G(d_1,d_2)$ then contributes $E_G(d_1,d_2)\,X^{(d_1+d_2-1)/2}P(X)^{d_1}Q(X)^{d_2}$ to $\sum_{k\ge0}h_k X^k$.
+  \item \emph{Channel mixing on $\Omega$.} Adjoining an independent discrete coordinate $p:\Omega\to\{0,\dots,5\}$ with $\mathbb{P}(p=p_0)=w_{p_0}$ ($\sum_{p_0}w_{p_0}=1$) applies channel $p(\omega)$ to all vectors simultaneously at each $\omega\in\Omega$. Pointwise at every $\omega\in\Omega$ the outputs remain in $\overline{\D}$, while the integral over $\Omega$ forms the convex combination $H_k=\sum_{p=0}^5 w_p h_k^{(p)}$ \emph{before} absolute values are taken in $D(H)$, allowing opposite-sign nonlinear terms to cancel across channels.
+\end{enumerate}
 
-\emph{The alternating ceiling.} Notice that $D(h)=\inf_{\varepsilon_k\in[-1,1]}\bigl(h_0+\sum_{k\ge1}\varepsilon_k h_k\bigr)$. Any fixed choice of signs $\varepsilon_k\in[-1,1]$ defines a linear functional bounding $D(h)$ from above---and because a linear upper bound is preserved under convex combinations, Move~3 cannot bypass it. Evaluating against the alternating signs $\varepsilon_k=(-1)^k$ gives the \emph{alternating sum}
+\subsection{The alternating ceiling, wrong-sign cancellation, and the six-channel ledger}\label{sec:overview}
+A natural first attempt is to take one-coordinate phase rounding $G(z_1)=\ph(z_1)$ and mix polynomial preprocessors $P_p$ to cancel all $k\ge1$ terms. An elementary linear obstruction explains why this can \emph{never} cross $\gd$.
+
+\emph{The alternating ceiling and wrong-sign coefficients.} Note that $D(h)=\inf_{|q_k|\le1}\bigl(h_0+\sum_{k\ge1}q_k h_k\bigr)$ (cf.\ the primal/dual formulation of~\cite{HJM26b}). Evaluating at the alternating signs $q_k=(-1)^k$ defines the \emph{alternating sum} $W(h):=\sum_{k=0}^\infty(-1)^k h_k\ge D(h)$ (formally the value of $\sum_{k\ge0}h_k t^{2k+1}$ at $t=\ii$), with exact gap
 \[
-  W(h) \;:=\; \sum_{k=0}^\infty (-1)^k h_k \;\ge\; D(h)
+  W(h) - D(h) \;=\; \sum_{k=1}^\infty \bigl(|h_k| + (-1)^k h_k\bigr) \;=\; 2\sum_{k=1}^\infty \bigl((-1)^k h_k\bigr)_+
 \]
-(Proposition~\ref{prop:nogo}), which formally evaluates $\sum_{k\ge0}h_k X^k$ at $X=-1$. For one-coordinate phase rounding preceded by \emph{any} contractive polynomial $\lone{P}\le1$, setting $X=-1$ in~\eqref{eq:phase-series} collapses the sum to $\sum_{m\ge0}(-1)^m r_m \varkappa^{2m+1}=\varkappa\int_0^{\pi/2}\frac{\cos^2 t}{\sqrt{1+\varkappa^2\sin^2 t}}\,dt$ with $\varkappa:=P(-1)\in[-1,1]$, whose modulus is maximized at $|\varkappa|=1$ where it equals $\gd$ (Proposition~\ref{prop:phase-ceiling}). Thus $1/\gd$ is the exact alternating barrier of preprocessed one-coordinate phase rounding: to reach $D(H)>\gd$, the mixture \emph{must} include at least one channel with $W>\gd$.
+(Proposition~\ref{prop:nogo}). Two consequences govern the construction. First, because $W$ is linear, $D(\sum_p w_p h^{(p)})\le\sum_p w_p W(h^{(p)})$: mixing cannot raise the ceiling. For one-coordinate phase rounding preceded by \emph{any} contractive polynomial $\lone{P}\le1$, setting $X=-1$ in~\eqref{eq:phase-series} gives $W(h)=\varkappa\int_0^{\pi/2}\cos^2t\,(1+\varkappa^2\sin^2t)^{-1/2}\,dt$ with $\varkappa:=P(-1)\in[-1,1]$, so $|W(h)|\le\gd$ with equality at $|\varkappa|=1$ (Proposition~\ref{prop:phase-ceiling}; Haagerup's unmixed bound $1/\gamma_H$ sits $1.69\times10^{-4}$ below $\gd$ because $\varphi^{-1}$ fails to alternate in sign, unlike Krivine's real inverse $\sin(\pi u/2)$). Thus to reach $D(H)>\gd$, a mixture \emph{must} contain at least one channel with $W>\gd$. Second, $D(h)$ attains $W(h)$ if and only if $h$ has no \emph{wrong-sign} coefficients $(-1)^k h_k>0$ ($k\ge1$).
 
-\emph{Breaking the ceiling with a reflected two-coordinate pair.} Why do two complex Gaussian coordinates allow $W>\gd$? For a two-coordinate channel $(G,P,Q)$ with $P(-1)=\epsilon_1$ and $Q(-1)=\epsilon_2$ in $\{\pm1\}$, evaluating~\eqref{eq:bivar-kernel} at $X=-1$ gives
+\emph{Breaking $\gd$ by rounding the two sides with a reflected pair.} For a two-coordinate channel $(G,P,Q)$ with $P(-1)=\epsilon_1$ and $Q(-1)=\epsilon_2$ in $\{\pm1\}$, evaluating~\eqref{eq:bivar-kernel} at $X=-1$ gives
 \[
   W(h) \;=\; \sum_{d_1+d_2=2n+1} (-1)^n\,\epsilon_1^{d_1}\epsilon_2^{d_2}\,E_G(d_1,d_2).
 \]
-Whenever $\epsilon_1=\epsilon_2=1$, every cubic Hermite mode ($n=1$, $d_1+d_2=3$) enters $W(h)$ with a minus sign $(-1)^1=-1$. If instead we choose \emph{antisymmetric} preprocessing $(P,Q)=(-R,R)$ with $R(-1)=1$---which probabilistically means rounding $u_r$ with the reflected map $\gtig(z_1,z_2):=\ftig(-z_1,z_2)$ and $v_s$ with $\ftig(z_1,z_2)$---the sign becomes $(-1)^{n+d_1}$: every Hermite component of odd degree $d_1$ in the first coordinate flips sign (Remark~\ref{rem:signs}). Cubic modes such as $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ now \emph{boost} $W(h)$ instead of penalizing it, while the linear weight is placed on $z_2$ where $d_1=0$. Optimizing a striped polar cell map $\ftig$ on $\C^2$---a complex counterpart of the real ``tiger'' partition of~\cite{BMMN11,LSX26}---achieves $W=0.712901\ldots>\gd$, clearing $\gd$ by $9.43\times10^{-4}$ (Section~\ref{sec:tiger}, Figure~\ref{fig:tiger-mu}).
+When both vectors use the same map ($\epsilon_1=\epsilon_2=1$), every cubic Hermite mode ($n=1$, $d_1+d_2=3$) enters $W(h)$ with a minus sign $(-1)^1=-1$. Under \emph{antisymmetric} preprocessing $(P,Q)=(-R,R)$ with $R(-1)=1$---which rounds $u_r$ with the reflected map $\gtig(z_1,z_2):=\ftig(-z_1,z_2)$ and $v_s$ with $\ftig(z_1,z_2)$---the sign becomes $(-1)^{n+d_1}$, flipping every mode of odd degree $d_1$ in $z_1$ (Remark~\ref{rem:signs}). Geometrically, our map $\ftig$ stays close to $\ph(z_2)$ ($d_1=0$) while devoting a small amplitude to the phase of $z_1$ (odd $d_1$). Because $|\ftig|\le1$, spending amplitude on $z_1$ slightly reduces the linear weight on $z_2$; when $\gtig=\ftig$ that trade-off loses in $W$, whereas under $z_1\mapsto -z_1$ cubic modes such as $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ enter $W$ \emph{positively} and pay back more than they cost (compare the degree-$3$ anti-alignment in~\cite{BMMN11,LSX26,SLX26}). Optimizing $\ftig$ over $64\times64$ polar cells and $36$ relative-phase harmonics achieves $W=0.71290128\ldots=\gd+9.426\times10^{-4}$ (Section~\ref{sec:tiger}, Figure~\ref{fig:tiger-mu}).
 
-\emph{Division of labor across six channels.} On its own, the reflected pair $(\ftig,\gtig)$ has high ceiling $W$ but heavy nonlinear echoes ($1/D\approx 1.664$ without mixing). In our six-channel certificate (Table~\ref{tab:cert}) the two reflected channels ($p=3,4$) therefore act as ``ceiling specialists'' carrying only about $5.65\%$ of the total weight---enough to lift the mixture's ceiling $W(H)$ safely above $\gd$---while the remaining $94.35\%$ goes to four ``echo-cancelling'' channels: three built from a Gaussian-smoothed two-coordinate cell map $\fsm$ ($p=0,1,5$) and one preprocessed phase channel ($p=2$). Across the mixture, signed cancellation drives the total distortion down to $\sum_{k\ge1}|H_k|<6.21\times10^{-6}$ around $H_0=0.71197425\ldots$, giving $D(H)\ge 0.71196805\ldots>\gd$.
-
-Certifying $D(H)$ splits into a finite head and an analytic tail. The head coefficients $H_k$ for $k\le250$ reduce to finite polynomial expressions in the Hermite overlaps and energies of the cell maps, which factor into one-dimensional Laguerre integrals over polar cells and are enclosed in exact interval and fixed-point arithmetic (Section~\ref{sec:head}). The tails $\sum_{k>250}|h_k^{(p)}|$ are bounded by continuing each channel's odd correlation series holomorphically past the unit disk via an explicit $2\times2$ complex-covariance Gaussian integral, bounding its $L^2$ mean on a circle $|t|=\varrho_p>1$ by a weighted Schur test, and applying Parseval's identity and Cauchy--Schwarz (Section~\ref{sec:tails}).
-
-Notice how modular this game is: any new charge-one map $G$ with larger alternating sum $W$ (in $\C^2$ or $\C^d$), any richer family of bivariate pre-filters $(P_p,Q_p)$ whose correlations remain contractive on a circle $|t|=\varrho_p>1$, or any tighter echo-cancelling pool plugs directly into the same transfer inequality $\KGC\le 1/D(H)$.
+\emph{Zero-cost alternating steering and the six-channel ledger.} Alone, $(\ftig,\gtig)$ carries heavy wrong-sign terms ($1/D\ge1.664$ without preprocessing), and plain phase sits too far below $\gd$ to absorb them at small weight. In Table~\ref{tab:cert}, two reflected channels ($p=3,4$, total weight $5.65\%$) supply the ceiling lift above $\gd$, while three channels ($p=0,1,5$, weight $94.33\%$) built from a Gaussian-smoothed cell map $\fsm$ ($W(\fsm)\approx0.71191988$, just $3.88\times10^{-5}$ below $\gd$) and one preprocessed phase channel ($p=2$, weight $0.016\%$) cancel the wrong-sign terms. Crucially, channels $0,1,5$ use \emph{alternating} preprocessors with $P_p(-1)=Q_p(-1)=1$ ($Q_p(X)=-X$): keeping $P_p(-1)=Q_p(-1)=1$ leaves their ceiling $W(\fsm)$ unchanged while shifting harmonic degrees across $1\le k\le250$, cutting the head $\ell^1$ distortion nearly $500$-fold from $\sum_{p=0}^5 w_p\sum_{k=1}^{250}|h_k^{(p)}|\approx3.00\times10^{-3}$ down to $\sum_{k=1}^{250}|H_k|\approx6.16\times10^{-6}$:
+\begin{center}\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Contribution relative to $\gd = 0.7119586597\ldots$ & Value ($\times 10^{-6}$) \\
+\midrule
+Reflected pair ($p=3,4$, weight $0.056532$): $(w_3+w_4)(W(\ftig)-\gd)$ & $+53.29$ \\
+Smoothed map ($p=0,1,5$, weight $0.943311$): $(w_0+w_1+w_5)(W(\fsm)-\gd)$ & $-36.58$ \\
+Phase channel ($p=2$, weight $0.000156$): $w_2(W(h^{(2)})-\gd)$ & $-0.13$ \\
+\midrule
+Alternating ceiling of the mixture, $W(H) - \gd$ & $+16.58$ \\
+Uncancelled wrong-sign head modes, center rounding, and tail bounds, $(\ccert-\dcert) - W(H)$ & $-7.19$ \\
+\midrule
+Certified net margin, $(\ccert-\dcert) - \gd$ (using $\gd < 0.711958683$) & $>+9.37$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The proof certifies $D(H)\ge\ccert-\dcert=0.7119680532\ldots$ directly without computing $W$: the head $k\le250$ reduces to exact fixed-point enclosures of one-dimensional Laguerre cell integrals (Section~\ref{sec:head}), and the tails $k>250$ are bounded by continuing each channel's Gaussian integral to a circle $|t|=\varrho_p>1$ via a weighted Schur test and Parseval's identity (Section~\ref{sec:tails}); the alternating-sum breakdown above is for orientation (Section~\ref{sec:remarks}).
 
 \subsection{Relation to earlier work}\label{sec:prior}
-\textbf{The real case.} After Grothendieck's $\KGR\le\sinh(\pi/2)=2.301\ldots$~\cite{Gro53} and Rietz's Gaussian bound $2.261$~\cite{Rie74}, Krivine's bound $\pi/(2\ln(1+\sqrt2))$ stood for over thirty years as the conjectured value of $\KGR$. Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} showed that it is not sharp via two-coordinate Gaussian rounding, and Naor and Regev~\cite{NR14} showed that Krivine-type schemes approximate $\KGR$ arbitrarily well. Explicit numerical improvements followed very recently: Heilman~\cite{Hei26} showed that thresholding a degree-five Hermite polynomial in $\R^2$ suffices, as conjectured in~\cite{BMMN11}, and Li et~al.~\cite{LSX26} and Saha et~al.~\cite{SLX26} obtained quantitative upper bounds below Krivine's constant; together with lower bounds improving on Davie--Reeds~\cite{Hei26b,JM26,SLX26}, Heilman, Jones, and Malavolta~\cite{HJM26b} determined the second decimal, $1.773\le\KGR\le1.7799$. Our Theorem~\ref{thm:main} is the complex counterpart of passing strictly below Krivine's constant: $1/\gd$ is the one-coordinate phase-rounding ceiling, just as Krivine's bound is the one-coordinate sign-rounding value, and two complex Gaussian coordinates break it. (On the complex lower-bound side, Davie's $1.33807$~\cite{Dav84} was recently improved in~\cite{GFL26,HJM26} and further in~\cite{Gal26}; lower bounds play no role in this paper.)
+\textbf{The real case.} After Grothendieck's $\KGR\le\sinh(\pi/2)=2.301\ldots$~\cite{Gro53} and Rietz's Gaussian bound $2.261$~\cite{Rie74}, Krivine's bound $\pi/(2\ln(1+\sqrt2))$ stood for over thirty years as the conjectured value of $\KGR$. Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} showed that it is not sharp via two-coordinate Gaussian rounding, and Naor and Regev~\cite{NR14} showed that mixed Krivine schemes approximate $\KGR$ arbitrarily well. Explicit numerical improvements followed in 2026: Heilman~\cite{Hei26} proved that thresholding a degree-five Hermite polynomial in $\R^2$ suffices, as conjectured in~\cite{BMMN11}; Li et~al.~\cite{LSX26}, Saha et~al.~\cite{SLX26,LSX26b,SLX26c}, and Peng~\cite{Pen26a} obtained quantitative upper bounds via low- and high-dimensional Hermite roundings; and together with lower bounds improving on Davie--Reeds~\cite{Hei26b,JM26,SLX26}, Heilman, Jones, and Malavolta~\cite{HJM26b} ($1.773\le\KGR\le1.7799$) and Peng~\cite{Pen26b} ($\KGR<1.77987164$, via direct forward slope without series inversion on a certified Fourier rounder) determined the second decimal of $\KGR$. Theorem~\ref{thm:main} is the complex counterpart of passing strictly below Krivine's constant: $1/\gd$ is the one-coordinate phase-rounding ceiling, just as Krivine's bound is the one-coordinate sign-rounding value, and two complex Gaussian coordinates break it. (On the complex lower-bound side, Davie's $1.33807$~\cite{Dav84} was recently improved in~\cite{GFL26,HJM26} and further in~\cite{Gal26}; lower bounds play no role here.)
 
 \textbf{The complex case.} Heilman, Jones, and Malavolta~\cite{HJM26} first improved on Haagerup's bound ($\KGC < 1.404898554746$) by mixing five preprocessed phase kernels and a sixth perturbed-phase kernel related to the noncommutative rounding of Naor, Regev, and Vidick~\cite{NRV14}. Our proof builds on three ingredients from~\cite{HJM26}:
 \begin{enumerate}
   \item \emph{Mixtures of kernels.} As in the real case~\cite{BMMN11,NR14,LSX26,SLX26}, choosing one of several rounding schemes at random makes the correlation series a convex combination and lets nonlinear terms cancel across channels.
-  \item \emph{The slope of a nearly linear kernel.} When a realizable kernel equals $a\,\zeta$ plus a remainder of $\ell^1$ coefficient norm $\delta<a$, they obtain $\KGC\le 1/(a-\delta)$ via composition with an inverse germ~\cite[Lemma~3.6]{HJM26}; Lemma~\ref{lem:transfer} obtains the same net slope $a-\delta$ directly by tensor powers, with no inversion.
+  \item \emph{The slope of a nearly linear kernel.} When a realizable kernel equals $a\,\zeta$ plus a remainder of $\ell^1$ coefficient norm $\delta<a$, they obtain $\KGC\le 1/(a-\delta)$ via composition with an inverse germ~\cite[Lemma~3.6]{HJM26}; Lemma~\ref{lem:transfer} obtains the same net slope $a-\delta$ directly by tensor powers, with no inversion (compare~\cite{HJM26b,Pen26b} over $\R$).
   \item \emph{Non-phase rounding maps in the Laguerre basis.} Their sixth kernel perturbs the phase map in the one-variable charge-one basis $z\,L_k^{(1)}(|z|^2)/\sqrt{k+1}$, which we extend here to product Hermite--Laguerre expansions on $\C^2$ (Section~\ref{sec:construction}).
 \end{enumerate}
-Both works also share the head-plus-tail verification architecture. What is new here is: first, the alternating-sum obstruction (Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}) explaining why preprocessed one-coordinate phase channels are capped at $\gd$; second, the reflected two-coordinate construction $(\ftig,\gtig)$ achieving $W=0.712901\ldots>\gd$; third, unit-disk piecewise trigonometric cell maps certified by exact integer Fej\'er--Riesz sums of squares (with Proposition~\ref{prop:unimodular} showing unimodular maps achieve the same bounds); and fourth, complete formalization of the theorem and all eight finite computations in Lean~4.
+Both works also share the head-plus-tail verification architecture. What is new here is: first, the alternating-sum obstruction (Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}) explaining why preprocessed one-coordinate phase channels are capped at $\gd$; second, the reflected two-coordinate construction $(\ftig,\gtig)$ achieving $W=0.712901\ldots>\gd$, paired with zero-cost alternating steering on $\fsm$; third, unit-disk piecewise trigonometric cell maps certified by exact integer Fej\'er--Riesz sums of squares (with Proposition~\ref{prop:unimodular} showing unimodular maps achieve the same bounds); and fourth, complete formalization of the theorem and all eight finite computations in Lean~4.
 
 \subsection{Formal verification}
-The proof below is complete as a mathematical text up to eight finite computations, which are stated precisely in Section~\ref{sec:computations} and whose methods are justified in Appendix~\ref{app:comp}. The ancillary files of this paper contain a Lean~4 package, described in Appendix~\ref{app:lean}, which proves Theorem~\ref{thm:main} without hypotheses; it contains the formal counterparts of all statements of Sections~\ref{sec:prelim}--\ref{sec:proof} that are used in the proof of Theorem~\ref{thm:main}, and it carries out the eight computations. Three of the computations (Computations~\ref{comp:sos}--\ref{comp:energies}, four Boolean facts in all) are evaluated by Lean's compiled evaluator (\texttt{native\_decide}) and the other five inside Lean's kernel. The package is self-contained and fixed with this paper; it was extracted from the larger development~\cite{Gal26}, which continues to evolve and on which nothing here depends. This work was carried out with substantial assistance from AI systems, which is the reason why the whole proof was formalized; see the section ``Use of AI tools'' at the end of the paper.
+The proof below is complete as a mathematical text up to eight finite computations, which are stated precisely in Section~\ref{sec:computations} and whose methods are justified in Appendix~\ref{app:comp}. The ancillary files of this paper contain a Lean~4 package, described in Appendix~\ref{app:lean}, which proves Theorem~\ref{thm:main} without hypotheses; it contains the formal counterparts of all statements of Sections~\ref{sec:prelim}--\ref{sec:proof} that are used in the proof of Theorem~\ref{thm:main}, and it carries out the eight computations. Three of the computations (Computations~\ref{comp:sos}--\ref{comp:energies}, four Boolean facts in all) are evaluated by Lean's compiled evaluator (\texttt{native\_decide}) and the other five inside Lean's kernel. The package is self-contained and fixed with this paper; it was extracted from the larger development~\cite{Gal26}, which continues to evolve and on which nothing here depends (for concurrent uses of Lean~4 in the Grothendieck literature, see~\cite{LTY26,SLX26c}). This work was carried out with substantial assistance from AI systems, which is the reason why the whole proof was formalized; see Section~\ref{sec:remarks} and ``Use of AI tools'' at the end of the paper.
 
 \subsection{Structure of the proof}\label{sec:structure}
 The proof of Theorem~\ref{thm:main} occupies Sections~\ref{sec:prelim}--\ref{sec:proof} and is linear. Its steps, with their dependencies, are the following.
@@ -230,11 +253,11 @@ Inner products are conjugate-linear in the first argument and linear in the seco
 This norm is submultiplicative, $\lone{PQ}\le\lone{P}\lone{Q}$, and $|P(x)|\le\lone{P}$ for $x\in[-1,1]$. Since any finite family of vectors in a complex Hilbert space spans a subspace isometric to some $\C^N$, $V(A)$ in~\eqref{eq:CV-def} is the supremum over all $N\ge1$ and all unit vectors $u_r,v_s\in\C^N$, and $\KGC$ is the least constant $K$ with $V(A)\le K\,C(A)$ for all complex matrices $A$.
 
 \subsection{Complex Gaussian variables}
-The standard complex Gaussian measure on $\C$ is $\gC(dz) = \pi^{-1} e^{-|z|^2}\,dA(z)$, where $dA$ is Lebesgue measure; a random variable with law $\gC$ is called a \emph{standard complex Gaussian}. If $x_1,x_2$ are independent real standard Gaussians, then $(x_1+\ii x_2)/\sqrt2$ has law $\gC$. In polar coordinates $z=\sqrt{s}\,e^{\ii\theta}$,
+Throughout, a complex random variable (or vector in $\C^d$) on a probability space $(\Omega,\mathbb{P})$ is a Borel measurable map $\xi:\Omega\to\C$ (respectively $\Omega\to\C^d$), and $\E[\Phi(\xi)]:=\int_\Omega \Phi(\xi(\omega))\,d\mathbb{P}(\omega)$ denotes integration with respect to $\mathbb{P}$. The standard complex Gaussian measure on $\C$ is $\gC(dz) = \pi^{-1} e^{-|z|^2}\,dA(z)$, where $dA$ is Lebesgue measure; a random variable with law $\gC$ is called a \emph{standard complex Gaussian}. If $x_1,x_2$ are independent real standard Gaussians, then $(x_1+\ii x_2)/\sqrt2$ has law $\gC$. In polar coordinates $z=\sqrt{s}\,e^{\ii\theta}$,
 \begin{equation}\label{eq:polar}
   \int_\C f\,d\gC \;=\; \int_0^\infty\!\!\int_0^{2\pi} f\bigl(\sqrt{s}\,e^{\ii\theta}\bigr)\,\frac{d\theta}{2\pi}\;e^{-s}\,ds ,
 \end{equation}
-and $\gC$ is invariant under $z\mapsto cz$ for $|c|=1$. We write $\gCC=\gC\otimes\gC$ for the product measure on $\C^2$.
+and $\gC$ is invariant under $z\mapsto cz$ for $|c|=1$. We write $\gCC=\gC\otimes\gC$ for the product measure on $\C^2$, and $\gamma_{\C^d}:=\gC^{\otimes d}$ on $\C^d$.
 
 \begin{definition}\label{def:pair}
 For $\rho\in\overline{\D}$, let $\mathcal{N}_\rho$ be the law on $\C^2$ of the pair
@@ -379,24 +402,24 @@ The set $\Scl$ is convex. If $h\in\Scl$ and $D(h) > 0$, then $\KGC \le 1 / D(h)$
 \begin{proof}
 Convexity is immediate from the triangle inequality, since~\eqref{eq:dominated} is linear in $h$ on the left.
 
-Fix $A \in \C^{m \times n}$ and unit vectors $u_r, v_s \in \C^N$. For $k \ge 0$ and $x \in \C^N$ let
+Fix $m,n,N\ge1$, $A \in \C^{m \times n}$ and unit vectors $u_1,\dots,u_m, v_1,\dots,v_n \in \C^N$. For $k \ge 0$ and $x \in \C^N$ let
 \[
   \Psi_k(x) \;:=\; x^{\otimes (k+1)} \otimes \overline{x}^{\,\otimes k} \;\in\; \C^{N^{2k+1}},
 \]
-where $\overline{x}$ is the coordinatewise conjugate. Inner products are multiplicative under tensor products, and $\langle\overline{x},\overline{y}\rangle=\overline{\langle x,y\rangle}$. Hence $\|\Psi_k(x)\| = \|x\|^{2k+1}=1$ for a unit vector $x$, and
+where $\overline{x}$ is the coordinatewise conjugate. Inner products are multiplicative under tensor products, and $\langle\overline{x},\overline{y}\rangle=\overline{\langle x,y\rangle}$. Hence $\|\Psi_k(x)\| = \|x\|^{2k+1}=1$ for a unit vector $x$, and for all $1\le r\le m$ and $1\le s\le n$,
 \begin{equation}\label{eq:tensor-power}
   \langle \Psi_k(u_r), \Psi_k(v_s) \rangle
   \;=\; \langle u_r, v_s \rangle^{k+1}\; \overline{\langle u_r, v_s \rangle}^{\,k}
   \;=\; \zeta_{rs}\,|\zeta_{rs}|^{2k}.
 \end{equation}
-So $S_k := \sum_{r,s} A_{rs}\, \zeta_{rs} |\zeta_{rs}|^{2k}$ is the bilinear form of $A$ evaluated at unit vectors of $\C^{N^{2k+1}}$, whence $|S_k| \le V(A)$ for all $k \ge 0$. Note that $h_0\ge D(h)>0$. By the triangle inequality and \eqref{eq:dominated},
+So $S_k := \sum_{r=1}^m\sum_{s=1}^n A_{rs}\, \zeta_{rs} |\zeta_{rs}|^{2k}$ is the bilinear form of $A$ evaluated at unit vectors of $\C^{N^{2k+1}}$, whence $|S_k| \le V(A)$ for all $k \ge 0$. Note that $h_0\ge D(h)>0$. By the triangle inequality and \eqref{eq:dominated},
 \[
   h_0 |S_0| - \Bigl(\sum_{k=1}^\infty |h_k|\Bigr) V(A)
   \;\le\; |h_0 S_0| - \Bigl|\sum_{k=1}^\infty h_k S_k\Bigr|
   \;\le\; \Bigl|\sum_{k=0}^\infty h_k S_k\Bigr|
   \;\le\; C(A).
 \]
-Here $S_0=\sum_{r,s}A_{rs}\langle u_r,v_s\rangle$. Taking the supremum over $N$ and over the unit vectors gives $h_0V(A)-(\sum_{k\ge1}|h_k|)V(A)\le C(A)$, that is, $D(h)\, V(A) \le C(A)$; recall that $V(A)\le\sum_{r,s}|A_{rs}|<\infty$.
+Here $S_0=\sum_{r=1}^m\sum_{s=1}^n A_{rs}\langle u_r,v_s\rangle$. Taking the supremum over $N$ and over the unit vectors gives $h_0V(A)-(\sum_{k\ge1}|h_k|)V(A)\le C(A)$, that is, $D(h)\, V(A) \le C(A)$; recall that $V(A)\le\sum_{r,s}|A_{rs}|<\infty$.
 \end{proof}
 
 \subsection{The alternating ceiling}
@@ -406,14 +429,18 @@ For $h\in\ell^1$ define the \emph{alternating sum}
 \]
 
 \begin{proposition}[Alternating ceiling]\label{prop:nogo}
-For every absolutely summable real sequence $h$ one has $D(h) \le W(h)$. Consequently, if $h^{(1)}, \dots, h^{(M)} \in \ell^1$ satisfy $W(h^{(i)}) \le \gamma$ for all $i$ and some $\gamma\in\R$, then every convex combination $H = \sum_{i=1}^M w_i h^{(i)}$ satisfies $D(H) \le \gamma$.
+For every absolutely summable real sequence $h$ one has $D(h) \le W(h)$, with
+\[
+  W(h) - D(h) \;=\; \sum_{k=1}^\infty \bigl(|h_k| + (-1)^k h_k\bigr) \;=\; 2\sum_{k=1}^\infty \bigl((-1)^k h_k\bigr)_+ .
+\]
+Consequently, if $h^{(1)}, \dots, h^{(M)} \in \ell^1$ satisfy $W(h^{(i)}) \le \gamma$ for all $i$ and some $\gamma\in\R$, then every convex combination $H = \sum_{i=1}^M w_i h^{(i)}$ satisfies $D(H) \le \gamma$.
 \end{proposition}
 
 \begin{proof}
-Since $-|h_k|\le(-1)^kh_k$ for $k\ge1$, we have $D(h) = h_0 - \sum_{k\ge1} |h_k| \le h_0 + \sum_{k\ge1} (-1)^k h_k = W(h)$. By linearity of $W$, $D(H) \le W(H) = \sum_{i} w_i W(h^{(i)}) \le \gamma$.
+Subtracting $D(h) = h_0 - \sum_{k\ge1} |h_k|$ from $W(h) = h_0 + \sum_{k\ge1} (-1)^k h_k$ gives $W(h) - D(h) = \sum_{k\ge1} (|h_k| + (-1)^k h_k) = 2\sum_{k\ge1} ((-1)^k h_k)_+ \ge 0$. By linearity of $W$, $D(H) \le W(H) = \sum_{i} w_i W(h^{(i)}) \le \gamma$.
 \end{proof}
 
-In other words, $D(h)$ is the least value of the series $\sum_kh_k$ after each term with $k\ge1$ has been multiplied by an arbitrary factor in $[-1,1]$, and the alternating sum is the value for the factors $(-1)^k$. Its importance comes from Proposition~\ref{prop:phase-ceiling} below: for phase channels it never exceeds $\gd$. Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling} explain the construction; they are not used in the proof of Theorem~\ref{thm:main}.
+In other words, $D(h)$ is the infimum of $h_0+\sum_{k\ge1}q_k h_k$ over real multipliers $q_k\in[-1,1]$, the alternating sum $W(h)$ evaluates at $q_k=(-1)^k$, and $D(h)=W(h)$ holds if and only if $h$ has no wrong-sign coefficients $(-1)^k h_k>0$ ($k\ge1$). Its importance comes from Proposition~\ref{prop:phase-ceiling} below: for preprocessed phase channels $|W(h)|$ never exceeds $\gd$. Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling} explain the construction; they are not used in the proof of Theorem~\ref{thm:main}.
 
 \subsection{Gaussian realization of a channel}\label{sec:realization}
 We now show how a bounded charge-one function on $\C^2$ and two polynomials produce a dominated sequence. The first lemma realizes a polynomial function of the inner products by unit vectors.
@@ -441,7 +468,7 @@ Then $\|\mathcal{L}_P(u)\|^2=\sum_j|\varpi_j|\,\|\Psi_j(u)\|^2+\varepsilon^2=\lo
 The second lemma turns unit vectors into Gaussian variables.
 
 \begin{lemma}[Gaussian projection]\label{lem:proj}
-Let $g=(g_1,\dots,g_{N})$ be a vector of independent standard complex Gaussians and, for $a\in\C^{N}$, put $X_a:=\sum_{i=1}^{N}\overline{g_i}\,a_i$. If $a,b\in\C^N$ are unit vectors, then $(X_a,X_b)$ is a Gaussian pair with correlation $\langle a,b\rangle$.
+Let $g=(g_1,\dots,g_{N}):\Omega\to\C^N$ be a vector of independent standard complex Gaussians on a probability space $(\Omega,\mathbb{P})$ and, for $a\in\C^{N}$, define $X_a:\Omega\to\C$ by $X_a(\omega):=\langle g(\omega),a\rangle=\sum_{i=1}^{N}\overline{g_i(\omega)}\,a_i$. If $a,b\in\C^N$ are unit vectors, then $(X_a,X_b)$ is a Gaussian pair with correlation $\langle a,b\rangle$.
 \end{lemma}
 
 \begin{proof}
@@ -486,23 +513,30 @@ We call $h$ the \emph{channel series} of $(G,P,Q)$.
 \]
 By Lemmas~\ref{lem:mehler2} and~\ref{lem:charge}, $\Theta_G(\rho_1,\rho_2)=\zeta\sum_{d_1,d_2}E_G(d_1,d_2)\,x^{(d_1+d_2-1)/2}P(x)^{d_1}Q(x)^{d_2}$. Expanding each polynomial in powers of $x\in[0,1]$ and interchanging the two summations, which is justified by the absolute convergence shown in~(1), gives~(2).
 
-(3) Let $A\in\C^{m\times n}$ and let $u_r,v_s\in\C^N$ be unit vectors, $\zeta_{rs}=\langle u_r,v_s\rangle$. Let $\mathcal{L}_P,\mathcal{R}_P$ and $\mathcal{L}_Q,\mathcal{R}_Q$ be the lifts of Lemma~\ref{lem:lift}, with values in $\C^{N'}$ and $\C^{N''}$, and let $g$ and $g'$ be independent vectors of $N'$ and $N''$ independent standard complex Gaussians. With the notation of Lemma~\ref{lem:proj} (applied to $g$ and to $g'$), define the random variables
+(3) Fix $m,n,N\ge1$, $A\in\C^{m\times n}$, and unit vectors $u_1,\dots,u_m,v_1,\dots,v_n\in\C^N$, and put $\zeta_{rs}:=\langle u_r,v_s\rangle$ for $1\le r\le m$ and $1\le s\le n$. Let $\mathcal{L}_P,\mathcal{R}_P$ and $\mathcal{L}_Q,\mathcal{R}_Q$ be the lifts of Lemma~\ref{lem:lift}, with values in $\C^{N'}$ and $\C^{N''}$. Let $(\Omega,\mathbb{P})$ be a probability space carrying independent vectors $g:\Omega\to\C^{N'}$ and $g':\Omega\to\C^{N''}$ of $N'$ and $N''$ independent standard complex Gaussians (for instance, $\Omega=\C^{N'}\times\C^{N''}$ with $\mathbb{P}=\gamma_{\C^{N'}}\otimes\gamma_{\C^{N''}}$ and the two coordinate projections). For each $1\le r\le m$, $1\le s\le n$, and $\omega\in\Omega$, set
 \begin{gather*}
-  \mathbf{X}_r:=\bigl(X_{\mathcal{L}_P(u_r)}(g),\,X_{\mathcal{L}_Q(u_r)}(g')\bigr),\qquad
-  \mathbf{Y}_s:=\bigl(X_{\mathcal{R}_P(v_s)}(g),\,X_{\mathcal{R}_Q(v_s)}(g')\bigr),\\
-  Z_r:=G(\mathbf{X}_r),\qquad Z'_s:=G(\mathbf{Y}_s).
+  \mathbf{X}_r(\omega):=\bigl(\langle g(\omega),\mathcal{L}_P(u_r)\rangle,\,\langle g'(\omega),\mathcal{L}_Q(u_r)\rangle\bigr)\in\C^2,\\
+  \mathbf{Y}_s(\omega):=\bigl(\langle g(\omega),\mathcal{R}_P(v_s)\rangle,\,\langle g'(\omega),\mathcal{R}_Q(v_s)\rangle\bigr)\in\C^2,\\
+  Z_r(\omega):=G\bigl(\mathbf{X}_r(\omega)\bigr)\in\overline{\D},\qquad Z'_s(\omega):=G\bigl(\mathbf{Y}_s(\omega)\bigr)\in\overline{\D}.
 \end{gather*}
-By Lemmas~\ref{lem:lift} and~\ref{lem:proj}, the first coordinates of $\mathbf{X}_r$ and $\mathbf{Y}_s$ form a Gaussian pair with correlation $\zeta_{rs}P(|\zeta_{rs}|^2)$, the second coordinates a Gaussian pair with correlation $\zeta_{rs}Q(|\zeta_{rs}|^2)$, and the two pairs are independent because $g$ and $g'$ are. Hence, by Definition~\ref{def:theta} and~(2), $\E[\overline{Z_r}\,Z'_s]=\sum_kh_k\,\zeta_{rs}|\zeta_{rs}|^{2k}$ for all $r,s$. Since $|Z_r|\le1$ and $|Z'_s|\le1$ everywhere, the definition~\eqref{eq:CV-def} of $C(A)$ gives
+For every pair $(r,s)\in\{1,\dots,m\}\times\{1,\dots,n\}$, Lemmas~\ref{lem:lift} and~\ref{lem:proj} show that the first coordinates of $\mathbf{X}_r$ and $\mathbf{Y}_s$ form a Gaussian pair with correlation $\zeta_{rs}P(|\zeta_{rs}|^2)$, the second coordinates form a Gaussian pair with correlation $\zeta_{rs}Q(|\zeta_{rs}|^2)$, and the two pairs are independent because $g$ and $g'$ are. Hence, by Definition~\ref{def:theta} and~(2),
 \[
-  \Bigl|\sum_{k=0}^\infty h_k\sum_{r,s} A_{rs}\,\zeta_{rs}|\zeta_{rs}|^{2k}\Bigr|
-  \;=\;\Bigl|\E\sum_{r,s} A_{rs} \, \overline{Z_r}\, Z'_s\Bigr|
-  \;\le\; \E\,\Bigl|\sum_{r,s} A_{rs} \, \overline{Z_r}\, Z'_s\Bigr|
-  \;\le\; C(A),
+  \int_\Omega \overline{Z_r(\omega)}\,Z'_s(\omega)\,d\mathbb{P}(\omega) \;=\; \sum_{k=0}^\infty h_k\,\zeta_{rs}|\zeta_{rs}|^{2k}\qquad(1\le r\le m,\ 1\le s\le n).
+\]
+On the other hand, pointwise at every $\omega\in\Omega$, the values $Z_r(\omega)$ and $Z'_s(\omega)$ lie in $\overline{\D}$ for all $r,s$, so~\eqref{eq:CV-def} gives the $\omega$-parametrized scalar inequality
+\[
+  \Bigl|\sum_{r=1}^m\sum_{s=1}^n A_{rs}\,\overline{Z_r(\omega)}\,Z'_s(\omega)\Bigr|\;\le\;C(A)\qquad\text{for every }\omega\in\Omega .
+\]
+Integrating over $(\Omega,\mathbb{P})$ and applying the triangle inequality for integrals gives
+\[
+  \Bigl|\sum_{k=0}^\infty h_k\sum_{r=1}^m\sum_{s=1}^n A_{rs}\,\zeta_{rs}|\zeta_{rs}|^{2k}\Bigr|
+  \;=\;\Bigl|\int_\Omega\Bigl(\sum_{r=1}^m\sum_{s=1}^n A_{rs} \, \overline{Z_r(\omega)}\, Z'_s(\omega)\Bigr)\,d\mathbb{P}(\omega)\Bigr|
+  \;\le\; \int_\Omega C(A)\,d\mathbb{P}(\omega) \;=\; C(A),
 \]
 which is~\eqref{eq:dominated}.
 \end{proof}
 
-By Lemma~\ref{lem:transfer}, a convex combination $H=\sum_pw_ph^{(p)}$ of channel series with $D(H)>0$ gives $\KGC\le1/D(H)$. Probabilistically, the mixture corresponds to choosing one channel at random, with probabilities $w_p$, and using it for all vectors.
+By Lemma~\ref{lem:transfer}, a convex combination $H=\sum_pw_ph^{(p)}$ of channel series with $D(H)>0$ gives $\KGC\le1/D(H)$. On $(\Omega,\mathbb{P})$, the mixture adjoins an independent discrete coordinate $p:\Omega\to\{0,\dots,M-1\}$ with $\mathbb{P}(p=p_0)=w_{p_0}$ and evaluates channel $p(\omega)$ on all vectors at $\omega$, keeping the $\omega$-parametrized bound $\le C(A)$ intact while averaging the channel series inside the integral.
 
 \subsection{Phase channels}\label{sec:phase}
 The basic example is the phase map in the first coordinate, $G(z_1,z_2)=\ph(z_1)$, which is measurable, has values in $\overline{\D}$ and has charge one.
@@ -814,7 +848,7 @@ The exact values of the rational numbers $\ccert-\dcert$ and $1/(\ccert-\dcert)$
 \end{theorem}
 
 \begin{remark}[Cancellation across channels]\label{rem:cancel}
-For a single channel put $D_{250}(h)=h_0-\sum_{k=1}^{250}|h_k|$. The midpoints of the enclosures below give $1/D_{250}(h^{(p)})\approx1.40750$, $1.41162$, $1.56696$, $1.44599$, $1.52614$ for $p=0,1,3,4,5$, and $D_{250}(h^{(2)})\approx-0.76048$. Since $D(h)\le D_{250}(h)$, no channel alone comes close to $1/\gd$. For the mixture they give $H_0=0.71197425858998\ldots$ and $\sum_{k=1}^{250}|H_k|\approx6.1578477\times10^{-6}$. The two reflected channels carry weight $w_3+w_4=0.056532\ldots$ and raise the alternating sum of the mixture above $\gd$; the other four channels reduce the higher coefficients. These figures are for orientation only; the proof uses the enclosures and bounds the tails.
+For a single channel put $D_{250}(h)=h_0-\sum_{k=1}^{250}|h_k|$. The midpoints of the enclosures below give $1/D_{250}(h^{(p)})\approx1.40750$, $1.41162$, $1.56696$, $1.44599$, $1.52614$ for $p=0,1,3,4,5$, and $D_{250}(h^{(2)})\approx-0.76048$. Since $D(h)\le D_{250}(h)$, no channel alone comes close to $1/\gd$. Before cancellation, the weighted sum of individual head residuals is $\sum_{p=0}^5 w_p\sum_{k=1}^{250}|h_k^{(p)}|\approx3.00\times10^{-3}$; in the mixture, opposite-sign cancellation reduces this nearly $500$-fold to $\sum_{k=1}^{250}|H_k|\approx6.1578477\times10^{-6}$ around $H_0=0.71197425858998\ldots$ The two reflected channels carry weight $w_3+w_4=0.056532\ldots$ and raise the alternating sum of the mixture above $\gd$; the other four channels cancel their wrong-sign coefficients. These figures are for orientation only; the proof uses the enclosures and bounds the tails.
 \end{remark}
 
 \subsection{Correlation matrices and Schur denominators}\label{sec:schur-def}
@@ -1303,8 +1337,22 @@ With one more Gaussian coordinate no approximation is needed. Let $G:\C^2\to\ove
 Then $\widetilde G$ is measurable, $\widetilde G(cz,cw)=c\,\widetilde G(z,w)$ for $|c|=1$, and $|\widetilde G(z,w)|=1$ unless $G(z)=0$ and $w=0$. If $W$ is a standard complex Gaussian variable, then $1-e^{-|W|^2}$ is uniformly distributed on $[0,1]$ and $\E[\ph(W)]=0$, so that $\E[\widetilde G(z,W)]=G(z)$ for every $z\in\C^2$. Now let $W_r$, $W'_s$ be standard complex Gaussian variables, independent of each other and of the vectors $g,g'$ in the proof of Proposition~\ref{prop:channel}(3), and replace $Z_r$, $Z'_s$ there by $\widetilde Z_r:=\widetilde G(\mathbf{X}_r,W_r)$ and $\widetilde Z'_s:=\widetilde G(\mathbf{Y}_s,W'_s)$. Conditionally on $(g,g')$ these variables are independent with means $Z_r$ and $Z'_s$, hence $\E[\overline{\widetilde Z_r}\,\widetilde Z'_s]=\E[\overline{Z_r}\,Z'_s]$ for all $r,s$, and $|\widetilde Z_r|=|\widetilde Z'_s|=1$ almost surely. So every channel series of Proposition~\ref{prop:channel}, and therefore the bound of Theorem~\ref{thm:main}, is also obtained from rounding maps that are unimodular almost everywhere, at the price of a third Gaussian coordinate on each side whose correlation between the two sides is zero. This realizes the series exactly, whereas Proposition~\ref{prop:unimodular} approximates it. We do not know whether the series $H$ of Theorem~\ref{thm:cert} itself is a mixture of channel series, with the polynomials of Table~\ref{tab:cert}, of maps of two coordinates that are unimodular almost everywhere; for the bounds this is immaterial.
 \end{remark}
 
-\subsection{Computer assistance}
-The proof is computer-assisted in two ways. The certificate (the integer tables of the two cell maps, the sums-of-squares witnesses, the polynomials and the weights) was found by numerical optimization; none of that search is part of the proof, which only uses the properties of the resulting finite data stated in Section~\ref{sec:computations}. The verification is the Lean~4 development of Appendix~\ref{app:lean}, which checks the whole proof of Theorem~\ref{thm:main}: the transfer lemma, the realization of each channel, the six-channel certificate with its finite computations, and the enclosure of $\gd$. The role of AI systems in this work is described in the section ``Use of AI tools'' at the end of the paper.
+\subsection{K\"onig's functional, higher dimensions, and open questions}\label{sec:konig-open}
+Let $J$ be the self-adjoint unitary on the charge-one subspace of $L^2(\C^d,\gamma_{\C^d})$ that multiplies the Hermite chaos of total degree $2n+1$ by $(-1)^n$. For measurable charge-one maps $F,G:\C^d\to\overline{\D}$, the alternating overlap $|\langle F,JG\rangle_{L^2(\gamma_{\C^d})}|$ is the complex equivariant counterpart of K\"onig's functional $\iint \overline{F(x)}\,G(y)\,e^{-(|x|^2+|y|^2)/2}\sin\langle x,y\rangle\,dx\,dy$~\cite{Kon90,BMMN11}; write $W^*_d$ for the supremum of $|\langle F,JG\rangle_{L^2(\gamma_{\C^d})}|$ over all such pairs (equivalently, the supremum of $W(h)$ over $d$-coordinate channels with contractive polynomial preprocessors).
+
+\begin{remark}[Phase is not optimal on $\C^2$]\label{rem:konig-c2}
+Already without the overlap enclosure~\eqref{eq:W-tig}, Theorem~\ref{thm:cert} and Proposition~\ref{prop:phase-ceiling} imply $W^*_2>\gd$: in Table~\ref{tab:cert}, channel~$2$ satisfies $W(h^{(2)})\le\gd$, whereas the other five channels are preprocessed pairs on $\C^2$ and satisfy $W(h^{(p)})\le W^*_2$, so $\ccert-\dcert\le D(H)\le W(H)\le(1-w_2)W^*_2+w_2\gd$ gives $W^*_2\ge\gd+(\ccert-\dcert-\gd)/(1-w_2)>\gd+9.37\times10^{-6}$, sharpened to $W^*_2>0.71290128$ by~\eqref{eq:W-tig}. Thus one-coordinate phase rounding does not maximize the complex K\"onig functional on $\C^2$, paralleling~\cite[Theorem~4.4]{BMMN11} over $\R$.
+\end{remark}
+
+Several natural questions remain open:
+\begin{enumerate}
+  \item \emph{One-coordinate optimality.} Does $W^*_1=\gd$ hold over \emph{all} measurable charge-one pairs $F,G:\C\to\overline{\D}$, beyond the preprocessed phase channels of Proposition~\ref{prop:phase-ceiling}? Writing $F(re^{\ii\theta})=e^{\ii\theta}u(r)$ and $G(\rho e^{\ii\theta})=e^{\ii\theta}v(\rho)$ with $u,v:[0,\infty)\to\overline{\D}$, the Hille--Hardy kernel expresses $\langle F,JG\rangle_{L^2(\gC)}$ as $2\int_0^\infty\!\int_0^\infty\overline{u(r)}\,v(\rho)\,r\rho\,e^{-(r^2+\rho^2)/2}J_1(r\rho)\,dr\,d\rho$, the Bessel-$J_1$ counterpart of the K\"onig--Tomczak-Jaegermann $\sin(xy)$ inequality~\cite[Theorem~1.3]{BMMN11}; numerical best-response iterations from random starts consistently return to $u=v\equiv1$ with value $\gd$.
+  \item \emph{Higher dimensions and wrong-sign cancellation.} What is $W^*_2$, and what is $\sup_{d\ge1}W^*_d$? Over $\R$, Xie and Zhang~\cite{XZ26} recently proved that K\"onig's normalized constant across all dimensions equals $1$ (attained only as $d\to\infty$). If $\lim_{d\to\infty}W^*_d=1$ over $\C$ as well, then the alternating ceiling ceases to bind in high dimension, and the true barrier for $\KGC$ lies in the joint trade-off between linear slope and wrong-sign cancellation across mixtures (compare~\cite{NR14,HJM26b}).
+  \item \emph{The value of $\KGC$.} Together with $1.4<\KGC$~\cite{HJM26} (sharpened in~\cite{Gal26}), Theorem~\ref{thm:main} places $\KGC\in(1.4,\,1.40456)$. With $1/\gd$ excluded, no closed-form candidate for $\KGC$ is currently known.
+\end{enumerate}
+
+\subsection{Computer assistance and how the construction was found}
+The proof is computer-assisted in two ways. First, the certificate (the integer tables of $\ftig$ and $\Tcell$, their Fej\'er--Riesz witnesses, the polynomials and the weights) was found by numerical search during a collaborative research and formalization effort with AI systems~\cite{Gal26}; none of that search enters the proof, which uses only the properties of the resulting finite data stated in Section~\ref{sec:computations}. Two separate strands had initially stalled on opposite sides of $\gd$: smoothed two-coordinate maps gave nearly linear channels with $D$ close to $W$, yet remained capped at $W<\gd$, whereas reflected two-coordinate ``tiger'' pairs achieved $W>\gd+9.4\times10^{-4}$ by best-response iteration on polar cells, yet failed under direct series inversion or unmixed transfer ($1/D>1.66$) because of large wrong-sign coefficients. Combining a small weight of the reflected pair with zero-cost alternating preprocessors ($P(-1)=Q(-1)=1$) on $\fsm$ cancelled those wrong-sign modes while retaining a positive ceiling margin above $\gd$, and replacing piecewise-constant angle grids by $36$-harmonic trigonometric cell tables with integer sum-of-squares witnesses made exact Lean~4 verification practical. Second, the verification itself is the Lean~4 package of Appendix~\ref{app:lean}, which checks the transfer lemma, the Gaussian realization of each channel, all eight finite computations, and the enclosure of $\gd$; see ``Use of AI tools'' at the end of the paper.
 
 \appendix
 
@@ -1678,6 +1726,11 @@ S.~Kaijser,
 \emph{A note on the Grothendieck constant with an application to harmonic analysis},
 UUDM Report 1973:10, Uppsala University, 1973.
 
+\bibitem{Kon90}
+H.~K\"onig,
+\emph{On the complex Grothendieck constant in the $n$-dimensional case},
+in \emph{Geometry of Banach Spaces (Strobl, 1989)}, London Math.\ Soc.\ Lecture Note Ser., vol.~158, Cambridge University Press, Cambridge, 1990, pp.~181--198.
+
 \bibitem{Kri77}
 J.-L.~Krivine,
 \emph{Sur la constante de Grothendieck},
@@ -1693,6 +1746,16 @@ A.~Li, R.~Saha, A.~Xue, S.~Chaudhuri, A.~Klivans, P.~K.~Kothari, and R.~Meka,
 \emph{The Grothendieck constant is less than $\pi/(2\log(1+\sqrt{2}))-10^{-5}$},
 Preprint, \texttt{arXiv:2606.03991}, June 2026.
 
+\bibitem{LSX26b}
+A.~Li, R.~Saha, A.~Xue, S.~Chaudhuri, A.~Klivans, P.~K.~Kothari, and R.~Meka,
+\emph{Long-horizon AI research for Grothendieck constant: a case study in human--AI mathematical collaboration},
+Preprint, \texttt{arXiv:2608.11195}, August 2026.
+
+\bibitem{LTY26}
+L.~Liehr, M.~A.~Taylor, and P.~Yu,
+\emph{Grothendieck's theorem for Bessel sequences},
+Preprint, \texttt{arXiv:2608.12280}, August 2026.
+
 \bibitem{NR14}
 A.~Naor and O.~Regev,
 \emph{Krivine schemes are optimal},
@@ -1702,6 +1765,16 @@ Proc.\ Amer.\ Math.\ Soc.\ \textbf{142} (2014), no.~12, 4315--4320.
 A.~Naor, O.~Regev, and T.~Vidick,
 \emph{Efficient rounding for the noncommutative Grothendieck inequality},
 Theory Comput.\ \textbf{10} (2014), 257--295.
+
+\bibitem{Pen26a}
+B.~Peng,
+\emph{A computer-assisted upper bound of 1.7813 for the real Grothendieck constant},
+Preprint, \texttt{arXiv:2609.20074}, September 2026.
+
+\bibitem{Pen26b}
+B.~Peng,
+\emph{Certified Fourier rounding for the real Grothendieck inequality},
+Preprint, \texttt{arXiv:2610.24417}, October 2026.
 
 \bibitem{Pis78}
 G.~Pisier,
@@ -1723,10 +1796,20 @@ R.~Saha, A.~Li, A.~Xue, S.~Chaudhuri, A.~Klivans, P.~K.~Kothari, and R.~Meka,
 \emph{New lower and upper bounds for the Grothendieck constant},
 Preprint, \texttt{arXiv:2608.11158}, August 2026.
 
+\bibitem{SLX26c}
+R.~Saha, A.~Li, A.~Xue, S.~Chaudhuri, A.~Klivans, P.~K.~Kothari, and R.~Meka,
+\emph{Improving analytic constants via interpretable AI-guided Lean proof refinement},
+Preprint, \texttt{arXiv:2611.10961}, November 2026.
+
 \bibitem{Sze75}
 G.~Szeg\H{o},
 \emph{Orthogonal polynomials}, 4th ed.,
 American Mathematical Society Colloquium Publications, vol.~23, American Mathematical Society, Providence, RI, 1975.
+
+\bibitem{XZ26}
+X.~Xie and H.~Zhang,
+\emph{The K\"onig constant is one},
+Preprint, \texttt{arXiv:2608.14817}, August 2026.
 
 \end{thebibliography}
 
