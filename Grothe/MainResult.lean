@@ -4,7 +4,7 @@ import Grothe.LowerAnalytic.CapNodes
 import Grothe.LowerAnalytic.FirstChaosProfile
 
 /-!
-# The main result: `1.4020271923 < K_G^ℂ ≤ 1.4044934005`
+# The main result: `1.4020271923 < K_G^ℂ ≤ 1.4044933607`
 
 The double inequality of the repository's goal, stated for the constant `K_G^ℂ` of `Grothe/Statement.lean`, without
 hypotheses: `main_bounds`.
@@ -14,7 +14,7 @@ hypotheses: `main_bounds`.
   visible cubic estimate covers the high-amplitude part of the same witness. The verified node caps give the exact
   reciprocal in `first_chaos_endpoint`.
 * **The upper bound** is `Grothe.Upper.constant_le` (`Grothe/Upper/Result.lean`), from a mixture of Gaussian rounding
-  channels with bivariate polynomial preprocessors: `Grothe.Upper.bound` gives `V(A) ≤ 1.4044934004822… · C(A)` for
+  channels with bivariate polynomial preprocessors: `Grothe.Upper.bound` gives `V(A) ≤ 1.4044933606974… · C(A)` for
   every finite complex matrix `A`. The lower proof takes the existence of an admissible bound from the same theorem.
 
 That this upper bound is below Haagerup's value `1/γ†` is proved in the article's own Lean package
@@ -34,7 +34,7 @@ theorem first_chaos_endpoint :
 mixture rounded up. -/
 theorem main_bounds :
     (14020271923 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
-      complexGrothendieckConstant ≤ 14044934005 / 10000000000 := by
+      complexGrothendieckConstant ≤ 14044933607 / 10000000000 := by
   have hlo : (14020271923 / 10000000000 : ℝ) < complexGrothendieckConstant := by
     refine lt_of_lt_of_le ?_ first_chaos_endpoint
     simpa only [Rat.cast_div, Rat.cast_ofNat] using

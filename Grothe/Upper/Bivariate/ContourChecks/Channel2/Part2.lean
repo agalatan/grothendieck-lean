@@ -16,7 +16,7 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps2_6 : List Nat := [
-  64, 32, 32, 32, 16, 16, 16, 16, 16, 16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+  64, 64, 32, 32, 32, 16, 16, 16, 16, 16, 16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4,
   4, 4, 4
 ]
 
@@ -24,7 +24,7 @@ theorem newReg2_part6 :
     checkPartBool (q1Unit 11)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRegRQ (⟨2, by decide⟩ : Fin 10)))
-      832 newRegSteps2_6 = true := by
+      768 newRegSteps2_6 = true := by
   decide +kernel
 
 def newRegSteps2_7 : List Nat := [
@@ -35,7 +35,7 @@ theorem newReg2_part7 :
     checkPartBool (q1Unit 11)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRegRQ (⟨2, by decide⟩ : Fin 10)))
-      1212 newRegSteps2_7 = true := by
+      1208 newRegSteps2_7 = true := by
   decide +kernel
 
 def newRegSteps2_8 : List Nat := [
@@ -46,7 +46,7 @@ theorem newReg2_part8 :
     checkPartBool (q1Unit 11)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRegRQ (⟨2, by decide⟩ : Fin 10)))
-      1340 newRegSteps2_8 = true := by
+      1336 newRegSteps2_8 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

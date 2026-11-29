@@ -15,37 +15,16 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs6_59 : List (Rat × List Nat) := [
-  (97 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs6_66 : List (Rat × List Nat) := [
+  (2 / 5, [32]),
+  (97 / 200, [16, 16, 16, 16])
 ]
 
-theorem newMean6_part59 :
-    sumSimpsonArcs (q1Unit 13)
+theorem newMean6_part66 :
+    sumSimpsonArcs (q1Unit 11)
       (phaseLeafInv newP6 (newRhoQ (⟨6, by decide⟩ : Fin 10)))
-      1521 newMeanArcs6_59
-      83410096354655663135629 = some 84269307968042035515394 := by
-  decide +kernel
-
-def newMeanArcs6_60 : List (Rat × List Nat) := [
-  (97 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-]
-
-theorem newMean6_part60 :
-    sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP6 (newRhoQ (⟨6, by decide⟩ : Fin 10)))
-      1537 newMeanArcs6_60
-      84269307968042035515394 = some 85127925499273845414651 := by
-  decide +kernel
-
-def newMeanArcs6_61 : List (Rat × List Nat) := [
-  (97 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-]
-
-theorem newMean6_part61 :
-    sumSimpsonArcs (q1Unit 13)
-      (phaseLeafInv newP6 (newRhoQ (⟨6, by decide⟩ : Fin 10)))
-      1553 newMeanArcs6_61
-      85127925499273845414651 = some 85985938124271349133415 := by
+      1952 newMeanArcs6_66
+      92709249583821827942957 = some 95519416514962128271549 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
