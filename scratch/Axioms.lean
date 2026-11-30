@@ -82,10 +82,14 @@ import Grothe
 #print axioms Grothe.Lower.transfer_lower
 #print axioms Grothe.LowerAnalytic.A0nn_circular
 #print axioms Grothe.LowerAnalytic.A2nn_circular
+#print axioms Grothe.LowerAnalytic.Chaos3.abs_first_moment_le_sqrt_two_div_pi
+#print axioms Grothe.LowerAnalytic.Chaos3.abs_first_moment_lt_sqrt_two_div_pi
 #print axioms Grothe.LowerAnalytic.Chaos3.gE_sq_eq_kernel
 #print axioms Grothe.LowerAnalytic.Chaos3.wick4
 #print axioms Grothe.LowerAnalytic.Chaos3.wick6
 #print axioms Grothe.LowerAnalytic.Circular.chaos3_right
+#print axioms Grothe.LowerAnalytic.Circular.first_moment_le_sqrt_pi_div_two
+#print axioms Grothe.LowerAnalytic.Circular.first_moment_lt_sqrt_pi_div_two
 #print axioms Grothe.LowerAnalytic.Circular.fourth_moment_antistein
 #print axioms Grothe.LowerAnalytic.Circular.fourth_moment_le_variance
 #print axioms Grothe.LowerAnalytic.Circular.gE_radC1_sub_two_sq
@@ -172,6 +176,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.filtered_pieceAt_eq
 #print axioms Grothe.LowerAnalytic.first_moment_le_93
 #print axioms Grothe.LowerAnalytic.first_moment_lt_93
+#print axioms Grothe.LowerAnalytic.first_moment_lt_sqrt_pi_div_two_unit
 #print axioms Grothe.LowerAnalytic.fluctuation_bound
 #print axioms Grothe.LowerAnalytic.fn_eq_sum
 #print axioms Grothe.LowerAnalytic.gE_SU
