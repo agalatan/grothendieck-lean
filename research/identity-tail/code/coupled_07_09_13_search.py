@@ -4,9 +4,9 @@
 Extracts ordinary Stein witnesses from `Grothe/Lower/RowData{07,09,13}.lean`, combines them on
 `row09` with the tightened antiholomorphic Stein knots from `data/antistein-rows/antistein_0.845.json`,
 builds dilated expectation hulls across the nineteen common fourth-excess slabs `s in [0, 42]`,
-optimizes coupled `(row07, row09)` and `(row09, row13)` segment weights, affine Gaussian Rice
-cutoffs/gains, and `FirstChaos.weight`, prunes non-binding interior hull knots, and verifies all
-outward integer grid tables in exact `fractions.Fraction` arithmetic.
+optimizes coupled `(row07, row09)` and `(row09, row13)` segment weights, sharp remote cubic energy
+cutoffs/tangent gains (`τ^2 + t^2 ≤ π / 4`), and `FirstChaos.weight`, prunes non-binding interior
+hull knots, and verifies all outward integer grid tables in exact `fractions.Fraction` arithmetic.
 
 Usage (from repository root):
   python3 research/identity-tail/code/coupled_07_09_13_search.py --check
@@ -83,10 +83,12 @@ def ceil_sqrt_q(q: Q, den: int = 10**12) -> Q:
     return ans
 
 
-def tau_sq_lin(j: Q, t: Q) -> Q:
-    a_coef = 1 + j * j / 6
-    c_coef = 1 - (2 * j - j * j) / 6
-    return (PI_HI / 2) * a_coef * c_coef - 2 * MU_LO * c_coef * t
+def tau_sq_sharp(l_q: Q) -> Q:
+    return PI_HI / 4 - l_q * l_q
+
+
+def tau_sq_tang(t0_q: Q, t_q: Q) -> Q:
+    return PI_HI / 4 + t0_q * t0_q - 2 * t0_q * t_q
 
 
 def load_row_witness_pool(idx: int):
@@ -471,17 +473,6 @@ def discover_certificate() -> dict:
         13: (raw_headers[13][0], raw_headers[13][1], 2 * raw_headers[13][1] ** 2 / EPS + caps_row[13] + PAD),
     }
 
-    def best_j_and_tau2(l_q: Q):
-        best_j = Q(0)
-        best_t2 = tau_sq_lin(Q(0), l_q)
-        for k in range(1, 160):
-            jq = Q(k, 1000)
-            t2 = tau_sq_lin(jq, l_q)
-            if t2 < best_t2:
-                best_t2 = t2
-                best_j = jq
-        return best_j, best_t2
-
     knots_79 = sorted(set(
         [CUT_LOW]
         + [Q(k, 4000) for k in range(3334, 3366)]
@@ -497,9 +488,8 @@ def discover_certificate() -> dict:
         + [Q(8855, 10000), Q(8860, 10000), Q(88615, 100000), MU_HI]
     ))
 
-    def quantize_stop(pair_id: int, l_q: Q) -> tuple[Q, Q]:
-        jq, t2 = best_j_and_tau2(l_q)
-        t2_pos = max(Q(0), t2)
+    def quantize_stop(pair_id: int, l_q: Q) -> Q:
+        t2_pos = max(Q(0), tau_sq_sharp(l_q))
         raw_stop = ceil_sqrt_q(t2_pos * delta * delta, 10**10)
         in_peak = (Q(8365, 10000) <= l_q <= Q(8405, 10000)) or (Q(8485, 10000) <= l_q <= Q(8525, 10000))
         if in_peak:
@@ -510,8 +500,8 @@ def discover_certificate() -> dict:
             st = Q(q_ceil(raw_stop * 200), 200)
         max_allowed = MAX_STOP_ROW[7] if pair_id == 0 else MAX_STOP_ROW[13]
         assert st <= max_allowed
-        assert max(Q(0), tau_sq_lin(jq, l_q)) * delta * delta <= st * st
-        return jq, st
+        assert max(Q(0), tau_sq_sharp(l_q)) * delta * delta <= st * st
+        return st
 
     disc_cache = {}
 
@@ -546,6 +536,30 @@ def discover_certificate() -> dict:
                 e = max(e, q0 + q1_lin * v + q2 * v * v)
         return e
 
+    segs_57, _ = rrp.candidates()
+
+    def compute_low_worst(w_fc: Q) -> Q:
+        a_c = (1 - w_fc) * (1 - first.NU)
+        b_c = w_fc
+        c_c = (1 - w_fc) * first.NU
+        lw = Q(0)
+        for s in segs_57:
+            if s.low >= CUT_LOW:
+                continue
+            assert s.high <= CUT_LOW
+            a2, a1, a0 = s.hat
+            dl = s.high - s.low
+            c2 = a_c * a2 + b_c * dl * dl
+            c1 = a_c * a1 + b_c * 2 * s.low * dl
+            c0 = a_c * a0 + c_c + b_c * s.low * s.low
+            vals = [c0, c0 + c1 + c2]
+            if c2 < 0:
+                xs = -c1 / (2 * c2)
+                if 0 < xs < 1:
+                    vals.append(c0 + c1 * xs + c2 * xs * xs)
+            lw = max(lw, max(vals))
+        return lw
+
     def optimize_all_segments(w_fc: Q):
         a_c = (1 - w_fc) * (1 - first.NU)
         b_c = w_fc
@@ -555,15 +569,16 @@ def discover_certificate() -> dict:
         worst_cap = Q(0)
         for pair_id, (idx_l, idx_r), knots in [(0, (7, 9), knots_79), (1, (9, 13), knots_913)]:
             for l_q, h_q in zip(knots[:-1], knots[1:]):
-                jq, st_q = quantize_stop(pair_id, l_q)
+                st_q = quantize_stop(pair_id, l_q)
+                t0_q = (l_q + h_q) / 2
                 is_hot = (Q(8332, 10000) <= l_q <= Q(8420, 10000)) or (Q(8475, 10000) <= l_q <= Q(8540, 10000))
                 mu_cands = [Q(0), Q(4, 10000), Q(8, 10000), Q(12, 10000), Q(16, 10000), Q(20, 10000)] if is_hot else [Q(0)]
                 coarse_ws = [Q(k, 1000) for k in range(0, 1001, 25)]
                 best_seg = None
                 best_sc = Q(100)
                 for mu_r in mu_cands:
-                    t2_l = tau_sq_lin(jq, l_q) if mu_r > 0 else Q(0)
-                    t2_h = tau_sq_lin(jq, h_q) if mu_r > 0 else Q(0)
+                    t2_l = tau_sq_tang(t0_q, l_q) if mu_r > 0 else Q(0)
+                    t2_h = tau_sq_tang(t0_q, h_q) if mu_r > 0 else Q(0)
 
                     def pt_val(tq, t2q, w):
                         dr = get_raw_discount(idx_l, idx_r, st_q, w, mu_r)[0] - mu_r * t2q
@@ -585,7 +600,7 @@ def discover_certificate() -> dict:
                     )
                     if sc < best_sc:
                         best_sc = sc
-                        best_seg = (pair_id, l_q, h_q, best_wl, best_wr, jq, st_q, True, mu_r, d_raw_l, d_raw_r, sc)
+                        best_seg = (pair_id, l_q, h_q, best_wl, best_wr, t0_q, st_q, True, mu_r, d_raw_l, d_raw_r, sc)
                 seg_b = a_c * best_sc + c_c
                 if seg_b > worst_cap:
                     worst_cap = seg_b
@@ -593,42 +608,27 @@ def discover_certificate() -> dict:
         return worst_cap, segs_out
 
     best_overall = None
-    for w_num in [394, 395]:
+    for w_num in [294, 295, 296]:
         w_fc = Q(w_num, 1000000)
         w_cap, segs_out = optimize_all_segments(w_fc)
-        if best_overall is None or w_cap < best_overall[0]:
-            best_overall = (w_cap, w_fc, segs_out)
+        g_cap = max(w_cap, compute_low_worst(w_fc))
+        if best_overall is None or g_cap < best_overall[0]:
+            best_overall = (g_cap, w_fc, segs_out)
 
     w_center = int(best_overall[1] * 10**8)
     for w_num8 in range(w_center - 60, w_center + 61, 10):
         w_fc = Q(w_num8, 10**8)
         w_cap, segs_out = optimize_all_segments(w_fc)
-        if w_cap < best_overall[0]:
-            best_overall = (w_cap, w_fc, segs_out)
+        g_cap = max(w_cap, compute_low_worst(w_fc))
+        if g_cap < best_overall[0]:
+            best_overall = (g_cap, w_fc, segs_out)
 
-    w_cap_exact, w_fc_win, segs_win = best_overall
-    segs_57, _ = rrp.candidates()
+    global_exact, w_fc_win, segs_win = best_overall
     a_c = (1 - w_fc_win) * (1 - first.NU)
     b_c = w_fc_win
     c_c = (1 - w_fc_win) * first.NU
-    low_worst = Q(0)
-    for s in segs_57:
-        if s.low >= CUT_LOW:
-            continue
-        assert s.high <= CUT_LOW
-        a2, a1, a0 = s.hat
-        dl = s.high - s.low
-        c2 = a_c * a2 + b_c * dl * dl
-        c1 = a_c * a1 + b_c * 2 * s.low * dl
-        c0 = a_c * a0 + c_c + b_c * s.low * s.low
-        vals = [c0, c0 + c1 + c2]
-        if c2 < 0:
-            xs = -c1 / (2 * c2)
-            if 0 < xs < 1:
-                vals.append(c0 + c1 * xs + c2 * xs * xs)
-        low_worst = max(low_worst, max(vals))
-
-    global_exact = max(w_cap_exact, low_worst)
+    low_worst = compute_low_worst(w_fc_win)
+    assert low_worst <= global_exact
     cap_12 = Q(q_ceil(global_exact * 10**12), 10**12)
     endpoint_q = 1 / cap_12
     rounded_10 = Q(q_ceil(endpoint_q * 10**10) - 1, 10**10)
@@ -637,7 +637,7 @@ def discover_certificate() -> dict:
     active_prices = {0: {}, 1: {}}
     active_checks = {0: [], 1: []}
     for _, seg in segs_win:
-        pair_id, l_q, h_q, w_l, w_r, jq, st_q, _, mu_r, d_raw_l, d_raw_r, _ = seg
+        pair_id, l_q, h_q, w_l, w_r, t0_q, st_q, _, mu_r, d_raw_l, d_raw_r, _ = seg
         idx_l, idx_r = (7, 9) if pair_id == 0 else (9, 13)
         active_prices[pair_id].setdefault(st_q, {})
         for w_ep, d_raw in [(w_l, d_raw_l), (w_r, d_raw_r)]:
@@ -648,8 +648,8 @@ def discover_certificate() -> dict:
                 verify_grid_check_exact(idx_l, idx_r, st_q, w_ep, k_q, bnd)
                 active_checks[pair_id].append((st_q, w_ep, mu_r, k_q, bnd))
             active_prices[pair_id][st_q][(w_ep, mu_r)] = d_raw
-        t2_l = tau_sq_lin(jq, l_q) if mu_r > 0 else Q(0)
-        t2_h = tau_sq_lin(jq, h_q) if mu_r > 0 else Q(0)
+        t2_l = tau_sq_tang(t0_q, l_q) if mu_r > 0 else Q(0)
+        t2_h = tau_sq_tang(t0_q, h_q) if mu_r > 0 else Q(0)
         sc_chk = exact_segment_cap(
             idx_l, idx_r, l_q, h_q, w_l, w_r, d_raw_l - mu_r * t2_l, d_raw_r - mu_r * t2_h, b_c / a_c,
         )
@@ -792,10 +792,10 @@ def discover_certificate() -> dict:
         cert_json["pairs"][str(pair_id)] = bands_json
 
     for _, seg in segs_win:
-        pair_id, l_q, h_q, w_l, w_r, jq, st_q, _, mu_r, _, _, _ = seg
+        pair_id, l_q, h_q, w_l, w_r, t0_q, st_q, _, mu_r, _, _, _ = seg
         cert_json["segments"].append({
             "pair": pair_id, "lo": q_str(l_q), "hi": q_str(h_q),
-            "w_lo": q_str(w_l), "w_hi": q_str(w_r), "j_rice": q_str(jq),
+            "w_lo": q_str(w_l), "w_hi": q_str(w_r), "t0_rice": q_str(t0_q),
             "stop": q_str(st_q), "mu_r": q_str(mu_r),
         })
     return cert_json

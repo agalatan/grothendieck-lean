@@ -3431,7 +3431,6 @@ import Grothe.LowerAnalytic.CoupledSteinData
 import Grothe.LowerAnalytic.CoupledSteinGrid
 import Grothe.LowerAnalytic.CoupledSteinWeights
 import Grothe.LowerAnalytic.Covariance
-import Grothe.LowerAnalytic.Degree5SmallT
 import Grothe.LowerAnalytic.Fibre
 import Grothe.LowerAnalytic.FibreHermite
 import Grothe.LowerAnalytic.FibreIntegral

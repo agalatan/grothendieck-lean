@@ -2,17 +2,15 @@ import Grothe.LowerAnalytic.RowGaussian
 import Grothe.LowerAnalytic.ThirdChaosBridge
 
 /-!
-# Sharp `H₂,₁` projection bounds, all-buffer complex PVD, and exact remote cubic energy cap
+# All-buffer complex PVD and exact remote cubic energy cap
 
-This module connects the sharp third-chaos `L¹`–`L²` bounds (`ThirdChaosBridge.lean`) to the
-Hilbert-space `H₂,₁` and coordinate-frame fibre theory (`WitnessCap.lean`, `RowGaussian.lean`):
+This module connects the sharp third-chaos `L¹`–`L²` bounds (`ThirdChaosBridge.lean`) and Hilbert
+`H₂,₁` projection bounds (`WitnessCap.lean`) to the coordinate-frame fibre theory
+(`RowGaussian.lean`):
 
-1. **Hilbert-space sharp `H₂,₁` `L¹`–`L²` and projection bounds**
-   (`integral_norm_H21_lt_sqrt_pi_div_two`, `integral_norm_H21_le_sqrt_pi_div_two`,
-   `norm_starProjection_H21_lt_sqrt_pi_div_two`, `norm_starProjection_H21_le`,
-   `norm_QkOf_le_sqrt_pi_div_two`):
-   for every `ψ ∈ H21 n` with `ψ ≠ 0`, `∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < (√π / 2) ‖ψ‖`, and
-   every `c ∈ L2G n` with `‖c x‖ ≤ 1` a.e. satisfies `‖(H21 n).starProjection c‖ < √π / 2`.
+1. **Remote residual scale bounds** (`norm_pres_lt_sqrt_pi_div_two`,
+   `norm_pres_le_sqrt_pi_div_two`): in the coordinate-frame fibre decomposition,
+   `‖pres‖ < √π / 2`.
 2. **All-buffer complex PVD** (`Circular.buffered_first_moment_le_sqrt_pi_div_two`,
    `buffered_norm_H21_le_sqrt_pi_div_two`):
    for every circular cubic `(a, b)` (`Chaos3 a`, `Circular J a b`) and every `σ : ℝ`,
@@ -21,7 +19,8 @@ Hilbert-space `H₂,₁` and coordinate-frame fibre theory (`WitnessCap.lean`, `
    normalized diagonal `(2, 1)` Wick cubics to `Fin (d + (N + N))`, applying
    `Circular.first_moment_le_sqrt_pi_div_two`, and executing an algebraic 3rd-order smoothed
    Lindeberg swap as `N → ∞` and `ε → 0⁺`.
-3. **Exact uninflated all-amplitude remote cubic energy cap** (`pres_sq_add_tOf_sq_le_pi_div_four`):
+3. **Exact uninflated all-amplitude remote cubic energy cap** (`pres_sq_add_tOf_sq_le_pi_div_four`,
+   `sharpPhysicalScale`, `circularSharedReduction_frame_sharp`):
    in the aligned coordinate frame `(H10 (n + 1)).starProjection h = t • zeta0 n`, pairing `(f, g)`
    against `zeta0 n ± λ • T n 0 pres` at `λ = t / (π / 4 - ‖pres‖^2) ≥ 0` proves
    `‖pres‖^2 + t^2 ≤ π / 4` across the entire physical range `t ∈ [0, √π / 2]`.
@@ -36,106 +35,7 @@ namespace Grothe.LowerAnalytic
 
 noncomputable section
 
-/-! ### Section 1: Sharp `H₂,₁` `L¹`–`L²` and projection norm bounds -/
-
-/-- **Sharp `L¹` bound on unit `H₂,₁`**: every unit `ψ ∈ H21 n` satisfies
-`∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < √π / 2`. -/
-theorem integral_norm_H21_lt_sqrt_pi_div_two_unit (n : ℕ) {ψ : L2G n} (hψ : ψ ∈ H21 n)
-    (h1 : ‖ψ‖ = 1) :
-    ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < √Real.pi / 2 := by
-  obtain ⟨A, B, hA, hc, haa, hae⟩ := law_of_unit_H21 n hψ h1
-  have hlt := first_moment_lt_sqrt_pi_div_two_unit A B hA haa hc
-  refine lt_of_eq_of_lt ?_ hlt
-  refine integral_congr_ae (hae.mono fun x hx ↦ ?_)
-  dsimp only
-  rw [hx, Complex.norm_def, Complex.normSq_mk, radU]
-  simp only [map_add, map_mul]
-
-/-- **Sharp `L¹`–`L²` inequality on `H₂,₁`, strict form**: every nonzero `ψ ∈ H21 n` satisfies
-`∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < (√π / 2) * ‖ψ‖`. -/
-theorem integral_norm_H21_lt_sqrt_pi_div_two (n : ℕ) {ψ : L2G n} (hψ : ψ ∈ H21 n)
-    (hne : ψ ≠ 0) :
-    ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < (√Real.pi / 2) * ‖ψ‖ := by
-  have hpos : 0 < ‖ψ‖ := norm_pos_iff.mpr hne
-  set u : L2G n := ((‖ψ‖ : ℂ)⁻¹) • ψ
-  have hu_mem : u ∈ H21 n := Submodule.smul_mem _ _ hψ
-  have hu_norm : ‖u‖ = 1 := by
-    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-      inv_mul_cancel₀ hpos.ne']
-  have hunit := integral_norm_H21_lt_sqrt_pi_div_two_unit n hu_mem hu_norm
-  have hscale : ∫ x, ‖u x‖ ∂(stdGaussian (n + n))
-      = ‖ψ‖⁻¹ * ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) := by
-    rw [← integral_const_mul]
-    refine integral_congr_ae ?_
-    filter_upwards [Lp.coeFn_smul ((‖ψ‖ : ℂ)⁻¹) ψ] with x hx
-    rw [hx, Pi.smul_apply, norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm]
-  rw [hscale] at hunit
-  have hmul := mul_lt_mul_of_pos_left hunit hpos
-  rw [← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul] at hmul
-  linarith
-
-/-- **Sharp `L¹`–`L²` inequality on `H₂,₁`**: every `ψ ∈ H21 n` satisfies
-`∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ (√π / 2) * ‖ψ‖`. -/
-theorem integral_norm_H21_le_sqrt_pi_div_two (n : ℕ) {ψ : L2G n} (hψ : ψ ∈ H21 n) :
-    ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ (√Real.pi / 2) * ‖ψ‖ := by
-  by_cases hne : ψ = 0
-  · rw [hne, norm_zero, mul_zero]
-    refine le_of_eq (integral_eq_zero_of_ae ?_)
-    filter_upwards [Lp.coeFn_zero ℂ 2 (stdGaussian (n + n))] with x hx
-    rw [hx]; simp
-  · exact (integral_norm_H21_lt_sqrt_pi_div_two n hψ hne).le
-
-private lemma norm_sq_starProjection_le_l1 (n : ℕ) (K : Submodule ℂ (L2G n))
-    [K.HasOrthogonalProjection] {c : L2G n} (hc : ∀ᵐ x ∂(stdGaussian (n + n)), ‖c x‖ ≤ 1) :
-    ‖K.starProjection c‖ ^ 2 ≤ ∫ x, ‖K.starProjection c x‖ ∂(stdGaussian (n + n)) := by
-  rw [← re_inner_starProjection K c]
-  calc (inner ℂ c (K.starProjection c)).re
-      ≤ ‖inner ℂ c (K.starProjection c)‖ := Complex.re_le_norm _
-    _ ≤ ∫ x, ‖conj (c x) * K.starProjection c x‖ ∂(stdGaussian (n + n)) := by
-        rw [inner_L2]
-        exact norm_integral_le_integral_norm _
-    _ ≤ ∫ x, ‖K.starProjection c x‖ ∂(stdGaussian (n + n)) :=
-        integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
-          ((Lp.memLp _).integrable one_le_two).norm (by
-            filter_upwards [hc] with x hx
-            rw [norm_mul, Complex.norm_conj]
-            exact mul_le_of_le_one_left (norm_nonneg _) hx)
-
-/-- **Strict projection norm bound on `H₂,₁`**: for every `c : L2G n` with `‖c x‖ ≤ 1` a.e.,
-`‖(H21 n).starProjection c‖ < √π / 2`. -/
-theorem norm_starProjection_H21_lt_sqrt_pi_div_two (n : ℕ) {c : L2G n}
-    (hc : ∀ᵐ x ∂(stdGaussian (n + n)), ‖c x‖ ≤ 1) :
-    ‖(H21 n).starProjection c‖ < √Real.pi / 2 := by
-  set w := (H21 n).starProjection c
-  by_cases hw : w = 0
-  · rw [hw, norm_zero]
-    positivity
-  · have hpos : 0 < ‖w‖ := norm_pos_iff.mpr hw
-    have hw_mem : w ∈ H21 n := (H21 n).starProjection_apply_mem c
-    have hl1 := integral_norm_H21_lt_sqrt_pi_div_two n hw_mem hw
-    have hsq : ‖w‖ ^ 2 ≤ ∫ x, ‖w x‖ ∂(stdGaussian (n + n)) :=
-      norm_sq_starProjection_le_l1 n (H21 n) hc
-    have hlt : ‖w‖ * ‖w‖ < (√Real.pi / 2) * ‖w‖ := by nlinarith
-    exact lt_of_mul_lt_mul_right hlt hpos.le
-
-/-- **Sharp projection norm bound on `H₂,₁`**: for every `c : L2G n` with `‖c x‖ ≤ 1` a.e.,
-`‖(H21 n).starProjection c‖ ≤ √π / 2`. -/
-theorem norm_starProjection_H21_le (n : ℕ) {c : L2G n}
-    (hc : ∀ᵐ x ∂(stdGaussian (n + n)), ‖c x‖ ≤ 1) :
-    ‖(H21 n).starProjection c‖ ≤ √Real.pi / 2 :=
-  (norm_starProjection_H21_lt_sqrt_pi_div_two n hc).le
-
-/-- **Sharp cubic difference projection bound** `‖QkOf n f g‖ < √π / 2` for unimodular `(f, g)`. -/
-theorem norm_QkOf_lt_sqrt_pi_div_two (n : ℕ) {f g : L2G n}
-    (hf : f ∈ Unimod (stdGaussian (n + n))) (hg : g ∈ Unimod (stdGaussian (n + n))) :
-    ‖QkOf n f g‖ < √Real.pi / 2 :=
-  norm_starProjection_H21_lt_sqrt_pi_div_two n (norm_kOf_le n hf hg)
-
-/-- **Sharp cubic difference projection bound** `‖QkOf n f g‖ ≤ √π / 2` for unimodular `(f, g)`. -/
-theorem norm_QkOf_le_sqrt_pi_div_two (n : ℕ) {f g : L2G n}
-    (hf : f ∈ Unimod (stdGaussian (n + n))) (hg : g ∈ Unimod (stdGaussian (n + n))) :
-    ‖QkOf n f g‖ ≤ √Real.pi / 2 :=
-  (norm_QkOf_lt_sqrt_pi_div_two n hf hg).le
+/-! ### Section 1: Remote residual scale bounds in the coordinate frame -/
 
 /-- **Strict remote residual scale bound** `‖pres‖ < √π / 2` in the fibre frame. -/
 theorem norm_pres_lt_sqrt_pi_div_two {n : ℕ} {ft gt : (Fin ((n + 1) + (n + 1)) → ℝ) → ℂ}
@@ -1712,6 +1612,80 @@ theorem pres_sq_add_tOf_sq_le_pi_div_four {n : ℕ}
   have ht_sq_le : t ^ 2 ≤ D := le_of_mul_le_mul_right (by linarith [hmul_D]) hD_pos
   dsimp only [D] at ht_sq_le
   linarith
+
+/-- Sharp physical joint scale in the aligned frame: `physicalScale t τ` together with the
+exact uninflated all-amplitude remote cubic energy cap `τ ^ 2 + t ^ 2 ≤ π / 4`. -/
+def sharpPhysicalScale (t τ : ℝ) : Prop :=
+  physicalScale t τ ∧ τ ^ 2 + t ^ 2 ≤ Real.pi / 4
+
+/-- **Simultaneous circular Gaussian reduction in the aligned frame with the sharp remote cubic
+energy cap** `τ ^ 2 + t ^ 2 ≤ π / 4` (`pres_sq_add_tOf_sq_le_pi_div_four`). -/
+theorem circularSharedReduction_frame_sharp {n : ℕ} (hn : 0 < n) {e ν : ℝ} (he : epsHat e ν = ε)
+    (f g : L2G (n + 1))
+    (hf : f ∈ Unimod (stdGaussian ((n + 1) + (n + 1))))
+    (hg : g ∈ Unimod (stdGaussian ((n + 1) + (n + 1))))
+    (hP : (H10 (n + 1)).starProjection (hOf (n + 1) f g)
+      = ((tOf (n + 1) f g : ℝ) : ℂ) • zeta0 n)
+    (hcaps : TailNodeCaps (nuHat ν)) :
+    CircularSharedReduction rowData (VhatOf (n + 1) e ν f g) (tOf (n + 1) f g) (QhOf (n + 1) f g)
+      (vL (n + 1) 0) (sharpPhysicalScale (tOf (n + 1) f g)) := by
+  have hfm : Measurable (trunc ⇑f) := measurable_trunc (Lp.stronglyMeasurable f).measurable
+  have hgm : Measurable (trunc ⇑g) := measurable_trunc (Lp.stronglyMeasurable g).measurable
+  have hfb := norm_trunc_le ⇑f
+  have hgb := norm_trunc_le ⇑g
+  have hfa : ⇑f =ᵐ[stdGaussian ((n + 1) + (n + 1))] trunc ⇑f := trunc_ae hf
+  have hga : ⇑g =ᵐ[stdGaussian ((n + 1) + (n + 1))] trunc ⇑g := trunc_ae hg
+  set p := pres hfm hgm hfb hgb
+  obtain ⟨A, B, hA, hc, haa, hpA⟩ := poly_rep_H21 n hn (pres_mem hfm hgm hfb hgb)
+  set X1 : (Fin (n + n) → ℝ) → ℂ := fun y ↦ (‖p‖ : ℂ) * (⟨eval y A, eval y B⟩ : ℂ) with hX1def
+  have hX : ∀ y, ‖X1 y‖ ^ 2 = ‖p‖ ^ 2 * eval y (radU A B) := fun y ↦ by
+    rw [hX1def, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, Complex.sq_norm,
+      Complex.normSq_mk, radU]
+    simp only [map_add, map_mul]
+  have hP_norm : ∀ y, ‖(⟨eval y A, eval y B⟩ : ℂ)‖ = √(eval y (radU A B)) := fun y ↦ by
+    rw [← Real.sqrt_sq (norm_nonneg _), Complex.sq_norm, Complex.normSq_mk, radU]
+    simp only [map_add, map_mul]
+  have hP_meas : AEStronglyMeasurable (fun y : Fin (n + n) → ℝ ↦ (⟨eval y A, eval y B⟩ : ℂ))
+      (stdGaussian (n + n)) := by
+    have heq : (fun y : Fin (n + n) → ℝ ↦ (⟨eval y A, eval y B⟩ : ℂ))
+        = fun y ↦ ((eval y A : ℝ) : ℂ) + ((eval y B : ℝ) : ℂ) * Complex.I := by
+      funext y; apply Complex.ext <;> simp
+    rw [heq]
+    exact (Complex.continuous_ofReal.comp_aestronglyMeasurable
+        (integrable_eval A).aestronglyMeasurable).add
+      ((Complex.continuous_ofReal.comp_aestronglyMeasurable
+        (integrable_eval B).aestronglyMeasurable).mul_const _)
+  have hP_int : Integrable (fun y : Fin (n + n) → ℝ ↦ ‖(⟨eval y A, eval y B⟩ : ℂ)‖)
+      (stdGaussian (n + n)) := by
+    simp_rw [hP_norm]
+    exact integrable_sqrt (eval_radU_nonneg A B) (integrable_eval _)
+  refine ⟨n + n, Jstd n, A, B, X1, ⇑(X2e hfm hgm hfb hgb), ⇑(X3e hfm hgm hfb hgb), ‖p‖, _,
+    hA, haa, hc, gaussian_moments A B hA haa hc, gaussian_gramInputs A B hA haa hc,
+    norm_nonneg _, norm_pres_le_93 hfm hgm hfb hgb,
+    ⟨⟨norm_pres_le_rho hfm hgm hfb hgb,
+      fun k ↦ PhysicalRice.pres_sq_le_priced k hfm hgm hfb hgb f g hfa hga hP⟩,
+      pres_sq_add_tOf_sq_le_pi_div_four hfm hgm hfb hgb f g hfa hga hP⟩, hX, ?_⟩
+  intro r hr
+  obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hr
+  have hkr : rowData.getD k row01 = rowData[k] := List.getD_eq_getElem _ _ hk
+  have hg' := List.all_eq_true.1 rowData_gatesOK _ hr
+  simp only [rowGatesOK, Bool.and_eq_true] at hg'
+  have hk' : k < rowGates.length := rowGates_consistent.1 ▸ hk
+  have hRg := List.all_eq_true.1 rowGates_ok _ (List.getElem_mem hk')
+  simp only [Bool.and_eq_true] at hRg
+  have hRk : rowR k = (rowGates[k]).2.2.2 := by unfold rowR; rw [List.getD_eq_getElem _ _ hk']
+  have hδ := List.all_eq_true.1 rowData_delta_pos _ hr
+  simp only [decide_eq_true_eq] at hδ
+  have hcaps' := capsHold_rowPot (nuHat ν) k hk (hcaps k hk)
+  rw [hkr] at hcaps'
+  refine ⟨_, rowSharedWith_frame hfm hgm hfb hgb (rowData[k]) (rowR k) hg'.1.1 hg'.1.2
+    (hRk ▸ hRg.1.1) (hRk ▸ hRg.1.2) (hRk ▸ hRg.2) he hcaps' (by exact_mod_cast hδ.le) f g hf hg
+    hfa hga hP X1 hpA (fun y ↦ eval y (radU A B)) hX (fun y ↦ eval_radU_nonneg A B y), ?_⟩
+  intro σ' hσ'
+  have hi := integrable_pot_comp (E := (rowData[k]).E) (R := rowR k) (ℓ := (rowData[k]).ell)
+    (β := (rowData[k]).beta) (a := aFib (rowData[k]).b1 (rowData[k]).b2 (rowData[k]).b3)
+    (ν := nuHat ν) hg'.1.1 (hRk ▸ hRg.1.1) hP_meas hP_int σ' hσ'
+  simpa only [hP_norm] using hi
 
 end
 

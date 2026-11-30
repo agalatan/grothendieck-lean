@@ -138,8 +138,8 @@ def check_lean_bindings() -> None:
         "Grothe/Lower/MassNodes.lean massS binding",
     )
 
-    pvd_src = (
-        REPO_ROOT / "Grothe" / "LowerAnalytic" / "BufferedCubicRadius.lean"
+    wcap_src = (
+        REPO_ROOT / "Grothe" / "LowerAnalytic" / "WitnessCap.lean"
     ).read_text(encoding="utf-8")
     for thm in (
         "integral_norm_H21_lt_sqrt_pi_div_two",
@@ -147,30 +147,34 @@ def check_lean_bindings() -> None:
         "norm_starProjection_H21_lt_sqrt_pi_div_two",
         "norm_starProjection_H21_le",
         "norm_QkOf_le_sqrt_pi_div_two",
+    ):
+        require(
+            f"theorem {thm}" in wcap_src,
+            f"WitnessCap.lean missing theorem {thm}",
+        )
+
+    pvd_src = (
+        REPO_ROOT / "Grothe" / "LowerAnalytic" / "BufferedCubicRadius.lean"
+    ).read_text(encoding="utf-8")
+    for thm in (
+        "norm_pres_lt_sqrt_pi_div_two",
         "Circular.buffered_first_moment_le_sqrt_pi_div_two",
         "buffered_norm_H21_le_sqrt_pi_div_two",
         "pres_sq_add_tOf_sq_le_pi_div_four",
+        "circularSharedReduction_frame_sharp",
     ):
         require(
             f"theorem {thm}" in pvd_src,
             f"BufferedCubicRadius.lean missing theorem {thm}",
         )
 
-    d5_src = (
-        REPO_ROOT / "Grothe" / "LowerAnalytic" / "Degree5SmallT.lean"
+    red_src = (
+        REPO_ROOT / "Grothe" / "LowerAnalytic" / "Reduction.lean"
     ).read_text(encoding="utf-8")
-    for thm in (
-        "V5Of_eq",
-        "shifted_gaussC_norm_ge",
-        "clipped_payoff_le_buffered_gaussC",
-        "V5Of_le_gaussian_buffer",
-    ):
-        require(f"theorem {thm}" in d5_src, f"Degree5SmallT.lean missing theorem {thm}")
-    for name, _, _, _, n8 in GAMES:
-        require(
-            f"theorem V5Of_{name}_lt" in d5_src and f"{n8} / 100000000" in d5_src,
-            f"Degree5SmallT.lean missing certified cutoff {n8}/10^8 for {name}",
-        )
+    require(
+        "theorem circularReductionHyp_of_nodeCaps_sharp" in red_src,
+        "Reduction.lean missing theorem circularReductionHyp_of_nodeCaps_sharp",
+    )
 
 
 def atan_recip_bracket(n: int, pairs: int) -> tuple[F, F]:

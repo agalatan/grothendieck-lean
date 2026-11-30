@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.4020514547 < K_G^{\mathbb C} \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots
+1.4020548774 < K_G^{\mathbb C} \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -15,7 +15,7 @@ value.
 
 | | value | theorem |
 |---|---|---|
-| lower bound | $1.4020514547 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
+| lower bound | $1.4020548774 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
 | upper bound | $K_G^{\mathbb C} \le 1.4044933607$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Nov 2026 | **this repository (Lean theorem)** | $\mathbf{1.4020514547 < K}$ | $\mathbf{K\le 1.4044933607}$ |
+| Oct–Nov 2026 | **this repository (Lean theorem)** | $\mathbf{1.4020548774 < K}$ | $\mathbf{K\le 1.4044933607}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -105,8 +105,8 @@ definitions, so reading it is enough to know what the theorems say:
 
 On standard complex Gaussian space let $P_{p,q}$ project onto the Wick chaos of bidegree $(p,q)$.
 The witness is $T=(1-w)T_0+wP_{1,0}$, with
-$T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$ and $w=3947/10000000$.
-Its scalar cap is $B=713240585153/1000000000000$. Its reciprocal is `Grothe.Lower.FirstChaos.endpoint`.
+$T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$ and $w=737/2500000$.
+Its scalar cap is $B=178309710993/250000000000$. Its reciprocal is `Grothe.Lower.FirstChaos.endpoint`.
 [Witness and transfer](Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Exact constants](docs/CONSTANTS.md#behind-the-lower-bound).
 
 1. **Transfer.** For $u_\ell=z_\ell/\lVert z\rVert$, the real vector payoff of the mixture is at least
@@ -115,14 +115,14 @@ Its scalar cap is $B=713240585153/1000000000000$. Its reciprocal is `Grothe.Lowe
    is $(1-\nu)\hat V+\nu$, where $\nu=47/2000$ and the normalized row weights are
    $\hat\varepsilon=25/31$ and $\hat\nu=47/1953$. The first-chaos payoff is bounded by $t^2$, so a joint upper bound for the normalized payoff and $t^2$ controls the retuned operator.
    From the hypothesis `TailNodeCaps` of step 4,
-   `circularReductionHyp_of_nodeCaps_rice` (`Grothe/LowerAnalytic/Reduction.lean`) proves 14 inequalities for $\hat V$, the
+   `circularReductionHyp_of_nodeCaps_sharp` (`Grothe/LowerAnalytic/Reduction.lean`) proves 14 inequalities for $\hat V$, the
    rows. Row $r$ contains a convex function $\Psi_r$ of one real variable, the fibre potential with the tail
    $\hat\nu$: a supremum over real parameters of an explicit integral against one complex Gaussian variable minus a
    quadratic form (`pot`, `Grothe/LowerAnalytic/FibreSup.lean`). Lean proves the facts it uses about the law of a
    cubic chaos of bidegree $(2,1)$ in any number of variables: $\mathbb{E}\,\lvert q\rvert^4 \le 44\,(\mathbb{E}\,\lvert q\rvert^2)^2$,
    the sixth-moment inequality, and the Stein cuts from Gaussian integration by parts. A mass row bounds the
    cubic part $\lVert P_{2,1} k \rVert$ (`massRow`, `Grothe/Lower/MassRow.lean`).
-3. **The common scale and the amplitude envelope.** Below $t=2133/2560$, the original scalar rows, mass tangents, and outer `06/07` pair cover the amplitude range. From $t=2133/2560$ to $27/32$, rows `0.83` (`row07`) and `0.845` (`row09`) share the single circular cubic, its fourth excess on nineteen common shape intervals, its physical residual scale, and their joint three-variable Schur gate; from $t=27/32$ up to $8862269255/10^{10} > \sqrt\pi/2$ (which covers every physical pair via the quadratic Rice bound), rows `0.845` (`row09`) and `0.885` (`row13`) are coupled in the same way. Dilating verified ordinary Stein polynomials from `RowData07`, `RowData09`, and `RowData13` supplies synchronized expectation chords across all nineteen slabs, while affine Gaussian Rice energy pricing bounds the scale cutoff and finances additional quadratic curvature on hot segments. The kernel maximizes the mixed payoff bound on every closed segment, including interior vertices. [Coupled row soundness](Grothe/LowerAnalytic/CoupledRows/Soundness.lean) ·
+3. **The common scale and the amplitude envelope.** Below $t=2133/2560$, the original scalar rows, mass tangents, and outer `06/07` pair cover the amplitude range. From $t=2133/2560$ to $27/32$, rows `0.83` (`row07`) and `0.845` (`row09`) share the single circular cubic, its fourth excess on nineteen common shape intervals, its physical residual scale, and their joint three-variable Schur gate; from $t=27/32$ up to $8862269255/10^{10} > \sqrt\pi/2$ (which covers every physical pair via the quadratic Rice bound), rows `0.845` (`row09`) and `0.885` (`row13`) are coupled in the same way. Dilating verified ordinary Stein polynomials from `RowData07`, `RowData09`, and `RowData13` supplies synchronized expectation chords across all nineteen slabs, while the sharp all-buffer PVD remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ (`Grothe/LowerAnalytic/BufferedCubicRadius.lean`) bounds the scale cutoff and finances additional tangent Rice energy pricing on hot segments. The kernel maximizes the mixed payoff bound on every closed segment, including interior vertices. [Coupled row soundness](Grothe/LowerAnalytic/CoupledRows/Soundness.lean) ·
    [Coupled envelope](Grothe/LowerAnalytic/CoupledRows/Envelope.lean) · [Mixed amplitude bound](Grothe/LowerAnalytic/FirstChaosProfile.lean).
 4. **The node caps.** `TailNodeCaps` says that each $\Psi_r$, less $10^{-11}$, lies below a stored rational at each
    stored node. `tailNodeCaps_cert` (`Grothe/LowerAnalytic/CapNodes.lean`) proves them with the checker

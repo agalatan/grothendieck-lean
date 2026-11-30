@@ -18,9 +18,9 @@ namespace Grothe.LowerAnalytic.FirstChaosProfile
 
 open Grothe.Lower
 
-private abbrev a : ℚ := 19522291509/20000000000
-private abbrev b : ℚ := 3947/10000000
-private abbrev c : ℚ := 469814491/20000000000
+private abbrev a : ℚ := 4881060639/5000000000
+private abbrev b : ℚ := 737/2500000
+private abbrev c : ℚ := 117465361/5000000000
 
 private theorem lowCheck :
     SparseEnvelope.riceMixedCheckAt CoupledRows.cutLow a b c FirstChaos.cap = true := by
@@ -41,16 +41,19 @@ theorem phase_budget (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2 
   obtain ⟨m, rfl⟩ : ∃ m, n=m+1 := ⟨n-1,by omega⟩
   have he : epsHat (191/250) (47/2000) = ε := by norm_num [epsHat, ε]
   have hν : 2*nuHat (47/2000)+1/2 = (massC : ℝ) := by norm_num [nuHat,massC]
-  obtain ⟨v,hv,hred⟩ := circularReductionHyp_of_nodeCaps_rice he hcaps (n := m) (by omega) f g hf hg
+  obtain ⟨v,hv,hred⟩ :=
+    circularReductionHyp_of_nodeCaps_sharp he hcaps (n := m) (by omega) f g hf hg
   have hm := massRow_frame (m+1) (by omega) he hν hf hg
-  have hold : CircularSharedReduction rowData _ _ _ _ := hred.weaken fun _ h ↦ h.1
+  have hrice : CircularSharedReduction rowData _ _ _ _ (physicalScale (tOf (m+1) f g)) :=
+    hred.weaken fun _ h ↦ h.1
+  have hold : CircularSharedReduction rowData _ _ _ _ := hrice.weaken fun _ h ↦ h.1
   have bound : (a:ℝ)*VhatOf (m+1) (191/250) (47/2000) f g+
       (b:ℝ)*(tOf (m+1) f g)^2+(c:ℝ) ≤ (FirstChaos.cap:ℝ) := by
     by_cases ht : tOf (m+1) f g < (CoupledRows.cutLow : ℝ)
     · exact SparseEnvelope.rice_mixed_profile_below_at CoupledRows.cutLow a b c FirstChaos.cap
         (by decide +kernel) lowCheck hv (norm_nonneg _) (tOf_le (m+1) hf hg) ht hold
         (tight_scalar_rows _ _ _ v hm hold)
-        (fun l hl hc ↦ SparseStein.actual_deductions_band (SparseEnvelope.riceBand l) hred
+        (fun l hl hc ↦ SparseStein.actual_deductions_band (SparseEnvelope.riceBand l) hrice
           (fun _ h0 h93 hp ↦ SparseEnvelope.scale_le_of_checked hc hl h0 h93 hp))
     · exact CoupledRows.coupled_bound_above hv (le_of_not_gt ht) hred
   dsimp only

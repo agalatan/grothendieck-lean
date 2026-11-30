@@ -114,7 +114,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.CoupledRows.row07_slabCovers
 #print axioms Grothe.LowerAnalytic.CoupledRows.row09_slabCovers
 #print axioms Grothe.LowerAnalytic.CoupledRows.row13_slabCovers
-#print axioms Grothe.LowerAnalytic.CoupledRows.t_lt_muHi_of_physicalScale
+#print axioms Grothe.LowerAnalytic.CoupledRows.t_lt_muHi_of_sharpPhysicalScale
 #print axioms Grothe.LowerAnalytic.CoupledStein.Grid.worst_le
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.payoff_split
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.phase_budget
@@ -132,17 +132,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.SparseStein.actual_deductions
 #print axioms Grothe.LowerAnalytic.SparseStein.lower_of_nodeCaps
 #print axioms Grothe.LowerAnalytic.TintNu_grid
-#print axioms Grothe.LowerAnalytic.V5Of_eq
-#print axioms Grothe.LowerAnalytic.V5Of_g80_lt
-#print axioms Grothe.LowerAnalytic.V5Of_g81_lt
-#print axioms Grothe.LowerAnalytic.V5Of_g82_lt
-#print axioms Grothe.LowerAnalytic.V5Of_g83_lt
-#print axioms Grothe.LowerAnalytic.V5Of_g84_lt
-#print axioms Grothe.LowerAnalytic.V5Of_gA_lt
-#print axioms Grothe.LowerAnalytic.V5Of_gC_lt
-#print axioms Grothe.LowerAnalytic.V5Of_gC_lt_3263
-#print axioms Grothe.LowerAnalytic.V5Of_le_gaussian_buffer
-#print axioms Grothe.LowerAnalytic.V5Of_le_gaussian_buffer_tuned
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_eq_hat
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty
@@ -180,9 +169,10 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.circularCellNodes_row09
 #print axioms Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps
 #print axioms Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps_rice
+#print axioms Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps_sharp
 #print axioms Grothe.LowerAnalytic.circularRowBound_row08
 #print axioms Grothe.LowerAnalytic.circularRowBound_row09
-#print axioms Grothe.LowerAnalytic.clipped_payoff_le_buffered_gaussC
+#print axioms Grothe.LowerAnalytic.circularSharedReduction_frame_sharp
 #print axioms Grothe.LowerAnalytic.coupled_circular
 #print axioms Grothe.LowerAnalytic.covariance_order
 #print axioms Grothe.LowerAnalytic.coverOK_sound
@@ -269,7 +259,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.scalar_sixth
 #print axioms Grothe.LowerAnalytic.sharedReduction_frame
 #print axioms Grothe.LowerAnalytic.sharedReduction_of_gaussian
-#print axioms Grothe.LowerAnalytic.shifted_gaussC_norm_ge
 #print axioms Grothe.LowerAnalytic.sixth_moment_circular
 #print axioms Grothe.LowerAnalytic.sixth_moment_complex
 #print axioms Grothe.LowerAnalytic.sos1_circular

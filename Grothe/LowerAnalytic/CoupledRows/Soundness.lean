@@ -2,6 +2,7 @@ import Grothe.Lower.SparseSteinEnvelope
 import Grothe.LowerAnalytic.SparseSteinWitness
 import Grothe.LowerAnalytic.SparseSteinCover
 import Grothe.LowerAnalytic.CoupledSteinGrid
+import Grothe.LowerAnalytic.BufferedCubicRadius
 import Grothe.LowerAnalytic.RowGaussian
 import Grothe.LowerAnalytic.WeightedSchurRows
 import Grothe.LowerAnalytic.AntiRows.Row09
@@ -10,11 +11,12 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 set_option warningAsError true
 
-/-! # Soundness of coupled non-adjacent Stein row pairs with affine Rice energy pricing
+/-! # Soundness of coupled non-adjacent Stein row pairs with sharp remote cubic energy pricing
 
 Rows `0.83` (`row07`) and `0.845` (`row09`) on `[2133/2560, 27/32]`, and rows `0.845` (`row09`)
 and `0.885` (`row13`) on `[27/32, 8862269255/10^10]`, share the circular cubic `(A, B)`, its
-fourth excess `s ∈ [0, 42]`, its physical scale `τ`, and the three-variable Gaussian gate.
+fourth excess `s ∈ [0, 42]`, its physical scale `τ` obeying `τ ^ 2 + t ^ 2 ≤ π / 4`
+(`BufferedCubicRadius.pres_sq_add_tOf_sq_le_pi_div_four`), and the three-variable Gaussian gate.
 Dilating verified ordinary `SNode` polynomials from `RowData07`, `RowData09`, and `RowData13`
 via `SparseStein.Plan` supplies synchronized expectation chords across the nineteen fourth-excess
 slabs with zero new `native_decide` facts.
@@ -62,93 +64,59 @@ theorem half_sqrt_pi_lt_muHi : Real.sqrt Real.pi / 2 < (muHi : ℝ) := by
   norm_num [muHi] at hsq
   linarith [Real.pi_lt_d20]
 
-/-- Every physical pair satisfies `t ≤ √π / 2 < muHi` from `physicalScale.quadratic`. -/
-theorem t_lt_muHi_of_physicalScale {t τ : ℝ} (hphys : physicalScale t τ) :
+/-- Every sharp physical pair satisfies `t ≤ √π / 2 < muHi`. -/
+theorem t_lt_muHi_of_sharpPhysicalScale {t τ : ℝ} (hphys : sharpPhysicalScale t τ) :
     t < (muHi : ℝ) := by
-  have hq := physicalScale.quadratic hphys
+  have hq := physicalScale.quadratic hphys.1
   have hsub : 0 ≤ Real.sqrt Real.pi / 2 - t :=
     nonneg_of_mul_nonneg_right ((sq_nonneg τ).trans hq) (by positivity)
   linarith [half_sqrt_pi_lt_muHi]
 
-/-- Rationalized affine Rice upper bound on `τ ^ 2` at tangent parameter `j` and amplitude `t`. -/
-def tauSqLin (j t : ℚ) : ℚ :=
-  (piHi / 2) * (1 + j ^ 2 / 6) * (1 - (2 * j - j ^ 2) / 6) -
-    2 * muLo * (1 - (2 * j - j ^ 2) / 6) * t
+/-- Sharp rational upper bound on `τ ^ 2 ≤ π / 4 - t ^ 2` for `t ≥ l ≥ 0`. -/
+def tauSqSharp (l : ℚ) : ℚ :=
+  piHi / 4 - l ^ 2
 
-/-- Real evaluation of `tauSqLin j` on `ℝ`. -/
-noncomputable def tauSqLinR (j : ℚ) (t : ℝ) : ℝ :=
-  ((piHi / 2) * (1 + j ^ 2 / 6) * (1 - (2 * j - j ^ 2) / 6) : ℝ) -
-    (2 * muLo * (1 - (2 * j - j ^ 2) / 6) : ℝ) * t
+/-- Rational tangent upper bound on `τ ^ 2 ≤ π / 4 - t ^ 2` at tangent `t0` and amplitude `t`. -/
+def tauSqTang (t0 t : ℚ) : ℚ :=
+  piHi / 4 + t0 ^ 2 - 2 * t0 * t
 
-theorem tauSqLinR_rat (j q : ℚ) : tauSqLinR j (q : ℝ) = (tauSqLin j q : ℝ) := by
-  unfold tauSqLinR tauSqLin
+/-- Real evaluation of `tauSqTang t0` on `ℝ`. -/
+noncomputable def tauSqTangR (t0 : ℚ) (t : ℝ) : ℝ :=
+  (piHi / 4 + t0 ^ 2 : ℝ) - (2 * t0 : ℝ) * t
+
+theorem tauSqTangR_rat (t0 q : ℚ) : tauSqTangR t0 (q : ℝ) = (tauSqTang t0 q : ℝ) := by
+  unfold tauSqTangR tauSqTang
   push_cast
   ring
 
-theorem tauSqLinR_affine (j l h : ℚ) (x : ℝ) :
-    tauSqLinR j ((1 - x) * (l : ℝ) + x * (h : ℝ)) =
-      (1 - x) * (tauSqLin j l : ℝ) + x * (tauSqLin j h : ℝ) := by
-  unfold tauSqLinR tauSqLin
+theorem tauSqTangR_affine (t0 l h : ℚ) (x : ℝ) :
+    tauSqTangR t0 ((1 - x) * (l : ℝ) + x * (h : ℝ)) =
+      (1 - x) * (tauSqTang t0 l : ℝ) + x * (tauSqTang t0 h : ℝ) := by
+  unfold tauSqTangR tauSqTang
   push_cast
   ring
 
-theorem tau_sq_le_tauSqLinR {j : ℚ} (hj0 : 0 ≤ j) (hj1 : j ≤ 1 / 2) {t τ : ℝ}
-    (ht0 : 0 ≤ t) (hphys : physicalScale t τ) :
-    τ ^ 2 ≤ tauSqLinR j t := by
-  have hj0R : (0 : ℝ) ≤ j := Rat.cast_nonneg.mpr hj0
-  have hj1R : (j : ℝ) ≤ 1 / 2 := by
-    have h : (j : ℝ) ≤ ((1 / 2 : ℚ) : ℝ) := Rat.cast_le.mpr hj1
-    norm_num at h
-    exact h
-  let Aj : ℝ := 1 + (j : ℝ) ^ 2 / 6
-  let Cj : ℝ := 1 - (2 * (j : ℝ) - (j : ℝ) ^ 2) / 6
-  have hAj : 0 ≤ Aj := by dsimp [Aj]; positivity
-  have hCj : 0 ≤ Cj := by dsimp [Cj]; nlinarith
-  have hp := hphys.2 (j : ℝ)
-  change τ ^ 2 ≤ 2 * ((Real.sqrt Real.pi / 2) * Cj) * ((Real.sqrt Real.pi / 2) * Aj - t) at hp
-  have hexp : 2 * ((Real.sqrt Real.pi / 2) * Cj) * ((Real.sqrt Real.pi / 2) * Aj - t) =
-      Real.pi / 2 * (Aj * Cj) - 2 * (Real.sqrt Real.pi / 2) * (Cj * t) := by
-    calc 2 * ((Real.sqrt Real.pi / 2) * Cj) * ((Real.sqrt Real.pi / 2) * Aj - t)
-        = (Real.sqrt Real.pi ^ 2) / 2 * (Aj * Cj) -
-            2 * (Real.sqrt Real.pi / 2) * (Cj * t) := by ring
-      _ = Real.pi / 2 * (Aj * Cj) - 2 * (Real.sqrt Real.pi / 2) * (Cj * t) := by
-            rw [Real.sq_sqrt Real.pi_nonneg]
-  rw [hexp] at hp
-  have hpiTerm : Real.pi / 2 * (Aj * Cj) ≤ (piHi : ℝ) / 2 * (Aj * Cj) :=
-    mul_le_mul_of_nonneg_right (by linarith [pi_le_piHi]) (mul_nonneg hAj hCj)
-  have hmuTerm : 2 * (muLo : ℝ) * (Cj * t) ≤ 2 * (Real.sqrt Real.pi / 2) * (Cj * t) :=
-    mul_le_mul_of_nonneg_right (by linarith [muLo_le_half_sqrt_pi]) (mul_nonneg hCj ht0)
-  have hrhs : tauSqLinR j t = (piHi : ℝ) / 2 * (Aj * Cj) - 2 * (muLo : ℝ) * (Cj * t) := by
-    unfold tauSqLinR
-    dsimp [Aj, Cj]
-    ring
-  rw [hrhs]
-  linarith only [hp, hpiTerm, hmuTerm]
+theorem tau_sq_le_tauSqTangR (t0 : ℚ) {t τ : ℝ} (hphys : sharpPhysicalScale t τ) :
+    τ ^ 2 ≤ tauSqTangR t0 t := by
+  have hpi : Real.pi / 4 ≤ (piHi : ℝ) / 4 := by linarith [pi_le_piHi]
+  have hsq : 0 ≤ (t - (t0 : ℝ)) ^ 2 := sq_nonneg _
+  unfold tauSqTangR
+  nlinarith only [hphys.2, hpi, hsq]
 
-theorem scale_le_stop_of_checked {j l stop : ℚ} (hj0 : 0 ≤ j) (hj1 : j ≤ 1 / 2)
-    (hl0 : 0 ≤ l) (hstop0 : 0 ≤ stop)
-    (hcut : max 0 (tauSqLin j l) * row08.delta ^ 2 ≤ stop ^ 2)
-    {t τ : ℝ} (hlt : (l : ℝ) ≤ t) (hτ0 : 0 ≤ τ) (hphys : physicalScale t τ) :
+theorem scale_le_stop_of_checked {l stop : ℚ} (hl0 : 0 ≤ l) (hstop0 : 0 ≤ stop)
+    (hcut : max 0 (tauSqSharp l) * row08.delta ^ 2 ≤ stop ^ 2)
+    {t τ : ℝ} (hlt : (l : ℝ) ≤ t) (hτ0 : 0 ≤ τ) (hphys : sharpPhysicalScale t τ) :
     (row08.delta : ℝ) * τ ≤ (stop : ℝ) := by
   have hd : (0 : ℝ) < row08.delta := Rat.cast_pos.mpr (by decide +kernel)
-  have ht0 : 0 ≤ t := (Rat.cast_nonneg.mpr hl0).trans hlt
-  have hlin := tau_sq_le_tauSqLinR hj0 hj1 ht0 hphys
-  have hj1R : (j : ℝ) ≤ 1 / 2 := by
-    have h : (j : ℝ) ≤ ((1 / 2 : ℚ) : ℝ) := Rat.cast_le.mpr hj1
-    norm_num at h
-    exact h
-  have hj0R : (0 : ℝ) ≤ j := Rat.cast_nonneg.mpr hj0
-  have hCj : 0 ≤ 1 - (2 * (j : ℝ) - (j : ℝ) ^ 2) / 6 := by nlinarith [hj0R]
-  have hslope : 0 ≤ (2 * muLo * (1 - (2 * j - j ^ 2) / 6) : ℝ) := by
-    have hm : (0 : ℝ) ≤ muLo := by norm_num [muLo]
-    exact mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hm) hCj
-  have hmono : tauSqLinR j t ≤ (tauSqLin j l : ℝ) := by
-    rw [← tauSqLinR_rat]
-    unfold tauSqLinR
-    linarith [mul_le_mul_of_nonneg_left hlt hslope]
-  have hmax : τ ^ 2 ≤ max 0 (tauSqLin j l : ℝ) :=
-    le_max_of_le_right (hlin.trans hmono)
-  have hcutR : max 0 (tauSqLin j l : ℝ) * (row08.delta : ℝ) ^ 2 ≤ (stop : ℝ) ^ 2 := by
+  have hl0R : (0 : ℝ) ≤ l := Rat.cast_nonneg.mpr hl0
+  have hpi : Real.pi / 4 ≤ (piHi : ℝ) / 4 := by linarith [pi_le_piHi]
+  have hlsq : (l : ℝ) ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ hl0R hlt 2
+  have hsharp : τ ^ 2 ≤ (tauSqSharp l : ℝ) := by
+    unfold tauSqSharp
+    push_cast
+    linarith only [hphys.2, hpi, hlsq]
+  have hmax : τ ^ 2 ≤ max 0 (tauSqSharp l : ℝ) := le_max_of_le_right hsharp
+  have hcutR : max 0 (tauSqSharp l : ℝ) * (row08.delta : ℝ) ^ 2 ≤ (stop : ℝ) ^ 2 := by
     have h := (Rat.cast_le (K := ℝ)).mpr hcut
     simpa only [Rat.cast_mul, Rat.cast_pow, Rat.cast_max, Rat.cast_zero] using h
   have hmul := (mul_le_mul_of_nonneg_right hmax (sq_nonneg (row08.delta : ℝ))).trans hcutR
@@ -566,7 +534,7 @@ structure CoupledSeg where
   hi : ℚ
   wLo : ℚ
   wHi : ℚ
-  jRice : ℚ
+  t0Rice : ℚ
   muR : ℚ
   bandIdx : ℕ
   idxLo : ℕ
@@ -582,11 +550,11 @@ def validCoupledSeg (bands0 bands1 : List PriceBand) (tilt limit : ℚ) (s : Cou
   | some band =>
     match band.prices[s.idxLo]?, band.prices[s.idxHi]? with
     | some pLo, some pHi =>
-      decide (0 ≤ s.lo ∧ s.lo < s.hi ∧ 0 ≤ s.jRice ∧ s.jRice ≤ 1 / 2) &&
+      decide (0 ≤ s.lo ∧ s.lo < s.hi) &&
       decide (pLo.1 = s.wLo ∧ pLo.2.1 = s.muR ∧ pHi.1 = s.wHi ∧ pHi.2.1 = s.muR) &&
-      decide (max 0 (tauSqLin s.jRice s.lo) * row08.delta ^ 2 ≤ band.stop ^ 2) &&
-      let dl := pLo.2.2 - s.muR * tauSqLin s.jRice s.lo
-      let dh := pHi.2.2 - s.muR * tauSqLin s.jRice s.hi
+      decide (max 0 (tauSqSharp s.lo) * row08.delta ^ 2 ≤ band.stop ^ 2) &&
+      let dl := pLo.2.2 - s.muR * tauSqTang s.t0Rice s.lo
+      let dh := pHi.2.2 - s.muR * tauSqTang s.t0Rice s.hi
       decide (SparseEnvelope.segmentCap aEnv bEnv s.lo s.hi s.wLo s.wHi dl dh 0 tilt ≤ limit)
     | _, _ => false
 
@@ -603,17 +571,16 @@ theorem actual_deductions_pair {E : Type*} [NormedAddCommGroup E] [InnerProductS
     (hcovR : SlabRowCovers rR c0R maxStopR slabs cellsR)
     (hmaxL : maxStop ≤ maxStopL) (hmaxR : maxStop ≤ maxStopR)
     (hprices : PairPricesHold rL rR capL capR c0L c0R maxStop cellsL cellsR bands)
-    (hred : CircularSharedReduction rowData V t Qh v (physicalScale t))
+    (hred : CircularSharedReduction rowData V t Qh v (sharpPhysicalScale t))
     {band : PriceBand} (hband : band ∈ bands)
     {pLo pHi : ℚ × ℚ × ℚ} (hpLo : pLo ∈ band.prices) (hpHi : pHi ∈ band.prices)
-    {l h jRice muR : ℚ} (hl0 : 0 ≤ l)
-    (hj0 : 0 ≤ jRice) (hj1 : jRice ≤ 1 / 2)
+    {l h t0Rice muR : ℚ} (hl0 : 0 ≤ l)
     (hmuLo : pLo.2.1 = muR) (hmuHi : pHi.2.1 = muR)
-    (hscale : max 0 (tauSqLin jRice l) * row08.delta ^ 2 ≤ band.stop ^ 2)
+    (hscale : max 0 (tauSqSharp l) * row08.delta ^ 2 ≤ band.stop ^ 2)
     {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (ht : t = (1 - x) * (l : ℝ) + x * (h : ℝ))
     (hlt : (l : ℝ) ≤ t) :
-    let dl := pLo.2.2 - muR * tauSqLin jRice l
-    let dh := pHi.2.2 - muR * tauSqLin jRice h
+    let dl := pLo.2.2 - muR * tauSqTang t0Rice l
+    let dh := pHi.2.2 - muR * tauSqTang t0Rice h
     let θ := (1 - x) * (pLo.1 : ℝ) + x * (pHi.1 : ℝ)
     0 ≤ pLo.1 ∧ pLo.1 ≤ 1 ∧ 0 ≤ pHi.1 ∧ pHi.1 ≤ 1 ∧
     ∃ dL dR : ℝ, (1 - x) * (dl : ℝ) + x * (dh : ℝ) ≤ (1 - θ) * dL + θ * dR ∧
@@ -639,7 +606,7 @@ theorem actual_deductions_pair {E : Type*} [NormedAddCommGroup E] [InnerProductS
   have hd : (0 : ℝ) < row08.delta := Rat.cast_pos.mpr (by decide +kernel)
   have hσ0 : 0 ≤ σ := mul_nonneg hd.le hτ0
   have hσstop : σ ≤ (band.stop : ℝ) :=
-    scale_le_stop_of_checked hj0 hj1 hl0 hstop0 hscale hlt hτ0 hphys
+    scale_le_stop_of_checked hl0 hstop0 hscale hlt hτ0 hphys
   have hσL : σ ≤ (maxStopL : ℝ) := hσstop.trans (Rat.cast_le.mpr (hstopMax.trans hmaxL))
   have hσR : σ ≤ (maxStopR : ℝ) := hσstop.trans (Rat.cast_le.mpr (hstopMax.trans hmaxR))
   let s := ∫ y, eval y (radU A B) ^ 2 ∂(stdGaussian d) - 2
@@ -691,13 +658,12 @@ theorem actual_deductions_pair {E : Type*} [NormedAddCommGroup E] [InnerProductS
   have hconc := mul_le_mul_of_nonneg_right
     (pairGainGen_concave hgateL hgateR hw0R hw1R hz0R hz1R hx0 hx1) (sq_nonneg τ)
   have hsurp := pair_surplus_gen hgateL hgateR θ hθ0 hθ1 hM hX hL.2.2.1 hR.2.2.1
-  have ht0 : 0 ≤ t := (Rat.cast_nonneg.mpr hl0).trans hlt
   have hrice : (muR : ℝ) * τ ^ 2 ≤
-      (1 - x) * ((muR * tauSqLin jRice l : ℚ) : ℝ) +
-      x * ((muR * tauSqLin jRice h : ℚ) : ℝ) := by
-    have h1 := mul_le_mul_of_nonneg_left (tau_sq_le_tauSqLinR hj0 hj1 ht0 hphys)
+      (1 - x) * ((muR * tauSqTang t0Rice l : ℚ) : ℝ) +
+      x * ((muR * tauSqTang t0Rice h : ℚ) : ℝ) := by
+    have h1 := mul_le_mul_of_nonneg_left (tau_sq_le_tauSqTangR t0Rice hphys)
       (Rat.cast_nonneg.mpr hmu0)
-    rw [ht, tauSqLinR_affine] at h1
+    rw [ht, tauSqTangR_affine] at h1
     push_cast
     linarith only [h1]
   have hcomb1 := mul_le_mul_of_nonneg_left hLo (sub_nonneg.mpr hx1)
@@ -718,11 +684,11 @@ theorem actual_deductions_pair {E : Type*} [NormedAddCommGroup E] [InnerProductS
           (muR : ℝ) * τ ^ 2 := by
       dsimp [θ]; ring
     have hlhs :
-        (1 - x) * ((pLo.2.2 : ℝ) - (muR : ℝ) * (tauSqLin jRice l : ℝ)) +
-          x * ((pHi.2.2 : ℝ) - (muR : ℝ) * (tauSqLin jRice h : ℝ)) =
+        (1 - x) * ((pLo.2.2 : ℝ) - (muR : ℝ) * (tauSqTang t0Rice l : ℝ)) +
+          x * ((pHi.2.2 : ℝ) - (muR : ℝ) * (tauSqTang t0Rice h : ℝ)) =
         (1 - x) * (pLo.2.2 : ℝ) + x * (pHi.2.2 : ℝ) -
-          ((1 - x) * ((muR : ℝ) * (tauSqLin jRice l : ℝ)) +
-            x * ((muR : ℝ) * (tauSqLin jRice h : ℝ))) := by ring
+          ((1 - x) * ((muR : ℝ) * (tauSqTang t0Rice l : ℝ)) +
+            x * ((muR : ℝ) * (tauSqTang t0Rice h : ℝ))) := by ring
     have hrhs :
         (1 - θ) * (aL + sL) + θ * (aR + sR) =
           (1 - θ) * aL + θ * aR + ((1 - θ) * sL + θ * sR) := by ring
@@ -755,11 +721,11 @@ theorem coupled_profile_above {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     {a b c budget : ℚ} (ha : 0 < a)
     (hcheck : segs.all (validCoupledSeg bands0 bands1 (b / a) ((budget - c) / a)) = true)
     (hv : ‖v‖ ^ 2 = 2) (htLow : (cutLow : ℝ) ≤ t)
-    (hred : CircularSharedReduction rowData V t Qh v (physicalScale t)) :
+    (hred : CircularSharedReduction rowData V t Qh v (sharpPhysicalScale t)) :
     (a : ℝ) * V + (b : ℝ) * t ^ 2 + (c : ℝ) ≤ (budget : ℝ) := by
   have htHi : t ≤ (muHi : ℝ) := by
     obtain ⟨_, _, _, _, _, _, _, τ, _, _, _, _, _, _, _, _, hphys, _, _⟩ := hred
-    exact (t_lt_muHi_of_physicalScale hphys).le
+    exact (t_lt_muHi_of_sharpPhysicalScale hphys).le
   obtain ⟨s, hs, hlo, hhi⟩ := chainTo_sound CoupledSeg.lo CoupledSeg.hi segs cutLow muHi
     hchain t htLow htHi
   cases hbandOpt : (if s.pair then bands1 else bands0)[s.bandIdx]? with
@@ -780,8 +746,7 @@ theorem coupled_profile_above {E : Type*} [NormedAddCommGroup E] [InnerProductSp
         have hval := List.all_eq_true.mp hcheck s hs
         simp only [validCoupledSeg, hbandOpt, hpLoOpt, hpHiOpt,
           Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hval
-        obtain ⟨hl0, hlh, hj0, hj1, hpwLo, hpmuLo, hpwHi, hpmuHi,
-          hscale, hcap⟩ := hval
+        obtain ⟨hl0, hlh, hpwLo, hpmuLo, hpwHi, hpmuHi, hscale, hcap⟩ := hval
         have hspanR : (s.lo : ℝ) < s.hi := Rat.cast_lt.mpr hlh
         have hpos := sub_pos.mpr hspanR
         let x := (t - (s.lo : ℝ)) / ((s.hi : ℝ) - s.lo)
@@ -803,7 +768,7 @@ theorem coupled_profile_above {E : Type*} [NormedAddCommGroup E] [InnerProductSp
                 (List.mem_of_getElem? (i := 6) (by rfl))
                 (List.mem_of_getElem? (i := 8) (by rfl))
                 hslabsLen hslabsChain hcov07 hcov09 le_rfl hmax09_0 hp0 hred
-                hbandMem hpLoMem hpHiMem hl0 hj0 hj1 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
+                hbandMem hpLoMem hpHiMem hl0 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
             rw [hpwLo] at hw0 hw1 hdis
             rw [hpwHi] at hz0 hz1 hdis
             have hθ0 : 0 ≤ (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) :=
@@ -825,7 +790,7 @@ theorem coupled_profile_above {E : Type*} [NormedAddCommGroup E] [InnerProductSp
                 (List.mem_of_getElem? (i := 8) (by rfl))
                 (List.mem_of_getElem? (i := 12) (by rfl))
                 hslabsLen hslabsChain hcov09 hcov13 hmax09_1 le_rfl hp1 hred
-                hbandMem hpLoMem hpHiMem hl0 hj0 hj1 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
+                hbandMem hpLoMem hpHiMem hl0 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
             rw [hpwLo] at hw0 hw1 hdis
             rw [hpwHi] at hz0 hz1 hdis
             have hθ0 : 0 ≤ (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) :=
