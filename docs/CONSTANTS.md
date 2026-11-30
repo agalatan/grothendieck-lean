@@ -8,11 +8,11 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4020271923 < K \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4020514547 < K \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.4020271923` | `14020271923 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| lower bound (strict) | `1.4020514547` | `14020514547 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
 | upper bound (weak, $\le$) | `1.4044933607` | `14044933607 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
@@ -20,7 +20,7 @@ $$1.4020271923 < K \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 ```lean
 theorem main_bounds :
-    (14020271923 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14020514547 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044933607 / 10000000000
 ```
 
@@ -32,7 +32,7 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `1000000000000 / 713252927947` | $1.402027192343061003\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
+| lower endpoint ($\le K$) | `1000000000000 / 713240585153` | $1.402051454749292102\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
 | upper bound ($K \le$) | $10^{30}/712000517754988500304244238354$ | $1.404493360697410369\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
@@ -63,22 +63,16 @@ $T=(1-w)T_0+wP_{1,0}$. Its vector payoff tends to one, so its scalar cap $B$ giv
 
 | Quantity | Exact value | Role |
 |---|---|---|
-| $w$ | $9856587/200000000000$ | weight on the first-chaos projector |
+| $w$ | $3947/10000000$ | weight on the first-chaos projector |
 | $\hat\varepsilon,\hat\nu$ | $25/31,\ 47/1953$ | normalized coefficients of the original identity-tail rows |
-| $B$ | `713252927947 / 1000000000000` | physical scalar cap |
-| $1/B$ | `1000000000000 / 713252927947` | exact lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
+| $B$ | `713240585153 / 1000000000000` | physical scalar cap |
+| $1/B$ | `1000000000000 / 713240585153` | exact lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
 
 For $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_{1,0}h\|$, the first-chaos payoff is $t^2-\|P_{1,0}k\|^2$.
 The certificate bounds the sum of the original normalized row payoff and the $t^2$ term with their retuned coefficients.
-At this weight the maximum is in cell 34 at $t=17723022199/20000000000$, where the high-amplitude estimate takes over. The predecessor row shares exceed the new cap at the new weight. [Current and predecessor replays](../research/identity-tail/PRICED_RICE.md).
+Below $t=2133/2560$, the original amplitude segments cover the range. On $[2133/2560, 27/32]$, rows `0.83` (`row07`) and `0.845` (`row09`) are coupled on the nineteen common fourth-excess intervals; on $[27/32, 8862269255/10^{10}]$, rows `0.845` (`row09`) and `0.885` (`row13`) are coupled in the same way, and the quadratic Rice inequality $t\le\sqrt\pi/2 < 8862269255/10^{10}$ closes the upper endpoint.
 
-In the central rows (0.835 and 0.845), a single circular cubic supplies the fourth excess and the residual scale.
-Dilating eleven plain Stein polynomials gives fourteen additional bounds for the row expectations. Lean checks
-the two expectations on each common shape interval at forty-three mixture weights, globally and on scales
-up to 0.21. The Gaussian shift inequality for the physical response certifies 55 further prices on 13 restricted scales. The Schur curvature floor $2019911/10^{10}$ and the small-scale prices yield a quadratic
-discount between the weights. Rows 0.82 and 0.83 use quadratic bounds for their potentials and their
-joint gate. The existing scalar rows 13 and 14 interpolate on the amplitude interval containing their crossover.
-On each closed segment the checker bounds the weighted sum of the row estimate and the $t^2$ term. The signed visible-cubic estimate covers the remaining high-amplitude region. Taking the maximum of these two estimates gives $B$. [Physical Rice price](../research/identity-tail/PRICED_RICE.md) · [Mixed amplitude profile](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Original row estimates](../research/identity-tail/CURVED_SCHUR.md).
+Across the nineteen synchronized shape intervals, dilating verified plain Stein polynomials from `RowData07`, `RowData09`, and `RowData13` (`SparseStein.Plan`) supplies dense expectation chords, combined on `row09` with its tightened antiholomorphic Stein knots. The outward integer grid checker verifies every stop band and endpoint weight, while the affine Gaussian Rice bound on $\tau^2$ certifies both the scale cutoffs and an additional curvature gain on peak segments. Concavity of the two-row Schur complement (`pairGainGen_concave`) interpolates the gate surplus between segment endpoints. [Coupled soundness](../Grothe/LowerAnalytic/CoupledRows/Soundness.lean) · [Coupled envelope](../Grothe/LowerAnalytic/CoupledRows/Envelope.lean) · [Mixed amplitude profile](../Grothe/LowerAnalytic/FirstChaosProfile.lean).
 
 The mass row uses $\lambda=1/2$, $c=2\hat\nu+\lambda=2141/3906$ and $\delta=3/4$.
 At witness scale $\tau$, its potential $\varphi_c(\tau v/\delta)$ changes from quadratic to affine
@@ -110,6 +104,7 @@ None of these is the current bound.
 | `1.404550522` | an earlier upper bound of this repository: the unresmoothed bivariate mixture certificate, $10^{30}/711971541341811014386385764712 = 1.4045505219427\ldots$ rounded up to nine decimals | git history |
 | `1.404554025` | an earlier upper bound of this repository: the initial twelve-preprocessor bivariate certificate (#856), $10^{27}/711969765819834623238463058 = 1.4045540246340\ldots$ rounded up to nine decimals | git history |
 | `1.404556392` | an earlier upper bound of this repository: the angular-selector mixture, $10^{27}/711968565817136711740669035 = 1.4045563919697\ldots$ rounded up to nine decimals | `Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/Bound.lean` |
+| `1.4020271923` | an earlier lower bound: the first-chaos retuning at weight $9856587/200000000000$ before coupling rows `07`, `09`, and `13`, $1/B = 1000000000000/713252927947$ | [earlier retuned Rice replay](../research/identity-tail/PRICED_RICE.md) |
 | `1.4020253021` | an earlier lower bound: the first-chaos retuning at weight $391473741/6250000000000$, $1/B = 500000000000/356626944773$, before the retuned row shares of #906 | git history |
 | `1.4020238808` | an earlier lower bound: the first-chaos retuning before it used both physical prices (#886) | git history |
 | `1.4020221627` | an earlier lower bound of this repository: the identity-tail witness with transported Stein cuts and the amplitude envelope, $1/B = 25000000000000/17831387166289$ | `Grothe.Lower.SparseEnvelope.endpoint_eq` |

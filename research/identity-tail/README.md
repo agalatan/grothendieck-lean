@@ -1,6 +1,6 @@
 # The identity-tail witness: start here
 
-The Lean lower bound K_G^ℂ > 1.4020271923 (`main_bounds`) uses [a first-chaos retuning with a physical Rice price](PRICED_RICE.md). The current schedule retunes 16 central row mixtures. An [earlier retuning](FIRST_CHAOS_RETUNING.md) used the unrestricted remote radius. Its two active Stein rows share both the fourth excess and the residual scale of one circular cubic. Fourteen transported ordinates, a joint gate for rows 0.82 and 0.83 and the curvature of the central Schur complement give the [scalar cap](CURVED_SCHUR.md). It replaced the cubic witness
+The Lean lower bound K_G^ℂ > 1.4020514547 (`main_bounds`) retunes the identity-tail witness with the first-chaos projector and couples `(row07, row09)` and `(row09, row13)` across the nineteen fourth-excess intervals with affine Gaussian Rice energy pricing ([exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound)). An [earlier retuning](PRICED_RICE.md) coupled only rows `08` and `09`, and a [predecessor retuning](FIRST_CHAOS_RETUNING.md) used the unrestricted remote radius. Fourteen transported ordinates, a joint gate for rows 0.82 and 0.83 and the curvature of the central Schur complement gave the [scalar cap](CURVED_SCHUR.md). It replaced the cubic witness
 P₁,₀ − (149/200)P₂,₁, which gave 1.401700322371 with the same machinery (rows, node caps, law nodes). This folder
 records how the new witness was found and certified:
 
