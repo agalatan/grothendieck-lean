@@ -5,7 +5,8 @@ import Grothe.LowerAnalytic.CircularFourth
 import Grothe.LowerAnalytic.Circular
 import Grothe.LowerAnalytic.CircularTensor
 import Grothe.LowerAnalytic.GramBudget
-import Grothe.LowerAnalytic.SharpRadius
+import Grothe.LowerAnalytic.RadiusCheck
+import Grothe.LowerAnalytic.ThirdChaosBridge
 
 /-!
 # From the Gaussian lemmas to the shared row reduction
@@ -19,7 +20,8 @@ assembles the shared reduction from the scale, gate variable and row inequalitie
 
 * `gaussian_moments`: for the Gaussian law, `E U = 1`, `E U² ≥ 2` (from the fluctuation bound),
   the sharp cap `E U² ≤ 44 ≤ 2 + xMax²` (`Circular.gaussian_fourth_moment_le_44`), `E √U ≤ ρ`
-  (from the sharper certified bound `first_moment_lt_93`, `SharpRadius.lean`) and integrability
+  (from the sharp radius `E √U < √π / 2 < 93/100` of `first_moment_lt_sqrt_pi_div_two_unit`,
+  `ThirdChaosBridge.lean`, proved in `Grothe/Chaos/Third/`) and integrability
   are proved; with `x = √(E U² − 2)`, `Moments` holds with the sixth-moment inequality
   `E U³ ≤ 9m − 12 + C₆ (m − 2)^{3/2}` (`m = E U²`) supplied by `Circular.gaussian_sixth` from the
   tensor facts `TensorFacts` of `Circular.lean`, all proved (`Circular.tensorFacts`,
@@ -97,7 +99,8 @@ theorem gaussian_moments (a b : MvPolynomial (Fin d) ℝ) (ha : Chaos3 a)
       i1 := integrable_eval _
       i2 := eval_pow_integrable _ 2
       i3 := eval_pow_integrable _ 3
-      mh := (first_moment_lt_93 a b ha haa hc).le.trans (by norm_num [Lower.ρ])
+      mh := (first_moment_le_sqrt_pi_div_two_unit a b ha haa hc).trans
+        (sqrt_pi_div_two_lt_93.le.trans (by norm_num [Lower.ρ]))
       m1 := by
         have e : ∀ x, eval x (radU a b) = eval x a ^ 2 + eval x b ^ 2 := fun x => by
           simp only [radU, map_add, map_mul, sq]

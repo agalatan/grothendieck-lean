@@ -3506,6 +3506,7 @@ import Grothe.LowerAnalytic.SparseWitnessData
 import Grothe.LowerAnalytic.SpectralBudget
 import Grothe.LowerAnalytic.StrongSchur
 import Grothe.LowerAnalytic.Tensor
+import Grothe.LowerAnalytic.ThirdChaosBridge
 import Grothe.LowerAnalytic.WeightedSchurRows
 import Grothe.LowerAnalytic.WickChaos
 import Grothe.LowerAnalytic.WickCubic

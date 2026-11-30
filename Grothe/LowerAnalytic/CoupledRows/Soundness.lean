@@ -5,6 +5,7 @@ import Grothe.LowerAnalytic.CoupledSteinGrid
 import Grothe.LowerAnalytic.RowGaussian
 import Grothe.LowerAnalytic.WeightedSchurRows
 import Grothe.LowerAnalytic.AntiRows.Row09
+import Grothe.LowerAnalytic.ThirdChaosBridge
 import Mathlib.Analysis.Real.Pi.Bounds
 
 set_option warningAsError true
@@ -452,7 +453,8 @@ theorem slabRowCovers_of_plans {r : Row} {c0 maxStop smax : ℚ}
   have hM := gaussian_moments a b ha haa hc
   have hGI := gaussian_gramInputs a b ha haa hc
   have cut := steinCut_of_inputs _ hM hGI
-  have radius := first_moment_le_93 a b ha haa hc
+  have radius := (first_moment_le_sqrt_pi_div_two_unit a b ha haa hc).trans
+    sqrt_pi_div_two_lt_93.le
   have hP' : CapsHold P fullNodes smax := by rwa [← hnodes, ← hsmax]
   have extras := extras_of_plans_gen hmesh plans htgt hchecks hpriced hM cut radius hP'
   have hse : ∫ y, eval y (radU a b) ^ 2 ∂(stdGaussian d) - 2 =

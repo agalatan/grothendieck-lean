@@ -211,10 +211,13 @@ has four layers.
  argument: a cover of the parameter space by pieces cut out by one to three linear constraints, up to two symmetries of
  the potential, with one S-lemma certificate per piece.
 \end{enumerate}
-\lean{FirstChaosProfile.phase\_budget} combines the mass bound and the row estimates for $0\le t\le9/10$.
+\lean{FirstChaosProfile.phase\_budget} combines the low-amplitude envelope below $t=2133/2560$ with the coupled envelope on
+$[2133/2560, 8862269255/10^{10}]$ across the full physical range $0\le t\le\sqrt\pi/2$.
 On each closed segment, it maximizes the weighted sum of the row quadratic and the additional $t^2$ term.
-The cubic first-moment inequality bounds the residual scale $\tau$ by $93/100$.
-Rows $0.835$ and $0.845$ share that scale, their fourth excess and the Gaussian gate.
+The sharp cubic first-moment inequality $\E|q|<\frac{\sqrt\pi}2\|q\|_2$ bounds the residual scale $\tau$ by
+$\sqrt\pi/2<93/100$; the rows are certified for $93/100$.
+Each coupled Stein pair---$(0.835,0.845)$ below $2133/2560$, $(0.83,0.845)$ on $[2133/2560,27/32]$, and $(0.845,0.885)$ on
+$[27/32,8862269255/10^{10}]$---shares that scale, its fourth excess and the Gaussian gate.
 The certified node caps \lean{tailNodeCaps\_cert} and the mixed transfer give
 $1000000000000/713240585153\le\KG$ independently of Conjecture~K.
 
@@ -424,13 +427,14 @@ normalised by $\E|q|^2=1$, and $U=|q|^2$.
   \E X^2+\tfrac1{10}\E r^2\le\tfrac{34}{45}P-\tfrac1{18}Q .
  \]
  Each budget is certified by two positive semidefinite $2\times2$ Gram matrices of contractions of the coefficient tensor.
-\item \textbf{First moment [P,C].} $\E|q|\le0.93$, by exact dual certificates, one for each range of $\E U^2$: pointwise
- majorants of $|q|$ built from the two radial forms of the antiholomorphic Stein identity, second moments of the
- contraction fields and the moment inequalities above. An independent exact verifier accepts every row
- (\path{research/conjecture-K/}, ledger row~3.7); none of this is in Lean. With Lean theorems as the only inputs the
- same method gives $0.9387$, and the Lean proof of the lower bound uses the constant $0.973612157$. A different
- argument, a two-plane small-ball estimate (a winding argument on $S^3$ and a horizontal Lipschitz bound), gives
- $0.97073$. The sharp value $\sqrt\pi/2=0.8862$, which the Gaussian attains, is open.
+\item \textbf{First moment [Lean].} $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for every nonzero circular cubic $q$, with the sharp
+ constant $\sqrt\pi/2=0.8862$ of a complex Gaussian (\path{Grothe/Chaos/Third/}, used by the main proof through
+ \path{ThirdChaosBridge.lean}). It follows from the sharp real inequality $\E|F|\le\sqrt{2/\pi}\,\|F\|_2$ on the real
+ third chaos, averaged over the phase of $q$. The real inequality is proved by a two-step Stein expansion near the
+ Gaussian and by kernel-checked sum-of-squares slabs in the fourth cumulant elsewhere. An earlier route by exact dual
+ certificates (pointwise majorants of $|q|$ from the two radial forms of the antiholomorphic Stein identity) gives
+ $0.93$ (\path{SharpRadius.lean}). The rows of the lower proof are still certified for $93/100$ and the constant
+ $0.973612157$.
 \end{itemize}
 
 \paragraph{A common budget for the same tensor.}
@@ -605,19 +609,21 @@ a bound below the earlier threshold $1.404599395362$, by the single-channel proo
  remote direction per degree, so that the cross-degree coupling is kept. This is the route to a lower bound above $1.402$,
  then $1.403$. A design (\path{research/higher-degree/}, [N]) finds that, for the game of degree $5$ that it studies, a lossy
  all-sector inequality with error up to about $6\cdot10^{-4}$ per row suffices for $1.402$. That game needs a radius
- bound $0.916$ on the cubic chaos, and $0.93$ is what is proved; the game with a smaller cubic weight that has a
+ bound $0.916$ on the cubic chaos, which the sharp radius $\sqrt\pi/2=0.8862$ now gives; the game with a smaller cubic weight that has a
  conditional certificate leaves $3.7\cdot10^{-4}$ at its binding rows. The current gated rows lose several times that.
 \item Run a complex primal/dual search, alternating linear programs over games of degree $\le D$ and pools of roundings, to
  locate $\KG$ to about $10^{-4}$ using higher-degree games. A first search
  (\path{research/higher-degree/}, [N]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
  degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4044933607$. No rounding built from the binding responses
  beats Haagerup's $\gamma_H$ within that family. The independent multi-channel comparison is stated above.
-\item Prove the sharp first-moment bound $\E|q|\le\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials. It is natural, it
- appears to be open, and it is the largest single lever on the law side. The best proved constant is $0.93$; a constant
- $0.916$ would already remove the cap that the first moment puts on the cubic weight of a degree-5 game (item~2).
+\item Use the sharp first-moment bound $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials, now proved
+ (\path{Grothe/Chaos/Third/}). The rows of the lower proof are still certified for the radius $93/100$ and the constant
+ $0.973612157$; recertifying them for $0.8863$ shrinks their scale ranges by $5$ to $9\%$, and the bound removes the cap
+ that the first moment put on the cubic weight of a degree-5 game (item~1).
  Equivalently, $P_{2,1}$ is extremal for the complex
- little Grothendieck inequality; the real analogue for every single Hermite projection is asserted without proof in
- Heilman--Jones--Malavolta (arXiv:2610.10477, Example~3.1).
+ little Grothendieck inequality; the real analogue for the third Hermite projection is the real inequality above
+ (asserted without proof for every single Hermite projection in Heilman--Jones--Malavolta, arXiv:2610.10477,
+ Example~3.1).
 \end{enumerate}
 
 \section*{How this was made}

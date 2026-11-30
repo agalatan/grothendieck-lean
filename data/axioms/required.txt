@@ -28,6 +28,10 @@ Grothe.Lower.certRow14
 Grothe.Lower.cutG_dilate
 Grothe.Lower.gram_joint_of_scalars
 Grothe.Lower.mass_law_bound
+Grothe.LowerAnalytic.Chaos3.abs_first_moment_le_sqrt_two_div_pi
+Grothe.LowerAnalytic.Chaos3.abs_first_moment_lt_sqrt_two_div_pi
+Grothe.LowerAnalytic.Circular.first_moment_le_sqrt_pi_div_two
+Grothe.LowerAnalytic.Circular.first_moment_lt_sqrt_pi_div_two
 Grothe.LowerAnalytic.Circular.fourth_moment_antistein
 Grothe.LowerAnalytic.Circular.fourth_moment_le_variance
 Grothe.LowerAnalytic.Circular.gE_radC1_sub_two_sq
@@ -66,6 +70,7 @@ Grothe.LowerAnalytic.circularRowBound_row09
 Grothe.LowerAnalytic.filtered_pieceAt_eq
 Grothe.LowerAnalytic.first_moment_le_93
 Grothe.LowerAnalytic.first_moment_lt_93
+Grothe.LowerAnalytic.first_moment_lt_sqrt_pi_div_two_unit
 Grothe.LowerAnalytic.gaussian_gramInputs
 Grothe.LowerAnalytic.gaussian_steinInputs
 Grothe.LowerAnalytic.integral_norm_le_93_mul_norm_of_mem_H21
