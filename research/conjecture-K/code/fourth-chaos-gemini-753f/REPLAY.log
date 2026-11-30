@@ -1,0 +1,39 @@
+$ python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_sos.py
+=== Primary Zero-Float Integer Verifier (`cert_v4_sos.json`) ===
+  Row 00 [  0, 1/2]: bound = 0.80188760 (< sqrt(17/25), leaves=171, depth=3)
+  Row 01 [1/2,   2]: bound = 0.80489830 (< sqrt(17/25), leaves=178, depth=3)
+  Row 02 [  2,   6]: bound = 0.80939130 (< sqrt(17/25), leaves=169, depth=3)
+  Row 03 [  6,  20]: bound = 0.81724440 (< sqrt(17/25), leaves=166, depth=2)
+  Row 04 [ 20,  45]: bound = 0.82416180 (< sqrt(17/25), leaves=163, depth=3)
+  Row 05 [ 45,  68]: bound = 0.82793170 (< 829/1000 < 5/6, leaves=160, depth=3)
+  Row 06 [ 68,  92]: bound = 0.82868060 (< 829/1000 < 5/6, leaves=161, depth=3)
+  Row 07 [ 92, 118]: bound = 0.82793950 (< 829/1000 < 5/6, leaves=161, depth=3)
+  Row 08 [118, 146]: bound = 0.82625090 (< 829/1000 < 5/6, leaves=162, depth=3)
+  Row 09 [146, 195]: bound = 0.82460170 (< sqrt(17/25), leaves=164, depth=3)
+  Row 10 [195, 260]: bound = 0.82055580 (< sqrt(17/25), leaves=164, depth=3)
+  Row 11 [260, 330]: bound = 0.81149300 (< sqrt(17/25), leaves=170, depth=3)
+  Row 12 [330, 405]: bound = 0.79544310 (< sqrt(2/pi), leaves=168, depth=3)
+  Row 13 [405, 480]: bound = 0.77521150 (< sqrt(2/pi), leaves=182, depth=3)
+  Row 14 [480, 560]: bound = 0.75232300 (< sqrt(2/pi), leaves=179, depth=3)
+  Row 15 [560, 636]: bound = 0.72509410 (< sqrt(2/pi), leaves=178, depth=3)
+PASS: All 16 slabs [0, 636] verified (2696 leaves, max_depth=3): global <= 0.82868060 < 829/1000 < 5/6; [0, 45] U [146, 636] <= 0.82460170 < sqrt(17/25); [330, 636] <= 0.79544310 < sqrt(2/pi)!
+
+$ python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_symbolic.py
+=== Second Verifier: 6x6 Bareiss + Sturm + 12-Var Symbolic + 3D Vertices ===
+  Row 00 [  0, 1/2]: Sturm 6x6 + 12-var symbolic + vertex_max < 2004719/2500000 OK
+  Row 01 [1/2,   2]: Sturm 6x6 + 12-var symbolic + vertex_max < 8048983/10000000 OK
+  Row 02 [  2,   6]: Sturm 6x6 + 12-var symbolic + vertex_max < 8093913/10000000 OK
+  Row 03 [  6,  20]: Sturm 6x6 + 12-var symbolic + vertex_max < 2043111/2500000 OK
+  Row 04 [ 20,  45]: Sturm 6x6 + 12-var symbolic + vertex_max < 4120809/5000000 OK
+  Row 05 [ 45,  68]: Sturm 6x6 + 12-var symbolic + vertex_max < 8279317/10000000 OK
+  Row 06 [ 68,  92]: Sturm 6x6 + 12-var symbolic + vertex_max < 4143403/5000000 OK
+  Row 07 [ 92, 118]: Sturm 6x6 + 12-var symbolic + vertex_max < 1655879/2000000 OK
+  Row 08 [118, 146]: Sturm 6x6 + 12-var symbolic + vertex_max < 8262509/10000000 OK
+  Row 09 [146, 195]: Sturm 6x6 + 12-var symbolic + vertex_max < 8246017/10000000 OK
+  Row 10 [195, 260]: Sturm 6x6 + 12-var symbolic + vertex_max < 4102779/5000000 OK
+  Row 11 [260, 330]: Sturm 6x6 + 12-var symbolic + vertex_max < 811493/1000000 OK
+  Row 12 [330, 405]: Sturm 6x6 + 12-var symbolic + vertex_max < 7954431/10000000 OK
+  Row 13 [405, 480]: Sturm 6x6 + 12-var symbolic + vertex_max < 1550423/2000000 OK
+  Row 14 [480, 560]: Sturm 6x6 + 12-var symbolic + vertex_max < 752323/1000000 OK
+  Row 15 [560, 636]: Sturm 6x6 + 12-var symbolic + vertex_max < 7250941/10000000 OK
+PASS: All 16 slabs verified by independent 6x6 Bareiss + Sturm + 12-var Q[r,u,s,w] symbolic expansion + 8 negative controls!

@@ -2239,3 +2239,23 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `code/sharp-third-chaos-gemini-753f/make_collar_cert.py` | 42,918 B | `b736a96e5842a8bd913d51a8e6b66617ede3da8b3bbdc3ab7edd7ac998d6270c` |
 | `code/sharp-third-chaos-gemini-753f/gen_near_gauss_check.py` | 18,736 B | `823c780ae56f41accb7818e52643a3aee66abf0ef91bbbc3d19ff01dea7c0cf2` |
 | `code/sharp-third-chaos-gemini-753f/REPLAY.log` | 2,718 B | `c3c8ee46106f251fe98542774a5e08bf6eea2dbf281c65a1411913a09f1fb3f6` |
+
+## Standalone fourth Wiener chaos `V₄(ℝᵈ)`, `H₃,₁(ℂⁿ)` and `H₂,₂(ℂⁿ)` SOS Malliavin–Stein hierarchy and Lean formalization (gemini-753f)
+
+- [Self-contained proof and replay instructions](sources/fourth-chaos-gemini-753f/PROOF.md),
+  [compact exact integer SOS certificate, dual zero-float stdlib verifiers, offline Clarabel SDP generator, and replay log](code/fourth-chaos-gemini-753f/), and standalone `Mathlib`-only Lean 4 formalization [`Grothe/Chaos/Fourth/`](../../Grothe/Chaos/Fourth/) (tag `KV4SOS`; `STATUS.md` 3.32; **Lean** + **P + C, author only**). Every file is strictly below 300 KB (`cert_v4_sos.json` is 135,953 B) and committed in the repository with zero external files left outside.
+- **Replay (pure Python 3 standard library only, zero floating-point literals/types/operations, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary exact integer Bernstein subdivision (`2,696` leaves, `max_depth = 3`) + integer `3×3` Sylvester minor positivity across all `16` slabs on `s ∈ [0, 636]`, `6×6` gradient Gram determinant positivity, and 3D `(a₁, a₂, a₃)` moment-polytope vertex verification: `python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_sos.py`
+  - Second independent verifier — exact `6×6` Bareiss integer determinant of the gradient Gram matrix `G(1/16, 1/8, 1/8) = 19,267,584 > 0`, exact Sturm root-count positivity of every piecewise univariate polynomial, full 12-variable symbolic expansion in `ℤ[r, τ₁, τ₂, τ₃, (τ₃ - 1)², σ̃_{1,r}, σ̃_{2,r}, ν̃_r, γ̃_{1,r}, γ̃_{2,r}, ω̃_r, w_{τ₃}]` across all `640` segments, 3D polytope vertex enumeration, and 8 built-in negative/corruption controls: `python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_symbolic.py`
+  - Lean codegen byte-for-byte check (`data/fourth-chaos/` → `Grothe/Chaos/Fourth/WickGraphData.lean` and `Grothe/Chaos/Fourth/Rows/Row00..Row15.lean`): `python3 tools/gen_fourth_chaos.py --check`
+  - Offline certificate regeneration (`numpy`, `scipy`, `clarabel`): `/usr/local/bin/python3 research/conjecture-K/code/fourth-chaos-gemini-753f/make_v4_cert.py`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/fourth-chaos-gemini-753f/PROOF.md` | 9,478 B | `0cad7c2a7341f6f12f4a8222353fe8aa7e5ce5856bbfe5690ec8f9f7233379c2` |
+| `code/fourth-chaos-gemini-753f/README.md` | 3,056 B | `4900d7f36810f054a1105dd000d7c67d46ecbed8cc6a2ad872e78d4a475674dc` |
+| `code/fourth-chaos-gemini-753f/cert_v4_sos.json` | 135,953 B | `d1fcde607e0dd7bf7a873b08c32e93ddaf88715f557ebe6b4c4d45274a6c756d` |
+| `code/fourth-chaos-gemini-753f/verify_v4_sos.py` | 26,641 B | `e80a6ddee14fdf7f3c38cdcab6cf157593eb263e2dccb68a5ddcde920eaa1dff` |
+| `code/fourth-chaos-gemini-753f/verify_v4_symbolic.py` | 31,878 B | `426d6e76aa1cbfbfff1e44e667fda10ba89377495176e1b0e569ab67f827f425` |
+| `code/fourth-chaos-gemini-753f/make_v4_cert.py` | 47,693 B | `bab9d2820d8046321dec159787b987ac733febb8b6023a585ef258fdf300f715` |
+| `code/fourth-chaos-gemini-753f/REPLAY.log` | 3,211 B | `3ce85bb0b69fa31edb163e406863961de2a8a2e574e8f8d389f95bb644d26f9b` |
