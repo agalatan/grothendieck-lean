@@ -655,30 +655,80 @@ def discover_certificate() -> dict:
         )
         assert sc_chk <= (cap_12 - c_c) / a_c
 
+    pre_checks = {
+        p_id: [
+            (
+                q_ceil(GRID_SCALE * st_q),
+                w_ep.denominator - w_ep.numerator,
+                w_ep.numerator,
+                w_ep.denominator * q_floor(GRID_SCALE * k_q),
+                w_ep.denominator * q_floor(GRID_SCALE * bnd),
+            )
+            for st_q, w_ep, _, k_q, bnd in active_checks[p_id]
+        ]
+        for p_id in (0, 1)
+    }
+
+    def check_pre_rects(l_rects, r_rects, checks_z) -> bool:
+        s_grid = GRID_SCALE
+        s2 = s_grid * s_grid
+        for l_rect in l_rects:
+            l2, l3, l4, l5 = l_rect[2], l_rect[3], l_rect[4], l_rect[5]
+            for r_rect in r_rects:
+                lo = l2 if l2 >= r_rect[2] else r_rect[2]
+                hi_raw = l3 if l3 <= r_rect[3] else r_rect[3]
+                if lo <= hi_raw:
+                    if lo < 0:
+                        return False
+                    r4, r5 = r_rect[4], r_rect[5]
+                    for stop_z, w8, w9, curv_z, bud_z in checks_z:
+                        if curv_z <= 0:
+                            return False
+                        hi = stop_z if stop_z < hi_raw else hi_raw
+                        if lo <= hi:
+                            a = (bud_z - w8 * l4 - w9 * r4) * s2
+                            b = (w8 * l5 + w9 * r5) * s_grid
+                            if b <= 2 * curv_z * lo:
+                                if 0 > a - b * lo + curv_z * lo * lo:
+                                    return False
+                            elif 2 * curv_z * hi <= b:
+                                if 0 > a - b * hi + curv_z * hi * hi:
+                                    return False
+                            else:
+                                if b * b > 4 * curv_z * a:
+                                    return False
+        return True
+
     for idx in (7, 13, 9):
         rel_pairs = [(0, 7, 9)] if idx == 7 else ([(1, 9, 13)] if idx == 13 else [(0, 7, 9), (1, 9, 13)])
         for s_i in range(19):
+            slo, shi = SLABS_19_Q[s_i]
+            sh_lo = q_floor(GRID_SCALE * slo)
+            sh_hi = q_ceil(GRID_SCALE * shi)
             changed = True
             while changed:
                 changed = False
                 hull = pruned_hulls[idx][s_i]
                 order = sorted(range(1, len(hull) - 1), key=lambda m: (0 if hull[m][2][0] == "plan" else 1, m))
                 for m in order:
-                    cand_hull = hull[:m] + hull[m + 1:]
-                    cand_grp = make_grid_group(s_i, cand_hull)
+                    (x0, y0, _), (x1, y1, _) = hull[m - 1], hull[m + 1]
+                    slope = (y1 - y0) / (x1 - x0)
+                    inter = y0 - slope * x0
+                    merged_rect = [(
+                        sh_lo, sh_hi, q_floor(GRID_SCALE * x0), q_ceil(GRID_SCALE * x1),
+                        q_ceil(GRID_SCALE * inter), q_ceil(GRID_SCALE * slope),
+                    )]
                     ok = True
                     for p_id, i_l, i_r in rel_pairs:
-                        l_rs = cand_grp[2] if idx == i_l else groups[i_l][s_i][2]
-                        r_rs = cand_grp[2] if idx == i_r else groups[i_r][s_i][2]
-                        for st_q, w_ep, _, k_q, bnd in active_checks[p_id]:
-                            if not check_slab_rects_exact(l_rs, r_rs, st_q, w_ep, k_q, bnd):
-                                ok = False
-                                break
-                        if not ok:
+                        l_rs = merged_rect if idx == i_l else groups[i_l][s_i][2]
+                        r_rs = merged_rect if idx == i_r else groups[i_r][s_i][2]
+                        if not check_pre_rects(l_rs, r_rs, pre_checks[p_id]):
+                            ok = False
                             break
                     if ok:
+                        cand_hull = hull[:m] + hull[m + 1:]
                         pruned_hulls[idx][s_i] = cand_hull
-                        groups[idx][s_i] = cand_grp
+                        groups[idx][s_i] = make_grid_group(s_i, cand_hull)
                         changed = True
                         break
 
@@ -759,7 +809,7 @@ def main() -> int:
 
     t0 = time.time()
     cert_json = discover_certificate()
-    rendered = (json.dumps(cert_json, indent=2) + "\n").encode("utf-8")
+    rendered = (json.dumps(cert_json, separators=(",", ":")) + "\n").encode("utf-8")
     digest = hashlib.sha256(rendered).hexdigest()
     target = ROOT / "data/coupled-rows/coupled_07_09_13.json"
 
