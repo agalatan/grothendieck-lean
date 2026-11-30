@@ -43,34 +43,4 @@ theorem w13_85_checked :
   unfold SparseStein.Witness.Checked
   decide +kernel
 
-theorem w13_86_checked :
-    w13_86.Checked mesh13 row13FullNodes row13Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
-theorem w13_87_checked :
-    w13_87.Checked mesh13 row13FullNodes row13Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
-theorem w13_88_checked :
-    w13_88.Checked mesh13 row13FullNodes row13Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
-theorem w13_89_checked :
-    w13_89.Checked mesh13 row13FullNodes row13Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
-theorem w13_90_checked :
-    w13_90.Checked mesh13 row13FullNodes row13Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
-theorem w13_91_checked :
-    w13_91.Checked mesh13 row13FullNodes row13Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
 end Grothe.LowerAnalytic.CoupledRows

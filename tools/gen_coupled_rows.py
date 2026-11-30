@@ -524,7 +524,7 @@ def gen_all(cert: dict) -> dict[str, str]:
             f" {fmt_mkrat(seg['w_lo'])}, {fmt_mkrat(seg['w_hi'])},"
         )
         elines.append(
-            f"    {fmt_mkrat(seg['j_rice'])}, {fmt_mkrat(seg['mu_r'])},"
+            f"    {fmt_mkrat(seg['t0_rice'])}, {fmt_mkrat(seg['mu_r'])},"
             f" {bi}, {i_lo}, {i_hi}⟩{comma}"
         )
 
@@ -552,7 +552,7 @@ def gen_all(cert: dict) -> dict[str, str]:
         "",
         "theorem coupled_bound_above {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]",
         "    {V t : ℝ} {Qh v : E} (hv : ‖v‖ ^ 2 = 2) (htLow : (cutLow : ℝ) ≤ t)",
-        "    (hred : CircularSharedReduction rowData V t Qh v (physicalScale t)) :",
+        "    (hred : CircularSharedReduction rowData V t Qh v (sharpPhysicalScale t)) :",
         "    (coeffA : ℝ) * V + (coeffB : ℝ) * t ^ 2 + (coeffC : ℝ) ≤ (FirstChaos.cap : ℝ) :=",
         "  coupled_profile_above rfl (by decide +kernel)",
         "    row07_slabCovers row09_slabCovers row13_slabCovers",

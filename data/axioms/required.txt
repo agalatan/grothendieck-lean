@@ -30,6 +30,7 @@ Grothe.Lower.gram_joint_of_scalars
 Grothe.Lower.mass_law_bound
 Grothe.LowerAnalytic.Chaos3.abs_first_moment_le_sqrt_two_div_pi
 Grothe.LowerAnalytic.Chaos3.abs_first_moment_lt_sqrt_two_div_pi
+Grothe.LowerAnalytic.Circular.buffered_first_moment_le_sqrt_pi_div_two
 Grothe.LowerAnalytic.Circular.first_moment_le_sqrt_pi_div_two
 Grothe.LowerAnalytic.Circular.first_moment_lt_sqrt_pi_div_two
 Grothe.LowerAnalytic.Circular.fourth_moment_antistein
@@ -45,6 +46,7 @@ Grothe.LowerAnalytic.CoupledStein.Grid.worst_le
 Grothe.LowerAnalytic.SparseStein.actual_deductions
 Grothe.LowerAnalytic.antiStein_I
 Grothe.LowerAnalytic.antiStein_II
+Grothe.LowerAnalytic.buffered_norm_H21_le_sqrt_pi_div_two
 Grothe.LowerAnalytic.capCoverFastOK_eq
 Grothe.LowerAnalytic.capsRow00
 Grothe.LowerAnalytic.capsRow01
@@ -65,6 +67,7 @@ Grothe.LowerAnalytic.checkAntiCells_sound
 Grothe.LowerAnalytic.circularCellNodes_row08
 Grothe.LowerAnalytic.circularCellNodes_row09
 Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps
+Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps_sharp
 Grothe.LowerAnalytic.circularRowBound_row08
 Grothe.LowerAnalytic.circularRowBound_row09
 Grothe.LowerAnalytic.filtered_pieceAt_eq
@@ -73,17 +76,23 @@ Grothe.LowerAnalytic.first_moment_lt_93
 Grothe.LowerAnalytic.first_moment_lt_sqrt_pi_div_two_unit
 Grothe.LowerAnalytic.gaussian_gramInputs
 Grothe.LowerAnalytic.gaussian_steinInputs
+Grothe.LowerAnalytic.integral_norm_H21_le_sqrt_pi_div_two
+Grothe.LowerAnalytic.integral_norm_H21_lt_sqrt_pi_div_two
 Grothe.LowerAnalytic.integral_norm_le_93_mul_norm_of_mem_H21
 Grothe.LowerAnalytic.integral_norm_le_93_of_mem_H21
 Grothe.LowerAnalytic.massRow_frame
 Grothe.LowerAnalytic.nodeList_eq_of_capsChars
 Grothe.LowerAnalytic.normQk_le_93
 Grothe.LowerAnalytic.normQk_le_rho
+Grothe.LowerAnalytic.norm_QkOf_le_sqrt_pi_div_two
 Grothe.LowerAnalytic.norm_pairVal_witness
 Grothe.LowerAnalytic.norm_pres_le_93
+Grothe.LowerAnalytic.norm_starProjection_H21_le
 Grothe.LowerAnalytic.norm_starProjection_H21_le_93
+Grothe.LowerAnalytic.norm_starProjection_H21_lt_sqrt_pi_div_two
 Grothe.LowerAnalytic.pieceAtCoord_of_pieceAt
 Grothe.LowerAnalytic.pieceCoverOK_of_fast
+Grothe.LowerAnalytic.pres_sq_add_tOf_sq_le_pi_div_four
 Grothe.LowerAnalytic.radAB_sq_le_radC1_mul_radC2
 Grothe.LowerAnalytic.radiusRow_sound
 Grothe.LowerAnalytic.radiusRows_chain
