@@ -1258,6 +1258,6 @@ ordered by what a proof of 1.402 through Λ̂ needs first; part B lists what K n
 
 **C. Other routes to the same decimals** have their own ledgers. The identity-tail witness, designed for a Lean bound above
 1.4018 (section 10; [`../identity-tail/STATUS.md`](../identity-tail/STATUS.md)): its integer
-certificate, with a margin of 5.6·10⁻⁵ to 5000/7009, is in Lean since #525 and gives, after antiholomorphic Stein tightening of its two binding rows and the 93/100 cubic radius, the proved lower bound K_G^ℂ > 1.402 (`main_bounds`). The games of degree 5 and higher ([`../higher-degree/STATUS.md`](../higher-degree/STATUS.md)): the open steps
+certificate, with a margin of 5.6·10⁻⁵ to 5000/7009, is in Lean since #525 and gives, after antiholomorphic Stein tightening of its two binding rows and the sharp cubic radius √π/2 (3.7), part of the proof of the lower bound of `main_bounds` (K_G^ℂ > 1.4020514547). The games of degree 5 and higher ([`../higher-degree/STATUS.md`](../higher-degree/STATUS.md)): the open steps
 are listed in section 5 of that ledger; the one that uses rows of this ledger (6.3.23 to 6.3.39 and 11.31a) is a
 content lemma on a band of energies, on the rows t ∈ [0.80, 0.855], open in both directions (4.28 there).
