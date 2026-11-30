@@ -1,0 +1,33 @@
+  [Sturm Collar 1/6] s in [1/2000, 1/1200] -> bound <= 0.7978844810 < sqrt(2/pi)
+  [Sturm Collar 2/6] s in [1/1200, 1/700] -> bound <= 0.7978828820 < sqrt(2/pi)
+  [Sturm Collar 3/6] s in [1/700, 1/350] -> bound <= 0.7978831730 < sqrt(2/pi)
+  [Sturm Collar 4/6] s in [1/350, 1/150] -> bound <= 0.7978781480 < sqrt(2/pi)
+  [Sturm Collar 5/6] s in [1/150, 1/50] -> bound <= 0.7978617730 < sqrt(2/pi)
+  [Sturm Collar 6/6] s in [1/50, 1/20] -> bound <= 0.7978127600 < sqrt(2/pi)
+STURM VERIFICATION PASSED: max collar bound = 0.7978844810 <= 1595769/2000000 < sqrt(2/pi) = 0.7978845609...
+  [Bernstein + 8-var Collar 1/6] s in [1/2000, 1/1200] -> OK (537 leaves, max_depth=2)
+  [Bernstein + 8-var Collar 2/6] s in [1/1200, 1/700] -> OK (532 leaves, max_depth=3)
+  [Bernstein + 8-var Collar 3/6] s in [1/700, 1/350] -> OK (534 leaves, max_depth=2)
+  [Bernstein + 8-var Collar 4/6] s in [1/350, 1/150] -> OK (523 leaves, max_depth=2)
+  [Bernstein + 8-var Collar 5/6] s in [1/150, 1/50] -> OK (518 leaves, max_depth=3)
+  [Bernstein + 8-var Collar 6/6] s in [1/50, 1/20] -> OK (540 leaves, max_depth=5)
+BERNSTEIN + 8-VAR SYMBOLIC VERIFICATION PASSED (3184 total leaves, max_depth=5).
+[1/5] Static AST audit (zero floats, zero asserts across all 3 stdlib verifiers): PASS
+[2/5] Symbolic Gaussian Wick & Br_1 polynomial identities across 4 V_3 tensors: PASS
+[3/5] Two-method enclosures of pi, sqrt(2/pi), sqrt(17/25), He_3/sqrt(6), and F_N coverage: PASS
+[4/5] Full (0, 90] sharp V_3 & (0, 42] sharp H_{2,1} 3-regime zero-float audit: PASS (overlap [1/2000, 1/1475], max bound on [1/2000, 90] = 1595769/2000000 < sqrt(2/pi))
+[5/5] Adversarial negative controls (7/7 rejected by BOTH Sturm and Bernstein+8var): PASS
+
+ALL SHARP d=3 CLOSURE CHECKS & NEGATIVE CONTROLS PASSED (ZERO FLOATS, ZERO ASSERTS).
+[1/4] Universal 3-point constant sqrt(2^(4/3)/3) in [0.9164864246, 0.9164864246] < 11/12: PASS
+      d= 4 at u=469/500: E|F|/||F||_2 <= 0.9071524710 <= 567/625 < sqrt(2^(4/3)/3)
+      d= 5 at u=951/1000: E|F|/||F||_2 <= 0.9092349908 <= 9093/10000 < sqrt(2^(4/3)/3)
+      d= 6 at u=24/25: E|F|/||F||_2 <= 0.9105553658 <= 4553/5000 < sqrt(2^(4/3)/3)
+      d= 7 at u=483/500: E|F|/||F||_2 <= 0.9114703482 <= 1823/2000 < sqrt(2^(4/3)/3)
+      d= 8 at u=97/100: E|F|/||F||_2 <= 0.9121396248 <= 4561/5000 < sqrt(2^(4/3)/3)
+      d=10 at u=122/125: E|F|/||F||_2 <= 0.9130622307 <= 9131/10000 < sqrt(2^(4/3)/3)
+[2/4] Strict finite-degree rational Mehler bounds for d = 4..10: PASS
+[3/4] All-degree near-Gaussian threshold s(F) <= 1/75 < 0.0134744895 => E|F| <= sqrt(17/25)||F||_2: PASS
+[4/4] Multi-point plane-wave barrier 2*sqrt(2)/pi in [0.9003163161, 0.9003163161] > 9/10 > sqrt(17/25): PASS
+
+ALL ALL-DEGREE ZERO-FLOAT CHECKS PASSED.

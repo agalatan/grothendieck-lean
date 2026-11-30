@@ -256,6 +256,14 @@ import Grothe
 #print axioms Grothe.Statement.firstChaosEndpoint_le_of_tailNodeCaps
 #print axioms Grothe.Statement.first_chaos_endpoint
 #print axioms Grothe.Statement.main_bounds
+#print axioms Grothe.ThirdChaos.Statement.complex_wick21_l1_le_sqrt_pi_div_two
+#print axioms Grothe.ThirdChaos.Statement.complex_wick21_l1_lt_sqrt_pi_div_two
+#print axioms Grothe.ThirdChaos.Statement.real_third_chaos_l1_le_nearGauss_slope
+#print axioms Grothe.ThirdChaos.Statement.real_third_chaos_l1_le_sqrt17_div_5
+#print axioms Grothe.ThirdChaos.Statement.real_third_chaos_l1_le_sqrt_two_div_pi
+#print axioms Grothe.ThirdChaos.Statement.real_third_chaos_l1_lt_sqrt_two_div_pi
+#print axioms Grothe.ThirdChaos.Statement.wickCubic_l1_le_sqrt_two_div_pi
+#print axioms Grothe.ThirdChaos.Statement.wickCubic_l1_lt_sqrt_two_div_pi
 #print axioms Grothe.Upper.Bivariate.budgets_ok
 #print axioms Grothe.Upper.Bivariate.cayley_tcell_rows2_ok
 #print axioms Grothe.Upper.Bivariate.cayley_tcell_rows_ok

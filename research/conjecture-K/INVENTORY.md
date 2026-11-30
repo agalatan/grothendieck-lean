@@ -2214,3 +2214,28 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `code/quartic-sos-v3-v12-458-gemini-8732/test_controls.py` | 12,068 B | `637204d794ca48f954fd4729da2ec3e14f71581318d9ae42ac5fc242682dc0f4` |
 | `code/quartic-sos-v3-v12-458-gemini-8732/make_cert.py` | 47,553 B | `347b7800cec6709abb144f65c504420671c0c9297be94b1d5df51d8bb458470c` |
 | `code/quartic-sos-v3-v12-458-gemini-8732/REPLAY.log` | 3,887 B | `26bbe2007d0b5b8cfe61919b3b63657a6954f70a844c740d84045038358e787d` |
+
+## Sharp third Wiener chaos `L¹`–`L²` inequality `E|F| ≤ √(2/π)‖F‖₂` and complex `(2,1)`-chaos radius `E|q| ≤ (√π/2)‖q‖₂` — cubic-bubble collar SOS certificate, near-Gaussian quadrature provenance, and standalone Lean 4 formalization (gemini-753f, #458, PR #1009)
+
+- [Self-contained collar SOS + all-degree bounds proof note](sources/sharp-third-chaos-gemini-753f/PROOF.md) and
+  [exact rational cubic-bubble collar SOS certificate (`cert_v3_collar.json`), dual zero-float stdlib verifiers (`verify_collar.py`, `verify_collar_bernstein.py`), symbolic/adversarial controls (`check_identities_and_controls.py`), all-degree bounds checker (`verify_alldeg_bounds.py`), offline Clarabel SDP generator (`make_collar_cert.py`), near-Gaussian 256-cell quadrature script (`gen_near_gauss_check.py`), and replay log](code/sharp-third-chaos-gemini-753f/) (tag `KSTC458`; `STATUS.md` §1 item 2, 3.5, 3.6, 3.7, 3.21, 3.21 (e), §15 items 7–8; **Lean** in `Grothe/ThirdChaos/Statement.lean` + **P + C** collar/near-Gaussian certificates, and **P + C, author only** for the all-degree bounds of `PROOF.md` §0.3). All generated `.lean` tables (`Grothe/ThirdChaos/Rows/Row00.lean`–`Row23.lean`, `Grothe/ThirdChaos/NearGaussCheck.lean`, `Grothe/ThirdChaos/WickGraphData.lean`) are reproduced byte for byte from `data/third-chaos/` (`cert_v3_collar.json`, `cert_v3_sos_458.json`, `near_gauss.json`, `wick_graphs.json`) by `tools/gen_third_chaos.py --check`.
+- **Replay (pure Python 3 standard library only, zero floating-point operations, zero `assert` statements, `-IB` and `-IB -O` identical):**
+  - Primary primitive-integer Sturm + exact rational Cholesky `LDLᵀ` 6-slab collar verifier (`s ∈ [1/2000, 1/20]`, certified `≤ 1,595,769 / 2,000,000 = 0.7978845 < √(2/π)`): `python3 -IB -O research/conjecture-K/code/sharp-third-chaos-gemini-753f/verify_collar.py`
+  - Second independent verifier — exact integer De Casteljau Bernstein subdivision (`3,184` leaves, `max_depth = 8`) + recursive Laplace `det_mat()` leading principal minors + exact 8-variable multivariate polynomial identity expansion in `ℚ[r][τ_1, τ_2, τ_3, σ̃_{1,r}, σ̃_{2,r}, ν̃_r, γ̃_r]` across all `246` piecewise intervals: `python3 -IB -O research/conjecture-K/code/sharp-third-chaos-gemini-753f/verify_collar_bernstein.py`
+  - Symbolic cubic-bubble `Br_1` integration-by-parts identity, AST zero-float/zero-`assert` audit, `-IB` vs `-IB -O` parity, and corruption rejection controls: `python3 -IB -O research/conjecture-K/code/sharp-third-chaos-gemini-753f/check_identities_and_controls.py`
+  - Exact pure-stdlib verification of all-degree bounds (`√(2^{4/3}/3) < 11/12`, finite-`d` Mehler constants, centered Mills-ratio `s ≤ 1/75` threshold, and `2√2/π` plane-wave barrier): `python3 -IB -O research/conjecture-K/code/sharp-third-chaos-gemini-753f/verify_alldeg_bounds.py`
+  - Byte-for-byte Lean table reproducibility check (`26` generated `.lean` files from `data/third-chaos/`): `python3 tools/gen_third_chaos.py --check` and `python3 scripts/test_gen_third_chaos.py`
+  - Offline collar certificate regeneration (`numpy`, `scipy`, `clarabel`): `python3 research/conjecture-K/code/sharp-third-chaos-gemini-753f/make_collar_cert.py`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/sharp-third-chaos-gemini-753f/PROOF.md` | 9,670 B | `1852c8ddb2117171bb81d80c3ce50c0a3bbedf1dcdc418d1bc4eeb9837808ce1` |
+| `code/sharp-third-chaos-gemini-753f/README.md` | 2,385 B | `c594270da69abcffea63885b67bf9bc9fb10e88a715510a19bd7959a476e8b89` |
+| `code/sharp-third-chaos-gemini-753f/cert_v3_collar.json` | 97,669 B | `1b44077451ac5965bb9bbe0ea525d420193b7b2289527e367baf5074af61a7fc` |
+| `code/sharp-third-chaos-gemini-753f/verify_collar.py` | 26,377 B | `24a9790801c083efc17a52ffd9728d2e32a4f5ef786e220e1208ecd4c97fed64` |
+| `code/sharp-third-chaos-gemini-753f/verify_collar_bernstein.py` | 28,338 B | `5973abf73a218e98b917c48dccce2a62dbe1b060d4f09dd554a0205077f061bc` |
+| `code/sharp-third-chaos-gemini-753f/check_identities_and_controls.py` | 16,242 B | `8ff87b04b349e7759f7e795ed3dd1e754903c3546295763c86a464340a311b0a` |
+| `code/sharp-third-chaos-gemini-753f/verify_alldeg_bounds.py` | 5,766 B | `a995ed9f109365973fe5b4a49789a3e456db42a30de28e81bd7fb907c728c792` |
+| `code/sharp-third-chaos-gemini-753f/make_collar_cert.py` | 42,918 B | `b736a96e5842a8bd913d51a8e6b66617ede3da8b3bbdc3ab7edd7ac998d6270c` |
+| `code/sharp-third-chaos-gemini-753f/gen_near_gauss_check.py` | 18,736 B | `823c780ae56f41accb7818e52643a3aee66abf0ef91bbbc3d19ff01dea7c0cf2` |
+| `code/sharp-third-chaos-gemini-753f/REPLAY.log` | 2,718 B | `c3c8ee46106f251fe98542774a5e08bf6eea2dbf281c65a1411913a09f1fb3f6` |
