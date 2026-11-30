@@ -177,8 +177,6 @@ theorem scale_le_of_checked {l : ℚ} {t τ : ℝ} {band : SparseStein.ScaleBand
     apply (sq_le_sq₀ (mul_nonneg hd.le hτ) hs).mp
     simpa only [mul_pow, mul_comm] using hh
 
-def splitAmplitude : ℚ := 886151109950/10^12
-
 def riceBand (l : ℚ) : SparseStein.ScaleBand :=
   if 8559/10240 ≤ l ∧ l < 2151/2560 then
     (SparseStein.ScaleBand.restricted.find? (fun band ↦ decide (ScaleChecked l band))).getD .whole
@@ -388,19 +386,5 @@ theorem rice_mixed_profile_below_at (cut a b c budget : ℚ) (ha : 0 < a)
     field_simp
   rw [he] at hv'
   linarith
-
-/-- The physical budget below the switch; every remaining segment is priced with its
-own admissible scale. The upper closed half is handled by the visible cubic projection. -/
-def riceMixedCheck (a b c budget : ℚ) : Bool :=
-  riceMixedCheckAt splitAmplitude a b c budget
-
-theorem rice_mixed_profile_below (a b c budget : ℚ) (ha : 0 < a)
-    (check : riceMixedCheck a b c budget = true) {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10) (ht : t < splitAmplitude)
-    (hred : CircularSharedReduction rowData V t Qh v)
-    (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
-    (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) → CentralDeductions V t Qh v (riceBand l)) :
-    (a : ℝ)*V+(b : ℝ)*t^2+(c : ℝ) ≤ (budget : ℝ) :=
-  rice_mixed_profile_below_at splitAmplitude a b c budget ha check hv ht₀ ht₁ ht hred hrows hcentral
 
 end Grothe.Lower.SparseEnvelope

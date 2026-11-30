@@ -147,15 +147,16 @@ For $u_\ell=z_\ell/\|z\|$, the real vector payoff of $T$ is at least $1-2/(n+1)$
 On unimodular scalar functions the absolute payoff is at most $B=713240585153/10^{12}$.
 The finite-partition transfer gives $\KG\ge1/B=1000000000000/713240585153$.
 The lower half of \lean{main\_bounds} rounds this exact value strictly down.
-The two central rows use the same circular cubic, fourth excess and residual scale.
-Dilating eleven plain Stein polynomials to four target scales gives fourteen new
-bounds on their expectations. Within each of nineteen common shape intervals, Lean
-checks the forty-three mixture weights on the closed intersections of the scale chords, globally and up to scale $21/100$.
-The Gaussian shift bound on the remote fibre energy supplies 55 additional prices on thirteen restricted scales.
-The Schur complement has curvature $-g''/2\ge2019911/10^{10}$, giving a quadratic saving at
-intermediate weights. A second pair combines two quadratic majorants with its shared Gaussian gate.
-On the portion of cell 34 below $t=0.886151109950$, the ordinary rows 13 and 14 interpolate.
-At and above the switch, a signed visible-cubic bound controls the same payoff. The combined estimates cover all 38 original amplitude intervals.
+Below $t=2133/2560$, the envelope covers the first 26 amplitude intervals (42 segments) using mass tangents, tightened scalar rows,
+the quadratic pair $(\text{row }06,\text{row }07)$ with its shared Gaussian gate, and the coupled pair $(\text{row }08,\text{row }09)$
+(eleven dilated Stein polynomials across nineteen common shape intervals, forty-three mixture weights, thirteen Gaussian Rice cutoffs,
+and Schur curvature $-g''/2\ge2019911/10^{10}$).
+On $[2133/2560, 8862269255/10^{10}]$ (which covers $[\,2133/2560,\sqrt\pi/2\,]$, since $t\le\sqrt\pi/2$ on every unimodular pair),
+the envelope couples $(\text{row }07,\text{row }09)$ across 44 segments on $[2133/2560, 27/32]$ and $(\text{row }09,\text{row }13)$
+across 45 segments on $[27/32, 8862269255/10^{10}]$: 250 ordinary Stein witnesses (1,052 dilated plans) and the antiholomorphic Stein
+knots of row $0.845$ build expectation hulls on the nineteen fourth-excess intervals, outward integer grid bounds price all stop bands,
+concave two-row Schur gate interpolation prices intermediate mixtures, and affine Gaussian Rice bounds on $\tau^2$ supply both the
+residual-scale cutoffs and quadratic Rice energy gains.
 
 The scalar cap is the hard part. For unimodular $f,g$ write $h=\tfrac12(f+g)$, $k=\tfrac12(f-g)$ and $t=\|P_{1,0}h\|$.
 The tail acts pointwise, $\Re\langle f,g\rangle=1-2\|k\|^2$, so in the \emph{hat units} $\hat\epsilon=(e+\nu)/(1-\nu)=25/31$
@@ -195,11 +196,12 @@ has four layers.
  $(\ell,\beta,C)=(\lambda m,0,\lambda+S+\lambda m^2)$ are rows. At each witness scale $\tau$, the majorant bounds the sum of the separate spectral cut and
  the potential. Lean checks this on the quadratic and affine branches of $\varphi_c(\tau v/\delta)$ in $v=\sqrt U$, with $\delta=3/4$. Convexity gives the bounds
  between witness scales. The kernel checks these polynomial inequalities and the cover of $0\le x\le31/4$.
- The amplitude cover has 38 base intervals and 57 segments. Sixteen segments in cells 20--26 use new endpoint shares. Within a segment the row mixture is
- a clipped affine function of $t$. The discount is bounded below by the chord between its
- endpoint weights. Subtracting it leaves a quadratic in the segment parameter, whose
- maximum is checked at the endpoints and at an interior vertex when one is present.
- The other intervals use the tightened scalar rows or a mass tangent.
+ Below $t=2133/2560$ the amplitude cover uses 42 segments across the first 26 base intervals (tightened scalar rows, mass tangents,
+ the outer pair $(\text{row }06,\text{row }07)$, and 14 segments on $(\text{row }08,\text{row }09)$), and on $[2133/2560, 8862269255/10^{10}]$
+ it uses 89 coupled segments (44 on $(\text{row }07,\text{row }09)$ and 45 on $(\text{row }09,\text{row }13)$). Within each coupled segment
+ the row mixture is affine in $t$; by concavity of the two-row Schur complement, the combined row-and-gate discount is bounded below by the
+ chord between its endpoint weights (minus an affine Gaussian Rice energy term when active). Subtracting it leaves a quadratic in the segment
+ parameter, whose maximum is checked at the endpoints and at an interior vertex when one is present.
 \item \textbf{The node caps.} The rows use each potential only through upper bounds at the nodes of its table,
  $\Psi_r(s_i)-10^{-11}\le c_i$ (\lean{TailNodeCaps}). Lean proves them. By convexity it suffices to treat the vertex
  nodes; $238$ of the $2{,}012$ table entries are chord nodes. At a vertex node a pointwise majorant of the pair potential
