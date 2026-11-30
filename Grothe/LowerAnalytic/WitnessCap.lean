@@ -562,13 +562,13 @@ theorem normQk_le_rho {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n + n)))
   norm_starProjection_H21_le_rho n (norm_kOf_le n hf hg)
 
 /-- **Certified first-moment upper bound on `H₂,₁`**: `E|ψ| ≤ 93/100` for every unit `ψ ∈ H₂,₁`
-(from the antiholomorphic Stein calculus and kernel-verified 23-row certificate
-`first_moment_le_93`). -/
+(from the sharp radius `E|ψ| < √π / 2 < 93/100` of `first_moment_le_sqrt_pi_div_two_unit`,
+`ThirdChaosBridge.lean`). -/
 theorem integral_norm_le_93_of_mem_H21 {ψ : L2G n} (hψ : ψ ∈ H21 n)
     (h1 : ‖ψ‖ = 1) : ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ 93 / 100 := by
   obtain ⟨c, rfl⟩ := exists_wick_repr n hψ
-  have h93 := first_moment_le_93 _ _ (chaos3_reP n c) (integral_reP_sq_eq_half n c h1)
-    (circular_reP_imP n c)
+  have h93 := (first_moment_le_sqrt_pi_div_two_unit _ _ (chaos3_reP n c)
+    (integral_reP_sq_eq_half n c h1) (circular_reP_imP n c)).trans sqrt_pi_div_two_lt_93.le
   refine le_trans (le_of_eq ?_) h93
   refine integral_congr_ae ((repr_ae n c).mono fun x hx ↦ ?_)
   simp only at hx ⊢
