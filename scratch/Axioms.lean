@@ -101,6 +101,15 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.Circular.specV4_eq
 #print axioms Grothe.LowerAnalytic.Circular.tensorFacts
 #print axioms Grothe.LowerAnalytic.CircularCellNodeBounds.chord
+#print axioms Grothe.LowerAnalytic.CoupledRows.coupled_bound_above
+#print axioms Grothe.LowerAnalytic.CoupledRows.coupled_profile_above
+#print axioms Grothe.LowerAnalytic.CoupledRows.pairGainGen_concave
+#print axioms Grothe.LowerAnalytic.CoupledRows.prices0709_hold
+#print axioms Grothe.LowerAnalytic.CoupledRows.prices0913_hold
+#print axioms Grothe.LowerAnalytic.CoupledRows.row07_slabCovers
+#print axioms Grothe.LowerAnalytic.CoupledRows.row09_slabCovers
+#print axioms Grothe.LowerAnalytic.CoupledRows.row13_slabCovers
+#print axioms Grothe.LowerAnalytic.CoupledRows.t_lt_muHi_of_physicalScale
 #print axioms Grothe.LowerAnalytic.CoupledStein.Grid.worst_le
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.payoff_split
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.phase_budget

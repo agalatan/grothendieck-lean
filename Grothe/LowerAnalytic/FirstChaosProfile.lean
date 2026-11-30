@@ -1,6 +1,7 @@
 import Grothe.Lower.Cert.FirstChaos
 import Grothe.LowerAnalytic.SparseSteinBound
 import Grothe.LowerAnalytic.CubicVisibleTangent
+import Grothe.LowerAnalytic.CoupledRows.Envelope
 import Mathlib.Analysis.Real.Pi.Bounds
 
 set_option warningAsError true
@@ -17,11 +18,12 @@ namespace Grothe.LowerAnalytic.FirstChaosProfile
 
 open Grothe.Lower
 
-private abbrev a : ℚ := 390580750085589/400000000000000
-private abbrev b : ℚ := 9856587/200000000000
-private abbrev c : ℚ := 9399536740411/400000000000000
+private abbrev a : ℚ := 19522291509/20000000000
+private abbrev b : ℚ := 3947/10000000
+private abbrev c : ℚ := 469814491/20000000000
 
-private theorem lowCheck : SparseEnvelope.riceMixedCheck a b c FirstChaos.cap = true := by
+private theorem lowCheck :
+    SparseEnvelope.riceMixedCheckAt CoupledRows.cutLow a b c FirstChaos.cap = true := by
   decide +kernel
 
 /-- Convex mixing with the first-chaos projector scales the original cubic and tail coefficients. -/
@@ -92,16 +94,13 @@ theorem phase_budget (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2 
   have hold : CircularSharedReduction rowData _ _ _ _ := hred.weaken fun _ h ↦ h.1
   have bound : (a:ℝ)*VhatOf (m+1) (191/250) (47/2000) f g+
       (b:ℝ)*(tOf (m+1) f g)^2+(c:ℝ) ≤ (FirstChaos.cap:ℝ) := by
-    by_cases ht : tOf (m+1) f g < (SparseEnvelope.splitAmplitude:ℝ)
-    · exact SparseEnvelope.rice_mixed_profile_below a b c FirstChaos.cap (by decide +kernel)
-        lowCheck hv (norm_nonneg _) (tOf_le (m+1) hf hg) ht hold (tight_scalar_rows _ _ _ v hm hold)
+    by_cases ht : tOf (m+1) f g < (CoupledRows.cutLow : ℝ)
+    · exact SparseEnvelope.rice_mixed_profile_below_at CoupledRows.cutLow a b c FirstChaos.cap
+        (by decide +kernel) lowCheck hv (norm_nonneg _) (tOf_le (m+1) hf hg) ht hold
+        (tight_scalar_rows _ _ _ v hm hold)
         (fun l hl hc ↦ SparseStein.actual_deductions_band (SparseEnvelope.riceBand l) hred
           (fun _ h0 h93 hp ↦ SparseEnvelope.scale_le_of_checked hc hl h0 h93 hp))
-    · apply High.high_bound (ht := le_of_not_gt ht) _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      have hi := VhatOf_le_visible_cubic_profile (n := m+1) (e := 191/250) (ν := 47/2000)
-        (by omega) hf hg (by norm_num [nuHat]) (by norm_num [nuHat,epsHat])
-      norm_num [High.price,High.epsilon,epsHat,nuHat] at hi ⊢
-      exact hi
+    · exact CoupledRows.coupled_bound_above hv (le_of_not_gt ht) hred
   dsimp only
   rw [payoff_split,VOf_eq_hat (m+1) _ (by norm_num) hf hg]
   norm_num [a,b,c,FirstChaos.weight] at bound ⊢

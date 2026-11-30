@@ -30,11 +30,11 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4020271923\;<\;\KG\;\le\;1.4044933607$\\[6pt]
+\Large $1.4020514547\;<\;\KG\;\le\;1.4044933607$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact first-chaos-retuned lower endpoint is rounded down to $14020271923/10000000000$.
+The exact first-chaos-retuned lower endpoint is rounded down to $14020514547/10000000000$.
 The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044933607/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
@@ -53,7 +53,7 @@ The comparison of the infimum with the reciprocal phase integral is proved in th
 \begin{abstract}
 Grothendieck's inequality bounds how much a semidefinite (vector) relaxation of a bilinear optimisation problem can exceed the
 true optimum. The best constant in the complex case, $\KG$, has been known since 1987 to lie roughly in $[1.338,1.405]$; its
-first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0024662082$, and verify
+first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0024419060$, and verify
 the arguments in Lean. This note explains the problem, the two constructions, exactly what the computer checks, the new inequalities and
 obstructions found along the way, and why the remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear (cubic and
 higher) structure of bounded functions of Gaussian vectors.
@@ -94,7 +94,7 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020271923}$ & $\mathbf{1.4044933607}$\\\bottomrule
+Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020514547}$ & $\mathbf{1.4044933607}$\\\bottomrule
 \end{tabular}
 \end{center}
 The upper bound is $14044933607/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
@@ -142,10 +142,10 @@ Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$ re
 \[
  T=(1-w)T_0+wP_1,\quad T_0=P_1-eP_3+\nu(I-P_1-P_3),
 \]
-where $(e,\nu)=(191/250,47/2000)$ and $w=9856587/200000000000$.
+where $(e,\nu)=(191/250,47/2000)$ and $w=3947/10000000$.
 For $u_\ell=z_\ell/\|z\|$, the real vector payoff of $T$ is at least $1-2/(n+1)$ and tends to one.
-On unimodular scalar functions the absolute payoff is at most $B=713252927947/10^{12}$.
-The finite-partition transfer gives $\KG\ge1/B=1000000000000/713252927947$.
+On unimodular scalar functions the absolute payoff is at most $B=713240585153/10^{12}$.
+The finite-partition transfer gives $\KG\ge1/B=1000000000000/713240585153$.
 The lower half of \lean{main\_bounds} rounds this exact value strictly down.
 The two central rows use the same circular cubic, fourth excess and residual scale.
 Dilating eleven plain Stein polynomials to four target scales gives fourteen new
@@ -214,7 +214,7 @@ On each closed segment, it maximizes the weighted sum of the row quadratic and t
 The cubic first-moment inequality bounds the residual scale $\tau$ by $93/100$.
 Rows $0.835$ and $0.845$ share that scale, their fourth excess and the Gaussian gate.
 The certified node caps \lean{tailNodeCaps\_cert} and the mixed transfer give
-$1000000000000/713252927947\le\KG$ independently of Conjecture~K.
+$1000000000000/713240585153\le\KG$ independently of Conjecture~K.
 
 \subsection{The primal/dual viewpoint}
 For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel

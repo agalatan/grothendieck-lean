@@ -359,25 +359,27 @@ private theorem riceChain :
       s.leftWeight ≤ 1 ∧ 0 ≤ s.rightWeight ∧ s.rightWeight ≤ 1)) = true := by
   decide +kernel
 
-/-- The physical budget below the switch; every remaining segment is priced with its
-own admissible scale. The upper closed half is handled by the visible cubic projection. -/
-def riceMixedCheck (a b c budget : ℚ) : Bool :=
-  riceCells.all (fun s ↦ decide (splitAmplitude ≤ s.base.lo) || valid riceBand (b/a) ((budget-c)/a) s)
+/-- The physical budget below an arbitrary rational switch `cut`; every segment below `cut` is
+priced with its own admissible scale. -/
+def riceMixedCheckAt (cut a b c budget : ℚ) : Bool :=
+  riceCells.all (fun s ↦ decide (cut ≤ s.base.lo) || valid riceBand (b / a) ((budget - c) / a) s)
 
-theorem rice_mixed_profile_below (a b c budget : ℚ) (ha : 0 < a)
-    (check : riceMixedCheck a b c budget = true) {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10) (ht : t < splitAmplitude)
+theorem rice_mixed_profile_below_at (cut a b c budget : ℚ) (ha : 0 < a)
+    (check : riceMixedCheckAt cut a b c budget = true)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10) (ht : t < cut)
     (hred : CircularSharedReduction rowData V t Qh v)
     (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
-    (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) → CentralDeductions V t Qh v (riceBand l)) :
+    (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) →
+      CentralDeductions V t Qh v (riceBand l)) :
     (a : ℝ)*V+(b : ℝ)*t^2+(c : ℝ) ≤ (budget : ℝ) := by
   obtain ⟨s, hs, hlo, bound⟩ :=
     profile_chain riceCells riceChain.1 riceChain.2 riceBand hv ht₀ ht₁ hred hrows hcentral
-  have hl : ¬ splitAmplitude ≤ s.base.lo := by
+  have hl : ¬ cut ≤ s.base.lo := by
     intro h
     exact ht.not_ge (((Rat.cast_le (K := ℝ)).2 h).trans hlo)
   have hc := List.all_eq_true.mp check s hs
-  simp only [hl,decide_false,Bool.false_or] at hc
+  simp only [hl, decide_false, Bool.false_or] at hc
   have h := bound _ _ hc
   push_cast at h
   have ha' : (0 : ℝ) < a := Rat.cast_pos.mpr ha
@@ -386,5 +388,19 @@ theorem rice_mixed_profile_below (a b c budget : ℚ) (ha : 0 < a)
     field_simp
   rw [he] at hv'
   linarith
+
+/-- The physical budget below the switch; every remaining segment is priced with its
+own admissible scale. The upper closed half is handled by the visible cubic projection. -/
+def riceMixedCheck (a b c budget : ℚ) : Bool :=
+  riceMixedCheckAt splitAmplitude a b c budget
+
+theorem rice_mixed_profile_below (a b c budget : ℚ) (ha : 0 < a)
+    (check : riceMixedCheck a b c budget = true) {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10) (ht : t < splitAmplitude)
+    (hred : CircularSharedReduction rowData V t Qh v)
+    (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
+    (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) → CentralDeductions V t Qh v (riceBand l)) :
+    (a : ℝ)*V+(b : ℝ)*t^2+(c : ℝ) ≤ (budget : ℝ) :=
+  rice_mixed_profile_below_at splitAmplitude a b c budget ha check hv ht₀ ht₁ ht hred hrows hcentral
 
 end Grothe.Lower.SparseEnvelope
