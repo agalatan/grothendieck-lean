@@ -203,6 +203,7 @@ import Grothe.LowerAnalytic.AntiSteinRowCheck
 import Grothe.LowerAnalytic.AntiSteinRowSound
 import Grothe.LowerAnalytic.Bernstein2
 import Grothe.LowerAnalytic.Bridge
+import Grothe.LowerAnalytic.BufferedCubicRadius
 import Grothe.LowerAnalytic.CapCheckNuMat
 import Grothe.LowerAnalytic.CapCheckNuSound
 import Grothe.LowerAnalytic.CapCheckSound
@@ -3430,6 +3431,7 @@ import Grothe.LowerAnalytic.CoupledSteinData
 import Grothe.LowerAnalytic.CoupledSteinGrid
 import Grothe.LowerAnalytic.CoupledSteinWeights
 import Grothe.LowerAnalytic.Covariance
+import Grothe.LowerAnalytic.Degree5SmallT
 import Grothe.LowerAnalytic.Fibre
 import Grothe.LowerAnalytic.FibreHermite
 import Grothe.LowerAnalytic.FibreIntegral

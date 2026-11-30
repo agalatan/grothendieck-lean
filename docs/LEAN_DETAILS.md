@@ -78,7 +78,20 @@ circular cubic by the sharp $\mathbb{E}|q| < (\sqrt\pi/2)\|q\|_2$ (`first_moment
 the standalone [`Grothe/Chaos/Third/`](../Grothe/Chaos/Third/) from the sharp real inequality
 $\mathbb{E}|F| \le \sqrt{2/\pi}\,\|F\|_2$ on the real third chaos and averaging over the phase of $q$.
 [`ThirdChaosBridge.lean`](../Grothe/LowerAnalytic/ThirdChaosBridge.lean) transfers it to the definitions of
-`Grothe.LowerAnalytic` (they agree by `rfl`). The rows below are still certified for the radius $93/100$ and the constant
+`Grothe.LowerAnalytic` (they agree by `rfl`). [`BufferedCubicRadius.lean`](../Grothe/LowerAnalytic/BufferedCubicRadius.lean)
+lifts this sharp bound to the Hilbert-space submodule $H_{2,1}$ (`integral_norm_H21_lt_sqrt_pi_div_two`,
+`norm_starProjection_H21_lt_sqrt_pi_div_two`, `norm_QkOf_le_sqrt_pi_div_two`), proves all-buffer complex PVD
+$\mathbb{E}_{x, z}|\psi(x) + \sigma z| \le (\sqrt\pi/2)\sqrt{\|\psi\|_2^2 + \sigma^2}$ for all $\sigma \in \mathbb{R}$
+(`Circular.buffered_first_moment_le_sqrt_pi_div_two`, `buffered_norm_H21_le_sqrt_pi_div_two`) via $N$-block diagonal
+$(2, 1)$ Wick cubic lifting and a 3rd-order smoothed Lindeberg swap, and deduces the exact all-amplitude remote cubic
+energy cap $\|p_{\mathrm{res}}\|_2^2 + t^2 \le \pi/4$ (`pres_sq_add_tOf_sq_le_pi_div_four`) in the aligned frame.
+[`Degree5SmallT.lean`](../Grothe/LowerAnalytic/Degree5SmallT.lean) defines the degree-5 witness
+$P_{1,0} - e P_{2,1} + \eta P_{K_5}$ (`witness5`, `V5Of_eq`), proves the elementary shifted-Gaussian first-moment bound
+$\mathbb{E}|z + w| \ge \sqrt\pi/2 + |w|^2/(2\sqrt\pi)$ for $|w|^2 \le \pi$ (`shifted_gaussC_norm_ge`) and clipped-payoff
+majorization (`clipped_payoff_le_buffered_gaussC`), and combines them with `buffered_norm_H21_real_le_sqrt_pi_div_two`
+to prove the Gaussian-buffer small-$t$ bound $V_5 \le (1 - \eta)t^2 + e(\pi/4) + \eta^2/(\pi e)$
+(`V5Of_le_gaussian_buffer`) together with rational cutoffs (`V5Of_gC_lt`, `V5Of_g80_lt`–`V5Of_gA_lt`).
+The node-cap rows below are still certified for the radius $93/100$ and the constant
 $\rho = 0.973612157$, which $\sqrt\pi/2 = 0.8862$ undercuts (`sqrt_pi_div_two_lt_93`).
 `Grothe/LowerAnalytic/AntiStein.lean` proves the two
 radial antiholomorphic Stein identities (`antiStein_I`, `antiStein_II`), the Cauchy–Schwarz cone inequality
