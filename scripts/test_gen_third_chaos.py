@@ -27,7 +27,7 @@ class TestGenThirdChaos(unittest.TestCase):
             self.assertEqual(GEN.run(troot, check=True), 0)
 
             # Corrupting a generated file makes --check fail
-            row0 = troot / "Grothe" / "ThirdChaos" / "Rows" / "Row00.lean"
+            row0 = troot / "Grothe" / "Chaos" / "Third" / "Rows" / "Row00.lean"
             row0.write_text(row0.read_text(encoding="utf-8") + "\n-- drift\n", encoding="utf-8")
             self.assertEqual(GEN.run(troot, check=True), 1)
 
@@ -36,7 +36,7 @@ class TestGenThirdChaos(unittest.TestCase):
             self.assertEqual(GEN.run(troot, check=True), 0)
 
             # Extra unexpected row file makes --check fail
-            extra = troot / "Grothe" / "ThirdChaos" / "Rows" / "Row99.lean"
+            extra = troot / "Grothe" / "Chaos" / "Third" / "Rows" / "Row99.lean"
             extra.write_text("-- extra\n", encoding="utf-8")
             self.assertEqual(GEN.run(troot, check=True), 1)
             self.assertEqual(GEN.run(troot, check=False), 0)

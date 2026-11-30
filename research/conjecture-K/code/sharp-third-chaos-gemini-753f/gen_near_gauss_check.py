@@ -126,7 +126,7 @@ for idx, val in enumerate(w_ub):
 if cur.strip():
     w_lines.append(cur.rstrip())
 
-lean_src = """import Grothe.ThirdChaos.SOSCheck
+lean_src = """import Grothe.Chaos.Third.SOSCheck
 
 /-!
 # Computable pure-integer checker for the near-Gaussian third-chaos Stein cone
@@ -151,7 +151,7 @@ near-Gaussian expansion on `V₃(ℝᵈ)`:
    `E|F| ≤ √(2 / π) (1 - s / 48)` across `0 < s ≤ 1 / 6920`.
 -/
 
-namespace Grothe.ThirdChaos
+namespace Grothe.Chaos.Third
 
 /-- Mesh count `N = 256` on `[0, 1023/1024]`. -/
 def nearGaussN : ℕ := 256
@@ -423,11 +423,11 @@ def checkChaos3NearGauss : Bool :=
 
 theorem checkChaos3NearGauss_ok : checkChaos3NearGauss = true := by decide +kernel
 
-end Grothe.ThirdChaos
+end Grothe.Chaos.Third
 """
 
 import pathlib
-out_path = str(pathlib.Path(__file__).resolve().parents[4] / "Grothe/ThirdChaos/NearGaussCheck.lean")
+out_path = str(pathlib.Path(__file__).resolve().parents[4] / "Grothe/Chaos/Third/NearGaussCheck.lean")
 open(out_path, "w").write(lean_src)
 bad = [(i + 1, len(l), l) for i, l in enumerate(lean_src.splitlines()) if len(l) > 100]
 assert not bad, bad
