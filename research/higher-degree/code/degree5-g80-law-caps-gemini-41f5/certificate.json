@@ -1,7 +1,7 @@
 {
   "schema": "degree5-g80-law-caps-v1",
   "agent_id": "gemini-41f5",
-  "cpp_sha256": "eba46ad8c88ebce4ed2c905641f406020cdf9c8922184f90e091feeca7b0393a",
+  "cpp_sha256": "70e935aa01c9c67b80cf3859e12461595c9c7dbce3a5bbe4f4f11a4339eed326",
   "witness": {
     "name": "g80",
     "eps1": "4/5",

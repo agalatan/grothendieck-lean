@@ -561,8 +561,7 @@ def verify_sample_plain_box(tag: str, row_ints: list[int], wb: dict, c_cert_star
     beta = F(row_ints[1], 10 ** 6)
     kap = F(1) / EPS1 - (bA * bA + bB * bB) / ETA
     two_b2 = (2 * beta * beta) / EPS1
-    _, ls_sq_hi = sqrt_frac_iv(1 + bA * bA + bB * bB, 128)
-    ls_true_hi = 2 * ls_sq_hi
+    ls_sq_exact = 4 * (1 + bA * bA + bB * bB)
 
     nu0 = dyadic_to_frac(wb["nu0_dy"])
     nu1 = dyadic_to_frac(wb["nu1_dy"])
@@ -574,7 +573,7 @@ def verify_sample_plain_box(tag: str, row_ints: list[int], wb: dict, c_cert_star
     ls_hi = dyadic_to_frac(wb["Ls_hi_dy"])
     ub_c = dyadic_to_frac(wb["ub_C_dy"])
     check(sr in (F(6), F(30)), f"{tag}: unexpected SR={sr}")
-    check(ls_hi >= ls_true_hi - F(1, 10 ** 15), f"{tag}: Ls_hi < 2*sqrt(1+bA^2+bB^2)")
+    check(ls_hi >= 0 and ls_hi * ls_hi >= ls_sq_exact, f"{tag}: Ls_hi < 2*sqrt(1+bA^2+bB^2)")
 
     p0 = tuple(dyadic_to_frac(x) for x in wb["p0_dy"])
     p1 = tuple(dyadic_to_frac(x) for x in wb["p1_dy"])
@@ -585,13 +584,14 @@ def verify_sample_plain_box(tag: str, row_ints: list[int], wb: dict, c_cert_star
         check(a4 + 5 * (sr ** 2) * a6 >= 0, f"{tag} {lbl}: ray 4th-deriv condition failed")
         check(a4 + 15 * (sr ** 2) * a6 >= 0, f"{tag} {lbl}: ray convexity failed")
         check(a2 + 6 * (sr ** 2) * a4 + 15 * (sr ** 4) * a6 >= 0, f"{tag} {lbl}: ray 2nd-deriv failed")
+        ray_slope = a1 + 2 * sr * a2 + 4 * (sr ** 3) * a4 + 6 * (sr ** 5) * a6
         check(
-            a1 + 2 * sr * a2 + 4 * (sr ** 3) * a4 + 6 * (sr ** 5) * a6 >= ls_true_hi - F(1, 10 ** 14),
+            ray_slope >= 0 and ray_slope * ray_slope >= ls_sq_exact,
             f"{tag} {lbl}: ray slope >= Ls failed",
         )
 
     ub_frac = replay_box_ub_exact(p0, p1, nu0, nu1, sa, sb, xa, xb, kap, RHO_STAR_RAT) + two_b2
-    check(ub_frac <= ub_c + F(1, 10 ** 13), f"{tag}: pure-Fraction box replay exceeded C++ ub_C")
+    check(ub_frac <= ub_c, f"{tag}: pure-Fraction box replay exceeded C++ ub_C")
     check(ub_c <= c_cert_star, f"{tag}: sample_plain_box ub_C > C_cert_star")
 
 
@@ -724,7 +724,7 @@ def verify_sample_stein_box(
     c_lo = sa * sa
     intercept = a0_base0 + d_a2_0 * c_lo
     psi_w_0 = eval_psi_stein_frac_lo(F(0), c_lo, y0, w0, m0, pi_lo, pi_hi)
-    check(intercept + psi_w_0 >= psi_s0_hi - F(1, 10 ** 12), "Stein majorant failed at s = 0")
+    check(intercept + psi_w_0 >= psi_s0_hi, "Stein majorant failed at s = 0")
 
     s_half = F(1, 2)
     psi_w_half = eval_psi_stein_frac_lo(s_half, c_lo, y0, w0, m0, pi_lo, pi_hi)
@@ -735,7 +735,7 @@ def verify_sample_stein_box(
         + p0[4] * (s_half ** 6)
     )
     check(
-        intercept + p_rest_half + psi_w_half >= psi_s05_hi - F(1, 10 ** 12),
+        intercept + p_rest_half + psi_w_half >= psi_s05_hi,
         "Stein majorant failed pure-Fraction arcsin check at s = 1/2",
     )
 
@@ -747,7 +747,7 @@ def verify_sample_stein_box(
 
     # 3. Pure-Fraction 16-subinterval Stein box upper bound replay:
     ub_st_frac = replay_box_ub_exact(p0, p1, nu0, nu1, sa, sb, xa, xb, kap, RHO_STAR_RAT, m0, m1) + two_b2
-    check(ub_st_frac <= ub_c + F(1, 10 ** 13), "pure-Fraction Stein box replay exceeded C++ ub_C")
+    check(ub_st_frac <= ub_c, "pure-Fraction Stein box replay exceeded C++ ub_C")
     check(ub_st_frac < c_lb_plain, "pure-Fraction Stein box replay strictly beats plain primal witness")
 
 
@@ -760,7 +760,7 @@ def verify_e1_small_t_g80(pi_lo: F, pi_hi: F) -> dict[str, F]:
     scale8 = 10 ** 8
     nu_carrier = CARRIER * CARRIER
 
-    # 1. Theorem 4.18(a) (`Degree5SmallT.lean`): V <= (1 - eta)*t^2 + eps1*(pi/4) + eta^2/(pi*eps1)
+    # 1. Theorem 4.18(a) (`SR57 PROOF.md §3`): V <= (1 - eta)*t^2 + eps1*(pi/4) + eta^2/(pi*eps1)
     n8_418a = 29867153
     t_418a = F(n8_418a, scale8)
     t_418a_fail = F(n8_418a + 1, scale8)
@@ -1025,7 +1025,7 @@ def verify_all(cert_path: Path, *, print_tables: bool = False, replay_cpp: bool 
         check(r["boxes_star"] >= 16 and r["boxes_886227"] >= 16, f"{exp_tag}: box counts < 16")
 
         c_lb_exact, m2_w, _, er_w = verify_primal_witness(r["primal_witness"], exp_ints, rho_star_lo, exp_tag)
-        check(c_lb_dy <= c_lb_exact + F(1, 10 ** 14), f"{exp_tag}: C_lb_dy exceeds exact Fraction primal witness")
+        check(c_lb_dy <= c_lb_exact, f"{exp_tag}: C_lb_dy exceeds exact Fraction primal witness")
         check(c_lb_dy <= c_star <= c_886, f"{exp_tag}: C_lb <= C_cert_star <= C_cert_886227 violated")
         check(c_lb_exact <= c_star, f"{exp_tag}: exact primal witness exceeds C_cert_star")
         check(g_star >= c_star - two_b2 and g_886 >= c_886 - two_b2, f"{exp_tag}: G_cert >= C_cert - 2*beta^2/eps1 failed")
@@ -1152,13 +1152,13 @@ def verify_all(cert_path: Path, *, print_tables: bool = False, replay_cpp: bool 
         PINNED_28_PIECES, parsed_rows, "C_886", "28-piece(handoff, rho_886227)"
     )
 
-    # Verify naive kappa_h = 0 `fundFull` violation across peak pieces P15..P22 of the 27-piece cover:
+    # Verify naive kappa_h = 0 `fundFull` violation across pieces P12..P22 of the 27-piece cover:
     fund_full_violated_pids: list[int] = []
     for pid, _, _, rtag, _, room_p in details_27_star:
         if parsed_rows[rtag]["zc_gain_lo"] > room_p:
             fund_full_violated_pids.append(pid)
-    check(set(range(15, 23)).issubset(set(fund_full_violated_pids)),
-          f"expected naive fundFull room violation on P15..P22, got {fund_full_violated_pids}")
+    check(fund_full_violated_pids == list(range(12, 23)),
+          f"expected naive fundFull room violation on P12..P22, got {fund_full_violated_pids}")
 
     # Exact global 24-row & 25-row lower-hull envelopes on [0.528, 0.886227]:
     rows24_star = [(tg, F(d["ints"][0], 10 ** 6), d["C_star"]) for tg, d in parsed_rows.items() if d["in_27"]]

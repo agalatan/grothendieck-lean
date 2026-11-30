@@ -507,7 +507,8 @@ inline double expneg_scalar_lo(double x) {
 
 inline double expneg_scalar_hi(double x) {
   if (x <= 0.0) return 1.0;
-  if (x >= 710.0) return std::numeric_limits<double>::denorm_min();
+  if (x >= 746.0) return std::numeric_limits<double>::denorm_min();
+  if (x >= 709.0) return std::numeric_limits<double>::min();
   int k = 0;
   double y = x;
   while (y > 0.03125) { y *= 0.5; ++k; }
