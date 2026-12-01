@@ -17,13 +17,13 @@ This package certifies five complementary results **(a)–(e)** on $g_{80}$ at $
 
 | Part | Statement on `g80` at $C = 1000/1403$ | Certified bound / witness | Scope & status |
 |---|---|---|---|
-| **(a)** | Unconditional zero-sector-premise bound on **$t \in [0, 51/125] = [0, 0.4080]$** (extending `SR57`'s `0.39611`) | $\max V_{\mathrm{ub}} = 0.712601 < 0.712758$ (room $+1.57\cdot 10^{-4}$ across 18 $\chi$-slabs on $[0, 60]$) | All $n \ge 1$, zero sector premises (**P + C, author only**, exact `Fraction`) |
-| **(b)** | Purely-remote slice (`4.18j`, $m = 0$) closed across entire **$t \in [0, 3/5] = [0, 0.600]$** | Part (a) on $[0, 0.408]$ + 5 `(5.1)` rows `B0..B4` on $[0.408, 0.600]$ (rooms $+1.35\cdot 10^{-2}$ down to $+1.80\cdot 10^{-4}$, 140 `jspecG` witnesses) | All $n \ge 1$, $m = 0$ (**P + C, author only**: C++17 `FE_UPWARD` 1D knot caps + exact `Fraction` Bernstein/Stein verifier) |
-| **(c)** | Zero-remote slice (`4.18g`, $A_{\mathrm{rem}} = 0$) closed across entire **$t \in [0, 13/20] = [0, 0.650]$** | Radial step-weight `ZR_opt` ($\mathbb{E}[D]=0.64665$, $h_*=0.91476$, $p_{\mathrm{nr}}=0.80983 \ge 4/5$): $V_{\mathrm{ub}} = 0.682664$ (room $+3.01\cdot 10^{-2}$) | All $n \ge 1$, $A_{\mathrm{rem}} = 0$ (**P + C, author only**, exact `Fraction`) |
+| **(a)** | Unconditional zero-sector-premise bound on **$t \in [0, 51/125] = [0, 0.4080]$** (extending `SR57`'s `0.39611`) | $\max V_{\mathrm{ub}} \le 0.712602 < 0.712758$ (room $\ge +1.57\cdot 10^{-4}$ across 18 $\chi$-slabs on $[0, 60]$) | All $n \ge 1$, zero sector premises (**P + C, author only**, exact `Fraction`) |
+| **(b)** | Purely-remote slice (`4.18j`, $m = 0$) closed across entire **$t \in [0, 3/5] = [0, 0.600]$** | Part (a) on $[0, 0.408]$ + 5 `(5.1)` rows `B0..B4` on $[0.408, 0.600]$ (rooms $\ge +1.354\cdot 10^{-2}$ down to $+1.80\cdot 10^{-4}$, 140 `jspecG` witnesses) | All $n \ge 1$, $m = 0$ (**P + C, author only**: C++17 `FE_UPWARD` 1D knot caps + exact `Fraction` Bernstein/Stein verifier) |
+| **(c)** | Zero-remote slice (`4.18g`, $A_{\mathrm{rem}} = 0$) closed across entire **$t \in [0, 13/20] = [0, 0.650]$** | Radial step-weight `ZR_opt` ($\mathbb{E}[D]\le 0.64666$, $h_*\ge 0.91476$, $p_{\mathrm{nr}}\ge 0.80983 \ge 4/5$): $V_{\mathrm{ub}} \le 0.682665$ (room $\ge +3.009\cdot 10^{-2}$) | All $n \ge 1$, $A_{\mathrm{rem}} = 0$ (**P + C, author only**, exact `Fraction`) |
 | **(d)** | Certified small- and large-nonremote exclusions $m \le m_*(t)$ and $m \ge m^*(t)$ across **$(51/125, 3/5]$** | Isolates open `H2` window to $m \in (m_*(t), m^*(t)) \subset (0, \frac{\pi}{4} - c^2 t^2)$ on all 5 intervals `B0..B4` | All $n \ge 1$ (**P + C, author only**, exact `Fraction` + Part (b) C++17 receipt) |
-| **(e)** | Certified quantitative obstructions (`P3` §6) ruling out three standard mid-$t$ relaxations on `g80` | **E1** (`4.18s` at $t = 21/50$, gap $+1.78\cdot 10^{-3}$); **E2** (universal `QuinticKSide` $\nu = \eta/2$ $y_8$ at $t = 11/20, 3/5$, gaps $+7.44\cdot 10^{-4}, +2.82\cdot 10^{-3}$); **E3** (scalar `P7` at $t = 27/50, 11/20$, gaps $+5.23\cdot 10^{-4}, +3.26\cdot 10^{-3}$) | **E1, E3**: exact `Fraction` (**P + C, author only**); **E2**: C++17 `FE_UPWARD` lower bound + exact `Fraction` verifier (**P + C, author only**) |
+| **(e)** | Certified quantitative obstructions (`P3` §6) ruling out three standard mid-$t$ relaxations on `g80` | **E1** (`4.18s` at $t = 21/50$, gap $\ge +1.781\cdot 10^{-3}$); **E2** (universal `QuinticKSide` $\nu = \eta/2$ $y_8$ at $t = 11/20, 3/5$, gaps $\ge +7.44\cdot 10^{-4}, +2.819\cdot 10^{-3}$); **E3** (scalar `P7` at $t = 27/50, 11/20$, gaps $\ge +5.23\cdot 10^{-4}, +3.259\cdot 10^{-3}$) | **E1, E3**: exact `Fraction` (**P + C, author only**); **E2**: C++17 `FE_UPWARD` lower bound + exact `Fraction` verifier (**P + C, author only**) |
 
-**Honest scope discipline.** Part (a) closes $t \in [0, 51/125] = [0, 0.4080]$ unconditionally with zero sector premises; Parts (b)–(c) close the two complementary boundary slices $m = 0$ on $[0, 3/5]$ and $A_{\mathrm{rem}} = 0$ on $[0, 13/20]$; Part (d) excludes small and large non-remote energy on $(51/125, 3/5]$. **General pairs with intermediate non-remote energy $m \in (m_*(t), m^*(t))$ on $(51/125, 3/5]$ remain open in this package** and are intentionally routed to lower retained-defender shared-driver rows (see §7.4). All grades are **`P + C, author only`** pending independent cross-family review; C++17 outward-rounded floating-point enclosures (`FE_UPWARD`, zero `libm`) are confined strictly to the 1D knot caps of Part (b) and the 3D lower bounds of Part (e) E2, while all polynomial/Bernstein/Stein/moment/`MASS_GRAM`/water-filling checks run in pure stdlib Python `fractions.Fraction`.
+**Honest scope discipline.** Part (a) closes $t \in [0, 51/125] = [0, 0.4080]$ unconditionally with zero sector premises; Parts (b)–(c) close the two complementary boundary slices $m = 0$ on $[0, 3/5]$ and $A_{\mathrm{rem}} = 0$ on $[0, 13/20]$; Part (d) excludes small and large non-remote energy on $(51/125, 3/5]$. **General pairs with intermediate non-remote energy $m \in (m_*(t), m^*(t))$ on $(51/125, 3/5]$ remain open in this package** and are intentionally routed to lower retained-defender shared-driver rows (see §7.3). All grades are **`P + C, author only`** pending independent cross-family review; C++17 outward-rounded floating-point enclosures (`FE_UPWARD`, zero `libm`) are confined strictly to the 1D knot caps of Part (b) and the 3D lower bounds of Part (e) E2, while all polynomial/Bernstein/Stein/moment/`MASS_GRAM`/water-filling checks run in pure stdlib Python `fractions.Fraction`.
 
 ---
 
@@ -80,7 +80,7 @@ Partition $[39/100, 51/125] = [39/100, 2/5] \cup [2/5, 51/125]$ and $[0, 60]$ in
 - If $A \le A_{\min}(t_{\mathrm{hi}}) := (C - \eta - (1-\eta)t_{\mathrm{hi}}^2)/(\varepsilon - \eta)$, Parseval ($K \ge A$) immediately yields $V_5 < C$.
 - On $A \in [A_{\min}(t_{\mathrm{hi}}), A_u(t)]$ with $A_u(t) = B^2 - c^2 t^2$, `verify.py` verifies $\varepsilon^2 A_{\min} \ge \eta^2 \lambda_{\mathrm{mass}}^2$ (making $A \mapsto \varepsilon A - 2\eta\lambda_{\mathrm{mass}}\sqrt{A}$ strictly increasing) and $(1 - \eta) - \varepsilon c^2 = 0.2691648 > 0$ (making $t \mapsto \eta + (1-\eta)t^2 + \varepsilon A_u(t) - 2\eta\lambda_{\mathrm{mass}}\sqrt{A_u(t)} + \eta J_{\mathrm{ub}}$ strictly increasing on $[t_{\mathrm{lo}}, t_{\mathrm{hi}}]$, with zero $t$-decoupling loss!).
 
-All 18 $\chi$-slabs pass exact `jointCert` + continuum Bernstein/shifted-power checks with $\max V_{\mathrm{ub}} = 0.712601 < 1000/1403$ (minimum room $+1.57\cdot 10^{-4}$).
+All 18 $\chi$-slabs pass exact `jointCert` + continuum Bernstein/shifted-power checks with $\max V_{\mathrm{ub}} \le 0.712602 < 1000/1403$ (minimum room $\ge +1.57\cdot 10^{-4}$).
 
 ---
 
@@ -101,13 +101,13 @@ $$H(M, s, \alpha) := \max_{u \in [0, 1]}\!\left(2\sqrt{M^2 u + s^2(1 - u) + 2 M 
 
 **Exact continuum Stein + $\sigma$-chord closure (`cert_part_b.json`, `verify.py`).** We cover $[51/125, 3/5]$ by five contiguous rows `B0..B4` and $[0, 60]$ by 9 contiguous $\chi$-slabs. By Lean's `pres_sq_add_tOf_sq_le_pi_div_four` ($t^2 + A_{\mathrm{rem}} \le \pi/4$) and `Row00..22` directly on $q_{\mathrm{rem}}$ ($A_{\mathrm{rem}} \le b_{\mathrm{sharp}}(\chi_{\mathrm{lo}})^2$), every pair in slab $[\chi_{\mathrm{lo}}, \chi_{\mathrm{hi}}]$ has $\sigma \le \sigma_{\mathrm{cap}} := \varepsilon\sqrt{\min(\pi/4 - t_{\mathrm{lo}}^2,\, b_{\mathrm{sharp}}(\chi_{\mathrm{lo}})^2)}$. By convexity of $\sigma \mapsto \mathbb{E}[\psi_{\ell,b_1}(\sigma\sqrt{U_{\mathrm{rem}}})]$, on every $\sigma$-chord $[\sigma_r, \sigma_{r+1}]$ certified at its endpoints by `jspecG` (140 exact continuum Bernstein-verified witnesses total), subtracting $\sigma^2/\varepsilon$ leaves a concave quadratic with exact rational maximum:
 
-| Row | $[t_{\mathrm{lo}}, t_{\mathrm{hi}}]$ | $(\ell, b_1)$ | Certified $V_{\mathrm{ub}}$ ($m=0$) | Room to $1000/1403$ |
+| Row | $[t_{\mathrm{lo}}, t_{\mathrm{hi}}]$ | $(\ell, b_1)$ | Certified $V_{\mathrm{ub}}$ ($m=0$, $\le$) | Room to $1000/1403$ ($\ge$) |
 |---|---|---|---:|---:|
-| `B0` | $[51/125, 47/100] = [0.408, 0.470]$ | $(59/200, 3/100)$ | `0.699216` | **`+0.013541`** |
-| `B1` | $[47/100, 13/25] = [0.470, 0.520]$ | $(69/200, 11/250)$ | `0.704462` | **`+0.008295`** |
-| `B2` | $[13/25, 14/25] = [0.520, 0.560]$ | $(77/200, 29/500)$ | `0.709518` | **`+0.003240`** |
-| `B3` | $[14/25, 117/200] = [0.560, 0.585]$ | $(209/500, 7/100)$ | `0.712393` | **`+0.000364`** |
-| `B4` | $[117/200, 3/5] = [0.585, 0.600]$ | $(11/25, 79/1000)$ | `0.712577` | **`+0.000180`** |
+| `B0` | $[51/125, 47/100] = [0.408, 0.470]$ | $(59/200, 3/100)$ | `0.699217` | **`+0.013541`** |
+| `B1` | $[47/100, 13/25] = [0.470, 0.520]$ | $(69/200, 11/250)$ | `0.704463` | **`+0.008295`** |
+| `B2` | $[13/25, 14/25] = [0.520, 0.560]$ | $(77/200, 29/500)$ | `0.709519` | **`+0.003240`** |
+| `B3` | $[14/25, 117/200] = [0.560, 0.585]$ | $(209/500, 7/100)$ | `0.712394` | **`+0.000364`** |
+| `B4` | $[117/200, 3/5] = [0.585, 0.600]$ | $(11/25, 79/1000)$ | `0.712578` | **`+0.000180`** |
 
 Combined with Part (a) on $[0, 51/125]$, this closes the purely-remote slice across all of **$t \in [0, 3/5]$**.
 
@@ -120,11 +120,11 @@ $$V_5(f, g) \le \mathbb{E}[D_h] + (1 - h_*) t^2 + (\varepsilon - p_{00}) A_{\mat
 where $h_*$ and $p_j$ are exact Laguerre-trial Schur lower bounds computed from the incomplete-gamma moment bank $\mathbb{E}[T^k / D]$ ($k = 0, \dots, 6$) over $64 \times 8 = 512$ uniform $r$-bins on $[0, 8]$ plus the $r \ge 8$ tail ($D = 20$) via alternating 12-term exponential brackets (`EXP_SCALE = 10^{42}`, `OUTPUT_SCALE = 10^{17}`).
 
 On `cert_part_c.json` (`ZR_opt`: $D(r) = \max(\eta, \frac{49}{100}r + \frac{146}{1000}r^3 + \frac{45}{10000}r^5)$, $d = 0$), `verify.py` certifies:
-- $\mathbb{E}[D] \le 0.64665$, $h_* \ge 0.91476 < 1$, $p_{00} \ge 0.40736$,
+- $\mathbb{E}[D] \le 0.64666$, $h_* \ge 0.91476 < 1$, $p_{00} \ge 0.40736$,
 - $\min_{j \ne (0,0)} p_j \ge 0.80983 \ge \frac{4}{5} = \varepsilon$ (all five non-remote sectors strictly absorbed).
 
 Hence whenever $A_{\mathrm{rem}} = 0$ and $t \in [0, 13/20]$,
-$$V_5(f, g) \le \mathbb{E}[D] + (1 - h_*)\Bigl(\frac{13}{20}\Bigr)^2 \le 0.682664 < \frac{1000}{1403} \qquad (\text{room } +0.030094).$$
+$$V_5(f, g) \le \mathbb{E}[D] + (1 - h_*)\Bigl(\frac{13}{20}\Bigr)^2 \le 0.682665 < \frac{1000}{1403} \qquad (\text{room } \ge +0.030094).$$
 
 ---
 
@@ -136,13 +136,13 @@ Across each of the five contiguous intervals `B0..B4` covering $(51/125, 3/5]$ (
    $$V_5 \le \mathbb{E}[D_h] + (1 - h_*)t^2 + (\varepsilon - p_{00} - d)\Bigl(\frac{\pi}{4} - c^2 t^2\Bigr) - (p_{\mathrm{nr}} - p_{00})m,$$
    strictly excluding all $m > m^*(t)$ across $[t_{\mathrm{lo}}, t_{\mathrm{hi}}]$ (evaluated at the exact worst $t$-endpoint according to the sign of $(1 - h_*) - c^2(\varepsilon - p_{00} - d)$):
 
-| Interval | Profile for $m^*$ | Small-$m$ excluded $m \le m_*$ | Large-$m$ excluded $m \ge m^*$ | Open `H2` window $(m_*, m^*)$ inside $[0, A_{\mathrm{ell}}]$ |
+| Interval | Profile for $m^*$ | Small-$m$ excluded $m \le m_*$ ($\ge$) | Large-$m$ excluded $m \ge m^*$ ($\le$) | Open `H2` window $(m_*, m^*)$ inside $[0, A_{\mathrm{ell}}]$ |
 |---|---|---:|---:|---|
-| `B0` $[0.408, 0.470]$ | `D_low` | `0.0169` | `0.5113` | $(0.0169, 0.5113) \subset [0, 0.6212]$ |
-| `B1` $[0.470, 0.520]$ | `D_mid` | `0.0103` | `0.5322` | $(0.0103, 0.5322) \subset [0, 0.5844]$ |
-| `B2` $[0.520, 0.560]$ | `ZR_opt` | `0.0040` | `0.4631` | $(0.0040, 0.4631) \subset [0, 0.5523]$ |
-| `B3` $[0.560, 0.585]$ | `ZR_opt` | `0.0004` | `0.4410` | $(0.0004, 0.4410) \subset [0, 0.5311]$ |
-| `B4` $[0.585, 0.600]$ | `ZR_opt` | `0.0002` | `0.4263` | $(0.0002, 0.4263) \subset [0, 0.5179]$ |
+| `B0` $[0.408, 0.470]$ | `D_low` | `0.0169` | `0.5114` | $(0.0169, 0.5114) \subset [0, 0.6212]$ |
+| `B1` $[0.470, 0.520]$ | `D_mid` | `0.0103` | `0.5323` | $(0.0103, 0.5323) \subset [0, 0.5844]$ |
+| `B2` $[0.520, 0.560]$ | `ZR_opt` | `0.0040` | `0.4632` | $(0.0040, 0.4632) \subset [0, 0.5523]$ |
+| `B3` $[0.560, 0.585]$ | `ZR_opt` | `0.0004` | `0.4411` | $(0.0004, 0.4411) \subset [0, 0.5311]$ |
+| `B4` $[0.585, 0.600]$ | `ZR_opt` | `0.0002` | `0.4264` | $(0.0002, 0.4264) \subset [0, 0.5179]$ |
 
 ---
 

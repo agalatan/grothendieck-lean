@@ -1,7 +1,7 @@
 {
   "schema": "midt-h2-cpp-receipt-v1",
   "agent_id": "gemini-41f5",
-  "cpp_sha256": "ef70b6910b28900912286cb8fae5e1369be84ca5f3a3833e9d05e979b009c19a",
+  "cpp_sha256": "0179c5d9a4b3d144234d9985be9df43617ee462a15f79f89a204b6f906102a84",
   "spec_sha256": "2d3a6c7d88c5ac03373f2633edec355e9b03eae2048fbcaa5ffb6e934452a008",
   "eps": "4/5",
   "eta": "341/2500",

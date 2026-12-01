@@ -54,13 +54,29 @@ def require(cond: bool, msg: str) -> None:
         raise ArithmeticError(f"VERIFICATION FAILURE: {msg}")
 
 
-def fmt_dec(q: F, digits: int = 6) -> str:
-    """Format a Fraction as a truncated signed decimal using exact integer division only."""
-    sign = "-" if q < 0 else ""
-    q_abs = -q if q < 0 else q
-    scaled = (q_abs.numerator * (10 ** digits)) // q_abs.denominator
-    whole, frac = divmod(scaled, 10 ** digits)
+def fmt_dec_dn(q: F, digits: int = 6) -> str:
+    """Format a Fraction rounded downward (-inf) to `digits` decimal places (outward for lower bounds)."""
+    scale = 10 ** digits
+    scaled = (q.numerator * scale) // q.denominator
+    sign = "-" if scaled < 0 else ""
+    a = -scaled if scaled < 0 else scaled
+    whole, frac = divmod(a, scale)
     return f"{sign}{whole}.{frac:0{digits}d}"
+
+
+def fmt_dec_up(q: F, digits: int = 6) -> str:
+    """Format a Fraction rounded upward (+inf) to `digits` decimal places (outward for upper bounds)."""
+    scale = 10 ** digits
+    scaled = -((-q.numerator * scale) // q.denominator)
+    sign = "-" if scaled < 0 else ""
+    a = -scaled if scaled < 0 else scaled
+    whole, frac = divmod(a, scale)
+    return f"{sign}{whole}.{frac:0{digits}d}"
+
+
+def fmt_dec(q: F, digits: int = 6) -> str:
+    """Default downward-rounded decimal formatter."""
+    return fmt_dec_dn(q, digits)
 
 
 def parse_rat(s: str) -> F:
@@ -1075,31 +1091,31 @@ def verify_all(data_dir: Path = CODE_DIR, replay_cpp: bool = False, quiet: bool 
 
     if not quiet:
         print("MIDTH2 EXACT RATIONAL VERIFICATION: PASS")
-        print(f"  Target: g80 = (1, -4/5, 341/2500), C = 1000/1403 = {fmt_dec(TARGET, 8)}")
+        print(f"  Target: g80 = (1, -4/5, 341/2500), C = 1000/1403 = {fmt_dec_dn(TARGET, 8)}...")
         print(f"  Gate 0: Lean bindings OK ({len(rows_sos)} Chaos3 SOS rows [1/2000, 90], Machin pi width < 10^-27)")
         print(f"  Gate 1: C++17 receipt SHA-256 bindings OK (replay_cpp={replay_cpp})")
-        print(f"  Gate 2 [Part a]: Unconditional V_5 < 1000/1403 on [0, {t_a}] = [0, {fmt_dec(t_a, 4)}] "
-              f"({len(chi_slabs_a)} chi-slabs covering [0, 60], max V_ub = {fmt_dec(part_a_worst_v, 6)}, "
-              f"room = +{fmt_dec(TARGET - part_a_worst_v, 6)})")
+        print(f"  Gate 2 [Part a]: Unconditional V_5 < 1000/1403 on [0, {t_a}] = [0, {fmt_dec_dn(t_a, 4)}] "
+              f"({len(chi_slabs_a)} chi-slabs covering [0, 60], max V_ub <= {fmt_dec_up(part_a_worst_v, 6)}, "
+              f"room >= +{fmt_dec_dn(TARGET - part_a_worst_v, 6)})")
         print(f"  Gate 3 [Part b]: Purely-remote (m=0) V_5 < 1000/1403 on [0, 3/5] "
               f"(5 rows, {part_b_wit_count} jspecG witnesses):")
         for rid, info in part_b_summary.items():
-            print(f"    {rid} [{fmt_dec(info['t_lo'],3)}, {fmt_dec(info['t_hi'],3)}]: "
-                  f"V_ub = {fmt_dec(info['v_ub'], 6)} (room = +{fmt_dec(TARGET - info['v_ub'], 6)})")
+            print(f"    {rid} [{fmt_dec_dn(info['t_lo'],3)}, {fmt_dec_dn(info['t_hi'],3)}]: "
+                  f"V_ub <= {fmt_dec_up(info['v_ub'], 6)} (room >= +{fmt_dec_dn(TARGET - info['v_ub'], 6)})")
         print(f"  Gate 4 [Part c]: Zero-remote (A_rem=0) V_5 < 1000/1403 on [0, 13/20] "
-              f"(E[D]={fmt_dec(res_c['mean_h'], 5)}, h*={fmt_dec(res_c['h_star'], 5)}, "
-              f"p_nr={fmt_dec(res_c['p_nr'], 5)} >= 0.80, V_ub={fmt_dec(v_zr_ub, 6)}, "
-              f"room = +{fmt_dec(TARGET - v_zr_ub, 6)})")
+              f"(E[D]<={fmt_dec_up(res_c['mean_h'], 5)}, h*>={fmt_dec_dn(res_c['h_star'], 5)}, "
+              f"p_nr>={fmt_dec_dn(res_c['p_nr'], 5)} >= 0.80, V_ub<={fmt_dec_up(v_zr_ub, 6)}, "
+              f"room >= +{fmt_dec_dn(TARGET - v_zr_ub, 6)})")
         print("  Gate 5 [Part d]: Certified non-remote exclusions m <= m_*(t) and m >= m^*(t) on (51/125, 3/5]:")
         for wd in part_d_out:
-            print(f"    {wd['row_id']} [{fmt_dec(wd['t_lo'],3)}, {fmt_dec(wd['t_hi'],3)}]: "
-                  f"open m in ({fmt_dec(wd['m_lo'], 4)}, {fmt_dec(wd['m_hi'], 4)}) inside [0, {fmt_dec(wd['a_ell_lo'], 4)}]")
+            print(f"    {wd['row_id']} [{fmt_dec_dn(wd['t_lo'],3)}, {fmt_dec_dn(wd['t_hi'],3)}]: "
+                  f"open m in ({fmt_dec_dn(wd['m_lo'], 4)}, {fmt_dec_up(wd['m_hi'], 4)}) inside [0, {fmt_dec_dn(wd['a_ell_lo'], 4)}]")
         print("  Gate 6 [Part e]: Certified quantitative obstructions (> 1000/1403):")
-        print(f"    E1 (4.18s elliptic, t=21/50):   V_lo = {fmt_dec(e1_v_lo, 6)} (gap = +{fmt_dec(e1_gap_lo, 6)})")
+        print(f"    E1 (4.18s elliptic, t=21/50):   V_lo >= {fmt_dec_dn(e1_v_lo, 6)} (gap >= +{fmt_dec_dn(e1_gap_lo, 6)})")
         for wid, info in e2_summary.items():
-            print(f"    E2 (QuinticKSide y8, t={info['t']}): V_lo = {fmt_dec(info['v_lo'], 6)} (gap = +{fmt_dec(info['gap_lo'], 6)})")
+            print(f"    E2 (QuinticKSide y8, t={info['t']}): V_lo >= {fmt_dec_dn(info['v_lo'], 6)} (gap >= +{fmt_dec_dn(info['gap_lo'], 6)})")
         for wid, info in e3_summary.items():
-            print(f"    E3 (Scalar P7, t={info['t']}):       V_lo = {fmt_dec(info['v_lo'], 6)} (gap = +{fmt_dec(info['gap_lo'], 6)})")
+            print(f"    E3 (Scalar P7, t={info['t']}):       V_lo >= {fmt_dec_dn(info['v_lo'], 6)} (gap >= +{fmt_dec_dn(info['gap_lo'], 6)})")
 
     return {
         "part_a_worst_v": part_a_worst_v,

@@ -558,23 +558,24 @@ static double H_upper_concave(const Ival& M_iv, const Ival& s_iv, const Ival& al
 
     double u0 = 0.5;
     if (al == 0.0) {
-        // h'(u) = (M^2 - s^2) / sqrt(M^2*u + s^2*(1-u)) + eta
-        // If M >= s, h'(u) > 0 everywhere -> max at u = 1:
-        if (M >= s) return mul_up(2.0, M);
-        // Else M < s: h'(0) = (M^2 - s^2)/s + eta, h'(1) = (M^2 - s^2)/M + eta
-        double hp0 = (M2 - s2) / s + eta_mid;
-        double hp1 = (M2 - s2) / M + eta_mid;
-        if (hp0 <= 0.0) {
-            return (Ival::pt(2.0) * Ival::pt(s) - eta_iv).hi;
+        // Untrusted candidate selector only; the certified upper bound is always
+        // computed by the outward Ival concavity tangent below.
+        if (M >= s) {
+            u0 = 1.0 - 1e-12;
+        } else {
+            double hp0 = (M2 - s2) / s + eta_mid;
+            double hp1 = (M2 - s2) / M + eta_mid;
+            if (hp0 <= 0.0) {
+                u0 = 1e-12;
+            } else if (hp1 >= 0.0) {
+                u0 = 1.0 - 1e-12;
+            } else {
+                double q_star = ((s2 - M2) / eta_mid) * ((s2 - M2) / eta_mid);
+                u0 = (s2 - q_star) / (s2 - M2);
+                if (u0 < 1e-12) u0 = 1e-12;
+                if (u0 > 1.0 - 1e-12) u0 = 1.0 - 1e-12;
+            }
         }
-        if (hp1 >= 0.0) {
-            return mul_up(2.0, M);
-        }
-        // Interior root q(u0) = ((s^2 - M^2)/eta)^2:
-        double q_star = ((s2 - M2) / eta_mid) * ((s2 - M2) / eta_mid);
-        u0 = (s2 - q_star) / (s2 - M2);
-        if (u0 < 1e-12) u0 = 1e-12;
-        if (u0 > 1.0 - 1e-12) u0 = 1.0 - 1e-12;
     } else {
         double lo_b = 1e-12, hi_b = 1.0 - 1e-12;
         for (int it = 0; it < 22; ++it) {
