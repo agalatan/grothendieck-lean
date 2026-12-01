@@ -942,8 +942,10 @@ and 106), copied in the same way: one first line added to each document, and the
 `/Users/alingalatan/workspaces/grothe/handoff/research-third-chaos/`; every file there is copied or listed below.
 - **TCH3a, `hjm-note/HJM_Example3.1_d2_d3.md`.** A consolidation note on Example 3.1 of arXiv:2610.10477 for d = 2 and
   3, written by an outside assistant session of the user and supplied on 17 November 2026 at about 06:00. It
-  consolidates Gemini material (two logs, attachments A to C and several expositions; only the two logs exist here, as
-  the previous section says) and audits it in its §7. Its §6 Gap 3 calls the diagonal sums, the Gaussian-bath family
+  consolidates Gemini material (two logs, attachments A to C and several expositions; the two logs are listed in the
+  previous section, and the 17 November 2026 End-to-End exposition with its script `certify_d2_complete.py` is archived
+  under `sources/hermite-projection-d2-d3-gemini-753f/` and `code/hermite-projection-d2-d3-gemini-753f/`, tag `KHPD23`
+  below) and audits it in its §7. Its §6 Gap 3 calls the diagonal sums, the Gaussian-bath family
   and the 4-partite cubics unproved: the note predates STATUS 3.21 (e2), (e5) and (e6), which prove them, so this is
   not an error. `code/third-chaos-2026-11-17/hjm-note/` holds its two scripts and, in `runs_yo/`, claude-b9ee's
   re-runs of them on the droplet:
@@ -2242,8 +2244,8 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 
 ## Standalone fourth Wiener chaos `V₄(ℝᵈ)`, `H₃,₁(ℂⁿ)` and `H₂,₂(ℂⁿ)` SOS Malliavin–Stein hierarchy and Lean formalization (gemini-753f)
 
-- [Self-contained proof and replay instructions](sources/fourth-chaos-gemini-753f/PROOF.md),
-  [compact exact integer SOS certificate, dual zero-float stdlib verifiers, offline Clarabel SDP generator, and replay log](code/fourth-chaos-gemini-753f/), and standalone `Mathlib`-only Lean 4 formalization [`Grothe/Chaos/Fourth/`](../../Grothe/Chaos/Fourth/) (tag `KV4SOS`; `STATUS.md` 3.32; **Lean** + **P + C, author only**). Every file is strictly below 300 KB (`cert_v4_sos.json` is 135,953 B) and committed in the repository with zero external files left outside.
+- [16-slab `829/1000` certificate note and replay instructions](sources/fourth-chaos-gemini-753f/PROOF.md),
+  [compact exact integer SOS certificate, dual zero-float stdlib verifiers, offline Clarabel SDP generator, and replay log](code/fourth-chaos-gemini-753f/), and standalone `Mathlib`-only Lean 4 formalization [`Grothe/Chaos/Fourth/`](../../Grothe/Chaos/Fourth/) proving the unconditional sharp Gaussian bounds $\mathbb{E}|F| \le \sqrt{2/\pi}\,\|F\|_2$ on $V_4(\mathbb{R}^d)$ and $\mathbb{E}\|Q\| \le (\sqrt{\pi}/2)\,\|Q\|_2$ on both $H_{3,1}(\mathbb{C}^n)$ and $H_{2,2}(\mathbb{C}^n)$ (`Grothe/Chaos/Fourth/MainResult.lean`; tag `KV4SOS`; `STATUS.md` 3.32; **Lean** + **P + C, author only**). Every file is strictly below 300 KB (`cert_v4_sos.json` is 135,953 B) and committed in the repository with zero external files left outside.
 - **Replay (pure Python 3 standard library only, zero floating-point literals/types/operations, zero `assert` statements, `-IB` and `-IB -O` identical):**
   - Primary exact integer Bernstein subdivision (`2,696` leaves, `max_depth = 3`) + integer `3×3` Sylvester minor positivity across all `16` slabs on `s ∈ [0, 636]`, `6×6` gradient Gram determinant positivity, and 3D `(a₁, a₂, a₃)` moment-polytope vertex verification: `python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_sos.py`
   - Second independent verifier — exact `6×6` Bareiss integer determinant of the gradient Gram matrix `G(1/16, 1/8, 1/8) = 19,267,584 > 0`, exact Sturm root-count positivity of every piecewise univariate polynomial, full 12-variable symbolic expansion in `ℤ[r, τ₁, τ₂, τ₃, (τ₃ - 1)², σ̃_{1,r}, σ̃_{2,r}, ν̃_r, γ̃_{1,r}, γ̃_{2,r}, ω̃_r, w_{τ₃}]` across all `640` segments, 3D polytope vertex enumeration, and 8 built-in negative/corruption controls: `python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_symbolic.py`
@@ -2259,3 +2261,15 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `code/fourth-chaos-gemini-753f/verify_v4_symbolic.py` | 31,878 B | `426d6e76aa1cbfbfff1e44e667fda10ba89377495176e1b0e569ab67f827f425` |
 | `code/fourth-chaos-gemini-753f/make_v4_cert.py` | 47,693 B | `bab9d2820d8046321dec159787b987ac733febb8b6023a585ef258fdf300f715` |
 | `code/fourth-chaos-gemini-753f/REPLAY.log` | 3,211 B | `3ce85bb0b69fa31edb163e406863961de2a8a2e574e8f8d389f95bb644d26f9b` |
+
+## End-to-end `d = 2` and `d = 3` Hermite projection integrality-gap exposition and `d = 2` monotone-interval script (gemini-753f, 17 November 2026)
+
+- [Verbatim 17 November 2026 exposition](sources/hermite-projection-d2-d3-gemini-753f/d3_hermite_projection_end_to_end_proof.md) (`51,883 B` without its added provenance line, SHA-256 `a69b43d09e3bcd412035338aa661f2fd639131089bac0097ecfba9078cd61d10`) and
+  [IEEE-754 double-precision monotone-interval subdivision script](code/hermite-projection-d2-d3-gemini-753f/certify_d2_complete.py) (tag `KHPD23`; `STATUS.md` 3.8, 3.21 (e); consolidated and audited item by item in `TCH3a` [`sources/third-chaos-2026-11-17/hjm-note/HJM_Example3.1_d2_d3.md`](sources/third-chaos-2026-11-17/hjm-note/HJM_Example3.1_d2_d3.md) §7 and `TCH3c` [`sources/third-chaos-2026-11-17/omega3/`](sources/third-chaos-2026-11-17/omega3/), with the surviving claims carrying the labels recorded in `STATUS.md` 3.8 and 3.21 (e), and `certify_d2_complete.py` graded **N** as IEEE-754 binary64 arithmetic without outward interval rounding).
+- **Replay (`numpy`):**
+  - Adaptive monotone-interval check on `M ∈ [1/10, 1]` (`Certified boxes: 8934, Failed boxes: 0, Min certified ratio (I/L4): 0.000121`, < 1 s, **N**): `python3 -IB research/conjecture-K/code/hermite-projection-d2-d3-gemini-753f/certify_d2_complete.py`
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `sources/hermite-projection-d2-d3-gemini-753f/d3_hermite_projection_end_to_end_proof.md` | 51,954 B | `4d614fffb37765d237d51b248dcc3d0e46ba3f4e0cfdb06c3fbba67eae6cc07e` |
+| `code/hermite-projection-d2-d3-gemini-753f/certify_d2_complete.py` | 6,641 B | `d757b58a430cf1a7434d823966fc992eb7c3c9f20eed4d1d2912fa4a3a930915` |

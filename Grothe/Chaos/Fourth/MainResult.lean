@@ -17,26 +17,28 @@ of `Grothe/Chaos/Fourth/Statement.lean`:
      `(E[F³])² ≤ (2 / 3) (E[F⁴] - 3 (E[F²])²) E[F²]`, with strict `<` when `E[F²] > 0`;
    * `real_fourth_chaos_sixth_moment_le`:
      `E[F⁶] ≤ 4,464,675 (E[F²])³` (attained at `He₄(X₁) / √24`).
-2. **Dimension-free `L¹`–`L²` inequalities on real fourth chaos `V₄(ℝ^d)`** (`IsRealFourthChaos`
-   and `wickQuartic`):
-   * `real_fourth_chaos_l1_le_829_div_1000`, `real_fourth_chaos_l1_lt_829_div_1000`,
-     `real_fourth_chaos_l1_lt_83_div_100`, `wickQuartic_l1_le_829_div_1000`, and
-     `wickQuartic_l1_lt_829_div_1000`:
-     `E|F| ≤ (829 / 1000) √(E[F²])` globally across all `s ∈ [0, 636]`, with strict `<` when
-     `E[F²] > 0`;
-   * `real_fourth_chaos_l1_lt_sqrt17_div_5`:
-     `E|F| < (√17 / 5) √(E[F²])` whenever `s ≤ 45` or `146 ≤ s`;
-   * `real_fourth_chaos_l1_lt_sqrt_two_div_pi`:
-     `E|F| < √(2 / π) √(E[F²])` in the high-kurtosis regime `330 ≤ s`.
-3. **Dimension-free `L¹`–`L²` and cumulant inequalities on complex quartic chaoses
+2. **Sharp dimension-free `L¹`–`L²` inequalities on real fourth chaos `V₄(ℝ^d)`**
+   (`IsRealFourthChaos` and `wickQuartic`):
+   * `real_fourth_chaos_l1_le_sqrt_two_div_pi`, `real_fourth_chaos_l1_lt_sqrt_two_div_pi`,
+     `wickQuartic_l1_le_sqrt_two_div_pi`, and `wickQuartic_l1_lt_sqrt_two_div_pi`:
+     `E|F| ≤ √(2 / π) √(E[F²])` globally across all `d : ℕ` and all `s ∈ [0, 636]`, with strict
+     `<` whenever `E[F²] > 0`;
+   * Legacy rational / regime corollaries (`real_fourth_chaos_l1_le_829_div_1000`,
+     `real_fourth_chaos_l1_lt_829_div_1000`, `real_fourth_chaos_l1_lt_83_div_100`,
+     `real_fourth_chaos_l1_lt_sqrt17_div_5`, `wickQuartic_l1_le_829_div_1000`,
+     `wickQuartic_l1_lt_829_div_1000`).
+3. **Sharp dimension-free `L¹`–`L²` and cumulant inequalities on complex quartic chaoses
    `H_{3,1}(ℂ^n)` (`complexWick31`) and `H_{2,2}(ℂ^n)` (`complexWick22`)**:
-   * `complex_wick31_l1_le`, `complex_wick31_l1_lt`, `complex_wick31_l1_lt_461_div_500`,
-     `complex_wick22_l1_le`, `complex_wick22_l1_lt`, `complex_wick22_l1_lt_461_div_500`:
-     `E‖Q‖ ≤ (829 π / (2000 √2)) √(E[‖Q‖²]) < (461 / 500) √(E[‖Q‖²])`;
+   * `complex_wick31_l1_le_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`,
+     `complex_wick22_l1_le_sqrt_pi_div_two`, and `complex_wick22_l1_lt_sqrt_pi_div_two`:
+     `E‖Q‖ ≤ (√π / 2) √(E[‖Q‖²])` globally on both `H_{3,1}(ℂ^n)` and `H_{2,2}(ℂ^n)`, with strict
+     `<` whenever `E[‖Q‖²] > 0`;
    * `complex_wick31_fourth_moment_bounds`:
      `0 < E[‖q‖⁴] - 2 (E[‖q‖²])² ≤ 424 (E[‖q‖²])²` for nonzero `q ∈ H_{3,1}(ℂ^n)`;
-   * `complex_wick31_l1_lt_sqrt17_regime` and `complex_wick31_l1_lt_sqrt_pi_div_two`:
-     sharp circular regime bounds `< (π √17 / (10 √2)) ‖q‖₂` and `< (√π / 2) ‖q‖₂`.
+   * Legacy rational / regime corollaries (`complex_wick31_l1_le`, `complex_wick31_l1_lt`,
+     `complex_wick31_l1_lt_461_div_500`, `complex_wick22_l1_le`, `complex_wick22_l1_lt`,
+     `complex_wick22_l1_lt_461_div_500`, `complex_wick31_l1_lt_sqrt17_regime`,
+     `complex_wick31_l1_lt_916_div_1000_regime`).
 -/
 
 open Lean Elab Command in
@@ -279,20 +281,27 @@ theorem real_fourth_chaos_l1_lt_sqrt17_div_5 {d : ℕ} {F : MvPolynomial (Fin d)
   rw [gaussianMeasure_eq_stdGaussian]
   exact chaos4_l1_lt_sqrt17_div_5 (isRealFourthChaos_toChaos4 hF) hpos hs
 
-/-- **High-kurtosis sharp Gaussian `L¹`–`L²` bound `E|F| < √(2 / π) ‖F‖₂` on `V₄(ℝ^d)`**
-across `s ∈ [330, 636]`. -/
+/-- **Sharp Gaussian `L¹`–`L²` inequality (`≤`) on `V₄(ℝ^d)`**: for every `d : ℕ` and every
+`IsRealFourthChaos F`,
+`∫ x, |eval x F| ∂(gaussianMeasure d) ≤ √(2 / π) * √(∫ x, (eval x F)² ∂(gaussianMeasure d))`. -/
+theorem real_fourth_chaos_l1_le_sqrt_two_div_pi {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : IsRealFourthChaos F) :
+    ∫ x, |eval x F| ∂(gaussianMeasure d)
+      ≤ √(2 / Real.pi) * √(∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d)) := by
+  rw [← gaussE_pow_eq_integral F 2, gaussianMeasure_eq_stdGaussian]
+  exact chaos4_l1_le_sqrt_two_div_pi_sharp (isRealFourthChaos_toChaos4 hF)
+
+/-- **Strict sharp Gaussian `L¹`–`L²` inequality (`<`) on `V₄(ℝ^d)`**: for every `d : ℕ` and every
+`IsRealFourthChaos F` with `0 < ∫ x, (eval x F)² ∂(gaussianMeasure d)`,
+`∫ x, |eval x F| ∂(gaussianMeasure d) < √(2 / π) * √(∫ x, (eval x F)² ∂(gaussianMeasure d))`. -/
 theorem real_fourth_chaos_l1_lt_sqrt_two_div_pi {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF : IsRealFourthChaos F)
-    (hpos : 0 < ∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d))
-    (hs : 330 * (∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d)) ^ 2
-        ≤ (∫ x, (eval x F) ^ 4 ∂(gaussianMeasure d))
-          - 3 * (∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d)) ^ 2) :
+    (hpos : 0 < ∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d)) :
     ∫ x, |eval x F| ∂(gaussianMeasure d)
       < √(2 / Real.pi) * √(∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d)) := by
-  rw [← gaussE_pow_eq_integral F 2] at hpos hs ⊢
-  rw [← gaussE_pow_eq_integral F 4] at hs
+  rw [← gaussE_pow_eq_integral F 2] at hpos ⊢
   rw [gaussianMeasure_eq_stdGaussian]
-  exact chaos4_l1_lt_sqrt_two_div_pi (isRealFourthChaos_toChaos4 hF) hpos hs
+  exact chaos4_l1_lt_sqrt_two_div_pi_sharp (isRealFourthChaos_toChaos4 hF) hpos
 
 /-! ### Section 4: Public theorems on `wickQuartic T` -/
 
@@ -414,6 +423,30 @@ private lemma chaos4_wickQuarticPoly {d : ℕ} (T : Fin d → Fin d → Fin d �
     Chaos4.finset_sum _ fun k _ ↦ Chaos4.finset_sum _ fun l _ ↦
       (isRealFourthChaos_toChaos4 (isRealFourthChaos_wickQuarticTerm i j k l)).const_mul
         (T i j k l)
+
+/-- **Sharp Gaussian `L¹`–`L²` inequality (`≤`) for real Wick quartics**: for every `d : ℕ` and
+every real 4-tensor `T : Fin d → Fin d → Fin d → Fin d → ℝ`,
+`∫ x, |wickQuartic T x| ∂(gaussianMeasure d)`
+`≤ √(2 / π) * √(∫ x, (wickQuartic T x)² ∂(gaussianMeasure d))`. -/
+theorem wickQuartic_l1_le_sqrt_two_div_pi {d : ℕ} (T : Fin d → Fin d → Fin d → Fin d → ℝ) :
+    ∫ x, |wickQuartic T x| ∂(gaussianMeasure d)
+      ≤ √(2 / Real.pi) * √(∫ x, (wickQuartic T x) ^ 2 ∂(gaussianMeasure d)) := by
+  simp_rw [← eval_wickQuarticPoly]
+  rw [← gaussE_pow_eq_integral (wickQuarticPoly T) 2, gaussianMeasure_eq_stdGaussian]
+  exact chaos4_l1_le_sqrt_two_div_pi_sharp (chaos4_wickQuarticPoly T)
+
+/-- **Strict sharp Gaussian `L¹`–`L²` inequality (`<`) for nonzero real Wick quartics**: whenever
+`0 < ∫ x, (wickQuartic T x)² ∂(gaussianMeasure d)`,
+`∫ x, |wickQuartic T x| ∂(gaussianMeasure d)`
+`< √(2 / π) * √(∫ x, (wickQuartic T x)² ∂(gaussianMeasure d))`. -/
+theorem wickQuartic_l1_lt_sqrt_two_div_pi {d : ℕ} (T : Fin d → Fin d → Fin d → Fin d → ℝ)
+    (hpos : 0 < ∫ x, (wickQuartic T x) ^ 2 ∂(gaussianMeasure d)) :
+    ∫ x, |wickQuartic T x| ∂(gaussianMeasure d)
+      < √(2 / Real.pi) * √(∫ x, (wickQuartic T x) ^ 2 ∂(gaussianMeasure d)) := by
+  simp_rw [← eval_wickQuarticPoly] at hpos ⊢
+  rw [← gaussE_pow_eq_integral (wickQuarticPoly T) 2] at hpos ⊢
+  rw [gaussianMeasure_eq_stdGaussian]
+  exact chaos4_l1_lt_sqrt_two_div_pi_sharp (chaos4_wickQuarticPoly T) hpos
 
 /-- **Dimension-free global `L¹`–`L²` inequality for real Wick quartics**: for every `d : ℕ` and
 every real 4-tensor `T : Fin d → Fin d → Fin d → Fin d → ℝ`,
@@ -827,21 +860,55 @@ theorem complex_wick31_l1_lt_916_div_1000_regime {n : ℕ} (c : Fin n → Fin n 
   (complex_wick31_l1_lt_sqrt17_regime c hpos hchi).trans
     (mul_lt_mul_of_pos_right const_pi_sqrt17_div_10_sqrt2_lt (Real.sqrt_pos.2 hpos))
 
-/-- **Circular `H_{3,1}(ℂ^n)` sharp complex Gaussian bound `E‖q‖ < (√π / 2) ‖q‖₂`**
-in the high-kurtosis regime `220 ≤ χ(q)`. -/
-theorem complex_wick31_l1_lt_sqrt_pi_div_two {n : ℕ} (c : Fin n → Fin n → Fin n → Fin n → ℂ)
-    (hpos : 0 < ∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n)))
-    (hchi : 220 * (∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) ^ 2
-        ≤ (∫ x, ‖complexWick31 c x‖ ^ 4 ∂(gaussianMeasure (n + n)))
-          - 2 * (∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) ^ 2) :
+/-- **Sharp complex Gaussian `L¹`–`L²` inequality (`≤`) on `H_{3,1}(ℂ^n)`**:
+`∫ x, ‖complexWick31 c x‖ ∂γ_{2n} ≤ (√π / 2) * √(∫ x, ‖complexWick31 c x‖² ∂γ_{2n})`. -/
+theorem complex_wick31_l1_le_sqrt_pi_div_two {n : ℕ}
+    (c : Fin n → Fin n → Fin n → Fin n → ℂ) :
+    ∫ x, ‖complexWick31 c x‖ ∂(gaussianMeasure (n + n))
+      ≤ (√Real.pi / 2) * √(∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
+  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
+  obtain ⟨ha, hb⟩ := chaos4_reP31_imP31 c
+  rw [h1, h2]
+  exact chaos4_pair_l1_le_sqrt_pi_div_two ha hb
+
+/-- **Strict sharp complex Gaussian `L¹`–`L²` inequality (`<`) on `H_{3,1}(ℂ^n)`**: whenever
+`0 < ∫ x, ‖complexWick31 c x‖² ∂γ_{2n}`,
+`∫ x, ‖complexWick31 c x‖ ∂γ_{2n} < (√π / 2) * √(∫ x, ‖complexWick31 c x‖² ∂γ_{2n})`. -/
+theorem complex_wick31_l1_lt_sqrt_pi_div_two {n : ℕ}
+    (c : Fin n → Fin n → Fin n → Fin n → ℂ)
+    (hpos : 0 < ∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) :
     ∫ x, ‖complexWick31 c x‖ ∂(gaussianMeasure (n + n))
       < (√Real.pi / 2) * √(∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, h4⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP31_imP31 c
-  rw [h2] at hpos hchi
-  rw [h4] at hchi
+  rw [h2] at hpos
   rw [h1, h2]
-  exact circularWeight2_l1_lt_sqrt_pi_div_two ha hb (circularWeight2_reP31_imP31 c) hpos hchi
+  exact chaos4_pair_l1_lt_sqrt_pi_div_two ha hb hpos
+
+/-- **Sharp complex Gaussian `L¹`–`L²` inequality (`≤`) on `H_{2,2}(ℂ^n)`**:
+`∫ x, ‖complexWick22 c x‖ ∂γ_{2n} ≤ (√π / 2) * √(∫ x, ‖complexWick22 c x‖² ∂γ_{2n})`. -/
+theorem complex_wick22_l1_le_sqrt_pi_div_two {n : ℕ}
+    (c : Fin n → Fin n → Fin n → Fin n → ℂ) :
+    ∫ x, ‖complexWick22 c x‖ ∂(gaussianMeasure (n + n))
+      ≤ (√Real.pi / 2) * √(∫ x, ‖complexWick22 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
+  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick22_eq_re_im c)
+  obtain ⟨ha, hb⟩ := chaos4_reP22_imP22 c
+  rw [h1, h2]
+  exact chaos4_pair_l1_le_sqrt_pi_div_two ha hb
+
+/-- **Strict sharp complex Gaussian `L¹`–`L²` inequality (`<`) on `H_{2,2}(ℂ^n)`**: whenever
+`0 < ∫ x, ‖complexWick22 c x‖² ∂γ_{2n}`,
+`∫ x, ‖complexWick22 c x‖ ∂γ_{2n} < (√π / 2) * √(∫ x, ‖complexWick22 c x‖² ∂γ_{2n})`. -/
+theorem complex_wick22_l1_lt_sqrt_pi_div_two {n : ℕ}
+    (c : Fin n → Fin n → Fin n → Fin n → ℂ)
+    (hpos : 0 < ∫ x, ‖complexWick22 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) :
+    ∫ x, ‖complexWick22 c x‖ ∂(gaussianMeasure (n + n))
+      < (√Real.pi / 2) * √(∫ x, ‖complexWick22 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
+  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick22_eq_re_im c)
+  obtain ⟨ha, hb⟩ := chaos4_reP22_imP22 c
+  rw [h2] at hpos
+  rw [h1, h2]
+  exact chaos4_pair_l1_lt_sqrt_pi_div_two ha hb hpos
 
 end
 

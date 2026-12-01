@@ -1,4 +1,5 @@
 import Grothe.Chaos.Fourth.SOSSlabs
+import Grothe.Chaos.Fourth.SharpChaos4
 
 /-!
 # Complex `(3, 1)` and `(2, 2)` quartic Wiener chaos transfer via `U(1)` phase projection
@@ -38,45 +39,7 @@ namespace Grothe.Chaos.Fourth
 
 noncomputable section
 
-/-! ### Section 1: Clamped Fubini swap and trigonometric integrals on `[-π, π]` -/
-
-lemma integral_stdGaussian_intervalIntegral_swap {d : ℕ} {a b : ℝ} (hab : a ≤ b)
-    {H : (Fin d → ℝ) → ℝ → ℝ} (Q : MvPolynomial (Fin d) ℝ) {C₀ : ℝ}
-    (hcont : Continuous fun p : (Fin d → ℝ) × ℝ ↦ H p.1 (max a (min b p.2)))
-    (hbnd : ∀ (ω : Fin d → ℝ) (z : ℝ), z ∈ Set.Icc a b → |H ω z| ≤ C₀ * eval ω Q) :
-    ∫ ω, (∫ z in a..b, H ω z) ∂(stdGaussian d)
-      = ∫ z in a..b, (∫ ω, H ω z ∂(stdGaussian d)) := by
-  let zc (z : ℝ) : ℝ := max a (min b z)
-  let Hc (ω : Fin d → ℝ) (z : ℝ) : ℝ := H ω (zc z)
-  have hzc_mem : ∀ z : ℝ, zc z ∈ Set.Icc a b := fun z ↦
-    ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩
-  have hzc_eq : ∀ {z : ℝ}, z ∈ Set.Icc a b → zc z = z := fun hz ↦ by
-    dsimp only [zc]; rw [min_eq_right hz.2, max_eq_right hz.1]
-  let ν : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioc a b)
-  have : IsFiniteMeasure ν := ⟨by simp [ν, Real.volume_Ioc]⟩
-  have hdom_int : Integrable (fun p : (Fin d → ℝ) × ℝ ↦ (C₀ * eval p.1 Q) * (1 : ℝ))
-      ((stdGaussian d).prod ν) :=
-    Integrable.mul_prod ((integrable_eval Q).const_mul C₀) (integrable_const (1 : ℝ))
-  have hHc_int : Integrable (Function.uncurry Hc) ((stdGaussian d).prod ν) :=
-    hdom_int.mono' hcont.aestronglyMeasurable (Eventually.of_forall fun p ↦ by
-      rw [Real.norm_eq_abs, mul_one]
-      exact hbnd p.1 (zc p.2) (hzc_mem p.2))
-  have hswap := MeasureTheory.integral_integral_swap hHc_int
-  have hlhs : (∫ ω, (∫ z in a..b, H ω z) ∂(stdGaussian d))
-      = ∫ ω, (∫ z, Hc ω z ∂ν) ∂(stdGaussian d) := by
-    refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
-    dsimp only
-    rw [intervalIntegral.integral_of_le hab]
-    exact setIntegral_congr_fun measurableSet_Ioc fun z hz ↦ by
-      dsimp only [Hc]; rw [hzc_eq ⟨hz.1.le, hz.2⟩]
-  have hrhs : (∫ z in a..b, (∫ ω, H ω z ∂(stdGaussian d)))
-      = ∫ z, (∫ ω, Hc ω z ∂(stdGaussian d)) ∂ν := by
-    rw [intervalIntegral.integral_of_le hab]
-    refine setIntegral_congr_fun measurableSet_Ioc fun z hz ↦ ?_
-    have hz' : zc z = z := hzc_eq ⟨hz.1.le, hz.2⟩
-    simp_rw [Hc, hz']
-  rw [hlhs, hrhs]
-  exact hswap
+/-! ### Section 1: Trigonometric integrals on `[-π, π]` -/
 
 private lemma integral_abs_cos_four : ∫ t in (-Real.pi)..Real.pi, |Real.cos t| = 4 := by
   have hc_int : ∀ a b : ℝ, IntervalIntegrable (fun t ↦ |Real.cos t|) volume a b :=
@@ -478,6 +441,51 @@ theorem chaos4_pair_l1_lt {d : ℕ} {a b : MvPolynomial (Fin d) ℝ} {K : ℝ} (
     linarith
   rw [← Real.sqrt_sq hL_nn, ← Real.sqrt_sq hR_pos.le]
   exact Real.sqrt_lt_sqrt (sq_nonneg L) hLR_sq
+
+/-- **Sharp unconditional complex-pair `L¹`–`L²` bound (`<`) on `Chaos4 × Chaos4`**: whenever
+`0 < gaussE d (a ^ 2 + b ^ 2)`,
+`∫ x, √(a(x)² + b(x)²) ∂γ_d < (√π / 2) · √(gaussE d (a ^ 2 + b ^ 2))`. -/
+theorem chaos4_pair_l1_lt_sqrt_pi_div_two {d : ℕ} {a b : MvPolynomial (Fin d) ℝ}
+    (ha : Chaos4 a) (hb : Chaos4 b) (hpos : 0 < gaussE d (a ^ 2 + b ^ 2)) :
+    ∫ x, √(eval x a ^ 2 + eval x b ^ 2) ∂(stdGaussian d)
+      < (√Real.pi / 2) * √(gaussE d (a ^ 2 + b ^ 2)) := by
+  have h := chaos4_pair_l1_lt (K := √(2 / Real.pi)) (by positivity)
+    (fun θ hθ ↦ chaos4_l1_lt_sqrt_two_div_pi_sharp
+      ((ha.const_mul (Real.cos θ)).sub (hb.const_mul (Real.sin θ))) hθ) hpos
+  refine h.trans_eq ?_
+  have hpi0 : 0 < Real.pi := Real.pi_pos
+  have hsp_ne : √Real.pi ≠ 0 := (Real.sqrt_pos.2 hpi0).ne'
+  have hs2_ne : (√2 : ℝ) ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
+  have hpi_sq : Real.pi = √Real.pi * √Real.pi := (Real.mul_self_sqrt hpi0.le).symm
+  rw [Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 2)]
+  calc (Real.pi / (2 * √2)) * (√2 / √Real.pi) * √(gaussE d (a ^ 2 + b ^ 2))
+      = ((√Real.pi * √Real.pi) / (2 * √2)) * (√2 / √Real.pi)
+          * √(gaussE d (a ^ 2 + b ^ 2)) := by nth_rw 1 [hpi_sq]
+    _ = (√Real.pi / 2) * √(gaussE d (a ^ 2 + b ^ 2)) := by
+        field_simp [hsp_ne, hs2_ne]
+
+/-- **Sharp unconditional complex-pair `L¹`–`L²` bound (`≤`) on `Chaos4 × Chaos4`**:
+`∫ x, √(a(x)² + b(x)²) ∂γ_d ≤ (√π / 2) · √(gaussE d (a ^ 2 + b ^ 2))`. -/
+theorem chaos4_pair_l1_le_sqrt_pi_div_two {d : ℕ} {a b : MvPolynomial (Fin d) ℝ}
+    (ha : Chaos4 a) (hb : Chaos4 b) :
+    ∫ x, √(eval x a ^ 2 + eval x b ^ 2) ∂(stdGaussian d)
+      ≤ (√Real.pi / 2) * √(gaussE d (a ^ 2 + b ^ 2)) := by
+  have hnn : 0 ≤ gaussE d (a ^ 2 + b ^ 2) := by
+    rw [map_add]; exact add_nonneg (gaussE_sq_nonneg a) (gaussE_sq_nonneg b)
+  rcases hnn.eq_or_lt with h0 | hpos
+  · have hzero : ∫ x, (eval x a ^ 2 + eval x b ^ 2) ∂(stdGaussian d) = 0 := by
+      rw [gaussE_apply] at h0
+      simpa only [map_add, map_pow] using h0.symm
+    have hae := (integral_eq_zero_iff_of_nonneg
+      (fun x ↦ add_nonneg (sq_nonneg (eval x a)) (sq_nonneg (eval x b)))
+      (integrable_eval (a ^ 2 + b ^ 2) |>.congr
+        (Eventually.of_forall fun x ↦ by simp))).1 hzero
+    have hlhs0 : ∫ x, √(eval x a ^ 2 + eval x b ^ 2) ∂(stdGaussian d) = 0 := by
+      refine integral_eq_zero_of_ae (hae.mono fun x hx ↦ ?_)
+      dsimp only [Pi.zero_apply] at hx ⊢
+      rw [hx, Real.sqrt_zero]
+    rw [hlhs0, ← h0, Real.sqrt_zero, mul_zero]
+  · exact (chaos4_pair_l1_lt_sqrt_pi_div_two ha hb hpos).le
 
 /-- Unconditional global complex-pair bound on `Chaos4`:
 `∫ x, √(a(x)² + b(x)²) ∂γ_d < (829 π / (2000 √2)) √(gaussE d (a ^ 2 + b ^ 2))` when `> 0`. -/
