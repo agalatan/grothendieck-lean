@@ -209,7 +209,7 @@ def main() -> int:
         V.run_all_checks(d, base_cpp, repo_root, base_size)
     expect_failure("C21_dropping_D3h_univ_on_g83_c0_exceeds_0p35", c21)
 
-    # 22. Positive M1 share injected on g80_0.85 finite Stage-0 gate point:
+    # 22. Positive M1 share injected on g80_0.85 second-order 5-shell Stage-0 grid point:
     def c22():
         d = copy.deepcopy(base_data)
         pt = d["stage0_samples"][1]["finite_gate"]["pts"][2]
@@ -217,7 +217,7 @@ def main() -> int:
         V.run_all_checks(d, base_cpp, repo_root, base_size)
     expect_failure("C22_g80_finite_gate_M1_positive", c22)
 
-    # 23. Finite Stage-0 M1 share >= 7/20 injected on g83_0.85:
+    # 23. Second-order 5-shell Stage-0 M1 share >= 7/20 injected on g83_0.85:
     def c23():
         d = copy.deepcopy(base_data)
         pt = d["stage0_samples"][7]["finite_gate"]["pts"][2]

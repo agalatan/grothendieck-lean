@@ -4,15 +4,15 @@
 //   1. Sharp-radius (rho_0 = 886227/10^6 > sqrt(pi)/2) plain law-layer caps H4_j
 //      across all 24 denominator-10^6 rational g80 rows (0.6600..0.8860), plus
 //      admissible rational multi-atom primal witnesses and peak binding-box export.
-//   2. Zero-core odd scalars Z_0 and quintic-k-defended Z_ret(-11/25), global all-s >= 0
-//      coupled 9-mode (18x18 real -> two 9x9 blocks) minus-swap pure-cost ratio < 1
-//      (E_max == 0 across [0.528, 0.886227]), and simultaneous COUPLED.md (A_j, a_j)
-//      15-sector finite-amplitude decoupling across all 24 g80 rows.
+//   2. Zero-core odd scalars Z_0 and quintic-k-defended Z_ret(-3/40), global all-s >= 0
+//      coupled 9-mode local quadratic Hessian < 1 on the 17 rows 0.8000..0.8860,
+//      and simultaneous COUPLED.md (A_j, a_j) 12-mode quintic finite-amplitude
+//      quadratic decoupling (E_max == 0) across all 24 g80 rows.
 //   3. All-dimension c -> 0+ 4-channel Slice-Gram SOS saddle enclosures (full-line
 //      Radon Weierstrass integrator, zero erf, zero trig) on g80, g81, g82, g83.
-//   4. Finite-amplitude Stage-0 gate (#922) outward interval enclosures across
-//      c in {1/10, 3/10, 3/5, 1} x sigma in {1/2, 9/10, 1, 11/10} * sigma_* on
-//      representative rows (t = 0.80, 0.85) of g80, g81, g82, g83 (128 gate points).
+//   4. Second-order 5-shell Stage-0 gate (Refs #922) outward interval enclosures
+//      across c in {1/10, 3/10, 3/5, 1} x sigma in {1/2, 9/10, 1, 11/10} * sigma_*
+//      on representative rows (t = 0.80, 0.85) of g80, g81, g82, g83 (128 grid points).
 //
 // Zero external dependencies; zero calls to libm transcendental or sqrt/ldexp routines.
 // Build:
@@ -549,7 +549,7 @@ struct RowCtx {
   I l, beta, bA, bB, nu5, k_q, Ls;
   I alp, gamB, a0, a2, d2, c0, c1, c2;
   I A_coup, a_coup;
-  // Retained odd-k defender coefficients: c11=-11/25, c20=-11/25, c0_xi=-3/5, c32=-1/4
+  // Retained odd-k defender coefficients: c11=-3/40, c20=-3/40, c0_xi=-9/20, c32=-7/100 (exact net budgets p1 - c^2 p2)
   I c11_k, c20_k, c0_xi, c32_k;
   I inv_norm_k1, inv_norm_k2, inv_norm_k3, inv_sqrt_p2;
 
@@ -2142,7 +2142,7 @@ PureCostResult certify_row_pure_cost(const RowCtx& rw) {
 
 // ============================================================================
 // 7. Module M3: Full-Line Radon c -> 0+ All-Dimension 4-Channel SOS Saddle
-//    and 128-Point Finite-Amplitude Stage-0 Gate (#922) Certification
+//    and 128-Point Second-Order 5-Shell Stage-0 Gate (Refs #922) Certification
 // ============================================================================
 struct Stage0SampleSpec {
   const char* id;
@@ -2426,7 +2426,7 @@ RadonC0Result certify_radon_c0(const Stage0SampleSpec& sp) {
 }
 
 // ============================================================================
-// 8. Finite-Amplitude Stage-0 Gate (#922): 16 Gate Points per Sample Row
+// 8. Second-Order 5-Shell Stage-0 Gate (Refs #922): 16 Grid Points per Sample Row
 //    c in {1/10, 3/10, 3/5, 1} x sigma_mult in {1/2, 9/10, 1, 11/10}
 // ============================================================================
 // Uses polar decomposition w_tilde = u_w e^{i omega_tilde} (removing |w_c| = 0
@@ -3769,7 +3769,7 @@ FiniteSpikeGateSummary certify_finite_stage0_gate(const Stage0SampleSpec& sp,
       I sh_M1 = val_M1 / denom;
       I sh_M2 = val_M2 / denom;
 
-      // Assert #922 Stage-0 resolution: M1, M2 < 0 on g80, M1, M2 < 1/100 on g81, M1 < 7/20 & M2 < 1/5 on g82/g83!
+      // Assert second-order 5-shell gate bounds: M1, M2 < 0 on g80, M1, M2 < 1/100 on g81, M1 < 7/20 & M2 < 1/5 on g82/g83:
       std::string gstr(sp.game);
       if (gstr == "g80") {
         require(sh_M1.h < 0.0 && sh_M2.h < 0.0, std::string("M1,M2 < 0 failed on ") + sp.id);
@@ -3966,7 +3966,7 @@ int main(int argc, char** argv) {
   }
   std::cout << "[certify_h8] Built universal polar kernels for c in {1/10, 3/10, 3/5}.\n" << std::flush;
 
-  // Step 3: Certify Radon c -> 0+ all-dim SOS & 128 finite Stage-0 gate points across 8 sample rows (<= 6 threads):
+  // Step 3: Certify Radon c -> 0+ all-dim SOS & 128 second-order 5-shell Stage-0 grid points across 8 sample rows (<= 6 threads):
   std::array<RadonC0Result, 8> radon_res{};
   std::array<FiniteSpikeGateSummary, 8> fgate_res{};
   {

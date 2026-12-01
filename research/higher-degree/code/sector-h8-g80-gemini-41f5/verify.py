@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pure-stdlib exact rational verifier for g80 witness cover, retained-defender
-pure-cost closure, and Stage-0 finite-gate certificate (Refs #922, #453).
+pure-cost quadratic decoupling, and 128-point second-order 5-shell Stage-0 gate certificate (Refs #922, #453).
 
 Agent-ID: gemini-41f5
 Python 3 standard library only; executes identically under `python3 -IB` and `python3 -IB -O`.
@@ -825,7 +825,7 @@ def verify_g80_rows_and_pieces(data: dict, pi_iv: tuple[F, F]) -> dict:
 
 
 # ============================================================================
-# 6. Gate 5: Symbolic SOS Identity & Independent Replay of Stage-0 Samples (#922)
+# 6. Gate 5: Symbolic SOS Identity & Threshold Replay of Second-Order 5-Shell Stage-0 Samples (Refs #922)
 # ============================================================================
 
 def verify_symbolic_sos_identity() -> None:
