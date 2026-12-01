@@ -1,0 +1,70 @@
+name: Janson chaos (Lean)
+
+# The Lean package in janson-chaos/: sharp L1-L2 inequalities on the real (and complex) Wiener chaos of degrees 3
+# and 4 (#1028). It is a self-contained Lake package with its own lakefile, lean-toolchain and lake-manifest.json,
+# independent of the root Grothe package: changing it never runs the root proof check or touches the node caps.
+# This job tests the package alone: it has no sorry, axiom or unchecked code; its generated Lean files match their
+# committed data; the generator tests pass; it builds with its pinned Lean and Mathlib, with warnings as errors; and its
+# public theorems depend on no axioms beyond propext, Classical.choice and Quot.sound (janson-chaos/check_axioms.py).
+# gaussian-hilbert and gaussian-field are required by the package but not imported yet; a last, non-blocking step tries
+# to build them on our Lean/Mathlib, so a breakage there is visible before anyone imports them.
+# It runs when a file under janson-chaos/ changes, when this file changes, or by hand (workflow_dispatch).
+
+on:
+  push:
+    paths:
+      - 'janson-chaos/**'
+      - '.github/workflows/janson-chaos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: janson-chaos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: No sorry, axiom or unchecked code
+        run: |
+          ! grep -rn --include='*.lean' --exclude-dir=.lake -E '\bsorry\b|^[[:space:]]*(private[[:space:]]+)?axiom[[:space:]]|native_decide|implemented_by|@\[extern|\bunsafe\b|debug\.skipKernelTC|Task\.spawn' janson-chaos
+
+      - name: Generated files match their data; generator tests
+        working-directory: janson-chaos
+        run: |
+          python3 -m py_compile check_axioms.py tools/*.py scripts/*.py
+          python3 tools/gen_third_chaos.py --check
+          python3 tools/gen_fourth_chaos.py --check
+          for t in scripts/test_*.py; do python3 "$t"; done
+
+      - name: Lean toolchain and Mathlib (from the Mathlib cache)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: janson-chaos
+          use-mathlib-cache: true
+          use-github-cache: false
+          build: false
+
+      - name: Build the package (warnings are errors)
+        working-directory: janson-chaos
+        run: lake build --wfail
+
+      - name: Axioms (standard ones only)
+        working-directory: janson-chaos
+        run: |
+          set -o pipefail
+          lake env lean Axioms.lean | tee axioms.txt
+          python3 check_axioms.py axioms.txt
+
+      - name: gaussian-hilbert and gaussian-field build on our Lean/Mathlib (information only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 90
+        working-directory: janson-chaos
+        run: lake build GaussianHilbert GaussianField

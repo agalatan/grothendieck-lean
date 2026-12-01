@@ -1,0 +1,39 @@
+# Lean proofs of sharp L¹–L² inequalities on Wiener chaos (Janson's problem, p = 1), degrees 3 and 4.
+#
+# A self-contained Lake package, independent of the root `Grothe` package: it has its own lakefile,
+# lean-toolchain and lake-manifest.json, so changing it never touches the root build or its node caps.
+#
+#   lake exe cache get              # Mathlib's compiled files
+#   lake build                      # every module of the library below
+#   lake env lean Axioms.lean       # the axioms of the public theorems
+#
+# The modules keep their original names `Grothe.Chaos.Third.*` and `Grothe.Chaos.Fourth.*` (moved from the
+# root package, #1028). `Grothe/Chaos/Third` is still also in the root package, which uses it in the main
+# lower-bound proof (`Grothe/LowerAnalytic/ThirdChaosBridge.lean`); that copy goes once the root depends on
+# this package (next full-build batch, #1027).
+#
+# `gaussian-hilbert` and `gaussian-field` are required but not imported yet (#1028, Phase 2). They pin older
+# Lean/Mathlib versions upstream; Lake resolves Mathlib to the version below, and nothing here builds them.
+name = "janson-chaos"
+defaultTargets = ["JansonChaos"]
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[require]]
+name = "GaussianField"
+git = "https://github.com/mrdouglasny/gaussian-field.git"
+rev = "dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33"
+
+[[require]]
+name = "gaussian-hilbert"
+git = "https://github.com/mrdouglasny/gaussian-hilbert.git"
+rev = "4d055b0bf3722c73bd6c327eeabd8a8a72ab4c7e"
+
+[[lean_lib]]
+name = "JansonChaos"
+globs = ["JansonChaos", "Grothe.Chaos.+"]
