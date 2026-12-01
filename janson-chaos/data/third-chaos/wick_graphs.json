@@ -1,0 +1,18 @@
+{
+  "kind": "third_chaos_wick_graphs",
+  "rule": "max",
+  "moments": [
+    [
+      2,
+      "wg2"
+    ],
+    [
+      4,
+      "wg4"
+    ],
+    [
+      6,
+      "wg6"
+    ]
+  ]
+}
