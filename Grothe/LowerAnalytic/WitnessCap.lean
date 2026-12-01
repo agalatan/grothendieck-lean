@@ -561,57 +561,106 @@ theorem normQk_le_rho {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n + n)))
     (hg : g ∈ Unimod (stdGaussian (n + n))) : ‖QkOf n f g‖ ≤ ρ :=
   norm_starProjection_H21_le_rho n (norm_kOf_le n hf hg)
 
-/-- **Certified first-moment upper bound on `H₂,₁`**: `E|ψ| ≤ 93/100` for every unit `ψ ∈ H₂,₁`
-(from the antiholomorphic Stein calculus and kernel-verified 23-row certificate
-`first_moment_le_93`). -/
-theorem integral_norm_le_93_of_mem_H21 {ψ : L2G n} (hψ : ψ ∈ H21 n)
-    (h1 : ‖ψ‖ = 1) : ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ 93 / 100 := by
+/-- **Sharp `L¹` bound on unit `H₂,₁`**: every unit `ψ ∈ H21 n` satisfies
+`∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < √π / 2` (from `first_moment_lt_sqrt_pi_div_two_unit`,
+`ThirdChaosBridge.lean`). -/
+theorem integral_norm_H21_lt_sqrt_pi_div_two_unit {ψ : L2G n} (hψ : ψ ∈ H21 n)
+    (h1 : ‖ψ‖ = 1) : ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < √Real.pi / 2 := by
   obtain ⟨c, rfl⟩ := exists_wick_repr n hψ
-  have h93 := first_moment_le_93 _ _ (chaos3_reP n c) (integral_reP_sq_eq_half n c h1)
-    (circular_reP_imP n c)
-  refine le_trans (le_of_eq ?_) h93
+  have hlt := first_moment_lt_sqrt_pi_div_two_unit _ _ (chaos3_reP n c)
+    (integral_reP_sq_eq_half n c h1) (circular_reP_imP n c)
+  refine lt_of_eq_of_lt ?_ hlt
   refine integral_congr_ae ((repr_ae n c).mono fun x hx ↦ ?_)
   simp only at hx ⊢
   rw [hx, Complex.norm_def, Complex.normSq_mk, radU]
   simp only [map_add, map_mul]
 
-/-- **Homogeneous certified first-moment upper bound on `H₂,₁`**: `E|ψ| ≤ (93/100) ‖ψ‖` for
-every `ψ ∈ H₂,₁` (including `ψ = 0`). -/
-theorem integral_norm_le_93_mul_norm_of_mem_H21 {ψ : L2G n} (hψ : ψ ∈ H21 n) :
-    ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ (93 / 100) * ‖ψ‖ := by
-  rcases (norm_nonneg ψ).eq_or_lt with h0 | h0
-  · have hψ0 : ψ = 0 := norm_eq_zero.1 h0.symm
-    rw [hψ0, norm_zero, mul_zero]
+/-- **Sharp `L¹`–`L²` inequality on `H₂,₁`, strict form**: every nonzero `ψ ∈ H21 n` satisfies
+`∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < (√π / 2) * ‖ψ‖`. -/
+theorem integral_norm_H21_lt_sqrt_pi_div_two {ψ : L2G n} (hψ : ψ ∈ H21 n) (hne : ψ ≠ 0) :
+    ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) < (√Real.pi / 2) * ‖ψ‖ := by
+  have hpos : 0 < ‖ψ‖ := norm_pos_iff.mpr hne
+  set u : L2G n := ((‖ψ‖ : ℂ)⁻¹) • ψ
+  have hu_mem : u ∈ H21 n := Submodule.smul_mem _ _ hψ
+  have hu_norm : ‖u‖ = 1 := by
+    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+      inv_mul_cancel₀ hpos.ne']
+  have hunit := integral_norm_H21_lt_sqrt_pi_div_two_unit n hu_mem hu_norm
+  have hscale : ∫ x, ‖u x‖ ∂(stdGaussian (n + n))
+      = ‖ψ‖⁻¹ * ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae ?_
+    filter_upwards [Lp.coeFn_smul ((‖ψ‖ : ℂ)⁻¹) ψ] with x hx
+    rw [hx, Pi.smul_apply, norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm]
+  rw [hscale] at hunit
+  have hmul := mul_lt_mul_of_pos_left hunit hpos
+  rw [← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul] at hmul
+  linarith
+
+/-- **Sharp `L¹`–`L²` inequality on `H₂,₁`**: every `ψ ∈ H21 n` satisfies
+`∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ (√π / 2) * ‖ψ‖`. -/
+theorem integral_norm_H21_le_sqrt_pi_div_two {ψ : L2G n} (hψ : ψ ∈ H21 n) :
+    ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ (√Real.pi / 2) * ‖ψ‖ := by
+  by_cases hne : ψ = 0
+  · rw [hne, norm_zero, mul_zero]
     refine le_of_eq (integral_eq_zero_of_ae ?_)
     filter_upwards [Lp.coeFn_zero ℂ 2 (stdGaussian (n + n))] with x hx
     rw [hx]; simp
-  · have hu : ‖((‖ψ‖ : ℂ))⁻¹ • ψ‖ = 1 := by
-      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        inv_mul_cancel₀ h0.ne']
-    have h3 := integral_norm_le_93_of_mem_H21 n (Submodule.smul_mem _ ((‖ψ‖ : ℂ)⁻¹) hψ) hu
-    have h4 : ∫ x, ‖(((‖ψ‖ : ℂ))⁻¹ • ψ : L2G n) x‖ ∂(stdGaussian (n + n))
-        = ‖ψ‖⁻¹ * ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) := by
-      rw [← integral_const_mul]
-      refine integral_congr_ae ?_
-      filter_upwards [Lp.coeFn_smul ((‖ψ‖ : ℂ)⁻¹) ψ] with x hx
-      rw [hx, Pi.smul_apply, norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm]
-    rw [h4, inv_mul_le_iff₀ h0] at h3
-    linarith
+  · exact (integral_norm_H21_lt_sqrt_pi_div_two n hψ hne).le
+
+/-- **Strict projection norm bound on `H₂,₁`**: for every `c : L2G n` with `‖c x‖ ≤ 1` a.e.,
+`‖(H21 n).starProjection c‖ < √π / 2`. -/
+theorem norm_starProjection_H21_lt_sqrt_pi_div_two {c : L2G n}
+    (hc : ∀ᵐ x ∂(stdGaussian (n + n)), ‖c x‖ ≤ 1) :
+    ‖(H21 n).starProjection c‖ < √Real.pi / 2 := by
+  set w := (H21 n).starProjection c
+  by_cases hw : w = 0
+  · rw [hw, norm_zero]; positivity
+  · have hpos : 0 < ‖w‖ := norm_pos_iff.mpr hw
+    have hl1 := integral_norm_H21_lt_sqrt_pi_div_two n ((H21 n).starProjection_apply_mem c) hw
+    have hsq : ‖w‖ ^ 2 ≤ ∫ x, ‖w x‖ ∂(stdGaussian (n + n)) :=
+      norm_sq_starProjection_le_integral n (H21 n) hc
+    have hlt : ‖w‖ * ‖w‖ < (√Real.pi / 2) * ‖w‖ := by nlinarith
+    exact lt_of_mul_lt_mul_right hlt hpos.le
+
+/-- **Sharp projection norm bound on `H₂,₁`**: for every `c : L2G n` with `‖c x‖ ≤ 1` a.e.,
+`‖(H21 n).starProjection c‖ ≤ √π / 2`. -/
+theorem norm_starProjection_H21_le {c : L2G n}
+    (hc : ∀ᵐ x ∂(stdGaussian (n + n)), ‖c x‖ ≤ 1) :
+    ‖(H21 n).starProjection c‖ ≤ √Real.pi / 2 :=
+  (norm_starProjection_H21_lt_sqrt_pi_div_two n hc).le
+
+/-- **Sharp cubic difference projection bound** `‖QkOf n f g‖ < √π / 2` for unimodular `(f, g)`. -/
+theorem norm_QkOf_lt_sqrt_pi_div_two {f g : L2G n}
+    (hf : f ∈ Unimod (stdGaussian (n + n))) (hg : g ∈ Unimod (stdGaussian (n + n))) :
+    ‖QkOf n f g‖ < √Real.pi / 2 :=
+  norm_starProjection_H21_lt_sqrt_pi_div_two n (norm_kOf_le n hf hg)
+
+/-- **Sharp cubic difference projection bound** `‖QkOf n f g‖ ≤ √π / 2` for unimodular `(f, g)`. -/
+theorem norm_QkOf_le_sqrt_pi_div_two {f g : L2G n}
+    (hf : f ∈ Unimod (stdGaussian (n + n))) (hg : g ∈ Unimod (stdGaussian (n + n))) :
+    ‖QkOf n f g‖ ≤ √Real.pi / 2 :=
+  (norm_QkOf_lt_sqrt_pi_div_two n hf hg).le
+
+/-- **Certified first-moment upper bound on `H₂,₁`**: `E|ψ| ≤ 93/100` for every unit `ψ ∈ H₂,₁`
+(from `integral_norm_H21_lt_sqrt_pi_div_two_unit` and `√π / 2 < 93/100`). -/
+theorem integral_norm_le_93_of_mem_H21 {ψ : L2G n} (hψ : ψ ∈ H21 n)
+    (h1 : ‖ψ‖ = 1) : ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ 93 / 100 :=
+  (integral_norm_H21_lt_sqrt_pi_div_two_unit n hψ h1).le.trans sqrt_pi_div_two_lt_93.le
+
+/-- **Homogeneous certified first-moment upper bound on `H₂,₁`**: `E|ψ| ≤ (93/100) ‖ψ‖` for
+every `ψ ∈ H₂,₁` (including `ψ = 0`). -/
+theorem integral_norm_le_93_mul_norm_of_mem_H21 {ψ : L2G n} (hψ : ψ ∈ H21 n) :
+    ∫ x, ‖ψ x‖ ∂(stdGaussian (n + n)) ≤ (93 / 100) * ‖ψ‖ :=
+  (integral_norm_H21_le_sqrt_pi_div_two n hψ).trans
+    (mul_le_mul_of_nonneg_right sqrt_pi_div_two_lt_93.le (norm_nonneg ψ))
 
 /-- **Certified projection duality on `H₂,₁`**: the projection of a function bounded by one has
-norm at most `93/100`, since `‖Πc‖² = Re⟪c, Πc⟫ ≤ E|Πc| ≤ (93/100) ‖Πc‖`. -/
+norm at most `93/100`, since `‖Πc‖ < √π / 2 < 93/100`. -/
 theorem norm_starProjection_H21_le_93 {c : L2G n}
     (hc : ∀ᵐ x ∂(stdGaussian (n + n)), ‖c x‖ ≤ 1) :
-    ‖(H21 n).starProjection c‖ ≤ 93 / 100 := by
-  obtain ⟨w, hw⟩ : ∃ w : L2G n, w = (H21 n).starProjection c := ⟨_, rfl⟩
-  have hmem : w ∈ H21 n := hw ▸ (H21 n).starProjection_apply_mem c
-  rw [← hw]
-  rcases (norm_nonneg w).eq_or_lt with h0 | h0
-  · rw [← h0]; norm_num
-  · have h3 := integral_norm_le_93_mul_norm_of_mem_H21 n hmem
-    have hw2 : ‖w‖ ^ 2 ≤ ∫ x, ‖w x‖ ∂(stdGaussian (n + n)) :=
-      hw ▸ norm_sq_starProjection_le_integral n (H21 n) hc
-    nlinarith
+    ‖(H21 n).starProjection c‖ ≤ 93 / 100 :=
+  (norm_starProjection_H21_lt_sqrt_pi_div_two n hc).le.trans sqrt_pi_div_two_lt_93.le
 
 /-- **Certified cubic projection upper bound** `‖P₂,₁ k‖ ≤ 93/100` for a unimodular pair. -/
 theorem normQk_le_93 {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n + n)))

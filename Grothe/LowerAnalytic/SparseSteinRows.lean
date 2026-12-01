@@ -64,7 +64,8 @@ theorem actual_deductions_band {E : Type*} [NormedAddCommGroup E] [InnerProductS
   obtain ⟨hs₀,hs₁⟩ := circular_fourth_excess_mem hA haa hc
   obtain ⟨sl,hsl,hlo,hhi⟩ := slice_exists hs₀ hs₁
   have cut := steinCut_of_inputs _ hM hGI
-  have radius := first_moment_le_93 A B hA haa hc
+  have radius := (first_moment_le_sqrt_pi_div_two_unit A B hA haa hc).trans
+    sqrt_pi_div_two_lt_93.le
   have hp8 := h8.1
   have hp9 := h9.1
   rw [row08FullNodes_eq, show row08.smax = row08Smax by decide +kernel] at hp8

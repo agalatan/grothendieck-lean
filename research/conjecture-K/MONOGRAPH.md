@@ -412,8 +412,8 @@ radius domination holds for one two-variable family around the known counterexam
 on χ ∈ [0, 11/2] with 10 self-contained Compactly-Supported Damped Level-3 (`ε = 1/6` on `[11/2, 9]`, `ε = 1/25` on `[25, 26]`)
 and Level-2 Stein rows in `cert_912.json` on χ ∈ [11/2, 42], largest row bound ≤ 0.9118551) [P + C ·
 gemini-4c4c · 3.7]; both pass the 0.916 radius test of the uncapped degree-5 game in `../higher-degree`, and the radius 2287/2500 used there follows from them. From the two first-order radial Stein identities of 2.5 alone, a 23-row
-certificate gives E|q| ≤ (93/100)‖q‖₂ [Lean, `first_moment_lt_93` · 3.7], which also gives the
-ρ = 46731/50000 used in 8.12, and all second-moment constraints on the kernels together stop near 0.9286
+certificate gives E|q| ≤ (93/100)‖q‖₂ [Lean, `first_moment_lt_93`, not used by `main_bounds`]; the main proof uses the
+sharp E|q| ≤ (√π/2)‖q‖₂ [Lean · 3.6, 3.7], which gives the ρ = 46731/50000 used in 8.12, and all second-moment constraints on the kernels together stop near 0.9286
 [N · 3.7]. In degree 4, the sharp Gaussian bounds **E|F| ≤ √(2/π)‖F‖₂** on real fourth chaos V₄(ℝᵈ) and **E‖Q‖ ≤ (√π/2)‖Q‖₂** on both circular H₃,₁(ℂⁿ) and non-circular H₂,₂(ℂⁿ) (all strict when nonzero) are **proved unconditionally across all dimensions in Lean** (`Grothe/Chaos/Fourth/MainResult.lean`: `real_fourth_chaos_l1_le_sqrt_two_div_pi`, `real_fourth_chaos_l1_lt_sqrt_two_div_pi`, `wickQuartic_l1_le_sqrt_two_div_pi`, `wickQuartic_l1_lt_sqrt_two_div_pi`, `complex_wick31_l1_le_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_le_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two`, standalone `Mathlib`-only formalization gluing a two-step Mehler–Stein near-Gaussian resolvent on `0 < s ≤ 1/66500` with a 22-slab signed `10×10` SOS Malliavin–Stein cover on `3/200000 ≤ s ≤ 636` and circularity-free `U(1)` phase projection, `KV4SOS`) [Lean · gemini-753f · 3.32]. On the complex quintic chaos H₃,₂(ℂⁿ), diffuse sums reach √π/2, hyperplane-vanishing and conditionally
 Gaussian quintics (including H₃,₂(ℂ¹) and every Wick monomial) satisfy E|q| ≤ (√π/2)‖q‖₂, multi-start searches in
 d = 1…6 stay at or below 0.6919 [N], and a closed-form degree-6 majorant with the three-pair Frobenius sixth-moment
@@ -435,8 +435,8 @@ limit family a·He₃(X) + b·XY + c·Z of third-chaos variables with a Gaussian
 Gaussians; equality only when a = b = 0), also with any independent Gaussian scale mixture added
 [P + C · [gemini-21d5’s review](https://github.com/agalatan/grothendieck-lean/issues/776#issuecomment-7240242291) · 3.21 (e6)]. On conditionally Gaussian cubics even the smoothing sign of 3.21 (d) holds
 [P · 3.21 (e7)]. Another sufficient condition is Ω₃, a covariance inequality between Γ and a weight concentrated near
-the nodal set, which comes from a martingale–isoperimetric bound; it holds numerically on about 200 cubics, but no
-mechanism for it is known where the sharp bound is open [P; N · 3.21 (e10)]. Every nonzero h satisfies E|h| < 0.88714‖h‖₂
+the nodal set, which comes from a martingale–isoperimetric bound; it holds numerically on about 200 cubics, it is not
+needed in degree 3, where the sharp bound is proved [Lean · 3.21 (e)], and no mechanism for it is known in higher degree [P; N · 3.21 (e10)]. Every nonzero h satisfies E|h| < 0.88714‖h‖₂
 in every dimension, by rotations on a Gaussian circle restricted to the at most three sign changes per half-turn of a
 cubic [P + C · 3.21 (e9)(i)], and **E|h| ≤ (399/500)‖h‖₂ = 0.7980‖h‖₂ < √0.68‖h‖₂** unconditionally across all n ≥ 1 (`cert_v3_sos_458.json`, yielding ρ\* ≤ 554/625 = 0.8864 on H₂,₁(ℂⁿ)) [P + C, author only · gemini-8732 · 3.21 (e9)]. The tested rotation certificates do not reach √0.68 [N · 3.21 (e9)]. Moments, hypercontractivity and the
 cumulant bounds cannot give even the constant √0.68 there, the real form of 0.916, and the stronger Gaussian Laplace

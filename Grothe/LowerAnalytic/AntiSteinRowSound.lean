@@ -1,6 +1,6 @@
 import Grothe.LowerAnalytic.AntiSteinRowCheck
 import Grothe.LowerAnalytic.RadiusCheck
-import Grothe.LowerAnalytic.SharpRadius
+import Grothe.LowerAnalytic.ThirdChaosBridge
 import Grothe.Lower.Sweep
 
 /-!
@@ -2701,7 +2701,7 @@ private lemma sigmaNode_integral_le {d : ℕ} (a b : MvPolynomial (Fin d) ℝ) (
     simp only [e]
     rw [integral_add (eval_pow_integrable' a 2) (eval_pow_integrable' b 2), haa, hbb]; norm_num
   have hrad93 : ∫ x, √(eval x (radU a b)) ∂(stdGaussian d) ≤ (93 / 100 : ℝ) :=
-    first_moment_le_93 a b ha haa hc
+    (first_moment_le_sqrt_pi_div_two_unit a b ha haa hc).trans sqrt_pi_div_two_lt_93.le
   have i_sqrt : Integrable (fun x ↦ √(eval x (radU a b))) (stdGaussian d) := by
     refine ((integrable_const (1 : ℝ)).add (integrable_eval (radU a b))).mono'
       (Real.continuous_sqrt.comp_aestronglyMeasurable (integrable_eval (radU a b)).aestronglyMeasurable)
