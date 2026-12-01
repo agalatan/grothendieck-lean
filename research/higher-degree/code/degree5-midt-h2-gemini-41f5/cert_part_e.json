@@ -1,0 +1,36 @@
+{
+  "schema": "midt-h2-part-e-v1",
+  "agent_id": "gemini-41f5",
+  "eps": "4/5",
+  "eta": "341/2500",
+  "target": "1000/1403",
+  "c_ell": "431/500",
+  "obstruction_e1_418s": {
+    "description": "4.18s elliptic Gaussian water-filling block obstruction on g80 at t = 21/50",
+    "t": "21/50",
+    "r0": "17/20"
+  },
+  "obstruction_e2_y8": {
+    "description": "Universal QuinticKSide (nu = eta/2) y_8 = Im(z_1) obstruction for every R >= diag(eps, -eta) and E >= 0",
+    "receipt_file": "result_midt_h2.json",
+    "witness_ids": [
+      "y8_t55",
+      "y8_t60"
+    ]
+  },
+  "obstruction_e3_p7": {
+    "description": "Scalar P7 remote-ball (t^2 + A <= pi/4) water-filling Gaussian obstruction on g80 at t = 27/50 and t = 11/20",
+    "witnesses": [
+      {
+        "id": "p7_t54",
+        "t": "27/50",
+        "r0": "249/200"
+      },
+      {
+        "id": "p7_t55",
+        "t": "11/20",
+        "r0": "127/100"
+      }
+    ]
+  }
+}
