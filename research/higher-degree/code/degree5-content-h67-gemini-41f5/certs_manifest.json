@@ -706,10 +706,9 @@
     "certs_shard_15.json",
     "certs_shard_16.json",
     "certs_shard_17.json",
-    "certs_shard_18.json",
-    "certs_shard_19.json"
+    "certs_shard_18.json"
   ],
-  "total_certs": 2304,
+  "total_certs": 2260,
   "piece_summaries": [
     {
       "piece_id": "P03",
@@ -723,20 +722,20 @@
         27225483,
         100000000
       ],
-      "total_certs": 101,
+      "total_certs": 99,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 9,
-        "H7_ALLOW": 91
+        "H7_ALLOW": 89
       },
       "min_theta_allow": [
         1,
         1000
       ],
       "max_theta_allow": [
-        31,
-        250
+        4,
+        25
       ]
     },
     {
@@ -755,16 +754,16 @@
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 10,
-        "H7_ALLOW": 81
+        "KAEP_DF": 9,
+        "H7_ALLOW": 82
       },
       "min_theta_allow": [
-        1,
+        3,
         1000
       ],
       "max_theta_allow": [
-        4,
-        25
+        175,
+        888
       ]
     },
     {
@@ -779,15 +778,15 @@
         23308619,
         100000000
       ],
-      "total_certs": 87,
+      "total_certs": 85,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 9,
-        "H7_ALLOW": 77
+        "H7_ALLOW": 75
       },
       "min_theta_allow": [
-        1,
+        3,
         1000
       ],
       "max_theta_allow": [
@@ -811,16 +810,16 @@
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 10,
-        "H7_ALLOW": 67
+        "KAEP_DF": 9,
+        "H7_ALLOW": 68
       },
       "min_theta_allow": [
-        3,
-        1000
+        1,
+        200
       ],
       "max_theta_allow": [
-        175,
-        888
+        61,
+        250
       ]
     },
     {
@@ -835,12 +834,12 @@
         19795083,
         100000000
       ],
-      "total_certs": 71,
+      "total_certs": 73,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 9,
-        "H7_ALLOW": 61
+        "H7_ALLOW": 63
       },
       "min_theta_allow": [
         1,
@@ -863,20 +862,20 @@
         18003083,
         100000000
       ],
-      "total_certs": 85,
+      "total_certs": 89,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 16,
-        "H7_ALLOW": 68
+        "KAEP_DF": 15,
+        "H7_ALLOW": 73
       },
       "min_theta_allow": [
         1,
         1000
       ],
       "max_theta_allow": [
-        11,
-        50
+        4,
+        25
       ]
     },
     {
@@ -891,16 +890,16 @@
         16159883,
         100000000
       ],
-      "total_certs": 80,
+      "total_certs": 75,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 15,
-        "H7_ALLOW": 64
+        "KAEP_DF": 14,
+        "H7_ALLOW": 60
       },
       "min_theta_allow": [
         1,
-        1000
+        250
       ],
       "max_theta_allow": [
         175,
@@ -913,26 +912,26 @@
       "row_tag": "0.8000",
       "u_low_df": [
         1,
-        4000
+        2000
       ],
       "u_cap_hi": [
         14265483,
         100000000
       ],
-      "total_certs": 69,
+      "total_certs": 66,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 14,
-        "H7_ALLOW": 54
+        "H7_ALLOW": 51
       },
       "min_theta_allow": [
         1,
         1000
       ],
       "max_theta_allow": [
-        31,
-        250
+        4,
+        25
       ]
     },
     {
@@ -947,20 +946,20 @@
         12319883,
         100000000
       ],
-      "total_certs": 70,
+      "total_certs": 62,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 14,
-        "H7_ALLOW": 55
+        "H7_ALLOW": 47
       },
       "min_theta_allow": [
         1,
         1000
       ],
       "max_theta_allow": [
-        257,
-        4932
+        11,
+        125
       ]
     },
     {
@@ -975,20 +974,20 @@
         10323083,
         100000000
       ],
-      "total_certs": 74,
+      "total_certs": 67,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 21,
-        "H7_ALLOW": 52
+        "H7_ALLOW": 45
       },
       "min_theta_allow": [
         1,
-        1000
+        500
       ],
       "max_theta_allow": [
-        1,
-        1000
+        9,
+        250
       ]
     },
     {
@@ -997,26 +996,26 @@
       "row_tag": "0.8200",
       "u_low_df": [
         1,
-        8000
+        4000
       ],
       "u_cap_hi": [
         8275083,
         100000000
       ],
-      "total_certs": 63,
+      "total_certs": 44,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 21,
-        "H7_ALLOW": 41
+        "KAEP_DF": 14,
+        "H7_ALLOW": 29
       },
       "min_theta_allow": [
         1,
-        1000
+        250
       ],
       "max_theta_allow": [
-        12,
-        1
+        11,
+        125
       ]
     },
     {
@@ -1025,22 +1024,22 @@
       "row_tag": "0.8200",
       "u_low_df": [
         1,
-        10000
+        8000
       ],
       "u_cap_hi": [
         3886877,
         50000000
       ],
-      "total_certs": 76,
+      "total_certs": 67,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 21,
-        "H7_ALLOW": 54
+        "H7_ALLOW": 45
       },
       "min_theta_allow": [
         1,
-        500
+        1000
       ],
       "max_theta_allow": [
         91,
@@ -1059,20 +1058,20 @@
         6716887,
         100000000
       ],
-      "total_certs": 170,
+      "total_certs": 175,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 42,
-        "H7_ALLOW": 127
+        "KAEP_DF": 41,
+        "H7_ALLOW": 133
       },
       "min_theta_allow": [
         1,
-        1000
+        500
       ],
       "max_theta_allow": [
-        91,
-        144
+        6,
+        11
       ]
     },
     {
@@ -1087,20 +1086,20 @@
         5649923,
         100000000
       ],
-      "total_certs": 150,
+      "total_certs": 140,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 42,
-        "H7_ALLOW": 107
+        "KAEP_DF": 41,
+        "H7_ALLOW": 98
       },
       "min_theta_allow": [
-        3,
+        1,
         1000
       ],
       "max_theta_allow": [
-        481,
-        1000
+        91,
+        144
       ]
     },
     {
@@ -1115,20 +1114,20 @@
         4977429,
         100000000
       ],
-      "total_certs": 139,
+      "total_certs": 136,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 41,
-        "H7_ALLOW": 97
+        "H7_ALLOW": 94
       },
       "min_theta_allow": [
         1,
         250
       ],
       "max_theta_allow": [
-        5,
-        3
+        11,
+        9
       ]
     },
     {
@@ -1151,12 +1150,12 @@
         "H7_ALLOW": 115
       },
       "min_theta_allow": [
-        3,
+        1,
         1000
       ],
       "max_theta_allow": [
-        5,
-        3
+        11,
+        9
       ]
     },
     {
@@ -1171,12 +1170,12 @@
         4435941,
         100000000
       ],
-      "total_certs": 145,
+      "total_certs": 153,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 41,
-        "H7_ALLOW": 103
+        "KAEP_DF": 40,
+        "H7_ALLOW": 112
       },
       "min_theta_allow": [
         1,
@@ -1199,20 +1198,20 @@
         1041079,
         25000000
       ],
-      "total_certs": 130,
+      "total_certs": 135,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 40,
-        "H7_ALLOW": 89
+        "H7_ALLOW": 94
       },
       "min_theta_allow": [
         1,
         500
       ],
       "max_theta_allow": [
-        5,
-        3
+        11,
+        9
       ]
     },
     {
@@ -1227,20 +1226,20 @@
         243209,
         6250000
       ],
-      "total_certs": 108,
+      "total_certs": 111,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 40,
-        "H7_ALLOW": 67
+        "H7_ALLOW": 70
       },
       "min_theta_allow": [
         1,
-        125
+        1000
       ],
       "max_theta_allow": [
-        5,
-        3
+        11,
+        9
       ]
     },
     {
@@ -1255,15 +1254,15 @@
         904501,
         25000000
       ],
-      "total_certs": 78,
+      "total_certs": 79,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
         "KAEP_DF": 40,
-        "H7_ALLOW": 37
+        "H7_ALLOW": 38
       },
       "min_theta_allow": [
-        1,
+        3,
         500
       ],
       "max_theta_allow": [
@@ -1283,20 +1282,20 @@
         100201,
         3125000
       ],
-      "total_certs": 66,
+      "total_certs": 69,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 35,
-        "H7_ALLOW": 30
+        "KAEP_DF": 41,
+        "H7_ALLOW": 27
       },
       "min_theta_allow": [
-        3,
-        250
+        1,
+        1000
       ],
       "max_theta_allow": [
-        12,
-        1
+        1,
+        1000
       ]
     },
     {
@@ -1319,12 +1318,12 @@
         "H7_ALLOW": 35
       },
       "min_theta_allow": [
-        4,
-        25
+        133,
+        1000
       ],
       "max_theta_allow": [
-        12,
-        1
+        5,
+        3
       ]
     },
     {
@@ -1347,12 +1346,12 @@
         "H7_ALLOW": 16
       },
       "min_theta_allow": [
-        173,
-        594
+        61,
+        250
       ],
       "max_theta_allow": [
-        27,
-        4
+        5,
+        3
       ]
     },
     {
@@ -1375,12 +1374,12 @@
         "H7_ALLOW": 8
       },
       "min_theta_allow": [
-        91,
-        144
+        6,
+        11
       ],
       "max_theta_allow": [
-        17,
-        2
+        5,
+        3
       ]
     },
     {
@@ -1389,26 +1388,26 @@
       "row_tag": "0.8800",
       "u_low_df": [
         1,
-        8000
+        4000
       ],
       "u_cap_hi": [
         492317,
         50000000
       ],
-      "total_certs": 36,
+      "total_certs": 29,
       "counts_by_kind": {
         "LOW_U_DF": 1,
         "INFEAS_R1": 0,
-        "KAEP_DF": 33,
-        "H7_ALLOW": 2
+        "KAEP_DF": 25,
+        "H7_ALLOW": 3
       },
       "min_theta_allow": [
         5,
         3
       ],
       "max_theta_allow": [
-        3333,
-        1000
+        5,
+        1
       ]
     },
     {

@@ -50,6 +50,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "../../../.."))
 SOURCES_DIR = os.path.join(REPO, "research", "higher-degree", "sources", "degree5-content-h67-gemini-41f5")
+G80LC_CERT_PATH = os.path.join(REPO, "research", "higher-degree", "code", "degree5-g80-law-caps-gemini-41f5", "certificate.json")
 
 
 class VerificationError(RuntimeError):
@@ -335,8 +336,20 @@ def verify_stein_exp1_exact(c_rat: list, base_fn=stein_base_exact, *, check_alge
 
 
 # ==================== 3. COVER SPEC, 2D SWEEP & EXACT RATIONAL CERT AUDIT ====================
-def verify_cover_spec(spec: dict, pi_hi: Fraction, rt_pi_hi: Fraction):
+def parse_g80lc_dyadic(entry) -> Fraction:
+    check(isinstance(entry, list) and len(entry) == 3 and all(isinstance(v, int) for v in entry),
+          f"Malformed G80LC dyadic entry: {entry}")
+    sign, mant, exp = entry
+    check(sign in (0, 1) and mant >= 0, f"Invalid G80LC dyadic sign/mantissa: {entry}")
+    val = Fraction(mant, 1 << (-exp)) if exp < 0 else Fraction(mant << exp, 1)
+    return -val if sign else val
+
+
+def verify_cover_spec(spec: dict, pi_hi: Fraction, rt_pi_hi: Fraction, g80lc_path: str = G80LC_CERT_PATH):
     check(spec.get("schema") == "g80_h67_continuum_cover_v1", "Invalid g80_cover_spec.json schema")
+    check(os.path.isfile(g80lc_path), f"Missing master G80LC certificate.json at {g80lc_path}")
+    g80lc = load_json_exact(g80lc_path)
+    g80lc_rows = {r["tag"]: r for r in g80lc["rows"]}
     gm = spec["game"]
     check(parse_rat(gm["e1"]) == Fraction(4, 5), "g80 e1 != 4/5")
     check(parse_rat(gm["p1"]) == Fraction(5, 4), "g80 p1 != 5/4")
@@ -357,6 +370,16 @@ def verify_cover_spec(spec: dict, pi_hi: Fraction, rt_pi_hi: Fraction):
     for r in spec["rows"]:
         tag = r["row_tag"]
         check(tag not in rows_map, f"Duplicate row_tag {tag}")
+        rl = g80lc_rows.get(tag)
+        check(rl is not None, f"Row {tag} missing from master G80LC certificate.json")
+        check([r["ints"][k] for k in ("l", "beta", "bA", "bB", "nu5")] == rl["ints"],
+              f"Row {tag} integer parameters differ from G80LC")
+        if rl.get("has_stein") and rl.get("C_cert_stein_dy") is not None:
+            c_g80lc = parse_g80lc_dyadic(rl["C_cert_stein_dy"])
+        else:
+            c_g80lc = parse_g80lc_dyadic(rl["C_cert_star_dy"])
+        cj_spec = parse_rat(r["Cj"])
+        check(cj_spec >= c_g80lc, f"Row {tag} Cj ({cj_spec}) lies below master G80LC certified cap ({c_g80lc})")
         t1, t2 = r["tilt1"], r["tilt2"]
         check(parse_rat(t1["sigA"]) == Fraction(7, 20) and parse_rat(t1["sigB"]) == Fraction(1, 8),
               f"Row {tag} tilt1 != (7/20, 1/8)")
@@ -675,6 +698,7 @@ def verify_cert_exact(cert: dict, hdr_q: dict, rsum: dict, spec_piece: dict, spe
     K2 += (a1_c * a1_c) / lam_S + (b1_c * b1_c) / mu_S
 
     if not is_infeas:
+        check(rsum["kq_lo"] >= 0, f"{cid} kq_lo < 0 invalidates -kq_lo*u_lo*U tail bound")
         _, rt_u_hi = frac_sqrt_bounds(u_hi)
         four_mk = 4 * mu_eff * kap_ab
         K0 += four_mk * (rsum["psi0_hi"] + Fraction(1, 2) * rsum["Ls_hi"] * rt_u_hi * rt_U0_hi)

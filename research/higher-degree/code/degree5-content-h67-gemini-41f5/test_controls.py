@@ -451,6 +451,15 @@ def run_all_controls() -> None:
     )
     record("stein_exp1_buggy_formula_rejected")
 
+    # 30. Master G80LC law-cap binding rejects any row Cj lowered below G80LC certified cap:
+    bad_spec = copy.deepcopy(spec)
+    cj0 = verify.parse_rat(bad_spec["rows"][0]["Cj"]) - Fraction(1, 1000000)
+    bad_spec["rows"][0]["Cj"] = [cj0.numerator, cj0.denominator]
+    expect_verification_error(
+        lambda: verify.verify_cover_spec(bad_spec, pi_hi, rt_pi_hi), "g80lc_cap_under_certified_rejected"
+    )
+    record("g80lc_cap_under_certified_rejected")
+
     print(f"ALL {len(passed)} ADVERSARIAL & NEGATIVE CONTROLS PASSED.")
 
 
