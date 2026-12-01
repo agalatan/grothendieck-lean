@@ -1,6 +1,6 @@
 # `fourth-chaos-gemini-753f` (Tag `KV4SOS`, Task `#458`)
 
-Provenance and zero-float verification package for [`../../sources/fourth-chaos-gemini-753f/PROOF.md`](../../sources/fourth-chaos-gemini-753f/PROOF.md) and the standalone `Mathlib`-only Lean 4 formalization in [`../../../../Grothe/Chaos/Fourth/`](../../../../Grothe/Chaos/Fourth/) (`Grothe.Chaos.Fourth.Statement` in [`Statement.lean`](../../../../Grothe/Chaos/Fourth/Statement.lean) and [`MainResult.lean`](../../../../Grothe/Chaos/Fourth/MainResult.lean)):
+Provenance and zero-float verification package for [`../../sources/fourth-chaos-gemini-753f/PROOF.md`](../../sources/fourth-chaos-gemini-753f/PROOF.md) and the standalone `Mathlib`-only Lean 4 formalization in [`../../../../janson-chaos/Grothe/Chaos/Fourth/`](../../../../janson-chaos/Grothe/Chaos/Fourth/) (`Grothe.Chaos.Fourth.Statement` in [`Statement.lean`](../../../../janson-chaos/Grothe/Chaos/Fourth/Statement.lean) and [`MainResult.lean`](../../../../janson-chaos/Grothe/Chaos/Fourth/MainResult.lean)):
 
 1. **Pure-integer 16-slab fourth-chaos SOS certificate (`cert_v4_sos.json`, 135,953 B < 300 KB):** 16 contiguous 3-level `(u_1, u_2, u_3)` quartic-`(u_2, u_3)` Malliavin–Stein SOS slabs covering the full fourth-cumulant range $s(F) := \mathbb{E}[F^4] - 3 \in [0, 636]$ on unit-variance $F \in V_4(\mathbb{R}^d)$, certifying:
    - $\mathbb{E}|F| < \frac{829}{1000}\,\|F\|_2 < \frac{83}{100}\,\|F\|_2 < \frac{5}{6}\,\|F\|_2$ globally across all $s \in [0, 636]$ (`Grothe/Chaos/Fourth/Rows/Row00.lean` .. `Row15.lean`),
