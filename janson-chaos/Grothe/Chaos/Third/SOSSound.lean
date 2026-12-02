@@ -1,6 +1,7 @@
 import Grothe.Chaos.Third.SOSCheck
 import Grothe.Chaos.Third.Stein
-import Grothe.Chaos.Third.Bernstein
+import Grothe.Chaos.SOS.Bernstein
+import Grothe.Chaos.SOS.Sylvester
 
 /-!
 # Analytic soundness of the real third-chaos SOS slab checker
@@ -39,199 +40,15 @@ run_cmd do
     elabCommand (← `(set_option allowUnsafeReducibility true in
       attribute [local irreducible] $(mkIdent (pre ++ n))))
 
-open Finset MeasureTheory MvPolynomial
+open Finset MeasureTheory MvPolynomial Grothe.Chaos.SOS
 
 namespace Grothe.Chaos.Third
 
+set_option Elab.async false
 
 noncomputable section
 
-/-! ### Section 1: Strict pure-integer Bernstein soundness -/
-
-private lemma pScalePow_length' (D : Int) (d : ℕ) (p : List Int) :
-    (pScalePow D d p).length = d + 1 := by
-  simp [pScalePow]
-
-private lemma pTrimOK_pScalePow' (D : Int) (d : ℕ) (p : List Int) :
-    pTrimOK d (pScalePow D d p) = true := by
-  unfold pTrimOK
-  rw [List.drop_eq_nil_of_le (by rw [pScalePow_length'])]
-  rfl
-
-private lemma evalInt_pScalePow' (D : Int) (d : ℕ) (p : List Int) (ht : pTrimOK d p = true)
-    (hD : (D : ℝ) ≠ 0) (x : ℝ) :
-    evalInt (pScalePow D d p) x = (D : ℝ) ^ d * evalInt p (x / (D : ℝ)) := by
-  rw [evalInt_eq_sum, pScalePow_length', evalInt_eq_sum_of_trim ht, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  have hkd : k ≤ d := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
-  have hget : (pScalePow D d p).getD k 0 = p.getD k 0 * D ^ (d - k) := by
-    have hlt : k < (pScalePow D d p).length := by
-      rw [pScalePow_length']; exact Finset.mem_range.1 hk
-    rw [List.getD_eq_getElem _ _ hlt]
-    simp [pScalePow]
-  rw [hget, Int.cast_mul, Int.cast_pow, div_pow]
-  have hpow : (D : ℝ) ^ d = (D : ℝ) ^ (d - k) * (D : ℝ) ^ k := by
-    rw [← pow_add, Nat.sub_add_cancel hkd]
-  rw [hpow]
-  field_simp [hD]
-
-private lemma rat_mul_dvd_cast (q : ℚ) (D : ℕ) (hdvd : q.den ∣ D) :
-    (((q * (D : ℚ)).num : Int) : ℝ) = (q : ℝ) * (D : ℝ) := by
-  obtain ⟨k, hk⟩ := hdvd
-  have hEq : q * (D : ℚ) = ((q.num * (k : Int) : Int) : ℚ) := by
-    have hden0 : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_ne_zero
-    have hq : q * (q.den : ℚ) = (q.num : ℚ) := by
-      conv_lhs => arg 1; rw [← Rat.num_div_den q]
-      exact div_mul_cancel₀ _ hden0
-    rw [hk]
-    push_cast
-    rw [← mul_assoc, hq]
-  have hnum : (q * (D : ℚ)).num = q.num * (k : Int) := by
-    rw [hEq]; exact Rat.num_intCast _
-  rw [hnum]
-  have hR : ((q * (D : ℚ) : ℚ) : ℝ) = (((q.num * (k : Int) : Int) : ℚ) : ℝ) :=
-    congrArg ((↑) : ℚ → ℝ) hEq
-  simpa using hR.symm
-
-private lemma evalBern_pos_of_all_pos {b : List Int} (hb : b ≠ [])
-    (hall : ∀ x ∈ b, 0 < x) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    0 < evalBern b t := by
-  have hpos_len : 0 < b.length := List.length_pos_iff.2 hb
-  have hterm_nn : ∀ m ∈ range b.length,
-      0 ≤ (b.getD m 0 : ℝ) * bbasis (b.length - 1) m t := fun m hm ↦ by
-    have hlt : m < b.length := Finset.mem_range.1 hm
-    have hbm : (0 : ℝ) < (b.getD m 0 : ℝ) := by
-      rw [List.getD_eq_getElem _ _ hlt]
-      exact_mod_cast hall b[m] (List.getElem_mem hlt)
-    have h1 : 0 ≤ 1 - t := sub_nonneg.2 ht1
-    unfold bbasis
-    exact mul_nonneg hbm.le
-      (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg ht0 _)) (pow_nonneg h1 _))
-  unfold evalBern
-  rcases ht1.eq_or_lt with rfl | ht_lt
-  · refine Finset.sum_pos' hterm_nn ⟨b.length - 1, Finset.mem_range.2 (by omega), ?_⟩
-    have hlt : b.length - 1 < b.length := by omega
-    have hbm : (0 : ℝ) < (b.getD (b.length - 1) 0 : ℝ) := by
-      rw [List.getD_eq_getElem _ _ hlt]
-      exact_mod_cast hall b[b.length - 1] (List.getElem_mem hlt)
-    unfold bbasis
-    simp only [Nat.choose_self, Nat.cast_one, one_pow, mul_one, Nat.sub_self, pow_zero]
-    linarith
-  · refine Finset.sum_pos' hterm_nn ⟨0, Finset.mem_range.2 hpos_len, ?_⟩
-    have hbm : (0 : ℝ) < (b.getD 0 0 : ℝ) := by
-      rw [List.getD_eq_getElem _ _ hpos_len]
-      exact_mod_cast hall b[0] (List.getElem_mem hpos_len)
-    have h1 : 0 < 1 - t := sub_pos.2 ht_lt
-    unfold bbasis
-    simp only [Nat.choose_zero_right, Nat.cast_one, pow_zero, mul_one, one_mul, Nat.sub_zero]
-    exact mul_pos hbm (pow_pos h1 _)
-
-private lemma bernAutoStrictOK_nil : ∀ depth, bernAutoStrictOK depth [] = false
-  | 0 => rfl
-  | depth + 1 => by simp [bernAutoStrictOK, dcSplit, bernAutoStrictOK_nil depth]
-
-theorem bernAutoStrictOK_sound : ∀ (depth : ℕ) (b : List Int),
-    bernAutoStrictOK depth b = true → ∀ t : ℝ, 0 ≤ t → t ≤ 1 → 0 < evalBern b t
-  | 0, b, hok, t, ht0, ht1 => by
-    simp only [bernAutoStrictOK, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff,
-      List.all_eq_true, decide_eq_true_eq] at hok
-    exact evalBern_pos_of_all_pos hok.1 hok.2 ht0 ht1
-  | depth + 1, b, hok, t, ht0, ht1 => by
-    simp only [bernAutoStrictOK, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
-      List.isEmpty_eq_false_iff, List.all_eq_true, decide_eq_true_eq] at hok
-    rcases hok with ⟨hb, hall⟩ | ⟨hl, hr⟩
-    · exact evalBern_pos_of_all_pos hb hall ht0 ht1
-    · have hb : b ≠ [] := by
-        intro hnil
-        rw [hnil, show (dcSplit []).1 = [] from rfl, bernAutoStrictOK_nil] at hl
-        exact Bool.false_ne_true hl
-      have hpow : (0 : ℝ) < (2 : ℝ) ^ (b.length - 1) := by positivity
-      by_cases hhalf : t ≤ 1 / 2
-      · have hval := bernAutoStrictOK_sound depth (dcSplit b).1 hl (2 * t)
-          (by linarith) (by linarith)
-        rw [evalBern_dcSplit_left hb (2 * t), show (2 * t) / 2 = t by ring] at hval
-        exact (mul_pos_iff_of_pos_left hpow).1 hval
-      · push Not at hhalf
-        have hval := bernAutoStrictOK_sound depth (dcSplit b).2 hr (2 * t - 1)
-          (by linarith) (by linarith)
-        rw [evalBern_dcSplit_right hb (2 * t - 1), show (1 + (2 * t - 1)) / 2 = t by ring] at hval
-        exact (mul_pos_iff_of_pos_left hpow).1 hval
-
-theorem unitSegStrictOK_sound {d depth : ℕ} {p : List Int}
-    (hok : unitSegStrictOK d p depth = true) {w : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) :
-    0 < evalInt p w := by
-  simp only [unitSegStrictOK, Bool.and_eq_true] at hok
-  have hval := bernAutoStrictOK_sound depth _ hok.2 w hw0 hw1
-  rw [evalBern_toBernSeg hok.1 0 1 w] at hval
-  simp only [Int.cast_zero, Int.cast_one, one_mul, zero_add] at hval
-  have hM : (0 : ℝ) < (lcmChoose d : ℝ) := by exact_mod_cast lcmChoose_pos d
-  exact (mul_pos_iff_of_pos_left hM).1 hval
-
-theorem rayIntStrictOK_sound {d depth : ℕ} {a w : Int} {p : List Int}
-    (hok : rayIntStrictOK d a w p depth = true) {r : ℝ} (hr : (a : ℝ) ≤ r) :
-    0 < evalInt p r := by
-  simp only [rayIntStrictOK, Bool.and_eq_true, decide_eq_true_eq] at hok
-  obtain ⟨⟨hw, htrim⟩, hbern⟩ := hok
-  have hwR : (0 : ℝ) < (w : ℝ) := by exact_mod_cast hw
-  have hden : 0 < r - (a : ℝ) + (w : ℝ) := by linarith
-  set t : ℝ := (r - (a : ℝ)) / (r - (a : ℝ) + (w : ℝ))
-  have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.2 hr) hden.le
-  have ht_lt : t < 1 := (div_lt_one hden).2 (by linarith)
-  have hval := bernAutoStrictOK_sound depth _ hbern t ht0 ht_lt.le
-  rw [evalBern_toBernRay htrim a w ht_lt.ne] at hval
-  have h1t : 0 < 1 - t := sub_pos.2 ht_lt
-  have harg : (a : ℝ) + (w : ℝ) * (t / (1 - t)) = r := by
-    have h1t_eq : 1 - t = (w : ℝ) / (r - (a : ℝ) + (w : ℝ)) := by
-      simp only [t]; field_simp [hden.ne']; ring
-    rw [h1t_eq]
-    simp only [t]
-    field_simp [hden.ne', hwR.ne']
-    ring
-  rw [harg] at hval
-  have hM : (0 : ℝ) < (lcmChoose d : ℝ) * (1 - t) ^ d :=
-    mul_pos (by exact_mod_cast lcmChoose_pos d) (pow_pos h1t d)
-  exact (mul_pos_iff_of_pos_left hM).1 hval
-
-theorem segRatStrictOK_sound {d depth : ℕ} {lo hi : ℚ} {p : List Int}
-    (hok : segRatStrictOK d lo hi p depth = true) {x : ℝ}
-    (hlo : (lo : ℝ) ≤ x) (hhi : x ≤ (hi : ℝ)) :
-    0 < evalInt p x := by
-  simp only [segRatStrictOK, Bool.and_eq_true, decide_eq_true_eq] at hok
-  obtain ⟨⟨hlh, htrim⟩, hbern⟩ := hok
-  set D : ℕ := Nat.lcm lo.den hi.den
-  have hDpos : 0 < D := Nat.lcm_pos lo.den_pos hi.den_pos
-  have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hDpos
-  have haR : (((lo * (D : ℚ)).num : Int) : ℝ) = (lo : ℝ) * (D : ℝ) :=
-    rat_mul_dvd_cast lo D (Nat.dvd_lcm_left _ _)
-  have hhiR : (((hi * (D : ℚ)).num : Int) : ℝ) = (hi : ℝ) * (D : ℝ) :=
-    rat_mul_dvd_cast hi D (Nat.dvd_lcm_right _ _)
-  have hwR : ((((hi - lo) * (D : ℚ)).num : Int) : ℝ) = ((hi : ℝ) - (lo : ℝ)) * (D : ℝ) := by
-    have hsub : (hi - lo) * (D : ℚ) = ((hi * (D : ℚ)).num - (lo * (D : ℚ)).num : Int) := by
-      have h1 : hi * (D : ℚ) = ((hi * (D : ℚ)).num : ℚ) := by
-        have hR' : ((hi * (D : ℚ) : ℚ) : ℝ) = (((hi * (D : ℚ)).num : Int) : ℝ) := by
-          simpa using hhiR.symm
-        exact_mod_cast hR'
-      have h2 : lo * (D : ℚ) = ((lo * (D : ℚ)).num : ℚ) := by
-        have hR' : ((lo * (D : ℚ) : ℚ) : ℝ) = (((lo * (D : ℚ)).num : Int) : ℝ) := by
-          simpa using haR.symm
-        exact_mod_cast hR'
-      rw [sub_mul, h1, h2]; push_cast; rfl
-    rw [hsub, Rat.num_intCast, Int.cast_sub, hhiR, haR]; ring
-  have hltR : (lo : ℝ) < (hi : ℝ) := by exact_mod_cast hlh
-  set t : ℝ := (x - (lo : ℝ)) / ((hi : ℝ) - (lo : ℝ))
-  have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.2 hlo) (sub_pos.2 hltR).le
-  have ht1 : t ≤ 1 := (div_le_one (sub_pos.2 hltR)).2 (by linarith)
-  have hval := bernAutoStrictOK_sound depth _ hbern t ht0 ht1
-  rw [evalBern_toBernSeg (pTrimOK_pScalePow' (D : Int) d p) _ _ t] at hval
-  have harg : (((lo * (D : ℚ)).num : Int) : ℝ)
-      + ((((hi - lo) * (D : ℚ)).num : Int) : ℝ) * t = (D : ℝ) * x := by
-    rw [haR, hwR]; simp only [t]; field_simp [(sub_pos.2 hltR).ne']; ring
-  rw [harg, evalInt_pScalePow' (D : Int) d p htrim (by exact_mod_cast hDpos.ne'),
-    Int.cast_natCast, mul_div_cancel_left₀ x hDR.ne'] at hval
-  have hpos : (0 : ℝ) < (lcmChoose d : ℝ) * (D : ℝ) ^ d := by
-    have hM : (0 : ℝ) < (lcmChoose d : ℝ) := by exact_mod_cast lcmChoose_pos d
-    positivity
-  exact (mul_pos_iff_of_pos_left hpos).1 (by linarith only [hval])
+/-! ### Section 1: Polynomial determinant evaluation lemmas -/
 
 lemma evalInt_pSymDet3 (a00 a01 a02 a11 a12 a22 : List Int) (x : ℝ) :
     evalInt (pSymDet3 a00 a01 a02 a11 a12 a22) x =
@@ -245,7 +62,10 @@ lemma evalInt_pSymDet4 (a00 a01 a02 a03 a11 a12 a13 a22 a23 a33 : List Int) (x :
       symDet4 (evalInt a00 x) (evalInt a01 x) (evalInt a02 x) (evalInt a03 x)
         (evalInt a11 x) (evalInt a12 x) (evalInt a13 x)
         (evalInt a22 x) (evalInt a23 x) (evalInt a33 x) := by
-  simp only [pSymDet4, symDet4, evalInt_add, evalInt_sub, evalInt_mul]
+  have h := (evalInt_pSymMinors4 a00 a01 a02 a03 a11 a12 a13 a22 a23 a33 x).2.2.2
+  rw [show pSymDet4 a00 a01 a02 a03 a11 a12 a13 a22 a23 a33 =
+      (pSymMinors4 a00 a01 a02 a03 a11 a12 a13 a22 a23 a33).2.2.2 from rfl, h]
+  unfold symDet4
   ring
 
 set_option allowUnsafeReducibility true in
@@ -386,16 +206,17 @@ lemma glueFrom_polyBound (a : ℕ → ℝ) (P : ℕ → ℝ → ℝ) (K : ℕ)
     simp only [glueFrom]
     have h1t : 0 ≤ 1 + t ^ 4 := by positivity
     split_ifs
-    · exact (hb1 t).trans (by nlinarith)
-    · exact (hb2 t).trans (by nlinarith)
+    · exact (hb1 t).trans (mul_le_mul_of_nonneg_right (by linarith) h1t)
+    · exact (hb2 t).trans (mul_le_mul_of_nonneg_right (by linarith) h1t)
 
 private lemma one_add_abs_pow4_le (t : ℝ) : (1 + |t|) ^ 4 ≤ 8 * (1 + t ^ 4) := by
   have hsq : |t| ^ 2 = t ^ 2 := sq_abs t
   have h4 : |t| ^ 4 = t ^ 4 := by rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hsq, ← pow_mul]
   have hid : 8 * (1 + t ^ 4) - (1 + |t|) ^ 4
       = (|t| - 1) ^ 2 * (7 * |t| ^ 2 + 10 * |t| + 7) := by
-    nlinarith [hsq, h4]
-  nlinarith [sq_nonneg (|t| - 1), sq_nonneg |t|, abs_nonneg t]
+    rw [← h4]; ring
+  have hnn : 0 ≤ (|t| - 1) ^ 2 * (7 * |t| ^ 2 + 10 * |t| + 7) := by positivity
+  linarith
 
 private lemma evalInt_deg4_bound (c0 c1 c2 c3 c4 : Int) (u0 h : ℝ) (hh : 0 < h) :
     ∃ M ≥ 0, ∀ t : ℝ,
@@ -447,11 +268,16 @@ private lemma evalInt_deg4_bound (c0 c1 c2 c3 c4 : Int) (u0 h : ℝ) (hh : 0 < h
   have hstep : |(c0 : ℝ)| + |(c1 : ℝ)| * |w| + |(c2 : ℝ)| * |w| ^ 2
         + |(c3 : ℝ)| * |w| ^ 3 + |(c4 : ℝ)| * |w| ^ 4
       ≤ Csum * (Bmax ^ 4 * (1 + |t|) ^ 4) := by
-    simp only [Csum]; nlinarith [abs_nonneg (c0 : ℝ), abs_nonneg (c1 : ℝ),
-      abs_nonneg (c2 : ℝ), abs_nonneg (c3 : ℝ), abs_nonneg (c4 : ℝ)]
-  have h8 := one_add_abs_pow4_le t
-  have hCB : 0 ≤ Csum * Bmax ^ 4 := by positivity
-  exact htri.trans (hstep.trans (by nlinarith))
+    have m0 := mul_le_mul_of_nonneg_left h1B (abs_nonneg (c0 : ℝ))
+    have m1 := mul_le_mul_of_nonneg_left hw1 (abs_nonneg (c1 : ℝ))
+    have m2 := mul_le_mul_of_nonneg_left hw2 (abs_nonneg (c2 : ℝ))
+    have m3 := mul_le_mul_of_nonneg_left hw3 (abs_nonneg (c3 : ℝ))
+    have m4 := mul_le_mul_of_nonneg_left hw4 (abs_nonneg (c4 : ℝ))
+    simp only [Csum]
+    linarith
+  have h8 := mul_le_mul_of_nonneg_left (one_add_abs_pow4_le t)
+    (by positivity : 0 ≤ Csum * Bmax ^ 4)
+  exact htri.trans (hstep.trans (by linarith))
 
 private lemma hasDerivAt_prim240 (g0 p0 p1 p2 p3 dk : Int) (u0 kdR : ℝ)
     (hdk : (dk : ℝ) ≠ 0) (hkd : kdR ≠ 0) (t : ℝ) :
@@ -627,13 +453,26 @@ private lemma rowP1Raw_props (r : Chaos3SOSRow) (k : ℕ) :
     12 * p.getD 0 0 + 6 * p.getD 1 0 + 4 * p.getD 2 0 + 3 * p.getD 3 0
       = 6 * (r.phi1.getD k 0 + r.phi1.getD (k + 1) 0) + 2 * r.phi1B2.getD k 0 ∧
     evalInt p = evalInt [p.getD 0 0, p.getD 1 0, p.getD 2 0, p.getD 3 0] := by
-  dsimp only [rowP1Raw, pAdd, pScale, List.map]
-  simp only [List.getD_cons_zero, List.getD_cons_succ]
+  dsimp only [rowP1Raw, pAdd, pScale]
+  simp only [List.getD_cons_zero, List.getD_cons_succ, Int.add_def, Int.mul_def]
   refine ⟨by ring, by ring, by ring, trivial⟩
 
 private lemma qScaleInt_cast (q : ℚ) (D : ℕ) (hdvd : q.den ∣ D) :
-    (qScaleInt D q : ℝ) = (q : ℝ) * (D : ℝ) :=
-  rat_mul_dvd_cast q D hdvd
+    (qScaleInt D q : ℝ) = (q : ℝ) * (D : ℝ) := by
+  unfold qScaleInt
+  have hden0 : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_ne_zero
+  have hq : q * (q.den : ℚ) = (q.num : ℚ) := by
+    have h := div_mul_cancel₀ (q.num : ℚ) hden0
+    rwa [Rat.num_div_den] at h
+  obtain ⟨k, hk⟩ := hdvd
+  have hEq : q * (D : ℚ) = ((q.num * (k : Int) : Int) : ℚ) := by
+    rw [hk]; push_cast; rw [← mul_assoc, hq]
+  have hnum : (q * (D : ℚ)).num = q.num * (k : Int) := by
+    rw [hEq]; exact Rat.num_intCast _
+  rw [hnum]
+  have hR : ((q * (D : ℚ) : ℚ) : ℝ) = (((q.num * (k : Int) : Int) : ℚ) : ℝ) :=
+    congrArg ((↑) : ℚ → ℝ) hEq
+  simpa using hR.symm
 
 set_option allowUnsafeReducibility true in
 attribute [local irreducible] pAdd pSub pMul pScale qScaleInt
@@ -805,7 +644,10 @@ private lemma rowG1_splineSpec (r : Chaos3SOSRow) (g1Kn : List Int) (K : ℕ)
           _ ≤ (1 + |t|) ^ 4 := pow_le_pow_right₀ h4 (by omega)
       have h3 := one_add_abs_pow4_le t
       have h5 : 1 ≤ (1 + |t|) ^ 4 := one_le_pow₀ h4
-      nlinarith [abs_nonneg cA, abs_nonneg cB]
+      have mA := mul_le_mul_of_nonneg_left h5 (abs_nonneg cA)
+      have mB := mul_le_mul_of_nonneg_left h2 (abs_nonneg cB)
+      have m8 := mul_le_mul_of_nonneg_left h3 (add_nonneg (abs_nonneg cA) (abs_nonneg cB))
+      linarith
   have hbP : ∀ k ≤ K, ∃ M ≥ 0, ∀ t : ℝ, |rowPhi1Piece r K k t| ≤ M * (1 + t ^ 4) := by
     intro k _
     unfold rowPhi1Piece
@@ -830,18 +672,16 @@ private lemma rowG1_splineSpec (r : Chaos3SOSRow) (g1Kn : List Int) (K : ℕ)
       exact mul_le_mul_of_nonneg_left (hb0 t) (by positivity)
     · simp only [hlt, ↓reduceIte]
       refine ⟨|(r.phi1.getD K 0 : ℝ) / (r.kden : ℝ)|, abs_nonneg _, fun t ↦ ?_⟩
-      have : 0 ≤ t ^ 4 := by positivity
-      nlinarith [abs_nonneg ((r.phi1.getD K 0 : ℝ) / (r.kden : ℝ))]
+      exact le_mul_of_one_le_right (abs_nonneg _)
+        (by linarith [show (0 : ℝ) ≤ t ^ 4 by positivity])
   obtain ⟨MG, hMG, hbG_all⟩ :=
     glueFrom_polyBound (rowKnot r) (rowG1Piece r g1Kn K) K hbG K le_rfl
   obtain ⟨MP, hMP, hbP_all⟩ :=
     glueFrom_polyBound (rowKnot r) (rowPhi1Piece r K) K hbP K le_rfl
   refine ⟨hderiv, fun k hk t hlo hhi ↦ hseg k (by omega) hk t hlo hhi, htail,
     ⟨MG + MP, add_nonneg hMG hMP, fun t ↦ (hbG_all t).trans ?_, fun t ↦ (hbP_all t).trans ?_⟩⟩
-  · have : 0 ≤ 1 + t ^ 4 := by positivity
-    nlinarith
-  · have : 0 ≤ 1 + t ^ 4 := by positivity
-    nlinarith
+  · exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+  · exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
 
 private lemma rowLin_splineSpec (r : Chaos3SOSRow) (gKn arr : List Int) (K : ℕ)
     (hkd : 0 < r.kden)
@@ -979,10 +819,8 @@ private lemma rowLin_splineSpec (r : Chaos3SOSRow) (gKn arr : List Int) (K : ℕ
     glueFrom_polyBound (rowKnot r) (rowLinDerivPiece r arr K) K hbP K le_rfl
   refine ⟨hderiv, fun k hk t hlo hhi ↦ hseg k (by omega) hk t hlo hhi, htail,
     ⟨MG + MP, add_nonneg hMG hMP, fun t ↦ (hbG_all t).trans ?_, fun t ↦ (hbP_all t).trans ?_⟩⟩
-  · have : 0 ≤ 1 + t ^ 4 := by positivity
-    nlinarith
-  · have : 0 ≤ 1 + t ^ 4 := by positivity
-    nlinarith
+  · exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+  · exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
 
 /-! ### Section 5: Pointwise majorant soundness (`|F(x)| ≤ BasePoly(x) + ∑ Br_j(x)`) -/
 
@@ -1935,8 +1773,9 @@ private lemma s32_tangent_le {s r : ℝ} (hs : 0 ≤ s) (hr : 0 ≤ r) :
   have hid : t ^ 3 - (3 / 2 * r * t ^ 2 - 1 / 2 * r ^ 3)
       = 1 / 2 * (t - r) ^ 2 * (2 * t + r) := by ring
   have hnn : 0 ≤ t ^ 3 - (3 / 2 * r * t ^ 2 - 1 / 2 * r ^ 3) := by rw [hid]; positivity
-  rw [← ht2]
-  nlinarith
+  have ht3 : t ^ 3 = s * t := by rw [← ht2]; ring
+  rw [ht3, ht2] at hnn
+  linarith
 
 /-- Pure-algebra secant upper bound `s √s ≤ (1 - λ) σ₀ + λ σ₁` on `[s₀, s₁]`. -/
 private lemma s32_secant_ge {s s0 s1 sig0 sig1 lam : ℝ}
@@ -1957,11 +1796,11 @@ private lemma s32_secant_ge {s s0 s1 sig0 sig1 lam : ℝ}
   have ha3 : a ^ 3 ≤ sig0 := by
     have hsq : (a ^ 3) ^ 2 ≤ sig0 ^ 2 := by
       rw [show (a ^ 3) ^ 2 = (a ^ 2) ^ 3 by ring, ha2]; exact hsig0
-    nlinarith [sq_nonneg (sig0 - a ^ 3), pow_nonneg ha0 3]
+    nlinarith only [hsq, hsig0_nn, pow_nonneg ha0 3]
   have hb3 : b ^ 3 ≤ sig1 := by
     have hsq : (b ^ 3) ^ 2 ≤ sig1 ^ 2 := by
       rw [show (b ^ 3) ^ 2 = (b ^ 2) ^ 3 by ring, hb2]; exact hsig1
-    nlinarith [sq_nonneg (sig1 - b ^ 3), pow_nonneg hb0 3]
+    nlinarith only [hsq, hsig1_nn, pow_nonneg hb0 3]
   have hid : (u + lam) * (u * a ^ 3 + lam * b ^ 3) ^ 2 - (u * a ^ 2 + lam * b ^ 2) ^ 3
       = u * lam * (a - b) ^ 2 * (u * a ^ 3 * (a + 2 * b) + lam * b ^ 3 * (2 * a + b)) := by ring
   have huv1 : u + lam = 1 := by simp [u]
@@ -1971,13 +1810,13 @@ private lemma s32_secant_ge {s s0 s1 sig0 sig1 lam : ℝ}
     rw [huv1, one_mul] at hnn; linarith
   have hs3 : (s * √s) ^ 2 = (u * a ^ 2 + lam * b ^ 2) ^ 3 := by
     rw [mul_pow, Real.sq_sqrt hs_nn, hs_eq, ← ha2, ← hb2]; ring
-  have hlin : u * a ^ 3 + lam * b ^ 3 ≤ u * sig0 + lam * sig1 := by nlinarith
-  have h2 : (u * a ^ 3 + lam * b ^ 3) ^ 2 ≤ (u * sig0 + lam * sig1) ^ 2 := by
-    have : 0 ≤ u * a ^ 3 + lam * b ^ 3 := by positivity
-    nlinarith
-  have hsq_all : (s * √s) ^ 2 ≤ (u * sig0 + lam * sig1) ^ 2 := by linarith
+  have hlin : u * a ^ 3 + lam * b ^ 3 ≤ u * sig0 + lam * sig1 :=
+    add_le_add (mul_le_mul_of_nonneg_left ha3 hu) (mul_le_mul_of_nonneg_left hb3 hl0)
+  have h2 : (u * a ^ 3 + lam * b ^ 3) ^ 2 ≤ (u * sig0 + lam * sig1) ^ 2 :=
+    pow_le_pow_left₀ (by positivity) hlin 2
+  have hsq_all : (s * √s) ^ 2 ≤ (u * sig0 + lam * sig1) ^ 2 := by linarith only [hs3, h1, h2]
   have hrhs_nn : 0 ≤ u * sig0 + lam * sig1 := by positivity
-  nlinarith [sq_nonneg (u * sig0 + lam * sig1 - s * √s), Real.sqrt_nonneg s]
+  nlinarith only [hsq_all, hrhs_nn, sq_nonneg (u * sig0 + lam * sig1 - s * √s)]
 
 private lemma le_of_sq_le_sq_of_nonneg {x y : ℝ} (hy : 0 ≤ y) (h : x ^ 2 ≤ y ^ 2) : x ≤ y := by
   nlinarith [sq_nonneg (y + x)]
@@ -2181,6 +2020,7 @@ private lemma corner_pos_at_x (r : Chaos3SOSRow) (sEp sigSec theta : ℚ)
       simp only [Rval, sigTan, s52Sec, lam3, lamNu2, lamE4, rowScR]
       ring)
     hN_val hNR_val
+  clear_value Nval Rval q
   have hN_pos : 0 < Nval := (mul_pos_iff_of_pos_left hDR_pos).1 hN_D
   have hNR_pos : 0 < Nval ^ 2 - Rval ^ 2 * q :=
     (mul_pos_iff_of_pos_left (pow_pos hDR_pos 2)).1 hNR_D
@@ -2204,15 +2044,19 @@ private lemma multiaff_pos {lam θ a00 a01 a10 a11 : ℝ}
   have hw11 : 0 ≤ lam * θ := mul_nonneg hl0 ht0
   by_cases hl : lam ≤ 1 / 2
   · by_cases ht : θ ≤ 1 / 2
-    · have hw : 1 / 4 ≤ (1 - lam) * (1 - θ) := by nlinarith
-      nlinarith [mul_nonneg hw01 h01.le, mul_nonneg hw10 h10.le, mul_nonneg hw11 h11.le]
-    · have hw : 1 / 4 ≤ (1 - lam) * θ := by nlinarith
-      nlinarith [mul_nonneg hw00 h00.le, mul_nonneg hw10 h10.le, mul_nonneg hw11 h11.le]
+    · have hw : 1 / 4 ≤ (1 - lam) * (1 - θ) := by nlinarith only [hl, ht]
+      have hmain : 0 < (1 - lam) * (1 - θ) * a00 := mul_pos (by linarith) h00
+      linarith only [hmain, mul_nonneg hw01 h01.le, mul_nonneg hw10 h10.le, mul_nonneg hw11 h11.le]
+    · have hw : 1 / 4 ≤ (1 - lam) * θ := by nlinarith only [hl, ht]
+      have hmain : 0 < (1 - lam) * θ * a01 := mul_pos (by linarith) h01
+      linarith only [hmain, mul_nonneg hw00 h00.le, mul_nonneg hw10 h10.le, mul_nonneg hw11 h11.le]
   · by_cases ht : θ ≤ 1 / 2
-    · have hw : 1 / 4 ≤ lam * (1 - θ) := by nlinarith
-      nlinarith [mul_nonneg hw00 h00.le, mul_nonneg hw01 h01.le, mul_nonneg hw11 h11.le]
-    · have hw : 1 / 4 ≤ lam * θ := by nlinarith
-      nlinarith [mul_nonneg hw00 h00.le, mul_nonneg hw01 h01.le, mul_nonneg hw10 h10.le]
+    · have hw : 1 / 4 ≤ lam * (1 - θ) := by nlinarith only [hl, ht]
+      have hmain : 0 < lam * (1 - θ) * a10 := mul_pos (by linarith) h10
+      linarith only [hmain, mul_nonneg hw00 h00.le, mul_nonneg hw01 h01.le, mul_nonneg hw11 h11.le]
+    · have hw : 1 / 4 ≤ lam * θ := by nlinarith only [hl, ht]
+      have hmain : 0 < lam * θ * a11 := mul_pos (by linarith) h11
+      linarith only [hmain, mul_nonneg hw00 h00.le, mul_nonneg hw01 h01.le, mul_nonneg hw10 h10.le]
 
 set_option maxHeartbeats 800000 in
 /-- **Analytic soundness of `checkChaos3SOSRow`**: a verified row `r` certifies the strict Gaussian
@@ -2223,19 +2067,26 @@ theorem chaos3SOSRow_sound {d : ℕ} {F : MvPolynomial (Fin d) ℝ} {r : Chaos3S
     (hsLo : (r.sLo : ℝ) ≤ gaussE d (F ^ 4) - 3) (hsHi : gaussE d (F ^ 4) - 3 ≤ (r.sHi : ℝ)) :
     ∫ x, |eval x F| ∂(stdGaussian d) < (r.bound : ℝ) := by
   have hE := gaussE_isGaussianExpectation d
-  unfold checkChaos3SOSRow at hok
-  simp only [Bool.and_eq_true] at hok
+  delta checkChaos3SOSRow at hok
+  extract_lets K m11Eff smQ okSlab okScale okParams okGrid okArrLens
+    g1Kn g2Kn g3Kn g8Kn h4Kn h7Kn h9Kn okBdry okKnotSigns okSegs okTail okCorners at hok
+  simp (config := { zeta := false, zetaDelta := false }) only [Bool.and_eq_true] at hok
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hSlab, hScale⟩, hParams⟩, hGrid⟩, _⟩, hBdry⟩, hKnotSigns⟩, hSegs⟩, hTail⟩,
     hCorners⟩ := hok
-  set K : ℕ := r.knots.length - 1
-  simp only [decide_eq_true_eq, beq_iff_eq] at hSlab hScale hParams hGrid hBdry
+  dsimp (config := { zetaDelta := false }) only [okSlab, okScale, okParams, smQ, m11Eff,
+    okGrid, okBdry, okKnotSigns, okSegs, okTail, okCorners]
+    at hSlab hScale hParams hGrid hBdry hKnotSigns hSegs hTail hCorners
+  simp (config := { zeta := false, zetaDelta := false }) only [Bool.and_eq_true]
+    at hSlab hScale hParams hGrid hBdry hCorners
+  simp (config := { zeta := false, zetaDelta := false }) only [decide_eq_true_eq, beq_iff_eq]
+    at hSlab hScale hParams hGrid hBdry
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hsLo_nn, hsLo_lt_sHi⟩, _⟩, _⟩, hsigLo_nn⟩, hsigLo_sq⟩, hsigHi_nn⟩,
     hsigHi_sq⟩, hrAnch_nn⟩, _⟩, _⟩, hxLo_cond⟩ := hSlab
   obtain ⟨⟨hkd_pos, hdiv1⟩, hdiv2⟩ := hScale
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hlam3_pos, hlamNu2_pos⟩, hsm_pos⟩, hsm_hi⟩, hlamE4_pos⟩, hdelta_nn⟩,
     hetaHigh⟩, hm00_pos⟩, _⟩, _⟩, hmu00_pos⟩, _⟩, hmu_det⟩, hxt0⟩, hxt2⟩, hxe0⟩, hxe2⟩,
     hxte⟩ := hParams
-  obtain ⟨⟨⟨_, _⟩, hk0_zero⟩, hknots_all⟩ := hGrid
+  obtain ⟨⟨⟨hK_ge2, _⟩, hk0_zero⟩, hknots_all⟩ := hGrid
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hphi2K, hphi3K⟩, hphi8K⟩, hpsi40⟩, hpsi4K⟩, hpsi70⟩, hpsi7K⟩, hpsi90⟩,
     hpsi9K⟩, hg2K⟩, hg3K⟩, hg8K⟩ := hBdry
   obtain ⟨⟨⟨hc00, hc01⟩, hc10⟩, hc11⟩ := hCorners
@@ -2263,7 +2114,7 @@ theorem chaos3SOSRow_sound {d : ℕ} {F : MvPolynomial (Fin d) ℝ} {r : Chaos3S
           (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ sq_nonneg _).1 hi0 i (Finset.mem_univ i)
         exact sq_eq_zero_iff.1 hii
       have : (∑ i : Fin d, gramM F i i) = 0 := Finset.sum_eq_zero fun i _ ↦ hdiag0 i
-      linarith
+      linarith only [htrM, this]
     · exact hm_pos
   have hm_le_one : m ≤ 1 := by
     have h := invM_le_sq_trace F
@@ -2287,13 +2138,6 @@ theorem chaos3SOSRow_sound {d : ℕ} {F : MvPolynomial (Fin d) ℝ} {r : Chaos3S
     have h3 : (√m) ^ 2 ≤ smR ^ 2 := by rw [Real.sq_sqrt hm_pos.le]; linarith only [h2]
     exact le_of_sq_le_sq_of_nonneg hsmR_pos.le h3
   -- Step 2: Spline specifications & boundary zeros
-  set g1Kn := prefixSums (g1Deltas240 r.knots r.phi1 r.phi1B2 K)
-  set g2Kn := prefixSums (trapDeltas240 r.knots r.phi2 K)
-  set g3Kn := prefixSums (trapDeltas240 r.knots r.phi3 K)
-  set g8Kn := prefixSums (trapDeltas240 r.knots r.phi8 K)
-  set h4Kn := hKnots240 r.knots r.psi4 K
-  set h7Kn := hKnots240 r.knots r.psi7 K
-  set h9Kn := hKnots240 r.knots r.psi9 K
   have sp1 := rowG1_splineSpec r g1Kn K rfl hkd_pos hknots
   have sp2 := rowLin_splineSpec r g2Kn r.phi2 K hkd_pos hknots
     (fun k hk ↦ prefixSums_getD_succ (by simp [trapDeltas240, hk])) hg2K hphi2K
@@ -2962,6 +2806,8 @@ theorem chaos3SOSRow_sound {d : ℕ} {F : MvPolynomial (Fin d) ℝ} {r : Chaos3S
             + (1 - θ) * 48 * lamE4 * s52SecI) := by
     rw [hmultiaff]
     exact hmargin
+  clear_value lam0 lam1 lam2 lam3 m00 m01 m11 mu00 mu01 mu11 gvt gve
+    lamNu2 lamE4 le3Pos le3Neg p6 q x s θ sigSecI s52SecI ssqSecI ssqTanI sigTanI
   have hpos_q3 : 0 < q ^ 3 * ((r.bound : ℝ) - gaussE d (rowBasePoly r F)) := by
     linarith only [hstep1, hstep2, hmargin']
   have hdiff_pos : 0 < (r.bound : ℝ) - gaussE d (rowBasePoly r F) :=

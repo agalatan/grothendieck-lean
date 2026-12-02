@@ -37,10 +37,12 @@ run_cmd do
     elabCommand (← `(set_option allowUnsafeReducibility true in
       attribute [local irreducible] $(mkIdent (pre ++ n))))
 
-open Finset Filter MeasureTheory MvPolynomial Real Set
+open Finset Filter MeasureTheory MvPolynomial Real Set Grothe.Chaos.SOS
 open scoped Topology
 
 namespace Grothe.Chaos.Third
+
+set_option Elab.async false
 
 
 noncomputable section
@@ -54,94 +56,22 @@ lemma integral_stdGaussian_intervalIntegral_swap {d : ℕ} {a b : ℝ} (hab : a 
     (hcont : Continuous fun p : (Fin d → ℝ) × ℝ ↦ H p.1 (max a (min b p.2)))
     (hbnd : ∀ (ω : Fin d → ℝ) (z : ℝ), z ∈ Set.Icc a b → |H ω z| ≤ C₀ * eval ω Q) :
     ∫ ω, (∫ z in a..b, H ω z) ∂(stdGaussian d)
-      = ∫ z in a..b, (∫ ω, H ω z ∂(stdGaussian d)) := by
-  let zc (z : ℝ) : ℝ := max a (min b z)
-  let Hc (ω : Fin d → ℝ) (z : ℝ) : ℝ := H ω (zc z)
-  have hzc_mem : ∀ z : ℝ, zc z ∈ Set.Icc a b := fun z ↦
-    ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩
-  have hzc_eq : ∀ {z : ℝ}, z ∈ Set.Icc a b → zc z = z := fun hz ↦ by
-    dsimp only [zc]; rw [min_eq_right hz.2, max_eq_right hz.1]
-  let ν : Measure ℝ := MeasureTheory.volume.restrict (Set.Ioc a b)
-  have : IsFiniteMeasure ν := ⟨by simp [ν, Real.volume_Ioc]⟩
-  have hdom_int : Integrable (fun p : (Fin d → ℝ) × ℝ ↦ (C₀ * eval p.1 Q) * (1 : ℝ))
-      ((stdGaussian d).prod ν) :=
-    Integrable.mul_prod ((integrable_eval Q).const_mul C₀) (integrable_const (1 : ℝ))
-  have hHc_int : Integrable (Function.uncurry Hc) ((stdGaussian d).prod ν) :=
-    hdom_int.mono' hcont.aestronglyMeasurable (Eventually.of_forall fun p ↦ by
-      rw [Real.norm_eq_abs, mul_one]
-      exact hbnd p.1 (zc p.2) (hzc_mem p.2))
-  have hswap := MeasureTheory.integral_integral_swap hHc_int
-  have hlhs : (∫ ω, (∫ z in a..b, H ω z) ∂(stdGaussian d))
-      = ∫ ω, (∫ z, Hc ω z ∂ν) ∂(stdGaussian d) := by
-    refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
-    dsimp only
-    rw [intervalIntegral.integral_of_le hab]
-    exact setIntegral_congr_fun measurableSet_Ioc fun z hz ↦ by
-      dsimp only [Hc]; rw [hzc_eq ⟨hz.1.le, hz.2⟩]
-  have hrhs : (∫ z in a..b, (∫ ω, H ω z ∂(stdGaussian d)))
-      = ∫ z, (∫ ω, Hc ω z ∂(stdGaussian d)) ∂ν := by
-    rw [intervalIntegral.integral_of_le hab]
-    refine setIntegral_congr_fun measurableSet_Ioc fun z hz ↦ ?_
-    have hz' : zc z = z := hzc_eq ⟨hz.1.le, hz.2⟩
-    simp_rw [Hc, hz']
-  rw [hlhs, hrhs]
-  exact hswap
+      = ∫ z in a..b, (∫ ω, H ω z ∂(stdGaussian d)) :=
+  Core.integral_stdGaussian_intervalIntegral_swap hab Q hcont hbnd
 
 /-- Polynomial `L¹` Cauchy–Schwarz: if `gaussE d (P²) ≤ U²` and `gaussE d (Q²) ≤ V²` (`U, V ≥ 0`),
 then `∫ ω, |eval ω (P * Q)| ∂(stdGaussian d) ≤ U * V`. -/
 lemma integral_abs_eval_mul_le {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ) {U V : ℝ}
     (hU : 0 ≤ U) (hV : 0 ≤ V)
     (hP : gaussE d (P ^ 2) ≤ U ^ 2) (hQ : gaussE d (Q ^ 2) ≤ V ^ 2) :
-    ∫ ω, |eval ω (P * Q)| ∂(stdGaussian d) ≤ U * V := by
-  set I := ∫ ω, |eval ω (P * Q)| ∂(stdGaussian d)
-  have hε_all : ∀ ε : ℝ, 0 < ε → I ≤ (U + ε) * (V + ε) := fun ε hε ↦ by
-    set U' := U + ε
-    set V' := V + ε
-    have hU' : 0 < U' := by dsimp only [U']; linarith
-    have hV' : 0 < V' := by dsimp only [V']; linarith
-    have hpt : ∀ ω : Fin d → ℝ,
-        2 * U' * V' * |eval ω (P * Q)|
-          ≤ V' ^ 2 * eval ω (P ^ 2) + U' ^ 2 * eval ω (Q ^ 2) := fun ω ↦ by
-      rw [map_mul, abs_mul, map_pow, map_pow]
-      nlinarith [sq_nonneg (V' * |eval ω P| - U' * |eval ω Q|), sq_abs (eval ω P),
-        sq_abs (eval ω Q)]
-    have hiL : Integrable (fun ω ↦ 2 * U' * V' * |eval ω (P * Q)|) (stdGaussian d) :=
-      (integrable_eval (P * Q)).norm.const_mul (2 * U' * V')
-    have hiR : Integrable (fun ω ↦ V' ^ 2 * eval ω (P ^ 2) + U' ^ 2 * eval ω (Q ^ 2))
-        (stdGaussian d) :=
-      ((integrable_eval (P ^ 2)).const_mul (V' ^ 2)).add
-        ((integrable_eval (Q ^ 2)).const_mul (U' ^ 2))
-    have hm := integral_mono hiL hiR hpt
-    rw [integral_const_mul, integral_add ((integrable_eval (P ^ 2)).const_mul _)
-      ((integrable_eval (Q ^ 2)).const_mul _), integral_const_mul, integral_const_mul,
-      ← gaussE_apply, ← gaussE_apply] at hm
-    have hUU' : U ^ 2 ≤ U' ^ 2 := by dsimp only [U']; nlinarith
-    have hVV' : V ^ 2 ≤ V' ^ 2 := by dsimp only [V']; nlinarith
-    have hsum : V' ^ 2 * gaussE d (P ^ 2) + U' ^ 2 * gaussE d (Q ^ 2) ≤ 2 * U' ^ 2 * V' ^ 2 := by
-      nlinarith [mul_le_mul_of_nonneg_left hP (sq_nonneg V'),
-        mul_le_mul_of_nonneg_left hQ (sq_nonneg U')]
-    have hprod_pos : 0 < 2 * U' * V' := by positivity
-    have hle : (2 * U' * V') * I ≤ (2 * U' * V') * (U' * V') := by linarith
-    exact le_of_mul_le_mul_left hle hprod_pos
-  by_contra hlt
-  push Not at hlt
-  set δ := I - U * V
-  have hδ : 0 < δ := sub_pos.2 hlt
-  set ε := min 1 (δ / (2 * (U + V + 1)))
-  have hε_pos : 0 < ε := lt_min zero_lt_one (div_pos hδ (by positivity))
-  have hε1 : ε ≤ 1 := min_le_left _ _
-  have hε2 : ε ≤ δ / (2 * (U + V + 1)) := min_le_right _ _
-  have hmul_ε : ε * (2 * (U + V + 1)) ≤ δ := (le_div_iff₀ (by positivity)).1 hε2
-  have hbound := hε_all ε hε_pos
-  have hε_sq : ε ^ 2 ≤ ε := by nlinarith
-  nlinarith
+    ∫ ω, |eval ω (P * Q)| ∂(stdGaussian d) ≤ U * V :=
+  Core.integral_abs_eval_mul_le P Q hU hV hP hQ
 
 lemma gE_mul_le_of_sq_le {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ) {U V : ℝ}
     (hU : 0 ≤ U) (hV : 0 ≤ V)
     (hP : gaussE d (P ^ 2) ≤ U ^ 2) (hQ : gaussE d (Q ^ 2) ≤ V ^ 2) :
-    |gaussE d (P * Q)| ≤ U * V := by
-  rw [gaussE_apply]
-  exact (abs_integral_le_integral_abs).trans (integral_abs_eval_mul_le P Q hU hV hP hQ)
+    |gaussE d (P * Q)| ≤ U * V :=
+  Core.gE_mul_le_of_sq_le P Q hU hV hP hQ
 
 /-- Binomial `L²` triangle inequality for `gaussE d`. -/
 lemma gE_add_sq_le {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ) {a b : ℝ}
@@ -265,7 +195,7 @@ lemma chaos3_l1_sub_cGauss_tendsto {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
         = 3 * (|eval ω F| - cGauss) + steinPhi' (eval ω F) * eval ω (uTotP F) := fun ω ↦ by
     have htau := eval_three_tauP_eq hF2 ω
     have hode : steinPhi' (eval ω F) - eval ω F * steinPhi (eval ω F)
-        = |eval ω F| - cGauss := by unfold steinPhi'; ring
+        = |eval ω F| - cGauss := by unfold steinPhi' NearGauss.steinPhi' steinPhi cGauss; ring
     linear_combination htau * steinPhi' (eval ω F) + 3 * hode
   simp_rw [hpt] at hst
   rw [integral_add (hi_sub.const_mul 3) hi_u, integral_const_mul,
@@ -1860,7 +1790,8 @@ theorem chaos3_l1_sub_cGauss_le_nearGauss {d : ℕ} {F : MvPolynomial (Fin d) �
       rw [← hswapM, ← integral_const_mul, ← integral_const_mul]
       refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
       dsimp only [HM]
-      unfold steinPhi'Eps mehlerE
+      unfold steinPhi'Eps NearGauss.steinPhi'EpsPow mehlerE cGauss
+      simp only [Nat.cast_ofNat, Nat.reduceSub]
       have hint_pull : (∫ z in ε..(1 - ε),
             6 * z ^ 5 * ((1 / √(1 - z ^ 6))
               * Real.exp (-(z ^ 6 * eval ω F ^ 2) / (2 * (1 - z ^ 6)))) * eval ω (uTotP F))

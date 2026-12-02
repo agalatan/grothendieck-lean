@@ -32,6 +32,8 @@ open MeasureTheory MvPolynomial
 
 namespace Grothe.Chaos.Fourth
 
+set_option Elab.async false
+
 noncomputable section
 
 /-! ### Section 1: Orthogonality, fourth cumulant decomposition, and third moment -/
@@ -1324,9 +1326,6 @@ lemma gE_u3_pow3_le {om : ℝ} (hom : 0 ≤ om) (hom_sq : a1Param F / 32 ≤ om 
 end unit_tower
 
 /-! ### Section 5: Pointwise gradient cones (`eval x` on `Fin d → ℝ`) -/
-
-/-- Borel sign `sgnR t ∈ {-1, 1}` with `t * sgnR t = |t|` and `(sgnR t)^2 = 1` everywhere. -/
-def sgnR (t : ℝ) : ℝ := if t < 0 then -1 else 1
 
 lemma mul_sgnR_eq_abs (t : ℝ) : t * sgnR t = |t| := by
   unfold sgnR

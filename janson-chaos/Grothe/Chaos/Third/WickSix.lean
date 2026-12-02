@@ -19,6 +19,8 @@ identified with its canonical form by a `decide`-checked relabelling (`gsum_iso`
 
 namespace Grothe.Chaos.Third
 
+set_option Elab.async false
+
 open MvPolynomial
 
 noncomputable section

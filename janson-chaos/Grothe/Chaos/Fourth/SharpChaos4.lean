@@ -1,21 +1,22 @@
 import Grothe.Chaos.Fourth.NearGauss
-import Grothe.Chaos.Fourth.SharpSOSSound
-import Grothe.Chaos.Fourth.SharpSOSSlabs
+import Grothe.Chaos.Fourth.SOSSound
+import Grothe.Chaos.Fourth.SOSSlabs
 
 /-!
 # Global sharp Gaussian `L¹`–`L²` inequality on real fourth Wiener chaos `V₄(ℝᵈ)`
 
-This module glues the two certified regimes on unit-variance `Chaos4 F`:
+Glues the two certified regimes on unit-variance `Chaos4 F`:
 1. **Regime I (near-Gaussian, `sParam F ≤ 1 / 66500`)**:
    `chaos4_l1_lt_sqrt_two_div_pi_of_s_le` from `NearGauss.lean`.
-2. **Regime II (signed `10 × 10` SOS cover, `3 / 200000 ≤ sParam F ≤ 636`)**:
-   `sharpMasterTree_box_ok` and `sharpMasterTree_allBoxes_valid` from `SharpSOSSlabs.lean`,
-   discharged by `sharpSOSSlab_sound` and `sharpSOSCell_sound` from `SharpSOSSound.lean`
+2. **Regime II (Zero-Gram Schur–Sylvester–Bernstein SOS cover, `3 / 200000 ≤ sParam F ≤ 636`)**:
+   `fourthMasterTree_box_ok` and `fourthMasterTree_allBoxes_certified` from `SOSSlabs.lean`,
+   discharged by `fourthSOSSlab_sound` and `fourthSOSCell_sound` from `SOSSound.lean`
    (strictly overlapping Regime I since `3 / 200000 < 1 / 66500`).
 
-Homogeneous scaling and zero-variance handling then yield the unconditional sharp inequalities
+Homogeneous scaling and zero-variance handling yield the unconditional sharp inequalities
 `chaos4_l1_lt_sqrt_two_div_pi_sharp` (`<` when `0 < gaussE d (F ^ 2)`) and
-`chaos4_l1_le_sqrt_two_div_pi_sharp` (`≤` for all `Chaos4 F`).
+`chaos4_l1_le_sqrt_two_div_pi_sharp` (`≤` for all `Chaos4 F`), together with short corollaries
+for the historical rational thresholds (`829 / 1000`, `√17 / 5`).
 -/
 
 open Lean Elab Command in
@@ -38,8 +39,8 @@ theorem chaos4_l1_lt_sqrt_two_div_pi_of_unit {d : ℕ} {F : MvPolynomial (Fin d)
     ∫ x, |eval x F| ∂(stdGaussian d) < √(2 / Real.pi) := by
   rcases le_total (sParam F) (1 / 66500 : ℝ) with hs_lo | hs_hi
   · exact chaos4_l1_lt_sqrt_two_div_pi_of_s_le hF hunit hs_lo
-  · have hs0_le : (sharpS0 : ℝ) ≤ sParam F := by
-      have hcmp : (sharpS0 : ℝ) ≤ (1 / 66500 : ℝ) := by unfold sharpS0; norm_num
+  · have hs0_le : (fourthS0 : ℝ) ≤ sParam F := by
+      have hcmp : (fourthS0 : ℝ) ≤ (1 / 66500 : ℝ) := by unfold fourthS0; norm_num
       exact hcmp.trans hs_hi
     have hs636 : sParam F ≤ (636 : ℚ) := by
       have h636 := hF.fourth_cumulant_le_636 (gaussE_isGaussianExpectation d)
@@ -47,7 +48,7 @@ theorem chaos4_l1_lt_sqrt_two_div_pi_of_unit {d : ℕ} {F : MvPolynomial (Fin d)
       unfold sParam
       push_cast
       linarith
-    exact sharpSOSSlab_sound sharpMasterTree_box_ok sharpMasterTree_allBoxes_valid
+    exact fourthSOSSlab_sound fourthMasterTree_box_ok fourthMasterTree_allBoxes_certified
       hF hunit hs0_le hs636
 
 /-- **Strict global sharp Gaussian `L¹`–`L²` inequality on `Chaos4`**: whenever
@@ -92,6 +93,45 @@ theorem chaos4_l1_le_sqrt_two_div_pi_sharp {d : ℕ} {F : MvPolynomial (Fin d) �
       simp [sq_eq_zero_iff.1 hx]
     rw [habs0, ← h0, Real.sqrt_zero, mul_zero]
   · exact (chaos4_l1_lt_sqrt_two_div_pi_sharp hF hpos).le
+
+private lemma sqrt_two_div_pi_le_829_div_1000 : √(2 / Real.pi) ≤ 829 / 1000 := by
+  have hpi : 31415 / 10000 < Real.pi := by have := Real.pi_gt_d4; linarith
+  have hsq : 2 / Real.pi ≤ (829 / 1000 : ℝ) ^ 2 := by
+    rw [div_le_iff₀ Real.pi_pos]
+    nlinarith
+  exact Real.sqrt_le_iff.2 ⟨by norm_num, hsq⟩
+
+private lemma sqrt_two_div_pi_le_sqrt17_div_5 : √(2 / Real.pi) ≤ √17 / 5 := by
+  have hpi : 31415 / 10000 < Real.pi := by have := Real.pi_gt_d4; linarith
+  have hsq : 2 / Real.pi ≤ (√17 / 5) ^ 2 := by
+    rw [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 17), div_le_iff₀ Real.pi_pos]
+    nlinarith
+  exact Real.sqrt_le_iff.2 ⟨by positivity, hsq⟩
+
+theorem chaos4_l1_lt_829_div_1000 {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : Chaos4 F) (hpos : 0 < gaussE d (F ^ 2)) :
+    ∫ x, |eval x F| ∂(stdGaussian d) < (829 / 1000 : ℝ) * Real.sqrt (gaussE d (F ^ 2)) :=
+  (chaos4_l1_lt_sqrt_two_div_pi_sharp hF hpos).trans_le
+    (mul_le_mul_of_nonneg_right sqrt_two_div_pi_le_829_div_1000 (Real.sqrt_nonneg _))
+
+theorem chaos4_l1_le_829_div_1000 {d : ℕ} {F : MvPolynomial (Fin d) ℝ} (hF : Chaos4 F) :
+    ∫ x, |eval x F| ∂(stdGaussian d) ≤ (829 / 1000 : ℝ) * Real.sqrt (gaussE d (F ^ 2)) :=
+  (chaos4_l1_le_sqrt_two_div_pi_sharp hF).trans
+    (mul_le_mul_of_nonneg_right sqrt_two_div_pi_le_829_div_1000 (Real.sqrt_nonneg _))
+
+theorem chaos4_l1_lt_sqrt17_div_5 {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : Chaos4 F) (hpos : 0 < gaussE d (F ^ 2))
+    (_hs : gaussE d (F ^ 4) - 3 * (gaussE d (F ^ 2)) ^ 2 ≤ 45 * (gaussE d (F ^ 2)) ^ 2
+        ∨ 146 * (gaussE d (F ^ 2)) ^ 2 ≤ gaussE d (F ^ 4) - 3 * (gaussE d (F ^ 2)) ^ 2) :
+    ∫ x, |eval x F| ∂(stdGaussian d) < (Real.sqrt 17 / 5) * Real.sqrt (gaussE d (F ^ 2)) :=
+  (chaos4_l1_lt_sqrt_two_div_pi_sharp hF hpos).trans_le
+    (mul_le_mul_of_nonneg_right sqrt_two_div_pi_le_sqrt17_div_5 (Real.sqrt_nonneg _))
+
+theorem chaos4_l1_lt_sqrt_two_div_pi {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : Chaos4 F) (hpos : 0 < gaussE d (F ^ 2))
+    (_hs : 330 * (gaussE d (F ^ 2)) ^ 2 ≤ gaussE d (F ^ 4) - 3 * (gaussE d (F ^ 2)) ^ 2) :
+    ∫ x, |eval x F| ∂(stdGaussian d) < Real.sqrt (2 / Real.pi) * Real.sqrt (gaussE d (F ^ 2)) :=
+  chaos4_l1_lt_sqrt_two_div_pi_sharp hF hpos
 
 end
 
