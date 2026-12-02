@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  actions: write   # to delete superseded package build caches
 
 concurrency:
   group: janson-chaos-${{ github.ref }}
@@ -30,6 +31,25 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v5
+
+      # Build cache of the package's own modules (janson-chaos/.lake/build). Only green runs on master save it
+      # (a restored build does not re-run its kernel checks, AGENTS.md §10); every run may restore it. The key is
+      # the Lean configuration plus every Lean source and data file of the package, computed before Lake creates
+      # .lake/; on a miss the newest cache of the same configuration is restored and Lake rebuilds only what
+      # changed (Lake reuses a module only if the hashes of its source and imports match).
+      - name: Build cache keys
+        id: keys
+        run: |
+          echo "prefix=janson-chaos-build-v1-${{ hashFiles('janson-chaos/lean-toolchain', 'janson-chaos/lake-manifest.json', 'janson-chaos/lakefile.toml') }}-" >> "$GITHUB_OUTPUT"
+          echo "source=${{ hashFiles('janson-chaos/**/*.lean', 'janson-chaos/data/**') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the package build (from green master runs)
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: janson-chaos/.lake/build
+          key: ${{ steps.keys.outputs.prefix }}${{ steps.keys.outputs.source }}
+          restore-keys: ${{ steps.keys.outputs.prefix }}
 
       - name: No sorry, axiom or unchecked code
         run: |
@@ -61,6 +81,23 @@ jobs:
           set -o pipefail
           lake env lean Axioms.lean | tee axioms.txt
           python3 check_axioms.py axioms.txt
+
+      - name: Save the package build (green master runs only)
+        if: success() && github.ref == 'refs/heads/master' && steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: janson-chaos/.lake/build
+          key: ${{ steps.keys.outputs.prefix }}${{ steps.keys.outputs.source }}
+
+      # One package cache at a time: the repository's 70 GB cache quota is shared with the root proof check's
+      # 14 GB master caches, which a burst of entries once evicted (#607).
+      - name: Keep only the newest package build cache
+        if: success() && github.ref == 'refs/heads/master' && steps.restore.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --key janson-chaos-build- --limit 100 --json id,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[1:] | .[].id' | xargs -r -n1 gh cache delete
 
       - name: gaussian-hilbert and gaussian-field build on our Lean/Mathlib (information only)
         if: always()
