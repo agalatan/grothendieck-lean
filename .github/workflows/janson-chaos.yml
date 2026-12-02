@@ -71,6 +71,20 @@ jobs:
           use-github-cache: false
           build: false
 
+      # The build peaks above the runner's 16 GB of memory (several large certificate modules compile in parallel; a
+      # run of #1041 was killed with exit 143 at 18596/18650). Swap on the runner's large /mnt disk turns those peaks
+      # into slowdowns instead of a killed job.
+      - name: Swap space (24 GB on /mnt)
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 24G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -g
+          df -h /mnt
+
       - name: Build the package (warnings are errors)
         working-directory: janson-chaos
         run: lake build --wfail
