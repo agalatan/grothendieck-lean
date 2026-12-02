@@ -20,12 +20,22 @@ Usage:
 from __future__ import annotations
 
 from fractions import Fraction
-import hashlib
 import itertools
 import json
 from math import isqrt
 from pathlib import Path
 import sys
+
+_TOOLS_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+
+from chaos_cert_common import (  # noqa: E402
+    MAX_COL,
+    check_line_widths,
+    fmt_rat_str as fmt_rat,
+    verify_sha256sums as _verify_sha256sums,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED_DATA = (
@@ -36,7 +46,6 @@ REQUIRED_DATA = (
 )
 SCALAR_SCALE = 1_000_000_000_000_000  # 10^15
 SQRT_M_SCALE = 10_000_000_000         # 10^10
-MAX_COL = 96
 
 
 def idiv_ceil(a: int, b: int) -> int:
@@ -46,49 +55,12 @@ def idiv_ceil(a: int, b: int) -> int:
 
 
 def verify_sha256sums(data_dir: Path) -> list[str]:
-    manifest = data_dir / "SHA256SUMS"
-    if not manifest.exists():
-        return [f"missing {manifest}"]
-    errors: list[str] = []
-    seen: set[str] = set()
-    for raw in manifest.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line:
-            continue
-        parts = line.split()
-        if len(parts) != 2:
-            errors.append(f"malformed SHA256SUMS line: {raw!r}")
-            continue
-        want_hex, name = parts
-        seen.add(name)
-        fpath = data_dir / name
-        if not fpath.exists():
-            errors.append(f"missing data file {name}")
-            continue
-        got_hex = hashlib.sha256(fpath.read_bytes()).hexdigest()
-        if got_hex != want_hex:
-            errors.append(f"SHA256 mismatch for {name}: expected {want_hex}, got {got_hex}")
-    for req in REQUIRED_DATA:
-        if req not in seen:
-            errors.append(f"{req} missing from SHA256SUMS")
-    return errors
-
-
-def check_line_widths(label: str, text: str) -> None:
-    for ln_no, ln in enumerate(text.splitlines(), 1):
-        if len(ln) > 100:
-            raise ValueError(f"{label} line {ln_no} exceeds 100 chars ({len(ln)}): {ln!r}")
+    return _verify_sha256sums(data_dir, REQUIRED_DATA)
 
 
 # ---------------------------------------------------------------------------
 # 1. Rows/Row00.lean .. Row23.lean
 # ---------------------------------------------------------------------------
-
-def fmt_rat(s: str) -> str:
-    q = Fraction(s)
-    if q.denominator == 1:
-        return str(q.numerator) if q.numerator >= 0 else f"({q.numerator})"
-    return f"({q.numerator} / {q.denominator})"
 
 
 def scale_exact(s: str, scale: int) -> int:

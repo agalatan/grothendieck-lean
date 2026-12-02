@@ -12,8 +12,9 @@
 # lower-bound proof (`Grothe/LowerAnalytic/ThirdChaosBridge.lean`); that copy goes once the root depends on
 # this package (next full-build batch, #1027).
 #
-# `gaussian-hilbert` and `gaussian-field` are required but not imported yet (#1028, Phase 2). They pin older
-# Lean/Mathlib versions upstream; Lake resolves Mathlib to the version below, and nothing here builds them.
+# `gaussian-hilbert` and `gaussian-field` pin older Lean/Mathlib versions upstream; Lake resolves
+# Mathlib to the version below, and `Grothe/Chaos/GaussianHilbertCompat/` carries the finite-dim
+# `gaussian-hilbert` Wiener-chaos & OU-eigenfunction core ported cleanly to Lean/Mathlib `v4.36.0`.
 name = "janson-chaos"
 defaultTargets = ["JansonChaos"]
 allowNonModules = true

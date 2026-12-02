@@ -1,12 +1,12 @@
-import Mathlib.Data.Rat.Defs
-import Mathlib.Data.Nat.Choose.Basic
+import Grothe.Chaos.SOS.Poly
 
 /-!
 # Computable pure-integer Bernstein checker for real third-chaos SOS slab certificates
 
 This standalone module verifies each of the 24 real third-chaos (`Chaos3`) Malliavin–Stein SOS
 slab witnesses (`Grothe/Chaos/Third/Rows/Row00.lean`..`Row23.lean`) via proof-producing kernel
-reduction (`decide +kernel`) with zero heavy analysis imports.
+reduction (`decide +kernel`) with zero heavy analysis imports, using the shared fast Bernstein
+engine in `Grothe/Chaos/SOS/Poly.lean`.
 
 Every finite-segment check (`k = 0, …, K - 1`) is performed in pure `List Int` arithmetic in the
 local unit coordinate `w = (r - a_k) / h_k ∈ [0, 1]` at the universal integer scale
@@ -17,80 +17,10 @@ Analytic soundness (`chaos3SOSRow_sound`) is proved in `Grothe/Chaos/Third/SOSSo
 
 namespace Grothe.Chaos.Third
 
-/-! ### Pure-integer univariate polynomial operations and Bernstein subdivision -/
-
-def pAdd : List Int → List Int → List Int
-  | [], q => q
-  | p, [] => p
-  | a :: p, b :: q => (a + b) :: pAdd p q
-
-def pSub : List Int → List Int → List Int
-  | [], q => q.map (- ·)
-  | p, [] => p
-  | a :: p, b :: q => (a - b) :: pSub p q
-
-def pScale (c : Int) (p : List Int) : List Int :=
-  p.map (c * ·)
-
-def pMul : List Int → List Int → List Int
-  | [], _ => []
-  | a :: p, q => pAdd (pScale a q) (0 :: pMul p q)
-
-/-- Check that all coefficients past degree `d` vanish. -/
-def pTrimOK (d : ℕ) (p : List Int) : Bool :=
-  (p.drop (d + 1)).all (· == 0)
-
-/-- Horner composition `p(a + w t)` truncated to degree `d`. -/
-def pAffineAux (p : List Int) (a w : Int) : ℕ → List Int → List Int
-  | 0, acc => acc
-  | j + 1, acc => pAffineAux p a w j (pAdd (pMul acc [a, w]) [p.getD j 0])
-
-def pAffine (p : List Int) (d : ℕ) (a w : Int) : List Int :=
-  pAffineAux p a w (d + 1) []
-
-/-- `D^d * p(x / D) = ∑_{k=0}^d (p_k * D^{d-k}) x^k`. -/
-def pScalePow (D : Int) (d : ℕ) (p : List Int) : List Int :=
-  (List.range (d + 1)).map fun k ↦ p.getD k 0 * D ^ (d - k)
-
-/-- `lcm_{k ≤ d} C(d, k)`. -/
-def lcmChoose (d : ℕ) : ℕ :=
-  (List.range (d + 1)).foldl (fun acc j ↦ Nat.lcm acc (d.choose j)) 1
-
-/-- Scaled integer Bernstein coefficients of `p(a + w t)` on `t ∈ [0, 1]` (scale `lcmChoose d`). -/
-def toBernSeg (p : List Int) (d : ℕ) (a w : Int) : List Int :=
-  let q := pAffine p d a w
-  let M := lcmChoose d
-  (List.range (d + 1)).map fun m ↦
-    (List.range (m + 1)).foldl (fun acc k ↦
-      acc + q.getD k 0 * ((m.choose k * (M / d.choose k) : ℕ) : Int)) 0
-
-/-- Scaled integer Bernstein coefficients of `(1 - t)^d p(a + w t / (1 - t))` on `t ∈ [0, 1)`. -/
-def toBernRay (p : List Int) (d : ℕ) (a w : Int) : List Int :=
-  let q := pAffine p d a w
-  let M := lcmChoose d
-  (List.range (d + 1)).map fun k ↦
-    q.getD k 0 * ((M / d.choose k : ℕ) : Int)
-
-/-- One unscaled de Casteljau sum step `b_i ↦ b_i + b_{i+1}`. -/
-def dcStep : List Int → List Int
-  | x :: y :: rest => (x + y) :: dcStep (y :: rest)
-  | _ => []
-
-/-- Build left and right half Bernstein vectors (scaled by `2^d`) in one pass. -/
-def dcSplitAux : ℕ → List Int → List Int → List Int × List Int
-  | 0, [x], rAcc => ([x], x :: rAcc)
-  | 0, _, rAcc => ([], rAcc)
-  | k + 1, cur, rAcc =>
-    let h := cur.headD 0
-    let t := cur.getLastD 0
-    let sh : Int := (2 : Int) ^ (k + 1)
-    let (ls, rs) := dcSplitAux k (dcStep cur) ((t * sh) :: rAcc)
-    ((h * sh) :: ls, rs)
-
-def dcSplit (b : List Int) : List Int × List Int :=
-  match b with
-  | [] => ([], [])
-  | _ :: _ => dcSplitAux (b.length - 1) b []
+open Grothe.Chaos.SOS
+export Grothe.Chaos.SOS (pAdd pSub pScale pMul pTrimOK pAffineAux pAffine pScalePow lcmChoose
+  toBernSeg toBernRay dcStep dcSplitAux dcSplit bernAutoStrictOK unitSegStrictOK rayIntStrictOK
+  segRatStrictOK pSymDet3 pSymDet4)
 
 /-! ### Fixed integer scales -/
 
@@ -110,63 +40,6 @@ def chaos3SOSPerScalar : Int := 192000000
 
 /-- Common denominator `55125 * 10^34` for the 4-corner `(s_ep, θ)` envelope scalars. -/
 def chaos3CornerDen : ℕ := 551250000000000000000000000000000000000
-
-/-! ### Strict integer Bernstein positivity checks -/
-
-/-- Auto-bisecting strict pure-integer Bernstein positivity check (`0 < b_i` on every leaf). -/
-def bernAutoStrictOK : ℕ → List Int → Bool
-  | 0, b => !b.isEmpty && b.all (fun x => decide (0 < x))
-  | depth + 1, b =>
-    (!b.isEmpty && b.all (fun x => decide (0 < x))) ||
-      let (bl, br) := dcSplit b
-      bernAutoStrictOK depth bl && bernAutoStrictOK depth br
-
-/-- Verify `0 < evalInt p w` for all `w ∈ [0, 1]`. -/
-def unitSegStrictOK (d : ℕ) (p : List Int) (depth : ℕ := 12) : Bool :=
-  pTrimOK d p && bernAutoStrictOK depth (toBernSeg p d 0 1)
-
-/-- Verify `0 < evalInt p r` for all `r ∈ [a, ∞)` via `r = a + w t / (1 - t)`, `t ∈ [0, 1)`. -/
-def rayIntStrictOK (d : ℕ) (a w : Int) (p : List Int) (depth : ℕ := 12) : Bool :=
-  decide (0 < w) && pTrimOK d p && bernAutoStrictOK depth (toBernRay p d a w)
-
-/-- Verify `0 < evalInt p x` for all `x ∈ [lo, hi]` (exact rational endpoints `lo < hi`). -/
-def segRatStrictOK (d : ℕ) (lo hi : ℚ) (p : List Int) (depth : ℕ := 12) : Bool :=
-  decide (lo < hi) && pTrimOK d p &&
-    let D : ℕ := Nat.lcm lo.den hi.den
-    let a : Int := (lo * (D : ℚ)).num
-    let w : Int := ((hi - lo) * (D : ℚ)).num
-    let ps := pScalePow (D : Int) d p
-    bernAutoStrictOK depth (toBernSeg ps d a w)
-
-/-! ### Polynomial `3 × 3` and `4 × 4` symmetric determinants over `List Int` -/
-
-/-- Exact `3 × 3` symmetric determinant over `List Int` (matching `Chaos3Stein.symDet3`). -/
-def pSymDet3 (a00 a01 a02 a11 a12 a22 : List Int) : List Int :=
-  pAdd
-    (pSub
-      (pMul a00 (pSub (pMul a11 a22) (pMul a12 a12)))
-      (pMul a01 (pSub (pMul a01 a22) (pMul a12 a02))))
-    (pMul a02 (pSub (pMul a01 a12) (pMul a11 a02)))
-
-/-- Exact `4 × 4` symmetric determinant over `List Int` (matching `Chaos3Stein.symDet4`). -/
-def pSymDet4 (a00 a01 a02 a03 a11 a12 a13 a22 a23 a33 : List Int) : List Int :=
-  let t0 := pMul a00
-    (pAdd (pSub (pMul a11 (pSub (pMul a22 a33) (pMul a23 a23)))
-                (pMul a12 (pSub (pMul a12 a33) (pMul a23 a13))))
-          (pMul a13 (pSub (pMul a12 a23) (pMul a22 a13))))
-  let t1 := pMul a01
-    (pAdd (pSub (pMul a01 (pSub (pMul a22 a33) (pMul a23 a23)))
-                (pMul a12 (pSub (pMul a02 a33) (pMul a23 a03))))
-          (pMul a13 (pSub (pMul a02 a23) (pMul a22 a03))))
-  let t2 := pMul a02
-    (pAdd (pSub (pMul a01 (pSub (pMul a12 a33) (pMul a13 a23)))
-                (pMul a11 (pSub (pMul a02 a33) (pMul a03 a23))))
-          (pMul a13 (pSub (pMul a02 a13) (pMul a12 a03))))
-  let t3 := pMul a03
-    (pAdd (pSub (pMul a01 (pSub (pMul a12 a23) (pMul a22 a13)))
-                (pMul a11 (pSub (pMul a02 a23) (pMul a22 a03))))
-          (pMul a12 (pSub (pMul a02 a13) (pMul a12 a03))))
-  pSub (pAdd (pSub t0 t1) t2) t3
 
 /-! ### Prefix sums for spline primitives -/
 

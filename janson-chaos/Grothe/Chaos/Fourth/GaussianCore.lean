@@ -1,12 +1,15 @@
-import Mathlib
+import Grothe.Chaos.Core.Gaussian
+import Grothe.Chaos.Core.Stein
+import Grothe.Chaos.Core.ComplexTransfer
 
 /-!
-# Standalone Gaussian, Ornstein–Uhlenbeck, and 4-tensor calculus for `Grothe/Chaos/Fourth`
+# Fourth-chaos specialization of the shared Gaussian, OU, and 4-tensor core
 
-This self-contained `Mathlib`-only module develops the polynomial Ornstein–Uhlenbeck algebra,
-quadratic (`Chaos2`) and quartic (`Chaos4`) Wiener chaoses, the iterated carré-du-champ gradient
-tower `τ₁, τ₂, τ₃`, the Wiener–Itô projections `J₂, J₄, J₆, R₈` of `F²`, standard Gaussian
-expectation and coordinate Stein integration by parts on `Fin d → ℝ`, and `C¹` spline gluing.
+Re-exports the degree-generic polynomial Ornstein–Uhlenbeck calculus, standard Gaussian measure,
+coordinate Stein integration by parts, `C¹` gluing, and rotation generator `rotD` from
+`Grothe.Chaos.Core`, and develops the quadratic (`Chaos2`) and quartic (`Chaos4`) Wiener chaos
+eigenfunction algebra, the iterated carré-du-champ gradient tower `τ₁, τ₂, τ₃`, and the
+Wiener–Itô projections `J₂, J₄c, J₆, R₈` of `F²`.
 -/
 
 open Lean Elab Command in
@@ -16,126 +19,35 @@ run_cmd do
     elabCommand (← `(set_option allowUnsafeReducibility true in
       attribute [local irreducible] $(mkIdent (pre ++ n))))
 
-open MeasureTheory ProbabilityTheory MvPolynomial
+open MeasureTheory ProbabilityTheory MvPolynomial Grothe.Chaos.Core
 open scoped NNReal
 
 namespace Grothe.Chaos.Fourth
 
+export Grothe.Chaos.Core (
+  ofNat_mul_apply pderiv_pderiv_comm C_mul_apply
+  ouL ouL_apply ouL_C ouL_C_mul
+  gam gam_comm gam_C_left gam_C_right gam_add_left gam_add_right
+  gam_sub_left gam_sub_right gam_C_mul_left gam_mul_left gam_mul_self
+  ouL_mul ouL_pderiv
+  IsGaussianExpectation
+  stdGaussian integrable_pow_gaussian integrable_eval integrable_of_abs_le_eval memLp_eval
+  stein_scalar stein_coordinate hasDerivAt_eval_update
+  gaussE gaussE_apply gaussE_isGaussianExpectation gaussE_mul_self_nonneg
+  hasDerivAt_glue
+  sgnR abs_sgnR sgnR_of_pos sgnR_of_neg oddExt evenExt
+  oddExt_of_nonneg oddExt_of_nonpos hasDerivAt_oddExt hasDerivAt_evenExt
+  PolyBoundC1 polyBoundC1_oddExt polyBoundC1_evenExt
+  rotD rotD_add rotD_sub rotD_neg rotD_C rotD_C_mul rotD_mul rotD_finset_sum gE_rotD
+)
+
 noncomputable section
 
-/-! ### Section 1: Polynomial Ornstein–Uhlenbeck generator, `Chaos2`, and `Chaos4` -/
-
-section derivations
-
-lemma ofNat_mul_apply {R S F : Type*} [NonAssocSemiring R] [NonAssocSemiring S] [FunLike F R S]
-    [AddMonoidHomClass F R S] (f : F) (n : ℕ) [n.AtLeastTwo] (x : R) :
-    f ((OfNat.ofNat n : R) * x) = (OfNat.ofNat n : S) * f x := by
-  change f ((n : R) * x) = (n : S) * f x
-  rw [← nsmul_eq_mul, map_nsmul, nsmul_eq_mul]
-
-variable {ι : Type*}
-
-lemma pderiv_pderiv_comm (i j : ι) (P : MvPolynomial ι ℝ) :
-    pderiv i (pderiv j P) = pderiv j (pderiv i P) := by
-  classical
-  induction P using MvPolynomial.induction_on' with
-  | monomial s a =>
-    rw [pderiv_monomial, pderiv_monomial, pderiv_monomial, pderiv_monomial]
-    by_cases h : i = j
-    · subst h; rfl
-    · rw [tsub_right_comm]
-      congr 1
-      simp only [Finsupp.coe_tsub, Pi.sub_apply, Finsupp.single_apply, h, Ne.symm h, ↓reduceIte,
-        tsub_zero]
-      ring
-  | add p q hp hq => simp only [map_add, hp, hq]
-
-lemma C_mul_apply (E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ) (c : ℝ) (P : MvPolynomial ι ℝ) :
-    E (C c * P) = c * E P := by
-  rw [C_mul', map_smul, smul_eq_mul]
-
-end derivations
+/-! ### Section 1: Quadratic (`Chaos2`) and quartic (`Chaos4`) Wiener chaos -/
 
 section ou_algebra
 
 variable {ι : Type*} [Fintype ι]
-
-/-- The **Ornstein–Uhlenbeck generator** `Σᵢ (∂ᵢ² − xᵢ ∂ᵢ)`. -/
-def ouL : MvPolynomial ι ℝ →ₗ[ℝ] MvPolynomial ι ℝ where
-  toFun P := ∑ i, (pderiv i (pderiv i P) - X i * pderiv i P)
-  map_add' P Q := by
-    simp only [map_add, mul_add, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ ↦ by ring
-  map_smul' c P := by
-    simp only [Derivation.map_smul, RingHom.id_apply, Finset.smul_sum, smul_sub, mul_smul_comm]
-
-lemma ouL_apply (P : MvPolynomial ι ℝ) :
-    ouL P = ∑ i, (pderiv i (pderiv i P) - X i * pderiv i P) := rfl
-
-lemma ouL_C (c : ℝ) : ouL (C c : MvPolynomial ι ℝ) = 0 := by
-  simp [ouL_apply]
-
-lemma ouL_C_mul (c : ℝ) (P : MvPolynomial ι ℝ) : ouL (C c * P) = C c * ouL P := by
-  rw [C_mul', C_mul', map_smul]
-
-/-- The **carré du champ** `Σᵢ ∂ᵢP ∂ᵢQ`. -/
-def gam (P Q : MvPolynomial ι ℝ) : MvPolynomial ι ℝ := ∑ i, pderiv i P * pderiv i Q
-
-lemma gam_comm (P Q : MvPolynomial ι ℝ) : gam P Q = gam Q P :=
-  Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-
-lemma gam_C_left (c : ℝ) (Q : MvPolynomial ι ℝ) : gam (C c) Q = 0 := by
-  simp [gam]
-
-lemma gam_C_right (P : MvPolynomial ι ℝ) (c : ℝ) : gam P (C c) = 0 := by
-  simp [gam]
-
-lemma gam_add_left (P₁ P₂ Q : MvPolynomial ι ℝ) :
-    gam (P₁ + P₂) Q = gam P₁ Q + gam P₂ Q := by
-  simp only [gam, map_add, add_mul, Finset.sum_add_distrib]
-
-lemma gam_add_right (P Q₁ Q₂ : MvPolynomial ι ℝ) :
-    gam P (Q₁ + Q₂) = gam P Q₁ + gam P Q₂ := by
-  rw [gam_comm, gam_add_left, gam_comm P Q₁, gam_comm P Q₂]
-
-lemma gam_sub_left (P₁ P₂ Q : MvPolynomial ι ℝ) :
-    gam (P₁ - P₂) Q = gam P₁ Q - gam P₂ Q := by
-  simp only [gam, map_sub, sub_mul, Finset.sum_sub_distrib]
-
-lemma gam_sub_right (P Q₁ Q₂ : MvPolynomial ι ℝ) :
-    gam P (Q₁ - Q₂) = gam P Q₁ - gam P Q₂ := by
-  rw [gam_comm, gam_sub_left, gam_comm P Q₁, gam_comm P Q₂]
-
-lemma gam_C_mul_left (c : ℝ) (P Q : MvPolynomial ι ℝ) :
-    gam (C c * P) Q = C c * gam P Q := by
-  simp only [gam, pderiv_C_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ ↦ by ring
-
-lemma gam_mul_left (P R Z : MvPolynomial ι ℝ) : gam (P * R) Z = P * gam R Z + R * gam P Z := by
-  simp only [gam, pderiv_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ by ring
-
-lemma ouL_mul (P Q : MvPolynomial ι ℝ) :
-    ouL (P * Q) = P * ouL Q + Q * ouL P + 2 * gam P Q := by
-  simp only [ouL_apply, gam, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [pderiv_mul, map_add]
-  ring
-
-lemma ouL_pderiv [DecidableEq ι] (j : ι) (P : MvPolynomial ι ℝ) :
-    ouL (pderiv j P) = pderiv j (ouL P) + pderiv j P := by
-  have hs : ∑ i, Pi.single (M := fun _ ↦ MvPolynomial ι ℝ) j 1 i * pderiv i P
-      = pderiv j P := by
-    rw [Finset.sum_eq_single j (fun i _ hi ↦ by simp [Pi.single_eq_of_ne hi])
-      (fun h ↦ absurd (Finset.mem_univ j) h)]
-    simp
-  rw [ouL_apply, ouL_apply, map_sum]
-  conv_rhs => rw [← hs]
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [map_sub, pderiv_mul, pderiv_X, pderiv_pderiv_comm i j P,
-    pderiv_pderiv_comm i j (pderiv i P)]
-  ring
 
 /-- **Second Wiener chaos (`Chaos2`)**: eigenfunctions of `ouL` with eigenvalue `−2` and constant
 second derivatives. -/
@@ -148,6 +60,27 @@ fourth derivatives. -/
 structure Chaos4 (F : MvPolynomial ι ℝ) : Prop where
   eig : ouL F = -(4 * F)
   quartic : ∀ i j k l, ∃ t : ℝ, pderiv i (pderiv j (pderiv k (pderiv l F))) = C t
+
+/-- Every `Chaos2` polynomial belongs to the degree-generic `WienerChaos 2` space. -/
+lemma Chaos2.toWienerChaos {F : MvPolynomial ι ℝ} (hF : Chaos2 F) :
+    WienerChaos 2 F where
+  deg := by
+    by_cases h0 : F = 0
+    · simp [h0]
+    · have h := totalDegree_eq_of_ouL_eig (k := 2) (by simpa using hF.eig) h0
+      omega
+  eig := by simpa using hF.eig
+
+/-- Every `Chaos4` polynomial belongs to the degree-generic `WienerChaos 4` space (and hence to
+`GaussianHilbertCompat.wienerChaos` via `WienerChaos.toLp_mem_wienerChaos`). -/
+lemma Chaos4.toWienerChaos {F : MvPolynomial ι ℝ} (hF : Chaos4 F) :
+    WienerChaos 4 F where
+  deg := by
+    by_cases h0 : F = 0
+    · simp [h0]
+    · have h := totalDegree_eq_of_ouL_eig (k := 4) (by simpa using hF.eig) h0
+      omega
+  eig := by simpa using hF.eig
 
 lemma Chaos4.zero : Chaos4 (0 : MvPolynomial ι ℝ) where
   eig := by simp
@@ -307,12 +240,6 @@ lemma Chaos4.ouL_tau2 (hF : Chaos4 F) :
 
 end eigen4
 
-/-- A **Gaussian expectation** on polynomials: a normalized linear functional satisfying
-`E[xᵢ P] = E[∂ᵢ P]`. -/
-structure IsGaussianExpectation (E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ) : Prop where
-  one : E 1 = 1
-  ibp : ∀ (i : ι) (P : MvPolynomial ι ℝ), E (X i * P) = E (pderiv i P)
-
 /-- Orthogonal Wiener–Itô projections of `F²` for `Chaos4 F`. -/
 def J2 (E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ) (F : MvPolynomial ι ℝ) : MvPolynomial ι ℝ :=
   tau3 F - C (E (F * F))
@@ -332,36 +259,21 @@ variable {E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ} (hE : IsGaussianExpectation E
 include hE
 
 omit [Fintype ι] in
-lemma gE_C (c : ℝ) : E (C c) = c := by
-  rw [← mul_one (C c), C_mul_apply, hE.one, mul_one]
+lemma gE_C (c : ℝ) : E (C c) = c := hE.const c
 
-/-- **Integration by parts**: `E[P · L Q] = −E[Γ(P, Q)]`. -/
-theorem gE_mul_ouL (P Q : MvPolynomial ι ℝ) : E (P * ouL Q) = -E (gam P Q) := by
-  rw [ouL_apply, gam, Finset.mul_sum, map_sum, map_sum, ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [mul_sub, map_sub, show P * (X i * pderiv i Q) = X i * (P * pderiv i Q) by ring, hE.ibp,
-    pderiv_mul, map_add]
-  ring
+theorem gE_mul_ouL (P Q : MvPolynomial ι ℝ) : E (P * ouL Q) = -E (gam P Q) :=
+  hE.ibp_ouL P Q
 
-lemma gE_ouL (Q : MvPolynomial ι ℝ) : E (ouL Q) = 0 := by
-  have h := gE_mul_ouL hE 1 Q
-  rw [one_mul] at h
-  rw [h]
-  simp [gam]
+lemma gE_ouL (Q : MvPolynomial ι ℝ) : E (ouL Q) = 0 := hE.ouL_eq_zero Q
 
 lemma gE_mul_ouL_comm (P Q : MvPolynomial ι ℝ) : E (P * ouL Q) = E (Q * ouL P) := by
   rw [gE_mul_ouL hE, gE_mul_ouL hE, gam_comm]
 
-/-- Eigenfunctions of `ouL` with distinct eigenvalues are orthogonal under `E`. -/
 lemma gE_orthog_of_ouL {P Q : MvPolynomial ι ℝ} {a b : ℝ}
     (hP : ouL P = -(C a * P)) (hQ : ouL Q = -(C b * Q)) (hab : a ≠ b) :
-    E (P * Q) = 0 := by
-  have h := gE_mul_ouL_comm hE P Q
-  rw [hP, hQ, show P * -(C b * Q) = -(C b * (P * Q)) by ring,
-      show Q * -(C a * P) = -(C a * (P * Q)) by ring,
-      map_neg, map_neg, C_mul_apply, C_mul_apply] at h
-  have hd : (a - b) * E (P * Q) = 0 := by linarith
-  exact (mul_eq_zero.mp hd).resolve_left (sub_ne_zero.mpr hab)
+    E (P * Q) = 0 :=
+  hE.ortho_eigen (a := -a) (b := -b) (fun h ↦ hab (neg_inj.mp h))
+    (by rw [hP, map_neg, neg_mul]) (by rw [hQ, map_neg, neg_mul])
 
 lemma gE_eq_zero_of_ouL {P : MvPolynomial ι ℝ} {a : ℝ}
     (hP : ouL P = -(C a * P)) (ha : a ≠ 0) : E P = 0 := by
@@ -472,57 +384,7 @@ end expectation
 
 end ou_algebra
 
-/-! ### Section 2: Standard Gaussian measure on `Fin d → ℝ`, Stein IBP, and `C¹` gluing -/
-
-/-- The standard Gaussian measure on `Fin d → ℝ`. -/
-def stdGaussian (d : ℕ) : Measure (Fin d → ℝ) :=
-  Measure.pi fun _ ↦ gaussianReal 0 1
-
-instance (d : ℕ) : IsProbabilityMeasure (stdGaussian d) := by
-  unfold stdGaussian; infer_instance
-
-lemma integrable_pow_gaussian (k : ℕ) : Integrable (fun t : ℝ ↦ t ^ k) (gaussianReal 0 1) := by
-  have h : Integrable (fun x : ℝ ↦ |x| ^ k) (gaussianReal 0 1) := by
-    simpa only [Real.norm_eq_abs, id_eq] using
-      (memLp_id_gaussianReal (μ := 0) (v := 1) (k : ℝ≥0)).integrable_norm_pow'
-  refine h.mono' (by fun_prop) (Filter.Eventually.of_forall fun t ↦ ?_)
-  rw [Real.norm_eq_abs, abs_pow]
-
-lemma integrable_eval {d : ℕ} (p : MvPolynomial (Fin d) ℝ) :
-    Integrable (fun x ↦ MvPolynomial.eval x p) (stdGaussian d) := by
-  induction p using MvPolynomial.induction_on' with
-  | monomial s a =>
-    have h : Integrable (fun x : Fin d → ℝ ↦ ∏ j, x j ^ s j) (stdGaussian d) :=
-      Integrable.fintype_prod (f := fun j (t : ℝ) ↦ t ^ s j) fun _ ↦ integrable_pow_gaussian _
-    refine (h.const_mul a).congr (Filter.Eventually.of_forall fun x ↦ ?_)
-    simp only [MvPolynomial.eval_monomial, Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _)]
-  | add p q hp hq =>
-    simp only [map_add]
-    exact hp.add hq
-
-lemma integrable_of_abs_le_eval {d : ℕ} {F : (Fin d → ℝ) → ℝ}
-    (hF : AEStronglyMeasurable F (stdGaussian d)) (p : MvPolynomial (Fin d) ℝ)
-    (h : ∀ x, |F x| ≤ MvPolynomial.eval x p) : Integrable F (stdGaussian d) :=
-  (integrable_eval p).mono' hF (Filter.Eventually.of_forall fun x ↦ by
-    rw [Real.norm_eq_abs]; exact h x)
-
-lemma memLp_eval {d : ℕ} (p : MvPolynomial (Fin d) ℝ) :
-    MemLp (fun x ↦ MvPolynomial.eval x p) 2 (stdGaussian d) := by
-  rw [memLp_two_iff_integrable_sq (MvPolynomial.continuous_eval p).aestronglyMeasurable]
-  exact (integrable_eval (p * p)).congr (Filter.Eventually.of_forall fun x ↦ by
-    simp only [map_mul]; ring)
-
-lemma hasDerivAt_gaussianPDFReal (t : ℝ) :
-    HasDerivAt (gaussianPDFReal 0 1) (-t * gaussianPDFReal 0 1 t) t := by
-  have hd : HasDerivAt (fun x : ℝ ↦ -(x ^ 2) / 2) (-t) t := by
-    have h := ((hasDerivAt_pow 2 t).neg).div_const 2
-    have e : -(((2 : ℕ) : ℝ) * t ^ (2 - 1)) / 2 = -t := by norm_num; ring
-    rw [e] at h
-    exact h
-  convert hd.exp.const_mul ((Real.sqrt (2 * Real.pi))⁻¹) using 1
-  · simp [gaussianPDFReal_def]
-  · simp only [gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
-    ring
+/-! ### Section 2: Gaussian density helper for 1D integrability -/
 
 lemma integrable_gaussian_iff (f : ℝ → ℝ) :
     Integrable f (gaussianReal 0 1) ↔ Integrable (fun t ↦ gaussianPDFReal 0 1 t * f t) := by
@@ -530,162 +392,6 @@ lemma integrable_gaussian_iff (f : ℝ → ℝ) :
   rw [integrable_withDensity_iff (measurable_gaussianPDF 0 1)
     (Filter.Eventually.of_forall fun x ↦ gaussianPDF_lt_top (μ := 0) (v := 1) (x := x))]
   simp only [toReal_gaussianPDF, mul_comm]
-
-theorem stein_scalar {f f' : ℝ → ℝ} (hderiv : ∀ t, HasDerivAt f (f' t) t)
-    (hf : Integrable f (gaussianReal 0 1)) (hf' : Integrable f' (gaussianReal 0 1))
-    (hxf : Integrable (fun t ↦ t * f t) (gaussianReal 0 1)) :
-    ∫ t, t * f t ∂(gaussianReal 0 1) = ∫ t, f' t ∂(gaussianReal 0 1) := by
-  have hrhof := (integrable_gaussian_iff f).mp hf
-  have hrhof' := (integrable_gaussian_iff f').mp hf'
-  have hrhoxf := (integrable_gaussian_iff (fun t ↦ t * f t)).mp hxf
-  have hneg : Integrable (fun t ↦ (-t * gaussianPDFReal 0 1 t) * f t) := by
-    convert hrhoxf.neg using 1
-    ext t; simp only [Pi.neg_apply]; ring
-  have h := integral_mul_deriv_eq_deriv_mul_of_integrable
-    (u := gaussianPDFReal 0 1) (u' := fun t ↦ -t * gaussianPDFReal 0 1 t)
-    (v := f) (v' := f')
-    (fun t _ ↦ hasDerivAt_gaussianPDFReal t) (fun t _ ↦ hderiv t)
-    hrhof' hneg hrhof
-  rw [integral_gaussianReal_eq_integral_smul (by norm_num : (1 : ℝ≥0) ≠ 0),
-      integral_gaussianReal_eq_integral_smul (by norm_num : (1 : ℝ≥0) ≠ 0)]
-  simp only [smul_eq_mul]
-  calc
-    (∫ t, gaussianPDFReal 0 1 t * (t * f t)) =
-        -(∫ t, (-t * gaussianPDFReal 0 1 t) * f t) := by
-      rw [← integral_neg]; congr 1; ext t; ring
-    _ = ∫ t, gaussianPDFReal 0 1 t * f' t := h.symm
-
-theorem stein_coordinate {d : ℕ} (j : Fin d) (F D : (Fin d → ℝ) → ℝ)
-    (hF : Integrable F (stdGaussian d)) (hD : Integrable D (stdGaussian d))
-    (hxF : Integrable (fun x ↦ x j * F x) (stdGaussian d))
-    (hderiv : ∀ x, HasDerivAt (fun t ↦ F (Function.update x j t)) (D x) (x j)) :
-    ∫ x, D x ∂(stdGaussian d) = ∫ x, x j * F x ∂(stdGaussian d) := by
-  cases d with
-  | zero => exact j.elim0
-  | succ n =>
-    have hmp : MeasurePreserving (MeasurableEquiv.piFinSuccAbove (fun _ ↦ ℝ) j).symm
-        ((gaussianReal 0 1).prod (stdGaussian n)) (stdGaussian (n + 1)) :=
-      (measurePreserving_piFinSuccAbove (fun _ ↦ gaussianReal 0 1) j).symm _
-    have key : ∀ G : (Fin (n + 1) → ℝ) → ℝ, Integrable G (stdGaussian (n + 1)) →
-        Integrable (fun z : ℝ × (Fin n → ℝ) ↦ G (Fin.insertNth j z.1 z.2))
-          ((gaussianReal 0 1).prod (stdGaussian n)) ∧
-        ∫ x, G x ∂(stdGaussian (n + 1))
-          = ∫ y, ∫ t, G (Fin.insertNth j t y) ∂(gaussianReal 0 1) ∂(stdGaussian n) := by
-      intro G hG
-      have hi : Integrable (fun z : ℝ × (Fin n → ℝ) ↦ G (Fin.insertNth j z.1 z.2))
-          ((gaussianReal 0 1).prod (stdGaussian n)) :=
-        (hmp.integrable_comp_emb (MeasurableEquiv.measurableEmbedding _)).2 hG
-      refine ⟨hi, ?_⟩
-      rw [← integral_prod_symm _ hi]
-      exact (hmp.integral_comp'
-        (f := (MeasurableEquiv.piFinSuccAbove (fun _ ↦ ℝ) j).symm) G).symm
-    obtain ⟨hFi, -⟩ := key F hF
-    obtain ⟨hDi, hDe⟩ := key D hD
-    obtain ⟨hxFi, hxFe⟩ := key (fun x ↦ x j * F x) hxF
-    rw [hDe, hxFe]
-    refine integral_congr_ae ?_
-    filter_upwards [hFi.prod_left_ae, hDi.prod_left_ae, hxFi.prod_left_ae] with y h1 h2 h3
-    simp only [Fin.insertNth_apply_same] at h3 ⊢
-    refine (stein_scalar (fun t ↦ ?_) h1 h2 h3).symm
-    have h := hderiv (Fin.insertNth j t y)
-    simp only [Fin.update_insertNth, Fin.insertNth_apply_same] at h
-    exact h
-
-lemma hasDerivAt_eval_update {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (x : Fin d → ℝ) (j : Fin d)
-    (t : ℝ) :
-    HasDerivAt (fun s ↦ MvPolynomial.eval (Function.update x j s) p)
-      (MvPolynomial.eval (Function.update x j t) (MvPolynomial.pderiv j p)) t := by
-  induction p using MvPolynomial.induction_on with
-  | C a => simpa using hasDerivAt_const t a
-  | add p q hp hq =>
-    simp only [map_add]
-    exact hp.add hq
-  | mul_X p i hp =>
-    have hX : HasDerivAt (fun s ↦ Function.update x j s i) (if i = j then 1 else 0) t := by
-      by_cases hij : i = j
-      · subst hij; simpa using hasDerivAt_id' t
-      · simpa [Function.update_of_ne hij, hij] using hasDerivAt_const t (x i)
-    have e : MvPolynomial.eval (Function.update x j t)
-          (MvPolynomial.pderiv j (p * MvPolynomial.X i))
-        = MvPolynomial.eval (Function.update x j t) (MvPolynomial.pderiv j p)
-            * Function.update x j t i
-          + MvPolynomial.eval (Function.update x j t) p * (if i = j then 1 else 0) := by
-      rw [Derivation.leibniz, MvPolynomial.pderiv_X]
-      simp only [map_add, smul_eq_mul, map_mul, MvPolynomial.eval_X, Pi.single_apply]
-      split_ifs
-      · simp only [map_one]; ring
-      · simp only [map_zero]; ring
-    rw [e]
-    simp only [map_mul, MvPolynomial.eval_X]
-    exact hp.mul hX
-
-/-- The expectation of a polynomial under the standard Gaussian measure. -/
-def gaussE (d : ℕ) : MvPolynomial (Fin d) ℝ →ₗ[ℝ] ℝ where
-  toFun P := ∫ x, MvPolynomial.eval x P ∂(stdGaussian d)
-  map_add' P Q := by
-    simp only [map_add]
-    exact integral_add (integrable_eval P) (integrable_eval Q)
-  map_smul' c P := by
-    simp only [MvPolynomial.smul_eval, RingHom.id_apply, smul_eq_mul]
-    exact integral_const_mul c _
-
-lemma gaussE_apply {d : ℕ} (P : MvPolynomial (Fin d) ℝ) :
-    gaussE d P = ∫ x, MvPolynomial.eval x P ∂(stdGaussian d) := rfl
-
-theorem gaussE_isGaussianExpectation (d : ℕ) : IsGaussianExpectation (gaussE d) where
-  one := by simp [gaussE_apply]
-  ibp i P := by
-    rw [gaussE_apply, gaussE_apply]
-    have h := stein_coordinate i (fun x ↦ MvPolynomial.eval x P)
-      (fun x ↦ MvPolynomial.eval x (MvPolynomial.pderiv i P)) (integrable_eval P)
-      (integrable_eval _)
-      ((integrable_eval (MvPolynomial.X i * P)).congr (Filter.Eventually.of_forall fun x ↦ by
-        simp only [map_mul, MvPolynomial.eval_X]))
-      fun x ↦ by
-        have h := hasDerivAt_eval_update P x i (x i)
-        rwa [Function.update_eq_self] at h
-    rw [h]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by
-      simp only [map_mul, MvPolynomial.eval_X])
-
-lemma gaussE_mul_self_nonneg {d : ℕ} (P : MvPolynomial (Fin d) ℝ) : 0 ≤ gaussE d (P * P) := by
-  rw [gaussE_apply]
-  exact integral_nonneg fun x ↦ by simp only [map_mul]; exact mul_self_nonneg _
-
-/-- Two differentiable functions agreeing to first order at `s` glue to a differentiable one. -/
-lemma hasDerivAt_glue {f g f' g' : ℝ → ℝ} (s : ℝ) (hf : ∀ u, HasDerivAt f (f' u) u)
-    (hg : ∀ u, HasDerivAt g (g' u) u) (hv : f s = g s) (hd : f' s = g' s) (u : ℝ) :
-    HasDerivAt (fun u ↦ if u < s then f u else g u) (if u < s then f' u else g' u) u := by
-  rcases lt_trichotomy u s with h | h | h
-  · simp only [h, ↓reduceIte]
-    refine (hf u).congr_of_eventuallyEq ?_
-    filter_upwards [Iio_mem_nhds h] with y hy
-    have hy' : y < s := hy
-    simp only [hy', ↓reduceIte]
-  · subst h
-    simp only [lt_self_iff_false, ↓reduceIte]
-    have hl : HasDerivWithinAt (fun y ↦ if y < u then f y else g y) (g' u) (Set.Iic u) u := by
-      refine ((hf u).hasDerivWithinAt.congr_deriv hd).congr (fun y hy ↦ ?_) ?_
-      · by_cases h : y < u
-        · simp only [h, ↓reduceIte]
-        · simp only [h, ↓reduceIte]
-          rw [le_antisymm hy (not_lt.1 h)]
-          exact hv.symm
-      · simp only [lt_self_iff_false, ↓reduceIte]
-        exact hv.symm
-    have hr : HasDerivWithinAt (fun y ↦ if y < u then f y else g y) (g' u) (Set.Ici u) u := by
-      refine (hg u).hasDerivWithinAt.congr (fun y hy ↦ ?_) ?_
-      · have hy' : ¬ y < u := not_lt.2 hy
-        simp only [hy', ↓reduceIte]
-      · simp only [lt_self_iff_false, ↓reduceIte]
-    have h := hl.union hr
-    rwa [Set.Iic_union_Ici, hasDerivWithinAt_univ] at h
-  · have h' : ¬ u < s := not_lt.2 h.le
-    simp only [h', ↓reduceIte]
-    refine (hg u).congr_of_eventuallyEq ?_
-    filter_upwards [Ioi_mem_nhds h] with y hy
-    have hy' : ¬ y < s := not_lt.2 (le_of_lt hy)
-    simp only [hy', ↓reduceIte]
 
 end
 

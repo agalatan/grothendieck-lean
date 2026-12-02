@@ -1,7 +1,7 @@
 import Grothe.Chaos.Fourth.WickProd
 
 /-!
-# Shared 8-vertex multigraph & `D_4`-symmetrized Gram-SOS engine for `WickJ4cExt`
+# Shared 8-vertex multigraph & `D_4`-symmetrized Gram-SOS engine for `WickJ4c`
 -/
 
 open Lean Elab Command in

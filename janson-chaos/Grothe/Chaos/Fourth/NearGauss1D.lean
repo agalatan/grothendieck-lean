@@ -1,5 +1,6 @@
 import Grothe.Chaos.Fourth.NearGaussCheck
 import Grothe.Chaos.Fourth.Stein
+import Grothe.Chaos.NearGauss.Kernel1D
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
@@ -34,10 +35,12 @@ run_cmd do
     elabCommand (← `(set_option allowUnsafeReducibility true in
       attribute [local irreducible] $(mkIdent (pre ++ n))))
 
-open Finset Filter MeasureTheory Real Set
+open Finset Filter MeasureTheory Real Set Grothe.Chaos.SOS
 open scoped Topology
 
 namespace Grothe.Chaos.Fourth
+
+set_option Elab.async false
 
 noncomputable section
 
@@ -93,9 +96,9 @@ private lemma hda_comp_pow8 {g : ℝ → ℝ} {g' z : ℝ} (hg : HasDerivAt g g'
   exact (HasDerivAt.comp (h := fun u : ℝ ↦ u ^ 8) (h₂ := g) z hg h1).congr_deriv (by ring)
 
 /-- Gaussian absolute-moment constant `c = √(2 / π) = E|N(0, 1)|`. -/
-def cGauss : ℝ := √(2 / Real.pi)
+abbrev cGauss : ℝ := NearGauss.cGauss
 
-lemma cGauss_pos : 0 < cGauss := by unfold cGauss; positivity
+lemma cGauss_pos : 0 < cGauss := NearGauss.cGauss_pos
 
 lemma cGauss_gt : (nearGauss4CLo : ℝ) / (nearGauss4Scale8 : ℝ) < cGauss := by
   have hpi_pos : 0 < Real.pi := Real.pi_pos
@@ -578,499 +581,54 @@ lemma tail_integral_inv_sqrt_z8_le {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 6
     linarith only [hcast]
   exact le_of_sq_le_sq_of_nonneg4 hpos_ub.le hsq_ub
 
-/-! ### Section 2: Normal Stein potential `steinPhi` and compact-`z` mixture `steinPhi'Eps4` -/
+/-! ### Section 2: Normal Stein potential `steinPhi` (shared from `NearGauss.Kernel1D`) -/
 
-private lemma integrable_pow_mul_exp4 (k : ℕ) :
-    Integrable (fun r : ℝ ↦ r ^ k * Real.exp (-r ^ 2 / 2)) := by
-  have h := (integrable_gaussian_iff (fun t ↦ t ^ k)).mp (integrable_pow_gaussian k)
-  refine (h.const_mul (Real.sqrt (2 * Real.pi))).congr (Filter.Eventually.of_forall fun x ↦ ?_)
-  simp only [ProbabilityTheory.gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
-  have : Real.sqrt (2 * Real.pi) ≠ 0 := by positivity
-  field_simp
+abbrev steinPhi : ℝ → ℝ := NearGauss.steinPhi
+abbrev steinPhi' : ℝ → ℝ := NearGauss.steinPhi'
 
-/-- Normal Stein solution `ϕ(x) = exp(x²/2) ∫₀ˣ (|t| - c) exp(-t²/2) dt` solving
-`ϕ'(x) - x ϕ(x) = |x| - c` without improper integrals. -/
-def steinPhi (x : ℝ) : ℝ :=
-  Real.exp (x ^ 2 / 2) * ∫ t in (0 : ℝ)..x, (|t| - cGauss) * Real.exp (-t ^ 2 / 2)
+lemma steinPhi_zero : steinPhi 0 = 0 := NearGauss.steinPhi_zero
+lemma steinPhi'_zero : steinPhi' 0 = -cGauss := NearGauss.steinPhi'_zero
+lemma steinPhi_neg (x : ℝ) : steinPhi (-x) = -steinPhi x := NearGauss.steinPhi_neg x
+lemma steinPhi'_even (x : ℝ) : steinPhi' (-x) = steinPhi' x := NearGauss.steinPhi'_even x
+lemma hasDerivAt_steinPhi (x : ℝ) : HasDerivAt steinPhi (steinPhi' x) x :=
+  NearGauss.hasDerivAt_steinPhi x
 
-/-- Derivative `ϕ'(x) = x ϕ(x) + |x| - c`. -/
-def steinPhi' (x : ℝ) : ℝ :=
-  x * steinPhi x + |x| - cGauss
+/-- Compact-`z` Gaussian scale mixture approximating `steinPhi' x` (`θ = z⁸`). -/
+abbrev steinPhi'Eps4 (ε x : ℝ) : ℝ := NearGauss.steinPhi'EpsPow 8 ε x
 
-lemma steinPhi_zero : steinPhi 0 = 0 := by simp [steinPhi]
-lemma steinPhi'_zero : steinPhi' 0 = -cGauss := by simp [steinPhi', steinPhi_zero]
-
-lemma steinPhi_neg (x : ℝ) : steinPhi (-x) = -steinPhi x := by
-  unfold steinPhi
-  rw [neg_sq]
-  have hcomp := intervalIntegral.integral_comp_neg (a := 0) (b := x)
-    (fun t : ℝ ↦ (|t| - cGauss) * Real.exp (-t ^ 2 / 2))
-  simp only [neg_zero, abs_neg, neg_sq] at hcomp
-  rw [intervalIntegral.integral_symm (-x) 0, ← hcomp]
-  ring
-
-lemma steinPhi'_even (x : ℝ) : steinPhi' (-x) = steinPhi' x := by
-  unfold steinPhi'; rw [steinPhi_neg, abs_neg]; ring
-
-lemma hasDerivAt_steinPhi (x : ℝ) : HasDerivAt steinPhi (steinPhi' x) x := by
-  have hcont : Continuous (fun t : ℝ ↦ (|t| - cGauss) * Real.exp (-t ^ 2 / 2)) := by fun_prop
-  have hint_d : HasDerivAt (fun y ↦ ∫ t in (0 : ℝ)..y, (|t| - cGauss) * Real.exp (-t ^ 2 / 2))
-      ((|x| - cGauss) * Real.exp (-x ^ 2 / 2)) x :=
-    intervalIntegral.integral_hasDerivAt_right (hcont.intervalIntegrable 0 x)
-      (hcont.stronglyMeasurableAtFilter volume (nhds x)) hcont.continuousAt
-  have hexp_d : HasDerivAt (fun y : ℝ ↦ Real.exp (y ^ 2 / 2))
-      (Real.exp (x ^ 2 / 2) * x) x := by
-    have hq : HasDerivAt (fun y : ℝ ↦ y ^ 2 / 2) x x := by
-      simpa using (hasDerivAt_pow 2 x).div_const 2
-    exact hq.exp
-  refine (hexp_d.mul hint_d).congr_deriv ?_
-  have hcancel : Real.exp (x ^ 2 / 2) * Real.exp (-x ^ 2 / 2) = 1 := by
-    rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
-  unfold steinPhi' steinPhi
-  calc Real.exp (x ^ 2 / 2) * x
-        * (∫ t in (0 : ℝ)..x, (|t| - cGauss) * Real.exp (-t ^ 2 / 2))
-        + Real.exp (x ^ 2 / 2) * ((|x| - cGauss) * Real.exp (-x ^ 2 / 2))
-      = x * (Real.exp (x ^ 2 / 2)
-          * ∫ t in (0 : ℝ)..x, (|t| - cGauss) * Real.exp (-t ^ 2 / 2))
-        + (|x| - cGauss) * (Real.exp (x ^ 2 / 2) * Real.exp (-x ^ 2 / 2)) := by ring
-    _ = x * (Real.exp (x ^ 2 / 2)
-          * ∫ t in (0 : ℝ)..x, (|t| - cGauss) * Real.exp (-t ^ 2 / 2))
-        + |x| - cGauss := by rw [hcancel]; ring
-
-private lemma integral_exp_half_Ioi4 :
-    ∫ t in Ioi (0 : ℝ), Real.exp (-t ^ 2 / 2) = 1 / cGauss := by
-  have hint : Integrable (fun t : ℝ ↦ Real.exp (-t ^ 2 / 2)) := by
-    simpa using integrable_pow_mul_exp4 0
-  have hfull : ∫ t : ℝ, Real.exp (-t ^ 2 / 2) = √(2 * Real.pi) := by
-    have hg := integral_gaussian (1 / 2 : ℝ)
-    have hcongr : (fun t : ℝ ↦ Real.exp (-t ^ 2 / 2))
-        = fun t : ℝ ↦ Real.exp (-(1 / 2 : ℝ) * t ^ 2) := by ext t; ring_nf
-    rw [hcongr, hg]
-    congr 1; ring
-  have heven : ∫ t in Iic (0 : ℝ), Real.exp (-t ^ 2 / 2)
-      = ∫ t in Ioi (0 : ℝ), Real.exp (-t ^ 2 / 2) := by
-    have h := integral_comp_neg_Ioi 0 (fun t : ℝ ↦ Real.exp (-t ^ 2 / 2))
-    simp only [neg_zero, neg_sq] at h
-    exact h.symm
-  have hadd := intervalIntegral.integral_Iic_add_Ioi (b := 0) hint.integrableOn hint.integrableOn
-  rw [heven, hfull] at hadd
-  have hval : ∫ t in Ioi (0 : ℝ), Real.exp (-t ^ 2 / 2) = √(2 * Real.pi) / 2 := by linarith
-  rw [hval]
-  unfold cGauss
-  rw [Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-  have hpi : √Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
-  have h2 : (√2 : ℝ) ≠ 0 := by positivity
-  field_simp [hpi, h2]
-  rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-
-private lemma tendsto_integral_exp_half4 :
-    Tendsto (fun R : ℝ ↦ ∫ t in (0 : ℝ)..R, Real.exp (-t ^ 2 / 2))
-      atTop (nhds (1 / cGauss)) := by
-  rw [← integral_exp_half_Ioi4]
-  have hint : Integrable (fun t : ℝ ↦ Real.exp (-t ^ 2 / 2)) := by
-    simpa using integrable_pow_mul_exp4 0
-  have hint1 : Integrable (fun t : ℝ ↦ t * Real.exp (-t ^ 2 / 2)) := by
-    simpa using integrable_pow_mul_exp4 1
-  have htail_eq : ∀ R : ℝ, 1 ≤ R →
-      ∫ t in Ioi R, t * Real.exp (-t ^ 2 / 2) = Real.exp (-R ^ 2 / 2) := fun R _ ↦ by
-    have h := integral_Ioi_of_hasDerivAt_of_tendsto (a := R)
-      (f := fun t : ℝ ↦ -Real.exp (-t ^ 2 / 2))
-      (f' := fun t : ℝ ↦ t * Real.exp (-t ^ 2 / 2)) (m := 0)
-      ((by fun_prop : Continuous fun t : ℝ ↦ -Real.exp (-t ^ 2 / 2)).continuousWithinAt)
-      (fun t _ ↦ by
-        have hq : HasDerivAt (fun u : ℝ ↦ -u ^ 2 / 2) (-t) t :=
-          ((hda_neg4 (hda_pow4 2 t)).div_const 2).congr_deriv (by push_cast; ring)
-        exact (hda_neg4 hq.exp).congr_deriv (by ring))
-      hint1.integrableOn
-      (by
-        have h1 : Tendsto (fun t : ℝ ↦ t ^ 2 / 2) atTop atTop :=
-          (tendsto_pow_atTop two_ne_zero).atTop_div_const (by norm_num)
-        have h2 : Tendsto (fun u : ℝ ↦ -Real.exp (-u)) atTop (nhds 0) := by
-          simpa using Real.tendsto_exp_neg_atTop_nhds_zero.neg
-        exact (h2.comp h1).congr fun t ↦ by simp [Function.comp, neg_div])
-    linarith only [h]
-  have hdiff_le : ∀ᶠ R : ℝ in atTop,
-      ‖(∫ t in (0 : ℝ)..R, Real.exp (-t ^ 2 / 2))
-        - ∫ t in Ioi (0 : ℝ), Real.exp (-t ^ 2 / 2)‖ ≤ Real.exp (-R ^ 2 / 2) := by
-    filter_upwards [Filter.Ici_mem_atTop (1 : ℝ)] with R hR1
-    have hR0 : 0 ≤ R := by linarith [Set.mem_Ici.1 hR1]
-    rw [intervalIntegral.integral_of_le hR0,
-      ← Ioc_union_Ioi_eq_Ioi hR0,
-      setIntegral_union (Set.disjoint_left.2 fun x hx hx' ↦ (hx.2.trans_lt hx').false)
-        measurableSet_Ioi hint.integrableOn hint.integrableOn]
-    have hsub : (∫ t in Ioc 0 R, Real.exp (-t ^ 2 / 2))
-        - ((∫ t in Ioc 0 R, Real.exp (-t ^ 2 / 2)) + ∫ t in Ioi R, Real.exp (-t ^ 2 / 2))
-        = -∫ t in Ioi R, Real.exp (-t ^ 2 / 2) := by ring
-    rw [hsub, norm_neg, Real.norm_eq_abs,
-      abs_of_nonneg (setIntegral_nonneg measurableSet_Ioi fun _ _ ↦ (Real.exp_pos _).le)]
-    calc ∫ t in Ioi R, Real.exp (-t ^ 2 / 2)
-        ≤ ∫ t in Ioi R, t * Real.exp (-t ^ 2 / 2) := by
-          refine setIntegral_mono_on hint.integrableOn hint1.integrableOn measurableSet_Ioi
-            fun t ht ↦ ?_
-          have ht1 : 1 ≤ t := (Set.mem_Ici.1 hR1).trans (Set.mem_Ioi.1 ht).le
-          nlinarith [Real.exp_pos (-t ^ 2 / 2)]
-      _ = Real.exp (-R ^ 2 / 2) := htail_eq R hR1
-  have htend0 : Tendsto (fun R : ℝ ↦ Real.exp (-R ^ 2 / 2)) atTop (nhds 0) := by
-    have h1 : Tendsto (fun R : ℝ ↦ R ^ 2 / 2) atTop atTop :=
-      (tendsto_pow_atTop two_ne_zero).atTop_div_const (by norm_num)
-    exact (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).congr fun R ↦ by
-      simp [Function.comp, neg_div]
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) hdiff_le htend0
-
-/-- Compact-`z` Gaussian scale mixture (`θ = z⁸`) approximating `steinPhi' x`. -/
-def steinPhi'Eps4 (ε x : ℝ) : ℝ :=
-  -(cGauss / 2) * ∫ z in ε..(1 - ε),
-    (8 * z ^ 7 / √(1 - z ^ 8)) * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8)))
-
-lemma steinPhi'Eps4_even (ε x : ℝ) : steinPhi'Eps4 ε (-x) = steinPhi'Eps4 ε x := by
-  unfold steinPhi'Eps4; simp
+lemma steinPhi'Eps4_even (ε x : ℝ) : steinPhi'Eps4 ε (-x) = steinPhi'Eps4 ε x :=
+  NearGauss.steinPhi'EpsPow_even 8 ε x
 
 lemma continuous_steinPhi'Eps4 {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 2) :
-    Continuous (steinPhi'Eps4 ε) := by
-  have hab : ε ≤ 1 - ε := by linarith
-  let zc (z : ℝ) : ℝ := max ε (min (1 - ε) z)
-  have hzc_pos : ∀ z : ℝ, 0 < 1 - (zc z) ^ 8 := fun z ↦ by
-    have hlo : 0 ≤ zc z := le_trans hε0.le (le_max_left _ _)
-    have hhi : zc z ≤ 1 - ε := max_le hab (min_le_left _ _)
-    exact sub_pos.2 (pow_lt_one₀ hlo (by linarith) (by decide))
-  have hcongr : steinPhi'Eps4 ε = fun x : ℝ ↦ -(cGauss / 2) * ∫ z in ε..(1 - ε),
-      (8 * (zc z) ^ 7 / √(1 - (zc z) ^ 8))
-        * Real.exp (-((zc z) ^ 8 * x ^ 2) / (2 * (1 - (zc z) ^ 8))) := by
-    ext x; unfold steinPhi'Eps4; congr 1
-    refine intervalIntegral.integral_congr fun z hz ↦ ?_
-    rw [Set.uIcc_of_le hab] at hz
-    have hzc_eq : zc z = z := by
-      dsimp only [zc]; rw [min_eq_right hz.2, max_eq_right hz.1]
-    rw [hzc_eq]
-  rw [hcongr]
-  refine continuous_const.mul ?_
-  refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (f := fun (x : ℝ) (z : ℝ) ↦ (8 * (zc z) ^ 7 / √(1 - (zc z) ^ 8))
-      * Real.exp (-((zc z) ^ 8 * x ^ 2) / (2 * (1 - (zc z) ^ 8)))) ?_ ε (1 - ε)
-  have hzc_cont : Continuous (fun p : ℝ × ℝ ↦ zc p.2) := by
-    dsimp only [zc]; fun_prop
-  refine Continuous.mul ?_ ?_
-  · refine Continuous.div (by fun_prop) (Continuous.sqrt (by fun_prop)) fun p ↦
-      (Real.sqrt_pos.2 (hzc_pos p.2)).ne'
-  · refine Real.continuous_exp.comp (Continuous.div (by fun_prop) (by fun_prop) fun p ↦
-      mul_ne_zero two_ne_zero (hzc_pos p.2).ne')
-
-private lemma hasDerivAt_sqrt_one_sub_z8 {z : ℝ} (hz0 : 0 ≤ z) (hz1 : z < 1) :
-    HasDerivAt (fun u : ℝ ↦ √(1 - u ^ 8)) (-(4 * z ^ 7) / √(1 - z ^ 8)) z := by
-  have hpos : 0 < 1 - z ^ 8 := sub_pos.2 (pow_lt_one₀ hz0 hz1 (by decide))
-  have hd1 : HasDerivAt (fun u : ℝ ↦ 1 - u ^ 8) (-(8 * z ^ 7)) z :=
-    (hda_sub4 (hda_const4 1 z) (hda_pow4 8 z)).congr_deriv (by push_cast; ring)
-  exact (hd1.sqrt hpos.ne').congr_deriv (by ring)
+    Continuous (steinPhi'Eps4 ε) :=
+  NearGauss.continuous_steinPhi'EpsPow (by decide) hε0 hε1
 
 lemma steinPhi'Eps4_zero_val {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 2) :
-    steinPhi'Eps4 ε 0 = cGauss * (√(1 - (1 - ε) ^ 8) - √(1 - ε ^ 8)) := by
-  unfold steinPhi'Eps4
-  simp only [sq, mul_zero, zero_div, neg_zero, Real.exp_zero, mul_one]
-  have hab : ε ≤ 1 - ε := by linarith
-  have hftc : ∫ z in ε..(1 - ε), 8 * z ^ 7 / √(1 - z ^ 8)
-      = (-2 * √(1 - (1 - ε) ^ 8)) - (-2 * √(1 - ε ^ 8)) := by
-    refine intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun z : ℝ ↦ -2 * √(1 - z ^ 8)) (fun z hz ↦ ?_) ?_
-    · rw [Set.uIcc_of_le hab] at hz
-      exact ((hasDerivAt_sqrt_one_sub_z8 (by linarith [hz.1])
-        (by linarith [hz.2])).const_mul (-2)).congr_deriv (by ring)
-    · refine (ContinuousOn.div (by fun_prop) (ContinuousOn.sqrt (by fun_prop))
-        fun z hz ↦ ?_).intervalIntegrable_of_Icc hab
-      exact (Real.sqrt_pos.2 (sub_pos.2
-        (pow_lt_one₀ (by linarith [hz.1]) (by linarith [hz.2]) (by decide)))).ne'
-  rw [hftc]; ring
+    steinPhi'Eps4 ε 0 = cGauss * (√(1 - (1 - ε) ^ 8) - √(1 - ε ^ 8)) :=
+  NearGauss.steinPhi'EpsPow_zero_val (by decide) hε0 hε1
 
 lemma abs_steinPhi'Eps4_le {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 2) (x : ℝ) :
-    |steinPhi'Eps4 ε x| ≤ cGauss := by
-  have hab : ε ≤ 1 - ε := by linarith
-  have hcont_x : ContinuousOn
-      (fun z : ℝ ↦ (8 * z ^ 7 / √(1 - z ^ 8)) * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))))
-      (Set.Icc ε (1 - ε)) := by
-    refine ContinuousOn.mul ?_ ?_
-    · refine ContinuousOn.div (by fun_prop) (ContinuousOn.sqrt (by fun_prop)) fun z hz ↦ ?_
-      exact (Real.sqrt_pos.2 (sub_pos.2
-        (pow_lt_one₀ (by linarith [hz.1]) (by linarith [hz.2]) (by decide)))).ne'
-    · refine ContinuousOn.rexp (ContinuousOn.div (by fun_prop) (by fun_prop) fun z hz ↦ ?_)
-      exact mul_ne_zero two_ne_zero
-        (sub_pos.2 (pow_lt_one₀ (by linarith [hz.1]) (by linarith [hz.2]) (by decide))).ne'
-  have hcont_0 : ContinuousOn (fun z : ℝ ↦ 8 * z ^ 7 / √(1 - z ^ 8)) (Set.Icc ε (1 - ε)) := by
-    refine ContinuousOn.div (by fun_prop) (ContinuousOn.sqrt (by fun_prop)) fun z hz ↦ ?_
-    exact (Real.sqrt_pos.2 (sub_pos.2
-      (pow_lt_one₀ (by linarith [hz.1]) (by linarith [hz.2]) (by decide)))).ne'
-  have hint_nn : 0 ≤ ∫ z in ε..(1 - ε),
-      (8 * z ^ 7 / √(1 - z ^ 8)) * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))) := by
-    rw [intervalIntegral.integral_of_le hab]
-    refine setIntegral_nonneg measurableSet_Ioc fun z hz ↦ ?_
-    have hz0 : 0 ≤ z := by linarith [hz.1]
-    positivity
-  have hint_le : ∫ z in ε..(1 - ε),
-      (8 * z ^ 7 / √(1 - z ^ 8)) * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8)))
-      ≤ ∫ z in ε..(1 - ε), 8 * z ^ 7 / √(1 - z ^ 8) := by
-    refine intervalIntegral.integral_mono_on hab (hcont_x.intervalIntegrable_of_Icc hab)
-      (hcont_0.intervalIntegrable_of_Icc hab) fun z hz ↦ ?_
-    have hz0 : 0 ≤ z := by linarith [hz.1]
-    have hz1 : z < 1 := by linarith [hz.2]
-    have h1z : 0 < 1 - z ^ 8 := sub_pos.2 (pow_lt_one₀ hz0 hz1 (by decide))
-    have hexp_le : Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))) ≤ 1 :=
-      Real.exp_le_one_iff.2 (div_nonpos_of_nonpos_of_nonneg
-        (neg_nonpos.2 (mul_nonneg (pow_nonneg hz0 8) (sq_nonneg x))) (by positivity))
-    exact mul_le_of_le_one_right (by positivity) hexp_le
-  have hval0 := steinPhi'Eps4_zero_val hε0 hε1
-  unfold steinPhi'Eps4 at hval0 ⊢
-  simp only [sq, mul_zero, zero_div, neg_zero, Real.exp_zero, mul_one] at hval0
-  have hc_nn : 0 ≤ cGauss := cGauss_pos.le
-  have hnonpos : -(cGauss / 2) * ∫ z in ε..(1 - ε),
-      (8 * z ^ 7 / √(1 - z ^ 8)) * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))) ≤ 0 :=
-    mul_nonpos_of_nonpos_of_nonneg (by linarith) hint_nn
-  rw [abs_of_nonpos hnonpos]
-  have hge : -(cGauss / 2) * ∫ z in ε..(1 - ε), 8 * z ^ 7 / √(1 - z ^ 8)
-      ≤ -(cGauss / 2) * ∫ z in ε..(1 - ε),
-          (8 * z ^ 7 / √(1 - z ^ 8)) * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))) := by
-    nlinarith only [hc_nn, hint_le]
-  rw [hval0] at hge
-  have hsq1 : 0 ≤ √(1 - (1 - ε) ^ 8) := Real.sqrt_nonneg _
-  have hsq2 : √(1 - ε ^ 8) ≤ 1 :=
-    Real.sqrt_le_one.2 (by nlinarith [pow_pos hε0 8])
-  nlinarith only [hc_nn, hge, hsq1, hsq2]
+    |steinPhi'Eps4 ε x| ≤ cGauss :=
+  NearGauss.abs_steinPhi'EpsPow_le (by decide) hε0 hε1 x
 
 /-- Pointwise convergence `steinPhi'Eps4 ε_N x → steinPhi' x` along `ε_N = 1 / (N + 262144)`. -/
 theorem tendsto_steinPhi'Eps4 (x : ℝ) :
     Tendsto (fun N : ℕ ↦ steinPhi'Eps4 (1 / ((N : ℝ) + 262144)) x)
       atTop (nhds (steinPhi' x)) := by
-  set ε : ℕ → ℝ := fun N ↦ 1 / ((N : ℝ) + 262144)
-  have hε_pos : ∀ N, 0 < ε N := fun N ↦ by dsimp only [ε]; positivity
-  have hε_lt : ∀ N, ε N < 1 / 2 := fun N ↦ by
-    dsimp only [ε]
-    rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-    have : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
-    linarith
-  have hε_tend : Tendsto ε atTop (nhds 0) := by
-    have h1 : Tendsto (fun N : ℕ ↦ (N : ℝ) + 262144) atTop atTop :=
-      tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
-    simpa [ε, one_div, Function.comp_def] using tendsto_inv_atTop_zero.comp h1
-  suffices hpos_case : ∀ y : ℝ, 0 < y →
-      Tendsto (fun N : ℕ ↦ steinPhi'Eps4 (ε N) y) atTop (nhds (steinPhi' y)) by
-    rcases lt_trichotomy 0 x with hx | rfl | hx
-    · exact hpos_case x hx
-    · have h0 : (fun N : ℕ ↦ steinPhi'Eps4 (ε N) 0)
-          = fun N : ℕ ↦ cGauss * (√(1 - (1 - ε N) ^ 8) - √(1 - (ε N) ^ 8)) :=
-        funext fun N ↦ steinPhi'Eps4_zero_val (hε_pos N) (hε_lt N)
-      rw [h0, steinPhi'_zero]
-      have ht1 : Tendsto (fun N : ℕ ↦ √(1 - (1 - ε N) ^ 8)) atTop (nhds 0) := by
-        have hc : Continuous (fun u : ℝ ↦ √(1 - (1 - u) ^ 8)) := by fun_prop
-        simpa [Function.comp_def] using (hc.tendsto 0).comp hε_tend
-      have ht2 : Tendsto (fun N : ℕ ↦ √(1 - (ε N) ^ 8)) atTop (nhds 1) := by
-        have hc : Continuous (fun u : ℝ ↦ √(1 - u ^ 8)) := by fun_prop
-        simpa [Function.comp_def] using (hc.tendsto 0).comp hε_tend
-      simpa using (ht1.sub ht2).const_mul cGauss
-    · have hneg := hpos_case (-x) (neg_pos.2 hx)
-      simpa only [steinPhi'Eps4_even, steinPhi'_even] using hneg
-  intro y hy
-  let Fy (z : ℝ) : ℝ :=
-    cGauss * √(1 - z ^ 8) * Real.exp (-(z ^ 8 * y ^ 2) / (2 * (1 - z ^ 8)))
-      + cGauss * y * Real.exp (y ^ 2 / 2)
-          * ∫ t in (0 : ℝ)..(y / √(1 - z ^ 8)), Real.exp (-t ^ 2 / 2)
-  have hFy_deriv : ∀ z : ℝ, 0 < z → z < 1 →
-      HasDerivAt Fy (-(cGauss / 2) * ((8 * z ^ 7 / √(1 - z ^ 8))
-        * Real.exp (-(z ^ 8 * y ^ 2) / (2 * (1 - z ^ 8))))) z := by
-    intro z hz0 hz1
-    have h1z : 0 < 1 - z ^ 8 := sub_pos.2 (pow_lt_one₀ hz0.le hz1 (by decide))
-    have hsq_pos : 0 < √(1 - z ^ 8) := Real.sqrt_pos.2 h1z
-    have hds : HasDerivAt (fun u : ℝ ↦ √(1 - u ^ 8)) (-(4 * z ^ 7) / √(1 - z ^ 8)) z :=
-      hasDerivAt_sqrt_one_sub_z8 hz0.le hz1
-    have hquot : HasDerivAt (fun u : ℝ ↦ -(u ^ 8 * y ^ 2) / (2 * (1 - u ^ 8)))
-        (-(4 * z ^ 7 * y ^ 2) / (1 - z ^ 8) ^ 2) z := by
-      have hn : HasDerivAt (fun u : ℝ ↦ -(u ^ 8 * y ^ 2)) (-(8 * z ^ 7 * y ^ 2)) z :=
-        (hda_neg4 ((hda_pow4 8 z).mul_const (y ^ 2))).congr_deriv (by push_cast; ring)
-      have hd : HasDerivAt (fun u : ℝ ↦ 2 * (1 - u ^ 8)) (-(16 * z ^ 7)) z :=
-        ((hda_sub4 (hda_const4 1 z) (hda_pow4 8 z)).const_mul 2).congr_deriv (by push_cast; ring)
-      exact (hda_div4 hn hd (by positivity)).congr_deriv (by field_simp [h1z.ne']; ring)
-    have hterm1 : HasDerivAt
-        (fun u : ℝ ↦ cGauss * √(1 - u ^ 8) * Real.exp (-(u ^ 8 * y ^ 2) / (2 * (1 - u ^ 8))))
-        ((cGauss * (-(4 * z ^ 7) / √(1 - z ^ 8))
-            + cGauss * √(1 - z ^ 8) * (-(4 * z ^ 7 * y ^ 2) / (1 - z ^ 8) ^ 2))
-          * Real.exp (-(z ^ 8 * y ^ 2) / (2 * (1 - z ^ 8)))) z :=
-      ((hds.const_mul cGauss).mul hquot.exp).congr_deriv (by ring)
-    have hupper : HasDerivAt (fun u : ℝ ↦ y / √(1 - u ^ 8))
-        (4 * z ^ 7 * y / ((1 - z ^ 8) * √(1 - z ^ 8))) z := by
-      refine ((hda_const4 y z).div hds hsq_pos.ne').congr_deriv ?_
-      simp only [zero_mul, zero_sub]
-      rw [Real.sq_sqrt h1z.le]
-      field_simp [hsq_pos.ne', h1z.ne']
-    have hcont_g : Continuous (fun t : ℝ ↦ Real.exp (-t ^ 2 / 2)) := by fun_prop
-    have hint_g : HasDerivAt (fun R : ℝ ↦ ∫ t in (0 : ℝ)..R, Real.exp (-t ^ 2 / 2))
-        (Real.exp (-(y / √(1 - z ^ 8)) ^ 2 / 2)) (y / √(1 - z ^ 8)) :=
-      intervalIntegral.integral_hasDerivAt_right
-        (hcont_g.intervalIntegrable 0 (y / √(1 - z ^ 8)))
-        (hcont_g.stronglyMeasurableAtFilter volume _) hcont_g.continuousAt
-    have hterm2 := (hint_g.comp z hupper).const_mul (cGauss * y * Real.exp (y ^ 2 / 2))
-    refine (hterm1.add hterm2).congr_deriv ?_
-    have hexp_split : Real.exp (y ^ 2 / 2) * Real.exp (-(y / √(1 - z ^ 8)) ^ 2 / 2)
-        = Real.exp (-(z ^ 8 * y ^ 2) / (2 * (1 - z ^ 8))) := by
-      rw [← Real.exp_add, div_pow, Real.sq_sqrt h1z.le]
-      congr 1; field_simp [h1z.ne']; ring
-    obtain ⟨hs2, _, _, _, _, _, _⟩ := sqrt_pows4 h1z.le
-    calc (cGauss * (-(4 * z ^ 7) / √(1 - z ^ 8))
-            + cGauss * √(1 - z ^ 8) * (-(4 * z ^ 7 * y ^ 2) / (1 - z ^ 8) ^ 2))
-          * Real.exp (-(z ^ 8 * y ^ 2) / (2 * (1 - z ^ 8)))
-          + cGauss * y * Real.exp (y ^ 2 / 2)
-            * (Real.exp (-(y / √(1 - z ^ 8)) ^ 2 / 2)
-              * (4 * z ^ 7 * y / ((1 - z ^ 8) * √(1 - z ^ 8))))
-        = (cGauss * (-(4 * z ^ 7) / √(1 - z ^ 8))
-            + cGauss * √(1 - z ^ 8) * (-(4 * z ^ 7 * y ^ 2) / (1 - z ^ 8) ^ 2)
-            + cGauss * y * (4 * z ^ 7 * y / ((1 - z ^ 8) * √(1 - z ^ 8))))
-          * Real.exp (-(z ^ 8 * y ^ 2) / (2 * (1 - z ^ 8))) := by
-          have hex : cGauss * y * Real.exp (y ^ 2 / 2)
-                * (Real.exp (-(y / √(1 - z ^ 8)) ^ 2 / 2)
-                  * (4 * z ^ 7 * y / ((1 - z ^ 8) * √(1 - z ^ 8))))
-              = cGauss * y * (4 * z ^ 7 * y / ((1 - z ^ 8) * √(1 - z ^ 8)))
-                * (Real.exp (y ^ 2 / 2) * Real.exp (-(y / √(1 - z ^ 8)) ^ 2 / 2)) := by ring
-          rw [hex, hexp_split]; ring
-      _ = -(cGauss / 2) * ((8 * z ^ 7 / √(1 - z ^ 8))
-            * Real.exp (-(z ^ 8 * y ^ 2) / (2 * (1 - z ^ 8)))) := by
-          field_simp [hsq_pos.ne', h1z.ne']
-          ring_nf
-          rw [hs2]
-          ring
-  have hval_N : ∀ N : ℕ, steinPhi'Eps4 (ε N) y = Fy (1 - ε N) - Fy (ε N) := fun N ↦ by
-    have hab : ε N ≤ 1 - ε N := by linarith [hε_lt N]
-    unfold steinPhi'Eps4
-    rw [← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := Fy) (fun z hz ↦ ?_) ?_
-    · rw [Set.uIcc_of_le hab] at hz
-      exact hFy_deriv z (lt_of_lt_of_le (hε_pos N) hz.1) (by linarith [hε_pos N, hz.2])
-    · refine (continuousOn_const.mul (ContinuousOn.mul ?_ ?_)).intervalIntegrable_of_Icc hab
-      · refine ContinuousOn.div (by fun_prop) (ContinuousOn.sqrt (by fun_prop)) fun z hz ↦ ?_
-        exact (Real.sqrt_pos.2 (sub_pos.2
-          (pow_lt_one₀ (by linarith [hε_pos N, hz.1])
-            (by linarith [hε_pos N, hz.2]) (by decide)))).ne'
-      · refine ContinuousOn.rexp (ContinuousOn.div (by fun_prop) (by fun_prop) fun z hz ↦ ?_)
-        exact mul_ne_zero two_ne_zero
-          (sub_pos.2 (pow_lt_one₀ (by linarith [hε_pos N, hz.1])
-            (by linarith [hε_pos N, hz.2]) (by decide))).ne'
-  simp_rw [hval_N]
-  have hs_tend0 : Tendsto (fun N : ℕ ↦ √(1 - (1 - ε N) ^ 8)) atTop (nhds 0) := by
-    have hc : Continuous (fun u : ℝ ↦ √(1 - (1 - u) ^ 8)) := by fun_prop
-    simpa [Function.comp_def] using (hc.tendsto 0).comp hε_tend
-  have hs_pos : ∀ N : ℕ, 0 < √(1 - (1 - ε N) ^ 8) := fun N ↦ by
-    have h1 : 0 ≤ 1 - ε N := by linarith [hε_lt N]
-    have h2 : 1 - ε N < 1 := by linarith [hε_pos N]
-    exact Real.sqrt_pos.2 (sub_pos.2 (pow_lt_one₀ h1 h2 (by decide)))
-  have hR_atTop : Tendsto (fun N : ℕ ↦ y / √(1 - (1 - ε N) ^ 8)) atTop atTop := by
-    have hinv : Tendsto (fun N : ℕ ↦ (√(1 - (1 - ε N) ^ 8))⁻¹) atTop atTop :=
-      Filter.Tendsto.inv_tendsto_nhdsGT_zero
-        (tendsto_nhdsWithin_iff.2 ⟨hs_tend0, Eventually.of_forall fun N ↦ hs_pos N⟩)
-    simpa [div_eq_mul_inv, mul_comm] using hinv.const_mul_atTop hy
-  have hFy1 : Tendsto (fun N : ℕ ↦ Fy (1 - ε N)) atTop (nhds (y * Real.exp (y ^ 2 / 2))) := by
-    have ht1 : Tendsto (fun N : ℕ ↦ cGauss * √(1 - (1 - ε N) ^ 8)
-        * Real.exp (-((1 - ε N) ^ 8 * y ^ 2) / (2 * (1 - (1 - ε N) ^ 8)))) atTop (nhds 0) := by
-      refine squeeze_zero_norm (fun N ↦ ?_) (by simpa using hs_tend0.const_mul cGauss)
-      have h1 : 0 ≤ 1 - ε N := by linarith [hε_lt N]
-      have h2 : 0 < 1 - (1 - ε N) ^ 8 := Real.sqrt_pos.1 (hs_pos N)
-      have hcG : 0 < cGauss := cGauss_pos
-      have hsN : 0 < √(1 - (1 - ε N) ^ 8) := hs_pos N
-      have hexp_le : Real.exp (-((1 - ε N) ^ 8 * y ^ 2) / (2 * (1 - (1 - ε N) ^ 8))) ≤ 1 :=
-        Real.exp_le_one_iff.2 (div_nonpos_of_nonpos_of_nonneg
-          (neg_nonpos.2 (mul_nonneg (pow_nonneg h1 8) (sq_nonneg y))) (by positivity))
-      rw [Real.norm_eq_abs, abs_of_pos (by positivity)]
-      exact mul_le_of_le_one_right (mul_nonneg hcG.le hsN.le) hexp_le
-    have ht2 : Tendsto (fun N : ℕ ↦ cGauss * y * Real.exp (y ^ 2 / 2)
-          * ∫ t in (0 : ℝ)..(y / √(1 - (1 - ε N) ^ 8)), Real.exp (-t ^ 2 / 2))
-        atTop (nhds (y * Real.exp (y ^ 2 / 2))) := by
-      have hcomp := tendsto_integral_exp_half4.comp hR_atTop
-      have hmul := hcomp.const_mul (cGauss * y * Real.exp (y ^ 2 / 2))
-      have hval : cGauss * y * Real.exp (y ^ 2 / 2) * (1 / cGauss)
-          = y * Real.exp (y ^ 2 / 2) := by
-        field_simp [cGauss_pos.ne']
-      rw [hval] at hmul
-      simpa [Function.comp_def] using hmul
-    simpa [Fy] using ht1.add ht2
-  have hFy0 : Tendsto (fun N : ℕ ↦ Fy (ε N)) atTop
-      (nhds (cGauss + cGauss * y * Real.exp (y ^ 2 / 2)
-        * ∫ t in (0 : ℝ)..y, Real.exp (-t ^ 2 / 2))) := by
-    have hcont_Fy : ContinuousAt Fy 0 := by
-      have hc1 : ContinuousAt (fun z : ℝ ↦
-          cGauss * √(1 - z ^ 8) * Real.exp (-(z ^ 8 * y ^ 2) / (2 * (1 - z ^ 8)))) 0 := by
-        refine ContinuousAt.mul (by fun_prop) (ContinuousAt.rexp ?_)
-        exact ContinuousAt.div (by fun_prop) (by fun_prop) (by norm_num)
-      have hcont_int : Continuous (fun R : ℝ ↦ ∫ t in (0 : ℝ)..R, Real.exp (-t ^ 2 / 2)) :=
-        intervalIntegral.continuous_primitive
-          (fun a b ↦ (by fun_prop : Continuous fun t : ℝ ↦ Real.exp (-t ^ 2 / 2))
-            |>.intervalIntegrable a b) 0
-      have hc_up : ContinuousAt (fun z : ℝ ↦ y / √(1 - z ^ 8)) 0 :=
-        ContinuousAt.div continuousAt_const (by fun_prop) (by norm_num)
-      have hc2 : ContinuousAt (fun z : ℝ ↦ cGauss * y * Real.exp (y ^ 2 / 2)
-          * ∫ t in (0 : ℝ)..(y / √(1 - z ^ 8)), Real.exp (-t ^ 2 / 2)) 0 :=
-        continuousAt_const.mul (hcont_int.continuousAt.comp hc_up)
-      exact hc1.add hc2
-    have hFy_at0 : Fy 0 = cGauss + cGauss * y * Real.exp (y ^ 2 / 2)
-        * ∫ t in (0 : ℝ)..y, Real.exp (-t ^ 2 / 2) := by simp [Fy]
-    rw [← hFy_at0]
-    exact hcont_Fy.tendsto.comp hε_tend
-  have hid_y : y * Real.exp (y ^ 2 / 2)
-      - (cGauss + cGauss * y * Real.exp (y ^ 2 / 2) * ∫ t in (0 : ℝ)..y, Real.exp (-t ^ 2 / 2))
-      = steinPhi' y := by
-    unfold steinPhi' steinPhi
-    rw [abs_of_pos hy]
-    have hsplit : ∫ t in (0 : ℝ)..y, (|t| - cGauss) * Real.exp (-t ^ 2 / 2)
-        = (∫ t in (0 : ℝ)..y, t * Real.exp (-t ^ 2 / 2))
-          - cGauss * ∫ t in (0 : ℝ)..y, Real.exp (-t ^ 2 / 2) := by
-      have hcongr : ∀ t ∈ Set.uIcc (0 : ℝ) y,
-          (|t| - cGauss) * Real.exp (-t ^ 2 / 2)
-            = t * Real.exp (-t ^ 2 / 2) - cGauss * Real.exp (-t ^ 2 / 2) := fun t ht ↦ by
-        rw [Set.uIcc_of_le hy.le] at ht
-        rw [abs_of_nonneg ht.1]; ring
-      rw [intervalIntegral.integral_congr hcongr,
-        intervalIntegral.integral_sub
-          ((by fun_prop : Continuous fun t : ℝ ↦ t * Real.exp (-t ^ 2 / 2)).intervalIntegrable 0 y)
-          ((by fun_prop : Continuous fun t : ℝ ↦ cGauss * Real.exp (-t ^ 2 / 2))
-            |>.intervalIntegrable 0 y),
-        intervalIntegral.integral_const_mul]
-    have ht_exp : ∫ t in (0 : ℝ)..y, t * Real.exp (-t ^ 2 / 2) = 1 - Real.exp (-y ^ 2 / 2) := by
-      have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := y)
-        (f := fun t : ℝ ↦ -Real.exp (-t ^ 2 / 2))
-        (fun t _ ↦ by
-          have hq : HasDerivAt (fun u : ℝ ↦ -u ^ 2 / 2) (-t) t :=
-            ((hda_neg4 (hda_pow4 2 t)).div_const 2).congr_deriv (by push_cast; ring)
-          exact (hda_neg4 hq.exp).congr_deriv (by ring))
-        ((by fun_prop : Continuous fun t : ℝ ↦ t * Real.exp (-t ^ 2 / 2)).intervalIntegrable 0 y)
-      norm_num at h
-      linarith only [h]
-    have hexp_cancel : Real.exp (y ^ 2 / 2) * Real.exp (-y ^ 2 / 2) = 1 := by
-      rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
-    rw [hsplit, ht_exp]
-    linear_combination y * hexp_cancel
-  rw [← hid_y]
-  exact hFy1.sub hFy0
+  refine NearGauss.tendsto_steinPhi'EpsPow (p := 8) (by decide)
+    (fun N ↦ by positivity)
+    (fun N ↦ by
+      rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
+      have : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
+      linarith)
+    ?_ x
+  have h1 : Tendsto (fun N : ℕ ↦ (N : ℝ) + 262144) atTop atTop :=
+    tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
+  simpa [one_div, Function.comp_def] using tendsto_inv_atTop_zero.comp h1
 
-lemma abs_steinPhi'_le (x : ℝ) : |steinPhi' x| ≤ cGauss :=
-  le_of_tendsto (tendsto_steinPhi'Eps4 x).abs
-    (Eventually.of_forall fun N ↦ abs_steinPhi'Eps4_le (by positivity)
-      (by
-        rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-        have : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
-        linarith) x)
+lemma abs_steinPhi'_le (x : ℝ) : |steinPhi' x| ≤ cGauss := NearGauss.abs_steinPhi'_le x
 
-lemma abs_steinPhi_le (x : ℝ) : |steinPhi x| ≤ cGauss * (1 + x ^ 2) := by
-  have hcont : Continuous steinPhi' :=
-    continuous_iff_continuousAt.2 fun t ↦ by
-      unfold steinPhi'
-      have hc_phi : Continuous steinPhi :=
-        continuous_iff_continuousAt.2 fun u ↦ (hasDerivAt_steinPhi u).continuousAt
-      exact ((continuous_id.mul hc_phi).add continuous_abs |>.sub continuous_const).continuousAt
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := x)
-    (f := steinPhi) (fun t _ ↦ hasDerivAt_steinPhi t) (hcont.intervalIntegrable 0 x)
-  rw [steinPhi_zero, sub_zero] at hftc
-  rw [← hftc]
-  have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const
-    (a := 0) (b := x) (f := steinPhi')
-    (C := cGauss) fun t _ ↦ by simpa [Real.norm_eq_abs] using abs_steinPhi'_le t
-  have h1 : |∫ t in (0 : ℝ)..x, steinPhi' t| ≤ cGauss * |x| := by
-    simpa [Real.norm_eq_abs, sub_zero] using hnorm
-  have hx_le : |x| ≤ 1 + x ^ 2 := by
-    rw [abs_le]; constructor <;> nlinarith [sq_nonneg (x - 1), sq_nonneg (x + 1)]
-  exact h1.trans (mul_le_mul_of_nonneg_left hx_le cGauss_pos.le)
+lemma abs_steinPhi_le (x : ℝ) : |steinPhi x| ≤ cGauss * (1 + x ^ 2) := NearGauss.abs_steinPhi_le x
 
 lemma polyBoundC1_steinPhi : PolyBoundC1 steinPhi steinPhi' cGauss 1 where
   deriv := hasDerivAt_steinPhi
