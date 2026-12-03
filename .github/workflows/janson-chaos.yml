@@ -9,6 +9,10 @@ name: Janson chaos (Lean)
 # gaussian-hilbert and gaussian-field are required by the package but not imported yet; a last, non-blocking step tries
 # to build them on our Lean/Mathlib, so a breakage there is visible before anyone imports them.
 # It runs when a file under janson-chaos/ changes, when this file changes, or by hand (workflow_dispatch).
+# The 73 d=4 slab modules (Grothe/Chaos/Fourth/Slabs/, about 22 CPU-hours of kernel checks, #1028) and the 54
+# WickJ4cData modules (the largest memory peaks) are built by 8 parallel `slabs` jobs; the `lean` job downloads their
+# build files and builds everything else. Lake's traces
+# depend on sources and imports only, so build files made by one job are reused by another, as with Mathlib's cache.
 
 on:
   push:
@@ -26,7 +30,72 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  slabs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build cache keys
+        id: keys
+        run: |
+          echo "prefix=janson-chaos-build-v1-${{ hashFiles('janson-chaos/lean-toolchain', 'janson-chaos/lake-manifest.json', 'janson-chaos/lakefile.toml') }}-" >> "$GITHUB_OUTPUT"
+          echo "source=${{ hashFiles('janson-chaos/**/*.lean', 'janson-chaos/data/**') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the package build (from green master runs)
+        uses: actions/cache/restore@v4
+        with:
+          path: janson-chaos/.lake/build
+          key: ${{ steps.keys.outputs.prefix }}${{ steps.keys.outputs.source }}
+          restore-keys: ${{ steps.keys.outputs.prefix }}
+
+      - name: Lean toolchain and Mathlib (from the Mathlib cache)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: janson-chaos
+          use-mathlib-cache: true
+          use-github-cache: false
+          build: false
+
+      - name: Swap space (24 GB on /mnt)
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 24G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+
+      - name: Build this shard's heavy modules (every 8th slab and WickJ4cData module, warnings are errors)
+        working-directory: janson-chaos
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mods=$(ls Grothe/Chaos/Fourth/Slabs/*.lean Grothe/Chaos/Fourth/WickJ4cData/*.lean | sort \
+            | awk -v s="$SHARD" '(NR - 1) % 8 == s' \
+            | sed 's#\.lean$##; s#/#.#g')
+          echo "$mods"
+          lake build --wfail $mods
+
+      - name: Upload the shard's build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: janson-slabs-${{ matrix.shard }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            janson-chaos/.lake/build/lib/lean/Grothe/Chaos/Fourth/Slabs/
+            janson-chaos/.lake/build/ir/Grothe/Chaos/Fourth/Slabs/
+            janson-chaos/.lake/build/lib/lean/Grothe/Chaos/Fourth/WickJ4cData/
+            janson-chaos/.lake/build/ir/Grothe/Chaos/Fourth/WickJ4cData/
+
   lean:
+    needs: slabs
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
@@ -50,6 +119,13 @@ jobs:
           path: janson-chaos/.lake/build
           key: ${{ steps.keys.outputs.prefix }}${{ steps.keys.outputs.source }}
           restore-keys: ${{ steps.keys.outputs.prefix }}
+
+      - name: Download the slab build files of the `slabs` jobs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: janson-slabs-*
+          merge-multiple: true
+          path: janson-chaos/.lake/build
 
       - name: No sorry, axiom or unchecked code
         run: |
