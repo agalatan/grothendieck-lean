@@ -70,16 +70,25 @@ jobs:
           sudo mkswap /mnt/swapfile
           sudo swapon /mnt/swapfile
 
+      # Slab modules (about 2.7 GB each) build in parallel; the WickJ4cData modules then build one at a time,
+      # because the largest of them (Cert00-02, Orb*) peak far above the runner's 16 GB when they compile next to
+      # other modules (two shards of the first sharded run lost their runner this way).
       - name: Build this shard's heavy modules (every 8th slab and WickJ4cData module, warnings are errors)
         working-directory: janson-chaos
         env:
           SHARD: ${{ matrix.shard }}
         run: |
           mods=$(ls Grothe/Chaos/Fourth/Slabs/*.lean Grothe/Chaos/Fourth/WickJ4cData/*.lean | sort \
-            | awk -v s="$SHARD" '(NR - 1) % 8 == s' \
-            | sed 's#\.lean$##; s#/#.#g')
-          echo "$mods"
-          lake build --wfail $mods
+            | awk -v s="$SHARD" '(NR - 1) % 8 == s' | sed 's#\.lean$##; s#/#.#g')
+          slabs=$(echo "$mods" | grep '\.Slabs\.' || true)
+          # leaves first (fewest WickJ4cData imports), so the big Cert0x modules compile last and alone
+          wick=$(for m in $(echo "$mods" | grep '\.WickJ4cData\.' || true); do
+                   f="$(echo "$m" | tr . /).lean"
+                   echo "$(grep -c '^import Grothe.Chaos.Fourth.WickJ4cData' "$f" || true) $m"
+                 done | sort -n | awk '{print $2}')
+          echo "slabs: $slabs"; echo "wick: $wick"
+          if [ -n "$slabs" ]; then lake build --wfail $slabs; fi
+          for m in $wick; do echo "== $m"; free -g | sed -n 2,3p; lake build --wfail "$m"; done
 
       - name: Upload the shard's build files
         uses: actions/upload-artifact@v4
