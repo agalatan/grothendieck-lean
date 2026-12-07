@@ -7,13 +7,14 @@
 #   lake build                      # every module of the library below
 #   lake env lean Axioms.lean       # the axioms of the public theorems
 #
-# The modules keep their original names `Grothe.Chaos.Third.*` and `Grothe.Chaos.Fourth.*` (moved from the
-# root package, #1028). `Grothe/Chaos/Third` is still also in the root package, which uses it in the main
-# lower-bound proof (`Grothe/LowerAnalytic/ThirdChaosBridge.lean`); that copy goes once the root depends on
-# this package (next full-build batch, #1027).
+# The modules live under `Chaos/` (modules and namespaces `Chaos.Third.*`, `Chaos.Fourth.*`, ...); they
+# moved here from the root package's `Grothe/Chaos/` (#1028). The root still keeps its own copy
+# `Grothe/Chaos/Third` (namespace `Grothe.Chaos.Third`), used by the main lower-bound proof
+# (`Grothe/LowerAnalytic/ThirdChaosBridge.lean`); that copy goes once the root depends on this package
+# (next full-build batch, #1027).
 #
 # `gaussian-hilbert` and `gaussian-field` pin older Lean/Mathlib versions upstream; Lake resolves
-# Mathlib to the version below, and `Grothe/Chaos/GaussianHilbertCompat/` carries the finite-dim
+# Mathlib to the version below, and `Chaos/GaussianHilbertCompat/` carries the finite-dim
 # `gaussian-hilbert` Wiener-chaos & OU-eigenfunction core ported cleanly to Lean/Mathlib `v4.36.0`.
 name = "janson-chaos"
 defaultTargets = ["JansonChaos"]
@@ -37,4 +38,4 @@ rev = "4d055b0bf3722c73bd6c327eeabd8a8a72ab4c7e"
 
 [[lean_lib]]
 name = "JansonChaos"
-globs = ["JansonChaos", "Grothe.Chaos.+"]
+globs = ["JansonChaos", "Chaos.+"]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Primary zero-float pure-stdlib verifier for `cert_v4_sos.json` (`KV4SOS`, gemini-753f).
 
-Matches `Grothe/Chaos/Fourth/SOSCheck.lean` step for step in pure `int` / `Fraction` arithmetic:
+Matches `Chaos/Fourth/SOSCheck.lean` step for step in pure `int` / `Fraction` arithmetic:
   1. AST self-audit: zero float/complex literals or calls, zero bare `assert`s, Python 3 stdlib only.
   2. Machin pi enclosure certifying `pi_lo < pi < pi_hi`.
   3. Pure-integer unit-coordinate (`w in [0, 1]`) and ray (`y >= 0`) verification on all 16 slabs

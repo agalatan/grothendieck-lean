@@ -9,7 +9,7 @@ name: Janson chaos (Lean)
 # gaussian-hilbert and gaussian-field are required by the package but not imported yet; a last, non-blocking step tries
 # to build them on our Lean/Mathlib, so a breakage there is visible before anyone imports them.
 # It runs when a file under janson-chaos/ changes, when this file changes, or by hand (workflow_dispatch).
-# The 73 d=4 slab modules (Grothe/Chaos/Fourth/Slabs/, about 22 CPU-hours of kernel checks, #1028) and the 54
+# The 73 d=4 slab modules (Chaos/Fourth/Slabs/, about 22 CPU-hours of kernel checks, #1028) and the 54
 # WickJ4cData modules (the largest memory peaks) are built by 8 parallel `slabs` jobs; the `lean` job downloads their
 # build files and builds everything else. Lake's traces
 # depend on sources and imports only, so build files made by one job are reused by another, as with Mathlib's cache.
@@ -78,13 +78,13 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          mods=$(ls Grothe/Chaos/Fourth/Slabs/*.lean Grothe/Chaos/Fourth/WickJ4cData/*.lean | sort \
+          mods=$(ls Chaos/Fourth/Slabs/*.lean Chaos/Fourth/WickJ4cData/*.lean | sort \
             | awk -v s="$SHARD" '(NR - 1) % 8 == s' | sed 's#\.lean$##; s#/#.#g')
           slabs=$(echo "$mods" | grep '\.Slabs\.' || true)
           # leaves first (fewest WickJ4cData imports), so the big Cert0x modules compile last and alone
           wick=$(for m in $(echo "$mods" | grep '\.WickJ4cData\.' || true); do
                    f="$(echo "$m" | tr . /).lean"
-                   echo "$(grep -c '^import Grothe.Chaos.Fourth.WickJ4cData' "$f" || true) $m"
+                   echo "$(grep -c '^import Chaos.Fourth.WickJ4cData' "$f" || true) $m"
                  done | sort -n | awk '{print $2}')
           echo "slabs: $slabs"; echo "wick: $wick"
           if [ -n "$slabs" ]; then lake build --wfail $slabs; fi
@@ -98,10 +98,10 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           path: |
-            janson-chaos/.lake/build/lib/lean/Grothe/Chaos/Fourth/Slabs/
-            janson-chaos/.lake/build/ir/Grothe/Chaos/Fourth/Slabs/
-            janson-chaos/.lake/build/lib/lean/Grothe/Chaos/Fourth/WickJ4cData/
-            janson-chaos/.lake/build/ir/Grothe/Chaos/Fourth/WickJ4cData/
+            janson-chaos/.lake/build/lib/lean/Chaos/Fourth/Slabs/
+            janson-chaos/.lake/build/ir/Chaos/Fourth/Slabs/
+            janson-chaos/.lake/build/lib/lean/Chaos/Fourth/WickJ4cData/
+            janson-chaos/.lake/build/ir/Chaos/Fourth/WickJ4cData/
 
   lean:
     needs: slabs

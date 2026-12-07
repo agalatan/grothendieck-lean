@@ -26,14 +26,14 @@ class TestGenFourthChaos(unittest.TestCase):
             self.assertEqual(GEN.run(troot, check=False), 0)
             self.assertEqual(GEN.run(troot, check=True), 0)
 
-            slab0 = troot / "Grothe" / "Chaos" / "Fourth" / "Slabs" / "Slab00.lean"
+            slab0 = troot / "Chaos" / "Fourth" / "Slabs" / "Slab00.lean"
             slab0.write_text(slab0.read_text(encoding="utf-8") + "\n-- drift\n", encoding="utf-8")
             self.assertEqual(GEN.run(troot, check=True), 1)
 
             self.assertEqual(GEN.run(troot, check=False), 0)
             self.assertEqual(GEN.run(troot, check=True), 0)
 
-            extra = troot / "Grothe" / "Chaos" / "Fourth" / "Slabs" / "Slab99.lean"
+            extra = troot / "Chaos" / "Fourth" / "Slabs" / "Slab99.lean"
             extra.write_text("-- extra\n", encoding="utf-8")
             self.assertEqual(GEN.run(troot, check=True), 1)
             self.assertEqual(GEN.run(troot, check=False), 0)
