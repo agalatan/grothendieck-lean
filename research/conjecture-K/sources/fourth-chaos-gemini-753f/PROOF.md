@@ -5,7 +5,7 @@
 
 Following the repository's strict labeling rules (`Lean` = machine-checked theorem in `Grothe` with standard axioms `propext`, `Classical.choice`, `Quot.sound` only; `P` = complete mathematical proof; `C, author only` = exact zero-float stdlib certificate replayed in the author's session):
 
-1. **Sharp Fourth-Cumulant, Skewness–Kurtosis, and Sixth-Moment Inequalities on $V_4(\mathbb{R}^d)$ (`[Lean]` in `Grothe/Chaos/Fourth/MainResult.lean`):**
+1. **Sharp Fourth-Cumulant, Skewness–Kurtosis, and Sixth-Moment Inequalities on $V_4(\mathbb{R}^d)$ (`[Lean]` in `Chaos/Fourth/MainResult.lean`):**
    For every dimension $d \ge 0$ and every real fourth Wiener chaos polynomial $F \in V_4(\mathbb{R}^d)$ (`IsRealFourthChaos F`):
    - **Fourth cumulant range (`real_fourth_chaos_cumulant_bounds`, `real_fourth_chaos_cumulant_ge_div_d`):**
      $$\frac{72}{d}\,(\mathbb{E}[F^2])^2 \le \mathbb{E}[F^4] - 3(\mathbb{E}[F^2])^2 \le 636\,(\mathbb{E}[F^2])^2 \quad (d \ge 1),$$
@@ -80,4 +80,4 @@ Across 16 contiguous slabs $[s_{\mathrm{lo}}, s_{\mathrm{hi}}]$ covering $[0, 63
 | `14` | $[480, 560]$ | `752323 / 1000000` | `0.75232300` | $< \sqrt{2/\pi}$ |
 | `15` | $[560, 636]$ | `7250941 / 10000000` | `0.72509410` | $< \sqrt{2/\pi}$ |
 
-Every row `Row00.lean`..`Row15.lean` is checked in-kernel in Lean 4 via `decide +kernel` (`Grothe/Chaos/Fourth/SOSCheck.lean`) and linked to the analytic theorems of `Grothe/Chaos/Fourth/MainResult.lean` via `Grothe/Chaos/Fourth/SOSSound.lean`, `Grothe/Chaos/Fourth/SOSSlabs.lean`, and `Grothe/Chaos/Fourth/ComplexTransfer.lean`.
+Every row `Row00.lean`..`Row15.lean` is checked in-kernel in Lean 4 via `decide +kernel` (`Chaos/Fourth/SOSCheck.lean`) and linked to the analytic theorems of `Chaos/Fourth/MainResult.lean` via `Chaos/Fourth/SOSSound.lean`, `Chaos/Fourth/SOSSlabs.lean`, and `Chaos/Fourth/ComplexTransfer.lean`.
