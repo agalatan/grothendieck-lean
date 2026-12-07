@@ -81,11 +81,27 @@ jobs:
           mods=$(ls Chaos/Fourth/Slabs/*.lean Chaos/Fourth/WickJ4cData/*.lean | sort \
             | awk -v s="$SHARD" '(NR - 1) % 8 == s' | sed 's#\.lean$##; s#/#.#g')
           slabs=$(echo "$mods" | grep '\.Slabs\.' || true)
-          # leaves first (fewest WickJ4cData imports), so the big Cert0x modules compile last and alone
-          wick=$(for m in $(echo "$mods" | grep '\.WickJ4cData\.' || true); do
-                   f="$(echo "$m" | tr . /).lean"
-                   echo "$(grep -c '^import Chaos.Fourth.WickJ4cData' "$f" || true) $m"
-                 done | sort -n | awk '{print $2}')
+          # The shard's WickJ4cData modules together with every WickJ4cData module they import, in import order
+          # (each after its imports), so that `lake build` of one never compiles several of them side by side:
+          # building Cert01 or CertB25S0 directly made Lake compile Orb1a/Orb1b/Orb1c/Gram* in parallel, and the
+          # runner was lost (shards 2 and 6, #1052).
+          wick=$(python3 - $(echo "$mods" | grep '\.WickJ4cData\.' || true) <<'EOF'
+          import pathlib, sys
+          pre = "import Chaos.Fourth.WickJ4cData."
+          order = []
+          def visit(m):
+              if m in order:
+                  return
+              src = pathlib.Path(m.replace(".", "/") + ".lean").read_text()
+              for line in src.splitlines():
+                  if line.startswith(pre):
+                      visit(line.split()[1])
+              order.append(m)
+          for m in sys.argv[1:]:
+              visit(m)
+          print("\n".join(order))
+          EOF
+          )
           echo "slabs: $slabs"; echo "wick: $wick"
           if [ -n "$slabs" ]; then lake build --wfail $slabs; fi
           for m in $wick; do echo "== $m"; free -g | sed -n 2,3p; lake build --wfail "$m"; done
