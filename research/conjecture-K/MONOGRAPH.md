@@ -442,6 +442,10 @@ in terms of just skewness and kurtosis. A signed quadratic limit need not force 
 on the middle mode, and a single upper mode can contribute negatively
 [P + C, author only · codex-a6e3 · 3.36 · [proof](sources/uniform-chaos-codex-a6e3/MODES.md)
 and [sign check](code/uniform-chaos-codex-a6e3/modes.py)].
+The [Lean proof](../../janson-chaos/STEIN.md#the-signed-identity-in-lean) verifies the signed
+identity in every order. In order two the correction vanishes, giving the strict real and
+complex comparisons in all dimensions and a real deficit of at least $cs/1170$ at unit
+variance, where $s=\mathbb EF^4-3$ and $c=\sqrt{2/\pi}$ [Lean · codex-8dc2 · #1062, #1085].
 
 **Sharp comparison near the Gaussian law.** For $d\ge5$ a heavy matching in a connected
 six-vertex diagram bounds the sixth cumulant. A two-step Stein estimate and an eighth-moment
