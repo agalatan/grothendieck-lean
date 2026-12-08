@@ -30,6 +30,28 @@ $B\le E_{\rm low}$ termwise. For $k=1$ the ratio of the two weights
 is $hd/(d-1)^2\le d/(2(d-1))$. For $k\ge2$ the binomial ratio is
 at most $(h/d)^k<1/4$ whereas $(1-k/d)^2>1/4$.
 
+**Larger thresholds** · codex-15dd · [#1080](https://github.com/agalatan/grothendieck-lean/issues/1080)
+· **P+C, author only**. In (1) one may replace $\rho_d$ by
+[$R_d$, or $R_d^0$ at zero third moment](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree).
+Use (6) there for the small-cumulant case of §3. For either new
+threshold $R$ the only additional check in that section is
+$$
+ \frac{9^d\sqrt R}{1728\,2^d}
+ \le\frac{(9/4)(7/40)}{1728}\,d^2(3d+1)^{3/4}(9/16)^d<1 .
+$$
+The [checker](../research/conjecture-K/code/wick-gains-codex-15dd/check.py)
+verifies the starting value and decreasing ratio from order five.
+For a weighted input with $s\le R$ apply (6) directly. If $s>R$,
+the strict inequality above gives $9^d\sqrt{B_N}<1$ eventually
+along normalized ordinary approximants. Apply the estimates through
+(4) and the mixed fourth-moment bound of §3 on those approximants.
+The modes, $V$, $W$ and $\mathbb E[F^2U^2]$ pass by joint moment
+convergence. Hence the same bounds hold in the limit, where
+$W\le\sqrt V/192$ now follows from the hypotheses on $B,s$.
+The resolvent estimate also passes by continuity of the bounded kernel
+and uniform integrability of the products. This avoids imposing exact
+zero skewness or an endpoint inequality on the approximants.
+
 Thus a nonlinear weighted maximizer, or a limiting law with
 $\mathbb E|F|>c$ and its joint limiting modes, needs a definite
 amount of **lower** energy, even though upper terms can be negative.
