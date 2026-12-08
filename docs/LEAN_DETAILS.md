@@ -145,19 +145,23 @@ at most $0.315$ times the nonremote energy.
 the visible coordinate. [HalfTiltAverage](../Grothe/LowerAnalytic/HalfTiltAverage.lean)
 cancels a cross term between a centered quadratic and the constants.
 [HalfTiltScale](../Grothe/LowerAnalytic/HalfTiltScale.lean) transports the resulting
-trial to the required scale. Three analytic estimates remain open.
+trial to the required scale. Two analytic estimates remain open.
 
 - [`SectorComparison`](../Grothe/LowerAnalytic/HalfTiltSectors.lean) is a one-coordinate
   Gaussian integral inequality for six arbitrary complex coefficients.
 - [`VariationComparison`](../Grothe/LowerAnalytic/HalfTiltSectors.lean) bounds the
   first variation in two linear directions by the deficit of one remote cubic.
-- [`RiceSamples`](../Grothe/LowerAnalytic/HalfTiltRice.lean) asks for 39 values
-  of an integral over one complex Gaussian. Lean proves concavity in the
-  noise variance, including at zero, using a [small-ball inequality](../Grothe/LowerAnalytic/HalfTiltSmallBall.lean)
-  and [angular averaging](../Grothe/LowerAnalytic/HalfTiltAngular.lean). A
-  [three-point check](../Grothe/LowerAnalytic/HalfTiltThree.lean) then bounds each
-  peak without differentiating the integral. The [positive integral formula](../Grothe/LowerAnalytic/HalfTiltFormula.lean)
-  removes the second Gaussian by integration by parts.
+
+The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) bounds 39 distinct
+values of an integral over one complex Gaussian. Lean proves concavity in the
+noise variance, including at zero, using a [small-ball inequality](../Grothe/LowerAnalytic/HalfTiltSmallBall.lean)
+and [angular averaging](../Grothe/LowerAnalytic/HalfTiltAngular.lean). A
+[three-point check](../Grothe/LowerAnalytic/HalfTiltThree.lean) then bounds each
+peak without differentiating the integral. The [positive integral formula](../Grothe/LowerAnalytic/HalfTiltFormula.lean)
+removes the second Gaussian by integration by parts. The
+[quadrature error bound](../Grothe/LowerAnalytic/HalfTiltApprox.lean) and
+[integer evaluator](../Grothe/LowerAnalytic/HalfTiltInteger.lean) give
+[rational enclosures](../Grothe/LowerAnalytic/HalfTiltEnclosure.lean) for each value.
 
 The [paper calculation](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
 describes the Lean route in §5 and Appendix A. The

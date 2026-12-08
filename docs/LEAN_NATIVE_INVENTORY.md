@@ -37,6 +37,15 @@ extends this price to larger norms. The rectangle checks in
 [`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
 The extra node search is independent of `main_bounds`.
 
+The same conditional result uses
+[`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
+It checks the rational intervals for 14 radii, eight triples and one endpoint.
+The [integer rule](../Grothe/LowerAnalytic/HalfTiltInteger.lean) evaluates a
+polynomial times a rounded exponential at rational nodes. Lean proves the
+truncation, quadrature and rounding estimates separately. The thirteen nodes,
+their weights and the bound on their moment errors are checked by the kernel
+in [HalfTiltMoments](../Grothe/LowerAnalytic/HalfTiltMoments.lean).
+
 Lean kernel-checks the spectral polynomial majorants and scale chords for `Grothe.Lower.certMassRow`.
 The witness module took about four minutes to build on Linux with two CPUs available. The axiom
 audit restricts both the mass certificate and `mass_law_bound` to Lean's three standard axioms.

@@ -109,8 +109,8 @@ The [Lean reduction](../Grothe/LowerAnalytic/HalfTiltResult.lean) `HalfTilt.lowe
 assumes [`SphereComparison`](../Grothe/LowerAnalytic/HalfTiltAligned.lean) at 14 fixed
 remote radii and [`ProfileComparison`](../Grothe/LowerAnalytic/HalfTiltFixed.lean)
 for nine profile bands. The further reduction `HalfTilt.lower_of_sectors` proves both
-from three open analytic estimates on [six coefficients and a first variation](../Grothe/LowerAnalytic/HalfTiltSectors.lean)
-and [finitely many Gaussian integrals](../Grothe/LowerAnalytic/HalfTiltRice.lean).
+from two open analytic estimates on [six coefficients and a first variation](../Grothe/LowerAnalytic/HalfTiltSectors.lean).
+The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supplies all the Gaussian prices.
 `HalfTilt.exterior_bound` proves the cap unconditionally for $t\le 0.75881$ and $t\ge 0.88175$.
 
 | number | what it is | where |

@@ -17,6 +17,8 @@ archived rows and a weighted Gram estimate. Section 5 and Appendix A
 give the Lean reduction using the current rows. Its transfer theorem
 lower_of_comparisons assumes SphereComparison and ProfileComparison.
 Both are Gaussian inequalities for cubic tests, independent of f and g.
+Theorem lower_of_sectors reduces these to SectorComparison and
+VariationComparison. The Rice prices are proved independently in Lean.
 The unconditional main_bounds uses a different witness.
 
 Write h=(f+g)/2, k=(f−g)/2, t=‖Ph‖₂, s=‖Qk‖₂² and choose the visible
@@ -205,8 +207,9 @@ Grothe/LowerAnalytic/HalfTiltGlobal.lean. It checks every coefficient of
 the quadratic majorants against (3)–(7), in increasing powers of t.
 Rounding coefficients upwards is valid since t≥0. The Lean kernel checks
 that the intervals cover [0,.887] and maximizes each quadratic. This
-proves (1) from the individual Gaussian band estimates. The checks of
-the integrals and the analytic inputs to the bands are external to Lean.
+proves (1) from the individual Gaussian band estimates. The archived
+route of §§1–4 uses external integral estimates. For the Lean route
+of §5, the proof of the Rice prices is described in §5.3.
 
 Finally rotate g by a constant phase to bound the absolute pairing by
 the same number. On the vector test z/‖z‖ the payoff tends to one since
@@ -255,7 +258,7 @@ L=aZ+bH, intercept C and radius r=√limit. The required estimate is
 where d=(stretch−1)r at ‖RG‖=r and d=0 in the interior. HalfTiltProfiles
 uses this boundary term to pay for clipping.
 
-Theorem lower_of_sectors derives both comparisons from three analytic
+Theorem lower_of_sectors derives both comparisons from two analytic
 inputs. SectorComparison is Theorem 1 of §7.5.17 with d₂ equal to the
 conjugate of B. Negating the visible coordinate in the negative sign
 gives the two signs on the odd terms of that theorem. The quadratic
@@ -264,9 +267,9 @@ on averaging because d₃ belongs to the centered (1,1) chaos and d₄ is
 constant. VariationComparison asserts |R|²≤k D V for the real first
 variation R and k=c_iso(1+ρ²). This follows on paper by Cauchy from the
 joint estimate. In Lean, testing one nonzero direction first gives D≥0,
-so 2R≤D+kV, including at V=0. The final input RiceSamples uses the
-one-Gaussian formula of §5.2. It uses 14 radii, three values at
-each of eight peaks, and one endpoint. All three inputs remain open in Lean.
+so 2R≤D+kV, including at V=0. The numerical theorem riceSamples_cert
+uses the one-Gaussian formula of §5.2 at 14 radii, three values at
+each of eight peaks, and one endpoint.
 
 5.1. A derivative-free proof of the Rice price reduction
 
@@ -303,7 +306,8 @@ in all the stored slope intervals. Run the independent value check with
 
 The check uses three times the subdivision count of the tangent replay.
 The Lean proofs cover the projection identity, small-ball scaling,
-concavity and secant argument. The finite integral enclosures are external.
+concavity and secant argument. The independent Python replay uses the
+older integral enclosures. The Lean certificate follows below.
 
 5.2. A positive integral for the finite samples
 
@@ -322,6 +326,57 @@ Integrating the second term by parts gives the formula since
 ∂s/∂x=a+b(t+2x²). The boundary terms vanish by boundedness of P and
 Gaussian decay. The integrand is nonnegative for a,b≥0. This identity
 does not depend on the numerical integration method used in the replay.
+
+5.3. A certified quadrature for the 39 samples
+
+Substitute x=2√v u. Write A=a+b(y²+4vu²) and put
+
+  H=2[v+(A+b)(A+8bvu²)],    P=y²+4u²(v+A²).
+
+The Jacobian cancels the inverse length in §5.2. The integral is
+1/√π times the integral of H exp(−P) over the plane. On the whole
+parameter range 1/2≤a≤3/5, 0≤b≤3/20, 0<v≤1/10, this integrand is
+at most 2(1+u²+y²)² exp(−u²−y²). Outside [−6,6]², the polynomial
+factor is at most 4(u²+y²)². With t=u²+y², radial integration gives
+an error at most 4√π∫₃₆^∞ t² exp(−t) dt = 4√π·1370 exp(−36) < 3·10⁻¹².
+The integral on the square equals 144/√π times the mean density
+H exp(−P) on [0,6]² by evenness in both coordinates.
+
+Divide the horizontal interval into 20 panels and the vertical into 10.
+On each panel use the affine parameter s∈[−1,1]. For either variable,
+continue the density to |s|=2 while fixing the other coordinate in
+[0,6]. The radius in the original variable is δ=.3 horizontally
+and .6 vertically. The polynomial P has nonnegative coefficients,
+so its change from the centre c in absolute value is at most
+P(c+δ)−P(c). Thus −Re P ≤ P(c+δ)−2P(c) ≤ 1. The last inequality
+is HalfTiltShift. Horizontally, expand in u and bound
+(u+.3)^k−2u^k by .18, 1, 21 for k=2,4,6 using convexity.
+Vertically, use A(y+.6)≤(7/5)A(y). The same disk bound on H
+gives |H exp(−P)|≤1000 on either circle.
+
+For the nodes tᵢ and nonnegative weights wᵢ of HalfTiltMoments, write
+Δₖ for the difference between the uniform mean of sᵏ and ∑wᵢ tᵢᵏ.
+The kernel checks ∑wᵢ=1, |tᵢ|≤1 and
+
+  ∑_{k<60} |Δₖ| 2⁻ᵏ + 4·2⁻⁶⁰ ≤ 3·10⁻¹⁵.
+
+Cauchy's estimate bounds the kth Taylor coefficient by 1000·2⁻ᵏ.
+The displayed tail accounts for both positive averaging rules.
+The error in a panel mean is at most 3·10⁻¹². Averaging over panels
+preserves this bound, so the two coordinates cost at most 6·10⁻¹²
+before normalization. Including the tail gives at most 6·10⁻¹⁰.
+
+All parameters and grid points are represented exactly as integers
+over fixed denominators. For 0≤P<40, start with 1−P/2⁶⁴ rounded
+up to the grid of step 2⁻¹²⁸, square 64 times and round down each
+time. On [0,1] squaring amplifies errors by at most two. The initial
+linearization costs at most (P/2⁶⁴)², so the total exponential error
+is at most (1600+2)/2⁶⁴ < 10⁻¹⁶. Returning zero for P≥40 meets the
+same tolerance. Since H≤300, the mean error is at most 3·10⁻¹⁴.
+Theorem price_sound rounds 144/√π outwards and allows 7·10⁻¹⁰ on
+each side. The single native computation riceSamples_checked verifies
+the rational comparisons and representability checks. All error
+estimates and the passage to RiceSamples are proved in Lean.
 
 Appendix A. Fixed-radius trials on the shoulder (#1245)
 
@@ -482,7 +537,7 @@ the target .713165 conditional on the supporting planes, including
 GridTrials, which is (A4) for the stored prices. HalfTiltExtended proves
 the .098 moment budgets and integrates the two scalar inequalities given
 the Gaussian integration-by-parts identity. The Janson flow argument,
-the integration by parts in A.2, the scalar enclosures, the Rice prices
+the integration by parts in A.2, the scalar kernel enclosures
 and the author-only six-sector theorem are external inputs to this
 derivation of (A4). A successful Python replay does not discharge those
 Gaussian comparison hypotheses in Lean.
