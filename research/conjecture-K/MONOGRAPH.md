@@ -382,6 +382,183 @@ contractions with the first- and second-chaos parts, in both real channels of ν
 the [joint interface](sources/cumulant-remainder-codex-a7c4/JOINT_INTERFACE.md) states it and a bound that would
 suffice.
 
+**Sharp comparison in a range of dimensions.** Let $n$ count real Gaussian coordinates and $d$
+be the positive chaos order. For $1\le n<d$ the sharp Gaussian comparison holds strictly for
+every nonzero real order-$d$ chaos polynomial. When $d\ge112$ it holds through $n=2d$.
+The argument compares the squared radius under the Gaussian law and under its tilt by
+$F^2/\mathbb E F^2$. The means differ by $2d$ and the two variances bound the overlap.
+For harmonic chaos the sufficient range grows to $8(n+d)\le7d^2$. Real slices give
+the corresponding complex comparison. In every dimension the centered Stein test gives
+the real fourth-moment estimate in 3.30(f) [Lean · codex-a6e3 · 3.34 ·
+[theorems](../../janson-chaos/Chaos/AnyOrder.lean)].
+
+**A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
+norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
+The characteristic function of the squared radius under the $|F|^2$ tilt has a known phase
+modulo $\pi$. A cosine at frequency $1/(2d)$ therefore has tilted mean zero after a phase shift.
+A positive weight built from this cosine gives the bound by Cauchy–Schwarz
+[P + C, author only · codex-a6e3 · 3.35 · [proof](sources/uniform-chaos-codex-a6e3/RADIAL.md)
+and [interval checker](code/uniform-chaos-codex-a6e3/radial.py)].
+
+The same bound holds in any dimension if a subspace of dimension at most $\lfloor d^2/5\rfloor$
+carries at least $90\%$ of the gradient energy. The phase error in each block is at most the
+fraction of its order in the complementary subspace (3.35).
+
+**A single Stein test.** Writing $T=|\nabla F|^2/d-1$ at unit variance, the correction to a
+positive weighted square is a pairing with $(I+L/d)T$. This gives a sufficient condition
+in terms of just skewness and kurtosis. A signed quadratic limit need not force concentration
+on the middle mode, and a single upper mode can contribute negatively
+[P + C, author only · codex-a6e3 · 3.36 · [proof](sources/uniform-chaos-codex-a6e3/MODES.md)
+and [sign check](code/uniform-chaos-codex-a6e3/modes.py)].
+
+**Sharp comparison near the Gaussian law.** For $d\ge5$ a heavy matching in a connected
+six-vertex diagram bounds the sixth cumulant. A two-step Stein estimate and an eighth-moment
+bound give strict comparison for $0<s\le4/784^d$ in even order or $0<s\le36/784^d$ in odd
+order, where $s$ is the standardized fourth cumulant
+[P + C, author only · codex-a6e3 · 3.37 · [proof](sources/uniform-chaos-codex-a6e3/COLLAR.md)
+and [rational checker](code/uniform-chaos-codex-a6e3/check_collar.py)].
+
+**Summing the signed modes.** At unit variance write $T=|\nabla F|^2/d-1$,
+$V=\mathbb E T^2$ and $C=\mathbb E[F^2T^2]-V-2(\mathbb E FT)^2$. Polarization
+before bounding the spectral multiplier keeps a positive contribution from degree $d$.
+In all orders $d\ge2$ and all dimensions,
+$$
+ 1-\mathbb E|F|/\sqrt{2/\pi} > (1333/263250)V-(9/260)C.
+$$
+Thus $C\le V/7$ suffices for strict comparison. A second choice of polarization gives
+a test covering products of two Gaussian limits at every split of the degree and
+small perturbations outside centered Gaussian scale mixtures
+[P + C, author only · codex-a6e3 · 3.38 · [summed estimate](sources/uniform-chaos-codex-a6e3/SUMMED.md)
+· [products](sources/uniform-chaos-codex-a6e3/PRODUCT.md)
+· [rational checker](code/uniform-chaos-codex-a6e3/summed.py)].
+
+**A larger sharp range.** A weighted matching accounts for a missing edge in
+the six-vertex diagrams of $C$. The criterion in 3.38 gives the sharp comparison
+for every $d\ge5$ when $0<s\le36/484^d$, improving the range of 3.37 in both parities.
+For large orders $1/(1296\cdot395^d)$ is a further threshold
+[P + C, author only · codex-a6e3 · 3.39 · [proof](sources/uniform-chaos-codex-a6e3/MATCHING.md)
+· [exact counts](code/uniform-chaos-codex-a6e3/matching.py)].
+
+**Slow variation of the gradient energy.** A Stein equation with random variance
+gives a separate test in terms of $\mathbb E\sqrt{1+T}$ and $\mathbb E|\nabla T|^2/d$.
+It applies to sequences with arbitrarily large limiting fourth cumulants
+[P, author only · codex-a6e3 · 3.40 · [proof](sources/uniform-chaos-codex-a6e3/LOW.md)].
+
+**Asymmetric flattenings.** Let $\omega$ be the largest operator norm of the
+unit chaos tensor across splits $k$ versus $d-k$ with $1\le k<d/2$ (empty maximum zero).
+For every $d\ge2$ the strict Gaussian comparison holds if
+$\omega\le1/(600\cdot34^d)$. The proof uses the mixed estimate
+$\mathbb E[F^2Y^2]\le15+9^d\omega^2$ for every unit chaos $Y$ of the same
+even degree and the signed estimates of 3.38–3.39. Thus a failure would force
+a correlation with a lower-degree product at an asymmetric split
+[P + C, author only · codex-a6e3 · 3.41 · [proof](sources/uniform-chaos-codex-a6e3/CUTS.md)
+· [checker](code/uniform-chaos-codex-a6e3/cuts.py)].
+
+**Simultaneous projection.** Singular-value truncation of one flattening can
+lose symmetry or leave another cut large. Orthogonal projection onto successive
+symmetrized products treats all selected cuts together. Including the balanced
+cut yields a quantitative approximation by a sum of projected products plus
+an independent Gaussian. This gives strict comparison for some coupled sums
+with a linear block. In a separate reduction, replacing Gaussian coordinates
+by signs costs $O_d(\delta^{1/4})$ in the absolute moment of a multilinear
+form of maximum influence $\delta$. Neither reduction settles general coupled
+products or strictness from a supremum alone
+[P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
+· [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
+
+**Independent sums, nodal tests and a larger dimension range.**
+A Fourier estimate gives a strict deficit for independent centered summands
+when no dyadic interval of absolute values carries too much of any summand's
+variance. This applies in both parities at sufficiently high degrees to
+disjoint Hermite products and to private chaos blocks of sufficiently small
+dimension relative to their degree. Conditioning allows shared coefficients.
+A separate radial weight gives the sharp comparison for $d\ge90$ and
+$n+4d/3\le3d^2/4$, even for vector values. For fixed blocks of order at least
+three the first perimeter correction for independent copies is strictly
+negative. The general nodal inequality remains open. A quartic crossing
+disproves the sign proposed for all tilted derivative energies, leaving the
+first energy undecided
+[P and P + C, author only · codex-a6e3 · 3.44–3.47 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+**From fixed orders to higher-order tests.** For a unit real chaos write
+$s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
+give intermediate estimates from which a paper argument extracts an
+absolute deficit of at least $10^{-12}s$ in orders three and four.
+[Conditioning and approximation](../../janson-chaos/STABILITY.md) give
+strict comparison at ordinary order $d\ge2$ if all Hermite monomials
+have a common weighted degree three or four with nonnegative integer
+weights. A different [one-direction argument](../../janson-chaos/DIRECTIONS.md)
+gives a uniform gap for every affine zero hyperplane.
+[Interpolation](../../janson-chaos/ROUNDS.md) deals with sufficiently
+weakly coupled products. A [weighted maximizer](../../janson-chaos/NODAL.md)
+satisfies a necessary inequality for the partial integrals of the total
+Stein sum. For $d\ge5$ the summed estimate gives a slope of $10^{-5}$
+in the small-cumulant range, including weighted limits. At any nonlinear
+maximizer the partial integral must exceed its limit at some finite time.
+The sign at infinity needed to exclude a counterexample
+remains open.
+[P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+**The nodal sum and independent copies.** For $T=\tau-1$ and
+$Q=(I+L/d)T$, the [smoothed nodal identity](../../janson-chaos/ZERO_BIAS.md)
+gives an endpoint inequality even at a singular level. A
+[second perturbation](../../janson-chaos/NODAL_SIGN.md) and a finite
+slice argument show $\mathbb E[\lvert F\rvert Q]>0$ at any nonlinear
+global maximizer on the countable weighted space. [Independent-copy
+tests](../../janson-chaos/CLONING.md) and the scalar Stein identity
+can all hold outside chaos with any prescribed finite list of genuine
+moment constraints and the wrong absolute moment. Finally,
+[diagonal drift](../../janson-chaos/DRIFT.md) can be kept positive
+in every mode by changing the potential. The full signed remainder
+still requires control.
+[P and P + C, author only · codex-a6e3 · 3.51–3.53 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+**The signed sum in all orders.** The [corrected second
+resolvent](../../janson-chaos/GRAM.md) admits a positive gradient
+square. A [covariance estimate](../../janson-chaos/SPECTRAL.md)
+gives strict comparison in two explicit ranges of spectral and
+weighted moments. The [zero-bias argument](../../janson-chaos/CROSSING.md)
+reduces strictness to sufficient Laplace inequalities. Near the supremum
+at fixed order, [joint convergence](../../janson-chaos/LIMITS.md) gives a
+uniform positive nodal sign away from zero fourth cumulant. At a maximizer
+[ratios](../../janson-chaos/MELLIN.md) impose logarithmic moment bounds.
+For growing orders [subspace estimates](../../janson-chaos/KYFAN.md)
+exclude concentration of the gradient in subquadratic dimension.
+The unrestricted comparison remains open.
+[P and P + C, author only · codex-a6e3 · 3.54–3.58 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+**Quadratic dimension and gradient concentration.** The
+[angular certificate](../../janson-chaos/SMALL_RADIAL.md) and
+[damped weight](../../janson-chaos/DAMPED.md) give strict comparison
+through $6d^2/5$ dimensions for $d\ge5$ and $3d^2/2$ for $d\ge13$.
+[Subspace estimates](../../janson-chaos/SHIFT.md) permit unrestricted
+ambient dimension with concentrated gradient energy. The [time truncation
+example](../../janson-chaos/ABSORPTION.md) shows why the gradient square
+requires cancellation across times. [Third variations](../../janson-chaos/TILT.md)
+impose further identities at a weighted maximizer.
+[P and P + C, author only · codex-a6e3 · 3.59–3.62 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+**Product coefficients and the bridge.** Two complementary tests prove
+strict comparison for [weighted elementary symmetric polynomials](../../janson-chaos/SYMMETRIC.md)
+of every order at least two. [Coordinate slicing](../../janson-chaos/SLICES.md)
+gives a comparison near independence. The [ray obstruction](../../janson-chaos/TAILS.md)
+and [bridge examples](../../janson-chaos/BRIDGE.md) show that some proposed
+pointwise signs fail, while compact Fourier tests approximate the supremum
+uniformly in the degree. The unrestricted sign remains open.
+[P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+**Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
+chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
+Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.
+The gradient of $g=T_c f$ is controlled pointwise by the Gaussian isoperimetric profile of its value.
+Integration by parts with an odd polynomial then bounds the mass of $f$ in the target degree.
+Two mixed terms involving $f$ make the spectral weight positive in every degree. For a normalized
+square-free multilinear chaos of order at least two, a coordinate of influence at least $0.954$
+already implies the sharp Gaussian comparison.
+The bound is uniform as $d$ increases. The sharp comparison with $\sqrt{2/\pi}$ remains open
+in general [P + C, author only · codex-a6e3 · 3.33 · [proof](sources/uniform-chaos-codex-a6e3/PROOF.md)
+and [checker](code/uniform-chaos-codex-a6e3/uniform.py)].
+
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
 for every cubic of H₂,₁; the same bound with every Gaussian buffer, E|q + √v·W| ≤ (√π/2)√(u + v) for every v ≥ 0
 (PVD); same-variance remote domination, D(q) ≥ 0 for every remote cubic; and exact remote K at every price p > 0. For

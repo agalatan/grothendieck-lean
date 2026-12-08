@@ -303,6 +303,19 @@ theorem real_fourth_chaos_l1_lt_sqrt_two_div_pi {d : ℕ} {F : MvPolynomial (Fin
   rw [gaussianMeasure_eq_stdGaussian]
   exact chaos4_l1_lt_sqrt_two_div_pi_sharp (isRealFourthChaos_toChaos4 hF) hpos
 
+/-- For unit fourth chaos with fourth cumulant at least `3 / 200000`, the absolute first
+moment falls strictly more than `8 · 10⁻¹⁰` below the Gaussian value. -/
+theorem real_fourth_chaos_l1_gap_of_cumulant_ge {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : IsRealFourthChaos F)
+    (hunit : (∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d)) = 1)
+    (hs : 3 / 200000 ≤ (∫ x, (eval x F) ^ 4 ∂(gaussianMeasure d)) - 3) :
+    8 / 10000000000 < √(2 / Real.pi) - ∫ x, |eval x F| ∂(gaussianMeasure d) := by
+  rw [← gaussE_pow_eq_integral F 2] at hunit
+  rw [← gaussE_pow_eq_integral F 4] at hs
+  rw [gaussianMeasure_eq_stdGaussian]
+  have h := chaos4_l1_lt_fourthBoundQ_of_s_ge (isRealFourthChaos_toChaos4 hF) hunit hs
+  linarith only [h, fourthBound_add_margin_lt_sqrt_two_div_pi]
+
 /-! ### Section 4: Public theorems on `wickQuartic T` -/
 
 private lemma pderiv_X_fin {d : ℕ} (i j : Fin d) :

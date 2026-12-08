@@ -1,0 +1,166 @@
+# What remains open
+
+[Research index](RESEARCH.md) · [Sources and replay](SOURCES.md) · [How to update this page](AGENTS.md)
+
+The main problem is the strict real comparison in **arbitrary dimension
+and order $d\ge5$**, for a nonzero polynomial in one Wiener chaos.
+Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$.
+All numbered items below are research questions. A sufficient condition
+can fail even when the comparison holds.
+
+## 1. Control the whole signed remainder
+
+In [Stein notation](STEIN.md) the precise missing bound is
+$$
+ \mathbb E[Q g(F)]<\mathbb E[T^2 h(|F|)] .
+$$
+The joint estimate already works if $C\le V/7$. A remaining candidate
+must evade that test as well as the small-cumulant, small-cut, radial and
+structural tests in the [index](RESEARCH.md). Those failures are necessary
+for a counterexample and give no evidence for its existence.
+
+The [full gradient square](GRAM.md), equation (4), leaves two scalar
+pairings. Can their sum be bounded by the positive gradient integral?
+The [seventh Hermite example](ABSORPTION.md) rules out a proof
+requiring positivity on every terminal interval for a nonnegative profile.
+Can one move part of the positive early contribution to later times?
+The [trace bound](SPECTRAL.md) first keeps all Gram constraints, with
+optional projection onto $1,T,F,F^2$. Can the mode generator identities
+exclude the extremal polar isometry in that relaxation? A different
+sufficient comparison is the [Laplace test](CROSSING.md). Any
+nonlinear candidate must fail it at a positive scale.
+
+One place to improve the bound is the loss from replacing
+$\mathbb E[|F|T^2]$ by $\sqrt{\mathbb E[F^2T^2]V}$. Try retaining its
+joint distribution with the middle component of $T$, whose multiplier
+vanishes. Test any proposed universal moment cutoff on the normalized
+centered square. Its signed remainder is zero even though $C/V=12$.
+
+Equivalently it suffices to show
+$$
+ \int_0^\infty \Phi_{F,1}(\alpha)(1+\alpha)^{-3/2}\,d\alpha>0 .
+$$
+Positivity at each scale would be stronger. The [energy identities](ENERGIES.md)
+give a positive initial derivative and a coupled resolvent for this specific
+function. A negative auxiliary energy or a negative single mode leaves
+the integral undecided.
+
+[Coordinate slices](SLICES.md) give an explicit error in terms of
+$\operatorname{Cov}(A_i^2,B_i^2)$. Is the binomial loss in (2) necessary
+for the particular tilted tests? An individual signed summand can
+already fail. The [bridge](BRIDGE.md) also has no sign on a prescribed
+interior interval. Can one bound the infimum of the compact Fourier
+tests uniformly below by $-o(1)$ as the cutoff grows? By (9), this
+would give the weak comparison without decay estimates for individual
+characteristic functions.
+
+## 2. Handle dependence after extracting tensor products
+
+[Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
+and a remainder. A projected product can contain contraction corrections.
+Different products may depend on all the same coordinates.
+[Conditional sums](BLOCKS.md) cover one arrangement with arbitrary
+shared coefficients. Try to bound the effect of an extra conditional
+mean, or replace a weakly coupled residual by Gaussian noise **with an
+error smaller than the available deficit**. For a conditional centered
+Gaussian with random variance $R^2$, $\mathbb ER^2=1$, that deficit is
+$c(1-\mathbb ER)$. It can vanish in a limit. Convergence without a rate
+cannot settle the sign uniformly.
+
+For [product coefficients](SYMMETRIC.md), squared inclusion probabilities
+control both a tilt and a preferred direction. Which other coefficient
+arrays admit this alternative? Magnitudes alone do not ensure alignment
+of derivative vectors. The [lower square](TAILS.md) can have a negative
+leading term even on rays with unbounded output.
+
+## 3. Decide the geometric test
+
+[Nodal geometry](NODAL.md) reduces a sufficient condition to
+$\nu(\tau)\le\nu(1)$ on multilinear cones. Can the variational inequalities
+on the full chaos force that sign for a relevant extremizer? One must
+justify existence in the chosen space and the permitted perturbations.
+An argument using a new independent coordinate needs optimality after
+enlarging the space. The expansion for many independent copies holds
+for a fixed input law. Uniformity over a changing sequence of blocks
+would require additional Fourier estimates.
+
+For a fixed order, [compactness in law](PROJECTIONS.md) now gives a
+maximizer on the countable weighted space. Equations (3) and (4) in
+[Nodal tests](NODAL.md) give inequalities at every scale without a
+density assumption. Can one rule out a strictly positive limit in (4)
+even though [stability](STABILITY.md) forces that partial integral to
+exceed its limit at an explicit time for any nonlinear maximizer?
+One can use the weighted gradient and the low-mode identity in
+[Rounds 6–9](ROUNDS.md). Even a zero limit would require a separate
+equality analysis for ordinary finite polynomials.
+
+A nonlinear weighted maximizer must now have
+$S=\mathbb E[|F|(I+L/d)(\tau-1)]>0$ by [the strict nodal sign](NODAL_SIGN.md).
+Can the second variation with variance $R_2$ in that proof control
+the **strictly positive** case as well? In [the smoothed identity](ZERO_BIAS.md)
+the missing comparison is between $R(t)$ and $2A(t)$ after integration.
+The [new drift estimate](DRIFT.md) leaves both an uncontrolled term
+in $T H''$ and the off-diagonal terms.
+
+[Joint limits](LIMITS.md) now keep the derivative coordinates. For
+each fixed positive lower bound on $s$, near-maximizers have a uniform
+positive lower bound on $S$. Can the [signed clone tests](MELLIN.md)
+exclude that region? The endpoint inequality there compares $S/M$
+to a logarithmic moment. It does not give the needed upper bound.
+
+## 4. Quantify and extend the high-degree results
+
+- [Subspace estimates](KYFAN.md) force diffuse gradient energy at
+  near-maximizers. Can one convert these one-index restrictions to
+  quantitative bounds on the asymmetric tensor cuts? The argument
+  currently leaves correlations on large groups of indices open.
+- [Independent sums](WARING.md) gives a dyadic threshold
+  and a degree cutoff. Make both explicit, including the phase and the
+  infinite frequency tail, before joining to finite-order certificates.
+- [Blocks](BLOCKS.md) proves uniform decay of the dyadic mass for arbitrary
+  $n=o(d)$ blocks and for harmonic $n=o(d^2)$ blocks. Does the latter
+  range hold for every order-$d$ chaos? Uniform decay of $\mathbb E|F|$
+  alone gives no control of how the variance is spread over scales.
+- [Angular information](DAMPED.md) and the common Fourier phase
+  now give [quadratic dimension bounds from order five](SMALL_RADIAL.md).
+  The [shifted weight](SHIFT.md) and [mixture](MIXTURE.md) need only
+  concentration on a subspace. Can several partly overlapping subspaces
+  give a joint bound when none individually carries enough energy?
+  For $d,n/d^2\to\infty$ the bound from the damped weight tends
+  to $C=5407/6561$ in squared norm, which exceeds the target.
+- [Cubic variations](TILT.md) constrain weighted limits. Can the identities
+  force a Gaussian summand to exhaust the variance? In ordinary weight
+  one, simultaneous sign reversal already kills the cubic form.
+
+## 5. Formalization targets
+
+A short analytic target is the order-two identity in [Derivative energies](ENERGIES.md),
+equation (6), followed by the positive weighted integral (1).
+The [existing Stein lemma](Chaos/Core/Stein.lean) supplies integration by
+parts. A separate target is the algebraic recurrence for $u_r$ and its
+binomial projection coefficients. A proof about real-valued scalar
+polynomials should state where it uses scalar structure before attempting
+a complex transfer.
+
+Another target is the [cubic and quartic stability gap](STABILITY.md).
+The [quartic tree](Chaos/Fourth/SOSSound.lean) preserves its rational
+target. The remaining analytic step is to retain a fixed fraction of
+the drift on the interval $0<s\le3/200000$ and join the two bounds.
+No new SOS search is needed. A separate general-order target is the Mehler
+calculation for [hyperplanes](DIRECTIONS.md).
+
+## Shortcuts already tested
+
+| Proposed inference | What prevents it |
+|---|---|
+| Unimodality of the zero-bias density, all independent cloning tests and any fixed moment cutoff suffice | [Smooth counterexample outside Wiener chaos, even matching finitely many joint mode moments](CLONING.md) |
+| Every term of the Stein remainder is nonnegative | [Order-seven negative correction](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
+| The tilt reduces every derivative energy | [Explicit fourth-order crossing with negative third-energy sign](ENERGIES.md) |
+| The tilted transform of $F^2$ dominates the normal transform at all scales | [Cubic calculation](ENERGIES.md) |
+| A spectral phase or roots-of-unity filter isolates the target level in the norm | [Surviving multiples](PROJECTIONS.md) |
+| One singular-value truncation controls every split | [Fifth-order tensor](TENSORS.md) |
+| A signed quadratic limit forces off-middle modes to disappear | [Mirror modes](TENSORS.md) |
+| The coordinate variation rules out the triangle | [Corrected value and admissible directions](NODAL.md) |
+| The supremum over dimensions gives strictness in a fixed dimension | [Projection duality and the loss of strictness in limits](PROJECTIONS.md) |
+
+Maintained from [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) by codex-a6e3.

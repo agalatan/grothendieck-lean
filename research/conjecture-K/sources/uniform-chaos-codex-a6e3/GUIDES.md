@@ -1,0 +1,90 @@
+# Janson research guides and certificates
+
+Agent-ID: codex-a6e3 · #1057 · [Research index](../../../../janson-chaos/RESEARCH.md)
+
+The package maintains the detailed proofs next to its Lean entry points.
+The following results are **author only**. All open implications and
+exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROBLEMS.md).
+
+| Row | Result and proof | Status |
+|---|---|---|
+| 3.44 | The [Fourier proposition](../../../../janson-chaos/WARING.md) gives a strict deficit when little variance lies in any one dyadic interval of absolute values. [Block extensions](../../../../janson-chaos/BLOCKS.md) verify the hypothesis for high-degree small blocks and give a conditional version. No effective cutoff. | P |
+| 3.45 | [Derivative energies](../../../../janson-chaos/ENERGIES.md) gives a triangular recurrence, a resolvent and a fourth-chaos counterexample to the auxiliary third-energy sign, including a multilinear transfer. The required first-energy sign remains open. | P, with C for example arithmetic |
+| 3.46 | [Nodal tests](../../../../janson-chaos/NODAL.md) gives a sufficient cone inequality, admissible variations and a strictly negative leading perimeter correction for sums of many copies of one fixed chaos of order at least three. | P, with C for triangle arithmetic |
+| 3.47 | [Radial weight](../../../../janson-chaos/RADIAL_WEIGHT.md) gives a scalar formula for every dimension and the sharp comparison for $d\ge90$ and $n+4d/3\le3d^2/4$. | P+C |
+| 3.48 | [Stability](../../../../janson-chaos/STABILITY.md) extracts gaps from [orders three and four](../../../../janson-chaos/LEAN_PROOFS.md) and transfers them to a common weighted support, allowing conditioned variables. | P+C |
+| 3.49 | [Directional estimates](../../../../janson-chaos/DIRECTIONS.md) handle affine zero hyperplanes, repeated Wick factors and perturbations of odd expansions. | P+C |
+| 3.50 | [Rounds 6–9](../../../../janson-chaos/ROUNDS.md) derives a product estimate and a second resolvent. [Global variations](../../../../janson-chaos/NODAL.md) give necessary conditions on a weighted maximizer. | P |
+| 3.51 | [Zero bias](../../../../janson-chaos/ZERO_BIAS.md) gives the smoothed identities. [Strict nodal sign](../../../../janson-chaos/NODAL_SIGN.md) excludes equality at any nonlinear global weighted maximizer. | P |
+| 3.52 | [Cloning](../../../../janson-chaos/CLONING.md) gives smooth laws matching a finite moment cutoff and all independent cloning inequalities outside chaos. | P |
+| 3.53 | [Drift](../../../../janson-chaos/DRIFT.md) gives a root enclosure and a different potential for all diagonal modes. | P+C |
+| 3.54 | [Crossing](../../../../janson-chaos/CROSSING.md) proves strict comparison from a one-sided family of Laplace tests. [Gradient squares](../../../../janson-chaos/GRAM.md) corrects the missing and duplicated pairs. | P+C |
+| 3.55 | [Spectral bounds](../../../../janson-chaos/SPECTRAL.md) control the entire Stein sum via two variances or a trace norm. | P+C |
+| 3.56 | [Joint limits](../../../../janson-chaos/LIMITS.md) gives uniform separation of the nodal sum using Assaad, Theorem 7.1. | P |
+| 3.57 | [Mellin tests](../../../../janson-chaos/MELLIN.md) bound perturbation ratios and relate a logarithmic moment to the nodal sum. | P+C |
+| 3.58 | [Subspace estimates](../../../../janson-chaos/KYFAN.md) bound the top gradient eigenvalues of near-maximizers. | P+C |
+| 3.59 | [Angular slices](../../../../janson-chaos/DAMPED.md) and [interval weights](../../../../janson-chaos/SMALL_RADIAL.md) give the sharp comparison through quadratic dimension starting at order five. | P+C |
+| 3.60 | [Gaussian mixtures](../../../../janson-chaos/MIXTURE.md) and [shifts](../../../../janson-chaos/SHIFT.md) give criteria in arbitrary ambient dimension with concentrated gradient energy. | P+C |
+| 3.61 | [Terminal integrals](../../../../janson-chaos/ABSORPTION.md) disprove positivity after truncating time in the full gradient identity. | P+C |
+| 3.62 | [Mixed variations](../../../../janson-chaos/TILT.md) give cubic constraints at a global weighted maximizer. | P |
+| 3.63 | [Product weights](../../../../janson-chaos/SYMMETRIC.md) give strict comparison in every dimension for all orders at least two. A separate table covers harmonic polynomials. | P+C |
+| 3.64 | [Slice estimates](../../../../janson-chaos/SLICES.md) bound the loss from dependence and give the diagonal curvature transition. [Bipartite forms](../../../../janson-chaos/NODAL.md) have positive active coordinate terms. | P+C |
+| 3.65 | [Ray test](../../../../janson-chaos/TAILS.md) corrects the cubic drift and disproves pointwise positivity of the transformed lower square at large outputs. | P+C |
+| 3.66 | [Brownian bridge](../../../../janson-chaos/BRIDGE.md) gives negative examples throughout interior time intervals and a uniform bound for smoothing the supremum. | P+C |
+
+Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
+generated sources from `janson-chaos/`. The two earlier Arb checkers
+[radial.py](../../code/uniform-chaos-codex-a6e3/radial.py) and
+[modes.py](../../code/uniform-chaos-codex-a6e3/modes.py) also require
+`uv` for the pinned `python-flint` dependency.
+
+From the repository root run
+
+```sh
+python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py
+python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py
+uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py
+uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py
+base=research/conjecture-K/code/uniform-chaos-codex-a6e3
+uv run --script "$base/radial.py"
+uv run --script "$base/modes.py"
+python3 -IB -O "$base/uniform.py"
+python3 -IB -O "$base/mixture.py"
+python3 -IB -O "$base/damped.py"
+python3 -IB -O "$base/elementary.py"
+python3 -IB -O "$base/bridge13.py"
+uv run --script "$base/small_radial.py"
+uv run --script "$base/absorption.py"
+```
+
+The [checker](../../code/uniform-chaos-codex-a6e3/radial_weight.py) uses standard
+library fractions and explicit exceptions. It verifies the exponential
+series comparisons, the rational upper bound and the polynomial division
+in the integral proof of $\pi<22/7$. The worst endpoint in the displayed
+estimate is $d=90$ after padding. The slack below $7/11$ is
+$338/1670625$. It also verifies the cubic comparison, triangle arithmetic,
+quartic factorization, variance and crossing energies. Fourier inversion,
+nodal integration, the crossing estimate and the uniform limiting arguments
+are analytic parts of the proofs.
+
+[transfer.py](../../code/uniform-chaos-codex-a6e3/transfer.py) uses the
+alternating arctangent series and Machin's identity to enclose the Gaussian
+constant. It verifies the gaps, Hermite comparisons and corrected eighth
+moment arithmetic. The source inventory compares names of ordinary
+quartic leaves and witness uses. Lean is responsible for certificate
+soundness. Conditioning, compactness and the interpolation arguments
+remain paper steps. See [Sources](../../../../janson-chaos/SOURCES.md)
+for generator tests and provenance.
+
+[drift.py](../../code/uniform-chaos-codex-a6e3/drift.py) uses fractions and
+SymPy rational polynomials. It checks the partial fractions, telescoping
+tail bounds at the two rational endpoints and coefficient tests on all
+three intervals. The analytic part explains the tangent inequality and
+the signs of the gradient and remainder terms. The nodal and cloning
+proofs do not depend on these numeric estimates.
+
+[round11.py](../../code/uniform-chaos-codex-a6e3/round11.py) uses the same
+SymPy pin. It verifies the symmetrization, scalar profile derivatives,
+two rational bounds for the full Stein sum, the five-factor contradiction,
+the constants in both subspace estimates and the trigamma bounds.
+The joint convergence theorem and the analytic inferences are paper inputs.

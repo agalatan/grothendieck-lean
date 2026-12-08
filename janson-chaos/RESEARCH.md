@@ -1,0 +1,190 @@
+# Janson’s absolute-moment problem
+
+**Open in general for real orders $d\ge5$.** For $X\sim N(0,I_n)$, let
+$V_d$ be the span of products of probabilists’ Hermite polynomials of total
+order $d$. For nonzero real $F\in V_d$ the target is
+$$
+ \mathbb E|F|\le c\|F\|_2,\qquad c=\sqrt{2/\pi},
+$$
+with strict inequality for $d\ge2$ in finite dimension. Linear forms give
+equality. At any fixed positive order, normalized sums of independent copies
+of a unit chaos approach a standard Gaussian by the central limit theorem.
+Their absolute moments converge by the uniform second-moment bound. Thus
+$c$ is the smallest possible dimension-independent constant if the conjecture
+holds. A strict pointwise inequality is compatible with supremum $c$.
+
+[Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
+[Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
+
+**New all-order family.** Let $a_1,\ldots,a_n$ be arbitrary real
+coordinate weights. The [elementary symmetric polynomial](SYMMETRIC.md)
+in $a_1X_1,\ldots,a_nX_n$ satisfies strict comparison for every
+$d\ge2$ when nonzero. Its squared ratio is below $12/19$ for $d\ge5$.
+This paper result allows signs attached to coordinates. General
+subset coefficients remain open.
+
+**Dimension ranges from the paper arguments.** For every $d\ge5$
+the strict comparison holds for $n\le6d^2/5$. For $d\ge13$ the range
+extends to $n\le3d^2/2$. See the [angular and radial certificate](SMALL_RADIAL.md)
+and [larger cutoffs](DAMPED.md). In arbitrary ambient dimension it also
+suffices, for example, that $d\ge75$ and some $d^2$ directions carry
+at least 90% of the gradient energy. See [the shifted weight](SHIFT.md).
+These results are author-only paper arguments with arithmetic checks.
+
+## Where to start
+
+| Question | Read |
+|---|---|
+| How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
+| Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
+| What if a hyperplane is a zero set? | [Directional tests and the one-dimensional maximum](DIRECTIONS.md) |
+| What survives Rounds 6–9? | [Coupled Wick products, the second resolvent and corrections](ROUNDS.md) |
+| How can one bound the whole signed sum in arbitrary order? | [Two variance estimates and a trace bound](SPECTRAL.md) |
+| How do weighted elementary symmetric polynomials behave? | [Two complementary estimates](SYMMETRIC.md) |
+| What do Gaussian coordinate slices prove? | [A covariance criterion and a reversed sign in every order](SLICES.md) |
+| Does the one-dimensional tail estimate extend? | [A squarefree obstruction along rays](TAILS.md) |
+| Can the bridge remove cancellation across times? | [Signed bridge modes and a compact Fourier test](BRIDGE.md) |
+| Which parts of Round 11 survive? | [Zero-bias crossings](CROSSING.md) and [the corrected gradient square](GRAM.md) |
+| Do derivative modes survive a maximizing limit? | [Joint convergence and uniform separation](LIMITS.md) |
+| What do correlated copies imply? | [Ratio inequalities and a lower bound for the nodal sum](MELLIN.md) |
+| How concentrated can the gradient matrix be? | [Subspace estimates for maximizers and individual polynomials](KYFAN.md) |
+| How does zero bias control the total nodal sum? | [Round 10 identities](ZERO_BIAS.md) and [strict sign at a weighted maximizer](NODAL_SIGN.md) |
+| Can cloning and truncated moments replace chaos structure? | [A smooth counterexample to this implication](CLONING.md) |
+| How far does diagonal drift positivity extend? | [Exact threshold and polynomial potentials](DRIFT.md) |
+| Which formulation is equivalent to the conjecture? | [Projection duality, heat flow and Gaussian noise](PROJECTIONS.md) |
+| Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
+| Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
+| What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
+| What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
+| What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
+| How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
+| What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
+
+## New results in these notes
+
+- [Angular projections](SMALL_RADIAL.md) price each radial index by
+  its exact lifted Hermite masses. A [damped weight](DAMPED.md) uses
+  moments to pay that price uniformly. The [shift](SHIFT.md) and
+  [Gaussian mixture](MIXTURE.md) give explicit gradient concentration
+  tests in arbitrary ambient dimension.
+- [Terminal integrals](ABSORPTION.md) can be negative even with every
+  mode and every term included. [Mixed variations](TILT.md) impose a
+  cubic identity on global weighted maximizers.
+
+- [Spectral bounds](SPECTRAL.md) control the entire mixed Stein sum,
+  including negative terms. The [gradient identity](GRAM.md) puts all
+  frequencies in a single nonnegative square with two signed pairings.
+  [Crossing](CROSSING.md) recovers strictness from a Laplace comparison.
+- [Joint limits](LIMITS.md) give a uniform positive lower bound for the
+  nodal sum near the supremum away from zero fourth cumulant at fixed order.
+  [Ratio tests](MELLIN.md) relate its size to a logarithmic moment.
+- [Subspace bounds](KYFAN.md) show that as the order grows any sequence
+  approaching the supremum puts vanishing gradient mass in every subspace
+  of dimension $o(d^2)$, even in a much larger ambient dimension.
+- [Zero bias](ZERO_BIAS.md) gives a smoothed nodal identity with no
+  density hypothesis. Any nonlinear global weighted maximizer must
+  satisfy [a strict sign for the total nodal sum](NODAL_SIGN.md),
+  even with countably many coordinates.
+- [Cloning](CLONING.md) shows that the scalar Stein identity, independent
+  copy tests and any fixed number of joint moments leave a gap outside
+  chaos. [Drift](DRIFT.md) gives a positive constant for every diagonal
+  mode in a one-sided estimate with a signed remainder.
+- [Stability](STABILITY.md) extracts quantitative gaps in orders three
+  and four and transfers them to a common weighted support condition
+  in **any** order. [Directional tests](DIRECTIONS.md) cover affine
+  hyperplane zeros and small perturbations of reflection-odd chaos.
+- [Nodal tests](NODAL.md) gives a necessary inequality for the sum of
+  all Stein modes at every Gaussian smoothing scale at a weighted
+  maximizer. [Rounds 6–9](ROUNDS.md) derives a second integral identity
+  and identifies the remaining sign problem.
+- [Independent sums](WARING.md) gives a strict deficit for independent
+  centered variables whose variance is spread over many multiplicative
+  scales. It covers both parities of sufficiently high order, including
+  disjoint products of Hermites.
+- [Blocks](BLOCKS.md) treats arbitrary chaos polynomials in small private
+  blocks, harmonic blocks and shared random coefficients. The dimension
+  and degree restrictions apply to each private block. The joint dimension
+  is unbounded. The constants for sums are qualitative.
+- [A logistic radial weight](RADIAL_WEIGHT.md) improves the explicit
+  quadratic dimension range. [Derivative energies](ENERGIES.md) gives an
+  exact counterexample to a proposed auxiliary sign. [Nodal tests](NODAL.md)
+  separates two variation spaces and proves the leading term for many
+  copies of a fixed block.
+
+These are paper arguments awaiting independent review. The [open
+problems](OPEN_PROBLEMS.md) list what is missing in the unrestricted case.
+
+## What has a Lean proof in this package
+
+Here $n$ counts real Gaussian coordinates. Some fixed-degree files call the
+dimension `d`. Write $s=\mathbb E F^4/\|F\|_2^4-3$. The
+[package root](JansonChaos.lean) and [axiom declarations](Axioms.lean)
+give entry points. These are source-level statements on this branch.
+
+| Scope | Result | Declaration or module |
+|---|---|---|
+| Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L306-L317) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
+| Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
+| Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |
+| $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison. Includes $n\le2d$ for $d\ge112$ | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
+| Harmonic, $8(n+d)\le7d^2$ | Strict real comparison | [Radial](Chaos/Core/Radial.lean) `l1_lt_of_harmonic_dimension` |
+| Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test or the harmonic integer test on both components | [AnyOrder](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and `pair_l1_lt_of_harmonic` |
+| Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
+| Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
+
+The general real radial test is
+$$
+ (\pi-2)\left(\sqrt{2n}+\sqrt{2n+2d(n+d)}\right)^2<8d^2 .
+$$
+The integer test uses truncated natural subtraction in Lean. In real arithmetic
+keep $5d-2n\ge0$ before squaring. For the complex comparison, phase averaging
+uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core/ComplexTransfer.lean).
+
+## What has a paper argument
+
+Unless indicated, the following are **author-only** results. Proof links include
+the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
+tracks the detailed results in rows 3.8 and 3.33–3.66.
+
+| Scope or condition | Conclusion | Evidence |
+|---|---|---|
+| $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
+| Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
+| Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
+| Real harmonic chaos, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
+| Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |
+| Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
+| $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
+| $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |
+| $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
+| $d\ge2$, joint cumulant $C\le V/7$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, signed sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) |
+| $d\ge5$, $0<s\le\max(36/484^d,1/(1296\cdot395^d))$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md). Also $s\le11/395^d$ for $5\le d\le52$ | [P+C, weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) |
+| $d\ge2$, largest asymmetric flattening norm $\omega\le1/(600\cdot34^d)$ | Strict sharp comparison. For odd $d\ge3$, $1/(147\cdot34^d)$ suffices | [P+C, asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) |
+| $d\ge90$, $n+4d/3\le3d^2/4$ | Strict sharp comparison even for Euclidean norms | [P+C, logistic weight](RADIAL_WEIGHT.md) |
+| $d\to\infty$, $n=o(d^2)$ | Norm ratio tends uniformly to zero, including vector values | [P, radial recurrence](BLOCKS.md) |
+| Independent Hermite sums and disjoint Hermite products, all degrees sufficiently large | Strict, with a lower bound on the deficit | [P, Fourier proof](WARING.md) |
+| Conditionally centered independent blocks passing the dyadic mass test | Strict, including shared coefficient tensors | [P, conditional theorem](BLOCKS.md) |
+| Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
+| $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
+| $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |
+| One normalized Wick product, including balanced cuts | Explicit comparison using cross contractions | [P, product estimate](ROUNDS.md) |
+| All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
+| Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |
+| Growing order, more than $1-2/\pi$ of gradient energy in $o(d^2)$ directions with fixed positive slack | Eventual strict sharp comparison | [P+C, subspace test](KYFAN.md) |
+| Every nonlinear global maximizer on the positive-weight space | Strictly positive $\mathbb E[\lvert F\rvert Q]$ with $Q=(I+L/d)(\tau-1)$ | [P, strict sign](NODAL_SIGN.md) |
+| Every diagonal mode $0<2a/d<2$ | Drift at least $1/2000$ after changing potentials, with a signed remainder | [P+C, diagonal estimate](DRIFT.md) |
+| Products, perturbations and slowly varying gradient energy | Further sufficient tests, including non-Gaussian limits | [P+C, products](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) and [P, gradient](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md) |
+
+## Evidence labels
+
+- **Lean** means a formal proof in the linked source. Package CI and the axiom
+  report check different things. See the [workflow](../.github/workflows/janson-chaos.yml).
+- **P** means a paper derivation. **C** means a reproducible rational or interval
+  computation for a stated subclaim. **P+C** uses both. “Author only” leaves
+  independent checking outstanding. A checker alone does not verify its analytic use.
+- **N** denotes numerical evidence. **R** denotes a reported claim awaiting
+  verification. **Open** records a missing implication. **False** requires a
+  counterexample to the specific claim, which may be stronger than the target.
+
+Initial synthesis by codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+Keep this index current as described in [AGENTS.md](AGENTS.md).

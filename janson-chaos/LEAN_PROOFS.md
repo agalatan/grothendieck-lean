@@ -1,0 +1,433 @@
+# How the cubic and quartic Lean proofs work
+
+[Research index](RESEARCH.md) · [Quantitative consequences](STABILITY.md) ·
+[General Stein identity](STEIN.md) · [New source audit](ROUNDS.md)
+
+This walkthrough follows the source files in this checkout, including
+the strengthened quartic certificate on [#1058](https://github.com/agalatan/grothendieck-lean/pull/1058).
+For unambiguous reading start with each `Statement.lean` and
+`MainResult.lean`, then jump to the two short assembly proofs.
+Both use the same normalized fourth cumulant $s=\mathbb EF^4-3$ for
+$\mathbb EF^2=1$. The Lean parameter `d` here usually counts coordinates.
+
+| Order | Assembly | Analytic estimate proves strictness | SOS certificates | Cut used in the assembly |
+|---|---|---|---|---|
+| 3 | [SharpChaos3](Chaos/Third/SharpChaos3.lean#L29-L51) | $0<s\le1/1730$ | $1/2000\le s\le90$ | $1/2000$ |
+| 4 | [SharpChaos4](Chaos/Fourth/SharpChaos4.lean#L35-L60) | $0<s\le1/66500$ | $3/200000\le s\le636$ | $1/66500$ |
+
+**Why the two ranges matter.** If $Y_i$ are independent copies of a unit
+order-$q$ polynomial with cumulant $s_0>0$, then
+$s(\sum b_iY_i)=s_0\sum b_i^4$ when $\sum b_i^2=1$. In $m$ blocks the
+continuous path from equal coefficients to a single nonzero coefficient
+reaches every value from $s_0/m$ to $s_0$. With
+$Y_i=\mathrm{He}_q(X_i)/\sqrt{q!}$, the Hermite product formula gives
+$s_0=\sum_{k=0}^q\binom qk^2\binom{2k}k-3$, hence 90 and 636.
+Every positive value in the displayed ranges occurs. A fixed rational
+target below $c=\sqrt{2/\pi}$ cannot work down to zero, since equal sums
+tend in law and absolute first moment to a standard Gaussian.
+
+The PDF's first page makes a stronger assertion about all possible SOS
+proofs. The precise obstruction applies to an ansatz that leaves
+$|x|-c\le xg(x)-g'(x)$ at the Gaussian endpoint. Integrating forces equality
+almost everywhere for a continuous piecewise polynomial $g$ of polynomial
+growth. On any open positive piece one would need $xg-g'=x-c$.
+Comparing leading degrees forces a constant $g$, which cannot supply the
+constant term $-c$. This does not exclude other proofs that factor out
+$s$ or use an exact nonpolynomial term. Compactness of a parameter box
+alone does not supply a strict bound or a certificate.
+
+## Shared calculus
+
+In [Core/Gaussian](Chaos/Core/Gaussian.lean#L163-L174), the generator has
+product rule $L(AB)=A LB+B LA+2\Gamma(A,B)$, with
+$\Gamma(A,B)=\nabla A\cdot\nabla B$. The two general lemmas
+[`chaos_stein_F`](Chaos/Core/Stein.lean#L265-L273) and
+[`stein_ouL`](Chaos/Core/Stein.lean#L323-L331) imply, for $LF=-qF$,
+$LA=-aA$, $LB=-bB$ and a smooth test $H$ with polynomially controlled
+first two derivatives,
+$$
+ \mathbb E\big[(-\Gamma(F,F)H''(F)+qFH'(F)-(a+b)H(F))AB
+                 +2H(F)\Gamma(A,B)\big]=0 .
+$$
+Apply the first lemma with $g=H'$ and $W=AB$, the second with $g=H$
+and the same $W$, and subtract. This explains the plus sign in
+[`chaos4_smooth_br89`](Chaos/Fourth/SOSSound.lean#L860-L892) and the
+[actual spline derivative](Chaos/Fourth/SOSSound.lean#L1397-L1411)
+$H_9'=G_8$. Here $a,b$ are eigenvalues of $-L$. In [Stein](STEIN.md)
+a mode with index $m$ has eigenvalue $2m$.
+
+The following sections trace both arguments. All source claims marked
+Lean refer to checked declarations in the package. Quantitative deductions
+using more information than their public conclusions are labeled separately.
+
+## Order three, from two gradient modes to a strict bound
+
+**Lean.** In [`IsRealThirdChaos`](Chaos/Third/Statement.lean#L37-L57),
+the Lean variable `d` is the ambient dimension. Write $n$ for it here.
+The assumptions are total degree at most three and
+$LF=-3F$ for $L=\Delta-x\cdot\nabla$. The public
+[`real_third_chaos_l1_lt_sqrt_two_div_pi`](Chaos/Third/MainResult.lean#L138-L157)
+gives $\mathbb E|F|<c\|F\|_2$ for $\mathbb EF^2>0$, where
+$c=\sqrt{2/\pi}$. The adjacent weak version includes zero.
+[`chaos3_l1_lt_sqrt_two_div_pi_unit`](Chaos/Third/SharpChaos3.lean#L29-L51)
+is the short assembly proof. Normalize $\mathbb EF^2=1$ and put
+$s=\mathbb EF^4-3$. It uses the analytic estimate for $s\le1/2000$
+and the sum-of-squares (SOS) estimate above that cut. The two certified
+ranges overlap. The [circular transfer](Chaos/Third/SharpChaos3.lean#L55-L78)
+applies this real theorem to rotations of a pair $(a,b)$ with
+$\mathbb Ea^2=\mathbb Eb^2=1/2$. This supplies the strict
+[$H_{2,1}$ comparison](Chaos/Third/MainResult.lean#L371-L383) with
+constant $\sqrt\pi/2$.
+
+### The two scalars shared by both branches
+
+Use [`cubicKernel`](Chaos/Third/GaussianCore.lean#L392-L400)
+$f=D^3F/6$, so $F=I_3(f)$ and $6\|f\|^2=1$. In the convention
+$F=I_3(T)/\sqrt{3!}$ this means $T=\sqrt6 f$. Define
+$$
+ M_{ij}=6\sum_{a,b}f_{abi}f_{abj},\qquad
+ m=\operatorname{tr}M^2,\qquad
+ u=36\|\operatorname{Sym}(f\otimes_1f)\|^2 .
+$$
+These are [`gramM`, `invM` and `invU`](Chaos/Third/Moments.lean#L80-L125),
+using [`kerG`, `kerC` and `kerS`](Chaos/Third/GaussianCore.lean#L474-L482).
+Since $M$ is positive semidefinite with trace one and symmetrization
+contracts the norm, $0<m\le1$ and $0\le u\le m$.
+[`Chaos3.wick4_inv`](Chaos/Third/Moments.lean#L537-L542) and
+[`Chaos3.fourth_cumulant_mem`](Chaos/Third/SOSSlabs.lean#L58-L89) give
+$$
+ s=36m+54u\in(0,90].
+$$
+
+Write $\tau=|\nabla F|^2/3$ and $\eta=\|D^2F\|_{\rm HS}^2/6$.
+In order three [`Chaos3.etaP_eq_quad`](Chaos/Third/Moments.lean#L149-L153)
+gives $\eta=x^\top Mx$. The identities
+[$L\tau=4(\eta-\tau)$](Chaos/Third/Moments.lean#L233-L238) and
+[$L\eta=-2(\eta-1)$](Chaos/Third/Moments.lean#L268-L286)
+split the centered gradient square into just two eigenfunctions,
+$$
+ U=3(\tau-1)=U_2+U_4,\qquad
+ U_2=6(\eta-1),\qquad U_4=3\tau-6\eta+3.
+$$
+See [`u2P`, `u4P`, `uTotP`](Chaos/Third/WickProd.lean#L770-L798).
+Their [squared norms](Chaos/Third/WickProd.lean#L989-L1029) are
+$\alpha^2=72m$ and $\beta^2=54u$. Thus
+$s=\alpha^2/2+\beta^2$ and $y=\beta/\alpha\le\sqrt3/2$.
+This reduces the analytic error estimate to a single ratio.
+
+### Small cumulant by two Stein steps
+
+For $LW=-kW$, [`chaos3_two_step_stein`](Chaos/Third/NearGauss.lean#L126-L135)
+combines two Gaussian integrations by parts to give
+$$
+ \mathbb E\big[(g''(F)-Fg'(F)+(k/3)g(F))W\big]
+ =-\tfrac13\mathbb E[g''(F)UW].
+$$
+The proof assumes polynomial growth of the test function and its first
+two derivatives. The [regularized absolute-moment formula](Chaos/Third/NearGauss.lean#L177-L185)
+uses $\epsilon=1/(N+262144)$ and a Mehler integral cut off at
+$z=\epsilon,1-\epsilon$. With $\theta=z^6$, remove $1-\theta H_2/2+
+\theta^2 H_4/8$ from the
+[Mehler kernel](Chaos/Third/NearGauss1D.lean#L502-L517)
+$(1-\theta)^{-1/2}\exp(-\theta x^2/(2(1-\theta)))$, where
+$H_j$ denotes the probabilists' Hermite polynomial.
+The two extracted terms use
+[$\mathbb E[H_2(F)U]=s$](Chaos/Third/NearGauss.lean#L239-L242) and
+[$\mathbb E[H_4(F)U]=3\kappa_6/5$](Chaos/Third/NearGauss.lean#L288-L292),
+where $\kappa_6=\mathbb EF^6-15\mathbb EF^4+30$ since cubics are odd.
+
+[`step1_psi_decomp`](Chaos/Third/NearGauss.lean#L528-L535) uses $W=U_k$
+for $k=2,4$. Decompose the resulting $UU_k$ into
+$W_{k\ell}=\Pi_\ell(UU_k)$ for $\ell=0,2,4,6,8$ using
+[`Chaos3.u_mul_eq_sum_prodProj`](Chaos/Third/WickProd.lean#L1031-L1055).
+[`step2_chi_decomp`](Chaos/Third/NearGauss.lean#L777-L785) then leaves
+terms of the form $-\mathbb E[J_{k\ell}(F)U W_{k\ell}]/27$ and boundary
+errors. Of the ten indexed terms some vanish. Centering $J_{k\ell}$
+only leaves a constant contribution when $\ell=2,4$ by orthogonality.
+The [`kernelJ_envelope` bound](Chaos/Third/NearGauss1D.lean#L4218-L4236)
+is affine in $|F|$ plus $20000\sqrt\epsilon(1+F^2)$.
+[Projection bounds](Chaos/Third/WickProd.lean#L1078-L1087) and the
+[fourth-moment factors 15 and 639](Chaos/Third/WickProd.lean#L1191-L1215)
+control these products. The [integer polynomial check](Chaos/Third/NearGaussCheck.lean#L281-L333)
+covers $0\le y\le8661/10000$ and bounds the combined remainder by
+$(29/25)s^{3/2}$ after the boundary errors vanish.
+
+The resulting [`chaos3_l1_sub_cGauss_le_nearGauss`](Chaos/Third/NearGauss.lean#L1704-L1713)
+holds for $s\le1/100$ and reads
+$$
+ \mathbb E|F|-c\le -cs/24+c\kappa_6/240+(29/25)s^{3/2}.
+$$
+The [Wick graph recursion](Chaos/Third/WickGraph.lean#L447-L456)
+evaluates [moments through order six](Chaos/Third/WickGraphData.lean#L349-L420).
+[`Chaos3.wick6`](Chaos/Third/WickSix.lean#L591-L607) and
+[`Chaos3.wick6_le_67`](Chaos/Third/Moments.lean#L781-L823) yield
+$\kappa_6\le67s^{3/2}$. Consequently the right side is strictly
+negative for [$s\le1/1730$](Chaos/Third/NearGauss.lean#L2117-L2128).
+The stronger [slope theorem](Chaos/Third/MainResult.lean#L168-L183)
+gives $\mathbb E|F|\le c(1-s/48)$ for $s\le1/6920$.
+
+### Remaining cumulants by SOS slabs
+
+[`chaos3SOSRow_sound`](Chaos/Third/SOSSound.lean#L2062-L2069)
+turns a successful [`checkChaos3SOSRow`](Chaos/Third/SOSCheck.lean#L387-L450)
+into a strict bound on the row's entire closed $s$-interval.
+There are two distinct inequalities to certify.
+
+1. **Pointwise in the Gaussian input.** Majorize $|F|$ by
+   [`rowBasePoly`](Chaos/Third/SOSSound.lean#L831-L842) plus seven
+   [zero-mean Stein brackets](Chaos/Third/Stein.lean#L130-L156).
+   The base uses $1,F^2,F^4,F^6$, centered $\tau,\eta$ terms,
+   gradient inner products and $\nu^2$ with
+   $\nu=\langle\nabla F,\nabla\eta\rangle/2$.
+   The [four odd tests](Chaos/Third/SOSSound.lean#L2220-L2245)
+   have multipliers $1,\tau-1,\eta-1,(\eta-1)^2$. The three even tests
+   use $\tau,\eta-1,(\eta-1)^2/2$. Piecewise polynomial functions
+   of $|F|$ satisfy [spline matching conditions](Chaos/Third/SOSSound.lean#L424-L430).
+   The checker uses polynomial positivity and leading minors on
+   [each bounded segment](Chaos/Third/SOSCheck.lean#L248-L281) and
+   [the final unbounded ray](Chaos/Third/SOSCheck.lean#L283-L320).
+   [Integration](Chaos/Third/SOSSound.lean#L2344-L2390) leaves just
+   $\mathbb E[\mathrm{rowBasePoly}]$.
+2. **Uniformly in the tensor invariants.** Use
+   [$x=\sqrt{u/m}$ and $m=s/(36+54x^2)$](Chaos/Third/SOSSound.lean#L2391-L2407).
+   Write $\operatorname{tr}M^3=(1-\theta)m^2+\theta m^{3/2}$ with
+   [$0\le\theta\le1$](Chaos/Third/SOSSound.lean#L2420-L2452).
+   Here the [signed sixth-moment bound](Chaos/Third/Moments.lean#L781-L792)
+   retains $-4320\operatorname{tr}M^3$. Tangent and secant bounds make
+   the final comparison affine separately in the slab interpolation
+   parameter and $\theta$. [Four corner tests](Chaos/Third/SOSSound.lean#L2589-L2611)
+   suffice, each checking [polynomial positivity over an interval of
+   $x$](Chaos/Third/SOSCheck.lean#L367-L382).
+
+The [collar rows 00–05](Chaos/Third/SOSSlabs.lean#L202-L239) cover
+$[1/2000,1/20]$ and the [bulk rows 06–22](Chaos/Third/SOSSlabs.lean#L110-L200)
+cover $[1/20,90]$. Together they give
+$\mathbb E|F|<1595769/2000000<c$ by
+[`chaos3_l1_lt_sqrt_two_div_pi_of_s_ge`](Chaos/Third/SOSSlabs.lean#L241-L246).
+[Row 23](Chaos/Third/SOSSlabs.lean#L248-L258) serves the weaker
+$399/500$ theorem. The [row checks](Chaos/Third/Rows/Row00.lean#L408-L409)
+and [analytic checker](Chaos/Third/NearGaussCheck.lean#L324-L333) use
+`decide +kernel`.
+
+### What changes in order $q$
+
+**Paper observation.** The Stein identity scales with $3$ replaced by $q$ and
+$U=|\nabla F|^2-q$ for unit $F$. The identity
+$L(F^2)=-2qF^2+2|\nabla F|^2$ gives
+$U_k=(q-k/2)\Pi_k(F^2)$ for $k=2,4,\dots,2q-2$.
+Integration by parts gives $s=(3/q)\mathbb E[F^2U]$, hence
+$$
+ s=\frac3q\sum_k\frac{\|U_k\|_2^2}{q-k/2}.
+$$
+This explains both the cubic norm formula and the extra ratios at
+higher orders. The [`wickSum_mul_symm` lemma](Chaos/Third/WickProd.lean#L575-L586)
+already takes arbitrary orders. A new proof still needs simultaneous
+control of the larger family $\Pi_\ell(U_jU_k)$, new moment bounds and
+a replacement for the cubic slab reduction. For even orders,
+$\mathbb E F^6-15\mathbb E F^4+30=\kappa_6+10(\mathbb E F^3)^2$.
+Dropping the skewness term would change the analytic estimate.
+
+## Fourth chaos in every finite dimension
+
+<!-- Agent-ID: codex-a6e3 -->
+
+The public [`IsRealFourthChaos` definition](Chaos/Fourth/Statement.lean#L41-L52)
+requires total degree at most four and $LF=-4F$ for
+$L=\Delta-x\cdot\nabla$. The variable `d` in these files is the ambient
+dimension, denoted $n$ here. The private
+[`isRealFourthChaos_toChaos4`](Chaos/Fourth/MainResult.lean#L134-L147)
+turns the degree bound into the constant fourth derivatives required by
+[`Chaos4`](Chaos/Fourth/GaussianCore.lean#L58-L83).
+The public results
+[`real_fourth_chaos_l1_le_sqrt_two_div_pi` and `real_fourth_chaos_l1_lt_sqrt_two_div_pi`](Chaos/Fourth/MainResult.lean#L284-L304)
+give $\mathbb E|F|\le c\|F\|_2$ with $c=\sqrt{2/\pi}$, strictly if
+$\mathbb EF^2>0$. There is also a direct
+[Wick tensor formulation](Chaos/Fourth/MainResult.lean#L441-L466).
+
+Start with [`chaos4_l1_lt_sqrt_two_div_pi_of_unit`](Chaos/Fourth/SharpChaos4.lean#L35-L60).
+Its entire case split is on $s=\mathbb EF^4-3$ after $\mathbb EF^2=1$.
+One argument covers $s\le1/66500$. The other covers
+$3/200000\le s\le636$. They overlap since $3\cdot66500<200000$.
+[`chaos4_l1_lt_sqrt_two_div_pi_sharp` and `chaos4_l1_le_sqrt_two_div_pi_sharp`](Chaos/Fourth/SharpChaos4.lean#L62-L103)
+rescale by $\|F\|_2$ and treat zero variance by almost-everywhere vanishing.
+
+### The coordinates shared by both arguments
+
+Write $\tau_r=\|D^r F\|_{\rm HS}^2/(4\cdot3\cdots(4-r+1))$ for
+$r=1,2,3$, using [`tau1`, `tau2`, `tau3`](Chaos/Fourth/GaussianCore.lean#L128-L144).
+The polynomials $J_2,J_{4c},J_6,R_8$ have the indicated chaos orders
+by [`Chaos4.ouL_J2` through `Chaos4.ouL_R8`](Chaos/Fourth/GaussianCore.lean#L321-L351).
+The factors in [`sq_decomp` and `tau1_decomp`](Chaos/Fourth/Moments.lean#L46-L61)
+matter when comparing formulas with orthogonal projections.
+$$
+ F^2=1+4J_2+6J_{4c}+4J_6+R_8,\qquad
+ \tau_1-1=3J_2+3J_{4c}+J_6.
+$$
+Thus $a_i=\|\Pi_{2i}F^2\|_2^2$ are $16\mathbb EJ_2^2$,
+$36\mathbb EJ_{4c}^2$, $16\mathbb EJ_6^2$ respectively.
+Gaussian integration by parts gives $\mathbb EF^4=3\mathbb E[F^2\tau_1]$.
+Orthogonality yields
+$$
+ s=\tfrac94 a_1+\tfrac32 a_2+\tfrac34 a_3,\qquad
+ 0\le a_1\le32,\quad 0\le a_2\le216,\quad 0\le a_3\le10a_1 .
+$$
+See [`Chaos4.fourth_cumulant_decomp`](Chaos/Fourth/Moments.lean#L121-L162)
+and [`sParam_eq`, `a_polytope_bounds`](Chaos/Fourth/Moments.lean#L998-L1074).
+These imply the upper endpoint $636$. The [dimensional lower bound](Chaos/Fourth/MainResult.lean#L178-L197)
+is $72/n$ when $n>0$. Wick contractions further give
+[$3a_3\le3a_1+4a_2$](Chaos/Fourth/WickProd.lean#L634-L642),
+[$a_1+2a_2-a_3\le144$ and $(\mathbb EF^3)^2\le a_2$](Chaos/Fourth/WickProd.lean#L702-L717).
+
+### Small cumulant — a signed term and a controlled remainder
+
+The Stein calculation uses
+[$U=$ `uTot4P`](Chaos/Fourth/WickProd.lean#L1596-L1616),
+which equals $4(\tau_1-1)=12J_2+12J_{4c}+4J_6$ at unit variance.
+For $LW=-mW$ and suitably controlled $g,g',g''$,
+[`chaos4_two_step_stein`](Chaos/Fourth/NearGauss.lean#L230-L240) gives
+$$
+ \mathbb E[(g''(F)-Fg'(F)+(m/4)g(F))W]
+ =-\tfrac14\mathbb E[g''(F)UW].
+$$
+The [Mehler kernel and its remainder](Chaos/Fourth/NearGauss1D.lean#L647-L675)
+isolate Hermite orders zero, two and four. The proof applies the identity
+to the modes $U_k=\Pi_k U$, then to
+$W_{k\ell}=\Pi_\ell(UU_k)$. There are $3\cdot7=21$ pairs with
+$k\in\{2,4,6\}$ and $\ell\in\{0,2,\ldots,12\}$.
+[`Chaos4.uMode4P_mul_eq_sum_prodProj4`](Chaos/Fourth/WickProd.lean#L1732-L1742)
+expands the products. [`kernelJ4_envelope`](Chaos/Fourth/NearGauss1D.lean#L5274-L5298)
+bounds the centered kernels and
+[`single_mode_kernelJ4_bound`](Chaos/Fourth/NearGauss.lean#L1480-L1508)
+controls their contributions. The [regularized limit](Chaos/Fourth/NearGauss.lean#L282-L289)
+recovers the absolute moment.
+
+With $\mu_3=\mathbb EF^3$ and $\kappa_6=\mathbb EF^6-15-15s-10\mu_3^2$,
+[`chaos4_l1_sub_cGauss_le_two_step`](Chaos/Fourth/NearGauss.lean#L1994-L2017)
+proves
+$$
+ \mathbb E|F|-c\le -c(s-\mu_3^2)/24+c\kappa_6/240+R ,
+$$
+where $R$ is an explicit cubic bound in upper estimates for the mode norms
+and $\|U\|_2$. The first term is at most $-cs/72$.
+The proof keeps the sharper dependence on $a_2$ and uses the connected
+diagram estimate [`Chaos4.sixth_cumulant_le_sym`](Chaos/Fourth/WickSixSym.lean#L2844-L2869).
+In [`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`](Chaos/Fourth/NearGauss.lean#L2589-L2674)
+it sets $W_c^2=3a_2/(2s)$, $T_c=\sqrt{1-W_c^2}$,
+$u=W_c/(1+T_c)$ and $q=a_3/(3a_1+a_3)\le10/13$.
+The [25 intervals in $q$](Chaos/Fourth/NearGaussCheck.lean#L1311-L1321)
+use [integer Bernstein tests in $u$](Chaos/Fourth/NearGaussCheck.lean#L1371-L1416)
+to compare the order-$s^{3/2}$ upper bound with the order-$s$ negative term.
+[`checkNearGauss4QSlabs_ok` and `checkChaos4NearGauss_ok`](Chaos/Fourth/NearGaussCheck.lean#L2419-L2451)
+assemble the kernel-checked tests. The
+[last comparison](Chaos/Fourth/NearGauss.lean#L3028-L3098) uses
+$(2578/10)\sqrt s<1$. This retains a strict gain even as $s$ tends to zero.
+
+### Remaining cumulants — what a certificate proves
+
+For a fixed parameter box in $(s,a_1,a_2,a_3)$, write $P$ for
+[`fourthBasePoly`](Chaos/Fourth/SOSSound.lean#L2368-L2417) and $B$ for
+[`fourthTotalBrackets`](Chaos/Fourth/SOSSound.lean#L2464-L2493).
+The proof of [`fourthSOSCell_sound`](Chaos/Fourth/SOSSound.lean#L5745-L5786)
+is the following chain.
+$$
+ |F|\le P+B,\qquad \mathbb EB=0,\qquad
+ \mathbb EP<79788456/10^8<\sqrt{2/\pi}.
+$$
+
+* The brackets are integration-by-parts identities with smooth spline
+  multipliers. The simplest is $4FG(F)-4\tau_1G'(F)$. Three more use the
+  individual $J$ modes and six use their quadratic products.
+  [`fourthBrackets_int_zero`](Chaos/Fourth/SOSSound.lean#L2846-L2896)
+  proves integrability and zero expectation.
+* [`pointwise_majorant_le`](Chaos/Fourth/SOSSound.lean#L4598-L4623)
+  covers every interval between knots and both infinite rays in the value
+  of $F$. The [evaluation vectors](Chaos/Fourth/SOSSound.lean#L2291-L2327)
+  have four linear entries including $1$, six quadratic entries and a
+  separate four-entry gradient vector per coordinate. A constant
+  $12\times12$ Bareiss test supports a Schur bound for the ten-entry
+  quadratic form. The checker verifies polynomial $4\times4$ matrices by
+  Sylvester minors and Bernstein subdivision. See
+  [`checkFourthSOSCell` and its component checks](Chaos/Fourth/SOSCheck.lean#L1064-L1099)
+  and [`evalBlock10_nonneg_of_schur`](Chaos/Fourth/SOSSound.lean#L2067-L2095).
+* [`gaussE_fourthBasePoly_lt`](Chaos/Fourth/SOSSound.lean#L5416-L5429)
+  uses moment bounds and rational Farkas multipliers. The
+  [eleven linear inequalities](Chaos/Fourth/SOSSound.lean#L4626-L4678)
+  comprise six coordinate bounds, three contraction inequalities and two
+  bounds on the linear expression for $s$. One sharper moment input is
+  [`Chaos4.J4c_pow4_le_poly`](Chaos/Fourth/WickJ4c.lean#L282-L297).
+  [`fourthBound_add_margin_lt_sqrt_two_div_pi`](Chaos/Fourth/SOSSound.lean#L57-L73)
+  leaves a strict margin of $8\cdot10^{-10}$.
+
+The [master tree and its two proofs](Chaos/Fourth/SOSSlabs.lean#L1193-L1254)
+separate coverage, `fourthMasterTree_box_ok`, from validity of all
+nonempty leaves, `fourthMasterTree_allBoxes_certified`. The 22 primary
+$s$ intervals subdivide into 328 ordinary leaves stored across 73 source files.
+For example, the first file checks [segment ranges by kernel reduction](Chaos/Fourth/Slabs/Slab00.lean#L1846-L1859)
+and assembles [`box_00_00_valid`](Chaos/Fourth/Slabs/Slab00.lean#L2039-L2049).
+[`fourthSOSSlab_lt_bound`](Chaos/Fourth/SOSSound.lean#L5844-L5856)
+places every admissible triple inside $[0,32]\times[0,216]\times[0,320]$
+and applies [`fourthSOSTree_sound`](Chaos/Fourth/SOSSound.lean#L5788-L5842).
+This proves the [rational bound](Chaos/Fourth/SharpChaos4.lean#L35-L50)
+throughout the SOS range. At unit variance the public theorem
+[`real_fourth_chaos_l1_gap_of_cumulant_ge`](Chaos/Fourth/MainResult.lean#L306-L317)
+subtracts the resulting absolute moment from the Gaussian constant.
+The [original slab theorem](Chaos/Fourth/SOSSound.lean#L5858-L5867)
+retains its Gaussian conclusion.
+
+### What changes in degree $p$
+
+The same product rule gives
+$\Pi_{2i}(\|\nabla F\|^2/p)=(1-i/p)\Pi_{2i}(F^2)$
+for unit chaos of order $p$. There are $p-1$ possible nonconstant gradient modes,
+and the two-step method would index $(p-1)(2p-1)$ pairs before eliminating
+zeros. The scalar projection and normalization arguments still apply.
+The contraction inequalities, sixth-cumulant estimates, kernel bounds and
+positive polynomial matrices depend on the order. The fourth-chaos certificates
+alone give no bound on these objects in higher orders.
+
+For two fourth-chaos polynomials, averaging the real projections
+$a\cos\theta-b\sin\theta$ gives the factor
+$\pi/(2\sqrt2)$ times the real constant, hence $\sqrt\pi/2$.
+[`chaos4_pair_l1_lt_sqrt_pi_div_two`](Chaos/Fourth/ComplexTransfer.lean#L39-L70)
+uses the degree-independent transfer. The public
+[complex Wick theorems](Chaos/Fourth/MainResult.lean#L876-L924) apply it
+to bidegrees $(3,1)$ and $(2,2)$.
+
+## Checks on the supplied PDF
+
+Use the [source inventory](SOURCES.md) for the edition of *Branch • k23*.
+
+- Pages 41–47 sketch a fifth-order search. The value $4650$ for
+  the fourth cumulant $s$ of a rank-one quintic follows from the moment formula
+  above. Proposed mesh sizes and solver estimates give no covering proof.
+  Pages 47–136 include several versions of the quartic argument. In the
+  final source the [Hölder exponents](Chaos/Fourth/NearGauss.lean#L125-L145)
+  are $(4,4,2)$. The [eighth moment bound](Chaos/Fourth/NearGauss.lean#L583-L604)
+  is $113$ under $s\le1/66500$. Use the sign $H_9'=+G_8$ from the
+  shared calculus above and the matrix checks in the actual files.
+- On pages 137–140 the Stein signs change. For $h'-xh=|x|-c$ one must
+  have $h'(0)=-c$. In the [notation for the Mills ratio](STEIN.md),
+  $h(x)=-c\,\operatorname{sgn}(x)(1/c-M(|x|))$, so $h'=-cw(|x|)$.
+  Hence $\mathbb E|F|-c=c\operatorname{Cov}(\tau,w(|F|))$.
+  Strictness requires a **negative** covariance. The later cubic objection
+  to monotonicity is valid. For $F=(X^3-3X)/\sqrt6$, the inverse branches
+  at zero are regular. As the level increases to $2/\sqrt6$, two branches
+  approach $-1$. Their density weights diverge like the inverse square
+  root of the distance to the critical level while $\tau$ tends to zero.
+  The third weight stays bounded. Thus $\mathbb E[\tau\mid F=x]$ drops
+  to zero from a positive value at $x=0$.
+- The minimum claimed for quadratics on page 138 cannot be correct.
+  Independent $X,Y$ give $\mathbb E|XY|=2/\pi<2/\sqrt{\pi e}$ at unit
+  variance. The latter is the [one-dimensional maximum over orders at
+  least two](DIRECTIONS.md).
+- Unit second moments ensure tightness even with varying order. What
+  can fail is uniform integrability of the squares. Products of $d$
+  independent standard normals have second moment one but absolute
+  moment $c^d\to0$, hence converge in probability to zero.
+
+For current all-order estimates near zero see [the matching bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md).
+For the remaining quantitative deductions see
+[Stability](STABILITY.md). The [replay guide](SOURCES.md) distinguishes
+generator checks from compilation and from checking scalar inequalities.
+
+Agent-ID: codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).

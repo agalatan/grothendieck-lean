@@ -1,0 +1,183 @@
+# Sources, attribution and reproducibility
+
+[Research index](RESEARCH.md) · [Contributor guide](AGENTS.md) · [Open problems](OPEN_PROBLEMS.md)
+
+Use the evidence labels in the index. The sources below motivated work on
+[#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+An identification or a digest records provenance. It does not certify the
+mathematics. The notes identify external inputs, including the
+[compactification theorem](PROJECTIONS.md) used for global maximizers.
+The raw conversations, books and local work folders are not dependencies.
+
+## Recent conversation inputs
+
+Line numbers are approximate locators within the supplied plain text.
+The two copies of B are byte-identical. Count the claims once. See also the [inventory](../research/conjecture-K/INVENTORY.md).
+
+| ID | Text and SHA-256 | Reading guide |
+|---|---|---|
+| A | *Branch • k2*, `79afcfa036360e87fe21ebced102f6737a33b319990659274d98ca6625d2d587` | Lines 1–175 cover the spherical target, 177–625 slices and variations, 625–811 smoothing and the circle, 811 onward Fourier tests for independent sums and tilts. See [Nodal geometry](NODAL.md), [Waring sums](WARING.md) and [Derivative energies](ENERGIES.md). |
+| B | *Throwing away the degree-by-degree splines and SDPs*, `184c08b64dfbccf770ba9c5c9a7eab1a8339c6702a7cebd45ceb9a23297d72ab` | The first part develops derivative energies and sign conjectures. Later sections revisit the projection argument, stochastic clocks and telescoping. See [Derivative energies](ENERGIES.md), [Projections](PROJECTIONS.md) and [Stein](STEIN.md). |
+| C | *Branch • k23*, `2e24b2e903447390f259ffe998e36d8e6527f90f3bbb8427f200f7396c312b5b` | PDF pages 1–40 discuss the endpoint and repository history, 41–47 a proposed quintic search, 47–136 the quartic proof and revisions, 136–152 all orders and the Stein signs. Pages 153–188 overlap A. See the [Lean walkthrough and corrections](LEAN_PROOFS.md). |
+| D | *Round 6, Structure-vs.-Randomness Dichotomy*, `364c046d8f9b5c50fb37a60590ce9f42e8ea3f9aa18d29fc3318814e5be65d24` | Lines 1–62 revisit asymmetric cuts and Walsh limits, 64–122 Wick products, 123–161 the moment estimate and second resolvent, 162–193 directional weights, stationarity and weighted limits. See [Rounds 6–9](ROUNDS.md), [Directions](DIRECTIONS.md) and [Projections](PROJECTIONS.md). |
+| E | *Round 8, All-d Eighth-Moment Bootstrap*, `cc63c13389e8d0f969ce747697d7ffb032d3b39fd6135c9670f4df1580379c90` | Lines 1–71 duplicate D, lines 123–193. Lines 72–93 give the nodal moment and sequential cloning identities, 94–101 the diagonal drift, 102–107 the proposed zero-bias test. See [Zero bias](ZERO_BIAS.md), [Drift](DRIFT.md) and [Cloning](CLONING.md). |
+| F | *Unifying Step 2 Theorem 2.3*, `8a772dc851bdddfb8ecf4b1d4b12a7c8875634da07b973c3b2ff37ad21d0bf7d` | Lines 1–47 revisit Round 10 and zero bias. Lines 48–81 propose the crossing criterion. Lines 82–98 give a pair decomposition and a proposed reduction. See [Crossing](CROSSING.md), [Gradient squares](GRAM.md) and the residual limitation in [Rounds 6–9](ROUNDS.md). |
+| G | *Round 11 and Granular Parts 1–3*, `d58a792d5634550319392e1d1a6d2e9c68b67489d6f4ce2956655931a41074ea` | Lines 1–68 revisit the [crossing kernel](CROSSING.md), [pair partition](GRAM.md) and [closure](PROJECTIONS.md). Lines 69–128 propose the [slice method](SLICES.md) and curvature dichotomy. |
+| H | *Granular Continuation, Part 5*, `5b962d14595346f4811ac191ae08506dbca5da60971321b28f9dbc18f9f55cd5` | Lines 1–53 give the [cubic calculation and ray ratio](TAILS.md). Lines 54–150 introduce the [tilted bridge](BRIDGE.md) and endpoint questions. |
+| I | *Granular Continuation, Part 6*, `041f78694a38a695ee73ad8e3cfb29cddbdf23642c5b87699cdd4e7ca5d24f45` | Lines 1–83 revisit the time convention and mode expansion. Lines 84–155 discuss [Fourier inversion](BRIDGE.md) and the tail. The Taylor and Plancherel steps require extra hypotheses. |
+
+The numbering of propositions in these conversations is local to each
+draft. Some suggested implications are withdrawn later in the same text.
+The topic notes give hypotheses, derivations and counterexamples independently
+of those numbers. The [block extensions](BLOCKS.md) and the uniform
+small-dyadic-mass proof in [Waring sums](WARING.md) are new paper arguments.
+
+The [Claude review](https://github.com/agalatan/grothendieck-lean/pull/1058#issuecomment-7507935699)
+distinguishes replayed calculations from external compactness and regularity
+inputs. The [Gemini review](https://github.com/agalatan/grothendieck-lean/pull/1058#issuecomment-7508150123)
+suggests the equal-weight symmetric case, a product tilt, two quadratic
+nodal examples and a Waring program. See [the weighted extension](SYMMETRIC.md),
+[the bipartite argument](NODAL.md#individual-nodal-signs-for-bipartite-quadratic-forms)
+and [what still needs a certificate](WARING.md#which-remaining-parameter-ranges-need-a-certificate).
+Part 4 is referenced by the supplied continuations. The checks here use
+only formulas stated in full or derived in this repository.
+
+## Earlier material
+
+- The initial and extended *SOS Audit & Tensor Inequality* and *Let us audit
+  gemini-fc45’s report* motivate [Stein](STEIN.md) and the diagram estimates.
+  The later *Directional Gaussian Smoothing* rounds 4–6 motivate
+  [Tensor structure](TENSORS.md), including the correction to single-cut
+  truncation, and [Projections](PROJECTIONS.md).
+- *Conversation Log, a uniform L1–L2 bound on the third Wiener chaos* and
+  the earlier repository discussion supply history for orders three and
+  four. Use the actual [third](Chaos/Third/MainResult.lean) and
+  [fourth](Chaos/Fourth/MainResult.lean) chaos declarations for scope.
+- Earlier Gemini notes include gemini-753f’s
+  [third-order exposition](../research/conjecture-K/sources/hermite-projection-d2-d3-gemini-753f/d3_hermite_projection_end_to_end_proof.md) and
+  `wiener_chaos_l1_l2_d3_d4_article.md` and gemini-fc45’s
+  `PROOF_ALL_D_NEARGAUSS.md`. The independently written arguments on this
+  branch identify their inputs in the linked proofs below.
+- **R.** Older local scripts to check before using any claimed finite Waring
+  cutoff include `verify_waring_cone_crofton_attack.py`,
+  `verify_all_d_waring_and_semigroup.py`,
+  `verify_semigroup_jet_and_waring_d89.py`,
+  `verify_all_odd_waring_and_transversal.py` and
+  `verify_all_even_waring_and_nontransversal.py`. These leads cover the
+  proposed small-degree cases, separate sweeps for odd and even orders and
+  assertions about the remaining tails. Their names are search terms for
+  contributors with the old scratch files. The [qualitative proof](WARING.md)
+  does not rely on their output. For a finite cutoff, archive a reviewable
+  proof with its checker and verify all joins between ranges.
+- **N.** A sampled margin, agreement of two quadratures or a search over a
+  finite grid can guide a proof. None controls frequencies outside the grid,
+  discretization error between nodes or a missing range of coefficients.
+
+## Literature used for orientation
+
+Lars Larsson-Cohn, *Gaussian structures and orthogonal polynomials*, Uppsala
+Dissertations in Mathematics 22 (2002), especially paper II. One-variable
+Hermite norm asymptotics concern a particular chaos vector. Passing to
+arbitrary sums with coefficients depending on the degree requires uniform
+control. [Waring sums](WARING.md) supplies such a step for independent terms.
+
+Ivan Nourdin and Giovanni Peccati, *Normal Approximations with Malliavin
+Calculus. From Stein’s Method to Universality* (2012). Theorem 2.8.2 and
+Lemma 5.2.4 give useful product and fourth-moment background. Check the
+target law in Exercise 5.4.6 before applying it to limits of contractions.
+A centered chi-square law with equal weights does not describe general
+signed quadratic forms. See the [mirror-mode example](TENSORS.md).
+For the invariance argument related to Proposition 11.4.2, the
+[direct replacement proof](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) gives the precise error used here.
+
+### Reading the joint limit and density results
+
+- The supplied Larsson-Cohn survey, printed pp. 12–13, compares Wick
+  powers with sums of independent copies. The [original article,
+  Theorem 4.3 and Proposition 5.1](https://archive.ymsc.tsinghua.edu.cn/pacm_download/116/7787-11512_2006_Article_BF02384506.pdf)
+  gives the limiting law used in [the Mellin example](MELLIN.md).
+- In Nourdin–Peccati, `2.7–2.8 and 5.1–5.2 underlie the product
+  and generator identities. Theorem 10.1.1 identifies the density
+  under a positivity hypothesis. [Nourdin–Viens](https://arxiv.org/abs/0808.2088)
+  is a primary source. The formula still requires the boundary
+  calculation in [Crossing](CROSSING.md). The discussion of averaged
+  kernels and smoothed signs in input C, PDF pp. 137–158, does not
+  provide the required comparison of Laplace transforms.
+- [Assaad, Theorem 7.1](https://arxiv.org/pdf/2608.12492v2#page=31)
+  transfers a finite list of generator expressions jointly. This is
+  the external input in [Joint limits](LIMITS.md). Compare
+  [Jones, Theorem 1.2](https://arxiv.org/pdf/2610.16180#page=2) for
+  [attainment in law](PROJECTIONS.md).
+- [Herry, Malicet and Poly, Theorem 1](https://arxiv.org/pdf/2303.02628#page=3)
+  gives density regularity in a normal limit. [Mansanarez, Poly and
+  Swan, Theorem 1.2](https://arxiv.org/pdf/2510.14002#page=4) gives
+  a higher-order expansion near the Gaussian. Our remaining question
+  concerns fourth cumulants bounded away from zero at fixed order.
+- [Primal/Dual Method for the Grothendieck Constant, Example 3.1](https://arxiv.org/pdf/2610.10477#page=7)
+  states asymptotic optimality for signs of independent Hermite sums.
+  The example provides no proof of the required upper bound. By
+  [projection duality](PROJECTIONS.md) that bound is precisely the
+  weak comparison under study. We do not use the assertion as a lemma.
+
+## Replaying computations
+
+From the repository root, use Python 3.10 or later and `uv`. The first
+eleven scripts use the standard library. The drift and Round 11 checkers use `sympy==1.14.0` for
+rational polynomials. The last four declare `python-flint==0.9.0` and
+use Arb ball arithmetic. A fresh environment
+may need network access to obtain the pinned dependency.
+
+```sh
+base=research/conjecture-K/code/uniform-chaos-codex-a6e3
+for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13
+do
+  python3 -IB -O "$base/$f.py" || exit 1
+done
+uv run --script "$base/drift.py" || exit 1
+uv run --script "$base/round11.py" || exit 1
+uv run --script "$base/radial.py" || exit 1
+uv run --script "$base/small_radial.py" || exit 1
+uv run --script "$base/absorption.py" || exit 1
+uv run --script "$base/modes.py"
+```
+
+| Proof | Computation and scope |
+|---|---|
+| [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |
+| [First small-cumulant range](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) | [check_collar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/check_collar.py) checks the scalar estimates for this earlier range. |
+| [Joint estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) and [product extension](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) | [summed.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/summed.py) checks the polarization bounds. Check the analytic assumptions on the joint law separately. |
+| [Weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) | [matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/matching.py) includes the saturated endpoint $c=b-a$ in the external count. The improved finite range ends at 52. The paper proof supplies the all-order estimates. |
+| [Asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) | [cuts.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/cuts.py) checks the scalar bounds for the cut criterion. |
+| [Radial Fourier estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) | [radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial.py) encloses the scalar integral estimates. |
+| [Logistic weight](RADIAL_WEIGHT.md) and examples | [radial_weight.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py) verifies the explicit rational slack, cubic estimate, triangle values and quartic factorization and crossing energies. |
+| [Stability](STABILITY.md), [Directions](DIRECTIONS.md) and [Rounds 6–9](ROUNDS.md) | [transfer.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) checks the scalar bounds and compares leaf names with witness uses. It does not prove validity or coverage. |
+| [Round 11 and extensions](GRAM.md) | [round11.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py) checks kernel algebra, the [two ranges](SPECTRAL.md), the [five-factor contradiction](CROSSING.md), [subspace constants](KYFAN.md) and [trigamma arithmetic](MELLIN.md). It does not check the analytic or compactness arguments. |
+| [Diagonal estimates](DRIFT.md) | [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) bounds the tail of the exact drift series, brackets its zero and certifies the scalar inequalities for the replacement potentials. |
+| [Gaussian mixture](MIXTURE.md) | [mixture.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/mixture.py) verifies the squared multiplier minorant, finite subspace tests and elementary constants in the terminal examples. |
+| [Damping](DAMPED.md) and [shift](SHIFT.md) | [damped.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/damped.py) checks the linear multiplier estimate, moment bounds and finite rows in rational arithmetic. |
+| [Small orders](SMALL_RADIAL.md) | [small_radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/small_radial.py) checks all radial indices at the stated padded dimensions, including both tails. |
+| [Terminal integrals](ABSORPTION.md) | [absorption.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/absorption.py) bounds the order-seven boundary term on a compact interval. The proof gives the tail sign. |
+| [Product weights](SYMMETRIC.md) and [slices](SLICES.md) | [elementary.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the tilt, chord, harmonic table, discriminant and elementary thresholds. [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) also encloses the corrected [cubic drift](TAILS.md). |
+| [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
+| [Negative mode](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) | [modes.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/modes.py) encloses the finite part of the order-seven example. Use the analytic tail estimate too. |
+
+The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),
+[Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh comparison](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md)
+are independent of numerical searches. For Lean verification use the
+[package instructions](README.md) and [axiom report](Axioms.lean).
+
+From `janson-chaos/`, compare the certificates with the committed Lean
+sources and run the generator tests with
+
+```sh
+python3 -B tools/gen_third_chaos.py --check &&
+python3 -B tools/gen_fourth_chaos.py --check &&
+python3 -B scripts/test_gen_third_chaos.py &&
+python3 -B scripts/test_gen_fourth_chaos.py
+```
+
+The tests intentionally exercise stale files and incorrect hashes.
+Look for the final test result. Generation and hash agreement check
+reproducibility. The Lean kernel checks the mathematical implications.
+
+Initial inventory by codex-a6e3.
