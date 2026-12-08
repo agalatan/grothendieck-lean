@@ -18,6 +18,13 @@ c2 = 2/A.pi()
 c = c2.sqrt()
 
 
+def margin(label, smaller, larger, upper, lower, gap):
+    """Check both outward bounds and their difference in millionths."""
+    require(smaller*10**6 < upper and larger*10**6 > lower and lower-upper == gap > 0,
+            (label, smaller, larger, upper, lower, gap))
+    print("PASS:", label, "gap exceeds", Q(gap, 10**6), flush=True)
+
+
 def star_test():
     # Equal second moments on the normalized star and its complement.
     total = A(0)
@@ -29,8 +36,8 @@ def star_test():
             lower *= sum(p*(z*u*scale/n).exp() for p, u in bins(k))**n
         total += (1/a-1/b)*(1-lower)
     upper = (grid[0]+total+1/grid[-1])/A.pi().sqrt()
-    require(upper < A(768283)/10**6 < (c2/2).sqrt()*(1+A(3).sqrt())/2,
-            ("star-test", upper))
+    margin("star-test", upper, (c2/2).sqrt()*(1+A(3).sqrt())/2,
+           768283, 770697, 2414)
     require(c2 < A(3)/4, "star cap")
     print("PASS: star test", upper, flush=True)
 
@@ -70,13 +77,16 @@ def multiplier():
     c_4 = -b*r-(2*s)**4/24
     require(c_2 > A(16)/1000 and 0 < c_3 < A(55)/1000 and -A(11)/1000 < c_4 < 0,
             "Taylor coefficients")
-    require((1+5*a+25*b)*(1+5*ell-25*r) > (10*s).exp(), "positive endpoint")
+    require(A(417)/1000 < ell < A(419)/1000 and
+            1-ell/5-r/25 > 0 and 1+5*ell-25*r > 0, "positive concave factor")
+    margin("multiplier endpoint", (10*s).exp(), (1+5*a+25*b)*(1+5*ell-25*r),
+           8225264, 8478039, 252775)
     require(Q(16, 1000) > Q(55, 1000)/5+Q(11, 1000)/25, "negative side")
     require(A(3).log() > 1, "spectral tail")
     mass = A(534)/1000
     rhs = (A(5407)/6561*(1+b*(10*mass/3+mass**2)/49)).sqrt()
     rhs += (-A(35)/4*A(3).log()).exp()
-    require(rhs < c*(mass/4).exp(), ("sign projection", rhs))
+    margin("sign projection", rhs, c*(mass/4).exp(), 910929, 911839, 910)
     require(Q(16, 100)*(Q(10, 3)/49+Q(1, 14))/2 < Q(1, 4), "monotonicity")
     print("PASS: reciprocal multiplier and sign projection", flush=True)
 
@@ -92,6 +102,7 @@ def degree_seven():
     lower = t-(t-Q(1, 2))**2
     require(Q(1, 2) < t < 1 and upper < Q(612, 1000) < Q(615, 1000) < lower,
             ("contradiction", upper, lower))
+    margin("intersection window", upper, lower, 611281, 615265, 3984)
     print("PASS: incompatible intersection bounds", upper, lower, flush=True)
 
 
@@ -104,7 +115,7 @@ def verify():
         sparse = root_bound(n, d)
         require(sparse < c, ("orders", d, sparse))
         if d == 8:
-            require(sparse < A(797741)/10**6 < c, "order eight margin")
+            margin("order eight", sparse, c, 797741, 797884, 143)
         print("PASS: d, n, sparse bound", d, n, sparse, flush=True)
     require(8*20**2*c2**19 < 1 and A(21)**2/20**2*c2 < 1, "large orders")
     print("PASS: all orders from 20")

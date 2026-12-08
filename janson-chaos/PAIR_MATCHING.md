@@ -26,6 +26,17 @@ orders $d\ge9$. If a vertex leaves an intersecting family, the
 [star smoothing argument](STAR_SMOOTHING.md) proves the theorem.
 We handle the complementary case below.
 
+**Local notation.** The coefficients $a_e$ and sign coefficients $s_e$
+are indexed by edges. The following symbols are local to each argument.
+
+| Argument | Symbols |
+|---|---|
+| Sign projection | $U$ is a vertex set, $b$ its good mass and $D_k(w)$ a product deficit. |
+| Incidence count | $B$ is a family, $b$ its size and $t_i$ its vertex degrees. |
+| Spectral constraint | $t_i$ are tilt parameters, $\mu$ the tilted measure and $D_e$ a normalization. Here $a_i$ indicates membership in the sampled edge, $U$ is a scalar sum and $D$ the mean Hermite level. |
+| Reciprocal multiplier | $s=\log(1/q)$, $\mu_0$ is a scalar coefficient and $a=2s-\ell$. |
+| Final contradiction and replay | $s_0$ is the square-completion parameter and $t$ the layer threshold. In the replay formula $t$ is a Laplace variable. |
+
 ## Two estimates from the sign projection
 
 Normalize $F=\sum a_eX_e$ to unit second moment and suppose
@@ -86,7 +97,8 @@ itself, so
 $$
  \sum_e u_e\ge b(n-b+d-1)=bL+(n-b)P .
 $$
-For these integers $L\ge P\ge d$. Apply the tangents of $u(u-2d)$
+For each integer triple $(d,n,b)$ in these ranges the rational number
+$P$ satisfies $L\ge P\ge d$. Apply the tangents of $u(u-2d)$
 at $L$ on $B$ and at $P$ off $B$. The first slope is at least the
 second, and both are nonnegative. The preceding two lower bounds give
 $$
@@ -169,16 +181,18 @@ $$
  m(1+v)=e^{-2sv}\left(1-\nu/q+\lambda v-\eta v^2+
                          e^{sv}(\nu+\mu_0 v)/q\right).
 $$
-Set $l=\lambda+(\mu_0+s\nu)/q$ and $a=2s-l$. We claim
+Set $\ell=\lambda+(\mu_0+s\nu)/q$ and $a=2s-\ell$. We claim
 $$
  1/m(1+v)\le1+av+.16v^2 \qquad(-1/5\le v\le5).                     \tag{4}
 $$
 The quadratic on the right is everywhere positive. Since
 $\nu+\mu_0v\ge0$, use $e^{sv}\ge1+sv$ to obtain
-$m(1+v)\ge e^{-2sv}(1+lv-.056v^2)$.
-The Taylor coefficients of
+$m(1+v)\ge e^{-2sv}(1+\ell v-.056v^2)$.
+The factor $1+\ell v-.056v^2$ is strictly positive on $[-1/5,5]$.
+Indeed $.417<\ell<.419$ makes its values at both endpoints positive,
+and the quadratic is concave. The Taylor coefficients of
 $$
- (1+av+.16v^2)(1+lv-.056v^2)-e^{2sv}
+ (1+av+.16v^2)(1+\ell v-.056v^2)-e^{2sv}
 $$
 have signs $0,0,+,+,-,-,\ldots$. The value at five is positive.
 Dividing by $v^3$ gives a decreasing function on $v>0$, proving
@@ -274,6 +288,21 @@ $$
 contradicting (5). This completes the proof.
 
 ## Replay and limitations
+
+The checker rounds each upper bound up and each lower bound down to
+six decimal places. Subtracting the second column from the third gives
+a strict lower bound on the gap.
+
+| Comparison, smaller quantity first | Upper bound | Lower bound | Margin exceeds |
+|---|---:|---:|---:|
+| $R_{300,8}$ versus $c$ | 0.797741 | 0.797884 | 0.000143 |
+| Exponential versus polynomial product at $v=5$ in (4) | 8.225264 | 8.478039 | 0.252775 |
+| Spectral upper bound versus $c e^{Q/4}$ at $d=7$, $Q=.534$ in (3) | 0.910929 | 0.911839 | 0.000910 |
+| Order-seven star integral versus the endpoint of the lower bound | 0.768283 | 0.770697 | 0.002414 |
+| Upper estimate (5) for $I-4J$ versus the layer lower estimate | 0.611281 | 0.615265 | 0.003984 |
+
+The last comparison uses exact rational arithmetic. The first four use
+Arb intervals, including for the product-integral upper bounds.
 
 Run from the repository root with uv.
 
