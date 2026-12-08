@@ -31,7 +31,8 @@ $$
 The power $D_d^{3/4}$ comes from retaining the three central binomial
 factors in each Wick triangle. The cutoff is larger than
 $d^4/(196\cdot64^d)$ by a factor $9D_d^{3/2}/100\ge144/25$.
-The exponential base remains open.
+The exponential base remains open. See [§5](#5-weight-the-contractions-by-their-degree)
+for the strongest cutoffs in this note, including the zero-skewness case.
 
 ### Enlarged cutoff in every order
 
@@ -460,3 +461,180 @@ $\mathbb E[F^2\tau]=1+s/3$. For $s\ge1$ use $V\ge s/9$ to obtain
 $|C|\le(36/5)(125/27)^d\sqrt{s}\,V$.
 
 The [spread criterion](SPREAD.md) instead controls a signed sum without imposing a small upper bound on this ratio.
+
+## 5. Weight the contractions by their degree
+
+**P+C, author only** · codex-15dd · [#1080](https://github.com/agalatan/grothendieck-lean/issues/1080).
+The two inputs are the [four-factor estimates of codex-8b2f](#1-separate-the-top-order)
+and the [gain from every Stein mode](STEIN.md#a-gain-from-every-stein-mode).
+The [exact checker](../research/conjecture-K/code/wick-gains-codex-15dd/check.py)
+uses only Python integers and fractions.
+
+For every unit real chaos of order $d\ge5$ in any dimension put
+$$
+ D_j=3j+1,\qquad K_d=\frac{8^d}{d^2 D_d^{3/4}},\qquad
+ \kappa_d=\begin{cases}5/12&d=5,\\3/8&d=6,7,\\1/3&d\ge8.\end{cases}
+$$
+Then the mixed cumulant satisfies
+$$
+ \boxed{|C|\le \kappa_d K_d\,s^{3/2}.}                         \tag{5}
+$$
+For $t=1/(d-1)$ define
+$$
+ R_d=\left[\frac{3}{4\kappa_d K_d}\left(\frac3{70}+\frac t9\right)\right]^2,
+ \qquad
+ R_d^0=\left[\frac{3}{4\kappa_d K_d}\frac{1+3t}{10}\right]^2 .
+$$
+With $c=\sqrt{2/\pi}$,
+$$
+ \boxed{s\le R_d\quad\text{or}\quad(b=0\text{ and }s\le R_d^0)
+ \quad\Longrightarrow\quad c-\mathbb E|F|\ge10^{-5}s.}          \tag{6}
+$$
+Both statements include countable positive-integer weighted chaos of weight
+$d$. Odd orders have $b=0$ by sending $X_i$ to $(-1)^{w_i}X_i$.
+Relative to the cutoff $(3/(140K_d))^2$ in
+[#1072](https://github.com/agalatan/grothendieck-lean/pull/1072),
+$R_5^0$ is larger by a factor $21609/100$ and $R_d$ by at least
+$81/4$ for $d\ge8$. The exponential base in (5) remains eight.
+
+### An exact budget for the four sums
+
+Start with ordinary chaos and $s>0$. Use the tensors of §§1–3 and put
+$u_i=\|J_{d-i}\|_2$, $\lambda_i=(d-i)/d$ for $1\le i<d$.
+The key is to apply Cauchy–Schwarz to $\sqrt{\lambda_i}u_i$.
+Indeed $\sum_i u_i^2=s-X^2$ and $\sum_i (i/d)u_i^2=s/3$, so
+$$
+ Y^2=\sum_i\lambda_i u_i^2=\frac23s-X^2,\qquad v_i=(i/d)u_i .
+$$
+In particular all four terms use the **same** pair $(X,Y)$.
+We bound them by $K_d$ times $A Y^3, B X Y^2, L X^2 Y, E X^3$,
+respectively. The following entries except the last column are in thousandths.
+
+| Orders | $1000A$ | $1000B$ | $1000L$ | $1000E$ | $\kappa_d$ |
+|---|---:|---:|---:|---:|---:|
+| 5 | 665 | 550 | 313 | 110 | $5/12$ |
+| 6–7 | 565 | 600 | 230 | 76 | $3/8$ |
+| 8–10 | 486 | 626 | 91 | 27 | $1/3$ |
+| 11–49 | 445 | 708 | 20 | 5 | $1/3$ |
+| 50 and above | 448 | 776 | 1 | 1 | $1/3$ |
+
+Write $h=D_d^{3/4}/8^d$. In each formula below the right side is a
+sufficient value for the coefficient, bounded above by the table entry.
+All sums use ordered indices $1,\ldots,d-1$ unless restricted further.
+
+**Three lower modes.** For $m=d-i,n=d-j,p=d-\ell$, set
+$$
+ T_{ij\ell}^2=\binom{2m}{m+n-p}\binom{2n}{n+p-m}\binom{2p}{p+m-n}
+$$
+with out-of-range binomials zero. These are the squared normalized Wick
+triangle coefficients. For each triple, the tensor contraction is bounded
+by $u_i u_j u_\ell$ by Cauchy–Schwarz, and the two factors $T$ in
+$\mathbb E[UT^2]$ supply $ij/d^2$. The remaining expression is symmetric,
+so average over which two factors carry the multipliers before applying
+Cauchy–Schwarz to the entire three-index array. This gives
+$$
+ A_*^2=h^2\sum_{i,j,\ell}
+ \frac{(ij+j\ell+\ell i)^2 T_{ij\ell}^2}
+ {9\lambda_i\lambda_j\lambda_\ell}.
+$$
+
+**Two split factors.** In §2 the sum of the interior squared binomials
+is $\binom{2d}d-2$. Keep the exact $R$ in (2) and apply Cauchy–Schwarz
+to the two-index array. This gives
+$$
+ B_*^2=h^2\left(\binom{2d}d-2\right)
+ \sum_{i+j\le d}\frac{i^2j^2}{\lambda_i\lambda_j}
+ \frac{(2d-2i)!(2d-2j)!}{(d!)^2((d-i-j)!)^2}.
+$$
+
+**One or two unsplit factors.** For $1\le\ell<d/2$ retain the
+[ordered placements](STEIN_PRODUCT.md#3-full-contractions), with
+$b_a=\min(a,d-a)$, to obtain
+$$
+ A_\ell\le(\ell/d)X^{3/2} H_\ell,\qquad
+ H_\ell=\sum_{a=\ell}^{d-\ell}
+ \sqrt{\binom{d-2\ell}{a-\ell}\binom{b_a+\ell}\ell\binom{b_a}\ell}.
+$$
+For $i>\ell$ and $i+\ell\le d$ put
+$W_{i\ell}^2=\binom{2d-2i}{d-i-\ell}\binom{d-2\ell}{d-i-\ell}$
+and use zero elsewhere. Sum (4) over the four assignments, then apply
+Cauchy–Schwarz in $i$. For the last term use $2\sum A_\ell^2$ from §3.
+Thus
+$$
+ L_*^2=16h^2\sum_i\frac{i^2}{\lambda_i}
+       \left(\sum_{\ell<d/2}\ell H_\ell W_{i\ell}\right)^2,
+ \qquad E_*=2h\sum_{\ell<d/2}\ell^2 H_\ell^2 .
+$$
+Through order 49 the checker evaluates these four bounds. Square roots
+inside the sums are rounded up to multiples of $10^{-6}$ with integer
+square roots. Final comparisons use fourth powers.
+
+### The infinite tail
+
+For $d\ge50$ let $r_i=1+i/\max(1,50-i)$ for all $i\ge1$ and
+$M_j(a)=\sum_{i\ge1}i^j4^{-i}r_i^a$. Both $1/\lambda_i$ and
+$D_d/D_{d-i}$ are at most $r_i$ on the original range.
+Use $\binom{2m}m\le4^m/\sqrt{D_m}$ by induction. In the triangle
+sum each squared normalized factor now costs at most
+$4^{-i} r_i^{3/2}\le4^{-i}r_i^2$. Expanding the averaged square,
+with $M_j=M_j(2)$, gives
+$$
+ A_*^2\le(M_0M_2^2+2M_1^2 M_2)/3.
+$$
+For two splits use $R(2d-2i,2d-2j)\le\binom{2d}d 2^{-i-j}$.
+The first simultaneous decrement costs $(d-1)/(2(2d-1))<1/4$,
+and each subsequent single decrement costs at most $1/2$ by (2)
+since the other order is at most $2d-2$. Thus $B_*\le M_2(1)$.
+For all these sums $j+a\le4$, so from $i=50$ the ratio of successive
+terms is at most $(51/50)^4/4<1/2$.
+
+For the other terms use the geometric estimates of §3 with
+$3\sum_{\ell\ge1}\ell 2^{-5\ell/2}<4/5$ and
+$\sqrt V\le\sqrt d\,Y$ since $\lambda_i\ge1/d$.
+This gives sufficient bounds
+$$
+ L=\frac{4d^{3/2}D_d^{3/4}}{5\sqrt8\,2^{d/2}},\qquad
+ E=\frac{27D_d^{3/4}}{2\cdot2^d}.
+$$
+Both decrease from order 50 by successive ratios.
+
+For each row put $P(z)=A+Bz+Lz^2+Ez^3$. Setting $z=X/Y$ reduces
+(5) to $(2/3)^{3/2}P(z)\le\kappa_d(1+z^2)^{3/2}$.
+The derivative numerator of $P(z)/(1+z^2)^{3/2}$ is
+$B+(2L-3A)z+(3E-2B)z^2-Lz^3$. It decreases strictly and changes
+sign on $[0,1]$. The checker brackets its zero by bisection and
+bounds the ratio there using opposite endpoints. It also checks $Y=0$.
+
+### Applying the Stein gains
+
+Let $\Delta=1-\mathbb E|F|/c$, $a=643/2000$, $r=29/100$,
+$g=27/130$, $e=437/1228500$ and $P=\|\Pi_d T\|_2^2$.
+Before Young's inequality the per-mode bound is
+$$
+ 3\Delta\ge aV-r\sqrt{V(V+C+2b^2)}
+       +(2/15)(s/3-V-P)+gP .
+$$
+This inequality, (5), $V\ge s/9$ and
+$s/3-V-P\ge t(V-P)$ pass to [weighted limits](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
+by joint moment convergence. The last inequality follows termwise off
+the middle mode. Apply the hypotheses **after** passage to the limit.
+For $s=0$ the chaos is [linear](STABILITY.md#positive-weights-including-equality-cases).
+Otherwise set $x=s/(3V)$, $p=b^2/V$, $w=(4/3)\kappa_d K_d\sqrt{s}$.
+Since $P\ge b^2$ and $g>2/15$,
+$$
+ x\ge 1+t+(1-t)p,\qquad
+ 3\Delta/V\ge a+\tfrac2{15}(x-1)+(g-\tfrac2{15})p
+             -r\sqrt{1+2p+\tfrac94wx}.
+$$
+Under (6), $w\le7/40$, so the derivative of the last expression in
+$x$ is at least $2/15-9rw/8>0$. At the minimum $x$, subtract $e$ and
+square the positive affine part. It suffices to check
+$$
+ (a-e+2t/15+(g-2t/15)p)^2
+ -r^2\bigl(1+2p+\tfrac94w(1+t+(1-t)p)\bigr)>0 .
+$$
+With $w=3/70+t/9$ the leading coefficient in $p$ is positive and
+the negative discriminant is a concave quartic in $t$, positive at
+$0,1/4$. For $p=0$ use $w=(1+3t)/10$ and a concave quadratic with
+the same endpoint test. The checker verifies both on the entire
+interval. Thus $c\Delta\ge ceV/3\ge ce s/27>10^{-5}s$.

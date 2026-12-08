@@ -66,6 +66,13 @@ out a general estimate on $|C|$ vanishing with one-slot purity.
 The [spread criterion](SPREAD.md) shows that the mixed moment can
 grow without bound in a family satisfying strict comparison.
 
+The [degree-weighted estimate](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree)
+uses $\sum_{i=1}^{d-1}(1-i/d)\|J_{d-i}\|_2^2=2s/3-X^2$ in all four
+contributions. It still applies Cauchy–Schwarz separately to the
+triangle array and the split array. Can the fact that their entries
+come from the same kernel rule out simultaneous concentration at
+small contraction indices?
+
 One place to improve the bound is the loss from replacing
 $\mathbb E[|F|T^2]$ by $\sqrt{\mathbb E[F^2T^2]V}$. Try retaining its
 joint distribution with the middle component of $T$, whose multiplier

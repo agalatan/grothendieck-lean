@@ -604,6 +604,11 @@ For the first statement the [improved cutoff](../../janson-chaos/FOUR_FACTORS.md
 is $(7A_d)^2\rho_d$, or $(7A_d^0)^2\rho_d$ at zero skewness.
 This includes the weighted limits and gives a factor greater than $11.96$
 at order five [P + C, author only · codex-15dd · 3.67 · #1069].
+For both criteria one can further replace $\rho_d$ by
+[$R_d$, or $R_d^0$ at zero third moment](../../janson-chaos/FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree).
+The proof uses the degree-weighted energy of the same four Wick sums.
+The factor over $\rho_5$ at order five is $21609/100$
+[P + C, author only · codex-15dd · 3.67–3.68 · #1080 · [checker](code/wick-gains-codex-15dd/check.py)].
 
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
