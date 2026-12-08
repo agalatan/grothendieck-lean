@@ -28,6 +28,10 @@ two, with either allowed to vanish. For squarefree forms this includes
 any set meeting every edge once or twice. A [two-vertex cover](TWO_MATCHING.md)
 gives an explicit gap of $1/(2000d)$ at unit variance. The same note
 treats matching number two under bounds on triple codegrees.
+For [linear hypergraphs](LINEAR_MATCHING.md), where any two edges
+intersect in at most one vertex, matching number at most two suffices
+in **every order from two**. The same proof gives a separate bound for
+any squarefree support of at most $3d(d-1)/2$ terms from order five.
 [Small marginal probabilities](BALANCED.md) give a separate sufficient
 condition with no restriction on triple codegrees. An
 [aggregate test](BALANCED.md#a-test-allowing-exceptional-vertices)
@@ -46,9 +50,12 @@ is $1/96$. [The proof](MIXED_STABILITY.md) transfers a dimension-free
 fourth-cumulant gap to the subspace family above for every fixed order.
 
 **Approximating the supremum (P, author only).** For every real order
-$d\ge2$ and $0<e\le1$, the [finite-rank argument](FINITE_RANK.md)
-gives an explicit $n_*(d,e)$ with $M_d\le M_d(n_*)+e$. The rank bound
-grows as the error shrinks. It gives no fixed dimension for equality.
+$d\ge2$, [spherical compression](COMPRESSION.md) bounds the loss
+from restricting to homogeneous harmonic chaos in $m\ge2$ variables by
+$d(2d-1)/(4m)$. It gives a squarefree variant and a complex bidegree
+bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
+active dimension of a penalized optimizer by a polynomial in the
+inverse error at each fixed order. Equality remains open.
 
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
@@ -214,7 +221,7 @@ norm of a harmonic pair and does not require phase symmetry.
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.79.
+tracks the detailed results in rows 3.8 and 3.33–3.80.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
@@ -224,6 +231,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | Affine in a direction of influence at least $.88$ for $d\ge5$ or $.85$ for $d\ge20$ | Strict sharp comparison | [P+C, large coordinate](BALANCED.md#large-coordinate-marginals) |
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
+| Squarefree, $d\ge2$, no three disjoint edges and pair codegree at most one | Strict in arbitrary dimension with arbitrary coefficients | [P+C, linear hypergraphs](LINEAR_MATCHING.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | $s-3m^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
@@ -235,6 +243,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
 | $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |
+| $d\ge40$, $n=\lfloor1.8d^2\rfloor$, subspace of rank at most $n$ | Strict for $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$ at unit variance. Separate matrix tests start at degree five | [P+C, trace estimates](TRACE_TILT.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7+(104/81)(s/3-V-b^2)$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, gain from every mode](STEIN.md#a-gain-from-every-stein-mode) |
 | $d\ge5$, $0<s\le(7A_d)^2\rho_d$ with $\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$. At zero skewness use $A_d^0$ instead | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md). The factor over $\rho_d$ exceeds $11.96$ at $d=5$ (zero skewness) and $3.74$ at $d=6$ (general) | [P+C, definitions and proof](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) |

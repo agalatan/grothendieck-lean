@@ -50,7 +50,9 @@ adding private vertices to each line to reach degree $d$. In each
 plane two lines meet and a triple lies on at most one line. The
 number of points required to hit all lines grows with the plane order,
 even allowing private vertices. For a result without any triple codegree assumption see
-[small marginal probabilities](BALANCED.md). The unrestricted
+[small marginal probabilities](BALANCED.md). If every vertex pair
+lies in at most one edge, the [linear matching theorem](LINEAR_MATCHING.md)
+works in all degrees from two. The unrestricted
 matching-number-two case remains open.
 
 ## 1. Two Gaussian coordinates
