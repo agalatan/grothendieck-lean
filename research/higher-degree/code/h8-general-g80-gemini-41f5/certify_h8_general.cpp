@@ -2,17 +2,17 @@
 // Self-contained zero-libm C++17 outward-rounded IEEE-754 interval certifier for
 // General All-Sector Finite-Amplitude H8 Analysis on witness g80 = (1, -4/5, 341/2500)
 // (Refs #453, #627, #922; builds on landed G80LC row 4.59, G80H67 row 4.61, SH8G row 4.62, H8FIN row 4.63):
-//   1. Theorem 2 (4-Pair Gauge-Invariant Zero-Mean Wiener-Ito Form K_inv & All-21-Row ALL-15):
+//   1. Theorem 2 (4-Pair Gauge-Invariant Zero-Mean Wiener-Ito Form K_inv, 14-Row ALL-15 Closure, & Lower-Row Profiles):
 //      Using K_inv on {(0,2),(0,5),(2,5),(1,3)} with rational weights (-12/5, +29/20, -5/2, -12/5)
 //      and curvature-maximizing per-slab A(s) selection:
 //        - Rescues row 0.8300 (P14-P15) to global zero-excess closure kappa_15^ret < 1, E_{max,15} == 0,
-//          extending global ALL-15-SECTOR finite-amplitude closure to ALL 14 rows 0.8300..0.8860;
+//          extending global ALL-15-SECTOR finite-amplitude closure to all 14 rows 0.8300..0.8860;
 //        - Boosts effective odd-quintic curvature mu_{5,eff} on 0.8400..0.8860 by >100x (vs H8FIN);
-//        - Extends certified finite-amplitude ALL-15 profiles E_{max,15}(s) & mu_{5,eff} > 0 to ALL 21 rows
-//          0.7400..0.8860 (filling 0.7400..0.7900 and sharpening 0.8000..0.8200).
+//        - Extends certified finite-amplitude ALL-15 allowance profiles E_{max,15}(s) & mu_{5,eff} > 0
+//          across 0.7400..0.8200 (giving all 21 rows 0.7400..0.8860).
 //   2. Theorem 3 (Quartic-in-sigma All-Dimension Wiener-Ito Parseval Bounds for L_odd):
 //      Encloses L_{m,j} = sup_{s > 0} |G_m(s) - G_m(0)| / s^2 across all s in (0, inf) for m = 0..5
-//      on all 21 g80 rows ([0, 1/8] shifted-polar Jet<2> + [1/8, 9] BivJet12 slabs + [9, inf) tail).
+//      on all 21 g80 rows ((0, 1/8] shifted-polar Jet<2> + [1/8, 1/2] GL2+Jet<4> MVT + [1/2, 9] BivJet12 + [9, inf) tail).
 //   3. Theorem 4 (All-Dimension Arbitrary Finite-Amplitude ALL-15 Closure on Extremal chi=42 1D Junta):
 //      With retained cubic h-defenders D_{3,h} in V_{1,1} (+) V_{2,0}, certifies all-dimension
 //      arbitrary finite-amplitude 14-remote-sector deficit share < 7/20 = 0.35 (and full 15-sector
@@ -1076,6 +1076,12 @@ inline void certify_origin_L_odd(const RowCtx& rw, std::array<double, 6>& L_orig
   }
   rho_edges.push_back(rho_max);
   const int NW = 96;
+  std::array<double, NW + 1> w_edges_orig{};
+  w_edges_orig[0] = 0.0;
+  for (int j = 1; j < NW; ++j) w_edges_orig[size_t(j)] = std::min(1.0, double(j) / double(NW));
+  w_edges_orig[NW] = 1.0;
+  for (int j = 0; j < NW; ++j) require(w_edges_orig[size_t(j)] < w_edges_orig[size_t(j + 1)], "w_edges_orig monotone");
+
   struct WCellOrig {
     double w0, w1;
     I cp_m, sv_m, jac_m;
@@ -1083,7 +1089,7 @@ inline void certify_origin_L_odd(const RowCtx& rw, std::array<double, 6>& L_orig
     BivJet12 cp_dw, sv_dw, jac_dw;
   };
   auto make_wcell = [&](double w0, double w1) -> WCellOrig {
-    I wm(0.5 * (w0 + w1)), wm2 = sq(wm), invm = inv_pos(I(1.0) + wm2);
+    I wm = I(0.5) * (I(w0) + I(w1)), wm2 = sq(wm), invm = inv_pos(I(1.0) + wm2);
     I cp_m = (I(1.0) - wm2) * invm; cp_m.l = std::max(0.0, cp_m.l); cp_m.h = std::min(1.0, cp_m.h);
     I sv_m = I(2.0) * wm * invm;    sv_m.l = std::max(0.0, sv_m.l); sv_m.h = std::min(1.0, sv_m.h);
     I jac_m = two_over_pi * (I(2.0) * invm);
@@ -1101,7 +1107,7 @@ inline void certify_origin_L_odd(const RowCtx& rw, std::array<double, 6>& L_orig
             BivJet12::from_rs1(cp_j1), BivJet12::from_rs1(sv_j1), BivJet12::from_rs1(jac_j1)};
   };
   std::vector<WCellOrig> wcells(NW);
-  for (int j = 0; j < NW; ++j) wcells[size_t(j)] = make_wcell(double(j) / NW, double(j + 1) / NW);
+  for (int j = 0; j < NW; ++j) wcells[size_t(j)] = make_wcell(w_edges_orig[size_t(j)], w_edges_orig[size_t(j + 1)]);
 
   auto eval_orig_ker = [&](const auto& rho_v, const auto& cp_v, const auto& sv_v, const auto& jac_v,
                            const auto& rs_v, const auto& rs2_v, const auto& grs_v,
@@ -1156,12 +1162,12 @@ inline void certify_origin_L_odd(const RowCtx& rw, std::array<double, 6>& L_orig
     for (size_t ir = 0; ir + 1 < rho_edges.size(); ++ir) {
       for (int jw = 0; jw < NW; ++jw) {
         for (double sgn : {+1.0, -1.0}) {
-          cstack.push_back({rho_edges[ir], rho_edges[ir + 1], double(jw) / NW, double(jw + 1) / NW, sgn, 0, jw});
+          cstack.push_back({rho_edges[ir], rho_edges[ir + 1], w_edges_orig[size_t(jw)], w_edges_orig[size_t(jw + 1)], sgn, 0, jw});
           while (!cstack.empty()) {
             CJob cj = cstack.back(); cstack.pop_back();
-            I rbox(cj.r0, cj.r1), rm(0.5 * (cj.r0 + cj.r1));
-            double dr = 0.5 * (cj.r1 - cj.r0), dw = 0.5 * (cj.w1 - cj.w0);
-            I vol = I(4.0) * (I(dr) * I(dw));
+            I rbox(cj.r0, cj.r1), rm = I(0.5) * (I(cj.r0) + I(cj.r1));
+            I dr_iv = I(0.5) * (I(cj.r1) - I(cj.r0)), dw_iv = I(0.5) * (I(cj.w1) - I(cj.w0));
+            I vol = I(4.0) * (dr_iv * dw_iv);
             WCellOrig wc_local;
             const WCellOrig& wc = (cj.pre_j >= 0) ? wcells[size_t(cj.pre_j)] : (wc_local = make_wcell(cj.w0, cj.w1));
 
@@ -1177,7 +1183,8 @@ inline void certify_origin_L_odd(const RowCtx& rw, std::array<double, 6>& L_orig
                               rs, rs2, grs, inv_den_rs, s_val, mid_dots);
             if (!ok) {
               require(cj.depth < 7, "At_n2 wrapping in certify_origin_L_odd");
-              double rm_c = 0.5 * (cj.r0 + cj.r1), wm_c = 0.5 * (cj.w0 + cj.w1);
+              double rm_c = std::min(cj.r1, std::max(cj.r0, 0.5 * (cj.r0 + cj.r1)));
+              double wm_c = std::min(cj.w1, std::max(cj.w0, 0.5 * (cj.w0 + cj.w1)));
               cstack.push_back({rm_c, cj.r1, wm_c, cj.w1, cj.sgn, cj.depth + 1, -1});
               cstack.push_back({rm_c, cj.r1, cj.w0, wm_c, cj.sgn, cj.depth + 1, -1});
               cstack.push_back({cj.r0, rm_c, wm_c, cj.w1, cj.sgn, cj.depth + 1, -1});
@@ -1187,15 +1194,15 @@ inline void certify_origin_L_odd(const RowCtx& rw, std::array<double, 6>& L_orig
             for (int m = 0; m < 6; ++m) {
               // Exact 2D MVT over [rm - dr, rm + dr] x [wm - dw, wm + dw]:
               // |iint (F - F(rm,wm))| <= vol * 0.5 * (dr * sup |dF/drho| + dw * sup |dF/dw|)
-              double err_m = mul_up(0.5, add_up(mul_up(dr, dr_dots[size_t(m)].c[1][2].abs_hi()),
-                                                mul_up(dw, dw_dots[size_t(m)].c[1][2].abs_hi())));
+              double err_m = mul_up(0.5, add_up(mul_up(dr_iv.h, dr_dots[size_t(m)].c[1][2].abs_hi()),
+                                                mul_up(dw_iv.h, dw_dots[size_t(m)].c[1][2].abs_hi())));
               c2_acc[size_t(m)] = c2_acc[size_t(m)] + vol * (mid_dots[size_t(m)].c[2] + I(-err_m, err_m));
             }
           }
         }
       }
     }
-    // Analytical rho >= 8.0 tail on (1/2) d^2/dr_*^2 (R_tail = 8.0 - 0.50 = 7.5, T0 = 56.25, e^{-T0} < 3.8e-25):
+    // Analytical rho >= 8.0 tail on (1/2) d^2/dr_*^2 (R_tail = 8.0 - 0.125 = 7.875 > 7.5, T0 > 56.25, e^{-T0} < 3.8e-25):
     double tail_c2 = (I(1e7) * expneg(I(56.25))).h;
     for (int m = 0; m < 6; ++m) {
       double g2_abs = add_up(c2_acc[size_t(m)].abs_hi(), tail_c2);
@@ -1684,8 +1691,8 @@ inline bool eval_slab(const RowCtx& rw, double r_lo, double r_hi, int n_w, doubl
     }
   }
 
-  I R_tail(rho_max - r_hi);
-  require(R_tail.l >= 7.5 && R_tail.l >= r_hi + 1.5, "R_tail >= 7.5");
+  I R_tail = I(rho_max) - I(r_hi);
+  require(R_tail.l >= 7.5 && R_tail.l >= add_up(r_hi, 1.5), "R_tail >= 7.5");
   I T0 = sq(R_tail);
   I A_lb = (rw.a0 + rw.a2 * T0) * (rw.psi_map(R_tail) - I(s_iv.h));
   require(A_lb.l > 0.5, "A_lb > 0.5");
@@ -2051,24 +2058,65 @@ inline PsiNode1D eval_psi_node_gl2_j4(const RowCtx& rw, double r_k, const std::a
   const double rho_max = double(iceil_i64(std::max(r_k + 8.0, 2.0 * r_k + 2.0)));
   const bool ultra_fine = (r_k <= 0.07);
   const int NR = int(iceil_i64(rho_max * (ultra_fine ? 22.0 : 10.0)));
-  const double HR = rho_max / double(NR);
   const int NW = ultra_fine ? 44 : 24;
+  std::vector<double> r_edges(size_t(NR) + 1), w_edges(size_t(NW) + 1);
+  r_edges[0] = 0.0;
+  for (int ir = 1; ir < NR; ++ir) r_edges[size_t(ir)] = std::min(rho_max, (rho_max * double(ir)) / double(NR));
+  r_edges[size_t(NR)] = rho_max;
+  for (int ir = 0; ir < NR; ++ir) require(r_edges[size_t(ir)] < r_edges[size_t(ir + 1)], "r_edges monotone in eval_psi_node_gl2_j4");
+  w_edges[0] = 0.0;
+  for (int j = 1; j < NW; ++j) w_edges[size_t(j)] = std::min(1.0, double(j) / double(NW));
+  w_edges[size_t(NW)] = 1.0;
+  for (int j = 0; j < NW; ++j) require(w_edges[size_t(j)] < w_edges[size_t(j + 1)], "w_edges monotone in eval_psi_node_gl2_j4");
+
   const I inv_sqrt3 = inv_pos(rw.sqrt3);
   const I c16_45 = rat_i(16, 45);
   const I two_over_pi = I(2.0) / rw.pi_v;
 
+  // Sterbenz-exact verification that [q0.l, q0.h] and [q1.l, q1.h] enclose the exact GL2 nodes m -/+ d/sqrt(3)
+  // of [a, b] (for a == 0, m = d = 0.5*b are power-of-two exact; for a > 0 with b <= 2*a, q - a, b - q, and b - a are Sterbenz-exact):
+  auto check_gl2_nodes = [](double a, double b, const I& q0, const I& q1) {
+    require(a >= 0.0 && b > a && q0.l >= a && q0.h <= b && q1.l >= a && q1.h <= b, "GL2 node outside panel");
+    if (a == 0.0) {
+      const double m = 0.5 * b; // exact power-of-2 exponent decrement
+      const double d2 = mul_dn(m, m), d2_hi = mul_up(m, m);
+      require(q1.l <= m || mul_up(3.0, mul_up(sub_up(q1.l, m), sub_up(q1.l, m))) <= d2, "GL2 q1.l > m + d/sqrt(3)");
+      require(q1.h > m && mul_dn(3.0, mul_dn(sub_dn(q1.h, m), sub_dn(q1.h, m))) >= d2_hi, "GL2 q1.h < m + d/sqrt(3)");
+      require(q0.h >= m || mul_up(3.0, mul_up(sub_up(m, q0.h), sub_up(m, q0.h))) <= d2, "GL2 q0.h < m - d/sqrt(3)");
+      require(q0.l < m && mul_dn(3.0, mul_dn(sub_dn(m, q0.l), sub_dn(m, q0.l))) >= d2_hi, "GL2 q0.l > m - d/sqrt(3)");
+    } else {
+      require(b <= mul_dn(2.0, a), "panel ratio > 2 violates Sterbenz precondition");
+      const double ba = sub_up(b, a); // exact by Sterbenz
+      require(ba == sub_dn(b, a), "Sterbenz b - a failed");
+      const double ba2_lo = mul_dn(ba, ba), ba2_hi = mul_up(ba, ba);
+      // 2*(q - m) = (q - a) - (b - q), where (q - a) and (b - q) are exact by Sterbenz since a <= q <= b <= 2*a:
+      const double u1l = sub_up(q1.l, a), v1l = sub_dn(b, q1.l);
+      const double u1h = sub_dn(q1.h, a), v1h = sub_up(b, q1.h);
+      const double u0l = sub_up(q0.l, a), v0l = sub_dn(b, q0.l);
+      const double u0h = sub_dn(q0.h, a), v0h = sub_up(b, q0.h);
+      require(u1l <= v1l || mul_up(3.0, mul_up(sub_up(u1l, v1l), sub_up(u1l, v1l))) <= ba2_lo, "GL2 q1.l excludes m + d/sqrt(3)");
+      require(u1h > v1h && mul_dn(3.0, mul_dn(sub_dn(u1h, v1h), sub_dn(u1h, v1h))) >= ba2_hi, "GL2 q1.h excludes m + d/sqrt(3)");
+      require(v0h <= u0h || mul_up(3.0, mul_up(sub_up(v0h, u0h), sub_up(v0h, u0h))) <= ba2_lo, "GL2 q0.h excludes m - d/sqrt(3)");
+      require(v0l > u0l && mul_dn(3.0, mul_dn(sub_dn(v0l, u0l), sub_dn(v0l, u0l))) >= ba2_hi, "GL2 q0.l excludes m - d/sqrt(3)");
+    }
+  };
+
   struct WPanel4 {
+    double w0, w1;
     I dw, dw5;
     I cp_q[2], sv_q[2], jac_q[2];
     Jet<4> cp_j4, sv_j4, jac_j4;
   };
-  std::vector<WPanel4> wps(NW);
+  std::vector<WPanel4> wps(static_cast<size_t>(NW));
   for (int j = 0; j < NW; ++j) {
-    double w0 = double(j) / double(NW), w1 = double(j + 1) / double(NW);
-    I wb(w0, w1), wm = I(0.5 * (w0 + w1)), dw = I(0.5 * (w1 - w0));
+    double w0 = w_edges[size_t(j)], w1 = w_edges[size_t(j + 1)];
+    I wb(w0, w1), wm = I(0.5) * (I(w0) + I(w1)), dw = I(0.5) * (I(w1) - I(w0));
+    wps[size_t(j)].w0 = w0;
+    wps[size_t(j)].w1 = w1;
     wps[size_t(j)].dw = dw;
     I dw2 = sq(dw); wps[size_t(j)].dw5 = dw * sq(dw2);
     I wq[2] = {wm - dw * inv_sqrt3, wm + dw * inv_sqrt3};
+    check_gl2_nodes(w0, w1, wq[0], wq[1]);
     for (int q = 0; q < 2; ++q) {
       I w2 = sq(wq[q]), inv1 = inv_pos(I(1.0) + w2);
       wps[size_t(j)].cp_q[q] = (I(1.0) - w2) * inv1;
@@ -2135,11 +2183,11 @@ inline PsiNode1D eval_psi_node_gl2_j4(const RowCtx& rw, double r_k, const std::a
   I acc_psi(0.0), acc_dpsi(0.0);
   std::array<I, 6> acc_g6{};
   for (int ir = 0; ir < NR; ++ir) {
-    double r0 = ir * HR, r1 = (ir + 1) * HR;
-    I rbox(r0, r1), rm = I(0.5 * (r0 + r1)), dr = I(0.5 * (r1 - r0));
+    double r0 = r_edges[size_t(ir)], r1 = r_edges[size_t(ir + 1)];
+    I rbox(r0, r1), rm = I(0.5) * (I(r0) + I(r1)), dr = I(0.5) * (I(r1) - I(r0));
     I dr2 = sq(dr), dr5 = dr * sq(dr2);
     I rq[2] = {rm - dr * inv_sqrt3, rm + dr * inv_sqrt3};
-    rq[0].l = std::max(0.0, rq[0].l);
+    check_gl2_nodes(r0, r1, rq[0], rq[1]);
     Jet<4> r_j4 = Jet<4>::var(rbox);
 
     for (int jw = 0; jw < NW; ++jw) {
@@ -2176,15 +2224,20 @@ inline PsiNode1D eval_psi_node_gl2_j4(const RowCtx& rw, double r_k, const std::a
         } else {
           // Subdivide into 4x4 sub-boxes via Jet<0> enclosure (only triggers if a cell is tiny near a boundary):
           const int NS = 4;
+          double sr_e[NS + 1], sw_e[NS + 1];
+          sr_e[0] = r0; sr_e[NS] = r1;
+          for (int k = 1; k < NS; ++k) sr_e[k] = std::min(r1, std::max(r0, r0 + ((r1 - r0) * double(k)) / double(NS)));
+          sw_e[0] = wp.w0; sw_e[NS] = wp.w1;
+          for (int k = 1; k < NS; ++k) sw_e[k] = std::min(wp.w1, std::max(wp.w0, wp.w0 + ((wp.w1 - wp.w0) * double(k)) / double(NS)));
           for (int sr = 0; sr < NS; ++sr) {
-            I srb(r0 + (r1 - r0)*sr/NS, r0 + (r1 - r0)*(sr+1)/NS);
+            I srb(sr_e[sr], sr_e[sr + 1]);
+            I d_sr = I(sr_e[sr + 1]) - I(sr_e[sr]);
             for (int sw = 0; sw < NS; ++sw) {
-              double sw0 = (double(jw) + double(sw)/NS)/NW, sw1 = (double(jw) + double(sw+1)/NS)/NW;
-              I swb(sw0, sw1), w2 = sq(swb), inv1 = inv_pos(I(1.0) + w2);
+              I swb(sw_e[sw], sw_e[sw + 1]), w2 = sq(swb), inv1 = inv_pos(I(1.0) + w2);
               I scp = I(sgn) * ((I(1.0) - w2) * inv1);
               I ssv = I(2.0) * swb * inv1;
               I sjac = two_over_pi * (I(2.0) * inv1);
-              I svol = I((r1 - r0)/NS) * I((sw1 - sw0));
+              I svol = d_sr * (I(sw_e[sw + 1]) - I(sw_e[sw]));
               Jet<0> p0, dp0;
               std::array<Jet<0>, 6> g0;
               if (eval_ker(Jet<0>(srb), Jet<0>(scp), Jet<0>(ssv), Jet<0>(sjac), p0, dp0, g0)) {
@@ -2192,7 +2245,7 @@ inline PsiNode1D eval_psi_node_gl2_j4(const RowCtx& rw, double r_k, const std::a
                 acc_dpsi = acc_dpsi + svol * dp0.c[0];
                 for (int m = 0; m < 6; ++m) acc_g6[size_t(m)] = acc_g6[size_t(m)] + svol * g0[size_t(m)].c[0];
               } else {
-                // Unconditional non-singular upper/lower fallback (|ph| <= 1):
+                // Unconditional non-singular upper/lower fallback (|ph| <= 1, and |E_odd,m(z)| <= sqrt(T)*(2 + T + T^2) for all T >= 0):
                 I zx = srb * scp - rs, zy = srb * ssv, T = sq(zx) + sq(zy); T.l = std::max(0.0, T.l);
                 I gT = rw.g_eval(T), rtT = sqrti(T);
                 I L_abs = rtT * gT;
@@ -2201,7 +2254,7 @@ inline PsiNode1D eval_psi_node_gl2_j4(const RowCtx& rw, double r_k, const std::a
                 acc_psi  = acc_psi  + svol * I(0.0, (w_r * (L_abs + s_val * D_abs)).h);
                 double dp_bnd = (w_r * D_abs).h;
                 acc_dpsi = acc_dpsi + svol * I(-dp_bnd, dp_bnd);
-                double g_bnd = (w_r * (rtT * (I(1.0) + T + sq(T)))).h;
+                double g_bnd = (w_r * (rtT * (I(2.0) + T + sq(T)))).h;
                 for (int m = 0; m < 6; ++m) acc_g6[size_t(m)] = acc_g6[size_t(m)] + svol * I(-g_bnd, g_bnd);
               }
             }
@@ -2210,7 +2263,9 @@ inline PsiNode1D eval_psi_node_gl2_j4(const RowCtx& rw, double r_k, const std::a
       }
     }
   }
-  I R_tail(rho_max - r_k), T0 = sq(R_tail), T0_2 = sq(T0), T0_3 = T0_2 * T0, T0_4 = sq(T0_2), T0_5 = T0_4 * T0;
+  I R_tail = I(rho_max) - I(r_k);
+  require(R_tail.l >= 8.0, "R_tail >= 8.0 in eval_psi_node_gl2_j4");
+  I T0 = sq(R_tail), T0_2 = sq(T0), T0_3 = T0_2 * T0, T0_4 = sq(T0_2), T0_5 = T0_4 * T0;
   I expT0 = expneg(T0);
   I psi_tail = I(2.0) * (rw.c0 + rw.c1 + rw.c2 + I(s_val.h) * (rw.a0 + rw.a2))
              * (T0_3 + I(3.0)*T0_2 + I(6.0)*T0 + I(6.0)) * expT0;
@@ -2240,7 +2295,7 @@ inline void certify_junta1d_row(const RowCtx& rw,
     rs.r_lo = ra; rs.r_hi = rb;
     rs.s_lo = rw.psi_map(I(ra)).l; rs.s_hi = rw.psi_map(I(rb)).h;
     rs.mu5_slab_lo = mu5_eff_lo;
-    rs.rm = I(0.5 * (ra + rb));
+    rs.rm = I(0.5) * (I(ra) + I(rb));
     rs.EA_mid = sd_p->EA_mid; rs.EA_der = sd_p->EA_der;
     rs.G6_iv = sd_p->G6_odd;
     I J0_t = rw.p2 * (sd_p->U9[3][3] + sd_p->V9[3][3]);
@@ -2397,6 +2452,9 @@ inline void certify_junta1d_row(const RowCtx& rw,
   const I an0_base5(rslabs[0].AN0_iv[5].mid());
   const I an1_base1(rslabs[0].AN1_iv[1].mid());
 
+  const I r_pk = sqrti(rat_i(2, 3));
+  const I f_pk = rat_i(4, 3) * sqrti(rat_i(1, 3));
+  const I r_rt = rw.sqrt2;
   auto eval_brad_abs = [&](double a, double b) -> I {
     // Exact piecewise-monotone enclosure of |r*(r^2 - 2)/sqrt(2)| on [a, b] (zeros/extrema at sqrt(2/3) and sqrt(2)):
     auto f_pt = [&](double x) -> I {
@@ -2405,13 +2463,10 @@ inline void certify_junta1d_row(const RowCtx& rw,
     };
     I fa = f_pt(a), fb = f_pt(b);
     double lo = std::min(fa.l, fb.l), hi = std::max(fa.h, fb.h);
-    // Check if local maximum r = sqrt(2/3) ~ 0.816496580927726 lies in [a, b]:
-    if (a <= 0.8164965810 && b >= 0.8164965808) {
-      I f_pk = (rat_i(4, 3) * sqrti(rat_i(1, 3))); // |(2/3 - 2)*sqrt(2/3)/sqrt(2)| = (4/3)/sqrt(3)!
+    if (a <= r_pk.h && b >= r_pk.l) {
       if (f_pk.h > hi) hi = f_pk.h;
     }
-    // Check if root r = sqrt(2) ~ 1.414213562373095 lies in [a, b]:
-    if (a <= 1.4142135625 && b >= 1.4142135622) lo = 0.0;
+    if (a <= r_rt.h && b >= r_rt.l) lo = 0.0;
     return I(lo, hi);
   };
 
@@ -2574,8 +2629,19 @@ inline ShiftedSlicePoint certify_shifted_slice_point(
   // via 2nd-order Jet<2> midpoint-Taylor quadrature intersected with box bounds + adaptive near-root subdivision + r >= 7.5 tail!
   const int NR_IN = 160, NR_OUT = 56, NR = NR_IN + NR_OUT, NW = 80;
   std::array<double, NR + 1> r_edges{};
-  for (int i = 0; i <= NR_IN; ++i) r_edges[size_t(i)] = 2.5 * double(i) / double(NR_IN);
-  for (int i = 1; i <= NR_OUT; ++i) r_edges[size_t(NR_IN + i)] = 2.5 + 5.0 * double(i) / double(NR_OUT);
+  r_edges[0] = 0.0;
+  for (int i = 1; i < NR_IN; ++i) r_edges[size_t(i)] = std::min(2.5, (2.5 * double(i)) / double(NR_IN));
+  r_edges[size_t(NR_IN)] = 2.5;
+  for (int i = 1; i < NR_OUT; ++i) r_edges[size_t(NR_IN + i)] = std::min(7.5, 2.5 + (5.0 * double(i)) / double(NR_OUT));
+  r_edges[size_t(NR)] = 7.5;
+  for (int i = 0; i < NR; ++i) require(r_edges[size_t(i)] < r_edges[size_t(i + 1)], "r_edges monotone in shifted slice");
+
+  std::array<double, NW + 1> w_edges_sh{};
+  w_edges_sh[0] = 0.0;
+  for (int j = 1; j < NW; ++j) w_edges_sh[size_t(j)] = std::min(1.0, double(j) / double(NW));
+  w_edges_sh[size_t(NW)] = 1.0;
+  for (int j = 0; j < NW; ++j) require(w_edges_sh[size_t(j)] < w_edges_sh[size_t(j + 1)], "w_edges_sh monotone");
+
   const I one_over_pi = inv_pos(rw.pi_v);
   const I one_third = rat_i(1, 3);
 
@@ -2586,8 +2652,8 @@ inline ShiftedSlicePoint certify_shifted_slice_point(
     Jet<2> cp_j2, sv_j2, jw_j2;
   };
   auto make_wc = [&](double w0, double w1) -> WCellJ2 {
-    I hw(0.5 * (w1 - w0));
-    I wm(0.5 * (w0 + w1)), wm2 = sq(wm), invm = inv_pos(I(1.0) + wm2);
+    I hw = I(0.5) * (I(w1) - I(w0));
+    I wm = I(0.5) * (I(w0) + I(w1)), wm2 = sq(wm), invm = inv_pos(I(1.0) + wm2);
     I cp_m = (I(1.0) - wm2) * invm; cp_m.l = std::max(0.0, cp_m.l); cp_m.h = std::min(1.0, cp_m.h);
     I sv_m = I(2.0) * wm * invm;    sv_m.l = std::max(0.0, sv_m.l); sv_m.h = std::min(1.0, sv_m.h);
     I jw_m = (I(2.0) * invm) * one_over_pi;
@@ -2602,7 +2668,7 @@ inline ShiftedSlicePoint certify_shifted_slice_point(
     return {w0, w1, hw, Jet<0>(cp_m), Jet<0>(sv_m), Jet<0>(jw_m), cp_j2, sv_j2, jw_j2};
   };
   std::vector<WCellJ2> wcs(NW);
-  for (int j = 0; j < NW; ++j) wcs[size_t(j)] = make_wc(double(j) / NW, double(j + 1) / NW);
+  for (int j = 0; j < NW; ++j) wcs[size_t(j)] = make_wc(w_edges_sh[size_t(j)], w_edges_sh[size_t(j + 1)]);
 
   // Bins 0..95: R^2 eighth-octave Bernstein/Triangle/SOS bins (cells with |Y_sh|_lo >= rcut > 0, eps_loc(z) = 0);
   // Bins 96..103: R^3 near-root sub-bins (cells with |Y_sh|_lo < rcut, eps_loc(z) = eps > 0);
@@ -2702,7 +2768,7 @@ inline ShiftedSlicePoint certify_shifted_slice_point(
     for (int jw = 0; jw < NW; ++jw) {
       for (double c_sgn : {+1.0, -1.0}) {
         for (double s_sgn : {+1.0, -1.0}) {
-          cstack.push_back({r_edges[size_t(ir)], r_edges[size_t(ir+1)], double(jw)/NW, double(jw+1)/NW, c_sgn, s_sgn, 0, jw});
+          cstack.push_back({r_edges[size_t(ir)], r_edges[size_t(ir+1)], w_edges_sh[size_t(jw)], w_edges_sh[size_t(jw+1)], c_sgn, s_sgn, 0, jw});
           while (!cstack.empty()) {
             SJob jb = cstack.back(); cstack.pop_back();
             WCellJ2 wc_loc;
@@ -2720,7 +2786,8 @@ inline ShiftedSlicePoint certify_shifted_slice_point(
             bool straddles_cut = (Yn2_b.l < rcut2.h && Yn2_b.h > mul_dn(0.85, rcut2.l));
             bool very_near_root = (Yn2_b.l < mul_up(4.0, eps2.h));
             if ((jb.depth < 2 && straddles_cut) || (jb.depth < 3 && very_near_root)) {
-              double rm_c = 0.5*(jb.r0+jb.r1), wm_c = 0.5*(jb.w0+jb.w1);
+              double rm_c = std::min(jb.r1, std::max(jb.r0, 0.5*(jb.r0+jb.r1)));
+              double wm_c = std::min(jb.w1, std::max(jb.w0, 0.5*(jb.w0+jb.w1)));
               cstack.push_back({rm_c, jb.r1, wm_c, jb.w1, jb.cs, jb.ss, jb.depth+1, -1});
               cstack.push_back({rm_c, jb.r1, jb.w0, wm_c, jb.cs, jb.ss, jb.depth+1, -1});
               cstack.push_back({jb.r0, rm_c, wm_c, jb.w1, jb.cs, jb.ss, jb.depth+1, -1});
@@ -2750,7 +2817,7 @@ inline ShiftedSlicePoint certify_shifted_slice_point(
               bid = 96 + std::max(0, std::min(7, sub));
             }
 
-            I hr(0.5 * (jb.r1 - jb.r0)), rm(0.5 * (jb.r0 + jb.r1));
+            I hr = I(0.5) * (I(jb.r1) - I(jb.r0)), rm = I(0.5) * (I(jb.r0) + I(jb.r1));
             I vol = I(4.0) * (hr * wc.hw);
             I w_r2 = vol * (one_third * sq(hr));
             I w_w2 = vol * (one_third * sq(wc.hw));
@@ -3354,7 +3421,7 @@ RowResult certify_row(const RowCtx& rw, const LadderBank& bank, const std::vecto
       RadialSlab1D rs1d{};
       rs1d.r_lo = jb.a; rs1d.r_hi = jb.b; rs1d.s_lo = s_lo; rs1d.s_hi = s_hi;
       rs1d.mu5_slab_lo = mu5_by_ia[size_t(chosen_ia)];
-      rs1d.rm = I(0.5 * (jb.a + jb.b));
+      rs1d.rm = I(0.5) * (I(jb.a) + I(jb.b));
       rs1d.EA_mid = sd.EA_mid; rs1d.EA_der = sd.EA_der;
       rs1d.G6_iv = sd.G6_odd;
       I ED2_sl = I(3.0) * (J0 + sq(rw.bA) * J2 + sq(rw.bB) * sd.J3_ab);
@@ -3666,13 +3733,33 @@ int main(int argc, char** argv) {
     {20, 0,  1, 4,   0,  1, 0, 1,  23, 50, 0, 1,   1,  20,   7,  40},
     {20, 0,  1, 2,   0,  1, 1, 5,  11, 20, 0, 1,   1,  25,   1,   5}
   }};
+  std::vector<SliceSpec> active_slices;
   for (const auto& sp : SLICE_SPECS) {
     if (single_idx >= 0 && sp.row_idx != single_idx) continue;
-    RowCtx rctx(G80_ROWS[size_t(sp.row_idx)]);
-    out_slices.push_back(certify_shifted_slice_point(
-        rctx, bank, tau_edges, sp.ia, sp.sn, sp.sd, sp.rax_n, sp.rax_d, sp.ray_n, sp.ray_d,
-        sp.rbx_n, sp.rbx_d, sp.rby_n, sp.rby_d, sp.ep_n, sp.ep_d, sp.rc_n, sp.rc_d));
+    active_slices.push_back(sp);
   }
+  out_slices.resize(active_slices.size());
+  size_t next_slice = 0;
+  auto slice_worker = [&]() {
+    enforce_fe_upward();
+    while (true) {
+      size_t s_idx = 0;
+      {
+        std::lock_guard<std::mutex> lk(io_mtx);
+        if (next_slice >= active_slices.size()) break;
+        s_idx = next_slice++;
+      }
+      const auto& sp = active_slices[s_idx];
+      RowCtx rctx(G80_ROWS[size_t(sp.row_idx)]);
+      out_slices[s_idx] = certify_shifted_slice_point(
+          rctx, bank, tau_edges, sp.ia, sp.sn, sp.sd, sp.rax_n, sp.rax_d, sp.ray_n, sp.ray_d,
+          sp.rbx_n, sp.rbx_d, sp.rby_n, sp.rby_d, sp.ep_n, sp.ep_d, sp.rc_n, sp.rc_d);
+    }
+  };
+  int slice_threads = std::min(n_threads, std::max(1, int(active_slices.size())));
+  std::vector<std::thread> slice_pool;
+  for (int t = 0; t < slice_threads; ++t) slice_pool.emplace_back(slice_worker);
+  for (auto& th : slice_pool) th.join();
 
   double elapsed_s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t_start).count();
   write_json_receipt(out_rows, out_slices, elapsed_s);

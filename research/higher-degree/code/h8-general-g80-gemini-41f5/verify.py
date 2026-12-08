@@ -246,6 +246,17 @@ def audit_cpp_source(cpp_src: str) -> None:
     for fn in banned_calls:
         pat = re.compile(rf"(?<![A-Za-z0-9_])(?:std::)?{fn}\s*\(")
         check(pat.search(cleaned) is None, f"certify_h8_general.cpp calls banned routine '{fn}'")
+    # Guard against FE_UPWARD scalar-rounded singleton midpoints/half-widths or tail radii:
+    bad_mid = re.compile(r"\bI(?:\s+[A-Za-z_][A-Za-z0-9_]*)?\s*\(\s*0\.5\s*\*")
+    check(bad_mid.search(cleaned) is None, "certify_h8_general.cpp contains scalar-rounded singleton I(0.5 * ...)")
+    bad_rtail = re.compile(r"\bI(?:\s+[A-Za-z_][A-Za-z0-9_]*)?\s*\(\s*rho_max\s*-")
+    check(bad_rtail.search(cleaned) is None, "certify_h8_general.cpp contains scalar-rounded I(rho_max - ...)")
+    bad_g6_fb = re.compile(r"I\(1\.0\)\s*\+\s*T\s*\+\s*sq\(T\)")
+    check(bad_g6_fb.search(cleaned) is None, "certify_h8_general.cpp contains non-dominating 1 + T + T^2 fallback")
+    check(
+        cleaned.count("check_gl2_nodes") >= 3,
+        "certify_h8_general.cpp must define and invoke check_gl2_nodes on GL2 r and w panels",
+    )
 
 
 _CANON_INT_PAT = r"-?(?:0|[1-9][0-9]*)"
@@ -836,7 +847,22 @@ def verify_symbolic_rank_zero_r3_sos_and_kjsec() -> None:
         ),
     )
     rhs_r3 = poly_sub({}, poly_add(sos_core, r3_slack))
-    check(lhs_r3 == rhs_r3, "Exact 6-variable R^3-lifted Sharp Coupled SOS polynomial identity failed!")
+    check(lhs_r3 == rhs_r3, "Exact 6-variable R^3-lifted Sharp Coupled SOS polynomial identity failed")
+
+    # 3.4b: Fallback majorant in eval_psi_node_gl2_j4: |T^2 - 6*T + 6|/sqrt(12) < 2 + T + T^2 for all T >= 0:
+    # Check 12*(2 + T + T^2)^2 - (T^2 - 6*T + 6)^2 == 11*T^4 + 36*T^3 + 12*T^2 + 120*T + 12 (all coeffs > 0):
+    T1 = {(1, 0, 0, 0, 0, 0): F(1)}
+    p_dom = poly_add({(0,) * 6: F(2)}, poly_add(T1, poly_mul(T1, T1)))
+    p_lag = poly_add(poly_mul(T1, T1), poly_add(poly_mul({(0,) * 6: F(-6)}, T1), {(0,) * 6: F(6)}))
+    fb_diff = poly_sub(poly_mul({(0,) * 6: F(12)}, poly_mul(p_dom, p_dom)), poly_mul(p_lag, p_lag))
+    fb_exp = {
+        (0, 0, 0, 0, 0, 0): F(12),
+        (1, 0, 0, 0, 0, 0): F(120),
+        (2, 0, 0, 0, 0, 0): F(12),
+        (3, 0, 0, 0, 0, 0): F(36),
+        (4, 0, 0, 0, 0, 0): F(11),
+    }
+    check(fb_diff == fb_exp and all(v > 0 for v in fb_diff.values()), "Fallback majorant 2 + T + T^2 polynomial check failed")
 
     # Also verify eps-regularization elementary bound: for all r >= 0, eps > 0, mu = sqrt(r^2 + eps^2):
     # 2*(mu - r) == 2*eps^2 / (mu + r) <= 2*eps:
@@ -866,6 +892,115 @@ def verify_symbolic_rank_zero_r3_sos_and_kjsec() -> None:
     mu_X = F(1)
     C_star = L2_9 / (1 - mu_P)
     check(p2 - mu_X > (1 - mu_P) / L2_9 and C_star < F(3872, 1000), "shifted-core C_* = (20/19)*L2_9 check failed")
+    verify_gl2_panel_enclosure_pure_fraction(use_interval_midpoint=True)
+
+
+def _b64_pow2(e: int) -> F:
+    return F(1 << e, 1) if e >= 0 else F(1, 1 << (-e))
+
+
+def _b64_round_pos(q: F, *, upward: bool) -> F:
+    check(q > 0, "_b64_round_pos requires q > 0")
+    e = q.numerator.bit_length() - q.denominator.bit_length() - 1
+    while q < _b64_pow2(e):
+        e -= 1
+    while q >= _b64_pow2(e + 1):
+        e += 1
+    check(e >= -1022, "subnormal in _b64_round_pos")
+    step = _b64_pow2(e - 52)
+    num = q.numerator * step.denominator
+    den = q.denominator * step.numerator
+    k, rem = divmod(num, den)
+    if rem != 0 and upward:
+        k += 1
+    if k == (1 << 53):
+        return _b64_pow2(e + 1)
+    check((1 << 52) <= k < (1 << 53), "mantissa range in _b64_round_pos")
+    return k * step
+
+
+def _b64_round(q: F, *, upward: bool) -> F:
+    if q == 0:
+        return F(0)
+    if q > 0:
+        return _b64_round_pos(q, upward=upward)
+    return -_b64_round_pos(-q, upward=not upward)
+
+
+def _b64_iv_add(a: tuple[F, F], b: tuple[F, F]) -> tuple[F, F]:
+    return (_b64_round(a[0] + b[0], upward=False), _b64_round(a[1] + b[1], upward=True))
+
+
+def _b64_iv_sub(a: tuple[F, F], b: tuple[F, F]) -> tuple[F, F]:
+    return (_b64_round(a[0] - b[1], upward=False), _b64_round(a[1] - b[0], upward=True))
+
+
+def _b64_iv_mul_pos(a: tuple[F, F], b: tuple[F, F]) -> tuple[F, F]:
+    check(a[0] >= 0 and b[0] >= 0, "_b64_iv_mul_pos requires non-negative intervals")
+    return (_b64_round(a[0] * b[0], upward=False), _b64_round(a[1] * b[1], upward=True))
+
+
+def verify_gl2_panel_enclosure_pure_fraction(*, use_interval_midpoint: bool = True) -> None:
+    """Simulate IEEE-754 binary64 FE_UPWARD GL2 panel node construction in pure Fraction
+    arithmetic across ordinary (rho_max=9, NR=90) and ultra-fine (rho_max=9, NR=198, NW=24,44)
+    meshes, verifying that [rq[0].l, rq[0].h] and [rq[1].l, rq[1].h] enclose the exact
+    mathematical Gauss-Legendre nodes m -/+ d/sqrt(3) of every floating-point panel [a, b]."""
+    s3_lo, s3_hi = sqrt_frac_iv(F(3), 80)
+    sqrt3_b64 = (_b64_round(s3_lo, upward=False), _b64_round(s3_hi, upward=True))
+    inv_sqrt3_b64 = (
+        _b64_round(F(1) / sqrt3_b64[1], upward=False),
+        _b64_round(F(1) / sqrt3_b64[0], upward=True),
+    )
+    half_iv = (F(1, 2), F(1, 2))
+
+    meshes: list[list[F]] = []
+    if use_interval_midpoint:
+        for rho_max, nr in ((F(9), 90), (F(9), 198), (F(52), 520)):
+            edges = [F(0)]
+            for ir in range(1, nr):
+                v = _b64_round((rho_max * ir) / nr, upward=True)
+                edges.append(v if v < rho_max else rho_max)
+            edges.append(rho_max)
+            meshes.append(edges)
+        for nw in (24, 44):
+            w_ed = [F(0)] + [_b64_round(F(j, nw), upward=True) for j in range(1, nw)] + [F(1)]
+            meshes.append(w_ed)
+    else:
+        hr = _b64_round(F(9, 90), upward=True)
+        meshes.append([_b64_round(ir * hr, upward=True) for ir in range(91)])
+
+    for edges in meshes:
+        for i in range(len(edges) - 1):
+            r0, r1 = edges[i], edges[i + 1]
+            check(r0 < r1, "non-monotone GL2 panel edges")
+            m_exact = (r0 + r1) / 2
+            d_exact = (r1 - r0) / 2
+            if use_interval_midpoint:
+                rm = _b64_iv_mul_pos(half_iv, _b64_iv_add((r0, r0), (r1, r1)))
+                dr = _b64_iv_mul_pos(half_iv, _b64_iv_sub((r1, r1), (r0, r0)))
+            else:
+                rm_up = _b64_round(F(1, 2) * _b64_round(r0 + r1, upward=True), upward=True)
+                dr_up = _b64_round(F(1, 2) * _b64_round(r1 - r0, upward=True), upward=True)
+                rm = (rm_up, rm_up)
+                dr = (dr_up, dr_up)
+            rq0 = _b64_iv_sub(rm, _b64_iv_mul_pos(dr, inv_sqrt3_b64))
+            rq1 = _b64_iv_add(rm, _b64_iv_mul_pos(dr, inv_sqrt3_b64))
+            check(
+                rq1[0] <= m_exact or 3 * (rq1[0] - m_exact) ** 2 <= d_exact ** 2,
+                f"GL2 positive node excluded from below on panel {i}: 3*(L-m)^2 - d^2 = {3 * (rq1[0] - m_exact) ** 2 - d_exact ** 2}",
+            )
+            check(
+                rq1[1] > m_exact and 3 * (rq1[1] - m_exact) ** 2 >= d_exact ** 2,
+                f"GL2 positive node excluded from above on panel {i}",
+            )
+            check(
+                rq0[1] >= m_exact or 3 * (m_exact - rq0[1]) ** 2 <= d_exact ** 2,
+                f"GL2 negative node excluded from above on panel {i}",
+            )
+            check(
+                rq0[0] < m_exact and 3 * (m_exact - rq0[0]) ** 2 >= d_exact ** 2,
+                f"GL2 negative node excluded from below on panel {i}",
+            )
 
 
 # ============================================================================
@@ -1376,9 +1511,14 @@ def verify_rows_theorems_2_to_5(data: dict, bind_info: dict) -> dict:
         )
         b_crit_frac_lo = (4 * c2_lo * (r_star_rat ** 3) + 2 * c1_lo * r_star_rat) / s2_hi
         b_crit_rec = dyadic_to_frac(r["B_crit_lo_dy"])
+        # Elementary r = 2 (T = 4) upper bounds on B_{crit,j} = inf_{r > 0} g_j(r^2)/(sqrt(2)*r):
+        # g_j(4)/(2*sqrt(2)) = (l + 2*beta - nu5/sqrt(3))/(2*sqrt(2)) < (50/141)*(l + 2*beta):
+        b_crit_r2_hi = (l + 2 * beta - nu5 / s3_hi) / (2 * s2_lo)
+        b_crit_rat_hi = F(50, 141) * (l + 2 * beta)
         check(
-            F(3, 10) < b_crit_rec <= b_crit_frac_lo and b_crit_frac_lo - b_crit_rec < F(1, 10 ** 9),
-            f"{tag}: B_crit_lo_dy exceeds or disagrees with pure-Fraction SOS lower bound",
+            F(3, 10) < b_crit_rec <= b_crit_frac_lo < b_crit_r2_hi < b_crit_rat_hi
+            and b_crit_frac_lo - b_crit_rec < F(1, 10 ** 9),
+            f"{tag}: B_crit_lo_dy exceeds SOS lower bound or violates r=2 upper bound",
         )
 
         # Gate 5: Sharpness of 0.8000 (inf_{c11} Z_ret(c11) > 1 on <= 0.7900, rescue on 0.8000..0.8100):
@@ -1585,13 +1725,12 @@ def verify_rows_theorems_2_to_5(data: dict, bind_info: dict) -> dict:
                 )
                 if sh14_cert > max_junta_sh14_cert_all:
                     max_junta_sh14_cert_all = sh14_cert
-                if t_num >= 8400:
-                    if t_num <= 8750 and sh14_cert > max_junta_sh14_cert_84:
-                        max_junta_sh14_cert_84 = sh14_cert
-                    check(
-                        lj_iv[1] + g15_hi < c_cert_star,
-                        f"{tag} mult {pt['mult']}: full 15-sector payoff >= G80LC C_cert_star",
-                    )
+                if 8400 <= t_num <= 8750 and sh14_cert > max_junta_sh14_cert_84:
+                    max_junta_sh14_cert_84 = sh14_cert
+                check(
+                    lj_iv[1] + g15_hi < c_cert_star,
+                    f"{tag} mult {pt['mult']}: full 15-sector payoff >= G80LC C_cert_star",
+                )
 
         # Gate 8 (Theorem 5): Nonzero (A, B) cross-coupling exteriors & zero-H5 linear-in-V_r cutoffs:
         s_ext1 = dyadic_to_frac(r["s_ext17_t1_hi_dy"])
@@ -1636,6 +1775,7 @@ def verify_rows_theorems_2_to_5(data: dict, bind_info: dict) -> dict:
     check(len(slices) == 12, f"expected 12 shifted_ab_slices, got {len(slices)}")
     valid_coup_A = {F(lad["A"][0], lad["A"][1]) for lad in data["coup_ladders"]}
     row_by_tag = {r["tag"]: r for r in data["rows"]}
+    n_subcrit = 0
     n_supercrit = 0
     max_slice_ratio = F(0)
     min_slice_mu5 = None
@@ -1659,10 +1799,20 @@ def verify_rows_theorems_2_to_5(data: dict, bind_info: dict) -> dict:
             max_slice_lam18 = min_lam18
         rho_n2 = rax * rax + ray * ray + rbx * rbx + rby * rby
         check(rho_n2 > 0, f"slice on {rt}: zero rho")
+        r_ints = row_by_tag[rt]["ints"]
         b_crit_lo = dyadic_to_frac(row_by_tag[rt]["B_crit_lo_dy"])
-        bB_row = F(row_by_tag[rt]["ints"][3], 1000000)
+        l_row = F(r_ints[0], 1000000)
+        beta_row = F(r_ints[1], 1000000)
+        nu_row = F(r_ints[4], 1000000)
+        # Upper bounds on B_{crit,rt} from r = 2 (T = 4): B_crit <= (l + 2*beta - nu5/sqrt(3))/(2*sqrt(2)) < (50/141)*(l + 2*beta):
+        b_crit_r2_hi = (l_row + 2 * beta_row - nu_row / s3_hi) / (2 * s2_lo)
+        b_crit_rat_hi = F(50, 141) * (l_row + 2 * beta_row)
+        check(b_crit_lo < b_crit_r2_hi < b_crit_rat_hi, f"slice on {rt}: B_crit bounds inverted")
+        bB_row = F(r_ints[3], 1000000)
         eff_b2 = ((-bB_row) * s_q + rbx) ** 2 + rby * rby
-        if eff_b2 >= b_crit_lo * b_crit_lo:
+        if eff_b2 < b_crit_lo * b_crit_lo:
+            n_subcrit += 1
+        if eff_b2 >= b_crit_rat_hi * b_crit_rat_hi:
             n_supercrit += 1
         mu5_ep = dyadic_to_frac(sp["mu5_eps_lo_dy"])
         dab_hi = dyadic_to_frac(sp["delta_ab_hi_dy"])
@@ -1673,7 +1823,10 @@ def verify_rows_theorems_2_to_5(data: dict, bind_info: dict) -> dict:
             max_slice_ratio = ratio_mug
         min_slice_mu5 = mu5_ep if min_slice_mu5 is None else min(min_slice_mu5, mu5_ep)
 
-    check(n_supercrit >= 8, f"expected >= 8 slices in/above rank-zero visible-root regime >= B_crit, got {n_supercrit}")
+    check(
+        n_subcrit == 4 and n_supercrit == 8,
+        f"expected 4 subcritical (< B_crit_lo) and 8 supercritical (>= (50/141)(l+2*beta) > B_crit) slices, got ({n_subcrit}, {n_supercrit})",
+    )
     check(
         min_mu5_83 is not None and min_mu5_84 is not None and min_mu5_boost_84 is not None
         and min_u_odd_df is not None and min_Vr_crit_83 is not None and min_slice_mu5 is not None,
@@ -1936,8 +2089,8 @@ def main() -> int:
         print(f"  receipt size                    : {nbytes} bytes (< 300000)")
         print(f"  Sturm A=inf rungs verified      : {ld['n_inf_rungs']} / 240")
         print(f"  Bernstein A<inf rungs verified  : {ld['n_coup_rungs']} / 2457 (max {ld['max_bern_boxes']} boxes)")
-        print(f"  max ALL-15  (0.8300..0.8860)    : {fmt_dec(rw['max_all15_83'], 6, upper=True)} (< 1 on 14 rows; 0.8300 rescued!)")
-        print(f"  min mu5_eff (0.8400..0.8860)    : {fmt_dec(rw['min_mu5_84'], 4, upper=False)} (>= {fmt_dec(rw['min_mu5_boost_84'], 1, upper=False)}x vs H8FIN!)")
+        print(f"  max ALL-15  (0.8300..0.8860)    : {fmt_dec(rw['max_all15_83'], 6, upper=True)} (< 1 on 14 rows; 0.8300 rescued)")
+        print(f"  min mu5_eff (0.8400..0.8860)    : {fmt_dec(rw['min_mu5_84'], 4, upper=False)} (>= {fmt_dec(rw['min_mu5_boost_84'], 1, upper=False)}x vs H8FIN)")
         print(f"  max chi=42 junta 14-share (all) : {fmt_dec(rw['max_junta_sh14_cert_all'], 4, upper=True)} (< 0.35 across all 56/56 pts; <= {fmt_dec(rw['max_junta_sh14_cert_84'], 4, upper=True)} on 0.8400..0.8750)")
         print(f"  max 17-sector s_ext / R_ext     : s <= {fmt_dec(rw['max_s_ext17'], 3, upper=True)}, |rho| <= {fmt_dec(rw['max_R_ext17'], 3, upper=True)}")
         print(f"  R^3 shifted slices across B_crit: 12/12 certified ({rw['n_supercrit_slices']} at/above B_crit; max delta/mug <= {fmt_dec(rw['max_slice_ratio'], 4, upper=True)})")

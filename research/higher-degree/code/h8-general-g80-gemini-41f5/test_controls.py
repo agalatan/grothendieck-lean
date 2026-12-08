@@ -50,7 +50,7 @@ def main() -> int:
         base_size,
         audit_self_files=(HERE / "verify.py", Path(__file__).resolve()),
     )
-    print("[test_controls.py] Baseline verification passed; running 42 negative/corruption controls...")
+    print("[test_controls.py] Baseline verification passed; running 45 negative/corruption controls...")
 
     # 1. AST assert statement injection:
     expect_failure(
@@ -358,7 +358,32 @@ def main() -> int:
         V.run_all_checks(d, base_cpp, repo_root, base_size)
     expect_failure("C42_shifted_slice_unverified_A_sh_rejected", c42)
 
-    print("[test_controls.py] ALL 42/42 NEGATIVE & CORRUPTION CONTROLS PASSED.")
+    # 43. C++ FE_UPWARD scalar-rounded singleton midpoint I(0.5 * (r0 + r1)) rejected by source audit:
+    bad_cpp_43 = base_cpp.replace("I(0.5) * (I(r0) + I(r1))", "I(0.5 * (r0 + r1))", 1)
+    V.check(bad_cpp_43 != base_cpp, "precondition C43 failed")
+
+    def c43():
+        d = copy.deepcopy(base_data)
+        d["meta"]["source_sha256"] = hashlib.sha256(bad_cpp_43.encode("utf-8")).hexdigest()
+        V.run_all_checks(d, bad_cpp_43, repo_root, base_size)
+    expect_failure("C43_cpp_scalar_midpoint_singleton_rejected", c43)
+
+    # 44. Pure-Fraction IEEE-754 FE_UPWARD GL2 panel check rejects upward-rounded singleton midpoint (HR=up(9/90), ir=5):
+    expect_failure(
+        "C44_gl2_upward_singleton_midpoint_excludes_exact_node",
+        lambda: V.verify_gl2_panel_enclosure_pure_fraction(use_interval_midpoint=False),
+    )
+
+    # 45. Supercritical shifted-core slice placed above B_crit_lo but below (50/141)*(l + 2*beta) upper bound rejected:
+    def c45():
+        d = copy.deepcopy(base_data)
+        # On 0.8860, s = 1/4 (-b_B*s = +0.02956725), rB = 405/1000 gives |-b_B*s + r_B| = 0.434567 > B_crit_lo (0.43384)
+        # but < (50/141)*(l + 2*beta) (0.44777), failing the true upper-bound crossing check:
+        d["shifted_ab_slices"][10]["rB"] = [[405, 1000], [0, 1]]
+        V.run_all_checks(d, base_cpp, repo_root, base_size)
+    expect_failure("C45_shifted_slice_below_bcrit_upper_bound_rejected", c45)
+
+    print("[test_controls.py] ALL 45/45 NEGATIVE & CORRUPTION CONTROLS PASSED.")
     return 0
 
 
