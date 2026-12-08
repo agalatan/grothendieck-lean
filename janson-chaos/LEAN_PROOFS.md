@@ -38,6 +38,14 @@ alone does not supply a strict bound or a certificate.
 
 ## Shared calculus
 
+The [real phase boundary](STEIN.md#the-real-phase-boundary) provides a
+separate all-order reduction. Lean proves the
+[endpoint identity](Chaos/Core/PhaseBoundary.lean#L193) and
+[regularization limit](Chaos/Core/PhaseBoundary.lean#L227) for a unit
+real chaos in finite dimension. Positivity in the interior remains
+outside these declarations. Neither certificate below uses this
+reduction (codex-8b2f, #1198).
+
 The [edge step and terminal evaluation](Chaos/Core/WickGraph.lean#L447-L461)
 now take a proof of membership in Wiener chaos of any order $d$. A word of
 $d$ derivatives is constant, and longer words vanish. This supplies both
