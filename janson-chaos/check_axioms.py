@@ -13,6 +13,33 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+REQUIRED = {
+    "Chaos.Core.janson_countable",
+    "Chaos.Core.janson_L2",
+    "Chaos.Core.janson_L2_integral",
+    "Chaos.janson",
+    "Chaos.real_l1_le",
+    "Chaos.real_l1_lt",
+    "Chaos.real_l1_eq_iff",
+    "Chaos.pair_l1_le",
+    "Chaos.pair_l1_lt",
+    "Chaos.realWick_l1_le",
+    "Chaos.realWick_l1_lt",
+    "Chaos.complexWick_l1_le",
+    "Chaos.complexWick_l1_lt",
+    "Chaos.wickPolynomial_mem",
+    "Chaos.complexWickPolynomial_mem",
+    "Chaos.evalPair_createComplex",
+    "Chaos.Core.mem_wienerChaos_iff_chaos",
+    "Chaos.Core.exists_polynomial_of_mem_wienerChaos",
+    "Chaos.Core.WienerChaos.toLp_mem_wienerChaos",
+    "Chaos.Core.janson",
+    "Chaos.Core.WienerChaos.l1_le",
+    "Chaos.Core.WienerChaos.l1_lt",
+    "Chaos.Core.WienerChaos.l1_eq_iff",
+    "Chaos.Core.WienerChaos.pair_l1_le",
+    "Chaos.Core.WienerChaos.pair_l1_lt",
+}
 
 
 def parse(text):
@@ -33,8 +60,8 @@ def main():
     reports = parse(text)
     requested = re.findall(r"^#print axioms (\S+)", (HERE / "Axioms.lean").read_text(), re.M)
     errors = []
-    if not requested:
-        errors.append("Axioms.lean requests no report")
+    for name in sorted(REQUIRED.difference(requested)):
+        errors.append(f"Axioms.lean omits required theorem {name}")
     for name in requested:
         if name not in reports:
             errors.append(f"no axiom report for {name}")

@@ -2,6 +2,25 @@ import JansonChaos
 
 /-! Audit the public comparisons and the interpolation steps with `check_axioms.py`. -/
 
+#print axioms Chaos.Core.janson_countable
+#print axioms Chaos.Core.janson_L2
+#print axioms Chaos.Core.janson_L2_integral
+#print axioms Chaos.janson
+#print axioms Chaos.real_l1_le
+#print axioms Chaos.real_l1_lt
+#print axioms Chaos.real_l1_eq_iff
+#print axioms Chaos.pair_l1_le
+#print axioms Chaos.pair_l1_lt
+#print axioms Chaos.realWick_l1_le
+#print axioms Chaos.realWick_l1_lt
+#print axioms Chaos.complexWick_l1_le
+#print axioms Chaos.complexWick_l1_lt
+#print axioms Chaos.wickPolynomial_mem
+#print axioms Chaos.complexWickPolynomial_mem
+#print axioms Chaos.evalPair_createComplex
+#print axioms Chaos.Core.mem_wienerChaos_iff_chaos
+#print axioms Chaos.Core.exists_polynomial_of_mem_wienerChaos
+#print axioms Chaos.Core.WienerChaos.toLp_mem_wienerChaos
 #print axioms Chaos.Core.janson
 #print axioms Chaos.Core.WienerChaos.l1_le
 #print axioms Chaos.Core.WienerChaos.l1_lt

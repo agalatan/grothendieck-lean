@@ -33,6 +33,21 @@ jobs:
             test "$?" -eq 1
           fi
 
+      - name: Check public notation and option changes
+        working-directory: janson-chaos
+        run: |
+          # Local notation stays inside its file. The only standalone option
+          # used by this package raises the elaborator heartbeat budget.
+          python3 - <<'PYTHON'
+          import pathlib, re
+          for p in [*pathlib.Path("Chaos").rglob("*.lean"), pathlib.Path("Axioms.lean"), pathlib.Path("JansonChaos.lean")]:
+              for i, line in enumerate(p.read_text().splitlines(), 1):
+                  if re.match(r"^\s*((scoped\s+)?notation|set_option)\b", line) and not re.fullmatch(
+                      r"\s*set_option maxHeartbeats [1-9][0-9]*( in)?\s*", line
+                  ):
+                      raise SystemExit(f"{p}:{i}: review option or public notation: {line}")
+          PYTHON
+
       - name: Lean toolchain and Mathlib
         uses: leanprover/lean-action@v1
         with:
