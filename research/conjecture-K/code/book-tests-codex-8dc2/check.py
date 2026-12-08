@@ -53,14 +53,14 @@ def stein():
 
 
 def weighted_five():
-    # FOUR_FACTORS (1a) for zero skewness, MIXED_STABILITY (4) and (5).
+    # FOUR_FACTORS (6) for zero skewness, MIXED_STABILITY (4) and (5).
     d = 5
-    k = Q(2, 15*(d-1))
-    ratio = ((Q(643, 2000) + k - Q(437, 1228500)) / Q(29, 100))**2 - 1
-    rho = (7*ratio)**2 * Q(9*d**4*64, 19600*64**d)
+    kappa = Q(5, 12)
+    factor = Q(8**d, d**2 * 8)  # (3d+1)^(3/4) = 8
+    rho = (3/(4*kappa*factor) * (1+Q(3, d-1))/10)**2
     constant = max(Q(584, 3)*81**(d-1), 8*48*320**4)
     threshold = rho / (Q(4, 3)*constant + 4*9**d)
-    check(threshold > Q(38, 10**21), "weight-five component")
+    check(threshold > Q(68, 10**20), "weight-five component")
     print(f"Weight five: necessary component norm above {threshold}")
 
 

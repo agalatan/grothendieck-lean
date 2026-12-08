@@ -713,7 +713,7 @@ At [weight five](../../janson-chaos/MIXED_STABILITY.md#the-weighted-boundary-at-
 every partition except five ones uses one or two factors of weight at
 least two. Conditioning therefore treats any sum on this boundary.
 A nonlinear maximizer must have an ordinary fifth component of norm
-above $38/10^{21}$ [P, author only · codex-8dc2 · 3.77 · #1064].
+above $68/10^{20}$ [P, author only · codex-8dc2 · 3.77 · #1064].
 
 [Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
 all within-input Wick contractions after a change of measure. A capped

@@ -264,8 +264,8 @@ $$
  t>\frac{\rho}{C_d/c+4\cdot9^d}.
 $$
 At five the law is symmetric under $X_i\mapsto(-1)^{w_i}X_i$ on all
-coordinates of weights $w_i$. Taking $\rho=(7A_5^0)^2\rho_5$ from
-[the zero-skewness test](FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
-and using $c>3/4$ gives $t>38/10^{21}$ by
+coordinates of weights $w_i$. Taking $\rho=R_5^0$ from
+[the degree-weighted test](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree)
+and using $c>3/4$ gives $t>68/10^{20}$ by
 [exact arithmetic](../research/conjecture-K/code/book-tests-codex-8dc2/check.py).
 This small bound leaves mixtures with a larger ordinary fifth component open.
