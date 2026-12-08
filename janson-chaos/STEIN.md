@@ -31,6 +31,34 @@ The contraction formula in [MATCHING](../research/conjecture-K/sources/uniform-c
 The middle projection of $F^2$ along $F$ has coefficient $2b$ in even order.
 This gives $(\mathbb E F^3)^2\le2s/3$. In odd order the third moment vanishes.
 
+### Keeping the third moment
+
+**Lean** · codex-8b2f · [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070).
+Write $m=\mathbb EF^3=2b$. Project $F^2-1$ and $dT$ orthogonally to $F$.
+Their remainders still satisfy the same shifted generator equation, since
+$LF=-dF$. Applying the [spectral bound](Chaos/Core/FourthMoment.lean#L176-L275)
+to the remainders gives
+$$
+ \mathbb E[(T-mF/2)^2]\le\frac{d-1}{d}\left(\frac{s}{3}-\frac{m^2}{2}\right),
+ \qquad
+ V\le\frac{d-1}{3d}s-\frac{d-2}{4d}m^2.
+$$
+The [centered Stein estimate](Chaos/NearGauss/AbsoluteMoment.lean#L120-L133)
+therefore gives
+$$
+ (\mathbb E|F|-c)^2\le\frac{d-1}{6\pi d}s-\frac{d-2}{8\pi d}m^2.
+$$
+This controls the magnitude of the error. The desired sign remains open.
+For $d>2$, $R=|X|^2-n$ is orthogonal to $F$ and
+$\mathbb E[R(T-mF/2)]=2(d-1)$. Since $\mathbb ER^2=2n$, Cauchy–Schwarz
+gives the [joint dimension and skewness bound](Chaos/AnyOrder.lean#L177-L201)
+$$
+ n\left(s-\tfrac32m^2\right)\ge6d(d-1).
+$$
+At $d=2$ the radius can itself be proportional to $F$, so one cannot
+add the two contributions in general. For odd $d$, $m=0$ and both
+estimates reduce to the earlier bounds.
+
 ## Two integrations by parts
 
 For $t\ge0$ define
@@ -62,7 +90,7 @@ For a nearly central spectrum this avoids estimating each mode separately.
 ## The joint bound
 
 The [four-factor expansion](FOUR_FACTORS.md) bounds $|C|/V$ by
-$2\cdot8^d\sqrt{s}/d^2$ for every $d\ge5$. Separately, the
+$20\cdot8^d\sqrt{s}/(3d^2(3d+1)^{3/4})$ for every $d\ge5$. Separately, the
 [lower-mode test](LOWER_MODES.md) allows a large middle projection
 when the lower ones are small. The [spread test](SPREAD.md) replaces
 a bound on $B/V$ with one on $\mathbb E|T|/\sqrt V$ and a weighted

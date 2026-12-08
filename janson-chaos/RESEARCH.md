@@ -25,7 +25,10 @@ For $d\ge5$ the norm ratio is below $0.7965$. See [optimized Gaussian tilts](OVE
 **A necessary condition for a counterexample.** The [lower Stein modes](LOWER_MODES.md)
 must carry a definite amount of energy at every fixed order. The proof
 bounds the contributions on both sides of the middle from one covariance.
-It uses the [four-factor estimate](FOUR_FACTORS.md) near a Gaussian law.
+The [four-factor estimate](FOUR_FACTORS.md) now retains three central
+binomial factors. This enlarges both the fourth-cumulant and lower-mode
+cutoffs by $9(3d+1)^{3/2}/100$ for every $d\ge5$
+(codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
 These are paper proofs with arithmetic checks, pending independent review.
 
 **Another all-order family.** Let $a_1,\ldots,a_n$ be arbitrary real
@@ -139,13 +142,14 @@ give entry points. These are source-level statements on this branch.
 
 | Scope | Result | Declaration or module |
 |---|---|---|
-| Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L306-L317) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
+| Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
 | Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |
 | $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison. Includes $n\le2d$ for $d\ge112$ | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
 | Harmonic, $8(n+d)\le7d^2$ | Strict real comparison | [Radial](Chaos/Core/Radial.lean) `l1_lt_of_harmonic_dimension` |
 | Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test or the harmonic integer test on both components | [AnyOrder](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and `pair_l1_lt_of_harmonic` |
 | Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
+| Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
 
 The general real radial test is
@@ -174,7 +178,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.71.
 | $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, signed sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) |
-| $d\ge5$, $0<s\le\rho_d=d^4/(196\cdot64^d)$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md) | [P+C, four Wick factors](FOUR_FACTORS.md) |
+| $d\ge5$, $0<s\le\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md) | [P+C, four Wick factors](FOUR_FACTORS.md) |
 | $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
 | Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in any dimension, gap greater than $1/750$ at unit variance for $d\ge5$ | [P+C, overlap](OVERLAP.md) |
 | $d\ge2$, $R\ge61/100$, $\delta\le3/40$ in the spread test | Relative deficit greater than $V/800$ for $V>0$ | [P+C, spread](SPREAD.md) |

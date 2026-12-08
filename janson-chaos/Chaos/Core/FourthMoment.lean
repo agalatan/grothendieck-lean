@@ -173,11 +173,42 @@ private lemma EvenModes.variance_le {Q G : MvPolynomial (Fin n) ℝ}
     _ = (d : ℝ) * gaussE n (G * Q) := by
       rw [← Finset.mul_sum, ← map_sum, ← Finset.sum_mul, ← heq]
 
-/-- Fourth moment estimate for the variance of the squared gradient in every positive degree. -/
-theorem WienerChaos.gamma_variance_le (hF : WienerChaos d F) (hd : 0 < d)
+/-- Removing the component along an eigenvector preserves the even spectral support.
+Only summands with the same eigenvalue can have a nonzero component along it. -/
+private lemma EvenModes.perp {G : MvPolynomial (Fin n) ℝ} {a : ℝ} (hG : EvenModes d G)
+    (hF : ouL F = C a * F) :
+    EvenModes d (G - C (gaussE n (F * G)) * F) := by
+  obtain ⟨Z, hZ, rfl⟩ := hG
+  refine ⟨fun j ↦ Z j - C (gaussE n (F * Z j)) * F, ?_, ?_⟩
+  · intro j hj
+    dsimp only
+    by_cases h : a = -2 * ((j : ℝ) + 1)
+    · rw [map_sub, ouL_C_mul, hF, h, hZ j hj]
+      ring
+    · rw [(gaussE_isGaussianExpectation n).ortho_eigen h hF (hZ j hj), map_zero, zero_mul,
+        sub_zero, hZ j hj]
+  · rw [Finset.mul_sum, map_sum, map_sum, Finset.sum_mul, Finset.sum_sub_distrib]
+
+/-- The inner product of the centered squared gradient with `F` is `d E[F³] / 2`. -/
+theorem WienerChaos.gamma_third (hF : WienerChaos d F) (hd : 0 < d) :
+    gaussE n (F * (gam F F - C (d : ℝ))) = (d : ℝ) / 2 * gaussE n (F ^ 3) := by
+  have hE := gaussE_isGaussianExpectation n
+  have heig : ouL F = C (-(d : ℝ)) * F := by rw [hF.eig, map_neg, map_natCast, neg_mul]
+  have h0 := hE.ouL_eq_zero F
+  rw [heig, C_mul_apply] at h0
+  have hz := (mul_eq_zero.mp h0).resolve_left (neg_ne_zero.mpr (by exact_mod_cast hd.ne'))
+  have h := hE.ibp_ouL (F * F) F
+  rw [heig, show F * F * (C (-(d : ℝ)) * F) = C (-(d : ℝ)) * F ^ 3 by ring,
+    C_mul_apply, gam_mul_left, map_add] at h
+  rw [mul_sub, map_sub, mul_comm F (C _), C_mul_apply, hz]
+  linarith
+
+/-- After projecting away `F`, the fourth-moment estimate uses only the part of the
+fourth cumulant left after subtracting the skewness contribution. -/
+theorem WienerChaos.gamma_perp_variance_le (hF : WienerChaos d F) (hd : 0 < d)
     (hV : gaussE n (F ^ 2) = 1) :
-    gaussE n ((gam F F - C (d : ℝ)) ^ 2) ≤
-      (d : ℝ) * (d - 1) / 3 * (gaussE n (F ^ 4) - 3) := by
+    gaussE n ((gam F F - C (d : ℝ) - C ((d : ℝ) / 2 * gaussE n (F ^ 3)) * F) ^ 2) ≤
+      (d : ℝ) * (d - 1) * ((gaussE n (F ^ 4) - 3) / 3 - gaussE n (F ^ 3) ^ 2 / 2) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'
   have hG := centered_gamma_modes hF (fun h ↦ centered_square_modes h)
   rw [hF.gamma_mean hV] at hG
@@ -188,14 +219,78 @@ theorem WienerChaos.gamma_variance_le (hF : WienerChaos d F) (hd : 0 < d)
     rw [map_sub, h1, sq, hF.ouL_sq]
     simp only [map_mul, map_add, map_natCast, map_ofNat, map_one, Nat.cast_succ]
     ring
-  have h := hG.variance_le hL
-  rw [show (gam F F - C ((k + 1 : ℕ) : ℝ)) * (F ^ 2 - 1) =
-      gam F F * F ^ 2 - gam F F - C ((k + 1 : ℕ) : ℝ) * F ^ 2 + C ((k + 1 : ℕ) : ℝ) by ring,
-    map_add, map_sub, map_sub, gamma_fourth hF, hF.gamma_mean hV, C_mul_apply, hV,
-    (gaussE_isGaussianExpectation n).const] at h
-  refine h.trans_eq ?_
+  let D := ((k + 1 : ℕ) : ℝ)
+  let m := gaussE n (F ^ 3)
+  let G := gam F F - C D
+  let Q := F ^ 2 - 1
+  have heig : ouL F = C (-D) * F := by rw [hF.eig, map_neg, map_natCast, neg_mul]
+  have hFG : gaussE n (F * G) = D / 2 * m := hF.gamma_third hd
+  have hFQ : gaussE n (F * Q) = m := by
+    have hz := (gaussE_isGaussianExpectation n).ouL_eq_zero F
+    rw [heig, C_mul_apply] at hz
+    have h0 := (mul_eq_zero.mp hz).resolve_left (neg_ne_zero.mpr (show D ≠ 0 by
+      unfold D; positivity))
+    rw [show F * Q = F ^ 3 - F by unfold Q; ring, map_sub, h0, sub_zero]
+  have hGQ : gaussE n (G * Q) = D * ((gaussE n (F ^ 4) - 3) / 3) := by
+    unfold G Q D
+    rw [show (gam F F - C ((k + 1 : ℕ) : ℝ)) * (F ^ 2 - 1) =
+        gam F F * F ^ 2 - gam F F - C ((k + 1 : ℕ) : ℝ) * F ^ 2 + C ((k + 1 : ℕ) : ℝ) by ring,
+      map_add, map_sub, map_sub, gamma_fourth hF, hF.gamma_mean hV, C_mul_apply, hV,
+      (gaussE_isGaussianExpectation n).const]
+    ring
+  have hp : EvenModes k (G - C (D / 2 * m) * F) := by
+    rw [← hFG]
+    exact hG.perp heig
+  have hpL : ouL (Q - C m * F) =
+      2 * (G - C (D / 2 * m) * F) - C (2 * ((k : ℝ) + 1)) * (Q - C m * F) := by
+    have h2 : (2 : MvPolynomial (Fin n) ℝ) * C (D / 2 * m) = C D * C m := by
+      rw [← map_ofNat C 2, ← map_mul, ← map_mul]
+      congr 1
+      ring
+    rw [map_sub, ouL_C_mul, heig, hL, mul_sub 2 G, ← mul_assoc 2 (C _) F, h2]
+    unfold G Q D
+    simp only [map_mul, map_add, map_neg, map_ofNat, map_natCast, map_one, Nat.cast_succ]
+    ring
+  refine (hp.variance_le hpL).trans_eq ?_
+  rw [show (G - C (D / 2 * m) * F) * (Q - C m * F) =
+      G * Q - C m * (F * G) - C (D / 2 * m) * (F * Q) + C (D / 2 * m * m) * F ^ 2 by
+        rw [map_mul C (D / 2 * m) m]; ring,
+    map_add, map_sub, map_sub, C_mul_apply, C_mul_apply, C_mul_apply, hGQ, hFG, hFQ, hV]
+  unfold m D
   push_cast
   ring
+
+/-- Skewness correction to the squared-gradient variance estimate, in any positive order. -/
+theorem WienerChaos.gamma_variance_le_skew (hF : WienerChaos d F) (hd : 0 < d)
+    (hV : gaussE n (F ^ 2) = 1) :
+    gaussE n ((gam F F - C (d : ℝ)) ^ 2) ≤
+      (d : ℝ) * (d - 1) / 3 * (gaussE n (F ^ 4) - 3) -
+      d * ((d : ℝ) - 2) / 4 * gaussE n (F ^ 3) ^ 2 := by
+  let G := gam F F - C (d : ℝ)
+  let b := (d : ℝ) / 2 * gaussE n (F ^ 3)
+  have h := hF.gamma_perp_variance_le hd hV
+  rw [show (G - C b * F) ^ 2 = G ^ 2 - C (2 * b) * (F * G) + C (b ^ 2) * F ^ 2 by
+      rw [map_mul C 2 b, map_ofNat, map_pow]; ring,
+    map_add, map_sub, C_mul_apply, C_mul_apply, hV, hF.gamma_third hd] at h
+  unfold G b at h
+  linarith only [h]
+
+/-- Fourth moment estimate for the variance of the squared gradient in every positive degree. -/
+theorem WienerChaos.gamma_variance_le (hF : WienerChaos d F) (hd : 0 < d)
+    (hV : gaussE n (F ^ 2) = 1) :
+    gaussE n ((gam F F - C (d : ℝ)) ^ 2) ≤
+      (d : ℝ) * (d - 1) / 3 * (gaussE n (F ^ 4) - 3) := by
+  by_cases h : 2 ≤ d
+  · refine (hF.gamma_variance_le_skew hd hV).trans (sub_le_self _ ?_)
+    have hd' : (2 : ℝ) ≤ d := by exact_mod_cast h
+    exact mul_nonneg (div_nonneg (mul_nonneg (by positivity) (sub_nonneg.mpr hd'))
+      (by norm_num)) (sq_nonneg _)
+  · have ho : Odd d := by rw [show d = 1 by omega]; exact odd_one
+    have hz : gaussE n (F ^ 3) = 0 := by
+      rw [gaussE_apply]
+      simpa only [map_pow] using hF.integral_pow_odd_eq_zero ho (show Odd 3 by decide)
+    simpa only [hz, zero_pow, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      mul_zero, sub_zero] using hF.gamma_variance_le_skew hd hV
 
 end
 
