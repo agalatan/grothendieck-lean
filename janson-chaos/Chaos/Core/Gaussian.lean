@@ -4,18 +4,18 @@ import Mathlib
 /-!
 # Degree-generic Gaussian measure, Ornstein–Uhlenbeck algebra, and Wiener chaos core
 
-This module provides the shared degree-generic foundation for `Chaos/Third/`,
-`Chaos/Fourth/`, and `Chaos/Fifth/`:
+The same Gaussian calculus applies to each order. The converse Hermite bridge
+`mem_wienerChaos_iff_chaos` is proved in `Chaos.Core.EntropyRepresentation`.
 
 1. **Polynomial Ornstein–Uhlenbeck calculus** on `MvPolynomial ι ℝ`: the generator
    `ouL P = ∑ i, (∂ᵢ² P - xᵢ ∂ᵢ P)`, carré du champ `gam P Q = ∑ i, ∂ᵢ P · ∂ᵢ Q`, Leibniz and
    commutation rules (`ouL_mul`, `ouL_pderiv`), and abstract Gaussian expectations
    (`IsGaussianExpectation`).
-2. **Degree-generic homogeneous Wiener chaos (`Chaos k F`)**:
+2. **Degree-generic homogeneous Wiener chaos (`WienerChaos k F`)**:
    `F.totalDegree ≤ k ∧ ouL F = -((k : MvPolynomial ι ℝ) * F)`, with linear closure, coordinate
-   differentiation `Chaos (k + 1) F → Chaos k (pderiv j F)`, antipodal parity
+   differentiation `WienerChaos (k + 1) F → WienerChaos k (pderiv j F)`, antipodal parity
    `eval (-x) F = (-1)^k eval x F` (yielding `E[F^{2m+1}] = 0` for all odd chaos degrees
-   `d = 3, 5, ...`), and the exact equivalence `mem_wienerChaos_iff_chaos` with
+   `d = 3, 5, ...`), and the inclusion `WienerChaos.toLp_mem_wienerChaos` in
    `Chaos.GaussianHilbertCompat.wienerChaos`.
 3. **Standard Gaussian measure and Stein integration by parts** on `Fin d → ℝ`:
    `stdGaussian d`, `gaussE d`, `stein_scalar`, `stein_coordinate`, and polynomial integrability.

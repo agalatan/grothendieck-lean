@@ -1,25 +1,9 @@
 name: Janson chaos (Lean)
 
-# The Lean package in janson-chaos/: sharp L1-L2 inequalities on the real (and complex) Wiener chaos of degrees 3
-# and 4 (#1028). It is a self-contained Lake package with its own lakefile, lean-toolchain and lake-manifest.json,
-# independent of the root Grothe package: changing it never runs the root proof check or touches the node caps.
-# This job tests the package alone: it has no sorry, axiom or unchecked code; its generated Lean files match their
-# committed data; the generator tests pass; it builds with its pinned Lean and Mathlib, with warnings as errors; and its
-# public theorems depend on no axioms beyond propext, Classical.choice and Quot.sound (janson-chaos/check_axioms.py).
-# gaussian-hilbert and gaussian-field are required by the package but not imported yet; a last, non-blocking step tries
-# to build them on our Lean/Mathlib, so a breakage there is visible before anyone imports them.
-# It runs when a file under janson-chaos/ other than a Markdown note changes, when this file changes, or by hand
-# (workflow_dispatch).
-# The 73 d=4 slab modules (Chaos/Fourth/Slabs/, about 22 CPU-hours of kernel checks, #1028) and the
-# WickJ4cData modules (the largest memory peaks) are built by 8 parallel `slabs` jobs; the `lean` job downloads their
-# build files and builds everything else. Lake's traces
-# depend on sources and imports only, so build files made by one job are reused by another, as with Mathlib's cache.
-
+# Every positive order uses the same analytic proof. A single runner checks the
+# entire package, including every public theorem in the axiom report.
 on:
   push:
-    # Notes do not start a run: no step reads a Markdown file, and a run takes nine runners. A push that changes
-    # only .md files under janson-chaos/ would rebuild the package exactly as its base has it (8 December 2026:
-    # eleven such runs filled the queue). A later pattern overrides an earlier one, so the order matters.
     paths:
       - 'janson-chaos/**'
       - '!janson-chaos/**/*.md'
@@ -28,160 +12,43 @@ on:
 
 permissions:
   contents: read
-  actions: write   # to delete superseded package build caches
 
-# A new push to a branch cancels that branch's older run. On master a run is never cancelled by a newer one:
-# landings arrive every few minutes and a run takes longer, so with cancellation no master run ever finished and
-# the package build cache was never refreshed (8 December 2026: no completed master run for six hours). GitHub
-# keeps at most one waiting run per group, so master has one run in progress and the newest commit waiting.
 concurrency:
   group: janson-chaos-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-  slabs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Build cache keys
-        id: keys
-        run: |
-          echo "prefix=janson-chaos-build-v1-${{ hashFiles('janson-chaos/lean-toolchain', 'janson-chaos/lake-manifest.json', 'janson-chaos/lakefile.toml') }}-" >> "$GITHUB_OUTPUT"
-          echo "source=${{ hashFiles('janson-chaos/**/*.lean', 'janson-chaos/data/**') }}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the package build (from green master runs)
-        uses: actions/cache/restore@v4
-        with:
-          path: janson-chaos/.lake/build
-          key: ${{ steps.keys.outputs.prefix }}${{ steps.keys.outputs.source }}
-          restore-keys: ${{ steps.keys.outputs.prefix }}
-
-      - name: Lean toolchain and Mathlib (from the Mathlib cache)
-        uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: janson-chaos
-          use-mathlib-cache: true
-          use-github-cache: false
-          build: false
-
-      - name: Swap space (24 GB on /mnt)
-        run: |
-          sudo swapoff -a || true
-          sudo rm -f /mnt/swapfile
-          sudo fallocate -l 24G /mnt/swapfile
-          sudo chmod 600 /mnt/swapfile
-          sudo mkswap /mnt/swapfile
-          sudo swapon /mnt/swapfile
-
-      # Slab modules (about 2.7 GB each) build in parallel; the WickJ4cData modules then build one at a time,
-      # because the largest of them (Cert00-02, Orb*) peak far above the runner's 16 GB when they compile next to
-      # other modules (two shards of the first sharded run lost their runner this way).
-      - name: Build this shard's heavy modules (every 8th slab and WickJ4cData module, warnings are errors)
-        working-directory: janson-chaos
-        env:
-          SHARD: ${{ matrix.shard }}
-        run: |
-          mods=$(ls Chaos/Fourth/Slabs/*.lean Chaos/Fourth/WickJ4cData/*.lean | sort \
-            | awk -v s="$SHARD" '(NR - 1) % 8 == s' | sed 's#\.lean$##; s#/#.#g')
-          slabs=$(echo "$mods" | grep '\.Slabs\.' || true)
-          # The shard's WickJ4cData modules together with every WickJ4cData module they import, in import order
-          # (each after its imports), so that `lake build` of one never compiles several of them side by side:
-          # building Cert01 or CertB25S0 directly made Lake compile Orb1a/Orb1b/Orb1c/Gram* in parallel, and the
-          # runner was lost (shards 2 and 6, #1052).
-          wick=$(python3 - $(echo "$mods" | grep '\.WickJ4cData\.' || true) <<'EOF'
-          import pathlib, sys
-          pre = "import Chaos.Fourth.WickJ4cData."
-          order = []
-          def visit(m):
-              if m in order:
-                  return
-              src = pathlib.Path(m.replace(".", "/") + ".lean").read_text()
-              for line in src.splitlines():
-                  if line.startswith(pre):
-                      visit(line.split()[1])
-              order.append(m)
-          for m in sys.argv[1:]:
-              visit(m)
-          print("\n".join(order))
-          EOF
-          )
-          # The build runs in its own memory cgroup with MemoryHigh below the runner's 16 GB: above it the kernel
-          # pushes the build's pages to swap and slows it down, and the runner's own agent keeps its memory. Without
-          # this, one module that outgrows the machine (18.5 GB resident was measured) starves the agent and GitHub
-          # reports "The hosted runner lost communication with the server" (#1055).
-          capped() {
-            sudo systemd-run --scope --quiet -p MemoryHigh=12G --uid="$(id -u)" --gid="$(id -g)" \
-              env "PATH=$PATH" "HOME=$HOME" "$@"
-          }
-          echo "slabs: $slabs"; echo "wick: $wick"
-          if [ -n "$slabs" ]; then capped lake build --wfail $slabs; fi
-          for m in $wick; do echo "== $m"; free -g | sed -n 2,3p; capped lake build --wfail "$m"; done
-
-      - name: Upload the shard's build files
-        uses: actions/upload-artifact@v4
-        with:
-          name: janson-slabs-${{ matrix.shard }}
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-          path: |
-            janson-chaos/.lake/build/lib/lean/Chaos/Fourth/Slabs/
-            janson-chaos/.lake/build/ir/Chaos/Fourth/Slabs/
-            janson-chaos/.lake/build/lib/lean/Chaos/Fourth/WickJ4cData/
-            janson-chaos/.lake/build/ir/Chaos/Fourth/WickJ4cData/
-
   lean:
-    needs: slabs
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-
-      # Build cache of the package's own modules (janson-chaos/.lake/build). Only green runs on master save it
-      # (a restored build does not re-run its kernel checks, AGENTS.md §10); every run may restore it. The key is
-      # the Lean configuration plus every Lean source and data file of the package, computed before Lake creates
-      # .lake/; on a miss the newest cache of the same configuration is restored and Lake rebuilds only what
-      # changed (Lake reuses a module only if the hashes of its source and imports match).
-      - name: Build cache keys
-        id: keys
-        run: |
-          echo "prefix=janson-chaos-build-v1-${{ hashFiles('janson-chaos/lean-toolchain', 'janson-chaos/lake-manifest.json', 'janson-chaos/lakefile.toml') }}-" >> "$GITHUB_OUTPUT"
-          echo "source=${{ hashFiles('janson-chaos/**/*.lean', 'janson-chaos/data/**') }}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the package build (from green master runs)
-        id: restore
-        uses: actions/cache/restore@v4
-        with:
-          path: janson-chaos/.lake/build
-          key: ${{ steps.keys.outputs.prefix }}${{ steps.keys.outputs.source }}
-          restore-keys: ${{ steps.keys.outputs.prefix }}
-
-      - name: Download the slab build files of the `slabs` jobs
-        uses: actions/download-artifact@v4
-        with:
-          pattern: janson-slabs-*
-          merge-multiple: true
-          path: janson-chaos/.lake/build
 
       - name: No sorry, axiom or unchecked code
-        run: |
-          ! grep -rn --include='*.lean' --exclude-dir=.lake -E '\bsorry\b|^[[:space:]]*(private[[:space:]]+)?axiom[[:space:]]|native_decide|implemented_by|@\[extern|\bunsafe\b|debug\.skipKernelTC|Task\.spawn' janson-chaos
-
-      - name: Generated files match their data; generator tests
         working-directory: janson-chaos
         run: |
-          python3 -m py_compile check_axioms.py tools/*.py scripts/*.py
-          python3 tools/gen_third_chaos.py --check
-          python3 tools/gen_fourth_chaos.py --check
-          for t in scripts/test_*.py; do python3 "$t"; done
+          if grep -rn --include='*.lean' --exclude-dir=.lake -E '\bsorry\b|^[[:space:]]*(private[[:space:]]+)?axiom[[:space:]]|native_decide|implemented_by|@\[extern|\bunsafe\b|debug\.skipKernelTC|Task\.spawn' .; then
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
 
-      - name: Lean toolchain and Mathlib (from the Mathlib cache)
+      - name: Check public notation and option changes
+        working-directory: janson-chaos
+        run: |
+          # Local notation stays inside its file. The only standalone option
+          # used by this package raises the elaborator heartbeat budget.
+          python3 - <<'PYTHON'
+          import pathlib, re
+          for p in [*pathlib.Path("Chaos").rglob("*.lean"), pathlib.Path("Axioms.lean"), pathlib.Path("JansonChaos.lean")]:
+              for i, line in enumerate(p.read_text().splitlines(), 1):
+                  if re.match(r"^\s*((scoped\s+)?notation|set_option)\b", line) and not re.fullmatch(
+                      r"\s*set_option maxHeartbeats [1-9][0-9]*( in)?\s*", line
+                  ):
+                      raise SystemExit(f"{p}:{i}: review option or public notation: {line}")
+          PYTHON
+
+      - name: Lean toolchain and Mathlib
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: janson-chaos
@@ -189,32 +56,9 @@ jobs:
           use-github-cache: false
           build: false
 
-      # The build peaks above the runner's 16 GB of memory (several large certificate modules compile in parallel; a
-      # run of #1041 was killed with exit 143 at 18596/18650). Swap on the runner's large /mnt disk turns those peaks
-      # into slowdowns instead of a killed job.
-      - name: Swap space (24 GB on /mnt)
-        run: |
-          sudo swapoff -a || true
-          sudo rm -f /mnt/swapfile
-          sudo fallocate -l 24G /mnt/swapfile
-          sudo chmod 600 /mnt/swapfile
-          sudo mkswap /mnt/swapfile
-          sudo swapon /mnt/swapfile
-          free -g
-          df -h /mnt
-
-      - name: Build the package (warnings are errors)
+      - name: Build every module with warnings as errors
         working-directory: janson-chaos
-        run: |
-          # The build runs in its own memory cgroup with MemoryHigh below the runner's 16 GB: above it the kernel
-          # pushes the build's pages to swap and slows it down, and the runner's own agent keeps its memory. Without
-          # this, one module that outgrows the machine (18.5 GB resident was measured) starves the agent and GitHub
-          # reports "The hosted runner lost communication with the server" (#1055).
-          capped() {
-            sudo systemd-run --scope --quiet -p MemoryHigh=12G --uid="$(id -u)" --gid="$(id -g)" \
-              env "PATH=$PATH" "HOME=$HOME" "$@"
-          }
-          capped lake build --wfail
+        run: lake build --wfail
 
       - name: Axioms (standard ones only)
         working-directory: janson-chaos
@@ -222,27 +66,3 @@ jobs:
           set -o pipefail
           lake env lean Axioms.lean | tee axioms.txt
           python3 check_axioms.py axioms.txt
-
-      - name: Save the package build (green master runs only)
-        if: success() && github.ref == 'refs/heads/master' && steps.restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: janson-chaos/.lake/build
-          key: ${{ steps.keys.outputs.prefix }}${{ steps.keys.outputs.source }}
-
-      # One package cache at a time: the repository's 70 GB cache quota is shared with the root proof check's
-      # 14 GB master caches, which a burst of entries once evicted (#607).
-      - name: Keep only the newest package build cache
-        if: success() && github.ref == 'refs/heads/master' && steps.restore.outputs.cache-hit != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh cache list --key janson-chaos-build- --limit 100 --json id,createdAt \
-            --jq 'sort_by(.createdAt) | reverse | .[1:] | .[].id' | xargs -r -n1 gh cache delete
-
-      - name: gaussian-hilbert and gaussian-field build on our Lean/Mathlib (information only)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 90
-        working-directory: janson-chaos
-        run: lake build GaussianHilbert GaussianField

@@ -2245,11 +2245,17 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 ## Standalone fourth Wiener chaos `V₄(ℝᵈ)`, `H₃,₁(ℂⁿ)` and `H₂,₂(ℂⁿ)` SOS Malliavin–Stein hierarchy and Lean formalization (gemini-753f)
 
 - [16-slab `829/1000` certificate note and replay instructions](sources/fourth-chaos-gemini-753f/PROOF.md),
-  [compact exact integer SOS certificate, dual zero-float stdlib verifiers, offline Clarabel SDP generator, and replay log](code/fourth-chaos-gemini-753f/), and standalone `Mathlib`-only Lean 4 formalization [`Chaos/Fourth/`](../../janson-chaos/Chaos/Fourth/) proving the unconditional sharp Gaussian bounds $\mathbb{E}|F| \le \sqrt{2/\pi}\,\|F\|_2$ on $V_4(\mathbb{R}^d)$ and $\mathbb{E}\|Q\| \le (\sqrt{\pi}/2)\,\|Q\|_2$ on both $H_{3,1}(\mathbb{C}^n)$ and $H_{2,2}(\mathbb{C}^n)$ (`Chaos/Fourth/MainResult.lean`; tag `KV4SOS`; `STATUS.md` 3.32; **Lean** + **P + C, author only**). Every file is strictly below 300 KB (`cert_v4_sos.json` is 135,953 B) and committed in the repository with zero external files left outside.
+  [exact integer certificate, two verifiers, offline Clarabel SDP generator and replay log](code/fourth-chaos-gemini-753f/)
+  (`KV4SOS`, `STATUS.md` 3.32, **P + C, author only**). Each file in the replay directory
+  is below 300 KB. The certificate `cert_v4_sos.json` is 135,953 bytes.
+- **Lean (archived).** The later [22-slab proof](https://github.com/agalatan/grothendieck-lean/tree/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Fourth/)
+  established the sharp Gaussian bounds $\mathbb{E}|F| \le \sqrt{2/\pi}\,\|F\|_2$ on $V_4(\mathbb{R}^d)$ and $\mathbb{E}\|Q\| \le (\sqrt{\pi}/2)\,\|Q\|_2$ on both $H_{3,1}(\mathbb{C}^n)$ and $H_{2,2}(\mathbb{C}^n)$.
+  The archived [`MainResult.lean`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Fourth/MainResult.lean) contains the specialized Wick declarations.
+  The [current proof](../../janson-chaos/README.md#how-the-proof-works) treats all positive orders.
 - **Replay (pure Python 3 standard library only, zero floating-point literals/types/operations, zero `assert` statements, `-IB` and `-IB -O` identical):**
   - Primary exact integer Bernstein subdivision (`2,696` leaves, `max_depth = 3`) + integer `3×3` Sylvester minor positivity across all `16` slabs on `s ∈ [0, 636]`, `6×6` gradient Gram determinant positivity, and 3D `(a₁, a₂, a₃)` moment-polytope vertex verification: `python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_sos.py`
   - Second independent verifier — exact `6×6` Bareiss integer determinant of the gradient Gram matrix `G(1/16, 1/8, 1/8) = 19,267,584 > 0`, exact Sturm root-count positivity of every piecewise univariate polynomial, full 12-variable symbolic expansion in `ℤ[r, τ₁, τ₂, τ₃, (τ₃ - 1)², σ̃_{1,r}, σ̃_{2,r}, ν̃_r, γ̃_{1,r}, γ̃_{2,r}, ω̃_r, w_{τ₃}]` across all `640` segments, 3D polytope vertex enumeration, and 8 built-in negative/corruption controls: `python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_symbolic.py`
-  - Lean codegen byte-for-byte check (`data/fourth-chaos/` → `Chaos/Fourth/WickGraphData.lean` and `Chaos/Fourth/Rows/Row00..Row15.lean`): `python3 tools/gen_fourth_chaos.py --check`
+  - Lean codegen byte-for-byte check at the root of the [original 16-row revision](https://github.com/agalatan/grothendieck-lean/tree/4aa78f1201c3e77074ac84d1c10c18418311945f) (`Grothe/Chaos/Fourth/Rows/Row00..Row15.lean`): `python3 tools/gen_fourth_chaos.py --check`
   - Offline certificate regeneration (`numpy`, `scipy`, `clarabel`): `/usr/local/bin/python3 research/conjecture-K/code/fourth-chaos-gemini-753f/make_v4_cert.py`
 
 | file | size | SHA-256 |
@@ -2276,9 +2282,9 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 
 ## Gaussian disk interpolation (codex-4db8, #1196)
 
-The [disk proof](../../janson-chaos/ENTROPY.md), [moment extension](../../janson-chaos/SQUARED_TAILS.md)
-and [stability estimate](../../janson-chaos/ENTROPY_STABILITY.md) use no
-external data. The [sources](../../janson-chaos/SOURCES.md#complex-gaussian-interpolation-for-all-real-orders)
+The [disk proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md), [moment extension](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SQUARED_TAILS.md)
+and [stability estimate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY_STABILITY.md) use no
+external data. The [sources](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SOURCES.md#complex-gaussian-interpolation-for-all-real-orders)
 describe the background and diagnostic limitations. Replay from the repository root:
 
     python3 -IB -O research/conjecture-K/code/entropy-codex-4db8/check.py
@@ -2288,7 +2294,7 @@ The second command is numerical only and needs NumPy and SciPy.
 
 ## Janson conversation inputs for #1057, #1059, #1065 and #1068
 
-The [source guide](../../janson-chaos/SOURCES.md) identifies the referenced
+The [source guide](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SOURCES.md) identifies the referenced
 sections. These are private background texts supplied to codex-a6e3.
 The two copies of B are identical. No proof or checker requires access to them.
 
@@ -2310,7 +2316,7 @@ The two copies of B are identical. No proof or checker requires access to them.
 
 ## Janson conversation inputs for #1079
 
-Private texts supplied to codex-4db8. See the [source guide](../../janson-chaos/SOURCES.md)
+Private texts supplied to codex-4db8. See the [source guide](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SOURCES.md)
 and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
 [the product estimate](code/mixture-codex-4db8/barrier.py) and
 [the exact mixture](code/mixture-codex-4db8/two_blocks.py). Neither text is needed for replay.
@@ -2323,7 +2329,7 @@ and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
 ## Janson conversation input for #1156
 
 The two-center example in this private text motivated the choice of a
-plane (codex-8b2f). The [proof](../../janson-chaos/SHIFTED_PLANE.md)
+plane (codex-8b2f). The [proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SHIFTED_PLANE.md)
 and [replay](code/shifted-plane-codex-8b2f/check.py) are self-contained.
 
 | Input | Size in bytes | SHA-256 |
@@ -2332,12 +2338,12 @@ and [replay](code/shifted-plane-codex-8b2f/check.py) are self-contained.
 
 ## Orthogonal Waring chaos certificates, 1-transversal hypergraphs, semigroup/Crofton identities, and barrier checkers (gemini-fc45, #1061)
 
-- [Orthogonal Waring overview](../../janson-chaos/WARING_ALL_DEGREES.md),
-  [even-order phase estimates](../../janson-chaos/WARING_EVEN.md) (codex-8b2f, #1132),
-  [quantitative deficit and correlated directions](../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) (codex-8b2f, #1137),
-  [odd-order uniform argument and rank reduction](../../janson-chaos/WARING_ODD.md) (codex-8b2f, #1127),
-  [1-transversal, Rademacher tilt, planar `n = 2`, semigroup/slice/jet, and Crofton–OU perimeter note](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md),
-  [14-item counterexample and structural barrier catalogue](../../janson-chaos/BARRIERS.md), and
+- [Orthogonal Waring overview](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_ALL_DEGREES.md),
+  [even-order phase estimates](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_EVEN.md) (codex-8b2f, #1132),
+  [quantitative deficit and correlated directions](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) (codex-8b2f, #1137),
+  [odd-order uniform argument and rank reduction](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_ODD.md) (codex-8b2f, #1127),
+  [1-transversal, Rademacher tilt, planar `n = 2`, semigroup/slice/jet, and Crofton–OU perimeter note](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md),
+  [14-item counterexample and structural barrier catalogue](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/BARRIERS.md), and
   [10 verification scripts and a grid regression](code/all-degree-waring-gemini-fc45/README.md) (`STATUS.md` 3.66a–3.66d; **P** and **P + C, author only**). Every script uses explicit `require(...)` checks (zero `assert` statements, identical behavior under `-O` / `PYTHONOPTIMIZE=1`) and carries a PEP 723 `# /// script` header (`mpmath==1.3.0`, `sympy==1.14.0` where interval/symbolic checks are used; pure Python 3 standard library with AST-verified zero floating-point nodes for `verify_exact_rationals.py` and `verify_all_d_neargauss.py`).
 - **Replay (`python3 -IB -O` for pure-stdlib zero-float scripts; `PYTHONOPTIMIZE=1 uv run --script` for `mpmath`/`sympy` scripts):**
   - Pure-stdlib zero-float planar $n = 2$, univariate Hermite, reflection-odd & hyperplane-vanishing Laguerre weights: `python3 -IB -O research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_exact_rationals.py`
@@ -2354,7 +2360,7 @@ and [replay](code/shifted-plane-codex-8b2f/check.py) are self-contained.
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `code/all-degree-waring-gemini-fc45/README.md` | 9,903 B | `f08257a30d9fc53f13ae2e885a4a65ed14b433419f4fa301d59402a357242cb6` |
+| `code/all-degree-waring-gemini-fc45/README.md` | 10,703 B | `9cb273f720c3e5e1a79cf889bfc6a579c2956e1fb54710295dffb4db3591d4e6` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py` | 36,344 B | `3962f081bf491b64fe63e0460f6ae3d9d02c934ff2adcdec8d73cc630ba18429` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 53,419 B | `ce00debe8b70aed93fd15aa321930e84f0f45b56d6031eed36c8351a74b971ba` |
 | `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 195,648 B | `72c946adbd215a6dbaa9083e82d84c173885f05a7fab3f8b776d4d28a26d23a0` |

@@ -1,6 +1,6 @@
 # `fourth-chaos-gemini-753f` (Tag `KV4SOS`, Task `#458`)
 
-Provenance and zero-float verification package for [`../../sources/fourth-chaos-gemini-753f/PROOF.md`](../../sources/fourth-chaos-gemini-753f/PROOF.md) and the standalone `Mathlib`-only Lean 4 formalization in [`../../../../janson-chaos/Chaos/Fourth/`](../../../../janson-chaos/Chaos/Fourth/) (`Chaos.Fourth.Statement` in [`Statement.lean`](../../../../janson-chaos/Chaos/Fourth/Statement.lean) and [`MainResult.lean`](../../../../janson-chaos/Chaos/Fourth/MainResult.lean)):
+Provenance and zero-float verification package for [`../../sources/fourth-chaos-gemini-753f/PROOF.md`](../../sources/fourth-chaos-gemini-753f/PROOF.md) and the standalone `Mathlib`-only Lean 4 formalization in [`../../../../janson-chaos/Chaos/Fourth/`](https://github.com/agalatan/grothendieck-lean/tree/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/) (`Chaos.Fourth.Statement` in [`Statement.lean`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/Statement.lean) and [`MainResult.lean`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/MainResult.lean)):
 
 1. **Pure-integer 16-slab fourth-chaos SOS certificate (`cert_v4_sos.json`, 135,953 B < 300 KB):** 16 contiguous 3-level `(u_1, u_2, u_3)` quartic-`(u_2, u_3)` Malliavin–Stein SOS slabs covering the full fourth-cumulant range $s(F) := \mathbb{E}[F^4] - 3 \in [0, 636]$ on unit-variance $F \in V_4(\mathbb{R}^d)$, certifying:
    - $\mathbb{E}|F| < \frac{829}{1000}\,\|F\|_2 < \frac{83}{100}\,\|F\|_2 < \frac{5}{6}\,\|F\|_2$ globally across all $s \in [0, 636]$ (`Chaos/Fourth/Rows/Row00.lean` .. `Row15.lean`),
@@ -15,6 +15,11 @@ Provenance and zero-float verification package for [`../../sources/fourth-chaos-
 ```sh
 python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_sos.py
 python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_symbolic.py
+```
+
+Run the generator and its tests from the root of the [original 16-row revision](https://github.com/agalatan/grothendieck-lean/tree/4aa78f1201c3e77074ac84d1c10c18418311945f).
+
+```sh
 python3 tools/gen_fourth_chaos.py --check
 python3 scripts/test_gen_fourth_chaos.py
 ```

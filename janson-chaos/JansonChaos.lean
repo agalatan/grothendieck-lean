@@ -1,20 +1,15 @@
-import Chaos.AnyOrder
-import Chaos.Core.EntropyKernel
-import Chaos.Core.HarmonicFourth
-import Chaos.Core.ModePairing
-import Chaos.Core.PhaseBoundary
-import Chaos.Core.QuadraticProjection
-import Chaos.Third.MainResult
-import Chaos.Fourth.MainResult
+import Chaos.MainResult
+import Chaos.Core.EntropyCountable
 
 /-!
-# Absolute moments of Wiener chaos
+# Janson's sharp Gaussian comparison
 
-Root of the `janson-chaos` package. For arbitrary positive orders, `Chaos.AnyOrder`
-gives radial and harmonic comparison criteria, a fourth-cumulant lower bound and
-an estimate of the absolute moment. The sharp comparison in all orders and
-dimensions remains open.
-The full degree-three and degree-four statements are in `Chaos/Third/Statement.lean` and
-`Chaos/Fourth/Statement.lean` (definitions only, `Mathlib` imports only); the theorems are in the two
-`MainResult.lean` files. The library also builds every other module under `Chaos/` (`lakefile.toml`).
+In every positive order, E|F| ≤ √(2/π) ‖F‖₂ for real chaos, including countably many inputs.
+For two finite-dimensional components the factor is √π/2. Both bounds are strict for
+nonzero finite-dimensional chaoses of order at least two.
+
+See `Chaos.Statement` for the Gaussian law and generator, `Chaos.MainResult` for the
+integral statements, `Chaos.Core.EntropyL2` for the closed Hermite subspace, and
+`Chaos.Core.EntropyCountable` for the weak inequality on a countable Gaussian family.
+All public comparisons use ordinary (unit-weight) chaos.
 -/
