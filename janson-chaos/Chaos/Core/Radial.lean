@@ -81,7 +81,8 @@ private lemma first {F : Poly n} {k : ℝ} (h : ouL F = C (-k) * F) :
     gaussE n (F * dil F) = k * gaussE n (F * F) := by
   rw [dil_eig h, mul_add, mul_left_comm F, map_add, C_mul_apply, ortho h, add_zero]
 
-private lemma center {F : Poly n} {k : ℝ} (h : ouL F = C (-k) * F) :
+/-- The squared-chaos tilt centers the squared radius at the dimension plus twice the order. -/
+lemma center {F : Poly n} {k : ℝ} (h : ouL F = C (-k) * F) :
     gaussE n (shifted n (n + 2 * k) * (F * F)) = 0 := by
   rw [ibp, dil_mul, map_add, first h]
   ring
@@ -158,6 +159,70 @@ lemma shift_moments (n : ℕ) :
   simp only [lap, pderiv_one, map_zero, Finset.sum_const_zero,
     mul_zero, add_zero, mul_one, (gaussE_isGaussianExpectation n).one] at hc hv
   exact ⟨hc, hv⟩
+
+/-- The first radial shift cannot bridge an eigenvalue gap of four. -/
+private lemma mixed_lap_twice {F : Poly n} {k : ℝ} (h : ouL F = C (-k) * F) :
+    gaussE n (shifted n (n + 2 * k) * (F * lap (lap F))) = 0 := by
+  have he := gaussE_isGaussianExpectation n
+  have h₂ := lap_eig (lap_eig h)
+  have h4 := he.ortho_eigen (by linarith : -k ≠ -(k - 2 - 2)) h h₂
+  have h6 := he.ortho_eigen (by linarith : -k ≠ -(k - 2 - 2 - 2)) h (lap_eig h₂)
+  rw [ibp, h4, dil_mul, dil_eig h₂, dil_eig h, mul_add, mul_add,
+    mul_left_comm F, mul_left_comm (lap (lap F)), mul_comm (lap (lap F)) F, map_add,
+    map_add, map_add, C_mul_apply, C_mul_apply, h4, h6, mul_comm (lap (lap F)) (lap F),
+    ortho (lap_eig h)]
+  ring
+
+private lemma mixed_second {F : Poly n} {k : ℝ} (h : ouL F = C (-k) * F) :
+    gaussE n (shifted n (n + 2 * k) ^ 2 * (F * lap F)) = -4 * gaussE n (lap F * lap F) := by
+  let B := shifted n (n + 2 * k)
+  have he : dil (B * (F * lap F)) =
+      C 2 * (radius n * (F * lap F)) + C (2 * k - 2) * (B * (F * lap F)) +
+      B * (lap F * lap F) + B * (F * lap (lap F)) := by
+    rw [dil_mul, dil_mul, dil_eig (lap_eig h), dil_eig h, dil_shifted]
+    simp only [map_sub, map_mul, map_ofNat]
+    ring
+  rw [sq, mul_assoc, ibp, he, map_add, map_add, map_add, C_mul_apply, C_mul_apply,
+    mixed_lap_twice h]
+  unfold B shifted
+  simp only [sub_mul, map_sub, C_mul_apply, ortho h, radial_mean (lap_eig h)]
+  ring
+
+/-- Under the squared-chaos tilt the third central moment of the squared radius
+equals that of a chi-square variable with the same mean. The two Laplacian
+corrections cancel even for nonharmonic polynomials. -/
+lemma third_moment {F : Poly n} {k : ℝ} (h : ouL F = C (-k) * F) :
+    gaussE n (shifted n (n + 2 * k) ^ 3 * (F * F)) =
+      8 * (n + 2 * k) * gaussE n (F * F) := by
+  let B := shifted n (n + 2 * k)
+  have he : dil (B ^ 2 * (F * F)) =
+      C 4 * (B ^ 2 * (F * F)) + C (4 * (n + 2 * k)) * (B * (F * F)) +
+      C (2 * k) * (B ^ 2 * (F * F)) + C 2 * (B ^ 2 * (F * lap F)) := by
+    rw [sq, dil_mul, dil_mul, dil_mul, dil_eig h, dil_shifted]
+    unfold B shifted
+    simp only [map_add, map_mul, map_ofNat, map_natCast]
+    ring
+  rw [pow_succ', mul_assoc, ibp, he, map_add, map_add, map_add, C_mul_apply, C_mul_apply,
+    C_mul_apply, C_mul_apply, mixed_second h, center h, variance h]
+  ring
+
+/-- Third central moment of the squared Gaussian radius. -/
+lemma shift_third (n : ℕ) : gaussE n (shifted n n ^ 3) = 8 * n := by
+  have h : ouL (1 : Poly n) = C (-(0 : ℝ)) * 1 := by simp [ouL_apply]
+  simpa only [mul_zero, add_zero, mul_one, (gaussE_isGaussianExpectation n).one] using
+    third_moment h
+
+/-- Fourth central moment of the squared Gaussian radius. -/
+lemma shift_fourth (n : ℕ) :
+    gaussE n (shifted n n ^ 4) = 12 * (n : ℝ) ^ 2 + 48 * n := by
+  let A := shifted n n
+  have he : dil (A ^ 3) = C 6 * A ^ 3 + C (6 * (n : ℝ)) * A ^ 2 := by
+    rw [pow_succ, sq, dil_mul, dil_mul, dil_shifted]
+    unfold A shifted
+    simp only [map_mul, map_ofNat, map_natCast]
+    ring
+  rw [pow_succ', ibp, he, map_add, C_mul_apply, C_mul_apply, shift_third, (shift_moments n).2]
+  ring
 
 private def pairing (P F : Poly n) : ℝ := ∫ x, eval x P * |eval x F| ∂stdGaussian n
 
