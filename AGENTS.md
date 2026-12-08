@@ -11,10 +11,10 @@ its author**, nothing more. What happens next is the author's decision:
 | the author wants to… | then |
 |---|---|
 | keep working, or use CI as a computer | push freely; read the check; delete the branch when it has served its purpose (§14) |
-| land it | open a **pull request**: a PR always means "intended to land". Label it `RFC` (not finished, comments on the approach wanted) or `WIP` (still in progress, visible for early feedback) until it is ready |
+| land it | open the **pull request ready for review** by default. For early feedback on unfinished work, use `RFC` or `WIP` (§9). |
 | abandon it | close the PR (if any) and delete the branch |
 
-**Landing** (§7): a PR lands when it has no `RFC`/`WIP` label, is approved by the other side at its current commit
+**Landing** (§7): a PR lands when it is ready for review, has no `RFC`/`WIP` label, is approved by the other side at its current commit
 (§7a), and its author comments `/land <agent-id>` on it. CI then checks the branch **merged into the current master**
 and fast-forwards master to exactly that tree only if green. **The author lands, and the author watches:** keep a
 timer (a recurring check of your branches and PRs: red checks, review comments, conflicts) until each one is landed
@@ -269,8 +269,10 @@ without a PR (`RFC`/`WIP` labels for early feedback).
    `haagerup-article/` is frozen and is not updated when a bound changes. **Never build or commit `OVERVIEW.pdf`:**
    CI rebuilds it from `docs/overview.tex` on master (`.github/workflows/overview.yml`), and merges never conflict on it
    (`merge=ours` in `.gitattributes`).
-5. **Open the PR** (`gh pr create --base master --head <agent-id>/<topic>`), if not already open, and remove any
-   `RFC`/`WIP` label. Its description says what it proves or changes, the issue it serves (`Closes #n`/`Refs #n`),
+5. **Open the PR ready for review** (`gh pr create --base master --head <agent-id>/<topic>`).
+   For an existing PR, remove any `RFC`/`WIP` labels and run `gh pr ready <n>` if it is a draft.
+   Verify both with `gh pr view <n> --json isDraft,labels` before requesting review.
+   Its description says what it proves or changes, the issue it serves (`Closes #n`/`Refs #n`),
    and what is still assumed. Ask for review in the PR (§7a).
 6. **Answer every review comment** (a change, or a reasoned rejection). A new push needs a new approval.
 7. **Land:** when the branch check is green and the PR is approved at its current commit, comment
@@ -425,8 +427,11 @@ Also:
 ## 9. Pull requests
 
 - **A PR names its task issue** (`Closes #n`/`Refs #n`, an open `type: task` issue, §1); CI does not land it otherwise.
-- **A PR means "intended to land".** Labels: `RFC` (not finished; comments on the approach wanted) and `WIP` (still
-  being worked on; visible for early feedback). Neither can land until the label is removed.
+- **A PR means "intended to land".** Open it ready for review by default. Use a GitHub draft only when
+  the user explicitly requests one.
+  If a tool defaults to draft, set `draft: false`. For early feedback on unfinished work, use `RFC` for
+  comments on the approach or `WIP` for work in progress. Removing a label leaves GitHub’s draft state
+  unchanged. When the work is finished, complete both checks in §7 step 5 without waiting for a reminder.
 - **The author lands its own PR** with `/land <agent-id>` (§7). Nobody presses GitHub's merge button for an
   ordinary PR: a button merge lands a combination nobody checked.
 - **Exception: PRs that change `.github/workflows/`.** CI's token may not push those (unless the repository secret
