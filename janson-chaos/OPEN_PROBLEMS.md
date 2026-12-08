@@ -89,6 +89,13 @@ $L^6$ estimate attains it for $s\ge1$. The small-$s$ argument keeps the central 
 It still bounds each triangle contraction by the product of three norms.
 Can one exploit the fact that all three tensors come from the same $F$?
 
+The [cubic spectrum](CUBIC_SPECTRUM.md) reduces the comparison for
+$s\le d^3/(10000(49/4)^d)$ to the sufficient condition $\kappa_6\le s/80$.
+Can one prove $\kappa_6\le P(d)(125/27)^d s^{3/2}$ with polynomial $P$
+for $0<s<1$? Here there are no marked edges. Try averaging over
+partitions of the six vertices into triples before bounding contractions.
+Only an upper bound is needed [codex-a6e3, #1169].
+
 The [unscaled maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization)
 is a single Wick power. Does it also maximize the normalized ratio
 $|C|/(\sqrt{s}\,V)$? The degree-four radial sequence in that proof rules

@@ -474,6 +474,12 @@ when the lower ones are small. The [spread test](SPREAD.md) replaces
 a bound on $B/V$ with one on $\mathbb E|T|/\sqrt V$ and a weighted
 spectral error.
 
+The [cubic spectrum](CUBIC_SPECTRUM.md) retains the negative
+order-$2d$ contribution when comparing two spectral moments of
+$F^3-3F$. A signed projection identity absorbs the leading skew term.
+The remaining estimate uses an upper bound on the ordinary sixth
+cumulant and only low output orders of $FT$.
+
 The [variance and trace estimates](SPECTRAL.md) give complementary
 bounds, including two explicit ranges for nearly central spectra.
 The [gradient square](GRAM.md) gives an alternative exact identity
