@@ -239,7 +239,7 @@ Put
 $$
  r=\max\{1,\lceil(d-2)/3\rceil\}.
 $$
-Then $D_r\ne0$ if we allow infinitely many weight-one coordinates.
+Then $D_r\ne0$ on a countably infinite old coordinate space of weight one.
 Moreover **$D_k$ is noncompact for every $r<k<d$** on a countably
 infinite old space. If the partial Laplacians of $X$ converge to zero
 in $L^2$ along some exhaustion, we may take $r=1$ in both statements.
