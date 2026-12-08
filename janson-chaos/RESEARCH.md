@@ -184,6 +184,9 @@ give entry points. These are source-level statements on this branch.
 | Scope | Result | Declaration or module |
 |---|---|---|
 | Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
+| Real $d=2$ and complex pairs of order two, every dimension | Weak including zero and strict for positive second moment. At unit variance the real deficit is at least $cs/1170$ | [Signed](Chaos/NearGauss/Signed.lean) `l1_lt_quadratic`, `pair_l1_lt_quadratic` and [Deficit](Chaos/NearGauss/Deficit.lean) `quadratic_abs_moment_gap` |
+| Complex $H_{1,1}$, arbitrary coefficients | Constant $\sqrt\pi/2$ with strictness for positive second moment | [Wick11](Chaos/NearGauss/Wick11.lean) `complex_wick11_l1_le` and `complex_wick11_l1_lt` |
+| Unit variance, every $d>1$ | Strict comparison for a nonnegative Stein remainder or a sufficiently small residual norm | [Signed identity](STEIN.md#the-signed-identity-in-lean) `l1_lt_of_stein_remainder` and [polynomial test](Chaos/NearGauss/Deficit.lean) `l1_lt_of_polynomial_moments` |
 | Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |
 | $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison. Includes $n\le2d$ for $d\ge112$ | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
@@ -215,7 +218,6 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | Affine in a direction of influence at least $.88$ for $d\ge5$ or $.85$ for $d\ge20$ | Strict sharp comparison | [P+C, large coordinate](BALANCED.md#large-coordinate-marginals) |
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
-| $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | $s-3m^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |

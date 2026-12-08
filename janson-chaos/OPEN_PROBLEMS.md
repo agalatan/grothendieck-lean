@@ -19,6 +19,8 @@ In [Stein notation](STEIN.md) the precise missing bound is
 $$
  \mathbb E[Q g(F)]<\mathbb E[T^2 h(|F|)] .
 $$
+The [Lean identity](STEIN.md#the-signed-identity-in-lean) isolates this
+term and proves strictness when the correction vanishes, including order two.
 The joint estimate already works if $C\le V/7$. A remaining candidate
 must evade that test as well as the small-cumulant, small-cut, radial and
 structural tests in the [index](RESEARCH.md). Those failures are necessary
