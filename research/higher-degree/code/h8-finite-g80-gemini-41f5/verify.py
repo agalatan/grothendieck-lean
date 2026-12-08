@@ -1186,6 +1186,92 @@ def verify_rows_and_tails(data: dict, pi_iv: tuple[F, F], sh8g_piece_rooms: dict
 # 7. Top-Level Verification Entrypoint & Optional C++17 Spot/Full Replay
 # ============================================================================
 
+def parse_cpp_ladder_banks(cpp_src: str) -> tuple[list[dict], list[dict]]:
+    """Parse the exact compiled Sturm (get_inf_ladders) and Bernstein (get_coup_ladders)
+    rational initializer lists from certify_h8_finite.cpp so result.json cannot diverge
+    from the C++ binary's compiled ladder banks."""
+    m_inf = re.search(
+        r"static std::vector<InfLadder> get_inf_ladders\(\)\s*\{\s*return\s*\{(.*?)\n  \};\n\}",
+        cpp_src,
+        flags=re.S,
+    )
+    check(m_inf is not None, "failed to locate get_inf_ladders() in certify_h8_finite.cpp")
+    inf_lads: list[dict] = []
+    for line in m_inf.group(1).splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        m_row = re.match(r"\{(-?\d+),\s*(-?\d+),\s*\{(.*)\}\},?$", s)
+        check(m_row is not None, f"unparseable InfLadder line: {s[:80]}")
+        bn, bd = int(m_row.group(1)), int(m_row.group(2))
+        rungs = [[int(a), int(b), int(c), int(d)] for a, b, c, d in re.findall(r"\{(-?\d+),(-?\d+),(-?\d+),(-?\d+)\}", m_row.group(3))]
+        check(len(rungs) > 0, "empty InfLadder rungs in C++")
+        inf_lads.append({"beta": [bn, bd], "rungs": rungs})
+
+    m_coup = re.search(
+        r"static std::vector<CoupLadder> get_coup_ladders\(\)\s*\{\s*return\s*\{(.*?)\n  \};\n\}",
+        cpp_src,
+        flags=re.S,
+    )
+    check(m_coup is not None, "failed to locate get_coup_ladders() in certify_h8_finite.cpp")
+    coup_lads: list[dict] = []
+    for line in m_coup.group(1).splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        m_row = re.match(r"\{(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*\{(.*)\}\},?$", s)
+        check(m_row is not None, f"unparseable CoupLadder line: {s[:80]}")
+        an, ad, bn, bd = int(m_row.group(1)), int(m_row.group(2)), int(m_row.group(3)), int(m_row.group(4))
+        rungs = [[int(a), int(b), int(c), int(d)] for a, b, c, d in re.findall(r"\{(-?\d+),(-?\d+),(-?\d+),(-?\d+)\}", m_row.group(5))]
+        check(len(rungs) > 0, "empty CoupLadder rungs in C++")
+        coup_lads.append({"A": [an, ad], "beta": [bn, bd], "rungs": rungs})
+
+    return (inf_lads, coup_lads)
+
+
+def compare_row_exact(r0: dict, r1: dict) -> None:
+    row_keys = (
+        "tag", "t_num", "ints",
+        "s_tail_lo_dy", "tail_2p_hi_dy", "tail_3_hi_dy", "tail_9_hi_dy", "tail_6_hi_dy",
+        "plain2_kappa_hi_dy", "plain2_emax_hi_dy", "plain2_s_zero_hi_dy",
+        "ret3_kappa_hi_dy", "ret3_emax_hi_dy", "ret3_s_zero_hi_dy",
+        "ret9_kappa_hi_dy", "ret9_emax_hi_dy", "ret9_s_zero_hi_dy",
+        "all15_certified", "all15_kappa_hi_dy", "all15_emax_hi_dy", "all15_s_zero_hi_dy",
+        "all15_max_A_odd6_hi_dy", "all15_min_mu5_eff_lo_dy",
+        "n_slabs", "n_binned_slabs",
+    )
+    for ivk in ("Z0", "Z_ret"):
+        check(
+            r0[ivk]["lo_dy"] == r1[ivk]["lo_dy"] and r0[ivk]["hi_dy"] == r1[ivk]["hi_dy"],
+            f"bit-exact replay mismatch on {r0['tag']} {ivk}",
+        )
+    for k in row_keys:
+        check(r0[k] == r1[k], f"bit-exact replay mismatch on {r0['tag']} {k}: {r0[k]} != {r1[k]}")
+
+
+def compare_receipts_exact(base_data: dict, rep_data: dict, single_idx: int = -1) -> None:
+    """Bit-exact comparison of all deterministic receipt fields (meta excluding timing
+    and display-only decimal floats, both full ladder banks, and all 21 row dyadics —
+    or the selected row when single_idx >= 0 — including cutoffs, Z enclosures, odd-sector
+    maxima, tails, and slab counts)."""
+    bm, rm = base_data["meta"], rep_data["meta"]
+    for mk in ("certifier", "agent_id", "source_sha256", "witness", "tau_max", "n_tau_slabs"):
+        check(bm[mk] == rm[mk], f"replay meta.{mk} mismatch: {bm[mk]} != {rm[mk]}")
+    check(
+        bm["pi_iv"]["lo_dy"] == rm["pi_iv"]["lo_dy"] and bm["pi_iv"]["hi_dy"] == rm["pi_iv"]["hi_dy"],
+        "replay meta.pi_iv dyadic mismatch",
+    )
+    check(base_data["inf_ladders"] == rep_data["inf_ladders"], "replay inf_ladders bank mismatch")
+    check(base_data["coup_ladders"] == rep_data["coup_ladders"], "replay coup_ladders bank mismatch")
+    if single_idx >= 0:
+        check(len(rep_data["rows"]) == 1, f"expected 1 row in single-row replay, got {len(rep_data['rows'])}")
+        compare_row_exact(base_data["rows"][single_idx], rep_data["rows"][0])
+        return
+    check(len(base_data["rows"]) == len(rep_data["rows"]), "replay row count mismatch")
+    for r0, r1 in zip(base_data["rows"], rep_data["rows"]):
+        compare_row_exact(r0, r1)
+
+
 def run_all_checks(
     data: dict,
     cpp_src: str,
@@ -1210,6 +1296,10 @@ def run_all_checks(
     check(data["meta"]["agent_id"] == "gemini-41f5", "agent_id mismatch")
     check(data["meta"]["certifier"] == "certify_h8_finite.cpp", "certifier name mismatch")
 
+    cpp_inf_lads, cpp_coup_lads = parse_cpp_ladder_banks(cpp_src)
+    check(data["inf_ladders"] == cpp_inf_lads, "receipt inf_ladders bank diverges from certify_h8_finite.cpp")
+    check(data["coup_ladders"] == cpp_coup_lads, "receipt coup_ladders bank diverges from certify_h8_finite.cpp")
+
     bind_info = verify_live_repo_bindings(repo_root, data)
     verify_six_subspace_and_net_budgets()
     verify_sharp_coupled_sos_and_triangle_theorem1()
@@ -1224,7 +1314,9 @@ def load_json_exact(path: Path) -> tuple[dict, int]:
     return (json.loads(text, parse_float=F, parse_int=int), len(raw_bytes))
 
 
-def replay_cpp_binary(cpp_path: Path, threads: int, single_idx: int, base_data: dict) -> None:
+def replay_cpp_binary(cpp_path: Path, threads: int, single_idx: int, base_data: dict, *, banks_only: bool = False) -> None:
+    n_rows = len(base_data["rows"])
+    check(single_idx == -1 or (0 <= single_idx < n_rows), f"invalid --single-idx {single_idx} (expected -1 or 0..{n_rows - 1})")
     with tempfile.TemporaryDirectory(prefix="h8fin_replay_") as tmpd:
         bin_path = Path(tmpd) / "certify_h8_finite"
         out_json = Path(tmpd) / "replay.json"
@@ -1233,24 +1325,25 @@ def replay_cpp_binary(cpp_path: Path, threads: int, single_idx: int, base_data: 
             "-Wall", "-Wextra", "-Werror", "-pthread", str(cpp_path), "-o", str(bin_path),
         ]
         subprocess.run(cmd_compile, check=True)
+        if banks_only:
+            cmd_run = [str(bin_path), "--export-banks", str(out_json), str(cpp_path)]
+            res = subprocess.run(cmd_run, check=True, capture_output=True, text=True)
+            print(res.stdout, end="")
+            rep_data, _ = load_json_exact(out_json)
+            bm, rm = base_data["meta"], rep_data["meta"]
+            for mk in ("certifier", "agent_id", "source_sha256", "witness", "tau_max", "n_tau_slabs"):
+                check(bm[mk] == rm[mk], f"bank-export meta.{mk} mismatch")
+            check(base_data["inf_ladders"] == rep_data["inf_ladders"], "bank-export inf_ladders mismatch")
+            check(base_data["coup_ladders"] == rep_data["coup_ladders"], "bank-export coup_ladders mismatch")
+            return
         cmd_run = [str(bin_path), str(out_json), str(cpp_path), str(threads)]
         if single_idx >= 0:
             cmd_run.append(str(single_idx))
         res = subprocess.run(cmd_run, check=True, capture_output=True, text=True)
         print(res.stdout, end="")
-        if single_idx < 0:
-            rep_data, rep_size = load_json_exact(out_json)
-            check(rep_data["meta"]["source_sha256"] == base_data["meta"]["source_sha256"], "replay SHA mismatch")
-            check(len(rep_data["rows"]) == len(base_data["rows"]), "replay row count mismatch")
-            for r0, r1 in zip(base_data["rows"], rep_data["rows"]):
-                for k in (
-                    "plain2_kappa_hi_dy", "plain2_emax_hi_dy",
-                    "ret3_kappa_hi_dy", "ret3_emax_hi_dy",
-                    "ret9_kappa_hi_dy", "ret9_emax_hi_dy",
-                    "all15_kappa_hi_dy", "all15_emax_hi_dy", "all15_min_mu5_eff_lo_dy",
-                ):
-                    check(r0[k] == r1[k], f"bit-exact replay mismatch on {r0['tag']} {k}: {r0[k]} != {r1[k]}")
-            check(rep_size < 300_000, "replayed JSON exceeds 300 KB")
+        rep_data, rep_size = load_json_exact(out_json)
+        check(rep_size < 300_000, "replayed JSON exceeds 300 KB")
+        compare_receipts_exact(base_data, rep_data, single_idx=single_idx)
 
 
 def print_markdown_tables(data: dict, sh8g_rooms: dict) -> None:
@@ -1314,6 +1407,7 @@ def main() -> int:
     parser.add_argument("--result", type=Path, default=here / "result.json")
     parser.add_argument("--cpp", type=Path, default=here / "certify_h8_finite.cpp")
     parser.add_argument("--replay-cpp", action="store_true", help="Recompile and replay C++17 certifier")
+    parser.add_argument("--replay-banks", action="store_true", help="Recompile C++17 certifier and verify exported ladder banks in <1s")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--single-idx", type=int, default=-1)
     parser.add_argument("--print-tables", action="store_true")
@@ -1325,6 +1419,8 @@ def main() -> int:
     self_files = (Path(__file__).resolve(), here / "test_controls.py")
     out = run_all_checks(data, cpp_src, repo_root, nbytes, audit_self_files=self_files)
 
+    if args.replay_banks:
+        replay_cpp_binary(args.cpp, args.threads, -1, data, banks_only=True)
     if args.replay_cpp:
         replay_cpp_binary(args.cpp, args.threads, args.single_idx, data)
 

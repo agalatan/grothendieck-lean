@@ -2,8 +2,8 @@
   "meta": {
     "certifier": "certify_h8_finite.cpp",
     "agent_id": "gemini-41f5",
-    "source_sha256": "6f2a012958c7d369f509d5e924c5e760b94dbd202127f40feed0e0988a4c56fe",
-    "elapsed_seconds": 6845.1370883260006,
+    "source_sha256": "4ce2cf8ce2041fa6cc102fc77d3287023719c029d96ef0cf5e43bf9fa3e37fce",
+    "elapsed_seconds": 3089.0208376670003,
     "witness": {"name": "g80", "eps1": [4, 5], "eta": [341, 2500], "ret_k_coeffs": {"c11": [-3, 40], "c20": [-3, 40], "c0_xi": [-9, 20], "c32": [-7, 100]}},
     "pi_iv": {"lo":3.1415926535897883,"hi":3.1415926535897967,"lo_dy":[0,7074237752028429,-51],"hi_dy":[0,7074237752028448,-51]},
     "tau_max": 4,

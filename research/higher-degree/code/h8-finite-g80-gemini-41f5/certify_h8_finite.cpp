@@ -210,7 +210,7 @@ inline double newton_sqrt_seed(double x) {
   return s;
 }
 
-inline int quarter_octave_bin(double x) {
+inline int eighth_octave_bin(double x) {
   if (!is_finite_d(x) || x >= 256.0) return 96;
   if (x <= 0.0625) return 0; // <= 2^-4
   uint64_t u; std::memcpy(&u, &x, 8);
@@ -1224,9 +1224,9 @@ inline bool eval_slab(const RowCtx& rw, double r_lo, double r_hi, int n_w, doubl
           r3_hi = (nm3  / abs_A_b).h;
           r9_hi = (nm9  / abs_A_b).h;
         }
-        b2 = quarter_octave_bin(r2_hi);
-        b3 = quarter_octave_bin(r3_hi);
-        b9 = quarter_octave_bin(r9_hi);
+        b2 = eighth_octave_bin(r2_hi);
+        b3 = eighth_octave_bin(r3_hi);
+        b9 = eighth_octave_bin(r9_hi);
       }
 
       auto commit_meta = [&]() {
@@ -1366,7 +1366,7 @@ inline bool eval_slab(const RowCtx& rw, double r_lo, double r_hi, int n_w, doubl
     }
   }
 
-  // Exact conjugation-invariant rho >= rho_max tail (bin 48):
+  // Exact conjugation-invariant rho >= rho_max tail (bin 97):
   I R_tail(rho_max - r_hi);
   require(R_tail.l >= 7.5 && R_tail.l >= r_hi + 1.5, "R_tail >= 7.5");
   I T0 = sq(R_tail);
@@ -1461,7 +1461,7 @@ inline bool eval_slab(const RowCtx& rw, double r_lo, double r_hi, int n_w, doubl
 // ============================================================================
 // 6. Interval-Certified Per-Bin Hybrid Evaluator (Sturm/Bernstein + Sharp SOS)
 // ============================================================================
-// Exact rational geometric tau-slabs on [0, 4]: 0, 2^-10, then 1.07^k up to 4.0 (~125 slabs).
+// Exact rational geometric tau-slabs on [0, 4]: 0, 2^-10, 137/128 outside [0.85, 2.65] & 65/64 inside (179 slabs).
 inline std::vector<double> build_tau_edges() {
   std::vector<double> e;
   e.push_back(0.0);
@@ -1774,7 +1774,7 @@ RowResult certify_row(const RowCtx& rw, const LadderBank& bank, const std::vecto
       continue;
     }
 
-    // Pick largest rational A in COUP_A_LEVELS with A * odd6_over_p2 < 0.995:
+    // Pick largest rational A in COUP_A_LEVELS with A * odd6_over_p2 < 0.998:
     double odd6_p2_hi = (I(sym_interval_lam_max_hi<6>(sd.N6_odd)) * rw.eta).h;
     int best_ia = -1;
     for (int ia = N_COUP_A - 1; ia >= 0; --ia) {
@@ -1788,7 +1788,7 @@ RowResult certify_row(const RowCtx& rw, const LadderBank& bank, const std::vecto
         stack.push_back({jb.a, m, std::min(96, jb.nw + 16), std::max(0.03125, jb.hrho * 0.5)});
         continue;
       }
-      // On lower rows 0.7400..0.7900, A_min = 5/2 may exceed 1/odd6 on peak r_* ~ 0.80 -> only ALL-15 on >= 0.8000!
+      // On lower rows 0.7400..0.7900, A_min = 11/5 may exceed 1/odd6 on peak r_* ~ 0.80 -> only ALL-15 on >= 0.8000!
       require(rw.spec.t_num < 8000, std::string("No valid A in COUP_A_LEVELS on ") + rw.spec.tag);
     }
 
@@ -1903,8 +1903,11 @@ int main(int argc, char** argv) {
   enforce_fe_upward();
   auto t_start = std::chrono::steady_clock::now();
 
-  std::string out_path = (argc >= 2) ? argv[1] : "result.json";
-  std::string src_path = (argc >= 3) ? argv[2] : "certify_h8_finite.cpp";
+  bool export_banks_only = (argc >= 2 && std::string(argv[1]) == "--export-banks");
+  std::string out_path = export_banks_only ? ((argc >= 3) ? argv[2] : "banks.json")
+                                           : ((argc >= 2) ? argv[1] : "result.json");
+  std::string src_path = export_banks_only ? ((argc >= 4) ? argv[3] : "certify_h8_finite.cpp")
+                                           : ((argc >= 3) ? argv[2] : "certify_h8_finite.cpp");
   auto parse_i32 = [](const char* s) -> int {
     require(s != nullptr && *s != '\0', "empty integer arg");
     bool neg = false;
@@ -1918,14 +1921,100 @@ int main(int argc, char** argv) {
     }
     return int(neg ? -v : v);
   };
-  int n_threads = (argc >= 4) ? std::max(1, parse_i32(argv[3])) : 4;
-  int single_idx = (argc >= 5) ? parse_i32(argv[4]) : -1;
+  int n_threads = (!export_banks_only && argc >= 4) ? std::max(1, parse_i32(argv[3])) : 4;
+  int single_idx = (!export_banks_only && argc >= 5) ? parse_i32(argv[4]) : -1;
+  require(single_idx == -1 || (single_idx >= 0 && single_idx < int(G80_ROWS.size())),
+          "single_idx must be -1 (all rows) or in 0..20");
 
   std::string src_sha = sha256_file(src_path);
   std::cout << "[certify_h8_finite] SHA-256 = " << src_sha << " | threads=" << n_threads << "\n" << std::flush;
 
   LadderBank bank;
   std::vector<double> tau_edges = build_tau_edges();
+  std::vector<RowResult> out_rows;
+
+  auto write_json_receipt = [&](const std::vector<RowResult>& rows_to_write, double elapsed_s) {
+    std::ofstream out(out_path);
+    require(bool(out), "cannot open output JSON: " + out_path);
+    out << std::setprecision(17);
+    I pi_v = verified_pi();
+    out << "{\n  \"meta\": {\n"
+        << "    \"certifier\": \"certify_h8_finite.cpp\",\n"
+        << "    \"agent_id\": \"gemini-41f5\",\n"
+        << "    \"source_sha256\": \"" << src_sha << "\",\n"
+        << "    \"elapsed_seconds\": " << elapsed_s << ",\n"
+        << "    \"witness\": {\"name\": \"g80\", \"eps1\": [4, 5], \"eta\": [341, 2500], "
+        << "\"ret_k_coeffs\": {\"c11\": [-3, 40], \"c20\": [-3, 40], \"c0_xi\": [-9, 20], \"c32\": [-7, 100]}},\n"
+        << "    \"pi_iv\": " << iv_json(pi_v) << ",\n"
+        << "    \"tau_max\": 4,\n"
+        << "    \"n_tau_slabs\": " << (tau_edges.size() - 1) << "\n  },\n";
+
+    auto inf_l = get_inf_ladders();
+    out << "  \"inf_ladders\": [\n";
+    for (size_t i = 0; i < inf_l.size(); ++i) {
+      out << "    {\"beta\":[" << inf_l[i].b_n << "," << inf_l[i].b_d << "],\"rungs\":[";
+      for (size_t j = 0; j < inf_l[i].rungs.size(); ++j) {
+        const auto& rg = inf_l[i].rungs[j];
+        out << "[" << rg.a_n << "," << rg.a_d << "," << rg.u_n << "," << rg.u_d << "]"
+            << (j + 1 < inf_l[i].rungs.size() ? "," : "");
+      }
+      out << "]}" << (i + 1 < inf_l.size() ? ",\n" : "\n");
+    }
+    out << "  ],\n";
+
+    auto cp_l = get_coup_ladders();
+    out << "  \"coup_ladders\": [\n";
+    for (size_t i = 0; i < cp_l.size(); ++i) {
+      out << "    {\"A\":[" << cp_l[i].A_n << "," << cp_l[i].A_d << "],\"beta\":[" << cp_l[i].b_n << "," << cp_l[i].b_d << "],\"rungs\":[";
+      for (size_t j = 0; j < cp_l[i].rungs.size(); ++j) {
+        const auto& rg = cp_l[i].rungs[j];
+        out << "[" << rg.a_n << "," << rg.a_d << "," << rg.u_n << "," << rg.u_d << "]"
+            << (j + 1 < cp_l[i].rungs.size() ? "," : "");
+      }
+      out << "]}" << (i + 1 < cp_l.size() ? ",\n" : "\n");
+    }
+    out << "  ],\n";
+
+    out << "  \"rows\": [\n";
+    for (size_t i = 0; i < rows_to_write.size(); ++i) {
+      const auto& r = rows_to_write[i];
+      out << "    {\"tag\":\"" << r.spec.tag << "\",\"t_num\":" << r.spec.t_num
+          << ",\"ints\":[" << r.spec.L6 << "," << r.spec.B6 << "," << r.spec.bA6 << "," << r.spec.bB6 << "," << r.spec.nu6 << "]"
+          << ",\"Z0\":" << iv_json(r.Z0) << ",\"Z_ret\":" << iv_json(r.Z_ret)
+          << ",\"s_tail_lo_dy\":" << dyadic_json(r.s_tail_lo)
+          << ",\"tail_2p_hi_dy\":" << dyadic_json(r.tail_2p_hi)
+          << ",\"tail_3_hi_dy\":" << dyadic_json(r.tail_3_hi)
+          << ",\"tail_9_hi_dy\":" << dyadic_json(r.tail_9_hi)
+          << ",\"tail_6_hi_dy\":" << dyadic_json(r.tail_6_hi)
+          << ",\"plain2_kappa_hi_dy\":" << dyadic_json(r.plain2_kappa_hi)
+          << ",\"plain2_emax_hi_dy\":" << dyadic_json(r.plain2_emax_hi)
+          << ",\"plain2_s_zero_hi_dy\":" << dyadic_json(r.plain2_s_zero_hi)
+          << ",\"ret3_kappa_hi_dy\":" << dyadic_json(r.ret3_kappa_hi)
+          << ",\"ret3_emax_hi_dy\":" << dyadic_json(r.ret3_emax_hi)
+          << ",\"ret3_s_zero_hi_dy\":" << dyadic_json(r.ret3_s_zero_hi)
+          << ",\"ret9_kappa_hi_dy\":" << dyadic_json(r.ret9_kappa_hi)
+          << ",\"ret9_emax_hi_dy\":" << dyadic_json(r.ret9_emax_hi)
+          << ",\"ret9_s_zero_hi_dy\":" << dyadic_json(r.ret9_s_zero_hi)
+          << ",\"all15_certified\":" << (r.all15_certified ? "true" : "false")
+          << ",\"all15_kappa_hi_dy\":" << dyadic_json(r.all15_kappa_hi)
+          << ",\"all15_emax_hi_dy\":" << dyadic_json(r.all15_emax_hi)
+          << ",\"all15_s_zero_hi_dy\":" << dyadic_json(r.all15_s_zero_hi)
+          << ",\"all15_max_A_odd6_hi_dy\":" << dyadic_json(r.all15_max_A_odd6_hi)
+          << ",\"all15_min_mu5_eff_lo_dy\":" << dyadic_json(r.all15_min_mu5_eff_lo)
+          << ",\"n_slabs\":" << r.n_slabs << ",\"n_binned_slabs\":" << r.n_binned_slabs << "}"
+          << (i + 1 < rows_to_write.size() ? ",\n" : "\n");
+    }
+    out << "  ]\n}\n";
+    out.close();
+  };
+
+  if (export_banks_only) {
+    double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t_start).count();
+    write_json_receipt(out_rows, elapsed);
+    std::cout << "[certify_h8_finite] Exported compiled ladder banks -> " << out_path << "\n";
+    return 0;
+  }
+
   std::vector<RowResult> results(G80_ROWS.size());
   std::mutex io_mtx;
 
@@ -1933,6 +2022,7 @@ int main(int argc, char** argv) {
     RowCtx rw(G80_ROWS[size_t(single_idx)]);
     results[size_t(single_idx)] = certify_row(rw, bank, tau_edges);
     const auto& r = results[size_t(single_idx)];
+    double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t_start).count();
     std::cout << "  [" << r.spec.tag << "] Z0=" << std::fixed << std::setprecision(5) << r.Z0.h
               << " Zret=" << r.Z_ret.h
               << " | P2=" << r.plain2_kappa_hi << "(E=" << r.plain2_emax_hi << ")"
@@ -1940,6 +2030,8 @@ int main(int argc, char** argv) {
               << " | R9=" << r.ret9_kappa_hi << "(E=" << r.ret9_emax_hi << ")"
               << " | A15=" << r.all15_kappa_hi << "(E=" << r.all15_emax_hi << ",mu5>=" << r.all15_min_mu5_eff_lo << ")"
               << " slabs=" << r.n_slabs << "/" << r.n_binned_slabs << "\n";
+    out_rows.push_back(r);
+    write_json_receipt(out_rows, elapsed);
     return 0;
   }
 
@@ -1985,81 +2077,7 @@ int main(int argc, char** argv) {
 
   auto t_end = std::chrono::steady_clock::now();
   double elapsed = std::chrono::duration<double>(t_end - t_start).count();
-
-  // Write compact dyadic JSON receipt (< 100 KB):
-  std::ofstream out(out_path);
-  require(bool(out), "cannot open output JSON: " + out_path);
-  out << std::setprecision(17);
-  I pi_v = verified_pi();
-  out << "{\n  \"meta\": {\n"
-      << "    \"certifier\": \"certify_h8_finite.cpp\",\n"
-      << "    \"agent_id\": \"gemini-41f5\",\n"
-      << "    \"source_sha256\": \"" << src_sha << "\",\n"
-      << "    \"elapsed_seconds\": " << elapsed << ",\n"
-      << "    \"witness\": {\"name\": \"g80\", \"eps1\": [4, 5], \"eta\": [341, 2500], "
-      << "\"ret_k_coeffs\": {\"c11\": [-3, 40], \"c20\": [-3, 40], \"c0_xi\": [-9, 20], \"c32\": [-7, 100]}},\n"
-      << "    \"pi_iv\": " << iv_json(pi_v) << ",\n"
-      << "    \"tau_max\": 4,\n"
-      << "    \"n_tau_slabs\": " << (tau_edges.size() - 1) << "\n  },\n";
-
-  // Export exact Sturm (A=inf) & Bernstein (finite A) rung tables for independent Fraction verification:
-  auto inf_l = get_inf_ladders();
-  out << "  \"inf_ladders\": [\n";
-  for (size_t i = 0; i < inf_l.size(); ++i) {
-    out << "    {\"beta\":[" << inf_l[i].b_n << "," << inf_l[i].b_d << "],\"rungs\":[";
-    for (size_t j = 0; j < inf_l[i].rungs.size(); ++j) {
-      const auto& rg = inf_l[i].rungs[j];
-      out << "[" << rg.a_n << "," << rg.a_d << "," << rg.u_n << "," << rg.u_d << "]"
-          << (j + 1 < inf_l[i].rungs.size() ? "," : "");
-    }
-    out << "]}" << (i + 1 < inf_l.size() ? ",\n" : "\n");
-  }
-  out << "  ],\n";
-
-  auto cp_l = get_coup_ladders();
-  out << "  \"coup_ladders\": [\n";
-  for (size_t i = 0; i < cp_l.size(); ++i) {
-    out << "    {\"A\":[" << cp_l[i].A_n << "," << cp_l[i].A_d << "],\"beta\":[" << cp_l[i].b_n << "," << cp_l[i].b_d << "],\"rungs\":[";
-    for (size_t j = 0; j < cp_l[i].rungs.size(); ++j) {
-      const auto& rg = cp_l[i].rungs[j];
-      out << "[" << rg.a_n << "," << rg.a_d << "," << rg.u_n << "," << rg.u_d << "]"
-          << (j + 1 < cp_l[i].rungs.size() ? "," : "");
-    }
-    out << "]}" << (i + 1 < cp_l.size() ? ",\n" : "\n");
-  }
-  out << "  ],\n";
-
-  out << "  \"rows\": [\n";
-  for (size_t i = 0; i < results.size(); ++i) {
-    const auto& r = results[i];
-    out << "    {\"tag\":\"" << r.spec.tag << "\",\"t_num\":" << r.spec.t_num
-        << ",\"ints\":[" << r.spec.L6 << "," << r.spec.B6 << "," << r.spec.bA6 << "," << r.spec.bB6 << "," << r.spec.nu6 << "]"
-        << ",\"Z0\":" << iv_json(r.Z0) << ",\"Z_ret\":" << iv_json(r.Z_ret)
-        << ",\"s_tail_lo_dy\":" << dyadic_json(r.s_tail_lo)
-        << ",\"tail_2p_hi_dy\":" << dyadic_json(r.tail_2p_hi)
-        << ",\"tail_3_hi_dy\":" << dyadic_json(r.tail_3_hi)
-        << ",\"tail_9_hi_dy\":" << dyadic_json(r.tail_9_hi)
-        << ",\"tail_6_hi_dy\":" << dyadic_json(r.tail_6_hi)
-        << ",\"plain2_kappa_hi_dy\":" << dyadic_json(r.plain2_kappa_hi)
-        << ",\"plain2_emax_hi_dy\":" << dyadic_json(r.plain2_emax_hi)
-        << ",\"plain2_s_zero_hi_dy\":" << dyadic_json(r.plain2_s_zero_hi)
-        << ",\"ret3_kappa_hi_dy\":" << dyadic_json(r.ret3_kappa_hi)
-        << ",\"ret3_emax_hi_dy\":" << dyadic_json(r.ret3_emax_hi)
-        << ",\"ret3_s_zero_hi_dy\":" << dyadic_json(r.ret3_s_zero_hi)
-        << ",\"ret9_kappa_hi_dy\":" << dyadic_json(r.ret9_kappa_hi)
-        << ",\"ret9_emax_hi_dy\":" << dyadic_json(r.ret9_emax_hi)
-        << ",\"ret9_s_zero_hi_dy\":" << dyadic_json(r.ret9_s_zero_hi)
-        << ",\"all15_certified\":" << (r.all15_certified ? "true" : "false")
-        << ",\"all15_kappa_hi_dy\":" << dyadic_json(r.all15_kappa_hi)
-        << ",\"all15_emax_hi_dy\":" << dyadic_json(r.all15_emax_hi)
-        << ",\"all15_s_zero_hi_dy\":" << dyadic_json(r.all15_s_zero_hi)
-        << ",\"all15_max_A_odd6_hi_dy\":" << dyadic_json(r.all15_max_A_odd6_hi)
-        << ",\"all15_min_mu5_eff_lo_dy\":" << dyadic_json(r.all15_min_mu5_eff_lo)
-        << ",\"n_slabs\":" << r.n_slabs << ",\"n_binned_slabs\":" << r.n_binned_slabs << "}"
-        << (i + 1 < results.size() ? ",\n" : "\n");
-  }
-  out << "  ]\n}\n";
-  out.close();
+  write_json_receipt(results, elapsed);
 
   std::cout << "[certify_h8_finite] Completed all 21 rows in " << std::fixed << std::setprecision(2)
             << elapsed << " s -> " << out_path << "\n";

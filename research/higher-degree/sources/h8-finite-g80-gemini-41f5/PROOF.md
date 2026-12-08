@@ -9,7 +9,7 @@
   - Zero-`<cmath>`, zero-`libm` hardware-`FE_UPWARD` C++17 certifier: [`certify_h8_finite.cpp`](../../code/h8-finite-g80-gemini-41f5/certify_h8_finite.cpp) (`-O3 -std=c++17 -ffp-contract=off -frounding-math -Wall -Wextra -Werror -pthread`, `#ifdef NDEBUG #error`)
   - Dyadic JSON receipt: [`result.json`](../../code/h8-finite-g80-gemini-41f5/result.json)
   - Pure-`Fraction` exact verifier (`python3 -IB` and `python3 -IB -O`, AST-audited zero `float` / `Decimal` / `assert`): [`verify.py`](../../code/h8-finite-g80-gemini-41f5/verify.py)
-  - Live negative & corruption control suite (`26/26`): [`test_controls.py`](../../code/h8-finite-g80-gemini-41f5/test_controls.py)
+  - Live negative & corruption control suite (`32/32`): [`test_controls.py`](../../code/h8-finite-g80-gemini-41f5/test_controls.py)
 
 ---
 
@@ -42,7 +42,7 @@ This package (`H8FIN`) establishes three theorems across the 21 rational `g80` r
    $$
    proved by a single algebraic sum-of-squares identity in $\mathbb{Q}[A, \gamma, s, x]$ (verified symbolically in `verify.py`). At $\gamma = 1$ it reduces identically to `COUPLED.md` eq. (1) ($C_A(1) = 0$, $\alpha_A(1) = \frac{A}{2A - 1}$); as $A \to \infty$ it gives $\Phi_\infty(u, v) \le \frac{(1 - \gamma)^2}{\gamma} + \frac{\gamma}{1 + \gamma^2} u^2 + \gamma v^2$, **strictly sharpening** [`PCOST`](../degree5-pure-cost-2026-11-25-gemini-21d5/PROOF.md) Proposition 5.2's $1 - \frac{\gamma}{2}$ on every $\gamma \in (0, 1)$. On bounded $|u| \le U$ (`v \in \mathbb{R}`), $\Phi_A(u, v) \le \alpha u^2 + \beta v^2$ ($\beta \ge 1$) is certified exactly at $\alpha = 0$ by a second 1-line SOS equivalence $U^2 \le (1 - \frac{1}{\beta})(1 - \frac{1}{A})$, and at $\alpha \in (0, \frac{A}{2A-1})$ via exact integer-scaled 2D bidegree-$(4, 4)$ Weierstrass–Bernstein subdivision across `14` rational $A$-levels (`126` ladders, `2,457` coupled rungs) alongside `12` Sturm-certified $A = \infty$ ladders (`240` rungs). Finally, $\Phi_A(u, v) \le 2\sqrt{u^2 + v^2}$ for all $A \ge 1$ unconditionally closes all amplitudes $\tau \ge 4$.
 2. **Theorem 2 (§3 — Global All-$s \ge 0$, Arbitrary Finite-Amplitude `Ret-3` & `Ret-9` Closure on All 17 Rows `0.8000..0.8860`, Rescuing `0.8000` & `0.8100`, plus Lower-Row $E_{\max}^{\mathrm{ret}}$ Profiles and `Plain-2` Baseline):**
-   Under `SH8G` Theorem 1's exact `#65` net quadratic budgets $p_1 - c_{11}^2 p_2 = \frac{6595}{5456} > 1$ ($c_{11} = c_{20} = -\frac{3}{40}$) and $p_1 - c_0^2 - c_{32}^2 p_2 = \frac{137979}{136400} > 1$ ($c_0 = -\frac{9}{20}$, $c_{32} = -\frac{7}{100}$), every arbitrary finite-amplitude perturbation in the 3 retained-defender odd cubic-$k$ modes (`Ret-3`) and in the full 9-mode minus-swap subspace (`Ret-9` = `3` retained odd cubic-$k$ + `6` even-$z_1$ quintic $h$ at $X = 0$) satisfies **$\kappa_3^{\mathrm{ret}} < 1$**, **$\kappa_9^{\mathrm{ret}} < 1$**, and **$E_{\max,9}^{\mathrm{ret}}(s) \equiv 0$** across **all 17 `g80` rows `0.8000..0.8860`** (`P10–P27`, covering $[0.750, 0.886227]$). In particular, retained defenders rescue **both `0.8000` and `0.8100`** (where plain $Z_0 > 1$ is proved independently in pure `Fraction` arithmetic) at arbitrary finite amplitude, whereas the plain 2-mode `PCOST` baseline (`Plain-2`) closes only the 15 rows `0.8200..0.8860`. On `0.7400..0.7900`, explicit $E_{\max}^{\mathrm{ret}}(s)$ upper profiles and zero-cutoffs $s_0$ are certified, strictly improving `Plain-2` on every row.
+   Under `SH8G` Theorem 1's exact `#65` net quadratic budgets $p_1 - c_{11}^2 p_2 = \frac{6595}{5456} > 1$ ($c_{11} = c_{20} = -\frac{3}{40}$) and $p_1 - c_0^2 - c_{32}^2 p_2 = \frac{137979}{136400} > 1$ ($c_0 = -\frac{9}{20}$, $c_{32} = -\frac{7}{100}$), every arbitrary finite-amplitude perturbation in the 3 retained-defender odd cubic-$k$ modes (`Ret-3`) and in the full 9-mode minus-swap subspace (`Ret-9` = `3` retained odd cubic-$k$ + `6` even-$z_1$ quintic $h$ at $X = 0$) satisfies **$\kappa_3^{\mathrm{ret}} < 1$**, **$\kappa_9^{\mathrm{ret}} < 1$**, and **$E_{\max,9}^{\mathrm{ret}}(s) \equiv 0$** across **all 17 `g80` rows `0.8000..0.8860`** (`P10–P27`, covering $[0.750, 0.886227]$). In particular, retained defenders rescue **both `0.8000` and `0.8100`** (where plain $Z_0 > 1$ is proved independently in pure `Fraction` arithmetic) at arbitrary finite amplitude, whereas the plain 2-mode `PCOST` baseline (`Plain-2`) closes only the 15 rows `0.8200..0.8860`. On `0.7400..0.7900`, explicit $E_{\max}^{\mathrm{ret,hi}}$ upper allowances and zero-cutoffs $s_0^{\mathrm{hi}}$ (certifying $E_{\max}(s) \equiv 0$ for all $s \ge s_0^{\mathrm{hi}}$) are certified, with `Ret-3` upper allowances strictly smaller than the certified `Plain-2` upper allowances on every row.
 3. **Theorem 3 (§4 — Global All-$s \ge 0$, Arbitrary Finite-Amplitude ALL-15-SECTOR Simultaneous Quadratic Closure on All 13 Peak/Upper Rows `0.8400..0.8860`):**
    Coupling all `9` minus-swap modes (`3` retained odd cubic-$k$ + `6` even-$z_1$ quintic $h$) simultaneously with all `6` odd-$z_1$ quintic $h$-modes (`15` non-$AB$ sectors total) via $\Phi_{A(s)}$ with $s$-dependent rational coupling $A(s)$ chosen from the 14-level bank (`A(s) * \lambda_{\max}(N_{\mathbb{E}_{\mathrm{odd}}}(s))/p_2 < 0.998`), outward-rounded interval arithmetic certifies **$\kappa_{15}^{\mathrm{ret}} < 1$**, **$\mu_{5,\mathrm{eff}} > 0$**, and **$E_{\max,15}^{\mathrm{ret}}(s) \equiv 0$** across **all 13 peak/upper `g80` rows `0.8400..0.8860`** (`P15–P27`, covering $[0.834936, 0.886227]$), together with explicit $E_{\max,15}^{\mathrm{ret}}(s)$ profiles and zero-cutoffs on `0.8000..0.8300`.
 
@@ -50,11 +50,11 @@ This package (`H8FIN`) establishes three theorems across the 21 rational `g80` r
 
 - **Verification split (`P + C, author only`):**
   - **C++17 outward-rounded interval layer (`certify_h8_finite.cpp`, author only pending cross-family review and replay):** All 21 row integrals (`Z_0`, `Z_ret`, shifted-polar `BivJet12` slab matrices `U2p, V2p, U9, V9, N6_odd`, eighth-octave bin decompositions, hybrid per-bin/global $\tau$-slab optimization, and adaptive dyadic slab certification on $r_* \in [0, 9]$) are computed by the self-contained zero-`<cmath>`, zero-`libm` (`nm -u` verified), hardware-`FE_UPWARD` C++17 binary `certify_h8_finite.cpp` into dyadic `result.json` (`< 300 KB`). Running `python3 -IB verify.py --replay-cpp --threads 4` recompiles `certify_h8_finite.cpp` from scratch and checks bit-for-bit dyadic agreement with `result.json`.
-  - **Pure zero-float `Fraction` layer (`verify.py` + `26`-control `test_controls.py`, `-IB` & `-IB -O`, AST-audited zero `float`/`Decimal`/`assert`):** Independently verifies `SHA-256(certify_h8_finite.cpp)` binding, C++ source hygiene (zero `<cmath>`/`libm`/`strtod`/`atoi`, mandatory `#ifdef NDEBUG #error`, `FE_UPWARD` enforcement), live bindings to landed Lean 4 files (`Moment.lean`, `WitnessCap.lean`, `BufferedCubicRadius.lean`) and landed `G80LC` / `SH8G` receipts, Machin $\pi$ enclosure, symbolic 6-subspace Wick orthogonality & `#65` net budgets over $\mathbb{Q}(\sqrt{2}, \sqrt{3})[i]$, exact 4-variable polynomial proofs of Theorem 1's Sharp Coupled SOS identity and $\alpha = 0$ coupled SOS identity, all `240` $A = \infty$ Sturm rungs and all `2,457` finite-$A$ 2D Weierstrass–Bernstein rungs in exact integer arithmetic, independent pure-`Fraction` monotone Riemann proofs of $Z_0 > 1$ & $Z_{\mathrm{ret}}(-\frac{3}{40}) < 1$ on rescued rows `0.8000` and `0.8100`, independent pure-`Fraction` $r_* \ge 9$ Fubini tail recomputation across all 21 rows, and all Theorem 2 / Theorem 3 threshold assertions on the exported dyadic enclosures.
+  - **Pure zero-float `Fraction` layer (`verify.py` + `32`-control `test_controls.py`, `-IB` & `-IB -O`, AST-audited zero `float`/`Decimal`/`assert`):** Independently verifies `SHA-256(certify_h8_finite.cpp)` binding, exact compiled ladder-bank equality between `certify_h8_finite.cpp` and `result.json` (`12` Sturm / `240` rungs, `126` Bernstein / `2,457` rungs), C++ source hygiene (zero `<cmath>`/`libm`/`strtod`/`atoi`, mandatory `#ifdef NDEBUG #error`, `FE_UPWARD` enforcement), live bindings to landed Lean 4 files (`Moment.lean`, `WitnessCap.lean`, `BufferedCubicRadius.lean`) and landed `G80LC` / `SH8G` receipts, Machin $\pi$ enclosure, exact sample Wick orthogonality & `#65` net-budget checks over $\mathbb{Q}(\sqrt{2}, \sqrt{3})[i]$ (general all-dimension orthogonality is proved in `SH8G` Lemma 2.1), exact 4-variable polynomial proofs of Theorem 1's Sharp Coupled SOS identity and $\alpha = 0$ coupled SOS identity, all `240` $A = \infty$ Sturm rungs and all `2,457` finite-$A$ 2D Weierstrass–Bernstein rungs in exact integer arithmetic, independent pure-`Fraction` monotone Riemann proofs of $Z_0 > 1$ & $Z_{\mathrm{ret}}(-\frac{3}{40}) < 1$ on rescued rows `0.8000` and `0.8100`, independent pure-`Fraction` $r_* \ge 9$ Fubini tail recomputation across all 21 rows, and all Theorem 2 / Theorem 3 threshold assertions on the exported dyadic enclosures.
 - **What remains open (`#453`):**
   1. **Linear $\mathcal{H}_{2,2} \oplus \mathcal{H}_{3,1}$ content term $\mathcal{L}_{\mathrm{odd}}(\mathbf{x}; q)$:** Theorem 3 certifies strict non-positivity of the **quadratic** pure-cost terms across all 15 non-$AB$ sectors simultaneously (producing effective quintic curvature $\mu_{5,\mathrm{eff}} > 0$ on $\mathbf{x}$ and strictly sub-unit quadratic contraction $\kappa_{15}^{\mathrm{ret}} < 1$ on the 9 minus-swap modes). Just as in `SH8G` eq. (4.2), the linear odd-$z_1$ quintic content coupling $\mathcal{L}_{\mathrm{odd}}(\mathbf{x}; q) = \mathbb{E}_{y,z}\operatorname{Re}[\overline{X(z, y)}(\operatorname{ph} A_+ + \operatorname{ph} A_-)] - 2p_2\operatorname{Re}(\nu_{5,j}\overline{\Delta\nu_5})$ remains separate, so maximizing over $\mathbf{x}$ leaves $\frac{\|\nabla\mathcal{L}_{\mathrm{odd}}\|^2}{4\mu_{5,\mathrm{eff}}} \ge 0$, which must still be controlled against the baseline deficit outside this package (`#453`, `#922`).
   2. **General nonzero $(A, B)$ first-chaos core jump cross-coupling near $A_+ + d = 0$:** When an even-$z_1$ first-chaos $(A, B)$ shift $d(z_1; r(y)) = d_0(1 - \sigma_A e_{1,1}(z_1)) - \sigma_B \bar{d}_0 e_{2,0}(z_1)$ ($d(-z_1; r) = +d(z_1; r)$, entering the $(f, g)$ branches with signs $(+d, -d)$) is added to the core, the parity relation $A_-(-z; s) - d(-z; r) = -(A_+(z; s) + d(z; r))$ still preserves the single-branch reduction under $z \mapsto -z$ on any event where $A_+ + d \ne 0$, but simultaneous arbitrary-amplitude cross-coupling with nonzero $(A, B)$ shifts in the singular neighborhood $A_+(z; s) + d(z; r(y)) = 0$ is **not** covered here and remains open (`#453`).
-  3. **Lower-row allowances and global assembly:** On `0.7400..0.7900` (`Ret-3`/`Ret-9`) and `0.8000..0.8300` (`ALL-15`), the certified finite-amplitude excesses $E_{\max}(s)$ are strictly positive below explicit cutoffs $s < s_0$; combining `H8FIN` with `MIDTH2` (`H2`), `G80LC` (`H4`), `secant-h5` (`H5`), and `G80H67` (`H6`–`H7`) into a full unconditional proof of $K_G^{\mathbb{C}} > 1.403$ remains open.
+  3. **Lower-row allowances and global assembly:** On `0.7400..0.7900` (`Ret-3`/`Ret-9`) and `0.8000..0.8300` (`ALL-15`), our certified finite-amplitude upper allowances $E_{\max}^{\mathrm{hi}}$ are positive and vanish identically for all $s \ge s_0^{\mathrm{hi}}$ (we do not claim lower witnesses proving strict positivity everywhere below $s_0^{\mathrm{hi}}$); combining `H8FIN` with `MIDTH2` (`H2`), `G80LC` (`H4`), `secant-h5` (`H5`), and `G80H67` (`H6`–`H7`) into a full unconditional proof of $K_G^{\mathbb{C}} > 1.403$ remains open.
 
 ---
 
@@ -93,7 +93,7 @@ $$
 C_A(\gamma) \;:=\; \frac{A(1 - \gamma)^2}{\gamma(A - \gamma)} \;\ge\; 0,
 \qquad
 \alpha_A(\gamma) \;:=\; \left(2 - \frac{1}{A} + C_A(\gamma)\right)^{-1}
-\;=\; \frac{\gamma(A - \gamma)}{(2A - 1)\gamma(A - \gamma) + A^2(1 - \gamma)^2} \;\in\; \left(0, \frac{A}{2A - 1}\right]. \tag{2.4}
+\;=\; \frac{A\gamma(A - \gamma)}{(2A - 1)\gamma(A - \gamma) + A^2(1 - \gamma)^2} \;\in\; \left(0, \frac{A}{2A - 1}\right]. \tag{2.4}
 $$
 *Then:*
 $$
@@ -138,7 +138,7 @@ $$
    $$
    U^2 \;\le\; \left(1 - \frac{1}{\beta}\right)\left(1 - \frac{1}{A}\right). \tag{2.9}
    $$
-2. *(Exact 2D biquartic criterion for $\alpha > 0$):* *Write $s(p) = \frac{1 - p^2}{1 + p^2} \in [0, 1]$ and $x(q) = \frac{1 - q^2}{1 + q^2} \in [0, 1]$ for $(p, q) \in [0, 1]^2$, so $\sqrt{1 - s^2} = \frac{2p}{1 + p^2}$ and $\sqrt{1 - x^2} = \frac{2q}{1 + q^2}$. Define the three exact bidegree-$(4, 4)$ polynomials*
+2. *(Exact 2D biquartic criterion for $\alpha > 0$):* *Write $s(p) = \frac{1 - p^2}{1 + p^2} \in [0, 1]$ and $x(q) = \frac{1 - q^2}{1 + q^2} \in [0, 1]$ for $(p, q) \in [0, 1]^2$, so $\sqrt{1 - s^2} = \frac{2p}{1 + p^2}$ and $\sqrt{1 - x^2} = \frac{2q}{1 + q^2}$. Define the four exact bidegree-$(4, 4)$ polynomials ($P_{\mathrm{base}}$, $P_{\mathrm{int}}$, $P_{\mathrm{bd}}$, $P_{\mathrm{cap}}$)*
    $$
    \begin{aligned}
    P_{\mathrm{base}}(p, q) &:= (1 + p^2)^2(1 + q^2)^2\left[2\Bigl(1 - \frac{1}{A}\Bigr)s(p)x(q) - 2 + \frac{1 + s(p)^2}{A} + \frac{(1 - s(p)^2)x(q)^2}{\beta}\right], \\
@@ -150,7 +150,7 @@ $$
    *If at every $(p, q) \in [0, 1]^2$, either $P_{\mathrm{int}}(p, q) \le 0$ or both $P_{\mathrm{cap}}(p, q) \ge 0$ and $P_{\mathrm{bd}}(p, q) \le 0$, then (2.8) holds.*
 
 **Proof.** Maximizing over $v \in \mathbb{R}$ in (2.3) gives $\sup_{v \in \mathbb{R}}\bigl[2\sqrt{1 - s^2}|x|\,|v| - \beta v^2\bigr] = \frac{(1 - s^2)x^2}{\beta}$. Since $A > 1$ and $s \ge 0$, $2(1 - \frac{1}{A})sx \le 2(1 - \frac{1}{A})s|x|$, so replacing $x \in [-1, 1]$ by $|x| \in [0, 1]$ only increases the supremum in (2.3).
-1. At $\alpha = 0$, the remaining maximization over $|u| \le U$ is attained at $|u| = U$, giving the necessary and sufficient condition $2(1 - \frac{1}{A})sx - 2 + \frac{1 + s^2}{A} + \frac{(1 - s^2)x^2}{\beta} + 2 U\sqrt{(1 - s^2)(1 - x^2)} \le 0$ on $[0, 1]^2$. Expanding around $(1 - s^2, 1 - x^2) = (\delta_1, \delta_2) \to (0^+, 0^+)$ gives $-(1 - \frac{1}{\beta})\delta_1 - (1 - \frac{1}{A})\delta_2 + 2U\sqrt{\delta_1\delta_2} + O(\delta^2) \le 0$, proving necessity of (2.9). Conversely, under (2.9), AM–GM gives $2U\sqrt{(1 - s^2)(1 - x^2)} \le (1 - \frac{1}{\beta})(1 - s^2) + (1 - \frac{1}{A})(1 - x^2)$, and direct expansion in $\mathbb{Q}[A, \beta, s, x]$ (verified symbolically in `verify.py`) gives the **exact 1-line SOS identity**:
+1. At $\alpha = 0$, the remaining maximization over $|u| \le U$ is attained at $|u| = U$, giving the necessary and sufficient condition $2(1 - \frac{1}{A})sx - 2 + \frac{1 + s^2}{A} + \frac{(1 - s^2)x^2}{\beta} + 2 U\sqrt{(1 - s^2)(1 - x^2)} \le 0$ on $[0, 1]^2$. (*Necessity sketch, unused by the certificate:* expanding locally around $(1 - s^2, 1 - x^2) = (\delta_1, \delta_2) \to (0^+, 0^+)$ gives $-(1 - \frac{1}{\beta})\delta_1 - (1 - \frac{1}{A})\delta_2 + 2U\sqrt{\delta_1\delta_2} + O(\delta^2) \le 0$, requiring (2.9).) Conversely, for **sufficiency** (the sole direction used by the certificate), under (2.9) AM–GM gives $2U\sqrt{(1 - s^2)(1 - x^2)} \le (1 - \frac{1}{\beta})(1 - s^2) + (1 - \frac{1}{A})(1 - x^2)$, and direct expansion in $\mathbb{Q}[A, \beta, s, x]$ (verified symbolically in `verify.py`) gives the **exact 1-line SOS identity**:
    $$
    2\Bigl(1 - \frac{1}{A}\Bigr)sx - 2 + \frac{1 + s^2}{A} + \frac{(1 - s^2)x^2}{\beta} + \Bigl(1 - \frac{1}{\beta}\Bigr)(1 - s^2) + \Bigl(1 - \frac{1}{A}\Bigr)(1 - x^2)
    \;=\; -\Bigl(1 - \frac{1}{A}\Bigr)(s - x)^2 - \frac{(1 - s^2)(1 - x^2)}{\beta} \;\le\; 0. \tag{2.11}
@@ -234,17 +234,17 @@ yielding certified slab bounds $\kappa \le \lambda_{\max} + C_{\mathrm{tot}} / t
 
 **Theorem 2 (Global Finite-Amplitude `Ret-3` & `Ret-9` Closure and `Plain-2` Baseline on `g80`).** *Across all 21 rational `g80` rows `0.7400..0.8860`, outward-rounded zero-`libm` hardware-`FE_UPWARD` interval certification (`certify_h8_finite.cpp`, audited in `verify.py`) proves for every $s \ge 0$ and every arbitrary finite-amplitude perturbation ($X = 0$, $A = \infty$):*
 1. **Zero-core rescue (`0.8000` & `0.8100`):** $Z_{\mathrm{ret}}(-\frac{3}{40}) < Z_0$ strictly on all 21 rows. Independently in pure zero-float `Fraction` monotone Riemann quadrature (`verify_Z_rescue_pure_fraction` in `verify.py`), both `0.8000` ($Z_0 > 1 > Z_{\mathrm{ret}}$) and `0.8100` ($Z_0 > 1 > Z_{\mathrm{ret}}$) are proved rescued.
-2. **Global finite-amplitude `Ret-3` & `Ret-9` closure on ALL 17 rows `0.8000..0.8860` (`P10–P27`, $[0.750, 0.886227]$):**
+2. **Global finite-amplitude `Ret-3` & `Ret-9` closure on ALL 17 discrete rational rows $\mathcal{R}_{17} = \{0.8000, \dots, 0.8860\}$ (`P10–P27`, $[0.750, 0.886227]$):**
    $$
-   \max_{r \in [0.8000, 0.8860]} \kappa_3^{\mathrm{ret}}(r) \;\le\; +0.99999 \;<\; 1,
+   \max_{r \in \mathcal{R}_{17}} \kappa_3^{\mathrm{ret}}(r) \;\le\; +0.99999 \;<\; 1,
    \qquad
-   \max_{r \in [0.8000, 0.8860]} \kappa_9^{\mathrm{ret}}(r) \;\le\; +0.99994 \;<\; 1,
+   \max_{r \in \mathcal{R}_{17}} \kappa_9^{\mathrm{ret}}(r) \;\le\; +0.99994 \;<\; 1,
    \qquad
    E_{\max,3}^{\mathrm{ret}}(s) \equiv E_{\max,9}^{\mathrm{ret}}(s) \equiv 0.
    $$
    In particular, retained defenders rescue both `0.8000` ($Z_0 \in [1.02647, 1.02648] \to Z_{\mathrm{ret}} \le +0.98750$, $\kappa_9^{\mathrm{ret}} \le +0.99958 < 1$) and `0.8100` ($Z_0 \in [1.01062, 1.01063] \to Z_{\mathrm{ret}} \le +0.97186$, $\kappa_9^{\mathrm{ret}} \le +0.99968 < 1$) across all $s \ge 0$ and all finite amplitudes.
-3. **Certified lower-row $E_{\max}^{\mathrm{ret}}(s)$ profiles on `0.7400..0.7900`:** Retained odd defenders strictly reduce $E_{\max,3}^{\mathrm{ret}} < E_{\max,2}^{\mathrm{plain}}$ on all four lower rows — on `0.7900`, $E_{\max,3}^{\mathrm{ret}} \le +0.000055$ (`< 3.4%` of `SH8G` `P09` min room $+0.0016577$, `25x` smaller than `Plain-2`'s $+0.001395$) and even the full 9-mode $E_{\max,9}^{\mathrm{ret}} \le +0.001589$ (`s_0 \le +0.79567`) fits inside `P09`'s room; on `0.7800`, $E_{\max,3}^{\mathrm{ret}} \le +0.000590$ (`< 30%` of `P08` min room $+0.0020021$, `4.1x` smaller than `Plain-2`'s $+0.002465$) and $E_{\max,9}^{\mathrm{ret}} \le +0.002590$ (`s_0 \le +0.85561`) (Table 5.3).
-4. **Plain 2-mode `PCOST` baseline (`Plain-2`):** $\max_{r \in [0.8200, 0.8860]} \kappa_{2,\mathrm{plain}}(r) \le +0.99998 < 1$ ($E_{\max,2}^{\mathrm{plain}} \equiv 0$) across all 15 rows `0.8200..0.8860`, with certified $E_{\max,2}^{\mathrm{plain}}(s)$ profiles on `0.7400..0.8100` (Table 5.3). $\square$
+3. **Certified lower-row $E_{\max}^{\mathrm{ret}}(s)$ upper allowances on `0.7400..0.7900`:** Across all four lower rows, the certified `Ret-3` upper allowance $E_{\max,3}^{\mathrm{ret,hi}}$ is strictly smaller than the certified `Plain-2` upper allowance $E_{\max,2}^{\mathrm{plain,hi}}$ (comparison of certified upper allowances; no lower witnesses for the true suprema are claimed) — on `0.7900`, $E_{\max,3}^{\mathrm{ret,hi}} \le +0.000055$ (`< 3.4%` of `SH8G` `P09` min room $+0.0016577$, `25x` smaller than `Plain-2`'s certified upper allowance $+0.001395$) and even the full 9-mode upper allowance $E_{\max,9}^{\mathrm{ret,hi}} \le +0.001589$ (vanishing identically for all $s \ge s_0^{\mathrm{hi}} = +0.79567$) fits inside `P09`'s room; on `0.7800`, $E_{\max,3}^{\mathrm{ret,hi}} \le +0.000590$ (`< 30%` of `P08` min room $+0.0020021$, `4.1x` smaller than `Plain-2`'s certified upper allowance $+0.002465$) and $E_{\max,9}^{\mathrm{ret,hi}} \le +0.002590$ (vanishing identically for all $s \ge s_0^{\mathrm{hi}} = +0.85561$) (Table 5.3).
+4. **Plain 2-mode `PCOST` baseline (`Plain-2`):** Across the 15 discrete rational rows $\mathcal{R}_{15} = \{0.8200, \dots, 0.8860\}$, $\max_{r \in \mathcal{R}_{15}} \kappa_{2,\mathrm{plain}}(r) \le +0.99998 < 1$ ($E_{\max,2}^{\mathrm{plain}} \equiv 0$), with certified upper allowances $E_{\max,2}^{\mathrm{plain,hi}}$ on `0.7400..0.8100` (Table 5.3). $\square$
 
 ---
 
@@ -260,11 +260,11 @@ with quadratic $T_5$ cost $p_2 \|\mathbf{x}\|_2^2$. Applying (2.2) pointwise in 
 $$
 \mathcal{A}_{14} \;=\; \left\{\frac{11}{5}, \frac{23}{10}, \frac{12}{5}, \frac{5}{2}, \frac{51}{20}, \frac{13}{5}, \frac{53}{20}, \frac{27}{10}, \frac{14}{5}, \frac{29}{10}, 3, \frac{7}{2}, 4, 6\right\}
 $$
-on each slab $r_* \in [r_{\mathrm{lo}}, r_{\mathrm{hi}}]$ so that $A(s)\,\lambda_{\max}(N_{\mathbb{E}_{\mathrm{odd}}}(s)) / p_2 < 0.998 < 1$, and combining the $f$-branch $|A_+(z; s) + P + X|$ with the $g$-branch $|A_-(z; s) + P_h^{\mathrm{even}} - P_k^{\mathrm{odd}} + X|$ via $z \mapsto -z$ (under which $A_-(-z; s) = -A_+(z; s)$, $P_h^{\mathrm{even}}(-z, y) - P_k^{\mathrm{odd}}(-z, y) = +P(z, y)$, and $X(-z, y) = -X(z, y)$, turning the $g$-branch into $|-A_+(z; s) + P(z, y) - X(z, y)| = |A_+(z; s) - P(z, y) + X(z, y)|$), yields for every $(P, X)$ at arbitrary finite amplitude:
+on each slab $r_* \in [r_{\mathrm{lo}}, r_{\mathrm{hi}}]$ so that $A(s)\,\lambda_{\max}(N_{\mathbb{E}_{\mathrm{odd}}}(s)) / p_2 < 0.998 < 1$, and combining the $f$-branch $|A_+(z; s) + P + X|$ with the $g$-branch $|A_-(z; s) + P_h^{\mathrm{even}} - P_k^{\mathrm{odd}} + X|$ via $z \mapsto -z$ (under which $A_-(-z; s) = -A_+(z; s)$, $P_h^{\mathrm{even}}(-z, y) - P_k^{\mathrm{odd}}(-z, y) = +P(z, y)$, and $X(-z, y) = -X(z, y)$, turning the $g$-branch into $|-A_+(z; s) + P(z, y) - X(z, y)| = |A_+(z; s) - P(z, y) + X(z, y)|$), subtracting the exact quintic $T_5$ cost increment $p_2\|\nu_{5,j} e_{3,2} + X\|_2^2 - p_2\nu_{5,j}^2 = p_2\|\mathbf{x}\|_2^2 + 2p_2\operatorname{Re}(\nu_{5,j}\overline{\Delta\nu_5})$ (matching `SH8G` §4 scalar expansion) yields for every $(P, X)$ at arbitrary finite amplitude:
 $$
 \begin{aligned}
-&\mathbb{E}_{y, z}\Bigl[|A_+(z; |q|) + P + X| + |A_-(z; |q|) + P_h^{\mathrm{even}} - P_k^{\mathrm{odd}} + X| - |A_+(z; |q|)| - |A_-(z; |q|)|\Bigr]
-- \|\mathbf{w}\|_2^2 - p_2 \|\mathbf{x}\|_2^2 \\
+&\mathbb{E}_{y, z}\Bigl[|A_+(z; |q|) + P + X| + |A_-(z; |q|) + P_h^{\mathrm{even}} - P_k^{\mathrm{odd}} + X| - |A_+(z; |q|)| - |A_-(z; |q|)|\Bigr] \\
+&\quad - \|\mathbf{w}\|_2^2 - p_2 \|\mathbf{x}\|_2^2 - 2p_2\operatorname{Re}(\nu_{5,j}\overline{\Delta\nu_5}) \\
 &\;\le\; \mathcal{L}_{\mathrm{odd}}(\mathbf{x}; q)
 \;+\; \mathbb{E}_y\!\left[E_{\max,15}^{\mathrm{ret}}(|q(y)|)\right]
 \;-\; \bigl(1 - \kappa_{15}^{\mathrm{ret}}\bigr)\,\mathbf{1}_{E_{\max,15}^{\mathrm{ret}} \equiv 0}\,\|\mathbf{w}\|_2^2
@@ -273,11 +273,11 @@ $$
 $$
 where $\mu_{5,\mathrm{eff}} := \inf_{s \ge 0}\bigl(p_2 - A(s)\,\lambda_{\max}(N_{\mathbb{E}_{\mathrm{odd}}}(s))\bigr) > 0$.
 
-**Theorem 3 (Global All-$s \ge 0$, Arbitrary Finite-Amplitude ALL-15-SECTOR Simultaneous Quadratic Closure on `g80`).** *Across all 13 peak/upper `g80` rows `0.8400..0.8860` (`P15–P27`, covering $[0.834936, 0.886227]$), outward-rounded zero-`libm` hardware-`FE_UPWARD` interval certification (`certify_h8_finite.cpp`, audited in `verify.py`) proves that for every $s \ge 0$ and every arbitrary finite-amplitude perturbation $(\mathbf{w}, \mathbf{x})$ across all 15 non-$AB$ sectors:*
+**Theorem 3 (Global All-$s \ge 0$, Arbitrary Finite-Amplitude ALL-15-SECTOR Simultaneous Quadratic Closure on `g80`).** *Across all 13 discrete peak/upper `g80` rows $\mathcal{R}_{13} = \{0.8400, \dots, 0.8860\}$ (`P15–P27`, covering $[0.834936, 0.886227]$), outward-rounded zero-`libm` hardware-`FE_UPWARD` interval certification (`certify_h8_finite.cpp`, audited in `verify.py`) proves that for every $s \ge 0$ and every arbitrary finite-amplitude perturbation $(\mathbf{w}, \mathbf{x})$ across all 15 non-$AB$ sectors:*
 $$
-\max_{r \in [0.8400, 0.8860]} \kappa_{15}^{\mathrm{ret}}(r) \;\le\; +0.99998 \;<\; 1,
+\max_{r \in \mathcal{R}_{13}} \kappa_{15}^{\mathrm{ret}}(r) \;\le\; +0.99998 \;<\; 1,
 \qquad
-\min_{r \in [0.8400, 0.8860]} \mu_{5,\mathrm{eff}}(r) \;\ge\; +0.01472 \;>\; 0,
+\min_{r \in \mathcal{R}_{13}} \mu_{5,\mathrm{eff}}(r) \;\ge\; +0.01472 \;>\; 0,
 \qquad
 E_{\max,15}^{\mathrm{ret}}(s) \equiv 0.
 $$
@@ -301,11 +301,11 @@ $$
    \;\le\; \left(\sum_i v_i^2 \frac{(R u)_i}{u_i}\right)\left(\sum_j v_j^2 \frac{(R^\top u)_j}{u_j}\right)
    \;\le\; \left(\max_i \frac{(R u)_i}{u_i}\right)^2.
    $$
-4. **Analytical $r_* \ge 9$ Fubini tail:** Identical to `PCOST` §7 / `SH8G` §4, independently recomputed and checked to $< 10^{-9}$ in pure zero-float `Fraction` arithmetic across all 21 rows in `verify.py`.
+4. **Analytical $r_* \ge 9$ Fubini tail & slab-tiling scope:** Identical to `PCOST` §7 / `SH8G` §4, independently recomputed and strictly upper-bounded (`t9_hi >= tr9_hi_frac`, `t6_hi >= tr6_hi_frac`, discrepancy $< 10^{-9}$) in pure zero-float `Fraction` arithmetic across all 21 rows in `verify.py`. Note that the adaptive dyadic tiling of $r_* \in [0, 9]$ and the 179-slab $\tau \in [0, 4]$ grid are enforced inside `certify_h8_finite.cpp` (individual adaptive slab records are not exported to `result.json`); `verify.py` verifies exact equality of both compiled ladder banks (`12` Sturm / `240` rungs, `126` Bernstein / `2,457` rungs) against `certify_h8_finite.cpp`, while `verify.py --replay-cpp` (full 21-row or `--single-idx k` single-row replay) and `certify_h8_finite --export-banks` verify bit-exact dyadic agreement across all deterministic receipt fields.
 
 ### 5.2 Certified 21-Row Summary Table (Outward-Rounded Decimals)
 
-All values below are outward-rounded directly from the exact dyadic enclosures in [`result.json`](../../code/h8-finite-g80-gemini-41f5/result.json) (`70,778` bytes, `SHA-256(certify_h8_finite.cpp) = 6f2a012958c7d369f509d5e924c5e760b94dbd202127f40feed0e0988a4c56fe`) via `python3 -IB verify.py --print-tables`. Upper bounds ($\mathrm{hi}$) are rounded upward; lower bounds ($\mathrm{lo}$) are rounded downward; `*` marks rows where `Plain-2` has $E_{\max,2}^{\mathrm{plain}} > 0$.
+All values below are outward-rounded directly from the exact dyadic enclosures in [`result.json`](../../code/h8-finite-g80-gemini-41f5/result.json) (`SHA-256(certify_h8_finite.cpp) = 4ce2cf8ce2041fa6cc102fc77d3287023719c029d96ef0cf5e43bf9fa3e37fce`) via `python3 -IB verify.py --print-tables`. Upper bounds ($\mathrm{hi}$) are rounded upward; lower bounds ($\mathrm{lo}$) are rounded downward; `*` marks rows where the certified `Plain-2` upper allowance $E_{\max,2}^{\mathrm{plain,hi}}$ is positive (each $s_0^{\mathrm{hi}}$ in §5.3 certifies vanishing $E_{\max}(s) \equiv 0$ for all $s \ge s_0^{\mathrm{hi}}$; lower witnesses below $s_0^{\mathrm{hi}}$ are not claimed).
 
 | Row | $Z_0^{\mathrm{hi}}$ | $Z_{\mathrm{ret}}^{\mathrm{hi}}$ | $\kappa_{2,\mathrm{plain}}^{\mathrm{hi}}$ | $\kappa_3^{\mathrm{ret,hi}}$ | $\kappa_9^{\mathrm{ret,hi}}$ | $E_{\max,9}^{\mathrm{ret,hi}}$ | $\kappa_{15}^{\mathrm{ret,hi}}$ | $E_{\max,15}^{\mathrm{ret,hi}}$ | $\mu_{5,\mathrm{eff}}^{\mathrm{lo}}$ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -351,9 +351,11 @@ All values below are outward-rounded directly from the exact dyadic enclosures i
 python3 -IB  research/higher-degree/code/h8-finite-g80-gemini-41f5/verify.py --print-tables
 python3 -IB -O research/higher-degree/code/h8-finite-g80-gemini-41f5/verify.py
 
-# 2. Run all 26 live negative & corruption controls:
+# 2. Run all 32 live negative & corruption controls:
 python3 -IB -O research/higher-degree/code/h8-finite-g80-gemini-41f5/test_controls.py
 
-# 3. Optional full bit-exact C++17 recompilation & replay (4 threads):
+# 3. Optional fast C++17 compiled ladder-bank check (< 2 s), single-row replay (~90 s), or full 21-row replay (4 threads):
+python3 -IB research/higher-degree/code/h8-finite-g80-gemini-41f5/verify.py --replay-banks
+python3 -IB research/higher-degree/code/h8-finite-g80-gemini-41f5/verify.py --replay-cpp --single-idx 20
 python3 -IB research/higher-degree/code/h8-finite-g80-gemini-41f5/verify.py --replay-cpp --threads 4
 ```

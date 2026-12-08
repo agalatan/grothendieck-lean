@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live negative and corruption control suite (26/26 controls) for verify.py
+"""Live negative and corruption control suite (32/32 controls) for verify.py
 on g80 finite-amplitude H8 closure (Refs #453, #627).
 
 Agent-ID: gemini-41f5
@@ -49,7 +49,7 @@ def main() -> int:
         base_size,
         audit_self_files=(HERE / "verify.py", Path(__file__).resolve()),
     )
-    print("[test_controls.py] Baseline verification passed; running 26 negative/corruption controls...")
+    print("[test_controls.py] Baseline verification passed; running 32 negative/corruption controls...")
 
     # 1. AST assert statement injection:
     expect_failure(
@@ -224,7 +224,47 @@ def main() -> int:
         V.run_all_checks(d, base_cpp, repo_root, base_size)
     expect_failure("C26_tampered_fubini_tail9_mismatch", c26)
 
-    print("[test_controls.py] ALL 26/26 NEGATIVE & CORRUPTION CONTROLS PASSED.")
+    # 27. Duplicated Sturm A=inf ladder in receipt (diverges from compiled certify_h8_finite.cpp):
+    def c27():
+        d = copy.deepcopy(base_data)
+        d["inf_ladders"][0] = copy.deepcopy(d["inf_ladders"][1])
+        V.run_all_checks(d, base_cpp, repo_root, base_size)
+    expect_failure("C27_inf_ladder_bank_duplicate_rejected", c27)
+
+    # 28. Dropped Bernstein coupled rung in receipt (diverges from compiled certify_h8_finite.cpp):
+    def c28():
+        d = copy.deepcopy(base_data)
+        d["coup_ladders"][0]["rungs"].pop()
+        V.run_all_checks(d, base_cpp, repo_root, base_size)
+    expect_failure("C28_coup_ladder_bank_rung_popped_rejected", c28)
+
+    # 29. Tampered lower-row zero-cutoff ret9_s_zero_hi_dy rejected by full replay comparator:
+    def c29():
+        d = copy.deepcopy(base_data)
+        d["rows"][0]["ret9_s_zero_hi_dy"] = [0, 1, -90]
+        V.compare_receipts_exact(base_data, d)
+    expect_failure("C29_replay_comparator_cutoff_tamper_rejected", c29)
+
+    # 30. Tampered Z0 / odd-sector maximum rejected by full replay comparator:
+    def c30():
+        d = copy.deepcopy(base_data)
+        d["rows"][8]["all15_max_A_odd6_hi_dy"] = [0, 1, -1]
+        V.compare_receipts_exact(base_data, d)
+    expect_failure("C30_replay_comparator_odd6_tamper_rejected", c30)
+
+    # 31. Out-of-range --single-idx 21 rejected before C++ invocation:
+    expect_failure(
+        "C31_single_idx_oob_21_rejected",
+        lambda: V.replay_cpp_binary(cpp_path, 1, 21, base_data),
+    )
+
+    # 32. Invalid negative --single-idx -2 rejected before C++ invocation:
+    expect_failure(
+        "C32_single_idx_neg2_rejected",
+        lambda: V.replay_cpp_binary(cpp_path, 1, -2, base_data),
+    )
+
+    print("[test_controls.py] ALL 32/32 NEGATIVE & CORRUPTION CONTROLS PASSED.")
     return 0
 
 
