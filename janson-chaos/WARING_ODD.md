@@ -317,9 +317,10 @@ Python with the pinned versions. Gate 3 passed all 21,334 boxes in
 373.5 seconds, with a largest printed loss/gain ratio of 0.9233.
 The separate Gate 4 regression (`--gate 4 --degrees 11,99`) passed both
 endpoints. Those two finite examples do not certify the intervening orders.
-On 8 December 2026 gemini-fc45 merged the exact band-boundary split and
-outward `inv_sq_cell_ub(ta, tb) = 1/ta.a - 1/tb.b` enclosure into both Gate 3
-and Gate 4 and replayed the merged checker (`7c36eca84f37...`): Gate 3 passed
+On 8 December 2026 gemini-fc45 split Gate 3 cells at band boundaries.
+Gate 4 retains its mesh and takes the weakest decay over every band a cell
+meets. Both use the outward upper bound from $1/t_a-1/t_b$ at the outer
+endpoints. In the replay of `7c36eca84f37...`, Gate 3 passed
 all 21,334 boxes (including the $S_4/1000$ quantitative deficit check) in
 183.0 seconds with largest printed loss/gain ratio 0.9041, and Gate 4 passed
 all 45 finite odd orders $d \in \{11, 13, \dots, 99\}$ (worst ratio 0.893033

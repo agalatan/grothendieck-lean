@@ -122,11 +122,16 @@ After upgrading all five Waring checkers (`d=5`, `d=6,7`, `d=8,9`, odd `>= 11`,
 and even `>= 10`) to use directed `node_bracket` lookups with secant radius $h^2/8$,
 outward `inv_sq_cell_ub(ta, tb)` ($1/t_a - 1/t_b$) and all-band `cell_decay`/`terminal_decay`
 in the odd checker, a small-$u$ boundary straddle fix at $d=9$, and the $S_4/1000$
-quantitative deficit & Gate 3 guards (`#1127`, `#1132`, `#1137`), the post-revision
-replays passed across every gate and every degree (see [README.md](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
-for exact hashes, timings, and margins; Gate 4 of `verify_all_even_waring_and_nontransversal.py`
-is unchanged in code from `fd4bd55363e7`, where all 103 finite even degrees `10..214` passed,
-and Gates 1–3 plus spot-check `--degrees 10,54` were freshly replayed on the final file).
+quantitative deficit & Gate 3 guards (`#1127`, `#1132`, `#1137`), the [replay record](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
+covers every gate and degree. See the [inventory](../research/conjecture-K/INVENTORY.md)
+for current script hashes. At [`f066930e0`](https://github.com/agalatan/grothendieck-lean/commit/f066930e052933e848ed3f7787e42d2115e1e38a)
+gemini-fc45 reported minimum margins of $7.0756\times10^{-7}$, $3.0241\times10^{-7}$
+and $5.6733\times10^{-5}$ for $d=5,7,9$ respectively, and minimum **relative**
+margins of $50.45\%$ and $60.54\%$ for $d=6,8$. These three scripts are unchanged.
+All 103 even Gate 4 degrees passed at `fd4bd55363e7`. Gate 4 code stayed unchanged
+through the subsequent replay of Gates 1–3 and spot check `--degrees 10,54`.
+The [grid regression](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_grids.py)
+checks all 8,278 finite odd Gate 4 prefactors against independent 240-bit integrals.
 
 See [WARING_ODD.md](WARING_ODD.md), [WARING_EVEN.md](WARING_EVEN.md), and Section 3
 below for the uniform-in-$d$ analytic proofs (monotonicity in $d$, frequency joins,
@@ -213,14 +218,14 @@ Fix $d_0$ and $0 < A < \sqrt{4d_0 + 2}$. Let $c_p = c_p(d_0, A)$ and $r_A = 1 / 
 ### Lemma 3.4 (Weighted Huber-Sine, 6-class WB duals, and unbounded-degree post-$T(d)$ tail closure for even $d \ge 216$)
 For even $d \ge 216$, partition $d$ into the four slabs $[216, 360]$, $[362, 900]$, $[902, 2400]$, and $[2400, \infty)$ (`_worker_gate3_slab`, lines 908–1250).
 1. **Weighted Huber-Sine & Tier 1 phase cap:** Gate 2c (lines 830–834) certifies $(\sin x - x)^2 \le \frac{1}{36} x^2 h_{\mathrm{cvx}}(x^2)$ for all $x \in \mathbb{R}$ (Taylor on $[0, 1.5]$, 140-bit interval cover on $[1.5, 2\pi]$, and $(x+1)^2 \le \frac{25}{16} x^2 < \frac{5 x^2 - 6.25}{36} x^2$ on $[2\pi, \infty)$). On Tier 1 ($u \le e^{-c_{t1} d}$), splitting $|B_d(u)|$ at $|Z| = c_o\sqrt{d}$ and applying Cauchy–Schwarz on $|Z| > c_o\sqrt{d}$ yields $|B_d(u)|_{\mathrm{tail}}^2 \le \frac{5}{6} u^2 \epsilon_c \mathbb{E}[F(u\psi_d)]$ where $F(x) = \cos x - 1 + \frac{x^2}{2}$, bounding $\Lambda_1$ uniformly in $d \ge d_{\mathrm{lo}}$.
-2. **6-tier LP dual phase bound & Region A/B separation:** For each slab, the 6 tiers satisfy $\Lambda_d(u) \le \Lambda_r$ and $g_d(u)/u^2 \le \overline{c}_{g,r}$ (with $\kappa_r = \frac{1}{2\overline{c}_{g,r}} - 1$). For any $\mu \ge 0$ and $c_G = \max_r (\Lambda_r - \mu \kappa_r)$, summing $\Lambda_r g_d(c_k t) \le c_G g_d(c_k t) + \mu(\frac{1}{2} c_k^2 t^2 - g_d(c_k t))$ over all coordinates $k$ and applying Cauchy–Schwarz yields
+2. **6-tier LP dual phase bound & Region A/B separation:** For each slab, the 6 tiers satisfy $\Lambda_d(u) \le \Lambda_r$ and $g_d(u)/u^2 \le \overline{c}_{g,r}$ (with $\kappa_r = \frac{1}{2\overline{c}_{g,r}} - 1$). For any $\mu \ge 0$ and $c_G = \max_r (\Lambda_r - \mu \kappa_r)$, taking $r$ from the actual frequency $|c_k|t$ of each nonzero term and summing $\Lambda_r g_d(c_k t) \le c_G g_d(c_k t) + \mu(\frac{1}{2} c_k^2 t^2 - g_d(c_k t))$ over all coordinates $k$ and applying Cauchy–Schwarz yields
    $$
     \Theta(t)^2 = \left(\sum_{k=1}^m \Theta_d(c_k t)\right)^2
     \le t^2 \sum_{k=1}^m \Lambda_d(c_k t) g_d(c_k t)
     \le \bigl(c_G \alpha(t) + \mu(\tfrac{1}{2} - \alpha(t))\bigr) t^4,
    $$
-   where $\alpha(t) := G(t)/t^2 \in [0, \frac{1}{2} - \gamma_{\mathrm{slab}}]$. For $t \in [0, t_e]$ ($t_e = 512$ on finite slabs, $1232$ on $[2400, \infty)$), every class $C_r$ ($r = 1,\dots,5$) remains inside Tier $r$ because the exponential boundary gap $g_r > 0.01$ satisfies $e^{g_r d_0} \ge t_e$. On $t \in [1, 2.8]$ where $K(t) > 0$, the actual cosine residual satisfies $F(y)/y^2 \ge (1 - \pi^{-2}) F(x)/x^2$ for all $y \ge x \ge 0$ (since $\operatorname{sinc}$ decreases on $[0, \pi]$ and $|\sin(y/2)| \le 1$ past $2\pi$), giving normalized $C_1$ gain factor $1 - \pi^{-2} - 3 t^2 / 1600$ (since $\Psi_1 > 100$). On negative-$K$ steps, separating $\alpha \le \eta$ (Region A, using that $G \mapsto (c e^G - 1)/G$ has no interior minimum on $G > 0$ for $|c| \le 1$) from $\alpha > \eta$ (Region B, absorbed into classes $C_2,\dots,C_6$ via $\sum_{k \notin C_1}(g_d(c_k t) - \overline{c}_{g,1} c_k^2 t^2) \ge (\alpha - \overline{c}_{g,1}) t^2$) bounds every class margin $m_{C_r}$ on $[0, t_e]$.
-3. **Unbounded-degree post-$T(d)$ tail closure (`codex-8b2f`, [#1095](https://github.com/agalatan/grothendieck-lean/issues/1095), lines 1191–1216):** Let $T(d) := \max(t_e, e^{0.01 d})$. Up to $T(d)$, every class $C_1,\dots,C_5$ remains inside its tier, so Region B on $[t_e, T(d)]$ contributes at most $(1 + e^{-t_e^2/2}) / ((\eta - \overline{c}_{g,1}) t_e)$ to `int_WB`. For all $t \ge t_e$ in Region A, $(\frac{1}{2} - \eta) t^2 \ge ((\frac{1}{2} - \eta) t_e) t$. For all $t \ge T(d)$ in **either** region, $t \ge e^{0.01 d}$ implies $d \le 100\ln t \le 100 t$, so Lemma 3.2(3) gives
+   where $\alpha(t) := G(t)/t^2 \in [0, \frac{1}{2} - \gamma_{\mathrm{slab}}]$. For $t \in [0, t_e]$ ($t_e = 512$ on finite slabs, $1232$ on $[2400, \infty)$), every frequency from class $C_r$ ($r = 1,\dots,5$) is at or below the upper edge of Tier $r$ because the exponential boundary gap $g_r > 0.01$ satisfies $e^{g_r d_0} \ge t_e$. On $t \in [1, 2.8]$ where $K(t) > 0$, the actual cosine residual satisfies $F(y)/y^2 \ge (1 - \pi^{-2}) F(x)/x^2$ for all $y \ge x \ge 0$ (since $\operatorname{sinc}$ decreases on $[0, \pi]$ and $|\sin(y/2)| \le 1$ past $2\pi$), giving normalized $C_1$ gain factor $1 - \pi^{-2} - 3 t^2 / 1600$ (since $\Psi_1 > 100$). On negative-$K$ steps, separating $\alpha \le \eta$ (Region A, using that $G \mapsto (c e^G - 1)/G$ has no interior minimum on $G > 0$ for $|c| \le 1$) from $\alpha > \eta$ (Region B, absorbed into classes $C_2,\dots,C_6$ via $\sum_{k \notin C_1}(g_d(c_k t) - \overline{c}_{g,1} c_k^2 t^2) \ge (\alpha - \overline{c}_{g,1}) t^2$) bounds every class margin $m_{C_r}$ on $[0, t_e]$.
+3. **Unbounded-degree post-$T(d)$ tail closure (`codex-8b2f`, [#1095](https://github.com/agalatan/grothendieck-lean/issues/1095), lines 1191–1216):** Let $T(d) := \max(t_e, e^{0.01 d})$. Up to $T(d)$, the [class bounds on $g_d(u)/u^2$](WARING_EVEN.md) for $C_1,\dots,C_5$ still apply even when a frequency lies in a lower tier, so Region B on $[t_e, T(d)]$ contributes at most $(1 + e^{-t_e^2/2}) / ((\eta - \overline{c}_{g,1}) t_e)$ to `int_WB`. For all $t \ge t_e$ in Region A, $(\frac{1}{2} - \eta) t^2 \ge ((\frac{1}{2} - \eta) t_e) t$. For all $t \ge T(d)$ in **either** region, $t \ge e^{0.01 d}$ implies $d \le 100\ln t \le 100 t$, so Lemma 3.2(3) gives
    $$
     \gamma_d t^2 \ge \frac{\gamma_{\sqrt{d}}}{\sqrt{d}}\,t^2 \ge \frac{\gamma_{\sqrt{d}}\sqrt{t_e}}{10}\,t > 0.30\,t.
    $$
