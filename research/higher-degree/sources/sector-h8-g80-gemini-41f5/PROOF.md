@@ -239,11 +239,11 @@ $$
 *where $E_{9,k}(z)\overline{\operatorname{ph} A_+(z;s)} = u_{9,k}(z;s) + i v_{9,k}(z;s)$. Then:*
 1. **Arbitrary finite-amplitude 12-mode quintic $h$-sector decoupling (`COUPLED.md` eq. (1)) on ALL 24 `g80` rows:** *For every $s \ge 0$, every tuple of even-$z_1$ quintic $h$-coefficients $\mathbf{w}_{\mathrm{even}} = (\mathbf{w}_3, \dots, \mathbf{w}_8) \in \mathcal{K}^6$ (with total $T_5$ cost $\|\mathbf{w}_{\mathrm{even}}\|_{\mathcal{K}^6}^2$, normalized by $\sqrt{\eta}$) and every tuple of odd-$z_1$ quintic $h$-coefficients $\mathbf{x} = (\mathbf{x}_0, \dots, \mathbf{x}_5) \in \mathcal{K}^6$ (with total $T_5$ cost $p_2 \|\mathbf{x}\|_{\mathcal{K}^6}^2$):*
    - *Under $z \mapsto \bar{z}$, $u_{9,k}$ is even and $v_{9,k}$ is odd while $|A_+(\bar{z}; s)| = |A_+(z; s)|$, decoupling real and imaginary fibers into the two $6 \times 6$ real symmetric blocks $M_6^{(a_j, +)}(s) := a_j U_6(s) + V_6(s)$ and $M_6^{(a_j, -)}(s) := U_6(s) + a_j V_6(s)$.*
-   - *Applying Lemma 4.1 pointwise in $(z, y)$ at $Y = A_+(z; s)$, $P(z, y) = \sum_{k=3}^8 w_k(y) E_{9,k}(z)$ (even in $z$, so $P(-z, y) = +P(z, y)$), and $X(z, y) = \sum_{m=0}^5 x_m(y) E_{\mathrm{odd},m}(z)$ (odd in $z$, combining $A_+$ and $A_-$ via $z \mapsto -z$), we obtain:*
+   - *Applying Lemma 4.1 pointwise in $(z, y)$ at $Y = A_+(z; s)$, $P(z, y) = \sum_{k=3}^8 w_k(y) E_{9,k}(z)$ (even in $z$, so $P(-z, y) = +P(z, y)$), and $X(z, y) = \sum_{m=0}^5 x_m(y) E_{\mathrm{odd},m}(z)$ (odd in $z$, combining $A_+$ and $A_-$ via $z \mapsto -z$), and subtracting the exact quintic $T_5$ cost increment $p_2\|\nu_{5,j} e_{3,2} + X\|_{\mathcal{K}^6}^2 - p_2\nu_{5,j}^2 = p_2\|\mathbf{x}\|_{\mathcal{K}^6}^2 + 2 p_2 \operatorname{Re}(\nu_{5,j}\overline{\Delta\nu_5})$ ($\Delta\nu_5 := \mathbb{E}_y[x_5(y)]$), we obtain:*
    $$
    \begin{aligned}
    &\mathbb{E}_{y, z}\Bigl[\bigl|A_+(z; |q(y)|) + P(z, y) + X(z, y)\bigr| + \bigl|A_-(z; |q(y)|) + P(z, y) + X(z, y)\bigr| - \bigl|A_+(z; |q(y)|)\bigr| - \bigl|A_-(z; |q(y)|)\bigr|\Bigr] \\
-   &\quad - \|\mathbf{w}_{\mathrm{even}}\|_{\mathcal{K}^6}^2 - p_2 \|\mathbf{x}\|_{\mathcal{K}^6}^2 \\
+   &\quad - \|\mathbf{w}_{\mathrm{even}}\|_{\mathcal{K}^6}^2 - p_2 \|\mathbf{x}\|_{\mathcal{K}^6}^2 - 2 p_2 \operatorname{Re}(\nu_{5,j}\overline{\Delta\nu_5}) \\
    &\;\le\; \mathcal{L}_{\mathrm{odd}}(\mathbf{x}; q)
    - \bigl(1 - \kappa_{6,\mathrm{even},a_j}\bigr)\|\mathbf{w}_{\mathrm{even}}\|_{\mathcal{K}^6}^2
    - \mu_{5,\mathrm{eff},j}\,\|\mathbf{x}\|_{\mathcal{K}^6}^2,

@@ -301,7 +301,7 @@ $$
    \;\le\; \left(\sum_i v_i^2 \frac{(R u)_i}{u_i}\right)\left(\sum_j v_j^2 \frac{(R^\top u)_j}{u_j}\right)
    \;\le\; \left(\max_i \frac{(R u)_i}{u_i}\right)^2.
    $$
-4. **Analytical $r_* \ge 9$ Fubini tail & slab-tiling scope:** Identical to `PCOST` §7 / `SH8G` §4, independently recomputed and strictly upper-bounded (`t9_hi >= tr9_hi_frac`, `t6_hi >= tr6_hi_frac`, discrepancy $< 10^{-9}$) in pure zero-float `Fraction` arithmetic across all 21 rows in `verify.py`. Note that the adaptive dyadic tiling of $r_* \in [0, 9]$ and the 179-slab $\tau \in [0, 4]$ grid are enforced inside `certify_h8_finite.cpp` (individual adaptive slab records are not exported to `result.json`, and the C++ console progress line prints `0.00000` placeholders on `< 0.8000` where `all15_certified = false`). On every default run, `verify.py` strictly parses the entire `get_inf_ladders()` (`12` Sturm / `240` rungs) and `get_coup_ladders()` (`126` Bernstein / `2,457` rungs) initializer bodies in `certify_h8_finite.cpp` (failing on any unparsed text) and checks exact equality against `result.json`; `verify.py --replay-banks` (`certify_h8_finite --export-banks`) recompiles the binary and verifies deterministic `meta` fields plus both compiled ladder banks (with zero rows); and `verify.py --replay-cpp` verifies bit-exact dyadic agreement across all deterministic `meta` fields, both ladder banks, and all 25 per-row fields on either a selected row (`--single-idx k`) or all 21 rows.
+4. **Analytical $r_* \ge 9$ Fubini tail & slab-tiling scope:** Identical to `PCOST` §7 / `SH8G` §4, independently recomputed and strictly upper-bounded (`t9_hi >= tr9_hi_frac`, `t6_hi >= tr6_hi_frac`, discrepancy $< 10^{-9}$) in pure zero-float `Fraction` arithmetic across all 21 rows in `verify.py`. Note that the adaptive dyadic tiling of $r_* \in [0, 9]$ and the 179-slab $\tau \in [0, 4]$ grid are enforced inside `certify_h8_finite.cpp` (individual adaptive slab records are not exported to `result.json`, and the C++ console progress line prints `0.00000` placeholders on `< 0.8000` where `all15_certified = false`). On every default run, `verify.py` strictly parses the entire `get_inf_ladders()` (`12` Sturm / `240` rungs) and `get_coup_ladders()` (`126` Bernstein / `2,457` rungs) initializer bodies in `certify_h8_finite.cpp` (failing on any unparsed text) and checks exact equality against `result.json`; `verify.py --replay-banks` (`certify_h8_finite --export-banks`) recompiles the binary and verifies deterministic `meta` fields plus both compiled ladder banks (with zero rows); and `verify.py --replay-cpp` verifies bit-exact dyadic agreement across all deterministic `meta` fields, both ladder banks, and all 27 top-level per-row keys (`25` direct fields plus the `2` interval objects `Z0` and `Z_ret`) on either a selected row (`--single-idx k`) or all 21 rows.
 
 ### 5.2 Certified 21-Row Summary Table (Outward-Rounded Decimals)
 
@@ -351,7 +351,7 @@ All values below are outward-rounded directly from the exact dyadic enclosures i
 python3 -IB  research/higher-degree/code/h8-finite-g80-gemini-41f5/verify.py --print-tables
 python3 -IB -O research/higher-degree/code/h8-finite-g80-gemini-41f5/verify.py
 
-# 2. Run all 36 live negative & corruption controls:
+# 2. Run all 37 live negative & corruption controls:
 python3 -IB -O research/higher-degree/code/h8-finite-g80-gemini-41f5/test_controls.py
 
 # 3. Optional fast C++17 compiled ladder-bank check (< 2 s), single-row replay (~90 s), or full 21-row replay (4 threads):

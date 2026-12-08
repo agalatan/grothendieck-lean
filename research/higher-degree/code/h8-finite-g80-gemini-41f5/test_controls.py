@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live negative and corruption control suite (36/36 controls) for verify.py
+"""Live negative and corruption control suite (37/37 controls) for verify.py
 on g80 finite-amplitude H8 closure (Refs #453, #627).
 
 Agent-ID: gemini-41f5
@@ -50,7 +50,7 @@ def main() -> int:
         base_size,
         audit_self_files=(HERE / "verify.py", Path(__file__).resolve()),
     )
-    print("[test_controls.py] Baseline verification passed; running 36 negative/corruption controls...")
+    print("[test_controls.py] Baseline verification passed; running 37 negative/corruption controls...")
 
     # 1. AST assert statement injection:
     expect_failure(
@@ -294,24 +294,36 @@ def main() -> int:
     expect_failure("C34_lower_table_formatter_uncertified_all15_regression", c34)
 
     # 35. Spaced extra tuple in C++ get_inf_ladders() rejected by strict source bank parser:
+    bad_cpp_35 = base_cpp.replace("{0,1,0,1}", "{0, 1, 2, 1}, {0,1,0,1}", 1)
+    V.check(bad_cpp_35 != base_cpp, "failed to inject spaced tuple into C++ source")
+
     def c35():
         d = copy.deepcopy(base_data)
-        bad_cpp = base_cpp.replace("{0,1,0,1}", "{0, 1, 2, 1}, {0,1,0,1}", 1)
-        V.check(bad_cpp != base_cpp, "failed to inject spaced tuple into C++ source")
-        d["meta"]["source_sha256"] = hashlib.sha256(bad_cpp.encode("utf-8")).hexdigest()
-        V.run_all_checks(d, bad_cpp, repo_root, base_size)
+        d["meta"]["source_sha256"] = hashlib.sha256(bad_cpp_35.encode("utf-8")).hexdigest()
+        V.run_all_checks(d, bad_cpp_35, repo_root, base_size)
     expect_failure("C35_cpp_bank_spaced_extra_tuple_rejected", c35)
 
     # 36. Unparsed token/comment in C++ get_coup_ladders() rejected by strict source bank parser:
+    bad_cpp_36 = base_cpp.replace("get_coup_ladders() {\n  return {", "get_coup_ladders() {\n  return { /*extra*/ ", 1)
+    V.check(bad_cpp_36 != base_cpp, "failed to inject unparsed token into C++ source")
+
     def c36():
         d = copy.deepcopy(base_data)
-        bad_cpp = base_cpp.replace("get_coup_ladders() {\n  return {", "get_coup_ladders() {\n  return { /*extra*/ ", 1)
-        V.check(bad_cpp != base_cpp, "failed to inject unparsed token into C++ source")
-        d["meta"]["source_sha256"] = hashlib.sha256(bad_cpp.encode("utf-8")).hexdigest()
-        V.run_all_checks(d, bad_cpp, repo_root, base_size)
+        d["meta"]["source_sha256"] = hashlib.sha256(bad_cpp_36.encode("utf-8")).hexdigest()
+        V.run_all_checks(d, bad_cpp_36, repo_root, base_size)
     expect_failure("C36_cpp_bank_unparsed_token_rejected", c36)
 
-    print("[test_controls.py] ALL 36/36 NEGATIVE & CORRUPTION CONTROLS PASSED.")
+    # 37. Leading-zero C++ octal literal (e.g. 010000 = 4096 != 10000) rejected by canonical integer regex:
+    bad_cpp_37 = base_cpp.replace("{1,40,1641,10000}", "{1,40,1641,010000}", 1)
+    V.check(bad_cpp_37 != base_cpp, "failed to inject octal leading-zero literal into C++ source")
+
+    def c37():
+        d = copy.deepcopy(base_data)
+        d["meta"]["source_sha256"] = hashlib.sha256(bad_cpp_37.encode("utf-8")).hexdigest()
+        V.run_all_checks(d, bad_cpp_37, repo_root, base_size)
+    expect_failure("C37_cpp_bank_octal_leading_zero_rejected", c37)
+
+    print("[test_controls.py] ALL 37/37 NEGATIVE & CORRUPTION CONTROLS PASSED.")
     return 0
 
 
