@@ -8,16 +8,21 @@ name: Janson chaos (Lean)
 # public theorems depend on no axioms beyond propext, Classical.choice and Quot.sound (janson-chaos/check_axioms.py).
 # gaussian-hilbert and gaussian-field are required by the package but not imported yet; a last, non-blocking step tries
 # to build them on our Lean/Mathlib, so a breakage there is visible before anyone imports them.
-# It runs when a file under janson-chaos/ changes, when this file changes, or by hand (workflow_dispatch).
-# The 73 d=4 slab modules (Chaos/Fourth/Slabs/, about 22 CPU-hours of kernel checks, #1028) and the 54
+# It runs when a file under janson-chaos/ other than a Markdown note changes, when this file changes, or by hand
+# (workflow_dispatch).
+# The 73 d=4 slab modules (Chaos/Fourth/Slabs/, about 22 CPU-hours of kernel checks, #1028) and the
 # WickJ4cData modules (the largest memory peaks) are built by 8 parallel `slabs` jobs; the `lean` job downloads their
 # build files and builds everything else. Lake's traces
 # depend on sources and imports only, so build files made by one job are reused by another, as with Mathlib's cache.
 
 on:
   push:
+    # Notes do not start a run: no step reads a Markdown file, and a run takes nine runners. A push that changes
+    # only .md files under janson-chaos/ would rebuild the package exactly as its base has it (8 December 2026:
+    # eleven such runs filled the queue). A later pattern overrides an earlier one, so the order matters.
     paths:
       - 'janson-chaos/**'
+      - '!janson-chaos/**/*.md'
       - '.github/workflows/janson-chaos.yml'
   workflow_dispatch:
 
@@ -25,9 +30,13 @@ permissions:
   contents: read
   actions: write   # to delete superseded package build caches
 
+# A new push to a branch cancels that branch's older run. On master a run is never cancelled by a newer one:
+# landings arrive every few minutes and a run takes longer, so with cancellation no master run ever finished and
+# the package build cache was never refreshed (8 December 2026: no completed master run for six hours). GitHub
+# keeps at most one waiting run per group, so master has one run in progress and the newest commit waiting.
 concurrency:
   group: janson-chaos-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   slabs:
