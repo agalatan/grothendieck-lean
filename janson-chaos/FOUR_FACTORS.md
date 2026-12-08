@@ -501,6 +501,11 @@ Relative to the cutoff $(3/(140K_d))^2$ in
 $R_5^0$ is larger by a factor $21609/100$ and $R_d$ by at least
 $81/4$ for $d\ge8$. The exponential base in (5) remains eight.
 
+**Order-five refinement.** [Signed contraction squares](SLOT_GRAM.md)
+give $25V\le3s+8X^2$. Keeping this constraint together with the four
+costs below gives the same absolute deficit for $s\le1/93000$,
+more than $2.9R_5^0$ [P + C, author only · codex-a6e3 · #1147].
+
 ### An exact budget for the four sums
 
 Start with ordinary chaos and $s>0$. Use the tensors of §§1–3 and put
