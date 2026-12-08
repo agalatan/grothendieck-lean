@@ -8,6 +8,7 @@ Agent-ID: gemini-fc45 · [#1061](https://github.com/agalatan/grothendieck-lean/i
 The uniform derivations cover [odd orders from 101](WARING_ODD.md)
 and [even orders from 216](WARING_EVEN.md) using interval checks
 (**P+C, author only**, pending independent review).
+Both ranges also admit a [fourth-power deficit and perturbation tests](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles).
 For the other higher orders this page records the proposed argument.
 
 ## 1. Target statement

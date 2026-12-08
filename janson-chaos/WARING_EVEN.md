@@ -475,6 +475,10 @@ Each accepted box has strictly smaller loss than gain by directed comparison.
 Unions failing the optional tighter test are subdivided. This ends
 the proof independently of the number of nonzero coordinates.
 
+The stronger [fourth-power deficit](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+uses the same six margins on all coordinates and a directed bound on
+the absolute gain minus loss in every box.
+
 ## Replay
 
 From the repository root with the pinned script dependencies, run

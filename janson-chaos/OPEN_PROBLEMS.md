@@ -10,8 +10,10 @@ can fail even when the comparison holds.
 
 Two quantitative questions arise from the structured cases. Is the
 optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
-equal to its limiting value $1/96$? Can one bridge the intermediate
-coefficients between the [two Waring perturbation ranges](WARING.md#explicit-balls-for-mixed-wick-perturbations)?
+equal to its limiting value $1/96$? The [fourth-power deficit](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+bridges the two Waring perturbation ranges for odd $d\ge101$ and
+even $d\ge216$ pending independent review. Can one give explicit radii
+for the intermediate coefficients at the remaining orders from five?
 
 The [resolvent projection bound](RESOLVENT.md) now gives $.90743$
 in every degree. Can one combine its scalar approximation error with a
@@ -231,9 +233,9 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   [the Waring checkers](WARING_ALL_DEGREES.md) test interval inequalities
   for orthogonal sums. Uniform arguments cover [odd orders from 101](WARING_ODD.md)
   and [even orders from 216](WARING_EVEN.md), pending independent review.
-  Extending quantitative all-degree cutoffs to
-  non-orthogonal Waring directions $\langle u_j, u_k\rangle \ne 0$ and disjoint
-  multi-factor Hermite products remains open.
+  The [Gram matrix tests](WARING.md#correlated-directions) admit small
+  nonzero correlations in those ranges. Arbitrary correlations and explicit
+  degree cutoffs for disjoint multi-factor Hermite products remain open.
 - [Blocks](BLOCKS.md) proves uniform decay of the dyadic mass for arbitrary
   $n=o(d)$ blocks and for harmonic $n=o(d^2)$ blocks. Does the latter
   range hold for every order-$d$ chaos? Uniform decay of $\mathbb E|F|$

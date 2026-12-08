@@ -277,6 +277,10 @@ box is needed. Gate 3 requires the sum of (10) and the terminal bound
 strictly below the gain on every box. Together with the two exterior
 ranges this implies the claim. The printed ratios are diagnostics.
 
+For the quantitative strengthening keep all one-coordinate gains in the
+small-coefficient range and test each intermediate box against the upper
+bound on the sum of fourth powers. See [the deficit proof](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles).
+
 ## Replay and correspondence
 
 Run from the repository root with the pinned `mpmath==1.3.0` and
@@ -294,11 +298,11 @@ uv run --script "$base/verify_all_odd_waring_and_transversal.py" --gate 3
 |---|---|
 | Energy, Wallis signs, shifted Gaussian and quadratic phase | 226–339 |
 | Three-point candidate and uniform bounds | 354–441 |
-| Large $M$, join at $U$, (4)–(5) and prefix minima | 447–540 |
-| (6), band constants and small $M$ | 542–618 |
-| Leading band intersections, terminal rates | 85–103, 639–665, 793–795 |
-| (7) and Gaussian loss | 723–750 |
-| (8)–(10), coefficient boxes and strict comparison | 685–722, 752–800 |
+| Large $M$, join at $U$, (4)–(5) and prefix minima | 447–542 |
+| (6), band constants and small $M$ | 544–624 |
+| Leading band intersections, terminal rates | 85–103, 645–671, 799–801 |
+| (7) and Gaussian loss | 729–756 |
+| (8)–(10), coefficient boxes and strict comparison | 691–728, 758–812 |
 
 Endpoint operations use 140-bit intervals and directed tuple arithmetic.
 For $e^{-x}$ the table rounds a lower endpoint down to a multiple of
