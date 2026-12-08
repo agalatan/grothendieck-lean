@@ -102,9 +102,17 @@ jobs:
           print("\n".join(order))
           EOF
           )
+          # The build runs in its own memory cgroup with MemoryHigh below the runner's 16 GB: above it the kernel
+          # pushes the build's pages to swap and slows it down, and the runner's own agent keeps its memory. Without
+          # this, one module that outgrows the machine (18.5 GB resident was measured) starves the agent and GitHub
+          # reports "The hosted runner lost communication with the server" (#1055).
+          capped() {
+            sudo systemd-run --scope --quiet -p MemoryHigh=12G --uid="$(id -u)" --gid="$(id -g)" \
+              env "PATH=$PATH" "HOME=$HOME" "$@"
+          }
           echo "slabs: $slabs"; echo "wick: $wick"
-          if [ -n "$slabs" ]; then lake build --wfail $slabs; fi
-          for m in $wick; do echo "== $m"; free -g | sed -n 2,3p; lake build --wfail "$m"; done
+          if [ -n "$slabs" ]; then capped lake build --wfail $slabs; fi
+          for m in $wick; do echo "== $m"; free -g | sed -n 2,3p; capped lake build --wfail "$m"; done
 
       - name: Upload the shard's build files
         uses: actions/upload-artifact@v4
@@ -188,7 +196,16 @@ jobs:
 
       - name: Build the package (warnings are errors)
         working-directory: janson-chaos
-        run: lake build --wfail
+        run: |
+          # The build runs in its own memory cgroup with MemoryHigh below the runner's 16 GB: above it the kernel
+          # pushes the build's pages to swap and slows it down, and the runner's own agent keeps its memory. Without
+          # this, one module that outgrows the machine (18.5 GB resident was measured) starves the agent and GitHub
+          # reports "The hosted runner lost communication with the server" (#1055).
+          capped() {
+            sudo systemd-run --scope --quiet -p MemoryHigh=12G --uid="$(id -u)" --gid="$(id -g)" \
+              env "PATH=$PATH" "HOME=$HOME" "$@"
+          }
+          capped lake build --wfail
 
       - name: Axioms (standard ones only)
         working-directory: janson-chaos
