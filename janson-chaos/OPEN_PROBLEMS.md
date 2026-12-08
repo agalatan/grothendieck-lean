@@ -138,9 +138,12 @@ leading term even on rays with unbounded output.
 arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
 also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
-the [linear case](LINEAR_MATCHING.md) works in every order. Can a
-light disjoint pair still be chosen when each vertex pair lies in at
-most two edges? A third edge may now hit the chosen union three times.
+the [linear case](LINEAR_MATCHING.md) works in every order from two.
+[Pair codegree two](PAIR_MATCHING.md) now works from order seven.
+In orders five and six, can the loss from repeated hits be paid by
+retaining more of the independent products in the star estimate?
+For larger codegrees even the choice of coordinates in
+[star smoothing](STAR_SMOOTHING.md) needs a substitute.
 The [balanced case](BALANCED.md) works without triple codegree
 bounds when the largest tilted vertex mass is sufficiently small.
 The [averaged cover bound](BALANCED.md#a-test-allowing-exceptional-vertices)
