@@ -10,6 +10,22 @@ mathematics. The notes identify external inputs, including the
 [compactification theorem](PROJECTIONS.md) used for global maximizers.
 The raw conversations, books and local work folders are not dependencies.
 
+## Dilation, blocks and the mixture test
+
+Codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079).
+The supplied *SOS Audit & Tensor Inequality* includes the Part 18 discussion
+also supplied as *Granular Continuation*. The [inventory](../research/conjecture-K/INVENTORY.md)
+identifies both texts. The [mixture calculation](MIXTURE_BARRIER.md)
+derives the final entropy correction and tests the resulting product
+bound. The [exact two-block mixture](TWO_BLOCKS.md) replaces the
+asymptotic argument in Part 17 with finite gamma moment estimates and
+a conditional bound on the generator error. The [independent-block argument](BLOCK_CUMULANTS.md) uses
+Nourdin–Peccati, Theorem 2.8.12 and Corollary 2.8.14 for the two
+hypercontractive estimates. The normal approximation bounds in Chapter 5
+control the size of the error and by themselves leave its sign open.
+All three notes give exact replay commands. The [Lean dilation proof](Chaos/Core/Dilation.lean)
+uses only the Gaussian density and the package's polynomial calculus.
+
 ## Recent conversation inputs
 
 Line numbers are approximate locators within the supplied plain text.

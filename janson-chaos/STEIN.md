@@ -75,7 +75,7 @@ $$
 This controls the magnitude of the error. The desired sign remains open.
 For $d>2$, $R=|X|^2-n$ is orthogonal to $F$ and
 $\mathbb E[R(T-mF/2)]=2(d-1)$. Since $\mathbb ER^2=2n$, Cauchy–Schwarz
-gives the [joint dimension and skewness bound](Chaos/AnyOrder.lean#L197-L220)
+gives the [joint dimension and skewness bound](Chaos/AnyOrder.lean#L202-L225)
 $$
  n\left(s-\tfrac32m^2\right)\ge6d(d-1).
 $$
