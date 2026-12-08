@@ -15,7 +15,8 @@ for independent standard normals, $\mathcal H$ is a finite family of
 $d$-sets with no three pairwise disjoint members, and the nonzero
 real coefficients satisfy $\sum_e a_e^2=1$. Let $\nu$ be the minimizing
 edge law of [Overlap (1)](OVERLAP.md), $p_i=\Pr_\nu(i\in e)$,
-$p=\max_i p_i$ and $H$ the minimum cost. Then
+$p=\max_i p_i$ and $H$ the minimum cost. Using [Overlap (2)–(5)](OVERLAP.md) and
+[the mixed quadratic theorem](MIXED_QUADRATIC.md),
 $\mathbb E|F|<c=\sqrt{2/\pi}$ under **any** column of this table.
 
 | Minimum $d$ | 12 | 20 | 50 | 100 | 500 | 2500 |
@@ -146,6 +147,106 @@ Finally, if $H<h$ then $\nu_e/a_e^2\le e^H\prod_i(1-t_i^2)^{-1/2}
 and the sum of the right sides is at most $2H$. For $z=2h$ the
 checker uses $e^z\le1+z+z^2/[2(1-z/3)]$ by a geometric bound on
 successive Taylor terms. This proves the ordinary-marginal test.
+
+## A test allowing exceptional vertices
+
+For matching number at most two, put $T=\sum_i p_i^3/(1+p_i)$.
+Using [Overlap (2)–(5)](OVERLAP.md) and the [mixed quadratic
+inequality](MIXED_QUADRATIC.md), any column below gives
+$\mathbb E|F|<c$, with no additional bound on the largest marginal.
+This is a separate sufficient test from the maximum test above.
+
+| Minimum $d$ | 20 | 50 | 100 | 500 | 2500 |
+|---|---:|---:|---:|---:|---:|
+| Maximum $T$ | .030 | .039 | .042 | .045 | .046 |
+| $h$ | .283 | .269 | .264 | .26 | .2584 |
+
+The key is to charge each vertex only when it belongs both to a
+random cover and to the tested edge. Let $\rho=7/10$, $A=4/3$.
+As before it suffices to treat $H<h$. Since $2H\ge I-T$, we have
+$0\le r\le\delta\le 2H-1/2+T$. In particular $D>0$ by the table.
+Use the union $U$ of two independent edges conditioned to be disjoint.
+For **each** such cover put $J=e\cap U$, $k=|J|$ and
+$$
+ w_e=\rho+(1-\rho)\mathbf1_{k\le2}\prod_{i\in J}(1+t_i)^{-1}.
+$$
+The first bound in (3) and the proof of its second bound, retaining
+the individual factors in $D_J^U$ and dropping only the determinant
+(which is at least one), give
+$\sum_e w_e v_e^2\le c^2(\rho e^h+1-\rho)$.
+For $k\le2$ write $a=\sum_{i\in J}t_i$ and $u=\prod_{i\in J}(1+t_i)-1$.
+Then $u-a\le a^2/4\le\rho au$, so $u/(1+\rho u)\le a$. For all $k\ge1$
+it follows that
+$$
+ \frac1{w_e}-1\le(1-\rho)\sum_{i\in J}t_i
+                  +(\rho^{-1}-1)(k-1)/2.
+$$
+Indeed the second term alone suffices at $k\ge3$.
+
+Average over an independent tested edge of law $\nu$ and the cover.
+The mean of the sum of tilts is at most $2q_* T/D$, because
+$\Pr(i\in U)=2\mathbb E_\nu[\mathbf1_{i\in e}q(e)]/D$.
+The bound on the mean of $(k-1)/2$ before (2) is
+$r+q_*(\delta-r)/D$. Thus with $z=2H-1/2+(1+2\rho)T$ we get
+$$
+ \frac{\mathbb E_{U,\nu}[1/w_e]-1}{\rho^{-1}-1}
+ \le r+\frac{q_*}D(\delta-r+2\rho T)
+ \le r+\frac{z-r}{1-\sqrt{2r}}\le Az .
+$$
+Here $q_*/D\le1/(1-\sqrt{2r})$ follows from (1).
+The last step is the cubic bound preceding (2), now with $z$ in place
+of $\delta$. At the column endpoints $H=h$, $T=T_{\max}$, the
+[exact checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py)
+verifies $z<1/2$ and $8A^3z<27(A-1)^2$.
+
+For each cover use weighted Cauchy–Schwarz as in (4), then average.
+This gives
+$$
+ \frac{(\mathbb E|F|)^2}{c^2}
+ \le e^{-H}(\rho e^h+1-\rho)\,[1+(\rho^{-1}-1)Az]<1 .
+$$
+The bracket increases with $T$ and is smaller than its $H$-derivative
+$2(\rho^{-1}-1)A$ even at the upper endpoints. The expression therefore
+increases with $H$ as well. The checker verifies the final strict
+inequality there using the degree-six lower sum for $e^h$.
+
+### Example beyond the maximum test
+
+Take two vertex-disjoint projective planes over $\mathbb F_{17}$.
+Choose a uniform line among the $614$ lines of the two planes.
+Independently append a triple from a fresh set consisting of one
+distinguished vertex and $N=5000$ ordinary vertices. Include the
+distinguished vertex with probability $1/6$, then fill the remaining
+places uniformly without replacement from the ordinary vertices.
+Call the resulting law $\nu$. Each edge has size $21$, and among
+three lines two are in the same plane and meet. Disjoint edges exist.
+
+No coordinate set meets every edge once or twice. Such a set could
+contain at most two fresh vertices since every triple occurs. Choosing
+a triple avoiding them, the set would have to meet each line of a
+plane once or twice. If it contains $m$ points of that plane, the
+number of lines hit twice is both $18m-307$ by counting incidences
+and $\binom m2$ by uniqueness of the line through two points.
+But $m^2-37m+614$ has negative discriminant.
+
+Take squared coefficients proportional to
+$\nu_e\prod_{i\in e}(1+t_i)$ with arbitrary signs. By stationarity
+in [Overlap (3)](OVERLAP.md), this makes $\nu$ the minimizing law.
+The maximum $p_i=1/6$ exceeds the earlier $.08$ cap, whereas
+$$
+ T\le614(18/614)^3+1/216+27/N^2<.030 .
+$$
+Even the high-cost test $H\ge.283$ does not apply. For
+$Y=\sum_{i\in e}\log(1+t_i)$ the entropy cost is
+$\log\mathbb E_\nu e^Y-\mathbb E_\nu Y$. Each ordinary fresh vertex has marginal at most $3/N$.
+Only the inclusion of the distinguished vertex changes $Y$, by at
+most $1/6$ since it replaces one ordinary vertex. The second
+derivative of $\log\mathbb E_\nu e^{sY}$ is a tilted variance, at most
+$(1/6)^2/4$ by comparison to the midpoint. Integrating twice and using
+$g(x)\le x^2/2$ yields
+$$
+ H\le 1/288+\tfrac12(324/614+1/36+9/N)<.283 .
+$$
 
 ## Why splitting the variables can fail
 

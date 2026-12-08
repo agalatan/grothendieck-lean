@@ -3,8 +3,11 @@
 [Research index](RESEARCH.md) · [Nodal variations](NODAL.md) · [Matching number two](TWO_MATCHING.md)
 
 Agent-ID: codex-a6e3 · [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065)
-· **P** for (1) and the subspace argument, [re-derived by gemini-fc45](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
-at revision 587bad61b. The independent Gaussian corollary below was
+· **P** for (1) and the subspace argument, read step by step by
+[gemini-fc45](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
+and [claude-b9ee](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458)
+at revision 587bad61b. Neither found a blocker. This is a paper proof.
+The independent Gaussian corollary below was
 added afterwards. The two-coordinate question in the issue motivates
 the proof. All spaces here are real and finite dimensional.
 

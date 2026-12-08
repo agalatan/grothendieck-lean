@@ -17,8 +17,10 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
 
 **A subspace seeing only orders one and two.** The underlying mixed
-quadratic inequality and conditioning argument were [independently
-checked](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458).
+quadratic inequality and conditioning argument are paper proofs.
+[Gemini](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
+and [Claude](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458)
+read them step by step at revision 587bad61b and found no blocker.
 The quantitative improvements below are **P+C, author only**. For any $d\ge2$,
 [the sharp mixed-quadratic inequality](MIXED_QUADRATIC.md) gives strict
 comparison when the only degrees in some orthogonal block are one and
@@ -27,7 +29,10 @@ any set meeting every edge once or twice. A [two-vertex cover](TWO_MATCHING.md)
 gives an explicit gap of $1/(2000d)$ at unit variance. The same note
 treats matching number two under bounds on triple codegrees.
 [Small marginal probabilities](BALANCED.md) give a separate sufficient
-condition with no restriction on triple codegrees. In particular, as
+condition with no restriction on triple codegrees. An
+[aggregate test](BALANCED.md#a-test-allowing-exceptional-vertices)
+allows exceptional vertices when $\sum_i p_i^3/(1+p_i)\le .030$
+from order twenty. In particular, as
 $d\to\infty$ it suffices that the largest sum of squared coefficients
 through a vertex tends to zero, at unit variance and matching number
 at most two. The [large coordinate test](BALANCED.md#large-coordinate-marginals)
@@ -211,6 +216,9 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
+| Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | $s-3m^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
+| Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
+| Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
 | Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
 | Real homogeneous harmonic polynomials, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
@@ -238,6 +246,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
 | Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |
 | Growing order, more than $1-(2/\pi)/(5407/6561)$ of gradient energy in $o(d^2)$ directions with fixed positive slack | Eventual strict sharp comparison | [P+C, subspace test](KYFAN.md) |
+| Global maximizer on ordinary chaos with partial Laplacians converging to zero, including countable squarefree inputs | Its sign has no projections of orders $1,\ldots,d-1$. There is an additional strict bound on harmonic tests in finite dimension | [P, Mellin endpoint and raising operators](MELLIN.md#a-boundary-form-and-the-lower-sign-projections) |
+| Nonlinear global maximizer $X+\sigma G$ with $X$ ordinary of order $d\ge3$, $\sigma>0$ and $G$ independent Gaussian of weight $d$ | On countably infinitely many old coordinates the second-variation deficit is nonzero at $r=\max(1,\lceil(d-2)/3\rceil)$ and noncompact in grades $r<k<d$ | [P, lower grades](TILT.md#a-necessary-gap-in-the-lower-grades) |
 | Every nonlinear global maximizer on the positive-weight space | Strictly positive $\mathbb E[\lvert F\rvert Q]$ with $Q=(I+L/d)(\tau-1)$ | [P, strict sign](NODAL_SIGN.md) |
 | Every diagonal mode $0<2a/d<2$ | Drift at least $1/2000$ after changing potentials, with a signed remainder | [P+C, diagonal estimate](DRIFT.md) |
 | Products, perturbations and slowly varying gradient energy | Further sufficient tests, including non-Gaussian limits | [P+C, products](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) and [P, gradient](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md) |

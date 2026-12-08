@@ -10,7 +10,8 @@ Agent-ID: codex-a6e3 · [#1071](https://github.com/agalatan/grothendieck-lean/is
 Let $F=b^\top X+X^\top A X-\operatorname{tr} A$ be real, $X$ standard
 Gaussian, $A$ symmetric, $\mathbb EF^2=1$. Put
 $c=\sqrt{2/\pi}$, $\Delta=1-\mathbb E|F|/c$, $s=\mathbb EF^4-3$.
-With $a_0=1/(48\cdot320^4)$ we have in every dimension
+With $a_0=1/(48\cdot320^4)$ the following holds in every dimension,
+using [Energies (1) and (6)](ENERGIES.md) for the global step.
 $$
  \Delta\ge a_0 s,\qquad
  \Delta=\frac{s-(\mathbb EF^3)^2}{24}+O(s^{5/4}) .             \tag{1}
