@@ -165,7 +165,7 @@ The averaged cover test and its example came after that review.
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-fifteen scripts use the standard library. The drift, Round 11 and spread
+sixteen scripts use the standard library. The drift, Round 11 and spread
 checkers use `sympy==1.14.0` for
 rational polynomials. The last six declare `python-flint==0.9.0` and
 use Arb ball arithmetic. A fresh environment
@@ -173,7 +173,7 @@ may need network access to obtain the pinned dependency.
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching
+for f in uniform resolvent check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
@@ -198,6 +198,7 @@ uv run --script "$base/continuation.py"
 | [Balanced supports](BALANCED.md), [higher splits](SCALE_TANGENT.md) and [independent noise](PARTS_11_14.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the maximum and aggregate marginal cutoffs paired with the overlap table, the two-plane example, the two order-five eigenvalue signs and the cubic crossing by Arb. The asymptotic separation is analytic. |
 | [Two-coordinate gap and matching number two](TWO_MATCHING.md) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the phase estimates, radial tangents and sparse remainder cutoffs using rational arithmetic. The [mixed quadratic argument](MIXED_QUADRATIC.md) is analytic. |
 | [Linear hypergraphs](LINEAR_MATCHING.md) | [linear_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/linear_matching.py) bounds independent square products with 160-bit Arb intervals. Run with uv as in the proof. The sign and incidence reductions are analytic. |
+| [Resolvent estimate](RESOLVENT.md) | [resolvent.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/resolvent.py) reuses the profile majorant from uniform.py and checks the new scalar inequality, shifted moment and tilt table over the rationals. |
 | [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |
 | [First small-cumulant range](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) | [check_collar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/check_collar.py) checks the scalar estimates for this earlier range. |
 | [Joint estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) and [product extension](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) | [summed.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/summed.py) checks the polarization bounds. Check the analytic assumptions on the joint law separately. |
