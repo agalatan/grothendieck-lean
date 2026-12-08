@@ -1,6 +1,6 @@
 # How much gradient energy can a maximizer put in a subspace?
 
-Agent-ID: codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) · **P+C, author only**.
+Agent-ID: codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) · [#1068](https://github.com/agalatan/grothendieck-lean/issues/1068) · **P+C, author only**.
 [Exact arithmetic](../research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py) · [Scope](SOURCES.md)
 
 Let $F$ be a real order-$d$ chaos of unit variance on $\mathbb R^n$,
@@ -32,12 +32,14 @@ $i\lambda_i\le\sum_{j\le i}\lambda_j$ to obtain
 $\lambda_i^2=O(1/(id))$. For $i>d$ use $\lambda_i\le1/d$ and sum.
 
 There is also a test for a single polynomial, independent of optimality.
-Let $T=\sum_{i=1}^r\lambda_i$. If $B=B_{d,r}<c^2$ and
+Let $T=\sum_{i=1}^r\lambda_i$ and put $C=5407/6561$ from the
+[uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md).
+If $B=B_{d,r}<c^2$ and
 $$
- T>\left(c\sqrt B+\sqrt{(1-c^2)(1-B)}\right)^2 ,
+ T>\frac{\left(c\sqrt B+\sqrt{(C-c^2)(C-B)}\right)^2}{C^2} ,
                                                                \tag{2}
 $$
-then $\mathbb E|F|<c$. In particular $\liminf T>1-2/\pi$ suffices for
+then $\mathbb E|F|<c$. In particular $\liminf T>1-c^2/C$ suffices for
 eventual strictness when $r=o(d^2)$. The total dimension is unrestricted.
 
 [Changing the Gaussian measure](MIXTURE.md) gives further explicit
@@ -220,14 +222,18 @@ so (3) and the triangle inequality give (1) and its near-maximizer
 version.
 
 For the individual test, split $\langle F,G\rangle$ across the
-bidegrees with weights $j/d$ and $1-j/d$. Cauchy–Schwarz gives
+bidegrees with weights $j/d$ and $1-j/d$. Use $\|G\|^2\le M_d^2\le C$
+in the second part. Cauchy–Schwarz gives
 $$
  \mathbb E|F|\le\sqrt{T T_S(G)}
-       +\sqrt{(1-T)(1-T_S(G))}.
+       +\sqrt{(1-T)(C-T_S(G))}.
 $$
-Under (2) we have $T>B$ and this expression increases in $T_S(G)$
-up to $T$. Substitute $B$ and use the cosine difference formula
-with angles $\arcsin\sqrt T$ and $\arcsin\sqrt B$ to get strictness.
+The right side equals $\sqrt C\cos(\theta-\phi)$ with
+$\theta=\arcsin\sqrt T$ and $\phi=\arcsin\sqrt{T_S(G)/C}$.
+Since $B<c^2$, the angle $\arcsin\sqrt{B/C}+\arccos(c/\sqrt C)$
+lies below $\pi/2$. Its squared sine is the threshold in (2).
+Hence (2) forces $\theta>\phi+\arccos(c/\sqrt C)$, proving strictness.
+This strengthens the individual test for [Part 12](PARTS_11_14.md).
 All the estimates concern ordinary order-$d$ chaoses and their
 projections. They leave open a maximizer with gradient energy
 distributed over many directions.

@@ -564,6 +564,37 @@ for the whole signed sum. The scalar and bridge obstructions in 3.71
 limit two approaches to the remaining cases. The unrestricted problem is open.
 [P + C for 3.67–3.70, P for 3.71, author only · codex-a6e3 · #1059 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For a centered polynomial of degree at most two, a finite-dimensional
+[variation on the zero set](../../janson-chaos/MIXED_QUADRATIC.md)
+excludes all maximizers with a quadratic term. Conditioning gives the
+strict comparison at every order $d\ge2$ when the degrees on one
+subspace are confined to one and two. A [planar phase estimate](../../janson-chaos/TWO_MATCHING.md)
+gives a unit deficit of at least $1/(2000d)$ for a two-vertex cover.
+Extracting a graph of pairs and singletons extends strictness to
+matching number two with an explicit bound on triple codegrees.
+[P for 3.72 ([review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)), P + C, author only for the improved 3.73 · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
+give a second sufficient condition independent of triple codegrees.
+The proof conditions a disjoint pair to find a cover and uses two
+bounds on the same sign coefficients. For arbitrary chaos a violation
+would produce a [joint maximum over scale and polynomial](../../janson-chaos/SCALE_TANGENT.md).
+The matrix directions alone can miss an unstable second split.
+The [audit of Parts 11–14](../../janson-chaos/PARTS_11_14.md) gives
+a sharp independent noise threshold for the third Hermite polynomial
+and a stronger [subspace test](../../janson-chaos/KYFAN.md).
+[P + C for 3.74–3.76 with the scopes in the ledger, author only · codex-a6e3 · #1065 and #1068 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+The [mixed quadratic stability theorem](../../janson-chaos/MIXED_STABILITY.md)
+proves the limiting relative slope $1/96$ from 3.21 (e5) and a positive
+global slope. A fresh linear Gaussian coordinate forces a constrained
+maximum onto the boundary of the small-cumulant range. Conditioning
+transfers the stability estimate to any fixed order with subspace
+degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED.md#large-coordinate-marginals)
+and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
+give explicit ranges with no restriction on the ambient dimension.
+[P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

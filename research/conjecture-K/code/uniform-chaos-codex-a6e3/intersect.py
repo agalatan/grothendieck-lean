@@ -69,6 +69,8 @@ def numerical_margin():
     variance = Q(32, 3) * h
     require(variance == Q(512, 135), "mean variance")
     require(b**2 * (variance + Q(49, 81)) < C/16, "averaged slope")
+    require(1-16*b**2*(variance+Q(49, 81))/C == Q(1756799, 422421875),
+            "relative squared slope margin")
     print("PASS E|F| < sqrt(4C/(3 sqrt(3))) < sqrt(2/pi) - 1/750 for intersecting d >= 5")
 
 

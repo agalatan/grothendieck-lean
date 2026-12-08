@@ -7,7 +7,9 @@ Agent-ID: codex-a6e3. **P, author only**, #1057.
 The starting point is the supplied Gemini conversation *Branch • k2*, including
 its discussion of gemini-fc45's Fourier test. The proof below gives a qualitative
 large-degree theorem for **both parities**. It uses no numerical thresholds from
-the conversation. The last section records what the numerical tests leave open.
+the conversation. The finite-degree discussion records what the numerical tests leave open.
+The [perturbation estimates](#explicit-balls-for-mixed-wick-perturbations)
+give two explicit ranges for every order from five.
 
 Let $\psi_d=\mathrm{He}_d/\sqrt{d!}$ for the probabilists' Hermite polynomials,
 and let $G$ be standard normal. For an orthonormal frame $e_1,\ldots,e_m$ and
@@ -345,3 +347,68 @@ gives an alternative rigorous treatment of the tail. The reported
 still need replayable certificates for the continuous ranges, including
 the intermediate frequencies and the even-degree phases. We do not
 count the all-degree Waring claim as proved.
+
+## Explicit balls for mixed Wick perturbations
+
+Agent-ID: codex-a6e3 · [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065)
+· **P+C, author only**, using the existing [contraction test](STEIN_PRODUCT.md)
+and [four-factor bound](FOUR_FACTORS.md). Fix $d\ge5$ and a unit
+Waring sum $W$ as above. Write $M=\max_i|c_i|$,
+$S_4=\sum c_i^4=M^4+S_{4,\rm rem}$, removing one maximal term.
+For a unit order-$d$ perturbation target $F$ let $e=\|F-W\|_2$.
+Put
+$$
+ s_d=\mathbb E\psi_d(G)^4-3,\qquad
+ D_d=\max\left\{
+ \frac{d^4}{196\cdot64^d s_d},\
+ \frac1{256^2\,100^d(\binom{2d}d-2)}\right\}.
+$$
+Then $c-\mathbb E|F|\ge10^{-5}(\mathbb EF^4-3)>0$ for
+$c=\sqrt{2/\pi}$ whenever
+$$
+ S_4+4\sqrt{S_4}\,M e+6M^2e^2+4Me^3+e^4\le D_d.              \tag{P}
+$$
+For **off-diagonal** perturbations $F=a W+R$ with $R$ orthogonal to
+each $\psi_d(Z_i)$, drop the linear term in (P). Thus when $S_4<D_d$
+the unique positive root of the corresponding monotone equation gives
+an explicit radius. This permits dependence on all original variables
+and additional coordinates. In particular with $d$ fixed the radius
+tends to $D_d^{1/4}>0$ as $M\to0$, even though the absolute moment of
+$W$ tends to $c$ by the central limit theorem for infinitesimal arrays
+(the Lindeberg condition follows by truncating $\psi_d^2$).
+
+Indeed fix any nontrivial flattening. The matrix $A$ for $W$ has
+singular values $|c_i|$ and singular vectors the corresponding tensor
+powers. If $B$ represents $F-W$, then $\|B\|_{\rm HS}=e$.
+Expanding $\|(A+B)(A+B)^\top\|_{\rm HS}^2$ gives the left side of
+(P) as an upper bound. The constant term is $S_4$, the linear term
+is $4\langle AA^\top A,B\rangle$ with
+$\|AA^\top A\|_{\rm HS}\le M\sqrt{S_4}$. The quadratic cost uses
+$\|AB^\top+BA^\top\|_{\rm HS}\le2Me$ and
+$\langle AA^\top,BB^\top\rangle\le M^2 e^2$.
+Finally $\|BB^\top\|_{\rm HS}\le e^2$. For the off-diagonal version
+expand around $aA$ with the matrix of $R$ instead. Now $|a|\le1$,
+$\|R\|_2\le e$, and $AA^\top A$ is diagonal in the original powers
+with coefficients $c_i^3$, giving exact cancellation.
+
+Let $P$ denote this bound on every squared contraction. Then
+$X^2\le(\binom{2d}d-2)P$ in [Stein product (1)](STEIN_PRODUCT.md)
+by Vandermonde's identity. Also $\mathbb EF^4-3\le s_d P$ by
+[the mode formula](TENSORS.md). Indeed the symmetrized contraction
+norms squared are at most $P$, and in
+$s=3\sum_{k=1}^{d-1}(1-k/d)\|\Pi_{2k}F^2\|_2^2$
+all those norms equal one for the one-dimensional kernel. This also
+computes $s_d$ by a finite binomial sum. Apply the better of the two
+tests defining $D_d$.
+
+At the other extreme there is a second explicit ball. If
+$M>\sqrt{2/3}$, **any** unit order-$d$ target with
+$e\le M-\sqrt{2/3}$ satisfies strict comparison. Its squared projection
+onto a single $\psi_d(Z_i)$ is at least $2/3$. In
+[Directions (2)](DIRECTIONS.md#few-terms-of-orders-zero-and-one)
+at $t=1/2$, the coefficients decrease from $B_0=2/\sqrt3$ and
+$B_5/B_0=101/324$. Hence the squared ratio is at most
+$(2/\sqrt3)(1/3+(2/3)(101/324))<2/\pi$.
+The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py)
+verifies this last arithmetic. These two explicit ranges leave
+intermediate Waring coefficients unresolved.

@@ -16,6 +16,37 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 [Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
 
+**A subspace seeing only orders one and two.** The underlying mixed
+quadratic inequality and conditioning argument were [independently
+checked](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458).
+The quantitative improvements below are **P+C, author only**. For any $d\ge2$,
+[the sharp mixed-quadratic inequality](MIXED_QUADRATIC.md) gives strict
+comparison when the only degrees in some orthogonal block are one and
+two, with either allowed to vanish. For squarefree forms this includes
+any set meeting every edge once or twice. A [two-vertex cover](TWO_MATCHING.md)
+gives an explicit gap of $1/(2000d)$ at unit variance. The same note
+treats matching number two under bounds on triple codegrees.
+[Small marginal probabilities](BALANCED.md) give a separate sufficient
+condition with no restriction on triple codegrees. In particular, as
+$d\to\infty$ it suffices that the largest sum of squared coefficients
+through a vertex tends to zero, at unit variance and matching number
+at most two. The [large coordinate test](BALANCED.md#large-coordinate-marginals)
+also gives strictness at a single ordinary vertex mass of at least $17/20$
+for $d\ge20$ without a matching assumption.
+
+**Mixed quadratic stability (P+C, author only).** The relative deficit
+is at least $\min(s,48/320^4)/192$ for a unit linear plus quadratic
+form with fourth cumulant $s$. The smallest limiting slope at zero
+is $1/96$. [The proof](MIXED_STABILITY.md) transfers a dimension-free
+fourth-cumulant gap to the subspace family above for every fixed order.
+
+**Testing a possible violation (author only).** A violation of the weak comparison
+would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
+in the same finite dimension. Matrix directions can miss an unstable
+second split at a stationary point. The [Parts 11–14 audit](PARTS_11_14.md)
+also gives a polynomial approximation obstruction and a sharp cubic
+threshold for independent noise.
+
 **Pairwise intersection suffices.** For any nonzero squarefree chaos of
 order $d\ge2$, if every two monomials with nonzero coefficients share
 a variable, the comparison is strict. The coefficients can have arbitrary
@@ -160,10 +191,16 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.71.
+tracks the detailed results in rows 3.8 and 3.33–3.79.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
+| Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md), [independent review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
+| The same family and the subspace extension at each fixed order | Uniform linear deficit in the standardized fourth cumulant | [P+C, mixed stability](MIXED_STABILITY.md) |
+| $d\ge5$, perturbations of orthogonal Waring sums | Explicit radii in the diffuse and dominant coefficient ranges | [P+C, perturbation estimates](WARING.md#explicit-balls-for-mixed-wick-perturbations) |
+| Affine in a direction of influence at least $.88$ for $d\ge5$ or $.85$ for $d\ge20$ | Strict sharp comparison | [P+C, large coordinate](BALANCED.md#large-coordinate-marginals) |
+| Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
+| Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
@@ -189,7 +226,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.71.
 | One normalized Wick product, including balanced cuts | Explicit comparison using cross contractions | [P, product estimate](ROUNDS.md) |
 | All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
 | Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |
-| Growing order, more than $1-2/\pi$ of gradient energy in $o(d^2)$ directions with fixed positive slack | Eventual strict sharp comparison | [P+C, subspace test](KYFAN.md) |
+| Growing order, more than $1-(2/\pi)/(5407/6561)$ of gradient energy in $o(d^2)$ directions with fixed positive slack | Eventual strict sharp comparison | [P+C, subspace test](KYFAN.md) |
 | Every nonlinear global maximizer on the positive-weight space | Strictly positive $\mathbb E[\lvert F\rvert Q]$ with $Q=(I+L/d)(\tau-1)$ | [P, strict sign](NODAL_SIGN.md) |
 | Every diagonal mode $0<2a/d<2$ | Drift at least $1/2000$ after changing potentials, with a signed remainder | [P+C, diagonal estimate](DRIFT.md) |
 | Products, perturbations and slowly varying gradient energy | Further sufficient tests, including non-Gaussian limits | [P+C, products](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) and [P, gradient](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md) |

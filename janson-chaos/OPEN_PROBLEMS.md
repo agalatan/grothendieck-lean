@@ -8,6 +8,11 @@ Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$.
 All numbered items below are research questions. A sufficient condition
 can fail even when the comparison holds.
 
+Two quantitative questions arise from the structured cases. Is the
+optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
+equal to its limiting value $1/96$? Can one bridge the intermediate
+coefficients between the [two Waring perturbation ranges](WARING.md#explicit-balls-for-mixed-wick-perturbations)?
+
 ## 1. Control the whole signed remainder
 
 In [Stein notation](STEIN.md) the precise missing bound is
@@ -29,6 +34,12 @@ optional projection onto $1,T,F,F^2$. Can the mode generator identities
 exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
+
+At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
+can the second derivative split and (2) rule out $N>c$, $\lambda>1$?
+The planar harmonic distinguishes first and second splits at a
+stationary point with $\lambda<1$. The Bochner identity (6) in
+[Energies](ENERGIES.md) averages the needed trace term over scales.
 
 Can the exponential base in the [four-factor bound](FOUR_FACTORS.md)
 $|\kappa(F,F,T,T)|\le 2\cdot 8^d\sqrt{s}\,V/d^2$ be reduced to
@@ -83,10 +94,19 @@ of derivative vectors. The [lower square](TAILS.md) can have a negative
 leading term even on rays with unbounded output.
 
 [Every pairwise intersecting support](OVERLAP.md) now works, with
-arbitrary coefficient signs. Can one treat supports of matching number
-two, where a disjoint pair exists but three disjoint edges are forbidden?
-The proof already allows some disjoint pairs when two conditional
-intersection means are at least one. The [scalar countermodel](SLICE_ENVELOPE.md)
+arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
+also covers arbitrary matching number if a set of coordinates meets
+each edge in one or two places. For [matching number two](TWO_MATCHING.md)
+the [balanced case](BALANCED.md) also works without triple codegree
+bounds when the largest tilted vertex mass is sufficiently small.
+The [large marginal test](BALANCED.md#large-coordinate-marginals)
+handles tilted mass at least $.78$ from $d=50$. Can one cover the
+intermediate range? The first remaining
+case in the graph argument has triples with many extensions but no
+pair or singleton whose extensions can avoid every prescribed set
+of $3d$ other vertices. A direct conditional comparison fails already
+for linear plus cubic terms. Can one exploit the different orders of
+their coefficients in the complement? The [scalar countermodel](SLICE_ENVELOPE.md)
 suggests retaining the joint law of several slices.
 
 ## 3. Decide the geometric test

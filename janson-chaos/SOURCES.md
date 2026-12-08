@@ -3,7 +3,8 @@
 [Research index](RESEARCH.md) · [Contributor guide](AGENTS.md) · [Open problems](OPEN_PROBLEMS.md)
 
 Use the evidence labels in the index. The sources below motivated work on
-[#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) and [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059).
+[#1057](https://github.com/agalatan/grothendieck-lean/issues/1057), [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059),
+[#1065](https://github.com/agalatan/grothendieck-lean/issues/1065) and [#1068](https://github.com/agalatan/grothendieck-lean/issues/1068).
 An identification or a digest records provenance. It does not certify the
 mathematics. The notes identify external inputs, including the
 [compactification theorem](PROJECTIONS.md) used for global maximizers.
@@ -28,6 +29,7 @@ The two copies of B are byte-identical. Count the claims once. See also the [inv
 | J | *Granular Audit and Synthesis, Parts 1–4*, `05daa74de4e842e400969e11e57be11f3410368a8f7e3cdf5bf354fccf6413f4` | Lines 1–65 revisit the rounds and [slices](SLICES.md). Lines 66 onward include the parallel [drift audit](DRIFT.md) and two versions of Part 4. |
 | K | *Granular Continuation, Parts 4–9*, `64390793861b3eb826cad591f7acbcfd8beeead41fba54fecfbf405029f665db` | Parts 4–6 start at lines 1, 170 and 322. See [the cubic diagonal](SPREAD.md), [tails](TAILS.md) and [the tilted bridge](BRIDGE_COORDINATE.md). Parts 7–9 start at 478, 825 and 1207. See [nodal variations](NODAL.md), [lower energy](LOWER_MODES.md) and [the scalar envelope](SLICE_ENVELOPE.md). |
 | L | *Conversation Log, third Wiener chaos*, `73a814c627f60aea83149df4b3f8473cb78d997af3cf5493aadb1b6f0488b0b0` | Byte-identical to the earlier third-chaos log. For proof status use the [Lean walkthrough](LEAN_PROOFS.md). |
+| M | *Granular Continuation, Parts 11–14*, `1f7f2106cbcb55c167a781f8bccf344998f23f3b95c150081233e4c5274c729c` | [Audit](PARTS_11_14.md) of the top mode, subspace estimates and stability. Lines 838–843 motivate [balanced supports](BALANCED.md) and [scale and tangent tests](SCALE_TANGENT.md) for #1065 and #1068. |
 
 The numbering of propositions in these conversations is local to each
 draft. Some suggested implications are withdrawn later in the same text.
@@ -57,6 +59,10 @@ squarefree tilt and four initial research checkers at `c0ce7ecf3`. It left
 the weighted transfers, the block and relaxed overlap extensions, and
 the attribution of private inputs J–L unverified. The stronger margins
 and the curvature enclosure below were added after that review.
+[Claude's verdict on the revised proof](https://github.com/agalatan/grothendieck-lean/pull/1060#issuecomment-7510929767)
+at `bd09948186b7` verified the stronger intersecting, curvature and cubic
+bounds. The weighted transfers, overlap extensions and revised external
+theorem numbering remained outside that verification.
 For weighted inputs, [constructing approximants](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
 is elementary. Identifying an arbitrary joint limit as weighted chaos
 uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
@@ -140,18 +146,29 @@ For the invariance argument related to Proposition 11.4.2, the
   [projection duality](PROJECTIONS.md) that bound is precisely the
   weak comparison under study. We do not use the assertion as a lemma.
 
+[Gemini's independent review of the first revision of #1067](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
+at `587bad61b` covered the mixed quadratic proof, the original
+two-component and two-vertex estimates, the graph reduction and the
+revised intersecting estimate. The improved radial multiplier, sharper
+constants and Parts 11–14 results came later.
+
+[Claude's second reading](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458)
+also verified the mixed quadratic proof and the original angular and
+graph estimates at 587bad61b. Neither review covered the later
+quantitative mixed stability argument.
+
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-fourteen scripts use the standard library. The drift, Round 11 and spread
+fifteen scripts use the standard library. The drift, Round 11 and spread
 checkers use `sympy==1.14.0` for
-rational polynomials. The last five declare `python-flint==0.9.0` and
+rational polynomials. The last six declare `python-flint==0.9.0` and
 use Arb ball arithmetic. A fresh environment
 may need network access to obtain the pinned dependency.
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect
+for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
@@ -162,11 +179,16 @@ uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
-uv run --script "$base/modes.py"
+uv run --script "$base/modes.py" || exit 1
+uv run --script "$base/continuation.py"
 ```
 
 | Proof | Computation and scope |
 |---|---|
+| [Mixed stability](MIXED_STABILITY.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the six error coefficients and the local, global and conditional slopes. The constrained maximum argument is analytic. |
+| [Large coordinate](BALANCED.md#large-coordinate-marginals) and [Waring perturbations](WARING.md#explicit-balls-for-mixed-wick-perturbations) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the half-normal cells, endpoints, monotonicity constants and dominant-axis weight. The diffuse perturbation test uses the existing contraction estimates. |
+| [Balanced supports](BALANCED.md), [higher splits](SCALE_TANGENT.md) and [independent noise](PARTS_11_14.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks six rational cutoffs paired with the overlap table, the two order-five eigenvalue signs and the cubic crossing by Arb. The asymptotic separation is analytic. |
+| [Two-coordinate gap and matching number two](TWO_MATCHING.md) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the phase estimates, radial tangents and sparse remainder cutoffs using rational arithmetic. The [mixed quadratic argument](MIXED_QUADRATIC.md) is analytic. |
 | [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |
 | [First small-cumulant range](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) | [check_collar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/check_collar.py) checks the scalar estimates for this earlier range. |
 | [Joint estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) and [product extension](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) | [summed.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/summed.py) checks the polarization bounds. Check the analytic assumptions on the joint law separately. |
