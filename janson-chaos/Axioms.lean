@@ -11,15 +11,23 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 -/
 
 #print axioms Chaos.Core.hessian_ouL
+#print axioms Chaos.Core.Radial.gam_radius_pow
+#print axioms Chaos.Core.Radial.gam_radius_pow_sq
+#print axioms Chaos.Core.Radial.gaussE_radius_pow
+#print axioms Chaos.Core.Radial.gaussE_radius_pow_mul
+#print axioms Chaos.Core.Radial.gaussE_radius_pow_mul_sq
 #print axioms Chaos.Core.Radial.third_moment
 #print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth_skew
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_gamma
 #print axioms Chaos.Core.WienerChaos.centered_square_decomposition
+#print axioms Chaos.Core.WienerChaos.energy_le_perp
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_gradient
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_skew
+#print axioms Chaos.Core.WienerChaos.fourth_moment_lower_cubic26
+#print axioms Chaos.Core.WienerChaos.fourth_moment_lower_harmonic
 #print axioms Chaos.Core.WienerChaos.gamma_mean
 #print axioms Chaos.Core.WienerChaos.gamma_perp_bounds
 #print axioms Chaos.Core.WienerChaos.gamma_perp_variance_le
@@ -44,6 +52,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_radial
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound_of_variance
+#print axioms Chaos.Core.gaussE_energy_le
 #print axioms Chaos.Core.l1_le_of_cubic_radial_family
 #print axioms Chaos.Core.l1_le_of_linear_block_radial
 #print axioms Chaos.Core.l1_lt_of_linear_block

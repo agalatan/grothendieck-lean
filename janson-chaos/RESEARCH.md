@@ -217,6 +217,7 @@ give entry points. These are source-level statements on this branch.
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
 | Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
 | Unit variance, $d>2$, $V=\operatorname{Var}(\lVert\nabla F\rVert^2/d)$ | Two bounds on $V$ that coincide at $d=3$, giving $V=s/9+4\operatorname{tr}(A^2)$ | [Quadratic projection](Chaos/Core/QuadraticProjection.lean) · `gamma_variance_gradient` and `gamma_variance_cubic` |
+| Unit harmonic inputs, $d=k+1\ge1$ | $\mathbb EF^4-3(\mathbb EF^3)^2/2\ge3\prod_{i<k}(1+2d/(n+2i))$. In particular $\mathbb EF^4\ge408/91$ at $n=26,d=3$ | [Radial floor](STEIN.md#a-radial-floor-for-harmonic-inputs) · [`WienerChaos.fourth_moment_lower_harmonic`](Chaos/Core/HarmonicFourth.lean) |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
 
 The variance-based real radial test is
