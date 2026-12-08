@@ -20,6 +20,7 @@
 \newcommand{\E}{\mathbb E}
 \newcommand{\R}{\mathbb R}
 \newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
 \newcommand{\ii}{\mathrm i}
 \newcommand{\dd}{\,\mathrm d}
 \newcommand{\HH}{\mathcal H}
@@ -52,8 +53,10 @@ mixing weight is the square of a derivative; it is obtained by adding an
 independent imaginary Gaussian and varying the variances of complex
 inputs. We also prove the corresponding comparisons for vectors and for
 complex chaoses, and two-sided bounds for the deficit
-$\|G\|_1-\|F\|_1$ in terms of the fourth cumulant of $F$. The scalar
-inequalities for finitely many inputs are formalized in Lean~4.
+$\|G\|_1-\|F\|_1$ in terms of the fourth cumulant of $F$. The
+finite-dimensional scalar, vector and complex comparisons, together with
+the weak scalar inequalities for countably many inputs, are formalized in
+an accompanying Lean~4 package.
 \end{abstract}
 \maketitle
 
@@ -65,13 +68,15 @@ Write $\He_k$ for the monic Hermite polynomials, defined by
 \[
  e^{ux-u^2/2}=\sum_{k\ge0}\He_k(x)\frac{u^k}{k!}.
 \]
-The Wiener chaos of order $d$, denoted $\HH_d$, is the closed linear
-span in $L^2$ of the products $\prod_i\He_{\alpha_i}(X_i)$ with
-$\sum_i\alpha_i=d$, where the multi-index $\alpha$ has finite support.
-For example $\HH_1$ consists of the centered Gaussian variables
-$\sum_i a_iX_i$, while $X_1X_2$ and $X_1^2-1$ both belong to $\HH_2$.
-The spaces $\HH_d$ are mutually orthogonal and together span every
-square-integrable function of the $X_i$.
+For each integer $d\ge0$, the Wiener chaos of order $d$, denoted $\HH_d$,
+is the closed linear span in $L^2$ of the products
+$\prod_i\He_{\alpha_i}(X_i)$ with $\sum_i\alpha_i=d$, where the
+multi-index $\alpha$ has finite support. Thus $\HH_0=\R$ consists of the
+constants, $\HH_1$ consists of the centered Gaussian variables
+$\sum_i a_iX_i$, and $X_1X_2$ and $X_1^2-1$ both belong to $\HH_2$. The
+spaces $\HH_d$ ($d\ge0$) are mutually orthogonal, and their Hilbert-space
+direct sum is the whole space $L^2(X_1,X_2,\ldots)$ of square-integrable
+functions of the inputs.
 
 We write $\|F\|_p=(\E|F|^p)^{1/p}$ and $x_+=\max(x,0)$. Throughout,
 $G$ denotes a standard real normal variable and
@@ -156,11 +161,34 @@ Theorem~\ref{th:stability} the supremum is approached only along
 sequences that converge in law to a Gaussian variable.
 
 For $p>2$ the theorem solves the opposite problem: the \emph{infimum}
-of $\|F\|_p/\|F\|_2$ on $\HH_d$ is $\|G\|_p$, attained if and only if
-$d=1$. For even integers $p\ge4$ this lower bound is due to
+of $\|F\|_p/\|F\|_2$ on $\HH_d\setminus\{0\}$ is $\|G\|_p$, attained if
+and only if $d=1$. For even integers $p\ge4$ this lower bound is due to
 Azmoodeh, Malicet, Mijoule and Poly~\cite{AMMP}. Our result says nothing
 about $M_{d,p}$ for $p>2$ that is not an even integer, nor about the
-range $0<p<1$; both remain open.
+range $0<p<1$; both remain open. Table~\ref{tab:extremal} summarizes the
+known and open regimes of the extremal problem in orders $d\ge2$ (for
+$d=1$ every nonzero element of $\HH_1$ is Gaussian, so $\|F\|_p/\|F\|_2$
+is identically $\|G\|_p$).
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{llll}
+\hline
+Exponent $p$ & Extremum ($d\ge2$) & Value on $\HH_d\setminus\{0\}$ & Attained? \\
+\hline
+$1\le p<2$ & supremum $M_{d,p}$ & $\|G\|_p$ (Theorem~\ref{th:main}) & no \\
+$p=2$ & all $F\ne0$ & $1$ & every $F\ne0$ \\
+$p>2$ & infimum & $\|G\|_p$ (Theorem~\ref{th:main}; \cite{AMMP} for even $p$) & no \\
+$p\ge4$ even & supremum $M_{d,p}$ & $\|\He_d(G)/\sqrt{d!}\|_p$ (\cite[Cor.~7.36]{Janson}) & yes (Wick powers) \\
+$p>2$ non-even & supremum $M_{d,p}$ & open (\cite[Rem.~7.37]{Janson}) & open \\
+$0<p<1$ & supremum $M_{d,p}$ & open & not by Wick ($d\gg1$, \cite{LC}) \\
+\hline
+\end{tabular}
+\smallskip
+\caption{The sharp $L^p$--$L^2$ extremal problem on $\HH_d\setminus\{0\}$ for $d\ge2$.}\label{tab:extremal}
+\end{table}
 
 \subsection{Further results}
 The scalar theorem has three extensions, proved in
@@ -242,10 +270,10 @@ to countably many inputs while keeping strictness, deduces the moment
 inequalities and proves sharpness. Section~\ref{sec:vector} treats
 vectors and complex chaoses and Section~\ref{sec:stability} the
 fourth-cumulant bounds, whose lower half is proved in
-Appendix~\ref{app:stability}. Appendix~\ref{app:lean} describes the
-accompanying Lean~4 formalization of the scalar inequalities and states
-precisely which results of the paper it covers. The paper does not
-depend on it.
+Appendix~\ref{app:stability}. Appendix~\ref{app:lean} describes the accompanying Lean~4 formalization,
+displays its core definitions and main theorem statement, and maps each
+formalized result to its declaration in the package. The paper is
+self-contained and does not depend on the formalization.
 
 \section{A square from Gaussian integration by parts}\label{sec:square}
 
@@ -259,11 +287,13 @@ any case. The weight of a product of Hermite polynomials
 $\prod_i\He_{\alpha_i}(X_i)$ is $\sum_i w_i\alpha_i$, and we assume that
 $F$ is a linear combination of products of one weight $d>0$.
 The ordinary theorem is the case $w_i=1$ for all $i$, where the weight
-is the order. Call $F$ \emph{linear} if it is a linear combination of
-the inputs; only inputs of weight $d$ can then occur. In the weighted
-version of Theorem~\ref{th:main}, parts (i) and (ii) hold as stated,
-the inequalities are strict exactly when $F$ is not linear, and they are
-equalities when it is. For $w_i=1$ and $d\ge2$ no nonzero $F$ is linear.
+is the order. Call a weight-$d$ element \emph{linear} if it is a
+linear combination of inputs of weight $d$ (or, for countably many
+inputs, an $L^2$-convergent linear combination). In
+the weighted version of Theorem~\ref{th:main}, parts (i) and (ii) hold as
+stated, the inequalities are strict exactly when $F$ is not linear, and
+they are equalities when it is. For $w_i=1$ and $d\ge2$ no nonzero $F$ is
+linear.
 
 The restriction to a single weight is essential. For example
 $F=(3X_1-\He_3(X_1))/\sqrt{15}$ has variance one and mixes the orders
@@ -280,9 +310,10 @@ summing over the coordinates gives the polynomial identity
 \begin{equation}\label{eq:eigen}
  \sum_{i=1}^n w_i(x_i \partial_i F-\partial_i^2 F)=dF.
 \end{equation}
-Put $\Gamma=\sum_i w_i (\partial_i F(X))^2$. Integrating by parts against the
-Gaussian density, for smooth $\psi$ of polynomial growth together with
-its derivative we get
+Put $\Gamma=\sum_i w_i (\partial_i F(X))^2$. Integrating $\partial_i^2 F\,\psi(F)$
+by parts against the standard normal density in $x_i$ produces
+$x_i\partial_i F\,\psi(F)-(\partial_i F)^2\psi'(F)$, so for smooth $\psi$
+of polynomial growth together with its derivative \eqref{eq:eigen} gives
 \begin{equation}\label{eq:stein}
  d\,\E[F\psi(F)]=\E[\Gamma\psi'(F)],\qquad \E\Gamma=d.
 \end{equation}
@@ -362,8 +393,11 @@ the expected second derivative. Indeed,
 $\partial_v\E f(\sqrt v X)=\E[X f'(\sqrt v X)]/(2\sqrt v)
 =\E f''(\sqrt v X)/2$ for a standard normal $X$ and $v>0$.
 Here the two variance derivatives coincide, and $\partial_x^2+\partial_y^2
-=4\partial_z\partial_{\bar z}$. Another real Gaussian integration by
-parts gives, for any smooth $V$ of polynomial growth with its derivatives,
+=4\partial_z\partial_{\bar z}$. Real Gaussian integration by parts in
+$X_i$ and $Y_i$, combined with
+$\tfrac12(q^{w_i}+1)\partial_{x_i}-\tfrac{\ii}{2}(q^{w_i}-1)\partial_{y_i}
+=\partial_{\bar z_i}+q^{w_i}\partial_{z_i}$, gives, for any smooth $V$ of
+polynomial growth with its derivatives,
 \[
  \E[\bar z_i V]=\E[V_{\bar z_i}+q^{w_i}V_{z_i}].
 \]
@@ -371,9 +405,10 @@ Both formulas apply to the functions below since on compact subintervals
 of $q>1$ all the required derivatives are bounded by polynomials in the
 underlying real normals.
 
-Consider $D=A(z)\,U(q,H,\bar H)$ for a smooth function $U$ of $q$
-and one complex argument. Write $D_{\bar H}=A(z)U_{\bar H}$ for
-its Wirtinger derivative in that argument, holding $A$ fixed.
+Consider $D=A(z)\,U(q,H(z))$ for a smooth function $U(q,w)$ on
+$(1,\infty)\times\C$. Write $D_{\bar H}=A(z)\,U_{\bar w}(q,H(z))$ and
+$D_{\bar H\bar H}=A(z)\,U_{\bar w\bar w}(q,H(z))$ for its Wirtinger
+derivatives in $w$, holding the holomorphic factor $A$ fixed.
 Holomorphicity of $A$ and $H$ gives $D_{\bar z_i}=D_{\bar H}\overline{H_i}$.
 With $V=D_{\bar z_i}$ the last formula yields
 \begin{align*}
@@ -389,10 +424,13 @@ To cancel the first term against the explicit $q$-derivative, choose
 \[
  D=A(z)\,(q^{-d}\bar H)^2g(q^{-d}H\bar H).
 \]
-The operator $q\partial_q+d\bar H\partial_{\bar H}$ kills both
-$q^{-d}\bar H$ and $q^{-d}H\bar H$, so it kills $D$. Also
-$D_{\bar H\bar H}=q^{-2d}A\,k(q^{-d}|H|^2)$ by two differentiations.
-This is where $A$ meets its conjugate. We obtain
+The operator $q\partial_q+d\bar w\partial_{\bar w}$ kills both
+$q^{-d}\bar w$ and $q^{-d}w\bar w$, so $q\partial_q D+d\bar H D_{\bar H}=0$.
+Moreover, with $h(s)=s^2g(s)$, for $w\ne0$ we have
+$(q^{-d}\bar w)^2g(q^{-d}w\bar w)=w^{-2}h(q^{-d}w\bar w)$; differentiating
+twice in $\bar w$ (with $w$ held fixed) and extending to $w=0$ by
+continuity gives $D_{\bar H\bar H}=q^{-2d}A\,h''(q^{-d}|H|^2)
+=q^{-2d}A\,k(q^{-d}|H|^2)$. This is where $A$ meets its conjugate. We obtain
 \[
  q\frac{\mathrm d}{\mathrm dq}\E D
  =-q^{-2d}\E[|A|^2 k(q^{-d}|H|^2)].
@@ -474,8 +512,10 @@ This identity suggests taking
  g(s)=\int_0^1(1-t)k(ts)\dd t.
 \]
 Then $s^2g(s)=h(s)$ even at zero, $h''=k$, and $g$ and all its
-derivatives are bounded. Since $h'(s)=\E[J(s+N^2)-J(N^2)]$,
-\eqref{eq:Bpp} and \eqref{eq:exp} give
+derivatives are bounded. Since $h'(s)=\E[J(s+N^2)-J(N^2)]$ and
+$h''(s)=\E J'(s+N^2)$, we have
+$(h'-2h'')(s)=\E[(J-2J')(s+N^2)]-\E J(N^2)$, so \eqref{eq:Bpp} and
+\eqref{eq:exp} give
 \[
  B''(x)=2J(x^2)-2\E J(N^2).
 \]
@@ -502,13 +542,13 @@ Condition on the old variables, meaning the pairs $(X_i,Y_i)$ with
 $i\ge1$. They determine both $F_r$, which we write $u+\ii v$, and
 $A_r$, since $A$ does not involve $z_0$. The remaining variables
 $X_0,Y_0,N$ are independent of them, and
-$W_r=\sqrt{(1+r^d)/2}\,X_0+\ii\sqrt{(1-r^d)/2}\,Y_0$. Hence,
-conditionally, the vector
+$\ii W_r=-\sqrt{(1-r^d)/2}\,Y_0+\ii\sqrt{(1+r^d)/2}\,X_0$. Hence,
+conditionally on the old variables, the vector
 \[
  \big(\Re(F_r+\ii W_r),\ \Im(F_r+\ii W_r),\ N\big)
 \]
 has independent Gaussian coordinates with means $(u,v,0)$ and
-variances $((1-r^d)/2,(1+r^d)/2,1)$, while $|A_r|^2$ is a constant.
+variances $((1-r^d)/2,(1+r^d)/2,1)$, while $|A_r|^2$ is constant.
 Denote the conditional density of this vector by
 \begin{equation}\label{eq:density}
  p_r(x,y,z)=\frac{\exp\!\left(-\frac{(x-u)^2}{1-r^d}
@@ -643,28 +683,41 @@ H\"older in probability and Cauchy--Schwarz in the index give
  \le C_{d-1}^2 d\,\|P-T\|_2\|P+T\|_2 ,
 \]
 where the lifted derivatives have ordinary degree at most $d-1$.
-Thus the limits $F_r,A_r$ are continuous in $L^2$ up to both
-endpoints. For fixed $r<1$ the squared factors converge in $L^1$
-and the bounded densities converge in probability. Their products
-converge in expectation by first truncating the limiting squared
-factor. The bound in Proposition~\ref{prop:density} is uniform in
-$n$, so \eqref{eq:sphere} and \eqref{eq:endpoint} pass to the limit.
+Thus the limits $F_r,A_r$ exist in $L^2$ uniformly in $r\in[0,1]$ and are
+continuous in $L^2$ up to both endpoints, with
+$\sup_{n,r}\E|A_r^{(n)}|^2<\infty$. For fixed $r\in(0,1)$, the squared
+factors $|A_r^{(n)}|^2$ converge to $|A_r|^2$ in $L^1$; meanwhile the
+spherical averages of $p_r^{(n)}$ are bounded by
+$(\pi\sqrt{2\pi}\sqrt{1-r^{2d}})^{-1}$, the endpoint factors satisfy
+$0<e^{-Q_r^{(n)}}\le1$ since $Q_r^{(n)}\ge0$, and both converge in
+probability. Decomposing $X_n Y_n-X Y=(X_n-X)Y_n+X(Y_n-Y)$ shows that
+their products with $|A_r^{(n)}|^2$ converge in $L^1$ at each
+$r\in(0,1)$. Including the prefactors $2\pi r/d$ in \eqref{eq:sphere}
+and $r/\sqrt{1-r^{2d}}$ in \eqref{eq:endpoint}, both integrands in
+expectation are bounded by a constant times $r/\sqrt{1-r^{2d}}$ using
+$\sup_{n,s}\E|A_s^{(n)}|^2<\infty$; since $r/\sqrt{1-r^{2d}}$ is
+integrable on $(0,1)$, dominated convergence passes \eqref{eq:sphere}
+and \eqref{eq:endpoint} to the limit.
 
-If $A_1=0$ almost surely, then
-$\sum_i w_i(\partial_i F)^2=d$ almost surely, with derivatives defined
-by $L^2$ limits as in \eqref{eq:isometry}. The sum converges in
-$L^1$ by the same gradient estimate. Each derivative is therefore
-bounded. Its conditional expectation given any finite initial segment
-is a bounded polynomial, hence constant because Gaussian measure has
-full support. (Conditioning on the first $N$ inputs deletes the Hermite
-products that involve later inputs, which commutes with $\partial_i$
-for $i\le N$; so this conditional expectation is the $i$th derivative
-of the truncation of $F$ to those inputs, a polynomial.) Any nonlinear Hermite term would contradict this.
-Indeed, differentiate in a coordinate occurring in that term and
-take a segment containing its support. Since $\He_k'=k\He_{k-1}$,
-the resulting nonconstant coefficient survives and no other term
-can cancel it. This proves strictness for nonlinear $F$ by the same
-continuity and positivity argument as in finite dimensions.
+To deduce strictness in the countable case, suppose that the right side
+of \eqref{eq:sphere} (for some $b>0$) or of \eqref{eq:endpoint}
+vanishes. For each $r\in(0,1)$ we have $\E|F_r|^2=1$, so $|F_r|<\infty$
+almost surely, whence $\int_{S^2}p_r(b\theta)\dd\sigma_2(\theta)>0$ and
+$e^{-Q_r}>0$ almost surely. Thus $A_r=0$ almost surely for almost every
+$r\in(0,1)$, and $L^2$-continuity as $r\uparrow1$ yields $A_1=0$ almost
+surely. That is, $\sum_i w_i(\partial_i F)^2=d$ almost surely, with
+derivatives defined by $L^2$ limits as in \eqref{eq:isometry} and the
+series converging in $L^1$ by the second identity there. Each derivative
+$\partial_i F$ is therefore bounded. Its conditional expectation given
+the first $N\ge i$ inputs is a bounded polynomial, hence constant because
+Gaussian measure has full support. (Conditioning on the first $N$ inputs
+deletes the Hermite products that involve later inputs, which commutes
+with $\partial_i$ for $i\le N$; so this conditional expectation is the
+$i$th derivative of the truncation of $F$ to those inputs.) Any nonlinear
+Hermite term in $F$ would contradict this: differentiate in a coordinate
+occurring in that term and choose $N$ large enough to contain its
+support; since $\He_k'=k\He_{k-1}$, the resulting nonconstant Hermite
+product survives and no other term can cancel it. Thus $F$ is linear.
 
 \subsection{Integrating the threshold}
 For $x\ge0$ the two elementary integral identities are
@@ -794,7 +847,7 @@ only degrees $a+b-2k$ by multiplication of their generating functions.
 We have $J_0=1$. In the sums below take $j=2,4,\ldots,2d-2$,
 and put $\lambda_j=1-j/(2d)$ and $\tau=\Gamma/d$. The product rule
 for $L=\sum_i w_i(\partial_i^2-x_i\partial_i)$ gives
-$L(F^2)=-2d F^2+2\Gamma$. Thus
+$L(F^2)=2F\,LF+2\Gamma=-2d F^2+2\Gamma$, so $\tau=F^2+(2d)^{-1}L(F^2)$ and
 \begin{equation}\label{eq:spec}
  \tau-1=\sum_j\lambda_j J_j,\qquad
  \sum_j\lambda_j\|J_j\|_2^2=\E[(\tau-1)F^2]=\kappa/3 ,
@@ -930,8 +983,9 @@ $(|P|,|B|)$ has the law of $(|F_r|,|u|\,|A_r|)$.
 Also $\E M^2\le d+2$. Indeed, in an orthonormal basis for the
 degree-$d$ forms in $L^2(\sigma)$, the sum of squared moduli is
 unitarily invariant and integrates to $d+1$, the dimension.
-Cauchy--Schwarz gives $\sup|P|^2\le(d+1)\int|P|^2\dd\sigma$,
-and the expected integral is one by \eqref{eq:isometry}.
+Cauchy--Schwarz gives $\sup_{\mathrm{sphere}}|P|^2\le(d+1)\int|P|^2\dd\sigma$,
+so $M^2\le1+(d+1)\int|P|^2\dd\sigma$, and the expected integral is one by
+\eqref{eq:isometry}.
 
 Under $\sigma$, $|u|^2$ is uniform on $[0,1]$ by the same exponential
 calculation as in Lemma~\ref{lem:forms}. For $r\le R$ and $|F_r|\le2$
@@ -993,84 +1047,135 @@ Now \eqref{eq:variance} completes the proof of \eqref{eq:stability}.
 
 \section{The Lean formalization}\label{app:lean}
 
-The ancillary directory \code{anc/} contains a Lean~4 package that
-proves the scalar comparisons of Theorem~\ref{th:main} and their vector
-and complex forms for polynomials in finitely many inputs, together
-with the weak inequalities for countably many inputs. It depends only
-on Mathlib. The mathematics of this paper is independent of it; this
-appendix states which results it covers.
+The ancillary directory \code{anc/} contains a standalone Lean~4 package
+that formalizes the finite-dimensional scalar, vector and complex
+comparisons of Theorems~\ref{th:main} and~\ref{th:vector} (including the
+scalar equality cases and strictness for nonzero vector and complex
+outputs), together with all-moment integrability and the weak scalar
+inequalities for countably many inputs. It depends only on Mathlib. The
+mathematics of this paper is independent of it; this appendix displays
+the main formalized statement and maps the paper's results to the
+declarations in \code{anc/}.
 
 \smallskip
-\noindent\textit{Definitions.}
-The file \code{Chaos/Statement.lean} contains the definitions needed to
-read the results, and nothing else. A real polynomial $F$ in $n$
-variables is a chaos of order $d$ if its total degree is at most $d$
-and $(\Delta-x\cdot\nabla)F=-dF$. This agrees with the definition of
-Section~\ref{sec:intro}: the Hermite products form a triangular basis of
-the polynomials and diagonalize $\Delta-x\cdot\nabla$. The package
-proves this agreement with the closed span of Hermite products in
-$L^2$ (\code{mem_wienerChaos_iff_chaos}), and that the degree bound
-follows from the eigenvalue equation
-(\code{isRealChaos_iff_ornsteinUhlenbeck}).
+\noindent\textit{Definitions and main scalar statement.}
+The file \code{Chaos/Statement.lean} imports only \code{Mathlib} and
+contains the definitions needed to read the results, with no proof
+infrastructure; \code{Chaos/Moments.lean} states the scalar comparisons.
+On the $n$-fold standard Gaussian product measure, homogeneous chaos of
+order $k$ is defined on real multivariate polynomials by a degree bound
+and the Ornstein--Uhlenbeck eigenvalue equation, and
+\code{Chaos.janson_moments} (for $p\in\R$) reads directly in
+those terms:
+\begin{quote}\raggedright\footnotesize\ttfamily
+def gaussianMeasure (n : $\N$) : Measure (Fin n $\to$ $\R$) :=\\
+\hspace*{1.2em}Measure.pi fun \detokenize{_} $\mapsto$ gaussianReal 0 1\\[4pt]
+def ornsteinUhlenbeck (F : MvPolynomial (Fin n) $\R$) : MvPolynomial (Fin n) $\R$ :=\\
+\hspace*{1.2em}$\textstyle\sum$ i, (pderiv i (pderiv i F) - X i * pderiv i F)\\[4pt]
+def IsRealChaos (k : $\N$) (F : MvPolynomial (Fin n) $\R$) : Prop :=\\
+\hspace*{1.2em}F.totalDegree $\le$ k $\land$ ornsteinUhlenbeck F = -((k : MvPolynomial (Fin n) $\R$) * F)\\[6pt]
+theorem \detokenize{janson_moments} (hd : 0 < d) (hF : IsRealChaos d F) (hp : 1 $\le$ p) :\\
+\hspace*{1.2em}let $\sigma$ := $\surd$($\textstyle\int$ x, eval x F \textasciicircum{} 2 $\partial$gaussianMeasure n)\\
+\hspace*{1.2em}let M := $\textstyle\int$ x, |eval x F| \textasciicircum{} p $\partial$gaussianMeasure n\\
+\hspace*{1.2em}let G := $\sigma$ \textasciicircum{} p * $\textstyle\int$ z : $\R$, |z| \textasciicircum{} p $\partial$gaussianReal 0 1\\
+\hspace*{1.2em}(p $\le$ 2 $\to$ M $\le$ G) $\land$ (2 $\le$ p $\to$ G $\le$ M) $\land$ (M = G $\leftrightarrow$ p = 2 $\lor$ d = 1 $\lor$ F = 0)
+\end{quote}
+This agrees with the Hermite definition of Section~\ref{sec:intro}: the
+Hermite products form a triangular basis of the polynomials and
+diagonalize $\Delta-x\cdot\nabla$. The package proves both equivalence
+with the closed Hermite span in $L^2$
+(\code{Core.mem_wienerChaos_iff_chaos}) and that the degree bound in
+\code{IsRealChaos} follows automatically from the eigenvalue equation
+(\code{isRealChaos_iff_ornsteinUhlenbeck}, giving the companion entry
+point \code{janson_moments_of_ornsteinUhlenbeck}).
 
 \smallskip
-\noindent\textit{Scalar results.}
-In \code{Chaos/Moments.lean}, the theorem \code{Chaos.janson_moments}
-states, for every $n$, every $d\ge1$, every chaos $F$ of order $d$ and
-every real $p\ge1$, that
-$\E|F|^p\le\|F\|_2^p\,\E|G|^p$ if $p\le2$, that the reverse inequality
-holds if $p\ge2$, and that equality holds if and only if $p=2$ or
-$d=1$ or $F=0$. This is parts (ii) and (iii) of Theorem~\ref{th:main}
-for finitely many inputs. The theorems \code{real_squared_excess} and
-\code{real_squared_excess_strict} are part (i) with its strict form.
-For classes in $L^2$ of finitely many inputs see
-\code{moment_compare_L2} in \code{Chaos/Core/MomentCountable.lean}. The
-same file proves integrability and the weak inequalities on the closure
-with countably many inputs; there the moment inequality is stated as
-$(p-2)(\E|F|^p-\|F\|_2^p\,\E|G|^p)\ge0$.
+\noindent\textit{Correspondence with the paper.}
+Table~\ref{tab:lean} lists the principal formalized results and their
+locations in \code{anc/}. On the closed $L^2$ subspaces and in the
+vector and complex modules, both moment directions are combined through
+the nonnegative quantity $(p-2)(\E|F|^p-\|F\|_2^p\,\E|G|^p)\ge0$. The
+vector theorems express $\E|Z_C|^p$ without matrix square roots as
+$\E_a(a^\top C a)^{p/2}$ over an independent standard Gaussian vector
+$a$; the two-component and complex Wick theorems compare against a
+standard complex Gaussian variable of unit second moment, and also cover
+arbitrary real tensors (\code{realWick}) and complex tensors of any
+bidegree (\code{complexWick}).
 
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\newcommand{\tcode}[1]{\texttt{\detokenize{#1}}}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{lll}
+\hline
+Paper result & Declaration in \tcode{Chaos} & File under \tcode{anc/Chaos/} \\
+\hline
+Eigenvalue characterization & \tcode{isRealChaos_iff_ornsteinUhlenbeck} & \tcode{Moments.lean} \\
+Equivalence with $L^2$ span & \tcode{Core.mem_wienerChaos_iff_chaos} & \tcode{Core/EntropyRepresentation.lean} \\
+Theorem~\ref{th:main}(i), (iii), finite $n$ & \tcode{real_squared_excess} & \tcode{Moments.lean} \\
+ & \tcode{real_squared_excess_strict} & \tcode{Moments.lean} \\
+Theorem~\ref{th:main}(ii), (iii), finite $n$ & \tcode{janson_moments} & \tcode{Moments.lean} \\
+ & \tcode{real_moment_compare_strict} & \tcode{Moments.lean} \\
+First moment $p=1$ & \tcode{real_l1_le}, \tcode{real_l1_eq_iff} & \tcode{MainResult.lean} \\
+ & \tcode{pair_l1_le}, \tcode{pair_l1_lt} & \tcode{MainResult.lean} \\
+Closed $L^2$ chaos, finite $n$ & \tcode{Core.squared_excess_L2} & \tcode{Core/MomentCountable.lean} \\
+ & \tcode{Core.moment_compare_L2} & \tcode{Core/MomentCountable.lean} \\
+Countable chaos (weak) & \tcode{Core.squared_excess_countable} & \tcode{Core/MomentCountable.lean} \\
+ & \tcode{Core.moment_compare_countable} & \tcode{Core/MomentCountable.lean} \\
+ & \tcode{Core.janson_countable} ($p=1$) & \tcode{Core/EntropyCountable.lean} \\
+Countable integrability & \tcode{Core.even_moment_countable} & \tcode{Core/MomentCountable.lean} \\
+ & \tcode{Core.integrable_abs_rpow_countable} & \tcode{Core/MomentCountable.lean} \\
+Theorem~\ref{th:vector} (covariance) & \tcode{vector_moment_compare} & \tcode{VectorMoments.lean} \\
+Theorem~\ref{th:vector} (isotropic) & \tcode{vector_moment_isotropic} & \tcode{IsotropicMoments.lean} \\
+Pairs \& Wick tensors & \tcode{pair_moment_compare} & \tcode{IsotropicMoments.lean} \\
+ & \tcode{complexWick_moment_compare} & \tcode{IsotropicMoments.lean} \\
+ & \tcode{realWick_moment_compare} & \tcode{Moments.lean} \\
+\hline
+\end{tabular}
 \smallskip
-\noindent\textit{Vectors and Wick products.}
-The files \code{Chaos/VectorMoments.lean} and
-\code{Chaos/IsotropicMoments.lean} prove the comparisons of
-Section~\ref{sec:vector} in finite dimensions, with strictness for
-nonzero outputs when $d\ge2$ and $p\ne2$. They express the matching
-Gaussian moment as $\E_a(a^\top C a)^{p/2}$; the pair and complex Wick
-cases use a standard complex Gaussian variable with second moment one. The results are also stated for the Wick
-polynomial of an arbitrary real tensor and for complex Wick polynomials
-of a given bidegree.
+\caption{Principal formalized results and their locations in \code{anc/}.}\label{tab:lean}
+\end{table}
 
 \smallskip
 \noindent\textit{What is not formalized.}
-The density formula of Proposition~\ref{prop:density}, the weighted
-extension, strictness for countably many inputs, the equality cases of
-Theorem~\ref{th:vector}, sharpness (part (iv) of
-Theorem~\ref{th:main}) and Theorem~\ref{th:stability} are proved in this
-paper only.
+The density formula of Proposition~\ref{prop:density}, the extension to
+general positive integer weights $w_i$, strictness for countably many
+inputs, the equality characterization in Theorem~\ref{th:vector} (beyond
+strictness for nonzero outputs when $d\ge2$ and $p\ne2$), sharpness
+(part (iv) of Theorem~\ref{th:main}) and the fourth-moment stability
+bounds of Theorem~\ref{th:stability} are proved in this paper only.
 
 \smallskip
 \noindent\textit{How the formal proof differs.}
-The formal proof first treats the first absolute moment. For the
-threshold comparison it uses finite linear combinations of the
-functions $g(s)=1/(s+\varepsilon)$ in the interpolation identity of
-Lemma~\ref{lem:flow}, whose kernels are
-$k(s)=2\varepsilon^2/(s+\varepsilon)^3$, and an approximation argument
-supplies the sign of the combined kernel. Section~\ref{sec:boundary} instead
-builds the test function directly.
+The formal proof first establishes the $L^1$ inequality and its
+strictness via a regularized phase kernel. For the threshold comparison
+it applies the interpolation identity of Lemma~\ref{lem:flow} to finite
+linear combinations of the rational test functions
+$g_\varepsilon(s)=1/(s+\varepsilon)$ ($\varepsilon>0$), whose associated
+kernels are $k_\varepsilon(s)=2\varepsilon^2/(s+\varepsilon)^3$, and uses
+a rational approximation argument to supply the sign of the combined
+kernel. Section~\ref{sec:boundary} instead constructs the smooth test
+function directly by inverting the two-dimensional Gaussian average.
 
 \smallskip
 \noindent\textit{Verification.}
-The package pins Lean and Mathlib to version 4.36.0. In \code{anc/}
-the following commands build the library with warnings treated as
-errors and then check the axioms used by the public results.
+The package pins Lean and Mathlib to version 4.36.0. Inside \code{anc/},
+the following commands fetch precompiled Mathlib artifacts, build every
+module with warnings treated as errors, and verify the axiom footprint of
+the results listed in \code{Axioms.lean}, including the principal
+comparisons:
 \begin{verbatim}
 lake exe cache get
 lake build --wfail
-lake env lean Axioms.lean | python3 check_axioms.py
+lake env lean Axioms.lean > axioms.txt
+python3 check_axioms.py axioms.txt
 \end{verbatim}
-The check accepts only the three standard axioms of Lean
-(propositional extensionality, the axiom of choice and soundness of
-quotients). The sources are those of revision
+The check accepts only the three foundational axioms of Lean
+(\code{propext}, \code{Classical.choice} and \code{Quot.sound}) and fails
+if any required public theorem is missing from the report. The archived
+sources are those of revision
 \href{https://github.com/agalatan/grothendieck-lean/tree/2565dabed2e0a133f57be85fab8699b78fd29b96/janson-chaos}{\texttt{2565dabed}}
 of the project repository.
 
@@ -1093,8 +1198,8 @@ E.~Azmoodeh, D.~Malicet, G.~Mijoule and G.~Poly,
 
 \bibitem{HJM}
 S.~Heilman, C.~Jones and G.~Malavolta,
-\emph{Primal/dual method for the Grothendieck constant},
-\href{https://arxiv.org/abs/2610.10477v2}{arXiv:2610.10477v2} (2026).
+\href{https://arxiv.org/abs/2610.10477v2}{Primal/dual method for the Grothendieck constant},
+preprint, \texttt{arXiv:2610.10477v2} (2026).
 
 \bibitem{Janson}
 S.~Janson, \emph{Gaussian Hilbert Spaces},
