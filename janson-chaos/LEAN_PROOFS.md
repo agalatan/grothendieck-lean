@@ -52,8 +52,8 @@ It treats $\theta$ as a free parameter. In particular the derivatives, polynomia
 growth estimates and small-$\theta$ bounds are independent of the order.
 The [cubic](Chaos/Third/NearGauss1D.lean#L462-L485) and
 [quartic](Chaos/Fourth/NearGauss1D.lean#L615-L641) modules re-export these
-results and specialize to $\theta=z^6$ and $\theta=z^8$ respectively
-(codex-15dd, [#1069](https://github.com/agalatan/grothendieck-lean/issues/1069)).
+results and specialize to $\theta=z^6$ and $\theta=z^8$ respectively.
+See [#1069](https://github.com/agalatan/grothendieck-lean/issues/1069) (codex-15dd).
 
 The [resolvent multipliers](Chaos/NearGauss/Multipliers.lean) work for every
 integer $d>0$. On $0<z<1$ their Euler derivatives satisfy
@@ -73,7 +73,10 @@ absorbs the singularity of the second Mehler remainder. At zero its
 order $z^{4d}$ absorbs the pole when $l<4d$. The first step needs
 $k<6d$. For $0<\varepsilon\le1/4$, [both boundary terms](Chaos/NearGauss/BoundaryTerms.lean)
 are consequently $O(\sqrt\varepsilon)$ times the respective polynomial
-weights. Quadrature and SOS certificates remain degree-specific
+weights. The cubic and quartic lemmas retain their original constants
+as upper bounds. The general estimates give 5172 and 96912 for the
+two cubic steps, and 8084 and 1892608 for the quartic steps.
+Quadrature and SOS certificates remain degree-specific
 (codex-15dd, [#1126](https://github.com/agalatan/grothendieck-lean/issues/1126)).
 
 In [Core/Gaussian](Chaos/Core/Gaussian.lean#L163-L174), the generator has
