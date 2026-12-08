@@ -122,6 +122,40 @@ For arbitrary signed hypergraphs (1) remains available. The two missing
 inputs for the stronger uniform bound are control of the tilted inclusion
 probabilities and a common direction for the derivative coefficients.
 
+## Gaussian dilation in Lean
+
+**Lean** · codex-4db8 · [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079).
+Let $X$ be standard Gaussian in $\mathbb R^n$. For real $t$ set
+$a^2=e^{-t-t^2/2}$ and $b^2=e^{t-t^2/2}$ with $a,b>0$. Then
+$a^2+b^2\le2$ by $\cosh t\le e^{t^2/2}$. The standard Gaussian density
+satisfies $\phi(x)^2\le\phi(ax)\phi(bx)$. If $g(bx)=b^df(x)$ and
+$0<\mathbb E[g(X)^2]<\infty$, Cauchy–Schwarz and two changes of variables give
+[the dilation inequality](Chaos/Core/Dilation.lean#L114)
+$$
+ e^{dt-(n+d)t^2/2}(\mathbb E|f(X)|)^2
+ =a^nb^{n+2d}(\mathbb E|f(X)|)^2\le\mathbb E[g(X)^2].
+$$
+For a homogeneous function take $g=f$ and $t=d/(n+d)$ to get
+[an exponent of $d^2/(2(n+d))$](Chaos/Core/Dilation.lean#L133).
+Harmonic order-$d$ chaos is homogeneous by Euler's identity. For $n\ge1$
+and positive second moment this proves the strict real comparison under
+[$625(n+d)\le692d^2$](Chaos/Core/Dilation.lean#L178). Applying the same
+estimate directly to $\sqrt{F^2+G^2}$ gives the strict $\sqrt\pi/2$
+comparison for two harmonic components under
+[$5000(n+d)\le10349d^2$](Chaos/Core/Dilation.lean#L208). At $d=5$ these
+tests reach $n=22$ and $n=46$, respectively.
+
+For $\Delta^2 F=0$ the polynomials $F+\Delta F/2$ and $\Delta F$ are
+homogeneous of degrees $d$ and $d-2$. Thus $g=F+r\Delta F$ with
+$r=(1-b^2)/2$ satisfies $g(bx)=b^dF(x)$. The two chaos levels in $g$
+are orthogonal. At $t=1/d$ the exponent is at least $1/2$ when
+$n+d\le d^2$, and $r^2d^2\le25/64$ for $d\ge2$. Hence
+$8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$ gives
+$\mathbb E[g^2]\le(537/512)\mathbb E[F^2]$. This proves the
+[strict real comparison](Chaos/Core/Dilation.lean#L315) for positive
+second moment under these hypotheses. The stronger scalar ranges below
+use a separate paper argument.
+
 ## A stronger range for scalar harmonic chaos
 
 For a scalar harmonic homogeneous polynomial, the sign on the sphere
