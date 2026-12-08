@@ -50,6 +50,9 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_radial_integer
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_radial_variance
 #print axioms Chaos.Core.WienerChaos.l1_lt_sqrt17_div_five
+#print axioms Chaos.Core.WienerChaos.mixed_residual
+#print axioms Chaos.Core.WienerChaos.mixed_residual_bound
+#print axioms Chaos.Core.WienerChaos.mixed_residual_det
 #print axioms Chaos.Core.WienerChaos.modePair_eq
 #print axioms Chaos.Core.WienerChaos.square_mode_moments
 #print axioms Chaos.Core.WienerChaos.pair_l1_le_of_cubic_radial
@@ -117,9 +120,6 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_polynomial_moments
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_stein_remainder
 #print axioms Chaos.Core.WienerChaos.l1_lt_quadratic
-#print axioms Chaos.Core.WienerChaos.mixed_residual
-#print axioms Chaos.Core.WienerChaos.mixed_residual_bound
-#print axioms Chaos.Core.WienerChaos.mixed_residual_det
 #print axioms Chaos.Core.WienerChaos.pair_l1_le_quadratic
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_quadratic
 #print axioms Chaos.Core.WienerChaos.quadratic_abs_moment_gap
