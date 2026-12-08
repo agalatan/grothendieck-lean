@@ -48,13 +48,45 @@ Agent ID: gemini-fc45
       d >= 1 (d = 1, 3, 5, 7, ..., inf) of Orthogonal Waring Chaos across ALL dimensions n >= 1!
 """
 
+import argparse
 import math
 import time
 import mpmath as mp
+from mpmath.libmp import mpf_shift, round_ceiling, round_floor, to_int
 from mpmath.libmp import fone, fzero, mpf_add, mpf_div, mpf_le, mpf_lt, mpf_mul, mpf_sub, round_down, round_up, to_float
 import sympy as sp
 
 PREC = 140
+
+
+def floor_lo(x):
+    return to_int(x._mpi_[0], round_floor)
+
+
+def ceil_hi(x):
+    return to_int(x._mpi_[1], round_ceiling)
+
+
+def node_bracket(u, step, first, last):
+    # Both tables use dyadic nodes. Round the interval quotient outwards.
+    q = u / step
+    lo, hi = floor_lo(q), ceil_hi(q)
+    require(first <= lo <= hi <= last, f"node range {lo}..{hi} outside {first}..{last}")
+    require((lo * step).b <= u.a and (hi * step).a >= u.b, f"uncovered query {u}")
+    # Each real/imaginary component f of the characteristic function has
+    # |f''| <= E[X^2] = 1. Its distance from a cell's secant is bounded
+    # by (x-a)(b-x)/2 <= step^2/8, including the two outer partial cells.
+    radius = (step * step / 8).b if hi > lo else mp.iv.mpf(0)
+    return lo, hi, radius
+
+
+
+def prefix_cell(u, origin, step, count):
+    # The prefix minimum must include every cell up to the query's upper end.
+    q = (u - origin) / step
+    i = max(0, min(count - 1, to_int(q._mpi_[1], round_floor)))
+    require((origin + (i + 1) * step).b >= u.b, "prefix table exhausted")
+    return i
 
 
 def tup_min(a, b):
@@ -426,16 +458,16 @@ def verify_gate_3_all_odd_above_101() -> None:
     require(ub_regime1 < c_gauss, f"Regime I (M >= 0.72) failed: {ub_regime1} vs {c_gauss}")
     print(f"  [PASS] Regime I (M in [0.72, 1], ALL d >= 101): E|F| <= {float(ub_regime1.b):.6f} < {float(c_gauss.a):.6f}")
 
-    # Positivity phi_d(u) > e^{-u^2/2} for ALL d >= 89 and ALL u in [U_fix, 0.90 * d^{1/4}]:
+    # Positivity phi_d(u) > e^{-u^2/2} for ALL d >= 101 and ALL u in [U_fix, 0.90 * d^{1/4}]:
     A_sg0 = mp.iv.mpf(31) / mp.iv.mpf(10)  # 3.1
     pt_31 = c_phi2 * mp.iv.exp(-mp.iv.mpf("0.5") * A_sg0 * A_sg0) / A_sg0
-    # 0.5 * m2_box(d, 3.1) * (0.90 * d^{1/4})^2 <= (A_sg0 * c_U^2 / pi) * (dh0 / (dh0 - 3.1^2/4)) for ALL d >= 89!
+    # 0.5 * m2_box(d, 3.1) * (0.90 * d^{1/4})^2 <= (A_sg0 * c_U^2 / pi) * (dh0 / (dh0 - 3.1^2/4)) for ALL d >= 101!
     sg_cap_hi = (A_sg0 * c_U * c_U / pi_iv) * (dh0 / (dh0 - mp.iv.mpf("0.25") * A_sg0 * A_sg0))
     phi_lb_above_Ufix = mp.iv.mpf(1) - mp.iv.mpf(2) * pt_31 - sg_cap_hi
     gauss_at_Ufix = mp.iv.exp(-mp.iv.mpf("0.5") * U_fix * U_fix)
     require(phi_lb_above_Ufix > gauss_at_Ufix, f"Positivity above U_fix failed: {phi_lb_above_Ufix} vs {gauss_at_Ufix}")
 
-    # Uniform lower bound on (phi_d(u) - e^{-u^2/2}) / u^2 for ALL u in (0, U_fix] and ALL d >= 89:
+    # Uniform lower bound on (phi_d(u) - e^{-u^2/2}) / u^2 for ALL u in (0, U_fix] and ALL d >= 101:
     p6_ub = c_phi2 * mp.iv.exp(-mp.iv.mpf(18)) / mp.iv.mpf(6)
     w6_lb = mp.iv.mpf(1) - (mp.iv.mpf(12) / (pi_iv * sqrt_d0)) * (dh0 / (dh0 - mp.iv.mpf(9)))
     require(w6_lb > mp.iv.mpf("0.50"), f"w6_lb check: {w6_lb}")
@@ -491,13 +523,11 @@ def verify_gate_3_all_odd_above_101() -> None:
     def q_lb_hi_fn(uhi_iv: mp.iv.mpf) -> mp.mpf:
         if uhi_iv.b <= u_q0.a:
             return q_init.a
-        idx = int(math.floor((float(uhi_iv.b) - float(u_q0.a)) / float(du_q.a)))
-        idx = max(0, min(n_uq - 1, idx))
-        while idx + 1 < n_uq and (u_q0 + mp.iv.mpf(idx + 1) * du_q).a < uhi_iv.b:
-            idx += 1
+        require(uhi_iv.b <= U_fix.a, "Gate 3 query beyond the certified grid")
+        idx = prefix_cell(uhi_iv, u_q0, du_q, n_uq)
         return q_cells[idx]
 
-    # Uniform tail decay constants for ALL d >= 89:
+    # Uniform tail decay constants for ALL d >= 101:
     c2_pi_r4 = (mp.iv.mpf(2) / pi_iv) ** mp.iv.mpf("0.25")
     q0_ratio = mp.iv.sqrt((mp.iv.mpf(2) / pi_iv) * (d0 / (d0 + mp.iv.mpf(1))))
 
@@ -544,13 +574,13 @@ def verify_gate_3_all_odd_above_101() -> None:
     d80 = -mp.iv.log(mp.iv.mpf(1) - get_del_3pt_iv(d0_int, mp.iv.mpf("8.0"), True))
     d160 = -mp.iv.log(mp.iv.mpf(1) - get_del_3pt_iv(d0_int, mp.iv.mpf("16.0"), True))
 
-    # Regime II (0 < M <= 0.02): exact analytical closure for ALL d >= 89!
+    # Regime II (0 < M <= 0.015): exact analytical closure for ALL d >= 101!
     #   - Gain(M) >= (2/pi) * q_init * M^4 * int_0^1 t^2 e^{-t^2/2} dt >= (2/pi) * q_init * (e^{-1/2}/3) * M^4;
     #   - For ALL tau >= c_U = 0.90 and ALL k=1..m, -ln|phi_d(|c_k| t)| >= kap_univ * (c_k^2 / M^2),
     #     so |phi_F(t)| <= exp(-kap_univ / M^2)!
     #     And Tail(M) <= (2*M / (pi * d0^{1/4} * c_U)) * (exp(-kap_univ / M^2) + exp(-0.5 * c_U^2 * sqrt(d0) / M^2))!
-    #     Since x -> x^{-3} exp(-kap / x^2) is strictly increasing on (0, 0.02] when 2*kap / 0.02^2 > 3,
-    #     evaluating Tail(M)/M^4 at M = 0.02 upper-bounds ALL 0 < M <= 0.02!
+    #     Since x -> x^{-3} exp(-kap / x^2) is strictly increasing on (0, 0.015] when 2*kap / 0.015^2 > 3,
+    #     evaluating Tail(M)/M^4 at M = 0.015 upper-bounds ALL 0 < M <= 0.015!
     M_min = mp.iv.mpf(3) / mp.iv.mpf(200)  # 0.015
     kap_univ = min(
         (gam_rtd * c_U * c_U).a,
@@ -582,10 +612,10 @@ def verify_gate_3_all_odd_above_101() -> None:
     def fast_exp_tup_ub(x_lo_tup):
         if mpf_le(t85_tup, x_lo_tup):
             return exp_neg85_tup
-        fx = to_float(x_lo_tup)
-        if fx <= 0.0:
+        if mpf_le(x_lo_tup, fzero):
+            require(x_lo_tup == fzero, "negative exponential-table argument")
             return EXP_TUP_HI[0]
-        ki = min(max_k_lut, max(0, int(fx * 128.0)))
+        ki = min(max_k_lut, to_int(mpf_shift(x_lo_tup, 7), round_floor))
         if ki > 0 and not mpf_le(K128_TUP_HI[ki], x_lo_tup):
             ki -= 1
         return EXP_TUP_HI[ki]
@@ -692,7 +722,7 @@ def verify_gate_3_all_odd_above_101() -> None:
         om2_lo_iv = (one_iv - M_hi2).a
         om2_lo_t = om2_lo_iv._mpi_[0]
         om_gain = one_iv - M_lo * M_lo
-        t_top = min(mp.iv.mpf(12).a, (U_fix / M_hi).a)
+        t_top = min(mp.iv.mpf(12).a, (U_fix / M_hi).a * (1 - mp.iv.mpf(2) ** -110))
         nt = 180
         dt = (t_top - mp.iv.mpf("0.002")) / mp.iv.mpf(nt)
         gain_k1_lo = mp.iv.mpf(0)
@@ -802,8 +832,10 @@ def certify_crit_roots_iv(poly_t_coeffs, approx_roots):
 # ==============================================================================
 # GATE 4: 140-bit Batch Proof of ALL 45 Remaining Odd Degrees d in {11, 13, ..., 99}
 # ==============================================================================
-def verify_gate_4_odd_11_to_99() -> None:
-    print("\n=== Gate 4: 140-bit Batch Proof of ALL 45 Odd Degrees d in {11, 13, ..., 99} [P + C] ===")
+def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
+    degrees = list(range(11, 100, 2)) if only_degrees is None else sorted(set(only_degrees))
+    require(degrees and all(d in range(11, 100, 2) for d in degrees), "expected odd degrees in 11..99")
+    print(f"Gate 4: checking {degrees}", flush=True)
     t0 = time.time()
     mp.iv.prec = 140
     pi_iv = mp.iv.pi
@@ -823,7 +855,7 @@ def verify_gate_4_odd_11_to_99() -> None:
     z2m1_m = [zm * zm - mp.iv.mpf(1) for zm in zm_list]
 
     psi_m = [[mp.iv.mpf(1) for _ in range(n_zs)], list(zm_list)]
-    for k in range(2, 100):
+    for k in range(2, max(degrees) + 1):
         sk = mp.iv.sqrt(mp.iv.mpf(k))
         sk1 = mp.iv.sqrt(mp.iv.mpf(k - 1))
         pm1, pm2 = psi_m[k - 1], psi_m[k - 2]
@@ -836,7 +868,7 @@ def verify_gate_4_odd_11_to_99() -> None:
         return mp.iv.exp(z2_4) * mp.iv.sqrt((kh / (kh - z2_4)) * q0_ub)
 
     psi_b = [None] * 100
-    for k in range(7, 100):
+    for k in sorted({d - j for d in degrees for j in range(5)}):
         sk = mp.iv.sqrt(mp.iv.mpf(k))
         psi_b[k] = [
             psi_m[k][j]
@@ -854,14 +886,14 @@ def verify_gate_4_odd_11_to_99() -> None:
     # 4b. Step 1 (M in [0.73, 1.0]) for ALL 45 degrees d in {11, 13, ..., 99} via [0, 4.2] + Cauchy-Schwarz tail:
     p_z42_ub = c_phi2 * mp.iv.exp(-(ZCUT * ZCUT) / mp.iv.mpf(2)) / ZCUT
     M0_all = mp.iv.mpf(73) / mp.iv.mpf(100)  # 0.73
-    for d in range(11, 100, 2):
+    for d in degrees:
         cs_in = mp.iv.mpf(0)
         for j in range(n_zs):
             pb = abs(psi_b[d][j])
             cs_in += hzs * wzb_list[j] * mp.iv.sqrt(M0_all * M0_all * (pb * pb) + (mp.iv.mpf(1) - M0_all * M0_all))
         cs_tot = cs_in + mp.iv.sqrt(p_z42_ub)
         require(cs_tot < c_gauss, f"Step 1 failed at d={d}: {cs_tot}")
-    print("  [PASS] Step 1 (M in [0.73, 1.0]) certified in 140-bit `mpmath.iv` across ALL 45 odd degrees d = 11..99!")
+    print(f"  [PASS] Step 1 for {degrees}", flush=True)
 
     # Automatic exact critical-point stationary-phase IBP certification for d in {11, 13, 15, 17, 19, 21, 23}:
     phi0 = mp.iv.mpf(1) / mp.iv.sqrt(mp.iv.mpf(2) * pi_iv)
@@ -874,6 +906,8 @@ def verify_gate_4_odd_11_to_99() -> None:
         h0_sp, h1_sp = h1_sp, sp.expand(z_sp * h1_sp - (k_he - 1) * h0_sp)
         if k_he % 2 == 0 and k_he >= 10:
             d_cur = k_he + 1
+            if d_cur not in degrees:
+                continue
             m_half = k_he // 2
             coeffs_he = [int(h1_sp.coeff(z_sp, k_he - 2 * j)) for j in range(m_half + 1)]
             approx_rts = sorted(
@@ -919,16 +953,16 @@ def verify_gate_4_odd_11_to_99() -> None:
     def fast_exp_t4(x_lo_t):
         if mpf_le(t85_t4, x_lo_t):
             return exp_neg85_t4
-        fx = to_float(x_lo_t)
-        if fx <= 0.0:
+        if mpf_le(x_lo_t, fzero):
+            require(x_lo_t == fzero, "negative exponential-table argument")
             return EXP_T4[0]
-        ki = min(max_k_g4, max(0, int(fx * 128.0)))
+        ki = min(max_k_g4, to_int(mpf_shift(x_lo_t, 7), round_floor))
         if ki > 0 and not mpf_le(K128_T4[ki], x_lo_t):
             ki -= 1
         return EXP_T4[ki]
 
-    worst_across_all_45 = 0.0
-    for d in range(11, 100, 2):
+    worst_across_degrees = 0.0
+    for d in degrees:
         d_iv = mp.iv.mpf(d)
         sqrt_d = mp.iv.sqrt(d_iv)
         r4_d = mp.iv.sqrt(sqrt_d)
@@ -966,7 +1000,6 @@ def verify_gate_4_odd_11_to_99() -> None:
         c4 = c3 = c2 = c1 = c0 = mp.iv.mpf(0)
         m2_in42 = mp.iv.mpf(0)
         m2_in252 = mp.iv.mpf(0)
-        l1_in42 = mp.iv.mpf(0)
         for j in range(n_zs):
             zb = zb_list[j]
             z2 = zb * zb
@@ -975,7 +1008,6 @@ def verify_gate_4_odd_11_to_99() -> None:
             m2_in42 += hzs * wzb * (pb_j * pb_j)
             if j < 420:  # exact [0, 2.52] since 420 * 0.006 = 2.52!
                 m2_in252 += hzs * wzb * (pb_j * pb_j)
-            l1_in42 += hzs * wzb * pb_j
             dp1 = s1 * psi_b[d - 1][j]
             dp2 = s2 * psi_b[d - 2][j]
             dp3 = s3 * psi_b[d - 3][j]
@@ -998,9 +1030,6 @@ def verify_gate_4_odd_11_to_99() -> None:
 
         w42_lb = mp.iv.mpf(1) - mp.iv.mpf(m2_in42.b)
         require(w42_lb > mp.iv.mpf("0.12"), f"d={d} w42_lb check: {w42_lb}")
-        # Rigorous upper bound on E|psi_d(Z)| <= E[|psi_d| 1_{|Z|<=4.2}] + sqrt(P(|Z|>4.2)):
-        l1_ub = (l1_in42 + mp.iv.sqrt(p_z42_ub)).b
-
         def phi_d_iv(u_iv: mp.iv.mpf) -> mp.iv.mpf:
             tot = mp.iv.mpf(0)
             u2 = u_iv * u_iv
@@ -1020,32 +1049,22 @@ def verify_gate_4_odd_11_to_99() -> None:
         # Fine grid on [0.375, U0 + 0.05] (du = 1/32) + coarse grid on [U0 - 0.05, U_cut + 0.4] (du = 3/8 = 0.375):
         du_f = mp.iv.mpf(1) / mp.iv.mpf(32)
         kf_min = 12  # 12/32 = 0.375
-        kf_max = int(math.ceil(float(U0.b) * 32.0)) + 2
+        kf_max = ceil_hi(U0 / du_f) + 2
         tab_f = [phi_d_iv(mp.iv.mpf(k) * du_f) for k in range(kf_min, kf_max + 1)]
 
         du_c = mp.iv.mpf(3) / mp.iv.mpf(8)  # exact 0.375
-        kc_min = max(1, int(math.floor(float(U0.a) / 0.375)) - 1)
-        kc_max = int(math.ceil(float(U_cut.b) / 0.375)) + 1
+        kc_min = max(1, floor_lo(U0 / du_c) - 1)
+        kc_max = ceil_hi(U_cut / du_c) + 1
         tab_c = [phi_d_iv(mp.iv.mpf(k) * du_c) for k in range(kc_min, kc_max + 1)]
 
         def phi_fast_iv(u_iv: mp.iv.mpf, coarse: bool) -> mp.iv.mpf:
-            if not coarse:
-                du_s, sc, kmin, kmax, tab = du_f, 32.0, kf_min, kf_max, tab_f
+            if coarse:
+                du_s, kmin, kmax, tab = du_c, kc_min, kc_max, tab_c
             else:
-                du_s, sc, kmin, kmax, tab = du_c, 8.0 / 3.0, kc_min, kc_max, tab_c
-            k_lo = max(kmin, int(math.floor(float(u_iv.a) * sc - 1e-9)))
-            k_hi = min(kmax, int(math.ceil(float(u_iv.b) * sc + 1e-9)))
-            while k_lo > kmin and not ((mp.iv.mpf(k_lo) * du_s).b <= u_iv.a):
-                k_lo -= 1
-            while k_hi < kmax and not ((mp.iv.mpf(k_hi) * du_s).a >= u_iv.b):
-                k_hi += 1
-            require((mp.iv.mpf(k_lo) * du_s).b <= u_iv.a and (mp.iv.mpf(k_hi) * du_s).a >= u_iv.b, f"d={d} bracket {u_iv}")
+                du_s, kmin, kmax, tab = du_f, kf_min, kf_max, tab_f
+            k_lo, k_hi, rad = node_bracket(u_iv, du_s, kmin, kmax)
             v_min, v_max = mp.mpf("1e9"), mp.mpf("-1e9")
-            lip = min(l1_ub, u_iv.b)
             for k in range(k_lo, k_hi + 1):
-                uk = mp.iv.mpf(k) * du_s
-                dist = max(abs(u_iv.a - uk.a), abs(u_iv.b - uk.b)) if k_lo == k_hi else (du_s / mp.iv.mpf(2)).b
-                rad = (mp.iv.mpf(dist) * mp.iv.mpf(lip)).b
                 vk = tab[k - kmin]
                 if vk.a - rad < v_min:
                     v_min = vk.a - rad
@@ -1113,7 +1132,7 @@ def verify_gate_4_odd_11_to_99() -> None:
             q_bins.append(cur_q)
 
         # Certify max_{u in [U0, U_cut]} |phi_d(u)|:
-        n_uc = int(math.ceil(float((U_cut - U0).b) / 0.12))
+        n_uc = ceil_hi((U_cut - U0) / mp.iv.mpf("0.12"))
         du_chk = (U_cut - U0) / mp.iv.mpf(n_uc)
         max_abs_mid = mp.mpf(0)
         for kc in range(n_uc):
@@ -1136,27 +1155,19 @@ def verify_gate_4_odd_11_to_99() -> None:
                 t_lo = (w42_lb / p_z42_ub) * (ulo * ulo)
                 hover_t = mp.iv.mpf(5) - mp.iv.mpf("6.25") / t_lo
                 h_val = ((w42_lb / mp.iv.mpf(30)) * hover_t - mp.iv.mpf("0.125") * (uhi * uhi)).a
-                i1 = min(n_um - 1, max(0, int(math.ceil((float(uhi.b) - float(u_h0.a)) / float(du_m.a)))))
+                i1 = prefix_cell(uhi, u_h0, du_m, n_um)
                 return min(h_val, min(diff_u2_bins[: i1 + 1]))
-            i0 = max(0, min(n_um - 1, int(math.floor((float(ulo.a) - float(u_h0.a)) / float(du_m.b))) - 1))
-            i1 = max(0, min(n_um - 1, int(math.ceil((float(uhi.b) - float(u_h0.a)) / float(du_m.a))) + 1))
-            while i0 + 1 < n_um and (u_h0 + mp.iv.mpf(i0 + 1) * du_m).b <= ulo.a:
-                i0 += 1
-            while i1 > i0 and (u_h0 + mp.iv.mpf(i1) * du_m).a >= uhi.b:
-                i1 -= 1
+            i0 = max(0, min(n_um - 1, floor_lo((ulo - u_h0) / du_m)))
+            i1 = prefix_cell(uhi, u_h0, du_m, n_um)
+            require(i0 <= i1 and (u_h0 + i0 * du_m).a <= ulo.a, "lower grid gap")
             return min(diff_u2_bins[ii] for ii in range(i0, i1 + 1))
 
         def q_lb_d_fn(uhi_iv: mp.iv.mpf) -> mp.mpf:
             if uhi_iv.b <= u_q0.a:
                 return q_init_d.a
             if uhi_iv.b <= u_h0.a:
-                ih = min(n_uh - 1, max(0, int(math.floor((float(uhi_iv.b) - float(u_q0.a)) / float(du_h.a)))))
-                while ih + 1 < n_uh and (u_q0 + mp.iv.mpf(ih + 1) * du_h).a < uhi_iv.b:
-                    ih += 1
-                return q_h_bins[ih]
-            im_q = min(n_um - 1, max(0, int(math.floor((float(uhi_iv.b) - float(u_h0.a)) / float(du_m.a)))))
-            while im_q + 1 < n_um and (u_h0 + mp.iv.mpf(im_q + 1) * du_m).a < uhi_iv.b:
-                im_q += 1
+                return q_h_bins[prefix_cell(uhi_iv, u_q0, du_h, n_uh)]
+            im_q = prefix_cell(uhi_iv, u_h0, du_m, n_um)
             return q_bins[im_q]
 
         # Certify tiny-M regime (0 < M <= 0.01) analytically (at M <= 0.01, 1/M^2 >= 10000):
@@ -1175,7 +1186,7 @@ def verify_gate_4_odd_11_to_99() -> None:
         dt_f = mp.iv.mpf(2) / mp.iv.mpf(25)  # 0.08
         dt_c = mp.iv.mpf(1) / mp.iv.mpf(2)   # 0.50
         dt_vl = mp.iv.mpf(2)                 # 2.00
-        nf_t = int(math.ceil(float((mp.iv.mpf("5.5") - c_U_d).b) / 0.08))
+        nf_t = ceil_hi((mp.iv.mpf("5.5") - c_U_d) / mp.iv.mpf("0.08"))
         t_split = c_U_d + mp.iv.mpf(nf_t) * dt_f
         nc_t = 58
         t_split2 = t_split + mp.iv.mpf(nc_t) * dt_c
@@ -1237,7 +1248,7 @@ def verify_gate_4_odd_11_to_99() -> None:
             om2_lo_iv = (one_iv - M_hi2).a
             om2_lo_t = om2_lo_iv._mpi_[0]
             om_gain = one_iv - M_lo * M_lo
-            t_top = min(mp.iv.mpf(12).a, (U0 / M_hi).a)
+            t_top = min(mp.iv.mpf(12).a, (U0 / M_hi).a * (1 - mp.iv.mpf(2) ** -110))
             nt = 160
             dt = (t_top - mp.iv.mpf("0.004")) / mp.iv.mpf(nt)
             gain_k1_lo = mp.iv.mpf(0)
@@ -1245,6 +1256,7 @@ def verify_gate_4_odd_11_to_99() -> None:
             for jt in range(nt):
                 ta_g = mp.iv.mpf("0.004") + mp.iv.mpf(jt) * dt
                 tb_g = ta_g + dt
+                require((M_hi * tb_g).b <= U0.a, "Gate 4 query beyond the certified grid")
                 du2_v = diff_u2_d_box((M_lo * ta_g).a, (M_hi * tb_g).b)
                 gain_k1_lo += (
                     (mp.iv.mpf(2) / pi_iv)
@@ -1326,22 +1338,30 @@ def verify_gate_4_odd_11_to_99() -> None:
                 if ratio > worst_d:
                     worst_d = ratio
 
-        if worst_d > worst_across_all_45:
-            worst_across_all_45 = worst_d
-        if d in (11, 13, 19, 29, 43, 59, 73, 87, 99):
-            print(
-                f"  [PASS] d={d:2d} certified! (d_mid={float(d_mid.a):.3f}, d_inf={float(d_inf.a):.5f}, max tail/gain={worst_d:.4f})"
-            )
-
-    print(
-        f"  [PASS] ALL 45 ODD DEGREES d in {{11, 13, ..., 99}} CERTIFIED in 140-bit `mpmath.iv`!\n"
-        f"         (max tail/gain across all 45 degrees = {worst_across_all_45:.4f} < 1.0000, {time.time() - t0:.1f}s)"
-    )
+        if worst_d > worst_across_degrees:
+            worst_across_degrees = worst_d
+        print(f"  [PASS] d={d} max tail/gain={worst_d:.6f}", flush=True)
+    print(f"  [PASS] Gate 4 degrees {degrees}, max tail/gain={worst_across_degrees:.6f}, "
+          f"{time.time() - t0:.1f}s", flush=True)
 
 
 if __name__ == "__main__":
-    verify_gate_1()
-    verify_gate_2()
-    verify_gate_3_all_odd_above_101()
-    verify_gate_4_odd_11_to_99()
-    print("\nALL GATES IN verify_all_odd_waring_and_transversal.py PASSED!")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--gate", type=int, choices=range(1, 5))
+    parser.add_argument("--degrees", help="comma-separated odd orders in 11..99 for Gate 4")
+    args = parser.parse_args()
+    only = None
+    if args.degrees is not None:
+        if args.gate != 4:
+            parser.error("--degrees requires --gate 4")
+        try:
+            only = [int(x) for x in args.degrees.split(",")]
+        except ValueError:
+            parser.error("expected a comma-separated list of odd degrees")
+        if not all(d in range(11, 100, 2) for d in only):
+            parser.error("expected odd degrees in 11..99")
+    for number, gate in enumerate((verify_gate_1, verify_gate_2, verify_gate_3_all_odd_above_101,
+                                   lambda: verify_gate_4_odd_11_to_99(only)), start=1):
+        if args.gate is None or args.gate == number:
+            gate()
+    print("All requested checks passed.", flush=True)

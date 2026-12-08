@@ -70,6 +70,7 @@ import multiprocessing as mp_proc
 import os
 import time
 import mpmath as mp
+from mpmath.libmp import mpf_shift, round_ceiling, round_floor, to_int
 from mpmath.libmp import (
     fone,
     fzero,
@@ -89,6 +90,37 @@ from mpmath.libmp import (
 import sympy as sp
 
 PREC = 140
+
+
+def floor_lo(x):
+    return to_int(x._mpi_[0], round_floor)
+
+
+def ceil_hi(x):
+    return to_int(x._mpi_[1], round_ceiling)
+
+
+def node_bracket(u, step, first, last):
+    # Both tables use dyadic nodes. Round the interval quotient outwards.
+    q = u / step
+    lo, hi = floor_lo(q), ceil_hi(q)
+    require(first <= lo <= hi <= last, f"node range {lo}..{hi} outside {first}..{last}")
+    require((lo * step).b <= u.a and (hi * step).a >= u.b, f"uncovered query {u}")
+    # Each real/imaginary component f of the characteristic function has
+    # |f''| <= E[X^2] = 1. Its distance from a cell's secant is bounded
+    # by (x-a)(b-x)/2 <= step^2/8, including the two outer partial cells.
+    radius = (step * step / 8).b if hi > lo else mp.iv.mpf(0)
+    return lo, hi, radius
+
+
+
+def medium_cells(lo, hi, count):
+    # Cell i has exact endpoints (25+i)/512 and (26+i)/512.
+    left = max(0, to_int(mpf_shift(lo, 9), round_floor) - 25)
+    right = to_int(mpf_shift(hi, 9), round_ceiling) - 26
+    require(right < count and mpf_le(lo, hi), "medium grid exhausted")
+    left = min(left, count - 1)
+    return left, max(left, right)
 
 
 def tup_min(a, b):
@@ -1276,7 +1308,7 @@ def _worker_gate3_r3_chunk(im_pair):
         for mf_th, b_arr, mc_iv in kpos_table:
             if M_lo.a >= mp.iv.mpf(str(mf_th)).b:
                 bins_cur, mc_cur = b_arr, mc_iv
-                t_cap_b = min(112, int(math.floor(float((U_fix_d0 / M_hi).a) / 0.05)))
+                t_cap_b = min(112, floor_lo(20 * U_fix_d0 / M_hi))
                 break
         require(M_hi <= mc_cur, f"Gate 3 M_hi={M_hi} exceeds bin ceiling {mc_cur}")
         while t_cap_b and (t_cap_b * mp.iv.mpf("0.05")).b > (U_fix_d0 / M_hi).a:
@@ -1289,7 +1321,7 @@ def _worker_gate3_r3_chunk(im_pair):
         ext_int = sufext_g3[56]
         # Extra certified Sonin-Polya credit on sub-window t in [max(0.15, 0.16 / M_lo), min(t_cap, 1.55 / M_hi)] where u_1 = M*t in [0.16, 1.55]:
         t_m1_hi = mp.iv.mpf("1.55") / M_hi
-        cap_mid_b = min(t_cap_b, int(math.floor(float(t_m1_hi.a) / 0.05)))
+        cap_mid_b = min(t_cap_b, floor_lo(20 * t_m1_hi))
         while cap_mid_b > 3 and (mp.iv.mpf(cap_mid_b) * mp.iv.mpf("0.05")).b > t_m1_hi.a:
             cap_mid_b -= 1
         mid_int_k1 = int_kpos_range(mp.iv.mpf("0.16") / M_lo, bins_cur, 3, cap_mid_b)
@@ -1339,7 +1371,7 @@ def _worker_gate3_r3_chunk(im_pair):
                         continue
                     if c_cut.a >= c_C6_min_g3.b:
                         t_st_rem = mp.iv.mpf("0.012") / c_cut
-                        idx_r = max(3, min(113, int(math.ceil(float(t_st_rem.b) / 0.05))))
+                        idx_r = max(3, min(113, ceil_hi(20 * t_st_rem)))
                         while idx_r < 113 and (mp.iv.mpf(idx_r) * mp.iv.mpf("0.05")).a < t_st_rem.b:
                             idx_r += 1
                         b_rem_int = suf56_g3[min(57, idx_r)]
@@ -1697,7 +1729,7 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     def int_kpos_range(t_start_iv: mp.iv.mpf, bins_arr, idx_min: int, t_cap_bins: int) -> mp.iv.mpf:
         if t_cap_bins <= idx_min:
             return mp.iv.mpf(0)
-        idx = int(math.ceil(float(t_start_iv.b) / 0.05))
+        idx = ceil_hi(20 * t_start_iv)
         idx = max(idx_min, min(t_cap_bins, idx))
         while idx < t_cap_bins and (mp.iv.mpf(idx) * mp.iv.mpf("0.05")).a < t_start_iv.b:
             idx += 1
@@ -1713,10 +1745,10 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     def fast_exp_tup_ub(x_lo_tup):
         if mpf_le(t85_tup, x_lo_tup):
             return exp_neg85_tup
-        fx = to_float(x_lo_tup)
-        if fx <= 0.0:
+        if mpf_le(x_lo_tup, fzero):
+            require(x_lo_tup == fzero, "negative exponential-table argument")
             return EXP_TUP_HI[0]
-        ki = min(max_k_lut, max(0, int(fx * 128.0)))
+        ki = min(max_k_lut, to_int(mpf_shift(x_lo_tup, 7), round_floor))
         while ki > 0 and not mpf_le(K128_TUP_HI[ki], x_lo_tup):
             ki -= 1
         delta = mpf_sub(x_lo_tup, K128_TUP_HI[ki], PREC, round_down)
@@ -2165,7 +2197,6 @@ def _worker_gate4a_small_even(d: int) -> str:
 
     u_geo_top_mp = mp.mpf(25) / mp.mpf(512)
     u_geo_top_iv = mp.iv.mpf(25) / mp.iv.mpf(512)
-    u_geo_top_f = float(u_geo_top_mp)
     u_mid_sp = max(u_tiny_mp, mp.mpf("5e-4"))
     ug = []
     u_near_sp = min(u_mid_sp, mp.mpf(80) * u_tiny_mp)
@@ -2323,51 +2354,38 @@ def _worker_gate4a_small_even(d: int) -> str:
 
     # Fine dyadic table k / 1024 on [u_geo_top = 25/512, 2.421875], medium table k / 32 on [0, ceil(U_sp2) + 0.125]:
     du_fine = one_iv / mp.iv.mpf(1024)
-    sc_fine_f = 1024.0
     kf_min, kf_max = 48, 2480
     u_fine_lo_chk = mp.mpf("0.047")
     n_umid = 1204
     hu_mid = one_iv / mp.iv.mpf(512)
-    inv_hu_f = 512.0
     AB_fine = [phi_AB_mid_iv(mp.iv.mpf(k) * du_fine) for k in range(kf_min, kf_max + 1)]
 
     du_med = one_iv / mp.iv.mpf(32)
     km_min = 0
-    km_max = int(math.ceil(float(U_sp2.b) * 32.0)) + 4
+    km_max = ceil_hi(U_sp2 / du_med) + 4
     AB_med = [phi_AB_mid_iv(mp.iv.mpf(k) * du_med) for k in range(km_min, km_max + 1)]
 
     def phi_AB_fast_iv(u_iv: mp.iv.mpf):
         if u_iv.b <= mp.mpf("2.42") and u_iv.a >= u_fine_lo_chk:
-            du_s, sc_f, k0_g, k1_g, tab = du_fine, sc_fine_f, kf_min, kf_max, AB_fine
+            du_s, k0_g, k1_g, tab = du_fine, kf_min, kf_max, AB_fine
         else:
-            du_s, sc_f, k0_g, k1_g, tab = du_med, 32.0, km_min, km_max, AB_med
-        k_lo = max(k0_g, int(math.floor(float(u_iv.a) * sc_f - 1e-9)))
-        k_hi = min(k1_g, int(math.ceil(float(u_iv.b) * sc_f + 1e-9)))
-        while k_lo > k0_g and not ((mp.iv.mpf(k_lo) * du_s).b <= u_iv.a):
-            k_lo -= 1
-        while k_hi < k1_g and not ((mp.iv.mpf(k_hi) * du_s).a >= u_iv.b):
-            k_hi += 1
-        require((mp.iv.mpf(k_lo) * du_s).b <= u_iv.a and (mp.iv.mpf(k_hi) * du_s).a >= u_iv.b, f"d={d} table bracket {u_iv}")
+            du_s, k0_g, k1_g, tab = du_med, km_min, km_max, AB_med
+        k_lo, k_hi, rad = node_bracket(u_iv, du_s, k0_g, k1_g)
         a_min, a_max = mp.mpf("1e9"), mp.mpf("-1e9")
         b_min, b_max = mp.mpf("1e9"), mp.mpf("-1e9")
-        lip_A = min(l1_psi.b, u_iv.b)
-        lip_B = min(l1_psi.b, u_iv.b, lip_B_fn(mp.iv.mpf(u_iv.b)))
         for k in range(k_lo, k_hi + 1):
-            uk = mp.iv.mpf(k) * du_s
-            dist = max(abs(u_iv.a - uk.a), abs(u_iv.b - uk.b)) if k_lo == k_hi else (du_s / mp.iv.mpf(2)).b
-            radA = (mp.iv.mpf(dist) * mp.iv.mpf(lip_A)).b
-            radB = (mp.iv.mpf(dist) * mp.iv.mpf(lip_B)).b
             Ak, Bk = tab[k - k0_g]
-            if Ak.a - radA < a_min:
-                a_min = Ak.a - radA
-            if Ak.b + radA > a_max:
-                a_max = Ak.b + radA
-            if Bk.a - radB < b_min:
-                b_min = Bk.a - radB
-            if Bk.b + radB > b_max:
-                b_max = Bk.b + radB
+            if Ak.a - rad < a_min:
+                a_min = Ak.a - rad
+            if Ak.b + rad > a_max:
+                a_max = Ak.b + rad
+            if Bk.a - rad < b_min:
+                b_min = Bk.a - rad
+            if Bk.b + rad > b_max:
+                b_max = Bk.b + rad
         return mp.iv.mpf([a_min, a_max]), mp.iv.mpf([b_min, b_max])
 
+    require(U0.b <= (u_geo_top_iv + n_umid * hu_mid).a, "incomplete medium grid")
     H_mid_lo, H_mid_hi = [], []
     max_Lam_mid = mp.mpf(0)
     for k in range(n_umid):
@@ -2430,7 +2448,7 @@ def _worker_gate4a_small_even(d: int) -> str:
 
     # Certify max |phi_d(u)| directly across [U0, U_sp2 + 1/16] from AB_med, and via 3-point shift on [U_sp2, inf):
     U_sp2_pad = U_sp2 + one_iv / mp.iv.mpf(16)
-    n_q2 = int(math.ceil(float((U_sp2_pad - U0).b) * 128.0))
+    n_q2 = ceil_hi((U_sp2_pad - U0) * 128)
     hq2 = (U_sp2_pad - U0) / mp.iv.mpf(n_q2)
     max_R_sp2 = mp.mpf(0)
     for k in range(n_q2):
@@ -2549,12 +2567,9 @@ def _worker_gate4a_small_even(d: int) -> str:
                 if mpf_lt(hi_t, v_hi):
                     hi_t = v_hi
             j_hint = j_start
-        if mpf_lt(u_gtop_a_t, u_hi_t):
-            ua2_f = max(u_geo_top_f, to_float(u_lo_t))
-            ub2_f = min(2.40, to_float(u_hi_t))
-            i0 = max(0, min(n_umid - 1, int(math.floor((ua2_f - u_geo_top_f) * inv_hu_f - 1e-7)) - 1))
-            i1 = max(0, min(n_umid - 1, int(math.ceil((ub2_f - u_geo_top_f) * inv_hu_f + 1e-7)) + 1))
-            for ii in range(i0, min(n_umid, i1 + 1)):
+        if mpf_le(u_gtop_a_t, u_hi_t):
+            i0, i1 = medium_cells(u_lo_t, u_hi_t, n_umid)
+            for ii in range(i0, i1 + 1):
                 v_lo = H_mid_lo_t[ii]
                 v_hi = H_mid_hi_t[ii]
                 if mpf_lt(v_lo, lo_t):
@@ -2645,7 +2660,8 @@ def _worker_gate4a_small_even(d: int) -> str:
                 (mp.iv.exp(-(tz_lo * tz_lo) / mp.iv.mpf(2)) + Rz * mp.iv.exp(-mp.iv.mpf(kap_z) * om_M_hi2)) / (tz_lo * tz_lo)
             )
         require((M_lo * T_cut).a >= U0.b, f"d={d} mode-1 u_1 < U0 at T_cut")
-        kap_rem = min((gam_d * T_cut * T_cut).a, ((-mp.iv.log(rho_sp2)) / mp.iv.mpf(m2_rem_hi)).a)
+        # Smaller coordinates may remain in the medium band beyond T_cut.
+        kap_rem = min((gam_d * T_cut * T_cut).a, ((-mp.iv.log(rho_all)) / mp.iv.mpf(m2_rem_hi)).a)
         cf_rem = (mp.iv.mpf(2) / (pi_iv * T_cut)) * (
             mp.iv.exp(-(T_cut * T_cut) / mp.iv.mpf(2)) + rho_all * mp.iv.exp(-mp.iv.mpf(kap_rem) * om_M_hi2)
         )
@@ -2684,10 +2700,10 @@ def _worker_gate4b_slab(slab_degrees) -> str:
     def fast_exp_tup_ub(x_lo_tup):
         if mpf_le(t85_tup, x_lo_tup):
             return exp_neg85_tup
-        fx = to_float(x_lo_tup)
-        if fx <= 0.0:
+        if mpf_le(x_lo_tup, fzero):
+            require(x_lo_tup == fzero, "negative exponential-table argument")
             return EXP_TUP_HI[0]
-        ki = min(max_k_lut, max(0, int(fx * 128.0)))
+        ki = min(max_k_lut, to_int(mpf_shift(x_lo_tup, 7), round_floor))
         while ki > 0 and not mpf_le(K128_TUP_HI[ki], x_lo_tup):
             ki -= 1
         # exp(-delta) <= 1/(1+delta), delta = x - ki/128 >= 0.
@@ -2961,7 +2977,7 @@ def _worker_gate4b_slab(slab_degrees) -> str:
         cgub6_d = mp.iv.mpf("0.50") - gam_d
 
         du_b1 = mp.iv.mpf("0.04")
-        n_ub1 = int(math.ceil(float((U_b1_top - U_in).b) / 0.04))
+        n_ub1 = ceil_hi((U_b1_top - U_in) / mp.iv.mpf("0.04"))
         while (U_in + n_ub1 * du_b1).a < U_b1_top.b:
             n_ub1 += 1
         band_cells = []
@@ -3310,7 +3326,7 @@ def _worker_gate4b_slab(slab_degrees) -> str:
     def int_kpos_sl_range(t_start_iv: mp.iv.mpf, bins_arr, idx_min: int, t_cap_b: int) -> mp.iv.mpf:
         if t_cap_b <= idx_min:
             return mp.iv.mpf(0)
-        idx = int(math.ceil(float(t_start_iv.b) / 0.05))
+        idx = ceil_hi(20 * t_start_iv)
         idx = max(idx_min, min(t_cap_b, idx))
         while idx < t_cap_b and (mp.iv.mpf(idx) * mp.iv.mpf("0.05")).a < t_start_iv.b:
             idx += 1
@@ -3485,50 +3501,36 @@ def _worker_gate4b_slab(slab_degrees) -> str:
             m_lo_fd = float(M_lo.a)
             if M_lo.a >= mp.iv.mpf("0.60").b:
                 bins_cur, mc_cur_d = kpos_60, mp.iv.mpf("0.735")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.54").b:
                 bins_cur, mc_cur_d = kpos_54, mp.iv.mpf("0.605")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.48").b:
                 bins_cur, mc_cur_d = kpos_48, mp.iv.mpf("0.545")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.455").b:
                 bins_cur, mc_cur_d = kpos_455, mp.iv.mpf("0.485")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.425").b:
                 bins_cur, mc_cur_d = kpos_425, mp.iv.mpf("0.460")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.39").b:
                 bins_cur, mc_cur_d = kpos_39, mp.iv.mpf("0.430")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.36").b:
                 bins_cur, mc_cur_d = kpos_36, mp.iv.mpf("0.395")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.325").b:
                 bins_cur, mc_cur_d = kpos_325, mp.iv.mpf("0.365")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.29").b:
                 bins_cur, mc_cur_d = kpos_29, mp.iv.mpf("0.330")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.26").b:
                 bins_cur, mc_cur_d = kpos_26, mp.iv.mpf("0.295")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.21").b:
                 bins_cur, mc_cur_d = kpos_21, mp.iv.mpf("0.265")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.16").b:
                 bins_cur, mc_cur_d = kpos_16, mp.iv.mpf("0.215")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.09").b:
                 bins_cur, mc_cur_d = kpos_09, mp.iv.mpf("0.165")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             elif M_lo.a >= mp.iv.mpf("0.05").b:
                 bins_cur, mc_cur_d = kpos_05, mp.iv.mpf("0.095")
-                t_cap_b = min(112, int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             else:
                 bins_cur, mc_cur_d = kpos_bins_base, mp.iv.mpf("1.0")
-                t_cap_b = min(len(kpos_bins_base), int(math.floor(float((U_fix_d / M_hi).a) / 0.05)))
             require(M_hi <= mc_cur_d, f"Gate 4B d={d} M_hi={M_hi} exceeds bin ceiling {mc_cur_d}")
+            t_cap_b = min(len(bins_cur), floor_lo(20 * U_fix_d / M_hi))
             n_bbase = len(kpos_bins_base)
             while t_cap_b > 0 and (t_cap_b * mp.iv.mpf("0.05")).b > (U_fix_d / M_hi).a:
                 t_cap_b -= 1
@@ -3586,7 +3588,7 @@ def _worker_gate4b_slab(slab_degrees) -> str:
                             continue
                         if c_cut.a >= c_C6_min_d.b:
                             t_st_r = mp.iv.mpf("0.012") / c_cut
-                            idx_rd = max(3, min(113, int(math.ceil(float(t_st_r.b) / 0.05))))
+                            idx_rd = max(3, min(113, ceil_hi(20 * t_st_r)))
                             while idx_rd < 113 and (mp.iv.mpf(idx_rd) * mp.iv.mpf("0.05")).a < t_st_r.b:
                                 idx_rd += 1
                             b_rem_int = suf_base_d[min(n_bbase + 1, idx_rd)]
