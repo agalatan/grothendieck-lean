@@ -50,10 +50,12 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_radial_variance
 #print axioms Chaos.Core.WienerChaos.l1_lt_sqrt17_div_five
 #print axioms Chaos.Core.WienerChaos.modePair_eq
+#print axioms Chaos.Core.WienerChaos.tendsto_phaseRegularized
 #print axioms Chaos.Core.WienerChaos.square_mode_moments
 #print axioms Chaos.Core.WienerChaos.pair_l1_le_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_harmonic
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_radial
+#print axioms Chaos.Core.WienerChaos.phaseBoundary_eq
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound_of_variance
 #print axioms Chaos.Core.gaussE_energy_le
@@ -120,6 +122,19 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Third.abs_bdryStep2_le
 #print axioms Chaos.Third.hasDerivAt_multM_psi
 #print axioms Chaos.Third.hasDerivAt_multQ_chi
+
+-- Regularized entropy and finite weighted cancellation in arbitrary order.
+#print axioms Chaos.Core.EntropyKernel.hasDerivAt_kernel_y
+#print axioms Chaos.Core.EntropyKernel.hasDerivAt_kernel_e
+#print axioms Chaos.Core.EntropyKernel.hasDerivAt_dy
+#print axioms Chaos.Core.EntropyKernel.coordinate_derivatives
+#print axioms Chaos.Core.EntropyKernel.euler
+#print axioms Chaos.Core.EntropyKernel.denom_ne_zero
+#print axioms Chaos.Core.EntropyKernel.norm_mul_kernel_le
+#print axioms Chaos.Core.EntropyKernel.boundary_re
+#print axioms Chaos.Core.EntropyKernel.mass_nonneg
+#print axioms Chaos.Core.EntropyKernel.mass_pos
+#print axioms Chaos.Core.EntropyKernel.scale_cancellation
 
 -- Polynomial Stein identities, the signed deficit and the quadratic comparison.
 #print axioms Chaos.Core.WienerChaos.abs_moment_deficit

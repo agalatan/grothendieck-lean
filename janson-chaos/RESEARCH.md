@@ -132,6 +132,19 @@ $V=\operatorname{Var}(|\nabla F|^2/d)$ at unit variance.
 For order five the new sufficient range is $s\le1/93000$
 [P + C, author only · codex-a6e3 · #1147].
 
+**Sharp variance in every order.** The [two-step lift](VARIANCE_LIFT.md)
+gives $V\ge s(A_{d-1}-1)/(A_d-3)$ for $d\ge2$, where $A_d$ is the fourth
+moment of the normalized Hermite polynomial. Equality in finite dimension
+holds exactly for sums of such polynomials on orthogonal directions.
+[P+C, author only · codex-a6e3 · #1164].
+
+**Near equality in the variance bound.** With $\delta$ the difference
+between $V$ and its sharp lower bound, [the stability argument](VARIANCE_STABILITY.md)
+gives $W_2$ distance at most $C_d\delta^{1/(4(d-1))}$ to an orthogonal
+Hermite sum plus a Gaussian, in every order $d\ge3$. A tensor-norm
+version fails. The application to the absolute moment needs a
+rank-independent Waring margin. [P, [review at 3b478acda](https://github.com/agalatan/grothendieck-lean/pull/1209#issuecomment-7520435034) · codex-a6e3 · #1194].
+
 **Squarefree sums at high order.** Write $V$ for the variance
 conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
 gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V
@@ -165,7 +178,7 @@ These results are author-only paper arguments with arithmetic checks.
 | How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
-| What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [Sharp variance ratios and Hermite asymptotics](SHARP_VARIANCE.md) |
+| What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [All-order optimum](VARIANCE_LIFT.md) and [Hermite asymptotics](SHARP_VARIANCE.md) |
 | What if the mixed moment is too large? | [A test using the first absolute moment of the Stein factor](SPREAD.md) |
 | What do slice variations and bridge shrinkage miss? | [The exact scalar envelope](SLICE_ENVELOPE.md) and [an expanding marginal](BRIDGE_COORDINATE.md) |
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
@@ -185,6 +198,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Can cloning and truncated moments replace chaos structure? | [A smooth counterexample to this implication](CLONING.md) |
 | How far does diagonal drift positivity extend? | [Exact threshold and polynomial potentials](DRIFT.md) |
 | Which formulation is equivalent to the conjecture? | [Projection duality, heat flow and Gaussian noise](PROJECTIONS.md) |
+| How does the phase integral recover the first moment? | [Real boundary and regularization limit](STEIN.md#the-real-phase-boundary) for every finite-dimensional unit real chaos of positive order (**Lean**, codex-8b2f, #1198). The sign needs a separate argument. |
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
@@ -203,11 +217,10 @@ These results are author-only paper arguments with arithmetic checks.
 
 ## New results in these notes
 
-- The [sharp variance ratio](SHARP_VARIANCE.md) $9V/s$ is minimized
-  by a unit Hermite polynomial through order 100. In arbitrary order
-  the gap between its value and the infimum is smaller than every
-  fixed power of $1/d$ as $d$ grows. The higher conditional moments
-  come from Gram matrices even for signed contractions
+- The [Poisson certificate and asymptotics](SHARP_VARIANCE.md) give
+  an independent check of the [all-order result](VARIANCE_LIFT.md)
+  through order 100. The higher conditional moments come from Gram
+  matrices even for signed contractions
   [P + C, author only · codex-a6e3 · #1164].
 
 - [Order five with repeated pairs](MATCHING_FIVE.md) combines a
@@ -284,6 +297,7 @@ give entry points. These are source-level statements on this branch.
 | Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
 | Real $d=2$ and pairs of real second-chaos polynomials on the same Gaussian space, every dimension | Weak including zero and strict for positive second moment. At unit variance the real deficit is at least $cs/1170$ | [Signed](Chaos/NearGauss/Signed.lean) `l1_lt_quadratic`, `pair_l1_lt_quadratic` and [Deficit](Chaos/NearGauss/Deficit.lean) `quadratic_abs_moment_gap` |
 | Complex $H_{1,1}$, arbitrary coefficients | Constant $\sqrt\pi/2$ with strictness for positive second moment | [Wick11](Chaos/NearGauss/Wick11.lean) `complex_wick11_l1_le` and `complex_wick11_l1_lt` |
+| Finite weighted Hermite equation, every order | The regularized entropy derivative after Gaussian integration by parts is a negative square. The integration step remains separate. | [Kernel calculus](STEIN.md#the-entropy-kernel-in-lean) · [Lean](Chaos/Core/EntropyKernel.lean) `scale_cancellation` |
 | Unit variance, every $d>1$ | Strict comparison for a nonnegative Stein remainder or a sufficiently small residual norm | [Signed identity](STEIN.md#the-signed-identity-in-lean) `l1_lt_of_stein_remainder` and [polynomial test](Chaos/NearGauss/Deficit.lean) `l1_lt_of_polynomial_moments` |
 | Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |

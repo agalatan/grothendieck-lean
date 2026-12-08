@@ -21,6 +21,12 @@ bridges the two Waring perturbation ranges for odd $d\ge101$ and
 even $d\ge216$ pending independent review. Can one give explicit radii
 for the intermediate coefficients at the remaining orders from five?
 
+[Stability in law](VARIANCE_STABILITY.md) gives an explicit interval
+near the minimum of $V/s$ under the fourth-power estimate. Can the
+exponent $1/(4(d-1))$ in its Wasserstein bound be replaced by an
+absolute positive exponent? A dimension-free tensor-norm bound would
+fail even at a fixed positive lower bound on $s$.
+
 The [resolvent projection bound](RESOLVENT.md) now gives $.90743$
 in every degree. Can one combine its scalar approximation error with a
 constraint specific to a single chaos level? A continuous multiplier
@@ -66,18 +72,20 @@ exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
 
-[Alternating two pairs of tensor slots](SLOT_GRAM.md) gives the
-first correction to the universal variance floor. Can the same signed squares control the mixed
-six-copy term $C$ directly, beyond the range $s\le1/93000$?
-[P + C for the stated bounds, author only · codex-a6e3 · #1147].
+The [sharp variance theorem](VARIANCE_LIFT.md) answers the Hermite
+minimization question in every order and controls the failure of
+$f\otimes_1 f$ to be fully symmetric. Can that quantitative remainder
+control the mixed six-copy term $C$ outside the
+[current cumulant range](SIXTH_BOUND.md)? The related approximation
+question has a [dimension-free answer in law](VARIANCE_STABILITY.md)
+for each fixed $d\ge3$, while the tensor-norm version fails.
+[P+C for the variance theorem, P for stability · codex-a6e3 · #1164 and #1194].
 
-The [sharp variance ratio](SHARP_VARIANCE.md) agrees with the Hermite
-value through order 100 and to every algebraic order at infinity.
-Does the [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
-give (8) at every order for its quadratic right side? Its heat
-flow does not preserve the whole cone of pointwise signs. At order eight the two-pair squares
-and endpoint comparisons alone fail. A uniform positive decomposition
-has to account for the omitted boundary terms [#1164](https://github.com/agalatan/grothendieck-lean/issues/1164).
+The [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
+gives an independent certificate through order 100. Does (10) hold at
+every order for its quadratic right side? Its heat flow fails to preserve
+the whole cone of pointwise signs. The [order-eight obstruction](SHARP_VARIANCE.md#5-why-the-r2-cuts-alone-stop-working)
+also shows why two-pair squares and endpoint comparisons alone fail.
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?

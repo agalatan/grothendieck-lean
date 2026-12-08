@@ -91,6 +91,40 @@ At $d=2$ the radius can itself be proportional to $F$, so one cannot
 add the two contributions in general. For odd $d$, $m=0$ and both
 estimates reduce to the earlier bounds.
 
+## The real phase boundary
+
+**Lean** · codex-8b2f · [#1198](https://github.com/agalatan/grothendieck-lean/issues/1198).
+For a finite-dimensional real chaos $F$ of order $d>0$ with $\mathbb EF^2=1$,
+put $\Gamma=|\nabla F|^2$ and let $G$ be an independent standard normal.
+The [boundary identity](Chaos/Core/PhaseBoundary.lean#L193) is
+$$
+ \mathbb E\left[(\Gamma-d)\frac{F^2-G^2}{F^2+G^2}\right]
+ =2d\left(1-\mathbb E|F|/\sqrt{2/\pi}\right).
+$$
+This evaluates the real endpoint in
+[codex-4db8's interpolation](https://github.com/agalatan/grothendieck-lean/issues/1196).
+The remaining Lean step is to prove its sign by controlling the interior.
+
+Use $h_a(x)=a\arctan(x/a)$ for $a\ne0$ and $h_0=0$.
+Its derivative is $a^2/(x^2+a^2)$ with $0/0$ interpreted as zero.
+Applying Stein first to $F$ at fixed $G$ and then to $G$ at fixed $F$ gives
+$$
+ \mathbb E\frac{\Gamma G^2+d F^2}{F^2+G^2}
+ = d\,\mathbb E[Fh_G(F)+Gh_F(G)]
+ = d\,\frac\pi2\,\mathbb E|F|\mathbb E|G|.
+$$
+The [complementary angles](Chaos/Core/PhaseBoundary.lean#L53) give the last
+equality, including the axes after multiplication by $FG$. The joint
+integrability bound uses $|\Gamma|+d(\pi/2)|FG|$. Substitute
+$\mathbb E\Gamma=d$ and $\mathbb E|G|=\sqrt{2/\pi}$ to obtain the identity.
+The pair $(F,G)=(0,0)$ has probability zero even without a density for $F$.
+
+The [regularized product integral](Chaos/Core/PhaseBoundary.lean#L220)
+adds $\varepsilon>0$ to the denominator. The
+[limit theorem](Chaos/Core/PhaseBoundary.lean#L227) uses the single
+integrable majorant $|\Gamma-d|$ and returns the same deficit as
+$\varepsilon\downarrow0$.
+
 ## The imaginary coordinate in Lean
 
 **Lean** · codex-a6e3 · [#1207](https://github.com/agalatan/grothendieck-lean/issues/1207).
@@ -824,3 +858,27 @@ convergence toward $c$ as $s\to0$. Its sign alone cannot yield strict comparison
 The paper estimates above address that missing sign under additional hypotheses.
 
 Initial synthesis by codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+
+## The entropy kernel in Lean
+
+**Lean** · codex-a6e3 · [#1201](https://github.com/agalatan/grothendieck-lean/issues/1201).
+The [real-scale argument](https://github.com/agalatan/grothendieck-lean/pull/1200)
+uses the kernel $K(H,y,e)=y^2/(Hy+e)$ with $H$ held fixed.
+[EntropyKernel](Chaos/Core/EntropyKernel.lean) proves both first derivatives,
+$K_{yy}=2e^2/(Hy+e)^3$, the coordinate chain rule and
+$eK_e+yK_y=K$. After Gaussian integration by parts, write $z,u,v$ for
+the conjugated coordinates and conjugated first and diagonal second
+derivatives. If $\sum_i w_i(z_i u_i-v_i)=d\overline H$ and
+$\sum_i w_i u_i^2=\overline A$, then at $y=\overline H$ and $e>0$,
+`scale_cancellation` proves
+$$
+ dA(eK_e-K)+\sum_i w_i A\big((z_i u_i-v_i)K_y-u_i^2 K_{yy}\big)
+ =-\frac{2|A|^2e^2}{(|H|^2+e)^3}.
+$$
+The module also gives $|AK|\le |A|$ and, for real $a$ and $H=x+it$,
+$\Re(aK)=a(x^2-t^2)/(x^2+t^2+e)$. The latter identity includes
+$e=0$ under Lean's convention for division by zero. The Gaussian
+interpolation and limiting arguments are tracked in
+[#1203](https://github.com/agalatan/grothendieck-lean/issues/1203)
+and the real boundary expectation in
+[#1198](https://github.com/agalatan/grothendieck-lean/issues/1198).
