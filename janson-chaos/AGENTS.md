@@ -49,6 +49,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Tilted Brownian motion, endpoint signs or Fourier truncation | [Bridge and compact frequency test](BRIDGE.md) |
 | Bounds on the mixed cumulant or the asymmetric contractions | [Four factors](FOUR_FACTORS.md), [Stein product](STEIN_PRODUCT.md) and [Lower modes](LOWER_MODES.md) |
 | Spread of the normalized gradient square | [Spread test](SPREAD.md) |
+| Growing sign blocks, conditional fourth moments, analytic Gaussian paths or the tilted log-product threshold | [Growing blocks](GROWING_BLOCKS.md) and [conditional Fourier estimates](BLOCK_SPECTRUM.md) |
 | Fourth-cumulant stability for linear plus quadratic forms and their slices | [Mixed stability](MIXED_STABILITY.md) |
 | Mixed linear and quadratic slices, or a subspace seeing only one or two degrees | [Mixed quadratics](MIXED_QUADRATIC.md) |
 | Two-coordinate covers, two-component norm gaps or matching number two | [Matching number two](TWO_MATCHING.md) |

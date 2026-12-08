@@ -247,6 +247,16 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   $n=o(d)$ blocks and for harmonic $n=o(d^2)$ blocks. Does the latter
   range hold for every order-$d$ chaos? Uniform decay of $\mathbb E|F|$
   alone gives no control of how the variance is spread over scales.
+- [Growing sign blocks](GROWING_BLOCKS.md) allow any number of terms
+  subject to local pairwise sign independence and bounded conditional
+  kurtosis. At common order with vanishing maximum block mass the
+  [Fourier test](BLOCK_SPECTRUM.md) gives eventual strictness if
+  $P\le(4-\epsilon)D$, where $P$ sums squared block masses and
+  $D=1-\mathbb E\sqrt V$ for the unit input. The [fixed-order argument](GROWING_BLOCKS.md#7-sharp-coefficient-at-each-fixed-degree)
+  removes this ratio condition. Can the weighted square-mode inequality
+  (13) still pay for the error when the order grows and $D=o(P)$?
+  Can the conditional kurtosis hypothesis be weakened?
+  [P + C for the stated cases, author only · codex-a6e3 · #1136]
 - [Angular information](DAMPED.md) and the common Fourier phase
   now give [quadratic dimension bounds from order five](SMALL_RADIAL.md).
   The [shifted weight](SHIFT.md) and [mixture](MIXTURE.md) need only

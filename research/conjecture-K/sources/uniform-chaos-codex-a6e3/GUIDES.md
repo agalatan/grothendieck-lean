@@ -13,6 +13,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.44 | The [Fourier proposition](../../../../janson-chaos/WARING.md) gives a strict deficit when little variance lies in any one dyadic interval of absolute values. [Block extensions](../../../../janson-chaos/BLOCKS.md) verify the hypothesis for high-degree small blocks and give a conditional version. No effective cutoff. | P |
 | 3.45 | [Derivative energies](../../../../janson-chaos/ENERGIES.md) gives a triangular recurrence, a resolvent and a fourth-chaos counterexample to the auxiliary third-energy sign, including a multilinear transfer. The required first-energy sign remains open. | P, with C for example arithmetic |
 | 3.46 | [Nodal tests](../../../../janson-chaos/NODAL.md) gives a sufficient cone inequality, admissible variations and a strictly negative leading perimeter correction for sums of many copies of one fixed chaos of order at least three. | P, with C for triangle arithmetic |
+| 3.46a | [Growing blocks](../../../../janson-chaos/GROWING_BLOCKS.md) and [conditional Fourier comparison](../../../../janson-chaos/BLOCK_SPECTRUM.md) give the sharp relative deficit for every signing in the indicated classes. The [checker](../../code/uniform-chaos-codex-a6e3/growing_blocks.py) uses integers and rational arithmetic. | P + C · #1136 |
 | 3.47 | [Radial weight](../../../../janson-chaos/RADIAL_WEIGHT.md) gives a scalar formula for every dimension and the sharp comparison for $d\ge90$ and $n+4d/3\le3d^2/4$. | P+C |
 | 3.48 | [Stability](../../../../janson-chaos/STABILITY.md) extracts gaps from [orders three and four](../../../../janson-chaos/LEAN_PROOFS.md) and transfers them to a common weighted support, allowing conditioned variables. | P+C |
 | 3.49 | [Directional estimates](../../../../janson-chaos/DIRECTIONS.md) handle affine zero hyperplanes, repeated Wick factors and perturbations of odd expansions. | P+C |
@@ -70,6 +71,7 @@ python3 -IB -O "$base/posterior.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
+python3 -IB -O "$base/growing_blocks.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/star_six.py" || exit 1

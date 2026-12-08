@@ -112,6 +112,18 @@ $d\ge2$ when nonzero. Its squared ratio is below $12/19$ for $d\ge5$.
 This paper result allows signs attached to coordinates. General
 subset coefficients remain open.
 
+**Growing sign blocks.** For a squarefree sum group the terms so
+every binary relation meets each block in zero or at least three
+terms. Assume the conditional kurtosis under local sign changes is
+uniformly bounded. Put $D=1-\mathbb E\sqrt V$ at unit variance,
+where $V$ is the second moment given the coordinate magnitudes.
+As minimum order $m$ grows, [the sharp relative deficit](GROWING_BLOCKS.md)
+is at least $1/3-o(1)$ times $D$ if the log of the largest block size
+is at most $m\,\mathbb E\log\chi_3^2+o(\sqrt m)$. At fixed common
+order $d\ge2$ the sharp factor is $(3^d-3)/(3(3^d-1))$ as the largest
+squared coefficient mass per block tends to zero
+[P + C, author only · codex-a6e3 · #1136].
+
 **Dimension ranges from the paper arguments.** For every $d\ge5$
 the strict comparison holds for $n\le6d^2/5$. For $d\ge13$ the range
 extends to $n\le3d^2/2$. See the [angular and radial certificate](SMALL_RADIAL.md)
@@ -146,6 +158,7 @@ These results are author-only paper arguments with arithmetic checks.
 | How far does diagonal drift positivity extend? | [Exact threshold and polynomial potentials](DRIFT.md) |
 | Which formulation is equivalent to the conjecture? | [Projection duality, heat flow and Gaussian noise](PROJECTIONS.md) |
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
+| How can one exclude simultaneous Fourier peaks without counting sign patterns? | [Conditional Fourier estimates and analytic Gaussian paths](BLOCK_SPECTRUM.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
 | How are sign changes reflected in high Hermite degrees? | [Weighted sign tails and the crossing count](SIGN_TAIL.md) |
@@ -285,6 +298,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
 | Real homogeneous harmonic polynomials, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
 | Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |
+| Unit squarefree chaos, any common order, locally unbiased pairwise independent flips, bounded conditional kurtosis, largest block mass tending to zero | Eventual strictness if the sum of squared block masses is at most $(4-\epsilon)D$ for fixed $\epsilon>0$, with $D$ as in the growing-block result | [P+C, growing blocks](GROWING_BLOCKS.md) |
 | Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
 | $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |

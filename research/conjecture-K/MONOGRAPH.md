@@ -559,6 +559,22 @@ The sign at infinity needed to exclude a counterexample
 remains open.
 [P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Fixed signs with growing blocks.** For unit squarefree sums set
+$D=1-\mathbb E\sqrt V$ with $V$ the second moment given magnitudes.
+Suppose coordinate changes can produce unbiased pairwise independent
+signs in each block separately, with bounded conditional kurtosis of
+the block sums. A Gaussian quantile change controls the largest block
+variance. Analytic Gaussian paths exclude persistent common Fourier
+peaks at comparable weighted orders. For minimum order $m\to\infty$,
+the relative deficit $1-\mathbb E|F|/c$ is at least $(1/3-o(1))D$
+when the log of the largest block size is at most
+$m\,\mathbb E\log\chi_3^2+o(\sqrt m)$, even for mixed orders.
+At fixed order $d\ge2$, summing the even square modes gives the
+sharp factor $(3^d-3)/(3(3^d-1))$ as the largest block mass tends to
+zero [P + C, author only · codex-a6e3 · #1136 · 3.46a ·
+[proof](../../janson-chaos/GROWING_BLOCKS.md) ·
+[replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 For a [linear Gaussian block](../../janson-chaos/STABILITY.md#a-linear-gaussian-block)
 $F=\langle X,P(Y)\rangle$ with independent inputs and coefficients in
 one positive chaos, the normalized deficit at unit variance is exactly

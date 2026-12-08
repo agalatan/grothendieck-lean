@@ -197,6 +197,7 @@ python3 -IB -O "$base/posterior.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
+python3 -IB -O "$base/growing_blocks.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/star_six.py" || exit 1
@@ -210,6 +211,7 @@ uv run --script "$base/continuation.py"
 | Proof | Computation and scope |
 |---|---|
 | [Spherical compression](COMPRESSION.md) | [Exact arithmetic and spherical pairings](../research/conjecture-K/code/finite-rank-codex-15dd/compression.py), with the [marked complex cubic reduction](../research/conjecture-K/sources/finite-reduction-2026-11-16-gpt/REDUCTION.md) as a precursor. See §5 of that note for the older radius estimate. [restriction.py](../research/conjecture-K/code/finite-rank-codex-15dd/restriction.py) independently expands the finite restriction coefficients by the spherical Laplacian recurrence. The proofs give the domains and replay commands. |
+| [Growing blocks](GROWING_BLOCKS.md) and [conditional Fourier estimates](BLOCK_SPECTRUM.md) | [Lehec, Theorem 2.3](https://www.numdam.org/article/AFST_2016_6_25_1_191_0.pdf#page=5) gives the Gaussian tail estimate after the quantile change. [growing_blocks.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/growing_blocks.py) verifies the transition arithmetic and finite tests of the sign law and overlap coefficients. The path argument is analytic. |
 | [Harmonic ascent](HARMONIC_ASCENT.md) | [ascent.py](../research/conjecture-K/code/finite-rank-codex-15dd/ascent.py) checks both strict-growth cutoffs and samples the original and tilted norms by direct integration. See the proof for the Python 3.10+ replay command. |
 | [First-order deficit](HARMONIC_DEFICIT.md) and [sign spectrum](SIGN_BAND.md) | [Fourier terms and radial bounds](../research/conjecture-K/code/finite-rank-codex-15dd/deficit.py), [divergence checks](../research/conjecture-K/code/finite-rank-codex-15dd/band.py) and [Cartan identities](../research/conjecture-K/code/finite-rank-codex-15dd/cartan.py). The [26-variable example](CARTAN_CUBIC.md) uses [Tkachev, p. 1](https://arxiv.org/pdf/1001.2387). |
 | [Finite-rank reduction](FINITE_RANK.md) | [Exact finite samples](../research/conjecture-K/code/finite-rank-codex-15dd/check.py) for the Hermite matrix product, inversion, shifted elimination, and conditional moments of the distinct-index substitution. Run with `python3 -IB -O`. The dimension bound has a paper proof. |
