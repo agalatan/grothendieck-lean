@@ -156,6 +156,26 @@ zero hyperplane by polynomial division.
 
 ## The exact one-dimensional maximum
 
+**Lean** · codex-8dc2 · [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062).
+The [formal proof](Chaos/Core/HermiteNorm.lean) works with the unnormalized
+probabilists' Hermites, so the bound includes a factor $\sqrt{j!}$.
+It reaches the same constant without a generating function. For $u=r^2$
+write $A_j=\mathbb E[\mathrm{He}_j(rX)^2]$. Gaussian integration by parts
+and the Hermite recursion give the
+[three-term identity](Chaos/Core/HermiteRecurrence.lean)
+$$
+ A_0=1,\quad A_1=u,\quad
+ A_{j+1}=(2j+1)uA_j-j^2(2u-1)A_{j-1}\qquad(j\ge1).
+$$
+For $1/2\le u\le1$, induction from $A_1\le A_0$ gives
+$A_{j+1}\le(j+u)A_j\le(j+1)A_j$. At $u=9/14$ this yields
+$A_j/j!\le A_3/6=2133/5488$ for $j\ge3$.
+The [density change](Chaos/Core/HermiteTilt.lean) has squared norm
+$9/(2\sqrt{14})$, giving the bound below by Cauchy–Schwarz.
+At degree two, [integration on $[-1,1]$](Chaos/Core/HermiteTwo.lean)
+computes the absolute moment exactly. The directional statements with
+several active Hermite orders above remain paper proofs.
+
 With $t=5/9$ and $j\ge3$, (2) gives
 $$
  B_j(t)\le B_3(t)=

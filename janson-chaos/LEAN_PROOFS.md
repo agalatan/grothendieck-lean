@@ -470,7 +470,8 @@ Use the [source inventory](SOURCES.md) for the edition of *Branch • k23*.
 - The minimum claimed for quadratics on page 138 cannot be correct.
   Independent $X,Y$ give $\mathbb E|XY|=2/\pi<2/\sqrt{\pi e}$ at unit
   variance. The latter is the [one-dimensional maximum over orders at
-  least two](DIRECTIONS.md).
+  least two](DIRECTIONS.md#the-exact-one-dimensional-maximum), now proved in
+  [Lean](Chaos/Core/HermiteNorm.lean) by a recurrence for rescaled square norms.
 - Unit second moments ensure tightness even with varying order. What
   can fail is uniform integrability of the squares. Products of $d$
   independent standard normals have second moment one but absolute

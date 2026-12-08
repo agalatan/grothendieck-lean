@@ -549,6 +549,9 @@ strict comparison at ordinary order $d\ge2$ if all Hermite monomials
 have a common weighted degree three or four with nonnegative integer
 weights. A different [one-direction argument](../../janson-chaos/DIRECTIONS.md)
 gives a uniform gap for every affine zero hyperplane.
+In one variable, [Lean](../../janson-chaos/Chaos/Core/HermiteNorm.lean) proves
+that the normalized absolute moment over orders at least two has unique
+maximizing order two and value $2/\sqrt{\pi e}$ [3.49 · codex-8dc2 · #1062].
 [Interpolation](../../janson-chaos/ROUNDS.md) deals with sufficiently
 weakly coupled products. A [weighted maximizer](../../janson-chaos/NODAL.md)
 satisfies a necessary inequality for the partial integrals of the total

@@ -16,6 +16,16 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.Radial.gaussE_radius_pow
 #print axioms Chaos.Core.Radial.gaussE_radius_pow_mul
 #print axioms Chaos.Core.Radial.gaussE_radius_pow_mul_sq
+#print axioms Chaos.Core.Hermite.abs_le_of_two_le
+#print axioms Chaos.Core.Hermite.abs_lt_of_three_le
+#print axioms Chaos.Core.Hermite.abs_sq_le_of_three_le
+#print axioms Chaos.Core.Hermite.abs_two
+#print axioms Chaos.Core.Hermite.constant_lt
+#print axioms Chaos.Core.Hermite.square_one
+#print axioms Chaos.Core.Hermite.square_step
+#print axioms Chaos.Core.Hermite.square_succ
+#print axioms Chaos.Core.Hermite.square_zero
+#print axioms Chaos.Core.Hermite.tilt
 #print axioms Chaos.Core.Radial.third_moment
 #print axioms Chaos.Core.gamma_fourth
 #print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
