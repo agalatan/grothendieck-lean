@@ -12,7 +12,9 @@ The [exact replay](../research/conjecture-K/code/uniform-chaos-codex-a6e3/slot_g
 
 In every order $d\ge2$ the [variance bound](#2-a-variance-bound-in-every-order)
 improves $9V/s\ge1$ to $9V/s>1+1/d-3/(4d^2)$ for positive fourth
-cumulant $s$. In order five we get sharp constants for three mode
+cumulant $s$. The [sharp variance estimate](SHARP_VARIANCE.md) identifies the optimum
+through order 40 and determines its asymptotic expansion to all orders.
+In order five we get sharp constants for three mode
 statistics and a larger range for the signed Stein sum.
 
 Let $F=I_5(f)/\sqrt{120}$, with a real symmetric tensor of squared
@@ -102,7 +104,7 @@ $W(d-m,m,0)\ge W(d-m,m-j,j)$.
 For $d\ge2$ write $s=\mathbb EF^4-3$, $T=|\nabla F|^2/d-1$,
 $V=\mathbb ET^2$ and $X^2=a_d-2$. Then for $s>0$,
 $$
- \boxed{\quad \frac{9V}{s}>1+\frac1d-\frac3{4d^2}.\quad}             \tag{3a}
+ \boxed{\quad \frac{9V}{s}>1+\frac1d-\frac3{4d^2}.\quad}             \tag{V}
 $$
 The coefficient of $1/d$ cannot be increased uniformly as $d$ grows.
 For the unit Hermite polynomial $\operatorname{He}_d(Z)/\sqrt{d!}$,
@@ -143,7 +145,7 @@ $$
  4d^2\xi^2-(4d^2-2d)\xi-6d-3\ge0.
 $$
 This polynomial is increasing for $\xi\ge1$ and has value
-$-15/(2d)+9/(4d^2)<0$ at the right side of (3a).
+$-15/(2d)+9/(4d^2)<0$ at the right side of (V).
 
 For the one-dimensional example all $W$ equal one, so (3) is an
 equality at $r=2$. In the row $i=0$, removing the two endpoints
@@ -156,7 +158,7 @@ order-$d$ chaoses with $s>0$ at $1+1/d+O(d^{-2})$.
 The inequality, written after multiplication by $s$, passes to
 [weighted limits](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
 by joint moment convergence. At $s>0$ the polynomial inequality
-still gives the strict comparison (3a). For $s=0$ both sides of
+still gives the strict comparison (V). For $s=0$ both sides of
 the corresponding non-strict homogeneous estimate vanish.
 
 ## 3. The fifth-order cone
@@ -219,7 +221,8 @@ enumeration suffices for the stated linear programs.
 ## 4. Keep the shared parameter in the four-factor estimate
 
 Assume $s>0$. Put $q=V/s$, $X\ge0$ as above, and
-$Y^2=2s/3-X^2$. The [four costs in §5](FOUR_FACTORS.md#an-exact-budget-for-the-four-sums)
+$Y^2=2s/3-X^2$, nonnegative by the
+[square-mode bound](STEIN_PRODUCT.md#1-the-target-moment). The [four costs in §5](FOUR_FACTORS.md#an-exact-budget-for-the-four-sums)
 bound $C=\mathbb E[F^2T^2]-V$ in odd order five by
 $$
  |C|\le K(665Y^3+550XY^2+313X^2Y+110X^3)/1000,\qquad K=4096/25.
@@ -256,8 +259,9 @@ For $t=23/20$, both $P(t+w)$ and $(1+w)^{10}P(t/(1+w))$ have
 strictly positive coefficients by the exact replay. These cover
 $z\ge t$ and $0<z\le t$. Continuity gives the endpoint $z=0$
 and the original comparison at $Y=0$ by letting $z\to\infty$.
-Consequently $c\Delta\ge ceV/3\ge ce s/27>10^{-5}s$ as in
-FOUR_FACTORS, using $c>.797$ from $\pi<22/7$. This proves (1). The $s=0$ case for weighted limits
+Consequently $c\Delta\ge ceV/3\ge ce(319/6975)s>0.00001296s$
+for $s>0$ by (4), using $c>.797$ from $\pi<22/7$.
+This proves (1). The $s=0$ case for weighted limits
 is linear, as explained in [STABILITY](STABILITY.md).
 
 ## 5. Exact arithmetic replay

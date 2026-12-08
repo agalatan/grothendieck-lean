@@ -219,6 +219,7 @@ do
   python3 -IB -O "$base/$f.py" || exit 1
 done
 python3 -IB -O "$base/posterior.py" || exit 1
+python3 -IB -O "$base/sharp_variance.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
@@ -262,6 +263,7 @@ uv run --script "$base/continuation.py"
 | [Stability](STABILITY.md), [Directions](DIRECTIONS.md) and [Rounds 6–9](ROUNDS.md) | [transfer.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) checks the scalar bounds and compares leaf names with witness uses. It does not prove validity or coverage. |
 | [Round 11 and extensions](GRAM.md) | [round11.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py) checks kernel algebra, the [two ranges](SPECTRAL.md), the [five-factor contradiction](CROSSING.md), [subspace constants](KYFAN.md) and [trigamma arithmetic](MELLIN.md). It does not check the analytic or compactness arguments. |
 | [Diagonal estimates](DRIFT.md) | [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) bounds the tail of the exact drift series, brackets its zero and certifies the scalar inequalities for the replacement potentials. |
+| [Sharp variance](SHARP_VARIANCE.md) | [Exact signed-row verifier](../research/conjecture-K/code/uniform-chaos-codex-a6e3/sharp_variance.py) checks every coefficient in orders 2–40 and the obstruction at order eight. The uniform moment argument is analytic. |
 | [Gaussian mixture](MIXTURE.md) | [mixture.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/mixture.py) verifies the squared multiplier minorant, finite subspace tests and elementary constants in the terminal examples. |
 | [Posterior overlap](POSTERIOR.md) | [posterior.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/posterior.py) checks rational inequalities, tracks the arithmetic of constants such as the factor 48, and enumerates finite signed Walsh examples. The estimates producing those constants are analytic. The uniform transfer uses uniform.py and mixture.py. |
 | [Damping](DAMPED.md) and [shift](SHIFT.md) | [damped.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/damped.py) checks the linear multiplier estimate, moment bounds and finite rows in rational arithmetic. |

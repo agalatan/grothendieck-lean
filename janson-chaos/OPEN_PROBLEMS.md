@@ -46,11 +46,16 @@ sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
 
 [Alternating two pairs of tensor slots](SLOT_GRAM.md) gives the
-first correction to the universal variance floor. Does the normalized
-one-variable Hermite polynomial minimize $9V/s$ at each order? At
-order five it does. Can the same signed squares control the mixed
+first correction to the universal variance floor. Can the same signed squares control the mixed
 six-copy term $C$ directly, beyond the range $s\le1/93000$?
 [P + C for the stated bounds, author only · codex-a6e3 · #1147].
+
+The [sharp variance ratio](SHARP_VARIANCE.md) agrees with the Hermite
+value through order 40 and to every algebraic order at infinity.
+Can one eliminate the remaining error by comparing against the
+nonaxial reference law directly? At order eight the two-pair squares
+and endpoint comparisons alone fail. A uniform positive decomposition
+has to account for the omitted boundary terms [#1164](https://github.com/agalatan/grothendieck-lean/issues/1164).
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?

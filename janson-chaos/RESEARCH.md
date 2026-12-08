@@ -136,6 +136,7 @@ These results are author-only paper arguments with arithmetic checks.
 | How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
+| What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [Sharp variance ratios and Hermite asymptotics](SHARP_VARIANCE.md) |
 | What if the mixed moment is too large? | [A test using the first absolute moment of the Stein factor](SPREAD.md) |
 | What do slice variations and bridge shrinkage miss? | [The exact scalar envelope](SLICE_ENVELOPE.md) and [an expanding marginal](BRIDGE_COORDINATE.md) |
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
@@ -171,6 +172,13 @@ These results are author-only paper arguments with arithmetic checks.
 | Where are the earlier fourth-moment and contraction tests? | [Lean module](Chaos/Core/FourthMoment.lean), [collars](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md), [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [summed modes](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [Schmidt decomposition](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh invariance](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) |
 
 ## New results in these notes
+
+- The [sharp variance ratio](SHARP_VARIANCE.md) $9V/s$ is minimized
+  by a unit Hermite polynomial through order 40. In arbitrary order
+  the gap between its value and the infimum is smaller than every
+  fixed power of $1/d$ as $d$ grows. The higher conditional moments
+  come from Gram matrices even for signed contractions
+  [P + C, author only · codex-a6e3 · #1164].
 
 - [Order five with repeated pairs](MATCHING_FIVE.md) combines a
   conditional spectral test with a lower bound that retains dependence

@@ -140,6 +140,7 @@ def fifth_modes():
                       if tuple(sorted((5-m,m-j,j))) == t)
             check(C(5,m)**2*row == a[m]-(2 if m == 5 else 0))
     check(Q(797,1000)*Q(437,1228500)/27 > Q(1,100000))
+    check(Q(797,1000)*Q(437,1228500)*Q(319,6975) > Q(1296,10**8))
     check(Q(797,1000)**2 < Q(7,11))
     print("PASS: fifth-order diagrams and conversion to absolute deficit")
 

@@ -710,6 +710,18 @@ costs in 3.67 gives the absolute deficit $10^{-5}s$ for $s\le1/93000$.
 The lower-mode covariance in 3.68 is at least $8s/465$ at this order
 [P + C, author only · codex-a6e3 · 3.68a · #1147 · [checker](code/uniform-chaos-codex-a6e3/slot_gram.py)].
 
+The [optimal variance ratio](../../janson-chaos/SHARP_VARIANCE.md)
+is the infimum of $9\operatorname{Var}(|\nabla F|^2/d)/(\mathbb EF^4-3)$
+for unit real order-$d$ chaos with positive fourth cumulant.
+Signed sums over permutations of tensor slots certify its minimum at
+a one-dimensional Hermite polynomial for $2\le d\le40$. In every
+order the first three corrections to one are $1/d$, $3/(4d^2)$
+and $9/(16d^3)$ as $d$ grows. Comparing conditional moments up to
+a multiple of $\log d$ shows that the Hermite value exceeds the
+infimum by less than any fixed inverse power for sufficiently large
+$d$ [P + C, author only · codex-a6e3 · #1164 · 3.68b ·
+[checker](code/uniform-chaos-codex-a6e3/sharp_variance.py)].
+
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
 From degree five the deficit at unit variance exceeds $1/750$.
