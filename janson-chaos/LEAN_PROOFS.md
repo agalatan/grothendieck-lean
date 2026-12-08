@@ -320,6 +320,13 @@ is $72/n$ when $n>0$. Wick contractions further give
 [$3a_3\le3a_1+4a_2$](Chaos/Fourth/WickProd.lean#L634-L642),
 [$a_1+2a_2-a_3\le144$ and $(\mathbb EF^3)^2\le a_2$](Chaos/Fourth/WickProd.lean#L702-L717).
 
+The extra inequality $a_1\le a_3+12a_2$ proposed during the numerical
+search is [false](QUARTIC_FACET.md). It is absent from the certificate.
+The [dense cubic example](SYMMETRIC.md#the-dense-squarefree-limit)
+also has different limiting coordinates from the ones in the search.
+[Symmetrizing the third derivative](DERIVATIVE_DEFECT.md) gives a
+stronger pointwise constraint available for future certificates.
+
 The same coordinates can be read from mean derivatives of $F^2-1$.
 [`WienerChaos.gamma_variance_quartic`](Chaos/Core/ModePairing.lean)
 specializes the [all-order formula](STEIN.md#recovering-the-weights-from-derivatives)

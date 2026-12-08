@@ -675,6 +675,17 @@ of two harmonic order-$d$ polynomials on orthogonal blocks of up to
 $23d^2/20$ coordinates each satisfies the strict comparison from $d=180$.
 [P + C, author only · codex-4db8 · #1079 · 3.69a–b · [proof and replay](../../janson-chaos/MIXTURE_BARRIER.md)].
 
+A separate [audit of four transcripts](../../janson-chaos/SOURCES.md#audit-of-the-quartic-searches-and-all-order-extensions)
+finds a unit quartic with $a_3+12a_2-a_1=-3/4096$ and a necessary
+coefficient of at least $14$ in place of $12$. It gives a stronger
+gradient constraint by symmetrizing the tensor paired with $D^3F$.
+A finite pairwise comparison disproves optimality of the three-point
+estimate, though the resolvent bound remains stronger. In the mixture
+problem a linear cover number is compatible with failure of every
+coordinatewise even weight at the leading term. A two-set conditioning
+argument proves strict comparison on those examples.
+[P + C, author only · codex-4db8 · #1149 · 3.69c].
+
 For a centered polynomial of degree at most two, a finite-dimensional
 [variation on the zero set](../../janson-chaos/MIXED_QUADRATIC.md)
 excludes all maximizers with a quadratic term. Conditioning gives the

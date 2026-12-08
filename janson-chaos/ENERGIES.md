@@ -91,6 +91,10 @@ $$
  \tag{2}
 $$
 
+For a nonnegative sum of squares that measures the loss in the
+gradient bound, see [derivative defects](DERIVATIVE_DEFECT.md).
+Combining it with (2) also gives constraints on the square projections.
+
 Taking means successively gives $\mathbb E\tau_r=1$ and $\tau_d=1$
 since $D^dF$ is constant. The same calculation gives
 $\Psi=\tfrac12\sum_{r=1}^{d-1}u_r/(d-r)$ with $-L\Psi=u_1$.

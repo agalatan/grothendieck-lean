@@ -288,6 +288,9 @@ calculation for [hyperplanes](DIRECTIONS.md).
 
 | Proposed inference | What prevents it |
 |---|---|
+| $a_1\le a_3+12a_2$ for every unit quartic | [Clifford counterexample](QUARTIC_FACET.md). Does coefficient $14$ suffice? |
+| Three Gaussian points are optimal for all pairwise sign inequalities | [A finite cut with a strictly better multiplier](PAIRWISE_CUT.md) |
+| Large minimum cover with matching number two implies a successful diagonal mixture | [Two stars with a linear cover number](EVEN_WEIGHTS.md) |
 | Unimodality of the zero-bias density, all independent cloning tests and any fixed moment cutoff suffice | [Smooth counterexample outside Wiener chaos, even matching finitely many joint mode moments](CLONING.md) |
 | Every term of the Stein remainder is nonnegative | [Order-seven negative correction](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | The tilt reduces every derivative energy | [Explicit fourth-order crossing with negative third-energy sign](ENERGIES.md) |

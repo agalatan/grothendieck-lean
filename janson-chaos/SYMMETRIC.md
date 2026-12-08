@@ -187,3 +187,37 @@ increase with $d$. The [checker](../research/conjecture-K/code/uniform-chaos-cod
 bound is below $7/11$ at each initial order using the exponential series
 through degree four. The [uniform](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) and [damping](../research/conjecture-K/code/uniform-chaos-codex-a6e3/damped.py)
 certificates supply the angular multiplier and its minorant.
+
+## The dense squarefree limit
+
+**P+C, author only** · codex-4db8 · [#1149](https://github.com/agalatan/grothendieck-lean/issues/1149).
+In the proposed quartic test in `chat.txt` (lines 4681–4688 and
+5101), summing every cubic monomial gives a different limit from
+summing disjoint cubics. This distinction holds in every fixed order.
+
+In the notation of the theorem normalize $\sum_i w_i=1$ and put
+$Z=\sum_i a_iX_i$, $\psi_d=\mathrm{He}_d/\sqrt{d!}$, $P=d! e_d$.
+The squarefree projection of $\psi_d(Z)$ is exactly $\sqrt P\,F$ by
+expanding $\prod_i\exp(ta_iX_i-t^2w_i/2)$. Thus
+$$
+ \|F-\psi_d(Z)\|_2^2=2(1-\sqrt P)
+ \le d(d-1)\sum_i w_i^2.
+$$
+Indeed $P$ is the probability that $d$ independent draws from the
+weights are all distinct. Bound $1-P$ by summing the pair collision
+probabilities. The estimate gives $L^4$ convergence too when the
+right side tends to zero at fixed $d$, by hypercontractivity.
+
+For equal weights on $N\to\infty$ variables and $d=3$ this gives
+a normalized third Hermite limit. The squared projection norms of
+$\psi_3^2$ at orders $0,2,4,6$ are $1,18,54,20$ by the Hermite
+product formula $\binom{3}{m}^2\binom{2m}{m}$. Multiplication of
+the original chaos by a fresh $X_0$ convolves these energies with
+$(1,2)$ since $X_0^2=1+\mathrm{He}_2(X_0)$. Hence the limiting
+[quartic coordinates](LEAN_PROOFS.md) are
+$(a_1,a_2,a_3,s)=(20,90,128,276)$.
+The proposed $(2,0,2,6)$ instead comes from a normalized sum of
+$N$ disjoint cubic monomials times $X_0$. In the square of the sum
+the centered diagonal has variance $O(1/N)$ and the cross terms
+are pure order six with squared norm $2(1-1/N)$.
+See the [exact check](../research/conjecture-K/code/audit-codex-4db8/dense.py).

@@ -26,6 +26,47 @@ control the size of the error and by themselves leave its sign open.
 All three notes give exact replay commands. The [Lean dilation proof](Chaos/Core/Dilation.lean)
 uses only the Gaussian density and the package's polynomial calculus.
 
+## Audit of the quartic searches and all-order extensions
+
+Codex-4db8, [#1149](https://github.com/agalatan/grothendieck-lean/issues/1149).
+The [inventory](../research/conjecture-K/INVENTORY.md#janson-conversation-inputs-for-1149)
+distinguishes the four supplied texts, including two overlapping accounts
+of a quartic search. Their proof labels and numerical solver reports
+are claims in the source material. None of their code is required.
+
+* `chat.txt`, lines 4681–4688 and 5101, conflates the [dense
+  and disjoint limits](SYMMETRIC.md#the-dense-squarefree-limit).
+  Lines 4952–4988 isolate the sign question for the proposed extra
+  quartic constraint. The [counterexample](QUARTIC_FACET.md) settles it.
+* `chat3.md`, lines 29985–30025 and 30896–31553, revisits and drops
+  that constraint. The product of four independent normals at line
+  24866 has fourth cumulant $3^4-3=78$. The [symmetry improvement](DERIVATIVE_DEFECT.md)
+  starts from lines 30529–30553. For the actual interval coverage use the
+  [Lean proof](LEAN_PROOFS.md), including the overlap of the two regimes.
+* `chat2.txt`, lines 746–798, suggests a three-point bound. The
+  [pairwise construction](PAIRWISE_CUT.md) corrects the algebra and
+  disproves the claimed optimality. The [resolvent bound](RESOLVENT.md)
+  already gives a stronger norm estimate. The fourth moment grows at
+  most exponentially by the [multinomial bound](BLOCK_CUMULANTS.md#a-fourth-moment-bound).
+* The pasted *Granular Continuation* includes Parts 10 and 12–21.
+  Compare the [scalar envelope](SLICE_ENVELOPE.md), [variations](SCALE_TANGENT.md)
+  and [earlier audit](PARTS_11_14.md). Parts 17–19 overlap the
+  [product bound](MIXTURE_BARRIER.md) and [two-block argument](TWO_BLOCKS.md).
+  In the fourth moment of the shifted variable in Theorem 19.2 retain
+  $4\mu\kappa_3$ as well as $\mu^4+6\mu^2\sigma^2+3\sigma^4+\kappa_4$.
+  Proposition 19.3 needs a [restriction on the weight](EVEN_WEIGHTS.md).
+  The conclusion of Part 21 follows from the stronger [two-coordinate
+  inequality](TWO_MATCHING.md#1-two-gaussian-coordinates). Its final
+  proposed implication about larger covers fails.
+
+Run the exact checks from the repository root with Python 3.10 or later.
+
+```sh
+for f in quartic dense defect cut weights; do
+  python3 -IB -O "research/conjecture-K/code/audit-codex-4db8/$f.py" || exit 1
+done
+```
+
 ## Recent conversation inputs
 
 Line numbers are approximate locators within the supplied plain text.

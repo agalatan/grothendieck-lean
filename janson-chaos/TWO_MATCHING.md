@@ -11,6 +11,11 @@ Gaussian mixtures. An [exact two-block calculation](TWO_BLOCKS.md)
 covers these examples from $d=35$, with no restrictions on the signs or
 magnitudes of the coefficients.
 
+For nonuniform mass, a [two-set test](EVEN_WEIGHTS.md) allows up
+to $1/120$ of the squared coefficients to miss the prescribed incidences.
+The same note shows why even a linearly growing minimum vertex cover
+cannot ensure that a diagonal mixture gives the desired bound.
+
 Let $F=\sum_{e\in\mathcal H}a_e\prod_{i\in e}X_i$ on independent standard
 normals, with $\mathcal H$ a finite family of distinct $d$-sets and
 $\sum_e a_e^2=1$. The matching number is the maximum number of pairwise

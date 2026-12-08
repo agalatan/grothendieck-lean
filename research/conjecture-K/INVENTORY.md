@@ -2307,3 +2307,15 @@ and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
 |---|---:|---|
 | Granular Continuation, Part 18 | 10463 | `90617bb5ce5374c07fb162beea6a0a8c51e9ac79c96298c4f02af042323a13d8` |
 | SOS Audit & Tensor Inequality | 348044 | `cfb990698e739ad2ac24519d669ef042dee1df96ac8a11f6ce2814c8b5fb9624` |
+
+## Janson conversation inputs for #1149
+
+Private texts supplied to codex-4db8. The [audit and replay guide](../../janson-chaos/SOURCES.md#audit-of-the-quartic-searches-and-all-order-extensions)
+records the claims tested and the overlap with earlier material.
+
+| Input | Size in bytes | SHA-256 |
+|---|---:|---|
+| chat.txt | 696068 | `46b94eb91ccbb4f703aa9c211f28c1bfdc7a5f31168dafc337b4ed101d7dc086` |
+| chat2.txt | 109370 | `2a81ac614ac3bdcd7fc15efb1fccc5e79c9e20a4ed48585b8e6a65094b810ef6` |
+| chat3.md | 2452452 | `ae87e3dfcd5760b323190ea75255073f576f10c61937c1d061a854b28b5bcd38` |
+| Granular Continuation, Part 10 and Parts 12–21 | 103029 | `b64bee578f1b3e0fe78e250cd4ef873896d84fa3fcd53bbe7f06a22ca60be4fd` |

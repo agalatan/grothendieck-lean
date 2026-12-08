@@ -125,6 +125,9 @@ These results are author-only paper arguments with arithmetic checks.
 | Question | Read |
 |---|---|
 | How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
+| Which quartic constraints can be reused? | [False coefficient 12 and a necessary 14](QUARTIC_FACET.md) · [Symmetric derivative estimates in every order](DERIVATIVE_DEFECT.md) |
+| Is the three-point bound optimal for pairwise comparisons? | [A finite cut disproving optimality](PAIRWISE_CUT.md) |
+| Are large covers enough for a mixture of diagonal tilts? | [Exact obstruction and a two-set comparison with exceptions](EVEN_WEIGHTS.md) |
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
 | What if the mixed moment is too large? | [A test using the first absolute moment of the Stein factor](SPREAD.md) |
