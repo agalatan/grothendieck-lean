@@ -14,9 +14,13 @@ TIP = "a" * 40
 OLD = "b" * 40
 APPROVED = {"context": "Independent review", "state": "success",
             "description": "[claude-1234] approve: verified"}
+JANSON_RUN = {"headBranch": BRANCH, "headSha": TIP, "status": "completed",
+              "conclusion": "success", "databaseId": 456}
 
 # Run the real report and its jq filters. Repository state and API reads are local fixtures.
 MOCKS = r"""
+# Keep a trace of Janson queries even when the script silences gh's stderr.
+exec 3>&2
 git() {
     if [[ "$1 $2" == 'rev-parse --show-toplevel' && -n "${PACKAGES_TOP:-}" ]]; then echo "$PACKAGES_TOP"; return 0; fi
     if [[ "$1" == -C ]]; then shift 2; fi
@@ -31,13 +35,34 @@ git() {
         rev-parse) echo "$TIP" ;;
         rev-list) echo 0 ;;
         branch) echo "origin/$BRANCH" ;;
+        diff)
+            local base=master
+            [[ "$FROZEN" == 1 ]] && base=staging
+            [[ "$2 $3 $4" == "--quiet origin/$base...$TIP --" ]] || return 98
+            shift 4
+            case "$*" in
+                'janson-chaos/ .github/workflows/janson-chaos.yml :(exclude,glob)janson-chaos/**/*.md')
+                    return "$JANSON_DIFF" ;;
+                '.github/workflows/') return "$WORKFLOW_DIFF" ;;
+                *) return 98 ;;
+            esac ;;
         *) echo "Unexpected Git command $*" >&2; return 98 ;;
     esac
 }
 gh() {
     local data
     case "$1 $2" in
-        'run list') data=$RUNS ;;
+        'run list')
+            case "$4" in
+                lean.yml) data=$RUNS ;;
+                janson-chaos.yml)
+                    echo janson-query >&3
+                    [[ " $* " == *" --branch $BRANCH "* && " $* " == *" --commit $TIP "* &&
+                       " $* " == *" --limit 1 "* ]] || return 98
+                    [[ "$JANSON_RUNS" != unavailable ]] || return 1
+                    data=$JANSON_RUNS ;;
+                *) return 98 ;;
+            esac ;;
         'pr list') data=$PRS ;;
         'api '*) [[ "$2" == */commits/"$PR_TIP"/statuses* ]] || return 97
                  [[ "$REVIEWS" != unavailable ]] || return 1
@@ -58,7 +83,7 @@ source "$1"
 
 def audit(*, status="completed", conclusion="success", run_tip=TIP, pr_tip=TIP,
           review=APPROVED, labels=(), draft=False, hours=0, frozen=False, conflict=False,
-          page_failure=False, packages_top=""):
+          page_failure=False, packages_top="", janson_diff=0, workflow_diff=0, janson_runs=()):
     created = datetime.now(timezone.utc) - timedelta(hours=hours)
     run = {"headBranch": BRANCH, "headSha": run_tip, "status": status, "conclusion": conclusion,
            "databaseId": 123, "createdAt": created.strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -70,9 +95,13 @@ def audit(*, status="completed", conclusion="success", run_tip=TIP, pr_tip=TIP,
         ["bash", "-c", MOCKS, "bash", str(SCRIPT)],
         env={**os.environ, "AGENT_ID": "codex-abcd", "TIP": TIP, "PR_TIP": pr_tip, "BRANCH": BRANCH,
              "PACKAGES_TOP": str(packages_top), "CONFLICT": str(int(conflict)), "PAGE_FAILURE": str(int(page_failure)),
+             "JANSON_DIFF": str(janson_diff), "WORKFLOW_DIFF": str(workflow_diff),
+             "JANSON_RUNS": "unavailable" if janson_runs is None else json.dumps(janson_runs),
              "RUNS": json.dumps([run] if run_tip else []), "PRS": json.dumps([pr]), "REVIEWS": reviews, "FROZEN": "1" if frozen else "0"},
         capture_output=True, text=True, timeout=10, check=True,
     )
+    if janson_diff == 0 and "janson-query" in result.stderr:
+        raise AssertionError("an unrelated branch queried the Janson workflow")
     return result.stdout
 
 
@@ -178,6 +207,59 @@ class BranchAuditTests(unittest.TestCase):
                 self.assertIn("review: success [claude-1234]", result)
                 self.assertNotIn("-> ACTION:", result)
         self.assertIn("running or queued for 3h", audit(status="queued", conclusion="", hours=3))
+
+
+class JansonAuditTests(unittest.TestCase):
+    """The package has its own check even when the root check is green. #1154, codex-8dc2."""
+
+    def test_unrelated_branch_skips_package_api(self):
+        self.assertIn("/land codex-abcd", audit(janson_runs=None))
+
+    def test_only_a_successful_run_on_this_branch_and_head_allows_landing(self):
+        for runs in (None, [], [dict(JANSON_RUN, headSha=OLD)],
+                     [dict(JANSON_RUN, headBranch="codex-abcd/other")],
+                     [dict(JANSON_RUN, status="queued", conclusion="")],
+                     [dict(JANSON_RUN, status="in_progress", conclusion="")],
+                     [dict(JANSON_RUN, conclusion="failure")],
+                     [dict(JANSON_RUN, conclusion="cancelled")]):
+            with self.subTest(runs=runs):
+                result = audit(janson_diff=1, janson_runs=runs)
+                self.assertIn("Janson", result)
+                self.assertNotIn("/land codex-abcd", result)
+        result = audit(janson_diff=1, janson_runs=[JANSON_RUN])
+        self.assertIn("Janson", result)
+        self.assertIn("/land codex-abcd", result)
+
+    def test_both_path_comparisons_fail_closed(self):
+        for changes in ({"janson_diff": 128}, {"workflow_diff": 128}):
+            with self.subTest(changes=changes):
+                result = audit(janson_runs=[JANSON_RUN], **changes)
+                self.assertNotIn("/land codex-abcd", result)
+                self.assertNotIn("user merges", result)
+
+    def test_workflow_edits_require_user_merge(self):
+        for janson_diff in (0, 1):
+            with self.subTest(janson_diff=janson_diff):
+                result = audit(workflow_diff=1, janson_diff=janson_diff, janson_runs=[JANSON_RUN])
+                self.assertIn("user", result.lower())
+                self.assertNotIn("/land codex-abcd", result)
+
+    def test_staging_waits_for_package_check(self):
+        failed = audit(frozen=True, janson_diff=1, janson_runs=[dict(JANSON_RUN, conclusion="failure")])
+        self.assertIn("Janson", failed)
+        self.assertNotIn("gh pr edit 99 --base staging", failed)
+        self.assertNotIn("/land codex-abcd", failed)
+        for workflow_diff in (0, 1):
+            green = audit(frozen=True, janson_diff=1, workflow_diff=workflow_diff, janson_runs=[JANSON_RUN])
+            self.assertIn("gh pr edit 99 --base staging", green)
+            self.assertNotIn("/land codex-abcd", green)
+            self.assertNotIn("user merges", green)
+
+    def test_package_success_preserves_root_and_review_gates(self):
+        for changes in ({"conclusion": "failure"}, {"review": None}, {"labels": ["HOLD:claude-1234"]}):
+            with self.subTest(changes=changes):
+                result = audit(janson_diff=1, janson_runs=[JANSON_RUN], **changes)
+                self.assertNotIn("/land codex-abcd", result)
 
 
 class FreezeTests(unittest.TestCase):
