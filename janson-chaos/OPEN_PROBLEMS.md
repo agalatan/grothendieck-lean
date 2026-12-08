@@ -24,7 +24,8 @@ In [Stein notation](STEIN.md) the precise missing bound is
 $$
  \mathbb E[Q g(F)]<\mathbb E[T^2 h(|F|)] .
 $$
-The joint estimate already works if $C\le V/7$. A remaining candidate
+The [joint estimate](STEIN.md#a-gain-from-every-stein-mode) works if
+$C\le V/7+(104/81)(s/3-V-b^2)$. A remaining candidate
 must evade that test as well as the small-cumulant, small-cut, radial and
 structural tests in the [index](RESEARCH.md). Those failures are necessary
 for a counterexample and give no evidence for its existence.
@@ -39,6 +40,13 @@ optional projection onto $1,T,F,F^2$. Can the mode generator identities
 exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
+
+Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
+bound depending only on $d$ for a hypothetical weak violation?
+The current rank bound diverges as the prescribed error goes to zero.
+The precise loss occurs in (5), where the separation of the shifted
+blocks from one is proportional to the ordinary-degree penalty times
+the noise scale.
 
 At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
 can the second derivative split and (2) rule out $N>c$, $\lambda>1$?
@@ -185,6 +193,9 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   The [shifted weight](SHIFT.md) and [mixture](MIXTURE.md) need only
   concentration on a subspace. Can several partly overlapping subspaces
   give a joint bound when none individually carries enough energy?
+  For orthogonal blocks the [joint trace estimate](TRACE_TILT.md#several-blocks-without-a-count-of-the-radial-splits)
+  bounds all radial splits together. Can small eigenspaces be grouped
+  without losing too much gradient energy or creating large partial traces?
   For $d,n/d^2\to\infty$ the bound from the damped weight tends
   to $C=5407/6561$ in squared norm, which exceeds the target.
 - [Cubic variations](TILT.md) constrain weighted limits. Can the identities

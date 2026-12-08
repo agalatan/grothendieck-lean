@@ -39,7 +39,10 @@ $N_u=cZ(1-\lambda)$, hence
 $$
  cZ(\lambda-1)=\kappa p u^{p-1}>0.                            \tag{1}
 $$
-This reduction only addresses violation of the weak inequality.
+To work across dimensions, a [second penalty](FINITE_RANK.md) on the
+ordinary Hermite degree gives an explicit dimension for any prescribed
+additive error. It changes the Hessian on the weighted spaces.
+This fixed-dimension reduction only addresses violation of the weak inequality.
 The maximizing pair may depend on $p,\kappa$.
 
 For $H,K\in T$ put

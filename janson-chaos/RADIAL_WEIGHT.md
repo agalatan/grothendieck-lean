@@ -1,13 +1,63 @@
-# A logistic weight for the radial Fourier argument
+# Radial weights for absolute moments
 
 [Research index](RESEARCH.md) · [Radial recurrence and blocks](BLOCKS.md) ·
 [Earlier finite-order test](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md)
+
+## Cubic weight in Lean
+
+**Lean** · codex-15dd · [#1069](https://github.com/agalatan/grothendieck-lean/issues/1069).
+Let $F=(F_i)$ be any finite family of real order-$d$ chaos polynomials on the
+same $n$ Gaussian coordinates, $S=\sum_i F_i^2$ and $v=\mathbb ES>0$.
+There is no independence or harmonicity assumption. The
+[family theorem](Chaos/Core/CubicRadial.lean#L228-L249) gives
+$$
+ \mathbb E\sqrt S \le \frac{79784}{100000}\sqrt v
+ <\sqrt{2/\pi}\sqrt v
+$$
+whenever **one** column applies. This includes [real scalars](Chaos/Core/CubicRadial.lean#L252-L265)
+and [complex pairs](Chaos/AnyOrder.lean#L135-L146).
+
+| Minimum order $D$ | 5 | 7 | 10 | 12 | 15 | 21 | 45 |
+|---|---|---|---|---|---|---|---|
+| Maximum dimension $Nd$ | $d$ | $2d$ | $3d$ | $4d$ | $5d$ | $6d$ | $7d$ |
+
+Write $R=\sum_j X_j^2$, $\nu=n+2d$ and $B=R-\nu$. The key identity is
+[the third central moment](Chaos/Core/Radial.lean#L163-L208)
+$$
+ \mathbb E[BS]=0,\qquad \mathbb E[B^3 S]=8\nu v.
+$$
+For one component $f$, Gaussian integration by parts gives
+$\mathbb E[B^3 f^2]=4\mathbb E[B^2 f^2]+2\mathbb E[B^2 f\Delta f]$.
+The [variance](Chaos/Core/Radial.lean#L107-L117) contributes
+$8\nu\mathbb E f^2+8\mathbb E(\Delta f)^2$. The mixed term contributes
+$-8\mathbb E(\Delta f)^2$. Sum over components.
+
+Take $u=1/((K+2)d)$, $t=u(R-n)$, $z=uB$, $H=z+1$, $G=z-1/2$ and $A=1+b/4$.
+Since $N\le K$, $H\ge0$. Use the weights
+$$
+ Q=\frac{1+bHG^2}{A}=1+\frac bA(z^3-3z/4),\qquad
+ P=A\left((1+sHG)^2+\frac{s^2H}{b}\right).
+$$
+The [square identity](Chaos/Core/CubicRadial.lean#L144-L154)
+$PQ-1=(H/b)(bG+s(1+bHG^2))^2$ gives $2r\sqrt S\le r^2P+QS$ for
+$r=5\sqrt v/4$. The moment identity yields
+$\mathbb E[QS]=(1+8(b/A)\nu u^3)v$. To evaluate $P$, the first four
+moments of $R-n$ are $0,2n,8n,12n^2+48n$. In the resulting upper bound
+replace any negative cubic coefficient by zero, $n\,u$ by $N/(K+2)$ and
+$u$ by $1/((K+2)D)$. The quadratic and quartic coefficients are nonnegative.
+The [scalar check](Chaos/Core/CubicRadial.lean#L157-L169) uses exact
+rational arithmetic in Lean with $(K,b,s)=(5,48,26/15)$ for the first five
+columns, $(6,84,7/4)$ for the sixth and $(7,162,30/17)$ for the last.
+These are sufficient ranges. The Fourier arguments below reach larger
+dimensions on paper. Unrestricted dimension remains open for $d\ge5$.
+
+## Logistic weight on paper
 
 **P+C, author only**, codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
 The proof uses the common phase in the earlier test at all frequencies.
 The [rational check](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py) covers the last numerical comparisons.
 
-## Result
+### Result
 
 Let $F$ be a vector of real order-$d$ chaos polynomials in $n$ Gaussian
 coordinates, $d,n\ge1$, with $\mathbb E\|F\|^2=1$. Put $m=n/2$ and $a=m+d$.
@@ -28,7 +78,7 @@ This is strictly below $2/\pi$ in the limit for
 $t<1/\log(1/(4/\pi-1))$. See [Blocks](BLOCKS.md) for a different bound
 tending to zero when $n=o(d^2)$.
 
-## The common phase controls odd tests
+### The common phase controls odd tests
 
 Write $s=\|X\|^2/2$ and $dQ=\|F\|^2\,d\gamma_n$. The Hermite generating
 function gives
@@ -69,7 +119,7 @@ $$
  |\mathbb E_Q f(\lambda(s-a))|\le a\lambda^3/12 .
 $$
 
-## The reciprocal weight has an exact mean
+### The reciprocal weight has an exact mean
 
 Put $W=1-f(\lambda(s-a))=2/(1+\exp(\lambda(s-a)))$. For $0<\lambda<1$
 the gamma integral under the original Gaussian measure gives
@@ -80,7 +130,7 @@ $$
 $$
 Choose $\lambda=d/a$ to minimize the exponential factor. This proves (1).
 
-## Explicit range
+### Explicit range
 
 Append unused coordinates to reach $N=\lfloor3d^2/4-4d/3\rfloor$,
 and use $m=N/2$, $a=m+d$. Since $d\ge90$, $a\ge3d^2/8$.

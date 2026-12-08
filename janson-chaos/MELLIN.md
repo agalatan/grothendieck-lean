@@ -96,7 +96,9 @@ upper bound in the limit. Taking $\delta=1$ also gives uniform boundedness
 for small $\eta$, by Cauchy–Schwarz across the finitely many grades.
 Pass to a common subsequence on a countable dense set and extend by
 boundedness. Positivity and $B(F,F)=0$ give $B(F,H)=0$.
-This construction requires no density for the unweighted law at zero.
+The form $B$ may depend on the subsequence. The identities below,
+including (B2), hold for every such form. This construction requires
+no density for the unweighted law at zero.
 
 **A trace identity.** Let $S$ be a finite set of coordinates of the
 same weight $w$ with $2w\le d$. Write $\delta_i=x_i-\partial_i$,
@@ -117,7 +119,7 @@ of $B_\eta$ on $H$ and on $x_i\partial_i F$. The latter lies in grades
 $d$ and $d-2w$. One-coordinate slicing suffices even for countably
 many inputs.
 
-In ordinary chaos, let $S$ exhaust the coordinates in an order for
+In ordinary chaos, take any exhaustion $S$ of the coordinates along
 which $\Delta_S F\to J$ in $L^2$. Then $N_S F\to dF$ by the Hermite
 expansion. With $k=d-2$ the left side in (B1) equals
 $M\langle H,\Delta_S F\rangle$ by first variation and adjointness.
@@ -148,7 +150,7 @@ countable chaos.
 
 In finite dimension suppose $F$ is harmonic homogeneous of degree
 $d>2$ and $H$ is harmonic homogeneous of degree $k\le d-2$.
-Assume $n+2k>d$. Then
+Assume $n+2k\ge d$. Then
 $$
  B(H,H)\le M\frac{2(n+2k)}{2(n+2k-d)+d^2}\|H\|_2^2
        < M\|H\|_2^2\qquad(H\ne0).
@@ -163,8 +165,11 @@ $$
  B_\eta(U,U)=[2(n+2k-d+d\eta)+d^2(1-\eta)^2] B_\eta(H,H).
 $$
 Pass to the limit and use $B(U,U)\le M\|U\|_2^2$.
-This applies in particular to constants for $n>d$ and to every
-second derivative of $F$ when $n+d>4$. It does not bound a general
+At $n+2k=d$ the tilted degrees of freedom are $d\eta>0$ before
+the limit and the final factor is $2/d$ (endpoint noted by codex-8dc2
+on [#1083](https://github.com/agalatan/grothendieck-lean/pull/1083)).
+This applies in particular to constants for $n\ge d$ and to every
+second derivative of $F$ when $n+d\ge4$. It does not bound a general
 sum of different harmonic degrees by the same strict factor.
 
 ## An entropy bound on the nodal sum
