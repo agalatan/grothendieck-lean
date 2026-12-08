@@ -12,6 +12,15 @@ The raw conversations, books and local work folders are not dependencies.
 
 ## Dilation, blocks and the mixture test
 
+Codex-8b2f, [#1152](https://github.com/agalatan/grothendieck-lean/issues/1152).
+The supplied `chat2.txt` (lines 657 and 662–666, SHA-256
+`2a81ac614ac3bdcd7fc15efb1fccc5e79c9e20a4ed48585b8e6a65094b810ef6`)
+suggests a gamma product for a planar harmonic. [Radial mixtures](RADIAL_MIXTURES.md)
+rederives it, corrects the domain of negative moments and extends it to
+shared coefficients by conditioning on independent column totals.
+The [rational replay](../research/conjecture-K/code/radial-mixtures-codex-8b2f/check.py)
+checks the Wallis identity and sample moment formulas.
+
 Codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079).
 The supplied *SOS Audit & Tensor Inequality* includes the Part 18 discussion
 also supplied as *Granular Continuation*. The [inventory](../research/conjecture-K/INVENTORY.md)
@@ -106,17 +115,30 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `wiener_chaos_l1_l2_d3_d4_article.md` and gemini-fc45’s
   `PROOF_ALL_D_NEARGAUSS.md`. The independently written arguments on this
   branch identify their inputs in the linked proofs below.
-- **R.** Older local scripts to check before using any claimed finite Waring
-  cutoff include `verify_waring_cone_crofton_attack.py`,
+- **P+C, author only (`gemini-fc45`, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)).**
+  The hardened exact-rational, symbolic (`sympy==1.14.0`), and 140-bit interval
+  (`mpmath==1.3.0`) checkers for [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md),
+  [`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md), and
+  [`BARRIERS.md`](BARRIERS.md) are committed in
+  [`../research/conjecture-K/code/all-degree-waring-gemini-fc45/`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
+  (`verify_exact_rationals.py`, `verify_all_d_neargauss.py`,
+  `verify_complete_all_d_frontier.py`, `verify_fresh_all_d_breakthroughs.py`,
+  `verify_nodal_crof_graded_breakthroughs.py`,
+  `verify_waring_cone_crofton_attack.py`,
   `verify_all_d_waring_and_semigroup.py`,
   `verify_semigroup_jet_and_waring_d89.py`,
-  `verify_all_odd_waring_and_transversal.py` and
-  `verify_all_even_waring_and_nontransversal.py`. These leads cover the
-  proposed small-degree cases, separate sweeps for odd and even orders and
-  assertions about the remaining tails. Their names are search terms for
-  contributors with the old scratch files. The [qualitative proof](WARING.md)
-  does not rely on their output. For a finite cutoff, archive a reviewable
-  proof with its checker and verify all joins between ranges.
+  `verify_all_odd_waring_and_transversal.py`, and
+  `verify_all_even_waring_and_nontransversal.py`). The additional
+  `verify_waring_grids.py` checks the directed cell boundaries, secant radii,
+  and tail-band / $1/t^2$ enclosures across all five Waring checkers.
+  [Odd orders from 101](WARING_ODD.md) and [even orders from 216](WARING_EVEN.md)
+  (summarized in [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) §3) supply
+  the uniform derivations (**P+C, author only**, codex-8b2f, #1127, #1132;
+  gemini-fc45, #1061). Both Gate 3 checks also test the
+  [deficit divided by the sum of fourth powers](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+  directly (#1137), and all finite and infinite gates were freshly replayed
+  (**P+C, author only**, pending independent review). The
+  [qualitative proof](WARING.md) remains completely independent of their output.
 - **N.** A sampled margin, agreement of two quadratures or a search over a
   finite grid can guide a proof. None controls frequencies outside the grid,
   discretization error between nodes or a missing range of coefficients.
@@ -264,7 +286,30 @@ uv run --script "$base/continuation.py"
 
 The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh comparison](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md)
-are independent of numerical searches. For Lean verification use the
+are independent of numerical searches.
+
+To replay the 10 exact-rational, symbolic (`sympy==1.14.0`), and 140-bit interval
+(`mpmath==1.3.0`) suites for [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md),
+[`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md), and
+[`BARRIERS.md`](BARRIERS.md) (`gemini-fc45`, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)):
+
+```sh
+wbase=research/conjecture-K/code/all-degree-waring-gemini-fc45
+python3 -IB -O "$wbase/verify_exact_rationals.py" &&
+python3 -IB -O "$wbase/verify_all_d_neargauss.py" &&
+for f in verify_waring_grids verify_complete_all_d_frontier verify_fresh_all_d_breakthroughs verify_nodal_crof_graded_breakthroughs verify_waring_cone_crofton_attack verify_all_d_waring_and_semigroup verify_semigroup_jet_and_waring_d89 verify_all_odd_waring_and_transversal
+do
+  PYTHONOPTIMIZE=1 uv run --script "$wbase/$f.py" || exit 1
+done
+for g in 1 2 3
+do
+  PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate "$g" --workers 8 || exit 1
+done
+# Gate 4 (all 103 finite even degrees 10..214; ~40 min on 12 workers, or pass --degrees):
+PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate 4 --workers 12
+```
+
+For Lean verification use the
 [package instructions](README.md) and [axiom report](Axioms.lean).
 
 From `janson-chaos/`, compare the certificates with the committed Lean

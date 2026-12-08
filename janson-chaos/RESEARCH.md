@@ -158,6 +158,10 @@ These results are author-only paper arguments with arithmetic checks.
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
+| Does orthogonal Waring chaos hold quantitatively across all degrees $d \ge 2$? | [Odd orders from 101, arbitrary rank](WARING_ODD.md) (**P+C, author only**, [#1127](https://github.com/agalatan/grothendieck-lean/issues/1127)), [even orders from 216](WARING_EVEN.md) (**P+C, author only**, [#1132](https://github.com/agalatan/grothendieck-lean/issues/1132)), and [all-degree overview & finite replays](WARING_ALL_DEGREES.md) (**P+C, author only**, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)) |
+| What if every edge meets a fixed set in exactly one vertex? | [Transversal supports, tilts and semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
+| Which proposed reductions have counterexamples? | [Barrier catalogue](BARRIERS.md) |
+| Where are the earlier fourth-moment and contraction tests? | [Lean module](Chaos/Core/FourthMoment.lean), [collars](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md), [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [summed modes](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [Schmidt decomposition](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh invariance](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) |
 
 ## New results in these notes
 
@@ -277,6 +281,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md), [independent review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | The same family and the subspace extension at each fixed order | Uniform linear deficit in the standardized fourth cumulant | [P+C, mixed stability](MIXED_STABILITY.md) |
 | $d\ge5$, perturbations of orthogonal Waring sums | Explicit radii in the diffuse and dominant coefficient ranges | [P+C, perturbation estimates](WARING.md#explicit-balls-for-mixed-wick-perturbations) |
+| Orthogonal Waring sums, odd $d\ge101$ or even $d\ge216$ | Unit deficit at least $\sum_i c_i^4/1000$, with perturbation radii for every coefficient profile and Gram matrix tests for correlated directions | [P+C, author only, fourth-power estimate](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) |
 | Affine in a direction of influence at least $.88$ for $d\ge5$ or $.85$ for $d\ge20$ | Strict sharp comparison | [P+C, large coordinate](BALANCED.md#large-coordinate-marginals) |
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
@@ -310,6 +315,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Sum of two harmonic blocks of at most $d^2$ coordinates each from $d=35$, or $23d^2/20$ each from $d=180$ | Unit absolute moment below $7977/10000$. Mixed terms allowed under a degree condition | [P+C, exact two-block mixture](TWO_BLOCKS.md) |
 | Independent unit blocks of common order $d\ge5$, $\sum_i a_i^2=1$, $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$ | Deficit at least $10^{-5}s$ with no dimension restriction on the blocks | [P+C, weighted refinement](BLOCK_CUMULANTS.md) |
 | Conditionally centered independent blocks passing the dyadic mass test | Strict, including shared coefficient tensors | [P, conditional theorem](BLOCKS.md) |
+| $k$ homogeneous blocks, private degrees $p_i\ge2$, shared coefficients, $n_i\le p_i$ with symmetry (one exception), or $n_i\le2p_i$ with circular phase | Squared norm ratio below $(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and strict first-energy sign for pure chaos | [P+C, radial mixtures](RADIAL_MIXTURES.md) |
 | Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
 | $d\ge2$, degree at most one in a block, with at least $803/1000$ of variance in terms linear there and of positive degree in an orthogonal plane | Unit absolute moment below $79783/100000$, allowing a dependent shift | [P+C, shifted linear block](SHIFTED_PLANE.md) |
