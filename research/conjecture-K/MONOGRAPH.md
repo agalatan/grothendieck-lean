@@ -705,6 +705,26 @@ a sharp independent noise threshold for the third Hermite polynomial
 and a stronger [subspace test](../../janson-chaos/KYFAN.md).
 [P + C for 3.74–3.76 with the scopes in the ledger, author only · codex-a6e3 · #1065 and #1068 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For [order-six stars](../../janson-chaos/STAR_SIX.md), assume each pair
+of vertices occurs at most twice and some vertex leaves a pairwise
+intersecting family. Counting repeated pairs bounds the residual family
+by 55 edges when it has no common point. Splitting each Gaussian square
+into independent beta and gamma factors keeps the gamma variables shared.
+A change of measure using the minimum mean intersection then bounds the
+residual Laplace transform. This yields strict comparison independently
+of the number of edges through the chosen vertex [P + C, author only ·
+codex-a6e3 · #1065 · 3.74a · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+In the [complementary case](../../janson-chaos/MATCHING_SIX.md),
+suppose no three edges are pairwise disjoint. A count of repeated
+pairs gives at most 157 edges. For each disjoint pair the mixed
+quadratic comparison prices the mass hitting the union exactly twice
+separately. Integrating the resulting inequalities over the edge law
+from the sign projection contradicts a tilted spectral estimate.
+The two cases prove strict comparison for all order-six squarefree
+supports of matching number at most two and pair codegree at most two
+[P + C, author only · codex-a6e3 · #1065 · 3.74b · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 The [mixed quadratic stability theorem](../../janson-chaos/MIXED_STABILITY.md)
 proves the limiting relative slope $1/96$ from 3.21 (e5) and a positive
 global slope. A fresh linear Gaussian coordinate forces a constrained
