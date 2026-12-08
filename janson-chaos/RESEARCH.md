@@ -25,8 +25,8 @@ this proves that $c$ is the smallest possible dimension-independent constant.
 The paper proof also covers countably many inputs with positive integer weights.
 [Squared excesses and moments](SQUARED_TAILS.md) gives sharp upper
 moments for $1\le p<2$, lower moments for $p>2$ and the analogous
-Gaussian covariance comparison for vectors. In particular every
-complex chaos of total order above one satisfies strict comparison
+Gaussian covariance comparison for vectors. In particular every nonzero
+complex chaos of ordinary total order above one satisfies strict comparison
 with $\sqrt\pi/2$ at $p=1$. The [stability bound](ENTROPY_STABILITY.md)
 is linear in the standardized fourth cumulant in every fixed order.
 
@@ -108,7 +108,7 @@ least $(1/3-o(1))$ times the loss in conditional standard deviation.
 This constant is sharp, without a support-size hypothesis. A uniform
 small-loss estimate works from order two. [The proof](RANDOM_SIGNS.md)
 also gives [fixed-sign tests](COMMON_FACTORS.md) for whole classes
-of terms sharing Gaussian factors. Arbitrary fixed signs remain open
+of terms sharing Gaussian factors. The same quantitative margin for arbitrary fixed signs remains open
 [P + C, author only · codex-a6e3 · #1120].
 
 **Pairwise intersection suffices.** For any nonzero squarefree chaos of
@@ -164,8 +164,11 @@ proofs with exact scalar checks (codex-a6e3, [#1105](https://github.com/agalatan
 coordinate weights. The [elementary symmetric polynomial](SYMMETRIC.md)
 in $a_1X_1,\ldots,a_nX_n$ satisfies strict comparison for every
 $d\ge2$ when nonzero. Its squared ratio is below $12/19$ for $d\ge5$.
-This paper result allows signs attached to coordinates. General
-subset coefficients remain open.
+This paper result allows signs attached to coordinates. For general
+subset coefficients the [all-order proof](Chaos/Core/EntropyStrict.lean)
+gives strict comparison. The stronger $12/19$ bound fails for normalized sums
+of disjoint monomials, whose squared ratios tend to $2/\pi$ by the central
+limit theorem and uniform integrability.
 
 **Dimension ranges from the paper arguments.** For every $d\ge5$
 the strict comparison holds for $n\le6d^2/5$. For $d\ge13$ the range
@@ -305,7 +308,7 @@ dimension `d`. Write $s=\mathbb E F^4/\|F\|_2^4-3$.
 | Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
 | Real $d=2$ and pairs of real second-chaos polynomials on the same Gaussian space, every dimension | Weak including zero and strict for positive second moment. At unit variance the real deficit is at least $cs/1170$ | [Signed](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Signed.lean) `l1_lt_quadratic`, `pair_l1_lt_quadratic` and [Deficit](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Deficit.lean) `quadratic_abs_moment_gap` |
 | Complex $H_{1,1}$, arbitrary coefficients | Constant $\sqrt\pi/2$ with strictness for positive second moment | [Wick11](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Wick11.lean) `complex_wick11_l1_le` and `complex_wick11_l1_lt` |
-| Finite weighted Hermite equation, every order | The regularized entropy derivative after Gaussian integration by parts is a negative square. The integration step remains separate. | [Kernel calculus](STEIN.md#the-entropy-kernel-in-lean) · [Lean](Chaos/Core/EntropyKernel.lean) `scale_cancellation` |
+| Finite weighted Hermite equation, every order | The regularized entropy derivative after Gaussian integration by parts is a negative square. [The phase derivative](Chaos/Core/EntropyComparison.lean) integrates this identity. | [Kernel calculus](STEIN.md#the-entropy-kernel-in-lean) · [Lean](Chaos/Core/EntropyKernel.lean) `scale_cancellation` |
 | Unit variance, every $d>1$ | Strict comparison for a nonnegative Stein remainder or a sufficiently small residual norm | [Signed identity](STEIN.md#the-signed-identity-in-lean) `l1_lt_of_stein_remainder` and [polynomial test](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Deficit.lean) `l1_lt_of_polynomial_moments` |
 | Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |

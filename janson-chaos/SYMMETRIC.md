@@ -118,9 +118,13 @@ The [angular method](SMALL_RADIAL.md) gives larger scalar ranges.
 The proposed degree-five non-Gaussian weight in the review is unnecessary
 for that conclusion.
 
-For arbitrary signed hypergraphs (1) remains available. The two missing
-inputs for the stronger uniform bound are control of the tilted inclusion
-probabilities and a common direction for the derivative coefficients.
+For arbitrary signed hypergraphs (1) remains available. The uniform
+$12/19$ bound cannot extend to all of them. At fixed order $d$, take the
+normalized sum of independent products of $d$ distinct standard normals
+on disjoint blocks. Each product has mean zero and variance one. The central
+limit theorem and uniform integrability give squared ratios tending to
+$2/\pi>12/19$. Every finite sum still satisfies the
+[sharp strict comparison](Chaos/Core/EntropyStrict.lean) for $d\ge2$.
 
 ## Gaussian dilation in Lean
 

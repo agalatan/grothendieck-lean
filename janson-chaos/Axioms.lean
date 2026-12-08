@@ -39,3 +39,9 @@ import JansonChaos
 #print axioms Chaos.Core.EntropyKernel.scale_cancellation
 #print axioms Chaos.Core.PhaseBox.integrated_mass
 #print axioms Chaos.Core.PhaseBox.mass_lower
+#print axioms Chaos.Core.WienerChaos.exists_gamma_ne
+#print axioms Chaos.Core.gaussE_sq_pos
+#print axioms Chaos.Core.Entropy.Flow.tendsto_slope
+#print axioms Chaos.Core.Entropy.Flow.slope_gap
+#print axioms Chaos.Core.WienerChaos.l1_le_unit
+#print axioms Chaos.Core.WienerChaos.l1_lt_unit
