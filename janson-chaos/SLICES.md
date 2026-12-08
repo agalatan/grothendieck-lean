@@ -15,6 +15,10 @@ The last sections correct the resonance coefficient in Proposition 12.3
 and determine the global sign pattern of the second derivative in
 Proposition 13.1. The unrestricted comparison remains open.
 
+The [exact coordinate envelope](SLICE_ENVELOPE.md) shows why even the full
+scalar Euler identity with simultaneous rescaling and smoothing cannot
+substitute for compatibility among the slices.
+
 ## 1. A comparison from the squared slice covariances
 
 Let $X_1,\ldots,X_n$ be independent standard normals and

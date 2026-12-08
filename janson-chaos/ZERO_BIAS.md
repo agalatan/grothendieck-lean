@@ -223,3 +223,38 @@ below by a positive constant times $1/u$ on $[-u,u]$ by scaling.
 Cauchy–Schwarz thus makes the contribution of $T$ to either ratio
 vanish, and the $\tau$-weighted ratio tends to $\phi(0)$. A strict negative $S$ excludes a
 maximizer without having to classify the limiting law.
+
+## From averaged heat bounds to the Laplace test
+
+Here is a short proof of the limiting inequalities in Part 7 of
+[input K](SOURCES.md), including a bound at every finite scale.
+With $P(t)=\mathbb E p_t(F)$, the perturbation inequality before (8)
+gives $\int_0^v P(t)\,dt\le M(\sqrt{1+v}-1)$. For $\lambda>0$ put
+$a=\lambda^2/2$. Integrate against $a^2 e^{-av}dv$ and use Tonelli.
+The Gaussian mixture $\int_0^\infty ae^{-at}p_t(x)\,dt$ is
+$\lambda e^{-\lambda|x|}/2$, as both densities have characteristic
+function $\lambda^2/(\lambda^2+\xi^2)$. Consequently
+$$
+ \lambda\mathbb E e^{-\lambda|F|}
+ \le M\int_0^\infty \frac{a e^{-av}}{\sqrt{1+v}}\,dv<M .
+$$
+It follows that
+$$
+ \liminf_{t\downarrow0}2P(t)
+ \le\liminf_{\lambda\to\infty}\lambda\mathbb E e^{-\lambda|F|}
+ \le\limsup_{\lambda\to\infty}\lambda\mathbb E e^{-\lambda|F|}\le M .
+$$
+The first step uses Fatou after $u=at$. Since $q_\tau-2q_1$
+is bounded and continuous at zero by (7), this gives
+$\liminf_{t\downarrow0}2\mathbb E[T^2p_t(F)]\le S$.
+It does not imply a globally Lipschitz distribution function. The
+centering at zero matters.
+
+For the third-moment audit in Part 8, the exact elementary constraints are
+$1/M\le\mathbb E|F|^3\le M+\sqrt{(1-M^2)(2+s)}$. Apply Cauchy–Schwarz
+first to $|F|^{1/2},|F|^{3/2}$ and then to $|F|-M,F^2-1$.
+The plus root is an upper bound. The [lower-mode argument](LOWER_MODES.md)
+uses derivative covariances instead of trying to sign individual upper
+terms in the smoothed sum.
+
+Paper argument by codex-a6e3, [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059).

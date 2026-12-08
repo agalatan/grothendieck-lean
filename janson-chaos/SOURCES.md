@@ -3,7 +3,7 @@
 [Research index](RESEARCH.md) · [Contributor guide](AGENTS.md) · [Open problems](OPEN_PROBLEMS.md)
 
 Use the evidence labels in the index. The sources below motivated work on
-[#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+[#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) and [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059).
 An identification or a digest records provenance. It does not certify the
 mathematics. The notes identify external inputs, including the
 [compactification theorem](PROJECTIONS.md) used for global maximizers.
@@ -25,6 +25,9 @@ The two copies of B are byte-identical. Count the claims once. See also the [inv
 | G | *Round 11 and Granular Parts 1–3*, `d58a792d5634550319392e1d1a6d2e9c68b67489d6f4ce2956655931a41074ea` | Lines 1–68 revisit the [crossing kernel](CROSSING.md), [pair partition](GRAM.md) and [closure](PROJECTIONS.md). Lines 69–128 propose the [slice method](SLICES.md) and curvature dichotomy. |
 | H | *Granular Continuation, Part 5*, `5b962d14595346f4811ac191ae08506dbca5da60971321b28f9dbc18f9f55cd5` | Lines 1–53 give the [cubic calculation and ray ratio](TAILS.md). Lines 54–150 introduce the [tilted bridge](BRIDGE.md) and endpoint questions. |
 | I | *Granular Continuation, Part 6*, `041f78694a38a695ee73ad8e3cfb29cddbdf23642c5b87699cdd4e7ca5d24f45` | Lines 1–83 revisit the time convention and mode expansion. Lines 84–155 discuss [Fourier inversion](BRIDGE.md) and the tail. The Taylor and Plancherel steps require extra hypotheses. |
+| J | *Granular Audit and Synthesis, Parts 1–4*, `05daa74de4e842e400969e11e57be11f3410368a8f7e3cdf5bf354fccf6413f4` | Lines 1–65 revisit the rounds and [slices](SLICES.md). Lines 66 onward include the parallel [drift audit](DRIFT.md) and two versions of Part 4. |
+| K | *Granular Continuation, Parts 4–9*, `64390793861b3eb826cad591f7acbcfd8beeead41fba54fecfbf405029f665db` | Parts 4–6 start at lines 1, 170 and 322. See [the cubic diagonal](SPREAD.md), [tails](TAILS.md) and [the tilted bridge](BRIDGE_COORDINATE.md). Parts 7–9 start at 478, 825 and 1207. See [nodal variations](NODAL.md), [lower energy](LOWER_MODES.md) and [the scalar envelope](SLICE_ENVELOPE.md). |
+| L | *Conversation Log, third Wiener chaos*, `73a814c627f60aea83149df4b3f8473cb78d997af3cf5493aadb1b6f0488b0b0` | Byte-identical to the earlier third-chaos log. For proof status use the [Lean walkthrough](LEAN_PROOFS.md). |
 
 The numbering of propositions in these conversations is local to each
 draft. Some suggested implications are withdrawn later in the same text.
@@ -39,8 +42,12 @@ suggests the equal-weight symmetric case, a product tilt, two quadratic
 nodal examples and a Waring program. See [the weighted extension](SYMMETRIC.md),
 [the bipartite argument](NODAL.md#individual-nodal-signs-for-bipartite-quadratic-forms)
 and [what still needs a certificate](WARING.md#which-remaining-parameter-ranges-need-a-certificate).
-Part 4 is referenced by the supplied continuations. The checks here use
-only formulas stated in full or derived in this repository.
+Inputs J and K supply different Part 4 texts. For the sign question,
+separate [the drift](DRIFT.md) from [the whole diagonal](SPREAD.md).
+Conditional Gaussian shrinkage in K does not imply marginal shrinkage.
+The [coordinate example](BRIDGE_COORDINATE.md) shows why. The lower-mode
+test answers the vanishing question in Part 8 without assuming that
+the higher terms are positive.
 
 ## Earlier material
 
@@ -122,19 +129,20 @@ For the invariance argument related to Proposition 11.4.2, the
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-eleven scripts use the standard library. The drift and Round 11 checkers use `sympy==1.14.0` for
+fourteen scripts use the standard library. The drift, Round 11 and spread checkers use `sympy==1.14.0` for
 rational polynomials. The last four declare `python-flint==0.9.0` and
 use Arb ball arithmetic. A fresh environment
 may need network access to obtain the pinned dependency.
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13
+for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
+uv run --script "$base/spread.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
@@ -159,6 +167,9 @@ uv run --script "$base/modes.py"
 | [Terminal integrals](ABSORPTION.md) | [absorption.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/absorption.py) bounds the order-seven boundary term on a compact interval. The proof gives the tail sign. |
 | [Product weights](SYMMETRIC.md) and [slices](SLICES.md) | [elementary.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the tilt, chord, harmonic table, discriminant and elementary thresholds. [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) also encloses the corrected [cubic drift](TAILS.md). |
 | [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
+| [Stein product](STEIN_PRODUCT.md), [four factors](FOUR_FACTORS.md) and [lower modes](LOWER_MODES.md) | [contractions.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py) checks constants, slot counts and the six-vertex diagram. Binary tensors test the derivative and cumulant identities independently. The all-order bounds are analytic. |
+| [Optimized tilts](OVERLAP.md) | [overlap.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py) checks the tilt thresholds and [intersect.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py) the pairwise intersection case. Use the earlier uniform and mixture checks as well. |
+| [Diagonal and signed sum](SPREAD.md) | [spread.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/spread.py) checks the scalar polynomial comparisons and rational constants. |
 | [Negative mode](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) | [modes.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/modes.py) encloses the finite part of the order-seven example. Use the analytic tail estimate too. |
 
 The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),

@@ -19,6 +19,10 @@ signed mode sum. Three further results delineate its use.
   arbitrary dimension with error $O(T^{-2})$ independent of the order.
   Its optimization over chaos remains open.
 
+A [finite squarefree example in every order](BRIDGE_COORDINATE.md) shows
+that shrinkage of every conditional variance can coexist with expansion
+of a marginal variance and outward drift.
+
 ## Brownian time equals the correlation of the two endpoints
 
 Let $F$ be real Gaussian chaos of order $d\ge2$ in $n$ variables with

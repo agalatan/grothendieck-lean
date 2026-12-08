@@ -11,6 +11,9 @@ one-coordinate ratio is correct. In several variables the ratio can
 approach zero even as $|F|\to\infty$. This remains an obstruction
 after summing a whole lower square of modes.
 
+The [spread estimate](SPREAD.md) proves positivity of the original cubic
+lower diagonal despite the negative drift computed below.
+
 ## Correcting the cubic drift
 
 For $d=3$ the only pair inside the strict lower square is $(1,1)$.

@@ -61,6 +61,13 @@ For a nearly central spectrum this avoids estimating each mode separately.
 
 ## The joint bound
 
+The [four-factor expansion](FOUR_FACTORS.md) bounds $|C|/V$ by
+$2\cdot8^d\sqrt{s}/d^2$ for every $d\ge5$. Separately, the
+[lower-mode test](LOWER_MODES.md) allows a large middle projection
+when the lower ones are small. The [spread test](SPREAD.md) replaces
+a bound on $B/V$ with one on $\mathbb E|T|/\sqrt V$ and a weighted
+spectral error.
+
 The [variance and trace estimates](SPECTRAL.md) give complementary
 bounds, including two explicit ranges for nearly central spectra.
 The [gradient square](GRAM.md) gives an alternative exact identity

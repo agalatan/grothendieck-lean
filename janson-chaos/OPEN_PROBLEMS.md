@@ -30,6 +30,15 @@ exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
 
+Can the exponential base in the [four-factor bound](FOUR_FACTORS.md)
+$|\kappa(F,F,T,T)|\le 2\cdot 8^d\sqrt{s}\,V/d^2$ be reduced to
+$125/27$ up to polynomial factors? The Hermite example forces at least
+this base even at arbitrarily small positive $s$, and the $L^4$ to
+$L^6$ estimate attains it for $s\ge1$. The proof for small $s$ loses
+information in the triple $L^3$ bound and the sum over split slots.
+The [spread criterion](SPREAD.md) shows that the mixed moment can
+grow without bound in a family satisfying strict comparison.
+
 One place to improve the bound is the loss from replacing
 $\mathbb E[|F|T^2]$ by $\sqrt{\mathbb E[F^2T^2]V}$. Try retaining its
 joint distribution with the middle component of $T$, whose multiplier
@@ -72,6 +81,13 @@ control both a tilt and a preferred direction. Which other coefficient
 arrays admit this alternative? Magnitudes alone do not ensure alignment
 of derivative vectors. The [lower square](TAILS.md) can have a negative
 leading term even on rays with unbounded output.
+
+[Every pairwise intersecting support](OVERLAP.md) now works, with
+arbitrary coefficient signs. Can one treat supports of matching number
+two, where a disjoint pair exists but three disjoint edges are forbidden?
+The proof already allows some disjoint pairs when two conditional
+intersection means are at least one. The [scalar countermodel](SLICE_ENVELOPE.md)
+suggests retaining the joint law of several slices.
 
 ## 3. Decide the geometric test
 
@@ -133,6 +149,12 @@ to a logarithmic moment. It does not give the needed upper bound.
   one, simultaneous sign reversal already kills the cubic form.
 
 ## 5. Formalization targets
+
+For [the lower-mode theorem](LOWER_MODES.md), start with covariance
+of two sums of squares of Hermite polynomials. Formula (2) should first
+be proved for fixed-order symmetric kernels, including the second
+copy of the final contraction. This would give a test for a sequence
+of potential counterexamples using only the lower half of the modes.
 
 A short analytic target is the order-two identity in [Derivative energies](ENERGIES.md),
 equation (6), followed by the positive weighted integral (1).

@@ -104,14 +104,13 @@ a unit form is Gaussian. This gives the equality classification.
 
 For $q\ge5$ let
 $$
- \rho_q=\max\{36/484^q,\ b_q/395^q\},\qquad
- b_q=\begin{cases}11&5\le q\le52,\\1/1296&q\ge53.\end{cases}
+ \rho_q=\frac{q^4}{196\cdot64^q}.
 $$
 For any unit **positive-weight** chaos of total weight $q$ we have
 $$
  0\le s\le\rho_q\quad\Longrightarrow\quad D\ge10^{-5}s. \tag{2}
 $$
-Indeed, on ordinary chaos [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md)
+Indeed, on ordinary chaos [the four-factor expansion](FOUR_FACTORS.md)
 gives $C\le V/7$ and $V\ge s/9$ in the [Stein notation](STEIN.md).
 The summed bound there gives
 $$

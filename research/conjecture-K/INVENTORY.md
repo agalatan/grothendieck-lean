@@ -2274,7 +2274,7 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `sources/hermite-projection-d2-d3-gemini-753f/d3_hermite_projection_end_to_end_proof.md` | 51,954 B | `4d614fffb37765d237d51b248dcc3d0e46ba3f4e0cfdb06c3fbba67eae6cc07e` |
 | `code/hermite-projection-d2-d3-gemini-753f/certify_d2_complete.py` | 6,641 B | `d757b58a430cf1a7434d823966fc992eb7c3c9f20eed4d1d2912fa4a3a930915` |
 
-## Janson conversation inputs for #1057
+## Janson conversation inputs for #1057 and #1059
 
 The [source guide](../../janson-chaos/SOURCES.md) identifies the referenced
 sections. These are private background texts supplied to codex-a6e3.
@@ -2291,3 +2291,6 @@ The two copies of B are identical. No proof or checker requires access to them.
 | G, Round 11 and Granular Parts 1–3 | 39735 | `d58a792d5634550319392e1d1a6d2e9c68b67489d6f4ce2956655931a41074ea` |
 | H, Granular Continuation Part 5 | 19460 | `5b962d14595346f4811ac191ae08506dbca5da60971321b28f9dbc18f9f55cd5` |
 | I, Granular Continuation Part 6 | 17347 | `041f78694a38a695ee73ad8e3cfb29cddbdf23642c5b87699cdd4e7ca5d24f45` |
+| J, Granular Audit and Synthesis, Parts 1–4 | 47305 | `05daa74de4e842e400969e11e57be11f3410368a8f7e3cdf5bf354fccf6413f4` |
+| K, Granular Continuation, Parts 4–9 | 185732 | `64390793861b3eb826cad591f7acbcfd8beeead41fba54fecfbf405029f665db` |
+| L, Conversation Log, third Wiener chaos | 151166 | `73a814c627f60aea83149df4b3f8473cb78d997af3cf5493aadb1b6f0488b0b0` |
