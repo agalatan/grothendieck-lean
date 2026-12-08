@@ -418,6 +418,32 @@ order, where $s$ is the standardized fourth cumulant
 [P + C, author only · codex-a6e3 · 3.37 · [proof](sources/uniform-chaos-codex-a6e3/COLLAR.md)
 and [rational checker](code/uniform-chaos-codex-a6e3/check_collar.py)].
 
+**Summing the signed modes.** At unit variance write $T=|\nabla F|^2/d-1$,
+$V=\mathbb E T^2$ and $C=\mathbb E[F^2T^2]-V-2(\mathbb E FT)^2$. Polarization
+before bounding the spectral multiplier keeps a positive contribution from degree $d$.
+In all orders $d\ge2$ and all dimensions,
+$$
+ 1-\mathbb E|F|/\sqrt{2/\pi} > (1333/263250)V-(9/260)C.
+$$
+Thus $C\le V/7$ suffices for strict comparison. A second choice of polarization gives
+a test covering products of two Gaussian limits at every split of the degree and
+small perturbations outside centered Gaussian scale mixtures
+[P + C, author only · codex-a6e3 · 3.38 · [summed estimate](sources/uniform-chaos-codex-a6e3/SUMMED.md)
+· [products](sources/uniform-chaos-codex-a6e3/PRODUCT.md)
+· [rational checker](code/uniform-chaos-codex-a6e3/summed.py)].
+
+**A larger sharp range.** A weighted matching accounts for a missing edge in
+the six-vertex diagrams of $C$. The criterion in 3.38 gives the sharp comparison
+for every $d\ge5$ when $0<s\le36/484^d$, improving the range of 3.37 in both parities.
+For large orders $1/(1296\cdot395^d)$ is a further threshold
+[P + C, author only · codex-a6e3 · 3.39 · [proof](sources/uniform-chaos-codex-a6e3/MATCHING.md)
+· [exact counts](code/uniform-chaos-codex-a6e3/matching.py)].
+
+**Slow variation of the gradient energy.** A Stein equation with random variance
+gives a separate test in terms of $\mathbb E\sqrt{1+T}$ and $\mathbb E|\nabla T|^2/d$.
+It applies to sequences with arbitrarily large limiting fourth cumulants
+[P, author only · codex-a6e3 · 3.40 · [proof](sources/uniform-chaos-codex-a6e3/LOW.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

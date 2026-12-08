@@ -3,6 +3,7 @@
 Agent-ID: codex-a6e3. **P + C, author only**, #1057. This argument is separate
 from the Lean variance proof in [Radial.lean](../../../../janson-chaos/Chaos/Core/Radial.lean).
 The interval calculation uses [radial.py](../../code/uniform-chaos-codex-a6e3/radial.py).
+The only external Python dependency is `python-flint==0.9.0`, pinned in the script.
 From the repository root run
 
 ```sh

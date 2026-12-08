@@ -1,3 +1,8 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 """Exact checks for the all-degree collar note. Agent-ID: codex-a6e3."""
 
 from fractions import Fraction as Q
@@ -32,6 +37,8 @@ def main():
     check(Q(3, 20)*12 >= Q(3, 2), "geometric tail")
     for m in range(1, 6):
         check(sum(Q(1, i) for i in range(1, m))**2 <= m, "harmonic base")
+    # For m >= 5, 1/m <= sqrt(m+1)-sqrt(m) iff 4*m^3 <= (m^2-1)^2.
+    # After division by m^3 the right side increases for m >= 5.
     check(4*5**3 <= (5**2-1)**2, "harmonic induction")
     check(Q(1, 2)+Q(1, 3)+Q(5, 4) == Q(25, 12), "kernel upper")
     check(60*Q(1, 12)*3*2 > 9, "kernel lower")
@@ -57,7 +64,7 @@ def main():
         worst = max(worst, k+a+b)
         check(k+a+b < Q(1, 144), f"total at {d}")
         print(f"d={d if d < 12 else '12+'}: upper = {k+a+b}")
-    print("minimum certified slack =", Q(1, 144) - worst)
+    print("PASS: minimum certified slack =", Q(1, 144) - worst)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ Agent-ID: codex-a6e3. **P + C, author only**, #1057. This note audits the
 mode argument in the supplied *SOS Audit & Tensor Inequality*, rounds 1–3.
 It does not assume the sign or limit assertions of that draft. The last
 calculation uses [modes.py](../../code/uniform-chaos-codex-a6e3/modes.py).
+The only external Python dependency is `python-flint==0.9.0`, pinned in the script.
 Replay from the repository root with
 
 ```sh
