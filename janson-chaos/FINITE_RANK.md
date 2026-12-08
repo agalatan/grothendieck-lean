@@ -234,7 +234,8 @@ has norm at most $M/\kappa$ by (5), since the blocks are scalar.
 At later steps it has norm at most $3M/\xi$. Indeed, sum the squared
 Hilbert–Schmidt norms over $h\ge1$ to dominate the entrywise maxima.
 Each is at most $4M^2/(h\xi)^2$ by (5), and
-$\sum_{h\ge1}h^{-2}\le2$ by telescoping. By (6), the growth factors
+$\sum_{h\ge1}h^{-2}\le2$ by telescoping. Taking square roots uses
+$2\sqrt2\le3$. By (6), the growth factors
 of $M$ at step zero and at subsequent steps are respectively at most
 $$
  1+4^d Q_d u^{1-1/d}/\kappa

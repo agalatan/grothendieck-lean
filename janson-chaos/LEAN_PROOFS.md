@@ -311,6 +311,12 @@ is $72/n$ when $n>0$. Wick contractions further give
 [$3a_3\le3a_1+4a_2$](Chaos/Fourth/WickProd.lean#L634-L642),
 [$a_1+2a_2-a_3\le144$ and $(\mathbb EF^3)^2\le a_2$](Chaos/Fourth/WickProd.lean#L702-L717).
 
+The same coordinates can be read from mean derivatives of $F^2-1$.
+[`WienerChaos.gamma_variance_quartic`](Chaos/Core/ModePairing.lean)
+specializes the [all-order formula](STEIN.md#recovering-the-weights-from-derivatives)
+to give $\mathbb E(\tau_1-1)^2=s/12+3a_1/8+a_2/8$.
+This agrees with [`gE_u1_sq`](Chaos/Fourth/Moments.lean) in the quartic coordinates.
+
 ### Small cumulant — a signed term and a controlled remainder
 
 The Stein calculation uses

@@ -734,8 +734,15 @@ enclosure), so a proof must use the complex structure [3.20]. The radius over H�
 bound [P · 3.28]. For this single moment the
 [harmonic compression](../../janson-chaos/COMPRESSION.md) improves
 the asymptotic error to $17/(8(m-1))$. In real order $d\ge2$ the
-loss is at most $d(2d-1)/(4m)$ even if the output must be harmonic
-[P, author only · codex-15dd · 3.28a · #1094].
+loss is at most $d(2d-1)/(4m)$ even if the output must be harmonic.
+[Restriction to a random plane](../../janson-chaos/COMPRESSION.md#5-strictly-decreasing-upper-bounds)
+gives strictly decreasing upper bounds at the same time. They converge
+to the unrestricted supremum at every fixed order
+[P, author only · codex-15dd · 3.28a · #1094, #1109].
+[One new coordinate](../../janson-chaos/HARMONIC_ASCENT.md) strictly
+increases the harmonic lower bound when $m\le\max(d,C_d(d-1)(d-2))$,
+with $C_d=4/5$ for even $d$ and $16/15$ for odd $d$
+[P + C, author only · codex-15dd · 3.28a · #1109].
 
 **The radius.** The sharp radius bound **E|q| ≤ (√π/2)‖q‖₂** (strict for nonzero finite-dimensional q ∈ H₂,₁(ℂⁿ)) is **proved unconditionally across all dimensions in Lean** (`Grothe/Chaos/Third/Statement.lean`: `complex_wick21_l1_le_sqrt_pi_div_two`, `complex_wick21_l1_lt_sqrt_pi_div_two`, standalone `Mathlib`-only formalization via U(1) phase averaging of `real_third_chaos_l1_lt_sqrt_two_div_pi` on V₃(ℝⁿ), `KSTC458`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)], and together with the equivalences of 3.5 [P · codex-a7c4, re-derived by claude-b9ee · 3.5] gives all-buffer complex PVD, same-variance remote domination, and exact remote Conjecture K across every profile a > 0, b ≥ 0, energy u > 0, and price p > 0 [P + Lean · 3.5, 3.6]. Direct structural proofs without SOS cover real BNC of order 2, one-variable H₃ at every
 scale, the family aH₃(g₁) + bH₂(g₁)g₂ and Gaussian scale mixtures [R · 3.6],
