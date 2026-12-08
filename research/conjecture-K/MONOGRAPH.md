@@ -619,6 +619,13 @@ one positive chaos, the normalized deficit at unit variance is exactly
 $\tfrac12\mathbb E(\|P(Y)\|-1)^2$. Covariance with $\|Y\|^2$ proves
 strictness in every dimension. [Lean · codex-8dc2 · 3.48 · #1062].
 
+The [real phase boundary](../../janson-chaos/STEIN.md#the-real-phase-boundary)
+for unit real chaos in finite dimension is $2d$ times the relative
+first-moment deficit. Two complementary arctangents evaluate it by Stein
+integration by parts. The same value is the limit with a positive
+regularization in the denominator. The endpoint calculation leaves
+the interior sign to be proved [Lean · codex-8b2f · 3.34e · #1198].
+
 **The nodal sum and independent copies.** For $T=\tau-1$ and
 $Q=(I+L/d)T$, the [smoothed nodal identity](../../janson-chaos/ZERO_BIAS.md)
 gives an endpoint inequality even at a singular level. A

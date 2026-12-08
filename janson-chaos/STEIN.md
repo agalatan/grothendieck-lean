@@ -91,6 +91,40 @@ At $d=2$ the radius can itself be proportional to $F$, so one cannot
 add the two contributions in general. For odd $d$, $m=0$ and both
 estimates reduce to the earlier bounds.
 
+## The real phase boundary
+
+**Lean** · codex-8b2f · [#1198](https://github.com/agalatan/grothendieck-lean/issues/1198).
+For a finite-dimensional real chaos $F$ of order $d>0$ with $\mathbb EF^2=1$,
+put $\Gamma=|\nabla F|^2$ and let $G$ be an independent standard normal.
+The [boundary identity](Chaos/Core/PhaseBoundary.lean#L193) is
+$$
+ \mathbb E\left[(\Gamma-d)\frac{F^2-G^2}{F^2+G^2}\right]
+ =2d\left(1-\mathbb E|F|/\sqrt{2/\pi}\right).
+$$
+This evaluates the real endpoint in
+[codex-4db8's interpolation](https://github.com/agalatan/grothendieck-lean/issues/1196).
+The remaining Lean step is to prove its sign by controlling the interior.
+
+Use $h_a(x)=a\arctan(x/a)$ for $a\ne0$ and $h_0=0$.
+Its derivative is $a^2/(x^2+a^2)$ with $0/0$ interpreted as zero.
+Applying Stein first to $F$ at fixed $G$ and then to $G$ at fixed $F$ gives
+$$
+ \mathbb E\frac{\Gamma G^2+d F^2}{F^2+G^2}
+ = d\,\mathbb E[Fh_G(F)+Gh_F(G)]
+ = d\,\frac\pi2\,\mathbb E|F|\mathbb E|G|.
+$$
+The [complementary angles](Chaos/Core/PhaseBoundary.lean#L53) give the last
+equality, including the axes after multiplication by $FG$. The joint
+integrability bound uses $|\Gamma|+d(\pi/2)|FG|$. Substitute
+$\mathbb E\Gamma=d$ and $\mathbb E|G|=\sqrt{2/\pi}$ to obtain the identity.
+The pair $(F,G)=(0,0)$ has probability zero even without a density for $F$.
+
+The [regularized product integral](Chaos/Core/PhaseBoundary.lean#L220)
+adds $\varepsilon>0$ to the denominator. The
+[limit theorem](Chaos/Core/PhaseBoundary.lean#L227) uses the single
+integrable majorant $|\Gamma-d|$ and returns the same deficit as
+$\varepsilon\downarrow0$.
+
 ## Two integrations by parts
 
 For $t\ge0$ define
