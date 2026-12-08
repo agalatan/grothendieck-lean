@@ -86,6 +86,19 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Fourth.Statement.wickQuartic_l1_le_sqrt_two_div_pi
 #print axioms Chaos.Fourth.Statement.wickQuartic_l1_lt_829_div_1000
 #print axioms Chaos.Fourth.Statement.wickQuartic_l1_lt_sqrt_two_div_pi
+#print axioms Chaos.Fourth.abs_bdryStep1_4_le
+#print axioms Chaos.Fourth.abs_bdryStep2_4_le
+#print axioms Chaos.Fourth.hasDerivAt_multM4_psi
+#print axioms Chaos.Fourth.hasDerivAt_multQ4_chi
+#print axioms Chaos.NearGauss.Boundary.abs_le_sq_one_sub_of_deriv2
+#print axioms Chaos.NearGauss.Boundary.one_sub_pow_le
+#print axioms Chaos.NearGauss.Endpoint.abs_two_mul_multM_le
+#print axioms Chaos.NearGauss.Endpoint.abs_two_mul_multM_le_sub
+#print axioms Chaos.NearGauss.Endpoint.abs_two_mul_multQ_le
+#print axioms Chaos.NearGauss.Endpoint.boundaryM
+#print axioms Chaos.NearGauss.Endpoint.boundaryQ
+#print axioms Chaos.NearGauss.Multipliers.hasDerivAt_multM_psi
+#print axioms Chaos.NearGauss.Multipliers.hasDerivAt_multQ_chi
 #print axioms Chaos.Third.Statement.complex_wick21_l1_le_sqrt_pi_div_two
 #print axioms Chaos.Third.Statement.complex_wick21_l1_lt_sqrt_pi_div_two
 #print axioms Chaos.Third.Statement.real_third_chaos_l1_le_nearGauss_slope
@@ -94,3 +107,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Third.Statement.real_third_chaos_l1_lt_sqrt_two_div_pi
 #print axioms Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
 #print axioms Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
+#print axioms Chaos.Third.abs_bdryStep1_le
+#print axioms Chaos.Third.abs_bdryStep2_le
+#print axioms Chaos.Third.hasDerivAt_multM_psi
+#print axioms Chaos.Third.hasDerivAt_multQ_chi

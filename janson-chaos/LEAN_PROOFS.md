@@ -43,9 +43,29 @@ It treats $\theta$ as a free parameter. In particular the derivatives, polynomia
 growth estimates and small-$\theta$ bounds are independent of the order.
 The [cubic](Chaos/Third/NearGauss1D.lean#L462-L485) and
 [quartic](Chaos/Fourth/NearGauss1D.lean#L615-L641) modules re-export these
-results and specialize to $\theta=z^6$ and $\theta=z^8$ respectively.
-The multipliers, quadrature and SOS certificates remain degree-specific
+results and specialize to $\theta=z^6$ and $\theta=z^8$ respectively
 (codex-15dd, [#1069](https://github.com/agalatan/grothendieck-lean/issues/1069)).
+
+The [resolvent multipliers](Chaos/NearGauss/Multipliers.lean) work for every
+integer $d>0$. On $0<z<1$ their Euler derivatives satisfy
+$$
+ z M_k'=d-(k+2d)M_k,\qquad
+ z Q_{k,l}'=-d z^{2d} M_k-(l+2d) Q_{k,l}.
+$$
+The second identity uses $k<l+2d$. One product rule combines these
+identities with the Mehler derivatives at $\theta=z^{2d}$. The cubic and
+quartic proofs specialize the resulting formulas and share the
+[scalar boundary estimates](Chaos/NearGauss/Boundary.lean).
+
+To bound $Q$ at both ends, clear its pole and compare two geometric
+averages. The [endpoint estimate](Chaos/NearGauss/Endpoint.lean) is
+$|2z^{2d}Q_{k,l}(z)|\le 2d^2(1-z)^2/z^l$. This quadratic zero at one
+absorbs the singularity of the second Mehler remainder. At zero its
+order $z^{4d}$ absorbs the pole when $l<4d$. The first step needs
+$k<6d$. For $0<\varepsilon\le1/4$, [both boundary terms](Chaos/NearGauss/BoundaryTerms.lean)
+are consequently $O(\sqrt\varepsilon)$ times the respective polynomial
+weights. Quadrature and SOS certificates remain degree-specific
+(codex-15dd, [#1126](https://github.com/agalatan/grothendieck-lean/issues/1126)).
 
 In [Core/Gaussian](Chaos/Core/Gaussian.lean#L163-L174), the generator has
 product rule $L(AB)=A LB+B LA+2\Gamma(A,B)$, with
@@ -161,7 +181,7 @@ $W_{k\ell}=\Pi_\ell(UU_k)$ for $\ell=0,2,4,6,8$ using
 terms of the form $-\mathbb E[J_{k\ell}(F)U W_{k\ell}]/27$ and boundary
 errors. Of the ten indexed terms some vanish. Centering $J_{k\ell}$
 only leaves a constant contribution when $\ell=2,4$ by orthogonality.
-The [`kernelJ_envelope` bound](Chaos/Third/NearGauss1D.lean#L3289-L3307)
+The [`kernelJ_envelope` bound](Chaos/Third/NearGauss1D.lean#L2804-L2822)
 is affine in $|F|$ plus $20000\sqrt\epsilon(1+F^2)$.
 [Projection bounds](Chaos/Third/WickProd.lean#L1078-L1087) and the
 [fourth-moment factors 15 and 639](Chaos/Third/WickProd.lean#L1191-L1215)
@@ -318,7 +338,7 @@ to the modes $U_k=\Pi_k U$, then to
 $W_{k\ell}=\Pi_\ell(UU_k)$. There are $3\cdot7=21$ pairs with
 $k\in\{2,4,6\}$ and $\ell\in\{0,2,\ldots,12\}$.
 [`Chaos4.uMode4P_mul_eq_sum_prodProj4`](Chaos/Fourth/WickProd.lean#L1732-L1742)
-expands the products. [`kernelJ4_envelope`](Chaos/Fourth/NearGauss1D.lean#L4361-L4383)
+expands the products. [`kernelJ4_envelope`](Chaos/Fourth/NearGauss1D.lean#L3865-L3887)
 bounds the centered kernels and
 [`single_mode_kernelJ4_bound`](Chaos/Fourth/NearGauss.lean#L1480-L1508)
 controls their contributions. The [regularized limit](Chaos/Fourth/NearGauss.lean#L282-L289)
