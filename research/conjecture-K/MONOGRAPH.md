@@ -714,7 +714,7 @@ The [optimal variance ratio](../../janson-chaos/SHARP_VARIANCE.md)
 is the infimum of $9\operatorname{Var}(|\nabla F|^2/d)/(\mathbb EF^4-3)$
 for unit real order-$d$ chaos with positive fourth cumulant.
 Signed sums over permutations of tensor slots certify its minimum at
-a one-dimensional Hermite polynomial for $2\le d\le40$. In every
+a one-dimensional Hermite polynomial for $2\le d\le100$. In every
 order the first three corrections to one are $1/d$, $3/(4d^2)$
 and $9/(16d^3)$ as $d$ grows. Comparing conditional moments up to
 a multiple of $\log d$ shows that the Hermite value exceeds the

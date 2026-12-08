@@ -174,7 +174,7 @@ These results are author-only paper arguments with arithmetic checks.
 ## New results in these notes
 
 - The [sharp variance ratio](SHARP_VARIANCE.md) $9V/s$ is minimized
-  by a unit Hermite polynomial through order 40. In arbitrary order
+  by a unit Hermite polynomial through order 100. In arbitrary order
   the gap between its value and the infimum is smaller than every
   fixed power of $1/d$ as $d$ grows. The higher conditional moments
   come from Gram matrices even for signed contractions

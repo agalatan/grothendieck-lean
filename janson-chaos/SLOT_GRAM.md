@@ -13,7 +13,7 @@ The [exact replay](../research/conjecture-K/code/uniform-chaos-codex-a6e3/slot_g
 In every order $d\ge2$ the [variance bound](#2-a-variance-bound-in-every-order)
 improves $9V/s\ge1$ to $9V/s>1+1/d-3/(4d^2)$ for positive fourth
 cumulant $s$. The [sharp variance estimate](SHARP_VARIANCE.md) identifies the optimum
-through order 40 and determines its asymptotic expansion to all orders.
+through order 100 and determines its asymptotic expansion to all orders.
 In order five we get sharp constants for three mode
 statistics and a larger range for the signed Stein sum.
 

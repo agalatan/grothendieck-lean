@@ -51,9 +51,10 @@ six-copy term $C$ directly, beyond the range $s\le1/93000$?
 [P + C for the stated bounds, author only · codex-a6e3 · #1147].
 
 The [sharp variance ratio](SHARP_VARIANCE.md) agrees with the Hermite
-value through order 40 and to every algebraic order at infinity.
-Can one eliminate the remaining error by comparing against the
-nonaxial reference law directly? At order eight the two-pair squares
+value through order 100 and to every algebraic order at infinity.
+Does the [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
+give (8) at every order for its quadratic right side? Its heat
+flow does not preserve the whole cone of pointwise signs. At order eight the two-pair squares
 and endpoint comparisons alone fail. A uniform positive decomposition
 has to account for the omitted boundary terms [#1164](https://github.com/agalatan/grothendieck-lean/issues/1164).
 

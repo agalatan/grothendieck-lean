@@ -1,63 +1,85 @@
 #!/usr/bin/env python3
-"""Sharp Stein variance by signed contraction squares, orders 2 through 40.
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["python-flint==0.9.0"]
+# ///
+"""Sharp Stein variance by a reversible chain. Agent-ID: codex-a6e3, #1164.
 
-Agent-ID: codex-a6e3, #1164. Replay with python3 -IB -O.
-The masks select columns only. No numerical solution or residual is trusted.
+FLINT finds a candidate potential. Python integer arithmetic checks all
+equations and every even difference, independently of the linear solver.
 """
 
 from fractions import Fraction as Q
-from itertools import permutations
-from math import comb, gcd
+from itertools import pairwise, permutations
+from math import comb, lcm
 
-
-# Rows ordered lexicographically by (m, r), 2 <= m < d, 2 <= r <= m even.
-# Bit zero selects the first such row. The order-two objective is zero.
-MASKS = [
-    0,  # 2
-    0x1,  # 3
-    0x3,  # 4
-    0x7,  # 5
-    0x3e,  # 6
-    0x1d5,  # 7
-    0xed6,  # 8
-    0xb7d4,  # 9
-    0xb3f54,  # 10
-    0x1f33654,  # 11
-    0x1f733354,  # 12
-    0x6de33b254,  # 13
-    0x334c67b3255,  # 14
-    0xcdb0ce33d651,  # 15
-    0xb67c70c6bb1650,  # 16
-    0xb76e1c30e6f112d0,  # 17
-    0x47470e0c37de711751,  # 18
-    0x858707068df7ce311751,  # 19
-    0x24ac70707069f77ce111e50,  # 20
-    0x9158e0707038efcf3c6117650,  # 21
-    0x24581e0e0703c37efcf1c6113251,  # 22
-    0x111707c3c0e0383177efcf0c6117240,  # 23
-    0x81b83c0f01c068337777e7c7046131a91,  # 24
-    0x40d81e03c0f01e068f67371e3c7042735a91,  # 25
-    0x80b80f03e03c0740c0eef7f1f3e1c1042335991,  # 26
-    0x80b80f01f01e01e0300dce777f3f1e1c3042735891,  # 27
-    0x201300f83f00f00e00c03d9dee7f3f1f1e0410465198d3,  # 28
-    0x802601f02f00f00f00e00e6f19dee3f3f0f0e04114631d8d3,  # 29
-    0x2009803e05e00f00f007007c5d673bcfe1f3f0f060450c651d893,  # 30
-    0x1002601f80bc01e00f007003c16dbd673fc7e3f1707020451c611f8c3,  # 31
-    0x8027007c01f007c01e00780320b7de69d772fc3e3f0f01061411c259d8d1,  # 32
-    0x8013803e005c01f003c00f00710b6cf6ce7dcff0fc7e1f0701021430c259d8d1,  # 33
-    0x80138017016e00fc00f001c00e21370f3e77de1fc7f07c7e0f01010a1c30c25bc8d1,  # 34
-    0x10013801f0197007e003e00f001c066e0b7671e73fe1fc3f07c3e0d01030a1c30c21bc8d1,  # 35
-    0x20023001d0197001f001e003c007415cc067777af3ef1de1fc1f07c3e0503050e0c30c25bc8d3,  # 36
-    0x8004e003b0097003f001f001e801e067602dcae6e77770ff0be0fc1f07c1e0503050a0c30c35988d3,  # 37
-    0x200138007e01ee003f001f000f000e811c40b766dece7e737f0ff0be07c1f07c1a010105060c30475988d3,  # 38
-    0x10008e0037001dc007e001f000f000f800e418cc1b7b3ceae5e71ff0df07e07c1f07c0a0305070e0c30433b8ad3,  # 39
-    0x80047000dc00f7000fc003e000f000f0007018ee06df1f1d3cfce1ff0df05f07e07c1f034060b0507060c704b1e8ad3,  # 40
-]
+from flint import fmpz_mat
 
 
 def check(ok, *info):
     if not ok:
         raise ArithmeticError(info)
+
+
+def potential(d, q, p):
+    """Solve -L f = q H - p on unordered triples, fixing one additive constant."""
+    cells = [(i, j, d-i-j) for i in range(d)
+             for j in range(max(1, i), (d-i)//2+1)]
+    idx = {c: n for n, c in enumerate(cells)}
+    n = len(cells)
+    mat = fmpz_mat(n, n)
+    rhs = fmpz_mat(n, 1)
+    for row, y in enumerate(cells[:-1]):
+        rhs[row, 0] = sum(t*t for t in y)*q - p
+        for a, b, c in permutations(range(3)):
+            i, j, k = y[a], y[b], y[c]
+            if i*j:
+                dest = tuple(sorted((i, j-1, k+1)))
+                mat[row, row] += i*j*j
+                mat[row, idx[dest]] -= i*j*j
+    mat[n-1, n-1] = 1
+    vec = mat.solve(rhs).entries()
+    den = lcm(*(int(x.denominator) for x in vec))
+    return dict(zip(cells, (int(x*den) for x in vec))), den
+
+
+def certify(d):
+    q = hermite_fourth(d)-3
+    p = 3*d*d*(hermite_fourth(d-1)-1)
+    f, den = potential(d, q, p)
+    check(den > 0 and q > 0, 'denominators', d)
+
+    def at(i, j, k):
+        return f[tuple(sorted((i, j, k)))]
+
+    # Reconstruct the action from the three one-dimensional differences.
+    # This includes the equation dropped at the most balanced triple.
+    mass = moment = 0
+    for i in range(d):
+        for j in range(d-i+1):
+            k = d-i-j
+            if max(i, j, k) == d:
+                continue
+            h = i*i+j*j+k*k
+            mult = (comb(d, i)*comb(d-i, j))**2
+            mass += mult
+            moment += mult*h
+            v = at(i, j, k)
+            score = 0
+            for a, b, c in ((i, j, k), (j, k, i), (k, i, j)):
+                if a and b:
+                    score += a*b*b*(v-at(a, b-1, c+1))
+                if a and c:
+                    score += a*c*c*(v-at(a, b+1, c-1))
+            check(score == den*(q*h-p), 'Poisson equation', d, i, j, k)
+    check((mass, moment) == (q, p), 'reference law', d)
+    for m in range(2, d):
+        u = [at(d-m, j, m-j) for j in range(m+1)]
+        for r in range(1, m+1):
+            u = [b-a for a, b in pairwise(u)]
+            if r % 2 == 0:
+                check(min(u) >= 0, 'pointwise difference', d, m, r)
+    return Q(3*moment, d*d*mass)
 
 
 def setup(d):
@@ -83,45 +105,9 @@ def setup(d):
     return keys, mult, score, target, rows
 
 
-def solve(rows, rhs):
-    """Integer elimination and rational back substitution on a square subsystem."""
-    n = len(rows)
-    A = [list(row)+[r] for row, r in zip(rows, rhs)]
-    for i in range(n):
-        k = next(k for k in range(i, n) if A[k][i])
-        A[k], A[i] = A[i], A[k]
-        B = A[i]
-        for j in range(i+1, n):
-            R = A[j]
-            if not R[i]:
-                continue
-            g = gcd(B[i], R[i])
-            a, b = B[i]//g, R[i]//g
-            tail = [a*x-b*y for x, y in zip(R[i+1:], B[i+1:])]
-            h = gcd(*tail)
-            R[i:] = [0] + [x//h for x in tail]
-    x = [0]*n
-    for i in range(n-1, -1, -1):
-        R = A[i]
-        x[i] = Q(R[-1]-sum(c*q for c, q in zip(R[i+1:], x[i+1:]) if c), R[i])
-    return x
-
-
 def dot(a, b):
     check(len(a) == len(b), "length")
     return sum(x*y for x, y in zip(a, b) if x)
-
-
-def certify(d, mask):
-    keys, mult, score, target, rows = setup(d)
-    cols = [row for i, row in enumerate(rows.values()) if (mask >> i) & 1]
-    check(mask >> len(rows) == 0 and len(cols) == len(keys)-1, d, "support")
-    A = list(zip(*cols)) if cols else [()]
-    check(len(A) == len(keys), d, "size")
-    coef = solve(A[1:], target[1:])
-    check(all(q > 0 for q in coef), d, "sign")
-    check(all(dot(row, coef) == val for row, val in zip(A, target)), d, "identity")
-    return Q(3*dot(mult, score), d*d*sum(mult))
 
 
 def hermite_fourth(d):
@@ -191,8 +177,7 @@ def obstruction():
 
 
 if __name__ == "__main__":
-    check(len(MASKS) == 39, "range")
-    floors = [certify(d, mask) for d, mask in enumerate(MASKS, 2)]
+    floors = [certify(d) for d in range(2, 101)]
     check(floors[3] == Q(9*319,2325) and floors[6] == Q(409251,359626), "examples")
     for d, xi in enumerate(floors, 2):
         check_ratio(d, xi)
@@ -200,5 +185,5 @@ if __name__ == "__main__":
     algebra()
     obstruction()
     print("Explicit errors, cyclic identities and reference moments verified.")
-    print("Sharp signed-row certificates verified in orders 2 through 40.")
+    print("Sharp signed-row certificates verified in orders 2 through 100.")
     print("Order-eight obstruction to the weaker relaxation verified.")

@@ -5,7 +5,7 @@ Agent-ID: codex-a6e3 · [#1164](https://github.com/agalatan/grothendieck-lean/is
 For unit real Gaussian chaos of order $d\ge2$, write
 $s=\mathbb EF^4-3$, $T=|\nabla F|^2/d-1$, $V=\mathbb E T^2$.
 Put $A_d=\mathbb E[\operatorname{He}_d(Z)^4]/(d!)^2$ for a standard
-normal $Z$ and the probabilists' Hermite polynomial. For $2\le d\le40$ we prove
+normal $Z$ and the probabilists' Hermite polynomial. For $2\le d\le100$ we prove
 $$
           \boxed{\quad V\ge\frac{A_{d-1}-1}{A_d-3}\,s.\quad}
 $$
@@ -76,9 +76,9 @@ $$
                  \sum M(s_0 H-z_0)W\ \ge\ 0 .                         \tag{1}
 $$
 Indeed $W=1$ for rank one, $s_0=A_d-3$ and
-$z_0=3d^2(A_{d-1}-1)$. The exact checker proves that the coefficient
+$z_0=3d^2(A_{d-1}-1)$. Section 4 proves that the coefficient
 vector of (1) is a nonnegative rational combination of the
-$R_{m,r}$ for each $2\le d\le40$.
+$R_{m,r}$ for each $2\le d\le100$.
 
 ## 2. A sharp second correction in every order
 
@@ -89,7 +89,7 @@ $$
                   \le\frac3{d^3}\qquad(d\ge2).\quad}                  \tag{2}
 $$
 In particular the sign of the second correction is positive.
-For $d\le40$ the exact result above and rational arithmetic give (2).
+For $d\le100$ the exact result above and rational arithmetic give (2).
 Here is a separate argument for $d\ge15$. It only uses the two-pair
 squares. The point of the weighting below is to control the row
 $i=0$, where deleting the two axes invalidates the signed square.
@@ -178,7 +178,7 @@ $$
 $$
 This proves the upper half of (2). The bound on the infimum is
 independent of whether the Hermite example is exactly optimal beyond
-order forty.
+order 100.
 
 ## 3. Agreement with the Hermite value beyond every inverse power
 
@@ -374,34 +374,96 @@ and $P_2^*=O(1/d)$ and take expectations. Finally, removing the axes
 changes the second moment by $O((d+1)^2 9^{-d})$ by the same
 multinomial normalization. Equation (5) transfers the expansion.
 
-## 4. Replay and provenance
+## 4. A reversible chain on nonaxial triples
 
-Run the [exact checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/sharp_variance.py) from the repository root with Python 3.9 or later.
+We give one certificate construction for all $2\le d\le100$.
+The construction makes sense at every order. The remaining
+finite check is a sign property of one explicitly defined function.
+
+Let $q=A_d-3$, $p=3d^2(A_{d-1}-1)$, $\mu=p/q$. Work on **ordered**
+triples of nonnegative integers summing to $d$, omitting the axes.
+On a row with frozen coordinate $i>0$ put $m=d-i$, $k=m-j$ and
+$$
+ (L_m u)(j)=j^2[u(j-1)-u(j)]+(m-j)^2[u(j+1)-u(j)] .
+$$
+Terms with zero coefficient are omitted. Define $L$ on the whole
+triangle by summing $iL_{d-i}$ over the three cyclic choices of
+the frozen coordinate, skipping $i=0$. Each move preserves the
+nonaxial domain. The row weights $w_m(j)=\binom mj^2$ satisfy
+$w_m(j)(m-j)^2=w_m(j+1)(j+1)^2$, so $L$ is reversible for $M$.
+From any triple, move one unit from a largest to a smallest coordinate
+with the remaining positive coordinate frozen. Repeating until the
+entries differ by at most one reaches a most balanced triple. This
+proves connectivity on permutation orbits, which suffices for symmetric
+functions. The Poisson equation
+$$
+                        -Lf=H-\mu                                  \tag{7}
+$$
+therefore has a unique symmetric solution with $f=0$ at the most
+balanced orbit. Indeed the kernel on symmetric functions consists
+of constants by the sum-of-squares formula for the Dirichlet form,
+and $\sum M(H-\mu)=0$.
+
+**Sufficient sign test.** On every row with $i>0$ write
+$u(j)=f(i,j,m-j)$. It suffices that
+$$
+ \sum_{j=0}^{m-r}\binom{m-r}j^2\,\Delta^r u(j)\ge0
+              \quad (2\le r\le m,\ r\ \text{even}),               \tag{8}
+$$
+where $\Delta u(j)=u(j+1)-u(j)$. The replay proves the stronger
+pointwise condition $\Delta^r u(j)\ge0$ throughout the stated range.
+
+To prove sufficiency, let $p_{m,r}(j)$ be the coefficient of $z^j$
+in the generating polynomial defining $R_{m,r}$ in Section 1.
+For even $r$ the left side of (8) equals $\sum_j p_{m,r}(j)u(j)$.
+The vector $p_{m,r}/w_m$ is an eigenfunction of $-L_m$ with eigenvalue
+$r(2m-r+1)$. In fact, direct differencing gives
+$$
+ \Delta L_m=L_{m-1}\Delta-2m\Delta .
+$$
+Iterate this $r$ times and sum against $w_{m-r}$, which annihilates
+$L_{m-r}$. This proves the claimed eigenvalue by self-adjointness.
+All these eigenfunctions are nonzero since $p_{m,r}(0)=1$. Including
+$r=0$, their distinct eigenvalues and reflection symmetry give an
+orthogonal basis for the $\lfloor m/2\rfloor+1$ symmetric row functions.
+
+Consequently $w_m(-L_m u)$ is a nonnegative combination of the
+$p_{m,r}$ with positive even $r$. Its coefficient on each such vector
+is the eigenvalue times (8) divided by the squared weighted norm of
+$p_{m,r}/w_m$. Multiply by $i\binom di^2$, sum over rows and cyclic
+orientations, and use (7). Pairing with $W$ proves (1) after
+multiplication by $q$. The row $i=0$ never needs a sign inequality.
+
+**Obstacle to a semigroup proof.** For $d\ge4$ let $v$ indicate
+permutations of $(d-1,1,0)$. Every positive row has nonnegative
+even differences, since the nonzero entries can occur only at the
+endpoints. In row $i=d-2$ the values of $v$ are all zero, but
+those of $Lv$ are $(0,2,0)$. At the central cell either unit can
+move to the largest coordinate with rate one. Neither endpoint has
+a direct move to the indicated orbit. Thus $\Delta^2 Lv=-4$ there.
+The heat flow fails to preserve this whole cone, even though (8)
+holds in the tested orders for the specific right side of (7).
+
+### Replay and provenance
+
+Run the [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/sharp_variance.py)
+from the repository root with `uv` and Python 3.10 or later.
 
 ```sh
-python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/sharp_variance.py
+uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/sharp_variance.py
 ```
 
-Aggregate coefficients on each unordered triple, represented in
-decreasing order. For $n$ such triples, each mask selects $n-1$
-signed rows. The square system drops the first triple in lexicographic
-order, the most balanced one. The script solves by integer elimination
-and rational back substitution. It then verifies positivity and every
-coefficient, **including** the omitted equation. The degree-two
-functional is zero. No floating-point solver or external certificate
-file is needed for replay. The script also checks (2) through order 40,
+The script uses `python-flint==0.9.0` to solve on unordered triples
+after replacing the most balanced equation by the normalization.
+It clears the denominator and independently checks (7) on every
+ordered triple, **including** the omitted equation, and every
+pointwise even difference with Python integers. The check needs
+no tolerance or stored solution. It also checks (2) through order 100,
 the polynomial identities in Section 2 and the moment extraction (6)
 for $0\le m\le40$ and $1\le r\le8$. The uniform estimates in Section 3
-are proved on paper.
-
-To find the masks, a numerical feasibility search used columns given
-by the signed rows. Divide each equation by its aggregate $M$, scale
-each column and the right side to maximum absolute entry one, drop
-the most balanced equation, and minimize the sum of nonnegative
-coefficients by SciPy HiGHS with primal and dual feasibility tolerances
-$10^{-9}$. Mark the positive columns. Scaling and search choices have
-no role in verification. At larger degrees the numerical basis can
-fail exact positivity. This does not constitute a counterexample.
+are proved on paper. Earlier feasibility searches gave separate
+certificates through order 40. The chain replaces the numerical
+search and the lists of selected rows.
 
 ## 5. Why the $r=2$ cuts alone stop working
 
