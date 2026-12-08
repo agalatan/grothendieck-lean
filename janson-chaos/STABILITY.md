@@ -205,6 +205,13 @@ $(n,k)$ the ratio is at most $c\cdot79784/100000$, independently of $m$.
 When $m=1$ the ratio factors as $c$ times that of $P_1$. Obtaining
 $2/\pi$ this way still requires the Gaussian comparison for $P_1$.
 
+For a shift depending on the coefficients' inputs, write $b$ for its
+variance at unit normalization. If the terms linear in the block and of
+positive degree in a fixed orthogonal direction have variance $p>0$, then
+$b\le(4125/8464)p^2$ suffices for a [strict gap](SHIFTED_LINE.md).
+If the shift itself has only positive degrees in that direction, $p\ge323/1000$
+suffices with no separate restriction on $b$.
+
 ## A test on the Hermite support of a high-order polynomial
 
 Let $F$ be any finite-dimensional unit real chaos of ordinary order
