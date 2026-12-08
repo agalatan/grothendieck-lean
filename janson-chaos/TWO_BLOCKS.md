@@ -82,6 +82,8 @@ $$
  \log Z_*\le L=\frac{3rY^2}{8}+\frac{rY^3e}{6(1-Ye)}
                      -\frac Y2+\frac{Y^2e}8<0.
 $$
+The coefficient of $m$ in $\log Z_*$ is positive since
+$(1-t)(1+t/2)^2=1-3t^2/4-t^3/4<1$, so $m\le rd^2/2$ gives the upper bound.
 Write $Z=\sum_{a=0}^6L^a/a!\ge e^L$. Convexity on $0\le\ell\le1$ gives
 $h^{d\ell}\le\exp(Y\ell/2)\le1+4\ell/7$ since $\exp(Y/2)<11/7$.
 As $w\ge1/2$, $\sum\omega_{jk}\ell\le1/20$, so
@@ -109,6 +111,7 @@ The even moments in (2) have nonnegative coefficients in $z^2,s,d^{-2}$.
 To bound the expectation of the polynomial from above, for $c_a\ge0$
 use $s=r+e$, $d^{-2}=e^2$ and scale $Y/2$ in $c_a(Y/(2+t))^{2a}M_{2a}$.
 For $c_a<0$ use the lower endpoints $r-e^2,0,Y/(2+Ye)$.
+Indeed $s\ge N/d^2\ge r-1/d^2\ge r-e^2$ by the floor in $N$.
 This gives a polynomial $Q(z^2)$ of degree at most five. The checker
 compares its six Bernstein coefficients to those of its endpoint chord,
 giving $Q(v)\le Q(0)+bv$ on $[0,1]$ with $b=Q(1)-Q(0)\le-2/35$.

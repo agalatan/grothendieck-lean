@@ -45,6 +45,11 @@ form with fourth cumulant $s$. The smallest limiting slope at zero
 is $1/96$. [The proof](MIXED_STABILITY.md) transfers a dimension-free
 fourth-cumulant gap to the subspace family above for every fixed order.
 
+**Approximating the supremum (P, author only).** For every real order
+$d\ge2$ and $0<e\le1$, the [finite-rank argument](FINITE_RANK.md)
+gives an explicit $n_*(d,e)$ with $M_d\le M_d(n_*)+e$. The rank bound
+grows as the error shrinks. It gives no fixed dimension for equality.
+
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
 in the same finite dimension. Matrix directions can miss an unstable
@@ -182,7 +187,8 @@ give entry points. These are source-level statements on this branch.
 | Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
 | Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |
-| $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison. Includes $n\le2d$ for $d\ge112$ | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
+| $d\ge5$ through $n=d$, increasing to $n=7d$ for $d\ge45$ | Euclidean norm ratio $\le79784/100000<\sqrt{2/\pi}$ for any nonzero finite family. See [all seven cutoffs](RADIAL_WEIGHT.md#cubic-weight-in-lean) | [CubicRadial](Chaos/Core/CubicRadial.lean#L221-L265) `l1_le_of_cubic_radial_family`, `WienerChaos.l1_lt_of_cubic_radial` and [the pair bound](Chaos/AnyOrder.lean#L140-L151) `pair_l1_le_of_cubic_radial` |
+| $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison from the two variances | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
 | Harmonic, $625(n+d)\le692d^2$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L178) `l1_lt_of_harmonic_dilation` |
 | Biharmonic, $d\ge2$, $n+d\le d^2$, $8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L315) `l1_lt_of_biharmonic` |
 | Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test, or for harmonic components with $5000(n+d)\le10349d^2$ | [Radial transfer](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and [direct dilation](Chaos/Core/Dilation.lean#L208) `pair_l1_lt_of_harmonic_dilation` |
@@ -190,7 +196,7 @@ give entry points. These are source-level statements on this branch.
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
 
-The general real radial test is
+The variance-based real radial test is
 $$
  (\pi-2)\left(\sqrt{2n}+\sqrt{2n+2d(n+d)}\right)^2<8d^2 .
 $$
@@ -198,6 +204,9 @@ The integer test uses truncated natural subtraction in Lean. In real arithmetic
 keep $5d-2n\ge0$ before squaring. For the complex radial test, phase averaging
 uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core/ComplexTransfer.lean).
 
+The earlier integer tests remain available as `l1_lt_of_harmonic_dimension`
+in [Radial](Chaos/Core/Radial.lean) and `pair_l1_lt_of_harmonic` in
+[AnyOrder](Chaos/AnyOrder.lean).
 The [dilation proof](SYMMETRIC.md#gaussian-dilation-in-lean) applies directly to the
 norm of a harmonic pair and does not require phase symmetry.
 
@@ -227,8 +236,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
 | $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
-| $d\ge2$, joint cumulant $C\le V/7$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, signed sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) |
-| $d\ge5$, $0<s\le\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md) | [P+C, four Wick factors](FOUR_FACTORS.md) |
+| $d\ge2$, joint cumulant $C\le V/7+(104/81)(s/3-V-b^2)$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, gain from every mode](STEIN.md#a-gain-from-every-stein-mode) |
+| $d\ge5$, $0<s\le(7A_d)^2\rho_d$ with $\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$. At zero skewness use $A_d^0$ instead | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md). The factor over $\rho_d$ exceeds $11.96$ at $d=5$ (zero skewness) and $3.74$ at $d=6$ (general) | [P+C, definitions and proof](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) |
 | $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
 | Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in any dimension, gap greater than $1/750$ at unit variance for $d\ge5$ | [P+C, overlap](OVERLAP.md) |
 | $d\ge2$, $R\ge61/100$, $\delta\le3/40$ in the spread test | Relative deficit greater than $V/800$ for $V>0$ | [P+C, spread](SPREAD.md) |
@@ -246,7 +255,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
 | Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |
 | Growing order, more than $1-(2/\pi)/(5407/6561)$ of gradient energy in $o(d^2)$ directions with fixed positive slack | Eventual strict sharp comparison | [P+C, subspace test](KYFAN.md) |
-| Global maximizer on ordinary chaos with partial Laplacians converging to zero, including countable squarefree inputs | Its sign has no projections of orders $1,\ldots,d-1$. There is an additional strict bound on harmonic tests in finite dimension | [P, Mellin endpoint and raising operators](MELLIN.md#a-boundary-form-and-the-lower-sign-projections) |
+| Global maximizer allowing fresh weighted coordinates, itself ordinary with partial Laplacians converging to zero, including countable squarefree inputs | Its sign has no projections of orders $1,\ldots,d-1$. There is an additional strict bound on harmonic tests in finite dimension | [P, Mellin endpoint and raising operators](MELLIN.md#a-boundary-form-and-the-lower-sign-projections) |
 | Nonlinear global maximizer $X+\sigma G$ with $X$ ordinary of order $d\ge3$, $\sigma>0$ and $G$ independent Gaussian of weight $d$ | On countably infinitely many old coordinates the second-variation deficit is nonzero at $r=\max(1,\lceil(d-2)/3\rceil)$ and noncompact in grades $r<k<d$ | [P, lower grades](TILT.md#a-necessary-gap-in-the-lower-grades) |
 | Every nonlinear global maximizer on the positive-weight space | Strictly positive $\mathbb E[\lvert F\rvert Q]$ with $Q=(I+L/d)(\tau-1)$ | [P, strict sign](NODAL_SIGN.md) |
 | Every diagonal mode $0<2a/d<2$ | Drift at least $1/2000$ after changing potentials, with a signed remainder | [P+C, diagonal estimate](DRIFT.md) |

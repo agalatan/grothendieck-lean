@@ -47,7 +47,10 @@ $$
 $$
 Here $T$ is centered by Gaussian integration by parts. The
 [product identities](STEIN_PRODUCT.md#1-the-target-moment) give
-$s/9\le V\le s/3$, and $V>0$ because the highest-degree part of
+$s/9\le V\le s/3$. For the lower bound their Cauchy–Schwarz estimate
+gives $s^2/9\le V(s-X^2)\le Vs$, where $X^2$ is the sum of squared
+contraction norms defined there. Divide by $s$ if positive, with the
+zero case immediate. Also $V>0$ because the highest-degree part of
 $|\nabla G|^2$ is a nonzero sum of squares. We will prove
 $$
  \frac C V\le K_d,\qquad K_d=\frac38\frac{(125/9)^d}{\sqrt{d+1}}.        \tag{2}

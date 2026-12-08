@@ -33,6 +33,57 @@ factors in each Wick triangle. The cutoff is larger than
 $d^4/(196\cdot64^d)$ by a factor $9D_d^{3/2}/100\ge144/25$.
 The exponential base remains open.
 
+### Enlarged cutoff in every order
+
+**P+C, author only** · codex-15dd · [#1069](https://github.com/agalatan/grothendieck-lean/issues/1069).
+For $d\ge5$ put
+$$
+ a=\frac{643}{2000},\quad r=\frac{29}{100},\quad g=\frac{27}{130},
+ \quad k=\frac{2}{15(d-1)},\quad h=g-k,\quad e=\frac{437}{1228500}.
+$$
+Define two allowable ratios for $C/V$,
+$$
+ A_d=\frac{2(a+k-e)}{h}-\frac{r^2}{h^2}-1,\qquad
+ A_d^0=\left(\frac{a+k-e}{r}\right)^2-1 .
+$$
+With $\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$, the absolute deficit is at least
+$10^{-5}s$ whenever
+$$
+ \boxed{s\le(7A_d)^2\rho_d,\qquad
+  \text{or}\quad b=0\ \text{and}\ s\le(7A_d^0)^2\rho_d.}          \tag{1a}
+$$
+This includes countable positive-integer weighted chaos of weight $d$.
+Odd orders have $b=0$ by the measure-preserving change
+$X_i\mapsto(-1)^{w_i}X_i$. At order five the zero-skewness cutoff is between
+$11.96$ and $11.97$ times the cutoff in (1). For comparison, at order six
+the general factor $(7A_6)^2$ is between $3.74$ and $3.75$.
+
+To prove this, keep the [gain from every mode](STEIN.md#a-gain-from-every-stein-mode)
+before applying Young's inequality. Write $c=\sqrt{2/\pi}$,
+$\Delta=1-\mathbb E|F|/c$ and $P=\|\Pi_d T\|_2^2$.
+Each nonmiddle mode satisfies $q_m^{-1}-1\ge1/(d-1)$, so
+$s/3-V-P\ge(V-P)/(d-1)$. Since $P\ge b^2$ and $h>0$,
+$$
+ 3\Delta\ge(a+k)V-r\sqrt{V(V+C+2b^2)}+h b^2 .
+$$
+This weak inequality passes unchanged to weighted limits by the
+[joint approximation](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
+used in §3. It needs no assumption on the skewness of the approximants.
+The same applies to $V\ge s/9$ and the bound on $|C|$ in (1).
+
+For $C\le A_d V$, bound the square-root term including $r$ by
+$r^2V/(2h)+h(V+C+2b^2)/2$. For $b=0$ and $C\le A_d^0 V$ use the
+square root directly. In either case $3\Delta\ge eV$, so
+$c\Delta\ge(ce/27)s\ge10^{-5}s$. The first bound in (1) gives exactly
+the required ratios under (1a). Both cutoffs improve on (1), since
+$$
+ A_d-\frac17=\frac{k}{h}\left(\frac{22}{7}-\frac{r^2}{gh}\right)>0,
+ \qquad
+ A_d^0-A_d=\left(\frac{a+k-e}{r}-\frac r h\right)^2 .
+$$
+Here $k\le1/30$. The [exact checker](../research/conjecture-K/code/stein-modes-codex-15dd/gain.py)
+verifies the constants, both comparisons and the two identities for $5\le d\le1000$.
+
 ## 1. Separate the top order
 
 By [the product normalization](STEIN_PRODUCT.md#1-the-target-moment),

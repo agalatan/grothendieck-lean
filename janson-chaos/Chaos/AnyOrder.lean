@@ -1,4 +1,5 @@
 import Chaos.Core.ComplexTransfer
+import Chaos.Core.CubicRadial
 import Chaos.Core.Dilation
 import Chaos.NearGauss.AbsoluteMoment
 
@@ -10,8 +11,9 @@ standardized fourth cumulant of a nonzero polynomial. In `Chaos.Core.WienerChaos
 
 * `l1_lt_of_dim_lt_order` proves the strict Gaussian comparison when `1 ≤ n < d`.
   The radial proof applies if `5n(d+5) ≤ 9d²`, or if `8(n+d) ≤ 7d²` and the polynomial
-  is harmonic. For `d ≥ 112`, `l1_lt_of_dim_le_twice_order` covers all `n ≤ 2d`.
-  See `l1_lt_of_radial` and `l1_lt_of_harmonic` for finer conditions.
+  is harmonic. The cubic radial test gives a uniform gap for `n ≤ d` from order five onwards.
+  In particular it covers `n ≤ 2d` for `d ≥ 7` and `n ≤ 7d` for `d ≥ 45`.
+  See `CubicRadialRange` and `l1_le_of_cubic_radial_family` for the Euclidean norm bound.
 * `l1_lt_of_harmonic_dilation` allows `625(n+d) ≤ 692d²` for harmonic chaos.
   For two harmonic components, `pair_l1_lt_of_harmonic_dilation` gives the complex
   constant under `5000(n+d) ≤ 10349d²`. For biharmonic chaos of order at least two,
@@ -133,6 +135,19 @@ theorem WienerChaos.pair_l1_lt_of_radial (ha : WienerChaos d a) (hb : WienerChao
   let h := (ha.const_mul (Real.cos θ)).sub (hb.const_mul (Real.sin θ))
   rw [sq] at hθ
   simpa only [sq] using h.l1_lt_of_radial hn hθ hreg
+
+/-- The Euclidean bound for a complex pair on the same real coordinates. -/
+theorem WienerChaos.pair_l1_le_of_cubic_radial (ha : WienerChaos d a) (hb : WienerChaos d b)
+    (h : CubicRadialRange n d) (hv : 0 < gaussE n (a ^ 2 + b ^ 2)) :
+    (∫ x, √(eval x a ^ 2 + eval x b ^ 2) ∂stdGaussian n) ≤
+      79784 / 100000 * √(gaussE n (a ^ 2 + b ^ 2)) := by
+  have hF : ∀ i : Fin 2, WienerChaos d (![a, b] i) := by
+    intro i
+    fin_cases i
+    · exact ha
+    · exact hb
+  simpa [Fin.sum_univ_two] using l1_le_of_cubic_radial_family hF h
+    (by simpa [Fin.sum_univ_two] using hv)
 
 private lemma lower_of_orthogonal (hF : WienerChaos d F) (hd : 1 < d)
     (hv : gaussE n (F ^ 2) = 1) {P : MvPolynomial (Fin n) ℝ} {u : ℝ}
