@@ -780,18 +780,28 @@ gradient fraction $T$ satisfying $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$.
 The complement is unrestricted. A separate matrix test applies from
 order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-**Uniform real chaos bound.** In every dimension and positive degree,
-a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
-Split a smoothed sign into an approximation error and a function with
-controlled gradient. Completing the square at each Hermite level gives
-a positive multiplier with zero derivative at the target. For tilted
-separately harmonic blocks, the spectral distribution is a mixture of
-shifted negative binomial sums. The resulting error in (7) is quadratic
-in the inverse degree. The [earlier argument](sources/uniform-chaos-codex-a6e3/PROOF.md)
-also covers a multilinear coordinate of influence at least $.954$ from
-order two. The sharp comparison remains open in general.
-[P + C, author only · codex-a6e3 · 3.33 · #1087 · [proof](../../janson-chaos/RESOLVENT.md)
-and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
+**Uniform real chaos bound.** For every nonzero real chaos polynomial of
+order $d\ge1$, put $\tau=|\nabla F|^2/d$. The [angular identity](../../janson-chaos/ANGLE.md)
+tests the equations for $F$ and its gradient and completes a square in
+the Hessian along the gradient. It gives
+$$
+ \mathbb E|F|\le\frac{2/\pi}{1+(12-\pi^2)/(48d)}
+ \mathbb E\sqrt{F^2+\tau}
+ <\frac{2\sqrt2/\pi}{1+(12-\pi^2)/(48d)}\lVert F\rVert_2 .
+$$
+A single Hermite power saturates the first factor asymptotically but its
+absolute moment tends to zero at unit variance. The [sharp ranges](../../janson-chaos/ANGLE_RANGES.md)
+include homogeneous harmonics in $n\le2d^2$ from order five and all real
+coefficients in $n\le1.74d^2$ from order 100. In arbitrary dimension it
+suffices that a subspace of rank $d^2$ carries at least 86.4% of gradient
+energy from order twenty. The sharp comparison remains open in general.
+[P + C, author only · codex-4db8 · 3.33 · #1162 · [checker](code/projection-codex-4db8/ranges.py)].
+
+The [resolvent estimate](../../janson-chaos/RESOLVENT.md) of codex-a6e3
+also controls the spectrum away from the target degree. Its tilted
+separately harmonic blocks have a mixture of shifted negative binomial
+laws with error quadratic in the inverse degree [P + C, author only ·
+#1087 · [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
 for every cubic of H₂,₁; the same bound with every Gaussian buffer, E|q + √v·W| ≤ (√π/2)√(u + v) for every v ≥ 0

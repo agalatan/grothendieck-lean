@@ -22,7 +22,9 @@ $\mathbb E|F|<\sqrt{2/\pi}$ holds in each of the following ranges.
 down to orders 5 and 13 respectively. [Shifting the center](SHIFT.md)
 allows additional coordinates of unrestricted dimension.
 
-The argument uses a single weight. The angular projection estimate
+The [value-and-gradient estimate](ANGLE_RANGES.md#general-chaos-and-a-subspace-of-high-gradient-energy)
+improves the limiting dimension ratio to $1/\log(1/(\pi/2-1))$.
+The argument below uses a single weight. The angular projection estimate
 loses accuracy as the radial index increases. The extra denominator
 in the weight compensates for that loss via two radial moments.
 

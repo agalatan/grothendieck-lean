@@ -20,6 +20,10 @@ particular, no polynomial lower bound on an exponential over a half-line
 is needed. The multiplier also reduces the error in the tilted comparison
 for squarefree forms to order $d^{-2}$ in the bounded-cost regime.
 
+For a single chaos level the [angular inequality](ANGLE.md) improves
+(1) to $2\sqrt2/\pi$ with a further finite-degree gain. The multiplier
+below also controls sums of different levels.
+
 ## The scalar certificate
 
 Set $a=41/100$, $C=(90743/100000)^2$ and let

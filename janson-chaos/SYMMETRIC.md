@@ -158,6 +158,10 @@ use a separate paper argument.
 
 ## A stronger range for scalar harmonic chaos
 
+The [spherical angular estimate](ANGLE_RANGES.md#spherical-eigenfunctions)
+now covers $n\le2d^2$ for every $d\ge5$. The argument below uses a
+different estimate on the spherical sign.
+
 For a scalar harmonic homogeneous polynomial, the sign on the sphere
 has a radially constant lift bounded by one. Only spherical degree $d$
 pairs with $F$. Thus the [angular projection bound](DAMPED.md#the-angular-price-of-a-radial-index)

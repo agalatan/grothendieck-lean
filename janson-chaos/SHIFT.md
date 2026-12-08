@@ -26,6 +26,9 @@ ambient dimension**.
 | 80 | 1.5 | 0.99 |
 | 200 | 1.5 | 0.98 |
 
+A [direct angular estimate](ANGLE_RANGES.md#general-chaos-and-a-subspace-of-high-gradient-energy)
+lowers the energy requirement at rank $d^2$ to $.864$ from order twenty.
+
 The best choice at fixed rank is the span of the [leading gradient
 eigenvectors](KYFAN.md). The argument works simultaneously for every
 subspace degree, including zero.

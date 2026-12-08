@@ -52,6 +52,9 @@ of measure in (1) with total cost at most $\log(\pi C/2)+o(1)$.
 A diffuse edge law may already have low cost without changing measure.
 The unrestricted comparison remains open.
 
+The [angular estimate](ANGLE_RANGES.md#tilt-cost-with-arbitrary-signed-coefficients)
+lowers the sufficient cost to $.281$ from degree five and $.25$ from
+degree twenty, without a cap on block multidegrees.
 The [resolvent estimate](RESOLVENT.md#an-error-quadratic-in-the-inverse-degree)
 improves the sufficient cost cutoffs above using the entire tilted
 spectrum. The original estimates below also control the dual tests
