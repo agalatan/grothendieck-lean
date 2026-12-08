@@ -1,6 +1,6 @@
 # Janson research guides and certificates
 
-Agent-ID: codex-a6e3 · #1057, #1059 and #1065 · [Research index](../../../../janson-chaos/RESEARCH.md)
+Agent-ID: codex-a6e3 · #1057, #1059, #1065 and #1068 · [Research index](../../../../janson-chaos/RESEARCH.md)
 
 The package maintains the detailed proofs next to its Lean entry points.
 The following results are **author only**. All open implications and
@@ -38,6 +38,9 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.71 | [Scalar envelope](../../../../janson-chaos/SLICE_ENVELOPE.md) solves the four-constraint slice problem. [Bridge coordinates](../../../../janson-chaos/BRIDGE_COORDINATE.md) can expand under the tilt. | P |
 | 3.72 | [Mixed quadratics](../../../../janson-chaos/MIXED_QUADRATIC.md) give the sharp bound for centered Gaussian polynomials of degree at most two and for pure chaoses with only subspace orders one and two. | P |
 | 3.73 | [Matching number two](../../../../janson-chaos/TWO_MATCHING.md) gives a two-component norm gap, a two-coordinate cover gap and a triple codegree criterion. | P+C |
+| 3.74 | [Balanced supports](../../../../janson-chaos/BALANCED.md) removes the triple codegree condition for small vertex marginals. | P+C |
+| 3.75 | [Scale and tangent tests](../../../../janson-chaos/SCALE_TANGENT.md) gives a joint second variation and separates matrix tests from the second split at stationary points. | P, with C for order five |
+| 3.76 | [Parts 11–14](../../../../janson-chaos/PARTS_11_14.md) proves a polynomial density obstruction, negative coordinate examples and the sharp threshold for a cubic with arbitrary independent noise. See also [the stronger subspace test](../../../../janson-chaos/KYFAN.md). | P, with C for cubic and subspace constants |
 
 Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
 generated sources from `janson-chaos/`. The two earlier Arb checkers
@@ -60,7 +63,8 @@ uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
-uv run --script "$base/modes.py"
+uv run --script "$base/modes.py" || exit 1
+uv run --script "$base/continuation.py"
 ```
 
 The [checker](../../code/uniform-chaos-codex-a6e3/radial_weight.py) uses standard

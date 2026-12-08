@@ -48,6 +48,9 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Spread of the normalized gradient square | [Spread test](SPREAD.md) |
 | Mixed linear and quadratic slices, or a subspace seeing only one or two degrees | [Mixed quadratics](MIXED_QUADRATIC.md) |
 | Two-coordinate covers, two-component norm gaps or matching number two | [Matching number two](TWO_MATCHING.md) |
+| Matching number two with small marginal probabilities | [Balanced supports](BALANCED.md) |
+| Simultaneous variations in the noise scale and chaos, or higher derivative splits | [Scale and tangent tests](SCALE_TANGENT.md) |
+| Top mode, polynomial density, negative coordinate contributions or arbitrary noise on a cubic | [Parts 11–14](PARTS_11_14.md) |
 | Intersecting supports or optimized coordinate tilts | [Overlap](OVERLAP.md) |
 | Scalar slice variations or conditional bridge shrinkage | [Slice envelope](SLICE_ENVELOPE.md) and [Bridge coordinates](BRIDGE_COORDINATE.md) |
 | A remaining obstruction or promising next lemma | [Open problems](OPEN_PROBLEMS.md) |

@@ -44,8 +44,9 @@ use two disjoint copies of a projective plane and take their lines,
 adding private vertices to each line to reach degree $d$. In each
 plane two lines meet and a triple lies on at most one line. The
 number of points required to hit all lines grows with the plane order,
-even allowing private vertices. The unrestricted matching-number-two
-case remains open.
+even allowing private vertices. For a result without any triple codegree assumption see
+[small marginal probabilities](BALANCED.md). The unrestricted
+matching-number-two case remains open.
 
 ## 1. Two Gaussian coordinates
 

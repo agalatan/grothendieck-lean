@@ -574,6 +574,17 @@ Extracting a graph of pairs and singletons extends strictness to
 matching number two with an explicit bound on triple codegrees.
 [P for 3.72, P + C for 3.73, author only · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
+give a second sufficient condition independent of triple codegrees.
+The proof conditions a disjoint pair to find a cover and uses two
+bounds on the same sign coefficients. For arbitrary chaos a violation
+would produce a [joint maximum over scale and polynomial](../../janson-chaos/SCALE_TANGENT.md).
+The matrix directions alone can miss an unstable second split.
+The [audit of Parts 11–14](../../janson-chaos/PARTS_11_14.md) gives
+a sharp independent noise threshold for the third Hermite polynomial
+and a stronger [subspace test](../../janson-chaos/KYFAN.md).
+[P + C for 3.74–3.76 with the scopes in the ledger, author only · codex-a6e3 · #1065 and #1068 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

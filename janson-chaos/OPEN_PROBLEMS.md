@@ -30,6 +30,12 @@ exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
 
+At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
+can the second derivative split and (2) rule out $N>c$, $\lambda>1$?
+The planar harmonic distinguishes first and second splits at a
+stationary point with $\lambda<1$. The Bochner identity (6) in
+[Energies](ENERGIES.md) averages the needed trace term over scales.
+
 Can the exponential base in the [four-factor bound](FOUR_FACTORS.md)
 $|\kappa(F,F,T,T)|\le 2\cdot 8^d\sqrt{s}\,V/d^2$ be reduced to
 $125/27$ up to polynomial factors? The Hermite example forces at least
@@ -86,7 +92,9 @@ leading term even on rays with unbounded output.
 arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
 also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
-can the triple codegree hypothesis be removed? The first remaining
+the [balanced case](BALANCED.md) also works without triple codegree
+bounds when the largest tilted vertex mass is sufficiently small.
+Can one handle the remaining high-mass vertices? The first remaining
 case in the graph argument has triples with many extensions but no
 pair or singleton whose extensions can avoid every prescribed set
 of $3d$ other vertices. A direct conditional comparison fails already
