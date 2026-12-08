@@ -287,6 +287,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 |---|---|---|
 | Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md), [independent review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | The same family and the subspace extension at each fixed order | Uniform linear deficit in the standardized fourth cumulant | [P+C, mixed stability](MIXED_STABILITY.md) |
+| Positive integer weight five | Without an ordinary fifth component the linear cumulant gap holds, with equality in the Gaussian comparison only for linear forms. Any nonlinear local maximum reaching the Gaussian value needs ordinary fifth component of norm above $13/10^{10}$ | [P+C, weight-five boundary](MIXED_STABILITY.md#the-weighted-boundary-at-five) |
 | $d\ge5$, perturbations of orthogonal Waring sums | Explicit radii in the diffuse and dominant coefficient ranges | [P+C, perturbation estimates](WARING.md#explicit-balls-for-mixed-wick-perturbations) |
 | Orthogonal Waring sums, odd $d\ge101$ or even $d\ge216$ | Unit deficit at least $\sum_i c_i^4/1000$, with perturbation radii for every coefficient profile and Gram matrix tests for correlated directions | [P+C, author only, fourth-power estimate](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) |
 | Affine in a direction of influence at least $.88$ for $d\ge5$ or $.85$ for $d\ge20$ | Strict sharp comparison | [P+C, large coordinate](BALANCED.md#large-coordinate-marginals) |
@@ -303,6 +304,9 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
 | Every real $d\ge1$ | Norm ratio $<0.90743$ | [P+C, resolvent estimate](RESOLVENT.md) |
 | Separately harmonic with $j_i\le n_i$, including squarefree, $d\ge5$ | Strict for tilt cost at least $.34$ from degree five or $.2642$ from degree twenty | [P+C, tilted spectrum](RESOLVENT.md#an-error-quadratic-in-the-inverse-degree) |
+| Unit real chaos of order $d\ge2$ | A sixth-moment covariance gain and a further projection improve the one-sided deficit bound | [P, signed projections](STEIN.md#positive-covariance-and-monotone-polynomial-tests) |
+| Fixed order $d$, $M\ge d$ copies per coordinate | One-sided squarefree approximation with $O_d(1/M)$ loss, transferring continuous nondecreasing cumulant gaps | [P, conditional mean](TENSORS.md#a-one-sided-squarefree-approximation) |
+| One-variable Wick powers, all sufficiently large orders, either parity | The independent-copy test passes for every $0<p<1$ and at the logarithmic endpoint, yet fails at $11/6$ after a unique crossing | [P, Mellin threshold](MELLIN.md#a-limitation-of-the-independent-copy-test) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
 | Real homogeneous harmonic polynomials, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
 | Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |
