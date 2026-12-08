@@ -45,10 +45,24 @@ Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
 [Spherical compression](COMPRESSION.md) already gives a loss of
 at most $d(2d-1)/(4n)$, but its harmonic tests need not be stationary.
-Can the higher sign energies in (2) compensate more of that loss?
+The [finite restriction inequality](COMPRESSION.md#5-strictly-decreasing-upper-bounds)
+keeps the higher spherical sign energies. Can it recover the leading
+loss as the dimension grows, or does part of that loss persist even
+for near-maximizers? [Harmonic ascent](HARMONIC_ASCENT.md)
+excludes equality of consecutive lower bounds in an initial quadratic
+range. Can one rule it out for every $n$ by testing nonradial
+harmonic extensions in one extra variable?
 The inverse in (5) still costs a factor growing with the inverse
 ordinary-degree penalty at each grade. Can the derivative structure
 of the null vectors cut down the number of such factors?
+
+For a sequence of harmonic maximizers in growing dimension, do the
+sign energies at orders $d+2i$, $1-l\le i\le l$, $i\ne0$, vanish
+for $l=\lfloor(d-1)/2\rfloor$? At $d=5$ this asks about $3,7,9$.
+The [finite sign test](SIGN_BAND.md#at-the-supremum) would give the
+weak comparison and the [first-order deficit](HARMONIC_DEFICIT.md).
+What are $e_3,e_4$? In particular, can a block improve on the
+[Cartan cubic](CARTAN_CUBIC.md) with $nD=270/7$?
 
 At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
 can the second derivative split and (2) rule out $N>c$, $\lambda>1$?
@@ -102,7 +116,22 @@ tests uniformly below by $-o(1)$ as the cutoff grows? By (9), this
 would give the weak comparison without decay estimates for individual
 characteristic functions.
 
+The [conditional sign estimate](POSTERIOR.md) loses control when many
+intersecting pairs share a short symmetric difference. For the absolute
+moment, can the signed expectation of $(1-G)f'(S)$ plus the Taylor
+remainder be bounded by the loss $c(1-\mathbb E\sqrt V)$ after scaling
+and averaging over magnitudes? Products of two independent normal
+limits show that an absolute error tending to zero is too much to ask.
+
 ## 2. Handle dependence after extracting tensor products
+
+For squarefree supports with no three disjoint edges and pair
+codegree at most two, order six now follows from the [star case](STAR_SIX.md)
+and [disjoint-pair test](MATCHING_SIX.md). At order five, can one
+retain enough petal factors in the star calculation and
+charge the residual dependence in the two-hit tangent? The latter
+uses only the mean of the two-hit products at order six
+[P + C for order six, author only · codex-a6e3 · #1065].
 
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
 and a remainder. A projected product can contain contraction corrections.
@@ -125,9 +154,12 @@ leading term even on rays with unbounded output.
 arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
 also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
-the [linear case](LINEAR_MATCHING.md) works in every order. Can a
-light disjoint pair still be chosen when each vertex pair lies in at
-most two edges? A third edge may now hit the chosen union three times.
+the [linear case](LINEAR_MATCHING.md) works in every order from two.
+[Pair codegree two](PAIR_MATCHING.md) now works from order seven.
+In orders five and six, can the loss from repeated hits be paid by
+retaining more of the independent products in the star estimate?
+For larger codegrees even the choice of coordinates in
+[star smoothing](STAR_SMOOTHING.md) needs a substitute.
 The [balanced case](BALANCED.md) works without triple codegree
 bounds when the largest tilted vertex mass is sufficiently small.
 The [averaged cover bound](BALANCED.md#a-test-allowing-exceptional-vertices)

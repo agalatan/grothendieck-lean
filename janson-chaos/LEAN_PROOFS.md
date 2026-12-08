@@ -145,6 +145,11 @@ $\alpha^2=72m$ and $\beta^2=54u$. Thus
 $s=\alpha^2/2+\beta^2$ and $y=\beta/\alpha\le\sqrt3/2$.
 This reduces the analytic error estimate to a single ratio.
 
+The [general variance bounds](Chaos/Core/QuadraticProjection.lean)
+also give $\mathbb E U^2=s+4\sum_{ij}(\mathbb E[\partial_i F\partial_j F])^2$
+directly at order three in `WienerChaos.gamma_variance_cubic`.
+The separate mode norms above are still used in the ratio estimate.
+
 ### Small cumulant by two Stein steps
 
 For $LW=-kW$, [`chaos3_two_step_stein`](Chaos/Third/NearGauss.lean#L126-L135)
@@ -307,6 +312,12 @@ These imply the upper endpoint $636$. The [dimensional lower bound](Chaos/Fourth
 is $72/n$ when $n>0$. Wick contractions further give
 [$3a_3\le3a_1+4a_2$](Chaos/Fourth/WickProd.lean#L634-L642),
 [$a_1+2a_2-a_3\le144$ and $(\mathbb EF^3)^2\le a_2$](Chaos/Fourth/WickProd.lean#L702-L717).
+
+The same coordinates can be read from mean derivatives of $F^2-1$.
+[`WienerChaos.gamma_variance_quartic`](Chaos/Core/ModePairing.lean)
+specializes the [all-order formula](STEIN.md#recovering-the-weights-from-derivatives)
+to give $\mathbb E(\tau_1-1)^2=s/12+3a_1/8+a_2/8$.
+This agrees with [`gE_u1_sq`](Chaos/Fourth/Moments.lean) in the quartic coordinates.
 
 ### Small cumulant — a signed term and a controlled remainder
 
