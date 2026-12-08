@@ -127,6 +127,14 @@ $Z$ a fresh standard normal of weight $q$. Its cumulant is
 $s/(1+t)^2<\rho_q$. Send $t$ down to zero. This argument also handles
 the boundary without requiring one-sided approximation of the cumulants.
 
+**Improved cutoff** (P+C, author only, codex-15dd,
+[#1069](https://github.com/agalatan/grothendieck-lean/issues/1069)).
+In (2) one may replace $\rho_q$ by $(7A_q)^2\rho_q$ for every $q\ge5$
+and by $(7A_q^0)^2\rho_q$ when $\mathbb EF^3=0$. The
+[formulas and proof](FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
+use joint convergence of the Stein factor and the chaos. They also
+cover the endpoint. We keep the original notation $\rho_q$ below.
+
 ### Consequence for the total Stein sum
 
 Assume a [weighted maximizer exists](PROJECTIONS.md#attainment-in-law-at-fixed-order).

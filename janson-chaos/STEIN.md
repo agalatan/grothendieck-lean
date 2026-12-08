@@ -51,7 +51,7 @@ $$
 This controls the magnitude of the error. The desired sign remains open.
 For $d>2$, $R=|X|^2-n$ is orthogonal to $F$ and
 $\mathbb E[R(T-mF/2)]=2(d-1)$. Since $\mathbb ER^2=2n$, Cauchy–Schwarz
-gives the [joint dimension and skewness bound](Chaos/AnyOrder.lean#L183-L206)
+gives the [joint dimension and skewness bound](Chaos/AnyOrder.lean#L197-L220)
 $$
  n\left(s-\tfrac32m^2\right)\ge6d(d-1).
 $$
@@ -272,7 +272,7 @@ For $0<u<1$ put $\lambda=1-u$, $e_u(x)=\exp(-ux^2/(2\lambda))$.
 Define the self-adjoint operator $A_u$ on degree $2m$, $1\le m<d$,
 by the multiplier
 $$
- \frac{\beta-1}{\beta+2}(u^{-\beta/2}-u),\qquad \beta=2m/d ,
+ m_u(\beta)=\frac{\beta-1}{\beta+2}(u^{-\beta/2}-u),\qquad \beta=2m/d ,
 $$
 and zero on the complement. Then
 $$
@@ -308,7 +308,114 @@ At a nonlinear weighted maximizer the first expression has a
 [strictly positive limit](NODAL_SIGN.md) at zero. The [diagonal
 drift estimate](DRIFT.md) also leaves signed terms.
 
-### What can go wrong
+## A gain from every Stein mode
+
+**P+C, author only** · codex-15dd · [#1069](https://github.com/agalatan/grothendieck-lean/issues/1069).
+For a unit real chaos of any order $d\ge2$ in any finite dimension,
+$$
+ \boxed{\Delta>\frac{1333}{263250}V-\frac9{260}C
+       +\frac{2}{45}(s/3-V-P)+\frac9{130}(P-b^2).} \tag{1}
+$$
+In particular, a sufficient test involving only polynomial moments is
+$$
+ C\le V/7+\frac{104}{81}(s/3-V-b^2). \tag{2}
+$$
+Both gains in (1) are nonnegative. Indeed $P\ge b^2$ by projection,
+and for $\beta_m=2m/d$, $q_m=1-\beta_m/2$,
+$$
+ \sum_{\beta_m\ne1}\frac{\beta_m}{q_m}\|z_m\|_2^2=2(s/3-V-P).
+$$
+The [exact checker](../research/conjecture-K/code/stein-modes-codex-15dd/gain.py)
+covers the scalar integrations, quadratic bounds and example below.
+The argument uses the analytic derivation and scalar minorant in
+[SUMMED, §§1–3](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md).
+
+### Completing the square before integrating
+
+Fix $u$ and abbreviate $Y=T e_u(F)$, $M=m_u(\beta)$ for the multiplier
+above, $p=\max_{0\le\beta\le1}(-m_u(\beta))$, $p_0=\lambda/2$,
+$B_u=(1/u-u)/4$. Thus $-p\le M\le B_u$ and $p\ge p_0$.
+In the polarization estimate (4) of SUMMED, complete the square in each
+component $y=\Pi_{2m}Y$ with $z=z_m$. The difference between the pairing
+and the negative cost is
+$$
+ M\langle y,z\rangle+
+ \frac{p\|y+\lambda z\|^2+B_u\|y-\lambda z\|^2}{4\lambda}
+ \ \ge\ \lambda\frac{(p+M)(B_u-M)}{p+B_u}\|z\|^2 .
+$$
+This follows by minimizing the left side over $y$. Components orthogonal
+to the displayed modes only contribute nonnegative cost. Denote the
+integrated coefficient on the right by
+$$
+ G_\beta=\frac32\int_0^1\sqrt\lambda\,
+                 \frac{(p+M)(B_u-M)}{p+B_u}\,du .
+$$
+The fraction is nondecreasing in $p$, with derivative $(B_u-M)^2/(p+B_u)^2$.
+We may therefore use $p_0$ and take the positive part. At $\beta=1$ keep
+the original bound $G_1\ge27/130$. We claim $G_\beta\ge\beta/(15q)$
+for every other mode, where $q=1-\beta/2$.
+
+**Lower modes.** For $0<\beta<1$, write
+$$
+ -M/p_0=(1-\beta)f_\beta,\qquad
+ f_\beta=\frac{u}{\lambda}\int_u^1 t^{-2-\beta/2}\,dt .
+$$
+Convexity in $\beta$ and $f_0=1$ give
+$1+M/p_0\ge\beta[\beta+(1-\beta)(2-f_1)]$.
+Keep the positive part of this lower bound, use $B_u-M\ge B_u$, and
+restrict to $u\ge1/9$. The tangent at $1/3$ gives
+$B_u/(p_0+B_u)=(1+u)/(1+3u)\ge5/6-u/2$. The positive series for
+$(1-u)^{-1/2}$ gives $\lambda^{3/2}\ge\lambda^2(1+u/2+3u^2/8)$.
+After those replacements drop the positive part. With
+$W=(3/4)\lambda^2(1+u/2+3u^2/8)(5/6-u/2)$,
+$$
+ G_\beta/\beta\ge\beta I_1+(1-\beta)I_0,\quad
+ I_1=\int_{1/9}^1W\,du=\frac{124576}{885735},\quad
+ I_0=\int_{1/9}^1W(2-f_1)\,du=\frac{2523749}{37200870}.
+$$
+Substitute $u=t^2$ to obtain polynomial integrands. Multiplying the
+affine bound by $q$ gives a concave quadratic with endpoint values
+$I_0,I_1/2>1/15$.
+
+**Upper modes.** For $1<\beta<2$, $M/B_u\le\min(\beta-1,u^q)$.
+The first bound follows because $M/(\beta-1)=p_0 f_\beta$ increases
+up to $B_u$ at $\beta=2$. For the second, use
+$4(\beta-1)/(\beta+2)\le1$ and $(1-u^{2-q})/(1-u^2)\le1$.
+Split $p_0+M$ into two terms. The $p_0$ term contributes at least
+$(2-\beta)27/130$ by the middle-mode integral. For the other use
+$$
+ M\ge\frac{\beta-1}{4}(1+q/2)\lambda u^{q-1},\qquad
+ \frac{B_u}{p_0+B_u}\ge\lambda^2.
+$$
+The first follows from $1/(1-q/2)\ge1+q/2$ and $u^{2-q}\le u$.
+Together with $\lambda^{7/2}\ge\lambda^4$ and $t=u^q$, this gives
+$$
+ qG_\beta\ge\frac{27}{65}q^2+(1-2q)(1+q/2)L_k,\qquad
+ L_k=\frac38\int_0^1(1-t^k)^4(1-t)\,dt .
+$$
+Use $k=3$ for $q\le1/3$ and $k=2$ otherwise, so $1/q\ge k$.
+Subtract $\beta/15=2(1-q)/15$. For $L_3=22599/160160$ the quadratic
+has positive leading coefficient and negative discriminant. For
+$L_2=193/1680$ it is positive and increasing from $q=1/3$.
+
+Summing the gains adds $2(s/3-V-P)/15$ to the lower bound for
+$3\Delta$ in the joint estimate. Apply
+$(29/100)\sqrt{BV}\le(29/100)^2 V/(2g)+gB/2$ with $g=27/130$ and
+substitute $B=C+V+2b^2$ to obtain (1). Finally $9/130>2/45$ and
+$(2/45)/(9/260)=104/81$ give (2).
+
+### A fifth-order example
+
+For $F=\mathrm{He}_5(X)/\sqrt{120}$, $T=\mathrm{He}_4(X)^2/24-1$.
+Gaussian monomial moments give $(s,V,C)=(4650,638,17915720)$ and
+$b=P=0$ by parity. For the normalized sum of 20,000 independent copies,
+$s,V$ divide by 20,000 and $C$ by its square. Thus $C/V=447893/319000$.
+Both $C\le V/7$ and the earlier square-root estimate with $P=0$ fail
+to prove the comparison, while (1) gives $\Delta>19V/1000$.
+The new condition is still only sufficient. The centered square below
+has $s/3-V-b^2=0$.
+
+## What can go wrong
 
 - For $F=(X^2-1)/\sqrt2$, $T=\sqrt2 F$, $B=30$, $V=2$, $C=24$.
   The sufficient test fails although the exact correction vanishes.

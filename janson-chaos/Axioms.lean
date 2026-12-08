@@ -10,6 +10,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
   lake env lean Axioms.lean | python3 check_axioms.py
 -/
 
+#print axioms Chaos.Core.Radial.third_moment
 #print axioms Chaos.Core.WienerChaos.abs_moment_deficit
 #print axioms Chaos.Core.WienerChaos.abs_moment_deficit_lower
 #print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
@@ -29,7 +30,9 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.gamma_variance_le_skew
 #print axioms Chaos.Core.WienerChaos.hermite_four_gamma
 #print axioms Chaos.Core.WienerChaos.hermite_two_gamma
+#print axioms Chaos.Core.WienerChaos.l1_le_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.l1_le_quadratic
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_dim_le_twice_order
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_dim_lt_order
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_harmonic
@@ -42,6 +45,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_stein_remainder
 #print axioms Chaos.Core.WienerChaos.l1_lt_quadratic
 #print axioms Chaos.Core.WienerChaos.l1_lt_sqrt17_div_five
+#print axioms Chaos.Core.WienerChaos.pair_l1_le_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.pair_l1_le_quadratic
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_harmonic
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_radial
@@ -58,6 +62,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.two_step_stein
 #print axioms Chaos.Core.complex_wick11_l1_le
 #print axioms Chaos.Core.complex_wick11_l1_lt
+#print axioms Chaos.Core.l1_le_of_cubic_radial_family
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le_sqrt_pi_div_two
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_lt

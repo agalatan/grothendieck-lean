@@ -38,6 +38,15 @@ alone does not supply a strict bound or a certificate.
 
 ## Shared calculus
 
+Both degrees use [one proof of the Mehler estimates](Chaos/NearGauss/Mehler.lean).
+It treats $\theta$ as a free parameter. In particular the derivatives, polynomial
+growth estimates and small-$\theta$ bounds are independent of the order.
+The [cubic](Chaos/Third/NearGauss1D.lean#L462-L485) and
+[quartic](Chaos/Fourth/NearGauss1D.lean#L615-L641) modules re-export these
+results and specialize to $\theta=z^6$ and $\theta=z^8$ respectively.
+The multipliers, quadrature and SOS certificates remain degree-specific
+(codex-15dd, [#1069](https://github.com/agalatan/grothendieck-lean/issues/1069)).
+
 In [Core/Gaussian](Chaos/Core/Gaussian.lean#L163-L174), the generator has
 product rule $L(AB)=A LB+B LA+2\Gamma(A,B)$, with
 $\Gamma(A,B)=\nabla A\cdot\nabla B$. The two general lemmas
@@ -147,7 +156,7 @@ two derivatives. The [regularized absolute-moment formula](Chaos/Third/NearGauss
 uses $\epsilon=1/(N+262144)$ and a Mehler integral cut off at
 $z=\epsilon,1-\epsilon$. With $\theta=z^6$, remove $1-\theta H_2/2+
 \theta^2 H_4/8$ from the
-[Mehler kernel](Chaos/Third/NearGauss1D.lean#L502-L517)
+[Mehler kernel](Chaos/NearGauss/Mehler.lean#L51-L66)
 $(1-\theta)^{-1/2}\exp(-\theta x^2/(2(1-\theta)))$, where
 $H_j$ denotes the probabilists' Hermite polynomial.
 The two extracted terms use
@@ -163,7 +172,7 @@ $W_{k\ell}=\Pi_\ell(UU_k)$ for $\ell=0,2,4,6,8$ using
 terms of the form $-\mathbb E[J_{k\ell}(F)U W_{k\ell}]/27$ and boundary
 errors. Of the ten indexed terms some vanish. Centering $J_{k\ell}$
 only leaves a constant contribution when $\ell=2,4$ by orthogonality.
-The [`kernelJ_envelope` bound](Chaos/Third/NearGauss1D.lean#L4218-L4236)
+The [`kernelJ_envelope` bound](Chaos/Third/NearGauss1D.lean#L3289-L3307)
 is affine in $|F|$ plus $20000\sqrt\epsilon(1+F^2)$.
 [Projection bounds](Chaos/Third/WickProd.lean#L1078-L1087) and the
 [fourth-moment factors 15 and 639](Chaos/Third/WickProd.lean#L1191-L1215)
@@ -308,13 +317,13 @@ $$
  \mathbb E[(g''(F)-Fg'(F)+(m/4)g(F))W]
  =-\tfrac14\mathbb E[g''(F)UW].
 $$
-The [Mehler kernel and its remainder](Chaos/Fourth/NearGauss1D.lean#L647-L675)
+The [Mehler kernel and its remainder](Chaos/NearGauss/Mehler.lean#L47-L75)
 isolate Hermite orders zero, two and four. The proof applies the identity
 to the modes $U_k=\Pi_k U$, then to
 $W_{k\ell}=\Pi_\ell(UU_k)$. There are $3\cdot7=21$ pairs with
 $k\in\{2,4,6\}$ and $\ell\in\{0,2,\ldots,12\}$.
 [`Chaos4.uMode4P_mul_eq_sum_prodProj4`](Chaos/Fourth/WickProd.lean#L1732-L1742)
-expands the products. [`kernelJ4_envelope`](Chaos/Fourth/NearGauss1D.lean#L5274-L5298)
+expands the products. [`kernelJ4_envelope`](Chaos/Fourth/NearGauss1D.lean#L4361-L4383)
 bounds the centered kernels and
 [`single_mode_kernelJ4_bound`](Chaos/Fourth/NearGauss.lean#L1253-L1281)
 controls their contributions. The [regularized limit](Chaos/Fourth/NearGauss.lean#L195-L202)

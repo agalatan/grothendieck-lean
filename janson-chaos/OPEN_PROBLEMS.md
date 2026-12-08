@@ -21,7 +21,8 @@ $$
 $$
 The [Lean identity](STEIN.md#the-signed-identity-in-lean) isolates this
 term and proves strictness when the correction vanishes, including order two.
-The joint estimate already works if $C\le V/7$. A remaining candidate
+The [joint estimate](STEIN.md#a-gain-from-every-stein-mode) works if
+$C\le V/7+(104/81)(s/3-V-b^2)$. A remaining candidate
 must evade that test as well as the small-cumulant, small-cut, radial and
 structural tests in the [index](RESEARCH.md). Those failures are necessary
 for a counterexample and give no evidence for its existence.
