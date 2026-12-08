@@ -701,6 +701,15 @@ The proof uses the degree-weighted energy of the same four Wick sums.
 The factor over $\rho_5$ at order five is $21609/100$
 [P + C, author only · codex-15dd · 3.67–3.68 · #1080 · [checker](code/wick-gains-codex-15dd/check.py)].
 
+[Alternating two pairs of free tensor slots](../../janson-chaos/SLOT_GRAM.md)
+improves the gradient variance floor to $9V/s>1+1/d-3/(4d^2)$ for
+$s>0$ and $d\ge2$. The one-dimensional Hermite polynomial gives
+the same first correction. At order five $25V\le3s+8X^2$, where
+$X^2=\|\Pi_{10}F^2\|_2^2-2$. Applying this before maximizing the four
+costs in 3.67 gives the absolute deficit $10^{-5}s$ for $s\le1/93000$.
+The lower-mode covariance in 3.68 is at least $8s/465$ at this order
+[P + C, author only · codex-a6e3 · 3.68a · #1147 · [checker](code/uniform-chaos-codex-a6e3/slot_gram.py)].
+
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
 From degree five the deficit at unit variance exceeds $1/750$.

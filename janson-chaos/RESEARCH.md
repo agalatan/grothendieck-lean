@@ -97,6 +97,13 @@ cutoffs by $9(3d+1)^{3/2}/100$ for every $d\ge5$
 (codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
 These are paper proofs with arithmetic checks, pending independent review.
 
+[Signed contraction squares](SLOT_GRAM.md) give
+$9V/s>1+1/d-3/(4d^2)$ for positive fourth cumulant in every order
+$d\ge2$, with the correct first correction as $d$ grows. Here
+$V=\operatorname{Var}(|\nabla F|^2/d)$ at unit variance.
+For order five the new sufficient range is $s\le1/93000$
+[P + C, author only · codex-a6e3 · #1147].
+
 **Squarefree sums at high order.** Write $V$ for the variance
 conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
 gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V
@@ -306,6 +313,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7+(104/81)(s/3-V-b^2)$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, gain from every mode](STEIN.md#a-gain-from-every-stein-mode) |
 | $d\ge5$, $s\le R_d$, or $\mathbb EF^3=0$ and $s\le R_d^0$ | Absolute deficit at least $10^{-5}s$ for unit real chaos, including countable weighted limits. At order five the new cutoff is $216.09$ times the [original](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) $\rho_5$. The same cutoffs apply to the [lower-mode criterion](LOWER_MODES.md) after division by $1728^2 4^d$ | [P+C, degree-weighted sums and cutoff formulas](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree) |
+| Unit real chaos of order five, $s\le1/93000$ or $(2/5)a_1+a_2/10\le8/(465\cdot93000)$ | Absolute deficit at least $10^{-5}s$. Also covers positive-integer weighted chaos of weight five | [P+C, signed contractions](SLOT_GRAM.md) |
 | $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
 | Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in any dimension, gap greater than $1/750$ at unit variance for $d\ge5$ | [P+C, overlap](OVERLAP.md) |
 | $d\ge2$, $R\ge61/100$, $\delta\le3/40$ in the spread test | Relative deficit greater than $V/800$ for $V>0$ | [P+C, spread](SPREAD.md) |
