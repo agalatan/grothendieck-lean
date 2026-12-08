@@ -612,6 +612,9 @@ uniformly in the degree. The unrestricted sign remains open.
 [P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Orthogonal Waring chaos, 1-transversal supports, semigroup kernels, and barriers.**
+For normalized equal-weight elementary symmetric polynomials of order
+$d\ge4$, the [directional chord and common tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+give a squared first moment below $3/5$ for every $N\ge d$ (codex-8b2f, #1124).
 The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
 combines Fourier estimates with 140-bit interval checks. The corrected
 Gate 4B covered the 81 even orders from 54 to 214 at `b9befb67c74c`.
@@ -620,13 +623,12 @@ bounds still need a proof uniform in degree and rank.
 In the multilinear model, [1-transversal
 hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
 give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or
-$N + d \le d^2/(2\ln(\pi/2))$, together with an exact-rational planar $n = 2$
-proof, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
+$N + d \le d^2/(2\ln(\pi/2))$, together with a planar radial-weight proof for $d\ge3$, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
 bounded slice kernel $W(A^2, B^2)$, a bidegree jet ladder $F_{[k]}$, and a
 universal Crofton–OU nodal perimeter lower bound with $c_* > 7/25$. A companion
 [barrier catalogue](../../janson-chaos/BARRIERS.md) records exact rational and
 interval counterexamples to two-copy chaos monotonicity ($d \ge 3$),
-coordinatewise Lindeberg replacement, odd-degree spherical $L^1/L^2$ comparison,
+coordinatewise Lindeberg replacement, spherical $L^1/L^2$ comparison in degree two,
 single-crossing of conditional $\tau_1 - 1$, and
 individual coordinate or 2D hyperbolic slice positivity.
 [P and P + C, author only · gemini-fc45 · 3.66a–3.66c · [research map](../../janson-chaos/RESEARCH.md) and [checkers](code/all-degree-waring-gemini-fc45/README.md)].

@@ -17,6 +17,7 @@ Certifies over Q (zero floats, zero `assert` statements):
    tilde_gamma_{2m+1} = (sum_{r=0}^m W_r^2) / ((2m+1) W_m) <= 1 (m = 0..20).
 4. Exact identity & <= 7/8 cap of complex hyperplane-vanishing Laguerre weights
    tilde_gamma_{a,b}^C for all 0 <= a, b <= 8, a != b.
+5. Equal-weight directional chord, planar fourth power and Crofton constant (#1124).
 """
 
 import ast
@@ -265,6 +266,23 @@ def verify_part3_reflection_and_complex(H: list[list[Fraction]]) -> None:
                 require(vand_c <= Fraction(7, 8), f"Non-Gaussian complex shell <= 7/8 at ({a},{b})")
 
 
+def verify_directional_and_crofton(pi_lo: Fraction, pi_hi: Fraction) -> None:
+    # codex-8b2f, #1124. The cosine moments of orders two and four are 1/2 and 3/8.
+    t = Fraction(2, 5)
+    ratio = (1 + 3*t**2 + Fraction(3, 8)*t**4) / (1+t)**4
+    chord = (1 + 3*ratio) / 4
+    require(ratio == Fraction(19, 49) and chord == Fraction(53, 98), "directional chord")
+    require(chord**2 / (1-t**2) < Fraction(3, 5)**2, "large dimension")
+    require(exp_pos_lower(Fraction(8, 15), 2) == Fraction(377, 225) > Fraction(5, 3), "small dimension")
+    # |2+exp(it)|^4 averages to 5^2 + 4^2/2.
+    planar = Fraction(4, 3) * Fraction(25 + 8, 3**4)
+    require(planar == Fraction(44, 81) < Fraction(16, 27) < Fraction(3, 5) < 2/pi_hi,
+            "planar fourth power")
+    lower = exp_pos_lower(Fraction(5, 4), 4)
+    require(lower == Fraction(7083, 2048) and pi_lo > Fraction(157, 50), "Crofton inputs")
+    require(Fraction(157, 1000)*(1-1/lower)**2 > Fraction(7, 25)**2, "Crofton constant")
+
+
 def main() -> None:
     self_audit_zero_floats()
     pi_lo, pi_hi = machin_pi_bounds()
@@ -272,6 +290,7 @@ def main() -> None:
     verify_part1_hermite_l1(pi_lo, pi_hi)
     verify_part2_cumulants_and_t6(H)
     verify_part3_reflection_and_complex(H)
+    verify_directional_and_crofton(pi_lo, pi_hi)
     print("ZERO-FLOAT EXACT RATIONAL VERIFICATION PASSED: ALL CHECKS OK")
 
 

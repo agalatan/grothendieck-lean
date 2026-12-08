@@ -55,7 +55,7 @@ analytic extension in the degree remains open.
 
 | Script | Dependencies | Scope |
 |---|---|---|
-| `verify_exact_rationals.py` | stdlib only (AST zero-float audit) | Univariate Hermite bounds, reflection-odd & complex hyperplane-vanishing Laguerre weights |
+| `verify_exact_rationals.py` | stdlib only (AST zero-float audit) | Hermite and Laguerre bounds, equal-weight directional chord, planar and Crofton constants |
 | `verify_all_d_neargauss.py` | stdlib only (AST zero-float audit) | Universal $(\mathbb{E}F^3)^2 \le \frac{2}{3}s$, Tutte 1-factor $\kappa_6$, sub-resonant 2-step Mehler–Stein |
 | `verify_complete_all_d_frontier.py` | `mpmath==1.3.0` | Replays both zero-float scripts; 3-point correlation $< 11/12$, circularity-free $U(1)$ transfer on non-circular $H_{2,2}$, OU nodal identities, and 5 interval-certified counterexamples |
 | `verify_fresh_all_d_breakthroughs.py` | `mpmath==1.3.0`, `sympy==1.14.0` | Exact rational planar proof on $V_d(\mathbb{R}^2)$ ($d \ge 3$), Bhattacharyya radial weights ($1 \le n \le 14$), extremal-clique $O(1/N)$ nodal cancellation, and positive quadratic sublevel discrepancy and a conditional-$\tau_1$ sign-change counterexample |
