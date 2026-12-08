@@ -1,6 +1,9 @@
 import Chaos.Core.ComplexTransfer
+import Chaos.Core.Dilation
 import Chaos.Core.LinearBlock
 import Chaos.NearGauss.AbsoluteMoment
+import Chaos.NearGauss.Deficit
+import Chaos.NearGauss.Wick11
 
 /-!
 # Wiener chaos in arbitrary order
@@ -8,11 +11,19 @@ import Chaos.NearGauss.AbsoluteMoment
 Write `d` for the chaos order, `n` for the dimension and `s = E[F⁴]/E[F²]² − 3` for the
 standardized fourth cumulant of a nonzero polynomial. In `Chaos.Core.WienerChaos`:
 
+* `abs_moment_deficit` splits the signed deficit into a weighted square and a remainder.
+  `l1_lt_of_polynomial_moments` tests its size using only polynomial moments.
+  The remainder vanishes for order two, giving `l1_lt_quadratic` and `pair_l1_lt_quadratic`.
+  At unit variance `quadratic_abs_moment_gap` bounds the real deficit below by `√(2/π)s/1170`.
 * `l1_lt_of_dim_lt_order` proves the strict Gaussian comparison when `1 ≤ n < d`.
   The radial proof applies if `5n(d+5) ≤ 9d²`, or if `8(n+d) ≤ 7d²` and the polynomial
   is harmonic. The cubic radial test gives a uniform gap for `n ≤ d` from order five onwards.
   In particular it covers `n ≤ 2d` for `d ≥ 7` and `n ≤ 7d` for `d ≥ 45`.
   See `CubicRadialRange` and `l1_le_of_cubic_radial_family` for the Euclidean norm bound.
+* `l1_lt_of_harmonic_dilation` allows `625(n+d) ≤ 692d²` for harmonic chaos.
+  For two harmonic components, `pair_l1_lt_of_harmonic_dilation` gives the complex
+  constant under `5000(n+d) ≤ 10349d²`. For biharmonic chaos of order at least two,
+  `l1_lt_of_biharmonic` allows `n+d ≤ d²` under a bound on the Laplacian energy.
 * `abs_moment_ratio_le` bounds the absolute difference between the norm ratio and
   `√(2/π)` by `√((d−1)s/(6πd))` in all dimensions and positive orders. In particular
   `l1_lt_sqrt17_div_five` gives a strict bound of `√17/5` when `(d−1)s ≤ 0.013474d`.

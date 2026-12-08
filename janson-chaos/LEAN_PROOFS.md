@@ -38,6 +38,15 @@ alone does not supply a strict bound or a certificate.
 
 ## Shared calculus
 
+The [edge step and terminal evaluation](Chaos/Core/WickGraph.lean#L447-L461)
+now take a proof of membership in Wiener chaos of any order $d$. A word of
+$d$ derivatives is constant, and longer words vanish. This supplies both
+the terminal graph value and the degree cutoff in the recursion. The
+[cubic](Chaos/Third/WickGraph.lean#L141-L144) and
+[quartic](Chaos/Fourth/WickGraph.lean#L70-L89) proofs specialize these
+lemmas with the same generated certificates as before
+(Lean, codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079)).
+
 Both degrees use [one proof of the Mehler estimates](Chaos/NearGauss/Mehler.lean).
 It treats $\theta$ as a free parameter. In particular the derivatives, polynomial
 growth estimates and small-$\theta$ bounds are independent of the order.
@@ -64,6 +73,22 @@ and the same $W$, and subtract. This explains the plus sign in
 [actual spline derivative](Chaos/Fourth/SOSSound.lean#L1397-L1411)
 $H_9'=G_8$. Here $a,b$ are eigenvalues of $-L$. In [Stein](STEIN.md)
 a mode with index $m$ has eigenvalue $2m$.
+
+Both proofs use the same [two-step identity](Chaos/NearGauss/TwoStep.lean)
+and [polynomial recurrence](Chaos/Core/SteinMoments.lean)
+(codex-8dc2, [#1085](https://github.com/agalatan/grothendieck-lean/issues/1085)).
+For any order $q$, integer $k\ge0$ and polynomial $W$, integration by parts
+on $WF^{k+1}$ and $F^{k+2}$ gives
+$$
+ (k+2)(k+1)\mathbb E[WF^k\Gamma(F,F)]
+ =\mathbb E[F^{k+2}((k+2)qW+LW)].
+$$
+This remains valid if $LW=-(k+2)qW$. With $W=1$ and unit variance put
+$U=\Gamma(F,F)-q$. Then $(k+1)\mathbb E[F^kU]=
+q(\mathbb EF^{k+2}-(k+1)\mathbb EF^k)$. The cases $k=0,2,4$ give
+the two Hermite pairings used below. The quartic
+[eighth-moment identity](Chaos/Fourth/NearGauss.lean#L296-L302)
+uses $k=6$. These algebraic steps require no growth estimates for the tests.
 
 The following sections trace both arguments. All source claims marked
 Lean refer to checked declarations in the package. Quantitative deductions
@@ -134,14 +159,14 @@ The separate mode norms above are still used in the ratio estimate.
 
 ### Small cumulant by two Stein steps
 
-For $LW=-kW$, [`chaos3_two_step_stein`](Chaos/Third/NearGauss.lean#L126-L135)
+For $LW=-kW$, [`chaos3_two_step_stein`](Chaos/Third/NearGauss.lean#L75-L85)
 combines two Gaussian integrations by parts to give
 $$
  \mathbb E\big[(g''(F)-Fg'(F)+(k/3)g(F))W\big]
  =-\tfrac13\mathbb E[g''(F)UW].
 $$
 The proof assumes polynomial growth of the test function and its first
-two derivatives. The [regularized absolute-moment formula](Chaos/Third/NearGauss.lean#L177-L185)
+two derivatives. The [regularized absolute-moment formula](Chaos/Third/NearGauss.lean#L88-L96)
 uses $\epsilon=1/(N+262144)$ and a Mehler integral cut off at
 $z=\epsilon,1-\epsilon$. With $\theta=z^6$, remove $1-\theta H_2/2+
 \theta^2 H_4/8$ from the
@@ -149,15 +174,15 @@ $z=\epsilon,1-\epsilon$. With $\theta=z^6$, remove $1-\theta H_2/2+
 $(1-\theta)^{-1/2}\exp(-\theta x^2/(2(1-\theta)))$, where
 $H_j$ denotes the probabilists' Hermite polynomial.
 The two extracted terms use
-[$\mathbb E[H_2(F)U]=s$](Chaos/Third/NearGauss.lean#L239-L242) and
-[$\mathbb E[H_4(F)U]=3\kappa_6/5$](Chaos/Third/NearGauss.lean#L288-L292),
+[$\mathbb E[H_2(F)U]=s$](Chaos/Third/NearGauss.lean#L145-L150) and
+[$\mathbb E[H_4(F)U]=3\kappa_6/5$](Chaos/Third/NearGauss.lean#L152-L157),
 where $\kappa_6=\mathbb EF^6-15\mathbb EF^4+30$ since cubics are odd.
 
-[`step1_psi_decomp`](Chaos/Third/NearGauss.lean#L528-L535) uses $W=U_k$
+[`step1_psi_decomp`](Chaos/Third/NearGauss.lean#L332-L339) uses $W=U_k$
 for $k=2,4$. Decompose the resulting $UU_k$ into
 $W_{k\ell}=\Pi_\ell(UU_k)$ for $\ell=0,2,4,6,8$ using
 [`Chaos3.u_mul_eq_sum_prodProj`](Chaos/Third/WickProd.lean#L1031-L1055).
-[`step2_chi_decomp`](Chaos/Third/NearGauss.lean#L777-L785) then leaves
+[`step2_chi_decomp`](Chaos/Third/NearGauss.lean#L581-L589) then leaves
 terms of the form $-\mathbb E[J_{k\ell}(F)U W_{k\ell}]/27$ and boundary
 errors. Of the ten indexed terms some vanish. Centering $J_{k\ell}$
 only leaves a constant contribution when $\ell=2,4$ by orthogonality.
@@ -169,17 +194,17 @@ control these products. The [integer polynomial check](Chaos/Third/NearGaussChec
 covers $0\le y\le8661/10000$ and bounds the combined remainder by
 $(29/25)s^{3/2}$ after the boundary errors vanish.
 
-The resulting [`chaos3_l1_sub_cGauss_le_nearGauss`](Chaos/Third/NearGauss.lean#L1704-L1713)
+The resulting [`chaos3_l1_sub_cGauss_le_nearGauss`](Chaos/Third/NearGauss.lean#L1508-L1517)
 holds for $s\le1/100$ and reads
 $$
  \mathbb E|F|-c\le -cs/24+c\kappa_6/240+(29/25)s^{3/2}.
 $$
-The [Wick graph recursion](Chaos/Third/WickGraph.lean#L447-L456)
+The [Wick graph recursion](Chaos/Third/WickGraph.lean#L141-L144)
 evaluates [moments through order six](Chaos/Third/WickGraphData.lean#L349-L420).
 [`Chaos3.wick6`](Chaos/Third/WickSix.lean#L591-L607) and
 [`Chaos3.wick6_le_67`](Chaos/Third/Moments.lean#L781-L823) yield
 $\kappa_6\le67s^{3/2}$. Consequently the right side is strictly
-negative for [$s\le1/1730$](Chaos/Third/NearGauss.lean#L2117-L2128).
+negative for [$s\le1/1730$](Chaos/Third/NearGauss.lean#L1921-L1932).
 The stronger [slope theorem](Chaos/Third/MainResult.lean#L169-L184)
 gives $\mathbb E|F|\le c(1-s/48)$ for $s\le1/6920$.
 
@@ -307,7 +332,7 @@ The Stein calculation uses
 [$U=$ `uTot4P`](Chaos/Fourth/WickProd.lean#L1596-L1616),
 which equals $4(\tau_1-1)=12J_2+12J_{4c}+4J_6$ at unit variance.
 For $LW=-mW$ and suitably controlled $g,g',g''$,
-[`chaos4_two_step_stein`](Chaos/Fourth/NearGauss.lean#L230-L240) gives
+[`chaos4_two_step_stein`](Chaos/Fourth/NearGauss.lean#L181-L193) gives
 $$
  \mathbb E[(g''(F)-Fg'(F)+(m/4)g(F))W]
  =-\tfrac14\mathbb E[g''(F)UW].
@@ -320,12 +345,12 @@ $k\in\{2,4,6\}$ and $\ell\in\{0,2,\ldots,12\}$.
 [`Chaos4.uMode4P_mul_eq_sum_prodProj4`](Chaos/Fourth/WickProd.lean#L1732-L1742)
 expands the products. [`kernelJ4_envelope`](Chaos/Fourth/NearGauss1D.lean#L4361-L4383)
 bounds the centered kernels and
-[`single_mode_kernelJ4_bound`](Chaos/Fourth/NearGauss.lean#L1480-L1508)
-controls their contributions. The [regularized limit](Chaos/Fourth/NearGauss.lean#L282-L289)
+[`single_mode_kernelJ4_bound`](Chaos/Fourth/NearGauss.lean#L1253-L1281)
+controls their contributions. The [regularized limit](Chaos/Fourth/NearGauss.lean#L195-L202)
 recovers the absolute moment.
 
 With $\mu_3=\mathbb EF^3$ and $\kappa_6=\mathbb EF^6-15-15s-10\mu_3^2$,
-[`chaos4_l1_sub_cGauss_le_two_step`](Chaos/Fourth/NearGauss.lean#L1994-L2017)
+[`chaos4_l1_sub_cGauss_le_two_step`](Chaos/Fourth/NearGauss.lean#L1767-L1790)
 proves
 $$
  \mathbb E|F|-c\le -c(s-\mu_3^2)/24+c\kappa_6/240+R ,
@@ -334,7 +359,7 @@ where $R$ is an explicit cubic bound in upper estimates for the mode norms
 and $\|U\|_2$. The first term is at most $-cs/72$.
 The proof keeps the sharper dependence on $a_2$ and uses the connected
 diagram estimate [`Chaos4.sixth_cumulant_le_sym`](Chaos/Fourth/WickSixSym.lean#L2844-L2869).
-In [`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`](Chaos/Fourth/NearGauss.lean#L2589-L2674)
+In [`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`](Chaos/Fourth/NearGauss.lean#L2362-L2447)
 it sets $W_c^2=3a_2/(2s)$, $T_c=\sqrt{1-W_c^2}$,
 $u=W_c/(1+T_c)$ and $q=a_3/(3a_1+a_3)\le10/13$.
 The [25 intervals in $q$](Chaos/Fourth/NearGaussCheck.lean#L1311-L1321)
@@ -342,7 +367,7 @@ use [integer Bernstein tests in $u$](Chaos/Fourth/NearGaussCheck.lean#L1371-L141
 to compare the order-$s^{3/2}$ upper bound with the order-$s$ negative term.
 [`checkNearGauss4QSlabs_ok` and `checkChaos4NearGauss_ok`](Chaos/Fourth/NearGaussCheck.lean#L2419-L2451)
 assemble the kernel-checked tests. The
-[last comparison](Chaos/Fourth/NearGauss.lean#L3028-L3098) uses
+[last comparison](Chaos/Fourth/NearGauss.lean#L2801-L2871) uses
 $(2578/10)\sqrt s<1$. This retains a strict gain even as $s$ tends to zero.
 
 ### Remaining cumulants — what a certificate proves
@@ -427,8 +452,8 @@ Use the [source inventory](SOURCES.md) for the edition of *Branch • k23*.
   the fourth cumulant $s$ of a rank-one quintic follows from the moment formula
   above. Proposed mesh sizes and solver estimates give no covering proof.
   Pages 47–136 include several versions of the quartic argument. In the
-  final source the [Hölder exponents](Chaos/Fourth/NearGauss.lean#L125-L145)
-  are $(4,4,2)$. The [eighth moment bound](Chaos/Fourth/NearGauss.lean#L583-L604)
+  final source the [Hölder exponents](Chaos/Fourth/NearGauss.lean#L69-L89)
+  are $(4,4,2)$. The [eighth moment bound](Chaos/Fourth/NearGauss.lean#L356-L377)
   is $113$ under $s\le1/66500$. Use the sign $H_9'=+G_8$ from the
   shared calculus above and the matrix checks in the actual files.
 - On pages 137–140 the Stein signs change. For $h'-xh=|x|-c$ one must

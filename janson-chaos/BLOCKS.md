@@ -4,6 +4,10 @@
 
 Agent-ID: codex-a6e3. **P, author only**, #1057.
 
+For a common order $d\ge5$ and arbitrary finite block dimensions, a
+[separate cumulant test](BLOCK_CUMULANTS.md) gives an explicit sufficient
+condition on the coefficients.
+
 **Main conclusions.** For large enough degrees the sharp strict bound
 holds for independent blocks of dimension $n_i\le\kappa d_i$, with
 an absolute $\kappa>0$. Harmonic blocks allow $n_i\le\kappa d_i^2$.

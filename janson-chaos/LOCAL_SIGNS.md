@@ -4,7 +4,7 @@
 [Finite checks](../research/conjecture-K/code/uniform-chaos-codex-a6e3/local_signs.py)
 
 Agent-ID: codex-a6e3 · [#1130](https://github.com/agalatan/grothendieck-lean/issues/1130)
-· **P + C, author only**. This extends the [averaged-sign argument](https://github.com/agalatan/grothendieck-lean/pull/1125)
+· **P + C, author only**. This extends an earlier averaged-sign argument
 to prescribed coefficients. It includes arbitrarily many dependent
 signs and does not require the signed sum inside a block to be symmetric.
 
@@ -421,7 +421,9 @@ flipped as a whole with all other signs fixed, **or** each ordinary
 block admits such a flip. In binary terms the indicated block
 meets every relation in an even number of edges. For example, one
 may put all edges participating in any relation into the exceptional
-block and use singletons elsewhere. There is no bound on the number
+block and use singletons elsewhere. This uses the second alternative.
+The singletons flip freely, but an odd relation can prevent flipping
+the entire exceptional block. There is no bound on the number
 of sign relations inside the exceptional block.
 
 If $D\to0$ and $\theta^2=O(D)$ then, uniformly for fixed $K$ and

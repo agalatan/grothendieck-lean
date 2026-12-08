@@ -11,6 +11,11 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 -/
 
 #print axioms Chaos.Core.hessian_ouL
+#print axioms Chaos.Core.Radial.gam_radius_pow
+#print axioms Chaos.Core.Radial.gam_radius_pow_sq
+#print axioms Chaos.Core.Radial.gaussE_radius_pow
+#print axioms Chaos.Core.Radial.gaussE_radius_pow_mul
+#print axioms Chaos.Core.Radial.gaussE_radius_pow_mul_sq
 #print axioms Chaos.Core.Radial.third_moment
 #print axioms Chaos.Core.gamma_fourth
 #print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
@@ -18,9 +23,12 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth_skew
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_gamma
 #print axioms Chaos.Core.WienerChaos.centered_square_decomposition
+#print axioms Chaos.Core.WienerChaos.energy_le_perp
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_gradient
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_skew
+#print axioms Chaos.Core.WienerChaos.fourth_moment_lower_cubic26
+#print axioms Chaos.Core.WienerChaos.fourth_moment_lower_harmonic
 #print axioms Chaos.Core.WienerChaos.gamma_mean
 #print axioms Chaos.Core.WienerChaos.gamma_perp_bounds
 #print axioms Chaos.Core.WienerChaos.gamma_perp_variance_le
@@ -48,6 +56,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_radial
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound_of_variance
+#print axioms Chaos.Core.gaussE_energy_le
 #print axioms Chaos.Core.l1_le_of_cubic_radial_family
 #print axioms Chaos.Core.l1_le_of_linear_block_radial
 #print axioms Chaos.Core.l1_lt_of_linear_block
@@ -94,3 +103,40 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Third.Statement.real_third_chaos_l1_lt_sqrt_two_div_pi
 #print axioms Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
 #print axioms Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
+
+-- Polynomial Stein identities, the signed deficit and the quadratic comparison.
+#print axioms Chaos.Core.WienerChaos.abs_moment_deficit
+#print axioms Chaos.Core.WienerChaos.abs_moment_deficit_lower
+#print axioms Chaos.Core.WienerChaos.centered_gamma_moment
+#print axioms Chaos.Core.WienerChaos.gamma_moment
+#print axioms Chaos.Core.WienerChaos.gamma_moment_weighted
+#print axioms Chaos.Core.WienerChaos.hermite_four_gamma
+#print axioms Chaos.Core.WienerChaos.hermite_two_gamma
+#print axioms Chaos.Core.WienerChaos.l1_le_quadratic
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_polynomial_moments
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_stein_remainder
+#print axioms Chaos.Core.WienerChaos.l1_lt_quadratic
+#print axioms Chaos.Core.WienerChaos.pair_l1_le_quadratic
+#print axioms Chaos.Core.WienerChaos.pair_l1_lt_quadratic
+#print axioms Chaos.Core.WienerChaos.quadratic_abs_moment_gap
+#print axioms Chaos.Core.WienerChaos.quadratic_centered_gamma
+#print axioms Chaos.Core.WienerChaos.quadratic_fluctuation
+#print axioms Chaos.Core.WienerChaos.quadratic_fourth_le
+#print axioms Chaos.Core.WienerChaos.quadratic_gamma_variance
+#print axioms Chaos.Core.WienerChaos.quadratic_remainder
+#print axioms Chaos.Core.WienerChaos.stein_chain
+#print axioms Chaos.Core.WienerChaos.two_step_stein
+#print axioms Chaos.Core.complex_wick11_l1_le
+#print axioms Chaos.Core.complex_wick11_l1_lt
+#print axioms Chaos.NearGauss.steinG_curvature_lower
+#print axioms Chaos.NearGauss.steinG_second_neg
+
+-- Dilation estimates and Wick graph recursion in arbitrary order.
+#print axioms Chaos.Core.Dilation.bound
+#print axioms Chaos.Core.WickGraph.gval_full
+#print axioms Chaos.Core.WickGraph.gval_step_cert
+#print axioms Chaos.Core.WienerChaos.homogeneous_of_lap_eq_zero
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_biharmonic
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_harmonic_dilation
+#print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_harmonic_dilation
+#print axioms Chaos.Core.homogeneous_l1_sq_le
