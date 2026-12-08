@@ -1,7 +1,6 @@
 """Package the paper with exactly the Lean snapshot cited in Appendix B.
 
 Run with Python 3 in a checkout containing the cited Git commit.
-Agent-ID: codex-4db8
 """
 
 from io import BytesIO
@@ -10,7 +9,7 @@ from subprocess import check_output
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
-REV = "a28cfe25dcec1c3691c9a8b66160f7c0877a9d6e"
+REV = "2565dabed2e0a133f57be85fab8699b78fd29b96"
 SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain", "check_axioms.py")
 
 
@@ -29,8 +28,6 @@ def main():
     for name in (*SUPPORT, "Axioms.lean", "JansonChaos.lean"):
         if "anc/" + name not in files:
             raise SystemExit(f"Missing package file: {name}")
-    license_path = "Chaos/GaussianHilbertCompat/LICENSE"
-    files["anc/" + license_path] = (HERE / license_path).read_bytes()
     with ZipFile(HERE / "arxiv.zip", "w") as archive:
         for path, content in sorted(files.items()):
             # Fixed ZIP metadata keeps repeated exports byte-identical.
