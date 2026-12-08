@@ -234,6 +234,9 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
 | Every real $d\ge1$ | Norm ratio $<0.90743$ | [P+C, resolvent estimate](RESOLVENT.md) |
 | Separately harmonic with $j_i\le n_i$, including squarefree, $d\ge5$ | Strict for tilt cost at least $.34$ from degree five or $.2642$ from degree twenty | [P+C, tilted spectrum](RESOLVENT.md#an-error-quadratic-in-the-inverse-degree) |
+| Unit real chaos of order $d\ge2$ | A sixth-moment covariance gain and a further projection improve the one-sided deficit bound | [P, signed projections](STEIN.md#positive-covariance-and-monotone-polynomial-tests) |
+| Fixed order $d$, $M\ge d$ copies per coordinate | One-sided squarefree approximation with $O_d(1/M)$ loss, transferring continuous nondecreasing cumulant gaps | [P, conditional mean](TENSORS.md#a-one-sided-squarefree-approximation) |
+| One-variable Wick powers, all sufficiently large orders, either parity | The independent-copy test passes for every $0<p<1$ and at the logarithmic endpoint, yet fails at $11/6$ after a unique crossing | [P, Mellin threshold](MELLIN.md#a-limitation-of-the-independent-copy-test) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
 | Real homogeneous harmonic polynomials, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
 | Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |

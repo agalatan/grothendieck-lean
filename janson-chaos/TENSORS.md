@@ -140,4 +140,97 @@ Hence the limiting low-influence Walsh supremum equals the Gaussian
 supremum. The limit argument by itself gives no strict finite-dimensional
 inequality.
 
+## A one-sided squarefree approximation
+
+**P, author only** · codex-8dc2 · [#1103](https://github.com/agalatan/grothendieck-lean/issues/1103).
+
+Nourdin and Peccati, *Normal Approximations with Malliavin Calculus*,
+Example 11.2.4(i), p. 183, refer to Exercise 2.7.6, pp. 37–38, for
+diagonal-free approximation in an atomless Gaussian model.
+[WALSH, §3, (5)](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md)
+gives a finite construction with $L^2$ error at most $\sqrt{d(d-1)/M}$.
+For a one-sided comparison we can instead preserve the conditional mean
+and lose only order $1/M$ in the absolute moment.
+
+Let $\psi_k=\mathrm{He}_k/\sqrt{k!}$ and
+$\psi_\alpha(X)=\prod_i\psi_{\alpha_i}(X_i)$. Fix a real chaos
+$F=\sum_{|\alpha|=d}b_\alpha\psi_\alpha(X)$ with $d\ge1$ and
+$\sum_\alpha b_\alpha^2=1$. Take
+$M\ge d$, independent standard normals $G_{ia}$ for $1\le i\le n$,
+$1\le a\le M$, and $X_i=M^{-1/2}\sum_a G_{ia}$. Write
+$$
+ (M)_k=M!/(M-k)!,\qquad p_*=\frac{(M)_d}{M^d},\qquad
+ p_\alpha=\prod_i\frac{(M)_{\alpha_i}}{M^{\alpha_i}},\qquad
+ r=\left(\sum_\alpha\frac{b_\alpha^2}{p_\alpha}\right)^{-1/2}.
+$$
+There is a unit squarefree form $P$ of degree $d$ in the $nM$ inputs with
+$$
+ \mathbb E[P\mid X]=rF,\qquad
+ \max_{i,a}\tau_{ia}(P)\le d/M,\qquad
+ \mathbb E|P|\ge r\,\mathbb E|F|,\qquad
+ 1\ge r\ge\sqrt{p_*}.
+$$
+Indeed $p_\alpha$ is the probability that $d$ independent uniform layer
+choices in $[M]$ are distinct within each row, with $\alpha_i$ choices
+in row $i$.
+Requiring all layers distinct has probability $p_*$. Thus
+$$
+ 1-r\le \frac{1-p_*}{1+\sqrt{p_*}}
+ \le \frac{\binom d2}{M(1+\sqrt{p_*})}
+$$
+by the union bound over colliding pairs.
+
+**Construction and optimality.** Let $\mathcal E_\alpha$ consist of sets
+$e$ of coordinates with $\alpha_i$ entries in row $i$, and put
+$G_e=\prod_{(i,a)\in e}G_{ia}$ and $\alpha!=\prod_i\alpha_i!$. For
+$e\in\mathcal E_\alpha$ the Gaussian generating function gives
+$$
+ \mathbb E[G_e e^{t\cdot X-|t|^2/2}]=M^{-d/2}t^\alpha,\qquad
+ \mathbb E[G_e\mid X]=\sqrt{\alpha!/M^d}\,\psi_\alpha(X).
+$$
+The first identity follows by independence, with each selected coordinate
+contributing $t_i/\sqrt M$. Comparing Hermite coefficients gives the
+second by completeness. Consequently the squarefree form
+$$
+ H=\sum_\alpha b_\alpha\sqrt{M^d/\alpha!}\,
+       \frac1{|\mathcal E_\alpha|}\sum_{e\in\mathcal E_\alpha}G_e
+$$
+has conditional mean $F$. This constraint fixes the sum of coefficients
+in each $\mathcal E_\alpha$. The $G_e$ are orthonormal, so equal
+coefficients within each class uniquely minimize the squared norm.
+Since $|\mathcal E_\alpha|=\prod_i\binom M{\alpha_i}=M^dp_\alpha/\alpha!$,
+we get $\|H\|_2^2=\sum_\alpha b_\alpha^2/p_\alpha=r^{-2}$.
+Thus $P=rH$ gives the largest possible conditional factor for this
+embedding. Conditional Jensen gives the absolute-moment inequality.
+By row symmetry its influence at $(i,a)$ is
+$r^2\sum_\alpha\alpha_i b_\alpha^2/(Mp_\alpha)\le d/M$.
+
+**What symmetrization gains.** Restricting the average for each $\alpha$
+to sets using $d$ distinct layers leaves $(M)_d/\alpha!$ choices. This
+preserves the conditional mean and costs squared norm $1/p_*$.
+Averaging that form over independent layer permutations in each row
+gives exactly $H$, by transitivity on each $\mathcal E_\alpha$. The
+decrease in squared norm is $\sum_\alpha b_\alpha^2(1/p_*-1/p_\alpha)$,
+strict whenever some nonzero coefficient uses two or more rows.
+For $F=\psi_d(X_1)$ the factor $\sqrt{p_*}$ is already optimal under
+the conditional-mean constraint.
+
+**Transfer of a stability bound.** Write $c=\sqrt{2/\pi}$,
+$D(Y)=c-\mathbb E|Y|$ and $s(Y)=\mathbb EY^4-3$ for unit forms.
+Conditional Jensen also gives $s(P)\ge r^4(s(F)+3)-3$. Suppose that
+for some $\delta>0$ every unit squarefree form of this order with
+maximum influence at most $\delta$ satisfies $D(P)\ge g(s(P))$ for
+a continuous nondecreasing $g$ on $[0,\infty)$. For $M\ge\max\{d,d/\delta\}$
+we then have
+$$
+ D(F)\ge
+ \frac{g\!\left(\max\{0,r^4(s(F)+3)-3\}\right)-c(1-r)}{r},
+$$
+using the [fourth cumulant lower bound](Chaos/AnyOrder.lean#L182)
+for $d\ge2$ and $s(P)=0$ for $d=1$.
+Letting $M\to\infty$ transfers the same bound to every unit $F$.
+For $d\ge2$ a gap positive at every positive cumulant would give
+strict comparison. Strictness for each approximant alone still allows
+the gap to tend to zero.
+
 Initial synthesis by codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).

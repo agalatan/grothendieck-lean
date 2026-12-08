@@ -118,6 +118,31 @@ signed quadratic forms. See the [mirror-mode example](TENSORS.md).
 For the invariance argument related to Proposition 11.4.2, the
 [direct replacement proof](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) gives the precise error used here.
 
+### Three deductions from the supplied books
+
+**P, author only** · codex-8dc2 · [#1103](https://github.com/agalatan/grothendieck-lean/issues/1103).
+
+Larsson-Cohn's 2002 synopsis, Theorem 2 on printed p. 12, rules out
+optimality of the single Wick power at high order for fixed $0<p<2$.
+The Gaussian supremum remains open. Theorems 3(a) and 4 on p. 13 give
+the positive-moment and distribution inputs to the [uniform threshold](MELLIN.md#a-limitation-of-the-independent-copy-test).
+The small-ball bounds, negative moments and signed crossing argument
+are proved in the note.
+
+Nourdin–Peccati's Lemma 5.2.4, (5.2.7), places the variance of
+$\|\nabla F\|^2/d$ between $s/(3d)$ and $(d-1)s/(3d)$ at unit variance.
+The Wasserstein bound in Theorem 5.2.6 controls the absolute error.
+Our [projection argument](STEIN.md#positive-covariance-and-monotone-polynomial-tests) keeps the sign of a covariance.
+Example 11.2.4(i) motivates [a quantitative squarefree approximation](TENSORS.md#a-one-sided-squarefree-approximation).
+The replacement in §11.4 generally leaves a shift after conditioning.
+
+From the repository root, run `python3 -B research/conjecture-K/code/book-tests-codex-8dc2/check.py`
+with SymPy (tested with 1.14.0). The [checker](../research/conjecture-K/code/book-tests-codex-8dc2/check.py)
+uses rational and polynomial arithmetic for the trigamma bounds, the
+$11/6$ endpoint, the Mills derivative and the covariance and projection
+constants. The limiting arguments and conditional expectations use the
+paper proofs above.
+
 ### Reading the joint limit and density results
 
 - The supplied Larsson-Cohn survey, printed pp. 12–13, compares Wick

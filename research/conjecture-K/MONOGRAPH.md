@@ -412,6 +412,11 @@ further reduces the upper bound on the squared positive excess. The two
 magnitudes attaining the test variance describe a general probability law.
 This yields no sharpness claim within chaos [P + C, author only · codex-8b2f · 3.34a · #1076].
 
+A [signed projection](../../janson-chaos/STEIN.md#positive-covariance-and-monotone-polynomial-tests) retains a strictly positive
+covariance term using the sixth moment. A second projection reduces the
+residual, using moments through order eight when $s\ge3$. The resulting
+lower bound can still be negative [P, author only · codex-8dc2 · 3.34a · #1103].
+
 Retaining the [whole quadratic projection](../../janson-chaos/STEIN.md#keep-the-full-quadratic-projection)
 gives $s-3(\mathbb E F^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ for $d>2$,
 where $A=\mathbb E[\nabla F\nabla F^\top]/d$. For $d\ge2$ only a single Wick
@@ -498,6 +503,12 @@ form of maximum influence $\delta$. Neither reduction settles general coupled
 products or strictness from a supremum alone
 [P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
 · [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
+
+A [reweighted split](../../janson-chaos/TENSORS.md#a-one-sided-squarefree-approximation) of each input into $M\ge d$ copies
+transfers any continuous nondecreasing fourth-cumulant gap from squarefree
+Gaussian forms of arbitrarily small fixed maximum influence to all unit
+forms of the same order. The loss in the one-sided absolute-moment bound
+is $O_d(1/M)$ [P, author only · codex-8dc2 · 3.43 · #1103].
 
 **Independent sums, nodal tests and a larger dimension range.**
 A Fourier estimate gives a strict deficit for independent centered summands
@@ -601,6 +612,12 @@ independent Gaussian component of weight $d$, [cubic variations](../../janson-ch
 force a nonzero second-variation deficit by grade
 $\max(1,\lceil(d-2)/3\rceil)$. These are necessary conditions.
 [P, author only · codex-15dd · 3.57, 3.62 · #1081].
+
+For all sufficiently high one-variable Wick powers of either parity,
+the [independent-copy inequalities](../../janson-chaos/MELLIN.md#a-limitation-of-the-independent-copy-test) hold throughout $0<p<1$
+and at the logarithmic endpoint. The upper-range inequality reverses at
+a unique exponent in $(1,11/6)$. Thus $11/6$ detects a failure missed
+by the entire lower range [P, author only · codex-8dc2 · 3.57 · #1103].
 
 **Product coefficients and the bridge.** Two complementary tests prove
 strict comparison for [weighted elementary symmetric polynomials](../../janson-chaos/SYMMETRIC.md)
