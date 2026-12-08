@@ -13,8 +13,8 @@ analytic and computational inputs listed below,
 The same ε is used everywhere. The resulting research lower bound is
 K_G^ℂ ≥ 200000/142633 > 1.4022. This depends on the author-only
 six-sector comparison in §7.5.17. The derivation below is a paper proof
-with exact checks. The Lean theorem lower_of_gaussianBands assumes the
-amplitude range and local Gaussian inequalities after phase rotation. The repository's
+with exact checks. The Lean theorem lower_of_comparisons uses the two interior
+comparisons described in §5 below. The repository's
 unconditional main_bounds uses a different witness.
 
 Write h=(f+g)/2, k=(f−g)/2, t=‖Ph‖₂, s=‖Qk‖₂² and choose the visible
@@ -53,6 +53,8 @@ at ε, and discard that negative square. This gives
  V ≤ t²−2ℓt+2β²/ε+C+10⁻¹¹+(ε−e)s.                                 (4)
 
 The source is revision e9b0a458d06e67e9a1eee1168e98f34ef577b3a0.
+Grothe/Research/LawNodeLower.lean exists only in the historical tree.
+Read all the following declarations at that revision.
 See Grothe/MainResult.lean (capsRest), vertexCaps_of_capsRest,
 nodeCaps_of_vertexCaps, sharedReduction_frame, certified_rows in
 Grothe/Research/LawNodeLower.lean, steinCut_of_inputs, rowOf_of_shared
@@ -112,7 +114,8 @@ and use α≥.4. The Gram matrix is bounded above by
  diag(.927264,.646448)
     − .2 [[H₂−2H₁+H₀, (H₂−H₁)/√2], [(H₂−H₁)/√2,H₂/2]].
 
-The diagonal upper bounds are for M₂−2M₁+M₀ and M₂/2. check_gram checks
+The diagonal upper bounds are for M₂−2M₁+M₀ and M₂/2. The exact enclosure
+of M₂/2 leaves more than 395740/10¹² below .646448. check_gram checks
 that this matrix is at most I times the identity by its principal minors.
 It uses H₀=(1+2z)M₀−2r and H_j=M_j−zH_(j−1) for j=1,2.
 
@@ -209,3 +212,26 @@ it is at least 1−(1+ε)/(n+1). The finite-matrix transfer of
 Grothe/LowerAnalytic/Witness.lean and Grothe/Lower/Transfer.lean yields
 1/.713165≤K for every complex Grothendieck bound K. The Lean theorem
 applies these steps directly to the conditional scalar comparison.
+
+5. The narrower obligations in the Lean proof
+
+The research replay above covers the whole interval independently. The
+Lean reduction in HalfTiltResult.lean substitutes the existing node caps
+at the two ends. For t≤.75881 transport the mass tangent and four rows
+of the identity-tail witness. If r=ε/(25/31) and c=94/1953, then
+
+  V = r V̂ + (1−r)(t²−‖Pk‖²) + rc‖k‖².
+
+Use ‖k‖²≤1−t²−‖Qh‖² and combine the last negative square with each
+retained row square. For t≥.88175 the clipped test of slope 33/10 gives
+‖k‖²≤(33/5)(√π/2−t)+50/3267. In this range the current first-chaos
+retuning pays for removing the tail.
+
+For .75881<t≤.7963 it suffices to retain only historical rows 9 and 10
+and their 30/70 mixture. Use z=Re⟨Qh,H⟩ in ArchivedPlanes. Cauchy gives
+z²≤2‖Qh‖². The two values 1.068692 and 1.057259 in RemoteGram round D
+upward at .75881 and .79 respectively. For .7963<t<.88175 the remaining
+input is the comparison of the two expected moduli on bounded trials in
+HalfTiltProfiles.lean. Its limit is the squared radius m²U. The proof
+pays for the clipping error only at that radius. The two interior inputs
+are unproved in Lean.

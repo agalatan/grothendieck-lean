@@ -109,15 +109,28 @@ amplitude intervals from a radius bound and three trial inequalities. The
 [research proof](../research/conjecture-K/sources/half-tilt-codex-4db8/PROOF.txt)
 and its Python checks supply the analytic and numerical inputs outside Lean.
 
-For the cubic coefficient $7519/10000$, [HalfTiltGlobal](../Grothe/LowerAnalytic/HalfTiltGlobal.lean)
-checks that the 21 consecutive intervals cover the physical range and that their rational
-quadratics are bounded by $0.713165$. For every unimodular pair, `GaussianBands` asks
-for a phase making the pairing real and nonnegative, the amplitude bound for the
-rotated half-sum, and each applicable quadratic bound on the absolute pairing. The theorem
-`lower_of_gaussianBands` then gives $1.4022<K$ for every complex Grothendieck bound $K$.
-The [analytic argument](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
+For the pure cubic coefficient $7519/10000$, [HalfTiltResult](../Grothe/LowerAnalytic/HalfTiltResult.lean)
+splits the real pairing at amplitudes $0.75881$, $0.7963$ and $0.88175$.
+
+- `exterior_bound` uses the existing node caps. At the low end
+  [HalfTiltRetune](../Grothe/LowerAnalytic/HalfTiltRetune.lean) keeps the projected square
+  when removing the identity tail. At the high end
+  [HalfTiltHigh](../Grothe/LowerAnalytic/HalfTiltHigh.lean) clips the first-chaos test and
+  [HalfTiltEnd](../Grothe/LowerAnalytic/HalfTiltEnd.lean) applies the existing witness bound.
+- [HalfTiltMiddle](../Grothe/LowerAnalytic/HalfTiltMiddle.lean) needs two supporting planes
+  from the historical witness and a weighted Gram estimate. Its proof uses one mixture of the planes.
+- [HalfTiltTrial](../Grothe/LowerAnalytic/HalfTiltTrial.lean) proves the variational
+  inequality and the exact distance after clipping the remote projection.
+  [HalfTiltProfiles](../Grothe/LowerAnalytic/HalfTiltProfiles.lean) uses it to convert
+  expected-modulus estimates on bounded trials into the last nine quadratic estimates.
+  [HalfTiltGlobal](../Grothe/LowerAnalytic/HalfTiltGlobal.lean) checks the continuous
+  coverage and the rational quadratic maxima.
+
+The transfer `lower_of_comparisons` gives $200000/142633\le K$ conditional on
+`ShoulderComparison` and `ProfileComparison`. These two interior estimates remain open in Lean.
+The [paper calculation](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
 and [coefficient replay](../research/conjecture-K/code/half-tilt-codex-4db8/verify_global.py)
-use §7.5.17 and the archived cubic rows.
+use §7.5.17 and the archived cubic rows. The unconditional `main_bounds` is unchanged.
 
 The complete registry of native facts is `data/axioms/native.txt`; the default report
 is `scratch/Axioms.lean`, with its required declarations in

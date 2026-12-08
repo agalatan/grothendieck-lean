@@ -33,7 +33,7 @@ Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof re
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.14, P + C, author only).** At $\varepsilon=7519/10000$, the [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) gives the scalar cap $.713165$ over the whole amplitude range. Its reciprocal is $200000/142633>1.4022$. This uses the author-only six-sector estimate of 7.5.17. The [Lean transfer](../../Grothe/LowerAnalytic/HalfTiltGlobal.lean) checks the continuous cover and the finite-matrix implication assuming the local Gaussian inequalities.
+**A global cubic comparison (8.14, P + C, author only).** At $\varepsilon=7519/10000$, the [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) gives the scalar cap $.713165$ over the whole amplitude range. Its reciprocal is $200000/142633>1.4022$. This uses the author-only six-sector estimate of 7.5.17. The [Lean transfer](../../Grothe/LowerAnalytic/HalfTiltResult.lean) proves the two exterior intervals and gives the finite-matrix implication assuming the two interior comparisons.
 
 - **Proved** (at the peak row unless the section says three rows or the whole box): the remote part,
   sup Λ(q) = S over all energies and finite dimensions for cubics independent of z₁ at the peak, flank and upper profiles (2.1, 3.3a, 3.15a, paper proofs with exact arithmetic); the A-shell with independent drivers, on the whole

@@ -27,9 +27,6 @@ noncomputable section
 
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 
-/-- Weight in the Cauchy inequality for the linear probe. -/
-def weight (v : ℝ) : ℝ := 19 / 20 + v / 5
-
 /-- Real part of the linear insertion, with one of the three scale factors inside. -/
 def probe (c : ℝ) (H A P : ℂ) (k : ℝ) : ℝ := c * (H * conj A * P).re * k
 
@@ -42,10 +39,10 @@ private lemma young (x g e m : ℝ) (he : 0 ≤ e) (hm : 0 ≤ m) (hg : g ^ 2 �
   apply le_of_mul_le_mul_left _ h
   nlinarith only [sq_nonneg (2 * x * e - g), hg]
 
-private lemma probe_sq (c v : ℝ) (H A P : ℂ) (k : ℝ) (hv : c ^ 2 * ‖P‖ ^ 2 ≤ v) :
-    probe c H A P k ^ 2 ≤ (‖H‖ ^ 2 * weight v) * (‖A‖ ^ 2 * (v * k ^ 2 / weight v)) := by
+private lemma probe_sq (b : Budget) (c v : ℝ) (H A P : ℂ) (k : ℝ) (hv : c ^ 2 * ‖P‖ ^ 2 ≤ v) :
+    probe c H A P k ^ 2 ≤ (‖H‖ ^ 2 * b.weight v) * (‖A‖ ^ 2 * (v * k ^ 2 / b.weight v)) := by
   have hv0 : 0 ≤ v := le_trans (by positivity) hv
-  have hw : 0 < weight v := by unfold weight; positivity
+  have hw : 0 < b.weight v := b.weight_pos hv0
   have hr := pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm (H * conj A * P)) 2
   rw [sq_abs, norm_mul, norm_mul, RCLike.norm_conj] at hr
   calc
@@ -59,35 +56,36 @@ private lemma probe_sq (c v : ℝ) (H A P : ℂ) (k : ℝ) (hv : c ^ 2 * ‖P‖
 
 /-- Data for a single direction. The last identity is the Gaussian pairing with
 the lifted cubic, whose directional derivative has squared norm at most three. -/
-structure Direction (ν : Measure Ω) (c : ℝ) (A P : Ω → ℂ) (v k : Ω → ℝ) where
+structure Direction (b : Budget) (ν : Measure Ω) (c : ℝ) (A P : Ω → ℂ) (v k : Ω → ℝ) where
   H : Ω → ℂ
   energy : ℝ
   energy_le : energy ≤ 3
   probe_int : Integrable (fun x ↦ probe c (H x) (A x) (P x) (k x)) ν
-  cost_int : Integrable (fun x ↦ ‖H x‖ ^ 2 * weight (v x)) ν
-  kernel_int : Integrable (fun x ↦ ‖A x‖ ^ 2 * (v x * k x ^ 2 / weight (v x))) ν
-  pairing : 2 * (∫ x, ‖H x‖ ^ 2 * weight (v x) ∂ν) =
-    19 / 20 + c ^ 2 * (3 + (1 + 1 / 2) * energy) / 5
+  cost_int : Integrable (fun x ↦ ‖H x‖ ^ 2 * b.weight (v x)) ν
+  kernel_int : Integrable (fun x ↦ ‖A x‖ ^ 2 * (v x * k x ^ 2 / b.weight (v x))) ν
+  pairing : 2 * (∫ x, ‖H x‖ ^ 2 * b.weight (v x) ∂ν) =
+    b.weight (c ^ 2 * (3 + (1 + 1 / 2) * energy))
 
-variable {c : ℝ} {A P : Ω → ℂ} {v k k₁ k₂ p : Ω → ℝ}
+variable {b : Budget} {c : ℝ} {A P : Ω → ℂ} {v k k₁ k₂ p : Ω → ℝ}
 
 /-- The normalized response in this direction before phase averaging. -/
-def Direction.response (h : Direction ν c A P v k) : ℝ :=
+def Direction.response (h : Direction b ν c A P v k) : ℝ :=
   ∫ x, probe c (h.H x) (A x) (P x) (k x) ∂ν
 
-theorem Direction.response_sq_le (h : Direction ν c A P v k)
-    (hu : 2 * c ^ 2 ≤ 8 / 125) (hv : ∀ᵐ x ∂ν, c ^ 2 * ‖P x‖ ^ 2 ≤ v x) :
-    2 * h.response ^ 2 ≤ ∫ x, ‖A x‖ ^ 2 * (v x * k x ^ 2 / weight (v x)) ∂ν := by
-  have hb := direction_budget (u := 2 * c ^ 2) (by positivity) hu h.energy_le
-    (cost := 2 * (∫ x, ‖h.H x‖ ^ 2 * weight (v x) ∂ν)) (by rw [h.pairing]; ring)
+theorem Direction.response_sq_le (h : Direction b ν c A P v k)
+    (hu : 2 * c ^ 2 ≤ b.limit) (hv : ∀ᵐ x ∂ν, c ^ 2 * ‖P x‖ ^ 2 ≤ v x) :
+    2 * h.response ^ 2 ≤ ∫ x, ‖A x‖ ^ 2 * (v x * k x ^ 2 / b.weight (v x)) ∂ν := by
+  have hb := direction_budget b (u := 2 * c ^ 2) (by positivity) hu h.energy_le
+    (cost := 2 * (∫ x, ‖h.H x‖ ^ 2 * b.weight (v x) ∂ν)) (by
+      rw [h.pairing, show 2 * c ^ 2 / 2 = c ^ 2 by ring])
   have hi := h.cost_int.const_mul (4 * h.response ^ 2)
   have hi' := integral_mono_ae (h.probe_int.const_mul (4 * h.response)) (hi.add h.kernel_int)
     (by
       filter_upwards [hv] with x hx
       have hv0 : 0 ≤ v x := le_trans (by positivity) hx
-      have hw : 0 < weight (v x) := by unfold weight; positivity
+      have hw : 0 < b.weight (v x) := b.weight_pos hv0
       exact young h.response _ _ _ (by positivity) (by positivity)
-        (probe_sq c (v x) (h.H x) (A x) (P x) (k x) hx))
+        (probe_sq b c (v x) (h.H x) (A x) (P x) (k x) hx))
   rw [integral_add' hi h.kernel_int, integral_const_mul, integral_const_mul] at hi'
   have hcost := mul_le_mul_of_nonneg_left hb (sq_nonneg h.response)
   unfold Direction.response at hi' hcost ⊢
@@ -95,15 +93,15 @@ theorem Direction.response_sq_le (h : Direction ν c A P v k)
 
 /-- The two kernels are compared *jointly*. The signed affine correction can be
 negative at the origin. Its integral is controlled by the sixth moment. -/
-def KernelBound (v k₁ k₂ p : ℝ) : Prop :=
-  3 * π / 16 * v * (k₁ ^ 2 + k₂ ^ 2) / weight v ≤
-    13 / 50 * p + 1 / 1000 * (v - 73 / 25)
+def KernelBound (b : Budget) (v k₁ k₂ p : ℝ) : Prop :=
+  3 * π / 16 * v * (k₁ ^ 2 + k₂ ^ 2) / b.weight v ≤
+    b.factor * p + b.correction * (v - b.mean)
 
 /-- Integrated form of the pointwise certificate. Here `p` is minus the density
 derivative and the hypotheses on mass and moment come from the squared excess. -/
-theorem joint_bound (h₁ : Direction ν c A P v k₁) (h₂ : Direction ν c A P v k₂)
-    (hu : 2 * c ^ 2 ≤ 8 / 125) (hv : ∀ᵐ x ∂ν, c ^ 2 * ‖P x‖ ^ 2 ≤ v x)
-    (hk : ∀ᵐ x ∂ν, KernelBound (v x) (k₁ x) (k₂ x) (p x))
+theorem joint_bound (h₁ : Direction b ν c A P v k₁) (h₂ : Direction b ν c A P v k₂)
+    (hu : 2 * c ^ 2 ≤ b.limit) (hv : ∀ᵐ x ∂ν, c ^ 2 * ‖P x‖ ^ 2 ≤ v x)
+    (hk : ∀ᵐ x ∂ν, KernelBound b (v x) (k₁ x) (k₂ x) (p x))
     (ha : Integrable (fun x ↦ ‖A x‖ ^ 2) ν)
     (hm : Integrable (fun x ↦ ‖A x‖ ^ 2 * v x) ν)
     (hp : Integrable (fun x ↦ ‖A x‖ ^ 2 * p x) ν)
@@ -112,13 +110,13 @@ theorem joint_bound (h₁ : Direction ν c A P v k₁) (h₂ : Direction ν c A 
     (hmass : (∫ x, ‖A x‖ ^ 2 ∂ν) = 3 * (3 * (m₄ - 2) / 2) / 6)
     (hmoment : (∫ x, ‖A x‖ ^ 2 * v x ∂ν) = c ^ 2 * (3 * (5 * (m₆ - 6) / 2) / 30)) :
     π ^ 2 * c ^ 4 / 8 * (h₁.response ^ 2 + h₂.response ^ 2) ≤
-      13 / 50 * (π * c ^ 4 / 3 * ∫ x, ‖A x‖ ^ 2 * p x ∂ν) := by
-  have hb := measure_budget (u := 2 * c ^ 2) (by positivity) hu hlo hhi h₆ hmass
+      b.factor * (π * c ^ 4 / 3 * ∫ x, ‖A x‖ ^ 2 * p x ∂ν) := by
+  have hb := measure_budget b (u := 2 * c ^ 2) (by positivity) hu hlo hhi h₆ hmass
     (moment := ∫ x, ‖A x‖ ^ 2 * v x ∂ν) (by rw [hmoment]; ring)
   have ih := h₁.kernel_int.add h₂.kernel_int
-  have ip := hp.const_mul (13 / 50 : ℝ)
-  have ia := ha.const_mul (73 / 25 : ℝ)
-  have im := (hm.sub ia).const_mul (1 / 1000 : ℝ)
+  have ip := hp.const_mul b.factor
+  have ia := ha.const_mul b.mean
+  have im := (hm.sub ia).const_mul b.correction
   have hint := integral_mono_ae (ih.const_mul (3 * π / 16)) (ip.add im) (by
     filter_upwards [hk] with x hx
     unfold KernelBound at hx
@@ -128,19 +126,20 @@ theorem joint_bound (h₁ : Direction ν c A P v k₁) (h₂ : Direction ν c A 
     integral_const_mul, integral_const_mul, integral_sub' hm ia, integral_const_mul] at hint
   have hsum := add_le_add (h₁.response_sq_le hu hv) (h₂.response_sq_le hu hv)
   have hresult : 3 * π / 16 * (2 * h₁.response ^ 2 + 2 * h₂.response ^ 2) ≤
-      13 / 50 * ∫ x, ‖A x‖ ^ 2 * p x ∂ν :=
+      b.factor * ∫ x, ‖A x‖ ^ 2 * p x ∂ν :=
     (mul_le_mul_of_nonneg_left hsum (by positivity : 0 ≤ 3 * π / 16)).trans
-      (by linarith only [hint, hb])
+      (hint.trans (add_le_of_nonpos_right
+        (mul_nonpos_of_nonneg_of_nonpos b.correction_nonneg (sub_nonpos.mpr hb))))
   convert mul_le_mul_of_nonneg_left hresult (by positivity : 0 ≤ π * c ^ 4 / 3) using 1 <;>
     ring
 
 /-- Complete the square once for both linear responses. -/
-theorem retained_bound {D k a b x y base payoff : ℝ} (hk : 0 < k)
-    (hc : a ^ 2 + b ^ 2 ≤ 13 / 50 * D)
+theorem retained_bound {D k a b x y base payoff factor : ℝ} (hk : 0 < k)
+    (hc : a ^ 2 + b ^ 2 ≤ factor * D)
     (hs : payoff ≤ base - D + 2 * (a * x + b * y) - k * (x ^ 2 + y ^ 2)) :
-    payoff ≤ base - (1 - 13 / 50 / k) * D := by
+    payoff ≤ base - (1 - factor / k) * D := by
   apply le_of_mul_le_mul_left _ hk
-  have hd : k * (base - (1 - 13 / 50 / k) * D) = k * (base - D) + 13 / 50 * D := by
+  have hd : k * (base - (1 - factor / k) * D) = k * (base - D) + factor * D := by
     field_simp
     ring
   rw [hd]

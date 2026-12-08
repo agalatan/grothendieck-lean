@@ -29,6 +29,8 @@ J, I, I0, IA, IB, INU = weights.checked_row(R, weights.RADII[R])
 
 def check_gram():
     _, ((m0l, m0h), (m1l, m1h), (m2l, m2h), _) = weights.smooth_moments(R)
+    # This diagonal rounds to the printed limit at six decimals.
+    assert m2h / 2 + Q(395740, 10**12) < IB == Q(".646448")
     h0l, h0h = (1 + 2*Z)*m0l - 2*R, (1 + 2*Z)*m0h - 2*R
     h1l, h1h = m1l - Z*h0h, m1h - Z*h0l
     h2l, h2h = m2l - Z*h1h, m2h - Z*h1l

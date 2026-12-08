@@ -3,10 +3,9 @@ import Grothe.Lower.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# A conditional global bound for the cubic witness with coefficient 7519/10000
+# Exact quadratic bounds for the cubic witness with coefficient 7519/10000
 
-The hypotheses give the amplitude range and local estimates after phase rotation.
-The kernel checks their maxima and coverage. The analytic proofs, including
+The kernel checks the quadratic maxima and coverage. The analytic proofs, including
 the use of the archived rows and the six-sector inequality, are in GLOBAL.txt
 in research/conjecture-K/sources/half-tilt-codex-4db8.
 
@@ -100,24 +99,19 @@ theorem global_bound {t value : ℝ} (ht : 0 ≤ t) (hu : t ≤ Real.sqrt Real.p
   push_cast at hcast
   exact hcast
 
-/-- Rotate the second function to make the pairing real and nonnegative.
-The local estimates use the first-chaos amplitude of the rotated half-sum. -/
-def GaussianBands : Prop :=
-  ∀ (n : ℕ), 2 ≤ n → ∀ f g : L2G n,
-    f ∈ Unimod (stdGaussian (n + n)) → g ∈ Unimod (stdGaussian (n + n)) →
-    let w := inner ℂ f (witness n (7519/10000) 0 g)
-    ∃ θ : ℂ, ‖θ‖ = 1 ∧ θ * w = (‖w‖ : ℂ) ∧
-      let t := ‖(H10 n).starProjection ((2 : ℂ)⁻¹ • (f + θ • g))‖
-      t ≤ Real.sqrt Real.pi / 2 ∧ LocalBounds t ‖w‖ bands
-
-/-- Transfer the conditional scalar comparison to every complex Grothendieck bound. -/
-theorem lower_of_gaussianBands (hb : GaussianBands) {K : ℝ} (hK : IsGrothendieckBound K) :
-    1.4022 < K := by
-  have hcap (n : ℕ) (hn : 2 ≤ n) : WitnessCap n (7519/10000) 0 (713165/1000000) := by
-    intro f hf g hg
-    obtain ⟨θ, _, _, hu, h⟩ := hb n hn f g hf hg
-    exact global_bound (norm_nonneg _) hu h
-  have hT := transferInputs_of_witnessCap (by norm_num) (by norm_num) 2 hcap
-  exact lt_of_lt_of_le (by norm_num) (transfer_lower hT hK)
+/-- The clipped and dilated part of the proof uses only the last nine bands. -/
+theorem profile_cap {t value : ℝ} (ht : 0.7963 ≤ t) (hu : t ≤ 0.887)
+    (h : LocalBounds t value (bands.drop 12)) : value ≤ 713165/1000000 := by
+  have cov : chainTo Band.lo Band.hi (7963/10000) (887/1000) (bands.drop 12) = true := by
+    decide +kernel
+  obtain ⟨r, hr, hl, hh⟩ :=
+    chainTo_sound Band.lo Band.hi _ _ _ cov t
+      (by push_cast; linarith only [ht]) (by push_cast; linarith only [hu])
+  have hv := of_decide_eq_true (List.all_eq_true.mp maxima r (List.drop_subset _ _ hr))
+  refine (h r hr hl hh).trans ((quadVal_le_quadMax r.c r.b r.a r.lo r.hi t hl hh).trans ?_)
+  have hcast : ((quadMax r.c r.b r.a r.lo r.hi : ℚ) : ℝ) ≤
+      ((713165/1000000 : ℚ) : ℝ) := Rat.cast_le.mpr hv
+  push_cast at hcast
+  exact hcast
 
 end Grothe.LowerAnalytic.HalfTilt

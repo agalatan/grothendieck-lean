@@ -106,7 +106,8 @@ six-sector estimate in §7.5.17. Its Lean reduction takes the analytic estimates
 At $\varepsilon=7519/10000$ the [global cubic comparison](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
 gives the cap $142633/200000$ and reciprocal $200000/142633>1.4022$.
 This research result depends on the same six-sector estimate. The conditional Lean theorem
-`HalfTilt.lower_of_gaussianBands` takes the local Gaussian inequalities as its hypothesis.
+`HalfTilt.lower_of_comparisons` requires the supporting planes, Gram estimate and bounded-trial
+comparison in the interior. `HalfTilt.exterior_bound` covers the two outer intervals unconditionally.
 
 | number | what it is | where |
 |---|---|---|
