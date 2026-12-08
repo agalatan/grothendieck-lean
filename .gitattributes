@@ -26,3 +26,12 @@ data/root-imports-exclude.txt merge=union
 # keep the current side's copy instead of conflicting (needs `git config merge.ours.driver true`: CI and
 # scripts/sync_master.sh set it).
 OVERVIEW.pdf binary merge=ours
+
+# Guide tables of the Janson work: every PR adds a row, so each landing made the next PR conflict, and the merge
+# of master that resolved it voided the PR's approval (#1191). Union-merge keeps both sides' rows. Two limits:
+# if both sides edit the SAME row, both versions are kept (delete the stale one by hand); and GitHub's "mergeable"
+# badge and merge button ignore merge drivers, so the web page may still show a conflict that `/land` does not have.
+janson-chaos/RESEARCH.md merge=union
+janson-chaos/SOURCES.md merge=union
+research/conjecture-K/STATUS.md merge=union
+research/conjecture-K/INVENTORY.md merge=union
