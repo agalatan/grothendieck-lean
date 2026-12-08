@@ -2,6 +2,17 @@ import JansonChaos
 
 /-! Audit the public comparisons and the interpolation steps with `check_axioms.py`. -/
 
+#print axioms Chaos.AngularClip.angular_clipping
+#print axioms Chaos.AngularClip.cos_clipping
+#print axioms Chaos.AngularClip.projection_clipping
+#print axioms Chaos.AngularClip.gaussian_clip_le
+#print axioms Chaos.AngularClip.pair_clip_bound
+#print axioms Chaos.AngularClip.radial_clip_scaled_integrable
+#print axioms Chaos.AngularClip.radial_clip_integrable
+#print axioms Chaos.AngularClip.radial_clip_scaled_le
+#print axioms Chaos.AngularClip.radial_clip_le
+#print axioms Chaos.AngularClip.mass_integrable
+#print axioms Chaos.AngularClip.mass_le
 #print axioms Chaos.janson_moments
 #print axioms Chaos.janson_moments_of_ornsteinUhlenbeck
 #print axioms Chaos.isRealChaos_iff_ornsteinUhlenbeck

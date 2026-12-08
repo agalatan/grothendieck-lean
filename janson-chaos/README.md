@@ -229,6 +229,25 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
    [dimension-free bound on even moments](Chaos/Core/MomentEven.lean) gives the
    integrability of every power.
 
+## Angular clipping
+
+For $`\chi(r)=r^2-(r-1)_+^2`$ and $`Y=\sqrt{F^2+G^2}`$, let $`F,G`$ be real
+polynomial chaoses of the same positive order. The components can be dependent
+and may vanish. [AngularClipping.lean](Chaos/AngularClipping.lean) proves, for
+every $`k\ge0`$,
+
+```math
+\mathbb E\chi(kY) \le 0.67727\,k^2\mathbb E Y^2+0.26983.
+```
+
+The [variational inequality](Chaos/ClipVariational.lean) tests a scalar clip
+with a product of radial and angular weights. The [cosine test](Chaos/ClipAngle.lean)
+and the [squared-excess comparison on orthogonal projections](Chaos/ClipPair.lean)
+reduce the estimate to a [one-dimensional Gaussian integral](Chaos/ClipGaussian.lean).
+The same argument gives the mass constant $`1479/10000`$ at the parameters of
+the complex Grothendieck witness. The [application to row 06](../scratch/AngularReserve.lean)
+is checked separately with [the two-package script](../scripts/check_angular_clipping.sh).
+
 ## Building the paper
 
 Run `latexmk -pdf main.tex` here. The bibliography is in the source.

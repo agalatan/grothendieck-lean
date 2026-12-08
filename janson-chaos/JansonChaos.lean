@@ -1,3 +1,4 @@
+import Chaos.AngularClipping
 import Chaos.IsotropicMoments
 import Chaos.Core.MomentCountable
 
@@ -13,4 +14,5 @@ Read `Chaos.Statement` and `Chaos.Moments` for the real theorem and squared exce
 `Chaos.IsotropicMoments` for vector and complex outputs, and
 `Chaos.Core.MomentCountable` for the real closed Hermite subspaces, including the
 weak inequalities for countably many Gaussian inputs. All inputs have unit weight.
+`Chaos.AngularClipping` bounds a clipped radial quadratic for a pair of components.
 -/
