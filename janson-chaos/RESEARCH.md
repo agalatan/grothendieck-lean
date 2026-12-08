@@ -328,7 +328,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
 | $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |
-| $d\ge2$, affine in a block, shift variance $b$, mass $p>0$ linear in that block and of positive degree in an orthogonal direction | Strict if $b\le(4125/8464)p^2$, in particular whenever $p\ge92/125$ | [P+C, shifted line](SHIFTED_LINE.md) |
+| $d\ge2$, affine in a block, shift variance $b$, mass $p>0$ linear in that block and of positive degree in an orthogonal direction | Strict if $b\le(4125/8464)p^2$, in particular whenever $p\ge92/125$. Also strict for $p\ge323/1000$ if the shift has no degree-zero term in that direction | [P+C, shifted line](SHIFTED_LINE.md) |
 | One normalized Wick product, including balanced cuts | Explicit comparison using cross contractions | [P, product estimate](ROUNDS.md) |
 | All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
 | Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |

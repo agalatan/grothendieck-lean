@@ -36,6 +36,18 @@ edge must meet $X$ at most once. Sum squared coefficients on edges
 missing $X$ for $b$, and on those meeting both $X$ and $Y$ for $p$.
 No condition on intersections among the remaining coordinates is needed.
 
+There is a second test with **no separate bound on the shift variance**.
+Write $\eta=\|\mathbb E_Y B\|_2^2$ for the mass missing both inputs. Then
+$$
+ \boxed{\quad p\ge 323/1000+\eta/c^2
+       \quad\Longrightarrow\quad \mathbb E|F|<c(1-1/6000).\quad}       \tag{6}
+$$
+In particular, when every term of the shift has positive $Y$-degree,
+$p\ge0.323$ suffices, allowing $b$ as large as $0.677$. The degree in
+$Y$ can exceed one. For instance, take $F=\sqrt p\,X_1YQ+
+\sqrt{1-p}\,\psi_2(Y)R$ with $Q,R$ unit chaoses of order $d-2$ in $Z$
+and $\psi_2(y)=(y^2-1)/\sqrt2$. Then $\eta=0$ and $b=1-p$.
+
 For example, take any unit chaos polynomials $Q,R,S$ in $Z$ of orders
 $d-2,d-1,d$. For every $0<p\le t$ and $b=Kp^2$ the polynomial
 $$
@@ -148,6 +160,28 @@ by (2). This gives the estimate with $p+\|B-\mathbb E_Y B\|_2^2/c^2$,
 and decreasing that number to $p_*$ only increases the upper bound.
 The cap preserves $b+p_*\le1$ for the last step.
 
+## Crediting the part of the shift that uses the direction
+
+For (6) take $a=323/1000$ and use the fixed weight
+$W=\sqrt{1+2Y^2}$, so (2) holds at $h=1,r=2$ with $f=1/W$.
+Write $J_W=\mathbb E W$ and $q=p+(b-\eta)/c^2\ge a+b/c^2$.
+The weighted Cauchy–Schwarz inequality and (2) give
+$$
+ \left(\frac{\mathbb E|F|}{c}\right)^2
+ \le J_W\mathbb E[G_0/W]
+ \le J_W[(1+\kappa b-q)M_0+q M_1]
+ \le J_W[(1-a-b)M_0+(a+b/c^2)M_1].
+$$
+Here $r$ specifies the weight only. We do not apply (3), which would
+require $r\le p$. Since $0\le b\le1-a$, both final coefficients are
+nonnegative, and the bound is affine in $b$. The exact check gives
+$$
+ J_W<1.604508,\quad 0.705756<M_0<0.705758,\quad
+ M_1=(J_W-M_0)/2<0.449376.
+$$
+At $b=0$ and $b=1-a$ the upper bounds are respectively less than
+$0.999523$ and $0.999654$. Both are below $(1-1/6000)^2$, proving (6).
+
 ## A stronger condition for small mass
 
 For $0<p\le2/3$, write $e=\kappa b$. Then
@@ -192,3 +226,11 @@ The adjacent value shows a limitation of the scalar estimate
 with the largest allowed shift $b=1-p$. The unrestricted comparison
 remains open when the shift is larger than these tests allow or the
 chosen block has higher degree.
+
+For (6) use the same midpoint rule and Gaussian weights with $y=W$ and
+$y=1/W$. The reciprocal uses integer division with reversed endpoints.
+Both satisfy $y\le1+2x$, $|y'|\le2$, $|y''|\le4$ on the half-line,
+by $W''=2/W^3$ and $(1/W)''=(8x^2-2)/W^5$.
+Thus the absolute second derivative of the weighted integrand is at most
+$(2x^3+x^2+6x+5)e^{-x^2/2}$, of integral $10+6\sqrt{\pi/2}<19$.
+The tail beyond 8 is below $3/2^{32}$ by $y\le3x$ there.

@@ -203,6 +203,8 @@ For a shift depending on the coefficients' inputs, write $b$ for its
 variance at unit normalization. If the terms linear in the block and of
 positive degree in a fixed orthogonal direction have variance $p>0$, then
 $b\le(4125/8464)p^2$ suffices for a [strict gap](SHIFTED_LINE.md).
+If the shift itself has only positive degrees in that direction, $p\ge323/1000$
+suffices with no separate restriction on $b$.
 
 ## A test on the Hermite support of a high-order polynomial
 

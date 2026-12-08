@@ -90,6 +90,31 @@ def check_constants(t, pl, ph):
     print("Shifted-line constants and radial sign hypothesis passed")
 
 
+def check_shift_credit(cl, cu, ph):
+    """Integrate W and 1/W and bound the affine expression at both ends."""
+    root = radicand(Q(1), Q(2))
+    ju = ml = mu = 0
+    for i, (wl, wu) in enumerate(weights()):
+        w = root((2*i+1)**2)
+        ju += wu*(w+1)
+        ml += wl*(S**2 // (w+1))
+        mu += wu*ceildiv(S**2, w)
+    require(10 + 6*Q(3, 2) <= 19 and ph/2 < Q(3, 2)**2, "curvature for W and 1/W")
+    err = Q(19, 8*D**2) + Q(3, 2**32)
+    j = Q(1604508, 10**6)
+    m0_lo, m0_hi = Q(705756, 10**6), Q(705758, 10**6)
+    require(cu*(Q(ju, D*S**2)+err) < j, "upper bound on E W")
+    require(m0_lo < cl*(Q(ml, D*S**2)-err), "lower bound on E[1/W]")
+    require(cu*(Q(mu, D*S**2)+err) < m0_hi, "upper bound on E[1/W]")
+    m1 = (j-m0_lo)/2
+    require(m1 == Q(449376, 10**6), "upper bound on first Hermite multiplier")
+    a = Q(323, 1000)
+    require(j*((1-a)*m0_hi + a*m1) < Q(999523, 10**6), "zero shift")
+    require(j*(a+(1-a)*ph/2)*m1 < Q(999654, 10**6), "largest shift")
+    require(Q(999654, 10**6) < (1-Q(1, 6000))**2, "normalized deficit")
+    print("Shift credit passed for p >= 323/1000 + eta/c^2")
+
+
 def verify(label, bounds, low, high):
     lo, hi = bounds
     require(low < lo <= hi < high, label)
@@ -104,10 +129,12 @@ def main():
     check_constants(t, pl, ph)
     a, b = integrate(t, pl, ph)
     require(b < 1, "orient interval at 92/125")
-    verify("c - L(92/125)", (cl*(1-b), cu*(1-a)), Q(1695, 10**8), Q(1699, 10**8))
+    gap, adjacent = Q(1695, 10**8), Q(39387, 10**8)
+    verify("c - L(92/125)", (cl*(1-b), cu*(1-a)), gap, Q(1699, 10**8))
     a, b = integrate(Q(735, 1000), pl, ph)
     require(1 < a, "orient adjacent interval")
-    verify("L(735/1000) - c", (cl*(a-1), cu*(b-1)), Q(39387, 10**8), Q(39391, 10**8))
+    verify("L(735/1000) - c", (cl*(a-1), cu*(b-1)), adjacent, Q(39391, 10**8))
+    check_shift_credit(cl, cu, ph)
 
 
 if __name__ == "__main__":

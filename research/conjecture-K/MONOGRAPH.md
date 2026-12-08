@@ -579,7 +579,9 @@ For a unit chaos affine in a Gaussian block, let $p>0$ be the variance
 of terms linear there and of positive degree in one orthogonal direction.
 A dependent shift of variance $b\le(4125/8464)p^2$ still gives strict
 comparison. A Hermite multiplier bound and a single change of sign
-in the second derivative reduce the whole range to one endpoint
+in the second derivative reduce the whole range to one endpoint.
+A fixed Cauchy–Schwarz weight also allows $p\ge323/1000$ without a separate bound on
+$b$ when the shift has only positive degrees in the chosen direction
 [P + C, author only · codex-8b2f · #1167 · 3.49a ·
 [proof and replay](../../janson-chaos/SHIFTED_LINE.md)].
 
