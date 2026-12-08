@@ -13,6 +13,11 @@ optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
 equal to its limiting value $1/96$? Can one bridge the intermediate
 coefficients between the [two Waring perturbation ranges](WARING.md#explicit-balls-for-mixed-wick-perturbations)?
 
+The [resolvent projection bound](RESOLVENT.md) now gives $.90743$
+in every degree. Can one combine its scalar approximation error with a
+constraint specific to a single chaos level? A continuous multiplier
+peaked at one cannot alone beat the [cosine example](MIXTURE.md#why-a-bound-for-approximate-eigenfunctions-alone-cannot-be-sharp).
+
 ## 1. Control the whole signed remainder
 
 In [Stein notation](STEIN.md) the precise missing bound is
@@ -152,6 +157,15 @@ An argument using a new independent coordinate needs optimality after
 enlarging the space. The expansion for many independent copies holds
 for a fixed input law. Uniformity over a changing sequence of blocks
 would require additional Fourier estimates.
+
+The [two regularizations at zero](RADIAL_VARIATION.md#a-lower-bound-at-zero-without-harmonicity)
+give a lower bound of $89M/250$ for unit weighted inputs with $M\ge c$.
+Can the coefficient reach one? For the stronger perimeter
+test, can one prove $\mathbb EJ\ge\sqrt{2\pi d}\,M$ for the
+[angular crossing count](SIGN_TAIL.md#counting-crossings) on every
+squarefree cone? The [Laguerre test](RADIAL_VARIATION.md) rules out
+some harmonic local maxima in the full chaos. Can one control the loss
+of harmonicity along its improving directions?
 
 For a fixed order, [compactness in law](PROJECTIONS.md) now gives a
 maximizer on the countable weighted space. Equations (3) and (4) in

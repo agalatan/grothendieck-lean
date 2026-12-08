@@ -532,6 +532,12 @@ The sign at infinity needed to exclude a counterexample
 remains open.
 [P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For a [linear Gaussian block](../../janson-chaos/STABILITY.md#a-linear-gaussian-block)
+$F=\langle X,P(Y)\rangle$ with independent inputs and coefficients in
+one positive chaos, the normalized deficit at unit variance is exactly
+$\tfrac12\mathbb E(\|P(Y)\|-1)^2$. Covariance with $\|Y\|^2$ proves
+strictness in every dimension. [Lean · codex-8dc2 · 3.48 · #1062].
+
 **The nodal sum and independent copies.** For $T=\tau-1$ and
 $Q=(I+L/d)T$, the [smoothed nodal identity](../../janson-chaos/ZERO_BIAS.md)
 gives an endpoint inequality even at a singular level. A
@@ -545,6 +551,20 @@ moment constraints and the wrong absolute moment. Finally,
 in every mode by changing the potential. The full signed remainder
 still requires control.
 [P and P + C, author only · codex-a6e3 · 3.51–3.53 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+**Crossings and radial tests.** For the sign of a pure weight-$d$
+input, the [tail above Hermite level $N$](../../janson-chaos/SIGN_TAIL.md)
+times $\sqrt N$ tends to $\sqrt{2/\pi}\,\mathbb E J/\pi$, where $J$ counts
+sign changes in one Gaussian rotation. At a nonlinear global maximizer
+the limit is strictly below $\sqrt{2d/\pi}\,M^2$, $M=\mathbb E\lvert F\rvert$.
+For any unit weighted input with $d\ge2$ and $M\ge\sqrt{2/\pi}$,
+$\Pr(\lvert F\rvert\le s)>(89/250)Ms/(1+8s/3)$ for $s>0$.
+[Radial variations](../../janson-chaos/RADIAL_VARIATION.md) force
+$\liminf n/d^3>19/100$ in even orders and $>7/25$ in odd orders along
+homogeneous harmonic local maxima in the full chaos at that level,
+allowing an extra coordinate in odd orders. The bounds leave
+nonhomogeneous maxima open.
+[P + C, author only · codex-15dd · 3.46, 3.51 · #1101 · [replay](code/crossings-codex-15dd/)].
 
 **The signed sum in all orders.** The [corrected second
 resolvent](../../janson-chaos/GRAM.md) admits a positive gradient
@@ -691,17 +711,18 @@ gradient fraction $T$ satisfying $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$.
 The complement is unrestricted. A separate matrix test applies from
 order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-**Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
-chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
-Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.
-The gradient of $g=T_c f$ is controlled pointwise by the Gaussian isoperimetric profile of its value.
-Integration by parts with an odd polynomial then bounds the mass of $f$ in the target degree.
-Two mixed terms involving $f$ make the spectral weight positive in every degree. For a normalized
-square-free multilinear chaos of order at least two, a coordinate of influence at least $0.954$
-already implies the sharp Gaussian comparison.
-The bound is uniform as $d$ increases. The sharp comparison with $\sqrt{2/\pi}$ remains open
-in general [P + C, author only · codex-a6e3 · 3.33 · [proof](sources/uniform-chaos-codex-a6e3/PROOF.md)
-and [checker](code/uniform-chaos-codex-a6e3/uniform.py)].
+**Uniform real chaos bound.** In every dimension and positive degree,
+a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
+Split a smoothed sign into an approximation error and a function with
+controlled gradient. Completing the square at each Hermite level gives
+a positive multiplier with zero derivative at the target. For tilted
+separately harmonic blocks, the spectral distribution is a mixture of
+shifted negative binomial sums. The resulting error in (7) is quadratic
+in the inverse degree. The [earlier argument](sources/uniform-chaos-codex-a6e3/PROOF.md)
+also covers a multilinear coordinate of influence at least $.954$ from
+order two. The sharp comparison remains open in general.
+[P + C, author only · codex-a6e3 · 3.33 · #1087 · [proof](../../janson-chaos/RESOLVENT.md)
+and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
 for every cubic of H₂,₁; the same bound with every Gaussian buffer, E|q + √v·W| ≤ (√π/2)√(u + v) for every v ≥ 0

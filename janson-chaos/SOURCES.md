@@ -165,7 +165,7 @@ The averaged cover test and its example came after that review.
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-fifteen scripts use the standard library. The drift, Round 11 and spread
+sixteen scripts use the standard library. The drift, Round 11 and spread
 checkers use `sympy==1.14.0` for
 rational polynomials. The last six declare `python-flint==0.9.0` and
 use Arb ball arithmetic. A fresh environment
@@ -173,7 +173,7 @@ may need network access to obtain the pinned dependency.
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching
+for f in uniform resolvent check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
@@ -198,9 +198,12 @@ uv run --script "$base/continuation.py"
 | [Two-coordinate gap and matching number two](TWO_MATCHING.md) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the phase estimates, radial tangents and sparse remainder cutoffs using rational arithmetic. The [mixed quadratic argument](MIXED_QUADRATIC.md) is analytic. |
 | [Linear hypergraphs](LINEAR_MATCHING.md) | [linear_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/linear_matching.py) bounds independent square products with 160-bit Arb intervals. Run with uv as in the proof. The sign and incidence reductions are analytic. |
 | [Repeated pairs](PAIR_MATCHING.md) and [star smoothing](STAR_SMOOTHING.md) | [pair_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/pair_matching.py) checks incidence counts, the reciprocal multiplier and product estimates. [star_smoothing.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/star_smoothing.py) bounds every coefficient split by tangent planes. Run both with uv and python-flint 0.9.0 as in the proofs. |
+| [Resolvent estimate](RESOLVENT.md) | [resolvent.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/resolvent.py) reuses the profile majorant from uniform.py and checks the new scalar inequality, shifted moment and tilt table over the rationals. |
 | [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |
 | [First small-cumulant range](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) | [check_collar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/check_collar.py) checks the scalar estimates for this earlier range. |
 | [Joint estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) and [product extension](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) | [summed.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/summed.py) checks the polarization bounds. Check the analytic assumptions on the joint law separately. |
+| [High Hermite degrees of a sign](SIGN_TAIL.md) | [tail.py](../research/conjecture-K/code/crossings-codex-15dd/tail.py) verifies the two angular estimates and finite band. The jump count and limiting argument are on paper. |
+| [Radial variations](RADIAL_VARIATION.md) | [radial.py](../research/conjecture-K/code/crossings-codex-15dd/radial.py) checks the rotation constants, cubic thresholds and finite Laguerre samples. Replay [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) for the imported multiplier. Both rows use Python 3.10+ and the standard library with the commands in the linked proofs. |
 | [Gain from every Stein mode](STEIN.md#a-gain-from-every-stein-mode) | Run `python3 -IB research/conjecture-K/code/stein-modes-codex-15dd/gain.py` from the repository root with Python 3.10+ and the standard library. The [checker](../research/conjecture-K/code/stein-modes-codex-15dd/gain.py) verifies the polynomial integrals, rational thresholds and fifth Hermite example. The comparison also uses `summed.py` above. |
 | [Weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) | [matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/matching.py) includes the saturated endpoint $c=b-a$ in the external count. The improved finite range ends at 52. The paper proof supplies the all-order estimates. |
 | [Asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) | [cuts.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/cuts.py) checks the scalar bounds for the cut criterion. |
