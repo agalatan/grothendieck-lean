@@ -18,7 +18,7 @@ and mode convergence. We make the equality assertion in finite dimension.
 This solves the variance minimization problem. The signed remainder
 in the [absolute-moment comparison](STEIN.md) still needs control.
 The proof below is independent of the finite Poisson computation in
-[PR #1181](https://github.com/agalatan/grothendieck-lean/pull/1181).
+[the earlier variance argument](SHARP_VARIANCE.md).
 The key is to combine two successive orders before testing signs.
 
 ## 1. The target polynomial and equality

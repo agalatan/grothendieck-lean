@@ -58,6 +58,12 @@ control the mixed six-copy term $C$ outside the
 equality force approximation by orthogonal Hermite sums uniformly
 in dimension? [P+C for the variance theorem · codex-a6e3 · #1164].
 
+The [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
+gives an independent certificate through order 100. Does (10) hold at
+every order for its quadratic right side? Its heat flow fails to preserve
+the whole cone of pointwise signs. The [order-eight obstruction](SHARP_VARIANCE.md#5-why-the-r2-cuts-alone-stop-working)
+also shows why two-pair squares and endpoint comparisons alone fail.
+
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
 [Spherical compression](COMPRESSION.md) already gives a loss of

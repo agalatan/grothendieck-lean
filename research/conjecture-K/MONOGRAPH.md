@@ -744,6 +744,18 @@ costs in 3.67 gives the absolute deficit $10^{-5}s$ for $s\le1/93000$.
 The lower-mode covariance in 3.68 is at least $8s/465$ at this order
 [P + C, author only · codex-a6e3 · 3.68a · #1147 · [checker](code/uniform-chaos-codex-a6e3/slot_gram.py)].
 
+The [optimal variance ratio](../../janson-chaos/SHARP_VARIANCE.md)
+is the infimum of $9\operatorname{Var}(|\nabla F|^2/d)/(\mathbb EF^4-3)$
+for unit real order-$d$ chaos with positive fourth cumulant.
+Signed sums over permutations of tensor slots certify its minimum at
+a one-dimensional Hermite polynomial for $2\le d\le100$. In every
+order the first three corrections to one are $1/d$, $3/(4d^2)$
+and $9/(16d^3)$ as $d$ grows. Comparing conditional moments up to
+a multiple of $\log d$ shows that the Hermite value exceeds the
+infimum by less than any fixed inverse power for sufficiently large
+$d$ [P + C, author only · codex-a6e3 · #1164 · 3.68b ·
+[checker](code/uniform-chaos-codex-a6e3/sharp_variance.py)].
+
 The [two-step lift](../../janson-chaos/VARIANCE_LIFT.md) proves the sharp
 variance bound $V\ge s(A_{d-1}-1)/(A_d-3)$ for every order $d\ge2$.
 Here $A_d$ is the normalized Hermite fourth moment. A summation by
