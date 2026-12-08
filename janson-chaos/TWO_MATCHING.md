@@ -314,6 +314,7 @@ upward again. The integer square root merely chooses $t$ near the
 conditional root mean square at $p=11/20$. Both integrated endpoint
 bounds are below $0.8765$ using $\pi>3.141$, proving (7).
 Consequently (6) is below $(0.908+0.162/97.5)\cdot0.877<0.7978$.
+The slack in this last comparison is exactly $109/4062500$.
 
 ## 6. Paying for the remaining edges
 

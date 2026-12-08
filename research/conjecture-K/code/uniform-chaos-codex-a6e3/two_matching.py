@@ -1,4 +1,4 @@
-"""Arithmetic for TWO_MATCHING.md, #1065, codex-a6e3.
+"""Arithmetic for TWO_MATCHING.md, BALANCED.md and WARING.md, #1065, codex-a6e3.
 
 From the repository root run python3 -IB -O
 research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py
@@ -7,7 +7,7 @@ and alternating series enclose pi using Machin's identity.
 """
 
 from fractions import Fraction as Q
-from math import factorial, isqrt
+from math import comb, factorial, isqrt
 
 
 def require(ok, label):
@@ -29,6 +29,10 @@ def constants():
     hi = 16*atan(x, 4) - 4*atan(y, 1)
     require(Q(3141, 1000) < lo < hi < Q(355, 113), "pi")
     require(Q(".79788")**2 < 2/hi < 2/lo < Q(".798")**2, "c")
+    # B_5/B_0 at t=1/2 by even cosine moments, and the dominant-axis ball.
+    ratio = Q(2, 3)**5*sum(Q(comb(5, 2*j)*comb(2*j, j), 16**j) for j in range(3))
+    require(ratio == Q(101, 324), "Waring weight")
+    require(Q(4, 3)*(Q(1, 3)+Q(2, 3)*ratio)**2 < (2/hi)**2, "Waring ball")
     require(Q(5407, 6561) < Q(".908")**2, "projection")
     # Sum through 1/5! and dominate the tail from 1/6! geometrically.
     e_upper = sum(Q(1, factorial(i)) for i in range(6)) + Q(7, 6*factorial(6))
@@ -40,7 +44,7 @@ def constants():
     require(2*14**2 == 392 and Q(".79788")/(4*392+8) > Q(1, 2000), "cover gap")
     require((Q(".908")+Q(".216")/96)**2 * Q(3, 4) < Q(".7978")**2,
             "six coordinates")
-    require((Q(".908")+Q(".162")/Q("97.5"))*Q(".877") < Q(".7978"),
+    require((Q(".908")+Q(".162")/Q("97.5"))*Q(".877") == Q(".7978")-Q(109, 4062500),
             "star and triangle")
     require(Q(".7978")+Q(1, 2000*100) < Q(".79788"), "common gap")
     require(2*Q(".79788")-Q(1, 2000) > 1, "squared headroom")
@@ -79,6 +83,46 @@ def triangle():
     print("Triangle tangent numerators at scale", scale, left, right)
 
 
+def large_coordinate():
+    # Cellwise Cauchy, using the same Taylor upper primitive as triangle().
+    cells, scale = 150, 10**14
+    rows = []
+    for k in (0, 2):
+        vals = [primitive(Q(6*i, cells), k) for i in range(cells+1)]
+        rows.append([1+int(scale*(b-a)) for a, b in zip(vals, vals[1:])])
+
+    def atom(p, t):
+        terms = [1+isqrt(int(a*((1-p)*a+p*(1+t)*b)))
+                 for a, b in zip(*rows)]
+        return Q(sum(terms), scale)+Q(7, 40000000)
+
+    root, b = Q(".90781"), Q(".108")
+    require(Q(9, 10)**2 < Q(5407, 6561) < root**2, "uniform constant")
+    require(18*b/Q("4.5") < Q(9, 20), "absorb remaining cost")
+    require(Q(1, 4)*Q(3, 7)*(1+Q(3, 7)) >
+            Q(3, 16)*Q(16, 49)*Q(5, 4), "decreasing distortion")
+    # Only the last row, at d=50, assumes matching number at most two.
+    for tilted, rows_d in [
+            (False, [(5, ".88"), (7, ".87"), (12, ".86"), (20, ".85")]),
+            (True, [(5, ".85"), (7, ".84"), (12, ".82"), (20, ".815"),
+                    (25, ".81"), (50, ".78")])]:
+        for d, p in rows_d:
+            p = Q(p)
+            t = p/(1+p) if tilted else Q(0)
+            r = (1-p)**2/(2*(2-p)) if d == 50 else Q(0)
+            z = t/(2+t)
+            lower = 2*sum(z**i/i for i in range(1, 12, 2))
+            target = sum((p*lower+r)**i/factorial(i) for i in range(8))
+            upper = atom(p, t)*(root+b*(Q(1, 2)+18*r)/(d-Q(1, 2)))
+            require(upper**2 < target, "large coordinate")
+            print("Large coordinate", "tilted" if tilted else "ordinary", d, p)
+    p = Q(".78")
+    require(p*(1+2*p)/(1+p+p**2) > Q(".82"), "beta endpoint")
+    require(Q(".798")*atom(Q(".82"), 0) < Q(".887"), "L endpoint")
+    require(Q(2, 3)*Q(".113")/(Q(".82")*Q(".887")) > Q(1, 10), "log slope")
+    require((1-1/(2-p)**2)/4 < Q(1, 10), "cost slope")
+
+
 def residual():
     # Bound E|G|^(19/10) by x=t^10 up to x=(6/5)^10, then Mills at 6.
     require(Q(6, 5)**10 > 6, "tail starts beyond 6")
@@ -100,5 +144,6 @@ def residual():
 if __name__ == "__main__":
     constants()
     triangle()
+    large_coordinate()
     residual()
     print("PASS two-coordinate gap and matching-number-two cutoffs")

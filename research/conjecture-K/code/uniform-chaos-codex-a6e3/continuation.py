@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["python-flint==0.9.0"]
 # ///
-"""Checks for PARTS_11_14, BALANCED and SCALE_TANGENT. Agent-ID: codex-a6e3.
+"""Checks for PARTS_11_14, BALANCED, SCALE_TANGENT and MIXED_STABILITY. Agent-ID: codex-a6e3.
 
 From the repository root run
 uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py
@@ -18,6 +18,29 @@ from flint import arb, ctx
 def require(ok, label):
     if not ok:
         raise ArithmeticError(label)
+
+
+def mixed_gap():
+    # Error table in MIXED_STABILITY, in units rho^2. The Gaussian tail
+    # constants use c > 3/4, also verified by the pi enclosure below.
+    require(arb(2)/arb.pi() > arb(9)/16, "c > 3/4")
+    require(Q(5, 4)*Q(4, 3) < 2 and Q(5, 4)*2 == Q(5, 2), "Stein norms")
+    require(3*Q(1, 4) == Q(3, 4) and 15*(Q(1, 4)-Q(2, 5)+Q(1, 6)) == Q(1, 4), "Gaussian h moments")
+    first = 6**3*Q(5, 2)
+    second = 2*3*7*2
+    third = 2*3*8*Q(5, 2)
+    fourth = 2*3**2*4*Q(5, 2)*3
+    fifth = Q(5, 2)*3
+    sixth = 2*4*(1+2)
+    require((first, second, third, fourth, fifth, sixth)
+            == (540, 84, 120, 540, Q(15, 2), 24), "six errors")
+    require(second+third+sixth == 228 and first+fourth+fifth <= 1088, "sum")
+    require(Q(228, 320)+Q(1088, 320**2) < Q(3, 4), "local margin")
+    require(Q(1, 24)*(1-Q(3, 4)) == Q(1, 96), "sharp asymptotic")
+    require((6-Q(9, 2)-Q(3, 4))/(3*48) == Q(1, 192), "local slope")
+    require(Q(48, 320**4)/(192*12) == Q(1, 48*320**4), "global slope")
+    require(8*(3+12*Q(16, 9)) == Q(584, 3), "conditional transfer")
+    print("PASS mixed stability and sharp limiting slope")
 
 
 def covers():
@@ -121,6 +144,7 @@ def quintic():
 
 if __name__ == "__main__":
     ctx.prec = 180
+    mixed_gap()
     covers()
     cubic()
     quintic()

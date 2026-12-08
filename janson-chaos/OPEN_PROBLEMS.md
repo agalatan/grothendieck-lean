@@ -8,6 +8,11 @@ Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$.
 All numbered items below are research questions. A sufficient condition
 can fail even when the comparison holds.
 
+Two quantitative questions arise from the structured cases. Is the
+optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
+equal to its limiting value $1/96$? Can one bridge the intermediate
+coefficients between the [two Waring perturbation ranges](WARING.md#explicit-balls-for-mixed-wick-perturbations)?
+
 ## 1. Control the whole signed remainder
 
 In [Stein notation](STEIN.md) the precise missing bound is
@@ -94,7 +99,9 @@ also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
 the [balanced case](BALANCED.md) also works without triple codegree
 bounds when the largest tilted vertex mass is sufficiently small.
-Can one handle the remaining high-mass vertices? The first remaining
+The [large marginal test](BALANCED.md#large-coordinate-marginals)
+handles tilted mass at least $.78$ from $d=50$. Can one cover the
+intermediate range? The first remaining
 case in the graph argument has triples with many extensions but no
 pair or singleton whose extensions can avoid every prescribed set
 of $3d$ other vertices. A direct conditional comparison fails already

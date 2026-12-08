@@ -18,6 +18,11 @@ $$
 $$
 Equality holds exactly when $A=0$. In particular the linear term
 can be carried entirely by the active eigenspaces of $A$.
+The supremum of the ratio over dimensions is $c$, attained exactly
+by nonzero linear forms. Even restricting to nonlinear forms the
+supremum is $c$ by taking a quadratic perturbation tending to zero.
+[Fourth-cumulant stability](MIXED_STABILITY.md) gives a quantitative
+deficit and its sharp limiting slope near a Gaussian.
 
 **Proof.** In a fixed dimension maximize the first absolute moment on the
 unit sphere of the space of all centered polynomials of degree at most two.
@@ -105,9 +110,13 @@ $$
 Here $\Gamma$ is the gradient pairing with the same coordinate weights.
 The kernel contributes $|b|^2$ to $\Gamma(F,F)/2$, cancelling the
 linear variance in $1=|b|^2+2\sum_j\lambda_j^2$.
-The [two integrations by parts](STEIN.md#two-integrations-by-parts)
-apply verbatim since they use the chain rule, symmetry of $L$, and
-$LF=-2F$. The correction $(I+L/2)T$ vanishes, giving
+For a smooth test $f$, Gaussian integration by parts in each coordinate
+with its constant weight gives
+$\mathbb E[F f(F)]=-\mathbb E[(LF)f(F)]/2
+=\mathbb E[\Gamma(F,F)f'(F)]/2$.
+This is the Stein identity used in the
+[two integrations by parts](STEIN.md#two-integrations-by-parts).
+The weighted generator obeys the same chain rule and symmetry. The correction $(I+L/2)T$ vanishes, giving
 $$
  3(1-2m/c)=\mathbb E[T^2 h(|F|)],\qquad
  h(t)=\int_0^\infty u^3 e^{-u^2/2-tu}\,du>0 .
@@ -131,7 +140,8 @@ $(2,d-2)$ in $F$, allowing either one to be absent. Then
 $$
  \mathbb E|F|<c\|F\|_2.                                      \tag{4}
 $$
-Indeed condition on $W$. Apply (1) to the centered polynomial in $Z$
+Indeed condition on $W$. There is no bidegree $(0,d)$, so the
+conditional mean over $Z$ is zero. Apply (1) to the polynomial in $Z$
 and then Jensen to its conditional variance. A nonzero quadratic
 coefficient is nonzero almost surely, giving strictness. Otherwise
 equality would require $\sum_i b_i(W)^2$ constant. Each polynomial

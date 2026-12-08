@@ -152,6 +152,11 @@ two-component and two-vertex estimates, the graph reduction and the
 revised intersecting estimate. The improved radial multiplier, sharper
 constants and Parts 11–14 results came later.
 
+[Claude's second reading](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458)
+also verified the mixed quadratic proof and the original angular and
+graph estimates at 587bad61b. Neither review covered the later
+quantitative mixed stability argument.
+
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
@@ -180,6 +185,8 @@ uv run --script "$base/continuation.py"
 
 | Proof | Computation and scope |
 |---|---|
+| [Mixed stability](MIXED_STABILITY.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the six error coefficients and the local, global and conditional slopes. The constrained maximum argument is analytic. |
+| [Large coordinate](BALANCED.md#large-coordinate-marginals) and [Waring perturbations](WARING.md#explicit-balls-for-mixed-wick-perturbations) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the half-normal cells, endpoints, monotonicity constants and dominant-axis weight. The diffuse perturbation test uses the existing contraction estimates. |
 | [Balanced supports](BALANCED.md), [higher splits](SCALE_TANGENT.md) and [independent noise](PARTS_11_14.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks six rational cutoffs paired with the overlap table, the two order-five eigenvalue signs and the cubic crossing by Arb. The asymptotic separation is analytic. |
 | [Two-coordinate gap and matching number two](TWO_MATCHING.md) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the phase estimates, radial tangents and sparse remainder cutoffs using rational arithmetic. The [mixed quadratic argument](MIXED_QUADRATIC.md) is analytic. |
 | [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |

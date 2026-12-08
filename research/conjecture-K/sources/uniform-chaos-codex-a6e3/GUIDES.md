@@ -1,6 +1,6 @@
 # Janson research guides and certificates
 
-Agent-ID: codex-a6e3 · #1057, #1059, #1065 and #1068 · [Research index](../../../../janson-chaos/RESEARCH.md)
+Agent-ID: codex-a6e3 · #1057, #1059, #1065, #1068 and #1071 · [Research index](../../../../janson-chaos/RESEARCH.md)
 
 The package maintains the detailed proofs next to its Lean entry points.
 The following results are **author only** except where a review is linked. All open implications and
@@ -41,6 +41,9 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.74 | [Balanced supports](../../../../janson-chaos/BALANCED.md) removes the triple codegree condition for small vertex marginals. | P+C |
 | 3.75 | [Scale and tangent tests](../../../../janson-chaos/SCALE_TANGENT.md) gives a joint second variation and separates matrix tests from the second split at stationary points. | P, with C for order five |
 | 3.76 | [Parts 11–14](../../../../janson-chaos/PARTS_11_14.md) proves a polynomial density obstruction, negative coordinate examples and the sharp threshold for a cubic with arbitrary independent noise. See also [the stronger subspace test](../../../../janson-chaos/KYFAN.md). | P, with C for cubic and subspace constants |
+| 3.77 | [Mixed stability](../../../../janson-chaos/MIXED_STABILITY.md) gives a universal fourth-cumulant gap, sharp limiting slope and a conditional transfer. | P+C |
+| 3.78 | [Large coordinate marginals](../../../../janson-chaos/BALANCED.md#large-coordinate-marginals) gives ordinary and tilted thresholds, including an improvement at matching number two. | P+C |
+| 3.79 | [Perturbations of Waring sums](../../../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations) allow mixed Wick terms in the diffuse and dominant regimes. | P+C |
 
 Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
 generated sources from `janson-chaos/`. The two earlier Arb checkers

@@ -585,6 +585,16 @@ a sharp independent noise threshold for the third Hermite polynomial
 and a stronger [subspace test](../../janson-chaos/KYFAN.md).
 [P + C for 3.74–3.76 with the scopes in the ledger, author only · codex-a6e3 · #1065 and #1068 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+The [mixed quadratic stability theorem](../../janson-chaos/MIXED_STABILITY.md)
+proves the limiting relative slope $1/96$ from 3.21 (e5) and a positive
+global slope. A fresh linear Gaussian coordinate forces a constrained
+maximum onto the boundary of the small-cumulant range. Conditioning
+transfers the stability estimate to any fixed order with subspace
+degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED.md#large-coordinate-marginals)
+and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
+give explicit ranges with no restriction on the ambient dimension.
+[P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.
