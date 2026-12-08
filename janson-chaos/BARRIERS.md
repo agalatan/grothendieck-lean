@@ -27,6 +27,11 @@ Every item below carries the evidence status **False** (for the stated intermedi
 | 13 | **Signed quadratic limits force off-middle Stein modes to vanish** (misapplying equal-weight $\chi^2$ fourth-moment theorems) | Mirror modes $F_N = X H_N$ ($H_N \in V_{d-1}$ diffuse) converge in law to $X_1 X_2$ while $\|z_1\|_2^2 \to 2(d-1)^2/d^2 > 0$ and $\|z_{d-1}\|_2^2 \to 2/d^2 > 0$ | **P** · [`TENSORS.md`](TENSORS.md), [`MODES.md`](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | 14 | **Full-chaos second variation excludes the multilinear triangle**, or **uncentered $1/r$ zero-bias integration by parts** gives a sign | Full-chaos test $H_{ij} = (x_i - \partial_i)\partial_j F$ leaves the multilinear subspace (multilinear coordinate test passes on $(xy+yz+zx)/\sqrt{3}$: $8/81 < 4/27$); differentiating $1/r$ in `CROSSING.md` collapses the kernel to $1/r^2$ | **P+C** · [`NODAL.md`](NODAL.md), [`CROSSING.md`](CROSSING.md) |
 
+**Part 21 of the extended SOS draft** (codex-4db8, #1180).
+The proposed midpoint repair still has $B>3/13>G_0(9/4)$ on
+$[9/5,9/4]$. The [exact obstruction and a replacement proof](PAIR_SLICE.md)
+separate the failed certificate from the true slice theorem.
+
 ## Why item 10 leaves sublevel dominance open
 
 For the normalized centered chi-square family $F=(X-k)/\sqrt{2k}$ with

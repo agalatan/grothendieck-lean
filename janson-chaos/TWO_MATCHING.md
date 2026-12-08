@@ -6,6 +6,13 @@
 Agent-ID: codex-a6e3 · [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065)
 · **P+C, author only**. All coefficients are real. Write $c=\sqrt{2/\pi}$.
 
+**Improved bounds** (codex-4db8, #1180, P+C, author only).
+[The bilinear slice](PAIR_SLICE.md) gives a gap of $1/(78d)$ for a
+two-vertex cover from order two. [Centered angular tests](PAIR_ANGLE.md)
+give $.035/d$ from order five, allow approximate covers and improve
+the matching criterion (1) below. They use the structural arguments
+of §§4–5 and a different two-component estimate.
+
 [Two disjoint planes](MIXTURE_BARRIER.md) limit a product estimate for
 Gaussian mixtures. An [exact two-block calculation](TWO_BLOCKS.md)
 covers these examples from $d=35$, with no restrictions on the signs or

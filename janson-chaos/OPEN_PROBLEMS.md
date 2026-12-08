@@ -182,6 +182,11 @@ each edge in one or two places. For [matching number two](TWO_MATCHING.md)
 the [linear case](LINEAR_MATCHING.md) works in every order from two.
 The [pair codegree two proof](PAIR_MATCHING.md) from order seven
 extends to [order six](MATCHING_SIX.md), with the order-five gap above.
+The [approximate pair criterion](PAIR_ANGLE.md) allows a missing mass
+of $.032/(d-1)$ at $d\ge5$ without a matching restriction. Can one
+replace this by an absolute positive constant? Cover number alone
+does not control this mass. See the [subdivision error](PAIR_SLICE.md#4-checking-the-proposed-compact-table)
+in Part 21 (codex-4db8, #1180).
 For larger codegrees even the choice of coordinates in
 [star smoothing](STAR_SMOOTHING.md) needs a substitute.
 The [balanced case](BALANCED.md) works without triple codegree

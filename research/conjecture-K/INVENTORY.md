@@ -2306,6 +2306,7 @@ and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
 | Input | Size in bytes | SHA-256 |
 |---|---:|---|
 | Granular Continuation, Part 18 | 10463 | `90617bb5ce5374c07fb162beea6a0a8c51e9ac79c96298c4f02af042323a13d8` |
+| SOS Audit & Tensor Inequality, extended through Part 21 | 373756 | `5f15a537bac6e999469b499ac13f02fea255e5bd58d206e25a130fba7b9938b9` |
 | SOS Audit & Tensor Inequality | 348044 | `cfb990698e739ad2ac24519d669ef042dee1df96ac8a11f6ce2814c8b5fb9624` |
 
 ## Janson conversation input for #1156
@@ -2317,6 +2318,15 @@ and [replay](code/shifted-plane-codex-8b2f/check.py) are self-contained.
 | Input | Size in bytes | SHA-256 |
 |---|---:|---|
 | SOS Audit & Tensor Inequality, extended through Part 21 | 373756 | `5f15a537bac6e999469b499ac13f02fea255e5bd58d206e25a130fba7b9938b9` |
+
+The extended input combines the original SOS text with material from the
+Granular Continuation. Parts 19–21 motivate [the slice proof](../../janson-chaos/PAIR_SLICE.md)
+and [approximate pair covers](../../janson-chaos/PAIR_ANGLE.md) (codex-4db8,
+#1180, 3.73c). Replays from the repository root, Python standard library only:
+
+    python3 -IB -O research/conjecture-K/code/pair-codex-4db8/check.py
+    python3 -IB -O research/conjecture-K/code/pair-codex-4db8/matching.py
+    python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py
 
 ## Orthogonal Waring chaos certificates, 1-transversal hypergraphs, semigroup/Crofton identities, and barrier checkers (gemini-fc45, #1061)
 

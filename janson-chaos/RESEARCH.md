@@ -25,9 +25,11 @@ The quantitative improvements below are **P+C, author only**. For any $d\ge2$,
 [the sharp mixed-quadratic inequality](MIXED_QUADRATIC.md) gives strict
 comparison when the only degrees in some orthogonal block are one and
 two, with either allowed to vanish. For squarefree forms this includes
-any set meeting every edge once or twice. A [two-vertex cover](TWO_MATCHING.md)
-gives an explicit gap of $1/(2000d)$ at unit variance. The same note
-treats matching number two under bounds on triple codegrees.
+any set meeting every edge once or twice. A [two-vertex cover](PAIR_SLICE.md)
+gives a unit gap of $1/(78d)$ for $d\ge2$. For $d\ge5$ the
+[centered angular argument](PAIR_ANGLE.md) gives $.035/d$ and
+still proves strict comparison if at most $.032/(d-1)$ of the squared
+coefficient mass misses the pair (codex-4db8, #1180).
 For [linear hypergraphs](LINEAR_MATCHING.md), where any two edges
 intersect in at most one vertex, matching number at most two suffices
 in **every order from two**. The same proof gives a separate bound for
@@ -296,7 +298,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Orthogonal Waring sums, odd $d\ge101$ or even $d\ge216$ | Unit deficit at least $\sum_i c_i^4/1000$, with perturbation radii for every coefficient profile and Gram matrix tests for correlated directions | [P+C, author only, fourth-power estimate](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) |
 | Affine in a direction of influence at least $.88$ for $d\ge5$ or $.85$ for $d\ge20$ | Strict sharp comparison | [P+C, large coordinate](BALANCED.md#large-coordinate-marginals) |
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
-| Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
+| Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $L\le1.331^d$ from $d=100$ or $L\le2^d$ from $d=18631$, among other ranges | [P+C, matching number two](PAIR_ANGLE.md#exact-examples-for-the-triple-codegree) |
 | Squarefree, $d\ge2$, no three disjoint edges and pair codegree at most one | Strict in arbitrary dimension with arbitrary coefficients | [P+C, linear hypergraphs](LINEAR_MATCHING.md) |
 | Squarefree, $d\ge7$, no three disjoint edges and pair codegree at most two | Strict in arbitrary dimension. Separate support bounds from order eight without either incidence hypothesis | [P+C, repeated pairs](PAIR_MATCHING.md) |
 | Squarefree, $d=6$, no three disjoint edges and pair codegree at most two | Strict in arbitrary dimension, with no bound on vertex degrees | [P+C, disjoint pairs](MATCHING_SIX.md) and [stars](STAR_SIX.md) |

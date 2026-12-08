@@ -13,6 +13,12 @@ For orthogonal Waring sums the [fourth-power gap](WARING.md#a-fourth-power-defic
 also gives stability for all coefficient profiles in two higher-order
 ranges, including a radius for arbitrary dependent perturbations.
 
+For a [pair of coordinates](PAIR_ANGLE.md) at order $d\ge5$, a unit
+squarefree chaos has strict comparison if the squared mass missing the
+pair is at most $.032/(d-1)$. The estimate retains the order of the
+missing component and needs no independence among the four coefficients
+(codex-4db8, #1180, P+C, author only).
+
 ## A uniform gap at orders three and four
 
 Put $c=\sqrt{2/\pi}$, $D=c-\mathbb E|F|$ and $s=\mathbb EF^4-3$ for a

@@ -772,6 +772,14 @@ Extracting a graph of pairs and singletons extends strictness to
 matching number two with an explicit bound on triple codegrees.
 [P for 3.72 ([review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)), P + C, author only for the improved 3.73 · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For 3.73c, the [bilinear Fourier formula](../../janson-chaos/PAIR_SLICE.md)
+identifies the extremal orientation. The [centered angular tests](../../janson-chaos/PAIR_ANGLE.md)
+give a gap of $.035/d$ at a two-vertex cover for $d\ge5$, and strict
+comparison with missed squared mass up to $.032/(d-1)$. Two disjoint
+cores force every edge to meet their union. This reduces the residual
+count and allows triple codegree $2^d$ from $d=18631$ at matching
+number at most two (P + C, author only, codex-4db8, #1180).
+
 For [linear hypergraphs of matching number at most two](../../janson-chaos/LINEAR_MATCHING.md)
 the strict comparison holds in all orders $d\ge2$. The squared sign
 coefficients give a probability law under a hypothetical violation.
