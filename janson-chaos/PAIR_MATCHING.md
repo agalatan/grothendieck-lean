@@ -326,7 +326,9 @@ For the previously established multiplier inputs also run
 and [mixture.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/mixture.py)
 with Python 3 and the flags **-IB -O**.
 
-This leaves orders five and six open in general at pair codegree two.
+Later arguments cover [order six](MATCHING_SIX.md) and
+[order five with maximum degree at most 20](MATCHING_FIVE.md)
+under the same matching and pair bounds.
 The proof also uses the pair constraint essentially in both incidence
 counts and in the choice of coordinates for star smoothing. The
 unrestricted matching problem remains open.
