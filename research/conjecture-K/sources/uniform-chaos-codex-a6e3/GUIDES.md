@@ -12,6 +12,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.43a | [Posterior overlap](../../../../janson-chaos/POSTERIOR.md) bounds the conditional sign error, gives a sharp critical window under a multiplicity condition and controls exceptional coefficient signs under an entropy bound. | P+C |
 | 3.44 | The [Fourier proposition](../../../../janson-chaos/WARING.md) gives a strict deficit when little variance lies in any one dyadic interval of absolute values. [Block extensions](../../../../janson-chaos/BLOCKS.md) verify the hypothesis for high-degree small blocks and give a conditional version. No effective cutoff. | P |
 | 3.45 | [Derivative energies](../../../../janson-chaos/ENERGIES.md) gives a triangular recurrence, a resolvent and a fourth-chaos counterexample to the auxiliary third-energy sign, including a multilinear transfer. The required first-energy sign remains open. | P, with C for example arithmetic |
+| 3.45a | [Local sign changes](../../../../janson-chaos/LOCAL_SIGNS.md) give the sharp large-order relative factor for every signing under bounded block sizes and local pairwise independence. [Finite checks](../../code/uniform-chaos-codex-a6e3/local_signs.py) use standard Python 3.10 or later. | P + C · #1130 |
 | 3.46 | [Nodal tests](../../../../janson-chaos/NODAL.md) gives a sufficient cone inequality, admissible variations and a strictly negative leading perimeter correction for sums of many copies of one fixed chaos of order at least three. | P, with C for triangle arithmetic |
 | 3.47 | [Radial weight](../../../../janson-chaos/RADIAL_WEIGHT.md) gives a scalar formula for every dimension and the sharp comparison for $d\ge90$ and $n+4d/3\le3d^2/4$. | P+C |
 | 3.48 | [Stability](../../../../janson-chaos/STABILITY.md) extracts gaps from [orders three and four](../../../../janson-chaos/LEAN_PROOFS.md) and transfers them to a common weighted support, allowing conditioned variables. | P+C |
@@ -71,6 +72,7 @@ uv run --script "$base/spread.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
+python3 -IB -O "$base/local_signs.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
 uv run --script "$base/modes.py" || exit 1
 uv run --script "$base/linear_matching.py" || exit 1

@@ -214,6 +214,15 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
 
 ## 4. Quantify and extend the high-degree results
 
+For [local changes of signs](LOCAL_SIGNS.md), can a conditional moment
+bound replace the size bound on the blocks? The low-frequency skew
+term is absorbed by the fourth moment, and capped block variances
+pay for simultaneous large values. The high-frequency estimate still
+uses the number of flip patterns. A concrete test is to control the
+probability of nearly simultaneous Fourier peaks for a growing block
+by varying the Gaussian input along a rotation [P + C for bounded
+blocks, author only · codex-a6e3 · #1130].
+
 - [Subspace estimates](KYFAN.md) force diffuse gradient energy at
   near-maximizers. Can one convert these one-index restrictions to
   quantitative bounds on the asymmetric tensor cuts? The argument

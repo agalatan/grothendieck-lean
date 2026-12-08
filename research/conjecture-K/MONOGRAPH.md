@@ -525,6 +525,17 @@ disproves the sign proposed for all tilted derivative energies, leaving the
 first energy undecided
 [P and P + C, author only · codex-a6e3 · 3.44–3.47 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+A [local sign argument](../../janson-chaos/LOCAL_SIGNS.md) gives the
+sharp asymptotic relative deficit for every signing of a squarefree
+sum if the edges split into bounded blocks and every incidence
+relation uses zero or at least three edges in each block. This includes
+all supports of maximum vertex degree two, with no bound on the
+number of terms. The skew contribution is absorbed by the fourth
+moment. Walsh inversion controls simultaneous Fourier peaks, and
+capping the block variances allows a single random shift to account
+for all large terms [P + C, author only · codex-a6e3 · #1130 · 3.45a ·
+[replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **From fixed orders to higher-order tests.** For a unit real chaos write
 $s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
 give intermediate estimates from which a paper argument extracts an

@@ -30,6 +30,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Zero-bias densities, signed sums on a level set or equality at a maximizer | [Zero bias](ZERO_BIAS.md) and [Strict nodal sign](NODAL_SIGN.md) |
 | Independent copies and moment obstructions outside chaos | [Cloning](CLONING.md) |
 | Diagonal mode estimates and their exact certificates | [Drift](DRIFT.md) |
+| Binary relations, local coordinate flips, skew sign sums or simultaneous large blocks | [Fixed signs from local changes](LOCAL_SIGNS.md) |
 | A mixed resolvent or a bound on the full covariance | [Gradient squares](GRAM.md) and [Spectral bounds](SPECTRAL.md) |
 | Zero-bias crossings or Laplace comparisons with the Gaussian | [Crossing](CROSSING.md) |
 | Joint convergence of derivatives or stability at the supremum | [Joint limits](LIMITS.md) |

@@ -144,6 +144,7 @@ These results are author-only paper arguments with arithmetic checks.
 | How does the number of squarefree terms affect the high-degree bound? | [Critical support size and sign choices](POSTERIOR.md) |
 | What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
+| Can short sign relations cover every monomial? | [Local flips, skew corrections and joint large terms](LOCAL_SIGNS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
 
@@ -234,6 +235,15 @@ keep $5d-2n\ge0$ before squaring. For the complex comparison, phase averaging
 uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core/ComplexTransfer.lean).
 
 ## What has a paper argument
+
+**All signs under local flips.** For a squarefree Gaussian sum, partition
+the monomials into blocks of uniformly bounded size. If each binary
+incidence relation meets each block in zero or at least three terms,
+[the sharp relative factor](LOCAL_SIGNS.md) is at least $1/3-o(1)$ as
+the minimum order grows. Every term may belong to a relation. This
+includes all supports of maximum vertex degree two and has a variant
+with [one unrestricted block](LOCAL_SIGNS.md#one-block-of-unrestricted-size)
+of sufficiently small mass [P + C, author only · codex-a6e3 · #1130].
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)

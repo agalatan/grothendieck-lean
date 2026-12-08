@@ -184,6 +184,7 @@ uv run --script "$base/spread.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
+python3 -IB -O "$base/local_signs.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
 uv run --script "$base/modes.py" || exit 1
 uv run --script "$base/continuation.py"
@@ -213,6 +214,7 @@ uv run --script "$base/continuation.py"
 | [Logistic weight](RADIAL_WEIGHT.md) and examples | [radial_weight.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py) verifies the explicit rational slack, cubic estimate, triangle values and quartic factorization and crossing energies. |
 | [Stability](STABILITY.md), [Directions](DIRECTIONS.md) and [Rounds 6–9](ROUNDS.md) | [transfer.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) checks the scalar bounds and compares leaf names with witness uses. It does not prove validity or coverage. |
 | [Round 11 and extensions](GRAM.md) | [round11.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py) checks kernel algebra, the [two ranges](SPECTRAL.md), the [five-factor contradiction](CROSSING.md), [subspace constants](KYFAN.md) and [trigamma arithmetic](MELLIN.md). It does not check the analytic or compactness arguments. |
+| [Local changes of signs](LOCAL_SIGNS.md) | [local_signs.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/local_signs.py) checks binary subspaces up to size five, Walsh inversion, the skew correction and coefficient identities with integers and rationals. Uniform limits are analytic. |
 | [Diagonal estimates](DRIFT.md) | [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) bounds the tail of the exact drift series, brackets its zero and certifies the scalar inequalities for the replacement potentials. |
 | [Gaussian mixture](MIXTURE.md) | [mixture.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/mixture.py) verifies the squared multiplier minorant, finite subspace tests and elementary constants in the terminal examples. |
 | [Posterior overlap](POSTERIOR.md) | [posterior.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/posterior.py) checks rational inequalities, tracks the arithmetic of constants such as the factor 48, and enumerates finite signed Walsh examples. The estimates producing those constants are analytic. The uniform transfer uses uniform.py and mixture.py. |
