@@ -621,8 +621,10 @@ A separate [finite-rank reduction](../../janson-chaos/FINITE_RANK.md)
 bounds the unrestricted supremum by the maximum in an explicit dimension
 $n_*(d,e)$ plus $e$ for every $d\ge2$, $0<e\le1$. It penalizes
 ordinary Hermite degree on weighted chaos and returns to ordinary
-chaos by a determinant substitution. The dimension depends on the
-error [P, author only · codex-15dd · 3.75 · #1088].
+chaos by a determinant substitution. Eliminating the shifted blocks
+one grade at a time gives $n_*(d,e)=O_d(e^{-2(d-1)})$, hence
+$M_d-M_d(n)=O_d(n^{-1/(2d-2)})$
+[P, author only · codex-15dd · 3.75 · #1088, #1094].
 The [audit of Parts 11–14](../../janson-chaos/PARTS_11_14.md) gives
 a sharp independent noise threshold for the third Hermite polynomial
 and a stronger [subspace test](../../janson-chaos/KYFAN.md).

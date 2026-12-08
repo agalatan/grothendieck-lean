@@ -37,10 +37,10 @@ nonlinear candidate must fail it at a positive scale.
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
-The current rank bound diverges as the prescribed error goes to zero.
-The precise loss occurs in (5), where the separation of the shifted
-blocks from one is proportional to the ordinary-degree penalty times
-the noise scale.
+Eliminating the positive shifts gives $M_d-M_d(n)=O_d(n^{-1/(2d-2)})$.
+The inverse in (5) still costs a factor growing with the inverse
+ordinary-degree penalty at each grade. Can the derivative structure
+of the null vectors cut down the number of such factors?
 
 At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
 can the second derivative split and (2) rule out $N>c$, $\lambda>1$?

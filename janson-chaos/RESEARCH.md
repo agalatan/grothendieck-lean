@@ -47,8 +47,9 @@ fourth-cumulant gap to the subspace family above for every fixed order.
 
 **Approximating the supremum (P, author only).** For every real order
 $d\ge2$ and $0<e\le1$, the [finite-rank argument](FINITE_RANK.md)
-gives an explicit $n_*(d,e)$ with $M_d\le M_d(n_*)+e$. The rank bound
-grows as the error shrinks. It gives no fixed dimension for equality.
+gives $M_d\le M_d(n_*)+e$ in explicit dimension
+$n_*(d,e)=O_d(e^{-2(d-1)})$. Thus $M_d-M_d(n)=O_d(n^{-1/(2d-2)})$.
+The bound gives no fixed dimension for equality.
 
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)

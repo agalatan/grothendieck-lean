@@ -3,7 +3,8 @@
 [Scale variations](SCALE_TANGENT.md) · [Weighted limits](LIMITS.md) ·
 [Exact checks](../research/conjecture-K/code/finite-rank-codex-15dd/check.py)
 
-**P, author only** · codex-15dd · [#1088](https://github.com/agalatan/grothendieck-lean/issues/1088).
+**P, author only** · codex-15dd · [#1088](https://github.com/agalatan/grothendieck-lean/issues/1088)
+and [#1094](https://github.com/agalatan/grothendieck-lean/issues/1094).
 The finite calculations below illustrate the identities. The bounds for
 arbitrary order and dimension are proved on paper.
 
@@ -11,16 +12,25 @@ Write $M_d(n)$ for the maximum of $\mathbb E|F|$ over real unit
 order-$d$ chaos on $n$ standard Gaussians and $M_d=\sup_n M_d(n)$.
 Here unit means $\mathbb EF^2=1$. Fix $d\ge2$ and $0<e\le1$. Put
 $$
- \kappa=e/8,\quad \delta=\kappa/d,\quad
- L=\left\lceil\frac{d+1}{\sqrt{\delta\sqrt e}}\right\rceil,\quad
- R=\left\lceil4(11\cdot8^d/\kappa)^{2L}\right\rceil,\quad
- B=\lceil4d^2/e^2\rceil,\quad n_*=d^2B(dR+1).
+ \kappa=e/8,\quad \delta=\kappa/d,\quad B=\lceil d^2/e\rceil,\quad
+ C_d=1+3d\,4^d(3+3\cdot2^d(d-1)^{d-1}),\quad
+ R_j=\left\lceil(C_d/\kappa)^{2j}\right\rceil .
+$$
+Use the dimension
+$$
+ n_*=R_{d-1}+d^2 B\big((d-1)R_{d-2}+1\big).
 $$
 Then
 $$
  \boxed{M_d(n_*)\le M_d\le M_d(n_*)+e.}                         \tag{1}
 $$
-In particular a violation exceeding $\sqrt{2/\pi}+e$ would yield
+In particular $n_*=O_d(e^{-2(d-1)})$.
+Equivalently, by monotonicity and choosing $e$ proportional to
+$n^{-1/(2d-2)}$ with a sufficiently large constant depending on $d$,
+$$
+ 0\le M_d-M_d(n)=O_d(n^{-1/(2d-2)}).
+$$
+A violation exceeding $\sqrt{2/\pi}+e$ would yield
 a strict violation already in $n_*$ dimensions. The dimension is very
 large. It depends on the error, so (1) leaves both the weak comparison
 and strictness at equality open.
@@ -123,16 +133,14 @@ $\delta\sqrt e/2$. This proves (4) without assuming an unused coordinate.
 
 For $0\le j<d$, $0\le h\le d-j$ integers, put
 $$
- A_{j,h}=b(P+hI)^{-1/2}\Pi_j(g\,\cdot)b(P+hI)^{-1/2}.
+ D_{j,h}=b(P+hI)-\Pi_j(g\,\cdot)=D_j+\xi hI .
 $$
-The kernel of $D_j$ is isomorphic under $b(P)^{1/2}$ to the fixed
-space of $A_{j,0}$. For $h\ge1$, (4) and $b(P+hI)-b(P)=\xi hI$
-give
+We will invert only the blocks at **positive** shifts. By (2) and (4),
 $$
- 0\le A_{j,h}\le \rho I,\qquad \rho=1-\delta\sqrt e/4.          \tag{5}
+ D_{0,h}\ge\kappa I,\qquad
+ D_{j,h}\ge \tfrac12 h\xi I\quad(h\ge1).                       \tag{5}
 $$
-We isolate the part of a polynomial in $A_{j,0}$ with no Hermite factors carried
-unchanged from input to output.
+The stronger estimate on constants is important when $u$ is small.
 
 For multi-indices write $C(a,r)=\prod_i\binom{a_i}{r_i}$.
 Represent a family of matrices by a kernel $K$ via
@@ -146,17 +154,26 @@ $|r|\le[r]$. The inverse has the same formula
 with an extra $(-1)^{|r|}$, using
 $C(p,r)C(p-r,s)=C(p,r+s)C(r+s,r)$ and the binomial theorem.
 With $g_a=\langle g,\psi_a\rangle$, the Hermite product formula
-gives $A=\mathcal T(K)$ for
+gives $D=\mathcal T(K)$ for
 $$
- K(p,q;h)=\frac{\sqrt{C(p+q,p)}\,g_{p+q}}
-                  {\sqrt{b(|p|+h)b(|q|+h)}} .
+ K(p,q;h)=\mathbf1_{\{p=q=0\}}b(h)-\sqrt{C(p+q,p)}\,g_{p+q}.
 $$
 Use the norm
 $$
  \|K\|_{\rm ker}^2=\sum_{[p]=[q]<d}\max_{0\le h\le d-[p]} |K(p,q;h)|^2 .
 $$
-Summing first at fixed $p+q$ gives $\|K\|_{\rm ker}\le2^d/\kappa$
-because $|p+q|\le2d$ and $\|g\|_2\le1$.
+Then with $Q_d=3+3\cdot2^d(d-1)^{d-1}$ we have
+$\|K\|_{\rm ker}\le Q_d u^{1-1/d}$.
+Indeed $m\le\min(1,u/(c\sqrt t))\le2u$, splitting at $u=1/2$.
+Thus $b(h)\le3u$ and $Z\le2u$. Summing first at fixed $p+q$
+bounds the multiplier contribution by $2^d$ times the norm of the
+ordinary projection of $g$ through degree $2d-2$. By duality against
+unit polynomials $H$ through that degree, this last norm is at most
+$$
+ \sup_H\|H\|_d\|g\|_{d/(d-1)}
+ \le (d-1)^{d-1} Z^{1-1/d}
+$$
+by hypercontractivity and $0\le g\le1$.
 
 **Composition.** If $\mathcal T(U)=\mathcal T(K)\mathcal T(H)$
 with ordinary matrix products at each $(j,h)$, then
@@ -190,48 +207,63 @@ from $(b',r,z')$, with $z'$ the second summation index. Each sum
 costs at most $2^d$ times its squared kernel norm by summing the
 binomial over splits of a fixed index. This proves (6).
 
-**Separating the fixed space.** Use the Chebyshev polynomial
+**Eliminating the positive shifts.** Start with the identity family
+$E$, whose kernel has norm one (it is one at $(0,0;h)$ and zero elsewhere).
+For $\ell=0,\ldots,d-2$ take the correction kernel $H$ supported only
+at grade $\ell$ and positive shifts, given there by the matrices
 $$
- f(x)=\frac{T_L(2x/\rho-1)}{T_L(2/\rho-1)}.
+ H(\cdot,\cdot;h)=D_{\ell,h}^{-1} E_{\ell,h}.
 $$
-It fixes one. With $v=1-\rho$, we have
-$\operatorname{arcosh}((1+v)/(1-v))=2\operatorname{artanh}\sqrt v
-\ge2\sqrt v$. Thus $|f|\le2\exp(-(d+1))$ on $[0,\rho]$.
-The sum of absolute coefficients is at most $11^L$ since
-$\rho\ge1/2$, the inner affine function costs at most five,
-$T_{l+1}=2xT_l-T_{l-1}$, and the denominator is at least one.
-Write $f(A)=\mathcal T(K_f)$ at each block. By (6),
-$\|K_f\|_{\rm ker}\le(11\cdot8^d/\kappa)^L$.
-Indeed the kernel for the identity is one at $(0,0;h)$ for each $h$
-and zero elsewhere, and the kernel for each positive power $l$ costs
-at most $(8^d/\kappa)^l$.
+Replace $E$ by $E-D\mathcal T(H)$. On lower grades the correction
+vanishes, and at grade $\ell$ it cancels every positive-shift block.
+Thus at the start of step $\ell$, $E_{\ell,h}$ for $h\ge1$ already
+equals its kernel block. This follows by inversion since all nonempty
+$r$ give lower grades and positive shifts.
 
-By inversion, $K_f(\cdot,\cdot;0)$ on grade $j$ differs from
-$f(A_{j,0})$ by an operator of norm at most
-$(2^j-1)2\exp(-(d+1))<1/2$. Indeed all nonempty $r$ in the inverse
-use (5). For vectors $x$ use
-$(U_r x)_a=\sqrt{C(a+r,r)}x_{a+r}$ on grade $j-[r]$ and sum
-$\sum_{r\ne0}\|U_r x\|^2\le(2^j-1)\|x\|^2$.
-Every unit fixed vector therefore has image of norm at least $1/2$
-under this kernel block. Summing over an orthonormal basis and
-using its Hilbert–Schmidt norm gives $\dim\ker D_j\le R$.
+Let $M$ be the current residual kernel norm. At step zero the correction
+has norm at most $M/\kappa$ by (5), since the blocks are scalar.
+At later steps it has norm at most $3M/\xi$. Indeed, sum the squared
+Hilbert–Schmidt norms over $h\ge1$ to dominate the entrywise maxima.
+Each is at most $4M^2/(h\xi)^2$ by (5), and
+$\sum_{h\ge1}h^{-2}\le2$ by telescoping. By (6), the growth factors
+of $M$ at step zero and at subsequent steps are respectively at most
+$$
+ 1+4^d Q_d u^{1-1/d}/\kappa
+ \le (C_d/\kappa)u^{1-1/d},\qquad
+ 1+3\cdot4^d Q_d u^{1-1/d}/\xi
+ \le (C_d/\kappa)u^{-1/d}.
+$$
+Use $\kappa\le u$, $\xi=2\kappa u/(cd)$ and $u\le1$.
 
-By (3) the derivative map for directions of each weight has rank
-at most $R$. Rotate separately in each weight so that every remaining
-coordinate derivative is zero. Thus $F$ uses at most $dR$ coordinates.
-For sufficiently large $n$ this proves $J_n\le J_R$ when $J_n>c$,
-and otherwise $J_n=c\le J_R$. By padding, the increasing sequence
-actually stabilizes at $J_R$. The same bound holds on countably many
-coordinates by truncation, since $P$ is bounded on $V_d$.
-Consequently $M_d\le J_R+e/2$, and a maximizing smoothed variable is
-a unit weighted chaos on at most $dR+1$ coordinates. If $J_R=c$
-one can just take $G$.
+Fix $1\le j<d$ and stop after the first $j$ steps. The residual
+$E_{j,0}$ equals its kernel block, again by inversion. Its
+Hilbert–Schmidt norm is at most
+$(C_d/\kappa)^j u^{1-j/d}\le(C_d/\kappa)^j$ by multiplying the
+growth factors. On this block $E_{j,0}=I-D_j T$ for some matrix $T$,
+so **its adjoint fixes every vector in $\ker D_j$**. Summing over
+an orthonormal basis gives $\dim\ker D_j\le R_j$. This also holds
+for $j=0$ by (2). The elimination replaces the
+[earlier polynomial filter](https://github.com/agalatan/grothendieck-lean/pull/1092)
+and avoids exponential dependence on the inverse error.
+
+By (3) the derivative map for directions of weight $w$ has rank
+at most $R_{d-w}$. Rotate separately in each weight so that every
+remaining coordinate derivative vanishes. For sufficiently large $n$
+this proves $J_n\le J_{R_{d-1}}$ when $J_n>c$, and otherwise
+$J_n=c\le J_{R_{d-1}}$. By padding, the increasing sequence stabilizes.
+The same supremum holds on countably many coordinates by truncation,
+since $P$ is bounded on $V_d$. Consequently $M_d\le J_{R_{d-1}}+e/2$.
+Taking the optimizer in a sufficiently large space and rotating as above
+gives a unit smoothed variable with at most $R_{d-1}$ weight-one
+variables and $(d-1)R_{d-2}+1$ higher-weight variables including $G$.
+If the maximum is $c$ one can just take $G$.
 
 ## 4. Returning to ordinary chaos without a dimension loss in the error
 
 Here is a quantitative version of the
 [distinct-index substitution](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes).
-For each weight-$w$ variable take a private block of $B$ independent
+Leave weight-one coordinates alone. For each variable of weight
+$w\ge2$ take a private block of $B$ independent
 variables $C_jY_j$, each made from a standard normal $Y_j$ and
 an independent $(w-1)\times(w-1)$ matrix of independent standard
 normals. Let $C_j$ be its determinant divided by $\sqrt{(w-1)!}$
@@ -271,20 +303,33 @@ $$
 where $(B)_k$ is the falling factorial. In the average defining $V$
 the $k$ selected indices contribute $\mathbb EC_j^4=m_w$.
 
-For a multi-index $(k_i)$ of weight $d$ the replacement has squared
-norm $a=\prod_i a_{k_i}\le1$. Its overlap with the original is at least
+Conditionally on the $C_j$, the regression of $U_k$ on $X$ is
+$S_kV^{-k/2}\psi_k(X)$, since all other Hermite coefficients
+vanish by orthogonality. Also $X$ is independent of the $C_j$.
+Thus conditioning the whole replacement on the original variables
+acts diagonally in the Hermite basis. The coefficient for a multi-index
+$(k_i)$ is its overlap $p$ with the replacement, which has squared
+norm $a=\prod_i a_{k_i}\le1$ (products and sums below run over replaced
+coordinates). Hence $p\le1$ and
 $$
- a\left(1-\frac{\sum_i k_i^2(m_{w_i}-1)}{2B}\right).
+ p\ge a\left(1-\frac{\sum_i k_i^2(m_{w_i}-1)}{2B}\right).
 $$
 Use the tangent at all ones to the convex function
 $\prod_i V_i^{-k_i/2}$ (its logarithm is convex), multiply by
 $\prod_i S_{k_i}$, and use independence. By the union bound on collisions
-$1-a\le\sum_i k_i(k_i-1)/(2B)$. Hence the squared error is bounded by
-$\sum_i k_i^2 w_i^2/B\le d^2/B$, using $\sum_i k_iw_i=d$.
-Orthogonality gives the same
-bound for every unit weighted polynomial, with replacement norm at most
-one. Applied to the maximizer from §3, the absolute moment drops by at most
-$e/2$ on at most $d^2B(dR+1)$ coordinates. It is now bounded by $M_d(n_*)$,
+$1-a\le\sum_i k_i(k_i-1)/(2B)$. Hence
+$$
+ 0\le1-p\le\sum_i k_i^2w_i^2/(2B)\le d^2/(2B)\le e/2 .
+$$
+For the unit weighted optimizer $Y$ from §3, write $\widetilde Y$
+for the replacement and $\mathcal X$ for all original variables.
+Orthonormality gives
+$\|\mathbb E[\widetilde Y\mid\mathcal X]-Y\|_2\le e/2$.
+Conditional Jensen therefore gives
+$\mathbb E|\widetilde Y|\ge\mathbb E|Y|-e/2$.
+The replacement has norm at most one by the same orthogonality
+and uses at most $n_*$ ordinary coordinates. Thus
+$M_d(n_*)\ge\mathbb E|\widetilde Y|\ge J_{R_{d-1}}-e/2$,
 which proves (1).
 
 ### Replay and scope
@@ -294,8 +339,10 @@ From the repository root run
 with Python 3.10+ and the standard library. The checker uses factorial
 rescaling to verify the two inverses and every bilinear coefficient of
 composition on weights $(1,1,2,3)$ through grade plus shift six.
-It checks the conditional pairings on four coefficient vectors of
+It checks cancellation, kernel recovery and left null vectors for
+singular unshifted matrices with $\xi=2/7,3/5$ at grades below six
+and grade plus shift at most six. It checks the conditional pairings on four coefficient vectors of
 lengths two through five, the tilted moments for $2\le B\le6$ and
-$1\le w\le4$, and the final error arithmetic on the same weights
+$1\le w\le4$, and the regression bound on the same weights
 through grade six at four block sizes. These exact samples do not
 establish the uniform estimates or test whether $M_d=c$.
