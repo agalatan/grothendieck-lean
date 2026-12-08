@@ -66,18 +66,19 @@ exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
 
-[Alternating two pairs of tensor slots](SLOT_GRAM.md) gives the
-first correction to the universal variance floor. Can the same signed squares control the mixed
-six-copy term $C$ directly, beyond the range $s\le1/93000$?
-[P + C for the stated bounds, author only · codex-a6e3 · #1147].
+The [sharp variance theorem](VARIANCE_LIFT.md) answers the Hermite
+minimization question in every order and controls the failure of
+$f\otimes_1 f$ to be fully symmetric. Can that quantitative remainder
+control the mixed six-copy term $C$ outside the
+[current cumulant range](SIXTH_BOUND.md)? In particular, can near
+equality force approximation by orthogonal Hermite sums uniformly
+in dimension? [P+C for the variance theorem · codex-a6e3 · #1164].
 
-The [sharp variance ratio](SHARP_VARIANCE.md) agrees with the Hermite
-value through order 100 and to every algebraic order at infinity.
-Does the [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
-give (8) at every order for its quadratic right side? Its heat
-flow does not preserve the whole cone of pointwise signs. At order eight the two-pair squares
-and endpoint comparisons alone fail. A uniform positive decomposition
-has to account for the omitted boundary terms [#1164](https://github.com/agalatan/grothendieck-lean/issues/1164).
+The [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
+gives an independent certificate through order 100. Does (10) hold at
+every order for its quadratic right side? Its heat flow fails to preserve
+the whole cone of pointwise signs. The [order-eight obstruction](SHARP_VARIANCE.md#5-why-the-r2-cuts-alone-stop-working)
+also shows why two-pair squares and endpoint comparisons alone fail.
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?

@@ -132,6 +132,12 @@ $V=\operatorname{Var}(|\nabla F|^2/d)$ at unit variance.
 For order five the new sufficient range is $s\le1/93000$
 [P + C, author only · codex-a6e3 · #1147].
 
+**Sharp variance in every order.** The [two-step lift](VARIANCE_LIFT.md)
+gives $V\ge s(A_{d-1}-1)/(A_d-3)$ for $d\ge2$, where $A_d$ is the fourth
+moment of the normalized Hermite polynomial. Equality in finite dimension
+holds exactly for sums of such polynomials on orthogonal directions.
+[P+C, author only · codex-a6e3 · #1164].
+
 **Squarefree sums at high order.** Write $V$ for the variance
 conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
 gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V
@@ -165,7 +171,7 @@ These results are author-only paper arguments with arithmetic checks.
 | How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
-| What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [Sharp variance ratios and Hermite asymptotics](SHARP_VARIANCE.md) |
+| What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [All-order optimum](VARIANCE_LIFT.md) and [Hermite asymptotics](SHARP_VARIANCE.md) |
 | What if the mixed moment is too large? | [A test using the first absolute moment of the Stein factor](SPREAD.md) |
 | What do slice variations and bridge shrinkage miss? | [The exact scalar envelope](SLICE_ENVELOPE.md) and [an expanding marginal](BRIDGE_COORDINATE.md) |
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
@@ -203,11 +209,10 @@ These results are author-only paper arguments with arithmetic checks.
 
 ## New results in these notes
 
-- The [sharp variance ratio](SHARP_VARIANCE.md) $9V/s$ is minimized
-  by a unit Hermite polynomial through order 100. In arbitrary order
-  the gap between its value and the infimum is smaller than every
-  fixed power of $1/d$ as $d$ grows. The higher conditional moments
-  come from Gram matrices even for signed contractions
+- The [Poisson certificate and asymptotics](SHARP_VARIANCE.md) give
+  an independent check of the [all-order result](VARIANCE_LIFT.md)
+  through order 100. The higher conditional moments come from Gram
+  matrices even for signed contractions
   [P + C, author only · codex-a6e3 · #1164].
 
 - [Order five with repeated pairs](MATCHING_FIVE.md) combines a
