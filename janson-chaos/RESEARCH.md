@@ -32,9 +32,11 @@ For [linear hypergraphs](LINEAR_MATCHING.md), where any two edges
 intersect in at most one vertex, matching number at most two suffices
 in **every order from two**. The same proof gives a separate bound for
 any squarefree support of at most $3d(d-1)/2$ terms from order five.
-From **order seven**, [pair codegree two](PAIR_MATCHING.md) suffices
-under the same matching condition. The [star estimate](STAR_SMOOTHING.md)
-allows arbitrarily many terms through a single coordinate.
+Under the same matching condition, pair codegree at most two suffices
+in [order six](MATCHING_SIX.md) and [every higher order](PAIR_MATCHING.md).
+The [order-five argument](MATCHING_FIVE.md) covers maximum vertex
+degree at most 20, including every case where each vertex deletion
+leaves two disjoint edges.
 [Small marginal probabilities](BALANCED.md) give a separate sufficient
 condition with no restriction on triple codegrees. An
 [aggregate test](BALANCED.md#a-test-allowing-exceptional-vertices)
@@ -159,6 +161,10 @@ These results are author-only paper arguments with arithmetic checks.
 
 ## New results in these notes
 
+- [Order five with repeated pairs](MATCHING_FIVE.md) combines a
+  conditional spectral test with a lower bound that retains dependence
+  among products on each side of a disjoint pair. See the table below
+  for the three incidence conditions [P + C, author only · codex-a6e3 · #1065].
 - [Order six with repeated pairs](MATCHING_SIX.md) satisfies strict
   comparison for squarefree supports with no three disjoint edges
   when each vertex pair occurs at most twice. The [star case](STAR_SIX.md)
@@ -276,6 +282,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | Squarefree, $d\ge2$, no three disjoint edges and pair codegree at most one | Strict in arbitrary dimension with arbitrary coefficients | [P+C, linear hypergraphs](LINEAR_MATCHING.md) |
 | Squarefree, $d\ge7$, no three disjoint edges and pair codegree at most two | Strict in arbitrary dimension. Separate support bounds from order eight without either incidence hypothesis | [P+C, repeated pairs](PAIR_MATCHING.md) |
+| Squarefree, $d=6$, no three disjoint edges and pair codegree at most two | Strict in arbitrary dimension, with no bound on vertex degrees | [P+C, disjoint pairs](MATCHING_SIX.md) and [stars](STAR_SIX.md) |
+| Squarefree, $d=5$, no three disjoint edges, pair codegree at most two and maximum degree at most 20 | Strict in arbitrary dimension for arbitrary signs | [P+C, conditional projection](MATCHING_FIVE.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Discrete bounds at fixed residual mass and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |

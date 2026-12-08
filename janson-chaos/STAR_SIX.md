@@ -23,7 +23,9 @@ point.
 
 This treats one branch of the matching-number-two problem. The
 [disjoint-pair test](MATCHING_SIX.md) handles the complementary
-order-six case. Order five and larger pair codegrees remain open.
+order-six case. At [order five](MATCHING_FIVE.md) there is a separate
+argument up to maximum degree 20. Larger stars in that order and the
+general problem for higher pair codegrees remain open.
 The proof below includes the smoothing steps. At order six,
 retaining the dependence between residual products is important.
 

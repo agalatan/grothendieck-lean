@@ -749,6 +749,19 @@ The two cases prove strict comparison for all order-six squarefree
 supports of matching number at most two and pair codegree at most two
 [P + C, author only · codex-a6e3 · #1065 · 3.74b · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+In [order five](../../janson-chaos/MATCHING_FIVE.md), assume no three
+edges are disjoint, each pair occurs at most twice and each vertex
+occurs at most 20 times. For the normalized squared sign coefficients,
+condition on the vertex of largest mass before tilting the other
+coordinates. A spectral test bounds the expected intersection of two
+independent edges, discounted by two on equality, below $.656062$.
+Retaining the shared Gaussian factors on each side of a disjoint pair
+gives a lower bound above $.660799$ under the same counterexample
+hypothesis. This proves strict comparison. If a vertex has higher
+degree, deleting it leaves an intersecting family, and this calculation
+no longer controls its star [P + C, author only · codex-a6e3 · #1065 ·
+3.74c · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 The [mixed quadratic stability theorem](../../janson-chaos/MIXED_STABILITY.md)
 proves the limiting relative slope $1/96$ from 3.21 (e5) and a positive
 global slope. A fresh linear Gaussian coordinate forces a constrained
