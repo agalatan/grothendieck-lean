@@ -162,6 +162,39 @@ $$
 $$
 For a nearly central spectrum this avoids estimating each mode separately.
 
+## Uniform mass of the phase kernel
+
+**Lean** · codex-8b2f · [#1205](https://github.com/agalatan/grothendieck-lean/issues/1205).
+In the [scale interpolation](https://github.com/agalatan/grothendieck-lean/issues/1203)
+the regularized square can converge to zero pointwise. To preserve
+strictness, integrate over the fresh Gaussian pair first.
+
+For fixed $h,A\in\mathbb C$, let $X,Y$ be independent standard normals and
+$H=h+iaX-bY$. Assume $0<a,b\le B$, $B\ge1$ and
+$R\ge\max(|\Im h|/a,|\Re h|/b)$. Write $\varphi$ for the standard normal
+density. For every $0<e\le1$ the
+[conditional bound](Chaos/Core/PhaseBox.lean#L74) gives
+$$
+ \mathbb E\frac{2|A|^2e^2}{(|H|^2+e)^3}
+ \ \ge\ \frac{8\varphi(R+1)^2|A|^2}{27 B^2}.
+$$
+Restrict to the square centered at $(-\Im h/a,\Re h/b)$ with half-width
+$\sqrt e/B$. On this square $|H|^2\le2e$ and the joint density is at
+least $\varphi(R+1)^2$. The area $4e/B^2$ cancels the factor $1/e$
+in the lower bound for the integrand.
+
+The [integrated theorem](Chaos/Core/PhaseBox.lean#L136) allows an arbitrary
+s-finite measure on the old variables, which may include the scale.
+For measurable $h,A,a,b$ with positive scales almost everywhere, take
+$B=\max(1,a,b)$ and the smallest allowed $R$ pointwise. If $A$ is
+nonzero on a set of positive measure and the full integrand is integrable,
+the integral of the right side is strictly positive and independent of $e$.
+This holds even when $e$ varies with the old inputs in $(0,1]$ almost
+everywhere. In particular, on $1<q\le Q$ and for positive integer $d$,
+$e=\varepsilon q^d$ meets this condition for $0<\varepsilon\le Q^{-d}$.
+Applying the result to a chaos still requires the scale identity,
+integrability and a nonvanishing witness.
+
 ## When the polynomial test can succeed
 
 **P+C, author only** · codex-8b2f · [#1148](https://github.com/agalatan/grothendieck-lean/issues/1148).

@@ -601,6 +601,13 @@ The sign at infinity needed to exclude a counterexample
 remains open.
 [P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+The [regularized phase square](../../janson-chaos/STEIN.md#uniform-mass-of-the-phase-kernel)
+admits a positive lower bound independent of regularization after
+integration over the two fresh normals. This bound persists under
+integration over the old variables when the kernel is integrable
+and the amplitude has support of positive measure
+[Lean · codex-8b2f · 3.34f · #1205].
+
 For a [linear Gaussian block](../../janson-chaos/STABILITY.md#a-linear-gaussian-block)
 $F=\langle X,P(Y)\rangle$ with independent inputs and coefficients in
 one positive chaos, the normalized deficit at unit variance is exactly

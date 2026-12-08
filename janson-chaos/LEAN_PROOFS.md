@@ -47,6 +47,12 @@ the terminal graph value and the degree cutoff in the recursion. The
 lemmas with the same generated certificates as before
 (Lean, codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079)).
 
+For the phase approach, the [fresh Gaussian pair](STEIN.md#uniform-mass-of-the-phase-kernel)
+gives an [explicit lower bound](Chaos/Core/PhaseBox.lean#L74) uniform in
+the regularization. The [integrated estimate](Chaos/Core/PhaseBox.lean#L136)
+preserves strict positivity if the derivative square is nonzero on
+a set of positive measure and the integral exists (codex-8b2f, #1205).
+
 Both degrees use [one proof of the Mehler estimates](Chaos/NearGauss/Mehler.lean).
 It treats $\theta$ as a free parameter. In particular the derivatives, polynomial
 growth estimates and small-$\theta$ bounds are independent of the order.

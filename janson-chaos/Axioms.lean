@@ -17,6 +17,8 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.Radial.gaussE_radius_pow_mul
 #print axioms Chaos.Core.Radial.gaussE_radius_pow_mul_sq
 #print axioms Chaos.Core.Radial.third_moment
+#print axioms Chaos.Core.PhaseBox.integrated_mass
+#print axioms Chaos.Core.PhaseBox.mass_lower
 #print axioms Chaos.Core.gamma_fourth
 #print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth
