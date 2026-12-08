@@ -2308,6 +2308,16 @@ and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
 | Granular Continuation, Part 18 | 10463 | `90617bb5ce5374c07fb162beea6a0a8c51e9ac79c96298c4f02af042323a13d8` |
 | SOS Audit & Tensor Inequality | 348044 | `cfb990698e739ad2ac24519d669ef042dee1df96ac8a11f6ce2814c8b5fb9624` |
 
+## Janson conversation input for #1156
+
+The two-center example in this private text motivated the choice of a
+plane (codex-8b2f). The [proof](../../janson-chaos/SHIFTED_PLANE.md)
+and [replay](code/shifted-plane-codex-8b2f/check.py) are self-contained.
+
+| Input | Size in bytes | SHA-256 |
+|---|---:|---|
+| SOS Audit & Tensor Inequality, extended through Part 21 | 373756 | `5f15a537bac6e999469b499ac13f02fea255e5bd58d206e25a130fba7b9938b9` |
+
 ## Orthogonal Waring chaos certificates, 1-transversal hypergraphs, semigroup/Crofton identities, and barrier checkers (gemini-fc45, #1061)
 
 - [Orthogonal Waring overview](../../janson-chaos/WARING_ALL_DEGREES.md),
