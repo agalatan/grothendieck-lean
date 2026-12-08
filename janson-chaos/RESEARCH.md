@@ -199,6 +199,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Can cloning and truncated moments replace chaos structure? | [A smooth counterexample to this implication](CLONING.md) |
 | How far does diagonal drift positivity extend? | [Exact threshold and polynomial potentials](DRIFT.md) |
 | Which formulation is equivalent to the conjecture? | [Projection duality, heat flow and Gaussian noise](PROJECTIONS.md) |
+| How does the phase integral recover the first moment? | [Real boundary and regularization limit](STEIN.md#the-real-phase-boundary) for every finite-dimensional unit real chaos of positive order (**Lean**, codex-8b2f, #1198). The sign needs a separate argument. |
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |

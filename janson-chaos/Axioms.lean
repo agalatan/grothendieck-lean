@@ -52,10 +52,12 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_radial_variance
 #print axioms Chaos.Core.WienerChaos.l1_lt_sqrt17_div_five
 #print axioms Chaos.Core.WienerChaos.modePair_eq
+#print axioms Chaos.Core.WienerChaos.tendsto_phaseRegularized
 #print axioms Chaos.Core.WienerChaos.square_mode_moments
 #print axioms Chaos.Core.WienerChaos.pair_l1_le_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_harmonic
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_radial
+#print axioms Chaos.Core.WienerChaos.phaseBoundary_eq
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound_of_variance
 #print axioms Chaos.Core.gaussE_energy_le
