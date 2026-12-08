@@ -27,7 +27,7 @@ In either case $D\ge10^{-12}s$ by $s\le90$ or $s\le636$.
 In particular, convergence of the absolute moment to $c$ forces $s\to0$.
 The converse follows from the [absolute-moment estimate](Chaos/NearGauss/AbsoluteMoment.lean).
 
-**Cubic.** For $s\le1/2000$, use the [two-step estimate](Chaos/Third/NearGauss.lean#L1707-L1715)
+**Cubic.** For $s\le1/2000$, use the [two-step estimate](Chaos/Third/NearGauss.lean#L1511-L1519)
 and [sixth cumulant bound](Chaos/Third/Moments.lean#L817-L823).
 With $797/1000<c<4/5$ and $\sqrt s<9/400$,
 $$
@@ -39,7 +39,7 @@ gives $\mathbb E|F|<1595769/2000000$.
 
 **Quartic.** Use the analytic estimate up to the **lower** end of the SOS
 range, $s\le3/200000$. This lies inside $s\le1/66500$. In the proof of
-[`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`](Chaos/Fourth/NearGauss.lean#L2994-L3098)
+[`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`](Chaos/Fourth/NearGauss.lean#L2767-L2871)
 keep the factor $(2578/10)\sqrt s$ before bounding it by one.
 Indeed `hdrift_le` bounds the signed leading term by $-sD_0(u)$, with
 $$

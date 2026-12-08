@@ -34,7 +34,9 @@ def constants():
         check(5*C/2 >= 2 and 3 >= 2*C and 3*C >= 2 and 2*C >= 1,
               ("dimension estimates", C))
         check(9**2 < 4*48 and 9*A <= 4, ("two terms", C))
-        check(exp_minus_upper(1/C) < factor*b*(1 + A/2)**2, ("cutoff", C))
+        margin = Q("0.015") if factor == 1 else Q("0.0055")
+        check((1 + margin)*exp_minus_upper(1/C) < factor*b*(1 + A/2)**2,
+              ("cutoff margin", C))
 
 
 def sample(d, n):
