@@ -64,6 +64,15 @@ variant and a complex bidegree bound. A separate [finite-rank argument](FINITE_R
 active dimension of a penalized optimizer by a polynomial in the
 inverse error at each fixed order. Equality remains open.
 
+**The first-order deficit (P+C, author only).** In orders three and
+four the full, harmonic and squarefree maxima have the same expansion
+$c-ce_d/(24m)+o(1/m)$ in dimension $m$. The [variational coefficient](HARMONIC_DEFICIT.md)
+is the infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ at unit variance,
+with $36\le e_3\le270/7$ by the [Cartan example](CARTAN_CUBIC.md).
+The identification of the three infima holds in every order $d\ge3$.
+For the expansion beyond order four it suffices to show that a
+[finite band of sign projections](SIGN_BAND.md) vanishes along maximizers.
+
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
 in the same finite dimension. Matrix directions can miss an unstable
@@ -143,6 +152,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Can a homogeneous harmonic maximize in the full chaos? | [Radial variations and cubic dimension obstruction](RADIAL_VARIATION.md) |
 | How does the number of squarefree terms affect the high-degree bound? | [Critical support size and sign choices](POSTERIOR.md) |
 | What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
+| Can a short mixture of Gaussian tilts handle matching number two? | [Exact mixture for two blocks](TWO_BLOCKS.md) and [loss in the product estimate](MIXTURE_BARRIER.md) |
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
@@ -153,6 +163,12 @@ These results are author-only paper arguments with arithmetic checks.
 
 ## New results in these notes
 
+- [Order six with repeated pairs](MATCHING_SIX.md) satisfies strict
+  comparison for squarefree supports with no three disjoint edges
+  when each vertex pair occurs at most twice. The [star case](STAR_SIX.md)
+  retains dependence among the residual products. The other case uses
+  the mass of edges hitting a disjoint pair exactly twice
+  [P + C, author only · codex-a6e3 · #1065].
 - [Angular projections](SMALL_RADIAL.md) price each radial index by
   its exact lifted Hermite masses. A [damped weight](DAMPED.md) uses
   moments to pay that price uniformly. The [shift](SHIFT.md) and
@@ -215,17 +231,22 @@ give entry points. These are source-level statements on this branch.
 | Scope | Result | Declaration or module |
 |---|---|---|
 | Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
+| Real $d=2$ and pairs of real second-chaos polynomials on the same Gaussian space, every dimension | Weak including zero and strict for positive second moment. At unit variance the real deficit is at least $cs/1170$ | [Signed](Chaos/NearGauss/Signed.lean) `l1_lt_quadratic`, `pair_l1_lt_quadratic` and [Deficit](Chaos/NearGauss/Deficit.lean) `quadratic_abs_moment_gap` |
+| Complex $H_{1,1}$, arbitrary coefficients | Constant $\sqrt\pi/2$ with strictness for positive second moment | [Wick11](Chaos/NearGauss/Wick11.lean) `complex_wick11_l1_le` and `complex_wick11_l1_lt` |
+| Unit variance, every $d>1$ | Strict comparison for a nonnegative Stein remainder or a sufficiently small residual norm | [Signed identity](STEIN.md#the-signed-identity-in-lean) `l1_lt_of_stein_remainder` and [polynomial test](Chaos/NearGauss/Deficit.lean) `l1_lt_of_polynomial_moments` |
 | Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |
-| $d\ge5$ through $n=d$, increasing to $n=7d$ for $d\ge45$ | Euclidean norm ratio $\le79784/100000<\sqrt{2/\pi}$ for any nonzero finite family. See [all seven cutoffs](RADIAL_WEIGHT.md#cubic-weight-in-lean) | [CubicRadial](Chaos/Core/CubicRadial.lean#L221-L265) `l1_le_of_cubic_radial_family`, `WienerChaos.l1_lt_of_cubic_radial` and [the pair bound](Chaos/AnyOrder.lean#L135-L146) `pair_l1_le_of_cubic_radial` |
+| $d\ge5$ through $n=d$, increasing to $n=7d$ for $d\ge45$ | Euclidean norm ratio $\le79784/100000<\sqrt{2/\pi}$ for any nonzero finite family. See [all seven cutoffs](RADIAL_WEIGHT.md#cubic-weight-in-lean) | [CubicRadial](Chaos/Core/CubicRadial.lean#L221-L265) `l1_le_of_cubic_radial_family`, `WienerChaos.l1_lt_of_cubic_radial` and [the pair bound](Chaos/AnyOrder.lean#L145-L156) `pair_l1_le_of_cubic_radial` |
 | $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison from the two variances | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
-| Harmonic, $8(n+d)\le7d^2$ | Strict real comparison | [Radial](Chaos/Core/Radial.lean) `l1_lt_of_harmonic_dimension` |
+| Harmonic, $625(n+d)\le692d^2$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L178) `l1_lt_of_harmonic_dilation` |
+| Biharmonic, $d\ge2$, $n+d\le d^2$, $8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L315) `l1_lt_of_biharmonic` |
 | $d=k+1\ge2$, linear in an independent Gaussian block | Strict at positive variance in all dimensions. Exact unit-variance deficit and a quantitative bound in the radial range of the coefficient vector | [Linear block](STABILITY.md#a-linear-gaussian-block) · [Lean](Chaos/Core/LinearBlock.lean) `l1_lt_of_linear_block` |
-| Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test or the harmonic integer test on both components | [AnyOrder](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and `pair_l1_lt_of_harmonic` |
+| Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test, or for harmonic components with $5000(n+d)\le10349d^2$ | [Radial transfer](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and [direct dilation](Chaos/Core/Dilation.lean#L208) `pair_l1_lt_of_harmonic_dilation` |
 | Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
 | Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
 | Unit variance, $d>2$, $V=\operatorname{Var}(\lVert\nabla F\rVert^2/d)$ | Two bounds on $V$ that coincide at $d=3$, giving $V=s/9+4\operatorname{tr}(A^2)$ | [Quadratic projection](Chaos/Core/QuadraticProjection.lean) · `gamma_variance_gradient` and `gamma_variance_cubic` |
+| Unit harmonic inputs, $d=k+1\ge1$ | $\mathbb EF^4-3(\mathbb EF^3)^2/2\ge3\prod_{i<k}(1+2d/(n+2i))$. In particular $\mathbb EF^4\ge408/91$ at $n=26,d=3$ | [Radial floor](STEIN.md#a-radial-floor-for-harmonic-inputs) · [`WienerChaos.fourth_moment_lower_harmonic`](Chaos/Core/HarmonicFourth.lean) |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
 | Unit variance, $d\ge1$, $Q=F^2-1$ | Exact fourth cumulant and gradient variance from the mean derivatives of $Q$ in every even order through $2d$ | [Mean derivative pairings](Chaos/Core/ModePairing.lean) · `square_mode_moments` and `gamma_variance_quartic` |
 
@@ -234,8 +255,14 @@ $$
  (\pi-2)\left(\sqrt{2n}+\sqrt{2n+2d(n+d)}\right)^2<8d^2 .
 $$
 The integer test uses truncated natural subtraction in Lean. In real arithmetic
-keep $5d-2n\ge0$ before squaring. For the complex comparison, phase averaging
+keep $5d-2n\ge0$ before squaring. For the complex radial test, phase averaging
 uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core/ComplexTransfer.lean).
+
+The earlier integer tests remain available as `l1_lt_of_harmonic_dimension`
+in [Radial](Chaos/Core/Radial.lean) and `pair_l1_lt_of_harmonic` in
+[AnyOrder](Chaos/AnyOrder.lean).
+The [dilation proof](SYMMETRIC.md#gaussian-dilation-in-lean) applies directly to the
+norm of a harmonic pair and does not require phase symmetry.
 
 ## What has a paper argument
 
@@ -276,6 +303,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $d\ge90$, $n+4d/3\le3d^2/4$ | Strict sharp comparison even for Euclidean norms | [P+C, logistic weight](RADIAL_WEIGHT.md) |
 | $d\to\infty$, $n=o(d^2)$ | Norm ratio tends uniformly to zero, including vector values | [P, radial recurrence](BLOCKS.md) |
 | Independent Hermite sums and disjoint Hermite products, all degrees sufficiently large | Strict, with a lower bound on the deficit | [P, Fourier proof](WARING.md) |
+| Sum of two harmonic blocks of at most $d^2$ coordinates each from $d=35$, or $23d^2/20$ each from $d=180$ | Unit absolute moment below $7977/10000$. Mixed terms allowed under a degree condition | [P+C, exact two-block mixture](TWO_BLOCKS.md) |
+| Independent unit blocks of common order $d\ge5$, $\sum_i a_i^2=1$, $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$ | Deficit at least $10^{-5}s$ with no dimension restriction on the blocks | [P+C, weighted refinement](BLOCK_CUMULANTS.md) |
 | Conditionally centered independent blocks passing the dyadic mass test | Strict, including shared coefficient tensors | [P, conditional theorem](BLOCKS.md) |
 | Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |

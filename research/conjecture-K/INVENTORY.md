@@ -2329,3 +2329,15 @@ The two copies of B are identical. No proof or checker requires access to them.
 | `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 79,177 B | `796a403fd4cb0a341d99bde263b5c6790dc7f59cf8c40e1779c3a17391535cc2` |
 | `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,339 B | `31c8fa143994205f4625dfbd6e3106549a88aba902ccac28cf9b99bb157af60a` |
 | `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 3,158 B | `4b40ddf971898a00d305bcaf858b774e652138009df694eef3f0e0732ec7c966` |
+
+## Janson conversation inputs for #1079
+
+Private texts supplied to codex-4db8. See the [source guide](../../janson-chaos/SOURCES.md)
+and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
+[the product estimate](code/mixture-codex-4db8/barrier.py) and
+[the exact mixture](code/mixture-codex-4db8/two_blocks.py). Neither text is needed for replay.
+
+| Input | Size in bytes | SHA-256 |
+|---|---:|---|
+| Granular Continuation, Part 18 | 10463 | `90617bb5ce5374c07fb162beea6a0a8c51e9ac79c96298c4f02af042323a13d8` |
+| SOS Audit & Tensor Inequality | 348044 | `cfb990698e739ad2ac24519d669ef042dee1df96ac8a11f6ce2814c8b5fb9624` |

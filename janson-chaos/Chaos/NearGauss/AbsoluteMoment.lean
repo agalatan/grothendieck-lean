@@ -44,7 +44,8 @@ lemma abs_steinPhi'_centered_le (x : ℝ) :
   exact abs_le.mpr ⟨by linarith [(abs_le.mp (abs_steinPhi'_le x)).1],
     by linarith [steinPhi'_nonpos x]⟩
 
-private lemma stein_test : Core.PolyBoundC1 steinPhi steinPhi' cGauss 1 where
+/-- Polynomial growth bounds for the absolute-moment Stein solution. -/
+lemma stein_test : Core.PolyBoundC1 steinPhi steinPhi' cGauss 1 where
   deriv := hasDerivAt_steinPhi
   nonneg := cGauss_pos.le
   bound := abs_steinPhi_le

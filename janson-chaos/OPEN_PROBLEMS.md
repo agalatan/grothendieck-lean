@@ -24,6 +24,8 @@ In [Stein notation](STEIN.md) the precise missing bound is
 $$
  \mathbb E[Q g(F)]<\mathbb E[T^2 h(|F|)] .
 $$
+The [Lean identity](STEIN.md#the-signed-identity-in-lean) isolates this
+term and proves strictness when the correction vanishes, including order two.
 The [joint estimate](STEIN.md#a-gain-from-every-stein-mode) works if
 $C\le V/7+(104/81)(s/3-V-b^2)$. A remaining candidate
 must evade that test as well as the small-cumulant, small-cut, radial and
@@ -55,6 +57,14 @@ harmonic extensions in one extra variable?
 The inverse in (5) still costs a factor growing with the inverse
 ordinary-degree penalty at each grade. Can the derivative structure
 of the null vectors cut down the number of such factors?
+
+For a sequence of harmonic maximizers in growing dimension, do the
+sign energies at orders $d+2i$, $1-l\le i\le l$, $i\ne0$, vanish
+for $l=\lfloor(d-1)/2\rfloor$? At $d=5$ this asks about $3,7,9$.
+The [finite sign test](SIGN_BAND.md#at-the-supremum) would give the
+weak comparison and the [first-order deficit](HARMONIC_DEFICIT.md).
+What are $e_3,e_4$? In particular, can a block improve on the
+[Cartan cubic](CARTAN_CUBIC.md) with $nD=270/7$?
 
 At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
 can the second derivative split and (2) rule out $N>c$, $\lambda>1$?
@@ -117,6 +127,14 @@ limits show that an absolute error tending to zero is too much to ask.
 
 ## 2. Handle dependence after extracting tensor products
 
+For squarefree supports with no three disjoint edges and pair
+codegree at most two, order six now follows from the [star case](STAR_SIX.md)
+and [disjoint-pair test](MATCHING_SIX.md). At order five, can one
+retain enough petal factors in the star calculation and
+charge the residual dependence in the two-hit tangent? The latter
+uses only the mean of the two-hit products at order six
+[P + C for order six, author only · codex-a6e3 · #1065].
+
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
 and a remainder. A projected product can contain contraction corrections.
 Different products may depend on all the same coordinates.
@@ -159,6 +177,10 @@ of $3d$ other vertices. A direct conditional comparison fails already
 for linear plus cubic terms. Can one exploit the different orders of
 their coefficients in the complement? The [scalar countermodel](SLICE_ENVELOPE.md)
 suggests retaining the joint law of several slices.
+On [two disjoint projective planes](MIXTURE_BARRIER.md) even $K=o(d)$
+signed tilts fail with the factorized AM–GM estimate. The
+[exact two-block mixture](TWO_BLOCKS.md) succeeds there. Can one retain
+the hyperbolic secant gain when the two tilted coordinate sets overlap?
 
 ## 3. Decide the geometric test
 

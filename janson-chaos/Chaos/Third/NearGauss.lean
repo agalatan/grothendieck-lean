@@ -1,3 +1,5 @@
+import Chaos.Core.SteinMoments
+import Chaos.NearGauss.TwoStep
 import Chaos.Third.NearGauss1D
 import Chaos.Third.SOSSlabs
 import Chaos.Third.WickProd
@@ -49,69 +51,16 @@ noncomputable section
 
 /-! ### Section 1: Clamped-`z` Fubini swap and polynomial `L²`/`L⁴` Cauchy–Schwarz -/
 
-/-- Swap `∫ ω ∂(stdGaussian d)` and `∫ z in a..b` (`a ≤ b`) for a function `H ω z` whose clamped
-extension `(ω, z) ↦ H ω (max a (min b z))` is jointly continuous and polynomially bounded. -/
-lemma integral_stdGaussian_intervalIntegral_swap {d : ℕ} {a b : ℝ} (hab : a ≤ b)
-    {H : (Fin d → ℝ) → ℝ → ℝ} (Q : MvPolynomial (Fin d) ℝ) {C₀ : ℝ}
-    (hcont : Continuous fun p : (Fin d → ℝ) × ℝ ↦ H p.1 (max a (min b p.2)))
-    (hbnd : ∀ (ω : Fin d → ℝ) (z : ℝ), z ∈ Set.Icc a b → |H ω z| ≤ C₀ * eval ω Q) :
-    ∫ ω, (∫ z in a..b, H ω z) ∂(stdGaussian d)
-      = ∫ z in a..b, (∫ ω, H ω z ∂(stdGaussian d)) :=
-  Core.integral_stdGaussian_intervalIntegral_swap hab Q hcont hbnd
-
-/-- Polynomial `L¹` Cauchy–Schwarz: if `gaussE d (P²) ≤ U²` and `gaussE d (Q²) ≤ V²` (`U, V ≥ 0`),
-then `∫ ω, |eval ω (P * Q)| ∂(stdGaussian d) ≤ U * V`. -/
-lemma integral_abs_eval_mul_le {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ) {U V : ℝ}
-    (hU : 0 ≤ U) (hV : 0 ≤ V)
-    (hP : gaussE d (P ^ 2) ≤ U ^ 2) (hQ : gaussE d (Q ^ 2) ≤ V ^ 2) :
-    ∫ ω, |eval ω (P * Q)| ∂(stdGaussian d) ≤ U * V :=
-  Core.integral_abs_eval_mul_le P Q hU hV hP hQ
-
-lemma gE_mul_le_of_sq_le {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ) {U V : ℝ}
-    (hU : 0 ≤ U) (hV : 0 ≤ V)
-    (hP : gaussE d (P ^ 2) ≤ U ^ 2) (hQ : gaussE d (Q ^ 2) ≤ V ^ 2) :
-    |gaussE d (P * Q)| ≤ U * V :=
-  Core.gE_mul_le_of_sq_le P Q hU hV hP hQ
-
-/-- Binomial `L²` triangle inequality for `gaussE d`. -/
-lemma gE_add_sq_le {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ) {a b : ℝ}
-    (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hP : gaussE d (P ^ 2) ≤ a ^ 2) (hQ : gaussE d (Q ^ 2) ≤ b ^ 2) :
-    gaussE d ((P + Q) ^ 2) ≤ (a + b) ^ 2 := by
-  have hPQ := (le_abs_self _).trans (gE_mul_le_of_sq_le P Q ha hb hP hQ)
-  have hexp : (P + Q) ^ 2 = P ^ 2 + 2 * (P * Q) + Q ^ 2 := by ring
-  rw [hexp, map_add, map_add, ofNat_mul_apply]
-  nlinarith
-
-/-- Binomial `L⁴` Minkowski inequality for `gaussE d` via pure polynomial Cauchy–Schwarz. -/
-lemma gE_add_four_le {d : ℕ} (P Q : MvPolynomial (Fin d) ℝ) {a b : ℝ}
-    (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hP : gaussE d (P ^ 4) ≤ a ^ 4) (hQ : gaussE d (Q ^ 4) ≤ b ^ 4) :
-    gaussE d ((P + Q) ^ 4) ≤ (a + b) ^ 4 := by
-  have hP2 : gaussE d ((P ^ 2) ^ 2) ≤ (a ^ 2) ^ 2 := by
-    simpa [show (P ^ 2) ^ 2 = P ^ 4 by ring, show (a ^ 2) ^ 2 = a ^ 4 by ring] using hP
-  have hQ2 : gaussE d ((Q ^ 2) ^ 2) ≤ (b ^ 2) ^ 2 := by
-    simpa [show (Q ^ 2) ^ 2 = Q ^ 4 by ring, show (b ^ 2) ^ 2 = b ^ 4 by ring] using hQ
-  have h22_abs := gE_mul_le_of_sq_le (P ^ 2) (Q ^ 2) (sq_nonneg a) (sq_nonneg b) hP2 hQ2
-  have h22 : gaussE d (P ^ 2 * Q ^ 2) ≤ a ^ 2 * b ^ 2 := (le_abs_self _).trans h22_abs
-  have hPQ_sq : gaussE d ((P * Q) ^ 2) ≤ (a * b) ^ 2 := by
-    simpa [mul_pow] using h22
-  have h31 : gaussE d (P ^ 3 * Q) ≤ a ^ 3 * b := by
-    rw [show P ^ 3 * Q = P ^ 2 * (P * Q) by ring, show a ^ 3 * b = a ^ 2 * (a * b) by ring]
-    exact (le_abs_self _).trans
-      (gE_mul_le_of_sq_le (P ^ 2) (P * Q) (sq_nonneg a) (mul_nonneg ha hb) hP2 hPQ_sq)
-  have h13 : gaussE d (P * Q ^ 3) ≤ a * b ^ 3 := by
-    rw [show P * Q ^ 3 = (P * Q) * Q ^ 2 by ring, show a * b ^ 3 = (a * b) * b ^ 2 by ring]
-    exact (le_abs_self _).trans
-      (gE_mul_le_of_sq_le (P * Q) (Q ^ 2) (mul_nonneg ha hb) (sq_nonneg b) hPQ_sq hQ2)
-  have hexp : (P + Q) ^ 4 = P ^ 4 + C 4 * (P ^ 3 * Q) + C 6 * (P ^ 2 * Q ^ 2)
-      + C 4 * (P * Q ^ 3) + Q ^ 4 := by simp only [map_ofNat]; ring
-  rw [hexp]
-  simp only [map_add, C_mul_apply]
-  linarith [show (a + b) ^ 4 = a ^ 4 + 4 * (a ^ 3 * b) + 6 * (a ^ 2 * b ^ 2)
-    + 4 * (a * b ^ 3) + b ^ 4 by ring]
+export Chaos.Core (integral_stdGaussian_intervalIntegral_swap integral_abs_eval_mul_le
+  gE_mul_le_of_sq_le gE_add_sq_le gE_add_four_le)
 
 /-! ### Section 2: Two-step Gaussian Stein identity and polynomial moments against `uTotP` -/
+
+private lemma uTotP_eq_gamma {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF2 : gaussE d (F * F) = 1) :
+    uTotP F = gam F F - C (3 : ℝ) := by
+  rw [uTotP, tauP, hF2, mul_sub, ← map_ofNat C 3, ← mul_assoc, ← C_mul]
+  norm_num
 
 lemma eval_three_tauP_eq {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF2 : gaussE d (F * F) = 1) (ω : Fin d → ℝ) :
@@ -131,46 +80,8 @@ theorem chaos3_two_step_stein {d : ℕ} {F W : MvPolynomial (Fin d) ℝ}
     ∫ ω, (g'' (eval ω F) - eval ω F * g' (eval ω F) + (m / 3) * g (eval ω F)) * eval ω W
         ∂(stdGaussian d)
       = -(1 / 3) * ∫ ω, g'' (eval ω F) * eval ω (uTotP F) * eval ω W ∂(stdGaussian d) := by
-  have hA := hg'.chaos3_stein_F hF.eig W
-  have hB := hg.stein_ouL F W
-  have hiA : Integrable (fun ω ↦
-      ((3 * eval ω (tauP F) * g'' (eval ω F) - 3 * eval ω F * g' (eval ω F)) * eval ω W
-        + eval ω (gam F W) * g' (eval ω F))) (stdGaussian d) := by
-    have h1 : Integrable (fun ω ↦ eval ω (3 * tauP F * W) * g'' (eval ω F)
-        - eval ω (3 * F * W) * g' (eval ω F)
-        + eval ω (gam F W) * g' (eval ω F)) (stdGaussian d) :=
-      ((hg'.integrable' (3 * tauP F * W) F).sub (hg'.integrable (3 * F * W) F)).add
-        (hg'.integrable (gam F W) F)
-    exact h1.congr (Eventually.of_forall fun ω ↦ by simp only [map_mul, map_ofNat]; ring)
-  have hiB : Integrable (fun ω ↦ eval ω (gam F W) * g' (eval ω F)
-      + eval ω (ouL W) * g (eval ω F)) (stdGaussian d) :=
-    (hg'.integrable (gam F W) F).add (hg.integrable (ouL W) F)
-  have hiL : Integrable (fun ω ↦
-      (g'' (eval ω F) - eval ω F * g' (eval ω F) + (m / 3) * g (eval ω F)) * eval ω W)
-      (stdGaussian d) := by
-    have h1 : Integrable (fun ω ↦ eval ω W * g'' (eval ω F)
-        - eval ω (F * W) * g' (eval ω F)
-        + (m / 3) * (eval ω W * g (eval ω F))) (stdGaussian d) :=
-      ((hg'.integrable' W F).sub (hg'.integrable (F * W) F)).add
-        ((hg.integrable W F).const_mul (m / 3))
-    exact h1.congr (Eventually.of_forall fun ω ↦ by simp only [map_mul]; ring)
-  have hiR : Integrable (fun ω ↦ g'' (eval ω F) * eval ω (uTotP F) * eval ω W)
-      (stdGaussian d) :=
-    (hg'.integrable' (uTotP F * W) F).congr (Eventually.of_forall fun ω ↦ by
-      simp only [map_mul]; ring)
-  have hdiff : ∫ ω, (3 * ((g'' (eval ω F) - eval ω F * g' (eval ω F)
-          + (m / 3) * g (eval ω F)) * eval ω W)
-        + g'' (eval ω F) * eval ω (uTotP F) * eval ω W) ∂(stdGaussian d) = 0 := by
-    have hsub := integral_sub hiA hiB
-    rw [hA, hB, sub_zero] at hsub
-    refine Eq.trans (integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)) hsub
-    have htau := eval_three_tauP_eq hF2 ω
-    have hou : eval ω (ouL W) = -m * eval ω W := by
-      rw [houW]; simp only [map_neg, map_mul, eval_C]; ring
-    rw [hou]
-    linear_combination -htau * g'' (eval ω F) * eval ω W
-  rw [integral_add (hiL.const_mul 3) hiR, integral_const_mul] at hdiff
-  linarith
+  rw [uTotP_eq_gamma hF2]
+  simpa only [Nat.cast_ofNat] using hF.toWienerChaos.two_step_stein (by decide) houW hg hg'
 
 /-- First-step Stein identity for `∫ |F| - cGauss` via `steinPhi`, and `N → ∞` limit along
 `ε_N = 1 / (N + 262144)`. -/
@@ -229,128 +140,21 @@ lemma Chaos3.gE_uTotP_zero
     {d : ℕ} {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (uTotP F) = 0 := by
   have hE := gaussE_isGaussianExpectation d
-  have hou1 : ouL (1 : MvPolynomial (Fin d) ℝ) = -(C 0 * 1) := by
-    rw [show (1 : MvPolynomial (Fin d) ℝ) = C 1 from rfl, ouL_C]; simp
-  have h2 := ouL_eigen_orthog hE hF.ouL_u2P hou1 (by norm_num)
-  have h4 := ouL_eigen_orthog hE hF.ouL_u4P hou1 (by norm_num)
-  rw [mul_one] at h2 h4
-  rw [uTotP_eq_add, map_add, h2, h4, add_zero]
+  rw [uTotP, ofNat_mul_apply, map_sub, hF.gE_tauP hE, hE.const, sub_self, mul_zero]
 
 lemma Chaos3.gE_h2_mul_uTotP {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF : Chaos3 F) (hF2 : gaussE d (F * F) = 1) :
     gaussE d ((F ^ 2 - 1) * uTotP F) = gaussE d (F ^ 4) - 3 := by
-  have hg : PolyBoundC1 (fun x : ℝ ↦ x ^ 3 / 3 - x) (fun x : ℝ ↦ x ^ 2 - 1) 2 2 := by
-    refine ⟨fun t ↦ ?_, by norm_num, fun t ↦ ?_, fun t ↦ ?_⟩
-    · exact (((hasDerivAt_pow 3 t).div_const 3).sub (hasDerivAt_id' t)).congr_deriv
-        (by push_cast; ring)
-    · have : t ^ (2 * 2) = t ^ 4 := rfl
-      rw [this, abs_le]
-      by_cases h1 : |t| ≤ 1
-      · have ht1 : -1 ≤ t ∧ t ≤ 1 := abs_le.1 h1
-        have ht3 : -1 ≤ t ^ 3 ∧ t ^ 3 ≤ 1 :=
-          ⟨by nlinarith [sq_nonneg t], by nlinarith [sq_nonneg t]⟩
-        constructor <;> nlinarith [Even.pow_nonneg (by decide : Even 4) t]
-      · push Not at h1
-        have ht4 : |t| ^ 3 ≤ t ^ 4 := by
-          have h4 : |t| ^ 4 = t ^ 4 := by
-            calc |t| ^ 4 = (|t| ^ 2) ^ 2 := by ring
-              _ = t ^ 4 := by rw [sq_abs]; ring
-          rw [← h4]; nlinarith [pow_nonneg (abs_nonneg t) 3]
-        have ht3_le : |t ^ 3| ≤ t ^ 4 := by rwa [abs_pow]
-        have ht_le : |t| ≤ 1 + t ^ 4 := by
-          rw [abs_le]
-          constructor <;> nlinarith [sq_nonneg (t - 1), sq_nonneg (t + 1), sq_nonneg (t ^ 2)]
-        constructor <;> linarith [le_abs_self (t ^ 3), neg_abs_le (t ^ 3),
-          le_abs_self t, neg_abs_le t]
-    · have : t ^ (2 * 2) = t ^ 4 := rfl
-      rw [this, abs_le]
-      constructor <;> nlinarith [sq_nonneg (t ^ 2 - 1), sq_nonneg t]
-  have hst := hg.chaos3_stein_F hF.eig 1
-  have hgam1 : gam F (1 : MvPolynomial (Fin d) ℝ) = 0 := by unfold gam; simp
-  simp only [hgam1, map_one, mul_one, map_zero, zero_mul, add_zero] at hst
-  have hcongr : (∫ ω, (3 * eval ω (tauP F) * (eval ω F ^ 2 - 1)
-          - 3 * eval ω F * (eval ω F ^ 3 / 3 - eval ω F)) ∂(stdGaussian d))
-      = gaussE d (C 6 * (F * F) - F ^ 4 - C 3 * 1 + (F ^ 2 - 1) * uTotP F) := by
-    rw [gaussE_apply]
-    refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
-    have htau := eval_three_tauP_eq hF2 ω
-    simp only [map_add, map_sub, map_mul, map_pow, map_one, eval_C]
-    linear_combination (eval ω F ^ 2 - 1) * htau
-  rw [hcongr] at hst
-  have hexp : gaussE d (C 6 * (F * F) - F ^ 4 - C 3 * 1 + (F ^ 2 - 1) * uTotP F)
-      = 6 * gaussE d (F * F) - gaussE d (F ^ 4) - 3 * gaussE d 1
-        + gaussE d ((F ^ 2 - 1) * uTotP F) := by
-    simp only [map_add, map_sub, C_mul_apply]
-  have h1 : gaussE d 1 = 1 := (gaussE_isGaussianExpectation d).one
-  rw [hexp, hF2, h1] at hst
-  linarith
+  rw [uTotP_eq_gamma hF2]
+  simpa only [Nat.cast_ofNat, div_self (by norm_num : (3 : ℝ) ≠ 0), one_mul] using
+    hF.toWienerChaos.hermite_two_gamma (by rwa [sq])
 
 lemma Chaos3.gE_h4_mul_uTotP {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF : Chaos3 F) (hF2 : gaussE d (F * F) = 1) :
     gaussE d ((F ^ 4 - 6 * F ^ 2 + 3) * uTotP F)
       = (3 / 5) * (gaussE d (F ^ 6) - 15 * gaussE d (F ^ 4) + 30) := by
-  have hg : PolyBoundC1 (fun x : ℝ ↦ x ^ 5 / 5 - 2 * x ^ 3 + 3 * x)
-      (fun x : ℝ ↦ x ^ 4 - 6 * x ^ 2 + 3) 10 3 := by
-    refine ⟨fun t ↦ ?_, by norm_num, fun t ↦ ?_, fun t ↦ ?_⟩
-    · exact ((((hasDerivAt_pow 5 t).div_const 5).sub ((hasDerivAt_pow 3 t).const_mul 2)).add
-        ((hasDerivAt_id' t).const_mul 3)).congr_deriv (by push_cast; ring)
-    · have : t ^ (2 * 3) = t ^ 6 := rfl
-      rw [this]
-      have ht6_nn : 0 ≤ t ^ 6 := Even.pow_nonneg (by decide) t
-      have hp : |t| ≤ 1 + t ^ 6 ∧ |t ^ 3| ≤ 1 + t ^ 6 ∧ |t ^ 5| ≤ 1 + t ^ 6 := by
-        by_cases h1 : |t| ≤ 1
-        · exact ⟨(h1.trans (by linarith)),
-            ((abs_pow t 3).trans_le ((pow_le_one₀ (abs_nonneg t) h1).trans (by linarith))),
-            ((abs_pow t 5).trans_le ((pow_le_one₀ (abs_nonneg t) h1).trans (by linarith)))⟩
-        · push Not at h1
-          have h6_abs : |t| ^ 6 = t ^ 6 := by
-            calc |t| ^ 6 = (|t| ^ 2) ^ 3 := by ring
-              _ = t ^ 6 := by rw [sq_abs]; ring
-          have hle1 : |t| ≤ |t| ^ 6 := by
-            have h2 : 1 ≤ |t| ^ 5 := one_le_pow₀ h1.le
-            nlinarith
-          have hle3 : |t| ^ 3 ≤ |t| ^ 6 := by
-            have h3 : 1 ≤ |t| ^ 3 := one_le_pow₀ h1.le
-            nlinarith
-          have hle5 : |t| ^ 5 ≤ |t| ^ 6 := by nlinarith [pow_nonneg (abs_nonneg t) 5]
-          rw [h6_abs] at hle1 hle3 hle5
-          exact ⟨hle1.trans (by linarith), (abs_pow t 3).trans_le (hle3.trans (by linarith)),
-            (abs_pow t 5).trans_le (hle5.trans (by linarith))⟩
-      rw [abs_le]
-      constructor <;> linarith [le_abs_self (t ^ 5), neg_abs_le (t ^ 5),
-        le_abs_self (t ^ 3), neg_abs_le (t ^ 3), le_abs_self t, neg_abs_le t, hp.1, hp.2.1, hp.2.2]
-    · have : t ^ (2 * 3) = t ^ 6 := rfl
-      rw [this]
-      have ht2 : t ^ 2 ≤ 1 + t ^ 6 := by
-        nlinarith [sq_nonneg (t ^ 3 - t), sq_nonneg (t ^ 2 - 1),
-          Even.pow_nonneg (by decide : Even 6) t]
-      have ht4 : t ^ 4 ≤ 1 + t ^ 6 := by
-        nlinarith [sq_nonneg (t ^ 3 - t), sq_nonneg (t ^ 2 - 1),
-          Even.pow_nonneg (by decide : Even 6) t]
-      rw [abs_le]
-      constructor <;> linarith [sq_nonneg t, Even.pow_nonneg (by decide : Even 4) t,
-        Even.pow_nonneg (by decide : Even 6) t]
-  have hst := hg.chaos3_stein_F hF.eig 1
-  have hgam1 : gam F (1 : MvPolynomial (Fin d) ℝ) = 0 := by unfold gam; simp
-  simp only [hgam1, map_one, mul_one, map_zero, zero_mul, add_zero] at hst
-  have hcongr : (∫ ω, (3 * eval ω (tauP F) * (eval ω F ^ 4 - 6 * eval ω F ^ 2 + 3)
-          - 3 * eval ω F * (eval ω F ^ 5 / 5 - 2 * eval ω F ^ 3 + 3 * eval ω F)) ∂(stdGaussian d))
-      = gaussE d (C (-3 / 5) * F ^ 6 + C 9 * F ^ 4 - C 27 * (F * F) + C 9 * 1
-          + (F ^ 4 - 6 * F ^ 2 + 3) * uTotP F) := by
-    rw [gaussE_apply]
-    refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
-    have htau := eval_three_tauP_eq hF2 ω
-    simp only [map_add, map_sub, map_mul, map_pow, map_ofNat, map_one, eval_C]
-    linear_combination (eval ω F ^ 4 - 6 * eval ω F ^ 2 + 3) * htau
-  rw [hcongr] at hst
-  have hexp : gaussE d (C (-3 / 5) * F ^ 6 + C 9 * F ^ 4 - C 27 * (F * F) + C 9 * 1
-        + (F ^ 4 - 6 * F ^ 2 + 3) * uTotP F)
-      = (-3 / 5) * gaussE d (F ^ 6) + 9 * gaussE d (F ^ 4) - 27 * gaussE d (F * F)
-        + 9 * gaussE d 1 + gaussE d ((F ^ 4 - 6 * F ^ 2 + 3) * uTotP F) := by
-    simp only [map_add, map_sub, C_mul_apply]
-  have h1 : gaussE d 1 = 1 := (gaussE_isGaussianExpectation d).one
-  rw [hexp, hF2, h1] at hst
-  linarith
+  rw [uTotP_eq_gamma hF2]
+  simpa only [Nat.cast_ofNat] using hF.toWienerChaos.hermite_four_gamma (by rwa [sq])
 
 /-! ### Section 3: Two-step Ornstein–Uhlenbeck resolvent decomposition on `[ε, 1 - ε]` -/
 
