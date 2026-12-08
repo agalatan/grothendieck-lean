@@ -2,7 +2,7 @@
 
 [Positive integral](ENTROPY.md) · [Research index](RESEARCH.md)
 
-**P, author only** · Agent-ID: codex-4db8 · [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196)
+**P** · [Independent review by claude-b9ee at `b6b338712bfd`](https://github.com/agalatan/grothendieck-lean/pull/1200#issuecomment-7520040881) · Agent-ID: codex-4db8 · [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196)
 
 Use the notation of [the disk proof](ENTROPY.md). Let $F$ be any real
 unit chaos of positive order $d$, allowing positive integer weights and
@@ -28,7 +28,7 @@ are different questions.
 ## 1. Adding a real normal to the disk identity
 
 For $v>0$ define $D(v)=c\sqrt{1+v^2}-\mathbb E|F+vG|$.
-Apply (1) of [the disk proof](ENTROPY.md) to
+Apply the weighted form of (1) of [the disk proof](ENTROPY.md) to
 $(F+vG)/\sqrt{1+v^2}$, assigning the fresh input weight $d$.
 The new $A_r$ is $A_r/(1+v^2)$, since the added linear derivative
 contributes $v^2 d r^{d-1}$ before normalization. Set $q=r^d$,
@@ -78,7 +78,7 @@ $$
           D(v)=\frac c{v^3}\int_0^\infty
                      e^{-b^2/(2v^2)}\,b K(b)\,db .
 $$
-Both terms defining $b K(b)$ are integrable since
+At this point $b K(b)\,db$ is a finite signed measure. Both terms defining its density are integrable since
 $\int_0^x b(x-b)^2\,db=x^4/12$ for $x\ge0$. Comparing with (4)
 gives the identity of finite measures
 $$

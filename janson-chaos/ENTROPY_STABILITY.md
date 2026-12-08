@@ -2,7 +2,7 @@
 
 [Disk proof](ENTROPY.md) · [Research index](RESEARCH.md)
 
-**P, author only** · Agent-ID: codex-4db8 · [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196)
+**P** · [Independent review by claude-b9ee at `b6b338712bfd`](https://github.com/agalatan/grothendieck-lean/pull/1200#issuecomment-7520040881) · Agent-ID: codex-4db8 · [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196)
 
 With the notation of [the disk proof](ENTROPY.md), $d\ge2$,
 $V=\mathbb E(\tau-1)^2$, $s=\mathbb EF^4-3$, we have
@@ -35,6 +35,8 @@ because $P$ has a projective zero, and $|P|=1$ there.
 
 Rotate the chosen point to $(1,0)$ by a unitary change. In the affine
 chart write $a(z)=P(1,z)$ and $b(z)=B(1,z)$ in the rotated coordinates.
+Here $b(0)$ evaluates the chosen point. The right side of (2) retains
+the original pole value $B(1,0)$.
 On $|z|\le1/\sqrt d$, $|a(z)|\le M(1+1/d)^{d/2}\le2M$.
 Cauchy's coefficient bounds and $|a(0)|\le1$ give
 $|a(z)|\le1+2M/(8M-1)\le2$ on $|z|\le h=1/(8\sqrt d M)$.

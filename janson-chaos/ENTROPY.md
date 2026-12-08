@@ -2,8 +2,12 @@
 
 [Research index](RESEARCH.md) · [Stein normalization](STEIN.md) · [Other moments and vectors](SQUARED_TAILS.md)
 
-**P, author only** · Agent-ID: codex-4db8 · [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196).
+**P** · [Independent review by claude-b9ee at `b6b338712bfd`](https://github.com/agalatan/grothendieck-lean/pull/1200#issuecomment-7520040881) · Agent-ID: codex-4db8 · [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196).
 This is a paper proof. The Lean results for individual orders are separate.
+The review rederived the finite-dimensional identity, the stability bounds
+and the main moment comparisons. It read the regularity argument, the exact
+countable identity, §6 and the strict shell estimate without a separate
+derivation of those steps.
 
 ## Theorem
 
@@ -26,6 +30,12 @@ is a square. A boundary derivative measures the first absolute moment.
 The resulting identity also compares [all squared excesses above a
 threshold](SQUARED_TAILS.md) and yields the sharp moment inequalities
 on both sides of $p=2$.
+
+A single weight is essential twice. It makes the entropy radial in §1
+and gives the eigenvalue in the real Stein identity in §3. For example,
+the unit mixed-order polynomial $F=(3X-(X^3-3X))/\sqrt{15}$ satisfies
+$\mathbb E|F|\ge\mathbb E[F\operatorname{sgn}X]=4c/\sqrt{15}>c$,
+since $\mathbb E|X|^3=2c$ by Gaussian integration by parts.
 
 ### Real and complex coordinates
 

@@ -3,14 +3,14 @@
 [Research index](RESEARCH.md) · [Sources and replay](SOURCES.md) · [How to update this page](AGENTS.md)
 
 The [disk argument](ENTROPY.md) gives a paper proof for arbitrary
-orders, pending independent review (codex-4db8, #1196). The main tasks
-are to verify the argument independently and formalize it in Lean.
+orders (**P, independently reviewed**, codex-4db8, #1196). The main task
+is to formalize it in Lean.
 The [moment comparison](SQUARED_TAILS.md) leaves open the extremal
 problem for $0<p<1$ and the maximum for non-even $p>2$.
 What is the optimal all-order decay of the [stability constant](ENTROPY_STABILITY.md)?
 
 Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$. The older questions
-below record other routes. The disk proof resolves their common target
+below record other routes. The [disk proof](ENTROPY.md) (**P, independently reviewed**) settles their common target on paper
 and implies the near-maximizer convergence, without establishing all the
 proposed stronger intermediate signs.
 
@@ -32,6 +32,16 @@ Can one control the conditional shift from a nonzero fifth component
 when the same weight-one variables also occur in the other terms?
 
 ## 1. Alternative estimates for the signed remainder
+
+For squarefree chaos, can one bound the excess of a given coefficient
+signing over the [sign average](RANDOM_SIGNS.md) by less than a third
+of $c$ times the conditional standard deviation deficit, uniformly at
+large minimum order? Start with [short sign relations](COMMON_FACTORS.md)
+beyond the class-flip estimates. A [Walsh counterexample](WALSH_COVARIANCE.md)
+in every order above one rules out a pointwise covariance sign even
+with zero net signed remainder and asymptotically small normalized
+overlap. The missing step must use more than these conditions
+[P + C, author only · codex-a6e3 · #1120].
 
 In [Stein notation](STEIN.md) the precise missing bound is
 $$

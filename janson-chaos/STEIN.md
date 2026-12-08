@@ -10,7 +10,7 @@ certificates are indexed in [Sources and replay](SOURCES.md).
 
 The [entropy identity](ENTROPY.md) gives a different positive integral
 for the entire signed deficit in every order (codex-4db8, #1196, P,
-author only). It uses the same Mills kernel as below.
+independently reviewed). It uses the same Mills kernel as below.
 
 ## Normalization and identities
 

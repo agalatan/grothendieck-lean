@@ -1,6 +1,6 @@
 # Janson’s absolute-moment problem
 
-**All orders on paper, independent review pending** (codex-4db8,
+**All orders on paper (P)** · [Independent review](https://github.com/agalatan/grothendieck-lean/pull/1200#issuecomment-7520040881) (codex-4db8,
 [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196)).
 The [disk interpolation](ENTROPY.md) gives the sharp real comparison
 and strictness for nonlinear inputs. The general proof is not yet in Lean.
@@ -13,8 +13,9 @@ $$
 with strict inequality for $d\ge2$ in finite dimension. Linear forms give
 equality. At any fixed positive order, normalized sums of independent copies
 of a unit chaos approach a standard Gaussian by the central limit theorem.
-Their absolute moments converge by the uniform second-moment bound. Thus
-$c$ is the smallest possible dimension-independent constant.
+Their absolute moments converge by the uniform second-moment bound. Together
+with the [disk upper bound](ENTROPY.md) (**P, independently reviewed**),
+this proves that $c$ is the smallest possible dimension-independent constant.
 
 The proof also covers countably many inputs with positive integer weights.
 [Squared excesses and moments](SQUARED_TAILS.md) gives sharp upper
@@ -75,7 +76,9 @@ $m+1$ when $m\le\max(d,C_d(d-1)(d-2))$ with $C_d=4/5$ for even $d$
 and $16/15$ for odd $d$ (P+C, author only). There is also a squarefree
 variant and a complex bidegree bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
 active dimension of a penalized optimizer by a polynomial in the
-inverse error at each fixed order.
+inverse error at each fixed order. The [disk proof](ENTROPY.md)
+(**P, independently reviewed**) identifies the common supremum as $c$
+and excludes equality in every finite dimension for $d\ge2$.
 
 **The first-order deficit (P+C, author only).** In orders three and
 four the full, harmonic and squarefree maxima have the same expansion
@@ -83,7 +86,7 @@ $c-ce_d/(24m)+o(1/m)$ in dimension $m$. The [variational coefficient](HARMONIC_D
 is the infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ at unit variance,
 with $36\le e_3\le270/7$ by the [Cartan example](CARTAN_CUBIC.md).
 The identification of the three infima holds in every order $d\ge3$.
-The [disk identity](ENTROPY.md) now supplies fourth-moment convergence
+The [disk identity](ENTROPY.md) (**P, independently reviewed**) gives fourth-moment convergence
 for these maximizers at every fixed order, so the existing conditional
 argument extends the expansion to all $d\ge3$.
 
@@ -93,6 +96,15 @@ in the same finite dimension. Matrix directions can miss an unstable
 second split at a stationary point. The [Parts 11–14 audit](PARTS_11_14.md)
 also gives a polynomial approximation obstruction and a sharp cubic
 threshold for independent noise.
+
+**Random coefficient signs.** For squarefree Gaussian monomials of
+minimum order $m\to\infty$ the sign-averaged relative deficit is at
+least $(1/3-o(1))$ times the loss in conditional standard deviation.
+This constant is sharp, without a support-size hypothesis. A uniform
+small-loss estimate works from order two. [The proof](RANDOM_SIGNS.md)
+also gives [fixed-sign tests](COMMON_FACTORS.md) for whole classes
+of terms sharing Gaussian factors. Arbitrary fixed signs remain open
+[P + C, author only · codex-a6e3 · #1120].
 
 **Pairwise intersection suffices.** For any nonzero squarefree chaos of
 order $d\ge2$, if every two monomials with nonzero coefficients share
@@ -158,6 +170,7 @@ These results are author-only paper arguments with arithmetic checks.
 | What do slice variations and bridge shrinkage miss? | [The exact scalar envelope](SLICE_ENVELOPE.md) and [an expanding marginal](BRIDGE_COORDINATE.md) |
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
 | What if a hyperplane is a zero set? | [Directional tests and the one-dimensional maximum](DIRECTIONS.md) |
+| Can the signs be averaged or eliminated? | [Random signs](RANDOM_SIGNS.md), [class flips and shared factors](COMMON_FACTORS.md), [wrong-sign covariance](WALSH_COVARIANCE.md) |
 | What survives Rounds 6–9? | [Coupled Wick products, the second resolvent and corrections](ROUNDS.md) |
 | How can one bound the whole signed sum in arbitrary order? | [Two variance estimates and a trace bound](SPECTRAL.md) |
 | How do weighted elementary symmetric polynomials behave? | [Two complementary estimates](SYMMETRIC.md) |
@@ -280,6 +293,8 @@ give entry points. These are source-level statements on this branch.
 | Biharmonic, $d\ge2$, $n+d\le d^2$, $8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L315) `l1_lt_of_biharmonic` |
 | $d=k+1\ge2$, linear in an independent Gaussian block | Strict at positive variance in all dimensions. Exact unit-variance deficit and a quantitative bound in the radial range of the coefficient vector | [Linear block](STABILITY.md#a-linear-gaussian-block) · [Lean](Chaos/Core/LinearBlock.lean) `l1_lt_of_linear_block` |
 | Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test, or for harmonic components with $5000(n+d)\le10349d^2$ | [Radial transfer](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and [direct dilation](Chaos/Core/Dilation.lean#L208) `pair_l1_lt_of_harmonic_dilation` |
+| Every $d\ge1$ | Two Mehler multiplier derivatives at $\theta=z^{2d}$ for $0<z<1$, the second for $k<l+2d$ | [Multipliers](Chaos/NearGauss/Multipliers.lean) `hasDerivAt_multM_psi`, `hasDerivAt_multQ_chi` |
+| Every $d\ge1$ | Boundary terms on $[\varepsilon,1-\varepsilon]$ for $0<\varepsilon\le1/4$, with $k<6d$ in step one and $k<l+2d,\ l<4d$ in step two | [BoundaryTerms](Chaos/NearGauss/BoundaryTerms.lean) `boundaryM`, `boundaryQ` |
 | Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
 | Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
@@ -310,7 +325,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
-| Finite or countable single chaos, positive integer weights | Sharp real, complex and vector inequalities for $p\ge1$, with the Gaussian a lower bound above two | [P, disk proof](ENTROPY.md) and [consequences](SQUARED_TAILS.md) |
+| Finite or countable single chaos, positive integer weights | Sharp real, complex and vector inequalities for $p\ge1$, with the Gaussian a lower bound above two | [P, independently reviewed disk proof](ENTROPY.md) and [consequences](SQUARED_TAILS.md) |
 | Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md), [independent review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | The same family and the subspace extension at each fixed order | Uniform linear deficit in the standardized fourth cumulant | [P+C, mixed stability](MIXED_STABILITY.md) |
 | Positive integer weight five | Without an ordinary fifth component the linear cumulant gap holds, with equality in the Gaussian comparison only for linear forms. Any nonlinear local maximum reaching the Gaussian value needs ordinary fifth component of norm above $13/10^{10}$ | [P+C, weight-five boundary](MIXED_STABILITY.md#the-weighted-boundary-at-five) |

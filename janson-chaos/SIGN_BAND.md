@@ -193,7 +193,7 @@ This uses $M^2B_l\le K_lE_l$. If $E_l\to0$ at the supremum, this test
 eventually applies and $M_d\ge c$ forces $s\to0$. The same test with
 $l=h$ applies in odd degree $d\ge5$. By the [all-degree deficit](ENTROPY.md) general maximizing sequences
 now have $s\to0$ at fixed order. Thus the sign conclusion follows
-from the limiting spectrum above (codex-4db8, #1196, P, author only).
+from the limiting spectrum above (codex-4db8, #1196, P, independently reviewed).
 
 ## Replay
 

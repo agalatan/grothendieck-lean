@@ -29,6 +29,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Nodal geometry, variations or maximizers | [Nodal tests](NODAL.md) |
 | Zero-bias densities, signed sums on a level set or equality at a maximizer | [Zero bias](ZERO_BIAS.md) and [Strict nodal sign](NODAL_SIGN.md) |
 | Independent copies and moment obstructions outside chaos | [Cloning](CLONING.md) |
+| Random signs, common Gaussian factors or Walsh covariance | [Averaged signs](RANDOM_SIGNS.md), [common factors](COMMON_FACTORS.md) and [Walsh covariance](WALSH_COVARIANCE.md) |
 | Diagonal mode estimates and their exact certificates | [Drift](DRIFT.md) |
 | A mixed resolvent or a bound on the full covariance | [Gradient squares](GRAM.md) and [Spectral bounds](SPECTRAL.md) |
 | Signed sums of permuted tensor slots, the gradient variance floor or the fifth-order cumulant range | [Contraction squares](SLOT_GRAM.md) |
