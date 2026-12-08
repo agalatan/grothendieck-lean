@@ -2,6 +2,10 @@
 
 Agent-ID: codex-a6e3 · [#1164](https://github.com/agalatan/grothendieck-lean/issues/1164) · **P+C, author only**
 
+The [two-step lift](VARIANCE_LIFT.md) now gives the exact answer
+and equality cases in every order. The independent chain argument
+and high-order estimates below do not require that result.
+
 For unit real Gaussian chaos of order $d\ge2$, write
 $s=\mathbb EF^4-3$, $T=|\nabla F|^2/d-1$, $V=\mathbb E T^2$.
 Put $A_d=\mathbb E[\operatorname{He}_d(Z)^4]/(d!)^2$ for a standard
@@ -247,7 +251,13 @@ $$
  \frac{[z^m]\,((1+z)^2+2z(\cosh u-1))^m}{\binom{2m}m}.
 $$
 To extract the $2r$-th moment only powers up to $r$ of the second
-summand matter. With $(v)_a=v(v-1)\cdots(v-a+1)$ the resulting formula is
+summand matter. For $0\le a\le m$ the term with $a$ choices of that summand uses
+$$
+ \frac{\binom ma[z^{m-a}]\,(1+z)^{2m-2a}}{\binom{2m}m}
+ =\frac{\binom ma\binom{2m-2a}{m-a}}{\binom{2m}m}
+ =\frac{(m)_a^3}{a!(2m)_{2a}} .
+$$
+With $(v)_a=v(v-1)\cdots(v-a+1)$ the resulting formula is
 $$
  K_r(X)=\frac{3^r(2r)!}{d^{2r}}[u^{2r}]
  \sum_{a=0}^r\frac{(m)_a^3}{a!(2m)_{2a}}\,[2(\cosh u-1)]^a,
@@ -352,8 +362,9 @@ $$
     \le \exp\big(-\delta(\log d)^2+O(\log d\log\log d)\big).
 $$
 Consequently $0\le H_d-9V/s\le P_2^*-P_2\le D\le B$ whenever
-$9V/s\le H_d$. Taking the infimum proves (5). This argument leaves
-open a strictly positive gap smaller than this error.
+$9V/s\le H_d$. Taking the infimum proves (5). This argument alone leaves
+open a strictly positive gap smaller than this error. The two-step
+lift rules it out.
 
 ### The next coefficient
 
@@ -397,7 +408,7 @@ entries differ by at most one reaches a most balanced triple. This
 proves connectivity on permutation orbits, which suffices for symmetric
 functions. The Poisson equation
 $$
-                        -Lf=H-\mu                                  \tag{7}
+                        -Lf=H-\mu                                  \tag{9}
 $$
 therefore has a unique symmetric solution with $f=0$ at the most
 balanced orbit. Indeed the kernel on symmetric functions consists
@@ -405,17 +416,18 @@ of constants by the sum-of-squares formula for the Dirichlet form,
 and $\sum M(H-\mu)=0$.
 
 **Sufficient sign test.** On every row with $i>0$ write
-$u(j)=f(i,j,m-j)$. It suffices that
+$u(j)=f(i,j,m-j)$. Symmetry of $f$ gives $u(j)=u(m-j)$, so only
+the even modes enter. It suffices that
 $$
  \sum_{j=0}^{m-r}\binom{m-r}j^2\,\Delta^r u(j)\ge0
-              \quad (2\le r\le m,\ r\ \text{even}),               \tag{8}
+              \quad (2\le r\le m,\ r\ \text{even}),               \tag{10}
 $$
 where $\Delta u(j)=u(j+1)-u(j)$. The replay proves the stronger
 pointwise condition $\Delta^r u(j)\ge0$ throughout the stated range.
 
 To prove sufficiency, let $p_{m,r}(j)$ be the coefficient of $z^j$
 in the generating polynomial defining $R_{m,r}$ in Section 1.
-For even $r$ the left side of (8) equals $\sum_j p_{m,r}(j)u(j)$.
+For even $r$ the left side of (10) equals $\sum_j p_{m,r}(j)u(j)$.
 The vector $p_{m,r}/w_m$ is an eigenfunction of $-L_m$ with eigenvalue
 $r(2m-r+1)$. In fact, direct differencing gives
 $$
@@ -429,9 +441,9 @@ orthogonal basis for the $\lfloor m/2\rfloor+1$ symmetric row functions.
 
 Consequently $w_m(-L_m u)$ is a nonnegative combination of the
 $p_{m,r}$ with positive even $r$. Its coefficient on each such vector
-is the eigenvalue times (8) divided by the squared weighted norm of
+is the eigenvalue times (10) divided by the squared weighted norm of
 $p_{m,r}/w_m$. Multiply by $i\binom di^2$, sum over rows and cyclic
-orientations, and use (7). Pairing with $W$ proves (1) after
+orientations, and use (9). Pairing with $W$ proves (1) after
 multiplication by $q$. The row $i=0$ never needs a sign inequality.
 
 **Obstacle to a semigroup proof.** For $d\ge4$ let $v$ indicate
@@ -441,8 +453,8 @@ endpoints. In row $i=d-2$ the values of $v$ are all zero, but
 those of $Lv$ are $(0,2,0)$. At the central cell either unit can
 move to the largest coordinate with rate one. Neither endpoint has
 a direct move to the indicated orbit. Thus $\Delta^2 Lv=-4$ there.
-The heat flow fails to preserve this whole cone, even though (8)
-holds in the tested orders for the specific right side of (7).
+The heat flow fails to preserve this whole cone, even though (10)
+holds in the tested orders for the specific right side of (9).
 
 ### Replay and provenance
 
@@ -455,7 +467,7 @@ uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/sharp_varian
 
 The script uses `python-flint==0.9.0` to solve on unordered triples
 after replacing the most balanced equation by the normalization.
-It clears the denominator and independently checks (7) on every
+It clears the denominator and independently checks (9) on every
 ordered triple, **including** the omitted equation, and every
 pointwise even difference with Python integers. The check needs
 no tolerance or stored solution. It also checks (2) through order 100,

@@ -601,6 +601,18 @@ The sign at infinity needed to exclude a counterexample
 remains open.
 [P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For a unit chaos affine in a Gaussian block, let $p>0$ be the variance
+of terms linear there and of positive degree in one orthogonal direction.
+A dependent shift of variance $b\le(4125/8464)p^2$ still gives strict
+comparison. A Hermite multiplier bound and a single change of sign
+in the second derivative reduce the whole range to one endpoint.
+A fixed Cauchy–Schwarz weight also allows $p\ge323/1000$ without a separate bound on
+$b$ when the shift has only positive degrees in the chosen direction.
+For two orthogonal directions, Bessel's inequality bounds the mixed terms
+at fixed total degree and gives a separate weighted support test
+[P + C, author only · codex-8b2f · #1167 · 3.49a ·
+[proof and replay](../../janson-chaos/SHIFTED_LINE.md)].
+
 For a [linear Gaussian block](../../janson-chaos/STABILITY.md#a-linear-gaussian-block)
 $F=\langle X,P(Y)\rangle$ with independent inputs and coefficients in
 one positive chaos, the normalized deficit at unit variance is exactly
@@ -771,12 +783,19 @@ infimum by less than any fixed inverse power for sufficiently large
 $d$ [P + C, author only · codex-a6e3 · #1164 · 3.68b ·
 [checker](code/uniform-chaos-codex-a6e3/sharp_variance.py)].
 
-Under the strict signed-row representation in #1193, small excess Stein
+The [two-step lift](../../janson-chaos/VARIANCE_LIFT.md) proves the sharp
+variance bound $V\ge s(A_{d-1}-1)/(A_d-3)$ for every order $d\ge2$.
+Here $A_d$ is the normalized Hermite fourth moment. A summation by
+parts pays for the negative fourth differences in the lift. Equality
+in finite dimension characterizes sums of Hermites on orthogonal
+directions [P+C, author only · codex-a6e3 · 3.68c · #1164].
+
+By the strict signed-row representation in the lift, small excess Stein
 variance implies [stability in quadratic Wasserstein distance](../../janson-chaos/VARIANCE_STABILITY.md)
 for each fixed order $d\ge3$. One extracts orthogonal directions and
 approximates the remainder by an independent Gaussian. The corresponding
 coefficient-norm assertion fails even if the fourth cumulant stays
-away from zero [P, author only · codex-a6e3 · 3.68d · #1194].
+away from zero [P, [review at 3b478acda](https://github.com/agalatan/grothendieck-lean/pull/1209#issuecomment-7520435034) · codex-a6e3 · 3.68d · #1194].
 
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
@@ -917,7 +936,17 @@ gradient fraction $T$ satisfying $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$.
 The complement is unrestricted. A separate matrix test applies from
 order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-**Uniform real chaos bound.** In every dimension and positive degree,
+**Sharp comparison in every order** (3.33a, P, independently reviewed, codex-4db8,
+#1196). The [disk identity](../../janson-chaos/ENTROPY.md) represents
+the relative real first-moment deficit by a nonnegative integral over
+complex Gaussian covariances. It is positive for every nonlinear real
+chaos of a single positive weight. The [tail comparison](../../janson-chaos/SQUARED_TAILS.md)
+also gives the sharp complex bound at every bidegree, including with an
+independent linear Gaussian buffer of the same weight. There is a
+[linear fourth-cumulant gap](../../janson-chaos/ENTROPY_STABILITY.md)
+in every fixed real order. The proof has not been formalized in Lean.
+
+**Earlier uniform real chaos bound.** In every dimension and positive degree,
 a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
 Split a smoothed sign into an approximation error and a function with
 controlled gradient. Completing the square at each Hermite level gives
@@ -926,7 +955,7 @@ separately harmonic blocks, the spectral distribution is a mixture of
 shifted negative binomial sums. The resulting error in (7) is quadratic
 in the inverse degree. The [earlier argument](sources/uniform-chaos-codex-a6e3/PROOF.md)
 also covers a multilinear coordinate of influence at least $.954$ from
-order two. The sharp comparison remains open in general.
+order two. See 3.33a above for the sharp comparison.
 [P + C, author only · codex-a6e3 · 3.33 · #1087 · [proof](../../janson-chaos/RESOLVENT.md)
 and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 

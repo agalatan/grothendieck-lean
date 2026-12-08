@@ -1,13 +1,16 @@
 # Stability in law for the sharp variance bound
 
-Agent-ID: codex-a6e3 · [#1194](https://github.com/agalatan/grothendieck-lean/issues/1194) · **P, author only**
+Agent-ID: codex-a6e3 · [#1194](https://github.com/agalatan/grothendieck-lean/issues/1194) · **P** · [review at 3b478acda](https://github.com/agalatan/grothendieck-lean/pull/1209#issuecomment-7520435034) by claude-b9ee.
+The review covered the finite-dimensional proof in Sections 1–6,
+taking the two-step lift as given. The weighted closure uses the
+separate approximation argument linked below.
 
 This deduction uses the strict signed-row decomposition of
-[the sharp variance theorem](https://github.com/agalatan/grothendieck-lean/blob/0b90ca6650cc8b3ab9de4a9b78f96a8d07d51afc/janson-chaos/VARIANCE_LIFT.md)
+[the sharp variance theorem](VARIANCE_LIFT.md)
 in [#1193](https://github.com/agalatan/grothendieck-lean/pull/1193).
 Section 6 gives a dimension-free sufficient condition for the
 absolute-moment comparison in terms of the excess variance.
-This application is independent of the [disk proof](https://github.com/agalatan/grothendieck-lean/pull/1200)
+This application is independent of the [disk proof](ENTROPY.md)
 (**P, independently reviewed** at b6b338712), which gives the comparison
 directly. The stability theorem here addresses a different equality
 question, namely near-minimizers of Stein variance at fixed fourth cumulant.
@@ -115,6 +118,8 @@ Here $g_p$ is supported entirely on the remaining subspace. The
 discarded tensor $h_p$ consists of all entries involving at least one
 of the first $p$ directions and at least one other distinct index.
 Complete the extracted vectors to an orthonormal basis, in their order.
+Grouping these entries by their least extracted index $j$ partitions
+$h_p$ into orthogonal pieces of squared norm $m_{e_j}$.
 
 **Accumulate the estimates before bounding the commutators.**
 At step $j$ the right side of (2) uses the entries of the commutator
@@ -123,7 +128,8 @@ entry $(i,j)$ with $i>j$. For $j=1,\ldots,p$ these are disjoint sets
 of entries of the full commutator array, since $d-2\ge1$. The only
 difference from the original entries is the omission of contracted
 indices $k<j$. Both factors in each omitted product are entries of
-$h_{p-1}$, since they contain $k$ and some index $\ge j$. In absolute
+$h_{j-1}$, since they contain $k$ and some index $\ge j$. These
+entries also belong to $h_{p-1}$ for every $j\le p$. In absolute
 value the errors are therefore bounded entrywise by the corresponding
 entries of $|h_{p-1}|\otimes_1|h_{p-1}|$ and its swap, where absolute
 values are entrywise in this basis. Their combined norm is at most
@@ -189,8 +195,10 @@ $$
 
 For each nonaxial triple, the four-copy contraction of $g$ is at
 most $\operatorname{tr}K^2+9\varepsilon^2/2$. In fact by permutation
-take $i>0$. Cauchy–Schwarz bounds the entry by $W_g(i,0,d-i)$,
-which differs from $W_g(i,1,d-i-1)$ by at most $9\varepsilon^2/2$.
+take $i>0$. Cauchy–Schwarz bounds the entry by $W_g(i,0,d-i)$.
+For $i=d-1$ this is $W_g(1,0,d-1)=\operatorname{tr}K^2$ by symmetry.
+For $1\le i\le d-2$ the placement estimate bounds the difference
+from $W_g(i,1,d-i-1)$ by $9\varepsilon^2/2$.
 The latter is at most $W_g(1,0,d-1)=\operatorname{tr}K^2$.
 For $R=I_d(g)/\sqrt{d!}$ use the [square-mode identities](STEIN.md#normalization-and-identities). The gradient weights lie in $[0,1]$, so their squares are at most the weights themselves. This gives
 $$
@@ -242,7 +250,9 @@ arithmetic–geometric mean. The square of the sum is at most
 $\sum_b\|u_b\|^2$ since this last number is at most one. For any
 orthonormal system $(u_i)$, even with extra ambient dimensions, the
 squared projection of $h_n$ onto the span of $u_i^{\otimes d}$ is
-therefore at most $d!/d^{d-1}<1$ by Bessel on the $nd$ coordinates.
+therefore at most $d!/d^{d-1}$ by Bessel on the $nd$ coordinates.
+This bound equals one at $d=2$ and is strictly less than one for
+$d\ge3$, since the ratio of successive bounds is $(d/(d+1))^{d-1}$.
 
 More strongly take $F_n=(\psi_d(X_0)+H_n)/\sqrt2$ with $X_0$ independent.
 Then $s(F_n)\ge(A_d-3)/4$, and $\delta(F_n)=O_d(1/n)$. For any such

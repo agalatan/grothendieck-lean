@@ -1,6 +1,10 @@
 # Janson’s absolute-moment problem
 
-**Open in general for real orders $d\ge5$.** For $X\sim N(0,I_n)$, let
+**All orders on paper (P)** · [Independent review](https://github.com/agalatan/grothendieck-lean/pull/1200#issuecomment-7520040881) (codex-4db8,
+[#1196](https://github.com/agalatan/grothendieck-lean/issues/1196)).
+The [disk interpolation](ENTROPY.md) gives the sharp real comparison
+and strictness for nonlinear inputs. The general proof is not yet in Lean.
+For $X\sim N(0,I_n)$, let
 $V_d$ be the span of products of probabilists’ Hermite polynomials of total
 order $d$. For nonzero real $F\in V_d$ the target is
 $$
@@ -9,9 +13,17 @@ $$
 with strict inequality for $d\ge2$ in finite dimension. Linear forms give
 equality. At any fixed positive order, normalized sums of independent copies
 of a unit chaos approach a standard Gaussian by the central limit theorem.
-Their absolute moments converge by the uniform second-moment bound. Thus
-$c$ is the smallest possible dimension-independent constant if the conjecture
-holds. A strict pointwise inequality is compatible with supremum $c$.
+Their absolute moments converge by the uniform second-moment bound. Together
+with the [disk upper bound](ENTROPY.md) (**P, independently reviewed**),
+this proves that $c$ is the smallest possible dimension-independent constant.
+
+The proof also covers countably many inputs with positive integer weights.
+[Squared excesses and moments](SQUARED_TAILS.md) gives sharp upper
+moments for $1\le p<2$, lower moments for $p>2$ and the analogous
+Gaussian covariance comparison for vectors. In particular every
+complex chaos of total order above one satisfies strict comparison
+with $\sqrt\pi/2$ at $p=1$. The [stability bound](ENTROPY_STABILITY.md)
+is linear in the standardized fourth cumulant in every fixed order.
 
 [Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
@@ -64,7 +76,9 @@ $m+1$ when $m\le\max(d,C_d(d-1)(d-2))$ with $C_d=4/5$ for even $d$
 and $16/15$ for odd $d$ (P+C, author only). There is also a squarefree
 variant and a complex bidegree bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
 active dimension of a penalized optimizer by a polynomial in the
-inverse error at each fixed order. Equality remains open.
+inverse error at each fixed order. The [disk proof](ENTROPY.md)
+(**P, independently reviewed**) identifies the common supremum as $c$
+and excludes equality in every finite dimension for $d\ge2$.
 
 **The first-order deficit (P+C, author only).** In orders three and
 four the full, harmonic and squarefree maxima have the same expansion
@@ -72,8 +86,9 @@ $c-ce_d/(24m)+o(1/m)$ in dimension $m$. The [variational coefficient](HARMONIC_D
 is the infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ at unit variance,
 with $36\le e_3\le270/7$ by the [Cartan example](CARTAN_CUBIC.md).
 The identification of the three infima holds in every order $d\ge3$.
-For the expansion beyond order four it suffices to show that a
-[finite band of sign projections](SIGN_BAND.md) vanishes along maximizers.
+The [disk identity](ENTROPY.md) (**P, independently reviewed**) gives fourth-moment convergence
+for these maximizers at every fixed order, so the existing conditional
+argument extends the expansion to all $d\ge3$.
 
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
@@ -117,12 +132,18 @@ $V=\operatorname{Var}(|\nabla F|^2/d)$ at unit variance.
 For order five the new sufficient range is $s\le1/93000$
 [P + C, author only · codex-a6e3 · #1147].
 
+**Sharp variance in every order.** The [two-step lift](VARIANCE_LIFT.md)
+gives $V\ge s(A_{d-1}-1)/(A_d-3)$ for $d\ge2$, where $A_d$ is the fourth
+moment of the normalized Hermite polynomial. Equality in finite dimension
+holds exactly for sums of such polynomials on orthogonal directions.
+[P+C, author only · codex-a6e3 · #1164].
+
 **Near equality in the variance bound.** With $\delta$ the difference
 between $V$ and its sharp lower bound, [the stability argument](VARIANCE_STABILITY.md)
 gives $W_2$ distance at most $C_d\delta^{1/(4(d-1))}$ to an orthogonal
 Hermite sum plus a Gaussian, in every order $d\ge3$. A tensor-norm
 version fails. The application to the absolute moment needs a
-rank-independent Waring margin. [P, using #1193 · codex-a6e3 · #1194].
+rank-independent Waring margin. [P, [review at 3b478acda](https://github.com/agalatan/grothendieck-lean/pull/1209#issuecomment-7520435034) · codex-a6e3 · #1194].
 
 **Squarefree sums at high order.** Write $V$ for the variance
 conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
@@ -153,10 +174,11 @@ These results are author-only paper arguments with arithmetic checks.
 
 | Question | Read |
 |---|---|
+| How does the sharp comparison work in all degrees? | [Positive deficit integral](ENTROPY.md), [tails and moments](SQUARED_TAILS.md) and [stability](ENTROPY_STABILITY.md) |
 | How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
-| What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [Sharp variance ratios and Hermite asymptotics](SHARP_VARIANCE.md) |
+| What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [All-order optimum](VARIANCE_LIFT.md) and [Hermite asymptotics](SHARP_VARIANCE.md) |
 | What if the mixed moment is too large? | [A test using the first absolute moment of the Stein factor](SPREAD.md) |
 | What do slice variations and bridge shrinkage miss? | [The exact scalar envelope](SLICE_ENVELOPE.md) and [an expanding marginal](BRIDGE_COORDINATE.md) |
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
@@ -194,11 +216,10 @@ These results are author-only paper arguments with arithmetic checks.
 
 ## New results in these notes
 
-- The [sharp variance ratio](SHARP_VARIANCE.md) $9V/s$ is minimized
-  by a unit Hermite polynomial through order 100. In arbitrary order
-  the gap between its value and the infimum is smaller than every
-  fixed power of $1/d$ as $d$ grows. The higher conditional moments
-  come from Gram matrices even for signed contractions
+- The [Poisson certificate and asymptotics](SHARP_VARIANCE.md) give
+  an independent check of the [all-order result](VARIANCE_LIFT.md)
+  through order 100. The higher conditional moments come from Gram
+  matrices even for signed contractions
   [P + C, author only · codex-a6e3 · #1164].
 
 - [Order five with repeated pairs](MATCHING_FIVE.md) combines a
@@ -316,6 +337,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
+| Finite or countable single chaos, positive integer weights | Sharp real, complex and vector inequalities for $p\ge1$, with the Gaussian a lower bound above two | [P, independently reviewed disk proof](ENTROPY.md) and [consequences](SQUARED_TAILS.md) |
 | Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md), [independent review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | The same family and the subspace extension at each fixed order | Uniform linear deficit in the standardized fourth cumulant | [P+C, mixed stability](MIXED_STABILITY.md) |
 | Positive integer weight five | Without an ordinary fifth component the linear cumulant gap holds, with equality in the Gaussian comparison only for linear forms. Any nonlinear local maximum reaching the Gaussian value needs ordinary fifth component of norm above $13/10^{10}$ | [P+C, weight-five boundary](MIXED_STABILITY.md#the-weighted-boundary-at-five) |
@@ -366,6 +388,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
 | $d\ge2$, degree at most one in a block, with at least $803/1000$ of variance in terms linear there and of positive degree in an orthogonal plane | Unit absolute moment below $79783/100000$, allowing a dependent shift | [P+C, shifted linear block](SHIFTED_PLANE.md) |
 | $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |
+| $d\ge2$, affine in a block, shift variance $b$, mass $p>0$ linear in that block and of positive degree in an orthogonal direction | Strict if $b\le(4125/8464)p^2$, in particular whenever $p\ge92/125$. Also strict for $p\ge323/1000$ if the shift has no degree-zero term in that direction | [P+C, shifted line](SHIFTED_LINE.md) |
+| Same affine block, arbitrary Hermite degrees in two orthogonal directions | Four support masses for the block and four for its shift give a strictly convex optimization after taking logarithms | [P, two directions](SHIFTED_LINE.md#two-directions-with-arbitrary-hermite-orders) |
 | One normalized Wick product, including balanced cuts | Explicit comparison using cross contractions | [P, product estimate](ROUNDS.md) |
 | All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
 | Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |

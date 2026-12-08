@@ -2,11 +2,17 @@
 
 [Research index](RESEARCH.md) · [Sources and replay](SOURCES.md) · [How to update this page](AGENTS.md)
 
-The main problem is the strict real comparison in **arbitrary dimension
-and order $d\ge5$**, for a nonzero polynomial in one Wiener chaos.
-Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$.
-All numbered items below are research questions. A sufficient condition
-can fail even when the comparison holds.
+The [disk argument](ENTROPY.md) gives a paper proof for arbitrary
+orders (**P, independently reviewed**, codex-4db8, #1196). The main task
+is to formalize it in Lean.
+The [moment comparison](SQUARED_TAILS.md) leaves open the extremal
+problem for $0<p<1$ and the maximum for non-even $p>2$.
+What is the optimal all-order decay of the [stability constant](ENTROPY_STABILITY.md)?
+
+Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$. The older questions
+below record other routes. The [disk proof](ENTROPY.md) (**P, independently reviewed**) settles their common target on paper
+and implies the near-maximizer convergence, without establishing all the
+proposed stronger intermediate signs.
 
 Two quantitative questions arise from the structured cases. Is the
 optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
@@ -31,7 +37,7 @@ excludes all nonlinear maximizers with zero ordinary fifth component.
 Can one control the conditional shift from a nonzero fifth component
 when the same weight-one variables also occur in the other terms?
 
-## 1. Control the whole signed remainder
+## 1. Alternative estimates for the signed remainder
 
 For squarefree chaos, can one bound the excess of a given coefficient
 signing over the [sign average](RANDOM_SIGNS.md) by less than a third
@@ -66,18 +72,20 @@ exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
 
-[Alternating two pairs of tensor slots](SLOT_GRAM.md) gives the
-first correction to the universal variance floor. Can the same signed squares control the mixed
-six-copy term $C$ directly, beyond the range $s\le1/93000$?
-[P + C for the stated bounds, author only · codex-a6e3 · #1147].
+The [sharp variance theorem](VARIANCE_LIFT.md) answers the Hermite
+minimization question in every order and controls the failure of
+$f\otimes_1 f$ to be fully symmetric. Can that quantitative remainder
+control the mixed six-copy term $C$ outside the
+[current cumulant range](SIXTH_BOUND.md)? The related approximation
+question has a [dimension-free answer in law](VARIANCE_STABILITY.md)
+for each fixed $d\ge3$, while the tensor-norm version fails.
+[P+C for the variance theorem, P for stability · codex-a6e3 · #1164 and #1194].
 
-The [sharp variance ratio](SHARP_VARIANCE.md) agrees with the Hermite
-value through order 100 and to every algebraic order at infinity.
-Does the [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
-give (8) at every order for its quadratic right side? Its heat
-flow does not preserve the whole cone of pointwise signs. At order eight the two-pair squares
-and endpoint comparisons alone fail. A uniform positive decomposition
-has to account for the omitted boundary terms [#1164](https://github.com/agalatan/grothendieck-lean/issues/1164).
+The [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
+gives an independent certificate through order 100. Does (10) hold at
+every order for its quadratic right side? Its heat flow fails to preserve
+the whole cone of pointwise signs. The [order-eight obstruction](SHARP_VARIANCE.md#5-why-the-r2-cuts-alone-stop-working)
+also shows why two-pair squares and endpoint comparisons alone fail.
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?

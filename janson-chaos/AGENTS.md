@@ -33,7 +33,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Diagonal mode estimates and their exact certificates | [Drift](DRIFT.md) |
 | A mixed resolvent or a bound on the full covariance | [Gradient squares](GRAM.md) and [Spectral bounds](SPECTRAL.md) |
 | Signed sums of permuted tensor slots, the gradient variance floor or the fifth-order cumulant range | [Contraction squares](SLOT_GRAM.md) |
-| Sharp ratio of gradient variance to fourth cumulant, signed row certificates or reference moments | [Sharp variance](SHARP_VARIANCE.md) |
+| Sharp ratio of gradient variance to fourth cumulant, signed row certificates or reference moments | [Sharp variance](SHARP_VARIANCE.md) and [all-order lift](VARIANCE_LIFT.md) |
 | Zero-bias crossings or Laplace comparisons with the Gaussian | [Crossing](CROSSING.md) |
 | Joint convergence of derivatives or stability at the supremum | [Joint limits](LIMITS.md) |
 | Ratios of perturbations, correlated copies or the logarithmic moment | [Mellin tests](MELLIN.md) |
