@@ -631,6 +631,14 @@ and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for
 give explicit ranges with no restriction on the ambient dimension.
 [P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+[Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
+all within-input Wick contractions after a change of measure. A capped
+exponential weight gives strict comparison at unit variance from order
+forty when a subspace of rank at most $n=\lfloor1.8d^2\rfloor$ has
+gradient fraction $T$ satisfying $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$.
+The complement is unrestricted. A separate matrix test applies from
+order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

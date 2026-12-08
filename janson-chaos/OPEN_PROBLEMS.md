@@ -180,6 +180,9 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   The [shifted weight](SHIFT.md) and [mixture](MIXTURE.md) need only
   concentration on a subspace. Can several partly overlapping subspaces
   give a joint bound when none individually carries enough energy?
+  For orthogonal blocks the [joint trace estimate](TRACE_TILT.md#several-blocks-without-a-count-of-the-radial-splits)
+  bounds all radial splits together. Can small eigenspaces be grouped
+  without losing too much gradient energy or creating large partial traces?
   For $d,n/d^2\to\infty$ the bound from the damped weight tends
   to $C=5407/6561$ in squared norm, which exceeds the target.
 - [Cubic variations](TILT.md) constrain weighted limits. Can the identities

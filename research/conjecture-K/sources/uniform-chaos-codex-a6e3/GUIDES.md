@@ -44,6 +44,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.77 | [Mixed stability](../../../../janson-chaos/MIXED_STABILITY.md) gives a universal fourth-cumulant gap, sharp limiting slope and a conditional transfer. | P+C |
 | 3.78 | [Large coordinate marginals](../../../../janson-chaos/BALANCED.md#large-coordinate-marginals) gives ordinary and tilted thresholds, including an improvement at matching number two. | P+C |
 | 3.79 | [Perturbations of Waring sums](../../../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations) allow mixed Wick terms in the diffuse and dominant regimes. | P+C |
+| 3.80 | [Trace estimates](../../../../janson-chaos/TRACE_TILT.md) give the anisotropic spectrum, two matrix criteria and a capped first-trace bound. [trace_tilt.py](../../code/uniform-chaos-codex-a6e3/trace_tilt.py) checks the scalar estimates by rational arithmetic. | P+C |
 
 Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
 generated sources from `janson-chaos/`. The two earlier Arb checkers
@@ -55,7 +56,7 @@ From the repository root run
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching
+for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching trace_tilt
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
