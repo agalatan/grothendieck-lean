@@ -207,10 +207,10 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
 Run `latexmk -pdf main.tex` here. The bibliography is in the source.
 Run `python3 make_arxiv.py` from a checkout with the cited Git history to
 create `arxiv.zip`. It includes `main.tex` and the Lean package from
-[the verified revision](https://github.com/agalatan/grothendieck-lean/tree/a28cfe25dcec1c3691c9a8b66160f7c0877a9d6e/janson-chaos)
+[the verified revision](https://github.com/agalatan/grothendieck-lean/tree/2565dabed2e0a133f57be85fab8699b78fd29b96/janson-chaos)
 under `anc/`. Run the verification commands below inside the extracted
-`anc/` directory, omitting `cd janson-chaos`. Building the archived package fetches
-Mathlib, `gaussian-field` and `gaussian-hilbert` at the pinned revisions.
+`anc/` directory, omitting `cd janson-chaos`. The archived package depends on
+Mathlib only.
 
 ## Verification
 
