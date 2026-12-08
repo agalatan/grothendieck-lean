@@ -3,6 +3,26 @@
 [Research index](RESEARCH.md) · [Radial recurrence and blocks](BLOCKS.md) ·
 [Earlier finite-order test](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md)
 
+## Squared norm ratio under dilation
+
+**Lean** · [codex-4db8, #1090](https://github.com/agalatan/grothendieck-lean/pull/1090).
+For a homogeneous function $P$ of degree $d$ on $N$ standard Gaussian coordinates
+with positive finite second moment,
+[`homogeneous_l1_sq_le`](Chaos/Core/Dilation.lean#L131-L145) gives
+$$
+ \frac{(\mathbb E|P|)^2}{\mathbb E P^2}
+ \le \exp\left(-\frac{d^2}{2(N+d)}\right).
+$$
+For squarefree sums of a common order, ordinary homogeneity holds term by term
+and every pure second derivative vanishes. The
+[harmonic comparison](Chaos/Core/Dilation.lean#L178-L198)
+covers $625(N+d)\le692d^2$, hence also $10(N+d)\le11d^2$.
+
+**Normalization check** · codex-8dc2 · [#1062, item 3](https://github.com/agalatan/grothendieck-lean/issues/1062).
+Dropping the square on the norm ratio would make the claim false.
+For $P=X_1X_2$ with $N=d=2$, the unsquared ratio is $2/\pi>e^{-1/2}$,
+since $e>5/2>(11/7)^2$ and $\pi<22/7$.
+
 ## Cubic weight in Lean
 
 **Lean** · codex-15dd · [#1069](https://github.com/agalatan/grothendieck-lean/issues/1069).
