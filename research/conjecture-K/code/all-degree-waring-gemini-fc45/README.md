@@ -2,9 +2,9 @@
 
 The scripts below check individual steps in three notes.
 
-* [`janson-chaos/WARING_ALL_DEGREES.md`](../../../../janson-chaos/WARING_ALL_DEGREES.md), [`WARING_ODD.md`](../../../../janson-chaos/WARING_ODD.md), [`WARING_EVEN.md`](../../../../janson-chaos/WARING_EVEN.md), and [`WARING.md`](../../../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) — all-degree orthogonal Waring chaos, uniform derivations from odd $d \ge 101$ and even $d \ge 216$, and quantitative $S_4/1000$ deficit & correlated-direction criteria (**P + C, author only**, pending independent review);
-* [`janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md`](../../../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md) — 1-transversal multilinear hypergraphs (`P`), Rademacher–ChiSquare $N + d \le d^2 / (2\ln(\pi/2))$ tilt (`P`), directional-chord equal-weight elementary symmetric chaos (`P`, $d \ge 4$; Waterfilling cross-check `P+C`), exact-rational planar $V_d(\mathbb{R}^2)$ Euler–Parseval proof (`P`, $d \ge 3$), polynomial-root Bhattacharyya radial weights (`P+C`), universal derivative-free OU semigroup kernel $K_\lambda(r)$ (`P`), singularity-free slice kernel $W(A_j^2, B_j^2)$ (`P`), bidegree jet ladder $F_{[k]}(X, Y)$ (`P`), and Crofton–OU nodal perimeter lower bound (`P`);
-* [`janson-chaos/BARRIERS.md`](../../../../janson-chaos/BARRIERS.md) — interval-certified and exact-rational witnesses for counterexamples and no-go barriers.
+* [`janson-chaos/WARING_ALL_DEGREES.md`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_ALL_DEGREES.md), [`WARING_ODD.md`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_ODD.md), [`WARING_EVEN.md`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_EVEN.md), and [`WARING.md`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) — all-degree orthogonal Waring chaos, uniform derivations from odd $d \ge 101$ and even $d \ge 216$, and quantitative $S_4/1000$ deficit & correlated-direction criteria (**P + C, author only**, pending independent review);
+* [`janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md) — 1-transversal multilinear hypergraphs (`P`), Rademacher–ChiSquare $N + d \le d^2 / (2\ln(\pi/2))$ tilt (`P`), directional-chord equal-weight elementary symmetric chaos (`P`, $d \ge 4$; Waterfilling cross-check `P+C`), exact-rational planar $V_d(\mathbb{R}^2)$ Euler–Parseval proof (`P`, $d \ge 3$), polynomial-root Bhattacharyya radial weights (`P+C`), universal derivative-free OU semigroup kernel $K_\lambda(r)$ (`P`), singularity-free slice kernel $W(A_j^2, B_j^2)$ (`P`), bidegree jet ladder $F_{[k]}(X, Y)$ (`P`), and Crofton–OU nodal perimeter lower bound (`P`);
+* [`janson-chaos/BARRIERS.md`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/BARRIERS.md) — interval-certified and exact-rational witnesses for counterexamples and no-go barriers.
 
 Every script uses zero `assert` statements (`PYTHONOPTIMIZE=1` / `-O` safe) and declares inline PEP 723 dependencies (`mpmath==1.3.0`, `sympy==1.14.0`, or standard library only).
 
@@ -47,12 +47,12 @@ uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 3 --
 ```
 
 Both odd and even Gate 4 accept a comma-separated `--degrees` selection; omitting
-`--degrees` sweeps every finite degree of that parity. [Odd Gate 3](../../../../janson-chaos/WARING_ODD.md)
-and [even Gate 3](../../../../janson-chaos/WARING_EVEN.md) have uniform derivations
+`--degrees` sweeps every finite degree of that parity. [Odd Gate 3](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_ODD.md)
+and [even Gate 3](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_EVEN.md) have uniform derivations
 from orders 101 and 216 respectively (**P+C, author only**, summarized with code line
-references in [`janson-chaos/WARING_ALL_DEGREES.md`](../../../../janson-chaos/WARING_ALL_DEGREES.md) §3).
+references in [`janson-chaos/WARING_ALL_DEGREES.md`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_ALL_DEGREES.md) §3).
 Both Gate 3 commands also verify the quantitative $S_4/1000$ deficit directly against
-directed endpoints; for the [perturbation and correlated-direction constants](../../../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+directed endpoints; for the [perturbation and correlated-direction constants](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
 also run `python3 -IB -O "$base/verify_exact_rationals.py"` (#1137).
 
 The following timings describe the replays recorded on master at `664eccb29`.

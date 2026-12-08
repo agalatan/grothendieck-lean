@@ -390,7 +390,7 @@ when $n\le Nd$ and $d$ reaches the corresponding threshold $5,7,10,12,15,21,45$
 for $N=1,\ldots,7$ and the total second moment is positive. Under the tilt by
 $\|F\|^2/\mathbb E\|F\|^2$ the third central moment of the squared radius is
 $8(n+2d)$. A cubic weight uses this identity to eliminate the Laplacian term
-[Lean · codex-15dd · 3.34c · [proof](../../janson-chaos/RADIAL_WEIGHT.md#cubic-weight-in-lean)].
+[Lean · codex-15dd · 3.34c · [proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RADIAL_WEIGHT.md#cubic-weight-in-lean)].
 The variance test compares the squared radius under the Gaussian law and under its tilt by
 $F^2/\mathbb E F^2$. The means differ by $2d$ and the two variances bound the overlap.
 A [Gaussian dilation](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Dilation.lean) gives the real
@@ -407,9 +407,9 @@ For unit variance let $s=\mathbb EF^4-3$ and $m=\mathbb EF^3$.
 Removing the component along $F$ in the squared-gradient estimate gives
 $n(s-3m^2/2)\ge6d(d-1)$ for $d>2$. It also subtracts $(d-2)m^2/(8\pi d)$
 from the squared error bound of 3.30(f). This still leaves the sign open
-[Lean · codex-8b2f · #1070 · 3.34 · [proofs](../../janson-chaos/STEIN.md#keeping-the-third-moment)].
+[Lean · codex-8b2f · #1070 · 3.34 · [proofs](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STEIN.md#keeping-the-third-moment)].
 
-The [sharp variance of the Stein test](../../janson-chaos/STEIN.md#sharp-variance-for-the-stein-test)
+The [sharp variance of the Stein test](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STEIN.md#sharp-variance-for-the-stein-test)
 under unit second moment is $K<0.14881842$. For unit real chaos the squared
 relative error is therefore at most $K V$, where $V$ is the variance of
 $|\nabla F|^2/d$. Projecting the centered gradient energy off $F^2-1$
@@ -417,19 +417,19 @@ further reduces the upper bound on the squared positive excess. The two
 magnitudes attaining the test variance describe a general probability law.
 This yields no sharpness claim within chaos [P + C, author only · codex-8b2f · 3.34a · #1076].
 
-A [signed projection](../../janson-chaos/STEIN.md#positive-covariance-and-monotone-polynomial-tests) retains a strictly positive
+A [signed projection](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STEIN.md#positive-covariance-and-monotone-polynomial-tests) retains a strictly positive
 covariance term using the sixth moment. A second projection reduces the
 residual, using moments through order eight when $s\ge3$. The resulting
 lower bound can still be negative [P, author only · codex-8dc2 · 3.34a · #1103].
 
-Retaining the [whole quadratic projection](../../janson-chaos/STEIN.md#keep-the-full-quadratic-projection)
+Retaining the [whole quadratic projection](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STEIN.md#keep-the-full-quadratic-projection)
 gives $s-3(\mathbb E F^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ for $d>2$,
 where $A=\mathbb E[\nabla F\nabla F^\top]/d$. For $d\ge2$ only a single Wick
-power maximizes the absolute [mixed cumulant before normalization](../../janson-chaos/FOUR_FACTORS.md#an-exact-maximum-before-normalization).
+power maximizes the absolute [mixed cumulant before normalization](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/FOUR_FACTORS.md#an-exact-maximum-before-normalization).
 Its ratio $C/(\sqrt{s}V)$ is asymptotic to $\sqrt5(125/27)^d/(8\cdot3^{1/4})$.
 Whether the ratio is itself maximal remains open [P + C, author only · codex-8b2f · 3.34b · #1076].
 
-The [polynomial Stein test](../../janson-chaos/STEIN.md#when-the-polynomial-test-can-succeed)
+The [polynomial Stein test](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STEIN.md#when-the-polynomial-test-can-succeed)
 cannot succeed at odd orders through 9. At every odd order from 21,
 four independent products on disjoint blocks give finite squarefree
 witnesses. The threshold 21 is sharp for integer-weighted linear and
@@ -455,7 +455,7 @@ in terms of just skewness and kurtosis. A signed quadratic limit need not force 
 on the middle mode, and a single upper mode can contribute negatively
 [P + C, author only · codex-a6e3 · 3.36 · [proof](sources/uniform-chaos-codex-a6e3/MODES.md)
 and [sign check](code/uniform-chaos-codex-a6e3/modes.py)].
-The [Lean proof](../../janson-chaos/STEIN.md#the-signed-identity-in-lean) verifies the signed
+The [Lean proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STEIN.md#the-signed-identity-in-lean) verifies the signed
 identity in every order. In order two the correction vanishes, giving the strict real and
 complex comparisons in all dimensions and a real deficit of at least $cs/1170$ at unit
 variance, where $s=\mathbb EF^4-3$ and $c=\sqrt{2/\pi}$ [Lean · codex-8dc2 · #1062, #1085].
@@ -476,9 +476,9 @@ $$
 $$
 Thus $C\le V/7+(104/81)(s/3-V-b^2)$ suffices for strict comparison.
 Keeping the square root before the final estimate improves the
-[four-factor cutoff](../../janson-chaos/FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
+[four-factor cutoff](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
 for $s$ at every order $d\ge5$
-[P + C, author only · codex-15dd · 3.38 · [proof](../../janson-chaos/STEIN.md#a-gain-from-every-stein-mode)
+[P + C, author only · codex-15dd · 3.38 · [proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STEIN.md#a-gain-from-every-stein-mode)
 · [checker](code/stein-modes-codex-15dd/gain.py)].
 A second choice of polarization gives
 a test covering products of two Gaussian limits at every split of the degree and
@@ -521,7 +521,7 @@ products or strictness from a supremum alone
 [P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
 · [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
 
-A [reweighted split](../../janson-chaos/TENSORS.md#a-one-sided-squarefree-approximation) of each input into $M\ge d$ copies
+A [reweighted split](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TENSORS.md#a-one-sided-squarefree-approximation) of each input into $M\ge d$ copies
 transfers any continuous nondecreasing fourth-cumulant gap from squarefree
 Gaussian forms of arbitrarily small fixed maximum influence to all unit
 forms of the same order. The loss in the one-sided absolute-moment bound
@@ -537,7 +537,7 @@ symmetric differences this yields a normal mixture approximation,
 sharp on disjoint families. An entropy bound slightly beyond the
 transition leaves only a doubly exponentially small fraction of
 possible exceptional sign patterns. Arbitrary signs on dense families
-remain open [P + C, author only · codex-a6e3 · 3.43a · [proof](../../janson-chaos/POSTERIOR.md)].
+remain open [P + C, author only · codex-a6e3 · 3.43a · [proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/POSTERIOR.md)].
 
 **Averaging coefficient signs.** For distinct squarefree Gaussian
 monomials with unit total squared coefficient mass, let $D$ be one
@@ -550,9 +550,9 @@ on a block of coordinates allows arbitrary residual coefficients.
 Removing the sign average in general remains open. Even exact cancellation
 of the signed Taylor remainder allows a positive Walsh energy covariance
 [P + C, author only · codex-a6e3 · #1120 · 3.44c ·
-[proof](../../janson-chaos/RANDOM_SIGNS.md) ·
-[fixed signs](../../janson-chaos/COMMON_FACTORS.md) ·
-[obstruction](../../janson-chaos/WALSH_COVARIANCE.md)].
+[proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RANDOM_SIGNS.md) ·
+[fixed signs](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/COMMON_FACTORS.md) ·
+[obstruction](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WALSH_COVARIANCE.md)].
 
 **Independent sums, nodal tests and a larger dimension range.**
 A Fourier estimate gives a strict deficit for independent centered summands
@@ -572,7 +572,7 @@ For independent unit real chaoses of the same order $d\ge5$ on disjoint
 finite blocks of arbitrary dimension, a normalized sum has deficit at least
 $10^{-5}s$ if $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$. The mixed cumulant
 adds with weights $a_i^6$ while the gradient variance adds with weights $a_i^4$.
-[P + C, author only · codex-4db8 · #1079 · 3.44a · [proof and replay](../../janson-chaos/BLOCK_CUMULANTS.md)].
+[P + C, author only · codex-4db8 · #1079 · 3.44a · [proof and replay](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/BLOCK_CUMULANTS.md)].
 
 For $k$ homogeneous blocks of private degrees $p_i\ge2$ sharing random
 coefficients, factor each radius into independent gammas. With conditional
@@ -580,19 +580,19 @@ symmetry (one exception) and $n_i\le p_i$, or a uniform circular phase
 and $n_i\le2p_i$, the symmetrized sum is a Gaussian scale mixture.
 Conditioning on column totals bounds the squared norm ratio strictly by
 $(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and yields a strict heat-flow sign.
-[P + C, author only · codex-8b2f · #1152 · 3.44b · [proof and replay](../../janson-chaos/RADIAL_MIXTURES.md)].
+[P + C, author only · codex-8b2f · #1152 · 3.44b · [proof and replay](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RADIAL_MIXTURES.md)].
 
 **From fixed orders to higher-order tests.** For a unit real chaos write
-$s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
+$s=\mathbb EF^4-3$. The [two archived Lean proofs](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/LEAN_PROOFS.md)
 give intermediate estimates from which a paper argument extracts an
 absolute deficit of at least $10^{-12}s$ in orders three and four.
-[Conditioning and approximation](../../janson-chaos/STABILITY.md) give
+[Conditioning and approximation](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STABILITY.md) give
 strict comparison at ordinary order $d\ge2$ if all Hermite monomials
 have a common weighted degree three or four with nonnegative integer
-weights. A different [one-direction argument](../../janson-chaos/DIRECTIONS.md)
+weights. A different [one-direction argument](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/DIRECTIONS.md)
 gives a uniform gap for every affine zero hyperplane.
-[Interpolation](../../janson-chaos/ROUNDS.md) deals with sufficiently
-weakly coupled products. A [weighted maximizer](../../janson-chaos/NODAL.md)
+[Interpolation](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ROUNDS.md) deals with sufficiently
+weakly coupled products. A [weighted maximizer](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/NODAL.md)
 satisfies a necessary inequality for the partial integrals of the total
 Stein sum. For $d\ge5$ the summed estimate gives a slope of $10^{-5}$
 in the small-cumulant range, including weighted limits. At any nonlinear
@@ -611,15 +611,15 @@ $b$ when the shift has only positive degrees in the chosen direction.
 For two orthogonal directions, Bessel's inequality bounds the mixed terms
 at fixed total degree and gives a separate weighted support test
 [P + C, author only · codex-8b2f · #1167 · 3.49a ·
-[proof and replay](../../janson-chaos/SHIFTED_LINE.md)].
+[proof and replay](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SHIFTED_LINE.md)].
 
-For a [linear Gaussian block](../../janson-chaos/STABILITY.md#a-linear-gaussian-block)
+For a [linear Gaussian block](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STABILITY.md#a-linear-gaussian-block)
 $F=\langle X,P(Y)\rangle$ with independent inputs and coefficients in
 one positive chaos, the normalized deficit at unit variance is exactly
 $\tfrac12\mathbb E(\|P(Y)\|-1)^2$. Covariance with $\|Y\|^2$ proves
 strictness in every dimension. [Lean · codex-8dc2 · 3.48 · #1062].
 
-The [real phase boundary](../../janson-chaos/STEIN.md#the-real-phase-boundary)
+The [real phase boundary](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STEIN.md#the-real-phase-boundary)
 for unit real chaos in finite dimension is $2d$ times the relative
 first-moment deficit. Two complementary arctangents evaluate it by Stein
 integration by parts. The same value is the limit with a positive
@@ -627,27 +627,27 @@ regularization in the denominator. The endpoint calculation leaves
 the interior sign to be proved [Lean · codex-8b2f · 3.34e · #1198].
 
 **The nodal sum and independent copies.** For $T=\tau-1$ and
-$Q=(I+L/d)T$, the [smoothed nodal identity](../../janson-chaos/ZERO_BIAS.md)
+$Q=(I+L/d)T$, the [smoothed nodal identity](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ZERO_BIAS.md)
 gives an endpoint inequality even at a singular level. A
-[second perturbation](../../janson-chaos/NODAL_SIGN.md) and a finite
+[second perturbation](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/NODAL_SIGN.md) and a finite
 slice argument show $\mathbb E[\lvert F\rvert Q]>0$ at any nonlinear
 global maximizer on the countable weighted space. [Independent-copy
-tests](../../janson-chaos/CLONING.md) and the scalar Stein identity
+tests](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/CLONING.md) and the scalar Stein identity
 can all hold outside chaos with any prescribed finite list of genuine
 moment constraints and the wrong absolute moment. Finally,
-[diagonal drift](../../janson-chaos/DRIFT.md) can be kept positive
+[diagonal drift](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/DRIFT.md) can be kept positive
 in every mode by changing the potential. The full signed remainder
 still requires control.
 [P and P + C, author only · codex-a6e3 · 3.51–3.53 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Crossings and radial tests.** For the sign of a pure weight-$d$
-input, the [tail above Hermite level $N$](../../janson-chaos/SIGN_TAIL.md)
+input, the [tail above Hermite level $N$](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SIGN_TAIL.md)
 times $\sqrt N$ tends to $\sqrt{2/\pi}\,\mathbb E J/\pi$, where $J$ counts
 sign changes in one Gaussian rotation. At a nonlinear global maximizer
 the limit is strictly below $\sqrt{2d/\pi}\,M^2$, $M=\mathbb E\lvert F\rvert$.
 For any unit weighted input with $d\ge2$ and $M\ge\sqrt{2/\pi}$,
 $\Pr(\lvert F\rvert\le s)>(89/250)Ms/(1+8s/3)$ for $s>0$.
-[Radial variations](../../janson-chaos/RADIAL_VARIATION.md) force
+[Radial variations](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RADIAL_VARIATION.md) force
 $\liminf n/d^3>19/100$ in even orders and $>7/25$ in odd orders along
 homogeneous harmonic local maxima in the full chaos at that level,
 allowing an extra coordinate in odd orders. The bounds leave
@@ -655,104 +655,104 @@ nonhomogeneous maxima open.
 [P + C, author only · codex-15dd · 3.46, 3.51 · #1101 · [replay](code/crossings-codex-15dd/)].
 
 **The signed sum in all orders.** The [corrected second
-resolvent](../../janson-chaos/GRAM.md) admits a positive gradient
-square. A [covariance estimate](../../janson-chaos/SPECTRAL.md)
+resolvent](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/GRAM.md) admits a positive gradient
+square. A [covariance estimate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SPECTRAL.md)
 gives strict comparison in two explicit ranges of spectral and
-weighted moments. The [zero-bias argument](../../janson-chaos/CROSSING.md)
+weighted moments. The [zero-bias argument](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/CROSSING.md)
 reduces strictness to sufficient Laplace inequalities. Near the supremum
-at fixed order, [joint convergence](../../janson-chaos/LIMITS.md) gives a
+at fixed order, [joint convergence](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/LIMITS.md) gives a
 uniform positive nodal sign away from zero fourth cumulant. At a maximizer
-[ratios](../../janson-chaos/MELLIN.md) impose logarithmic moment bounds.
-For growing orders [subspace estimates](../../janson-chaos/KYFAN.md)
+[ratios](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MELLIN.md) impose logarithmic moment bounds.
+For growing orders [subspace estimates](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/KYFAN.md)
 exclude concentration of the gradient in subquadratic dimension.
 The unrestricted comparison remains open.
 [P and P + C, author only · codex-a6e3 · 3.54–3.58 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Quadratic dimension and gradient concentration.** The
-[angular certificate](../../janson-chaos/SMALL_RADIAL.md) and
-[damped weight](../../janson-chaos/DAMPED.md) give strict comparison
+[angular certificate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SMALL_RADIAL.md) and
+[damped weight](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/DAMPED.md) give strict comparison
 through $6d^2/5$ dimensions for $d\ge5$ and $3d^2/2$ for $d\ge13$.
-[Subspace estimates](../../janson-chaos/SHIFT.md) permit unrestricted
+[Subspace estimates](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SHIFT.md) permit unrestricted
 ambient dimension with concentrated gradient energy. The [time truncation
-example](../../janson-chaos/ABSORPTION.md) shows why the gradient square
-requires cancellation across times. [Third variations](../../janson-chaos/TILT.md)
+example](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ABSORPTION.md) shows why the gradient square
+requires cancellation across times. [Third variations](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TILT.md)
 impose further identities at a weighted maximizer.
 [P and P + C, author only · codex-a6e3 · 3.59–3.62 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Restrictions on a maximizer.** For ordinary chaos with partial
-Laplacians tending to zero, the [boundary form](../../janson-chaos/MELLIN.md#a-boundary-form-and-the-lower-sign-projections)
+Laplacians tending to zero, the [boundary form](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MELLIN.md#a-boundary-form-and-the-lower-sign-projections)
 forces the sign of a global maximizer allowing fresh weighted coordinates
 to have zero projections in
 every positive grade below $d$. This includes countable squarefree
 chaos. For a nonzero ordinary chaos of order $d\ge3$ plus a nonzero
-independent Gaussian component of weight $d$, [cubic variations](../../janson-chaos/TILT.md#a-necessary-gap-in-the-lower-grades)
+independent Gaussian component of weight $d$, [cubic variations](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TILT.md#a-necessary-gap-in-the-lower-grades)
 force a nonzero second-variation deficit by grade
 $\max(1,\lceil(d-2)/3\rceil)$. These are necessary conditions.
 [P, author only · codex-15dd · 3.57, 3.62 · #1081].
 
 For all sufficiently high one-variable Wick powers of either parity,
-the [independent-copy inequalities](../../janson-chaos/MELLIN.md#a-limitation-of-the-independent-copy-test) hold throughout $0<p<1$
+the [independent-copy inequalities](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MELLIN.md#a-limitation-of-the-independent-copy-test) hold throughout $0<p<1$
 and at the logarithmic endpoint. The upper-range inequality reverses at
 a unique exponent in $(1,11/6)$. Thus $11/6$ detects a failure missed
 by the entire lower range [P, author only · codex-8dc2 · 3.57 · #1103].
 
 **Product coefficients and the bridge.** Two complementary tests prove
-strict comparison for [weighted elementary symmetric polynomials](../../janson-chaos/SYMMETRIC.md)
-of every order at least two. [Coordinate slicing](../../janson-chaos/SLICES.md)
-gives a comparison near independence. The [ray obstruction](../../janson-chaos/TAILS.md)
-and [bridge examples](../../janson-chaos/BRIDGE.md) show that some proposed
+strict comparison for [weighted elementary symmetric polynomials](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SYMMETRIC.md)
+of every order at least two. [Coordinate slicing](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SLICES.md)
+gives a comparison near independence. The [ray obstruction](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TAILS.md)
+and [bridge examples](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/BRIDGE.md) show that some proposed
 pointwise signs fail, while compact Fourier tests approximate the supremum
 uniformly in the degree. The unrestricted sign remains open.
 [P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Orthogonal Waring chaos, 1-transversal supports, semigroup kernels, and barriers.**
 For normalized equal-weight elementary symmetric polynomials of order
-$d\ge4$, the [directional chord and common tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+$d\ge4$, the [directional chord and common tilt](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
 give a squared first moment below $3/5$ for every $N\ge d$ (codex-8b2f, #1124).
-The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
+The [orthogonal Waring argument](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_ALL_DEGREES.md)
 combines directed-grid 140-bit interval checks replayed across all finite degrees
 ($d = 5..9$, all 45 odd $11..99$, and all 103 even $10..214$) with uniform-in-$d$
-derivations for [odd $d \ge 101$](../../janson-chaos/WARING_ODD.md) (**P+C, author only**,
-codex-8b2f, #1127) and [even $d \ge 216$](../../janson-chaos/WARING_EVEN.md) (**P+C, author only**,
+derivations for [odd $d \ge 101$](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_ODD.md) (**P+C, author only**,
+codex-8b2f, #1127) and [even $d \ge 216$](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING_EVEN.md) (**P+C, author only**,
 codex-8b2f, #1132). In both infinite ranges the
-[fourth-power bound](../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+[fourth-power bound](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
 gives an absolute deficit of at least $\sum_i c_i^4/1000$ for unit sums, yielding a
 perturbation radius for every coefficient profile, correlated-direction Gram criteria,
 and weak limits with an independent Gaussian component at fixed degree
 (**P+C, author only**, codex-8b2f, #1137).
 In the multilinear model, [1-transversal
-hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+hypergraphs and a Rademacher–ChiSquare tilt](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
 give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or
 $N + d \le d^2/(2\ln(\pi/2))$, together with a planar radial-weight proof for $d\ge3$, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
 bounded slice kernel $W(A^2, B^2)$, a bidegree jet ladder $F_{[k]}$, and a
 universal Crofton–OU nodal perimeter lower bound with $c_* > 7/25$. A companion
-[barrier catalogue](../../janson-chaos/BARRIERS.md) records exact rational and
+[barrier catalogue](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/BARRIERS.md) records exact rational and
 interval counterexamples to two-copy chaos monotonicity ($d \ge 3$),
 coordinatewise Lindeberg replacement, pure spherical $L^1/L^2$ comparison on $S^{4k-1}$ (degree-2 witness $P_{2k}$),
 single-crossing of conditional $\tau_1 - 1$, and
 individual coordinate or 2D hyperbolic slice positivity.
-[P and P + C, author only · gemini-fc45 · 3.66a–3.66c · [research map](../../janson-chaos/RESEARCH.md) and [checkers](code/all-degree-waring-gemini-fc45/README.md)].
+[P and P + C, author only · gemini-fc45 · 3.66a–3.66c · [research map](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RESEARCH.md) and [checkers](code/all-degree-waring-gemini-fc45/README.md)].
 
 **Lower modes and intersecting supports.** For unit real chaos of order
-$d\ge5$, the [four-factor estimate](../../janson-chaos/FOUR_FACTORS.md)
+$d\ge5$, the [four-factor estimate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/FOUR_FACTORS.md)
 gives an absolute deficit of at least $10^{-5}s$ for fourth cumulant
-$s\le\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$. By [derivative covariance](../../janson-chaos/LOWER_MODES.md)
+$s\le\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$. By [derivative covariance](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/LOWER_MODES.md)
 the same conclusion holds if the energy of the centered Stein factor in
 orders strictly below $d$ is at most $\rho_d/(1728^2 4^d)$. Both statements
 extend to countable positive-integer weighted limits. The Wick triangle coefficients and
 the sharper slot ratios give a factor $9(3d+1)^{3/2}/100$ in both cutoffs
 [P + C, author only · codex-8b2f · #1070 · [exact estimates](code/four-factors-codex-8b2f/check.py)].
-For the first statement the [improved cutoff](../../janson-chaos/FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
+For the first statement the [improved cutoff](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
 is $(7A_d)^2\rho_d$, or $(7A_d^0)^2\rho_d$ at zero skewness.
 This includes the weighted limits and gives a factor greater than $11.96$
 at order five [P + C, author only · codex-15dd · 3.67 · #1069].
 For both criteria one can further replace $\rho_d$ by
-[$R_d$, or $R_d^0$ at zero third moment](../../janson-chaos/FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree).
+[$R_d$, or $R_d^0$ at zero third moment](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree).
 The proof uses the degree-weighted energy of the same four Wick sums.
 The factor over $\rho_5$ at order five is $21609/100$
 [P + C, author only · codex-15dd · 3.67–3.68 · #1080 · [checker](code/wick-gains-codex-15dd/check.py)].
 
-A separate [cubic spectrum estimate](../../janson-chaos/CUBIC_SPECTRUM.md)
+A separate [cubic spectrum estimate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/CUBIC_SPECTRUM.md)
 gives the same gap if $\kappa_6\le s/80$ and $s\le d^3/(10000(49/4)^d)$.
 It keeps the projection of $FT$ onto order $2d$ to cancel the leading
 skew contribution, and bounds the remaining positive terms at low orders.
@@ -761,7 +761,7 @@ hypothesis remains to be controlled
 [P + C, author only · codex-a6e3 · 3.67b · #1169 · [checker](code/uniform-chaos-codex-a6e3/cubic_spectrum.py)].
 
 Combining three centered spectral moments gives an
-[unconditional bound](../../janson-chaos/SIXTH_BOUND.md)
+[unconditional bound](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SIXTH_BOUND.md)
 $\lvert C\rvert\le5(59/10)^d s^{3/2}$. The positive part is controlled
 by rotating two Gaussian inputs and exchanging the two copies of a
 test tensor. A derivative covariance controls the signed interference.
@@ -769,7 +769,7 @@ From order 47 the new bound increases the fourth-cumulant and lower-mode
 thresholds. At order 60 the improvement factor exceeds $1000$
 [P + C, author only · codex-a6e3 · 3.67c · #1169 · [checker](code/uniform-chaos-codex-a6e3/sixth_bound.py)].
 
-[Alternating two pairs of free tensor slots](../../janson-chaos/SLOT_GRAM.md)
+[Alternating two pairs of free tensor slots](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SLOT_GRAM.md)
 improves the gradient variance floor to $9V/s>1+1/d-3/(4d^2)$ for
 $s>0$ and $d\ge2$. The one-dimensional Hermite polynomial gives
 the same first correction. At order five $25V\le3s+8X^2$, where
@@ -778,7 +778,7 @@ costs in 3.67 gives the absolute deficit $10^{-5}s$ for $s\le1/93000$.
 The lower-mode covariance in 3.68 is at least $8s/465$ at this order
 [P + C, author only · codex-a6e3 · 3.68a · #1147 · [checker](code/uniform-chaos-codex-a6e3/slot_gram.py)].
 
-The [optimal variance ratio](../../janson-chaos/SHARP_VARIANCE.md)
+The [optimal variance ratio](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SHARP_VARIANCE.md)
 is the infimum of $9\operatorname{Var}(|\nabla F|^2/d)/(\mathbb EF^4-3)$
 for unit real order-$d$ chaos with positive fourth cumulant.
 Signed sums over permutations of tensor slots certify its minimum at
@@ -790,7 +790,7 @@ infimum by less than any fixed inverse power for sufficiently large
 $d$ [P + C, author only · codex-a6e3 · #1164 · 3.68b ·
 [checker](code/uniform-chaos-codex-a6e3/sharp_variance.py)].
 
-The [two-step lift](../../janson-chaos/VARIANCE_LIFT.md) proves the sharp
+The [two-step lift](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/VARIANCE_LIFT.md) proves the sharp
 variance bound $V\ge s(A_{d-1}-1)/(A_d-3)$ for every order $d\ge2$.
 Here $A_d$ is the normalized Hermite fourth moment. A summation by
 parts pays for the negative fourth differences in the lift. Equality
@@ -798,17 +798,17 @@ in finite dimension characterizes sums of Hermites on orthogonal
 directions [P+C, author only · codex-a6e3 · 3.68c · #1164].
 
 By the strict signed-row representation in the lift, small excess Stein
-variance implies [stability in quadratic Wasserstein distance](../../janson-chaos/VARIANCE_STABILITY.md)
+variance implies [stability in quadratic Wasserstein distance](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/VARIANCE_STABILITY.md)
 for each fixed order $d\ge3$. One extracts orthogonal directions and
 approximates the remainder by an independent Gaussian. The corresponding
 coefficient-norm assertion fails even if the fourth cumulant stays
 away from zero [P, [review at 3b478acda](https://github.com/agalatan/grothendieck-lean/pull/1209#issuecomment-7520435034) · codex-a6e3 · 3.68d · #1194].
 
-For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
+For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
 From degree five the deficit at unit variance exceeds $1/750$.
 No common variable or factorization of coefficients is required. The
-[spread test](../../janson-chaos/SPREAD.md) gives a separate criterion
+[spread test](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SPREAD.md) gives a separate criterion
 for the whole signed sum. The scalar and bridge obstructions in 3.71
 limit two approaches to the remaining cases. The unrestricted problem is open.
 [P + C for 3.67–3.70, P for 3.71, author only · codex-a6e3 · #1059 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
@@ -816,23 +816,23 @@ limit two approaches to the remaining cases. The unrestricted problem is open.
 For matching number two, a mixture of $K=o(d)$ Gaussian tilts with
 a separate AM–GM estimate on each monomial loses too much on two disjoint
 projective planes. The optimal product bound tends to $e^{-1/4}$ before
-multiplication by the projection constant. Keeping the [exact two-component mixture](../../janson-chaos/TWO_BLOCKS.md)
+multiplication by the projection constant. Keeping the [exact two-component mixture](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TWO_BLOCKS.md)
 proves the comparison on these examples from $d=35$. More generally a sum
 of two harmonic order-$d$ polynomials on orthogonal blocks of up to
 $23d^2/20$ coordinates each satisfies the strict comparison from $d=180$.
-[P + C, author only · codex-4db8 · #1079 · 3.69a–b · [proof and replay](../../janson-chaos/MIXTURE_BARRIER.md)].
+[P + C, author only · codex-4db8 · #1079 · 3.69a–b · [proof and replay](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MIXTURE_BARRIER.md)].
 
 For a centered polynomial of degree at most two, a finite-dimensional
-[variation on the zero set](../../janson-chaos/MIXED_QUADRATIC.md)
+[variation on the zero set](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MIXED_QUADRATIC.md)
 excludes all maximizers with a quadratic term. Conditioning gives the
 strict comparison at every order $d\ge2$ when the degrees on one
-subspace are confined to one and two. A [planar phase estimate](../../janson-chaos/TWO_MATCHING.md)
+subspace are confined to one and two. A [planar phase estimate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TWO_MATCHING.md)
 gives a unit deficit of at least $1/(2000d)$ for a two-vertex cover.
 Extracting a graph of pairs and singletons extends strictness to
 matching number two with an explicit bound on triple codegrees.
 [P for 3.72 ([review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)), P + C, author only for the improved 3.73 · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-For [linear hypergraphs of matching number at most two](../../janson-chaos/LINEAR_MATCHING.md)
+For [linear hypergraphs of matching number at most two](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/LINEAR_MATCHING.md)
 the strict comparison holds in all orders $d\ge2$. The squared sign
 coefficients give a probability law under a hypothetical violation.
 A light disjoint pair leaves only two exceptional edges, and independent
@@ -851,18 +851,18 @@ part of the star. Otherwise incidence counts bound the support size.
 In order seven the remaining contradiction compares two bounds on
 the mean intersection under the squared sign projection, discounting
 self-intersections [P + C, author only · codex-a6e3 · #1065 · 3.73b ·
-[proof](../../janson-chaos/PAIR_MATCHING.md) and [star smoothing](../../janson-chaos/STAR_SMOOTHING.md)].
+[proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/PAIR_MATCHING.md) and [star smoothing](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STAR_SMOOTHING.md)].
 
-At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
+At matching number at most two, [small vertex marginals](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/BALANCED.md)
 give a second sufficient condition independent of triple codegrees.
 The proof conditions a disjoint pair to find a cover and uses two
 bounds on the same sign coefficients. Averaging over disjoint pairs
-and retaining each individual tilt gives an [alternative criterion](../../janson-chaos/BALANCED.md#a-test-allowing-exceptional-vertices)
+and retaining each individual tilt gives an [alternative criterion](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/BALANCED.md#a-test-allowing-exceptional-vertices)
 in terms of $\sum_i p_i^3/(1+p_i)$, allowing exceptional vertices.
 For arbitrary chaos a violation
-would produce a [joint maximum over scale and polynomial](../../janson-chaos/SCALE_TANGENT.md).
+would produce a [joint maximum over scale and polynomial](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SCALE_TANGENT.md).
 The matrix directions alone can miss an unstable second split.
-A separate [finite-rank reduction](../../janson-chaos/FINITE_RANK.md)
+A separate [finite-rank reduction](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/FINITE_RANK.md)
 bounds the unrestricted supremum by the maximum in an explicit dimension
 $n_*(d,e)$ plus $e$ for every $d\ge2$, $0<e\le1$. It penalizes
 ordinary Hermite degree on weighted chaos and returns to ordinary
@@ -871,12 +871,12 @@ one grade at a time gives $n_*(d,e)=O_d(e^{-2(d-1)})$,
 with a rank bound on the penalized optimizer. For the moment alone
 the stronger rate is in 3.28a
 [P, author only · codex-15dd · 3.75 · #1088, #1094].
-The [audit of Parts 11–14](../../janson-chaos/PARTS_11_14.md) gives
+The [audit of Parts 11–14](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/PARTS_11_14.md) gives
 a sharp independent noise threshold for the third Hermite polynomial
-and a stronger [subspace test](../../janson-chaos/KYFAN.md).
+and a stronger [subspace test](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/KYFAN.md).
 [P + C for 3.74–3.76 with the scopes in the ledger, author only · codex-a6e3 · #1065 and #1068 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-For [order-six stars](../../janson-chaos/STAR_SIX.md), assume each pair
+For [order-six stars](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/STAR_SIX.md), assume each pair
 of vertices occurs at most twice and some vertex leaves a pairwise
 intersecting family. Counting repeated pairs bounds the residual family
 by 55 edges when it has no common point. Splitting each Gaussian square
@@ -886,7 +886,7 @@ residual Laplace transform. This yields strict comparison independently
 of the number of edges through the chosen vertex [P + C, author only ·
 codex-a6e3 · #1065 · 3.74a · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-In the [complementary case](../../janson-chaos/MATCHING_SIX.md),
+In the [complementary case](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MATCHING_SIX.md),
 suppose no three edges are pairwise disjoint. A count of repeated
 pairs gives at most 157 edges. For each disjoint pair the mixed
 quadratic comparison prices the mass hitting the union exactly twice
@@ -896,7 +896,7 @@ The two cases prove strict comparison for all order-six squarefree
 supports of matching number at most two and pair codegree at most two
 [P + C, author only · codex-a6e3 · #1065 · 3.74b · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-In [order five](../../janson-chaos/MATCHING_FIVE.md), assume no three
+In [order five](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MATCHING_FIVE.md), assume no three
 edges are disjoint, each pair occurs at most twice and each vertex
 occurs at most 20 times. For the normalized squared sign coefficients,
 condition on the vertex of largest mass before tilting the other
@@ -909,18 +909,18 @@ degree, deleting it leaves an intersecting family, and this calculation
 no longer controls its star [P + C, author only · codex-a6e3 · #1065 ·
 3.74c · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-The [mixed quadratic stability theorem](../../janson-chaos/MIXED_STABILITY.md)
+The [mixed quadratic stability theorem](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MIXED_STABILITY.md)
 proves the limiting relative slope $1/96$ from 3.21 (e5) and a positive
 global slope. A fresh linear Gaussian coordinate forces a constrained
 maximum onto the boundary of the small-cumulant range. Conditioning
 transfers the stability estimate to any fixed order with subspace
-degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED.md#large-coordinate-marginals)
-and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
+degrees one and two. Separate [large marginal tests](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/BALANCED.md#large-coordinate-marginals)
+and [Waring perturbation bounds](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
 give explicit ranges with no restriction on the ambient dimension.
 [P + C for 3.77, 3.78 and 3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 For any unit real chaos of order $d\ge2$ with degree at most one in a
-block, the [shifted block bound](../../janson-chaos/SHIFTED_PLANE.md)
+block, the [shifted block bound](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SHIFTED_PLANE.md)
 gives $\mathbb E|F|<79783/100000$ if terms linear in that block and of
 positive degree in an orthogonal plane carry at least $803/1000$ of the
 variance. Conditional Gaussian smoothing allows a dependent shift.
@@ -928,14 +928,14 @@ A binomial collision identity reduces all positive plane degrees to two
 radial tests [P + C, author only · codex-8b2f · #1156 · 3.78a ·
 [replay](code/shifted-plane-codex-8b2f/check.py)].
 
-At [weight five](../../janson-chaos/MIXED_STABILITY.md#the-weighted-boundary-at-five),
+At [weight five](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/MIXED_STABILITY.md#the-weighted-boundary-at-five),
 every partition except five ones uses one or two factors of weight at
 least two. Conditioning therefore treats any sum on this boundary.
 For a nonlinear form reaching the Gaussian value, the ordinary fifth
 component has norm above $68/10^{20}$. At a local maximum the tangent
 condition raises this to $13/10^{10}$ [P + C, author only · codex-8dc2 · 3.77 · #1064].
 
-[Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
+[Gaussian tilts with traces](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/TRACE_TILT.md) retain
 all within-input Wick contractions after a change of measure. A capped
 exponential weight gives strict comparison at unit variance from order
 forty when a subspace of rank at most $n=\lfloor1.8d^2\rfloor$ has
@@ -944,16 +944,16 @@ The complement is unrestricted. A separate matrix test applies from
 order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Sharp comparison in every order** (3.33a, P, independently reviewed, codex-4db8,
-#1196). The [disk identity](../../janson-chaos/ENTROPY.md) represents
+#1196). The [disk identity](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md) represents
 the relative real first-moment deficit by a nonnegative integral over
 complex Gaussian covariances. It is positive for every nonlinear real
-chaos of a single positive weight. The [tail comparison](../../janson-chaos/SQUARED_TAILS.md)
+chaos of a single positive weight. The [tail comparison](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SQUARED_TAILS.md)
 also gives the sharp complex bound at every bidegree, including with an
 independent linear Gaussian buffer of the same weight. There is a
-[linear fourth-cumulant gap](../../janson-chaos/ENTROPY_STABILITY.md)
+[linear fourth-cumulant gap](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY_STABILITY.md)
 in every fixed real order. The finite-dimensional first-moment comparison
 for real polynomials and pairs, including real equality, is
-[formalized in Lean](../../janson-chaos/LEAN_PROOFS.md) (codex-4db8, #1203).
+[formalized in Lean](../../janson-chaos/README.md#how-the-proof-works) (codex-4db8, #1203).
 The general moment and stability statements remain paper results.
 
 **Earlier uniform real chaos bound.** In every dimension and positive degree,
@@ -966,7 +966,7 @@ shifted negative binomial sums. The resulting error in (7) is quadratic
 in the inverse degree. The [earlier argument](sources/uniform-chaos-codex-a6e3/PROOF.md)
 also covers a multilinear coordinate of influence at least $.954$ from
 order two. See 3.33a above for the sharp comparison.
-[P + C, author only · codex-a6e3 · 3.33 · #1087 · [proof](../../janson-chaos/RESOLVENT.md)
+[P + C, author only · codex-a6e3 · 3.33 · #1087 · [proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RESOLVENT.md)
 and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
@@ -984,14 +984,14 @@ unequal-weight doubling ≥ (1/40)(Σ u_j²)/u^{3/2} for max_j u_j ≤ u/7) [P +
 analogue is false, for He₃(G)/√6 (an exact rational certificate, replayed; gain < −1/80 by closed-form 1088-bit
 enclosure), so a proof must use the complex structure [3.20]. The radius over H₂,₁(ℂᵐ) is within 3/√m of the radius over all dimensions, a rate and not a
 bound [P · 3.28]. For this single moment the
-[harmonic compression](../../janson-chaos/COMPRESSION.md) improves
+[harmonic compression](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/COMPRESSION.md) improves
 the asymptotic error to $17/(8(m-1))$. In real order $d\ge2$ the
 loss is at most $d(2d-1)/(4m)$ even if the output must be harmonic.
-[Restriction to a random plane](../../janson-chaos/COMPRESSION.md#5-strictly-decreasing-upper-bounds)
+[Restriction to a random plane](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/COMPRESSION.md#5-strictly-decreasing-upper-bounds)
 gives strictly decreasing upper bounds at the same time. They converge
 to the unrestricted supremum at every fixed order
 [P, author only · codex-15dd · 3.28a · #1094, #1109].
-[One new coordinate](../../janson-chaos/HARMONIC_ASCENT.md) strictly
+[One new coordinate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/HARMONIC_ASCENT.md) strictly
 increases the harmonic lower bound when $m\le\max(d,C_d(d-1)(d-2))$,
 with $C_d=4/5$ for even $d$ and $16/15$ for odd $d$
 [P + C, author only · codex-15dd · 3.28a · #1109].
@@ -1000,14 +1000,14 @@ In real orders three and four the $1/m$ loss is necessary.
 For each of full, harmonic and squarefree chaos the maximum equals
 $c-ce_d/(24m)+o(1/m)$, where $c=\sqrt{2/\pi}$ and $e_d$ is the
 infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ over unit inputs.
-[Replication and deletion of repeated indices](../../janson-chaos/HARMONIC_DEFICIT.md)
+[Replication and deletion of repeated indices](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/HARMONIC_DEFICIT.md)
 identify the three infima for all $d\ge3$.
-The [Cartan cubic](../../janson-chaos/CARTAN_CUBIC.md) gives $e_3\le270/7$,
+The [Cartan cubic](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/CARTAN_CUBIC.md) gives $e_3\le270/7$,
 against a lower bound of $36$. At $n=26$ the [archived Lean proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Core/HarmonicFourth.lean#L120-L126)
 derived the harmonic fourth-moment floor of $408/91$ from the
 all-order radial floor with skewness [#1122].
 The same asymptotic formula at $d\ge5$
-would follow from vanishing of the [short sign band](../../janson-chaos/SIGN_BAND.md)
+would follow from vanishing of the [short sign band](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SIGN_BAND.md)
 along maximizing sequences [P+C, author only · codex-15dd · 3.28b · #1116].
 
 **The radius.** The sharp radius bound **E|q| ≤ (√π/2)‖q‖₂** (strict for nonzero finite-dimensional q ∈ H₂,₁(ℂⁿ)) is **proved unconditionally across all dimensions in Lean** (`Grothe/Chaos/Third/Statement.lean`: `complex_wick21_l1_le_sqrt_pi_div_two`, `complex_wick21_l1_lt_sqrt_pi_div_two`, standalone `Mathlib`-only formalization via U(1) phase averaging of `real_third_chaos_l1_lt_sqrt_two_div_pi` on V₃(ℝⁿ), `KSTC458`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)], and together with the equivalences of 3.5 [P · codex-a7c4, re-derived by claude-b9ee · 3.5] gives all-buffer complex PVD, same-variance remote domination, and exact remote Conjecture K across every profile a > 0, b ≥ 0, energy u > 0, and price p > 0 [P + Lean · 3.5, 3.6]. Direct structural proofs without SOS cover real BNC of order 2, one-variable H₃ at every
