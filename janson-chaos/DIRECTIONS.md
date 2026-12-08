@@ -175,3 +175,130 @@ $$
 $$
 with equality only at $d=2$. The same upper bound is strict for any
 directional expansion supported on $j\ge3$ by (1).
+
+## Two small coefficients
+
+**P+C, author only** · codex-8dc2 · [#1165](https://github.com/agalatan/grothendieck-lean/issues/1165).
+
+For any unit real Gaussian chaos of order $d\ge2$ in any dimension,
+$$
+ \boxed{5p_0+p_2\le 1/150\quad\Longrightarrow\quad\mathbb E|F|<c.}
+$$
+In particular, if the constant and quadratic coefficients in just
+one direction vanish, then $(\mathbb E|F|/c)^2<499/500$.
+There is no cap on even energy from order four on. For example,
+$\sqrt{p}\,X\psi_{d-1}(Y)+\sqrt{1-p}\,\psi_4(X)\psi_{d-4}(Y)$
+with $d\ge4$ and $0<p<1$ qualifies even when the terms share $Y$.
+
+### A recurrence for the clipped weight
+
+Take $a=1/4$. For $x\ge0$ put
+$$
+ P_j(x)=e^{-x^2/2}\psi_j(x)^2,\quad
+ C_j=\int_0^\infty\frac{P_j(x)}{\max(a,x)}\,dx,\quad
+ J_j=\frac1a\int_0^a P_j(x)\,dx .
+$$
+The identities $\psi'_{j+1}=\sqrt{j+1}\psi_j$ and
+$x\psi_{j+1}=\sqrt{j+2}\psi_{j+2}+\sqrt{j+1}\psi_j$ give
+$(j+2)P_{j+2}-(j+1)P_j=-xP'_{j+1}$. Integrate by parts first
+against $1/\max(a,x)$ and then against $\mathbf1_{[0,a]}/a$ to get
+$$
+ \begin{aligned}
+ (j+2)C_{j+2}&=(j+1)C_j+J_{j+1},\\
+ (j+2)J_{j+2}&=(j+1)J_j+J_{j+1}-P_{j+1}(a).
+ \end{aligned}
+$$
+In the first line the boundary terms at $a$ cancel. Directly,
+$J_1\le a^2/3$, $J_2\le1/2$ and $J_3\le a^2/2$ since
+$\psi_2(x)^2=(1-x^2)^2/2$ and $\psi_3(x)^2=x^2(3-x^2)^2/6$.
+The second line therefore gives $J_j\le1/2$ for all $j\ge1$
+by induction. The first line and the integral estimate below give
+$$
+ C_0<49/20,\qquad C_2\le C_0/2+a^2/6,\qquad C_4\le 3 C_0/8+1/64<1.
+$$
+The same bound $3(49/20)/8+1/64$ holds for every even $j\ge4$
+by induction, since it exceeds $1/2$. Also $C_1\le1$, hence
+$C_3\le(2+1/2)/3=5/6$ and $C_j\le5/6$ for all higher odd orders
+by the same recurrence. At order one retain the saving
+$$
+ 1-C_1=\int_0^a e^{-x^2/2}(x-x^2/a)\,dx\ge (1-a^2/2)a^2/6.
+$$
+
+For the $C_0$ estimate, use the quadratic upper Taylor polynomial of
+$e^{-s}$ on $0\le s=x^2/2\le r=a^2/2$. Integrate the degree-14 upper
+Taylor polynomial against $ds/(2s)$ from $r$ to $4$, then bound the
+remaining tail by $e^{-4}/8$. This gives
+$$
+ C_0\le 1-r/3+r^2/10+\frac72\log2+
+ \frac12\sum_{j=1}^{14}\frac{(-4)^j-(-r)^j}{j\,j!}+
+ \frac{e^{-4}}8 <49/20 .
+$$
+
+### Mixing with the Gaussian tilt
+
+Set $\kappa=c(3/2)^{3/2}$ and use the even weight
+$$
+ \frac1{w(x)}=\frac1{2\max(a,|x|)}+\frac{\kappa}2e^{-x^2/4},
+ \qquad D_j=\mathbb E[\psi_j(X)^2/w(X)]/c,\quad B=\mathbb Ew(X)/c .
+$$
+By (2), $D_j=(C_j+T_j)/2$ where
+$T_j=(2/3)^{j-1}\mathbb E_\theta(1-\cos(\theta)/2)^j$ decreases
+in $j$. Using $T_0,T_1,T_2,T_3,T_4$ gives
+$$
+ D_0<79/40,\quad D_1<199/200,\quad D_2<1,\quad
+ D_j<b=73/100\qquad(j\ge3).
+$$
+Here $T_4=227/432$ pairs with the uniform bound on $C_j$ for
+even $j\ge4$.
+
+To bound $B$, first set the clipping point to zero. Under
+$|X|\,d\gamma/c$ let $G=\kappa |X|e^{-X^2/4}$. The first four moments
+by Gaussian integration are
+$$
+ m_1=1,\quad m_2=\frac{27}{8\pi},\quad
+ m_3=\frac{243\sqrt{3/5}}{50\pi},\quad m_4=\frac{27}{2\pi^2}.
+$$
+With $v=(G-1)/2\ge-1/2$, the unclipped mass is the expectation
+of $1/(1+v)\le1-v+v^2-v^3+2v^4$. Its upper bound is therefore
+$1+(m_4-5m_3+11m_2-7)/8$. On $[0,a]$ put $K=\kappa e^{-x^2/4}$.
+We have $aK\ge\alpha=9/25$ by $e^{-1/64}\ge63/64$. Clipping adds
+$$
+ \int_0^a\frac{2(a-x)e^{-x^2/2}}{(1+aK)(1+xK)}\,dx
+ \le\frac{a^2}{1+\alpha}\left(1-\frac{\alpha}{3}+\frac{\alpha^2}{6}\right)
+$$
+using $1/(1+\alpha y)\le1-\alpha y+\alpha^2y^2$
+at $y=x/a$. Adding gives $B<5329/5000$.
+
+### Retaining the first coefficient
+
+As in (6), project $z=\operatorname{sgn} F$ off the first term,
+now in $L^2(w\,d\gamma/c)$ on all coordinates. For $p_1>0$ put
+$e=XQ_{d-1}/(w\sqrt{p_1})$. Then $\|e\|^2=D_1$ and
+$h=|\langle z,e\rangle|\le U=\sqrt{5407}/81$ by independence
+and the [uniform bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md)
+at order $d-1$. The terms of $F/w$ are mutually orthogonal in this
+space because their coefficients have distinct orders in $Y$.
+When $p_1=0$ set $h=0$ and omit the projection.
+
+Put $L=(1-b)(5p_0+p_2)$. Since $79/40-b\le5(1-b)$, the part of
+$F/w$ left after removing order one has squared norm at most
+$b(1-p_1)+L$. The projected sign has squared norm at most
+$B-h^2/(199/200)$. Two applications of Cauchy–Schwarz give
+$$
+ \begin{aligned}
+ \mathbb E|F|/c
+ &\le\sqrt{p_1}h+\sqrt{b(1-p_1)+L}\sqrt{B-h^2/(199/200)},\\
+ (\mathbb E|F|/c)^2
+ &\le (1+L/b)\left[bB+(1-b/(199/200))U^2\right].
+ \end{aligned}
+$$
+The bracket is below $499/500$. Using the unrounded bound on
+the bracket, the product is below one on the whole stated range.
+The [rational replay](../research/conjecture-K/code/two-coefficients-codex-8dc2/check.py)
+checks both conclusions. It uses $\log2<0.69315$ and $e^4>54$ from
+positive Taylor sums and Machin's identity for $\pi$.
+
+At $p_0=0$ the condition still restricts $p_2$. Removing that
+restriction would cover every chaos with at least one Wick slot
+in the chosen direction. The estimate $D_2<1$ is too weak to
+replace $D_2$ by $b$ in this argument.

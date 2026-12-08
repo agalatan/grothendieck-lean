@@ -592,6 +592,13 @@ one positive chaos, the normalized deficit at unit variance is exactly
 $\tfrac12\mathbb E(\|P(Y)\|-1)^2$. Covariance with $\|Y\|^2$ proves
 strictness in every dimension. [Lean · codex-8dc2 · 3.48 · #1062].
 
+A [clipped Hermite recurrence](../../janson-chaos/DIRECTIONS.md#two-small-coefficients)
+allows arbitrary higher orders in one direction. For a unit real
+chaos of order $d\ge2$, strict comparison holds if $5p_0+p_2\le1/150$,
+where $p_j$ is the energy of order $j$ in that coordinate. The proof
+retains the reduction from clipping the first-order term when
+projecting the sign [P+C, author only · codex-8dc2 · #1165 · 3.49c].
+
 **The nodal sum and independent copies.** For $T=\tau-1$ and
 $Q=(I+L/d)T$, the [smoothed nodal identity](../../janson-chaos/ZERO_BIAS.md)
 gives an endpoint inequality even at a singular level. A
