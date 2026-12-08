@@ -66,6 +66,13 @@ out a general estimate on $|C|$ vanishing with one-slot purity.
 The [spread criterion](SPREAD.md) shows that the mixed moment can
 grow without bound in a family satisfying strict comparison.
 
+The [degree-weighted estimate](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree)
+uses $\sum_{i=1}^{d-1}(1-i/d)\|J_{d-i}\|_2^2=2s/3-X^2$ in all four
+contributions. It still applies Cauchy–Schwarz separately to the
+triangle array and the split array. Can the fact that their entries
+come from the same kernel rule out simultaneous concentration at
+small contraction indices?
+
 One place to improve the bound is the loss from replacing
 $\mathbb E[|F|T^2]$ by $\sqrt{\mathbb E[F^2T^2]V}$. Try retaining its
 joint distribution with the middle component of $T$, whose multiplier
@@ -149,6 +156,15 @@ An argument using a new independent coordinate needs optimality after
 enlarging the space. The expansion for many independent copies holds
 for a fixed input law. Uniformity over a changing sequence of blocks
 would require additional Fourier estimates.
+
+The [two regularizations at zero](RADIAL_VARIATION.md#a-lower-bound-at-zero-without-harmonicity)
+give a lower bound of $89M/250$ for unit weighted inputs with $M\ge c$.
+Can the coefficient reach one? For the stronger perimeter
+test, can one prove $\mathbb EJ\ge\sqrt{2\pi d}\,M$ for the
+[angular crossing count](SIGN_TAIL.md#counting-crossings) on every
+squarefree cone? The [Laguerre test](RADIAL_VARIATION.md) rules out
+some harmonic local maxima in the full chaos. Can one control the loss
+of harmonicity along its improving directions?
 
 For a fixed order, [compactness in law](PROJECTIONS.md) now gives a
 maximizer on the countable weighted space. Equations (3) and (4) in

@@ -148,7 +148,7 @@ The residual has squared norm $V-s^2/(9(s+2))$, giving the claim.
 
 ## Keep the full quadratic projection
 
-**P+C, author only** · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
+**Lean** for the first bound below, **P+C** for the residual estimates · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
 For $d>2$ put $m=\mathbb E F^3$ and use the [gradient matrix](KYFAN.md)
 $A=\mathbb E[\nabla F\nabla F^\top]/d$ with $p=\operatorname{tr}(A^2)$.
 Then
@@ -159,6 +159,17 @@ $$
 The first bound keeps the anisotropy lost by replacing $p$ with $1/n$.
 Indeed $A$ is positive semidefinite with trace one, so equality in
 $p\ge 1/n$ requires $A=I/n$.
+
+The [Lean proof](Chaos/Core/QuadraticProjection.lean) of
+`WienerChaos.fourth_cumulant_lower_gradient` uses $B=dA$ to avoid division.
+For $Q=X^\top B X-\operatorname{tr} B$ and
+$G=|\nabla F|^2-d-(dm/2)F$, it proves
+$\mathbb E[QG]=2(d-1)\sum_{ij} B_{ij}^2$ and
+$\mathbb E Q^2=2\sum_{ij} B_{ij}^2$.
+Expand $\mathbb E[(G-(d-1)Q)^2]\ge0$ and use
+`gamma_perp_variance_le` to obtain the first bound.
+The identity for the whole matrix uses $d>2$ so that
+$\mathbb E[\partial_{ij}F]=0$.
 
 Twice integrating by parts gives
 $\mathbb E[(X_i X_j-\delta_{ij})F^2]=2dA_{ij}$ because

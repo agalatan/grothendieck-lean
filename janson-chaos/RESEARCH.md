@@ -132,6 +132,8 @@ These results are author-only paper arguments with arithmetic checks.
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
+| How are sign changes reflected in high Hermite degrees? | [Weighted sign tails and the crossing count](SIGN_TAIL.md) |
+| Can a homogeneous harmonic maximize in the full chaos? | [Radial variations and cubic dimension obstruction](RADIAL_VARIATION.md) |
 | How does the number of squarefree terms affect the high-degree bound? | [Critical support size and sign choices](POSTERIOR.md) |
 | What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
@@ -210,6 +212,7 @@ give entry points. These are source-level statements on this branch.
 | Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test or the harmonic integer test on both components | [AnyOrder](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and `pair_l1_lt_of_harmonic` |
 | Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
+| Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
 
 The variance-based real radial test is
@@ -236,7 +239,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | Squarefree, $d\ge2$, no three disjoint edges and pair codegree at most one | Strict in arbitrary dimension with arbitrary coefficients | [P+C, linear hypergraphs](LINEAR_MATCHING.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
-| Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | $s-3m^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
+| Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Upper bound on Stein variance after removing the quadratic and skewness terms, and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
 | Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
@@ -249,7 +252,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $d\ge40$, $n=\lfloor1.8d^2\rfloor$, subspace of rank at most $n$ | Strict for $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$ at unit variance. Separate matrix tests start at degree five | [P+C, trace estimates](TRACE_TILT.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7+(104/81)(s/3-V-b^2)$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, gain from every mode](STEIN.md#a-gain-from-every-stein-mode) |
-| $d\ge5$, $0<s\le(7A_d)^2\rho_d$ with $\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$. At zero skewness use $A_d^0$ instead | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md). The factor over $\rho_d$ exceeds $11.96$ at $d=5$ (zero skewness) and $3.74$ at $d=6$ (general) | [P+C, definitions and proof](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) |
+| $d\ge5$, $s\le R_d$, or $\mathbb EF^3=0$ and $s\le R_d^0$ | Absolute deficit at least $10^{-5}s$ for unit real chaos, including countable weighted limits. At order five the new cutoff is $216.09$ times the [original](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) $\rho_5$. The same cutoffs apply to the [lower-mode criterion](LOWER_MODES.md) after division by $1728^2 4^d$ | [P+C, degree-weighted sums and cutoff formulas](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree) |
 | $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
 | Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in any dimension, gap greater than $1/750$ at unit variance for $d\ge5$ | [P+C, overlap](OVERLAP.md) |
 | $d\ge2$, $R\ge61/100$, $\delta\le3/40$ in the spread test | Relative deficit greater than $V/800$ for $V>0$ | [P+C, spread](SPREAD.md) |
@@ -265,6 +268,9 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
 | Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |
 | Growing order, more than $1-(2/\pi)/(5407/6561)$ of gradient energy in $o(d^2)$ directions with fixed positive slack | Eventual strict sharp comparison | [P+C, subspace test](KYFAN.md) |
+| Unit weighted chaos $d\ge2$ with $M=\mathbb E\lvert F\rvert\ge c$ | $\Pr(\lvert F\rvert\le s)>(89/250)Ms/(1+8s/3)$ for $s>0$, with bounds on both regularizations at zero | [P+C, weighted spectral estimate](RADIAL_VARIATION.md#a-lower-bound-at-zero-without-harmonicity) |
+| Homogeneous harmonic local maximum in the full chaos with $M\ge c$, allowing a spare coordinate for odd $d$ | Explicit dimension test for $d\ge3$. Along such maxima as $d\to\infty$, $\liminf n/d^3>19/100$ for even orders and $>7/25$ for odd orders | [P+C, Laguerre variations](RADIAL_VARIATION.md) |
+| Sign of a global weighted maximizer, $d\ge2$ | The tail above $N$ divided by $W_d\sqrt{d/N}$ tends to a limit at most $c$, strictly smaller for nonlinear inputs | [P+C, crossing count](SIGN_TAIL.md) |
 | Global maximizer allowing fresh weighted coordinates, itself ordinary with partial Laplacians converging to zero, including countable squarefree inputs | Its sign has no projections of orders $1,\ldots,d-1$. There is an additional strict bound on harmonic tests in finite dimension | [P, Mellin endpoint and raising operators](MELLIN.md#a-boundary-form-and-the-lower-sign-projections) |
 | Nonlinear global maximizer $X+\sigma G$ with $X$ ordinary of order $d\ge3$, $\sigma>0$ and $G$ independent Gaussian of weight $d$ | On countably infinitely many old coordinates the second-variation deficit is nonzero at $r=\max(1,\lceil(d-2)/3\rceil)$ and noncompact in grades $r<k<d$ | [P, lower grades](TILT.md#a-necessary-gap-in-the-lower-grades) |
 | Every nonlinear global maximizer on the positive-weight space | Strictly positive $\mathbb E[\lvert F\rvert Q]$ with $Q=(I+L/d)(\tau-1)$ | [P, strict sign](NODAL_SIGN.md) |

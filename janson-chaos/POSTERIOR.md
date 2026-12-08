@@ -67,7 +67,10 @@ $$
  \frac{3K}{\sqrt d}\int_0^\infty h(v)\frac{dv}{v}.}                    \tag{1}
 $$
 Under the law with density $X_e^2$, condition on all coordinates
-outside a nonempty $e$ and the direction inside. Then
+outside a nonempty $e$ and the direction inside. In polar coordinates
+$X_i=r\theta_i$ on $e$, the bias factors as
+$r^{2|e|}\prod_{i\in e}\theta_i^2$, so radius and direction remain
+independent. Thus
 $R=\sum_{i\in e} X_i^2$ is chi-square with $3|e|$ degrees of freedom
 by polar integration. In the variable $y=\log R$,
 $$
@@ -241,7 +244,7 @@ of combined mass at most $e^{-w}$. This gives the claimed bounds
 with $\Phi(z)$ in place of $\Theta_d$ via (2) and (5).
 
 For disjoint edges there is equality up to $o(1)$ in (7).
-Keep just the terms at most $e^{-w}$. Their sum has mean
+Keep just the terms $\omega_e X_e^2\le e^{-w}$. Their sum has mean
 $\Theta_d+o(1)$ by the same CLT and variance at most $e^{-w}$ by
 independence. Thus its square root has expectation
 $\sqrt{\Theta_d}+o(1)$ by $|\sqrt x-\sqrt y|\le\sqrt{|x-y|}$.
@@ -282,7 +285,11 @@ $$
 This includes $\log N\le(\mu+\eta)d$ by Jensen, and allows arbitrarily
 many very small coefficients. For all sufficiently large $d$, the
 fraction of coefficient sign choices with $\mathbb E|F|\ge c$ is at
-most $\exp(-\exp(.44d))$. In particular **every sign choice** gives
+most $\exp(-\exp(.44d))$. The order threshold is uniform over all
+finite supports and coefficient arrays satisfying (8). This proof
+requires extremely large orders. Even the gap below has the scale
+$\exp(-1.37\cdot10^{-14}d)$, and we give no effective cutoff.
+In particular **every sign choice** gives
 strict comparison under (8) if either of the following holds.
 
 * The edge-by-vertex incidence matrix has rank $r$ over $\mathbb F_2$
