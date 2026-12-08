@@ -88,9 +88,7 @@ theorem hasDerivAt_G (hq : 1 < q) (x : Sample n) :
   unfold G' U B front back h a b u
   simp only [map_sum, map_mul, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib, mul_add]
   rw [← add_assoc, ← Finset.sum_add_distrib, add_comm]
-  apply congrArg₂ (· + ·)
-  · ring
-  · exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  exact congrArg₂ (· + ·) (by ring) (Finset.sum_congr rfl fun _ _ ↦ by ring)
 
 private theorem eqs (q : ℝ) (x : Sample n) :
     (∑ i, (f.w i : ℂ) * (conj (f.Z q x i) * conj (f.u i q x) - conj (f.v i q x))) =

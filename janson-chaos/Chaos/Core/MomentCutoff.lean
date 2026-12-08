@@ -38,9 +38,9 @@ private lemma triangle_bounds {J : ℝ → ℝ} (hJ : Continuous J)
     (intervalIntegral.integral_add_adjacent_intervals
       (hg.intervalIntegrable _ _) (hg.intervalIntegrable _ _)).symm
   constructor
-  · have hn : 0 ≤ ∫ t in 0..min c r, g t := by
-      apply intervalIntegral.integral_nonneg (le_min hc hr)
-      exact fun t ht ↦ mul_nonneg (sub_nonneg.mpr (ht.2.trans (min_le_right _ _))) (h0 _)
+  · have hn : 0 ≤ ∫ t in 0..min c r, g t :=
+      intervalIntegral.integral_nonneg (le_min hc hr) fun t ht ↦
+        mul_nonneg (sub_nonneg.mpr (ht.2.trans (min_le_right _ _))) (h0 _)
     have he : (∫ t in min c r..r, g t) = ∫ t in min c r..r, r - t := by
       apply intervalIntegral.integral_congr_Ioo_of_le (min_le_right _ _)
       intro t ht
@@ -88,9 +88,8 @@ theorem excess_cutoff {b δ : ℝ} (hb : 0 < b) (hδ : 0 < δ) :
       (sub_nonpos.mpr hx) hD.le)
   have hhi (x) (hx : (b + δ) ^ 2 ≤ x) : J x = 1 :=
     Real.smoothTransition.one_of_one_le ((one_le_div hD).mpr (sub_le_sub hx le_rfl))
-  have hright (x) (hx : (b + δ) ^ 2 ≤ x) : deriv J x = 0 := by
-    apply IsLocalMax.deriv_eq_zero
-    exact Eventually.of_forall fun y ↦ (h1 y).trans_eq (hhi x hx).symm
+  have hright (x) (hx : (b + δ) ^ 2 ≤ x) : deriv J x = 0 :=
+    IsLocalMax.deriv_eq_zero (Eventually.of_forall fun y ↦ (h1 y).trans_eq (hhi x hx).symm)
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := b ^ 2) (b := (b + δ) ^ 2)).exists_bound_of_continuousOn
     hf.continuousOn
   refine ⟨J, deriv J, max M 0, fun x ↦ (hJ.differentiable one_ne_zero x).hasDerivAt, hf, ?_,

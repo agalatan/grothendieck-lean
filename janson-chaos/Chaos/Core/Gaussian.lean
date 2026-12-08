@@ -371,10 +371,8 @@ lemma totalDegree_eq_of_ouL_eig {k : ℕ} {P : MvPolynomial ι ℝ}
   have hne : P.support.Nonempty := MvPolynomial.support_nonempty.2 hP
   obtain ⟨t, ht_mem, ht_max⟩ := Finset.exists_max_image P.support (fun s ↦ s.sum fun _ e ↦ e) hne
   set dt : ℕ := t.sum fun _ e ↦ e
-  have ht_deg : dt = P.totalDegree := by
-    apply le_antisymm (MvPolynomial.le_totalDegree ht_mem)
-    rw [MvPolynomial.totalDegree]
-    exact Finset.sup_le fun s hs ↦ ht_max s hs
+  have ht_deg : dt = P.totalDegree :=
+    le_antisymm (MvPolynomial.le_totalDegree ht_mem) (Finset.sup_le ht_max)
   have hcoeff := congrArg (fun Q : MvPolynomial ι ℝ ↦ Q.coeff t) heig
   have hL : (ouL P).coeff t = -(dt : ℝ) * P.coeff t := by
     have hPsum : P = ∑ s ∈ P.support, monomial s (P.coeff s) := P.as_sum
@@ -420,7 +418,7 @@ theorem WienerChaos.antipode_eq {k : ℕ} {F : MvPolynomial ι ℝ} (hF : Wiener
     antipode F = C ((-1 : ℝ) ^ k) * F := by
   classical
   let G : MvPolynomial ι ℝ := antipode F - C ((-1 : ℝ) ^ k) * F
-  suffices hG : G = 0 by exact sub_eq_zero.1 hG
+  suffices hG : G = 0 from sub_eq_zero.1 hG
   by_contra hne
   have heigG : ouL G = -((k : MvPolynomial ι ℝ) * G) := by
     dsimp [G]
@@ -431,9 +429,7 @@ theorem WienerChaos.antipode_eq {k : ℕ} {F : MvPolynomial ι ℝ} (hF : Wiener
   obtain ⟨t, ht_mem, ht_max⟩ := Finset.exists_max_image G.support (fun s ↦ s.sum fun _ e ↦ e) hsupp
   have ht_deg : t.sum (fun _ e ↦ e) = k := by
     rw [← hdegG]
-    apply le_antisymm (MvPolynomial.le_totalDegree ht_mem)
-    rw [MvPolynomial.totalDegree]
-    exact Finset.sup_le fun s hs ↦ ht_max s hs
+    exact le_antisymm (MvPolynomial.le_totalDegree ht_mem) (Finset.sup_le ht_max)
   have hct : G.coeff t = 0 := by
     change (antipode F - C ((-1 : ℝ) ^ k) * F).coeff t = 0
     rw [coeff_sub, coeff_C_mul]
@@ -940,9 +936,8 @@ theorem WienerChaos.toLp_mem_wienerChaos {d k : ℕ} {F : MvPolynomial (Fin d) �
     rw [hint2] at hint
     have hfac : ((∏ i, (α i).factorial : ℕ) : ℝ) ≠ 0 := by
       exact_mod_cast (Finset.prod_pos fun i _ ↦ Nat.factorial_pos (α i)).ne'
-    have hdiff : (k : ℝ) - (GaussianHilbertCompat.MultiIndex.totalDegree α : ℝ) ≠ 0 := by
-      intro h0
-      exact hne (Nat.cast_injective (sub_eq_zero.1 h0).symm)
+    have hdiff : (k : ℝ) - (GaussianHilbertCompat.MultiIndex.totalDegree α : ℝ) ≠ 0 :=
+      fun h0 ↦ hne (Nat.cast_injective (sub_eq_zero.1 h0).symm)
     rcases mul_eq_zero.1 hint with h1 | h2
     · exact (mul_eq_zero.1 h1).resolve_right hdiff
     · exact absurd h2 hfac

@@ -49,8 +49,8 @@ private def amp (F : MvPolynomial (Fin n) ℝ) (d : ℕ) (q : ℝ) (x : Sample n
   oldVal (gam F F) q x - d
 
 private theorem old_cont (P : MvPolynomial (Fin n) ℝ) :
-    Continuous (Function.uncurry (oldVal P)) := by
-  exact (MvPolynomial.continuous_eval _).comp (continuous_pi fun i ↦ by
+    Continuous (Function.uncurry (oldVal P)) :=
+  (MvPolynomial.continuous_eval _).comp (continuous_pi fun i ↦ by
     change Continuous (fun p : ℝ × Sample n ↦ ellipse 1 p.1 (p.2.1 i) (p.2.2 i))
     unfold ellipse major minor
     fun_prop)
@@ -176,8 +176,8 @@ theorem uniform_mass (hF : WienerChaos d F) (hd : 1 < d) (hv : gaussE n (F ^ 2) 
     (lower_pos_le hF hd hv (ε := 1 / 3 ^ d) (by positivity) le_rfl hq).1
   have hi (q : ℝ) (hq : q ∈ Set.Icc (2:ℝ) 3) : Integrable (lowerFn F d q) (law n) :=
     Integrable.of_integral_ne_zero (hp q hq).ne'
-  have hn (q : ℝ) (_ : q ∈ Set.Icc (2:ℝ) 3) (x : Sample n) : 0 ≤ lowerFn F d q x := by
-    exact lower_nonneg _ _ _ _
+  have hn (q : ℝ) (_ : q ∈ Set.Icc (2:ℝ) 3) (x : Sample n) : 0 ≤ lowerFn F d q x :=
+    lower_nonneg _ _ _ _
   have hc (x : Sample n) : ContinuousOn (fun q ↦ lowerFn F d q x) (Set.Icc (2:ℝ) 3) := by
     have hh := cont_q (old_cont F) x
     have ha : Continuous (fun q ↦ amp F d q x) :=

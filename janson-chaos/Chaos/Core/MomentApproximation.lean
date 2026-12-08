@@ -44,8 +44,8 @@ lemma smooth_deriv (hJ : ∀ x, HasDerivAt J (f x) x) (hf : Continuous f)
     (hb : ∀ x, |f x| ≤ M) (hbJ : ∀ x, |J x| ≤ 1) (s : ℝ) :
     HasDerivAt (smooth J) (smooth f s) s := by
   have hc : Continuous J := continuous_iff_continuousAt.mpr fun x ↦ (hJ x).continuousAt
-  have hd (z t : ℝ) : HasDerivAt (fun u ↦ J (u + z ^ 2)) (f (t + z ^ 2)) t := by
-    exact HasDerivAt.comp_add_const t (z ^ 2) (hJ _)
+  have hd (z t : ℝ) : HasDerivAt (fun u ↦ J (u + z ^ 2)) (f (t + z ^ 2)) t :=
+    HasDerivAt.comp_add_const t (z ^ 2) (hJ _)
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := gaussianReal 0 1) (x₀ := s)
     (F := fun t z : ℝ ↦ J (t + z ^ 2)) (F' := fun t z : ℝ ↦ f (t + z ^ 2))
     (s := Set.univ) (bound := fun _ ↦ M) univ_mem

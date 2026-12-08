@@ -49,9 +49,8 @@ private theorem bound_eval_radius (P : MvPolynomial (Fin n) ℝ) :
 
 private theorem bound_scaled_sq (i : Fin n) :
     Bound (Set.Ici 1) (fun q x ↦ f.u i q x ^ 2 / (q : ℂ) ^ (f.d - 1)) := by
-  have hd : WDeg f.w (f.d - 1) (pderiv i f.H) := by
-    intro m hm
-    exact ((wDeg_of_eigen f.hw f.eigen).pderiv i m hm).trans (Nat.sub_le_sub_left (f.hw i) _)
+  have hd : WDeg f.w (f.d - 1) (pderiv i f.H) := fun m hm ↦
+    ((wDeg_of_eigen f.hw f.eigen).pderiv i m hm).trans (Nat.sub_le_sub_left (f.hw i) _)
   obtain ⟨Q, hQ⟩ := hd.exists_eval_bound
   refine ((bound_eval_radius Q).pow 2).mono fun q hq x ↦ ?_
   have hpos : 0 < q := zero_lt_one.trans_le hq
