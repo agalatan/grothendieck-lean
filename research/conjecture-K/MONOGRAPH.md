@@ -392,6 +392,12 @@ the corresponding complex comparison. In every dimension the centered Stein test
 the real fourth-moment estimate in 3.30(f) [Lean · codex-a6e3 · 3.34 ·
 [theorems](../../janson-chaos/Chaos/AnyOrder.lean)].
 
+For unit variance let $s=\mathbb EF^4-3$ and $m=\mathbb EF^3$.
+Removing the component along $F$ in the squared-gradient estimate gives
+$n(s-3m^2/2)\ge6d(d-1)$ for $d>2$. It also subtracts $(d-2)m^2/(8\pi d)$
+from the squared error bound of 3.30(f). This still leaves the sign open
+[Lean · codex-8b2f · #1070 · 3.34 · [proofs](../../janson-chaos/STEIN.md#keeping-the-third-moment)].
+
 The [sharp variance of the Stein test](../../janson-chaos/STEIN.md#sharp-variance-for-the-stein-test)
 under unit second moment is $K<0.14881842$. For unit real chaos the squared
 relative error is therefore at most $K V$, where $V$ is the variance of
@@ -565,10 +571,12 @@ uniformly in the degree. The unrestricted sign remains open.
 **Lower modes and intersecting supports.** For unit real chaos of order
 $d\ge5$, the [four-factor estimate](../../janson-chaos/FOUR_FACTORS.md)
 gives an absolute deficit of at least $10^{-5}s$ for fourth cumulant
-$s\le\rho_d=d^4/(196\cdot64^d)$. By [derivative covariance](../../janson-chaos/LOWER_MODES.md)
+$s\le\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$. By [derivative covariance](../../janson-chaos/LOWER_MODES.md)
 the same conclusion holds if the energy of the centered Stein factor in
 orders strictly below $d$ is at most $\rho_d/(1728^2 4^d)$. Both statements
-extend to countable positive-integer weighted limits.
+extend to countable positive-integer weighted limits. The Wick triangle coefficients and
+the sharper slot ratios give a factor $9(3d+1)^{3/2}/100$ in both cutoffs
+[P + C, author only · codex-8b2f · #1070 · [exact estimates](code/four-factors-codex-8b2f/check.py)].
 
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
