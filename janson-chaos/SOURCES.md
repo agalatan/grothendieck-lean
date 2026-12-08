@@ -10,6 +10,22 @@ mathematics. The notes identify external inputs, including the
 [compactification theorem](PROJECTIONS.md) used for global maximizers.
 The raw conversations, books and local work folders are not dependencies.
 
+## Dilation, blocks and the mixture test
+
+Codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079).
+The supplied *SOS Audit & Tensor Inequality* includes the Part 18 discussion
+also supplied as *Granular Continuation*. The [inventory](../research/conjecture-K/INVENTORY.md)
+identifies both texts. The [mixture calculation](MIXTURE_BARRIER.md)
+derives the final entropy correction and tests the resulting product
+bound. The [exact two-block mixture](TWO_BLOCKS.md) replaces the
+asymptotic argument in Part 17 with finite gamma moment estimates and
+a conditional bound on the generator error. The [independent-block argument](BLOCK_CUMULANTS.md) uses
+Nourdin–Peccati, Theorem 2.8.12 and Corollary 2.8.14 for the two
+hypercontractive estimates. The normal approximation bounds in Chapter 5
+control the size of the error and by themselves leave its sign open.
+All three notes give exact replay commands. The [Lean dilation proof](Chaos/Core/Dilation.lean)
+uses only the Gaussian density and the package's polynomial calculus.
+
 ## Recent conversation inputs
 
 Line numbers are approximate locators within the supplied plain text.
@@ -187,11 +203,14 @@ for f in uniform resolvent check_collar summed matching cuts radial_weight trans
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
+python3 -IB -O "$base/posterior.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
+uv run --script "$base/star_six.py" || exit 1
+uv run --script "$base/matching_six.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
 uv run --script "$base/modes.py" || exit 1
@@ -200,13 +219,18 @@ uv run --script "$base/continuation.py"
 
 | Proof | Computation and scope |
 |---|---|
-| [Spherical compression](COMPRESSION.md) | [Exact arithmetic and spherical pairings](../research/conjecture-K/code/finite-rank-codex-15dd/compression.py), with the [marked complex cubic reduction](../research/conjecture-K/sources/finite-reduction-2026-11-16-gpt/REDUCTION.md) as a precursor. See §5 of that note for the older radius estimate. |
+| [Spherical compression](COMPRESSION.md) | [Exact arithmetic and spherical pairings](../research/conjecture-K/code/finite-rank-codex-15dd/compression.py), with the [marked complex cubic reduction](../research/conjecture-K/sources/finite-reduction-2026-11-16-gpt/REDUCTION.md) as a precursor. See §5 of that note for the older radius estimate. [restriction.py](../research/conjecture-K/code/finite-rank-codex-15dd/restriction.py) independently expands the finite restriction coefficients by the spherical Laplacian recurrence. The proofs give the domains and replay commands. |
+| [Harmonic ascent](HARMONIC_ASCENT.md) | [ascent.py](../research/conjecture-K/code/finite-rank-codex-15dd/ascent.py) checks both strict-growth cutoffs and samples the original and tilted norms by direct integration. See the proof for the Python 3.10+ replay command. |
+| [First-order deficit](HARMONIC_DEFICIT.md) and [sign spectrum](SIGN_BAND.md) | [Fourier terms and radial bounds](../research/conjecture-K/code/finite-rank-codex-15dd/deficit.py), [divergence checks](../research/conjecture-K/code/finite-rank-codex-15dd/band.py) and [Cartan identities](../research/conjecture-K/code/finite-rank-codex-15dd/cartan.py). The [26-variable example](CARTAN_CUBIC.md) uses [Tkachev, p. 1](https://arxiv.org/pdf/1001.2387). |
 | [Finite-rank reduction](FINITE_RANK.md) | [Exact finite samples](../research/conjecture-K/code/finite-rank-codex-15dd/check.py) for the Hermite matrix product, inversion, shifted elimination, and conditional moments of the distinct-index substitution. Run with `python3 -IB -O`. The dimension bound has a paper proof. |
 | [Mixed stability](MIXED_STABILITY.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the six error coefficients and the local, global and conditional slopes. The constrained maximum argument is analytic. |
+| [Order-six stars](STAR_SIX.md) | [star_six.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/star_six.py) checks degree profiles in integers and bounds all nine tangent values using 160-bit Arb intervals with python-flint 0.9.0. |
+| [Order-six disjoint-pair test](MATCHING_SIX.md) | [matching_six.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/matching_six.py) checks the five degree ranges, tilted spectrum and layer estimates using the linear matching bins with 160-bit Arb intervals. |
 | [Large coordinate](BALANCED.md#large-coordinate-marginals) and [Waring perturbations](WARING.md#explicit-balls-for-mixed-wick-perturbations) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the half-normal cells, endpoints, monotonicity constants and dominant-axis weight. The diffuse perturbation test uses the existing contraction estimates. |
 | [Balanced supports](BALANCED.md), [higher splits](SCALE_TANGENT.md) and [independent noise](PARTS_11_14.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the maximum and aggregate marginal cutoffs paired with the overlap table, the two-plane example, the two order-five eigenvalue signs and the cubic crossing by Arb. The asymptotic separation is analytic. |
 | [Two-coordinate gap and matching number two](TWO_MATCHING.md) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the phase estimates, radial tangents and sparse remainder cutoffs using rational arithmetic. The [mixed quadratic argument](MIXED_QUADRATIC.md) is analytic. |
 | [Linear hypergraphs](LINEAR_MATCHING.md) | [linear_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/linear_matching.py) bounds independent square products with 160-bit Arb intervals. Run with uv as in the proof. The sign and incidence reductions are analytic. |
+| [Repeated pairs](PAIR_MATCHING.md) and [star smoothing](STAR_SMOOTHING.md) | [pair_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/pair_matching.py) checks incidence counts, the reciprocal multiplier and product estimates. [star_smoothing.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/star_smoothing.py) bounds every coefficient split by tangent planes. Run both with uv and python-flint 0.9.0 as in the proofs. |
 | [Resolvent estimate](RESOLVENT.md) | [resolvent.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/resolvent.py) reuses the profile majorant from uniform.py and checks the new scalar inequality, shifted moment and tilt table over the rationals. |
 | [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |
 | [First small-cumulant range](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) | [check_collar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/check_collar.py) checks the scalar estimates for this earlier range. |
@@ -222,6 +246,7 @@ uv run --script "$base/continuation.py"
 | [Round 11 and extensions](GRAM.md) | [round11.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py) checks kernel algebra, the [two ranges](SPECTRAL.md), the [five-factor contradiction](CROSSING.md), [subspace constants](KYFAN.md) and [trigamma arithmetic](MELLIN.md). It does not check the analytic or compactness arguments. |
 | [Diagonal estimates](DRIFT.md) | [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) bounds the tail of the exact drift series, brackets its zero and certifies the scalar inequalities for the replacement potentials. |
 | [Gaussian mixture](MIXTURE.md) | [mixture.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/mixture.py) verifies the squared multiplier minorant, finite subspace tests and elementary constants in the terminal examples. |
+| [Posterior overlap](POSTERIOR.md) | [posterior.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/posterior.py) checks rational inequalities, tracks the arithmetic of constants such as the factor 48, and enumerates finite signed Walsh examples. The estimates producing those constants are analytic. The uniform transfer uses uniform.py and mixture.py. |
 | [Damping](DAMPED.md) and [shift](SHIFT.md) | [damped.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/damped.py) checks the linear multiplier estimate, moment bounds and finite rows in rational arithmetic. |
 | [Trace estimates](TRACE_TILT.md) | [trace_tilt.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/trace_tilt.py) checks the exponential minorant, matrix tests, example and first-trace constants. Replay uniform.py and damped.py too. The Wick and radial identities are paper proofs. |
 | [Small orders](SMALL_RADIAL.md) | [small_radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/small_radial.py) checks all radial indices at the stated padded dimensions, including both tails. |

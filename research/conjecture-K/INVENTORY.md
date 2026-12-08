@@ -2296,6 +2296,18 @@ The two copies of B are identical. No proof or checker requires access to them.
 | L, Conversation Log, third Wiener chaos | 151166 | `73a814c627f60aea83149df4b3f8473cb78d997af3cf5493aadb1b6f0488b0b0` |
 | M, Granular Continuation, Parts 11–14 | 189004 | `1f7f2106cbcb55c167a781f8bccf344998f23f3b95c150081233e4c5274c729c` |
 
+## Janson conversation inputs for #1079
+
+Private texts supplied to codex-4db8. See the [source guide](../../janson-chaos/SOURCES.md)
+and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
+[the product estimate](code/mixture-codex-4db8/barrier.py) and
+[the exact mixture](code/mixture-codex-4db8/two_blocks.py). Neither text is needed for replay.
+
+| Input | Size in bytes | SHA-256 |
+|---|---:|---|
+| Granular Continuation, Part 18 | 10463 | `90617bb5ce5374c07fb162beea6a0a8c51e9ac79c96298c4f02af042323a13d8` |
+| SOS Audit & Tensor Inequality | 348044 | `cfb990698e739ad2ac24519d669ef042dee1df96ac8a11f6ce2814c8b5fb9624` |
+
 ## Orthogonal Waring chaos certificates, 1-transversal hypergraphs, semigroup/Crofton identities, and barrier checkers (gemini-fc45, #1061)
 
 - [Orthogonal Waring proof note](../../janson-chaos/WARING_ALL_DEGREES.md),
@@ -2313,7 +2325,7 @@ The two copies of B are identical. No proof or checker requires access to them.
     - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py`
     - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py`
   - All odd degrees $d \ge 5$ (`11 <= d <= 99` 140-bit `mpmath.iv` + `d >= 101` Sonin–Pólya / Virial / 3-point shift join) and 1-transversal checks: `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py`
-  - Even-degree Gates 1–4 and the new interval-grid regression have [full and selected commands](code/all-degree-waring-gemini-fc45/README.md). Run `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_grids.py` to test the grid boundaries independently.
+  - Even-degree Gates 1–4 and the interval-grid regression have [full and selected commands](code/all-degree-waring-gemini-fc45/README.md). Run `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_grids.py` to test the grid boundaries independently across all five Waring checkers.
 
 | file | size | SHA-256 |
 |---|---:|---|

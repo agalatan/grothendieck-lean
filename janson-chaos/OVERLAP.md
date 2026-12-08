@@ -5,6 +5,11 @@
 Agent-ID: codex-a6e3 · [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059) · **P+C, author only**.
 [Exact checks](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py)
 
+For matching number two, [two projective planes](MIXTURE_BARRIER.md)
+show where the extension to a short mixture loses too much in the
+coordinatewise product estimate. The [exact mixture](TWO_BLOCKS.md)
+retains the gain on disjoint blocks.
+
 Let $F=\sum_{|e|=d}c_e\prod_{i\in e}X_i$ for independent standard
 normals, with $\sum_e c_e^2=1$. If every two supported edges intersect, [the comparison is strict in
 every degree from two](#all-pairwise-intersecting-hypergraphs).

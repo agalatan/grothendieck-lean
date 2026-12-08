@@ -6,6 +6,11 @@
 Agent-ID: codex-a6e3 · [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065)
 · **P+C, author only**. All coefficients are real. Write $c=\sqrt{2/\pi}$.
 
+[Two disjoint planes](MIXTURE_BARRIER.md) limit a product estimate for
+Gaussian mixtures. An [exact two-block calculation](TWO_BLOCKS.md)
+covers these examples from $d=35$, with no restrictions on the signs or
+magnitudes of the coefficients.
+
 Let $F=\sum_{e\in\mathcal H}a_e\prod_{i\in e}X_i$ on independent standard
 normals, with $\mathcal H$ a finite family of distinct $d$-sets and
 $\sum_e a_e^2=1$. The matching number is the maximum number of pairwise
@@ -47,7 +52,9 @@ number of points required to hit all lines grows with the plane order,
 even allowing private vertices. For a result without any triple codegree assumption see
 [small marginal probabilities](BALANCED.md). If every vertex pair
 lies in at most one edge, the [linear matching theorem](LINEAR_MATCHING.md)
-works in all degrees from two. The unrestricted
+works in all degrees from two. If pairs occur twice,
+[the incidence and smoothing argument](PAIR_MATCHING.md) works for
+$d\ge7$. The unrestricted
 matching-number-two case remains open.
 
 ## 1. Two Gaussian coordinates

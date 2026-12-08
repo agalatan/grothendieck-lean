@@ -3,8 +3,12 @@
 This package studies the sharp `L¹`–`L²` comparison in Janson’s problem at `p = 1`.
 
 * In every dimension, the Lean proofs give `E|F| < √(2/π) ‖F‖₂` for nonzero real chaos
-  of order 3 or 4 and `E|Q| < (√π/2) ‖Q‖₂` for nonzero complex chaos of bidegree
-  `(2,1)`, `(3,1)` or `(2,2)` ([#1028](https://github.com/agalatan/grothendieck-lean/issues/1028)).
+  of order 2, 3 or 4. The complex bound `E|Q| < (√π/2) ‖Q‖₂` holds for nonzero pairs
+  of real quadratic chaoses and for nonzero complex chaos of bidegree
+  [`(1,1)`](Chaos/NearGauss/Wick11.lean), `(2,1)`, `(3,1)` or `(2,2)`
+  ([#1028](https://github.com/agalatan/grothendieck-lean/issues/1028)).
+  At order 2 the [signed Stein identity](STEIN.md#the-signed-identity-in-lean) also gives
+  an explicit lower bound on the real deficit in terms of the fourth cumulant.
 * For arbitrary positive orders, [Chaos.AnyOrder](Chaos/AnyOrder.lean) gives sufficient
   dimension and harmonicity conditions, a lower bound for the fourth cumulant and an
   absolute-moment estimate. For example, the strict real comparison holds for
