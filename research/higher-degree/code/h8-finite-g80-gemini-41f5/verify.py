@@ -1152,7 +1152,15 @@ def verify_rows_and_tails(data: dict, pi_iv: tuple[F, F], sh8g_piece_rooms: dict
         a15_ao = dyadic_to_frac(r["all15_max_A_odd6_hi_dy"])
         a15_mu = dyadic_to_frac(r["all15_min_mu5_eff_lo_dy"])
         if t_num < 8000:
-            check(not a15_cert, f"{tag}: unexpected all15_certified on < 0.8000")
+            check(a15_cert is False, f"{tag}: unexpected all15_certified on < 0.8000")
+            check(
+                r["all15_kappa_hi_dy"] == [0, 0, 0]
+                and r["all15_emax_hi_dy"] == [0, 0, 0]
+                and r["all15_s_zero_hi_dy"] == [0, 0, 0]
+                and r["all15_max_A_odd6_hi_dy"] == [0, 0, 0]
+                and r["all15_min_mu5_eff_lo_dy"] == [0, 0, 0],
+                f"{tag}: uncertified ALL-15 row must keep zero placeholder dyadics",
+            )
         else:
             check(a15_cert is True, f"{tag}: missing all15_certified on >= 0.8000")
             check(0 < a15_ao < 1 and a15_mu > 0, f"{tag}: ALL-15 A*odd6/p2 < 1 or mu5_eff > 0 failed")
@@ -1186,45 +1194,86 @@ def verify_rows_and_tails(data: dict, pi_iv: tuple[F, F], sh8g_piece_rooms: dict
 # 7. Top-Level Verification Entrypoint & Optional C++17 Spot/Full Replay
 # ============================================================================
 
+def _parse_exact_rung_list(raw: str, ctx: str) -> list[list[int]]:
+    s = raw.strip()
+    check(len(s) > 0, f"empty rung list in {ctx}")
+    tuple_pat = re.compile(r"\{\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\}")
+    rungs: list[list[int]] = []
+    pos = 0
+    n = len(s)
+    while pos < n:
+        m = tuple_pat.match(s, pos)
+        check(m is not None, f"unparsed token in {ctx} rung list at offset {pos}: {s[pos:pos + 40]!r}")
+        rungs.append([int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))])
+        pos = m.end()
+        while pos < n and s[pos].isspace():
+            pos += 1
+        if pos < n:
+            check(s[pos] == ",", f"expected ',' in {ctx} rung list at offset {pos}: {s[pos:pos + 40]!r}")
+            pos += 1
+            while pos < n and s[pos].isspace():
+                pos += 1
+    check(len(rungs) > 0, f"empty rungs in {ctx}")
+    return rungs
+
+
 def parse_cpp_ladder_banks(cpp_src: str) -> tuple[list[dict], list[dict]]:
-    """Parse the exact compiled Sturm (get_inf_ladders) and Bernstein (get_coup_ladders)
-    rational initializer lists from certify_h8_finite.cpp so result.json cannot diverge
-    from the C++ binary's compiled ladder banks."""
+    """Strictly parse the entire compiled Sturm (get_inf_ladders) and Bernstein (get_coup_ladders)
+    rational initializer lists from certify_h8_finite.cpp with zero unparsed residual text, so
+    result.json cannot diverge from the C++ binary's compiled ladder banks."""
     m_inf = re.search(
-        r"static std::vector<InfLadder> get_inf_ladders\(\)\s*\{\s*return\s*\{(.*?)\n  \};\n\}",
+        r"static\s+std::vector<InfLadder>\s+get_inf_ladders\(\)\s*\{\s*return\s*\{(.*?)\}\s*;\s*\}",
         cpp_src,
         flags=re.S,
     )
     check(m_inf is not None, "failed to locate get_inf_ladders() in certify_h8_finite.cpp")
+    s_inf = m_inf.group(1).strip()
+    check(len(s_inf) > 0, "empty get_inf_ladders() body")
+    inf_pat = re.compile(r"\{\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s*\}")
     inf_lads: list[dict] = []
-    for line in m_inf.group(1).splitlines():
-        s = line.strip()
-        if not s:
-            continue
-        m_row = re.match(r"\{(-?\d+),\s*(-?\d+),\s*\{(.*)\}\},?$", s)
-        check(m_row is not None, f"unparseable InfLadder line: {s[:80]}")
+    pos = 0
+    while pos < len(s_inf):
+        m_row = inf_pat.match(s_inf, pos)
+        check(m_row is not None, f"unparsed token in get_inf_ladders() at offset {pos}: {s_inf[pos:pos + 60]!r}")
         bn, bd = int(m_row.group(1)), int(m_row.group(2))
-        rungs = [[int(a), int(b), int(c), int(d)] for a, b, c, d in re.findall(r"\{(-?\d+),(-?\d+),(-?\d+),(-?\d+)\}", m_row.group(3))]
-        check(len(rungs) > 0, "empty InfLadder rungs in C++")
+        rungs = _parse_exact_rung_list(m_row.group(3), f"InfLadder({bn}/{bd})")
         inf_lads.append({"beta": [bn, bd], "rungs": rungs})
+        pos = m_row.end()
+        while pos < len(s_inf) and s_inf[pos].isspace():
+            pos += 1
+        if pos < len(s_inf):
+            check(s_inf[pos] == ",", f"expected ',' in get_inf_ladders() at offset {pos}")
+            pos += 1
+            while pos < len(s_inf) and s_inf[pos].isspace():
+                pos += 1
 
     m_coup = re.search(
-        r"static std::vector<CoupLadder> get_coup_ladders\(\)\s*\{\s*return\s*\{(.*?)\n  \};\n\}",
+        r"static\s+std::vector<CoupLadder>\s+get_coup_ladders\(\)\s*\{\s*return\s*\{(.*?)\}\s*;\s*\}",
         cpp_src,
         flags=re.S,
     )
     check(m_coup is not None, "failed to locate get_coup_ladders() in certify_h8_finite.cpp")
+    s_coup = m_coup.group(1).strip()
+    check(len(s_coup) > 0, "empty get_coup_ladders() body")
+    coup_pat = re.compile(
+        r"\{\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s*\}"
+    )
     coup_lads: list[dict] = []
-    for line in m_coup.group(1).splitlines():
-        s = line.strip()
-        if not s:
-            continue
-        m_row = re.match(r"\{(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*\{(.*)\}\},?$", s)
-        check(m_row is not None, f"unparseable CoupLadder line: {s[:80]}")
+    pos = 0
+    while pos < len(s_coup):
+        m_row = coup_pat.match(s_coup, pos)
+        check(m_row is not None, f"unparsed token in get_coup_ladders() at offset {pos}: {s_coup[pos:pos + 60]!r}")
         an, ad, bn, bd = int(m_row.group(1)), int(m_row.group(2)), int(m_row.group(3)), int(m_row.group(4))
-        rungs = [[int(a), int(b), int(c), int(d)] for a, b, c, d in re.findall(r"\{(-?\d+),(-?\d+),(-?\d+),(-?\d+)\}", m_row.group(5))]
-        check(len(rungs) > 0, "empty CoupLadder rungs in C++")
+        rungs = _parse_exact_rung_list(m_row.group(5), f"CoupLadder(A={an}/{ad},beta={bn}/{bd})")
         coup_lads.append({"A": [an, ad], "beta": [bn, bd], "rungs": rungs})
+        pos = m_row.end()
+        while pos < len(s_coup) and s_coup[pos].isspace():
+            pos += 1
+        if pos < len(s_coup):
+            check(s_coup[pos] == ",", f"expected ',' in get_coup_ladders() at offset {pos}")
+            pos += 1
+            while pos < len(s_coup) and s_coup[pos].isspace():
+                pos += 1
 
     return (inf_lads, coup_lads)
 
@@ -1305,6 +1354,7 @@ def run_all_checks(
     verify_sharp_coupled_sos_and_triangle_theorem1()
     lad_info = verify_all_ladders(data)
     row_info = verify_rows_and_tails(data, bind_info["pi_iv"], bind_info["sh8g_piece_rooms"])
+    format_markdown_tables(data, bind_info["sh8g_piece_rooms"])
     return {"ladders": lad_info, "rows": row_info, "sh8g_rooms": bind_info["sh8g_piece_rooms"]}
 
 
@@ -1333,6 +1383,11 @@ def replay_cpp_binary(cpp_path: Path, threads: int, single_idx: int, base_data: 
             bm, rm = base_data["meta"], rep_data["meta"]
             for mk in ("certifier", "agent_id", "source_sha256", "witness", "tau_max", "n_tau_slabs"):
                 check(bm[mk] == rm[mk], f"bank-export meta.{mk} mismatch")
+            check(
+                bm["pi_iv"]["lo_dy"] == rm["pi_iv"]["lo_dy"] and bm["pi_iv"]["hi_dy"] == rm["pi_iv"]["hi_dy"],
+                "bank-export meta.pi_iv dyadic mismatch",
+            )
+            check(rep_data["rows"] == [], "bank-export rows should be empty")
             check(base_data["inf_ladders"] == rep_data["inf_ladders"], "bank-export inf_ladders mismatch")
             check(base_data["coup_ladders"] == rep_data["coup_ladders"], "bank-export coup_ladders mismatch")
             return
@@ -1346,16 +1401,17 @@ def replay_cpp_binary(cpp_path: Path, threads: int, single_idx: int, base_data: 
         compare_receipts_exact(base_data, rep_data, single_idx=single_idx)
 
 
-def print_markdown_tables(data: dict, sh8g_rooms: dict) -> None:
-    print("\n=== Outward-Rounded Markdown Summary Table (21 g80 Rows) ===")
-    print(
+def format_markdown_tables(data: dict, sh8g_rooms: dict) -> str:
+    lines: list[str] = []
+    lines.append("\n=== Outward-Rounded Markdown Summary Table (21 g80 Rows) ===")
+    lines.append(
         "| Row | $Z_0^{\\mathrm{hi}}$ | $Z_{\\mathrm{ret}}^{\\mathrm{hi}}$ | "
         "$\\kappa_{2,\\mathrm{plain}}^{\\mathrm{hi}}$ | $\\kappa_3^{\\mathrm{ret,hi}}$ | "
         "$\\kappa_9^{\\mathrm{ret,hi}}$ | $E_{\\max,9}^{\\mathrm{ret,hi}}$ | "
         "$\\kappa_{15}^{\\mathrm{ret,hi}}$ | $E_{\\max,15}^{\\mathrm{ret,hi}}$ | "
         "$\\mu_{5,\\mathrm{eff}}^{\\mathrm{lo}}$ |"
     )
-    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for r in data["rows"]:
         tag = r["tag"]
         t_num = r["t_num"]
@@ -1366,6 +1422,10 @@ def print_markdown_tables(data: dict, sh8g_rooms: dict) -> None:
         r9_k = dyadic_to_frac(r["ret9_kappa_hi_dy"])
         r9_e = dyadic_to_frac(r["ret9_emax_hi_dy"])
         a15_cert = r["all15_certified"]
+        check(
+            (a15_cert is False and t_num < 8000) or (a15_cert is True and t_num >= 8000),
+            f"format_markdown_tables: inconsistent all15_certified={a15_cert} on {tag}",
+        )
         a15_k = dyadic_to_frac(r["all15_kappa_hi_dy"])
         a15_e = dyadic_to_frac(r["all15_emax_hi_dy"])
         a15_mu = dyadic_to_frac(r["all15_min_mu5_eff_lo_dy"])
@@ -1374,12 +1434,12 @@ def print_markdown_tables(data: dict, sh8g_rooms: dict) -> None:
         a15_e_s = "—" if not a15_cert else ("0" if a15_e == 0 else fmt_dec(a15_e, 6, upper=True))
         a15_m_s = "—" if not a15_cert else fmt_dec(a15_mu, 5, upper=False)
         p2_k_s = fmt_dec(p2_k, 5, upper=True) if t_num >= 8200 else f"{fmt_dec(p2_k, 5, upper=True)}*"
-        print(
+        lines.append(
             f"| `{tag}` | `{fmt_dec(z0_hi, 5, upper=True)}` | `{fmt_dec(zr_hi, 5, upper=True)}` | "
             f"`{p2_k_s}` | `{fmt_dec(r3_k, 5, upper=True)}` | `{fmt_dec(r9_k, 5, upper=True)}` | "
             f"`{r9_e_s}` | `{a15_k_s}` | `{a15_e_s}` | `{a15_m_s}` |"
         )
-    print("\n=== Lower-Row E_max Profiles (0.7400..0.8300) ===")
+    lines.append("\n=== Lower-Row E_max Profiles (0.7400..0.8300) ===")
     for r in data["rows"]:
         if r["t_num"] <= 8300:
             tag = r["tag"]
@@ -1388,16 +1448,28 @@ def print_markdown_tables(data: dict, sh8g_rooms: dict) -> None:
             r3_e = dyadic_to_frac(r["ret3_emax_hi_dy"])
             r9_e = dyadic_to_frac(r["ret9_emax_hi_dy"])
             r9_s = dyadic_to_frac(r["ret9_s_zero_hi_dy"])
-            a15_e = dyadic_to_frac(r["all15_emax_hi_dy"])
-            a15_s = dyadic_to_frac(r["all15_s_zero_hi_dy"])
             rm = sh8g_rooms.get(tag, F(0))
-            print(
+            if r["all15_certified"]:
+                a15_e = dyadic_to_frac(r["all15_emax_hi_dy"])
+                a15_s = dyadic_to_frac(r["all15_s_zero_hi_dy"])
+                a15_str = f"A15_E<={fmt_dec(a15_e, 6, upper=True)} (s0<={fmt_dec(a15_s, 5, upper=True)})"
+            else:
+                a15_str = "A15_E=— (not certified)"
+            line = (
                 f"  {tag} (min piece room >= {fmt_dec(rm, 7, upper=False)}): "
                 f"P2_E<={fmt_dec(p2_e, 6, upper=True)} (s0<={fmt_dec(p2_s, 5, upper=True)}) | "
                 f"R3_E<={fmt_dec(r3_e, 6, upper=True)} | "
                 f"R9_E<={fmt_dec(r9_e, 6, upper=True)} (s0<={fmt_dec(r9_s, 5, upper=True)}) | "
-                f"A15_E<={fmt_dec(a15_e, 6, upper=True)} (s0<={fmt_dec(a15_s, 5, upper=True)})"
+                f"{a15_str}"
             )
+            if not r["all15_certified"]:
+                check("A15_E<=" not in line, f"uncertified row {tag} printed numeric A15_E bound")
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def print_markdown_tables(data: dict, sh8g_rooms: dict) -> None:
+    print(format_markdown_tables(data, sh8g_rooms))
 
 
 def main() -> int:

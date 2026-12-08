@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live negative and corruption control suite (32/32 controls) for verify.py
+"""Live negative and corruption control suite (36/36 controls) for verify.py
 on g80 finite-amplitude H8 closure (Refs #453, #627).
 
 Agent-ID: gemini-41f5
@@ -9,6 +9,7 @@ AST-audited: zero floating-point literals/calls, zero Decimal usage, zero assert
 
 import copy
 from fractions import Fraction as F
+import hashlib
 from pathlib import Path
 import sys
 
@@ -49,7 +50,7 @@ def main() -> int:
         base_size,
         audit_self_files=(HERE / "verify.py", Path(__file__).resolve()),
     )
-    print("[test_controls.py] Baseline verification passed; running 32 negative/corruption controls...")
+    print("[test_controls.py] Baseline verification passed; running 36 negative/corruption controls...")
 
     # 1. AST assert statement injection:
     expect_failure(
@@ -264,7 +265,53 @@ def main() -> int:
         lambda: V.replay_cpp_binary(cpp_path, 1, -2, base_data),
     )
 
-    print("[test_controls.py] ALL 32/32 NEGATIVE & CORRUPTION CONTROLS PASSED.")
+    # 33. Uncertified ALL-15 row (< 0.8000) with nonzero placeholder dyadic rejected:
+    def c33():
+        d = copy.deepcopy(base_data)
+        d["rows"][0]["all15_emax_hi_dy"] = [0, 1, -10]
+        V.run_all_checks(d, base_cpp, repo_root, base_size)
+    expect_failure("C33_uncertified_all15_nonzero_placeholder_rejected", c33)
+
+    # 34. Lower-row table formatter regression check (never prints numeric A15_E<= on < 0.8000,
+    #     and rejects inconsistent all15_certified=True on < 0.8000):
+    base_out = V.run_all_checks(base_data, base_cpp, repo_root, base_size)
+    tbl_txt = V.format_markdown_tables(base_data, base_out["sh8g_rooms"])
+    for uncert_tag in ("0.7400", "0.7600", "0.7800", "0.7900"):
+        matched = [ln for ln in tbl_txt.splitlines() if ln.startswith(f"  {uncert_tag} ")]
+        V.check(len(matched) == 1, f"missing lower-row profile line for {uncert_tag}")
+        V.check(
+            "A15_E=— (not certified)" in matched[0] and "A15_E<=" not in matched[0],
+            f"regression: uncertified row {uncert_tag} printed false numeric A15_E bound",
+        )
+    for cert_tag in ("0.8000", "0.8100", "0.8200", "0.8300"):
+        matched = [ln for ln in tbl_txt.splitlines() if ln.startswith(f"  {cert_tag} ")]
+        V.check(len(matched) == 1 and "A15_E<=+0.00" in matched[0], f"missing certified A15_E on {cert_tag}")
+
+    def c34():
+        d = copy.deepcopy(base_data)
+        d["rows"][0]["all15_certified"] = True
+        V.format_markdown_tables(d, base_out["sh8g_rooms"])
+    expect_failure("C34_lower_table_formatter_uncertified_all15_regression", c34)
+
+    # 35. Spaced extra tuple in C++ get_inf_ladders() rejected by strict source bank parser:
+    def c35():
+        d = copy.deepcopy(base_data)
+        bad_cpp = base_cpp.replace("{0,1,0,1}", "{0, 1, 2, 1}, {0,1,0,1}", 1)
+        V.check(bad_cpp != base_cpp, "failed to inject spaced tuple into C++ source")
+        d["meta"]["source_sha256"] = hashlib.sha256(bad_cpp.encode("utf-8")).hexdigest()
+        V.run_all_checks(d, bad_cpp, repo_root, base_size)
+    expect_failure("C35_cpp_bank_spaced_extra_tuple_rejected", c35)
+
+    # 36. Unparsed token/comment in C++ get_coup_ladders() rejected by strict source bank parser:
+    def c36():
+        d = copy.deepcopy(base_data)
+        bad_cpp = base_cpp.replace("get_coup_ladders() {\n  return {", "get_coup_ladders() {\n  return { /*extra*/ ", 1)
+        V.check(bad_cpp != base_cpp, "failed to inject unparsed token into C++ source")
+        d["meta"]["source_sha256"] = hashlib.sha256(bad_cpp.encode("utf-8")).hexdigest()
+        V.run_all_checks(d, bad_cpp, repo_root, base_size)
+    expect_failure("C36_cpp_bank_unparsed_token_rejected", c36)
+
+    print("[test_controls.py] ALL 36/36 NEGATIVE & CORRUPTION CONTROLS PASSED.")
     return 0
 
 
