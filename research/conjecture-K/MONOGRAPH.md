@@ -688,6 +688,17 @@ intersecting family. The independent-product estimate also gives
 strict comparison for any squarefree sum of at most $3d(d-1)/2$ terms
 when $d\ge5$ [P + C, author only · codex-a6e3 · #1065 · 3.73a · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+Allowing each vertex pair to occur twice still gives strict comparison
+from order seven for squarefree supports with no three disjoint edges.
+If some vertex leaves an intersecting family, a Gaussian divided by
+an independent chi variable turns a conditional square root into a
+mixed quadratic test. This retains a random factor on the unbounded
+part of the star. Otherwise incidence counts bound the support size.
+In order seven the remaining contradiction compares two bounds on
+the mean intersection under the squared sign projection, discounting
+self-intersections [P + C, author only · codex-a6e3 · #1065 · 3.73b ·
+[proof](../../janson-chaos/PAIR_MATCHING.md) and [star smoothing](../../janson-chaos/STAR_SMOOTHING.md)].
+
 At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
 give a second sufficient condition independent of triple codegrees.
 The proof conditions a disjoint pair to find a cover and uses two
@@ -710,6 +721,26 @@ The [audit of Parts 11–14](../../janson-chaos/PARTS_11_14.md) gives
 a sharp independent noise threshold for the third Hermite polynomial
 and a stronger [subspace test](../../janson-chaos/KYFAN.md).
 [P + C for 3.74–3.76 with the scopes in the ledger, author only · codex-a6e3 · #1065 and #1068 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+For [order-six stars](../../janson-chaos/STAR_SIX.md), assume each pair
+of vertices occurs at most twice and some vertex leaves a pairwise
+intersecting family. Counting repeated pairs bounds the residual family
+by 55 edges when it has no common point. Splitting each Gaussian square
+into independent beta and gamma factors keeps the gamma variables shared.
+A change of measure using the minimum mean intersection then bounds the
+residual Laplace transform. This yields strict comparison independently
+of the number of edges through the chosen vertex [P + C, author only ·
+codex-a6e3 · #1065 · 3.74a · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+In the [complementary case](../../janson-chaos/MATCHING_SIX.md),
+suppose no three edges are pairwise disjoint. A count of repeated
+pairs gives at most 157 edges. For each disjoint pair the mixed
+quadratic comparison prices the mass hitting the union exactly twice
+separately. Integrating the resulting inequalities over the edge law
+from the sign projection contradicts a tilted spectral estimate.
+The two cases prove strict comparison for all order-six squarefree
+supports of matching number at most two and pair codegree at most two
+[P + C, author only · codex-a6e3 · #1065 · 3.74b · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 The [mixed quadratic stability theorem](../../janson-chaos/MIXED_STABILITY.md)
 proves the limiting relative slope $1/96$ from 3.21 (e5) and a positive
@@ -775,6 +806,20 @@ to the unrestricted supremum at every fixed order
 increases the harmonic lower bound when $m\le\max(d,C_d(d-1)(d-2))$,
 with $C_d=4/5$ for even $d$ and $16/15$ for odd $d$
 [P + C, author only · codex-15dd · 3.28a · #1109].
+
+In real orders three and four the $1/m$ loss is necessary.
+For each of full, harmonic and squarefree chaos the maximum equals
+$c-ce_d/(24m)+o(1/m)$, where $c=\sqrt{2/\pi}$ and $e_d$ is the
+infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ over unit inputs.
+[Replication and deletion of repeated indices](../../janson-chaos/HARMONIC_DEFICIT.md)
+identify the three infima for all $d\ge3$.
+The [Cartan cubic](../../janson-chaos/CARTAN_CUBIC.md) gives $e_3\le270/7$,
+against a lower bound of $36$. At $n=26$ the harmonic fourth-moment
+floor of $408/91$ is [proved in Lean](../../janson-chaos/Chaos/Core/HarmonicFourth.lean)
+as a corollary of the all-order radial floor with skewness [#1122].
+The same asymptotic formula at $d\ge5$
+would follow from vanishing of the [short sign band](../../janson-chaos/SIGN_BAND.md)
+along maximizing sequences [P+C, author only · codex-15dd · 3.28b · #1116].
 
 **The radius.** The sharp radius bound **E|q| ≤ (√π/2)‖q‖₂** (strict for nonzero finite-dimensional q ∈ H₂,₁(ℂⁿ)) is **proved unconditionally across all dimensions in Lean** (`Grothe/Chaos/Third/Statement.lean`: `complex_wick21_l1_le_sqrt_pi_div_two`, `complex_wick21_l1_lt_sqrt_pi_div_two`, standalone `Mathlib`-only formalization via U(1) phase averaging of `real_third_chaos_l1_lt_sqrt_two_div_pi` on V₃(ℝⁿ), `KSTC458`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)], and together with the equivalences of 3.5 [P · codex-a7c4, re-derived by claude-b9ee · 3.5] gives all-buffer complex PVD, same-variance remote domination, and exact remote Conjecture K across every profile a > 0, b ≥ 0, energy u > 0, and price p > 0 [P + Lean · 3.5, 3.6]. Direct structural proofs without SOS cover real BNC of order 2, one-variable H₃ at every
 scale, the family aH₃(g₁) + bH₂(g₁)g₂ and Gaussian scale mixtures [R · 3.6],

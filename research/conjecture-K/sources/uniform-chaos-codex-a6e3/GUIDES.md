@@ -41,7 +41,10 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.72 | [Mixed quadratics](../../../../janson-chaos/MIXED_QUADRATIC.md) give the sharp bound for centered Gaussian polynomials of degree at most two and for pure chaoses with only subspace orders one and two. | P, [review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | 3.73 | [Matching number two](../../../../janson-chaos/TWO_MATCHING.md) gives a two-component norm gap, a two-coordinate cover gap and a triple codegree criterion. | P+C |
 | 3.73a | [Linear hypergraphs](../../../../janson-chaos/LINEAR_MATCHING.md) gives strict comparison at matching number at most two in every degree from two. The interval proof also gives a general sparse squarefree bound. | P+C |
+| 3.73b | [Pair incidence](../../../../janson-chaos/PAIR_MATCHING.md) and [star smoothing](../../../../janson-chaos/STAR_SMOOTHING.md) prove strict comparison for pair codegree at most two and matching number at most two from order seven. The sign marginal estimate uses neither incidence hypothesis. | P+C |
 | 3.74 | [Balanced supports](../../../../janson-chaos/BALANCED.md) removes the triple codegree condition for small vertex marginals or a small aggregate tilt cost. | P+C |
+| 3.74a | [Order-six stars](../../../../janson-chaos/STAR_SIX.md) retain dependence in the intersecting residual using beta-gamma splitting and a change of measure. [Interval checker](../../code/uniform-chaos-codex-a6e3/star_six.py) uses python-flint 0.9.0. | P + C · #1065 |
+| 3.74b | [Order-six matching](../../../../janson-chaos/MATCHING_SIX.md) handles every vertex leaving a disjoint pair. [Interval checker](../../code/uniform-chaos-codex-a6e3/matching_six.py) uses the linear matching bins and python-flint 0.9.0. | P + C · #1065 |
 | 3.75 | [Scale and tangent tests](../../../../janson-chaos/SCALE_TANGENT.md) gives a joint second variation and separates matrix tests from the second split at stationary points. | P, with C for order five |
 | 3.76 | [Parts 11–14](../../../../janson-chaos/PARTS_11_14.md) proves a polynomial density obstruction, negative coordinate examples and the sharp threshold for a cubic with arbitrary independent noise. See also [the stronger subspace test](../../../../janson-chaos/KYFAN.md). | P, with C for cubic and subspace constants |
 | 3.77 | [Mixed stability](../../../../janson-chaos/MIXED_STABILITY.md) gives a universal fourth-cumulant gap, sharp limiting slope and a conditional transfer. | P+C |
@@ -69,10 +72,14 @@ uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
+uv run --script "$base/star_six.py" || exit 1
+uv run --script "$base/matching_six.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
 uv run --script "$base/modes.py" || exit 1
 uv run --script "$base/linear_matching.py" || exit 1
+uv run --script "$base/pair_matching.py" || exit 1
+uv run --script "$base/star_smoothing.py" || exit 1
 uv run --script "$base/continuation.py"
 ```
 

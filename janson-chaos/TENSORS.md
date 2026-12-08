@@ -228,7 +228,7 @@ $$
  D(F)\ge
  \frac{g\!\left(\max\{0,r^4(s(F)+3)-3\}\right)-c(1-r)}{r},
 $$
-using the [fourth cumulant lower bound](Chaos/AnyOrder.lean#L182)
+using the [fourth cumulant lower bound](Chaos/AnyOrder.lean) `WienerChaos.fourth_cumulant_lower`
 for $d\ge2$ and $s(P)=0$ for $d=1$.
 Letting $M\to\infty$ transfers the same bound to every unit $F$.
 For $d\ge2$ a gap positive at every positive cumulant would give

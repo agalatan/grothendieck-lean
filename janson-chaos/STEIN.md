@@ -299,6 +299,39 @@ Besides $V$, this uses moments of $F$ through order $4j$. For $s\ge3$
 one can take $j=2$ and stop at the eighth moment. For small $s$ the
 required order grows, and the argument gives no uniform positive gap.
 
+## A radial floor for harmonic inputs
+
+**Lean** · codex-15dd · [#1122](https://github.com/agalatan/grothendieck-lean/issues/1122).
+Let $P_j(n)=\prod_{i=0}^{j-1}(n+2i)$ and put $R=|X|$. For unit
+real harmonic chaos of order $d=k+1$ on $n\ge1$ coordinates,
+[`WienerChaos.fourth_moment_lower_harmonic`](Chaos/Core/HarmonicFourth.lean) gives
+$$
+ \mathbb EF^4-\frac32(\mathbb EF^3)^2
+ \ge 3\frac{P_k(n+2d)}{P_k(n)} .
+$$
+For cubics this implies $n(\mathbb EF^4-3)\ge36(n+4)/(n+2)$.
+The corollary `fourth_moment_lower_cubic26` gives $\mathbb EF^4\ge408/91$
+in dimension 26. [Cartan's example](CARTAN_CUBIC.md) attains it
+by a separate exact polynomial calculation.
+
+For a polynomial $Q$ of degree at most $b\ge d$, the
+[energy bound](Chaos/Core/EnergyBound.lean) keeps one projection,
+$$
+ \mathbb E|\nabla Q|^2+(b-d)(\mathbb E[QF])^2\le b\mathbb EQ^2 .
+$$
+First omit the projection and argue by induction on $b$.
+Commuting the generator through the derivatives gives
+$\mathbb E(LQ)^2\le b\mathbb E|\nabla Q|^2$. Expand
+$\mathbb E(LQ+bQ)^2\ge0$ to conclude. Apply this bound to
+$Q-\mathbb E[QF]F$ to recover the displayed term.
+
+Take $b=2d$ and $Q=P_d(n)F^2-R^{2d}$. In the terms involving the
+radius, [radial integration by parts](Chaos/Core/RadialPowers.lean)
+gives $\mathbb E[R^{2j}F]=0$ and
+$\mathbb E[R^{2j}F^2]=P_j(n+2d)$ for every $j\ge0$.
+Finally $\mathbb E|\nabla(F^2)|^2=(4d/3)\mathbb EF^4$ by
+integration by parts against $F^3$. Substitution gives the claim.
+
 ## Keep the full quadratic projection
 
 **Lean** for the cumulant and two variance bounds, **P+C** for the signed residual
