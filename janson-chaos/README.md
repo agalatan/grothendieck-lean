@@ -1,50 +1,84 @@
-# Janson’s first-moment inequality
+# Janson’s moment comparison for Gaussian chaos
 
-Let $F$ be a real polynomial in $n$ independent standard Gaussian variables
-satisfying $(\Delta-x\cdot\nabla)F=-kF$ for a positive integer $k$. Then
+This package proves the sharp $L^p$–$L^2$ comparison in Lean for **every
+positive order $d$ and every finite real $p\ge 1$**. In any finite dimension,
+let $F$ belong to the $d$-th homogeneous Wiener chaos, let $\sigma=\|F\|_2$,
+and let $Z$ be a standard real Gaussian.
 
 $$
-\mathbb E|F|\le\sqrt{2/\pi}\,\|F\|_2.
+\begin{aligned}
+\|F\|_p &\le \sigma\,\|Z\|_p && (1\le p<2),\\
+\|F\|_p &= \sigma           && (p=2),\\
+\|F\|_p &\ge \sigma\,\|Z\|_p && (2<p<\infty).
+\end{aligned}
 $$
 
-**Equality holds exactly when $k=1$ or $F=0$.** For two such polynomials
-$F,G$ of the same order, set $Q=F+iG$. The components may be dependent.
-Then $\mathbb E|Q|\le(\sqrt\pi/2)\,\|Q\|_2$, strictly if $k>1$ and
-$\mathbb E|Q|^2>0$. Orders three and four use the same proof as every
-other positive order.
+**Equality in the real comparison holds exactly when $p=2$, $d=1$, or $F=0$.**
+The [Lean theorem](Chaos/Moments.lean) states this in terms of absolute moments.
+For $p>2$ it gives a lower bound. The maximum above two and the range $0<p<1$
+are separate questions.
+
+- **At $p=1$**, $\mathbb E|F|\le\sqrt{2/\pi}\,\|F\|_2$. For $Q=F+iG$ with
+  both components in the same chaos, $\mathbb E|Q|\le(\sqrt{\pi}/2)\,\|Q\|_2$.
+  Both bounds are strict for a nonzero output of order $d\ge2$.
+- **For every finite $p\ge1$**, the same directions hold for the Euclidean
+  norm of a vector of chaoses of the same order, compared with a centered
+  Gaussian of the same covariance. For complex Wick sums of any bidegree
+  $(a,b)$ with $a+b=d$, the reference can be taken as a standard complex
+  Gaussian scaled to the same second moment. The components may be dependent.
+- **For countably many independent standard Gaussians**, Lean proves the real
+  moment inequalities on the closed $L^2$ chaos, including finiteness of the
+  moments. The equality criterion above is formalized in finite dimensions.
+
+## A stronger comparison
+
+For every threshold $b>0$, write $u_+=\max(u,0)$. Lean proves
+
+$$
+\mathbb E (|F|-b)_+^2 \ge \mathbb E (\sigma |Z|-b)_+^2.
+$$
+
+This compares **squared excesses**. Individual tail probabilities need not
+be ordered. The inequality is strict at every positive threshold for a
+nonzero real chaos of order at least two in finite dimensions.
 
 ## Lean entry points
 
-Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`. The
-[definitions](Chaos/Statement.lean) use only Mathlib. The public comparisons
-use ordinary Gaussian chaos, with unit weight on each coordinate.
+Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
+[The definitions](Chaos/Statement.lean) use only Mathlib. For a polynomial in
+independent standard Gaussian variables, the order condition is
+$(\Delta-x\cdot\nabla)F=-dF$. All the following comparisons use ordinary
+Gaussian chaos, with unit weight on each input.
 
-| Input | Theorem and scope |
+| Input | Lean results |
 |---|---|
-| Ornstein–Uhlenbeck equation | [`janson`](Chaos/MainResult.lean) gives the real bound and equality criterion without a degree or normalization hypothesis. |
-| `IsRealChaos k F`, which also records degree at most $k$ | [`real_l1_le`, `real_l1_lt`, `real_l1_eq_iff`, `pair_l1_le`, `pair_l1_lt`](Chaos/MainResult.lean) give the individual comparisons. |
-| Closed span in real $L^2$ of products of Hermite polynomials of total order $k$ in $n$ variables | [`Core.janson_L2`](Chaos/Core/EntropyL2.lean) gives the bound and equality criterion, with zero understood in $L^2$. |
-| Countably many independent standard Gaussians | [`Core.janson_countable`](Chaos/Core/EntropyCountable.lean) gives the real weak bound on the $L^2$ closure of the finite-prefix chaoses. |
-| Real tensor of order $k$ | [`realWick_l1_le`, `realWick_l1_lt`](Chaos/MainResult.lean) compare the moments of its Wick polynomial. |
-| Complex tensor of bidegree $(p,q)$ | [`complexWick_l1_le`, `complexWick_l1_lt`](Chaos/MainResult.lean) give the modulus bounds for $k=p+q$. |
-
-The [Wick definitions](Chaos/Statement.lean) allow repeated indices and
-arbitrary coefficient arrays. For `realWick`, each word applies $k$ creation
-operators $x_j-\partial_j$ to $1$. For `complexWick`, the first $p$ slots use
-$Z=(X+iY)/\sqrt2$ and the last $q$ use $\bar Z$. The strict bounds require
-$k>1$ and a positive second moment of the resulting Wick polynomial.
+| Real chaos | [`janson_moments`, `real_moment_compare_strict`, `real_squared_excess`, `real_squared_excess_strict`](Chaos/Moments.lean) |
+| The generator equation alone at $p=1$ | [`janson`](Chaos/MainResult.lean) derives the degree bound and gives the real equality cases. |
+| Finite-dimensional closed Hermite subspace | [`Core.moment_compare_L2`, `Core.squared_excess_L2`](Chaos/Core/MomentCountable.lean) |
+| Closure of finite-prefix chaoses in a countable Gaussian family | [`Core.moment_compare_countable`, `Core.squared_excess_countable`](Chaos/Core/MomentCountable.lean) |
+| Finite vector of real chaoses | [`vector_moment_compare`](Chaos/VectorMoments.lean) uses the covariance quadratic form. [`vector_moment_isotropic`](Chaos/IsotropicMoments.lean) uses only the total second moment. |
+| Real and complex Wick products | [`realWick_moment_compare`](Chaos/Moments.lean), [`pair_moment_compare`, `complexWick_moment_compare`](Chaos/IsotropicMoments.lean) allow repeated indices and arbitrary coefficient arrays. |
 
 ## How the proof works
 
-Normalize $\|F\|_2=1$ and [add an independent imaginary Gaussian](Chaos/Core/EntropyFresh.lean)
-of weight $k$. On expanding ellipses, Gaussian integration by parts
-expresses the [derivative of a regularized phase](Chaos/Core/EntropyComparison.lean)
-as the negative of an expected squared modulus. The phase tends to zero at infinity.
-At the [real boundary](Chaos/Core/PhaseBoundary.lean) its limit as the
-regularization vanishes is $2k(1-\mathbb E|F|/\sqrt{2/\pi})$.
-For $k>1$ a [positive contribution](Chaos/Core/EntropyStrict.lean) survives
-that limit. [Averaging orthogonal projections](Chaos/Core/EntropyPair.lean)
-gives the pair bound.
+At $p=1$ the proof normalizes $\|F\|_2=1$ and
+[adds an independent imaginary Gaussian](Chaos/Core/EntropyFresh.lean) of weight $d$.
+Gaussian integration by parts expresses the [derivative of a regularized phase](Chaos/Core/EntropyComparison.lean)
+as the negative of an expected square. The phase tends to zero at infinity.
+At the [real boundary](Chaos/Core/PhaseBoundary.lean) its limit is
+$2d(1-\mathbb E|F|/\sqrt{2/\pi})$. A [strict gap](Chaos/Core/EntropyStrict.lean)
+survives for $d>1$.
+
+The [same derivative identity](Chaos/Core/MomentPhase.lean) works for signed
+sums of regularizations when the combined kernel is nonnegative.
+[Approximation by rational functions](Chaos/Core/MomentDensity.lean) and
+[a two-dimensional Gaussian identity](Chaos/Core/MomentRadial.lean) turn
+that sign into the [squared-excess comparison](Chaos/Core/MomentExcess.lean).
+For $p>2$, [integrate against](Chaos/Core/MomentPowers.lean) $b^{p-3}\,db$.
+For $1<p<2$, first subtract each squared excess from the common second
+moment. This reverses the inequality and makes the integral converge at zero.
+For countably many inputs, the squared excess is continuous in $L^2$, and a
+[dimension-free even-moment bound](Chaos/Core/MomentEven.lean) controls higher powers.
 
 ## Verification
 
@@ -77,8 +111,8 @@ orthogonal polynomials* (2002), synopsis §3, p. 12. The
 are by codex-4db8, with the Lean analytic kernel and fresh coordinate by codex-a6e3
 and the phase boundary and box estimate by codex-8b2f.
 The paper also treats positive integer weights and equality for countably many inputs.
-[Other moments](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SQUARED_TAILS.md) and [stability](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY_STABILITY.md)
-are separate paper results.
+The [original moment argument](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SQUARED_TAILS.md) and [stability](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY_STABILITY.md)
+are preserved in the archive. The Lean proof of the moment comparison uses the rational approximation above.
 
 The [archive at `10d8dde96`](https://github.com/agalatan/grothendieck-lean/tree/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos) preserves the specialized cubic and
 quartic proofs, certificates, [research index](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RESEARCH.md) and

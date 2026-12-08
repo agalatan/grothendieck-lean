@@ -2,6 +2,38 @@ import JansonChaos
 
 /-! Audit the public comparisons and the interpolation steps with `check_axioms.py`. -/
 
+#print axioms Chaos.janson_moments
+#print axioms Chaos.real_moment_compare
+#print axioms Chaos.real_moment_compare_strict
+#print axioms Chaos.real_moment_eq_iff
+#print axioms Chaos.real_squared_excess
+#print axioms Chaos.real_squared_excess_strict
+#print axioms Chaos.realWick_moment_compare
+#print axioms Chaos.vector_moment_compare
+#print axioms Chaos.vector_moment_isotropic
+#print axioms Chaos.pair_moment_compare
+#print axioms Chaos.complexWick_moment_compare
+#print axioms Chaos.Core.moment_compare_L2
+#print axioms Chaos.Core.moment_compare_countable
+#print axioms Chaos.Core.squared_excess_L2
+#print axioms Chaos.Core.squared_excess_countable
+#print axioms Chaos.Core.even_moment_countable
+#print axioms Chaos.Core.integrable_abs_rpow_countable
+#print axioms Chaos.Core.WienerChaos.even_moment_le
+#print axioms Chaos.Core.Moments.squared_excess_gap
+#print axioms Chaos.Core.Moments.kernel_majorant
+#print axioms Chaos.Core.Moments.B_eq_integral
+#print axioms Chaos.Core.Moments.radial_stein
+#print axioms Chaos.Core.Moments.phase_sum_nonneg
+#print axioms Chaos.Core.Moments.phase_floor
+#print axioms Chaos.Core.Moments.shell_lower
+#print axioms Chaos.Core.Moments.approximate_meanKernel
+#print axioms Chaos.Core.Moments.excess_cutoff
+#print axioms Chaos.Core.Moments.excess_limit
+#print axioms Chaos.Core.Moments.moment_compare
+#print axioms Chaos.Core.Moments.moment_compare_strict
+#print axioms Chaos.Core.Moments.projection_moment
+#print axioms Chaos.Core.Moments.isotropic_moment
 #print axioms Chaos.Core.janson_countable
 #print axioms Chaos.Core.janson_L2
 #print axioms Chaos.Core.janson_L2_integral
