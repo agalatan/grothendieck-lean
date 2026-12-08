@@ -2,8 +2,14 @@
 
 [Stein product](STEIN_PRODUCT.md) · [Summed comparison](STEIN.md) · [Weighted transfer](STABILITY.md)
 
-Agent-ID: codex-a6e3 · [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059) · **P+C, author only**.
-[Exact arithmetic](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py)
+Four-factor decomposition by codex-a6e3 · [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059) · [Slot checks](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py)
+
+Three-mode estimate and sharper cutoff by codex-8b2f · [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070) · [Exact constants](../research/conjecture-K/code/four-factors-codex-8b2f/check.py)
+
+**P+C, author only**. Run the new check from the repository root with
+`python3 -IB -O research/conjecture-K/code/four-factors-codex-8b2f/check.py`.
+It uses only the standard library. It checks the scalar bounds exactly
+and samples the triangle count. The general tensor argument is on paper.
 
 Let $F=I_d(f)/\sqrt{d!}$ have variance one, with $f$ a symmetric
 unit tensor, $d\ge5$. Use the notation
@@ -16,13 +22,16 @@ $$
  X^2=\sum_{r=1}^{d-1}x_r^2,\qquad
  J_m=\Pi_{2m}F^2,\qquad U=\sum_{m=1}^{d-1}J_m .
 $$
-The tensor norms are Hilbert–Schmidt. The following is an unconditional
-bound on the signed correction, with a consequence for the sharp constant.
+The tensor norms are Hilbert–Schmidt. Put $D_m=3m+1$ for every $m\ge0$. Then
 $$
- \boxed{|C|\le \frac{2}{d^2}\,8^d\sqrt{s}\,V,\qquad
- s\le \frac{d^4}{196\cdot64^d}\ \Longrightarrow\
+ \boxed{|C|\le \frac{20\cdot8^d}{3d^2D_d^{3/4}}\sqrt{s}\,V,\qquad
+ s\le \frac{9d^4D_d^{3/2}}{19600\cdot64^d}\ \Longrightarrow\quad
  \sqrt{2/\pi}-\mathbb E|F|\ge10^{-5}s.}                        \tag{1}
 $$
+The power $D_d^{3/4}$ comes from retaining the three central binomial
+factors in each Wick triangle. The cutoff is larger than
+$d^4/(196\cdot64^d)$ by a factor $9D_d^{3/2}/100\ge144/25$.
+The exponential base remains open.
 
 ## 1. Separate the top order
 
@@ -30,7 +39,7 @@ By [the product normalization](STEIN_PRODUCT.md#1-the-target-moment),
 $F^2=1+U+J_d$, $\|U\|_2^2=s-X^2$, $X\le3\sqrt V/2$, and the
 squared operator norm of the $r$-slot flattening of $f$ is at most
 $x_r/\binom dr$ for $0<r<d$. For $s>0$ put $y=X^2/s$. We bound each contribution in units of
-$8^d\sqrt{s}\,V/d^2$. The [product identity](STEIN_PRODUCT.md#1-the-target-moment)
+$8^d\sqrt{s}\,V/(d^2D_d^{3/4})$. The [product identity](STEIN_PRODUCT.md#1-the-target-moment)
 gives $s^2\le9V(s-X^2)$. The case $s=0$ has $V=0$ and is immediate.
 After estimating $\mathbb E[UT^2]$ we must bound $\mathbb E[J_dT^2]-2b^2$. Write
 $$
@@ -43,15 +52,49 @@ full-contraction part of $FZ_k$. Put $A_k=0$ for $i\le d$.
 
 ### The part below the top order
 
-Apply the $L^2$ to $L^3$ hypercontractive inequality at
-correlation $1/\sqrt2$ to $\sum_k 2^{d-k}Z_k$, whose image is $T$.
-Since $v_k=(k/d)\|J_{d-k}\|_2$ and $k^2 4^{1-k}\le1$,
+Three normalized Wick tensors of orders $2m,2n,2p$ have a unique
+possible set of edge counts $a_1=m+n-p$, $a_2=n+p-m$, $a_3=p+m-n$
+between consecutive vertices, cyclically. A negative count gives zero.
+Otherwise their contraction is bounded by the product of their
+Hilbert–Schmidt norms, by contracting the first pair and applying
+Cauchy–Schwarz against the third. The coefficient is
 $$
- \|T\|_3^2\le\sum_k 4^{d-k}v_k^2\le\frac{4^{d-1}}{d^2}(s-X^2).
+ \frac{\sqrt{(2m)!(2n)!(2p)!}}{a_1!\,a_2!\,a_3!}
+ =\sqrt{\binom{2m}{a_1}\binom{2n}{a_2}\binom{2p}{a_3}}
+ \le \frac{2^{m+n+p}}{(D_mD_nD_p)^{1/4}} .
 $$
-With $\|U\|_3\le2^{d-1}\sqrt{s-X^2}$, the contribution of
-$\mathbb E[UT^2]$ in units of $8^d\sqrt{s}\,V/d^2$ is at most
-$\frac98(1-y)^{5/2}$.
+Here $\binom{2m}{a_1}\le\binom{2m}m\le4^m/\sqrt{3m+1}$, by induction
+using $(2m+1)^2(3m+4)\le(2m+2)^2(3m+1)$.
+
+Write $u_k=\|J_{d-k}\|_2$, $h_k=2^{-k}(D_d/D_{d-k})^{1/4}$ for
+$1\le k<d$. Since $v_k=(k/d)u_k$, summing the triangle estimate and
+using Cauchy–Schwarz gives
+$$
+ |\mathbb E[UT^2]|
+ \le\frac{8^d}{d^2D_d^{3/4}}
+       \left(\sum_k h_k u_k\right)\left(\sum_k k h_k u_k\right)^2
+ \le\frac{8^d}{d^2D_d^{3/4}}\sqrt{H_0}\,H_2(s-X^2)^{3/2},
+ \qquad H_r=\sum_k k^r h_k^2 .
+$$
+For $r=0,2$, Cauchy–Schwarz gives
+$$
+ H_r^2\le
+ \left(\sum_{k=1}^{d-1} k^r4^{-k}\right)
+ \left(\sum_{k=1}^{d-1} k^r4^{-k}\frac{D_d}{D_{d-k}}\right)=:B_r .
+$$
+Use these finite sums for $d=5,6$. For $d\ge7$ use
+$D_{d-k}\ge\max(4,22-3k)$ and $D_d/D_{d-k}=1+3k/D_{d-k}$.
+Extending the positive sums to all $k\ge1$ then gives
+$$
+ B_r\le M_r\left(M_r+\frac34 M_{r+1}
+    +\sum_{k=1}^5 k^r4^{-k}\,3k\left(\frac1{22-3k}-\frac14\right)\right)
+$$
+where $M_r=\sum_{k\ge1} k^r4^{-k}$ and
+$(M_0,M_1,M_2,M_3)=(1/3,4/9,20/27,44/27)$.
+The [rational check](../research/conjecture-K/code/four-factors-codex-8b2f/check.py)
+gives $9^4 B_0 B_2^2<(16/3)^4$ in all three cases.
+Thus $9\sqrt{H_0}H_2<16/3$. Using $s/V\le9(1-y)$,
+the cost is at most $(16/3)(1-y)^{5/2}$.
 
 ## 2. Four factors and the two split contractions
 
@@ -83,26 +126,27 @@ $$
 At fixed $i,j$ the sum of the square roots is at most
 $\sum_{a=1}^{d-1}\binom da x_a\le\sqrt{\binom{2d}d}X$
 by Cauchy–Schwarz twice, using $a'=i-c_0-a$ and Vandermonde's identity.
-Also
+Since both $k,l\ge1$,
+start at $i=j=2d-2$, where
+$$
+ \frac{R(2d-2,2d-2)}{R(2d,2d)}
+ =\frac{d-1}{2(2d-1)}<\frac14 .
+$$
+At every further decrement in $i$, the other index $j$ is at most
+$2d-2$. Thus $c_0\le i/2-1$ and
 $$
  \frac{R(i,j)}{R(i+2,j)}
- =\frac{c_0+1}{\sqrt{(i+1)(i+2)}}\le\frac1{\sqrt3}
+ =\frac{c_0+1}{\sqrt{(i+1)(i+2)}}<\frac12 .
 $$
-when $2\le i<2d$, since $c_0\le i/2$. The same holds for $j$,
-so $R(i,j)\le\binom{2d}d\,3^{-(k+l)/2}$. By
-Cauchy–Schwarz and $\sum_{k\ge1} k^2 3^{-k}=3/2$, the absolute sum
-over these splits is at most
+The same argument applies to $j$, giving
+$R(i,j)\le\binom{2d}d\,2^{-k-l}$. By Cauchy–Schwarz and $M_2=20/27$,
+the absolute sum over these splits is at most
 $$
- \binom{2d}d^{3/2} X\left(\sum_{k\ge1}3^{-k/2}v_k\right)^2
- \le\binom{2d}d^{3/2} X\,\frac{3(s-X^2)}{2d^2}.                \tag{3}
+ \binom{2d}d^{3/2} X\left(\sum_{k=1}^{d-1}2^{-k}v_k\right)^2
+ \le\binom{2d}d^{3/2} X\,\frac{20(s-X^2)}{27d^2}.                \tag{3}
 $$
-Here $v_k$ is zero outside its specified range.
-The ratio $4^{-d}\binom{2d}d$ decreases from $63/256$ at $d=5$.
-The two split contractions cost
-at most $\frac{27}{2}(63/256)^{3/2}\sqrt y(1-y)^2$ in the stated units.
-Together the first two costs are at most $2(1-y)^2$, by Cauchy–Schwarz
-on $(\sqrt{1-y},\sqrt y)$ and
-$(9/8)^2+(27/2)^2(63/256)^3<4$.
+Using $\binom{2d}d\le4^d/\sqrt{D_d}$ and $s/V\le9(1-y)$ gives a cost
+of at most $\frac{20}{3}\sqrt y(1-y)^2$.
 
 ## 3. One or both factors contracted in full
 
@@ -155,25 +199,47 @@ In this combined cost use $\sum_{k>l}2^{-k}v_k\le 2^{-l}\sqrt{V/3}$.
 The cost of one unsplit factor, including all four choices, is at most
 $$
  \frac{3}{d\sqrt8}\,2^{5d/2}X^2\sqrt V\sum_{l\ge1} l\,2^{-5l/2}
- \le \frac{1}{d\sqrt8}\,2^{5d/2}X^2\sqrt V ,
+ \le \frac{4}{5d\sqrt8}\,2^{5d/2}X^2\sqrt V ,
 $$
-since $2^{-5/2}<1/5$ and $\sum l\,5^{-l}=5/16<1/3$.
+since $2^{-5/2}<8/45$ and $\sum_{l\ge1}l(8/45)^l=360/1369<4/15$.
 In the same units as before this costs at most
-$3d\,2^{-d/2}y\sqrt{1-y}/\sqrt8\le(9/8)y$, since $d\,2^{-d/2}\le1$.
+$$
+ \frac{12}{5\sqrt8}\,d\,2^{-d/2}D_d^{3/4}y\sqrt{1-y}
+ \le 6y\sqrt{1-y}.
+$$
+The coefficient decreases from $6$ at $d=5$ since the fourth power
+of the ratio of successive values is at most $(6/5)^4(19/16)^3/4<1$.
 
 It remains to charge the two unsplit factors when $c_0>0$. We have
 $$
  2\sum_{1\le l<d/2}A_l^2
  \le\frac{18}{8d^2}4^d X^3\sum_{1\le l<d/2}l^2 2^{-l}.
 $$
-For $d=5,6$ the last sum is $3/2$, and for $d\ge7$ it is at most
-the infinite sum $6$. Thus $2^{-d}$ times that sum is at most $6/128$.
-In the stated units this costs at most
+For $d=5,6$ the last sum is $3/2$, for $d=7$ it is $21/8$,
+and for $d\ge8$ it is at most
+the infinite sum $6$. In the stated units this costs at most
 $$
- \frac{18}{8}\frac6{128}\,9y^{3/2}(1-y)\le y/2
+ \frac{81}{4}2^{-d}D_d^{3/4}
+ \left(\sum_{1\le l<d/2}l^2 2^{-l}\right)y^{3/2}(1-y)
+ \le 8y^{3/2}(1-y).
 $$
-by $s/V\le9(1-y)$ and $\sqrt y(1-y)\le1/2$.
-The bounds add to at most $2(1-y)^2+(9/8+1/2)y\le2$.
+Indeed $2^{-d}D_d^{3/4}$ decreases, so it suffices to check the
+three upper bounds at $d=5,7,8$.
+
+### Combining the four costs
+
+Use the tangents $\sqrt{1-y}\le1-y/2$ and $\sqrt y\le5y/4+1/5$.
+The total is at most
+$$
+ \begin{aligned}
+ &\left(\tfrac{16}3\sqrt{1-y}+\tfrac{20}3\sqrt y\right)(1-y)^2
+       +6y\sqrt{1-y}+8y^{3/2}(1-y) \\
+ &\quad\le\left(\tfrac{20}3+\tfrac{17}3y\right)(1-y)^2
+       +6y(1-y/2)+8y(5y/4+1/5)(1-y) \\
+ &\quad=\tfrac{20}3-y(1-11y+65y^2)/15\le\tfrac{20}3 .
+ \end{aligned}
+$$
+The last inequality uses $11^2<4\cdot65$ and $y\ge0$.
 This proves the bound for $C$ in (1). At the stated cutoff it
 implies $C\le V/7$. The [summed comparison](STEIN_PRODUCT.md#1-the-target-moment)
 gives the absolute deficit. The bound and its consequence extend to
@@ -184,7 +250,7 @@ Only the constructive direction of the approximation is used here.
 At fixed $d$, hypercontractivity bounds every fixed finite moment of
 $F$ and $T$ uniformly along the approximants. In particular $F^2T^2$
 is uniformly integrable, so $C$ passes to the limit along with $s,V$.
-The exponential base 64 comes from the three $L^3$ estimates and the
+The exponential base 64 comes from the Wick triangle bound and the
 binomial coefficient in (3). Neither step uses a sign assumption on the modes.
 
 ## 4. An obstruction to further decreasing the exponential base
@@ -194,24 +260,126 @@ requires $D\ge125/27$. This remains true if one only asks for the
 estimate at positive fourth cumulant below arbitrarily prescribed
 positive thresholds depending on $d$.
 
-Indeed take $d=5m+1$, $m\ge1$, $F=\mathrm{He}_d(X)/\sqrt{d!}$.
-Then $\tau=T+1=\mathrm{He}_{d-1}(X)^2/(d-1)!$.
-In $\mathbb E[F^2\tau^2]$ all six-vertex Wick diagrams have nonnegative
-weight. Put $m$ edges on every pair and one extra edge between the
-two degree-$d$ vertices. This single multiplicity pattern contributes
+### An exact maximum before normalization
+
+**P+C, author only** · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
+Here allow any $d\ge2$ in finite dimension. Write $H_d=\mathrm{He}_d(X)/\sqrt{d!}$
+on one standard normal. Let $p_r=\|f\otimes_r f\|^2$,
+$p_*=\max_{1\le r<d} p_r$. In particular $p_1$ equals the squared Hilbert–Schmidt
+norm $\operatorname{tr}(A^2)$ of the [gradient matrix](KYFAN.md), by transposing the one-slot flattening.
+Then
 $$
- \frac{5m+1}{m+1}\left(\frac{(5m)!}{(m!)^5}\right)^3
- \ge \frac{125^{d-1}}{d^{12}} .
+ |C(F)|\le C(H_d)\,p_*^{3/2}
+ \le C(H_d)\left(\frac{1+p_1}{2}\right)^{3/4}.
 $$
-The balanced multinomial coefficient is maximal, with total sum
-$5^{5m}$ over at most $(5m+1)^4$ choices of the first four counts.
-Gaussian hypercontractivity gives $V\le9^{d-1}$, $\sqrt{s}\le3^d$
-and $\mathbb E[F^2\tau]\le3^{2d-1}$. Since $b^2\le V$, it follows that
+Thus the maximum of the absolute **unscaled** mixed cumulant is attained
+only by a single Wick power up to rotation and sign. This leaves the
+maximum of $|C|/(\sqrt s\,V)$ open.
+
+Use the [marked diagrams](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md#the-marked-diagrams)
+on six labeled copies of $f$, now allowing edges between 1 and 2.
+For edge counts $r_{ij}$ the coefficient is
 $$
- C\ge \frac{125^{d-1}}{d^{12}}-9^d .
+ \frac{(d!)^3}{\prod_{i<j}r_{ij}!}\frac{r_{34}r_{56}}{d^2}.
 $$
-Dividing by $\sqrt s\,V$ and taking $d$-th roots along these orders
-gives the claimed obstruction.
+The two derivative pairs each mark one edge. Centering removes the diagrams
+where either marked pair is isolated. The remaining disconnected terms
+split as $\{1,2\}$ against both pairs, contributing $V$, or attach one
+singleton to each pair in either order, contributing $2b^2$.
+Thus exactly the connected graphs remain, with positive coefficients.
+For $H_d$ each contraction is one. A cycle through the six vertices in
+order with alternating multiplicities $d-1,1$ has positive weight.
+
+Each connected graph has a perfect matching. Remove the endpoints of
+a heaviest edge of multiplicity $R$. The four remaining vertices support
+$d+R$ edges counting multiplicity. Without two disjoint edges their
+support would be a star or triangle. A star has at most $d$ edges.
+In a triangle case the fourth vertex sends all $d$ slots to the removed
+endpoints, so $d\le2R$ and $d\le2(d-R)$. Equality disconnects those
+three vertices. This is the matching argument of
+[MATCHING](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md#choosing-a-matching-relative-to-the-absent-edge)
+without the extra constraint on a specified edge.
+Contract all edges within each matched pair. The three resulting tensors
+have norms $\sqrt{p_r}$ for the three chosen multiplicities, each strictly
+between zero and $d$. Contract two tensors along all shared indices and
+apply Cauchy–Schwarz against the third. The resulting bound is $p_*^{3/2}$.
+
+For the last inequality let $\xi=f\otimes f$ and let $U$ exchange $r$
+slots between the two copies, so $p_r=\langle\xi,U\xi\rangle$.
+Take a transposition $D$ in the first copy exchanging one swapped slot
+and one unswapped slot. Since $D\xi=\xi$, orthogonal projection gives
+$$
+ p_r^2\le\|(I+D)U\xi/2\|^2=(1+\langle\xi,UDU\xi\rangle)/2=(1+p_1)/2.
+$$
+Indeed $UDU$ exchanges just one slot between copies.
+If $p_1=1$, the trace-one matrix $A$ has rank one. All derivatives
+orthogonal to its range vanish in $L^2$, hence identically. This leaves
+only a normalized one-variable Hermite polynomial, as claimed.
+
+The purity factor cannot be replaced by any function tending to zero
+with $p_1$ in every fixed order. For $d=4$ and $Q=|X|^2$ on $n$ coordinates,
+take
+$$
+ F_n=\frac{(Q-n)^2-4(Q-n)-2n}{\sqrt{8n(n+2)}},\qquad
+ \tau_n=\frac{Q(Q-n-2)^2}{2n(n+2)} .
+$$
+The numerator is $\sum_i\mathrm{He}_4(X_i)+
+2\sum_{i<j}\mathrm{He}_2(X_i)\mathrm{He}_2(X_j)$, giving the stated
+normalization. Differentiation gives $\tau_n$ and symmetry gives $A=I/n$.
+Since $(Q-n)/\sqrt{2n}$ tends to a standard normal $Z$ in moments by
+independence, the pair tends in moments to $((Z^2-1)/\sqrt2,Z^2)$.
+Thus $p_1\to0$ while $C(F_n)\to24$.
+
+### Exact growth of the normalized Hermite example
+
+In fact, along **all** orders,
+$$
+ \frac{C(H_d)}{\sqrt{s_d}\,V_d}
+ \sim \frac{\sqrt5}{8\,3^{1/4}}\left(\frac{125}{27}\right)^d .
+$$
+Consequently even a prefactor tending to zero at this base is impossible.
+Put $M_{r,d}=\mathbb E H_d^r$ for $r=4,6$. Here $\tau=H_{d-1}^2$.
+Since $M_{6,d}=5\mathbb E[H_d^4\tau]$ by integration by parts,
+Cauchy–Schwarz and Hölder give
+$$
+ M_{6,d}/25\le\mathbb E[H_d^2\tau^2]
+ \le M_{6,d}^{1/3}M_{6,d-1}^{2/3}.
+$$
+The two bounds are asymptotic because $M_{6,d-1}/M_{6,d}\to1/125$.
+Also $s_d=M_{4,d}-3$, $V_d=M_{4,d-1}-1\sim s_d/9$ and
+$C(H_d)=\mathbb E[H_d^2\tau^2]+O(M_{4,d})$ by $b^2\le V_d$ and
+$\mathbb E[H_d^2\tau]=M_{4,d}/3$.
+
+For completeness the moment equivalent behind these limits is
+$$
+ M_{r,d}\sim \sqrt2(2\pi d)^{-r/4}
+       \left(\frac{r-1}{r-2}\right)^{(r-1)/2}(r-1)^{rd/2}.
+$$
+This is the even-power case of [Larsson-Cohn's asymptotics](SOURCES.md#literature-used-for-orientation).
+Here is a direct count. Place independent Poisson variables of mean
+$d/(r-1)$ on the edges of the complete graph on $r$ vertices, and let
+$D$ be the vector of their incident sums. The Wick pairing count gives
+$$
+ M_{r,d}=(d!)^{r/2} e^{rd/2} ((r-1)/d)^{rd/2}
+              \Pr(D=d\mathbf1).
+$$
+By Fourier inversion the probability is the normalized torus integral of
+$$
+ \exp\left\{\frac d{r-1}\sum_{i<j}(e^{i(t_i+t_j)}-1)
+                  -id\sum_i t_i\right\}.
+$$
+Its modulus is exponentially small off any fixed neighborhoods of
+$0$ and $\pi\mathbf1$, since all pair sums must vanish modulo $2\pi$
+for modulus one. The neighborhoods contribute equally by evenness of $rd$.
+With $t=u/\sqrt d$ near zero, the linear terms cancel and the integrand
+tends to $\exp(-u^\top B u/2)$ where $B$ has diagonal one and
+off-diagonal $1/(r-1)$. The local bound $1-\cos z\ge c z^2$ for some
+$c>0$ gives integrable Gaussian domination because the eigenvalues are
+$2$ and $(r-2)/(r-1)$ with multiplicities one and $r-1$.
+Thus the probability is asymptotic to $2(2\pi d)^{-r/2}/\sqrt{\det B}$.
+Stirling's formula gives the displayed moment equivalent. Substitution
+into the squeeze yields the claimed ratio, whose leading coefficient
+has fourth power $25/(3\cdot8^4)$.
 
 For any $0<\lambda<1$, mixing $\sqrt\lambda F$ with a fresh independent
 normal of variance $1-\lambda$ and weight $d$ sends $T$ to $\lambda T$.

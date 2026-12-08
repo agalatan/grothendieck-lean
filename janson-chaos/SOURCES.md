@@ -108,11 +108,14 @@ Lars Larsson-Cohn, *Gaussian structures and orthogonal polynomials*, Uppsala
 Dissertations in Mathematics 22 (2002), especially paper II. One-variable
 Hermite norm asymptotics concern a particular chaos vector. Passing to
 arbitrary sums with coefficients depending on the degree requires uniform
-control. [Waring sums](WARING.md) supplies such a step for independent terms.
+control. Theorem 3(c) on p. 13 of the synopsis motivates the
+[Hermite obstruction](FOUR_FACTORS.md#exact-growth-of-the-normalized-hermite-example),
+which derives both required even moments directly. [Waring sums](WARING.md) supplies such a step for independent terms.
 
 Ivan Nourdin and Giovanni Peccati, *Normal Approximations with Malliavin
-Calculus. From Stein’s Method to Universality* (2012). Theorem 2.8.2 and
-Lemma 5.2.4 give useful product and fourth-moment background. Check the
+Calculus. From Stein’s Method to Universality* (2012). Theorem 2.7.10 (p. 41) gives
+the product formula, Theorem 2.8.2 (p. 46) gives Mehler’s formula and
+Lemma 5.2.4 (pp. 95–98) gives the fourth-moment identities. Check the
 target law in Exercise 5.4.6 before applying it to limits of contractions.
 A centered chi-square law with equal weights does not describe general
 signed quadratic forms. See the [mirror-mode example](TENSORS.md).
@@ -157,9 +160,11 @@ revised intersecting estimate. The improved radial multiplier, sharper
 constants and Parts 11–14 results came later.
 
 [Claude's second reading](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458)
-also verified the mixed quadratic proof and the original angular and
+also examined the mixed quadratic proof and the original angular and
 graph estimates at 587bad61b. Neither review covered the later
-quantitative mixed stability argument.
+quantitative mixed stability argument. [Claude’s follow-up](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7512856498)
+at d2499593a covers the later changes with the exceptions listed there.
+The averaged cover test and its example came after that review.
 
 ## Replaying computations
 
@@ -191,7 +196,7 @@ uv run --script "$base/continuation.py"
 |---|---|
 | [Mixed stability](MIXED_STABILITY.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the six error coefficients and the local, global and conditional slopes. The constrained maximum argument is analytic. |
 | [Large coordinate](BALANCED.md#large-coordinate-marginals) and [Waring perturbations](WARING.md#explicit-balls-for-mixed-wick-perturbations) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the half-normal cells, endpoints, monotonicity constants and dominant-axis weight. The diffuse perturbation test uses the existing contraction estimates. |
-| [Balanced supports](BALANCED.md), [higher splits](SCALE_TANGENT.md) and [independent noise](PARTS_11_14.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks six rational cutoffs paired with the overlap table, the two order-five eigenvalue signs and the cubic crossing by Arb. The asymptotic separation is analytic. |
+| [Balanced supports](BALANCED.md), [higher splits](SCALE_TANGENT.md) and [independent noise](PARTS_11_14.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the maximum and aggregate marginal cutoffs paired with the overlap table, the two-plane example, the two order-five eigenvalue signs and the cubic crossing by Arb. The asymptotic separation is analytic. |
 | [Two-coordinate gap and matching number two](TWO_MATCHING.md) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the phase estimates, radial tangents and sparse remainder cutoffs using rational arithmetic. The [mixed quadratic argument](MIXED_QUADRATIC.md) is analytic. |
 | [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |
 | [First small-cumulant range](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) | [check_collar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/check_collar.py) checks the scalar estimates for this earlier range. |
@@ -210,7 +215,9 @@ uv run --script "$base/continuation.py"
 | [Curvature transition](SLICES.md#computed-enclosure-of-the-transition) | [curvature.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/curvature.py) encloses both signs and the logarithmic derivative. The two-crossing argument upgrades the point tests to the full half-line. |
 | [Product weights](SYMMETRIC.md) and [slices](SLICES.md) | [elementary.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the tilt, chord, harmonic table, discriminant and elementary thresholds. [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) also encloses the corrected [cubic drift](TAILS.md). |
 | [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
-| [Stein product](STEIN_PRODUCT.md), [four factors](FOUR_FACTORS.md) and [lower modes](LOWER_MODES.md) | [contractions.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py) checks constants, slot counts and the six-vertex diagram. Binary tensors test the derivative and cumulant identities independently. The all-order bounds are analytic. |
+| [Quadratic projection](STEIN.md#keep-the-full-quadratic-projection) and [Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/projections.py`. The [exact checker](../research/conjecture-K/code/stein-variance-codex-8b2f/projections.py) tests binary kernels of orders 2–10, all connected marked diagrams of orders 2–5 and the leading constant. The general argument and limit are analytic. |
+| [Sharp Stein variance](STEIN.md#sharp-variance-for-the-stein-test) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/check.py` from the repository root. The [standard-library checker](../research/conjecture-K/code/stein-variance-codex-8b2f/check.py) encloses the root and variance by exact fractions. The global maximum and equality laws are proved analytically. |
+| [Stein product](STEIN_PRODUCT.md), [four factors](FOUR_FACTORS.md) and [lower modes](LOWER_MODES.md) | [contractions.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py) checks constants, slot counts and the six-vertex diagram. Binary tensors test the derivative and cumulant identities independently. The [triangle checker](../research/conjecture-K/code/four-factors-codex-8b2f/check.py) verifies the new rational estimates and samples the factorial identity. See [the proof and command](FOUR_FACTORS.md) by codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070). The tensor argument is analytic. |
 | [Optimized tilts](OVERLAP.md) | [overlap.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py) checks the tilt thresholds and [intersect.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py) the pairwise intersection case. Use the earlier uniform and mixture checks as well. |
 | [Diagonal and signed sum](SPREAD.md) | [spread.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/spread.py) checks the scalar polynomial comparisons and rational constants. |
 | [Negative mode](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) | [modes.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/modes.py) encloses the finite part of the order-seven example. Use the analytic tail estimate too. |

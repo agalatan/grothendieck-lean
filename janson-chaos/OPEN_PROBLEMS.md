@@ -42,11 +42,17 @@ stationary point with $\lambda<1$. The Bochner identity (6) in
 [Energies](ENERGIES.md) averages the needed trace term over scales.
 
 Can the exponential base in the [four-factor bound](FOUR_FACTORS.md)
-$|\kappa(F,F,T,T)|\le 2\cdot 8^d\sqrt{s}\,V/d^2$ be reduced to
+$|\kappa(F,F,T,T)|\le 20\cdot8^d\sqrt{s}\,V/(3d^2(3d+1)^{3/4})$ be reduced to
 $125/27$ up to polynomial factors? The Hermite example forces at least
 this base even at arbitrarily small positive $s$, and the $L^4$ to
-$L^6$ estimate attains it for $s\ge1$. The proof for small $s$ loses
-information in the triple $L^3$ bound and the sum over split slots.
+$L^6$ estimate attains it for $s\ge1$. The small-$s$ argument keeps the central binomial factors of a Wick triangle.
+It still bounds each triangle contraction by the product of three norms.
+Can one exploit the fact that all three tensors come from the same $F$?
+
+The [unscaled maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization)
+is a single Wick power. Does it also maximize the normalized ratio
+$|C|/(\sqrt{s}\,V)$? The degree-four radial sequence in that proof rules
+out a general estimate on $|C|$ vanishing with one-slot purity.
 The [spread criterion](SPREAD.md) shows that the mixed moment can
 grow without bound in a family satisfying strict comparison.
 
@@ -99,6 +105,10 @@ also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
 the [balanced case](BALANCED.md) also works without triple codegree
 bounds when the largest tilted vertex mass is sufficiently small.
+The [averaged cover bound](BALANCED.md#a-test-allowing-exceptional-vertices)
+allows larger individual masses. Can the probability of three hits
+be controlled directly when $\sum_i p_i^3/(1+p_i)>.046$ at $d\ge2500$?
+The current estimate charges half the expected excess over one hit.
 The [large marginal test](BALANCED.md#large-coordinate-marginals)
 handles tilted mass at least $.78$ from $d=50$. Can one cover the
 intermediate range? The first remaining
@@ -143,6 +153,14 @@ each fixed positive lower bound on $s$, near-maximizers have a uniform
 positive lower bound on $S$. Can the [signed clone tests](MELLIN.md)
 exclude that region? The endpoint inequality there compares $S/M$
 to a logarithmic moment. It does not give the needed upper bound.
+
+With [vanishing partial Laplacians](MELLIN.md#a-boundary-form-and-the-lower-sign-projections),
+a maximizer's sign has no positive grades below $d$. Can one exploit
+both this gap and the strict boundary bound on harmonic tests? For a
+nonlinear ordinary chaos plus independent Gaussian, [lower grades](TILT.md#a-necessary-gap-in-the-lower-grades)
+force a nonzero second-variation deficit. Can that deficit coexist with
+equality on every first derivative when their span has infinite
+codimension? Neither test excludes an arbitrary weighted maximizer.
 
 ## 4. Quantify and extend the high-degree results
 
