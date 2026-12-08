@@ -65,18 +65,20 @@ and the same $W$, and subtract. This explains the plus sign in
 $H_9'=G_8$. Here $a,b$ are eigenvalues of $-L$. In [Stein](STEIN.md)
 a mode with index $m$ has eigenvalue $2m$.
 
-**Wick products in both proofs.** The shared
+**Wick products in both proofs.** The local `run_cmd` in the shared module
+keeps Lean from unfolding the implementation of real arithmetic during
+elaboration. The shared
 [`wickSum`](Chaos/Core/WickProd.lean#L128-L132) represents the unnormalized
 multiple integral $I_k(T)$. Its
-[squared norm](Chaos/Core/WickProd.lean#L341-L343) is at most $k!\|T\|^2$,
-with [equality for symmetric kernels](Chaos/Core/WickProd.lean#L399-L403).
+[squared norm bound `gE_wickSum_sq_le`](Chaos/Core/WickProd.lean#L341-L343) is at most $k!\|T\|^2$,
+with [equality `gE_wickSum_symm_sq` for symmetric kernels](Chaos/Core/WickProd.lean#L399-L403).
 For symmetric $A,B$ of orders $j,k$, the
-[product formula](Chaos/Core/WickProd.lean#L537-L542) gives
+[product formula `wickSum_mul_symm`](Chaos/Core/WickProd.lean#L537-L542) gives
 $$
  I_j(A) I_k(B) =
  \sum_{r=0}^{\min(j,k)} r!\binom jr\binom kr I_{j+k-2r}(A\otimes_r B).
 $$
-The [contraction estimate](Chaos/Core/WickProd.lean#L481-L487) bounds
+The [contraction estimate `normSqSum_conPQ_le`](Chaos/Core/WickProd.lean#L481-L487) bounds
 $\|A\otimes_r B\|$ by $\|A\|\|B\|$. The cubic and quartic proofs apply
 these two bounds to each product of gradient modes
 (codex-15dd, [#1099](https://github.com/agalatan/grothendieck-lean/issues/1099)).

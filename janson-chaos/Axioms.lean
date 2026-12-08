@@ -17,6 +17,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_gamma
 #print axioms Chaos.Core.WienerChaos.centered_square_decomposition
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower
+#print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_gradient
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_skew
 #print axioms Chaos.Core.WienerChaos.gamma_mean
 #print axioms Chaos.Core.WienerChaos.gamma_perp_variance_le
@@ -42,8 +43,14 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.gE_wickSum_sq_le
 #print axioms Chaos.Core.gE_wickSum_symm_sq
 #print axioms Chaos.Core.l1_le_of_cubic_radial_family
+#print axioms Chaos.Core.l1_le_of_linear_block_radial
+#print axioms Chaos.Core.l1_lt_of_linear_block
+#print axioms Chaos.Core.linear_block_deficit
+#print axioms Chaos.Core.linear_block_moments
+#print axioms Chaos.Core.linear_form_moments
 #print axioms Chaos.Core.normSqSum_conPQ_le
 #print axioms Chaos.Core.ouL_wickSum
+#print axioms Chaos.Core.vector_l1_lt_l2
 #print axioms Chaos.Core.wickSum_mul_symm
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le_sqrt_pi_div_two

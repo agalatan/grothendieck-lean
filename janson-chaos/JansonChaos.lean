@@ -1,4 +1,5 @@
 import Chaos.AnyOrder
+import Chaos.Core.QuadraticProjection
 import Chaos.Third.MainResult
 import Chaos.Fourth.MainResult
 
