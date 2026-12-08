@@ -124,15 +124,19 @@ This follows by counting each squared coefficient at most $d$ times.
 Then $K=X_iH_0\in V_d$ has norm at most one and
 $|\langle F,K\rangle|\le a$. The operators $D_*,D_j$ have norm at
 most three by (2), $0\le g\le1$ and $\xi d\le1/(4c)$.
-Projecting $K$ onto the tangent space costs at most $6a$ in its
-quadratic form. The diagonal part on $K$ matches $b(P)$ on $H_0$
+For the tangent projection $K'$ of $K$ we have $\|K-K'\|_2\le a$,
+so the change in the quadratic form is bounded by
+$3a(\|K\|_2+\|K'\|_2)\le6a$. The diagonal part on $K$ matches $b(P)$ on $H_0$
 exactly. For the multiplier, replace $g(F)$ by $g(F_0)$ in both
 forms. The resulting terms agree by independence. Their total error
 is at most $2\cdot3^d a/u$, by the Lipschitz bound $1/u$ and
-$\|K\|_4^2,\|H_0\|_4^2\le3^d$ from Gaussian hypercontractivity.
+$\|K\|_4^2,\|H_0\|_4^2\le3^d$ by Gaussian hypercontractivity
+for ordinary degree at most $d$.
 Restoring $H$ costs at most $6b_0$. Thus the lower error is at most
 $(12+4\cdot3^d/\sqrt e)\sqrt{2d/n}$, eventually at most
-$\delta\sqrt e/2$. This proves (4) without assuming an unused coordinate.
+$\delta\sqrt e/2$. Explicitly,
+$n\ge8d(12+4\cdot3^d/\sqrt e)^2/(\delta^2e)$ suffices for (4).
+The final dimension $n_*$ is independent of this threshold.
 
 ## 3. A dimension-free bound on the kernel
 
@@ -337,7 +341,9 @@ $\|\mathbb E[\widetilde Y\mid\mathcal X]-Y\|_2\le e/2$.
 Conditional Jensen therefore gives
 $\mathbb E|\widetilde Y|\ge\mathbb E|Y|-e/2$.
 The replacement has norm at most one by the same orthogonality
-and uses at most $n_*$ ordinary coordinates. Thus
+and uses at most $n_*$ ordinary coordinates. Dividing by its norm
+can only increase its absolute moment (it is nonzero since $c>e/2$).
+Thus
 $M_d(n_*)\ge\mathbb E|\widetilde Y|\ge J_{R_{d-1}}-e/2$,
 which proves (1).
 

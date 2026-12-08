@@ -34,7 +34,7 @@ $$
  \alpha_U^2=\frac{(\mathbb E R^d)^2}{P_d}\frac{d!N}{P_d},
  \qquad b_r=\frac{(d+2r)!\,P_d}{d!\,2^r r!\,P_{d+r}} .
 $$
-For every real measurable $|\sigma|\le1$ in any finite dimension $n$,
+For any real Borel test $|\sigma|\le1$ in finite dimension $n$,
 write $W_j=\|\Pi_j\sigma\|_2^2$ for its ordinary Hermite energies. Then
 $$
  M(U)^2\ \ge\ \alpha_U^2\sum_{r\ge0} b_r W_{d+2r}.                \tag{2}
