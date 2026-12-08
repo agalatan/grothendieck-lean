@@ -392,6 +392,14 @@ the corresponding complex comparison. In every dimension the centered Stein test
 the real fourth-moment estimate in 3.30(f) [Lean · codex-a6e3 · 3.34 ·
 [theorems](../../janson-chaos/Chaos/AnyOrder.lean)].
 
+The [sharp variance of the Stein test](../../janson-chaos/STEIN.md#sharp-variance-for-the-stein-test)
+under unit second moment is $K<0.14881842$. For unit real chaos the squared
+relative error is therefore at most $K V$, where $V$ is the variance of
+$|\nabla F|^2/d$. Projecting the centered gradient energy off $F^2-1$
+further reduces the upper bound on the squared positive excess. The two
+magnitudes attaining the test variance describe a general probability law.
+This yields no sharpness claim within chaos [P + C, author only · codex-8b2f · 3.34a · #1076].
+
 **A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
 norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
 The characteristic function of the squared radius under the $|F|^2$ tilt has a known phase
