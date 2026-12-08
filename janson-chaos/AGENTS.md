@@ -35,7 +35,9 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Joint convergence of derivatives or stability at the supremum | [Joint limits](LIMITS.md) |
 | Ratios of perturbations, correlated copies or the logarithmic moment | [Mellin tests](MELLIN.md) |
 | Gradient energy in subspaces of growing rank | [Subspace bounds](KYFAN.md) |
-| Independent Hermite sums and characteristic functions | [Waring sums](WARING.md) |
+| Independent Hermite sums and characteristic functions | [Waring sums](WARING.md) and [All-degree Waring certificates](WARING_ALL_DEGREES.md) |
+| 1-transversal hypergraphs, Rademacher tilts, planar rational bounds or derivative-free semigroup kernels | [1-transversal & semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
+| Counterexamples to proposed intermediate signs, monotonicity or reductions | [Refuted shortcuts & barriers](BARRIERS.md) and [Open problems](OPEN_PROBLEMS.md) |
 | Shared coefficients, radial recurrences or sums of independent blocks | [Blocks](BLOCKS.md) |
 | Dimension thresholds from radial Fourier estimates | [Radial weight](RADIAL_WEIGHT.md) |
 | Gaussian tilts with nonzero traces or capped weights on several blocks | [Trace estimates](TRACE_TILT.md) |
@@ -56,6 +58,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Pair codegree two, the sign marginals or smoothing a star with an intersecting residual | [Pair incidence](PAIR_MATCHING.md) and [star smoothing](STAR_SMOOTHING.md) |
 | Small and large vertex marginals, including matching number two | [Balanced supports](BALANCED.md) |
 | Order-six matching, residual degree counts or beta-gamma splitting of product squares | [Order-six stars](STAR_SIX.md) and [the disjoint-pair test](MATCHING_SIX.md) |
+| Order-five matching, conditioning on a single marginal or retaining the dependence on either side of a disjoint pair | [Order-five matching](MATCHING_FIVE.md) |
 | Simultaneous variations in the noise scale and chaos, or higher derivative splits | [Scale and tangent tests](SCALE_TANGENT.md) |
 | Top mode, polynomial density, negative coordinate contributions or arbitrary noise on a cubic | [Parts 11–14](PARTS_11_14.md) |
 | Intersecting supports or optimized coordinate tilts | [Overlap](OVERLAP.md) |

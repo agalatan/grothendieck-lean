@@ -8,6 +8,11 @@ For a common order $d\ge5$ and arbitrary finite block dimensions, see
 the [weighted cumulant test](BLOCK_CUMULANTS.md) and the
 [sharp exponential rate for a linear gap](BLOCK_THRESHOLD.md).
 
+A separate [radial factorization](RADIAL_MIXTURES.md) works from private
+degree two for homogeneous blocks of dimension at most their degree
+with conditional symmetry, or twice their degree with a uniform phase.
+It gives an explicit gap even with shared random coefficients.
+
 **Main conclusions.** For large enough degrees the sharp strict bound
 holds for independent blocks of dimension $n_i\le\kappa d_i$, with
 an absolute $\kappa>0$. Harmonic blocks allow $n_i\le\kappa d_i^2$.
