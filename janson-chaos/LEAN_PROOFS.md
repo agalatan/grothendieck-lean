@@ -475,6 +475,16 @@ to bidegrees $(3,1)$ and $(2,2)$. Both use the same
 real eigenvalue equations from the complex polynomial identity. The
 rotation calculation for $(3,1)$ is still used for its fourth moment.
 
+## A witness in every nonlinear order
+
+The [radial argument](STEIN.md#nonvanishing-of-the-phase-amplitude)
+supplies a [real point](Chaos/Core/PhaseWitness.lean#L20) where the
+centered gradient square is nonzero. Its
+[fixed-scale](Chaos/Core/PhaseWitness.lean#L40) and
+[varying-scale](Chaos/Core/PhaseWitness.lean#L62) consequences in Lean
+only require a continuous extension agreeing on the real slice. This is
+a strictness input for the phase approach (codex-8b2f, #1210).
+
 ## Checks on the supplied PDF
 
 Use the [source inventory](SOURCES.md) for the edition of *Branch • k23*.

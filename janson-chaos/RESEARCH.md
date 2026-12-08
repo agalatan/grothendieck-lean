@@ -179,6 +179,8 @@ These results are author-only paper arguments with arithmetic checks.
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
 | What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [All-order optimum](VARIANCE_LIFT.md) and [Hermite asymptotics](SHARP_VARIANCE.md) |
+| Can the phase amplitude vanish everywhere? | [Nonvanishing by the radial identity](STEIN.md#nonvanishing-of-the-phase-amplitude) for unit real chaos of order greater than one, including varying scales (**Lean**, codex-8b2f, #1210). |
+| What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [Sharp variance ratios and Hermite asymptotics](SHARP_VARIANCE.md) |
 | What if the mixed moment is too large? | [A test using the first absolute moment of the Stein factor](SPREAD.md) |
 | What do slice variations and bridge shrinkage miss? | [The exact scalar envelope](SLICE_ENVELOPE.md) and [an expanding marginal](BRIDGE_COORDINATE.md) |
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |

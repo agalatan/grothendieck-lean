@@ -32,6 +32,9 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.gamma_mean
 #print axioms Chaos.Core.WienerChaos.gamma_perp_bounds
 #print axioms Chaos.Core.WienerChaos.gamma_perp_variance_le
+#print axioms Chaos.Core.WienerChaos.exists_gamma_ne
+#print axioms Chaos.Core.WienerChaos.phase_support_pos
+#print axioms Chaos.Core.WienerChaos.phase_support_prod_pos
 #print axioms Chaos.Core.WienerChaos.gamma_third
 #print axioms Chaos.Core.WienerChaos.gamma_variance_cubic
 #print axioms Chaos.Core.WienerChaos.gamma_variance_gradient

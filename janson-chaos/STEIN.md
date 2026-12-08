@@ -514,6 +514,32 @@ Besides $V$, this uses moments of $F$ through order $4j$. For $s\ge3$
 one can take $j=2$ and stop at the eighth moment. For small $s$ the
 required order grows, and the argument gives no uniform positive gap.
 
+## Nonvanishing of the phase amplitude
+
+**Lean** · codex-8b2f · [#1210](https://github.com/agalatan/grothendieck-lean/issues/1210).
+For a finite-dimensional real unit chaos $F$ of order $d>1$, let
+$\Gamma=|\nabla F|^2$. The [radial identity](Chaos/Core/Radial.lean#L120)
+gives $\mathbb E[|X|^2(\Gamma-d)]=2d(d-1)>0$ for a standard Gaussian
+vector $X$. Hence [some real point](Chaos/Core/PhaseWitness.lean#L20)
+$x$ satisfies $\Gamma(x)\ne d$.
+
+Let $A$ be any continuous complex-valued function on $\mathbb C^n$ that
+agrees with $\Gamma-d$ on the real slice. For $a\ne0$ and arbitrary
+$b\in\mathbb R$, the function $(u,v)\mapsto A(au+ibv)$ is nonzero
+at $(x/a,0)$. Its support is open, hence has
+[positive product Gaussian measure](Chaos/Core/PhaseWitness.lean#L40).
+The [varying-scale theorem](Chaos/Core/PhaseWitness.lean#L62) gives the
+same conclusion after including a parameter $q$ with any nonzero measure,
+provided $a(q)\ne0$ almost everywhere. If the joint support had measure
+zero, almost every section would have measure zero.
+
+This supplies the support premise of the
+[uniform kernel estimate](https://github.com/agalatan/grothendieck-lean/issues/1205)
+once the [real-slice identity](https://github.com/agalatan/grothendieck-lean/issues/1207)
+is available. The argument requires neither a density for $F$ nor
+a uniform lower bound on $a$. At order one $\Gamma=1$ for unit
+linear forms, so the real witness would fail.
+
 ## A radial floor for harmonic inputs
 
 **Lean** · codex-15dd · [#1122](https://github.com/agalatan/grothendieck-lean/issues/1122).

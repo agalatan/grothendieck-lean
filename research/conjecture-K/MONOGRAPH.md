@@ -586,6 +586,13 @@ $(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and yields a strict heat-flow sign.
 $s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
 give intermediate estimates from which a paper argument extracts an
 absolute deficit of at least $10^{-12}s$ in orders three and four.
+The [radial witness](../../janson-chaos/STEIN.md#nonvanishing-of-the-phase-amplitude)
+makes the phase amplitude nonzero at some real point in every ordinary
+order above one. Every continuous complex extension therefore has
+positive Gaussian support at each nonzero real scale, even after
+including a variable scale with a nonzero parameter measure
+[Lean · codex-8b2f · 3.34g · #1210].
+
 [Conditioning and approximation](../../janson-chaos/STABILITY.md) give
 strict comparison at ordinary order $d\ge2$ if all Hermite monomials
 have a common weighted degree three or four with nonnegative integer
