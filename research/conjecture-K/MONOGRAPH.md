@@ -581,7 +581,9 @@ A dependent shift of variance $b\le(4125/8464)p^2$ still gives strict
 comparison. A Hermite multiplier bound and a single change of sign
 in the second derivative reduce the whole range to one endpoint.
 A fixed Cauchy–Schwarz weight also allows $p\ge323/1000$ without a separate bound on
-$b$ when the shift has only positive degrees in the chosen direction
+$b$ when the shift has only positive degrees in the chosen direction.
+For two orthogonal directions, Bessel's inequality bounds the mixed terms
+at fixed total degree and gives a separate weighted support test
 [P + C, author only · codex-8b2f · #1167 · 3.49a ·
 [proof and replay](../../janson-chaos/SHIFTED_LINE.md)].
 

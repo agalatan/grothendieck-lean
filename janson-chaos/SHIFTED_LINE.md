@@ -48,7 +48,7 @@ $Y$ can exceed one. For instance, take $F=\sqrt p\,X_1YQ+
 \sqrt{1-p}\,\psi_2(Y)R$ with $Q,R$ unit chaoses of order $d-2$ in $Z$
 and $\psi_2(y)=(y^2-1)/\sqrt2$. Then $\eta=0$ and $b=1-p$.
 
-For example, take any unit chaos polynomials $Q,R,S$ in $Z$ of orders
+For an example of the quadratic bound, take any unit chaos polynomials $Q,R,S$ in $Z$ of orders
 $d-2,d-1,d$. For every $0<p\le t$ and $b=Kp^2$ the polynomial
 $$
  \sqrt p\, X_1YQ+\sqrt{1-p-b}\,X_2R+\sqrt b\,S
@@ -196,6 +196,82 @@ $$
 $$
 Since $\mathbb E W^2=1+e$, (5) follows. In particular any fixed
 $b/p^2<1/(\pi-2)$ works for all sufficiently small $p$.
+
+## Two directions with arbitrary Hermite orders
+
+Take two orthogonal unit directions $Y,V$ outside $X$. Group the joint
+Hermite coefficients of the $A_i$ according to whether the degree in
+each direction is positive. Write $a_{ef}$ for their total squared norm
+in group $(e,f)\in\{0,1\}^2$, and $b_{ef}$ for the corresponding mass
+of $B$. Set $w_{ef}=a_{ef}+b_{ef}/c^2$. For $0\le u,v\le1/2$ put
+$$
+ D_e(u)=(1-u)^{-1/2}(1+2u)^{-1/4-e/2}.
+$$
+Then the following paper bound applies in every order under the same
+affine block hypothesis as above.
+$$
+ \boxed{\quad (\mathbb E|F|/c)^2\le
+ \sum_{e,f=0}^1 w_{ef}D_e(u)D_f(v).\quad}                         \tag{7}
+$$
+In particular any choice making the sum less than one suffices.
+
+**Why the cross terms are controlled.** Put $f_u(y)=e^{-uy^2/2}$ and
+$\psi_i=\mathrm{He}_i/\sqrt{i!}$. With a standard normal $Y$, define
+$H_{ij}(u)=\mathbb E[f_u(Y)\psi_i(Y)\psi_j(Y)]$ and
+$N_i(u)=\mathbb E[f_u(Y)^2\psi_i(Y)^2]$.
+For any one of the polynomials $A_i,B$, different total degrees $n$
+in $(Y,V)$ are orthogonal after integrating in the remaining variables,
+even with weight $f_u(Y)f_v(V)$. At fixed $n$ write that component as
+$\sum_{i=0}^n\psi_i(Y)\psi_{n-i}(V)C_i$, where $C_i$ depends only on
+the remaining variables. Its weighted Gram matrix has absolute row sums
+$$
+ \sum_{j=0}^n |H_{ij}(u)H_{n-i,n-j}(v)|
+ \le\sqrt{N_i(u)N_{n-i}(v)}
+$$
+by Cauchy–Schwarz and Bessel's inequality applied to $f_u\psi_i$ and
+$f_v\psi_{n-i}$. The matrix is symmetric, so bounding
+$2|\langle C_i,C_j\rangle|$ by $\|C_i\|_2^2+\|C_j\|_2^2$ assigns
+each squared norm at most its row sum. No diagonalization within a
+fixed degree is assumed.
+
+In the generating formula above with parameter $2u$, the base is in
+$[0,1]$. Thus $N_0(u)=(1+2u)^{-1/2}$ and
+$N_i(u)\le N_1(u)=(1+2u)^{-3/2}$ for $i\ge1$.
+Apply Cauchy–Schwarz to $\mathbb E\sqrt{G_0}$ with the reciprocal
+weight $1/(f_u f_v)$, whose expectation is
+$((1-u)(1-v))^{-1/2}$. The row bounds for all components give (7).
+
+**Choosing the two weights.** The logarithm of the right side is strictly
+convex in $x=\log(1+2u)$ and $y=\log(1+2v)$ on $[0,\log 2]^2$.
+Indeed each coordinate contributes
+$-\tfrac12\log((3-e^x)/2)-x/4$, with strictly positive second derivative.
+The remaining term is the logarithm of $\sum w_{ef}e^{-(ex+fy)/2}$,
+whose Hessian is one quarter of the covariance matrix of $(e,f)$ under
+the normalized summands. Hence the minimizer is unique. If $\rho$ is
+the resulting probability of $e=1$, the first derivative in $x$ is
+$3(e^x-1)/(4(3-e^x))-\rho/2$. It is positive at $\log 2$ and
+nonpositive at zero. At the minimum $u=2\rho/(3+2\rho)$, including
+the case $\rho=0$. The analogous formula holds for $v$ and $f$.
+Both optimal parameters are at most $2/5$.
+
+**An example missed by the single directions in this plane.** For any
+$d\ge2$ let $Q,R,S,T,U$ be unit chaoses in the remaining variables of
+orders $d-2,d-2,d-2,d-1,d$. Take
+$$
+ F=\sqrt{29/100}(X_1YQ+X_2VR)+X_3T/10+
+     \sqrt{2/5}\,YVS+U/10 .
+$$
+Orthogonality gives $a_{00}=b_{00}=1/100$, $a_{01}=a_{10}=29/100$,
+$b_{11}=2/5$, with other masses zero. For $u=v=1/3$ the costs for
+zero, one and two hits are respectively
+$\tfrac32\sqrt{3/5},9/10,\tfrac9{10}\sqrt{3/5}$.
+The right side of (7) is below $991/1000$ using
+$\sqrt{3/5}<31/40$ and $\pi<355/113$.
+In any rotated line in this plane the two linear terms still contribute
+$p=29/100$, since their $X$ coordinates are distinct. Here $b=41/100$
+and $p_*\le59/100$. Even at this cap $Kp_*^2<b$ and
+$2\kappa b>p_*^2$, so (1) and (5) do not apply. The actual $p$
+is below $323/1000$, ruling out (6) as well.
 
 ## Exact endpoint replay
 

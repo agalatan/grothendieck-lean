@@ -115,6 +115,18 @@ def check_shift_credit(cl, cu, ph):
     print("Shift credit passed for p >= 323/1000 + eta/c^2")
 
 
+def check_two_directions(pl, ph):
+    """The five-term example distinguishes (7) from each single-line test."""
+    root, p, b = Q(31, 40), Q(29, 100), Q(41, 100)
+    require(root**2 > Q(3, 5) and ph < Q(355, 113), "product bounds")
+    zero, one, two = Q(3, 2)*root, Q(9, 10), Q(9, 10)*root
+    upper = zero*(1+Q(355, 226))/100 + 2*p*one + two*Q(2, 5)*Q(355, 226)
+    require(upper < Q(991, 1000), "two-direction comparison")
+    require(Q(4125, 8464)*(1-b)**2 < b, "quadratic test misses example")
+    require(2*(pl/2-1)*b > (1-b)**2 and p < Q(323, 1000), "other line tests")
+    print("Two-direction squared ratio below 991/1000")
+
+
 def verify(label, bounds, low, high):
     lo, hi = bounds
     require(low < lo <= hi < high, label)
@@ -135,6 +147,7 @@ def main():
     require(1 < a, "orient adjacent interval")
     verify("L(735/1000) - c", (cl*(a-1), cu*(b-1)), adjacent, Q(39391, 10**8))
     check_shift_credit(cl, cu, ph)
+    check_two_directions(pl, ph)
 
 
 if __name__ == "__main__":

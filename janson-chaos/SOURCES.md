@@ -14,7 +14,9 @@ The [one-direction shift estimate](SHIFTED_LINE.md) extends the two-center
 question from *SOS Audit & Tensor Inequality* using the Hermite multipliers
 in [Directional tests](DIRECTIONS.md). Four scalar integrals use
 [interval arithmetic](../research/conjecture-K/code/shifted-line-codex-8b2f/check.py),
-two for the quadratic bound and its adjacent threshold, two for the fixed weight
+two for the quadratic bound and its adjacent threshold, two for the fixed weight.
+The same checker verifies the exact two-direction example and why the
+single-line conditions miss it
 (codex-8b2f, [#1167](https://github.com/agalatan/grothendieck-lean/issues/1167)).
 
 ## Dilation, blocks and the mixture test

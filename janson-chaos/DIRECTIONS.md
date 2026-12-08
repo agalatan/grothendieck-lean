@@ -36,6 +36,8 @@ For a polynomial affine in a separate block, the
 [shifted line estimate](SHIFTED_LINE.md) instead integrates the Hermite
 multipliers against a Laplace weight. It allows a shift of variance
 proportional to the square of the mass in positive directional degrees.
+For [two directions](SHIFTED_LINE.md#two-directions-with-arbitrary-hermite-orders)
+Bessel's inequality also controls the mixed terms at fixed total degree.
 
 ## Few terms of orders zero and one
 
