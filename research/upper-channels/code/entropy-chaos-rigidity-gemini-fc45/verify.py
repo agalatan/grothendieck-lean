@@ -10,8 +10,8 @@
 2. All-order single-rounding remote chaos energy ceiling (dual separator):
      H_0 + ||P_{p,q}^{rem} f||_2^2 <= pi / 4
    for every measurable disk rounding f : C^m -> D (||f||_inf <= 1) and every remote bidegree
-   (p, q) of order d = p + q >= 2, audited against the committed 10-channel bivariate transfer
-   slope D_committed = 712000517754988500304244238354 / 10^30 (3.9238x tighter than Parseval).
+   (p, q) of order d = p + q >= 2, audited on single remote bidegrees against the committed
+   10-channel bivariate transfer slope D_committed = 712000517754988500304244238354 / 10^30.
 3. Holomorphic disk-dilation (unconjugated second-moment Mehler lift) orthonormality:
      E[e^{t Z - r^w t^2/2} e^{u conj(Z) - r^w u^2/2}] = e^{t u}
    and exact comparison of disk-lifted Hermite inner products against raw power-moment Laguerre
@@ -392,10 +392,6 @@ def verify_suite_2_remote_energy_separator() -> dict:
 
     D_committed = Fraction(712000517754988500304244238354, 10**30)
     H0_min = D_committed
-    parseval_rem_cap = Fraction(1) - H0_min
-    janson_pvd_rem_cap = pi_over_4 - RatInterval.exact(H0_min)
-    tightening_factor = RatInterval.exact(parseval_rem_cap) / janson_pvd_rem_cap
-    require(tightening_factor.lo > Fraction(39238, 10000), "Expected > 3.9238x tightening over Parseval")
 
     h0_grid = {}
     for name, h0 in [("D_committed", H0_min), ("H0=0.75", Fraction(3, 4)), ("H0=0.783", Fraction(783, 1000))]:
@@ -403,16 +399,13 @@ def verify_suite_2_remote_energy_separator() -> dict:
         j_cap = pi_over_4 - RatInterval.exact(h0)
         j_norm_hi = sqrt_interval(j_cap, 24).hi
         p_norm_hi = sqrt_rat_outer(p_cap, 24).hi
-        ratio_iv = RatInterval.exact(p_cap) / j_cap
-        require(j_cap.hi < p_cap, "Expected Janson PVD cap < Parseval cap")
+        require(j_cap.hi < p_cap, "Expected single-bidegree Janson PVD cap < all-mode Parseval complement")
         h0_grid[name] = {
             "parseval_energy_cap": fmt_dec_hi(p_cap, 9),
             "janson_pvd_energy_cap_hi": fmt_dec_hi(j_cap.hi, 9),
             "janson_pvd_l2_norm_cap_hi": fmt_dec_hi(j_norm_hi, 9),
             "parseval_l2_norm_cap_hi": fmt_dec_hi(p_norm_hi, 9),
-            "energy_ratio_lo": f"{fmt_dec_lo(ratio_iv.lo, 4)}x",
         }
-    require((RatInterval.exact(Fraction(1) - Fraction(783, 1000)) / (pi_over_4 - RatInterval.exact(Fraction(783, 1000)))).lo > Fraction(9048, 100), "Expected > 90.48x at H0=0.783")
 
     return h0_grid
 
@@ -536,12 +529,12 @@ def main() -> None:
     print(f"  C^3 chi floors (d=3..11): {s1['chi_floors_C3']}")
     print(f"  H_{{2,1}}(C^2) OU-entropy gap: {s1['d3_c2_rel_gap_lo_num_e32']}")
     print(f"  H_{{2,1}}(C^3) OU-entropy gap: {s1['d3_c3_rel_gap_lo_num_e32']}")
-    print("=== Suite 2: All-order remote chaos Rice separator on upper-bound roundings ===")
+    print("=== Suite 2: All-order single-bidegree remote chaos Rice separator ===")
     for name, row in s2.items():
         print(
-            f"  {name:12s}: ||P_rem f||_2^2 <= {row['janson_pvd_energy_cap_hi']} "
-            f"(Parseval: {row['parseval_energy_cap']}, {row['energy_ratio_lo']} tighter; "
-            f"L2 norm <= {row['janson_pvd_l2_norm_cap_hi']})"
+            f"  {name:12s}: ||P_{{p,q}}^rem f||_2^2 <= {row['janson_pvd_energy_cap_hi']} "
+            f"(all-mode Parseval 1-H0: {row['parseval_energy_cap']}; "
+            f"single-bidegree L2 norm <= {row['janson_pvd_l2_norm_cap_hi']})"
         )
     print("=== Suite 3: Holomorphic disk-dilation isometry & raw-moment cancellation ===")
     print(f"  disk Wick isometry verified through degree {s3['disk_isometry_max_degree_checked']} at r={s3['disk_r_tested']}")
