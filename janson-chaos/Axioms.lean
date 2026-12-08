@@ -17,6 +17,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_gamma
 #print axioms Chaos.Core.WienerChaos.centered_square_decomposition
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower
+#print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_gradient
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_skew
 #print axioms Chaos.Core.WienerChaos.gamma_mean
 #print axioms Chaos.Core.WienerChaos.gamma_perp_variance_le

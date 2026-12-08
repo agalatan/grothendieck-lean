@@ -26,6 +26,7 @@ Here $n$ counts real Gaussian coordinates (some fixed-degree files call the dime
 | Every $d \ge 1$, unit variance | $\bigl\|\mathbb{E}\|F\| - \sqrt{2/\pi}\bigr\| \le \sqrt{(d - 1)s / (6\pi d)}$ (`< \sqrt{17}/5` for small $s$) | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le`, `l1_lt_sqrt17_div_five` |
 | Unit variance, $d > 1$ | $\operatorname{Var}(\|\nabla F\|^2) \le \frac{d(d-1)}{3}s$ and dimensional floor $n s \ge 6d(d - 1)$ | [FourthMoment](Chaos/Core/FourthMoment.lean) `gamma_variance_le`; [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
+| Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
 
 The general Lean radial test in [`Chaos/Core/Radial.lean`](Chaos/Core/Radial.lean) is $(\pi - 2)\bigl(\sqrt{2n} + \sqrt{2n + 2d(n + d)}\bigr)^2 < 8d^2$ (keep $5d - 2n \ge 0$ in real arithmetic before squaring).
 
@@ -102,7 +103,7 @@ read them step by step at revision 587bad61b and found no blocker.
 
 | Scope or hypothesis | Conclusion | Tier & proof |
 |---|---|---|
-| Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | $s-3m^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
+| Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Upper bound on Stein variance after removing the quadratic and skewness terms, and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
 | Global maximizer allowing fresh weighted coordinates, itself ordinary with partial Laplacians converging to zero, including countable squarefree inputs | Its sign has no projections of orders $1,\ldots,d-1$. There is an additional strict bound on harmonic tests in finite dimension | [P, Mellin endpoint and raising operators](MELLIN.md#a-boundary-form-and-the-lower-sign-projections) |
