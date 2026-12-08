@@ -23,6 +23,10 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.56 | [Joint limits](../../../../janson-chaos/LIMITS.md) gives uniform separation of the nodal sum using Assaad, Theorem 7.1. | P |
 | 3.57 | [Mellin tests](../../../../janson-chaos/MELLIN.md) bound perturbation ratios and relate a logarithmic moment to the nodal sum. | P+C |
 | 3.58 | [Subspace estimates](../../../../janson-chaos/KYFAN.md) bound the top gradient eigenvalues of near-maximizers. | P+C |
+| 3.59 | [Angular slices](../../../../janson-chaos/DAMPED.md) and [interval weights](../../../../janson-chaos/SMALL_RADIAL.md) give the sharp comparison through quadratic dimension starting at order five. | P+C |
+| 3.60 | [Gaussian mixtures](../../../../janson-chaos/MIXTURE.md) and [shifts](../../../../janson-chaos/SHIFT.md) give criteria in arbitrary ambient dimension with concentrated gradient energy. | P+C |
+| 3.61 | [Terminal integrals](../../../../janson-chaos/ABSORPTION.md) disprove positivity after truncating time in the full gradient identity. | P+C |
+| 3.62 | [Mixed variations](../../../../janson-chaos/TILT.md) give cubic constraints at a global weighted maximizer. | P |
 
 From the repository root run
 
@@ -31,6 +35,12 @@ python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight
 python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py
 uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py
 uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py
+base=research/conjecture-K/code/uniform-chaos-codex-a6e3
+python3 -IB -O "$base/uniform.py"
+python3 -IB -O "$base/mixture.py"
+python3 -IB -O "$base/damped.py"
+uv run --script "$base/small_radial.py"
+uv run --script "$base/absorption.py"
 ```
 
 The [checker](../../code/uniform-chaos-codex-a6e3/radial_weight.py) uses standard

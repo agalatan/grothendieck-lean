@@ -99,5 +99,6 @@ For the last inequality, polynomial division and integration give
 $22/7-\pi=\int_0^1 x^4(1-x)^4/(1+x^2)\,dx>0$.
 
 The error in (2) uses only the phase. It does not force the endpoint
-comparison at arbitrary $n/d^2$. For the scalar problem one would need
-additional information about the values within each spherical slice.
+comparison at arbitrary $n/d^2$. The [angular tests](DAMPED.md) add information
+within each spherical slice. They give a larger [dimension range](SMALL_RADIAL.md)
+and a [subspace criterion](SHIFT.md).

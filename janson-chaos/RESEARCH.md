@@ -16,6 +16,14 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 [Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
 
+**Dimension ranges from the paper arguments.** For every $d\ge5$
+the strict comparison holds for $n\le6d^2/5$. For $d\ge13$ the range
+extends to $n\le3d^2/2$. See the [angular and radial certificate](SMALL_RADIAL.md)
+and [larger cutoffs](DAMPED.md). In arbitrary ambient dimension it also
+suffices, for example, that $d\ge75$ and some $d^2$ directions carry
+at least 90% of the gradient energy. See [the shifted weight](SHIFT.md).
+These results are author-only paper arguments with arithmetic checks.
+
 ## Where to start
 
 | Question | Read |
@@ -42,6 +50,15 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
 
 ## New results in these notes
+
+- [Angular projections](SMALL_RADIAL.md) price each radial index by
+  its exact lifted Hermite masses. A [damped weight](DAMPED.md) uses
+  moments to pay that price uniformly. The [shift](SHIFT.md) and
+  [Gaussian mixture](MIXTURE.md) give explicit gradient concentration
+  tests in arbitrary ambient dimension.
+- [Terminal integrals](ABSORPTION.md) can be negative even with every
+  mode and every term included. [Mixed variations](TILT.md) impose a
+  cubic identity on global weighted maximizers.
 
 - [Spectral bounds](SPECTRAL.md) control the entire mixed Stein sum,
   including negative terms. The [gradient identity](GRAM.md) puts all
@@ -115,13 +132,15 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.58.
+tracks the detailed results in rows 3.8 and 3.33–3.62.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
+| $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
+| $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, signed sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) |
 | $d\ge5$, $0<s\le\max(36/484^d,1/(1296\cdot395^d))$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md). Also $s\le11/395^d$ for $5\le d\le52$ | [P+C, weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) |

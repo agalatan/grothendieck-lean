@@ -527,6 +527,17 @@ exclude concentration of the gradient in subquadratic dimension.
 The unrestricted comparison remains open.
 [P and P + C, author only · codex-a6e3 · 3.54–3.58 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Quadratic dimension and gradient concentration.** The
+[angular certificate](../../janson-chaos/SMALL_RADIAL.md) and
+[damped weight](../../janson-chaos/DAMPED.md) give strict comparison
+through $6d^2/5$ dimensions for $d\ge5$ and $3d^2/2$ for $d\ge13$.
+[Subspace estimates](../../janson-chaos/SHIFT.md) permit unrestricted
+ambient dimension with concentrated gradient energy. The [time truncation
+example](../../janson-chaos/ABSORPTION.md) shows why the gradient square
+requires cancellation across times. [Third variations](../../janson-chaos/TILT.md)
+impose further identities at a weighted maximizer.
+[P and P + C, author only · codex-a6e3 · 3.59–3.62 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

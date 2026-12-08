@@ -135,6 +135,11 @@ to control it, as well as the pairs outside the chosen square in (1).
 
 ## 4. A single square over every mode
 
+[Terminal integrals](ABSORPTION.md) shows that the sum of all terms
+in (4) integrated from a positive cutoff can be negative even for a
+single seventh Hermite polynomial. A proof by this formula must allow
+cancellation across time for the admissible nonnegative profiles there.
+
 There is a way to include the middle and upper modes in a positive
 gradient integral without truncating the matrix. It changes the other
 terms. Take $A_t=\sum_{a=1}^{d-1}p_a(t)z_a$ over **all** modes and

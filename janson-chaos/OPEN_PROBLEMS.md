@@ -21,6 +21,9 @@ for a counterexample and give no evidence for its existence.
 
 The [full gradient square](GRAM.md), equation (4), leaves two scalar
 pairings. Can their sum be bounded by the positive gradient integral?
+The [seventh Hermite example](ABSORPTION.md) rules out a proof
+requiring positivity on every terminal interval for a nonnegative profile.
+Can one move part of the positive early contribution to later times?
 The [trace bound](SPECTRAL.md) first keeps all Gram constraints, with
 optional projection onto $1,T,F,F^2$. Can the mode generator identities
 exclude the extremal polar isometry in that relaxation? A different
@@ -103,10 +106,16 @@ to a logarithmic moment. It does not give the needed upper bound.
   $n=o(d)$ blocks and for harmonic $n=o(d^2)$ blocks. Does the latter
   range hold for every order-$d$ chaos? Uniform decay of $\mathbb E|F|$
   alone gives no control of how the variance is spread over scales.
-- [The logistic weight](RADIAL_WEIGHT.md) improves the explicit quadratic
-  dimension range. At much larger dimensions the two radial laws are
-  insufficiently separated by this estimate. Can one combine angular
-  information and the common Fourier phase?
+- [Angular information](DAMPED.md) and the common Fourier phase
+  now give [quadratic dimension bounds from order five](SMALL_RADIAL.md).
+  The [shifted weight](SHIFT.md) and [mixture](MIXTURE.md) need only
+  concentration on a subspace. Can several partly overlapping subspaces
+  give a joint bound when none individually carries enough energy?
+  For $d,n/d^2\to\infty$ the bound from the damped weight tends
+  to $C=5407/6561$ in squared norm, which exceeds the target.
+- [Cubic variations](TILT.md) constrain weighted limits. Can the identities
+  force a Gaussian summand to exhaust the variance? In ordinary weight
+  one, simultaneous sign reversal already kills the cubic form.
 
 ## 5. Formalization targets
 

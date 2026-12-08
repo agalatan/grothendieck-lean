@@ -37,6 +37,10 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Independent Hermite sums and characteristic functions | [Waring sums](WARING.md) |
 | Shared coefficients, radial recurrences or sums of independent blocks | [Blocks](BLOCKS.md) |
 | Dimension thresholds from radial Fourier estimates | [Radial weight](RADIAL_WEIGHT.md) |
+| Angular slices, small orders and radial intervals | [Damped weight](DAMPED.md) and [Finite cutoffs](SMALL_RADIAL.md) |
+| Approximate eigenfunctions or subspace degree losses | [Gaussian mixture](MIXTURE.md) and [Shifted weight](SHIFT.md) |
+| Pointwise or time-integrated signs for the gradient square | [Terminal integrals](ABSORPTION.md) |
+| Higher variations and tilted conditional densities | [Mixed variations](TILT.md) |
 | A remaining obstruction or promising next lemma | [Open problems](OPEN_PROBLEMS.md) |
 | A source, experiment, checker or corrected attribution | [Sources and replay](SOURCES.md) |
 

@@ -32,6 +32,10 @@ finite slices. The last section gives a sufficient comparison test
 for approximate factorizations of $T$ without assuming maximality.
 The theorem leaves maximizers with $S>0$ to be excluded.
 
+[Mixed variations](TILT.md) use the small-ball estimate at a maximizer
+to derive cubic constraints on all triples of coordinate weights
+satisfying the triangle inequalities.
+
 ## A quantitative improvement if the sign is negative
 
 This part also works for the sequential limits in [Zero bias](ZERO_BIAS.md).

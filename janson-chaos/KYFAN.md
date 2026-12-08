@@ -40,6 +40,11 @@ $$
 then $\mathbb E|F|<c$. In particular $\liminf T>1-2/\pi$ suffices for
 eventual strictness when $r=o(d^2)$. The total dimension is unrestricted.
 
+[Changing the Gaussian measure](MIXTURE.md) gives further explicit
+tests when the rank is comparable to $d^2$. The [shifted angular
+estimate](SHIFT.md) works for rank $d^2$ at 90% gradient mass from
+order 75, with no restriction on the other coordinates.
+
 ## A bounded-function estimate
 
 Fix an $r$-dimensional subspace $S$ and decompose the order-$d$ projection
