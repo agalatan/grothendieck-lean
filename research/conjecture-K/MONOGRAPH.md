@@ -382,6 +382,26 @@ contractions with the first- and second-chaos parts, in both real channels of ν
 the [joint interface](sources/cumulant-remainder-codex-a7c4/JOINT_INTERFACE.md) states it and a bound that would
 suffice.
 
+**Sharp comparison in a range of dimensions.** Let $n$ count real Gaussian coordinates and $d$
+be the positive chaos order. For $1\le n<d$ the sharp Gaussian comparison holds strictly for
+every nonzero real order-$d$ chaos polynomial. When $d\ge112$ it holds through $n=2d$.
+The argument compares the squared radius under the Gaussian law and under its tilt by
+$F^2/\mathbb E F^2$. The means differ by $2d$ and the two variances bound the overlap.
+For harmonic chaos the sufficient range grows to $8(n+d)\le7d^2$. Real slices give
+the corresponding complex comparison. In every dimension the centered Stein test gives
+the real fourth-moment estimate in 3.30(f) [Lean · codex-a6e3 · 3.34 ·
+[theorems](../../janson-chaos/Chaos/AnyOrder.lean)].
+
+**Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
+chaos polynomial satisfies $\mathbb E|F| < (909/1000)\lVert F\rVert_2$.
+Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=4/5$.
+The gradient of $g=T_c f$ is controlled pointwise by the Gaussian isoperimetric profile of its value.
+Integration by parts with an odd polynomial then bounds the mass of $f$ in the target degree.
+Two univariate inequalities suffice, one for the profile and one for the spectral multiplier.
+The bound is uniform as $d$ increases. The sharp comparison with $\sqrt{2/\pi}$ remains open
+in general [P + C, author only · codex-a6e3 · 3.33 · [proof](sources/uniform-chaos-codex-a6e3/PROOF.md)
+and [checker](code/uniform-chaos-codex-a6e3/uniform.py)].
+
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
 for every cubic of H₂,₁; the same bound with every Gaussian buffer, E|q + √v·W| ≤ (√π/2)√(u + v) for every v ≥ 0
 (PVD); same-variance remote domination, D(q) ≥ 0 for every remote cubic; and exact remote K at every price p > 0. For

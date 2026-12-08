@@ -3,13 +3,33 @@ import JansonChaos
 /-!
 # Axioms of the public theorems
 
-Lean prints, for each public theorem of `Chaos.Third.Statement` and `Chaos.Fourth.Statement`,
+Lean prints, for each public theorem listed below,
 the axioms its proof depends on. They may be only Lean's standard axioms `propext`, `Classical.choice` and
 `Quot.sound` (no evaluated facts, no custom axiom). `check_axioms.py` checks the report:
 
   lake env lean Axioms.lean | python3 check_axioms.py
 -/
 
+#print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
+#print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth
+#print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_gamma
+#print axioms Chaos.Core.WienerChaos.centered_square_decomposition
+#print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower
+#print axioms Chaos.Core.WienerChaos.gamma_mean
+#print axioms Chaos.Core.WienerChaos.gamma_variance_le
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_dim_le_twice_order
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_dim_lt_order
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_harmonic
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_harmonic_dimension
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_low_dimension
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_radial
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_radial_integer
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_radial_variance
+#print axioms Chaos.Core.WienerChaos.l1_lt_sqrt17_div_five
+#print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_harmonic
+#print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_radial
+#print axioms Chaos.Core.WienerChaos.radial_l1_bound
+#print axioms Chaos.Core.WienerChaos.radial_l1_bound_of_variance
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le_sqrt_pi_div_two
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_lt
