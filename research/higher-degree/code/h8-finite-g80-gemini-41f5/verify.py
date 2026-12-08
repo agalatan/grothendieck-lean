@@ -1194,10 +1194,15 @@ def verify_rows_and_tails(data: dict, pi_iv: tuple[F, F], sh8g_piece_rooms: dict
 # 7. Top-Level Verification Entrypoint & Optional C++17 Spot/Full Replay
 # ============================================================================
 
+_CANON_INT_PAT = r"-?(?:0|[1-9][0-9]*)"
+
+
 def _parse_exact_rung_list(raw: str, ctx: str) -> list[list[int]]:
     s = raw.strip()
     check(len(s) > 0, f"empty rung list in {ctx}")
-    tuple_pat = re.compile(r"\{\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\}")
+    tuple_pat = re.compile(
+        rf"\{{\s*({_CANON_INT_PAT})\s*,\s*({_CANON_INT_PAT})\s*,\s*({_CANON_INT_PAT})\s*,\s*({_CANON_INT_PAT})\s*\}}"
+    )
     rungs: list[list[int]] = []
     pos = 0
     n = len(s)
@@ -1229,7 +1234,9 @@ def parse_cpp_ladder_banks(cpp_src: str) -> tuple[list[dict], list[dict]]:
     check(m_inf is not None, "failed to locate get_inf_ladders() in certify_h8_finite.cpp")
     s_inf = m_inf.group(1).strip()
     check(len(s_inf) > 0, "empty get_inf_ladders() body")
-    inf_pat = re.compile(r"\{\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s*\}")
+    inf_pat = re.compile(
+        rf"\{{\s*({_CANON_INT_PAT})\s*,\s*({_CANON_INT_PAT})\s*,\s*\{{([^{{}}]*(?:\{{[^{{}}]*\}}[^{{}}]*)*)\}}\s*\}}"
+    )
     inf_lads: list[dict] = []
     pos = 0
     while pos < len(s_inf):
@@ -1256,7 +1263,7 @@ def parse_cpp_ladder_banks(cpp_src: str) -> tuple[list[dict], list[dict]]:
     s_coup = m_coup.group(1).strip()
     check(len(s_coup) > 0, "empty get_coup_ladders() body")
     coup_pat = re.compile(
-        r"\{\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s*\}"
+        rf"\{{\s*({_CANON_INT_PAT})\s*,\s*({_CANON_INT_PAT})\s*,\s*({_CANON_INT_PAT})\s*,\s*({_CANON_INT_PAT})\s*,\s*\{{([^{{}}]*(?:\{{[^{{}}]*\}}[^{{}}]*)*)\}}\s*\}}"
     )
     coup_lads: list[dict] = []
     pos = 0
