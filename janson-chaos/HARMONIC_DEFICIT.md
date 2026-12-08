@@ -119,9 +119,11 @@ for $u$ uniform on the sphere. Indeed the four-coordinate moment of
 $u$ is the sum of the three pairings divided by $m(m+2)$, by dividing
 the Gaussian moment by the fourth radial moment. Summing over the
 $\binom d2$ pairs shows that some rotation loses $O_f(1/k)$ squared
-mass upon deleting **every** repeated index. In that basis write $h$
-for the renormalized squarefree tensor. Then
-$\|h-g\|=O_f(k^{-1/2})$, and for each proper contraction,
+mass upon deleting **every** repeated index. In that basis let $P$
+be orthogonal projection onto the entries with distinct indices.
+It preserves symmetry. For $\delta=\|g-Pg\|^2<1$ and
+$h=Pg/\|Pg\|$ we have $\|h-g\|^2=2(1-\sqrt{1-\delta})\le2\delta$.
+The original operator bounds survive rotation, so for each proper contraction,
 $$
  \|h\otimes_r h-g\otimes_r g\|=O_f(k^{-1}).
 $$
