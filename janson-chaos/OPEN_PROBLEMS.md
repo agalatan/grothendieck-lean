@@ -19,7 +19,8 @@ In [Stein notation](STEIN.md) the precise missing bound is
 $$
  \mathbb E[Q g(F)]<\mathbb E[T^2 h(|F|)] .
 $$
-The joint estimate already works if $C\le V/7$. A remaining candidate
+The [joint estimate](STEIN.md#a-gain-from-every-stein-mode) works if
+$C\le V/7+(104/81)(s/3-V-b^2)$. A remaining candidate
 must evade that test as well as the small-cumulant, small-cut, radial and
 structural tests in the [index](RESEARCH.md). Those failures are necessary
 for a counterexample and give no evidence for its existence.

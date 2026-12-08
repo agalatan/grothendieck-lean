@@ -384,8 +384,14 @@ suffice.
 
 **Sharp comparison in a range of dimensions.** Let $n$ count real Gaussian coordinates and $d$
 be the positive chaos order. For $1\le n<d$ the sharp Gaussian comparison holds strictly for
-every nonzero real order-$d$ chaos polynomial. When $d\ge112$ it holds through $n=2d$.
-The argument compares the squared radius under the Gaussian law and under its tilt by
+every nonzero real order-$d$ chaos polynomial. For a finite family $F$ of such polynomials, even
+with shared coordinates, $\mathbb E\|F\|\le(79784/100000)\sqrt{\mathbb E\|F\|^2}$
+when $n\le Nd$ and $d$ reaches the corresponding threshold $5,7,10,12,15,21,45$
+for $N=1,\ldots,7$ and the total second moment is positive. Under the tilt by
+$\|F\|^2/\mathbb E\|F\|^2$ the third central moment of the squared radius is
+$8(n+2d)$. A cubic weight uses this identity to eliminate the Laplacian term
+[Lean · codex-15dd · 3.34c · [proof](../../janson-chaos/RADIAL_WEIGHT.md#cubic-weight-in-lean)].
+The variance test compares the squared radius under the Gaussian law and under its tilt by
 $F^2/\mathbb E F^2$. The means differ by $2d$ and the two variances bound the overlap.
 For harmonic chaos the sufficient range grows to $8(n+d)\le7d^2$. Real slices give
 the corresponding complex comparison. In every dimension the centered Stein test gives
@@ -441,12 +447,18 @@ and [rational checker](code/uniform-chaos-codex-a6e3/check_collar.py)].
 
 **Summing the signed modes.** At unit variance write $T=|\nabla F|^2/d-1$,
 $V=\mathbb E T^2$ and $C=\mathbb E[F^2T^2]-V-2(\mathbb E FT)^2$. Polarization
-before bounding the spectral multiplier keeps a positive contribution from degree $d$.
-In all orders $d\ge2$ and all dimensions,
+before bounding the spectral multiplier gives a gain at each degree. Write
+$s=\mathbb EF^4-3$ and $b=\mathbb E[FT]$. In all orders $d\ge2$ and all dimensions,
 $$
- 1-\mathbb E|F|/\sqrt{2/\pi} > (1333/263250)V-(9/260)C.
+ 1-\mathbb E|F|/\sqrt{2/\pi} > (1333/263250)V-(9/260)C+(2/45)(s/3-V-b^2).
 $$
-Thus $C\le V/7$ suffices for strict comparison. A second choice of polarization gives
+Thus $C\le V/7+(104/81)(s/3-V-b^2)$ suffices for strict comparison.
+Keeping the square root before the final estimate improves the
+[four-factor cutoff](../../janson-chaos/FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
+for $s$ at every order $d\ge5$
+[P + C, author only · codex-15dd · 3.38 · [proof](../../janson-chaos/STEIN.md#a-gain-from-every-stein-mode)
+· [checker](code/stein-modes-codex-15dd/gain.py)].
+A second choice of polarization gives
 a test covering products of two Gaussian limits at every split of the degree and
 small perturbations outside centered Gaussian scale mixtures
 [P + C, author only · codex-a6e3 · 3.38 · [summed estimate](sources/uniform-chaos-codex-a6e3/SUMMED.md)
@@ -610,6 +622,10 @@ orders strictly below $d$ is at most $\rho_d/(1728^2 4^d)$. Both statements
 extend to countable positive-integer weighted limits. The Wick triangle coefficients and
 the sharper slot ratios give a factor $9(3d+1)^{3/2}/100$ in both cutoffs
 [P + C, author only · codex-8b2f · #1070 · [exact estimates](code/four-factors-codex-8b2f/check.py)].
+For the first statement the [improved cutoff](../../janson-chaos/FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
+is $(7A_d)^2\rho_d$, or $(7A_d^0)^2\rho_d$ at zero skewness.
+This includes the weighted limits and gives a factor greater than $11.96$
+at order five [P + C, author only · codex-15dd · 3.67 · #1069].
 
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
