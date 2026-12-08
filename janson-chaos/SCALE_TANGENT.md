@@ -80,7 +80,13 @@ $$
                                                                \tag{3}
 $$
 In the first equality move $\delta_i$ onto $gK$ and use stationarity
-with $U=\partial_i K$. For the second use $K=F$ in that integration
+with $U=\partial_i K$. Explicitly,
+$$
+ \mathbb E_Q[(\delta_i F_j)K]
+ =\lambda\mathbb E[F_j\partial_i K]-\alpha\mathbb E_Q[F_iF_jFK].
+$$
+Subtract $\mu_{ij}F$ inside the pairing and use $K\perp F$ in the
+untilted term of $B$. For the second use $K=F$ in that integration
 by parts and $\lambda-\mathbb E_Q F^2=\alpha\mathbb E_Q F^2\tau$
 from the Stein identity with test $x e^{-\alpha x^2/2}$.
 These variations use the **full** chaos sphere. Off-diagonal

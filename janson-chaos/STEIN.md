@@ -87,6 +87,126 @@ $$
 $$
 For a nearly central spectrum this avoids estimating each mode separately.
 
+## Sharp variance for the Stein test
+
+**P+C, author only** · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
+The sharp bound under the single constraint $\mathbb E Y^2=1$ is
+$$
+ \operatorname{Var}(w(|Y|))\le K,\qquad 0.14881836<K<0.14881842 .
+$$
+For the unit chaos above this gives
+$$
+ \Delta^2\le K V,\qquad
+ \max(-\Delta,0)^2\le K\left(V-\frac{s^2}{9(s+2)}\right).
+$$
+The first coefficient replaces $1/4$ in the centered estimate, reducing
+the squared bound by more than 40 percent. Sharpness concerns the variance
+over all laws. The sign of $\Delta$ for general chaos remains open.
+
+Put $G(t)=tM(t)=1-w(t)$ and, for $t>0$, set $x=t^2$ and
+$$
+ L_j(x)=\int_0^\infty v^j e^{-v-v^2/(2x)}\,dv,\qquad
+ r(t)=L_1/L_0=tw(t)/M(t),\qquad q(t)=G(t)r(t)/(1+r(t)).
+$$
+The substitution $v=tu$ gives $L_0=G(t)$. Both $G$ and $r$ increase
+strictly to one. For $r$, differentiate the mean of $v$ under the
+normalized integrand of $L_0$ with respect to $x$. Its derivative is
+$\operatorname{Cov}(v,v^2)/(2x^2)>0$ by the independent-copy covariance
+identity. Exponential domination on compact $x$ intervals justifies
+differentiation, and dominated convergence gives both limits.
+Thus there is a unique $t_0>\sqrt2$ with $(t_0^2-1)r(t_0)=1$.
+Equivalently $q(t_0)=a$ for $a=M(t_0)/t_0$.
+
+For $t>0$ the derivative of $(G(t)^2-2aG(t))/t^2$ is
+$2(tw(t)+M(t))(a-q(t))/t^2$. The quotient
+therefore attains its maximum at $t_0$. With $x_0=t_0^2$ this gives
+$$
+ (G(t)-a)^2\le a^2+t^2(1-2/x_0)M(t_0)^2
+$$
+also at zero, with equality precisely at $0,t_0$. Take expectations and
+use $\operatorname{Var}(G)\le\mathbb E(G-a)^2$ to obtain
+$$
+ K=(1-1/x_0)M(t_0)^2=(x_0-1)^3/(x_0^2-x_0+1)^2 .
+$$
+The law with mass $1/x_0$ at $t_0$ and the remaining mass at zero for
+$|Y|$ has mean $a$ for $G(|Y|)$, so equality holds. These are the only
+possible magnitudes and masses for equality.
+
+By integration by parts $L_1=x(1-G)$ and $L_{j+1}=x(jL_{j-1}-L_j)$
+for $j\ge1$. The root condition is $G=x(x-1)/(x^2-x+1)$.
+[Exact arithmetic](../research/conjecture-K/code/stein-variance-codex-8b2f/check.py)
+uses positivity of $L_{40}$ at $x=2.484048$ and $L_{35}$ at
+$x=2.484049$ to put $G$ respectively above and below that threshold.
+This brackets $x_0$. The rational expression for $K$ increases on
+$[2,5/2]$ since its derivative has the sign of $1+3x-x^2$ there.
+
+Finally $\Delta=\mathbb E[TG(|F|)]$ since $\mathbb E T=0$. Apply
+Cauchy–Schwarz with the centered $G$. For the one-sided estimate,
+subtract $s(F^2-1)/(3(s+2))$ from $T$, its projection onto $F^2-1$.
+The removed term contributes nonnegatively since $G$ increases and $s\ge0$.
+The residual has squared norm $V-s^2/(9(s+2))$, giving the claim.
+
+## Keep the full quadratic projection
+
+**P+C, author only** · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
+For $d>2$ put $m=\mathbb E F^3$ and use the [gradient matrix](KYFAN.md)
+$A=\mathbb E[\nabla F\nabla F^\top]/d$ with $p=\operatorname{tr}(A^2)$.
+Then
+$$
+ s-\tfrac32m^2\ge 6d(d-1)p,\qquad
+ V\le\frac{d-2}{3d}s+2(d-1)p-\frac{d-4}{4d}m^2 .
+$$
+The first bound keeps the anisotropy lost by replacing $p$ with $1/n$.
+Indeed $A$ is positive semidefinite with trace one, so equality in
+$p\ge 1/n$ requires $A=I/n$.
+
+Twice integrating by parts gives
+$\mathbb E[(X_i X_j-\delta_{ij})F^2]=2dA_{ij}$ because
+$\mathbb E[F\partial_{ij}F]=0$ by orthogonality. These quadratic tests
+span the second chaos. Consequently
+$$
+ J_1=d(X^\top A X-1),\qquad a_1=2d^2p .
+$$
+Remove the top component and set $J=\sum_{j=2}^{d-1}J_j-mF$.
+The directions $J_1,F,J$ are orthogonal. In even order the projection
+onto $F$ lies in the middle mode with multiplier $1/2$. In odd order
+$m=0$. Define
+$$
+ B=\|J\|_2^2,\quad S=s/3-2d(d-1)p-m^2/2,\quad
+ W=V-2(d-1)^2p-m^2/4 .
+$$
+These are the zeroth, first and second moments of the squared norms
+of the components of $J$, placed at their multipliers $q_j$.
+They are supported on $1/d,2/d,\ldots,(d-2)/d$.
+Thus $S\ge0$ and $W\le(d-2)S/d$, proving the displayed estimates.
+The restriction $d>2$ separates the quadratic and middle projections.
+
+With $B$ available the exact bounds for this discrete moment problem are
+$$
+ \max_{1\le j\le d-3}
+ \left(\frac{2j+1}{d}S-\frac{j(j+1)}{d^2}B\right)
+ \le W\le\frac{d-1}{d}S-\frac{d-2}{d^2}B
+ \qquad(d\ge4).
+$$
+For $d=3$, $W=B/9$. The upper chord of $q^2$ joins the endpoints,
+and each chord between adjacent points is a lower bound on the grid.
+Distributions on the endpoints or the two neighbors of the mean attain
+the bounds for abstract mode weights. No realization by a chaos is assumed.
+
+There is also a signed estimate. Take $Z=G(|F|)$ from the sharp variance
+calculation above, $u=\mathbb E[ZJ_1]$, $v=\mathbb E[ZF]$ and $z=\mathbb E[ZJ]$.
+For $B>0$, put $\alpha=1/d$, $\beta=(d-2)/d$. Then
+$$
+ \left(\Delta-q_1u-\tfrac m2 v-\tfrac SB z\right)^2
+ \le \frac{(\beta B-S)(S-\alpha B)}{B}
+        \left(K-\frac{u^2}{a_1}-v^2-\frac{z^2}{B}\right).
+$$
+Project $T$ and $Z-\mathbb E Z$ off $J_1,F,J$ and use Cauchy–Schwarz.
+The first residual has squared norm $W-S^2/B$, bounded by the upper
+chord above. For $B=0$ simply use $\Delta=q_1u+mv/2$.
+The interval has zero width for $d=3$. Controlling these signed pairings
+in higher orders remains open.
+
 ## The joint bound
 
 The [four-factor expansion](FOUR_FACTORS.md) bounds $|C|/V$ by
