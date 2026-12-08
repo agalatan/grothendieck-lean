@@ -64,6 +64,15 @@ second split at a stationary point. The [Parts 11–14 audit](PARTS_11_14.md)
 also gives a polynomial approximation obstruction and a sharp cubic
 threshold for independent noise.
 
+**Random coefficient signs.** For squarefree Gaussian monomials of
+minimum order $m\to\infty$ the sign-averaged relative deficit is at
+least $(1/3-o(1))$ times the loss in conditional standard deviation.
+This constant is sharp, without a support-size hypothesis. A uniform
+small-loss estimate works from order two. [The proof](RANDOM_SIGNS.md)
+also gives [fixed-sign tests](COMMON_FACTORS.md) for whole classes
+of terms sharing Gaussian factors. Arbitrary fixed signs remain open
+[P + C, author only · codex-a6e3 · #1120].
+
 **Pairwise intersection suffices.** For any nonzero squarefree chaos of
 order $d\ge2$, if every two monomials with nonzero coefficients share
 a variable, the comparison is strict. The coefficients can have arbitrary
@@ -105,6 +114,7 @@ These results are author-only paper arguments with arithmetic checks.
 | What do slice variations and bridge shrinkage miss? | [The exact scalar envelope](SLICE_ENVELOPE.md) and [an expanding marginal](BRIDGE_COORDINATE.md) |
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
 | What if a hyperplane is a zero set? | [Directional tests and the one-dimensional maximum](DIRECTIONS.md) |
+| Can the signs be averaged or eliminated? | [Random signs](RANDOM_SIGNS.md), [class flips and shared factors](COMMON_FACTORS.md), [wrong-sign covariance](WALSH_COVARIANCE.md) |
 | What survives Rounds 6–9? | [Coupled Wick products, the second resolvent and corrections](ROUNDS.md) |
 | How can one bound the whole signed sum in arbitrary order? | [Two variance estimates and a trace bound](SPECTRAL.md) |
 | How do weighted elementary symmetric polynomials behave? | [Two complementary estimates](SYMMETRIC.md) |

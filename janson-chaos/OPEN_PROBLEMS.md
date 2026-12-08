@@ -20,6 +20,16 @@ peaked at one cannot alone beat the [cosine example](MIXTURE.md#why-a-bound-for-
 
 ## 1. Control the whole signed remainder
 
+For squarefree chaos, can one bound the excess of a given coefficient
+signing over the [sign average](RANDOM_SIGNS.md) by less than a third
+of $c$ times the conditional standard deviation deficit, uniformly at
+large minimum order? Start with [short sign relations](COMMON_FACTORS.md)
+beyond the class-flip estimates. A [Walsh counterexample](WALSH_COVARIANCE.md)
+in every order above one rules out a pointwise covariance sign even
+with zero net signed remainder and asymptotically small normalized
+overlap. The missing step must use more than these conditions
+[P + C, author only · codex-a6e3 · #1120].
+
 In [Stein notation](STEIN.md) the precise missing bound is
 $$
  \mathbb E[Q g(F)]<\mathbb E[T^2 h(|F|)] .

@@ -499,6 +499,21 @@ products or strictness from a supremum alone
 [P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
 · [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
 
+**Averaging coefficient signs.** For distinct squarefree Gaussian
+monomials with unit total squared coefficient mass, let $D$ be one
+minus the expected conditional standard deviation given the magnitudes.
+Averaging over independent coefficient signs bounds the first absolute
+moment by $c(1-(1/3-o(1))D)$ as the minimum order grows. A coordinate
+in one of two distinct sets and outside the other controls simultaneous
+Fourier peaks. Disjoint products show sharpness. Applying the estimate
+on a block of coordinates allows arbitrary residual coefficients.
+Removing the sign average in general remains open. Even exact cancellation
+of the signed Taylor remainder allows a positive Walsh energy covariance
+[P + C, author only · codex-a6e3 · #1120 · 3.44a ·
+[proof](../../janson-chaos/RANDOM_SIGNS.md) ·
+[fixed signs](../../janson-chaos/COMMON_FACTORS.md) ·
+[obstruction](../../janson-chaos/WALSH_COVARIANCE.md)].
+
 **Independent sums, nodal tests and a larger dimension range.**
 A Fourier estimate gives a strict deficit for independent centered summands
 when no dyadic interval of absolute values carries too much of any summand's
