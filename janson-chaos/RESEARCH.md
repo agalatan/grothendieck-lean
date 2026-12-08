@@ -52,8 +52,12 @@ fourth-cumulant gap to the subspace family above for every fixed order.
 **Approximating the supremum (P, author only).** For every real order
 $d\ge2$, [spherical compression](COMPRESSION.md) bounds the loss
 from restricting to homogeneous harmonic chaos in $m\ge2$ variables by
-$d(2d-1)/(4m)$. It gives a squarefree variant and a complex bidegree
-bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
+$d(2d-1)/(4m)$. Its [normalized harmonic upper bounds](COMPRESSION.md#5-strictly-decreasing-upper-bounds)
+decrease strictly to the same supremum. The lower bounds are
+nondecreasing and [increase strictly](HARMONIC_ASCENT.md) from $m$ to
+$m+1$ when $m\le\max(d,C_d(d-1)(d-2))$ with $C_d=4/5$ for even $d$
+and $16/15$ for odd $d$ (P+C, author only). There is also a squarefree
+variant and a complex bidegree bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
 active dimension of a penalized optimizer by a polynomial in the
 inverse error at each fixed order. Equality remains open.
 
