@@ -1,6 +1,6 @@
 import Chaos.Fourth.NearGaussCheck
 import Chaos.Fourth.Stein
-import Chaos.NearGauss.Mehler
+import Chaos.NearGauss.BoundaryTerms
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
@@ -645,66 +645,9 @@ lemma hasDerivAt_multM4_psi (k : ℕ) {z : ℝ} (hz0 : 0 < z) (hz1 : z < 1) (x :
         - 8 * z ^ 7 * multM4 k z
             * (z ^ 8 * chiTheta (z ^ 8) x - x * psiTheta' (z ^ 8) x
                 + ((k : ℝ) / 4) * psiTheta (z ^ 8) x)) z := by
-  have hz8_lt1 : z ^ 8 < 1 := pow_lt_one₀ hz0.le hz1 (by decide)
-  have h1z : 0 < 1 - z ^ 8 := sub_pos.2 hz8_lt1
-  have hs_pos : 0 < √(1 - z ^ 8) := Real.sqrt_pos.2 h1z
-  obtain ⟨_, hs3, _, _, _, _, _⟩ := sqrt_pows4 h1z.le
-  have hk8 : ((k : ℝ) + 8) ≠ 0 := by positivity
-  let Ak (u : ℝ) : ℝ := -(8 / ((k : ℝ) + 8)) * (1 / u ^ k - u ^ 8)
-  have hAk_eq : ∀ᶠ u in nhds z, 2 * u ^ 8 * multM4 k u = Ak u := by
-    filter_upwards [Ioi_mem_nhds hz0] with u hu
-    have hu0 : u ≠ 0 := (Set.mem_Ioi.1 hu).ne'
-    dsimp only [Ak, multM4]
-    rw [pow_add]
-    field_simp [hu0, hk8]; ring
-  have hd_Ak : HasDerivAt Ak ((8 / ((k : ℝ) + 8)) * ((k : ℝ) / z ^ (k + 1) + 8 * z ^ 7)) z := by
-    dsimp only [Ak]
-    have hp_inv : HasDerivAt (fun u : ℝ ↦ 1 / u ^ k) (-(k : ℝ) / z ^ (k + 1)) z := by
-      refine ((hda_const4 1 z).div
-        (hda_pow4 k z) (pow_ne_zero k hz0.ne')).congr_deriv ?_
-      rcases k with _ | k'
-      · simp
-      · simp only [Nat.add_sub_cancel, pow_succ]; field_simp [hz0.ne']; ring
-    have hd_sub := hda_sub4 hp_inv (hda_pow4 8 z)
-    exact (hd_sub.const_mul (-(8 / ((k : ℝ) + 8)))).congr_deriv (by push_cast; ring)
-  have hd_A : HasDerivAt (fun u ↦ 2 * u ^ 8 * multM4 k u)
-      ((8 / ((k : ℝ) + 8)) * ((k : ℝ) / z ^ (k + 1) + 8 * z ^ 7)) z :=
-    hd_Ak.congr_of_eventuallyEq hAk_eq
-  have hd_psi_z : HasDerivAt (fun u ↦ psiTheta (u ^ 8) x)
-      (8 * z ^ 7 * ((1 / (2 * (1 - z ^ 8)) - x ^ 2 / (2 * (1 - z ^ 8) ^ 2)) * mehlerE (z ^ 8) x
-        + (1 / 2) * (x ^ 2 - 1) - (z ^ 8 / 4) * (x ^ 4 - 6 * x ^ 2 + 3))) z :=
-    hda_comp_pow8 (hasDerivAt_psiTheta_theta hz8_lt1 x)
-  have hpde : -2 * z ^ 8
-        * ((1 / (2 * (1 - z ^ 8)) - x ^ 2 / (2 * (1 - z ^ 8) ^ 2)) * mehlerE (z ^ 8) x
-          + (1 / 2) * (x ^ 2 - 1) - (z ^ 8 / 4) * (x ^ 4 - 6 * x ^ 2 + 3))
-      = z ^ 8 * chiTheta (z ^ 8) x - x * psiTheta' (z ^ 8) x := by
-    unfold chiTheta psiTheta' mehlerE
-    rw [hs3]
-    field_simp [h1z.ne', hs_pos.ne']
-    ring
-  have hode : (8 / ((k : ℝ) + 8)) * ((k : ℝ) / z ^ (k + 1) + 8 * z ^ 7)
-      + 2 * (k : ℝ) * z ^ 7 * multM4 k z = 8 * z ^ 7 := by
-    unfold multM4
-    rw [pow_add, pow_add]
-    field_simp [hz0.ne', hk8]; ring
-  refine (hd_A.mul hd_psi_z).congr_deriv ?_
-  calc (8 / ((k : ℝ) + 8)) * ((k : ℝ) / z ^ (k + 1) + 8 * z ^ 7) * psiTheta (z ^ 8) x
-        + 2 * z ^ 8 * multM4 k z
-          * (8 * z ^ 7
-            * ((1 / (2 * (1 - z ^ 8)) - x ^ 2 / (2 * (1 - z ^ 8) ^ 2)) * mehlerE (z ^ 8) x
-              + (1 / 2) * (x ^ 2 - 1) - (z ^ 8 / 4) * (x ^ 4 - 6 * x ^ 2 + 3)))
-      = ((8 / ((k : ℝ) + 8)) * ((k : ℝ) / z ^ (k + 1) + 8 * z ^ 7)
-          + 2 * (k : ℝ) * z ^ 7 * multM4 k z) * psiTheta (z ^ 8) x
-        - 8 * z ^ 7 * multM4 k z
-          * ((-2 * z ^ 8
-              * ((1 / (2 * (1 - z ^ 8)) - x ^ 2 / (2 * (1 - z ^ 8) ^ 2)) * mehlerE (z ^ 8) x
-                + (1 / 2) * (x ^ 2 - 1) - (z ^ 8 / 4) * (x ^ 4 - 6 * x ^ 2 + 3)))
-              + ((k : ℝ) / 4) * psiTheta (z ^ 8) x) := by ring
-    _ = 8 * z ^ 7 * psiTheta (z ^ 8) x
-        - 8 * z ^ 7 * multM4 k z
-          * (z ^ 8 * chiTheta (z ^ 8) x - x * psiTheta' (z ^ 8) x
-              + ((k : ℝ) / 4) * psiTheta (z ^ 8) x) := by
-        rw [hode, hpde]
+  have h := Chaos.NearGauss.Multipliers.hasDerivAt_multM_psi (d := 4) (by decide) k hz0 hz1 x
+  norm_num [Chaos.NearGauss.Multipliers.multM, multM4] at h ⊢
+  exact h
 
 /-- Combined `z`-derivative identity for `2 z⁸ Q_{k,ℓ}(z) χ_{z⁸}(x)` on `z ∈ (0, 1)`. -/
 lemma hasDerivAt_multQ4_chi {k l : ℕ} (hk : k = 2 ∨ k = 4 ∨ k = 6)
@@ -715,139 +658,13 @@ lemma hasDerivAt_multQ4_chi {k l : ℕ} (hk : k = 2 ∨ k = 4 ∨ k = 6)
         - 8 * z ^ 7 * multQ4 k l z
             * (chiTheta'' (z ^ 8) x - x * chiTheta' (z ^ 8) x
                 + ((l : ℝ) / 4) * chiTheta (z ^ 8) x)) z := by
-  have hz8_lt1 : z ^ 8 < 1 := pow_lt_one₀ hz0.le hz1 (by decide)
-  have hkl_pos : (0 : ℝ) < (l : ℝ) + 8 - (k : ℝ) := by
-    rcases hk with rfl | rfl | rfl <;>
-      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
-  have hl16 : ((l : ℝ) + 16) ≠ 0 := by positivity
-  let Bkl (u : ℝ) : ℝ := -(32 / ((l : ℝ) + 8 - (k : ℝ)))
-    * ((1 / u ^ l - u ^ 16) / ((l : ℝ) + 16) - (u ^ (8 - k) - u ^ 16) / ((k : ℝ) + 8))
-  have hB_eq : ∀ᶠ u in nhds z, 2 * u ^ 8 * multQ4 k l u = Bkl u := by
-    filter_upwards [Ioi_mem_nhds hz0] with u hu
-    have hu0 : u ≠ 0 := (Set.mem_Ioi.1 hu).ne'
-    dsimp only [Bkl, multQ4, multW4]
-    rw [pow_add u l 16]
-    rcases hk with rfl | rfl | rfl <;> (norm_num; field_simp [hu0, hkl_pos.ne', hl16]; ring)
-  have hd_inv_l : HasDerivAt (fun u : ℝ ↦ 1 / u ^ l) (-(l : ℝ) / z ^ (l + 1)) z := by
-    refine ((hda_const4 1 z).div (hda_pow4 l z)
-      (pow_ne_zero l hz0.ne')).congr_deriv ?_
-    rcases l with _ | l'
-    · simp
-    · simp only [Nat.add_sub_cancel, pow_succ]; field_simp [hz0.ne']; ring
-  have hd_8k : HasDerivAt (fun u : ℝ ↦ u ^ (8 - k)) ((8 - (k : ℝ)) * z ^ (7 - k)) z := by
-    rcases hk with rfl | rfl | rfl
-    · exact (hda_pow4 6 z).congr_deriv (by norm_num)
-    · exact (hda_pow4 4 z).congr_deriv (by norm_num)
-    · exact (hda_pow4 2 z).congr_deriv (by norm_num)
-  have hd_Bkl : HasDerivAt Bkl
-      (-(32 / ((l : ℝ) + 8 - (k : ℝ)))
-        * ((-(l : ℝ) / z ^ (l + 1) - 16 * z ^ 15) / ((l : ℝ) + 16)
-          - ((8 - (k : ℝ)) * z ^ (7 - k) - 16 * z ^ 15) / ((k : ℝ) + 8))) z := by
-    dsimp only [Bkl]
-    have ht1 := (hda_sub4 hd_inv_l (hda_pow4 16 z)).div_const ((l : ℝ) + 16)
-    have ht2 := (hda_sub4 hd_8k (hda_pow4 16 z)).div_const ((k : ℝ) + 8)
-    exact ((hda_sub4 ht1 ht2).const_mul
-      (-(32 / ((l : ℝ) + 8 - (k : ℝ))))).congr_deriv (by push_cast; ring)
-  have hd_B : HasDerivAt (fun u ↦ 2 * u ^ 8 * multQ4 k l u)
-      (-(32 / ((l : ℝ) + 8 - (k : ℝ)))
-        * ((-(l : ℝ) / z ^ (l + 1) - 16 * z ^ 15) / ((l : ℝ) + 16)
-          - ((8 - (k : ℝ)) * z ^ (7 - k) - 16 * z ^ 15) / ((k : ℝ) + 8))) z :=
-    hd_Bkl.congr_of_eventuallyEq hB_eq
-  have hd_chi_z : HasDerivAt (fun u ↦ chiTheta (u ^ 8) x)
-      (8 * z ^ 7 * (-(1 / 2)
-        * (((1 / √(1 - z ^ 8) ^ 5) * h4Hermite (z ^ 8 * x ^ 2 / (1 - z ^ 8)) - 3)
-          - x ^ 2 * ((1 / √(1 - z ^ 8) ^ 5) * (3 - z ^ 8 * x ^ 2 / (1 - z ^ 8))
-            * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))) - 3)))) z :=
-    hda_comp_pow8 (hasDerivAt_chiTheta_theta hz8_lt1 x)
-  have hpde : -2 * z ^ 8
-        * (-(1 / 2) * (((1 / √(1 - z ^ 8) ^ 5) * h4Hermite (z ^ 8 * x ^ 2 / (1 - z ^ 8)) - 3)
-          - x ^ 2 * ((1 / √(1 - z ^ 8) ^ 5) * (3 - z ^ 8 * x ^ 2 / (1 - z ^ 8))
-              * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))) - 3)))
-      = chiTheta'' (z ^ 8) x - x * chiTheta' (z ^ 8) x := by
-    have h1z : 0 < 1 - z ^ 8 := sub_pos.2 hz8_lt1
-    have hs_pos : 0 < √(1 - z ^ 8) := Real.sqrt_pos.2 h1z
-    obtain ⟨_, hs3, _, hs5, _, _, _⟩ := sqrt_pows4 h1z.le
-    unfold chiTheta'' chiTheta'
-    rw [hs3, hs5]
-    field_simp [h1z.ne', hs_pos.ne']
-  have hode : -(32 / ((l : ℝ) + 8 - (k : ℝ)))
-        * ((-(l : ℝ) / z ^ (l + 1) - 16 * z ^ 15) / ((l : ℝ) + 16)
-          - ((8 - (k : ℝ)) * z ^ (7 - k) - 16 * z ^ 15) / ((k : ℝ) + 8))
-      + 2 * (l : ℝ) * z ^ 7 * multQ4 k l z
-      = 8 * z ^ 7 * (-z ^ 8 * multM4 k z) := by
-    unfold multQ4 multW4 multM4
-    rcases hk with rfl | rfl | rfl <;>
-      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      (norm_num; field_simp [hz0.ne']; ring)
-  refine (hd_B.mul hd_chi_z).congr_deriv ?_
-  set dB_val := -(32 / ((l : ℝ) + 8 - (k : ℝ)))
-    * ((-(l : ℝ) / z ^ (l + 1) - 16 * z ^ 15) / ((l : ℝ) + 16)
-      - ((8 - (k : ℝ)) * z ^ (7 - k) - 16 * z ^ 15) / ((k : ℝ) + 8))
-  set dTh_val := -(1 / 2)
-    * (((1 / √(1 - z ^ 8) ^ 5) * h4Hermite (z ^ 8 * x ^ 2 / (1 - z ^ 8)) - 3)
-      - x ^ 2 * ((1 / √(1 - z ^ 8) ^ 5) * (3 - z ^ 8 * x ^ 2 / (1 - z ^ 8))
-          * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))) - 3))
-  calc dB_val * chiTheta (z ^ 8) x + 2 * z ^ 8 * multQ4 k l z * (8 * z ^ 7 * dTh_val)
-      = (dB_val + 2 * (l : ℝ) * z ^ 7 * multQ4 k l z) * chiTheta (z ^ 8) x
-        - 8 * z ^ 7 * multQ4 k l z
-          * ((-2 * z ^ 8 * dTh_val) + ((l : ℝ) / 4) * chiTheta (z ^ 8) x) := by
-        ring
-    _ = 8 * z ^ 7 * (-z ^ 8 * multM4 k z) * chiTheta (z ^ 8) x
-        - 8 * z ^ 7 * multQ4 k l z
-          * (chiTheta'' (z ^ 8) x - x * chiTheta' (z ^ 8) x
-              + ((l : ℝ) / 4) * chiTheta (z ^ 8) x) := by
-        rw [hode, hpde]
+  have h := Chaos.NearGauss.Multipliers.hasDerivAt_multQ_chi
+    (d := 4) (k := k) (l := l) (by decide) (by omega) hz0 hz1 x
+  norm_num [Chaos.NearGauss.Multipliers.multQ, Chaos.NearGauss.Multipliers.multW,
+    Chaos.NearGauss.Multipliers.multM, multQ4, multW4, multM4] at h ⊢
+  exact h
 
-/-- Second-order Taylor bound at `z = 1`: if `f 1 = f' 1 = 0` and `|f'' t| ≤ M` on `[1/2, 1]`,
-then `|f z| ≤ M * (1 - z)²` for all `z ∈ [1/2, 1]`. -/
-lemma abs_le_sq_one_sub_of_deriv2_4 {f f' f'' : ℝ → ℝ} {M : ℝ}
-    (hM : 0 ≤ M) (hf1 : f 1 = 0) (hf'1 : f' 1 = 0)
-    (hd1 : ∀ t ∈ Set.Icc (1 / 2 : ℝ) 1, HasDerivAt f (f' t) t)
-    (hd2 : ∀ t ∈ Set.Icc (1 / 2 : ℝ) 1, HasDerivAt f' (f'' t) t)
-    (hcont2 : ContinuousOn f'' (Set.Icc (1 / 2 : ℝ) 1))
-    (hb2 : ∀ t ∈ Set.Icc (1 / 2 : ℝ) 1, |f'' t| ≤ M)
-    {z : ℝ} (hz_lo : 1 / 2 ≤ z) (hz_hi : z ≤ 1) :
-    |f z| ≤ M * (1 - z) ^ 2 := by
-  have hf'_le : ∀ y ∈ Set.Icc z 1, |f' y| ≤ M * (1 - z) := fun y hy ↦ by
-    have hy_sub : Set.Icc y 1 ⊆ Set.Icc (1 / 2 : ℝ) 1 :=
-      fun t ht ↦ ⟨hz_lo.trans (hy.1.trans ht.1), ht.2⟩
-    have hftc' := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := y) (b := 1) (f := f')
-      (fun t ht ↦ by rw [Set.uIcc_of_le hy.2] at ht; exact hd2 t (hy_sub ht))
-      ((hcont2.mono hy_sub).intervalIntegrable_of_Icc hy.2)
-    rw [hf'1, zero_sub] at hftc'
-    have hb' : ∀ t ∈ Set.uIoc y 1, ‖f'' t‖ ≤ M := fun t ht ↦ by
-      rw [Set.uIoc_of_le hy.2] at ht
-      rw [Real.norm_eq_abs]
-      exact hb2 t ⟨hz_lo.trans (hy.1.trans ht.1.le), ht.2⟩
-    have hnorm' := intervalIntegral.norm_integral_le_of_norm_le_const hb'
-    rw [hftc', norm_neg, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 hy.2)] at hnorm'
-    exact hnorm'.trans (mul_le_mul_of_nonneg_left (by linarith [hy.1]) hM)
-  have hz_sub : Set.Icc z 1 ⊆ Set.Icc (1 / 2 : ℝ) 1 :=
-    fun t ht ↦ ⟨hz_lo.trans ht.1, ht.2⟩
-  have hcont1 : ContinuousOn f' (Set.Icc z 1) :=
-    fun t ht ↦ (hd2 t (hz_sub ht)).continuousAt.continuousWithinAt
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := z) (b := 1) (f := f)
-    (fun t ht ↦ by rw [Set.uIcc_of_le hz_hi] at ht; exact hd1 t (hz_sub ht))
-    (hcont1.intervalIntegrable_of_Icc hz_hi)
-  rw [hf1, zero_sub] at hftc
-  have hb1 : ∀ y ∈ Set.uIoc z 1, ‖f' y‖ ≤ M * (1 - z) := fun y hy ↦ by
-    rw [Set.uIoc_of_le hz_hi] at hy
-    rw [Real.norm_eq_abs]
-    exact hf'_le y ⟨hy.1.le, hy.2⟩
-  have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const hb1
-  rw [hftc, norm_neg, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 hz_hi)] at hnorm
-  exact hnorm.trans_eq (by ring)
-
-private lemma one_sub_pow_le4 {z : ℝ} (hz0 : 0 ≤ z) (hz1 : z ≤ 1) :
-    ∀ n : ℕ, 1 - z ^ n ≤ (n : ℝ) * (1 - z)
-  | 0 => by simp
-  | n + 1 => by
-    have ih := one_sub_pow_le4 hz0 hz1 n
-    have hzn : z ^ n ≤ 1 := pow_le_one₀ hz0 hz1
-    have hsplit : 1 - z ^ (n + 1) = (1 - z ^ n) + z ^ n * (1 - z) := by ring
-    rw [hsplit, Nat.cast_succ]
-    have h2 : z ^ n * (1 - z) ≤ 1 * (1 - z) := mul_le_mul_of_nonneg_right hzn (sub_nonneg.2 hz1)
-    linarith
+alias abs_le_sq_one_sub_of_deriv2_4 := Chaos.NearGauss.Boundary.abs_le_sq_one_sub_of_deriv2
 
 /-- Step-1 `[ε, 1 - ε]` boundary difference for mode `k` (`θ = z⁸`). -/
 def bdryStep1_4 (k : ℕ) (ε x : ℝ) : ℝ :=
@@ -858,347 +675,34 @@ def bdryStep1_4 (k : ℕ) (ε x : ℝ) : ℝ :=
 lemma abs_bdryStep1_4_le {k : ℕ} (hk : k = 2 ∨ k = 4 ∨ k = 6)
     {ε : ℝ} (hε0 : 0 < ε) (hε4 : ε ≤ 1 / 4) (x : ℝ) :
     |bdryStep1_4 k ε x| ≤ 8500 * √ε * (1 + x ^ 6) := by
-  have hε_le_sq : ε ≤ √ε := by
-    have hsq : √ε * √ε = ε := Real.mul_self_sqrt hε0.le
-    have hs1 : √ε ≤ 1 := Real.sqrt_le_one.2 (by linarith)
-    nlinarith [Real.sqrt_pos.2 hε0]
-  have h_lo : |2 * ε ^ 8 * multM4 k ε * psiTheta (ε ^ 8) x| ≤ 4500 * √ε * (1 + x ^ 6) := by
-    have hε8_half : ε ^ 8 ≤ 1 / 2 := by
-      calc ε ^ 8 ≤ (1 / 4 : ℝ) ^ 8 := pow_le_pow_left₀ hε0.le hε4 8
-        _ ≤ 1 / 2 := by norm_num
-    have hp := abs_psiTheta_le_small (pow_nonneg hε0.le 8) hε8_half x
-    have hm_le : |2 * ε ^ 8 * multM4 k ε| ≤ 1 / ε ^ k := by
-      unfold multM4
-      have hrew : 2 * ε ^ 8 * (-(4 / ((k : ℝ) + 8)) * (1 / ε ^ (k + 8) - 1))
-          = -(8 / ((k : ℝ) + 8)) * (1 / ε ^ k - ε ^ 8) := by
-        rw [pow_add]; field_simp [hε0.ne', show ((k : ℝ) + 8) ≠ 0 by positivity]; ring
-      rw [hrew, abs_mul, abs_neg, abs_of_pos (by positivity)]
-      have hεk_ge1 : 1 ≤ 1 / ε ^ k :=
-        one_le_one_div (pow_pos hε0 k) (pow_le_one₀ hε0.le (by linarith))
-      have hsub_pos : 0 ≤ 1 / ε ^ k - ε ^ 8 := by linarith [pow_pos hε0 8]
-      rw [abs_of_nonneg hsub_pos]
-      have hfac : (8 / ((k : ℝ) + 8)) ≤ 1 := by rcases hk with rfl | rfl | rfl <;> norm_num
-      have hsub_le : 1 / ε ^ k - ε ^ 8 ≤ 1 / ε ^ k := by linarith [pow_pos hε0 8]
-      exact (mul_le_of_le_one_left hsub_pos hfac).trans hsub_le
-    rw [abs_mul]
-    calc |2 * ε ^ 8 * multM4 k ε| * |psiTheta (ε ^ 8) x|
-        ≤ (1 / ε ^ k) * (4500 * (ε ^ 8) ^ 3 * (1 + x ^ 6)) :=
-          mul_le_mul hm_le hp (abs_nonneg _) (by positivity)
-      _ = 4500 * ε ^ (24 - k) * (1 + x ^ 6) := by
-          rcases hk with rfl | rfl | rfl <;> (norm_num; field_simp [hε0.ne'])
-      _ ≤ 4500 * √ε * (1 + x ^ 6) := by
-          have hp_le : ε ^ (24 - k) ≤ ε := by
-            rcases hk with rfl | rfl | rfl <;>
-              (norm_num; exact pow_le_of_le_one hε0.le (by linarith) (by decide))
-          have h1 : 4500 * ε ^ (24 - k) ≤ 4500 * √ε := by linarith
-          exact mul_le_mul_of_nonneg_right h1 (by positivity)
-  have h_hi : |2 * (1 - ε) ^ 8 * multM4 k (1 - ε) * psiTheta ((1 - ε) ^ 8) x|
-      ≤ 4000 * √ε * (1 + x ^ 6) := by
-    set z := 1 - ε
-    have hz_lo : 1 / 2 ≤ z := by dsimp only [z]; linarith
-    have hz_hi : z < 1 := by dsimp only [z]; linarith
-    have hz0 : 0 < z := by linarith
-    have hm_hi : |2 * z ^ 8 * multM4 k z| ≤ 512 * ε := by
-      unfold multM4
-      have hrew : 2 * z ^ 8 * (-(4 / ((k : ℝ) + 8)) * (1 / z ^ (k + 8) - 1))
-          = -(8 / ((k : ℝ) + 8)) * ((1 - z ^ (k + 8)) / z ^ k) := by
-        rw [pow_add]; field_simp [hz0.ne', show ((k : ℝ) + 8) ≠ 0 by positivity]; ring
-      rw [hrew, abs_mul, abs_neg, abs_of_pos (by positivity), abs_div,
-        abs_of_nonneg (sub_nonneg.2 (pow_le_one₀ hz0.le hz_hi.le)), abs_of_pos (pow_pos hz0 k)]
-      have hnum := one_sub_pow_le4 hz0.le hz_hi.le (k + 8)
-      have h1z : 1 - z = ε := by dsimp only [z]; ring
-      rw [h1z, Nat.cast_add, Nat.cast_ofNat] at hnum
-      have hzk : (1 / 64 : ℝ) ≤ z ^ k := by
-        rcases hk with rfl | rfl | rfl
-        · calc (1 / 64 : ℝ) ≤ (1 / 2 : ℝ) ^ 2 := by norm_num
-            _ ≤ z ^ 2 := pow_le_pow_left₀ (by norm_num) hz_lo 2
-        · calc (1 / 64 : ℝ) ≤ (1 / 2 : ℝ) ^ 4 := by norm_num
-            _ ≤ z ^ 4 := pow_le_pow_left₀ (by norm_num) hz_lo 4
-        · calc (1 / 64 : ℝ) = (1 / 2 : ℝ) ^ 6 := by norm_num
-            _ ≤ z ^ 6 := pow_le_pow_left₀ (by norm_num) hz_lo 6
-      have hdiv : (1 - z ^ (k + 8)) / z ^ k ≤ ((k : ℝ) + 8) * ε * 64 := by
-        rw [div_le_iff₀ (pow_pos hz0 k)]
-        calc 1 - z ^ (k + 8) ≤ ((k : ℝ) + 8) * ε := hnum
-          _ = (((k : ℝ) + 8) * ε * 64) * (1 / 64) := by ring
-          _ ≤ (((k : ℝ) + 8) * ε * 64) * z ^ k :=
-              mul_le_mul_of_nonneg_left hzk (by positivity)
-      calc (8 / ((k : ℝ) + 8)) * ((1 - z ^ (k + 8)) / z ^ k)
-          ≤ (8 / ((k : ℝ) + 8)) * (((k : ℝ) + 8) * ε * 64) :=
-            mul_le_mul_of_nonneg_left hdiv (by positivity)
-        _ = 512 * ε := by field_simp [show ((k : ℝ) + 8) ≠ 0 by positivity]; ring
-    have h1z8_ge : ε ≤ 1 - z ^ 8 := by
-      have hfac : 1 - z ^ 8
-          = (1 - z) * (1 + z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 + z ^ 6 + z ^ 7) := by ring
-      have hsum : 1 ≤ 1 + z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 + z ^ 6 + z ^ 7 := by
-        have : 0 ≤ z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 + z ^ 6 + z ^ 7 := by positivity
-        linarith
-      have h1z : 1 - z = ε := by dsimp only [z]; ring
-      rw [hfac, h1z]
-      exact le_mul_of_one_le_right hε0.le hsum
-    have hpsi_hi : |psiTheta (z ^ 8) x| ≤ 1 / √ε + 6 * (1 + x ^ 6) := by
-      unfold psiTheta mehlerE
-      have h1z8 : 0 < 1 - z ^ 8 := by linarith
-      have he_le : Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8))) ≤ 1 :=
-        Real.exp_le_one_iff.2 (div_nonpos_of_nonpos_of_nonneg
-          (neg_nonpos.2 (mul_nonneg (pow_nonneg hz0.le 8) (sq_nonneg x)))
-          (by positivity))
-      have hm_le : |(1 / √(1 - z ^ 8)) * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8)))|
-          ≤ 1 / √ε := by
-        rw [abs_of_pos (by positivity)]
-        exact (mul_le_of_le_one_right (by positivity) he_le).trans
-          (one_div_le_one_div_of_le (Real.sqrt_pos.2 hε0) (Real.sqrt_le_sqrt h1z8_ge))
-      have hz8_le1 : z ^ 8 ≤ 1 := pow_le_one₀ hz0.le hz_hi.le
-      have hx2_6 : x ^ 2 ≤ 1 + x ^ 6 := by
-        nlinarith [sq_nonneg (x ^ 3 - x), sq_nonneg (x ^ 2 - 1), pow_nonneg (sq_nonneg x) 3]
-      have hx4_6 : x ^ 4 ≤ 1 + x ^ 6 := by
-        nlinarith [sq_nonneg (x ^ 3 - x), sq_nonneg (x ^ 2 - 1), pow_nonneg (sq_nonneg x) 3]
-      set mE := (1 / √(1 - z ^ 8)) * Real.exp (-(z ^ 8 * x ^ 2) / (2 * (1 - z ^ 8)))
-      rw [abs_le]
-      constructor <;> nlinarith [le_abs_self mE, neg_abs_le mE,
-        pow_nonneg hz0.le 8, mul_nonneg (pow_nonneg hz0.le 8) (sq_nonneg x),
-        mul_nonneg (pow_nonneg hz0.le 16) (sq_nonneg x),
-        mul_nonneg (pow_nonneg hz0.le 16) (pow_nonneg (sq_nonneg x) 2),
-        pow_le_one₀ hz0.le hz_hi.le (n := 16)]
-    rw [abs_mul]
-    have hmul := mul_le_mul hm_hi hpsi_hi (abs_nonneg _) (by positivity)
-    have hsq_div : ε * (1 / √ε) = √ε := by
-      have hs0 : √ε ≠ 0 := (Real.sqrt_pos.2 hε0).ne'
-      have hsq2 : √ε * √ε = ε := Real.mul_self_sqrt hε0.le
-      field_simp [hs0]; linarith
-    have hexp_r : 512 * ε * (1 / √ε + 6 * (1 + x ^ 6))
-        = 512 * (ε * (1 / √ε)) + 3072 * ε * (1 + x ^ 6) := by ring
-    rw [hexp_r, hsq_div] at hmul
-    have hx6_nn : 0 ≤ x ^ 6 := Even.pow_nonneg (by decide) x
-    have hε_x6 : ε * (1 + x ^ 6) ≤ √ε * (1 + x ^ 6) :=
-      mul_le_mul_of_nonneg_right hε_le_sq (by linarith)
-    nlinarith [Real.sqrt_pos.2 hε0]
-  unfold bdryStep1_4
-  have hsub := abs_sub_le (2 * (1 - ε) ^ 8 * multM4 k (1 - ε) * psiTheta ((1 - ε) ^ 8) x) 0
-    (2 * ε ^ 8 * multM4 k ε * psiTheta (ε ^ 8) x)
-  rw [sub_zero, zero_sub, abs_neg] at hsub
-  have hx6_nn : 0 ≤ x ^ 6 := Even.pow_nonneg (by decide) x
-  nlinarith [Real.sqrt_pos.2 hε0]
+  have h := Chaos.NearGauss.Endpoint.boundaryM (d := 4) (k := k)
+    (by decide) (by omega) hε0 hε4 x
+  have hc : 4500 + 14 * (4 : ℝ) * 2 ^ k ≤ 8500 := by
+    rcases hk with rfl | rfl | rfl <;> norm_num
+  have h' := h.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hc (Real.sqrt_nonneg ε)) (by positivity))
+  norm_num [bdryStep1_4, multM4, Chaos.NearGauss.Multipliers.multM] at h' ⊢
+  exact h'
 
 /-- Step-2 `[ε, 1 - ε]` boundary difference for mode `(k, ℓ)` (`θ = z⁸`). -/
 def bdryStep2_4 (k l : ℕ) (ε x : ℝ) : ℝ :=
   2 * (1 - ε) ^ 8 * multQ4 k l (1 - ε) * chiTheta ((1 - ε) ^ 8) x
     - 2 * ε ^ 8 * multQ4 k l ε * chiTheta (ε ^ 8) x
 
-private lemma abs_two_z8_multQ4_hi {k l : ℕ} (hk : k = 2 ∨ k = 4 ∨ k = 6)
-    (hl : l = 0 ∨ l = 2 ∨ l = 4 ∨ l = 6 ∨ l = 8 ∨ l = 10 ∨ l = 12)
-    {ε : ℝ} (hε0 : 0 < ε) (hε4 : ε ≤ 1 / 4) :
-    |2 * (1 - ε) ^ 8 * multQ4 k l (1 - ε)| ≤ 4096000 * ε ^ 2 := by
-  set z := 1 - ε
-  have hz_lo : 1 / 2 ≤ z := by dsimp only [z]; linarith
-  have hz_hi : z < 1 := by dsimp only [z]; linarith
-  have hz0 : 0 < z := by linarith
-  let m1 : ℕ := l + 16
-  let m2 : ℕ := l + 8 - k
-  let fW (t : ℝ) : ℝ := (16 / ((l : ℝ) + 8 - (k : ℝ)))
-    * ((1 - t ^ m1) / ((l : ℝ) + 16) - (t ^ m2 - t ^ m1) / ((k : ℝ) + 8))
-  let fW' (t : ℝ) : ℝ := (16 / ((l : ℝ) + 8 - (k : ℝ)))
-    * ((-((m1 : ℝ) * t ^ (m1 - 1))) / ((l : ℝ) + 16)
-      - ((m2 : ℝ) * t ^ (m2 - 1) - (m1 : ℝ) * t ^ (m1 - 1)) / ((k : ℝ) + 8))
-  let fW'' (t : ℝ) : ℝ := (16 / ((l : ℝ) + 8 - (k : ℝ)))
-    * ((-((m1 : ℝ) * ((m1 - 1 : ℕ) : ℝ) * t ^ (m1 - 2))) / ((l : ℝ) + 16)
-      - ((m2 : ℝ) * ((m2 - 1 : ℕ) : ℝ) * t ^ (m2 - 2)
-          - (m1 : ℝ) * ((m1 - 1 : ℕ) : ℝ) * t ^ (m1 - 2)) / ((k : ℝ) + 8))
-  have hfW_bound : |fW z| ≤ 500 * ε ^ 2 := by
-    have h1z : 1 - z = ε := by dsimp only [z]; ring
-    rw [← h1z]
-    refine abs_le_sq_one_sub_of_deriv2_4 (f := fW) (f' := fW') (f'' := fW'')
-      (by norm_num) ?_ ?_ ?_ ?_ (by fun_prop) ?_ hz_lo hz_hi.le
-    · dsimp only [fW, m1, m2]
-      rcases hk with rfl | rfl | rfl <;>
-        rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
-    · dsimp only [fW', m1, m2]
-      rcases hk with rfl | rfl | rfl <;>
-        rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
-    · intro t _
-      dsimp only [fW, fW']
-      exact ((hda_sub4
-        ((hda_sub4 (hda_const4 1 t) (hda_pow4 m1 t)).div_const ((l : ℝ) + 16))
-        ((hda_sub4 (hda_pow4 m2 t) (hda_pow4 m1 t)).div_const ((k : ℝ) + 8))).const_mul
-          (16 / ((l : ℝ) + 8 - (k : ℝ)))).congr_deriv (by ring)
-    · intro t _
-      dsimp only [fW', fW'']
-      exact ((hda_sub4
-        ((hda_neg4 (hda_pow4_d2 m1 t)).div_const ((l : ℝ) + 16))
-        ((hda_sub4 (hda_pow4_d2 m2 t) (hda_pow4_d2 m1 t)).div_const ((k : ℝ) + 8))).const_mul
-          (16 / ((l : ℝ) + 8 - (k : ℝ)))).congr_deriv (by ring)
-    · intro t ht
-      have ht0 : 0 ≤ t := by linarith [ht.1]
-      have ht1 : t ≤ 1 := ht.2
-      have hp_a : 0 ≤ t ^ (m1 - 2) ∧ t ^ (m1 - 2) ≤ 1 :=
-        ⟨pow_nonneg ht0 _, pow_le_one₀ ht0 ht1⟩
-      have hp_b : 0 ≤ t ^ (m2 - 2) ∧ t ^ (m2 - 2) ≤ 1 :=
-        ⟨pow_nonneg ht0 _, pow_le_one₀ ht0 ht1⟩
-      rw [abs_le]
-      dsimp only [fW'', m1, m2] at hp_a hp_b ⊢
-      rcases hk with rfl | rfl | rfl <;>
-        rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      all_goals
-        simp only [Nat.reduceAdd, Nat.reduceSub] at hp_a hp_b ⊢
-        norm_num
-        constructor <;> linarith
-  have hrew : 2 * z ^ 8 * multQ4 k l z = -(2 / z ^ l) * fW z := by
-    dsimp only [multQ4, multW4, fW, m1, m2]
-    rcases hk with rfl | rfl | rfl <;>
-      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      (norm_num; field_simp [hz0.ne'])
-  rw [hrew, abs_mul, abs_neg, abs_of_pos (by positivity)]
-  have hzl : (1 / 4096 : ℝ) ≤ z ^ l := by
-    rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · norm_num
-    · calc (1 / 4096 : ℝ) ≤ (1 / 2 : ℝ) ^ 2 := by norm_num
-        _ ≤ z ^ 2 := pow_le_pow_left₀ (by norm_num) hz_lo 2
-    · calc (1 / 4096 : ℝ) ≤ (1 / 2 : ℝ) ^ 4 := by norm_num
-        _ ≤ z ^ 4 := pow_le_pow_left₀ (by norm_num) hz_lo 4
-    · calc (1 / 4096 : ℝ) ≤ (1 / 2 : ℝ) ^ 6 := by norm_num
-        _ ≤ z ^ 6 := pow_le_pow_left₀ (by norm_num) hz_lo 6
-    · calc (1 / 4096 : ℝ) ≤ (1 / 2 : ℝ) ^ 8 := by norm_num
-        _ ≤ z ^ 8 := pow_le_pow_left₀ (by norm_num) hz_lo 8
-    · calc (1 / 4096 : ℝ) ≤ (1 / 2 : ℝ) ^ 10 := by norm_num
-        _ ≤ z ^ 10 := pow_le_pow_left₀ (by norm_num) hz_lo 10
-    · calc (1 / 4096 : ℝ) = (1 / 2 : ℝ) ^ 12 := by norm_num
-        _ ≤ z ^ 12 := pow_le_pow_left₀ (by norm_num) hz_lo 12
-  have h2zl : 2 / z ^ l ≤ 8192 := by
-    rw [div_le_iff₀ (pow_pos hz0 l)]; linarith
-  calc (2 / z ^ l) * |fW z| ≤ 8192 * (500 * ε ^ 2) :=
-        mul_le_mul h2zl hfW_bound (abs_nonneg _) (by norm_num)
-    _ = 4096000 * ε ^ 2 := by ring
-
 /-- Uniform `O(√ε * (1 + x⁴))` bound on `bdryStep2_4` for `0 < ε ≤ 1 / 4`. -/
 lemma abs_bdryStep2_4_le {k l : ℕ} (hk : k = 2 ∨ k = 4 ∨ k = 6)
     (hl : l = 0 ∨ l = 2 ∨ l = 4 ∨ l = 6 ∨ l = 8 ∨ l = 10 ∨ l = 12)
     {ε : ℝ} (hε0 : 0 < ε) (hε4 : ε ≤ 1 / 4) (x : ℝ) :
     |bdryStep2_4 k l ε x| ≤ 65000000 * √ε * (1 + x ^ 4) := by
-  have hε_le_sq : ε ≤ √ε := by
-    have hsq : √ε * √ε = ε := Real.mul_self_sqrt hε0.le
-    have hs1 : √ε ≤ 1 := Real.sqrt_le_one.2 (by linarith)
-    nlinarith [Real.sqrt_pos.2 hε0]
-  have hkl_ge2 : (2 : ℝ) ≤ (l : ℝ) + 8 - (k : ℝ) := by
-    rcases hk with rfl | rfl | rfl <;>
-      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
-  have h_lo : |2 * ε ^ 8 * multQ4 k l ε * chiTheta (ε ^ 8) x| ≤ 28800 * √ε * (1 + x ^ 4) := by
-    have hε8_half : ε ^ 8 ≤ 1 / 2 := by
-      calc ε ^ 8 ≤ (1 / 4 : ℝ) ^ 8 := pow_le_pow_left₀ hε0.le hε4 8
-        _ ≤ 1 / 2 := by norm_num
-    have hc := abs_chiTheta_le_small (pow_nonneg hε0.le 8) hε8_half x
-    have hq_le : |2 * ε ^ 8 * multQ4 k l ε| ≤ 16 * (1 / ε ^ l) := by
-      unfold multQ4 multW4
-      have hrew : 2 * ε ^ 8 * (-ε ^ 8 * ((16 / ((l : ℝ) + 8 - (k : ℝ)))
-            * ((1 / ε ^ (l + 16) - 1) / ((l : ℝ) + 16)
-              - (1 / ε ^ (k + 8) - 1) / ((k : ℝ) + 8))))
-          = -(32 / ((l : ℝ) + 8 - (k : ℝ)))
-              * ((1 / ε ^ l - ε ^ 16) / ((l : ℝ) + 16)
-                - (ε ^ (8 - k) - ε ^ 16) / ((k : ℝ) + 8)) := by
-        rcases hk with rfl | rfl | rfl <;>
-          (norm_num; rw [pow_add ε l 16]; field_simp [hε0.ne',
-            show ((l : ℝ) + 16) ≠ 0 by positivity]; ring)
-      rw [hrew, abs_mul, abs_neg, abs_of_pos (div_pos (by norm_num) (by linarith))]
-      have h32 : 32 / ((l : ℝ) + 8 - (k : ℝ)) ≤ 16 := by
-        rw [div_le_iff₀ (by linarith)]; linarith
-      have hεl_ge1 : 1 ≤ 1 / ε ^ l :=
-        one_le_one_div (pow_pos hε0 l) (pow_le_one₀ hε0.le (by linarith))
-      have ht1 : |(1 / ε ^ l - ε ^ 16) / ((l : ℝ) + 16)| ≤ (1 / 16) * (1 / ε ^ l) := by
-        have hpos : 0 ≤ 1 / ε ^ l - ε ^ 16 := by
-          linarith [pow_le_one₀ hε0.le (by linarith : ε ≤ 1) (n := 16)]
-        have hl16 : (16 : ℝ) ≤ (l : ℝ) + 16 := by linarith [Nat.cast_nonneg (α := ℝ) l]
-        rw [abs_div, abs_of_nonneg hpos, abs_of_pos (by linarith)]
-        calc (1 / ε ^ l - ε ^ 16) / ((l : ℝ) + 16)
-            ≤ (1 / ε ^ l) / ((l : ℝ) + 16) :=
-              div_le_div_of_nonneg_right (by linarith [pow_pos hε0 16]) (by linarith)
-          _ ≤ (1 / ε ^ l) / 16 :=
-              div_le_div_of_nonneg_left (by positivity) (by norm_num) hl16
-          _ = (1 / 16) * (1 / ε ^ l) := by ring
-      have ht2 : |(ε ^ (8 - k) - ε ^ 16) / ((k : ℝ) + 8)| ≤ (1 / 8) * (1 / ε ^ l) := by
-        have hnum : |ε ^ (8 - k) - ε ^ 16| ≤ 1 := by
-          have hp1 : 0 ≤ ε ^ (8 - k) ∧ ε ^ (8 - k) ≤ 1 :=
-            ⟨pow_nonneg hε0.le _, pow_le_one₀ hε0.le (by linarith)⟩
-          have hp2 : 0 ≤ ε ^ 16 ∧ ε ^ 16 ≤ 1 :=
-            ⟨pow_nonneg hε0.le _, pow_le_one₀ hε0.le (by linarith)⟩
-          rw [abs_le]; constructor <;> linarith
-        have hk8_ge : (8 : ℝ) ≤ (k : ℝ) + 8 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-        have hk8_pos : (0 : ℝ) < (k : ℝ) + 8 := by linarith
-        rw [abs_div, abs_of_pos hk8_pos]
-        calc |ε ^ (8 - k) - ε ^ 16| / ((k : ℝ) + 8)
-            ≤ 1 / 8 := div_le_div₀ zero_le_one hnum (by norm_num) hk8_ge
-          _ ≤ (1 / 8) * (1 / ε ^ l) := le_mul_of_one_le_right (by norm_num) hεl_ge1
-      have hsub := abs_sub_le ((1 / ε ^ l - ε ^ 16) / ((l : ℝ) + 16)) 0
-        ((ε ^ (8 - k) - ε ^ 16) / ((k : ℝ) + 8))
-      rw [sub_zero, zero_sub, abs_neg] at hsub
-      have hsum_le : |(1 / ε ^ l - ε ^ 16) / ((l : ℝ) + 16)
-          - (ε ^ (8 - k) - ε ^ 16) / ((k : ℝ) + 8)| ≤ 1 / ε ^ l := by linarith
-      exact mul_le_mul h32 hsum_le (abs_nonneg _) (by norm_num)
-    rw [abs_mul]
-    calc |2 * ε ^ 8 * multQ4 k l ε| * |chiTheta (ε ^ 8) x|
-        ≤ (16 * (1 / ε ^ l)) * (1800 * (ε ^ 8) ^ 2 * (1 + x ^ 4)) :=
-          mul_le_mul hq_le hc (abs_nonneg _) (by positivity)
-      _ = 28800 * ε ^ (16 - l) * (1 + x ^ 4) := by
-          have hexp : (ε ^ 8) ^ 2 = ε ^ l * ε ^ (16 - l) := by
-            rw [← pow_mul, ← pow_add, Nat.add_sub_of_le
-              (by rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide)]
-          rw [hexp]
-          linear_combination 28800 * ε ^ (16 - l) * (1 + x ^ 4)
-            * one_div_mul_cancel (pow_ne_zero l hε0.ne')
-      _ ≤ 28800 * √ε * (1 + x ^ 4) := by
-          have hp_le : ε ^ (16 - l) ≤ ε := by
-            rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-              (norm_num; exact pow_le_of_le_one hε0.le (by linarith) (by decide))
-          have h1 : 28800 * ε ^ (16 - l) ≤ 28800 * √ε := by linarith
-          exact mul_le_mul_of_nonneg_right h1 (by positivity)
-  have h_hi : |2 * (1 - ε) ^ 8 * multQ4 k l (1 - ε) * chiTheta ((1 - ε) ^ 8) x|
-      ≤ 60000000 * √ε * (1 + x ^ 4) := by
-    have hq_hi := abs_two_z8_multQ4_hi hk hl hε0 hε4
-    set z := 1 - ε
-    have hz_lo : 1 / 2 ≤ z := by dsimp only [z]; linarith
-    have hz_hi : z < 1 := by dsimp only [z]; linarith
-    have hz0 : 0 < z := by linarith
-    have h1z8_ge : ε ≤ 1 - z ^ 8 := by
-      have hfac : 1 - z ^ 8
-          = (1 - z) * (1 + z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 + z ^ 6 + z ^ 7) := by ring
-      have hsum : 1 ≤ 1 + z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 + z ^ 6 + z ^ 7 := by
-        have : 0 ≤ z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 + z ^ 6 + z ^ 7 := by positivity
-        linarith
-      have h1z : 1 - z = ε := by dsimp only [z]; ring
-      rw [hfac, h1z]
-      exact le_mul_of_one_le_right hε0.le hsum
-    have hz8_lt1 : z ^ 8 < 1 := pow_lt_one₀ hz0.le hz_hi (by decide)
-    have hchi_hi : |chiTheta (z ^ 8) x| ≤ (14 / √ε ^ 3) * (1 + x ^ 4) := by
-      have hc := abs_chiTheta_le_rough (pow_nonneg hz0.le 8) hz8_lt1 x
-      have hs3_le : 7 / √(1 - z ^ 8) ^ 3 ≤ 7 / √ε ^ 3 := by
-        refine div_le_div_of_nonneg_left (by norm_num) (pow_pos (Real.sqrt_pos.2 hε0) 3)
-          (pow_le_pow_left₀ (Real.sqrt_nonneg _) (Real.sqrt_le_sqrt h1z8_ge) 3)
-      have h2_le : 1 + x ^ 2 ≤ 2 * (1 + x ^ 4) := by
-        nlinarith [sq_nonneg (x ^ 2 - 1), Even.pow_nonneg (by decide : Even 4) x]
-      calc |chiTheta (z ^ 8) x|
-          ≤ (7 / √(1 - z ^ 8) ^ 3) * (1 + x ^ 2) := hc
-        _ ≤ (7 / √ε ^ 3) * (2 * (1 + x ^ 4)) :=
-            mul_le_mul hs3_le h2_le (by positivity) (by positivity)
-        _ = (14 / √ε ^ 3) * (1 + x ^ 4) := by ring
-    rw [abs_mul]
-    have hmul := mul_le_mul hq_hi hchi_hi (abs_nonneg _) (by positivity)
-    have hε2_div : ε ^ 2 * (14 / √ε ^ 3) = 14 * √ε := by
-      have hs0 : √ε ≠ 0 := (Real.sqrt_pos.2 hε0).ne'
-      have hsq2 : √ε ^ 2 = ε := Real.sq_sqrt hε0.le
-      have hε2 : ε ^ 2 = √ε ^ 4 := by
-        calc ε ^ 2 = (√ε ^ 2) ^ 2 := by rw [hsq2]
-          _ = √ε ^ 4 := by ring
-      rw [hε2]; field_simp [hs0]
-    have hx4_nn : 0 ≤ x ^ 4 := Even.pow_nonneg (by decide) x
-    calc |2 * z ^ 8 * multQ4 k l z| * |chiTheta (z ^ 8) x|
-        ≤ (4096000 * ε ^ 2) * ((14 / √ε ^ 3) * (1 + x ^ 4)) := hmul
-      _ = 4096000 * (ε ^ 2 * (14 / √ε ^ 3)) * (1 + x ^ 4) := by ring
-      _ = 57344000 * √ε * (1 + x ^ 4) := by rw [hε2_div]; ring
-      _ ≤ 60000000 * √ε * (1 + x ^ 4) := by
-          nlinarith [Real.sqrt_pos.2 hε0, mul_nonneg (Real.sqrt_nonneg ε) hx4_nn]
-  unfold bdryStep2_4
-  have hsub := abs_sub_le (2 * (1 - ε) ^ 8 * multQ4 k l (1 - ε) * chiTheta ((1 - ε) ^ 8) x) 0
-    (2 * ε ^ 8 * multQ4 k l ε * chiTheta (ε ^ 8) x)
-  rw [sub_zero, zero_sub, abs_neg] at hsub
-  have hx4_nn : 0 ≤ x ^ 4 := Even.pow_nonneg (by decide) x
-  nlinarith [Real.sqrt_pos.2 hε0, mul_nonneg (Real.sqrt_nonneg ε) hx4_nn]
+  have h := Chaos.NearGauss.Endpoint.boundaryQ (d := 4) (k := k) (l := l)
+    (by decide) (by omega) (by omega) hε0 hε4 x
+  have hc : (4 : ℝ) ^ 2 * (3600 + 28 * 2 ^ l) ≤ 65000000 := by
+    rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  have h' := h.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hc (Real.sqrt_nonneg ε)) (by positivity))
+  norm_num [bdryStep2_4, multQ4, multW4, Chaos.NearGauss.Multipliers.multQ,
+    Chaos.NearGauss.Multipliers.multW] at h' ⊢
+  exact h'
 
 /-! ### Section 4: Lagrange-adjoint singularity cancellation and 3-tier dyadic envelopes -/
 
