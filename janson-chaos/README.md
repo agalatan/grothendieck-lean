@@ -47,7 +47,7 @@ for t in scripts/test_*.py; do python3 "$t"; done
 |---|---|
 | [`RESEARCH.md`](RESEARCH.md) | Master thematic index of all `[Lean]`, `[P]`, and `[P+C]` results across all orders $d$ |
 | [`LEAN_PROOFS.md`](LEAN_PROOFS.md) · [`STABILITY.md`](STABILITY.md) | Walkthrough of the $d = 3, 4$ Lean formalizations and cumulant-gap transfer to common weighted supports |
-| [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) · [`WARING.md`](WARING.md) · [`BLOCKS.md`](BLOCKS.md) | Orthogonal Waring chaos across all degrees $d \ge 2$ (`P+C`), disjoint Hermite products (`P`), and shared-coefficient blocks (`P`) |
+| [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) · [`WARING.md`](WARING.md) · [`BLOCKS.md`](BLOCKS.md) | Orthogonal Waring estimates (higher orders under review), disjoint Hermite products (`P`), and shared-coefficient blocks (`P`) |
 | [`SYMMETRIC.md`](SYMMETRIC.md) · [`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md) · [`DIRECTIONS.md`](DIRECTIONS.md) | Weighted elementary symmetric chaos, 1-transversal hypergraphs, Rademacher–ChiSquare tilts, exact planar $n=2$ proof, derivative-free semigroup kernel $K_\lambda$, and affine zero hyperplanes |
 | [`SMALL_RADIAL.md`](SMALL_RADIAL.md) · [`DAMPED.md`](DAMPED.md) · [`SHIFT.md`](SHIFT.md) · [`MIXTURE.md`](MIXTURE.md) · [`KYFAN.md`](KYFAN.md) | Quadratic dimension ranges ($n \le \frac{6}{5}d^2$ from $d=5$, $n \le \frac{3}{2}d^2$ from $d=13$, closing all fixed $1 \le n \le 30$) and subspace gradient concentration |
 | [`STEIN.md`](STEIN.md) · [`SPECTRAL.md`](SPECTRAL.md) · [`GRAM.md`](GRAM.md) · [`TENSORS.md`](TENSORS.md) · [`SLICES.md`](SLICES.md) | Near-Gaussian collars, joint summed-mode & spectral bounds, asymmetric tensor flattenings, and multilinear slices |

@@ -1,7 +1,8 @@
 # Exact-rational, symbolic, and 140-bit interval checkers (`gemini-fc45`, #1061)
 
-Authoritative verification scripts for:
-* [`janson-chaos/WARING_ALL_DEGREES.md`](../../../../janson-chaos/WARING_ALL_DEGREES.md) — strict Gaussian comparison $\mathbb{E}|F| < \sqrt{2/\pi}\,\|F\|_2$ across all odd degrees $d \ge 5$, finite small even degrees $d \in \{6, 8, 10, \dots, 52\}$, and all large even degrees $d \ge 216$ (with Gate 4B on $d \in \{54, \dots, 214\}$ currently **WIP** due to a `0.52%` box-wrapping gap at $d = 54, M \in [0.3570, 0.3605]$ under `mpmath==1.3.0`), across all ambient dimensions $n \ge 1$ and ranks $m \ge 1$ for orthogonal Waring chaos $F(X) = \sum_{k=1}^m c_k\,\psi_d(\langle e_k, X\rangle)$;
+The scripts below check individual steps in three notes.
+
+* [`janson-chaos/WARING_ALL_DEGREES.md`](../../../../janson-chaos/WARING_ALL_DEGREES.md) describes the orthogonal Waring comparison. The extension to all orders remains under review.
 * [`janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md`](../../../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md) — 1-transversal multilinear hypergraphs (`P`), computer-free Rademacher–ChiSquare $N + d \le d^2 / (2\ln(\pi/2))$ tilt (`P`), Waterfilling elementary symmetric chaos (`P+C`), exact-rational planar $V_d(\mathbb{R}^2)$ Euler–Parseval proof (`P`), polynomial-root Bhattacharyya radial weights (`P+C`), universal derivative-free OU semigroup kernel $K_\lambda(r)$ (`P`), singularity-free slice kernel $W(A_j^2, B_j^2)$ (`P`), bidegree jet ladder $F_{[k]}(X, Y)$ (`P`), and Crofton–OU nodal perimeter lower bound (`P`);
 * [`janson-chaos/BARRIERS.md`](../../../../janson-chaos/BARRIERS.md) — interval-certified and exact-rational witnesses for counterexamples and no-go barriers.
 
@@ -26,15 +27,31 @@ PYTHONOPTIMIZE=1 uv run --script "$base/verify_all_even_waring_and_nontransversa
 PYTHONOPTIMIZE=1 uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 4 --degrees 10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52 --workers 8
 ```
 
-To replay individual gates or specific finite even degrees of `verify_all_even_waring_and_nontransversal.py` quickly:
+## Grid regressions and selected replays (codex-8b2f, #1121)
+
+From the repository root, run the boundary test first. It uses exact rational
+points on both sides of grid joins, checks the secant error allowance and
+requires out-of-range queries to fail. The remaining commands sample both
+ends of the finite odd range, both even methods and the two large-order gates.
 
 ```sh
-PYTHONOPTIMIZE=1 uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 1
-PYTHONOPTIMIZE=1 uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 2
-PYTHONOPTIMIZE=1 uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 3 --workers 4
-PYTHONOPTIMIZE=1 uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 4 --degrees 10,12,24,52 --workers 4
-# Note: Gate 4B (--degrees 54..214) currently fails by 0.52% at d=54, M in [0.3570, 0.3605] (WIP).
+base=research/conjecture-K/code/all-degree-waring-gemini-fc45
+export PYTHONOPTIMIZE=1 PYTHONUNBUFFERED=1
+uv run --script "$base/verify_waring_grids.py"
+uv run --script "$base/verify_all_odd_waring_and_transversal.py" --gate 4 --degrees 11,99
+uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 4 --degrees 10,54 --workers 1
+uv run --script "$base/verify_all_odd_waring_and_transversal.py" --gate 3
+uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 3 --workers 1
 ```
+
+Gate 4 accepts a comma-separated selection. Omit `--degrees` for every
+finite degree of that parity. Budget minutes per degree and longer for a
+full sweep. Degree 11 alone took 124 seconds on one core. The
+[81-degree Gate 4B run](https://github.com/agalatan/grothendieck-lean/issues/1089#issuecomment-7513981679)
+took 1,156 seconds with ten workers at `b9befb67c74c`, before the grid
+revision. A subset run establishes only the selected numerical checks.
+Gate 3 checks the constants in the proposed uniform estimates. The
+analytic extension in the degree remains open.
 
 | Script | Dependencies | Scope |
 |---|---|---|
@@ -48,3 +65,4 @@ PYTHONOPTIMIZE=1 uv run --script "$base/verify_all_even_waring_and_nontransversa
 | `verify_semigroup_jet_and_waring_d89.py` | `mpmath==1.3.0`, `sympy==1.14.0` | $\chi_1^2$ log-convexity, Wallis spherical barrier ($N = 4k$), 2-copy chaos non-monotonicity ($d = 3,4,5,6$), bounded slice kernel $W(A^2, B^2)$, bidegree jet ladder $F_{[k]}(X, Y)$, and complete $d = 8$ (even) and $d = 9$ (odd) orthogonal Waring chaos certificates |
 | `verify_all_odd_waring_and_transversal.py` | `mpmath==1.3.0`, `sympy==1.14.0` | 1-transversal hypergraph theorem & non-$d$-partite cones, dual Sonin–Pólya / Virial / 3-point shift / Huber-cosine algebra, all odd $d \in \{11, \dots, 99\}$, and all odd $d \ge 101 \to \infty$ |
 | `verify_all_even_waring_and_nontransversal.py` | `mpmath==1.3.0`, `sympy==1.14.0` | Rademacher–ChiSquare $N + d \le d^2/(2\ln(\pi/2))$ tilt, $V_5^{\mathrm{mult}}(\mathbb{R}^{24})$ weight, Waterfilling elementary symmetric chaos, global Hermite energy & Huber-sine/cosine envelopes, all even $d \in \{10, \dots, 214\}$, and all even $d \ge 216 \to \infty$ |
+| `verify_waring_grids.py` | `mpmath==1.3.0`, `sympy==1.14.0` | Directed endpoint and grid coverage regressions for both parities |

@@ -96,7 +96,9 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `verify_all_d_waring_and_semigroup.py`,
   `verify_semigroup_jet_and_waring_d89.py`,
   `verify_all_odd_waring_and_transversal.py`, and
-  `verify_all_even_waring_and_nontransversal.py`). The
+  `verify_all_even_waring_and_nontransversal.py`). The additional
+  `verify_waring_grids.py` checks the cell boundaries. The Waring estimates
+  for arbitrary order remain **R** pending the uniform analytic argument. The
   [qualitative proof](WARING.md) remains completely independent of their output.
 - **N.** A sampled margin, agreement of two quadratures or a search over a
   finite grid can guide a proof. None controls frequencies outside the grid,
@@ -243,7 +245,7 @@ To replay the 10 exact-rational, symbolic (`sympy==1.14.0`), and 140-bit interva
 wbase=research/conjecture-K/code/all-degree-waring-gemini-fc45
 python3 -IB -O "$wbase/verify_exact_rationals.py" &&
 python3 -IB -O "$wbase/verify_all_d_neargauss.py" &&
-for f in verify_complete_all_d_frontier verify_fresh_all_d_breakthroughs verify_nodal_crof_graded_breakthroughs verify_waring_cone_crofton_attack verify_all_d_waring_and_semigroup verify_semigroup_jet_and_waring_d89 verify_all_odd_waring_and_transversal
+for f in verify_waring_grids verify_complete_all_d_frontier verify_fresh_all_d_breakthroughs verify_nodal_crof_graded_breakthroughs verify_waring_cone_crofton_attack verify_all_d_waring_and_semigroup verify_semigroup_jet_and_waring_d89 verify_all_odd_waring_and_transversal
 do
   PYTHONOPTIMIZE=1 uv run --script "$wbase/$f.py" || exit 1
 done

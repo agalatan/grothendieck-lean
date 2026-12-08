@@ -606,16 +606,14 @@ uniformly in the degree. The unrestricted sign remains open.
 [P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Orthogonal Waring chaos, 1-transversal supports, semigroup kernels, and barriers.**
-Strict sharp comparison holds for [orthogonal Waring sums](../../janson-chaos/WARING_ALL_DEGREES.md)
-$\sum_{j=1}^m c_j\psi_d(\langle u_j, X\rangle)$ across every odd order $d \ge 3$,
-small even orders $d \in \{2, 4, 6, 8, 10, \dots, 52\}$, and all large even orders
-$d \ge 216$ in every rank and ambient dimension (with a `0.52%` Gate 4B interval-wrapping
-gap remaining at $d = 54$ inside the finite medium-even range $54 \le d \le 214$),
-combining real Fourier Huber-cosine and 3-point shift enclosures for odd $d$,
-multi-slope Abel-summation phase-gain bounds for $d \le 52$, and uniform Sonin–Pólya
-and 6-class WB super-Gaussian envelopes for large $d$. In the multilinear model, [1-transversal
+The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
+combines Fourier estimates with 140-bit interval checks. The corrected
+Gate 4B covered the 81 even orders from 54 to 214 at `b9befb67c74c`.
+The subsequent grid revision requires its own replay. The large-order
+bounds still need a proof uniform in degree and rank.
+In the multilinear model, [1-transversal
 hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
-give computer-free sharp bounds whenever all edges meet one vertex or
+give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or
 $N + d \le d^2/(2\ln(\pi/2))$, together with an exact-rational planar $n = 2$
 proof, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
 bounded slice kernel $W(A^2, B^2)$, a bidegree jet ladder $F_{[k]}$, and a
