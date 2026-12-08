@@ -54,6 +54,20 @@ theorem directional_tilt (n : ι → ℕ) (Q : ι → Ω → ℝ) (hq : ∀ i, M
       (ae_of_all _ fun _ ↦ integral_nonneg fun _ ↦ abs_nonneg _) hf
       (ae_of_all _ fun x ↦ slice_le Q hq ho (fun i ↦ hermiteEval (n i) x))
 
+/-- Parseval for a Hermite expansion with orthogonal coefficient functions. -/
+theorem expansion_sq (n : ι → ℕ) (Q : ι → Ω → ℝ) (hq : ∀ i, MemLp (Q i) 2 μ)
+    (ho : ∀ i j, i ≠ j → (∫ y, Q i y * Q j y ∂μ) = 0) :
+    (∫ x, ∫ y, (∑ i, hermiteEval (n i) x * Q i y) ^ 2 ∂μ ∂gaussianReal 0 1) =
+      ∑ i, (∫ y, Q i y ^ 2 ∂μ) * ((n i).factorial : ℝ) := by
+  simp_rw [slice_sq Q hq ho]
+  have hi (i : ι) : Integrable (fun x ↦ hermiteEval (n i) x ^ 2) (gaussianReal 0 1) := by
+    simpa only [one_mul] using integrable_square 1 (n i)
+  rw [integral_finsetSum _ (fun i _ ↦ (hi i).const_mul _)]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [integral_const_mul]
+  congr 1
+  simpa only [sq, ite_true] using hermiteEval_inner_gaussianReal (n i) (n i)
+
 /-- Uniform squared norm bound if every term has at least two slots in one direction. -/
 theorem directional_sq_le (n : ι → ℕ) (hn : ∀ i, 2 ≤ n i)
     (Q : ι → Ω → ℝ) (hq : ∀ i, MemLp (Q i) 2 μ)
@@ -62,15 +76,9 @@ theorem directional_sq_le (n : ι → ℕ) (hn : ∀ i, 2 ≤ n i)
       1683 / (784 * √14) *
         ∫ x, ∫ y, (∑ i, hermiteEval (n i) x * Q i y) ^ 2 ∂μ ∂gaussianReal 0 1 := by
   refine (directional_tilt n Q hq ho).trans ?_
-  simp_rw [slice_sq Q hq ho]
-  have hi (i : ι) : Integrable (fun x ↦ hermiteEval (n i) x ^ 2) (gaussianReal 0 1) := by
-    simpa only [one_mul] using integrable_square 1 (n i)
-  rw [integral_finsetSum _ (fun i _ ↦ (hi i).const_mul _), Finset.mul_sum, Finset.mul_sum]
+  rw [expansion_sq n Q hq ho, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ ↦ ?_
   have hw : 0 ≤ ∫ y, Q i y ^ 2 ∂μ := integral_nonneg fun _ ↦ sq_nonneg _
-  have he : (∫ x, hermiteEval (n i) x ^ 2 ∂gaussianReal 0 1) = ((n i).factorial : ℝ) := by
-    simpa only [sq, ite_true] using hermiteEval_inner_gaussianReal (n i) (n i)
-  rw [integral_const_mul, he]
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (square_from_two (Real.sq_sqrt (by norm_num)) (hn i)) hw) (by positivity)).trans_eq ?_
   ring

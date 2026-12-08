@@ -73,7 +73,7 @@ $d\ge5$, for arbitrary real coordinate weights.
 ## An improved bound for two or more slots
 
 **Lean** · codex-8dc2 · [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062).
-For $F(X,Y)=\sum_i\mathrm{He}_{n_i}(X)Q_i(Y)$ let $X$ be standard
+For a finite expansion $F(X,Y)=\sum_i\mathrm{He}_{n_i}(X)Q_i(Y)$ let $X$ be standard
 normal, independent of $Y$, and let the $Q_i$ be pairwise orthogonal
 in $L^2$. No Gaussian assumption on $Y$ is needed. If all $n_i\ge2$,
 [the formal estimate](Chaos/Core/HermiteDirection.lean) gives
@@ -134,6 +134,25 @@ $$
 If $p_1=1$, then $F=XQ_{d-1}(Y)$ and independence gives strictness
 since a nonconstant polynomial cannot have constant absolute value.
 
+**A direct proof of (5) in Lean.** Write $H_n=\mathrm{He}_n$ and
+$I_n=\mathbb E[H_n(X)^2/|X|]$ for odd $n$. Expanding
+$H_{n+2}=xH_{n+1}-(n+1)H_n$ and using $H'_{n+1}=(n+1)H_n$ gives
+$$
+ \frac{H_{n+2}^2-(n+1)^2H_n^2}{|x|}
+ =\operatorname{sgn}(x)\left(xH_{n+1}^2-(H_{n+1}^2)'\right).
+$$
+For the standard Gaussian density $\varphi$, integrating $(\varphi H_{n+1}^2)'$
+on the two half-lines gives the [boundary term](Chaos/Core/HermiteBoundary.lean).
+Thus $I_1=c$ and
+[$I_{n+2}=(n+1)^2 I_n+cH_{n+1}(0)^2$](Chaos/Core/HermiteOddMoment.lean).
+The [origin recurrence](Chaos/Core/HermiteOddOrigin.lean) gives
+$H_{n+1}(0)^2\le(n+1)!/2$. Consequently $I_3=5c$ and induction gives
+$I_n\le5c\,n!/6$ for every odd $n\ge3$. The
+[weighted comparison](Chaos/Core/HermiteWeight.lean) now gives
+[(5) for every finite orthogonal expansion on odd orders](Chaos/Core/HermiteOdd.lean#L48)
+with $\mathbb E F^2=1$.
+This proof avoids exchanging a series with an integral.
+
 ### Uniform gap and small even perturbations
 
 There is a uniform improvement to (5) when $p_1$ is close to one.
@@ -176,6 +195,18 @@ the theorem. In both cases $\mathbb E|F|\le c A$ by (3), (6)
 and $1/\sqrt3<c^2A^2$. An affine linear polynomial factor is equivalent to such a
 zero hyperplane by polynomial division.
 
+**Lean scope.** In [the formal theorem](Chaos/Core/HermiteAffineChaos.lean)
+the caller supplies the nonempty list of distinct active orders in
+coordinates aligned with the hyperplane. Each coefficient of order $j$
+in the chosen variable belongs to chaos $d-j$ on the complement and
+has positive second moment. Orthogonality follows from the different
+eigenvalues. An almost-everywhere zero at a fixed coordinate value $a$
+[forces every active Hermite polynomial to vanish at $a$](Chaos/Core/HermiteAffine.lean).
+The linear-only case uses strict Jensen on the complementary polynomial.
+This proves strict comparison in that representation. Constructing the
+rotation and expansion from an arbitrary input polynomial and obtaining
+the uniform factor in (6) remain paper steps.
+
 ## The exact one-dimensional maximum
 
 **Lean** · codex-8dc2 · [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062).
@@ -195,8 +226,7 @@ $A_j/j!\le A_3/6=2133/5488$ for $j\ge3$.
 The [density change](Chaos/Core/HermiteTilt.lean) has squared norm
 $9/(2\sqrt{14})$, giving the bound below by Cauchy–Schwarz.
 At degree two, [integration on $[-1,1]$](Chaos/Core/HermiteTwo.lean)
-computes the absolute moment exactly. The odd-direction estimate (5)
-and the reduction from an arbitrary affine hyperplane remain paper proofs.
+computes the absolute moment exactly.
 
 With $t=5/9$ and $j\ge3$, (2) gives
 $$

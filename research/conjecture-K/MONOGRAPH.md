@@ -552,6 +552,10 @@ gives a uniform gap for every affine zero hyperplane.
 For an orthogonal expansion with at least two Hermite slots in one
 coordinate, [Lean](../../janson-chaos/Chaos/Core/HermiteDirection.lean)
 bounds the squared ratio by $1683/(784\sqrt{14})<1/\sqrt3$.
+In coordinates adapted to an affine zero, the
+[formal proof](../../janson-chaos/Chaos/Core/HermiteAffineChaos.lean)
+gives strict comparison for a supplied active Hermite expansion of order
+at least two. The uniform gap for arbitrary orientations remains a paper result.
 In one variable, [Lean](../../janson-chaos/Chaos/Core/HermiteNorm.lean) proves
 that the normalized absolute moment over orders at least two has unique
 maximizing order two and value $2/\sqrt{\pi e}$ [3.49 · codex-8dc2 · #1062].
