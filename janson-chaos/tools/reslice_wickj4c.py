@@ -102,8 +102,7 @@ def emit(nn):
     total = [sum(s[2][k] for s in slices) for k in range(256)]
     top = d / f"CertB{nn}.lean"
     src = top.read_text()
-    for old in d.glob(f"CertB{nn}S*.lean"):
-        old.unlink()
+    staged = {}       # every output is built first; old files are replaced only at the end
     for k, (lo, hi, vec) in enumerate(slices):
         L = [f"import {PRE}.CertB{nn}Data", "", f"namespace {PRE}", "",
              f"def rows_{nn}_s{k} : List (Fin dim_{nn}) := ["]
@@ -125,7 +124,7 @@ def emit(nn):
               f"    accumBlockSplitRows dim_{nn} rows_{nn}_s{k} gramInt_{nn}",
               f"      denOne_{nn} FonesCol_{nn} Dbig_{nn} FbigCol_{nn} = sliceVec_{nn}_s{k} := by",
               "  decide +kernel", "", f"end {PRE}", ""]
-        (d / f"CertB{nn}S{k}.lean").write_text("\n".join(L))
+        staged[d / f"CertB{nn}S{k}.lean"] = "\n".join(L)
     n = len(slices)
     a = src.index(f"private lemma blkLens_{nn}_ok")
     b = src.index(f"blkLens_{nn}_ok.2\n", a) + len(f"blkLens_{nn}_ok.2\n")
@@ -164,6 +163,10 @@ def emit(nn):
     out = "\n".join(L) + "\n" + mid + f"  rw [← rows_{nn}_concat] at hnn\n" + app * (n - 1)
     out += "".join(f"  rw [sliceVec_{nn}_s{k}_eq] at hnn\n" for k in range(n))
     out += f"  rw [← blkVec_{nn}_sum]\n  simp only [IVec.eval_add]\n  exact hnn\n\nend {PRE}\n"
+    for old in d.glob(f"CertB{nn}S*.lean"):
+        old.unlink()
+    for path, text in staged.items():
+        path.write_text(text)
     top.write_text(out)
     print(nn, n, "slices; nonzero entries of the total:", sum(1 for t in total if t))
 
