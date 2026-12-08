@@ -95,7 +95,7 @@ estimates reduce to the earlier bounds.
 
 **Lean** · codex-a6e3 · [#1207](https://github.com/agalatan/grothendieck-lean/issues/1207).
 [EntropyFresh](Chaos/Core/EntropyFresh.lean) embeds the real polynomial $F$
-in the successor coordinates and sets $H=F+iX_0$ with weights $(d,1,\ldots,1)$.
+in the successor coordinates for the [real-scale proof](ENTROPY.md#6-a-one-parameter-verification-of-the-interior-calculation) and sets $H=F+iX_0$ with weights $(d,1,\ldots,1)$.
 For every order-$d$ chaos, `freshPoly_eigen` proves
 $$
  \sum_j w_j(X_j\partial_j H-\partial_j^2H)=dH.
