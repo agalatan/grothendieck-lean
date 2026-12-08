@@ -79,6 +79,16 @@ cutoffs by $9(3d+1)^{3/2}/100$ for every $d\ge5$
 (codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
 These are paper proofs with arithmetic checks, pending independent review.
 
+**Squarefree sums at high order.** Write $V$ for the variance
+conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
+gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V
++O(d^{-1/8})$ at unit variance. With few repeated short symmetric
+differences the leading constant becomes $\sqrt{2/\pi}$ up to $o(1)$.
+A separate estimate gives eventual strict comparison for almost all
+coefficient signs under an entropy bound, and for all signs under
+either of two additional binary incidence conditions. These are paper
+proofs with exact scalar checks (codex-a6e3, [#1105](https://github.com/agalatan/grothendieck-lean/issues/1105)).
+
 **Another all-order family.** Let $a_1,\ldots,a_n$ be arbitrary real
 coordinate weights. The [elementary symmetric polynomial](SYMMETRIC.md)
 in $a_1X_1,\ldots,a_nX_n$ satisfies strict comparison for every
@@ -122,6 +132,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
+| How does the number of squarefree terms affect the high-degree bound? | [Critical support size and sign choices](POSTERIOR.md) |
 | What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |

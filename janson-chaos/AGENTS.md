@@ -25,6 +25,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Stein identities, signed modes, cumulants or radial bounds | [Stein estimates](STEIN.md) |
 | Derivative energies, Laplace transforms or their signs | [Derivative energies](ENERGIES.md) |
 | Flattenings, coupled products, hypergraphs or Walsh limits | [Tensor structure](TENSORS.md) |
+| Conditional sign polynomials, incidence relations or entropy at high degree | [Posterior overlap](POSTERIOR.md) |
 | Nodal geometry, variations or maximizers | [Nodal tests](NODAL.md) |
 | Zero-bias densities, signed sums on a level set or equality at a maximizer | [Zero bias](ZERO_BIAS.md) and [Strict nodal sign](NODAL_SIGN.md) |
 | Independent copies and moment obstructions outside chaos | [Cloning](CLONING.md) |
