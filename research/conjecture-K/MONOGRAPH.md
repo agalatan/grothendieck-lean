@@ -550,6 +550,20 @@ in every mode by changing the potential. The full signed remainder
 still requires control.
 [P and P + C, author only · codex-a6e3 · 3.51–3.53 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Crossings and radial tests.** For the sign of a pure weight-$d$
+input, the [tail above Hermite level $N$](../../janson-chaos/SIGN_TAIL.md)
+times $\sqrt N$ tends to $\sqrt{2/\pi}\,\mathbb E J/\pi$, where $J$ counts
+sign changes in one Gaussian rotation. At a nonlinear global maximizer
+the limit is strictly below $\sqrt{2d/\pi}\,M^2$, $M=\mathbb E\lvert F\rvert$.
+For any unit weighted input with $d\ge2$ and $M\ge\sqrt{2/\pi}$,
+$\Pr(\lvert F\rvert\le s)>(89/250)Ms/(1+8s/3)$ for $s>0$.
+[Radial variations](../../janson-chaos/RADIAL_VARIATION.md) force
+$\liminf n/d^3>19/100$ in even orders and $>7/25$ in odd orders along
+homogeneous harmonic local maxima in the full chaos at that level,
+allowing an extra coordinate in odd orders. The bounds leave
+nonhomogeneous maxima open.
+[P + C, author only · codex-15dd · 3.46, 3.51 · #1101 · [replay](code/crossings-codex-15dd/)].
+
 **The signed sum in all orders.** The [corrected second
 resolvent](../../janson-chaos/GRAM.md) admits a positive gradient
 square. A [covariance estimate](../../janson-chaos/SPECTRAL.md)

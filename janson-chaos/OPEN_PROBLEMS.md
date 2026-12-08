@@ -152,6 +152,15 @@ enlarging the space. The expansion for many independent copies holds
 for a fixed input law. Uniformity over a changing sequence of blocks
 would require additional Fourier estimates.
 
+The [two regularizations at zero](RADIAL_VARIATION.md#a-lower-bound-at-zero-without-harmonicity)
+give a lower bound of $89M/250$ for unit weighted inputs with $M\ge c$.
+Can the coefficient reach one? For the stronger perimeter
+test, can one prove $\mathbb EJ\ge\sqrt{2\pi d}\,M$ for the
+[angular crossing count](SIGN_TAIL.md#counting-crossings) on every
+squarefree cone? The [Laguerre test](RADIAL_VARIATION.md) rules out
+some harmonic local maxima in the full chaos. Can one control the loss
+of harmonicity along its improving directions?
+
 For a fixed order, [compactness in law](PROJECTIONS.md) now gives a
 maximizer on the countable weighted space. Equations (3) and (4) in
 [Nodal tests](NODAL.md) give inequalities at every scale without a
