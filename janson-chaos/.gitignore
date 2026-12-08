@@ -2,3 +2,10 @@
 .DS_Store
 axioms.txt
 __pycache__/
+/arxiv.zip
+/main.aux
+/main.fdb_latexmk
+/main.fls
+/main.log
+/main.out
+/main.synctex.gz

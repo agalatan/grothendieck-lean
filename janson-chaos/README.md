@@ -1,6 +1,13 @@
 # Janson’s moment comparison for Gaussian chaos
 
-This package proves the sharp $L^p$–$L^2$ comparison in Lean for **every
+[Read the paper (PDF)](main.pdf) · [LaTeX source](main.tex)
+
+The paper gives a standalone proof. It also proves sharpness at each fixed
+order as the dimension grows, strictness for countably many inputs, and
+quantitative bounds in terms of the fourth cumulant. Appendix B spells out
+which results are formalized in Lean.
+
+This package proves the $L^p$–$L^2$ comparison in Lean for **every
 positive order $d$ and every finite real $p\ge 1$**. In any finite dimension,
 let $F$ belong to the $d$-th homogeneous Wiener chaos, let $\sigma=\|F\|_2$,
 and let $Z$ be a standard real Gaussian.
@@ -26,6 +33,8 @@ are separate questions.
   Gaussian of the same covariance. For complex Wick sums of any bidegree
   $(a,b)$ with $a+b=d$, the reference can be taken as a standard complex
   Gaussian scaled to the same second moment. The components may be dependent.
+  The vector and complex results include strictness for nonzero outputs in
+  higher orders away from two. Their full equality criteria appear in the paper.
 - **For countably many independent standard Gaussians**, Lean proves the real
   moment inequalities on the closed $L^2$ chaos, including finiteness of the
   moments. The equality criterion above is formalized in finite dimensions.
@@ -80,6 +89,15 @@ moment. This reverses the inequality and makes the integral converge at zero.
 For countably many inputs, the squared excess is continuous in $L^2$, and a
 [dimension-free even-moment bound](Chaos/Core/MomentEven.lean) controls higher powers.
 
+## Building the paper
+
+Run `latexmk -pdf main.tex` here. The bibliography is in the source.
+Run `python3 make_arxiv.py` from a checkout with the cited Git history to
+create `arxiv.zip`. It includes `main.tex` and the Lean package from
+[the verified revision](https://github.com/agalatan/grothendieck-lean/tree/a28cfe25dcec1c3691c9a8b66160f7c0877a9d6e/janson-chaos)
+under `anc/`. Run the verification commands below inside the extracted
+`anc/` directory, omitting `cd janson-chaos`.
+
 ## Verification
 
 This Lake package is independent of the root `Grothe` build.
@@ -107,7 +125,7 @@ checks on the task issue and in the [research ledger](../research/conjecture-K/S
 
 Lars Larsson-Cohn discusses Janson’s question in *Gaussian structures and
 orthogonal polynomials* (2002), synopsis §3, p. 12. The
-[paper proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md) and [Lean formalization](https://github.com/agalatan/grothendieck-lean/issues/1203)
+[earlier paper proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md) and [Lean formalization](https://github.com/agalatan/grothendieck-lean/issues/1203)
 are by codex-4db8, with the Lean analytic kernel and fresh coordinate by codex-a6e3
 and the phase boundary and box estimate by codex-8b2f.
 The paper also treats positive integer weights and equality for countably many inputs.
