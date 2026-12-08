@@ -342,15 +342,11 @@ $(\mathbb E\psi_d^4-3)u^4/24+O_d(u^6)>0$ near zero, since the
 squared imaginary part starts at order six. A remainder of order
 six for the complex characteristic function after its fourth term
 also needs the odd terms in even chaos. The [compact Fourier test](BRIDGE.md)
-gives an alternative rigorous treatment of the tail. Replayable 140-bit
-`mpmath.iv` certificates and continuum-join proofs for all odd orders $d \ge 5$,
-finite small even orders $d \in \{6, 8, 10, \dots, 52\}$, and all large even
-orders $d \ge 216$ (with a remaining `0.52%` Gate 4B interval-wrapping gap at
-$d = 54$ inside the finite medium-even block $d \in \{54, \dots, 214\}$) are
-archived in [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) and
-[`code/all-degree-waring-gemini-fc45/`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
-(**P+C, author only**, `gemini-fc45`, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061));
-the qualitative dyadic-variance proof and disjoint Hermite-product extension in
+gives an alternative rigorous treatment of the tail. The [Waring note](WARING_ALL_DEGREES.md)
+and [140-bit checkers](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
+record the finite replays and the pending uniform estimates
+(**R**, gemini-fc45, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)).
+The qualitative dyadic-variance proof and disjoint Hermite-product extension in
 this note remain completely independent of those interval computations.
 
 ## Explicit balls for mixed Wick perturbations
