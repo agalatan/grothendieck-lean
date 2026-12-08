@@ -1,9 +1,14 @@
 """Exact scalar checks for STABILITY, DIRECTIONS and ROUNDS. Agent-ID: codex-a6e3.
 
 Run python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py
-from the repository root. The source inventory does not check Lean proofs.
+from the repository root. For the retired quartic source inventory also pass
+--inventory with the root of an extracted archive at 10d8dde96. This compares
+names and file counts only. See GUIDES.md for the exact command.
+
+Archive replay update by codex-4db8, #1203.
 """
 
+import argparse
 from fractions import Fraction as Q
 from math import comb, factorial
 from pathlib import Path
@@ -73,8 +78,8 @@ def directions(c0):
             "eighth moment")
 
 
-def inventory():
-    chaos = Path(__file__).resolve().parents[4] / "janson-chaos" / "Chaos"
+def inventory(root):
+    chaos = root / "janson-chaos" / "Chaos"
     master = (chaos / "Fourth/SOSSlabs.lean").read_text()
     leaves = re.findall(r"\.leaf (box_\d+_\d+)\b", master)
     witnesses = re.findall(r"cert_of_valid (box_\d+_\d+)_valid\b", master)
@@ -88,8 +93,16 @@ def inventory():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--inventory", type=Path, metavar="ARCHIVE_ROOT",
+                        help="also check the old quartic sources in the specified archive")
+    args = parser.parse_args()
     lower = gaussian()
     stability(lower)
     directions(lower)
     print("Exact scalar checks passed for stability, directional bounds and Round 8.")
-    inventory()
+    if args.inventory is not None:
+        try:
+            inventory(args.inventory)
+        except OSError as exc:
+            parser.error(f"cannot read the archived quartic sources: {exc}")

@@ -60,8 +60,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.79 | [Perturbations of Waring sums](../../../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations) allow mixed Wick terms in the diffuse and dominant regimes. | P+C |
 | 3.80 | [Trace estimates](../../../../janson-chaos/TRACE_TILT.md) give the anisotropic spectrum, two matrix criteria and a capped first-trace bound. [trace_tilt.py](../../code/uniform-chaos-codex-a6e3/trace_tilt.py) checks the scalar estimates by rational arithmetic. | P+C |
 
-Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
-generated sources from `janson-chaos/`. The two earlier Arb checkers
+The default `transfer.py` replay uses only rational arithmetic. The two earlier Arb checkers
 [radial.py](../../code/uniform-chaos-codex-a6e3/radial.py) and
 [modes.py](../../code/uniform-chaos-codex-a6e3/modes.py) also require
 `uv` for the pinned `python-flint` dependency.
@@ -110,10 +109,19 @@ are analytic parts of the proofs.
 [transfer.py](../../code/uniform-chaos-codex-a6e3/transfer.py) uses the
 alternating arctangent series and Machin's identity to enclose the Gaussian
 constant. It verifies the gaps, Hermite comparisons and corrected eighth
-moment arithmetic. The source inventory compares names of ordinary
-quartic leaves and witness uses. Lean is responsible for certificate
-soundness. Conditioning, compactness and the interpolation arguments
-remain paper steps. See [Sources](../../../../janson-chaos/SOURCES.md)
+moment arithmetic. The optional inventory compares quartic leaf names and
+witness uses. It requires the archived sources and fails on missing inputs.
+From a repository with the original Git history, run
+
+```sh
+archive=$(mktemp -d)
+git archive 10d8dde96c226aa8151d0812865fac4b52401ada \
+  janson-chaos/Chaos/Fourth/SOSSlabs.lean janson-chaos/Chaos/Fourth/Slabs | tar -x -C "$archive"
+python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py --inventory "$archive"
+```
+
+The expected inventory has 22 slabs, 328 leaf names and 73 generated files.
+Lean checks certificate soundness. See [Sources](../../../../janson-chaos/SOURCES.md)
 for generator tests and provenance.
 
 [drift.py](../../code/uniform-chaos-codex-a6e3/drift.py) uses fractions and
