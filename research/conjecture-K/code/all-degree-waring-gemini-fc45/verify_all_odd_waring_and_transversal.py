@@ -32,20 +32,13 @@ Agent ID: gemini-fc45
         * Exact Wallis pinch sqrt(2 / (pi*(d+1))) < Q_d(0) < sqrt(2 / (pi*d)) for all d >= 2;
         * Virial equipartition identity int_a^b (y_d')^2 dz == [y_d y_d']_a^b + int_a^b omega_d^2 y_d^2 dz;
         * ||phi''||_{L^1(R)} == 4 / sqrt(2*pi*e) and exact quadratic-phase cancellation
-          |(1/4) e^{i(-b1 + b2)} + 1/2 + (1/4) e^{i(b1 + b2)}| == (1 + |cos(b1)|) / 2;
+          |(1/4) e^{i(-b1 + b2)} + 1/2 + (1/4) e^{i(b1 + b2)}| <= (1 + |cos(b1)|) / 2;
         * Global Huber-cosine inequality cos(x) >= 1 - x^2/2 + (1/30) h_cvx(x^2) for ALL x in R;
         * Exact 2nd and 4th derivatives of g(z) = (1 - cos(u p(z))) exp(-z^2/2) for Gate 4.
 
-  Gate 3 (140-bit `mpmath.iv` Proof of Orthogonal Waring Chaos for ALL ODD d >= 101 [P + C]):
-    - Unconditionally closes E|sum_{k=1}^m c_k psi_d(<e_k, X>)| < sqrt(2/pi) simultaneously
-      for EVERY odd integer d >= 101, ALL n >= 1, and ALL m >= 1 via exact d-monotone
-      Sonin-Polya / 3-point-filter / Huber-cosine envelopes and a 100% conservative 2D box cover
-      of (M, S_{4,rem}).
-
-  Gate 4 (140-bit `mpmath.iv` Batch Proof of ALL 45 Remaining Odd Degrees d in {11, 13, ..., 99} [P + C]):
-    - Unconditionally closes EVERY odd degree d in {11, 13, 15, ..., 99} across ALL n >= 1 and ALL m >= 1.
-    - Combined with d = 1, 3 [Lean] and d = 5, 7, 9 [P + C], this completes 100% of ALL ODD DEGREES
-      d >= 1 (d = 1, 3, 5, 7, ..., inf) of Orthogonal Waring Chaos across ALL dimensions n >= 1!
+  Gate 3 checks the interval premises for the odd d >= 101 argument in
+  WARING_ODD.md. Gate 4 checks the requested odd orders from 11 through 99.
+  Both use the same tail reduction. A subset checks only the orders named.
 """
 
 import argparse
@@ -87,6 +80,31 @@ def prefix_cell(u, origin, step, count):
     i = max(0, min(count - 1, to_int(q._mpi_[1], round_floor)))
     require((origin + (i + 1) * step).b >= u.b, "prefix table exhausted")
     return i
+
+
+def cell_decay(left, right, edges, rates):
+    """Minimum valid decay over every closed band meeting [left.a, right.b]."""
+    require(len(rates) == len(edges) + 1 and left.a <= right.b, "invalid decay table")
+    return min(rate.a for i, rate in enumerate(rates)
+               if (i == 0 or edges[i-1].a <= right.b)
+               and (i == len(edges) or left.a <= edges[i].b))
+
+
+def inv_sq_cell_ub(left, right):
+    """Outward-rounded interval enclosing int_a^b t^{-2} dt = 1/a - 1/b for left.a <= a <= b <= right.b."""
+    require(mp.iv.mpf(0) < left.a and left.a <= right.b, f"invalid 1/t^2 cell {left}..{right}")
+    return mp.iv.mpf(1) / left.a - mp.iv.mpf(1) / right.b
+
+
+def terminal_decay(t, gamma, r, edges, rates):
+    """For tau >= t and residual fraction x <= r, decay is at least k*x^2."""
+    require(t.a >= edges[-1].b and 0 < r <= 1, "invalid terminal range")
+    inv_r2 = (mp.iv.mpf(1) / (r * r)).a
+    # In a band ending at b, x*tau <= b implies 1/x^2 >= (t/b)^2.
+    k = min((gamma * t * t).a, (rates[-1] * inv_r2).a)
+    for edge, rate in zip(edges, rates):
+        k = min(k, (rate * max(inv_r2, ((t / edge) ** 2).a)).a)
+    return k
 
 
 def tup_min(a, b):
@@ -455,6 +473,8 @@ def verify_gate_3_all_odd_above_101() -> None:
     m2_J = (mp.iv.mpf(2) * A_J / (pi_iv * sqrt_d0)) * (dh0 / (dh0 - mp.iv.mpf(4)))
     require(m2_J < mp.iv.mpf(1), "m2_J < 1 check")
     ub_regime1 = mp.iv.sqrt(mp.iv.mpf(1) - M_max * M_max * (mp.iv.mpf(1) - m2_J)) + mp.iv.sqrt(pt_J)
+    # #1137: S4 = sum c_i^4 <= 1 on the unit sphere.
+    require(c_gauss - ub_regime1 > mp.iv.mpf(1) / 1000, "large-M fourth-power deficit")
     require(ub_regime1 < c_gauss, f"Regime I (M >= 0.72) failed: {ub_regime1} vs {c_gauss}")
     print(f"  [PASS] Regime I (M in [0.72, 1], ALL d >= 101): E|F| <= {float(ub_regime1.b):.6f} < {float(c_gauss.a):.6f}")
 
@@ -557,6 +577,7 @@ def verify_gate_3_all_odd_above_101() -> None:
     A1a = mp.iv.mpf("0.80")
     cp1a = dh0 / (dh0 - mp.iv.mpf("0.16"))
     x_1a = mp.iv.mpf("1.50") * mp.iv.exp(mp.iv.mpf("0.16")) * mp.iv.sqrt(cp1a) * c2_pi_r4
+    require(x_1a.b < pi_iv.a, "cosine bound requires x_1a < pi")
     lb_y2_1a = (mp.iv.mpf("1.6") - cp1a / mp.iv.sqrt(dh0 - mp.iv.mpf("0.16"))) / (mp.iv.mpf(1) + cp1a)
     sqrt_d_int_1a = (lb_y2_1a / mp.iv.sqrt(mp.iv.mpf(2) * pi_iv)) * q0_ratio
     c_quad_1a = ((mp.iv.mpf(1) - mp.iv.cos(x_1a)) / (x_1a * x_1a)) * sqrt_d_int_1a
@@ -574,6 +595,9 @@ def verify_gate_3_all_odd_above_101() -> None:
     d80 = -mp.iv.log(mp.iv.mpf(1) - get_del_3pt_iv(d0_int, mp.iv.mpf("8.0"), True))
     d160 = -mp.iv.log(mp.iv.mpf(1) - get_del_3pt_iv(d0_int, mp.iv.mpf("16.0"), True))
 
+    edges = [mp.iv.mpf(v) for v in ("1.50", "2.20", "2.95", "4.50", "8", "16")]
+    rates = [min(cap_neg_1a.a, (c_quad_1a * c_U * c_U).a), d1m, d1b, d29, d45, d80, d160]
+    require(all(x.a > 0 for x in rates), "nonpositive band decay")
     # Regime II (0 < M <= 0.015): exact analytical closure for ALL d >= 101!
     #   - Gain(M) >= (2/pi) * q_init * M^4 * int_0^1 t^2 e^{-t^2/2} dt >= (2/pi) * q_init * (e^{-1/2}/3) * M^4;
     #   - For ALL tau >= c_U = 0.90 and ALL k=1..m, -ln|phi_d(|c_k| t)| >= kap_univ * (c_k^2 / M^2),
@@ -598,6 +622,10 @@ def verify_gate_3_all_odd_above_101() -> None:
         mp.iv.exp(-mp.iv.mpf(kap_univ) / (M_min * M_min))
         + mp.iv.exp(-mp.iv.mpf("0.5") * c_U * c_U * sqrt_d0 / (M_min * M_min))
     )
+    # Sum all coordinate gains against S4. The tail costs at most its
+    # displayed coefficient times M^4 <= S4. See WARING.md (#1137).
+    require(gain_c4_coef - tail_c4_coef > mp.iv.mpf(1) / 1000,
+            "small-M fourth-power deficit")
     require(gain_c4_coef > mp.iv.mpf(10) * tail_c4_coef, f"Regime II failed: {gain_c4_coef}, {tail_c4_coef}")
     print(f"  [PASS] Regime II (0 < M <= 0.015, ALL d >= 101): Gain/M^4 >= {float(gain_c4_coef.a):.2f} > Tail/M^4 <= {float(tail_c4_coef.b):.2e}")
 
@@ -643,12 +671,10 @@ def verify_gate_3_all_odd_above_101() -> None:
         for k in range(n_sub):
             ta_iv = vlo_iv + mp.iv.mpf(k) * d_sub
             tb_iv = vhi_iv if k == n_sub - 1 else (vlo_iv + mp.iv.mpf(k + 1) * d_sub)
-            d_t = tb_iv - ta_iv
-            if d_band is None:
-                p1 = mp.iv.exp(-mp.iv.mpf(min(cap_neg_1a.a, (c_quad_1a * ta_iv * ta_iv).a)))
-            else:
-                p1 = mp.iv.exp(-d_band)
-            pref = (mp.iv.mpf(2) / (pi_iv * r4_d0)) * d_t / (ta_iv * tb_iv)
+            # First band's quadratic rate increases with ta_iv; cell_decay checks every band meeting [ta_iv.a, tb_iv.b].
+            first = min(cap_neg_1a.a, (c_quad_1a * ta_iv * ta_iv).a)
+            p1 = mp.iv.exp(-cell_decay(ta_iv, tb_iv, edges, [first, *rates[1:]]))
+            pref = (mp.iv.mpf(2) / (pi_iv * r4_d0)) * inv_sq_cell_ub(ta_iv, tb_iv)
             tau_tup_cells.append((ta_iv._mpi_[0], tb_iv._mpi_[1], (tb_iv * tb_iv)._mpi_[1]))
             pref_tup.append(pref._mpi_[1])
             phi1_tup.append((pref * p1)._mpi_[1])
@@ -725,7 +751,7 @@ def verify_gate_3_all_odd_above_101() -> None:
         for jt in range(nt):
             ta_g = mp.iv.mpf("0.002") + mp.iv.mpf(jt) * dt
             tb_g = ta_g + dt
-            d_u2 = diff_over_u2_box_iv((M_lo * ta_g).a, (M_hi * tb_g).b)
+            d_u2 = max(mp.iv.mpf(0), diff_over_u2_box_iv((M_lo * ta_g).a, (M_hi * tb_g).b))
             gain_k1_lo += (mp.iv.mpf(2) / pi_iv) * dt * mp.iv.exp(-mp.iv.mpf("0.5") * om_gain * tb_g * tb_g) * (M_lo * M_lo) * mp.iv.mpf(d_u2)
             q_v = q_lb_hi_fn(M_hi * tb_g)
             gain_rem_lo += (mp.iv.mpf(2) / pi_iv) * dt * mp.iv.exp(-mp.iv.mpf("0.5") * tb_g * tb_g) * mp.iv.mpf(q_v) * (ta_g * ta_g)
@@ -780,22 +806,15 @@ def verify_gate_3_all_odd_above_101() -> None:
                 phi_sum_t = mpf_add(phi_sum_t, mpf_mul(phi1_tup[idx_t], fast_exp_tup_ub(exp_lo_t), PREC, round_up), PREC, round_up)
 
             phi_tail_t = mpf_mul(M_hi_t, phi_sum_t, PREC, round_up)
-            # Explicit all-band minimum for r_j * tau across ALL bands in (0, inf) when tau >= t_end:
-            inv_r2_iv = one_iv / (r_safe_iv * r_safe_iv)
-            b1a_iv = mp.iv.mpf(min(cap_neg_1a.a, (c_quad_1a * c_U * c_U).a))
-            k_inf_cands = [
-                (gam_rtd * t_end * t_end).a,
-                (b1a_iv * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("1.50")) ** 2).a))).a,
-                (d1m * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("2.20")) ** 2).a))).a,
-                (d1b * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("2.95")) ** 2).a))).a,
-                (d29 * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("4.50")) ** 2).a))).a,
-                (d45 * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("8.00")) ** 2).a))).a,
-                (d80 * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("16.0")) ** 2).a))).a,
-                (d160 * inv_r2_iv).a,
-            ]
-            k_inf_iv = mp.iv.mpf(min(k_inf_cands))
+            k_inf_iv = terminal_decay(t_end, gam_rtd, r_safe_iv, edges, rates)
             rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d0 * t_end)) * mp.iv.exp(-d160 - k_inf_iv * om2_lo_iv / M_hi2)
             tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
+            # S4 <= min(M^2, M^4 + sigma_hi). Compare directed endpoints
+            # before converting the diagnostic loss/gain ratio to a float.
+            s4_hi = min(M_hi2.b, (M_hi2 * M_hi2 + sig_hi).b)
+            deficit_lo = mpf_sub(gain_box_t, tot_tail_t, PREC, round_down)
+            require(mpf_lt((s4_hi / 1000)._mpi_[1], deficit_lo),
+                    f"fourth-power deficit failed at M={M_lo}..{M_hi}, sigma={sig_lo}..{sig_hi}")
             require(
                 mpf_lt(tot_tail_t, gain_box_t),
                 f"Gate 3 box failed at M in [{float(M_lo.a):.4f},{float(M_hi.b):.4f}], sig_lo={float(sig_lo.a):.3e}: tail={to_float(tot_tail_t):.4e} >= gain={to_float(gain_box_t):.4e}",
@@ -805,7 +824,7 @@ def verify_gate_3_all_odd_above_101() -> None:
                 worst_ratio = ratio
 
     print(
-        f"  [PASS] Gate 3 CERTIFIED FOR ALL ODD d >= 101 across ALL n>=1, ALL m>=1!\n"
+        f"  [PASS] Gate 3 interval checks for odd d >= 101\n"
         f"         ({total_boxes} 2D interval boxes, max tail/gain = {worst_ratio:.4f} < 1.0000, {time.time() - t0:.1f}s)"
     )
 
@@ -1181,7 +1200,10 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         # Certify tiny-M regime (0 < M <= 0.01) analytically (at M <= 0.01, 1/M^2 >= 10000):
         M_min = mp.iv.mpf(1) / mp.iv.mpf(100)
         gam_rtd_d = gam_d * sqrt_d
-        kap_u_d = min((gam_rtd_d * c_U_d * c_U_d).a, d_mid.a, d_inf.a)
+        edges_d = [U_sp_d, U_sp2_d]
+        rates_d = [d_mid, d_inf, d_inf2]
+        require(c_U_d.b < U_sp_d.a and U_sp_d.b < U_sp2_d.a, "unordered frequency bands")
+        kap_u_d = min((gam_rtd_d * c_U_d * c_U_d).a, d_mid.a, d_inf.a, d_inf2.a)
         require(mp.iv.mpf(2) * mp.iv.mpf(kap_u_d) / (M_min * M_min) > mp.iv.mpf(3), f"d={d} tiny-M mono")
         gain_c4_d = (mp.iv.mpf(2) / pi_iv) * q_init_d * (mp.iv.exp(mp.iv.mpf("-0.5")) / mp.iv.mpf(3))
         tail_c4_d = (mp.iv.mpf(2) / (pi_iv * r4_d * c_U_d * (M_min ** 3))) * (
@@ -1219,16 +1241,8 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         k0_t_d = []
         t_tup_d = []
         for ta, tb, tb2_hi, d_t in t_cells_d:
-            # Take the weakest decay across ALL bands intersecting [ta, tb] (sound even when a cell straddles U_sp_d or U_sp2_d):
-            dec_cands = []
-            if ta <= U_sp_d.b:
-                dec_cands.append(d_mid.a)
-            if tb >= U_sp_d.a and ta <= U_sp2_d.b:
-                dec_cands.append(d_inf.a)
-            if tb >= U_sp2_d.a:
-                dec_cands.append(d_inf2.a)
-            p1 = mp.iv.exp(-mp.iv.mpf(min(dec_cands)))
-            pr = (mp.iv.mpf(2) / (pi_iv * r4_d)) * d_t / (ta * tb)
+            p1 = mp.iv.exp(-cell_decay(ta, tb, edges_d, rates_d))
+            pr = (mp.iv.mpf(2) / (pi_iv * r4_d)) * inv_sq_cell_ub(ta, tb)
             t_tup_d.append((ta._mpi_[0], tb._mpi_[1], tb2_hi._mpi_[1]))
             pref_t_d.append(pr._mpi_[1])
             phi1_t_d.append((pr * p1)._mpi_[1])
@@ -1268,7 +1282,7 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
                 ta_g = mp.iv.mpf("0.004") + mp.iv.mpf(jt) * dt
                 tb_g = ta_g + dt
                 require((M_hi * tb_g).b <= U0.a, "Gate 4 query beyond the certified grid")
-                du2_v = diff_u2_d_box((M_lo * ta_g).a, (M_hi * tb_g).b)
+                du2_v = max(mp.iv.mpf(0), diff_u2_d_box((M_lo * ta_g).a, (M_hi * tb_g).b))
                 gain_k1_lo += (
                     (mp.iv.mpf(2) / pi_iv)
                     * dt
@@ -1338,16 +1352,7 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
                     phi_sum_t = mpf_add(phi_sum_t, mpf_mul(phi1_t_d[idx_t], fast_exp_t4(exp_lo_t), PREC, round_up), PREC, round_up)
 
                 phi_tail_t = mpf_mul(M_hi_t, phi_sum_t, PREC, round_up)
-                # Explicit all-band minimum for r_j * tau across ALL bands in (0, inf) when tau >= t_end_d:
-                inv_r2_d = one_iv / (r_safe_iv * r_safe_iv)
-                k_inf_iv = mp.iv.mpf(
-                    min(
-                        (gam_rtd_d * t_end_d * t_end_d).a,
-                        (d_mid * mp.iv.mpf(max(inv_r2_d.a, ((t_end_d / U_sp_d) ** 2).a))).a,
-                        (d_inf * mp.iv.mpf(max(inv_r2_d.a, ((t_end_d / U_sp2_d) ** 2).a))).a,
-                        (d_inf2 * inv_r2_d).a,
-                    )
-                )
+                k_inf_iv = terminal_decay(t_end_d, gam_rtd_d, r_safe_iv, edges_d, rates_d)
                 rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d * t_end_d)) * mp.iv.exp(-d_inf2 - k_inf_iv * om2_lo_iv / M_hi2)
                 tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
                 require(

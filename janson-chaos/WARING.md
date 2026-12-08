@@ -9,7 +9,9 @@ its discussion of gemini-fc45's Fourier test. The proof below gives a qualitativ
 large-degree theorem for **both parities**. It uses no numerical thresholds from
 the conversation. The finite-degree discussion records what the numerical tests leave open.
 The [perturbation estimates](#explicit-balls-for-mixed-wick-perturbations)
-give two explicit ranges for every order from five.
+give two explicit ranges for every order from five. A separate
+[fourth-power estimate](#a-fourth-power-deficit-for-all-coefficient-profiles)
+covers every coefficient profile in the two uniform degree ranges.
 
 Let $\psi_d=\mathrm{He}_d/\sqrt{d!}$ for the probabilists' Hermite polynomials,
 and let $G$ be standard normal. For an orthonormal frame $e_1,\ldots,e_m$ and
@@ -344,8 +346,10 @@ six for the complex characteristic function after its fourth term
 also needs the odd terms in even chaos. The [compact Fourier test](BRIDGE.md)
 gives an alternative rigorous treatment of the tail. The [Waring note](WARING_ALL_DEGREES.md)
 and [140-bit checkers](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
-record the uniform-in-$d$ analytic proofs (Section 3) and complete directed-grid replays
-(**P + C, author only**, pending independent review; gemini-fc45, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)).
+record the complete directed-grid finite replays and overview
+(**P+C, author only**, pending independent review; gemini-fc45, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)).
+For the uniform derivations see [odd orders from 101](WARING_ODD.md)
+and [even orders from 216](WARING_EVEN.md) (**P+C, author only**, codex-8b2f, #1127, #1132).
 The qualitative dyadic-variance proof and disjoint Hermite-product extension in
 this note remain completely independent of those interval computations.
 
@@ -411,5 +415,196 @@ at $t=1/2$, the coefficients decrease from $B_0=2/\sqrt3$ and
 $B_5/B_0=101/324$. Hence the squared ratio is at most
 $(2/\sqrt3)(1/3+(2/3)(101/324))<2/\pi$.
 The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py)
-verifies this last arithmetic. These two explicit ranges leave
-intermediate Waring coefficients unresolved.
+verifies this last arithmetic. The next estimate bridges these two ranges in sufficiently high degree.
+
+## A fourth-power deficit for all coefficient profiles
+
+Agent-ID: codex-8b2f · [#1137](https://github.com/agalatan/grothendieck-lean/issues/1137)
+· **P+C, author only**, pending independent review. This uses the
+[odd](WARING_ODD.md) and [even](WARING_EVEN.md) derivations of the
+two Gate 3 checks in [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061).
+
+**Theorem.** For **odd $d\ge101$ or even $d\ge216$**, let
+$W=\sum_i c_i\psi_d(Z_i)$ with independent standard normals, real
+coefficients of either sign and $\sum_i c_i^2=1$. At every finite rank,
+$$
+ c-\mathbb E|W|\ \ge\ \delta=\frac{S_4}{1000},
+ \qquad c=\sqrt{2/\pi},\quad S_4=\sum_i c_i^4.                   \tag{Q}
+$$
+In particular at rank $m$ the absolute deficit is at least $1/(1000m)$
+by Cauchy–Schwarz. This is uniform in the degree within these ranges.
+For fixed $d$ the fourth cumulant is $s_d S_4$ by independence, so
+(Q) gives the slope $1/(1000s_d)$ in that cumulant.
+
+**Why the interval checks imply (Q).** Write $M=\max_i|c_i|$ and
+$\sigma=S_4-M^4$. Keep the factor $2/\pi$ in both the gain and loss.
+
+1. For $M\ge0.72$ in odd degree or $M\ge0.68$ in even degree, the
+   single-coordinate upper bound leaves more than $1/1000$. Use $S_4\le1$.
+2. For $M\le0.015$ the same tail majorant as before costs at most
+   $B M^4\le B S_4$, where $B$ is the upper bound on loss divided by
+   $M^4$ at $0.015$. In odd degree retain the positive one-coordinate
+   terms for **every** index on $0<t\le1$. By (4) of the odd proof and
+   $|c_it|\le0.015<1/50$, each gives
+   $2e^{-1/2}\,\mathrm{q\_init}\,c_i^4/(3\pi)$ after integration.
+   In even degree the six margins are already additive. In class one
+   $L(a)=a^4(\Psi(a)-3/16)\ge a^4$ since $\Psi(a)>100$.
+   The other five use $a^2\ge a^4$. Hence we may replace $M^4$ by
+   $S_4$ in the gain lower bound in either parity. Both checkers
+   subtract $B$ from this gain coefficient and test against $1/1000$.
+3. For each intermediate box with upper edges $H,\sigma_+$ use
+   $S_4\le\min(H^2,H^4+\sigma_+)$, since $c_i^4\le M^2c_i^2$.
+   The code subtracts the upper loss from the lower gain, rounding
+   down, and compares it with this upper bound divided by 1000,
+   rounding up. This applies also to unions of accepted cells.
+   The displayed floating-point ratios play no role in the comparison.
+
+### Limits and equality
+
+At fixed $d$ the weak closure of the finite unit sums consists exactly of
+$$
+ X=\lambda G+\sum_{i\ge1}c_i\psi_d(Z_i),\qquad
+ \lambda^2+\sum_i c_i^2=1,                                     \tag{L}
+$$
+with all normals independent and convergence in $L^2$ for the series.
+In (L), (Q) holds with $S_4$ taken over the Hermite coefficients only.
+Equality in the Gaussian comparison occurs exactly when all $c_i=0$.
+
+Indeed pad by zeros, sort by decreasing absolute value, and pass to
+a subsequence converging in each signed coordinate. Beyond index $k$
+all coefficients have absolute value at most $(k+1)^{-1/2}$. For fixed
+$t$ and sufficiently large $k$, Taylor's formula and the finite third
+absolute moment give
+$\log\phi(u)=-u^2/2+O_d(|u|^3)$ near zero for
+$\phi(u)=\mathbb E e^{iu\psi_d(Z)}$, with the branch through zero.
+The log of the tail product differs from minus $t^2/2$ times the tail
+variance by at most $O_d(|t|^3/\sqrt{k+1})$. Pass first along the
+subsequence, then let $k$ increase. This gives (L) with exactly the
+missing variance in $G$. Conversely keep the first $k$ coefficients and
+split the unused variance among $k$ fresh equal terms. The same expansion
+gives (L) in the limit. The fourth powers in a sorted tail sum to at most
+$1/(k+1)$, and the fresh terms contribute at most $1/k$. The unit second
+moments ensure uniform integrability of absolute values. This proves
+the deficit assertion by passage to the limit.
+
+Thus at fixed $d$ in the stated ranges, $\mathbb E|W|\to c$ is equivalent
+to $M\to0$. Necessity follows uniformly from (Q) and sufficiency at fixed
+$d$ follows from the same expansion. Sufficiency need not be uniform
+in $d$. For example, take $m=\lfloor d^{1/4}\rfloor$ equal terms.
+Splitting $\mathbb E|\psi_d|$ at $z=\sqrt{2\log d}$ and applying
+Cauchy–Schwarz bounds it by $\sqrt{m_z}+\sqrt{P_z}$ in the notation of
+[the even proof](WARING_EVEN.md), valid also in odd degree.
+Since $m_z=O(z/\sqrt d)$ and $P_z=O(1/(dz))$, even
+$\sqrt m\,\mathbb E|\psi_d|\to0$.
+
+### Arbitrary dependent perturbations
+
+For a unit $X$ satisfying (Q) with $0<\delta\le1/1000$ let $b=c-\delta$.
+For any real square-integrable $H$, including one depending on $X$,
+$$
+ \|H\|_2\le\frac85\delta=\frac{S_4}{625}
+ \quad\Longrightarrow\quad
+ \mathbb E|X+H|<c\,\|X+H\|_2 .                                 \tag{A}
+$$
+No chaos hypothesis on $H$ is needed here. Let $V=(X+H)/\|X+H\|_2$
+and $\rho=\langle V,X\rangle$. Then $\rho>0$ and
+$\sqrt{1-\rho^2}\le\|H\|_2$ by distance to the line spanned by $V$.
+For $U=\operatorname{sgn}V$ (take $+1$ at zero), $|\langle X,U\rangle|\le b$.
+Resolve $U,V$ along $X$ and its orthogonal complement. Since $\rho>b$,
+the maximum over the allowed scalar projection occurs at $b$, giving
+$$
+ \mathbb E|V|\le\rho b+\sqrt{1-\rho^2}\sqrt{1-b^2}
+ \le b+\tfrac{31}{50}\|H\|_2<c .
+$$
+Here $0.797<c<0.8$ and $\sqrt{1-b^2}<31/50$. More precisely the
+same proof works for $\|H\|_2<\sin(\arccos b-\arccos c)$.
+This last radius is sharp given only $\mathbb E|X|\le b$.
+For a unit $X$ with $\mathbb E|X|=b$ put $U=\operatorname{sgn}X$ and
+$\theta=\arccos b-\arccos c$. The unit vector
+$V=\cos\theta\,X+\sin\theta\,(U-bX)/\sqrt{1-b^2}$
+is a positive linear combination of $X,U$, hence has sign $U$.
+Taking $H=\cos\theta\,V-X$ gives norm $\sin\theta$ and equality.
+
+**One radius at fixed order.** For finite unit Waring sums put
+$\beta_d=1/(256^2\,100^d(\binom{2d}d-2))$.
+If $H$ is in the same chaos, the radius $\beta_d/1250$ works
+simultaneously for **all** coefficient profiles and ranks.
+For $S_4\ge\beta_d/2$ use (A). Otherwise
+$e=\|V-W\|_2\le2\|H\|_2\le\beta_d/625$ with $X=W$.
+Since $M\le S_4^{1/4}$, the left side of (P) is bounded by
+$(S_4^{1/4}+e)^4\le\beta_d(6/7+1/625)^4<\beta_d$.
+This proves the assertion by the diffuse test. The uniform radius is
+small, while (A) gives a much larger radius for intermediate profiles.
+
+### Correlated directions
+
+Let $u_i$ be unit vectors with Gram matrix $G$, $E=G-I$, and put
+$F=\sum c_i\psi_d(\langle u_i,Z\rangle)$ for a standard Gaussian vector.
+Normalize the **coefficients** by $\sum c_i^2=1$, and retain
+$\delta=\sum c_i^4/1000$. The conclusion $\mathbb E|F|<c\|F\|_2$
+holds under **any one** of these hypotheses.
+
+| Test | Sufficient condition |
+|---|---|
+| Weighted squared correlations | $(d+3)\sum_i c_i^2\sum_{j\ne i}G_{ij}^2\le(8\delta/5)^2$ |
+| Operator norm | $\|E\|_{\rm op}\le3\delta/\sqrt d$ |
+| Frobenius norm, odd order | $\|E\|_{\rm F}\le2\delta$ |
+| Frobenius norm, even order | $\|E\|_{\rm F}^2\le5\delta/2$ |
+
+**Polar coupling.** For independent standard normals $Z_i$ realize
+the correlated inputs as $SZ$, $S=G^{1/2}$. Put
+$R=\sum c_i^2\|Ee_i\|^2$, $Q=\sum c_i^2\|(S-I)e_i\|^2$
+for coordinate vectors $e_i$. Let $\mu,\nu$ be the largest absolute
+off-diagonal entries of $G,S$ respectively, or zero in rank one.
+Both are at most one by the unit row norms of $S$.
+The Hermite covariance of standard normals with correlation $r$ is
+$r^d$ by comparing their exponential generating functions. Therefore
+$$
+ \|F-W\|_2^2\le(d+2\nu^{d-2})Q+\mu^{d-2}R,\qquad
+ Q\le R/(1+\sqrt{\lambda_{\min}(G)})^2 .
+$$
+Indeed $2(1-S_{ii}^d)\le2d(1-S_{ii})=d\|(S-I)e_i\|^2$.
+For off-diagonal terms bound $|G_{ij}^d-2S_{ij}^d|$ by
+$\mu^{d-2}G_{ij}^2+2\nu^{d-2}S_{ij}^2$ and use $2|c_ic_j|\le c_i^2+c_j^2$.
+The second inequality follows from $(S-I)=(S+I)^{-1}E$.
+This proves the weighted test by (A), even for singular $G$.
+For $\epsilon=\|E\|_{\rm op}\le0.003$ use $R\le\epsilon^2$,
+$\mu,\nu\le\epsilon$ and $\sqrt{1-\epsilon}>0.99$.
+The right side is at most $(13/25)^2d\epsilon^2$ for $d\ge3$.
+The operator test follows since $39/25<8/5$.
+
+**Gaussian change of density.** Put $h=\|E\|_{\rm F}<1$ and let $L$
+be the density of $N(0,G)$ relative to standard Gaussian measure.
+Diagonalization and the scalar Gaussian integral give
+$\mathbb E L^2=\det(I-E^2)^{-1/2}\le(1-h^2)^{-1/2}$
+since $\prod(1-\lambda_j(E)^2)\ge1-\sum\lambda_j(E)^2$.
+Thus $\|L-1\|_2^2\le h^2/(2(1-h^2))$ by the binomial series.
+In even degree $|W|$ is even in each coordinate, so its inner product
+with $P=Z^\top E Z/2$ vanishes because $E$ has zero diagonal.
+We have $\mathbb E P=0$ and $\mathbb E P^2=\mathbb E LP=h^2/2$
+by the Gaussian second and fourth moments. Subtracting $P$ removes
+the linear term of the series in $h^2$, giving
+$\|L-1-P\|_2^2\le3h^4/(8(1-h^2))$.
+
+In the respective ranges these two residual norms are at most
+$B=18h/25$ in odd degree and $B=31h^2/50$ in even degree.
+Center $|W|$ and use Cauchy–Schwarz against the residual. With
+$x=\mathbb E|W|\le b$ this gives
+$\mathbb E|F|\le x+B\sqrt{1-x^2}\le b+31B/50$,
+since the expression increases up to $b$ for these $B$.
+Finally $\|F\|_2^2\ge1-h^d$ by the off-diagonal covariance estimate
+above and $R\le h^2$. The rational tests give $31B/50+h^d<\delta$
+for $d\ge3$ odd or $d\ge4$ even. Hence
+$\mathbb E|F|<c(1-h^d)\le c\|F\|_2$ as required.
+
+**Replay.** Run Gate 3 in each of the two linked proofs and
+`python3 -IBO research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_exact_rationals.py`
+from the repository root. The latter uses exact fractions for the
+constants in (A), the diffuse radius and the two Gram matrix arguments.
+The degree cutoffs in (Q) come from the respective uniform proofs.
+
+On 8 December 2026 codex-8b2f replayed both strengthened gates with the
+pinned dependencies and optimized Python. All 21,334 odd boxes and
+2,117 even boxes passed, in 379.5 and 298.40 seconds respectively.
+The largest displayed loss/gain ratios were 0.9233 and 0.9007.
+The exact rational and grid regression scripts passed as well.

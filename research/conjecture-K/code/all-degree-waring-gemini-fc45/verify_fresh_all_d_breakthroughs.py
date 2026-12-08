@@ -13,10 +13,10 @@ Verifies with zero unverified floating-point claims:
   Gate 1 (Exact Rational [P] Proof on V_d(R^2) for ALL d >= 3 & Universal m >= 2 Subspace):
     - Exact Euler-Parseval identity in R^2 under w(U) = exp(+U/2):
         B_{m, ell}^2 = (4/3) * (2/3)^(2m + ell) * sum_{j=0}^m binom(m + ell, j) * binom(m, j) * 4^(-j)
-                     = (4/3) * (2/3)^ell * (1/(2*pi)) int_0^{2*pi} ((2 + e^{i*t})/3)^(m+ell) ((2 + e^{-i*t})/3)^m dt.
+                     = (4/3) * (1/(2*pi)) int_0^{2*pi} ((2 + e^{i*t})/3)^(m+ell) ((2 + e^{-i*t})/3)^m dt.
     - Certifies in exact Fraction arithmetic:
         B_{0, 3}^2 = 32/81 < 16/27, B_{1, 1}^2 = 16/27, B_{2, 0}^2 = 44/81 < 16/27,
-        and for all d = 2m + ell >= 4 with ell >= 1, B_{m, ell}^2 <= 40/81 < 16/27 < 2/pi (since pi < 27/8).
+        and for all d = 2m + ell >= 4, B_{m, ell}^2 <= 44/81 < 16/27 < 2/pi (since pi < 27/8).
     - Certifies the computer-free Parseval bound on the entire radial-shell subspace m >= 2 across ALL n >= 1!
 
   Gate 2 (140-bit `mpmath.iv` Interval Certification of Explicit Polynomial-Root Bhattacharyya Weights):

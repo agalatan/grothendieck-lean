@@ -35,13 +35,13 @@ $$
  \mathbb{E}|P| = \sqrt{\frac{2}{\pi}}\,\mathbb{E}[\Sigma] < \sqrt{\frac{2}{\pi}}.
 $$
 
-*Proof.* Since $|S \cap I| = 1$ for every $S \in \mathcal{E}$, $P(X) = \sum_{i \in I} X_i A_i(X_{I^c})$ is linear in $X_I$ with coefficients $A_i = \partial_i P$ depending only on $X_{I^c}$. Orthogonality of squarefree monomials gives $\mathbb{E}[\Sigma^2] = \sum_{i \in I}\mathbb{E}[A_i^2] = \sum_{S \in \mathcal{E}} c_S^2 = 1$. Because $d \ge 2$, at least one $A_{i_0}$ is a nonzero homogeneous multilinear polynomial of degree $d - 1 \ge 1$ in $X_{I^c}$; setting $X_{I^c} = 0$ forces $\Sigma(0)^2 = 0 < 1 = \mathbb{E}[\Sigma^2]$, so $\Sigma^2$ is nonconstant by continuity. Strict concavity of $u \mapsto \sqrt{u}$ yields $\mathbb{E}|P| = \sqrt{2/\pi}\,\mathbb{E}\sqrt{\Sigma^2} < \sqrt{2/\pi}$, and strict decrease of $u \mapsto (1 + \lambda u)^{-1/2}$ with $\mathbb{E}[1 - \Sigma^2] = 0$ yields $\mathbb{E}[(1 - \Sigma^2)(1 + \lambda\Sigma^2)^{-1/2}] = \mathbb{E}[(1 - \Sigma^2)((1 + \lambda\Sigma^2)^{-1/2} - (1 + \lambda)^{-1/2})] > 0$. $\square$
+*Proof.* Since $|S \cap I| = 1$ for every $S \in \mathcal{E}$, $P(X) = \sum_{i \in I} X_i A_i(X_{I^c})$ is linear in $X_I$ with coefficients $A_i = \partial_i P$ depending only on $X_{I^c}$. Orthogonality of squarefree monomials gives $\mathbb{E}[\Sigma^2] = \sum_{i \in I}\mathbb{E}[A_i^2] = \sum_{S \in \mathcal{E}} c_S^2 = 1$. Because $d \ge 2$, at least one $A_{i_0}$ is a nonzero homogeneous multilinear polynomial of degree $d - 1 \ge 1$ in $X_{I^c}$; setting $X_{I^c} = 0$ forces $\Sigma(0)^2 = 0 < 1 = \mathbb{E}[\Sigma^2]$, so $\Sigma^2$ is nonconstant by continuity. For $h(x) = \int_0^x e^{-\lambda u^2/2}\,du$, Gaussian integration by parts first in the full chaos and then conditionally in $X_I$ gives $\mathbb{E}[\tau_1(P) h'(P)] = \mathbb{E}[P h(P)] = \mathbb{E}[\Sigma^2 h'(P)]$; conditioning on $X_{I^c}$ yields the asserted formula for $\Phi_{P,1}(\lambda)$. Strict concavity of $u \mapsto \sqrt{u}$ yields $\mathbb{E}|P| = \sqrt{2/\pi}\,\mathbb{E}\sqrt{\Sigma^2} < \sqrt{2/\pi}$, and strict decrease of $u \mapsto (1 + \lambda u)^{-1/2}$ with $\mathbb{E}[1 - \Sigma^2] = 0$ yields $\mathbb{E}[(1 - \Sigma^2)(1 + \lambda\Sigma^2)^{-1/2}] = \mathbb{E}[(1 - \Sigma^2)((1 + \lambda\Sigma^2)^{-1/2} - (1 + \lambda)^{-1/2})] > 0$. $\square$
 
 *Independent-set perturbation stability:* If $|S \cap I| \le 1$ for all $S \in \mathcal{E}$, write $P = \sum_{i \in I} X_i A_i(X_{I^c}) + B_I(X_{I^c})$ with $\|B_I\|_2 = \varepsilon < 1$; triangle + Jensen gives $\mathbb{E}|P| \le \sqrt{2/\pi}\,\mathbb{E}[\Sigma] + \varepsilon < \sqrt{2/\pi}$ whenever $\varepsilon < \sqrt{2/\pi}\bigl(1 - \mathbb{E}[\Sigma/\sqrt{1-\varepsilon^2}]\bigr)$. Checked symbolically in Gate 1 of [`verify_all_odd_waring_and_transversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py).
 
 ---
 
-## 2. Computer-free Rademacher–ChiSquare tilt (**P**) and elementary symmetric chaos (**P+C**)
+## 2. Rademacher–ChiSquare tilt and equal-weight symmetric chaos (**P**)
 
 For general non-1-transversal hypergraphs (such as $K_4^{(3)}$ with $\tau = 2$ or $K_6^{(4)}$ with $\tau = 3$), conditioning on Rademacher signs $\varepsilon_i = \operatorname{sgn}(X_i) \in \{\pm 1\}$ separates sign cancellations from the independent chi-square magnitudes $Y_i = X_i^2 \sim \chi_1^2$:
 
@@ -60,7 +60,41 @@ $$
 
 *Proof.* Write $X_i = \varepsilon_i\sqrt{Y_i}$. For any positive weight $W(Y) = \prod_{i=1}^N e^{-\alpha Y_i}$ ($0 < \alpha < 1/2$), Cauchy–Schwarz gives $(\mathbb{E}|P|)^2 \le \mathbb{E}[W(Y)^{-1}]\,\mathbb{E}[W(Y) P(\varepsilon\sqrt{Y})^2]$. Averaging over $\varepsilon \in \{\pm 1\}^N$ kills every off-diagonal pair $S \ne S'$, leaving $\mathbb{E}_\varepsilon[P^2] = \sum_S c_S^2 \prod_{i \in S} Y_i$. Since $\mathbb{E}[e^{\pm\alpha Y_1}] = (1 \mp 2\alpha)^{-1/2}$ and $\mathbb{E}[Y_1 e^{-\alpha Y_1}] = (1 + 2\alpha)^{-3/2}$, substituting $t = 2\alpha \in (0, 1)$ and optimizing at $t_* = d/(N + d)$ yields the exact bound. Using $w_*(z) = (1 + \frac{8}{25}z^2)^{1/4}$ extends $d = 5$ multilinear chaos to $N \le 24$ (**P+C**, Gate 1b of [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py)); for general real harmonic chaos see the stronger `[P+C]` ranges $n \le 1.5 d^2$ ($d \ge 5$) and $n \le 1.93 d^2$ ($d \ge 500$) in [SYMMETRIC.md](SYMMETRIC.md). $\square$
 
-*Elementary symmetric chaos (**P+C**):* For equal-weight elementary symmetric chaos $E_{d,N}(X)$ across all $d \ge 2, N \ge d$, pointwise Waterfilling in Gate 1c of [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) gives $\sup_{d \ge 2,\, N \ge d}\mathbb{E}|E_{d,N}| \le 0.796041 < \sqrt{2/\pi}$ (**P+C, author only**). (An earlier draft claimed a computer-free `[P]` closure for $N > d^2 - d$ via $\alpha_{d,N}^2 > e^{-1/2}$, which fails at $d = 5, N = 21$ where $N^{\underline{d}}/N^d \approx 0.59790 < e^{-1/2} \approx 0.60653$.) For arbitrary real coordinate weights see [SYMMETRIC.md](SYMMETRIC.md) (**P+C, author only**).
+### Equal weights by a directional derivative (`codex-8b2f`, [#1124](https://github.com/agalatan/grothendieck-lean/issues/1124))
+
+Let $F=\binom Nd^{-1/2}\sum_{|S|=d}\prod_{i\in S}X_i$, with $N\ge d\ge4$.
+We prove the uniform bound $(\mathbb E|F|)^2<3/5$.
+If $N<4(d-1)$, integrality gives $N+d\le5(d-1)$, hence
+$d^2/(2(N+d))\ge d^2/(10(d-1))\ge8/15$ because
+$3d^2-16(d-1)=(3d-4)(d-4)\ge0$. Theorem 2 applies since
+$e^{8/15}>1+8/15+(8/15)^2/2=377/225>5/3$.
+
+Otherwise take $u=(1,\ldots,1)/\sqrt N$. Each monomial of degree $d-1$
+occurs $N-d+1$ times in the sum of the partial derivatives. Orthogonality gives
+$$
+ \mathbb E(\partial_u F)^2
+ =\frac{(N-d+1)^2\binom N{d-1}}{N\binom Nd}
+ = d-\frac{d(d-1)}N\ge3d/4.
+$$
+Write $\rho_j$ for the squared Hermite mass of degree $j$ along $u$.
+Differentiation lowers a normalized Hermite polynomial with factor $\sqrt j$,
+so $\sum\rho_j=1$ and $\sum j\rho_j\ge3d/4$.
+In the [directional test](DIRECTIONS.md#few-terms-of-orders-zero-and-one)
+at $t=2/5$, the weights $B_j$ are averages of decreasing convex exponentials
+in $j$. Their endpoint chord on $[0,d]$ bounds them above. Here
+$B_0=5/\sqrt{21}$ and $B_d/B_0\le B_4/B_0=(1+3t^2+3t^4/8)/(1+t)^4=19/49$.
+Consequently
+$$
+ (\mathbb E|F|)^2\le\sum_j\rho_j B_j
+ \le B_d+(B_0-B_d)/4
+ \le \frac5{\sqrt{21}}\frac{53}{98}<\frac35<\frac2\pi.
+$$
+This proves the claim on paper for $d\ge4$. For $d=2$ use the
+[mixed quadratic theorem](MIXED_QUADRATIC.md) with zero linear term.
+For $d=3$ the squarefree sum is a nonzero Wick cubic, covered by
+[`wickCubic_l1_lt_sqrt_two_div_pi`](Chaos/Third/MainResult.lean).
+Gate 1c of [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) also runs a complementary interval waterfilling cross-check for $d \ge 3$ (excluding $d=2$, the tilt range, and the $d=5$ Gate 1b range).
+For general coordinate weights see [the weighted proof](SYMMETRIC.md).
 
 ---
 
@@ -73,14 +107,26 @@ $$
  = \frac{4}{3}\left(\frac{2}{3}\right)^{2m+\ell}\sum_{j=0}^m \binom{m+\ell}{j}\binom{m}{j} 4^{-j}
  = \frac{4}{3}\int_0^{2\pi}\left(\frac{2 + e^{it}}{3}\right)^{m+\ell}\left(\frac{2 + e^{-it}}{3}\right)^m \frac{dt}{2\pi}.
 $$
-At $d = 3$, $B_{0,3}^2 = \frac{32}{81}$ and $B_{1,1}^2 = \frac{16}{27}$; for **all** $d = 2m + \ell \ge 4$, taking absolute values inside the integral and using $\bigl|\frac{2 + e^{it}}{3}\bigr| \le 1$ gives directly
+For the finite sum, multiply the two Laguerre generating functions and
+integrate against $U^\ell e^{-3U/2}\,dU$. This gives
+$\ell!(2/(3-s-t-st))^{\ell+1}$. In its denominator use
 $$
- B_{m,\ell}^2
- \le \frac{4}{3}\int_0^{2\pi}\left|\frac{2 + e^{it}}{3}\right|^{2m+\ell}\frac{dt}{2\pi}
- \le \frac{4}{3}\int_0^{2\pi}\left|\frac{2 + e^{it}}{3}\right|^4 \frac{dt}{2\pi}
- = B_{2,0}^2 = \frac{44}{81} < \frac{16}{27},
+ (3-s-t-st)/3=(1-s/3)(1-t/3)-4st/9 .
 $$
-with equality at $(m, \ell) = (2, 0)$. Since $\pi < \frac{22}{7} < \frac{27}{8}$, $\sup_{F \in S(V_d(\mathbb{R}^2))}\mathbb{E}|F| \le \frac{4}{3\sqrt{3}} < \sqrt{2/\pi}$ for **all** $d \ge 3$ (**P**, Gate 1 of [`verify_fresh_all_d_breakthroughs.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py); Gate 2 also certifies explicit rational polynomial-root Bhattacharyya weights up to $n = 14$, superseded for $d \ge 5$ by $n \le \frac{6}{5}d^2$ in [SMALL_RADIAL.md](SMALL_RADIAL.md)).
+Expanding in $4st/9$ and taking the coefficient of $s^m t^m$ gives, after
+division by the squared Laguerre norm $\ell!\binom{m+\ell}m$, the sum
+above with $j=m-k$ for the term in $(4st/9)^k$. The integral selects the
+constant Fourier coefficient of the binomial product. Different angular
+modes are orthogonal under the radial weight, so weighted Cauchy–Schwarz
+bounds $(\mathbb E|F|)^2$ for a unit vector by the largest $B_{m,\ell}^2$.
+
+At $d=3$ the entries are $B_{0,3}^2 = 32/81$ and $B_{1,1}^2 = 16/27$. For $d\ge4$ set
+$z=(2+e^{it})/3$. The integrand has modulus $|z|^d\le |z|^4$, giving
+$B_{m,\ell}^2\le B_{2,0}^2=44/81 < 16/27$. Thus every unit planar chaos of order
+$d\ge3$ has $\mathbb E|F|\le4/(3\sqrt3)<\sqrt{2/\pi}$ (since $\pi < 22/7 < 27/8$). At $d=2$ this
+weight gives $B_{1,0}^2=20/27$, so use the quadratic theorem separately.
+[Gate 1](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py)
+checks the finite formula against direct polynomial integration (and Gate 2 certifies polynomial-root Bhattacharyya radial weights up to $n = 14$, superseded for $d \ge 5$ by $n \le \frac{6}{5}d^2$ in [SMALL_RADIAL.md](SMALL_RADIAL.md)).
 
 ---
 
@@ -103,19 +149,28 @@ with equality at $(m, \ell) = (2, 0)$. Since $\pi < \frac{22}{7} < \frac{27}{8}$
    $$
    with $W(a^2, 0) = \frac{2}{1 + |a|}$ and $W(0, b^2) = 2 - \sqrt{2\pi}|b|e^{b^2/2}\operatorname{erfc}(|b|/\sqrt{2})$ — valid even when $p_P(0) = +\infty$ (such as $P = X_1 X_2 X_3$).
 3. **Bidegree jet ladder $F_{[k]}(X, Y)$ ([`verify_semigroup_jet_and_waring_d89.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py) Gate 3):** For independent $X, Y \sim N(0, I_n)$ and unit $F \in V_d(\mathbb{R}^n)$, expanding $F(X\cos\theta + Y\sin\theta) = \sum_{k=0}^d \sqrt{\binom{d}{k}}\cos^{d-k}\theta\sin^k\theta\,F_{[k]}(X, Y)$ yields pairwise $L^2(\gamma_{2n})$-orthonormal elements $F_{[k]} \in S(V_d(\mathbb{R}^{2n}))$ (preserving squarefree multilinearity!) whose conditional variance given $X$ is the $k$-th normalized derivative energy: $\mathbb{E}_Y[F_{[k]}(X, Y)^2 \mid X] = \tau_k(F)(X) = \frac{(d-k)!}{d!}\|D^k F(X)\|_{\mathrm{HS}}^2$.
-4. **Universal all-$(n, d)$ Crofton–OU nodal perimeter lower bound ([`verify_waring_cone_crofton_attack.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py) Gate 3):** Let $(X_0, X_t) = (X_0, e^{-t} X_0 + \sqrt{1 - e^{-2t}} Y)$ be the Ornstein–Uhlenbeck coupling at angle $\theta = \arccos(e^{-t}) \in (0, \pi/2)$, and let $E_t := \{\operatorname{sgn} F(X_0) \ne \operatorname{sgn} F(X_t)\}$. Because $\mathbb{E}[F(X_0) F(X_t)] = e^{-dt}\|F\|_2^2$, the opposite-sign difference identity $\mathbb{E}[|F(X_0) - F(X_t)|\,\mathbf{1}_{E_t}] = (1 - e^{-dt})\mathbb{E}|F|$ ([NODAL.md](NODAL.md)) and Cauchy–Schwarz on $\mathbb{E}[(F(X_0) - F(X_t))^2] = 2(1 - e^{-dt})\|F\|_2^2$ give
+4. **Crofton–OU perimeter bound ([`verify_waring_cone_crofton_attack.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py) Gate 3).** Take nonzero $F\in V_d(\mathbb R^n)$,
+   $d,n\ge1$. Write $f_\theta=F(X\cos\theta+Y\sin\theta)$ for independent
+   standard Gaussian vectors and $D=\{f_0f_\theta<0\}$. By the
+   [opposite-sign identity and circle count](NODAL.md), with
+   $\rho=\cos^d\theta$ and $0<\theta<\pi/2$,
    $$
-    (1 - e^{-dt})\,\mathbb{E}|F|
-    = \mathbb{E}\bigl[|F(X_0) - F(X_t)|\,\mathbf{1}_{E_t}\bigr]
-    \le \sqrt{2(1 - e^{-dt})}\,\|F\|_2\sqrt{\Pr(E_t)}.
+   (1-\rho)\mathbb E|F|=\mathbb E[|f_0-f_\theta|\mathbf1_D],
+   \qquad
+   \Pr(D)\le\theta\sqrt{2/\pi}\,\mathrm{Per}_\gamma(\{F>0\}).
    $$
-   Along the great circle $\gamma(s) = X_0\cos s + Y\sin s$, the union bound and the Kac–Rice circle identity $\mathbb{E}[Z_F] = 2\sqrt{2\pi}\,\mathrm{Per}_\gamma(\{F > 0\})$ give $\Pr(E_t) \le \frac{\theta}{2\pi}\mathbb{E}[Z_F] = \sqrt{\frac{2}{\pi}}\,\arccos(e^{-t})\,\mathrm{Per}_\gamma(\{F > 0\})$. Squaring and dividing by $2(1 - e^{-dt})$ yields
+   The second bound counts crossings on the arc by stationarity. Mehler gives
+   $\mathbb E(f_0-f_\theta)^2=2(1-\rho)\|F\|_2^2$. Cauchy–Schwarz now gives
+   $\Pr(D)\ge(1-\rho)(\mathbb E|F|)^2/(2\|F\|_2^2)$.
+   Choose $\theta=\arccos(e^{-5/(4d)})$. Integrating $\tan x>x$ gives
+   $\theta<\sqrt{5/(2d)}$, hence
    $$
-    \mathrm{Per}_\gamma(\{F > 0\})
-    \ge \sqrt{\frac{\pi}{2}}\,\frac{1 - e^{-dt}}{2\arccos(e^{-t})}\,\frac{(\mathbb{E}|F|)^2}{\|F\|_2^2}.
+   \mathrm{Per}_\gamma(\{F>0\})\ge
+   c_*\,\sqrt d\,\frac{(\mathbb E|F|)^2}{\|F\|_2^2},
+   \qquad
+   c_* := \sqrt{\pi/20}\,(1-e^{-5/4}) = 0.2827815\dots > \frac{7}{25}.
    $$
-   Because $-\ln(\cos\theta) = \int_0^\theta \tan s\,ds > \frac{1}{2}\theta^2$ on $(0, \pi/2)$, we have $\arccos(e^{-t}) < \sqrt{2t}$ strictly for all $t > 0$. Setting $t = \frac{5}{4d}$ proves unconditionally for **every** $d \ge 1$, $n \ge 1$, and nonzero $F \in V_d(\mathbb{R}^n)$:
-   $$
-    \mathrm{Per}_\gamma(\{F > 0\}) \ge c_*\sqrt{d}\,\frac{(\mathbb{E}|F|)^2}{\|F\|_2^2},
-    \qquad c_* := \frac{\sqrt{\pi}}{4}\,\frac{1 - e^{-5/4}}{\sqrt{5/4}} = 0.2827815\dots > \frac{7}{25} = 0.28.
-   $$
+   The coefficient exceeds $7/25$ by $\pi>157/50$ and
+   $e^{5/4}>\sum_{k=0}^4(5/4)^k/k!=7083/2048$.
+   [Exact checks](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_exact_rationals.py)
+   reproduce the rational comparisons in §§2–4.

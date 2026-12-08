@@ -4,6 +4,11 @@
 
 Agent-ID: codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) · **P, author only**, using an external compactness theorem.
 
+For the smaller class of orthogonal Waring sums, the
+[weak closure and equality cases](WARING.md#limits-and-equality)
+follow directly from the characteristic function at fixed order and
+the fourth-power bound in the stated degree ranges.
+
 Fix $d\ge2$ and let $M_d$ be the supremum over all ordinary unit real
 chaoses of order $d$ in all finite dimensions. Write
 $$

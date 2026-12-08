@@ -36,7 +36,7 @@ Gate 2c, 3 and 4B revisions: codex-8b2f (#1089, #1095)
     - Proves symbolically (`sympy`, zero floats) and in 140-bit `mpmath.iv`:
         * Global nondecreasing Hermite energy d/dz[psi_d(z)^2 + psi_d'(z)^2 / d] == (2z/d) psi_d'(z)^2 >= 0 on [0, inf);
         * Dual Sonin-Polya E_d' <= 0 <= Q_d' and ring-free envelope derivative M_d'(z) == (z / (4 omega_d^3)) (y_d y_d')';
-        * Exact global quartic scaling envelope u^4 (Psi_d(u) - 3/16) <= g_d(u) <= u^4 (Psi_d(u) + 1/8 + 1/(2*pi^2))
+        * Quartic scaling envelope for 0 < u <= 1/4 (upper bound global): u^4 (Psi_d(u) - 3/16) <= g_d(u) <= u^4 (Psi_d(u) + 1/8 + 1/(2*pi^2))
           with Psi_d'(u) <= 0 (so g_d(a*t) <= ((Psi_d(a) + 1/8 + 1/(2*pi^2)) / (Psi_d(a) - 3/16)) * t^4 * g_lb(a) for all t >= 1);
         * Huber-cosine (s_0 = 5/2), Huber-Sine (|sin x - x|^2 <= (5/6) h_cvx(x^2)), |sin x - x| <= x^2 / pi,
           |1 - cos x| <= |x| (=> |B_d'(u)| <= u for all u >= 0, d >= 1);
@@ -314,6 +314,8 @@ def inductive_arcsin_pinch_iv(d_lo: int, c_val_s: str):
     c = mp.iv.mpf(c_val_s)
     if (one_iv - c * c / mp.iv.mpf(4)).a <= 0:
         return mp.iv.mpf(0), one_iv
+    require(d0 * (one_iv - c * c / 4) > mp.iv.mpf("0.75"),
+            "monotonicity of the scaled energy derivative")
     n_sub = 80
     n_iv = mp.iv.mpf(n_sub)
     M0_lo = mp.iv.sqrt(mp.iv.mpf(2) / pi_iv) * mp.iv.sqrt((d0 + mp.iv.mpf("0.5")) / (d0 + one_iv))
@@ -782,7 +784,7 @@ def verify_gate_2() -> None:
     d_y_yp = (sp.diff(y_f, z_s) ** 2 - om2 * y_f**2)
     require(sp.simplify(dM - (z_s / (4 * om2 ** sp.Rational(3, 2))) * d_y_yp) == 0, f"M_d'(z) identity mismatch: {dM}")
 
-    # 2b. Exact global quartic upper & lower envelope algebra:
+    # 2b. Global quartic upper envelope algebra. The lower bound uses 0 < u <= 1/4 in WARING_EVEN.md.
     #     For A = 1 - u^2/2 + w with 0 <= w <= u^2/2 and |B| <= u^2 / pi:
     #     A^2 - 1 = -u^2 + 2 w + u^4 / 4 - w*(u^2 - w) <= -u^2 + 2 w + u^4 / 4!
     #     Combined with ln(A^2 + B^2) <= A^2 + B^2 - 1:
@@ -892,7 +894,7 @@ def verify_gate_2() -> None:
         "Hermite tail induction identity mismatch",
     )
     print(
-        "  [PASS] Global Hermite energy, global quartic envelope, Huber-Cosine/Sine, quasiconcavity, Wallis caps, & ramp proved!"
+        "  [PASS] Hermite energy, quartic upper bound, Huber-Cosine/Sine, quasiconcavity, Wallis caps, & ramp proved!"
     )
 
 
@@ -928,6 +930,11 @@ def _worker_gate3_slab(args):
     psi_coef = (tail1 - loss1) / mp.iv.mpf(30)
     require(psi_coef > 0, f"psi_coef <= 0 at d_lo={d_lo_s}")
     psi1_lb = psi_coef * mp.iv.exp(k1_exp * ds0)
+    require(2 * c_t1 > k1_exp and mp.iv.mpf(c_tail1) ** 2 / 2 > k1_exp
+            and mp.iv.mpf("1e-12") * psi1_lb > mp.iv.mpf(3) / 16,
+            "tier-one quartic comparison")
+    require(mp.iv.exp(-mp.iv.mpf(tcuts[-1]) * ds0) < one_iv / 4,
+            "small tiers exceed the quartic lower bound domain")
     q_ratio_slab = (psi1_lb + mp.iv.mpf("0.125") + one_iv / (mp.iv.mpf(2) * pi_iv * pi_iv)) / (psi1_lb - mp.iv.mpf("0.1875"))
     require(q_ratio_slab < mp.iv.mpf("1.0001"), f"q_ratio_slab check: {q_ratio_slab}")
 
@@ -975,6 +982,8 @@ def _worker_gate3_slab(args):
 
     def cert_cqlb_s0_25(c_umin_s: str, t0_min_s: str, u_max_iv: mp.iv.mpf, c_tail_s: str, T_thresh_i: int = 36) -> mp.iv.mpf:
         ct = mp.iv.mpf(c_tail_s)
+        require(u_max_iv.b <= one_iv / 4 and T_thresh_i >= 3,
+                "quartic lower bound or Huber tail outside its domain")
         exp_diff = mp.iv.mpf(2) * mp.iv.mpf(c_umin_s) - mp.iv.mpf("0.5") * ct * ct
         require(exp_diff.b < 0, f"exp_diff >= 0 in cert_cqlb_s0_25: {exp_diff}")
         raw_t = one_iv - inductive_arcsin_pinch_iv(d_lo_s, c_tail_s)[1]
@@ -1434,11 +1443,17 @@ def _worker_gate3_r3_chunk(im_pair):
             rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d0 * t_end)) * mp.iv.exp(-d160 - k_inf_iv * om2_lo_iv / M_hi2)
             tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
             # Keep a visible margin on coarsened boxes whenever possible.
-            # The actual pass criterion on every accepted box stays tail < gain.
+            # Every accepted box also has to pass the quantitative deficit test.
             if right > left + 1 and not mpf_lt(tot_tail_t, mpf_mul(split_target, gain_box_t, PREC, round_down)):
                 mid = (left + right) // 2
                 pending.extend(((mid, right), (left, mid)))
                 continue
+            # S4 <= min(M^2, M^4 + sigma_hi). Compare directed endpoints
+            # before converting the diagnostic loss/gain ratio to a float.
+            s4_hi = min(M_hi2.b, (M_hi2 * M_hi2 + sig_hi).b)
+            deficit_lo = mpf_sub(gain_box_t, tot_tail_t, PREC, round_down)
+            require(mpf_lt((s4_hi / 1000)._mpi_[1], deficit_lo),
+                    f"fourth-power deficit failed at M={M_lo}..{M_hi}, sigma={sig_lo}..{sig_hi}")
             require(
                 mpf_lt(tot_tail_t, gain_box_t),
                 f"Gate 3 box failed at M in [{float(M_lo.a):.4f},{float(M_hi.b):.4f}], sig_lo={float(sig_lo.a):.3e}: tail={to_float(tot_tail_t):.3e} >= gain={to_float(gain_box_t):.3e}",
@@ -1473,6 +1488,8 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     pt_J = c_phi2 * mp.iv.exp(-mp.iv.mpf("0.5") * A_J * A_J) / A_J
     m2_J = (mp.iv.mpf(2) * A_J / (pi_iv * sqrt_d0)) * (dh0 / (dh0 - mp.iv.mpf("0.25") * A_J * A_J))
     ub_reg1 = mp.iv.sqrt(one_iv - M_max * M_max * (one_iv - m2_J)) + mp.iv.sqrt(pt_J)
+    # #1137: S4 = sum c_i^4 <= 1 on the unit sphere.
+    require(c_gauss - ub_reg1 > mp.iv.mpf(1) / 1000, "large-M fourth-power deficit")
     require(ub_reg1 < c_gauss, f"Gate 3 Regime I (M >= 0.68) failed: {ub_reg1} vs {c_gauss}")
     print(f"  [PASS] Regime I (M in [0.68, 1.0], ALL even d >= 216): E|F| <= {float(ub_reg1.b):.6f} < {float(c_gauss.a):.6f}")
 
@@ -1601,6 +1618,10 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     tail_r2_c4 = (mp.iv.mpf(2) / (pi_iv * r4_d0 * c_U * (M_min ** 3))) * (
         mp.iv.exp(-kap_univ / (M_min * M_min)) + mp.iv.exp(-mp.iv.mpf("0.5") * c_U * c_U * sqrt_d0 / (M_min * M_min))
     )
+    # Sum all coordinate gains against S4. The tail costs at most its
+    # displayed coefficient times M^4 <= S4. See WARING.md (#1137).
+    require(gain_r2_c4 - tail_r2_c4 > mp.iv.mpf(1) / 1000,
+            "small-M fourth-power deficit")
     require(gain_r2_c4 > mp.iv.mpf(1000) * tail_r2_c4, f"Gate 3 Regime II failed: {gain_r2_c4} vs {tail_r2_c4}")
     print(f"  [PASS] Regime II (0 < M <= 0.015, ALL even d >= 216): Gain/M^4 >= {float(gain_r2_c4.a):.4e} >> Tail/M^4 <= {float(tail_r2_c4.b):.4e}")
 

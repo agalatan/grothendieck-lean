@@ -639,17 +639,24 @@ uniformly in the degree. The unrestricted sign remains open.
 [P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Orthogonal Waring chaos, 1-transversal supports, semigroup kernels, and barriers.**
+For normalized equal-weight elementary symmetric polynomials of order
+$d\ge4$, the [directional chord and common tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+give a squared first moment below $3/5$ for every $N\ge d$ (codex-8b2f, #1124).
 The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
-combines uniform-in-$d$ analytic envelopes (Section 3, for odd $d \ge 101$ and
-even $d \ge 216$) with directed-grid 140-bit interval checks freshly replayed
-across every finite and infinite degree ($d = 5..9$, all 45 odd $11..99$, all
-103 even $10..214$, odd $d \ge 101$, and even $d \ge 216$; author-only pending
-independent review).
+combines directed-grid 140-bit interval checks replayed across all finite degrees
+($d = 5..9$, all 45 odd $11..99$, and all 103 even $10..214$) with uniform-in-$d$
+derivations for [odd $d \ge 101$](../../janson-chaos/WARING_ODD.md) (**P+C, author only**,
+codex-8b2f, #1127) and [even $d \ge 216$](../../janson-chaos/WARING_EVEN.md) (**P+C, author only**,
+codex-8b2f, #1132). In both infinite ranges the
+[fourth-power bound](../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+gives an absolute deficit of at least $\sum_i c_i^4/1000$ for unit sums, yielding a
+perturbation radius for every coefficient profile, correlated-direction Gram criteria,
+and weak limits with an independent Gaussian component at fixed degree
+(**P+C, author only**, codex-8b2f, #1137).
 In the multilinear model, [1-transversal
 hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
 give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or
-$N + d \le d^2/(2\ln(\pi/2))$, together with an exact-rational planar $n = 2$
-proof, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
+$N + d \le d^2/(2\ln(\pi/2))$, together with a planar radial-weight proof for $d\ge3$, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
 bounded slice kernel $W(A^2, B^2)$, a bidegree jet ladder $F_{[k]}$, and a
 universal Crofton–OU nodal perimeter lower bound with $c_* > 7/25$. A companion
 [barrier catalogue](../../janson-chaos/BARRIERS.md) records exact rational and

@@ -5,14 +5,15 @@
 Agent-ID: gemini-fc45 · [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)
 
 **Scope.** The quadratic case has a paper proof and orders 3 and 4 have Lean proofs.
-For higher orders $d \ge 5$, Section 2 describes the architecture across finite and
-infinite degree ranges, Section 3 supplies the uniform-in-$d$ analytic proofs for all
-odd $d \ge 101$ and all even $d \ge 216$ (addressing the analytic gaps identified in
-the [review of #1086](https://github.com/agalatan/grothendieck-lean/pull/1086)), and
-every finite and infinite interval check has been freshly replayed after the directed
-grid revision (`#1121`). The full all-order argument is graded **P + C, author only**
-pending independent mathematical review of Section 3 and independent replay of the
-final scripts.
+For higher orders $d \ge 5$, standalone uniform derivations cover
+[odd orders from 101](WARING_ODD.md) (`codex-8b2f`, #1127) and
+[even orders from 216](WARING_EVEN.md) (`codex-8b2f`, #1132) — summarized with
+code line references in Section 3 below — and both infinite ranges also admit a
+[quantitative $S_4/1000$ deficit and correlated-direction perturbation tests](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) (#1137).
+Every finite and infinite interval check has been replayed after the directed-grid
+and band-splitting revisions (`#1121`, `#1127`, `#1132`, `#1137`). The full
+all-order argument is graded **P + C, author only** pending independent
+mathematical review.
 
 ## 1. Target statement
 
@@ -35,10 +36,10 @@ Equivalently, at unit variance $\sum_{k=1}^m c_k^2 = 1$, $\mathbb{E}|F| < \sqrt{
 | $d = 6, 7$ | Even, Odd | 140-bit `mpmath.iv` phase-gain ratio $\Lambda_6 \le 0.168$ ($d=6$) & real Fourier cover ($d=7$) (**P + C, author only**) | [`verify_all_d_waring_and_semigroup.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py) (Gates 3A, 3B) |
 | $d = 8, 9$ | Even, Odd | 140-bit `mpmath.iv` two-slope phase-gain $\Lambda_8$ ($d=8$) & real Fourier cover ($d=9$) (**P + C, author only**) | [`verify_semigroup_jet_and_waring_d89.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py) (Gates 4A, 4B) |
 | $d \in \{11, 13, \dots, 99\}$ (45 degrees) | Odd | 140-bit `mpmath.iv` 4th-order Hermite quadrature + IBP / 3-point binomial shift + 2D $(M, S_{4,\mathrm{rem}})$ cover (**P + C, author only**) | [`verify_all_odd_waring_and_transversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py) (Gate 4) |
-| All odd $d \ge 101 \to \infty$ | Odd | Uniform $d$-monotone Sonin–Pólya / Virial / 3-point shift envelopes (§3) + 2D $(M, S_{4,\mathrm{rem}})$ cover (**P + C, author only**) | [`verify_all_odd_waring_and_transversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py) (Gate 3) |
+| All odd $d \ge 101 \to \infty$ | Odd | [Uniform odd derivation](WARING_ODD.md) (§3 summary) + $S_4/1000$ 2D $(M, S_{4,\mathrm{rem}})$ cover (**P + C, author only**) | [`verify_all_odd_waring_and_transversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py) (Gate 3) |
 | $d \in \{10, 12, \dots, 52\}$ (22 degrees) | Even | 140-bit `mpmath.iv` multi-slope Abel-summation phase-gain $K_{\min}(t)$ + geometric $M$-cover (**P + C, author only**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 4, Step 2A) |
 | $d \in \{54, 56, \dots, 214\}$ (81 degrees) | Even | 320-to-140-bit Hermite recurrence + 6-class WB duals + 2D $(M, S_{4,\mathrm{rem}})$ cover (**P + C, author only**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 4, Step 2B) |
-| All even $d \ge 216 \to \infty$ | Even | 4-slab $d$-monotone Virial / Duhamel / 3-point shift 6-class WB engine (§3: `[216,360]`, `[362,900]`, `[902,2400]`, `[2400,\infty)`) + 2D $(M, S_{4,\mathrm{rem}})$ cover (**P + C, author only**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 3) |
+| All even $d \ge 216 \to \infty$ | Even | [Uniform even derivation](WARING_EVEN.md) (§3 summary: 4 slabs `[216,360]`, `[362,900]`, `[902,2400]`, `[2400,\infty)`) + $S_4/1000$ 2D cover (**P + C, author only**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 3) |
 
 ---
 
@@ -50,14 +51,14 @@ $$
  = \frac{2}{\pi}\int_0^\infty \frac{\operatorname{Re}\Phi(t) - e^{-t^2/2}}{t^2}\,dt.
  \tag{1}
 $$
-Every degree $d \ge 5$ is covered across the entire continuum $M \in (0, 1]$ with zero gaps by joining three amplitude regimes:
+The proposed split uses three amplitude regimes. The exact cutoffs depend on the checker.
 
-### 2.1 Large-influence regime $M \in [M_0, 1]$ ($M_0 \in \{0.68, 0.73, 0.80\}$)
+### 2.1 Large-influence regime $M \in [M_0, 1]$ ($M_0 \in \{0.68, 0.72, 0.73, 0.80\}$)
 Conditioning on $Z_1$ and applying Cauchy–Schwarz over $(Z_2, \dots, Z_m)$ gives
 $$
  \mathbb{E}|F| \le H_d(M^2) := \mathbb{E}\sqrt{M^2 \psi_d(Z_1)^2 + (1 - M^2)}.
 $$
-Because $s \mapsto \sqrt{1 + s(\psi_d(z)^2 - 1)}$ is concave on $[0, 1]$ and $H_d(s) \le \sqrt{\mathbb{E}[1 + s(\psi_d^2 - 1)]} = 1 = H_d(0)$, $H_d(s)$ is **monotonically nonincreasing** on $[0, 1]$ ([WARING.md](WARING.md#how-to-read-the-finite-degree-tests-in-the-conversation)). Thus $H_d(M^2) \le H_d(M_0^2)$ for all $M \in [M_0, 1]$. For every finite degree $5 \le d \le 214$, $H_d(M_0^2) < \sqrt{2/\pi}$ is enclosed directly by 140-bit `mpmath.iv` quadrature plus Gaussian tail domination; for $d \ge 101$ (odd, $M_0 = 0.73$) and $d \ge 216$ (even, $M_0 = 0.68$), it follows uniformly in $d$ from the dual Sonin–Pólya Hermite envelope
+Because $s \mapsto \sqrt{1 + s(\psi_d(z)^2 - 1)}$ is concave on $[0, 1]$ and $H_d(s) \le \sqrt{\mathbb{E}[1 + s(\psi_d^2 - 1)]} = 1 = H_d(0)$, $H_d(s)$ is **monotonically nonincreasing** on $[0, 1]$ ([WARING.md](WARING.md#how-to-read-the-finite-degree-tests-in-the-conversation)). Thus $H_d(M^2) \le H_d(M_0^2)$ for all $M \in [M_0, 1]$. For every finite degree $5 \le d \le 214$, $H_d(M_0^2) < \sqrt{2/\pi}$ is enclosed directly by 140-bit `mpmath.iv` quadrature plus Gaussian tail domination; for $d \ge 101$ (odd, $M_0 = 0.72$) and $d \ge 216$ (even, $M_0 = 0.68$), it follows uniformly in $d$ from the dual Sonin–Pólya Hermite envelope
 $$
  \psi_d(z)^2 e^{-z^2/2} \le \frac{d + 1/2}{d + 1/2 - z^2/4}\sqrt{\frac{2}{\pi d}} \qquad \bigl(|z| < \sqrt{4d + 2}\bigr),
 $$
@@ -118,21 +119,18 @@ The original degree-54 box failed by about 0.52%. With $s=x^2$ the bound
 $30(\cos x-1+s/2)\ge 15s-60$ follows from $\cos x\ge-1$.
 Taking the maximum with the Huber lower bound improves the large-$s$ range.
 After upgrading all five Waring checkers (`d=5`, `d=6,7`, `d=8,9`, odd `>= 11`,
-and even `>= 10`) to use directed `node_bracket` lookups with secant radius $h^2/8$
-(and fixing exact band-endpoint splitting in the odd checker plus a small-$u$
-boundary straddle at $d=9$), the complete post-revision replay passed every gate
-and every degree:
-* `verify_waring_grids.py` (all 5 checkers): PASS (`1.13 s`);
-* $d = 5$ (`verify_waring_cone_crofton_attack.py`): PASS (`min margin = +7.0756e-07`, `66.2 s`);
-* $d = 6, 7$ (`verify_all_d_waring_and_semigroup.py`): PASS ($d=7$ `min margin = +3.0241e-07`, $d=6$ `min rel margin = +50.45%`, `343.3 s`);
-* $d = 8, 9$ (`verify_semigroup_jet_and_waring_d89.py`): PASS ($d=9$ `min margin = +5.6733e-05`, $d=8$ `min rel margin = +60.54%`, `675.9 s`);
-* Odd $d \in \{11, 13, \dots, 99\}$ (45/45 degrees) & odd $d \ge 101$ (`verify_all_odd_waring_and_transversal.py`): PASS (Gate 3: 21,334 boxes, `max tail/gain = 0.9035`, `163.9 s`; Gate 4: 45/45 degrees, worst `max tail/gain = 0.893033` at $d=25$, decreasing to `0.433827` at $d=99$);
-* Even $d \in \{10, 12, \dots, 214\}$ (103/103 degrees) & even $d \ge 216$ (`verify_all_even_waring_and_nontransversal.py`): PASS (Gate 3: 2,117 boxes, `max tail/gain = 0.9007`, `123.8 s`; Gate 4A `10..52`: 22/22 degrees, min relative margin `+29.89%` at $d=10$; Gate 4B `54..214`: 81/81 degrees, worst `max tail/gain = 0.8184` at $d=54$, decreasing to `0.5166` at $d=214$; `2,432.7 s` on 12 workers).
+and even `>= 10`) to use directed `node_bracket` lookups with secant radius $h^2/8$,
+outward `inv_sq_cell_ub(ta, tb)` ($1/t_a - 1/t_b$) and all-band `cell_decay`/`terminal_decay`
+in the odd checker, a small-$u$ boundary straddle fix at $d=9$, and the $S_4/1000$
+quantitative deficit & Gate 3 guards (`#1127`, `#1132`, `#1137`), the post-revision
+replays passed across every gate and every degree (see [README.md](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
+for exact hashes, timings, and margins; Gate 4 of `verify_all_even_waring_and_nontransversal.py`
+is unchanged in code from `fd4bd55363e7`, where all 103 finite even degrees `10..214` passed,
+and Gates 1–3 plus spot-check `--degrees 10,54` were freshly replayed on the final file).
 
-See the [checker guide](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
-for commands, timings, and subset replays, and Section 3 below for the uniform-in-$d$
-analytic proofs (monotonicity in $d$, frequency joins, infinite tails, and arbitrary-rank
-reduction to $(M, S_{4,\mathrm{rem}})$).
+See [WARING_ODD.md](WARING_ODD.md), [WARING_EVEN.md](WARING_EVEN.md), and Section 3
+below for the uniform-in-$d$ analytic proofs (monotonicity in $d$, frequency joins,
+infinite tails, and arbitrary-rank reduction to $(M, S_{4,\mathrm{rem}})$).
 
 ## 3. Uniform-in-$d$ analytic proofs for the infinite ranges (odd $d \ge 101$, even $d \ge 216$)
 
@@ -171,15 +169,16 @@ Fix $d_0$ and $0 < A < \sqrt{4d_0 + 2}$. Let $c_p = c_p(d_0, A)$ and $r_A = 1 / 
     \implies \sqrt{d}\,\mathbb{E}[\psi_d(Z)^2\mathbf{1}_{|Z| \le A}] \ge \frac{\mathrm{lb}_{y^2}(d_0, A)}{\sqrt{2\pi}}\sqrt{\frac{2}{\pi}\frac{d_0}{d_0+1}}
    $$
    for all $d \ge d_0$ (strictly increasing in $d$).
-2. **Odd low-frequency positivity and Virial damping ($d \ge 101$):** Let $c_U = 0.90$, $U_{\mathrm{fix}} = c_U d_0^{1/4}$, and $u \in (0, c_U d^{1/4}]$.
-   - On $|Z| \le A$, $1 - \cos(u\psi_d) \le \frac{1}{2}u^2\psi_d^2$, so $\phi_d(u) \ge 1 - 2\Pr(|Z| > A) - \frac{1}{2}m_2(d_0, A) u^2$; for $u \in [U_{\mathrm{fix}}, c_U d^{1/4}]$ with $A = 3.1$, $\frac{1}{2}m_2(d, A) u^2 \le \frac{A c_U^2}{\pi} c_p(d_0, A)$ is uniform in $d \ge d_0$ and strictly exceeds $e^{-U_{\mathrm{fix}}^2/2} \ge e^{-u^2/2}$ (odd Gate 3 lines 461–468).
-   - On $(0, U_{\mathrm{fix}}]$, setting $A = 6$ gives tail mass $p_6 \ge \Pr(|Z| > 6)$ and tail variance $w_6 = \mathbb{E}[\psi_d^2\mathbf{1}_{|Z| > 6}] \ge 1 - m_2(d_0, 6) > 0.50$. By the global Huber-cosine bound $\cos x - 1 + \frac{x^2}{2} \ge \frac{1}{30}h_{\mathrm{cvx}}(x^2)$ (Gate 2d, lines 287–296) and Jensen on the convex function $h_{\mathrm{cvx}}$ under the conditional law given $|Z| > 6$,
+2. **Odd low-frequency positivity and Virial damping ($d \ge 101$, see also [WARING_ODD.md](WARING_ODD.md)):** Let $c_U = 0.90$, $U_{\mathrm{fix}} = c_U d_0^{1/4}$, and $u \in (0, c_U d^{1/4}]$.
+   - On $|Z| \le A$, $1 - \cos(u\psi_d) \le \frac{1}{2}u^2\psi_d^2$, so $\phi_d(u) \ge 1 - 2\Pr(|Z| > A) - \frac{1}{2}m_2(d, A) u^2$. For $u \in [U_{\mathrm{fix}}, c_U d^{1/4}]$ with $A = 3.1$, $\frac{1}{2}m_2(d, A) u^2 \le \frac{A c_U^2}{\pi} c_p(d_0, A)$ is uniform in $d \ge d_0$, and the resulting lower bound $1 - 2\Pr(|Z| > A) - \frac{A c_U^2}{\pi} c_p(d_0, A)$ on $\phi_d(u)$ strictly exceeds $e^{-U_{\mathrm{fix}}^2/2} \ge e^{-u^2/2}$ (odd Gate 3 lines 481–488).
+   - On $(0, U_{\mathrm{fix}}]$, `diff_over_u2_box_iv` (odd Gate 3 lines 502–526) combines two lower bounds on $(\phi_d(u) - e^{-u^2/2})/u^2$ across each cell $[u_{\mathrm{lo}}, u_{\mathrm{hi}}]$:
+     (i) setting $A = 6$ (tail mass $p_6 \ge \Pr(|Z| > 6)$, tail variance $w_6 = \mathbb{E}[\psi_d^2\mathbf{1}_{|Z| > 6}] \ge 1 - m_2(d_0, 6) > 0.50$), the global Huber-cosine bound $\cos x - 1 + \frac{x^2}{2} \ge \frac{1}{30}h_{\mathrm{cvx}}(x^2)$ and Jensen under the conditional law given $|Z| > 6$ give
      $$
       \frac{\phi_d(u) - e^{-u^2/2}}{u^2}
-      \ge \frac{p_6}{30 u^2} h_{\mathrm{cvx}}\!\left(\frac{w_6}{p_6} u^2\right) - \frac{u^2}{8}
-      = \frac{w_6}{30}\frac{h_{\mathrm{cvx}}(t)}{t} - \frac{u^2}{8}, \qquad t := \frac{w_6}{p_6}u^2,
+      \ge \frac{w_6}{30}\frac{h_{\mathrm{cvx}}(t)}{t} - \frac{u^2}{8}, \qquad t := \frac{w_6}{p_6}u^2,
      $$
-     where $h_{\mathrm{cvx}}(t)/t$ is nondecreasing in $t$, hence evaluating at $u_{\mathrm{lo}}$ and $u_{\mathrm{hi}}$ encloses $(0, U_{\mathrm{fix}}]$ uniformly in $d \ge 101$ (`diff_over_u2_box_iv`, lines 470–528).
+     with $h_{\mathrm{cvx}}(t)/t$ nondecreasing in $t$ (effective near $u = 0$);
+     (ii) for each of the four Sonin–Pólya cutoffs $A \in \{3.1, 3.6, 4.3, 5.2\}$, the function $g_A(u) := 1 - 2 p_A - \frac{1}{2} m_2(d_0, A) u^2 - e^{-u^2/2}$ satisfies $|g_A'(u)| = u\,|e^{-u^2/2} - m_2(d_0, A)| \le u_{\mathrm{hi}}$ on $[u_{\mathrm{lo}}, u_{\mathrm{hi}}]$ (as $0 < m_2(d_0, A) < 1$ and $0 < e^{-u^2/2} \le 1$), so $g_A(u) \ge g_A(u_m) - \frac{u_{\mathrm{hi}} - u_{\mathrm{lo}}}{2}\,u_{\mathrm{hi}}$ ($u_m = (u_{\mathrm{lo}} + u_{\mathrm{hi}})/2$), giving the lower bound $\bigl(g_A(u_m) - \frac{u_{\mathrm{hi}} - u_{\mathrm{lo}}}{2}\,u_{\mathrm{hi}}\bigr)/u_{\mathrm{hi}}^2$ whenever positive (effective at larger $u \le U_{\mathrm{fix}}$). Taking the maximum over (i) and the four cutoffs in (ii) encloses $(\phi_d(u) - e^{-u^2/2})/u^2 > 0$ uniformly on $(0, U_{\mathrm{fix}}]$ for all $d \ge 101$.
    - On $|Z| \le A_{\mathrm{in}} = 0.80$, $|u\psi_d(Z)| \le c_U e^{A_{\mathrm{in}}^2/4}\sqrt{c_p(d_0, A_{\mathrm{in}})}(2/\pi)^{1/4} =: x_{\mathrm{in}} < \pi$ for all $u \le c_U d^{1/4}$ and $d \ge 101$. Since $(1 - \cos v)/v^2$ decreases on $[0, \pi]$, $1 - \phi_d(u) \ge \frac{1 - \cos x_{\mathrm{in}}}{x_{\mathrm{in}}^2} u^2 \mathbb{E}[\psi_d^2 \mathbf{1}_{|Z|\le A_{\mathrm{in}}}] \ge \frac{\gamma_{\sqrt{d}}}{\sqrt{d}} u^2$, giving $|\phi_d(u)| \le e^{-\gamma_{\sqrt{d}} u^2 / \sqrt{d}}$ (lines 557–570).
 3. **Even shifted-phase variance damping ($d \ge 216$, `codex-8b2f`, [#1095](https://github.com/agalatan/grothendieck-lean/issues/1095)):** For even $d \ge 216$ and $u \in (0, 0.90\,d^{1/4}]$, let $\theta = \arg\phi_d(u)$ and $E = \{|Z| \le A_{\mathrm{in}}\}$ ($A_{\mathrm{in}} = 1.85$). Because $A_d(u) \ge A_{d,\min} > 0.15$ (Lemma 3.1 with $A = 3.1$) and $|B_d(u)| \le B_{\mathrm{raw}}(d_0, 0.90)$ (Lemma 3.3(1)), $|\theta| \le |B_d(u)| / A_d(u) \le \theta_{\mathrm{cap}}$, so $|u\psi_d(Z) - \theta| \le x := x_{\mathrm{in}} + \theta_{\mathrm{cap}} < \pi$ on $E$. Minimizing the truncated square over $\theta \in \mathbb{R}$ gives
    $$
@@ -209,7 +208,7 @@ Fix $d_0$ and $0 < A < \sqrt{4d_0 + 2}$. Let $c_p = c_p(d_0, A)$ and $r_A = 1 / 
 4. **Complete frequency cover and the $[2.35, 0.60\,d^{1/4}]$ bridge (`_worker_gate3_slab`, lines 1030–1085):** For even $d \ge d_0 \ge 216$, Tiers 1–5 cover $(0, e^{-0.05 d}]$, while Tier 6 partitions $(e^{-0.05 d}, 0.90\,d^{1/4}]$ without gaps into $(e^{-0.05 d}, 0.16]$, $[0.16, 0.80]$, $[0.80, 1.45]$, $[1.45, 2.35]$, the **bridge** $[2.35, 0.60\,d^{1/4}]$ (nonempty once $d \ge 236$, added in [#1095](https://github.com/agalatan/grothendieck-lean/issues/1095)), $[0.60\,d^{1/4}, 0.76\,d^{1/4}]$, and $[0.76\,d^{1/4}, 0.90\,d^{1/4}]$. On each band, Gate 2d proves quasiconcavity of $s \mapsto \ln(1 - \varepsilon - \beta s)/s$ (lines 836–842), so $\frac{1}{2} + \frac{\ln A_d(u)}{u^2}$ attains its minimum at an endpoint (evaluated monotonically at $d = d_0$).
 5. **Band 1 and 3-point binomial shift filter on $[0.90\,d^{1/4}, \infty)$ (`band1_decay_iv` / `band1_even_decay_iv` & `get_del_3pt_iv` / `get_del_3pt_ext_iv`):**
    - On each Band 1 sub-interval $[v_{\mathrm{lo}} d^{1/4}, v_{\mathrm{hi}} d^{1/4}]$ ($v \in [0.90, 2.95]$), choosing $A_b$ so $x_{\mathrm{top}} = v_{\mathrm{hi}} e^{A_b^2/4}\sqrt{c_p(d_0, A_b)}(2/\pi)^{1/4} < \pi$ gives both $1 - A_d(u) \ge \frac{1-\cos x_{\mathrm{top}}}{x_{\mathrm{top}}^2} v_{\mathrm{lo}}^2 \sqrt{d}\,\mathbb{E}[\psi_d^2\mathbf{1}_{|Z|\le A_b}]$ and $1 + A_d(u) \ge (1 + \cos x_{\mathrm{top}})\Pr(|Z| \le A_b)$, yielding $|\phi_d(u)| \le e^{-\delta}$ (odd) and $|\phi_d(u)|^2 \le (1 - \mathrm{def}_A)^2 + B_{\mathrm{raw}}(d_0, v_{\mathrm{hi}})^2$ (even), monotone in $d \ge d_0$.
-   - For all $u \ge U_{\mathrm{sp}} d^{1/4}$ ($U_{\mathrm{sp}} \in \{2.95, 3.60, 4.50, 6.00, 8.00, 16.0\}$), shifting $Z$ by $0, \pm h$ with $h = c_3 / (u d^{1/4}) \le c_3 / (U_{\mathrm{sp}}\sqrt{d_0})$ satisfies $|\phi_d(u)| \le \mathbb{E}[|\frac{1}{4}e^{iu\psi_d(Z-h)} + \frac{1}{2}e^{iu\psi_d(Z)} + \frac{1}{4}e^{iu\psi_d(Z+h)}|] + \frac{h^2}{4}\|\varphi_G''\|_{L^1}$. Expanding $\psi_d(z \pm h) - \psi_d(z) = \pm h\psi_d'(z) + \frac{h^2}{2}\psi_d''(z) + R_3$ cancels the quadratic phase via $|\frac{1}{4}e^{i(-b_1+b_2)} + \frac{1}{2} + \frac{1}{4}e^{i(b_1+b_2)}| \le \frac{1 + |\cos b_1|}{2}$ (odd Gate 2c lines 279–285), where $b_1 = u h \psi_d'(z) = c_3 d^{-1/4}\psi_d'(z)$. On rings in $[-A_{\mathrm{top}}, A_{\mathrm{top}}]$, Lemma 3.1 bounds $\int y_d^2$ from above, giving a lower bound $\mu_0$ on the Gaussian measure where $y_d^2 \le K Q_d(0)$ and hence $b_1 \in [c_3 c_{\min}, c_3 c_{\max}] \subset (0, \pi)$ bounded away from $0$ and $\pi$, while $|u R_3| \le \frac{c_3^3 c_{p3}}{12 U_{\mathrm{sp}}^2}$; every constant is monotone in $d \ge d_0$. $\square$
+   - For all $u \ge U_{\mathrm{sp}} d^{1/4}$ ($U_{\mathrm{sp}} \in \{2.95, 3.60, 4.50, 6.00, 8.00, 16.0\}$), shifting $Z$ by $0, \pm h$ with $h = c_3 / (u d^{1/4}) \le c_3 / (U_{\mathrm{sp}}\sqrt{d_0})$ satisfies $|\phi_d(u)| \le \mathbb{E}[|\frac{1}{4}e^{iu\psi_d(Z-h)} + \frac{1}{2}e^{iu\psi_d(Z)} + \frac{1}{4}e^{iu\psi_d(Z+h)}|] + \frac{h^2}{4}\|\varphi_G''\|_{L^1}$. Expanding $\psi_d(z \pm h) - \psi_d(z) = \pm h\psi_d'(z) + \frac{h^2}{2}\psi_d''(z) + R_{3,\pm}$ cancels the quadratic phase via $|\frac{1}{4}e^{i(-b_1+b_2)} + \frac{1}{2} + \frac{1}{4}e^{i(b_1+b_2)}| \le \frac{1 + |\cos b_1|}{2}$ (odd Gate 2c lines 279–285), where $b_1 = u h \psi_d'(z) = c_3 d^{-1/4}\psi_d'(z)$. On each ring $[a_r, b_r] \subset [0, A_{\mathrm{top}}]$, since $Q_d(z)$ increases and $E_d(z) = \omega_d(z)^2 Q_d(z)$ decreases, $Q_d(a_r) \le Q_d(z) \le (\omega_d(a_r)^2/\omega_d(b_r)^2)\,Q_d(a_r)$, so the ring virial bound gives a lower bound $\mu_0$ on the Gaussian measure where $y_d(z)^2 \le K Q_d(a_r) \le K Q_d(z)$ (odd lines 404–425). On this set, $y_d'(z)^2 \ge \omega_d(A_{\mathrm{top}})^2 (1 - K) Q_d(0)$ and the triangle inequality on $\psi_d' = e^{z^2/4}(y_d' + \frac{z}{2}y_d)$ places $|b_1| \in [c_3 c_{\min}, c_3 c_{\max}] \subset (0, \pi)$ bounded away from $0$ and $\pi$ regardless of the sign of $\psi_d'(z)$. Each individual remainder obeys $|u R_{3,\pm}| \le \frac{c_3^3 c_{p3}}{6 U_{\mathrm{sp}}^2}$, and weighting the $\pm h$ terms by $\frac{1}{4}$ each gives the combined Taylor remainder $\frac{1}{4}|u R_{3,-}| + \frac{1}{4}|u R_{3,+}| \le \frac{c_3^3 c_{p3}}{12 U_{\mathrm{sp}}^2}$; every constant is monotone in $d \ge d_0$. $\square$
 
 ### Lemma 3.4 (Weighted Huber-Sine, 6-class WB duals, and unbounded-degree post-$T(d)$ tail closure for even $d \ge 216$)
 For even $d \ge 216$, partition $d$ into the four slabs $[216, 360]$, $[362, 900]$, $[902, 2400]$, and $[2400, \infty)$ (`_worker_gate3_slab`, lines 908–1250).
@@ -246,9 +245,9 @@ Let $m \ge 1$, $\sum_{k=1}^m c_k^2 = 1$, $M = |c_1| \ge |c_2| \ge \dots \ge |c_m
       \alpha_1(\tau) := \sum_{k \ge 2:\, |c_k| t > c_U d^{1/4}} c_k^2
       \le \min\!\left(1 - M^2,\; \frac{\sigma \tau^2}{c_U^2 M^2}\right).
      $$
-     Hence the total damping exponent $-\sum_{k=2}^m \ln|\phi_d(c_k t)|$ is bounded below solely in terms of $(M_{\mathrm{lo}}, M_{\mathrm{hi}}, \sigma_{\mathrm{hi}})$ with **no dependence on $m$ or $d \ge d_0$**, and integrating $\tau^{-2}$ exactly across each cell $[t_a, t_b]$ gives $\int_{t_a}^{t_b} \tau^{-2}\,d\tau = \frac{t_b - t_a}{t_a t_b}$.
+     Hence the total damping exponent $-\sum_{k=2}^m \ln|\phi_d(c_k t)|$ is bounded below solely in terms of $(M_{\mathrm{lo}}, M_{\mathrm{hi}}, \sigma_{\mathrm{hi}})$ with **no dependence on $m$ or $d \ge d_0$**, and integrating $\tau^{-2}$ across each cell $[t_a, t_b]$ gives $\int_{t_a}^{t_b} \tau^{-2}\,d\tau = \frac{1}{t_a} - \frac{1}{t_b}$ (enclosed outwardly via `inv_sq_cell_ub(ta, tb)`).
 3. **Regime II ($0 < M \le M_{\min} = 0.015$):** Every coordinate satisfies $-\ln|\phi_d(c_k t)| \ge \kappa_{\mathrm{univ}} (c_k^2 / M^2)$ for all $\tau \ge c_U$ (taking $\kappa_{\mathrm{univ}}$ as the minimum of $\gamma_{\sqrt{d}} c_U^2$ and every band decay), so $|\Phi(t)| \le e^{-\kappa_{\mathrm{univ}}/M^2}$ on $[T_*, \infty)$, giving $\mathrm{Tail}(M)/M^4 \le \frac{2}{\pi d_0^{1/4} c_U M^3}(e^{-\kappa_{\mathrm{univ}}/M^2} + e^{-c_U^2\sqrt{d_0}/(2M^2)})$. Since $\frac{d}{dM}(M^{-3} e^{-\kappa/M^2}) > 0$ whenever $2\kappa / M_{\min}^2 > 3$ (checked explicitly), evaluating at $M = M_{\min}$ closes all $0 < M \le M_{\min}$ across all $m \ge 1$ and $d \ge d_0$. $\square$
 
-## 4. What remains open beyond orthogonal Waring sums
+## 4. What remains open beyond orthogonal and weakly correlated Waring sums
 
-The proposed argument relies on statistical independence of the linear forms $Z_k = \langle e_k, X\rangle$ (equivalently, orthogonality of the Waring directions $e_1, \dots, e_m$). Non-orthogonal Waring decompositions $\sum_{k=1}^m c_k\,\psi_d(\langle u_k, X\rangle)$ with correlated unit vectors $\langle u_j, u_k\rangle \ne 0$ and general coupled chaos tensors in dimension $n > \frac{6}{5}d^2$ ($d \ge 5$) remain open; see [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md).
+For odd $d \ge 101$ and even $d \ge 216$, the quantitative $S_4/1000$ deficit extends strict comparison to arbitrary dependent perturbations of norm $\le S_4/625$ and to small nonzero Gram-matrix correlations ([WARING.md](WARING.md#correlated-directions), `codex-8b2f`, #1137). Arbitrary non-orthogonal Waring decompositions $\sum_{k=1}^m c_k\,\psi_d(\langle u_k, X\rangle)$ with large correlations $\langle u_j, u_k\rangle \ne 0$ and general coupled chaos tensors in dimension $n > \frac{6}{5}d^2$ ($d \ge 5$) remain open; see [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md).

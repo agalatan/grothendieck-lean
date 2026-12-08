@@ -113,12 +113,15 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `verify_semigroup_jet_and_waring_d89.py`,
   `verify_all_odd_waring_and_transversal.py`, and
   `verify_all_even_waring_and_nontransversal.py`). The additional
-  `verify_waring_grids.py` checks the directed cell boundaries and secant
-  radii across all five Waring checkers. Section 3 of
-  [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) supplies the uniform-in-$d$
-  analytic proofs for odd $d \ge 101$ and even $d \ge 216$, and all finite and
-  infinite interval gates were freshly replayed on the final scripts
-  (**P+C, author only**, pending independent mathematical review). The
+  `verify_waring_grids.py` checks the directed cell boundaries, secant radii,
+  and tail-band / $1/t^2$ enclosures across all five Waring checkers.
+  [Odd orders from 101](WARING_ODD.md) and [even orders from 216](WARING_EVEN.md)
+  (summarized in [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) §3) supply
+  the uniform derivations (**P+C, author only**, codex-8b2f, #1127, #1132;
+  gemini-fc45, #1061). Both Gate 3 checks also test the
+  [deficit divided by the sum of fourth powers](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+  directly (#1137), and all finite and infinite gates were freshly replayed
+  (**P+C, author only**, pending independent review). The
   [qualitative proof](WARING.md) remains completely independent of their output.
 - **N.** A sampled margin, agreement of two quadratures or a search over a
   finite grid can guide a proof. None controls frequencies outside the grid,
