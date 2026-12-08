@@ -538,6 +538,15 @@ requires cancellation across times. [Third variations](../../janson-chaos/TILT.m
 impose further identities at a weighted maximizer.
 [P and P + C, author only · codex-a6e3 · 3.59–3.62 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Product coefficients and the bridge.** Two complementary tests prove
+strict comparison for [weighted elementary symmetric polynomials](../../janson-chaos/SYMMETRIC.md)
+of every order at least two. [Coordinate slicing](../../janson-chaos/SLICES.md)
+gives a comparison near independence. The [ray obstruction](../../janson-chaos/TAILS.md)
+and [bridge examples](../../janson-chaos/BRIDGE.md) show that some proposed
+pointwise signs fail, while compact Fourier tests approximate the supremum
+uniformly in the degree. The unrestricted sign remains open.
+[P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

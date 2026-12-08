@@ -22,12 +22,25 @@ The two copies of B are byte-identical. Count the claims once. See also the [inv
 | D | *Round 6, Structure-vs.-Randomness Dichotomy*, `364c046d8f9b5c50fb37a60590ce9f42e8ea3f9aa18d29fc3318814e5be65d24` | Lines 1–62 revisit asymmetric cuts and Walsh limits, 64–122 Wick products, 123–161 the moment estimate and second resolvent, 162–193 directional weights, stationarity and weighted limits. See [Rounds 6–9](ROUNDS.md), [Directions](DIRECTIONS.md) and [Projections](PROJECTIONS.md). |
 | E | *Round 8, All-d Eighth-Moment Bootstrap*, `cc63c13389e8d0f969ce747697d7ffb032d3b39fd6135c9670f4df1580379c90` | Lines 1–71 duplicate D, lines 123–193. Lines 72–93 give the nodal moment and sequential cloning identities, 94–101 the diagonal drift, 102–107 the proposed zero-bias test. See [Zero bias](ZERO_BIAS.md), [Drift](DRIFT.md) and [Cloning](CLONING.md). |
 | F | *Unifying Step 2 Theorem 2.3*, `8a772dc851bdddfb8ecf4b1d4b12a7c8875634da07b973c3b2ff37ad21d0bf7d` | Lines 1–47 revisit Round 10 and zero bias. Lines 48–81 propose the crossing criterion. Lines 82–98 give a pair decomposition and a proposed reduction. See [Crossing](CROSSING.md), [Gradient squares](GRAM.md) and the residual limitation in [Rounds 6–9](ROUNDS.md). |
+| G | *Round 11 and Granular Parts 1–3*, `d58a792d5634550319392e1d1a6d2e9c68b67489d6f4ce2956655931a41074ea` | Lines 1–68 revisit the [crossing kernel](CROSSING.md), [pair partition](GRAM.md) and [closure](PROJECTIONS.md). Lines 69–128 propose the [slice method](SLICES.md) and curvature dichotomy. |
+| H | *Granular Continuation, Part 5*, `5b962d14595346f4811ac191ae08506dbca5da60971321b28f9dbc18f9f55cd5` | Lines 1–53 give the [cubic calculation and ray ratio](TAILS.md). Lines 54–150 introduce the [tilted bridge](BRIDGE.md) and endpoint questions. |
+| I | *Granular Continuation, Part 6*, `041f78694a38a695ee73ad8e3cfb29cddbdf23642c5b87699cdd4e7ca5d24f45` | Lines 1–83 revisit the time convention and mode expansion. Lines 84–155 discuss [Fourier inversion](BRIDGE.md) and the tail. The Taylor and Plancherel steps require extra hypotheses. |
 
 The numbering of propositions in these conversations is local to each
 draft. Some suggested implications are withdrawn later in the same text.
 The topic notes give hypotheses, derivations and counterexamples independently
 of those numbers. The [block extensions](BLOCKS.md) and the uniform
 small-dyadic-mass proof in [Waring sums](WARING.md) are new paper arguments.
+
+The [Claude review](https://github.com/agalatan/grothendieck-lean/pull/1058#issuecomment-7507935699)
+distinguishes replayed calculations from external compactness and regularity
+inputs. The [Gemini review](https://github.com/agalatan/grothendieck-lean/pull/1058#issuecomment-7508150123)
+suggests the equal-weight symmetric case, a product tilt, two quadratic
+nodal examples and a Waring program. See [the weighted extension](SYMMETRIC.md),
+[the bipartite argument](NODAL.md#individual-nodal-signs-for-bipartite-quadratic-forms)
+and [what still needs a certificate](WARING.md#which-remaining-parameter-ranges-need-a-certificate).
+Part 4 is referenced by the supplied continuations. The checks here use
+only formulas stated in full or derived in this repository.
 
 ## Earlier material
 
@@ -109,14 +122,14 @@ For the invariance argument related to Proposition 11.4.2, the
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-nine scripts use the standard library. The drift and Round 11 checkers use `sympy==1.14.0` for
+eleven scripts use the standard library. The drift and Round 11 checkers use `sympy==1.14.0` for
 rational polynomials. The last four declare `python-flint==0.9.0` and
 use Arb ball arithmetic. A fresh environment
 may need network access to obtain the pinned dependency.
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped
+for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
@@ -144,6 +157,8 @@ uv run --script "$base/modes.py"
 | [Damping](DAMPED.md) and [shift](SHIFT.md) | [damped.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/damped.py) checks the linear multiplier estimate, moment bounds and finite rows in rational arithmetic. |
 | [Small orders](SMALL_RADIAL.md) | [small_radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/small_radial.py) checks all radial indices at the stated padded dimensions, including both tails. |
 | [Terminal integrals](ABSORPTION.md) | [absorption.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/absorption.py) bounds the order-seven boundary term on a compact interval. The proof gives the tail sign. |
+| [Product weights](SYMMETRIC.md) and [slices](SLICES.md) | [elementary.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the tilt, chord, harmonic table, discriminant and elementary thresholds. [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) also encloses the corrected [cubic drift](TAILS.md). |
+| [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
 | [Negative mode](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) | [modes.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/modes.py) encloses the finite part of the order-seven example. Use the analytic tail estimate too. |
 
 The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),

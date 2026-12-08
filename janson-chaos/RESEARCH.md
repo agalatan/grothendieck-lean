@@ -16,6 +16,13 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 [Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
 
+**New all-order family.** Let $a_1,\ldots,a_n$ be arbitrary real
+coordinate weights. The [elementary symmetric polynomial](SYMMETRIC.md)
+in $a_1X_1,\ldots,a_nX_n$ satisfies strict comparison for every
+$d\ge2$ when nonzero. Its squared ratio is below $12/19$ for $d\ge5$.
+This paper result allows signs attached to coordinates. General
+subset coefficients remain open.
+
 **Dimension ranges from the paper arguments.** For every $d\ge5$
 the strict comparison holds for $n\le6d^2/5$. For $d\ge13$ the range
 extends to $n\le3d^2/2$. See the [angular and radial certificate](SMALL_RADIAL.md)
@@ -33,6 +40,10 @@ These results are author-only paper arguments with arithmetic checks.
 | What if a hyperplane is a zero set? | [Directional tests and the one-dimensional maximum](DIRECTIONS.md) |
 | What survives Rounds 6–9? | [Coupled Wick products, the second resolvent and corrections](ROUNDS.md) |
 | How can one bound the whole signed sum in arbitrary order? | [Two variance estimates and a trace bound](SPECTRAL.md) |
+| How do weighted elementary symmetric polynomials behave? | [Two complementary estimates](SYMMETRIC.md) |
+| What do Gaussian coordinate slices prove? | [A covariance criterion and a reversed sign in every order](SLICES.md) |
+| Does the one-dimensional tail estimate extend? | [A squarefree obstruction along rays](TAILS.md) |
+| Can the bridge remove cancellation across times? | [Signed bridge modes and a compact Fourier test](BRIDGE.md) |
 | Which parts of Round 11 survive? | [Zero-bias crossings](CROSSING.md) and [the corrected gradient square](GRAM.md) |
 | Do derivative modes survive a maximizing limit? | [Joint convergence and uniform separation](LIMITS.md) |
 | What do correlated copies imply? | [Ratio inequalities and a lower bound for the nodal sum](MELLIN.md) |
@@ -133,12 +144,15 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.62.
+tracks the detailed results in rows 3.8 and 3.33–3.66.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
+| Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
+| Real harmonic chaos, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
+| Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |
 | Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
 | $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |

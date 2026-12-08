@@ -45,6 +45,15 @@ give a positive initial derivative and a coupled resolvent for this specific
 function. A negative auxiliary energy or a negative single mode leaves
 the integral undecided.
 
+[Coordinate slices](SLICES.md) give an explicit error in terms of
+$\operatorname{Cov}(A_i^2,B_i^2)$. Is the binomial loss in (2) necessary
+for the particular tilted tests? An individual signed summand can
+already fail. The [bridge](BRIDGE.md) also has no sign on a prescribed
+interior interval. Can one bound the infimum of the compact Fourier
+tests uniformly below by $-o(1)$ as the cutoff grows? By (9), this
+would give the weak comparison without decay estimates for individual
+characteristic functions.
+
 ## 2. Handle dependence after extracting tensor products
 
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
@@ -57,6 +66,12 @@ error smaller than the available deficit**. For a conditional centered
 Gaussian with random variance $R^2$, $\mathbb ER^2=1$, that deficit is
 $c(1-\mathbb ER)$. It can vanish in a limit. Convergence without a rate
 cannot settle the sign uniformly.
+
+For [product coefficients](SYMMETRIC.md), squared inclusion probabilities
+control both a tilt and a preferred direction. Which other coefficient
+arrays admit this alternative? Magnitudes alone do not ensure alignment
+of derivative vectors. The [lower square](TAILS.md) can have a negative
+leading term even on rays with unbounded output.
 
 ## 3. Decide the geometric test
 
@@ -99,7 +114,7 @@ to a logarithmic moment. It does not give the needed upper bound.
   near-maximizers. Can one convert these one-index restrictions to
   quantitative bounds on the asymmetric tensor cuts? The argument
   currently leaves correlations on large groups of indices open.
-- [Independent sums](WARING.md) proves existence of a dyadic threshold
+- [Independent sums](WARING.md) gives a dyadic threshold
   and a degree cutoff. Make both explicit, including the phase and the
   infinite frequency tail, before joining to finite-order certificates.
 - [Blocks](BLOCKS.md) proves uniform decay of the dyadic mass for arbitrary

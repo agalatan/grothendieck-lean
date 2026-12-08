@@ -52,6 +52,14 @@ def exact():
             "integrated power")
     require(limits(Q(653796995327, 10**12))[0] > 0 >
             limits(Q(653796995328, 10**12))[1], "drift bracket")
+    beta = Q(2, 3)
+    terms = [beta/4 * Q(comb(2*k, k), 4**k) * (2*k+1)
+             / ((k+2)*(k+1-beta/2)*(k-beta)) for k in range(1, 4)]
+    require(terms == [Q(3, 20), Q(45, 2048), Q(3, 352)], "cubic summands")
+    low, high = limits(beta)
+    require(Q(-8369924554, 10**12) < low <= high < Q(-8369924553, 10**12),
+            "cubic drift")
+    print("PASS: -0.008369924554 < D(2/3) < -0.008369924553")
     print("PASS: the unique exact drift zero lies in (0.653796995327, 0.653796995328)")
 
 

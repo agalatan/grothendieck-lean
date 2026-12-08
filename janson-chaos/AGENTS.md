@@ -41,6 +41,9 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Approximate eigenfunctions or subspace degree losses | [Gaussian mixture](MIXTURE.md) and [Shifted weight](SHIFT.md) |
 | Pointwise or time-integrated signs for the gradient square | [Terminal integrals](ABSORPTION.md) |
 | Higher variations and tilted conditional densities | [Mixed variations](TILT.md) |
+| Product coefficients or sharper harmonic ranges | [Weighted symmetric polynomials](SYMMETRIC.md) |
+| Coordinate slices, heat derivatives or diagonal resonance | [Slices](SLICES.md) and [ray tests](TAILS.md) |
+| Tilted Brownian motion, endpoint signs or Fourier truncation | [Bridge and compact frequency test](BRIDGE.md) |
 | A remaining obstruction or promising next lemma | [Open problems](OPEN_PROBLEMS.md) |
 | A source, experiment, checker or corrected attribution | [Sources and replay](SOURCES.md) |
 

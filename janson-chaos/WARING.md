@@ -314,3 +314,34 @@ hypothesis on $p$ in the proposition.
   infinite tail, and supply explicit constants bridging to the large-degree
   theorem. A proposed Bessel limit or a sampled first crossing cannot
   provide those uniform estimates by itself.
+
+## Which remaining parameter ranges need a certificate?
+
+The [review proposal](https://github.com/agalatan/grothendieck-lean/pull/1058#issuecomment-7508150123)
+correctly calls for using the upper modulus bound on cells with a
+negative cosine lower bound. It also suggests enclosing the fourth
+power sum of the remaining coefficients on its entire possible range.
+There is an exact way to remove the endpoint $M\downarrow0$ for each
+fixed $d\ge5$. Let $s_d=\mathbb E\psi_d(G)^4-3$ and
+$F=\sum c_i\psi_d(G_i)$ for independent normals and $\sum c_i^2=1$.
+Independence gives
+$$
+ 0<\mathbb EF^4-3=s_d\sum c_i^4\le 9^d M^2,\qquad M=\max_i|c_i|,
+$$
+by hypercontractivity. Thus $M\le6/66^d$ suffices by the
+[matching theorem](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), since $66^2=9\cdot484$.
+This elementary cutoff can be quite small. It avoids requiring a
+Taylor expansion of a complex logarithm on growing frequency intervals.
+
+With $g=e^{-u^2/2}$ the log gain needed for a lower modulus bound
+is $\log|\phi_d(u)|+u^2/2$. The proposed lower bound on
+$-\log|\phi_d|$ goes the opposite way. In fact the gain is
+$(\mathbb E\psi_d^4-3)u^4/24+O_d(u^6)>0$ near zero, since the
+squared imaginary part starts at order six. A remainder of order
+six for the complex characteristic function after its fourth term
+also needs the odd terms in even chaos. The [compact Fourier test](BRIDGE.md)
+gives an alternative rigorous treatment of the tail. The reported
+140-bit covers and explicit large-order thresholds in the review
+still need replayable certificates for the continuous ranges, including
+the intermediate frequencies and the even-degree phases. We do not
+count the all-degree Waring claim as proved.

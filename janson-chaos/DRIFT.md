@@ -62,6 +62,11 @@ $$
  \Delta(\beta)>0\quad\Longleftrightarrow\quad\beta<\beta_0 .
 $$
 
+For the [cubic calculation](TAILS.md) the second subtracted term is
+$45/2048$, yielding $-0.008369924554<D(2/3)<-0.008369924553$.
+[The slice audit](SLICES.md) separates the first resonance, evaluates the
+limiting remainder and determines the full sign pattern of the curvature.
+
 ## A one-sided replacement with uniform drift
 
 **Theorem.** For every $0<\beta<2$ there exists $A>0$ such that

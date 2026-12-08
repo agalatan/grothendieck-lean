@@ -65,6 +65,11 @@ two slots in this direction. In symmetric tensor notation the tensor
 has the form $\operatorname{Sym}(v\otimes v\otimes U)$ for this unit
 direction $v$, as seen by writing its entries in a basis starting at $v$.
 
+The [weighted elementary symmetric case](SYMMETRIC.md) uses the
+whole chord from $B_0$ to $B_d$ together with a coordinate-dependent
+Gaussian tilt. It gives a uniform squared bound below $12/19$ for
+$d\ge5$, for arbitrary real coordinate weights.
+
 ## Odd orders in one direction
 
 Suppose all even $p_j$ vanish. Use $w(x)=|x|$ in (1) and write

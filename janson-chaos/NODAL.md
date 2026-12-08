@@ -255,6 +255,40 @@ $2\mathbb E[H^2\varphi_1(aF/b)]/b$ and the normalization contributes
 $\mathbb E|X|(1-a^2(\mathbb E FH)^2)$ by stationarity. Existence of an
 interior maximizer of this form is a separate question.
 
+## Individual nodal signs for bipartite quadratic forms
+
+The [review examples](https://github.com/agalatan/grothendieck-lean/pull/1058#issuecomment-7508150123)
+of a four-vertex path and a star plus an edge have a common proof.
+Let $F=X^\top M Y$ for independent standard Gaussian vectors and a
+real matrix of squared Hilbert–Schmidt norm one. Write $A_i=(MY)_i$,
+$p_i=\mathbb E A_i^2$ and $R=\|MY\|$. At every $\alpha>0$ an active
+coordinate of $X$ satisfies
+$$
+ \mathbb E[(p_i-A_i^2)e^{-\alpha F^2/2}]
+ =\mathbb E[(p_i-A_i^2)(1+\alpha R^2)^{-1/2}]>0.
+$$
+Indeed, the first step conditions on $Y$. In the second, use
+$(1+x)^{-1/2}=\pi^{-1/2}\int_0^\infty t^{-1/2}e^{-t-tx}\,dt$.
+The probability tilt by $e^{-t\alpha R^2}$ gives $Y$ covariance
+$(I+2t\alpha M^\top M)^{-1}$. On the row space every eigenvalue
+is strictly below one, so the tilted second moment of any nonzero
+row applied to $Y$ is strictly less than $p_i$. Interchange is justified
+by the same integral with $p_i+A_i^2$. Transposition covers $Y$.
+
+For rank at least two, the corresponding nodal contribution is
+$\mathbb E[(p_i-A_i^2)/R]/\sqrt{2\pi}>0$, by conditional density at
+zero and the same proof with $R^{-1}$ in place of the shifted power.
+Indeed $1/R$ is integrable by projection onto two nonzero singular
+directions and $A_i^2/R\le R$. Equivalently, writing $F=X_iA_i+B_i$,
+conditioning first on the other coordinates gives
+$\mathbb E[(p_i-A_i^2)e^{-B_i^2/(2A_i^2)}/|A_i|]/\sqrt{2\pi}$.
+For fixed $Y$, $B_i$ is centered normal of variance $R^2-A_i^2$,
+so the equivalence also holds absolutely. Summing the row and column
+terms gives $2p_F(0)-\mathbb E|F|$ by conditioning on each block.
+For rank one $\mathbb E[1/R]=\infty$ and a finite nodal formula
+needs separate care. Beyond bipartite forms the [slice example](SLICES.md)
+rules out a uniform coordinate sign for the integrated Stein deficit.
+
 ## Global tests without a nodal density
 
 **P, author only.** Fix the order $d$. Equations (3) and (4) assume

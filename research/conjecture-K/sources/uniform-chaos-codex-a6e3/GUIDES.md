@@ -27,6 +27,10 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.60 | [Gaussian mixtures](../../../../janson-chaos/MIXTURE.md) and [shifts](../../../../janson-chaos/SHIFT.md) give criteria in arbitrary ambient dimension with concentrated gradient energy. | P+C |
 | 3.61 | [Terminal integrals](../../../../janson-chaos/ABSORPTION.md) disprove positivity after truncating time in the full gradient identity. | P+C |
 | 3.62 | [Mixed variations](../../../../janson-chaos/TILT.md) give cubic constraints at a global weighted maximizer. | P |
+| 3.63 | [Product weights](../../../../janson-chaos/SYMMETRIC.md) give strict comparison in every dimension for all orders at least two. A separate table covers harmonic polynomials. | P+C |
+| 3.64 | [Slice estimates](../../../../janson-chaos/SLICES.md) bound the loss from dependence and give the diagonal curvature transition. [Bipartite forms](../../../../janson-chaos/NODAL.md) have positive active coordinate terms. | P+C |
+| 3.65 | [Ray test](../../../../janson-chaos/TAILS.md) corrects the cubic drift and disproves pointwise positivity of the transformed lower square at large outputs. | P+C |
+| 3.66 | [Brownian bridge](../../../../janson-chaos/BRIDGE.md) gives negative examples throughout interior time intervals and a uniform bound for smoothing the supremum. | P+C |
 
 Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
 generated sources from `janson-chaos/`. The two earlier Arb checkers
@@ -47,6 +51,8 @@ uv run --script "$base/modes.py"
 python3 -IB -O "$base/uniform.py"
 python3 -IB -O "$base/mixture.py"
 python3 -IB -O "$base/damped.py"
+python3 -IB -O "$base/elementary.py"
+python3 -IB -O "$base/bridge13.py"
 uv run --script "$base/small_radial.py"
 uv run --script "$base/absorption.py"
 ```
