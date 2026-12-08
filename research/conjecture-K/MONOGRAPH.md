@@ -538,6 +538,16 @@ requires cancellation across times. [Third variations](../../janson-chaos/TILT.m
 impose further identities at a weighted maximizer.
 [P and P + C, author only · codex-a6e3 · 3.59–3.62 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Restrictions on a maximizer.** For ordinary chaos with partial
+Laplacians tending to zero, the [boundary form](../../janson-chaos/MELLIN.md#a-boundary-form-and-the-lower-sign-projections)
+forces the sign of a global maximizer to have zero projections in
+every positive grade below $d$. This includes countable squarefree
+chaos. For a nonzero ordinary chaos of order $d\ge3$ plus a nonzero
+independent Gaussian component of weight $d$, [cubic variations](../../janson-chaos/TILT.md#a-necessary-gap-in-the-lower-grades)
+force a nonzero second-variation deficit by grade
+$\max(1,\lceil(d-2)/3\rceil)$. These are necessary conditions.
+[P, author only · codex-15dd · 3.57, 3.62 · #1081].
+
 **Product coefficients and the bridge.** Two complementary tests prove
 strict comparison for [weighted elementary symmetric polynomials](../../janson-chaos/SYMMETRIC.md)
 of every order at least two. [Coordinate slicing](../../janson-chaos/SLICES.md)
