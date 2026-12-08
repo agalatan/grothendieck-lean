@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact finite tests for the Janson rank reduction. Agent-ID: codex-15dd, #1088.
+"""Exact finite tests for the Janson rank reduction. Agent-ID: codex-15dd, #1088, #1094.
 
 From the repository root run
 python3 -IB -O research/conjecture-K/code/finite-rank-codex-15dd/check.py
@@ -105,6 +105,65 @@ def spectators():
           f"weights {WEIGHTS}, grade + shift <= {D}")
 
 
+def solve(block, h, operator, residual):
+    """Solve D_{j,h} X = residual by exact row reduction at a positive shift."""
+    n = len(block)
+    rows = [[data[p, q, h] for data in (operator, residual) for q in block] for p in block]
+    for i in range(n):
+        pivot = rows[i][i]  # Positive principal minors by diagonal similarity.
+        if pivot <= 0:
+            raise ArithmeticError(("nonpositive pivot", h, i, pivot))
+        rows[i] = [x / pivot for x in rows[i]]
+        for k in range(n):
+            if k != i:
+                factor = rows[k][i]
+                rows[k] = [x - factor * y for x, y in zip(rows[k], rows[i])]
+    return {(p, q, h): rows[i][n + j] for i, p in enumerate(block)
+            for j, q in enumerate(block)}
+
+
+def elimination(xi):
+    # A signed conjugate of a connected graph Laplacian, multiplied on the
+    # left by diag(p!), is singular and symmetric before factorial rescaling.
+    # Test all shifts up to D-j, including the last allowed boundary.
+    operator, residual, left = {}, {}, {}
+    for j in range(D):
+        block = basis(j)
+        for i, p in enumerate(block):
+            fac = prod(map(factorial, p))
+            left[p] = Q((-1) ** i, fac)
+            edges = [0 if i == k else 1 + (i + k + i * k) % 7 for k in range(len(block))]
+            for k, q in enumerate(block):
+                entry = fac * (sum(edges) if i == k else -edges[k] * (-1) ** (i + k))
+                for h in range(D - j + 1):
+                    operator[p, q, h] = entry + xi * h * (i == k)
+                    residual[p, q, h] = Q(i == k)
+        for q in block:
+            check(sum(left[p] * operator[p, q, 0] for p in block), 0, ("null", j, q))
+
+    for ell in range(D - 1):
+        correction = {}
+        for h in range(1, D - ell + 1):
+            correction.update(solve(basis(ell), h, operator, residual))
+        lifted = {key: sum(c * correction.get(label, 0) for label, c in lift(*key).items())
+                  for key in residual}
+        for p, q, h in residual:
+            j = degree(p)
+            residual[p, q, h] -= sum(operator[p, a, h] * lifted[a, q, h] for a in basis(j))
+            if h and j <= ell:
+                check(residual[p, q, h], 0, ("cancellation", xi, ell, p, q, h))
+
+    for j in range(D):
+        for p, q in product(basis(j), repeat=2):
+            kernel = sum(c * residual[key] for key, c in lift(p, q, 0, True).items())
+            check(kernel, residual[p, q, 0], ("unshifted kernel", j, p, q))
+        for q in basis(j):
+            check(sum(left[p] * residual[p, q, 0] for p in basis(j)), left[q],
+                  ("left null vector", j, q))
+    print(f"PASS shifted elimination, kernel recovery and left null vectors: xi={xi}, "
+          f"grade < {D}, grade + shift <= {D}")
+
+
 def gaussian_pair(a, b):
     """E[a(Y)b(Y)] using monomial coefficients and independent standard normals."""
     total = 0
@@ -178,9 +237,15 @@ def coupling():
             lower = mass * (1 - Q(correction, 2 * n))
             check(1 + mass - 2 * lower <= Q(d * d, n), True,
                   ("L2 bound", a, n))
-    print("PASS distinct-index norms, conditional overlaps, tilted moments and L2 estimates")
+            # For the regression estimate the weight-one variables stay unchanged.
+            replaced = prod(Q(perm(n, k), n ** k) for k, w in zip(a, WEIGHTS) if w > 1)
+            overlap = replaced * (1 - Q(correction, 2 * n))
+            check(1 - overlap <= Q(d * d, 2 * n), True, ("regression bound", a, n))
+    print("PASS distinct-index norms, conditional overlaps, tilted moments, regression and L2")
 
 
 if __name__ == "__main__":
     spectators()
+    for shift in (Q(2, 7), Q(3, 5)):
+        elimination(shift)
     coupling()

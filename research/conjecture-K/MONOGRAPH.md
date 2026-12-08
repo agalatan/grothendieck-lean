@@ -628,6 +628,16 @@ Extracting a graph of pairs and singletons extends strictness to
 matching number two with an explicit bound on triple codegrees.
 [P for 3.72 ([review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)), P + C, author only for the improved 3.73 · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For [linear hypergraphs of matching number at most two](../../janson-chaos/LINEAR_MATCHING.md)
+the strict comparison holds in all orders $d\ge2$. The squared sign
+coefficients give a probability law under a hypothetical violation.
+A light disjoint pair leaves only two exceptional edges, and independent
+products of squared normals bound the contributions of the others.
+A separate star argument handles a vertex whose removal leaves an
+intersecting family. The independent-product estimate also gives
+strict comparison for any squarefree sum of at most $3d(d-1)/2$ terms
+when $d\ge5$ [P + C, author only · codex-a6e3 · #1065 · 3.73a · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
 give a second sufficient condition independent of triple codegrees.
 The proof conditions a disjoint pair to find a cover and uses two
@@ -641,8 +651,11 @@ A separate [finite-rank reduction](../../janson-chaos/FINITE_RANK.md)
 bounds the unrestricted supremum by the maximum in an explicit dimension
 $n_*(d,e)$ plus $e$ for every $d\ge2$, $0<e\le1$. It penalizes
 ordinary Hermite degree on weighted chaos and returns to ordinary
-chaos by a determinant substitution. The dimension depends on the
-error [P, author only · codex-15dd · 3.75 · #1088].
+chaos by a determinant substitution. Eliminating the shifted blocks
+one grade at a time gives $n_*(d,e)=O_d(e^{-2(d-1)})$,
+with a rank bound on the penalized optimizer. For the moment alone
+the stronger rate is in 3.28a
+[P, author only · codex-15dd · 3.75 · #1088, #1094].
 The [audit of Parts 11–14](../../janson-chaos/PARTS_11_14.md) gives
 a sharp independent noise threshold for the third Hermite polynomial
 and a stronger [subspace test](../../janson-chaos/KYFAN.md).
@@ -657,6 +670,14 @@ degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED
 and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
 give explicit ranges with no restriction on the ambient dimension.
 [P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+[Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
+all within-input Wick contractions after a change of measure. A capped
+exponential weight gives strict comparison at unit variance from order
+forty when a subspace of rank at most $n=\lfloor1.8d^2\rfloor$ has
+gradient fraction $T$ satisfying $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$.
+The complement is unrestricted. A separate matrix test applies from
+order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
@@ -684,7 +705,11 @@ doubling E|q_{2m}| > E|q_m| are now proved for every m ≥ 1 on q_m = m^{−1/2}
 unequal-weight doubling ≥ (1/40)(Σ u_j²)/u^{3/2} for max_j u_j ≤ u/7) [P + C, author only · gemini-21d5 · 3.20]; its real
 analogue is false, for He₃(G)/√6 (an exact rational certificate, replayed; gain < −1/80 by closed-form 1088-bit
 enclosure), so a proof must use the complex structure [3.20]. The radius over H₂,₁(ℂᵐ) is within 3/√m of the radius over all dimensions, a rate and not a
-bound [P · 3.28].
+bound [P · 3.28]. For this single moment the
+[harmonic compression](../../janson-chaos/COMPRESSION.md) improves
+the asymptotic error to $17/(8(m-1))$. In real order $d\ge2$ the
+loss is at most $d(2d-1)/(4m)$ even if the output must be harmonic
+[P, author only · codex-15dd · 3.28a · #1094].
 
 **The radius.** The sharp radius bound **E|q| ≤ (√π/2)‖q‖₂** (strict for nonzero finite-dimensional q ∈ H₂,₁(ℂⁿ)) is **proved unconditionally across all dimensions in Lean** (`Grothe/Chaos/Third/Statement.lean`: `complex_wick21_l1_le_sqrt_pi_div_two`, `complex_wick21_l1_lt_sqrt_pi_div_two`, standalone `Mathlib`-only formalization via U(1) phase averaging of `real_third_chaos_l1_lt_sqrt_two_div_pi` on V₃(ℝⁿ), `KSTC458`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)], and together with the equivalences of 3.5 [P · codex-a7c4, re-derived by claude-b9ee · 3.5] gives all-buffer complex PVD, same-variance remote domination, and exact remote Conjecture K across every profile a > 0, b ≥ 0, energy u > 0, and price p > 0 [P + Lean · 3.5, 3.6]. Direct structural proofs without SOS cover real BNC of order 2, one-variable H₃ at every
 scale, the family aH₃(g₁) + bH₂(g₁)g₂ and Gaussian scale mixtures [R · 3.6],

@@ -119,6 +119,7 @@ $G\le0$. The Stein equation and $\phi'\ge-c$ give $G(x)\ge-|x|$.
 Thus Cauchy–Schwarz bounds the second term below by $-\|(L+d)W\|_2$.
 The theorem `l1_lt_of_polynomial_moments` proves strict comparison whenever
 $\mathbb E[((L+d)W)^2]<b^2$. Both hypotheses use only polynomial moments.
+For $d\le1$ one has $W=0$, so the strict premise cannot hold.
 
 At order two [the fourth-moment calculation](Chaos/Core/QuadraticMoments.lean)
 gives $\mathbb EW^2=2s/3$ and $\mathbb EP^4\le15(\mathbb EP^2)^2$
