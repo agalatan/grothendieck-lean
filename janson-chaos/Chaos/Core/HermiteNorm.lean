@@ -31,16 +31,21 @@ theorem square_step {r : ℝ} (hl : 1 / 2 ≤ r ^ 2) (hu : r ^ 2 ≤ 1) (n : ℕ
       mul_nonneg (by positivity) (by linarith only [hl])
     linarith only [mul_le_mul_of_nonneg_left ih hc, mul_le_mul_of_nonneg_right hu hn]
 
-private lemma square_from_three {r : ℝ} (hr : r ^ 2 = 9/14) {n : ℕ} (hn : 3 ≤ n) :
-    square r n ≤ 2133 / 5488 * (n.factorial : ℝ) := by
+/-- Propagate any bound on the factorial-normalized square from an initial order. -/
+lemma square_bound {r C : ℝ} (hr : r ^ 2 = 9/14) {k n : ℕ} (hn : k ≤ n)
+    (hk : square r k ≤ C * (k.factorial : ℝ)) : square r n ≤ C * (n.factorial : ℝ) := by
   induction n, hn using Nat.le_induction with
-  | base =>
-    rw [square_succ r 1, square_succ r 0, square_one, square_zero, hr]
-    norm_num [Nat.factorial]
+  | base => exact hk
   | succ n _ ih =>
     refine (square_step (r := r) (by rw [hr]; norm_num) (by rw [hr]; norm_num) n).trans ?_
     rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, mul_left_comm]
     exact mul_le_mul_of_nonneg_left ih (by positivity)
+
+private lemma square_from_three {r : ℝ} (hr : r ^ 2 = 9/14) {n : ℕ} (hn : 3 ≤ n) :
+    square r n ≤ 2133 / 5488 * (n.factorial : ℝ) := by
+  apply square_bound hr hn
+  rw [square_succ r 1, square_succ r 0, square_one, square_zero, hr]
+  norm_num [Nat.factorial]
 
 private lemma threshold : 9 / (2 * √14) * (2133 / 5488) < 4 / (Real.pi * Real.exp 1) := by
   have hr : (3.741 : ℝ) < √14 := by

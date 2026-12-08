@@ -70,6 +70,28 @@ whole chord from $B_0$ to $B_d$ together with a coordinate-dependent
 Gaussian tilt. It gives a uniform squared bound below $12/19$ for
 $d\ge5$, for arbitrary real coordinate weights.
 
+## An improved bound for two or more slots
+
+**Lean** · codex-8dc2 · [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062).
+For $F(X,Y)=\sum_i\mathrm{He}_{n_i}(X)Q_i(Y)$ let $X$ be standard
+normal, independent of $Y$, and let the $Q_i$ be pairwise orthogonal
+in $L^2$. No Gaussian assumption on $Y$ is needed. If all $n_i\ge2$,
+[the formal estimate](Chaos/Core/HermiteDirection.lean) gives
+$$
+ (\mathbb E|F|)^2\le\frac{1683}{784\sqrt{14}}\,\mathbb EF^2,
+ \qquad \frac{1683}{784\sqrt{14}}<\frac1{\sqrt3}<\frac2\pi.
+$$
+Indeed, the [slice bound](Chaos/Core/HermiteSlice.lean) replaces
+$\mathbb E_Y|F(x,Y)|$ by the square root of the sum of the individual
+second moments. Use the same dilation $r^2=9/14$ as in
+[the one-variable proof](#the-exact-one-dimensional-maximum) below.
+The squared density cost is $9/(2\sqrt{14})$ and now the largest
+allowed normalized square norm is $A_2/2=187/392$. Multiplying gives
+the stated constant. This improves (3) when $p_0=p_1=0$.
+In a pure chaos, distinct Hermite orders in $X$ automatically leave
+orthogonal coefficients in the other variables. The Lean statement
+takes this orthogonality and the displayed expansion as hypotheses.
+
 ## Odd orders in one direction
 
 Suppose all even $p_j$ vanish. Use $w(x)=|x|$ in (1) and write
@@ -173,8 +195,8 @@ $A_j/j!\le A_3/6=2133/5488$ for $j\ge3$.
 The [density change](Chaos/Core/HermiteTilt.lean) has squared norm
 $9/(2\sqrt{14})$, giving the bound below by Cauchy–Schwarz.
 At degree two, [integration on $[-1,1]$](Chaos/Core/HermiteTwo.lean)
-computes the absolute moment exactly. The directional statements with
-several active Hermite orders above remain paper proofs.
+computes the absolute moment exactly. The odd-direction estimate (5)
+and the reduction from an arbitrary affine hyperplane remain paper proofs.
 
 With $t=5/9$ and $j\ge3$, (2) gives
 $$

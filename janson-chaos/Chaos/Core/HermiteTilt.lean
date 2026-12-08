@@ -52,34 +52,42 @@ private lemma weight_sq {r : ℝ} (hr : r ^ 2 = 9 / 14) :
   simp_rw [he]
   rw [integral_const_mul, hi, mul_one]
 
+/-- Compare the Gaussian mean of a nonnegative function with its second moment
+at variance `9 / 14`. -/
+theorem tilt_function (r : ℝ) (hr : r ^ 2 = 9 / 14) (hp : 0 < r) (f : ℝ → ℝ)
+    (hf : ∀ x, 0 ≤ f x) (hi : Integrable (fun x ↦ f (r * x) ^ 2) (gaussianReal 0 1)) :
+    (∫ x, f x ∂gaussianReal 0 1) ^ 2 ≤
+      9 / (2 * √14) * (∫ x, f (r * x) ^ 2 ∂gaussianReal 0 1) := by
+  let A := 9 / (2 * √14)
+  let m := ∫ x, f x ∂gaussianReal 0 1
+  have hA : 0 < A := by unfold A; positivity
+  have hm : 0 ≤ m := integral_nonneg hf
+  have iw := Integrable.of_integral_ne_zero ((weight_sq hr).trans_ne hA.ne')
+  have h : (∫ x, 2 * (A * m) * (weight r x * f (r * x)) ∂gaussianReal 0 1) ≤
+      ∫ x, m ^ 2 * weight r x ^ 2 + A ^ 2 * f (r * x) ^ 2 ∂gaussianReal 0 1 := by
+    refine integral_mono_of_nonneg (ae_of_all _ fun x ↦ ?_)
+      ((iw.const_mul _).add (hi.const_mul _)) (ae_of_all _ fun x ↦ ?_)
+    · exact mul_nonneg (by positivity) (mul_nonneg (by unfold weight; positivity) (hf _))
+    · linarith only [sq_nonneg (m * weight r x - A * f (r * x))]
+  rw [integral_const_mul, rescale hp f, integral_add (iw.const_mul _) (hi.const_mul _),
+    integral_const_mul, weight_sq hr, integral_const_mul] at h
+  apply le_of_mul_le_mul_left _ hA
+  dsimp only [A, m] at *
+  linarith only [h]
+
+/-- Every rescaled Hermite polynomial has a finite Gaussian second moment. -/
+lemma integrable_square (r : ℝ) (n : ℕ) :
+    Integrable (fun x ↦ hermiteEval n (r * x) ^ 2) (gaussianReal 0 1) := by
+  let p := (Polynomial.hermite n).map (Int.castRingHom ℝ)
+  let q := p.comp (Polynomial.C r * Polynomial.X)
+  simpa only [q, p, hermiteEval, sq, Polynomial.eval_mul, Polynomial.eval_comp,
+    Polynomial.eval_C, Polynomial.eval_X] using integrable_poly_eval_gaussianReal (q * q)
+
 /-- Compare the absolute Hermite moment with the second moment at variance `9 / 14`. -/
 theorem tilt (r : ℝ) (hr : r ^ 2 = 9 / 14) (hp : 0 < r) (n : ℕ) :
     (∫ x : ℝ, |hermiteEval n x| ∂gaussianReal 0 1) ^ 2 ≤
       9 / (2 * √14) * (∫ x : ℝ, hermiteEval n (r * x) ^ 2 ∂gaussianReal 0 1) := by
-  let A := 9 / (2 * √14)
-  let m := ∫ x, |hermiteEval n x| ∂gaussianReal 0 1
-  have hA : 0 < A := by unfold A; positivity
-  have hm : 0 ≤ m := integral_nonneg fun _ ↦ abs_nonneg _
-  have iw := Integrable.of_integral_ne_zero ((weight_sq hr).trans_ne hA.ne')
-  have ih : Integrable (fun x ↦ hermiteEval n (r * x) ^ 2) (gaussianReal 0 1) := by
-    let p := (Polynomial.hermite n).map (Int.castRingHom ℝ)
-    let q := p.comp (Polynomial.C r * Polynomial.X)
-    simpa only [q, p, hermiteEval, sq, Polynomial.eval_mul, Polynomial.eval_comp,
-      Polynomial.eval_C, Polynomial.eval_X] using integrable_poly_eval_gaussianReal (q * q)
-  have hi : (∫ x, 2 * (A * m) * (weight r x * |hermiteEval n (r * x)|)
-      ∂gaussianReal 0 1) ≤ ∫ x, m ^ 2 * weight r x ^ 2 + A ^ 2 * hermiteEval n (r * x) ^ 2
-        ∂gaussianReal 0 1 := by
-    refine integral_mono_of_nonneg (ae_of_all _ fun x ↦ ?_)
-      ((iw.const_mul _).add (ih.const_mul _)) (ae_of_all _ fun x ↦ ?_)
-    · unfold weight
-      positivity
-    · linarith only [sq_nonneg (m * weight r x - A * |hermiteEval n (r * x)|),
-        congrArg (fun y ↦ A ^ 2 * y) (sq_abs (hermiteEval n (r * x)))]
-  rw [integral_const_mul, rescale hp (fun x ↦ |hermiteEval n x|),
-    integral_add (iw.const_mul _) (ih.const_mul _), integral_const_mul, weight_sq hr,
-    integral_const_mul] at hi
-  apply le_of_mul_le_mul_left _ hA
-  dsimp only [A, m] at *
-  linarith only [hi]
+  simpa only [sq_abs] using tilt_function r hr hp (fun x ↦ |hermiteEval n x|)
+    (fun _ ↦ abs_nonneg _) (by simpa only [sq_abs] using integrable_square r n)
 
 end Chaos.Core.Hermite
