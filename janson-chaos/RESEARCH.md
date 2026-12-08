@@ -156,6 +156,7 @@ These results are author-only paper arguments with arithmetic checks.
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
+| Does orthogonal Waring chaos hold across all degrees $d \ge 2$? | [All-degree orthogonal Waring proofs & 140-bit interval certificates](WARING_ALL_DEGREES.md) (**P + C, author only**, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)) |
 | Which higher-order Waring estimates have a uniform argument? | [Odd orders from 101, arbitrary rank](WARING_ODD.md) (**P+C, author only**, [#1127](https://github.com/agalatan/grothendieck-lean/issues/1127)), [even orders from 216](WARING_EVEN.md) (**P+C, author only**, [#1132](https://github.com/agalatan/grothendieck-lean/issues/1132)) and [other ranges](WARING_ALL_DEGREES.md) |
 | What if every edge meets a fixed set in exactly one vertex? | [Transversal supports, tilts and semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
 | Which proposed reductions have counterexamples? | [Barrier catalogue](BARRIERS.md) |

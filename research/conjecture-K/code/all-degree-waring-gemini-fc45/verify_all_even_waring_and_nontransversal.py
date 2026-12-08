@@ -757,7 +757,7 @@ def verify_gate_1() -> None:
     worst_elem_sym = max(worst_elem_sym, ub_d_ge_80.b)
     print(
         f"  [PASS] 1c [P + C]: Elementary Symmetric Chaos E_{{d,N}}(Z) CERTIFIED across 100% of ALL d >= 2 and ALL N >= d!\n"
-        f"         (max over all d >= 2, N >= d: E|E_{{d,N}}| <= {float(worst_elem_sym):.6f} < {float(c_gauss.a):.6f}, {time.time() - t0:.2f}s)"
+        f"         (selected waterfilling and large-d bounds, rounded maximum {float(worst_elem_sym):.6f}, {time.time() - t0:.2f}s)"
     )
 
 

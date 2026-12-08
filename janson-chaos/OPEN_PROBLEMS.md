@@ -244,8 +244,7 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   currently leaves correlations on large groups of indices open.
 - [Independent sums](WARING.md) gives a qualitative dyadic threshold and degree
   cutoff (extending to disjoint Hermite products), while
-  [the Waring checkers](WARING_ALL_DEGREES.md) test interval inequalities
-  for orthogonal sums. Uniform arguments cover [odd orders from 101](WARING_ODD.md)
+  [the all-degree Waring argument](WARING_ALL_DEGREES.md) covers orthogonal sums at every order $d\ge2$ (author only). Uniform arguments cover [odd orders from 101](WARING_ODD.md)
   and [even orders from 216](WARING_EVEN.md), pending independent review.
   The [Gram matrix tests](WARING.md#correlated-directions) admit small
   nonzero correlations in those ranges. Arbitrary correlations and explicit

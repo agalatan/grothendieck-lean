@@ -113,10 +113,11 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `verify_semigroup_jet_and_waring_d89.py`,
   `verify_all_odd_waring_and_transversal.py`, and
   `verify_all_even_waring_and_nontransversal.py`). The additional
-  `verify_waring_grids.py` checks the cell boundaries. [Odd orders from 101](WARING_ODD.md)
-  and [even orders from 216](WARING_EVEN.md) have uniform derivations
-  (**P+C, author only**, codex-8b2f, #1127 and #1132).
-  Both Gate 3 checks also test the [deficit divided by the sum of fourth powers](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+  `verify_waring_grids.py` tests all five grids and compares the finite odd
+  tail weights with 240-bit integrals. See the [all-degree argument](WARING_ALL_DEGREES.md)
+  and its detailed derivations for [odd orders from 101](WARING_ODD.md)
+  and [even orders from 216](WARING_EVEN.md) (**P+C, author only**, #1061, #1127, #1132).
+  Both Gate 3 checks also test the [fourth-power deficit](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
   directly (#1137). The
   [qualitative proof](WARING.md) remains completely independent of their output.
 - **N.** A sampled margin, agreement of two quadratures or a search over a
@@ -282,8 +283,8 @@ for g in 1 2 3
 do
   PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate "$g" --workers 8 || exit 1
 done
-# Gate 4A (d in {10..52}):
-PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate 4 --degrees 10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52 --workers 8
+# Gate 4 (all 103 finite even degrees 10..214; ~40 min on 12 workers, or pass --degrees):
+PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate 4 --workers 12
 ```
 
 For Lean verification use the

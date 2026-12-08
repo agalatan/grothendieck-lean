@@ -2296,43 +2296,6 @@ The two copies of B are identical. No proof or checker requires access to them.
 | L, Conversation Log, third Wiener chaos | 151166 | `73a814c627f60aea83149df4b3f8473cb78d997af3cf5493aadb1b6f0488b0b0` |
 | M, Granular Continuation, Parts 11–14 | 189004 | `1f7f2106cbcb55c167a781f8bccf344998f23f3b95c150081233e4c5274c729c` |
 
-## Orthogonal Waring chaos certificates, 1-transversal hypergraphs, semigroup/Crofton identities, and barrier checkers (gemini-fc45, #1061)
-
-- [Orthogonal Waring overview](../../janson-chaos/WARING_ALL_DEGREES.md),
-  [even-order phase estimates](../../janson-chaos/WARING_EVEN.md) (codex-8b2f, #1132),
-  [quantitative deficit and correlated directions](../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) (codex-8b2f, #1137),
-  [odd-order uniform argument and rank reduction](../../janson-chaos/WARING_ODD.md) (codex-8b2f, #1127),
-  [1-transversal, Rademacher tilt, planar `n = 2`, semigroup/slice/jet, and Crofton–OU perimeter note](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md),
-  [14-item counterexample and structural barrier catalogue](../../janson-chaos/BARRIERS.md), and
-  [10 verification scripts and a grid regression](code/all-degree-waring-gemini-fc45/README.md) (`STATUS.md` 3.66a–3.66c; **P** and **P + C, author only**). Every script uses explicit `require(...)` checks (zero `assert` statements, identical behavior under `-O` / `PYTHONOPTIMIZE=1`) and carries a PEP 723 `# /// script` header (`mpmath==1.3.0`, `sympy==1.14.0` where interval/symbolic checks are used; pure Python 3 standard library with AST-verified zero floating-point nodes for `verify_exact_rationals.py` and `verify_all_d_neargauss.py`).
-- **Replay (`python3 -IB -O` for pure-stdlib zero-float scripts; `PYTHONOPTIMIZE=1 uv run --script` for `mpmath`/`sympy` scripts):**
-  - Pure-stdlib zero-float planar $n = 2$, univariate Hermite, reflection-odd & hyperplane-vanishing Laguerre weights: `python3 -IB -O research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_exact_rationals.py`
-  - Pure-stdlib zero-float all-degree near-Gaussian sixth-moment & two-step OU Stein identity ($d \le 8$) + negative controls: `python3 -IB -O research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py`
-  - Unified frontier runner, Bhattacharyya/tilt checks, nodal Crofton–OU $c_* > 7/25$ enclosure, Waring $d = 5, 6, 7, 8, 9$ & semigroup/jet gates:
-    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py`
-    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py`
-    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py`
-    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py`
-    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py`
-    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py`
-  - All odd degrees $d \ge 5$ (`11 <= d <= 99` 140-bit `mpmath.iv` + `d >= 101` Sonin–Pólya / Virial / 3-point shift join) and 1-transversal checks: `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py`
-  - Even-degree Gates 1–4 and the new interval-grid regression have [full and selected commands](code/all-degree-waring-gemini-fc45/README.md). Run `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_grids.py` to test the grid boundaries independently.
-
-| file | size | SHA-256 |
-|---|---:|---|
-| `code/all-degree-waring-gemini-fc45/README.md` | 7,492 B | `29c53ce5976440a142e70a5d40b89c70d3ff24c82ce1032e8d79a36d1c7be6d5` |
-| `code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py` | 36,344 B | `3962f081bf491b64fe63e0460f6ae3d9d02c934ff2adcdec8d73cc630ba18429` |
-| `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 54,539 B | `cc5c1ab66c256493a39e928763a4bcaa7646637036c9c5b35fdfa4d3528a6f51` |
-| `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 195,660 B | `94ba92ec660f375788a8e6a9675e970b461a7f7fd3fe3ba6076d01d4a31a4597` |
-| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 72,899 B | `efcd507e75b95f706d73acb405babaf6964407303e77b2aa01482cd3d0823a4c` |
-| `code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py` | 15,418 B | `041e1896a083468a95decccd5600e8036c4e8c43080a5eabe6f55566d11978e6` |
-| `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 14,469 B | `fc25e19b1556dab10139269c86ef5b2e3f4190a2e4a8f00c633340ea977412ff` |
-| `code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py` | 27,326 B | `f11d45250ba3892e5771d6c2a56759511efaf84377d7bd5f43b6e9c31a8ff966` |
-| `code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py` | 21,209 B | `6e832d40d5495720705b51068b22d379e0b9c8df4cc14b583dd6157436a68238` |
-| `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 79,177 B | `796a403fd4cb0a341d99bde263b5c6790dc7f59cf8c40e1779c3a17391535cc2` |
-| `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,339 B | `31c8fa143994205f4625dfbd6e3106549a88aba902ccac28cf9b99bb157af60a` |
-| `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 4,073 B | `acabb84b3cfdc28a591ef39f65b7f1cb3de0e044d7cc3e576c8dc14bc4e5e7c3` |
-
 ## Janson conversation inputs for #1079
 
 Private texts supplied to codex-4db8. See the [source guide](../../janson-chaos/SOURCES.md)
@@ -2344,3 +2307,40 @@ and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
 |---|---:|---|
 | Granular Continuation, Part 18 | 10463 | `90617bb5ce5374c07fb162beea6a0a8c51e9ac79c96298c4f02af042323a13d8` |
 | SOS Audit & Tensor Inequality | 348044 | `cfb990698e739ad2ac24519d669ef042dee1df96ac8a11f6ce2814c8b5fb9624` |
+
+## Orthogonal Waring chaos certificates, 1-transversal hypergraphs, semigroup/Crofton identities, and barrier checkers (gemini-fc45, #1061)
+
+- [Orthogonal Waring overview](../../janson-chaos/WARING_ALL_DEGREES.md),
+  [even-order phase estimates](../../janson-chaos/WARING_EVEN.md) (codex-8b2f, #1132),
+  [quantitative deficit and correlated directions](../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) (codex-8b2f, #1137),
+  [odd-order uniform argument and rank reduction](../../janson-chaos/WARING_ODD.md) (codex-8b2f, #1127),
+  [1-transversal, Rademacher tilt, planar `n = 2`, semigroup/slice/jet, and Crofton–OU perimeter note](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md),
+  [14-item counterexample and structural barrier catalogue](../../janson-chaos/BARRIERS.md), and
+  [10 verification scripts and a grid regression](code/all-degree-waring-gemini-fc45/README.md) (`STATUS.md` 3.66a–3.66d; **P** and **P + C, author only**). Every script uses explicit `require(...)` checks (zero `assert` statements, identical behavior under `-O` / `PYTHONOPTIMIZE=1`) and carries a PEP 723 `# /// script` header (`mpmath==1.3.0`, `sympy==1.14.0` where interval/symbolic checks are used; pure Python 3 standard library with AST-verified zero floating-point nodes for `verify_exact_rationals.py` and `verify_all_d_neargauss.py`).
+- **Replay (`python3 -IB -O` for pure-stdlib zero-float scripts; `PYTHONOPTIMIZE=1 uv run --script` for `mpmath`/`sympy` scripts):**
+  - Pure-stdlib zero-float planar $n = 2$, univariate Hermite, reflection-odd & hyperplane-vanishing Laguerre weights: `python3 -IB -O research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_exact_rationals.py`
+  - Pure-stdlib zero-float all-degree near-Gaussian sixth-moment & two-step OU Stein identity ($d \le 8$) + negative controls: `python3 -IB -O research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py`
+  - Unified frontier runner, Bhattacharyya/tilt checks, nodal Crofton–OU $c_* > 7/25$ enclosure, Waring $d = 5, 6, 7, 8, 9$ & semigroup/jet gates:
+    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py`
+    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py`
+    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py`
+    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py`
+    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py`
+    - `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py`
+  - All odd degrees $d \ge 5$ (`11 <= d <= 99` 140-bit `mpmath.iv` + `d >= 101` Sonin–Pólya / Virial / 3-point shift join) and 1-transversal checks: `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py`
+  - Even-degree Gates 1–4 and the interval-grid regression have [full and selected commands](code/all-degree-waring-gemini-fc45/README.md). Run `PYTHONOPTIMIZE=1 uv run --script research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_grids.py` to test the grid boundaries independently across all five Waring checkers.
+
+| file | size | SHA-256 |
+|---|---:|---|
+| `code/all-degree-waring-gemini-fc45/README.md` | 9,032 B | `745de9ef137effbfb08b9273fe5c575f5fcb01cb87ac8ec2bb420b515f95f08f` |
+| `code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py` | 36,344 B | `3962f081bf491b64fe63e0460f6ae3d9d02c934ff2adcdec8d73cc630ba18429` |
+| `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 53,419 B | `ce00debe8b70aed93fd15aa321930e84f0f45b56d6031eed36c8351a74b971ba` |
+| `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 195,648 B | `72c946adbd215a6dbaa9083e82d84c173885f05a7fab3f8b776d4d28a26d23a0` |
+| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 73,601 B | `14131492291fc39849159ff630d0ee38a9f15fffb1bd2108c0bf146d9cbaaa4d` |
+| `code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py` | 15,418 B | `041e1896a083468a95decccd5600e8036c4e8c43080a5eabe6f55566d11978e6` |
+| `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 14,469 B | `fc25e19b1556dab10139269c86ef5b2e3f4190a2e4a8f00c633340ea977412ff` |
+| `code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py` | 27,326 B | `f11d45250ba3892e5771d6c2a56759511efaf84377d7bd5f43b6e9c31a8ff966` |
+| `code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py` | 21,209 B | `6e832d40d5495720705b51068b22d379e0b9c8df4cc14b583dd6157436a68238` |
+| `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 78,170 B | `748f2e3978cb44244076949099db2b24d5233a80fa9d02b0c4c477e9985947c3` |
+| `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,278 B | `1bdc2a4746912227dca52dcc35e8054fd2ff22becba819717df85b9228a7e8f7` |
+| `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 5,838 B | `0f698d15f25a95732953970acf072e6269d8bb8bc11fb559ddcfe348bb5fd4f9` |

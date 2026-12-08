@@ -643,9 +643,9 @@ For normalized equal-weight elementary symmetric polynomials of order
 $d\ge4$, the [directional chord and common tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
 give a squared first moment below $3/5$ for every $N\ge d$ (codex-8b2f, #1124).
 The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
-combines Fourier estimates with 140-bit interval checks. The corrected
-Gate 4B covered the 81 even orders from 54 to 214 at `b9befb67c74c`.
-The subsequent grid revision requires its own full replay. For odd
+combines the analytic bounds in Section 3 with 140-bit interval checks.
+See the [replay record](../../janson-chaos/WARING_ALL_DEGREES.md)
+for the finite degrees and the separate quantitative checks. For odd
 $d\ge101$, [the uniform argument](../../janson-chaos/WARING_ODD.md)
 bounds residual mass in each frequency band using the fourth powers of
 the remaining coefficients (**P+C, author only**, codex-8b2f, #1127).

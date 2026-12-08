@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["mpmath==1.3.0", "sympy==1.14.0"]
 # ///
-"""Boundary regressions for both Waring checkers. codex-8b2f, #1121."""
+"""Boundary regressions for the five Waring checkers. codex-8b2f, #1121."""
 
 from fractions import Fraction as F
 from pathlib import Path
@@ -29,14 +29,49 @@ def iv(q):
     return mp.iv.mpf(q.numerator) / q.denominator
 
 
+def check_finite_weights(odd):
+    """The right grid endpoint is rounded up. Verify the *entire* factor
+    used in both loss sums against the exact cell integral at higher precision.
+    Reconstruct the grid independently in hundredths, including the extra
+    fine cell from directed ceiling when the join is nominally integral.
+    """
+    count = 0
+    for d in range(11, 100, 2):
+        start = 195 if d < 15 else 190
+        r = mp.iv.sqrt(mp.iv.sqrt(mp.iv.mpf(d)))
+        end, cells = odd["finite_tail_cells"](iv(F(start, 100)), r)
+        widths = [8] * (45 if d < 15 else 46) + [50] * 58 + [200] * 80
+        require(len(cells) == len(widths), "odd tail grid length")
+        saved = mp.iv.prec
+        try:
+            mp.iv.prec = 240
+            scale = 2 / (mp.iv.pi * mp.iv.sqrt(mp.iv.sqrt(mp.iv.mpf(d))))
+            for (a, b, _, weight), step in zip(cells, widths):
+                left = iv(F(start, 100))
+                start += step
+                right = iv(F(start, 100))
+                require(a <= left.a and right.b <= b, "odd tail coverage")
+                exact = scale * iv(F(step, 100)) / (left * right)
+                require(weight.b >= exact.b, f"odd tail weight d={d}, end={start}/100")
+                count += 1
+            require(end.a <= right.a and right.b <= end.b, "odd terminal cutoff")
+        finally:
+            mp.iv.prec = saved
+    print(f"PASS: {count} finite odd tail weights against 240-bit integrals")
+
+
 def main():
     mp.iv.prec = 140
     base = Path(__file__).parent
     odd = runpy.run_path(str(base / "verify_all_odd_waring_and_transversal.py"))
     even = runpy.run_path(str(base / "verify_all_even_waring_and_nontransversal.py"))
+    d5 = runpy.run_path(str(base / "verify_waring_cone_crofton_attack.py"))
+    d67 = runpy.run_path(str(base / "verify_all_d_waring_and_semigroup.py"))
+    d89 = runpy.run_path(str(base / "verify_semigroup_jet_and_waring_d89.py"))
+    check_finite_weights(odd)
     eps = F(1, 2**110)
-    for check in [odd, even]:
-        for h in [F(1, 1024), F(1, 32), F(3, 8)]:
+    for check in [odd, even, d5, d67, d89]:
+        for h in [F(1, 1024), F(1, 256), F(1, 64), F(1, 32), F(3, 8)]:
             bracket = check["node_bracket"]
             for k in (1, 12, 31, 255):
                 x = k * h

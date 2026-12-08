@@ -346,8 +346,8 @@ six for the complex characteristic function after its fourth term
 also needs the odd terms in even chaos. The [compact Fourier test](BRIDGE.md)
 gives an alternative rigorous treatment of the tail. The [Waring note](WARING_ALL_DEGREES.md)
 and [140-bit checkers](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
-record the finite replays
-(**R**, gemini-fc45, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)).
+record the all-degree argument and finite replays
+(**P+C, author only**, gemini-fc45, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)).
 For the uniform derivations see [odd orders from 101](WARING_ODD.md)
 and [even orders from 216](WARING_EVEN.md) (**P+C, author only**).
 The qualitative dyadic-variance proof and disjoint Hermite-product extension in

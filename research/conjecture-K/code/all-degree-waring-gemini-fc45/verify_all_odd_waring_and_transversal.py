@@ -849,6 +849,35 @@ def certify_crit_roots_iv(poly_t_coeffs, approx_roots):
 # ==============================================================================
 # GATE 4: 140-bit Batch Proof of ALL 45 Remaining Odd Degrees d in {11, 13, ..., 99}
 # ==============================================================================
+def finite_tail_cells(c_U_d, r4_d):
+    """Gate 4 grid and the complete 140-bit prefactor tested by verify_waring_grids."""
+    dt_f = mp.iv.mpf(2) / mp.iv.mpf(25)  # 0.08
+    dt_c = mp.iv.mpf(1) / mp.iv.mpf(2)   # 0.50
+    dt_vl = mp.iv.mpf(2)                 # 2.00
+    nf_t = ceil_hi((mp.iv.mpf("5.5") - c_U_d) / mp.iv.mpf("0.08"))
+    t_split = c_U_d + mp.iv.mpf(nf_t) * dt_f
+    nc_t = 58
+    t_split2 = t_split + mp.iv.mpf(nc_t) * dt_c
+    nvl_t = 80
+    t_end_d = t_split2 + mp.iv.mpf(nvl_t) * dt_vl
+    t_cells_d = []
+    for kt in range(nf_t):
+        ta = (c_U_d + mp.iv.mpf(kt) * dt_f).a
+        tb = (c_U_d + mp.iv.mpf(kt + 1) * dt_f).b
+        t_cells_d.append((ta, tb, (tb * tb).b, dt_f))
+    for kt in range(nc_t):
+        ta = (t_split + mp.iv.mpf(kt) * dt_c).a
+        tb = (t_split + mp.iv.mpf(kt + 1) * dt_c).b
+        t_cells_d.append((ta, tb, (tb * tb).b, dt_c))
+    for kt in range(nvl_t):
+        ta = (t_split2 + mp.iv.mpf(kt) * dt_vl).a
+        tb = (t_split2 + mp.iv.mpf(kt + 1) * dt_vl).b
+        t_cells_d.append((ta, tb, (tb * tb).b, dt_vl))
+
+    return t_end_d, [(a, b, b2, (mp.iv.mpf(2) / (mp.iv.pi * r4_d)) * dt / (a * b))
+                     for a, b, b2, dt in t_cells_d]
+
+
 def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
     degrees = list(range(11, 100, 2)) if only_degrees is None else sorted(set(only_degrees))
     require(degrees and all(d in range(11, 100, 2) for d in degrees), "expected odd degrees in 11..99")
@@ -1190,10 +1219,7 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         # Certify tiny-M regime (0 < M <= 0.01) analytically (at M <= 0.01, 1/M^2 >= 10000):
         M_min = mp.iv.mpf(1) / mp.iv.mpf(100)
         gam_rtd_d = gam_d * sqrt_d
-        edges_d = [U_sp_d, U_sp2_d]
-        rates_d = [d_mid, d_inf, d_inf2]
-        require(c_U_d.b < U_sp_d.a and U_sp_d.b < U_sp2_d.a, "unordered frequency bands")
-        kap_u_d = min((gam_rtd_d * c_U_d * c_U_d).a, d_mid.a, d_inf.a, d_inf2.a)
+        kap_u_d = min((gam_rtd_d * c_U_d * c_U_d).a, d_mid.a, d_inf.a)
         require(mp.iv.mpf(2) * mp.iv.mpf(kap_u_d) / (M_min * M_min) > mp.iv.mpf(3), f"d={d} tiny-M mono")
         gain_c4_d = (mp.iv.mpf(2) / pi_iv) * q_init_d * (mp.iv.exp(mp.iv.mpf("-0.5")) / mp.iv.mpf(3))
         tail_c4_d = (mp.iv.mpf(2) / (pi_iv * r4_d * c_U_d * (M_min ** 3))) * (
@@ -1202,37 +1228,21 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         )
         require(tail_c4_d < gain_c4_d, f"d={d} tiny-M failed: {tail_c4_d} >= {gain_c4_d}")
 
-        # Build tau cells for degree d: [c_U_d, 5.5] at 0.08 + [5.5, 34.5] at 0.50 + [34.5, 194.5] at 2.0 (~185 cells total!):
-        dt_f = mp.iv.mpf(2) / mp.iv.mpf(25)  # 0.08
-        dt_c = mp.iv.mpf(1) / mp.iv.mpf(2)   # 0.50
-        dt_vl = mp.iv.mpf(2)                 # 2.00
-        nf_t = ceil_hi((mp.iv.mpf("5.5") - c_U_d) / mp.iv.mpf("0.08"))
-        t_split = c_U_d + mp.iv.mpf(nf_t) * dt_f
-        nc_t = 58
-        t_split2 = t_split + mp.iv.mpf(nc_t) * dt_c
-        nvl_t = 80
-        t_end_d = t_split2 + mp.iv.mpf(nvl_t) * dt_vl
-        t_cells_d = []
-        for kt in range(nf_t):
-            ta = (c_U_d + mp.iv.mpf(kt) * dt_f).a
-            tb = (c_U_d + mp.iv.mpf(kt + 1) * dt_f).b
-            t_cells_d.append((ta, tb, (tb * tb).b, dt_f))
-        for kt in range(nc_t):
-            ta = (t_split + mp.iv.mpf(kt) * dt_c).a
-            tb = (t_split + mp.iv.mpf(kt + 1) * dt_c).b
-            t_cells_d.append((ta, tb, (tb * tb).b, dt_c))
-        for kt in range(nvl_t):
-            ta = (t_split2 + mp.iv.mpf(kt) * dt_vl).a
-            tb = (t_split2 + mp.iv.mpf(kt + 1) * dt_vl).b
-            t_cells_d.append((ta, tb, (tb * tb).b, dt_vl))
-
+        t_end_d, t_cells_d = finite_tail_cells(c_U_d, r4_d)
         pref_t_d = []
         phi1_t_d = []
         k0_t_d = []
         t_tup_d = []
-        for ta, tb, tb2_hi, d_t in t_cells_d:
-            p1 = mp.iv.exp(-cell_decay(ta, tb, edges_d, rates_d))
-            pr = (mp.iv.mpf(2) / (pi_iv * r4_d)) * d_t / (ta * ta)
+        for ta, tb, tb2_hi, pr in t_cells_d:
+            # Take the weakest decay across ALL bands intersecting [ta, tb] (sound even when a cell straddles U_sp_d or U_sp2_d):
+            dec_cands = []
+            if ta <= U_sp_d.b:
+                dec_cands.append(d_mid.a)
+            if tb >= U_sp_d.a and ta <= U_sp2_d.b:
+                dec_cands.append(d_inf.a)
+            if tb >= U_sp2_d.a:
+                dec_cands.append(d_inf2.a)
+            p1 = mp.iv.exp(-mp.iv.mpf(min(dec_cands)))
             t_tup_d.append((ta._mpi_[0], tb._mpi_[1], tb2_hi._mpi_[1]))
             pref_t_d.append(pr._mpi_[1])
             phi1_t_d.append((pr * p1)._mpi_[1])
@@ -1272,7 +1282,7 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
                 ta_g = mp.iv.mpf("0.004") + mp.iv.mpf(jt) * dt
                 tb_g = ta_g + dt
                 require((M_hi * tb_g).b <= U0.a, "Gate 4 query beyond the certified grid")
-                du2_v = max(mp.iv.mpf(0), diff_u2_d_box((M_lo * ta_g).a, (M_hi * tb_g).b))
+                du2_v = diff_u2_d_box((M_lo * ta_g).a, (M_hi * tb_g).b)
                 gain_k1_lo += (
                     (mp.iv.mpf(2) / pi_iv)
                     * dt
@@ -1342,7 +1352,16 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
                     phi_sum_t = mpf_add(phi_sum_t, mpf_mul(phi1_t_d[idx_t], fast_exp_t4(exp_lo_t), PREC, round_up), PREC, round_up)
 
                 phi_tail_t = mpf_mul(M_hi_t, phi_sum_t, PREC, round_up)
-                k_inf_iv = terminal_decay(t_end_d, gam_rtd_d, r_safe_iv, edges_d, rates_d)
+                # Explicit all-band minimum for r_j * tau across ALL bands in (0, inf) when tau >= t_end_d:
+                inv_r2_d = one_iv / (r_safe_iv * r_safe_iv)
+                k_inf_iv = mp.iv.mpf(
+                    min(
+                        (gam_rtd_d * t_end_d * t_end_d).a,
+                        (d_mid * mp.iv.mpf(max(inv_r2_d.a, ((t_end_d / U_sp_d) ** 2).a))).a,
+                        (d_inf * mp.iv.mpf(max(inv_r2_d.a, ((t_end_d / U_sp2_d) ** 2).a))).a,
+                        (d_inf2 * inv_r2_d).a,
+                    )
+                )
                 rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d * t_end_d)) * mp.iv.exp(-d_inf2 - k_inf_iv * om2_lo_iv / M_hi2)
                 tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
                 require(

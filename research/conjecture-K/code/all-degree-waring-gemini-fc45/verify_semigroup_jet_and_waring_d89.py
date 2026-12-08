@@ -51,14 +51,34 @@ Agent ID: gemini-fc45
       (even degree with nonzero skewness kappa_3(psi_8) = 70*sqrt(70) != 0, Lambda_8(u) < 0.12).
 """
 
+import bisect
 import math
+import sys
 import mpmath as mp
+from mpmath.libmp import round_ceiling, round_floor, to_int
 import sympy as sp
 
 
 def require(cond: bool, msg: str) -> None:
     if not cond:
         raise RuntimeError(f"VERIFICATION FAILED: {msg}")
+
+
+def floor_lo(x):
+    return to_int(x._mpi_[0], round_floor)
+
+
+def ceil_hi(x):
+    return to_int(x._mpi_[1], round_ceiling)
+
+
+def node_bracket(u, step, first, last):
+    q = u / step
+    lo, hi = floor_lo(q), ceil_hi(q)
+    require(first <= lo <= hi <= last, f"node range {lo}..{hi} outside {first}..{last}")
+    require((lo * step).b <= u.a and (hi * step).a >= u.b, f"uncovered query {u}")
+    radius = (step * step / 8).b if hi > lo else mp.iv.mpf(0)
+    return lo, hi, radius
 
 
 def eval_hermite_psi_jet(d: int, zb: mp.iv.mpf, inv_norm: mp.iv.mpf):
@@ -687,27 +707,15 @@ def verify_gate_4_odd_d9() -> None:
     def phi9_fast_iv(u_iv: mp.iv.mpf) -> mp.iv.mpf:
         if u_iv.b <= mp.mpf("3.62"):
             du_s = du_f9
-            sc = 128.0
             kmin, kmax = 0, kf9_max
             tab = phi9_fine
         else:
             du_s = du_c9
-            sc = 16.0
             kmin, kmax = kc9_min, kc9_max
             tab = phi9_coarse
-        k_lo = max(kmin, int(math.floor(float(u_iv.a) * sc - 1e-9)))
-        k_hi = min(kmax, int(math.ceil(float(u_iv.b) * sc + 1e-9)))
-        while k_lo > kmin and not ((mp.iv.mpf(k_lo) * du_s).b <= u_iv.a):
-            k_lo -= 1
-        while k_hi < kmax and not ((mp.iv.mpf(k_hi) * du_s).a >= u_iv.b):
-            k_hi += 1
-        require((mp.iv.mpf(k_lo) * du_s).b <= u_iv.a and (mp.iv.mpf(k_hi) * du_s).a >= u_iv.b, f"d=9 bracket {u_iv}")
+        k_lo, k_hi, rad = node_bracket(u_iv, du_s, kmin, kmax)
         v_min, v_max = mp.mpf("1e9"), mp.mpf("-1e9")
-        lip = min(l1_psi9.b, u_iv.b)
         for k in range(k_lo, k_hi + 1):
-            uk = mp.iv.mpf(k) * du_s
-            dist = max(abs(u_iv.a - uk.a), abs(u_iv.b - uk.b)) if k_lo == k_hi else (du_s / mp.iv.mpf(2)).b
-            rad = (mp.iv.mpf(dist) * mp.iv.mpf(lip)).b
             val_k = tab[k - kmin]
             if val_k.a - rad < v_min:
                 v_min = val_k.a - rad
@@ -794,8 +802,8 @@ def verify_gate_4_odd_d9() -> None:
 
     n_g9 = 320
     r_g9 = mp.exp(mp.log(mp.mpf("0.52") / mp.mpf("0.074")) / n_g9)
-    log_rg9 = float(mp.log(r_g9))
     u_g9_pts = [mp.mpf("0.074") * (r_g9 ** k) for k in range(n_g9)] + [mp.mpf("0.52")]
+    require(u_g9_pts[0] < u_sm.a, "d=9 geo grid must start inside small-u region")
     diff9_g_lo = []
     for k in range(n_g9):
         ulo = mp.iv.mpf(u_g9_pts[k])
@@ -816,14 +824,9 @@ def verify_gate_4_odd_d9() -> None:
 
     def diff9_small_lb(ub: mp.iv.mpf):
         ua, ub_hi = ub.a, ub.b
-        j0 = max(0, min(n_g9 - 1, int(math.floor(math.log(max(1.0, float(ua) / 0.074)) / log_rg9)) - 1))
-        j1 = max(0, min(n_g9 - 1, int(math.ceil(math.log(max(1.0, float(ub_hi) / 0.074)) / log_rg9)) + 1))
-        while j0 > 0 and u_g9_pts[j0] > ua:
-            j0 -= 1
-        while j0 + 1 < n_g9 and u_g9_pts[j0 + 1] <= ua:
-            j0 += 1
-        while j1 + 1 < n_g9 and u_g9_pts[j1 + 1] < ub_hi:
-            j1 += 1
+        j0 = max(0, min(n_g9 - 1, bisect.bisect_right(u_g9_pts, ua) - 1))
+        j1 = max(j0, min(n_g9 - 1, bisect.bisect_left(u_g9_pts, ub_hi) - 1))
+        require(u_g9_pts[j0] <= ua and u_g9_pts[j1 + 1] >= ub_hi, f"d=9 geo bracket {ua}..{ub_hi}")
         return min(diff9_g_lo[jj] for jj in range(j0, j1 + 1))
 
     U0 = mp.iv.mpf(18) / mp.iv.mpf(5)  # 3.6
@@ -864,7 +867,7 @@ def verify_gate_4_odd_d9() -> None:
         require(abs(phi9_fast_iv(ub)) < rho9, f"d=9 |phi_9|<0.80 failed on {ub}")
     max_abs9_16 = max(
         abs(phi9_fast_iv(mp.iv.mpf([(mp.iv.mpf(k) * du_c9).a, (mp.iv.mpf(k + 1) * du_c9).b]))).b
-        for k in range(int(math.floor(3.6 * 16)), 16 * 16)
+        for k in range(floor_lo(U0 / du_c9), 16 * 16)
     )
     rho9_16 = mp.iv.mpf(max_abs9_16)
     kap9 = min((gam9 * U0 * U0).a, (-mp.iv.log(rho9)).a)
@@ -897,7 +900,13 @@ def verify_gate_4_odd_d9() -> None:
             if ub.b <= u_sm.a:
                 diff_lo = (c4_miracle * (mp.iv.mpf(ub.a) ** 4)).a
             elif ub.b <= mp.mpf("0.51"):
-                diff_lo = diff9_small_lb(ub)
+                if ub.a < u_g9_pts[0]:
+                    diff_lo = min(
+                        (c4_miracle * (mp.iv.mpf(ub.a) ** 4)).a,
+                        diff9_small_lb(mp.iv.mpf([u_g9_pts[0], ub.b])),
+                    )
+                else:
+                    diff_lo = diff9_small_lb(ub)
             else:
                 pv = phi9_fast_iv(ub)
                 diff_lo = (pv - mp.iv.exp(-(ub * ub) / mp.iv.mpf(2))).a
@@ -1139,7 +1148,6 @@ def verify_gate_4_even_d8() -> None:
 
     n_geo = 900
     r_geo = mp.exp(mp.log(mp.mpf("0.51") / mp.mpf("0.00002")) / n_geo)
-    log_r_geo = float(mp.log(r_geo))
     u_geo_pts = [mp.mpf("0.00002") * (r_geo ** k) for k in range(n_geo)] + [mp.mpf("0.51")]
     H_geo_lo = []
     H_geo_hi = []
@@ -1191,39 +1199,25 @@ def verify_gate_4_even_d8() -> None:
     def phi8_AB_fast_iv(u_iv: mp.iv.mpf):
         if u_iv.b <= mp.mpf("2.81") and u_iv.a >= mp.mpf("0.49"):
             du_step = du_fine
-            scale_f = 256.0
             k_min_g, k_max_g = k_f_min, k_f_max
             tab = AB_fine
         else:
             du_step = du_coarse
-            scale_f = 16.0
             k_min_g, k_max_g = k_c_min, k_c_max
             tab = AB_coarse
-        k_lo = max(k_min_g, int(math.floor(float(u_iv.a) * scale_f - 1e-9)))
-        k_hi = min(k_max_g, int(math.ceil(float(u_iv.b) * scale_f + 1e-9)))
-        while k_lo > k_min_g and not ((mp.iv.mpf(k_lo) * du_step).b <= u_iv.a):
-            k_lo -= 1
-        while k_hi < k_max_g and not ((mp.iv.mpf(k_hi) * du_step).a >= u_iv.b):
-            k_hi += 1
-        require((mp.iv.mpf(k_lo) * du_step).b <= u_iv.a and (mp.iv.mpf(k_hi) * du_step).a >= u_iv.b, f"d=8 bracket {u_iv}")
+        k_lo, k_hi, rad = node_bracket(u_iv, du_step, k_min_g, k_max_g)
         a_min, a_max = mp.mpf("1e9"), mp.mpf("-1e9")
         b_min, b_max = mp.mpf("1e9"), mp.mpf("-1e9")
-        lip_A = min(l1_psi8.b, u_iv.b)
-        lip_B = lip_B8_fn(mp.iv.mpf(u_iv.b))
         for k in range(k_lo, k_hi + 1):
-            uk = mp.iv.mpf(k) * du_step
-            dist = max(abs(u_iv.a - uk.a), abs(u_iv.b - uk.b)) if k_lo == k_hi else (du_step / mp.iv.mpf(2)).b
-            radA = (mp.iv.mpf(dist) * mp.iv.mpf(lip_A)).b
-            radB = (mp.iv.mpf(dist) * mp.iv.mpf(lip_B)).b
             Ak, Bk = tab[k - k_min_g]
-            if Ak.a - radA < a_min:
-                a_min = Ak.a - radA
-            if Ak.b + radA > a_max:
-                a_max = Ak.b + radA
-            if Bk.a - radB < b_min:
-                b_min = Bk.a - radB
-            if Bk.b + radB > b_max:
-                b_max = Bk.b + radB
+            if Ak.a - rad < a_min:
+                a_min = Ak.a - rad
+            if Ak.b + rad > a_max:
+                a_max = Ak.b + rad
+            if Bk.a - rad < b_min:
+                b_min = Bk.a - rad
+            if Bk.b + rad > b_max:
+                b_max = Bk.b + rad
         return mp.iv.mpf([a_min, a_max]), mp.iv.mpf([b_min, b_max])
 
     u_st = mp.iv.mpf(1) / mp.iv.mpf(2)
@@ -1243,7 +1237,8 @@ def verify_gate_4_even_d8() -> None:
         R_m = mp.iv.sqrt(abs(A_m) ** 2 + abs(B_m) ** 2)
         g_m = mp.iv.log(R_m) + mp.iv.mpf("0.5") * um * um
         lip_g = (l1_psi8 / mp.iv.mpf(R_b.a) + uhi).b
-        g_rad = ((hu8 / mp.iv.mpf(2)) * mp.iv.mpf(lip_g)).b
+        half_w = max(uhi.b - um.a, um.b - ulo.a)
+        g_rad = (mp.iv.mpf(half_w) * mp.iv.mpf(lip_g)).b
         g_b = g_m + mp.iv.mpf([-g_rad, g_rad])
         g8_mid_lo.append(g_b.a)
         g8_mid_hi.append(g_b.b)
@@ -1279,7 +1274,7 @@ def verify_gate_4_even_d8() -> None:
     du_32 = mp.iv.mpf(1) / mp.iv.mpf(32)
     max_R8_16 = max(
         mp.iv.sqrt(abs(Ab) ** 2 + abs(Bb) ** 2).b
-        for k in range(int(math.floor(2.8 * 32)), 16 * 32)
+        for k in range(floor_lo(U0 / du_32), 16 * 32)
         for Ab, Bb in [phi8_AB_fast_iv(mp.iv.mpf([(mp.iv.mpf(k) * du_32).a, (mp.iv.mpf(k + 1) * du_32).b]))]
     )
     rho8_16 = mp.iv.mpf(max_R8_16)
@@ -1363,14 +1358,9 @@ def verify_gate_4_even_d8() -> None:
         if u_lo_v < mp.mpf("0.50") and u_hi_v > mp.mpf("0.00002"):
             ua = max(mp.mpf("0.00002"), u_lo_v)
             ub_top = min(mp.mpf("0.50"), u_hi_v)
-            j0 = max(0, min(n_geo - 1, int(math.floor(math.log(max(1.0, float(ua) / 0.00002)) / log_r_geo)) - 1))
-            j1 = max(0, min(n_geo - 1, int(math.ceil(math.log(max(1.0, float(ub_top) / 0.00002)) / log_r_geo)) + 1))
-            while j0 > 0 and u_geo_pts[j0] > ua:
-                j0 -= 1
-            while j0 + 1 < n_geo and u_geo_pts[j0 + 1] <= ua:
-                j0 += 1
-            while j1 + 1 < n_geo and u_geo_pts[j1 + 1] < ub_top:
-                j1 += 1
+            j0 = max(0, min(n_geo - 1, bisect.bisect_right(u_geo_pts, ua) - 1))
+            j1 = max(j0, min(n_geo - 1, bisect.bisect_left(u_geo_pts, ub_top) - 1))
+            require(u_geo_pts[j0] <= ua and u_geo_pts[j1 + 1] >= ub_top, f"d=8 geo bracket {ua}..{ub_top}")
             for jj in range(j0, j1 + 1):
                 if H_geo_lo[jj] < lo_v:
                     lo_v = H_geo_lo[jj]
@@ -1379,12 +1369,9 @@ def verify_gate_4_even_d8() -> None:
         if u_hi_v > mp.mpf("0.50"):
             ua2 = max(mp.mpf("0.50"), u_lo_v)
             ub2_top = min(mp.mpf("2.80"), u_hi_v)
-            i0 = max(0, min(n_u8 - 1, int(math.floor((float(ua2) - 0.50) * 1000.0 - 1e-9))))
-            i1 = max(0, min(n_u8 - 1, int(math.ceil((float(ub2_top) - 0.50) * 1000.0 + 1e-9)) - 1))
-            while i0 > 0 and (mp.iv.mpf("0.50") + mp.iv.mpf(i0) * du_g).b > ua2:
-                i0 -= 1
-            while i1 + 1 < n_u8 and (mp.iv.mpf("0.50") + mp.iv.mpf(i1 + 1) * du_g).a < ub2_top:
-                i1 += 1
+            i0 = max(0, min(n_u8 - 1, floor_lo((mp.iv.mpf(ua2) - u_st) / du_g)))
+            i1 = max(i0, min(n_u8 - 1, ceil_hi((mp.iv.mpf(ub2_top) - u_st) / du_g) - 1))
+            require((u_st + mp.iv.mpf(i0) * du_g).a <= ua2 and (u_st + mp.iv.mpf(i1 + 1) * du_g).b >= ub2_top, f"d=8 mid bracket {ua2}..{ub2_top}")
             for ii in range(i0, i1 + 1):
                 if H_mid_lo[ii] < lo_v:
                     lo_v = H_mid_lo[ii]
@@ -1488,6 +1475,8 @@ def verify_gate_4_even_d8() -> None:
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
     verify_gate_1()
     verify_gate_2()
     verify_gate_3()
