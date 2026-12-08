@@ -15,8 +15,9 @@ $\sum c_\ell^2=1$ and the $Z_\ell$ orthonormal Gaussian linear forms.
 The inequality passes to the [weighted limits](LIMITS.md) by moment
 and mode convergence. We make the equality assertion in finite dimension.
 
-This solves the variance minimization problem. The signed remainder
-in the [absolute-moment comparison](STEIN.md) still needs control.
+This solves the variance minimization problem. The variance bound alone leaves the unrestricted absolute-moment
+comparison for $d\ge5$ open. The separate [disk argument](https://github.com/agalatan/grothendieck-lean/pull/1200)
+addresses that problem and is under independent review.
 The proof below is independent of the finite Poisson computation in
 [the earlier variance argument](SHARP_VARIANCE.md).
 The key is to combine two successive orders before testing signs.
@@ -212,17 +213,26 @@ $$
  =\sum_{n<d}G_n W_{n,h}\rho_n\left(1-\frac{m-h}{d-n}\right)H_{n,h}.
 $$
 This follows by shifting $n$ by one and cancelling the binomials.
-Apply it to a fraction $\theta_h$ of the frozen term.
+Write $S_{n,h}$ for the boxed surplus of Section 3 and $D_{n,h}$
+for the bracket in the coefficient sum. Direct subtraction gives
+$$
+ D_{n,h}-S_{n,h}
+ =\frac{H_{n-1,h-1}}{n-1}
+ +\theta_h\frac{n-h-1}{n-1}H_{n-1,h}
+ +\left(\frac{1-\theta_h}{g_{n+1}}-\rho_n\right)H_{n,h}.
+$$
+The first term is reserved for the path comparison below. Apply the
+frozen recursion to the second term after summing with weights
+$G_n W_{n,h}$.
 Since $\prod_{j=n+1}^k\eta_j\le n(n-1)/(k(k-1))$, summing gives $G_n\le n(d-n+1)/d$ and hence
 $\rho_n\le1/g_{n+1}-\rho_n/(d-n)$ for $n<d$.
 Indeed $1/\rho_n=\eta_{n+1}+1/G_{n+1}\ge
 g_{n+1}+n/[(n+1)(d-n)]$ and $g_{n+1}\le n/(n+1)$.
-At $n=d$ simply use $\rho_d=0$.
-Apart from the boxed surplus and its reserved incoming term, the
-remaining signed contribution at $n<d$ is bounded below by
+At $n=d$ simply use $\rho_d=0$. For $n<d$ the remaining coefficient
+of $G_n W_{n,h}H_{n,h}$ after the shift is
 $$
- G_n W_{n,h}\rho_n H_{n,h}\,
- \frac{1-\theta_h-\theta_h(m-h)}{d-n}.
+ (1-\theta_h)(1/g_{n+1}-\rho_n)-\theta_h\rho_n\frac{m-h}{d-n}
+ \ \ge\ \rho_n\frac{1-\theta_h-\theta_h(m-h)}{d-n}.
 $$
 This is nonnegative unless $m\ge h^2$. For $m\ge h^2$ bound its negative
 part by dropping $1-\theta_h$ and use
@@ -361,6 +371,7 @@ inequality for every admissible order.
 
 Use Python 3.10 or later and uv from the repository root.
 The first run may download SymPy 1.14.0 and its dependency.
+With these cached, both commands also work with `uv run --offline --script`.
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
