@@ -609,7 +609,7 @@ universal Crofton–OU nodal perimeter lower bound with $c_* > 7/25$. A companio
 [barrier catalogue](../../janson-chaos/BARRIERS.md) records exact rational and
 interval counterexamples to two-copy chaos monotonicity ($d \ge 3$),
 coordinatewise Lindeberg replacement, odd-degree spherical $L^1/L^2$ comparison,
-sublevel zero-bias positivity, single-crossing of conditional $\tau_1 - 1$, and
+single-crossing of conditional $\tau_1 - 1$, and
 individual coordinate or 2D hyperbolic slice positivity.
 [P and P + C, author only · gemini-fc45 · 3.66a–3.66c · [research map](../../janson-chaos/RESEARCH.md) and [checkers](code/all-degree-waring-gemini-fc45/README.md)].
 

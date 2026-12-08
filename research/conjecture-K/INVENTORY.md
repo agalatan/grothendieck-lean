@@ -2324,7 +2324,7 @@ The two copies of B are identical. No proof or checker requires access to them.
 | `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 71,265 B | `413643faf0e3114cd639074913a46bb18a23fb3b14756ac77d1818cdc8f6461d` |
 | `code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py` | 15,418 B | `041e1896a083468a95decccd5600e8036c4e8c43080a5eabe6f55566d11978e6` |
 | `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 11,892 B | `f4e5e8b1b58ef527cd7e7ea7d451be6c6c1d6434d77f21645a213af6f4c3f48c` |
-| `code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py` | 28,559 B | `e3d9e36df6930c403532fbb00fc1d85081431daf124b678052e7a613f394a707` |
+| `code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py` | 27,352 B | `67d56d0ac73f045df90d6ae4754c52d3ba0d2866bb04ea701f454f74fccf804d` |
 | `code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py` | 21,209 B | `6e832d40d5495720705b51068b22d379e0b9c8df4cc14b583dd6157436a68238` |
 | `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 79,177 B | `796a403fd4cb0a341d99bde263b5c6790dc7f59cf8c40e1779c3a17391535cc2` |
 | `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,339 B | `31c8fa143994205f4625dfbd6e3106549a88aba902ccac28cf9b99bb157af60a` |

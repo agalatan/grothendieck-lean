@@ -236,7 +236,7 @@ calculation for [hyperplanes](DIRECTIONS.md).
 
 ## Shortcuts already tested
 
-See [`BARRIERS.md`](BARRIERS.md) for the complete 14-item counterexample catalogue with exact witnesses and interval checkers (including 2-copy chaos non-monotonicity for $d \ge 3$, coordinate-by-coordinate Lindeberg failure at $d=2$, spherical/Helmholtz/$\mathrm{CD}(1,\infty)$ Wallis barriers, sublevel zero-bias negativity on $\psi_2$, $\ge 3$ crossings of $\mathbb{E}[\tau_1(\psi_5)\mid |\psi_5|=r]-1$, and per-coordinate slice negativity).
+See [`BARRIERS.md`](BARRIERS.md) for the complete 14-item counterexample catalogue with exact witnesses and interval checkers (including 2-copy chaos non-monotonicity for $d \ge 3$, coordinate-by-coordinate Lindeberg failure at $d=2$, spherical/Helmholtz/$\mathrm{CD}(1,\infty)$ Wallis barriers, $\ge 3$ crossings of $\mathbb{E}[\tau_1(\psi_5)\mid |\psi_5|=r]-1$, and per-coordinate slice negativity).
 
 | Proposed inference | What prevents it |
 |---|---|

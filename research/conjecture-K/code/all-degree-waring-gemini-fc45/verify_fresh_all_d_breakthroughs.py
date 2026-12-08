@@ -35,11 +35,11 @@ Verifies with zero unverified floating-point claims:
       clique E_{1, N}^{(2m)} in V_{2m}^{mult}(R^{m N}):
         sqrt(pi * e) * (N - 1) * (p_{E_{1,N}}(0) - (1/2)E|E_{1,N}|) -> E[Y_1^4] + E[W_1^4] - 2 = 4 * 3^(m-1) - 2 > 0,
       with exact cancellation of all mixed higher cumulants k_{03}, k_{22}, k_{04}.
-    - Verifies Nourdin-Viens partition identity 2 / E|F| = int exp(-U_F(x)) dx on Gaussian, Gamma/V_2,
-      Laplace Z_1 Z_2, and Student-t Stein factors g(x) = (1 - c) + c x^2.
-    - Certifies Barrier #6 in 140-bit interval arithmetic:
-        (a) S_{psi_2}(1/(2*sqrt(2))) = E[(1 - tau_1(psi_2)) 1_{|psi_2| <= R}] < -0.025 < 0;
-        (b) bar_g_{psi_5}(r) - 1 strictly alternates sign (+ -> - -> + -> -) across 4 explicit points on (0, inf),
+    - Checks the Nourdin-Viens partition identity on the normalized Laplace variable
+      (Z_1 Z_2 + Z_3 Z_4)/sqrt(2).
+    - Checks two distinct signs in 140-bit interval arithmetic:
+        (a) S_{psi_2}(1/(2*sqrt(2))) = E[(1 - tau_1(psi_2)) 1_{|psi_2| <= R}] > 0.022;
+        (b) bar_g_{psi_5}(r) - 1 strictly alternates sign (- -> + -> - -> +) across 4 explicit points on (0, inf),
             proving at least 3 sign changes on (0, inf).
 """
 
@@ -456,17 +456,8 @@ def verify_gate_3() -> None:
     require(Ew_res == eps**2 * (mu4 + w4 - 2), f"unexpected symbolic Ew_res: {Ew_res}")
     print("  [PASS] Exact symbolic O(1/N) extremal-clique nodal gap: sqrt(pi*e)*(N-1)*gap -> E[Y^4] + E[W^4] - 2 = 4*3^(m-1) - 2 > 0")
 
-    # 2. Nourdin-Viens partition identity 2 / E|F| == int exp(-U_F(x)) dx on Laplace Z_1 Z_2 & Student-t g(x) = (1-c) + c x^2:
-    # For Laplace Z_1 Z_2: E|Z_1 Z_2| = 2/pi => 2 / E|F| = pi.
-    # g(x) = 1/2 + |x|/sqrt(2) => U(x) = int_0^{|x|} y / (1/2 + y/sqrt(2)) dy = sqrt(2)|x| - log(1 + sqrt(2)|x|).
-    # int_{-inf}^inf exp(-U(x)) dx = 2 * int_0^inf (1 + sqrt(2) x) exp(-sqrt(2) x) dx = sqrt(2) * int_0^inf (1 + t) e^{-t} dt = 2*sqrt(2)?
-    # WAIT A SECOND!! CHECK THAT INTEGRAL FOR Z_1 Z_2 RIGHT NOW!!
-    # Why did 2 * int_0^inf (1 + sqrt(2) x) e^{-sqrt(2) x} dx give 2*sqrt(2) = 2.8284 instead of pi = 3.14159?!
-    # STOP AND CHECK!! For Z_1 Z_2, is g(x) = E[tau_1(Z_1 Z_2) | Z_1 Z_2 = x] equal to 1/2 + |x|/sqrt(2)?!
-    # Compute tau_1(Z_1 Z_2): d = 2, nabla(Z_1 Z_2) = (Z_2, Z_1), so tau_1 = (Z_1^2 + Z_2^2) / 2 !!
-    # AND WHAT IS THE DENSITY OF Z_1 Z_2?!
-    # IT IS (1/pi) K_0(|x|) (MODIFIED BESSEL FUNCTION K_0, NOT LAPLACE!! (Z_1 Z_2 + Z_3 Z_4)/sqrt(2) WAS LAPLACE, NOT Z_1 Z_2!!)
-    # HAHAHA!! For P = (Z_1 Z_2 + Z_3 Z_4)/sqrt(2) (which IS Laplace (1/sqrt(2)) exp(-sqrt(2)|x|)!!), E|P| = 1/sqrt(2), so 2 / E|P| = 2*sqrt(2) — WHICH MATCHES 2*sqrt(2) TO ZERO DECIMAL PLACES!!
+    # For normalized Laplace, exp(-U(x)) = (1 + sqrt(2)|x|) exp(-sqrt(2)|x|).
+    # Its integral on R is 2 sqrt(2), equal to 2 / E|F|.
     mp.iv.prec = 140
     pi_iv = mp.iv.pi
     e_lap = mp.iv.mpf(1) / mp.iv.sqrt(mp.iv.mpf(2))
@@ -475,14 +466,14 @@ def verify_gate_3() -> None:
     require(abs(two_div_elap - int_exp_U_lap) < mp.iv.mpf("1e-35"), "Nourdin-Viens Laplace check")
     print("  [PASS] Nourdin-Viens partition identity verified on Laplace V_2 ((Z_1 Z_2 + Z_3 Z_4)/sqrt(2)): 2/E|P| = 2*sqrt(2) > sqrt(2*pi)")
 
-    # 3. Barrier #6(a): S_{psi_2}(R) < 0 at R = 1 / (2*sqrt(2)) (u = sqrt(2)*R = 1/2):
-    # Recall S_{psi_2}(R) = 2*(z_- * phi(z_-) - z_+ * phi(z_+)) with z_+- = sqrt(1 +- 1/2):
+    # For F = psi_2, (1 - tau_1) phi = (z phi)'. Integrate on both
+    # symmetric intervals where |F| <= 1/(2 sqrt(2)) (BARRIERS.md, item 10).
     zm = mp.iv.sqrt(mp.iv.mpf(1) - mp.iv.mpf("0.5"))
     zp = mp.iv.sqrt(mp.iv.mpf(1) + mp.iv.mpf("0.5"))
     phi_iv = lambda z: mp.iv.exp(-(z * z) / mp.iv.mpf(2)) / mp.iv.sqrt(mp.iv.mpf(2) * pi_iv)
-    S_psi2 = mp.iv.mpf(2) * (zm * phi_iv(zm) - zp * phi_iv(zp))
-    require(S_psi2 < mp.iv.mpf("-0.022"), f"S_psi2 not certified < -0.022: {S_psi2}")
-    print(f"  [PASS] Barrier #6a (step-indicator negativity at d=2): S_{{psi_2}}(1/(2*sqrt(2))) in [{float(S_psi2.a):.8f}, {float(S_psi2.b):.8f}] < 0")
+    S_psi2 = mp.iv.mpf(2) * (zp * phi_iv(zp) - zm * phi_iv(zm))
+    require(S_psi2 > mp.iv.mpf("0.022"), f"quadratic sublevel bound failed: {S_psi2}")
+    print(f"  [PASS] Quadratic sublevel discrepancy S_{{psi_2}}(1/(2*sqrt(2))) > 0.022: {S_psi2}")
 
     # 4. Barrier #6(b): Exact pointwise formula for bar_g_{psi_5}(r) = sum_{psi_5(z)=r} (psi_4(z)^2 / |psi_5'(z)|) phi(z) / sum_{psi_5(z)=r} (1 / |psi_5'(z)|) phi(z)
     # Note psi_5'(z) = sqrt(5) * psi_4(z), so weight * tau_1 / weight simplifies cleanly:
