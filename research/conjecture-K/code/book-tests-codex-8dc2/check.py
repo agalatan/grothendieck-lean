@@ -52,6 +52,19 @@ def stein():
     print(f"Stein: Mills squared difference {gap}, covariance and projection OK")
 
 
+def weighted_five():
+    # FOUR_FACTORS (1a) for zero skewness, MIXED_STABILITY (4) and (5).
+    d = 5
+    k = Q(2, 15*(d-1))
+    ratio = ((Q(643, 2000) + k - Q(437, 1228500)) / Q(29, 100))**2 - 1
+    rho = (7*ratio)**2 * Q(9*d**4*64, 19600*64**d)
+    constant = max(Q(584, 3)*81**(d-1), 8*48*320**4)
+    threshold = rho / (Q(4, 3)*constant + 4*9**d)
+    check(threshold > Q(38, 10**21), "weight-five component")
+    print(f"Weight five: necessary component norm above {threshold}")
+
+
 if __name__ == "__main__":
     mellin()
     stein()
+    weighted_five()

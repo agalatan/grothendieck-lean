@@ -150,7 +150,9 @@ diagonal-free approximation in an atomless Gaussian model.
 [WALSH, §3, (5)](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md)
 gives a finite construction with $L^2$ error at most $\sqrt{d(d-1)/M}$.
 For a one-sided comparison we can instead preserve the conditional mean
-and lose only order $1/M$ in the absolute moment.
+and lose only order $1/M$ in the absolute moment. For the supremum
+alone [spherical compression](COMPRESSION.md) needs fewer variables.
+Here the coupling preserves the input and controls individual influences.
 
 Let $\psi_k=\mathrm{He}_k/\sqrt{k!}$ and
 $\psi_\alpha(X)=\prod_i\psi_{\alpha_i}(X_i)$. Fix a real chaos

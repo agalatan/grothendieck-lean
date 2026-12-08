@@ -709,6 +709,12 @@ and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for
 give explicit ranges with no restriction on the ambient dimension.
 [P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+At [weight five](../../janson-chaos/MIXED_STABILITY.md#the-weighted-boundary-at-five),
+every partition except five ones uses one or two factors of weight at
+least two. Conditioning therefore treats any sum on this boundary.
+A nonlinear maximizer must have an ordinary fifth component of norm
+above $38/10^{21}$ [P, author only · codex-8dc2 · 3.77 · #1064].
+
 [Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
 all within-input Wick contractions after a change of measure. A capped
 exponential weight gives strict comparison at unit variance from order

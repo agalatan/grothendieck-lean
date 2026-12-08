@@ -205,3 +205,67 @@ Since $R^2-1$ is a polynomial of degree at most $2(d-1)$,
 gives $\operatorname{Var}(R^2)\le4\cdot81^{d-1}\mathbb E(R-1)^2$.
 Thus within this family and at any fixed order, convergence of the
 absolute moment to $c$ forces the fourth cumulant to vanish.
+
+## The weighted boundary at five
+
+**P, author only** · codex-8dc2 · [#1064](https://github.com/agalatan/grothendieck-lean/issues/1064).
+This uses the **P+C, author only** bounds (4) and
+[the small-cumulant comparison](STABILITY.md#all-orders-near-the-gaussian-law).
+
+Take a unit real Gaussian chaos of positive integer weight $d\ge5$ on
+finitely or countably many coordinates. Put in $Z$ every coordinate
+of weight strictly greater than $d/3$, and call the rest $X$. Set
+$$
+ t=\|\mathbb E[F\mid X]\|_2,\qquad
+ C_d=\max\{(584/3)\,81^{d-1},\,8/a_0\}.
+$$
+With $s(F)=\mathbb EF^4-3$ we have
+$$
+ \boxed{C_d\Delta(F)\ \ge\ s(F)-(C_d/c+4\cdot9^d)t.}          \tag{5}
+$$
+In particular when $t=0$ the full slope in (4) holds. At **weight five**
+$X$ consists exactly of the weight-one variables. Thus $t$ is the norm
+of the ordinary fifth component. All other partitions, including
+$3+2$ and $2+2+1$, are covered **simultaneously**, with arbitrary
+sharing between terms. Every nonlinear form supported on these other
+partitions satisfies strict comparison. The only equality cases there
+are unit linear forms in the weight-five variables.
+
+**Proof.** Each Hermite term involving $Z$ has total degree one or two
+in $Z$, since three such factors cost more than $d$, counting multiplicity.
+Write $F=aH+tU$ with $a=\sqrt{1-t^2}$, where $tU=\mathbb E[F\mid X]$
+and $H$ and $U$ are orthogonal unit forms whenever present. Omit a
+zero summand and interpret its contributions as zero.
+
+For $H$, conditioning on $X$ leaves a centered linear plus quadratic
+form in $Z$. Its conditional variance minus one has ordinary degree
+at most $2(d-1)$ in $X$. These are the only support requirements in
+the proof of (4), so $C_d\Delta(H)\ge s(H)$. For countably many
+coordinates apply this to normalized finite Hermite truncations.
+Hypercontractivity gives convergence in $L^4$ from convergence in
+$L^2$ since the ordinary degrees are bounded by $d$. The weighted
+[sum of squared projections](STABILITY.md#positive-weights-including-equality-cases)
+gives $s(H)\ge0$ and characterizes equality for every weight.
+
+The triangle inequality gives $\Delta(F)\ge a\Delta(H)-t/c$.
+For $0\le r\le t$ the $L^2$ norm of $aH+rU$ is at most one.
+Hölder and Gaussian hypercontractivity therefore give
+$$
+ \left|\frac{d}{dr}\mathbb E(aH+rU)^4\right|
+ \le4\|aH+rU\|_4^3\|U\|_4\le4\cdot9^d .
+$$
+Integrating yields $s(F)\le a^4s(H)+4\cdot9^d t$ since $a^4\le1$.
+Now use $a^4\le a$ and $s(H)\ge0$ to get (5).
+
+**A necessary size for the remaining component.** If $\rho$ is any
+cutoff giving strict comparison for $0<s(F)\le\rho$ at this weight,
+every nonlinear form with $\mathbb E|F|\ge c$ must have
+$$
+ t>\frac{\rho}{C_d/c+4\cdot9^d}.
+$$
+At five the law is symmetric under $X_i\mapsto(-1)^{w_i}X_i$ on all
+coordinates of weights $w_i$. Taking $\rho=(7A_5^0)^2\rho_5$ from
+[the zero-skewness test](FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
+and using $c>3/4$ gives $t>38/10^{21}$ by
+[exact arithmetic](../research/conjecture-K/code/book-tests-codex-8dc2/check.py).
+This small bound leaves mixtures with a larger ordinary fifth component open.

@@ -140,8 +140,9 @@ From the repository root, run `python3 -B research/conjecture-K/code/book-tests-
 with SymPy (tested with 1.14.0). The [checker](../research/conjecture-K/code/book-tests-codex-8dc2/check.py)
 uses rational and polynomial arithmetic for the trigamma bounds, the
 $11/6$ endpoint, the Mills derivative and the covariance and projection
-constants. The limiting arguments and conditional expectations use the
-paper proofs above.
+constants. It also checks the [weight-five threshold](MIXED_STABILITY.md#the-weighted-boundary-at-five)
+from the stated stability bounds. The limiting arguments and conditional
+expectations use the paper proofs above.
 
 ### Reading the joint limit and density results
 

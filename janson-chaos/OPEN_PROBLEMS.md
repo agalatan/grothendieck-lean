@@ -18,6 +18,11 @@ in every degree. Can one combine its scalar approximation error with a
 constraint specific to a single chaos level? A continuous multiplier
 peaked at one cannot alone beat the [cosine example](MIXTURE.md#why-a-bound-for-approximate-eigenfunctions-alone-cannot-be-sharp).
 
+At weight five the [mixed quadratic bound](MIXED_STABILITY.md#the-weighted-boundary-at-five)
+excludes all nonlinear maximizers with zero ordinary fifth component.
+Can one control the conditional shift from a nonzero fifth component
+when the same weight-one variables also occur in the other terms?
+
 ## 1. Control the whole signed remainder
 
 In [Stein notation](STEIN.md) the precise missing bound is
