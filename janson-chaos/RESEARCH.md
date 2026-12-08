@@ -226,7 +226,7 @@ give entry points. These are source-level statements on this branch.
 
 | Scope | Result | Declaration or module |
 |---|---|---|
-| Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
+| Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L236-L247) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
 | Real $d=2$ and pairs of real second-chaos polynomials on the same Gaussian space, every dimension | Weak including zero and strict for positive second moment. At unit variance the real deficit is at least $cs/1170$ | [Signed](Chaos/NearGauss/Signed.lean) `l1_lt_quadratic`, `pair_l1_lt_quadratic` and [Deficit](Chaos/NearGauss/Deficit.lean) `quadratic_abs_moment_gap` |
 | Complex $H_{1,1}$, arbitrary coefficients | Constant $\sqrt\pi/2$ with strictness for positive second moment | [Wick11](Chaos/NearGauss/Wick11.lean) `complex_wick11_l1_le` and `complex_wick11_l1_lt` |
 | Unit variance, every $d>1$ | Strict comparison for a nonnegative Stein remainder or a sufficiently small residual norm | [Signed identity](STEIN.md#the-signed-identity-in-lean) `l1_lt_of_stein_remainder` and [polynomial test](Chaos/NearGauss/Deficit.lean) `l1_lt_of_polynomial_moments` |

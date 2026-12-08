@@ -64,88 +64,17 @@ private lemma gaussianMeasure_eq_stdGaussian (d : ℕ) :
 private lemma ornsteinUhlenbeck_eq_ouL {d : ℕ} (F : MvPolynomial (Fin d) ℝ) :
     ornsteinUhlenbeck F = ouL F := rfl
 
-private lemma totalDegree_finset_sum {ι α : Type*} (s : Finset α)
-    (f : α → MvPolynomial ι ℝ) :
-    (∑ a ∈ s, f a).totalDegree ≤ s.sup fun a ↦ (f a).totalDegree := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sup_insert]
-    exact (totalDegree_add _ _).trans (max_le_max le_rfl ih)
-
-private lemma totalDegree_pderiv_le {d : ℕ} (i : Fin d) (P : MvPolynomial (Fin d) ℝ) :
-    (pderiv i P).totalDegree ≤ P.totalDegree - 1 := by
-  conv_lhs => rw [P.as_sum, map_sum]
-  refine (totalDegree_finset_sum P.support _).trans ?_
-  refine Finset.sup_le fun s hs ↦ ?_
-  have hs_le : (s.sum fun _ ↦ id) ≤ P.totalDegree := by
-    rw [totalDegree]
-    exact Finset.le_sup (f := fun v : Fin d →₀ ℕ ↦ v.sum fun _ ↦ id) hs
-  rw [MvPolynomial.pderiv_monomial]
-  rcases Nat.eq_zero_or_pos (s i) with h0 | hpos
-  · rw [h0, Nat.cast_zero, mul_zero, monomial_zero, totalDegree_zero]
-    exact Nat.zero_le _
-  · refine (MvPolynomial.totalDegree_monomial_le _ _).trans ?_
-    have hsum_s : (s.sum fun _ ↦ id) = ∑ m : Fin d, s m :=
-      Finsupp.sum_fintype _ _ fun _ ↦ rfl
-    have hsum_sub : ((s - Finsupp.single i 1).sum fun _ ↦ id)
-        = ∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m :=
-      Finsupp.sum_fintype _ _ fun _ ↦ rfl
-    have hle_single : ∀ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m ≤ s m := fun m ↦ by
-      by_cases hm : m = i
-      · subst hm; simp; omega
-      · simp [Finsupp.single_eq_of_ne hm]
-    have h1 : ∑ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m = 1 := by
-      rw [Finset.sum_eq_single i]
-      · simp
-      · intro m _ hmi; simp [Finsupp.single_eq_of_ne hmi]
-      · simp
-    have hadd_one : (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m) + 1
-        = ∑ m : Fin d, s m := by
-      calc (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m) + 1
-          = (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m)
-              + ∑ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m := by rw [h1]
-        _ = ∑ m : Fin d, s m := by
-          rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun m _ ↦ ?_
-          rw [Finsupp.tsub_apply]
-          exact Nat.sub_add_cancel (hle_single m)
-    rw [hsum_sub]
-    rw [hsum_s] at hs_le
-    omega
-
-private lemma eq_C_of_totalDegree_le_zero {d : ℕ} {Q : MvPolynomial (Fin d) ℝ}
-    (hQ : Q.totalDegree ≤ 0) : Q = C (Q.coeff 0) := by
-  ext m
-  by_cases hm : m = 0
-  · subst hm; simp
-  · simp only [coeff_C, Ne.symm hm, ↓reduceIte]
-    by_contra hne
-    have hmem : m ∈ Q.support := mem_support_iff.2 hne
-    have hdeg : (m.sum fun _ e ↦ e) ≤ 0 := (Finset.le_sup hmem).trans hQ
-    have hsum0 : ∑ i : Fin d, m i = 0 := by
-      have hs : (m.sum fun _ e ↦ e) = ∑ i : Fin d, m i := Finsupp.sum_fintype _ _ fun _ ↦ rfl
-      omega
-    have hall0 : ∀ i : Fin d, m i = 0 := fun i ↦
-      Nat.eq_zero_of_le_zero ((Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
-        (Finset.mem_univ i)).trans hsum0.le)
-    exact hm (Finsupp.ext hall0)
-
 private lemma isRealFourthChaos_toChaos4 {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF : IsRealFourthChaos F) : Chaos4 F where
   eig := by rw [← ornsteinUhlenbeck_eq_ouL]; exact hF.2
   quartic i j k l := by
-    have hd1 : (pderiv l F).totalDegree ≤ 3 := by
-      have h := totalDegree_pderiv_le l F; have hf := hF.1; omega
-    have hd2 : (pderiv k (pderiv l F)).totalDegree ≤ 2 := by
-      have h := totalDegree_pderiv_le k (pderiv l F); omega
-    have hd3 : (pderiv j (pderiv k (pderiv l F))).totalDegree ≤ 1 := by
-      have h := totalDegree_pderiv_le j (pderiv k (pderiv l F)); omega
-    have hd4 : (pderiv i (pderiv j (pderiv k (pderiv l F)))).totalDegree ≤ 0 := by
-      have h := totalDegree_pderiv_le i (pderiv j (pderiv k (pderiv l F))); omega
-    exact ⟨(pderiv i (pderiv j (pderiv k (pderiv l F)))).coeff 0,
-      eq_C_of_totalDegree_le_zero hd4⟩
+    refine ⟨_, Chaos.Core.eq_C_of_totalDegree_eq_zero ?_⟩
+    have h := hF.1
+    have h₁ := Chaos.Core.totalDegree_pderiv_le l F
+    have h₂ := Chaos.Core.totalDegree_pderiv_le k (pderiv l F)
+    have h₃ := Chaos.Core.totalDegree_pderiv_le j (pderiv k (pderiv l F))
+    have h₄ := Chaos.Core.totalDegree_pderiv_le i (pderiv j (pderiv k (pderiv l F)))
+    omega
 
 private lemma gaussE_pow_eq_integral {d : ℕ} (F : MvPolynomial (Fin d) ℝ) (m : ℕ) :
     gaussE d (F ^ m) = ∫ x, (eval x F) ^ m ∂(gaussianMeasure d) := by
@@ -390,27 +319,13 @@ private lemma isRealFourthChaos_wickQuarticTerm {d : ℕ} (i j k l : Fin d) :
     IsRealFourthChaos (wickQuarticTerm i j k l) := by
   refine ⟨?_, ?_⟩
   · unfold wickQuarticTerm
-    have hX : ∀ m : Fin d, (X m : MvPolynomial (Fin d) ℝ).totalDegree ≤ 1 := fun m ↦ by
-      rw [X]; exact (totalDegree_monomial_le _ _).trans (by simp)
-    have hXX : ∀ a b : Fin d, (X a * X b : MvPolynomial (Fin d) ℝ).totalDegree ≤ 2 := fun a b ↦
-      (totalDegree_mul _ _).trans (Nat.add_le_add (hX a) (hX b))
-    have hXXXX : ((X i * X j) * (X k * X l) : MvPolynomial (Fin d) ℝ).totalDegree ≤ 4 :=
-      (totalDegree_mul _ _).trans (Nat.add_le_add (hXX i j) (hXX k l))
-    have hCXX : ∀ (r : ℝ) (a b : Fin d),
-        (C r * (X a * X b) : MvPolynomial (Fin d) ℝ).totalDegree ≤ 4 := fun r a b ↦
-      (totalDegree_mul _ _).trans
-        (by rw [totalDegree_C, zero_add]; exact (hXX a b).trans (by decide))
-    have hC4 : ∀ r : ℝ, (C r : MvPolynomial (Fin d) ℝ).totalDegree ≤ 4 := fun r ↦ by
-      simp [totalDegree_C]
-    refine (totalDegree_add _ _).trans (max_le ?_ (hC4 _))
-    refine (totalDegree_add _ _).trans (max_le ?_ (hC4 _))
-    refine (totalDegree_add _ _).trans (max_le ?_ (hC4 _))
-    refine (totalDegree_sub _ _).trans (max_le ?_ (hCXX _ _ _))
-    refine (totalDegree_sub _ _).trans (max_le ?_ (hCXX _ _ _))
-    refine (totalDegree_sub _ _).trans (max_le ?_ (hCXX _ _ _))
-    refine (totalDegree_sub _ _).trans (max_le ?_ (hCXX _ _ _))
-    refine (totalDegree_sub _ _).trans (max_le ?_ (hCXX _ _ _))
-    exact (totalDegree_sub _ _).trans (max_le hXXXX (hCXX _ _ _))
+    have hXX (a b : Fin d) : (X a * X b : MvPolynomial (Fin d) ℝ).totalDegree ≤ 2 :=
+      (totalDegree_mul _ _).trans (by simp)
+    have hCXX (r : ℝ) (a b : Fin d) : (C r * (X a * X b)).totalDegree ≤ 4 :=
+      (totalDegree_mul _ _).trans (by rw [totalDegree_C, zero_add]; exact (hXX a b).trans (by decide))
+    iterate 3 refine (totalDegree_add _ _).trans (max_le ?_ (by rw [totalDegree_C]; decide))
+    iterate 6 refine (totalDegree_sub _ _).trans (max_le ?_ (hCXX _ _ _))
+    exact (totalDegree_mul _ _).trans (Nat.add_le_add (hXX i j) (hXX k l))
   · rw [ornsteinUhlenbeck_eq_ouL]
     unfold wickQuarticTerm
     have hg : gam (X i * X j : MvPolynomial (Fin d) ℝ) (X k * X l)

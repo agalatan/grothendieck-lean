@@ -54,7 +54,7 @@ $$
 Here $(2578/10)^2(3/200000)<(99849/100000)^2$.
 
 For $s\ge3/200000$ the public theorem
-[`real_fourth_chaos_l1_gap_of_cumulant_ge`](Chaos/Fourth/MainResult.lean#L306-L317)
+[`real_fourth_chaos_l1_gap_of_cumulant_ge`](Chaos/Fourth/MainResult.lean#L235-L246)
 gives $D>8\cdot10^{-10}$ at unit variance.
 [`FourthBoxCertified` and `fourthSOSCell_sound`](Chaos/Fourth/SOSSound.lean#L5745-L5786)
 keep the rational target $79788456/10^8$ at each leaf.

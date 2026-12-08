@@ -49,85 +49,19 @@ private lemma gaussianMeasure_eq_stdGaussian (d : ℕ) :
 private lemma ornsteinUhlenbeck_eq_ouL {d : ℕ} (F : MvPolynomial (Fin d) ℝ) :
     ornsteinUhlenbeck F = ouL F := rfl
 
-private lemma totalDegree_finset_sum {ι α : Type*} (s : Finset α)
-    (f : α → MvPolynomial ι ℝ) :
-    (∑ a ∈ s, f a).totalDegree ≤ s.sup fun a ↦ (f a).totalDegree := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sup_insert]
-    exact (totalDegree_add _ _).trans (max_le_max le_rfl ih)
-
-private lemma totalDegree_pderiv_le {d : ℕ} (i : Fin d) (P : MvPolynomial (Fin d) ℝ) :
-    (pderiv i P).totalDegree ≤ P.totalDegree - 1 := by
-  conv_lhs => rw [P.as_sum, map_sum]
-  refine (totalDegree_finset_sum P.support _).trans ?_
-  refine Finset.sup_le fun s hs ↦ ?_
-  have hs_le : (s.sum fun _ ↦ id) ≤ P.totalDegree := by
-    rw [totalDegree]
-    exact Finset.le_sup (f := fun v : Fin d →₀ ℕ ↦ v.sum fun _ ↦ id) hs
-  rw [MvPolynomial.pderiv_monomial]
-  rcases Nat.eq_zero_or_pos (s i) with h0 | hpos
-  · rw [h0, Nat.cast_zero, mul_zero, monomial_zero, totalDegree_zero]
-    exact Nat.zero_le _
-  · refine (MvPolynomial.totalDegree_monomial_le _ _).trans ?_
-    have hsum_s : (s.sum fun _ ↦ id) = ∑ m : Fin d, s m :=
-      Finsupp.sum_fintype _ _ fun _ ↦ rfl
-    have hsum_sub : ((s - Finsupp.single i 1).sum fun _ ↦ id)
-        = ∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m :=
-      Finsupp.sum_fintype _ _ fun _ ↦ rfl
-    have hle_single : ∀ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m ≤ s m := fun m ↦ by
-      by_cases hm : m = i
-      · subst hm; simp; omega
-      · simp [Finsupp.single_eq_of_ne hm]
-    have h1 : ∑ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m = 1 := by
-      rw [Finset.sum_eq_single i]
-      · simp
-      · intro m _ hmi; simp [Finsupp.single_eq_of_ne hmi]
-      · simp
-    have hadd_one : (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m) + 1
-        = ∑ m : Fin d, s m := by
-      calc (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m) + 1
-          = (∑ m : Fin d, (s - Finsupp.single i 1 : Fin d →₀ ℕ) m)
-              + ∑ m : Fin d, (Finsupp.single i 1 : Fin d →₀ ℕ) m := by rw [h1]
-        _ = ∑ m : Fin d, s m := by
-          rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun m _ ↦ ?_
-          rw [Finsupp.tsub_apply]
-          exact Nat.sub_add_cancel (hle_single m)
-    rw [hsum_sub]
-    rw [hsum_s] at hs_le
-    omega
-
-private lemma eq_C_of_totalDegree_le_zero {d : ℕ} {Q : MvPolynomial (Fin d) ℝ}
-    (hQ : Q.totalDegree ≤ 0) : Q = C (Q.coeff 0) := by
-  ext m
-  by_cases hm : m = 0
-  · subst hm; simp
-  · simp only [coeff_C, Ne.symm hm, ↓reduceIte]
-    by_contra hne
-    have hmem : m ∈ Q.support := mem_support_iff.2 hne
-    have hdeg : (m.sum fun _ e ↦ e) ≤ 0 := (Finset.le_sup hmem).trans hQ
-    have hsum0 : ∑ i : Fin d, m i = 0 := by
-      have hs : (m.sum fun _ e ↦ e) = ∑ i : Fin d, m i := Finsupp.sum_fintype _ _ fun _ ↦ rfl
-      omega
-    have hall0 : ∀ i : Fin d, m i = 0 := fun i ↦
-      Nat.eq_zero_of_le_zero ((Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
-        (Finset.mem_univ i)).trans hsum0.le)
-    exact hm (Finsupp.ext hall0)
+private lemma cubic_of_totalDegree_le {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (h : F.totalDegree ≤ 3) (i j k : Fin d) :
+    ∃ t : ℝ, pderiv i (pderiv j (pderiv k F)) = C t := by
+  refine ⟨_, Chaos.Core.eq_C_of_totalDegree_eq_zero ?_⟩
+  have h₁ := Chaos.Core.totalDegree_pderiv_le k F
+  have h₂ := Chaos.Core.totalDegree_pderiv_le j (pderiv k F)
+  have h₃ := Chaos.Core.totalDegree_pderiv_le i (pderiv j (pderiv k F))
+  omega
 
 private lemma isRealThirdChaos_toChaos3 {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF : IsRealThirdChaos F) : Chaos3 F where
   eig := by rw [← ornsteinUhlenbeck_eq_ouL]; exact hF.2
-  cubic i j k := by
-    have hd1 : (pderiv k F).totalDegree ≤ 2 := by
-      have h := totalDegree_pderiv_le k F; have hf := hF.1; omega
-    have hd2 : (pderiv j (pderiv k F)).totalDegree ≤ 1 := by
-      have h := totalDegree_pderiv_le j (pderiv k F); omega
-    have hd3 : (pderiv i (pderiv j (pderiv k F))).totalDegree ≤ 0 := by
-      have h := totalDegree_pderiv_le i (pderiv j (pderiv k F)); omega
-    exact ⟨(pderiv i (pderiv j (pderiv k F))).coeff 0, eq_C_of_totalDegree_le_zero hd3⟩
+  cubic := cubic_of_totalDegree_le hF.1
 
 private lemma gaussE_sq_eq_integral {d : ℕ} (F : MvPolynomial (Fin d) ℝ) :
     gaussE d (F * F) = ∫ x, (eval x F) ^ 2 ∂(gaussianMeasure d) := by
@@ -208,27 +142,15 @@ private lemma chaos3_wickCubicTerm {d : ℕ} (i j k : Fin d) : Chaos3 (wickCubic
     unfold wickCubicTerm
     simp only [map_sub, ouL_cub, ouL_C_mul, ouL_X]
     ring
-  cubic a b c := by
-    refine ⟨(pderiv a (pderiv b (pderiv c (wickCubicTerm i j k)))).coeff 0, ?_⟩
-    apply eq_C_of_totalDegree_le_zero
-    have hdeg : (wickCubicTerm i j k).totalDegree ≤ 3 := by
-      unfold wickCubicTerm
-      have hX : ∀ m : Fin d, (X m : MvPolynomial (Fin d) ℝ).totalDegree ≤ 1 := fun m ↦ by
-        rw [X]; exact (totalDegree_monomial_le _ _).trans (by simp)
-      have hC : ∀ r : ℝ, (C r : MvPolynomial (Fin d) ℝ).totalDegree = 0 :=
-        fun r ↦ totalDegree_C r
-      have h12 : (X i * X j : MvPolynomial (Fin d) ℝ).totalDegree ≤ 2 :=
-        (totalDegree_mul _ _).trans (by have := hX i; have := hX j; omega)
-      have h123 : (X i * X j * X k : MvPolynomial (Fin d) ℝ).totalDegree ≤ 3 :=
-        (totalDegree_mul _ _).trans (by have := hX k; omega)
-      have hCX : ∀ (r : ℝ) (m : Fin d), (C r * X m : MvPolynomial (Fin d) ℝ).totalDegree ≤ 1 :=
-        fun r m ↦ (totalDegree_mul _ _).trans (by rw [hC r]; have := hX m; omega)
-      refine (totalDegree_sub _ _).trans (max_le ?_ ((hCX _ _).trans (by omega)))
-      refine (totalDegree_sub _ _).trans (max_le ?_ ((hCX _ _).trans (by omega)))
-      exact (totalDegree_sub _ _).trans (max_le h123 ((hCX _ _).trans (by omega)))
-    have hd1 := totalDegree_pderiv_le c (wickCubicTerm i j k)
-    have hd2 := totalDegree_pderiv_le b (pderiv c (wickCubicTerm i j k))
-    have hd3 := totalDegree_pderiv_le a (pderiv b (pderiv c (wickCubicTerm i j k)))
+  cubic := by
+    apply cubic_of_totalDegree_le
+    unfold wickCubicTerm
+    have hterm (r : ℝ) (m : Fin d) : (C r * X m).totalDegree ≤ 3 :=
+      (totalDegree_mul _ _).trans (by simp)
+    iterate 3 refine (totalDegree_sub _ _).trans (max_le ?_ (hterm _ _))
+    refine (totalDegree_mul _ _).trans ?_
+    have h := totalDegree_mul (X i : MvPolynomial (Fin d) ℝ) (X j)
+    simp only [totalDegree_X] at h ⊢
     omega
 
 private lemma chaos3_wickCubicPoly {d : ℕ} (T : Fin d → Fin d → Fin d → ℝ) :
