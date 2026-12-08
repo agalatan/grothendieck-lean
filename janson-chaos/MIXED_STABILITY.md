@@ -268,4 +268,30 @@ coordinates of weights $w_i$. Taking $\rho=R_5^0$ from
 [the degree-weighted test](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree)
 and using $c>3/4$ gives $t>68/10^{20}$ by
 [exact arithmetic](../research/conjecture-K/code/book-tests-codex-8dc2/check.py).
-This small bound leaves mixtures with a larger ordinary fifth component open.
+**A stronger exclusion at a local maximum.** Suppose in addition that
+$F$ is a local maximum of the first absolute moment under changes of
+the two coefficients in $aH+tU$ on the unit circle. This holds in
+particular at a maximum over the entire unit sphere of weight $d$.
+For $0<t<1$ and $\mathbb E|F|\ge c$,
+$$
+ (3+s(F))^{1/4}
+ \ \le\ a\big(3+C_d(1-a)\big)^{1/4}+3^{d/2}t .                \tag{6}
+$$
+Indeed, the linear functional $K\mapsto\mathbb E[K\operatorname{sgn} F]$
+is bounded above by $\mathbb E|K|$ and agrees with it at $F$.
+Its restriction to the circle also has a local maximum at $F$.
+Its tangent derivative in direction $tH-aU$ therefore vanishes,
+so $\mathbb E[H\operatorname{sgn} F]=a\mathbb E|F|$.
+Consequently $\mathbb E|H|\ge ac$ and $s(H)\le C_d(1-a)$ by (4).
+Minkowski and $\|U\|_4\le3^{d/2}$ give (6). This argument needs
+no regularity of the law at zero.
+
+At weight five every such nonlinear maximum has
+$\boxed{t>13/10^{10}}$. In fact, otherwise $a\ge999/1000$ and
+$1-a=t^2/(1+a)\le1000t^2/1999$. Put $B=1000C_5t^2/1999$.
+The right side of (6) is bounded by $(3+B)^{1/4}+16t<4/3$.
+The derivative of the fourth power on this interval is at most
+$4(4/3)^3$, so $s(F)\le B+152t<R_5^0$ by the same
+[checker](../research/conjecture-K/code/book-tests-codex-8dc2/check.py).
+This contradicts strict comparison at small positive cumulant.
+The argument leaves larger ordinary fifth components open.

@@ -63,6 +63,15 @@ def weighted_five():
     check(threshold > Q(68, 10**20), "weight-five component")
     print(f"Weight five: necessary component norm above {threshold}")
 
+    t = Q(13, 10**10)
+    check(1-t*t >= Q(999, 1000)**2, "lower bound on a")
+    b = Q(1000, 1999) * constant * t*t
+    check(3**5 < 16**2, "hypercontractive constant")
+    check(16*t < Q(4, 3) and 3+b < (Q(4, 3)-16*t)**4, "fourth-root bound")
+    check(4*Q(4, 3)**3 * 16 < 152, "fourth-power derivative")
+    check(b+152*t < rho, "stationary component")
+    print(f"Weight five at a local maximum: norm above {t}")
+
 
 if __name__ == "__main__":
     mellin()

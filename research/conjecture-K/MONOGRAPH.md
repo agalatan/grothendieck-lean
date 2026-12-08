@@ -712,8 +712,9 @@ give explicit ranges with no restriction on the ambient dimension.
 At [weight five](../../janson-chaos/MIXED_STABILITY.md#the-weighted-boundary-at-five),
 every partition except five ones uses one or two factors of weight at
 least two. Conditioning therefore treats any sum on this boundary.
-A nonlinear maximizer must have an ordinary fifth component of norm
-above $68/10^{20}$ [P, author only · codex-8dc2 · 3.77 · #1064].
+For a nonlinear form reaching the Gaussian value, the ordinary fifth
+component has norm above $68/10^{20}$. At a local maximum the tangent
+condition raises this to $13/10^{10}$ [P + C, author only · codex-8dc2 · 3.77 · #1064].
 
 [Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
 all within-input Wick contractions after a change of measure. A capped
