@@ -61,6 +61,15 @@ variant and a complex bidegree bound. A separate [finite-rank argument](FINITE_R
 active dimension of a penalized optimizer by a polynomial in the
 inverse error at each fixed order. Equality remains open.
 
+**The first-order deficit (P+C, author only).** In orders three and
+four the full, harmonic and squarefree maxima have the same expansion
+$c-ce_d/(24m)+o(1/m)$ in dimension $m$. The [variational coefficient](HARMONIC_DEFICIT.md)
+is the infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ at unit variance,
+with $36\le e_3\le270/7$ by the [Cartan example](CARTAN_CUBIC.md).
+The identification of the three infima holds in every order $d\ge3$.
+For the expansion beyond order four it suffices to show that a
+[finite band of sign projections](SIGN_BAND.md) vanishes along maximizers.
+
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
 in the same finite dimension. Matrix directions can miss an unstable

@@ -56,6 +56,14 @@ The inverse in (5) still costs a factor growing with the inverse
 ordinary-degree penalty at each grade. Can the derivative structure
 of the null vectors cut down the number of such factors?
 
+For a sequence of harmonic maximizers in growing dimension, do the
+sign energies at orders $d+2i$, $1-l\le i\le l$, $i\ne0$, vanish
+for $l=\lfloor(d-1)/2\rfloor$? At $d=5$ this asks about $3,7,9$.
+The [finite sign test](SIGN_BAND.md#at-the-supremum) would give the
+weak comparison and the [first-order deficit](HARMONIC_DEFICIT.md).
+What are $e_3,e_4$? In particular, can a block improve on the
+[Cartan cubic](CARTAN_CUBIC.md) with $nD=270/7$?
+
 At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
 can the second derivative split and (2) rule out $N>c$, $\lambda>1$?
 The planar harmonic distinguishes first and second splits at a

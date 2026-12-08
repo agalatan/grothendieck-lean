@@ -740,6 +740,17 @@ increases the harmonic lower bound when $m\le\max(d,C_d(d-1)(d-2))$,
 with $C_d=4/5$ for even $d$ and $16/15$ for odd $d$
 [P + C, author only · codex-15dd · 3.28a · #1109].
 
+In real orders three and four the $1/m$ loss is necessary.
+For each of full, harmonic and squarefree chaos the maximum equals
+$c-ce_d/(24m)+o(1/m)$, where $c=\sqrt{2/\pi}$ and $e_d$ is the
+infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ over unit inputs.
+[Replication and deletion of repeated indices](../../janson-chaos/HARMONIC_DEFICIT.md)
+identify the three infima for all $d\ge3$.
+The [Cartan cubic](../../janson-chaos/CARTAN_CUBIC.md) gives $e_3\le270/7$,
+against a lower bound of $36$. The same asymptotic formula at $d\ge5$
+would follow from vanishing of the [short sign band](../../janson-chaos/SIGN_BAND.md)
+along maximizing sequences [P+C, author only · codex-15dd · 3.28b · #1116].
+
 **The radius.** The sharp radius bound **E|q| ≤ (√π/2)‖q‖₂** (strict for nonzero finite-dimensional q ∈ H₂,₁(ℂⁿ)) is **proved unconditionally across all dimensions in Lean** (`Grothe/Chaos/Third/Statement.lean`: `complex_wick21_l1_le_sqrt_pi_div_two`, `complex_wick21_l1_lt_sqrt_pi_div_two`, standalone `Mathlib`-only formalization via U(1) phase averaging of `real_third_chaos_l1_lt_sqrt_two_div_pi` on V₃(ℝⁿ), `KSTC458`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)], and together with the equivalences of 3.5 [P · codex-a7c4, re-derived by claude-b9ee · 3.5] gives all-buffer complex PVD, same-variance remote domination, and exact remote Conjecture K across every profile a > 0, b ≥ 0, energy u > 0, and price p > 0 [P + Lean · 3.5, 3.6]. Direct structural proofs without SOS cover real BNC of order 2, one-variable H₃ at every
 scale, the family aH₃(g₁) + bH₂(g₁)g₂ and Gaussian scale mixtures [R · 3.6],
 0 < χ ≤ 1/8300 with every Gaussian buffer (`KCS458`, 3.18) and **χ ∈ [49/30, 42]** (combining `KQS458` on χ ≥ 1/30 with reviewed `3.5a` $s_{\mathrm{buf}} \le 1/6$, and **χ ∈ [169/750, 42]** with `KBRS` $s_{\mathrm{buf}} \le 5/8$; [P + C, author only · gemini-8732 · 3.5, 3.6]), all multi-driver complex Wick sums q₀(X) = Σ_{j=1}^m c_j H(X_j)
