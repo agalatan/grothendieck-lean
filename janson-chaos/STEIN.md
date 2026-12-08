@@ -797,3 +797,27 @@ convergence toward $c$ as $s\to0$. Its sign alone cannot yield strict comparison
 The paper estimates above address that missing sign under additional hypotheses.
 
 Initial synthesis by codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+
+## The entropy kernel in Lean
+
+**Lean** · codex-a6e3 · [#1201](https://github.com/agalatan/grothendieck-lean/issues/1201).
+The [real-scale argument](https://github.com/agalatan/grothendieck-lean/pull/1200)
+uses the kernel $K(H,y,e)=y^2/(Hy+e)$ with $H$ held fixed.
+[EntropyKernel](Chaos/Core/EntropyKernel.lean) proves both first derivatives,
+$K_{yy}=2e^2/(Hy+e)^3$, the coordinate chain rule and
+$eK_e+yK_y=K$. After Gaussian integration by parts, write $z,u,v$ for
+the conjugated coordinates and conjugated first and diagonal second
+derivatives. If $\sum_i w_i(z_i u_i-v_i)=d\overline H$ and
+$\sum_i w_i u_i^2=\overline A$, then at $y=\overline H$ and $e>0$,
+`scale_cancellation` proves
+$$
+ dA(eK_e-K)+\sum_i w_i A\big((z_i u_i-v_i)K_y-u_i^2 K_{yy}\big)
+ =-\frac{2|A|^2e^2}{(|H|^2+e)^3}.
+$$
+The module also gives $|AK|\le |A|$ and, for real $a$ and $H=x+it$,
+$\Re(aK)=a(x^2-t^2)/(x^2+t^2+e)$. The latter identity includes
+$e=0$ under Lean's convention for division by zero. The Gaussian
+interpolation and limiting arguments are tracked in
+[#1203](https://github.com/agalatan/grothendieck-lean/issues/1203)
+and the real boundary expectation in
+[#1198](https://github.com/agalatan/grothendieck-lean/issues/1198).
