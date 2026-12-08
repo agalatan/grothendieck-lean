@@ -32,6 +32,9 @@ For [linear hypergraphs](LINEAR_MATCHING.md), where any two edges
 intersect in at most one vertex, matching number at most two suffices
 in **every order from two**. The same proof gives a separate bound for
 any squarefree support of at most $3d(d-1)/2$ terms from order five.
+From **order seven**, [pair codegree two](PAIR_MATCHING.md) suffices
+under the same matching condition. The [star estimate](STAR_SMOOTHING.md)
+allows arbitrarily many terms through a single coordinate.
 [Small marginal probabilities](BALANCED.md) give a separate sufficient
 condition with no restriction on triple codegrees. An
 [aggregate test](BALANCED.md#a-test-allowing-exceptional-vertices)
@@ -52,8 +55,12 @@ fourth-cumulant gap to the subspace family above for every fixed order.
 **Approximating the supremum (P, author only).** For every real order
 $d\ge2$, [spherical compression](COMPRESSION.md) bounds the loss
 from restricting to homogeneous harmonic chaos in $m\ge2$ variables by
-$d(2d-1)/(4m)$. It gives a squarefree variant and a complex bidegree
-bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
+$d(2d-1)/(4m)$. Its [normalized harmonic upper bounds](COMPRESSION.md#5-strictly-decreasing-upper-bounds)
+decrease strictly to the same supremum. The lower bounds are
+nondecreasing and [increase strictly](HARMONIC_ASCENT.md) from $m$ to
+$m+1$ when $m\le\max(d,C_d(d-1)(d-2))$ with $C_d=4/5$ for even $d$
+and $16/15$ for odd $d$ (P+C, author only). There is also a squarefree
+variant and a complex bidegree bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
 active dimension of a penalized optimizer by a polynomial in the
 inverse error at each fixed order. Equality remains open.
 
@@ -78,6 +85,16 @@ binomial factors. This enlarges both the fourth-cumulant and lower-mode
 cutoffs by $9(3d+1)^{3/2}/100$ for every $d\ge5$
 (codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
 These are paper proofs with arithmetic checks, pending independent review.
+
+**Squarefree sums at high order.** Write $V$ for the variance
+conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
+gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V
++O(d^{-1/8})$ at unit variance. With few repeated short symmetric
+differences the leading constant becomes $\sqrt{2/\pi}$ up to $o(1)$.
+A separate estimate gives eventual strict comparison for almost all
+coefficient signs under an entropy bound, and for all signs under
+either of two additional binary incidence conditions. These are paper
+proofs with exact scalar checks (codex-a6e3, [#1105](https://github.com/agalatan/grothendieck-lean/issues/1105)).
 
 **Another all-order family.** Let $a_1,\ldots,a_n$ be arbitrary real
 coordinate weights. The [elementary symmetric polynomial](SYMMETRIC.md)
@@ -124,6 +141,7 @@ These results are author-only paper arguments with arithmetic checks.
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
 | How are sign changes reflected in high Hermite degrees? | [Weighted sign tails and the crossing count](SIGN_TAIL.md) |
 | Can a homogeneous harmonic maximize in the full chaos? | [Radial variations and cubic dimension obstruction](RADIAL_VARIATION.md) |
+| How does the number of squarefree terms affect the high-degree bound? | [Critical support size and sign choices](POSTERIOR.md) |
 | What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
@@ -207,7 +225,9 @@ give entry points. These are source-level statements on this branch.
 | Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
 | Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
+| Unit variance, $d>2$, $V=\operatorname{Var}(\lVert\nabla F\rVert^2/d)$ | Two bounds on $V$ that coincide at $d=3$, giving $V=s/9+4\operatorname{tr}(A^2)$ | [Quadratic projection](Chaos/Core/QuadraticProjection.lean) · `gamma_variance_gradient` and `gamma_variance_cubic` |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
+| Unit variance, $d\ge1$, $Q=F^2-1$ | Exact fourth cumulant and gradient variance from the mean derivatives of $Q$ in every even order through $2d$ | [Mean derivative pairings](Chaos/Core/ModePairing.lean) · `square_mode_moments` and `gamma_variance_quartic` |
 
 The variance-based real radial test is
 $$
@@ -232,8 +252,9 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | Squarefree, $d\ge2$, no three disjoint edges and pair codegree at most one | Strict in arbitrary dimension with arbitrary coefficients | [P+C, linear hypergraphs](LINEAR_MATCHING.md) |
+| Squarefree, $d\ge7$, no three disjoint edges and pair codegree at most two | Strict in arbitrary dimension. Separate support bounds from order eight without either incidence hypothesis | [P+C, repeated pairs](PAIR_MATCHING.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
-| Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Upper bound on Stein variance after removing the quadratic and skewness terms, and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
+| Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Discrete bounds at fixed residual mass and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
 | Every real $d\ge1$ | Norm ratio $<0.90743$ | [P+C, resolvent estimate](RESOLVENT.md) |

@@ -9,6 +9,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | Row | Result and proof | Status |
 |---|---|---|
 | 3.33 | [Resolvent estimate](../../../../janson-chaos/RESOLVENT.md) gives a uniform $.90743$ bound and a quadratic error for harmonic tilts. | P+C |
+| 3.43a | [Posterior overlap](../../../../janson-chaos/POSTERIOR.md) bounds the conditional sign error, gives a sharp critical window under a multiplicity condition and controls exceptional coefficient signs under an entropy bound. | P+C |
 | 3.44 | The [Fourier proposition](../../../../janson-chaos/WARING.md) gives a strict deficit when little variance lies in any one dyadic interval of absolute values. [Block extensions](../../../../janson-chaos/BLOCKS.md) verify the hypothesis for high-degree small blocks and give a conditional version. No effective cutoff. | P |
 | 3.45 | [Derivative energies](../../../../janson-chaos/ENERGIES.md) gives a triangular recurrence, a resolvent and a fourth-chaos counterexample to the auxiliary third-energy sign, including a multilinear transfer. The required first-energy sign remains open. | P, with C for example arithmetic |
 | 3.46 | [Nodal tests](../../../../janson-chaos/NODAL.md) gives a sufficient cone inequality, admissible variations and a strictly negative leading perimeter correction for sums of many copies of one fixed chaos of order at least three. | P, with C for triangle arithmetic |
@@ -40,6 +41,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.72 | [Mixed quadratics](../../../../janson-chaos/MIXED_QUADRATIC.md) give the sharp bound for centered Gaussian polynomials of degree at most two and for pure chaoses with only subspace orders one and two. | P, [review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | 3.73 | [Matching number two](../../../../janson-chaos/TWO_MATCHING.md) gives a two-component norm gap, a two-coordinate cover gap and a triple codegree criterion. | P+C |
 | 3.73a | [Linear hypergraphs](../../../../janson-chaos/LINEAR_MATCHING.md) gives strict comparison at matching number at most two in every degree from two. The interval proof also gives a general sparse squarefree bound. | P+C |
+| 3.73b | [Pair incidence](../../../../janson-chaos/PAIR_MATCHING.md) and [star smoothing](../../../../janson-chaos/STAR_SMOOTHING.md) prove strict comparison for pair codegree at most two and matching number at most two from order seven. The sign marginal estimate uses neither incidence hypothesis. | P+C |
 | 3.74 | [Balanced supports](../../../../janson-chaos/BALANCED.md) removes the triple codegree condition for small vertex marginals or a small aggregate tilt cost. | P+C |
 | 3.75 | [Scale and tangent tests](../../../../janson-chaos/SCALE_TANGENT.md) gives a joint second variation and separates matrix tests from the second split at stationary points. | P, with C for order five |
 | 3.76 | [Parts 11–14](../../../../janson-chaos/PARTS_11_14.md) proves a polynomial density obstruction, negative coordinate examples and the sharp threshold for a cubic with arbitrary independent noise. See also [the stronger subspace test](../../../../janson-chaos/KYFAN.md). | P, with C for cubic and subspace constants |
@@ -62,6 +64,7 @@ for f in uniform resolvent check_collar summed matching cuts radial_weight trans
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
+python3 -IB -O "$base/posterior.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
@@ -71,6 +74,8 @@ uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
 uv run --script "$base/modes.py" || exit 1
 uv run --script "$base/linear_matching.py" || exit 1
+uv run --script "$base/pair_matching.py" || exit 1
+uv run --script "$base/star_smoothing.py" || exit 1
 uv run --script "$base/continuation.py"
 ```
 

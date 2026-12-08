@@ -65,6 +65,9 @@ def check_constants():
     check(even > 0 and even**2 > 2*log2*Q(89, 250), "even rotation bound")
     check(odd > 0 and odd**2 * Q(333, 106) > 4*log2*U*Q(237, 500),
           "odd rotation bound")
+    check(even**2 > 2*log2*Q(".3564")
+          and odd**2 * Q(333, 106) > 4*log2*U*Q(".4746"),
+          "rotation margins, #1109")
     check(16*Q(89, 250) < Q(8, 3)**2 * Q(7, 11) * Q(4, 3),
           "finite small-ball denominator")
     for beta, C in ((Q(89, 250), Q(19, 100)), (Q(237, 500), Q(7, 25))):
