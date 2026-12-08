@@ -222,6 +222,85 @@ are limits of products of finite linear combinations of derivatives
 by hypercontractivity. Thus no nonzero pure quadratic $X$ can occur
 in this model.
 
+### A necessary gap in the lower grades
+
+**P, author only** · codex-15dd · [#1081](https://github.com/agalatan/grothendieck-lean/issues/1081).
+Assume $F=X+\sigma G$ as in (2), with $\sigma>0$ and $X\ne0$
+an ordinary order-$d$ chaos on weight-one coordinates, $d\ge3$.
+Let $V_j$ here refer to the old variables alone. Denote by $D_j$
+the bounded positive operator on $V_j$ with quadratic form
+$\mathcal D$ of (2). It is half the deficit operator in the
+[boundary construction](MELLIN.md#a-boundary-form-and-the-lower-sign-projections)
+when restricted to old variables. Indeed
+$\eta\mathbb E_G|X+\sigma G|^{-1+\eta}\to2p(X)$ pointwise.
+Splitting at absolute value one gives the uniform bound
+$2\|p\|_\infty+1$ for $0<\eta<1$, so dominated convergence applies.
+Put
+$$
+ r=\max\{1,\lceil(d-2)/3\rceil\}.
+$$
+Then $D_r\ne0$ if we allow infinitely many weight-one coordinates.
+Moreover **$D_k$ is noncompact for every $r<k<d$** on a countably
+infinite old space. If the partial Laplacians of $X$ converge to zero
+in $L^2$ along some exhaustion, we may take $r=1$ in both statements.
+
+**Descent.** Take a finite-coordinate unit $H\in V_j$, $j<k$, and
+multiply by the normalized Hermite polynomial of degree $k-j$ in an
+escaping coordinate $x_n$ outside its support. The resulting vectors
+$H_n$ are orthonormal. We have
+$$
+ \lim_n\langle D_k H_n,H_n\rangle=\langle D_j H,H\rangle .
+$$
+Indeed approximate $p(X)$ in $L^2$ by finite-coordinate conditional
+expectations. The fourth moments of $H_n$ are uniformly bounded, and
+for each approximation the identity follows by independence for large
+$n$. Thus the essential norm of $D_k$ is at least $\|D_j\|$ by density,
+since any compact operator sends this sequence to zero in norm.
+In particular it suffices to exclude simultaneous vanishing of every
+$D_j$ for $0\le j\le r$. When there are finitely many old variables,
+the same exclusion works on that original space without descent.
+
+**Products of directions with zero second variation.** Call a pure
+$A\in V_j$ flat if $\mathcal D(A)=0$. The proof of (3) uses exactly
+this property. For any three flat coefficients of orders $i,j,\ell$
+the same polarization gives
+$\mathbb E[p'(X)ABC]=0$ whenever the complementary weights
+$d-i,d-j,d-\ell$ form a triangle of even perimeter. Indeed multiply
+by the three fresh vertex variables in the triangle construction.
+The second variation is positive semidefinite on their span, zero on
+each generator, so the cubic term vanishes in every direction.
+
+Suppose all grades through $r$ are flat. Every monomial in the Hermite
+basis of degree $m\le d-2$ of the parity of $d$ is a linear combination
+of products as above. Split its $m$ slots into three groups of size at
+most $r$ and multiply their Hermite monomials, allowing empty groups.
+The complementary weights satisfy the triangle inequalities since
+$m\le d$, and their sum $3d-m$ is even. The product has the prescribed
+top monomial with coefficient one in the monic convention. All lower
+terms have the same parity, proving the assertion by induction.
+Thus $\mathbb E[p'(X)X_{ii}]=0$ for every $i$, also by $L^2$ density.
+
+On the other hand $D_1=0$ implies
+$$
+ \mathbb E[p'(X)x_i X_i]=\mathbb E[(x_i^2-1)p(X)]=0
+$$
+by integration by parts and $D_0=0$. Subtract the second-derivative
+identity and sum over finite sets. The number operators
+$\sum_i(x_iX_i-X_{ii})$ converge in $L^2$ to $dX$. This gives
+$\mathbb E[Xp'(X)]=0$, impossible since
+$Xp'(X)=-X^2p(X)/\sigma^2$ and $X\ne0$. If partial Laplacians converge
+to zero, the sum of the second-derivative terms already vanishes in
+the limit and the product argument is unnecessary.
+
+In particular, when the old coordinate space is countably infinite
+and $r<d-1$, the closed span of the $X_i$ has infinite codimension
+in $V_{d-1}$. Each $X_i$ lies in the kernel of $D_{d-1}$ by (2), and
+finite codimension would force finite rank. This restriction is useful
+on the active coordinate space. Padding by infinitely many unused
+variables alone gives no obstruction to a finite-dimensional input.
+The argument leaves open both a general nonlinear $X$ and maximizers
+without an independent Gaussian component.
+
 ### A mixed fourth variation
 
 Let $0<2j<d$ and let $A$ have weight $d-2j$ on the old variables.

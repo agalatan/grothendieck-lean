@@ -55,6 +55,118 @@ The correct limiting bound on each left side multiplied by $2-p$
 is a limsup at most $M(1-r^2)/2$, by the two tails of $f_U$.
 There is no assertion of a finite second moment of $D$.
 
+## A boundary form and the lower sign projections
+
+**P, author only** · codex-15dd · [#1081](https://github.com/agalatan/grothendieck-lean/issues/1081).
+Write $V_j$ for weighted grade $j$, $\Pi_j$ for its Gaussian orthogonal
+projection, and $\sigma_F=\operatorname{sgn} F$. On $\bigoplus_{j=0}^d V_j$
+there is a bounded positive semidefinite form $B$ such that
+$$
+ B(F,H)=0,\qquad
+ B(H,H)\le M(\|H\|_2^2-\langle H,F\rangle^2)
+ \quad\text{for }H\text{ in any single grade}.
+$$
+The single-grade qualification matters. We do not assert $B\le M I$
+on the whole direct sum. Define the positive operator
+$D_j=M I-B_{jj}$ on $V_j$ by restriction.
+
+**Construction.** For $0<\eta<1$ put
+$B_\eta(H,J)=\eta\mathbb E[|F|^{-1+\eta}HJ]$. For a unit $H\in V_d$,
+summing the two signs at the endpoint of (2) gives
+$$
+ \limsup_{\epsilon\downarrow0}\epsilon
+ \mathbb E[|F|^{-1+\epsilon}|H|^{2-\epsilon}]
+ \le M(1-\langle H,F\rangle^2).
+$$
+For lower grades multiply $H$ by an independent standard normal of
+complementary weight, whose absolute moment of order $2-\epsilon$
+tends to one. To keep the exact square, fix $\delta>0$,
+$\eta=(1+\delta)\epsilon$ and $\alpha=(1-\eta)/(1-\epsilon)$.
+Hölder gives
+$$
+ B_\eta(H,H)\le(1+\delta)\epsilon^{1-\alpha}
+ \left(\epsilon\mathbb E[|F|^{-1+\epsilon}|H|^{2-\epsilon}]\right)^\alpha
+ \left(\mathbb E|H|^{2+(1-\eta)/\delta}\right)^{1-\alpha}.
+$$
+Hypercontractivity bounds the last moment uniformly on the unit sphere
+at fixed $d,\delta$. The middle expectation including $\epsilon$ is
+uniformly bounded by (2), using $|G_r|\le |G|+|Z|$ on its right.
+Take the limsup and send $\delta$ to zero. This proves the claimed
+upper bound in the limit. Taking $\delta=1$ also gives uniform boundedness
+for small $\eta$, by Cauchy–Schwarz across the finitely many grades.
+Pass to a common subsequence on a countable dense set and extend by
+boundedness. Positivity and $B(F,F)=0$ give $B(F,H)=0$.
+This construction requires no density for the unweighted law at zero.
+
+**A trace identity.** Let $S$ be a finite set of coordinates of the
+same weight $w$ with $2w\le d$. Write $\delta_i=x_i-\partial_i$,
+$N_S=\sum_{i\in S}\delta_i\partial_i$ and
+$\Delta_S=\sum_{i\in S}\partial_i^2$. For a finite-coordinate
+$H\in V_k$, $k+2w\le d$, we have
+$$
+ \left\langle \sigma_F,\sum_{i\in S}\delta_i^2 H\right\rangle
+ =B(H,N_S F+\Delta_S F)-\langle\sigma_F,N_S H\rangle.              \tag{B1}
+$$
+Indeed $\delta_i^2 H=\delta_i(x_iH)-\delta_i\partial_i H$.
+Integrate the first term against $\sigma_F|F|^\eta$ by parts,
+then pass along the chosen subsequence. To justify the derivative,
+first use the primitive vanishing at zero of
+$\eta(|x|+a)^{-1+\eta}$ for $a>0$. It is bounded in absolute value
+by $|x|^\eta$. Let $a\downarrow0$ by domination, using the finiteness
+of $B_\eta$ on $H$ and on $x_i\partial_i F$. The latter lies in grades
+$d$ and $d-2w$. One-coordinate slicing suffices even for countably
+many inputs.
+
+In ordinary chaos, let $S$ exhaust the coordinates in an order for
+which $\Delta_S F\to J$ in $L^2$. Then $N_S F\to dF$ by the Hermite
+expansion. With $k=d-2$ the left side in (B1) equals
+$M\langle H,\Delta_S F\rangle$ by first variation and adjointness.
+Consequently
+$$
+ \boxed{(d-2)\Pi_{d-2}\sigma_F=-D_{d-2}J.}                         \tag{B2}
+$$
+Here projections are in the original ordinary Gaussian variables.
+For $d>2$ this implies
+$(d-2)\|\Pi_{d-2}\sigma_F\|_2^2\le -M\langle J,\sigma_F\rangle$
+since $0\le D_{d-2}\le M I$.
+
+**Vanishing partial trace.** If $J=0$, then
+$$
+ \boxed{\Pi_j\sigma_F=0\qquad (1\le j<d).}
+$$
+The opposite parity vanishes by simultaneous sign reversal. For the
+same parity start with (B2) at positive $d-2$. Once the projection at
+$k+2$ is zero, the left side in (B1) vanishes identically. Taking the
+limit on the right gives $-k\langle\sigma_F,H\rangle=0$, proving the
+next step for $k>0$. Finite-coordinate tests are dense in each grade.
+This covers finite harmonic homogeneous polynomials and arbitrary
+countable squarefree chaos. It makes no claim about the constant
+coefficient in even degree or convergence of traces for general
+countable chaos.
+
+### A strict bound on harmonic tests
+
+In finite dimension suppose $F$ is harmonic homogeneous of degree
+$d>2$ and $H$ is harmonic homogeneous of degree $k\le d-2$.
+Assume $n+2k>d$. Then
+$$
+ B(H,H)\le M\frac{2(n+2k)}{2(n+2k-d)+d^2}\|H\|_2^2
+       < M\|H\|_2^2\qquad(H\ne0).
+$$
+Indeed $U=(|x|^2-n-2k)H=\sum_i\delta_i^2 H$ lies in grade $k+2$.
+Under the Gaussian measure weighted by $H^2$, the squared radius
+has a chi-square law with $n+2k$ degrees of freedom by polar coordinates,
+so $\|U\|_2^2=2(n+2k)\|H\|_2^2$. Under the additional tilt
+$|F|^{-1+\eta}$ the degrees of freedom change to $n+2k-d+d\eta$.
+Consequently
+$$
+ B_\eta(U,U)=[2(n+2k-d+d\eta)+d^2(1-\eta)^2] B_\eta(H,H).
+$$
+Pass to the limit and use $B(U,U)\le M\|U\|_2^2$.
+This applies in particular to constants for $n>d$ and to every
+second derivative of $F$ when $n+d>4$. It does not bound a general
+sum of different harmonic degrees by the same strict factor.
+
 ## An entropy bound on the nodal sum
 
 Write $\tau=\sum_i w_i F_i^2/d$, $F_i=\partial_i F$, and

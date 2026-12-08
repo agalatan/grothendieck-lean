@@ -53,6 +53,11 @@ this base even at arbitrarily small positive $s$, and the $L^4$ to
 $L^6$ estimate attains it for $s\ge1$. The small-$s$ argument keeps the central binomial factors of a Wick triangle.
 It still bounds each triangle contraction by the product of three norms.
 Can one exploit the fact that all three tensors come from the same $F$?
+
+The [unscaled maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization)
+is a single Wick power. Does it also maximize the normalized ratio
+$|C|/(\sqrt{s}\,V)$? The degree-four radial sequence in that proof rules
+out a general estimate on $|C|$ vanishing with one-slot purity.
 The [spread criterion](SPREAD.md) shows that the mixed moment can
 grow without bound in a family satisfying strict comparison.
 
@@ -153,6 +158,14 @@ each fixed positive lower bound on $s$, near-maximizers have a uniform
 positive lower bound on $S$. Can the [signed clone tests](MELLIN.md)
 exclude that region? The endpoint inequality there compares $S/M$
 to a logarithmic moment. It does not give the needed upper bound.
+
+With [vanishing partial Laplacians](MELLIN.md#a-boundary-form-and-the-lower-sign-projections),
+a maximizer's sign has no positive grades below $d$. Can one exploit
+both this gap and the strict boundary bound on harmonic tests? For a
+nonlinear ordinary chaos plus independent Gaussian, [lower grades](TILT.md#a-necessary-gap-in-the-lower-grades)
+force a nonzero second-variation deficit. Can that deficit coexist with
+equality on every first derivative when their span has infinite
+codimension? Neither test excludes an arbitrary weighted maximizer.
 
 ## 4. Quantify and extend the high-degree results
 
