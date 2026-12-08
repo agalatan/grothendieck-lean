@@ -97,6 +97,13 @@ cutoffs by $9(3d+1)^{3/2}/100$ for every $d\ge5$
 (codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
 These are paper proofs with arithmetic checks, pending independent review.
 
+[Signed contraction squares](SLOT_GRAM.md) give
+$9V/s>1+1/d-3/(4d^2)$ for positive fourth cumulant in every order
+$d\ge2$, with the correct first correction as $d$ grows. Here
+$V=\operatorname{Var}(|\nabla F|^2/d)$ at unit variance.
+For order five the new sufficient range is $s\le1/93000$
+[P + C, author only · codex-a6e3 · #1147].
+
 **Squarefree sums at high order.** Write $V$ for the variance
 conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
 gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V
@@ -161,7 +168,7 @@ These results are author-only paper arguments with arithmetic checks.
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
-| Does orthogonal Waring chaos hold quantitatively across all degrees $d \ge 2$? | [Odd orders from 101, arbitrary rank](WARING_ODD.md) (**P+C, author only**, [#1127](https://github.com/agalatan/grothendieck-lean/issues/1127)), [even orders from 216](WARING_EVEN.md) (**P+C, author only**, [#1132](https://github.com/agalatan/grothendieck-lean/issues/1132)), and [all-degree overview & finite replays](WARING_ALL_DEGREES.md) (**P+C, author only**, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)) |
+| Which orders have strict orthogonal Waring comparison, and where is the $S_4/1000$ deficit proved? | [Strict comparison for all $d \ge 2$](WARING_ALL_DEGREES.md) (**P+C, author only**, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)). The quantitative estimate covers [odd orders from 101, arbitrary rank](WARING_ODD.md) (**P+C, author only**, [#1127](https://github.com/agalatan/grothendieck-lean/issues/1127)) and [even orders from 216](WARING_EVEN.md) (**P+C, author only**, [#1132](https://github.com/agalatan/grothendieck-lean/issues/1132)) |
 | What if every edge meets a fixed set in exactly one vertex? | [Transversal supports, tilts and semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
 | Which proposed reductions have counterexamples? | [Barrier catalogue](BARRIERS.md) |
 | Where are the earlier fourth-moment and contraction tests? | [Lean module](Chaos/Core/FourthMoment.lean), [collars](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md), [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [summed modes](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [Schmidt decomposition](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh invariance](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) |
@@ -295,6 +302,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Discrete bounds at fixed residual mass and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
+| Polynomial Stein test, odd order | Impossible through order 9. Finite squarefree witnesses from 21. For weighted linear and quadratic inputs the first odd order is exactly 21. | [P+C, author only, threshold and witness](STEIN.md#when-the-polynomial-test-can-succeed) |
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
 | Every real $d\ge1$ | Norm ratio $<0.90743$ | [P+C, resolvent estimate](RESOLVENT.md) |
 | Separately harmonic with $j_i\le n_i$, including squarefree, $d\ge5$ | Strict for tilt cost at least $.34$ from degree five or $.2642$ from degree twenty | [P+C, tilted spectrum](RESOLVENT.md#an-error-quadratic-in-the-inverse-degree) |
@@ -308,6 +316,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7+(104/81)(s/3-V-b^2)$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, gain from every mode](STEIN.md#a-gain-from-every-stein-mode) |
 | $d\ge5$, $s\le R_d$, or $\mathbb EF^3=0$ and $s\le R_d^0$ | Absolute deficit at least $10^{-5}s$ for unit real chaos, including countable weighted limits. At order five the new cutoff is $216.09$ times the [original](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) $\rho_5$. The same cutoffs apply to the [lower-mode criterion](LOWER_MODES.md) after division by $1728^2 4^d$ | [P+C, degree-weighted sums and cutoff formulas](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree) |
+| Unit real chaos of order five, $s\le1/93000$ or $(2/5)a_1+a_2/10\le8/(465\cdot93000)$ | Absolute deficit at least $10^{-5}s$. Also covers positive-integer weighted chaos of weight five | [P+C, signed contractions](SLOT_GRAM.md) |
 | $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
 | Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in any dimension, gap greater than $1/750$ at unit variance for $d\ge5$ | [P+C, overlap](OVERLAP.md) |
 | $d\ge2$, $R\ge61/100$, $\delta\le3/40$ in the spread test | Relative deficit greater than $V/800$ for $V>0$ | [P+C, spread](SPREAD.md) |

@@ -424,6 +424,14 @@ power maximizes the absolute [mixed cumulant before normalization](../../janson-
 Its ratio $C/(\sqrt{s}V)$ is asymptotic to $\sqrt5(125/27)^d/(8\cdot3^{1/4})$.
 Whether the ratio is itself maximal remains open [P + C, author only · codex-8b2f · 3.34b · #1076].
 
+The [polynomial Stein test](../../janson-chaos/STEIN.md#when-the-polynomial-test-can-succeed)
+cannot succeed at odd orders through 9. At every odd order from 21,
+four independent products on disjoint blocks give finite squarefree
+witnesses. The threshold 21 is sharp for integer-weighted linear and
+quadratic inputs. For general inputs the intervening odd orders remain
+open for this sufficient test
+[P + C, author only · codex-8b2f · 3.34d · #1148 · [exact replay](code/stein-variance-codex-8b2f/test_range.py)].
+
 **A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
 norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
 The characteristic function of the squared radius under the $|F|^2$ tilt has a known phase
@@ -692,6 +700,15 @@ For both criteria one can further replace $\rho_d$ by
 The proof uses the degree-weighted energy of the same four Wick sums.
 The factor over $\rho_5$ at order five is $21609/100$
 [P + C, author only · codex-15dd · 3.67–3.68 · #1080 · [checker](code/wick-gains-codex-15dd/check.py)].
+
+[Alternating two pairs of free tensor slots](../../janson-chaos/SLOT_GRAM.md)
+improves the gradient variance floor to $9V/s>1+1/d-3/(4d^2)$ for
+$s>0$ and $d\ge2$. The one-dimensional Hermite polynomial gives
+the same first correction. At order five $25V\le3s+8X^2$, where
+$X^2=\|\Pi_{10}F^2\|_2^2-2$. Applying this before maximizing the four
+costs in 3.67 gives the absolute deficit $10^{-5}s$ for $s\le1/93000$.
+The lower-mode covariance in 3.68 is at least $8s/465$ at this order
+[P + C, author only · codex-a6e3 · 3.68a · #1147 · [checker](code/uniform-chaos-codex-a6e3/slot_gram.py)].
 
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.

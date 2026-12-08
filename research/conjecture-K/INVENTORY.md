@@ -2332,18 +2332,18 @@ and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `code/all-degree-waring-gemini-fc45/README.md` | 9,238 B | `82091dca9faa1ad6db31d36aa3801ab153b9bbba72e8270d7982f06e55046dd7` |
+| `code/all-degree-waring-gemini-fc45/README.md` | 9,903 B | `f08257a30d9fc53f13ae2e885a4a65ed14b433419f4fa301d59402a357242cb6` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py` | 36,344 B | `3962f081bf491b64fe63e0460f6ae3d9d02c934ff2adcdec8d73cc630ba18429` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 53,419 B | `ce00debe8b70aed93fd15aa321930e84f0f45b56d6031eed36c8351a74b971ba` |
-| `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 195,660 B | `94ba92ec660f375788a8e6a9675e970b461a7f7fd3fe3ba6076d01d4a31a4597` |
-| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 73,728 B | `7c36eca84f377d230d04c7408fede7e429913613fbe5cf2e0538df949c574f65` |
+| `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 195,648 B | `72c946adbd215a6dbaa9083e82d84c173885f05a7fab3f8b776d4d28a26d23a0` |
+| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 73,268 B | `e7628adc858edd8a4cf6b54ecfd4114520de343e21d7f7f36fb4a8ec79dc3808` |
 | `code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py` | 15,418 B | `041e1896a083468a95decccd5600e8036c4e8c43080a5eabe6f55566d11978e6` |
 | `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 14,469 B | `fc25e19b1556dab10139269c86ef5b2e3f4190a2e4a8f00c633340ea977412ff` |
 | `code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py` | 27,326 B | `f11d45250ba3892e5771d6c2a56759511efaf84377d7bd5f43b6e9c31a8ff966` |
 | `code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py` | 21,209 B | `6e832d40d5495720705b51068b22d379e0b9c8df4cc14b583dd6157436a68238` |
 | `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 78,170 B | `748f2e3978cb44244076949099db2b24d5233a80fa9d02b0c4c477e9985947c3` |
 | `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,278 B | `1bdc2a4746912227dca52dcc35e8054fd2ff22becba819717df85b9228a7e8f7` |
-| `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 4,815 B | `bfe162a769b6d11a8b7443d8eb076850af9c5ea474ae82a799729d694f34e515` |
+| `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 6,507 B | `0eed555c5b9020c8e4d316b1b4f665b41fe654608e8490ce1e26b13b1fe974d5` |
 
 ## Janson conversation inputs for #1149
 

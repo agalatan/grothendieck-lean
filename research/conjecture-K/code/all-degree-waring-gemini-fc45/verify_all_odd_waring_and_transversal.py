@@ -91,7 +91,7 @@ def cell_decay(left, right, edges, rates):
 
 
 def inv_sq_cell_ub(left, right):
-    """Outward-rounded interval enclosing int_a^b t^{-2} dt = 1/a - 1/b for left.a <= a <= b <= right.b."""
+    """Enclose the integral over [left.a, right.b]. Its upper endpoint bounds every contained cell."""
     require(mp.iv.mpf(0) < left.a and left.a <= right.b, f"invalid 1/t^2 cell {left}..{right}")
     return mp.iv.mpf(1) / left.a - mp.iv.mpf(1) / right.b
 
@@ -1212,37 +1212,13 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         )
         require(tail_c4_d < gain_c4_d, f"d={d} tiny-M failed: {tail_c4_d} >= {gain_c4_d}")
 
-        # Build tau cells for degree d: [c_U_d, 5.5] at 0.08 + [5.5, 34.5] at 0.50 + [34.5, 194.5] at 2.0 (~185 cells total!):
-        dt_f = mp.iv.mpf(2) / mp.iv.mpf(25)  # 0.08
-        dt_c = mp.iv.mpf(1) / mp.iv.mpf(2)   # 0.50
-        dt_vl = mp.iv.mpf(2)                 # 2.00
-        nf_t = ceil_hi((mp.iv.mpf("5.5") - c_U_d) / mp.iv.mpf("0.08"))
-        t_split = c_U_d + mp.iv.mpf(nf_t) * dt_f
-        nc_t = 58
-        t_split2 = t_split + mp.iv.mpf(nc_t) * dt_c
-        nvl_t = 80
-        t_end_d = t_split2 + mp.iv.mpf(nvl_t) * dt_vl
-        t_cells_d = []
-        for kt in range(nf_t):
-            ta = (c_U_d + mp.iv.mpf(kt) * dt_f).a
-            tb = (c_U_d + mp.iv.mpf(kt + 1) * dt_f).b
-            t_cells_d.append((ta, tb, (tb * tb).b, dt_f))
-        for kt in range(nc_t):
-            ta = (t_split + mp.iv.mpf(kt) * dt_c).a
-            tb = (t_split + mp.iv.mpf(kt + 1) * dt_c).b
-            t_cells_d.append((ta, tb, (tb * tb).b, dt_c))
-        for kt in range(nvl_t):
-            ta = (t_split2 + mp.iv.mpf(kt) * dt_vl).a
-            tb = (t_split2 + mp.iv.mpf(kt + 1) * dt_vl).b
-            t_cells_d.append((ta, tb, (tb * tb).b, dt_vl))
-
+        t_end_d, t_cells_d = finite_tail_cells(c_U_d, r4_d)
         pref_t_d = []
         phi1_t_d = []
         k0_t_d = []
         t_tup_d = []
-        for ta, tb, tb2_hi, d_t in t_cells_d:
+        for ta, tb, tb2_hi, pr in t_cells_d:
             p1 = mp.iv.exp(-cell_decay(ta, tb, edges_d, rates_d))
-            pr = (mp.iv.mpf(2) / (pi_iv * r4_d)) * inv_sq_cell_ub(ta, tb)
             t_tup_d.append((ta._mpi_[0], tb._mpi_[1], tb2_hi._mpi_[1]))
             pref_t_d.append(pr._mpi_[1])
             phi1_t_d.append((pr * p1)._mpi_[1])
@@ -1368,6 +1344,23 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         print(f"  [PASS] d={d} max tail/gain={worst_d:.6f}", flush=True)
     print(f"  [PASS] Gate 4 degrees {degrees}, max tail/gain={worst_across_degrees:.6f}, "
           f"{time.time() - t0:.1f}s", flush=True)
+
+
+def finite_tail_cells(c_U_d, r4_d):
+    """Gate 4 grid and outward weights for both loss sums, starting at 1.95 or 1.90."""
+    fine = mp.iv.mpf(2) / mp.iv.mpf(25)
+    # Directed ceiling can put the first join just above 5.5.
+    count = ceil_hi((mp.iv.mpf("5.5") - c_U_d) / mp.iv.mpf("0.08"))
+    scale = mp.iv.mpf(2) / (mp.iv.pi * r4_d)
+    start = c_U_d
+    cells = []
+    for n, step in [(count, fine), (58, mp.iv.mpf(1) / 2), (80, mp.iv.mpf(2))]:
+        for k in range(n):
+            a = (start + mp.iv.mpf(k) * step).a
+            b = (start + mp.iv.mpf(k + 1) * step).b
+            cells.append((a, b, (b * b).b, scale * inv_sq_cell_ub(a, b)))
+        start = start + mp.iv.mpf(n) * step
+    return start, cells
 
 
 if __name__ == "__main__":
