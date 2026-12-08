@@ -29,7 +29,8 @@ theorem WienerChaos.gamma_mean (hF : WienerChaos d F) (hV : gaussE n (F ^ 2) = 1
     gaussE n (gam F F) = (d : ℝ) := by
   rw [gamma_expectation hF, hV, mul_one]
 
-private lemma gamma_fourth (hF : WienerChaos d F) :
+/-- Pair the squared gradient with the square of a homogeneous chaos. -/
+lemma gamma_fourth (hF : WienerChaos d F) :
     gaussE n (gam F F * F ^ 2) = (d : ℝ) / 3 * gaussE n (F ^ 4) := by
   have h := (gaussE_isGaussianExpectation n).ibp_ouL (F * F * F) F
   rw [hF.eig, gam_mul_left, gam_mul_left,

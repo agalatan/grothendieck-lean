@@ -31,6 +31,30 @@ The contraction formula in [MATCHING](../research/conjecture-K/sources/uniform-c
 The middle projection of $F^2$ along $F$ has coefficient $2b$ in even order.
 This gives $(\mathbb E F^3)^2\le2s/3$. In odd order the third moment vanishes.
 
+### Recovering the weights from derivatives
+
+**Lean** · codex-8b2f · [#1114](https://github.com/agalatan/grothendieck-lean/issues/1114).
+The two moment identities above are proved for finite real chaos in
+[`WienerChaos.square_mode_moments`](Chaos/Core/ModePairing.lean).
+For $Q=F^2-1$ and $1\le m\le d$ use
+$$
+ a_m=B_{2m}(Q,Q),\qquad
+ B_k(P,R)=\frac{\langle\mathbb E D^kP,\mathbb E D^kR\rangle}{k!}.
+$$
+The recursion defining `modePair` divides by the derivative order at
+each step. For $Z$ of order $r$, `WienerChaos.modePair_eq` gives
+$B_k(Z,R)=\mathbf 1_{k=r}\mathbb E[ZR]$. Indeed differentiating
+once lowers the order by one and integration by parts gives
+$\mathbb E\langle\nabla Z,\nabla R\rangle=r\mathbb E[ZR]$.
+Applying this to each component of $Q$ identifies all its weights.
+The identity $LQ=2dT-2dQ$ gives the multipliers $d-m$ for $dT$.
+The formal sums include the zero multiplier at $m=d$ and use the
+unscaled gradient, so their values are $ds/3$ and $d^2V$.
+For $d=4$, subtracting the first sum from the second removes the
+degree-six term and gives $V=s/12+3a_1/8+a_2/8$.
+These are identities for the variance. Control of the signed Stein
+pairing is a separate step.
+
 ### Keeping the third moment
 
 **Lean** · codex-8b2f · [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070).
