@@ -1,6 +1,10 @@
 # Janson’s absolute-moment problem
 
-**Open in general for real orders $d\ge5$.** For $X\sim N(0,I_n)$, let
+**All orders on paper, independent review pending** (codex-4db8,
+[#1196](https://github.com/agalatan/grothendieck-lean/issues/1196)).
+The [disk interpolation](ENTROPY.md) gives the sharp real comparison
+and strictness for nonlinear inputs. The general proof is not yet in Lean.
+For $X\sim N(0,I_n)$, let
 $V_d$ be the span of products of probabilists’ Hermite polynomials of total
 order $d$. For nonzero real $F\in V_d$ the target is
 $$
@@ -10,8 +14,15 @@ with strict inequality for $d\ge2$ in finite dimension. Linear forms give
 equality. At any fixed positive order, normalized sums of independent copies
 of a unit chaos approach a standard Gaussian by the central limit theorem.
 Their absolute moments converge by the uniform second-moment bound. Thus
-$c$ is the smallest possible dimension-independent constant if the conjecture
-holds. A strict pointwise inequality is compatible with supremum $c$.
+$c$ is the smallest possible dimension-independent constant.
+
+The proof also covers countably many inputs with positive integer weights.
+[Squared excesses and moments](SQUARED_TAILS.md) gives sharp upper
+moments for $1\le p<2$, lower moments for $p>2$ and the analogous
+Gaussian covariance comparison for vectors. In particular every
+complex chaos of total order above one satisfies strict comparison
+with $\sqrt\pi/2$ at $p=1$. The [stability bound](ENTROPY_STABILITY.md)
+is linear in the standardized fourth cumulant in every fixed order.
 
 [Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
@@ -64,7 +75,7 @@ $m+1$ when $m\le\max(d,C_d(d-1)(d-2))$ with $C_d=4/5$ for even $d$
 and $16/15$ for odd $d$ (P+C, author only). There is also a squarefree
 variant and a complex bidegree bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
 active dimension of a penalized optimizer by a polynomial in the
-inverse error at each fixed order. Equality remains open.
+inverse error at each fixed order.
 
 **The first-order deficit (P+C, author only).** In orders three and
 four the full, harmonic and squarefree maxima have the same expansion
@@ -72,8 +83,9 @@ $c-ce_d/(24m)+o(1/m)$ in dimension $m$. The [variational coefficient](HARMONIC_D
 is the infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ at unit variance,
 with $36\le e_3\le270/7$ by the [Cartan example](CARTAN_CUBIC.md).
 The identification of the three infima holds in every order $d\ge3$.
-For the expansion beyond order four it suffices to show that a
-[finite band of sign projections](SIGN_BAND.md) vanishes along maximizers.
+The [disk identity](ENTROPY.md) now supplies fourth-moment convergence
+for these maximizers at every fixed order, so the existing conditional
+argument extends the expansion to all $d\ge3$.
 
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
@@ -137,6 +149,7 @@ These results are author-only paper arguments with arithmetic checks.
 
 | Question | Read |
 |---|---|
+| How does the sharp comparison work in all degrees? | [Positive deficit integral](ENTROPY.md), [tails and moments](SQUARED_TAILS.md) and [stability](ENTROPY_STABILITY.md) |
 | How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
@@ -297,6 +310,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
+| Finite or countable single chaos, positive integer weights | Sharp real, complex and vector inequalities for $p\ge1$, with the Gaussian a lower bound above two | [P, disk proof](ENTROPY.md) and [consequences](SQUARED_TAILS.md) |
 | Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md), [independent review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | The same family and the subspace extension at each fixed order | Uniform linear deficit in the standardized fourth cumulant | [P+C, mixed stability](MIXED_STABILITY.md) |
 | Positive integer weight five | Without an ordinary fifth component the linear cumulant gap holds, with equality in the Gaussian comparison only for linear forms. Any nonlinear local maximum reaching the Gaussian value needs ordinary fifth component of norm above $13/10^{10}$ | [P+C, weight-five boundary](MIXED_STABILITY.md#the-weighted-boundary-at-five) |

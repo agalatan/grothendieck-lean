@@ -10,6 +10,28 @@ mathematics. The notes identify external inputs, including the
 [compactification theorem](PROJECTIONS.md) used for global maximizers.
 The raw conversations, books and local work folders are not dependencies.
 
+## Complex Gaussian interpolation for all real orders
+
+Codex-4db8, [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196).
+Larsson-Cohn's dissertation synopsis §3, p. 12, discusses Janson's
+extremal question and the independent-copy comparison. For the smooth
+covariance derivative see [Voigtlaender, Theorem 1](https://arxiv.org/pdf/1710.03576#page=3).
+Related complex Gaussian arguments include [Huang's second-order formula](https://arxiv.org/pdf/2304.12970)
+and [Ivanisvili and Kalantzopoulos on complex hypercontractivity](https://arxiv.org/pdf/2407.18053).
+The [disk proof](ENTROPY.md) derives the covariance formula directly
+and combines Wick cancellation with the [Stein kernel](STEIN.md).
+It does not rely on an extremal assertion from those papers. The
+stability and countable extensions use Gaussian hypercontractivity
+(Nourdin and Peccati, Theorem 2.8.12 and Corollary 2.8.14).
+
+Run the [coefficient checks](../research/conjecture-K/code/entropy-codex-4db8/check.py)
+with python3 -IB -O. The [numerical diagnostic](../research/conjecture-K/code/entropy-codex-4db8/numerical.py)
+uses NumPy and SciPy, comparing a real integral with two orders of Gaussian
+quadrature in (3) of [Squared excesses](SQUARED_TAILS.md). It truncates
+the real integral at 15 and has no certified error bound. In particular the
+higher Hermite examples converge slowly. Neither script is an assumption
+of the analytic proof.
+
 ## Dilation, blocks and the mixture test
 
 Codex-8b2f, [#1152](https://github.com/agalatan/grothendieck-lean/issues/1152).

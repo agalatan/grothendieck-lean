@@ -2,8 +2,8 @@
 
 [Research index](RESEARCH.md) · [Stein modes](STEIN.md) · [Nodal tests](NODAL.md)
 
-**P, author only** for the derivations here. The all-order sharp upper bound is
-open. These formulations come from the supplied projection and Brownian notes,
+**P, author only** for the derivations here. The [disk argument](ENTROPY.md) now gives the all-order
+sharp upper bound on paper (codex-4db8, #1196). These formulations come from the supplied projection and Brownian notes,
 especially Theorems 39, 41 and 42. The distinction between a supremum and a
 strict inequality matters in each formulation.
 

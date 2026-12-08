@@ -4,6 +4,10 @@
 [Weighted approximations](PROJECTIONS.md) · [Exact constants](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py)
 
 **P+C, author only**, codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+A separate [positive integral](ENTROPY.md) gives a dimension-free linear
+gap in the fourth cumulant in every fixed order, with a [single exponential
+bound](ENTROPY_STABILITY.md) on the loss (codex-4db8, #1196, P, author only).
+
 The first results come from intermediate estimates in the cubic and
 quartic proofs. The higher-order estimate uses the summed
 Stein bound. The quartic gap on the certificate range is exported in Lean.

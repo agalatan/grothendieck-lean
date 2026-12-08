@@ -8,6 +8,10 @@ $\Delta=1-\mathbb E|F|/c$, $c=\sqrt{2/\pi}$. The formulas below are paper
 results except where a Lean declaration is linked. The source proofs and
 certificates are indexed in [Sources and replay](SOURCES.md).
 
+The [entropy identity](ENTROPY.md) gives a different positive integral
+for the entire signed deficit in every order (codex-4db8, #1196, P,
+author only). It uses the same Mills kernel as below.
+
 ## Normalization and identities
 
 Write $L=\Delta_x-x\cdot\nabla$, so $LF=-dF$, and put

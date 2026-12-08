@@ -41,8 +41,11 @@ it holds unconditionally for the maximum with the additional restriction
 $s\le a_m$. The same statements apply to full and
 squarefree maxima with their respective infima. Without a restriction
 we always get the upper bound on the limsup in (2). The [sign test](SIGN_BAND.md) gives a finite list of
-projections for checking the missing convergence. A positive limiting
-fourth cumulant for near-maximizers remains the obstacle at $d\ge5$.
+projections for checking the missing convergence. The [disk estimate (7)](ENTROPY.md#4-the-mass-of-the-square-and-dimension-free-stability)
+now supplies this convergence at every fixed order (codex-4db8, #1196,
+P, author only). Indeed the three maxima tend to $c$ by the independent
+sum of disjoint products and the sharp upper bound. Hence $s\to0$.
+This extends (2) to every $d\ge3$ for all three classes.
 
 ## The variational coefficient
 
