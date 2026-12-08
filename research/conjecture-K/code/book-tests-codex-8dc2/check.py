@@ -69,7 +69,9 @@ def weighted_five():
     check(3**5 < 16**2, "hypercontractive constant")
     check(16*t < Q(4, 3) and 3+b < (Q(4, 3)-16*t)**4, "fourth-root bound")
     check(4*Q(4, 3)**3 * 16 < 152, "fourth-power derivative")
-    check(b+152*t < rho, "stationary component")
+    margin = rho - b - 152*t
+    check(Q(946, 10**10) < margin < Q(947, 10**10), "stationary margin")
+    print(f"Stationary margin: {margin}")
     print(f"Weight five at a local maximum: norm above {t}")
 
 

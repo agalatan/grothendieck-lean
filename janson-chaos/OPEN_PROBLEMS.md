@@ -50,7 +50,13 @@ Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
 [Spherical compression](COMPRESSION.md) already gives a loss of
 at most $d(2d-1)/(4n)$, but its harmonic tests need not be stationary.
-Can the higher sign energies in (2) compensate more of that loss?
+The [finite restriction inequality](COMPRESSION.md#5-strictly-decreasing-upper-bounds)
+keeps the higher spherical sign energies. Can it recover the leading
+loss as the dimension grows, or does part of that loss persist even
+for near-maximizers? [Harmonic ascent](HARMONIC_ASCENT.md)
+excludes equality of consecutive lower bounds in an initial quadratic
+range. Can one rule it out for every $n$ by testing nonradial
+harmonic extensions in one extra variable?
 The inverse in (5) still costs a factor growing with the inverse
 ordinary-degree penalty at each grade. Can the derivative structure
 of the null vectors cut down the number of such factors?
@@ -106,6 +112,13 @@ interior interval. Can one bound the infimum of the compact Fourier
 tests uniformly below by $-o(1)$ as the cutoff grows? By (9), this
 would give the weak comparison without decay estimates for individual
 characteristic functions.
+
+The [conditional sign estimate](POSTERIOR.md) loses control when many
+intersecting pairs share a short symmetric difference. For the absolute
+moment, can the signed expectation of $(1-G)f'(S)$ plus the Taylor
+remainder be bounded by the loss $c(1-\mathbb E\sqrt V)$ after scaling
+and averaging over magnitudes? Products of two independent normal
+limits show that an absolute error tending to zero is too much to ask.
 
 ## 2. Handle dependence after extracting tensor products
 

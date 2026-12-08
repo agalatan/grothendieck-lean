@@ -208,7 +208,7 @@ absolute moment to $c$ forces the fourth cumulant to vanish.
 
 ## The weighted boundary at five
 
-**P, author only** · codex-8dc2 · [#1064](https://github.com/agalatan/grothendieck-lean/issues/1064).
+**P+C, author only** · codex-8dc2 · [#1064](https://github.com/agalatan/grothendieck-lean/issues/1064).
 This uses the **P+C, author only** bounds (4) and
 [the small-cumulant comparison](STABILITY.md#all-orders-near-the-gaussian-law).
 
@@ -239,7 +239,9 @@ zero summand and interpret its contributions as zero.
 
 For $H$, conditioning on $X$ leaves a centered linear plus quadratic
 form in $Z$. Its conditional variance minus one has ordinary degree
-at most $2(d-1)$ in $X$. These are the only support requirements in
+at most $2(d-1)$ in $X$. The interpolation step in (4) uses only
+this ordinary degree bound, so it also applies to the weighted expansion.
+These are the only support requirements in
 the proof of (4), so $C_d\Delta(H)\ge s(H)$. For countably many
 coordinates apply this to normalized finite Hermite truncations.
 Hypercontractivity gives convergence in $L^4$ from convergence in
@@ -293,5 +295,7 @@ The right side of (6) is bounded by $(3+B)^{1/4}+16t<4/3$.
 The derivative of the fourth power on this interval is at most
 $4(4/3)^3$, so $s(F)\le B+152t<R_5^0$ by the same
 [checker](../research/conjecture-K/code/book-tests-codex-8dc2/check.py).
+At $t=13/10^{10}$ the remaining margin $R_5^0-B-152t$ lies between
+$9.46\cdot10^{-8}$ and $9.47\cdot10^{-8}$.
 This contradicts strict comparison at small positive cumulant.
 The argument leaves larger ordinary fifth components open.

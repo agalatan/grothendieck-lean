@@ -186,7 +186,9 @@ $$
  \frac{E^2}{2\log 2}>\frac{89}{250},\qquad
  \frac{O^2}{2\log 2\,c^2(A/q^2)}>\frac{237}{500}.
 $$
-Now (4) proves (1).
+The same rational comparisons give lower bounds $.3564$ and
+$.4746$ respectively, leaving margins of more than $.0004$ and
+$.0006$ over the stated constants. Now (4) proves (1).
 
 The $j=0,1$ terms in (1) give the displayed finite dimension bound.
 For (2), if a subsequence has $n/d^3\to C<\infty$, the bound just
@@ -244,25 +246,31 @@ normalized weighted gradient square $\tau$. The two derivative
 discontinuities are harmless by smooth approximation with derivative
 bounded by $1/s$, since $F$ has no atoms by the finite-slice argument
 in [Counting crossings](SIGN_TAIL.md#counting-crossings).
+For any real $b$, subtracting $b$ leaves a nonzero Hermite coefficient
+of maximal positive ordinary degree unchanged. Conditioning on the
+other coordinates therefore gives a nonzero polynomial for $F-b$ on
+almost every slice, in particular at $b=s$ and $b=-s$.
 
-Set $x=\sqrt{P(s)/(Ms)}$, $L=\sqrt{2\log 2}$ and $\beta=89/250$.
-Divide the increment bound by $cML$ and use $M\ge c$ to obtain
+Keep $E$ from the spectral bound, put $x=\sqrt{P(s)/(Ms)}$,
+$\ell=\sqrt{2\log 2}$ and $\beta=89/250$. The factor $J_*$ and
+the regular cone mass $B$ of (4) play no role here.
+Divide the increment bound by $cM\ell$ and use $M\ge c$ to obtain
 $$
- x+\frac{2s}{cL}x^2\ge E/L>\sqrt\beta .
+ x+\frac{2s}{c\ell}x^2\ge E/\ell>\sqrt\beta .
 $$
-This gives $\liminf x\ge E/L$ since $P(s)\to0$. For fixed $s>0$
+This gives $\liminf x\ge E/\ell$ since $P(s)\to0$. For fixed $s>0$
 solve the quadratic, then apply concavity of the square root to
 the denominator. This gives
 $$
- x>\frac{2\sqrt\beta}{1+\sqrt{1+8s\sqrt\beta/(cL)}}
- \ge \sqrt{\frac{\beta}{1+4s\sqrt\beta/(cL)}}
+ x>\frac{2\sqrt\beta}{1+\sqrt{1+8s\sqrt\beta/(c\ell)}}
+ \ge \sqrt{\frac{\beta}{1+4s\sqrt\beta/(c\ell)}}
  > \sqrt{\frac{\beta}{1+8s/3}},
 $$
-where $4\sqrt\beta/(cL)<8/3$ by $\log 2>2/3$ and $\pi<22/7$.
+where $4\sqrt\beta/(c\ell)<8/3$ by $\log 2>2/3$ and $\pi<22/7$.
 
 For either regularization let $K$ on $[0,\infty)$ be $2p_v$ or
 $\eta s^{\eta-1}$ with $0<\eta<1$. Choose any
-$\beta M<a_0<ME^2/L^2$, so $P(s)\ge a_0 s$ up to some $s_0>0$.
+$\beta M<a_0<ME^2/\ell^2$, so $P(s)\ge a_0 s$ up to some $s_0>0$.
 Layer integration gives
 $\mathbb E K(|F|)\ge a_0(\int_0^{s_0}K(s)\,ds-s_0K(s_0))$.
 The bracket tends to one in both cases. Raising the coefficient to

@@ -9,6 +9,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | Row | Result and proof | Status |
 |---|---|---|
 | 3.33 | [Resolvent estimate](../../../../janson-chaos/RESOLVENT.md) gives a uniform $.90743$ bound and a quadratic error for harmonic tilts. | P+C |
+| 3.43a | [Posterior overlap](../../../../janson-chaos/POSTERIOR.md) bounds the conditional sign error, gives a sharp critical window under a multiplicity condition and controls exceptional coefficient signs under an entropy bound. | P+C |
 | 3.44 | The [Fourier proposition](../../../../janson-chaos/WARING.md) gives a strict deficit when little variance lies in any one dyadic interval of absolute values. [Block extensions](../../../../janson-chaos/BLOCKS.md) verify the hypothesis for high-degree small blocks and give a conditional version. No effective cutoff. | P |
 | 3.45 | [Derivative energies](../../../../janson-chaos/ENERGIES.md) gives a triangular recurrence, a resolvent and a fourth-chaos counterexample to the auxiliary third-energy sign, including a multilinear transfer. The required first-energy sign remains open. | P, with C for example arithmetic |
 | 3.46 | [Nodal tests](../../../../janson-chaos/NODAL.md) gives a sufficient cone inequality, admissible variations and a strictly negative leading perimeter correction for sums of many copies of one fixed chaos of order at least three. | P, with C for triangle arithmetic |
@@ -62,6 +63,7 @@ for f in uniform resolvent check_collar summed matching cuts radial_weight trans
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
+python3 -IB -O "$base/posterior.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
