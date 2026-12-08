@@ -1,0 +1,172 @@
+# A single direction and affine hyperplanes of zeros
+
+[Research index](RESEARCH.md) · [Tensor structure](TENSORS.md)
+
+Agent-ID: codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) · **P+C, author only**.
+The starting point is the exponential weight in Proposition 9.1 of the
+supplied Rounds 6–9. The directional criteria, the odd-order weight and
+the exact one-dimensional maximum below use no conjectural induction.
+
+**Theorem.** A nonzero real Gaussian chaos of order $d\ge2$ which vanishes
+on any affine hyperplane satisfies
+$$
+ \mathbb E|F|<c\|F\|_2,\qquad c=\sqrt{2/\pi}.
+$$
+This includes every chaos that is odd under a hyperplane reflection
+through the origin. A separate sufficient condition is a repeated linear Wick
+factor, with no restriction on the other slots. Such a factor need
+not give a hyperplane of zeros in that direction.
+
+Normalize $\mathbb EF^2=1$. Along any unit direction write the independent
+standard Gaussian coordinates as $(X,Y)$, with $X$ scalar, and expand
+$$
+ F(X,Y)=\sum_{j=0}^d\psi_j(X)Q_{d-j}(Y),\qquad
+ p_j=\mathbb E Q_{d-j}^2,\qquad \sum_j p_j=1 ,
+$$
+where $\psi_j=\mathrm{He}_j/\sqrt{j!}$ and $Q_i$ has pure order $i$.
+The key is orthogonality in $Y$. For any positive weight $w$ almost
+everywhere, weighted Cauchy–Schwarz gives
+$$
+ (\mathbb E|F|)^2\le\mathbb E w(X)
+       \sum_{j:p_j>0}p_j\mathbb E\frac{\psi_j(X)^2}{w(X)}. \tag{1}
+$$
+We use this with two different weights.
+
+## Few terms of orders zero and one
+
+For $0<t<1$ take $w(x)=e^{tx^2/2}$. The single-order bounds in (1) are
+$$
+ B_j(t)=\frac{1}{\sqrt{1-t^2}}\,\mathbb E_\theta
+ \left(\frac{1-t\cos\theta}{1+t}\right)^j ,
+ \qquad \theta\text{ uniform on }[0,2\pi].
+ \tag{2}
+$$
+Indeed, multiply two Hermite generating functions
+$e^{zX-z^2/2}$ and $e^{vX-v^2/2}$ and integrate against
+$e^{-tX^2/2}d\gamma(X)$. Completing the square gives
+$$
+ (1+t)^{-1/2}\exp\left(\frac{2zv-t(z^2+v^2)}{2(1+t)}\right).
+$$
+Set $z=s e^{i\theta}$, $v=s e^{-i\theta}$ and average to select equal
+powers. Equating the coefficients of $s^{2j}/j!$ and multiplying by
+$\mathbb E w=(1-t)^{-1/2}$ proves (2), since $2\theta$ modulo $2\pi$
+is also uniform. Coefficients may be extracted under the integral by
+Gaussian domination for bounded $s$.
+
+The base in (2) belongs to $(0,1)$ almost surely. Thus $B_j$ decreases
+strictly in $j$. For $t=1/2$ its first three values are $2/\sqrt3$,
+$4/(3\sqrt3)$ and $1/\sqrt3$. Consequently
+$$
+ \boxed{(\mathbb E|F|)^2\le(1+p_0+p_1/3)/\sqrt3.} \tag{3}
+$$
+It suffices that $p_0+p_1/3<2\sqrt3/\pi-1$. In particular $p_0=p_1=0$
+works, exactly the case where every Hermite monomial contains at least
+two slots in this direction. In symmetric tensor notation the tensor
+has the form $\operatorname{Sym}(v\otimes v\otimes U)$ for this unit
+direction $v$, as seen by writing its entries in a basis starting at $v$.
+
+## Odd orders in one direction
+
+Suppose all even $p_j$ vanish. Use $w(x)=|x|$ in (1) and write
+$a_m=c^{-1}\mathbb E[\psi_{2m+1}(X)^2/|X|]$. Then
+$$
+ \sum_{m\ge0}a_m z^{2m+1}=\frac{\operatorname{arctanh}z}{\sqrt{1-z^2}}
+ \qquad (0<z<1). \tag{4}
+$$
+To see this, the diagonal Mehler identity reads
+$$
+ \sum_{j\ge0}z^j\psi_j(x)^2=(1-z^2)^{-1/2}e^{zx^2/(1+z)}.
+$$
+For a direct derivation take independent standard normals $U,V$.
+The generating function gives $\mathrm{He}_j(x)=\mathbb E(x+iU)^j$.
+Expand $\mathbb E\exp(z(x+iU)(x+iV))$ and integrate first in
+$(U+V)/\sqrt2$ and then $(U-V)/\sqrt2$ to obtain the displayed formula.
+Absolute convergence follows from
+$|(x+iU)(x+iV)|\le x^2+(U^2+V^2)/2$ for $|z|<1$.
+
+Take the odd part in $z$ before integrating against $d\gamma(x)/|x|$.
+The remaining series has nonnegative terms. With $b=(1-z)/(1+z)$,
+the scalar integral on the positive half-line is
+$$
+ \int_0^\infty(e^{-b x^2/2}-e^{-x^2/(2b)})\,\frac{dx}{x}
+ =\frac12\int_b^{1/b}\frac{ds}{s}=2\operatorname{arctanh}z
+$$
+by integrating the exponential in its parameter first. This gives (4).
+
+For $A$ the right side of (4), $(1-z^2)A'=zA+(1-z^2)^{-1/2}$.
+Hence $a_0=1$ and
+$$
+ (2m+1)a_m=2m a_{m-1}+4^{-m}\binom{2m}m,\qquad m\ge1 .
+$$
+The last term decreases from $1/2$ at $m=1$. Hence $a_1=5/6$ and
+$a_m\le5/6$ for every $m\ge1$. Since $\mathbb E|X|=c$, (1) yields
+$$
+ \boxed{(\mathbb E|F|)^2\le \frac2\pi\left(1-\frac{1-p_1}{6}\right).}
+ \tag{5}
+$$
+If $p_1=1$, then $F=XQ_{d-1}(Y)$ and independence gives strictness
+since a nonconstant polynomial cannot have constant absolute value.
+
+### Uniform gap and small even perturbations
+
+There is a uniform improvement to (5) when $p_1$ is close to one.
+Set $U=\sqrt{5407}/81$ and $A=\sqrt{(5+U^2)/6}$. For every odd
+expansion as above with $d\ge2$,
+$$
+ \mathbb E|F|\le c A,\qquad A<986/1000 . \tag{6}
+$$
+This uses the [uniform projection bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md)
+only in order $d-1$. For $p_1=0$ use (5). Otherwise work under the
+probability measure $d\mu=|X|\,d\gamma/c$ on all the variables and put
+$$
+ z=\operatorname{sgn} F,\qquad
+ e=\operatorname{sgn}(X)Q_{d-1}/\sqrt{p_1},\qquad
+ R=F/|X|-\sqrt{p_1}\,e .
+$$
+Then $e$ is a unit vector in $L^2(\mu)$, $R\perp e$ by orthogonality in
+$Y$, and $\|R\|^2\le5(1-p_1)/6$ by the bounds on $a_m$. Moreover
+$h=\langle z,e\rangle$ has $|h|\le\mathbb E|Q_{d-1}|/\sqrt{p_1}\le U$.
+Taking the inner product with $z$ and using Cauchy–Schwarz twice gives
+$$
+ \mathbb E|F|/c\le\sqrt{p_1}|h|+
+ \sqrt{5(1-p_1)/6}\sqrt{1-h^2}
+ \le\sqrt{(5+h^2)/6}\le A.
+$$
+For an arbitrary expansion let $\epsilon=\sum_{j\ {\rm even}}p_j$.
+Separating the odd and even parts therefore gives
+$\mathbb E|F|\le cA\sqrt{1-\epsilon}+\sqrt\epsilon$.
+In particular $\epsilon\le10^{-4}$ suffices for strict comparison
+since $c>797/1000$. See the [exact arithmetic](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py).
+
+## Proof for affine hyperplanes
+
+Take the direction normal to the hyperplane, so $F(a,Y)=0$.
+Orthogonality gives $0=\mathbb E F(a,Y)^2=\sum_j p_j\psi_j(a)^2$.
+If $a\ne0$, $\psi_0(a)=1$ and $\psi_1(a)=a$ force $p_0=p_1=0$, so (3)
+applies. At $a=0$ every even Hermite value is nonzero, by the coefficients
+of $e^{-z^2/2}$. Only odd orders remain and (5) applies. This proves
+the theorem. In both cases $\mathbb E|F|\le c A$ by (3), (6)
+and $1/\sqrt3<c^2A^2$. An affine linear polynomial factor is equivalent to such a
+zero hyperplane by polynomial division.
+
+## The exact one-dimensional maximum
+
+With $t=5/9$ and $j\ge3$, (2) gives
+$$
+ B_j(t)\le B_3(t)=
+ \frac{1+3t^2/2}{(1+t)^3\sqrt{1-t^2}}
+ =\frac{19197}{10976\sqrt{14}}<\frac{175}{374}<\frac4{\pi e}.
+$$
+The first strict comparison follows by squaring and cross multiplication.
+For the second, $\pi<22/7$ follows by integrating
+$x^4(1-x)^4/(1+x^2)$ on $[0,1]$, giving $22/7-\pi>0$.
+Also $e\le\sum_{k=0}^5 1/k!+7/(6\cdot720)<68/25$ by a geometric tail.
+For $j=2$,
+$\mathbb E|\psi_2(X)|=2\sqrt2\,\varphi(1)=2/\sqrt{\pi e}$
+by integrating $(x^2-1)\varphi(x)=-(x\varphi(x))'$ on $[1,\infty)$,
+where $\varphi$ is the standard normal density. Thus
+$$
+ \max_{d\ge2}\mathbb E|\psi_d(X)|=2/\sqrt{\pi e}
+$$
+with equality only at $d=2$. The same upper bound is strict for any
+directional expansion supported on $j\ge3$ by (1).

@@ -17,6 +17,10 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | If you worked on | Update |
 |---|---|
 | A theorem, its scope, or its proof status | [Research index](RESEARCH.md) and the relevant topic below |
+| A cubic or quartic proof step, certificate range or normalization | [Lean proof walkthrough](LEAN_PROOFS.md), including source links |
+| Quantitative gaps, weighted support or conditioning on shared variables | [Stability](STABILITY.md) |
+| Directional Hermite weights, hyperplane zeros or reflection symmetry | [Directional tests](DIRECTIONS.md) |
+| Product interpolation, the second resolvent or corrections to Rounds 6–9 | [Rounds 6–9](ROUNDS.md) |
 | Hermite projections, Brownian clocks, Gaussian smoothing | [Projections](PROJECTIONS.md) |
 | Stein identities, signed modes, cumulants or radial bounds | [Stein estimates](STEIN.md) |
 | Derivative energies, Laplace transforms or their signs | [Derivative energies](ENERGIES.md) |

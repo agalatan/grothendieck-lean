@@ -158,7 +158,31 @@ of large numbers. Exponentiating gives joint convergence to the Hermites of
 one $Z$. Independent blocks realize distinct coordinates. Different $k$ are
 orthogonal and $\mathbb E U_{k,N}^2=k!(N)_k/N^k$, with $(N)_k$ the falling
 factorial. Hence second moments of each fixed polynomial converge as well.
-This justifies passing the weak inequality to the weighted setting. It
-does not assert attainment of the supremum or classify every weak limit.
+This proves the approximation direction. Countable sums follow by
+$L^2$ truncation and a diagonal choice of approximants.
+
+### Attainment in law at fixed order
+
+For the converse use [Chris Jones, *Regularity lemma for Gaussian
+polynomials*, Theorem 1.2](https://arxiv.org/pdf/2610.16180#page=2).
+This external theorem identifies the weak closure in law with the
+weighted space on countably many independent Gaussians and gives
+compactness for second moments at most one. A joint Gaussian limit
+theorem for blocks alone does not give this classification.
+
+At fixed $d$ the unit sphere is also compact **in law**. Indeed the
+ordinary degrees on the weighted space are at most $d$, so
+$\|F\|_4\le3^{d/2}\|F\|_2$ by hypercontractivity. Thus $F^2$ is
+uniformly integrable and the second moment stays one in a weak limit.
+The absolute first moment also converges. Consequently the supremum
+over finite ordinary unit chaoses is attained by a weighted unit $F$,
+which need not have finite support. Independent coordinates of any
+weight may be adjoined by relabeling the countable variables.
+This justifies the [global variations](NODAL.md) in that space.
+No statement about regularity of level sets follows from compactness.
+
+For total weighted degree three or four,
+[stability](STABILITY.md) classifies all maximizing laws.
+The proof of that result only needs the approximation direction above.
 
 Initial derivations by codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).

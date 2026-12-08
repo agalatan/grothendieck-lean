@@ -20,6 +20,10 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 
 | Question | Read |
 |---|---|
+| How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
+| Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
+| What if a hyperplane is a zero set? | [Directional tests and the one-dimensional maximum](DIRECTIONS.md) |
+| What survives Rounds 6–9? | [Coupled Wick products, the second resolvent and corrections](ROUNDS.md) |
 | Which formulation is equivalent to the conjecture? | [Projection duality, heat flow and Gaussian noise](PROJECTIONS.md) |
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
@@ -31,6 +35,14 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 
 ## New results in these notes
 
+- [Stability](STABILITY.md) extracts quantitative gaps in orders three
+  and four and transfers them to a common weighted support condition
+  in **any** order. [Directional tests](DIRECTIONS.md) cover affine
+  hyperplane zeros and small perturbations of reflection-odd chaos.
+- [Nodal tests](NODAL.md) gives a necessary inequality for the sum of
+  all Stein modes at every Gaussian smoothing scale at a weighted
+  maximizer. [Rounds 6–9](ROUNDS.md) derives a second integral identity
+  and identifies the remaining sign problem.
 - [Independent sums](WARING.md) gives a strict deficit for independent
   centered variables whose variance is spread over many multiplicative
   scales. It covers both parities of sufficiently high order, including
@@ -77,7 +89,7 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.47.
+tracks the detailed results in rows 3.8 and 3.33–3.50.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
@@ -86,13 +98,16 @@ tracks the detailed results in rows 3.8 and 3.33–3.47.
 | Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, signed sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) |
-| $d\ge5$, $0<s\le\max(36/484^d,1/(1296\cdot395^d))$ | Strict sharp comparison. Also $s\le11/395^d$ for $5\le d\le52$ | [P+C, weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) |
+| $d\ge5$, $0<s\le\max(36/484^d,1/(1296\cdot395^d))$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md). Also $s\le11/395^d$ for $5\le d\le52$ | [P+C, weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) |
 | $d\ge2$, largest asymmetric flattening norm $\omega\le1/(600\cdot34^d)$ | Strict sharp comparison. For odd $d\ge3$, $1/(147\cdot34^d)$ suffices | [P+C, asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) |
 | $d\ge90$, $n+4d/3\le3d^2/4$ | Strict sharp comparison even for Euclidean norms | [P+C, logistic weight](RADIAL_WEIGHT.md) |
 | $d\to\infty$, $n=o(d^2)$ | Norm ratio tends uniformly to zero, including vector values | [P, radial recurrence](BLOCKS.md) |
 | Independent Hermite sums and disjoint Hermite products, all degrees sufficiently large | Strict, with a lower bound on the deficit | [P, Fourier proof](WARING.md) |
 | Conditionally centered independent blocks passing the dyadic mass test | Strict, including shared coefficient tensors | [P, conditional theorem](BLOCKS.md) |
 | Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
+| $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
+| $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |
+| One normalized Wick product, including balanced cuts | Explicit comparison using cross contractions | [P, product estimate](ROUNDS.md) |
 | Products, perturbations and slowly varying gradient energy | Further sufficient tests, including non-Gaussian limits | [P+C, products](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) and [P, gradient](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md) |
 
 ## Evidence labels

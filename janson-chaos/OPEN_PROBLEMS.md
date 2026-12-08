@@ -58,6 +58,16 @@ enlarging the space. The expansion for many independent copies holds
 for a fixed input law. Uniformity over a changing sequence of blocks
 would require additional Fourier estimates.
 
+For a fixed order, [compactness in law](PROJECTIONS.md) now gives a
+maximizer on the countable weighted space. Equations (3) and (4) in
+[Nodal tests](NODAL.md) give inequalities at every scale without a
+density assumption. Can one rule out a strictly positive limit in (4)
+even though [stability](STABILITY.md) forces that partial integral to
+exceed its limit at an explicit time for any nonlinear maximizer?
+One can use the weighted gradient and the low-mode identity in
+[Rounds 6–9](ROUNDS.md). Even a zero limit would require a separate
+equality analysis for ordinary finite polynomials.
+
 ## 4. Quantify and extend the high-degree results
 
 - [Independent sums](WARING.md) proves existence of a dyadic threshold
@@ -81,6 +91,12 @@ parts. A separate target is the algebraic recurrence for $u_r$ and its
 binomial projection coefficients. A proof about real-valued scalar
 polynomials should state where it uses scalar structure before attempting
 a complex transfer.
+
+Another target is the [cubic and quartic stability gap](STABILITY.md).
+Preserve the rational target through the quartic tree and keep a fixed
+fraction of the drift on the shorter analytic interval. No new SOS
+search is needed. A separate general-order target is the Mehler
+calculation for [hyperplanes](DIRECTIONS.md).
 
 ## Shortcuts already tested
 

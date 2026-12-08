@@ -7,6 +7,10 @@ This is a guide to [CUTS](../research/conjecture-K/sources/uniform-chaos-codex-a
 *Directional Gaussian Smoothing*, Rounds 4–6. The linked results are paper
 proofs, with exact checks of the numerical parts in [cuts.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/cuts.py).
 The all-order problem for arbitrary coupled products remains open.
+For one product, [the interpolation estimate](ROUNDS.md) retains the
+exact normalization and allows balanced cuts. [Directional tests](DIRECTIONS.md)
+handle a repeated Wick factor and [weighted supports](STABILITY.md)
+allow several terms with shared coordinates.
 
 ## Symmetric tensors and three notions of concentration
 

@@ -90,6 +90,13 @@ suffices. For a normalized sum of $N$ independent copies, $V$ scales as $1/N$
 and $C$ as $1/N^2$, so $N\ge7C/V$ suffices for that sum. This conclusion
 does not require monotonicity in $N$.
 
+The [second resolvent](ROUNDS.md) exchanges pairs of low modes for a
+gradient pairing and a term involving a second derivative that can
+itself change sign. [Global variations](NODAL.md) give an integrated
+constraint on the entire sum at a maximizer. [Stability](STABILITY.md)
+shows how the quantitative bound above forces a sign change in that
+integrand at any nonlinear weighted maximizer of order at least five.
+
 ### What can go wrong
 
 - For $F=(X^2-1)/\sqrt2$, $T=\sqrt2 F$, $B=30$, $V=2$, $C=24$.

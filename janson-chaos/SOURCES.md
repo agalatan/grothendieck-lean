@@ -5,10 +5,11 @@
 Use the evidence labels in the index. The sources below motivated work on
 [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
 An identification or a digest records provenance. It does not certify the
-mathematics. All proofs needed for the new paper results are in this tree.
+mathematics. The notes identify external inputs, including the
+[compactification theorem](PROJECTIONS.md) used for global maximizers.
 The raw conversations, books and local work folders are not dependencies.
 
-## Two recent conversations
+## Recent conversation inputs
 
 Line numbers are approximate locators within the supplied plain text.
 The two copies of B are byte-identical. Count the claims once. See also the [inventory](../research/conjecture-K/INVENTORY.md).
@@ -17,6 +18,8 @@ The two copies of B are byte-identical. Count the claims once. See also the [inv
 |---|---|---|
 | A | *Branch • k2*, `79afcfa036360e87fe21ebced102f6737a33b319990659274d98ca6625d2d587` | Lines 1–175 cover the spherical target, 177–625 slices and variations, 625–811 smoothing and the circle, 811 onward Fourier tests for independent sums and tilts. See [Nodal geometry](NODAL.md), [Waring sums](WARING.md) and [Derivative energies](ENERGIES.md). |
 | B | *Throwing away the degree-by-degree splines and SDPs*, `184c08b64dfbccf770ba9c5c9a7eab1a8339c6702a7cebd45ceb9a23297d72ab` | The first part develops derivative energies and sign conjectures. Later sections revisit the projection argument, stochastic clocks and telescoping. See [Derivative energies](ENERGIES.md), [Projections](PROJECTIONS.md) and [Stein](STEIN.md). |
+| C | *Branch • k23*, `2e24b2e903447390f259ffe998e36d8e6527f90f3bbb8427f200f7396c312b5b` | PDF pages 1–40 discuss the endpoint and repository history, 41–47 a proposed quintic search, 47–136 the quartic proof and revisions, 136–152 all orders and the Stein signs. Pages 153–188 overlap A. See the [Lean walkthrough and corrections](LEAN_PROOFS.md). |
+| D | *Round 6, Structure-vs.-Randomness Dichotomy*, `364c046d8f9b5c50fb37a60590ce9f42e8ea3f9aa18d29fc3318814e5be65d24` | Lines 1–62 revisit asymmetric cuts and Walsh limits, 64–122 Wick products, 123–161 the moment estimate and second resolvent, 162–193 directional weights, stationarity and weighted limits. See [Rounds 6–9](ROUNDS.md), [Directions](DIRECTIONS.md) and [Projections](PROJECTIONS.md). |
 
 The numbering of propositions in these conversations is local to each
 draft. Some suggested implications are withdrawn later in the same text.
@@ -75,13 +78,13 @@ For the invariance argument related to Proposition 11.4.2, the
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-six scripts use the standard library. The last two declare
+seven scripts use the standard library. The last two declare
 `python-flint==0.9.0` and use Arb ball arithmetic. A fresh environment
 may need network access to obtain the pinned dependency.
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-for f in uniform check_collar summed matching cuts radial_weight
+for f in uniform check_collar summed matching cuts radial_weight transfer
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
@@ -98,11 +101,26 @@ uv run --script "$base/modes.py"
 | [Asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) | [cuts.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/cuts.py) checks the scalar bounds for the cut criterion. |
 | [Radial Fourier estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) | [radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial.py) encloses the scalar integral estimates. |
 | [Logistic weight](RADIAL_WEIGHT.md) and examples | [radial_weight.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py) verifies the explicit rational slack, cubic estimate, triangle values and quartic factorization and crossing energies. |
+| [Stability](STABILITY.md), [Directions](DIRECTIONS.md) and [Rounds 6–9](ROUNDS.md) | [transfer.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) checks the scalar bounds and compares leaf names with witness uses. It does not prove validity or coverage. |
 | [Negative mode](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) | [modes.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/modes.py) encloses the finite part of the order-seven example. Use the analytic tail estimate too. |
 
 The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh comparison](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md)
 are independent of numerical searches. For Lean verification use the
 [package instructions](README.md) and [axiom report](Axioms.lean).
+
+From `janson-chaos/`, compare the certificates with the committed Lean
+sources and run the generator tests with
+
+```sh
+python3 -B tools/gen_third_chaos.py --check &&
+python3 -B tools/gen_fourth_chaos.py --check &&
+python3 -B scripts/test_gen_third_chaos.py &&
+python3 -B scripts/test_gen_fourth_chaos.py
+```
+
+The tests intentionally exercise stale files and incorrect hashes.
+Look for the final test result. Generation and hash agreement check
+reproducibility. The Lean kernel checks the mathematical implications.
 
 Initial inventory by codex-a6e3.

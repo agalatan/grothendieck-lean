@@ -226,9 +226,9 @@ the symmetric difference for $Q=1$ gives $2p_F(0)\le\Lambda$ directly
 by conditioning on $R$ and dominated convergence. This inequality
 points in the opposite direction to the proposed geometric target.
 Fixed-dimensional optimality supplies no external perturbations.
-The asserted attainment in a graded closure and the transfer of
-finite-dimensional surface formulas to arbitrary limits have not been
-verified here. Even equality in the density comparison may occur,
+[Attainment in law](PROJECTIONS.md) holds on the weighted space.
+Finite-dimensional surface formulas would still need a separate
+argument there. Even equality in the density comparison may occur,
 as for $F=(\chi_m^2-m)/\sqrt{2m}$ by the gamma density recurrence.
 
 **Checked under an explicit hypothesis.** A, "Graded Ornstein–Uhlenbeck
@@ -249,6 +249,62 @@ Indeed the unnormalized second derivative is
 $2\mathbb E[H^2\varphi_1(aF/b)]/b$ and the normalization contributes
 $\mathbb E|X|(1-a^2(\mathbb E FH)^2)$ by stationarity. Existence of an
 interior maximizer of this form is a separate question.
+
+## Global tests without a nodal density
+
+**P, author only.** Fix the order $d$. Take a weighted global maximizer
+$F$ as in [Projections](PROJECTIONS.md), and put $\Lambda=\mathbb E|F|$.
+For any finite family of unit weighted-degree-$d$ variables $H_i$ on
+the same space and any disjoint events $E_i$,
+$$
+ \sum_i(\mathbb E[|H_i|\mathbf1_{E_i}])^2\le\Lambda^2. \tag{3}
+$$
+Indeed, for nonnegative $b_i$ average the maximality inequality for
+$\sum_i\epsilon_i b_iH_i$ over independent fair signs. The average
+$L^2$ norm is at most $(\sum_i b_i^2)^{1/2}$ by Jensen. Pointwise the
+average absolute value is at least $\max_i b_i|H_i|$ by conditioning
+on a single sign. Now use Euclidean duality. No orthogonality or
+independence of the $H_i$ is required.
+
+Take $H_1=F$, $H_2$ an independent copy of $F$, and partition according
+to an event $E$ measurable in $F$, assigning its complement to $H_1$.
+For $p=\Pr(E)$ this gives
+$$
+ \mathbb E[|F|\mathbf1_E]\ge\Lambda(1-\sqrt{1-p^2}).
+$$
+In particular $\Pr(|F|\le r)\le2r/\Lambda$ for every $r>0$.
+This also rules out an atom at zero at a maximizer. More generally
+(3) tests how much $L^1$ mass another weighted chaos can place on
+any set where $F$ has little mass.
+
+### A necessary sign for every partial integral of the Stein sum
+
+Write $\tau=\sum_i w_i(\partial_iF)^2/d$, $T=\tau-1$ and
+$\varphi_v(x)=e^{-x^2/(2v)}/\sqrt{2\pi v}$.
+Take a fresh standard normal $Z$ of weight $d$ and set
+$B(t)=\mathbb E|F+\sqrt t Z|/\sqrt{1+t}$. For every $t>0$,
+$$
+ \boxed{\int_0^t\frac{\mathbb E[T\varphi_v(F)]}{(1+v)^{3/2}}\,dv
+       =\Lambda-B(t)\ge0.} \tag{4}
+$$
+To prove it set $h_v(x)=\mathbb E_Z|x+\sqrt v Z|$. The heat equation
+gives $\partial_v h_v=h_v''/2=\varphi_v$. Conditioning gives
+$h_v=xh_v'+2v\varphi_v$. Weighted Gaussian integration by parts
+gives $\mathbb E[Fh_v'(F)]=2\mathbb E[\tau\varphi_v(F)]$.
+This passes from finite truncations by convergence in $L^2$ of the
+weighted gradients, hence in $L^1$ of their squared norms, and
+boundedness and continuity of the tests at fixed $v>0$.
+Differentiating $B$ gives the negative of the integrand. The
+$v^{-1/2}$ bound at zero is integrable. Maximality gives the sign.
+
+Thus all prefixes of this **summed** transform have the indicated
+sign at a maximizer, including when no density value at zero is
+available. At infinity (4) tends to $\Lambda-c$. A counterexample to
+the weak comparison would require a strictly positive limit. At any
+nonlinear maximizer of order at least five the integral [must exceed
+its limit at some finite time](STABILITY.md). Proving
+that such a limit is impossible remains open. This test neither signs
+each integrand nor forces strictness for individual finite polynomials.
 
 ## What the independent-sum calculation proves
 

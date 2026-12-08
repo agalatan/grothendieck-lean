@@ -12,11 +12,15 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.45 | [Derivative energies](../../../../janson-chaos/ENERGIES.md) gives a triangular recurrence, a resolvent and a fourth-chaos counterexample to the auxiliary third-energy sign, including a multilinear transfer. The required first-energy sign remains open. | P, with C for example arithmetic |
 | 3.46 | [Nodal tests](../../../../janson-chaos/NODAL.md) gives a sufficient cone inequality, admissible variations and a strictly negative leading perimeter correction for sums of many copies of one fixed chaos of order at least three. | P, with C for triangle arithmetic |
 | 3.47 | [Radial weight](../../../../janson-chaos/RADIAL_WEIGHT.md) gives a scalar formula for every dimension and the sharp comparison for $d\ge90$ and $n+4d/3\le3d^2/4$. | P+C |
+| 3.48 | [Stability](../../../../janson-chaos/STABILITY.md) extracts gaps from [orders three and four](../../../../janson-chaos/LEAN_PROOFS.md) and transfers them to a common weighted support, allowing conditioned variables. | P+C |
+| 3.49 | [Directional estimates](../../../../janson-chaos/DIRECTIONS.md) handle affine zero hyperplanes, repeated Wick factors and perturbations of odd expansions. | P+C |
+| 3.50 | [Rounds 6–9](../../../../janson-chaos/ROUNDS.md) derives a product estimate and a second resolvent. [Global variations](../../../../janson-chaos/NODAL.md) give necessary conditions on a weighted maximizer. | P |
 
 From the repository root run
 
 ```sh
 python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py
+python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py
 ```
 
 The [checker](../../code/uniform-chaos-codex-a6e3/radial_weight.py) uses standard
@@ -28,3 +32,12 @@ $338/1670625$. It also verifies the cubic comparison, triangle arithmetic,
 quartic factorization, variance and crossing energies. Fourier inversion,
 nodal integration, the crossing estimate and the uniform limiting arguments
 are analytic parts of the proofs.
+
+[transfer.py](../../code/uniform-chaos-codex-a6e3/transfer.py) uses the
+alternating arctangent series and Machin's identity to enclose the Gaussian
+constant. It verifies the gaps, Hermite comparisons and corrected eighth
+moment arithmetic. The source inventory compares names of ordinary
+quartic leaves and witness uses. Lean is responsible for certificate
+soundness. Conditioning, compactness and the interpolation arguments
+remain paper steps. See [Sources](../../../../janson-chaos/SOURCES.md)
+for generator tests and provenance.

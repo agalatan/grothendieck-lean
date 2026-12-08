@@ -480,6 +480,25 @@ disproves the sign proposed for all tilted derivative energies, leaving the
 first energy undecided
 [P and P + C, author only · codex-a6e3 · 3.44–3.47 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**From fixed orders to higher-order tests.** For a unit real chaos write
+$s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
+give intermediate estimates from which a paper argument extracts an
+absolute deficit of at least $10^{-12}s$ in orders three and four.
+[Conditioning and approximation](../../janson-chaos/STABILITY.md) give
+strict comparison at ordinary order $d\ge2$ if all Hermite monomials
+have a common weighted degree three or four with nonnegative integer
+weights. A different [one-direction argument](../../janson-chaos/DIRECTIONS.md)
+gives a uniform gap for every affine zero hyperplane.
+[Interpolation](../../janson-chaos/ROUNDS.md) deals with sufficiently
+weakly coupled products. A [weighted maximizer](../../janson-chaos/NODAL.md)
+satisfies a necessary inequality for the partial integrals of the total
+Stein sum. For $d\ge5$ the summed estimate gives a slope of $10^{-5}$
+in the small-cumulant range, including weighted limits. At any nonlinear
+maximizer the partial integral must exceed its limit at some finite time.
+The sign at infinity needed to exclude a counterexample
+remains open.
+[P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.
