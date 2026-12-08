@@ -81,6 +81,10 @@ of $F$ in $x$. By [second variation](NODAL.md#variational-tests-and-their-domain
 $$
  2\nu(\mathbb E_z V^2)\le M\|V\|_2^2 .                         \tag{3}
 $$
+Here (3) includes the case where the integral on the left is initially
+allowed to be infinite. The [compact-chart exhaustion](NODAL.md#variational-tests-and-their-domains)
+in the proof of (1) there bounds every partial integral by the same
+finite quantity. Monotone convergence and Tonelli give (3).
 The regular cone is nonempty since $2\nu(|\nabla F|^2)=dM$.
 Its radial factor in $\nu$ is proportional to $s^{n-d-1}e^{-s^2/2}ds$
 at $s=|x|$. Since $V(0,z)=z^d$, (3) forces $n>d$ and $\nu(1)<\infty$.
@@ -160,7 +164,9 @@ $$
  \mathbb E\binom Jk=\binom pk
    \frac{a^{\underline k}}{(N+d-3/2)^{\underline k}}.
 $$
-All summands in $I_*$ are nonnegative. Keeping $k=0,1,2$ gives
+All summands in $I_*$ are nonnegative. Indeed the smallest factor
+of the falling product in $\binom{\delta-1}{k}$ for $1\le k\le j\le p$
+is $\delta-k\ge0$, also in odd order. Keeping $k=0,1,2$ gives
 $I_*\ge1+B_1+B_2$ with
 $$
  B_1=\frac{d^2(d-1)(d-2)}{4n(n+2d-3)},\qquad
@@ -174,7 +180,12 @@ $$
 $$
 The second bound uses
 $2[(d-3)(d-4)(d+2)-d(d-5)(d-1/2)]=d^2-9d+48>0$.
-As $9A\le4$, this yields $I_*\ge(1+A/2)^2$.
+Subtracting $A+A^2/4$ from the resulting bound gives
+$$
+ B_1+B_2-A-A^2/4
+ \ge \frac{A}{1-1/(2d)}\frac{1-9A/4}{2d}\ge0 .
+$$
+Here $9A\le4$, so $I_*\ge(1+A/2)^2$.
 
 Finally take $\theta=\sqrt{5/(2d)}$. The bound
 $\cos\theta\le e^{-\theta^2/2}$ gives
@@ -185,7 +196,10 @@ $$
  e^{-1/C}<\frac25(1-e^{-5/4})^2 K_d
                      \left(1+\frac1{8C^2}\right)^2 .
 $$
-This contradicts (5) and proves (1).
+The constants $C_d$ were chosen to pass this last comparison. The
+right side exceeds the left by more than $1.5\%$ in even order and
+$0.55\%$ in odd order, relative to the left side. This contradicts
+(5) and proves (1).
 
 ## Replay
 

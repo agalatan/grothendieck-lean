@@ -64,6 +64,15 @@ variant and a complex bidegree bound. A separate [finite-rank argument](FINITE_R
 active dimension of a penalized optimizer by a polynomial in the
 inverse error at each fixed order. Equality remains open.
 
+**The first-order deficit (P+C, author only).** In orders three and
+four the full, harmonic and squarefree maxima have the same expansion
+$c-ce_d/(24m)+o(1/m)$ in dimension $m$. The [variational coefficient](HARMONIC_DEFICIT.md)
+is the infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ at unit variance,
+with $36\le e_3\le270/7$ by the [Cartan example](CARTAN_CUBIC.md).
+The identification of the three infima holds in every order $d\ge3$.
+For the expansion beyond order four it suffices to show that a
+[finite band of sign projections](SIGN_BAND.md) vanishes along maximizers.
+
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
 in the same finite dimension. Matrix directions can miss an unstable
@@ -228,6 +237,7 @@ give entry points. These are source-level statements on this branch.
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
 | Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
 | Unit variance, $d>2$, $V=\operatorname{Var}(\lVert\nabla F\rVert^2/d)$ | Two bounds on $V$ that coincide at $d=3$, giving $V=s/9+4\operatorname{tr}(A^2)$ | [Quadratic projection](Chaos/Core/QuadraticProjection.lean) · `gamma_variance_gradient` and `gamma_variance_cubic` |
+| Unit harmonic inputs, $d=k+1\ge1$ | $\mathbb EF^4-3(\mathbb EF^3)^2/2\ge3\prod_{i<k}(1+2d/(n+2i))$. In particular $\mathbb EF^4\ge408/91$ at $n=26,d=3$ | [Radial floor](STEIN.md#a-radial-floor-for-harmonic-inputs) · [`WienerChaos.fourth_moment_lower_harmonic`](Chaos/Core/HarmonicFourth.lean) |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
 | Unit variance, $d\ge1$, $Q=F^2-1$ | Exact fourth cumulant and gradient variance from the mean derivatives of $Q$ in every even order through $2d$ | [Mean derivative pairings](Chaos/Core/ModePairing.lean) · `square_mode_moments` and `gamma_variance_quartic` |
 
