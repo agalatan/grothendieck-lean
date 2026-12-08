@@ -105,6 +105,7 @@ def slab(edges, data, u0, u1):
         value = Q(3, 16)*sq/(INTERCEPT + SLOPE*hi)
         low.append(min(low[-1], value) if low else value)
     H = Q(0)
+    heights = []
     worst = (Q(0), Q(0))
     for i in reversed(range(len(data))):
         l, h = edges[i:i+2]
@@ -121,9 +122,11 @@ def slab(edges, data, u0, u1):
             lhs = h*top - Q(j, 2000)*H
             worst = max(worst, (lhs/rhs, l))
         H = left
+        heights.append(H)
     print((u0, u1), "ratio in millionths rounded up", -(-worst[0]*10**6 // 1),
           "at", worst[1], flush=True)
     assert worst[0] < 1
+    return heights[::-1]
 
 
 def tails(a, b):
@@ -150,18 +153,7 @@ def tails(a, b):
     assert 3*Q(22, 7)/16*2*Q(".006")**2 < BETA*(INTERCEPT + 32*SLOPE)*(1-MEAN/32)
 
 
-def main():
-    if not __debug__:
-        raise RuntimeError("Run with assertions enabled.")
-    assert 2*707106**2 < 10**12 < 2*707107**2
-    a, b, rho = ROWS[2]
-    assert (a, b, rho) == (5436152, 1346442, 5092)
-    a, b = Q(a, 10**7), Q(b, 10**7)
-    tails(a, b)
-    U = Q(UPPER, 1000)
-    assert INTERCEPT + Q(15, 4)*U*SLOPE <= 1 and Q(91, 2)*U <= MEAN
-    assert ALPHA < Q(".22")*(1+Q(rho, 10000)**2)
-    assert SLABS[0] == 64 and SLABS[-1] == UPPER and Q(".313")**2 <= U
+def radial_boxes(a, b, rho):
     xs, tbl = table(a, b)
     data, edges = [], [Q(0)]
     for stop, dv, vr, dy, yr in ((50000000, 850000, 85, 1800000, 150),
@@ -175,6 +167,22 @@ def main():
             data.append(signed(v0, v1, xs, tbl, ys, rho))
             edges.append(Q(v1, UNIT))
     assert edges[-1] == 32
+    return edges, data
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled.")
+    assert 2*707106**2 < 10**12 < 2*707107**2
+    a, b, rho = ROWS[2]
+    assert (a, b, rho) == (5436152, 1346442, 5092)
+    a, b = Q(a, 10**7), Q(b, 10**7)
+    tails(a, b)
+    U = Q(UPPER, 1000)
+    assert INTERCEPT + Q(15, 4)*U*SLOPE <= 1 and Q(91, 2)*U <= MEAN
+    assert ALPHA < Q(".22")*(1+Q(rho, 10000)**2)
+    assert SLABS[0] == 64 and SLABS[-1] == UPPER and Q(".313")**2 <= U
+    edges, data = radial_boxes(a, b, rho)
     print(len(data), "radial boxes", flush=True)
     for u0, u1 in zip(SLABS, SLABS[1:]):
         assert u0 < u1

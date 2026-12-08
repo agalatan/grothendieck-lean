@@ -40,7 +40,8 @@ private lemma young (x g e m : ℝ) (he : 0 ≤ e) (hm : 0 ≤ m) (hg : g ^ 2 �
   nlinarith only [sq_nonneg (2 * x * e - g), hg]
 
 private lemma probe_sq (b : Budget) (c v : ℝ) (H A P : ℂ) (k : ℝ) (hv : c ^ 2 * ‖P‖ ^ 2 ≤ v) :
-    probe c H A P k ^ 2 ≤ (‖H‖ ^ 2 * b.weight v) * (‖A‖ ^ 2 * (v * k ^ 2 / b.weight v)) := by
+    probe c H A P k ^ 2 ≤
+      (‖H‖ ^ 2 * b.weight v) * (‖A‖ ^ 2 * (c ^ 2 * ‖P‖ ^ 2 * k ^ 2 / b.weight v)) := by
   have hv0 : 0 ≤ v := le_trans (by positivity) hv
   have hw : 0 < b.weight v := b.weight_pos hv0
   have hr := pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm (H * conj A * P)) 2
@@ -51,7 +52,6 @@ private lemma probe_sq (b : Budget) (c v : ℝ) (H A P : ℂ) (k : ℝ) (hv : c 
       rw [mul_pow, mul_pow]
       gcongr
     _ = ‖H‖ ^ 2 * ‖A‖ ^ 2 * (c ^ 2 * ‖P‖ ^ 2) * k ^ 2 := by ring
-    _ ≤ ‖H‖ ^ 2 * ‖A‖ ^ 2 * v * k ^ 2 := by gcongr
     _ = _ := by field_simp
 
 /-- Data for a single direction. The last identity is the Gaussian pairing with
@@ -72,24 +72,38 @@ variable {b : Budget} {c : ℝ} {A P : Ω → ℂ} {v k k₁ k₂ p : Ω → ℝ
 def Direction.response (h : Direction b ν c A P v k) : ℝ :=
   ∫ x, probe c (h.H x) (A x) (P x) (k x) ∂ν
 
-theorem Direction.response_sq_le (h : Direction b ν c A P v k)
+/-- The affine lower bound from Young's inequality is integrable even when
+only the sum of the two kernels with the smaller numerator is known to be
+integrable. This lets the two directions be compared jointly. -/
+theorem Direction.exists_minorant (h : Direction b ν c A P v k)
     (hu : 2 * c ^ 2 ≤ b.limit) (hv : ∀ᵐ x ∂ν, c ^ 2 * ‖P x‖ ^ 2 ≤ v x) :
-    2 * h.response ^ 2 ≤ ∫ x, ‖A x‖ ^ 2 * (v x * k x ^ 2 / b.weight (v x)) ∂ν := by
+    ∃ g : Ω → ℝ, Integrable g ν ∧ 2 * h.response ^ 2 ≤ (∫ x, g x ∂ν) ∧
+      ∀ᵐ x ∂ν, g x ≤ ‖A x‖ ^ 2 * (c ^ 2 * ‖P x‖ ^ 2 * k x ^ 2 / b.weight (v x)) := by
   have hb := direction_budget b (u := 2 * c ^ 2) (by positivity) hu h.energy_le
     (cost := 2 * (∫ x, ‖h.H x‖ ^ 2 * b.weight (v x) ∂ν)) (by
       rw [h.pairing, show 2 * c ^ 2 / 2 = c ^ 2 by ring])
+  have hl := h.probe_int.const_mul (4 * h.response)
   have hi := h.cost_int.const_mul (4 * h.response ^ 2)
-  have hi' := integral_mono_ae (h.probe_int.const_mul (4 * h.response)) (hi.add h.kernel_int)
-    (by
-      filter_upwards [hv] with x hx
-      have hv0 : 0 ≤ v x := le_trans (by positivity) hx
-      have hw : 0 < b.weight (v x) := b.weight_pos hv0
-      exact young h.response _ _ _ (by positivity) (by positivity)
-        (probe_sq b c (v x) (h.H x) (A x) (P x) (k x) hx))
-  rw [integral_add' hi h.kernel_int, integral_const_mul, integral_const_mul] at hi'
-  have hcost := mul_le_mul_of_nonneg_left hb (sq_nonneg h.response)
-  unfold Direction.response at hi' hcost ⊢
-  linarith only [hi', hcost]
+  refine ⟨_, hl.sub hi, ?_, ?_⟩
+  · rw [integral_sub' hl hi, integral_const_mul, integral_const_mul]
+    have hcost := mul_le_mul_of_nonneg_left hb (sq_nonneg h.response)
+    unfold Direction.response at hcost ⊢
+    linarith only [hcost]
+  · filter_upwards [hv] with x hx
+    have hw := b.weight_pos (le_trans (by positivity) hx)
+    exact sub_le_iff_le_add'.mpr (young h.response _ _ _
+      (mul_nonneg (sq_nonneg ‖h.H x‖) hw.le) (by positivity)
+      (probe_sq b c (v x) (h.H x) (A x) (P x) (k x) hx))
+
+theorem Direction.response_sq_le (h : Direction b ν c A P v k)
+    (hu : 2 * c ^ 2 ≤ b.limit) (hv : ∀ᵐ x ∂ν, c ^ 2 * ‖P x‖ ^ 2 ≤ v x) :
+    2 * h.response ^ 2 ≤ ∫ x, ‖A x‖ ^ 2 * (v x * k x ^ 2 / b.weight (v x)) ∂ν := by
+  obtain ⟨g, hg, hr, hle⟩ := h.exists_minorant hu hv
+  refine hr.trans (integral_mono_ae hg h.kernel_int ?_)
+  filter_upwards [hv, hle] with x hx hgx
+  have hw := b.weight_pos (le_trans (by positivity) hx)
+  exact hgx.trans (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hx (sq_nonneg _)) hw.le) (sq_nonneg _))
 
 /-- The two kernels are compared *jointly*. The signed affine correction can be
 negative at the origin. Its integral is controlled by the sixth moment. -/

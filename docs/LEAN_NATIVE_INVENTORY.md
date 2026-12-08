@@ -46,6 +46,15 @@ truncation, quadrature and rounding estimates separately. The thirteen nodes,
 their weights and the bound on their moment errors are checked by the kernel
 in [HalfTiltMoments](../Grothe/LowerAnalytic/HalfTiltMoments.lean).
 
+The separate extended Row 6 comparison uses
+[`Grothe.LowerAnalytic.HalfTilt.radial_checked`](../Grothe/LowerAnalytic/HalfTiltMesh.lean).
+For each of five energy slabs it checks that the 861 intervals form a continuous
+chain from zero to 32 ending at height zero. It checks the slope inequality
+and both endpoint prices in every cell. The
+[input data](../Grothe/LowerAnalytic/HalfTiltRadialData.lean) include signed
+kernel enclosures. Their analytic validity is a hypothesis of
+`RadialEnclosures.joint`. The native check does not enter `main_bounds`.
+
 Lean kernel-checks the spectral polynomial majorants and scale chords for `Grothe.Lower.certMassRow`.
 The witness module took about four minutes to build on Linux with two CPUs available. The axiom
 audit restricts both the mass certificate and `mass_law_bound` to Lean's three standard axioms.

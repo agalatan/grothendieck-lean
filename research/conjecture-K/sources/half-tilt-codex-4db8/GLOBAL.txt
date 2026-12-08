@@ -587,9 +587,13 @@ In addition to check.py and the six-sector verifier in §4, run from
 the repository root with Python 3.10 or later and assertions enabled
 
   python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/extended.py
+  python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/radial_data.py --check
   python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/verify_grid.py
 
-The first checks the rational interval bounds in A.2. The second reads
+The first checks the rational interval bounds in A.2. The second
+rounds the signed enclosures outwards to multiples of 10⁻¹², rounds the
+lower bound for p₀ downwards and recomputes all five interpolants. It
+compares the output with HalfTiltRadialData.lean. The third reads
 the Lean table, checks both covers and all corner margins with exact
 fractions, and verifies all 14 prices by the Rice integral enclosure of
 §8.13(ii). That routine returns an enclosure of B(w²)−w²/e. Add w²/e
@@ -600,10 +604,13 @@ The Lean steps include (A1), the remote projection and prescribed-radius
 construction (exists_exact_cubic), raw_trial, the square completion
 (blend_bound) and the cover and maxima (grid_bound). The latter checks
 the target .713165 conditional on the supporting planes, including
-GridTrials, which is (A4) for the stored prices. HalfTiltExtended proves
-the .098 moment budgets and integrates the two scalar inequalities given
-the Gaussian integration-by-parts identity. The Janson flow argument,
-the integration by parts in A.2, the scalar kernel enclosures
-and the author-only six-sector theorem are external inputs to this
-derivation of (A4). A successful Python replay does not discharge those
+GridTrials, which is (A4) for the stored prices. HalfTiltMesh checks the
+five slabs and constructs continuous tests from the rational heights,
+with (A3) conditional on the signed kernel and density enclosures.
+HalfTiltSpline proves the integration by parts in A.2 and shows that
+the knots have probability zero. HalfTiltProduct combines these results
+with the moment budgets and the two probes under the product measure.
+The polarized flow identities, the input moment estimates, the kernel
+enclosures and the author-only six-sector theorem remain external to
+the Lean derivation. A successful Python replay does not discharge those
 Gaussian comparison hypotheses in Lean.

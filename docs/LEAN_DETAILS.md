@@ -163,6 +163,20 @@ and pair of even coefficients, one positive function must bound both a
 scalar integral and a quadratic form in the three odd coefficients.
 `lower_of_ellipse` uses that condition in place of `SectorComparison`.
 
+For the second estimate, [the extended Row 6 proof](../Grothe/LowerAnalytic/HalfTiltProduct.lean)
+compares both probes with one weighted integral for energies from $0.064$ to $0.098$.
+It keeps the auxiliary normal out of the numerator. The
+[Gaussian identity](../Grothe/LowerAnalytic/HalfTiltSpline.lean) conditions on
+the other variables, splits the line at finitely many knots, and uses continuity
+to cancel all boundary terms. The [mesh check](../Grothe/LowerAnalytic/HalfTiltMesh.lean)
+constructs five continuous affine interpolants on 861 intervals each.
+It checks the joins, terminal value and both scalar estimates by exact rational
+arithmetic, given the signed enclosures at the two endpoint energies.
+The [generator](../research/conjecture-K/code/half-tilt-codex-4db8/radial_data.py) rounds those enclosures outwards.
+The enclosures themselves, the estimates on the infinite tail of the kernels
+and the identities connecting the polarized flow to a remote cubic still
+require analytic proofs in Lean.
+
 The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) bounds 39 distinct
 values of an integral over one complex Gaussian. Lean proves concavity in the
 noise variance, including at zero, using a [small-ball inequality](../Grothe/LowerAnalytic/HalfTiltSmallBall.lean)
