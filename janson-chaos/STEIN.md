@@ -158,7 +158,8 @@ $$
 $$
 For cubics this implies $n(\mathbb EF^4-3)\ge36(n+4)/(n+2)$.
 The corollary `fourth_moment_lower_cubic26` gives $\mathbb EF^4\ge408/91$
-in dimension 26. The Lean result concerns the lower bound.
+in dimension 26. [Cartan's example](CARTAN_CUBIC.md) attains it
+by a separate exact polynomial calculation.
 
 For a polynomial $Q$ of degree at most $b\ge d$, the
 [energy bound](Chaos/Core/EnergyBound.lean) keeps one projection,

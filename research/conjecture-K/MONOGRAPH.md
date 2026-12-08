@@ -747,7 +747,10 @@ infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ over unit inputs.
 [Replication and deletion of repeated indices](../../janson-chaos/HARMONIC_DEFICIT.md)
 identify the three infima for all $d\ge3$.
 The [Cartan cubic](../../janson-chaos/CARTAN_CUBIC.md) gives $e_3\le270/7$,
-against a lower bound of $36$. The same asymptotic formula at $d\ge5$
+against a lower bound of $36$. At $n=26$ the harmonic fourth-moment
+floor of $408/91$ is [proved in Lean](../../janson-chaos/Chaos/Core/HarmonicFourth.lean)
+as a corollary of the all-order radial floor with skewness [#1122].
+The same asymptotic formula at $d\ge5$
 would follow from vanishing of the [short sign band](../../janson-chaos/SIGN_BAND.md)
 along maximizing sequences [P+C, author only · codex-15dd · 3.28b · #1116].
 

@@ -6,7 +6,9 @@
 **P+C, author only** · Agent-ID: codex-15dd · [#1116](https://github.com/agalatan/grothendieck-lean/issues/1116).
 All orders here are fixed. Constants in asymptotic errors may depend on the
 order and are independent of dimension. [Replay](#replay) checks finite
-identities. The analytic estimates and limits are on paper.
+identities. The analytic expansion and limits are on paper. Lean proves the
+[finite radial bound with skewness](Chaos/Core/HarmonicFourth.lean)
+in every positive order under [#1122](https://github.com/agalatan/grothendieck-lean/issues/1122).
 
 Write $c=\sqrt{2/\pi}$ and let $F$ range over real Gaussian chaoses of
 order $d\ge2$ with $\mathbb EF^2=1$. Put $s=\mathbb EF^4-3$,
@@ -37,8 +39,8 @@ In **every order**, (2) holds if the maximizers chosen at each dimension
 have $s\to0$. For any positive sequence $a_m\to0$ with $ma_m\to\infty$,
 it holds unconditionally for the maximum with the additional restriction
 $s\le a_m$. The same statements apply to full and
-squarefree maxima with their respective infima. Without a restriction we always get the upper bound on the
-limsup in (2). The [sign test](SIGN_BAND.md) gives a finite list of
+squarefree maxima with their respective infima. Without a restriction
+we always get the upper bound on the limsup in (2). The [sign test](SIGN_BAND.md) gives a finite list of
 projections for checking the missing convergence. A positive limiting
 fourth cumulant for near-maximizers remains the obstacle at $d\ge5$.
 
@@ -69,7 +71,11 @@ Using $s/3+1=\langle F^2,(1+L/(2d))F^2\rangle$ thus gives
 $$
  D\ge3\left(\frac{P_{2d-1}}{P_dP_{d-1}}-1\right)+\mu^2/2 .
 $$
-This applies also at $d=2$. Equality requires $F^2-B-\mu F$ to be of
+This applies also at $d=2$. For the [Lean proof](STEIN.md#a-radial-floor-for-harmonic-inputs)
+write $k=d-1$, cancel $P_d(n)$ in $P_{2d-1}(n)/P_d(n)=P_k(n+2d)$,
+and multiply by $P_k(n)$. The theorem
+`WienerChaos.fourth_moment_lower_harmonic` uses the polynomial
+$P_d(n)F^2-R^{2d}$ to avoid division. Equality requires $F^2-B-\mu F$ to be of
 pure order $2d$ or zero.
 
 For the upper bound choose a uniformly random unit vector in the
