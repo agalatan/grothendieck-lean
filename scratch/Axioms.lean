@@ -132,6 +132,17 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.SparseStein.actual_deductions
 #print axioms Grothe.LowerAnalytic.SparseStein.lower_of_nodeCaps
 #print axioms Grothe.LowerAnalytic.TintNu_grid
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.abs_add_add_abs_sub_eq
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.hasDerivAt_gaussianBufferDensity
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.isGreatest_massRowPotential
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.massRowPotential_eq_squared_excess
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.paired_excess_integral_Ioc_eq
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.paired_excess_integral_Ioi_eq
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.rice_energy_cap_of_buffered_pvd
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.single_rounding_pvd_energy_cap
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.unimodal_paired_excess_le_of_squared_excess
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.unimodal_paired_excess_lt_of_squared_excess
+#print axioms Grothe.LowerAnalytic.UnimodalExcess.visible_profile_cond_ratio_deriv_neg
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_eq_hat
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty
