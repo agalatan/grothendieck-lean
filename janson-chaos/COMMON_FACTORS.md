@@ -66,21 +66,131 @@ The event is a union of cosets of mass $2^{-h}$. Hence strict
 comparison holds for **every** signing if the positive exponent
 in (2) exceeds $h\log 2$.
 
-Alternatively every sign choice works eventually if $m\to\infty$
-and $gD_p^2\to\infty$. To see this, take a uniform signing in a
-fixed coset. Its moments through degree $2r<g$ agree with independent
-signs by character orthogonality. At fixed inputs divide the sum by
-$(\sum_j X_{J_j}^2 B_j^2)^{1/2}$, ignoring the trivial zero case.
-For either sign law the resulting sum $S$ satisfies
-$\mathbb E S^{2r}\le(2r)!/(2^r r!)$ by coefficientwise comparison of
-the independent product of hyperbolic cosines with $e^{t^2/2}$.
-Taylor expansion through degree $2r-1$ therefore bounds the difference
-of the cosine expectations by $2t^{2r}/(2^r r!)$. Integrate against
-$2\,dt/(\pi t^2)$ up to $\sqrt r/2$, using $r!\ge(r/e)^r$, and use
-the bound two above the cutoff. The Fourier formula for $|S|$ gives
-a difference $O(1/\sqrt r)$ in first absolute moments. Restoring the
-scale and applying Jensen costs a factor at most one. Choose the
-largest such integer $r$ when $g$ is finite and compare with (1).
+### Short sign relations and their weights
+
+A second criterion for every signing is
+$$
+ m\longrightarrow\infty,\qquad g D_p\longrightarrow\infty.
+$$
+We can even remove some short relations at a small cost, as follows.
+Write $T_j=X_{J_j}B_j$, $r_j=T_j^2$, $V=\sum r_j$ and
+$D_*=1-\mathbb E\sqrt V\ge D_p$. The argument of (1) actually gives
+$\mathbb E_s\|F_s\|_1/c\le1-D_*/4$ before applying the last Jensen
+bound on $V$. Enlarge $\mathcal L$ by the simultaneous flip of all
+signs, harmless for the absolute value. Call a nonempty support of
+a vector orthogonal to this enlarged space a relation. These are
+exactly the even relations of the original space.
+
+Fix an integer $k\ge2$. Given the magnitudes $|T_j|$, choose a set
+$P$ meeting every relation of size at most $2k$. For every fixed
+signing $s$,
+$$
+ \|F_s\|_1\le\mathbb E_{s'}\|F_{s'}\|_1+
+ \mathbb E\min\left(\sum_{j\in P}|T_j|,\sqrt{2\sum_{j\in P}r_j}\right)
+ +O\left(k^{-1}+\sqrt{D_*/k}\right).                                 \tag{3}
+$$
+The average on the right is over independent signs. In particular,
+if $kD_*\to\infty$ and the middle term is $o(D_*)$, strict comparison
+follows eventually. For the criterion above take $P$ empty and
+$2k<g$. Full rank needs no limit.
+
+**Cost of the flips.** Average first over uniform flips in the enlarged
+space. This preserves the expected absolute moment by symmetry. Then
+flip each member of $P$ independently with probability one half.
+At fixed inputs the expected absolute change is bounded by the first
+entry of the minimum by the triangle inequality. The second follows
+by Cauchy–Schwarz because the original random flips are pairwise
+orthogonal, using the distinct $J_j$ and the $X$ flips. Here and below
+choose $\mathcal L$ to contain all $X$ flips, enlarging it if necessary.
+The resulting sign law matches independent moments through degree
+$2k$ by character orthogonality. Using magnitudes to choose $P$ keeps
+it fixed under the initial flips.
+
+**Cost of matching finitely many moments.** At fixed inputs with
+$V>0$, divide by $\sqrt V$. Write $u_j=|T_j|/\sqrt V$,
+$Q=\sum u_j^4$ and let $S',S$ be the resulting signed sums under
+the modified and independent laws. Their common moment of degree $2k$
+is at most $(2k)!/(2^k k!)$, by coefficientwise comparison of the
+product of hyperbolic cosines with $e^{t^2/2}$. Add independent
+symmetric noise $\delta Z$, with $\delta=2/\sqrt k$ and density of $Z$
+proportional to $(\sin(x/4)/(x/4))^4$. It has finite second moment
+and characteristic function supported on $[-1,1]$ by Fourier inversion
+of the fourfold convolution of the uniform law on $[-1/4,1/4]$.
+Jensen and the Fourier formula for the absolute value give
+$$
+ \mathbb E|S'|\le\mathbb E|S'+\delta Z|
+ \le\mathbb E|S+\delta Z|
+ +\frac2\pi\int_0^{\sqrt k/2}\frac{2t^{2k-2}}{2^k k!}\,dt .
+$$
+Here Taylor's formula through order $2k-1$ bounds the difference of
+the cosine expectations. The integral is exponentially small by
+$k!\ge(k/e)^k$.
+
+For $a\ge\sqrt{2Q}$, $\sum_{u_j>a}u_j^2\le Q/a^2\le1/2$.
+Thus the independent characteristic function is bounded in absolute
+value by $e^{-t^2/4}$ for $|t|\le1/a$, using just the remaining
+cosines. Majorize the indicator of $[-a,a]$ by a constant times
+$(\sin(x/(2a))/(x/(2a)))^2$. Its Fourier transform is triangular
+with height $O(a)$ and support $[-1/a,1/a]$, by the same convolution
+argument. Integration gives $\Pr(|S|\le a)=O(a)$ in this range,
+hence $O(a+\sqrt Q)$ for all $a>0$. By symmetry of the noise,
+$$
+ \mathbb E|S+\delta Z|-\mathbb E|S|
+ =\mathbb E(\delta|Z|-|S|)_+=O(\delta^2+\delta\sqrt Q).
+$$
+
+**Restoring the scale.** We need $\mathbb E\sqrt{VQ}=O(\sqrt{D_*})$,
+taking zero when $V=0$. First fix $Y$ with $\sum B_j^2=1$ and put
+$D=1-\mathbb E_X\sqrt V$. For $V\ge1/2$,
+$VQ=\sum r_j^2/V\le C_0\sum g_0(r_j)$ with
+$g_0(r)=(\sqrt{1+r}-1)^2/2$, using $V\ge r_j$ too. By
+[the individual error bound](RANDOM_SIGNS.md#how-much-can-be-spent-on-individual-errors)
+the last sum has expectation $O(D)$ as $D\to0$, and also globally
+since $g_0(r)\le r/2$. For $V<1/2$, $VQ\le1$ and the probability
+is $O(D)$ by $\mathbb E_X(1-\sqrt V)^2=2D$. Cauchy–Schwarz gives
+the claim in this normalized case. In general normalize by
+$H=(\sum B_j^2)^{1/2}$ when positive and call the resulting loss
+$D(Y)$. Apply Cauchy–Schwarz with weight $H$, using
+$\mathbb E H\le1$ and $\mathbb E[H D(Y)]=\mathbb E H-\mathbb E\sqrt V
+\le D_*$. This proves (3).
+
+**A test using only pair distances.** Process the indices in decreasing
+$r_j$ order, breaking ties by index. Reject $j$ into $P$ only if adding
+it to the retained set completes a relation of size at most $2k$.
+Each rejected $j$ has a retained partner $l$ with $r_l\ge r_j$
+through any specified coordinate $i\in J_j$, since the incidence
+vectors in a relation sum to zero. Consequently
+$$
+ \mathbb E\sum_{j\in P}r_j\le
+ \sum_j\min_{i\in J_j}
+ \sum_{l\ne j:\ i\in J_l}\sqrt{p_jp_l}\,c^{|J_j\triangle J_l|}.
+$$
+Indeed $r_j\le\sqrt{r_jr_l}$ on the event in question, and the
+expectation of this geometric mean factors over the Gaussian
+coordinates, with $\mathbb E|B_jB_l|\le\sqrt{p_jp_l}$.
+If the right side is $o(D_p^2)$, take $2k\ge n$ and arbitrarily
+large. This works without a restriction on the number of short
+relations or the codimension. For example, on a linear $m$-uniform
+family of maximum vertex degree $\Delta$, the sum is at most
+$(\Delta-1)c^{2m-2}$ by averaging over the $m$ coordinates and
+using $2\sqrt{p_jp_l}\le p_j+p_l$.
+
+A different certificate uses all even relations $A$ of length
+$a\le2k$. Put one lightest term from each into $P$, counting duplicates
+only once. The first cost in (3) has expectation at most
+$$
+ \sum_A\left(\prod_{j\in A}p_j\right)^{1/(2a)}
+ \prod_{i\in\cup_{j\in A}J_j}
+ \mathbb E|X_i|^{|\{j\in A:i\in J_j\}|/a}.
+$$
+This follows by bounding the minimum by a geometric mean and applying
+Hölder to the residuals. The exponents retain the full incidence
+profile of each short relation. Applying the same argument to the
+squared magnitudes bounds the expected second cost by the square root
+of twice the displayed sum with every exponent doubled. For example,
+if all these relations have size four, each coordinate they use occurs
+twice per relation, all classes have size $m$ and $p_j=1/n$, then
+$O(n)$ such relations cost only $O(c^m)$ by this second estimate.
 
 ### An explicit entropy range
 
@@ -93,6 +203,9 @@ $$
  \Pr_s(\|F_s\|_1\ge c)\le\exp(-\exp(.02m)).
 $$
 In particular $h\le\exp(.02m)$ suffices for every fixed signing.
+For linear $m$-uniform families the pair-distance test also gives
+this conclusion for $\Delta\le\exp(.02m)$ with arbitrary $h$, since
+$\log(\pi/2)-.02>2(.2155)$.
 
 Discard classes in that collection with $p_j<e^{-1.301m}$, losing
 at most $e^{-.0005m}$, hence retaining at least half the required
@@ -124,7 +237,7 @@ Let $F$ be any unit real pure chaos of order $d\ge m\to\infty$.
 Assume a finite average over orthogonal maps satisfies
 $$
  \mathbb E_U F(UX)^2=\sum_j X_{J_j}^2 W_j,\qquad
- |J_j|=m,\quad W_j\ge0,\quad p_j=\mathbb E W_j>0.                  \tag{3}
+ |J_j|=m,\quad W_j\ge0,\quad p_j=\mathbb E W_j>0.                  \tag{4}
 $$
 Each term may use its own orthonormal coordinates. Its $W_j$ must
 depend only on the orthogonal complement of those $m$ coordinates.
@@ -133,7 +246,7 @@ Necessarily $\sum p_j=1$. Examples include the following.
 * For a squarefree polynomial, average over every coordinate sign
   flip to obtain $\sum_e a_e^2 X_e^2$. Split each nonnegative term
   among classes $J_j\subset e$ in any fixed proportions. After
-  removing the common product squares, the residual sums meet (3).
+  removing the common product squares, the residual sums meet (4).
   A core variable of one class can occur in another class's residual.
 * If the summands $X_{J_j}B_j$ transform by distinct sign characters
   of a finite orthogonal group, group averaging kills all the cross
@@ -147,7 +260,7 @@ Here $\gamma$ is Euler's constant. With $C=5407/6561$,
 $$
  \mathbb E|F|\le
  \sqrt{C\sum_j p_j\Phi\left(\frac{\log(1/p_j)-\mu m}{\sigma\sqrt m}\right)}
- +o(1).                                                            \tag{4}
+ +o(1).                                                            \tag{5}
 $$
 In particular, for fixed $z$ with $\Phi(z)\le .77$, at most
 $\exp(\mu m+\sigma z\sqrt m)$ classes imply strict comparison
@@ -160,7 +273,7 @@ with $t=m^{-3/4}$, $\rho=\sqrt{1-t}$. Its additive error is at most
 $(27/250)/\sqrt{dt}=o(1)$. Mehler averaging $P_\rho$ commutes with
 orthogonal transformations. Jensen therefore bounds
 $\mathbb E\sqrt{P_\rho(F^2)}$ from above by the same functional on
-the averaged square (3). Its smoothed terms are $A_j W_{j,t}$ where
+the averaged square (4). Its smoothed terms are $A_j W_{j,t}$ where
 $$
  A_j=\prod_{i\in J_j}((1-t)X_i^2+t),\qquad W_{j,t}=P_\rho W_j.
 $$
@@ -186,7 +299,7 @@ the value $\log((1-t)x+t)$ lies between zero and $\log x$ and both
 chi-square laws have integrable absolute logarithms. The total
 expected difference is $O(mt)=o(\sqrt m)$. The central limit theorem
 now gives uniform convergence of the standardized CDF to $\Phi$,
-including the shift $m^{1/4}=o(\sqrt m)$. This proves (4).
+including the shift $m^{1/4}=o(\sqrt m)$. This proves (5).
 
 The two tests leave open dense deterministic arrays with many short
 sign relations and no useful concentration of the class masses.
