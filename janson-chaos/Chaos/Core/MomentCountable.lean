@@ -18,22 +18,15 @@ open ProbabilityTheory hiding stdGaussian
 
 namespace Chaos.Core
 
-open GaussianHilbertCompat
-
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   {n d : ℕ} {p b : ℝ}
-
-private lemma l2_sq_integral (g : Lp ℝ 2 μ) :
-    ‖g‖ ^ 2 = ∫ ω, g ω ^ 2 ∂μ := by
-  rw [← @real_inner_self_eq_norm_sq _ _ _ g, L2.inner_def (𝕜 := ℝ)]
-  simp only [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs]
 
 private lemma continuous_squared_excess (μ : Measure Ω) [IsFiniteMeasure μ] (b : ℝ) :
     Continuous (fun g : Lp ℝ 2 μ ↦ ∫ ω, max (|g ω| - b) 0 ^ 2 ∂μ) := by
   have he : (fun g : Lp ℝ 2 μ ↦ ∫ ω, max (|g ω| - b) 0 ^ 2 ∂μ) =
       fun g ↦ ‖(|g| - Lp.const 2 μ b) ⊔ 0‖ ^ 2 := by
     funext g
-    rw [l2_sq_integral]
+    rw [l2_norm_sq]
     refine integral_congr_ae ?_
     filter_upwards [Lp.coeFn_sup (|g| - Lp.const 2 μ b) 0, Lp.coeFn_abs g,
       Lp.coeFn_sub |g| (Lp.const 2 μ b), Lp.coeFn_const 2 μ b, Lp.coeFn_zero ℝ 2 μ]
@@ -70,53 +63,35 @@ private lemma excess_pullback {E : Type*} [MeasurableSpace E] {ν : Measure E}
         (fun a : ℝ ↦ max (|a| - b) 0 ^ 2))
     _ = _ := hT.hasLaw.integral_comp (f := fun x ↦ max (|g x| - b) 0 ^ 2) (by fun_prop)
 
-private lemma chaos_representative {f : Lp ℝ 2 (stdGaussianFin n)}
-    (hf : f ∈ wienerChaos n d) :
-    ∃ F : MvPolynomial (Fin n) ℝ, IsRealChaos d F ∧
-      (fun x ↦ eval x F) =ᵐ[stdGaussianFin n] f ∧
-      √(∫ x, eval x F ^ 2 ∂gaussianMeasure n) = ‖f‖ ∧ (F = 0 ↔ f = 0) := by
-  obtain ⟨F, hF, hrep⟩ := exists_polynomial_of_mem_wienerChaos hf
-  have h₂ : gaussE n (F ^ 2) = ‖f‖ ^ 2 := by
-    rw [gaussE_apply, l2_sq_integral]
-    simp only [map_pow]
-    exact integral_congr_ae (hrep.fun_comp (fun a : ℝ ↦ a ^ 2))
-  refine ⟨F, ⟨hF.deg, hF.eig⟩, hrep, ?_, ?_⟩
-  · have hs : √(gaussE n (F ^ 2)) = ‖f‖ := by rw [h₂, Real.sqrt_sq (norm_nonneg _)]
-    simpa only [gaussE_apply, map_pow, gaussianMeasure, stdGaussian] using hs
-  · constructor
-    · intro h
-      simpa [h] using h₂.symm
-    · intro h
-      by_contra hn
-      have hv := gaussE_sq_pos hn
-      rw [h₂, h] at hv
-      simp at hv
-
 /-- The squared-excess comparison for the closed finite Gaussian chaos. -/
-theorem squared_excess_L2 {f : Lp ℝ 2 (stdGaussianFin n)}
+theorem squared_excess_L2 {f : Lp ℝ 2 (stdGaussian n)}
     (hd : 0 < d) (hf : f ∈ wienerChaos n d) (hb : 0 < b) :
     (∫ y : ℝ, max (‖f‖ * |y| - b) 0 ^ 2 ∂gaussianReal 0 1) ≤
-      ∫ x, max (|f x| - b) 0 ^ 2 ∂stdGaussianFin n := by
-  obtain ⟨F, hF, hr, hs, _⟩ := chaos_representative hf
-  have he : (∫ x, max (|f x| - b) 0 ^ 2 ∂stdGaussianFin n) =
+      ∫ x, max (|f x| - b) 0 ^ 2 ∂stdGaussian n := by
+  obtain ⟨F, hF, hr, _, hs, _⟩ := chaos_representative hf
+  have he : (∫ x, max (|f x| - b) 0 ^ 2 ∂stdGaussian n) =
       ∫ x, max (|eval x F| - b) 0 ^ 2 ∂gaussianMeasure n :=
     integral_congr_ae (hr.symm.fun_comp (fun a : ℝ ↦ max (|a| - b) 0 ^ 2))
-  rw [he, ← hs]
-  exact real_squared_excess hd hF hb
+  have hσ : √(∫ x, eval x F ^ 2 ∂gaussianMeasure n) = ‖f‖ := by
+    simpa only [gaussE_apply, map_pow, gaussianMeasure, stdGaussian] using hs
+  rw [he, ← hσ]
+  exact real_squared_excess hd ⟨hF.deg, hF.eig⟩ hb
 
 /-- All absolute moments from one onward on the closed finite Gaussian chaos,
 with equality precisely at two, in order one, or for the zero class. -/
-theorem moment_compare_L2 {f : Lp ℝ 2 (stdGaussianFin n)}
+theorem moment_compare_L2 {f : Lp ℝ 2 (stdGaussian n)}
     (hd : 0 < d) (hf : f ∈ wienerChaos n d) (hp : 1 ≤ p) :
     let G := ‖f‖ ^ p * ∫ y : ℝ, |y| ^ p ∂gaussianReal 0 1
-    0 ≤ (p - 2) * ((∫ x, |f x| ^ p ∂stdGaussianFin n) - G) ∧
-    ((∫ x, |f x| ^ p ∂stdGaussianFin n) = G ↔ p = 2 ∨ d = 1 ∨ f = 0) := by
-  obtain ⟨F, hF, hr, hs, hz⟩ := chaos_representative hf
-  have he : (∫ x, |f x| ^ p ∂stdGaussianFin n) = ∫ x, |eval x F| ^ p ∂gaussianMeasure n :=
+    0 ≤ (p - 2) * ((∫ x, |f x| ^ p ∂stdGaussian n) - G) ∧
+    ((∫ x, |f x| ^ p ∂stdGaussian n) = G ↔ p = 2 ∨ d = 1 ∨ f = 0) := by
+  obtain ⟨F, hF, hr, _, hs, hz⟩ := chaos_representative hf
+  have he : (∫ x, |f x| ^ p ∂stdGaussian n) = ∫ x, |eval x F| ^ p ∂gaussianMeasure n :=
     integral_congr_ae (hr.symm.fun_comp (fun a : ℝ ↦ |a| ^ p))
+  have hσ : √(∫ x, eval x F ^ 2 ∂gaussianMeasure n) = ‖f‖ := by
+    simpa only [gaussE_apply, map_pow, gaussianMeasure, stdGaussian] using hs
   dsimp only
-  rw [he, ← hs, ← hz]
-  exact ⟨real_moment_compare hd hF hp, real_moment_eq_iff hd hF hp⟩
+  rw [he, ← hσ, ← hz]
+  exact ⟨real_moment_compare hd ⟨hF.deg, hF.eig⟩ hp, real_moment_eq_iff hd ⟨hF.deg, hF.eig⟩ hp⟩
 
 variable [IsProbabilityMeasure μ] {X : ℕ → Ω → ℝ}
   {hX : ∀ n : ℕ, MeasurePreserving (fun ω (i : Fin n) ↦ X i.val ω) μ (stdGaussian n)}
@@ -142,24 +117,19 @@ theorem squared_excess_countable (hd : 0 < d) (hf : f ∈ countableWienerChaos X
 open Filter
 open scoped ENNReal Topology
 
-private lemma finite_even_lintegral {g : Lp ℝ 2 (stdGaussianFin n)}
+private lemma finite_even_lintegral {g : Lp ℝ 2 (stdGaussian n)}
     (hg : g ∈ wienerChaos n d) (k : ℕ) :
-    (∫⁻ x, ENNReal.ofReal ((g x ^ 2) ^ (k + 1)) ∂stdGaussianFin n) ≤
+    (∫⁻ x, ENNReal.ofReal ((g x ^ 2) ^ (k + 1)) ∂stdGaussian n) ≤
       ENNReal.ofReal (((2 * k + 1 : ℝ) ^ d * ‖g‖ ^ 2) ^ (k + 1)) := by
-  obtain ⟨F, hF, hr, _, _⟩ := chaos_representative hg
-  have hc : WienerChaos d F := ⟨hF.1, hF.2⟩
-  have hv : gaussE n (F ^ 2) = ‖g‖ ^ 2 := by
-    rw [gaussE_apply, l2_sq_integral]
-    simp only [map_pow]
-    exact integral_congr_ae (hr.fun_comp (fun a : ℝ ↦ a ^ 2))
-  have he : (∫⁻ x, ENNReal.ofReal ((g x ^ 2) ^ (k + 1)) ∂stdGaussianFin n) =
+  obtain ⟨F, hF, hr, hv, _, _⟩ := chaos_representative hg
+  have he : (∫⁻ x, ENNReal.ofReal ((g x ^ 2) ^ (k + 1)) ∂stdGaussian n) =
       ENNReal.ofReal (gaussE n ((F ^ 2) ^ (k + 1))) := by
     rw [gaussE_apply, ofReal_integral_eq_lintegral_ofReal (integrable_eval _)
       (Eventually.of_forall fun x ↦ by simp only [map_pow, Pi.zero_apply]; positivity)]
     simp only [map_pow]
     exact lintegral_congr_ae (hr.symm.fun_comp (fun a : ℝ ↦ ENNReal.ofReal ((a ^ 2) ^ (k + 1))))
   rw [he, ← hv]
-  exact ENNReal.ofReal_le_ofReal (hc.even_moment_le k)
+  exact ENNReal.ofReal_le_ofReal (hF.even_moment_le k)
 
 omit [IsProbabilityMeasure μ] in
 private lemma countable_even_lintegral (hf : f ∈ countableWienerChaos X hX d) (k : ℕ) :
@@ -234,7 +204,7 @@ theorem moment_compare_countable (hd : 0 < d) (hf : f ∈ countableWienerChaos X
   have hY (k : ℕ) : Integrable (fun y : ℝ ↦ (‖f‖ * y) ^ k) (gaussianReal 0 1) := by
     simpa only [mul_pow] using (integrable_pow_gaussian k).const_mul (‖f‖ ^ k)
   have hv : (∫ ω, f ω ^ 2 ∂μ) = ∫ y : ℝ, (‖f‖ * y) ^ 2 ∂gaussianReal 0 1 := by
-    simp only [mul_pow, integral_const_mul, Moments.normal_second, mul_one, l2_sq_integral]
+    simp only [mul_pow, integral_const_mul, Moments.normal_second, mul_one, l2_norm_sq]
   have h (b : ℝ) (hb : 0 < b) : (∫ y : ℝ, max (|‖f‖ * y| - b) 0 ^ 2 ∂gaussianReal 0 1) ≤
       ∫ ω, max (|f ω| - b) 0 ^ 2 ∂μ := by
     simp only [abs_mul, abs_norm]
@@ -242,5 +212,26 @@ theorem moment_compare_countable (hd : 0 < d) (hf : f ∈ countableWienerChaos X
   simpa only [abs_mul, abs_norm, Real.mul_rpow (norm_nonneg _) (abs_nonneg _), integral_const_mul]
     using Moments.moment_compare hp (Lp.stronglyMeasurable f).measurable
       (by fun_prop) (integrable_nat_countable hf) hY hv h
+
+/-- Any strict first-moment deficiency on the countable Wiener chaos propagates
+to strict Gaussian comparison at every finite real order `p ≥ 1`, `p ≠ 2`. -/
+theorem moment_compare_countable_strict_of_l1 (hd : 0 < d)
+    (hf : f ∈ countableWienerChaos X hX d) (hp : 1 ≤ p) (hp₂ : p ≠ 2)
+    (hl1 : (∫ ω, |f ω| ∂μ) < ‖f‖ * ∫ y : ℝ, |y| ∂gaussianReal 0 1) :
+    0 < (p - 2) * ((∫ ω, |f ω| ^ p ∂μ) -
+      ‖f‖ ^ p * ∫ y : ℝ, |y| ^ p ∂gaussianReal 0 1) := by
+  have hY (k : ℕ) : Integrable (fun y : ℝ ↦ (‖f‖ * y) ^ k) (gaussianReal 0 1) := by
+    simpa only [mul_pow] using (integrable_pow_gaussian k).const_mul (‖f‖ ^ k)
+  have hv : (∫ ω, f ω ^ 2 ∂μ) = ∫ y : ℝ, (‖f‖ * y) ^ 2 ∂gaussianReal 0 1 := by
+    simp only [mul_pow, integral_const_mul, Moments.normal_second, mul_one, l2_norm_sq]
+  have h (b : ℝ) (hb : 0 < b) : (∫ y : ℝ, max (|‖f‖ * y| - b) 0 ^ 2 ∂gaussianReal 0 1) ≤
+      ∫ ω, max (|f ω| - b) 0 ^ 2 ∂μ := by
+    simp only [abs_mul, abs_norm]
+    exact squared_excess_countable hd hf hb
+  have hl1' : (∫ ω, |f ω| ∂μ) < ∫ y : ℝ, |‖f‖ * y| ∂gaussianReal 0 1 := by
+    simpa only [abs_mul, abs_norm, integral_const_mul] using hl1
+  simpa only [abs_mul, abs_norm, Real.mul_rpow (norm_nonneg _) (abs_nonneg _), integral_const_mul]
+    using Moments.moment_compare_strict hp hp₂ (Lp.stronglyMeasurable f).measurable
+      (by fun_prop) (integrable_nat_countable hf) hY hv h hl1'
 
 end Chaos.Core

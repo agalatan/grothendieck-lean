@@ -3,30 +3,6 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
-   "url": "https://github.com/mrdouglasny/gaussian-hilbert.git",
-   "type": "git",
-   "subDir": null,
-   "scope": "",
-   "rev": "4d055b0bf3722c73bd6c327eeabd8a8a72ab4c7e",
-   "name": "\u00abgaussian-hilbert\u00bb",
-   "manifestFile": "lake-manifest.json",
-   "inputRev": "4d055b0bf3722c73bd6c327eeabd8a8a72ab4c7e",
-   "inherited": false,
-   "configFile": "lakefile.toml"
-  },
-  {
-   "url": "https://github.com/mrdouglasny/gaussian-field.git",
-   "type": "git",
-   "subDir": null,
-   "scope": "",
-   "rev": "dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33",
-   "name": "GaussianField",
-   "manifestFile": "lake-manifest.json",
-   "inputRev": "dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33",
-   "inherited": false,
-   "configFile": "lakefile.lean"
-  },
-  {
    "url": "https://github.com/leanprover-community/mathlib4",
    "type": "git",
    "subDir": null,
@@ -37,18 +13,6 @@
    "inputRev": "v4.36.0",
    "inherited": false,
    "configFile": "lakefile.lean"
-  },
-  {
-   "url": "https://github.com/mrdouglasny/markov-semigroups.git",
-   "type": "git",
-   "subDir": null,
-   "scope": "",
-   "rev": "acf649108ea2222f4a8544a2782f448cb502492a",
-   "name": "MarkovSemigroups",
-   "manifestFile": "lake-manifest.json",
-   "inputRev": "acf6491",
-   "inherited": true,
-   "configFile": "lakefile.toml"
   },
   {
    "url": "https://github.com/leanprover-community/plausible",
@@ -135,30 +99,6 @@
    "configFile": "lakefile.toml"
   },
   {
-   "url": "https://github.com/mrdouglasny/spectral-positivity.git",
-   "type": "git",
-   "subDir": null,
-   "scope": "",
-   "rev": "073f4af0d797e9f5d578369b2af5006fac47b103",
-   "name": "SpectralPositivity",
-   "manifestFile": "lake-manifest.json",
-   "inputRev": "073f4af",
-   "inherited": true,
-   "configFile": "lakefile.toml"
-  },
-  {
-   "url": "https://github.com/mrdouglasny/hille-yosida.git",
-   "type": "git",
-   "subDir": null,
-   "scope": "",
-   "rev": "493143c2951c8bf0c4ac3bc207e842a31b097a17",
-   "name": "HilleYosida",
-   "manifestFile": "lake-manifest.json",
-   "inputRev": "493143c",
-   "inherited": true,
-   "configFile": "lakefile.toml"
-  },
-  {
    "url": "https://github.com/leanprover/lean4-cli",
    "type": "git",
    "subDir": null,
@@ -167,30 +107,6 @@
    "name": "Cli",
    "manifestFile": "lake-manifest.json",
    "inputRev": "v4.36.0",
-   "inherited": true,
-   "configFile": "lakefile.toml"
-  },
-  {
-   "url": "https://github.com/mrdouglasny/bochner.git",
-   "type": "git",
-   "subDir": null,
-   "scope": "",
-   "rev": "34222bb74af2531917c32554ce44c6575696ca47",
-   "name": "BochnerMinlos",
-   "manifestFile": "lake-manifest.json",
-   "inputRev": "34222bb",
-   "inherited": true,
-   "configFile": "lakefile.lean"
-  },
-  {
-   "url": "https://github.com/mrdouglasny/kolmogorov_extension4.git",
-   "type": "git",
-   "subDir": null,
-   "scope": "",
-   "rev": "2761d4edb1a221a3ca6afe5354dd71ece1aa164c",
-   "name": "kolmogorov_extension4",
-   "manifestFile": "lake-manifest.json",
-   "inputRev": "2761d4e",
    "inherited": true,
    "configFile": "lakefile.toml"
   }

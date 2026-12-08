@@ -14,22 +14,6 @@ namespace Chaos.Core
 
 variable {n d : ℕ} {F : MvPolynomial (Fin n) ℝ}
 
-/-- The standard Gaussian sees every nonzero polynomial. -/
-theorem gaussE_sq_pos (h : F ≠ 0) : 0 < gaussE n (F ^ 2) := by
-  let _ : (ProbabilityTheory.gaussianReal 0 1).IsOpenPosMeasure :=
-    (ProbabilityTheory.gaussianReal_absolutelyContinuous' 0 one_ne_zero).isOpenPosMeasure
-  let _ : Measure.IsOpenPosMeasure (stdGaussian n) := by
-    unfold stdGaussian
-    infer_instance
-  obtain ⟨x, hx⟩ : ∃ x, eval x F ≠ 0 := by
-    by_contra! hz
-    exact h (MvPolynomial.funext fun x ↦ by rw [hz, map_zero])
-  rw [gaussE_apply]
-  apply integral_pos_of_integrable_nonneg_ne_zero (MvPolynomial.continuous_eval _)
-    (integrable_eval _) (fun y ↦ by rw [map_pow]; positivity) (x := x)
-  rw [map_pow]
-  exact pow_ne_zero _ hx
-
 private theorem linear_unit (hF : WienerChaos 1 F) (hv : gaussE n (F ^ 2) = 1) :
     (∫ x, |eval x F| ∂stdGaussian n) = √(2 / Real.pi) := by
   have hc (i : Fin n) : pderiv i F = C (constantCoeff (pderiv i F)) :=
@@ -65,12 +49,7 @@ theorem WienerChaos.l1_eq_iff (hF : WienerChaos d F) (hd : 0 < d) :
 theorem janson (hd : 0 < d) (he : ouL F = -((d : MvPolynomial (Fin n) ℝ) * F)) :
     (∫ x, |eval x F| ∂stdGaussian n) ≤ √(2 / Real.pi) * √(gaussE n (F ^ 2)) ∧
     ((∫ x, |eval x F| ∂stdGaussian n) = √(2 / Real.pi) * √(gaussE n (F ^ 2)) ↔
-      d = 1 ∨ F = 0) := by
-  have hf : WienerChaos d F := by
-    by_cases hz : F = 0
-    · rw [hz]
-      exact WienerChaos.zero d
-    exact ⟨(totalDegree_eq_of_ouL_eig he hz).le, he⟩
-  exact ⟨hf.l1_le hd, hf.l1_eq_iff hd⟩
+      d = 1 ∨ F = 0) :=
+  ⟨(WienerChaos.of_ouL he).l1_le hd, (WienerChaos.of_ouL he).l1_eq_iff hd⟩
 
 end Chaos.Core

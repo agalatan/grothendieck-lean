@@ -39,21 +39,4 @@ theorem lowerSemicontinuousOn_integral {s : Set ℝ}
   filter_upwards [self_mem_nhdsWithin, hlim.eventually (Ioi_mem_nhds ha)] with t ht hta
   exact lt_of_lt_of_le hta (integral_mono (hiK t ht) (hi t ht) fun _ ↦ min_le_left _ _)
 
-/-- A positive witness for each scale gives one strictly positive lower bound throughout
-`[2,3]` for any measure assigning positive mass to nonempty open sets. -/
-theorem exists_pos_integral_lower_bound [TopologicalSpace X] [μ.IsOpenPosMeasure]
-    (hi : ∀ q ∈ Set.Icc (2 : ℝ) 3, Integrable (L q) μ)
-    (hn : ∀ q ∈ Set.Icc (2 : ℝ) 3, ∀ x, 0 ≤ L q x)
-    (hc : ContinuousOn (Function.uncurry L) (Set.Icc (2 : ℝ) 3 ×ˢ Set.univ))
-    (hp : ∀ q ∈ Set.Icc (2 : ℝ) 3, ∃ x, 0 < L q x) :
-    ∃ c > (0 : ℝ), ∀ q ∈ Set.Icc (2 : ℝ) 3, c ≤ ∫ x, L q x ∂μ := by
-  have hsc := lowerSemicontinuousOn_integral hi hn fun x ↦
-    hc.comp' (Continuous.prodMk_left x).continuousOn (fun _ ht ↦ ⟨ht, Set.mem_univ _⟩)
-  obtain ⟨q, hq, hmin⟩ := hsc.exists_isMinOn (Set.nonempty_Icc.mpr (by norm_num)) isCompact_Icc
-  obtain ⟨x, hx⟩ := hp q hq
-  have hqcont : Continuous (L q) :=
-    hc.comp_continuous (Continuous.prodMk_right q) (fun _ ↦ ⟨hq, Set.mem_univ _⟩)
-  exact ⟨_, integral_pos_of_integrable_nonneg_ne_zero hqcont (hi q hq) (hn q hq) hx.ne',
-    isMinOn_iff.mp hmin⟩
-
 end Chaos.Core.Entropy

@@ -1,5 +1,4 @@
 import Chaos.Core.Stein
-import Chaos.Core.FourthMoment
 
 /-!
 # Real boundary of the Gaussian phase interpolation

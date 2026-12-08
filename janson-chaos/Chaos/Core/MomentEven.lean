@@ -1,4 +1,4 @@
-import Chaos.Core.EntropyEquality
+import Chaos.Core.Gaussian
 
 /-!
 # Dimension-free even moments of Gaussian chaos
