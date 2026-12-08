@@ -226,6 +226,11 @@ uniform phase preserves their law and rotates the polynomial by $p_i$
 times that phase. Their real parts are harmonic by the Cauchy–Riemann
 equations.
 
+For real parts of holomorphic blocks, the [rotation-mode proof](HOLOMORPHIC.md)
+removes the dimension restriction for strict comparison and the first
+energy sign. It also permits overlapping supports with a common positive
+grading. The explicit product deficit here uses the dimension restriction.
+
 The argument needs a pure radial power in each private block. A
 general chaos can mix several radial powers, already in
 $\mathrm{He}_5(x)=x^5-10x^3+15x$. Two asymmetric blocks can also

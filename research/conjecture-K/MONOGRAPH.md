@@ -556,6 +556,15 @@ Conditioning on column totals bounds the squared norm ratio strictly by
 $(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and yields a strict heat-flow sign.
 [P + C, author only · codex-8b2f · #1152 · 3.44b · [proof and replay](../../janson-chaos/RADIAL_MIXTURES.md)].
 
+For positive weighted homogeneous holomorphic polynomials, a spectral
+gap on rotation modes bounds every derivative square under a sublevel
+tilt. Integrating gives convex order against the matching exponential,
+hence the sharp real comparison on taking real parts, including shared
+coefficients. Gaussian interpolation transfers the law of polynomial
+harmonic morphisms to their holomorphic extensions. The general mixed
+tilt can increase a directional variance already in order two.
+[P, author only · codex-4db8 · #1174 · 3.44c · [proof](../../janson-chaos/HOLOMORPHIC.md)].
+
 **From fixed orders to higher-order tests.** For a unit real chaos write
 $s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
 give intermediate estimates from which a paper argument extracts an

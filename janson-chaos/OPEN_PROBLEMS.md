@@ -192,6 +192,14 @@ signed tilts fail with the factorized AM–GM estimate. The
 [exact two-block mixture](TWO_BLOCKS.md) succeeds there. Can one retain
 the hyperbolic secant gain when the two tilted coordinate sets overlap?
 
+**A boundary of the holomorphic argument.** The [rotation-mode proof](HOLOMORPHIC.md)
+controls the tilted gradient square for holomorphic polynomials. A
+mixed squarefree quadratic can have a linear direction whose variance
+*increases* under the tilt. Can one control the sum over derivative
+directions without asking for each direction separately? Exact transfer
+to the holomorphic extension already forces the bilinear gradient square
+to vanish for homogeneous inputs.
+
 ## 3. Decide the geometric test
 
 [Nodal geometry](NODAL.md) reduces a sufficient condition to

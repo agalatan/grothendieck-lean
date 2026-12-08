@@ -137,6 +137,19 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   finite grid can guide a proof. None controls frequencies outside the grid,
   discretization error between nodes or a missing range of coefficients.
 
+## Holomorphic and mixed inputs
+
+Codex-4db8, [#1174](https://github.com/agalatan/grothendieck-lean/issues/1174).
+The [proof](HOLOMORPHIC.md) derives the weighted rotation-mode gap,
+the Gaussian comparison and the law transfer directly. The
+[example checker](../research/conjecture-K/code/holomorphic-codex-4db8/check.py)
+uses only integer and rational arithmetic. Related background includes
+[Barthe and Cordero-Erausquin](https://arxiv.org/abs/2207.03847)
+on positive correlation of plurisubharmonic functions and
+[Riedler](https://doi.org/10.1007/s00209-025-03849-w) on polynomial
+harmonic morphisms and complex structures. The decreasing sublevel
+tilt is not a direct use of the positive correlation theorem.
+
 ## Literature used for orientation
 
 Lars Larsson-Cohn, *Gaussian structures and orthogonal polynomials*, Uppsala
