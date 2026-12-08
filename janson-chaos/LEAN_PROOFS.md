@@ -234,10 +234,13 @@ The [Wick graph recursion](Chaos/Third/WickGraph.lean#L141-L144)
 evaluates [moments through order six](Chaos/Third/WickGraphData.lean#L349-L420).
 [`Chaos3.wick6`](Chaos/Third/WickSix.lean#L591-L607) and
 [`Chaos3.wick6_le_67`](Chaos/Third/Moments.lean#L781-L823) yield
-$\kappa_6\le67s^{3/2}$. Consequently the right side is strictly
-negative for [$s\le1/1730$](Chaos/Third/NearGauss.lean#L1921-L1932).
-The stronger [slope theorem](Chaos/Third/MainResult.lean#L169-L184)
-gives $\mathbb E|F|\le c(1-s/48)$ for $s\le1/6920$.
+$\kappa_6\le67s^{3/2}$. The [scaled drift estimate](Chaos/Third/NearGauss.lean#L1859-L1888)
+bounds the two positive terms together by less than $cts/24$ whenever
+$0<t\le1$ and $0<s\le t^2/1730$. Taking $t=1$ gives the
+[strict comparison](Chaos/Third/NearGauss.lean#L1903-L1911) up to $1/1730$.
+Taking $t=1/2$ gives the [slope bound](Chaos/Third/NearGauss.lean#L1891-L1901)
+$\mathbb E|F|\le c(1-s/48)$ up to $1/6920$, also exposed by the
+[public theorem](Chaos/Third/MainResult.lean#L169-L184).
 
 ### Remaining cumulants by SOS slabs
 
