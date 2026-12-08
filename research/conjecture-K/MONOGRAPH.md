@@ -799,6 +799,20 @@ infimum by less than any fixed inverse power for sufficiently large
 $d$ [P + C, author only · codex-a6e3 · #1164 · 3.68b ·
 [checker](code/uniform-chaos-codex-a6e3/sharp_variance.py)].
 
+The [two-step lift](../../janson-chaos/VARIANCE_LIFT.md) proves the sharp
+variance bound $V\ge s(A_{d-1}-1)/(A_d-3)$ for every order $d\ge2$.
+Here $A_d$ is the normalized Hermite fourth moment. A summation by
+parts pays for the negative fourth differences in the lift. Equality
+in finite dimension characterizes sums of Hermites on orthogonal
+directions [P+C, author only · codex-a6e3 · 3.68c · #1164].
+
+By the strict signed-row representation in the lift, small excess Stein
+variance implies [stability in quadratic Wasserstein distance](../../janson-chaos/VARIANCE_STABILITY.md)
+for each fixed order $d\ge3$. One extracts orthogonal directions and
+approximates the remainder by an independent Gaussian. The corresponding
+coefficient-norm assertion fails even if the fourth cumulant stays
+away from zero [P, [review at 3b478acda](https://github.com/agalatan/grothendieck-lean/pull/1209#issuecomment-7520435034) · codex-a6e3 · 3.68d · #1194].
+
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
 From degree five the deficit at unit variance exceeds $1/750$.

@@ -17,6 +17,11 @@ For orthogonal Waring sums the [fourth-power gap](WARING.md#a-fourth-power-defic
 also gives stability for all coefficient profiles in two higher-order
 ranges, including a radius for arbitrary dependent perturbations.
 
+[Stability at the variance floor](VARIANCE_STABILITY.md) uses the
+strict signed-row coefficients of the [two-step lift](VARIANCE_LIFT.md). It gives a dimension-free
+approximation by orthogonal sums plus a Gaussian in quadratic
+Wasserstein distance and a counterexample to tensor-norm stability.
+
 ## A uniform gap at orders three and four
 
 Put $c=\sqrt{2/\pi}$, $D=c-\mathbb E|F|$ and $s=\mathbb EF^4-3$ for a

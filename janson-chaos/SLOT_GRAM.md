@@ -12,8 +12,9 @@ The [exact replay](../research/conjecture-K/code/uniform-chaos-codex-a6e3/slot_g
 
 In every order $d\ge2$ the [variance bound](#2-a-variance-bound-in-every-order)
 improves $9V/s\ge1$ to $9V/s>1+1/d-3/(4d^2)$ for positive fourth
-cumulant $s$. The [sharp variance estimate](SHARP_VARIANCE.md) identifies the optimum
-through order 100 and determines its asymptotic expansion to all orders.
+cumulant $s$. The [two-step lift](VARIANCE_LIFT.md) identifies the optimum
+in every order. The [earlier variance estimate](SHARP_VARIANCE.md)
+gives its asymptotic expansion and an independent finite check.
 In order five we get sharp constants for three mode
 statistics and a larger range for the signed Stein sum.
 
@@ -100,6 +101,10 @@ representation theory. Pairwise differences of two $C_A$ also give
 $W(d-m,m,0)\ge W(d-m,m-j,j)$.
 
 ## 2. A variance bound in every order
+
+The [two-step lift](VARIANCE_LIFT.md) gives the sharp constant and
+classifies equality. The shorter argument below gives an explicit
+elementary estimate without computing the Hermite moments.
 
 For $d\ge2$ write $s=\mathbb EF^4-3$, $T=|\nabla F|^2/d-1$,
 $V=\mathbb ET^2$ and $X^2=a_d-2$. Then for $s>0$,
