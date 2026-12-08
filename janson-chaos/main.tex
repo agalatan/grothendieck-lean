@@ -692,7 +692,7 @@ $(\pi\sqrt{2\pi}\sqrt{1-r^{2d}})^{-1}$, the endpoint factors satisfy
 $0<e^{-Q_r^{(n)}}\le1$ since $Q_r^{(n)}\ge0$, and both converge in
 probability. Decomposing $X_n Y_n-X Y=(X_n-X)Y_n+X(Y_n-Y)$ shows that
 their products with $|A_r^{(n)}|^2$ converge in $L^1$ at each
-$r\in(0,1)$. Including the prefactors $2\pi b r$ in \eqref{eq:sphere}
+$r\in(0,1)$. Including the prefactors $2\pi r/d$ in \eqref{eq:sphere}
 and $r/\sqrt{1-r^{2d}}$ in \eqref{eq:endpoint}, both integrands in
 expectation are bounded by a constant times $r/\sqrt{1-r^{2d}}$ using
 $\sup_{n,s}\E|A_s^{(n)}|^2<\infty$; since $r/\sqrt{1-r^{2d}}$ is
@@ -1065,7 +1065,7 @@ infrastructure; \code{Chaos/Moments.lean} states the scalar comparisons.
 On the $n$-fold standard Gaussian product measure, homogeneous chaos of
 order $k$ is defined on real multivariate polynomials by a degree bound
 and the Ornstein--Uhlenbeck eigenvalue equation, and
-\code{Chaos.janson_moments} (with \code{p : $\R$}) reads directly in
+\code{Chaos.janson_moments} (for $p\in\R$) reads directly in
 those terms:
 \begin{quote}\raggedright\footnotesize\ttfamily
 def gaussianMeasure (n : $\N$) : Measure (Fin n $\to$ $\R$) :=\\
