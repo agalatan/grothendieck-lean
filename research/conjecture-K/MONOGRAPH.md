@@ -392,12 +392,40 @@ the corresponding complex comparison. In every dimension the centered Stein test
 the real fourth-moment estimate in 3.30(f) [Lean · codex-a6e3 · 3.34 ·
 [theorems](../../janson-chaos/Chaos/AnyOrder.lean)].
 
+**A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
+norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
+The characteristic function of the squared radius under the $|F|^2$ tilt has a known phase
+modulo $\pi$. A cosine at frequency $1/(2d)$ therefore has tilted mean zero after a phase shift.
+A positive weight built from this cosine gives the bound by Cauchy–Schwarz
+[P + C, author only · codex-a6e3 · 3.35 · [proof](sources/uniform-chaos-codex-a6e3/RADIAL.md)
+and [interval checker](code/uniform-chaos-codex-a6e3/radial.py)].
+
+The same bound holds in any dimension if a subspace of dimension at most $\lfloor d^2/5\rfloor$
+carries at least $90\%$ of the gradient energy. The phase error in each block is at most the
+fraction of its order in the complementary subspace (3.35).
+
+**A single Stein test.** Writing $T=|\nabla F|^2/d-1$ at unit variance, the correction to a
+positive weighted square is a pairing with $(I+L/d)T$. This gives a sufficient condition
+in terms of just skewness and kurtosis. A signed quadratic limit need not force concentration
+on the middle mode, and a single upper mode can contribute negatively
+[P + C, author only · codex-a6e3 · 3.36 · [proof](sources/uniform-chaos-codex-a6e3/MODES.md)
+and [sign check](code/uniform-chaos-codex-a6e3/modes.py)].
+
+**Sharp comparison near the Gaussian law.** For $d\ge5$ a heavy matching in a connected
+six-vertex diagram bounds the sixth cumulant. A two-step Stein estimate and an eighth-moment
+bound give strict comparison for $0<s\le4/784^d$ in even order or $0<s\le36/784^d$ in odd
+order, where $s$ is the standardized fourth cumulant
+[P + C, author only · codex-a6e3 · 3.37 · [proof](sources/uniform-chaos-codex-a6e3/COLLAR.md)
+and [rational checker](code/uniform-chaos-codex-a6e3/check_collar.py)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
-chaos polynomial satisfies $\mathbb E|F| < (909/1000)\lVert F\rVert_2$.
-Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=4/5$.
+chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
+Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.
 The gradient of $g=T_c f$ is controlled pointwise by the Gaussian isoperimetric profile of its value.
 Integration by parts with an odd polynomial then bounds the mass of $f$ in the target degree.
-Two univariate inequalities suffice, one for the profile and one for the spectral multiplier.
+Two mixed terms involving $f$ make the spectral weight positive in every degree. For a normalized
+square-free multilinear chaos of order at least two, a coordinate of influence at least $0.954$
+already implies the sharp Gaussian comparison.
 The bound is uniform as $d$ increases. The sharp comparison with $\sqrt{2/\pi}$ remains open
 in general [P + C, author only · codex-a6e3 · 3.33 · [proof](sources/uniform-chaos-codex-a6e3/PROOF.md)
 and [checker](code/uniform-chaos-codex-a6e3/uniform.py)].

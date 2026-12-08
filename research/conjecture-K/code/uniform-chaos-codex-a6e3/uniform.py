@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact certificate for the uniform 909/1000 chaos bound. Agent-ID: codex-a6e3."""
+"""Exact certificate for the uniform 908/1000 chaos bound. Agent-ID: codex-a6e3."""
 
 from fractions import Fraction as Q
 from math import comb, factorial
@@ -62,7 +62,7 @@ def profile_upper():
 
     # z = inverse normal quantile divided by sqrt(pi/2).
     # z'' = (pi/2) z (z')^2. All Taylor coefficients increase with pi.
-    n = 13
+    n = 20
     z = [Q(0), Q(1)]
     for j in range(2, 2*n - 1):
         dz = [i*a for i, a in enumerate(z) if i]
@@ -73,35 +73,58 @@ def profile_upper():
         w.append(pi_hi * zz[2*j - 2] / (2*j*(2*j-1)))
     # Round up the coefficients multiplying t^j - t^n, then pin W(1)=0.
     w = [Q(-((-a * 10**10) // 1), 10**10) for a in w]
-    return w + [-sum(w)]
+    return w + [-sum(w)], pi_hi
+
+
+def even(p):
+    """Substitute x^2 for the polynomial variable."""
+    out = [Q(0)] * (2*len(p) - 1)
+    out[::2] = p
+    return out
 
 
 def main():
-    K, L, A, B = Q("2.24072"), Q("0.44"), Q("0.52815"), Q("0.0035")
-    # log(5/4) = 2 atanh(1/9).
-    alpha = 4 * sum(Q(1, (2*i+1)*9**(2*i+1)) for i in range(4))
-    require(K * alpha > 1, "gradient factor")
+    q, K, A = Q("0.81"), Q("2.37281"), Q("0.5407")
+    lam, mu, nu, eta = map(Q, ("0.3964", "0.01538", "0.0098", "0.059965"))
+    b = 1 - nu/q
+    # log(100/81) = 2 atanh(19/181).
+    alpha = 2 * sum(Q(19, 181)**(2*i+1) / (2*i+1) for i in range(5))
+    require(2*K*alpha > 1, "gradient factor")
 
     # P(x) = x p(x^2).
-    p = scale(Q(1, 10**9), [370062745, 44827121, -44049123, 432878879,
-                            -1450108682, 2666898173, -2457487192, 916828633])
+    p = scale(Q(1, 10**9), [
+        356749994, 20650718, 278577279, -2335945674, 13464050194,
+        -49271600478, 116499790636, -176663740146, 165743768942,
+        -87503302408, 19883890103,
+    ])
     dp = [(2*i + 1)*a for i, a in enumerate(p)]
     positive_on_unit(dp, "P' positive")
-    h = add(p, [-L])
-    margin = add([A, -1], [0] + p, scale(-K, mul(profile_upper(), dp)),
-                 [0] + scale(-5, mul(h, h)))
-    positive_on_unit(margin, "profile inequality")
+    w, pi_hi = profile_upper()
+    base = even(add([A, -b], [0] + p, scale(-K, mul(w, dp))))
+    for sign in (-1, 1):
+        h = [-sign*mu] + even(add(p, [-lam]))
+        slack = add(base, [0, -sign*nu], scale(-1/(4*eta), mul(h, h)))
+        positive_on_unit(slack, f"profile inequality for sign {sign}")
 
-    # B exp(alpha u) > (1-u)^2/20 + L(1-u) - 1 for u >= 0.
-    n = 16
-    f = add([B * alpha**j / factorial(j) for j in range(n+1)],
-            [1 - L - Q(1, 20), L + Q(1, 10), -Q(1, 20)])
+    # M(u) / q^(2u) on [0,1], then u = 1 + v on [1,infinity).
+    require(b - lam - eta - mu/q > 0, "spectral inequality on [0,1]")
+    exp_lower = [alpha**j / factorial(j) for j in range(13)]
+    f = add([b, lam, -eta], mul([nu/q, mu/q], exp_lower))
+    n = len(f) - 1
     # Multiply f(t/(1-t)) by (1-t)^n.
     compact = add(*([0]*j + [a * (-1)**k * comb(n-j, k) for k in range(n-j+1)]
                     for j, a in enumerate(f)))
-    positive_on_unit(compact, "spectral inequality")
-    require(A + B < (Q(16, 25) + B) * Q(909, 1000)**2, "final comparison")
-    print("PASS: profile, spectral multiplier, and strict 909/1000 bound (exact rationals)")
+    positive_on_unit(compact, "spectral inequality on [1,infinity)")
+    C = Q(908, 1000)
+    require(b*q*q + nu*q == q*q and A < q*q*C*C, "projection bound")
+
+    # High influence. Divide by sqrt(2/pi) and square twice.
+    r = Q("0.954")
+    k = pi_hi / 2
+    require(r*(1-C*C) > k*(1-r)*C*C, "maximum at the join")
+    a1, a2 = r*C*C, k*(1-r)*(1-C*C)
+    require(a1 + a2 < 1 and (1-a1-a2)**2 > 4*a1*a2, "high influence")
+    print("PASS: profile, spectral multiplier, strict 908/1000 bound, high influence")
 
 
 if __name__ == "__main__":
