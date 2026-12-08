@@ -70,6 +70,10 @@ The single-grade qualification matters. We do not assert $B\le M I$
 on the whole direct sum. Define the positive operator
 $D_j=M I-B_{jj}$ on $V_j$ by restriction.
 
+In particular, the constant test satisfies $B(1,1)>89M/250$ for
+$d\ge2$ by the [angular lower bound](RADIAL_VARIATION.md#a-lower-bound-at-zero-without-harmonicity).
+That estimate holds along every sequence, including the one used here.
+
 **Construction.** For $0<\eta<1$ put
 $B_\eta(H,J)=\eta\mathbb E[|F|^{-1+\eta}HJ]$. For a unit $H\in V_d$,
 summing the two signs at the endpoint of (2) gives

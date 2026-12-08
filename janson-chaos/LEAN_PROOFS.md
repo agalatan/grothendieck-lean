@@ -136,6 +136,11 @@ $\alpha^2=72m$ and $\beta^2=54u$. Thus
 $s=\alpha^2/2+\beta^2$ and $y=\beta/\alpha\le\sqrt3/2$.
 This reduces the analytic error estimate to a single ratio.
 
+The [general variance bounds](Chaos/Core/QuadraticProjection.lean)
+also give $\mathbb E U^2=s+4\sum_{ij}(\mathbb E[\partial_i F\partial_j F])^2$
+directly at order three in `WienerChaos.gamma_variance_cubic`.
+The separate mode norms above are still used in the ratio estimate.
+
 ### Small cumulant by two Stein steps
 
 For $LW=-kW$, [`chaos3_two_step_stein`](Chaos/Third/NearGauss.lean#L126-L135)

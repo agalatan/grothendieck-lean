@@ -149,6 +149,13 @@ $$
 Indeed subtract $\mathbb E[\operatorname{sgn}(f(0))f(\theta)]$ from
 $\Lambda$ and average the two orderings.
 
+The [weighted rotation](SIGN_TAIL.md#counting-crossings) identifies this
+count with the leading coefficient of the sign's Hermite tail.
+[Radial Laguerre variations](RADIAL_VARIATION.md) use the crossing bound
+and (1) below to force a dimension of order at least $d^3$ for harmonic
+full-chaos maxima at or above the Gaussian level, allowing one spare
+coordinate in odd order.
+
 ## Variational tests and their domains
 
 **Checked.** See A, "The Raising-Operator Second-Variation Hierarchy"

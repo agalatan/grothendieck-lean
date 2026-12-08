@@ -136,9 +136,45 @@ theorem WienerChaos.centered_square_decomposition (hF : WienerChaos d F) :
     ring
   exact ⟨(totalDegree_eq_of_ouL_eig heig h).le, heig⟩
 
-private lemma EvenModes.variance_le {Q G : MvPolynomial (Fin n) ℝ}
+/-- The pairing of the degree-two projections, evaluated by Gaussian integration by parts. -/
+def secondPair (G Q : MvPolynomial (Fin n) ℝ) : ℝ :=
+  (∑ i, ∑ j, gaussE n (pderiv j (pderiv i G)) * gaussE n (pderiv j (pderiv i Q))) / 2
+
+lemma hessian_ouL (P : MvPolynomial (Fin n) ℝ) (i j : Fin n) :
+    gaussE n (pderiv j (pderiv i (ouL P))) = -2 * gaussE n (pderiv j (pderiv i P)) := by
+  have h := (gaussE_isGaussianExpectation n).ouL_eq_zero (pderiv j (pderiv i P))
+  simp only [ouL_pderiv, map_add] at h
+  linarith
+
+private lemma pair_of_second (Z Q : MvPolynomial (Fin n) ℝ)
+    (hz : ouL Z = C (-2 : ℝ) * Z) : gaussE n (Z * Q) = secondPair Z Q := by
+  have hw : WienerChaos 2 Z := by
+    by_cases h : Z = 0
+    · rw [h]; exact WienerChaos.zero _
+    have he : ouL Z = -(((2 : ℕ) : MvPolynomial (Fin n) ℝ) * Z) := by
+      rw [hz, map_neg, map_ofNat, neg_mul]; norm_num
+    exact ⟨(totalDegree_eq_of_ouL_eig he h).le, he⟩
+  have hE := gaussE_isGaussianExpectation n
+  have h := hE.ibp_ouL Q Z
+  rw [hz, mul_left_comm, C_mul_apply, mul_comm Q Z, gam_comm] at h
+  unfold secondPair
+  rw [eq_div_iff (by norm_num : (2 : ℝ) ≠ 0),
+    show gaussE n (Z * Q) * 2 = gaussE n (gam Z Q) by linarith, gam, map_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hi := hE.ibp_ouL (pderiv i Q) (pderiv i Z)
+  rw [(hw.pderiv i).eig, Nat.cast_one, one_mul, mul_neg, map_neg, neg_inj,
+    mul_comm, gam_comm, gam, map_sum] at hi
+  rw [hi]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  have hc := eq_C_of_totalDegree_eq_zero
+    (Nat.eq_zero_of_le_zero ((hw.pderiv i).pderiv j).deg)
+  rw [hc, C_mul_apply, hE.const]
+
+private lemma EvenModes.variance_bounds {Q G : MvPolynomial (Fin n) ℝ}
     (hG : EvenModes d G) (hL : ouL Q = 2 * G - C (2 * ((d : ℝ) + 1)) * Q) :
-    gaussE n (G ^ 2) ≤ (d : ℝ) * gaussE n (G * Q) := by
+    secondPair G Q ≤ gaussE n (G * Q) ∧
+    gaussE n (G * Q) + (d - 1 : ℝ) * secondPair G Q ≤ gaussE n (G ^ 2) ∧
+    gaussE n (G ^ 2) ≤ (d - 1 : ℝ) * gaussE n (G * Q) + secondPair G Q := by
   obtain ⟨Z, hZ, heq⟩ := hG
   have hE := gaussE_isGaussianExpectation n
   have hpair (j : ℕ) (hj : j ∈ Finset.range d) :
@@ -160,18 +196,41 @@ private lemma EvenModes.variance_le {Q G : MvPolynomial (Fin n) ℝ}
       intro he
       have hcast : (k : ℝ) = j := by linarith
       exact hkj (by exact_mod_cast hcast)
-  calc
-    gaussE n (G ^ 2) = ∑ j ∈ Finset.range d, gaussE n (Z j * G) := by
-      rw [sq, ← map_sum, ← Finset.sum_mul, ← heq]
-    _ ≤ ∑ j ∈ Finset.range d, (d : ℝ) * gaussE n (Z j * Q) := by
-      refine Finset.sum_le_sum fun j hj ↦ ?_
-      have h := hnonneg j hj
-      rw [hpair j hj] at h ⊢
-      have hpos : 0 < (d : ℝ) - j := sub_pos.mpr (by exact_mod_cast Finset.mem_range.mp hj)
-      exact mul_le_mul_of_nonneg_right (sub_le_self _ (Nat.cast_nonneg _))
-        (nonneg_of_mul_nonneg_right h hpos)
-    _ = (d : ℝ) * gaussE n (G * Q) := by
-      rw [← Finset.mul_sum, ← map_sum, ← Finset.sum_mul, ← heq]
+  by_cases hd : d = 0
+  · subst d
+    simp [heq, secondPair]
+  have h0 : 0 ∈ Finset.range d := Finset.mem_range.mpr (Nat.pos_of_ne_zero hd)
+  have he : secondPair G Q = gaussE n (Z 0 * Q) := by
+    rw [pair_of_second _ _ (by simpa using hZ 0 h0)]
+    have hh (i j : Fin n) :
+        gaussE n (pderiv j (pderiv i G)) = gaussE n (pderiv j (pderiv i (Z 0))) := by
+      rw [heq, map_sum, map_sum, map_sum, Finset.sum_eq_single_of_mem 0 h0]
+      intro k hk hk0
+      have h := hessian_ouL (Z k) i j
+      rw [hZ k hk, pderiv_C_mul, pderiv_C_mul, C_mul_apply] at h
+      exact (mul_eq_zero.mp (show (k : ℝ) * gaussE n (pderiv j (pderiv i (Z k))) = 0
+        by linarith only [h])).resolve_left (by exact_mod_cast hk0)
+    simp only [secondPair, hh]
+  let S := (Finset.range d).erase 0
+  have hrest (j : ℕ) (hj : j ∈ S) :
+      0 ≤ gaussE n (Z j * Q) ∧ gaussE n (Z j * Q) ≤ gaussE n (Z j * G) ∧
+      gaussE n (Z j * G) ≤ (d - 1 : ℝ) * gaussE n (Z j * Q) := by
+    obtain ⟨hne, hj⟩ := Finset.mem_erase.mp hj
+    have h := hnonneg j hj
+    rw [hpair j hj] at h ⊢
+    have hjd : (j : ℝ) + 1 ≤ d := by exact_mod_cast Finset.mem_range.mp hj
+    have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast Nat.pos_of_ne_zero hne
+    have hx := nonneg_of_mul_nonneg_right h (by linarith : 0 < (d : ℝ) - j)
+    exact ⟨hx, by nlinarith only [hx, hjd], mul_le_mul_of_nonneg_right (by linarith) hx⟩
+  have hsum (P : MvPolynomial (Fin n) ℝ) :
+      gaussE n (G * P) = gaussE n (Z 0 * P) + ∑ j ∈ S, gaussE n (Z j * P) := by
+    rw [heq, Finset.sum_mul, map_sum, ← Finset.add_sum_erase _ _ h0]
+  have h1 := Finset.sum_nonneg fun j hj ↦ (hrest j hj).1
+  have h2 := Finset.sum_le_sum fun j hj ↦ (hrest j hj).2.1
+  have h3 := Finset.sum_le_sum fun j hj ↦ (hrest j hj).2.2
+  rw [← Finset.mul_sum] at h3
+  rw [he, sq, hsum Q, hsum G, hpair 0 h0, Nat.cast_zero]
+  exact ⟨by linarith only [h1], by linarith only [h2], by linarith only [h3]⟩
 
 /-- Removing the component along an eigenvector preserves the even spectral support.
 Only summands with the same eigenvalue can have a nonzero component along it. -/
@@ -203,12 +262,15 @@ theorem WienerChaos.gamma_third (hF : WienerChaos d F) (hd : 0 < d) :
   rw [mul_sub, map_sub, mul_comm F (C _), C_mul_apply, hz]
   linarith
 
-/-- After projecting away `F`, the fourth-moment estimate uses only the part of the
-fourth cumulant left after subtracting the skewness contribution. -/
-theorem WienerChaos.gamma_perp_variance_le (hF : WienerChaos d F) (hd : 0 < d)
+/-- Bounds after retaining the degree-two part of the skewness-adjusted gradient. -/
+theorem WienerChaos.gamma_perp_bounds (hF : WienerChaos d F) (hd : 0 < d)
     (hV : gaussE n (F ^ 2) = 1) :
-    gaussE n ((gam F F - C (d : ℝ) - C ((d : ℝ) / 2 * gaussE n (F ^ 3)) * F) ^ 2) ≤
-      (d : ℝ) * (d - 1) * ((gaussE n (F ^ 4) - 3) / 3 - gaussE n (F ^ 3) ^ 2 / 2) := by
+    let m := gaussE n (F ^ 3)
+    let G := gam F F - C (d : ℝ) - C ((d : ℝ) / 2 * m) * F
+    let x := secondPair G (F ^ 2 - 1 - C m * F)
+    let y := (d : ℝ) * ((gaussE n (F ^ 4) - 3) / 3 - m ^ 2 / 2)
+    x ≤ y ∧ y + ((d : ℝ) - 2) * x ≤ gaussE n (G ^ 2) ∧
+      gaussE n (G ^ 2) ≤ ((d : ℝ) - 2) * y + x := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'
   have hG := centered_gamma_modes hF (fun h ↦ centered_square_modes h)
   rw [hF.gamma_mean hV] at hG
@@ -251,14 +313,25 @@ theorem WienerChaos.gamma_perp_variance_le (hF : WienerChaos d F) (hd : 0 < d)
     unfold G Q D
     simp only [map_mul, map_add, map_neg, map_ofNat, map_natCast, map_one, Nat.cast_succ]
     ring
-  refine (hp.variance_le hpL).trans_eq ?_
-  rw [show (G - C (D / 2 * m) * F) * (Q - C m * F) =
-      G * Q - C m * (F * G) - C (D / 2 * m) * (F * Q) + C (D / 2 * m * m) * F ^ 2 by
-        rw [map_mul C (D / 2 * m) m]; ring,
-    map_add, map_sub, map_sub, C_mul_apply, C_mul_apply, C_mul_apply, hGQ, hFG, hFQ, hV]
-  unfold m D
-  push_cast
-  ring
+  have hy : gaussE n ((G - C (D / 2 * m) * F) * (Q - C m * F)) =
+      D * ((gaussE n (F ^ 4) - 3) / 3 - m ^ 2 / 2) := by
+    rw [show (G - C (D / 2 * m) * F) * (Q - C m * F) =
+        G * Q - C m * (F * G) - C (D / 2 * m) * (F * Q) + C (D / 2 * m * m) * F ^ 2 by
+          rw [map_mul C (D / 2 * m) m]; ring,
+      map_add, map_sub, map_sub, C_mul_apply, C_mul_apply, C_mul_apply, hGQ, hFG, hFQ, hV]
+    ring
+  have hb := hp.variance_bounds hpL
+  rw [hy, show (k : ℝ) - 1 = D - 2 by unfold D; push_cast; ring] at hb
+  exact hb
+
+/-- After projecting away `F`, the fourth-moment estimate uses only the part of the
+fourth cumulant left after subtracting the skewness contribution. -/
+theorem WienerChaos.gamma_perp_variance_le (hF : WienerChaos d F) (hd : 0 < d)
+    (hV : gaussE n (F ^ 2) = 1) :
+    gaussE n ((gam F F - C (d : ℝ) - C ((d : ℝ) / 2 * gaussE n (F ^ 3)) * F) ^ 2) ≤
+      (d : ℝ) * (d - 1) * ((gaussE n (F ^ 4) - 3) / 3 - gaussE n (F ^ 3) ^ 2 / 2) := by
+  obtain ⟨hx, _, hu⟩ := hF.gamma_perp_bounds hd hV
+  linarith only [hx, hu]
 
 /-- Skewness correction to the squared-gradient variance estimate, in any positive order. -/
 theorem WienerChaos.gamma_variance_le_skew (hF : WienerChaos d F) (hd : 0 < d)
