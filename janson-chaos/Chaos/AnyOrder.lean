@@ -2,6 +2,8 @@ import Chaos.Core.ComplexTransfer
 import Chaos.Core.Dilation
 import Chaos.Core.LinearBlock
 import Chaos.NearGauss.AbsoluteMoment
+import Chaos.NearGauss.Deficit
+import Chaos.NearGauss.Wick11
 
 /-!
 # Wiener chaos in arbitrary order
@@ -9,6 +11,10 @@ import Chaos.NearGauss.AbsoluteMoment
 Write `d` for the chaos order, `n` for the dimension and `s = E[F⁴]/E[F²]² − 3` for the
 standardized fourth cumulant of a nonzero polynomial. In `Chaos.Core.WienerChaos`:
 
+* `abs_moment_deficit` splits the signed deficit into a weighted square and a remainder.
+  `l1_lt_of_polynomial_moments` tests its size using only polynomial moments.
+  The remainder vanishes for order two, giving `l1_lt_quadratic` and `pair_l1_lt_quadratic`.
+  At unit variance `quadratic_abs_moment_gap` bounds the real deficit below by `√(2/π)s/1170`.
 * `l1_lt_of_dim_lt_order` proves the strict Gaussian comparison when `1 ≤ n < d`.
   The radial proof applies if `5n(d+5) ≤ 9d²`, or if `8(n+d) ≤ 7d²` and the polynomial
   is harmonic. The cubic radial test gives a uniform gap for `n ≤ d` from order five onwards.

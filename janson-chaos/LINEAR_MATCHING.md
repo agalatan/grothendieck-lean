@@ -58,7 +58,8 @@ Replacing a shared squared coordinate by independent copies in these
 products only increases this expectation. Given all other factors the
 expression is $\sqrt{A+\sum_i b_i X^2}$ with $A,b_i\ge0$. Jensen with
 weights $b_i/\sum_j b_j$ proves the assertion, with the zero sum trivial.
-Repeat for each coordinate. This proves (1).
+Repeat for each coordinate. Divide the pairing bound by $\sqrt M$
+and drop the factor $c/\sqrt M\le1$ on the right to obtain (1).
 
 Two other monotonicities will be useful. Deleting independent
 mean-one factors increases the expectation by conditional Jensen.
@@ -112,8 +113,9 @@ remaining product, and use the conditional Gaussian first moment
 and Jensen. By duality $\sum_{e\ni x}s_e^2\le c^4$ and $M\ge c^2$.
 Consequently the residual mass $r$ satisfies $r\ge1-c^2>5/14$.
 
-If there are at most four residual edges, we can hit every edge once
-or twice. Color each vertex other than $x$ by its star edge if there
+A pure star is handled by $U=\{x\}$. With one to four residual
+edges, we can still hit every edge once or twice. Color each vertex
+other than $x$ by its star edge if there
 is one, and give every other vertex a distinct fresh color. The colors
 on any residual edge are distinct by linearity. Include $x$ and choose
 points of distinct colors on the residual edges as follows. For one
@@ -122,8 +124,9 @@ If two edges remain unhit, take a point on one of them avoiding the
 first color and the two already hit edges. This forbids at most three
 points and leaves each hit edge hit once. If one edge still needs a
 point, avoid the at most two used colors. Each edge has now been hit
-once or twice, so the [strict subspace comparison](MIXED_QUADRATIC.md)
-applies.
+once or twice. Thus $b=1$ and the
+[strict subspace comparison (4)](MIXED_QUADRATIC.md#subspaces-seeing-one-or-two-degrees)
+applied directly to $F$ gives the contradiction, including for a pure star.
 
 Otherwise write the residual count as $m+1$ with $m\ge4$. Choose a
 residual edge $e$ of least mass $z\le r/(m+1)$ and put $U=e\cup\{x\}$.
@@ -153,7 +156,8 @@ edges, the collection of **all** edges meeting each of its members
 has size at most $a$.
 
 Indeed if there is a common point, every edge meeting all members
-must contain it by linearity, giving at most $2d\le a$ choices.
+must contain it by linearity, giving at most $2d\le a$ choices
+since $d\ge3$.
 Otherwise for each point choose a family member avoiding it. At most
 $d$ edges through the point can meet that member. Counting the
 collection through the points of any one member gives at most
@@ -169,7 +173,9 @@ $t$. They are pairwise intersecting. There are at least $N-d$ edges
 of mass at least $t$ if $|A_t|\le d$. Otherwise at least $N-a$ have
 mass at least $t$, and at least $N-a$ have mass at least $z-t$,
 since every edge of mass below $z-t$ must meet every member of $A_t$.
-Integrate the two counts at $t$ and $z-t$ over $(0,z/2)$. Their integral
+The sum of the two counts is therefore at least $N-d$ for
+$|A_t|\le d$ and at least $2(N-a)$ otherwise. Integrate over
+$(0,z/2)$. The integral
 is at most the total mass one, giving the first inequality. The case
 $z=0$ is immediate. The second uses $N\ge3d(d-1)/2+1$ and $d\ge5$.
 
@@ -222,11 +228,39 @@ For $d\ge14$, subadditivity of the square root gives
 $R_{N,d}\le\sqrt N c^d$. At $N=3d(d-1)/2$ the squared bound divided by
 $c^2$ is below one at fourteen and decreases thereafter.
 
+## The star bound survives pair codegree two
+
+Suppose each pair of distinct vertices belongs to at most two edges.
+For any vertex $x$, the star mass is still at most $c^2$ under the
+same hypothesis $M\ge c^2$. This uses neither the matching number
+nor linearity. Remove $x$ from every edge through $x$ and call the
+resulting sets petals. The empty family is trivial. In their incidence
+matrix $A$, indexed by petals and their vertices, every column has
+one or two ones.
+
+Take a nonnegative solution of $Ay=\mathbf1$ with the smallest number
+of positive coordinates. The constant $1/(d-1)$ is feasible for $d\ge2$.
+The positive columns are independent, since otherwise one could move
+along a dependence until a positive weight first reaches zero. If a
+row sees a single positive column, its weight is one. Every row using
+that column also sees it alone. Remove all such columns and their
+rows. In the remaining matrix with $r$ rows and $s$ positive columns,
+there are at least $2r$ incidences and at most $2s$. Independence
+persists because the removed rows vanish on these columns. Hence
+$s\le r$ and every remaining row has exactly two incidences.
+
+The positive columns therefore select a set meeting every petal once
+or twice. For $d\ge3$ apply [the subspace comparison](MIXED_QUADRATIC.md#subspaces-seeing-one-or-two-degrees)
+to any unit combination of the petal monomials. For $d=2$ the
+combination is itself a standard normal. Multiplication by the
+independent $X_x$ gives first absolute moment at most $c^2$ in either
+case. Duality gives the claimed mass bound as before.
+
 ## What remains
 
-Linearity controls repeated hits, the independence of the residual
-products in a star and the count of light disjoint pairs.
-For a family of pair codegree two, one could first try to bound the
-sign mass of the extra multiple hits by the right side of (3).
+Linearity still controls repeated hits, the lengths of the residual
+products after a cut and the count of light disjoint pairs.
+For [pair codegree two](PAIR_MATCHING.md), smoothing and a bound on
+the sign marginals now handle orders from seven.
 The full matching-number-two problem and the unrestricted conjecture
 remain open.
