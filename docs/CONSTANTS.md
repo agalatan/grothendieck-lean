@@ -103,6 +103,11 @@ $\varepsilon=94/125$, the [clipped trial](../research/conjecture-K/sources/half-
 gives a cap of $0.713245$ on $[0.80553,0.840]$. This research calculation uses the
 six-sector estimate in §7.5.17. Its Lean reduction takes the analytic estimates as hypotheses.
 
+At $\varepsilon=7519/10000$ the [global cubic comparison](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
+gives the cap $142633/200000$ and reciprocal $200000/142633>1.4022$.
+This research result depends on the same six-sector estimate. The conditional Lean theorem
+`HalfTilt.lower_of_gaussianBands` takes the local Gaussian inequalities as its hypothesis.
+
 | number | what it is | where |
 |---|---|---|
 | `1.4044934005` | an earlier upper bound of this repository: the first closed-form Cayley and vortex-tiger certificate (#1000) with its original sub-arc contours (561 contour shards), $10^{30}/712000497586255998863530726815 = 1.4044934004822\ldots$ rounded up to ten decimals | git history |

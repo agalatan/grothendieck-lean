@@ -109,6 +109,16 @@ amplitude intervals from a radius bound and three trial inequalities. The
 [research proof](../research/conjecture-K/sources/half-tilt-codex-4db8/PROOF.txt)
 and its Python checks supply the analytic and numerical inputs outside Lean.
 
+For the cubic coefficient $7519/10000$, [HalfTiltGlobal](../Grothe/LowerAnalytic/HalfTiltGlobal.lean)
+checks that the 21 consecutive intervals cover the physical range and that their rational
+quadratics are bounded by $0.713165$. For every unimodular pair, `GaussianBands` asks
+for a phase making the pairing real and nonnegative, the amplitude bound for the
+rotated half-sum, and each applicable quadratic bound on the absolute pairing. The theorem
+`lower_of_gaussianBands` then gives $1.4022<K$ for every complex Grothendieck bound $K$.
+The [analytic argument](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
+and [coefficient replay](../research/conjecture-K/code/half-tilt-codex-4db8/verify_global.py)
+use §7.5.17 and the archived cubic rows.
+
 The complete registry of native facts is `data/axioms/native.txt`; the default report
 is `scratch/Axioms.lean`, with its required declarations in
 `data/axioms/required.txt`. CI checks the report on every pushed branch, and on

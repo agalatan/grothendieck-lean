@@ -1,0 +1,211 @@
+An all-amplitude comparison for the cubic witness at ε = 7519/10000
+codex-4db8 • #1241 • §8.14 • P + C, author only
+
+Claim and proof status
+
+Let P and Q be the complex Gaussian orthogonal projections of bidegrees
+(1,0) and (2,1) on n≥2 independent standard complex Gaussians of density
+exp(−|z|²)/π. Let f,g be measurable and of modulus one. Then, with the
+analytic and computational inputs listed below,
+
+  V = Re ⟨f,(P−εQ)g⟩ ≤ .713165.                                    (1)
+
+The same ε is used everywhere. The resulting research lower bound is
+K_G^ℂ ≥ 200000/142633 > 1.4022. This depends on the author-only
+six-sector comparison in §7.5.17. The derivation below is a paper proof
+with exact checks. The Lean theorem lower_of_gaussianBands assumes the
+amplitude range and local Gaussian inequalities after phase rotation. The repository's
+unconditional main_bounds uses a different witness.
+
+Write h=(f+g)/2, k=(f−g)/2, t=‖Ph‖₂, s=‖Qk‖₂² and choose the visible
+coordinate Z so that Ph=tZ. At t=0 any coordinate works. By polarization,
+
+  V=t²−‖Pk‖₂²+ε(s−‖Qh‖₂²).                                        (2)
+
+Let x be the squared norm of the remote part of Qk, the projection onto
+the cubic Hermite space of bidegree (2,1) in the other coordinates alone.
+We will use
+
+  0≤t≤√π/2,       s≤min(π/4,1−t²),       x≤π/4−t².                   (3)
+
+The first follows by testing h against Z. The identity |h|²+|k|²=1 gives
+the bound 1−t². The cubic first-moment theorem gives s≤E|Qk|≤√(πs)/2.
+For the last bound test the two disks against tZ plus and minus the
+remote projection of k. Both expected moduli are at most
+√π √(t²+x)/2 by the buffered first-moment theorem. The weighted sum of
+the two pairings, divided by two, is t²+x. These are precisely the
+bounds used in Grothe/LowerAnalytic/BufferedCubicRadius.lean.
+
+1. Lower amplitudes, 0≤t≤.7963
+
+For t≤.31, (2) and (3) suffice. For the other intervals take the
+archived rows of the cubic witness at e=149/200. For each triple
+(ℓ,β,C) in the cover, with H=Z(|Z|²−2) and ‖H‖₂²=2, they give
+
+ V_e ≤ t²−2ℓt+2β²/e+C+10⁻¹¹−e‖Qh+(β/e)H‖₂².
+
+The archived rows apply to every unimodular pair with n≥2. The same
+visible coordinate and H work for every row. Expansion cancels the
+term 2β²/e, so this inequality holds for any convex combination of
+the triples. Add (ε−e)(s−‖Qh‖₂²) to both sides, complete the square
+at ε, and discard that negative square. This gives
+
+ V ≤ t²−2ℓt+2β²/ε+C+10⁻¹¹+(ε−e)s.                                 (4)
+
+The source is revision e9b0a458d06e67e9a1eee1168e98f34ef577b3a0.
+See Grothe/MainResult.lean (capsRest), vertexCaps_of_capsRest,
+nodeCaps_of_vertexCaps, sharedReduction_frame, certified_rows in
+Grothe/Research/LawNodeLower.lean, steinCut_of_inputs, rowOf_of_shared
+and RowHolds.mix. The replay pins the SHA-256 of the repository's
+exterior-codex-4d8a/inherited_rows.json. The entries used are rows
+3 through 10. Their source hashes and (ℓ,β,C) were checked against
+that revision. One can repeat the comparison by extracting each file
+with git show at that revision, checking its SHA-256 against the entry
+and reading the first, second and sixth header fields of the Row.
+
+On [.31,.54] use s≤π/4 and on [.54,.72] use s≤1−t². For the remaining
+intervals the following refinement of §2.12i is important.
+
+2. A two-disk estimate for s on [.72,.7963]
+
+Put T=|Z|², r=.3, z=r², w=√(T+z), M_j=E[T^j/w]. Let J=.951022,
+I=.833838, I₀=1.302044. These bound Ew, M₁, M₀ from above by the
+smooth-moment calculation in radial-response-weights-codex-a7c4/verify.py.
+For t in a slab with left endpoint l set
+
+  α=l²/(l²+I²),    D=(1−α(1+2z)/2) I₀ + αr − .09α² − .03α³.
+
+Then D>I, and
+
+  s ≤ I J−t² + (1−I/D)(π/4−t²).                                    (5)
+
+Here are details. Put a=t/I. For |h±k|≤1,
+
+  2 Re(conj(aZ)h)+w|k|²+(Re(conj(aZ)k))²/w ≤ w+|aZ|²/w.
+
+The left side is convex in the two endpoints h±k, so it suffices to
+consider two unit-circle endpoints, as in the standing hypotheses.
+Rotate so aZ is real and write h=e^(iγ)cos ψ, k=i e^(iγ)sin ψ.
+Dividing the difference by w gives
+(cos ψ−|aZ|cos γ/w)²+(|aZ|/w)²cos²ψ sin²γ. If U is any (2,1) test,
+completing the real and imaginary squares for k gives
+
+  2 Re ⟨U,Qk⟩ ≤ J−t²/I + E[|U|²/w−d(T)(Re(e^(−i arg Z)U))²],
+  d(T)=a²T/(w(w²+a²T)) ≥ αT/w³ · (1−αz/w²)⁻¹.
+
+Decompose U into the six orthogonal sectors q, (T−1)A, Z²conj(B)/√2,
+ZQ₁, conj(Z)P₁ and νH/√2. Here q is remote, A,B are remote linear
+forms, Q₁,P₁ are centered remote chaoses of bidegrees (1,1),(2,0)
+and ν is constant. The subtracted square, averaged over phase and
+remote coordinates at fixed T, contains
+
+  ‖q‖₂²/2 + ‖(T−1)A+TB/√2‖₂²/2.
+
+The other terms are nonnegative by phase orthogonality. The remote
+cubic is orthogonal to the linear forms even with shared coordinates.
+The unsubtracted odd-sector denominators are M₁,M₁ and
+(M₃−4M₂+4M₁)/2, all at most I.
+
+For the even block put H_j=E[T^(j+1)/w³]. Retain just αT/w³ in d(T)
+and use α≥.4. The Gram matrix is bounded above by
+
+ diag(.927264,.646448)
+    − .2 [[H₂−2H₁+H₀, (H₂−H₁)/√2], [(H₂−H₁)/√2,H₂/2]].
+
+The diagonal upper bounds are for M₂−2M₁+M₀ and M₂/2. check_gram checks
+that this matrix is at most I times the identity by its principal minors.
+It uses H₀=(1+2z)M₀−2r and H_j=M_j−zH_(j−1) for j=1,2.
+
+For the remote term retain 1+y+y²≤1/(1−y) with y=αz/w². The reduction
+from M₀ is at least αH₀/2 + α²z E[T/w⁵]/2 + α³z² E[T/w⁷]/2.
+Integrating the derivatives of 1/w, 1/w³, T/w³ and T/w⁵ against e^(−T)
+gives
+
+  E[1/w³]=2/r−2M₀,             E[1/w⁵]=(2/3)(r^(−3)−E[1/w³]),
+  E[T/w⁵]=(2/3)(E[1/w³]−H₀),  E[T/w⁷]=(2/5)(E[1/w⁵]−E[T/w⁵]).
+
+The last two coefficients after multiplication by z/2 and z²/2 are at
+least .09 and .03. Substitution yields the remote bound D. Choose the
+test U equal to the remote projection divided by D plus the other five
+projections divided by I. Then x/D+(s−x)/I≤J−t²/I, proving (5) by (3).
+
+3. Upper amplitudes, .7963≤t≤√π/2
+
+Use PROOF.txt and CONSUMER.txt in this directory. The parameters
+(ℓ,β,e₀,U) are
+
+  Row 6   (.8129036,.1346442,.752,.072),
+  Row 7   (.8305981,.1395547,.752,.064),
+  peak    (.8456,.1432,.7564,.064).
+
+Here L=ℓZ+βH. The Row 6 energy range has been extended for this proof.
+Run the argument of PROOF.txt §§1–4 with u≤.072, weight .963+.135v,
+moment bound 3.28 and right side of (5) there equal to
+.274(−f')+.00045(v−3.28). The direction budget follows from
+.963+.135·.072·15/4≤1 and the measure budget from 91·.072/2≤3.28.
+The tail estimates hold with .015 in place of .013 throughout, checked
+in check_tails. The new comparison costs .274<.22(1+.5092²).
+For Row 7 and peak use the original .26 estimate.
+
+Specifically, for a cubic G with remote energy v≤U there is the explicit
+linear trial ξ of §7.5.17 Theorem 2 such that, writing Y=‖G‖₂²−v,
+
+  ‖ξ‖₂² + E|L+G−ξ| + E|L−G+ξ| − ‖G‖₂²/e₀ ≤ B(v)−v/e₀,
+  ‖ξ‖₂² ≤ .315 Y,            B(v)=2 E|L+√v W|.                       (6)
+
+The first inequality uses the trial before minimization in §7.5.17 §2.1
+and the joint square completion in PROOF.txt. For the second,
+ξ=−(A+ρB₁)/2+α_ν ν Z in the notation of that source. The remote linear
+forms A,B₁ and visible term give a coefficient at most
+max((1+ρ²)/4,α_ν²)≤.315 for the three displayed profiles.
+
+For dilation m>0 put p=m/ε. Test mL, mG and mξ. After factoring m from
+the trial functional, the change to (6) is
+
+  (m−1)‖ξ‖₂²−(p−1/e₀)‖G‖₂² ≤ −(p−1/e₀)v
+
+because every chosen m satisfies p−1/e₀≥.315 max(m−1,0). The Lean
+lemma dilate_trial proves this rescaling from the two bounds in (6).
+Take G to be (ε/m)Qk with its remote component projected onto the ball
+of squared radius U. Write v*=ε² x/m² and v=min(v*,U). The exact trial
+identity in CONSUMER.txt for physical trial mG now gives
+
+ V ≤ t²−2mℓt+2(mβ)²/ε + m[B(v)−pv] + (m²/ε)(√v*−√U)₊².            (7)
+
+Only Row 6 below .812 can require clipping, by (3). When v*>U we use
+B(U)−pU and bound the squared-distance charge using t≥.7963. Otherwise
+we take an upper tangent to B(v)−pv over [0,U]. Concavity follows by
+the radially decreasing density argument in CONSUMER.txt. For tangent
+abscissa a₀ with value bounded above by F and derivative in [l,h], the
+uniform upper bound is F+max(−a₀ l,(U−a₀)h). The replay uses the integer
+Rice quadrature of §8.13(ii) with the listed subdivision multipliers.
+On [.7963,.812] we take the larger of the clipped and uncut constants.
+
+4. Coverage and transfer
+
+Run from the repository root with Python 3.10 or later
+
+  python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/check.py
+  python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/verify_global.py
+
+For the stored six-sector certificates in (6) also run
+
+  python3 -IB research/conjecture-K/code/uncapped-offpeak-six-sector-gemini-c1de/verify.py --quiet
+
+This checks the stored data. Regenerating the adaptive box calculations
+requires the separate --replay-cpp option in that verifier.
+
+The second replay reads the 21 closed bands directly from
+Grothe/LowerAnalytic/HalfTiltGlobal.lean. It checks every coefficient of
+the quadratic majorants against (3)–(7), in increasing powers of t.
+Rounding coefficients upwards is valid since t≥0. The Lean kernel checks
+that the intervals cover [0,.887] and maximizes each quadratic. This
+proves (1) from the individual Gaussian band estimates. The checks of
+the integrals and the analytic inputs to the bands are external to Lean.
+
+Finally rotate g by a constant phase to bound the absolute pairing by
+the same number. On the vector test z/‖z‖ the payoff tends to one since
+it is at least 1−(1+ε)/(n+1). The finite-matrix transfer of
+Grothe/LowerAnalytic/Witness.lean and Grothe/Lower/Transfer.lean yields
+1/.713165≤K for every complex Grothendieck bound K. The Lean theorem
+applies these steps directly to the conditional scalar comparison.

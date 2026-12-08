@@ -25,13 +25,15 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4020271923 < K_G^ℂ ≤ 1.4044933607 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The lower bound of
+**Why it matters.** The proved bounds are 1.4020548774 < K_G^ℂ ≤ 1.4044933607 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
 the cubic witness alone is 1.401700322371 (12.1); Lean's lower bound uses an identity tail with a first-chaos weight, transported Stein cuts and joint Gaussian gates. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
 1.4022; no certificate with this witness exceeds 1.4022581233.
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
+
+**A global cubic comparison (8.14, P + C, author only).** At $\varepsilon=7519/10000$, the [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) gives the scalar cap $.713165$ over the whole amplitude range. Its reciprocal is $200000/142633>1.4022$. This uses the author-only six-sector estimate of 7.5.17. The [Lean transfer](../../Grothe/LowerAnalytic/HalfTiltGlobal.lean) checks the continuous cover and the finite-matrix implication assuming the local Gaussian inequalities.
 
 - **Proved** (at the peak row unless the section says three rows or the whole box): the remote part,
   sup Λ(q) = S over all energies and finite dimensions for cubics independent of z₁ at the peak, flank and upper profiles (2.1, 3.3a, 3.15a, paper proofs with exact arithmetic); the A-shell with independent drivers, on the whole
