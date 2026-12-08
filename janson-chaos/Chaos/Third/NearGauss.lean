@@ -1856,6 +1856,37 @@ theorem chaos3_l1_sub_cGauss_le_nearGauss {d : ℕ} {F : MvPolynomial (Fin d) �
     linarith
   linarith
 
+/-- Spend a fraction `t` of the linear drift on the cubic remainder.
+Halving that fraction divides the admissible fourth cumulant by four. -/
+private lemma chaos3_nearGauss_drift {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : Chaos3 F) (hF2 : gaussE d (F * F) = 1)
+    {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1) (hs : gaussE d (F ^ 4) - 3 ≤ t ^ 2 / 1730) :
+    ∫ x, |eval x F| ∂(stdGaussian d)
+      < cGauss * (1 - (1 - t) * (gaussE d (F ^ 4) - 3) / 24) := by
+  set s := gaussE d (F ^ 4) - 3
+  have hs_pos : 0 < s := (hF.fourth_cumulant_mem hF2).1
+  have hmain := chaos3_l1_sub_cGauss_le_nearGauss hF hF2 (by nlinarith)
+  have hw6 := hF.wick6_le_67 (gaussE_isGaussianExpectation d)
+  rw [sq F, hF2] at hw6
+  norm_num at hw6
+  have hc := cGauss_gt
+  unfold nearGaussCLo nearGaussScale8 at hc
+  push_cast at hc
+  have hc_pos := cGauss_pos
+  set a := cGauss * (67 / 240) + 29 / 25
+  have ha : a ^ 2 < 1730 * (cGauss / 24) ^ 2 := by
+    unfold a
+    nlinarith only [hc, sq_nonneg (cGauss - 79788456 / 100000000)]
+  have hsq : (a * √s) ^ 2 < (cGauss / 24 * t) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt hs_pos.le, mul_pow]
+    nlinarith only [mul_lt_mul_of_pos_right ha hs_pos,
+      mul_le_mul_of_nonneg_left hs (sq_nonneg (cGauss / 24))]
+  have hlt : a * √s < cGauss / 24 * t :=
+    lt_of_pow_lt_pow_left₀ 2 (by positivity) hsq
+  have hrem := mul_lt_mul_of_pos_right hlt hs_pos
+  unfold a at hrem
+  linarith only [hmain, hrem, mul_le_mul_of_nonneg_left hw6 hc_pos.le]
+
 /-- **Near-Gaussian linear-slope bound on `(0, 1 / 6920]`**: every normalized `F ∈ V₃(ℝᵈ)`
 (`Chaos3 F`, `gaussE d (F * F) = 1`) with `s = gaussE d (F ^ 4) - 3 ≤ 1 / 6920` satisfies
 `∫ x, |eval x F| ∂(stdGaussian d) ≤ √(2 / π) * (1 - s / 48)`. -/
@@ -1864,59 +1895,10 @@ theorem chaos3_l1_le_nearGauss_slope {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hs : gaussE d (F ^ 4) - 3 ≤ 1 / 6920) :
     ∫ x, |eval x F| ∂(stdGaussian d)
       ≤ √(2 / Real.pi) * (1 - (gaussE d (F ^ 4) - 3) / 48) := by
-  set s := gaussE d (F ^ 4) - 3
-  have hs_pos : 0 < s := (hF.fourth_cumulant_mem hF2).1
-  have hmain := chaos3_l1_sub_cGauss_le_nearGauss hF hF2 (by linarith)
-  have hw6 := hF.wick6_le_67 (gaussE_isGaussianExpectation d)
-  rw [sq F, hF2] at hw6; norm_num at hw6
-  have hc_pos : 0 < cGauss := cGauss_pos
-  have hc_gt : (nearGaussCLo : ℝ) / (nearGaussScale8 : ℝ) < cGauss := cGauss_gt
-  have hc_lt : cGauss < (nearGaussCHi : ℝ) / (nearGaussScale8 : ℝ) := cGauss_lt
-  have hchk := checkNearGaussPolyAndThresholds_ok
-  unfold checkNearGaussPolyAndThresholds at hchk
-  dsimp only at hchk
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk
-  have hthresh : ((335 * nearGaussCHi + 1392 * nearGaussScale8 : Int) : ℝ) ^ 2
-      < 6920 * ((25 * nearGaussCLo : Int) : ℝ) ^ 2 := by
-    exact_mod_cast hchk.2
-  set c32 := ((335 * nearGaussCHi + 1392 * nearGaussScale8 : Int) : ℝ)
-    / (1200 * (nearGaussScale8 : ℝ))
-  set c48 := ((25 * nearGaussCLo : Int) : ℝ) / (1200 * (nearGaussScale8 : ℝ))
-  have hc48_lt : c48 < cGauss / 48 := by
-    dsimp only [c48]; unfold nearGaussCLo nearGaussScale8 at hc_gt ⊢; push_cast; linarith
-  have hc32_ge : cGauss * (67 / 240) + 29 / 25 ≤ c32 := by
-    dsimp only [c32]; unfold nearGaussCHi nearGaussScale8 at hc_lt ⊢; push_cast; linarith
-  have hk6_le : cGauss * (gaussE d (F ^ 6) - 15 * gaussE d (F ^ 4) + 30) / 240
-        + (29 / 25) * s * √s
-      ≤ c32 * (s * √s) := by
-    have h1 : cGauss * (gaussE d (F ^ 6) - 15 * gaussE d (F ^ 4) + 30) / 240
-        ≤ (cGauss * (67 / 240)) * (s * √s) := by
-      have hm := mul_le_mul_of_nonneg_left hw6 (div_nonneg hc_pos.le (by norm_num : (0 : ℝ) ≤ 240))
-      linarith
-    have h2 := mul_le_mul_of_nonneg_right hc32_ge (by positivity : 0 ≤ s * √s)
-    linarith
-  have hs_sqrt : c32 * √s < c48 := by
-    have hden_pos : (0 : ℝ) < 1200 * (nearGaussScale8 : ℝ) := by
-      unfold nearGaussScale8; norm_num
-    have hc48_pos : 0 < c48 := by
-      dsimp only [c48]; unfold nearGaussCLo nearGaussScale8; norm_num
-    have hsq : (c32 * √s) ^ 2 < c48 ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt hs_pos.le]
-      dsimp only [c32, c48]
-      rw [div_pow, div_pow, div_mul_eq_mul_div]
-      simp only [div_eq_mul_inv]
-      refine mul_lt_mul_of_pos_right ?_ (inv_pos.2 (sq_pos_of_pos hden_pos))
-      have hle_s : ((335 * nearGaussCHi + 1392 * nearGaussScale8 : Int) : ℝ) ^ 2 * s
-          ≤ ((335 * nearGaussCHi + 1392 * nearGaussScale8 : Int) : ℝ) ^ 2 * (1 / 6920) :=
-        mul_le_mul_of_nonneg_left hs (sq_nonneg _)
-      linarith
-    nlinarith [sq_nonneg (c48 + c32 * √s)]
-  have hrem_lt : c32 * (s * √s) < (cGauss / 48) * s := by
-    have h1 : (c32 * √s) * s < (cGauss / 48) * s :=
-      mul_lt_mul_of_pos_right (hs_sqrt.trans hc48_lt) hs_pos
-    linarith
-  change ∫ x, |eval x F| ∂(stdGaussian d) ≤ cGauss * (1 - s / 48)
-  linarith
+  have h := chaos3_nearGauss_drift hF hF2 (t := 1 / 2) (by norm_num) (by norm_num)
+    (by linarith)
+  change ∫ x, |eval x F| ∂(stdGaussian d) ≤ cGauss * (1 - (gaussE d (F ^ 4) - 3) / 48)
+  linarith only [h]
 
 /-- **Sharp near-Gaussian strict inequality on `(0, 1 / 1730]`**: every normalized `F ∈ V₃(ℝᵈ)`
 (`Chaos3 F`, `gaussE d (F * F) = 1`) with `s = gaussE d (F ^ 4) - 3 ≤ 1 / 1730` satisfies
@@ -1925,59 +1907,8 @@ theorem chaos3_l1_lt_sqrt_two_div_pi_of_s_le {d : ℕ} {F : MvPolynomial (Fin d)
     (hF : Chaos3 F) (hF2 : gaussE d (F * F) = 1)
     (hs : gaussE d (F ^ 4) - 3 ≤ 1 / 1730) :
     ∫ x, |eval x F| ∂(stdGaussian d) < √(2 / Real.pi) := by
-  set s := gaussE d (F ^ 4) - 3
-  have hs_pos : 0 < s := (hF.fourth_cumulant_mem hF2).1
-  have hmain := chaos3_l1_sub_cGauss_le_nearGauss hF hF2 (by linarith)
-  have hw6 := hF.wick6_le_67 (gaussE_isGaussianExpectation d)
-  rw [sq F, hF2] at hw6; norm_num at hw6
-  have hc_pos : 0 < cGauss := cGauss_pos
-  have hc_gt : (nearGaussCLo : ℝ) / (nearGaussScale8 : ℝ) < cGauss := cGauss_gt
-  have hc_lt : cGauss < (nearGaussCHi : ℝ) / (nearGaussScale8 : ℝ) := cGauss_lt
-  have hchk := checkNearGaussPolyAndThresholds_ok
-  unfold checkNearGaussPolyAndThresholds at hchk
-  dsimp only at hchk
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk
-  have hthresh : ((335 * nearGaussCHi + 1392 * nearGaussScale8 : Int) : ℝ) ^ 2
-      < 1730 * ((50 * nearGaussCLo : Int) : ℝ) ^ 2 := by
-    exact_mod_cast hchk.1.2
-  set c32 := ((335 * nearGaussCHi + 1392 * nearGaussScale8 : Int) : ℝ)
-    / (1200 * (nearGaussScale8 : ℝ))
-  set c24 := ((50 * nearGaussCLo : Int) : ℝ) / (1200 * (nearGaussScale8 : ℝ))
-  have hc24_lt : c24 < cGauss / 24 := by
-    dsimp only [c24]; unfold nearGaussCLo nearGaussScale8 at hc_gt ⊢; push_cast; linarith
-  have hc32_ge : cGauss * (67 / 240) + 29 / 25 ≤ c32 := by
-    dsimp only [c32]; unfold nearGaussCHi nearGaussScale8 at hc_lt ⊢; push_cast; linarith
-  have hk6_le : cGauss * (gaussE d (F ^ 6) - 15 * gaussE d (F ^ 4) + 30) / 240
-        + (29 / 25) * s * √s
-      ≤ c32 * (s * √s) := by
-    have h1 : cGauss * (gaussE d (F ^ 6) - 15 * gaussE d (F ^ 4) + 30) / 240
-        ≤ (cGauss * (67 / 240)) * (s * √s) := by
-      have hm := mul_le_mul_of_nonneg_left hw6 (div_nonneg hc_pos.le (by norm_num : (0 : ℝ) ≤ 240))
-      linarith
-    have h2 := mul_le_mul_of_nonneg_right hc32_ge (by positivity : 0 ≤ s * √s)
-    linarith
-  have hs_sqrt : c32 * √s < c24 := by
-    have hden_pos : (0 : ℝ) < 1200 * (nearGaussScale8 : ℝ) := by
-      unfold nearGaussScale8; norm_num
-    have hc24_pos : 0 < c24 := by
-      dsimp only [c24]; unfold nearGaussCLo nearGaussScale8; norm_num
-    have hsq : (c32 * √s) ^ 2 < c24 ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt hs_pos.le]
-      dsimp only [c32, c24]
-      rw [div_pow, div_pow, div_mul_eq_mul_div]
-      simp only [div_eq_mul_inv]
-      refine mul_lt_mul_of_pos_right ?_ (inv_pos.2 (sq_pos_of_pos hden_pos))
-      have hle_s : ((335 * nearGaussCHi + 1392 * nearGaussScale8 : Int) : ℝ) ^ 2 * s
-          ≤ ((335 * nearGaussCHi + 1392 * nearGaussScale8 : Int) : ℝ) ^ 2 * (1 / 1730) :=
-        mul_le_mul_of_nonneg_left hs (sq_nonneg _)
-      linarith
-    nlinarith [sq_nonneg (c24 + c32 * √s)]
-  have hrem_lt : c32 * (s * √s) < (cGauss / 24) * s := by
-    have h1 : (c32 * √s) * s < (cGauss / 24) * s :=
-      mul_lt_mul_of_pos_right (hs_sqrt.trans hc24_lt) hs_pos
-    linarith
-  change ∫ x, |eval x F| ∂(stdGaussian d) < cGauss
-  linarith
+  simpa only [sub_self, zero_mul, zero_div, sub_zero, mul_one, cGauss, NearGauss.cGauss] using
+    chaos3_nearGauss_drift hF hF2 (t := 1) zero_lt_one le_rfl (by simpa using hs)
 
 end
 
