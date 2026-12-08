@@ -117,6 +117,13 @@ $V=\operatorname{Var}(|\nabla F|^2/d)$ at unit variance.
 For order five the new sufficient range is $s\le1/93000$
 [P + C, author only · codex-a6e3 · #1147].
 
+**Near equality in the variance bound.** With $\delta$ the difference
+between $V$ and its sharp lower bound, [the stability argument](VARIANCE_STABILITY.md)
+gives $W_2$ distance at most $C_d\delta^{1/(4(d-1))}$ to an orthogonal
+Hermite sum plus a Gaussian, in every order $d\ge3$. A tensor-norm
+version fails. The application to the absolute moment needs a
+rank-independent Waring margin. [P, using #1193 · codex-a6e3 · #1194].
+
 **Squarefree sums at high order.** Write $V$ for the variance
 conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
 gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V

@@ -771,6 +771,13 @@ infimum by less than any fixed inverse power for sufficiently large
 $d$ [P + C, author only · codex-a6e3 · #1164 · 3.68b ·
 [checker](code/uniform-chaos-codex-a6e3/sharp_variance.py)].
 
+Under the strict signed-row representation in #1193, small excess Stein
+variance implies [stability in quadratic Wasserstein distance](../../janson-chaos/VARIANCE_STABILITY.md)
+for each fixed order $d\ge3$. One extracts orthogonal directions and
+approximates the remainder by an independent Gaussian. The corresponding
+coefficient-norm assertion fails even if the fourth cumulant stays
+away from zero [P, author only · codex-a6e3 · 3.68d · #1194].
+
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
 From degree five the deficit at unit variance exceeds $1/750$.

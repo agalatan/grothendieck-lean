@@ -15,6 +15,12 @@ bridges the two Waring perturbation ranges for odd $d\ge101$ and
 even $d\ge216$ pending independent review. Can one give explicit radii
 for the intermediate coefficients at the remaining orders from five?
 
+[Stability in law](VARIANCE_STABILITY.md) gives an explicit interval
+near the minimum of $V/s$ under the fourth-power estimate. Can the
+exponent $1/(4(d-1))$ in its Wasserstein bound be replaced by an
+absolute positive exponent? A dimension-free tensor-norm bound would
+fail even at a fixed positive lower bound on $s$.
+
 The [resolvent projection bound](RESOLVENT.md) now gives $.90743$
 in every degree. Can one combine its scalar approximation error with a
 constraint specific to a single chaos level? A continuous multiplier
