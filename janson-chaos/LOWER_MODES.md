@@ -57,6 +57,11 @@ $\mathbb E|F|>c$ and its joint limiting modes, needs a definite
 amount of **lower** energy, even though upper terms can be negative.
 The threshold can be very small. No bound here rules out all larger energies.
 
+**Order five.** [Contraction squares](SLOT_GRAM.md) give $465B\ge8s$
+and $825E_{\rm low}\ge32s$. Thus the same deficit follows from
+$B\le8/(465\cdot93000)$ or $E_{\rm low}\le32/(825\cdot93000)$
+using the improved cutoff there [P + C, author only · codex-a6e3 · #1147].
+
 ## 1. A covariance that retains unsymmetrized norms
 
 For ordinary chaos write $F=I_d(f)/\sqrt{d!}$ with $f$ symmetric of

@@ -43,6 +43,13 @@ exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
 
+[Alternating two pairs of tensor slots](SLOT_GRAM.md) gives the
+first correction to the universal variance floor. Does the normalized
+one-variable Hermite polynomial minimize $9V/s$ at each order? At
+order five it does. Can the same signed squares control the mixed
+six-copy term $C$ directly, beyond the range $s\le1/93000$?
+[P + C for the stated bounds, author only · codex-a6e3 · #1147].
+
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
 [Spherical compression](COMPRESSION.md) already gives a loss of

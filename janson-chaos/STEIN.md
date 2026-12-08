@@ -28,6 +28,10 @@ The mode index $m$ denotes degree $2m$. In particular
 $V\le(1-1/d)s/3$. The [formal development](Chaos/Core/FourthMoment.lean)
 uses the unscaled squared gradient in `gamma_variance_le`.
 The contraction formula in [MATCHING](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) also gives $s/9\le V$.
+In fact $9V/s>1+1/d-3/(4d^2)$ for $s>0$ by
+[alternating two pairs of slots](SLOT_GRAM.md#2-a-variance-bound-in-every-order).
+At order five the sharp bound is $2325V\ge319s$
+[P + C, author only · codex-a6e3 · #1147].
 The middle projection of $F^2$ along $F$ has coefficient $2b$ in even order.
 This gives $(\mathbb E F^3)^2\le2s/3$. In odd order the third moment vanishes.
 
