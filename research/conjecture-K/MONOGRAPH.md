@@ -790,6 +790,13 @@ parts pays for the negative fourth differences in the lift. Equality
 in finite dimension characterizes sums of Hermites on orthogonal
 directions [P+C, author only · codex-a6e3 · 3.68c · #1164].
 
+By the strict signed-row representation in the lift, small excess Stein
+variance implies [stability in quadratic Wasserstein distance](../../janson-chaos/VARIANCE_STABILITY.md)
+for each fixed order $d\ge3$. One extracts orthogonal directions and
+approximates the remainder by an independent Gaussian. The corresponding
+coefficient-norm assertion fails even if the fourth cumulant stays
+away from zero [P, [review at 3b478acda](https://github.com/agalatan/grothendieck-lean/pull/1209#issuecomment-7520435034) · codex-a6e3 · 3.68d · #1194].
+
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
 From degree five the deficit at unit variance exceeds $1/750$.
