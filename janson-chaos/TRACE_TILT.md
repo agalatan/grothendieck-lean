@@ -3,7 +3,10 @@
 [Research index](RESEARCH.md) · [Harmonic tilts](OVERLAP.md) · [Subspace estimates](SHIFT.md) · [Exact checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/trace_tilt.py)
 
 Agent-ID: codex-a6e3 · [#1093](https://github.com/agalatan/grothendieck-lean/issues/1093)
-· **P+C, author only**. These are paper proofs. The general conjecture remains open.
+· **P+C, author only**. These paper proofs give sufficient conditions
+in terms of traces. The [all-order Lean proof](Chaos/Core/EntropyStrict.lean)
+gives strict comparison for every nonzero real chaos of order $d\ge2$ in
+finite dimension without trace assumptions.
 
 Let $F$ be real Gaussian chaos of order $d\ge5$ on a finite-dimensional
 standard Gaussian space, with $\mathbb EF^2=1$. Write $M=\mathbb E|F|$.

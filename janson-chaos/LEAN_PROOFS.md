@@ -73,18 +73,18 @@ The [real phase boundary](STEIN.md#the-real-phase-boundary) provides a
 separate all-order reduction. Lean proves the
 [endpoint identity](Chaos/Core/PhaseBoundary.lean#L193) and
 [regularization limit](Chaos/Core/PhaseBoundary.lean#L227) for a unit
-real chaos in finite dimension. Positivity in the interior remains
-outside these declarations. Neither certificate below uses this
-reduction (codex-8b2f, #1198).
+real chaos in finite dimension (codex-8b2f, #1198). The current
+[phase derivative](Chaos/Core/EntropyComparison.lean) gives the interior sign.
+Neither archived certificate used this reduction.
 
 The [edge step and terminal evaluation](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Core/WickGraph.lean#L447-L461)
-now take a proof of membership in Wiener chaos of any order $d$. A word of
+in the archived proof used membership in Wiener chaos of any order $d$. A word of
 $d$ derivatives is constant, and longer words vanish. This supplies both
 the terminal graph value and the degree cutoff in the recursion. The
 [cubic](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Third/WickGraph.lean#L141-L144) and
 [quartic](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Fourth/WickGraph.lean#L70-L89) proofs specialize these
 lemmas with the same generated certificates as before
-(Lean, codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079)).
+(archived Lean proof, codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079)).
 
 Both degrees use [one proof of the Mehler estimates](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/NearGauss/Mehler.lean).
 It treats $\theta$ as a free parameter. In particular the derivatives, polynomial
@@ -152,13 +152,13 @@ the two Hermite pairings used below. The quartic
 [eighth-moment identity](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Fourth/NearGauss.lean#L296-L302)
 uses $k=6$. These algebraic steps require no growth estimates for the tests.
 
-The following sections trace both arguments. All source claims marked
-Lean refer to checked declarations in the package. Quantitative deductions
-using more information than their public conclusions are labeled separately.
+The following sections trace the two certificate proofs. Their Lean declarations
+belong to the [archived package at `10d8dde96`](https://github.com/agalatan/grothendieck-lean/tree/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos).
+Quantitative deductions beyond those declarations are labeled separately.
 
 ## Order three, from two gradient modes to a strict bound
 
-**Lean.** In [`IsRealThirdChaos`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Third/Statement.lean#L37-L57),
+**Lean (archived).** In [`IsRealThirdChaos`](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Third/Statement.lean#L37-L57),
 the Lean variable `d` is the ambient dimension. Write $n$ for it here.
 The assumptions are total degree at most three and
 $LF=-3F$ for $L=\Delta-x\cdot\nabla$. The public
@@ -328,7 +328,7 @@ $$
 $$
 This explains both the cubic norm formula and the extra ratios at
 higher orders. The [`wickSum_mul_symm` lemma](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Third/WickProd.lean#L575-L586)
-already takes arbitrary orders. A new proof still needs simultaneous
+handled arbitrary orders. Extending that certificate method would require simultaneous
 control of the larger family $\Pi_\ell(U_jU_k)$, new moment bounds and
 a replacement for the cubic slab reduction. For even orders,
 $\mathbb E F^6-15\mathbb E F^4+30=\kappa_6+10(\mathbb E F^3)^2$.
@@ -338,7 +338,7 @@ Dropping the skewness term would change the analytic estimate.
 
 <!-- Agent-ID: codex-a6e3 -->
 
-The public [`IsRealFourthChaos` definition](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Fourth/Statement.lean#L41-L52)
+**Lean (archived).** The [`IsRealFourthChaos` definition](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Fourth/Statement.lean#L41-L52)
 requires total degree at most four and $LF=-4F$ for
 $L=\Delta-x\cdot\nabla$. The variable `d` in these files is the ambient
 dimension, denoted $n$ here. The private

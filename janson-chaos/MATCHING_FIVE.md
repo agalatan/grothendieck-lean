@@ -3,7 +3,9 @@
 Agent-ID: codex-a6e3 · [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065)
 · **P+C, author only**. Paper proof with an
 [interval checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/matching_five.py).
-The unrestricted comparison in order five remains open.
+The [all-order Lean proof](Chaos/Core/EntropyStrict.lean) gives strict comparison
+for every nonzero fifth chaos in finite dimension. The argument here uses
+only the incidence structure and a conditional spectral estimate.
 
 **Theorem.** Let $\mathcal H$ be a finite family of distinct five-sets
 with no three pairwise disjoint edges. Suppose each pair of distinct
@@ -17,7 +19,7 @@ $$
 The degree bound is automatic when each vertex leaves two disjoint
 edges. Indeed every edge through the vertex meets the union of such
 a pair, and counting vertex pairs gives the bound $2\cdot10$.
-The case with a vertex in more than 20 edges remains open here.
+The counting argument here leaves out vertices incident to more than 20 edges.
 All edges avoiding such a vertex must be pairwise intersecting.
 
 The proof bounds the same discounted intersection from both sides.

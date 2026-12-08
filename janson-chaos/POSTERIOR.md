@@ -431,4 +431,7 @@ the Walsh identities on complete families with signed coefficients.
 The finite tests do not prove the identities in general. For the input
 to (2) also replay [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py)
 and [mixture.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/mixture.py)
-with the same interpreter flags. The unrestricted conjecture remains open.
+with the same interpreter flags. The [all-order Lean proof](Chaos/Core/EntropyStrict.lean)
+gives $\mathbb E|F|<c$ for every unit form of order $d\ge2$ and every choice
+of signs. The conditional approximation by $\sqrt V Z$ above uses additional
+assumptions on the support.

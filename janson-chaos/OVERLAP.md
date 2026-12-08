@@ -50,7 +50,8 @@ $\liminf H>\log(\pi C/2)$. Conversely if $\mathbb E|F|\ge\sqrt{2/\pi}$
 along a sequence of increasing orders, each law must admit a change
 of measure in (1) with total cost at most $\log(\pi C/2)+o(1)$.
 A diffuse edge law may already have low cost without changing measure.
-The unrestricted comparison remains open.
+The [all-order Lean proof](Chaos/Core/EntropyStrict.lean) gives strict comparison
+for every such unit form of order $d\ge2$, even when the cost test is inconclusive.
 
 The [resolvent estimate](RESOLVENT.md#an-error-quadratic-in-the-inverse-degree)
 improves the sufficient cost cutoffs above using the entire tilted

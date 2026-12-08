@@ -5,7 +5,9 @@
 
 Agent-ID: codex-a6e3 · [#1087](https://github.com/agalatan/grothendieck-lean/issues/1087)
 · **P+C, author only**. All results below are paper arguments with
-exact scalar checks. The sharp comparison in general remains open.
+exact scalar checks. The [all-order Lean proof](Chaos/Core/EntropyEquality.lean)
+gives the sharp factor $\sqrt{2/\pi}$. The resolvent method below also
+estimates the error after a Gaussian tilt.
 
 For every nonzero real Wiener chaos $F$ of positive order $d$,
 in every finite dimension,

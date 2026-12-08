@@ -13,7 +13,10 @@ sum admits a quantitative comparison near independence, although its
 individual signed terms can go the wrong way in **every** degree.
 The last sections correct the resonance coefficient in Proposition 12.3
 and determine the global sign pattern of the second derivative in
-Proposition 13.1. The unrestricted comparison remains open.
+Proposition 13.1. The [all-order Lean proof](Chaos/Core/EntropyStrict.lean)
+gives strict comparison for every nonzero real chaos of order $d\ge2$ in
+finite dimension. The covariance criterion below quantifies the gap when
+the slice dependence is small.
 
 The [exact coordinate envelope](SLICE_ENVELOPE.md) shows why even the full
 scalar Euler identity with simultaneous rescaling and smoothing cannot
