@@ -42,11 +42,12 @@ stationary point with $\lambda<1$. The Bochner identity (6) in
 [Energies](ENERGIES.md) averages the needed trace term over scales.
 
 Can the exponential base in the [four-factor bound](FOUR_FACTORS.md)
-$|\kappa(F,F,T,T)|\le 2\cdot 8^d\sqrt{s}\,V/d^2$ be reduced to
+$|\kappa(F,F,T,T)|\le 20\cdot8^d\sqrt{s}\,V/(3d^2(3d+1)^{3/4})$ be reduced to
 $125/27$ up to polynomial factors? The Hermite example forces at least
 this base even at arbitrarily small positive $s$, and the $L^4$ to
-$L^6$ estimate attains it for $s\ge1$. The proof for small $s$ loses
-information in the triple $L^3$ bound and the sum over split slots.
+$L^6$ estimate attains it for $s\ge1$. The small-$s$ argument keeps the central binomial factors of a Wick triangle.
+It still bounds each triangle contraction by the product of three norms.
+Can one exploit the fact that all three tensors come from the same $F$?
 The [spread criterion](SPREAD.md) shows that the mixed moment can
 grow without bound in a family satisfying strict comparison.
 

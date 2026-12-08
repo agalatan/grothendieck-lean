@@ -1,6 +1,7 @@
 -- Chaos/Fourth/MainResult.lean
 import Chaos.Fourth.Statement
 import Chaos.Fourth.ComplexTransfer
+import Chaos.Core.PairNorm
 
 /-!
 # Main standalone results: fourth Wiener chaos `V₄(ℝ^d)`, `H_{3,1}(ℂ^n)`, and `H_{2,2}(ℂ^n)`
@@ -572,37 +573,20 @@ private lemma evalCPoly_w22Term {n : ℕ} (a b j k : Fin n) (x : Fin (n + n) →
   push_cast
   ring
 
+private lemma chaos4_of_ouLC {d : ℕ} {Z : CPoly (Fin d)}
+    (hdeg : Z.1.totalDegree ≤ 4 ∧ Z.2.totalDegree ≤ 4) (hou : ouLC Z = cScale (-4) Z) :
+    Chaos4 Z.1 ∧ Chaos4 Z.2 := by
+  have h := Prod.mk.inj hou
+  simp only [map_neg, map_ofNat, neg_mul] at h
+  exact ⟨isRealFourthChaos_toChaos4 ⟨hdeg.1, h.1⟩, isRealFourthChaos_toChaos4 ⟨hdeg.2, h.2⟩⟩
+
 private lemma chaos4_w31Term {n : ℕ} (a b q k : Fin n) :
-    Chaos4 (w31Term n a b q k).1 ∧ Chaos4 (w31Term n a b q k).2 := by
-  have hdeg := totalDegree_w31Term n a b q k
-  have hou := ouLC_w31Term n a b q k
-  have h1 : ornsteinUhlenbeck (w31Term n a b q k).1 = -(4 * (w31Term n a b q k).1) := by
-    rw [ornsteinUhlenbeck_eq_ouL]
-    have h := congrArg Prod.fst hou
-    dsimp only [ouLC, cScale] at h
-    rw [h, map_neg, map_ofNat, neg_mul]
-  have h2 : ornsteinUhlenbeck (w31Term n a b q k).2 = -(4 * (w31Term n a b q k).2) := by
-    rw [ornsteinUhlenbeck_eq_ouL]
-    have h := congrArg Prod.snd hou
-    dsimp only [ouLC, cScale] at h
-    rw [h, map_neg, map_ofNat, neg_mul]
-  exact ⟨isRealFourthChaos_toChaos4 ⟨hdeg.1, h1⟩, isRealFourthChaos_toChaos4 ⟨hdeg.2, h2⟩⟩
+    Chaos4 (w31Term n a b q k).1 ∧ Chaos4 (w31Term n a b q k).2 :=
+  chaos4_of_ouLC (totalDegree_w31Term n a b q k) (ouLC_w31Term n a b q k)
 
 private lemma chaos4_w22Term {n : ℕ} (a b j k : Fin n) :
-    Chaos4 (w22Term n a b j k).1 ∧ Chaos4 (w22Term n a b j k).2 := by
-  have hdeg := totalDegree_w22Term n a b j k
-  have hou := ouLC_w22Term n a b j k
-  have h1 : ornsteinUhlenbeck (w22Term n a b j k).1 = -(4 * (w22Term n a b j k).1) := by
-    rw [ornsteinUhlenbeck_eq_ouL]
-    have h := congrArg Prod.fst hou
-    dsimp only [ouLC, cScale] at h
-    rw [h, map_neg, map_ofNat, neg_mul]
-  have h2 : ornsteinUhlenbeck (w22Term n a b j k).2 = -(4 * (w22Term n a b j k).2) := by
-    rw [ornsteinUhlenbeck_eq_ouL]
-    have h := congrArg Prod.snd hou
-    dsimp only [ouLC, cScale] at h
-    rw [h, map_neg, map_ofNat, neg_mul]
-  exact ⟨isRealFourthChaos_toChaos4 ⟨hdeg.1, h1⟩, isRealFourthChaos_toChaos4 ⟨hdeg.2, h2⟩⟩
+    Chaos4 (w22Term n a b j k).1 ∧ Chaos4 (w22Term n a b j k).2 :=
+  chaos4_of_ouLC (totalDegree_w22Term n a b j k) (ouLC_w22Term n a b j k)
 
 private def reP31 {n : ℕ} (c : Fin n → Fin n → Fin n → Fin n → ℂ) :
     MvPolynomial (Fin (n + n)) ℝ :=
@@ -681,19 +665,9 @@ private lemma circularWeight2_reP31_imP31 {n : ℕ} (c : Fin n → Fin n → Fin
   anti := Jstd_anti n
   da := by
     unfold reP31 imP31
-    rw [rotD_C_mul]
-    have hrhs : -(2 * (C (1 / 4 : ℝ) * ∑ a : Fin n, ∑ b : Fin n, ∑ q : Fin n, ∑ k : Fin n,
-          (C (c a b q k).re * (w31Term n a b q k).2
-            + C (c a b q k).im * (w31Term n a b q k).1)))
-        = C (1 / 4 : ℝ) * ∑ a : Fin n, ∑ b : Fin n, ∑ q : Fin n, ∑ k : Fin n,
-            (-(2 * (C (c a b q k).re * (w31Term n a b q k).2
-              + C (c a b q k).im * (w31Term n a b q k).1))) := by
-      simp only [Finset.mul_sum, ← Finset.sum_neg_distrib]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-    rw [hrhs]
+    rw [rotD_C_mul, mul_left_comm (2 : MvPolynomial _ ℝ), ← mul_neg]
     congr 1
-    simp_rw [rotD_finset_sum]
+    simp only [rotD_finset_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦
       Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
     have hr := rotDC_w31Term n a b q k
@@ -704,19 +678,9 @@ private lemma circularWeight2_reP31_imP31 {n : ℕ} (c : Fin n → Fin n → Fin
     ring
   db := by
     unfold reP31 imP31
-    rw [rotD_C_mul]
-    have hrhs : 2 * (C (1 / 4 : ℝ) * ∑ a : Fin n, ∑ b : Fin n, ∑ q : Fin n, ∑ k : Fin n,
-          (C (c a b q k).re * (w31Term n a b q k).1
-            - C (c a b q k).im * (w31Term n a b q k).2))
-        = C (1 / 4 : ℝ) * ∑ a : Fin n, ∑ b : Fin n, ∑ q : Fin n, ∑ k : Fin n,
-            (2 * (C (c a b q k).re * (w31Term n a b q k).1
-              - C (c a b q k).im * (w31Term n a b q k).2)) := by
-      simp only [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-    rw [hrhs]
+    rw [rotD_C_mul, mul_left_comm (2 : MvPolynomial _ ℝ)]
     congr 1
-    simp_rw [rotD_finset_sum]
+    simp only [rotD_finset_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦
       Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
     have hr := rotDC_w31Term n a b q k
@@ -726,37 +690,14 @@ private lemma circularWeight2_reP31_imP31 {n : ℕ} (c : Fin n → Fin n → Fin
     rw [rotD_add, rotD_C_mul, rotD_C_mul, h1, h2]
     ring
 
-private lemma pair_norm_integrals {d : ℕ} {Q : (Fin d → ℝ) → ℂ}
-    {a b : MvPolynomial (Fin d) ℝ}
-    (hQ : ∀ x, Q x = ⟨eval x a, eval x b⟩) :
-    (∫ x, ‖Q x‖ ∂(gaussianMeasure d) = ∫ x, √(eval x a ^ 2 + eval x b ^ 2) ∂(stdGaussian d)) ∧
-    (∫ x, ‖Q x‖ ^ 2 ∂(gaussianMeasure d) = gaussE d (a ^ 2 + b ^ 2)) ∧
-    (∫ x, ‖Q x‖ ^ 4 ∂(gaussianMeasure d) = gaussE d ((a ^ 2 + b ^ 2) ^ 2)) := by
-  have hn : ∀ x, ‖Q x‖ = √(eval x a ^ 2 + eval x b ^ 2) := fun x ↦ by
-    rw [hQ x, Complex.norm_def, Complex.normSq_mk]
-    exact congrArg Real.sqrt (by ring)
-  have hn2 : ∀ x, ‖Q x‖ ^ 2 = eval x (a ^ 2 + b ^ 2) := fun x ↦ by
-    rw [hQ x, Complex.sq_norm, Complex.normSq_mk]
-    simp only [map_add, map_pow]
-    ring
-  have hn4 : ∀ x, ‖Q x‖ ^ 4 = eval x ((a ^ 2 + b ^ 2) ^ 2) := fun x ↦ by
-    calc ‖Q x‖ ^ 4 = (‖Q x‖ ^ 2) ^ 2 := by ring
-      _ = eval x ((a ^ 2 + b ^ 2) ^ 2) := by rw [hn2 x, map_pow]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [gaussianMeasure_eq_stdGaussian]
-    exact integral_congr_ae (Eventually.of_forall hn)
-  · rw [gaussianMeasure_eq_stdGaussian, gaussE_apply]
-    exact integral_congr_ae (Eventually.of_forall hn2)
-  · rw [gaussianMeasure_eq_stdGaussian, gaussE_apply]
-    exact integral_congr_ae (Eventually.of_forall hn4)
-
 /-- **Unconditional global `L¹`–`L²` inequality on complex `H_{3,1}(ℂ^n)`**:
 `∫ x, ‖complexWick31 c x‖ ∂γ_{2n} ≤ (829 π / (2000 √2)) √(∫ x, ‖complexWick31 c x‖² ∂γ_{2n})`. -/
 theorem complex_wick31_l1_le {n : ℕ} (c : Fin n → Fin n → Fin n → Fin n → ℂ) :
     ∫ x, ‖complexWick31 c x‖ ∂(gaussianMeasure (n + n))
       ≤ (829 * Real.pi / (2000 * √2))
         * √(∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick31_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP31_imP31 c
   rw [h1, h2]
   exact chaos4_pair_l1_le_global ha hb
@@ -768,7 +709,8 @@ theorem complex_wick31_l1_lt {n : ℕ} (c : Fin n → Fin n → Fin n → Fin n 
     ∫ x, ‖complexWick31 c x‖ ∂(gaussianMeasure (n + n))
       < (829 * Real.pi / (2000 * √2))
         * √(∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick31_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP31_imP31 c
   rw [h2] at hpos
   rw [h1, h2]
@@ -788,7 +730,8 @@ theorem complex_wick22_l1_le {n : ℕ} (c : Fin n → Fin n → Fin n → Fin n 
     ∫ x, ‖complexWick22 c x‖ ∂(gaussianMeasure (n + n))
       ≤ (829 * Real.pi / (2000 * √2))
         * √(∫ x, ‖complexWick22 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick22_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick22_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP22_imP22 c
   rw [h1, h2]
   exact chaos4_pair_l1_le_global ha hb
@@ -800,7 +743,8 @@ theorem complex_wick22_l1_lt {n : ℕ} (c : Fin n → Fin n → Fin n → Fin n 
     ∫ x, ‖complexWick22 c x‖ ∂(gaussianMeasure (n + n))
       < (829 * Real.pi / (2000 * √2))
         * √(∫ x, ‖complexWick22 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick22_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick22_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP22_imP22 c
   rw [h2] at hpos
   rw [h1, h2]
@@ -823,7 +767,8 @@ theorem complex_wick31_fourth_moment_bounds {n : ℕ} (c : Fin n → Fin n → F
       (∫ x, ‖complexWick31 c x‖ ^ 4 ∂(gaussianMeasure (n + n)))
           - 2 * (∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) ^ 2
         ≤ 424 * (∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) ^ 2 := by
-  obtain ⟨_, h2, h4⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
+  obtain ⟨_, h2, h4⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick31_eq_re_im c)
   obtain ⟨ha, _⟩ := chaos4_reP31_imP31 c
   have hE := gaussE_isGaussianExpectation (n + n)
   obtain ⟨hm2, hm4⟩ := (circularWeight2_reP31_imP31 c).slice_moments hE 0
@@ -851,7 +796,8 @@ theorem complex_wick31_l1_lt_sqrt17_regime {n : ℕ} (c : Fin n → Fin n → Fi
     ∫ x, ‖complexWick31 c x‖ ∂(gaussianMeasure (n + n))
       < (Real.pi * √17 / (10 * √2))
         * √(∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, h4⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
+  obtain ⟨h1, h2, h4⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick31_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP31_imP31 c
   rw [h2] at hpos hchi
   rw [h4] at hchi
@@ -879,7 +825,8 @@ theorem complex_wick31_l1_le_sqrt_pi_div_two {n : ℕ}
     (c : Fin n → Fin n → Fin n → Fin n → ℂ) :
     ∫ x, ‖complexWick31 c x‖ ∂(gaussianMeasure (n + n))
       ≤ (√Real.pi / 2) * √(∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick31_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP31_imP31 c
   rw [h1, h2]
   exact chaos4_pair_l1_le_sqrt_pi_div_two ha hb
@@ -892,7 +839,8 @@ theorem complex_wick31_l1_lt_sqrt_pi_div_two {n : ℕ}
     (hpos : 0 < ∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) :
     ∫ x, ‖complexWick31 c x‖ ∂(gaussianMeasure (n + n))
       < (√Real.pi / 2) * √(∫ x, ‖complexWick31 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick31_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick31_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP31_imP31 c
   rw [h2] at hpos
   rw [h1, h2]
@@ -904,7 +852,8 @@ theorem complex_wick22_l1_le_sqrt_pi_div_two {n : ℕ}
     (c : Fin n → Fin n → Fin n → Fin n → ℂ) :
     ∫ x, ‖complexWick22 c x‖ ∂(gaussianMeasure (n + n))
       ≤ (√Real.pi / 2) * √(∫ x, ‖complexWick22 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick22_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick22_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP22_imP22 c
   rw [h1, h2]
   exact chaos4_pair_l1_le_sqrt_pi_div_two ha hb
@@ -917,7 +866,8 @@ theorem complex_wick22_l1_lt_sqrt_pi_div_two {n : ℕ}
     (hpos : 0 < ∫ x, ‖complexWick22 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) :
     ∫ x, ‖complexWick22 c x‖ ∂(gaussianMeasure (n + n))
       < (√Real.pi / 2) * √(∫ x, ‖complexWick22 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  obtain ⟨h1, h2, _⟩ := pair_norm_integrals (complexWick22_eq_re_im c)
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick22_eq_re_im c)
   obtain ⟨ha, hb⟩ := chaos4_reP22_imP22 c
   rw [h2] at hpos
   rw [h1, h2]
