@@ -149,6 +149,14 @@ positive lower bound on $S$. Can the [signed clone tests](MELLIN.md)
 exclude that region? The endpoint inequality there compares $S/M$
 to a logarithmic moment. It does not give the needed upper bound.
 
+With [vanishing partial Laplacians](MELLIN.md#a-boundary-form-and-the-lower-sign-projections),
+a maximizer's sign has no positive grades below $d$. Can one exploit
+both this gap and the strict boundary bound on harmonic tests? For a
+nonlinear ordinary chaos plus independent Gaussian, [lower grades](TILT.md#a-necessary-gap-in-the-lower-grades)
+force a nonzero second-variation deficit. Can that deficit coexist with
+equality on every first derivative when their span has infinite
+codimension? Neither test excludes an arbitrary weighted maximizer.
+
 ## 4. Quantify and extend the high-degree results
 
 - [Subspace estimates](KYFAN.md) force diffuse gradient energy at
