@@ -170,7 +170,7 @@ known and open regimes of the extremal problem in orders $d\ge2$ (for
 $d=1$ every nonzero element of $\HH_1$ is Gaussian, so $\|F\|_p/\|F\|_2$
 is identically $\|G\|_p$).
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \small
 \renewcommand{\arraystretch}{1.2}
@@ -287,9 +287,9 @@ any case. The weight of a product of Hermite polynomials
 $\prod_i\He_{\alpha_i}(X_i)$ is $\sum_i w_i\alpha_i$, and we assume that
 $F$ is a linear combination of products of one weight $d>0$.
 The ordinary theorem is the case $w_i=1$ for all $i$, where the weight
-is the order. Call a polynomial of weight $d$ \emph{linear} if it is a
-linear combination of inputs of weight $d$ (including the zero polynomial
-when the variance is not normalized, as in Section~\ref{sec:vector}). In
+is the order. Call a weight-$d$ element \emph{linear} if it is a
+linear combination of inputs of weight $d$ (or, for countably many
+inputs, an $L^2$-convergent linear combination). In
 the weighted version of Theorem~\ref{th:main}, parts (i) and (ii) hold as
 stated, the inequalities are strict exactly when $F$ is not linear, and
 they are equalities when it is. For $w_i=1$ and $d\ge2$ no nonzero $F$ is
@@ -686,15 +686,18 @@ where the lifted derivatives have ordinary degree at most $d-1$.
 Thus the limits $F_r,A_r$ exist in $L^2$ uniformly in $r\in[0,1]$ and are
 continuous in $L^2$ up to both endpoints, with
 $\sup_{n,r}\E|A_r^{(n)}|^2<\infty$. For fixed $r\in(0,1)$, the squared
-factors $|A_r^{(n)}|^2$ converge to $|A_r|^2$ in $L^1$, while the
-spherical averages of $p_r^{(n)}$ (and the endpoint factors
-$e^{-Q_r^{(n)}}$) are uniformly bounded by a constant $C_r$ and converge
-in probability. Decomposing $X_n Y_n-X Y=(X_n-X)Y_n+X(Y_n-Y)$ shows that
-their products converge in $L^1$; since
-$C_r\le(\pi\sqrt{2\pi}\sqrt{1-r^{2d}})^{-1}$ is integrable in $r$ and
-$\sup_{n,r}\E|A_r^{(n)}|^2<\infty$, dominated convergence over
-$r\in(0,1)$ passes \eqref{eq:sphere} and \eqref{eq:endpoint} to the
-limit.
+factors $|A_r^{(n)}|^2$ converge to $|A_r|^2$ in $L^1$; meanwhile the
+spherical averages of $p_r^{(n)}$ are bounded by
+$(\pi\sqrt{2\pi}\sqrt{1-r^{2d}})^{-1}$, the endpoint factors satisfy
+$0<e^{-Q_r^{(n)}}\le1$ since $Q_r^{(n)}\ge0$, and both converge in
+probability. Decomposing $X_n Y_n-X Y=(X_n-X)Y_n+X(Y_n-Y)$ shows that
+their products with $|A_r^{(n)}|^2$ converge in $L^1$ at each
+$r\in(0,1)$. Including the prefactors $2\pi b r$ in \eqref{eq:sphere}
+and $r/\sqrt{1-r^{2d}}$ in \eqref{eq:endpoint}, both integrands in
+expectation are bounded by a constant times $r/\sqrt{1-r^{2d}}$ using
+$\sup_{n,s}\E|A_s^{(n)}|^2<\infty$; since $r/\sqrt{1-r^{2d}}$ is
+integrable on $(0,1)$, dominated convergence passes \eqref{eq:sphere}
+and \eqref{eq:endpoint} to the limit.
 
 To deduce strictness in the countable case, suppose that the right side
 of \eqref{eq:sphere} (for some $b>0$) or of \eqref{eq:endpoint}
@@ -1062,7 +1065,8 @@ infrastructure; \code{Chaos/Moments.lean} states the scalar comparisons.
 On the $n$-fold standard Gaussian product measure, homogeneous chaos of
 order $k$ is defined on real multivariate polynomials by a degree bound
 and the Ornstein--Uhlenbeck eigenvalue equation, and
-\code{Chaos.janson_moments} reads directly in those terms:
+\code{Chaos.janson_moments} (with \code{p : $\R$}) reads directly in
+those terms:
 \begin{quote}\raggedright\footnotesize\ttfamily
 def gaussianMeasure (n : $\N$) : Measure (Fin n $\to$ $\R$) :=\\
 \hspace*{1.2em}Measure.pi fun \detokenize{_} $\mapsto$ gaussianReal 0 1\\[4pt]
@@ -1098,7 +1102,7 @@ standard complex Gaussian variable of unit second moment, and also cover
 arbitrary real tensors (\code{realWick}) and complex tensors of any
 bidegree (\code{complexWick}).
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -1160,7 +1164,8 @@ function directly by inverting the two-dimensional Gaussian average.
 The package pins Lean and Mathlib to version 4.36.0. Inside \code{anc/},
 the following commands fetch precompiled Mathlib artifacts, build every
 module with warnings treated as errors, and verify the axiom footprint of
-every public theorem:
+the results listed in \code{Axioms.lean}, including the principal
+comparisons:
 \begin{verbatim}
 lake exe cache get
 lake build --wfail
