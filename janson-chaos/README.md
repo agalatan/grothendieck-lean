@@ -1,8 +1,49 @@
 # Janson's moment comparison for Gaussian chaos
 
-A Lean 4 proof that, among all elements of a homogeneous Wiener chaos with a given
-second moment, the Gaussian ones have the **largest** absolute moments of order
-$`1\le p\le 2`$ and the **smallest** of order $`p\ge 2`$.
+This package answers, for every exponent $`1\le p<2`$ and with a proof checked in
+Lean 4, a question that Svante Janson left open in *Gaussian Hilbert Spaces* (Cambridge
+University Press, 1997). The book states it as an open question, not as a conjecture.
+
+## Janson's question
+
+On a fixed Wiener chaos all $`L^p`$ norms are equivalent, so one can ask which
+elements make $`\lVert X\rVert_p/\lVert X\rVert_2`$ extremal. Janson's Corollary 7.36
+answers this for even exponents, and Remark 7.37 (p. 104) states the question for the
+others. In his notation $`H^{:n:}`$ is the $`n`$-th homogeneous chaos and $`{:}\xi^n{:}`$
+is a Wick power, the $`n`$-th Hermite polynomial of a single Gaussian variable $`\xi`$:
+
+> The corollary shows that if $`n\ge 1`$ and $`p`$ is an even integer $`\ge 2`$, then
+> $`\lVert X\rVert_p/\lVert X\rVert_2`$ is maximized for $`X\in H^{:n:}`$ by taking $`X`$
+> to be a Wick power $`{:}\xi^n{:}`$. We do not know whether this holds for other
+> values of $`p`$.
+
+Larsson-Cohn (*Ark. Mat.* 40 (2002), 133–144) showed that for $`0<p<2`$ the Wick power
+is **not** a maximizer when $`n`$ is large: normalized sums of independent copies tend
+to a Gaussian variable and eventually do better. What the maximum is, and whether
+anything does better than that Gaussian limit, remained open.
+
+**What is proved here.** For every order $`n\ge 1`$ and every real $`1\le p\le 2`$,
+every element $`X`$ of the $`n`$-th chaos satisfies
+
+```math
+\frac{\lVert X\rVert_p}{\lVert X\rVert_2}\;\le\;\lVert Z\rVert_p ,\qquad Z \text{ standard Gaussian,}
+```
+
+with equality only for $`p=2`$, $`n=1`$ or $`X=0`$. So the Gaussian value is an upper
+bound, and no nonzero polynomial chaos of order at least two attains it. Since sums of independent copies approach
+it, it is the supremum of the ratio; in particular, for $`1\le p<2`$ and every
+$`n\ge 2`$ the Wick power is not a maximizer, and there is none among polynomials in
+finitely many Gaussian variables. For $`p=1`$ the bound reads
+$`\mathbb E\lvert X\rvert\le\sqrt{2/\pi}\,\lVert X\rVert_2`$.
+
+For $`p\ge 2`$ the same method gives the opposite inequality: the Gaussian value is a
+**lower** bound for the ratio. Janson's question in its original direction, whether the
+Wick power maximizes the ratio for $`p>2`$ not an even integer, is not addressed and
+remains open, as does the range $`0<p<1`$.
+
+The inequalities and their equality cases are formalized. The statement that the bound
+is approached (the central limit theorem for sums of independent copies) is classical
+and is not part of the Lean development.
 
 ## The theorem
 
@@ -27,7 +68,7 @@ and **equality holds exactly when $`p=2`$, or $`d=1`$, or $`F=0`$**. The stateme
 for every $`n`$ and every $`d`$, with no normalization and no restriction on the
 coefficients.
 
-The case $`p=1`$ is the inequality asked for by Janson:
+The case $`p=1`$ is:
 
 ```math
 \mathbb E\lvert F\rvert\le\sqrt{2/\pi}\;\lVert F\rVert_2 ,
@@ -181,8 +222,12 @@ theorem states distinct from what a paper proof claims.
 
 ## Sources, credits and license
 
-Lars Larsson-Cohn discusses Janson's question in *Gaussian structures and orthogonal
-polynomials* (2002), synopsis §3, p. 12.
+The question is Remark 7.37 of S. Janson, *Gaussian Hilbert Spaces*, Cambridge Tracts in
+Mathematics 129, Cambridge University Press, 1997, p. 104, quoted above. L. Larsson-Cohn,
+*$`L^p`$-norms of Hermite polynomials and an extremal problem on Wiener chaos*, Ark. Mat.
+40 (2002), 133–144, shows that the Wick power is not extremal for $`0<p<2`$ and large
+order; see also the synopsis of his thesis *Gaussian structures and orthogonal
+polynomials* (Uppsala, 2002), §3, p. 12.
 
 The [paper proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md)
 and the [Lean formalization](https://github.com/agalatan/grothendieck-lean/issues/1203)
