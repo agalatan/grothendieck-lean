@@ -206,7 +206,7 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.79.
+tracks the detailed results in rows 3.8 and 3.33–3.80.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
@@ -227,6 +227,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
 | $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |
+| $d\ge40$, $n=\lfloor1.8d^2\rfloor$, subspace of rank at most $n$ | Strict for $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$ at unit variance. Separate matrix tests start at degree five | [P+C, trace estimates](TRACE_TILT.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7+(104/81)(s/3-V-b^2)$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, gain from every mode](STEIN.md#a-gain-from-every-stein-mode) |
 | $d\ge5$, $0<s\le(7A_d)^2\rho_d$ with $\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$. At zero skewness use $A_d^0$ instead | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md). The factor over $\rho_d$ exceeds $11.96$ at $d=5$ (zero skewness) and $3.74$ at $d=6$ (general) | [P+C, definitions and proof](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) |
