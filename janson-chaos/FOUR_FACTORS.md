@@ -386,6 +386,38 @@ Since $(Q-n)/\sqrt{2n}$ tends to a standard normal $Z$ in moments by
 independence, the pair tends in moments to $((Z^2-1)/\sqrt2,Z^2)$.
 Thus $p_1\to0$ while $C(F_n)\to24$.
 
+### Lower bounds for the mixed sixth moment
+
+**Lean** · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
+Take a real unit chaos in finite dimension at any order $d>0$.
+Put $M_j=\mathbb E F^j$ and $\tau=\Gamma(F,F)/d$.
+For any $a\in\mathbb R$, [`mixed_sixth_lower`](Chaos/Core/MixedSixth.lean#L35)
+with parameter $da$ gives
+$$
+ \mathbb E[F^2\tau^2]\ \ge\
+ (1/2-a)^2 M_3^2+(1/3-a)^2 M_4^2+a(2/5-a)M_6 .
+$$
+Indeed $1,F$ are orthonormal. The [Stein recurrence](Chaos/Core/SteinMoments.lean)
+gives $\mathbb E[F^k\tau]=M_{k+2}/(k+1)$ for $k=1,2,4$.
+Project $F\tau-aF^3$ onto $1,F$ and discard the nonnegative squared
+norm of the remainder. At $a=1/5$ this improves the lower bound in
+the Hermite example below at every order, by [`mixed_sixth_bound`](Chaos/Core/MixedSixth.lean#L62),
+$$
+ 900\,\mathbb E[F^2\tau^2]\ \ge\ 36M_6+16M_4^2+81M_3^2 .
+$$
+
+Write $B=\mathbb E[F^2(\tau-1)^2]$. Taking the discriminant in $a$
+gives [`mixed_sixth_det`](Chaos/Core/MixedSixth.lean#L70),
+$$
+ \left(M_6/5-M_4^2/3-M_3^2/2\right)^2\le
+ (M_6-M_4^2-M_3^2)
+ \left(B-(M_4-3)^2/9-M_3^2/4\right).
+$$
+The first factor is $\mathbb E[(F^3-M_4 F-M_3)^2]$, so the formula
+requires no division even if that factor vanishes. The second is the
+squared residual of $F(\tau-1)$ after projecting onto $1,F$.
+Lean clears denominators in the chaos order by retaining $\Gamma$.
+
 ### Exact growth of the normalized Hermite example
 
 In fact, along **all** orders,

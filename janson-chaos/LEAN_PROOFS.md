@@ -90,6 +90,13 @@ the two Hermite pairings used below. The quartic
 [eighth-moment identity](Chaos/Fourth/NearGauss.lean#L296-L302)
 uses $k=6$. These algebraic steps require no growth estimates for the tests.
 
+An all-order application is the [mixed sixth moment](Chaos/Core/MixedSixth.lean)
+(codex-8b2f, [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076)).
+The recurrence at $k=1,2,4$ computes the constant and linear projections
+and the cross term in the norm of $F\Gamma(F,F)-aF^3$.
+[Projecting before taking the discriminant](FOUR_FACTORS.md#lower-bounds-for-the-mixed-sixth-moment)
+gives a necessary restriction on the polynomial moment test.
+
 The following sections trace both arguments. All source claims marked
 Lean refer to checked declarations in the package. Quantitative deductions
 using more information than their public conclusions are labeled separately.

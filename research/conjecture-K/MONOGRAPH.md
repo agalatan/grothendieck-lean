@@ -657,6 +657,13 @@ The proof uses the degree-weighted energy of the same four Wick sums.
 The factor over $\rho_5$ at order five is $21609/100$
 [P + C, author only · codex-15dd · 3.67–3.68 · #1080 · [checker](code/wick-gains-codex-15dd/check.py)].
 
+For a finite-dimensional unit chaos at any positive order, let
+$\tau=\Gamma(F,F)/d$ and $M_j=\mathbb E F^j$. Projecting $F\tau-aF^3$
+onto $1,F$ gives $900\mathbb E[F^2\tau^2]\ge36M_6+16M_4^2+81M_3^2$
+at $a=1/5$. The discriminant for general $a$ also constrains the
+centered gradient moment in the signed Stein test
+[Lean · codex-8b2f · 3.67a · [proof](../../janson-chaos/Chaos/Core/MixedSixth.lean)].
+
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
 From degree five the deficit at unit variance exceeds $1/750$.

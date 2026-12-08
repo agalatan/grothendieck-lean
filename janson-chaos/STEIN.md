@@ -145,6 +145,12 @@ The theorem `l1_lt_of_polynomial_moments` proves strict comparison whenever
 $\mathbb E[((L+d)W)^2]<b^2$. Both hypotheses use only polynomial moments.
 For $d\le1$ one has $W=0$, so the strict premise cannot hold.
 
+For any $d>0$ the [mixed sixth-moment determinant](FOUR_FACTORS.md#lower-bounds-for-the-mixed-sixth-moment)
+gives a necessary condition on $a$. In that inequality replace $B$ by
+$a\mathbb E[W^2]/d^2$, an upper bound under the first hypothesis.
+The coefficient of $B$ is a squared norm. If the inequality fails,
+this choice of $a$ cannot work even before testing the signed remainder.
+
 At order two [the fourth-moment calculation](Chaos/Core/QuadraticMoments.lean)
 gives $\mathbb EW^2=2s/3$ and $\mathbb EP^4\le15(\mathbb EP^2)^2$
 for any quadratic chaos $P$. Cauchy–Schwarz with $P=F,W$ gives $a=15$.

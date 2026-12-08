@@ -116,6 +116,9 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_polynomial_moments
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_stein_remainder
 #print axioms Chaos.Core.WienerChaos.l1_lt_quadratic
+#print axioms Chaos.Core.WienerChaos.mixed_sixth_bound
+#print axioms Chaos.Core.WienerChaos.mixed_sixth_det
+#print axioms Chaos.Core.WienerChaos.mixed_sixth_lower
 #print axioms Chaos.Core.WienerChaos.pair_l1_le_quadratic
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_quadratic
 #print axioms Chaos.Core.WienerChaos.quadratic_abs_moment_gap
