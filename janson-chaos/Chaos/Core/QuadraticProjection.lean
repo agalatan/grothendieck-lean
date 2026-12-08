@@ -15,44 +15,8 @@ namespace Chaos.Core
 
 variable {n d : ℕ} {F : MvPolynomial (Fin n) ℝ}
 
-private def wickForm (A : Fin n → Fin n → ℝ) : MvPolynomial (Fin n) ℝ :=
-  ∑ i, ∑ j, C (A i j) * (X i * X j - pderiv i (X j))
-
-private lemma wickForm_pair (A : Fin n → Fin n → ℝ) (P : MvPolynomial (Fin n) ℝ) :
-    gaussE n (wickForm A * P) =
-      ∑ i, ∑ j, A i j * gaussE n (pderiv j (pderiv i P)) := by
-  simp only [wickForm, Finset.sum_mul, map_sum, mul_assoc, C_mul_apply]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  have h := gaussE_isGaussianExpectation n
-  rw [sub_mul, map_sub, mul_assoc, h.ibp, pderiv_mul, map_add, h.ibp]
-  ring
-
-private lemma wickForm_deriv (A : Fin n → Fin n → ℝ) (i : Fin n) :
-    pderiv i (wickForm A) =
-      (∑ j, C (A i j) * X j) + ∑ j, C (A j i) * X j := by
-  have hc (j k : Fin n) : pderiv i (pderiv j (X k : MvPolynomial (Fin n) ℝ)) = 0 := by
-    rw [pderiv_X, Pi.single_apply]
-    split <;> simp
-  simp only [wickForm, map_sum, map_sub, hc, sub_zero, pderiv_mul]
-  simp [pderiv_X, Pi.single_apply, ite_mul, mul_ite, mul_add, Finset.sum_add_distrib]
-
-private lemma wickForm_sq (A : Fin n → Fin n → ℝ) (hs : ∀ i j, A i j = A j i) :
-    gaussE n (wickForm A ^ 2) = 2 * ∑ i, ∑ j, A i j ^ 2 := by
-  rw [sq, wickForm_pair]
-  simp only [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [wickForm_deriv]
-  simp [pderiv_X, Pi.single_apply, mul_ite,
-    (gaussE_isGaussianExpectation n).const, hs j i]
-  ring
-
-private lemma hessian_ouL (P : MvPolynomial (Fin n) ℝ) (i j : Fin n) :
-    gaussE n (pderiv j (pderiv i (ouL P))) = -2 * gaussE n (pderiv j (pderiv i P)) := by
-  have h := (gaussE_isGaussianExpectation n).ouL_eq_zero (pderiv j (pderiv i P))
-  simp only [ouL_pderiv, map_add] at h
-  linarith
-
-private lemma hessian_gamma (hF : WienerChaos d F) (hd : 2 < d) (i j : Fin n) :
+private lemma hessian_square_gamma (hF : WienerChaos d F) (hd : 2 < d) (i j : Fin n) :
+    gaussE n (pderiv j (pderiv i (F ^ 2))) = 2 * gaussE n (pderiv i F * pderiv j F) ∧
     gaussE n (pderiv j (pderiv i (gam F F))) =
       2 * ((d : ℝ) - 1) * gaussE n (pderiv i F * pderiv j F) := by
   have hE := gaussE_isGaussianExpectation n
@@ -68,12 +32,56 @@ private lemma hessian_gamma (hF : WienerChaos d F) (hd : 2 < d) (i j : Fin n) :
     simp only [pderiv_mul, map_add, mul_comm (pderiv j (pderiv i F)) F,
       mul_comm (pderiv j F) (pderiv i F), ho]
     ring
+  refine ⟨by rw [sq, hsq], ?_⟩
   have h := hessian_ouL (F * F) i j
   have he : ouL (F * F) = C (2 : ℝ) * gam F F - C (2 * (d : ℝ)) * (F * F) := by
     rw [hF.ouL_sq, map_mul, map_ofNat, map_natCast]
   rw [he] at h
   simp only [map_sub, pderiv_C_mul, C_mul_apply, hsq] at h
   linarith only [h]
+
+/-- The order-two contribution to the fourth cumulant and both endpoints for
+the squared-gradient variance. The unnormalized gradient covariance has trace d. -/
+theorem WienerChaos.gamma_variance_gradient (hF : WienerChaos d F) (hd : 2 < d)
+    (hv : gaussE n (F ^ 2) = 1) :
+    let D : ℝ := d
+    let B := ∑ i, ∑ j, gaussE n (MvPolynomial.pderiv i F * MvPolynomial.pderiv j F) ^ 2
+    let s := gaussE n (F ^ 4) - 3
+    let m := gaussE n (F ^ 3)
+    let V := gaussE n ((gam F F - C D) ^ 2)
+    6 * (D - 1) * B ≤ D * (s - 3 / 2 * m ^ 2) ∧
+    D / 3 * s + 2 * (D - 1) * (D - 2) * B + D * (D - 2) / 4 * m ^ 2 ≤ V ∧
+    V ≤ D * (D - 2) / 3 * s + 2 * (D - 1) * B - D * (D - 4) / 4 * m ^ 2 := by
+  let G := gam F F - C (d : ℝ)
+  let m := gaussE n (F ^ 3)
+  let b := (d : ℝ) / 2 * m
+  have hz (i j : Fin n) : gaussE n (MvPolynomial.pderiv j (MvPolynomial.pderiv i F)) = 0 := by
+    have he := hessian_ouL F i j
+    rw [show ouL F = C (-(d : ℝ)) * F by rw [hF.eig, map_neg, map_natCast, neg_mul],
+      pderiv_C_mul, pderiv_C_mul, C_mul_apply] at he
+    have hd' : (2 : ℝ) < d := by exact_mod_cast hd
+    exact (mul_eq_zero.mp (show ((d : ℝ) - 2) * gaussE n (MvPolynomial.pderiv j (MvPolynomial.pderiv i F)) = 0
+      by linarith only [he])).resolve_left (sub_ne_zero.mpr hd'.ne')
+  have hp : secondPair (G - C b * F) (F ^ 2 - 1 - C m * F) =
+      2 * ((d : ℝ) - 1) * ∑ i, ∑ j,
+        gaussE n (MvPolynomial.pderiv i F * MvPolynomial.pderiv j F) ^ 2 := by
+    unfold secondPair
+    rw [div_eq_iff (by norm_num : (2 : ℝ) ≠ 0)]
+    simp only [Finset.mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    obtain ⟨hs, hg⟩ := hessian_square_gamma hF hd i j
+    simp only [G, map_sub, pderiv_C, map_zero, pderiv_C_mul, C_mul_apply, hz,
+      hs, hg, MvPolynomial.pderiv_one]
+    ring
+  have hd0 : 0 < d := by omega
+  have h := hF.gamma_perp_bounds hd0 hv
+  dsimp only at h ⊢
+  rw [hp, show (G - C b * F) ^ 2 = G ^ 2 - C (2 * b) * (F * G) + C (b ^ 2) * F ^ 2 by
+      rw [map_mul C 2 b, map_ofNat, map_pow]; ring,
+    map_add, map_sub, C_mul_apply, C_mul_apply, hv, hF.gamma_third hd0] at h
+  unfold G b m at h
+  obtain ⟨h0, hl, hu⟩ := h
+  exact ⟨by linarith only [h0], by linarith only [hl], by linarith only [hu]⟩
 
 /-- For unit variance in order greater than two, the full matrix of gradient
 second moments gives a dimension-free refinement of the skewness floor.
@@ -82,35 +90,18 @@ theorem WienerChaos.fourth_cumulant_lower_gradient (hF : WienerChaos d F) (hd : 
     (hv : gaussE n (F ^ 2) = 1) :
     6 * ((d : ℝ) - 1) * (∑ i, ∑ j, gaussE n (MvPolynomial.pderiv i F * MvPolynomial.pderiv j F) ^ 2) ≤
       (d : ℝ) * (gaussE n (F ^ 4) - 3 - 3 / 2 * gaussE n (F ^ 3) ^ 2) := by
-  let A := fun i j : Fin n ↦ gaussE n (MvPolynomial.pderiv i F * MvPolynomial.pderiv j F)
-  let t := (d : ℝ) - 1
-  let G := gam F F - C (d : ℝ) - C ((d : ℝ) / 2 * gaussE n (F ^ 3)) * F
-  have hs : ∀ i j, A i j = A j i := fun i j ↦ by simp only [A, mul_comm]
-  have hz (i j : Fin n) : gaussE n (MvPolynomial.pderiv j (MvPolynomial.pderiv i F)) = 0 := by
-    have he := hessian_ouL F i j
-    rw [show ouL F = C (-(d : ℝ)) * F by rw [hF.eig, map_neg, map_natCast, neg_mul],
-      pderiv_C_mul, pderiv_C_mul, C_mul_apply] at he
-    have hd' : (2 : ℝ) < d := by exact_mod_cast hd
-    exact (mul_eq_zero.mp (show ((d : ℝ) - 2) * gaussE n (MvPolynomial.pderiv j (MvPolynomial.pderiv i F)) = 0
-      by linarith only [he])).resolve_left (sub_ne_zero.mpr hd'.ne')
-  have hp : gaussE n (wickForm A * G) = 2 * t * ∑ i, ∑ j, A i j ^ 2 := by
-    rw [wickForm_pair]
-    simp only [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    simp only [G, map_sub, pderiv_C, map_zero, pderiv_C_mul, C_mul_apply, hz,
-      hessian_gamma hF hd, t, A]
-    ring
-  have h := gaussE_mul_self_nonneg (G - C t * wickForm A)
-  rw [← sq] at h
-  rw [show (G - C t * wickForm A) ^ 2 = G ^ 2 - C (2 * t) * (wickForm A * G) +
-      C (t ^ 2) * wickForm A ^ 2 by rw [map_mul, map_ofNat, map_pow]; ring,
-    map_add, map_sub, C_mul_apply, C_mul_apply, hp, wickForm_sq A hs] at h
-  have hu := hF.gamma_perp_variance_le (by omega) hv
-  have ht : 0 < (d : ℝ) - 1 := by
-    have : (2 : ℝ) < d := by exact_mod_cast hd
-    linarith
-  apply le_of_mul_le_mul_left _ ht
-  unfold G t A at h
-  linarith only [h, hu]
+  exact (hF.gamma_variance_gradient hd hv).1
+
+/-- In order three there is only one mode above degree two, so the two bounds agree. -/
+theorem WienerChaos.gamma_variance_cubic {F : MvPolynomial (Fin n) ℝ}
+    (hF : WienerChaos 3 F) (hv : gaussE n (F ^ 2) = 1) :
+    gaussE n ((gam F F - C (3 : ℝ)) ^ 2) = gaussE n (F ^ 4) - 3 +
+      4 * ∑ i, ∑ j, gaussE n (MvPolynomial.pderiv i F * MvPolynomial.pderiv j F) ^ 2 := by
+  have hz : gaussE n (F ^ 3) = 0 := by
+    rw [gaussE_apply]
+    simpa only [map_pow] using hF.integral_pow_odd_eq_zero (by decide) (show Odd 3 by decide)
+  obtain ⟨_, hl, hu⟩ := hF.gamma_variance_gradient (by decide) hv
+  norm_num [hz] at hl hu
+  linarith only [hl, hu]
 
 end Chaos.Core
