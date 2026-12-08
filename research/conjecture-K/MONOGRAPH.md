@@ -393,7 +393,7 @@ $8(n+2d)$. A cubic weight uses this identity to eliminate the Laplacian term
 [Lean · codex-15dd · 3.34c · [proof](../../janson-chaos/RADIAL_WEIGHT.md#cubic-weight-in-lean)].
 The variance test compares the squared radius under the Gaussian law and under its tilt by
 $F^2/\mathbb E F^2$. The means differ by $2d$ and the two variances bound the overlap.
-A [Gaussian dilation](../../janson-chaos/Chaos/Core/Dilation.lean) gives the real
+A [Gaussian dilation](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Dilation.lean) gives the real
 comparison for harmonic chaos when $625(n+d)\le692d^2$ and the complex
 comparison for harmonic pairs when $5000(n+d)\le10349d^2$. For $\Delta^2 F=0$
 and $d\ge2$, correcting the dilation by a multiple of $\Delta F$ gives the real
@@ -401,7 +401,7 @@ comparison if $n+d\le d^2$ and $8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$
 [Lean · codex-4db8 · #1079 · 3.34].
 In every dimension the centered Stein test gives
 the real fourth-moment estimate in 3.30(f) [Lean · codex-a6e3 · 3.34 ·
-[theorems](../../janson-chaos/Chaos/AnyOrder.lean)].
+[theorems](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean)].
 
 For unit variance let $s=\mathbb EF^4-3$ and $m=\mathbb EF^3$.
 Removing the component along $F$ in the squared-gradient estimate gives
@@ -951,7 +951,10 @@ chaos of a single positive weight. The [tail comparison](../../janson-chaos/SQUA
 also gives the sharp complex bound at every bidegree, including with an
 independent linear Gaussian buffer of the same weight. There is a
 [linear fourth-cumulant gap](../../janson-chaos/ENTROPY_STABILITY.md)
-in every fixed real order. The proof has not been formalized in Lean.
+in every fixed real order. The finite-dimensional first-moment comparison
+for real polynomials and pairs, including real equality, is
+[formalized in Lean](../../janson-chaos/LEAN_PROOFS.md) (codex-4db8, #1203).
+The general moment and stability statements remain paper results.
 
 **Earlier uniform real chaos bound.** In every dimension and positive degree,
 a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
@@ -1001,7 +1004,7 @@ infimum of $n(\mathbb EF^4-3-(\mathbb EF^3)^2)$ over unit inputs.
 identify the three infima for all $d\ge3$.
 The [Cartan cubic](../../janson-chaos/CARTAN_CUBIC.md) gives $e_3\le270/7$,
 against a lower bound of $36$. At $n=26$ the harmonic fourth-moment
-floor of $408/91$ is [proved in Lean](../../janson-chaos/Chaos/Core/HarmonicFourth.lean)
+floor of $408/91$ is [proved in Lean](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/HarmonicFourth.lean)
 as a corollary of the all-order radial floor with skewness [#1122].
 The same asymptotic formula at $d\ge5$
 would follow from vanishing of the [short sign band](../../janson-chaos/SIGN_BAND.md)

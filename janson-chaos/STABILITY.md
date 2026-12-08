@@ -34,21 +34,21 @@ $$
 $$
 In either case $D\ge10^{-12}s$ by $s\le90$ or $s\le636$.
 In particular, convergence of the absolute moment to $c$ forces $s\to0$.
-The converse follows from the [absolute-moment estimate](Chaos/NearGauss/AbsoluteMoment.lean).
+The converse follows from the [absolute-moment estimate](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/AbsoluteMoment.lean).
 
-**Cubic.** For $s\le1/2000$, use the [two-step estimate](Chaos/Third/NearGauss.lean#L1511-L1519)
-and [sixth cumulant bound](Chaos/Third/Moments.lean#L817-L823).
+**Cubic.** For $s\le1/2000$, use the [two-step estimate](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Third/NearGauss.lean#L1511-L1519)
+and [sixth cumulant bound](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Third/Moments.lean#L817-L823).
 With $797/1000<c<4/5$ and $\sqrt s<9/400$,
 $$
  D/s\ge c/24-(67c/240+29/25)\sqrt s
  >797/24000-(67/300+29/25)\cdot9/400=1/480.
 $$
-For $s\ge1/2000$ the [row theorem](Chaos/Third/SOSSlabs.lean#L202-L208)
+For $s\ge1/2000$ the [row theorem](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Third/SOSSlabs.lean#L202-L208)
 gives $\mathbb E|F|<1595769/2000000$.
 
 **Quartic.** Use the analytic estimate up to the **lower** end of the SOS
 range, $s\le3/200000$. This lies inside $s\le1/66500$. In the proof of
-[`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`](Chaos/Fourth/NearGauss.lean#L2767-L2871)
+[`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/NearGauss.lean#L2767-L2871)
 keep the factor $(2578/10)\sqrt s$ before bounding it by one.
 Indeed `hdrift_le` bounds the signed leading term by $-sD_0(u)$, with
 $$
@@ -67,13 +67,13 @@ $$
 Here $(2578/10)^2(3/200000)<(99849/100000)^2$.
 
 For $s\ge3/200000$ the public theorem
-[`real_fourth_chaos_l1_gap_of_cumulant_ge`](Chaos/Fourth/MainResult.lean#L306-L317)
+[`real_fourth_chaos_l1_gap_of_cumulant_ge`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/MainResult.lean#L306-L317)
 gives $D>8\cdot10^{-10}$ at unit variance.
-[`FourthBoxCertified` and `fourthSOSCell_sound`](Chaos/Fourth/SOSSound.lean#L5745-L5786)
+[`FourthBoxCertified` and `fourthSOSCell_sound`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/SOSSound.lean#L5745-L5786)
 keep the rational target $79788456/10^8$ at each leaf.
-The [tree and slab proofs](Chaos/Fourth/SOSSound.lean#L5788-L5856)
-propagate that same target to the [whole certificate range](Chaos/Fourth/SharpChaos4.lean#L35-L50).
-The [strict margin](Chaos/Fourth/SOSSound.lean#L57-L73) then gives the stated gap.
+The [tree and slab proofs](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/SOSSound.lean#L5788-L5856)
+propagate that same target to the [whole certificate range](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/SharpChaos4.lean#L35-L50).
+The [strict margin](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/SOSSound.lean#L57-L73) then gives the stated gap.
 See [the arithmetic replay](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) for the numerical comparisons.
 
 ## Positive weights, including equality cases
@@ -185,8 +185,8 @@ $$
 F=\sum_{i=1}^m X_i P_i(Y),\qquad R=\left(\sum_i P_i(Y)^2\right)^{1/2}.
 $$
 
-For arbitrary polynomial coefficients, the [linear form calculation](Chaos/Core/LinearMoment.lean)
-and [integration over the two blocks](Chaos/Core/LinearBlock.lean) give
+For arbitrary polynomial coefficients, the [linear form calculation](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/LinearMoment.lean)
+and [integration over the two blocks](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/LinearBlock.lean) give
 $\mathbb E|F|=c\,\mathbb E R$ and $\mathbb EF^2=\mathbb E R^2$, with
 $c=\sqrt{2/\pi}$. At unit variance this gives an exact deficit
 
@@ -195,9 +195,9 @@ c-\mathbb E|F|=\frac c2\,\mathbb E(R-1)^2.
 $$
 
 If all $P_i$ belong to chaos $k\ge1$ and $\mathbb EF^2>0$, summing the
-[radial identity](Chaos/Core/Radial.lean) gives
+[radial identity](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Radial.lean) gives
 $\operatorname{Cov}(|Y|^2,R^2)=2k\,\mathbb E R^2>0$.
-Thus $R^2$ cannot be constant. [Strict Jensen](Chaos/Core/VectorStrict.lean)
+Thus $R^2$ cannot be constant. [Strict Jensen](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/VectorStrict.lean)
 proves $\mathbb E|F|<c\sqrt{\mathbb EF^2}$ in every order $d=k+1$.
 For squarefree support it suffices that every monomial meets the first
 block exactly once. A general split can leave a shift independent of $X$,

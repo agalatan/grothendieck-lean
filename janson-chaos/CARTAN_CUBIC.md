@@ -77,7 +77,7 @@ units. For $2P=A_0+\sqrt3 B_0$ it compares every integer coefficient
 in the two Laplacians, $\nabla A_0\cdot\nabla B_0$ and
 $|\nabla A_0|^2+3|\nabla B_0|^2-36R^4$ against zero. It also integrates
 $P^2$ and $P^4$ directly by independent Gaussian monomial moments.
-The [Lean corollary](Chaos/Core/HarmonicFourth.lean)
+The [Lean corollary](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/HarmonicFourth.lean)
 `WienerChaos.fourth_moment_lower_cubic26` proves the lower bound in dimension 26
 without assuming a formula for the extremizer. The equality criterion
 and the construction above are separate paper arguments.

@@ -97,7 +97,7 @@ $$
 This proves the claim on paper for $d\ge4$. For $d=2$ use the
 [mixed quadratic theorem](MIXED_QUADRATIC.md) with zero linear term.
 For $d=3$ the squarefree sum is a nonzero Wick cubic, covered by
-[`wickCubic_l1_lt_sqrt_two_div_pi`](Chaos/Third/MainResult.lean).
+[`wickCubic_l1_lt_sqrt_two_div_pi`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Third/MainResult.lean).
 Gate 1c of [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) also runs a complementary interval waterfilling cross-check for $d \ge 3$ (excluding $d=2$, the tilt range, and the $d=5$ Gate 1b range).
 For general coordinate weights see [the weighted proof](SYMMETRIC.md).
 

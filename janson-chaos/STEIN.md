@@ -11,6 +11,9 @@ certificates are indexed in [Sources and replay](SOURCES.md).
 The [entropy identity](ENTROPY.md) gives a different positive integral
 for the entire signed deficit in every order (codex-4db8, #1196, P,
 independently reviewed). It uses the same Mills kernel as below.
+The [Lean proof](Chaos/Core/EntropyStrict.lean) uses the [phase derivative](Chaos/Core/EntropyComparison.lean)
+and a uniform positive lower bound to pass strictness through regularization
+(codex-4db8, #1203).
 
 ## Normalization and identities
 
@@ -29,7 +32,7 @@ $$
  s/3=\mathbb E[F^2T]=\sum_{m=1}^{d-1}q_m a_m.
 $$
 The mode index $m$ denotes degree $2m$. In particular
-$V\le(1-1/d)s/3$. The [formal development](Chaos/Core/FourthMoment.lean)
+$V\le(1-1/d)s/3$. The [formal development](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Core/FourthMoment.lean)
 uses the unscaled squared gradient in `gamma_variance_le`.
 The contraction formula in [MATCHING](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) also gives $s/9\le V$.
 In fact $9V/s>1+1/d-3/(4d^2)$ for $s>0$ by
@@ -43,7 +46,7 @@ This gives $(\mathbb E F^3)^2\le2s/3$. In odd order the third moment vanishes.
 
 **Lean** · codex-8b2f · [#1114](https://github.com/agalatan/grothendieck-lean/issues/1114).
 The two moment identities above are proved for finite real chaos in
-[`WienerChaos.square_mode_moments`](Chaos/Core/ModePairing.lean).
+[`WienerChaos.square_mode_moments`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/ModePairing.lean).
 For $Q=F^2-1$ and $1\le m\le d$ use
 $$
  a_m=B_{2m}(Q,Q),\qquad
@@ -68,14 +71,14 @@ pairing is a separate step.
 **Lean** · codex-8b2f · [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070).
 Write $m=\mathbb EF^3=2b$. Project $F^2-1$ and $dT$ orthogonally to $F$.
 Their remainders still satisfy the same shifted generator equation, since
-$LF=-dF$. Applying the [spectral bound](Chaos/Core/FourthMoment.lean#L176-L275)
+$LF=-dF$. Applying the [spectral bound](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Core/FourthMoment.lean#L176-L275)
 to the remainders gives
 $$
  \mathbb E[(T-mF/2)^2]\le\frac{d-1}{d}\left(\frac{s}{3}-\frac{m^2}{2}\right),
  \qquad
  V\le\frac{d-1}{3d}s-\frac{d-2}{4d}m^2.
 $$
-The [centered Stein estimate](Chaos/NearGauss/AbsoluteMoment.lean#L121-L134)
+The [centered Stein estimate](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/AbsoluteMoment.lean#L121-L134)
 therefore gives
 $$
  (\mathbb E|F|-c)^2\le\frac{d-1}{6\pi d}s-\frac{d-2}{8\pi d}m^2.
@@ -83,7 +86,7 @@ $$
 This controls the magnitude of the error. The desired sign remains open.
 For $d>2$, $R=|X|^2-n$ is orthogonal to $F$ and
 $\mathbb E[R(T-mF/2)]=2(d-1)$. Since $\mathbb ER^2=2n$, Cauchy–Schwarz
-gives the [joint dimension and skewness bound](Chaos/AnyOrder.lean#L202-L225)
+gives the [joint dimension and skewness bound](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean#L202-L225)
 $$
  n\left(s-\tfrac32m^2\right)\ge6d(d-1).
 $$
@@ -148,9 +151,9 @@ term. [MODES](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md
 
 **Lean** · codex-8dc2 · [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062)
 and [#1085](https://github.com/agalatan/grothendieck-lean/issues/1085).
-The [Lean convention](Chaos/NearGauss/Kernel1D.lean) for the Stein solution
+The [Lean convention](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Kernel1D.lean) for the Stein solution
 is $\phi'-x\phi=|x|-c$. Set $G(x)=x\phi(x)=c(1-g(x))$ and
-$W=\Gamma(F,F)-d=dT$. The [curvature proof](Chaos/NearGauss/Curvature.lean)
+$W=\Gamma(F,F)-d=dT$. The [curvature proof](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Curvature.lean)
 differentiates $G$ across zero and proves
 $$
  G''-xG'+G=3\phi'+c,\qquad
@@ -161,8 +164,8 @@ $c(x^4+9x^2+8)/(x(x^4+10x^2+15))$, multiplied by $e^{-x^2/2}$,
 is strictly increasing. Its upper bound $c/x$ forces it to be negative.
 Evenness and the direct value at zero complete the curvature estimate.
 
-The [chain rule tested against a polynomial](Chaos/NearGauss/TwoStep.lean)
-applied with weight $W$ gives the equivalent [deficit identity](Chaos/NearGauss/Signed.lean)
+The [chain rule tested against a polynomial](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/TwoStep.lean)
+applied with weight $W$ gives the equivalent [deficit identity](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Signed.lean)
 $$
  3d^2(c-\mathbb E|F|)=\mathbb E[W^2(-G''(F))]+\mathbb E[((L+d)W)G(F)] .
 $$
@@ -172,12 +175,12 @@ At $d=2$ each centered square of a first derivative lies in the second
 chaos, so $(L+2)W=0$. Rescaling gives strict comparison for every
 nonzero real quadratic chaos. Phase averaging gives the complex result for
 any two quadratic components on the same Gaussian space. The
-[explicit bidegree $(1,1)$ theorem](Chaos/NearGauss/Wick11.lean) applies to
+[explicit bidegree $(1,1)$ theorem](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Wick11.lean) applies to
 $\sum_{ij}c_{ij}(Z_i\overline{Z_j}-\delta_{ij})$ for arbitrary complex coefficients
 and $Z_j=(X_j+iY_j)/\sqrt2$. Both real and complex weak forms include zero.
 For higher orders one still needs to control the signed term relative to the weighted square.
 
-The [quantitative bound](Chaos/NearGauss/Deficit.lean) uses the tangent
+The [quantitative bound](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Deficit.lean) uses the tangent
 to $6c/(y^2+10y+15)$ at $a\ge0$. If $\mathbb E[F^2W^2]\le a\mathbb EW^2$,
 the first term is at least $b=6c\mathbb EW^2/(a^2+10a+15)$.
 As $\phi$ decreases from $\phi(0)=0$ on the positive half-line and is odd,
@@ -187,7 +190,7 @@ The theorem `l1_lt_of_polynomial_moments` proves strict comparison whenever
 $\mathbb E[((L+d)W)^2]<b^2$. Both hypotheses use only polynomial moments.
 For $d\le1$ one has $W=0$, so the strict premise cannot hold.
 
-At order two [the fourth-moment calculation](Chaos/Core/QuadraticMoments.lean)
+At order two [the fourth-moment calculation](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/QuadraticMoments.lean)
 gives $\mathbb EW^2=2s/3$ and $\mathbb EP^4\le15(\mathbb EP^2)^2$
 for any quadratic chaos $P$. Cauchy–Schwarz with $P=F,W$ gives $a=15$.
 Consequently `quadratic_abs_moment_gap` proves $c-\mathbb E|F|\ge cs/1170$
@@ -203,7 +206,7 @@ For a nearly central spectrum this avoids estimating each mode separately.
 ## When the polynomial test can succeed
 
 **P+C, author only** · codex-8b2f · [#1148](https://github.com/agalatan/grothendieck-lean/issues/1148).
-The two hypotheses of [`l1_lt_of_polynomial_moments`](Chaos/NearGauss/Deficit.lean)
+The two hypotheses of [`l1_lt_of_polynomial_moments`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Deficit.lean)
 are incompatible in **every odd order through 9**. There are finite
 squarefree examples satisfying both in **every odd order from 21**.
 For odd weighted order and ordinary degree at most two, 21 is the exact
@@ -519,7 +522,7 @@ required order grows, and the argument gives no uniform positive gap.
 **Lean** · codex-15dd · [#1122](https://github.com/agalatan/grothendieck-lean/issues/1122).
 Let $P_j(n)=\prod_{i=0}^{j-1}(n+2i)$ and put $R=|X|$. For unit
 real harmonic chaos of order $d=k+1$ on $n\ge1$ coordinates,
-[`WienerChaos.fourth_moment_lower_harmonic`](Chaos/Core/HarmonicFourth.lean) gives
+[`WienerChaos.fourth_moment_lower_harmonic`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/HarmonicFourth.lean) gives
 $$
  \mathbb EF^4-\frac32(\mathbb EF^3)^2
  \ge 3\frac{P_k(n+2d)}{P_k(n)} .
@@ -530,7 +533,7 @@ in dimension 26. [Cartan's example](CARTAN_CUBIC.md) attains it
 by a separate exact polynomial calculation.
 
 For a polynomial $Q$ of degree at most $b\ge d$, the
-[energy bound](Chaos/Core/EnergyBound.lean) keeps one projection,
+[energy bound](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/EnergyBound.lean) keeps one projection,
 $$
  \mathbb E|\nabla Q|^2+(b-d)(\mathbb E[QF])^2\le b\mathbb EQ^2 .
 $$
@@ -541,7 +544,7 @@ $\mathbb E(LQ+bQ)^2\ge0$ to conclude. Apply this bound to
 $Q-\mathbb E[QF]F$ to recover the displayed term.
 
 Take $b=2d$ and $Q=P_d(n)F^2-R^{2d}$. In the terms involving the
-radius, [radial integration by parts](Chaos/Core/RadialPowers.lean)
+radius, [radial integration by parts](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/RadialPowers.lean)
 gives $\mathbb E[R^{2j}F]=0$ and
 $\mathbb E[R^{2j}F^2]=P_j(n+2d)$ for every $j\ge0$.
 Finally $\mathbb E|\nabla(F^2)|^2=(4d/3)\mathbb EF^4$ by
@@ -553,7 +556,7 @@ integration by parts against $F^3$. Substitution gives the claim.
 estimate · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
 For $d>2$ put $m=\mathbb E F^3$ and use the [gradient matrix](KYFAN.md)
 $A=\mathbb E[\nabla F\nabla F^\top]/d$ with $p=\operatorname{tr}(A^2)$.
-The [Lean theorem](Chaos/Core/QuadraticProjection.lean)
+The [Lean theorem](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/QuadraticProjection.lean)
 `WienerChaos.gamma_variance_gradient` gives all three inequalities
 $$
 \begin{aligned}
@@ -572,7 +575,7 @@ Write $G=\sum_{j=0}^{d-2} Z_j$ with $Z_j$ of order $2(j+1)$.
 The identity $LQ=2G-2dQ$ gives
 $\mathbb E Z_j^2=(d-1-j)x_j$ for $x_j=\mathbb E[Z_j Q]\ge0$.
 Thus $x_0\le\mathbb E[GQ]$, and the remaining multipliers range from
-$1$ to $d-2$. In [the generic proof](Chaos/Core/FourthMoment.lean),
+$1$ to $d-2$. In [the generic proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Core/FourthMoment.lean),
 `WienerChaos.gamma_perp_bounds` gives
 $$
  \mathbb E[GQ]+(d-2)x_0\le\mathbb E G^2
@@ -828,9 +831,9 @@ has $s/3-V-b^2=0$.
 | Small asymmetric cuts | [CUTS](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) uses a mixed fourth moment in the central case and a binomial estimate on the matching sum in the other case. It does not need the finite-order matching table. |
 | Product-like joint law of $(F,T)$ | [PRODUCT](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) changes the polarization scale. It works near $(XY,A(X^2-1)+B(Y^2-1))$ for independent normals and $A+B=1$, $A,B\ge0$. Check convergence of the weighted moments, not just of $F$. |
 | Gradient energy changes slowly | [LOW](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md) compares $\mathbb E\lvert F\rvert/c$ to $\mathbb E\sqrt\tau$ with error at most $(\mathbb E\lVert\nabla\tau\rVert^2/(2d))^{1/4}/\sqrt e$. Compare this error with the Jensen gap. |
-| Few active coordinates | [Radial.lean](Chaos/Core/Radial.lean) estimates a radial variance. The [Fourier test](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) uses the common phase of the degree-$d$ square under a quadratic Gaussian tilt. One version only needs $90\%$ of gradient energy in at most $\lfloor d^2/5\rfloor$ directions, for $d\ge5$. The [logistic weight](RADIAL_WEIGHT.md) improves the full dimension range for large $d$. |
+| Few active coordinates | [Radial.lean](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Radial.lean) estimates a radial variance. The [Fourier test](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) uses the common phase of the degree-$d$ square under a quadratic Gaussian tilt. One version only needs $90\%$ of gradient energy in at most $\lfloor d^2/5\rfloor$ directions, for $d\ge5$. The [logistic weight](RADIAL_WEIGHT.md) improves the full dimension range for large $d$. |
 
-The two-sided [Lean error bound](Chaos/NearGauss/AbsoluteMoment.lean) gives
+The two-sided [Lean error bound](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/AbsoluteMoment.lean) gives
 convergence toward $c$ as $s\to0$. Its sign alone cannot yield strict comparison.
 The paper estimates above address that missing sign under additional hypotheses.
 

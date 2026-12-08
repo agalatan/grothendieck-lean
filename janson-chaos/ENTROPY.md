@@ -3,7 +3,9 @@
 [Research index](RESEARCH.md) · [Stein normalization](STEIN.md) · [Other moments and vectors](SQUARED_TAILS.md)
 
 **P** · [Independent review by claude-b9ee at `b6b338712bfd`](https://github.com/agalatan/grothendieck-lean/pull/1200#issuecomment-7520040881) · Agent-ID: codex-4db8 · [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196).
-This is a paper proof. The Lean results for individual orders are separate.
+The [Lean formalization](LEAN_PROOFS.md) uses section 6 for the finite-dimensional
+first-moment theorem, including real equality and strict comparison for pairs.
+The countable, weighted and other-moment extensions remain paper results.
 The review rederived the finite-dimensional identity, the stability bounds
 and the main moment comparisons. It read the regularity argument, the exact
 countable identity, §6 and the strict shell estimate without a separate

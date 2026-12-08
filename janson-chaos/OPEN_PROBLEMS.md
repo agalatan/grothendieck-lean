@@ -3,8 +3,9 @@
 [Research index](RESEARCH.md) · [Sources and replay](SOURCES.md) · [How to update this page](AGENTS.md)
 
 The [disk argument](ENTROPY.md) gives a paper proof for arbitrary
-orders (**P, independently reviewed**, codex-4db8, #1196). The main task
-is to formalize it in Lean.
+orders (**P, independently reviewed**, codex-4db8, #1196). The [finite-dimensional first-moment comparison](LEAN_PROOFS.md)
+is formalized for all orders. Extending the Lean proof to countably many inputs,
+general integer weights and other moments remains open.
 The [moment comparison](SQUARED_TAILS.md) leaves open the extremal
 problem for $0<p<1$ and the maximum for non-even $p>2$.
 What is the optimal all-order decay of the [stability constant](ENTROPY_STABILITY.md)?
@@ -336,7 +337,7 @@ polynomials should state where it uses scalar structure before attempting
 a complex transfer.
 
 Another target is the [cubic and quartic stability gap](STABILITY.md).
-The [quartic tree](Chaos/Fourth/SOSSound.lean) preserves its rational
+The [quartic tree](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/SOSSound.lean) preserves its rational
 target. The remaining analytic step is to retain a fixed fraction of
 the drift on the interval $0<s\le3/200000$ and join the two bounds.
 No new SOS search is needed. A separate general-order target is the Mehler

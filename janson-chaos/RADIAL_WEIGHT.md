@@ -9,26 +9,26 @@
 Let $F=(F_i)$ be any finite family of real order-$d$ chaos polynomials on the
 same $n$ Gaussian coordinates, $S=\sum_i F_i^2$ and $v=\mathbb ES>0$.
 There is no independence or harmonicity assumption. The
-[family theorem](Chaos/Core/CubicRadial.lean#L228-L249) gives
+[family theorem](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/CubicRadial.lean#L228-L249) gives
 $$
  \mathbb E\sqrt S \le \frac{79784}{100000}\sqrt v
  <\sqrt{2/\pi}\sqrt v
 $$
-whenever **one** column applies. This includes [real scalars](Chaos/Core/CubicRadial.lean#L252-L265)
-and [complex pairs](Chaos/AnyOrder.lean#L145-L156).
+whenever **one** column applies. This includes [real scalars](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/CubicRadial.lean#L252-L265)
+and [complex pairs](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean#L145-L156).
 
 | Minimum order $D$ | 5 | 7 | 10 | 12 | 15 | 21 | 45 |
 |---|---|---|---|---|---|---|---|
 | Maximum dimension $Nd$ | $d$ | $2d$ | $3d$ | $4d$ | $5d$ | $6d$ | $7d$ |
 
 Write $R=\sum_j X_j^2$, $\nu=n+2d$ and $B=R-\nu$. The key identity is
-[the third central moment](Chaos/Core/Radial.lean#L163-L208)
+[the third central moment](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Radial.lean#L163-L208)
 $$
  \mathbb E[BS]=0,\qquad \mathbb E[B^3 S]=8\nu v.
 $$
 For one component $f$, Gaussian integration by parts gives
 $\mathbb E[B^3 f^2]=4\mathbb E[B^2 f^2]+2\mathbb E[B^2 f\Delta f]$.
-The [variance](Chaos/Core/Radial.lean#L107-L117) contributes
+The [variance](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Radial.lean#L107-L117) contributes
 $8\nu\mathbb E f^2+8\mathbb E(\Delta f)^2$. The mixed term contributes
 $-8\mathbb E(\Delta f)^2$. Sum over components.
 
@@ -38,14 +38,14 @@ $$
  Q=\frac{1+bHG^2}{A}=1+\frac bA(z^3-3z/4),\qquad
  P=A\left((1+sHG)^2+\frac{s^2H}{b}\right).
 $$
-The [square identity](Chaos/Core/CubicRadial.lean#L144-L154)
+The [square identity](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/CubicRadial.lean#L144-L154)
 $PQ-1=(H/b)(bG+s(1+bHG^2))^2$ gives $2r\sqrt S\le r^2P+QS$ for
 $r=5\sqrt v/4$. The moment identity yields
 $\mathbb E[QS]=(1+8(b/A)\nu u^3)v$. To evaluate $P$, the first four
 moments of $R-n$ are $0,2n,8n,12n^2+48n$. In the resulting upper bound
 replace any negative cubic coefficient by zero, $n\,u$ by $N/(K+2)$ and
 $u$ by $1/((K+2)D)$. The quadratic and quartic coefficients are nonnegative.
-The [scalar check](Chaos/Core/CubicRadial.lean#L157-L169) uses exact
+The [scalar check](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/CubicRadial.lean#L157-L169) uses exact
 rational arithmetic in Lean with $(K,b,s)=(5,48,26/15)$ for the first five
 columns, $(6,84,7/4)$ for the sixth and $(7,162,30/17)$ for the last.
 These are sufficient ranges. The Fourier arguments below reach larger

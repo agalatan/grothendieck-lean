@@ -1,70 +1,55 @@
-# janson-chaos
+# Janson’s first-moment inequality
 
-This package studies the sharp `L¹`–`L²` comparison in Janson’s problem at `p = 1`.
+For a real polynomial $F$ in $n$ independent standard Gaussian variables, assume
+$(\Delta-x\cdot\nabla)F=-dF$ for a positive integer $d$. Then
+$$
+\mathbb E |F| \le \sqrt{2/\pi}\,(\mathbb E F^2)^{1/2}.
+$$
+[`Chaos.Core.janson`](Chaos/Core/EntropyEquality.lean) proves this for every
+$n$ and $d$. **Equality holds exactly when $d=1$ or $F=0$.** There is no
+normalization or extra degree assumption.
 
-* In every dimension, the Lean proofs give `E|F| < √(2/π) ‖F‖₂` for nonzero real chaos
-  of order 2, 3 or 4. The complex bound `E|Q| < (√π/2) ‖Q‖₂` holds for nonzero pairs
-  of real quadratic chaoses and for nonzero complex chaos of bidegree
-  [`(1,1)`](Chaos/NearGauss/Wick11.lean), `(2,1)`, `(3,1)` or `(2,2)`
-  ([#1028](https://github.com/agalatan/grothendieck-lean/issues/1028)).
-  At order 2 the [signed Stein identity](STEIN.md#the-signed-identity-in-lean) also gives
-  an explicit lower bound on the real deficit in terms of the fourth cumulant.
-* For arbitrary positive orders, [Chaos.AnyOrder](Chaos/AnyOrder.lean) gives sufficient
-  dimension and harmonicity conditions, a lower bound for the fourth cumulant and an
-  absolute-moment estimate. For example, the strict real comparison holds for
-  `1 ≤ n < d` and for `1 ≤ n ≤ 2d` when `d ≥ 112`
-  ([#1057](https://github.com/agalatan/grothendieck-lean/issues/1057)).
+For two such polynomials $F,G$ of the same order, set $Q=F+iG$. The
+[pair theorem](Chaos/Core/EntropyPair.lean) gives
+$\mathbb E|Q|\le(\sqrt\pi/2)(\mathbb E|Q|^2)^{1/2}$.
+It is strict for $d\ge2$ when the second moment is positive.
+No independence between the components is required.
 
-The unrestricted real comparison for all orders `d ≥ 5` remains open.
-[Research notes](RESEARCH.md) distinguish the Lean theorems from paper arguments,
-computational certificates and [open questions](OPEN_PROBLEMS.md).
+## Using the proof
 
-A self-contained Lake package with its own `lakefile.toml`, `lean-toolchain` and `lake-manifest.json`,
-independent of the root `Grothe` package. CI: `.github/workflows/janson-chaos.yml`.
+Import `JansonChaos` and open `Chaos.Core`. The polynomial predicate
+[`WienerChaos d F`](Chaos/Core/Gaussian.lean) records a degree bound as well as
+the eigenvalue equation. Given `hF : WienerChaos d F`, the methods
+`hF.l1_le`, `hF.l1_lt` and `hF.l1_eq_iff` give the real results.
+Use `hF.pair_l1_le hG` and `hF.pair_l1_lt hG` for pairs. The
+[cubic and quartic cases](LEAN_PROOFS.md) specialize the same theorems.
+
+This Lake package is independent of the root `Grothe` proof. Its
+[workflow](../.github/workflows/janson-chaos.yml) builds every module and
+checks the [axiom report](Axioms.lean). To reproduce the package check on a build host, run
 
 ```sh
 cd janson-chaos
-lake exe cache get                      # Mathlib's compiled files
-lake build --wfail                      # the library JansonChaos (every module under Chaos/)
+lake exe cache get
+lake build --wfail
 lake env lean Axioms.lean | python3 check_axioms.py
-python3 tools/gen_third_chaos.py --check
-python3 tools/gen_fourth_chaos.py --check
-for t in scripts/test_*.py; do python3 "$t"; done
 ```
 
-| Path | Content |
-|---|---|
-| `Chaos/GaussianHilbertCompat/` | finite-dimensional `gaussian-hilbert` Wiener-chaos & OU eigenfunction core (`v4.36.0`) |
-| [`Chaos/AnyOrder.lean`](Chaos/AnyOrder.lean) | arbitrary-order radial, harmonic and moment bounds |
-| `Chaos/Core/` | degree-generic Gaussian expectation, Stein/Mehler calculus, complex-to-real transfer |
-| `Chaos/SOS/` | shared integer polynomial, Bernstein/Sylvester/Bareiss, `CInt` kernel & BSP tree engine |
-| `Chaos/NearGauss/` | shared 1D Mehler–Stein resolvent kernel (`Kernel1D.lean`) |
-| `Chaos/Third/` | degree 3; statements in `Statement.lean`, theorems in `MainResult.lean` |
-| `Chaos/Fourth/` | degree 4 (Zero-Gram Schur–Sylvester–Bernstein SOS shards); statements in `Statement.lean`, theorems in `MainResult.lean` |
-| `data/third-chaos/`, `data/fourth-chaos/` | SHA-256-verified JSON certificate data for the generated modules |
-| `tools/` | deterministic generators (`chaos_cert_common.py`, `gen_third_chaos.py`, `gen_fourth_chaos.py`) |
-| `scripts/` | unit tests for the generators (`--check`, roundtrip, drift, and SHA-256 tamper checks) |
+The [paper proof](ENTROPY.md) also treats countably many inputs and positive
+integer weights. The [extensions to other moments](SQUARED_TAILS.md) and
+[quantitative stability](ENTROPY_STABILITY.md) are separate paper results.
+The [previous package](https://github.com/agalatan/grothendieck-lean/tree/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos)
+preserves the specialized Wick APIs, certificates, and their replay tools.
 
 ### Research & documentation map
 
 | Entry point | Scope |
 |---|---|
 | [`RESEARCH.md`](RESEARCH.md) | Master thematic index of all `[Lean]`, `[P]`, and `[P+C]` results across all orders $d$ |
-| [`LEAN_PROOFS.md`](LEAN_PROOFS.md) · [`STABILITY.md`](STABILITY.md) | Walkthrough of the $d = 3, 4$ Lean formalizations and cumulant-gap transfer to common weighted supports |
+| [`LEAN_PROOFS.md`](LEAN_PROOFS.md) · [`STABILITY.md`](STABILITY.md) | All-order proof, historical cubic and quartic arguments and cumulant-gap transfer to common weighted supports |
 | [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) · [`WARING.md`](WARING.md) · [`BLOCKS.md`](BLOCKS.md) | Orthogonal Waring estimates (higher orders under review), disjoint Hermite products (`P`), and shared-coefficient blocks (`P`) |
 | [`SYMMETRIC.md`](SYMMETRIC.md) · [`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md) · [`DIRECTIONS.md`](DIRECTIONS.md) | Weighted elementary symmetric chaos, 1-transversal hypergraphs, Rademacher–ChiSquare tilts, exact planar $n=2$ proof, derivative-free semigroup kernel $K_\lambda$, and affine zero hyperplanes |
 | [`SMALL_RADIAL.md`](SMALL_RADIAL.md) · [`DAMPED.md`](DAMPED.md) · [`SHIFT.md`](SHIFT.md) · [`MIXTURE.md`](MIXTURE.md) · [`KYFAN.md`](KYFAN.md) | Quadratic dimension ranges ($n \le \frac{6}{5}d^2$ from $d=5$, $n \le \frac{3}{2}d^2$ from $d=13$, closing all fixed $1 \le n \le 30$) and subspace gradient concentration |
 | [`STEIN.md`](STEIN.md) · [`SPECTRAL.md`](SPECTRAL.md) · [`GRAM.md`](GRAM.md) · [`TENSORS.md`](TENSORS.md) · [`SLICES.md`](SLICES.md) | Near-Gaussian collars, joint summed-mode & spectral bounds, asymmetric tensor flattenings, and multilinear slices |
 | [`PROJECTIONS.md`](PROJECTIONS.md) · [`NODAL.md`](NODAL.md) · [`NODAL_SIGN.md`](NODAL_SIGN.md) · [`LIMITS.md`](LIMITS.md) · [`MELLIN.md`](MELLIN.md) · [`TILT.md`](TILT.md) | Projection duality, nodal perimeter / Kac–Rice Crofton, graded-closure maximizer attainment, and strict nodal sign $S > 0$ |
-| [`BARRIERS.md`](BARRIERS.md) · [`OPEN_PROBLEMS.md`](OPEN_PROBLEMS.md) · [`SOURCES.md`](SOURCES.md) | Unified catalogue of 14 disproved shortcuts (`False`), remaining open problems for $d \ge 5$, and replay commands |
-
-The modules and their namespaces are `Chaos.*` (they moved here from the root package's
-`Grothe/Chaos/`, #1028). The root package still keeps its own copy `Grothe/Chaos/Third` (namespace
-`Grothe.Chaos.Third`), because the main lower-bound proof uses it
-(`Grothe/LowerAnalytic/ThirdChaosBridge.lean`); the root copy goes when the root depends on this
-package (next full-build batch, #1027).
-
-`Chaos/GaussianHilbertCompat/` embeds the finite-dimensional Wiener-chaos & Hermite-eigenfunction
-core from `gaussian-hilbert` (upstream pins an older Lean/Mathlib version), ported cleanly to
-Lean/Mathlib `v4.36.0` as the shared degree-generic foundation for `d = 3`, `d = 4`, and the
-arbitrary-order results.
+| [`BARRIERS.md`](BARRIERS.md) · [`OPEN_PROBLEMS.md`](OPEN_PROBLEMS.md) · [`SOURCES.md`](SOURCES.md) | Unified catalogue of 14 disproved shortcuts (`False`), remaining questions, and replay commands |

@@ -7,7 +7,7 @@
 All orders here are fixed. Constants in asymptotic errors may depend on the
 order and are independent of dimension. [Replay](#replay) checks finite
 identities. The analytic expansion and limits are on paper. Lean proves the
-[finite radial bound with skewness](Chaos/Core/HarmonicFourth.lean)
+[finite radial bound with skewness](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/HarmonicFourth.lean)
 in every positive order under [#1122](https://github.com/agalatan/grothendieck-lean/issues/1122).
 
 Write $c=\sqrt{2/\pi}$ and let $F$ range over real Gaussian chaoses of

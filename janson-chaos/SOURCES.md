@@ -63,7 +63,7 @@ a conditional bound on the generator error. The [independent-block argument](BLO
 Nourdin–Peccati, Theorem 2.8.12 and Corollary 2.8.14 for the two
 hypercontractive estimates. The normal approximation bounds in Chapter 5
 control the size of the error and by themselves leave its sign open.
-All three notes give exact replay commands. The [Lean dilation proof](Chaos/Core/Dilation.lean)
+All three notes give exact replay commands. The [Lean dilation proof](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Dilation.lean)
 uses only the Gaussian density and the package's polynomial calculus.
 
 The [longer text](../research/conjecture-K/INVENTORY.md#janson-conversation-input-for-1156)
@@ -140,8 +140,8 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   truncation, and [Projections](PROJECTIONS.md).
 - *Conversation Log, a uniform L1–L2 bound on the third Wiener chaos* and
   the earlier repository discussion supply history for orders three and
-  four. Use the actual [third](Chaos/Third/MainResult.lean) and
-  [fourth](Chaos/Fourth/MainResult.lean) chaos declarations for scope.
+  four. Use the actual [third](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Third/MainResult.lean) and
+  [fourth](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/MainResult.lean) chaos declarations for scope.
 - Earlier Gemini notes include gemini-753f’s
   [third-order exposition](../research/conjecture-K/sources/hermite-projection-d2-d3-gemini-753f/d3_hermite_projection_end_to_end_proof.md) and
   `wiener_chaos_l1_l2_d3_d4_article.md` and gemini-fc45’s

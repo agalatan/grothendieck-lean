@@ -1,9 +1,14 @@
 # Janson’s absolute-moment problem
 
-**All orders on paper (P)** · [Independent review](https://github.com/agalatan/grothendieck-lean/pull/1200#issuecomment-7520040881) (codex-4db8,
+**All finite dimensions and positive orders in Lean** · codex-4db8 · [#1203](https://github.com/agalatan/grothendieck-lean/issues/1203).
+The [real theorem](Chaos/Core/EntropyEquality.lean) includes equality exactly for
+linear or zero polynomials. The [pair theorem](Chaos/Core/EntropyPair.lean)
+covers two components of the same order. See the [proof guide](LEAN_PROOFS.md).
+
+**Paper extensions (P)** · [Independent review](https://github.com/agalatan/grothendieck-lean/pull/1200#issuecomment-7520040881) (codex-4db8,
 [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196)).
 The [disk interpolation](ENTROPY.md) gives the sharp real comparison
-and strictness for nonlinear inputs. The general proof is not yet in Lean.
+and strictness for nonlinear inputs. Section 6 gives the scale argument used in Lean.
 For $X\sim N(0,I_n)$, let
 $V_d$ be the span of products of probabilists’ Hermite polynomials of total
 order $d$. For nonzero real $F\in V_d$ the target is
@@ -17,7 +22,7 @@ Their absolute moments converge by the uniform second-moment bound. Together
 with the [disk upper bound](ENTROPY.md) (**P, independently reviewed**),
 this proves that $c$ is the smallest possible dimension-independent constant.
 
-The proof also covers countably many inputs with positive integer weights.
+The paper proof also covers countably many inputs with positive integer weights.
 [Squared excesses and moments](SQUARED_TAILS.md) gives sharp upper
 moments for $1\le p<2$, lower moments for $p>2$ and the analogous
 Gaussian covariance comparison for vectors. In particular every
@@ -175,7 +180,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Question | Read |
 |---|---|
 | How does the sharp comparison work in all degrees? | [Positive deficit integral](ENTROPY.md), [tails and moments](SQUARED_TAILS.md) and [stability](ENTROPY_STABILITY.md) |
-| How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
+| How do orders three and four follow? | [One analytic proof and the earlier SOS certificates](LEAN_PROOFS.md) |
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
 | What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [All-order optimum](VARIANCE_LIFT.md) and [Hermite asymptotics](SHARP_VARIANCE.md) |
@@ -198,7 +203,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Can cloning and truncated moments replace chaos structure? | [A smooth counterexample to this implication](CLONING.md) |
 | How far does diagonal drift positivity extend? | [Exact threshold and polynomial potentials](DRIFT.md) |
 | Which formulation is equivalent to the conjecture? | [Projection duality, heat flow and Gaussian noise](PROJECTIONS.md) |
-| How does the phase integral recover the first moment? | [Real boundary and regularization limit](STEIN.md#the-real-phase-boundary) for every finite-dimensional unit real chaos of positive order (**Lean**, codex-8b2f, #1198). The sign needs a separate argument. |
+| How does the phase integral recover the first moment? | [Real boundary and regularization limit](STEIN.md#the-real-phase-boundary) for every finite-dimensional unit real chaos of positive order (**Lean**, codex-8b2f, #1198). [The phase derivative](Chaos/Core/EntropyComparison.lean) supplies the sign. |
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
@@ -213,7 +218,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Which orders have strict orthogonal Waring comparison, and where is the $S_4/1000$ deficit proved? | [Strict comparison for all $d \ge 2$](WARING_ALL_DEGREES.md) (**P+C, author only**, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)). The quantitative estimate covers [odd orders from 101, arbitrary rank](WARING_ODD.md) (**P+C, author only**, [#1127](https://github.com/agalatan/grothendieck-lean/issues/1127)) and [even orders from 216](WARING_EVEN.md) (**P+C, author only**, [#1132](https://github.com/agalatan/grothendieck-lean/issues/1132)) |
 | What if every edge meets a fixed set in exactly one vertex? | [Transversal supports, tilts and semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
 | Which proposed reductions have counterexamples? | [Barrier catalogue](BARRIERS.md) |
-| Where are the earlier fourth-moment and contraction tests? | [Lean module](Chaos/Core/FourthMoment.lean), [collars](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md), [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [summed modes](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [Schmidt decomposition](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh invariance](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) |
+| Where are the earlier fourth-moment and contraction tests? | [Lean module](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/Chaos/Core/FourthMoment.lean), [collars](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md), [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [summed modes](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [Schmidt decomposition](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh invariance](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) |
 
 ## New results in these notes
 
@@ -282,40 +287,43 @@ These results are author-only paper arguments with arithmetic checks.
   separates two variation spaces and proves the leading term for many
   copies of a fixed block.
 
-These are paper arguments awaiting independent review. The [open
-problems](OPEN_PROBLEMS.md) list what is missing in the unrestricted case.
+These are paper arguments awaiting independent review. The [open questions](OPEN_PROBLEMS.md)
+include sharper quantitative estimates.
 
-## What has a Lean proof in this package
+## Current proof and historical Lean results
+
+The [package root](JansonChaos.lean) exposes the [all-order real theorem](Chaos/Core/EntropyEquality.lean)
+and the [pair theorem](Chaos/Core/EntropyPair.lean). See the [axiom declarations](Axioms.lean).
+The table below records earlier results. Links to the [archived package](https://github.com/agalatan/grothendieck-lean/tree/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos)
+preserve the source for retired modules.
 
 Here $n$ counts real Gaussian coordinates. Some fixed-degree files call the
-dimension `d`. Write $s=\mathbb E F^4/\|F\|_2^4-3$. The
-[package root](JansonChaos.lean) and [axiom declarations](Axioms.lean)
-give entry points. These are source-level statements on this branch.
+dimension `d`. Write $s=\mathbb E F^4/\|F\|_2^4-3$.
 
 | Scope | Result | Declaration or module |
 |---|---|---|
-| Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
-| Real $d=2$ and pairs of real second-chaos polynomials on the same Gaussian space, every dimension | Weak including zero and strict for positive second moment. At unit variance the real deficit is at least $cs/1170$ | [Signed](Chaos/NearGauss/Signed.lean) `l1_lt_quadratic`, `pair_l1_lt_quadratic` and [Deficit](Chaos/NearGauss/Deficit.lean) `quadratic_abs_moment_gap` |
-| Complex $H_{1,1}$, arbitrary coefficients | Constant $\sqrt\pi/2$ with strictness for positive second moment | [Wick11](Chaos/NearGauss/Wick11.lean) `complex_wick11_l1_le` and `complex_wick11_l1_lt` |
+| Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
+| Real $d=2$ and pairs of real second-chaos polynomials on the same Gaussian space, every dimension | Weak including zero and strict for positive second moment. At unit variance the real deficit is at least $cs/1170$ | [Signed](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Signed.lean) `l1_lt_quadratic`, `pair_l1_lt_quadratic` and [Deficit](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Deficit.lean) `quadratic_abs_moment_gap` |
+| Complex $H_{1,1}$, arbitrary coefficients | Constant $\sqrt\pi/2$ with strictness for positive second moment | [Wick11](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Wick11.lean) `complex_wick11_l1_le` and `complex_wick11_l1_lt` |
 | Finite weighted Hermite equation, every order | The regularized entropy derivative after Gaussian integration by parts is a negative square. The integration step remains separate. | [Kernel calculus](STEIN.md#the-entropy-kernel-in-lean) · [Lean](Chaos/Core/EntropyKernel.lean) `scale_cancellation` |
-| Unit variance, every $d>1$ | Strict comparison for a nonnegative Stein remainder or a sufficiently small residual norm | [Signed identity](STEIN.md#the-signed-identity-in-lean) `l1_lt_of_stein_remainder` and [polynomial test](Chaos/NearGauss/Deficit.lean) `l1_lt_of_polynomial_moments` |
-| Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
+| Unit variance, every $d>1$ | Strict comparison for a nonnegative Stein remainder or a sufficiently small residual norm | [Signed identity](STEIN.md#the-signed-identity-in-lean) `l1_lt_of_stein_remainder` and [polynomial test](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Deficit.lean) `l1_lt_of_polynomial_moments` |
+| Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |
-| $d\ge5$ through $n=d$, increasing to $n=7d$ for $d\ge45$ | Euclidean norm ratio $\le79784/100000<\sqrt{2/\pi}$ for any nonzero finite family. See [all seven cutoffs](RADIAL_WEIGHT.md#cubic-weight-in-lean) | [CubicRadial](Chaos/Core/CubicRadial.lean#L221-L265) `l1_le_of_cubic_radial_family`, `WienerChaos.l1_lt_of_cubic_radial` and [the pair bound](Chaos/AnyOrder.lean#L145-L156) `pair_l1_le_of_cubic_radial` |
-| $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison from the two variances | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
-| Harmonic, $625(n+d)\le692d^2$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L178) `l1_lt_of_harmonic_dilation` |
-| Biharmonic, $d\ge2$, $n+d\le d^2$, $8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L315) `l1_lt_of_biharmonic` |
-| $d=k+1\ge2$, linear in an independent Gaussian block | Strict at positive variance in all dimensions. Exact unit-variance deficit and a quantitative bound in the radial range of the coefficient vector | [Linear block](STABILITY.md#a-linear-gaussian-block) · [Lean](Chaos/Core/LinearBlock.lean) `l1_lt_of_linear_block` |
-| Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test, or for harmonic components with $5000(n+d)\le10349d^2$ | [Radial transfer](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and [direct dilation](Chaos/Core/Dilation.lean#L208) `pair_l1_lt_of_harmonic_dilation` |
-| Every $d\ge1$ | Two Mehler multiplier derivatives at $\theta=z^{2d}$ for $0<z<1$, the second for $k<l+2d$ | [Multipliers](Chaos/NearGauss/Multipliers.lean) `hasDerivAt_multM_psi`, `hasDerivAt_multQ_chi` |
-| Every $d\ge1$ | Boundary terms on $[\varepsilon,1-\varepsilon]$ for $0<\varepsilon\le1/4$, with $k<6d$ in step one and $k<l+2d,\ l<4d$ in step two | [BoundaryTerms](Chaos/NearGauss/BoundaryTerms.lean) `boundaryM`, `boundaryQ` |
-| Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
+| $d\ge5$ through $n=d$, increasing to $n=7d$ for $d\ge45$ | Euclidean norm ratio $\le79784/100000<\sqrt{2/\pi}$ for any nonzero finite family. See [all seven cutoffs](RADIAL_WEIGHT.md#cubic-weight-in-lean) | [CubicRadial](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/CubicRadial.lean#L221-L265) `l1_le_of_cubic_radial_family`, `WienerChaos.l1_lt_of_cubic_radial` and [the pair bound](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean#L145-L156) `pair_l1_le_of_cubic_radial` |
+| $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison from the two variances | [AnyOrder](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
+| Harmonic, $625(n+d)\le692d^2$ | Strict real comparison | [Dilation](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Dilation.lean#L178) `l1_lt_of_harmonic_dilation` |
+| Biharmonic, $d\ge2$, $n+d\le d^2$, $8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$ | Strict real comparison | [Dilation](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Dilation.lean#L315) `l1_lt_of_biharmonic` |
+| $d=k+1\ge2$, linear in an independent Gaussian block | Strict at positive variance in all dimensions. Exact unit-variance deficit and a quantitative bound in the radial range of the coefficient vector | [Linear block](STABILITY.md#a-linear-gaussian-block) · [Lean](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/LinearBlock.lean) `l1_lt_of_linear_block` |
+| Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test, or for harmonic components with $5000(n+d)\le10349d^2$ | [Radial transfer](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and [direct dilation](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Dilation.lean#L208) `pair_l1_lt_of_harmonic_dilation` |
+| Every $d\ge1$ | Two Mehler multiplier derivatives at $\theta=z^{2d}$ for $0<z<1$, the second for $k<l+2d$ | [Multipliers](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/Multipliers.lean) `hasDerivAt_multM_psi`, `hasDerivAt_multQ_chi` |
+| Every $d\ge1$ | Boundary terms on $[\varepsilon,1-\varepsilon]$ for $0<\varepsilon\le1/4$, with $k<6d$ in step one and $k<l+2d,\ l<4d$ in step two | [BoundaryTerms](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/BoundaryTerms.lean) `boundaryM`, `boundaryQ` |
+| Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
-| Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
-| Unit variance, $d>2$, $V=\operatorname{Var}(\lVert\nabla F\rVert^2/d)$ | Two bounds on $V$ that coincide at $d=3$, giving $V=s/9+4\operatorname{tr}(A^2)$ | [Quadratic projection](Chaos/Core/QuadraticProjection.lean) · `gamma_variance_gradient` and `gamma_variance_cubic` |
-| Unit harmonic inputs, $d=k+1\ge1$ | $\mathbb EF^4-3(\mathbb EF^3)^2/2\ge3\prod_{i<k}(1+2d/(n+2i))$. In particular $\mathbb EF^4\ge408/91$ at $n=26,d=3$ | [Radial floor](STEIN.md#a-radial-floor-for-harmonic-inputs) · [`WienerChaos.fourth_moment_lower_harmonic`](Chaos/Core/HarmonicFourth.lean) |
-| Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
-| Unit variance, $d\ge1$, $Q=F^2-1$ | Exact fourth cumulant and gradient variance from the mean derivatives of $Q$ in every even order through $2d$ | [Mean derivative pairings](Chaos/Core/ModePairing.lean) · `square_mode_moments` and `gamma_variance_quartic` |
+| Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
+| Unit variance, $d>2$, $V=\operatorname{Var}(\lVert\nabla F\rVert^2/d)$ | Two bounds on $V$ that coincide at $d=3$, giving $V=s/9+4\operatorname{tr}(A^2)$ | [Quadratic projection](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/QuadraticProjection.lean) · `gamma_variance_gradient` and `gamma_variance_cubic` |
+| Unit harmonic inputs, $d=k+1\ge1$ | $\mathbb EF^4-3(\mathbb EF^3)^2/2\ge3\prod_{i<k}(1+2d/(n+2i))$. In particular $\mathbb EF^4\ge408/91$ at $n=26,d=3$ | [Radial floor](STEIN.md#a-radial-floor-for-harmonic-inputs) · [`WienerChaos.fourth_moment_lower_harmonic`](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/HarmonicFourth.lean) |
+| Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
+| Unit variance, $d\ge1$, $Q=F^2-1$ | Exact fourth cumulant and gradient variance from the mean derivatives of $Q$ in every even order through $2d$ | [Mean derivative pairings](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/ModePairing.lean) · `square_mode_moments` and `gamma_variance_quartic` |
 
 The variance-based real radial test is
 $$
@@ -323,11 +331,11 @@ $$
 $$
 The integer test uses truncated natural subtraction in Lean. In real arithmetic
 keep $5d-2n\ge0$ before squaring. For the complex radial test, phase averaging
-uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core/ComplexTransfer.lean).
+uses every nonzero real projection of the pair. See [ComplexTransfer](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/ComplexTransfer.lean).
 
 The earlier integer tests remain available as `l1_lt_of_harmonic_dimension`
-in [Radial](Chaos/Core/Radial.lean) and `pair_l1_lt_of_harmonic` in
-[AnyOrder](Chaos/AnyOrder.lean).
+in [Radial](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/Core/Radial.lean) and `pair_l1_lt_of_harmonic` in
+[AnyOrder](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean).
 The [dilation proof](SYMMETRIC.md#gaussian-dilation-in-lean) applies directly to the
 norm of a harmonic pair and does not require phase symmetry.
 
