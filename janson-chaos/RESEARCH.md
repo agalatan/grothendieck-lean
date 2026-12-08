@@ -71,6 +71,11 @@ Unless noted otherwise, items below are **author-only** derivations (`codex-a6e3
 | Arbitrary ambient $n$: $\ge 90\%$ gradient energy in $\lfloor d^2/5\rfloor$ dirs ($d \ge 5$) or $d^2$ dirs ($d \ge 75$); $> 1 - \frac{2/\pi}{5407/6561}$ in $o(d^2)$ dirs ($d \to \infty$) | Strict sharp comparison; near-maximizers put vanishing gradient mass in $o(d^2)$ directions | **P+C** · [RADIAL.md](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md), [SHIFT.md](SHIFT.md), [MIXTURE.md](MIXTURE.md), [KYFAN.md](KYFAN.md) |
 | $d\ge40$, $n=\lfloor1.8d^2\rfloor$, subspace of rank at most $n$ | Strict for $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$ at unit variance. Separate matrix tests start at degree five | [P+C, trace estimates](TRACE_TILT.md) |
 
+For [linear hypergraphs](LINEAR_MATCHING.md), where any two edges
+intersect in at most one vertex, matching number at most two suffices
+in **every order from two**. The same proof gives a separate bound for
+any squarefree support of at most $3d(d-1)/2$ terms from order five.
+
 **A subspace seeing only orders one and two.** The underlying mixed
 quadratic inequality and conditioning argument are paper proofs.
 [Gemini](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
@@ -84,6 +89,7 @@ read them step by step at revision 587bad61b and found no blocker.
 | **Orthogonal Waring chaos** $\sum_{k=1}^m c_k\psi_d(\langle e_k, X\rangle)$ across **all odd $d \ge 3$**, **even $d \in \{2, 4, 6, 8, 10, \dots, 52\}$**, and **all even $d \ge 216$** (plus explicit mixed Wick perturbation balls for $d \ge 5$; `54..214` Gate 4B has a `0.52%` box gap at $d=54$) | Strict $\mathbb{E}\|F\| < \sqrt{2/\pi}\,\|F\|_2$ (and explicit diffuse/dominant perturbation radii around $W$) | **Lean** ($d=3,4$), **P** ($d=2$), **P+C** ($d \ge 5$) · [WARING_ALL_DEGREES.md](WARING_ALL_DEGREES.md), [WARING.md](WARING.md#explicit-balls-for-mixed-wick-perturbations) |
 | Disjoint Hermite products $Y_{\alpha(i)}$ ($d \ge D$) & conditionally centered private blocks ($n_i \le \kappa d_i$ or harmonic $n_i \le \kappa d_i^2$) with shared coefficients | Strict sharp comparison with qualitative dyadic-variance deficit | **P** · [WARING.md](WARING.md), [BLOCKS.md](BLOCKS.md) |
 | Matching number at most two, $d\ge20$ | Strictness also follows if $\sum_i p_i^3/(1+p_i)\le .030$, allowing exceptional vertices. | [P+C, aggregate test](BALANCED.md#a-test-allowing-exceptional-vertices) |
+| Squarefree, $d\ge2$, no three disjoint edges and pair codegree at most one | Strict in arbitrary dimension with arbitrary coefficients | [P+C, linear hypergraphs](LINEAR_MATCHING.md) |
 | **Subspace seeing only degrees $\{1, 2\}$**, **two-vertex cover**, and **matching number $\nu(\mathcal{H}) \le 2$** (triple codegree cap $L$ or small vertex marginals) | Strict comparison for subspace degrees $\{1,2\}$; gap $\ge 1/(2000d)$ for 2-vertex cover; strict for $\nu \le 2$ under $L \le (57/50)^d$ ($d \ge 100$) or ordinary vertex mass $\le 1/40$ ($d \ge 12$, up to $13/200$ at $d \ge 2500$) | **P** (subspace) & **P+C** ($\nu \le 2$) · [MIXED_QUADRATIC.md](MIXED_QUADRATIC.md), [TWO_MATCHING.md](TWO_MATCHING.md), [BALANCED.md](BALANCED.md) |
 | **Pairwise-intersecting squarefree supports** ($e \cap e' \ne \emptyset$ for all active monomials, arbitrary real coefficients, $d \ge 2$) | Strict sharp comparison in any dimension; unit-variance deficit $> 1/750$ ($\mathbb{E}\|F\| < 0.7965$) for $d \ge 5$ | **P+C** · [OVERLAP.md](OVERLAP.md) |
 | **1-transversal multilinear hypergraphs** ($\exists I \subset [N], \|S \cap I\| = 1\;\forall S \in \mathcal{E}$; includes $d$-partite & non-pairwise-intersecting cones/bundles) | Strict $\mathbb{E}\|P\| = \sqrt{2/\pi}\,\mathbb{E}\Sigma < \sqrt{2/\pi}$ and pointwise $\Phi_{P,1}(\lambda) > 0$ ($\forall \lambda > 0$) | **P** · [TRANSVERSAL_AND_SEMIGROUP.md](TRANSVERSAL_AND_SEMIGROUP.md#1-1-transversal-multilinear-hypergraphs-p) |
