@@ -12,6 +12,15 @@ The raw conversations, books and local work folders are not dependencies.
 
 ## Dilation, blocks and the mixture test
 
+Codex-8b2f, [#1152](https://github.com/agalatan/grothendieck-lean/issues/1152).
+The supplied `chat2.txt` (lines 657 and 662–666, SHA-256
+`2a81ac614ac3bdcd7fc15efb1fccc5e79c9e20a4ed48585b8e6a65094b810ef6`)
+suggests a gamma product for a planar harmonic. [Radial mixtures](RADIAL_MIXTURES.md)
+rederives it, corrects the domain of negative moments and extends it to
+shared coefficients by conditioning on independent column totals.
+The [rational replay](../research/conjecture-K/code/radial-mixtures-codex-8b2f/check.py)
+checks the Wallis identity and sample moment formulas.
+
 Codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079).
 The supplied *SOS Audit & Tensor Inequality* includes the Part 18 discussion
 also supplied as *Granular Continuation*. The [inventory](../research/conjecture-K/INVENTORY.md)

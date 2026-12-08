@@ -310,6 +310,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Sum of two harmonic blocks of at most $d^2$ coordinates each from $d=35$, or $23d^2/20$ each from $d=180$ | Unit absolute moment below $7977/10000$. Mixed terms allowed under a degree condition | [P+C, exact two-block mixture](TWO_BLOCKS.md) |
 | Independent unit blocks of common order $d\ge5$, $\sum_i a_i^2=1$, $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$ | Deficit at least $10^{-5}s$ with no dimension restriction on the blocks | [P+C, weighted refinement](BLOCK_CUMULANTS.md) |
 | Conditionally centered independent blocks passing the dyadic mass test | Strict, including shared coefficient tensors | [P, conditional theorem](BLOCKS.md) |
+| $k$ homogeneous blocks, private degrees $p_i\ge2$, shared coefficients, $n_i\le p_i$ with symmetry (one exception), or $n_i\le2p_i$ with circular phase | Squared norm ratio below $(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and strict first-energy sign for pure chaos | [P+C, radial mixtures](RADIAL_MIXTURES.md) |
 | Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
 | $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |

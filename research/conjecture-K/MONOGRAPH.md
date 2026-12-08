@@ -540,6 +540,14 @@ $10^{-5}s$ if $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$. The mixed cumulant
 adds with weights $a_i^6$ while the gradient variance adds with weights $a_i^4$.
 [P + C, author only · codex-4db8 · #1079 · 3.44a · [proof and replay](../../janson-chaos/BLOCK_CUMULANTS.md)].
 
+For $k$ homogeneous blocks of private degrees $p_i\ge2$ sharing random
+coefficients, factor each radius into independent gammas. With conditional
+symmetry (one exception) and $n_i\le p_i$, or a uniform circular phase
+and $n_i\le2p_i$, the symmetrized sum is a Gaussian scale mixture.
+Conditioning on column totals bounds the squared norm ratio strictly by
+$(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and yields a strict heat-flow sign.
+[P + C, author only · codex-8b2f · #1152 · 3.44b · [proof and replay](../../janson-chaos/RADIAL_MIXTURES.md)].
+
 **From fixed orders to higher-order tests.** For a unit real chaos write
 $s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
 give intermediate estimates from which a paper argument extracts an
