@@ -1,20 +1,10 @@
-import Chaos.AnyOrder
-import Chaos.Core.EntropyKernel
-import Chaos.Core.HarmonicFourth
-import Chaos.Core.ModePairing
-import Chaos.Core.PhaseBoundary
-import Chaos.Core.QuadraticProjection
-import Chaos.Third.MainResult
-import Chaos.Fourth.MainResult
+import Chaos.Core.EntropyEquality
+import Chaos.Core.EntropyPair
 
 /-!
-# Absolute moments of Wiener chaos
+# Sharp Gaussian first-moment comparison in every positive order
 
-Root of the `janson-chaos` package. For arbitrary positive orders, `Chaos.AnyOrder`
-gives radial and harmonic comparison criteria, a fourth-cumulant lower bound and
-an estimate of the absolute moment. The sharp comparison in all orders and
-dimensions remains open.
-The full degree-three and degree-four statements are in `Chaos/Third/Statement.lean` and
-`Chaos/Fourth/Statement.lean` (definitions only, `Mathlib` imports only); the theorems are in the two
-`MainResult.lean` files. The library also builds every other module under `Chaos/` (`lakefile.toml`).
+`Chaos.Core.janson` uses only the polynomial Ornstein–Uhlenbeck equation and a positive
+order. It includes the equality cases. The pair theorems use two members of the
+same real chaos and the Euclidean norm of their values.
 -/
