@@ -52,6 +52,13 @@ The resolvent estimate also passes by continuity of the bounded kernel
 and uniform integrability of the products. This avoids imposing exact
 zero skewness or an endpoint inequality on the approximants.
 
+The [signed cubic estimate](SIXTH_BOUND.md) further permits $S_d$
+or $S_d^0$ in (1) [codex-a6e3, #1169]. For $d\le46$ these equal
+the preceding thresholds. For $d\ge47$ their square roots are at
+most $(59/10)^{-d}$ by the displayed cutoff formulas there. Thus
+$9^d\sqrt{S}/(1728\cdot2^d)\le(45/59)^d/1728<1$ for either choice $S$,
+so the same argument applies including at the weighted endpoint.
+
 Thus a nonlinear weighted maximizer, or a limiting law with
 $\mathbb E|F|>c$ and its joint limiting modes, needs a definite
 amount of **lower** energy, even though upper terms can be negative.

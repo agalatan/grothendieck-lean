@@ -95,6 +95,10 @@ The [four-factor estimate](FOUR_FACTORS.md) now retains three central
 binomial factors. This enlarges both the fourth-cumulant and lower-mode
 cutoffs by $9(3d+1)^{3/2}/100$ for every $d\ge5$
 (codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
+From order 47 the [signed cubic estimate](SIXTH_BOUND.md)
+increases both cutoffs further. It lowers the exponential base in
+the fourth-cumulant denominator from $64$ to $34.81$ without any
+additional moment hypothesis (codex-a6e3, [#1169](https://github.com/agalatan/grothendieck-lean/issues/1169)).
 These are paper proofs with arithmetic checks, pending independent review.
 
 [Signed contraction squares](SLOT_GRAM.md) give
@@ -316,6 +320,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $d\ge40$, $n=\lfloor1.8d^2\rfloor$, subspace of rank at most $n$ | Strict for $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$ at unit variance. Separate matrix tests start at degree five | [P+C, trace estimates](TRACE_TILT.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7+(104/81)(s/3-V-b^2)$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, gain from every mode](STEIN.md#a-gain-from-every-stein-mode) |
+| $d\ge5$, $s\le S_d$, or $b=0$ and $s\le S_d^0$ | Absolute deficit at least $10^{-5}s$ for unit real chaos and countable weighted limits. The mixed cumulant satisfies $\lvert C\rvert\le5(59/10)^d s^{3/2}$. The cutoff gains over $R_d,R_d^0$ exceed $1000$ at order 60 | [P+C, signed cubic estimate](SIXTH_BOUND.md) |
+| $d\ge5$, $\kappa_6\le s/80$ and $s\le d^3/(10000(49/4)^d)$ | Absolute deficit at least $10^{-5}s$ for unit real chaos and countable weighted limits. Only an upper bound on the ordinary sixth cumulant is needed | [P+C, cubic spectrum](CUBIC_SPECTRUM.md) |
 | $d\ge5$, $s\le R_d$, or $\mathbb EF^3=0$ and $s\le R_d^0$ | Absolute deficit at least $10^{-5}s$ for unit real chaos, including countable weighted limits. At order five the new cutoff is $216.09$ times the [original](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) $\rho_5$. The same cutoffs apply to the [lower-mode criterion](LOWER_MODES.md) after division by $1728^2 4^d$ | [P+C, degree-weighted sums and cutoff formulas](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree) |
 | Unit real chaos of order five, $s\le1/93000$ or $(2/5)a_1+a_2/10\le8/(465\cdot93000)$ | Absolute deficit at least $10^{-5}s$. Also covers positive-integer weighted chaos of weight five | [P+C, signed contractions](SLOT_GRAM.md) |
 | $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
@@ -332,6 +338,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $k$ homogeneous blocks, private degrees $p_i\ge2$, shared coefficients, $n_i\le p_i$ with symmetry (one exception), or $n_i\le2p_i$ with circular phase | Squared norm ratio below $(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and strict first-energy sign for pure chaos | [P+C, radial mixtures](RADIAL_MIXTURES.md) |
 | Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
+| $d\ge2$, degree at most one in a block, with at least $803/1000$ of variance in terms linear there and of positive degree in an orthogonal plane | Unit absolute moment below $79783/100000$, allowing a dependent shift | [P+C, shifted linear block](SHIFTED_PLANE.md) |
 | $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |
 | One normalized Wick product, including balanced cuts | Explicit comparison using cross contractions | [P, product estimate](ROUNDS.md) |
 | All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
