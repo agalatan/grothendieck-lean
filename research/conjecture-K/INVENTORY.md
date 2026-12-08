@@ -2298,7 +2298,8 @@ The two copies of B are identical. No proof or checker requires access to them.
 
 ## Orthogonal Waring chaos certificates, 1-transversal hypergraphs, semigroup/Crofton identities, and barrier checkers (gemini-fc45, #1061)
 
-- [Orthogonal Waring proof note](../../janson-chaos/WARING_ALL_DEGREES.md),
+- [Orthogonal Waring overview](../../janson-chaos/WARING_ALL_DEGREES.md),
+  [odd-order uniform argument and rank reduction](../../janson-chaos/WARING_ODD.md) (codex-8b2f, #1127),
   [1-transversal, Rademacher tilt, planar `n = 2`, semigroup/slice/jet, and Crofton–OU perimeter note](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md),
   [14-item counterexample and structural barrier catalogue](../../janson-chaos/BARRIERS.md), and
   [10 verification scripts and a grid regression](code/all-degree-waring-gemini-fc45/README.md) (`STATUS.md` 3.66a–3.66c; **P** and **P + C, author only**). Every script uses explicit `require(...)` checks (zero `assert` statements, identical behavior under `-O` / `PYTHONOPTIMIZE=1`) and carries a PEP 723 `# /// script` header (`mpmath==1.3.0`, `sympy==1.14.0` where interval/symbolic checks are used; pure Python 3 standard library with AST-verified zero floating-point nodes for `verify_exact_rationals.py` and `verify_all_d_neargauss.py`).
@@ -2317,15 +2318,15 @@ The two copies of B are identical. No proof or checker requires access to them.
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `code/all-degree-waring-gemini-fc45/README.md` | 6,956 B | `e27dc8800025daebc7a799a640701bf404b43689bbf4db0b95cb2560360c10a7` |
+| `code/all-degree-waring-gemini-fc45/README.md` | 7,113 B | `646ca70797bc6db74ab7e31de9c44450bcdcc3ecce83c6624ed4c5859cb72852` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py` | 36,344 B | `3962f081bf491b64fe63e0460f6ae3d9d02c934ff2adcdec8d73cc630ba18429` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 54,539 B | `cc5c1ab66c256493a39e928763a4bcaa7646637036c9c5b35fdfa4d3528a6f51` |
 | `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 194,217 B | `fd4bd55363e71b3c4a9c8b76b41ab141d98534d38fc11948bf3051a5ebd44b61` |
-| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 71,793 B | `d03f679bfc585356bd1b03aa0660e27f7a537a4585bb9e2004790a2a343e811f` |
+| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 72,066 B | `7e434adc3f8e94eefc68428665690a8cd486569bb3475202517e489a67094f5b` |
 | `code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py` | 15,418 B | `041e1896a083468a95decccd5600e8036c4e8c43080a5eabe6f55566d11978e6` |
 | `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 13,012 B | `235b498a8b8f70987087acc107694efc7b802e642c269b8bc8c3997b5455eac6` |
 | `code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py` | 27,326 B | `f11d45250ba3892e5771d6c2a56759511efaf84377d7bd5f43b6e9c31a8ff966` |
 | `code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py` | 21,209 B | `6e832d40d5495720705b51068b22d379e0b9c8df4cc14b583dd6157436a68238` |
 | `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 79,177 B | `796a403fd4cb0a341d99bde263b5c6790dc7f59cf8c40e1779c3a17391535cc2` |
 | `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,339 B | `31c8fa143994205f4625dfbd6e3106549a88aba902ccac28cf9b99bb157af60a` |
-| `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 3,158 B | `4b40ddf971898a00d305bcaf858b774e652138009df694eef3f0e0732ec7c966` |
+| `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 4,073 B | `acabb84b3cfdc28a591ef39f65b7f1cb3de0e044d7cc3e576c8dc14bc4e5e7c3` |

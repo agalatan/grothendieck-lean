@@ -618,8 +618,11 @@ give a squared first moment below $3/5$ for every $N\ge d$ (codex-8b2f, #1124).
 The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
 combines Fourier estimates with 140-bit interval checks. The corrected
 Gate 4B covered the 81 even orders from 54 to 214 at `b9befb67c74c`.
-The subsequent grid revision requires its own replay. The large-order
-bounds still need a proof uniform in degree and rank.
+The subsequent grid revision requires its own full replay. For odd
+$d\ge101$, [the uniform argument](../../janson-chaos/WARING_ODD.md)
+bounds residual mass in each frequency band using the fourth powers of
+the remaining coefficients (**P+C, author only**, codex-8b2f, #1127).
+The even case still needs a uniform proof.
 In the multilinear model, [1-transversal
 hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
 give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or

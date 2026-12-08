@@ -55,6 +55,21 @@ def main():
             require(check["floor_lo"](20 * iv(x - eps)) == k - 1, "upper credit")
             require(check["ceil_hi"](20 * iv(x + eps)) == k + 1, "lower credit")
 
+    # Synthetic rates drop at the first join. A left-endpoint rule would
+    # incorrectly report 1 instead of 1/8 on the first straddling cell.
+    edges = [iv(F(2)), iv(F(4))]
+    rates = [iv(F(1)), iv(F(1, 8)), iv(F(2))]
+    decay = odd["cell_decay"]
+    for x in (F(2), F(4)):
+        require(decay(iv(x-eps), iv(x+eps), edges, rates) == iv(F(1, 8)), "band straddle")
+    require(decay(iv(F(1)), iv(F(2)-eps), edges, rates) == iv(F(1)), "first band")
+    require(decay(iv(F(4)+eps), iv(F(6)), edges, rates) == iv(F(2)), "last band")
+    terminal = odd["terminal_decay"]
+    # At tau=8 a residual ratio of 1/2 is still in the middle band.
+    require(terminal(iv(F(8)), iv(F(1)), iv(F(1)), edges, rates) == iv(F(1, 2)), "middle tail")
+    require(terminal(iv(F(8)), iv(F(1)), iv(F(1,4)), edges, rates) == iv(F(2)), "residual cap")
+    reject(lambda: terminal(iv(F(3)), iv(F(1)), iv(F(1)), edges, rates))
+
     cells = even["medium_cells"]
     for k in range(1205):
         edge = F(k + 25, 512)
@@ -76,7 +91,7 @@ def main():
             k = prefix(iv(x), iv(start), iv(step), count)
             require(k == i, "prefix selected a different cell")
         reject(lambda: prefix(iv(start + count * step + eps), iv(start), iv(step), count))
-    print("PASS: directed endpoints, secant radii, 1/20 bins, medium grid and odd prefix tables")
+    print("PASS: directed endpoints, secant radii, 1/20 bins, medium grid, odd prefixes and tail bands")
 
 
 if __name__ == "__main__":

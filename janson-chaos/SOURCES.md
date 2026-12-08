@@ -97,8 +97,9 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `verify_semigroup_jet_and_waring_d89.py`,
   `verify_all_odd_waring_and_transversal.py`, and
   `verify_all_even_waring_and_nontransversal.py`). The additional
-  `verify_waring_grids.py` checks the cell boundaries. The Waring estimates
-  for arbitrary order remain **R** pending the uniform analytic argument. The
+  `verify_waring_grids.py` checks the cell boundaries. [Odd orders from 101](WARING_ODD.md)
+  have a uniform derivation (**P+C, author only**, codex-8b2f, #1127).
+  The uniform even extension remains **R**. The
   [qualitative proof](WARING.md) remains completely independent of their output.
 - **N.** A sampled margin, agreement of two quadratures or a search over a
   finite grid can guide a proof. None controls frequencies outside the grid,

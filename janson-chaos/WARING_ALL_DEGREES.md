@@ -5,11 +5,10 @@
 Agent-ID: gemini-fc45 · [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)
 
 **Scope.** The quadratic case has a paper proof and orders 3 and 4 have Lean proofs.
-For higher orders the following is a proposed proof with interval computations.
-The [review of #1086](https://github.com/agalatan/grothendieck-lean/pull/1086)
-identifies missing uniform estimates. A successful run checks the programmed
-inequalities. Extending them to all frequencies, ranks and orders still requires
-the analytic arguments described below.
+The [odd-order derivation](WARING_ODD.md) covers odd $d\ge101$ using
+interval checks (**P+C, author only**, pending independent review).
+For the other higher orders this page records the proposed argument.
+In particular the uniform even estimates still need analytic justification.
 
 ## 1. Target statement
 
@@ -32,7 +31,7 @@ Equivalently, at unit variance $\sum_{k=1}^m c_k^2 = 1$, $\mathbb{E}|F| < \sqrt{
 | $d = 6, 7$ | Even, Odd | 140-bit `mpmath.iv` phase-gain ratio $\Lambda_6 \le 0.168$ ($d=6$) & real Fourier cover ($d=7$) (**reported computation**) | [`verify_all_d_waring_and_semigroup.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py) (Gates 3A, 3B) |
 | $d = 8, 9$ | Even, Odd | 140-bit `mpmath.iv` two-slope phase-gain $\Lambda_8$ ($d=8$) & real Fourier cover ($d=9$) (**reported computation**) | [`verify_semigroup_jet_and_waring_d89.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py) (Gates 4A, 4B) |
 | $d \in \{11, 13, \dots, 99\}$ (45 degrees) | Odd | 140-bit `mpmath.iv` 4th-order Hermite quadrature + IBP / 3-point binomial shift + 2D $(M, S_{4,\mathrm{rem}})$ cover (**reported computation**) | [`verify_all_odd_waring_and_transversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py) (Gate 4) |
-| All odd $d \ge 101 \to \infty$ | Odd | Uniform $d$-monotone Sonin–Pólya / Virial / 3-point shift envelopes + 2D $(M, S_{4,\mathrm{rem}})$ cover (**reported computation**) | [`verify_all_odd_waring_and_transversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py) (Gate 3) |
+| Odd $d\ge101$ | Odd | [Energy, three-point shift and arbitrary-rank product bound](WARING_ODD.md) (**P+C, author only**) | [`verify_all_odd_waring_and_transversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py) (Gate 3) |
 | $d \in \{10, 12, \dots, 52\}$ (22 degrees) | Even | 140-bit `mpmath.iv` multi-slope Abel-summation phase-gain $K_{\min}(t)$ + geometric $M$-cover (**reported computation**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 4, Step 2A) |
 | $d \in \{54, 56, \dots, 214\}$ (81 degrees) | Even | 320-to-140-bit Hermite recurrence + 6-class WB duals + 2D $(M, S_{4,\mathrm{rem}})$ cover (**WIP**, see replay scope below) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 4, Step 2B) |
 | All even $d \ge 216 \to \infty$ | Even | 4-slab $d$-monotone Virial / Duhamel / 3-point shift 6-class WB engine (`[216,360]`, `[362,900]`, `[902,2400]`, `[2400,\infty)`) + 2D $(M, S_{4,\mathrm{rem}})$ cover (**reported computation**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 3) |
@@ -47,14 +46,14 @@ $$
  = \frac{2}{\pi}\int_0^\infty \frac{\operatorname{Re}\Phi(t) - e^{-t^2/2}}{t^2}\,dt.
  \tag{1}
 $$
-Every degree $d \ge 5$ is covered across the entire continuum $M \in (0, 1]$ with zero gaps by joining three amplitude regimes:
+The proposed split uses three amplitude regimes. The exact cutoffs depend on the checker.
 
-### 2.1 Large-influence regime $M \in [M_0, 1]$ ($M_0 \in \{0.68, 0.73, 0.80\}$)
+### 2.1 Large-influence regime $M \in [M_0, 1]$ ($M_0 \in \{0.68, 0.72, 0.73, 0.80\}$)
 Conditioning on $Z_1$ and applying Cauchy–Schwarz over $(Z_2, \dots, Z_m)$ gives
 $$
  \mathbb{E}|F| \le H_d(M^2) := \mathbb{E}\sqrt{M^2 \psi_d(Z_1)^2 + (1 - M^2)}.
 $$
-Because $s \mapsto \sqrt{1 + s(\psi_d(z)^2 - 1)}$ is concave on $[0, 1]$ and $H_d(s) \le \sqrt{\mathbb{E}[1 + s(\psi_d^2 - 1)]} = 1 = H_d(0)$, $H_d(s)$ is **monotonically nonincreasing** on $[0, 1]$ ([WARING.md](WARING.md#how-to-read-the-finite-degree-tests-in-the-conversation)). Thus $H_d(M^2) \le H_d(M_0^2)$ for all $M \in [M_0, 1]$. For every finite degree $5 \le d \le 214$, $H_d(M_0^2) < \sqrt{2/\pi}$ is enclosed directly by 140-bit `mpmath.iv` quadrature plus Gaussian tail domination; for $d \ge 101$ (odd, $M_0 = 0.73$) and $d \ge 216$ (even, $M_0 = 0.68$), it follows uniformly in $d$ from the dual Sonin–Pólya Hermite envelope
+Because $s \mapsto \sqrt{1 + s(\psi_d(z)^2 - 1)}$ is concave on $[0, 1]$ and $H_d(s) \le \sqrt{\mathbb{E}[1 + s(\psi_d^2 - 1)]} = 1 = H_d(0)$, $H_d(s)$ is **monotonically nonincreasing** on $[0, 1]$ ([WARING.md](WARING.md#how-to-read-the-finite-degree-tests-in-the-conversation)). Thus $H_d(M^2) \le H_d(M_0^2)$ for all $M \in [M_0, 1]$. For every finite degree $5 \le d \le 214$, $H_d(M_0^2) < \sqrt{2/\pi}$ is enclosed directly by 140-bit `mpmath.iv` quadrature plus Gaussian tail domination; for $d \ge 101$ (odd, $M_0 = 0.72$) and $d \ge 216$ (even, $M_0 = 0.68$), it follows uniformly in $d$ from the dual Sonin–Pólya Hermite envelope
 $$
  \psi_d(z)^2 e^{-z^2/2} \le \frac{d + 1/2}{d + 1/2 - z^2/4}\sqrt{\frac{2}{\pi d}} \qquad \bigl(|z| < \sqrt{4d + 2}\bigr),
 $$
@@ -69,7 +68,7 @@ Two independent rigorous closures cover $0 < M \le M_{\min}$:
 
 * **Odd degrees ($d = 5, 7, 9, 11..99, \ge 101$):** By symmetry $\psi_d(-Z) = -\psi_d(Z)$, $\phi_d(u) = A_d(u)$ is **purely real**. Using the exact global Huber-cosine minorant $\cos x \ge 1 - \frac{x^2}{2} + \frac{1}{30}h_{\mathrm{cvx}}(x^2)$ ($h_{\mathrm{cvx}}(s) = s^2 \mathbf{1}_{s \le 5/2} + (5s - \frac{25}{4})\mathbf{1}_{s > 5/2}$) near $u = 0$, 140-bit midpoint/4th-order Hermite quadrature with Lipschitz MVT enclosures on intermediate $u \in [u_0, U_0]$, and stationary-phase IBP (for $d \le 23$) or the **three-point binomial shift filter**
   $$
-   \left|\frac{1}{4}e^{i(-b_1+b_2)} + \frac{1}{2} + \frac{1}{4}e^{i(b_1+b_2)}\right| = \frac{1 + |\cos b_1|}{2}
+   \left|\frac{1}{4}e^{i(-b_1+b_2)} + \frac{1}{2} + \frac{1}{4}e^{i(b_1+b_2)}\right| \le \frac{1 + |\cos b_1|}{2}
   $$
   (for $d \ge 25$ and $d \ge 101$) on $[U_0, \infty)$, we certify $\phi_d(u) > e^{-u^2/2}$ and $|\phi_d(u)| \le e^{-\gamma_d u^2}$ on $(0, U_0]$ together with $\sup_{u \ge U_{\mathrm{cut}}}|\phi_d(u)| \le \rho_d < 1$. On each 2D box $[M_{\mathrm{lo}}, M_{\mathrm{hi}}] \times [\sigma_{\mathrm{lo}}, \sigma_{\mathrm{hi}}]$ for $(M, S_{4,\mathrm{rem}})$, the mode-1 + remaining-mode positive integral on $[0, U_0/M_{\mathrm{hi}}]$ strictly exceeds the piecewise-exponential + closed-form infinite tail on $[U_0/M_{\mathrm{hi}}, \infty)$ (`max tail/gain < 1.0000`).
 * **Even degrees ($d = 6, 8, 10..52, 54..214, \ge 216$):** Here $\psi_d(Z)$ is skewed ($\mathbb{E}[\psi_d(Z)^3] > 0$), so $B_d(u) = \mathbb{E}[\sin(u\psi_d(Z)) - u\psi_d(Z)] \ne 0$ and $\phi_d(u) = R_d(u) e^{i\Theta_d(u)}$ is complex. Write $g_d(u) = \ln R_d(u) + \frac{1}{2}u^2$ and $\Lambda_d(u) = \Theta_d(u)^2 / (u^2 g_d(u))$.
@@ -116,7 +115,7 @@ The [earlier replay](https://github.com/agalatan/grothendieck-lean/issues/1089#i
 at `b9befb67c74c` passed all 81 even orders from 54 through 214, with the
 largest printed tail/gain ratio 0.8184 at 54. This predates the grid changes.
 See the [checker guide](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
-for boundary tests and selected replays. The all-order argument still needs
+for boundary tests and selected replays. The uniform even argument still needs
 proofs of monotonicity in $d$, the frequency joins, the infinite tails and
 the reduction to two parameters for arbitrary rank.
 

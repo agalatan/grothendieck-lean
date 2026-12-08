@@ -205,8 +205,9 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
 - [Independent sums](WARING.md) gives a qualitative dyadic threshold and degree
   cutoff (extending to disjoint Hermite products), while
   [the Waring checkers](WARING_ALL_DEGREES.md) test interval inequalities
-  for orthogonal sums. The uniform extension to odd $d\ge101$ and even
-  $d\ge216$ still needs analytic justification. Extending quantitative all-degree cutoffs to
+  for orthogonal sums. The [odd argument](WARING_ODD.md) covers $d\ge101$
+  for odd $d$ pending independent review. The even range $d\ge216$
+  still needs a uniform derivation. Extending quantitative all-degree cutoffs to
   non-orthogonal Waring directions $\langle u_j, u_k\rangle \ne 0$ and disjoint
   multi-factor Hermite products remains open.
 - [Blocks](BLOCKS.md) proves uniform decay of the dyadic mass for arbitrary
