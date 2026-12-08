@@ -39,6 +39,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Counterexamples to proposed intermediate signs, monotonicity or reductions | [Refuted shortcuts & barriers](BARRIERS.md) and [Open problems](OPEN_PROBLEMS.md) |
 | Shared coefficients, radial recurrences or sums of independent blocks | [Blocks](BLOCKS.md) |
 | Dimension thresholds from radial Fourier estimates | [Radial weight](RADIAL_WEIGHT.md) |
+| Gaussian tilts with nonzero traces or capped weights on several blocks | [Trace estimates](TRACE_TILT.md) |
 | Angular slices, small orders and radial intervals | [Damped weight](DAMPED.md) and [Finite cutoffs](SMALL_RADIAL.md) |
 | Approximate eigenfunctions or subspace degree losses | [Gaussian mixture](MIXTURE.md) and [Shifted weight](SHIFT.md) |
 | Pointwise or time-integrated signs for the gradient square | [Terminal integrals](ABSORPTION.md) |

@@ -32,9 +32,12 @@ The general Lean radial test in [`Chaos/Core/Radial.lean`](Chaos/Core/Radial.lea
 ---
 
 **Approximating the supremum (P, author only).** For every real order
-$d\ge2$ and $0<e\le1$, the [finite-rank argument](FINITE_RANK.md)
-gives an explicit $n_*(d,e)$ with $M_d\le M_d(n_*)+e$. The rank bound
-grows as the error shrinks. It gives no fixed dimension for equality.
+$d\ge2$, [spherical compression](COMPRESSION.md) bounds the loss
+from restricting to homogeneous harmonic chaos in $m\ge2$ variables by
+$d(2d-1)/(4m)$. It gives a squarefree variant and a complex bidegree
+bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
+active dimension of a penalized optimizer by a polynomial in the
+inverse error at each fixed order. Equality remains open.
 
 ## 2. Thematic navigation guide
 
@@ -66,6 +69,7 @@ Unless noted otherwise, items below are **author-only** derivations (`codex-a6e3
 | Vector-valued chaos: two-component order-$k$ planar gap; $d \ge 5, 25n + 30d \le 18d^2$; $d \ge 90, n + \frac{4}{3}d \le \frac{3}{4}d^2$; $n = o(d^2)$ | $1 - \mathbb{E}\|U\| \ge \frac{1}{392k}$ ($U \in V_k^2$); squared Euclidean ratio $< 6363/10000$ or $\le 96617/151875 < 2/\pi$; $\to 0$ when $n = o(d^2)$ | **P+C** (**P** for $o(d^2)$) · [TWO_MATCHING.md](TWO_MATCHING.md), [RADIAL.md](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md), [RADIAL_WEIGHT.md](RADIAL_WEIGHT.md), [BLOCKS.md](BLOCKS.md) |
 | Squarefree multilinear $N + d \le \frac{d^2}{2\ln(\pi/2)} \approx 1.10721d^2$; real homogeneous harmonic polynomials $n \le 1.5d^2$ ($d \ge 5$) or $n \le 1.93d^2$ ($d \ge 500$) | Strict sharp comparison (arbitrary real subset/harmonic coefficients) | **P** (tilt) & **P+C** (harmonic) · [TRANSVERSAL_AND_SEMIGROUP.md](TRANSVERSAL_AND_SEMIGROUP.md#2-computer-free-rademacherchisquare-tilt-and-equal-weight-symmetric-chaos-p), [SYMMETRIC.md](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
 | Arbitrary ambient $n$: $\ge 90\%$ gradient energy in $\lfloor d^2/5\rfloor$ dirs ($d \ge 5$) or $d^2$ dirs ($d \ge 75$); $> 1 - \frac{2/\pi}{5407/6561}$ in $o(d^2)$ dirs ($d \to \infty$) | Strict sharp comparison; near-maximizers put vanishing gradient mass in $o(d^2)$ directions | **P+C** · [RADIAL.md](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md), [SHIFT.md](SHIFT.md), [MIXTURE.md](MIXTURE.md), [KYFAN.md](KYFAN.md) |
+| $d\ge40$, $n=\lfloor1.8d^2\rfloor$, subspace of rank at most $n$ | Strict for $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$ at unit variance. Separate matrix tests start at degree five | [P+C, trace estimates](TRACE_TILT.md) |
 
 **A subspace seeing only orders one and two.** The underlying mixed
 quadratic inequality and conditioning argument are paper proofs.

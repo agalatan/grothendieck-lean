@@ -38,10 +38,12 @@ nonlinear candidate must fail it at a positive scale.
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
-The current rank bound diverges as the prescribed error goes to zero.
-The precise loss occurs in (5), where the separation of the shifted
-blocks from one is proportional to the ordinary-degree penalty times
-the noise scale.
+[Spherical compression](COMPRESSION.md) already gives a loss of
+at most $d(2d-1)/(4n)$, but its harmonic tests need not be stationary.
+Can the higher sign energies in (2) compensate more of that loss?
+The inverse in (5) still costs a factor growing with the inverse
+ordinary-degree penalty at each grade. Can the derivative structure
+of the null vectors cut down the number of such factors?
 
 At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
 can the second derivative split and (2) rule out $N>c$, $\lambda>1$?
@@ -192,6 +194,9 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   The [shifted weight](SHIFT.md) and [mixture](MIXTURE.md) need only
   concentration on a subspace. Can several partly overlapping subspaces
   give a joint bound when none individually carries enough energy?
+  For orthogonal blocks the [joint trace estimate](TRACE_TILT.md#several-blocks-without-a-count-of-the-radial-splits)
+  bounds all radial splits together. Can small eigenspaces be grouped
+  without losing too much gradient energy or creating large partial traces?
   For $d,n/d^2\to\infty$ the bound from the damped weight tends
   to $C=5407/6561$ in squared norm, which exceeds the target.
 - [Cubic variations](TILT.md) constrain weighted limits. Can the identities
