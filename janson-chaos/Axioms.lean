@@ -39,7 +39,12 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_radial
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound_of_variance
+#print axioms Chaos.Core.gE_wickSum_sq_le
+#print axioms Chaos.Core.gE_wickSum_symm_sq
 #print axioms Chaos.Core.l1_le_of_cubic_radial_family
+#print axioms Chaos.Core.normSqSum_conPQ_le
+#print axioms Chaos.Core.ouL_wickSum
+#print axioms Chaos.Core.wickSum_mul_symm
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le_sqrt_pi_div_two
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_lt

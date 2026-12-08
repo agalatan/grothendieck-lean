@@ -190,6 +190,7 @@ give entry points. These are source-level statements on this branch.
 
 | Scope | Result | Declaration or module |
 |---|---|---|
+| Symmetric real kernels of arbitrary orders | Wiener–Itô product formula, isometry and contraction norm bound | [Shared calculus](LEAN_PROOFS.md#shared-calculus) · [WickProd](Chaos/Core/WickProd.lean) `wickSum_mul_symm`, `gE_wickSum_symm_sq`, `normSqSum_conPQ_le` |
 | Real $d=4$, unit variance and $s\ge3/200000$ | Absolute gap strictly greater than $8\cdot10^{-10}$ | [Quartic gap](Chaos/Fourth/MainResult.lean#L307-L318) `real_fourth_chaos_l1_gap_of_cumulant_ge` |
 | Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |

@@ -65,6 +65,22 @@ and the same $W$, and subtract. This explains the plus sign in
 $H_9'=G_8$. Here $a,b$ are eigenvalues of $-L$. In [Stein](STEIN.md)
 a mode with index $m$ has eigenvalue $2m$.
 
+**Wick products in both proofs.** The shared
+[`wickSum`](Chaos/Core/WickProd.lean#L128-L132) represents the unnormalized
+multiple integral $I_k(T)$. Its
+[squared norm](Chaos/Core/WickProd.lean#L341-L343) is at most $k!\|T\|^2$,
+with [equality for symmetric kernels](Chaos/Core/WickProd.lean#L399-L403).
+For symmetric $A,B$ of orders $j,k$, the
+[product formula](Chaos/Core/WickProd.lean#L537-L542) gives
+$$
+ I_j(A) I_k(B) =
+ \sum_{r=0}^{\min(j,k)} r!\binom jr\binom kr I_{j+k-2r}(A\otimes_r B).
+$$
+The [contraction estimate](Chaos/Core/WickProd.lean#L481-L487) bounds
+$\|A\otimes_r B\|$ by $\|A\|\|B\|$. The cubic and quartic proofs apply
+these two bounds to each product of gradient modes
+(codex-15dd, [#1099](https://github.com/agalatan/grothendieck-lean/issues/1099)).
+
 The following sections trace both arguments. All source claims marked
 Lean refer to checked declarations in the package. Quantitative deductions
 using more information than their public conclusions are labeled separately.
@@ -121,8 +137,8 @@ $$
  U=3(\tau-1)=U_2+U_4,\qquad
  U_2=6(\eta-1),\qquad U_4=3\tau-6\eta+3.
 $$
-See [`u2P`, `u4P`, `uTotP`](Chaos/Third/WickProd.lean#L770-L798).
-Their [squared norms](Chaos/Third/WickProd.lean#L989-L1029) are
+See [`u2P`, `u4P`, `uTotP`](Chaos/Third/WickProd.lean#L91-L119).
+Their [squared norms](Chaos/Third/WickProd.lean#L310-L350) are
 $\alpha^2=72m$ and $\beta^2=54u$. Thus
 $s=\alpha^2/2+\beta^2$ and $y=\beta/\alpha\le\sqrt3/2$.
 This reduces the analytic error estimate to a single ratio.
@@ -151,15 +167,15 @@ where $\kappa_6=\mathbb EF^6-15\mathbb EF^4+30$ since cubics are odd.
 [`step1_psi_decomp`](Chaos/Third/NearGauss.lean#L528-L535) uses $W=U_k$
 for $k=2,4$. Decompose the resulting $UU_k$ into
 $W_{k\ell}=\Pi_\ell(UU_k)$ for $\ell=0,2,4,6,8$ using
-[`Chaos3.u_mul_eq_sum_prodProj`](Chaos/Third/WickProd.lean#L1031-L1055).
+[`Chaos3.u_mul_eq_sum_prodProj`](Chaos/Third/WickProd.lean#L352-L376).
 [`step2_chi_decomp`](Chaos/Third/NearGauss.lean#L777-L785) then leaves
 terms of the form $-\mathbb E[J_{k\ell}(F)U W_{k\ell}]/27$ and boundary
 errors. Of the ten indexed terms some vanish. Centering $J_{k\ell}$
 only leaves a constant contribution when $\ell=2,4$ by orthogonality.
 The [`kernelJ_envelope` bound](Chaos/Third/NearGauss1D.lean#L3289-L3307)
 is affine in $|F|$ plus $20000\sqrt\epsilon(1+F^2)$.
-[Projection bounds](Chaos/Third/WickProd.lean#L1078-L1087) and the
-[fourth-moment factors 15 and 639](Chaos/Third/WickProd.lean#L1191-L1215)
+[Projection bounds](Chaos/Third/WickProd.lean#L399-L408) and the
+[fourth-moment factors 15 and 639](Chaos/Third/WickProd.lean#L512-L536)
 control these products. The [integer polynomial check](Chaos/Third/NearGaussCheck.lean#L281-L333)
 covers $0\le y\le8661/10000$ and bounds the combined remainder by
 $(29/25)s^{3/2}$ after the boundary errors vanish.
@@ -232,7 +248,7 @@ $$
  s=\frac3q\sum_k\frac{\|U_k\|_2^2}{q-k/2}.
 $$
 This explains both the cubic norm formula and the extra ratios at
-higher orders. The [`wickSum_mul_symm` lemma](Chaos/Third/WickProd.lean#L575-L586)
+higher orders. The [`wickSum_mul_symm` lemma](Chaos/Core/WickProd.lean#L537-L542)
 already takes arbitrary orders. A new proof still needs simultaneous
 control of the larger family $\Pi_\ell(U_jU_k)$, new moment bounds and
 a replacement for the cubic slab reduction. For even orders,
@@ -293,7 +309,7 @@ is $72/n$ when $n>0$. Wick contractions further give
 ### Small cumulant — a signed term and a controlled remainder
 
 The Stein calculation uses
-[$U=$ `uTot4P`](Chaos/Fourth/WickProd.lean#L1596-L1616),
+[$U=$ `uTot4P`](Chaos/Fourth/WickProd.lean#L1029-L1049),
 which equals $4(\tau_1-1)=12J_2+12J_{4c}+4J_6$ at unit variance.
 For $LW=-mW$ and suitably controlled $g,g',g''$,
 [`chaos4_two_step_stein`](Chaos/Fourth/NearGauss.lean#L230-L240) gives
@@ -306,7 +322,7 @@ isolate Hermite orders zero, two and four. The proof applies the identity
 to the modes $U_k=\Pi_k U$, then to
 $W_{k\ell}=\Pi_\ell(UU_k)$. There are $3\cdot7=21$ pairs with
 $k\in\{2,4,6\}$ and $\ell\in\{0,2,\ldots,12\}$.
-[`Chaos4.uMode4P_mul_eq_sum_prodProj4`](Chaos/Fourth/WickProd.lean#L1732-L1742)
+[`Chaos4.uMode4P_mul_eq_sum_prodProj4`](Chaos/Fourth/WickProd.lean#L1165-L1175)
 expands the products. [`kernelJ4_envelope`](Chaos/Fourth/NearGauss1D.lean#L4361-L4383)
 bounds the centered kernels and
 [`single_mode_kernelJ4_bound`](Chaos/Fourth/NearGauss.lean#L1480-L1508)
