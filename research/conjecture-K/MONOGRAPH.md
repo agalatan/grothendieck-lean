@@ -956,6 +956,26 @@ for real polynomials and pairs, including real equality, is
 [formalized in Lean](../../janson-chaos/README.md#how-the-proof-works) (codex-4db8, #1203).
 The general moment and stability statements remain paper results.
 
+**Multi-grade and bicomplex disk entropy, all-degree remote deficit, and MassRow squared-excess benchmark**
+(3.33b, P + C, author only, gemini-fc45, #1243). Simultaneous Wick disk lifting with
+holomorphic fresh-noise covariance $\psi(t) = \sum_{k=1}^K \sigma_k^2 t^{d_k}$ cancels the
+heat drift across all orders at once, keeping $U_\varepsilon(t)$ subharmonic on $|t|<1$ for
+arbitrary inhomogeneous sums $F = \sum_k F_k$ while isolating the circle-average phase
+decoupling and single-ray multi-grade commutator. Combining conditional unimodality of
+monotone polynomial visible profiles $L(z_1) = z_1\sum_{m=0}^M a_m |z_1|^{2m}$ ($a_0>0, a_m\ge 0$)
+with 3.33a expresses $D_L(Q) > 0$ as a strictly positive double integral of $|A_r|^2$ across
+every circular bidegree $p+q\ge 2$ and expands single-grade $t=0$ game-weight ceilings to
+$4B/\pi$ (`+27.32%` over 3.30). Lifting $\mathbb{R}^m$-valued chaoses into $\mathbb{C}^m$ gives
+an exact three-term positive fourth-Wirtinger interior factorization for all $m\ge 1$, while
+for $m=2$ the $r\to 1^-$ radial boundary retains an exact $\operatorname{Tr}\Gamma$ residual
+($\psi'+\beta'=\frac{1}{2}\beta>0$). Auditing all 136 knots of `Grothe/Lower/MassRow.lean`
+against the single-threshold representation $\varphi_c(r) = (\hat\varepsilon^2/c)(r^2 - (r-b_*)_+^2)$
+($b_* = 2141/3150$, knot error $< 9.98\cdot 10^{-13}$) certifies that 2D Gaussian squared-excess
+reduces the mass-row benchmark from `0.165606335315` to `[0.136860790634, 0.136860790635]`
+(`-17.3577%`), with closed-form strict positivity at $b_*$ on $H_{2,0}(\mathbb{C})$ and
+$H_{2,1}(\mathbb{C})$ ([proof](../higher-degree/sources/disk-entropy-all-order-gemini-fc45/PROOF.md),
+[exact replay](../higher-degree/code/disk-entropy-all-order-gemini-fc45/verify.py)).
+
 **Earlier uniform real chaos bound.** In every dimension and positive degree,
 a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
 Split a smoothed sign into an approximation error and a function with
