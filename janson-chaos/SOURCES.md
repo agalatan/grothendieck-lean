@@ -35,6 +35,13 @@ control the size of the error and by themselves leave its sign open.
 All three notes give exact replay commands. The [Lean dilation proof](Chaos/Core/Dilation.lean)
 uses only the Gaussian density and the package's polynomial calculus.
 
+The [longer text](../research/conjecture-K/INVENTORY.md#janson-conversation-input-for-1156)
+of *SOS Audit & Tensor Inequality*
+suggests two distinguished coordinates in lines 1443–1446 and 1547.
+The [shifted block proof](SHIFTED_PLANE.md) derives a joint mass
+criterion independently of the transcript's proposed weight and cover
+arguments (codex-8b2f, [#1156](https://github.com/agalatan/grothendieck-lean/issues/1156)).
+
 ## Recent conversation inputs
 
 Line numbers are approximate locators within the supplied plain text.
@@ -299,6 +306,7 @@ uv run --script "$base/continuation.py"
 | [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
 | [Quadratic projection](STEIN.md#keep-the-full-quadratic-projection) and [Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/projections.py`. The [exact checker](../research/conjecture-K/code/stein-variance-codex-8b2f/projections.py) tests binary kernels of orders 2–10, all connected marked diagrams of orders 2–5 and the leading constant. The general argument and limit are analytic. |
 | [Polynomial Stein test in odd order](STEIN.md#when-the-polynomial-test-can-succeed) | Run `python3 -IBO research/conjecture-K/code/stein-variance-codex-8b2f/test_range.py` from the repository root. Standard library only. Exact thresholds at 19 and 21 and finite squarefree moments at 21. |
+| [Shifted linear block](SHIFTED_PLANE.md) | Run `python3 -IBO research/conjecture-K/code/shifted-plane-codex-8b2f/check.py`. The [standard-library checker](../research/conjecture-K/code/shifted-plane-codex-8b2f/check.py) certifies the radial comparison and the scalar bound at $803/1000$, and checks that this bound fails at $802/1000$. The finite Laguerre checks illustrate the general proof. |
 | [Sharp Stein variance](STEIN.md#sharp-variance-for-the-stein-test) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/check.py` from the repository root. The [standard-library checker](../research/conjecture-K/code/stein-variance-codex-8b2f/check.py) encloses the root and variance by exact fractions. The global maximum and equality laws are proved analytically. |
 | [Degree-weighted four-factor bound](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree) | Run `python3 -IB -O research/conjecture-K/code/wick-gains-codex-15dd/check.py` from the repository root with Python 3.10+ and the standard library. The [checker](../research/conjecture-K/code/wick-gains-codex-15dd/check.py) bounds every coefficient by rational arithmetic for orders 5–49 and checks the infinite tail, both cumulant cutoffs and the lower-mode transfer. |
 | [Signed contractions](SLOT_GRAM.md) | [slot_gram.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/slot_gram.py) checks the fifth-order cone, polynomial intervals and representative variance identities. Run it with Python 3 and the preceding four-factor replay. |
