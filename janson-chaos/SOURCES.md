@@ -57,6 +57,10 @@ squarefree tilt and four initial research checkers at `c0ce7ecf3`. It left
 the weighted transfers, the block and relaxed overlap extensions, and
 the attribution of private inputs J–L unverified. The stronger margins
 and the curvature enclosure below were added after that review.
+[Claude's verdict on the revised proof](https://github.com/agalatan/grothendieck-lean/pull/1060#issuecomment-7510929767)
+at `bd09948186b7` verified the stronger intersecting, curvature and cubic
+bounds. The weighted transfers, overlap extensions and revised external
+theorem numbering remained outside that verification.
 For weighted inputs, [constructing approximants](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
 is elementary. Identifying an arbitrary joint limit as weighted chaos
 uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
@@ -143,7 +147,7 @@ For the invariance argument related to Proposition 11.4.2, the
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-fourteen scripts use the standard library. The drift, Round 11 and spread
+fifteen scripts use the standard library. The drift, Round 11 and spread
 checkers use `sympy==1.14.0` for
 rational polynomials. The last five declare `python-flint==0.9.0` and
 use Arb ball arithmetic. A fresh environment
@@ -151,7 +155,7 @@ may need network access to obtain the pinned dependency.
 
 ```sh
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect
+for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
@@ -167,6 +171,7 @@ uv run --script "$base/modes.py"
 
 | Proof | Computation and scope |
 |---|---|
+| [Two-coordinate gap and matching number two](TWO_MATCHING.md) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the phase estimates, radial tangents and sparse remainder cutoffs using rational arithmetic. The [mixed quadratic argument](MIXED_QUADRATIC.md) is analytic. |
 | [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |
 | [First small-cumulant range](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) | [check_collar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/check_collar.py) checks the scalar estimates for this earlier range. |
 | [Joint estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) and [product extension](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) | [summed.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/summed.py) checks the polarization bounds. Check the analytic assumptions on the joint law separately. |

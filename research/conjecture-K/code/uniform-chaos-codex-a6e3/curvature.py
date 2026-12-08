@@ -13,6 +13,7 @@ from flint import arb, ctx
 
 
 def require(condition, label):
+    # Arb strict comparisons require certainty. Overlapping balls fail the check.
     if not condition:
         raise ArithmeticError(label)
 

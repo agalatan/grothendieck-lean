@@ -83,10 +83,15 @@ of derivative vectors. The [lower square](TAILS.md) can have a negative
 leading term even on rays with unbounded output.
 
 [Every pairwise intersecting support](OVERLAP.md) now works, with
-arbitrary coefficient signs. Can one treat supports of matching number
-two, where a disjoint pair exists but three disjoint edges are forbidden?
-The proof already allows some disjoint pairs when two conditional
-intersection means are at least one. The [scalar countermodel](SLICE_ENVELOPE.md)
+arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
+also covers arbitrary matching number if a set of coordinates meets
+each edge in one or two places. For [matching number two](TWO_MATCHING.md)
+can the triple codegree hypothesis be removed? The first remaining
+case in the graph argument has triples with many extensions but no
+pair or singleton whose extensions can avoid every prescribed set
+of $3d$ other vertices. A direct conditional comparison fails already
+for linear plus cubic terms. Can one exploit the different orders of
+their coefficients in the complement? The [scalar countermodel](SLICE_ENVELOPE.md)
 suggests retaining the joint law of several slices.
 
 ## 3. Decide the geometric test

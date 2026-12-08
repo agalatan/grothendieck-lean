@@ -321,6 +321,9 @@ $$
  \end{aligned}
 $$
 Indeed $b^2(512/135+49/81)<C/16$ and $H-g(1)\ge x/2$ by (8).
+The relative slack in this squared slope comparison is
+$1-16b^2(512/135+49/81)/C=1756799/422421875$.
+Recheck the linked cutoffs $16/45$, $16/27$ and $7/9$ together if changing one.
 The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py)
 uses rational series bounds for the logarithms in (7)–(8) and the
 exponential in (5), with [the bound on $\pi$](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py).

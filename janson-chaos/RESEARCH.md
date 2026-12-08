@@ -16,6 +16,14 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 [Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
 
+**A subspace seeing only orders one and two.** For any $d\ge2$,
+[the sharp mixed-quadratic inequality](MIXED_QUADRATIC.md) gives strict
+comparison when the only degrees in some orthogonal block are one and
+two, with either allowed to vanish. For squarefree forms this includes
+any set meeting every edge once or twice. A [two-vertex cover](TWO_MATCHING.md)
+gives an explicit gap of $1/(600000d)$ at unit variance. The same note
+treats matching number two under bounds on triple codegrees.
+
 **Pairwise intersection suffices.** For any nonzero squarefree chaos of
 order $d\ge2$, if every two monomials with nonzero coefficients share
 a variable, the comparison is strict. The coefficients can have arbitrary
@@ -160,10 +168,12 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.71.
+tracks the detailed results in rows 3.8 and 3.33–3.73.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
+| Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md) |
+| Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(11/10)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |

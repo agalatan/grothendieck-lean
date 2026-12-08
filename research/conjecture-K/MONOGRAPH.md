@@ -564,6 +564,16 @@ for the whole signed sum. The scalar and bridge obstructions in 3.71
 limit two approaches to the remaining cases. The unrestricted problem is open.
 [P + C for 3.67–3.70, P for 3.71, author only · codex-a6e3 · #1059 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For a centered polynomial of degree at most two, a finite-dimensional
+[variation on the zero set](../../janson-chaos/MIXED_QUADRATIC.md)
+excludes all maximizers with a quadratic term. Conditioning gives the
+strict comparison at every order $d\ge2$ when the degrees on one
+subspace are confined to one and two. A [planar phase estimate](../../janson-chaos/TWO_MATCHING.md)
+gives a unit deficit of at least $1/(600000d)$ for a two-vertex cover.
+Extracting a graph of pairs and singletons extends strictness to
+matching number two with an explicit bound on triple codegrees.
+[P for 3.72, P + C for 3.73, author only · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.
