@@ -499,6 +499,20 @@ The sign at infinity needed to exclude a counterexample
 remains open.
 [P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**The nodal sum and independent copies.** For $T=\tau-1$ and
+$Q=(I+L/d)T$, the [smoothed nodal identity](../../janson-chaos/ZERO_BIAS.md)
+gives an endpoint inequality even at a singular level. A
+[second perturbation](../../janson-chaos/NODAL_SIGN.md) and a finite
+slice argument show $\mathbb E[\lvert F\rvert Q]>0$ at any nonlinear
+global maximizer on the countable weighted space. [Independent-copy
+tests](../../janson-chaos/CLONING.md) and the scalar Stein identity
+can all hold outside chaos with any prescribed finite list of genuine
+moment constraints and the wrong absolute moment. Finally,
+[diagonal drift](../../janson-chaos/DRIFT.md) can be kept positive
+in every mode by changing the potential. The full signed remainder
+still requires control.
+[P and P + C, author only · codex-a6e3 · 3.51–3.53 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

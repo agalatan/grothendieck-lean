@@ -26,6 +26,9 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Derivative energies, Laplace transforms or their signs | [Derivative energies](ENERGIES.md) |
 | Flattenings, coupled products, hypergraphs or Walsh limits | [Tensor structure](TENSORS.md) |
 | Nodal geometry, variations or maximizers | [Nodal tests](NODAL.md) |
+| Zero-bias densities, signed sums on a level set or equality at a maximizer | [Zero bias](ZERO_BIAS.md) and [Strict nodal sign](NODAL_SIGN.md) |
+| Independent copies and moment obstructions outside chaos | [Cloning](CLONING.md) |
+| Diagonal mode estimates and their exact certificates | [Drift](DRIFT.md) |
 | Independent Hermite sums and characteristic functions | [Waring sums](WARING.md) |
 | Shared coefficients, radial recurrences or sums of independent blocks | [Blocks](BLOCKS.md) |
 | Dimension thresholds from radial Fourier estimates | [Radial weight](RADIAL_WEIGHT.md) |

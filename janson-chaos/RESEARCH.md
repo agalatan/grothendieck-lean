@@ -24,6 +24,9 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
 | What if a hyperplane is a zero set? | [Directional tests and the one-dimensional maximum](DIRECTIONS.md) |
 | What survives Rounds 6–9? | [Coupled Wick products, the second resolvent and corrections](ROUNDS.md) |
+| How does zero bias control the total nodal sum? | [Round 10 identities](ZERO_BIAS.md) and [strict sign at a weighted maximizer](NODAL_SIGN.md) |
+| Can cloning and truncated moments replace chaos structure? | [A smooth counterexample to this implication](CLONING.md) |
+| How far does diagonal drift positivity extend? | [Exact threshold and polynomial potentials](DRIFT.md) |
 | Which formulation is equivalent to the conjecture? | [Projection duality, heat flow and Gaussian noise](PROJECTIONS.md) |
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
@@ -35,6 +38,14 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 
 ## New results in these notes
 
+- [Zero bias](ZERO_BIAS.md) gives a smoothed nodal identity with no
+  density hypothesis. Any nonlinear global weighted maximizer must
+  satisfy [a strict sign for the total nodal sum](NODAL_SIGN.md),
+  even with countably many coordinates.
+- [Cloning](CLONING.md) shows that the scalar Stein identity, independent
+  copy tests and any fixed number of joint moments leave a gap outside
+  chaos. [Drift](DRIFT.md) gives a positive constant for every diagonal
+  mode in a one-sided estimate with a signed remainder.
 - [Stability](STABILITY.md) extracts quantitative gaps in orders three
   and four and transfers them to a common weighted support condition
   in **any** order. [Directional tests](DIRECTIONS.md) cover affine
@@ -89,7 +100,7 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.50.
+tracks the detailed results in rows 3.8 and 3.33–3.53.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
@@ -108,6 +119,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.50.
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
 | $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |
 | One normalized Wick product, including balanced cuts | Explicit comparison using cross contractions | [P, product estimate](ROUNDS.md) |
+| Every nonlinear global maximizer on the positive-weight space | Strictly positive $\mathbb E[\lvert F\rvert Q]$ with $Q=(I+L/d)(\tau-1)$ | [P, strict sign](NODAL_SIGN.md) |
+| Every diagonal mode $0<2a/d<2$ | Drift at least $1/2000$ after changing potentials, with a signed remainder | [P+C, diagonal estimate](DRIFT.md) |
 | Products, perturbations and slowly varying gradient energy | Further sufficient tests, including non-Gaussian limits | [P+C, products](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) and [P, gradient](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md) |
 
 ## Evidence labels

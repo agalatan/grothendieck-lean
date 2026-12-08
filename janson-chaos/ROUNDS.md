@@ -154,6 +154,11 @@ applies by $0<\gamma<2$, and one integration by parts evaluates the
 limit. Even for a diagonal pair, a convex blend still has to control
 the term containing $T H''$.
 
+For the exact sign change in the diagonal constant and a replacement
+inequality with positive drift for all $\beta\in(0,2)$, see
+[Drift](DRIFT.md). The [nodal identity](ZERO_BIAS.md) controls a
+different sum, with weights $1-2m/d$ on the moments of $|F|$.
+
 ## 3. Corrections and scope in Rounds 8–9
 
 * **Lemma 8.1.** With $Y=(\mathbb EF^8)^{1/4}$, Stein integration by
@@ -230,3 +235,6 @@ the term containing $T H''$.
   Even $F=XY$ for independent normals has infinite density at zero,
   since conditioning on $X$ gives $\varphi(0)\mathbb E[1/|X|]=\infty$.
   The unrestricted finite-density assertion cannot be used.
+  [Equation (7) of Zero bias](ZERO_BIAS.md) shows that continuity
+  of the ordinary density at zero suffices for the weighted $T^2$
+  density there and gives an averaged version without that assumption.

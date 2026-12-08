@@ -305,6 +305,10 @@ nonlinear maximizer of order at least five the integral [must exceed
 its limit at some finite time](STABILITY.md). Proving
 that such a limit is impossible remains open. This test neither signs
 each integrand nor forces strictness for individual finite polynomials.
+[Zero bias](ZERO_BIAS.md) now gives a nodal version and a quantitative
+necessary condition at the endpoint. [A second Gaussian variation](NODAL_SIGN.md)
+excludes equality in that condition for nonlinear weighted maximizers,
+including those that need infinitely many variables.
 
 ## What the independent-sum calculation proves
 

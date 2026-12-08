@@ -15,12 +15,16 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.48 | [Stability](../../../../janson-chaos/STABILITY.md) extracts gaps from [orders three and four](../../../../janson-chaos/LEAN_PROOFS.md) and transfers them to a common weighted support, allowing conditioned variables. | P+C |
 | 3.49 | [Directional estimates](../../../../janson-chaos/DIRECTIONS.md) handle affine zero hyperplanes, repeated Wick factors and perturbations of odd expansions. | P+C |
 | 3.50 | [Rounds 6–9](../../../../janson-chaos/ROUNDS.md) derives a product estimate and a second resolvent. [Global variations](../../../../janson-chaos/NODAL.md) give necessary conditions on a weighted maximizer. | P |
+| 3.51 | [Zero bias](../../../../janson-chaos/ZERO_BIAS.md) gives the smoothed identities. [Strict nodal sign](../../../../janson-chaos/NODAL_SIGN.md) excludes equality at any nonlinear global weighted maximizer. | P |
+| 3.52 | [Cloning](../../../../janson-chaos/CLONING.md) gives smooth laws matching a finite moment cutoff and all independent cloning inequalities outside chaos. | P |
+| 3.53 | [Drift](../../../../janson-chaos/DRIFT.md) gives a root enclosure and a different potential for all diagonal modes. | P+C |
 
 From the repository root run
 
 ```sh
 python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py
 python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py
+uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py
 ```
 
 The [checker](../../code/uniform-chaos-codex-a6e3/radial_weight.py) uses standard
@@ -41,3 +45,10 @@ quartic leaves and witness uses. Lean is responsible for certificate
 soundness. Conditioning, compactness and the interpolation arguments
 remain paper steps. See [Sources](../../../../janson-chaos/SOURCES.md)
 for generator tests and provenance.
+
+[drift.py](../../code/uniform-chaos-codex-a6e3/drift.py) uses fractions and
+SymPy rational polynomials. It checks the partial fractions, telescoping
+tail bounds at the two rational endpoints and coefficient tests on all
+three intervals. The analytic part explains the tangent inequality and
+the signs of the gradient and remainder terms. The nodal and cloning
+proofs do not depend on these numeric estimates.

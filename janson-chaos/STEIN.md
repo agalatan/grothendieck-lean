@@ -96,6 +96,11 @@ itself change sign. [Global variations](NODAL.md) give an integrated
 constraint on the entire sum at a maximizer. [Stability](STABILITY.md)
 shows how the quantitative bound above forces a sign change in that
 integrand at any nonlinear weighted maximizer of order at least five.
+The [smoothed nodal formula](ZERO_BIAS.md) tests the same derivative
+using $\mathbb E[Q h_t(F)]$ and $2\mathbb E[T^2p_t(F)]$.
+At a nonlinear weighted maximizer the first expression has a
+[strictly positive limit](NODAL_SIGN.md) at zero. The [diagonal
+drift estimate](DRIFT.md) also leaves signed terms.
 
 ### What can go wrong
 

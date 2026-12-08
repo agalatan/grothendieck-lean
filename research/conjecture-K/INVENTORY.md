@@ -2286,3 +2286,4 @@ The two copies of B are identical. No proof or checker requires access to them.
 | B, Throwing away the degree-by-degree splines and SDPs | 175875 | `184c08b64dfbccf770ba9c5c9a7eab1a8339c6702a7cebd45ceb9a23297d72ab` |
 | C, Branch • k23 (PDF) | 3345343 | `2e24b2e903447390f259ffe998e36d8e6527f90f3bbb8427f200f7396c312b5b` |
 | D, Round 6 through Round 9 | 60782 | `364c046d8f9b5c50fb37a60590ce9f42e8ea3f9aa18d29fc3318814e5be65d24` |
+| E, Round 8 through the proposed Round 11 test | 34567 | `cc63c13389e8d0f969ce747697d7ffb032d3b39fd6135c9670f4df1580379c90` |

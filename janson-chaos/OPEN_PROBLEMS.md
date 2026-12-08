@@ -68,6 +68,14 @@ One can use the weighted gradient and the low-mode identity in
 [Rounds 6–9](ROUNDS.md). Even a zero limit would require a separate
 equality analysis for ordinary finite polynomials.
 
+A nonlinear weighted maximizer must now have
+$S=\mathbb E[|F|(I+L/d)(\tau-1)]>0$ by [the strict nodal sign](NODAL_SIGN.md).
+Can the second variation with variance $R_2$ in that proof control
+the **strictly positive** case as well? In [the smoothed identity](ZERO_BIAS.md)
+the missing comparison is between $R(t)$ and $2A(t)$ after integration.
+The [new drift estimate](DRIFT.md) leaves both an uncontrolled term
+in $T H''$ and the off-diagonal terms.
+
 ## 4. Quantify and extend the high-degree results
 
 - [Independent sums](WARING.md) proves existence of a dyadic threshold
@@ -102,6 +110,7 @@ calculation for [hyperplanes](DIRECTIONS.md).
 
 | Proposed inference | What prevents it |
 |---|---|
+| Unimodality of the zero-bias density, all independent cloning tests and any fixed moment cutoff suffice | [Smooth counterexample outside Wiener chaos, even matching finitely many joint mode moments](CLONING.md) |
 | Every term of the Stein remainder is nonnegative | [Order-seven negative correction](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | The tilt reduces every derivative energy | [Explicit fourth-order crossing with negative third-energy sign](ENERGIES.md) |
 | The tilted transform of $F^2$ dominates the normal transform at all scales | [Cubic calculation](ENERGIES.md) |

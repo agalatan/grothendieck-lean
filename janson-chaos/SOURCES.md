@@ -20,6 +20,7 @@ The two copies of B are byte-identical. Count the claims once. See also the [inv
 | B | *Throwing away the degree-by-degree splines and SDPs*, `184c08b64dfbccf770ba9c5c9a7eab1a8339c6702a7cebd45ceb9a23297d72ab` | The first part develops derivative energies and sign conjectures. Later sections revisit the projection argument, stochastic clocks and telescoping. See [Derivative energies](ENERGIES.md), [Projections](PROJECTIONS.md) and [Stein](STEIN.md). |
 | C | *Branch • k23*, `2e24b2e903447390f259ffe998e36d8e6527f90f3bbb8427f200f7396c312b5b` | PDF pages 1–40 discuss the endpoint and repository history, 41–47 a proposed quintic search, 47–136 the quartic proof and revisions, 136–152 all orders and the Stein signs. Pages 153–188 overlap A. See the [Lean walkthrough and corrections](LEAN_PROOFS.md). |
 | D | *Round 6, Structure-vs.-Randomness Dichotomy*, `364c046d8f9b5c50fb37a60590ce9f42e8ea3f9aa18d29fc3318814e5be65d24` | Lines 1–62 revisit asymmetric cuts and Walsh limits, 64–122 Wick products, 123–161 the moment estimate and second resolvent, 162–193 directional weights, stationarity and weighted limits. See [Rounds 6–9](ROUNDS.md), [Directions](DIRECTIONS.md) and [Projections](PROJECTIONS.md). |
+| E | *Round 8, All-d Eighth-Moment Bootstrap*, `cc63c13389e8d0f969ce747697d7ffb032d3b39fd6135c9670f4df1580379c90` | Lines 1–71 duplicate D, lines 123–193. Lines 72–93 give the nodal moment and sequential cloning identities, 94–101 the diagonal drift, 102–107 the proposed zero-bias test. See [Zero bias](ZERO_BIAS.md), [Drift](DRIFT.md) and [Cloning](CLONING.md). |
 
 The numbering of propositions in these conversations is local to each
 draft. Some suggested implications are withdrawn later in the same text.
@@ -78,8 +79,9 @@ For the invariance argument related to Proposition 11.4.2, the
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-seven scripts use the standard library. The last two declare
-`python-flint==0.9.0` and use Arb ball arithmetic. A fresh environment
+seven scripts use the standard library. The drift checker uses `sympy==1.14.0` for
+rational polynomials. The last two declare `python-flint==0.9.0` and
+use Arb ball arithmetic. A fresh environment
 may need network access to obtain the pinned dependency.
 
 ```sh
@@ -88,6 +90,7 @@ for f in uniform check_collar summed matching cuts radial_weight transfer
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
+uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/modes.py"
 ```
@@ -102,6 +105,7 @@ uv run --script "$base/modes.py"
 | [Radial Fourier estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) | [radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial.py) encloses the scalar integral estimates. |
 | [Logistic weight](RADIAL_WEIGHT.md) and examples | [radial_weight.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py) verifies the explicit rational slack, cubic estimate, triangle values and quartic factorization and crossing energies. |
 | [Stability](STABILITY.md), [Directions](DIRECTIONS.md) and [Rounds 6–9](ROUNDS.md) | [transfer.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) checks the scalar bounds and compares leaf names with witness uses. It does not prove validity or coverage. |
+| [Diagonal estimates](DRIFT.md) | [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) bounds the tail of the exact drift series, brackets its zero and certifies the scalar inequalities for the replacement potentials. |
 | [Negative mode](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) | [modes.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/modes.py) encloses the finite part of the order-seven example. Use the analytic tail estimate too. |
 
 The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),
