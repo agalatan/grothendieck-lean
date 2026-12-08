@@ -19,7 +19,12 @@ $$
  \boxed{1-T+\frac{\|\Delta_S F\|_2^2}{2n}\le .015
  \quad\Longrightarrow\quad M<\sqrt{2/\pi}.}                         \tag{1}
 $$
-There is no bound on the complementary dimension. If $F$ depends only
+There is no bound on the complementary dimension. In particular a
+harmonic chaos supported on $S$ has $T=1$ and $\Delta_S F=0$, so
+the dimension range reaches $\lfloor1.8d^2\rfloor$. This uses the
+projection factor $C=5407/6561$ in addition to the radial tilt.
+The numerical constants below were chosen to pass the rational
+certificate. We make no optimality claim. If $F$ depends only
 on $S$, the larger allowance $\|\Delta_S F\|_2^2\le .044 n$ suffices.
 Here $n$ always denotes the padded dimension. For example $T=.99$
 leaves room for $\|\Delta_S F\|_2^2\le .01 n$ in (1).
@@ -97,7 +102,9 @@ parameter. The remaining cross pairing is the Hermite inner product
 of order $d-2r$, weighted by $s^{d-2r}R_D^2$. This gives (3).
 After expanding the squares as finite algebraic sums the only
 denominators are powers of $1-t_i^2s^2$. Their binomial series
-converge for $|s|\max_i t_i<1$. Equality of Taylor coefficients
+converge for $|s|\max_i t_i<1$. Since the left series has exactly
+these Taylor coefficients by equality near zero, it converges
+throughout this same disk. Equality of Taylor coefficients
 therefore proves (3) also for real $s>1$ in this range, without
 interpreting it as a correlation.
 
@@ -238,18 +245,18 @@ with $L_0,c_0>0$. Group $F$ by complementary order $k_0$ and angular
 degrees $\ell_i$. In a group $f$ the total radial index
 $p=(d-k_0-\sum_i\ell_i)/2$ is fixed. Keep all splits of this $p$ together.
 Put $D_i=(1+t_i)^{-1}$ and $K=\sum_i m_i t_i^2+d\max_i t_i^2$. Then
-$
+$$
  \mathbb E[Wf^2]\le
  \min\left(c_0\|f\|_2^2,\quad
  L_0\prod_i D_i^{m_i}\|R_D f\|_2^2
  \sum_{r=0}^p\binom pr\frac{K^r}{r!}\right).                            \tag{5}
-$
+$$
 Here $R_D$ acts by the same factor on every coordinate of a given
 block and by identity on the complement. The angular bound becomes
-$
+$$
  M^2\le C\mathbb EW^{-1}\sum_f
  \frac{\mathbb E[W f^2]}{1-(.216/d)(2p+\sum_i\ell_i^2/(n_i-2))}
-$
+$$
 when all displayed denominators are positive. Indeed at fixed radii
 different groups are orthogonal. Lifting a test with these angular
 degrees and complementary order gives minimum total order $d-2p$,
@@ -262,10 +269,10 @@ A second derivative lowers two Hermite indices in the same coordinate.
 On a group of total radial index $p$, write $g_u$ for the coefficient
 vector of the normalized radial split $u$, containing all angular and
 complementary multiplicities. At an output split $|u|=p-1$,
-$
+$$
  (\Delta_t g)_u=2\sum_i t_i\sqrt{m_i+\ell_i+u_i}
                        \sqrt{u_i+1}\ g_{u+e_i}.
-$
+$$
 Since $\sum_i(\ell_i+u_i)\le d$, Cauchy–Schwarz bounds the sum of squared output norms by
 $4K\sum_{u,i}(u_i+1)\|g_{u+e_i}\|^2=4Kp\|g\|^2$.
 Iterate starting at $g=R_D f$, which preserves each split. After division
@@ -273,32 +280,35 @@ by $4^r(r!)^2$ the factor is at most $\binom pr K^r/r!$.
 This proves (5) without assuming orthogonality of different radial
 splits after the change of measure.
 
-**Unequal tilts with only first traces.** For $d\ge41$ assume
+**Unequal tilts with only first traces.** For $d\ge40$ assume
 $n_i\ge72d+2$ and set $t_*=(1.8d+1)^{-1}$. Choose
 $0\le t_i\le t_*$ with $\sum_i n_i(t_i/t_*)^2\le1.8d^2$.
 Writing $T_i=\mathbb E|\nabla_{S_i}F|^2/d$, strict comparison holds if
-$
+$$
  1-\sum_i\frac{\log(1+t_i)}{\log(1+t_*)}T_i+
  \sum_i\frac{\|\Delta_{S_i}F\|_2^2}{2n_i}\le .015.                     \tag{6}
-$
+$$
+At $d=40$ the smallest allowed block has dimension $2882>2880$,
+so the budget precludes a full tilt $t_i=t_*$ but allows smaller
+tilts. A full tilt becomes possible at $d=41$.
 In (5) take $c_0=5$, $L_0=(1+t_*)^d\prod_i(1+t_i)^{m_i}$.
 The angular loss apart from $.432p/d$ is at most $.216/72=.003$.
 Also $K\le(.9d^2+d)t_*^2\le5/18$.
 For $V=L_0W_0$ the inverse moment is at most the earlier one at
 real dimension $1.8d^2$, by monotonicity of $-\log(1-x)/x$ on
 $0<x<1$ applied to $x=t_i^2$ and by continuity at zero. Further,
-$
+$$
  \log\mathbb EV^5\le5dt_*+10\sum_i m_it_i^2\le50/9
-$
+$$
 since the derivative of $5\log(1+t)-\log(1+5t)$ is
 $20t/[(1+t)(1+5t)]$. This gives the same reciprocal cost.
 
 Within each nonzero group, $L_0\prod_i D_i^{m_i}\|R_D f\|_2^2/\|f\|_2^2$
 is the average of $(1+t_*)^{db}$ over its squared radial coefficients,
 where at split $u$,
-$
+$$
  b=1-\sum_i(\ell_i+2u_i)\log(1+t_i)/(d\log(1+t_*))\in[0,1].
-$
+$$
 The chord bound gives $1+.744\bar b$ with the group mean $\bar b$.
 Apply the cap to the entire group and reuse the affine estimate with
 $\bar b$. Averaging these means gives the first two terms of (6).
@@ -311,9 +321,9 @@ Cauchy–Schwarz bounds the squared output at $u$ by
 $4\sum_i B_i(u_i+1)\|g_{u+e_i}\|^2$. Iterate this pointwise inequality
 before summing. The resulting replacement for
 $\|g\|^2\binom pr K^r/r!$ in (5), with $g=R_D f$, is
-$
+$$
  \sum_{|u|=p}\|g_u\|^2 [z^r]\prod_i(1+B_i z)^{u_i}/r!.
-$
+$$
 Indeed, a path selects $r$ distinct slots in order. Each subset
 is counted $r!$ times before dividing by $(r!)^2$. This gives (5)
 when all $B_i=K>0$. If all tilts vanish only $r=0$ contributes.

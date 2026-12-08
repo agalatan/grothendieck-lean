@@ -39,7 +39,13 @@ Chebyshev recurrence, substitutes the [proved polynomial upper bound
 on $J^2$](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md)
 from uniform.py, and uses the degree-eleven Taylor lower bound on
 $e^{-a}$. The resulting slack in $x^2$ has positive Bernstein
-coefficients after rational subdivision on $[0,1]$.
+coefficients after rational subdivision on $[0,1]$. Its minimum
+is between $.0000081541118$ and $.0000081541123$, with the upper
+bound witnessed at $x^2=59077/65536$. This polynomial slack bounds
+the true slack from below. At $x=1$ the profile and its polynomial
+majorant vanish, so the even Taylor upper bound of degree twelve
+gives true slack below $.000009130422$. Thus (2) is close to tight
+for this particular polynomial.
 
 ## Splitting the smoothed sign
 
@@ -68,7 +74,10 @@ expresses the minimizing map as a positive mixture of Mehler scales.
 For $D=d$, retain level $d$, where $m(1)=1$, and pair
 $f=\operatorname{sgn} F$ with $F$ to obtain (1). The same proof gives
 a dimension-independent strict margin since the slack in (2) has a
-positive minimum. Thus approximation by finite truncations also gives
+positive minimum. In fact (3) holds with
+$C-.0000081541118\,e^a<.9074233^2$ on the right, by the certificate
+above and the degree-nine lower Taylor sum for $e^a$. We retain $C$
+for the tilt estimates. Thus approximation by finite truncations also gives
 (1) on a countable Gaussian space.
 
 For a sharper finite-degree version, fix $D=d$ and replace the
@@ -151,8 +160,11 @@ $$
  \qquad V=\sum_i\frac{r_i z b_i}{(1-zb_i)^2}\le\frac{32}{23}x .
 $$
 These are logarithmic derivatives of (6), using
-$(1-b_i)/(1-z b_i)\le24/23$. Integrating the mean divided by $z$
-from one and using $\log z\ge8(z-1)/9$ gives
+$(1-b_i)/(1-z b_i)\le24/23$. The variance bound uses nonnegative
+mean summands and $1/(1-zb_i)\le32/23$. Integrate the mean divided
+by $z$ from one and use $\log z\ge8(z-1)/9$. Since
+$(21/20)(24/23)>8/9$, the exponent is largest at $z=9/8$ in this bound.
+This gives
 $$
  G(z)/z\le\exp\left[\left(\tfrac{21}{20}\tfrac{24}{23}
                       -\tfrac89\right)/8\right]<1.027.

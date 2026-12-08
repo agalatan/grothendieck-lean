@@ -31,9 +31,15 @@ def profile():
     lower = sum((-a)**i/factorial(i) for i in range(12))
     slack = add([C*lower], [0]+scale(-1/(1-a), mul(diff, diff)),
                 scale(-1/a**2, mul(w, mul(dp, dp))))
-    base["positive_on_unit"](slack, "resolvent profile")
+    lo, hi = Q(".0000081541118"), Q(".0000081541123")
+    base["positive_on_unit"](add(slack, [-lo]), "resolvent margin")
+    t = Q(59077, 65536)
+    check(sum(v*t**j for j, v in enumerate(slack)) < hi, "margin witness")
+    check(sum(slack) + C*a**12/factorial(12) < Q(".000009130422"), "analytic endpoint")
+    exp_lo = sum(a**j/factorial(j) for j in range(10))
+    check(C - lo*exp_lo < Q(".9074233")**2, "uniform margin")
     check(C < Q(5407, 6561), "strict improvement")
-    print("PASS uniform norm ratio <", Q(90743, 100000))
+    print("PASS uniform norm ratio <", Q(".9074233"))
     return pi_hi
 
 

@@ -255,7 +255,7 @@ $$
 
 This example separates the tests available in #1084. The later
 [resolvent estimate](RESOLVENT.md) lowers the cost threshold at
-this order to $.2642$, so the displayed upper bound on $H$ does
+order twenty to $.2642$, so the displayed upper bound on $H$ does
 not rule out that newer test.
 
 ## Why splitting the variables can fail
