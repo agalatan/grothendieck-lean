@@ -108,6 +108,13 @@ tests uniformly below by $-o(1)$ as the cutoff grows? By (9), this
 would give the weak comparison without decay estimates for individual
 characteristic functions.
 
+The [conditional sign estimate](POSTERIOR.md) loses control when many
+intersecting pairs share a short symmetric difference. For the absolute
+moment, can the signed expectation of $(1-G)f'(S)$ plus the Taylor
+remainder be bounded by the loss $c(1-\mathbb E\sqrt V)$ after scaling
+and averaging over magnitudes? Products of two independent normal
+limits show that an absolute error tending to zero is too much to ask.
+
 ## 2. Handle dependence after extracting tensor products
 
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
