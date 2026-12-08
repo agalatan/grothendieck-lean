@@ -3,6 +3,8 @@ import JansonChaos
 /-! Audit the public comparisons and the interpolation steps with `check_axioms.py`. -/
 
 #print axioms Chaos.janson_moments
+#print axioms Chaos.janson_moments_of_ornsteinUhlenbeck
+#print axioms Chaos.isRealChaos_iff_ornsteinUhlenbeck
 #print axioms Chaos.real_moment_compare
 #print axioms Chaos.real_moment_compare_strict
 #print axioms Chaos.real_moment_eq_iff
@@ -15,6 +17,7 @@ import JansonChaos
 #print axioms Chaos.complexWick_moment_compare
 #print axioms Chaos.Core.moment_compare_L2
 #print axioms Chaos.Core.moment_compare_countable
+#print axioms Chaos.Core.moment_compare_countable_strict_of_l1
 #print axioms Chaos.Core.squared_excess_L2
 #print axioms Chaos.Core.squared_excess_countable
 #print axioms Chaos.Core.even_moment_countable
@@ -53,6 +56,7 @@ import JansonChaos
 #print axioms Chaos.Core.mem_wienerChaos_iff_chaos
 #print axioms Chaos.Core.exists_polynomial_of_mem_wienerChaos
 #print axioms Chaos.Core.WienerChaos.toLp_mem_wienerChaos
+#print axioms Chaos.Core.wienerChaos_orthogonal
 #print axioms Chaos.Core.janson
 #print axioms Chaos.Core.WienerChaos.l1_le
 #print axioms Chaos.Core.WienerChaos.l1_lt

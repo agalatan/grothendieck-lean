@@ -22,7 +22,7 @@ noncomputable def countableWienerChaos (X : ℕ → Ω → ℝ)
     (hX : ∀ n : ℕ, MeasurePreserving (fun ω (i : Fin n) ↦ X i.val ω) μ (stdGaussian n))
     (d : ℕ) : Set (Lp ℝ 2 μ) :=
   closure {g | ∃ n : ℕ, ∃ f : Lp ℝ 2 (stdGaussian n),
-    f ∈ GaussianHilbertCompat.wienerChaos n d ∧ Lp.compMeasurePreserving _ (hX n) f = g}
+    f ∈ wienerChaos n d ∧ Lp.compMeasurePreserving _ (hX n) f = g}
 
 private theorem continuous_integral_abs_L2 (μ : Measure Ω) [IsFiniteMeasure μ] :
     Continuous (fun f : Lp ℝ 2 μ ↦ ∫ ω, |f ω| ∂μ) := by

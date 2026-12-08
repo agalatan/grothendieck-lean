@@ -15,6 +15,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 REQUIRED = {
     "Chaos.janson_moments",
+    "Chaos.janson_moments_of_ornsteinUhlenbeck",
+    "Chaos.isRealChaos_iff_ornsteinUhlenbeck",
     "Chaos.real_moment_compare",
     "Chaos.real_moment_compare_strict",
     "Chaos.real_moment_eq_iff",
@@ -27,6 +29,7 @@ REQUIRED = {
     "Chaos.complexWick_moment_compare",
     "Chaos.Core.moment_compare_L2",
     "Chaos.Core.moment_compare_countable",
+    "Chaos.Core.moment_compare_countable_strict_of_l1",
     "Chaos.Core.squared_excess_L2",
     "Chaos.Core.squared_excess_countable",
     "Chaos.Core.even_moment_countable",
@@ -51,6 +54,7 @@ REQUIRED = {
     "Chaos.Core.mem_wienerChaos_iff_chaos",
     "Chaos.Core.exists_polynomial_of_mem_wienerChaos",
     "Chaos.Core.WienerChaos.toLp_mem_wienerChaos",
+    "Chaos.Core.wienerChaos_orthogonal",
     "Chaos.Core.janson",
     "Chaos.Core.WienerChaos.l1_le",
     "Chaos.Core.WienerChaos.l1_lt",

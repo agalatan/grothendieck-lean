@@ -232,4 +232,20 @@ theorem realWick_moment_compare (hd : 0 < d) (T : (Fin d → Fin n) → ℝ) (hp
     (p ≤ 2 → M ≤ G) ∧ (2 ≤ p → G ≤ M) ∧ (M = G ↔ p = 2 ∨ d = 1 ∨ wickPolynomial T = 0) :=
   janson_moments hd (wickPolynomial_mem T) hp
 
+/-- The Ornstein–Uhlenbeck eigenvalue equation alone characterizes homogeneous
+real Wiener chaos: the total-degree bound holds automatically. -/
+theorem isRealChaos_iff_ornsteinUhlenbeck :
+    IsRealChaos d F ↔ ornsteinUhlenbeck F = -((d : MvPolynomial (Fin n) ℝ) * F) :=
+  ⟨fun h ↦ h.2, fun he ↦ ⟨(WienerChaos.of_ouL he).deg, he⟩⟩
+
+/-- The Ornstein–Uhlenbeck eigenvalue equation alone gives both Gaussian moment
+directions and the complete equality criterion for every finite `p ≥ 1`. -/
+theorem janson_moments_of_ornsteinUhlenbeck (hd : 0 < d)
+    (he : ornsteinUhlenbeck F = -((d : MvPolynomial (Fin n) ℝ) * F)) (hp : 1 ≤ p) :
+    let σ := √(∫ x, eval x F ^ 2 ∂gaussianMeasure n)
+    let M := ∫ x, |eval x F| ^ p ∂gaussianMeasure n
+    let G := σ ^ p * ∫ z : ℝ, |z| ^ p ∂gaussianReal 0 1
+    (p ≤ 2 → M ≤ G) ∧ (2 ≤ p → G ≤ M) ∧ (M = G ↔ p = 2 ∨ d = 1 ∨ F = 0) :=
+  janson_moments hd (isRealChaos_iff_ornsteinUhlenbeck.mpr he) hp
+
 end Chaos

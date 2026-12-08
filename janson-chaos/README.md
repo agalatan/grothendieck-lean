@@ -145,13 +145,13 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
 
 | Input | Lean results |
 |---|---|
-| Real chaos, every $`p\ge 1`$ | [`janson_moments`, `real_moment_compare_strict`, `real_squared_excess`, `real_squared_excess_strict`](Chaos/Moments.lean) |
+| Real chaos, every $`p\ge 1`$ | [`janson_moments`, `real_moment_compare_strict`, `real_squared_excess`, `real_squared_excess_strict`](Chaos/Moments.lean); [`janson_moments_of_ornsteinUhlenbeck`](Chaos/Moments.lean) assumes only the generator equation ([`isRealChaos_iff_ornsteinUhlenbeck`](Chaos/Moments.lean)) |
 | Real chaos, $`p=1`$ | [`real_l1_le`, `real_l1_lt`, `real_l1_eq_iff`](Chaos/MainResult.lean); [`janson`](Chaos/MainResult.lean) assumes only the generator equation and derives the degree bound |
 | Two components, $`p=1`$ | [`pair_l1_le`, `pair_l1_lt`](Chaos/MainResult.lean) |
 | Real and complex Wick polynomials | [`realWick_l1_le`, `complexWick_l1_le`](Chaos/MainResult.lean), [`realWick_moment_compare`](Chaos/Moments.lean), [`pair_moment_compare`, `complexWick_moment_compare`](Chaos/IsotropicMoments.lean) |
 | Finite vector of real chaoses | [`vector_moment_compare`](Chaos/VectorMoments.lean) (covariance form), [`vector_moment_isotropic`](Chaos/IsotropicMoments.lean) (total second moment only) |
-| Closed Hermite subspace in finite dimension | [`Core.janson_L2`](Chaos/Core/EntropyL2.lean), [`Core.moment_compare_L2`, `Core.squared_excess_L2`](Chaos/Core/MomentCountable.lean) |
-| Countable Gaussian family | [`Core.janson_countable`](Chaos/Core/EntropyCountable.lean), [`Core.moment_compare_countable`, `Core.squared_excess_countable`](Chaos/Core/MomentCountable.lean) |
+| Closed Hermite subspace in finite dimension | [`Core.janson_L2`](Chaos/Core/EntropyL2.lean), [`Core.moment_compare_L2`, `Core.squared_excess_L2`](Chaos/Core/MomentCountable.lean), [`Core.wienerChaos_orthogonal`](Chaos/Core/EntropyRepresentation.lean) |
+| Countable Gaussian family | [`Core.janson_countable`](Chaos/Core/EntropyCountable.lean), [`Core.moment_compare_countable`, `Core.moment_compare_countable_strict_of_l1`, `Core.squared_excess_countable`](Chaos/Core/MomentCountable.lean) |
 
 ## How the proof works
 
@@ -242,8 +242,3 @@ holds the earlier specialized proofs for orders three and four, their certificat
 the [research index](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RESEARCH.md)
 and the [bibliography and attribution](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SOURCES.md).
 Its status claims describe that revision.
-
-[`GaussianHilbertCompat`](Chaos/GaussianHilbertCompat) ports four files from
-[`mrdouglasny/gaussian-hilbert`](https://github.com/mrdouglasny/gaussian-hilbert/tree/4d055b0bf3722c73bd6c327eeabd8a8a72ab4c7e)
-to Lean and Mathlib v4.36.0. Copyright (c) 2026 Michael R. Douglas. All rights
-reserved. Released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).

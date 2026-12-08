@@ -1,6 +1,5 @@
 import Chaos.Core.MomentPowers
 import Chaos.Core.Gaussian
-import Chaos.Core.EntropyEquality
 
 /-!
 # Integrability and nondegeneracy of Gaussian projections
@@ -74,11 +73,6 @@ theorem varianceForm_integrable (F : Fin m → MvPolynomial (Fin n) ℝ) {p : �
 /-- A nonzero component gives an open set of directions with positive variance. -/
 theorem varianceForm_support (F : Fin m → MvPolynomial (Fin n) ℝ) (hn : ∃ i, F i ≠ 0) :
     0 < stdGaussian m {a | 0 < varianceForm F a} := by
-  let _ : (gaussianReal 0 1).IsOpenPosMeasure :=
-    (gaussianReal_absolutelyContinuous' 0 one_ne_zero).isOpenPosMeasure
-  let _ : Measure.IsOpenPosMeasure (stdGaussian m) := by
-    unfold stdGaussian
-    infer_instance
   obtain ⟨i, hi⟩ := hn
   refine (isOpen_lt continuous_const (continuous_varianceForm F)).measure_pos _ ⟨Pi.single i 1, ?_⟩
   have he : linearCombination F (Pi.single i 1) = F i := by
