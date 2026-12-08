@@ -134,7 +134,7 @@ For each table row use respectively
 $$
  (n_1,n_2)=(L,B-L+1),\quad (L-2,B-L+4),\quad(L-5,B)
 $$
-when the actual degree is at least $L-1$, between $L-4$ and $L-2$,
+when the degree of vertex $i$ is at least $L-1$, between $L-4$ and $L-2$,
 or at most $L-5$. All fifteen upper bounds are strictly smaller than
 the left endpoint in (3), by more than $.00047$. This proves the claim.
 
@@ -156,7 +156,8 @@ $2p^2(6+8p+3p^2)/(1+p)^3$, so the lower bound follows from
 $(1+2p)(6+8p+3p^2)\le15$ and the vanishing values and slopes at zero.
 Also $\sum_i p_i=6$.
 
-We prove $H<.53$. Set $t_i=p_i/(1+p_i)$,
+We prove $H<.53$ with a gap greater than $.000019$ between the two
+sides of the final spectral test at $.53$. Set $t_i=p_i/(1+p_i)$,
 $W=\exp(-\sum_i t_i X_i^2/2)$ and $Z=\mathbb E_\gamma W^{-1}$
 for the original Gaussian measure $\gamma$. Under the Gaussian
 $d\mu=W^{-1}d\gamma/Z$, the functions
