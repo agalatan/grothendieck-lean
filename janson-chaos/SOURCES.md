@@ -26,6 +26,13 @@ control the size of the error and by themselves leave its sign open.
 All three notes give exact replay commands. The [Lean dilation proof](Chaos/Core/Dilation.lean)
 uses only the Gaussian density and the package's polynomial calculus.
 
+The [independent-block threshold](BLOCK_THRESHOLD.md) uses the full
+[scalar kernel](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md)
+and hypercontractivity on both sides of fourth order. Its
+[replay commands](BLOCK_THRESHOLD.md#replay) check the kernel constants,
+truncated moment expansion and Hermite projections. The sharp rate is
+a paper argument by codex-4db8, [#1143](https://github.com/agalatan/grothendieck-lean/issues/1143).
+
 ## Recent conversation inputs
 
 Line numbers are approximate locators within the supplied plain text.

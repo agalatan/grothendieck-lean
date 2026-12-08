@@ -540,6 +540,15 @@ $10^{-5}s$ if $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$. The mixed cumulant
 adds with weights $a_i^6$ while the gradient variance adds with weights $a_i^4$.
 [P + C, author only · codex-4db8 · #1079 · 3.44a · [proof and replay](../../janson-chaos/BLOCK_CUMULANTS.md)].
 
+Truncating each summand in the signed Stein estimate yields a gap of
+$10^{-4}s$ for $\sup_i a_i^2\le(p/128)^{2/p}\sqrt{d+1}\,B_p^{-d}$,
+where $0<p\le1$ and $B_p=3(1+p/3)^{(4+p)/p}$. For equal weights
+the least count ensuring this gap for all larger counts has logarithm
+$d\log(3e^{4/3})+O(\sqrt{d\log d})$. Independent Hermite polynomials
+give the lower bound even with $s\to0$. Their deficit divided by $s$
+tends to zero below the transition, leaving the sign open in this argument
+[P + C, author only · codex-4db8 · #1143 · 3.44a · [proof and replay](../../janson-chaos/BLOCK_THRESHOLD.md)].
+
 **From fixed orders to higher-order tests.** For a unit real chaos write
 $s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
 give intermediate estimates from which a paper argument extracts an

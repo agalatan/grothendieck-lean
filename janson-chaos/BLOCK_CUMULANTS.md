@@ -38,6 +38,11 @@ uniform test $C\le V/7$** defined below. The comparison itself could hold
 with arbitrary coefficients. This argument leaves dependence between blocks
 open.
 
+For a gap proportional to $s$ itself, [truncation in the signed Stein
+estimate](BLOCK_THRESHOLD.md) gives the smaller sharp exponential base
+$3e^{4/3}$ for equal weights. It also improves the uniform coefficient
+cutoff above from $d=93$.
+
 ## Reduction to one block
 
 For a single unit chaos $G$ put $\tau=|\nabla G|^2/d$, $T=\tau-1$ and

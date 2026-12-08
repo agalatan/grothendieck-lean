@@ -13,6 +13,12 @@ optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
 equal to its limiting value $1/96$? Can one bridge the intermediate
 coefficients between the [two Waring perturbation ranges](WARING.md#explicit-balls-for-mixed-wick-perturbations)?
 
+For [independent blocks](BLOCK_THRESHOLD.md) the sharp exponential
+base $3e^{4/3}$ concerns a fixed positive multiple of the fourth
+cumulant as a gap. Can one prove strict comparison for fewer blocks
+by measuring the gap with a truncated fourth moment? Even for equal
+weights the threshold for strictness alone is unknown.
+
 The [resolvent projection bound](RESOLVENT.md) now gives $.90743$
 in every degree. Can one combine its scalar approximation error with a
 constraint specific to a single chaos level? A continuous multiplier
