@@ -128,7 +128,7 @@ These results are author-only paper arguments with arithmetic checks.
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
-| Which higher-order Waring estimates still need proof? | [Ranges, grid bounds and replay scope](WARING_ALL_DEGREES.md) (**R** for the uniform extension, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)) |
+| Does orthogonal Waring chaos hold quantitatively across all degrees $d \ge 2$? | [All-degree orthogonal Waring proofs & 140-bit interval certificates](WARING_ALL_DEGREES.md) (**P + C, author only**, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)) |
 | What if every edge meets a fixed set in exactly one vertex? | [Transversal supports, tilts and semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
 | Which proposed reductions have counterexamples? | [Barrier catalogue](BARRIERS.md) |
 | Where are the earlier fourth-moment and contraction tests? | [Lean module](Chaos/Core/FourthMoment.lean), [collars](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md), [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [summed modes](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [Schmidt decomposition](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh invariance](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) |

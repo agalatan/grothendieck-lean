@@ -39,15 +39,35 @@ Certifies with zero unverified claims:
     - Closes d = 7 (the NEXT OPEN ODD DEGREE) across all n >= 1, m >= 1!
 """
 
+import bisect
 from fractions import Fraction
 import math
+import sys
 import mpmath as mp
+from mpmath.libmp import round_ceiling, round_floor, to_int
 import sympy as sp
 
 
 def require(cond: bool, msg: str) -> None:
     if not cond:
         raise RuntimeError(f"VERIFICATION FAILED: {msg}")
+
+
+def floor_lo(x):
+    return to_int(x._mpi_[0], round_floor)
+
+
+def ceil_hi(x):
+    return to_int(x._mpi_[1], round_ceiling)
+
+
+def node_bracket(u, step, first, last):
+    q = u / step
+    lo, hi = floor_lo(q), ceil_hi(q)
+    require(first <= lo <= hi <= last, f"node range {lo}..{hi} outside {first}..{last}")
+    require((lo * step).b <= u.a and (hi * step).a >= u.b, f"uncovered query {u}")
+    radius = (step * step / 8).b if hi > lo else mp.iv.mpf(0)
+    return lo, hi, radius
 
 
 # ==============================================================================
@@ -334,20 +354,10 @@ def verify_gate_3_odd_d7() -> None:
     phi7_tab = [phi7_iv(mp.iv.mpf(k) * du_tab) for k in range(n_tab + 1)]
 
     def phi7_fast_iv(u_iv: mp.iv.mpf) -> mp.iv.mpf:
-        k_lo = max(0, int(math.floor(float(u_iv.a) * 64.0 - 1e-9)))
-        k_hi = min(n_tab, int(math.ceil(float(u_iv.b) * 64.0 + 1e-9)))
-        while k_lo > 0 and not ((mp.iv.mpf(k_lo) * du_tab).b <= u_iv.a):
-            k_lo -= 1
-        while k_hi < n_tab and not ((mp.iv.mpf(k_hi) * du_tab).a >= u_iv.b):
-            k_hi += 1
-        require((mp.iv.mpf(k_lo) * du_tab).b <= u_iv.a and (mp.iv.mpf(k_hi) * du_tab).a >= u_iv.b, "d=7 bracket")
+        k_lo, k_hi, rad = node_bracket(u_iv, du_tab, 0, n_tab)
         v_min = mp.mpf("1e9")
         v_max = mp.mpf("-1e9")
-        lip = min(l1_psi7.b, u_iv.b)
         for k in range(k_lo, k_hi + 1):
-            uk = mp.iv.mpf(k) * du_tab
-            dist = max(abs(u_iv.a - uk.a), abs(u_iv.b - uk.b)) if k_lo == k_hi else (du_tab / mp.iv.mpf(2)).b
-            rad = (mp.iv.mpf(dist) * mp.iv.mpf(lip)).b
             lo_k = phi7_tab[k].a - rad
             hi_k = phi7_tab[k].b + rad
             if lo_k < v_min:
@@ -436,7 +446,7 @@ def verify_gate_3_odd_d7() -> None:
         require(abs(phi7_fast_iv(ub)) < rho7, f"d=7 |phi_7|<0.80 failed on {ub}")
     max_abs7_15 = max(
         abs(phi7_fast_iv(mp.iv.mpf([(mp.iv.mpf(k) * du_tab).a, (mp.iv.mpf(k + 1) * du_tab).b]))).b
-        for k in range(int(math.floor(3.4 * 64)), 15 * 64)
+        for k in range(floor_lo(U0 / du_tab), 15 * 64)
     )
     rho7_15 = mp.iv.mpf(max_abs7_15)
     kap7 = min((gam7 * U0 * U0).a, (-mp.iv.log(rho7)).a)
@@ -677,7 +687,6 @@ def verify_gate_3_even_d6() -> None:
     lip_B_c = mp.iv.sqrt(m4_6) / mp.iv.mpf(2)
     n_geo = 1100
     r_geo = mp.exp(mp.log(mp.mpf("0.51") / mp.mpf("0.0002")) / n_geo)
-    log_r_geo = float(mp.log(r_geo))
     u_geo_pts = [mp.mpf("0.0002") * (r_geo ** k) for k in range(n_geo)] + [mp.mpf("0.51")]
     H_geo_lo = []
     H_geo_hi = []
@@ -728,35 +737,21 @@ def verify_gate_3_even_d6() -> None:
     def phi6_AB_fast_iv(u_iv: mp.iv.mpf):
         if u_iv.b <= mp.mpf("2.81") and u_iv.a >= mp.mpf("0.49"):
             du_step = du_fine
-            scale_f = 256.0
             k_min_g, k_max_g = k_f_min, k_f_max
             tab = AB_fine
         else:
             du_step = du_coarse
-            scale_f = 16.0
             k_min_g, k_max_g = k_c_min, k_c_max
             tab = AB_coarse
-        k_lo = max(k_min_g, int(math.floor(float(u_iv.a) * scale_f - 1e-9)))
-        k_hi = min(k_max_g, int(math.ceil(float(u_iv.b) * scale_f + 1e-9)))
-        while k_lo > k_min_g and not ((mp.iv.mpf(k_lo) * du_step).b <= u_iv.a):
-            k_lo -= 1
-        while k_hi < k_max_g and not ((mp.iv.mpf(k_hi) * du_step).a >= u_iv.b):
-            k_hi += 1
-        require((mp.iv.mpf(k_lo) * du_step).b <= u_iv.a and (mp.iv.mpf(k_hi) * du_step).a >= u_iv.b, f"d=6 bracket {u_iv}")
+        k_lo, k_hi, rad = node_bracket(u_iv, du_step, k_min_g, k_max_g)
         a_min, a_max = mp.mpf("1e9"), mp.mpf("-1e9")
         b_min, b_max = mp.mpf("1e9"), mp.mpf("-1e9")
-        lip_A = min(l1_psi6.b, u_iv.b)
-        lip_B = min(l1_psi6.b, (lip_B_c * mp.iv.mpf(u_iv.b * u_iv.b)).b)
         for k in range(k_lo, k_hi + 1):
-            uk = mp.iv.mpf(k) * du_step
-            dist = max(abs(u_iv.a - uk.a), abs(u_iv.b - uk.b)) if k_lo == k_hi else (du_step / mp.iv.mpf(2)).b
-            radA = (mp.iv.mpf(dist) * mp.iv.mpf(lip_A)).b
-            radB = (mp.iv.mpf(dist) * mp.iv.mpf(lip_B)).b
             Ak, Bk = tab[k - k_min_g]
-            if Ak.a - radA < a_min: a_min = Ak.a - radA
-            if Ak.b + radA > a_max: a_max = Ak.b + radA
-            if Bk.a - radB < b_min: b_min = Bk.a - radB
-            if Bk.b + radB > b_max: b_max = Bk.b + radB
+            if Ak.a - rad < a_min: a_min = Ak.a - rad
+            if Ak.b + rad > a_max: a_max = Ak.b + rad
+            if Bk.a - rad < b_min: b_min = Bk.a - rad
+            if Bk.b + rad > b_max: b_max = Bk.b + rad
         return mp.iv.mpf([a_min, a_max]), mp.iv.mpf([b_min, b_max])
 
     # Certify [0.50, 2.80] in 2300 strips of exact width 0.001 using midpoint g_6(um) + exact |g_6'(u)| <= l1_psi6 / R_6(ub) + u:
@@ -777,7 +772,8 @@ def verify_gate_3_even_d6() -> None:
         R_m = mp.iv.sqrt(A_m * A_m + B_m * B_m)
         g_m = mp.iv.log(R_m) + mp.iv.mpf("0.5") * um * um
         lip_g = (l1_psi6 / mp.iv.mpf(R_b.a) + uhi).b
-        g_rad = ((hu6 / mp.iv.mpf(2)) * mp.iv.mpf(lip_g)).b
+        half_w = max(uhi.b - um.a, um.b - ulo.a)
+        g_rad = (mp.iv.mpf(half_w) * mp.iv.mpf(lip_g)).b
         g_b = g_m + mp.iv.mpf([-g_rad, g_rad])
         g6_mid_lo.append(g_b.a)
         g6_mid_hi.append(g_b.b)
@@ -814,7 +810,7 @@ def verify_gate_3_even_d6() -> None:
     du_16 = mp.iv.mpf(1) / mp.iv.mpf(32)
     max_R6_16 = max(
         mp.iv.sqrt(abs(Ab) ** 2 + abs(Bb) ** 2).b
-        for k in range(int(math.floor(2.8 * 32)), 16 * 32)
+        for k in range(floor_lo(U0 / du_16), 16 * 32)
         for Ab, Bb in [phi6_AB_fast_iv(mp.iv.mpf([(mp.iv.mpf(k) * du_16).a, (mp.iv.mpf(k + 1) * du_16).b]))]
     )
     rho6_16 = mp.iv.mpf(max_R6_16)
@@ -900,14 +896,9 @@ def verify_gate_3_even_d6() -> None:
         if u_lo_v < mp.mpf("0.50") and u_hi_v > mp.mpf("0.0002"):
             ua = max(mp.mpf("0.0002"), u_lo_v)
             ub_top = min(mp.mpf("0.50"), u_hi_v)
-            j0 = max(0, min(n_geo - 1, int(math.floor(math.log(max(1.0, float(ua) / 0.0002)) / log_r_geo)) - 1))
-            j1 = max(0, min(n_geo - 1, int(math.ceil(math.log(max(1.0, float(ub_top) / 0.0002)) / log_r_geo)) + 1))
-            while j0 > 0 and u_geo_pts[j0] > ua:
-                j0 -= 1
-            while j0 + 1 < n_geo and u_geo_pts[j0 + 1] <= ua:
-                j0 += 1
-            while j1 + 1 < n_geo and u_geo_pts[j1 + 1] < ub_top:
-                j1 += 1
+            j0 = max(0, min(n_geo - 1, bisect.bisect_right(u_geo_pts, ua) - 1))
+            j1 = max(j0, min(n_geo - 1, bisect.bisect_left(u_geo_pts, ub_top) - 1))
+            require(u_geo_pts[j0] <= ua and u_geo_pts[j1 + 1] >= ub_top, f"d=6 geo bracket {ua}..{ub_top}")
             for jj in range(j0, j1 + 1):
                 if H_geo_lo[jj] < lo_v: lo_v = H_geo_lo[jj]
                 if H_geo_hi[jj] > hi_v: hi_v = H_geo_hi[jj]
@@ -915,12 +906,9 @@ def verify_gate_3_even_d6() -> None:
         if u_hi_v > mp.mpf("0.50"):
             ua2 = max(mp.mpf("0.50"), u_lo_v)
             ub2_top = min(mp.mpf("2.80"), u_hi_v)
-            i0 = max(0, min(n_u6 - 1, int(math.floor((float(ua2) - 0.50) * 1000.0 - 1e-9))))
-            i1 = max(0, min(n_u6 - 1, int(math.ceil((float(ub2_top) - 0.50) * 1000.0 + 1e-9)) - 1))
-            while i0 > 0 and (mp.iv.mpf("0.50") + mp.iv.mpf(i0) * du_g).b > ua2:
-                i0 -= 1
-            while i1 + 1 < n_u6 and (mp.iv.mpf("0.50") + mp.iv.mpf(i1 + 1) * du_g).a < ub2_top:
-                i1 += 1
+            i0 = max(0, min(n_u6 - 1, floor_lo((mp.iv.mpf(ua2) - u_st) / du_g)))
+            i1 = max(i0, min(n_u6 - 1, ceil_hi((mp.iv.mpf(ub2_top) - u_st) / du_g) - 1))
+            require((u_st + mp.iv.mpf(i0) * du_g).a <= ua2 and (u_st + mp.iv.mpf(i1 + 1) * du_g).b >= ub2_top, f"d=6 mid bracket {ua2}..{ub2_top}")
             for ii in range(i0, i1 + 1):
                 if H_mid_lo[ii] < lo_v: lo_v = H_mid_lo[ii]
                 if H_mid_hi[ii] > hi_v: hi_v = H_mid_hi[ii]
@@ -1014,6 +1002,8 @@ def verify_gate_3_even_d6() -> None:
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
     verify_gate_1()
     verify_gate_2()
     verify_gate_3_odd_d7()

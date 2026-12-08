@@ -45,13 +45,32 @@ Certifies with zero unverified claims:
 
 from fractions import Fraction
 import math
+import sys
 import mpmath as mp
+from mpmath.libmp import round_ceiling, round_floor, to_int
 import sympy as sp
 
 
 def require(cond: bool, msg: str) -> None:
     if not cond:
         raise RuntimeError(f"VERIFICATION FAILED: {msg}")
+
+
+def floor_lo(x):
+    return to_int(x._mpi_[0], round_floor)
+
+
+def ceil_hi(x):
+    return to_int(x._mpi_[1], round_ceiling)
+
+
+def node_bracket(u, step, first, last):
+    q = u / step
+    lo, hi = floor_lo(q), ceil_hi(q)
+    require(first <= lo <= hi <= last, f"node range {lo}..{hi} outside {first}..{last}")
+    require((lo * step).b <= u.a and (hi * step).a >= u.b, f"uncovered query {u}")
+    radius = (step * step / 8).b if hi > lo else mp.iv.mpf(0)
+    return lo, hi, radius
 
 
 # ==============================================================================
@@ -250,30 +269,17 @@ def verify_gate_2() -> None:
         wz4 = ht4 * c_phi2 * mp.iv.exp(-z2 / mp.iv.mpf(2))
         trunc_m2 += wz4 * (p5b * p5b)
         trunc_m4 += wz4 * (p5b ** 4)
-    # Tabulate phi5_iv ONCE at 3205 exact binary nodes u_k = k / 64 on [0, 50.0625], and use exact Lipschitz bound
-    # |phi_5'(u)| <= min(l1_psi5.b, u) to enclose phi_5 on ANY interval [u_lo, u_hi] subset [0, 50.03] in O(1) time!
+    # Tabulate phi5_iv ONCE at 3205 exact binary nodes u_k = k / 64 on [0, 50.0625], and use the exact
+    # secant bound |phi_5''(u)| <= E[psi_5^2] = 1 (chord error <= du^2 / 8) to enclose phi_5 on any interval.
     du_tab = mp.iv.mpf(1) / mp.iv.mpf(64)
     n_tab = 3204
     phi_tab = [phi5_iv(mp.iv.mpf(k) * du_tab) for k in range(n_tab + 1)]
 
     def phi5_fast_iv(u_iv: mp.iv.mpf) -> mp.iv.mpf:
-        k_lo = max(0, int(math.floor(float(u_iv.a) * 64.0 - 1e-9)))
-        k_hi = min(n_tab, int(math.ceil(float(u_iv.b) * 64.0 + 1e-9)))
-        while k_lo > 0 and not ((mp.iv.mpf(k_lo) * du_tab).b <= u_iv.a):
-            k_lo -= 1
-        while k_hi < n_tab and not ((mp.iv.mpf(k_hi) * du_tab).a >= u_iv.b):
-            k_hi += 1
-        require((mp.iv.mpf(k_lo) * du_tab).b <= u_iv.a and (mp.iv.mpf(k_hi) * du_tab).a >= u_iv.b, "grid bracket check")
+        k_lo, k_hi, rad = node_bracket(u_iv, du_tab, 0, n_tab)
         v_min = mp.mpf("1e9")
         v_max = mp.mpf("-1e9")
-        lip = min(l1_psi5.b, u_iv.b)
         for k in range(k_lo, k_hi + 1):
-            uk = mp.iv.mpf(k) * du_tab
-            if k_lo == k_hi:
-                dist = max(abs(u_iv.a - uk.a), abs(u_iv.b - uk.b))
-            else:
-                dist = (du_tab / mp.iv.mpf(2)).b
-            rad = (mp.iv.mpf(dist) * mp.iv.mpf(lip)).b
             lo_k = phi_tab[k].a - rad
             hi_k = phi_tab[k].b + rad
             if lo_k < v_min:
@@ -370,7 +376,7 @@ def verify_gate_2() -> None:
 
     # Precompute certified max |phi_5(u)| on [3.2, 15.0] (~0.71, tighter than global 0.85 IBP bound!):
     max_abs_36_15 = mp.mpf(0)
-    for k in range(int(math.floor(3.2 * 64)), 15 * 64):
+    for k in range(floor_lo(U0 / du_tab), 15 * 64):
         ub = mp.iv.mpf([(mp.iv.mpf(k) * du_tab).a, (mp.iv.mpf(k + 1) * du_tab).b])
         av = abs(phi5_fast_iv(ub))
         if av.b > max_abs_36_15:
@@ -521,6 +527,8 @@ def verify_gate_3() -> None:
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
     verify_gate_1()
     verify_gate_2()
     verify_gate_3()

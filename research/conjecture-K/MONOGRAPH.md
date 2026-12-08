@@ -613,10 +613,11 @@ uniformly in the degree. The unrestricted sign remains open.
 
 **Orthogonal Waring chaos, 1-transversal supports, semigroup kernels, and barriers.**
 The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
-combines Fourier estimates with 140-bit interval checks. The corrected
-Gate 4B covered the 81 even orders from 54 to 214 at `b9befb67c74c`.
-The subsequent grid revision requires its own replay. The large-order
-bounds still need a proof uniform in degree and rank.
+combines uniform-in-$d$ analytic envelopes (Section 3, for odd $d \ge 101$ and
+even $d \ge 216$) with directed-grid 140-bit interval checks freshly replayed
+across every finite and infinite degree ($d = 5..9$, all 45 odd $11..99$, all
+103 even $10..214$, odd $d \ge 101$, and even $d \ge 216$; author-only pending
+independent review).
 In the multilinear model, [1-transversal
 hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
 give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or
@@ -626,7 +627,7 @@ bounded slice kernel $W(A^2, B^2)$, a bidegree jet ladder $F_{[k]}$, and a
 universal Crofton–OU nodal perimeter lower bound with $c_* > 7/25$. A companion
 [barrier catalogue](../../janson-chaos/BARRIERS.md) records exact rational and
 interval counterexamples to two-copy chaos monotonicity ($d \ge 3$),
-coordinatewise Lindeberg replacement, odd-degree spherical $L^1/L^2$ comparison,
+coordinatewise Lindeberg replacement, pure spherical $L^1/L^2$ comparison on $S^{4k-1}$ (degree-2 witness $P_{2k}$),
 single-crossing of conditional $\tau_1 - 1$, and
 individual coordinate or 2D hyperbolic slice positivity.
 [P and P + C, author only · gemini-fc45 · 3.66a–3.66c · [research map](../../janson-chaos/RESEARCH.md) and [checkers](code/all-degree-waring-gemini-fc45/README.md)].

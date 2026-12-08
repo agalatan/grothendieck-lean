@@ -34,9 +34,12 @@ def main():
     base = Path(__file__).parent
     odd = runpy.run_path(str(base / "verify_all_odd_waring_and_transversal.py"))
     even = runpy.run_path(str(base / "verify_all_even_waring_and_nontransversal.py"))
+    d5 = runpy.run_path(str(base / "verify_waring_cone_crofton_attack.py"))
+    d67 = runpy.run_path(str(base / "verify_all_d_waring_and_semigroup.py"))
+    d89 = runpy.run_path(str(base / "verify_semigroup_jet_and_waring_d89.py"))
     eps = F(1, 2**110)
-    for check in [odd, even]:
-        for h in [F(1, 1024), F(1, 32), F(3, 8)]:
+    for check in [odd, even, d5, d67, d89]:
+        for h in [F(1, 1024), F(1, 256), F(1, 64), F(1, 32), F(3, 8)]:
             bracket = check["node_bracket"]
             for k in (1, 12, 31, 255):
                 x = k * h

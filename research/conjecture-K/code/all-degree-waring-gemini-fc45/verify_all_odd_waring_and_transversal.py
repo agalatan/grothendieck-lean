@@ -621,43 +621,38 @@ def verify_gate_3_all_odd_above_101() -> None:
         return EXP_TUP_HI[ki]
 
     # Regime III (M in [0.015, 0.72] and ALL continuous S_{4,rem} in [0, S_{4,rem,max}(M)]):
-    dtau_f = mp.iv.mpf(1) / mp.iv.mpf(50)   # 0.02 on [0.90, 3.50] (130 cells)
-    dtau_c = mp.iv.mpf(1) / mp.iv.mpf(5)    # 0.20 on [3.50, 39.50] (180 cells)
-    tau_cells = []
-    for k in range(130):
-        ta_iv = (c_U + mp.iv.mpf(k) * dtau_f).a
-        tb_iv = (c_U + mp.iv.mpf(k + 1) * dtau_f).b
-        tau_cells.append((ta_iv, tb_iv, dtau_f))
-    base_c = mp.iv.mpf(7) / mp.iv.mpf(2)
-    for k in range(180):
-        ta_iv = (base_c + mp.iv.mpf(k) * dtau_c).a
-        tb_iv = (base_c + mp.iv.mpf(k + 1) * dtau_c).b
-        tau_cells.append((ta_iv, tb_iv, dtau_c))
+    # Split explicitly at EVERY band boundary (0.90, 1.50, 2.20, 2.95, 4.50, 8.00, 16.0, 39.5)
+    # so no tau-cell ever straddles a band endpoint (e.g. [2.94, 2.96] across 2.95).
+    sub_bands_g3 = [
+        ("0.90", "1.50", 30, None),   # Band 1a: [0.90, 1.50] at 0.02
+        ("1.50", "2.20", 35, d1m),    # Band 1m: [1.50, 2.20] at 0.02
+        ("2.20", "2.95", 38, d1b),    # Band 1b: [2.20, 2.95] at <= 0.02
+        ("2.95", "4.50", 31, d29),    # 3-pt band [2.95, 4.50] at 0.05
+        ("4.50", "8.00", 18, d45),    # 3-pt band [4.50, 8.00] at <= 0.20
+        ("8.00", "16.0", 40, d80),    # 3-pt band [8.00, 16.0] at 0.20
+        ("16.0", "39.5", 118, d160),  # 3-pt band [16.0, 39.5] at <= 0.20
+    ]
 
     tau_tup_cells = []
     pref_tup = []
     phi1_tup = []
     k0_tup = []
-    for ta_iv, tb_iv, d_t in tau_cells:
-        if ta_iv <= mp.mpf("1.50"):
-            p1 = mp.iv.exp(-min(cap_neg_1a.a, (c_quad_1a * ta_iv * ta_iv).a))
-        elif ta_iv <= mp.mpf("2.20"):
-            p1 = mp.iv.exp(-d1m)
-        elif ta_iv <= mp.mpf("2.95"):
-            p1 = mp.iv.exp(-d1b)
-        elif ta_iv <= mp.mpf("4.50"):
-            p1 = mp.iv.exp(-d29)
-        elif ta_iv <= mp.mpf("8.00"):
-            p1 = mp.iv.exp(-d45)
-        elif ta_iv <= mp.mpf("16.0"):
-            p1 = mp.iv.exp(-d80)
-        else:
-            p1 = mp.iv.exp(-d160)
-        pref = (mp.iv.mpf(2) / (pi_iv * r4_d0)) * d_t / (ta_iv * ta_iv)
-        tau_tup_cells.append((ta_iv._mpi_[0], tb_iv._mpi_[1], (tb_iv * tb_iv)._mpi_[1]))
-        pref_tup.append(pref._mpi_[1])
-        phi1_tup.append((pref * p1)._mpi_[1])
-        k0_tup.append((gam_rtd * ta_iv * ta_iv)._mpi_[0])
+    for vlo_s, vhi_s, n_sub, d_band in sub_bands_g3:
+        vlo_iv, vhi_iv = mp.iv.mpf(vlo_s), mp.iv.mpf(vhi_s)
+        d_sub = (vhi_iv - vlo_iv) / mp.iv.mpf(n_sub)
+        for k in range(n_sub):
+            ta_iv = vlo_iv + mp.iv.mpf(k) * d_sub
+            tb_iv = vhi_iv if k == n_sub - 1 else (vlo_iv + mp.iv.mpf(k + 1) * d_sub)
+            d_t = tb_iv - ta_iv
+            if d_band is None:
+                p1 = mp.iv.exp(-mp.iv.mpf(min(cap_neg_1a.a, (c_quad_1a * ta_iv * ta_iv).a)))
+            else:
+                p1 = mp.iv.exp(-d_band)
+            pref = (mp.iv.mpf(2) / (pi_iv * r4_d0)) * d_t / (ta_iv * tb_iv)
+            tau_tup_cells.append((ta_iv._mpi_[0], tb_iv._mpi_[1], (tb_iv * tb_iv)._mpi_[1]))
+            pref_tup.append(pref._mpi_[1])
+            phi1_tup.append((pref * p1)._mpi_[1])
+            k0_tup.append((gam_rtd * ta_iv * ta_iv)._mpi_[0])
 
     b1a_t = min(cap_neg_1a.a, (c_quad_1a * c_U * c_U).a)._mpi_[0]
     d1m_t, d1b_t = d1m._mpi_[0], d1b._mpi_[0]
@@ -785,7 +780,20 @@ def verify_gate_3_all_odd_above_101() -> None:
                 phi_sum_t = mpf_add(phi_sum_t, mpf_mul(phi1_tup[idx_t], fast_exp_tup_ub(exp_lo_t), PREC, round_up), PREC, round_up)
 
             phi_tail_t = mpf_mul(M_hi_t, phi_sum_t, PREC, round_up)
-            k_inf_iv = min((gam_rtd * t_end * t_end).a, (d160 * (one_iv / (r_safe_iv * r_safe_iv))).a)
+            # Explicit all-band minimum for r_j * tau across ALL bands in (0, inf) when tau >= t_end:
+            inv_r2_iv = one_iv / (r_safe_iv * r_safe_iv)
+            b1a_iv = mp.iv.mpf(min(cap_neg_1a.a, (c_quad_1a * c_U * c_U).a))
+            k_inf_cands = [
+                (gam_rtd * t_end * t_end).a,
+                (b1a_iv * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("1.50")) ** 2).a))).a,
+                (d1m * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("2.20")) ** 2).a))).a,
+                (d1b * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("2.95")) ** 2).a))).a,
+                (d29 * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("4.50")) ** 2).a))).a,
+                (d45 * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("8.00")) ** 2).a))).a,
+                (d80 * mp.iv.mpf(max(inv_r2_iv.a, ((t_end / mp.iv.mpf("16.0")) ** 2).a))).a,
+                (d160 * inv_r2_iv).a,
+            ]
+            k_inf_iv = mp.iv.mpf(min(k_inf_cands))
             rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d0 * t_end)) * mp.iv.exp(-d160 - k_inf_iv * om2_lo_iv / M_hi2)
             tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
             require(
@@ -1211,13 +1219,16 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         k0_t_d = []
         t_tup_d = []
         for ta, tb, tb2_hi, d_t in t_cells_d:
-            if ta <= U_sp_d.a:
-                p1 = mp.iv.exp(-d_mid)
-            elif ta <= U_sp2_d.a:
-                p1 = mp.iv.exp(-d_inf)
-            else:
-                p1 = mp.iv.exp(-d_inf2)
-            pr = (mp.iv.mpf(2) / (pi_iv * r4_d)) * d_t / (ta * ta)
+            # Take the weakest decay across ALL bands intersecting [ta, tb] (sound even when a cell straddles U_sp_d or U_sp2_d):
+            dec_cands = []
+            if ta <= U_sp_d.b:
+                dec_cands.append(d_mid.a)
+            if tb >= U_sp_d.a and ta <= U_sp2_d.b:
+                dec_cands.append(d_inf.a)
+            if tb >= U_sp2_d.a:
+                dec_cands.append(d_inf2.a)
+            p1 = mp.iv.exp(-mp.iv.mpf(min(dec_cands)))
+            pr = (mp.iv.mpf(2) / (pi_iv * r4_d)) * d_t / (ta * tb)
             t_tup_d.append((ta._mpi_[0], tb._mpi_[1], tb2_hi._mpi_[1]))
             pref_t_d.append(pr._mpi_[1])
             phi1_t_d.append((pr * p1)._mpi_[1])
@@ -1327,7 +1338,16 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
                     phi_sum_t = mpf_add(phi_sum_t, mpf_mul(phi1_t_d[idx_t], fast_exp_t4(exp_lo_t), PREC, round_up), PREC, round_up)
 
                 phi_tail_t = mpf_mul(M_hi_t, phi_sum_t, PREC, round_up)
-                k_inf_iv = min((gam_rtd_d * t_end_d * t_end_d).a, (d_inf2 * (one_iv / (r_safe_iv * r_safe_iv))).a)
+                # Explicit all-band minimum for r_j * tau across ALL bands in (0, inf) when tau >= t_end_d:
+                inv_r2_d = one_iv / (r_safe_iv * r_safe_iv)
+                k_inf_iv = mp.iv.mpf(
+                    min(
+                        (gam_rtd_d * t_end_d * t_end_d).a,
+                        (d_mid * mp.iv.mpf(max(inv_r2_d.a, ((t_end_d / U_sp_d) ** 2).a))).a,
+                        (d_inf * mp.iv.mpf(max(inv_r2_d.a, ((t_end_d / U_sp2_d) ** 2).a))).a,
+                        (d_inf2 * inv_r2_d).a,
+                    )
+                )
                 rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d * t_end_d)) * mp.iv.exp(-d_inf2 - k_inf_iv * om2_lo_iv / M_hi2)
                 tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
                 require(

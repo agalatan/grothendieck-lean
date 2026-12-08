@@ -97,8 +97,12 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `verify_semigroup_jet_and_waring_d89.py`,
   `verify_all_odd_waring_and_transversal.py`, and
   `verify_all_even_waring_and_nontransversal.py`). The additional
-  `verify_waring_grids.py` checks the cell boundaries. The Waring estimates
-  for arbitrary order remain **R** pending the uniform analytic argument. The
+  `verify_waring_grids.py` checks the directed cell boundaries and secant
+  radii across all five Waring checkers. Section 3 of
+  [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) supplies the uniform-in-$d$
+  analytic proofs for odd $d \ge 101$ and even $d \ge 216$, and all finite and
+  infinite interval gates were freshly replayed on the final scripts
+  (**P+C, author only**, pending independent mathematical review). The
   [qualitative proof](WARING.md) remains completely independent of their output.
 - **N.** A sampled margin, agreement of two quadratures or a search over a
   finite grid can guide a proof. None controls frequencies outside the grid,
@@ -254,8 +258,8 @@ for g in 1 2 3
 do
   PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate "$g" --workers 8 || exit 1
 done
-# Gate 4A (d in {10..52}):
-PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate 4 --degrees 10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52 --workers 8
+# Gate 4 (all 103 finite even degrees 10..214; ~40 min on 12 workers, or pass --degrees):
+PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate 4 --workers 12
 ```
 
 For Lean verification use the

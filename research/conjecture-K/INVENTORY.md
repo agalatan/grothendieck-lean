@@ -2317,15 +2317,15 @@ The two copies of B are identical. No proof or checker requires access to them.
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `code/all-degree-waring-gemini-fc45/README.md` | 6,956 B | `b0f723dd258ce2c6c98c597d6d5d14296620cd78abbf5cf29a2516a09f7f6f43` |
+| `code/all-degree-waring-gemini-fc45/README.md` | 8,343 B | `e317afa2abc7c04a3b58e598326b1a26b618c539fcad224ca0896e18bf7692b9` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py` | 36,344 B | `3962f081bf491b64fe63e0460f6ae3d9d02c934ff2adcdec8d73cc630ba18429` |
-| `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 54,539 B | `cc5c1ab66c256493a39e928763a4bcaa7646637036c9c5b35fdfa4d3528a6f51` |
+| `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 53,419 B | `ce00debe8b70aed93fd15aa321930e84f0f45b56d6031eed36c8351a74b971ba` |
 | `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 194,217 B | `fd4bd55363e71b3c4a9c8b76b41ab141d98534d38fc11948bf3051a5ebd44b61` |
-| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 71,793 B | `d03f679bfc585356bd1b03aa0660e27f7a537a4585bb9e2004790a2a343e811f` |
+| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 73,511 B | `ef7397c4e7199b5f2ac4f3071f6dbe19b95af270a57021e688cdfa0e3fbb8201` |
 | `code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py` | 15,418 B | `041e1896a083468a95decccd5600e8036c4e8c43080a5eabe6f55566d11978e6` |
 | `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 11,892 B | `f4e5e8b1b58ef527cd7e7ea7d451be6c6c1d6434d77f21645a213af6f4c3f48c` |
 | `code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py` | 27,352 B | `67d56d0ac73f045df90d6ae4754c52d3ba0d2866bb04ea701f454f74fccf804d` |
 | `code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py` | 21,209 B | `6e832d40d5495720705b51068b22d379e0b9c8df4cc14b583dd6157436a68238` |
-| `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 79,177 B | `796a403fd4cb0a341d99bde263b5c6790dc7f59cf8c40e1779c3a17391535cc2` |
-| `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,339 B | `31c8fa143994205f4625dfbd6e3106549a88aba902ccac28cf9b99bb157af60a` |
-| `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 3,158 B | `4b40ddf971898a00d305bcaf858b774e652138009df694eef3f0e0732ec7c966` |
+| `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 78,170 B | `748f2e3978cb44244076949099db2b24d5233a80fa9d02b0c4c477e9985947c3` |
+| `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,278 B | `1bdc2a4746912227dca52dcc35e8054fd2ff22becba819717df85b9228a7e8f7` |
+| `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 3,425 B | `c5c5fd14a370401f15663bde77827e7454ed675679a120b6d53aa15664ad112a` |
