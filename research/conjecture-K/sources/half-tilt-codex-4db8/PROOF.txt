@@ -347,8 +347,12 @@ In view of (3) and the second budget we only need, for v≥0,
 4. Replaying the scalar certificate
 
 From the repository root run
-  python3 research/conjecture-K/code/half-tilt-codex-4db8/check.py
-with Python 3.10 or later and assertions enabled. The left side of (5) is convex in u,
+  python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/check.py
+with Python 3.10 or later and assertions enabled. This covers u≤.064.
+For the Row 6 extension to .098 with coefficient .274 see GLOBAL.txt
+Appendix A and the additional replay commands there.
+
+The left side of (5) is convex in u,
 so the checker uses only 0 and .064. Here are all the integrands. Put
   θ=1+b/A+3b/B,   m=(2θ−1)θ+(b/A)²+(3b/B)²,  R=B/A,  z=ab/A².
 For an integrand g(t), write I(g)=∫_ℝ e^(−t)d² g(t) dy. Then

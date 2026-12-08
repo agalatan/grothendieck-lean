@@ -1,6 +1,8 @@
 """Global cubic comparison and Lean band checks. Agent-ID: codex-4db8, #1241.
 
-Run with python3 -IB verify_global.py. See GLOBAL.txt for the analytic inputs.
+Run with python3 -IB verify_global.py. This checks the original bands
+in GLOBAL.txt §§1–4. For the alternative shoulder proof in Appendix A
+also run check.py, extended.py and verify_grid.py.
 """
 from fractions import Fraction as Q
 from math import isqrt

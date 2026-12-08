@@ -67,6 +67,20 @@ private theorem polar (e : ℝ) (h k : L2G n) :
   simp only [Complex.sub_re, Complex.add_re, Complex.conj_re, witness, re_inner_witnessOf]
   ring
 
+/-- Keep the visible cubic pairing available for combining two supporting planes. -/
+theorem raw_trial {e : ℝ} (he : 0 < e) {h k : L2G n}
+    (hf : h + k ∈ Unimod (stdGaussian (n + n))) (hg : h - k ∈ Unimod (stdGaussian (n + n)))
+    (L : L2G n) {G ξ : L2G n} (hG : G ∈ H21 n) (hξ : ξ ∈ H10 n) :
+    e * ‖(H21 n).starProjection k‖ ^ 2 - ‖(H10 n).starProjection k‖ ^ 2 ≤
+      -2 * (inner ℂ L h).re + ‖ξ‖ ^ 2 + trialModuli L (G - ξ) - ‖G‖ ^ 2 / e +
+      ‖G - (e : ℂ) • (H21 n).starProjection k‖ ^ 2 / e := by
+  have hm := moduli_le hf hg L (G - ξ)
+  rw [inner_sub_left, Complex.sub_re] at hm
+  have hx := projection_charge (H10 n) (show (0 : ℝ) < 1 by norm_num) k hξ
+  simp only [one_mul, Complex.ofReal_one, one_smul, div_one] at hx
+  rw [projection_charge (H21 n) he k hG]
+  linarith only [hm, hx, sq_nonneg ‖ξ - (H10 n).starProjection k‖]
+
 /-- The trial estimate on unimodular Gaussian inputs. The visible test `A` is arbitrary.
 For `A = ℓZ` aligned with the projection of `h`, the linear term is exactly `-2ℓt`. -/
 theorem trial_bound {e : ℝ} (he : 0 < e) {h k : L2G n}
@@ -76,15 +90,41 @@ theorem trial_bound {e : ℝ} (he : 0 < e) {h k : L2G n}
       ‖(H10 n).starProjection h‖ ^ 2 - 2 * (inner ℂ A h).re + ‖B‖ ^ 2 / e +
       ‖ξ‖ ^ 2 + trialModuli (A + B) (G - ξ) - ‖G‖ ^ 2 / e +
       ‖G - (e : ℂ) • (H21 n).starProjection k‖ ^ 2 / e := by
-  have hm := moduli_le hf hg (A + B) (G - ξ)
-  rw [inner_add_left, inner_sub_left, Complex.add_re, Complex.sub_re] at hm
+  have hm := raw_trial he hf hg (A + B) hG hξ
+  rw [inner_add_left, Complex.add_re] at hm
   have hb := projection_charge (H21 n) he h ((H21 n).neg_mem hB)
   rw [inner_neg_left, Complex.neg_re, norm_neg] at hb
-  have hx := projection_charge (H10 n) (show (0 : ℝ) < 1 by norm_num) k hξ
-  simp only [one_mul, Complex.ofReal_one, one_smul, div_one] at hx
-  rw [polar, projection_charge (H21 n) he k hG]
-  linarith only [hm, hb, hx, sq_nonneg ‖ξ - (H10 n).starProjection k‖,
+  rw [polar]
+  linarith only [hm, hb,
     div_nonneg (sq_nonneg ‖-B - (e : ℂ) • (H21 n).starProjection h‖) he.le]
+
+/-- A prescribed radius can be smaller or larger than the optimizer's
+remote norm. At zero, use any unit vector of the remote subspace. -/
+theorem exists_exact_cubic (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjection]
+    (hR : R ≤ H21 n) (hu : ∃ q ∈ R, ‖q‖ = 1)
+    {r : ℝ} (hr : 0 ≤ r) {G₀ : L2G n} (hG₀ : G₀ ∈ H21 n) :
+    ∃ G ∈ H21 n, ‖R.starProjection G‖ = r ∧
+      ‖G - G₀‖ ^ 2 = (r - ‖R.starProjection G₀‖) ^ 2 := by
+  let v := R.starProjection G₀
+  have hv : v ∈ R := R.starProjection_apply_mem _
+  obtain ⟨q, hq, h1, hdir⟩ : ∃ q ∈ R, ‖q‖ = 1 ∧ (‖v‖ : ℂ) • q = v := by
+    by_cases hz : v = 0
+    · obtain ⟨q, hq, h₁⟩ := hu
+      exact ⟨q, hq, h₁, by simp [hz]⟩
+    have hn := norm_ne_zero_iff.mpr hz
+    refine ⟨(‖v‖ : ℂ)⁻¹ • v, R.smul_mem _ hv, ?_, ?_⟩
+    · rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm, inv_mul_cancel₀ hn]
+    · exact smul_inv_smul₀ (by exact_mod_cast hn) _
+  let w := ((r - ‖v‖ : ℝ) : ℂ) • q
+  have hw : w ∈ R := R.smul_mem _ hq
+  refine ⟨G₀ + w, (H21 n).add_mem hG₀ (hR hw), ?_, ?_⟩
+  · rw [map_add, Submodule.starProjection_eq_self_iff.mpr hw]
+    change ‖v + ((r - ‖v‖ : ℝ) : ℂ) • q‖ = r
+    rw [Complex.ofReal_sub, sub_smul, hdir, add_sub_cancel, norm_smul, h1,
+      mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr]
+  · rw [add_sub_cancel_left]
+    change ‖((r - ‖v‖ : ℝ) : ℂ) • q‖ ^ 2 = (r - ‖v‖) ^ 2
+    rw [norm_smul, h1, mul_one, Complex.norm_real, Real.norm_eq_abs, sq_abs]
 
 /-- Clip just the projection onto a remote subspace of the cubic chaos.
 Both the remaining component and the exact distance are recorded. -/

@@ -91,7 +91,7 @@ theorem low_amplitude (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2
   have hc := List.all_eq_true.mp checked d hd
   unfold checkCell at hc
   cases ha : envRowAtPure envRowsTight massS (1/4) d.i with
-  | none => simp [ha] at hc
+  | none => rw [ha] at hc; contradiction
   | some a =>
     rw [ha] at hc
     have hrow := tight_scalar_rows _ _ _ v hm hred _ _ _ ha

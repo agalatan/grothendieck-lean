@@ -117,20 +117,30 @@ splits the real pairing at amplitudes $0.75881$, $0.7963$ and $0.88175$.
   when removing the identity tail. At the high end
   [HalfTiltHigh](../Grothe/LowerAnalytic/HalfTiltHigh.lean) clips the first-chaos test and
   [HalfTiltEnd](../Grothe/LowerAnalytic/HalfTiltEnd.lean) applies the existing witness bound.
-- [HalfTiltMiddle](../Grothe/LowerAnalytic/HalfTiltMiddle.lean) needs two supporting planes
-  from the historical witness and a weighted Gram estimate. Its proof uses one mixture of the planes.
+- On $[0.75881,0.7963]$, [HalfTiltReprice](../Grothe/LowerAnalytic/HalfTiltReprice.lean)
+  and [HalfTiltFourth](../Grothe/LowerAnalytic/HalfTiltFourth.lean) derive the two supporting
+  planes from the current rows. The native check
+  [`row03_covers`](../Grothe/Lower/HalfTiltNode.lean) finds a usable Stein node in every
+  moment cell of row 3. [`SphereComparison`](../Grothe/LowerAnalytic/HalfTiltAligned.lean)
+  supplies the modulus estimates at 14 prescribed remote radii.
+  [`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) checks both interval covers and
+  the quadratic maxima on 32 rectangles in the Lean kernel.
 - [HalfTiltTrial](../Grothe/LowerAnalytic/HalfTiltTrial.lean) proves the variational
   inequality and the exact distance after clipping the remote projection.
-  [HalfTiltProfiles](../Grothe/LowerAnalytic/HalfTiltProfiles.lean) uses it to convert
-  expected-modulus estimates on bounded trials into the last nine quadratic estimates.
+  For $0.7963<t<0.88175$, [HalfTiltProfiles](../Grothe/LowerAnalytic/HalfTiltProfiles.lean)
+  uses [`ProfileComparison`](../Grothe/LowerAnalytic/HalfTiltFixed.lean) on the remote
+  balls for the last nine bands, with a clipping cost only on their boundaries.
   [HalfTiltGlobal](../Grothe/LowerAnalytic/HalfTiltGlobal.lean) checks the continuous
   coverage and the rational quadratic maxima.
 
 The transfer `lower_of_comparisons` gives $200000/142633\le K$ conditional on
-`ShoulderComparison` and `ProfileComparison`. These two interior estimates remain open in Lean.
+`SphereComparison` and `ProfileComparison`. Both ask for a linear correction to each
+cubic test and remain open in Lean. Neither quantifies over the unimodular pair.
 The [paper calculation](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
-and [coefficient replay](../research/conjecture-K/code/half-tilt-codex-4db8/verify_global.py)
-use §7.5.17 and the archived cubic rows. The unconditional `main_bounds` is unchanged.
+describes the Lean route in §5 and Appendix A. The
+[grid replay](../research/conjecture-K/code/half-tilt-codex-4db8/verify_grid.py)
+checks the Rice prices independently. Sections 1–4 give a separate proof using the
+archived rows. The unconditional `main_bounds` is unchanged.
 
 The complete registry of native facts is `data/axioms/native.txt`; the default report
 is `scratch/Axioms.lean`, with its required declarations in

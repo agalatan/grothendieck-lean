@@ -29,6 +29,14 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 | node caps: piece facts | `Grothe.LowerAnalytic.pieceRange_KKx<i>_<J>` | `Grothe/LowerAnalytic/CapPieces/RKKx<i>_<J>.lean` | `pieceRangeOKNu` over consecutive pieces of a localised node, on one grid | `nodeCap_KKx<i>`, through `pieceOneOKNu_of_range` |
 | node caps: chord facts | `Grothe.LowerAnalytic.chordsOKRowKK` | `Grothe/LowerAnalytic/CapRowKK/Assembly.lean` | `chordOKLow`: the cap of every chord node of the row is above the chord of its two vertex nodes, at the vertex caps lowered by `10⁻¹²` | `capsRowKK`, through `nodeCaps_of_vertexCapsNu` |
 
+The conditional pure cubic bound also uses
+[`Grothe.Lower.row03_covers`](../Grothe/Lower/HalfTiltNode.lean).
+For each moment cell of row 3 it checks that a stored Stein node has scale at least
+$0.24$ and meets the revised price at remote norm $0.22$. The proof of `row03_node`
+extends this price to larger norms. The rectangle checks in
+[`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
+The extra node search is independent of `main_bounds`.
+
 Lean kernel-checks the spectral polynomial majorants and scale chords for `Grothe.Lower.certMassRow`.
 The witness module took about four minutes to build on Linux with two CPUs available. The axiom
 audit restricts both the mass certificate and `mass_law_bound` to Lean's three standard axioms.

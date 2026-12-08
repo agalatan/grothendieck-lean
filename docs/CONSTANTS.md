@@ -105,9 +105,11 @@ six-sector estimate in §7.5.17. Its Lean reduction takes the analytic estimates
 
 At $\varepsilon=7519/10000$ the [global cubic comparison](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
 gives the cap $142633/200000$ and reciprocal $200000/142633>1.4022$.
-This research result depends on the same six-sector estimate. The conditional Lean theorem
-`HalfTilt.lower_of_comparisons` requires the supporting planes, Gram estimate and bounded-trial
-comparison in the interior. `HalfTilt.exterior_bound` covers the two outer intervals unconditionally.
+The [Lean reduction](../Grothe/LowerAnalytic/HalfTiltResult.lean) `HalfTilt.lower_of_comparisons`
+assumes [`SphereComparison`](../Grothe/LowerAnalytic/HalfTiltAligned.lean) at 14 fixed
+remote radii and [`ProfileComparison`](../Grothe/LowerAnalytic/HalfTiltFixed.lean)
+for nine profile bands. Both Gaussian comparisons remain open in Lean.
+`HalfTilt.exterior_bound` proves the cap unconditionally for $t\le 0.75881$ and $t\ge 0.88175$.
 
 | number | what it is | where |
 |---|---|---|

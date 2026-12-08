@@ -1,15 +1,14 @@
 import Grothe.LowerAnalytic.CapNodes
 import Grothe.LowerAnalytic.HalfTiltEnd
-import Grothe.LowerAnalytic.HalfTiltMiddle
-import Grothe.LowerAnalytic.HalfTiltProfiles
+import Grothe.LowerAnalytic.HalfTiltFixed
 import Grothe.LowerAnalytic.HalfTiltRetune
 
 /-!
 # Reduction to the two interior Gaussian comparisons
 
-The two outer intervals use only the existing certificate. The shoulder
-requires two supporting planes and a weighted Gram estimate. Above it the
-remaining input is a bound for expected moduli on bounded cubic tests.
+The two outer intervals use only the existing certificate. The interior
+uses the same remote projection in both ranges. The two modulus comparisons
+are statements on cubics independent of the original unimodular pair.
 
 Agent-ID: codex-4db8, #1245.
 -/
@@ -18,7 +17,7 @@ set_option warningAsError true
 
 namespace Grothe.LowerAnalytic.HalfTilt
 
-open Grothe.Lower
+open MeasureTheory Grothe.Lower
 
 /-- On the two outer intervals the pure witness bound is unconditional. -/
 theorem exterior_bound {n : ℕ} (hn : 2 ≤ n) {f g : L2G n}
@@ -29,47 +28,54 @@ theorem exterior_bound {n : ℕ} (hn : 2 ≤ n) {f g : L2G n}
   · exact low_amplitude tailNodeCaps_cert hn hf hg (by linarith only [hl])
   · exact high_amplitude tailNodeCaps_cert hn hf hg hu
 
-/-- Two old supporting planes share the same visible cubic. The Gram estimate
-uses the energy x in the remote coordinates. -/
-def ShoulderComparison : Prop :=
-  ∀ (n : ℕ), 2 ≤ n → ∀ f g : L2G n,
-    f ∈ Unimod (stdGaussian (n+n)) → g ∈ Unimod (stdGaussian (n+n)) →
-    0.75881 < tOf n f g → tOf n f g ≤ 0.7963 →
-    ∃ z x : ℝ, z^2 ≤ 2 * ‖QhOf n f g‖ ^ 2 ∧ x + tOf n f g ^ 2 ≤ Real.pi/4 ∧
-      ArchivedPlanes (tOf n f g) (‖PkOf n f g‖ ^ 2) (‖QkOf n f g‖ ^ 2) z ∧
-      RemoteGram (tOf n f g) (‖QkOf n f g‖ ^ 2) x
+theorem remote_radius {n : ℕ} {f g : L2G (n+1)}
+    (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1)))) (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
+    (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) = (tOf (n+1) f g : ℂ) • zeta0 n) :
+    ‖(remote n).starProjection (kOf (n+1) f g)‖ ^ 2 + tOf (n+1) f g ^ 2 ≤ Real.pi/4 := by
+  have hfm : Measurable (trunc ⇑f) := measurable_trunc (Lp.stronglyMeasurable f).measurable
+  have hgm : Measurable (trunc ⇑g) := measurable_trunc (Lp.stronglyMeasurable g).measurable
+  have hfb := norm_trunc_le ⇑f
+  have hgb := norm_trunc_le ⇑g
+  rw [remote_norm hfm hgm hfb hgb f g (trunc_ae hf) (trunc_ae hg)]
+  exact pres_sq_add_tOf_sq_le_pi_div_four hfm hgm hfb hgb f g (trunc_ae hf) (trunc_ae hg) hP
 
-/-- The expected-modulus input for the clipped and dilated profiles. -/
-def ProfileComparison : Prop :=
-  ∀ (n : ℕ), 2 ≤ n → ∀ f g : L2G n,
-    f ∈ Unimod (stdGaussian (n+n)) → g ∈ Unimod (stdGaussian (n+n)) →
-    0.7963 < tOf n f g → tOf n f g < 0.88175 →
-    ∃ (R : Submodule ℂ (L2G n)) (_ : R.HasOrthogonalProjection), R ≤ H21 n ∧
-      ‖R.starProjection (kOf n f g)‖ ^ 2 + tOf n f g ^ 2 ≤ Real.pi/4 ∧
-      ∀ b ∈ bands.drop 12, (b.lo : ℝ) ≤ tOf n f g → tOf n f g ≤ b.hi →
-        ModulusEstimate b (hOf n f g) R
+private theorem interior (hs : SphereComparison) (hp : ProfileComparison)
+    {n : ℕ} (hn : 0 < n) {f g : L2G (n+1)}
+    (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1)))) (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
+    (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) = (tOf (n+1) f g : ℂ) • zeta0 n)
+    (ht : 0.75881 < tOf (n+1) f g ∧ tOf (n+1) f g < 0.88175) :
+    VOf (n+1) (7519/10000) 0 f g ≤ 713165/1000000 := by
+  have hrad := remote_radius hf hg hP
+  rcases le_or_gt (tOf (n+1) f g) 0.7963 with hl | hl
+  · exact shoulder_bound tailNodeCaps_cert hs hn f g hf hg hP ht.1.le hl hrad
+  apply profile_cap hl.le (by linarith only [ht.2])
+  intro b hb h₁ _
+  have hh := profile_bound hb (h := hOf (n+1) f g) (k := kOf (n+1) f g)
+    (by rwa [hOf_add_kOf]) (by rwa [hOf_sub_kOf]) h₁ (remote n) (remote_le n) hrad
+    (aligned_profile hp hn hP hb)
+  rw [hOf_add_kOf, hOf_sub_kOf] at hh
+  exact hh
 
-private theorem real_cap (hs : ShoulderComparison) (hp : ProfileComparison)
+private theorem real_cap (hs : SphereComparison) (hp : ProfileComparison)
     {n : ℕ} (hn : 2 ≤ n) {f g : L2G n}
     (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n))) :
     VOf n (7519/10000) 0 f g ≤ 713165/1000000 := by
   by_cases ht : tOf n f g ≤ 0.75881 ∨ 0.88175 ≤ tOf n f g
   · exact exterior_bound hn hf hg ht
   push Not at ht
-  rcases le_or_gt (tOf n f g) 0.7963 with hl | hl
-  · obtain ⟨z, x, hz, hx, hr, hg'⟩ := hs n hn f g hf hg ht.1 hl
-    rw [VOf_zero]
-    linarith only [middle_bound ht.1.le hl hz hx hr hg']
-  obtain ⟨R, hR, hle, hrad, hm⟩ := hp n hn f g hf hg hl ht.2
-  apply profile_cap hl.le (by linarith only [ht.2])
-  intro b hb h₁ h₂
-  have hh := profile_bound hb (h := hOf n f g) (k := kOf n f g)
-    (by rwa [hOf_add_kOf]) (by rwa [hOf_sub_kOf]) h₁ R hle hrad (hm b hb h₁ h₂)
-  rw [hOf_add_kOf, hOf_sub_kOf] at hh
-  exact hh
+  obtain ⟨m, rfl⟩ : ∃ m, n=m+1 := ⟨n-1, by omega⟩
+  obtain ⟨ζ, hζ, hζ1, hP⟩ := exists_frame_vector (m+1) (Nat.succ_pos m) (hOf (m+1) f g)
+  obtain ⟨W, hW⟩ := exists_Cop_eq (Nat.succ_pos m) hζ hζ1
+  have hP' : (H10 (m+1)).starProjection (hOf (m+1) (Cop W f) (Cop W g)) =
+      (tOf (m+1) (Cop W f) (Cop W g) : ℂ) • zeta0 m := by
+    rw [hOf_Cop, P_Cop, hP, map_smul, hW, tOf_Cop]
+    rfl
+  rw [← VOf_Cop W]
+  exact interior hs hp (by omega) (Cop_unimod W hf) (Cop_unimod W hg) hP'
+    (by rwa [tOf_Cop])
 
 /-- The two remaining interior comparisons imply the exact finite-matrix bound. -/
-theorem lower_of_comparisons (hs : ShoulderComparison) (hp : ProfileComparison)
+theorem lower_of_comparisons (hs : SphereComparison) (hp : ProfileComparison)
     {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K := by
   have hcap (n : ℕ) (hn : 2 ≤ n) : WitnessCap n (7519/10000) 0 (713165/1000000) := by
     intro f hf g hg
