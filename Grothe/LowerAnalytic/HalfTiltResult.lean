@@ -1,5 +1,6 @@
 import Grothe.LowerAnalytic.CapNodes
 import Grothe.LowerAnalytic.HalfTiltCertified
+import Grothe.LowerAnalytic.HalfTiltCore
 import Grothe.LowerAnalytic.HalfTiltEnd
 import Grothe.LowerAnalytic.HalfTiltRetune
 import Grothe.LowerAnalytic.HalfTiltSectors
@@ -94,5 +95,11 @@ theorem lower_of_sectors (hs : SectorComparison) (hv : VariationComparison)
   have hc := base_of_sectors hs hv
   have hp := prices_of_samples riceSamples_cert
   exact lower_of_comparisons (spheres_of_base hc hp) (profiles_of_base hc hp) hK
+
+/-- It suffices to supply the bounded family of scalar and quadratic
+enclosures and the directional estimate for a remote cubic. -/
+theorem lower_of_ellipse (hs : EllipseComparison) (hv : VariationComparison)
+    {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
+  lower_of_sectors (sector_of_prices hs) hv hK
 
 end Grothe.LowerAnalytic.HalfTilt

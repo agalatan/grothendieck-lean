@@ -111,6 +111,8 @@ remote radii and [`ProfileComparison`](../Grothe/LowerAnalytic/HalfTiltFixed.lea
 for nine profile bands. The further reduction `HalfTilt.lower_of_sectors` proves both
 from two open analytic estimates on [six coefficients and a first variation](../Grothe/LowerAnalytic/HalfTiltSectors.lean).
 The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supplies all the Gaussian prices.
+For the sector inequality, [`sector_iff_core`](../Grothe/LowerAnalytic/HalfTiltCore.lean)
+restricts the translation to $[0,10]$ and the squared perturbation norm to $[0,64]$.
 `HalfTilt.exterior_bound` proves the cap unconditionally for $t\le 0.75881$ and $t\ge 0.88175$.
 
 | number | what it is | where |

@@ -152,6 +152,17 @@ trial to the required scale. Two analytic estimates remain open.
 - [`VariationComparison`](../Grothe/LowerAnalytic/HalfTiltSectors.lean) bounds the
   first variation in two linear directions by the deficit of one remote cubic.
 
+For the first estimate, [`sector_exterior`](../Grothe/LowerAnalytic/HalfTiltCore.lean)
+covers translations of modulus at least ten, perturbations of squared norm
+at least 64, or even coefficient pairs of norm at least seven.
+Its [inverse-distance estimate](../Grothe/LowerAnalytic/HalfTiltSingular.lean)
+is uniform in the location of the pole. Rotation reduces the rest to a real
+translation. The [confocal inequality](../Grothe/LowerAnalytic/HalfTiltEllipse.lean)
+gives a sufficient condition with five real parameters. For each translation
+and pair of even coefficients, one positive function must bound both a
+scalar integral and a quadratic form in the three odd coefficients.
+`lower_of_ellipse` uses that condition in place of `SectorComparison`.
+
 The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) bounds 39 distinct
 values of an integral over one complex Gaussian. Lean proves concavity in the
 noise variance, including at zero, using a [small-ball inequality](../Grothe/LowerAnalytic/HalfTiltSmallBall.lean)

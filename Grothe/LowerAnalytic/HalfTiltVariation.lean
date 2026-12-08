@@ -29,7 +29,7 @@ def variation (a : TiltRow) (q u v : ℂ) : ℝ :=
     (u * fibreB 1 z + v * fibreB 2 z + (u + ((a.ρ : ℝ) : ℂ) * conj v) / 2) /
       ‖Lf a.l a.β z + q‖ ∂gaussC
 
-private theorem normalized_int {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+theorem normalized_int {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {A D : Ω → ℂ} (ha : Integrable A μ) (hd : Integrable D μ) :
     Integrable (fun x => hre (A x) (D x) / ‖A x‖) μ := by
   have hn := Complex.continuous_re.comp_aestronglyMeasurable

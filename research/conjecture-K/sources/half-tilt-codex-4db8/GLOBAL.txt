@@ -378,6 +378,72 @@ each side. The single native computation riceSamples_checked verifies
 the rational comparisons and representability checks. All error
 estimates and the passage to RiceSamples are proved in Lean.
 
+5.4. Reducing the sector comparison to a bounded domain
+
+After reflecting Z in the second modulus the two fields have the form
+X+D₊ and X+D₋, where X=L+q. Write D₊=K+O and D₋=K−O. Here K is the
+even perturbation and O is the odd one. In the orthonormal basis
+
+  1, |Z|²−1, Z²/√2, Z, Z(|Z|²−2)/√2, conj Z
+
+the coefficients of D₊ are
+
+  ( (A+ρ conj B)/2, A, B, C−αD, D, E ).
+
+Write S for the sum of their squared moduli, also E|D₊|²=E|D₋|².
+Theorems allowance_ge and allowance_even bound the allowed quadratic
+cost below by both S/2 and .695(|A|²+|B|²).
+For each sign put
+
+  R(X,Y)=2|X+Y|−2|X|−2 Re(conj X · Y)/|X|.
+
+At X=0 take the last term as zero. The two linear terms in the
+average cancel in O and leave precisely twice the first variation in
+K. It therefore suffices to show E R(X,D±)≤S/2 for each sign.
+
+If S≥64, use R(X,Y)≤4|Y|≤|Y|²/4+16. This also suffices when
+|A|²+|B|²≥49, since the cost is then at least 32 as well as S/2,
+and hence at least the average S/4+16. For |q|≥10 use instead
+R(X,Y)≤|Y|²/|X| when X≠0, by the tangent to the square root.
+On t=|Z|²≤10 we have |L|≤20/3, hence 1/|X|≤3/10. On t≥10, let
+L(U)=−q, possible by radial continuity. The identity
+
+  Re(conj(Z−U) · (L(Z)−L(U)))
+    =(a+b(t+|U|²)/2)|Z−U|² + b(t−|U|²)²/2
+
+gives |X|≥|Z−U| since a≥.54 and b≥.134. The point Z=U is null.
+Cauchy–Schwarz in the six basis functions gives |D±|²≤S t³ on
+this tail. Uniformly in U,
+
+  E[1_{t≥10} t³/|Z−U|] ≤ (1366+2000) exp(−10) < 1/5.
+
+Outside the unit disk centred at U use the radial sixth moment.
+Inside use t³ exp(−t)≤1000 exp(−10) and the planar integral 2π
+of inverse distance over a unit disk. Adding the two regions for t
+gives E R≤(.3+.2)S. This proves sector_exterior. Phase rotation then
+reduces the remaining domain to q∈[0,10] real, S≤64 and |A|²+|B|²≤49.
+
+5.5. A sufficient condition with five real parameters
+
+Fix q,A,B and let x=L+q+K, y=O. For any positive m,
+
+  |x+y|+|x−y| ≤ m+|x|²/m + (|y|²−Re(conj x · y)²/(m²+|x|²))/m.
+
+To see this, write s and d for the half-sum and half-difference of
+the two moduli. Then s²+d²=|x|²+|y|², sd=Re(conj x · y), d²≤|x|².
+Multiplying the gap by m(m²+|x|²) gives
+
+  (m(s−m)−d²)² + (|x|²−d²)((s−m)²+d²) ≥ 0.
+
+Choose the same positive function m(Z) for all odd coefficients.
+The first two terms give a scalar integral. The last term integrates
+to a quadratic form in the six real coordinates of C,D,E. Theorem
+sector_of_prices proves that it suffices to bound the scalar integral
+by the reference plus the linear and even allowances and the quadratic
+form by the odd allowance. The parameters needing such a function
+are 0≤q≤10 and |A|²+|B|²≤49. The existence of these functions with
+both bounds remains open in Lean.
+
 Appendix A. Fixed-radius trials on the shoulder (#1245)
 
 A.1. The two current rows
