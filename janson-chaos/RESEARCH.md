@@ -122,6 +122,8 @@ These results are author-only paper arguments with arithmetic checks.
 | Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
+| How are sign changes reflected in high Hermite degrees? | [Weighted sign tails and the crossing count](SIGN_TAIL.md) |
+| Can a homogeneous harmonic maximize in the full chaos? | [Radial variations and cubic dimension obstruction](RADIAL_VARIATION.md) |
 | What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
@@ -255,6 +257,9 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
 | Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |
 | Growing order, more than $1-(2/\pi)/(5407/6561)$ of gradient energy in $o(d^2)$ directions with fixed positive slack | Eventual strict sharp comparison | [P+C, subspace test](KYFAN.md) |
+| Unit weighted chaos $d\ge2$ with $M=\mathbb E\lvert F\rvert\ge c$ | $\Pr(\lvert F\rvert\le s)>(89/250)Ms/(1+8s/3)$ for $s>0$, with bounds on both regularizations at zero | [P+C, weighted spectral estimate](RADIAL_VARIATION.md#a-lower-bound-at-zero-without-harmonicity) |
+| Homogeneous harmonic local maximum in the full chaos with $M\ge c$, allowing a spare coordinate for odd $d$ | Explicit dimension test for $d\ge3$. Along such maxima as $d\to\infty$, $\liminf n/d^3>19/100$ for even orders and $>7/25$ for odd orders | [P+C, Laguerre variations](RADIAL_VARIATION.md) |
+| Sign of a global weighted maximizer, $d\ge2$ | The tail above $N$ divided by $W_d\sqrt{d/N}$ tends to a limit at most $c$, strictly smaller for nonlinear inputs | [P+C, crossing count](SIGN_TAIL.md) |
 | Global maximizer allowing fresh weighted coordinates, itself ordinary with partial Laplacians converging to zero, including countable squarefree inputs | Its sign has no projections of orders $1,\ldots,d-1$. There is an additional strict bound on harmonic tests in finite dimension | [P, Mellin endpoint and raising operators](MELLIN.md#a-boundary-form-and-the-lower-sign-projections) |
 | Nonlinear global maximizer $X+\sigma G$ with $X$ ordinary of order $d\ge3$, $\sigma>0$ and $G$ independent Gaussian of weight $d$ | On countably infinitely many old coordinates the second-variation deficit is nonzero at $r=\max(1,\lceil(d-2)/3\rceil)$ and noncompact in grades $r<k<d$ | [P, lower grades](TILT.md#a-necessary-gap-in-the-lower-grades) |
 | Every nonlinear global maximizer on the positive-weight space | Strictly positive $\mathbb E[\lvert F\rvert Q]$ with $Q=(I+L/d)(\tau-1)$ | [P, strict sign](NODAL_SIGN.md) |
