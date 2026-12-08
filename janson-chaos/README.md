@@ -74,30 +74,57 @@ To read the result, two things suffice: `Chaos/Statement.lean` (definitions only
 proofs, importing only Mathlib) and the statements in `Chaos/MainResult.lean` and
 `Chaos/Moments.lean`.
 
-## Janson's question
+## The extremal problem
 
-On a fixed Wiener chaos all $`L^p`$ norms are equivalent, so one can ask which
-elements make the ratio $`\lVert X\rVert_p/\lVert X\rVert_2`$ largest. In *Gaussian
-Hilbert Spaces* (Cambridge University Press, 1997), Corollary 7.36 answers this for
-even integers $`p`$, and Remark 7.37 (p. 104) asks about the other exponents. Janson
-writes $`n`$ for the order of the chaos, which is $`d`$ on this page (here $`n`$ is
-always the number of Gaussian variables). In his notation $`H^{:n:}`$ is the chaos of
-order $`n`$ and $`{:}\xi^n{:}`$ is a Wick power, the Hermite polynomial of degree $`n`$
-in a single Gaussian variable $`\xi`$. The remark reads, in his notation:
+Fix the order $`d`$ and an exponent $`p`$, and let $`\mathcal H_d`$ be the Wiener chaos
+of order $`d`$ (any number of variables). All $`L^p`$ norms are equivalent on
+$`\mathcal H_d`$, so the ratio $`\lVert F\rVert_p/\lVert F\rVert_2`$ is bounded there.
+The extremal problem has two parts:
+
+1. **The value.** What is the supremum of $`\lVert F\rVert_p/\lVert F\rVert_2`$ over
+   nonzero $`F\in\mathcal H_d`$?
+2. **The extremal elements.** Is the supremum attained, and by which $`F`$?
+
+In *Gaussian Hilbert Spaces* (Cambridge University Press, 1997), Janson solved part 1
+for even integers $`p`$ and exhibited one maximizer: Corollary 7.36 gives the sharp
+bound, with equality for a Wick power, the Hermite polynomial $`\mathrm{He}_d(\xi)`$ of
+a single Gaussian variable $`\xi`$. It does not say that Wick powers are the only
+maximizers. Remark 7.37 (p. 104) then asks whether a Wick power is still a maximizer
+for the other exponents. In his notation the order is $`n`$ (our $`d`$; on this page
+$`n`$ is the number of variables), $`H^{:n:}`$ is the chaos and $`{:}\xi^n{:}`$ the
+Wick power:
 
 > The corollary shows that if $`n\ge 1`$ and $`p`$ is an even integer $`\ge 2`$, then
 > $`\lVert X\rVert_p/\lVert X\rVert_2`$ is maximized for $`X\in H^{:n:}`$ by taking $`X`$
 > to be a Wick power $`{:}\xi^n{:}`$. We do not know whether this holds for other
 > values of $`p`$.
 
-Where the question stands:
+**What this package settles.** For $`1\le p<2`$ and every order $`d`$, both parts:
 
-| Exponent | Is the ratio maximized by a Wick power? |
-|---|---|
-| $`p`$ an even integer | Yes (Janson, Corollary 7.36). |
-| $`1\le p<2`$ | **No, in every order $`d\ge 2`$** (this package). The supremum is $`\lVert Z\rVert_p`$ and no polynomial chaos attains it. Larsson-Cohn (2002) had shown that the Wick power fails for large $`d`$. |
-| $`p>2`$, not an even integer | Open. The theorem above bounds the ratio from below, which says nothing about its maximum. |
-| $`0<p<1`$ | Not treated here. Larsson-Cohn's result for large $`d`$ covers this range. |
+1. the supremum is the Gaussian value $`\lVert Z\rVert_p`$, the same in every order;
+2. it is attained only for $`d=1`$. For $`d\ge 2`$ there is **no** maximizer: every
+   nonzero $`F`$ is strictly below the supremum, and it is approached only by sequences
+   that converge in law to a Gaussian, such as normalized sums of many independent
+   copies of one element.
+
+In particular the answer to Janson's question is no for $`1\le p<2`$ in every order
+$`d\ge 2`$: the Wick power is not a maximizer.
+
+For $`p>2`$ the same proof solves the opposite problem: the **infimum** of the ratio is
+$`\lVert Z\rVert_p`$, attained only for $`d=1`$.
+
+| Exponent | Supremum of the ratio on $`\mathcal H_d`$ | Attained? |
+|---|---|---|
+| $`p`$ an even integer | the value at a Wick power (Janson, Corollary 7.36) | yes, by Wick powers; whether only by them is not stated there |
+| $`1\le p<2`$ | $`\lVert Z\rVert_p`$ (**this package**) | only for $`d=1`$; for $`d\ge 2`$ by no element |
+| $`p>2`$, not an even integer | open | open (Janson's question) |
+| $`0<p<1`$ | not treated here | Larsson-Cohn (2002): not by a Wick power when $`d`$ is large |
+
+Larsson-Cohn's result holds for every $`0<p<2`$ and large $`d`$; it compares the Wick
+power with normalized sums of independent Wick powers. Lean proves the inequalities and
+the equality cases for polynomials in finitely many variables; that the bound is
+approached, and the statements for countably many variables, are in the
+[paper](main.pdf).
 
 ## Further results
 

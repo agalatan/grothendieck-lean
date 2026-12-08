@@ -44,8 +44,9 @@ Consequently $\|F\|_p\le\|G\|_p$ for $1\le p<2$ and
 $\|F\|_p\ge\|G\|_p$ for $2<p<\infty$. All these inequalities are strict
 for $d\ge2$, and the Gaussian value is approached in every order, so it
 is the exact supremum, respectively infimum, of $\|F\|_p/\|F\|_2$ on
-each chaos. For $1\le p<2$ this answers a question of Janson on the
-extremal elements of a Wiener chaos. The proof expresses the difference
+each chaos, and for $d\ge2$ there is no extremal element. For
+$1\le p<2$ this solves the extremal problem for $\|F\|_p/\|F\|_2$ on a
+Wiener chaos and answers a question of Janson. The proof expresses the difference
 of the two squared excesses as a positive mixture of densities, whose
 mixing weight is the square of a derivative; it is obtained by adding an
 independent imaginary Gaussian and varying the variances of complex
@@ -121,30 +122,45 @@ the tail probabilities at every threshold would force $|F|$ and $|G|$
 to have the same law, because their second moments agree.
 \end{remark}
 
-\subsection{Janson's question}
+\subsection{The extremal problem}
 On a fixed chaos all $L^p$ norms are equivalent; this is a consequence
-of hypercontractivity, see~\cite[Theorem~5.10]{Janson}. It is therefore
-natural to ask for the extreme values of $\|F\|_p/\|F\|_2$ on $\HH_d$
-and for the elements that attain them.
-Janson~\cite[Corollary~7.36]{Janson} showed that for even integers
-$p\ge2$ the ratio is maximized by a Wick power $\He_d(X_1)$, and
-remarked~\cite[Remark~7.37]{Janson}: ``We do not know whether this holds
-for other values of $p$.'' Larsson-Cohn~\cite{LC} showed that for each
-$0<p<2$ the Wick power fails to be a maximizer in all sufficiently
-high orders. He compared it with normalized sums of independent Wick
-powers, which converge in law to a Gaussian variable.
+of hypercontractivity, see~\cite[Theorem~5.10]{Janson}. For each order
+$d$ and each exponent $p$ this raises an extremal problem with two
+parts: to determine the value
+\[
+ M_{d,p}=\sup\bigl\{\|F\|_p/\|F\|_2:\ F\in\HH_d,\ F\ne0\bigr\},
+\]
+and to determine the extremal elements, that is, whether the supremum is
+attained and by which $F$. The same two questions can be asked about
+the infimum of the ratio.
 
-Theorem~\ref{th:main} identifies the answer for $1\le p<2$: in every
-order the supremum of the ratio is the Gaussian value $\|G\|_p$. For
-$d\ge2$ no element of $\HH_d$ attains it, even with countably many
-inputs; in particular the Wick power is not a maximizer in any order
-$d\ge2$, and there is no maximizer at all.
+Janson~\cite[Corollary~7.36]{Janson} determined $M_{d,p}$ for even
+integers $p\ge2$ and showed that it is attained by a Wick power
+$\He_d(X_1)$; the corollary does not assert that Wick powers are the
+only maximizers. He then asked whether a Wick power is a maximizer for
+the other exponents~\cite[Remark~7.37]{Janson}: ``We do not know whether
+this holds for other values of $p$.'' Larsson-Cohn~\cite{LC} showed that
+for each $0<p<2$ the Wick power fails to be a maximizer in all
+sufficiently high orders. He compared it with normalized sums of
+independent Wick powers, which converge in law to a Gaussian variable.
 
-For $p>2$ the theorem bounds the ratio from below and so identifies its
-\emph{infimum}. For even integers $p\ge4$ this lower bound is due to
+Theorem~\ref{th:main} solves both parts of the problem for $1\le p<2$:
+\[
+ M_{d,p}=\|G\|_p\qquad\text{for every } d\ge1,
+\]
+and the supremum is attained if and only if $d=1$. For $d\ge2$ there is
+no extremal element, even with countably many inputs: every nonzero $F$
+lies strictly below $M_{d,p}$. In particular the answer to Janson's
+question is negative for $1\le p<2$ in every order $d\ge2$. By
+Theorem~\ref{th:stability} the supremum is approached only along
+sequences that converge in law to a Gaussian variable.
+
+For $p>2$ the theorem solves the opposite problem: the \emph{infimum}
+of $\|F\|_p/\|F\|_2$ on $\HH_d$ is $\|G\|_p$, attained if and only if
+$d=1$. For even integers $p\ge4$ this lower bound is due to
 Azmoodeh, Malicet, Mijoule and Poly~\cite{AMMP}. Our result says nothing
-about the maximum of the ratio for $p>2$ that is not an even integer,
-nor about the range $0<p<1$; both remain open.
+about $M_{d,p}$ for $p>2$ that is not an even integer, nor about the
+range $0<p<1$; both remain open.
 
 \subsection{Further results}
 The scalar theorem has three extensions, proved in
