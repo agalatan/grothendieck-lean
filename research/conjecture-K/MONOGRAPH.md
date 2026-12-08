@@ -444,6 +444,28 @@ gives a separate test in terms of $\mathbb E\sqrt{1+T}$ and $\mathbb E|\nabla T|
 It applies to sequences with arbitrarily large limiting fourth cumulants
 [P, author only · codex-a6e3 · 3.40 · [proof](sources/uniform-chaos-codex-a6e3/LOW.md)].
 
+**Asymmetric flattenings.** Let $\omega$ be the largest operator norm of the
+unit chaos tensor across splits $k$ versus $d-k$ with $1\le k<d/2$ (empty maximum zero).
+For every $d\ge2$ the strict Gaussian comparison holds if
+$\omega\le1/(600\cdot34^d)$. The proof uses the mixed estimate
+$\mathbb E[F^2Y^2]\le15+9^d\omega^2$ for every unit chaos $Y$ of the same
+even degree and the signed estimates of 3.38–3.39. Thus a failure would force
+a correlation with a lower-degree product at an asymmetric split
+[P + C, author only · codex-a6e3 · 3.41 · [proof](sources/uniform-chaos-codex-a6e3/CUTS.md)
+· [checker](code/uniform-chaos-codex-a6e3/cuts.py)].
+
+**Simultaneous projection.** Singular-value truncation of one flattening can
+lose symmetry or leave another cut large. Orthogonal projection onto successive
+symmetrized products treats all selected cuts together. Including the balanced
+cut yields a quantitative approximation by a sum of projected products plus
+an independent Gaussian. This gives strict comparison for some coupled sums
+with a linear block. In a separate reduction, replacing Gaussian coordinates
+by signs costs $O_d(\delta^{1/4})$ in the absolute moment of a multilinear
+form of maximum influence $\delta$. Neither reduction settles general coupled
+products or strictness from a supremum alone
+[P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
+· [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.
