@@ -31,8 +31,10 @@ $$
 The power $D_d^{3/4}$ comes from retaining the three central binomial
 factors in each Wick triangle. The cutoff is larger than
 $d^4/(196\cdot64^d)$ by a factor $9D_d^{3/2}/100\ge144/25$.
-The exponential base remains open. See [§5](#5-weight-the-contractions-by-their-degree)
-for the strongest cutoffs in this note, including the zero-skewness case.
+See [§5](#5-weight-the-contractions-by-their-degree) for the strongest
+cutoffs in this note, including the zero-skewness case. From order 47,
+the [cubic spectrum](SIXTH_BOUND.md) improves them further, with exponential
+base $34.81$ in the cutoff denominator. The optimal base remains open.
 
 ### Enlarged cutoff in every order
 

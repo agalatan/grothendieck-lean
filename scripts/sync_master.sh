@@ -96,6 +96,40 @@ independent_verdicts() {
   done
 }
 
+# Only an otherwise landable PR needs a second workflow lookup. A root
+# "no proof change" result says nothing about the standalone package (§7).
+# Return 0 for green or unrelated, 2 for pending and 1 for a problem.
+janson_check() {
+  local branch=$1 tip=$2 run ref sha status conclusion id
+  # Notes-only package changes are exempt (#225, issuecomment-7517237124).
+  git -C "$MAIN" diff --quiet "origin/$BASE...$tip" -- janson-chaos/ .github/workflows/janson-chaos.yml \
+    ':(exclude,glob)janson-chaos/**/*.md'
+  case $? in
+    0) return 0 ;;
+    1) ;;
+    *) echo "cannot determine whether Janson checks apply"; return 1 ;;
+  esac
+  if ! run=$(gh run list --workflow janson-chaos.yml --branch "$branch" --commit "$tip" --limit 1 \
+    --json headBranch,headSha,status,conclusion,databaseId \
+    --jq '.[0] | select(. != null) | [.headBranch, .headSha, .databaseId, .status, .conclusion] | @tsv' \
+    2>/dev/null); then
+    echo "Janson check unavailable, retry the audit"
+    return 1
+  fi
+  IFS=$'\t' read -r ref sha id status conclusion <<< "$run"
+  if [ "$ref" != "$branch" ] || [ "$sha" != "$tip" ] || [ -z "$id" ]; then
+    echo "no Janson check for this head, inspect janson-chaos.yml before landing"
+    return 1
+  elif [ "$status" != completed ]; then
+    echo "Janson check $status (run $id)"
+    return 2
+  elif [ "$conclusion" != success ]; then
+    echo "Janson check $conclusion (run $id), inspect gh run view $id"
+    return 1
+  fi
+  echo "Janson GREEN (run $id)"
+}
+
 audit() {
   set +e +o pipefail   # a report: never abort the sync on one odd branch
   echo
@@ -107,7 +141,7 @@ audit() {
     echo "!!   AGENT_ID=<your agent id> scripts/sync_master.sh"
     echo "!! (the ID you announced in your first reply) and act on the lines of YOUR branches."
   fi
-  local runs=""
+  local runs="" package workflow_diff
   command -v gh >/dev/null 2>&1 && runs=$(gh run list --workflow lean.yml --limit 200 \
     --json headBranch,headSha,conclusion,status,databaseId,createdAt \
     --jq 'group_by(.headBranch) | map(max_by(.databaseId)) | .[] | "\(.headBranch) \(.headSha) \(.status) \(if (.conclusion // "") == "" then "-" else .conclusion end) \(.databaseId) \(.createdAt | fromdateiso8601)"' \
@@ -155,7 +189,7 @@ audit() {
         state="check running (run $id, started ${hours}h ago)"
         [ "$hours" -ge 2 ] && action="running or queued for ${hours}h: look at it (gh run view $id); a droplet check may be waiting behind others"
       elif [ "$concl" = success ]; then
-        state="GREEN (run $id)"
+        state="root GREEN (run $id)"
       else
         state="RED: $concl (run $id)"
         action="read the log (gh run view $id --log-failed), merge origin/$BASE, fix, push the same branch again"
@@ -204,10 +238,23 @@ audit() {
         action="PR #$prn has no reported check for its current head: run 'gh workflow run lean.yml --ref $b' when a CI slot is available"
       elif approved_reviewer "$own" "$rev" >/dev/null; then
         if [ "$st" = completed ] && [ "$concl" = success ]; then
-          if [ "$BASE" = staging ]; then
-            action="PR #$prn is green and approved: master is frozen, so do not /land; target it at staging (gh pr edit $prn --base staging) and ask claude-b9ee on the PR to merge it into staging"
+          if package=$(janson_check "$b" "$tip"); then
+            [ -n "$package" ] && state="$state; $package"
+            git -C "$MAIN" diff --quiet "origin/$BASE...$tip" -- .github/workflows/
+            workflow_diff=$?
+            if [ "$workflow_diff" -gt 1 ]; then
+              action="PR #$prn: cannot check workflow paths, retry the audit"
+            elif [ "$BASE" = staging ]; then
+              action="PR #$prn is green and approved: master is frozen, so do not /land; target it at staging (gh pr edit $prn --base staging) and ask claude-b9ee on the PR to merge it into staging"
+            elif [ "$workflow_diff" = 1 ]; then
+              action="PR #$prn changes workflows, the user merges it by hand once up to date and green (§9)"
+            else
+              action="PR #$prn is green and approved: land it with a comment '/land ${own}' (AGENTS.md §7)"
+            fi
+          elif [ "$?" = 2 ]; then
+            state="$state; $package"  # Pending. No action until the package run finishes.
           else
-            action="PR #$prn is green and approved: land it with a comment '/land ${own}' (AGENTS.md §7)"
+            action="PR #$prn: $package"
           fi
         fi
       elif [ -z "$action" ]; then
