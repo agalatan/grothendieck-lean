@@ -131,11 +131,13 @@ limits show that an absolute error tending to zero is too much to ask.
 
 For squarefree supports with no three disjoint edges and pair
 codegree at most two, order six now follows from the [star case](STAR_SIX.md)
-and [disjoint-pair test](MATCHING_SIX.md). At order five, can one
-retain enough petal factors in the star calculation and
-charge the residual dependence in the two-hit tangent? The latter
-uses only the mean of the two-hit products at order six
-[P + C for order six, author only · codex-a6e3 · #1065].
+and [disjoint-pair test](MATCHING_SIX.md). At [order five](MATCHING_FIVE.md)
+the conditional spectral test handles maximum vertex degree at most 20.
+Deleting a vertex of higher degree leaves an intersecting family.
+The remaining case has no common point in this residual family, so
+there are at most 36 residual edges. Can one separate the petals by
+coordinate sign changes and retain more factors in the star estimate?
+[P + C for the stated cases, author only · codex-a6e3 · #1065].
 
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
 and a remainder. A projected product can contain contraction corrections.
@@ -159,9 +161,8 @@ arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
 also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
 the [linear case](LINEAR_MATCHING.md) works in every order from two.
-[Pair codegree two](PAIR_MATCHING.md) now works from order seven.
-In orders five and six, can the loss from repeated hits be paid by
-retaining more of the independent products in the star estimate?
+The [pair codegree two proof](PAIR_MATCHING.md) from order seven
+extends to [order six](MATCHING_SIX.md), with the order-five gap above.
 For larger codegrees even the choice of coordinates in
 [star smoothing](STAR_SMOOTHING.md) needs a substitute.
 The [balanced case](BALANCED.md) works without triple codegree
