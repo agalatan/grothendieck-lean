@@ -246,6 +246,12 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
 
 ## 4. Quantify and extend the high-degree results
 
+- Can the [necessary conditions for approaching $2\sqrt2/\pi$](ANGLE_RIGIDITY.md)
+  hold simultaneously? In particular, can a single chaos level mimic a
+  sine wave on bounded rescaled displacements while its fourth moment
+  diverges and all its fixed-slot flattenings vanish in operator norm?
+  Ruling this out would improve the uniform bound. The sharp comparison
+  would still require an estimate down to $\sqrt{2/\pi}$.
 - [Subspace estimates](KYFAN.md) force diffuse gradient energy at
   near-maximizers. Can one convert these one-index restrictions to
   quantitative bounds on the asymmetric tensor cuts? The argument

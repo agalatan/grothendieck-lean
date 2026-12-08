@@ -70,6 +70,12 @@ $$
 The last inequality follows by concavity on $[2,3]$ and checking both
 endpoints, since $1/6\le\log(6/5)\le1/5$. This proves (1).
 
+For a different limit, as $d$ grows with $\mathbb E|F|\to2\sqrt2/\pi$
+at unit variance, [the local noise law](ANGLE_RIGIDITY.md) determines
+the whole weak limit on the scale $j/d$. This uses ordinary degrees and
+requires no maximizer. The first atom is carried by $j=d$ alone in
+the limit.
+
 ## Counting crossings
 
 For the sign of $F$, let $J$ count the sign-changing zeros of

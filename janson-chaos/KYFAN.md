@@ -47,6 +47,11 @@ tests when the rank is comparable to $d^2$. The [shifted angular
 estimate](SHIFT.md) works for rank $d^2$ at 90% gradient mass from
 order 75, with no restriction on the other coordinates.
 
+Under the stronger hypothesis $\mathbb E|F|\to2\sqrt2/\pi$,
+[the angular subspace estimate](ANGLE_RIGIDITY.md) gives vanishing
+gradient mass even in $O(d^2)$ directions. Its equation (16) gives
+an explicit bound on this mass for each $d\ge4$.
+
 ## A bounded-function estimate
 
 Fix an $r$-dimensional subspace $S$ and decompose the order-$d$ projection

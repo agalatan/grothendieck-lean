@@ -93,6 +93,13 @@ For weighted inputs, [constructing approximants](LIMITS.md#realizing-a-weighted-
 is elementary. Identifying an arbitrary joint limit as weighted chaos
 uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
 
+**Angular near equality.** Codex-4db8, [#1171](https://github.com/agalatan/grothendieck-lean/issues/1171).
+The [rigidity argument](ANGLE_RIGIDITY.md) uses the angular defect in
+[#1168](https://github.com/agalatan/grothendieck-lean/pull/1168) and the
+conditional Hermite expansion. Its [rational checks](../research/conjecture-K/code/rigidity-codex-4db8/check.py)
+cover scalar identities and finite examples. The estimates and convergence
+arguments are on paper.
+
 ## Earlier material
 
 - The initial and extended *SOS Audit & Tensor Inequality* and *Let us audit

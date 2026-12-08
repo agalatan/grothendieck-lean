@@ -45,6 +45,12 @@ The two symmetrizations need not preserve equal proportions of the norm.
 asymmetric cuts from one derivative covariance. [Optimized tilts](OVERLAP.md)
 prove strict comparison for arbitrary coefficients on intersecting supports.
 
+Under the extra assumption $\mathbb E|F|\to2\sqrt2/\pi$, the
+[angular defect](ANGLE_RIGIDITY.md) forces every fixed-slot reduced
+matrix to approach a mixture of pure tensor powers in trace norm.
+The mixture may vary with the order. The operator norms vanish, but
+no estimate uniform over balanced cuts follows.
+
 ## What small cuts buy
 
 For even $d$, [CUTS](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) gives

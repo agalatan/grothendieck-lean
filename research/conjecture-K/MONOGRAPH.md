@@ -846,6 +846,14 @@ order two. The sharp comparison remains open in general.
 [P + C, author only · codex-a6e3 · 3.33 · #1087 · [proof](../../janson-chaos/RESOLVENT.md)
 and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 
+**Near equality at the angular bound.** If the absolute moments of
+unit real chaoses tend to $2\sqrt2/\pi$, the angle becomes uniform
+and every fixed derivative order aligns with the gradient line. A
+conditional Hermite expansion then locates the sign energies at odd
+squares on the scale of the order. The fourth moments must diverge
+despite a bounded limiting law. No such sequence is known.
+[P, author only · codex-4db8 · 3.33a · #1171 · [proof](../../janson-chaos/ANGLE_RIGIDITY.md)].
+
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
 for every cubic of H₂,₁; the same bound with every Gaussian buffer, E|q + √v·W| ≤ (√π/2)√(u + v) for every v ≥ 0
 (PVD); same-variance remote domination, D(q) ≥ 0 for every remote cubic; and exact remote K at every price p > 0. For
