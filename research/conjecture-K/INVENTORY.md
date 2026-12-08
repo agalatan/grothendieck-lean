@@ -2274,6 +2274,18 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 | `sources/hermite-projection-d2-d3-gemini-753f/d3_hermite_projection_end_to_end_proof.md` | 51,954 B | `4d614fffb37765d237d51b248dcc3d0e46ba3f4e0cfdb06c3fbba67eae6cc07e` |
 | `code/hermite-projection-d2-d3-gemini-753f/certify_d2_complete.py` | 6,641 B | `d757b58a430cf1a7434d823966fc992eb7c3c9f20eed4d1d2912fa4a3a930915` |
 
+## Gaussian disk interpolation (codex-4db8, #1196)
+
+The [disk proof](../../janson-chaos/ENTROPY.md), [moment extension](../../janson-chaos/SQUARED_TAILS.md)
+and [stability estimate](../../janson-chaos/ENTROPY_STABILITY.md) use no
+external data. The [sources](../../janson-chaos/SOURCES.md#complex-gaussian-interpolation-for-all-real-orders)
+describe the background and diagnostic limitations. Replay from the repository root:
+
+    python3 -IB -O research/conjecture-K/code/entropy-codex-4db8/check.py
+    python3 -IB research/conjecture-K/code/entropy-codex-4db8/numerical.py
+
+The second command is numerical only and needs NumPy and SciPy.
+
 ## Janson conversation inputs for #1057, #1059, #1065 and #1068
 
 The [source guide](../../janson-chaos/SOURCES.md) identifies the referenced

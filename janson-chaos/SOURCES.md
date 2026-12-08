@@ -19,6 +19,28 @@ The same checker verifies the exact two-direction example and why the
 single-line conditions miss it
 (codex-8b2f, [#1167](https://github.com/agalatan/grothendieck-lean/issues/1167)).
 
+## Complex Gaussian interpolation for all real orders
+
+Codex-4db8, [#1196](https://github.com/agalatan/grothendieck-lean/issues/1196).
+Larsson-Cohn's dissertation synopsis §3, p. 12, discusses Janson's
+extremal question and the independent-copy comparison. For the smooth
+covariance derivative see [Voigtlaender, Theorem 1](https://arxiv.org/pdf/1710.03576#page=3).
+Related complex Gaussian arguments include [Huang's second-order formula](https://arxiv.org/pdf/2304.12970)
+and [Ivanisvili and Kalantzopoulos on complex hypercontractivity](https://arxiv.org/pdf/2407.18053).
+The [disk proof](ENTROPY.md) derives the covariance formula directly
+and combines Wick cancellation with the [Stein kernel](STEIN.md).
+It does not rely on an extremal assertion from those papers. The
+stability and countable extensions use Gaussian hypercontractivity
+(Nourdin and Peccati, Theorem 2.8.12 and Corollary 2.8.14).
+
+Run the [coefficient checks](../research/conjecture-K/code/entropy-codex-4db8/check.py)
+with python3 -IB -O. The [numerical diagnostic](../research/conjecture-K/code/entropy-codex-4db8/numerical.py)
+uses NumPy and SciPy, comparing a real integral with two orders of Gaussian
+quadrature in (3) of [Squared excesses](SQUARED_TAILS.md). It truncates
+the real integral at 15 and has no certified error bound. In particular the
+higher Hermite examples converge slowly. Neither script is an assumption
+of the analytic proof.
+
 ## Dilation, blocks and the mixture test
 
 Codex-8b2f, [#1152](https://github.com/agalatan/grothendieck-lean/issues/1152).
@@ -306,7 +328,7 @@ uv run --script "$base/continuation.py"
 | [Stability](STABILITY.md), [Directions](DIRECTIONS.md) and [Rounds 6–9](ROUNDS.md) | [transfer.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) checks the scalar bounds and compares leaf names with witness uses. It does not prove validity or coverage. |
 | [Round 11 and extensions](GRAM.md) | [round11.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py) checks kernel algebra, the [two ranges](SPECTRAL.md), the [five-factor contradiction](CROSSING.md), [subspace constants](KYFAN.md) and [trigamma arithmetic](MELLIN.md). It does not check the analytic or compactness arguments. |
 | [Diagonal estimates](DRIFT.md) | [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) bounds the tail of the exact drift series, brackets its zero and certifies the scalar inequalities for the replacement potentials. |
-| [Sharp variance](SHARP_VARIANCE.md) | [Exact signed-row verifier](../research/conjecture-K/code/uniform-chaos-codex-a6e3/sharp_variance.py) uses python-flint 0.9.0 for the Poisson system, then checks every equation and every even difference in orders 2–100 with integers. It also checks the obstruction at order eight. The uniform moment argument is analytic. |
+| [Sharp variance](SHARP_VARIANCE.md) | [Exact signed-row verifier](../research/conjecture-K/code/uniform-chaos-codex-a6e3/sharp_variance.py) uses python-flint 0.9.0 for the Poisson system, then checks every equation and every even difference in orders 2–100 with integers. It also checks the obstruction at order eight. The uniform moment argument is analytic. The first uv run may download python-flint and its dependencies. |
 | [Gaussian mixture](MIXTURE.md) | [mixture.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/mixture.py) verifies the squared multiplier minorant, finite subspace tests and elementary constants in the terminal examples. |
 | [Posterior overlap](POSTERIOR.md) | [posterior.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/posterior.py) checks rational inequalities, tracks the arithmetic of constants such as the factor 48, and enumerates finite signed Walsh examples. The estimates producing those constants are analytic. The uniform transfer uses uniform.py and mixture.py. |
 | [Damping](DAMPED.md) and [shift](SHIFT.md) | [damped.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/damped.py) checks the linear multiplier estimate, moment bounds and finite rows in rational arithmetic. |
@@ -325,6 +347,7 @@ uv run --script "$base/continuation.py"
 | [Unconditional sixth-moment bound](SIXTH_BOUND.md) | Run `python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/sixth_bound.py`. The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/sixth_bound.py) verifies the scalar tails, the cutoff transition at 47, and small factorial and Hermite tests with exact arithmetic. |
 | [Cubic spectrum](CUBIC_SPECTRUM.md) | Run `python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/cubic_spectrum.py`. The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/cubic_spectrum.py) uses integers and fractions for orders 5–299, the two tails and the Stein comparison. The tensor identities are on paper. |
 | [Signed contractions](SLOT_GRAM.md) | [slot_gram.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/slot_gram.py) checks the fifth-order cone, polynomial intervals and representative variance identities. Run it with Python 3 and the preceding four-factor replay. |
+| [All-order variance](VARIANCE_LIFT.md) | Run [variance_lift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/variance_lift.py) and [variance_scalar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/variance_scalar.py) with uv. The first run may download SymPy 1.14.0. The polynomial checks cover every degree. |
 | [Stein product](STEIN_PRODUCT.md), [four factors](FOUR_FACTORS.md) and [lower modes](LOWER_MODES.md) | [contractions.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py) checks constants, slot counts and the six-vertex diagram. Binary tensors test the derivative and cumulant identities independently. The [triangle checker](../research/conjecture-K/code/four-factors-codex-8b2f/check.py) verifies the new rational estimates and samples the factorial identity. See [the proof and command](FOUR_FACTORS.md) by codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070). The tensor argument is analytic. |
 | [Optimized tilts](OVERLAP.md) | [overlap.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py) checks the tilt thresholds and [intersect.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py) the pairwise intersection case. Use the earlier uniform and mixture checks as well. |
 | [Diagonal and signed sum](SPREAD.md) | [spread.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/spread.py) checks the scalar polynomial comparisons and rational constants. |
