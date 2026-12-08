@@ -50,8 +50,9 @@ full sweep. Degree 11 alone took 124 seconds on one core. The
 [81-degree Gate 4B run](https://github.com/agalatan/grothendieck-lean/issues/1089#issuecomment-7513981679)
 took 1,156 seconds with ten workers at `b9befb67c74c`, before the grid
 revision. A subset run establishes only the selected numerical checks.
-[Odd Gate 3](../../../../janson-chaos/WARING_ODD.md) has a uniform
-derivation for odd orders from 101. The even extension remains open.
+[Odd Gate 3](../../../../janson-chaos/WARING_ODD.md) and
+[even Gate 3](../../../../janson-chaos/WARING_EVEN.md) have uniform
+derivations from orders 101 and 216 respectively (**P+C, author only**).
 The odd checker now includes every band meeting a frequency cell and
 bounds the infinite remainder separately for each residual scale.
 

@@ -2318,10 +2318,10 @@ The two copies of B are identical. No proof or checker requires access to them.
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `code/all-degree-waring-gemini-fc45/README.md` | 7,113 B | `646ca70797bc6db74ab7e31de9c44450bcdcc3ecce83c6624ed4c5859cb72852` |
+| `code/all-degree-waring-gemini-fc45/README.md` | 7,175 B | `e3c7897ede4d5c3814029e81042f84cfa7aec5023952f260dab685df3d78cbd0` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py` | 36,344 B | `3962f081bf491b64fe63e0460f6ae3d9d02c934ff2adcdec8d73cc630ba18429` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 54,539 B | `cc5c1ab66c256493a39e928763a4bcaa7646637036c9c5b35fdfa4d3528a6f51` |
-| `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 194,217 B | `fd4bd55363e71b3c4a9c8b76b41ab141d98534d38fc11948bf3051a5ebd44b61` |
+| `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 194,834 B | `61f9e156df866809b691f51a6e7b177bb71627606c9cd0730563eaa58b058d38` |
 | `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 72,066 B | `7e434adc3f8e94eefc68428665690a8cd486569bb3475202517e489a67094f5b` |
 | `code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py` | 15,418 B | `041e1896a083468a95decccd5600e8036c4e8c43080a5eabe6f55566d11978e6` |
 | `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 13,012 B | `235b498a8b8f70987087acc107694efc7b802e642c269b8bc8c3997b5455eac6` |
