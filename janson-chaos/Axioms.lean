@@ -10,6 +10,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
   lake env lean Axioms.lean | python3 check_axioms.py
 -/
 
+#print axioms Chaos.Core.hessian_ouL
 #print axioms Chaos.Core.Radial.third_moment
 #print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth
@@ -20,8 +21,11 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_gradient
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_skew
 #print axioms Chaos.Core.WienerChaos.gamma_mean
+#print axioms Chaos.Core.WienerChaos.gamma_perp_bounds
 #print axioms Chaos.Core.WienerChaos.gamma_perp_variance_le
 #print axioms Chaos.Core.WienerChaos.gamma_third
+#print axioms Chaos.Core.WienerChaos.gamma_variance_cubic
+#print axioms Chaos.Core.WienerChaos.gamma_variance_gradient
 #print axioms Chaos.Core.WienerChaos.gamma_variance_le
 #print axioms Chaos.Core.WienerChaos.gamma_variance_le_skew
 #print axioms Chaos.Core.WienerChaos.l1_le_of_cubic_radial
