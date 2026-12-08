@@ -264,11 +264,64 @@ on averaging because d₃ belongs to the centered (1,1) chaos and d₄ is
 constant. VariationComparison asserts |R|²≤k D V for the real first
 variation R and k=c_iso(1+ρ²). This follows on paper by Cauchy from the
 joint estimate. In Lean, testing one nonzero direction first gives D≥0,
-so 2R≤D+kV, including at V=0. The final input RicePrices concerns only
-two independent complex Gaussians. It includes the 14 radii and the
-supporting lines plus one endpoint for the ball tests. The rational
-replay checks the eight distinct lines and the endpoint in HalfTiltPrices
-against the quadrature output. All three inputs remain open in Lean.
+so 2R≤D+kV, including at V=0. The final input RiceSamples uses the
+one-Gaussian formula of §5.2. It uses 14 radii, three values at
+each of eight peaks, and one endpoint. All three inputs remain open in Lean.
+
+5.1. A derivative-free proof of the Rice price reduction
+
+Let L=Z(a+b|Z|²), with a,b≥0, and let W be an independent standard
+complex Gaussian. Averaging the real projection over a half-turn and
+then reflecting Z gives
+
+  B(v)=2 E|L+√v W|=π E max(|Re L|,√v |Re W|).
+
+Write X=|Re L| and M(t)=P(X≤t). If 0<s≤t, the map (x,y)↦(sx/t,y)
+takes {X≤t} into {X≤s}, has Jacobian s/t and increases the Gaussian
+density. Thus M(t)/t≤M(s)/s. For F(v)=E max(X,√v) we have
+
+  F(v)−F(u)=∫[√u,√v] M(t) dt
+
+with oriented endpoints. At u>0, comparing M(t) with the line of slope
+M(√u)/√u through zero bounds this difference by (v−u)M(√u)/(2√u)
+on both sides of u. This gives concavity on the closed half-line.
+Conditioning on W and replacing v by v |Re W|² proves concavity of B.
+
+For J(v)=B(v)−mv/ε take x to be the tabulated tangent abscissa.
+Use h=1/(1000r), where r is the refinement in §3. The replay verifies
+
+  max(J(x−h), J(x+h)) ≤ J(x),
+  2J(x) − min(J(x−h), J(x+h)) ≤ C,
+
+where C is the stored upper value at x. Concavity bounds J by J(x)
+outside [x−h,x+h]. Inside, extrapolate the secant on the opposite
+half-interval. The resulting bound is at most C. Hence the horizontal
+line at height C works throughout the interval. Its slope zero lies
+in all the stored slope intervals. Run the independent value check with
+
+  python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/verify_three.py
+
+The check uses three times the subdivision count of the tangent replay.
+The Lean proofs cover the projection identity, small-ball scaling,
+concavity and secant argument. The finite integral enclosures are external.
+
+5.2. A positive integral for the finite samples
+
+Theorem rice_plane gives an alternative to evaluating B via Bessel
+functions. Put r=√v>0, Z=x+iy, t=x²+y², s=x(a+bt). Then
+
+  B(v)=√π E_Z [(r + (a+b(t+1))(a+b(t+2x²))/r) exp(−s²/r²)].
+
+To see this, integrate the maximum in §5.1 first over Re W. The result
+after multiplication by π is √π times
+
+  r exp(−s²/r²) + 2s P(s/r),    P(u)=∫[0,u] exp(−w²) dw.
+
+At fixed y the derivative of (a+b(t+1))exp(−x²) is −2s exp(−x²).
+Integrating the second term by parts gives the formula since
+∂s/∂x=a+b(t+2x²). The boundary terms vanish by boundedness of P and
+Gaussian decay. The integrand is nonnegative for a,b≥0. This identity
+does not depend on the numerical integration method used in the replay.
 
 Appendix A. Fixed-radius trials on the shoulder (#1245)
 

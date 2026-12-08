@@ -151,9 +151,13 @@ trial to the required scale. Three analytic estimates remain open.
   Gaussian integral inequality for six arbitrary complex coefficients.
 - [`VariationComparison`](../Grothe/LowerAnalytic/HalfTiltSectors.lean) bounds the
   first variation in two linear directions by the deficit of one remote cubic.
-- [`RicePrices`](../Grothe/LowerAnalytic/HalfTiltBridge.lean) bounds a scalar
-  integral of two independent complex Gaussians. The [price checker](../Grothe/LowerAnalytic/HalfTiltPrices.lean)
-  proves the cost calculations given the supporting lines and one endpoint value.
+- [`RiceSamples`](../Grothe/LowerAnalytic/HalfTiltRice.lean) asks for 39 values
+  of an integral over one complex Gaussian. Lean proves concavity in the
+  noise variance, including at zero, using a [small-ball inequality](../Grothe/LowerAnalytic/HalfTiltSmallBall.lean)
+  and [angular averaging](../Grothe/LowerAnalytic/HalfTiltAngular.lean). A
+  [three-point check](../Grothe/LowerAnalytic/HalfTiltThree.lean) then bounds each
+  peak without differentiating the integral. The [positive integral formula](../Grothe/LowerAnalytic/HalfTiltFormula.lean)
+  removes the second Gaussian by integration by parts.
 
 The [paper calculation](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
 describes the Lean route in §5 and Appendix A. The
