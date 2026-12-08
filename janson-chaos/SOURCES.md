@@ -104,11 +104,14 @@ Lars Larsson-Cohn, *Gaussian structures and orthogonal polynomials*, Uppsala
 Dissertations in Mathematics 22 (2002), especially paper II. One-variable
 Hermite norm asymptotics concern a particular chaos vector. Passing to
 arbitrary sums with coefficients depending on the degree requires uniform
-control. [Waring sums](WARING.md) supplies such a step for independent terms.
+control. Theorem 3(c) on p. 13 of the synopsis motivates the
+[Hermite obstruction](FOUR_FACTORS.md#exact-growth-of-the-normalized-hermite-example),
+which derives both required even moments directly. [Waring sums](WARING.md) supplies such a step for independent terms.
 
 Ivan Nourdin and Giovanni Peccati, *Normal Approximations with Malliavin
-Calculus. From Stein’s Method to Universality* (2012). Theorem 2.8.2 and
-Lemma 5.2.4 give useful product and fourth-moment background. Check the
+Calculus. From Stein’s Method to Universality* (2012). Theorem 2.7.10 (p. 41) gives
+the product formula, Theorem 2.8.2 (p. 46) gives Mehler’s formula and
+Lemma 5.2.4 (pp. 95–98) gives the fourth-moment identities. Check the
 target law in Exercise 5.4.6 before applying it to limits of contractions.
 A centered chi-square law with equal weights does not describe general
 signed quadratic forms. See the [mirror-mode example](TENSORS.md).
@@ -206,6 +209,7 @@ uv run --script "$base/continuation.py"
 | [Curvature transition](SLICES.md#computed-enclosure-of-the-transition) | [curvature.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/curvature.py) encloses both signs and the logarithmic derivative. The two-crossing argument upgrades the point tests to the full half-line. |
 | [Product weights](SYMMETRIC.md) and [slices](SLICES.md) | [elementary.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the tilt, chord, harmonic table, discriminant and elementary thresholds. [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) also encloses the corrected [cubic drift](TAILS.md). |
 | [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
+| [Quadratic projection](STEIN.md#keep-the-full-quadratic-projection) and [Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/projections.py`. The [exact checker](../research/conjecture-K/code/stein-variance-codex-8b2f/projections.py) tests binary kernels of orders 2–10, all connected marked diagrams of orders 2–5 and the leading constant. The general argument and limit are analytic. |
 | [Sharp Stein variance](STEIN.md#sharp-variance-for-the-stein-test) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/check.py` from the repository root. The [standard-library checker](../research/conjecture-K/code/stein-variance-codex-8b2f/check.py) encloses the root and variance by exact fractions. The global maximum and equality laws are proved analytically. |
 | [Stein product](STEIN_PRODUCT.md), [four factors](FOUR_FACTORS.md) and [lower modes](LOWER_MODES.md) | [contractions.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py) checks constants, slot counts and the six-vertex diagram. Binary tensors test the derivative and cumulant identities independently. The all-order bounds are analytic. |
 | [Optimized tilts](OVERLAP.md) | [overlap.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py) checks the tilt thresholds and [intersect.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py) the pairwise intersection case. Use the earlier uniform and mixture checks as well. |

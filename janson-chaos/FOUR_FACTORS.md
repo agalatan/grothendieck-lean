@@ -194,24 +194,126 @@ requires $D\ge125/27$. This remains true if one only asks for the
 estimate at positive fourth cumulant below arbitrarily prescribed
 positive thresholds depending on $d$.
 
-Indeed take $d=5m+1$, $m\ge1$, $F=\mathrm{He}_d(X)/\sqrt{d!}$.
-Then $\tau=T+1=\mathrm{He}_{d-1}(X)^2/(d-1)!$.
-In $\mathbb E[F^2\tau^2]$ all six-vertex Wick diagrams have nonnegative
-weight. Put $m$ edges on every pair and one extra edge between the
-two degree-$d$ vertices. This single multiplicity pattern contributes
+### An exact maximum before normalization
+
+**P+C, author only** · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
+Here allow any $d\ge2$ in finite dimension. Write $H_d=\mathrm{He}_d(X)/\sqrt{d!}$
+on one standard normal. Let $p_r=\|f\otimes_r f\|^2$,
+$p_*=\max_{1\le r<d} p_r$. In particular $p_1$ equals the squared Hilbert–Schmidt
+norm $\operatorname{tr}(A^2)$ of the [gradient matrix](KYFAN.md), by transposing the one-slot flattening.
+Then
 $$
- \frac{5m+1}{m+1}\left(\frac{(5m)!}{(m!)^5}\right)^3
- \ge \frac{125^{d-1}}{d^{12}} .
+ |C(F)|\le C(H_d)\,p_*^{3/2}
+ \le C(H_d)\left(\frac{1+p_1}{2}\right)^{3/4}.
 $$
-The balanced multinomial coefficient is maximal, with total sum
-$5^{5m}$ over at most $(5m+1)^4$ choices of the first four counts.
-Gaussian hypercontractivity gives $V\le9^{d-1}$, $\sqrt{s}\le3^d$
-and $\mathbb E[F^2\tau]\le3^{2d-1}$. Since $b^2\le V$, it follows that
+Thus the maximum of the absolute **unscaled** mixed cumulant is attained
+only by a single Wick power up to rotation and sign. This leaves the
+maximum of $|C|/(\sqrt s\,V)$ open.
+
+Use the [marked diagrams](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md#the-marked-diagrams)
+on six labeled copies of $f$, now allowing edges between 1 and 2.
+For edge counts $r_{ij}$ the coefficient is
 $$
- C\ge \frac{125^{d-1}}{d^{12}}-9^d .
+ \frac{(d!)^3}{\prod_{i<j}r_{ij}!}\frac{r_{34}r_{56}}{d^2}.
 $$
-Dividing by $\sqrt s\,V$ and taking $d$-th roots along these orders
-gives the claimed obstruction.
+The two derivative pairs each mark one edge. Centering removes the diagrams
+where either marked pair is isolated. The remaining disconnected terms
+split as $\{1,2\}$ against both pairs, contributing $V$, or attach one
+singleton to each pair in either order, contributing $2b^2$.
+Thus exactly the connected graphs remain, with positive coefficients.
+For $H_d$ each contraction is one. A cycle through the six vertices in
+order with alternating multiplicities $d-1,1$ has positive weight.
+
+Each connected graph has a perfect matching. Remove the endpoints of
+a heaviest edge of multiplicity $R$. The four remaining vertices support
+$d+R$ edges counting multiplicity. Without two disjoint edges their
+support would be a star or triangle. A star has at most $d$ edges.
+In a triangle case the fourth vertex sends all $d$ slots to the removed
+endpoints, so $d\le2R$ and $d\le2(d-R)$. Equality disconnects those
+three vertices. This is the matching argument of
+[MATCHING](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md#choosing-a-matching-relative-to-the-absent-edge)
+without the extra constraint on a specified edge.
+Contract all edges within each matched pair. The three resulting tensors
+have norms $\sqrt{p_r}$ for the three chosen multiplicities, each strictly
+between zero and $d$. Contract two tensors along all shared indices and
+apply Cauchy–Schwarz against the third. The resulting bound is $p_*^{3/2}$.
+
+For the last inequality let $\xi=f\otimes f$ and let $U$ exchange $r$
+slots between the two copies, so $p_r=\langle\xi,U\xi\rangle$.
+Take a transposition $D$ in the first copy exchanging one swapped slot
+and one unswapped slot. Since $D\xi=\xi$, orthogonal projection gives
+$$
+ p_r^2\le\|(I+D)U\xi/2\|^2=(1+\langle\xi,UDU\xi\rangle)/2=(1+p_1)/2.
+$$
+Indeed $UDU$ exchanges just one slot between copies.
+If $p_1=1$, the trace-one matrix $A$ has rank one. All derivatives
+orthogonal to its range vanish in $L^2$, hence identically. This leaves
+only a normalized one-variable Hermite polynomial, as claimed.
+
+The purity factor cannot be replaced by any function tending to zero
+with $p_1$ in every fixed order. For $d=4$ and $Q=|X|^2$ on $n$ coordinates,
+take
+$$
+ F_n=\frac{(Q-n)^2-4(Q-n)-2n}{\sqrt{8n(n+2)}},\qquad
+ \tau_n=\frac{Q(Q-n-2)^2}{2n(n+2)} .
+$$
+The numerator is $\sum_i\mathrm{He}_4(X_i)+
+2\sum_{i<j}\mathrm{He}_2(X_i)\mathrm{He}_2(X_j)$, giving the stated
+normalization. Differentiation gives $\tau_n$ and symmetry gives $A=I/n$.
+Since $(Q-n)/\sqrt{2n}$ tends to a standard normal $Z$ in moments by
+independence, the pair tends in moments to $((Z^2-1)/\sqrt2,Z^2)$.
+Thus $p_1\to0$ while $C(F_n)\to24$.
+
+### Exact growth of the normalized Hermite example
+
+In fact, along **all** orders,
+$$
+ \frac{C(H_d)}{\sqrt{s_d}\,V_d}
+ \sim \frac{\sqrt5}{8\,3^{1/4}}\left(\frac{125}{27}\right)^d .
+$$
+Consequently even a prefactor tending to zero at this base is impossible.
+Put $M_{r,d}=\mathbb E H_d^r$ for $r=4,6$. Here $\tau=H_{d-1}^2$.
+Since $M_{6,d}=5\mathbb E[H_d^4\tau]$ by integration by parts,
+Cauchy–Schwarz and Hölder give
+$$
+ M_{6,d}/25\le\mathbb E[H_d^2\tau^2]
+ \le M_{6,d}^{1/3}M_{6,d-1}^{2/3}.
+$$
+The two bounds are asymptotic because $M_{6,d-1}/M_{6,d}\to1/125$.
+Also $s_d=M_{4,d}-3$, $V_d=M_{4,d-1}-1\sim s_d/9$ and
+$C(H_d)=\mathbb E[H_d^2\tau^2]+O(M_{4,d})$ by $b^2\le V_d$ and
+$\mathbb E[H_d^2\tau]=M_{4,d}/3$.
+
+For completeness the moment equivalent behind these limits is
+$$
+ M_{r,d}\sim \sqrt2(2\pi d)^{-r/4}
+       \left(\frac{r-1}{r-2}\right)^{(r-1)/2}(r-1)^{rd/2}.
+$$
+This is the even-power case of [Larsson-Cohn's asymptotics](SOURCES.md#literature-used-for-orientation).
+Here is a direct count. Place independent Poisson variables of mean
+$d/(r-1)$ on the edges of the complete graph on $r$ vertices, and let
+$D$ be the vector of their incident sums. The Wick pairing count gives
+$$
+ M_{r,d}=(d!)^{r/2} e^{rd/2} ((r-1)/d)^{rd/2}
+              \Pr(D=d\mathbf1).
+$$
+By Fourier inversion the probability is the normalized torus integral of
+$$
+ \exp\left\{\frac d{r-1}\sum_{i<j}(e^{i(t_i+t_j)}-1)
+                  -id\sum_i t_i\right\}.
+$$
+Its modulus is exponentially small off any fixed neighborhoods of
+$0$ and $\pi\mathbf1$, since all pair sums must vanish modulo $2\pi$
+for modulus one. The neighborhoods contribute equally by evenness of $rd$.
+With $t=u/\sqrt d$ near zero, the linear terms cancel and the integrand
+tends to $\exp(-u^\top B u/2)$ where $B$ has diagonal one and
+off-diagonal $1/(r-1)$. The local bound $1-\cos z\ge c z^2$ for some
+$c>0$ gives integrable Gaussian domination because the eigenvalues are
+$2$ and $(r-2)/(r-1)$ with multiplicities one and $r-1$.
+Thus the probability is asymptotic to $2(2\pi d)^{-r/2}/\sqrt{\det B}$.
+Stirling's formula gives the displayed moment equivalent. Substitution
+into the squeeze yields the claimed ratio, whose leading coefficient
+has fourth power $25/(3\cdot8^4)$.
 
 For any $0<\lambda<1$, mixing $\sqrt\lambda F$ with a fresh independent
 normal of variance $1-\lambda$ and weight $d$ sends $T$ to $\lambda T$.

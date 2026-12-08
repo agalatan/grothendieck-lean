@@ -47,6 +47,10 @@ $125/27$ up to polynomial factors? The Hermite example forces at least
 this base even at arbitrarily small positive $s$, and the $L^4$ to
 $L^6$ estimate attains it for $s\ge1$. The proof for small $s$ loses
 information in the triple $L^3$ bound and the sum over split slots.
+The [unscaled maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization)
+is a single Wick power. Does it also maximize the normalized ratio
+$|C|/(\sqrt{s}\,V)$? The degree-four radial sequence in that proof rules
+out a general estimate on $|C|$ vanishing with one-slot purity.
 The [spread criterion](SPREAD.md) shows that the mixed moment can
 grow without bound in a family satisfying strict comparison.
 

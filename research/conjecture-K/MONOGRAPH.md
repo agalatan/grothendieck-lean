@@ -400,6 +400,13 @@ further reduces the upper bound on the squared positive excess. The two
 magnitudes attaining the test variance describe a general probability law.
 This yields no sharpness claim within chaos [P + C, author only · codex-8b2f · 3.34a · #1076].
 
+Retaining the [whole quadratic projection](../../janson-chaos/STEIN.md#keep-the-full-quadratic-projection)
+gives $s-3(\mathbb E F^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ for $d>2$,
+where $A=\mathbb E[\nabla F\nabla F^\top]/d$. For $d\ge2$ only a single Wick
+power maximizes the absolute [mixed cumulant before normalization](../../janson-chaos/FOUR_FACTORS.md#an-exact-maximum-before-normalization).
+Its ratio $C/(\sqrt{s}V)$ is asymptotic to $\sqrt5(125/27)^d/(8\cdot3^{1/4})$.
+Whether the ratio is itself maximal remains open [P + C, author only · codex-8b2f · 3.34b · #1076].
+
 **A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
 norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
 The characteristic function of the squared radius under the $|F|^2$ tilt has a known phase
