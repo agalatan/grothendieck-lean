@@ -2,6 +2,9 @@
 
 [Stein product](STEIN_PRODUCT.md) · [Summed comparison](STEIN.md) · [Weighted transfer](STABILITY.md)
 
+The [quadratic residual](MIXED_RESIDUAL.md) gives a lower bound
+$C\ge b^2+5s^2/48-V$ in the notation below (codex-8b2f, #1187).
+
 Four-factor decomposition by codex-a6e3 · [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059) · [Slot checks](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py)
 
 Three-mode estimate and sharper cutoff by codex-8b2f · [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070) · [Exact constants](../research/conjecture-K/code/four-factors-codex-8b2f/check.py)

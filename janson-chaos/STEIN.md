@@ -596,6 +596,10 @@ in higher orders remains open.
 
 ## The joint bound
 
+A complementary [lower bound](MIXED_RESIDUAL.md) gives
+$\|FT\|_2^2\ge3b^2+5s^2/48$ for every positive order. The proof
+tests against all square modes at once (codex-8b2f, #1187).
+
 The [four-factor expansion](FOUR_FACTORS.md) bounds $|C|/V$ by
 $20\cdot8^d\sqrt{s}/(3d^2(3d+1)^{3/4})$ for every $d\ge5$. Separately, the
 [lower-mode test](LOWER_MODES.md) allows a large middle projection

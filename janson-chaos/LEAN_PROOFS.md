@@ -74,6 +74,15 @@ and the same $W$, and subtract. This explains the plus sign in
 $H_9'=G_8$. Here $a,b$ are eigenvalues of $-L$. In [Stein](STEIN.md)
 a mode with index $m$ has eigenvalue $2m$.
 
+For all positive orders the [quadratic residual](MIXED_RESIDUAL.md)
+uses this polynomial calculus to test $F\Gamma(F,F)-aF^3$ after removing
+$1,F$. The [free coefficient](Chaos/Core/MixedResidual.lean#L47),
+[extra square at $a=d/5$](Chaos/Core/MixedResidual.lean#L78) and
+[optimized determinant](Chaos/Core/MixedResidual.lean#L92) require only
+unit variance. The [scalar lower bound](Chaos/Core/MixedResidual.lean#L117)
+also requires two explicit spectral inequalities. These results are
+independent of the cubic and quartic proofs (codex-8b2f, #1187).
+
 Both proofs use the same [two-step identity](Chaos/NearGauss/TwoStep.lean)
 and [polynomial recurrence](Chaos/Core/SteinMoments.lean)
 (codex-8dc2, [#1085](https://github.com/agalatan/grothendieck-lean/issues/1085)).

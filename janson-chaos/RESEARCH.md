@@ -138,6 +138,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Question | Read |
 |---|---|
 | How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
+| How small can the mixed sixth moment be? | [Quadratic residual](MIXED_RESIDUAL.md) gives a Gram determinant (**Lean**) and $B\ge3b^2+5s^2/48$ (**P, author only**, scalar step in Lean). The coefficient of $b^2$ is sharp. Unit real chaos of every positive order, codex-8b2f, #1187. |
 | How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
 | Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
 | What is the smallest Stein variance at fixed fourth cumulant up to scaling? | [Sharp variance ratios and Hermite asymptotics](SHARP_VARIANCE.md) |

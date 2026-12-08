@@ -11,6 +11,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 -/
 
 #print axioms Chaos.Core.hessian_ouL
+#print axioms Chaos.Core.mixed_spectral_floor
 #print axioms Chaos.Core.Radial.gam_radius_pow
 #print axioms Chaos.Core.Radial.gam_radius_pow_sq
 #print axioms Chaos.Core.Radial.gaussE_radius_pow
@@ -116,6 +117,9 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_polynomial_moments
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_stein_remainder
 #print axioms Chaos.Core.WienerChaos.l1_lt_quadratic
+#print axioms Chaos.Core.WienerChaos.mixed_residual
+#print axioms Chaos.Core.WienerChaos.mixed_residual_bound
+#print axioms Chaos.Core.WienerChaos.mixed_residual_det
 #print axioms Chaos.Core.WienerChaos.pair_l1_le_quadratic
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_quadratic
 #print axioms Chaos.Core.WienerChaos.quadratic_abs_moment_gap
