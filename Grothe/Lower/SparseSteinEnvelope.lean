@@ -373,8 +373,10 @@ private def outerKnots : List (ℚ × ℚ) := [
 private def refineOuter (s : Segment) : List Segment :=
   if s.base.lo = 4149/5120 ∧ s.base.hi = 2079/2560 then
     outerKnots.zipWith (fun l h ↦
-      {s with base := {s.base with lo := l.1, hi := h.1},
-        leftWeight := l.2, rightWeight := h.2}) outerKnots.tail
+      { s with
+        base := { s.base with lo := l.1, hi := h.1 }
+        leftWeight := l.2
+        rightWeight := h.2 }) outerKnots.tail
   else [s]
 
 private def riceCells : List Segment := (cells.flatMap refineOuter).map fun s ↦
