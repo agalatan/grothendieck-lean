@@ -150,6 +150,9 @@ successive Taylor terms. This proves the ordinary-marginal test.
 
 ## A test allowing exceptional vertices
 
+**P+C.** [Claude reviewed the argument and replayed the certificate](https://github.com/agalatan/grothendieck-lean/pull/1084#issuecomment-7513318473)
+at revision ea73aa467. This is a paper proof.
+
 For matching number at most two, put $T=\sum_i p_i^3/(1+p_i)$.
 Using [Overlap (2)–(5)](OVERLAP.md) and the [mixed quadratic
 inequality](MIXED_QUADRATIC.md), any column below gives
@@ -218,6 +221,8 @@ Independently append a triple from a fresh set consisting of one
 distinguished vertex and $N=5000$ ordinary vertices. Include the
 distinguished vertex with probability $1/6$, then fill the remaining
 places uniformly without replacement from the ordinary vertices.
+Conditional on whether it includes the distinguished vertex, the
+triple is uniform among all triples of the corresponding type.
 Call the resulting law $\nu$. Each edge has size $21$, and among
 three lines two are in the same plane and meet. Disjoint edges exist.
 
@@ -236,7 +241,7 @@ The maximum $p_i=1/6$ exceeds the earlier $.08$ cap, whereas
 $$
  T\le614(18/614)^3+1/216+27/N^2<.030 .
 $$
-Even the high-cost test $H\ge.283$ does not apply. For
+The original [Overlap](OVERLAP.md) high-cost test $H\ge.283$ does not apply. For
 $Y=\sum_{i\in e}\log(1+t_i)$ the entropy cost is
 $\log\mathbb E_\nu e^Y-\mathbb E_\nu Y$. Each ordinary fresh vertex has marginal at most $3/N$.
 Only the inclusion of the distinguished vertex changes $Y$, by at
@@ -247,6 +252,11 @@ $g(x)\le x^2/2$ yields
 $$
  H\le 1/288+\tfrac12(324/614+1/36+9/N)<.283 .
 $$
+
+This example separates the tests available in #1084. The later
+[resolvent estimate](RESOLVENT.md) lowers the cost threshold at
+order twenty to $.2642$, so the displayed upper bound on $H$ does
+not rule out that newer test.
 
 ## Why splitting the variables can fail
 

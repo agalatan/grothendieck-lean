@@ -195,28 +195,41 @@ The residual has squared norm $V-s^2/(9(s+2))$, giving the claim.
 
 ## Keep the full quadratic projection
 
-**Lean** for the first bound below, **P+C** for the residual estimates · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
+**Lean** for the cumulant and two variance bounds, **P+C** for the signed residual
+estimate · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
 For $d>2$ put $m=\mathbb E F^3$ and use the [gradient matrix](KYFAN.md)
 $A=\mathbb E[\nabla F\nabla F^\top]/d$ with $p=\operatorname{tr}(A^2)$.
-Then
+The [Lean theorem](Chaos/Core/QuadraticProjection.lean)
+`WienerChaos.gamma_variance_gradient` gives all three inequalities
 $$
- s-\tfrac32m^2\ge 6d(d-1)p,\qquad
- V\le\frac{d-2}{3d}s+2(d-1)p-\frac{d-4}{4d}m^2 .
+\begin{aligned}
+ s-\tfrac32m^2 &\ge 6d(d-1)p,\\
+ V &\ge \frac{s}{3d}+2(d-1)(d-2)p+\frac{d-2}{4d}m^2,\\
+ V &\le \frac{d-2}{3d}s+2(d-1)p-\frac{d-4}{4d}m^2.
+\end{aligned}
 $$
 The first bound keeps the anisotropy lost by replacing $p$ with $1/n$.
 Indeed $A$ is positive semidefinite with trace one, so equality in
-$p\ge 1/n$ requires $A=I/n$.
+$p\ge 1/n$ requires $A=I/n$. For cubics $m=0$ and the endpoints agree,
+giving $V=s/9+4p$ in `WienerChaos.gamma_variance_cubic`.
 
-The [Lean proof](Chaos/Core/QuadraticProjection.lean) of
-`WienerChaos.fourth_cumulant_lower_gradient` uses $B=dA$ to avoid division.
-For $Q=X^\top B X-\operatorname{tr} B$ and
-$G=|\nabla F|^2-d-(dm/2)F$, it proves
-$\mathbb E[QG]=2(d-1)\sum_{ij} B_{ij}^2$ and
-$\mathbb E Q^2=2\sum_{ij} B_{ij}^2$.
-Expand $\mathbb E[(G-(d-1)Q)^2]\ge0$ and use
-`gamma_perp_variance_le` to obtain the first bound.
-The identity for the whole matrix uses $d>2$ so that
-$\mathbb E[\partial_{ij}F]=0$.
+To see the common argument, set $Q=F^2-1-mF$ and $G=dT-(dm/2)F$.
+Write $G=\sum_{j=0}^{d-2} Z_j$ with $Z_j$ of order $2(j+1)$.
+The identity $LQ=2G-2dQ$ gives
+$\mathbb E Z_j^2=(d-1-j)x_j$ for $x_j=\mathbb E[Z_j Q]\ge0$.
+Thus $x_0\le\mathbb E[GQ]$, and the remaining multipliers range from
+$1$ to $d-2$. In [the generic proof](Chaos/Core/FourthMoment.lean),
+`WienerChaos.gamma_perp_bounds` gives
+$$
+ \mathbb E[GQ]+(d-2)x_0\le\mathbb E G^2
+ \le(d-2)\mathbb E[GQ]+x_0.
+$$
+Two Gaussian integrations by parts give
+$2x_0=\sum_{ij}\mathbb E[\partial_{ij}G]\mathbb E[\partial_{ij}Q]$.
+Indeed the Hessian of $Z_0$ is constant and all higher modes have
+mean-zero Hessian. The two mean Hessians are $2d(d-1)A$ and $2dA$
+since $d>2$, so $x_0=2d^2(d-1)p$. Substitute
+$\mathbb E[GQ]=d(s/3-m^2/2)$ and $\mathbb E G^2=d^2(V-m^2/4)$.
 
 Twice integrating by parts gives
 $\mathbb E[(X_i X_j-\delta_{ij})F^2]=2dA_{ij}$ because
@@ -236,7 +249,7 @@ $$
 These are the zeroth, first and second moments of the squared norms
 of the components of $J$, placed at their multipliers $q_j$.
 They are supported on $1/d,2/d,\ldots,(d-2)/d$.
-Thus $S\ge0$ and $W\le(d-2)S/d$, proving the displayed estimates.
+Thus $S\ge0$ and $S/d\le W\le(d-2)S/d$, recovering both variance estimates.
 The restriction $d>2$ separates the quadratic and middle projections.
 
 With $B$ available the exact bounds for this discrete moment problem are

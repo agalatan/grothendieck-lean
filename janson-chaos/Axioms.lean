@@ -10,6 +10,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
   lake env lean Axioms.lean | python3 check_axioms.py
 -/
 
+#print axioms Chaos.Core.hessian_ouL
 #print axioms Chaos.Core.Radial.third_moment
 #print axioms Chaos.Core.WienerChaos.abs_moment_deficit
 #print axioms Chaos.Core.WienerChaos.abs_moment_deficit_lower
@@ -25,8 +26,11 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.gamma_mean
 #print axioms Chaos.Core.WienerChaos.gamma_moment
 #print axioms Chaos.Core.WienerChaos.gamma_moment_weighted
+#print axioms Chaos.Core.WienerChaos.gamma_perp_bounds
 #print axioms Chaos.Core.WienerChaos.gamma_perp_variance_le
 #print axioms Chaos.Core.WienerChaos.gamma_third
+#print axioms Chaos.Core.WienerChaos.gamma_variance_cubic
+#print axioms Chaos.Core.WienerChaos.gamma_variance_gradient
 #print axioms Chaos.Core.WienerChaos.gamma_variance_le
 #print axioms Chaos.Core.WienerChaos.gamma_variance_le_skew
 #print axioms Chaos.Core.WienerChaos.hermite_four_gamma
@@ -64,6 +68,12 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.complex_wick11_l1_le
 #print axioms Chaos.Core.complex_wick11_l1_lt
 #print axioms Chaos.Core.l1_le_of_cubic_radial_family
+#print axioms Chaos.Core.l1_le_of_linear_block_radial
+#print axioms Chaos.Core.l1_lt_of_linear_block
+#print axioms Chaos.Core.linear_block_deficit
+#print axioms Chaos.Core.linear_block_moments
+#print axioms Chaos.Core.linear_form_moments
+#print axioms Chaos.Core.vector_l1_lt_l2
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le_sqrt_pi_div_two
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_lt
