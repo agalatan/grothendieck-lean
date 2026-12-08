@@ -158,6 +158,10 @@ These results are author-only paper arguments with arithmetic checks.
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
+| Does orthogonal Waring chaos hold quantitatively across all degrees $d \ge 2$? | [Odd orders from 101, arbitrary rank](WARING_ODD.md) (**P+C, author only**, [#1127](https://github.com/agalatan/grothendieck-lean/issues/1127)), [even orders from 216](WARING_EVEN.md) (**P+C, author only**, [#1132](https://github.com/agalatan/grothendieck-lean/issues/1132)), and [all-degree overview & finite replays](WARING_ALL_DEGREES.md) (**P+C, author only**, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)) |
+| What if every edge meets a fixed set in exactly one vertex? | [Transversal supports, tilts and semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
+| Which proposed reductions have counterexamples? | [Barrier catalogue](BARRIERS.md) |
+| Where are the earlier fourth-moment and contraction tests? | [Lean module](Chaos/Core/FourthMoment.lean), [collars](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md), [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [summed modes](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [Schmidt decomposition](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh invariance](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) |
 
 ## New results in these notes
 
@@ -277,6 +281,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md), [independent review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | The same family and the subspace extension at each fixed order | Uniform linear deficit in the standardized fourth cumulant | [P+C, mixed stability](MIXED_STABILITY.md) |
 | $d\ge5$, perturbations of orthogonal Waring sums | Explicit radii in the diffuse and dominant coefficient ranges | [P+C, perturbation estimates](WARING.md#explicit-balls-for-mixed-wick-perturbations) |
+| Orthogonal Waring sums, odd $d\ge101$ or even $d\ge216$ | Unit deficit at least $\sum_i c_i^4/1000$, with perturbation radii for every coefficient profile and Gram matrix tests for correlated directions | [P+C, author only, fourth-power estimate](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) |
 | Affine in a direction of influence at least $.88$ for $d\ge5$ or $.85$ for $d\ge20$ | Strict sharp comparison | [P+C, large coordinate](BALANCED.md#large-coordinate-marginals) |
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
