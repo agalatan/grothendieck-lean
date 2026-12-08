@@ -31,11 +31,14 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Independent copies and moment obstructions outside chaos | [Cloning](CLONING.md) |
 | Diagonal mode estimates and their exact certificates | [Drift](DRIFT.md) |
 | A mixed resolvent or a bound on the full covariance | [Gradient squares](GRAM.md) and [Spectral bounds](SPECTRAL.md) |
+| Signed sums of permuted tensor slots, the gradient variance floor or the fifth-order cumulant range | [Contraction squares](SLOT_GRAM.md) |
 | Zero-bias crossings or Laplace comparisons with the Gaussian | [Crossing](CROSSING.md) |
 | Joint convergence of derivatives or stability at the supremum | [Joint limits](LIMITS.md) |
 | Ratios of perturbations, correlated copies or the logarithmic moment | [Mellin tests](MELLIN.md) |
 | Gradient energy in subspaces of growing rank | [Subspace bounds](KYFAN.md) |
-| Independent Hermite sums and characteristic functions | [Waring sums](WARING.md) |
+| Independent Hermite sums and characteristic functions | [Waring sums](WARING.md) and [All-degree Waring certificates](WARING_ALL_DEGREES.md) |
+| 1-transversal hypergraphs, Rademacher tilts, planar rational bounds or derivative-free semigroup kernels | [1-transversal & semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
+| Counterexamples to proposed intermediate signs, monotonicity or reductions | [Refuted shortcuts & barriers](BARRIERS.md) and [Open problems](OPEN_PROBLEMS.md) |
 | Shared coefficients, radial recurrences or sums of independent blocks | [Blocks](BLOCKS.md) |
 | Dimension thresholds from radial Fourier estimates | [Radial weight](RADIAL_WEIGHT.md) |
 | Gaussian tilts with nonzero traces or capped weights on several blocks | [Trace estimates](TRACE_TILT.md) |

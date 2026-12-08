@@ -9,6 +9,10 @@ quartic proofs. The higher-order estimate uses the summed
 Stein bound. The quartic gap on the certificate range is exported in Lean.
 The full piecewise bounds and weighted extensions here are paper arguments.
 
+For orthogonal Waring sums the [fourth-power gap](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+also gives stability for all coefficient profiles in two higher-order
+ranges, including a radius for arbitrary dependent perturbations.
+
 ## A uniform gap at orders three and four
 
 Put $c=\sqrt{2/\pi}$, $D=c-\mathbb E|F|$ and $s=\mathbb EF^4-3$ for a
@@ -189,6 +193,12 @@ proves $\mathbb E|F|<c\sqrt{\mathbb EF^2}$ in every order $d=k+1$.
 For squarefree support it suffices that every monomial meets the first
 block exactly once. A general split can leave a shift independent of $X$,
 which invalidates the displayed conditional absolute moment.
+
+For a pure chaos of order $d\ge2$ the [shifted block bound](SHIFTED_PLANE.md)
+allows $F=B(Y)+\sum_iX_i P_i(Y)$ with arbitrary dependence among $B,P_i$.
+If terms linear in $X$ and of positive degree in a fixed plane of $Y$
+carry at least $803/1000$ of the variance, the unit absolute moment
+is below $79783/100000$ (**P+C, author only**, codex-8b2f, #1156).
 
 In the [cubic radial range](RADIAL_WEIGHT.md#cubic-weight-in-lean) for
 $(n,k)$ the ratio is at most $c\cdot79784/100000$, independently of $m$.

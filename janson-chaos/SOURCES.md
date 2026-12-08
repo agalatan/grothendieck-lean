@@ -12,6 +12,15 @@ The raw conversations, books and local work folders are not dependencies.
 
 ## Dilation, blocks and the mixture test
 
+Codex-8b2f, [#1152](https://github.com/agalatan/grothendieck-lean/issues/1152).
+The supplied `chat2.txt` (lines 657 and 662–666, SHA-256
+`2a81ac614ac3bdcd7fc15efb1fccc5e79c9e20a4ed48585b8e6a65094b810ef6`)
+suggests a gamma product for a planar harmonic. [Radial mixtures](RADIAL_MIXTURES.md)
+rederives it, corrects the domain of negative moments and extends it to
+shared coefficients by conditioning on independent column totals.
+The [rational replay](../research/conjecture-K/code/radial-mixtures-codex-8b2f/check.py)
+checks the Wallis identity and sample moment formulas.
+
 Codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079).
 The supplied *SOS Audit & Tensor Inequality* includes the Part 18 discussion
 also supplied as *Granular Continuation*. The [inventory](../research/conjecture-K/INVENTORY.md)
@@ -25,6 +34,13 @@ hypercontractive estimates. The normal approximation bounds in Chapter 5
 control the size of the error and by themselves leave its sign open.
 All three notes give exact replay commands. The [Lean dilation proof](Chaos/Core/Dilation.lean)
 uses only the Gaussian density and the package's polynomial calculus.
+
+The [longer text](../research/conjecture-K/INVENTORY.md#janson-conversation-input-for-1156)
+of *SOS Audit & Tensor Inequality*
+suggests two distinguished coordinates in lines 1443–1446 and 1547.
+The [shifted block proof](SHIFTED_PLANE.md) derives a joint mass
+criterion independently of the transcript's proposed weight and cover
+arguments (codex-8b2f, [#1156](https://github.com/agalatan/grothendieck-lean/issues/1156)).
 
 ## Recent conversation inputs
 
@@ -46,6 +62,7 @@ The two copies of B are byte-identical. Count the claims once. See also the [inv
 | K | *Granular Continuation, Parts 4–9*, `64390793861b3eb826cad591f7acbcfd8beeead41fba54fecfbf405029f665db` | Parts 4–6 start at lines 1, 170 and 322. See [the cubic diagonal](SPREAD.md), [tails](TAILS.md) and [the tilted bridge](BRIDGE_COORDINATE.md). Parts 7–9 start at 478, 825 and 1207. See [nodal variations](NODAL.md), [lower energy](LOWER_MODES.md) and [the scalar envelope](SLICE_ENVELOPE.md). |
 | L | *Conversation Log, third Wiener chaos*, `73a814c627f60aea83149df4b3f8473cb78d997af3cf5493aadb1b6f0488b0b0` | Byte-identical to the earlier third-chaos log. For proof status use the [Lean walkthrough](LEAN_PROOFS.md). |
 | M | *Granular Continuation, Parts 11–14*, `1f7f2106cbcb55c167a781f8bccf344998f23f3b95c150081233e4c5274c729c` | [Audit](PARTS_11_14.md) of the top mode, subspace estimates and stability. Lines 838–843 motivate [balanced supports](BALANCED.md) and [scale and tangent tests](SCALE_TANGENT.md) for #1065 and #1068. |
+| N | *Branch • k2*, 90-turn Markdown export, `ae87e3dfcd5760b323190ea75255073f576f10c61937c1d061a854b28b5bcd38` | Turns 80–85 revisit the quartic contraction polytope and bracket sign. See [the Lean proof](LEAN_PROOFS.md) for the actual cutoffs and [signed contraction squares](SLOT_GRAM.md) for consequences in other orders. |
 
 The numbering of propositions in these conversations is local to each
 draft. Some suggested implications are withdrawn later in the same text.
@@ -99,17 +116,32 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `wiener_chaos_l1_l2_d3_d4_article.md` and gemini-fc45’s
   `PROOF_ALL_D_NEARGAUSS.md`. The independently written arguments on this
   branch identify their inputs in the linked proofs below.
-- **R.** Older local scripts to check before using any claimed finite Waring
-  cutoff include `verify_waring_cone_crofton_attack.py`,
+- **P+C, author only (`gemini-fc45`, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)).**
+  The hardened exact-rational, symbolic (`sympy==1.14.0`), and 140-bit interval
+  (`mpmath==1.3.0`) checkers for [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md),
+  [`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md), and
+  [`BARRIERS.md`](BARRIERS.md) are committed in
+  [`../research/conjecture-K/code/all-degree-waring-gemini-fc45/`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
+  (`verify_exact_rationals.py`, `verify_all_d_neargauss.py`,
+  `verify_complete_all_d_frontier.py`, `verify_fresh_all_d_breakthroughs.py`,
+  `verify_nodal_crof_graded_breakthroughs.py`,
+  `verify_waring_cone_crofton_attack.py`,
   `verify_all_d_waring_and_semigroup.py`,
   `verify_semigroup_jet_and_waring_d89.py`,
-  `verify_all_odd_waring_and_transversal.py` and
-  `verify_all_even_waring_and_nontransversal.py`. These leads cover the
-  proposed small-degree cases, separate sweeps for odd and even orders and
-  assertions about the remaining tails. Their names are search terms for
-  contributors with the old scratch files. The [qualitative proof](WARING.md)
-  does not rely on their output. For a finite cutoff, archive a reviewable
-  proof with its checker and verify all joins between ranges.
+  `verify_all_odd_waring_and_transversal.py`, and
+  `verify_all_even_waring_and_nontransversal.py`). The additional
+  `verify_waring_grids.py` checks the directed cell boundaries, secant radii,
+  and out-of-range rejection across all five Waring checkers. It also checks
+  odd tail bands and compares all 8,278 finite odd weights to independent
+  240-bit integrals.
+  [Odd orders from 101](WARING_ODD.md) and [even orders from 216](WARING_EVEN.md)
+  (summarized in [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) §3) supply
+  the uniform derivations (**P+C, author only**, codex-8b2f, #1127, #1132;
+  gemini-fc45, #1061). Both Gate 3 checks also test the
+  [deficit divided by the sum of fourth powers](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+  directly (#1137), and all finite and infinite gates were freshly replayed
+  (**P+C, author only**, pending independent review). The
+  [qualitative proof](WARING.md) remains completely independent of their output.
 - **N.** A sampled margin, agreement of two quadratures or a search over a
   finite grid can guide a proof. None controls frequencies outside the grid,
   discretization error between nodes or a missing range of coefficients.
@@ -133,6 +165,32 @@ A centered chi-square law with equal weights does not describe general
 signed quadratic forms. See the [mirror-mode example](TENSORS.md).
 For the invariance argument related to Proposition 11.4.2, the
 [direct replacement proof](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) gives the precise error used here.
+
+### Three deductions from the supplied books
+
+**P, author only** · codex-8dc2 · [#1103](https://github.com/agalatan/grothendieck-lean/issues/1103).
+
+Larsson-Cohn's 2002 synopsis, Theorem 2 on printed p. 12, rules out
+optimality of the single Wick power at high order for fixed $0<p<2$.
+The Gaussian supremum remains open. Theorems 3(a) and 4 on p. 13 give
+the positive-moment and distribution inputs to the [uniform threshold](MELLIN.md#a-limitation-of-the-independent-copy-test).
+The small-ball bounds, negative moments and signed crossing argument
+are proved in the note.
+
+Nourdin–Peccati's Lemma 5.2.4, (5.2.7), places the variance of
+$\|\nabla F\|^2/d$ between $s/(3d)$ and $(d-1)s/(3d)$ at unit variance.
+The Wasserstein bound in Theorem 5.2.6 controls the absolute error.
+Our [projection argument](STEIN.md#positive-covariance-and-monotone-polynomial-tests) keeps the sign of a covariance.
+Example 11.2.4(i) motivates [a quantitative squarefree approximation](TENSORS.md#a-one-sided-squarefree-approximation).
+The replacement in §11.4 generally leaves a shift after conditioning.
+
+From the repository root, run `python3 -IB -O research/conjecture-K/code/book-tests-codex-8dc2/check.py`
+with SymPy (tested with 1.14.0). The [checker](../research/conjecture-K/code/book-tests-codex-8dc2/check.py)
+uses rational and polynomial arithmetic for the trigamma bounds, the
+$11/6$ endpoint, the Mills derivative and the covariance and projection
+constants. It also checks the [weight-five threshold](MIXED_STABILITY.md#the-weighted-boundary-at-five)
+from the stated stability bounds. The limiting arguments and conditional
+expectations use the paper proofs above.
 
 ### Reading the joint limit and density results
 
@@ -248,8 +306,11 @@ uv run --script "$base/continuation.py"
 | [Product weights](SYMMETRIC.md) and [slices](SLICES.md) | [elementary.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the tilt, chord, harmonic table, discriminant and elementary thresholds. [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) also encloses the corrected [cubic drift](TAILS.md). |
 | [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
 | [Quadratic projection](STEIN.md#keep-the-full-quadratic-projection) and [Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/projections.py`. The [exact checker](../research/conjecture-K/code/stein-variance-codex-8b2f/projections.py) tests binary kernels of orders 2–10, all connected marked diagrams of orders 2–5 and the leading constant. The general argument and limit are analytic. |
+| [Polynomial Stein test in odd order](STEIN.md#when-the-polynomial-test-can-succeed) | Run `python3 -IBO research/conjecture-K/code/stein-variance-codex-8b2f/test_range.py` from the repository root. Standard library only. Exact thresholds at 19 and 21 and finite squarefree moments at 21. |
+| [Shifted linear block](SHIFTED_PLANE.md) | Run `python3 -IBO research/conjecture-K/code/shifted-plane-codex-8b2f/check.py`. The [standard-library checker](../research/conjecture-K/code/shifted-plane-codex-8b2f/check.py) certifies the radial comparison and the scalar bound at $803/1000$, and checks that this bound fails at $802/1000$. The finite Laguerre checks illustrate the general proof. |
 | [Sharp Stein variance](STEIN.md#sharp-variance-for-the-stein-test) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/check.py` from the repository root. The [standard-library checker](../research/conjecture-K/code/stein-variance-codex-8b2f/check.py) encloses the root and variance by exact fractions. The global maximum and equality laws are proved analytically. |
 | [Degree-weighted four-factor bound](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree) | Run `python3 -IB -O research/conjecture-K/code/wick-gains-codex-15dd/check.py` from the repository root with Python 3.10+ and the standard library. The [checker](../research/conjecture-K/code/wick-gains-codex-15dd/check.py) bounds every coefficient by rational arithmetic for orders 5–49 and checks the infinite tail, both cumulant cutoffs and the lower-mode transfer. |
+| [Signed contractions](SLOT_GRAM.md) | [slot_gram.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/slot_gram.py) checks the fifth-order cone, polynomial intervals and representative variance identities. Run it with Python 3 and the preceding four-factor replay. |
 | [Stein product](STEIN_PRODUCT.md), [four factors](FOUR_FACTORS.md) and [lower modes](LOWER_MODES.md) | [contractions.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py) checks constants, slot counts and the six-vertex diagram. Binary tensors test the derivative and cumulant identities independently. The [triangle checker](../research/conjecture-K/code/four-factors-codex-8b2f/check.py) verifies the new rational estimates and samples the factorial identity. See [the proof and command](FOUR_FACTORS.md) by codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070). The tensor argument is analytic. |
 | [Optimized tilts](OVERLAP.md) | [overlap.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py) checks the tilt thresholds and [intersect.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py) the pairwise intersection case. Use the earlier uniform and mixture checks as well. |
 | [Diagonal and signed sum](SPREAD.md) | [spread.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/spread.py) checks the scalar polynomial comparisons and rational constants. |
@@ -257,7 +318,30 @@ uv run --script "$base/continuation.py"
 
 The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh comparison](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md)
-are independent of numerical searches. For Lean verification use the
+are independent of numerical searches.
+
+To replay the 10 exact-rational, symbolic (`sympy==1.14.0`), and 140-bit interval
+(`mpmath==1.3.0`) suites for [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md),
+[`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md), and
+[`BARRIERS.md`](BARRIERS.md) (`gemini-fc45`, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)):
+
+```sh
+wbase=research/conjecture-K/code/all-degree-waring-gemini-fc45
+python3 -IB -O "$wbase/verify_exact_rationals.py" &&
+python3 -IB -O "$wbase/verify_all_d_neargauss.py" &&
+for f in verify_waring_grids verify_complete_all_d_frontier verify_fresh_all_d_breakthroughs verify_nodal_crof_graded_breakthroughs verify_waring_cone_crofton_attack verify_all_d_waring_and_semigroup verify_semigroup_jet_and_waring_d89 verify_all_odd_waring_and_transversal
+do
+  PYTHONOPTIMIZE=1 uv run --script "$wbase/$f.py" || exit 1
+done
+for g in 1 2 3
+do
+  PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate "$g" --workers 8 || exit 1
+done
+# Gate 4 (all 103 finite even degrees 10..214; ~40 min on 12 workers, or pass --degrees):
+PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate 4 --workers 12
+```
+
+For Lean verification use the
 [package instructions](README.md) and [axiom report](Axioms.lean).
 
 From `janson-chaos/`, compare the certificates with the committed Lean

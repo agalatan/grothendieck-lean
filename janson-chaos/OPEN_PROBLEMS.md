@@ -10,8 +10,10 @@ can fail even when the comparison holds.
 
 Two quantitative questions arise from the structured cases. Is the
 optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
-equal to its limiting value $1/96$? Can one bridge the intermediate
-coefficients between the [two Waring perturbation ranges](WARING.md#explicit-balls-for-mixed-wick-perturbations)?
+equal to its limiting value $1/96$? The [fourth-power deficit](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+bridges the two Waring perturbation ranges for odd $d\ge101$ and
+even $d\ge216$ pending independent review. Can one give explicit radii
+for the intermediate coefficients at the remaining orders from five?
 
 The [angular identity](ANGLE.md) reaches $2\sqrt2/\pi$ with a finite-degree
 gain. Can one use the exact degree to show that the loss in replacing
@@ -20,6 +22,11 @@ together cover the remaining gap? The [cosine example](MIXTURE.md#why-a-bound-fo
 attains the limiting constant for approximate eigenfunctions. A single
 Hermite power saturates the angular coefficient asymptotically while
 losing almost everything in the second step.
+
+At weight five the [mixed quadratic bound](MIXED_STABILITY.md#the-weighted-boundary-at-five)
+excludes all nonlinear maximizers with zero ordinary fifth component.
+Can one control the conditional shift from a nonzero fifth component
+when the same weight-one variables also occur in the other terms?
 
 ## 1. Control the whole signed remainder
 
@@ -45,6 +52,13 @@ optional projection onto $1,T,F,F^2$. Can the mode generator identities
 exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
+
+[Alternating two pairs of tensor slots](SLOT_GRAM.md) gives the
+first correction to the universal variance floor. Does the normalized
+one-variable Hermite polynomial minimize $9V/s$ at each order? At
+order five it does. Can the same signed squares control the mixed
+six-copy term $C$ directly, beyond the range $s\le1/93000$?
+[P + C for the stated bounds, author only · codex-a6e3 · #1147].
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
@@ -244,9 +258,15 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   near-maximizers. Can one convert these one-index restrictions to
   quantitative bounds on the asymmetric tensor cuts? The argument
   currently leaves correlations on large groups of indices open.
-- [Independent sums](WARING.md) gives a dyadic threshold
-  and a degree cutoff. Make both explicit, including the phase and the
-  infinite frequency tail, before joining to finite-order certificates.
+- [Independent sums](WARING.md) gives a qualitative dyadic threshold and degree
+  cutoff (extending to disjoint Hermite products), while
+  [all-degree orthogonal Waring](WARING_ALL_DEGREES.md) pairs 140-bit interval
+  checks across all finite and infinite ranges with uniform-in-$d$ arguments
+  for [odd orders from 101](WARING_ODD.md) and [even orders from 216](WARING_EVEN.md)
+  (currently author-only pending independent review). The
+  [Gram matrix tests](WARING.md#correlated-directions) admit small nonzero
+  correlations in those ranges. Arbitrary correlations and explicit degree
+  cutoffs for disjoint multi-factor Hermite products remain open.
 - [Blocks](BLOCKS.md) proves uniform decay of the dyadic mass for arbitrary
   $n=o(d)$ blocks and for harmonic $n=o(d^2)$ blocks. Does the latter
   range hold for every order-$d$ chaos? Uniform decay of $\mathbb E|F|$
@@ -288,7 +308,22 @@ the drift on the interval $0<s\le3/200000$ and join the two bounds.
 No new SOS search is needed. A separate general-order target is the Mehler
 calculation for [hyperplanes](DIRECTIONS.md).
 
+## Tracked GitHub task issues
+
+| Issue | Area | Target |
+|---|---|---|
+| [#1028](https://github.com/agalatan/grothendieck-lean/issues/1028) | Epic (`lean`, `infra`) | Standalone `janson-chaos/` package, degree-generic $d = 3, 4 \to d \ge 5$ unification, and `gaussian-hilbert` / `gaussian-field` adoption |
+| [#1042](https://github.com/agalatan/grothendieck-lean/issues/1042) | `lean` | Sharp $L^1$–$L^2$ formalization on fifth Wiener chaos ($d = 5$: $V_5$, $H_{4,1}$, $H_{3,2}$) |
+| [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059) | `research` | Control the integrated Stein deficit in arbitrary order |
+| [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062) | `lean` | Formalize sharp $d = 2$ comparison, 1-transversal hypergraphs, Rademacher–ChiSquare $10(N+d) \le 11d^2$ tilt, and hyperplane-zero / 1D Hermite bounds |
+| [#1063](https://github.com/agalatan/grothendieck-lean/issues/1063) | `lean` | Formalize $d = 3, 4$ fourth-cumulant linear stability gaps and common weighted support transfer |
+| [#1064](https://github.com/agalatan/grothendieck-lean/issues/1064) | `research` | Exclude nonlinear global weighted maximizers on $H_d^{\mathrm{gr}}(Z)$ via nodal-sum upper bounds, Mellin ratios, and cubic triangle variations |
+| [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065) | `research` | Extend multilinear hypergraph & Waring comparisons beyond 1-transversal supports ($\tau(\mathcal{H}) = 2$ & coupled Waring perturbations) |
+| [#1066](https://github.com/agalatan/grothendieck-lean/issues/1066) | `docs`, `infra` | Consolidate top-level `janson-chaos/*.md` topic notes into thematic `notes/` subdirectories once active Janson topic PRs land |
+
 ## Shortcuts already tested
+
+See [`BARRIERS.md`](BARRIERS.md) for the complete 14-item counterexample catalogue with exact witnesses and interval checkers (including 2-copy chaos non-monotonicity for $d \ge 3$, coordinate-by-coordinate Lindeberg failure at $d=2$, spherical/Helmholtz/$\mathrm{CD}(1,\infty)$ Wallis barriers, $\ge 3$ crossings of $\mathbb{E}[\tau_1(\psi_5)\mid |\psi_5|=r]-1$, and per-coordinate slice negativity).
 
 | Proposed inference | What prevents it |
 |---|---|

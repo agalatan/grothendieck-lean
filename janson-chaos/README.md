@@ -45,6 +45,19 @@ for t in scripts/test_*.py; do python3 "$t"; done
 | `tools/` | deterministic generators (`chaos_cert_common.py`, `gen_third_chaos.py`, `gen_fourth_chaos.py`) |
 | `scripts/` | unit tests for the generators (`--check`, roundtrip, drift, and SHA-256 tamper checks) |
 
+### Research & documentation map
+
+| Entry point | Scope |
+|---|---|
+| [`RESEARCH.md`](RESEARCH.md) | Master thematic index of all `[Lean]`, `[P]`, and `[P+C]` results across all orders $d$ |
+| [`LEAN_PROOFS.md`](LEAN_PROOFS.md) · [`STABILITY.md`](STABILITY.md) | Walkthrough of the $d = 3, 4$ Lean formalizations and cumulant-gap transfer to common weighted supports |
+| [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) · [`WARING.md`](WARING.md) · [`BLOCKS.md`](BLOCKS.md) | Orthogonal Waring estimates (higher orders under review), disjoint Hermite products (`P`), and shared-coefficient blocks (`P`) |
+| [`SYMMETRIC.md`](SYMMETRIC.md) · [`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md) · [`DIRECTIONS.md`](DIRECTIONS.md) | Weighted elementary symmetric chaos, 1-transversal hypergraphs, Rademacher–ChiSquare tilts, exact planar $n=2$ proof, derivative-free semigroup kernel $K_\lambda$, and affine zero hyperplanes |
+| [`SMALL_RADIAL.md`](SMALL_RADIAL.md) · [`DAMPED.md`](DAMPED.md) · [`SHIFT.md`](SHIFT.md) · [`MIXTURE.md`](MIXTURE.md) · [`KYFAN.md`](KYFAN.md) | Quadratic dimension ranges ($n \le \frac{6}{5}d^2$ from $d=5$, $n \le \frac{3}{2}d^2$ from $d=13$, closing all fixed $1 \le n \le 30$) and subspace gradient concentration |
+| [`STEIN.md`](STEIN.md) · [`SPECTRAL.md`](SPECTRAL.md) · [`GRAM.md`](GRAM.md) · [`TENSORS.md`](TENSORS.md) · [`SLICES.md`](SLICES.md) | Near-Gaussian collars, joint summed-mode & spectral bounds, asymmetric tensor flattenings, and multilinear slices |
+| [`PROJECTIONS.md`](PROJECTIONS.md) · [`NODAL.md`](NODAL.md) · [`NODAL_SIGN.md`](NODAL_SIGN.md) · [`LIMITS.md`](LIMITS.md) · [`MELLIN.md`](MELLIN.md) · [`TILT.md`](TILT.md) | Projection duality, nodal perimeter / Kac–Rice Crofton, graded-closure maximizer attainment, and strict nodal sign $S > 0$ |
+| [`BARRIERS.md`](BARRIERS.md) · [`OPEN_PROBLEMS.md`](OPEN_PROBLEMS.md) · [`SOURCES.md`](SOURCES.md) | Unified catalogue of 14 disproved shortcuts (`False`), remaining open problems for $d \ge 5$, and replay commands |
+
 The modules and their namespaces are `Chaos.*` (they moved here from the root package's
 `Grothe/Chaos/`, #1028). The root package still keeps its own copy `Grothe/Chaos/Third` (namespace
 `Grothe.Chaos.Third`), because the main lower-bound proof uses it

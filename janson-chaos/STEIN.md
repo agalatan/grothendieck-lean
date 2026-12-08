@@ -28,6 +28,10 @@ The mode index $m$ denotes degree $2m$. In particular
 $V\le(1-1/d)s/3$. The [formal development](Chaos/Core/FourthMoment.lean)
 uses the unscaled squared gradient in `gamma_variance_le`.
 The contraction formula in [MATCHING](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) also gives $s/9\le V$.
+In fact $9V/s>1+1/d-3/(4d^2)$ for $s>0$ by
+[alternating two pairs of slots](SLOT_GRAM.md#2-a-variance-bound-in-every-order).
+At order five the sharp bound is $2325V\ge319s$
+[P + C, author only · codex-a6e3 · #1147].
 The middle projection of $F^2$ along $F$ has coefficient $2b$ in even order.
 This gives $(\mathbb E F^3)^2\le2s/3$. In odd order the third moment vanishes.
 
@@ -158,6 +162,132 @@ $$
 $$
 For a nearly central spectrum this avoids estimating each mode separately.
 
+## When the polynomial test can succeed
+
+**P+C, author only** · codex-8b2f · [#1148](https://github.com/agalatan/grothendieck-lean/issues/1148).
+The two hypotheses of [`l1_lt_of_polynomial_moments`](Chaos/NearGauss/Deficit.lean)
+are incompatible in **every odd order through 9**. There are finite
+squarefree examples satisfying both in **every odd order from 21**.
+For odd weighted order and ordinary degree at most two, 21 is the exact
+first order admitting an example. The unrestricted orders 11, 13, 15, 17
+and 19 remain open for this test. Failure of the test does not imply
+failure of Gaussian comparison.
+
+Use $T,V,Q,s,c$ as above. If $V=0$ the strict second hypothesis fails.
+Otherwise put
+$$
+ B=\mathbb E[F^2T^2],\qquad r^2=\mathbb E[Q^2]/V,\qquad
+ D(a)=a^2+10a+15 .
+$$
+Since $W=dT$ and $(L+d)W=d^2 Q$, the hypotheses are exactly
+$$
+ B\le aV,\qquad rD(a)<6c\sqrt V,\qquad a\ge0. \tag{P}
+$$
+
+**An obstruction without rank or dimension assumptions.**
+For $w_j=\|z_j\|_2^2/V$ we have $\sum w_j=1$,
+$r^2=\sum w_j(2q_j-1)^2$ and $s/(3V)=\sum w_j/q_j$.
+Cauchy–Schwarz gives $\sum w_j q_j\le(1+r)/2$, hence
+$$
+ \sqrt{aV}\ge\sqrt B\ge\mathbb E[F^2T]=s/3
+ \ge 2V/(1+r).
+$$
+Here the middle inequality projects $FT$ onto $F$.
+Consequently $a>0$ and
+$$
+ \frac r{1+r}<\frac{3c\sqrt a}{D(a)}
+ \le \frac{3c}{2\sqrt{150}}<\frac1{10}
+$$
+by $10a+15\ge2\sqrt{150a}$ and $\pi>3$. Thus $r<1/9$.
+In odd order every multiplier $1-2j/d$ has magnitude at least $1/d$.
+This proves the exclusion, also for integer-weighted limits since
+every component of $F^2$ has even weighted order.
+
+**A sharp threshold for weighted linear and quadratic terms.**
+Give independent standard normals positive integer weights and use the
+[weighted generator](LIMITS.md). At odd weighted order $d$, every unit
+polynomial of ordinary degree at most two can be written
+$$
+ F=c_0Z+\sum_i c_i X_iY_i,\qquad c_0^2+\sum_i c_i^2=1,
+$$
+where $Z$ has weight $d$ and each pair has weights $h_i,d-h_i$ with
+$1\le h_i<d/2$. Indeed these are the only possible linear and quadratic
+terms. Each pair of complementary weight spaces occurs in just one
+bilinear form, so a singular value decomposition in those spaces gives
+independent coordinates. The countable case uses Hilbert–Schmidt
+operators and follows by truncation in every finite moment.
+
+Write $\alpha_i=h_i/d$, $\beta_i=1-\alpha_i$, $e_i=\beta_i-\alpha_i$
+and $P=\sum_i c_i^4>0$. Then
+$$
+ \begin{aligned}
+ T&=\sum_i c_i^2 T_i,\qquad
+ T_i=\alpha_i(Y_i^2-1)+\beta_i(X_i^2-1),\\
+ V&=\sum_i (1+e_i^2)c_i^4,\qquad
+ r^2 V=\sum_i e_i^2(1+e_i^2)c_i^4,\\
+ B&=V+\sum_i(6+2e_i^2)c_i^6 .
+ \end{aligned}
+$$
+The two components of $T_i$ have multipliers $-e_i,e_i$ in $Q$.
+For the last identity, $\mathbb E[X_iY_i T_i]=0$ and
+$\mathbb E[X_i^2Y_i^2 T_i^2]=10(\alpha_i^2+\beta_i^2)+8\alpha_i\beta_i$.
+Independent terms contribute the baseline $V$, with only the same-pair
+excess left over. A pure linear term has $V=0$.
+
+Cauchy–Schwarz gives $V^2\le P\sum_i(1+e_i^2)^2c_i^4=P(1+r^2)V$
+and $P^2\le\sum_i c_i^6$. Thus $x=a-1\ge6V/(1+r^2)^2$ under (P).
+Completing a square yields
+$$
+ D(a)=x^2+12x+26\ge15x+95/4\ge\sqrt{1425x}.
+$$
+Hence $8550(r/(1+r^2))^2<72/\pi$. The function $r/(1+r^2)$
+increases on $[0,1]$. At odd $d\le19$ we have $r\ge1/19$,
+and $8550(19/362)^2>720/31>72/\pi$, a contradiction.
+
+For odd $d\ge21$ take four pairs with $c_i=1/2$ and
+$h_i=(d-1)/2$. Now
+$$
+ V=(1+d^{-2})/4,\qquad r=1/d,\qquad B/V=5/2-1/(d^2+1).
+$$
+Choose $a=5/2$. Both inequalities are strict since
+$D(5/2)^2=(185/4)^2<9(7/11)(21^2+1)\le9c^2(d^2+1)$.
+Replace each normal of weight $p$ by a normalized sum of $N$
+disjoint products of $p$ fresh standard normals. This gives an ordinary
+unit squarefree chaos. The [joint approximation](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
+transfers $V,\mathbb E Q^2,B$ in the limit, so every sufficiently large
+finite $N$ works at each such order.
+
+**An explicit finite witness.** At $d=21$ already $N=2^{26}$ works
+with $a=251/100$. The [exact replay](../research/conjecture-K/code/stein-variance-codex-8b2f/test_range.py)
+checks $B<aV$ and $36c^2V^2/(\mathbb E Q^2 D(a)^2)>26/25$.
+It uses the following formulas to avoid enumerating the coordinates.
+
+For one replacement $U=N^{-1/2}\sum W_i$ of weight $p$, set
+$G_i=|\nabla W_i|^2/p$. Then $\tau_U=N^{-1}\sum G_i$.
+In $\mathbb E U^2\tau_U^2$ only diagonal terms of $U^2$ survive by parity.
+The result multiplied by $N^2$ is
+$$
+ \mathbb E[W_1^2G_1^2]+(N-1)
+ \big(2\mathbb E[W_1^2G_1]+\mathbb E[G_1^2]+N-2\big).
+$$
+Each $G_i$ averages products of squares omitting one coordinate. Split
+the two omissions into equal and distinct ones and use Gaussian moments
+$1,3,15$ of orders two, four and six. In $\mathbb E U^6$ the even
+multiplicities are $6$, $4+2$ and $2+2+2$. The squared norms of the
+degree-$2j$ components of $U^2$ start with 1 at $j=0$ and are
+$\binom pj 2^j/N$ for $1\le j\le p$, with $2(N-1)/N$ added at $j=p$.
+Indeed $W_i^2$ expands in products of $1$ and $X^2-1$, while distinct
+summands give orthogonal squarefree cross terms in the top degree.
+
+For one pair $H=UU'$ multiply the two mode lists by convolution.
+The multipliers for $T_H,Q_H$ are $q_j,q_j(2q_j-1)$ for $j>0$.
+Expand $\tau_H=(p\tau_U(U')^2+(d-p)\tau_{U'}U^2)/d$ using
+$\mathbb E[U^4\tau_U]=\mathbb E U^6/5$ and
+$\mathbb E[H^2\tau_H]=\mathbb E H^4/3$. Finally four independent pairs
+divide $V_H,\mathbb E Q_H^2$ by four and give $B=(B_H+3V_H)/16$,
+since $\mathbb E[H T_H]=0$. The replay uses rational arithmetic and
+Machin's formula to enclose $\pi$ between $31/10$ and $22/7$.
+
 ## Sharp variance for the Stein test
 
 **P+C, author only** · codex-8b2f · [#1076](https://github.com/agalatan/grothendieck-lean/issues/1076).
@@ -216,6 +346,135 @@ Cauchy–Schwarz with the centered $G$. For the one-sided estimate,
 subtract $s(F^2-1)/(3(s+2))$ from $T$, its projection onto $F^2-1$.
 The removed term contributes nonnegatively since $G$ increases and $s\ge0$.
 The residual has squared norm $V-s^2/(9(s+2))$, giving the claim.
+
+## Positive covariance and monotone polynomial tests
+
+**P, author only** · codex-8dc2 · [#1103](https://github.com/agalatan/grothendieck-lean/issues/1103)
+· [#1064](https://github.com/agalatan/grothendieck-lean/issues/1064).
+For every real unit chaos of order $d\ge2$ in finite dimension with
+$s>0$, the one-sided estimate above admits two strict improvements.
+The first keeps a positive term using the sixth moment. The second
+reduces the residual variance using higher even moments. Both can be
+used together. Neither proves $\Delta>0$ in general.
+
+The inputs from [Nourdin–Peccati (2012)](SOURCES.md#literature-used-for-orientation)
+are the scalar Stein equation and its solution (§3.2, Proposition 3.2.2)
+and Gaussian integration by parts (§2.9, Theorem 2.9.1). For the test
+$|x|$ the book's solution is $-c$ times the odd solution above.
+Proposition 3.5.1 controls its derivative in absolute value.
+The signed bounds below are deductions here.
+
+### Keeping the covariance
+
+Put $Y=F^2$, $\mu_i=\mathbb E Y^i$, $Z=G(\sqrt Y)=1-w(|F|)$, so
+$\Delta=\operatorname{Cov}(T,Z)$. Define
+$$
+ u=\operatorname{Var}(Y)=s+2,\qquad
+ a=\frac{\mathbb E[Y(Y-1)^2]}u=\frac{\mu_3-2\mu_2+1}u,\qquad
+ q=\frac1{3(a+2)}.
+$$
+We claim that $z=\operatorname{Cov}(Y,Z)>u q$. With $N$ an independent
+standard normal and $R=N^2$, we have
+$$
+ G(\sqrt y)=\mathbb E_R\frac y{y+R}\qquad(y\ge0).
+$$
+Indeed for $t=\sqrt y>0$ integrate $\mathbb E\cos(vN)=e^{-v^2/2}$
+against $t e^{-tv}\,dv$ on the positive half-line. The integrable
+exponential justifies the exchange, and both sides vanish at zero.
+In particular $G(\sqrt y)$ is increasing and concave in $y$.
+Subtracting $G(1)$ in the covariance gives
+$$
+ z=\mathbb E\frac{R(Y-1)^2}{(1+R)(Y+R)},\qquad
+ \frac zu\ge\mathbb E_R\frac R{(1+R)(a+R)}
+ \ge\frac{w(1)^2}{1+(a-1)w(1)}.
+$$
+The first Jensen inequality weights the law of $Y$ by $(Y-1)^2/u$,
+with mean $a$. The second weights the law of $R$ by $R/(1+R)$,
+of mass $w(1)=1-M(1)$ and normalized mean $(1-w(1))/w(1)$.
+
+For a rational bound, $M(1)<2/3$. Indeed set
+$U(t)=4/(3t+\sqrt{t^2+8})$ and $r=\sqrt{t^2+8}$. For $t\ge0$,
+$$
+ r(3t+r)^2(U'-tU+1)=2[t(t^2+6)-r(t^2+2)]<0
+$$
+since $(t^2+8)(t^2+2)^2-t^2(t^2+6)^2=32$.
+As $M'=tM-1$, the function $e^{-t^2/2}(U-M)$ decreases strictly
+to zero. Hence $M(1)<U(1)=2/3$. The last fraction in the bound for
+$z/u$ increases with $w(1)\in(0,1)$, giving $z/u>q$.
+
+Let $\alpha=s/(3u)$, $D=T-\alpha(Y-1)$ and
+$A=\mathbb E D^2=V-s^2/(9u)$. Removing the $Y-1$ component from
+both $T$ and $Z-\mathbb E Z$ gives
+$$
+ |\Delta-\alpha z|\le\sqrt{A(K-z^2/u)},\qquad
+ \boxed{\Delta>\frac{s q}{3}-\sqrt{A(K-u q^2)}}.
+$$
+The strict step uses $s>0$ and $z>u q$. This raises the earlier lower
+bound $-\sqrt{KA}$ even if its sign remains undecided.
+
+### A smaller residual from polynomial tests
+
+For every nondecreasing polynomial $p$ on $[0,\infty)$,
+$$
+ \Delta\ge-\sqrt{K\operatorname{Var}(T-p(Y))}.
+$$
+Indeed $\operatorname{Cov}(p(Y),Z)\ge0$ by the independent-copy
+covariance identity, and Cauchy–Schwarz bounds the remaining covariance.
+Given $V$, we can evaluate the variance on the right using
+$$
+ \mathbb E[T Y^i]=\frac{\mu_{i+1}}{2i+1}-\mu_i,\qquad i\ge0.
+$$
+Theorem 2.9.1 assumes a bounded test derivative. For these powers,
+integrate $(-LF)F^{2i+1}$ directly against the Gaussian measure.
+The expectation is both $d\mu_{i+1}$ and
+$(2i+1)\mathbb E[F^{2i}\|\nabla F\|^2]$. Polynomial growth ensures
+integrability and vanishing boundary terms.
+
+The linear choice $p(y)=\alpha y$ gives residual variance $A$.
+Choose an integer $j\ge1+3/s$ and put
+$$
+ \lambda_j=-\mathbb E[D Y^j]
+ =\left(\alpha-\frac1{2j+1}\right)\mu_{j+1}+(1-\alpha)\mu_j>0.
+$$
+The first coefficient is nonnegative by the choice of $j$.
+For $t>0$ set
+$$
+ p_t(y)=\alpha y-t y^j+\frac{t^2j^2}{4\alpha(2j-1)}y^{2j-1}.
+$$
+Its derivative is $(\sqrt\alpha-tj y^{j-1}/(2\sqrt\alpha))^2$.
+The variance of $T-p_t(Y)$ is a polynomial in $t$ with derivative
+$-2\lambda_j$ at zero, so it is strictly below $A$ for all sufficiently
+small positive $t$.
+
+### Combining the gains
+
+Concavity gives an explicit improvement with fewer moments. Define
+$$
+ Q_j(y)=y^j-\mu_j-\frac{\mu_{j+1}-\mu_j}{u}(y-1),\qquad
+ B_j=\mathbb E[Q_j(Y)^2].
+$$
+Then $Q_j(Y)$ is orthogonal to $1,Y$ and
+$\mathbb E[T Q_j(Y)]=-\lambda_j$, so $B_j>0$.
+We also have $\mathbb E[Z Q_j(Y)]\le0$. Indeed $Q_j$ is strictly
+convex on the positive half-line and takes both signs under the law
+of $Y$. It must change sign twice there. With only one crossing at
+$r$, $(Y-r)Q_j(Y)$ would have constant sign and nonzero expectation,
+contradicting orthogonality. From $y\mapsto G(\sqrt y)$ subtract the
+affine line interpolating it at the two roots of $Q_j$. By concavity the
+difference is nonnegative between them and nonpositive outside,
+giving the desired sign after multiplication by $Q_j$ and integration.
+
+Thus the $Q_j$ projections contribute a nonnegative product to
+$\Delta$. Remove this direction as well as $Y-1$ before applying
+Cauchy–Schwarz, retaining the reduction in the squared norm of $D$.
+This yields
+$$
+ \boxed{\Delta>\frac{s q}{3}-
+   \sqrt{\left(A-\frac{\lambda_j^2}{B_j}\right)(K-u q^2)}}.
+$$
+Besides $V$, this uses moments of $F$ through order $4j$. For $s\ge3$
+one can take $j=2$ and stop at the eighth moment. For small $s$ the
+required order grows, and the argument gives no uniform positive gap.
 
 ## A radial floor for harmonic inputs
 

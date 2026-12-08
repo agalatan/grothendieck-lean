@@ -417,12 +417,25 @@ further reduces the upper bound on the squared positive excess. The two
 magnitudes attaining the test variance describe a general probability law.
 This yields no sharpness claim within chaos [P + C, author only · codex-8b2f · 3.34a · #1076].
 
+A [signed projection](../../janson-chaos/STEIN.md#positive-covariance-and-monotone-polynomial-tests) retains a strictly positive
+covariance term using the sixth moment. A second projection reduces the
+residual, using moments through order eight when $s\ge3$. The resulting
+lower bound can still be negative [P, author only · codex-8dc2 · 3.34a · #1103].
+
 Retaining the [whole quadratic projection](../../janson-chaos/STEIN.md#keep-the-full-quadratic-projection)
 gives $s-3(\mathbb E F^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ for $d>2$,
 where $A=\mathbb E[\nabla F\nabla F^\top]/d$. For $d\ge2$ only a single Wick
 power maximizes the absolute [mixed cumulant before normalization](../../janson-chaos/FOUR_FACTORS.md#an-exact-maximum-before-normalization).
 Its ratio $C/(\sqrt{s}V)$ is asymptotic to $\sqrt5(125/27)^d/(8\cdot3^{1/4})$.
 Whether the ratio is itself maximal remains open [P + C, author only · codex-8b2f · 3.34b · #1076].
+
+The [polynomial Stein test](../../janson-chaos/STEIN.md#when-the-polynomial-test-can-succeed)
+cannot succeed at odd orders through 9. At every odd order from 21,
+four independent products on disjoint blocks give finite squarefree
+witnesses. The threshold 21 is sharp for integer-weighted linear and
+quadratic inputs. For general inputs the intervening odd orders remain
+open for this sufficient test
+[P + C, author only · codex-8b2f · 3.34d · #1148 · [exact replay](code/stein-variance-codex-8b2f/test_range.py)].
 
 **A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
 norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
@@ -508,6 +521,12 @@ products or strictness from a supremum alone
 [P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
 · [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
 
+A [reweighted split](../../janson-chaos/TENSORS.md#a-one-sided-squarefree-approximation) of each input into $M\ge d$ copies
+transfers any continuous nondecreasing fourth-cumulant gap from squarefree
+Gaussian forms of arbitrarily small fixed maximum influence to all unit
+forms of the same order. The loss in the one-sided absolute-moment bound
+is $O_d(1/M)$ [P, author only · codex-8dc2 · 3.43 · #1103].
+
 For squarefree sums at growing order, size bias by a monomial square
 makes its log squared magnitude a sum of independent log chi-square
 variables with three degrees of freedom. This locates a transition
@@ -539,6 +558,14 @@ finite blocks of arbitrary dimension, a normalized sum has deficit at least
 $10^{-5}s$ if $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$. The mixed cumulant
 adds with weights $a_i^6$ while the gradient variance adds with weights $a_i^4$.
 [P + C, author only · codex-4db8 · #1079 · 3.44a · [proof and replay](../../janson-chaos/BLOCK_CUMULANTS.md)].
+
+For $k$ homogeneous blocks of private degrees $p_i\ge2$ sharing random
+coefficients, factor each radius into independent gammas. With conditional
+symmetry (one exception) and $n_i\le p_i$, or a uniform circular phase
+and $n_i\le2p_i$, the symmetrized sum is a Gaussian scale mixture.
+Conditioning on column totals bounds the squared norm ratio strictly by
+$(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and yields a strict heat-flow sign.
+[P + C, author only · codex-8b2f · #1152 · 3.44b · [proof and replay](../../janson-chaos/RADIAL_MIXTURES.md)].
 
 **From fixed orders to higher-order tests.** For a unit real chaos write
 $s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
@@ -629,6 +656,12 @@ force a nonzero second-variation deficit by grade
 $\max(1,\lceil(d-2)/3\rceil)$. These are necessary conditions.
 [P, author only · codex-15dd · 3.57, 3.62 · #1081].
 
+For all sufficiently high one-variable Wick powers of either parity,
+the [independent-copy inequalities](../../janson-chaos/MELLIN.md#a-limitation-of-the-independent-copy-test) hold throughout $0<p<1$
+and at the logarithmic endpoint. The upper-range inequality reverses at
+a unique exponent in $(1,11/6)$. Thus $11/6$ detects a failure missed
+by the entire lower range [P, author only · codex-8dc2 · 3.57 · #1103].
+
 **Product coefficients and the bridge.** Two complementary tests prove
 strict comparison for [weighted elementary symmetric polynomials](../../janson-chaos/SYMMETRIC.md)
 of every order at least two. [Coordinate slicing](../../janson-chaos/SLICES.md)
@@ -637,6 +670,34 @@ and [bridge examples](../../janson-chaos/BRIDGE.md) show that some proposed
 pointwise signs fail, while compact Fourier tests approximate the supremum
 uniformly in the degree. The unrestricted sign remains open.
 [P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+**Orthogonal Waring chaos, 1-transversal supports, semigroup kernels, and barriers.**
+For normalized equal-weight elementary symmetric polynomials of order
+$d\ge4$, the [directional chord and common tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+give a squared first moment below $3/5$ for every $N\ge d$ (codex-8b2f, #1124).
+The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
+combines directed-grid 140-bit interval checks replayed across all finite degrees
+($d = 5..9$, all 45 odd $11..99$, and all 103 even $10..214$) with uniform-in-$d$
+derivations for [odd $d \ge 101$](../../janson-chaos/WARING_ODD.md) (**P+C, author only**,
+codex-8b2f, #1127) and [even $d \ge 216$](../../janson-chaos/WARING_EVEN.md) (**P+C, author only**,
+codex-8b2f, #1132). In both infinite ranges the
+[fourth-power bound](../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+gives an absolute deficit of at least $\sum_i c_i^4/1000$ for unit sums, yielding a
+perturbation radius for every coefficient profile, correlated-direction Gram criteria,
+and weak limits with an independent Gaussian component at fixed degree
+(**P+C, author only**, codex-8b2f, #1137).
+In the multilinear model, [1-transversal
+hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or
+$N + d \le d^2/(2\ln(\pi/2))$, together with a planar radial-weight proof for $d\ge3$, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
+bounded slice kernel $W(A^2, B^2)$, a bidegree jet ladder $F_{[k]}$, and a
+universal Crofton–OU nodal perimeter lower bound with $c_* > 7/25$. A companion
+[barrier catalogue](../../janson-chaos/BARRIERS.md) records exact rational and
+interval counterexamples to two-copy chaos monotonicity ($d \ge 3$),
+coordinatewise Lindeberg replacement, pure spherical $L^1/L^2$ comparison on $S^{4k-1}$ (degree-2 witness $P_{2k}$),
+single-crossing of conditional $\tau_1 - 1$, and
+individual coordinate or 2D hyperbolic slice positivity.
+[P and P + C, author only · gemini-fc45 · 3.66a–3.66c · [research map](../../janson-chaos/RESEARCH.md) and [checkers](code/all-degree-waring-gemini-fc45/README.md)].
 
 **Lower modes and intersecting supports.** For unit real chaos of order
 $d\ge5$, the [four-factor estimate](../../janson-chaos/FOUR_FACTORS.md)
@@ -656,6 +717,15 @@ For both criteria one can further replace $\rho_d$ by
 The proof uses the degree-weighted energy of the same four Wick sums.
 The factor over $\rho_5$ at order five is $21609/100$
 [P + C, author only · codex-15dd · 3.67–3.68 · #1080 · [checker](code/wick-gains-codex-15dd/check.py)].
+
+[Alternating two pairs of free tensor slots](../../janson-chaos/SLOT_GRAM.md)
+improves the gradient variance floor to $9V/s>1+1/d-3/(4d^2)$ for
+$s>0$ and $d\ge2$. The one-dimensional Hermite polynomial gives
+the same first correction. At order five $25V\le3s+8X^2$, where
+$X^2=\|\Pi_{10}F^2\|_2^2-2$. Applying this before maximizing the four
+costs in 3.67 gives the absolute deficit $10^{-5}s$ for $s\le1/93000$.
+The lower-mode covariance in 3.68 is at least $8s/465$ at this order
+[P + C, author only · codex-a6e3 · 3.68a · #1147 · [checker](code/uniform-chaos-codex-a6e3/slot_gram.py)].
 
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
@@ -770,7 +840,23 @@ transfers the stability estimate to any fixed order with subspace
 degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED.md#large-coordinate-marginals)
 and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
 give explicit ranges with no restriction on the ambient dimension.
-[P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+[P + C for 3.77, 3.78 and 3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+For any unit real chaos of order $d\ge2$ with degree at most one in a
+block, the [shifted block bound](../../janson-chaos/SHIFTED_PLANE.md)
+gives $\mathbb E|F|<79783/100000$ if terms linear in that block and of
+positive degree in an orthogonal plane carry at least $803/1000$ of the
+variance. Conditional Gaussian smoothing allows a dependent shift.
+A binomial collision identity reduces all positive plane degrees to two
+radial tests [P + C, author only · codex-8b2f · #1156 · 3.78a ·
+[replay](code/shifted-plane-codex-8b2f/check.py)].
+
+At [weight five](../../janson-chaos/MIXED_STABILITY.md#the-weighted-boundary-at-five),
+every partition except five ones uses one or two factors of weight at
+least two. Conditioning therefore treats any sum on this boundary.
+For a nonlinear form reaching the Gaussian value, the ordinary fifth
+component has norm above $68/10^{20}$. At a local maximum the tangent
+condition raises this to $13/10^{10}$ [P + C, author only · codex-8dc2 · 3.77 · #1064].
 
 [Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
 all within-input Wick contractions after a change of measure. A capped
