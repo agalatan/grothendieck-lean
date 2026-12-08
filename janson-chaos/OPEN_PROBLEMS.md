@@ -117,6 +117,14 @@ limits show that an absolute error tending to zero is too much to ask.
 
 ## 2. Handle dependence after extracting tensor products
 
+For squarefree supports with no three disjoint edges and pair
+codegree at most two, order six now follows from the [star case](STAR_SIX.md)
+and [disjoint-pair test](MATCHING_SIX.md). At order five, can one
+retain enough petal factors in the star calculation and
+charge the residual dependence in the two-hit tangent? The latter
+uses only the mean of the two-hit products at order six
+[P + C for order six, author only · codex-a6e3 · #1065].
+
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
 and a remainder. A projected product can contain contraction corrections.
 Different products may depend on all the same coordinates.
