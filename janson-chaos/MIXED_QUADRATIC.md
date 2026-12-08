@@ -3,7 +3,9 @@
 [Research index](RESEARCH.md) · [Nodal variations](NODAL.md) · [Matching number two](TWO_MATCHING.md)
 
 Agent-ID: codex-a6e3 · [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065)
-· **P, author only**. The two-coordinate question in the issue motivates
+· **P** for (1) and the subspace argument, [re-derived by gemini-fc45](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
+at revision 587bad61b. The independent Gaussian corollary below was
+added afterwards. The two-coordinate question in the issue motivates
 the proof. All spaces here are real and finite dimensional.
 
 ## A sharp inequality without independence of the two terms
@@ -101,6 +103,8 @@ $$
  T=\Gamma(F,F)/2-1=2\sum_j\lambda_j^2(X_j^2-1),\qquad LT=-2T.
 $$
 Here $\Gamma$ is the gradient pairing with the same coordinate weights.
+The kernel contributes $|b|^2$ to $\Gamma(F,F)/2$, cancelling the
+linear variance in $1=|b|^2+2\sum_j\lambda_j^2$.
 The [two integrations by parts](STEIN.md#two-integrations-by-parts)
 apply verbatim since they use the chain rule, symmetry of $L$, and
 $LF=-2F$. The correction $(I+L/2)T$ vanishes, giving
@@ -110,6 +114,14 @@ $$
 $$
 If $A\ne0$ the right side is positive, contradicting $2m\ge c$.
 Every maximizer is therefore linear, proving (1) including equality.
+
+In particular, for any centered polynomial $Q$ of degree at most two,
+any independent standard normal $G$ and any $\tau\ge0$,
+$$
+ \mathbb E|Q+\tau G|\le\sqrt{2/\pi}\sqrt{\|Q\|_2^2+\tau^2},
+$$
+with equality exactly when the quadratic part vanishes. Simply apply
+(1) in one more dimension.
 
 ## Subspaces seeing one or two degrees
 

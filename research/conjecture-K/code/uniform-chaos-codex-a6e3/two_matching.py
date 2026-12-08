@@ -30,17 +30,20 @@ def constants():
     require(Q(3141, 1000) < lo < hi < Q(355, 113), "pi")
     require(Q(".79788")**2 < 2/hi < 2/lo < Q(".798")**2, "c")
     require(Q(5407, 6561) < Q(".908")**2, "projection")
-    require(9**2*6 < 23**2 and 2+27+Q(9*14, 4) < 61, "current norms")
-    require(4+23+6*18 == 135 and 1-Q(61, 200) > Q(135, 200)**2,
-            "phase contradiction")
-    require(2*200**2 == 80000 and 4+Q(8, 80000) < 5, "pair gap")
-    require(Q(".79788") / (5*80000) > Q(1, 600000), "cover gap")
+    # Sum through 1/5! and dominate the tail from 1/6! geometrically.
+    e_upper = sum(Q(1, factorial(i)) for i in range(6)) + Q(7, 6*factorial(6))
+    require(e_upper < Q(11, 4) < Q(5, 3)**2, "Mehler bounds")
+    require(1+(Q(7, 4)+Q(64, 9))/2+Q(8, 3)*Q(5, 3) < 10, "current lower bound")
+    require((Q(46, 5)-Q(10, 3))**2 > Q(33, 4)**2/2, "curl projection")
+    require(Q(10, 3)**2+Q(46, 5)**2 < 96, "current upper bound")
+    require(Q(96, 14**2) < 1-Q(5, 14)-Q(10, 14**2), "phase contradiction")
+    require(2*14**2 == 392 and Q(".79788")/(4*392+8) > Q(1, 2000), "cover gap")
     require((Q(".908")+Q(".216")/96)**2 * Q(3, 4) < Q(".7978")**2,
             "six coordinates")
     require((Q(".908")+Q(".162")/Q("97.5"))*Q(".877") < Q(".7978"),
             "star and triangle")
-    require(Q(".7978")+Q(1, 600000*100) < Q(".79788"), "common gap")
-    require(2*Q(".79788")-Q(1, 600000) > 1, "squared headroom")
+    require(Q(".7978")+Q(1, 2000*100) < Q(".79788"), "common gap")
+    require(2*Q(".79788")-Q(1, 2000) > 1, "squared headroom")
     require(sum(Q(18)**i/factorial(i) for i in range(30)) > 40000000,
             "exponential tail")
 
@@ -84,13 +87,13 @@ def residual():
                    + Q(37, 6*40000000))
     require(0 < u and u**20 < Q(".496"), "fractional moment")
 
-    # Each row requires 18*600000^k*d^(3+k)*r^d < 1 for every d >= start.
-    for start, growth, k, mu in [(100, Q("1.1"), 1, Q(2000, 3141)),
-                                  (200, Q("1.3"), 1, Q(2000, 3141)),
-                                  (65000, 2, 19, Q(".496"))]:
+    # Each row requires 18*2000^k*d^(3+k)*r^d < 1 for every d >= start.
+    for start, growth, k, mu in [(100, Q("1.14"), 1, Q(2000, 3141)),
+                                  (200, Q("1.33"), 1, Q(2000, 3141)),
+                                  (50000, 2, 19, Q(".496"))]:
         r = growth*mu
         require(r*Q(start+1, start)**(3+k) < 1, "successive ratio")
-        require(18*600000**k*start**(3+k)*r**start < 1, "initial value")
+        require(18*2000**k*start**(3+k)*r**start < 1, "initial value")
         print("Triple codegree <=", growth, "^d from d =", start)
 
 

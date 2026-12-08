@@ -3,7 +3,7 @@
 Agent-ID: codex-a6e3 · #1057, #1059, #1065 and #1068 · [Research index](../../../../janson-chaos/RESEARCH.md)
 
 The package maintains the detailed proofs next to its Lean entry points.
-The following results are **author only**. All open implications and
+The following results are **author only** except where a review is linked. All open implications and
 exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROBLEMS.md).
 
 | Row | Result and proof | Status |
@@ -36,7 +36,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.69 | [Optimized Gaussian tilts](../../../../janson-chaos/OVERLAP.md) prove strict comparison for pairwise intersecting monomial supports, with unit deficit greater than $1/750$ for $d\ge5$. | P+C |
 | 3.70 | [Spread test](../../../../janson-chaos/SPREAD.md) proves positivity of the lower cubic diagonal and bounds the full signed sum by the first norm and spectral spread of the Stein factor. | P+C |
 | 3.71 | [Scalar envelope](../../../../janson-chaos/SLICE_ENVELOPE.md) solves the four-constraint slice problem. [Bridge coordinates](../../../../janson-chaos/BRIDGE_COORDINATE.md) can expand under the tilt. | P |
-| 3.72 | [Mixed quadratics](../../../../janson-chaos/MIXED_QUADRATIC.md) give the sharp bound for centered Gaussian polynomials of degree at most two and for pure chaoses with only subspace orders one and two. | P |
+| 3.72 | [Mixed quadratics](../../../../janson-chaos/MIXED_QUADRATIC.md) give the sharp bound for centered Gaussian polynomials of degree at most two and for pure chaoses with only subspace orders one and two. | P, [review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | 3.73 | [Matching number two](../../../../janson-chaos/TWO_MATCHING.md) gives a two-component norm gap, a two-coordinate cover gap and a triple codegree criterion. | P+C |
 | 3.74 | [Balanced supports](../../../../janson-chaos/BALANCED.md) removes the triple codegree condition for small vertex marginals. | P+C |
 | 3.75 | [Scale and tangent tests](../../../../janson-chaos/SCALE_TANGENT.md) gives a joint second variation and separates matrix tests from the second split at stationary points. | P, with C for order five |

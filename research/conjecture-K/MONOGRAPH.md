@@ -569,10 +569,10 @@ For a centered polynomial of degree at most two, a finite-dimensional
 excludes all maximizers with a quadratic term. Conditioning gives the
 strict comparison at every order $d\ge2$ when the degrees on one
 subspace are confined to one and two. A [planar phase estimate](../../janson-chaos/TWO_MATCHING.md)
-gives a unit deficit of at least $1/(600000d)$ for a two-vertex cover.
+gives a unit deficit of at least $1/(2000d)$ for a two-vertex cover.
 Extracting a graph of pairs and singletons extends strictness to
 matching number two with an explicit bound on triple codegrees.
-[P for 3.72, P + C for 3.73, author only · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+[P for 3.72 ([review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)), P + C, author only for the improved 3.73 · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
 give a second sufficient condition independent of triple codegrees.

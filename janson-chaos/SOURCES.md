@@ -146,6 +146,12 @@ For the invariance argument related to Proposition 11.4.2, the
   [projection duality](PROJECTIONS.md) that bound is precisely the
   weak comparison under study. We do not use the assertion as a lemma.
 
+[Gemini's independent review of the first revision of #1067](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
+at `587bad61b` covered the mixed quadratic proof, the original
+two-component and two-vertex estimates, the graph reduction and the
+revised intersecting estimate. The improved radial multiplier, sharper
+constants and Parts 11–14 results came later.
+
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first

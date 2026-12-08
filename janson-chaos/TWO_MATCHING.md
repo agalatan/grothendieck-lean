@@ -15,7 +15,7 @@ common triple of distinct coordinates.
 * **Two-vertex cover.** If every edge meets a fixed pair of vertices,
   then for every $d\ge2$,
   $$
-  \mathbb E|F|\le c-\frac1{600000d}.
+  \mathbb E|F|\le c-\frac1{2000d}.
   $$
   The [mixed quadratic theorem](MIXED_QUADRATIC.md) gives strictness
   without the explicit gap for any set meeting every edge once or twice.
@@ -23,14 +23,14 @@ common triple of distinct coordinates.
   then $\mathbb E|F|<c$ under any of the following bounds. Neither the
   number of vertices nor the number of edges through a pair is restricted.
 
-| Minimum $d$ | 100 | 200 | 65000 |
+| Minimum $d$ | 100 | 200 | 50000 |
 |---|---:|---:|---:|
-| Maximum $L$ | $(11/10)^d$ | $(13/10)^d$ | $2^d$ |
+| Maximum $L$ | $(57/50)^d$ | $(133/100)^d$ | $2^d$ |
 
 More generally, for $d\ge100$ and $1\le q<2$, put
 $\mu_q=\mathbb E|X_1|^q$. It suffices that
 $$
- \boxed{(18d^3 L)^{2/q-1}\mu_q^{2d/q}<\frac1{600000d}.}        \tag{1}
+ \boxed{(18d^3 L)^{2/q-1}\mu_q^{2d/q}<\frac1{2000d}.}        \tag{1}
 $$
 This allows any asymptotic exponential growth rate
 $\limsup d^{-1}\log L<2-\gamma-\log 2$, where $\gamma$ is Euler's
@@ -80,66 +80,87 @@ To bound a two-vertex cover we must also control the norm of the
 For $U=(U_1,U_2)$ with both components in order $k\ge1$ of the same
 finite Gaussian space and $\mathbb E|U|^2=1$,
 $$
- \boxed{1-\mathbb E|U|\ge \frac1{80000k}.}                    \tag{3}
+ \boxed{1-\mathbb E|U|\ge \frac1{392k}.}                    \tag{3}
 $$
-This estimate concerns the Euclidean norm. It does not assert the
-conjectured sharp complex constant. The proof uses the fact that the
-angular derivative of a planar vector is locally a gradient off zero.
+Identifying the plane with $\mathbb C$, (3) gives
+$\mathbb E|Q|\le(1-1/(392k))\|Q\|_2$ for every complexification of
+a real order-$k$ chaos, including complex Wick bidegree $(p,q)$ with
+$p+q=k$. It gives a polynomial gap below one. The sharp complex
+constant remains a separate question.
+
+The proof uses the angle of a planar vector away from zero.
+[Gemini's review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
+suggested using the missing constant mode in the curl estimate.
+We also use the distance to the unit circle directly and choose
+a radial multiplier whose curl vanishes linearly at that circle.
 
 Let $\sigma=U/|U|$ off zero, with an arbitrary unit value at zero, and
 $\delta=\|\sigma-U\|_2$, so $\delta^2=2(1-\mathbb E|U|)$. Suppose
-$\delta<1/(200\sqrt k)$. With the usual Gaussian generator
+$\delta<1/(14\sqrt k)$. With Gaussian generator
 $\mathcal L=\Delta-x\cdot\nabla$ set
-$Y=e^{1/2}\exp(\mathcal L/(2k))\sigma$ and $w=|Y|^2-1$.
-For matrices use the Hilbert–Schmidt norm. We have
+$Y=e^{1/2}\exp(\mathcal L/(2k))\sigma$, $r=|Y|$, $w=r^2-1$ and
+$D=(\mathcal L+k)Y$. Use the Hilbert–Schmidt norm for matrices.
+Then
 $$
  \begin{aligned}
- |Y|&\le2,\qquad |\nabla Y|^2\le3k,\qquad \|\mathcal LY\|_2\le2k,\\
- \|Y-U\|_2&\le2\delta,\quad \|\nabla(Y-U)\|_2\le\sqrt k\,\delta,\quad
- \|(\mathcal L+k)Y\|_2\le 2k\delta .
+ r&\le5/3,\quad |\nabla Y|^2\le(11/4)k,\quad \|D\|_2\le2k\delta,\\
+ \|r-1\|_2&\le\delta,\quad \|w\|_2\le(8/3)\delta,\quad
+ \mathbb Ew\le(7/4)\delta^2,\\
+ k(1-\delta^2)&\le\mathbb E|\nabla Y|^2\le k .
  \end{aligned}
 $$
-Indeed the smoothing fixes order $k$ after rescaling. With $x=j/k$
-on level $j$, the multipliers $1,\sqrt x,x,|1-x|$ times $e^{(1-x)/2}$
-are bounded respectively by $2,1,2,2$ by differentiation.
-The pointwise gradient estimate follows by differentiating the Mehler
-kernel and applying Bessel to the linear functions of the auxiliary
-standard Gaussian. Summing over the two components yields
-$|\nabla Y|^2\le e/(e^{1/k}-1)\le3k$ since $|\sigma|=1$.
+Indeed at Hermite level $j$ the multiplier is $m=e^{(1-x)/2}$
+for $x=j/k$. By differentiation $|m-1|\le1$, $|1-x|m\le2$
+and $xm^2\le1$. The first two multipliers vanish at $j=k$,
+so apply them to $\sigma-U$ to get $\|Y-\sigma\|_2\le\delta$
+and the estimate for $D$. The squared mass of $\sigma$ outside
+level $k$ is at most $\delta^2$. Since $m^2\le e<11/4$ this gives
+the stated mean of $w$ and keeping level $k$ gives the lower gradient
+estimate. For the pointwise bounds Mehler averaging gives $r\le\sqrt e$.
+Differentiate the kernel and apply Bessel to the linear functions of
+the auxiliary standard Gaussian. Summing over the two components yields
+$|\nabla Y|^2\le e/(e^{1/k}-1)\le ek$ since $|\sigma|=1$.
 
-Thus $\|w\|_2\le3\|Y-\sigma\|_2\le9\delta$,
-$\|\mathcal Lw\|_2\le 2\cdot2\cdot2k+6k=14k$, and
-$\mathbb E|\nabla w|^2\le126k\delta$ by integration by parts.
-Consider the vector field
+Consider $J=Y_1\nabla Y_2-Y_2\nabla Y_1$. The identity
+$|J|^2=r^2|\nabla Y|^2-|\nabla w|^2/4$, integration by parts and
+$\mathcal L w=2Y\cdot D-2kr^2+2|\nabla Y|^2$ give
 $$
- J=Y_1\nabla Y_2-Y_2\nabla Y_1,\qquad J_0=J/\max(1/2,|Y|^2).
+ \begin{aligned}
+ \|J\|_2^2
+ &=\mathbb E|\nabla Y|^2+\tfrac32\mathbb E[w|\nabla Y|^2]
+   -\tfrac k2\mathbb E[wr^2]+\tfrac12\mathbb E[w Y\cdot D]\\
+ &\ge k(1-5\delta-10\delta^2).
+ \end{aligned}                                                \tag{4}
 $$
-The identity $|J|^2=|Y|^2|\nabla Y|^2-|\nabla w|^2/4$ gives
-$$
- \|J\|_2^2\ge k(1-\delta)^2-27k\delta-126k\delta/4
- \ge k(1-61\delta).                                         \tag{4}
-$$
-Here $\|\nabla U\|_2=\sqrt k$. On the other hand, with Gaussian
-divergence $\operatorname{div}_\gamma V=\operatorname{div} V-x\cdot V$,
+Indeed $(-w)_+\le2|r-1|$ and
+$\||\nabla Y|^2\|_2\le\sqrt{11/4}\,k\le5k/3$ give the linear cost.
+Use $wr^2=w+w^2$ and Cauchy–Schwarz on the last term. The quadratic
+cost in units of $k\delta^2$ is at most
+$1+(7/4+64/9)/2+(8/3)(5/3)<10$.
+
+With Gaussian divergence $\operatorname{div}_\gamma V=\operatorname{div} V-x\cdot V$,
 $$
  \|\operatorname{div}_\gamma J\|_2
- =\|Y_1(\mathcal L+k)Y_2-Y_2(\mathcal L+k)Y_1\|_2\le4k\delta .
+ =\|Y_1 D_2-Y_2 D_1\|_2\le(10/3)k\delta .
 $$
-Also $\|J-J_0\|_2\le\sqrt{6k}\|w\|_2\le23\sqrt k\,\delta$ since
-$|Y|/\max(1/2,|Y|^2)\le\sqrt2$. Use the curl components
-$\partial_i V_j-\partial_j V_i$ for $i<j$. Where $|Y|^2>1/2$,
-$J_0$ is locally the gradient of the angle of $Y$, so its curl is zero.
-Else its curl is bounded by $4|\nabla Y_1\wedge\nabla Y_2|
-\le2|\nabla Y|^2\le6k$. The Lipschitz cutoff has the usual weak chain
-rule, with no boundary measure, and the gradient of $|Y|^2$ vanishes
-almost everywhere on the threshold set. That lower region has probability
-at most $4\|w\|_2^2$. Thus $\|\operatorname{curl} J_0\|_2\le108k\delta$.
+Set $J_0=f(r)J$ with $f(r)=3-2r$ for $0\le r\le1$ and
+$f(r)=1/r^2$ for $r\ge1$. Since $r|1-f(r)|\le2|r-1|$,
+$\|J-J_0\|_2\le(10/3)\sqrt k\,\delta$. Use curl components
+$\partial_i V_j-\partial_j V_i$ for $i<j$. By the product rule
+$$
+ \operatorname{curl} J_0
+ =(2f(r)+rf'(r))\nabla Y_1\wedge\nabla Y_2
+ =6(1-r)_+\,\nabla Y_1\wedge\nabla Y_2 .
+$$
+This holds at zero as well by differentiating $y\mapsto f(|y|)y$,
+which is continuously differentiable there. Since the wedge norm is
+at most $|\nabla Y|^2/2$, $\|\operatorname{curl}J_0\|_2\le(33/4)k\delta$.
 
 For clarity, the orthogonal projection $P$ onto the closed span of
 polynomial gradients satisfies
 $$
  \|PV\|_2\le\|\operatorname{div}_\gamma V\|_2,\qquad
- \|(I-P)V\|_2\le\|\operatorname{curl}V\|_2 .
+ \|(I-P)V\|_2\le\|\operatorname{curl}V\|_2/\sqrt2 .
 $$
 Indeed at componentwise Hermite level $j$, integration by parts gives
 $$
@@ -155,18 +176,25 @@ Gaussian divergence by adjointness. Sum by orthogonality since divergence
 raises one level and curl lowers one. The same coefficient identities
 hold for these fields by weak integration by parts against each Hermite
 polynomial. Mehler smoothing of bounded functions gives bounded derivatives
-of every fixed order, and the cutoff preserves first-order integrability.
+of every fixed order, and the radial multiplier preserves first-order integrability.
 
-Applying the two estimates to $J$ and $J_0$ respectively gives
-$\|J\|_2\le4k\delta+23\sqrt k\,\delta+108k\delta\le135k\delta$.
-This contradicts (4) since $(135/200)^2<1-61/200$, proving (3).
+The constant vector fields are gradients. Thus $(I-P)V$ starts at
+level $j=1$, giving the factor $1/\sqrt2$ above. Now
+$$
+ \|(I-P)J\|_2\le\|J-J_0\|_2+\frac{\|\operatorname{curl}J_0\|_2}{\sqrt2}
+ \le(10/3+33/(4\sqrt2))k\delta<(46/5)k\delta
+$$
+for $\delta>0$ (use the weak bound at zero). By orthogonality
+$\|J\|_2^2\le[(10/3)^2+(46/5)^2]k^2\delta^2<96k^2\delta^2$
+when $\delta>0$, with zero upper bound otherwise. This contradicts
+(4) since $96/14^2<1-5/14-10/14^2$, proving (3).
 
 ## 3. From two components to a two-vertex cover
 
 Write $F=XA+YB+XYH$ with the coefficients independent of $(X,Y)$.
 Here $A,B$ have order $d-1$. Put $r=\sqrt{A^2+B^2}$,
 $S=\sqrt{r^2+3H^2/4}$, $v=\mathbb EH^2$, $\eta=1-\mathbb ES$
-and $\kappa=1/(80000(d-1))$. By (2), $\mathbb E|F|\le c(1-\eta)$.
+and $\kappa=1/(392(d-1))$. By (2), $\mathbb E|F|\le c(1-\eta)$.
 We have $\|S-1\|_2^2=2\eta-v/4$ and $\|S-r\|_2^2\le3v/4$.
 Using (3) and comparing the distances to two constants gives
 $$
@@ -175,8 +203,10 @@ $$
  \bigl(\sqrt{2\eta-v/4}+\sqrt{3v/4}\bigr)^2\le8\eta .
 $$
 For the middle inequality use $\mathbb Er\le\sqrt{1-v}\le1$.
-The first inequality is trivial at $v=1$. Since $v\le8\eta$,
-$\eta\ge\kappa/(4+8\kappa)>\kappa/5$. This proves the claimed gap.
+The last is Cauchy–Schwarz with weights $(1,\sqrt3)$ and the first
+is trivial at $v=1$. Since $v\le8\eta$, we have
+$\eta\ge\kappa/(4+8\kappa)=1/(1568(d-1)+8)$.
+Thus $c\eta>1/(2000d)$ as claimed.
 
 ## 4. Extracting a graph from the hypergraph
 
@@ -288,7 +318,7 @@ Consequently (6) is below $(0.908+0.162/97.5)\cdot0.877<0.7978$.
 ## 6. Paying for the remaining edges
 
 Restore the actual normalization. Each of the three cases now gives
-$\mathbb E|F_0|\le(c-g)\|F_0\|_2$ with $g=1/(600000d)$,
+$\mathbb E|F_0|\le(c-g)\|F_0\|_2$ with $g=1/(2000d)$,
 including $F_0=0$. For $F_1$ condition on all coordinate magnitudes.
 Orthogonality of sign monomials, concavity at $q/2$ and subadditivity
 of that power give
@@ -306,7 +336,7 @@ by substituting $x=t^{10}$ up to $t=6/5$ in the half-normal integral
 and using the same Taylor upper bound. The remaining integrand is
 bounded using $x^q\le x^2$ beyond six, with integral at most
 $c(6+1/6)e^{-18}$. Raising (1) to power $q/(2-q)$ now requires
-$18\cdot600000^k d^{3+k}r^d<1$ with $k=1,1,19$ respectively
+$18\cdot2000^k d^{3+k}r^d<1$ with $k=1,1,19$ respectively
 and $r$ the table base times the upper bound on $\mu_q^{2/(2-q)}$.
 The checker verifies the first value and decreasing successive ratio
 for each column. It also checks the scalar slack in (3)–(7).
