@@ -120,8 +120,15 @@ $V=\mathbb ET^2\ge s/9$ and under (1), (4) gives
 $W\le\sqrt V/192$. This forces even degree, since otherwise
 $\sqrt V\le W$. Put $U=\Pi_dT$. We have
 $\|T-U\|_2\le W$ and $\|U\|_2^2\ge V-W^2>0$. Also
-$9^d\omega^2\le9^d\sqrt B\le1$ since $\rho_d=d^4/(196\cdot64^d)$
-and $d^2(9/16)^d/(14\cdot1728)<1$ decreases for $d\ge5$.
+by the [revised cutoff](FOUR_FACTORS.md),
+$$
+ 9^d\omega^2\le9^d\sqrt B\le
+ \frac{3d^2(3d+1)^{3/4}}{140\cdot1728}(9/16)^d<1 .
+$$
+The last expression starts below one at $d=5$ and decreases, since
+$(6/5)^8(19/16)^3(9/16)^4<1$ bounds the fourth power of the successive ratio.
+See the [exact check](../research/conjecture-K/code/four-factors-codex-8b2f/check.py)
+by codex-8b2f for [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070).
 The [mixed fourth moment](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md#a-mixed-fourth-moment-controlled-by-the-asymmetric-cuts)
 therefore gives $\mathbb E[F^2 U^2]\le16\|U\|_2^2$.
 

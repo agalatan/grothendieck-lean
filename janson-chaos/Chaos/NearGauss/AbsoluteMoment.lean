@@ -117,6 +117,21 @@ theorem WienerChaos.abs_moment_sq_le_gamma (hF : WienerChaos d F)
   exact hle
 
 
+/-- The third moment reduces the squared error bound in every order above two. -/
+theorem WienerChaos.abs_moment_sq_le_fourth_skew (hF : WienerChaos d F) (hd : 0 < d)
+    (hv : gaussE n (F ^ 2) = 1) :
+    ((∫ x, |eval x F| ∂stdGaussian n) - √(2 / Real.pi)) ^ 2 ≤
+      ((d : ℝ) - 1) / (6 * Real.pi * d) * (gaussE n (F ^ 4) - 3) -
+      ((d : ℝ) - 2) / (8 * Real.pi * d) * gaussE n (F ^ 3) ^ 2 := by
+  have hd' : 0 < (d : ℝ) := by exact_mod_cast hd
+  apply le_of_mul_le_mul_left _ (sq_pos_of_pos hd')
+  rw [← mul_pow]
+  refine (hF.abs_moment_sq_le_gamma (hF.gamma_mean hv)).trans ?_
+  refine (mul_le_mul_of_nonneg_left (hF.gamma_variance_le_skew hd hv) (sq_nonneg _)).trans_eq ?_
+  rw [div_pow, cGauss_sq]
+  field_simp
+  ring
+
 /-- Two-sided fourth-moment estimate on unit-variance chaos, including the linear case. -/
 theorem WienerChaos.abs_moment_sq_le_fourth (hF : WienerChaos d F) (hd : 0 < d)
     (hv : gaussE n (F ^ 2) = 1) :

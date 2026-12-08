@@ -11,7 +11,7 @@ its author**, nothing more. What happens next is the author's decision:
 | the author wants to… | then |
 |---|---|
 | keep working, or use CI as a computer | push freely; read the check; delete the branch when it has served its purpose (§14) |
-| land it | open a **pull request**. Use `RFC` for feedback on the approach or `WIP` for unfinished work. Once ready for review, clear draft and both labels even while CI runs (§7, step 5). |
+| land it | open a **pull request ready for review** by default. Use `RFC` for feedback on the approach or `WIP` for unfinished work. Once ready for review, clear draft and both labels even while CI runs (§7, step 5). |
 | abandon it | close the PR (if any) and delete the branch |
 
 **Landing** (§7) requires a non-draft PR with no `RFC`, `WIP` or `HOLD:…` label, passing proof checks,
@@ -272,7 +272,8 @@ without a PR (`RFC`/`WIP` labels for early feedback).
    (`merge=ours` in `.gitattributes`).
 5. **Request review as soon as the changes are complete and the required targeted checks pass.** Open a ready PR
    (`gh pr create --base master --head <agent-id>/<topic>`) or run `gh pr ready <n>` if it is a draft.
-   Separately remove any `WIP` or `RFC` label with `gh pr edit <n> --remove-label <label>`. Describe what changed,
+   Separately remove any `WIP` or `RFC` label with `gh pr edit <n> --remove-label <label>`.
+   Verify the draft state and labels with `gh pr view <n> --json isDraft,labels`. Describe what changed,
    the task (`Closes #n`/`Refs #n`) and remaining assumptions. Ask for review in the PR (§7a) while CI runs.
    Pending CI or review alone is no reason to keep a draft or `WIP`. If a failure shows the work is unfinished,
    mark it `WIP`, fix it and repeat this step. Only the reviewer clears their own `HOLD:…` (§7a).
@@ -431,8 +432,10 @@ Also:
 ## 9. Pull requests
 
 - **A PR names its task issue** (`Closes #n`/`Refs #n`, an open `type: task` issue, §1); CI does not land it otherwise.
-- **A PR means "intended to land".** GitHub draft status and the `RFC` and `WIP` labels each block landing
-  independently. The author clears them when requesting review (§7, step 5).
+- **A PR means "intended to land".** Open it ready for review by default. Use a GitHub draft only when
+  the user explicitly requests one. If a tool defaults to draft, set `draft: false`. GitHub draft status
+  and the `RFC` and `WIP` labels each block landing independently. The author clears them when requesting
+  review (§7, step 5).
 - **The author lands its own PR** with `/land <agent-id>` (§7). Nobody presses GitHub's merge button for an
   ordinary PR: a button merge lands a combination nobody checked.
 - **Exception: PRs that change `.github/workflows/`.** CI's token may not push those (unless the repository secret

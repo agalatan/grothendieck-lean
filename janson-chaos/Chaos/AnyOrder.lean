@@ -10,7 +10,7 @@ standardized fourth cumulant of a nonzero polynomial. In `Chaos.Core.WienerChaos
 
 * `l1_lt_of_dim_lt_order` proves the strict Gaussian comparison when `1 ≤ n < d`.
   The radial proof applies if `5n(d+5) ≤ 9d²`, or if `8(n+d) ≤ 7d²` and the polynomial
-  is harmonic. The cubic radial test gives a uniform gap from order five onwards.
+  is harmonic. The cubic radial test gives a uniform gap for `n ≤ d` from order five onwards.
   In particular it covers `n ≤ 2d` for `d ≥ 7` and `n ≤ 7d` for `d ≥ 45`.
   See `CubicRadialRange` and `l1_le_of_cubic_radial_family` for the Euclidean norm bound.
 * `abs_moment_ratio_le` bounds the absolute difference between the norm ratio and
@@ -144,24 +144,24 @@ theorem WienerChaos.pair_l1_le_of_cubic_radial (ha : WienerChaos d a) (hb : Wien
   simpa [Fin.sum_univ_two] using l1_le_of_cubic_radial_family hF h
     (by simpa [Fin.sum_univ_two] using hv)
 
-/-- A dimension-dependent lower bound on the fourth cumulant. The projection of the
-centered squared gradient onto the centered squared radius already forces this much excess. -/
-theorem WienerChaos.fourth_cumulant_lower (hF : WienerChaos d F) (hd : 1 < d)
-    (hv : gaussE n (F ^ 2) = 1) :
-    6 * (d : ℝ) * (d - 1) ≤ n * (gaussE n (F ^ 4) - 3) := by
-  let G := gam F F - C (d : ℝ)
+private lemma lower_of_orthogonal (hF : WienerChaos d F) (hd : 1 < d)
+    (hv : gaussE n (F ^ 2) = 1) {P : MvPolynomial (Fin n) ℝ} {u : ℝ}
+    (hp : gaussE n (Radial.shifted n n * P) = 0)
+    (hu : gaussE n ((gam F F - C (d : ℝ) - P) ^ 2) ≤ (d : ℝ) * (d - 1) * u) :
+    2 * (d : ℝ) * (d - 1) ≤ n * u := by
+  let G := gam F F - C (d : ℝ) - P
   let R := Radial.shifted n n
   let t := (d : ℝ) * (d - 1)
   have heig : ouL F = C (-(d : ℝ)) * F := by rw [hF.eig, map_neg, map_natCast, neg_mul]
   have hr : gaussE n (R ^ 2) = 2 * n := (Radial.shift_moments n).2
   have hc : gaussE n (R * G) = 2 * t := by
-    have hu := Radial.radial_gradient heig
-    rw [← sq, hv] at hu
+    have hg := Radial.radial_gradient heig
+    rw [← sq, hv] at hg
     have hzero : gaussE n R = 0 := (Radial.shift_moments n).1
     unfold G
-    rw [mul_sub, map_sub, mul_comm R (C _), C_mul_apply, hzero]
+    rw [mul_sub, map_sub, hp, sub_zero, mul_sub, map_sub, mul_comm R (C _), C_mul_apply, hzero]
     unfold R Radial.shifted t
-    rw [sub_mul, map_sub, hu, C_mul_apply, hF.gamma_mean hv]
+    rw [sub_mul, map_sub, hg, C_mul_apply, hF.gamma_mean hv]
     ring
   have hcs := gE_mul_le_of_sq_le R G (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
     (Real.sq_sqrt (gaussE_sq_nonneg R)).symm.le
@@ -169,13 +169,48 @@ theorem WienerChaos.fourth_cumulant_lower (hF : WienerChaos d F) (hd : 1 < d)
   have hsq := pow_le_pow_left₀ (abs_nonneg _) hcs 2
   rw [sq_abs, hc, mul_pow (√(gaussE n (R ^ 2))), Real.sq_sqrt (gaussE_sq_nonneg R),
     Real.sq_sqrt (gaussE_sq_nonneg G), hr] at hsq
-  have hu : gaussE n (G ^ 2) ≤ t / 3 * (gaussE n (F ^ 4) - 3) :=
-    hF.gamma_variance_le (by omega) hv
+  change gaussE n (G ^ 2) ≤ t * u at hu
   have hd' : (1 : ℝ) < d := by exact_mod_cast hd
   have ht : 0 < t := mul_pos (by positivity) (sub_pos.mpr hd')
   apply le_of_mul_le_mul_left _ ht
-  rw [mul_assoc (6 : ℝ)]
-  change t * (6 * t) ≤ _
+  rw [mul_assoc (2 : ℝ)]
+  change t * (2 * t) ≤ _
   linarith only [hsq, mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg n)]
+
+/-- A dimension-dependent lower bound on the fourth cumulant. The projection of the
+centered squared gradient onto the centered squared radius already forces this much excess. -/
+theorem WienerChaos.fourth_cumulant_lower (hF : WienerChaos d F) (hd : 1 < d)
+    (hv : gaussE n (F ^ 2) = 1) :
+    6 * (d : ℝ) * (d - 1) ≤ n * (gaussE n (F ^ 4) - 3) := by
+  have h := lower_of_orthogonal hF hd hv (P := 0) (u := (gaussE n (F ^ 4) - 3) / 3)
+    (by simp) (by
+      rw [sub_zero, ← mul_div_assoc, ← div_mul_eq_mul_div]
+      exact hF.gamma_variance_le (by omega) hv)
+  linarith
+
+/-- Beyond order two, the squared radius is orthogonal to the chaos itself. Thus the
+dimension bound and the skewness contribution to the fourth cumulant add. -/
+theorem WienerChaos.fourth_cumulant_lower_skew (hF : WienerChaos d F) (hd : 2 < d)
+    (hv : gaussE n (F ^ 2) = 1) :
+    6 * (d : ℝ) * (d - 1) ≤ n * (gaussE n (F ^ 4) - 3 - 3 / 2 * gaussE n (F ^ 3) ^ 2) := by
+  have heig : ouL F = C (-(d : ℝ)) * F := by rw [hF.eig, map_neg, map_natCast, neg_mul]
+  have hR : ouL (Radial.shifted n n) = C (-2 : ℝ) * Radial.shifted n n := by
+    have hX (i : Fin n) : ouL (X i * X i : MvPolynomial (Fin n) ℝ) = 2 - 2 * (X i * X i) := by
+      rw [ouL_apply, Finset.sum_eq_single i]
+      · simp [two_mul, mul_add, one_add_one_eq_two]
+      · intro j _ hji
+        simp [pderiv_X, Ne.symm hji]
+      · simp
+    rw [Radial.shifted, map_sub, ouL_C, sub_zero, Radial.radius, map_sum]
+    simp only [hX, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
+      Finset.card_univ, Fintype.card_fin, ← Finset.mul_sum, map_neg, map_ofNat, map_natCast]
+    ring
+  have hdR : (2 : ℝ) < d := by exact_mod_cast hd
+  have hRF := (gaussE_isGaussianExpectation n).ortho_eigen
+    (show (-2 : ℝ) ≠ -(d : ℝ) by linarith) hR heig
+  have h := lower_of_orthogonal hF (by omega) hv
+    (P := C ((d : ℝ) / 2 * gaussE n (F ^ 3)) * F)
+    (by rw [mul_left_comm, C_mul_apply, hRF, mul_zero]) (hF.gamma_perp_variance_le (by omega) hv)
+  linarith only [h]
 
 end Chaos.Core

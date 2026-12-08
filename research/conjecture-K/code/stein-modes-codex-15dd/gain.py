@@ -62,12 +62,18 @@ def cutoffs():
     check(2*(a-e) == 8*g/7 + r*r/g, "original threshold")
     check(h > 0 and Q(22, 7) > r*r/(g*h), "improvement at every order")
     check(Q(797, 1000)*e/27 > Q(1, 100000), "absolute margin")
-    general = 2*(a+k-e)/h - (r/h)**2 - 1
-    zero = ((a+k-e)/r)**2 - 1
-    check(general - Q(1, 7) == k/h * (Q(22, 7) - r*r/(g*h)), "general gain")
-    check(zero - general == ((a+k-e)/r - r/h)**2, "zero-skewness gain")
-    check(Q(1196, 100) < (7*zero)**2 < Q(1197, 100), "order-five cutoff")
-    print("PASS: fourth-cumulant cutoff constants and order-five ratio")
+    for d in range(5, 1001):
+        k = Q(2, 15*(d-1))
+        h = g - k
+        general = 2*(a+k-e)/h - (r/h)**2 - 1
+        zero = ((a+k-e)/r)**2 - 1
+        check(general - Q(1, 7) == k/h * (Q(22, 7) - r*r/(g*h)), f"general gain, d={d}")
+        check(zero - general == ((a+k-e)/r - r/h)**2, f"zero-skewness gain, d={d}")
+        if d == 5:
+            check(Q(1196, 100) < (7*zero)**2 < Q(1197, 100), "order-five cutoff")
+        if d == 6:
+            check(Q(374, 100) < (7*general)**2 < Q(375, 100), "order-six cutoff")
+    print("PASS: cutoff identities for d=5..1000, order-five and order-six ratios")
 
 
 def gaussian(p):

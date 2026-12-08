@@ -102,9 +102,10 @@ a unit form is Gaussian. This gives the equality classification.
 
 ## All orders near the Gaussian law
 
-For $q\ge5$ let
+With the [Wick triangle estimate](FOUR_FACTORS.md) of codex-8b2f
+([#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)), for $q\ge5$ let
 $$
- \rho_q=\frac{q^4}{196\cdot64^q}.
+ \rho_q=\frac{9q^4(3q+1)^{3/2}}{19600\cdot64^q}.
 $$
 For any unit **positive-weight** chaos of total weight $q$ we have
 $$

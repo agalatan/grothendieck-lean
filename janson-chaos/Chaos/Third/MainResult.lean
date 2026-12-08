@@ -1,6 +1,7 @@
 -- Chaos/Third/MainResult.lean
 import Chaos.Third.Statement
 import Chaos.Third.SharpChaos3
+import Chaos.Core.PairNorm
 
 /-!
 # Main standalone results: sharp `L¹`–`L²` bounds on `V₃(ℝ^d)` and `H_{2,1}(ℂ^n)`
@@ -274,35 +275,10 @@ private lemma chaos3_reP21 {n : ℕ} (c : Fin n → Fin n → Fin n → ℂ) : C
     ((chaos3_imW n a b k).const_mul (c a b k).im).sub
       ((chaos3_reW n a b k).const_mul (c a b k).re)).const_mul (1 / (2 * √2))
 
-private lemma circular_reP21_imP21 {n : ℕ} (c : Fin n → Fin n → Fin n → ℂ) :
-    Circular (Jstd n) (reP21 c) (imP21 c) where
-  anti := Jstd_anti n
-  sq_diag := Jstd_sq_diag n
-  sq_off := Jstd_sq_off n
-  da := by
-    unfold reP21 imP21
-    rw [rotD_C_mul, ← mul_neg]
-    congr 1
-    rw [rotD_finset_sum, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun a _ ↦ ?_
-    rw [rotD_finset_sum, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun b _ ↦ ?_
-    rw [rotD_finset_sum, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [rotD_sub, rotD_C_mul, rotD_C_mul, rotD_reW, rotD_imW]
-    ring
-  db := by
-    unfold reP21 imP21
-    rw [rotD_C_mul]
-    congr 1
-    rw [rotD_finset_sum]
-    refine Finset.sum_congr rfl fun a _ ↦ ?_
-    rw [rotD_finset_sum]
-    refine Finset.sum_congr rfl fun b _ ↦ ?_
-    rw [rotD_finset_sum]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [rotD_add, rotD_C_mul, rotD_C_mul, rotD_reW, rotD_imW]
-    ring
+private lemma chaos3_imP21 {n : ℕ} (c : Fin n → Fin n → Fin n → ℂ) : Chaos3 (imP21 c) :=
+  (Chaos3.finset_sum _ fun a _ ↦ Chaos3.finset_sum _ fun b _ ↦ Chaos3.finset_sum _ fun k _ ↦
+    ((chaos3_imW n a b k).const_mul (c a b k).re).add
+      ((chaos3_reW n a b k).const_mul (c a b k).im)).const_mul (1 / (2 * √2))
 
 private lemma complexWick21_eq_re_im {n : ℕ} (c : Fin n → Fin n → Fin n → ℂ)
     (x : Fin (n + n) → ℝ) :
@@ -339,30 +315,14 @@ private lemma complexWick21_eq_re_im {n : ℕ} (c : Fin n → Fin n → Fin n �
       Finset.sum_congr rfl fun k _ ↦ ?_
     ring
 
-private lemma integral_complexWick21_sq {n : ℕ} (c : Fin n → Fin n → Fin n → ℂ) :
-    ∫ x, ‖complexWick21 c x‖ ^ 2 ∂(gaussianMeasure (n + n))
-      = 2 * gaussE (n + n) (reP21 c * reP21 c) := by
-  rw [gaussianMeasure_eq_stdGaussian]
-  have hpt : ∀ x : Fin (n + n) → ℝ,
-      ‖complexWick21 c x‖ ^ 2 = eval x (reP21 c) ^ 2 + eval x (imP21 c) ^ 2 := fun x ↦ by
-    rw [complexWick21_eq_re_im, Complex.sq_norm, Complex.normSq_mk]
-    ring
-  simp_rw [hpt]
-  have hiA : Integrable (fun x ↦ eval x (reP21 c) ^ 2) (stdGaussian (n + n)) :=
-    (integrable_eval (reP21 c * reP21 c)).congr (Eventually.of_forall fun x ↦ by simp [sq])
-  have hiB : Integrable (fun x ↦ eval x (imP21 c) ^ 2) (stdGaussian (n + n)) :=
-    (integrable_eval (imP21 c * imP21 c)).congr (Eventually.of_forall fun x ↦ by simp [sq])
-  rw [integral_add hiA hiB]
-  have hA : ∫ x, eval x (reP21 c) ^ 2 ∂(stdGaussian (n + n))
-      = gaussE (n + n) (reP21 c * reP21 c) := by
-    rw [gaussE_apply]
-    exact integral_congr_ae (Eventually.of_forall fun x ↦ by simp [sq])
-  have hB : ∫ x, eval x (imP21 c) ^ 2 ∂(stdGaussian (n + n))
-      = gaussE (n + n) (imP21 c * imP21 c) := by
-    rw [gaussE_apply]
-    exact integral_congr_ae (Eventually.of_forall fun x ↦ by simp [sq])
-  have heq := (circular_reP21_imP21 c).gE_sq_eq (gaussE_isGaussianExpectation (n + n))
-  linarith
+private lemma cubic_slice {d : ℕ} {a b : MvPolynomial (Fin d) ℝ}
+    (ha : Chaos3 a) (hb : Chaos3 b) (θ : ℝ) :
+    let F := C (Real.cos θ) * a - C (Real.sin θ) * b
+    0 < gaussE d (F ^ 2) →
+      ∫ x, |eval x F| ∂stdGaussian d < √(2 / Real.pi) * √(gaussE d (F ^ 2)) := by
+  intro F hF
+  have h : Chaos3 F := (hb.const_mul (Real.sin θ)).sub (ha.const_mul (Real.cos θ))
+  simpa only [sq] using chaos3_l1_lt_sqrt_two_div_pi h (by simpa only [sq] using hF)
 
 /-- **Sharp strict `L¹`–`L²` inequality on complex `H_{2,1}(ℂ^n)`**: for every `n : ℕ` and every
 `c : Fin n → Fin n → Fin n → ℂ` with `0 < ∫ x, ‖complexWick21 c x‖² ∂(gaussianMeasure (n + n))`,
@@ -372,46 +332,11 @@ theorem complex_wick21_l1_lt_sqrt_pi_div_two {n : ℕ} (c : Fin n → Fin n → 
     (hpos : 0 < ∫ x, ‖complexWick21 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) :
     ∫ x, ‖complexWick21 c x‖ ∂(gaussianMeasure (n + n))
       < (√Real.pi / 2) * √(∫ x, ‖complexWick21 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  set σ := √(∫ x, ‖complexWick21 c x‖ ^ 2 ∂(gaussianMeasure (n + n)))
-  have hσ_pos : 0 < σ := Real.sqrt_pos.2 hpos
-  have hσ2 : σ ^ 2 = 2 * gaussE (n + n) (reP21 c * reP21 c) :=
-    (Real.sq_sqrt hpos.le).trans (integral_complexWick21_sq c)
-  set A := C (1 / σ) * reP21 c
-  set B := C (1 / σ) * imP21 c
-  have hA : Chaos3 A := (chaos3_reP21 c).const_mul (1 / σ)
-  have hc_base := circular_reP21_imP21 c
-  have hcAB : Circular (Jstd n) A B := {
-    anti := hc_base.anti
-    sq_diag := hc_base.sq_diag
-    sq_off := hc_base.sq_off
-    da := by dsimp only [A, B]; rw [rotD_C_mul, hc_base.da, mul_neg]
-    db := by dsimp only [A, B]; rw [rotD_C_mul, hc_base.db]
-  }
-  have hAA : gaussE (n + n) (A * A) = 1 / 2 := by
-    have hmul : A * A = C (1 / σ ^ 2) * (reP21 c * reP21 c) := by
-      dsimp only [A]
-      rw [mul_mul_mul_comm, ← C_mul]
-      congr 1; congr 1; ring
-    rw [hmul, C_mul_apply, hσ2]
-    have hre_pos : 0 < gaussE (n + n) (reP21 c * reP21 c) := by nlinarith [sq_pos_of_pos hσ_pos]
-    field_simp [hre_pos.ne']
-  have hlt := integral_sqrt_radU_lt_sqrt_pi_div_two hA hAA hcAB
-  have hscale : ∫ x, ‖complexWick21 c x‖ ∂(gaussianMeasure (n + n))
-      = σ * ∫ x, √(eval x (radU A B)) ∂(stdGaussian (n + n)) := by
-    rw [gaussianMeasure_eq_stdGaussian, ← integral_const_mul]
-    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-    dsimp only [A, B]
-    rw [complexWick21_eq_re_im, Complex.norm_def, Complex.normSq_mk]
-    have hrad : eval x (radU (C (1 / σ) * reP21 c) (C (1 / σ) * imP21 c))
-        = (1 / σ) ^ 2 * (eval x (reP21 c) * eval x (reP21 c)
-            + eval x (imP21 c) * eval x (imP21 c)) := by
-      unfold radU
-      simp only [map_add, map_mul, eval_C]
-      ring
-    rw [hrad, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (one_div_nonneg.2 hσ_pos.le),
-      ← mul_assoc, mul_one_div_cancel hσ_pos.ne', one_mul]
-  rw [hscale, mul_comm σ]
-  exact mul_lt_mul_of_pos_right hlt hσ_pos
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick21_eq_re_im c)
+  rw [h1, h2]
+  exact Core.chaos_pair_l1_lt_sqrt_pi_div_two
+    (cubic_slice (chaos3_reP21 c) (chaos3_imP21 c)) (h2 ▸ hpos)
 
 /-- **Sharp global `L¹`–`L²` inequality on complex `H_{2,1}(ℂ^n)`**: for every `n : ℕ` and every
 `c : Fin n → Fin n → Fin n → ℂ`,
@@ -420,71 +345,11 @@ theorem complex_wick21_l1_lt_sqrt_pi_div_two {n : ℕ} (c : Fin n → Fin n → 
 theorem complex_wick21_l1_le_sqrt_pi_div_two {n : ℕ} (c : Fin n → Fin n → Fin n → ℂ) :
     ∫ x, ‖complexWick21 c x‖ ∂(gaussianMeasure (n + n))
       ≤ (√Real.pi / 2) * √(∫ x, ‖complexWick21 c x‖ ^ 2 ∂(gaussianMeasure (n + n))) := by
-  have hsq_nn : 0 ≤ ∫ x, ‖complexWick21 c x‖ ^ 2 ∂(gaussianMeasure (n + n)) :=
-    integral_nonneg fun _ ↦ sq_nonneg _
-  rcases hsq_nn.eq_or_lt with h0 | hpos
-  · have hre2 := integral_complexWick21_sq c
-    rw [← h0] at hre2
-    have hre0 : gaussE (n + n) (reP21 c * reP21 c) = 0 := by linarith
-    have him0 : gaussE (n + n) (imP21 c * imP21 c) = 0 :=
-      ((circular_reP21_imP21 c).gE_sq_eq (gaussE_isGaussianExpectation (n + n))).symm.trans hre0
-    have h1 : ∫ x, |eval x (reP21 c)| ∂(stdGaussian (n + n)) = 0 := by
-      have hsq := sq_integral_abs_eval_le_gaussE (reP21 c)
-      rw [hre0] at hsq
-      have hnn : 0 ≤ ∫ x, |eval x (reP21 c)| ∂(stdGaussian (n + n)) :=
-        integral_nonneg fun _ ↦ abs_nonneg _
-      nlinarith
-    have h2 : ∫ x, |eval x (imP21 c)| ∂(stdGaussian (n + n)) = 0 := by
-      have hsq := sq_integral_abs_eval_le_gaussE (imP21 c)
-      rw [him0] at hsq
-      have hnn : 0 ≤ ∫ x, |eval x (imP21 c)| ∂(stdGaussian (n + n)) :=
-        integral_nonneg fun _ ↦ abs_nonneg _
-      nlinarith
-    have hle0 : ∫ x, ‖complexWick21 c x‖ ∂(gaussianMeasure (n + n)) ≤ 0 := by
-      rw [gaussianMeasure_eq_stdGaussian]
-      have hiN : Integrable (fun x ↦ ‖complexWick21 c x‖) (stdGaussian (n + n)) := by
-        refine Integrable.mono'
-          ((integrable_eval (reP21 c)).norm.add (integrable_eval (imP21 c)).norm) ?_ ?_
-        · have hce : (fun x : Fin (n + n) → ℝ ↦ ‖complexWick21 c x‖)
-              = fun x ↦ ‖Complex.ofReal (eval x (reP21 c))
-                  + Complex.ofReal (eval x (imP21 c)) * Complex.I‖ := by
-            ext x
-            rw [complexWick21_eq_re_im]
-            congr 1
-            apply Complex.ext <;> simp
-          rw [hce]
-          exact ((Complex.continuous_ofReal.comp (continuous_eval (reP21 c))).add
-            ((Complex.continuous_ofReal.comp (continuous_eval (imP21 c))).mul
-              continuous_const)).norm.aestronglyMeasurable
-        · refine Eventually.of_forall fun x ↦ ?_
-          rw [Real.norm_eq_abs, abs_norm, complexWick21_eq_re_im, Complex.norm_def,
-            Complex.normSq_mk]
-          dsimp only [Pi.add_apply, Real.norm_eq_abs]
-          have hsum_nn : 0 ≤ |eval x (reP21 c)| + |eval x (imP21 c)| := by positivity
-          rw [← Real.sqrt_sq hsum_nn]
-          refine Real.sqrt_le_sqrt ?_
-          nlinarith [abs_nonneg (eval x (reP21 c)), abs_nonneg (eval x (imP21 c)),
-            sq_abs (eval x (reP21 c)), sq_abs (eval x (imP21 c))]
-      have hm := integral_mono hiN
-        ((integrable_eval (reP21 c)).norm.add (integrable_eval (imP21 c)).norm) fun x ↦ by
-          dsimp only [Pi.add_apply, Real.norm_eq_abs]
-          rw [complexWick21_eq_re_im, Complex.norm_def, Complex.normSq_mk]
-          have hsum_nn : 0 ≤ |eval x (reP21 c)| + |eval x (imP21 c)| := by positivity
-          rw [← Real.sqrt_sq hsum_nn]
-          refine Real.sqrt_le_sqrt ?_
-          nlinarith [abs_nonneg (eval x (reP21 c)), abs_nonneg (eval x (imP21 c)),
-            sq_abs (eval x (reP21 c)), sq_abs (eval x (imP21 c))]
-      dsimp only [Pi.add_apply] at hm
-      rw [integral_add (integrable_eval (reP21 c)).norm (integrable_eval (imP21 c)).norm] at hm
-      simp_rw [Real.norm_eq_abs] at hm
-      rw [h1, h2, add_zero] at hm
-      exact hm
-    have hge0 : 0 ≤ ∫ x, ‖complexWick21 c x‖ ∂(gaussianMeasure (n + n)) :=
-      integral_nonneg fun _ ↦ norm_nonneg _
-    have heq0 : ∫ x, ‖complexWick21 c x‖ ∂(gaussianMeasure (n + n)) = 0 :=
-      le_antisymm hle0 hge0
-    rw [heq0, ← h0, Real.sqrt_zero, mul_zero]
-  · exact (complex_wick21_l1_lt_sqrt_pi_div_two c hpos).le
+  obtain ⟨h1, h2, _⟩ :=
+    Core.pair_norm_integrals (gaussianMeasure_eq_stdGaussian _) (complexWick21_eq_re_im c)
+  rw [h1, h2]
+  exact Core.chaos_pair_l1_le_sqrt_pi_div_two
+    (cubic_slice (chaos3_reP21 c) (chaos3_imP21 c))
 
 end
 

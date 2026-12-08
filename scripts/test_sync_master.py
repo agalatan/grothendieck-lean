@@ -57,11 +57,12 @@ source "$1"
 
 
 def audit(*, status="completed", conclusion="success", run_tip=TIP, pr_tip=TIP,
-          review=APPROVED, labels=(), hours=0, frozen=False, conflict=False, page_failure=False, packages_top=""):
+          review=APPROVED, labels=(), draft=False, hours=0, frozen=False, conflict=False,
+          page_failure=False, packages_top=""):
     created = datetime.now(timezone.utc) - timedelta(hours=hours)
     run = {"headBranch": BRANCH, "headSha": run_tip, "status": status, "conclusion": conclusion,
            "databaseId": 123, "createdAt": created.strftime("%Y-%m-%dT%H:%M:%SZ")}
-    pr = {"headRefName": BRANCH, "headRefOid": pr_tip, "number": 99, "isDraft": False,
+    pr = {"headRefName": BRANCH, "headRefOid": pr_tip, "number": 99, "isDraft": draft,
           "labels": [{"name": name} for name in labels]}
     reviews = review if isinstance(review, list) else [review] if review else []
     reviews = "unavailable" if review == "unavailable" else json.dumps(reviews)
@@ -106,12 +107,21 @@ class BranchAuditTests(unittest.TestCase):
             ({"review": "unavailable"}, "could not be read"),
             ({"review": dict(APPROVED, description="[codex-1234] approve")}, "waits for a review"),
             ({"review": dict(APPROVED, state="failure")}, "blocked by review"),
-            ({"labels": ["has spaces", "WIP"]}, "RFC/WIP/draft"),
+            ({"labels": ["has spaces", "WIP"]}, "remove its RFC/WIP labels"),
         ]:
             with self.subTest(changes=changes):
                 result = audit(**changes)
                 self.assertIn(expected, result)
                 self.assertNotIn("/land codex-abcd", result)
+
+    def test_draft_and_feedback_labels_require_separate_actions(self):
+        for draft in (False, True):
+            for labels in ([], ["RFC"], ["WIP"], ["RFC", "WIP"]):
+                with self.subTest(draft=draft, labels=labels):
+                    result = audit(draft=draft, labels=labels)
+                    self.assertEqual("gh pr ready 99" in result, draft)
+                    self.assertEqual("remove its RFC/WIP labels" in result, bool(labels))
+                    self.assertEqual("/land codex-abcd" in result, not (draft or labels))
 
     def test_conflicting_reviews_are_visible_in_either_order(self):
         blocked = dict(APPROVED, state="failure", description="[gemini-8888] block: check the data")

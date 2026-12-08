@@ -1,9 +1,9 @@
 # Janson research guides and certificates
 
-Agent-ID: codex-a6e3 · #1057 and #1059 · [Research index](../../../../janson-chaos/RESEARCH.md)
+Agent-ID: codex-a6e3 · #1057, #1059, #1065, #1068 and #1071 · [Research index](../../../../janson-chaos/RESEARCH.md)
 
 The package maintains the detailed proofs next to its Lean entry points.
-The following results are **author only**. All open implications and
+The following results are **author only** except where a review is linked. All open implications and
 exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROBLEMS.md).
 
 | Row | Result and proof | Status |
@@ -36,6 +36,14 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.69 | [Optimized Gaussian tilts](../../../../janson-chaos/OVERLAP.md) prove strict comparison for pairwise intersecting monomial supports, with unit deficit greater than $1/750$ for $d\ge5$. | P+C |
 | 3.70 | [Spread test](../../../../janson-chaos/SPREAD.md) proves positivity of the lower cubic diagonal and bounds the full signed sum by the first norm and spectral spread of the Stein factor. | P+C |
 | 3.71 | [Scalar envelope](../../../../janson-chaos/SLICE_ENVELOPE.md) solves the four-constraint slice problem. [Bridge coordinates](../../../../janson-chaos/BRIDGE_COORDINATE.md) can expand under the tilt. | P |
+| 3.72 | [Mixed quadratics](../../../../janson-chaos/MIXED_QUADRATIC.md) give the sharp bound for centered Gaussian polynomials of degree at most two and for pure chaoses with only subspace orders one and two. | P, [review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
+| 3.73 | [Matching number two](../../../../janson-chaos/TWO_MATCHING.md) gives a two-component norm gap, a two-coordinate cover gap and a triple codegree criterion. | P+C |
+| 3.74 | [Balanced supports](../../../../janson-chaos/BALANCED.md) removes the triple codegree condition for small vertex marginals. | P+C |
+| 3.75 | [Scale and tangent tests](../../../../janson-chaos/SCALE_TANGENT.md) gives a joint second variation and separates matrix tests from the second split at stationary points. | P, with C for order five |
+| 3.76 | [Parts 11–14](../../../../janson-chaos/PARTS_11_14.md) proves a polynomial density obstruction, negative coordinate examples and the sharp threshold for a cubic with arbitrary independent noise. See also [the stronger subspace test](../../../../janson-chaos/KYFAN.md). | P, with C for cubic and subspace constants |
+| 3.77 | [Mixed stability](../../../../janson-chaos/MIXED_STABILITY.md) gives a universal fourth-cumulant gap, sharp limiting slope and a conditional transfer. | P+C |
+| 3.78 | [Large coordinate marginals](../../../../janson-chaos/BALANCED.md#large-coordinate-marginals) gives ordinary and tilted thresholds, including an improvement at matching number two. | P+C |
+| 3.79 | [Perturbations of Waring sums](../../../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations) allow mixed Wick terms in the diffuse and dominant regimes. | P+C |
 
 Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
 generated sources from `janson-chaos/`. The two earlier Arb checkers
@@ -46,25 +54,20 @@ generated sources from `janson-chaos/`. The two earlier Arb checkers
 From the repository root run
 
 ```sh
-python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py
-python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py
-uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py
-uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
-uv run --script "$base/radial.py"
-uv run --script "$base/modes.py"
-python3 -IB -O "$base/uniform.py"
-python3 -IB -O "$base/mixture.py"
-python3 -IB -O "$base/damped.py"
-python3 -IB -O "$base/elementary.py"
-python3 -IB -O "$base/bridge13.py"
-python3 -IB -O "$base/contractions.py"
-python3 -IB -O "$base/overlap.py"
-python3 -IB -O "$base/intersect.py"
-uv run --script "$base/spread.py"
+for f in uniform check_collar summed matching cuts radial_weight transfer mixture damped elementary bridge13 contractions overlap intersect two_matching
+do
+  python3 -IB -O "$base/$f.py" || exit 1
+done
+uv run --script "$base/drift.py" || exit 1
+uv run --script "$base/round11.py" || exit 1
+uv run --script "$base/spread.py" || exit 1
+uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
-uv run --script "$base/small_radial.py"
-uv run --script "$base/absorption.py"
+uv run --script "$base/small_radial.py" || exit 1
+uv run --script "$base/absorption.py" || exit 1
+uv run --script "$base/modes.py" || exit 1
+uv run --script "$base/continuation.py"
 ```
 
 The [checker](../../code/uniform-chaos-codex-a6e3/radial_weight.py) uses standard

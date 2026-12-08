@@ -13,11 +13,16 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.Radial.third_moment
 #print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth
+#print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth_skew
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_gamma
 #print axioms Chaos.Core.WienerChaos.centered_square_decomposition
 #print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower
+#print axioms Chaos.Core.WienerChaos.fourth_cumulant_lower_skew
 #print axioms Chaos.Core.WienerChaos.gamma_mean
+#print axioms Chaos.Core.WienerChaos.gamma_perp_variance_le
+#print axioms Chaos.Core.WienerChaos.gamma_third
 #print axioms Chaos.Core.WienerChaos.gamma_variance_le
+#print axioms Chaos.Core.WienerChaos.gamma_variance_le_skew
 #print axioms Chaos.Core.WienerChaos.l1_le_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_dim_le_twice_order

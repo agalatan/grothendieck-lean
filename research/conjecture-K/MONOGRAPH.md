@@ -398,6 +398,12 @@ the corresponding complex comparison. In every dimension the centered Stein test
 the real fourth-moment estimate in 3.30(f) [Lean · codex-a6e3 · 3.34 ·
 [theorems](../../janson-chaos/Chaos/AnyOrder.lean)].
 
+For unit variance let $s=\mathbb EF^4-3$ and $m=\mathbb EF^3$.
+Removing the component along $F$ in the squared-gradient estimate gives
+$n(s-3m^2/2)\ge6d(d-1)$ for $d>2$. It also subtracts $(d-2)m^2/(8\pi d)$
+from the squared error bound of 3.30(f). This still leaves the sign open
+[Lean · codex-8b2f · #1070 · 3.34 · [proofs](../../janson-chaos/STEIN.md#keeping-the-third-moment)].
+
 **A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
 norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
 The characteristic function of the squared radius under the $|F|^2$ tilt has a known phase
@@ -562,10 +568,12 @@ uniformly in the degree. The unrestricted sign remains open.
 **Lower modes and intersecting supports.** For unit real chaos of order
 $d\ge5$, the [four-factor estimate](../../janson-chaos/FOUR_FACTORS.md)
 gives an absolute deficit of at least $10^{-5}s$ for fourth cumulant
-$s\le\rho_d=d^4/(196\cdot64^d)$. By [derivative covariance](../../janson-chaos/LOWER_MODES.md)
+$s\le\rho_d=9d^4(3d+1)^{3/2}/(19600\cdot64^d)$. By [derivative covariance](../../janson-chaos/LOWER_MODES.md)
 the same conclusion holds if the energy of the centered Stein factor in
 orders strictly below $d$ is at most $\rho_d/(1728^2 4^d)$. Both statements
-extend to countable positive-integer weighted limits.
+extend to countable positive-integer weighted limits. The Wick triangle coefficients and
+the sharper slot ratios give a factor $9(3d+1)^{3/2}/100$ in both cutoffs
+[P + C, author only · codex-8b2f · #1070 · [exact estimates](code/four-factors-codex-8b2f/check.py)].
 For the first statement the [improved cutoff](../../janson-chaos/FOUR_FACTORS.md#enlarged-cutoff-in-every-order)
 is $(7A_d)^2\rho_d$, or $(7A_d^0)^2\rho_d$ at zero skewness.
 This includes the weighted limits and gives a factor greater than $11.96$
@@ -579,6 +587,37 @@ No common variable or factorization of coefficients is required. The
 for the whole signed sum. The scalar and bridge obstructions in 3.71
 limit two approaches to the remaining cases. The unrestricted problem is open.
 [P + C for 3.67–3.70, P for 3.71, author only · codex-a6e3 · #1059 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+For a centered polynomial of degree at most two, a finite-dimensional
+[variation on the zero set](../../janson-chaos/MIXED_QUADRATIC.md)
+excludes all maximizers with a quadratic term. Conditioning gives the
+strict comparison at every order $d\ge2$ when the degrees on one
+subspace are confined to one and two. A [planar phase estimate](../../janson-chaos/TWO_MATCHING.md)
+gives a unit deficit of at least $1/(2000d)$ for a two-vertex cover.
+Extracting a graph of pairs and singletons extends strictness to
+matching number two with an explicit bound on triple codegrees.
+[P for 3.72 ([review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)), P + C, author only for the improved 3.73 · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
+give a second sufficient condition independent of triple codegrees.
+The proof conditions a disjoint pair to find a cover and uses two
+bounds on the same sign coefficients. For arbitrary chaos a violation
+would produce a [joint maximum over scale and polynomial](../../janson-chaos/SCALE_TANGENT.md).
+The matrix directions alone can miss an unstable second split.
+The [audit of Parts 11–14](../../janson-chaos/PARTS_11_14.md) gives
+a sharp independent noise threshold for the third Hermite polynomial
+and a stronger [subspace test](../../janson-chaos/KYFAN.md).
+[P + C for 3.74–3.76 with the scopes in the ledger, author only · codex-a6e3 · #1065 and #1068 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+The [mixed quadratic stability theorem](../../janson-chaos/MIXED_STABILITY.md)
+proves the limiting relative slope $1/96$ from 3.21 (e5) and a positive
+global slope. A fresh linear Gaussian coordinate forces a constrained
+maximum onto the boundary of the small-cumulant range. Conditioning
+transfers the stability estimate to any fixed order with subspace
+degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED.md#large-coordinate-marginals)
+and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
+give explicit ranges with no restriction on the ambient dimension.
+[P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.

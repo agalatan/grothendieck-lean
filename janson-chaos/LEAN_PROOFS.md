@@ -75,18 +75,21 @@ using more information than their public conclusions are labeled separately.
 the Lean variable `d` is the ambient dimension. Write $n$ for it here.
 The assumptions are total degree at most three and
 $LF=-3F$ for $L=\Delta-x\cdot\nabla$. The public
-[`real_third_chaos_l1_lt_sqrt_two_div_pi`](Chaos/Third/MainResult.lean#L138-L157)
+[`real_third_chaos_l1_lt_sqrt_two_div_pi`](Chaos/Third/MainResult.lean#L139-L158)
 gives $\mathbb E|F|<c\|F\|_2$ for $\mathbb EF^2>0$, where
 $c=\sqrt{2/\pi}$. The adjacent weak version includes zero.
 [`chaos3_l1_lt_sqrt_two_div_pi_unit`](Chaos/Third/SharpChaos3.lean#L29-L51)
 is the short assembly proof. Normalize $\mathbb EF^2=1$ and put
 $s=\mathbb EF^4-3$. It uses the analytic estimate for $s\le1/2000$
 and the sum-of-squares (SOS) estimate above that cut. The two certified
-ranges overlap. The [circular transfer](Chaos/Third/SharpChaos3.lean#L55-L78)
-applies this real theorem to rotations of a pair $(a,b)$ with
-$\mathbb Ea^2=\mathbb Eb^2=1/2$. This supplies the strict
-[$H_{2,1}$ comparison](Chaos/Third/MainResult.lean#L371-L383) with
-constant $\sqrt\pi/2$.
+ranges overlap. For the [$H_{2,1}$ comparison](Chaos/Third/MainResult.lean#L318-L352),
+the real and imaginary parts are both cubic. Every linear combination
+$a\cos\theta-b\sin\theta$ therefore satisfies the real theorem when its
+second moment is positive. [Phase averaging](Chaos/Core/ComplexTransfer.lean#L554-L598)
+then gives the constant $\sqrt\pi/2$ and handles the zero case.
+The [norm identities](Chaos/Core/PairNorm.lean) also serve both quartic bidegrees.
+No rotational symmetry or separate normalization of the pair is needed
+(codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
 
 ### The two scalars shared by both branches
 
@@ -172,7 +175,7 @@ evaluates [moments through order six](Chaos/Third/WickGraphData.lean#L349-L420).
 [`Chaos3.wick6_le_67`](Chaos/Third/Moments.lean#L781-L823) yield
 $\kappa_6\le67s^{3/2}$. Consequently the right side is strictly
 negative for [$s\le1/1730$](Chaos/Third/NearGauss.lean#L2117-L2128).
-The stronger [slope theorem](Chaos/Third/MainResult.lean#L168-L183)
+The stronger [slope theorem](Chaos/Third/MainResult.lean#L169-L184)
 gives $\mathbb E|F|\le c(1-s/48)$ for $s\le1/6920$.
 
 ### Remaining cumulants by SOS slabs
@@ -244,11 +247,11 @@ The public [`IsRealFourthChaos` definition](Chaos/Fourth/Statement.lean#L41-L52)
 requires total degree at most four and $LF=-4F$ for
 $L=\Delta-x\cdot\nabla$. The variable `d` in these files is the ambient
 dimension, denoted $n$ here. The private
-[`isRealFourthChaos_toChaos4`](Chaos/Fourth/MainResult.lean#L134-L147)
+[`isRealFourthChaos_toChaos4`](Chaos/Fourth/MainResult.lean#L135-L148)
 turns the degree bound into the constant fourth derivatives required by
 [`Chaos4`](Chaos/Fourth/GaussianCore.lean#L58-L83).
 The public results
-[`real_fourth_chaos_l1_le_sqrt_two_div_pi` and `real_fourth_chaos_l1_lt_sqrt_two_div_pi`](Chaos/Fourth/MainResult.lean#L284-L304)
+[`real_fourth_chaos_l1_le_sqrt_two_div_pi` and `real_fourth_chaos_l1_lt_sqrt_two_div_pi`](Chaos/Fourth/MainResult.lean#L285-L305)
 give $\mathbb E|F|\le c\|F\|_2$ with $c=\sqrt{2/\pi}$, strictly if
 $\mathbb EF^2>0$. There is also a direct
 [Wick tensor formulation](Chaos/Fourth/MainResult.lean#L441-L466).
@@ -282,7 +285,7 @@ $$
 $$
 See [`Chaos4.fourth_cumulant_decomp`](Chaos/Fourth/Moments.lean#L121-L162)
 and [`sParam_eq`, `a_polytope_bounds`](Chaos/Fourth/Moments.lean#L998-L1074).
-These imply the upper endpoint $636$. The [dimensional lower bound](Chaos/Fourth/MainResult.lean#L178-L197)
+These imply the upper endpoint $636$. The [dimensional lower bound](Chaos/Fourth/MainResult.lean#L179-L198)
 is $72/n$ when $n>0$. Wick contractions further give
 [$3a_3\le3a_1+4a_2$](Chaos/Fourth/WickProd.lean#L634-L642),
 [$a_1+2a_2-a_3\le144$ and $(\mathbb EF^3)^2\le a_2$](Chaos/Fourth/WickProd.lean#L702-L717).
@@ -378,7 +381,7 @@ places every admissible triple inside $[0,32]\times[0,216]\times[0,320]$
 and applies [`fourthSOSTree_sound`](Chaos/Fourth/SOSSound.lean#L5788-L5842).
 This proves the [rational bound](Chaos/Fourth/SharpChaos4.lean#L35-L50)
 throughout the SOS range. At unit variance the public theorem
-[`real_fourth_chaos_l1_gap_of_cumulant_ge`](Chaos/Fourth/MainResult.lean#L306-L317)
+[`real_fourth_chaos_l1_gap_of_cumulant_ge`](Chaos/Fourth/MainResult.lean#L307-L318)
 subtracts the resulting absolute moment from the Gaussian constant.
 The [original slab theorem](Chaos/Fourth/SOSSound.lean#L5858-L5867)
 retains its Gaussian conclusion.
@@ -399,8 +402,11 @@ $a\cos\theta-b\sin\theta$ gives the factor
 $\pi/(2\sqrt2)$ times the real constant, hence $\sqrt\pi/2$.
 [`chaos4_pair_l1_lt_sqrt_pi_div_two`](Chaos/Fourth/ComplexTransfer.lean#L39-L70)
 uses the degree-independent transfer. The public
-[complex Wick theorems](Chaos/Fourth/MainResult.lean#L876-L924) apply it
-to bidegrees $(3,1)$ and $(2,2)$.
+[complex Wick theorems](Chaos/Fourth/MainResult.lean#L824-L874) apply it
+to bidegrees $(3,1)$ and $(2,2)$. Both use the same
+[component lemma](Chaos/Fourth/MainResult.lean#L576-L589) to read the two
+real eigenvalue equations from the complex polynomial identity. The
+rotation calculation for $(3,1)$ is still used for its fourth moment.
 
 ## Checks on the supplied PDF
 
@@ -434,7 +440,7 @@ Use the [source inventory](SOURCES.md) for the edition of *Branch • k23*.
   independent standard normals have second moment one but absolute
   moment $c^d\to0$, hence converge in probability to zero.
 
-For current all-order estimates near zero see [the matching bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md).
+For current all-order estimates near zero see [the four-factor bound](FOUR_FACTORS.md).
 For the remaining quantitative deductions see
 [Stability](STABILITY.md). The [replay guide](SOURCES.md) distinguishes
 generator checks from compilation and from checking scalar inequalities.
