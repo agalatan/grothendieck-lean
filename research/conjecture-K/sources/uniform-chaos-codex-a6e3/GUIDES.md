@@ -35,6 +35,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.66 | [Brownian bridge](../../../../janson-chaos/BRIDGE.md) gives negative examples throughout interior time intervals and a uniform bound for smoothing the supremum. | P+C |
 | 3.67 | [Stein product](../../../../janson-chaos/STEIN_PRODUCT.md) and [four Wick factors](../../../../janson-chaos/FOUR_FACTORS.md) give an absolute deficit of at least $10^{-5}s$ for $s\le\rho_d=d^4/(196\cdot64^d)$, where $s=\mathbb EF^4-3$. | P+C |
 | 3.68 | [Derivative covariance](../../../../janson-chaos/LOWER_MODES.md) gives the same deficit when the Stein energy below the middle is at most $\rho_d/(1728^2 4^d)$. | P+C |
+| 3.68a | [Signed contraction squares](../../../../janson-chaos/SLOT_GRAM.md) give the first correction to the variance floor in every order and a larger fifth-order range. [Exact calculations](../../code/uniform-chaos-codex-a6e3/slot_gram.py). | P + C · #1147 |
 | 3.69 | [Optimized Gaussian tilts](../../../../janson-chaos/OVERLAP.md) prove strict comparison for pairwise intersecting monomial supports, with unit deficit greater than $1/750$ for $d\ge5$. | P+C |
 | 3.70 | [Spread test](../../../../janson-chaos/SPREAD.md) proves positivity of the lower cubic diagonal and bounds the full signed sum by the first norm and spectral spread of the Stein factor. | P+C |
 | 3.71 | [Scalar envelope](../../../../janson-chaos/SLICE_ENVELOPE.md) solves the four-constraint slice problem. [Bridge coordinates](../../../../janson-chaos/BRIDGE_COORDINATE.md) can expand under the tilt. | P |
@@ -45,6 +46,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.74 | [Balanced supports](../../../../janson-chaos/BALANCED.md) removes the triple codegree condition for small vertex marginals or a small aggregate tilt cost. | P+C |
 | 3.74a | [Order-six stars](../../../../janson-chaos/STAR_SIX.md) retain dependence in the intersecting residual using beta-gamma splitting and a change of measure. [Interval checker](../../code/uniform-chaos-codex-a6e3/star_six.py) uses python-flint 0.9.0. | P + C · #1065 |
 | 3.74b | [Order-six matching](../../../../janson-chaos/MATCHING_SIX.md) handles every vertex leaving a disjoint pair. [Interval checker](../../code/uniform-chaos-codex-a6e3/matching_six.py) uses the linear matching bins and python-flint 0.9.0. | P + C · #1065 |
+| 3.74c | [Order-five matching](../../../../janson-chaos/MATCHING_FIVE.md) with maximum degree at most 20. The [checker](../../code/uniform-chaos-codex-a6e3/matching_five.py) uses the linear matching bins and python-flint 0.9.0. Also run the resolvent and uniform checks below. | P + C · #1065 |
 | 3.75 | [Scale and tangent tests](../../../../janson-chaos/SCALE_TANGENT.md) gives a joint second variation and separates matrix tests from the second split at stationary points. | P, with C for order five |
 | 3.76 | [Parts 11–14](../../../../janson-chaos/PARTS_11_14.md) proves a polynomial density obstruction, negative coordinate examples and the sharp threshold for a cubic with arbitrary independent noise. See also [the stronger subspace test](../../../../janson-chaos/KYFAN.md). | P, with C for cubic and subspace constants |
 | 3.77 | [Mixed stability](../../../../janson-chaos/MIXED_STABILITY.md) gives a universal fourth-cumulant gap, sharp limiting slope and a conditional transfer. | P+C |
@@ -67,6 +69,7 @@ do
   python3 -IB -O "$base/$f.py" || exit 1
 done
 python3 -IB -O "$base/posterior.py" || exit 1
+python3 -IB -O "$base/slot_gram.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
@@ -74,6 +77,7 @@ uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/star_six.py" || exit 1
 uv run --script "$base/matching_six.py" || exit 1
+uv run --script "$base/matching_five.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
 uv run --script "$base/modes.py" || exit 1

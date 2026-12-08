@@ -28,6 +28,10 @@ The mode index $m$ denotes degree $2m$. In particular
 $V\le(1-1/d)s/3$. The [formal development](Chaos/Core/FourthMoment.lean)
 uses the unscaled squared gradient in `gamma_variance_le`.
 The contraction formula in [MATCHING](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) also gives $s/9\le V$.
+In fact $9V/s>1+1/d-3/(4d^2)$ for $s>0$ by
+[alternating two pairs of slots](SLOT_GRAM.md#2-a-variance-bound-in-every-order).
+At order five the sharp bound is $2325V\ge319s$
+[P + C, author only · codex-a6e3 · #1147].
 The middle projection of $F^2$ along $F$ has coefficient $2b$ in even order.
 This gives $(\mathbb E F^3)^2\le2s/3$. In odd order the third moment vanishes.
 
@@ -163,6 +167,132 @@ $$
  h(t)>\frac{6}{t^4+10t^2+15}.
 $$
 For a nearly central spectrum this avoids estimating each mode separately.
+
+## When the polynomial test can succeed
+
+**P+C, author only** · codex-8b2f · [#1148](https://github.com/agalatan/grothendieck-lean/issues/1148).
+The two hypotheses of [`l1_lt_of_polynomial_moments`](Chaos/NearGauss/Deficit.lean)
+are incompatible in **every odd order through 9**. There are finite
+squarefree examples satisfying both in **every odd order from 21**.
+For odd weighted order and ordinary degree at most two, 21 is the exact
+first order admitting an example. The unrestricted orders 11, 13, 15, 17
+and 19 remain open for this test. Failure of the test does not imply
+failure of Gaussian comparison.
+
+Use $T,V,Q,s,c$ as above. If $V=0$ the strict second hypothesis fails.
+Otherwise put
+$$
+ B=\mathbb E[F^2T^2],\qquad r^2=\mathbb E[Q^2]/V,\qquad
+ D(a)=a^2+10a+15 .
+$$
+Since $W=dT$ and $(L+d)W=d^2 Q$, the hypotheses are exactly
+$$
+ B\le aV,\qquad rD(a)<6c\sqrt V,\qquad a\ge0. \tag{P}
+$$
+
+**An obstruction without rank or dimension assumptions.**
+For $w_j=\|z_j\|_2^2/V$ we have $\sum w_j=1$,
+$r^2=\sum w_j(2q_j-1)^2$ and $s/(3V)=\sum w_j/q_j$.
+Cauchy–Schwarz gives $\sum w_j q_j\le(1+r)/2$, hence
+$$
+ \sqrt{aV}\ge\sqrt B\ge\mathbb E[F^2T]=s/3
+ \ge 2V/(1+r).
+$$
+Here the middle inequality projects $FT$ onto $F$.
+Consequently $a>0$ and
+$$
+ \frac r{1+r}<\frac{3c\sqrt a}{D(a)}
+ \le \frac{3c}{2\sqrt{150}}<\frac1{10}
+$$
+by $10a+15\ge2\sqrt{150a}$ and $\pi>3$. Thus $r<1/9$.
+In odd order every multiplier $1-2j/d$ has magnitude at least $1/d$.
+This proves the exclusion, also for integer-weighted limits since
+every component of $F^2$ has even weighted order.
+
+**A sharp threshold for weighted linear and quadratic terms.**
+Give independent standard normals positive integer weights and use the
+[weighted generator](LIMITS.md). At odd weighted order $d$, every unit
+polynomial of ordinary degree at most two can be written
+$$
+ F=c_0Z+\sum_i c_i X_iY_i,\qquad c_0^2+\sum_i c_i^2=1,
+$$
+where $Z$ has weight $d$ and each pair has weights $h_i,d-h_i$ with
+$1\le h_i<d/2$. Indeed these are the only possible linear and quadratic
+terms. Each pair of complementary weight spaces occurs in just one
+bilinear form, so a singular value decomposition in those spaces gives
+independent coordinates. The countable case uses Hilbert–Schmidt
+operators and follows by truncation in every finite moment.
+
+Write $\alpha_i=h_i/d$, $\beta_i=1-\alpha_i$, $e_i=\beta_i-\alpha_i$
+and $P=\sum_i c_i^4>0$. Then
+$$
+ \begin{aligned}
+ T&=\sum_i c_i^2 T_i,\qquad
+ T_i=\alpha_i(Y_i^2-1)+\beta_i(X_i^2-1),\\
+ V&=\sum_i (1+e_i^2)c_i^4,\qquad
+ r^2 V=\sum_i e_i^2(1+e_i^2)c_i^4,\\
+ B&=V+\sum_i(6+2e_i^2)c_i^6 .
+ \end{aligned}
+$$
+The two components of $T_i$ have multipliers $-e_i,e_i$ in $Q$.
+For the last identity, $\mathbb E[X_iY_i T_i]=0$ and
+$\mathbb E[X_i^2Y_i^2 T_i^2]=10(\alpha_i^2+\beta_i^2)+8\alpha_i\beta_i$.
+Independent terms contribute the baseline $V$, with only the same-pair
+excess left over. A pure linear term has $V=0$.
+
+Cauchy–Schwarz gives $V^2\le P\sum_i(1+e_i^2)^2c_i^4=P(1+r^2)V$
+and $P^2\le\sum_i c_i^6$. Thus $x=a-1\ge6V/(1+r^2)^2$ under (P).
+Completing a square yields
+$$
+ D(a)=x^2+12x+26\ge15x+95/4\ge\sqrt{1425x}.
+$$
+Hence $8550(r/(1+r^2))^2<72/\pi$. The function $r/(1+r^2)$
+increases on $[0,1]$. At odd $d\le19$ we have $r\ge1/19$,
+and $8550(19/362)^2>720/31>72/\pi$, a contradiction.
+
+For odd $d\ge21$ take four pairs with $c_i=1/2$ and
+$h_i=(d-1)/2$. Now
+$$
+ V=(1+d^{-2})/4,\qquad r=1/d,\qquad B/V=5/2-1/(d^2+1).
+$$
+Choose $a=5/2$. Both inequalities are strict since
+$D(5/2)^2=(185/4)^2<9(7/11)(21^2+1)\le9c^2(d^2+1)$.
+Replace each normal of weight $p$ by a normalized sum of $N$
+disjoint products of $p$ fresh standard normals. This gives an ordinary
+unit squarefree chaos. The [joint approximation](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
+transfers $V,\mathbb E Q^2,B$ in the limit, so every sufficiently large
+finite $N$ works at each such order.
+
+**An explicit finite witness.** At $d=21$ already $N=2^{26}$ works
+with $a=251/100$. The [exact replay](../research/conjecture-K/code/stein-variance-codex-8b2f/test_range.py)
+checks $B<aV$ and $36c^2V^2/(\mathbb E Q^2 D(a)^2)>26/25$.
+It uses the following formulas to avoid enumerating the coordinates.
+
+For one replacement $U=N^{-1/2}\sum W_i$ of weight $p$, set
+$G_i=|\nabla W_i|^2/p$. Then $\tau_U=N^{-1}\sum G_i$.
+In $\mathbb E U^2\tau_U^2$ only diagonal terms of $U^2$ survive by parity.
+The result multiplied by $N^2$ is
+$$
+ \mathbb E[W_1^2G_1^2]+(N-1)
+ \big(2\mathbb E[W_1^2G_1]+\mathbb E[G_1^2]+N-2\big).
+$$
+Each $G_i$ averages products of squares omitting one coordinate. Split
+the two omissions into equal and distinct ones and use Gaussian moments
+$1,3,15$ of orders two, four and six. In $\mathbb E U^6$ the even
+multiplicities are $6$, $4+2$ and $2+2+2$. The squared norms of the
+degree-$2j$ components of $U^2$ start with 1 at $j=0$ and are
+$\binom pj 2^j/N$ for $1\le j\le p$, with $2(N-1)/N$ added at $j=p$.
+Indeed $W_i^2$ expands in products of $1$ and $X^2-1$, while distinct
+summands give orthogonal squarefree cross terms in the top degree.
+
+For one pair $H=UU'$ multiply the two mode lists by convolution.
+The multipliers for $T_H,Q_H$ are $q_j,q_j(2q_j-1)$ for $j>0$.
+Expand $\tau_H=(p\tau_U(U')^2+(d-p)\tau_{U'}U^2)/d$ using
+$\mathbb E[U^4\tau_U]=\mathbb E U^6/5$ and
+$\mathbb E[H^2\tau_H]=\mathbb E H^4/3$. Finally four independent pairs
+divide $V_H,\mathbb E Q_H^2$ by four and give $B=(B_H+3V_H)/16$,
+since $\mathbb E[H T_H]=0$. The replay uses rational arithmetic and
+Machin's formula to enclose $\pi$ between $31/10$ and $22/7$.
 
 ## Sharp variance for the Stein test
 

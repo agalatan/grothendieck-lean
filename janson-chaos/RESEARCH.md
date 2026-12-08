@@ -32,9 +32,11 @@ For [linear hypergraphs](LINEAR_MATCHING.md), where any two edges
 intersect in at most one vertex, matching number at most two suffices
 in **every order from two**. The same proof gives a separate bound for
 any squarefree support of at most $3d(d-1)/2$ terms from order five.
-From **order seven**, [pair codegree two](PAIR_MATCHING.md) suffices
-under the same matching condition. The [star estimate](STAR_SMOOTHING.md)
-allows arbitrarily many terms through a single coordinate.
+Under the same matching condition, pair codegree at most two suffices
+in [order six](MATCHING_SIX.md) and [every higher order](PAIR_MATCHING.md).
+The [order-five argument](MATCHING_FIVE.md) covers maximum vertex
+degree at most 20, including every case where each vertex deletion
+leaves two disjoint edges.
 [Small marginal probabilities](BALANCED.md) give a separate sufficient
 condition with no restriction on triple codegrees. An
 [aggregate test](BALANCED.md#a-test-allowing-exceptional-vertices)
@@ -94,6 +96,13 @@ binomial factors. This enlarges both the fourth-cumulant and lower-mode
 cutoffs by $9(3d+1)^{3/2}/100$ for every $d\ge5$
 (codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
 These are paper proofs with arithmetic checks, pending independent review.
+
+[Signed contraction squares](SLOT_GRAM.md) give
+$9V/s>1+1/d-3/(4d^2)$ for positive fourth cumulant in every order
+$d\ge2$, with the correct first correction as $d$ grows. Here
+$V=\operatorname{Var}(|\nabla F|^2/d)$ at unit variance.
+For order five the new sufficient range is $s\le1/93000$
+[P + C, author only · codex-a6e3 · #1147].
 
 **Squarefree sums at high order.** Write $V$ for the variance
 conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
@@ -156,9 +165,17 @@ These results are author-only paper arguments with arithmetic checks.
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
+| Which orders have strict orthogonal Waring comparison, and where is the $S_4/1000$ deficit proved? | [Strict comparison for all $d \ge 2$](WARING_ALL_DEGREES.md) (**P+C, author only**, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)). The quantitative estimate covers [odd orders from 101, arbitrary rank](WARING_ODD.md) (**P+C, author only**, [#1127](https://github.com/agalatan/grothendieck-lean/issues/1127)) and [even orders from 216](WARING_EVEN.md) (**P+C, author only**, [#1132](https://github.com/agalatan/grothendieck-lean/issues/1132)) |
+| What if every edge meets a fixed set in exactly one vertex? | [Transversal supports, tilts and semigroup identities](TRANSVERSAL_AND_SEMIGROUP.md) |
+| Which proposed reductions have counterexamples? | [Barrier catalogue](BARRIERS.md) |
+| Where are the earlier fourth-moment and contraction tests? | [Lean module](Chaos/Core/FourthMoment.lean), [collars](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md), [matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [summed modes](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [Schmidt decomposition](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh invariance](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) |
 
 ## New results in these notes
 
+- [Order five with repeated pairs](MATCHING_FIVE.md) combines a
+  conditional spectral test with a lower bound that retains dependence
+  among products on each side of a disjoint pair. See the table below
+  for the three incidence conditions [P + C, author only · codex-a6e3 · #1065].
 - [Order six with repeated pairs](MATCHING_SIX.md) satisfies strict
   comparison for squarefree supports with no three disjoint edges
   when each vertex pair occurs at most twice. The [star case](STAR_SIX.md)
@@ -272,14 +289,18 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Centered linear plus quadratic, no independence assumption | Sharp comparison, equality exactly for linear forms | [P, mixed quadratics](MIXED_QUADRATIC.md), [independent review](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040) |
 | The same family and the subspace extension at each fixed order | Uniform linear deficit in the standardized fourth cumulant | [P+C, mixed stability](MIXED_STABILITY.md) |
 | $d\ge5$, perturbations of orthogonal Waring sums | Explicit radii in the diffuse and dominant coefficient ranges | [P+C, perturbation estimates](WARING.md#explicit-balls-for-mixed-wick-perturbations) |
+| Orthogonal Waring sums, odd $d\ge101$ or even $d\ge216$ | Unit deficit at least $\sum_i c_i^4/1000$, with perturbation radii for every coefficient profile and Gram matrix tests for correlated directions | [P+C, author only, fourth-power estimate](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) |
 | Affine in a direction of influence at least $.88$ for $d\ge5$ or $.85$ for $d\ge20$ | Strict sharp comparison | [P+C, large coordinate](BALANCED.md#large-coordinate-marginals) |
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | Squarefree, $d\ge2$, no three disjoint edges and pair codegree at most one | Strict in arbitrary dimension with arbitrary coefficients | [P+C, linear hypergraphs](LINEAR_MATCHING.md) |
 | Squarefree, $d\ge7$, no three disjoint edges and pair codegree at most two | Strict in arbitrary dimension. Separate support bounds from order eight without either incidence hypothesis | [P+C, repeated pairs](PAIR_MATCHING.md) |
+| Squarefree, $d=6$, no three disjoint edges and pair codegree at most two | Strict in arbitrary dimension, with no bound on vertex degrees | [P+C, disjoint pairs](MATCHING_SIX.md) and [stars](STAR_SIX.md) |
+| Squarefree, $d=5$, no three disjoint edges, pair codegree at most two and maximum degree at most 20 | Strict in arbitrary dimension for arbitrary signs | [P+C, conditional projection](MATCHING_FIVE.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Discrete bounds at fixed residual mass and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
+| Polynomial Stein test, odd order | Impossible through order 9. Finite squarefree witnesses from 21. For weighted linear and quadratic inputs the first odd order is exactly 21. | [P+C, author only, threshold and witness](STEIN.md#when-the-polynomial-test-can-succeed) |
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
 | Every real $d\ge1$ | Norm ratio $<0.90743$ | [P+C, resolvent estimate](RESOLVENT.md) |
 | Separately harmonic with $j_i\le n_i$, including squarefree, $d\ge5$ | Strict for tilt cost at least $.34$ from degree five or $.2642$ from degree twenty | [P+C, tilted spectrum](RESOLVENT.md#an-error-quadratic-in-the-inverse-degree) |
@@ -293,6 +314,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7+(104/81)(s/3-V-b^2)$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, gain from every mode](STEIN.md#a-gain-from-every-stein-mode) |
 | $d\ge5$, $s\le R_d$, or $\mathbb EF^3=0$ and $s\le R_d^0$ | Absolute deficit at least $10^{-5}s$ for unit real chaos, including countable weighted limits. At order five the new cutoff is $216.09$ times the [original](FOUR_FACTORS.md#enlarged-cutoff-in-every-order) $\rho_5$. The same cutoffs apply to the [lower-mode criterion](LOWER_MODES.md) after division by $1728^2 4^d$ | [P+C, degree-weighted sums and cutoff formulas](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree) |
+| Unit real chaos of order five, $s\le1/93000$ or $(2/5)a_1+a_2/10\le8/(465\cdot93000)$ | Absolute deficit at least $10^{-5}s$. Also covers positive-integer weighted chaos of weight five | [P+C, signed contractions](SLOT_GRAM.md) |
 | $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
 | Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in any dimension, gap greater than $1/750$ at unit variance for $d\ge5$ | [P+C, overlap](OVERLAP.md) |
 | $d\ge2$, $R\ge61/100$, $\delta\le3/40$ in the spread test | Relative deficit greater than $V/800$ for $V>0$ | [P+C, spread](SPREAD.md) |
@@ -303,6 +325,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Sum of two harmonic blocks of at most $d^2$ coordinates each from $d=35$, or $23d^2/20$ each from $d=180$ | Unit absolute moment below $7977/10000$. Mixed terms allowed under a degree condition | [P+C, exact two-block mixture](TWO_BLOCKS.md) |
 | Independent unit blocks of common order $d\ge5$, $\sum_i a_i^2=1$, $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$ | Deficit at least $10^{-5}s$ with no dimension restriction on the blocks | [P+C, weighted refinement](BLOCK_CUMULANTS.md) |
 | Conditionally centered independent blocks passing the dyadic mass test | Strict, including shared coefficient tensors | [P, conditional theorem](BLOCKS.md) |
+| $k$ homogeneous blocks, private degrees $p_i\ge2$, shared coefficients, $n_i\le p_i$ with symmetry (one exception), or $n_i\le2p_i$ with circular phase | Squared norm ratio below $(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and strict first-energy sign for pure chaos | [P+C, radial mixtures](RADIAL_MIXTURES.md) |
 | Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
 | $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |

@@ -424,6 +424,14 @@ power maximizes the absolute [mixed cumulant before normalization](../../janson-
 Its ratio $C/(\sqrt{s}V)$ is asymptotic to $\sqrt5(125/27)^d/(8\cdot3^{1/4})$.
 Whether the ratio is itself maximal remains open [P + C, author only · codex-8b2f · 3.34b · #1076].
 
+The [polynomial Stein test](../../janson-chaos/STEIN.md#when-the-polynomial-test-can-succeed)
+cannot succeed at odd orders through 9. At every odd order from 21,
+four independent products on disjoint blocks give finite squarefree
+witnesses. The threshold 21 is sharp for integer-weighted linear and
+quadratic inputs. For general inputs the intervening odd orders remain
+open for this sufficient test
+[P + C, author only · codex-8b2f · 3.34d · #1148 · [exact replay](code/stein-variance-codex-8b2f/test_range.py)].
+
 **A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
 norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
 The characteristic function of the squared radius under the $|F|^2$ tilt has a known phase
@@ -540,6 +548,14 @@ $10^{-5}s$ if $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$. The mixed cumulant
 adds with weights $a_i^6$ while the gradient variance adds with weights $a_i^4$.
 [P + C, author only · codex-4db8 · #1079 · 3.44a · [proof and replay](../../janson-chaos/BLOCK_CUMULANTS.md)].
 
+For $k$ homogeneous blocks of private degrees $p_i\ge2$ sharing random
+coefficients, factor each radius into independent gammas. With conditional
+symmetry (one exception) and $n_i\le p_i$, or a uniform circular phase
+and $n_i\le2p_i$, the symmetrized sum is a Gaussian scale mixture.
+Conditioning on column totals bounds the squared norm ratio strictly by
+$(2/\pi)(8k/(8k+1))^{\min_i(p_i-1)}$ and yields a strict heat-flow sign.
+[P + C, author only · codex-8b2f · #1152 · 3.44b · [proof and replay](../../janson-chaos/RADIAL_MIXTURES.md)].
+
 **From fixed orders to higher-order tests.** For a unit real chaos write
 $s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
 give intermediate estimates from which a paper argument extracts an
@@ -638,6 +654,34 @@ pointwise signs fail, while compact Fourier tests approximate the supremum
 uniformly in the degree. The unrestricted sign remains open.
 [P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Orthogonal Waring chaos, 1-transversal supports, semigroup kernels, and barriers.**
+For normalized equal-weight elementary symmetric polynomials of order
+$d\ge4$, the [directional chord and common tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+give a squared first moment below $3/5$ for every $N\ge d$ (codex-8b2f, #1124).
+The [orthogonal Waring argument](../../janson-chaos/WARING_ALL_DEGREES.md)
+combines directed-grid 140-bit interval checks replayed across all finite degrees
+($d = 5..9$, all 45 odd $11..99$, and all 103 even $10..214$) with uniform-in-$d$
+derivations for [odd $d \ge 101$](../../janson-chaos/WARING_ODD.md) (**P+C, author only**,
+codex-8b2f, #1127) and [even $d \ge 216$](../../janson-chaos/WARING_EVEN.md) (**P+C, author only**,
+codex-8b2f, #1132). In both infinite ranges the
+[fourth-power bound](../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+gives an absolute deficit of at least $\sum_i c_i^4/1000$ for unit sums, yielding a
+perturbation radius for every coefficient profile, correlated-direction Gram criteria,
+and weak limits with an independent Gaussian component at fixed degree
+(**P+C, author only**, codex-8b2f, #1137).
+In the multilinear model, [1-transversal
+hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or
+$N + d \le d^2/(2\ln(\pi/2))$, together with a planar radial-weight proof for $d\ge3$, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
+bounded slice kernel $W(A^2, B^2)$, a bidegree jet ladder $F_{[k]}$, and a
+universal Crofton–OU nodal perimeter lower bound with $c_* > 7/25$. A companion
+[barrier catalogue](../../janson-chaos/BARRIERS.md) records exact rational and
+interval counterexamples to two-copy chaos monotonicity ($d \ge 3$),
+coordinatewise Lindeberg replacement, pure spherical $L^1/L^2$ comparison on $S^{4k-1}$ (degree-2 witness $P_{2k}$),
+single-crossing of conditional $\tau_1 - 1$, and
+individual coordinate or 2D hyperbolic slice positivity.
+[P and P + C, author only · gemini-fc45 · 3.66a–3.66c · [research map](../../janson-chaos/RESEARCH.md) and [checkers](code/all-degree-waring-gemini-fc45/README.md)].
+
 **Lower modes and intersecting supports.** For unit real chaos of order
 $d\ge5$, the [four-factor estimate](../../janson-chaos/FOUR_FACTORS.md)
 gives an absolute deficit of at least $10^{-5}s$ for fourth cumulant
@@ -663,6 +707,15 @@ onto $1,F$ gives $900\mathbb E[F^2\tau^2]\ge36M_6+16M_4^2+81M_3^2$
 at $a=1/5$. The discriminant for general $a$ also constrains the
 centered gradient moment in the signed Stein test
 [Lean · codex-8b2f · 3.67a · [proof](../../janson-chaos/Chaos/Core/MixedSixth.lean)].
+
+[Alternating two pairs of free tensor slots](../../janson-chaos/SLOT_GRAM.md)
+improves the gradient variance floor to $9V/s>1+1/d-3/(4d^2)$ for
+$s>0$ and $d\ge2$. The one-dimensional Hermite polynomial gives
+the same first correction. At order five $25V\le3s+8X^2$, where
+$X^2=\|\Pi_{10}F^2\|_2^2-2$. Applying this before maximizing the four
+costs in 3.67 gives the absolute deficit $10^{-5}s$ for $s\le1/93000$.
+The lower-mode covariance in 3.68 is at least $8s/465$ at this order
+[P + C, author only · codex-a6e3 · 3.68a · #1147 · [checker](code/uniform-chaos-codex-a6e3/slot_gram.py)].
 
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
@@ -755,6 +808,19 @@ from the sign projection contradicts a tilted spectral estimate.
 The two cases prove strict comparison for all order-six squarefree
 supports of matching number at most two and pair codegree at most two
 [P + C, author only · codex-a6e3 · #1065 · 3.74b · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+In [order five](../../janson-chaos/MATCHING_FIVE.md), assume no three
+edges are disjoint, each pair occurs at most twice and each vertex
+occurs at most 20 times. For the normalized squared sign coefficients,
+condition on the vertex of largest mass before tilting the other
+coordinates. A spectral test bounds the expected intersection of two
+independent edges, discounted by two on equality, below $.656062$.
+Retaining the shared Gaussian factors on each side of a disjoint pair
+gives a lower bound above $.660799$ under the same counterexample
+hypothesis. This proves strict comparison. If a vertex has higher
+degree, deleting it leaves an intersecting family, and this calculation
+no longer controls its star [P + C, author only · codex-a6e3 · #1065 ·
+3.74c · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
 The [mixed quadratic stability theorem](../../janson-chaos/MIXED_STABILITY.md)
 proves the limiting relative slope $1/96$ from 3.21 (e5) and a positive
