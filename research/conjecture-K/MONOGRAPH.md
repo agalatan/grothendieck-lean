@@ -970,9 +970,10 @@ an exact three-term positive fourth-Wirtinger interior factorization for all $m\
 for $m=2$ the $r\to 1^-$ radial boundary retains an exact $\operatorname{Tr}\Gamma$ residual
 ($\psi'+\beta'=\frac{1}{2}\beta>0$). Auditing all 136 knots of `Grothe/Lower/MassRow.lean`
 against the single-threshold representation $\varphi_c(r) = (\hat\varepsilon^2/c)(r^2 - (r-b_*)_+^2)$
-($b_* = 2141/3150$, knot error $< 9.98\cdot 10^{-13}$) certifies that 2D Gaussian squared-excess
-reduces the mass-row benchmark from `0.165606335315` to `[0.136860790634, 0.136860790635]`
-(`-17.3577%`), with closed-form strict positivity at $b_*$ on $H_{2,0}(\mathbb{C})$ and
+($b_* = 2141/3150$, knot error $< 9.98\cdot 10^{-13}$) shows that the 2D Gaussian comparison value
+$S_{\mathrm{Gauss}} \in [0.136860790634, 0.136860790635]$ would reduce the mass-row constant from
+`0.165606335315` by `-17.3577%` if the open 2D complex squared-excess comparison holds, with
+closed-form strict positivity at $b_*$ on $H_{2,0}(\mathbb{C})$ and
 $H_{2,1}(\mathbb{C})$ ([proof](../higher-degree/sources/disk-entropy-all-order-gemini-fc45/PROOF.md),
 [exact replay](../higher-degree/code/disk-entropy-all-order-gemini-fc45/verify.py)).
 
