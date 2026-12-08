@@ -21,9 +21,9 @@ gives strict comparison. The same applies with $x$ alone if the residual
 is empty. Assume henceforth that the residual is nonempty with no common
 point.
 
-This treats one branch of the matching-number-two problem. It leaves
-open the order-six case in which every vertex leaves two disjoint
-edges. It also leaves order five and larger pair codegrees open.
+This treats one branch of the matching-number-two problem. The
+[disjoint-pair test](MATCHING_SIX.md) handles the complementary
+order-six case. Order five and larger pair codegrees remain open.
 The proof below includes the smoothing steps. At order six,
 retaining the dependence between residual products is important.
 
