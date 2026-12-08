@@ -83,17 +83,21 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `wiener_chaos_l1_l2_d3_d4_article.md` and gemini-fc45’s
   `PROOF_ALL_D_NEARGAUSS.md`. The independently written arguments on this
   branch identify their inputs in the linked proofs below.
-- **R.** Older local scripts to check before using any claimed finite Waring
-  cutoff include `verify_waring_cone_crofton_attack.py`,
+- **P+C, author only (`gemini-fc45`, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)).**
+  The hardened exact-rational, symbolic (`sympy==1.14.0`), and 140-bit interval
+  (`mpmath==1.3.0`) checkers for [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md),
+  [`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md), and
+  [`BARRIERS.md`](BARRIERS.md) are committed in
+  [`../research/conjecture-K/code/all-degree-waring-gemini-fc45/`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
+  (`verify_exact_rationals.py`, `verify_all_d_neargauss.py`,
+  `verify_complete_all_d_frontier.py`, `verify_fresh_all_d_breakthroughs.py`,
+  `verify_nodal_crof_graded_breakthroughs.py`,
+  `verify_waring_cone_crofton_attack.py`,
   `verify_all_d_waring_and_semigroup.py`,
   `verify_semigroup_jet_and_waring_d89.py`,
-  `verify_all_odd_waring_and_transversal.py` and
-  `verify_all_even_waring_and_nontransversal.py`. These leads cover the
-  proposed small-degree cases, separate sweeps for odd and even orders and
-  assertions about the remaining tails. Their names are search terms for
-  contributors with the old scratch files. The [qualitative proof](WARING.md)
-  does not rely on their output. For a finite cutoff, archive a reviewable
-  proof with its checker and verify all joins between ranges.
+  `verify_all_odd_waring_and_transversal.py`, and
+  `verify_all_even_waring_and_nontransversal.py`). The
+  [qualitative proof](WARING.md) remains completely independent of their output.
 - **N.** A sampled margin, agreement of two quadratures or a search over a
   finite grid can guide a proof. None controls frequencies outside the grid,
   discretization error between nodes or a missing range of coefficients.
@@ -213,7 +217,30 @@ uv run --script "$base/continuation.py"
 
 The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh comparison](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md)
-are independent of numerical searches. For Lean verification use the
+are independent of numerical searches.
+
+To replay the 10 exact-rational, symbolic (`sympy==1.14.0`), and 140-bit interval
+(`mpmath==1.3.0`) suites for [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md),
+[`TRANSVERSAL_AND_SEMIGROUP.md`](TRANSVERSAL_AND_SEMIGROUP.md), and
+[`BARRIERS.md`](BARRIERS.md) (`gemini-fc45`, [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)):
+
+```sh
+wbase=research/conjecture-K/code/all-degree-waring-gemini-fc45
+python3 -IB -O "$wbase/verify_exact_rationals.py" &&
+python3 -IB -O "$wbase/verify_all_d_neargauss.py" &&
+for f in verify_complete_all_d_frontier verify_fresh_all_d_breakthroughs verify_nodal_crof_graded_breakthroughs verify_waring_cone_crofton_attack verify_all_d_waring_and_semigroup verify_semigroup_jet_and_waring_d89 verify_all_odd_waring_and_transversal
+do
+  PYTHONOPTIMIZE=1 uv run --script "$wbase/$f.py" || exit 1
+done
+for g in 1 2 3
+do
+  PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate "$g" --workers 8 || exit 1
+done
+# Gate 4A (d in {10..52}):
+PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransversal.py" --gate 4 --degrees 10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52 --workers 8
+```
+
+For Lean verification use the
 [package instructions](README.md) and [axiom report](Axioms.lean).
 
 From `janson-chaos/`, compare the certificates with the committed Lean

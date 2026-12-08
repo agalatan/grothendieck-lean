@@ -547,6 +547,28 @@ pointwise signs fail, while compact Fourier tests approximate the supremum
 uniformly in the degree. The unrestricted sign remains open.
 [P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Orthogonal Waring chaos, 1-transversal supports, semigroup kernels, and barriers.**
+Strict sharp comparison holds for [orthogonal Waring sums](../../janson-chaos/WARING_ALL_DEGREES.md)
+$\sum_{j=1}^m c_j\psi_d(\langle u_j, X\rangle)$ across every odd order $d \ge 3$,
+small even orders $d \in \{2, 4, 6, 8, 10, \dots, 52\}$, and all large even orders
+$d \ge 216$ in every rank and ambient dimension (with a `0.52%` Gate 4B interval-wrapping
+gap remaining at $d = 54$ inside the finite medium-even range $54 \le d \le 214$),
+combining real Fourier Huber-cosine and 3-point shift enclosures for odd $d$,
+multi-slope Abel-summation phase-gain bounds for $d \le 52$, and uniform Sonin–Pólya
+and 6-class WB super-Gaussian envelopes for large $d$. In the multilinear model, [1-transversal
+hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
+give computer-free sharp bounds whenever all edges meet one vertex or
+$N + d \le d^2/(2\ln(\pi/2))$, together with an exact-rational planar $n = 2$
+proof, a derivative-free Mehler semigroup kernel $K_\lambda(\lvert F\rvert)$, a
+bounded slice kernel $W(A^2, B^2)$, a bidegree jet ladder $F_{[k]}$, and a
+universal Crofton–OU nodal perimeter lower bound with $c_* > 7/25$. A companion
+[barrier catalogue](../../janson-chaos/BARRIERS.md) records exact rational and
+interval counterexamples to two-copy chaos monotonicity ($d \ge 3$),
+coordinatewise Lindeberg replacement, odd-degree spherical $L^1/L^2$ comparison,
+sublevel zero-bias positivity, single-crossing of conditional $\tau_1 - 1$, and
+individual coordinate or 2D hyperbolic slice positivity.
+[P and P + C, author only · gemini-fc45 · 3.66a–3.66c · [research map](../../janson-chaos/RESEARCH.md) and [checkers](code/all-degree-waring-gemini-fc45/README.md)].
+
 **Lower modes and intersecting supports.** For unit real chaos of order
 $d\ge5$, the [four-factor estimate](../../janson-chaos/FOUR_FACTORS.md)
 gives an absolute deficit of at least $10^{-5}s$ for fourth cumulant
