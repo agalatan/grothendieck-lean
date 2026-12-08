@@ -639,6 +639,17 @@ intersecting family. The independent-product estimate also gives
 strict comparison for any squarefree sum of at most $3d(d-1)/2$ terms
 when $d\ge5$ [P + C, author only · codex-a6e3 · #1065 · 3.73a · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+Allowing each vertex pair to occur twice still gives strict comparison
+from order seven for squarefree supports with no three disjoint edges.
+If some vertex leaves an intersecting family, a Gaussian divided by
+an independent chi variable turns a conditional square root into a
+mixed quadratic test. This retains a random factor on the unbounded
+part of the star. Otherwise incidence counts bound the support size.
+In order seven the remaining contradiction compares two bounds on
+the mean intersection under the squared sign projection, discounting
+self-intersections [P + C, author only · codex-a6e3 · #1065 · 3.73b ·
+[proof](../../janson-chaos/PAIR_MATCHING.md) and [star smoothing](../../janson-chaos/STAR_SMOOTHING.md)].
+
 At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
 give a second sufficient condition independent of triple codegrees.
 The proof conditions a disjoint pair to find a cover and uses two
