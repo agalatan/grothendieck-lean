@@ -118,7 +118,10 @@ leading term even on rays with unbounded output.
 arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
 also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
-the [balanced case](BALANCED.md) also works without triple codegree
+the [linear case](LINEAR_MATCHING.md) works in every order. Can a
+light disjoint pair still be chosen when each vertex pair lies in at
+most two edges? A third edge may now hit the chosen union three times.
+The [balanced case](BALANCED.md) works without triple codegree
 bounds when the largest tilted vertex mass is sufficiently small.
 The [averaged cover bound](BALANCED.md#a-test-allowing-exceptional-vertices)
 allows larger individual masses. Can the probability of three hits

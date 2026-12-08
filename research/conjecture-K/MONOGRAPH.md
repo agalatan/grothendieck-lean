@@ -624,6 +624,16 @@ Extracting a graph of pairs and singletons extends strictness to
 matching number two with an explicit bound on triple codegrees.
 [P for 3.72 ([review at 587bad61b](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)), P + C, author only for the improved 3.73 · codex-a6e3 · #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For [linear hypergraphs of matching number at most two](../../janson-chaos/LINEAR_MATCHING.md)
+the strict comparison holds in all orders $d\ge2$. The squared sign
+coefficients give a probability law under a hypothetical violation.
+A light disjoint pair leaves only two exceptional edges, and independent
+products of squared normals bound the contributions of the others.
+A separate star argument handles a vertex whose removal leaves an
+intersecting family. The independent-product estimate also gives
+strict comparison for any squarefree sum of at most $3d(d-1)/2$ terms
+when $d\ge5$ [P + C, author only · codex-a6e3 · #1065 · 3.73a · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
 give a second sufficient condition independent of triple codegrees.
 The proof conditions a disjoint pair to find a cover and uses two
