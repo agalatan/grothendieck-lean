@@ -190,6 +190,12 @@ For squarefree support it suffices that every monomial meets the first
 block exactly once. A general split can leave a shift independent of $X$,
 which invalidates the displayed conditional absolute moment.
 
+For a pure chaos of order $d\ge2$ the [shifted block bound](SHIFTED_PLANE.md)
+allows $F=B(Y)+\sum_iX_i P_i(Y)$ with arbitrary dependence among $B,P_i$.
+If terms linear in $X$ and of positive degree in a fixed plane of $Y$
+carry at least $803/1000$ of the variance, the unit absolute moment
+is below $79783/100000$ (**P+C, author only**, codex-8b2f, #1156).
+
 In the [cubic radial range](RADIAL_WEIGHT.md#cubic-weight-in-lean) for
 $(n,k)$ the ratio is at most $c\cdot79784/100000$, independently of $m$.
 When $m=1$ the ratio factors as $c$ times that of $P_1$. Obtaining

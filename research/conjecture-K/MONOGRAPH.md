@@ -770,7 +770,16 @@ transfers the stability estimate to any fixed order with subspace
 degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED.md#large-coordinate-marginals)
 and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
 give explicit ranges with no restriction on the ambient dimension.
-[P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+[P + C for 3.77, 3.78 and 3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+For any unit real chaos of order $d\ge2$ with degree at most one in a
+block, the [shifted block bound](../../janson-chaos/SHIFTED_PLANE.md)
+gives $\mathbb E|F|<79783/100000$ if terms linear in that block and of
+positive degree in an orthogonal plane carry at least $803/1000$ of the
+variance. Conditional Gaussian smoothing allows a dependent shift.
+A binomial collision identity reduces all positive plane degrees to two
+radial tests [P + C, author only · codex-8b2f · #1156 · 3.78a ·
+[replay](code/shifted-plane-codex-8b2f/check.py)].
 
 [Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
 all within-input Wick contractions after a change of measure. A capped
