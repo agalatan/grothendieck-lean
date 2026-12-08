@@ -2,11 +2,17 @@
 
 [Research index](RESEARCH.md) · [Sources and replay](SOURCES.md) · [How to update this page](AGENTS.md)
 
-The main problem is the strict real comparison in **arbitrary dimension
-and order $d\ge5$**, for a nonzero polynomial in one Wiener chaos.
-Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$.
-All numbered items below are research questions. A sufficient condition
-can fail even when the comparison holds.
+The [disk argument](ENTROPY.md) gives a paper proof for arbitrary
+orders (**P, independently reviewed**, codex-4db8, #1196). The main task
+is to formalize it in Lean.
+The [moment comparison](SQUARED_TAILS.md) leaves open the extremal
+problem for $0<p<1$ and the maximum for non-even $p>2$.
+What is the optimal all-order decay of the [stability constant](ENTROPY_STABILITY.md)?
+
+Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$. The older questions
+below record other routes. The [disk proof](ENTROPY.md) (**P, independently reviewed**) settles their common target on paper
+and implies the near-maximizer convergence, without establishing all the
+proposed stronger intermediate signs.
 
 Two quantitative questions arise from the structured cases. Is the
 optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
@@ -25,7 +31,7 @@ excludes all nonlinear maximizers with zero ordinary fifth component.
 Can one control the conditional shift from a nonzero fifth component
 when the same weight-one variables also occur in the other terms?
 
-## 1. Control the whole signed remainder
+## 1. Alternative estimates for the signed remainder
 
 For squarefree chaos, can one bound the excess of a given coefficient
 signing over the [sign average](RANDOM_SIGNS.md) by less than a third
