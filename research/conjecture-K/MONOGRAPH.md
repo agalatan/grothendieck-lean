@@ -499,6 +499,18 @@ products or strictness from a supremum alone
 [P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
 · [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
 
+For squarefree sums at growing order, size bias by a monomial square
+makes its log squared magnitude a sum of independent log chi-square
+variables with three degrees of freedom. This locates a transition
+in log support size at $(2-\gamma_{\rm E}-\log 2)d$. A radial
+change of variables controls how much two edges overlap after
+conditioning on the magnitudes. With few representations of short
+symmetric differences this yields a normal mixture approximation,
+sharp on disjoint families. An entropy bound slightly beyond the
+transition leaves only a doubly exponentially small fraction of
+possible exceptional sign patterns. Arbitrary signs on dense families
+remain open [P + C, author only · codex-a6e3 · 3.43a · [proof](../../janson-chaos/POSTERIOR.md)].
+
 **Independent sums, nodal tests and a larger dimension range.**
 A Fourier estimate gives a strict deficit for independent centered summands
 when no dyadic interval of absolute values carries too much of any summand's
@@ -685,6 +697,17 @@ A separate star argument handles a vertex whose removal leaves an
 intersecting family. The independent-product estimate also gives
 strict comparison for any squarefree sum of at most $3d(d-1)/2$ terms
 when $d\ge5$ [P + C, author only · codex-a6e3 · #1065 · 3.73a · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+Allowing each vertex pair to occur twice still gives strict comparison
+from order seven for squarefree supports with no three disjoint edges.
+If some vertex leaves an intersecting family, a Gaussian divided by
+an independent chi variable turns a conditional square root into a
+mixed quadratic test. This retains a random factor on the unbounded
+part of the star. Otherwise incidence counts bound the support size.
+In order seven the remaining contradiction compares two bounds on
+the mean intersection under the squared sign projection, discounting
+self-intersections [P + C, author only · codex-a6e3 · #1065 · 3.73b ·
+[proof](../../janson-chaos/PAIR_MATCHING.md) and [star smoothing](../../janson-chaos/STAR_SMOOTHING.md)].
 
 At matching number at most two, [small vertex marginals](../../janson-chaos/BALANCED.md)
 give a second sufficient condition independent of triple codegrees.

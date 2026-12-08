@@ -32,6 +32,9 @@ For [linear hypergraphs](LINEAR_MATCHING.md), where any two edges
 intersect in at most one vertex, matching number at most two suffices
 in **every order from two**. The same proof gives a separate bound for
 any squarefree support of at most $3d(d-1)/2$ terms from order five.
+From **order seven**, [pair codegree two](PAIR_MATCHING.md) suffices
+under the same matching condition. The [star estimate](STAR_SMOOTHING.md)
+allows arbitrarily many terms through a single coordinate.
 [Small marginal probabilities](BALANCED.md) give a separate sufficient
 condition with no restriction on triple codegrees. An
 [aggregate test](BALANCED.md#a-test-allowing-exceptional-vertices)
@@ -83,6 +86,16 @@ cutoffs by $9(3d+1)^{3/2}/100$ for every $d\ge5$
 (codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070)).
 These are paper proofs with arithmetic checks, pending independent review.
 
+**Squarefree sums at high order.** Write $V$ for the variance
+conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
+gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V
++O(d^{-1/8})$ at unit variance. With few repeated short symmetric
+differences the leading constant becomes $\sqrt{2/\pi}$ up to $o(1)$.
+A separate estimate gives eventual strict comparison for almost all
+coefficient signs under an entropy bound, and for all signs under
+either of two additional binary incidence conditions. These are paper
+proofs with exact scalar checks (codex-a6e3, [#1105](https://github.com/agalatan/grothendieck-lean/issues/1105)).
+
 **Another all-order family.** Let $a_1,\ldots,a_n$ be arbitrary real
 coordinate weights. The [elementary symmetric polynomial](SYMMETRIC.md)
 in $a_1X_1,\ldots,a_nX_n$ satisfies strict comparison for every
@@ -128,6 +141,7 @@ These results are author-only paper arguments with arithmetic checks.
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
 | How are sign changes reflected in high Hermite degrees? | [Weighted sign tails and the crossing count](SIGN_TAIL.md) |
 | Can a homogeneous harmonic maximize in the full chaos? | [Radial variations and cubic dimension obstruction](RADIAL_VARIATION.md) |
+| How does the number of squarefree terms affect the high-degree bound? | [Critical support size and sign choices](POSTERIOR.md) |
 | What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
@@ -238,6 +252,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | Squarefree, $d\ge2$, no three disjoint edges and pair codegree at most one | Strict in arbitrary dimension with arbitrary coefficients | [P+C, linear hypergraphs](LINEAR_MATCHING.md) |
+| Squarefree, $d\ge7$, no three disjoint edges and pair codegree at most two | Strict in arbitrary dimension. Separate support bounds from order eight without either incidence hypothesis | [P+C, repeated pairs](PAIR_MATCHING.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Discrete bounds at fixed residual mass and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
