@@ -9,7 +9,19 @@ import pathlib, re, sys
 BUDGET = 450          # pairs (i, j), i <= j, per slice
 PER_DEF = 30          # entries per list definition
 PRE = "Chaos.Fourth.WickJ4cData"
+
+
+def need(cond, *what):
+    """Checks that must hold also under `python -O` (an `assert` would vanish there)."""
+    if not cond:
+        raise ValueError(" ".join(str(w) for w in what))
+
+
+need(len(sys.argv) >= 5, "usage: reslice_wickj4c.py prep|emit <janson-chaos> <evaldir> NN...")
 mode, root, evd, blocks = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4:]
+need(mode in ("prep", "emit"), "mode must be prep or emit, got", mode)
+for _nn in blocks:
+    need(re.fullmatch(r"[0-9]{2}", _nn), "block must be two digits, got", _nn)
 d = root / "Chaos/Fourth/WickJ4cData"
 
 def dim_of(nn):
@@ -39,7 +51,8 @@ def prep(nn):
             head = head.replace(f"private {name}_{nn}", f"{name}_{nn}")
         for name in ["FonesCol", "FbigCol"]:
             head = head.replace(f"private def {name}_{nn} (", f"def {name}_{nn} (")
-        assert f"private def FonesCol_{nn}_0 " in head and f"\ndef FbigCol_{nn} (" in head
+        need(f"private def FonesCol_{nn}_0 " in head and f"\ndef FbigCol_{nn} (" in head,
+             "unexpected layout of CertB" + nn)
         data.write_text(head + f"\nend {PRE}\n")
     dim = dim_of(nn)
     parts = partition(dim)
@@ -81,9 +94,11 @@ def emit(nn):
     for line in (evd / f"Eval{nn}.out").read_text().splitlines():
         if line.startswith("SLICE "):
             f = line.split()
-            assert int(f[1]) == len(slices) and len(f) == 4 + 256
+            need(int(f[1]) == len(slices) and len(f) == 4 + 256,
+                 f"Eval{nn}.out: bad SLICE line", len(slices))
             slices.append((int(f[2]), int(f[3]), [int(x) for x in f[4:]]))
-    assert [(lo, hi) for lo, hi, _ in slices] == partition(dim), nn
+    need([(lo, hi) for lo, hi, _ in slices] == partition(dim),
+         f"Eval{nn}.out: slices do not match the row partition of block", nn)
     total = [sum(s[2][k] for s in slices) for k in range(256)]
     top = d / f"CertB{nn}.lean"
     src = top.read_text()
@@ -116,7 +131,7 @@ def emit(nn):
     b = src.index(f"blkLens_{nn}_ok.2\n", a) + len(f"blkLens_{nn}_ok.2\n")
     mid = src[a:b]
     mid = mid.replace(f"  rw [← blkVec_{nn}_eq]\n  exact block_sos_int_split_nonneg", "  have hnn := block_sos_int_split_nonneg")
-    assert "have hnn := block_sos_int_split_nonneg" in mid
+    need("have hnn := block_sos_int_split_nonneg" in mid, "unexpected proof layout in CertB" + nn)
     app = re.search(r"  rw \[eval_accumBlockSplitRows_append.*?\] at hnn\n", src, re.S)
     app = app.group(0) if app else (
         f"  rw [eval_accumBlockSplitRows_append F H χ eds_{nn} legs_{nn} normDen_{nn} gramInt_{nn}\n"
@@ -153,4 +168,4 @@ def emit(nn):
     print(nn, n, "slices; nonzero entries of the total:", sum(1 for t in total if t))
 
 for nn in blocks:
-    (prep if mode == "prep" else emit)(nn)
+    {"prep": prep, "emit": emit}[mode](nn)
