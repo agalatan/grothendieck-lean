@@ -124,7 +124,9 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `verify_all_odd_waring_and_transversal.py`, and
   `verify_all_even_waring_and_nontransversal.py`). The additional
   `verify_waring_grids.py` checks the directed cell boundaries, secant radii,
-  and tail-band / $1/t^2$ enclosures across all five Waring checkers.
+  and out-of-range rejection across all five Waring checkers. It also checks
+  odd tail bands and compares all 8,278 finite odd weights to independent
+  240-bit integrals.
   [Odd orders from 101](WARING_ODD.md) and [even orders from 216](WARING_EVEN.md)
   (summarized in [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) §3) supply
   the uniform derivations (**P+C, author only**, codex-8b2f, #1127, #1132;

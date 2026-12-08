@@ -69,7 +69,12 @@ $d^2/(2(N+d))\ge d^2/(10(d-1))\ge8/15$ because
 $3d^2-16(d-1)=(3d-4)(d-4)\ge0$. Theorem 2 applies since
 $e^{8/15}>1+8/15+(8/15)^2/2=377/225>5/3$.
 
-Otherwise take $u=(1,\ldots,1)/\sqrt N$. Each monomial of degree $d-1$
+The shortcut $N^{\underline d}/N^d>e^{-1/2}$ for $N>d^2-d$ would fail at
+$d=5,N=21$. Indeed $20\cdot19\cdot18\cdot17/21^4<3/5<e^{-1/2}$,
+where the last inequality follows by bounding the series for $e^{1/2}$
+from the quadratic term onward by a geometric series with ratio $1/6$.
+
+For $N\ge4(d-1)$ take $u=(1,\ldots,1)/\sqrt N$. Each monomial of degree $d-1$
 occurs $N-d+1$ times in the sum of the partial derivatives. Orthogonality gives
 $$
  \mathbb E(\partial_u F)^2
@@ -140,7 +145,7 @@ checks the finite formula against direct polynomial integration (and Gate 2 cert
     = \sqrt{\frac{2}{\pi\lambda}}\int_0^\infty \left(\frac{1}{w^2} + \frac{1+\lambda}{\lambda}\right)e^{-w^2/(2\lambda)}\bigl(\operatorname{Re}\phi_F(w) - e^{-w^2/2}\bigr)\,dw,
    $$
    where $K_\lambda(r) := e^{-\lambda r^2/2} - r\int_0^r e^{-\lambda u^2/2}\,du$ satisfies $\mathbb{E}[K_\lambda(|G|)] \equiv 0$ for $G \sim N(0,1)$ and $|K_\lambda(r)| \le 1 + \sqrt{\pi/(2\lambda)}\,r$, making $\Phi_{F,1}(\lambda)$ purely $L^1$-continuous in the 1D marginal law of $|F|$ with zero derivative hypotheses.
-2. **Singularity-free multilinear slice kernel $W(A_j^2, B_j^2)$ ([`verify_semigroup_jet_and_waring_d89.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py) Gate 2):** Writing a unit multilinear $P = X_j A_j + B_j$ ($A_j = \partial_j P$, $\operatorname{Inf}_j(P) = \mathbb{E}[A_j^2]$) and integrating $p_{P_s}(0) - \frac{1}{2}\mathbb{E}|P_s| = \frac{s}{\sqrt{2\pi(1-s)}}\mathbb{E}[K_{s/(1-s)}(|P|)]$ over $s \in (0, 1)$ gives
+2. **Singularity-free multilinear slice kernel $W(A_j^2, B_j^2)$ ([`verify_semigroup_jet_and_waring_d89.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py) Gate 2):** Writing a unit degree-$d$ multilinear chaos $P = X_j A_j + B_j$ ($A_j = \partial_j P$, $\operatorname{Inf}_j(P) = \mathbb{E}[A_j^2]$) and setting $P_s=\sqrt{s}P+\sqrt{1-s}G$ for an independent standard Gaussian $G$, Gaussian differentiation gives $-s\frac{d}{ds}\mathbb E|P_s|=p_{P_s}(0) - \frac{1}{2}\mathbb{E}|P_s| = \frac{s}{\sqrt{2\pi(1-s)}}\mathbb{E}[K_{s/(1-s)}(|P|)]$. Dividing by $s$ and integrating over $0<s<1$, use $\sum_j\operatorname{Inf}_j(P)=d$ and $\tau_1(P)=d^{-1}\sum_j A_j^2$. By item 1 each summand contains $\exp(-sP^2/(2(1-s)))$. Integrating out $X_j$ gives
    $$
     \sqrt{\frac{2}{\pi}} - \mathbb{E}|P|
     = \frac{1}{d\sqrt{2\pi}}\sum_{j=1}^N \mathbb{E}\Bigl[\bigl(\operatorname{Inf}_j(P) - A_j^2\bigr)\,W(A_j^2, B_j^2)\Bigr],
@@ -148,7 +153,7 @@ checks the finite formula against direct polynomial integration (and Gate 2 cert
     W(a^2, b^2) := \int_0^1 \frac{\exp\!\bigl(-\frac{s b^2}{2(1 - s + s a^2)}\bigr)}{\sqrt{1 - s + s a^2}}\,ds \in (0, 2],
    $$
    with $W(a^2, 0) = \frac{2}{1 + |a|}$ and $W(0, b^2) = 2 - \sqrt{2\pi}|b|e^{b^2/2}\operatorname{erfc}(|b|/\sqrt{2})$ — valid even when $p_P(0) = +\infty$ (such as $P = X_1 X_2 X_3$).
-3. **Bidegree jet ladder $F_{[k]}(X, Y)$ ([`verify_semigroup_jet_and_waring_d89.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py) Gate 3):** For independent $X, Y \sim N(0, I_n)$ and unit $F \in V_d(\mathbb{R}^n)$, expanding $F(X\cos\theta + Y\sin\theta) = \sum_{k=0}^d \sqrt{\binom{d}{k}}\cos^{d-k}\theta\sin^k\theta\,F_{[k]}(X, Y)$ yields pairwise $L^2(\gamma_{2n})$-orthonormal elements $F_{[k]} \in S(V_d(\mathbb{R}^{2n}))$ (preserving squarefree multilinearity!) whose conditional variance given $X$ is the $k$-th normalized derivative energy: $\mathbb{E}_Y[F_{[k]}(X, Y)^2 \mid X] = \tau_k(F)(X) = \frac{(d-k)!}{d!}\|D^k F(X)\|_{\mathrm{HS}}^2$.
+3. **Bidegree jet ladder $F_{[k]}(X, Y)$ ([`verify_semigroup_jet_and_waring_d89.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py) Gate 3):** For independent $X, Y \sim N(0, I_n)$ and unit $F \in V_d(\mathbb{R}^n)$, expanding $F(X\cos\theta + Y\sin\theta) = \sum_{k=0}^d \sqrt{\binom{d}{k}}\cos^{d-k}\theta\sin^k\theta\,F_{[k]}(X, Y)$ yields pairwise $L^2(\gamma_{2n})$-orthonormal elements $F_{[k]} \in S(V_d(\mathbb{R}^{2n}))$ (preserving squarefree multilinearity!) whose conditional second moment given $X$ (also the conditional variance for $k\ge1$) is the $k$-th normalized derivative energy: $\mathbb{E}_Y[F_{[k]}(X, Y)^2 \mid X] = \tau_k(F)(X) = \frac{(d-k)!}{d!}\|D^k F(X)\|_{\mathrm{HS}}^2$.
 4. **Crofton–OU perimeter bound ([`verify_waring_cone_crofton_attack.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py) Gate 3).** Take nonzero $F\in V_d(\mathbb R^n)$,
    $d,n\ge1$. Write $f_\theta=F(X\cos\theta+Y\sin\theta)$ for independent
    standard Gaussian vectors and $D=\{f_0f_\theta<0\}$. By the
