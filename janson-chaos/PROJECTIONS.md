@@ -37,6 +37,11 @@ increments before differentiating in the starting point. At each fixed
 $t<1$ the derivatives of the Gaussian kernel are integrable. This avoids
 differentiating a discontinuous sign.
 
+[Random spherical projection](COMPRESSION.md) transfers these tests
+to homogeneous harmonics, retaining a positive weighted sum of the
+sign energies from level $d$ upward. It bounds the loss in dimension
+$m$ by $d(2d-1)/(4m)$ for the absolute-moment supremum.
+
 ### What the spectral estimates can see
 
 For the Mehler multiplier $T_z\Pi_j=z^j\Pi_j$, Parseval gives
