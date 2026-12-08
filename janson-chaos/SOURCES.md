@@ -255,6 +255,7 @@ python3 -IB -O "$base/posterior.py" || exit 1
 uv run --script "$base/sharp_variance.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
+uv run --script "$base/class_signs.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
@@ -305,6 +306,7 @@ uv run --script "$base/continuation.py"
 | [Terminal integrals](ABSORPTION.md) | [absorption.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/absorption.py) bounds the order-seven boundary term on a compact interval. The proof gives the tail sign. |
 | [Curvature transition](SLICES.md#computed-enclosure-of-the-transition) | [curvature.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/curvature.py) encloses both signs and the logarithmic derivative. The two-crossing argument upgrades the point tests to the full half-line. |
 | [Product weights](SYMMETRIC.md) and [slices](SLICES.md) | [elementary.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the tilt, chord, harmonic table, discriminant and elementary thresholds. [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) also encloses the corrected [cubic drift](TAILS.md). |
+| [Random signs](RANDOM_SIGNS.md), [class factors](COMMON_FACTORS.md) and [Walsh covariance](WALSH_COVARIANCE.md) | [class_signs.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/class_signs.py) checks the finite reflection law, endpoint signs, tilt and cutoff inequalities with rationals and 160-bit Arb. The uniform limits and the tuning argument are analytic. |
 | [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
 | [Quadratic projection](STEIN.md#keep-the-full-quadratic-projection) and [Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/projections.py`. The [exact checker](../research/conjecture-K/code/stein-variance-codex-8b2f/projections.py) tests binary kernels of orders 2–10, all connected marked diagrams of orders 2–5 and the leading constant. The general argument and limit are analytic. |
 | [Polynomial Stein test in odd order](STEIN.md#when-the-polynomial-test-can-succeed) | Run `python3 -IBO research/conjecture-K/code/stein-variance-codex-8b2f/test_range.py` from the repository root. Standard library only. Exact thresholds at 19 and 21 and finite squarefree moments at 21. |
