@@ -80,6 +80,9 @@ The same argument with $\Pr(|\sqrt V Z|\le y\mid V)$ gives $M(y)>0$
 for $y>0$. An affine Gaussian slice with a nonzero shift does not
 automatically have this centered scale-mixture representation.
 
+[Homogeneous blocks](RADIAL_MIXTURES.md) give this sign in every order
+from two, including a sum with one asymmetric block after symmetrization.
+
 ## 2. Derivative energies and the heat interpolation
 
 **Verified and extended** (Proposition 2 and Theorems 14, 37). Each

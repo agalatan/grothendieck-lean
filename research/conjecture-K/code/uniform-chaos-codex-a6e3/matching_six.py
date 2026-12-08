@@ -101,7 +101,8 @@ def layer(n):
 
 def contradiction(d, m):
     p, h, s = A(1)/3, A(53)/100, A(3)/4
-    require((1+2*p)*(6+8*p+3*p**2) < 16, "entropy derivative")
+    endpoint = Q(1, 3)
+    require((1+2*endpoint)*(6+8*endpoint+3*endpoint**2) == 15, "entropy derivative")
     f = 1+(1-s)*p+s**2/12*((d-2)*p*p/(1+p)+2*h)
     require(f < 2 and 1-s > 2*p/8, "monotone quotient")
     upper = h*f/(1+p**2/16)
