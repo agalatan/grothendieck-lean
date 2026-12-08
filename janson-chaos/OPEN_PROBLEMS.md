@@ -35,6 +35,13 @@ exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
 
+Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
+bound depending only on $d$ for a hypothetical weak violation?
+The current rank bound diverges as the prescribed error goes to zero.
+The precise loss occurs in (5), where the separation of the shifted
+blocks from one is proportional to the ordinary-degree penalty times
+the noise scale.
+
 At a [joint maximum in scale and polynomial](SCALE_TANGENT.md)
 can the second derivative split and (2) rule out $N>c$, $\lambda>1$?
 The planar harmonic distinguishes first and second splits at a

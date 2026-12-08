@@ -30,6 +30,11 @@ The general Lean radial test in [`Chaos/Core/Radial.lean`](Chaos/Core/Radial.lea
 
 ---
 
+**Approximating the supremum (P, author only).** For every real order
+$d\ge2$ and $0<e\le1$, the [finite-rank argument](FINITE_RANK.md)
+gives an explicit $n_*(d,e)$ with $M_d\le M_d(n_*)+e$. The rank bound
+grows as the error shrinks. It gives no fixed dimension for equality.
+
 ## 2. Thematic navigation guide
 
 | Pillar | Topic notes |
@@ -89,7 +94,7 @@ read them step by step at revision 587bad61b and found no blocker.
 | Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | $s-3m^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
-| Global maximizer on ordinary chaos with partial Laplacians converging to zero, including countable squarefree inputs | Its sign has no projections of orders $1,\ldots,d-1$. There is an additional strict bound on harmonic tests in finite dimension | [P, Mellin endpoint and raising operators](MELLIN.md#a-boundary-form-and-the-lower-sign-projections) |
+| Global maximizer allowing fresh weighted coordinates, itself ordinary with partial Laplacians converging to zero, including countable squarefree inputs | Its sign has no projections of orders $1,\ldots,d-1$. There is an additional strict bound on harmonic tests in finite dimension | [P, Mellin endpoint and raising operators](MELLIN.md#a-boundary-form-and-the-lower-sign-projections) |
 | Nonlinear global maximizer $X+\sigma G$ with $X$ ordinary of order $d\ge3$, $\sigma>0$ and $G$ independent Gaussian of weight $d$ | On countably infinitely many old coordinates the second-variation deficit is nonzero at $r=\max(1,\lceil(d-2)/3\rceil)$ and noncompact in grades $r<k<d$ | [P, lower grades](TILT.md#a-necessary-gap-in-the-lower-grades) |
 | Near-Gaussian collar & lower Stein energy ($d \ge 5$): $0 < s \le \rho_d = 9d^4(3d+1)^{3/2}/(19600\cdot 64^d)$, or lower Stein energy $\le \rho_d/(1728^2\cdot 4^d)$ | Absolute deficit $\sqrt{2/\pi} - \mathbb{E}\|F\| \ge 10^{-5}s$ at unit variance, including weighted limits (no middle-mode cap) | **P+C** · [FOUR_FACTORS.md](FOUR_FACTORS.md), [STEIN_PRODUCT.md](STEIN_PRODUCT.md), [LOWER_MODES.md](LOWER_MODES.md), [MATCHING.md](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md), [COLLAR.md](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) |
 | Joint Stein cumulant $C = \kappa(F,F,T,T) \le V/7$; spread test $R \ge 61/100, \delta \le 3/40$; or spectral pair $(\mathbb{E}[F^2 T^2]/V, \|Q\|_2/\sqrt{V}) \le (3, 1/20)$ or $(15, 1/240)$ ($d \ge 2$) | Strict sharp comparison across all dimensions (relative deficit $> V/800$ under the spread test; positive lower cubic diagonal) | **P+C** · [SUMMED.md](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md), [SPREAD.md](SPREAD.md), [SPECTRAL.md](SPECTRAL.md) |

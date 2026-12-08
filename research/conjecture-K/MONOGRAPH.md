@@ -561,7 +561,8 @@ impose further identities at a weighted maximizer.
 
 **Restrictions on a maximizer.** For ordinary chaos with partial
 Laplacians tending to zero, the [boundary form](../../janson-chaos/MELLIN.md#a-boundary-form-and-the-lower-sign-projections)
-forces the sign of a global maximizer to have zero projections in
+forces the sign of a global maximizer allowing fresh weighted coordinates
+to have zero projections in
 every positive grade below $d$. This includes countable squarefree
 chaos. For a nonzero ordinary chaos of order $d\ge3$ plus a nonzero
 independent Gaussian component of weight $d$, [cubic variations](../../janson-chaos/TILT.md#a-necessary-gap-in-the-lower-grades)
@@ -638,6 +639,12 @@ in terms of $\sum_i p_i^3/(1+p_i)$, allowing exceptional vertices.
 For arbitrary chaos a violation
 would produce a [joint maximum over scale and polynomial](../../janson-chaos/SCALE_TANGENT.md).
 The matrix directions alone can miss an unstable second split.
+A separate [finite-rank reduction](../../janson-chaos/FINITE_RANK.md)
+bounds the unrestricted supremum by the maximum in an explicit dimension
+$n_*(d,e)$ plus $e$ for every $d\ge2$, $0<e\le1$. It penalizes
+ordinary Hermite degree on weighted chaos and returns to ordinary
+chaos by a determinant substitution. The dimension depends on the
+error [P, author only · codex-15dd · 3.75 · #1088].
 The [audit of Parts 11–14](../../janson-chaos/PARTS_11_14.md) gives
 a sharp independent noise threshold for the third Hermite polynomial
 and a stronger [subspace test](../../janson-chaos/KYFAN.md).
