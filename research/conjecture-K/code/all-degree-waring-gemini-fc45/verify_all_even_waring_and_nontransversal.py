@@ -8,6 +8,7 @@ Rigorous symbolic (`sympy`) and 140-bit interval-arithmetic (`mpmath.iv` + `libm
 verification suite for:
 
 Agent ID: gemini-fc45
+Gate 2c, 3 and 4B revisions: codex-8b2f (#1089, #1095)
 
   Gate 1 (Non-Transversal Multilinear Hypergraphs tau(E) >= 2 & Complete Elementary Symmetric Chaos [P] / [P + C]):
     - 1a (`sympy`, zero floats): Proves the Universal Rademacher-ChiSquare Quadratic-Dimension Theorem [P]:
@@ -44,22 +45,22 @@ Agent ID: gemini-fc45
           and exact 2nd derivative of g_u(z) = (sin(u p(z)) - u p(z)) exp(-z^2/2).
 
   Gate 3 (140-bit `mpmath.iv` + `libmp` Proof of Orthogonal Waring Chaos for ALL EVEN d >= 216 to inf [P + C]):
-    - Unconditionally closes E|sum_{k=1}^m c_k psi_d(<e_k, X>)| < sqrt(2/pi) simultaneously for EVERY even integer
+    - Tests the estimates for E|sum_{k=1}^m c_k psi_d(<e_k, X>)| < sqrt(2/pi) simultaneously for EVERY even integer
       d >= 216 (d = 216, 218, ..., inf), ALL n >= 1, and ALL m >= 1 via:
         * Regime I (M in [0.68, 1.0]): uniform Sonin-Polya Jensen bound (A_J = 4.4);
         * Unified 4-Slab 6-Class WB Engine ([216, 360], [362, 900], [902, 2400], [2400, inf) with gam_slab == 0 on [2400, inf));
-        * Dynamic 140-bit certification of Virial-minus-B^2 damping gam_rtd, Band 1 complex modulus decays, and 3-point shift decays;
+        * Dynamic 140-bit certification of shifted-phase damping gam_rtd, Band 1 complex modulus decays, and 3-point shift decays;
         * Regime II (0 < M <= 0.015) analytical closure and Regime III (M in [0.015, 0.68]) 2D (M, S_{4,rem}) `libmp` box cover.
 
-      Gate 4 (140-bit `mpmath.iv` + `libmp` Proof of ALL 103 Finite Even Degrees d in {10, 12, ..., 214} [P + C]):
+  Gate 4 (140-bit `mpmath.iv` + `libmp` checks for 103 finite even degrees d in {10, 12, ..., 214} [P + C]):
     - Step 1 (M in [0.73, 1.0]): certified across all 103 finite even degrees d = 10, 12, ..., 214.
     - Step 2A (22 small even degrees d in {10, 12, ..., 52}): multi-slab per-slab min(O(u^3), O(u^2), O(u)) + exact energy E_d(z)
       + monotone D_d(u) & Y_lo Two-Slope Cauchy-Schwarz + 3-point binomial shift filter, certifying Phi_d^{coord}(a) > 0
       and strict 520-slab M-cover on (0, 0.73].
     - Step 2B (81 medium even degrees d in {54, 56, ..., 214}): 140-bit interval-certified 6-Class EXACT-RATIO WB + direct
       quadrature on [0.16, 6.00 d^{1/4}] + 3-point shift filter on [6.00 d^{1/4}, inf) + Regime II & 2D (M, S_{4,rem}) box cover.
-    - Combined with d = 2, 4 [Lean], d = 6, 8 [P + C], and ALL odd d >= 1 [Lean] / [P + C], this completes 100% of ALL DEGREES
-      d >= 1 (BOTH EVEN AND ODD!) of Orthogonal Waring Chaos across ALL ambient dimensions n >= 1!
+    - These gates concern the displayed ranges. Other orders use separate checkers.
+      A --degrees selection verifies only the listed finite orders in Gate 4.
 """
 
 import argparse
@@ -949,7 +950,8 @@ def _worker_gate3_slab(args):
         t0_iv = mp.iv.mpf(t0_min_s)
         loss_q = (T_iv / (t0_iv * t0_iv)) * (mp.iv.mpf(2) / (mp.iv.sqrt(mp.iv.mpf(2) * pi_iv * ds0) * ct)) * mp.iv.exp(exp_diff * ds0)
         slope_c = (mp.iv.mpf(5) - mp.iv.mpf(25) / (mp.iv.mpf(4) * T_iv)) / mp.iv.mpf(30)
-        rem_t = mp.iv.mpf(max(mp.mpf("1e-6"), (raw_t - loss_q).a))
+        rem_t = mp.iv.mpf((raw_t - loss_q).a)
+        require(rem_t.a > 0, "positive lower bound on truncated mass required")
         return slope_c * rem_t - (mp.iv.mpf(3) / mp.iv.mpf(16)) * (u_max_iv * u_max_iv)
 
     cgub1 = cert_cgub_unif(c_t1, ["1.82", "1.85", "1.87", "1.88", "1.90", "1.92", "1.93", "1.94"])
@@ -981,10 +983,10 @@ def _worker_gate3_slab(args):
 
     Ad_025 = mp.iv.mpf("0.96875")
     Ad_016 = one_iv - mp.iv.mpf("0.5") * (mp.iv.mpf("0.16") ** 2)
-    Lam_2 = mp.iv.mpf(min(Lam_1_iv.b, (((b2 / Ad_025) ** 2) / cqlb_t2).b))
-    Lam_3 = mp.iv.mpf(min(Lam_1_iv.b, (((b3 / Ad_025) ** 2) / cqlb_t3).b))
-    Lam_4 = mp.iv.mpf(min(Lam_1_iv.b, (((b4 / Ad_025) ** 2) / cqlb_t4).b))
-    Lam_5 = mp.iv.mpf(min(Lam_1_iv.b, (((b5 / Ad_025) ** 2) / cqlb_t5).b))
+    Lam_2 = mp.iv.mpf((((b2 / Ad_025) ** 2) / cqlb_t2).b)
+    Lam_3 = mp.iv.mpf((((b3 / Ad_025) ** 2) / cqlb_t3).b)
+    Lam_4 = mp.iv.mpf((((b4 / Ad_025) ** 2) / cqlb_t4).b)
+    Lam_5 = mp.iv.mpf((((b5 / Ad_025) ** 2) / cqlb_t5).b)
 
     A_40 = mp.iv.mpf(4)
     pt40 = c_phi2 * mp.iv.exp(-mp.iv.mpf(8)) / A_40
@@ -1028,16 +1030,29 @@ def _worker_gate3_slab(args):
 
     l_145, cq_145 = lam_fixed_band(mp.iv.mpf("0.80"), mp.iv.mpf("1.45"))
     l_235, cq_235 = lam_fixed_band(mp.iv.mpf("1.45"), mp.iv.mpf("2.35"))
+    # Fixed frequencies end at 2.35. The scaled bands start at 0.60*d^¼,
+    # leaving a nonempty interval for d>=236. Use the same raw B bound
+    # throughout the bridge. The lower bound on log(A)/u² attains its
+    # minimum at an endpoint by Gate 2d, with d replaced by its lower bound.
+    bridge_lo = mp.iv.mpf("2.35")
+    bridge_hi = mp.iv.mpf("0.60")
+    a_bridge = one_iv - 2 * pt31 - A_31 * bridge_hi ** 2 / pi_iv * (dsh0 / (dsh0 - A_31 ** 2 / 4))
+    cq_bridge = mp.iv.mpf(min(cq_235.a, (one_iv / 2 + mp.iv.log(a_bridge) / (bridge_hi ** 2 * mp.iv.sqrt(ds0))).a))
+    require(a_bridge.a > 0 and cq_bridge.a > 0, "positive bridge bounds required")
+    l_bridge = (sym_duhamel_B_raw_iv(d_lo_s, bridge_hi) / (a_bridge * bridge_lo ** 2)) ** 2 / cq_bridge
     l_sc1, cq_sc1 = lam_scaled_band(mp.iv.mpf("0.60"), mp.iv.mpf("0.76"))
     l_sc2, cq_sc2 = lam_scaled_band(mp.iv.mpf("0.76"), mp.iv.mpf("0.90"))
     Lam_6_UNIV = mp.iv.mpf(
-        max((((b6_016 / Ad_016) ** 2) / cqlb_t6_016).b, l_080.b, l_145.b, l_235.b, l_sc1.b, l_sc2.b)
+        max((((b6_016 / Ad_016) ** 2) / cqlb_t6_016).b, l_080.b, l_145.b, l_235.b, l_bridge.b, l_sc1.b, l_sc2.b)
     )
     cqlb_C6_UNIV = mp.iv.mpf(
-        min(cert_cqlb_s0_25("0.080", "0.15", mp.iv.mpf("0.16"), "0.660", 36).a, cqlb_016_080.a, cq_145.a, cq_235.a, cq_sc1.a, cq_sc2.a)
+        min(cert_cqlb_s0_25("0.080", "0.15", mp.iv.mpf("0.16"), "0.660", 36).a, cqlb_016_080.a, cq_145.a, cq_235.a, cq_bridge.a, cq_sc1.a, cq_sc2.a)
     )
 
     tiers_lo = [(Lam_1_iv, kap1), (Lam_2, kap2), (Lam_3, kap3), (Lam_4, kap4), (Lam_5, kap5), (Lam_6_UNIV, kap6)]
+    require(all(v.a > 0 for v in (cqlb_t2, cqlb_t3, cqlb_t4, cqlb_t5, cqlb_t6_016, cqlb_C6_UNIV)),
+            "nonpositive tier gain")
+    require(all(Lam_1_iv.a >= L.b for L, _ in tiers_lo[1:]), "tier one must dominate all phase bounds")
     mus_lo = [mp.iv.mpf(0)] + [mp.iv.mpf(max(mp.mpf(0), ((L - Lam_6_UNIV) / K).a)) for L, K in tiers_lo[:5]]
     dual_lo = [(mu, mp.iv.mpf(max((L - mu * K).b for L, K in tiers_lo))) for mu in mus_lo]
 
@@ -1059,6 +1074,14 @@ def _worker_gate3_slab(args):
 
     pq = nq = int_pos_015 = int_pos_040 = int_neg_A = int_WB = mp.iv.mpf(0)
     pi2_a = (pi_iv * pi_iv).a
+    # A dual upper bound is affine in alpha. Its endpoint maximum
+    # is independent of t, so compute this once per interval.
+    phase_caps = {}
+    for grid in (alphas_all, alphas_A, alphas_B):
+        for lo, hi in zip(grid, grid[1:]):
+            phase_caps[(lo._mpi_, hi._mpi_)] = min(
+                max((cG * x + mu * (one_iv/2 - x)).b for x in (lo, hi))
+                for mu, cG in dual_lo)
     for idx_ts, (ta, tb, dt_k) in enumerate(t_steps):
         ta2, tb2 = ta * ta, tb * tb
         tb4 = tb2 * tb2
@@ -1070,10 +1093,7 @@ def _worker_gate3_slab(args):
                 alo, ahi = alphas_all[ia], alphas_all[ia + 1]
                 Glo, Ghi = alo * ta2, ahi * tb2
                 br_ns = (one_iv - mp.iv.mpf("0.5") * Lam_1_iv * tb2 * mp.iv.exp(Ghi)).a
-                c_th = min(
-                    max((cG * alo + mu * (mp.iv.mpf("0.5") - alo)).b, (cG * ahi + mu * (mp.iv.mpf("0.5") - ahi)).b)
-                    for mu, cG in dual_lo
-                )
+                c_th = phase_caps[(alo._mpi_, ahi._mpi_)]
                 th2_hi = mp.iv.mpf(c_th) * tb4
                 cs_lo = mp.iv.mpf(-1) if th2_hi.b >= pi2_a else mp.iv.mpf(mp.iv.cos(mp.iv.sqrt(th2_hi)).a)
                 if cs_lo.a >= 0:
@@ -1085,15 +1105,17 @@ def _worker_gate3_slab(args):
                 kv = (mp.iv.mpf(br_lo) * (mp.iv.exp(-mp.iv.mpf("0.5") * tb2) if br_lo >= 0 else mp.iv.exp(-mp.iv.mpf("0.5") * ta2))).a
                 if kv < best_all:
                     best_all = kv
+        require(idx_ts >= 20 or best_all > 0, "C1 negative correction requires t >= 1")
         if best_all > 0:
             ba_iv = mp.iv.mpf(best_all)
             if tb.b <= mp.mpf("1.0"):
                 pq += dt_k * ta2 * ba_iv
             elif ta.a >= mp.mpf("1.0"):
-                pq += dt_k * ba_iv
-            if ta.a >= mp.mpf("0.15"):
+                # The sinc estimate in Gate 4B uses Psi(c)>100.
+                pq += dt_k * ba_iv * (one_iv - one_iv / pi_iv ** 2 - 3 * tb2 / 1600)
+            if idx_ts >= 3:
                 int_pos_015 += dt_k * ba_iv
-            if ta.a >= mp.mpf("0.40"):
+            if idx_ts >= 8:
                 int_pos_040 += dt_k * ba_iv
         else:
             best_A = mp.mpf("1e30")
@@ -1102,18 +1124,12 @@ def _worker_gate3_slab(args):
                 Glo, Ghi = alo * ta2, ahi * tb2
                 br_lo = (one_iv - mp.iv.mpf("0.5") * Lam_1_iv * tb2 * mp.iv.exp(Ghi)).a
                 if Glo.a > 0:
-                    c_th = min(
-                        max((cG * alo + mu * (mp.iv.mpf("0.5") - alo)).b, (cG * ahi + mu * (mp.iv.mpf("0.5") - ahi)).b)
-                        for mu, cG in dual_lo
-                    )
+                    c_th = phase_caps[(alo._mpi_, ahi._mpi_)]
                     th2_hi = mp.iv.mpf(c_th) * tb4
                     cs_lo = mp.iv.mpf(-1) if th2_hi.b >= pi2_a else mp.iv.mpf(mp.iv.cos(mp.iv.sqrt(th2_hi)).a)
-                    br_lo = max(
-                        br_lo,
-                        (-(mp.iv.exp(Ghi) + one_iv) / Glo).a,
-                        ((mp.iv.exp(Ghi) * cs_lo - one_iv) / Glo).a,
-                        ((mp.iv.exp(Ghi) * (one_iv - mp.iv.mpf("0.5") * th2_hi) - one_iv) / Glo).a,
-                    )
+                    # For fixed c in [-1,1], (c exp(G)-1)/G has no interior
+                    # minimum on G>0. See the same estimate in Gate 4B.
+                    br_lo = max(br_lo, min(((mp.iv.exp(G) * cs_lo - one_iv) / G).a for G in (Glo, Ghi)))
                 kv = (mp.iv.mpf(br_lo) * (mp.iv.exp(-mp.iv.mpf("0.5") * tb2) if br_lo >= 0 else mp.iv.exp(-mp.iv.mpf("0.5") * ta2))).a
                 if kv < best_A:
                     best_A = kv
@@ -1124,10 +1140,7 @@ def _worker_gate3_slab(args):
             worst_WB = mp.mpf(0)
             for ia in range(len(alphas_B) - 1):
                 alo, ahi = alphas_B[ia], alphas_B[ia + 1]
-                c_th = min(
-                    max((cG * alo + mu * (mp.iv.mpf("0.5") - alo)).b, (cG * ahi + mu * (mp.iv.mpf("0.5") - ahi)).b)
-                    for mu, cG in dual_lo
-                )
+                c_th = phase_caps[(alo._mpi_, ahi._mpi_)]
                 th2_hi = mp.iv.mpf(c_th) * tb4
                 cs_lo = mp.iv.mpf(-1) if th2_hi.b >= pi2_a else mp.iv.mpf(mp.iv.cos(mp.iv.sqrt(th2_hi)).a)
                 Delta_lo = (mp.iv.mpf("0.5") - ahi) * ta2
@@ -1143,10 +1156,29 @@ def _worker_gate3_slab(args):
                         worst_WB = cand_wb
             int_WB += dt_k * mp.iv.mpf(worst_WB)
 
-    int_WB += mp.iv.mpf("1.0001") / ((eta - cgub1) * te)
-    rem_A = mp.iv.mpf(2) * mp.iv.exp(-(mp.iv.mpf("0.5") - eta) * te * te) / ((mp.iv.mpf(2) * (mp.iv.mpf("0.5") - eta)) * te)
-    nq += q_ratio_slab * (te * te + one_iv / (mp.iv.mpf("0.5") - eta)) * rem_A
-    int_neg_A += rem_A
+    # Class boundaries c=exp(-a*d), tier ceilings exp(-b*d). Establish
+    # c*t <= exp(-b*d) up to T(d)=max(te,exp(.01*d)), including for C1.
+    for row, b in zip(cdefs + [("0.080",)], [c_t1_s] + tcuts):
+        gap = mp.iv.mpf(row[0]) - mp.iv.mpf(b)
+        require(gap.a > mp.iv.mpf("0.01").b and mp.iv.exp(gap * ds0).a >= te.b,
+                "tier exits before the time cutoff")
+    require(psi1_lb.a > 100 and eta.b < cgub6.a, "invalid C1 or alpha bounds")
+    # On Region B up to T(d), bound the numerator by 1+exp(-te²/2).
+    int_WB += (one_iv + mp.iv.exp(-te ** 2 / 2)) / ((eta - cgub1) * te)
+    # In Region A after te, or in EITHER region after T(d), the negative
+    # kernel is <= (Lambda_max/2)*t²*exp(-.30*t). Indeed after T(d),
+    # d<=100 log t<=100t so gam_rtd*t²/sqrt(d) >= gam_rtd*sqrt(te)*t/10.
+    # Integrate t^k exp(-a*t) using log(t/te) <= (t-te)/te.
+    rate = mp.iv.mpf("0.30")
+    require(min(((one_iv/2 - eta)*te).a, (gam_rtd * mp.iv.sqrt(te)/10).a) > rate.b,
+            "weak tail damping")
+
+    def exp_moment(k):
+        return te ** k * mp.iv.exp(-rate * te) / (rate - k/te)
+
+    nq += q_ratio_slab * Lam_1_iv * exp_moment(4) / 2
+    # Beyond T(d), a coordinate can enter tier 6, so use cgub6 for all.
+    rem_all = cgub6 * Lam_1_iv * exp_moment(2) / 2
 
     cqlb_C2 = cert_cqlb_s0_25(cdefs[0][0], "0.40", mp.iv.exp(-mp.iv.mpf(cdefs[0][1]) * ds0) * mp.iv.mpf("2.8"), cdefs[0][2], cdefs[0][3])
     cqlb_C3 = cert_cqlb_s0_25(cdefs[1][0], "0.15", mp.iv.exp(-mp.iv.mpf(cdefs[1][1]) * ds0) * mp.iv.mpf("2.8"), cdefs[1][2], cdefs[1][3])
@@ -1154,11 +1186,11 @@ def _worker_gate3_slab(args):
     cqlb_C5 = cert_cqlb_s0_25(cdefs[3][0], "0.15", mp.iv.exp(-mp.iv.mpf(cdefs[3][1]) * ds0) * mp.iv.mpf("2.8"), cdefs[3][2], cdefs[3][3])
 
     m_C1 = pq - nq
-    m_C2 = cqlb_C2 * int_pos_040 - cgub2 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub2 - cgub1).b)) * int_WB
-    m_C3 = cqlb_C3 * int_pos_015 - cgub3 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub3 - cgub1).b)) * int_WB
-    m_C4 = cqlb_C4 * int_pos_015 - cgub4 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub4 - cgub1).b)) * int_WB
-    m_C5 = cqlb_C5 * int_pos_015 - cgub5 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub5 - cgub1).b)) * int_WB
-    m_C6 = cqlb_C6_UNIV * int_pos_015 - cgub6 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub6 - cgub1).b)) * int_WB
+    m_C2 = cqlb_C2 * int_pos_040 - cgub2 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub2 - cgub1).b)) * int_WB - rem_all
+    m_C3 = cqlb_C3 * int_pos_015 - cgub3 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub3 - cgub1).b)) * int_WB - rem_all
+    m_C4 = cqlb_C4 * int_pos_015 - cgub4 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub4 - cgub1).b)) * int_WB - rem_all
+    m_C5 = cqlb_C5 * int_pos_015 - cgub5 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub5 - cgub1).b)) * int_WB - rem_all
+    m_C6 = cqlb_C6_UNIV * int_pos_015 - cgub6 * int_neg_A - mp.iv.mpf(max(mp.mpf(0), (cgub6 - cgub1).b)) * int_WB - rem_all
     require(
         min(m_C1.a, m_C2.a, m_C3.a, m_C4.a, m_C5.a, m_C6.a) > 0,
         f"Gate 3 6-Class WB failed on slab {d_lo_s}: {m_C1}, {m_C2}, {m_C3}, {m_C4}, {m_C5}, {m_C6}",
@@ -1183,6 +1215,7 @@ def _worker_gate3_slab(args):
         Lam_6_UNIV._mpi_,
         kap1._mpi_,
         kap2._mpi_,
+        [(L._mpi_, K._mpi_) for L, K in tiers_lo],
     )
 
 
@@ -1205,6 +1238,8 @@ def _worker_gate3_r3_chunk(im_pair):
     t_end = C["t_end"]
     gam_rtd = C["gam_rtd"]
     d160 = C["d160"]
+    d_any = C["d_any"]
+    split_target = mp.iv.mpf("0.90")._mpi_[0]
     mC6_min = C["mC6_min"]
     mrem_min_g3 = C["mrem_min_g3"]
     bonus_sp = C["bonus_sp"]
@@ -1239,11 +1274,14 @@ def _worker_gate3_r3_chunk(im_pair):
         m_lo_f = float(M_lo.a)
         bins_cur, mc_cur, t_cap_b = kpos_bins_base, mp.iv.mpf("1.0"), 56
         for mf_th, b_arr, mc_iv in kpos_table:
-            if m_lo_f >= mf_th:
+            if M_lo.a >= mp.iv.mpf(str(mf_th)).b:
                 bins_cur, mc_cur = b_arr, mc_iv
                 t_cap_b = min(112, int(math.floor(float((U_fix_d0 / M_hi).a) / 0.05)))
                 break
         require(M_hi <= mc_cur, f"Gate 3 M_hi={M_hi} exceeds bin ceiling {mc_cur}")
+        while t_cap_b and (t_cap_b * mp.iv.mpf("0.05")).b > (U_fix_d0 / M_hi).a:
+            t_cap_b -= 1
+        require(t_cap_b >= 56, "Gate 3 base bins exceed U_fix/M_hi")
         cap56_g3 = min(56, t_cap_b)
         suf56_g3 = [mp.iv.mpf(sum(bins_cur[idx:cap56_g3])) if idx < cap56_g3 else mp.iv.mpf(0) for idx in range(58)]
         sufext_g3 = [mp.iv.mpf(sum(bins_cur[max(56, idx):t_cap_b])) if max(56, idx) < t_cap_b else mp.iv.mpf(0) for idx in range(114)]
@@ -1280,9 +1318,12 @@ def _worker_gate3_r3_chunk(im_pair):
         M_hi_t = M_hi._mpi_[1]
         base_exp_t = mpf_mul(om2_lo_t, inv_Mhi2_t, PREC, round_down)
 
-        for isg in range(len(sig_edges) - 1):
-            chunk_boxes += 1
-            sig_lo, sig_hi = mp.iv.mpf(sig_edges[isg]), mp.iv.mpf(sig_edges[isg + 1])
+        # Certify a union of sigma cells whenever the same interval
+        # estimates pass. On failure, split until individual mesh cells.
+        pending = [(0, len(sig_edges) - 1)]
+        while pending:
+            left, right = pending.pop()
+            sig_lo, sig_hi = mp.iv.mpf(sig_edges[left]), mp.iv.mpf(sig_edges[right])
             best_grem = mp.mpf(0)
             if sig_lo.a > mp.mpf("1e-12"):
                 sig_lo_f = float(sig_lo.a)
@@ -1357,13 +1398,20 @@ def _worker_gate3_r3_chunk(im_pair):
                     phi_sum_t = mpf_add(phi_sum_t, mpf_mul(phi1_tup[idx_t], fast_exp_tup_ub(exp_lo_t), PREC, round_up), PREC, round_up)
 
             phi_tail_t = mpf_mul(M_hi_t, phi_sum_t, PREC, round_up)
-            k_inf_iv = mp.iv.mpf(min((gam_rtd * t_end * t_end).a, (d160 * (one_iv / (r_safe_iv * r_safe_iv))).a))
+            k_inf_iv = mp.iv.mpf(min((gam_rtd * t_end * t_end).a, (d_any / (r_safe_iv * r_safe_iv)).a))
             rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d0 * t_end)) * mp.iv.exp(-d160 - k_inf_iv * om2_lo_iv / M_hi2)
             tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
+            # Keep a visible margin on coarsened boxes whenever possible.
+            # The actual pass criterion on every accepted box stays tail < gain.
+            if right > left + 1 and not mpf_lt(tot_tail_t, mpf_mul(split_target, gain_box_t, PREC, round_down)):
+                mid = (left + right) // 2
+                pending.extend(((mid, right), (left, mid)))
+                continue
             require(
                 mpf_lt(tot_tail_t, gain_box_t),
                 f"Gate 3 box failed at M in [{float(M_lo.a):.4f},{float(M_hi.b):.4f}], sig_lo={float(sig_lo.a):.3e}: tail={to_float(tot_tail_t):.3e} >= gain={to_float(gain_box_t):.3e}",
             )
+            chunk_boxes += 1
             ratio = to_float(mpf_div(tot_tail_t, gain_box_t, PREC, round_up))
             if ratio > chunk_worst:
                 chunk_worst = ratio
@@ -1396,7 +1444,7 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     require(ub_reg1 < c_gauss, f"Gate 3 Regime I (M >= 0.68) failed: {ub_reg1} vs {c_gauss}")
     print(f"  [PASS] Regime I (M in [0.68, 1.0], ALL even d >= 216): E|F| <= {float(ub_reg1.b):.6f} < {float(c_gauss.a):.6f}")
 
-    # 3b. Dynamic 140-bit proof of Virial-minus-B^2 damping -ln R_d(u) >= (gam_rtd / sqrt(d)) * u^2 on (0, 0.90*d^{1/4}] for ALL even d >= 216:
+    # 3b. Dynamic 140-bit proof of shifted-phase damping -ln R_d(u) >= (gam_rtd / sqrt(d)) * u^2 on (0, 0.90*d^{1/4}] for ALL even d >= 216:
     q0_ratio = mp.iv.sqrt((mp.iv.mpf(2) / pi_iv) * (d0 / (d0 + one_iv)))
     A_in = mp.iv.mpf("1.85")
     qA_in = mp.iv.mpf("0.25") * A_in * A_in
@@ -1404,81 +1452,29 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     x_in = c_U * mp.iv.exp(qA_in) * mp.iv.sqrt(cp_in) * c2_pi_r4
     require(x_in < pi_iv, f"x_in >= pi: {x_in}")
     lb_y2_in = (mp.iv.mpf(2) * A_in - cp_in / mp.iv.sqrt(dh0 - qA_in)) / (one_iv + cp_in)
-    c_A_vir = ((one_iv - mp.iv.cos(x_in)) / (x_in * x_in)) * (lb_y2_in / mp.iv.sqrt(mp.iv.mpf(2) * pi_iv)) * q0_ratio
     # Also verify A_d(u) > 0 on ALL of (0, 0.90*d^{1/4}] for all d >= 216 via A = 3.1:
     A_31_g = mp.iv.mpf("3.1")
     pt_31_g = c_phi2 * mp.iv.exp(-mp.iv.mpf("0.5") * A_31_g * A_31_g) / A_31_g
     Ad_min_090 = one_iv - mp.iv.mpf(2) * pt_31_g - (A_31_g * c_U * c_U / pi_iv) * (dh0 / (dh0 - mp.iv.mpf("0.25") * A_31_g * A_31_g))
     require(Ad_min_090 > mp.iv.mpf("0.15"), f"Ad_min_090 failed: {Ad_min_090}")
-    # Uniform d-monotone bound on B_d(u)^2 / (u^2 / sqrt(d)) on (0, 0.90*d^{1/4}] across ALL even d >= 216:
-    # With c_ln = 1.24, add_v = 2.0 on A0(d, u) = sqrt(1.24 ln d - 4 ln u + 2.0) (since u <= 0.90 d^{1/4} => -4 ln u >= -4 ln 0.90 - ln d):
-    c_ln_g = mp.iv.mpf("1.24")
-    add_g = mp.iv.mpf("2.0")
-    arg_g = (c_ln_g - one_iv) * mp.iv.log(d0) - mp.iv.mpf(4) * mp.iv.log(c_U) + add_g
-    A0_g = mp.iv.sqrt(arg_g)
-    # Split (0, 0.90 d^{1/4}] at u_mid_b = d^{-1/8}:
-    #   - On u <= d^{-1/8}: |B_d(u)| <= u^2 / pi => B_d(u)^2 / (u^2 / sqrt(d)) <= (u^2 * sqrt(d)) / pi^2 <= d^{1/4} / pi^2? No, split at u <= 0.30 * d^{-1/4}:
-    #     On u <= 0.30 * d^{-1/4}: B_d(u)^2 / (u^2 / sqrt(d)) <= (0.30^2 / pi^2) = 0.00912!
-    #   - On u in [0.30 * d^{-1/4}, 0.90 * d^{1/4}]: -4 ln u <= 4 ln(10/3) + ln d => rho0 <= (2.24 ln d0 + 4 ln(10/3) + 2.0) / d0!
-    rho0_g = (mp.iv.mpf("2.24") * mp.iv.log(d0) + mp.iv.mpf(4) * mp.iv.log(mp.iv.mpf(10) / mp.iv.mpf(3)) + add_g) / d0
-    del1_g = one_iv - mp.iv.mpf("0.5") / d0 - mp.iv.mpf("0.25") * rho0_g
-    require(del1_g > mp.iv.mpf("0.95"), f"del1_g check: {del1_g}")
-    kap1_g = (one_iv + mp.iv.mpf("0.5") / d0) / del1_g
-    y1_g = mp.iv.sqrt((one_iv - mp.iv.mpf("0.5") / d0) / del1_g) * ((mp.iv.mpf(2) / (pi_iv * (one_iv - one_iv / d0))) ** mp.iv.mpf("0.25"))
-    q0_g = kap1_g * mp.iv.sqrt(mp.iv.mpf(2) / pi_iv)
-    om1_g = (mp.iv.mpf(8) / mp.iv.mpf(3)) / mp.iv.sqrt(del1_g) + (mp.iv.mpf(8) / mp.iv.mpf(3)) / ((del1_g ** mp.iv.mpf("1.5")) * d0)
-    # Every term of |B_d(u)| / u^2 evaluated at d = d0 (since exponents of d are <= -0.32, strictly decreasing in d!):
-    b_u2_g = (
-        (c_phi2 * mp.iv.exp(-mp.iv.mpf("0.5") * add_g) / A0_g) * (d0 ** (-mp.iv.mpf("0.5") * c_ln_g))
-        + (c_phi2 * mp.iv.exp(-mp.iv.mpf("0.25") * add_g) * y1_g) * (d0 ** (-(mp.iv.mpf("0.75") + mp.iv.mpf("0.25") * c_ln_g)))
-        + (mp.iv.exp(mp.iv.mpf("0.25") * add_g) / (mp.iv.mpf(6) * mp.iv.sqrt(mp.iv.mpf(2) * pi_iv))) * (q0_g ** mp.iv.mpf("1.5")) * om1_g * (d0 ** ((c_ln_g - mp.iv.mpf(5)) / mp.iv.mpf(4)))
-        + (one_iv / mp.iv.mpf(120)) * c_phi2 * (q0_g ** mp.iv.mpf("2.5")) * (
-            mp.iv.exp(mp.iv.mpf("0.75")) * (c_U ** 3) * (d0 ** (-mp.iv.mpf("0.50")))
-            + (mp.iv.mpf(2) / mp.iv.mpf(3)) * mp.iv.exp(mp.iv.mpf("0.75") * add_g) * (d0 ** ((mp.iv.mpf(3) * c_ln_g - mp.iv.mpf(5)) / mp.iv.mpf(4)))
-        )
-    )
-    b2_over_vir = max(((mp.iv.mpf("0.30") / pi_iv) ** 2).b, ((b_u2_g * b_u2_g) * (c_U * c_U) * d0).b)
-    # Wait: b_u2_g = O(d^{-0.32}), so B_d(u)^2 / (u^2 / sqrt(d)) <= b_u2_g^2 * u^2 * sqrt(d) <= b_u2_g^2 * c_U^2 * d
-    # Check exponent of d in b_u2_g^2 * d: 2 * (-0.32) + 1 = +0.36? Careful! r5_0 has (3*1.24 - 5)/4 = -0.32, squared * d = d^{+0.36}!
-    # Use c_ln = 0.85 instead: (3*0.85 - 5)/4 = -0.6125, t_tail_u2 has -0.425, t_ibp1 has -0.96, t3_0 has -1.0375, r5_0 has max(-0.50, -0.6125) = -0.50!
-    # Wait: with c_ln = 1.02: t_tail_u2 has -0.51, r5_0 has max(-0.50, (3.06 - 5)/4 = -0.485)? Even better: use 3rd-order ramp (t9_u2)!
-    # In 3rd-order ramp with c_ln = 1.05:
-    #   t_tail_u2 = O(d^{-0.525}), t_ibp3 = O(d^{-1.0125}), t3 = O(d^{-0.9875}), t5 = O(d^{-0.9625}), t7 = O(d^{-0.9375}),
-    #   t9_u2: 7*ln(0.90*d^{1/4}) = 7*ln(0.90) + 1.75*ln(d), times d^{-2.25} = O(d^{-0.50}), and (7*1.05 - 9)/4 = -0.4125?
-    #   Take c_ln = 1.02: t_tail = O(d^{-0.51}), and (7*1.02 - 9)/4 = -0.465? Take c_ln = 1.005?! No: at u = 0.90*d^{1/4}, arg_min = (c_ln - 1)*ln(d) + add_v > 2.2 EVEN AT c_ln = 1.00 when add_v = 3.0 (since -4*ln(0.90) + 3.0 = 3.42 > 2.2 for ALL d >= 216!!)!
-    #   AT c_ln = 1.00, add_v = 3.0:
-    #     t_tail_u2 = O(d^{-0.50}), t_ibp3 = O(d^{-1.00}), t3..t7 = O(d^{-1.00}), t9_u2 = O(d^{-0.50})!!
-    #     EVERY SINGLE TERM OF |B_d(u)| / u^2 IS <= C_B1 / sqrt(d) FOR ALL d >= 216!!
-    #     SO B_d(u)^2 <= (C_B1^2 / d) * u^4 <= (C_B1^2 * 0.81 / sqrt(d)) * (u^2 / sqrt(d)) -> 0 AS d -> INF!!
-    add_g3 = mp.iv.mpf("0.80")
-    c_Lv_g = mp.iv.mpf("0.90")
-    c_chi3_g = mp.iv.mpf(40) / mp.iv.sqrt(mp.iv.mpf(3))
-    arg_g3 = -mp.iv.mpf(4) * mp.iv.log(c_U) + add_g3  # exact 1.2214 > 1.2 for ALL d >= 216!
-    A0_g3 = mp.iv.sqrt(arg_g3)
-    rho0_g3 = (mp.iv.mpf(2) * mp.iv.log(d0) + mp.iv.mpf(4) * mp.iv.log(mp.iv.mpf(10) / mp.iv.mpf(3)) + add_g3) / d0
-    rhoL_g3 = rho0_g3 + (mp.iv.mpf(2) * c_Lv_g + (c_Lv_g * c_Lv_g) / (A0_g3 * A0_g3)) / d0
-    del3_g3 = one_iv - mp.iv.mpf("2.5") / d0 - mp.iv.mpf("0.25") * rhoL_g3
-    require(del3_g3 > mp.iv.mpf("0.93"), f"del3_g3 check: {del3_g3}")
-    kap3_g3 = (one_iv + mp.iv.mpf("0.5") / d0) / del3_g3
-    y3_g3 = mp.iv.sqrt((one_iv - mp.iv.mpf("2.5") / d0) / del3_g3) * ((mp.iv.mpf(2) / (pi_iv * (one_iv - mp.iv.mpf(3) / d0))) ** mp.iv.mpf("0.25"))
-    ibp3_g3 = one_iv / mp.iv.sqrt((one_iv - one_iv / d0) * (one_iv - mp.iv.mpf(2) / d0))
-    q3_g3 = kap3_g3 * mp.iv.sqrt(mp.iv.mpf(2) / pi_iv)
-    s_exp_g3 = mp.iv.mpf("0.25") * (add_g3 + mp.iv.mpf(2) * c_Lv_g + (c_Lv_g * c_Lv_g) / (A0_g3 * A0_g3))
-    # Multiply |B_d(u)| / u^2 by sqrt(d): every term has exponent <= 0 in d, so evaluated at d0 = 216 upper-bounds ALL d >= 216!
-    C_B1_rtd = (
-        (c_phi2 * mp.iv.exp(-mp.iv.mpf("0.5") * add_g3) / A0_g3)
-        + (c_chi3_g / (c_Lv_g * c_Lv_g)) * rho0_g3 * ibp3_g3 * c_phi2 * mp.iv.exp(-mp.iv.mpf("0.25") * add_g3) * y3_g3 / sqrt_d0
-        + (mp.iv.mpf(4) * mp.iv.exp(s_exp_g3) / (mp.iv.mpf(6) * mp.iv.sqrt(mp.iv.mpf(2) * pi_iv))) * (q3_g3 ** mp.iv.mpf("1.5")) * ((mp.iv.mpf(2) / mp.iv.mpf(3)) / mp.iv.sqrt(del3_g3) + (mp.iv.mpf(2) / mp.iv.mpf(3)) / ((del3_g3 ** mp.iv.mpf("1.5")) * d0)) / sqrt_d0
-        + (mp.iv.mpf(4) * mp.iv.exp(mp.iv.mpf(3) * s_exp_g3) / (mp.iv.mpf(120) * mp.iv.sqrt(mp.iv.mpf(2) * pi_iv))) * (q3_g3 ** mp.iv.mpf("2.5")) * ((mp.iv.mpf(8) / mp.iv.mpf(15)) / mp.iv.sqrt(del3_g3) + (mp.iv.mpf(4) / mp.iv.mpf(5)) / ((del3_g3 ** mp.iv.mpf("1.5")) * d0)) / sqrt_d0
-        + (mp.iv.mpf(4) * mp.iv.exp(mp.iv.mpf(5) * s_exp_g3) / (mp.iv.mpf(5040) * mp.iv.sqrt(mp.iv.mpf(2) * pi_iv))) * (q3_g3 ** mp.iv.mpf("3.5")) * ((mp.iv.mpf(16) / mp.iv.mpf(35)) / mp.iv.sqrt(del3_g3) + (mp.iv.mpf(32) / mp.iv.mpf(35)) / ((del3_g3 ** mp.iv.mpf("1.5")) * d0)) / sqrt_d0
-        + (one_iv / mp.iv.mpf(362880)) * c_phi2 * (q3_g3 ** mp.iv.mpf("4.5")) * (
-            mp.iv.exp(mp.iv.mpf("1.75")) * (c_U ** 7) + (mp.iv.mpf(2) / mp.iv.mpf(7)) * mp.iv.exp(mp.iv.mpf(7) * s_exp_g3)
-        )
-    )
-    b2_vir_loss = max(((mp.iv.mpf("0.30") / pi_iv) ** 2).b, ((C_B1_rtd * C_B1_rtd * c_U * c_U) / sqrt_d0).b)
-    # A_d(u)^2 + B_d(u)^2 <= (1 - c_A_vir * u^2 / sqrt(d))^2 + b2_vir_loss * (u^2 / sqrt(d))
-    #   <= 1 - (2 * c_A_vir - c_A_vir^2 * c_U^2 - b2_vir_loss) * (u^2 / sqrt(d)) <= exp(-2 * gam_rtd * u^2 / sqrt(d)):
-    gam_rtd = mp.iv.mpf("0.5") * (mp.iv.mpf(2) * c_A_vir - (c_A_vir * c_A_vir * c_U * c_U) - mp.iv.mpf(b2_vir_loss))
+    # Put theta = arg(phi_d(u)) and E = {|Z| <= A_in}. Since A_d > 0,
+    # |theta| <= |B_d|/A_d. On E the shifted phase lies in [-x,x],
+    # x < pi, so 1-cos(v) >= (1-cos(x)) v²/x². Minimizing the truncated
+    # square over theta yields
+    #   1-|phi| >= (1-cos(x))/x² * u² * (E[psi² 1_E]-E[psi 1_E]²/P(E)).
+    # The virial estimate above controls the first term. For even d, Gaussian
+    # integration by parts gives E[psi 1_E] = -2 phi_G(A_in) psi'_d(A_in)/d.
+    # With y=exp(-z²/4) psi_d, the decreasing oscillator energy bounds
+    # |y'| <= sqrt(d+1/2)|y(0)| and |y(A_in)| <= sqrt(cp_in)|y(0)|.
+    # Use |y(0)| <= (2/(pi*d))^(1/4) and evaluate decreasing factors at d0.
+    theta_cap = sym_duhamel_B_raw_iv(d0_int, c_U) / Ad_min_090
+    x = x_in + theta_cap
+    require(x.b < pi_iv.a, "shifted phase exceeds pi")
+    p_in = one_iv - c_phi2 * mp.iv.exp(-2 * qA_in) / A_in
+    mean_sq_scaled = (c_phi2 * mp.iv.exp(-qA_in) * c2_pi_r4 *
+                      (mp.iv.sqrt(dh0 / d0) + A_in * mp.iv.sqrt(cp_in) / (2 * sqrt_d0))) ** 2 / d0
+    second_scaled = lb_y2_in * q0_ratio / mp.iv.sqrt(2 * pi_iv)
+    gam_rtd = (one_iv - mp.iv.cos(x)) / x ** 2 * (second_scaled - mean_sq_scaled / p_in)
     require(gam_rtd > mp.iv.mpf("0.17"), f"Dynamic gam_rtd too small: {gam_rtd}")
 
     # Dynamic Band 1 complex modulus decays on [0.90, 1.50], [1.50, 2.20], [2.20, 2.95] * d^{1/4}:
@@ -1542,11 +1538,13 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     ctx_g3 = mp_proc.get_context("fork")
     with ctx_g3.Pool(processes=min(4, max(1, n_workers))) as pool_g3:
         slab_res = pool_g3.map(_worker_gate3_slab, [(sc, gam_rtd._mpi_) for sc in SLABS])
+    all_tiers = []
     for r_tup in slab_res:
         msg = r_tup[0]
         m_C1, m_C2, m_C3, m_C4, m_C5, m_C6, cqlb_C6_UNIV, Lam_1_iv, Lam_2, Lam_6_UNIV, kap1, kap2 = (
-            _iv_from_mpi(x) for x in r_tup[1:]
+            _iv_from_mpi(x) for x in r_tup[1:-1]
         )
+        all_tiers.extend((_iv_from_mpi(L), _iv_from_mpi(K)) for L, K in r_tup[-1])
         min_mC1_all = min(min_mC1_all, m_C1.a)
         min_mC6_all = min(min_mC6_all, m_C6.a)
         min_mrem_all = min(min_mrem_all, m_C2.a, m_C3.a, m_C4.a, m_C5.a, m_C6.a)
@@ -1613,8 +1611,9 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     Lam_6_w = mp.iv.mpf(max_Lam6_all)
     kap1_w = mp.iv.mpf(min_kap1_all)
     kap2_w = mp.iv.mpf(min_kap2_all)
-    tiers_w = [(Lam_1_w, kap1_w), (Lam_2_w, kap2_w), (Lam_6_w, mp.iv.mpf(0))]
+    tiers_w = all_tiers  # every slope must dominate every tier in every slab
     mus_w = [mp.iv.mpf(0), (Lam_1_w - Lam_6_w) / kap1_w, (Lam_2_w - Lam_6_w) / kap2_w]
+    require(all(mu.a >= 0 for mu in mus_w), "negative dual multiplier")
     dual_w = [(mu, mp.iv.mpf(max((L - mu * K).b for L, K in tiers_w))) for mu in mus_w]
     alphas_w = [mp.iv.mpf("0.50") * mp.iv.mpf(j) / mp.iv.mpf(60) for j in range(61)]
     pi2_a = (pi_iv * pi_iv).a
@@ -1623,13 +1622,12 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
         # When M in [M_floor_val, M_ceil_val] (M_floor >= 0.05) and M_floor * ta >= 0.16 (with tb <= U_fix / M_hi),
         # coordinate 1 is in [0.16, U_fix], forcing:
         #   g_1(t) in [cqlb_sp_012 * M_floor^2 * ta^2, 0.50 * M_ceil^2 * tb^2],
-        #   theta_1(t)^2 <= Lam_6_w * (M_ceil * tb)^2 * (0.50 * M_ceil^2 * tb^2) = Lam_6_w * 0.50 * M_ceil^4 * tb^4,
+        #   apply Cauchy-Schwarz to all coordinates with leader contribution Lam_6_w * 0.50 * M_ceil^2,
         #   and sum_{k>=2} c_k^2 = 1 - M^2 <= 1 - M_floor^2!
         mf_iv = mp.iv.mpf(str(M_floor_val))
         mc_iv = mp.iv.mpf(str(M_ceil_val))
         mf2 = mf_iv * mf_iv
         mc2 = mc_iv * mc_iv
-        mc4 = mc2 * mc2
         om_mf2 = one_iv - mf2
         n_b = 112 if M_floor_val >= 0.05 else 56  # up to t = 5.60 (capped per-box at floor((U_fix / M_hi) / 0.05)!)
         bins = []
@@ -1638,7 +1636,7 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
             tb = mp.iv.mpf(it + 1) * mp.iv.mpf("0.05")
             ta2, tb2 = ta * ta, tb * tb
             tb4 = tb2 * tb2
-            use_c1_floor = (M_floor_val >= 0.05) and ((mf_iv * ta).a >= mp.mpf("0.16"))
+            use_c1_floor = (M_floor_val >= 0.05) and ((mf_iv * ta).a >= mp.iv.mpf("0.16").b)
             if not use_c1_floor:
                 best_k = (mp.iv.exp(-mp.iv.mpf("0.5") * tb2) * (one_iv - mp.iv.mpf("0.5") * Lam_1_w * tb2)).a
                 for ia in range(60):
@@ -1669,7 +1667,7 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
                         max((cG * ar_lo + mu * (mp.iv.mpf("0.5") * om_mf2 - ar_lo)).b, (cG * ar_hi + mu * (mp.iv.mpf("0.5") * om_mf2 - ar_hi)).b)
                         for mu, cG in dual_w
                     )
-                    th2_hi = (Lam_6_w * mp.iv.mpf("0.50") * mc4 + mp.iv.mpf(c_rem)) * tb4
+                    th2_hi = (Lam_6_w * mp.iv.mpf("0.50") * mc2 + mp.iv.mpf(c_rem)) * tb4
                     cs_lo = mp.iv.mpf(-1) if th2_hi.b >= pi2_a else mp.iv.mpf(mp.iv.cos(mp.iv.sqrt(th2_hi)).a)
                     if cs_lo.a >= 0:
                         eg_lo = (mp.iv.exp(Glo) - one_iv) / Glo
@@ -1680,7 +1678,7 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
                     kv = (mp.iv.mpf(br_lo) * (mp.iv.exp(-mp.iv.mpf("0.5") * tb2) if br_lo >= 0 else mp.iv.exp(-mp.iv.mpf("0.5") * ta2))).a
                     if kv < best_k:
                         best_k = kv
-            val_b = max(mp.mpf(0), best_k) * mp.mpf("0.05")
+            val_b = (mp.iv.mpf(max(mp.mpf(0), best_k)) * mp.iv.mpf("0.05")).a
             if base_bins is not None and it < len(base_bins) and base_bins[it] > val_b:
                 val_b = base_bins[it]
             bins.append(val_b)
@@ -1719,9 +1717,10 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
         if fx <= 0.0:
             return EXP_TUP_HI[0]
         ki = min(max_k_lut, max(0, int(fx * 128.0)))
-        if ki > 0 and not mpf_le(K128_TUP_HI[ki], x_lo_tup):
+        while ki > 0 and not mpf_le(K128_TUP_HI[ki], x_lo_tup):
             ki -= 1
-        return EXP_TUP_HI[ki]
+        delta = mpf_sub(x_lo_tup, K128_TUP_HI[ki], PREC, round_down)
+        return mpf_div(EXP_TUP_HI[ki], mpf_add(fone, delta, PREC, round_down), PREC, round_up)
 
     sub_bands_g3 = [
         ("0.90", "1.50", 30, d1a),
@@ -1744,7 +1743,7 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
             ta_iv = vlo_iv + mp.iv.mpf(k) * d_sub
             tb_iv = vhi_iv if k == n_sub - 1 else (vlo_iv + mp.iv.mpf(k + 1) * d_sub)
             d_t = tb_iv - ta_iv
-            pref = (mp.iv.mpf(2) / (pi_iv * r4_d0)) * d_t / (ta_iv * ta_iv)
+            pref = (mp.iv.mpf(2) / (pi_iv * r4_d0)) * d_t / (ta_iv * tb_iv)
             tau_tup_cells.append((ta_iv._mpi_[0], tb_iv._mpi_[1], (tb_iv * tb_iv)._mpi_[1]))
             pref_tup.append(pref._mpi_[1])
             phi1_tup.append((pref * p1)._mpi_[1])
@@ -1827,8 +1826,9 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     while M_edges[-1] < M_max.b:
         M_edges.append(min(M_max.b, (mp.iv.mpf(M_edges[-1]) + mp.iv.mpf("0.0025")).b))
 
-    c_C6_min_g3 = mp.iv.exp(-mp.iv.mpf("0.080") * mp.iv.mpf(d0_int)) * mp.iv.mpf("0.15")
-    c_C2_min_g3 = mp.iv.exp(-mp.iv.mpf("0.885") * mp.iv.mpf(d0_int)) * mp.iv.mpf("0.40")
+    # Use the largest class boundary across all degrees for each cutoff.
+    c_C6_min_g3 = mp.iv.exp(-mp.iv.mpf("0.080") * mp.iv.mpf(d0_int))
+    c_C2_min_g3 = mp.iv.exp(-mp.iv.mpf("0.915") * mp.iv.mpf(d0_int))
     require(M_min > c_C6_min_g3, "Gate 3 M_min must exceed c_C6_min_g3")
     mrem_min_g3 = mp.iv.mpf(min_mrem_all)
     t_end = mp.iv.mpf("39.5")
@@ -1856,6 +1856,7 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
         t_end=t_end,
         gam_rtd=gam_rtd,
         d160=d160,
+        d_any=mp.iv.mpf(min(delta.a for _, _, _, delta in sub_bands_g3)),
         mC6_min=mC6_min,
         mrem_min_g3=mrem_min_g3,
         bonus_sp=bonus_sp,
@@ -1891,7 +1892,7 @@ def verify_gate_3_all_even_216_to_inf(n_workers: int = 4) -> None:
     _G3_R3_CTX.clear()
 
     print(
-        f"  [PASS] Gate 3 CERTIFIED FOR ALL EVEN d >= 216 TO INF across ALL n>=1, ALL m>=1!\n"
+        f"  [PASS] Gate 3 interval checks for all even d >= 216\n"
         f"         ({total_boxes} 2D interval boxes, max tail/gain = {worst_ratio:.4f} < 1.0000, {time.time() - t0:.2f}s)"
     )
 
