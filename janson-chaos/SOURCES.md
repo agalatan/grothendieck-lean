@@ -190,6 +190,7 @@ uv run --script "$base/continuation.py"
 
 | Proof | Computation and scope |
 |---|---|
+| [Spherical compression](COMPRESSION.md) | [Exact arithmetic and spherical pairings](../research/conjecture-K/code/finite-rank-codex-15dd/compression.py), with the [marked complex cubic reduction](../research/conjecture-K/sources/finite-reduction-2026-11-16-gpt/REDUCTION.md) as a precursor. See §5 of that note for the older radius estimate. |
 | [Finite-rank reduction](FINITE_RANK.md) | [Exact finite samples](../research/conjecture-K/code/finite-rank-codex-15dd/check.py) for the Hermite matrix product, inversion, shifted elimination, and conditional moments of the distinct-index substitution. Run with `python3 -IB -O`. The dimension bound has a paper proof. |
 | [Mixed stability](MIXED_STABILITY.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the six error coefficients and the local, global and conditional slopes. The constrained maximum argument is analytic. |
 | [Large coordinate](BALANCED.md#large-coordinate-marginals) and [Waring perturbations](WARING.md#explicit-balls-for-mixed-wick-perturbations) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the half-normal cells, endpoints, monotonicity constants and dominant-axis weight. The diffuse perturbation test uses the existing contraction estimates. |

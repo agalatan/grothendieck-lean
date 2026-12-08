@@ -37,7 +37,9 @@ nonlinear candidate must fail it at a positive scale.
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
-Eliminating the positive shifts gives $M_d-M_d(n)=O_d(n^{-1/(2d-2)})$.
+[Spherical compression](COMPRESSION.md) already gives a loss of
+at most $d(2d-1)/(4n)$, but its harmonic tests need not be stationary.
+Can the higher sign energies in (2) compensate more of that loss?
 The inverse in (5) still costs a factor growing with the inverse
 ordinary-degree penalty at each grade. Can the derivative structure
 of the null vectors cut down the number of such factors?

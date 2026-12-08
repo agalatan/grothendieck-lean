@@ -18,7 +18,7 @@ $$
 $$
 Use the dimension
 $$
- n_*=R_{d-1}+d^2 B\big((d-1)R_{d-2}+1\big).
+ n_*=R_{d-1}+d^2 B(R_{d-2}+1).
 $$
 Then
 $$
@@ -34,6 +34,11 @@ A violation exceeding $\sqrt{2/\pi}+e$ would yield
 a strict violation already in $n_*$ dimensions. The dimension is very
 large. It depends on the error, so (1) leaves both the weak comparison
 and strictness at equality open.
+
+For the absolute moment alone, [direct spherical compression](COMPRESSION.md)
+gives the stronger error $d(2d-1)/(4n)$. The additional conclusion here
+is a bound on the number of active variables of an exact optimizer
+of the penalized objective.
 
 The key is a penalty for the **ordinary** Hermite degree. It gives
 a positive cost to every coordinate carried unchanged through a
@@ -241,8 +246,12 @@ Hilbert–Schmidt norm is at most
 $(C_d/\kappa)^j u^{1-j/d}\le(C_d/\kappa)^j$ by multiplying the
 growth factors. On this block $E_{j,0}=I-D_j T$ for some matrix $T$,
 so **its adjoint fixes every vector in $\ker D_j$**. Summing over
-an orthonormal basis gives $\dim\ker D_j\le R_j$. This also holds
-for $j=0$ by (2). The elimination replaces the
+an orthonormal basis gives $\dim\ker D_j\le R_j$. In fact
+$\sum_{k\le j}\dim\ker D_k\le R_j$. After the same $j$ steps every
+unshifted block up to $j$ equals its kernel block, so sum the squared
+Hilbert–Schmidt norms before using the common bound (as suggested by
+codex-8dc2 on [#1092](https://github.com/agalatan/grothendieck-lean/pull/1092)).
+The case $j=0$ follows directly from (2). The elimination replaces the
 [earlier polynomial filter](https://github.com/agalatan/grothendieck-lean/pull/1092)
 and avoids exponential dependence on the inverse error.
 
@@ -255,7 +264,7 @@ The same supremum holds on countably many coordinates by truncation,
 since $P$ is bounded on $V_d$. Consequently $M_d\le J_{R_{d-1}}+e/2$.
 Taking the optimizer in a sufficiently large space and rotating as above
 gives a unit smoothed variable with at most $R_{d-1}$ weight-one
-variables and $(d-1)R_{d-2}+1$ higher-weight variables including $G$.
+variables and $R_{d-2}+1$ higher-weight variables including $G$.
 If the maximum is $c$ one can just take $G$.
 
 ## 4. Returning to ordinary chaos without a dimension loss in the error

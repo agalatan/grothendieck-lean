@@ -46,10 +46,12 @@ is $1/96$. [The proof](MIXED_STABILITY.md) transfers a dimension-free
 fourth-cumulant gap to the subspace family above for every fixed order.
 
 **Approximating the supremum (P, author only).** For every real order
-$d\ge2$ and $0<e\le1$, the [finite-rank argument](FINITE_RANK.md)
-gives $M_d\le M_d(n_*)+e$ in explicit dimension
-$n_*(d,e)=O_d(e^{-2(d-1)})$. Thus $M_d-M_d(n)=O_d(n^{-1/(2d-2)})$.
-The bound gives no fixed dimension for equality.
+$d\ge2$, [spherical compression](COMPRESSION.md) bounds the loss
+from restricting to homogeneous harmonic chaos in $m\ge2$ variables by
+$d(2d-1)/(4m)$. It gives a squarefree variant and a complex bidegree
+bound. A separate [finite-rank argument](FINITE_RANK.md) bounds the
+active dimension of a penalized optimizer by a polynomial in the
+inverse error at each fixed order. Equality remains open.
 
 **Testing a possible violation (author only).** A violation of the weak comparison
 would give a [joint maximum over scale and chaos](SCALE_TANGENT.md)
