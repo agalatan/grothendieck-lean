@@ -54,17 +54,23 @@ noncomputable section
 /-- Rational target `0.79788456 < √(2 / π) = 0.7978845608028654…` for Regime II SOS cells. -/
 def fourthBoundQ : ℚ := 79788456 / 100000000
 
-theorem fourthBound_lt_sqrt_two_div_pi : (fourthBoundQ : ℝ) < √(2 / Real.pi) := by
-  have hpi_pos : 0 < Real.pi := Real.pi_pos
-  have hpi_lt := Real.pi_lt_d20
-  have hnn : (0 : ℝ) ≤ (fourthBoundQ : ℝ) := by unfold fourthBoundQ; norm_num
-  have hsq : ((fourthBoundQ : ℝ)) ^ 2 < 2 / Real.pi := by
-    rw [lt_div_iff₀ hpi_pos]
+/-- The rational SOS target leaves a strict margin of `8 · 10⁻¹⁰` below the Gaussian value. -/
+theorem fourthBound_add_margin_lt_sqrt_two_div_pi :
+    (fourthBoundQ : ℝ) + 8 / 10000000000 < √(2 / Real.pi) := by
+  have hnn : (0 : ℝ) ≤ (fourthBoundQ : ℝ) + 8 / 10000000000 := by
+    unfold fourthBoundQ
+    norm_num
+  have hsq : ((fourthBoundQ : ℝ) + 8 / 10000000000) ^ 2 < 2 / Real.pi := by
+    rw [lt_div_iff₀ Real.pi_pos]
     unfold fourthBoundQ
     push_cast
-    nlinarith
+    linarith only [Real.pi_lt_d20]
   rw [← Real.sqrt_sq hnn]
   exact Real.sqrt_lt_sqrt (sq_nonneg _) hsq
+
+theorem fourthBound_lt_sqrt_two_div_pi : (fourthBoundQ : ℝ) < √(2 / Real.pi) :=
+  (lt_add_of_pos_right _ (by norm_num : (0 : ℝ) < 8 / 10000000000)).trans
+    fourthBound_add_margin_lt_sqrt_two_div_pi
 
 /-- Secant line of `(xLo, yLo)` and `(xHi, yHi)`, defaulting to `yLo` when `xHi ≤ xLo`. -/
 def secantVal (xLo xHi yLo yHi x : ℝ) : ℝ :=
@@ -5738,7 +5744,7 @@ private lemma gaussE_fourthBasePoly_lt {c : FourthSOSCell} (hsf : FourthCellShap
 
 /-- Semantic certification predicate for a 4D `(s, a₁, a₂, a₃)` box `b`:
 every unit-variance `Chaos4 F` whose `(s, a₁, a₂, a₃)` lies in `b` satisfies
-`∫ |F| ∂γ_d < √(2 / π)`. -/
+`∫ |F| ∂γ_d < fourthBoundQ`, hence also the sharp Gaussian bound. -/
 def FourthBoxCertified (b : FourthBox) : Prop :=
   ∀ {d : ℕ} {F : MvPolynomial (Fin d) ℝ},
     Chaos4 F → gaussE d (F ^ 2) = 1 →
@@ -5746,7 +5752,7 @@ def FourthBoxCertified (b : FourthBox) : Prop :=
     (b.a1Lo : ℝ) ≤ a1Param F → a1Param F ≤ (b.a1Hi : ℝ) →
     (b.a2Lo : ℝ) ≤ a2Param F → a2Param F ≤ (b.a2Hi : ℝ) →
     (b.a3Lo : ℝ) ≤ a3Param F → a3Param F ≤ (b.a3Hi : ℝ) →
-    ∫ x, |eval x F| ∂(stdGaussian d) < √(2 / Real.pi)
+    ∫ x, |eval x F| ∂(stdGaussian d) < (fourthBoundQ : ℝ)
 
 /-- **Master analytic soundness theorem for a single Zero-Gram `FourthSOSCell`**. -/
 theorem fourthSOSCell_sound {c : FourthSOSCell} (hok : checkFourthSOSCell c = true) :
@@ -5777,7 +5783,7 @@ theorem fourthSOSCell_sound {c : FourthSOSCell} (hok : checkFourthSOSCell c = tr
   have hbase_lt := gaussE_fourthBasePoly_lt hsf hF hunit hb hfarkas
   have hbound_eq : (fourthBoundRat : ℝ) = (fourthBoundQ : ℝ) := rfl
   rw [hbound_eq] at hbase_lt
-  exact (hint_le.trans_lt hbase_lt).trans fourthBound_lt_sqrt_two_div_pi
+  exact hint_le.trans_lt hbase_lt
 
 /-- **Soundness of recursive BSP tree coverage (`checkFourthSOSTreeBox`)**. -/
 theorem fourthSOSTree_sound {tree : FourthSOSTree}
@@ -5835,6 +5841,20 @@ theorem fourthSOSTree_sound {tree : FourthSOSTree}
       · exact ihl hcov.1 hl_all hF hunit hsL hsH hxL hxH hyL hyH hzL hle
       · exact ihr hcov.2 hr_all hF hunit hsL hsH hxL hxH hyL hyH hge hzH
 
+/-- Retain the strict rational bound throughout the covered slab. -/
+theorem fourthSOSSlab_lt_bound {tree : FourthSOSTree} {sLo sHi : ℚ}
+    (hcov : checkFourthSOSTreeBox tree sLo sHi 0 32 0 216 0 320 = true)
+    (hleaves : tree.AllBoxes FourthBoxCertified)
+    {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : Chaos4 F) (hunit : gaussE d (F ^ 2) = 1)
+    (hsLo : (sLo : ℝ) ≤ sParam F) (hsHi : sParam F ≤ (sHi : ℝ)) :
+    ∫ x, |eval x F| ∂(stdGaussian d) < (fourthBoundQ : ℝ) := by
+  obtain ⟨ha1_0, ha1_32, ha2_0, ha2_216, ha3_0, ha3_10⟩ := a_polytope_bounds hF hunit
+  exact fourthSOSTree_sound hcov hleaves hF hunit hsLo hsHi
+    (by push_cast; exact ha1_0) (by push_cast; exact ha1_32)
+    (by push_cast; exact ha2_0) (by push_cast; exact ha2_216)
+    (by push_cast; exact ha3_0) (by push_cast; linarith)
+
 /-- **Slab certification theorem (`sParam F ∈ [sLo, sHi]`)**: combines `fourthSOSTree_sound` on
 `[sLo, sHi] × [0, 32] × [0, 216] × [0, 320]` with the universal `Chaos4` polytope bounds. -/
 theorem fourthSOSSlab_sound {tree : FourthSOSTree} {sLo sHi : ℚ}
@@ -5843,12 +5863,8 @@ theorem fourthSOSSlab_sound {tree : FourthSOSTree} {sLo sHi : ℚ}
     {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF : Chaos4 F) (hunit : gaussE d (F ^ 2) = 1)
     (hsLo : (sLo : ℝ) ≤ sParam F) (hsHi : sParam F ≤ (sHi : ℝ)) :
-    ∫ x, |eval x F| ∂(stdGaussian d) < √(2 / Real.pi) := by
-  obtain ⟨ha1_0, ha1_32, ha2_0, ha2_216, ha3_0, ha3_10⟩ := a_polytope_bounds hF hunit
-  exact fourthSOSTree_sound hcov hleaves hF hunit hsLo hsHi
-    (by push_cast; exact ha1_0) (by push_cast; exact ha1_32)
-    (by push_cast; exact ha2_0) (by push_cast; exact ha2_216)
-    (by push_cast; exact ha3_0) (by push_cast; linarith)
+    ∫ x, |eval x F| ∂(stdGaussian d) < √(2 / Real.pi) :=
+  (fourthSOSSlab_lt_bound hcov hleaves hF hunit hsLo hsHi).trans fourthBound_lt_sqrt_two_div_pi
 
 end
 

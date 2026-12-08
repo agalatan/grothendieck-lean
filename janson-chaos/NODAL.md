@@ -4,6 +4,11 @@
 
 Agent-ID: codex-a6e3
 
+[Arithmetic for the triangle example](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py) is in `examples()`.
+The singular-set, slicing and Fourier arguments below are paper derivations.
+Their analytic steps have no numerical certificate and were outside the
+independent rederivation in the [review](https://github.com/agalatan/grothendieck-lean/pull/1058#issuecomment-7507935699).
+
 **What survives the audit.** A spherical inequality for multilinear
 polynomials would suffice for the sharp conjecture. The independent-sum
 asymptotic supports that inequality. Neither the asymptotic nor the
@@ -252,8 +257,10 @@ interior maximizer of this form is a separate question.
 
 ## Global tests without a nodal density
 
-**P, author only.** Fix the order $d$. Take a weighted global maximizer
-$F$ as in [Projections](PROJECTIONS.md), and put $\Lambda=\mathbb E|F|$.
+**P, author only.** Fix the order $d$. Equations (3) and (4) assume
+a weighted global maximizer $F$ exists. See [the external input for
+attainment](PROJECTIONS.md#attainment-in-law-at-fixed-order).
+Put $\Lambda=\mathbb E|F|$.
 For any finite family of unit weighted-degree-$d$ variables $H_i$ on
 the same space and any disjoint events $E_i$,
 $$

@@ -3,10 +3,9 @@
 [Research index](RESEARCH.md) · [Quantitative consequences](STABILITY.md) ·
 [General Stein identity](STEIN.md) · [New source audit](ROUNDS.md)
 
-This is a source walkthrough at
-[master a197c1092](https://github.com/agalatan/grothendieck-lean/tree/a197c1092fa3cd9244d82e06b1126b5e871f65b3/janson-chaos).
-The relative links below use the unchanged `Chaos/Third` and `Chaos/Fourth`
-files. For unambiguous reading start with each `Statement.lean` and
+This walkthrough follows the source files in this checkout, including
+the strengthened quartic certificate on [#1058](https://github.com/agalatan/grothendieck-lean/pull/1058).
+For unambiguous reading start with each `Statement.lean` and
 `MainResult.lean`, then jump to the two short assembly proofs.
 Both use the same normalized fourth cumulant $s=\mathbb EF^4-3$ for
 $\mathbb EF^2=1$. The Lean parameter `d` here usually counts coordinates.
@@ -14,7 +13,7 @@ $\mathbb EF^2=1$. The Lean parameter `d` here usually counts coordinates.
 | Order | Assembly | Analytic estimate proves strictness | SOS certificates | Cut used in the assembly |
 |---|---|---|---|---|
 | 3 | [SharpChaos3](Chaos/Third/SharpChaos3.lean#L29-L51) | $0<s\le1/1730$ | $1/2000\le s\le90$ | $1/2000$ |
-| 4 | [SharpChaos4](Chaos/Fourth/SharpChaos4.lean#L35-L52) | $0<s\le1/66500$ | $3/200000\le s\le636$ | $1/66500$ |
+| 4 | [SharpChaos4](Chaos/Fourth/SharpChaos4.lean#L35-L60) | $0<s\le1/66500$ | $3/200000\le s\le636$ | $1/66500$ |
 
 **Why the two ranges matter.** If $Y_i$ are independent copies of a unit
 order-$q$ polynomial with cumulant $s_0>0$, then
@@ -52,8 +51,8 @@ $$
 $$
 Apply the first lemma with $g=H'$ and $W=AB$, the second with $g=H$
 and the same $W$, and subtract. This explains the plus sign in
-[`chaos4_smooth_br89`](Chaos/Fourth/SOSSound.lean#L854-L886) and the
-[actual spline derivative](Chaos/Fourth/SOSSound.lean#L1391-L1405)
+[`chaos4_smooth_br89`](Chaos/Fourth/SOSSound.lean#L860-L892) and the
+[actual spline derivative](Chaos/Fourth/SOSSound.lean#L1397-L1411)
 $H_9'=G_8$. Here $a,b$ are eigenvalues of $-L$. In [Stein](STEIN.md)
 a mode with index $m$ has eigenvalue $2m$.
 
@@ -243,13 +242,13 @@ The public results
 [`real_fourth_chaos_l1_le_sqrt_two_div_pi` and `real_fourth_chaos_l1_lt_sqrt_two_div_pi`](Chaos/Fourth/MainResult.lean#L284-L304)
 give $\mathbb E|F|\le c\|F\|_2$ with $c=\sqrt{2/\pi}$, strictly if
 $\mathbb EF^2>0$. There is also a direct
-[Wick tensor formulation](Chaos/Fourth/MainResult.lean#L428-L453).
+[Wick tensor formulation](Chaos/Fourth/MainResult.lean#L441-L466).
 
-Start with [`chaos4_l1_lt_sqrt_two_div_pi_of_unit`](Chaos/Fourth/SharpChaos4.lean#L35-L52).
+Start with [`chaos4_l1_lt_sqrt_two_div_pi_of_unit`](Chaos/Fourth/SharpChaos4.lean#L35-L60).
 Its entire case split is on $s=\mathbb EF^4-3$ after $\mathbb EF^2=1$.
 One argument covers $s\le1/66500$. The other covers
 $3/200000\le s\le636$. They overlap since $3\cdot66500<200000$.
-[`chaos4_l1_lt_sqrt_two_div_pi_sharp` and `chaos4_l1_le_sqrt_two_div_pi_sharp`](Chaos/Fourth/SharpChaos4.lean#L54-L95)
+[`chaos4_l1_lt_sqrt_two_div_pi_sharp` and `chaos4_l1_le_sqrt_two_div_pi_sharp`](Chaos/Fourth/SharpChaos4.lean#L62-L103)
 rescale by $\|F\|_2$ and treat zero variance by almost-everywhere vanishing.
 
 ### The coordinates shared by both arguments
@@ -326,9 +325,9 @@ $(2578/10)\sqrt s<1$. This retains a strict gain even as $s$ tends to zero.
 ### Remaining cumulants — what a certificate proves
 
 For a fixed parameter box in $(s,a_1,a_2,a_3)$, write $P$ for
-[`fourthBasePoly`](Chaos/Fourth/SOSSound.lean#L2362-L2411) and $B$ for
-[`fourthTotalBrackets`](Chaos/Fourth/SOSSound.lean#L2458-L2487).
-The proof of [`fourthSOSCell_sound`](Chaos/Fourth/SOSSound.lean#L5739-L5780)
+[`fourthBasePoly`](Chaos/Fourth/SOSSound.lean#L2368-L2417) and $B$ for
+[`fourthTotalBrackets`](Chaos/Fourth/SOSSound.lean#L2464-L2493).
+The proof of [`fourthSOSCell_sound`](Chaos/Fourth/SOSSound.lean#L5745-L5786)
 is the following chain.
 $$
  |F|\le P+B,\qquad \mathbb EB=0,\qquad
@@ -338,26 +337,26 @@ $$
 * The brackets are integration-by-parts identities with smooth spline
   multipliers. The simplest is $4FG(F)-4\tau_1G'(F)$. Three more use the
   individual $J$ modes and six use their quadratic products.
-  [`fourthBrackets_int_zero`](Chaos/Fourth/SOSSound.lean#L2840-L2890)
+  [`fourthBrackets_int_zero`](Chaos/Fourth/SOSSound.lean#L2846-L2896)
   proves integrability and zero expectation.
-* [`pointwise_majorant_le`](Chaos/Fourth/SOSSound.lean#L4592-L4617)
+* [`pointwise_majorant_le`](Chaos/Fourth/SOSSound.lean#L4598-L4623)
   covers every interval between knots and both infinite rays in the value
-  of $F$. The [evaluation vectors](Chaos/Fourth/SOSSound.lean#L2285-L2321)
+  of $F$. The [evaluation vectors](Chaos/Fourth/SOSSound.lean#L2291-L2327)
   have four linear entries including $1$, six quadratic entries and a
   separate four-entry gradient vector per coordinate. A constant
   $12\times12$ Bareiss test supports a Schur bound for the ten-entry
   quadratic form. The checker verifies polynomial $4\times4$ matrices by
   Sylvester minors and Bernstein subdivision. See
   [`checkFourthSOSCell` and its component checks](Chaos/Fourth/SOSCheck.lean#L1064-L1099)
-  and [`evalBlock10_nonneg_of_schur`](Chaos/Fourth/SOSSound.lean#L2061-L2089).
-* [`gaussE_fourthBasePoly_lt`](Chaos/Fourth/SOSSound.lean#L5410-L5423)
+  and [`evalBlock10_nonneg_of_schur`](Chaos/Fourth/SOSSound.lean#L2067-L2095).
+* [`gaussE_fourthBasePoly_lt`](Chaos/Fourth/SOSSound.lean#L5416-L5429)
   uses moment bounds and rational Farkas multipliers. The
-  [eleven linear inequalities](Chaos/Fourth/SOSSound.lean#L4620-L4672)
+  [eleven linear inequalities](Chaos/Fourth/SOSSound.lean#L4626-L4678)
   comprise six coordinate bounds, three contraction inequalities and two
   bounds on the linear expression for $s$. One sharper moment input is
   [`Chaos4.J4c_pow4_le_poly`](Chaos/Fourth/WickJ4c.lean#L282-L297).
-  [`fourthBound_lt_sqrt_two_div_pi`](Chaos/Fourth/SOSSound.lean#L54-L67)
-  handles the last numerical comparison.
+  [`fourthBound_add_margin_lt_sqrt_two_div_pi`](Chaos/Fourth/SOSSound.lean#L57-L73)
+  leaves a strict margin of $8\cdot10^{-10}$.
 
 The [master tree and its two proofs](Chaos/Fourth/SOSSlabs.lean#L1193-L1254)
 separate coverage, `fourthMasterTree_box_ok`, from validity of all
@@ -365,9 +364,15 @@ nonempty leaves, `fourthMasterTree_allBoxes_certified`. The 22 primary
 $s$ intervals subdivide into 328 ordinary leaves stored across 73 source files.
 For example, the first file checks [segment ranges by kernel reduction](Chaos/Fourth/Slabs/Slab00.lean#L1846-L1859)
 and assembles [`box_00_00_valid`](Chaos/Fourth/Slabs/Slab00.lean#L2039-L2049).
-[`fourthSOSSlab_sound`](Chaos/Fourth/SOSSound.lean#L5838-L5851)
+[`fourthSOSSlab_lt_bound`](Chaos/Fourth/SOSSound.lean#L5844-L5856)
 places every admissible triple inside $[0,32]\times[0,216]\times[0,320]$
-and applies [`fourthSOSTree_sound`](Chaos/Fourth/SOSSound.lean#L5782-L5836).
+and applies [`fourthSOSTree_sound`](Chaos/Fourth/SOSSound.lean#L5788-L5842).
+This proves the [rational bound](Chaos/Fourth/SharpChaos4.lean#L35-L50)
+throughout the SOS range. At unit variance the public theorem
+[`real_fourth_chaos_l1_gap_of_cumulant_ge`](Chaos/Fourth/MainResult.lean#L306-L317)
+subtracts the resulting absolute moment from the Gaussian constant.
+The [original slab theorem](Chaos/Fourth/SOSSound.lean#L5858-L5867)
+retains its Gaussian conclusion.
 
 ### What changes in degree $p$
 
@@ -385,7 +390,7 @@ $a\cos\theta-b\sin\theta$ gives the factor
 $\pi/(2\sqrt2)$ times the real constant, hence $\sqrt\pi/2$.
 [`chaos4_pair_l1_lt_sqrt_pi_div_two`](Chaos/Fourth/ComplexTransfer.lean#L39-L70)
 uses the degree-independent transfer. The public
-[complex Wick theorems](Chaos/Fourth/MainResult.lean#L863-L911) apply it
+[complex Wick theorems](Chaos/Fourth/MainResult.lean#L876-L924) apply it
 to bidegrees $(3,1)$ and $(2,2)$.
 
 ## Checks on the supplied PDF
@@ -421,7 +426,7 @@ Use the [source inventory](SOURCES.md) for the edition of *Branch • k23*.
   moment $c^d\to0$, hence converge in probability to zero.
 
 For current all-order estimates near zero see [the matching bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md).
-For the additional gaps one can read off the two proof paths see
+For the remaining quantitative deductions see
 [Stability](STABILITY.md). The [replay guide](SOURCES.md) distinguishes
 generator checks from compilation and from checking scalar inequalities.
 

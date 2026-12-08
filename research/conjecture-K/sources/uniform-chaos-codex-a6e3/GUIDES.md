@@ -28,6 +28,12 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.61 | [Terminal integrals](../../../../janson-chaos/ABSORPTION.md) disprove positivity after truncating time in the full gradient identity. | P+C |
 | 3.62 | [Mixed variations](../../../../janson-chaos/TILT.md) give cubic constraints at a global weighted maximizer. | P |
 
+Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
+generated sources from `janson-chaos/`. The two earlier Arb checkers
+[radial.py](../../code/uniform-chaos-codex-a6e3/radial.py) and
+[modes.py](../../code/uniform-chaos-codex-a6e3/modes.py) also require
+`uv` for the pinned `python-flint` dependency.
+
 From the repository root run
 
 ```sh
@@ -36,6 +42,8 @@ python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py
 uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py
 uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py
 base=research/conjecture-K/code/uniform-chaos-codex-a6e3
+uv run --script "$base/radial.py"
+uv run --script "$base/modes.py"
 python3 -IB -O "$base/uniform.py"
 python3 -IB -O "$base/mixture.py"
 python3 -IB -O "$base/damped.py"

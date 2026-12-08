@@ -5,7 +5,9 @@
 
 **P+C, author only**, codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
 The first results come from intermediate estimates in the cubic and
-quartic proofs. The higher-order estimate uses the summed Stein bound. The statements below are not exported Lean theorems.
+quartic proofs. The higher-order estimate uses the summed
+Stein bound. The quartic gap on the certificate range is exported in Lean.
+The full piecewise bounds and weighted extensions here are paper arguments.
 
 ## A uniform gap at orders three and four
 
@@ -51,22 +53,15 @@ $$
 $$
 Here $(2578/10)^2(3/200000)<(99849/100000)^2$.
 
-For $s\ge3/200000$ keep the intermediate rational target
-$79788456/10^8$ in [`fourthSOSCell_sound`](Chaos/Fourth/SOSSound.lean#L5752-L5780).
-The proposition `FourthBoxCertified` exports only the strict comparison
-with $c$, so this step uses the actual certificate witnesses.
-At each [ordinary leaf](Chaos/Fourth/SOSSlabs.lean#L89-L100), use its
-`box_*_valid` witness to select the cell. The pointwise majorant and
-zero-mean brackets bound the integral by the base expectation, and
-`gaussE_fourthBasePoly_lt` puts that expectation strictly below the
-rational target. Repeat the [coverage induction](Chaos/Fourth/SOSSound.lean#L5782-L5851)
-with this target. Ordinary leaves contain the query box, empty leaves
-are excluded by the same infeasibility witness, and at a split the
-queried coordinate lies on at least one of the two closed sides.
-The [master coverage proof](Chaos/Fourth/SOSSlabs.lean#L1193-L1254)
-and the coordinate bounds therefore give this rational upper bound on
-the full interval. Finally $c>7978845608/10^{10}$ gives both constants
-in (1). See the [replay](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) for the rational comparisons.
+For $s\ge3/200000$ the public theorem
+[`real_fourth_chaos_l1_gap_of_cumulant_ge`](Chaos/Fourth/MainResult.lean#L306-L317)
+gives $D>8\cdot10^{-10}$ at unit variance.
+[`FourthBoxCertified` and `fourthSOSCell_sound`](Chaos/Fourth/SOSSound.lean#L5745-L5786)
+keep the rational target $79788456/10^8$ at each leaf.
+The [tree and slab proofs](Chaos/Fourth/SOSSound.lean#L5788-L5856)
+propagate that same target to the [whole certificate range](Chaos/Fourth/SharpChaos4.lean#L35-L50).
+The [strict margin](Chaos/Fourth/SOSSound.lean#L57-L73) then gives the stated gap.
+See [the arithmetic replay](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) for the numerical comparisons.
 
 ## Positive weights, including equality cases
 
@@ -134,7 +129,8 @@ the boundary without requiring one-sided approximation of the cumulants.
 
 ### Consequence for the total Stein sum
 
-The [weighted maximizer](PROJECTIONS.md) has $\Lambda=\mathbb E|F|\ge c$
+Assume a [weighted maximizer exists](PROJECTIONS.md#attainment-in-law-at-fixed-order).
+Any such maximizer has $\Lambda=\mathbb E|F|\ge c$
 since a single Gaussian of weight $q$ is available. If it is nonlinear,
 then $s>0$ by the equality argument above, so $s>\rho_q$. Write
 $B(t)=\mathbb E|F+\sqrt t Z|/\sqrt{1+t}$ as in

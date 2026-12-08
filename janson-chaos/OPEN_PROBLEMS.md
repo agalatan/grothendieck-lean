@@ -128,9 +128,10 @@ polynomials should state where it uses scalar structure before attempting
 a complex transfer.
 
 Another target is the [cubic and quartic stability gap](STABILITY.md).
-Preserve the rational target through the quartic tree and keep a fixed
-fraction of the drift on the shorter analytic interval. No new SOS
-search is needed. A separate general-order target is the Mehler
+The [quartic tree](Chaos/Fourth/SOSSound.lean) preserves its rational
+target. The remaining analytic step is to retain a fixed fraction of
+the drift on the interval $0<s\le3/200000$ and join the two bounds.
+No new SOS search is needed. A separate general-order target is the Mehler
 calculation for [hyperplanes](DIRECTIONS.md).
 
 ## Shortcuts already tested

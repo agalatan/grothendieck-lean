@@ -82,14 +82,14 @@ $$
 $$
 In particular, no cut of $g$ needs to be small.
 
-Write $A=f_{(r,r)}$ and $D=g_{(r,r)}$. These are real symmetric matrices.
+Write $A=f_{(r,r)}$ and $V_g=g_{(r,r)}$. These are real symmetric matrices.
 Use $\|\cdot\|$ for the Hilbert–Schmidt norm and $\operatorname{Sym}$
 for orthogonal projection onto fully symmetric tensors. A contraction of
 two tensors over all their shared indices has norm at most the product
 of their norms, by the matrix inequality
 $\|MN^\top\|\le\|M\|_{\rm op}\|N\|\le\|M\|\|N\|$ after regrouping indices.
-In particular, contracting $f$ with any tensor $C$ over $k$ slots costs
-at most $\omega\|C\|$ when $0<k<r$ or $r<k<d$, using transposition in the
+In particular, contracting $f$ with any tensor $U$ over $k$ slots costs
+at most $\omega\|U\|$ when $0<k<r$ or $r<k<d$, using transposition in the
 second case.
 
 For a tensor symmetric within each of two blocks of length $r$, full
@@ -98,37 +98,37 @@ block. In the squared norm one can leave the first copy fixed and
 average only the second, since $\operatorname{Sym}$ is an orthogonal
 projection.
 
-**A bound with an arbitrary second factor.** Let $C$ be any matrix
+**A bound with an arbitrary second factor.** Let $U$ be any matrix
 viewed as an order-$d$ tensor symmetric within each block of length $r$.
 We use
 $$
- \|\operatorname{Sym}(AC)\|^2
- \le\frac2B\|AC\|^2+
-       \left(1-\frac2B\right)\omega^2\|C\|^2.                 \tag{M}
+ \|\operatorname{Sym}(AU)\|^2
+ \le\frac2B\|AU\|^2+
+       \left(1-\frac2B\right)\omega^2\|U\|^2.                 \tag{M}
 $$
 Indeed the two choices that keep the blocks intact contribute at most
-$\|AC\|^2$ each by Cauchy–Schwarz. For a mixed choice write the inner
+$\|AU\|^2$ each by Cauchy–Schwarz. For a mixed choice write the inner
 product, up to permutations within blocks, as
 $$
  \sum_{a,b,c,e,p,q}
- f_{abp}\,C_{pce}\, f_{acq}\,C_{qbe},
+ f_{abp}\,U_{pce}\, f_{acq}\,U_{qbe},
  \qquad |a|=|e|=j,\quad |b|=|c|=r-j,\quad |p|=|q|=r ,
 $$
 where the lengths refer to tuples of indices and $0<j<r$. Sum first
-over $b$ in $f_{abp}C_{qbe}$ and over $c$ in $f_{acq}C_{pce}$.
-Each resulting tensor has norm at most $\omega\|C\|$. Their inner
+over $b$ in $f_{abp}U_{qbe}$ and over $c$ in $f_{acq}U_{pce}$.
+Each resulting tensor has norm at most $\omega\|U\|$. Their inner
 product over $a,e,p,q$ is therefore bounded above by
-$\omega^2\|C\|^2$. This proves (M), including $r=1$ when there are no
+$\omega^2\|U\|^2$. This proves (M), including $r=1$ when there are no
 mixed choices.
 
 **The balanced cut.** Set $\sigma=\|A\|_{\rm op}>0$ and choose a unit
 eigenvector $u$ with $Au=\lambda u$ and $|\lambda|=\sigma$. The range
 of $A$ consists of symmetric $r$-tensors, so $u$ is symmetric. Taking
-$C=u\otimes u$ gives $AC=\lambda C$. Since $f$ is fully symmetric
+$U=u\otimes u$ gives $AU=\lambda U$. Since $f$ is fully symmetric
 and has norm one, (M) yields
 $$
- \sigma^4=\lambda^2|\langle f,C\rangle|^2
- \le\|\operatorname{Sym}(AC)\|^2
+ \sigma^4=\lambda^2|\langle f,U\rangle|^2
+ \le\|\operatorname{Sym}(AU)\|^2
  \le\frac{2\sigma^2}{B}+\left(1-\frac2B\right)\omega^2 .
 $$
 Thus
@@ -138,20 +138,20 @@ $$
 This is immediate for $\sigma^2\le2/B$. Otherwise divide the preceding
 fourth-power bound by $\sigma^2$ and use $1/\sigma^2<B/2$.
 
-Put $t=\|AD\|^2$. As $D$ represents a fully symmetric unit tensor,
+Put $t=\|AV_g\|^2$. As $V_g$ represents a fully symmetric unit tensor,
 $$
- t^2=\langle D,\operatorname{Sym}(A^2D)\rangle^2
- \le\|\operatorname{Sym}(A^2D)\|^2
+ t^2=\langle V_g,\operatorname{Sym}(A^2V_g)\rangle^2
+ \le\|\operatorname{Sym}(A^2V_g)\|^2
  \le \left(\frac{2\sigma^2}{B}+
         \left(1-\frac2B\right)\omega^2\right)t ,
 $$
-using (M) with $C=AD$ and $\|A^2D\|^2\le\sigma^2 t$.
+using (M) with $U=AV_g$ and $\|A^2V_g\|^2\le\sigma^2 t$.
 The bound on $\sigma^2$ gives, also when $t=0$,
 $$
  t\le\frac4{B^2}+2\left(1-\frac2B\right)\omega^2 .
 $$
-With $C=D$, (M) gives
-$\|\operatorname{Sym}(AD)\|^2\le 2t/B+(1-2/B)\omega^2$.
+With $U=V_g$, (M) gives
+$\|\operatorname{Sym}(AV_g)\|^2\le 2t/B+(1-2/B)\omega^2$.
 
 **Counting the fourth-moment terms.** Denote the unsymmetrized
 contraction over $k$ slots by $h_k=f\otimes_k g$. The Wiener product
@@ -175,9 +175,9 @@ $f$ with the first $g$ over those $k$ indices, leaving the squared
 norm of $h_k$. Together the endpoint terms thus give
 $1+2\langle f,g\rangle^2\le3$. For $0<k<d$ and $k\ne r$ both norms
 $\|h_k\|$ and $\|\operatorname{Sym}h_k\|$ are at most $\omega$.
-For $k=r$ we have $h_r=AD$, so the total balanced contribution is at most
+For $k=r$ we have $h_r=AV_g$, so the total balanced contribution is at most
 $$
- B^2\big(t+B\|\operatorname{Sym}(AD)\|^2\big)
+ B^2\big(t+B\|\operatorname{Sym}(AV_g)\|^2\big)
  \le 3B^2t+(B^3-2B^2)\omega^2
  \le 12+(B^3+4B^2-12B)\omega^2 .
 $$

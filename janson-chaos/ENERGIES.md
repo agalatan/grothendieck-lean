@@ -9,7 +9,8 @@ degree-by-degree splines and SDPs”. References below use its theorem
 numbers and section headings. The main open sign is $\Phi_{F,1}>0$.
 The analogous sign for all higher derivative energies is **false**.
 Section 5 gives an explicit fourth-chaos counterexample, including a
-transfer to multilinear forms.
+transfer to multilinear forms. See [`examples()` in the rational checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py)
+for the quartic factorization, variance and crossing energies.
 
 ## 1. Which sign would suffice?
 

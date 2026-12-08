@@ -32,6 +32,23 @@ namespace Chaos.Fourth
 
 noncomputable section
 
+/-- Unit fourth chaos in the entire SOS range satisfies the rational certificate target. -/
+theorem chaos4_l1_lt_fourthBoundQ_of_s_ge {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : Chaos4 F) (hunit : gaussE d (F ^ 2) = 1) (hs : 3 / 200000 ≤ sParam F) :
+    ∫ x, |eval x F| ∂(stdGaussian d) < (fourthBoundQ : ℝ) := by
+  have hs0 : (fourthS0 : ℝ) ≤ sParam F := by
+    unfold fourthS0
+    push_cast
+    exact hs
+  have hs636 : sParam F ≤ (636 : ℚ) := by
+    have h636 := hF.fourth_cumulant_le_636 (gaussE_isGaussianExpectation d)
+    rw [hunit] at h636
+    unfold sParam
+    push_cast
+    linarith
+  exact fourthSOSSlab_lt_bound fourthMasterTree_box_ok fourthMasterTree_allBoxes_certified
+    hF hunit hs0 hs636
+
 /-- **Unit-variance sharp `L¹`–`L²` inequality on `Chaos4`**: every unit-variance fourth Wiener
 chaos polynomial `F` satisfies `∫ x, |eval x F| ∂(stdGaussian d) < √(2 / π)`. -/
 theorem chaos4_l1_lt_sqrt_two_div_pi_of_unit {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
@@ -39,17 +56,8 @@ theorem chaos4_l1_lt_sqrt_two_div_pi_of_unit {d : ℕ} {F : MvPolynomial (Fin d)
     ∫ x, |eval x F| ∂(stdGaussian d) < √(2 / Real.pi) := by
   rcases le_total (sParam F) (1 / 66500 : ℝ) with hs_lo | hs_hi
   · exact chaos4_l1_lt_sqrt_two_div_pi_of_s_le hF hunit hs_lo
-  · have hs0_le : (fourthS0 : ℝ) ≤ sParam F := by
-      have hcmp : (fourthS0 : ℝ) ≤ (1 / 66500 : ℝ) := by unfold fourthS0; norm_num
-      exact hcmp.trans hs_hi
-    have hs636 : sParam F ≤ (636 : ℚ) := by
-      have h636 := hF.fourth_cumulant_le_636 (gaussE_isGaussianExpectation d)
-      rw [hunit] at h636
-      unfold sParam
-      push_cast
-      linarith
-    exact fourthSOSSlab_sound fourthMasterTree_box_ok fourthMasterTree_allBoxes_certified
-      hF hunit hs0_le hs636
+  · have hs : 3 / 200000 ≤ sParam F := (by norm_num : (3 : ℝ) / 200000 ≤ 1 / 66500).trans hs_hi
+    exact (chaos4_l1_lt_fourthBoundQ_of_s_ge hF hunit hs).trans fourthBound_lt_sqrt_two_div_pi
 
 /-- **Strict global sharp Gaussian `L¹`–`L²` inequality on `Chaos4`**: whenever
 `0 < gaussE d (F ^ 2)`, `∫ x, |eval x F| ∂(stdGaussian d) < √(2 / π) · √(gaussE d (F ^ 2))`. -/

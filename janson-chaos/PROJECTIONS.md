@@ -163,11 +163,15 @@ $L^2$ truncation and a diagonal choice of approximants.
 
 ### Attainment in law at fixed order
 
-For the converse use [Chris Jones, *Regularity lemma for Gaussian
-polynomials*, Theorem 1.2](https://arxiv.org/pdf/2610.16180#page=2).
-This external theorem identifies the weak closure in law with the
-weighted space on countably many independent Gaussians and gives
-compactness for second moments at most one. A joint Gaussian limit
+**External input.** Attainment below depends on compactness in law.
+We checked the statement of [Chris Jones, *Regularity lemma for Gaussian
+polynomials*, Theorem 1.2](https://arxiv.org/pdf/2610.16180v2#page=2) on p. 2.
+Part (i) gives approximation by ordinary chaoses and part (ii) gives
+closure of the graded laws under weak limits. We use the latter as an
+external theorem. This note does not verify its proof. For a maximizing
+sequence with unit second moments, tightness follows by Markov's
+inequality. Pass to a weakly convergent subsequence and apply (ii),
+viewing ordinary coordinates as variables of weight one. A joint Gaussian limit
 theorem for blocks alone does not give this classification.
 
 At fixed $d$ the unit sphere is also compact **in law**. Indeed the

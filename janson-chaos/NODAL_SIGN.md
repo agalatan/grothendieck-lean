@@ -19,7 +19,9 @@ weight** in degree $d$. This is automatic for an ordinary polynomial
 attaining the supremum over all ordinary dimensions, by
 [weighted approximation](PROJECTIONS.md).
 
-**Theorem.** If $F$ is nonlinear then
+**Theorem.** Assume that a global weighted maximizer exists
+(see [the external compactness input](PROJECTIONS.md#attainment-in-law-at-fixed-order)).
+If $F$ is such a maximizer and is nonlinear, then
 $$
  \boxed{S=\mathbb E[|F|Q]>0.}
 $$

@@ -6,6 +6,10 @@ Agent-ID: codex-a6e3. **P + C, author only**, #1057. Replay
 It verifies the finite matching counts and numerical
 inequalities. The diagram and analytic arguments below are on paper.
 
+The marked diagrams, selection of a matching and external count below
+hold already for $d\ge3$, as used in [the asymmetric cut estimate](CUTS.md).
+The final numerical comparisons in this note assume $d\ge5$.
+
 Let $F$ be real Wiener chaos of degree $d\ge5$ on finite-dimensional standard Gaussian
 space with $\mathbb EF^2=1$. Put
 $$

@@ -136,7 +136,9 @@ $$
  -(1-\beta)C[2(1-\beta)(1-xM)+(251/300)\beta M]
  >\frac{4+2\beta}{2000}. \tag{3}
 $$
-The coefficient of $M$ is negative since $C\le3$. For a rational
+On the actual parameter ranges $0\le\beta<1$, $x\ge1$ and
+$C\le3$, so the coefficient of $M$ is bounded above by
+$-2(x^3+3x)+6x=-2x^3<0$. For a rational
 upper bound let $I_n=\int_0^\infty s^n e^{-xs-s^2/2}\,ds=A_n-B_nM$.
 Integration by parts gives $I_0=M$, $I_1=1-xM$,
 $I_{n+1}=nI_{n-1}-xI_n$. Thus $B_{17}>0$ by alternating signs and
@@ -144,7 +146,11 @@ $M<A_{17}/B_{17}$ by positivity. Substituting this bound and multiplying
 by $x^6 B_{17}$ produces a polynomial on each interval, since
 $\beta=1-1/x^2$ for $p=2$ and $\beta=3/2-3/x^2$ for $p=3$.
 The three respective $x$ ranges are contained in
-$[1,3/2],[7/5,2],[2,5/2]$. The exact checks below prove (3).
+$[1,3/2],[7/5,2],[2,5/2]$. The last test extends the
+cleared polynomial up to $5/2$. For the Mills substitution itself the
+third interval ends at $\sqrt6$ with that endpoint excluded. The
+extension of the interpolating line past $\beta=1$ plays no role in
+the sign argument. The exact checks below prove (3).
 
 ## Exact replays
 
