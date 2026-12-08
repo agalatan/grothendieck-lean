@@ -53,6 +53,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Two-coordinate covers, two-component norm gaps or matching number two | [Matching number two](TWO_MATCHING.md) |
 | Linear hypergraphs, independent products of squares or the sign projection on one- and two-hit edges | [Linear matching theorem](LINEAR_MATCHING.md) |
 | Small and large vertex marginals, including matching number two | [Balanced supports](BALANCED.md) |
+| Order-six stars, residual degree counts or beta-gamma splitting of product squares | [Order-six stars](STAR_SIX.md) |
 | Simultaneous variations in the noise scale and chaos, or higher derivative splits | [Scale and tangent tests](SCALE_TANGENT.md) |
 | Top mode, polynomial density, negative coordinate contributions or arbitrary noise on a cubic | [Parts 11–14](PARTS_11_14.md) |
 | Intersecting supports or optimized coordinate tilts | [Overlap](OVERLAP.md) |

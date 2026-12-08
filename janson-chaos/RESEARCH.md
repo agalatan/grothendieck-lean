@@ -135,6 +135,11 @@ These results are author-only paper arguments with arithmetic checks.
 
 ## New results in these notes
 
+- [Order-six stars](STAR_SIX.md) satisfy the strict comparison for
+  arbitrary real coefficients if each pair of vertices occurs at most
+  twice and deleting one vertex leaves an intersecting family. A
+  fractional overlap estimate retains dependence among the residual
+  Gaussian products [P + C, author only · codex-a6e3 · #1065].
 - [Angular projections](SMALL_RADIAL.md) price each radial index by
   its exact lifted Hermite masses. A [damped weight](DAMPED.md) uses
   moments to pay that price uniformly. The [shift](SHIFT.md) and

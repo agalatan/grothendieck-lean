@@ -182,6 +182,7 @@ uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
+uv run --script "$base/star_six.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
 uv run --script "$base/modes.py" || exit 1
@@ -194,6 +195,7 @@ uv run --script "$base/continuation.py"
 | [Harmonic ascent](HARMONIC_ASCENT.md) | [ascent.py](../research/conjecture-K/code/finite-rank-codex-15dd/ascent.py) checks both strict-growth cutoffs and samples the original and tilted norms by direct integration. See the proof for the Python 3.10+ replay command. |
 | [Finite-rank reduction](FINITE_RANK.md) | [Exact finite samples](../research/conjecture-K/code/finite-rank-codex-15dd/check.py) for the Hermite matrix product, inversion, shifted elimination, and conditional moments of the distinct-index substitution. Run with `python3 -IB -O`. The dimension bound has a paper proof. |
 | [Mixed stability](MIXED_STABILITY.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the six error coefficients and the local, global and conditional slopes. The constrained maximum argument is analytic. |
+| [Order-six stars](STAR_SIX.md) | [star_six.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/star_six.py) checks degree profiles in integers and bounds all nine tangent values using 160-bit Arb intervals with python-flint 0.9.0. |
 | [Large coordinate](BALANCED.md#large-coordinate-marginals) and [Waring perturbations](WARING.md#explicit-balls-for-mixed-wick-perturbations) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the half-normal cells, endpoints, monotonicity constants and dominant-axis weight. The diffuse perturbation test uses the existing contraction estimates. |
 | [Balanced supports](BALANCED.md), [higher splits](SCALE_TANGENT.md) and [independent noise](PARTS_11_14.md) | [continuation.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/continuation.py) checks the maximum and aggregate marginal cutoffs paired with the overlap table, the two-plane example, the two order-five eigenvalue signs and the cubic crossing by Arb. The asymptotic separation is analytic. |
 | [Two-coordinate gap and matching number two](TWO_MATCHING.md) | [two_matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/two_matching.py) checks the phase estimates, radial tangents and sparse remainder cutoffs using rational arithmetic. The [mixed quadratic argument](MIXED_QUADRATIC.md) is analytic. |

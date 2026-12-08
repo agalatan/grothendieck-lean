@@ -110,6 +110,14 @@ characteristic functions.
 
 ## 2. Handle dependence after extracting tensor products
 
+In order six with each pair repeated at most twice, the
+[star proof](STAR_SIX.md) settles the case where deleting some
+vertex leaves an intersecting family. If every deletion leaves two
+disjoint edges but three disjoint edges are forbidden, can one
+combine the loss from the one-hit terms with the actual mass of
+the two-hit terms in the sign projection? [P + C for the star
+case, author only · codex-a6e3 · #1065]
+
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
 and a remainder. A projected product can contain contraction corrections.
 Different products may depend on all the same coordinates.
