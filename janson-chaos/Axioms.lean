@@ -123,6 +123,19 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Third.hasDerivAt_multM_psi
 #print axioms Chaos.Third.hasDerivAt_multQ_chi
 
+-- Regularized entropy and finite weighted cancellation in arbitrary order.
+#print axioms Chaos.Core.EntropyKernel.hasDerivAt_kernel_y
+#print axioms Chaos.Core.EntropyKernel.hasDerivAt_kernel_e
+#print axioms Chaos.Core.EntropyKernel.hasDerivAt_dy
+#print axioms Chaos.Core.EntropyKernel.coordinate_derivatives
+#print axioms Chaos.Core.EntropyKernel.euler
+#print axioms Chaos.Core.EntropyKernel.denom_ne_zero
+#print axioms Chaos.Core.EntropyKernel.norm_mul_kernel_le
+#print axioms Chaos.Core.EntropyKernel.boundary_re
+#print axioms Chaos.Core.EntropyKernel.mass_nonneg
+#print axioms Chaos.Core.EntropyKernel.mass_pos
+#print axioms Chaos.Core.EntropyKernel.scale_cancellation
+
 -- Polynomial Stein identities, the signed deficit and the quadratic comparison.
 #print axioms Chaos.Core.WienerChaos.abs_moment_deficit
 #print axioms Chaos.Core.WienerChaos.abs_moment_deficit_lower
