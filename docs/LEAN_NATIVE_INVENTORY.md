@@ -23,6 +23,7 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 
 | family | facts | module | what is checked | used by |
 |---|---|---|---|---|
+| row 06 reserve | `Grothe.Lower.Row06Reserve.checked` | [Row06Reserve.lean](../Grothe/Lower/Cert/Row06Reserve.lean) | Each piece meeting $\sigma\ge 0.225$ is a chord. Its original interpolant minus $1.0825\sigma^2$ is at most $1.308946$ on the restricted interval. | `Grothe.Lower.row06_reserve` and `FirstChaosProfile.reserve` |
 | row checks | `Grothe.Lower.certRowSS` | `Grothe/Lower/Cert/RowSS.lean` | `checkRow rowSS` (Stein nodes) or, for the rows 0.4 and 0.6, `checkSpecRow rowSS` (spectral nodes); `SS` is `01`–`07` or `10`–`14` | `tight_scalar_rows` (`Grothe/LowerAnalytic/LowerBoundTight.lean`), `Grothe/LowerAnalytic/SparseOuterRows.lean` |
 | node caps: range facts | `Grothe.LowerAnalytic.rowKKAnchorRangeJJ` | `Grothe/LowerAnalytic/CapRowKK/AnchorRangeJJ.lean` | `rangeOKNu` over consecutive whole-fibre nodes (anchored and global) | `vertexCapsRowKK`, through `nodeCapNu_of_rangeOK` |
 | node caps: coverage facts | `Grothe.LowerAnalytic.pieceCover_KKx<i>` | `Grothe/LowerAnalytic/CapPieces/CKKx<i>.lean` | `pieceCoverFastOK`: the pieces of a localised node cover the fibre space up to the symmetries of the potential | `nodeCap_KKx<i>`, through `pieceCoverOK_of_fast` |

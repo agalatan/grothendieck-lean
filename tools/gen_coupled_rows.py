@@ -3,6 +3,7 @@
 
 Reads:
   data/coupled-rows/coupled_07_09_13.json
+  data/coupled-rows/scalar_refinement.json
   data/coupled-rows/SHA256SUMS
   Grothe/Lower/RowData07.lean
   Grothe/Lower/RowData09.lean
@@ -45,15 +46,6 @@ def fmt_mkrat(s: str) -> str:
     q = Fr(s)
     n = f"({q.numerator})" if q.numerator < 0 else str(q.numerator)
     return f"mkRat {n} {q.denominator}"
-
-
-def fmt_qdiv(s: str) -> str:
-    q = Fr(s)
-    if q.denominator == 1:
-        return f"({q.numerator} : ℚ)" if q.numerator < 0 else str(q.numerator)
-    if q.numerator < 0:
-        return f"({q.numerator} / {q.denominator} : ℚ)"
-    return f"{q.numerator} / {q.denominator}"
 
 
 def extract_row_nodes_and_smax(idx: int):
@@ -511,6 +503,20 @@ def gen_all(cert: dict) -> dict[str, str]:
         "",
         "def coupledSegs : List CoupledSeg := [",
     ]
+    # The archived search JSON supplies the price banks and the original schedule.
+    # Reuse the adjacent prices at the earlier switches allowed by the two stop bounds.
+    # Lean verifies the stop and quadratic on both sides of each switch.
+    # FirstChaos defines the scalar weight. Agent-ID: codex-a6e3 (#1251).
+    refinement = json.loads((DATA_DIR / "scalar_refinement.json").read_text(encoding="utf-8"))
+    switches = {Fr(k): v for k, v in refinement["switches"].items()}
+    for old in switches:
+        for side in ("lo", "hi"):
+            if sum(Fr(seg[side]) == old for seg in cert["segments"]) != 1:
+                raise ValueError(f"expected exactly one {side} endpoint at {old}")
+
+    def switch(t: str) -> str:
+        return switches.get(Fr(t), t)
+
     for k, seg in enumerate(cert["segments"]):
         p_id = seg["pair"]
         p_bool = "true" if p_id == 1 else "false"
@@ -520,7 +526,7 @@ def gen_all(cert: dict) -> dict[str, str]:
         i_hi = price_index_maps[p_id][bi][(Fr(seg["w_hi"]), mu_q)]
         comma = "," if k + 1 < len(cert["segments"]) else ""
         elines.append(
-            f"  ⟨{p_bool}, {fmt_mkrat(seg['lo'])}, {fmt_mkrat(seg['hi'])},"
+            f"  ⟨{p_bool}, {fmt_mkrat(switch(seg['lo']))}, {fmt_mkrat(switch(seg['hi']))},"
             f" {fmt_mkrat(seg['w_lo'])}, {fmt_mkrat(seg['w_hi'])},"
         )
         elines.append(
@@ -528,18 +534,12 @@ def gen_all(cert: dict) -> dict[str, str]:
             f" {bi}, {i_lo}, {i_hi}⟩{comma}"
         )
 
-    w_fc = Fr(cert["weight"])
-    nu = Fr(47, 2000)
-    a_q = (1 - w_fc) * (1 - nu)
-    b_q = w_fc
-    c_q = (1 - w_fc) * nu
-
     elines += [
         "]",
         "",
-        f"abbrev coeffA : ℚ := {fmt_qdiv(str(a_q))}",
-        f"abbrev coeffB : ℚ := {fmt_qdiv(str(b_q))}",
-        f"abbrev coeffC : ℚ := {fmt_qdiv(str(c_q))}",
+        "abbrev coeffA : ℚ := (1 - FirstChaos.weight) * (1953 / 2000)",
+        "abbrev coeffB : ℚ := FirstChaos.weight",
+        "abbrev coeffC : ℚ := (1 - FirstChaos.weight) * (47 / 2000)",
         "",
         "private theorem coupledChain :",
         "    chainTo CoupledSeg.lo CoupledSeg.hi cutLow muHi coupledSegs = true := by",

@@ -50,6 +50,7 @@ import Grothe.Lower.Cert.Row03
 import Grothe.Lower.Cert.Row04
 import Grothe.Lower.Cert.Row05
 import Grothe.Lower.Cert.Row06
+import Grothe.Lower.Cert.Row06Reserve
 import Grothe.Lower.Cert.Row07
 import Grothe.Lower.Cert.Row10
 import Grothe.Lower.Cert.Row11

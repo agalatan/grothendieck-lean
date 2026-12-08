@@ -19,14 +19,17 @@ import Grothe
 #print axioms Grothe.Lower.ResponsePenalty.row_bound
 #print axioms Grothe.Lower.ResponsePenalty.row_bound_of_split
 #print axioms Grothe.Lower.ResponsePenalty.v_block
+#print axioms Grothe.Lower.Row06Reserve.checked
 #print axioms Grothe.Lower.SharedGate.WeightedSchur.Strong.pairGain_strongChord
 #print axioms Grothe.Lower.SharedGate.WeightedSchur.Strong.twoScale_chord
 #print axioms Grothe.Lower.SharedGate.WeightedSchur.weighted_surplus_nonneg_weights
 #print axioms Grothe.Lower.SparseEnvelope.endpoint_eq
 #print axioms Grothe.Lower.SparseEnvelope.mixed_profile_bound
 #print axioms Grothe.Lower.SparseEnvelope.profile_bound
+#print axioms Grothe.Lower.SparseEnvelope.rice_mixed_profile_below_at_of_price
 #print axioms Grothe.Lower.SparseEnvelope.rounded_lt
 #print axioms Grothe.Lower.SparseOuter.actual_deductions
+#print axioms Grothe.Lower.SparseOuter.actual_deductions_of_bound
 #print axioms Grothe.Lower.SparseOuter.cap6
 #print axioms Grothe.Lower.SparseOuter.cap7
 #print axioms Grothe.Lower.SteinCut.integral_cutG_dilate
@@ -67,6 +70,7 @@ import Grothe
 #print axioms Grothe.Lower.norm_pairVal_le
 #print axioms Grothe.Lower.posOn_sound
 #print axioms Grothe.Lower.reserved_gram_budget
+#print axioms Grothe.Lower.row06_reserve
 #print axioms Grothe.Lower.rowBound_of_check
 #print axioms Grothe.Lower.rowBound_of_specCells
 #print axioms Grothe.Lower.rowData_gatesOK
@@ -118,6 +122,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.CoupledStein.Grid.worst_le
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.payoff_split
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.phase_budget
+#print axioms Grothe.LowerAnalytic.FirstChaosProfile.reserve
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.scalar_cap
 #print axioms Grothe.LowerAnalytic.Jpot_le_of_nodeOKcNu
 #print axioms Grothe.LowerAnalytic.Jpot_le_qfNu
@@ -285,6 +290,7 @@ import Grothe
 #print axioms Grothe.Statement.bounds_bddBelow
 #print axioms Grothe.Statement.constant_lt_of_upperBelow
 #print axioms Grothe.Statement.firstChaosEndpoint_le_of_tailNodeCaps
+#print axioms Grothe.Statement.firstChaosEndpoint_of_reserve
 #print axioms Grothe.Statement.first_chaos_endpoint
 #print axioms Grothe.Statement.main_bounds
 #print axioms Grothe.Upper.Bivariate.budgets_ok

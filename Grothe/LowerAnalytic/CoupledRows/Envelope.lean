@@ -65,9 +65,9 @@ def coupledSegs : List CoupledSeg := [
     mkRat 13409 16000, mkRat 1 500, 23, 0, 1⟩,
   ⟨false, mkRat 1341 1600, mkRat 3353 4000, mkRat 61 100, mkRat 311 500,
     mkRat 13411 16000, mkRat 1 500, 22, 0, 1⟩,
-  ⟨false, mkRat 3353 4000, mkRat 6707 8000, mkRat 31 50, mkRat 633 1000,
+  ⟨false, mkRat 3353 4000, mkRat 523963503 625000000, mkRat 31 50, mkRat 633 1000,
     mkRat 13413 16000, mkRat 1 500, 21, 0, 1⟩,
-  ⟨false, mkRat 6707 8000, mkRat 1677 2000, mkRat 63 100, mkRat 643 1000,
+  ⟨false, mkRat 523963503 625000000, mkRat 1677 2000, mkRat 63 100, mkRat 643 1000,
     mkRat 2683 3200, mkRat 1 500, 20, 0, 1⟩,
   ⟨false, mkRat 1677 2000, mkRat 6709 8000, mkRat 641 1000, mkRat 653 1000,
     mkRat 13417 16000, mkRat 1 500, 19, 0, 1⟩,
@@ -153,9 +153,9 @@ def coupledSegs : List CoupledSeg := [
     mkRat 13591 16000, mkRat 0 1, 47, 0, 1⟩,
   ⟨true, mkRat 1699 2000, mkRat 6797 8000, mkRat 53 500, mkRat 109 1000,
     mkRat 13593 16000, mkRat 1 2500, 46, 0, 1⟩,
-  ⟨true, mkRat 6797 8000, mkRat 3399 4000, mkRat 109 1000, mkRat 14 125,
+  ⟨true, mkRat 6797 8000, mkRat 8497265471 10000000000, mkRat 109 1000, mkRat 14 125,
     mkRat 2719 3200, mkRat 1 1250, 45, 0, 1⟩,
-  ⟨true, mkRat 3399 4000, mkRat 6799 8000, mkRat 14 125, mkRat 23 200,
+  ⟨true, mkRat 8497265471 10000000000, mkRat 6799 8000, mkRat 14 125, mkRat 23 200,
     mkRat 13597 16000, mkRat 1 625, 44, 0, 1⟩,
   ⟨true, mkRat 6799 8000, mkRat 17 20, mkRat 23 200, mkRat 59 500,
     mkRat 13599 16000, mkRat 1 500, 43, 0, 1⟩,
@@ -265,9 +265,9 @@ def coupledSegs : List CoupledSeg := [
     mkRat 3544753851 4000000000, mkRat 0 1, 0, 0, 0⟩
 ]
 
-abbrev coeffA : ℚ := 4881060639 / 5000000000
-abbrev coeffB : ℚ := 737 / 2500000
-abbrev coeffC : ℚ := 117465361 / 5000000000
+abbrev coeffA : ℚ := (1 - FirstChaos.weight) * (1953 / 2000)
+abbrev coeffB : ℚ := FirstChaos.weight
+abbrev coeffC : ℚ := (1 - FirstChaos.weight) * (47 / 2000)
 
 private theorem coupledChain :
     chainTo CoupledSeg.lo CoupledSeg.hi cutLow muHi coupledSegs = true := by

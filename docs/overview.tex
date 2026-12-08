@@ -30,11 +30,11 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4020548774\;<\;\KG\;\le\;1.4044933607$\\[6pt]
+\Large $1.40205530623\;<\;\KG\;\le\;1.4044933607$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact first-chaos-retuned lower endpoint is rounded down to $14020548774/10000000000$.
+The exact first-chaos-retuned lower endpoint is rounded down to $140205530623/100000000000$.
 The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044933607/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
@@ -94,7 +94,7 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020548774}$ & $\mathbf{1.4044933607}$\\\bottomrule
+Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.40205530623}$ & $\mathbf{1.4044933607}$\\\bottomrule
 \end{tabular}
 \end{center}
 The upper bound is $14044933607/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
@@ -142,15 +142,20 @@ Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$ re
 \[
  T=(1-w)T_0+wP_1,\quad T_0=P_1-eP_3+\nu(I-P_1-P_3),
 \]
-where $(e,\nu)=(191/250,47/2000)$ and $w=737/2500000$.
+where $(e,\nu)=(191/250,47/2000)$ and $w=54097139/200000000000$.
 For $u_\ell=z_\ell/\|z\|$, the real vector payoff of $T$ is at least $1-2/(n+1)$ and tends to one.
-On unimodular scalar functions the absolute payoff is at most $B=178309710993/250000000000$.
-The finite-partition transfer gives $\KG\ge1/B=250000000000/178309710993$.
+On unimodular scalar functions the absolute payoff is at most $B=3566193129313/5000000000000$.
+The finite-partition transfer gives $\KG\ge1/B=5000000000000/3566193129313$.
 The lower half of \lean{main\_bounds} rounds this exact value strictly down.
-Below $t=2133/2560$, the envelope covers the first 26 amplitude intervals (42 segments) using mass tangents, tightened scalar rows,
-the quadratic pair $(\text{row }06,\text{row }07)$ with its shared Gaussian gate, and the coupled pair $(\text{row }08,\text{row }09)$
-(eleven dilated Stein polynomials across nineteen common shape intervals, forty-three mixture weights, thirteen Gaussian Rice cutoffs,
-and Schur curvature $-g''/2\ge2019911/10^{10}$).
+Below $t=2133/2560$, the envelope uses 28 segments with mass tangents, tightened scalar rows and a shared
+Gaussian gate for rows 06 and 07. Five extra knots refine the interval containing $t=0.811324$.
+At each endpoint we take the better of the joint law deduction and the deduction using only row 06.
+The latter uses nonnegativity of the row 07 reserve and keeps the full Schur gain.
+For row 06 the root proof bounds the expected padded potential by $1.308946+1.0825\sigma^2$.
+It uses the original quadratic up to $\sigma=0.225$ and reuses the Stein chords on their
+intersection with $[0.225,\infty)$ above that scale. An independent angular clipping argument
+in \path{scratch/AngularReserve.lean} gives $1.30828+1.0934\sigma^2$ at every scale.
+Either estimate gives the stated endpoint.
 On $[2133/2560, 8862269255/10^{10}]$ (which covers $[\,2133/2560,\sqrt\pi/2\,]$, since $t\le\sqrt\pi/2$ on every unimodular pair),
 the envelope couples $(\text{row }07,\text{row }09)$ across 47 segments on $[2133/2560, 27/32]$ and $(\text{row }09,\text{row }13)$
 across 77 segments on $[27/32, 8862269255/10^{10}]$: 247 ordinary Stein witnesses (1,048 dilated plans) and the antiholomorphic Stein
@@ -196,9 +201,8 @@ has four layers.
  $(\ell,\beta,C)=(\lambda m,0,\lambda+S+\lambda m^2)$ are rows. At each witness scale $\tau$, the majorant bounds the sum of the separate spectral cut and
  the potential. Lean checks this on the quadratic and affine branches of $\varphi_c(\tau v/\delta)$ in $v=\sqrt U$, with $\delta=3/4$. Convexity gives the bounds
  between witness scales. The kernel checks these polynomial inequalities and the cover of $0\le x\le31/4$.
- Below $t=2133/2560$ the amplitude cover uses 42 segments across the first 26 base intervals (tightened scalar rows, mass tangents,
- the outer pair $(\text{row }06,\text{row }07)$, and 14 segments on $(\text{row }08,\text{row }09)$), and on $[2133/2560, 8862269255/10^{10}]$
- it uses 89 coupled segments (44 on $(\text{row }07,\text{row }09)$ and 45 on $(\text{row }09,\text{row }13)$). Within each coupled segment
+ The upper part of the amplitude cover has 124 coupled segments.
+ The switch between two adjacent prices for rows 09 and 13 occurs at $t=16994531/20000000$. Within each coupled segment
  the row mixture is affine in $t$; by concavity of the two-row Schur complement, the combined row-and-gate discount is bounded below by the
  chord between its endpoint weights (minus an affine Gaussian Rice energy term when active). Subtracting it leaves a quadratic in the segment
  parameter, whose maximum is checked at the endpoints and at an interior vertex when one is present.
@@ -219,7 +223,7 @@ $\sqrt\pi/2<93/100$; the rows are certified for $93/100$.
 Each coupled Stein pair---$(0.835,0.845)$ below $2133/2560$, $(0.83,0.845)$ on $[2133/2560,27/32]$, and $(0.845,0.885)$ on
 $[27/32,8862269255/10^{10}]$---shares that scale, its fourth excess and the Gaussian gate.
 The certified node caps \lean{tailNodeCaps\_cert} and the mixed transfer give
-$250000000000/178309710993\le\KG$ independently of Conjecture~K.
+$5000000000000/3566193129313\le\KG$ independently of Conjecture~K.
 
 \subsection{The primal/dual viewpoint}
 For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel
@@ -305,7 +309,7 @@ No step of either bound rests on a certificate that is checked outside Lean.
 
 The repository-wide audit covers the native facts listed in \path{data/axioms/native.txt}, read by \path{scripts/check_axioms.py}. These check, for the upper bound, the cell witnesses and overlap tables, the weighted head with the
 lower bounds of the linear coefficients, the contour of the first channel, the resmoothed cell overlap table and the mixed head with the Parseval energy floors of the bivariate preprocessors;
-for the lower bound, the row checks and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
+for the lower bound, the row checks, the restricted maxima of the row 06 chords and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
 The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
 No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
 The node-cap facts take about 340 CPU-hours in all, so CI replays them from a verified build cache.

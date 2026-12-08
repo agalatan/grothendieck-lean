@@ -182,7 +182,8 @@ def riceBand (l : ℚ) : SparseStein.ScaleBand :=
     (SparseStein.ScaleBand.restricted.find? (fun band ↦ decide (ScaleChecked l band))).getD .whole
   else .whole
 
-private def valid (bandAt : ℚ → SparseStein.ScaleBand) (tilt limit : ℚ) (s : Segment) : Bool :=
+private def valid (price : ℚ → ℚ) (bandAt : ℚ → SparseStein.ScaleBand)
+    (tilt limit : ℚ) (s : Segment) : Bool :=
   if !s.active then
     match envRowAtPure envRowsTight massS s.massPoint s.base.i,
         envRowAtPure envRowsTight massS s.massPoint s.base.j with
@@ -192,7 +193,7 @@ private def valid (bandAt : ℚ → SparseStein.ScaleBand) (tilt limit : ℚ) (s
     decide (s.base.lo < s.base.hi) &&
     SparseOuter.priceOK s.leftWeight && SparseOuter.priceOK s.rightWeight &&
     decide (segmentCap row06.env row07.env s.base.lo s.base.hi
-      s.leftWeight s.rightWeight (SparseOuter.price s.leftWeight) (SparseOuter.price s.rightWeight) 0 tilt ≤ limit)
+      s.leftWeight s.rightWeight (price s.leftWeight) (price s.rightWeight) 0 tilt ≤ limit)
   else decide (segmentCap TightShared.row8 TightShared.row9 s.base.lo s.base.hi s.leftWeight s.rightWeight
     ((bandAt s.base.lo).lookup s.leftWeight) ((bandAt s.base.lo).lookup s.rightWeight)
     ((bandAt s.base.lo).curvatureBonus s.leftWeight s.rightWeight) tilt ≤ limit) &&
@@ -202,7 +203,8 @@ private def valid (bandAt : ℚ → SparseStein.ScaleBand) (tilt limit : ℚ) (s
 
 private theorem checks :
     chainTo (fun s : Segment ↦ s.base.lo) (fun s ↦ s.base.hi) 0 (9/10) cells = true ∧
-    cells.all (valid (fun _ ↦ .whole) 0 cap) = true ∧ cells.all (fun s ↦ decide (s.base.lo < s.base.hi ∧
+    cells.all (valid SparseOuter.price (fun _ ↦ .whole) 0 cap) = true ∧
+    cells.all (fun s ↦ decide (s.base.lo < s.base.hi ∧
       0 ≤ s.leftWeight ∧ s.leftWeight ≤ 1 ∧ 0 ≤ s.rightWeight ∧ s.rightWeight ≤ 1)) = true := by
   decide +kernel
 
@@ -218,16 +220,28 @@ def CentralDeductions {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ 
       RowHolds ε TightShared.row8.ell TightShared.row8.beta ((TightShared.row8.C : ℝ)-d8) V t Qh v ∧
       RowHolds ε TightShared.row9.ell TightShared.row9.beta ((TightShared.row9.C : ℝ)-d9) V t Qh v
 
-private theorem profile_chain (chain : List Segment)
+/-- Both outer deductions must apply to the same phase pair and their weighted sum
+must dominate the affine interpolant of the proposed prices. -/
+def OuterDeductions {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (price : ℚ → ℚ) (V t : ℝ) (Qh v : E) : Prop :=
+  ∀ w z : ℚ, SparseOuter.priceOK w = true → SparseOuter.priceOK z = true →
+    ∀ {x : ℝ}, 0 ≤ x → x ≤ 1 →
+    let θ := (1-x)*(w : ℝ)+x*(z : ℝ)
+    ∃ d6 d7 : ℝ, (1-x)*(price w : ℝ)+x*(price z : ℝ) ≤ (1-θ)*d6+θ*d7 ∧
+      RowHolds ε row06.env.ell row06.env.beta ((row06.env.C : ℝ)-d6) V t Qh v ∧
+      RowHolds ε row07.env.ell row07.env.beta ((row07.env.C : ℝ)-d7) V t Qh v
+
+private theorem profile_chain (price : ℚ → ℚ) (chain : List Segment)
     (hchain : chainTo (fun s : Segment ↦ s.base.lo) (fun s ↦ s.base.hi) 0 (9/10) chain = true)
     (hweights : chain.all (fun s ↦ decide (s.base.lo < s.base.hi ∧
       0 ≤ s.leftWeight ∧ s.leftWeight ≤ 1 ∧ 0 ≤ s.rightWeight ∧ s.rightWeight ≤ 1)) = true)
     (bandAt : ℚ → SparseStein.ScaleBand) {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10)
-    (hred : CircularSharedReduction rowData V t Qh v)
+    (houter : OuterDeductions price V t Qh v)
     (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
     (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (bandAt l) → CentralDeductions V t Qh v (bandAt l)) :
-    ∃ s ∈ chain, (s.base.lo : ℝ) ≤ t ∧ ∀ tilt limit : ℚ, valid bandAt tilt limit s = true → V+(tilt:ℝ)*t^2 ≤ (limit:ℝ) := by
+    ∃ s ∈ chain, (s.base.lo : ℝ) ≤ t ∧ ∀ tilt limit : ℚ,
+      valid price bandAt tilt limit s = true → V+(tilt:ℝ)*t^2 ≤ (limit:ℝ) := by
   obtain ⟨s, hs, hlo, hhi⟩ := chainTo_sound (fun c : Segment ↦ c.base.lo) (fun c ↦ c.base.hi)
     chain 0 (9/10) hchain t (by simpa using ht₀) (by push_cast; exact ht₁)
   refine ⟨s, hs, hlo, ?_⟩
@@ -256,7 +270,7 @@ private theorem profile_chain (chain : List Segment)
     · simp only [valid,hactive,Bool.not_true,Bool.false_eq_true,ite_false,outer,ite_true,
         Bool.and_eq_true,decide_eq_true_eq] at hc
       obtain ⟨⟨⟨_,hpw⟩,hpz⟩,hcap⟩ := hc
-      obtain ⟨d6,d7,hdis,h6,h7⟩ := SparseOuter.actual_deductions hred _ _ hpw hpz hx₀ hx₁
+      obtain ⟨d6,d7,hdis,h6,h7⟩ := houter _ _ hpw hpz hx₀ hx₁
       exact tilted_segment_bound _ _ _ _ _ _ _ _ 0 x hx₀ hx₁ hv ht hcap d6 d7 h6 h7 hθ₀ hθ₁ (by simpa using hdis)
     · simp only [valid,hactive,Bool.not_true,Bool.false_eq_true,ite_false,outer,
         Bool.and_eq_true,decide_eq_true_eq] at hc
@@ -282,8 +296,10 @@ private theorem profile_cell (bandAt : ℚ → SparseStein.ScaleBand) {E : Type*
     (hred : CircularSharedReduction rowData V t Qh v)
     (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
     (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (bandAt l) → CentralDeductions V t Qh v (bandAt l)) :
-    ∃ s ∈ cells, (s.base.lo : ℝ) ≤ t ∧ ∀ tilt limit : ℚ, valid bandAt tilt limit s = true → V+(tilt:ℝ)*t^2 ≤ (limit:ℝ) :=
-  profile_chain cells checks.1 checks.2.2 bandAt hv ht₀ ht₁ hred hrows hcentral
+    ∃ s ∈ cells, (s.base.lo : ℝ) ≤ t ∧ ∀ tilt limit : ℚ,
+      valid SparseOuter.price bandAt tilt limit s = true → V+(tilt:ℝ)*t^2 ≤ (limit:ℝ) :=
+  profile_chain SparseOuter.price cells checks.1 checks.2.2 bandAt hv ht₀ ht₁
+    (SparseOuter.actual_deductions hred) hrows hcentral
 
 /-- The physical 06/07 deductions and a certified central pair of deductions close the cover. -/
 theorem profile_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -296,7 +312,7 @@ theorem profile_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ 
 
 /-- Price the extra first-chaos term in the same quadratic as each row mixture. -/
 def mixedCheck (a b c budget : ℚ) (bandAt : ℚ → SparseStein.ScaleBand := fun _ ↦ .whole) : Bool :=
-  cells.all (valid bandAt (b/a) ((budget-c)/a))
+  cells.all (valid SparseOuter.price bandAt (b/a) ((budget-c)/a))
 
 /-- The same physical phase pair obeys the sparse rows and pays the additional
 amplitude cost, including an interior quadratic maximum on any segment. -/
@@ -346,7 +362,22 @@ def riceShares : List (ℚ × ℚ × ℚ) := [
   (4059539762943421294892413284173771/4837034420756823638085206016000000, 271/400, 1953/2500),
   (2031669766038241228652199472973771/2418517210378411819042603008000000, 1967/2500, 508/625)]
 
-private def riceCells : List Segment := cells.map fun s ↦
+-- Refine the binding 06/07 interval (zero-based cell 14). Each pair records the
+-- amplitude and the row-07 share. The kernel checks the chain, prices and maxima.
+-- Agent-ID: codex-a6e3, #1251.
+private def outerKnots : List (ℚ × ℚ) := [
+  (4149/5120, 1638/10000), (8112/10000, 3039/10000), (8113/10000, 3204/10000),
+  (81132/100000, 3237/10000), (81134/100000, 3270/10000), (81145/100000, 3452/10000),
+  (2079/2560, 4540/10000)]
+
+private def refineOuter (s : Segment) : List Segment :=
+  if s.base.lo = 4149/5120 ∧ s.base.hi = 2079/2560 then
+    outerKnots.zipWith (fun l h ↦
+      {s with base := {s.base with lo := l.1, hi := h.1},
+        leftWeight := l.2, rightWeight := h.2}) outerKnots.tail
+  else [s]
+
+private def riceCells : List Segment := (cells.flatMap refineOuter).map fun s ↦
   match riceShares.lookup s.base.lo with
   | some (w,z) => {s with leftWeight := w, rightWeight := z}
   | none => s
@@ -357,22 +388,25 @@ private theorem riceChain :
       s.leftWeight ≤ 1 ∧ 0 ≤ s.rightWeight ∧ s.rightWeight ≤ 1)) = true := by
   decide +kernel
 
-/-- The physical budget below an arbitrary rational switch `cut`; every segment below `cut` is
-priced with its own admissible scale. -/
-def riceMixedCheckAt (cut a b c budget : ℚ) : Bool :=
-  riceCells.all (fun s ↦ decide (cut ≤ s.base.lo) || valid riceBand (b / a) ((budget - c) / a) s)
+/-- Test the same amplitude cover with a supplied outer price. -/
+def riceMixedCheckAtOfPrice (price : ℚ → ℚ) (cut a b c budget : ℚ) : Bool :=
+  riceCells.all fun s ↦
+    decide (cut ≤ s.base.lo) || valid price riceBand (b / a) ((budget - c) / a) s
 
-theorem rice_mixed_profile_below_at (cut a b c budget : ℚ) (ha : 0 < a)
-    (check : riceMixedCheckAt cut a b c budget = true)
+/-- Below the switch the outer deduction may use additional analytic information. -/
+theorem rice_mixed_profile_below_at_of_price (price : ℚ → ℚ)
+    (cut a b c budget : ℚ) (ha : 0 < a)
+    (check : riceMixedCheckAtOfPrice price cut a b c budget = true)
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10) (ht : t < cut)
-    (hred : CircularSharedReduction rowData V t Qh v)
+    (houter : OuterDeductions price V t Qh v)
     (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
     (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) →
       CentralDeductions V t Qh v (riceBand l)) :
     (a : ℝ)*V+(b : ℝ)*t^2+(c : ℝ) ≤ (budget : ℝ) := by
   obtain ⟨s, hs, hlo, bound⟩ :=
-    profile_chain riceCells riceChain.1 riceChain.2 riceBand hv ht₀ ht₁ hred hrows hcentral
+    profile_chain price riceCells riceChain.1 riceChain.2 riceBand hv ht₀ ht₁
+      houter hrows hcentral
   have hl : ¬ cut ≤ s.base.lo := by
     intro h
     exact ht.not_ge (((Rat.cast_le (K := ℝ)).2 h).trans hlo)
@@ -386,5 +420,22 @@ theorem rice_mixed_profile_below_at (cut a b c budget : ℚ) (ha : 0 < a)
     field_simp
   rw [he] at hv'
   linarith
+
+/-- The physical budget below an arbitrary rational switch `cut`; every segment below `cut` is
+priced with its own admissible scale. -/
+def riceMixedCheckAt (cut a b c budget : ℚ) : Bool :=
+  riceMixedCheckAtOfPrice SparseOuter.price cut a b c budget
+
+theorem rice_mixed_profile_below_at (cut a b c budget : ℚ) (ha : 0 < a)
+    (check : riceMixedCheckAt cut a b c budget = true)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {V t : ℝ} {Qh v : E} (hv : ‖v‖^2 = 2) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 9/10) (ht : t < cut)
+    (hred : CircularSharedReduction rowData V t Qh v)
+    (hrows : ∀ k m a, envRowAtPure envRowsTight massS m k = some a → RowOf a V t Qh v)
+    (hcentral : ∀ l : ℚ, (l : ℝ) ≤ t → ScaleChecked l (riceBand l) →
+      CentralDeductions V t Qh v (riceBand l)) :
+    (a : ℝ)*V+(b : ℝ)*t^2+(c : ℝ) ≤ (budget : ℝ) :=
+  rice_mixed_profile_below_at_of_price SparseOuter.price cut a b c budget ha check hv ht₀ ht₁ ht
+    (SparseOuter.actual_deductions hred) hrows hcentral
 
 end Grothe.Lower.SparseEnvelope
