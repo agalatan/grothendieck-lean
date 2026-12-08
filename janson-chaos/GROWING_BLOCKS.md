@@ -71,7 +71,9 @@ $$
 Thus $P\le(4-\epsilon)D$ for fixed $\epsilon>0$ suffices for eventual
 strictness. For arbitrary mixtures of degrees the same estimate holds
 when $P=o(D)$, without a separate assumption on $\theta_*$. The
-[companion proof](BLOCK_SPECTRUM.md) gives further mixed-order cases.
+[companion proof](BLOCK_SPECTRUM.md) proves (U1) under the more general
+condition $1\le\sum_{v\in e}p_v\le A$ with nonnegative vertex weights
+and a uniform $A$. Common degree $d$ gives $A=1$ via $p_v=1/d$.
 For each fixed $d\ge2$, [Section 7](#7-sharp-coefficient-at-each-fixed-degree)
 removes the condition on $P/D$ and gives the exact asymptotic coefficient.
 No effective threshold or unrestricted chaos comparison follows.
@@ -99,7 +101,8 @@ $f=\sum_S b_S\varepsilon_S$ one has
 $\|f\|_4^2\le\sum_S 3^{|S|} b_S^2$. Split $f=u+\varepsilon_n v$,
 average the fourth power over the last sign and use Cauchy–Schwarz
 to bound it after full averaging by $(\|u\|_4^2+3\|v\|_4^2)^2$.
-Induct starting with constants.
+The mixed coefficient in the fourth-power expansion is $6=2\cdot3$
+and the final coefficient is $1\le3^2$. Induct starting with constants.
 
 In fact no coordinate set meets every monomial once or twice. In the
 graph of selected coordinates a pair $i,j$ has hit count

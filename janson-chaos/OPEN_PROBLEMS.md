@@ -2,23 +2,46 @@
 
 [Research index](RESEARCH.md) · [Sources and replay](SOURCES.md) · [How to update this page](AGENTS.md)
 
-The main problem is the strict real comparison in **arbitrary dimension
-and order $d\ge5$**, for a nonzero polynomial in one Wiener chaos.
-Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$.
-All numbered items below are research questions. A sufficient condition
-can fail even when the comparison holds.
+The [disk argument](ENTROPY.md) gives a paper proof for arbitrary
+orders (**P, independently reviewed**, codex-4db8, #1196). The main task
+is to formalize it in Lean.
+The [moment comparison](SQUARED_TAILS.md) leaves open the extremal
+problem for $0<p<1$ and the maximum for non-even $p>2$.
+What is the optimal all-order decay of the [stability constant](ENTROPY_STABILITY.md)?
+
+Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$. The older questions
+below record other routes. The [disk proof](ENTROPY.md) (**P, independently reviewed**) settles their common target on paper
+and implies the near-maximizer convergence, without establishing all the
+proposed stronger intermediate signs.
 
 Two quantitative questions arise from the structured cases. Is the
 optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
-equal to its limiting value $1/96$? Can one bridge the intermediate
-coefficients between the [two Waring perturbation ranges](WARING.md#explicit-balls-for-mixed-wick-perturbations)?
+equal to its limiting value $1/96$? The [fourth-power deficit](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+bridges the two Waring perturbation ranges for odd $d\ge101$ and
+even $d\ge216$ pending independent review. Can one give explicit radii
+for the intermediate coefficients at the remaining orders from five?
 
 The [resolvent projection bound](RESOLVENT.md) now gives $.90743$
 in every degree. Can one combine its scalar approximation error with a
 constraint specific to a single chaos level? A continuous multiplier
 peaked at one cannot alone beat the [cosine example](MIXTURE.md#why-a-bound-for-approximate-eigenfunctions-alone-cannot-be-sharp).
 
-## 1. Control the whole signed remainder
+At weight five the [mixed quadratic bound](MIXED_STABILITY.md#the-weighted-boundary-at-five)
+excludes all nonlinear maximizers with zero ordinary fifth component.
+Can one control the conditional shift from a nonzero fifth component
+when the same weight-one variables also occur in the other terms?
+
+## 1. Alternative estimates for the signed remainder
+
+For squarefree chaos, can one bound the excess of a given coefficient
+signing over the [sign average](RANDOM_SIGNS.md) by less than a third
+of $c$ times the conditional standard deviation deficit, uniformly at
+large minimum order? Start with [short sign relations](COMMON_FACTORS.md)
+beyond the class-flip estimates. A [Walsh counterexample](WALSH_COVARIANCE.md)
+in every order above one rules out a pointwise covariance sign even
+with zero net signed remainder and asymptotically small normalized
+overlap. The missing step must use more than these conditions
+[P + C, author only · codex-a6e3 · #1120].
 
 In [Stein notation](STEIN.md) the precise missing bound is
 $$
@@ -42,6 +65,19 @@ optional projection onto $1,T,F,F^2$. Can the mode generator identities
 exclude the extremal polar isometry in that relaxation? A different
 sufficient comparison is the [Laplace test](CROSSING.md). Any
 nonlinear candidate must fail it at a positive scale.
+
+[Alternating two pairs of tensor slots](SLOT_GRAM.md) gives the
+first correction to the universal variance floor. Can the same signed squares control the mixed
+six-copy term $C$ directly, beyond the range $s\le1/93000$?
+[P + C for the stated bounds, author only · codex-a6e3 · #1147].
+
+The [sharp variance ratio](SHARP_VARIANCE.md) agrees with the Hermite
+value through order 100 and to every algebraic order at infinity.
+Does the [reversible chain](SHARP_VARIANCE.md#4-a-reversible-chain-on-nonaxial-triples)
+give (8) at every order for its quadratic right side? Its heat
+flow does not preserve the whole cone of pointwise signs. At order eight the two-pair squares
+and endpoint comparisons alone fail. A uniform positive decomposition
+has to account for the omitted boundary terms [#1164](https://github.com/agalatan/grothendieck-lean/issues/1164).
 
 Can the [finite-rank argument](FINITE_RANK.md) give an active dimension
 bound depending only on $d$ for a hypothetical weak violation?
@@ -72,13 +108,20 @@ The planar harmonic distinguishes first and second splits at a
 stationary point with $\lambda<1$. The Bochner identity (6) in
 [Energies](ENERGIES.md) averages the needed trace term over scales.
 
-Can the exponential base in the [four-factor bound](FOUR_FACTORS.md)
-$|\kappa(F,F,T,T)|\le 20\cdot8^d\sqrt{s}\,V/(3d^2(3d+1)^{3/4})$ be reduced to
+Can the exponential base in the [signed cubic bound](SIXTH_BOUND.md)
+$|\kappa(F,F,T,T)|\le 5(59/10)^d s^{3/2}$ be reduced to
 $125/27$ up to polynomial factors? The Hermite example forces at least
 this base even at arbitrarily small positive $s$, and the $L^4$ to
-$L^6$ estimate attains it for $s\ge1$. The small-$s$ argument keeps the central binomial factors of a Wick triangle.
-It still bounds each triangle contraction by the product of three norms.
-Can one exploit the fact that all three tensors come from the same $F$?
+$L^6$ estimate attains it for $s\ge1$. The bottleneck in [the partial product estimate](SIXTH_BOUND.md#2-a-bound-for-the-partial-products)
+is the range $k$ near $9d/5$. Can one retain nonconstant eigenspaces of
+the intersection matrix in the exchange of the two test tensors?
+
+The [cubic spectrum](CUBIC_SPECTRUM.md) reduces the comparison for
+$s\le d^3/(10000(49/4)^d)$ to the sufficient condition $\kappa_6\le s/80$.
+Can one prove $\kappa_6\le P(d)(125/27)^d s^{3/2}$ with polynomial $P$
+for $0<s<1$? The [three spectral moments](SIXTH_BOUND.md#1-center-the-three-spectral-moments)
+give base $59/10$ for this problem as well. Only an upper bound is
+needed [codex-a6e3, #1169].
 
 The [unscaled maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization)
 is a single Wick power. Does it also maximize the normalized ratio
@@ -129,11 +172,13 @@ limits show that an absolute error tending to zero is too much to ask.
 
 For squarefree supports with no three disjoint edges and pair
 codegree at most two, order six now follows from the [star case](STAR_SIX.md)
-and [disjoint-pair test](MATCHING_SIX.md). At order five, can one
-retain enough petal factors in the star calculation and
-charge the residual dependence in the two-hit tangent? The latter
-uses only the mean of the two-hit products at order six
-[P + C for order six, author only · codex-a6e3 · #1065].
+and [disjoint-pair test](MATCHING_SIX.md). At [order five](MATCHING_FIVE.md)
+the conditional spectral test handles maximum vertex degree at most 20.
+Deleting a vertex of higher degree leaves an intersecting family.
+The remaining case has no common point in this residual family, so
+there are at most 36 residual edges. Can one separate the petals by
+coordinate sign changes and retain more factors in the star estimate?
+[P + C for the stated cases, author only · codex-a6e3 · #1065].
 
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
 and a remainder. A projected product can contain contraction corrections.
@@ -157,9 +202,8 @@ arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
 also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
 the [linear case](LINEAR_MATCHING.md) works in every order from two.
-[Pair codegree two](PAIR_MATCHING.md) now works from order seven.
-In orders five and six, can the loss from repeated hits be paid by
-retaining more of the independent products in the star estimate?
+The [pair codegree two proof](PAIR_MATCHING.md) from order seven
+extends to [order six](MATCHING_SIX.md), with the order-five gap above.
 For larger codegrees even the choice of coordinates in
 [star smoothing](STAR_SMOOTHING.md) needs a substitute.
 The [balanced case](BALANCED.md) works without triple codegree
@@ -240,9 +284,15 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   near-maximizers. Can one convert these one-index restrictions to
   quantitative bounds on the asymmetric tensor cuts? The argument
   currently leaves correlations on large groups of indices open.
-- [Independent sums](WARING.md) gives a dyadic threshold
-  and a degree cutoff. Make both explicit, including the phase and the
-  infinite frequency tail, before joining to finite-order certificates.
+- [Independent sums](WARING.md) gives a qualitative dyadic threshold and degree
+  cutoff (extending to disjoint Hermite products), while
+  [all-degree orthogonal Waring](WARING_ALL_DEGREES.md) pairs 140-bit interval
+  checks across all finite and infinite ranges with uniform-in-$d$ arguments
+  for [odd orders from 101](WARING_ODD.md) and [even orders from 216](WARING_EVEN.md)
+  (currently author-only pending independent review). The
+  [Gram matrix tests](WARING.md#correlated-directions) admit small nonzero
+  correlations in those ranges. Arbitrary correlations and explicit degree
+  cutoffs for disjoint multi-factor Hermite products remain open.
 - [Blocks](BLOCKS.md) proves uniform decay of the dyadic mass for arbitrary
   $n=o(d)$ blocks and for harmonic $n=o(d^2)$ blocks. Does the latter
   range hold for every order-$d$ chaos? Uniform decay of $\mathbb E|F|$
@@ -294,7 +344,22 @@ the drift on the interval $0<s\le3/200000$ and join the two bounds.
 No new SOS search is needed. A separate general-order target is the Mehler
 calculation for [hyperplanes](DIRECTIONS.md).
 
+## Tracked GitHub task issues
+
+| Issue | Area | Target |
+|---|---|---|
+| [#1028](https://github.com/agalatan/grothendieck-lean/issues/1028) | Epic (`lean`, `infra`) | Standalone `janson-chaos/` package, degree-generic $d = 3, 4 \to d \ge 5$ unification, and `gaussian-hilbert` / `gaussian-field` adoption |
+| [#1042](https://github.com/agalatan/grothendieck-lean/issues/1042) | `lean` | Sharp $L^1$–$L^2$ formalization on fifth Wiener chaos ($d = 5$: $V_5$, $H_{4,1}$, $H_{3,2}$) |
+| [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059) | `research` | Control the integrated Stein deficit in arbitrary order |
+| [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062) | `lean` | Formalize sharp $d = 2$ comparison, 1-transversal hypergraphs, Rademacher–ChiSquare $10(N+d) \le 11d^2$ tilt, and hyperplane-zero / 1D Hermite bounds |
+| [#1063](https://github.com/agalatan/grothendieck-lean/issues/1063) | `lean` | Formalize $d = 3, 4$ fourth-cumulant linear stability gaps and common weighted support transfer |
+| [#1064](https://github.com/agalatan/grothendieck-lean/issues/1064) | `research` | Exclude nonlinear global weighted maximizers on $H_d^{\mathrm{gr}}(Z)$ via nodal-sum upper bounds, Mellin ratios, and cubic triangle variations |
+| [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065) | `research` | Extend multilinear hypergraph & Waring comparisons beyond 1-transversal supports ($\tau(\mathcal{H}) = 2$ & coupled Waring perturbations) |
+| [#1066](https://github.com/agalatan/grothendieck-lean/issues/1066) | `docs`, `infra` | Consolidate top-level `janson-chaos/*.md` topic notes into thematic `notes/` subdirectories once active Janson topic PRs land |
+
 ## Shortcuts already tested
+
+See [`BARRIERS.md`](BARRIERS.md) for the complete 14-item counterexample catalogue with exact witnesses and interval checkers (including 2-copy chaos non-monotonicity for $d \ge 3$, coordinate-by-coordinate Lindeberg failure at $d=2$, spherical/Helmholtz/$\mathrm{CD}(1,\infty)$ Wallis barriers, $\ge 3$ crossings of $\mathbb{E}[\tau_1(\psi_5)\mid |\psi_5|=r]-1$, and per-coordinate slice negativity).
 
 | Proposed inference | What prevents it |
 |---|---|

@@ -1,6 +1,6 @@
 import Chaos.Third.NearGaussCheck
 import Chaos.Third.SOSSound
-import Chaos.NearGauss.Mehler
+import Chaos.NearGauss.BoundaryTerms
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -489,69 +489,9 @@ lemma hasDerivAt_multM_psi (k : ℕ) {z : ℝ} (hz0 : 0 < z) (hz1 : z < 1) (x : 
         - 6 * z ^ 5 * multM k z
             * (z ^ 6 * chiTheta (z ^ 6) x - x * psiTheta' (z ^ 6) x
                 + ((k : ℝ) / 3) * psiTheta (z ^ 6) x)) z := by
-  have hz6_lt1 : z ^ 6 < 1 := pow_lt_one₀ hz0.le hz1 (by decide)
-  have h1z : 0 < 1 - z ^ 6 := sub_pos.2 hz6_lt1
-  have hs_pos : 0 < √(1 - z ^ 6) := Real.sqrt_pos.2 h1z
-  obtain ⟨_, hs3, _, _, _, _, _⟩ := sqrt_pows h1z.le
-  have hk6 : ((k : ℝ) + 6) ≠ 0 := by positivity
-  -- Derivative of `A_k(u) := 2 u^6 multM k u = -(6 / (k + 6)) * (u^{-k} - u^6)` near `z > 0`:
-  let Ak (u : ℝ) : ℝ := -(6 / ((k : ℝ) + 6)) * (1 / u ^ k - u ^ 6)
-  have hAk_eq : ∀ᶠ u in nhds z, 2 * u ^ 6 * multM k u = Ak u := by
-    filter_upwards [Ioi_mem_nhds hz0] with u hu
-    have hu0 : u ≠ 0 := (Set.mem_Ioi.1 hu).ne'
-    dsimp only [Ak, multM]
-    rw [pow_add]
-    field_simp [hu0, hk6]; ring
-  have hd_Ak : HasDerivAt Ak ((6 / ((k : ℝ) + 6)) * ((k : ℝ) / z ^ (k + 1) + 6 * z ^ 5)) z := by
-    dsimp only [Ak]
-    have hp_inv : HasDerivAt (fun u : ℝ ↦ 1 / u ^ k) (-(k : ℝ) / z ^ (k + 1)) z := by
-      refine ((hda_const 1 z).div
-        (hda_pow k z) (pow_ne_zero k hz0.ne')).congr_deriv ?_
-      rcases k with _ | k'
-      · simp
-      · simp only [Nat.add_sub_cancel, pow_succ]; field_simp [hz0.ne']; ring
-    have hd_sub := hda_sub hp_inv (hda_pow 6 z)
-    exact (hd_sub.const_mul (-(6 / ((k : ℝ) + 6)))).congr_deriv (by push_cast; ring)
-  have hd_A : HasDerivAt (fun u ↦ 2 * u ^ 6 * multM k u)
-      ((6 / ((k : ℝ) + 6)) * ((k : ℝ) / z ^ (k + 1) + 6 * z ^ 5)) z :=
-    hd_Ak.congr_of_eventuallyEq hAk_eq
-  have hd_psi_z : HasDerivAt (fun u ↦ psiTheta (u ^ 6) x)
-      (6 * z ^ 5 * ((1 / (2 * (1 - z ^ 6)) - x ^ 2 / (2 * (1 - z ^ 6) ^ 2)) * mehlerE (z ^ 6) x
-        + (1 / 2) * (x ^ 2 - 1) - (z ^ 6 / 4) * (x ^ 4 - 6 * x ^ 2 + 3))) z :=
-    hda_comp_pow6 (hasDerivAt_psiTheta_theta hz6_lt1 x)
-  -- Check algebraic PDE `-2 * z^6 * ∂_θ ψ = z^6 * χ - x * ψ'` first:
-  have hpde : -2 * z ^ 6
-        * ((1 / (2 * (1 - z ^ 6)) - x ^ 2 / (2 * (1 - z ^ 6) ^ 2)) * mehlerE (z ^ 6) x
-          + (1 / 2) * (x ^ 2 - 1) - (z ^ 6 / 4) * (x ^ 4 - 6 * x ^ 2 + 3))
-      = z ^ 6 * chiTheta (z ^ 6) x - x * psiTheta' (z ^ 6) x := by
-    unfold chiTheta psiTheta' mehlerE
-    rw [hs3]
-    field_simp [h1z.ne', hs_pos.ne']
-    ring
-  -- Check multiplier ODE `dA + 2 * k * z^5 * multM k z = 6 * z^5`:
-  have hode : (6 / ((k : ℝ) + 6)) * ((k : ℝ) / z ^ (k + 1) + 6 * z ^ 5)
-      + 2 * (k : ℝ) * z ^ 5 * multM k z = 6 * z ^ 5 := by
-    unfold multM
-    rw [pow_add, pow_add]
-    field_simp [hz0.ne', hk6]; ring
-  refine (hd_A.mul hd_psi_z).congr_deriv ?_
-  calc (6 / ((k : ℝ) + 6)) * ((k : ℝ) / z ^ (k + 1) + 6 * z ^ 5) * psiTheta (z ^ 6) x
-        + 2 * z ^ 6 * multM k z
-          * (6 * z ^ 5
-            * ((1 / (2 * (1 - z ^ 6)) - x ^ 2 / (2 * (1 - z ^ 6) ^ 2)) * mehlerE (z ^ 6) x
-              + (1 / 2) * (x ^ 2 - 1) - (z ^ 6 / 4) * (x ^ 4 - 6 * x ^ 2 + 3)))
-      = ((6 / ((k : ℝ) + 6)) * ((k : ℝ) / z ^ (k + 1) + 6 * z ^ 5)
-          + 2 * (k : ℝ) * z ^ 5 * multM k z) * psiTheta (z ^ 6) x
-        - 6 * z ^ 5 * multM k z
-          * ((-2 * z ^ 6
-              * ((1 / (2 * (1 - z ^ 6)) - x ^ 2 / (2 * (1 - z ^ 6) ^ 2)) * mehlerE (z ^ 6) x
-                + (1 / 2) * (x ^ 2 - 1) - (z ^ 6 / 4) * (x ^ 4 - 6 * x ^ 2 + 3)))
-              + ((k : ℝ) / 3) * psiTheta (z ^ 6) x) := by ring
-    _ = 6 * z ^ 5 * psiTheta (z ^ 6) x
-        - 6 * z ^ 5 * multM k z
-          * (z ^ 6 * chiTheta (z ^ 6) x - x * psiTheta' (z ^ 6) x
-              + ((k : ℝ) / 3) * psiTheta (z ^ 6) x) := by
-        rw [hode, hpde]
+  have h := Chaos.NearGauss.Multipliers.hasDerivAt_multM_psi (d := 3) (by decide) k hz0 hz1 x
+  norm_num [Chaos.NearGauss.Multipliers.multM, multM] at h ⊢
+  exact h
 
 /-- Combined `z`-derivative identity for `2 z⁶ Q_{k,ℓ}(z) χ_{z⁶}(x)` on `z ∈ (0, 1)`. -/
 lemma hasDerivAt_multQ_chi {k l : ℕ} (hk : k = 2 ∨ k = 4)
@@ -562,139 +502,13 @@ lemma hasDerivAt_multQ_chi {k l : ℕ} (hk : k = 2 ∨ k = 4)
         - 6 * z ^ 5 * multQ k l z
             * (chiTheta'' (z ^ 6) x - x * chiTheta' (z ^ 6) x
                 + ((l : ℝ) / 3) * chiTheta (z ^ 6) x)) z := by
-  have hz6_lt1 : z ^ 6 < 1 := pow_lt_one₀ hz0.le hz1 (by decide)
-  have hkl_pos : (0 : ℝ) < (l : ℝ) + 6 - (k : ℝ) := by
-    rcases hk with rfl | rfl <;> rcases hl with rfl | rfl | rfl | rfl | rfl <;> norm_num
-  have hl12 : ((l : ℝ) + 12) ≠ 0 := by positivity
-  have hk6 : ((k : ℝ) + 6) ≠ 0 := by positivity
-  let Bkl (u : ℝ) : ℝ := -(18 / ((l : ℝ) + 6 - (k : ℝ)))
-    * ((1 / u ^ l - u ^ 12) / ((l : ℝ) + 12) - (u ^ (6 - k) - u ^ 12) / ((k : ℝ) + 6))
-  have hB_eq : ∀ᶠ u in nhds z, 2 * u ^ 6 * multQ k l u = Bkl u := by
-    filter_upwards [Ioi_mem_nhds hz0] with u hu
-    have hu0 : u ≠ 0 := (Set.mem_Ioi.1 hu).ne'
-    dsimp only [Bkl, multQ, multW]
-    rw [pow_add u l 12]
-    rcases hk with rfl | rfl
-    · norm_num; field_simp [hu0, hkl_pos.ne', hl12]; ring
-    · norm_num; field_simp [hu0, hkl_pos.ne', hl12]; ring
-  have hd_inv_l : HasDerivAt (fun u : ℝ ↦ 1 / u ^ l) (-(l : ℝ) / z ^ (l + 1)) z := by
-    refine ((hda_const 1 z).div (hda_pow l z)
-      (pow_ne_zero l hz0.ne')).congr_deriv ?_
-    rcases l with _ | l'
-    · simp
-    · simp only [Nat.add_sub_cancel, pow_succ]; field_simp [hz0.ne']; ring
-  have hd_6k : HasDerivAt (fun u : ℝ ↦ u ^ (6 - k)) ((6 - (k : ℝ)) * z ^ (5 - k)) z := by
-    rcases hk with rfl | rfl
-    · exact (hda_pow 4 z).congr_deriv (by norm_num)
-    · exact (hda_pow 2 z).congr_deriv (by norm_num)
-  have hd_Bkl : HasDerivAt Bkl
-      (-(18 / ((l : ℝ) + 6 - (k : ℝ)))
-        * ((-(l : ℝ) / z ^ (l + 1) - 12 * z ^ 11) / ((l : ℝ) + 12)
-          - ((6 - (k : ℝ)) * z ^ (5 - k) - 12 * z ^ 11) / ((k : ℝ) + 6))) z := by
-    dsimp only [Bkl]
-    have ht1 := (hda_sub hd_inv_l (hda_pow 12 z)).div_const ((l : ℝ) + 12)
-    have ht2 := (hda_sub hd_6k (hda_pow 12 z)).div_const ((k : ℝ) + 6)
-    exact ((hda_sub ht1 ht2).const_mul
-      (-(18 / ((l : ℝ) + 6 - (k : ℝ))))).congr_deriv (by push_cast; ring)
-  have hd_B : HasDerivAt (fun u ↦ 2 * u ^ 6 * multQ k l u)
-      (-(18 / ((l : ℝ) + 6 - (k : ℝ)))
-        * ((-(l : ℝ) / z ^ (l + 1) - 12 * z ^ 11) / ((l : ℝ) + 12)
-          - ((6 - (k : ℝ)) * z ^ (5 - k) - 12 * z ^ 11) / ((k : ℝ) + 6))) z :=
-    hd_Bkl.congr_of_eventuallyEq hB_eq
-  have hd_chi_z : HasDerivAt (fun u ↦ chiTheta (u ^ 6) x)
-      (6 * z ^ 5 * (-(1 / 2)
-        * (((1 / √(1 - z ^ 6) ^ 5) * h4Hermite (z ^ 6 * x ^ 2 / (1 - z ^ 6)) - 3)
-          - x ^ 2 * ((1 / √(1 - z ^ 6) ^ 5) * (3 - z ^ 6 * x ^ 2 / (1 - z ^ 6))
-            * Real.exp (-(z ^ 6 * x ^ 2) / (2 * (1 - z ^ 6))) - 3)))) z :=
-    hda_comp_pow6 (hasDerivAt_chiTheta_theta hz6_lt1 x)
-  have hpde : -2 * z ^ 6
-        * (-(1 / 2) * (((1 / √(1 - z ^ 6) ^ 5) * h4Hermite (z ^ 6 * x ^ 2 / (1 - z ^ 6)) - 3)
-          - x ^ 2 * ((1 / √(1 - z ^ 6) ^ 5) * (3 - z ^ 6 * x ^ 2 / (1 - z ^ 6))
-              * Real.exp (-(z ^ 6 * x ^ 2) / (2 * (1 - z ^ 6))) - 3)))
-      = chiTheta'' (z ^ 6) x - x * chiTheta' (z ^ 6) x := by
-    have h1z : 0 < 1 - z ^ 6 := sub_pos.2 hz6_lt1
-    have hs_pos : 0 < √(1 - z ^ 6) := Real.sqrt_pos.2 h1z
-    obtain ⟨_, hs3, _, hs5, _, _, _⟩ := sqrt_pows h1z.le
-    unfold chiTheta'' chiTheta'
-    rw [hs3, hs5]
-    field_simp [h1z.ne', hs_pos.ne']
-  have hode : -(18 / ((l : ℝ) + 6 - (k : ℝ)))
-        * ((-(l : ℝ) / z ^ (l + 1) - 12 * z ^ 11) / ((l : ℝ) + 12)
-          - ((6 - (k : ℝ)) * z ^ (5 - k) - 12 * z ^ 11) / ((k : ℝ) + 6))
-      + 2 * (l : ℝ) * z ^ 5 * multQ k l z
-      = 6 * z ^ 5 * (-z ^ 6 * multM k z) := by
-    unfold multQ multW multM
-    rcases hk with rfl | rfl <;> rcases hl with rfl | rfl | rfl | rfl | rfl <;>
-      (norm_num; field_simp [hz0.ne']; ring)
-  refine (hd_B.mul hd_chi_z).congr_deriv ?_
-  set dB_val := -(18 / ((l : ℝ) + 6 - (k : ℝ)))
-    * ((-(l : ℝ) / z ^ (l + 1) - 12 * z ^ 11) / ((l : ℝ) + 12)
-      - ((6 - (k : ℝ)) * z ^ (5 - k) - 12 * z ^ 11) / ((k : ℝ) + 6))
-  set dTh_val := -(1 / 2)
-    * (((1 / √(1 - z ^ 6) ^ 5) * h4Hermite (z ^ 6 * x ^ 2 / (1 - z ^ 6)) - 3)
-      - x ^ 2 * ((1 / √(1 - z ^ 6) ^ 5) * (3 - z ^ 6 * x ^ 2 / (1 - z ^ 6))
-          * Real.exp (-(z ^ 6 * x ^ 2) / (2 * (1 - z ^ 6))) - 3))
-  calc dB_val * chiTheta (z ^ 6) x + 2 * z ^ 6 * multQ k l z * (6 * z ^ 5 * dTh_val)
-      = (dB_val + 2 * (l : ℝ) * z ^ 5 * multQ k l z) * chiTheta (z ^ 6) x
-        - 6 * z ^ 5 * multQ k l z
-          * ((-2 * z ^ 6 * dTh_val) + ((l : ℝ) / 3) * chiTheta (z ^ 6) x) := by
-        ring
-    _ = 6 * z ^ 5 * (-z ^ 6 * multM k z) * chiTheta (z ^ 6) x
-        - 6 * z ^ 5 * multQ k l z
-          * (chiTheta'' (z ^ 6) x - x * chiTheta' (z ^ 6) x
-              + ((l : ℝ) / 3) * chiTheta (z ^ 6) x) := by
-        rw [hode, hpde]
+  have h := Chaos.NearGauss.Multipliers.hasDerivAt_multQ_chi
+    (d := 3) (k := k) (l := l) (by decide) (by omega) hz0 hz1 x
+  norm_num [Chaos.NearGauss.Multipliers.multQ, Chaos.NearGauss.Multipliers.multW,
+    Chaos.NearGauss.Multipliers.multM, multQ, multW, multM] at h ⊢
+  exact h
 
-/-- Second-order Taylor bound at `z = 1`: if `f 1 = f' 1 = 0` and `|f'' t| ≤ M` on `[1/2, 1]`,
-then `|f z| ≤ M * (1 - z)²` for all `z ∈ [1/2, 1]`. -/
-lemma abs_le_sq_one_sub_of_deriv2 {f f' f'' : ℝ → ℝ} {M : ℝ}
-    (hM : 0 ≤ M) (hf1 : f 1 = 0) (hf'1 : f' 1 = 0)
-    (hd1 : ∀ t ∈ Set.Icc (1 / 2 : ℝ) 1, HasDerivAt f (f' t) t)
-    (hd2 : ∀ t ∈ Set.Icc (1 / 2 : ℝ) 1, HasDerivAt f' (f'' t) t)
-    (hcont2 : ContinuousOn f'' (Set.Icc (1 / 2 : ℝ) 1))
-    (hb2 : ∀ t ∈ Set.Icc (1 / 2 : ℝ) 1, |f'' t| ≤ M)
-    {z : ℝ} (hz_lo : 1 / 2 ≤ z) (hz_hi : z ≤ 1) :
-    |f z| ≤ M * (1 - z) ^ 2 := by
-  have hf'_le : ∀ y ∈ Set.Icc z 1, |f' y| ≤ M * (1 - z) := fun y hy ↦ by
-    have hy_sub : Set.Icc y 1 ⊆ Set.Icc (1 / 2 : ℝ) 1 :=
-      fun t ht ↦ ⟨hz_lo.trans (hy.1.trans ht.1), ht.2⟩
-    have hftc' := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := y) (b := 1) (f := f')
-      (fun t ht ↦ by rw [Set.uIcc_of_le hy.2] at ht; exact hd2 t (hy_sub ht))
-      ((hcont2.mono hy_sub).intervalIntegrable_of_Icc hy.2)
-    rw [hf'1, zero_sub] at hftc'
-    have hb' : ∀ t ∈ Set.uIoc y 1, ‖f'' t‖ ≤ M := fun t ht ↦ by
-      rw [Set.uIoc_of_le hy.2] at ht
-      rw [Real.norm_eq_abs]
-      exact hb2 t ⟨hz_lo.trans (hy.1.trans ht.1.le), ht.2⟩
-    have hnorm' := intervalIntegral.norm_integral_le_of_norm_le_const hb'
-    rw [hftc', norm_neg, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 hy.2)] at hnorm'
-    exact hnorm'.trans (mul_le_mul_of_nonneg_left (by linarith [hy.1]) hM)
-  have hz_sub : Set.Icc z 1 ⊆ Set.Icc (1 / 2 : ℝ) 1 :=
-    fun t ht ↦ ⟨hz_lo.trans ht.1, ht.2⟩
-  have hcont1 : ContinuousOn f' (Set.Icc z 1) :=
-    fun t ht ↦ (hd2 t (hz_sub ht)).continuousAt.continuousWithinAt
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := z) (b := 1) (f := f)
-    (fun t ht ↦ by rw [Set.uIcc_of_le hz_hi] at ht; exact hd1 t (hz_sub ht))
-    (hcont1.intervalIntegrable_of_Icc hz_hi)
-  rw [hf1, zero_sub] at hftc
-  have hb1 : ∀ y ∈ Set.uIoc z 1, ‖f' y‖ ≤ M * (1 - z) := fun y hy ↦ by
-    rw [Set.uIoc_of_le hz_hi] at hy
-    rw [Real.norm_eq_abs]
-    exact hf'_le y ⟨hy.1.le, hy.2⟩
-  have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const hb1
-  rw [hftc, norm_neg, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 hz_hi)] at hnorm
-  exact hnorm.trans_eq (by ring)
-
-private lemma one_sub_pow_le {z : ℝ} (hz0 : 0 ≤ z) (hz1 : z ≤ 1) :
-    ∀ n : ℕ, 1 - z ^ n ≤ (n : ℝ) * (1 - z)
-  | 0 => by simp
-  | n + 1 => by
-    have ih := one_sub_pow_le hz0 hz1 n
-    have hzn : z ^ n ≤ 1 := pow_le_one₀ hz0 hz1
-    have hsplit : 1 - z ^ (n + 1) = (1 - z ^ n) + z ^ n * (1 - z) := by ring
-    rw [hsplit, Nat.cast_succ]
-    have h2 : z ^ n * (1 - z) ≤ 1 * (1 - z) := mul_le_mul_of_nonneg_right hzn (sub_nonneg.2 hz1)
-    linarith
+alias abs_le_sq_one_sub_of_deriv2 := Chaos.NearGauss.Boundary.abs_le_sq_one_sub_of_deriv2
 
 /-- Step-1 `[ε, 1 - ε]` boundary difference for mode `k`. -/
 def bdryStep1 (k : ℕ) (ε x : ℝ) : ℝ :=
@@ -704,126 +518,14 @@ def bdryStep1 (k : ℕ) (ε x : ℝ) : ℝ :=
 /-- Uniform `O(√ε * (1 + x⁶))` bound on `bdryStep1` for `0 < ε ≤ 1 / 4`. -/
 lemma abs_bdryStep1_le {k : ℕ} (hk : k = 2 ∨ k = 4) {ε : ℝ} (hε0 : 0 < ε) (hε4 : ε ≤ 1 / 4)
     (x : ℝ) : |bdryStep1 k ε x| ≤ 5200 * √ε * (1 + x ^ 6) := by
-  have hε_le_sq : ε ≤ √ε := by
-    have hsq : √ε * √ε = ε := Real.mul_self_sqrt hε0.le
-    have hs1 : √ε ≤ 1 := Real.sqrt_le_one.2 (by linarith)
-    nlinarith [Real.sqrt_pos.2 hε0]
-  -- Endpoint `z = ε`:
-  have h_lo : |2 * ε ^ 6 * multM k ε * psiTheta (ε ^ 6) x| ≤ 4500 * √ε * (1 + x ^ 6) := by
-    have hε6_half : ε ^ 6 ≤ 1 / 2 := by
-      calc ε ^ 6 ≤ (1 / 4 : ℝ) ^ 6 := pow_le_pow_left₀ hε0.le hε4 6
-        _ ≤ 1 / 2 := by norm_num
-    have hp := abs_psiTheta_le_small (pow_nonneg hε0.le 6) hε6_half x
-    have hm_le : |2 * ε ^ 6 * multM k ε| ≤ 1 / ε ^ k := by
-      unfold multM
-      have hrew : 2 * ε ^ 6 * (-(3 / ((k : ℝ) + 6)) * (1 / ε ^ (k + 6) - 1))
-          = -(6 / ((k : ℝ) + 6)) * (1 / ε ^ k - ε ^ 6) := by
-        rw [pow_add]; field_simp [hε0.ne', show ((k : ℝ) + 6) ≠ 0 by positivity]; ring
-      rw [hrew, abs_mul, abs_neg, abs_of_pos (by positivity)]
-      have hεk_ge1 : 1 ≤ 1 / ε ^ k :=
-        one_le_one_div (pow_pos hε0 k) (pow_le_one₀ hε0.le (by linarith))
-      have hsub_pos : 0 ≤ 1 / ε ^ k - ε ^ 6 := by linarith [pow_pos hε0 6]
-      rw [abs_of_nonneg hsub_pos]
-      have hfac : (6 / ((k : ℝ) + 6)) ≤ 1 := by rcases hk with rfl | rfl <;> norm_num
-      have hsub_le : 1 / ε ^ k - ε ^ 6 ≤ 1 / ε ^ k := by linarith [pow_pos hε0 6]
-      exact (mul_le_of_le_one_left hsub_pos hfac).trans hsub_le
-    rw [abs_mul]
-    calc |2 * ε ^ 6 * multM k ε| * |psiTheta (ε ^ 6) x|
-        ≤ (1 / ε ^ k) * (4500 * (ε ^ 6) ^ 3 * (1 + x ^ 6)) :=
-          mul_le_mul hm_le hp (abs_nonneg _) (by positivity)
-      _ = 4500 * ε ^ (18 - k) * (1 + x ^ 6) := by
-          rcases hk with rfl | rfl <;> (norm_num; field_simp [hε0.ne'])
-      _ ≤ 4500 * √ε * (1 + x ^ 6) := by
-          have hp_le : ε ^ (18 - k) ≤ ε := by
-            rcases hk with rfl | rfl
-            · norm_num; exact pow_le_of_le_one hε0.le (by linarith) (by decide)
-            · norm_num; exact pow_le_of_le_one hε0.le (by linarith) (by decide)
-          have h1 : 4500 * ε ^ (18 - k) ≤ 4500 * √ε := by linarith
-          exact mul_le_mul_of_nonneg_right h1 (by positivity)
-  -- Endpoint `z = 1 - ε`:
-  have h_hi : |2 * (1 - ε) ^ 6 * multM k (1 - ε) * psiTheta ((1 - ε) ^ 6) x|
-      ≤ 700 * √ε * (1 + x ^ 6) := by
-    set z := 1 - ε
-    have hz_lo : 1 / 2 ≤ z := by dsimp only [z]; linarith
-    have hz_hi : z < 1 := by dsimp only [z]; linarith
-    have hz0 : 0 < z := by linarith
-    have hm_hi : |2 * z ^ 6 * multM k z| ≤ 96 * ε := by
-      unfold multM
-      have hrew : 2 * z ^ 6 * (-(3 / ((k : ℝ) + 6)) * (1 / z ^ (k + 6) - 1))
-          = -(6 / ((k : ℝ) + 6)) * ((1 - z ^ (k + 6)) / z ^ k) := by
-        rw [pow_add]; field_simp [hz0.ne', show ((k : ℝ) + 6) ≠ 0 by positivity]; ring
-      rw [hrew, abs_mul, abs_neg, abs_of_pos (by positivity), abs_div,
-        abs_of_nonneg (sub_nonneg.2 (pow_le_one₀ hz0.le hz_hi.le)), abs_of_pos (pow_pos hz0 k)]
-      have hnum := one_sub_pow_le hz0.le hz_hi.le (k + 6)
-      have h1z : 1 - z = ε := by dsimp only [z]; ring
-      rw [h1z, Nat.cast_add, Nat.cast_ofNat] at hnum
-      have hzk : (1 / 16 : ℝ) ≤ z ^ k := by
-        rcases hk with rfl | rfl
-        · calc (1 / 16 : ℝ) ≤ (1 / 2 : ℝ) ^ 2 := by norm_num
-            _ ≤ z ^ 2 := pow_le_pow_left₀ (by norm_num) hz_lo 2
-        · calc (1 / 16 : ℝ) = (1 / 2 : ℝ) ^ 4 := by norm_num
-            _ ≤ z ^ 4 := pow_le_pow_left₀ (by norm_num) hz_lo 4
-      have hdiv : (1 - z ^ (k + 6)) / z ^ k ≤ ((k : ℝ) + 6) * ε * 16 := by
-        rw [div_le_iff₀ (pow_pos hz0 k)]
-        calc 1 - z ^ (k + 6) ≤ ((k : ℝ) + 6) * ε := hnum
-          _ = (((k : ℝ) + 6) * ε * 16) * (1 / 16) := by ring
-          _ ≤ (((k : ℝ) + 6) * ε * 16) * z ^ k :=
-              mul_le_mul_of_nonneg_left hzk (by positivity)
-      calc (6 / ((k : ℝ) + 6)) * ((1 - z ^ (k + 6)) / z ^ k)
-          ≤ (6 / ((k : ℝ) + 6)) * (((k : ℝ) + 6) * ε * 16) :=
-            mul_le_mul_of_nonneg_left hdiv (by positivity)
-        _ = 96 * ε := by field_simp [show ((k : ℝ) + 6) ≠ 0 by positivity]; ring
-    have h1z6_ge : ε ≤ 1 - z ^ 6 := by
-      have hfac : 1 - z ^ 6 = (1 - z) * (1 + z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5) := by ring
-      have hsum : 1 ≤ 1 + z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 := by
-        have : 0 ≤ z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 := by positivity
-        linarith
-      have h1z : 1 - z = ε := by dsimp only [z]; ring
-      rw [hfac, h1z]
-      exact le_mul_of_one_le_right hε0.le hsum
-    have hpsi_hi : |psiTheta (z ^ 6) x| ≤ 1 / √ε + 6 * (1 + x ^ 6) := by
-      unfold psiTheta mehlerE
-      have h1z6 : 0 < 1 - z ^ 6 := by linarith
-      have he_le : Real.exp (-(z ^ 6 * x ^ 2) / (2 * (1 - z ^ 6))) ≤ 1 :=
-        Real.exp_le_one_iff.2 (div_nonpos_of_nonpos_of_nonneg
-          (neg_nonpos.2 (mul_nonneg (pow_nonneg hz0.le 6) (sq_nonneg x)))
-          (by positivity))
-      have hm_le : |(1 / √(1 - z ^ 6)) * Real.exp (-(z ^ 6 * x ^ 2) / (2 * (1 - z ^ 6)))|
-          ≤ 1 / √ε := by
-        rw [abs_of_pos (by positivity)]
-        exact (mul_le_of_le_one_right (by positivity) he_le).trans
-          (one_div_le_one_div_of_le (Real.sqrt_pos.2 hε0) (Real.sqrt_le_sqrt h1z6_ge))
-      have hz6_le1 : z ^ 6 ≤ 1 := pow_le_one₀ hz0.le hz_hi.le
-      have hx2_6 : x ^ 2 ≤ 1 + x ^ 6 := by
-        nlinarith [sq_nonneg (x ^ 3 - x), sq_nonneg (x ^ 2 - 1), pow_nonneg (sq_nonneg x) 3]
-      have hx4_6 : x ^ 4 ≤ 1 + x ^ 6 := by
-        nlinarith [sq_nonneg (x ^ 3 - x), sq_nonneg (x ^ 2 - 1), pow_nonneg (sq_nonneg x) 3]
-      set mE := (1 / √(1 - z ^ 6)) * Real.exp (-(z ^ 6 * x ^ 2) / (2 * (1 - z ^ 6)))
-      rw [abs_le]
-      constructor <;> nlinarith [le_abs_self mE, neg_abs_le mE,
-        pow_nonneg hz0.le 6, mul_nonneg (pow_nonneg hz0.le 6) (sq_nonneg x),
-        mul_nonneg (pow_nonneg hz0.le 12) (sq_nonneg x),
-        mul_nonneg (pow_nonneg hz0.le 12) (pow_nonneg (sq_nonneg x) 2),
-        pow_le_one₀ hz0.le hz_hi.le (n := 12)]
-    rw [abs_mul]
-    have hmul := mul_le_mul hm_hi hpsi_hi (abs_nonneg _) (by positivity)
-    have hsq_div : ε * (1 / √ε) = √ε := by
-      have hs0 : √ε ≠ 0 := (Real.sqrt_pos.2 hε0).ne'
-      have hsq2 : √ε * √ε = ε := Real.mul_self_sqrt hε0.le
-      field_simp [hs0]; linarith
-    have hexp_r : 96 * ε * (1 / √ε + 6 * (1 + x ^ 6))
-        = 96 * (ε * (1 / √ε)) + 576 * ε * (1 + x ^ 6) := by ring
-    rw [hexp_r, hsq_div] at hmul
-    have hx6_nn : 0 ≤ x ^ 6 := Even.pow_nonneg (by decide) x
-    have hε_x6 : ε * (1 + x ^ 6) ≤ √ε * (1 + x ^ 6) :=
-      mul_le_mul_of_nonneg_right hε_le_sq (by linarith)
-    nlinarith [Real.sqrt_pos.2 hε0]
-  unfold bdryStep1
-  have hsub := abs_sub_le (2 * (1 - ε) ^ 6 * multM k (1 - ε) * psiTheta ((1 - ε) ^ 6) x) 0
-    (2 * ε ^ 6 * multM k ε * psiTheta (ε ^ 6) x)
-  rw [sub_zero, zero_sub, abs_neg] at hsub
-  have hx6_nn : 0 ≤ x ^ 6 := Even.pow_nonneg (by decide) x
-  nlinarith [Real.sqrt_pos.2 hε0]
+  have h := Chaos.NearGauss.Endpoint.boundaryM (d := 3) (k := k)
+    (by decide) (by omega) hε0 hε4 x
+  have hc : 4500 + 14 * (3 : ℝ) * 2 ^ k ≤ 5200 := by
+    rcases hk with rfl | rfl <;> norm_num
+  have h' := h.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hc (Real.sqrt_nonneg ε)) (by positivity))
+  norm_num [bdryStep1, multM, Chaos.NearGauss.Multipliers.multM] at h' ⊢
+  exact h'
 
 /-- Step-2 `[ε, 1 - ε]` boundary difference for mode `(k, ℓ)`. -/
 def bdryStep2 (k l : ℕ) (ε x : ℝ) : ℝ :=
@@ -835,202 +537,15 @@ lemma abs_bdryStep2_le {k l : ℕ} (hk : k = 2 ∨ k = 4)
     (hl : l = 0 ∨ l = 2 ∨ l = 4 ∨ l = 6 ∨ l = 8)
     {ε : ℝ} (hε0 : 0 < ε) (hε4 : ε ≤ 1 / 4) (x : ℝ) :
     |bdryStep2 k l ε x| ≤ 4000000 * √ε * (1 + x ^ 4) := by
-  have hε_le_sq : ε ≤ √ε := by
-    have hsq : √ε * √ε = ε := Real.mul_self_sqrt hε0.le
-    have hs1 : √ε ≤ 1 := Real.sqrt_le_one.2 (by linarith)
-    nlinarith [Real.sqrt_pos.2 hε0]
-  have hkl_ge2 : (2 : ℝ) ≤ (l : ℝ) + 6 - (k : ℝ) := by
-    rcases hk with rfl | rfl <;> rcases hl with rfl | rfl | rfl | rfl | rfl <;> norm_num
-  -- Endpoint `z = ε`:
-  have h_lo : |2 * ε ^ 6 * multQ k l ε * chiTheta (ε ^ 6) x| ≤ 16200 * √ε * (1 + x ^ 4) := by
-    have hε6_half : ε ^ 6 ≤ 1 / 2 := by
-      calc ε ^ 6 ≤ (1 / 4 : ℝ) ^ 6 := pow_le_pow_left₀ hε0.le hε4 6
-        _ ≤ 1 / 2 := by norm_num
-    have hc := abs_chiTheta_le_small (pow_nonneg hε0.le 6) hε6_half x
-    have hq_le : |2 * ε ^ 6 * multQ k l ε| ≤ 9 * (1 / ε ^ l) := by
-      unfold multQ multW
-      have hrew : 2 * ε ^ 6 * (-ε ^ 6 * ((9 / ((l : ℝ) + 6 - (k : ℝ)))
-            * ((1 / ε ^ (l + 12) - 1) / ((l : ℝ) + 12)
-              - (1 / ε ^ (k + 6) - 1) / ((k : ℝ) + 6))))
-          = -(18 / ((l : ℝ) + 6 - (k : ℝ)))
-              * ((1 / ε ^ l - ε ^ 12) / ((l : ℝ) + 12)
-                - (ε ^ (6 - k) - ε ^ 12) / ((k : ℝ) + 6)) := by
-        rcases hk with rfl | rfl <;>
-          (norm_num; rw [pow_add ε l 12]; field_simp [hε0.ne',
-            show ((l : ℝ) + 12) ≠ 0 by positivity]; ring)
-      rw [hrew, abs_mul, abs_neg, abs_of_pos (div_pos (by norm_num) (by linarith))]
-      have h18 : 18 / ((l : ℝ) + 6 - (k : ℝ)) ≤ 9 := by
-        rw [div_le_iff₀ (by linarith)]; linarith
-      have hεl_ge1 : 1 ≤ 1 / ε ^ l :=
-        one_le_one_div (pow_pos hε0 l) (pow_le_one₀ hε0.le (by linarith))
-      have ht1 : |(1 / ε ^ l - ε ^ 12) / ((l : ℝ) + 12)| ≤ (1 / 12) * (1 / ε ^ l) := by
-        have hpos : 0 ≤ 1 / ε ^ l - ε ^ 12 := by
-          linarith [pow_le_one₀ hε0.le (by linarith : ε ≤ 1) (n := 12)]
-        have hl12 : (12 : ℝ) ≤ (l : ℝ) + 12 := by linarith [Nat.cast_nonneg (α := ℝ) l]
-        rw [abs_div, abs_of_nonneg hpos, abs_of_pos (by linarith)]
-        calc (1 / ε ^ l - ε ^ 12) / ((l : ℝ) + 12)
-            ≤ (1 / ε ^ l) / ((l : ℝ) + 12) :=
-              div_le_div_of_nonneg_right (by linarith [pow_pos hε0 12]) (by linarith)
-          _ ≤ (1 / ε ^ l) / 12 :=
-              div_le_div_of_nonneg_left (by positivity) (by norm_num) hl12
-          _ = (1 / 12) * (1 / ε ^ l) := by ring
-      have ht2 : |(ε ^ (6 - k) - ε ^ 12) / ((k : ℝ) + 6)| ≤ (1 / 6) * (1 / ε ^ l) := by
-        have hnum : |ε ^ (6 - k) - ε ^ 12| ≤ 1 := by
-          have hp1 : 0 ≤ ε ^ (6 - k) ∧ ε ^ (6 - k) ≤ 1 :=
-            ⟨pow_nonneg hε0.le _, pow_le_one₀ hε0.le (by linarith)⟩
-          have hp2 : 0 ≤ ε ^ 12 ∧ ε ^ 12 ≤ 1 :=
-            ⟨pow_nonneg hε0.le _, pow_le_one₀ hε0.le (by linarith)⟩
-          rw [abs_le]; constructor <;> linarith
-        have hk6_ge : (6 : ℝ) ≤ (k : ℝ) + 6 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-        have hk6_pos : (0 : ℝ) < (k : ℝ) + 6 := by linarith
-        rw [abs_div, abs_of_pos hk6_pos]
-        calc |ε ^ (6 - k) - ε ^ 12| / ((k : ℝ) + 6)
-            ≤ 1 / 6 := div_le_div₀ zero_le_one hnum (by norm_num) hk6_ge
-          _ ≤ (1 / 6) * (1 / ε ^ l) := le_mul_of_one_le_right (by norm_num) hεl_ge1
-      have hsub := abs_sub_le ((1 / ε ^ l - ε ^ 12) / ((l : ℝ) + 12)) 0
-        ((ε ^ (6 - k) - ε ^ 12) / ((k : ℝ) + 6))
-      rw [sub_zero, zero_sub, abs_neg] at hsub
-      have hsum_le : |(1 / ε ^ l - ε ^ 12) / ((l : ℝ) + 12)
-          - (ε ^ (6 - k) - ε ^ 12) / ((k : ℝ) + 6)| ≤ 1 / ε ^ l := by linarith
-      exact mul_le_mul h18 hsum_le (abs_nonneg _) (by norm_num)
-    rw [abs_mul]
-    calc |2 * ε ^ 6 * multQ k l ε| * |chiTheta (ε ^ 6) x|
-        ≤ (9 * (1 / ε ^ l)) * (1800 * (ε ^ 6) ^ 2 * (1 + x ^ 4)) :=
-          mul_le_mul hq_le hc (abs_nonneg _) (by positivity)
-      _ = 16200 * ε ^ (12 - l) * (1 + x ^ 4) := by
-          rcases hl with rfl | rfl | rfl | rfl | rfl
-          · norm_num; ring
-          · norm_num; field_simp [hε0.ne']; ring
-          · norm_num; field_simp [hε0.ne']; ring
-          · norm_num; field_simp [hε0.ne']; ring
-          · norm_num; field_simp [hε0.ne']; ring
-      _ ≤ 16200 * √ε * (1 + x ^ 4) := by
-          have hp_le : ε ^ (12 - l) ≤ ε := by
-            rcases hl with rfl | rfl | rfl | rfl | rfl <;>
-              (norm_num; exact pow_le_of_le_one hε0.le (by linarith) (by decide))
-          have h1 : 16200 * ε ^ (12 - l) ≤ 16200 * √ε := by linarith
-          exact mul_le_mul_of_nonneg_right h1 (by positivity)
-  -- Endpoint `z = 1 - ε`:
-  have h_hi : |2 * (1 - ε) ^ 6 * multQ k l (1 - ε) * chiTheta ((1 - ε) ^ 6) x|
-      ≤ 3600000 * √ε * (1 + x ^ 4) := by
-    set z := 1 - ε
-    have hz_lo : 1 / 2 ≤ z := by dsimp only [z]; linarith
-    have hz_hi : z < 1 := by dsimp only [z]; linarith
-    have hz0 : 0 < z := by linarith
-    let fW (t : ℝ) : ℝ := (9 / ((l : ℝ) + 6 - (k : ℝ)))
-      * ((1 - t ^ (l + 12)) / ((l : ℝ) + 12)
-        - (t ^ (l + 6 - k) - t ^ (l + 12)) / ((k : ℝ) + 6))
-    let fW' (t : ℝ) : ℝ := (9 / ((l : ℝ) + 6 - (k : ℝ)))
-      * (-t ^ (l + 11)
-        - (((l + 6 - k : ℕ) : ℝ) * t ^ (l + 5 - k) - ((l + 12 : ℕ) : ℝ) * t ^ (l + 11))
-            / ((k : ℝ) + 6))
-    let fW'' (t : ℝ) : ℝ := (9 / ((l : ℝ) + 6 - (k : ℝ)))
-      * (-((l + 11 : ℕ) : ℝ) * t ^ (l + 10)
-        - (((l + 6 - k : ℕ) : ℝ) * ((l + 5 - k : ℕ) : ℝ) * t ^ (l + 4 - k)
-            - ((l + 12 : ℕ) : ℝ) * ((l + 11 : ℕ) : ℝ) * t ^ (l + 10))
-            / ((k : ℝ) + 6))
-    have hfW_bound : |fW z| ≤ 500 * ε ^ 2 := by
-      have h1z : 1 - z = ε := by dsimp only [z]; ring
-      rw [← h1z]
-      refine abs_le_sq_one_sub_of_deriv2 (f := fW) (f' := fW') (f'' := fW'')
-        (by norm_num) ?_ ?_ ?_ ?_ (by fun_prop) ?_ hz_lo hz_hi.le
-      · dsimp only [fW]; simp
-      · dsimp only [fW']
-        rcases hk with rfl | rfl <;> rcases hl with rfl | rfl | rfl | rfl | rfl <;> norm_num
-      · intro t _
-        dsimp only [fW, fW']
-        exact ((hda_sub ((hda_sub (hda_const 1 t) (hda_pow (l + 12) t)).div_const ((l : ℝ) + 12))
-          ((hda_sub (hda_pow (l + 6 - k) t) (hda_pow (l + 12) t)).div_const
-            ((k : ℝ) + 6))).const_mul (9 / ((l : ℝ) + 6 - (k : ℝ)))).congr_deriv
-          (by rcases hk with rfl | rfl <;> rcases hl with rfl | rfl | rfl | rfl | rfl <;>
-            (norm_num; ring))
-      · intro t _
-        dsimp only [fW', fW'']
-        exact ((hda_sub (hda_neg (hda_pow (l + 11) t))
-          ((hda_sub ((hda_pow (l + 5 - k) t).const_mul ((l + 6 - k : ℕ) : ℝ))
-            ((hda_pow (l + 11) t).const_mul ((l + 12 : ℕ) : ℝ))).div_const
-            ((k : ℝ) + 6))).const_mul (9 / ((l : ℝ) + 6 - (k : ℝ)))).congr_deriv
-          (by rcases hk with rfl | rfl <;> rcases hl with rfl | rfl | rfl | rfl | rfl <;>
-            (norm_num; ring))
-      · intro t ht
-        have ht0 : 0 ≤ t := by linarith [ht.1]
-        have ht1 : t ≤ 1 := ht.2
-        have hp_a : 0 ≤ t ^ (l + 10) ∧ t ^ (l + 10) ≤ 1 :=
-          ⟨pow_nonneg ht0 _, pow_le_one₀ ht0 ht1⟩
-        have hp_b : 0 ≤ t ^ (l + 4 - k) ∧ t ^ (l + 4 - k) ≤ 1 :=
-          ⟨pow_nonneg ht0 _, pow_le_one₀ ht0 ht1⟩
-        rw [abs_le]
-        dsimp only [fW'']
-        rcases hk with rfl | rfl <;> rcases hl with rfl | rfl | rfl | rfl | rfl
-        all_goals
-          simp only [Nat.reduceAdd, Nat.reduceSub] at hp_a hp_b
-          norm_num
-          constructor <;> linarith
-    have hq_hi : |2 * z ^ 6 * multQ k l z| ≤ 256000 * ε ^ 2 := by
-      have hrew : 2 * z ^ 6 * multQ k l z = -(2 / z ^ l) * fW z := by
-        dsimp only [multQ, multW, fW]
-        rcases hk with rfl | rfl <;> rcases hl with rfl | rfl | rfl | rfl | rfl <;>
-          (norm_num; field_simp [hz0.ne'])
-      rw [hrew, abs_mul, abs_neg, abs_of_pos (by positivity)]
-      have hzl : (1 / 256 : ℝ) ≤ z ^ l := by
-        rcases hl with rfl | rfl | rfl | rfl | rfl
-        · norm_num
-        · calc (1 / 256 : ℝ) ≤ (1 / 2 : ℝ) ^ 2 := by norm_num
-            _ ≤ z ^ 2 := pow_le_pow_left₀ (by norm_num) hz_lo 2
-        · calc (1 / 256 : ℝ) ≤ (1 / 2 : ℝ) ^ 4 := by norm_num
-            _ ≤ z ^ 4 := pow_le_pow_left₀ (by norm_num) hz_lo 4
-        · calc (1 / 256 : ℝ) ≤ (1 / 2 : ℝ) ^ 6 := by norm_num
-            _ ≤ z ^ 6 := pow_le_pow_left₀ (by norm_num) hz_lo 6
-        · calc (1 / 256 : ℝ) = (1 / 2 : ℝ) ^ 8 := by norm_num
-            _ ≤ z ^ 8 := pow_le_pow_left₀ (by norm_num) hz_lo 8
-      have h2zl : 2 / z ^ l ≤ 512 := by
-        rw [div_le_iff₀ (pow_pos hz0 l)]; linarith
-      calc (2 / z ^ l) * |fW z| ≤ 512 * (500 * ε ^ 2) :=
-            mul_le_mul h2zl hfW_bound (abs_nonneg _) (by norm_num)
-        _ = 256000 * ε ^ 2 := by ring
-    have h1z6_ge : ε ≤ 1 - z ^ 6 := by
-      have hfac : 1 - z ^ 6 = (1 - z) * (1 + z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5) := by ring
-      have hsum : 1 ≤ 1 + z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 := by
-        have : 0 ≤ z + z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 := by positivity
-        linarith
-      have h1z : 1 - z = ε := by dsimp only [z]; ring
-      rw [hfac, h1z]
-      exact le_mul_of_one_le_right hε0.le hsum
-    have hz6_lt1 : z ^ 6 < 1 := pow_lt_one₀ hz0.le hz_hi (by decide)
-    have hchi_hi : |chiTheta (z ^ 6) x| ≤ (14 / √ε ^ 3) * (1 + x ^ 4) := by
-      have hc := abs_chiTheta_le_rough (pow_nonneg hz0.le 6) hz6_lt1 x
-      have hs3_le : 7 / √(1 - z ^ 6) ^ 3 ≤ 7 / √ε ^ 3 := by
-        refine div_le_div_of_nonneg_left (by norm_num) (pow_pos (Real.sqrt_pos.2 hε0) 3)
-          (pow_le_pow_left₀ (Real.sqrt_nonneg _) (Real.sqrt_le_sqrt h1z6_ge) 3)
-      have h2_le : 1 + x ^ 2 ≤ 2 * (1 + x ^ 4) := by
-        nlinarith [sq_nonneg (x ^ 2 - 1), sq_nonneg (x ^ 2)]
-      calc |chiTheta (z ^ 6) x|
-          ≤ (7 / √(1 - z ^ 6) ^ 3) * (1 + x ^ 2) := hc
-        _ ≤ (7 / √ε ^ 3) * (2 * (1 + x ^ 4)) :=
-            mul_le_mul hs3_le h2_le (by positivity) (by positivity)
-        _ = (14 / √ε ^ 3) * (1 + x ^ 4) := by ring
-    rw [abs_mul]
-    have hmul := mul_le_mul hq_hi hchi_hi (abs_nonneg _) (by positivity)
-    have hε2_div : ε ^ 2 * (14 / √ε ^ 3) = 14 * √ε := by
-      have hs0 : √ε ≠ 0 := (Real.sqrt_pos.2 hε0).ne'
-      have hsq2 : √ε ^ 2 = ε := Real.sq_sqrt hε0.le
-      have hε2 : ε ^ 2 = √ε ^ 4 := by
-        calc ε ^ 2 = (√ε ^ 2) ^ 2 := by rw [hsq2]
-          _ = √ε ^ 4 := by ring
-      rw [hε2]; field_simp [hs0]
-    have hx4_nn : 0 ≤ x ^ 4 := Even.pow_nonneg (by decide) x
-    calc |2 * z ^ 6 * multQ k l z| * |chiTheta (z ^ 6) x|
-        ≤ (256000 * ε ^ 2) * ((14 / √ε ^ 3) * (1 + x ^ 4)) := hmul
-      _ = 256000 * (ε ^ 2 * (14 / √ε ^ 3)) * (1 + x ^ 4) := by ring
-      _ = 3584000 * √ε * (1 + x ^ 4) := by rw [hε2_div]; ring
-      _ ≤ 3600000 * √ε * (1 + x ^ 4) := by
-          nlinarith [Real.sqrt_pos.2 hε0, mul_nonneg (Real.sqrt_nonneg ε) hx4_nn]
-  unfold bdryStep2
-  have hsub := abs_sub_le (2 * (1 - ε) ^ 6 * multQ k l (1 - ε) * chiTheta ((1 - ε) ^ 6) x) 0
-    (2 * ε ^ 6 * multQ k l ε * chiTheta (ε ^ 6) x)
-  rw [sub_zero, zero_sub, abs_neg] at hsub
-  have hx4_nn : 0 ≤ x ^ 4 := Even.pow_nonneg (by decide) x
-  nlinarith [Real.sqrt_pos.2 hε0, mul_nonneg (Real.sqrt_nonneg ε) hx4_nn]
+  have h := Chaos.NearGauss.Endpoint.boundaryQ (d := 3) (k := k) (l := l)
+    (by decide) (by omega) (by omega) hε0 hε4 x
+  have hc : (3 : ℝ) ^ 2 * (3600 + 28 * 2 ^ l) ≤ 4000000 := by
+    rcases hl with rfl | rfl | rfl | rfl | rfl <;> norm_num
+  have h' := h.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hc (Real.sqrt_nonneg ε)) (by positivity))
+  norm_num [bdryStep2, multQ, multW, Chaos.NearGauss.Multipliers.multQ,
+    Chaos.NearGauss.Multipliers.multW] at h' ⊢
+  exact h'
 
 /-! ### Section 4: Lagrange-adjoint singularity cancellation and 256-cell kernel envelopes -/
 

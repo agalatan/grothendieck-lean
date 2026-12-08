@@ -4,10 +4,18 @@
 [Weighted approximations](PROJECTIONS.md) · [Exact constants](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py)
 
 **P+C, author only**, codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+A separate [positive integral](ENTROPY.md) gives a dimension-free linear
+gap in the fourth cumulant in every fixed order, with a [single exponential
+bound](ENTROPY_STABILITY.md) on the loss (codex-4db8, #1196, P, independently reviewed).
+
 The first results come from intermediate estimates in the cubic and
 quartic proofs. The higher-order estimate uses the summed
 Stein bound. The quartic gap on the certificate range is exported in Lean.
 The full piecewise bounds and weighted extensions here are paper arguments.
+
+For orthogonal Waring sums the [fourth-power gap](WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+also gives stability for all coefficient profiles in two higher-order
+ranges, including a radius for arbitrary dependent perturbations.
 
 ## A uniform gap at orders three and four
 
@@ -190,10 +198,23 @@ For squarefree support it suffices that every monomial meets the first
 block exactly once. A general split can leave a shift independent of $X$,
 which invalidates the displayed conditional absolute moment.
 
+For a pure chaos of order $d\ge2$ the [shifted block bound](SHIFTED_PLANE.md)
+allows $F=B(Y)+\sum_iX_i P_i(Y)$ with arbitrary dependence among $B,P_i$.
+If terms linear in $X$ and of positive degree in a fixed plane of $Y$
+carry at least $803/1000$ of the variance, the unit absolute moment
+is below $79783/100000$ (**P+C, author only**, codex-8b2f, #1156).
+
 In the [cubic radial range](RADIAL_WEIGHT.md#cubic-weight-in-lean) for
 $(n,k)$ the ratio is at most $c\cdot79784/100000$, independently of $m$.
 When $m=1$ the ratio factors as $c$ times that of $P_1$. Obtaining
 $2/\pi$ this way still requires the Gaussian comparison for $P_1$.
+
+For a shift depending on the coefficients' inputs, write $b$ for its
+variance at unit normalization. If the terms linear in the block and of
+positive degree in a fixed orthogonal direction have variance $p>0$, then
+$b\le(4125/8464)p^2$ suffices for a [strict gap](SHIFTED_LINE.md).
+If the shift itself has only positive degrees in that direction, $p\ge323/1000$
+suffices with no separate restriction on $b$.
 
 ## A test on the Hermite support of a high-order polynomial
 

@@ -8,6 +8,10 @@ Sections 1, 2 and 5 are independent of degrees. For arbitrary mixtures
 with $P=o(D)$, [small realized variances](GROWING_BLOCKS.md#5-removing-the-degree-condition-when-a-positive-fraction-is-diffuse)
 replace Section 3 and the proof of (U10) in Section 4.
 
+The symbols $M,\mu,L,K'$ are local to this note. In particular $M$
+in Section 1 is a weighted third moment, whereas the main theorem in
+the companion note uses $M$ for the largest block size.
+
 ## Theorem
 
 Let $X_v$ be independent standard Gaussians and consider finitely many
@@ -389,6 +393,10 @@ $$
 $$
 This order of limits suffices. It does not assert a uniform bound
 at fixed $\tau$ over all arrays, which would be stronger.
+The same upper error applies on every measurable subevent of
+$\mathcal A$. Indeed the proof bounds the excess by nonnegative
+pointwise error majorants, whose integrals can only decrease on
+restriction. This makes no sign assumption on $R_*$ itself.
 
 ## 5. Large terms and the joint budget
 
@@ -451,7 +459,12 @@ carry at least $1-2\delta$ because the others contribute at most
 $bk_0/\lambda$ to the capped sum. Replace the former by a Gaussian
 and treat all others together as one independent shift of second
 moment $w=\sum_{W_B>\lambda}W_B$. The normalized upper cost is
-$\delta\sum g(W_B)+(2/3)(1-2\delta)^{-3/2}g(w)$ by rationalizing.
+$\delta\sum g(W_B)+(2/3)(1-2\delta)^{-3/2}g(w)$. Indeed for the retained Gaussian variance $B$,
+$$
+ \sqrt B\,g(w/B)=\frac{w^2}{2\sqrt B(\sqrt B+\sqrt{B+w})^2}
+$$
+decreases with $B>0$. At $B=1-2\delta$ use
+$\sqrt{B+w}\ge\sqrt B\sqrt{1+w}$ to obtain the stated bound.
 
 For every $k\le k_0$ the two disjoint regions can use one copy
 of (U12), since

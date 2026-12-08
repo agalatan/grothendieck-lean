@@ -21,7 +21,6 @@ def transition():
     # 3/c < 1+sqrt(8), equivalently q_* > 1/2.
     excess = 9*integral/2 - 9
     require(0 < excess and excess**2 < 32 and integral < 4, "half mass")
-    require(3**4 == 81 and 6 <= 2*9, "fourth moment induction")
     print("PASS: pi bound and half-mass transition")
 
 
