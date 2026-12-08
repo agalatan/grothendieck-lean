@@ -2,6 +2,7 @@ import Grothe.LowerAnalytic.CapNodes
 import Grothe.LowerAnalytic.HalfTiltCertified
 import Grothe.LowerAnalytic.HalfTiltCore
 import Grothe.LowerAnalytic.HalfTiltEnd
+import Grothe.LowerAnalytic.HalfTiltPolarized
 import Grothe.LowerAnalytic.HalfTiltRetune
 import Grothe.LowerAnalytic.HalfTiltSectors
 
@@ -101,5 +102,11 @@ enclosures and the directional estimate for a remote cubic. -/
 theorem lower_of_ellipse (hs : EllipseComparison) (hv : VariationComparison)
     {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
   lower_of_sectors (sector_of_prices hs) hv hK
+
+/-- The polarized integral identities and scalar kernel enclosures suffice
+for the directional inequality for every profile, including zero energy. -/
+theorem lower_of_flow (hs : SectorComparison) (hf : FlowInputs)
+    {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
+  lower_of_sectors hs (variation_of_flow hf) hK
 
 end Grothe.LowerAnalytic.HalfTilt

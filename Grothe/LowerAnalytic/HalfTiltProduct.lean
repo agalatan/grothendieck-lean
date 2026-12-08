@@ -1,6 +1,7 @@
 import Grothe.LowerAnalytic.HalfTiltProbe
 import Grothe.LowerAnalytic.HalfTiltCompact
 import Grothe.LowerAnalytic.HalfTiltMesh
+import Grothe.LowerAnalytic.HalfTiltFlow
 
 /-!
 # The two probes on the product with the auxiliary normal
@@ -17,7 +18,7 @@ set_option warningAsError true
 
 namespace Grothe.LowerAnalytic.HalfTilt
 
-open MeasureTheory ProbabilityTheory Real
+open MeasureTheory ProbabilityTheory Real Grothe.Lower
 open scoped ENNReal
 
 noncomputable section
@@ -26,14 +27,15 @@ variable {Ω : Type*} [MeasurableSpace Ω] {ν μ : Measure Ω} [IsFiniteMeasure
 
 /-- Joint Row 6 bound from signed kernel enclosures and flow moment data for
 energies from .064 through .098. Both kernels are affine in the energy.
-The five interpolants and their Gaussian identities are proved internally. -/
+The two polynomial tests of the flow suffice to obtain the moment budget
+for the actual remote cubic. -/
 theorem RadialEnclosures.joint {f g : ℝ → ℝ → ℝ} {p : ℝ → ℝ}
     (h : RadialEnclosures f g p) {c : ℝ} (hmin : 0.064 ≤ 2 * c ^ 2)
     (hu : 2 * c ^ 2 ≤ Budget.extended.limit)
     {A P : Ω → ℂ} (ha : Measurable A) (hP : Measurable P)
     (hμ : μ = ν.withDensity (fun x => ENNReal.ofReal (‖A x‖ ^ 2)))
-    {m₄ m₆ : ℝ} (hlo : 2 ≤ m₄) (hhi : m₄ ≤ 44)
-    (h₆ : m₆ ≤ 9 * m₄ - 12 + 4045313 / 100000 * (m₄ - 2) ^ ((3 : ℝ) / 2)) :
+    {n : ℕ} (hn : 0 < n) {q : L2G n} (hq : q ∈ H21 n)
+    (hc : 0 < c) (hqc : ‖q‖^2 = 2*c^2) :
     let k₁ := fun v => f v (2 * c ^ 2)
     let k₂ := fun v => g v (2 * c ^ 2)
     let t := fun x => c ^ 2 * ‖P x‖ ^ 2
@@ -44,26 +46,26 @@ theorem RadialEnclosures.joint {f g : ℝ → ℝ → ℝ} {p : ℝ → ℝ}
       (h₂ : Direction Budget.extended (ν.prod γ) c (A ∘ Prod.fst) (P ∘ Prod.fst) v (k₂ ∘ v)),
     Integrable (fun z => t z.1 * extendedKernel (v z) (k₁ (v z)) (k₂ (v z))) σ →
     Integrable (p ∘ v) σ → Integrable v σ →
-    σ.real Set.univ = 3 * (3 * (m₄ - 2) / 2) / 6 →
-    (∫ z, v z ∂σ) = 2 * c ^ 2 / 2 * (3 * (5 * (m₆ - 6) / 2) / 30) →
+    TailIdentity σ v q c →
     π ^ 2 * c ^ 4 / 8 * (h₁.response ^ 2 + h₂.response ^ 2) ≤
       0.274 * (c ^ 4 / 3 * ∫ z, p (v z) ∂σ) := by
-  intro k₁ k₂ t v γ σ h₁ h₂ hF hp hi hmass hmoment
-  have hc : 0 < 2 * c ^ 2 := lt_of_lt_of_le (by norm_num) hmin
+  intro k₁ k₂ t v γ σ h₁ h₂ hF hp hi hflow
+  obtain ⟨_, _, hlo, hhi, h₆, hmass, hmoment⟩ := hflow.moments hn hq hc hqc
+  have hpos : 0 < 2 * c ^ 2 := lt_of_lt_of_le (by norm_num) hmin
   obtain ⟨j, hj, hjb, hbnd⟩ := h.correction hmin hu
   have ht (x : Ω) : 0 ≤ t x := by unfold t; positivity
   have htv (z : Ω × ℝ) : t z.1 ≤ v z :=
     le_add_of_nonneg_right (mul_nonneg (by positivity) (sq_nonneg _))
   have hv (z : Ω × ℝ) := (ht z.1).trans (htv z)
   have hmt : Measurable t := by unfold t; fun_prop
-  obtain ⟨hN,hH⟩ := j.integrable_pair (μ := μ) hc ht hmt hj hjb
-  have hk := j.avoid (μ := μ) hc hmt
+  obtain ⟨hN,hH⟩ := j.integrable_pair (μ := μ) hpos ht hmt hj hjb
+  have hk := j.avoid (μ := μ) hpos hmt
   have hb := extended_integral_bound (μ := σ) (v₀ := t ∘ Prod.fst) (v := v)
     (N := Prod.snd) (H := j.J ∘ v) (H' := j.J' ∘ v)
-    (k₁ := k₁ ∘ v) (k₂ := k₂ ∘ v) (p := p ∘ v) hc.le hu
+    (k₁ := k₁ ∘ v) (k₂ := k₂ ∘ v) (p := p ∘ v) hpos.le hu
     (Filter.Eventually.of_forall fun _ => rfl)
     (hk.mono fun z hz => (hbnd _ (hv z) hz).1) (hk.mono fun z hz => (hbnd _ (hv z) hz).2)
-    hF hN hH hp hi (j.average hc ht hN hH) hlo hhi h₆ hmass hmoment
+    hF hN hH hp hi (j.average hpos ht hN hH) hlo hhi h₆ hmass hmoment
   have hd : Measurable (fun x => ENNReal.ofReal (‖A x‖ ^ 2)) := by fun_prop
   have hd' : Measurable (fun z : Ω × ℝ => ENNReal.ofReal (‖A z.1‖ ^ 2)) :=
     hd.comp measurable_fst

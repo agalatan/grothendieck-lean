@@ -173,9 +173,19 @@ constructs five continuous affine interpolants on 861 intervals each.
 It checks the joins, terminal value and both scalar estimates by exact rational
 arithmetic, given the signed enclosures at the two endpoint energies.
 The [generator](../research/conjecture-K/code/half-tilt-codex-4db8/radial_data.py) rounds those enclosures outwards.
-The enclosures themselves, the estimates on the infinite tail of the kernels
-and the identities connecting the polarized flow to a remote cubic still
-require analytic proofs in Lean.
+The [moment calculation](../Grothe/LowerAnalytic/HalfTiltFlow.lean) only uses the
+interpolation measure identity with tests $1$ and $s$. Integrating the squared
+positive part against these tests gives $x^4/6$ and $x^6/30$. The
+[projection formula](../Grothe/LowerAnalytic/HalfTiltProjected.lean) applies the
+circular fourth- and sixth-moment theorems to the normalized real projection
+of an arbitrary nonzero cubic in $H_{2,1}$.
+[`variation_of_flow`](../Grothe/LowerAnalytic/HalfTiltPolarized.lean) combines
+the two probes at every positive energy. It uses the common weight up to
+$0.064$ for all profiles and the five slabs above that threshold for Row 6.
+At zero energy the first variation vanishes by reflection and the deficit
+is zero. Thus `lower_of_flow` takes `SectorComparison` and `FlowInputs`.
+The latter still requires the signed kernel estimates, including their tails,
+and the identities connecting the polarized flow to a remote cubic.
 
 The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) bounds 39 distinct
 values of an integral over one complex Gaussian. Lean proves concavity in the

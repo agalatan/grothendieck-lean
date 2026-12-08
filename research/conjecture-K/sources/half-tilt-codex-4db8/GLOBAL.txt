@@ -610,7 +610,11 @@ with (A3) conditional on the signed kernel and density enclosures.
 HalfTiltSpline proves the integration by parts in A.2 and shows that
 the knots have probability zero. HalfTiltProduct combines these results
 with the moment budgets and the two probes under the product measure.
-The polarized flow identities, the input moment estimates, the kernel
+HalfTiltFlow computes the two required moments from the interpolation
+identity with tests 1 and s, using the existing circular moment
+theorems. In particular no numerical fourth- or sixth-moment inequality
+is a hypothesis of RadialEnclosures.joint. The interpolation measure
+identity itself, the two polarized probe identities, the kernel
 enclosures and the author-only six-sector theorem remain external to
 the Lean derivation. A successful Python replay does not discharge those
 Gaussian comparison hypotheses in Lean.
