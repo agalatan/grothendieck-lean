@@ -122,7 +122,8 @@ at most $R$. At least one is a matching, so $d+R\le\max(3M,M+2R)$.
 It follows that $R+M\ge\min((d+4R)/3,d)\ge7d/9$, proving (1).
 
 Otherwise label the disjoint absent edges from $12,34,56$, starting with $e=12$.
-Average over the supported perfect matchings. If only $12$ is absent, the 12 matchings
+These are all the edges of multiplicity zero, so every edge in a supported
+perfect matching has multiplicity at least one. Average over those matchings. If only $12$ is absent, the 12 matchings
 use each edge incident to 1 or 2 three times, and each other edge twice.
 Thus the means of $r+s'$ and $t$ are $d/2,d/6$. If $12,34$ are absent, put $u=r_{56}$.
 The total weights between the vertex pairs $(12,34),(12,56),(34,56)$ are respectively
@@ -234,7 +235,10 @@ Let $D_d$ be the sum of $B(k)^2$ over these feasible triples with
 $1\le k_i<d$ and $(3^{k_1+k_2}5^{k_3})^6\le(3^9 5^5)^d$, the latter
 being exactly (1). After the same averaging cancellation, Cauchy–Schwarz
 bounds $|D|$ by $X^3\sqrt{D_d}$. The checker sums with symmetry in the
-first two indices. It verifies
+first two indices. For $a\le b'$ it includes both endpoints of
+$[b'-a,a+b']$ after intersection with $[1,d-1]$. It checks this range
+against the defining inequality on $e'$ before imposing the matching weight.
+It verifies
 $$
  \left(\frac{27\cdot9^d}{64d}+\frac{27}{16}\sqrt{D_d}\right)
  \sqrt{\max(36/484^d,11/395^d)} < \frac17

@@ -42,13 +42,19 @@ def external(a, b, c):
 
 
 def finite_orders():
+    for a, b, count in [(1, 2, 6), (1, 3, 30), (2, 3, 12)]:
+        check(external(a, b, b-a) == count, "saturated external edge count")
     # A+B sqrt(D) < sqrt(L) by two exact squared comparisons.
     for d in range(5, 53):
         limit = (3**9 * 5**5)**d
         total = Q(0)
         for a in range(1, d):
             for b in range(a, d):
-                for c in range(b-a+1, min(a+b+1, d)):
+                # Both endpoints are feasible, including e=2a for a<b.
+                indices = range(max(1, b-a), min(a+b+1, d))
+                expected = [c for c in range(1, d) if 0 <= a+b-c <= 2*min(a, b)]
+                check(list(indices) == expected, f"external range {d}, {a}, {b}")
+                for c in indices:
                     if (3**(a+b)*5**c)**6 > limit:
                         break
                     total += (1 if a == b else 2)*external(a, b, c)**2

@@ -179,7 +179,10 @@ with denominator $10^{12}$, and repeated multiplication rounds upward.
 For each $v$ cell the largest of the bounds over $\beta$ is integrated by
 multiplication by its width. This proves (5).
 
-**Minorant for $K$.** Define $H(x)=\int_0^x M(t)\,dt$ and
+**Minorant for $K$.** The slope and intercept were tuned together to leave
+positive slack in both the scalar minorant and the mixed cumulant test.
+The checker certifies the chosen values independently of that search.
+Define $H(x)=\int_0^x M(t)\,dt$ and
 $J(x)=2H(x)-H(\sqrt2 x)$. Substituting $r=\sqrt{1-u}$ gives
 $\int_0^1(1-e_u(x))\,dr/u=H(x)$, since differentiation at $x>0$ and
 substitution $y=x/r$ give $M(x)$, and the integral tends to zero at zero
