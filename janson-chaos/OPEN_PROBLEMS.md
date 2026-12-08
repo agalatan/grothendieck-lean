@@ -20,6 +20,11 @@ in every degree. Can one combine its scalar approximation error with a
 constraint specific to a single chaos level? A continuous multiplier
 peaked at one cannot alone beat the [cosine example](MIXTURE.md#why-a-bound-for-approximate-eigenfunctions-alone-cannot-be-sharp).
 
+At weight five the [mixed quadratic bound](MIXED_STABILITY.md#the-weighted-boundary-at-five)
+excludes all nonlinear maximizers with zero ordinary fifth component.
+Can one control the conditional shift from a nonzero fifth component
+when the same weight-one variables also occur in the other terms?
+
 ## 1. Control the whole signed remainder
 
 In [Stein notation](STEIN.md) the precise missing bound is
@@ -81,13 +86,20 @@ The planar harmonic distinguishes first and second splits at a
 stationary point with $\lambda<1$. The Bochner identity (6) in
 [Energies](ENERGIES.md) averages the needed trace term over scales.
 
-Can the exponential base in the [four-factor bound](FOUR_FACTORS.md)
-$|\kappa(F,F,T,T)|\le 20\cdot8^d\sqrt{s}\,V/(3d^2(3d+1)^{3/4})$ be reduced to
+Can the exponential base in the [signed cubic bound](SIXTH_BOUND.md)
+$|\kappa(F,F,T,T)|\le 5(59/10)^d s^{3/2}$ be reduced to
 $125/27$ up to polynomial factors? The Hermite example forces at least
 this base even at arbitrarily small positive $s$, and the $L^4$ to
-$L^6$ estimate attains it for $s\ge1$. The small-$s$ argument keeps the central binomial factors of a Wick triangle.
-It still bounds each triangle contraction by the product of three norms.
-Can one exploit the fact that all three tensors come from the same $F$?
+$L^6$ estimate attains it for $s\ge1$. The bottleneck in [the partial product estimate](SIXTH_BOUND.md#2-a-bound-for-the-partial-products)
+is the range $k$ near $9d/5$. Can one retain nonconstant eigenspaces of
+the intersection matrix in the exchange of the two test tensors?
+
+The [cubic spectrum](CUBIC_SPECTRUM.md) reduces the comparison for
+$s\le d^3/(10000(49/4)^d)$ to the sufficient condition $\kappa_6\le s/80$.
+Can one prove $\kappa_6\le P(d)(125/27)^d s^{3/2}$ with polynomial $P$
+for $0<s<1$? The [three spectral moments](SIXTH_BOUND.md#1-center-the-three-spectral-moments)
+give base $59/10$ for this problem as well. Only an upper bound is
+needed [codex-a6e3, #1169].
 
 The [unscaled maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization)
 is a single Wick power. Does it also maximize the normalized ratio

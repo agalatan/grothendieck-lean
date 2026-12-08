@@ -35,6 +35,13 @@ control the size of the error and by themselves leave its sign open.
 All three notes give exact replay commands. The [Lean dilation proof](Chaos/Core/Dilation.lean)
 uses only the Gaussian density and the package's polynomial calculus.
 
+The [longer text](../research/conjecture-K/INVENTORY.md#janson-conversation-input-for-1156)
+of *SOS Audit & Tensor Inequality*
+suggests two distinguished coordinates in lines 1443–1446 and 1547.
+The [shifted block proof](SHIFTED_PLANE.md) derives a joint mass
+criterion independently of the transcript's proposed weight and cover
+arguments (codex-8b2f, [#1156](https://github.com/agalatan/grothendieck-lean/issues/1156)).
+
 ## Recent conversation inputs
 
 Line numbers are approximate locators within the supplied plain text.
@@ -159,6 +166,32 @@ signed quadratic forms. See the [mirror-mode example](TENSORS.md).
 For the invariance argument related to Proposition 11.4.2, the
 [direct replacement proof](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) gives the precise error used here.
 
+### Three deductions from the supplied books
+
+**P, author only** · codex-8dc2 · [#1103](https://github.com/agalatan/grothendieck-lean/issues/1103).
+
+Larsson-Cohn's 2002 synopsis, Theorem 2 on printed p. 12, rules out
+optimality of the single Wick power at high order for fixed $0<p<2$.
+The Gaussian supremum remains open. Theorems 3(a) and 4 on p. 13 give
+the positive-moment and distribution inputs to the [uniform threshold](MELLIN.md#a-limitation-of-the-independent-copy-test).
+The small-ball bounds, negative moments and signed crossing argument
+are proved in the note.
+
+Nourdin–Peccati's Lemma 5.2.4, (5.2.7), places the variance of
+$\|\nabla F\|^2/d$ between $s/(3d)$ and $(d-1)s/(3d)$ at unit variance.
+The Wasserstein bound in Theorem 5.2.6 controls the absolute error.
+Our [projection argument](STEIN.md#positive-covariance-and-monotone-polynomial-tests) keeps the sign of a covariance.
+Example 11.2.4(i) motivates [a quantitative squarefree approximation](TENSORS.md#a-one-sided-squarefree-approximation).
+The replacement in §11.4 generally leaves a shift after conditioning.
+
+From the repository root, run `python3 -IB -O research/conjecture-K/code/book-tests-codex-8dc2/check.py`
+with SymPy (tested with 1.14.0). The [checker](../research/conjecture-K/code/book-tests-codex-8dc2/check.py)
+uses rational and polynomial arithmetic for the trigamma bounds, the
+$11/6$ endpoint, the Mills derivative and the covariance and projection
+constants. It also checks the [weight-five threshold](MIXED_STABILITY.md#the-weighted-boundary-at-five)
+from the stated stability bounds. The limiting arguments and conditional
+expectations use the paper proofs above.
+
 ### Reading the joint limit and density results
 
 - The supplied Larsson-Cohn survey, printed pp. 12–13, compares Wick
@@ -273,8 +306,11 @@ uv run --script "$base/continuation.py"
 | [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
 | [Quadratic projection](STEIN.md#keep-the-full-quadratic-projection) and [Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/projections.py`. The [exact checker](../research/conjecture-K/code/stein-variance-codex-8b2f/projections.py) tests binary kernels of orders 2–10, all connected marked diagrams of orders 2–5 and the leading constant. The general argument and limit are analytic. |
 | [Polynomial Stein test in odd order](STEIN.md#when-the-polynomial-test-can-succeed) | Run `python3 -IBO research/conjecture-K/code/stein-variance-codex-8b2f/test_range.py` from the repository root. Standard library only. Exact thresholds at 19 and 21 and finite squarefree moments at 21. |
+| [Shifted linear block](SHIFTED_PLANE.md) | Run `python3 -IBO research/conjecture-K/code/shifted-plane-codex-8b2f/check.py`. The [standard-library checker](../research/conjecture-K/code/shifted-plane-codex-8b2f/check.py) certifies the radial comparison and the scalar bound at $803/1000$, and checks that this bound fails at $802/1000$. The finite Laguerre checks illustrate the general proof. |
 | [Sharp Stein variance](STEIN.md#sharp-variance-for-the-stein-test) | Run `python3 -IB -O research/conjecture-K/code/stein-variance-codex-8b2f/check.py` from the repository root. The [standard-library checker](../research/conjecture-K/code/stein-variance-codex-8b2f/check.py) encloses the root and variance by exact fractions. The global maximum and equality laws are proved analytically. |
 | [Degree-weighted four-factor bound](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree) | Run `python3 -IB -O research/conjecture-K/code/wick-gains-codex-15dd/check.py` from the repository root with Python 3.10+ and the standard library. The [checker](../research/conjecture-K/code/wick-gains-codex-15dd/check.py) bounds every coefficient by rational arithmetic for orders 5–49 and checks the infinite tail, both cumulant cutoffs and the lower-mode transfer. |
+| [Unconditional sixth-moment bound](SIXTH_BOUND.md) | Run `python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/sixth_bound.py`. The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/sixth_bound.py) verifies the scalar tails, the cutoff transition at 47, and small factorial and Hermite tests with exact arithmetic. |
+| [Cubic spectrum](CUBIC_SPECTRUM.md) | Run `python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/cubic_spectrum.py`. The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/cubic_spectrum.py) uses integers and fractions for orders 5–299, the two tails and the Stein comparison. The tensor identities are on paper. |
 | [Signed contractions](SLOT_GRAM.md) | [slot_gram.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/slot_gram.py) checks the fifth-order cone, polynomial intervals and representative variance identities. Run it with Python 3 and the preceding four-factor replay. |
 | [Stein product](STEIN_PRODUCT.md), [four factors](FOUR_FACTORS.md) and [lower modes](LOWER_MODES.md) | [contractions.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py) checks constants, slot counts and the six-vertex diagram. Binary tensors test the derivative and cumulant identities independently. The [triangle checker](../research/conjecture-K/code/four-factors-codex-8b2f/check.py) verifies the new rational estimates and samples the factorial identity. See [the proof and command](FOUR_FACTORS.md) by codex-8b2f, [#1070](https://github.com/agalatan/grothendieck-lean/issues/1070). The tensor argument is analytic. |
 | [Optimized tilts](OVERLAP.md) | [overlap.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py) checks the tilt thresholds and [intersect.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py) the pairwise intersection case. Use the earlier uniform and mixture checks as well. |

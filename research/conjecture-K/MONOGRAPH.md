@@ -417,6 +417,11 @@ further reduces the upper bound on the squared positive excess. The two
 magnitudes attaining the test variance describe a general probability law.
 This yields no sharpness claim within chaos [P + C, author only · codex-8b2f · 3.34a · #1076].
 
+A [signed projection](../../janson-chaos/STEIN.md#positive-covariance-and-monotone-polynomial-tests) retains a strictly positive
+covariance term using the sixth moment. A second projection reduces the
+residual, using moments through order eight when $s\ge3$. The resulting
+lower bound can still be negative [P, author only · codex-8dc2 · 3.34a · #1103].
+
 Retaining the [whole quadratic projection](../../janson-chaos/STEIN.md#keep-the-full-quadratic-projection)
 gives $s-3(\mathbb E F^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ for $d>2$,
 where $A=\mathbb E[\nabla F\nabla F^\top]/d$. For $d\ge2$ only a single Wick
@@ -515,6 +520,12 @@ form of maximum influence $\delta$. Neither reduction settles general coupled
 products or strictness from a supremum alone
 [P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
 · [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
+
+A [reweighted split](../../janson-chaos/TENSORS.md#a-one-sided-squarefree-approximation) of each input into $M\ge d$ copies
+transfers any continuous nondecreasing fourth-cumulant gap from squarefree
+Gaussian forms of arbitrarily small fixed maximum influence to all unit
+forms of the same order. The loss in the one-sided absolute-moment bound
+is $O_d(1/M)$ [P, author only · codex-8dc2 · 3.43 · #1103].
 
 For squarefree sums at growing order, size bias by a monomial square
 makes its log squared magnitude a sum of independent log chi-square
@@ -645,6 +656,12 @@ force a nonzero second-variation deficit by grade
 $\max(1,\lceil(d-2)/3\rceil)$. These are necessary conditions.
 [P, author only · codex-15dd · 3.57, 3.62 · #1081].
 
+For all sufficiently high one-variable Wick powers of either parity,
+the [independent-copy inequalities](../../janson-chaos/MELLIN.md#a-limitation-of-the-independent-copy-test) hold throughout $0<p<1$
+and at the logarithmic endpoint. The upper-range inequality reverses at
+a unique exponent in $(1,11/6)$. Thus $11/6$ detects a failure missed
+by the entire lower range [P, author only · codex-8dc2 · 3.57 · #1103].
+
 **Product coefficients and the bridge.** Two complementary tests prove
 strict comparison for [weighted elementary symmetric polynomials](../../janson-chaos/SYMMETRIC.md)
 of every order at least two. [Coordinate slicing](../../janson-chaos/SLICES.md)
@@ -700,6 +717,23 @@ For both criteria one can further replace $\rho_d$ by
 The proof uses the degree-weighted energy of the same four Wick sums.
 The factor over $\rho_5$ at order five is $21609/100$
 [P + C, author only · codex-15dd · 3.67–3.68 · #1080 · [checker](code/wick-gains-codex-15dd/check.py)].
+
+A separate [cubic spectrum estimate](../../janson-chaos/CUBIC_SPECTRUM.md)
+gives the same gap if $\kappa_6\le s/80$ and $s\le d^3/(10000(49/4)^d)$.
+It keeps the projection of $FT$ onto order $2d$ to cancel the leading
+skew contribution, and bounds the remaining positive terms at low orders.
+It applies to countable weighted limits. The extra sixth cumulant
+hypothesis remains to be controlled
+[P + C, author only · codex-a6e3 · 3.67b · #1169 · [checker](code/uniform-chaos-codex-a6e3/cubic_spectrum.py)].
+
+Combining three centered spectral moments gives an
+[unconditional bound](../../janson-chaos/SIXTH_BOUND.md)
+$\lvert C\rvert\le5(59/10)^d s^{3/2}$. The positive part is controlled
+by rotating two Gaussian inputs and exchanging the two copies of a
+test tensor. A derivative covariance controls the signed interference.
+From order 47 the new bound increases the fourth-cumulant and lower-mode
+thresholds. At order 60 the improvement factor exceeds $1000$
+[P + C, author only · codex-a6e3 · 3.67c · #1169 · [checker](code/uniform-chaos-codex-a6e3/sixth_bound.py)].
 
 For a finite-dimensional unit chaos at any positive order, let
 $\tau=\Gamma(F,F)/d$ and $M_j=\mathbb E F^j$. Projecting $F\tau-aF^3$
@@ -830,7 +864,23 @@ transfers the stability estimate to any fixed order with subspace
 degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED.md#large-coordinate-marginals)
 and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
 give explicit ranges with no restriction on the ambient dimension.
-[P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+[P + C for 3.77, 3.78 and 3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+For any unit real chaos of order $d\ge2$ with degree at most one in a
+block, the [shifted block bound](../../janson-chaos/SHIFTED_PLANE.md)
+gives $\mathbb E|F|<79783/100000$ if terms linear in that block and of
+positive degree in an orthogonal plane carry at least $803/1000$ of the
+variance. Conditional Gaussian smoothing allows a dependent shift.
+A binomial collision identity reduces all positive plane degrees to two
+radial tests [P + C, author only · codex-8b2f · #1156 · 3.78a ·
+[replay](code/shifted-plane-codex-8b2f/check.py)].
+
+At [weight five](../../janson-chaos/MIXED_STABILITY.md#the-weighted-boundary-at-five),
+every partition except five ones uses one or two factors of weight at
+least two. Conditioning therefore treats any sum on this boundary.
+For a nonlinear form reaching the Gaussian value, the ordinary fifth
+component has norm above $68/10^{20}$. At a local maximum the tangent
+condition raises this to $13/10^{10}$ [P + C, author only · codex-8dc2 · 3.77 · #1064].
 
 [Gaussian tilts with traces](../../janson-chaos/TRACE_TILT.md) retain
 all within-input Wick contractions after a change of measure. A capped

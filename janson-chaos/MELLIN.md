@@ -295,40 +295,203 @@ $\mu'_1/c-\mu'_0=\log 2$ by gamma duplication.
 
 ## A limitation of the independent-copy test
 
-For **each fixed** $0<p<1$ the first line of (7) holds strictly for
-the unit one-variable Hermites $F_n=\operatorname{He}_n(G)/\sqrt{n!}$
-of all sufficiently large odd orders, even though
-$M_n=\mathbb E|F_n|\to0$. Thus those two signed inequalities by
-themselves cannot characterize maximizers.
+**P, author only** · codex-8dc2 · [#1103](https://github.com/agalatan/grothendieck-lean/issues/1103)
+· [#1064](https://github.com/agalatan/grothendieck-lean/issues/1064).
+Consider the unit one-variable Wick power $F_n=\operatorname{He}_n(G)/\sqrt{n!}$,
+with the monic probabilists' Hermite polynomial. For **every sufficiently
+large order** $n$, even or odd, the following statements hold simultaneously.
 
-Indeed all signed moments involved vanish by oddness. By
-[Larsson-Cohn, Theorems 2.1(a), 4.3 and Remark 4.4](https://archive.ymsc.tsinghua.edu.cn/pacm_download/116/7787-11512_2006_Article_BF02384506.pdf#page=8),
-$n^{1/4}F_n$ converges in law with absolute moments of each fixed
-order $0<s<2$ to $(2/\pi)^{1/4}e^{G^2/4}\sin\Theta$, for independent
-uniform $\Theta$ on the circle. Discarding the common scale, Gaussian
-integration and the beta integral give
+- The first line of (7) holds strictly for **all** $0<p<1$, and (8)
+  holds strictly, although $M_n=\mathbb E|F_n|\to0$.
+- There is a unique $p_n\in(1,11/6)$ at which the second line of (7)
+  is an equality. It holds strictly for $1<p<p_n$ and fails for
+  $p_n<p<2$, in particular at $11/6$.
+- The thresholds $p_n$ converge to the unique zero $p_*$ of the
+  function $D$ below in $(1,2)$.
+
+Thus the whole lower range and the logarithmic test together miss a
+failure detected by a single upper-range exponent. This concerns
+independent copies only. We give no effective cutoff in $n$.
+
+### Normalization and uniform small-ball bounds
+
+In [Larsson-Cohn's 2002 thesis synopsis](SOURCES.md#literature-used-for-orientation),
+printed p. 12, Theorem 2 and (3.1)–(3.3) compare a Wick power at fixed
+order with sums of more and more independent copies. This rules out
+Wick-power optimality for fixed $0<p<2$ and sufficiently high order
+in infinite dimension. The Gaussian supremum question remains open.
+We use Theorems 3(a) and 4 on printed p. 13. See also
+[the journal article, Theorems 2.1(a), 4.3 and Remark 4.4](https://archive.ymsc.tsinghua.edu.cn/pacm_download/116/7787-11512_2006_Article_BF02384506.pdf#page=8).
+For $P_n(x)=n^{1/4}\operatorname{He}_n(x)/\sqrt{n!}$,
+$$
+ Y_n=P_n(G)\xrightarrow{\mathrm{law}}
+ Y=(2/\pi)^{1/4} e^{G^2/4}\sin\Theta ,
+$$
+where $\Theta$ is independent and uniform on the circle. The absolute
+moments of $Y_n$ of each fixed order $0<s<2$ are bounded, so they
+converge by uniform integrability using any slightly larger order below two.
+
+We first show that for absolute constants $c_0,C_0,t_0>0$, all large
+$n$ of either parity and $0<t\le t_0$,
+$$
+ c_0t\le\Pr(|Y_n|\le t)\le C_0t.                              \tag{9}
+$$
+The Hermite equation $P_n''-xP_n'+nP_n=0$ gives
+$$
+ E_n=P_n^2+(P_n')^2/n,\qquad E_n'=2x(P_n')^2/n,\qquad
+ E_n(0)\le E_n(x)\le E_n(0)e^{x^2}.
+$$
+For $n=2r$ or $2r+1$, $E_n(0)=\sqrt n\binom{2r}{r}/4^r$ by the
+values of the even polynomials at zero and the derivative recurrence.
+Stirling's formula gives $E_n(0)\to\sqrt{2/\pi}$. Hence for a fixed
+small $b>0$, $|P_n'|\ge b\sqrt n$ wherever $|P_n|\le b$ once $n$ is
+large. Each component of $\{|P_n|\le t\}$ for $0<t\le b$ is then a
+bounded interval on which $P_n$ is strictly monotone from one of
+$\pm t$ to the other. It contains one root and has length at most
+$2t/(b\sqrt n)$.
+
+Consecutive roots are at distance at least $(n+1/2)^{-1/2}$. Indeed
+$q=e^{-x^2/4}P_n$ satisfies $q''+(n+1/2-x^2/4)q=0$. On an interval
+of length $\ell$ between roots, integration by parts and Cauchy–Schwarz
+from an endpoint give
+$\int(q')^2\le(n+1/2)\int q^2\le(n+1/2)\ell^2\int(q')^2$.
+Thus at most $O(\sqrt n)$ components meet each unit interval. Their
+total length there is $O(t)$. Sum against the suprema of the Gaussian
+density on the intervals $[j,j+1]$, $j\in\mathbb Z$, to obtain the upper bound.
+
+For the converse, $\Pr(|Y|<b)>0$, so weak convergence and a Gaussian
+tail cutoff give $\Pr(|Y_n|<b,\ |G|\le A)$ bounded below by a positive
+constant for some fixed $A$ and all large $n$. The length bound at
+$t=b$ and bounded Gaussian density force at least a constant times
+$\sqrt n$ roots in $[-A-1,A+1]$. On $[-A-2,A+2]$ the energy upper
+bound gives $|P_n'|\le C\sqrt n$ for fixed $C$. Intervals of radius
+$t/(C\sqrt n)$ about those roots lie in the sublevel set and are
+disjoint for small enough $t_0\le b$ by the spacing bound. Gaussian
+density has a positive minimum on this compact interval. This proves (9).
+
+### Convergence with derivatives
+
+Write $A_n(s)=\mathbb E|Y_n|^s$. On every compact subinterval of
+$(-1,2)$, $A_n$ converges in $C^1$ to $A(s)=\mathbb E|Y|^s$.
+Indeed (9) gives uniformly bounded negative moments of every order
+strictly below one by integrating the distribution function at zero.
+Choose exponents $-1<a<b'<2$ strictly enclosing the compact interval.
+For $j=0,1,2$ the functions $u^s|\log u|^j$ for $u>0$ are bounded by
+a common multiple of $u^a+u^{b'}$, with ratio tending uniformly to zero
+at both ends. This justifies differentiation and gives uniform tail
+control. Truncation away from zero and infinity gives pointwise convergence
+of the moments and their first derivatives by weak convergence. The
+second derivative bound gives equicontinuity, hence uniform convergence
+also for the first derivatives. Positivity gives the same conclusion
+for the logarithms.
+
+The same bounds apply with an extra sign in the integrand, since
+we truncate away from zero before using weak convergence. The limit
+law is symmetric, so on the same compact intervals
+$$
+ B_n(s)=\mathbb E[\operatorname{sgn}(Y_n)|Y_n|^s]\longrightarrow 0
+ \quad\text{in }C^1 .
+$$
+For odd $n$, $B_n$ vanishes identically. For either parity
+$B_n(1)=\mathbb EY_n=0$ by orthogonality to constants.
+
+The common rescaling by $n^{1/4}$ cancels in the logarithmic comparisons
+$$
+ \begin{aligned}
+ D_n(p)&=\log\frac{A_n(p)A_n(1-p)\,\mu_1}{A_n(1)\,\mu_p\mu_{1-p}},\\
+ D_n^\pm(p)&=D_n(p)+\log\left(1\pm
+    \frac{|B_n(p)B_n(1-p)|}{A_n(p)A_n(1-p)}\right).
+ \end{aligned}
+$$
+The first line of (7) requires $D_n^-\ge0$ on $(0,1)$, the second
+$D_n^+\le0$ on $(1,2)$. The logarithms exist since a nonzero centered
+$Y_n$ takes both signs with positive probability, so $|B_n(s)|<A_n(s)$.
+The convergence just proved gives $D_n\to D$ in $C^1$ on compact
+subintervals of $(-1,2)$, where Gaussian integration and the beta
+integral, dropping the common scale $(2/\pi)^{1/4}$, give
 $$
  R(s)=\frac{\mathbb E|e^{G^2/4}\sin\Theta|^s}{\mu_s}
-     =\frac{2^{-s/2}}{\Gamma(1+s/2)\sqrt{1-s/2}}.
+     =\frac{2^{-s/2}}{\Gamma(1+s/2)\sqrt{1-s/2}},\qquad
+ D(p)=\log\frac{R(p)R(1-p)}{R(1)} .
 $$
-It suffices to show $R(p)R(1-p)>R(1)$.
-Set $D(p)=\log R(p)+\log R(1-p)-\log R(1)$. It vanishes at both
-endpoints, and with $\psi_1=(\log\Gamma)''$ one has
+
+On each fixed $[0,q]$, $1<q<2$, both the supremum norm and the
+Lipschitz constant of $D_n^\pm-D_n$ tend to zero. Indeed the fraction
+inside the logarithm before taking absolute values tends to zero in
+$C^1$, since $A_n$ stays bounded away from zero on $[1-q,q]$.
+Absolute value is $1$-Lipschitz and $\log(1\pm u)$ is Lipschitz on
+$[0,1/2]$. Thus on any subinterval where $D'$ is bounded away from
+zero with a fixed sign, every difference quotient of $D_n^\pm$ has
+that sign for all large $n$. This argument includes zeros of the signed
+moments where the absolute value may fail to be differentiable.
+
+### One crossing above one
+
+To determine the shape of $D$, differentiate the trigamma series.
+Writing $a=1+p/2$, $b=(3-p)/2$ gives
 $$
- -4 D''(p)=\psi_1(1+p/2)+\psi_1(1+(1-p)/2)
-           -2/(2-p)^2-2/(1+p)^2 .
+ D^{(4)}(p)=\frac3{(2-p)^4}+\frac3{(1+p)^4}
+  -\frac38\sum_{j\ge0}\big((a+j)^{-4}+(b+j)^{-4}\big)>0
+ \qquad(0\le p<2).
 $$
-For $x>0$, the series $\psi_1(x)=\sum_{k\ge0}(x+k)^{-2}$ and the
-trapezoid bound for the convex last summand as a function of $k$ give
+Indeed, for $1/2<x\le2$, convexity bounds the terms from $j=1$
+onwards by the integral starting at $1/2$, giving
+$$
+ \sum_{j\ge0}(x+j)^{-4}
+ \le x^{-4}+\frac1{3(x+1/2)^3}
+ <\frac32 x^{-4}<\frac8{(2x-1)^4}.
+$$
+For the middle inequality use $x(x/(x+1/2))^3/3\le(2/3)(4/5)^3<1/2$.
+The last follows from $(2x-1)/x\le3/2$ and $(3/2)^5<8$.
+
+By symmetry about $1/2$, $D'''(1/2)=0$. Thus $D''$ increases on
+$[1/2,2)$ and on $[0,1]$ is bounded above by $D''(1)<0$. To see the
+sign, write $\psi_1=(\log\Gamma)''$. Then
+$-4D''(1)=\psi_1(1)+\psi_1(3/2)-5/2>0$, since the trapezoid bound
+on the tail of $\sum_{j\ge0}(x+j)^{-2}$ gives
 $\psi_1(x)>x^{-2}+(x+1)^{-1}+1/[2(x+1)^2]$.
-Writing $u=p(1-p)\in[0,1/4]$ yields the lower bound
+As $D(0)=D(1)=0$, strict concavity gives $D>0$ on $(0,1)$ and
+$D'(0)>0>D'(1)$. Since $B_n(1)=0$, $D_n^\pm(0)=D_n^\pm(1)=0$.
+The difference quotient bounds near the endpoints and uniform convergence
+on the remaining compact interval give $D_n^->0$ on $(0,1)$ for all
+large $n$. At one the right derivative of $D_n^+$ is
 $$
- \frac{4(13-2u)}{(6+u)^2}+\frac{18}{20+u}
- +\frac{2(41-2u)}{(20+u)^2}-\frac{2(5-2u)}{(2+u)^2}.
+ D_n'(1)+\frac{|B_n(0)B_n'(1)|}{A_n(1)}
+ \longrightarrow D'(1)=\log 2-3/4<0
 $$
-At zero this is $89/1800$. It increases since the first three terms
-have total absolute derivative at most
-$152/216+18/400+244/8000<1$, while the last derivative is
-$4(7-u)/(2+u)^3>2$. Thus $D$ is strictly concave, proving the claim.
-The threshold in $n$ here may depend on $p$. No uniform assertion
-near $p=0,1$ follows.
+by gamma duplication and the recurrence for $\Gamma$. This derivative
+is the left side of (8) minus $\log 2$, so that side tends to
+$2\log 2-3/4$ for either parity.
+
+Above one, $D''$ is strictly increasing, $D'(1)<0$, and $D$ tends to
+$+\infty$ at two. Thus $D'$ changes sign once from negative to positive,
+and $D$ has one zero $p_*$ in $(1,2)$ with $D'(p_*)>0$. Strict
+log-convexity of $\Gamma$ between $1$ and $2$ and between $1/2$ and
+$1$ gives, for $1<p<2$,
+$$
+ e^{D(p)}
+ =\frac{\Gamma(3/2)}{\Gamma(1+p/2)\Gamma((3-p)/2)}
+   \sqrt{\frac{2}{(2-p)(1+p)}}
+ >\frac1{\sqrt{2(2-p)(1+p)}} .
+$$
+At $p=11/6$ the expression under the last square root is $17/18$.
+In particular $p_*<11/6$.
+
+Finally we must exclude additional zeros tending to two. For $1/2<r<1$,
+(9) gives
+$$
+ A_n(-r)\ge c_0 r\int_0^{t_0}t^{-r}\,dt
+           =\frac{c_0 r t_0^{1-r}}{1-r}.
+$$
+Since $\mu_{-r}\le 1+c/(1-r)$ by bounding the Gaussian density on
+$[-1,1]$, $A_n(1-p)/\mu_{1-p}$ stays uniformly bounded below by a
+positive constant for $3/2<p<2$. Also $A_n(1)$ and $\mu_p$ are bounded
+above. Choose a fixed $q<2$ sufficiently close to two. The limit
+$\|Y\|_q$ can be made arbitrarily large, so for all large $n$,
+$\|Y_n\|_p\ge\|Y_n\|_q$ makes $D_n^+(p)\ge D_n(p)>0$ throughout
+$q\le p<2$. On $[1,q]$ with $q>11/6$, the difference quotient
+bounds give strict decrease of $D_n^+$ near one and strict increase
+near $p_*$. On the compact complement of these neighborhoods uniform
+convergence gives the signs of $D$. Taking the neighborhood of $p_*$
+arbitrarily small proves uniqueness, the asserted signs and $p_n\to p_*$
+along the full sequence.
