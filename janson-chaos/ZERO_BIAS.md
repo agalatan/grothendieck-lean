@@ -58,6 +58,8 @@ $p=-\phi'/x$ almost everywhere. The target becomes
 $\phi(0)\le1/\sqrt{2\pi}$. Unimodality alone gives no such ceiling.
 See [finite moment matching and cloning](CLONING.md) for a stronger
 obstruction outside the chaos class.
+[Crossing](CROSSING.md) corrects the integration by parts in Round 11
+and gives a sufficient Laplace comparison for strictness.
 
 ## 2. A smoothed form of Theorem 10.1
 
@@ -121,6 +123,10 @@ Equations (2)–(4) for the modes persist by these bounds. There is no
 need to identify the limiting coordinates as projections in a new
 Gaussian space. The [weighted representation](PROJECTIONS.md)
 is useful separately when constructing new variations.
+[Joint limits](LIMITS.md) now identifies the modes on a single weighted
+space. This strengthens (1) to a strict inequality at **every** maximizing
+joint limit with positive fourth cumulant. [Ratio tests](MELLIN.md)
+extend (5)–(6) to dependent directions and correlated copies.
 
 For an independent copy $F'$ and every $u>0$ the two inequalities
 $\mathbb E|F\pm uF'|\le M\sqrt{1+u^2}$ pass from the approximants on

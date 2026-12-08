@@ -250,6 +250,9 @@ This proves the stronger uniform limit.
 
 ## A uniform consequence in the larger range $n=o(d^2)$
 
+[Subspace bounds](KYFAN.md) give an effective version via the recurrence
+and allow $o(d^2)$ directions inside an arbitrary ambient dimension.
+
 For a single block one can prove a vanishing norm ratio even for
 finite-dimensional Hilbert-valued $F$ with all components in $V_d$.
 Normalize $\mathbb E\|F\|^2=1$. Then

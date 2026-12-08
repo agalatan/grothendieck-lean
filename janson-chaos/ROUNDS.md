@@ -161,6 +161,11 @@ different sum, with weights $1-2m/d$ on the moments of $|F|$.
 
 ## 3. Corrections and scope in Rounds 8–9
 
+The continuation in [Round 11](GRAM.md) corrects the partition of
+ordered pairs and sums the resulting gradient terms. The simultaneous
+projection lemma does not reduce a general candidate to a bounded sum of
+coupled products. See the residual limitation in the introduction.
+
 * **Lemma 8.1.** With $Y=(\mathbb EF^8)^{1/4}$, Stein integration by
   parts gives $Y^4=7\mathbb EF^6+7\mathbb E[F^6 T]$, whence
   $Y^3(Y-7\|T\|_4)\le7\mathbb EF^6$ by Hölder. The draft's displayed

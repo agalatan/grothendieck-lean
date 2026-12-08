@@ -18,6 +18,11 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.51 | [Zero bias](../../../../janson-chaos/ZERO_BIAS.md) gives the smoothed identities. [Strict nodal sign](../../../../janson-chaos/NODAL_SIGN.md) excludes equality at any nonlinear global weighted maximizer. | P |
 | 3.52 | [Cloning](../../../../janson-chaos/CLONING.md) gives smooth laws matching a finite moment cutoff and all independent cloning inequalities outside chaos. | P |
 | 3.53 | [Drift](../../../../janson-chaos/DRIFT.md) gives a root enclosure and a different potential for all diagonal modes. | P+C |
+| 3.54 | [Crossing](../../../../janson-chaos/CROSSING.md) proves strict comparison from a one-sided family of Laplace tests. [Gradient squares](../../../../janson-chaos/GRAM.md) corrects the missing and duplicated pairs. | P+C |
+| 3.55 | [Spectral bounds](../../../../janson-chaos/SPECTRAL.md) control the entire Stein sum via two variances or a trace norm. | P+C |
+| 3.56 | [Joint limits](../../../../janson-chaos/LIMITS.md) gives uniform separation of the nodal sum using Assaad, Theorem 7.1. | P |
+| 3.57 | [Mellin tests](../../../../janson-chaos/MELLIN.md) bound perturbation ratios and relate a logarithmic moment to the nodal sum. | P+C |
+| 3.58 | [Subspace estimates](../../../../janson-chaos/KYFAN.md) bound the top gradient eigenvalues of near-maximizers. | P+C |
 
 From the repository root run
 
@@ -25,6 +30,7 @@ From the repository root run
 python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py
 python3 -IB -O research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py
 uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py
+uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py
 ```
 
 The [checker](../../code/uniform-chaos-codex-a6e3/radial_weight.py) uses standard
@@ -52,3 +58,9 @@ tail bounds at the two rational endpoints and coefficient tests on all
 three intervals. The analytic part explains the tangent inequality and
 the signs of the gradient and remainder terms. The nodal and cloning
 proofs do not depend on these numeric estimates.
+
+[round11.py](../../code/uniform-chaos-codex-a6e3/round11.py) uses the same
+SymPy pin. It verifies the symmetrization, scalar profile derivatives,
+two rational bounds for the full Stein sum, the five-factor contradiction,
+the constants in both subspace estimates and the trigamma bounds.
+The joint convergence theorem and the analytic inferences are paper inputs.

@@ -180,6 +180,9 @@ which need not have finite support. Independent coordinates of any
 weight may be adjoined by relabeling the countable variables.
 This justifies the [global variations](NODAL.md) in that space.
 No statement about regularity of level sets follows from compactness.
+[Joint limits](LIMITS.md) uses a separate theorem to keep the gradient
+and its modes in the same representation. [Subspace bounds](KYFAN.md)
+give a restriction on projection maximizers as the order grows.
 
 For total weighted degree three or four,
 [stability](STABILITY.md) classifies all maximizing laws.

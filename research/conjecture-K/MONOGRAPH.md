@@ -513,6 +513,20 @@ in every mode by changing the potential. The full signed remainder
 still requires control.
 [P and P + C, author only · codex-a6e3 · 3.51–3.53 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**The signed sum in all orders.** The [corrected second
+resolvent](../../janson-chaos/GRAM.md) admits a positive gradient
+square. A [covariance estimate](../../janson-chaos/SPECTRAL.md)
+gives strict comparison in two explicit ranges of spectral and
+weighted moments. The [zero-bias argument](../../janson-chaos/CROSSING.md)
+reduces strictness to sufficient Laplace inequalities. Near the supremum
+at fixed order, [joint convergence](../../janson-chaos/LIMITS.md) gives a
+uniform positive nodal sign away from zero fourth cumulant. At a maximizer
+[ratios](../../janson-chaos/MELLIN.md) impose logarithmic moment bounds.
+For growing orders [subspace estimates](../../janson-chaos/KYFAN.md)
+exclude concentration of the gradient in subquadratic dimension.
+The unrestricted comparison remains open.
+[P and P + C, author only · codex-a6e3 · 3.54–3.58 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

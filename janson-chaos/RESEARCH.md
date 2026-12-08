@@ -24,6 +24,11 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
 | What if a hyperplane is a zero set? | [Directional tests and the one-dimensional maximum](DIRECTIONS.md) |
 | What survives Rounds 6–9? | [Coupled Wick products, the second resolvent and corrections](ROUNDS.md) |
+| How can one bound the whole signed sum in arbitrary order? | [Two variance estimates and a trace bound](SPECTRAL.md) |
+| Which parts of Round 11 survive? | [Zero-bias crossings](CROSSING.md) and [the corrected gradient square](GRAM.md) |
+| Do derivative modes survive a maximizing limit? | [Joint convergence and uniform separation](LIMITS.md) |
+| What do correlated copies imply? | [Ratio inequalities and a lower bound for the nodal sum](MELLIN.md) |
+| How concentrated can the gradient matrix be? | [Subspace estimates for maximizers and individual polynomials](KYFAN.md) |
 | How does zero bias control the total nodal sum? | [Round 10 identities](ZERO_BIAS.md) and [strict sign at a weighted maximizer](NODAL_SIGN.md) |
 | Can cloning and truncated moments replace chaos structure? | [A smooth counterexample to this implication](CLONING.md) |
 | How far does diagonal drift positivity extend? | [Exact threshold and polynomial potentials](DRIFT.md) |
@@ -38,6 +43,16 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 
 ## New results in these notes
 
+- [Spectral bounds](SPECTRAL.md) control the entire mixed Stein sum,
+  including negative terms. The [gradient identity](GRAM.md) puts all
+  frequencies in a single nonnegative square with two signed pairings.
+  [Crossing](CROSSING.md) recovers strictness from a Laplace comparison.
+- [Joint limits](LIMITS.md) give a uniform positive lower bound for the
+  nodal sum near the supremum away from zero fourth cumulant at fixed order.
+  [Ratio tests](MELLIN.md) relate its size to a logarithmic moment.
+- [Subspace bounds](KYFAN.md) show that as the order grows any sequence
+  approaching the supremum puts vanishing gradient mass in every subspace
+  of dimension $o(d^2)$, even in a much larger ambient dimension.
 - [Zero bias](ZERO_BIAS.md) gives a smoothed nodal identity with no
   density hypothesis. Any nonlinear global weighted maximizer must
   satisfy [a strict sign for the total nodal sum](NODAL_SIGN.md),
@@ -100,7 +115,7 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.53.
+tracks the detailed results in rows 3.8 and 3.33–3.58.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
@@ -119,6 +134,9 @@ tracks the detailed results in rows 3.8 and 3.33–3.53.
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |
 | $d\ge2$, affine hyperplane of zeros or repeated linear Wick factor | Strict with a uniform gap | [P+C, directional bound](DIRECTIONS.md) |
 | One normalized Wick product, including balanced cuts | Explicit comparison using cross contractions | [P, product estimate](ROUNDS.md) |
+| All $d\ge2$ with $(\mathbb E[F^2T^2]/V,\ \lVert Q\rVert_2/\sqrt V)$ at most $(3,1/20)$ or $(15,1/240)$ coordinatewise | Strict sharp comparison | [P+C, full covariance](SPECTRAL.md) |
+| Every $d\ge2$ with $\mathbb E[\tau e^{-sF^2}]\le(1+2s)^{-1/2}$ at every $s>0$ | Strict sharp comparison | [P, crossing](CROSSING.md) |
+| Growing order, more than $1-2/\pi$ of gradient energy in $o(d^2)$ directions with fixed positive slack | Eventual strict sharp comparison | [P+C, subspace test](KYFAN.md) |
 | Every nonlinear global maximizer on the positive-weight space | Strictly positive $\mathbb E[\lvert F\rvert Q]$ with $Q=(I+L/d)(\tau-1)$ | [P, strict sign](NODAL_SIGN.md) |
 | Every diagonal mode $0<2a/d<2$ | Drift at least $1/2000$ after changing potentials, with a signed remainder | [P+C, diagonal estimate](DRIFT.md) |
 | Products, perturbations and slowly varying gradient energy | Further sufficient tests, including non-Gaussian limits | [P+C, products](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) and [P, gradient](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md) |

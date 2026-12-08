@@ -21,6 +21,7 @@ The two copies of B are byte-identical. Count the claims once. See also the [inv
 | C | *Branch • k23*, `2e24b2e903447390f259ffe998e36d8e6527f90f3bbb8427f200f7396c312b5b` | PDF pages 1–40 discuss the endpoint and repository history, 41–47 a proposed quintic search, 47–136 the quartic proof and revisions, 136–152 all orders and the Stein signs. Pages 153–188 overlap A. See the [Lean walkthrough and corrections](LEAN_PROOFS.md). |
 | D | *Round 6, Structure-vs.-Randomness Dichotomy*, `364c046d8f9b5c50fb37a60590ce9f42e8ea3f9aa18d29fc3318814e5be65d24` | Lines 1–62 revisit asymmetric cuts and Walsh limits, 64–122 Wick products, 123–161 the moment estimate and second resolvent, 162–193 directional weights, stationarity and weighted limits. See [Rounds 6–9](ROUNDS.md), [Directions](DIRECTIONS.md) and [Projections](PROJECTIONS.md). |
 | E | *Round 8, All-d Eighth-Moment Bootstrap*, `cc63c13389e8d0f969ce747697d7ffb032d3b39fd6135c9670f4df1580379c90` | Lines 1–71 duplicate D, lines 123–193. Lines 72–93 give the nodal moment and sequential cloning identities, 94–101 the diagonal drift, 102–107 the proposed zero-bias test. See [Zero bias](ZERO_BIAS.md), [Drift](DRIFT.md) and [Cloning](CLONING.md). |
+| F | *Unifying Step 2 Theorem 2.3*, `8a772dc851bdddfb8ecf4b1d4b12a7c8875634da07b973c3b2ff37ad21d0bf7d` | Lines 1–47 revisit Round 10 and zero bias. Lines 48–81 propose the crossing criterion. Lines 82–98 give a pair decomposition and a proposed reduction. See [Crossing](CROSSING.md), [Gradient squares](GRAM.md) and the residual limitation in [Rounds 6–9](ROUNDS.md). |
 
 The numbering of propositions in these conversations is local to each
 draft. Some suggested implications are withdrawn later in the same text.
@@ -76,10 +77,39 @@ signed quadratic forms. See the [mirror-mode example](TENSORS.md).
 For the invariance argument related to Proposition 11.4.2, the
 [direct replacement proof](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) gives the precise error used here.
 
+### Reading the joint limit and density results
+
+- The supplied Larsson-Cohn survey, printed pp. 12–13, compares Wick
+  powers with sums of independent copies. The [original article,
+  Theorem 4.3 and Proposition 5.1](https://archive.ymsc.tsinghua.edu.cn/pacm_download/116/7787-11512_2006_Article_BF02384506.pdf)
+  gives the limiting law used in [the Mellin example](MELLIN.md).
+- In Nourdin–Peccati, `2.7–2.8 and 5.1–5.2 underlie the product
+  and generator identities. Theorem 10.1.1 identifies the density
+  under a positivity hypothesis. [Nourdin–Viens](https://arxiv.org/abs/0808.2088)
+  is a primary source. The formula still requires the boundary
+  calculation in [Crossing](CROSSING.md). The discussion of averaged
+  kernels and smoothed signs in input C, PDF pp. 137–158, does not
+  provide the required comparison of Laplace transforms.
+- [Assaad, Theorem 7.1](https://arxiv.org/pdf/2608.12492v2#page=31)
+  transfers a finite list of generator expressions jointly. This is
+  the external input in [Joint limits](LIMITS.md). Compare
+  [Jones, Theorem 1.2](https://arxiv.org/pdf/2610.16180#page=2) for
+  [attainment in law](PROJECTIONS.md).
+- [Herry, Malicet and Poly, Theorem 1](https://arxiv.org/pdf/2303.02628#page=3)
+  gives density regularity in a normal limit. [Mansanarez, Poly and
+  Swan, Theorem 1.2](https://arxiv.org/pdf/2510.14002#page=4) gives
+  a higher-order expansion near the Gaussian. Our remaining question
+  concerns fourth cumulants bounded away from zero at fixed order.
+- [Primal/Dual Method for the Grothendieck Constant, Example 3.1](https://arxiv.org/pdf/2610.10477#page=7)
+  states asymptotic optimality for signs of independent Hermite sums.
+  The example provides no proof of the required upper bound. By
+  [projection duality](PROJECTIONS.md) that bound is precisely the
+  weak comparison under study. We do not use the assertion as a lemma.
+
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-seven scripts use the standard library. The drift checker uses `sympy==1.14.0` for
+seven scripts use the standard library. The drift and Round 11 checkers use `sympy==1.14.0` for
 rational polynomials. The last two declare `python-flint==0.9.0` and
 use Arb ball arithmetic. A fresh environment
 may need network access to obtain the pinned dependency.
@@ -91,6 +121,7 @@ do
   python3 -IB -O "$base/$f.py" || exit 1
 done
 uv run --script "$base/drift.py" || exit 1
+uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/modes.py"
 ```
@@ -105,6 +136,7 @@ uv run --script "$base/modes.py"
 | [Radial Fourier estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) | [radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial.py) encloses the scalar integral estimates. |
 | [Logistic weight](RADIAL_WEIGHT.md) and examples | [radial_weight.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py) verifies the explicit rational slack, cubic estimate, triangle values and quartic factorization and crossing energies. |
 | [Stability](STABILITY.md), [Directions](DIRECTIONS.md) and [Rounds 6–9](ROUNDS.md) | [transfer.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py) checks the scalar bounds and compares leaf names with witness uses. It does not prove validity or coverage. |
+| [Round 11 and extensions](GRAM.md) | [round11.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/round11.py) checks kernel algebra, the [two ranges](SPECTRAL.md), the [five-factor contradiction](CROSSING.md), [subspace constants](KYFAN.md) and [trigamma arithmetic](MELLIN.md). It does not check the analytic or compactness arguments. |
 | [Diagonal estimates](DRIFT.md) | [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) bounds the tail of the exact drift series, brackets its zero and certifies the scalar inequalities for the replacement potentials. |
 | [Negative mode](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) | [modes.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/modes.py) encloses the finite part of the order-seven example. Use the analytic tail estimate too. |
 

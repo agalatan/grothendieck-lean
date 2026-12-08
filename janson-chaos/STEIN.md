@@ -61,6 +61,11 @@ For a nearly central spectrum this avoids estimating each mode separately.
 
 ## The joint bound
 
+The [variance and trace estimates](SPECTRAL.md) give complementary
+bounds, including two explicit ranges for nearly central spectra.
+The [gradient square](GRAM.md) gives an alternative exact identity
+for the whole sum with a nonnegative gradient term.
+
 [SUMMED](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) uses the one-dimensional Mehler resolvent.
 For $0<u<1$ put $\lambda=1-u$, $e_u(x)=\exp(-ux^2/(2\lambda))$.
 Define the self-adjoint operator $A_u$ on degree $2m$, $1\le m<d$,

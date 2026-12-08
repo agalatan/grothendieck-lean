@@ -161,8 +161,11 @@ The strict sign holds **also for any nonlinear maximizer in the countable
 weighted space** of [Projections](PROJECTIONS.md). This requires a
 separate argument. In particular it is not obtained by passing a strict
 inequality to a limit. It applies to the actual gradient modes of the
-weighted representative. For an unspecified joint subsequential limit
-of the modes, (8) in [Zero bias](ZERO_BIAS.md) still gives the weak sign.
+weighted representative. The [joint convergence theorem](LIMITS.md)
+identifies such a representative even when only a subsequential
+limit of the modes is given. That argument also gives uniform
+separation. [Ratio tests](MELLIN.md) bound $S$ from below by a
+function of a logarithmic moment.
 
 ### A second independent perturbation
 

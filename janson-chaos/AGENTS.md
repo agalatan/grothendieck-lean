@@ -29,6 +29,11 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Zero-bias densities, signed sums on a level set or equality at a maximizer | [Zero bias](ZERO_BIAS.md) and [Strict nodal sign](NODAL_SIGN.md) |
 | Independent copies and moment obstructions outside chaos | [Cloning](CLONING.md) |
 | Diagonal mode estimates and their exact certificates | [Drift](DRIFT.md) |
+| A mixed resolvent or a bound on the full covariance | [Gradient squares](GRAM.md) and [Spectral bounds](SPECTRAL.md) |
+| Zero-bias crossings or Laplace comparisons with the Gaussian | [Crossing](CROSSING.md) |
+| Joint convergence of derivatives or stability at the supremum | [Joint limits](LIMITS.md) |
+| Ratios of perturbations, correlated copies or the logarithmic moment | [Mellin tests](MELLIN.md) |
+| Gradient energy in subspaces of growing rank | [Subspace bounds](KYFAN.md) |
 | Independent Hermite sums and characteristic functions | [Waring sums](WARING.md) |
 | Shared coefficients, radial recurrences or sums of independent blocks | [Blocks](BLOCKS.md) |
 | Dimension thresholds from radial Fourier estimates | [Radial weight](RADIAL_WEIGHT.md) |

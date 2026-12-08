@@ -19,6 +19,14 @@ must evade that test as well as the small-cumulant, small-cut, radial and
 structural tests in the [index](RESEARCH.md). Those failures are necessary
 for a counterexample and give no evidence for its existence.
 
+The [full gradient square](GRAM.md), equation (4), leaves two scalar
+pairings. Can their sum be bounded by the positive gradient integral?
+The [trace bound](SPECTRAL.md) first keeps all Gram constraints, with
+optional projection onto $1,T,F,F^2$. Can the mode generator identities
+exclude the extremal polar isometry in that relaxation? A different
+sufficient comparison is the [Laplace test](CROSSING.md). Any
+nonlinear candidate must fail it at a positive scale.
+
 One place to improve the bound is the loss from replacing
 $\mathbb E[|F|T^2]$ by $\sqrt{\mathbb E[F^2T^2]V}$. Try retaining its
 joint distribution with the middle component of $T$, whose multiplier
@@ -76,8 +84,18 @@ the missing comparison is between $R(t)$ and $2A(t)$ after integration.
 The [new drift estimate](DRIFT.md) leaves both an uncontrolled term
 in $T H''$ and the off-diagonal terms.
 
+[Joint limits](LIMITS.md) now keep the derivative coordinates. For
+each fixed positive lower bound on $s$, near-maximizers have a uniform
+positive lower bound on $S$. Can the [signed clone tests](MELLIN.md)
+exclude that region? The endpoint inequality there compares $S/M$
+to a logarithmic moment. It does not give the needed upper bound.
+
 ## 4. Quantify and extend the high-degree results
 
+- [Subspace estimates](KYFAN.md) force diffuse gradient energy at
+  near-maximizers. Can one convert these one-index restrictions to
+  quantitative bounds on the asymmetric tensor cuts? The argument
+  currently leaves correlations on large groups of indices open.
 - [Independent sums](WARING.md) proves existence of a dyadic threshold
   and a degree cutoff. Make both explicit, including the phase and the
   infinite frequency tail, before joining to finite-order certificates.
