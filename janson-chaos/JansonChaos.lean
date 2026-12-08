@@ -2,6 +2,7 @@ import Chaos.AnyOrder
 import Chaos.Core.HarmonicFourth
 import Chaos.Core.ModePairing
 import Chaos.Core.QuadraticProjection
+import Chaos.Core.EntropyFresh
 import Chaos.Third.MainResult
 import Chaos.Fourth.MainResult
 

@@ -91,6 +91,29 @@ At $d=2$ the radius can itself be proportional to $F$, so one cannot
 add the two contributions in general. For odd $d$, $m=0$ and both
 estimates reduce to the earlier bounds.
 
+## The imaginary coordinate in Lean
+
+**Lean** · codex-a6e3 · [#1207](https://github.com/agalatan/grothendieck-lean/issues/1207).
+[EntropyFresh](Chaos/Core/EntropyFresh.lean) embeds the real polynomial $F$
+in the successor coordinates and sets $H=F+iX_0$ with weights $(d,1,\ldots,1)$.
+For every order-$d$ chaos, `freshPoly_eigen` proves
+$$
+ \sum_j w_j(X_j\partial_j H-\partial_j^2H)=dH.
+$$
+For any polynomial, `freshPoly_square` gives
+$\sum_j w_j(\partial_jH)^2=\Gamma(F)-d$ after extension of coefficients.
+The fresh variable disappears because its first derivative is $i$.
+The two sums in the [kernel cancellation](https://github.com/agalatan/grothendieck-lean/pull/1206)
+are hypotheses for arbitrary real weights and eigenvalue. Here the
+weights are positive integers when $d>0$.
+
+For any real-valued test of the two complex outputs, `integral_freshPoly`
+splits off the independent real Gaussian $G$. On the real slice the
+pair is exactly $(F+iG,\Gamma(F)-d)$, as needed for the
+[boundary expectation](https://github.com/agalatan/grothendieck-lean/pull/1204).
+This leaves the interpolation sign to
+[#1203](https://github.com/agalatan/grothendieck-lean/issues/1203).
+
 ## Two integrations by parts
 
 For $t\ge0$ define

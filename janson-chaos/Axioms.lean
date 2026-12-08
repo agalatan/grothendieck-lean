@@ -148,6 +148,21 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.NearGauss.steinG_curvature_lower
 #print axioms Chaos.NearGauss.steinG_second_neg
 
+-- Real chaos extended by one imaginary Gaussian coordinate.
+#print axioms Chaos.Core.Entropy.freshWeight_pos
+#print axioms Chaos.Core.Entropy.oldVars_X
+#print axioms Chaos.Core.Entropy.pderiv_oldVars_succ
+#print axioms Chaos.Core.Entropy.pderiv_oldVars_zero
+#print axioms Chaos.Core.Entropy.pderiv_freshPoly_zero
+#print axioms Chaos.Core.Entropy.pderiv_freshPoly_succ
+#print axioms Chaos.Core.Entropy.freshPoly_eigen
+#print axioms Chaos.Core.Entropy.freshPoly_square
+#print axioms Chaos.Core.Entropy.eval_oldVars
+#print axioms Chaos.Core.Entropy.eval_freshPoly
+#print axioms Chaos.Core.Entropy.eval_freshPoly_square
+#print axioms Chaos.Core.Entropy.integral_fresh
+#print axioms Chaos.Core.Entropy.integral_freshPoly
+
 -- Dilation estimates and Wick graph recursion in arbitrary order.
 #print axioms Chaos.Core.Dilation.bound
 #print axioms Chaos.Core.WickGraph.gval_full
