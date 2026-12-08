@@ -175,9 +175,9 @@ family of maximum vertex degree $\Delta$, the sum is at most
 $(\Delta-1)c^{2m-2}$ by averaging over the $m$ coordinates and
 using $2\sqrt{p_jp_l}\le p_j+p_l$.
 
-A different certificate uses all even relations $A$ of length
-$a\le2k$. Put one lightest term from each into $P$, counting duplicates
-only once. The first cost in (3) has expectation at most
+A different certificate uses only inclusion-minimal nonempty even
+relations $A$ of length $a\le2k$. Every short relation contains one.
+Put one lightest term from each into $P$, counting duplicates only once. The first cost in (3) has expectation at most
 $$
  \sum_A\left(\prod_{j\in A}p_j\right)^{1/(2a)}
  \prod_{i\in\cup_{j\in A}J_j}
