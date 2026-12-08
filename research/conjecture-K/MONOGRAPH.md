@@ -387,8 +387,13 @@ be the positive chaos order. For $1\le n<d$ the sharp Gaussian comparison holds 
 every nonzero real order-$d$ chaos polynomial. When $d\ge112$ it holds through $n=2d$.
 The argument compares the squared radius under the Gaussian law and under its tilt by
 $F^2/\mathbb E F^2$. The means differ by $2d$ and the two variances bound the overlap.
-For harmonic chaos the sufficient range grows to $8(n+d)\le7d^2$. Real slices give
-the corresponding complex comparison. In every dimension the centered Stein test gives
+A [Gaussian dilation](../../janson-chaos/Chaos/Core/Dilation.lean) gives the real
+comparison for harmonic chaos when $625(n+d)\le692d^2$ and the complex
+comparison for harmonic pairs when $5000(n+d)\le10349d^2$. For $\Delta^2 F=0$
+and $d\ge2$, correcting the dilation by a multiple of $\Delta F$ gives the real
+comparison if $n+d\le d^2$ and $8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$
+[Lean · codex-4db8 · #1079 · 3.34].
+In every dimension the centered Stein test gives
 the real fourth-moment estimate in 3.30(f) [Lean · codex-a6e3 · 3.34 ·
 [theorems](../../janson-chaos/Chaos/AnyOrder.lean)].
 
@@ -485,6 +490,12 @@ negative. The general nodal inequality remains open. A quartic crossing
 disproves the sign proposed for all tilted derivative energies, leaving the
 first energy undecided
 [P and P + C, author only · codex-a6e3 · 3.44–3.47 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+For independent unit real chaoses of the same order $d\ge5$ on disjoint
+finite blocks of arbitrary dimension, a normalized sum has deficit at least
+$10^{-5}s$ if $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$. The mixed cumulant
+adds with weights $a_i^6$ while the gradient variance adds with weights $a_i^4$.
+[P + C, author only · codex-4db8 · #1079 · 3.44a · [proof and replay](../../janson-chaos/BLOCK_CUMULANTS.md)].
 
 **From fixed orders to higher-order tests.** For a unit real chaos write
 $s=\mathbb EF^4-3$. The [two Lean proof paths](../../janson-chaos/LEAN_PROOFS.md)
@@ -602,6 +613,15 @@ degrees one and two. Separate [large marginal tests](../../janson-chaos/BALANCED
 and [Waring perturbation bounds](../../janson-chaos/WARING.md#explicit-balls-for-mixed-wick-perturbations)
 give explicit ranges with no restriction on the ambient dimension.
 [P + C for 3.77–3.79, author only · codex-a6e3 · #1071 and #1065 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
+For matching number two, a mixture of $K=o(d)$ Gaussian tilts with
+a separate AM–GM estimate on each monomial loses too much on two disjoint
+projective planes. The optimal product bound tends to $e^{-1/4}$ before
+multiplication by the projection constant. Keeping the [exact two-component mixture](../../janson-chaos/TWO_BLOCKS.md)
+proves the comparison on these examples from $d=35$. More generally a sum
+of two harmonic order-$d$ polynomials on orthogonal blocks of up to
+$23d^2/20$ coordinates each satisfies the strict comparison from $d=180$.
+[P + C, author only · codex-4db8 · #1079 · 3.69a–b · [proof and replay](../../janson-chaos/MIXTURE_BARRIER.md)].
 
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.

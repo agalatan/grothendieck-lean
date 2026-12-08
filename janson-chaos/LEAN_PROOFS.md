@@ -38,6 +38,15 @@ alone does not supply a strict bound or a certificate.
 
 ## Shared calculus
 
+The [edge step and terminal evaluation](Chaos/Core/WickGraph.lean#L447-L461)
+now take a proof of membership in Wiener chaos of any order $d$. A word of
+$d$ derivatives is constant, and longer words vanish. This supplies both
+the terminal graph value and the degree cutoff in the recursion. The
+[cubic](Chaos/Third/WickGraph.lean#L141-L144) and
+[quartic](Chaos/Fourth/WickGraph.lean#L70-L89) proofs specialize these
+lemmas with the same generated certificates as before
+(Lean, codex-4db8, [#1079](https://github.com/agalatan/grothendieck-lean/issues/1079)).
+
 In [Core/Gaussian](Chaos/Core/Gaussian.lean#L163-L174), the generator has
 product rule $L(AB)=A LB+B LA+2\Gamma(A,B)$, with
 $\Gamma(A,B)=\nabla A\cdot\nabla B$. The two general lemmas
@@ -160,7 +169,7 @@ holds for $s\le1/100$ and reads
 $$
  \mathbb E|F|-c\le -cs/24+c\kappa_6/240+(29/25)s^{3/2}.
 $$
-The [Wick graph recursion](Chaos/Third/WickGraph.lean#L447-L456)
+The [Wick graph recursion](Chaos/Third/WickGraph.lean#L141-L144)
 evaluates [moments through order six](Chaos/Third/WickGraphData.lean#L349-L420).
 [`Chaos3.wick6`](Chaos/Third/WickSix.lean#L591-L607) and
 [`Chaos3.wick6_le_67`](Chaos/Third/Moments.lean#L781-L823) yield

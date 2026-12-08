@@ -106,6 +106,7 @@ These results are author-only paper arguments with arithmetic checks.
 | Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
 | What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
 | What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
+| Can a short mixture of Gaussian tilts handle matching number two? | [Exact mixture for two blocks](TWO_BLOCKS.md) and [loss in the product estimate](MIXTURE_BARRIER.md) |
 | What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
 | How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
 | What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
@@ -177,8 +178,9 @@ give entry points. These are source-level statements on this branch.
 | Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
 | Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |
 | $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison. Includes $n\le2d$ for $d\ge112$ | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
-| Harmonic, $8(n+d)\le7d^2$ | Strict real comparison | [Radial](Chaos/Core/Radial.lean) `l1_lt_of_harmonic_dimension` |
-| Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test or the harmonic integer test on both components | [AnyOrder](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and `pair_l1_lt_of_harmonic` |
+| Harmonic, $625(n+d)\le692d^2$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L178) `l1_lt_of_harmonic_dilation` |
+| Biharmonic, $d\ge2$, $n+d\le d^2$, $8\mathbb E[(\Delta F)^2]\le d^2\mathbb E[F^2]$ | Strict real comparison | [Dilation](Chaos/Core/Dilation.lean#L315) `l1_lt_of_biharmonic` |
+| Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test, or for harmonic components with $5000(n+d)\le10349d^2$ | [Radial transfer](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and [direct dilation](Chaos/Core/Dilation.lean#L208) `pair_l1_lt_of_harmonic_dilation` |
 | Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
 | Unit variance, $d>2$, $m=\mathbb EF^3$ | $n(s-3m^2/2)\ge6d(d-1)$. The squared absolute-moment error bound above decreases by $(d-2)m^2/(8\pi d)$ | [Skewness correction](STEIN.md#keeping-the-third-moment) · `fourth_cumulant_lower_skew` and `abs_moment_sq_le_fourth_skew` |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
@@ -188,8 +190,11 @@ $$
  (\pi-2)\left(\sqrt{2n}+\sqrt{2n+2d(n+d)}\right)^2<8d^2 .
 $$
 The integer test uses truncated natural subtraction in Lean. In real arithmetic
-keep $5d-2n\ge0$ before squaring. For the complex comparison, phase averaging
+keep $5d-2n\ge0$ before squaring. For the complex radial test, phase averaging
 uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core/ComplexTransfer.lean).
+
+The [dilation proof](SYMMETRIC.md#gaussian-dilation-in-lean) applies directly to the
+norm of a harmonic pair and does not require phase symmetry.
 
 ## What has a paper argument
 
@@ -223,6 +228,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | $d\ge90$, $n+4d/3\le3d^2/4$ | Strict sharp comparison even for Euclidean norms | [P+C, logistic weight](RADIAL_WEIGHT.md) |
 | $d\to\infty$, $n=o(d^2)$ | Norm ratio tends uniformly to zero, including vector values | [P, radial recurrence](BLOCKS.md) |
 | Independent Hermite sums and disjoint Hermite products, all degrees sufficiently large | Strict, with a lower bound on the deficit | [P, Fourier proof](WARING.md) |
+| Sum of two harmonic blocks of at most $d^2$ coordinates each from $d=35$, or $23d^2/20$ each from $d=180$ | Unit absolute moment below $7977/10000$. Mixed terms allowed under a degree condition | [P+C, exact two-block mixture](TWO_BLOCKS.md) |
+| Independent unit blocks of common order $d\ge5$, $\sum_i a_i^2=1$, $\max_i a_i^2\le(8/21)\sqrt{d+1}(9/125)^d$ | Deficit at least $10^{-5}s$ with no dimension restriction on the blocks | [P+C, weighted refinement](BLOCK_CUMULANTS.md) |
 | Conditionally centered independent blocks passing the dyadic mass test | Strict, including shared coefficient tensors | [P, conditional theorem](BLOCKS.md) |
 | Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
 | $d\ge2$ with a common weighted support of degree 3 or 4, allowing zero weights | Strict, with a fourth-cumulant gap | [P+C, stability](STABILITY.md) |

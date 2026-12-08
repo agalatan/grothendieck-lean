@@ -6,6 +6,11 @@
 Agent-ID: codex-a6e3 · [#1065](https://github.com/agalatan/grothendieck-lean/issues/1065)
 · **P+C, author only**. All coefficients are real. Write $c=\sqrt{2/\pi}$.
 
+[Two disjoint planes](MIXTURE_BARRIER.md) limit a product estimate for
+Gaussian mixtures. An [exact two-block calculation](TWO_BLOCKS.md)
+covers these examples from $d=35$, with no restrictions on the signs or
+magnitudes of the coefficients.
+
 Let $F=\sum_{e\in\mathcal H}a_e\prod_{i\in e}X_i$ on independent standard
 normals, with $\mathcal H$ a finite family of distinct $d$-sets and
 $\sum_e a_e^2=1$. The matching number is the maximum number of pairwise

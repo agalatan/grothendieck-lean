@@ -255,6 +255,10 @@ binomial coefficient in (3). Neither step uses a sign assumption on the modes.
 
 ## 4. An obstruction to further decreasing the exponential base
 
+The [independent-block calculation](BLOCK_CUMULANTS.md) also counts
+a growing family of six-factor diagrams near the balanced pattern.
+It obtains the polynomial correction in the worst-case ratio $C/V$.
+
 The estimate $|C|\le P(d)D^d\sqrt{s}\,V$ with a fixed polynomial $P$
 requires $D\ge125/27$. This remains true if one only asks for the
 estimate at positive fourth cumulant below arbitrarily prescribed
