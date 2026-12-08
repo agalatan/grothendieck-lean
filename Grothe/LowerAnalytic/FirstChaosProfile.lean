@@ -32,6 +32,7 @@ def Reserve : Prop :=
     SparseEnvelope.riceMixedCheckAtOfPrice (SparseOuter.priceWith A B)
       CoupledRows.cutLow a b c FirstChaos.cap = true
 
+set_option maxHeartbeats 2000000 in
 /-- The root package discharges the reserve from its own moment and Stein data. -/
 theorem reserve : Reserve := by
   refine ⟨1308946/1000000, 10825/10000, ?_, by decide +kernel,
@@ -43,7 +44,7 @@ theorem reserve : Reserve := by
       (A := 1306702479/1000000000) (B := 563/500)
       (fun s hs ↦ SparseOuter.cap6 hc hs) hi
     linarith only [hb, pow_le_pow_left₀ hσ h 2]
-  · exact row06_reserve hM hS hc h hmax hi
+  · exact row06_reserve (Ψ := fun s ↦ Ψ s-capPad) hM hS hc h hmax hi
 
 /-- Convex mixing with the first-chaos projector scales the cubic and tail coefficients. -/
 theorem payoff_split (n : ℕ) (w : ℝ) (f g : L2G n) :

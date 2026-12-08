@@ -41,7 +41,6 @@ theorem projection_mass {n : ℕ} {q : L2G n} (hq : q ∈ H21 n) :
       fun x ↦ Chaos.AngularClip.massPotential (25/31) (1/2 + 94/1953)
         (√(eval x (reP n c) ^ 2 + eval x (imP n c) ^ 2)) := by
     filter_upwards [hs] with x hx
-    dsimp only at hx ⊢
     rw [← hx, Real.sqrt_sq (norm_nonneg _)]
     rfl
   have hi := Chaos.AngularClip.mass_integrable (reP n c) (imP n c)
@@ -74,6 +73,7 @@ theorem small_amplitude {n : ℕ} {f g : L2G n} (hf : f ∈ Unimod (stdGaussian 
   norm_num [FirstChaos.weight, FirstChaos.cap]
   linarith only [ht', mass_row hf hg, sq_nonneg ‖PkOf n f g‖, sq_nonneg ‖QhOf n f g‖]
 
+set_option maxHeartbeats 2000000 in
 /-- The angular estimate by itself supplies the entire extra law reserve.
 All Gaussian scales are covered, without the row-06 chord repricing. -/
 theorem angular_reserve : FirstChaosProfile.Reserve := by
@@ -81,7 +81,7 @@ theorem angular_reserve : FirstChaosProfile.Reserve := by
     by decide +kernel, by decide +kernel⟩
   intro d F G x σ Ψ hF hG hM _ hσ _ hc hi
   push_cast
-  exact clipped_law hF hG hM hσ hc hi
+  exact clipped_law (Ψ := fun s ↦ Ψ s-capPad) hF hG hM hσ hc hi
 
 /-- This uses exactly the two inputs supplied by the root entry point. -/
 theorem angular_endpoint (hcaps : TailNodeCaps (nuHat (47/2000)))
