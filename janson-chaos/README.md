@@ -1,80 +1,55 @@
 # Janson's moment comparison for Gaussian chaos
 
-This package answers, for every exponent $`1\le p<2`$ and with a proof checked in
-Lean 4, a question that Svante Janson left open in *Gaussian Hilbert Spaces* (Cambridge
-University Press, 1997). The book states it as an open question, not as a conjecture.
+A Lean 4 proof of the sharp comparison between the $`L^p`$ and $`L^2`$ norms on a
+homogeneous Wiener chaos, for every order and every exponent $`p\ge 1`$. For
+$`1\le p<2`$ it answers a question that Svante Janson left open in *Gaussian Hilbert
+Spaces* (1997).
 
-## Janson's question
+## What is proved
 
-On a fixed Wiener chaos all $`L^p`$ norms are equivalent, so one can ask which
-elements make $`\lVert X\rVert_p/\lVert X\rVert_2`$ extremal. Janson's Corollary 7.36
-answers this for even exponents, and Remark 7.37 (p. 104) states the question for the
-others. In his notation $`H^{:n:}`$ is the $`n`$-th homogeneous chaos and $`{:}\xi^n{:}`$
-is a Wick power, the $`n`$-th Hermite polynomial of a single Gaussian variable $`\xi`$:
-
-> The corollary shows that if $`n\ge 1`$ and $`p`$ is an even integer $`\ge 2`$, then
-> $`\lVert X\rVert_p/\lVert X\rVert_2`$ is maximized for $`X\in H^{:n:}`$ by taking $`X`$
-> to be a Wick power $`{:}\xi^n{:}`$. We do not know whether this holds for other
-> values of $`p`$.
-
-Larsson-Cohn (*Ark. Mat.* 40 (2002), 133–144) showed that for $`0<p<2`$ the Wick power
-is **not** a maximizer when $`n`$ is large: normalized sums of independent copies tend
-to a Gaussian variable and eventually do better. What the maximum is, and whether
-anything does better than that Gaussian limit, remained open.
-
-**What is proved here.** For every order $`n\ge 1`$ and every real $`1\le p\le 2`$,
-every element $`X`$ of the $`n`$-th chaos satisfies
-
-```math
-\frac{\lVert X\rVert_p}{\lVert X\rVert_2}\;\le\;\lVert Z\rVert_p ,\qquad Z \text{ standard Gaussian,}
-```
-
-with equality only for $`p=2`$, $`n=1`$ or $`X=0`$. So the Gaussian value is an upper
-bound, and no nonzero polynomial chaos of order at least two attains it. Since sums of independent copies approach
-it, it is the supremum of the ratio; in particular, for $`1\le p<2`$ and every
-$`n\ge 2`$ the Wick power is not a maximizer, and there is none among polynomials in
-finitely many Gaussian variables. For $`p=1`$ the bound reads
-$`\mathbb E\lvert X\rvert\le\sqrt{2/\pi}\,\lVert X\rVert_2`$.
-
-For $`p\ge 2`$ the same method gives the opposite inequality: the Gaussian value is a
-**lower** bound for the ratio. Janson's question in its original direction, whether the
-Wick power maximizes the ratio for $`p>2`$ not an even integer, is not addressed and
-remains open, as does the range $`0<p<1`$.
-
-The inequalities and their equality cases are formalized. The statement that the bound
-is approached (the central limit theorem for sums of independent copies) is classical
-and is not part of the Lean development.
-
-## The theorem
-
-Let $`x_1,\dots,x_n`$ be independent standard real Gaussians and let $`F`$ be a
-polynomial in them that belongs to the homogeneous Wiener chaos of order $`d\ge 1`$:
+Let $`x_1,\dots,x_n`$ be independent standard real Gaussians, and let $`F`$ be a
+polynomial in them in the homogeneous Wiener chaos of order $`d\ge 1`$:
 
 ```math
 \deg F\le d,\qquad (\Delta-x\cdot\nabla)F=-d\,F .
 ```
 
-Write $`\sigma^2=\mathbb E F^2`$ and let $`Z`$ be a standard real Gaussian. Then for
-every real $`p\ge 1`$:
+Let $`Z`$ be a standard real Gaussian, so that
+$`\lVert Z\rVert_p=\bigl(\mathbb E\lvert Z\rvert^p\bigr)^{1/p}`$ is a constant that depends
+only on $`p`$.
+
+**Theorem.** For every $`n`$, every $`d\ge 1`$ and every $`F`$ as above:
 
 ```math
 \begin{aligned}
-\mathbb E\lvert F\rvert^p &\le \sigma^p\,\mathbb E\lvert Z\rvert^p && (1\le p\le 2),\\
-\mathbb E\lvert F\rvert^p &\ge \sigma^p\,\mathbb E\lvert Z\rvert^p && (2\le p<\infty),
+1\le p<2:&\qquad \lVert F\rVert_p\;\le\;\lVert Z\rVert_p\,\lVert F\rVert_2 ,\\[2pt]
+p=2:&\qquad \lVert F\rVert_p\;=\;\lVert Z\rVert_p\,\lVert F\rVert_2 ,\\[2pt]
+p>2:&\qquad \lVert F\rVert_p\;\ge\;\lVert Z\rVert_p\,\lVert F\rVert_2 .
 \end{aligned}
 ```
 
-and **equality holds exactly when $`p=2`$, or $`d=1`$, or $`F=0`$**. The statement holds
-for every $`n`$ and every $`d`$, with no normalization and no restriction on the
-coefficients.
+For $`p\ne 2`$, **equality holds if and only if $`d=1`$ or $`F=0`$**. In every order
+$`d\ge 2`$ both inequalities are strict for $`F\ne 0`$.
 
-The case $`p=1`$ is:
+In other words, on the chaos of order $`d`$:
+
+| Exponent | The ratio $`\lVert F\rVert_p/\lVert F\rVert_2`$ | The Gaussian value $`\lVert Z\rVert_p`$ is |
+|---|---|---|
+| $`1\le p<2`$ | is at most $`\lVert Z\rVert_p`$ | the **supremum**; a maximum only for $`d=1`$ |
+| $`p=2`$ | equals $`1`$ | attained by every $`F`$ |
+| $`p>2`$ | is at least $`\lVert Z\rVert_p`$ | the **infimum**; a minimum only for $`d=1`$ |
+
+For $`d=1`$ every $`F`$ is itself Gaussian, so the ratio equals $`\lVert Z\rVert_p`$. For
+$`d\ge 2`$ no $`F\ne0`$ reaches the Gaussian value, but normalized sums of many
+independent copies of one element come arbitrarily close to it. That last fact is the
+classical central limit theorem; it is not part of the Lean development, which proves
+the inequalities and the equality cases.
+
+The first case at $`p=1`$, where $`\lVert Z\rVert_1=\sqrt{2/\pi}`$:
 
 ```math
-\mathbb E\lvert F\rvert\le\sqrt{2/\pi}\;\lVert F\rVert_2 ,
+\mathbb E\lvert F\rvert\;\le\;\sqrt{2/\pi}\;\lVert F\rVert_2 .
 ```
-
-with equality only in the first chaos or for $`F=0`$.
 
 In Lean ([`Chaos/Moments.lean`](Chaos/Moments.lean), in the Mathlib-only definitions of
 [`Chaos/Statement.lean`](Chaos/Statement.lean)):
@@ -90,6 +65,29 @@ theorem janson_moments (hd : 0 < d) (hF : IsRealChaos d F) (hp : 1 ≤ p) :
 To read the result, two things suffice: `Chaos/Statement.lean` (definitions only, no
 proofs, importing only Mathlib) and the statements in `Chaos/MainResult.lean` and
 `Chaos/Moments.lean`.
+
+## Janson's question
+
+On a fixed Wiener chaos all $`L^p`$ norms are equivalent, so one can ask which
+elements make the ratio $`\lVert X\rVert_p/\lVert X\rVert_2`$ largest. In *Gaussian
+Hilbert Spaces* (Cambridge University Press, 1997), Corollary 7.36 answers this for
+even integers $`p`$, and Remark 7.37 (p. 104) asks about the other exponents. In
+Janson's notation $`H^{:n:}`$ is the chaos of order $`n`$ and $`{:}\xi^n{:}`$ is a Wick
+power, the $`n`$-th Hermite polynomial of a single Gaussian variable $`\xi`$:
+
+> The corollary shows that if $`n\ge 1`$ and $`p`$ is an even integer $`\ge 2`$, then
+> $`\lVert X\rVert_p/\lVert X\rVert_2`$ is maximized for $`X\in H^{:n:}`$ by taking $`X`$
+> to be a Wick power $`{:}\xi^n{:}`$. We do not know whether this holds for other
+> values of $`p`$.
+
+Where the question stands:
+
+| Exponent | Is the ratio maximized by a Wick power? |
+|---|---|
+| $`p`$ an even integer | Yes (Janson, Corollary 7.36). |
+| $`1\le p<2`$ | **No, in every order $`n\ge 2`$** (this package). The supremum is $`\lVert Z\rVert_p`$ and no polynomial chaos attains it. Larsson-Cohn (2002) had shown that the Wick power fails for large $`n`$. |
+| $`p>2`$, not an even integer | Open. The theorem above bounds the ratio from below, which says nothing about its maximum. |
+| $`0<p<1`$ | Not treated here. Larsson-Cohn's result for large $`n`$ covers this range. |
 
 ## Further results
 
