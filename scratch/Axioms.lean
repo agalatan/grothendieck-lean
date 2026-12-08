@@ -119,6 +119,13 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.payoff_split
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.phase_budget
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.scalar_cap
+#print axioms Grothe.LowerAnalytic.HalfTilt.Direction.response_sq_le
+#print axioms Grothe.LowerAnalytic.HalfTilt.Trials.response_caps
+#print axioms Grothe.LowerAnalytic.HalfTilt.direction_budget
+#print axioms Grothe.LowerAnalytic.HalfTilt.joint_bound
+#print axioms Grothe.LowerAnalytic.HalfTilt.measure_budget
+#print axioms Grothe.LowerAnalytic.HalfTilt.retained_bound
+#print axioms Grothe.LowerAnalytic.HalfTilt.sixth_excess_le
 #print axioms Grothe.LowerAnalytic.Jpot_le_of_nodeOKcNu
 #print axioms Grothe.LowerAnalytic.Jpot_le_qfNu
 #print axioms Grothe.LowerAnalytic.N_eq

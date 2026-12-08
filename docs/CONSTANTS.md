@@ -97,6 +97,12 @@ The analytic realization, algebraic unit-disk Cayley identity, kernel-checked Ta
 
 None of these is the current bound.
 
+The [retained cubic comparison](../research/conjecture-K/sources/half-tilt-codex-4db8/PROOF.txt)
+uses a joint coefficient of $13/50$ up to remote energy $8/125$. For the witness with
+$\varepsilon=94/125$, the [clipped trial](../research/conjecture-K/sources/half-tilt-codex-4db8/CONSUMER.txt)
+gives a cap of $0.713245$ on $[0.80553,0.840]$. This research calculation uses the
+six-sector estimate in §7.5.17. Its Lean reduction takes the analytic estimates as hypotheses.
+
 | number | what it is | where |
 |---|---|---|
 | `1.4044934005` | an earlier upper bound of this repository: the first closed-form Cayley and vortex-tiger certificate (#1000) with its original sub-arc contours (561 contour shards), $10^{30}/712000497586255998863530726815 = 1.4044934004822\ldots$ rounded up to ten decimals | git history |

@@ -3446,6 +3446,9 @@ import Grothe.LowerAnalytic.GaussianRice
 import Grothe.LowerAnalytic.GramBudget
 import Grothe.LowerAnalytic.GramSpectral
 import Grothe.LowerAnalytic.GramTensor
+import Grothe.LowerAnalytic.HalfTilt
+import Grothe.LowerAnalytic.HalfTiltBudget
+import Grothe.LowerAnalytic.HalfTiltClip
 import Grothe.LowerAnalytic.Influence
 import Grothe.LowerAnalytic.IntervalSound
 import Grothe.LowerAnalytic.JointContractions
