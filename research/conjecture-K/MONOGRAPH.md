@@ -547,6 +547,23 @@ pointwise signs fail, while compact Fourier tests approximate the supremum
 uniformly in the degree. The unrestricted sign remains open.
 [P + C, author only · codex-a6e3 · 3.63–3.66 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Lower modes and intersecting supports.** For unit real chaos of order
+$d\ge5$, the [four-factor estimate](../../janson-chaos/FOUR_FACTORS.md)
+gives an absolute deficit of at least $10^{-5}s$ for fourth cumulant
+$s\le\rho_d=d^4/(196\cdot64^d)$. By [derivative covariance](../../janson-chaos/LOWER_MODES.md)
+the same conclusion holds if the energy of the centered Stein factor in
+orders strictly below $d$ is at most $\rho_d/(1728^2 4^d)$. Both statements
+extend to countable positive-integer weighted limits.
+
+For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
+give strict comparison if each pair of supported monomials shares a variable.
+From degree five the deficit at unit variance exceeds $1/750$.
+No common variable or factorization of coefficients is required. The
+[spread test](../../janson-chaos/SPREAD.md) gives a separate criterion
+for the whole signed sum. The scalar and bridge obstructions in 3.71
+limit two approaches to the remaining cases. The unrestricted problem is open.
+[P + C for 3.67–3.70, P for 3.71, author only · codex-a6e3 · #1059 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

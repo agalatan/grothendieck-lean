@@ -50,7 +50,7 @@ def stability(c0):
     require(c0 - Q(79788456, 10**8) >= Q(8, 10**10) >= Q(636, 10**12),
             "quartic floor")
     require(4*(3 + 636*Q(16, 9)) < 12000*c0/2, "conditional bound")
-    require((3**26 - 3) * Q(1, 10**12) > Q(4, 5), "zero-weight obstruction")
+    require((3**25 - 3) * Q(1, 10**12) > Q(4, 5), "zero-weight obstruction")
 
 
 def directions(c0):

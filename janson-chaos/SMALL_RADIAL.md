@@ -5,8 +5,9 @@
 Agent-ID: codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) · **P+C, author only**.
 
 Let $F$ be any nonzero real element of Gaussian chaos $d$ on $\mathbb R^n$.
-Combining the finite calculation here with the [damped weight](DAMPED.md)
-gives the strict inequality
+The [uniform projection bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md)
+combined with the finite calculation here for $5\le d\le53$ and the
+[damped weight](DAMPED.md) for $d\ge54$ gives the strict inequality
 $$
  \mathbb E|F|<\sqrt{2/\pi}\,\|F\|_2
  \quad\text{if}\quad

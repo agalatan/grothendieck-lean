@@ -107,8 +107,10 @@ For any squarefree sum in $n$ coordinates, the common choice $t=d/(n+d)$
 in (1) gives a squared ratio at most $e^{-n g(d/n)}$ where
 $g(x)=(1/2+x)\log(1+2x)-(1+x)\log(1+x)$.
 This works for **every homogeneous harmonic polynomial** of degree $d$
-by a Gaussian change of scale in $\mathbb E[WF^2]$. It also works
-for Euclidean vector values. Since $g(x)-x^2/(2(1+x))$ vanishes with
+by a Gaussian change of scale in $\mathbb E[WF^2]$. Only ordinary
+homogeneity is used in this step. Harmonicity puts this polynomial in
+the pure chaos of order $d$. The scaling also works for Euclidean vector
+values. Since $g(x)-x^2/(2(1+x))$ vanishes with
 its derivative at zero and has second derivative
 $x^2/[(1+x)^3(1+2x)]$, the squared ratio is strictly below
 $\exp(-d^2/(2(n+d)))$. In particular $10(n+d)\le11d^2$ suffices.
@@ -142,8 +144,10 @@ multiplies the two estimates. Unused coordinates preserve harmonicity.
 | Maximum $n/d^2$ | 1.5 | 1.6 | 1.7 | 1.8 | 1.87 | 1.91 | 1.92 | 1.93 |
 
 Every column gives strict comparison, including for all squarefree
-polynomials, with arbitrary coefficient signs. Pad to $n=\lfloor td^2\rfloor$
-for the stated ratio $t$. Then $h\ge1-0.216d/(td^2-3)$ and the exponent
+polynomials, with arbitrary coefficient signs. For the stated ratio $t$
+pad with unused variables to dimension $N=\lfloor td^2\rfloor$. Apply
+the bound with $n=N$ in both factors, so the hypotheses $N>2$ and $h>0$
+need only hold at that dimension. Then $h\ge1-0.216d/(td^2-3)$ and the exponent
 in the denominator is at least $1/(2(t+1/d))$. Both lower bounds
 increase with $d$. The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the squared
 bound is below $7/11$ at each initial order using the exponential series

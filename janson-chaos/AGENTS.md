@@ -44,6 +44,10 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Product coefficients or sharper harmonic ranges | [Weighted symmetric polynomials](SYMMETRIC.md) |
 | Coordinate slices, heat derivatives or diagonal resonance | [Slices](SLICES.md) and [ray tests](TAILS.md) |
 | Tilted Brownian motion, endpoint signs or Fourier truncation | [Bridge and compact frequency test](BRIDGE.md) |
+| Bounds on the mixed cumulant or the asymmetric contractions | [Four factors](FOUR_FACTORS.md), [Stein product](STEIN_PRODUCT.md) and [Lower modes](LOWER_MODES.md) |
+| Spread of the normalized gradient square | [Spread test](SPREAD.md) |
+| Intersecting supports or optimized coordinate tilts | [Overlap](OVERLAP.md) |
+| Scalar slice variations or conditional bridge shrinkage | [Slice envelope](SLICE_ENVELOPE.md) and [Bridge coordinates](BRIDGE_COORDINATE.md) |
 | A remaining obstruction or promising next lemma | [Open problems](OPEN_PROBLEMS.md) |
 | A source, experiment, checker or corrected attribution | [Sources and replay](SOURCES.md) |
 

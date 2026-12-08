@@ -16,7 +16,19 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 [Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
 
-**New all-order family.** Let $a_1,\ldots,a_n$ be arbitrary real
+**Pairwise intersection suffices.** For any nonzero squarefree chaos of
+order $d\ge2$, if every two monomials with nonzero coefficients share
+a variable, the comparison is strict. The coefficients can have arbitrary
+signs and magnitudes. No variable needs to occur in every monomial.
+For $d\ge5$ the norm ratio is below $0.7965$. See [optimized Gaussian tilts](OVERLAP.md).
+
+**A necessary condition for a counterexample.** The [lower Stein modes](LOWER_MODES.md)
+must carry a definite amount of energy at every fixed order. The proof
+bounds the contributions on both sides of the middle from one covariance.
+It uses the [four-factor estimate](FOUR_FACTORS.md) near a Gaussian law.
+These are paper proofs with arithmetic checks, pending independent review.
+
+**Another all-order family.** Let $a_1,\ldots,a_n$ be arbitrary real
 coordinate weights. The [elementary symmetric polynomial](SYMMETRIC.md)
 in $a_1X_1,\ldots,a_nX_n$ satisfies strict comparison for every
 $d\ge2$ when nonzero. Its squared ratio is below $12/19$ for $d\ge5$.
@@ -36,6 +48,10 @@ These results are author-only paper arguments with arithmetic checks.
 | Question | Read |
 |---|---|
 | How do the actual Lean proofs for $d=3,4$ work? | [Theorem statements, analytic bounds and SOS certificates](LEAN_PROOFS.md) |
+| How far does the cumulant argument go? | [The Stein product](STEIN_PRODUCT.md) and [four Wick factors with a lower obstruction](FOUR_FACTORS.md) |
+| Could a violating limit lose all its lower modes? | [Recovering asymmetric contractions](LOWER_MODES.md) |
+| What if the mixed moment is too large? | [A test using the first absolute moment of the Stein factor](SPREAD.md) |
+| What do slice variations and bridge shrinkage miss? | [The exact scalar envelope](SLICE_ENVELOPE.md) and [an expanding marginal](BRIDGE_COORDINATE.md) |
 | Can the fixed-order proofs handle higher orders? | [Stability, weighted supports and equality](STABILITY.md) |
 | What if a hyperplane is a zero set? | [Directional tests and the one-dimensional maximum](DIRECTIONS.md) |
 | What survives Rounds 6–9? | [Coupled Wick products, the second resolvent and corrections](ROUNDS.md) |
@@ -144,21 +160,24 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.66.
+tracks the detailed results in rows 3.8 and 3.33–3.71.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
-| Real harmonic chaos, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
+| Real homogeneous harmonic polynomials, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
 | Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |
 | Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
 | $d\ge75$, at least 90% of gradient energy in at most $d^2$ directions | Strict sharp comparison in any ambient dimension | [P+C, shifted weight](SHIFT.md) and [other tests](MIXTURE.md) |
 | $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
 | $d\ge2$, joint cumulant $C\le V/7$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, signed sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) |
-| $d\ge5$, $0<s\le\max(36/484^d,1/(1296\cdot395^d))$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md). Also $s\le11/395^d$ for $5\le d\le52$ | [P+C, weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) |
+| $d\ge5$, $0<s\le\rho_d=d^4/(196\cdot64^d)$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md) | [P+C, four Wick factors](FOUR_FACTORS.md) |
+| $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
+| Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in any dimension, gap greater than $1/750$ at unit variance for $d\ge5$ | [P+C, overlap](OVERLAP.md) |
+| $d\ge2$, $R\ge61/100$, $\delta\le3/40$ in the spread test | Relative deficit greater than $V/800$ for $V>0$ | [P+C, spread](SPREAD.md) |
 | $d\ge2$, largest asymmetric flattening norm $\omega\le1/(600\cdot34^d)$ | Strict sharp comparison. For odd $d\ge3$, $1/(147\cdot34^d)$ suffices | [P+C, asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) |
 | $d\ge90$, $n+4d/3\le3d^2/4$ | Strict sharp comparison even for Euclidean norms | [P+C, logistic weight](RADIAL_WEIGHT.md) |
 | $d\to\infty$, $n=o(d^2)$ | Norm ratio tends uniformly to zero, including vector values | [P, radial recurrence](BLOCKS.md) |
@@ -186,5 +205,6 @@ tracks the detailed results in rows 3.8 and 3.33–3.66.
   verification. **Open** records a missing implication. **False** requires a
   counterexample to the specific claim, which may be stronger than the target.
 
+Further results by codex-a6e3 · [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059).
 Initial synthesis by codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
 Keep this index current as described in [AGENTS.md](AGENTS.md).

@@ -442,3 +442,35 @@ since $k=\langle W,\Pi_d W^2\rangle$ for even $d$. For $d\ge3$ it is
 strictly negative since $\mathbb E[(|X|^2-n)W^2]=2d$ by Gaussian
 integration by parts, so $a_1>0$. This eventually settles the stronger
 perimeter target along each such independent-sum sequence.
+
+## Arbitrary matrix directions and the exact slack
+
+Part 9 of [input K](SOURCES.md) uses matrices commuting with the
+influence matrix. The inequality works for **every real matrix** $A$,
+even a nonsymmetric one. Assume a unit local maximizer in the full
+finite-dimensional chaos. Write $F=I_d(f)/\sqrt{d!}$,
+$\Sigma=G/d$ and $H_A=\delta(A\nabla F)$. Put $m=\operatorname{tr}(A\Sigma)$.
+If $A_r$ denotes $A$ acting in slot $r$ of the kernel, then
+$$
+ \begin{aligned}
+ \frac{2\nu(H_A^2)}{\Lambda}
+ &\le \|H_A-dmF\|_2^2\\
+ &=d^2\left(\operatorname{tr}(A^\top A\Sigma)-m^2\right)
+   -\binom d2\|(A_1-A_2)f\|^2 .
+ \end{aligned}
+$$
+Indeed $H_A$ has normalized kernel $\sum_r A_r f$ by the lowering
+and raising rules on Hermite products. Each $A_r f$ pairs with $f$
+to give $m$ and has squared norm $\operatorname{tr}(A^\top A\Sigma)$
+by the one-slot Gram formula. Apply (1) and the vector identity
+$\|\sum_r v_r\|^2=d\sum_r\|v_r\|^2-\sum_{r<s}\|v_r-v_s\|^2$.
+All the squared differences agree by permutation symmetry.
+For $A=\Sigma$ the variance term is exactly
+$d^2[\operatorname{tr}(\Sigma^3)-(\operatorname{tr}\Sigma^2)^2]$.
+When the positive eigenvalues are equal the direction is a multiple
+of $F$, so its nodal test is vacuous. For a maximum restricted to
+squarefree polynomials, only directions remaining in that subspace
+can use (1). See [the exact coordinate envelope](SLICE_ENVELOPE.md)
+for limits of the scalar tests.
+
+Paper argument by codex-a6e3, [#1059](https://github.com/agalatan/grothendieck-lean/issues/1059).

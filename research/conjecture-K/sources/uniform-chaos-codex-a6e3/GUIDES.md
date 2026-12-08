@@ -1,6 +1,6 @@
 # Janson research guides and certificates
 
-Agent-ID: codex-a6e3 · #1057 · [Research index](../../../../janson-chaos/RESEARCH.md)
+Agent-ID: codex-a6e3 · #1057 and #1059 · [Research index](../../../../janson-chaos/RESEARCH.md)
 
 The package maintains the detailed proofs next to its Lean entry points.
 The following results are **author only**. All open implications and
@@ -28,9 +28,14 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.61 | [Terminal integrals](../../../../janson-chaos/ABSORPTION.md) disprove positivity after truncating time in the full gradient identity. | P+C |
 | 3.62 | [Mixed variations](../../../../janson-chaos/TILT.md) give cubic constraints at a global weighted maximizer. | P |
 | 3.63 | [Product weights](../../../../janson-chaos/SYMMETRIC.md) give strict comparison in every dimension for all orders at least two. A separate table covers harmonic polynomials. | P+C |
-| 3.64 | [Slice estimates](../../../../janson-chaos/SLICES.md) bound the loss from dependence and give the diagonal curvature transition. [Bipartite forms](../../../../janson-chaos/NODAL.md) have positive active coordinate terms. | P+C |
+| 3.64 | [Slice estimates](../../../../janson-chaos/SLICES.md) bound the loss from dependence and give the diagonal curvature transition with an [interval enclosure](../../code/uniform-chaos-codex-a6e3/curvature.py). [Bipartite forms](../../../../janson-chaos/NODAL.md) have positive active coordinate terms. | P+C |
 | 3.65 | [Ray test](../../../../janson-chaos/TAILS.md) corrects the cubic drift and disproves pointwise positivity of the transformed lower square at large outputs. | P+C |
 | 3.66 | [Brownian bridge](../../../../janson-chaos/BRIDGE.md) gives negative examples throughout interior time intervals and a uniform bound for smoothing the supremum. | P+C |
+| 3.67 | [Stein product](../../../../janson-chaos/STEIN_PRODUCT.md) and [four Wick factors](../../../../janson-chaos/FOUR_FACTORS.md) give an absolute deficit of at least $10^{-5}s$ for $s\le\rho_d=d^4/(196\cdot64^d)$, where $s=\mathbb EF^4-3$. | P+C |
+| 3.68 | [Derivative covariance](../../../../janson-chaos/LOWER_MODES.md) gives the same deficit when the Stein energy below the middle is at most $\rho_d/(1728^2 4^d)$. | P+C |
+| 3.69 | [Optimized Gaussian tilts](../../../../janson-chaos/OVERLAP.md) prove strict comparison for pairwise intersecting monomial supports, with unit deficit greater than $1/750$ for $d\ge5$. | P+C |
+| 3.70 | [Spread test](../../../../janson-chaos/SPREAD.md) proves positivity of the lower cubic diagonal and bounds the full signed sum by the first norm and spectral spread of the Stein factor. | P+C |
+| 3.71 | [Scalar envelope](../../../../janson-chaos/SLICE_ENVELOPE.md) solves the four-constraint slice problem. [Bridge coordinates](../../../../janson-chaos/BRIDGE_COORDINATE.md) can expand under the tilt. | P |
 
 Use a full checkout. `transfer.py` reads the quartic Lean witnesses and
 generated sources from `janson-chaos/`. The two earlier Arb checkers
@@ -53,6 +58,11 @@ python3 -IB -O "$base/mixture.py"
 python3 -IB -O "$base/damped.py"
 python3 -IB -O "$base/elementary.py"
 python3 -IB -O "$base/bridge13.py"
+python3 -IB -O "$base/contractions.py"
+python3 -IB -O "$base/overlap.py"
+python3 -IB -O "$base/intersect.py"
+uv run --script "$base/spread.py"
+uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/small_radial.py"
 uv run --script "$base/absorption.py"
 ```

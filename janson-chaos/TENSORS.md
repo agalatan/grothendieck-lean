@@ -41,6 +41,10 @@ $$
 $$
 The two symmetrizations need not preserve equal proportions of the norm.
 
+[Lower modes](LOWER_MODES.md) recovers the unsymmetrized norms of all
+asymmetric cuts from one derivative covariance. [Optimized tilts](OVERLAP.md)
+prove strict comparison for arbitrary coefficients on intersecting supports.
+
 ## What small cuts buy
 
 For even $d$, [CUTS](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) gives

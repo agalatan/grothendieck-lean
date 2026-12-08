@@ -54,7 +54,10 @@ a marginal law alone need not specify the derivative variables.
 ## Realizing a weighted polynomial together with its modes
 
 Here is a direct proof of the approximation direction for the variables
-needed in (1). For a finite weighted Hermite expansion use the
+needed in (1). This direction starts with a given weighted polynomial
+and uses no external compactness theorem. Fixed-degree hypercontractivity
+also gives joint moment convergence for the variables constructed below.
+For a finite weighted Hermite expansion use the
 [distinct-index substitution](PROJECTIONS.md). Each weight-$w$ variable
 uses independent blocks $W_j$, products of $w$ standard Gaussians.
 Write $X_N=N^{-1/2}\sum_j W_j$ and $U_{k,N}$ for the pure replacement

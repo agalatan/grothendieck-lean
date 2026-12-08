@@ -60,8 +60,11 @@ use $L=\operatorname{tr}(\Sigma\nabla^2)-x\cdot\nabla$ by linear change
 of variables. The case of integral $D$ and $LH=-DH$
 recovers the [uniform bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md).
 
-For the proof use that certificate's multiplier $M$. Its proof works
-for any real $D>0$ in place of its degree parameter. Indeed the Mehler
+We extend that certificate's multiplier estimate here to every real
+$D>0$. This extension is an analytic step. The checker `uniform.py`
+verifies the scalar inequalities used in the original integer-order proof.
+Only the final extraction of the single level $j=D$ would require
+integrality, and we keep the whole sum instead. Indeed the Mehler
 parameter is $q^{1/D}$, $q=81/100$, the gradient bound uses
 $D(e^{2\log(1/q)/D}-1)\ge2\log(1/q)$, and the final identity sums
 over all integer levels $j$ with multiplier argument $j/D$.
