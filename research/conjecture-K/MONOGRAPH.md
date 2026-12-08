@@ -575,6 +575,14 @@ The sign at infinity needed to exclude a counterexample
 remains open.
 [P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For a unit chaos affine in a Gaussian block, let $p>0$ be the variance
+of terms linear there and of positive degree in one orthogonal direction.
+A dependent shift of variance $b\le(4125/8464)p^2$ still gives strict
+comparison. A Hermite multiplier bound and a single change of sign
+in the second derivative reduce the whole range to one endpoint
+[P + C, author only · codex-8b2f · #1167 · 3.49a ·
+[proof and replay](../../janson-chaos/SHIFTED_LINE.md)].
+
 For a [linear Gaussian block](../../janson-chaos/STABILITY.md#a-linear-gaussian-block)
 $F=\langle X,P(Y)\rangle$ with independent inputs and coefficients in
 one positive chaos, the normalized deficit at unit variance is exactly

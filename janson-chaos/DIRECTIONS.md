@@ -32,6 +32,11 @@ $$
 $$
 We use this with two different weights.
 
+For a polynomial affine in a separate block, the
+[shifted line estimate](SHIFTED_LINE.md) instead integrates the Hermite
+multipliers against a Laplace weight. It allows a shift of variance
+proportional to the square of the mass in positive directional degrees.
+
 ## Few terms of orders zero and one
 
 For $0<t<1$ take $w(x)=e^{tx^2/2}$. The single-order bounds in (1) are

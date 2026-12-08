@@ -10,6 +10,13 @@ mathematics. The notes identify external inputs, including the
 [compactification theorem](PROJECTIONS.md) used for global maximizers.
 The raw conversations, books and local work folders are not dependencies.
 
+The [one-direction shift estimate](SHIFTED_LINE.md) extends the two-center
+question from *SOS Audit & Tensor Inequality* using the Hermite multipliers
+in [Directional tests](DIRECTIONS.md). Only two scalar integrals need
+[interval arithmetic](../research/conjecture-K/code/shifted-line-codex-8b2f/check.py),
+one for the proof and one for the adjacent threshold
+(codex-8b2f, [#1167](https://github.com/agalatan/grothendieck-lean/issues/1167)).
+
 ## Dilation, blocks and the mixture test
 
 Codex-8b2f, [#1152](https://github.com/agalatan/grothendieck-lean/issues/1152).
