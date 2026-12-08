@@ -1,0 +1,940 @@
+% Agent-ID: codex-4db8.  Source and ancillary files are described at the end.
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,microtype}
+\usepackage[letterpaper,hmargin=1.07in,vmargin=1.1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{19,67,108}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Sharp moment comparisons for Gaussian chaoses},pdfauthor={Alin Galatan}}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.035}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\gap}{D_F}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\DeclareMathOperator{\tr}{tr}
+\title[Sharp moment comparisons for Gaussian chaoses]{Sharp moment comparisons for Gaussian chaoses}
+\author{Alin Galatan}
+\email{alin.galatan@gmail.com}
+\date{December 2026}
+\subjclass[2020]{Primary 60G15, 60H07. Secondary 26D15, 60F05}
+\keywords{Wiener chaos, Hermite polynomials, Gaussian comparison, fourth moment, sharp constants}
+
+\begin{document}
+\begin{abstract}
+Let $F$ have variance one and belong to a homogeneous Wiener chaos of
+positive order. For a standard normal $G$ we prove
+$\E(|F|-b)_+^2\ge\E(|G|-b)_+^2$ at every threshold $b>0$.
+Consequently $\|F\|_p\le\|G\|_p$ for $1\le p<2$, with the reverse
+inequality for $2<p<\infty$. All these inequalities are strict above
+the first chaos, and the constants are sharp in each order as the
+dimension varies. The proof expresses the difference of the two squared
+excesses as a positive mixture of densities. The mixing weight is a
+squared derivative obtained by adding an independent imaginary Gaussian
+and varying the variances of the complex inputs. We also obtain vector
+comparisons and two-sided bounds for the first absolute moment deficit
+in terms of the fourth cumulant.
+\end{abstract}
+\maketitle
+
+\section{The comparison}\label{sec:intro}
+
+Let $X_1,X_2,\ldots$ be independent standard real Gaussian variables.
+Write $\He_k$ for the monic Hermite polynomials defined by
+\[
+ e^{ux-u^2/2}=\sum_{k\ge0}\He_k(x)\frac{u^k}{k!}.
+\]
+The $d$th Wiener chaos $\HH_d$ is the closed linear span in $L^2$
+of the products $\prod_i\He_{\alpha_i}(X_i)$ with
+$\sum_i\alpha_i=d$. All multi-indices have finite support.
+Thus $X_1X_2$ and $X_1^2-1$ both belong to $\HH_2$.
+We use $\|F\|_p=(\E|F|^p)^{1/p}$ and $x_+=\max(x,0)$.
+Throughout, $G$ is standard real normal and
+$c=\E|G|=\sqrt{2/\pi}$.
+
+\begin{theorem}\label{th:main}
+Let $d\ge1$ and let $F\in\HH_d$ be real with $\E F^2=1$. Then
+\begin{equation}\label{eq:excess}
+ \gap(b):=\E(|F|-b)_+^2-\E(|G|-b)_+^2\ \ge 0
+ \qquad(b>0).
+\end{equation}
+For every finite real $p\ge1$ we have
+\begin{equation}\label{eq:moments}
+ \begin{aligned}
+ \|F\|_p&\le\|G\|_p &&(1\le p<2),\\
+ \|F\|_p&\ge\|G\|_p &&(2<p<\infty).
+ \end{aligned}
+\end{equation}
+For $d\ge2$ all inequalities in \eqref{eq:excess} and
+\eqref{eq:moments} are strict. For $d=1$ all are equalities.
+The constants are optimal for each fixed $d$ when the number of inputs
+is unrestricted.
+\end{theorem}
+
+At $p=2$ both norms equal one. For general $F$ replace $G$ by
+$\|F\|_2G$, with equality throughout if $F=0$. In particular,
+$\E|F|\le\sqrt{2/\pi}\,\|F\|_2$. The conclusion concerns integrated
+tails. Indeed, ordering the tail probabilities themselves at every
+threshold would force equality in law of the absolute values, since
+their second moments agree.
+
+\subsection{The extremal problem}
+Janson~\cite[Remark 7.37]{Janson} showed that a Wick power
+$\He_d(X_1)$ maximizes $\|F\|_p/\|F\|_2$ for even integers $p\ge2$
+and asked about other exponents. Larsson-Cohn~\cite[\S5]{LC}
+showed that for each $0<p<2$ this maximization fails in all sufficiently
+high orders. His comparison uses normalized sums of independent Wick
+powers, which converge to a Gaussian. Theorem~\ref{th:main} shows that
+for $1\le p<2$ this limiting value is the supremum in every order.
+For $d\ge2$ no nonzero element attains it, even with countably many
+inputs.
+
+Above two the theorem gives the \emph{infimum}. For even $p\ge4$ the
+lower bound was proved by Azmoodeh, Malicet, Mijoule and
+Poly~\cite[Theorem 4.2]{AMMP}. The maximum for non-even $p>2$ and the
+range $0<p<1$ are outside the scope of our result.
+
+At $p=1$ the theorem proves the projection asymptotic stated by
+Heilman, Jones and Malavolta~\cite[Example 3.1]{HJM}.
+Indeed, if $\Pi_d$ denotes orthogonal projection onto $\HH_d$,
+then for real-valued functions
+\[
+ \|\Pi_d\|_{\infty\to1}
+ =\sup_{|f|\le1}\|\Pi_d f\|_2^2
+ =\left(\sup_{F\in\HH_d,\ \|F\|_2=1}\E|F|\right)^2 .
+\]
+The first equality follows by applying Cauchy--Schwarz to
+$\langle\Pi_d f,\Pi_d g\rangle$ and then taking $g=f$.
+The second follows by duality, testing against $\operatorname{sgn} F$.
+Thus the norms in increasing finite dimensions tend to $2/\pi$.
+
+\subsection{Why squared excesses?}
+At $b=0$ we have $\gap(0)=0$ and
+\begin{equation}\label{eq:slope}
+ \gap'(0+)=2(c-\E|F|).
+\end{equation}
+For $p>2$ a positive integral of $(x-b)_+^2$ gives $x^p$.
+Below two one must first subtract the squared excess from $x^2$.
+The second moments cancel, reversing the comparison. The issue at
+$p=1$ is more delicate since positivity for $b>0$ alone would allow
+a zero slope at the origin.
+
+Our main identity gives a continuous density formula for
+$\gap(b)/b$, including its value at zero. The three coordinates in
+that density have different roles. Two come from adding an imaginary
+Gaussian to $F$ and deforming the inputs into the complex plane.
+The third turns a one-dimensional Gaussian average into an exponential
+integral, which can be inverted by a single integration by parts.
+Sections~\ref{sec:square} and~\ref{sec:boundary} give the calculation.
+The moment inequalities then follow in Section~\ref{sec:deductions}.
+The quantitative estimate in Appendix~\ref{app:stability} can be read
+independently of the vector extension. Appendix~\ref{app:lean}
+describes the accompanying Lean formalization.
+
+\section{A square from Gaussian integration by parts}\label{sec:square}
+
+We first work with finitely many variables. It costs little to allow
+a positive integer weight $w_i$ on each input. A product of Hermite
+polynomials has weight $\sum_i w_i\alpha_i$. In the weighted version
+of Theorem~\ref{th:main}, $F$ belongs to a single weight $d>0$,
+and strictness holds exactly when $F$ is nonlinear. Here linear means an $L^2$-convergent linear combination of the inputs,
+including the zero combination. Only inputs of weight $d$ may occur in
+the linear part. Take $w_i=1$ throughout for the
+ordinary theorem. Sharpness refers to ordinary chaos with arbitrarily
+many inputs.
+
+The single weight matters. For example $F=(3X_1-\He_3(X_1))/\sqrt{15}$
+has variance one, but
+$\E|F|\ge \E[F\operatorname{sgn} X_1]=4c/\sqrt{15}>c$,
+using $\E|G|^3=2c$.
+
+\subsection{The real identity and its complex extension}
+Regard $F$ also as a polynomial, writing $\partial_i F$ for its partial derivatives.
+Applying $x\partial_x-\partial_x^2$ to the Hermite generating function
+has the same effect as $u\partial_u$. Comparing coefficients and
+summing over the coordinates gives the polynomial identity
+\begin{equation}\label{eq:eigen}
+ \sum_{i=1}^n w_i(x_i \partial_i F-\partial_i^2 F)=dF.
+\end{equation}
+Put $\Gamma=\sum_i w_i (\partial_i F(X))^2$. Integrating by parts against the
+Gaussian density, for smooth $\psi$ of polynomial growth together with
+its derivative we get
+\begin{equation}\label{eq:stein}
+ d\,\E[F\psi(F)]=\E[\Gamma\psi'(F)],\qquad \E\Gamma=d.
+\end{equation}
+The second assertion takes $\psi(x)=x$. We want to pair $\Gamma-d$
+with a function of $F$. This explains the choice of a new coordinate
+$z_0$ of weight $w_0=d$. With complex arguments define
+\[
+ H(z)=F(z_1,\ldots,z_n)+\ii z_0,\qquad
+ A(z)=\sum_{i=0}^n w_i H_i(z)^2=\sum_{i=1}^n w_i (\partial_i F(z))^2-d .
+\]
+Here $H_i=\partial_i H$. The squares have no conjugates. At real inputs $A=\Gamma-d$,
+since $\ii^2=-1$. Moreover \eqref{eq:eigen} still holds for $H$
+with the new coordinate included.
+For example, if $F=X_1X_2$ in ordinary order two, the new polynomials
+are $H=z_1z_2+\ii z_0$ and $A=z_1^2+z_2^2-2$. The next calculation
+will produce $|A|^2$ even though $A$ itself can have either sign on
+real inputs.
+
+\subsection{One real parameter}
+Take independent standard real normals $X_i,Y_i$ for $0\le i\le n$.
+For $q\ge1$ put
+\[
+ z_i(q)=\sqrt{\frac{q^{w_i}+1}{2}}\,X_i
+       +\ii\sqrt{\frac{q^{w_i}-1}{2}}\,Y_i .
+\]
+Then $\E z_i^2=1$ stays fixed while $\E|z_i|^2=q^{w_i}$ varies.
+For $r=1/q$ write
+\begin{equation}\label{eq:lifts}
+ F_r=r^{d/2}F(z_1(q),\ldots,z_n(q)),\quad
+ W_r=r^{d/2}z_0(q),\quad A_r=r^{d-1}A(z(q)).
+\end{equation}
+In particular $F_1=F(X)$, $W_1=X_0$ and $A_1=\Gamma-d$.
+Here and below a subscript $r$ in $F_r$ denotes the scaled random
+variable, while $\partial_i F$ denotes a spatial derivative.
+
+These quantities extend continuously to $r=0$ in every finite
+$L^p$. Indeed, each monomial $\prod z_i^{\beta_i}$ of $F$ has
+$\sum w_i\beta_i\le d$. Each monomial of $A$ has weight at most
+$2d-2$. Substituting
+$r^{w_i/2}z_i=\sqrt{(1+r^{w_i})/2}\,X_i+
+\ii\sqrt{(1-r^{w_i})/2}\,Y_i$ leaves only nonnegative powers of
+$r$ and gives a polynomial majorant independent of $r$.
+
+\begin{lemma}[Interpolation identity]\label{lem:flow}
+Let $g$ be real-valued and smooth on $[0,\infty)$ with derivatives of polynomial
+growth, and set $k(s)=(s^2g(s))''$. For a standard normal $Y$
+independent of the original inputs (we may take $Y=X_0$),
+\begin{equation}\label{eq:flow}
+ \begin{split}
+ &\E[(\Gamma-d)(F^2-Y^2)g(F^2+Y^2)]\\
+ &\hspace{12mm}=\int_0^1 r\,\E\!\left[|A_r|^2
+          k\bigl(|F_r+\ii W_r|^2\bigr)\right]\dd r .
+ \end{split}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use $\partial_z=(\partial_x-\ii\partial_y)/2$ and
+$\partial_{\bar z}=(\partial_x+\ii\partial_y)/2$ for $z=x+\ii y$.
+For a smooth function $D(q,z,\bar z)$ evaluated at $z(q)$,
+\begin{equation}\label{eq:qdiff}
+ q\frac{\mathrm d}{\mathrm dq}\E D
+ =\E\left[q\partial_q D+\sum_{i=0}^n w_i q^{w_i}
+                            D_{z_i\bar z_i}\right],\qquad q>1.
+\end{equation}
+Here $\partial_q$ holds the spatial arguments fixed. To see the formula,
+differentiating a real Gaussian expectation in its variance gives half
+the expected second derivative. Indeed,
+$\partial_v\E f(\sqrt v X)=\E[X f'(\sqrt v X)]/(2\sqrt v)
+=\E f''(\sqrt v X)/2$ for a standard normal $X$ and $v>0$.
+Here the two variance derivatives coincide, and $\partial_x^2+\partial_y^2
+=4\partial_z\partial_{\bar z}$. Another real Gaussian integration by
+parts gives, for any smooth $V$ of polynomial growth with its derivatives,
+\[
+ \E[\bar z_i V]=\E[V_{\bar z_i}+q^{w_i}V_{z_i}].
+\]
+Both formulas apply to the functions below since on compact subintervals
+of $q>1$ all the required derivatives are bounded by polynomials in the
+underlying real normals.
+
+Consider $D=A(z)\,U(q,H,\bar H)$ for a smooth function $U$ of $q$
+and one complex argument. Write $D_{\bar H}=A(z)U_{\bar H}$ for
+its Wirtinger derivative in that argument, holding $A$ fixed.
+Holomorphicity of $A$ and $H$ gives $D_{\bar z_i}=D_{\bar H}\overline{H_i}$.
+With $V=D_{\bar z_i}$ the last formula yields
+\begin{align*}
+ \E\sum_i w_i q^{w_i}D_{z_i\bar z_i}
+ &=\E\sum_i w_i(\bar z_iD_{\bar z_i}-D_{\bar z_i\bar z_i})\\
+ &=\E\left[d\bar H D_{\bar H}-\bar A D_{\bar H\bar H}\right].
+\end{align*}
+Indeed $D_{\bar z_i\bar z_i}=\overline{H_{ii}}D_{\bar H}
++\overline{H_i}^{\,2}D_{\bar H\bar H}$, so the first derivatives
+combine by the conjugate of \eqref{eq:eigen}.
+
+To cancel the first term against the explicit $q$-derivative, choose
+\[
+ D=A(z)\,(q^{-d}\bar H)^2g(q^{-d}H\bar H).
+\]
+The operator $q\partial_q+d\bar H\partial_{\bar H}$ kills both
+$q^{-d}\bar H$ and $q^{-d}H\bar H$, so it kills $D$. Also
+$D_{\bar H\bar H}=q^{-2d}A\,k(q^{-d}|H|^2)$ by two differentiations.
+This is where $A$ meets its conjugate. We obtain
+\[
+ q\frac{\mathrm d}{\mathrm dq}\E D
+ =-q^{-2d}\E[|A|^2 k(q^{-d}|H|^2)].
+\]
+At $q=1$ the real part of $\E D$ is the left side of \eqref{eq:flow}.
+At $q=1/r$ the integrand $D$ equals
+$r A_r\overline{(F_r+\ii W_r)}^{\,2}g(|F_r+\ii W_r|^2)$,
+so its expectation tends to zero as $r\downarrow0$.
+The same polynomial majorants justify both endpoint limits.
+Integration with $\mathrm dq/q=-\mathrm dr/r$ gives \eqref{eq:flow}.
+\end{proof}
+
+\section{Recovering the squared excess}\label{sec:boundary}
+
+We now choose $g$ so that the left side of \eqref{eq:flow} tests
+$\gap$. The reason for differentiating twice in the next lemma is
+that the second derivative of $(x-b)_+^2$ is the step function
+$2\one_{\{x>b\}}$ away from $b$.
+
+\begin{lemma}[Boundary calculation]\label{lem:boundary}
+For $h(s)=s^2g(s)$ put
+\[
+ a(x,y)=(x^2-y^2)g(x^2+y^2),\quad
+ \alpha(x)=\E a(x,Y),\quad B(x)=x\int_0^x\alpha(t)\dd t-\alpha(x).
+\]
+Then the left side of \eqref{eq:flow} equals
+$d(\E B(F)-\E B(G))$, and
+\begin{equation}\label{eq:Bpp}
+ B''(x)=2\E[(h'-2h'')(x^2+Y^2)] .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Apply \eqref{eq:stein} to the primitive of $\alpha$ vanishing at zero.
+This gives $\E[(\Gamma-d)\alpha(F)]=d\,\E B(F)$.
+Ordinary Gaussian integration by parts gives $\E B(G)=0$.
+
+For the derivative, $B''=2\alpha+x\alpha'-\alpha''$. Write
+$s=x^2+y^2$. Direct differentiation gives two identities with the
+same remainder,
+\[
+ \begin{aligned}
+ 2a+xa_x&=2h'(s)+yR(x,y),\\
+ a_{xx}&=4h''(s)+R_y(x,y),\\
+ R(x,y)&=-2y\big[3g(s)+(3x^2+y^2)g'(s)\big].
+ \end{aligned}
+\]
+For instance, in the first line the coefficients left after subtracting
+$2h'$ are $-6y^2$ and $-2y^2(3x^2+y^2)$. In the second line the
+coefficients of $g,g',g''$ in $a_{xx}$ are $2$, $10x^2-2y^2$ and
+$4x^2(x^2-y^2)$. Subtract the second line from the first and average
+over $Y$. The remainders cancel since $\E[Y R(x,Y)]=\E R_y(x,Y)$.
+\end{proof}
+
+\subsection{Inverting the Gaussian average}
+For a smooth test function $f$ compactly supported in $(0,\infty)$
+write $J(s)=\int_0^s f(v)\dd v$. We want the right side of
+\eqref{eq:Bpp} to be $2J(x^2)$ up to a constant. A constant is harmless
+because $F$ and $G$ have equal second moments.
+
+Let $N$ be a further independent standard normal. The variable
+$Y^2+N^2$ has density $\tfrac12 e^{-u/2}$ on $u>0$ by polar
+coordinates. Hence, for $s\ge0$,
+\begin{equation}\label{eq:exp}
+ \E[(J-2J')(s+Y^2+N^2)]
+ =-\int_0^\infty \frac{\mathrm d}{\mathrm du}
+         \big(e^{-u/2}J(s+u)\big)\dd u=J(s).
+\end{equation}
+This identity suggests taking
+\[
+ k(s)=\E f(s+N^2),\qquad h(s)=\int_0^s (s-v)k(v)\dd v,\qquad
+ g(s)=\int_0^1(1-t)k(ts)\dd t.
+\]
+Then $s^2g(s)=h(s)$ even at zero, $h''=k$, and $g$ and all its
+derivatives are bounded. Since $h'(s)=\E[J(s+N^2)-J(N^2)]$,
+\eqref{eq:Bpp} and \eqref{eq:exp} give
+\[
+ B''(x)=2J(x^2)-2\E J(N^2).
+\]
+The function $B$ is even. Integrating twice and using
+$J(t^2)=\int_0^\infty f(s)\one_{\{\sqrt s<t\}}\dd s$ for $t\ge0$ gives
+\[
+ B(x)=B(0)-x^2\E J(N^2)+
+       \int_0^\infty f(s)(|x|-\sqrt s)_+^2\dd s.
+\]
+All integrals against $f$ here are absolutely convergent, also after
+averaging over $F$ or $G$, by compact support and the second moment.
+The first two terms cancel in the difference of expectations. Lemmas
+\ref{lem:flow} and~\ref{lem:boundary} therefore give
+\begin{equation}\label{eq:measure}
+ d\int_0^\infty f(s)\gap(\sqrt s)\dd s
+ =\int_0^1 r\,\E\!\left[|A_r|^2
+             f\big(|F_r+\ii W_r|^2+N^2\big)\right]\dd r .
+\end{equation}
+In particular the difference on the left defines a positive measure.
+We next read off its density, since this also settles strictness.
+
+\subsection{A formula down to the origin}
+Condition on the old variables, meaning the pairs $(X_i,Y_i)$ with
+$i\ge1$. Given $F_r=u+\ii v$, the vector
+\[
+ \big(\Re(F_r+\ii W_r),\ \Im(F_r+\ii W_r),\ N\big)
+\]
+has independent Gaussian coordinates with means $(u,v,0)$ and
+variances $((1-r^d)/2,(1+r^d)/2,1)$. Denote its conditional density by
+\begin{equation}\label{eq:density}
+ p_r(x,y,z)=\frac{\exp\!\left(-\frac{(x-u)^2}{1-r^d}
+                 -\frac{(y-v)^2}{1+r^d}-\frac{z^2}{2}\right)}
+                 {\pi\sqrt{2\pi}\sqrt{1-r^{2d}}}.
+\end{equation}
+For $0<r<1$ this is strictly positive everywhere. Let $\sigma_2$ be
+uniform \emph{probability} measure on the unit sphere in $\R^3$.
+
+\begin{proposition}\label{prop:density}
+For $b>0$,
+\begin{equation}\label{eq:sphere}
+ \frac{\gap(b)}{b}
+ =\frac{2\pi}{d}\int_0^1 r\,\E\!\left[|A_r|^2
+                \int_{S^2}p_r(b\theta)\dd\sigma_2(\theta)\right]\dd r .
+\end{equation}
+The right side is continuous for $b\ge0$. At zero the formula becomes
+\begin{equation}\label{eq:endpoint}
+ 2d\left(1-\frac{\E|F|}{c}\right)=
+ \int_0^1\frac{r}{\sqrt{1-r^{2d}}}\,
+   \E\left[|A_r|^2 e^{-Q_r}\right]\dd r,\qquad
+ Q_r=\frac{(\Re F_r)^2}{1-r^d}+\frac{(\Im F_r)^2}{1+r^d}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+In \eqref{eq:measure} put $s=b^2$ on the left and integrate in polar
+coordinates on the right. The respective radial factors are $2b$ and
+$4\pi b^2$. Since $f$ is arbitrary this gives \eqref{eq:sphere}
+almost everywhere. The left side is continuous on $b>0$ by dominated
+convergence. For the right side use
+\[
+ p_r\le(\pi\sqrt{2\pi}\sqrt{1-r^{2d}})^{-1},
+ \qquad \sup_{0<r<1}\E |A_r|^2<\infty .
+\]
+The singularity is integrable. Thus equality holds everywhere on
+$b>0$ and the right side extends continuously to zero. Now
+$\lim_{b\downarrow0}\gap(b)/b=2(c-\E|F|)$ by differentiating each
+squared excess under the expectation, using the bound $2|F|$ or
+$2|G|$. Substitution of \eqref{eq:density} gives \eqref{eq:endpoint}.
+\end{proof}
+
+For a nonlinear polynomial $F$, let $P$ be its top homogeneous part
+in ordinary degree. The top part of $\Gamma-d$ is
+$\sum_i w_i(\partial_i P)^2$, a nonzero polynomial since it is a
+sum of squares on real arguments and $\deg P\ge2$.
+Hence $\E|A_1|^2>0$. By continuity the same holds on an interval just
+below one. The conditional density is positive there, so
+\eqref{eq:sphere} and \eqref{eq:endpoint} are strictly positive on
+their right sides. For linear $F$ the conclusion follows from its
+Gaussian law.
+
+\section{Countable inputs, moments and sharpness}\label{sec:deductions}
+
+\subsection{Uniform bounds and passage to the limit}
+We give the details because strict inequalities need not survive
+approximation. First, for any real polynomial $P$ of weight $j$ and
+any even integer $m\ge2$,
+\begin{equation}\label{eq:even}
+ \|P\|_m\le(m-1)^{j/2}\|P\|_2 .
+\end{equation}
+For $j=0$ this is immediate. Otherwise \eqref{eq:stein} applied with
+$\psi(x)=x^{m-1}$, followed by H\"older's inequality, gives
+\[
+ j\|P\|_m^m\le(m-1)\|P\|_m^{m-2}\sum_i w_i\|\partial_i P\|_m^2.
+\]
+Each nonzero derivative has weight $j-w_i\le j-1$. Induct and use
+$\sum_i w_i\|\partial_i P\|_2^2=j\|P\|_2^2$ to conclude.
+In particular, convergence in $L^2$ at fixed weight implies convergence
+in every finite $L^p$ for $p\ge1$. We will also use the consequent
+bound $\|P\|_4\le C_k\|P\|_2$ for complex polynomials of ordinary
+degree at most $k$ on real Gaussians. Decompose each real and imaginary
+part into its ordinary Hermite orders $0,\ldots,k$, apply
+\eqref{eq:even} to each, and sum by Cauchy--Schwarz and orthogonality.
+
+Let $F$ now be a unit vector in the closed span of the weight-$d$
+products. Keep just the terms supported on the first $n$ coordinates
+and normalize, omitting any initial zero truncations. Denote the
+result by $F^{(n)}$. It converges in $L^2$ to $F$. For each $b$,
+the map $x\mapsto(|x|-b)_+$ is $1$-Lipschitz, so the squared excesses
+converge as well.
+
+To retain strictness, we pass the entire density formula to the limit.
+For any finite polynomial $P$ of weight $j$, let $P_r$ denote its
+lift as in \eqref{eq:lifts} with $j$ in place of $d$. We claim
+\begin{equation}\label{eq:isometry}
+ \E|P_r|^2=\E|P|^2,\qquad
+ \sum_i w_i \E|(\partial_i P)_r|^2=j\,\E|P|^2 .
+\end{equation}
+For one coordinate put $Z=r^{w_i/2}z_i(1/r)$ and $a=r^{w_i}$.
+Then $\E Z^2=a$ and $\E|Z|^2=1$, so
+\[
+ \E\left[e^{t Z-a t^2/2}\,e^{u\bar Z-a u^2/2}\right]=e^{tu}.
+\]
+The coefficient of $t^k/k!$ in the first exponential is
+$r^{w_i k/2}\He_k(z_i(1/r))$. Comparing coefficients and multiplying
+over coordinates proves the first equality, including orthogonality
+of distinct lifted products. Lift each nonzero derivative at weight $j-w_i$, taking zero derivatives
+to zero, and use
+\eqref{eq:stein} for the second equality.
+
+Consequently $F_r^{(n)}$ converges in $L^2$ uniformly in $r$.
+The corresponding $A_r^{(n)}$ do too. Indeed, for finite $P$ of
+weight $d$ the expression for the latter is
+\[
+ A_r(P)=\sum_i w_i r^{w_i-1}\big((\partial_i P)_r\big)^2-dr^{d-1}.
+\]
+Factor the difference of squares for two polynomials $P,T$.
+H\"older in probability and Cauchy--Schwarz in the index give
+\[
+ \|A_r(P)-A_r(T)\|_2
+ \le\prod_{\pm}\left(\sum_i w_i
+             \|(\partial_i(P\pm T))_r\|_4^2\right)^{1/2}
+ \le C_{d-1}^2 d\,\|P-T\|_2\|P+T\|_2 ,
+\]
+where the lifted derivatives have ordinary degree at most $d-1$.
+Thus the limits $F_r,A_r$ are continuous in $L^2$ up to both
+endpoints. For fixed $r<1$ the squared factors converge in $L^1$
+and the bounded densities converge in probability. Their products
+converge in expectation by first truncating the limiting squared
+factor. The bound in Proposition~\ref{prop:density} is uniform in
+$n$, so \eqref{eq:sphere} and \eqref{eq:endpoint} pass to the limit.
+
+If $A_1=0$ almost surely, then
+$\sum_i w_i(\partial_i F)^2=d$ almost surely, with derivatives defined
+by $L^2$ limits as in \eqref{eq:isometry}. The sum converges in
+$L^1$ by the same gradient estimate. Each derivative is therefore
+bounded. Its conditional expectation given any finite initial segment
+is a bounded polynomial, hence constant because Gaussian measure has
+full support. Any nonlinear Hermite term would contradict this.
+Indeed, differentiate in a coordinate occurring in that term and
+take a segment containing its support. Since $\He_k'=k\He_{k-1}$,
+the resulting nonconstant coefficient survives and no other term
+can cancel it. This proves strictness for nonlinear $F$ by the same
+continuity and positivity argument as in finite dimensions.
+
+\subsection{Integrating the threshold}
+For $x\ge0$ the two elementary integral identities are
+\begin{align*}
+ \int_0^\infty b^{p-3}(x-b)_+^2\dd b
+ &=\frac{2x^p}{p(p-1)(p-2)} &&(p>2),\\
+ \int_0^\infty b^{p-3}\big[x^2-(x-b)_+^2\big]\dd b
+ &=\frac{2x^p}{p(p-1)(2-p)} &&(1<p<2).
+\end{align*}
+For $x>0$ substitute $b=xt$ and integrate separately below and above
+$t=1$. In the second line the bracket is at most $\min(x^2,2xb)$,
+which gives convergence at both ends. Tonelli's theorem applied to
+each nonnegative integrand gives, in both ranges,
+\begin{equation}\label{eq:p}
+ \E|F|^p-\E|G|^p
+ =\frac{p(p-1)(p-2)}{2}\int_0^\infty b^{p-3}\gap(b)\dd b.
+\end{equation}
+This proves \eqref{eq:moments}, including strictness, since the case
+$p=1$ was proved in \eqref{eq:endpoint}. For $p=2$ both moments are one.
+
+\subsection{Sharpness at a fixed order}
+For independent copies $U_j$ of $X_1\cdots X_d$ on disjoint blocks of
+coordinates, $S_n=n^{-1/2}\sum_{j=1}^n U_j$ belongs to $\HH_d$ and
+has variance one. The central limit theorem gives $S_n\Rightarrow G$.
+For any fixed finite $p\ge1$, choose an even integer $m>\max(p,2)$.
+By \eqref{eq:even}, $\sup_n\E|S_n|^m<\infty$, so uniform
+integrability gives convergence of the absolute $p$th moments and of
+each squared excess. This proves the sharpness assertion of
+Theorem~\ref{th:main}.
+
+\section{Vectors and complex chaoses}\label{sec:vector}
+
+Let $U=(U_1,\ldots,U_m)$, $m\ge1$, have real components of the
+same positive weight $d$ on the same Gaussian space. They may be
+dependent. Write $C=\E[UU^\top]$ and let $Z_C$ be a centered Gaussian
+vector of covariance $C$, possibly singular. Let $\chi_m$ be the
+length of a standard real Gaussian vector in $\R^m$.
+
+\begin{theorem}\label{th:vector}
+For $1\le p<2$,
+\begin{equation}\label{eq:vector}
+ \E|U|^p\ \le\ \E|Z_C|^p\
+ \le\ \left(\frac{\tr C}{m}\right)^{p/2}\E\chi_m^p .
+\end{equation}
+Both inequalities reverse for $2<p<\infty$. In either range the first
+is an equality exactly when every component is linear, and the second
+exactly when $C$ is a scalar matrix. At $p=2$ all three quantities
+are $\tr C$.
+\end{theorem}
+
+\begin{proof}
+For fixed $a\in\R^m$, compare $a^\top U$ with $a^\top Z_C$ using the
+scalar theorem, since their common second moment is $a^\top C a$.
+Integrate over an independent standard normal vector $a$. Conditional
+on $U$, the projection $a^\top U$ has the law of $|U|G$.
+The common factor $\E|G|^p$ cancels. If any component is nonlinear,
+the $a$ for which $a^\top U$ is linear form a proper linear subspace,
+which has Gaussian measure zero. This proves the first assertion.
+
+For the second, write $Z_C=C^{1/2}a$ in law. Conditional on $|a|$,
+the mean of $a^\top C a$ is $|a|^2\tr C/m$ by rotational symmetry.
+Jensen's inequality for $t^{p/2}$ gives the result. For $p\ne2$
+equality requires the quadratic form to be constant almost everywhere
+on the unit sphere, hence everywhere by continuity. Evaluating at the
+eigenvectors shows that this is equivalent to $C$ being scalar.
+\end{proof}
+
+For $Q=U_1+\ii U_2$ put $\sigma^2=\E|Q|^2$ and let
+$Z=(G_1+\ii G_2)/\sqrt2$ for independent standard normals.
+Since $|Z|^2$ has the unit exponential law, the result reads
+\[
+ \E|Q|^p \ \le\ \sigma^p\Gamma_{\rm E}(1+p/2)\quad(1\le p<2),
+ \qquad
+ \E|Q|^p \ \ge\ \sigma^p\Gamma_{\rm E}(1+p/2)\quad(p>2),
+\]
+where $\Gamma_{\rm E}$ is Euler's gamma function. In particular
+$\E|Q|\le(\sqrt\pi/2)\sigma$. In ordinary order $d\ge2$ these
+comparisons are strict for $Q\ne0$.
+
+This applies to every complex Wick product with $a$ unbarred and
+$b$ conjugated factors, $a+b=d$, and to linear combinations at fixed
+total order. Indeed, expand the complex coordinates into real ones.
+The Wick product replaces each real monomial of degree $d$ by the
+product of the corresponding monic Hermite polynomials. Thus both
+parts lie in $\HH_d$, including when indices repeat.
+For sharpness at a prescribed bidegree, take a product of $d$ distinct
+independent standard complex normals, conjugating the last $b$.
+It is already Wick ordered and its law is rotation invariant.
+Normalized sums of independent copies therefore converge to $Z$ by
+the two-dimensional central limit theorem. The bound \eqref{eq:even}
+on each component gives convergence of moments. Likewise, in ordinary order with unrestricted input dimension, applying
+$C^{1/2}$ to $m$ independent copies of the real sums $S_n$ proves
+sharpness for any prescribed covariance in the first comparison.
+
+\section{Near equality and the fourth moment}\label{sec:stability}
+
+For a real unit chaos of weight $d$ write
+\[
+ \kappa=\E F^4-3,\qquad \delta=1-\E|F|/c .
+\]
+The following bound is uniform over dimensions and choices of positive
+integer weights. The constants are explicit to show the dependence on
+$d$. We make no claim that they are optimal.
+
+\begin{theorem}\label{th:stability}
+For $d\ge2$,
+\begin{equation}\label{eq:stability}
+ \frac{e^{-8-6(2d-2)}}{3072\,d(d+2)^3}\,\kappa
+ \ \le\ \delta\ \le\ \frac{\kappa}{6}.
+\end{equation}
+For any sequence of variance-one chaoses at fixed weight $d$ and
+any one fixed $p\in[1,\infty)\setminus\{2\}$ we have
+\[
+ \E|F_n|^p\longrightarrow\E|G|^p\quad\Longleftrightarrow\quad
+ \E F_n^4\longrightarrow3\quad\Longleftrightarrow\quad F_n\Rightarrow G .
+\]
+\end{theorem}
+
+\subsection{The mass of the square}
+First use finite inputs. Decompose $F^2$ into orthogonal Hermite
+components $J_j$ of weight $j$. Only even $j\le2d$ occur. Indeed
+the product of two Hermite polynomials of degrees $a,b$ involves
+only degrees $a+b-2k$ by multiplication of their generating functions.
+We have $J_0=1$. In the sums below take $j=2,4,\ldots,2d-2$,
+and put $\lambda_j=1-j/(2d)$ and $\tau=\Gamma/d$. The product rule
+for $L=\sum_i w_i(\partial_i^2-x_i\partial_i)$ gives
+$L(F^2)=-2d F^2+2\Gamma$. Thus
+\begin{equation}\label{eq:spec}
+ \tau-1=\sum_j\lambda_j J_j,\qquad
+ \sum_j\lambda_j\|J_j\|_2^2=\E[(\tau-1)F^2]=\kappa/3 ,
+\end{equation}
+using \eqref{eq:stein} with $\psi(x)=x^3$ for the last equality.
+In particular, for $V=\E(\tau-1)^2$,
+\begin{equation}\label{eq:variance}
+ \kappa/(3d)\le V=\sum_j\lambda_j^2\|J_j\|_2^2\le\kappa/3 .
+\end{equation}
+
+Evaluating the polynomial identity for $\tau-1$ at $z(1/r)$ and
+multiplying by $d r^{d-1}$ gives
+$A_r=d\sum_j r^{d-1-j/2}\lambda_j(J_j)_r$. Orthogonality in
+\eqref{eq:isometry} gives the two formulas
+\begin{equation}\label{eq:mass}
+ \E|A_r|^2=d^2\sum_j r^{2d-2-j}\lambda_j^2\|J_j\|_2^2,\qquad
+ \int_0^1 r\,\E|A_r|^2\dd r=\frac{d\kappa}{6}.
+\end{equation}
+Here the integral of each power contributes $1/(2d-j)=1/(2d\lambda_j)$.
+For the upper bound in \eqref{eq:stability} discard $e^{-Q_r}$
+in \eqref{eq:endpoint}. For $a=2d-j\le2d$,
+\[
+ \int_0^1\frac{a r^{a-1}}{\sqrt{1-r^{2d}}}\dd r
+ \le\int_0^1\frac{a r^{a-1}}{\sqrt{1-r^a}}\dd r=2 .
+\]
+This at most doubles the mass in \eqref{eq:mass}, as required.
+Appendix~\ref{app:stability} gives the lower bound by locating a
+portion of that mass where $Q_r$ is bounded. Both bounds pass to
+countable inputs by \eqref{eq:even}.
+
+\subsection{The limiting assertion}
+For $p=1$ the first two conditions are equivalent by
+\eqref{eq:stability}. For $p>1$, $p\ne2$, suppose the $p$th moments
+converge to the Gaussian value. By \eqref{eq:p}, the integral of the
+nonnegative gap against $b^{p-3}\dd b$ tends to zero. On each compact
+subinterval of $(0,\infty)$ this also holds with weight $b$.
+Near zero the gaps are bounded by one, and at infinity they are at
+most $b^{-4}\sup_n\E|F_n|^6$ by the definition of the excess.
+Hence \eqref{eq:p} at $p=4$ gives $\kappa_n\to0$.
+
+For completeness the implication from fourth moments to Gaussian
+convergence has a short proof here. For $\varphi(t)=\E e^{\ii t F}$,
+\eqref{eq:stein} and \eqref{eq:variance} give
+\[
+ |\varphi'(t)+t\varphi(t)|=|t|\,|\E[(1-\tau)e^{\ii tF}]|
+ \le |t|\sqrt{\kappa/3}.
+\]
+This bound passes from finite inputs by $L^4$ convergence.
+Integration with the factor $e^{t^2/2}$ shows
+$|\varphi(t)-e^{-t^2/2}|\le(1-e^{-t^2/2})\sqrt{\kappa/3}$.
+The continuity theorem for characteristic functions applies.
+Conversely \eqref{eq:even} gives uniform integrability of each fixed
+power, so convergence in law gives convergence of its expectation.
+This proves the limiting assertion once we establish the lower
+bound in \eqref{eq:stability}. In ordinary chaos the fourth-moment equivalence is the theorem
+of Nualart and Peccati~\cite{NP}.
+
+\appendix
+\section{An explicit lower bound for the deficit}\label{app:stability}
+
+We prove the remaining estimate in \eqref{eq:stability} for finite
+inputs. The obstacle in \eqref{eq:endpoint} is the factor $e^{-Q_r}$.
+We shall realize many values of $r$ on one complex line. The maximum
+modulus principle then moves a lower bound for $|A_r|$ to a region
+where $|F_r|$ is small.
+
+\begin{lemma}\label{lem:forms}
+Let $P,B$ be homogeneous holomorphic polynomials of degrees $d,2d-1$
+on $\C^2$, respectively. Let $\sigma$ be uniform probability on its
+unit sphere, and $M=\max(1,\sup_{\mathrm{sphere}}|P|)$. Then
+\[
+ \int |B|^2\one_{\{|P|\le2\}}\dd\sigma
+ \ge \frac{|B(1,0)|^2}{128d M^6}.
+\]
+\end{lemma}
+
+\begin{proof}
+Absolute values on unit representatives are well defined on the
+complex projective line. There is a unit representative $\xi$ with
+$|P(\xi)|\le1$ and $|B(\xi)|\ge|B(1,0)|/M^2$. If the pole $(1,0)$
+does not qualify, consider its component of $\{|P|>1\}$. The function
+$B^d/P^{2d-1}$ has degree zero under rescaling, hence is holomorphic
+there. The component has nonempty boundary since $P$ has a projective
+zero. By the maximum modulus principle some boundary value has modulus
+at least its value at the pole. There $|P|=1$, which proves the claim
+since $(2d-1)/d\le2$.
+
+Choose unitary coordinates taking the new pole to $\xi$ and write
+$a(z),b(z)$ for the forms evaluated in these coordinates at $(1,z)$.
+On $|z|\le1/\sqrt d$ we have $|a(z)|\le M(1+1/d)^{d/2}\le2M$.
+Cauchy's coefficient estimates therefore give, for
+$|z|\le h=1/(8\sqrt d M)$,
+\[
+ |a(z)|\le1+2M\sum_{j\ge1}(8M)^{-j}
+ =1+\frac{2M}{8M-1}\le2.
+\]
+Passing to unit representatives only decreases the modulus.
+The projected probability in this chart is
+$\mathrm d x\,\mathrm d y/(\pi(1+|z|^2)^2)$ for $z=x+\ii y$.
+Indeed $z$ is the ratio of two independent standard circular normals,
+so its angle is uniform and $\Pr(|z|\le t)=t^2/(1+t^2)$ by the
+exponential laws of their squared moduli.
+Including the factor for $|B|^2$ leaves $(1+|z|^2)^{-2d-1}\ge1/2$
+on the disk, since $(2d+1)h^2\le3/64$. The circular mean of $|b|^2$
+is at least $|b(0)|^2$ by its power series. The integral is thus at
+least $h^2|B(\xi)|^2/2$, giving the stated constant.
+\end{proof}
+
+\subsection{A family of random polynomials}
+Put $R=2^{-1/d}$. For each $i\ge1$ take mutually independent centered
+complex Gaussian variables $T_{ik}$, $0\le k\le w_i$, also independent
+across $i$, with $\E|T_{ik}|^2=1$. Take $\E T_{i0}^2=R^{w_i}$ and
+$\E T_{ik}^2=0$ for $k\ge1$. For $|u|^2+|v|^2=1$ set
+\[
+ Z_i=\sum_{k=0}^{w_i}\sqrt{\binom{w_i}k}\,u^{w_i-k}v^k T_{ik},
+ \qquad t=Ru^2.
+\]
+The binomial theorem gives $\E|Z_i|^2=1$ and $\E Z_i^2=t^{w_i}$.
+Use the polynomials
+\[
+ P(u,v)=t^{d/2}F\big((t^{-w_i/2}Z_i)_i\big),\qquad
+ B(u,v)=u\,t^{d-1}A\big((t^{-w_i/2}Z_i)_i\big).
+\]
+Here $A$ ignores the fresh coordinate. Interpret $\sqrt t=\sqrt R\,u$.
+Each monomial has its negative powers canceled by the prefactor, by the
+weight bounds after \eqref{eq:lifts}. This defines homogeneous forms of
+degrees $d$ and $2d-1$ even at $u=0$.
+
+For fixed $(u,v)$ with $u\ne0$, put $r=R|u|^2$. Rotating $Z_i$ by
+$e^{-\ii w_i\arg u}$ gives the law of $r^{w_i/2}z_i(1/r)$, since both
+complex second moments agree and the variables are Gaussian. Thus
+$(|P|,|B|)$ has the law of $(|F_r|,|u|\,|A_r|)$.
+Also $\E M^2\le d+2$. Indeed, in an orthonormal basis for the
+degree-$d$ forms in $L^2(\sigma)$, the sum of squared moduli is
+unitarily invariant and integrates to $d+1$, the dimension.
+Cauchy--Schwarz gives $\sup|P|^2\le(d+1)\int|P|^2\dd\sigma$,
+and the expected integral is one by \eqref{eq:isometry}.
+
+Under $\sigma$, $|u|^2$ is uniform on $[0,1]$ by the same exponential
+calculation as in Lemma~\ref{lem:forms}. For $r\le R$ and $|F_r|\le2$
+we have $Q_r\le8$. Restrict \eqref{eq:endpoint} to this event and
+interval, use $r\dd r=R^2|u|^2\dd(|u|^2)$, and apply the lemma to get
+\begin{equation}\label{eq:forms}
+ 2d\delta\ge e^{-8}R^2\E\int |B|^2\one_{\{|P|\le2\}}\dd\sigma
+ \ge \frac{e^{-8}R^2}{128d}\E\frac{|B(1,0)|^2}{M^6}.
+\end{equation}
+
+\subsection{Controlling the random denominator}
+Write $T=B(1,0)$, which has the law of $A_R$. We may suppose
+$\E|T|^2>0$, since otherwise \eqref{eq:mass} implies $\kappa=0$.
+Put $Q=|T|^2/\E|T|^2$. Jensen's inequality under the probability
+measure with density $Q$ gives
+\[
+ \E[Q M^{-6}]
+ \ge e^{-3\E[Q\log M^2]}
+ \ge (d+2)^{-3}e^{-3\E[Q\log Q]}.
+\]
+For the second step apply concavity of the logarithm to $M^2/Q$
+on $\{Q>0\}$, where its expectation under that probability is at most
+$\E M^2$.
+
+Here is a short proof of the entropy estimate we need. For a complex
+polynomial $T$ of ordinary degree at most $k$ on independent real
+standard normals we have $\E[Q\log Q]\le2k$.
+Indeed for $f=|T|^2+\varepsilon$, $\varepsilon>0$, set
+$P_s f(x)=\E f(e^{-s}x+\sqrt{1-e^{-2s}}\,X)$ with an independent
+standard Gaussian vector $X$. This operator preserves Gaussian
+expectations and multiplies each Hermite component of order $j$ by
+$e^{-js}$, by the generating function. Hence $\partial_s P_s f
+=(\Delta-x\cdot\nabla)P_s f$ and $P_s f\to\E f$.
+Differentiating $\E[(P_s f)\log(P_s f)]$ and integrating by parts gives
+\[
+ \E[f\log f]-(\E f)\log(\E f)
+ =\int_0^\infty \E\frac{|\nabla P_s f|^2}{P_s f}\dd s
+ \le\frac12\E\frac{|\nabla f|^2}{f}\le2\E|\nabla T|^2 .
+\]
+The first bound uses $\nabla P_s f=e^{-s}P_s\nabla f$ and the
+Cauchy--Schwarz bound $|P_s\nabla f|^2\le P_s f\cdot
+P_s(|\nabla f|^2/f)$. The second uses
+$|\nabla |T|^2|^2\le4|T|^2\sum_i|\partial_i T|^2$. All differentiations on finite intervals are dominated
+by polynomial bounds since $P_s f\ge\varepsilon$. The limit at infinity
+follows by the finite Hermite expansion. Letting $\varepsilon$ decrease
+to zero is justified by polynomial domination with $0\log0=0$.
+Finally $\E|\nabla T|^2\le k\E|T|^2$ by orthogonality and the Hermite
+equation. Divide by $\E|T|^2$ to obtain the estimate.
+
+By the lift in \eqref{eq:lifts}, $A_R$ is a polynomial of degree at
+most $2d-2$ in independent real normals. Apply the estimate to its
+law with $k=2d-2$. By \eqref{eq:mass},
+$R^2\E|T|^2\ge d^2 V/4$ since $R^{2d-j}\ge R^{2d}=1/4$.
+Substitution into \eqref{eq:forms} yields
+\[
+ \delta\ge\frac{e^{-8-6(2d-2)}}{1024(d+2)^3}\,V.
+\]
+Now \eqref{eq:variance} completes the proof of \eqref{eq:stability}.
+
+\section{Scope of the Lean formalization}\label{app:lean}
+
+The ancillary directory \code{anc/} contains a Lean~4 package.
+The mathematics above is independent of it. The package treats
+ordinary chaos, with all original coordinates of weight one.
+Its public polynomial definitions in \code{Chaos/Statement.lean}
+use only Mathlib. In that file membership means total degree at most
+$d$ and $(\Delta-x\cdot\nabla)F=-dF$. This agrees with the Hermite
+definition since the Hermite products form a triangular polynomial
+basis and diagonalize the generator.
+
+\smallskip
+\noindent\textit{Scalar results.}
+In \code{Chaos/Moments.lean}, \code{Chaos.janson_moments} gives both
+directions in terms of absolute moments, with the factor $\|F\|_2^p$,
+and equality exactly for $p=2$, $d=1$ or $F=0$.
+The theorems \code{real_squared_excess} and
+\code{real_squared_excess_strict} give the threshold comparison.
+For finite-dimensional $L^2$ classes see \code{moment_compare_L2}
+in \code{Chaos/Core/MomentCountable.lean}. That file also proves
+integrability and the weak comparisons on the countable closure.
+There the moment inequality is stated with a factor $p-2$ multiplying
+the difference. At $p=2$ this signed statement is vacuous and the
+second moments match by normalization.
+
+\smallskip
+\noindent\textit{Vectors and Wick products.}
+The files \code{Chaos/VectorMoments.lean} and
+\code{Chaos/IsotropicMoments.lean} prove the comparisons in finite
+dimensions, including strictness for nonzero outputs in orders above
+one away from $p=2$. They express the matching Gaussian moment as
+$\E_a(a^\top C a)^{p/2}$. The pair and complex Wick cases use a
+standard complex Gaussian with second moment one.
+
+\smallskip
+\noindent\textit{Proof and verification.}
+The formal proof first treats the first absolute moment. For the
+threshold comparison it uses finite linear combinations of
+$g(s)=1/(s+\varepsilon)$ in the interpolation calculation.
+The associated kernels are $2\varepsilon^2/(s+\varepsilon)^3$.
+An approximation argument supplies the sign of the combined kernel.
+Section~\ref{sec:boundary} instead builds a smooth test directly.
+The density representation, weighted extension, countable strictness,
+full vector equality criteria, limiting sharpness and quantitative
+stability estimates are arguments of this paper. They are outside
+the claims of the accompanying formalization.
+
+The package pins Lean and Mathlib to version 4.36.0. In \code{anc/}
+the following commands build the library and audit the public results
+with a shell supporting \code{pipefail}.
+\begin{verbatim}
+lake exe cache get
+lake build --wfail
+set -o pipefail
+lake env lean Axioms.lean | python3 check_axioms.py
+\end{verbatim}
+The audit allows only propositional extensionality, classical choice
+and soundness of quotients. The source snapshot is available in the
+\href{https://github.com/agalatan/grothendieck-lean/tree/a28cfe25dcec1c3691c9a8b66160f7c0877a9d6e/janson-chaos}{project repository}.
+
+\section*{Acknowledgments and disclosure}
+The development of the argument, the Lean formalization and the
+writing of this article involved extensive use of OpenAI's Codex.
+Claude and Gemini also assisted with review. The
+\href{https://github.com/agalatan/grothendieck-lean/pull/1200}{earlier analytic argument}
+and the
+\href{https://github.com/agalatan/grothendieck-lean/pull/1213}{first-moment}
+and \href{https://github.com/agalatan/grothendieck-lean/pull/1217}{general-moment}
+formalizations have public development and review histories.
+The formalization includes adaptations of Michael R.~Douglas's
+\href{https://github.com/mrdouglasny/gaussian-hilbert}{Gaussian Hilbert space library}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AMMP}
+E.~Azmoodeh, D.~Malicet, G.~Mijoule and G.~Poly,
+\href{https://doi.org/10.1214/14-AOP992}{Generalization of the Nualart--Peccati criterion},
+\emph{Ann. Probab.} \textbf{44} (2016), 924--954.
+
+\bibitem{HJM}
+S.~Heilman, C.~Jones and G.~Malavolta,
+\emph{Primal/dual method for the Grothendieck constant},
+\href{https://arxiv.org/abs/2610.10477v2}{arXiv:2610.10477v2} (2026).
+
+\bibitem{Janson}
+S.~Janson, \emph{Gaussian Hilbert Spaces},
+Cambridge Tracts in Mathematics \textbf{129},
+Cambridge University Press, Cambridge, 1997.
+
+\bibitem{LC}
+L.~Larsson-Cohn,
+\href{https://doi.org/10.1007/BF02384506}{$L^p$-norms of Hermite polynomials
+and an extremal problem on Wiener chaos},
+\emph{Ark. Mat.} \textbf{40} (2002), 133--144.
+
+\bibitem{NP}
+D.~Nualart and G.~Peccati,
+\href{https://doi.org/10.1214/009117904000000621}{Central limit theorems for sequences
+of multiple stochastic integrals},
+\emph{Ann. Probab.} \textbf{33} (2005), 177--193.
+\end{thebibliography}
+\end{document}

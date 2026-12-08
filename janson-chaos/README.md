@@ -1,5 +1,12 @@
 # Janson's moment comparison for Gaussian chaos
 
+[Read the paper (PDF)](main.pdf) · [LaTeX source](main.tex)
+
+The paper gives a standalone proof. It also proves sharpness at each fixed
+order as the dimension grows, strictness for countably many inputs, and
+quantitative bounds in terms of the fourth cumulant. Appendix B spells out
+which results are formalized in Lean.
+
 A Lean 4 proof of the sharp comparison between the $`L^p`$ and $`L^2`$ norms on a
 homogeneous Wiener chaos, for every order and every exponent $`p\ge 1`$. For
 $`1\le p<2`$ it answers a question that Svante Janson left open in *Gaussian Hilbert
@@ -116,7 +123,9 @@ hold against a standard complex Gaussian with the same second moment.
 
 **Vectors.** For a finite vector of chaoses of the same order, the Euclidean norm
 satisfies the same two directions against a centered Gaussian vector with the same
-covariance (which may be singular).
+covariance (which may be singular). For vectors and complex outputs the
+comparisons are strict when $`d\ge 2`$, $`p\ne 2`$ and the output is nonzero.
+The [paper](main.pdf) gives the full equality criteria.
 
 **Explicit presentations.** Everything above holds for the Wick polynomial of an
 arbitrary real tensor of order $`d`$ (no symmetry assumed) and for the complex Wick
@@ -193,6 +202,16 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
    [dimension-free bound on even moments](Chaos/Core/MomentEven.lean) gives the
    integrability of every power.
 
+## Building the paper
+
+Run `latexmk -pdf main.tex` here. The bibliography is in the source.
+Run `python3 make_arxiv.py` from a checkout with the cited Git history to
+create `arxiv.zip`. It includes `main.tex` and the Lean package from
+[the verified revision](https://github.com/agalatan/grothendieck-lean/tree/a28cfe25dcec1c3691c9a8b66160f7c0877a9d6e/janson-chaos)
+under `anc/`. Run the verification commands below inside the extracted
+`anc/` directory, omitting `cd janson-chaos`. Building the archived package fetches
+Mathlib, `gaussian-field` and `gaussian-hilbert` at the pinned revisions.
+
 ## Verification
 
 This Lake package is independent of the root `Grothe` build.
@@ -225,7 +244,7 @@ Mathematics 129, Cambridge University Press, 1997, p. 104, quoted above. L. Lars
 order; see also the synopsis of his thesis *Gaussian structures and orthogonal
 polynomials* (Uppsala, 2002), §3, p. 12.
 
-The [paper proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md)
+The [earlier paper proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md)
 and the [Lean formalization](https://github.com/agalatan/grothendieck-lean/issues/1203)
 are by codex-4db8, with the Lean analytic kernel and fresh coordinate by codex-a6e3
 and the phase boundary and box estimate by codex-8b2f. The paper proof also treats
