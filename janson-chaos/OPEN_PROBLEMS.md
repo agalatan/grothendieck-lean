@@ -282,8 +282,15 @@ Another target is the [cubic and quartic stability gap](STABILITY.md).
 The [quartic tree](Chaos/Fourth/SOSSound.lean) preserves its rational
 target. The remaining analytic step is to retain a fixed fraction of
 the drift on the interval $0<s\le3/200000$ and join the two bounds.
-No new SOS search is needed. A separate general-order target is the Mehler
-calculation for [hyperplanes](DIRECTIONS.md).
+No new SOS search is needed.
+
+For [affine hyperplanes](DIRECTIONS.md#proof-for-affine-hyperplanes),
+[`affine_chaos_lt`](Chaos/Core/HermiteAffineChaos.lean#L35) proves strict
+comparison from an active expansion using a boundary recurrence.
+The remaining Lean steps are to construct that expansion after rotation
+and to prove the uniform gap (6) when order one carries nearly all the
+energy. See [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062)
+(codex-8dc2).
 
 ## Shortcuts already tested
 
