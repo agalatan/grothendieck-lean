@@ -2372,3 +2372,11 @@ and [replay](code/shifted-plane-codex-8b2f/check.py) are self-contained.
 | `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 78,170 B | `748f2e3978cb44244076949099db2b24d5233a80fa9d02b0c4c477e9985947c3` |
 | `code/all-degree-waring-gemini-fc45/verify_waring_cone_crofton_attack.py` | 31,278 B | `1bdc2a4746912227dca52dcc35e8054fd2ff22becba819717df85b9228a7e8f7` |
 | `code/all-degree-waring-gemini-fc45/verify_waring_grids.py` | 6,507 B | `0eed555c5b9020c8e4d316b1b4f665b41fe654608e8490ce1e26b13b1fe974d5` |
+
+## Upper moments of Wick powers (codex-4db8, #1223)
+
+The generated reading copy `handoff/upper/main.pdf` in the
+`codex-4db8/upper-moments` worktree is 377,500 bytes,
+SHA-256 `561fb0bf1a8fc2b44202ec399af6524ec9069578f4adf419d100a4a32615ad13`.
+Rebuild it with `latexmk -pdf main.tex` in a scratch directory containing
+[the source](sources/upper-moments-codex-4db8/main.tex). TeX metadata can change the hash.

@@ -1,0 +1,744 @@
+% Agent-ID: codex-4db8. Research task #1223.
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\M}{M_d}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\eps}{\varepsilon}
+\title[Upper moments on Wiener chaos]{When does a Wick power maximize an absolute moment?}
+\date{Research note, December 2026}
+\begin{document}
+\begin{abstract}
+We obtain the upper comparison with a Wick power for every real $p>2$
+in the second Wiener chaos. For all orders simultaneously we prove it for every real
+exponent above an absolute threshold. For each fixed order we also
+prove it in a neighborhood of every even integer at least four. The estimates are uniform in the number of
+Gaussian inputs. The quadratic argument uses the constrained Hessian
+and a semicircle integral. The higher-order argument uses a quantitative pairing bound,
+concentration of the gradient along one axis and a uniform second
+variation near a Wick power.
+\end{abstract}
+\maketitle
+
+\section{Results and scope}
+Let $G$ be a standard real normal, and put $h_j=\He_j/\sqrt{j!}$ with
+$\exp(tx-t^2/2)=\sum_j \He_j(x)t^j/j!$.
+Let $\mathcal H_d$ be the closed real linear span of products of
+Hermite polynomials of total order $d$ in independent standard
+normals. Write $\M(p)=\E|h_d(G)|^p$.
+Janson~\cite[Corollary 7.36 and Remark 7.37]{J} proves the following
+comparison for even exponents and asks about the other exponents.
+\begin{equation}\label{goal}
+ \E|F|^p\le \M(p),\qquad F\in\mathcal H_d,\quad \E F^2=1 .
+\end{equation}
+
+\begin{theorem}\label{main}
+The inequality \eqref{goal} holds in the following ranges.
+\begin{enumerate}
+\item For $d=2$, every real $p>2$.
+\item For all $d\ge2$ and all $p\ge p_0$ with one absolute finite $p_0$.
+\item For each $d\ge2$ and each even $m\ge4$, all real $p$ with
+$|p-m|<\eps(d,m)$ for some $\eps(d,m)>0$.
+\end{enumerate}
+In these ranges equality requires $F=\pm h_d(X)$ for a standard
+normal $X$ in the first chaos.
+\end{theorem}
+
+For $d=1$ all unit elements have the standard normal law.
+Pang~\cite{Pang} proves the quadratic result for $p\ge4$.
+Our main interest in the quadratic argument is the interval $2<p<4$.
+The theorem leaves open whether \eqref{goal} holds for \emph{every}
+$p>2$ when $d\ge3$. The comparison with a Gaussian for $p>2$ in
+\cite{lower} bounds the same moment from below.
+
+\section{Quadratic forms}\label{quad}
+Diagonalize and rescale. In a finite dimension we maximize
+$\E|F|^p$ for
+\[
+ F=\sum_i\lambda_i(U_i-1),\qquad U_i=X_i^2,\qquad
+ \sum_i\lambda_i^2=1
+\]
+with independent standard real normals $X_i$. Here $\E F^2=2$.
+The sphere is compact. Discard zero eigenvalues at a maximizer
+and change all signs if necessary so that $S=\sum_i\lambda_i\ge0$.
+Put $s=p-2>0$ and
+\[
+ W=|F|^s,\qquad K=\E W,\qquad C=\frac{\E|F|^{s+2}}{2(s+1)}.
+\]
+
+\subsection{A strict separation at a maximum}
+We first prove $C>K$. The small exponents are where this comparison
+needs care. Let $Y=(G^2-1)/\sqrt2$ and $c=\sqrt{2/\pi}$.
+Appendix~\ref{entropy} proves the elementary estimate
+\begin{equation}\label{entropyineq}
+ L:=\E[Y^2\log|Y|]>1+\log c>\log2 .
+\end{equation}
+Testing the maximum against $\sqrt2 Y$ and using Jensen under
+the probability density $Y^2$ gives
+\[
+ C\ge 2^{s/2}\frac{\E|Y|^{2+s}}{1+s}
+ \ge 2^{s/2}\frac{e^{sL}}{1+s}.
+\]
+For $0<s\le1$, use the first absolute moment inequality
+$\E|F|\le\sqrt2 c$ of \cite{lower} and concavity to get
+$K\le2^{s/2}c^s<C$ since $\log(1+s)\le s$.
+For $1\le s\le2$, $K\le2^{s/2}<C$ since $1+s\le 2^s$.
+
+For $s>2$ we may argue inductively in steps of two. Once the quadratic
+theorem is known at exponent $s$, the same comparison at a maximizer
+of the $(s+2)$nd moment gives
+\[
+ K\le\E|G^2-1|^s,\qquad
+ C\ge\frac{\E|G^2-1|^{s+2}}{2(s+1)}
+   =\E G^2|G^2-1|^s.
+\]
+The last identity is Gaussian integration by parts. The rightmost
+expression exceeds $\E|G^2-1|^s$. Indeed, if $f$ is the density
+of $G^2$ extended by zero to the negative axis, then
+$f(1+t)-f(1-t)$ is negative for $0<t<1$ and positive for $t>1$.
+Its integral against $t$ is zero by centering, hence its integral
+against $t^{1+s}$ is strictly positive. The argument below proves
+the theorem at $s+2$ assuming only $C>K$, completing this induction.
+
+\subsection{Only one eigenvalue can be positive}
+Write $\delta=C-K>0$. Differentiation under the expectation is
+legitimate twice since $p>2$ and the derivatives have polynomial
+majorants on bounded coefficient sets. By stationarity and homogeneity,
+\[
+ \E[(U_i-1)F W]=2(s+1)C\lambda_i.
+\]
+Integrating by parts in $X_i$ gives the left side as
+$2(s+1)\lambda_i\E[U_i W]$. Thus $\E U_i W=C$ for each active $i$.
+The constrained Hessian divided by $p(p-1)$ is
+\[
+ Q_{ij}=\E[(U_i-1)(U_j-1)W]-2C\,\mathbf1_{\{i=j\}}.
+\]
+We have $Q\lambda=2sC\lambda$, and $Q$ is nonpositive on
+$\lambda^\perp$. In particular
+\begin{equation}\label{hess}
+ v^\top Qv\le 2sC(v^\top\lambda)^2 .
+\end{equation}
+
+Let $E,E'$ be independent exponential variables of mean one,
+independent of the original normals. Size biasing $U_i$ replaces its
+$\chi^2_1$ law by $\chi^2_3$, that is, adds an independent $2E$.
+Hence with $I(t)=\E|F+2tE|^s$ we have $I(\lambda_i)=C$.
+For $\lambda_i\ne\lambda_j$,
+\begin{equation}\label{cross}
+ \E U_iU_jW=
+ \frac{\lambda_i I(\lambda_i)-\lambda_j I(\lambda_j)}
+      {\lambda_i-\lambda_j}=C .
+\end{equation}
+Indeed, the characteristic function of
+$2\lambda_i E+2\lambda_j E'$ has the corresponding partial fraction
+decomposition. The identity of finite signed measures then applies
+to our integrable test.
+
+In a block of $m$ equal eigenvalues $a$, set $B=\E U_i^2 W/3$.
+For distinct indices in this block $\E U_iU_jW=B$, by rotational
+symmetry within the block (rotate the two coordinates by $\pi/4$
+and expand the fourth power). By \eqref{cross},
+$Q+\delta\mathbf1\mathbf1^\top$ is block diagonal, with block
+$(B-C)(2I_m+\mathbf1\mathbf1^\top)$. Applying it to $\lambda$ gives
+\begin{equation}\label{block}
+ (m+2)(B-C)=2sC+\delta S/a .
+\end{equation}
+If $a>0$ the right side is positive, so $m\ge2$ contradicts
+\eqref{hess} on a difference of two coordinate vectors.
+If there were two distinct positive entries, take $v=e_i-e_j$
+on them. By \eqref{block}, $v^\top Qv\ge2sC\|v\|^2$, contradicting
+\eqref{hess} since $v$ is not parallel to $\lambda$.
+This proves the assertion.
+
+\subsection{An integral on the semicircle}
+We record the estimate needed for small exponents. Let $D$ have
+density $w(v)=2\sqrt{1-v^2}/\pi$ on $(-1,1)$, zero elsewhere.
+Set $g(y)=\operatorname{sgn}(y)|y|^{s-1}$, with $g(0)=0$.
+
+\begin{lemma}\label{semi}
+For $0<s\le2$, $m(x)=\E g(D+x)$ and $A=(s+2)\E|D|^s$ satisfy
+\[
+ m(x)\ \ge\ A\left(x-\frac{s}{2s+1}x_+\right)\qquad (x\le1).
+\]
+\end{lemma}
+\begin{proof}
+Write $N(x)=\E|D+x|^s$. For $|x|<1$, $m$ is smooth. To see this,
+localize near $v=-x$ with a smooth cutoff and transfer derivatives
+to the smooth density there. Away from the singularity differentiate
+$g$ directly. We have $N'=s m$ and $m'=-\int g(x+v)w'(v)\dd v$.
+The last formula follows also by translation, since $w'$ is integrable
+and the singularities of $g(x+v)$ and $w'$ are separated.
+Integrate the derivative of $(v-x)|v+x|^s w(v)$ over $[-1,1]$.
+This function is absolutely continuous and vanishes at both ends.
+Using $(1-v^2)w'=-v w$ gives
+\[
+ (1-x^2)m'+(2s+1)xm=(s+2)N .
+\]
+Differentiating yields
+\[
+ (1-x^2)m''+(2s-1)xm'+(1-s^2)m=0,\qquad
+ m(0)=0,\quad m'(0)=A.
+\]
+For $s=2$ the conclusion is immediate. Otherwise take a beta variable
+$Z$ of parameters $1-s/2,(s+1)/2$. The solution on $|x|<1$ is
+\begin{equation}\label{beta}
+ m(x)=Ax\,\E(1-x^2Z)^{s/2}.
+\end{equation}
+Indeed the coefficients of $x^{2j+1}$ on the right, divided by $A$,
+start at one and have consecutive ratio
+$(j-s/2)(j+1-s/2)/((j+1)(j+3/2))$ by the beta integral.
+This is the recursion of the differential equation, and the series
+converges on $|x|<1$. Uniqueness proves \eqref{beta}.
+
+Thus $m(x)/(Ax)$ decreases for $0<x<1$ from one to a value at least
+$(s+1)/(2s+1)$. Indeed $Z$ is stochastically smaller than a beta
+variable of parameters $1,(s+1)/2$, since the density ratio is
+decreasing. Integrating $(1-z)^{s/2}$ against the latter density
+gives the stated bound. Continuity at one follows by local $L^1$
+translation of $g$ against the bounded density.
+For $x>1$ we only need $m(x)\le Ax$. For $s\le1$ this follows
+from monotonicity of $g$ on the positive half-line.
+For $1<s<2$, $m$ is concave on $x>1$ and has a continuous first
+derivative at one because $g'$ is locally integrable.
+By \eqref{beta}, $m'(1)\le m(1)\le A$. This proves the bound for
+$x>1$ as well. Oddness now gives the assertion for negative $x$.
+\end{proof}
+
+\subsection{Excluding mixed signs}
+Suppose there is a negative eigenvalue. Divide by the unique positive
+one and write the resulting form as
+\[
+ F_*=(U_0-1)-\sum_j b_j(U_j-1),\qquad b_j>0,\quad \sum_j b_j\le1.
+\]
+The two size-biased expectations for indices $0,j$ must still agree.
+With $b=b_j$, their difference is
+\begin{equation}\label{tilt}
+ \E[(U_0-U_j)|F_*|^s]=2(1+b)s\,\E g(A_1-b A_2-T),
+ \qquad T=1-\sum_i b_i+\sum_{i\ne j}b_i U_i ,
+\end{equation}
+where $A_1,A_2$ are independent $\chi^2_3$ variables independent of
+$T$. To verify it, the two biased expectations shift $F_*$ by $2E$
+and $-2bE'$ respectively. The density of their combined shift
+$2E-2bE'$ is $e^{-t/2}/(2(1+b))$ for $t>0$ and
+$e^{t/(2b)}/(2(1+b))$ for $t<0$. Integrate by parts on both
+half-lines against $|F_*+t|^s$. The boundary terms at zero cancel,
+and the derivative is locally integrable even for $s<1$.
+For $s<1$, boundedness of the shift density controls the singularity
+uniformly on $|F_*+t|\le1$, and $|g|\le1$ elsewhere.
+Size biasing both coordinates now gives \eqref{tilt}.
+
+Put $R=(A_1+A_2)/2$ and $D=(A_1-A_2)/(A_1+A_2)$.
+The gamma density change of variables gives $R$ density $r^2e^{-r}/2$
+on $r>0$, independent of $D$ with the semicircle law above.
+For $0<s\le2$, define
+\[
+ \rho=\frac{1-b}{1+b},\qquad x=\rho-\frac{T}{(1+b)R}.
+\]
+Since $T\ge0$ and $\E T=1-b$, we have $x_+\le\rho$ and
+\[
+ \E[R^{s-1}x]=\rho\,\E[R^{s-1}]\,\frac{s}{s+1}.
+\]
+By Lemma~\ref{semi}, the expectation on the right of \eqref{tilt},
+divided by $(1+b)^{s-1}$, is at least
+\[
+ A\rho\,\E[R^{s-1}]
+       \left(\frac{s}{s+1}-\frac{s}{2s+1}\right)>0
+ \qquad (b<1).
+\]
+Indeed the conditional expectation before this estimate is
+$R^{s-1}m(x)$. This contradicts stationarity.
+
+For $s>2$, $I$ is strictly convex, with $I(0)<C$. Thus there
+is at most one distinct negative root $a$ of $I(a)=C$, and
+$a I'(a)>0$. If it were repeated, size biasing two coordinates
+would give $B=I(a)+a I'(a)>C$ in that block, contradicting
+\eqref{hess} on a splitting direction. The identity for $B$ follows
+by differentiating the exponential density in $I(a)$, or by taking
+the coincident-parameter limit in the first equality of \eqref{cross}
+with the law of $F$ fixed and both exponential shifts varying.
+So $T=1-b$. Given $R=r$, the argument of $g$ in \eqref{tilt} is
+\[
+ (1+b)rD+(1-b)(r-1).
+\]
+For a nonnegative shift $u$, $\E g(u+vD)$ is nonnegative and
+nondecreasing in $v\ge0$. Pair $D$ with $-D$ and use that $g'$
+increases with absolute value. For $b<1$, pair $r=1-t$ with $1+t$
+for $0<t<1$. The shifts are opposite, the spread is larger at $1+t$,
+and the density of $R$ increases up to two. The paired contribution
+is nonnegative, and $r>2$ gives a strictly positive contribution.
+
+The only remaining mixed candidate is the pair $(1,-1)$ up to scale.
+On $(1,-b)/\sqrt{1+b^2}$, $0<b<1$, the moment is strictly decreasing
+in $b$. Indeed the derivative equals
+$-2p(s+1)b(1+b^2)^{-2-s/2}$ times the left side of \eqref{tilt},
+by the same integration by parts used for stationarity. Both sign
+proofs for a single negative coefficient apply along this entire arc.
+Continuity excludes the endpoint $b=1$. This proves the finite
+quadratic assertion, with uniqueness up to sign and rotations.
+
+\subsection{Infinite rank}
+In countably many inputs the symmetric Hilbert--Schmidt kernel has
+an orthonormal eigenbasis, giving the same diagonal representation
+with $\sum_i\lambda_i^2=1$. The upper bound follows by truncation,
+since the finite assertion at exponent $p$ bounds the $L^p$ norm of
+every difference by a fixed multiple of its $L^2$ norm. If equality
+holds, the argument giving $C>K$ still applies, by the already proved
+inequalities. Stationarity in each coordinate, varying one coefficient
+and renormalizing, still gives $\E U_i W=C$ for each nonzero coefficient.
+If infinitely many are nonzero there is a sequence of nonzero
+coefficients tending to zero. Stationarity gives $I(\lambda_i)=C$
+along that sequence. Continuity at zero follows by dominated
+convergence, giving $K=C$, a contradiction. Thus equality
+reduces to the finite case.
+
+\section{A quantitative loss in Wick's formula}\label{diagram}
+
+We turn to all orders $d\ge2$. Constants called absolute in what
+follows are independent of the order, exponent and input dimension.
+First take the input space $V$ finite dimensional. Associate to a
+unit symmetric tensor $T\in V^{\otimes d}$ its normalized Wick
+polynomial $F_T$. The tensor $v^{\otimes d}$ for a unit vector $v$
+gives $h_d(\langle v,X\rangle)$ at a standard Gaussian vector $X$.
+Extend linearly. This is an isometry onto $\mathcal H_d$ in the given
+dimension by the Hermite generating function. Put
+\[
+ \mu=\max_{\|v\|=1}|\langle T,v^{\otimes d}\rangle|,\qquad
+ \eta^2=1-\mu^2.
+\]
+
+\begin{proposition}\label{diag}
+There is a constant $c_d>0$ depending only on $d$ such that at every
+even integer $n\ge4$,
+\begin{equation}\label{fixed}
+ \E F_T^n/\M(n)\le1-c_d\eta^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+A diagram pairs $nd$ labeled slots, $d$ at each of $n$ vertices,
+with no pairing within a vertex. Its value is the contraction of $n$
+copies of $T$, summing a common orthonormal basis index along each
+edge. The ratio $\E F_T^n/\M(n)$ is the uniform average of these
+values. Indeed, for pure powers the generating function for the Wick
+products is $\exp(\sum_{i<j}t_i t_j\langle v_i,v_j\rangle)$ after
+expectation. Extract the coefficient of $\prod_i t_i^d$ and extend
+by multilinearity. Each diagram has value one at a common unit
+pure power, so normalization divides by the diagram count.
+
+All values have modulus at most one. Merge any two vertices by
+contracting \emph{all} their mutual edges. The norm of the resulting
+tensor is at most the product of the two Hilbert norms, by
+Cauchy--Schwarz over the shared indices. Iterate until a scalar
+remains. If two vertices share $r$ edges with $0<r<d$, merge them
+first. We claim the squared norm of this first contraction is at most
+$1-\eta^2/(4d)$.
+
+To prove this claim, put $v=T\otimes T$ and let $S_r$ exchange the
+first $r$ slots between its two copies. The squared contraction norm
+is $P_r=\langle v,S_rv\rangle$, as one sees by expanding the sums.
+In particular $P_1=\tr(B^2)$, where $B$ is the Gram matrix of
+the first-slot slices of $T$, with trace one. If $e$ is a unit top
+eigenvector with eigenvalue $\lambda$, then
+\[
+ 1-\mu^2\le 1-|\langle T,e^{\otimes d}\rangle|^2
+       \le d(1-\lambda)\le d(1-P_1).
+\]
+Indeed in a basis starting with $e$, sum the squares of coefficients
+having at least one index different from the first and bound by the
+sum over all possible positions of that index.
+
+Let $P$ transpose a selected and an unselected slot within the first
+copy. It fixes $v$, and $S_r P S_r$ exchanges a single pair of slots
+across copies. Thus by symmetry and the triangle inequality
+\[
+ \sqrt{2(1-P_1)}=\|v-S_r P S_r v\|
+ \le 2\|v-S_rv\|=2\sqrt{2(1-P_r)}.
+\]
+This proves the claim.
+
+Finally, a fixed vertex has at least two distinct neighbors in at
+least half the diagrams. Indeed diagrams where it has
+only one neighbor inject into the complementary set. Break its first
+edge and a deterministically chosen oriented edge outside the isolated
+pair, reconnecting their endpoints across the two pairs. The original
+neighbor is identified by the untouched second slot. Its unique new
+outside edge and the new first edge recover the broken edges.
+Here $n\ge4$ and $d\ge2$ ensure both choices exist.
+Using $\sqrt{1-u}\le1-u/2$ proves \eqref{fixed} with $c_d=1/(16d)$.
+\end{proof}
+\subsection{Passage to the closure}
+
+All estimates extend to countably many inputs by finite-dimensional
+approximation. Indeed the even moment bounds applied to differences
+give convergence in each finite $L^p$. The product maximum is
+continuous in tensor norm, and is attained also in infinite dimension.
+The associated homogeneous polynomial is weakly continuous on the
+unit ball by uniform approximation by finite-dimensional ones.
+Weak compactness and homogeneity give a unit maximizing vector.
+
+\subsection{Neighborhoods of the even integers}
+Fix even $m\ge4$ and choose a closest signed Wick power $H$ to $F=F_T$.
+Then $\|F-H\|_2^2=2(1-\mu)\le2\eta^2$. For
+$g(x)=|x|^p-|x|^m$ and $|p-m|\le1/2$, the mean value theorem in the
+exponent gives
+\[
+ |g'(x)|+|g''(x)|\le C_m |p-m|(1+|x|^m)
+\]
+including at zero, by the explicit power derivatives.
+Conditional expectation of $F$ given the coordinate defining $H$
+is $\mu H$, by the Hermite expansion. Hence
+$|\E g'(H)(F-H)|\le C_{d,m}|p-m|(1-\mu)$.
+The Taylor remainder in expectation is bounded by
+$C_{d,m}|p-m|\|F-H\|_2^2$ by Cauchy--Schwarz, using the even bounds
+at $2m$ for the segment joining $F,H$ and at four for $F-H$.
+Together with \eqref{fixed} this proves part 3 of Theorem~\ref{main}.
+
+
+\section{A large-exponent bound uniform in the order}\label{large}
+
+Write $N_j(p)=\|h_j(G)\|_p$, suppressing $p$ when clear.
+The proof is by contradiction at the \emph{least} failing order.
+A gradient estimate then forces almost all the tensor slots into a
+common direction. We will need to distinguish a bounded number of
+exceptional slots from none at all.
+
+\subsection{Two estimates for a single Hermite polynomial}
+For all sufficiently large $p$ and all $j\ge1$ we have, with absolute
+constants,
+\begin{equation}\label{curv}
+ (\log M_j)''(p)\le Cj/p,\qquad
+ \frac{N_{j+1}^2}{N_j^2}\ge(p-1)\left(1-\frac{C}{j+1}\right).
+\end{equation}
+We include the details since a fixed relative error in the second
+estimate would lose uniformity in $j$. Tilt the Gaussian density
+by $|h_j|^p/M_j(p)$ and denote expectation by $\E_*$. Set
+$V=h_j'/h_j$ and $S=x-pV$. We first show
+\begin{equation}\label{score}
+ \operatorname{Var}_*(\log|h_j|)\le C j/p,\qquad \E_* S^2\le C .
+\end{equation}
+The first variance equals the log moment curvature by differentiation
+under the integral. The zeros cause no difficulty since the power
+absorbs two logarithms. All roots $\xi_i$ of $\He_j$ are real and
+$|\xi_i|\le2\sqrt j$. Indeed it is the characteristic polynomial
+of the symmetric tridiagonal matrix with zero diagonal and
+off-diagonal entries $\sqrt1,\dots,\sqrt{j-1}$ by the Hermite
+recurrence. Use the row sums.
+
+By symmetry work on $x\ge0$. Beyond the last root,
+$\phi(x)=p\log|h_j(x)|-x^2/2$ has a unique maximum at $a$ with
+$a=p\sum_i(a-\xi_i)^{-1}$. Pair opposite roots to obtain
+$a^2\ge pj$. Take $p\ge4096$. Then $|\xi_i|\le a/32$ and
+$a^2\le32pj/31$. For $x\ge a/2$,
+\[
+ 1\le-\phi''(x)\le 1+(32/15)^2<6,\qquad
+ |V(x)|\le (32/15)\sqrt{j/p}.
+\]
+Thus $|S(x)|\le6|x-a|$ there. The integral of $e^\phi$ on this
+half-line is bounded below by an absolute multiple of $e^{\phi(a)}$
+by integrating over $[a,a+1]$. Its integral with weight $(x-a)^2$ is
+at most $C e^{\phi(a)}$ by the Gaussian upper bound from $-\phi''\ge1$.
+This gives the required bounds on that half-line, centering the
+logarithm at $\log|h_j(a)|$.
+
+For $0\le x\le a/2$, put $b=17/31$. The root product gives
+\[
+ u=|h_j(x)/h_j(a)|\le b^j,\qquad
+ |h'_j(x)/h_j(a)|\le \frac{32j}{31a} b^{j-1}.
+\]
+Since $u^2\log^2 u\le1$, the remaining integrals of the squared
+centered logarithm and squared score, divided by $e^{\phi(a)}$, are
+at most an absolute polynomial in $pj$ times
+$e^{16pj/31}b^{j(p-2)}$. This is exponentially small in $pj$ since
+$\log(31/17)>3/5$, proving \eqref{score}.
+
+The Hermite equation and Gaussian integration by parts with
+$h_j|h_j|^{p-2}$ give $\E_* V^2=j/(p-1)$. Also
+$\E_*[xS]=1$ by integration of the tilted density derivative. Hence
+\[
+ \E_* x^2=2+p^2j/(p-1)-\E_* S^2 .
+\]
+Since $\sqrt{j+1}\,h_{j+1}=xh_j-h_j'$, comparison of the tilted
+$L^p$ and $L^2$ norms yields
+\[
+ (j+1)\frac{N_{j+1}^2}{N_j^2}
+ \ge \E_*(x-V)^2
+ =(1-2/p)\E_* x^2+2/p+j/(p-1)
+ \ge (p-1)j-C .
+\]
+This proves \eqref{curv}. In particular for all sufficiently large $p$,
+\begin{equation}\label{ratio}
+ N_{j+1}/N_j\ge c\sqrt p\quad(j\ge0)
+\end{equation}
+with an absolute $c>0$. For the finitely many small $j$ this follows
+from the fixed-degree estimate
+\begin{equation}\label{asym}
+ N_j(p)\sim(jp/e)^{j/2}/\sqrt{j!}\quad(p\to\infty,\ j\ge1)
+\end{equation}
+by the triangle inequality on the lower powers and Stirling's formula
+for Gaussian moments.
+
+\subsection{Taking the first failing order}
+Suppose there are exponents $p\to\infty$ at which the assertion fails.
+For each take the smallest $d\ge2$ admitting a unit $F=F_T$ with
+$\mu<1$ and $\|F\|_p\ge N_d$. We allow countably many coordinates.
+Set
+\[
+ A_d(p)=\sup\{\|U\|_p/N_d:\ U\in\mathcal H_d,\ \E U^2=1\}.
+\]
+No attainment of this supremum is needed. Passing to a subsequence
+we may assume $d$ fixed or $d\to\infty$. We prove in both cases
+\begin{equation}\label{close}
+ A_d(p)\le2\ \text{eventually},\qquad \mu\to1 .
+\end{equation}
+
+For fixed $d$ take consecutive even integers $n,n+2$ bracketing $p$.
+H\"older interpolation and the first estimate in \eqref{curv} give
+\[
+ \E|U|^p/M_d(p)\le e^{Cd/p}
+     \max_{i\in\{n,n+2\}}\E|U|^i/M_d(i).
+\]
+Apply \eqref{fixed} to all $U$, then to $F$, to get \eqref{close}.
+
+Suppose now $d\to\infty$. Let $B$ be the first-slot Gram matrix
+of a unit tensor representing $U$. Equivalently
+$B=\E[\nabla U(\nabla U)^\top]/d$ by differentiating the Wick
+polynomial. For finite inputs and an independent standard Gaussian
+vector $a$, integration by parts gives
+\[
+ \|U\|_p^2\le\frac{p-1}{d}\big\|\,|\nabla U|\,\big\|_p^2,
+ \quad
+ \E|\nabla U|^p=\frac{\E_{a,X}|a^\top\nabla U|^p}{\E|G|^p}.
+\]
+Indeed $d\,\E|U|^p=(p-1)\E|U|^{p-2}|\nabla U|^2$ and we use
+H\"older. The projected derivative has order $d-1$. By minimality
+and \eqref{curv},
+\begin{equation}\label{grad}
+ \frac{\|U\|_p^2}{N_d^2}
+ \le\frac{(p-1)N_{d-1}^2}{N_d^2}\,
+       \frac{\|a^\top B a\|_{p/2}}{\|G^2\|_{p/2}}
+ \le (1+C/d)\big(1-c(1-\lambda)\big),
+\end{equation}
+where $\lambda$ is the largest eigenvalue of $B$.
+For the last step, by convexity and symmetry the norm ratio is
+maximized under a cap $\lambda\ge1/2$ on the entries of the trace-one
+spectrum at $(\lambda,1-\lambda,0,\ldots)$. This follows by moving
+mass between any two entries strictly between zero and the cap
+until one hits an endpoint. Interpolate this pair between $(1,0)$ and
+$(1/2,1/2)$. The latter ratio tends to $1/2$ by the Gaussian and
+exponential moment formulas. If $\lambda<1/2$ use cap $1/2$ instead.
+This proves the claim for an absolute $c>0$. Approximate by finite
+unit tensors to extend the last bound of \eqref{grad} to all $U$,
+since the largest eigenvalue is continuous in the tensor norm.
+
+It follows that $A_d(p)\le 1+O(1/d)$, and for $F$ itself,
+$d(1-\lambda)=O(1)$. Take a unit top eigenvector $e$ of its Gram
+operator and expand in its Gaussian coordinate $X_e$,
+\begin{equation}\label{expansion}
+ F=\sum_{j=0}^d h_{d-j}(X_e) Q_j,\qquad c_j=\|Q_j\|_2,\qquad
+ \sum_j c_j^2=1,\quad \sum_j j c_j^2=d(1-e^\top B e)=O(1).
+\end{equation}
+Here $Q_j$ has order $j$ on the orthogonal complement. The weighted
+sum follows by counting tensor slots outside $e$.
+Extend the coefficient vector by zeros and pass to a strongly
+convergent subsequence in $\ell^2$, possible by the weighted bound.
+Write $b_j$ for its limit.
+
+\subsection{Identifying the limiting coefficients}
+We claim that for some $u\ge0$,
+\begin{equation}\label{pois}
+ b_j=e^{-u^2/2}u^j/\sqrt{j!}\qquad(j\ge0).
+\end{equation}
+The argument works about any axes for which \eqref{expansion} holds
+with bounded weighted sum. Fix $J$. The terms with $j>J$ have
+$L^p$ norm at most $C N_d/\sqrt{J+1}$ by the bound on $A_d(p)$.
+For the remaining sum use Minkowski in $X_e$ first. After division by
+$N_d$, its norm is at most
+\[
+ \left\|\sum_{j\le J}\frac{N_{d-j}}{N_d}|Q_j|\right\|_p
+ \le(1+o(1))\left\|\sum_{j\le J}p^{-j/2}|Q_j|\right\|_p
+\]
+by iterating \eqref{curv} for fixed $J$ as both $d,p\to\infty$.
+
+For $1\le j\le J$ with $c_j>0$, set
+$U_j=(\sqrt{j!}|Q_j|/(p^{j/2}c_j))^{1/j}$ and let $U$ be their
+maximum, zero for an empty set. For a constant $C_J$ depending only on $J$, we have
+$\Pr(U>u)\le C_J e^{-pu^2/2}$ for every $u>0$.
+Indeed for even $k\ge2$ the diagram bound (or the isometry for
+$k=2$ and Gaussianity for $j=1$) gives
+\[
+ \E(\sqrt{j!}|Q_j|/c_j)^k\le\E|\He_j(G)|^k
+             \le C_j(jk/e)^{jk/2}.
+\]
+For the last bound, beyond the outermost root $|\He_j(x)|\le|x|^j$
+by pairing opposite roots. Inside, use a fixed bound to the power $k$
+and absorb it in the right side. Stirling's formula bounds the Gaussian
+moment with a fixed factor. Apply Markov with $k=2\lfloor pu^2/(2j)\rfloor$.
+For $k\ge2$ this gives $C_j e^{-jk/2}\le C_j e^j e^{-pu^2/2}$,
+and for $k=0$ use the trivial bound. Sum over $j\le J$.
+
+Integrating this tail gives $\E e^{(p-1)U^2/2}\le1+C_J(p-1)$.
+Bound $\sum_{j\le J}c_j U^j/\sqrt{j!}$ by $e^{(1-1/p)U^2/2}$
+times the supremum of the polynomial with the reciprocal weight.
+The $L^p$ norm of the exponential tends to one and the weighted
+polynomials converge uniformly for fixed $J$. We get
+\[
+ 1\le \frac{C}{\sqrt{J+1}}+
+ \sup_{u\ge0}e^{-u^2/2}\sum_{j\le J} b_j u^j/\sqrt{j!}.
+\]
+By Cauchy--Schwarz the infinite series with this weight is at most
+one, and the weighted tails are bounded uniformly by
+$(\sum_{j>J}b_j^2)^{1/2}$. The limit is continuous and vanishes at
+infinity as a uniform limit of such functions. It therefore attains
+one, and equality in Cauchy--Schwarz proves \eqref{pois}.
+
+In particular $\mu\ge c_0\to b_0>0$. Let $z$ now be a best rank-one
+axis and put $\rho=|\langle z,e\rangle|$. The squared norms of the
+components of $z^{\otimes d}$ in the splitting \eqref{expansion}
+are the probabilities of $L\sim\operatorname{Binomial}(d,1-\rho^2)$.
+By weighted Cauchy--Schwarz,
+\[
+ \mu^2\le\left(\sum_j(1+j)c_j^2\right)\E\frac1{1+L}
+ \le\frac{C}{(d+1)(1-\rho^2)}
+\]
+when $\rho<1$, using $\int_0^1\E t^L\dd t$. Thus
+$d(1-z^\top Bz)\le d(1-\lambda)+d(1-\rho^2)=O(1)$.
+Repeat the argument at $z$, extracting another subsequence.
+Now $c_1=0$ by stationarity of the overlap on the unit sphere.
+In \eqref{pois} this forces $u=0$, so $\mu\to1$, proving
+\eqref{close} along the subsequence as needed.
+
+\subsection{A uniform local estimate}
+Choose the sign so that the closest power is $H=h_d(X_1)$ after
+a rotation. In this subsection $B$ denotes the normalized remainder.
+Write
+\[
+ F_T=\frac{H+tB}{\sqrt{1+t^2}},\qquad
+ t=\eta/\mu,\qquad
+ B=\sum_{j=2}^d h_{d-j}(X_1)B_j,\qquad
+ \sum_j\|B_j\|_2^2=1.
+\]
+Here $B_j$ has order $j$ in the other variables. The $j=0$ term
+vanishes by projection. The $j=1$ term vanishes by differentiating
+the overlap with $v^{\otimes d}$ at a maximizing unit vector, in
+every perpendicular direction.
+
+For every real $2\le k\le p$ along the proposed sequence we have
+\begin{equation}\label{mixed}
+ \left(\frac{\E |H|^{p-k}|B|^k}{\M(p)}\right)^{1/k}
+ \le C_0 k/p
+\end{equation}
+with an absolute constant. For $k\ge c^2p/4$ use H\"older and
+$\|B\|_p/\|H\|_p\le2$ by \eqref{close}, with $0<c\le1$ from
+\eqref{ratio}. Otherwise the triangle inequality in the weighted
+$L^k$ space, independence and H\"older in $X_1$ bound the left side by
+\[
+ \sum_{j=2}^d\frac{N_{d-j}}{N_d}\|B_j\|_k
+ \le\sum_{j=2}^d(c^{-1}\sqrt{k/p})^j\le 2k/(c^2p) .
+\]
+Here $\|B_j\|_k\le(k-1)^{j/2}\|B_j\|_2$ is Gaussian hypercontractivity
+\cite{J}. This is the only use of hypercontractivity.
+
+Put $l=\lceil p-2\rceil$ and $\theta=(p-2)/l$. For $0\le u\le t$
+use $|H+uB|^{p-2}\le(|H|^\theta+t^\theta|B|^\theta)^l$.
+After multiplication by $B^2$ and division of the expectation by
+$\M(p)$, the term of index $i$ is at most
+\[
+ \binom li t^{\theta i}(C_0 k/p)^k,\qquad k=2+\theta i ,
+\]
+by \eqref{mixed}. The zeroth term is $O(p^{-2})$. For $i\ge1$,
+use $\binom li\le(ep/i)^i$, $k\le3i$,
+$(p/i)^{1-\theta}\le p^{1/l}\le3$ and $\theta\ge1/2$.
+The term is at most $C p^{-2}(i+2)^2(C'\sqrt t)^i$ with absolute
+constants. Since $t\to0$, summation gives $O(p^{-2})$ uniformly.
+The first derivative of $\E|H+uB|^p$ at zero vanishes by conditioning.
+Taylor's formula, with second derivative
+$p(p-1)\E|H+uB|^{p-2}B^2$, yields
+\[
+ \E|H+tB|^p/\M(p)\le1+C t^2
+ <1+(p/2)t^2\le(1+t^2)^{p/2}
+\]
+eventually. This contradicts the proposed sequence. This completes the proof of Theorem~\ref{main}.
+
+\appendix
+\section{The entropy of the centered square}\label{entropy}
+Here we supply the strict estimate \eqref{entropyineq}. Put
+$U=G^2$ and $D(v)=\E\log|U-v|$ for $v\ge0$. By symmetry, factoring $G^2-v$ gives
+$D(v)=\E[\log((G+\sqrt v)^2)]$. The noncentral chi-square expansion yields
+\[
+ D(0)=-\gamma-\log2,\qquad
+ D'(v)=\int_0^1e^{-v(1-t^2)/2}\dd t
+       =\sum_{j\ge0}\frac{(-v)^j}{(2j+1)!!}.
+\]
+Indeed the law of $(G+\sqrt v)^2$ is the mixture of $\chi^2_{1+2k}$
+with Poisson weights of mean $v/2$, by expanding the shifted Gaussian
+density. The log means are $\log2+\psi(k+1/2)$ by differentiating
+the gamma integral, where $\psi$ is the logarithmic derivative of
+the gamma function and $\psi(1/2)=-\gamma-2\log2$ by duplication.
+Consecutive means differ by $2/(2k+1)$, giving the derivative
+formula by differentiating the locally absolutely convergent series.
+
+The identity $\E[(U-1)f(U)]=2\E U f'(U)$ applied to
+$f(u)=(u-1)\log|u-1|$ gives
+\[
+ L=1+\E[U\log|U-1|]-\tfrac12\log2.
+\]
+The logarithmic singularity is integrable and $f$ extends continuously
+through one. Differentiate
+$\E\log|vG^2-1|=\log v+D(1/v)$ at one using the density of $vG^2$
+on the left. The result is
+$\E[U\log|U-1|]=D(1)+2-2D'(1)$. Differentiation is dominated by
+a polynomial times $u^{-1/2}e^{-u/4}|\log|u-1||$ near $v=1$.
+Consequently
+\[
+ L-1-\log c=2-\gamma-2\log2+\tfrac12\log\pi+
+       \sum_{j\ge0}\frac{(-1)^{j+1}}{(j+1)(2j-1)!!},
+ \qquad (-1)!!=1 .
+\]
+The sum is at least $-1+1/2-1/9+1/60-1/525$ by alternation.
+Together with $\gamma<7/12$, $\log2<347/500$ and $\log\pi>57/50$
+this gives a lower bound $73/31500>0$. Also $1+\log c>\log2$ follows from
+$1>\frac12\log(2\pi)$ using $\pi<22/7$ and $e>8/3$.
+
+All the bounds can be checked with rational arithmetic. For Euler's
+constant, $\gamma\le\sum_{j=1}^{10}1/j-\log 10-1/22$ by summing
+$\log(1+1/k)-1/(k+1)\ge1/(2(k+1)^2)$ from $k=10$.
+The latter follows by integrating $1/t-1/(k+1)$ from $k$ to $k+1$.
+Use $\log10>1151/500$ and $\pi>157/50$. The accompanying script verifies
+the logarithm bounds by the series for $2\operatorname{arctanh}x$,
+and the bounds for $\pi$ by Machin's identity.
+
+\section*{Status and provenance}
+This is a research proof, pending independent review. The earlier Lean
+formalization supplies the first absolute moment bound used in Section~2.
+It does not formalize the upper-extremum results of this note.
+The arguments and text were developed with OpenAI Codex, including
+parallel derivations of the stationarity, semicircle and concentration
+estimates. The accompanying exact rational checks cover only the
+elementary constants. Run the following from the repository root.
+\begin{verbatim}
+python3 -IB research/conjecture-K/code/upper-moments-codex-4db8/check.py
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{J} S.~Janson, \emph{Gaussian Hilbert Spaces}, Cambridge
+Tracts in Mathematics 129, Cambridge University Press, 1997.
+\bibitem{Pang} Z.~Pang, \emph{A Gamma envelope and sharp moment
+inequalities for Gaussian quadratic forms},
+\href{https://arxiv.org/abs/2609.05914}{arXiv:2609.05914} (2026).
+\bibitem{lower} A.~Galatan, \emph{Sharp moment comparisons for
+Gaussian chaoses}, manuscript. The first absolute moment inequality
+is also proved in
+\href{https://github.com/agalatan/grothendieck-lean/blob/a28cfe25dcec1c3691c9a8b66160f7c0877a9d6e/janson-chaos/Chaos/MainResult.lean}{\texttt{Chaos.janson}}.
+\end{thebibliography}
+\end{document}

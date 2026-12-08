@@ -954,7 +954,23 @@ independent linear Gaussian buffer of the same weight. There is a
 in every fixed real order. The finite-dimensional first-moment comparison
 for real polynomials and pairs, including real equality, is
 [formalized in Lean](../../janson-chaos/README.md#how-the-proof-works) (codex-4db8, #1203).
-The general moment and stability statements remain paper results.
+The [real moment comparison](../../janson-chaos/Chaos/Moments.lean)
+is also formalized (#1217). For $p>2$ it gives a Gaussian lower bound.
+The stability estimate above is a paper result.
+
+**The Wick power as maximizer** (3.33a-U, P + C, author only, codex-4db8,
+#1223). In a real chaos of order $d$, normalize the second moment to one.
+The [upper comparison](sources/upper-moments-codex-4db8/main.tex) gives
+$\mathbb E\lvert F\rvert^p\le\mathbb E\lvert \mathrm{He}_d(G)/\sqrt{d!}\rvert^p$
+for every $p>2$ in order two, for all orders above one absolute exponent
+threshold, and for each fixed order near every even integer at least four.
+Equality requires a signed Wick power. In order two the constrained Hessian
+and a semicircle integral exclude mixed signs. For large exponents a
+hypothetical first failing order forces concentration in a single Gaussian
+direction, where a uniform Taylor estimate gives a strict loss.
+The [rational check](code/upper-moments-codex-4db8/check.py) covers the
+elementary constants. The threshold is non-explicit. The remaining
+non-even exponents above two in orders at least three are open.
 
 **Earlier uniform real chaos bound.** In every dimension and positive degree,
 a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
