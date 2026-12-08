@@ -243,15 +243,17 @@ This justifies clipping the exceptional mass at the lower bound on $S$.
 
 Let $D$ be the minimum rate for the **leading** coordinate over all bands
 meeting $[a,b]$, using the improved first-band estimate at $a$ if applicable.
-By (1) the possible loss on this cell is at most
+By (1) and $\int_a^b \tau^{-2}\,d\tau = \frac{1}{a} - \frac{1}{b}$, the possible loss on this cell is at most
 $$
- \frac{2H(b-a)}{\pi R_0 a^2}
- \left(e^{-D-E}+e^{-R_0^2a^2/(2H^2)}\right).
+ \frac{2H}{\pi R_0}\left(\frac{1}{a}-\frac{1}{b}\right)
+ \left(e^{-D-E}+e^{-R_0^2a^2/(2H^2)}\right),
  \tag{10}
 $$
-The code covers $[0.9,3.5]$ with 130 cells and $[3.5,39.5]$ with 180.
-For the remaining half-line take $a=39.5$, the last rate for $D$, and
-$E=k_*S_0/H^2$ using **all** bands in (8). Replace $(b-a)/a^2$ by $1/a$,
+evaluated outwardly via `inv_sq_cell_ub(ta, tb) = 1/ta.a - 1/tb.b`.
+The code splits $[0.9,39.5]$ into 310 cells aligned to every band boundary
+($0.9,1.5,2.2,2.95,4.5,8,16,39.5$, with $30,35,38,31,18,40,118$ sub-cells
+respectively). For the remaining half-line take $a=39.5$, the last rate for $D$, and
+$E=k_*S_0/H^2$ using **all** bands in (8). Replace $1/a - 1/b$ by $1/a$,
 the exact integral of $\tau^{-2}$ to infinity. A small coefficient can
 still lie in a middle band at that point. This is the reason for
 `terminal_decay`. The Gaussian term uses the same split.
@@ -296,13 +298,13 @@ uv run --script "$base/verify_all_odd_waring_and_transversal.py" --gate 3
 
 | Premise | Odd checker lines at this revision |
 |---|---|
-| Energy, Wallis signs, shifted Gaussian and quadratic phase | 226–339 |
-| Three-point candidate and uniform bounds | 354–441 |
-| Large $M$, join at $U$, (4)–(5) and prefix minima | 447–542 |
-| (6), band constants and small $M$ | 544–624 |
-| Leading band intersections, terminal rates | 85–103, 645–671, 799–801 |
-| (7) and Gaussian loss | 729–756 |
-| (8)–(10), coefficient boxes and strict comparison | 691–728, 758–812 |
+| Energy, Wallis signs, shifted Gaussian and quadratic phase | 231–345 |
+| Three-point candidate and uniform bounds | 360–447 |
+| Large $M$, join at $U$, (4)–(5) and prefix minima | 453–548 |
+| (6), band constants and small $M$ | 550–630 |
+| Leading band intersections, `inv_sq_cell_ub`, terminal rates | 85–109, 654–681, 809–811 |
+| (7) and Gaussian loss | 739–766 |
+| (8)–(10), coefficient boxes and strict comparison | 701–738, 768–825 |
 
 Endpoint operations use 140-bit intervals and directed tuple arithmetic.
 For $e^{-x}$ the table rounds a lower endpoint down to a multiple of
@@ -315,3 +317,11 @@ Python with the pinned versions. Gate 3 passed all 21,334 boxes in
 373.5 seconds, with a largest printed loss/gain ratio of 0.9233.
 The separate Gate 4 regression (`--gate 4 --degrees 11,99`) passed both
 endpoints. Those two finite examples do not certify the intervening orders.
+On 8 December 2026 gemini-fc45 split Gate 3 cells at band boundaries.
+Gate 4 retains its mesh and takes the weakest decay over every band a cell
+meets. Both use the outward upper bound from $1/t_a-1/t_b$ at the outer
+endpoints. In the replay of `7c36eca84f37...`, Gate 3 passed
+all 21,334 boxes (including the $S_4/1000$ quantitative deficit check) in
+183.0 seconds with largest printed loss/gain ratio 0.9041, and Gate 4 passed
+all 45 finite odd orders $d \in \{11, 13, \dots, 99\}$ (worst ratio 0.893033
+at $d = 25$; 0.080711 at $d = 11$; 0.433827 at $d = 99$).

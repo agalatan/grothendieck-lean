@@ -131,11 +131,13 @@ limits show that an absolute error tending to zero is too much to ask.
 
 For squarefree supports with no three disjoint edges and pair
 codegree at most two, order six now follows from the [star case](STAR_SIX.md)
-and [disjoint-pair test](MATCHING_SIX.md). At order five, can one
-retain enough petal factors in the star calculation and
-charge the residual dependence in the two-hit tangent? The latter
-uses only the mean of the two-hit products at order six
-[P + C for order six, author only · codex-a6e3 · #1065].
+and [disjoint-pair test](MATCHING_SIX.md). At [order five](MATCHING_FIVE.md)
+the conditional spectral test handles maximum vertex degree at most 20.
+Deleting a vertex of higher degree leaves an intersecting family.
+The remaining case has no common point in this residual family, so
+there are at most 36 residual edges. Can one separate the petals by
+coordinate sign changes and retain more factors in the star estimate?
+[P + C for the stated cases, author only · codex-a6e3 · #1065].
 
 [Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
 and a remainder. A projected product can contain contraction corrections.
@@ -159,9 +161,8 @@ arbitrary coefficient signs. The [mixed quadratic theorem](MIXED_QUADRATIC.md)
 also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
 the [linear case](LINEAR_MATCHING.md) works in every order from two.
-[Pair codegree two](PAIR_MATCHING.md) now works from order seven.
-In orders five and six, can the loss from repeated hits be paid by
-retaining more of the independent products in the star estimate?
+The [pair codegree two proof](PAIR_MATCHING.md) from order seven
+extends to [order six](MATCHING_SIX.md), with the order-five gap above.
 For larger codegrees even the choice of coordinates in
 [star smoothing](STAR_SMOOTHING.md) needs a substitute.
 The [balanced case](BALANCED.md) works without triple codegree
@@ -244,11 +245,13 @@ codimension? Neither test excludes an arbitrary weighted maximizer.
   currently leaves correlations on large groups of indices open.
 - [Independent sums](WARING.md) gives a qualitative dyadic threshold and degree
   cutoff (extending to disjoint Hermite products), while
-  [the all-degree Waring argument](WARING_ALL_DEGREES.md) covers orthogonal sums at every order $d\ge2$ (author only). Uniform arguments cover [odd orders from 101](WARING_ODD.md)
-  and [even orders from 216](WARING_EVEN.md), pending independent review.
-  The [Gram matrix tests](WARING.md#correlated-directions) admit small
-  nonzero correlations in those ranges. Arbitrary correlations and explicit
-  degree cutoffs for disjoint multi-factor Hermite products remain open.
+  [all-degree orthogonal Waring](WARING_ALL_DEGREES.md) pairs 140-bit interval
+  checks across all finite and infinite ranges with uniform-in-$d$ arguments
+  for [odd orders from 101](WARING_ODD.md) and [even orders from 216](WARING_EVEN.md)
+  (currently author-only pending independent review). The
+  [Gram matrix tests](WARING.md#correlated-directions) admit small nonzero
+  correlations in those ranges. Arbitrary correlations and explicit degree
+  cutoffs for disjoint multi-factor Hermite products remain open.
 - [Blocks](BLOCKS.md) proves uniform decay of the dyadic mass for arbitrary
   $n=o(d)$ blocks and for harmonic $n=o(d^2)$ blocks. Does the latter
   range hold for every order-$d$ chaos? Uniform decay of $\mathbb E|F|$

@@ -83,11 +83,17 @@ def prefix_cell(u, origin, step, count):
 
 
 def cell_decay(left, right, edges, rates):
-    """Minimum valid decay over every closed band meeting this cell."""
-    require(len(rates) == len(edges) + 1 and left <= right, "invalid decay table")
+    """Minimum valid decay over every closed band meeting [left.a, right.b]."""
+    require(len(rates) == len(edges) + 1 and left.a <= right.b, "invalid decay table")
     return min(rate.a for i, rate in enumerate(rates)
-               if (i == 0 or edges[i-1].a <= right)
-               and (i == len(edges) or left <= edges[i].b))
+               if (i == 0 or edges[i-1].a <= right.b)
+               and (i == len(edges) or left.a <= edges[i].b))
+
+
+def inv_sq_cell_ub(left, right):
+    """Enclose the integral over [left.a, right.b]. Its upper endpoint bounds every contained cell."""
+    require(mp.iv.mpf(0) < left.a and left.a <= right.b, f"invalid 1/t^2 cell {left}..{right}")
+    return mp.iv.mpf(1) / left.a - mp.iv.mpf(1) / right.b
 
 
 def terminal_decay(t, gamma, r, edges, rates):
@@ -643,32 +649,36 @@ def verify_gate_3_all_odd_above_101() -> None:
         return EXP_TUP_HI[ki]
 
     # Regime III (M in [0.015, 0.72] and ALL continuous S_{4,rem} in [0, S_{4,rem,max}(M)]):
-    dtau_f = mp.iv.mpf(1) / mp.iv.mpf(50)   # 0.02 on [0.90, 3.50] (130 cells)
-    dtau_c = mp.iv.mpf(1) / mp.iv.mpf(5)    # 0.20 on [3.50, 39.50] (180 cells)
-    tau_cells = []
-    for k in range(130):
-        ta_iv = (c_U + mp.iv.mpf(k) * dtau_f).a
-        tb_iv = (c_U + mp.iv.mpf(k + 1) * dtau_f).b
-        tau_cells.append((ta_iv, tb_iv, dtau_f))
-    base_c = mp.iv.mpf(7) / mp.iv.mpf(2)
-    for k in range(180):
-        ta_iv = (base_c + mp.iv.mpf(k) * dtau_c).a
-        tb_iv = (base_c + mp.iv.mpf(k + 1) * dtau_c).b
-        tau_cells.append((ta_iv, tb_iv, dtau_c))
+    # Split explicitly at EVERY band boundary (0.90, 1.50, 2.20, 2.95, 4.50, 8.00, 16.0, 39.5)
+    # so no tau-cell ever straddles a band endpoint (e.g. [2.94, 2.96] across 2.95).
+    sub_bands_g3 = [
+        ("0.90", "1.50", 30, None),   # Band 1a: [0.90, 1.50] at 0.02
+        ("1.50", "2.20", 35, d1m),    # Band 1m: [1.50, 2.20] at 0.02
+        ("2.20", "2.95", 38, d1b),    # Band 1b: [2.20, 2.95] at <= 0.02
+        ("2.95", "4.50", 31, d29),    # 3-pt band [2.95, 4.50] at 0.05
+        ("4.50", "8.00", 18, d45),    # 3-pt band [4.50, 8.00] at <= 0.20
+        ("8.00", "16.0", 40, d80),    # 3-pt band [8.00, 16.0] at 0.20
+        ("16.0", "39.5", 118, d160),  # 3-pt band [16.0, 39.5] at <= 0.20
+    ]
 
     tau_tup_cells = []
     pref_tup = []
     phi1_tup = []
     k0_tup = []
-    for ta_iv, tb_iv, d_t in tau_cells:
-        # The first band's quadratic rate increases with the lower endpoint.
-        first = min(cap_neg_1a.a, (c_quad_1a * ta_iv * ta_iv).a)
-        p1 = mp.iv.exp(-cell_decay(ta_iv, tb_iv, edges, [first, *rates[1:]]))
-        pref = (mp.iv.mpf(2) / (pi_iv * r4_d0)) * d_t / (ta_iv * ta_iv)
-        tau_tup_cells.append((ta_iv._mpi_[0], tb_iv._mpi_[1], (tb_iv * tb_iv)._mpi_[1]))
-        pref_tup.append(pref._mpi_[1])
-        phi1_tup.append((pref * p1)._mpi_[1])
-        k0_tup.append((gam_rtd * ta_iv * ta_iv)._mpi_[0])
+    for vlo_s, vhi_s, n_sub, d_band in sub_bands_g3:
+        vlo_iv, vhi_iv = mp.iv.mpf(vlo_s), mp.iv.mpf(vhi_s)
+        d_sub = (vhi_iv - vlo_iv) / mp.iv.mpf(n_sub)
+        for k in range(n_sub):
+            ta_iv = vlo_iv + mp.iv.mpf(k) * d_sub
+            tb_iv = vhi_iv if k == n_sub - 1 else (vlo_iv + mp.iv.mpf(k + 1) * d_sub)
+            # First band's quadratic rate increases with ta_iv; cell_decay checks every band meeting [ta_iv.a, tb_iv.b].
+            first = min(cap_neg_1a.a, (c_quad_1a * ta_iv * ta_iv).a)
+            p1 = mp.iv.exp(-cell_decay(ta_iv, tb_iv, edges, [first, *rates[1:]]))
+            pref = (mp.iv.mpf(2) / (pi_iv * r4_d0)) * inv_sq_cell_ub(ta_iv, tb_iv)
+            tau_tup_cells.append((ta_iv._mpi_[0], tb_iv._mpi_[1], (tb_iv * tb_iv)._mpi_[1]))
+            pref_tup.append(pref._mpi_[1])
+            phi1_tup.append((pref * p1)._mpi_[1])
+            k0_tup.append((gam_rtd * ta_iv * ta_iv)._mpi_[0])
 
     b1a_t = min(cap_neg_1a.a, (c_quad_1a * c_U * c_U).a)._mpi_[0]
     d1m_t, d1b_t = d1m._mpi_[0], d1b._mpi_[0]
@@ -849,35 +859,6 @@ def certify_crit_roots_iv(poly_t_coeffs, approx_roots):
 # ==============================================================================
 # GATE 4: 140-bit Batch Proof of ALL 45 Remaining Odd Degrees d in {11, 13, ..., 99}
 # ==============================================================================
-def finite_tail_cells(c_U_d, r4_d):
-    """Gate 4 grid and the complete 140-bit prefactor tested by verify_waring_grids."""
-    dt_f = mp.iv.mpf(2) / mp.iv.mpf(25)  # 0.08
-    dt_c = mp.iv.mpf(1) / mp.iv.mpf(2)   # 0.50
-    dt_vl = mp.iv.mpf(2)                 # 2.00
-    nf_t = ceil_hi((mp.iv.mpf("5.5") - c_U_d) / mp.iv.mpf("0.08"))
-    t_split = c_U_d + mp.iv.mpf(nf_t) * dt_f
-    nc_t = 58
-    t_split2 = t_split + mp.iv.mpf(nc_t) * dt_c
-    nvl_t = 80
-    t_end_d = t_split2 + mp.iv.mpf(nvl_t) * dt_vl
-    t_cells_d = []
-    for kt in range(nf_t):
-        ta = (c_U_d + mp.iv.mpf(kt) * dt_f).a
-        tb = (c_U_d + mp.iv.mpf(kt + 1) * dt_f).b
-        t_cells_d.append((ta, tb, (tb * tb).b, dt_f))
-    for kt in range(nc_t):
-        ta = (t_split + mp.iv.mpf(kt) * dt_c).a
-        tb = (t_split + mp.iv.mpf(kt + 1) * dt_c).b
-        t_cells_d.append((ta, tb, (tb * tb).b, dt_c))
-    for kt in range(nvl_t):
-        ta = (t_split2 + mp.iv.mpf(kt) * dt_vl).a
-        tb = (t_split2 + mp.iv.mpf(kt + 1) * dt_vl).b
-        t_cells_d.append((ta, tb, (tb * tb).b, dt_vl))
-
-    return t_end_d, [(a, b, b2, (mp.iv.mpf(2) / (mp.iv.pi * r4_d)) * dt / (a * b))
-                     for a, b, b2, dt in t_cells_d]
-
-
 def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
     degrees = list(range(11, 100, 2)) if only_degrees is None else sorted(set(only_degrees))
     require(degrees and all(d in range(11, 100, 2) for d in degrees), "expected odd degrees in 11..99")
@@ -1219,7 +1200,10 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         # Certify tiny-M regime (0 < M <= 0.01) analytically (at M <= 0.01, 1/M^2 >= 10000):
         M_min = mp.iv.mpf(1) / mp.iv.mpf(100)
         gam_rtd_d = gam_d * sqrt_d
-        kap_u_d = min((gam_rtd_d * c_U_d * c_U_d).a, d_mid.a, d_inf.a)
+        edges_d = [U_sp_d, U_sp2_d]
+        rates_d = [d_mid, d_inf, d_inf2]
+        require(c_U_d.b < U_sp_d.a and U_sp_d.b < U_sp2_d.a, "unordered frequency bands")
+        kap_u_d = min((gam_rtd_d * c_U_d * c_U_d).a, d_mid.a, d_inf.a, d_inf2.a)
         require(mp.iv.mpf(2) * mp.iv.mpf(kap_u_d) / (M_min * M_min) > mp.iv.mpf(3), f"d={d} tiny-M mono")
         gain_c4_d = (mp.iv.mpf(2) / pi_iv) * q_init_d * (mp.iv.exp(mp.iv.mpf("-0.5")) / mp.iv.mpf(3))
         tail_c4_d = (mp.iv.mpf(2) / (pi_iv * r4_d * c_U_d * (M_min ** 3))) * (
@@ -1234,15 +1218,7 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         k0_t_d = []
         t_tup_d = []
         for ta, tb, tb2_hi, pr in t_cells_d:
-            # Take the weakest decay across ALL bands intersecting [ta, tb] (sound even when a cell straddles U_sp_d or U_sp2_d):
-            dec_cands = []
-            if ta <= U_sp_d.b:
-                dec_cands.append(d_mid.a)
-            if tb >= U_sp_d.a and ta <= U_sp2_d.b:
-                dec_cands.append(d_inf.a)
-            if tb >= U_sp2_d.a:
-                dec_cands.append(d_inf2.a)
-            p1 = mp.iv.exp(-mp.iv.mpf(min(dec_cands)))
+            p1 = mp.iv.exp(-cell_decay(ta, tb, edges_d, rates_d))
             t_tup_d.append((ta._mpi_[0], tb._mpi_[1], tb2_hi._mpi_[1]))
             pref_t_d.append(pr._mpi_[1])
             phi1_t_d.append((pr * p1)._mpi_[1])
@@ -1282,7 +1258,7 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
                 ta_g = mp.iv.mpf("0.004") + mp.iv.mpf(jt) * dt
                 tb_g = ta_g + dt
                 require((M_hi * tb_g).b <= U0.a, "Gate 4 query beyond the certified grid")
-                du2_v = diff_u2_d_box((M_lo * ta_g).a, (M_hi * tb_g).b)
+                du2_v = max(mp.iv.mpf(0), diff_u2_d_box((M_lo * ta_g).a, (M_hi * tb_g).b))
                 gain_k1_lo += (
                     (mp.iv.mpf(2) / pi_iv)
                     * dt
@@ -1352,16 +1328,7 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
                     phi_sum_t = mpf_add(phi_sum_t, mpf_mul(phi1_t_d[idx_t], fast_exp_t4(exp_lo_t), PREC, round_up), PREC, round_up)
 
                 phi_tail_t = mpf_mul(M_hi_t, phi_sum_t, PREC, round_up)
-                # Explicit all-band minimum for r_j * tau across ALL bands in (0, inf) when tau >= t_end_d:
-                inv_r2_d = one_iv / (r_safe_iv * r_safe_iv)
-                k_inf_iv = mp.iv.mpf(
-                    min(
-                        (gam_rtd_d * t_end_d * t_end_d).a,
-                        (d_mid * mp.iv.mpf(max(inv_r2_d.a, ((t_end_d / U_sp_d) ** 2).a))).a,
-                        (d_inf * mp.iv.mpf(max(inv_r2_d.a, ((t_end_d / U_sp2_d) ** 2).a))).a,
-                        (d_inf2 * inv_r2_d).a,
-                    )
-                )
+                k_inf_iv = terminal_decay(t_end_d, gam_rtd_d, r_safe_iv, edges_d, rates_d)
                 rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d * t_end_d)) * mp.iv.exp(-d_inf2 - k_inf_iv * om2_lo_iv / M_hi2)
                 tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
                 require(
@@ -1377,6 +1344,23 @@ def verify_gate_4_odd_11_to_99(only_degrees=None) -> None:
         print(f"  [PASS] d={d} max tail/gain={worst_d:.6f}", flush=True)
     print(f"  [PASS] Gate 4 degrees {degrees}, max tail/gain={worst_across_degrees:.6f}, "
           f"{time.time() - t0:.1f}s", flush=True)
+
+
+def finite_tail_cells(c_U_d, r4_d):
+    """Gate 4 grid and outward weights for both loss sums, starting at 1.95 or 1.90."""
+    fine = mp.iv.mpf(2) / mp.iv.mpf(25)
+    # Directed ceiling can put the first join just above 5.5.
+    count = ceil_hi((mp.iv.mpf("5.5") - c_U_d) / mp.iv.mpf("0.08"))
+    scale = mp.iv.mpf(2) / (mp.iv.pi * r4_d)
+    start = c_U_d
+    cells = []
+    for n, step in [(count, fine), (58, mp.iv.mpf(1) / 2), (80, mp.iv.mpf(2))]:
+        for k in range(n):
+            a = (start + mp.iv.mpf(k) * step).a
+            b = (start + mp.iv.mpf(k + 1) * step).b
+            cells.append((a, b, (b * b).b, scale * inv_sq_cell_ub(a, b)))
+        start = start + mp.iv.mpf(n) * step
+    return start, cells
 
 
 if __name__ == "__main__":

@@ -57,6 +57,7 @@ def check_finite_weights(odd):
             require(end.a <= right.a and right.b <= end.b, "odd terminal cutoff")
         finally:
             mp.iv.prec = saved
+    require(count == 8278, "incomplete odd tail grid")
     print(f"PASS: {count} finite odd tail weights against 240-bit integrals")
 
 
@@ -97,8 +98,18 @@ def main():
     decay = odd["cell_decay"]
     for x in (F(2), F(4)):
         require(decay(iv(x-eps), iv(x+eps), edges, rates) == iv(F(1, 8)), "band straddle")
+        wide = mp.iv.mpf([iv(x-eps).a, iv(x+eps).b])
+        require(decay(wide, iv(x + F(1, 2)), edges, rates) == iv(F(1, 8)), "wide endpoint straddle")
     require(decay(iv(F(1)), iv(F(2)-eps), edges, rates) == iv(F(1)), "first band")
     require(decay(iv(F(4)+eps), iv(F(6)), edges, rates) == iv(F(2)), "last band")
+    inv_sq = odd["inv_sq_cell_ub"]
+    for a, b in [(F(9, 10), F(11, 10)), (F(1, 3), F(2, 3)), (F(7, 3), F(19, 7))]:
+        got = inv_sq(iv(a), iv(b))
+        exact = iv(F(1) / a - F(1) / b)
+        require(got.b >= exact.b and got.a <= exact.a, "outward 1/t^2 enclosure")
+    wide_weight = inv_sq(mp.iv.mpf([1, 2]), mp.iv.mpf([3, 4]))
+    require(wide_weight.b == iv(F(3, 4)), "outer endpoints for wide cells")
+    reject(lambda: inv_sq(iv(F(2)), iv(F(1))))
     terminal = odd["terminal_decay"]
     # At tau=8 a residual ratio of 1/2 is still in the middle band.
     require(terminal(iv(F(8)), iv(F(1)), iv(F(1)), edges, rates) == iv(F(1, 2)), "middle tail")

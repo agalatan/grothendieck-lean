@@ -2,8 +2,8 @@
 
 The scripts below check individual steps in three notes.
 
-* [`janson-chaos/WARING_ALL_DEGREES.md`](../../../../janson-chaos/WARING_ALL_DEGREES.md) — complete orthogonal Waring chaos argument across all degrees $d \ge 2$ (**P + C, author only**, pending independent mathematical review of Section 3 and the updated checkers);
-* [`janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md`](../../../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md) — 1-transversal multilinear hypergraphs (`P`), computer-free Rademacher–ChiSquare $N + d \le d^2 / (2\ln(\pi/2))$ tilt (`P`), Waterfilling elementary symmetric chaos (`P+C`), exact-rational planar $V_d(\mathbb{R}^2)$ Euler–Parseval proof (`P`), polynomial-root Bhattacharyya radial weights (`P+C`), universal derivative-free OU semigroup kernel $K_\lambda(r)$ (`P`), singularity-free slice kernel $W(A_j^2, B_j^2)$ (`P`), bidegree jet ladder $F_{[k]}(X, Y)$ (`P`), and Crofton–OU nodal perimeter lower bound (`P`);
+* [`janson-chaos/WARING_ALL_DEGREES.md`](../../../../janson-chaos/WARING_ALL_DEGREES.md), [`WARING_ODD.md`](../../../../janson-chaos/WARING_ODD.md), [`WARING_EVEN.md`](../../../../janson-chaos/WARING_EVEN.md), and [`WARING.md`](../../../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles) — all-degree orthogonal Waring chaos, uniform derivations from odd $d \ge 101$ and even $d \ge 216$, and quantitative $S_4/1000$ deficit & correlated-direction criteria (**P + C, author only**, pending independent review);
+* [`janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md`](../../../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md) — 1-transversal multilinear hypergraphs (`P`), Rademacher–ChiSquare $N + d \le d^2 / (2\ln(\pi/2))$ tilt (`P`), directional-chord equal-weight elementary symmetric chaos (`P`, $d \ge 4$; Waterfilling cross-check `P+C`), exact-rational planar $V_d(\mathbb{R}^2)$ Euler–Parseval proof (`P`, $d \ge 3$), polynomial-root Bhattacharyya radial weights (`P+C`), universal derivative-free OU semigroup kernel $K_\lambda(r)$ (`P`), singularity-free slice kernel $W(A_j^2, B_j^2)$ (`P`), bidegree jet ladder $F_{[k]}(X, Y)$ (`P`), and Crofton–OU nodal perimeter lower bound (`P`);
 * [`janson-chaos/BARRIERS.md`](../../../../janson-chaos/BARRIERS.md) — interval-certified and exact-rational witnesses for counterexamples and no-go barriers.
 
 Every script uses zero `assert` statements (`PYTHONOPTIMIZE=1` / `-O` safe) and declares inline PEP 723 dependencies (`mpmath==1.3.0`, `sympy==1.14.0`, or standard library only).
@@ -47,33 +47,38 @@ uv run --script "$base/verify_all_even_waring_and_nontransversal.py" --gate 3 --
 ```
 
 Both odd and even Gate 4 accept a comma-separated `--degrees` selection; omitting
-`--degrees` sweeps every finite degree of that parity. Measured wall-clock runtimes on
-the scripts at `f066930e0` (Apple Silicon laptop for single-core runs; 48-core Linux
+`--degrees` sweeps every finite degree of that parity. [Odd Gate 3](../../../../janson-chaos/WARING_ODD.md)
+and [even Gate 3](../../../../janson-chaos/WARING_EVEN.md) have uniform derivations
+from orders 101 and 216 respectively (**P+C, author only**, summarized with code line
+references in [`janson-chaos/WARING_ALL_DEGREES.md`](../../../../janson-chaos/WARING_ALL_DEGREES.md) §3).
+Both Gate 3 commands also verify the quantitative $S_4/1000$ deficit directly against
+directed endpoints; for the [perturbation and correlated-direction constants](../../../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+also run `python3 -IB -O "$base/verify_exact_rationals.py"` (#1137).
+
+The following timings describe the replays recorded on master at `664eccb29`.
+The subsequent Gate 4 helper extraction preserves all 8,278 odd cell weights
+bit for bit. The even Gate 1c output reports the rounded maximum only over
+the selected waterfilling and large-degree bounds.
+
+Measured wall-clock runtimes (Apple Silicon laptop for single-core runs; 48-core Linux
 host for parallel Gate 4 sweeps):
 
 * `verify_waring_grids.py`, `verify_exact_rationals.py`, `verify_all_d_neargauss.py`, `verify_complete_all_d_frontier.py`, `verify_fresh_all_d_breakthroughs.py`, `verify_nodal_crof_graded_breakthroughs.py`: `< 5 s` each.
 * `verify_waring_cone_crofton_attack.py` ($d = 5$): `~66 s`; `verify_all_d_waring_and_semigroup.py` ($d = 6, 7$): `~343 s`; `verify_semigroup_jet_and_waring_d89.py` ($d = 8, 9$): `~676 s`.
-* `verify_all_odd_waring_and_transversal.py`: Gates 1–2 `< 3 s`; Gate 3 ($d \ge 101$, 21,334 boxes, `max tail/gain = 0.9035`) `~164 s` (1 core); Gate 4 (`11..99`, 45 degrees) `~141–174 s` per degree on 1 core (`~22 min` across 6 parallel processes, worst `max tail/gain = 0.893033` at $d = 25$).
-* `verify_all_even_waring_and_nontransversal.py`: Gate 1 `~49 s`; Gate 2 `~2 s`; Gate 3 ($d \ge 216$, 2,117 boxes, `max tail/gain = 0.9007`) `~124 s` (8 workers); Gate 4 (all 103 finite even degrees `10..214`: 22 Step 2A degrees `10..52` with min relative margin `+29.89%` at $d = 10$, and 81 Step 2B degrees `54..214` with worst `max tail/gain = 0.8184` at $d = 54$) `~2,433 s` (`~40.5 min`, 12 workers).
+* `verify_all_odd_waring_and_transversal.py`: Gates 1–2 `< 3 s`; Gate 3 ($d \ge 101$, 21,334 boxes + $S_4/1000$ check, `max tail/gain = 0.9041`) `~183 s` (1 core); Gate 4 (`11..99`, all 45 odd degrees, worst `max tail/gain = 0.893033` at $d = 25$, `0.433827` at $d = 99$) `~144–167 s` per degree on 1 core (`~11 min` across 12 parallel processes).
+* `verify_all_even_waring_and_nontransversal.py`: Gate 1 `~50 s`; Gate 2 `~2 s`; Gate 3 ($d \ge 216$, 2,117 boxes + $S_4/1000$ check, `max tail/gain = 0.9007`) `~128 s` (8 workers); Gate 4 (all 103 finite even degrees `10..214`: 22 Step 2A degrees `10..52` with min relative margin `+29.89%` at $d = 10$, and 81 Step 2B degrees `54..214` with worst `max tail/gain = 0.8184` at $d = 54$) `~2,433 s` (`~40.5 min`, 12 workers; Gate 4 code is unchanged from `fd4bd55363e7`, with `--degrees 10,54` also spot-checked in `398 s` on the final file).
 
-The finite odd checker retains those loss prefactors. The grid regression
-reconstructs the cells in hundredths and verifies all 8,278 complete weights
-against 240-bit integrals. This checks both uses of each weight in Gate 4.
-The strengthened [odd](../../../../janson-chaos/WARING_ODD.md) and
-[even](../../../../janson-chaos/WARING_EVEN.md) Gate 3 checks also compare the
-absolute gain minus loss with the fourth-power sum divided by 1000.
-Their largest printed ratios were 0.9233 and 0.9007 respectively.
-For the [perturbation constants](../../../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
-run `python3 -IBO "$base/verify_exact_rationals.py"` (#1137).
+For Gate 4 the grid regression reconstructs the finite odd cells in hundredths
+and compares all 8,278 weights used in both loss sums to 240-bit integrals.
+The first two orders have 45 fine cells each and the other 43 have 46 each.
+Each grid adds 58 half-unit and 80 two-unit cells. The directed ceiling can
+move the first join past 5.5, so the test also checks the terminal cutoff.
 
-A subset run establishes only the selected numerical checks. Section 3 of
-[`janson-chaos/WARING_ALL_DEGREES.md`](../../../../janson-chaos/WARING_ALL_DEGREES.md)
-writes out the uniform-in-$d$ analytic proofs connecting Gate 3 to all odd $d \ge 101$
-and all even $d \ge 216$ (pending independent review).
+A subset run establishes only the selected numerical checks.
 
 | Script | Dependencies | Scope |
 |---|---|---|
-| `verify_exact_rationals.py` | stdlib only (AST zero-float audit) | Univariate Hermite bounds, reflection-odd & complex hyperplane-vanishing Laguerre weights |
+| `verify_exact_rationals.py` | stdlib only (AST zero-float audit) | Hermite and Laguerre bounds, equal-weight directional chord, planar and Crofton constants |
 | `verify_all_d_neargauss.py` | stdlib only (AST zero-float audit) | Universal $(\mathbb{E}F^3)^2 \le \frac{2}{3}s$, Tutte 1-factor $\kappa_6$, sub-resonant 2-step Mehler–Stein |
 | `verify_complete_all_d_frontier.py` | `mpmath==1.3.0` | Replays both zero-float scripts; 3-point correlation $< 11/12$, circularity-free $U(1)$ transfer on non-circular $H_{2,2}$, OU nodal identities, and 5 interval-certified counterexamples |
 | `verify_fresh_all_d_breakthroughs.py` | `mpmath==1.3.0`, `sympy==1.14.0` | Exact rational planar proof on $V_d(\mathbb{R}^2)$ ($d \ge 3$), Bhattacharyya radial weights ($1 \le n \le 14$), extremal-clique $O(1/N)$ nodal cancellation, and positive quadratic sublevel discrepancy and a conditional-$\tau_1$ sign-change counterexample |
