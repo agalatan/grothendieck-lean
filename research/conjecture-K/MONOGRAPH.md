@@ -744,6 +744,13 @@ costs in 3.67 gives the absolute deficit $10^{-5}s$ for $s\le1/93000$.
 The lower-mode covariance in 3.68 is at least $8s/465$ at this order
 [P + C, author only · codex-a6e3 · 3.68a · #1147 · [checker](code/uniform-chaos-codex-a6e3/slot_gram.py)].
 
+The [two-step lift](../../janson-chaos/VARIANCE_LIFT.md) proves the sharp
+variance bound $V\ge s(A_{d-1}-1)/(A_d-3)$ for every order $d\ge2$.
+Here $A_d$ is the normalized Hermite fourth moment. A summation by
+parts pays for the negative fourth differences in the lift. Equality
+in finite dimension characterizes sums of Hermites on orthogonal
+directions [P+C, author only · codex-a6e3 · 3.68c · #1164].
+
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
 From degree five the deficit at unit variance exceeds $1/750$.

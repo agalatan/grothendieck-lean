@@ -38,6 +38,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | 3.67c | [Three spectral moments](../../../../janson-chaos/SIXTH_BOUND.md) give an unconditional fourth-cumulant cutoff with denominator of exponential base $34.81$. | P+C, [replay](../../code/uniform-chaos-codex-a6e3/sixth_bound.py) |
 | 3.68 | [Derivative covariance](../../../../janson-chaos/LOWER_MODES.md) gives the same deficit when the Stein energy below the middle is at most $\rho_d/(1728^2 4^d)$. | P+C |
 | 3.68a | [Signed contraction squares](../../../../janson-chaos/SLOT_GRAM.md) give the first correction to the variance floor in every order and a larger fifth-order range. [Exact calculations](../../code/uniform-chaos-codex-a6e3/slot_gram.py). | P + C · #1147 |
+| 3.68c | [Sharp all-order variance and equality](../../../../janson-chaos/VARIANCE_LIFT.md) with symbolic checks in SymPy 1.14.0. | P+C · #1164 |
 | 3.69 | [Optimized Gaussian tilts](../../../../janson-chaos/OVERLAP.md) prove strict comparison for pairwise intersecting monomial supports, with unit deficit greater than $1/750$ for $d\ge5$. | P+C |
 | 3.70 | [Spread test](../../../../janson-chaos/SPREAD.md) proves positivity of the lower cubic diagonal and bounds the full signed sum by the first norm and spectral spread of the Stein factor. | P+C |
 | 3.71 | [Scalar envelope](../../../../janson-chaos/SLICE_ENVELOPE.md) solves the four-constraint slice problem. [Bridge coordinates](../../../../janson-chaos/BRIDGE_COORDINATE.md) can expand under the tilt. | P |
@@ -75,6 +76,8 @@ python3 -IB -O "$base/slot_gram.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
+uv run --script "$base/variance_lift.py" || exit 1
+uv run --script "$base/variance_scalar.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
 uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/star_six.py" || exit 1

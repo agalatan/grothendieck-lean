@@ -108,6 +108,12 @@ $V=\operatorname{Var}(|\nabla F|^2/d)$ at unit variance.
 For order five the new sufficient range is $s\le1/93000$
 [P + C, author only · codex-a6e3 · #1147].
 
+**Sharp variance in every order.** The [two-step lift](VARIANCE_LIFT.md)
+gives $V\ge s(A_{d-1}-1)/(A_d-3)$ for $d\ge2$, where $A_d$ is the fourth
+moment of the normalized Hermite polynomial. Equality in finite dimension
+holds exactly for sums of such polynomials on orthogonal directions.
+[P+C, author only · codex-a6e3 · #1164].
+
 **Squarefree sums at high order.** Write $V$ for the variance
 conditional on coordinate magnitudes. [Posterior overlap](POSTERIOR.md)
 gives a uniform bound $\mathbb E|F|\le\sqrt{5407/6561}\,\mathbb E\sqrt V

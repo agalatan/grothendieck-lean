@@ -99,6 +99,10 @@ $W(d-m,m,0)\ge W(d-m,m-j,j)$.
 
 ## 2. A variance bound in every order
 
+The [two-step lift](VARIANCE_LIFT.md) gives the sharp constant and
+classifies equality. The shorter argument below gives an explicit
+elementary estimate without computing the Hermite moments.
+
 For $d\ge2$ write $s=\mathbb EF^4-3$, $T=|\nabla F|^2/d-1$,
 $V=\mathbb ET^2$ and $X^2=a_d-2$. Then for $s>0$,
 $$
