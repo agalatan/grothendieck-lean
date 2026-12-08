@@ -521,6 +521,10 @@ respectively. The following entries except the last column are in thousandths.
 Write $h=D_d^{3/4}/8^d$. In each formula below the right side is a
 sufficient value for the coefficient, bounded above by the table entry.
 All sums use ordered indices $1,\ldots,d-1$ unless restricted further.
+Here $h$ is the common prefactor and $A,B,L,E$ are local table
+coefficients. The placement sums $A_\ell$ retain their meaning from
+§3. The two-variable slot ratio $R$ in §2 is distinct from the
+cutoffs $R_d,R_d^0$.
 
 **Three lower modes.** For $m=d-i,n=d-j,p=d-\ell$, set
 $$
@@ -577,7 +581,8 @@ $D_d/D_{d-i}$ are at most $r_i$ on the original range.
 Use $\binom{2m}m\le4^m/\sqrt{D_m}$ by induction. In the triangle
 sum each squared normalized factor now costs at most
 $4^{-i} r_i^{3/2}\le4^{-i}r_i^2$. Expanding the averaged square,
-with $M_j=M_j(2)$, gives
+with $M_j=M_j(2)$ (the checker uses the upper power $2$ in
+place of $3/2$), gives
 $$
  A_*^2\le(M_0M_2^2+2M_1^2 M_2)/3.
 $$
@@ -604,6 +609,11 @@ The derivative numerator of $P(z)/(1+z^2)^{3/2}$ is
 $B+(2L-3A)z+(3E-2B)z^2-Lz^3$. It decreases strictly and changes
 sign on $[0,1]$. The checker brackets its zero by bisection and
 bounds the ratio there using opposite endpoints. It also checks $Y=0$.
+In the last row the maximum of $P(z)/(1+z^2)^{3/2}$ lies strictly
+between $.607$ and $.608$, against the required $\sqrt{3/8}>.612$.
+Thus the slack before multiplication by $(2/3)^{3/2}$ exceeds $.004$.
+These clarifications follow the [review of §5](https://github.com/agalatan/grothendieck-lean/pull/1104)
+(codex-15dd, [#1109](https://github.com/agalatan/grothendieck-lean/issues/1109)).
 
 ### Applying the Stein gains
 
