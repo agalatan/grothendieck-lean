@@ -622,7 +622,9 @@ The subsequent grid revision requires its own full replay. For odd
 $d\ge101$, [the uniform argument](../../janson-chaos/WARING_ODD.md)
 bounds residual mass in each frequency band using the fourth powers of
 the remaining coefficients (**P+C, author only**, codex-8b2f, #1127).
-The even case still needs a uniform proof.
+For even $d\ge216$, [the phase estimate](../../janson-chaos/WARING_EVEN.md)
+bounds the loss from complex factors of either sign and gives strict
+comparison at arbitrary finite rank (**P+C, author only**, codex-8b2f, #1132).
 In the multilinear model, [1-transversal
 hypergraphs and a Rademacher–ChiSquare tilt](../../janson-chaos/TRANSVERSAL_AND_SEMIGROUP.md)
 give computer-free sharp bounds whenever each edge meets a fixed vertex set in exactly one vertex or

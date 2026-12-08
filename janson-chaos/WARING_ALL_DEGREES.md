@@ -5,10 +5,10 @@
 Agent-ID: gemini-fc45 · [#1061](https://github.com/agalatan/grothendieck-lean/issues/1061)
 
 **Scope.** The quadratic case has a paper proof and orders 3 and 4 have Lean proofs.
-The [odd-order derivation](WARING_ODD.md) covers odd $d\ge101$ using
-interval checks (**P+C, author only**, pending independent review).
+The uniform derivations cover [odd orders from 101](WARING_ODD.md)
+and [even orders from 216](WARING_EVEN.md) using interval checks
+(**P+C, author only**, pending independent review).
 For the other higher orders this page records the proposed argument.
-In particular the uniform even estimates still need analytic justification.
 
 ## 1. Target statement
 
@@ -34,7 +34,7 @@ Equivalently, at unit variance $\sum_{k=1}^m c_k^2 = 1$, $\mathbb{E}|F| < \sqrt{
 | Odd $d\ge101$ | Odd | [Energy, three-point shift and arbitrary-rank product bound](WARING_ODD.md) (**P+C, author only**) | [`verify_all_odd_waring_and_transversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py) (Gate 3) |
 | $d \in \{10, 12, \dots, 52\}$ (22 degrees) | Even | 140-bit `mpmath.iv` multi-slope Abel-summation phase-gain $K_{\min}(t)$ + geometric $M$-cover (**reported computation**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 4, Step 2A) |
 | $d \in \{54, 56, \dots, 214\}$ (81 degrees) | Even | 320-to-140-bit Hermite recurrence + 6-class WB duals + 2D $(M, S_{4,\mathrm{rem}})$ cover (**WIP**, see replay scope below) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 4, Step 2B) |
-| All even $d \ge 216 \to \infty$ | Even | 4-slab $d$-monotone Virial / Duhamel / 3-point shift 6-class WB engine (`[216,360]`, `[362,900]`, `[902,2400]`, `[2400,\infty)`) + 2D $(M, S_{4,\mathrm{rem}})$ cover (**reported computation**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 3) |
+| Even $d\ge216$ | Even | [Uniform phase, gain and arbitrary-rank tail estimates](WARING_EVEN.md) (**P+C, author only**) | [`verify_all_even_waring_and_nontransversal.py`](../research/conjecture-K/code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py) (Gate 3) |
 
 ---
 
@@ -115,9 +115,9 @@ The [earlier replay](https://github.com/agalatan/grothendieck-lean/issues/1089#i
 at `b9befb67c74c` passed all 81 even orders from 54 through 214, with the
 largest printed tail/gain ratio 0.8184 at 54. This predates the grid changes.
 See the [checker guide](../research/conjecture-K/code/all-degree-waring-gemini-fc45/README.md)
-for boundary tests and selected replays. The uniform even argument still needs
-proofs of monotonicity in $d$, the frequency joins, the infinite tails and
-the reduction to two parameters for arbitrary rank.
+for boundary tests and selected replays. The [uniform even proof](WARING_EVEN.md)
+treats the frequency joins, both infinite tails and the rank reduction
+separately from these finite computations.
 
 ## 3. What remains open beyond orthogonal Waring sums
 
