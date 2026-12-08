@@ -1804,6 +1804,10 @@ at peak and on Rows 6 and 7 of 8.13(ii), uniformly for $0\le u\le8/125$. On each
 
 For general degree $d$, §2a of the derivation controls all lower projections at once. The Gaussian entropy inequality gives the logarithmic weight in (4a). For $\psi(x)=x\,\mathbb E\log(x^2+N_1^2+N_2^2)$ with independent standard normals, (4b) bounds $\sum_{j<d}(d-j)\lVert\Pi_j\psi(F)\rVert_2^2$ by $32d/27$ times the excess of $\mathbb E[F^2\log F^2]$ over its standard Gaussian value. Here $F$ has unit variance and a single Hermite weight. These estimates concern simultaneous linear responses. Bounding the remainder for a finite sum of different degrees is still open.
 
+Section 2b applies the entropy estimate to the remote deficit itself. If $q$ is circular with real part of Hermite weight $d\ge2$, $u=\mathbb E|q|^2$, $\chi=\mathbb E|q|^4-2u^2$ and $B(v)=2\mathbb E|L+\sqrt v W|$, then
+$$ B(u)-2\mathbb E|L+q|\ \ge\ \frac{e^{-2-8(d-1)}}{1024\cdot9^d d(d+2)^3}\,\chi\,[-B''(u/4)]. $$
+Here $L=Z\psi(|Z|^2)$ is independent of the remote coordinates, $\psi$ has nonnegative coefficients and $\psi(0)>0$, and $W$ is a fresh standard complex Gaussian. The curvature factor is positive and has a positive minimum on every compact energy interval. This estimate uses the random homogeneous forms of the Janson paper with radius $1/3$ and a sharper entropy cost for holomorphic polynomials.
+
 ### 2.10 Response domains and the central consumer
 
 Only G that come from actual responses enter the row. Let E_q, E_A, E_B, E_Q, E_P, E_ν be the
