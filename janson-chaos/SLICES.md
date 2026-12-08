@@ -48,6 +48,10 @@ $$
 $$
 In particular the error in square brackets can be replaced by
 $2\sqrt{2(2D+b_*)}$, by optimizing the second alternative.
+Thus this optimized version gives strict comparison when
+$(4/\pi)\sqrt{2(2D+b_*)}<cJ$. It is useful when $D$ and $b_*$
+are small relative to the squared Jensen gain. The alternative with
+$DR^3/12$ can still be tried when $b_*$ is large.
 The gain $J$ is strictly positive by strict concavity and
 $\sum_i w_i p_i=1$. The [uniform bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md)
 also gives
@@ -474,6 +478,43 @@ uniformly for larger parameters by monotonicity in (6), so the negative
 points must stay in a compact subinterval of $0<z<\infty$. Joint
 continuity follows by domination for $\beta$ in compact subintervals
 of $(0,1)$. This also rules out $\beta_c=21/40$ and finishes the proof.
+
+### Computed enclosure of the transition
+
+The [Arb interval check](../research/conjecture-K/code/uniform-chaos-codex-a6e3/curvature.py)
+with the argument below gives
+$$
+ 0.507281733028<\beta_c<0.507281733029 .
+$$
+This is a curvature threshold, distinct from the [drift zero](DRIFT.md).
+Let $J_\beta(z)$ be the right side of (6), and let $\beta_-,\beta_+$
+be the two displayed endpoints. At $z_*=8.337550280397393$ the checker
+gives $J_{\beta_-}(z_*)<0$. At $\beta_+$ it verifies
+$$
+ J(z_*)>0,\qquad
+ s_0<1/19<-J'(z_*)/J(z_*)<1/15<s_1 ,
+$$
+where $s_0<s_1$ are the crossings of the density in the $s$ variable.
+For the outer inequalities the quadratic above is negative at both
+test points. Here the density has signs $+,-,+$. For $\{i,j\}=\{0,1\}$,
+the derivative of $e^{s_jz}(J'+s_iJ)$ inserts the factor
+$(s_i-s)(s_j-s)$ in the integral, so is strictly positive for $z>0$.
+Consequently $e^{s_0 z}J(z)$ decreases up to $z_*$ and $e^{s_1 z}J(z)$
+increases from $z_*$. This certifies positivity everywhere at $\beta_+$
+using one point and its derivative. The sign classification then gives
+the stated strict bracket.
+
+For reproducibility, changing variables to $s$ expresses $J$ as a sum
+of three terms with coefficients from (6) in order. With
+$a=1-\beta,2-\beta/2,3$ respectively, their integrals for
+$(-\partial_z)^k J$, $k=0,1$, are
+$$
+ \int_0^\infty s^{a+k-1}(1+s)^{-a-1/2}e^{-zs}\,ds
+ =\Gamma(a+k)\,U(a+k,1/2+k,z).
+$$
+This is the defining positive-real integral for Tricomi's $U$.
+The checker evaluates it with 220-bit ball arithmetic and requires
+strict separation of each comparison.
 
 ## 7. A pointwise obstruction after summing all the other pairs
 

@@ -3,20 +3,25 @@
 # requires-python = ">=3.10"
 # dependencies = ["sympy==1.14.0"]
 # ///
-"""Exact replay of cubic diagonal lower bound. Agent-ID: codex-a6e3."""
+"""Exact replay of the cubic diagonal and signed sum. Agent-ID: codex-a6e3.
+
+From the repository root run
+uv run --script research/conjecture-K/code/uniform-chaos-codex-a6e3/spread.py
+"""
 import sympy as sp
 
 x = sp.Symbol("x")
 Q = sp.Rational
 r = Q(10, 7)
 a, b, c = Q(11, 100), Q(6, 25), Q(13, 400)
+margin = Q(1, 10000)
 
 
 def mills_bound(M):
     W0 = 2 * (1 - x * M)
     W1 = Q(251, 100) * M
     triple = 2 * (x**2 + 2 - (x**3 + 3*x)*M)
-    return (3*triple - r**2 * W0 / 3 - 2*W1/(3*r))/16 + c - a/(x**2 + b)
+    return (3*triple - r**2 * W0 / 3 - 2*W1/(3*r))/16 + c - a/(x**2 + b) - margin
 
 
 def require(condition, label):
@@ -33,7 +38,8 @@ def check():
     require(Q(16,5) / (Q(22,7)*Q(68,25)) > Q(61,100)**2, "large quadratic coefficient")
     require(Q(7,11) * (4 - Q(28,25)) / 3 > Q(61,100), "Fourier bound")
     require(Q(28,25)**2 > Q(5,4), "chord endpoint")
-    require(a * Q(61,100)**2 / (1+b) - c > Q(1,2000), "diagonal gain")
+    gain = a * Q(61, 100)**2 / (1 + b) - c + margin
+    require(gain == Q(151, 248000) > Q(3, 5000), "diagonal gain")
     require(257**2 < 4*15*1255, "positive quadratic discriminant test")
     gap = Q(5,66)*Q(61,100)**2 - Q(1,170) - Q(1,800)
     require(gap > 0 and gap**2 > Q(5,64)*Q(3,40)**2, "full-sum gain")

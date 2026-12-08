@@ -557,6 +557,7 @@ extend to countable positive-integer weighted limits.
 
 For squarefree chaoses of every order $d\ge2$, [Gaussian tilts](../../janson-chaos/OVERLAP.md)
 give strict comparison if each pair of supported monomials shares a variable.
+From degree five the deficit at unit variance exceeds $1/750$.
 No common variable or factorization of coefficients is required. The
 [spread test](../../janson-chaos/SPREAD.md) gives a separate criterion
 for the whole signed sum. The scalar and bridge obstructions in 3.71

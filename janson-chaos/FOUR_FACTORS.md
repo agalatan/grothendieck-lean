@@ -110,9 +110,11 @@ If both copies of $f$ send all slots to a single neighbor each,
 the neighbors must be different since $i,j<2d$. Then $i=j=d+c_0$. For $c_0=0$ each of the
 two assignments contributes $b^2$, since the coefficient in (2) is
 one and only the component of $T$ of order $d$ can pair with $F$.
+Their sum $2b^2$ cancels exactly against the subtraction in $C$.
 When $d$ is odd this case is absent and $b=0$. **For $c_0>0$ the
 two neighbors are still joined.** Here $R(i,i)=\binom id$ and
-the two assignments together contribute $2A_k^2$ for each $k<d/2$.
+the two assignments together contribute the nonnegative term
+$2A_k^2$ for each $k<d/2$.
 We bound this residual sum below.
 
 For exactly one such copy, take first the case $a=0$, $0<a'<d$.
@@ -178,6 +180,10 @@ gives the absolute deficit. The bound and its consequence extend to
 countable positive-integer weighted chaos of total weight $d$ by
 [joint approximation](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
 and the [endpoint argument](STABILITY.md#all-orders-near-the-gaussian-law).
+Only the constructive direction of the approximation is used here.
+At fixed $d$, hypercontractivity bounds every fixed finite moment of
+$F$ and $T$ uniformly along the approximants. In particular $F^2T^2$
+is uniformly integrable, so $C$ passes to the limit along with $s,V$.
 The exponential base 64 comes from the three $L^3$ estimates and the
 binomial coefficient in (3). Neither step uses a sign assumption on the modes.
 

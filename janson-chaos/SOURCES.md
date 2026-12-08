@@ -49,6 +49,18 @@ The [coordinate example](BRIDGE_COORDINATE.md) shows why. The lower-mode
 test answers the vanishing question in Part 8 without assuming that
 the higher terms are positive.
 
+### Independent review and scope
+
+[Claude's review of the initial research commit](https://github.com/agalatan/grothendieck-lean/pull/1060#issuecomment-7510324869)
+covered the finite-dimensional Wick count, derivative estimates,
+squarefree tilt and four initial research checkers at `c0ce7ecf3`. It left
+the weighted transfers, the block and relaxed overlap extensions, and
+the attribution of private inputs J–L unverified. The stronger margins
+and the curvature enclosure below were added after that review.
+For weighted inputs, [constructing approximants](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
+is elementary. Identifying an arbitrary joint limit as weighted chaos
+uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
+
 ## Earlier material
 
 - The initial and extended *SOS Audit & Tensor Inequality* and *Let us audit
@@ -101,9 +113,11 @@ For the invariance argument related to Proposition 11.4.2, the
 
 - The supplied Larsson-Cohn survey, printed pp. 12–13, compares Wick
   powers with sums of independent copies. The [original article,
-  Theorem 4.3 and Proposition 5.1](https://archive.ymsc.tsinghua.edu.cn/pacm_download/116/7787-11512_2006_Article_BF02384506.pdf)
-  gives the limiting law used in [the Mellin example](MELLIN.md).
-- In Nourdin–Peccati, `2.7–2.8 and 5.1–5.2 underlie the product
+  Theorems 2.1(a), 4.3 and Remark 4.4](https://archive.ymsc.tsinghua.edu.cn/pacm_download/116/7787-11512_2006_Article_BF02384506.pdf)
+  gives the distribution limit and moment asymptotics used in
+  [the Mellin example](MELLIN.md). Proposition 5.1 concerns the
+  extremal comparison with a single Wick power.
+- In Nourdin–Peccati, Sections 2.7–2.8 and 5.1–5.2 underlie the product
   and generator identities. Theorem 10.1.1 identifies the density
   under a positivity hypothesis. [Nourdin–Viens](https://arxiv.org/abs/0808.2088)
   is a primary source. The formula still requires the boundary
@@ -129,8 +143,9 @@ For the invariance argument related to Proposition 11.4.2, the
 ## Replaying computations
 
 From the repository root, use Python 3.10 or later and `uv`. The first
-fourteen scripts use the standard library. The drift, Round 11 and spread checkers use `sympy==1.14.0` for
-rational polynomials. The last four declare `python-flint==0.9.0` and
+fourteen scripts use the standard library. The drift, Round 11 and spread
+checkers use `sympy==1.14.0` for
+rational polynomials. The last five declare `python-flint==0.9.0` and
 use Arb ball arithmetic. A fresh environment
 may need network access to obtain the pinned dependency.
 
@@ -144,6 +159,7 @@ uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/spread.py" || exit 1
 uv run --script "$base/radial.py" || exit 1
+uv run --script "$base/curvature.py" || exit 1
 uv run --script "$base/small_radial.py" || exit 1
 uv run --script "$base/absorption.py" || exit 1
 uv run --script "$base/modes.py"
@@ -165,6 +181,7 @@ uv run --script "$base/modes.py"
 | [Damping](DAMPED.md) and [shift](SHIFT.md) | [damped.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/damped.py) checks the linear multiplier estimate, moment bounds and finite rows in rational arithmetic. |
 | [Small orders](SMALL_RADIAL.md) | [small_radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/small_radial.py) checks all radial indices at the stated padded dimensions, including both tails. |
 | [Terminal integrals](ABSORPTION.md) | [absorption.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/absorption.py) bounds the order-seven boundary term on a compact interval. The proof gives the tail sign. |
+| [Curvature transition](SLICES.md#computed-enclosure-of-the-transition) | [curvature.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/curvature.py) encloses both signs and the logarithmic derivative. The two-crossing argument upgrades the point tests to the full half-line. |
 | [Product weights](SYMMETRIC.md) and [slices](SLICES.md) | [elementary.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/elementary.py) verifies the tilt, chord, harmonic table, discriminant and elementary thresholds. [drift.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/drift.py) also encloses the corrected [cubic drift](TAILS.md). |
 | [Brownian bridge](BRIDGE.md) | [bridge13.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/bridge13.py) checks crossing energies, generating polynomials, endpoint and Fourier constants. The tilted concentration, approximation and smoothing arguments are analytic. |
 | [Stein product](STEIN_PRODUCT.md), [four factors](FOUR_FACTORS.md) and [lower modes](LOWER_MODES.md) | [contractions.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/contractions.py) checks constants, slot counts and the six-vertex diagram. Binary tensors test the derivative and cumulant identities independently. The all-order bounds are analytic. |

@@ -94,8 +94,10 @@ $$
  \le \frac{\sqrt{3/5}(5/4)^{3/2}}{\sqrt{j+1}} .
 $$
 The last step is Cauchy–Schwarz for the geometric weights. Thus (4)
-gives $\sum_k\sqrt{k+1}\|\Pi_{k,d-k}\sigma\|_2^2\le15/8$
-for every choice of one direction.
+gives $\sum_{k=0}^d\sqrt{k+1}\|\Pi_{k,d-k}\sigma\|_2^2\le15/8$
+for every choice of one direction. The total order $d$ is fixed.
+Each bidegree uses $k$ slots in that direction and $d-k$ in its full
+orthogonal complement.
 
 Now pick a uniform unit vector $v$ in $S$. For each $j$ with $w_j>0$,
 let $K$ denote the number of Hermite slots in direction $v$ under the

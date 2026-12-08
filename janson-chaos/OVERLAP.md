@@ -24,7 +24,8 @@ $x^2/[2(1+x)]\le g(x)\le x^2/2$ for $x\ge0$.
 These follow from $g(0)=g'(0)=0$ and
 $g''(x)=1/[(1+x)(1+2x)]$ by comparison of second derivatives.
 
-**Theorem.** Each column gives a sufficient condition for
+**Theorem (squarefree forms, $d\ge5$).** For the unit real squarefree
+chaos above, each column gives a sufficient condition for
 $\mathbb E|F|<\sqrt{2/\pi}$. No upper bound on the ambient dimension,
 individual influences or correlations of the inclusion indicators is needed.
 
@@ -196,9 +197,18 @@ under the support condition above, counting total degree in those blocks.
 
 ## All pairwise intersecting hypergraphs
 
-**Theorem.** If every two edges with nonzero coefficient meet, then
-$\mathbb E|F|<\sqrt{2/\pi}$ for every $d\ge2$. The coefficients may
-have arbitrary signs and magnitudes. No common vertex is required.
+**Theorem.** For a unit real squarefree chaos of degree $d\ge2$,
+if every two edges with nonzero coefficient meet, then
+$\mathbb E|F|<\sqrt{2/\pi}$. For **$d\ge5$** we obtain the uniform gap
+$$
+ \boxed{\mathbb E|F|<\sqrt C\,e^{-g(1)/2}
+ =\sqrt{\frac{4C}{3\sqrt3}}<0.7965<\sqrt{2/\pi}-1/750.}
+$$
+The coefficients may have arbitrary signs and magnitudes. No common
+vertex is required. The certified gap is small, just over $0.0013$.
+A star with one light edge missing its center approaches the entropy
+bound below. Averaging the variance term in (2) gives the margin
+needed for a uniform bound.
 For example one may take all lines in a finite projective plane and
 enlarge each line by an arbitrary set of new vertices to the same size,
 with overlaps allowed. The proof also covers a block version below.
@@ -207,7 +217,8 @@ For $d=2,3,4$ use the [quadratic identity](STEIN.md#two-integrations-by-parts)
 and the [Lean proofs](LEAN_PROOFS.md). Suppose $d\ge5$. If one vertex
 belongs to all the edges, $F=X_i F'$ with $F'$ an independent unit
 positive-order polynomial. Hence $\mathbb E|F|=\sqrt{2/\pi}\,\mathbb E|F'|
-<\sqrt{2/\pi}$ by strict Cauchy–Schwarz. Otherwise let $p<1$ be the
+<0.796$ by the [uniform bound](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md)
+on $F'$, since $(2/\pi) C<(2/3)C<0.796^2$. Otherwise let $p<1$ be the
 largest marginal under the minimizing law $\nu^*$ in (1). Both
 conditioning events below have positive probability because $\nu^*$
 has full support.
@@ -233,12 +244,16 @@ For $p\le1/2$ the bracket is at least one, since it is increasing in
 $\sqrt A\ge1$. For $1/2\le p\le4/5$ its square is at least $4p(1-p)$.
 As every marginal is at most $p$, the lower bound on $g$ gives
 $$
- H\ge\frac{p^2+\sum_j p_j^2}{2(1+p)}\ge\frac7{20}
+ H\ge\frac{p^2+\sum_j p_j^2}{2(1+p)}\ge\frac{16}{45}
  \qquad(0<p\le4/5).
 $$
 Indeed $(1+p^2)/(2(1+p))\ge2/5$ by completing the square, and
-$4p-3p^2-(7/10)(1+p)$ is concave and positive at $1/2$ and $4/5$.
-Thus the first column already proves this case.
+$4p-3p^2-(32/45)(1+p)$ is concave, positive at $1/2$ and zero at $4/5$.
+In every case with $H\ge16/45$, use (5) at $h=16/45$.
+Its right side is largest at $d=5$ and is below $0.796$ there.
+The [rational check](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py)
+gives $0.796<\sqrt{4C/(3\sqrt3)}<0.7965$ by squaring twice and
+$(0.7965+1/750)^2<226/355<2/\pi$.
 
 ### A second use of the tilt when one marginal is large
 
@@ -269,62 +284,99 @@ $$
  H\ge g(p)+A g(1/3)+[A(2/3-p)+p]g'(1/3).
 $$
 The lower bound is affine in $A$. At $A=1$ it is at least
-$g(4/5)+g(1/3)+(2/3)g'(1/3)>7/20$. At $A=3$ it is decreasing in $p$
+$g(4/5)+g(1/3)+(2/3)g'(1/3)>16/45$. At $A=3$ it is decreasing in $p$
 by the same derivative comparison, so it is at least
-$g(1)+3g(1/3)>7/20$.
+$g(1)+3g(1/3)>16/45$.
 
 ### The remaining numerical margin in every order
 
-We may therefore suppose $H<7/20$, $p\ge4/5$ and $A\ge3$. Then
+We may therefore suppose $H<16/45$, $p\ge4/5$ and $A\ge3$. Then
 $$
- H\ge g(1)+d g(1/d)>0.2616+\frac{1}{2(d+1)},\qquad
- U\le2H-\left(2g(p)-\frac{p^2}{1+2p}\right)<0.58.             \tag{8}
+ H\ge g(1)+d g(1/d)\ge g(1)+\frac{1}{2(d+1)},\qquad
+ U\le2H-\left(2g(p)-\frac{p^2}{1+2p}\right)<16/27.             \tag{8}
 $$
 Indeed the expression in parentheses exceeds $0.12$ at $4/5$ and
 increases thereafter, since $g'(x)=\log(1+x/(1+x))\ge x/(1+2x)$.
 Each other marginal contributes a nonnegative difference to $2H-U$.
+Here $32/45-0.12<16/27$.
 
-By (4), monotonicity of $f_d$ on $[0,1]$ and $x=1/(d+1)\le1/6$,
+For a sharper estimate return to (2) at $D=d+1$ and average $v_j$
+under $\pi=\nu^*$ **before** bounding it. The calculation works also
+for blocks with $j_i\le n_i$, since $\mathbb E_\pi j_i=n_i p_i$.
 $$
- e^{H/2}\mathbb E|F|\le\sqrt C+b f_d(0.58)
- <0.90781+0.24093 x
- <0.90937(1+x/4+x^2/32)
- <\sqrt{226/355}\,e^{H/2}.
+ \mathbb E_\pi v_j
+ =2\sum_i n_i p_i^2\frac{(1+p_i)^2}{1+2p_i}
+ \le\frac83\sum_i n_i p_i^2\le\frac{32}3 H<\frac{512}{135}.
 $$
-For the first numerical step use $d+2(0.58)>d+1$.
-For the second, the difference between the quadratic and the line
-is decreasing and positive at $1/6$. For the last,
-$0.90937^2<(226/355)e^{0.2616}$ and (8) applies. Hence
-$\mathbb E|F|<\sqrt{226/355}<\sqrt{2/\pi}$. The
-[checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py)
-uses rational series bounds for the three logarithm comparisons in
-(7)–(8) and the exponential, along with exact polynomial arithmetic.
+Indeed $(1+p_i)^2/(1+2p_i)=1+p_i^2/(1+2p_i)\le4/3$ and
+$g(p_i)\ge p_i^2/4$. The largest marginal gives
+$U\ge p^2/(1+2p)\ge16/65$. Hence $U\le u_j\le3U$ and (8)
+give $|1-u_j|\le7/9$, since $1-16/65<7/9$ and $3(16/27)-1=7/9$.
+Put $x=1/(d+1)$. Then
+$$
+ \begin{aligned}
+ e^{H/2}\mathbb E|F|
+ &\le\sqrt C+bx\sqrt{512/135+49/81}\\
+ &<\sqrt C(1+x/4)<\sqrt C\,e^{(H-g(1))/2}.
+ \end{aligned}
+$$
+Indeed $b^2(512/135+49/81)<C/16$ and $H-g(1)\ge x/2$ by (8).
+The [checker](../research/conjecture-K/code/uniform-chaos-codex-a6e3/intersect.py)
+uses rational series bounds for the logarithms in (7)–(8) and the
+exponential in (5), with [the bound on $\pi$](../research/conjecture-K/code/uniform-chaos-codex-a6e3/overlap.py).
+
+### A near-star approaching the entropy bound
+
+Fix $d\ge5$. Put squared coefficient mass $\epsilon$ on one edge $B$
+of size $d$. Split the rest equally among $dm$ edges, each consisting
+of a common center outside $B$, one $j\in B$, and $d-2$ private
+vertices, with $m$ such edges for each $j$. All edges meet pairwise.
+For $\nu=\omega$ the entropy term vanishes, and the cost in (1) is
+$$
+ g(1-\epsilon)+d\,g(\epsilon+(1-\epsilon)/d)
+ +dm(d-2)g((1-\epsilon)/(dm)).
+$$
+As $m\to\infty$ and $\epsilon\downarrow0$, this tends to
+$g(1)+d g(1/d)$ by $g(x)\le x^2/2$. This limit is below $16/45$
+by convexity and the check at $d=5$, so (8) applies eventually and
+squeezes $H$ to the same value. This example tests the entropy step.
+After dropping $B$ the polynomial has a common Gaussian factor and,
+conditionally on the private variables, a Gaussian linear form in
+the variables of $B$. Jensen gives $\mathbb E|F|\le
+(2/\pi)\sqrt{1-\epsilon}+\sqrt\epsilon$, well below the target in the limit.
 
 ### Forced intersections of harmonic blocks
 
-The same conclusion holds for separately harmonic blocks with
+The same strict comparison, including the uniform gap for $d\ge5$,
+holds for separately harmonic blocks with
 $j_i\le n_i$ if every two supported multidegrees $j,l$, including an
 equal pair, satisfy $j_i+l_i>n_i$ in some block $i$.
 For each multidegree drawn under $\nu^*$, choose uniformly $j_i$ of
 $n_i$ formal slots in each block. This gives a pairwise intersecting
 law on $d$-sets, with each slot in block $i$ having marginal $p_i$.
 The sums of $g$ and of $p_i^2/(1+2p_i)$ over the slots are exactly
-their block versions. The argument from (6) to (8) uses only these
-marginals, intersection and nonnegativity of the relative entropy.
+their block versions. In particular two conditional draws give the
+same bounds on $A$ and $\sum_j a_j b_j$ as in (6). The lower bounds
+on $H$ in (6)–(8) discard its nonnegative entropy term, so no change
+of the block entropy is needed. The estimate of $\mathbb E_\pi v_j$
+then uses the original multidegree law.
 
 If a formal slot has marginal one, full support forces $j_i=n_i$
 throughout that block. For $n_i=1$ this gives the linear factor already
 treated. For $n_i\ge2$, Cauchy–Schwarz with $W$ at $t_i=1/2$ in
 this block and zero elsewhere gives
-$(\mathbb E|F|)^2\le A(t)=e^{-n_i g(1)}\le16/27<2/\pi$.
+$(\mathbb E|F|)^2\le A(t)=e^{-n_i g(1)}\le16/27<0.796^2$.
 This possibility was separated before conditioning on an absent slot.
 
 ### Relaxing the support condition
 
 The same proof only needs $A\ge1$ and $\sum_j a_j b_j\ge1$ at **one**
 vertex of maximum inclusion probability under $\nu^*$ when $p<1$.
-These are conditional expected intersection sizes. For example, take
-a uniform law on the six pairs of four vertices and replace each vertex
+These are conditional expected intersection sizes. In (6) they
+give the projection bound, and in (7) they give the coefficient
+$(1-p)A+p$ of $\log(1+t)$. No later estimate uses intersection.
+For example, take a uniform law on the six pairs of four vertices
+and replace each vertex
 by a disjoint block of three coordinates. Each edge is the union of
 its two blocks. Opposite pairs give disjoint edges. For coefficients of
 equal magnitude, symmetry and uniqueness give the uniform minimizing law.

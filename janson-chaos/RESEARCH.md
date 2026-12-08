@@ -20,7 +20,7 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 order $d\ge2$, if every two monomials with nonzero coefficients share
 a variable, the comparison is strict. The coefficients can have arbitrary
 signs and magnitudes. No variable needs to occur in every monomial.
-See [optimized Gaussian tilts](OVERLAP.md).
+For $d\ge5$ the norm ratio is below $0.7965$. See [optimized Gaussian tilts](OVERLAP.md).
 
 **A necessary condition for a counterexample.** The [lower Stein modes](LOWER_MODES.md)
 must carry a definite amount of energy at every fixed order. The proof
@@ -160,14 +160,14 @@ uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core
 
 Unless indicated, the following are **author-only** results. Proof links include
 the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
-tracks the detailed results in rows 3.8 and 3.33–3.66.
+tracks the detailed results in rows 3.8 and 3.33–3.71.
 
 | Scope or condition | Conclusion | Evidence |
 |---|---|---|
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
 | Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
-| Real harmonic chaos, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
+| Real homogeneous harmonic polynomials, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
 | Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |
 | Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
 | $d\ge5$, $n\le6d^2/5$, or $d\ge13$, $n\le3d^2/2$ | Strict sharp comparison for real scalars | [P+C, finite certificate](SMALL_RADIAL.md) and [large orders](DAMPED.md) |
@@ -176,7 +176,7 @@ tracks the detailed results in rows 3.8 and 3.33–3.66.
 | $d\ge2$, joint cumulant $C\le V/7$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, signed sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) |
 | $d\ge5$, $0<s\le\rho_d=d^4/(196\cdot64^d)$ | Absolute deficit at least $10^{-5}s$ at unit variance, including [weighted limits](STABILITY.md) | [P+C, four Wick factors](FOUR_FACTORS.md) |
 | $d\ge5$, lower Stein energy $\le\rho_d/(1728^2 4^d)$ | Same deficit, with no restriction on the middle mode | [P+C, derivative covariance](LOWER_MODES.md) |
-| Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in arbitrary dimension | [P+C, overlap](OVERLAP.md) |
+| Squarefree chaos with pairwise intersecting support, $d\ge2$ | Strict in any dimension, gap greater than $1/750$ at unit variance for $d\ge5$ | [P+C, overlap](OVERLAP.md) |
 | $d\ge2$, $R\ge61/100$, $\delta\le3/40$ in the spread test | Relative deficit greater than $V/800$ for $V>0$ | [P+C, spread](SPREAD.md) |
 | $d\ge2$, largest asymmetric flattening norm $\omega\le1/(600\cdot34^d)$ | Strict sharp comparison. For odd $d\ge3$, $1/(147\cdot34^d)$ suffices | [P+C, asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) |
 | $d\ge90$, $n+4d/3\le3d^2/4$ | Strict sharp comparison even for Euclidean norms | [P+C, logistic weight](RADIAL_WEIGHT.md) |

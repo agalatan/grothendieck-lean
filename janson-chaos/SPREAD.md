@@ -21,7 +21,7 @@ $$
  \boxed{\quad 2/3\le\beta<2,\qquad
  \|Z\|_1\ge(61/100)\|Z\|_2
  \quad\Longrightarrow\quad
- \mathbb E[Z^2 K_\beta(F)]>\frac{\mathbb E Z^2}{2000}.\quad} \tag{1}
+ \mathbb E[Z^2 K_\beta(F)]>\frac{3\mathbb E Z^2}{5000}.\quad} \tag{1}
 $$
 Every nonzero centered quadratic form in a Gaussian vector satisfies
 the norm hypothesis, even if the form is indefinite. In particular
@@ -32,7 +32,7 @@ kernel is positive. The cross terms still need separate control.
 
 The key scalar inequality is
 $$
- K_\beta(x)>\frac{11/100}{x^2+6/25}-\frac{13}{400}
+ K_\beta(x)>\frac{11/100}{x^2+6/25}-\frac{13}{400}+\frac1{10000}
  \qquad(2/3\le\beta<2).                                      \tag{2}
 $$
 Indeed, Cauchy–Schwarz gives
@@ -97,8 +97,14 @@ For $\beta\ge1$ simply use $K_\beta\ge D/2$. Consequently it suffices
 to prove
 $$
  \frac1{16}\left(9D-\frac{r^2}3 W_0-\frac2{3r}W_1\right)
- >\frac{11/100}{x^2+6/25}-\frac{13}{400}.                     \tag{3}
+ >\frac{11/100}{x^2+6/25}-\frac{13}{400}+\frac1{10000}.          \tag{3}
 $$
+
+The constants $11/100,6/25,13/400$ and $r=10/7$ were tuned
+together. The certificate below reserves the displayed additive
+margin $1/10000$ over the original rational minorant throughout
+$x\ge0$. After Cauchy–Schwarz the net gain in (1) is at least
+$151/248000>3/5000$.
 
 With $M(x)=\int_0^\infty e^{-xs-s^2/2}\,ds$, [DRIFT](DRIFT.md) gives
 $W_0=2(1-xM)$, $W_1=\sqrt{2\pi}M$ and
@@ -167,7 +173,7 @@ This proves (4).
 
 ### Why an unbounded weighted moment is possible
 
-Let $d=5k+1$ run through even integers. For independent standard
+Take $d=5k+1$ with $k$ a positive odd integer, so $d$ is even. For independent standard
 normals $G,Y$ of weights $d/2,1$, take
 $$
  X=(G^2-1)/\sqrt2,\quad W=h_d(Y),\quad

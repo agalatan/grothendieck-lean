@@ -137,7 +137,10 @@ $$
 The parenthesis is positive. In the [resolvent sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md)
 the central coefficient vanishes, and each other term in
 $3(1-\mathbb E|F|/c)$ has absolute value at most
-$\sqrt V\sqrt{a_m}$ since $R_{2m/d}\le1/(1-m/d)$.
+$\sqrt V\sqrt{a_m}$. Indeed $0<H=w''\le2$ and the Mehler semigroup
+preserves this bound, so the resolvent satisfies
+$R_\beta=\int_0^\infty e^{-(2-\beta)t}P_t H\,dt\le2/(2-\beta)$.
+At $\beta=2m/d$ this cancels the factor $1-m/d$ in $z_m$.
 Thus the **total**, irrespective of individual signs, satisfies
 $$
  3(1-\mathbb E|F|/c)>V/72-4\sqrt V W/3\ge V/144 .
@@ -151,9 +154,25 @@ preserves $B,s$ and the absolute moment. For equality in the threshold
 first add an independent weight-$d$ Gaussian with coefficient $\sqrt t$
 and divide the sum by $\sqrt{1+t}$. Every projection used in $B$
 scales by $1/(1+t)$, since the cross term and centered Gaussian square
-have weight $2d$. Let $t$ decrease to zero. This also proves the same
-bound for jointly converging sequences of ordinary chaoses and modes
-with moment convergence, without assuming existence of a maximizer.
+have weight $2d$. Let $t$ decrease to zero. This constructs approximants to a
+weighted input without using external compactness.
+
+For an abstract sequence of ordinary chaoses $F_N$ with jointly
+convergent modes and moments, one can also handle the endpoint directly.
+Take $G_N=N^{-1/2}\sum_{j=1}^N W_j$ with independent unit squarefree
+monomials of order $d$ on fresh disjoint blocks. For
+$Y_N=(F_N+\sqrt t G_N)/\sqrt{1+t}$,
+$$
+ B(Y_N)=\frac{B(F_N)+t^2 B(W_1)/N}{(1+t)^2},\qquad
+ s(Y_N)=\frac{s(F_N)+t^2s(W_1)/N}{(1+t)^2}.
+$$
+All cross products are pure order $2d$ and the centered block
+projections are orthogonal. Fourth cumulants add for independent sums.
+If the limiting $B$ equals the positive cutoff then for each $t>0$
+the approximants $Y_N$ eventually lie strictly below it. Use (1),
+$\|Y_N-F_N\|_1\le 1-1/\sqrt{1+t}+\sqrt{t/(1+t)}$, and send $N$
+to infinity and then $t$ to zero. This argument needs no representation
+of the limiting law.
 
 There is a direct description on a positive-integer weighted space
 when $B=0$. A coordinate of weight $w\le h$ has

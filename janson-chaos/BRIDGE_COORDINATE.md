@@ -103,8 +103,8 @@ simultaneous negation, so its variance exceeds one.
 Its marginal density is proportional to
 $\varphi(x)\mathbb E g_\lambda(\sqrt{1-\eta^2}\,B+\eta xU)$.
 The factor multiplying $\varphi(x)$ is not log-concave.
-Its second derivative at zero has the strict positive
-sign of $\mathbb E g_\lambda''(\sqrt{1-\eta^2}\,B)$ and its first
+For all sufficiently small $\eta>0$, its second derivative at
+zero has the strictly positive sign of $\mathbb E g_\lambda''(\sqrt{1-\eta^2}\,B)$ and its first
 derivative vanishes.
 
 For general $s$ take $\alpha=\lambda/s^d$. Homogeneity identifies

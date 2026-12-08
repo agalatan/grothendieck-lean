@@ -23,8 +23,9 @@ In particular the conclusion holds for
 $$
  s\le \frac{3}{131072\cdot100^d}.
 $$
-The second assertion extends to countable positive-integer weighted chaos
-of total weight $d$ with $s\ge0$. For a stronger condition in terms of $s$ alone, [four Wick factors](FOUR_FACTORS.md)
+Both tests extend to countable positive-integer weighted chaos
+of total weight $d$, defining $X^2=\|\Pi_{2d}(F^2)\|_2^2-2$ there.
+For a larger range in terms of $s$ alone, [four Wick factors](FOUR_FACTORS.md)
 reuse the full-contraction argument below. The test on $X$ requires no
 separate estimate of $s$.
 
@@ -166,7 +167,15 @@ $$
 This proves (1) by (2). The bound on $s$ follows from $X^2\le2s/3$.
 For the weighted assertion use [joint approximation](LIMITS.md#realizing-a-weighted-polynomial-together-with-its-modes)
 and the endpoint smoothing argument of [Stability](STABILITY.md).
-No assertion on a weighted flattening is required.
+For clarity, the top-order product formula gives
+$\|\Pi_{2d}(F^2)\|_2^2=2+X^2$ on ordinary chaos. Joint approximation
+makes the weighted definition nonnegative and gives convergence of $X$.
+For a fresh Gaussian $Z$ of weight $d$, the top projection of
+$(F+\sqrt t Z)^2$ is $\Pi_{2d}(F^2)+2\sqrt t FZ+t(Z^2-1)$.
+The three terms are orthogonal, so normalization divides $X^2$ by
+$(1+t)^2$. This supplies strict approximants at the positive threshold
+in (1). Neither the external compactness theorem nor a weighted
+flattening is needed.
 
 The proof needs smallness in (4). In particular the factor $10^d$
 comes from dropping symmetrization on the partial contractions and

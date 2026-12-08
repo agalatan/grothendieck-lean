@@ -182,7 +182,7 @@ linear, impossible at ordinary order $d\ge2$.
 
 The factor $10^{-12}$ for positive weights does not carry over unchanged.
 Products of $d$ independent normals pass (3) with one weight $q$ and
-have $s=3^d-3$. Already at $d=26$, $10^{-12}s>c$. A weaker
+have $s=3^d-3$. Already at $d=25$, $10^{-12}s>c$. A weaker
 dimension-independent estimate is
 $$
  D\ge\frac{s}{\max(8\cdot10^{12},\,12000\cdot81^{d-1})}. \tag{5}
