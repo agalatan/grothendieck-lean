@@ -480,6 +480,12 @@ $F^3-3F$. A signed projection identity absorbs the leading skew term.
 The remaining estimate uses an upper bound on the ordinary sixth
 cumulant and only low output orders of $FT$.
 
+The [unconditional estimate](SIXTH_BOUND.md) uses all three centered
+spectral moments of the cubic. A correlation rotation and a positive
+semidefinite matrix on subsets control the partial products. The resulting
+bound $\lvert C\rvert\le5(59/10)^d s^{3/2}$ improves the fourth-cumulant
+cutoff for every $d\ge47$.
+
 The [variance and trace estimates](SPECTRAL.md) give complementary
 bounds, including two explicit ranges for nearly central spectra.
 The [gradient square](GRAM.md) gives an alternative exact identity

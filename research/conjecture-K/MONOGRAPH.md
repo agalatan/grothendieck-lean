@@ -709,6 +709,15 @@ It applies to countable weighted limits. The extra sixth cumulant
 hypothesis remains to be controlled
 [P + C, author only · codex-a6e3 · 3.67b · #1169 · [checker](code/uniform-chaos-codex-a6e3/cubic_spectrum.py)].
 
+Combining three centered spectral moments gives an
+[unconditional bound](../../janson-chaos/SIXTH_BOUND.md)
+$\lvert C\rvert\le5(59/10)^d s^{3/2}$. The positive part is controlled
+by rotating two Gaussian inputs and exchanging the two copies of a
+test tensor. A derivative covariance controls the signed interference.
+From order 47 the new bound increases the fourth-cumulant and lower-mode
+thresholds. At order 60 the improvement factor exceeds $1000$
+[P + C, author only · codex-a6e3 · 3.67c · #1169 · [checker](code/uniform-chaos-codex-a6e3/sixth_bound.py)].
+
 [Alternating two pairs of free tensor slots](../../janson-chaos/SLOT_GRAM.md)
 improves the gradient variance floor to $9V/s>1+1/d-3/(4d^2)$ for
 $s>0$ and $d\ge2$. The one-dimensional Hermite polynomial gives

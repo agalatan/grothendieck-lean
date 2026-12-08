@@ -19,6 +19,10 @@ uses only $s$ and has exponential base $64$. The smaller base in (1)
 comes at the price of an upper bound on the ordinary sixth cumulant.
 We require no signs on the individual connected contractions.
 
+A [second argument](SIXTH_BOUND.md) bounds both cumulants directly.
+It gives an unconditional fourth-cumulant cutoff with exponential
+base $34.81$ and requires no extra sixth-moment test.
+
 ## 1. A cancellation at order twice the degree
 
 Write $\Pi_k$ for orthogonal projection onto chaos $k$, $N=-L$ for
