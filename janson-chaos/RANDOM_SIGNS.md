@@ -27,13 +27,14 @@ $$
 $$
 In particular the strict sharp comparison holds on average over
 coefficient signs for all sufficiently large minimum orders, without
-an entropy or sparsity assumption. There is also a fixed-order statement.
-For every fixed lower bound $m\ge2$, uniformly as $D\to0$,
+an entropy or sparsity assumption. For any lower bound $m\ge2$,
+as $D\to0$ we also have
 $$
  1-M/c\ \ge\
  \left(\frac{3^{m-1}-1}{3^m-1}-o(1)\right)D .                       \tag{2}
 $$
-Thus the small-$D$ comparison holds in a single neighborhood valid
+The $o(1)$ in (2) is uniform over all $m\ge2$, including when $m$
+varies with $D$. Thus the comparison holds in a single neighborhood valid
 for every order from two. Both leading constants are best possible.
 
 These conclusions apply to **each fixed coefficient signing** when

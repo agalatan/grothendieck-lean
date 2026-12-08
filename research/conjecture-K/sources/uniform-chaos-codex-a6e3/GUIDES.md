@@ -9,6 +9,7 @@ exclusions appear in the [research questions](../../../../janson-chaos/OPEN_PROB
 | Row | Result and proof | Status |
 |---|---|---|
 | 3.33 | [Resolvent estimate](../../../../janson-chaos/RESOLVENT.md) gives a uniform $.90743$ bound and a quadratic error for harmonic tilts. | P+C |
+| 3.43a | [Posterior overlap](../../../../janson-chaos/POSTERIOR.md) bounds the conditional sign error, gives a sharp critical window under a multiplicity condition and controls exceptional coefficient signs under an entropy bound. | P+C |
 | 3.44 | The [Fourier proposition](../../../../janson-chaos/WARING.md) gives a strict deficit when little variance lies in any one dyadic interval of absolute values. [Block extensions](../../../../janson-chaos/BLOCKS.md) verify the hypothesis for high-degree small blocks and give a conditional version. No effective cutoff. | P |
 | 3.44a | [Averaged coefficient signs](../../../../janson-chaos/RANDOM_SIGNS.md) give the sharp relative deficit at high minimum order. [Common factors](../../../../janson-chaos/COMMON_FACTORS.md) give fixed-sign criteria. [Walsh covariance](../../../../janson-chaos/WALSH_COVARIANCE.md) rules out a pointwise sign inference. [Checker](../../code/uniform-chaos-codex-a6e3/class_signs.py) uses python-flint 0.9.0. | P + C · #1120 |
 | 3.45 | [Derivative energies](../../../../janson-chaos/ENERGIES.md) gives a triangular recurrence, a resolvent and a fourth-chaos counterexample to the auxiliary third-energy sign, including a multilinear transfer. The required first-energy sign remains open. | P, with C for example arithmetic |
@@ -63,6 +64,7 @@ for f in uniform resolvent check_collar summed matching cuts radial_weight trans
 do
   python3 -IB -O "$base/$f.py" || exit 1
 done
+python3 -IB -O "$base/posterior.py" || exit 1
 uv run --script "$base/drift.py" || exit 1
 uv run --script "$base/round11.py" || exit 1
 uv run --script "$base/class_signs.py" || exit 1

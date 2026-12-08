@@ -89,7 +89,8 @@ $$
  \mathbb E\min\left(\sum_{j\in P}|T_j|,\sqrt{2\sum_{j\in P}r_j}\right)
  +O\left(k^{-1}+\sqrt{D_*/k}\right).                                 \tag{3}
 $$
-The average on the right is over independent signs. In particular,
+The average on the right is over independent signs. The implicit
+constant in (3) is absolute. In particular,
 if $kD_*\to\infty$ and the middle term is $o(D_*)$, strict comparison
 follows eventually. For the criterion above take $P$ empty and
 $2k<g$. Full rank needs no limit.
