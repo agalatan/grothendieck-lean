@@ -1029,27 +1029,20 @@ structure NearGauss4QSlab where
   pUt2 : List Int
 """)
 
-    for b in range(5):
-        out.append(f"private def nearGauss4QSlabsB{b} : List NearGauss4QSlab :=")
-        out.append("  [")
-        batch = qslabs[b * 5 : (b + 1) * 5]
-        for idx, s in enumerate(batch):
-            comma = "," if idx + 1 < len(batch) else ""
-            pn2 = "[" + ", ".join(str(int(v)) for v in s["pN2"]) + "]"
-            put2 = "[" + ", ".join(str(int(v)) for v in s["pUt2"]) + "]"
-            out.append(
-                f"    ⟨{s['qL']}, {s['qR']}, {s['u2Fac']}, {s['u6Fac']}, "
-                f"{s['mFac']}, {s['ctFac']}, {s['rho4']}, {s['uLo']},"
-            )
-            out.append(f"      {pn2},")
-            out.append(f"      {put2}⟩{comma}")
-        out.append("  ]")
-        out.append("")
-
-    out.append(r"""/-- Certified 25-slab stereographic `q`-partition covering `[0, 76924 / 100000]`. -/
+    out.append(r"""/-- Certified stereographic `q`-partition covering `[0, 76924 / 100000]`. -/
 def nearGauss4QSlabs : List NearGauss4QSlab :=
-  nearGauss4QSlabsB0 ++ nearGauss4QSlabsB1 ++ nearGauss4QSlabsB2
-    ++ nearGauss4QSlabsB3 ++ nearGauss4QSlabsB4
+  [""")
+    for idx, s in enumerate(qslabs):
+        comma = "," if idx + 1 < len(qslabs) else ""
+        pn2 = "[" + ", ".join(str(int(v)) for v in s["pN2"]) + "]"
+        put2 = "[" + ", ".join(str(int(v)) for v in s["pUt2"]) + "]"
+        out.append(
+            f"    ⟨{s['qL']}, {s['qR']}, {s['u2Fac']}, {s['u6Fac']}, "
+            f"{s['mFac']}, {s['ctFac']}, {s['rho4']}, {s['uLo']},"
+        )
+        out.append(f"      {pn2},")
+        out.append(f"      {put2}⟩{comma}")
+    out.append(r"""  ]
 
 /-- Drift polynomial `(1 + u²)³ · (c_lo / (24 · 10⁸)) · (1 - 2 W² / 3)` scaled by `5184 · 10³⁰`. -/
 def nearGauss4DriftPoly : List Int :=
@@ -1358,24 +1351,7 @@ private theorem sumTierHigh4_t2_eq (k l : ℕ) :
     env_6_2_ok, env_6_4_ok, env_6_6_ok, env_6_8_ok, env_6_10_ok,
     env_6_12_ok]
 
-private theorem qslabs_chain_ok : checkSlabChain4 0 nearGauss4QSlabs = true := by decide +kernel
-private theorem qslabs_b0_ok :
-    nearGauss4QSlabsB0.all checkNearGauss4OneSlab = true := by decide +kernel
-private theorem qslabs_b1_ok :
-    nearGauss4QSlabsB1.all checkNearGauss4OneSlab = true := by decide +kernel
-private theorem qslabs_b2_ok :
-    nearGauss4QSlabsB2.all checkNearGauss4OneSlab = true := by decide +kernel
-private theorem qslabs_b3_ok :
-    nearGauss4QSlabsB3.all checkNearGauss4OneSlab = true := by decide +kernel
-private theorem qslabs_b4_ok :
-    nearGauss4QSlabsB4.all checkNearGauss4OneSlab = true := by decide +kernel
-
-theorem checkNearGauss4QSlabs_ok : checkNearGauss4QSlabs = true := by
-  unfold checkNearGauss4QSlabs
-  rw [qslabs_chain_ok, Bool.true_and]
-  unfold nearGauss4QSlabs
-  simp only [List.all_append, qslabs_b0_ok, qslabs_b1_ok, qslabs_b2_ok, qslabs_b3_ok,
-    qslabs_b4_ok, Bool.and_self]
+theorem checkNearGauss4QSlabs_ok : checkNearGauss4QSlabs = true := by decide +kernel
 
 theorem checkChaos4NearGauss_ok : checkChaos4NearGauss = true := by
   unfold checkChaos4NearGauss

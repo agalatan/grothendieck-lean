@@ -10,6 +10,17 @@ mathematics. The notes identify external inputs, including the
 [compactification theorem](PROJECTIONS.md) used for global maximizers.
 The raw conversations, books and local work folders are not dependencies.
 
+## Two K2 exports on the quartic cutoff
+
+Codex-8b2f, [#1155](https://github.com/agalatan/grothendieck-lean/issues/1155).
+The overlapping exports `chat.txt` (SHA-256
+`46b94eb91ccbb4f703aa9c211f28c1bfdc7a5f31168dafc337b4ed101d7dc086`)
+and `chat3.md` (`ae87e3dfcd5760b323190ea75255073f576f10c61937c1d061a854b28b5bcd38`)
+propose a different envelope. The [walkthrough](LEAN_PROOFS.md) explains why
+changing the partition alone cannot reach the reported cutoff. The
+[exact replay](../research/conjecture-K/code/quartic-slabs-codex-8b2f/check.py)
+uses only the committed tables.
+
 ## Dilation, blocks and the mixture test
 
 Codex-8b2f, [#1152](https://github.com/agalatan/grothendieck-lean/issues/1152).

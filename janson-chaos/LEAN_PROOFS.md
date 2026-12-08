@@ -362,13 +362,39 @@ diagram estimate [`Chaos4.sixth_cumulant_le_sym`](Chaos/Fourth/WickSixSym.lean#L
 In [`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`](Chaos/Fourth/NearGauss.lean#L2362-L2447)
 it sets $W_c^2=3a_2/(2s)$, $T_c=\sqrt{1-W_c^2}$,
 $u=W_c/(1+T_c)$ and $q=a_3/(3a_1+a_3)\le10/13$.
-The [25 intervals in $q$](Chaos/Fourth/NearGaussCheck.lean#L1311-L1321)
-use [integer Bernstein tests in $u$](Chaos/Fourth/NearGaussCheck.lean#L1371-L1416)
-to compare the order-$s^{3/2}$ upper bound with the order-$s$ negative term.
-[`checkNearGauss4QSlabs_ok` and `checkChaos4NearGauss_ok`](Chaos/Fourth/NearGaussCheck.lean#L2419-L2451)
-assemble the kernel-checked tests. The
+The [seven intervals in $q$](Chaos/Fourth/NearGaussCheck.lean#L1216-L1241)
+have endpoints $0,53000,67500,73000,75300,76300,76700,76924$ divided by $10^5$.
+The [integer Bernstein tests in $u$](Chaos/Fourth/NearGaussCheck.lean#L1297-L1342)
+compare the order-$s^{3/2}$ upper bound with the order-$s$ negative term.
+[`checkNearGauss4QSlabs_ok` and `checkChaos4NearGauss_ok`](Chaos/Fourth/NearGaussCheck.lean#L2354-L2360)
+check the whole partition with one kernel decision and assemble the tests. The
 [last comparison](Chaos/Fourth/NearGauss.lean#L2801-L2871) uses
 $(2578/10)\sqrt s<1$. This retains a strict gain even as $s$ tends to zero.
+
+**Why seven intervals?** For this checker with its present constants and
+tables, seven is minimal (paper argument with an
+[exact replay](../research/conjecture-K/code/quartic-slabs-codex-8b2f/check.py),
+codex-8b2f, [#1155](https://github.com/agalatan/grothendieck-lean/issues/1155)).
+At $u=12/25$ the lower-endpoint test forces every admissible interval in
+$u$ to contain this point. In integer $q$ units take the successive barriers
+$0,54000,68500,73600,75640,76500,76900$. For any consecutive pair $(L,R)$,
+a row with $q_L\le L$ and $q_R\ge R$ needs at least the four scalar factors
+computed at $(L,R)$. Its two polynomial values at $u$ must exceed the
+floors of the required square roots at $L$. The remainder is nondecreasing
+in these six inputs, since every multiplier at this point is nonnegative.
+Even these lower estimates give a negative main margin for every positive
+divisor of $360$ allowed for $\rho_4$. By induction six rows end below
+$76900$, short of $76924$. Lean only uses the positive seven-row certificate.
+
+**Can the same tables reach $1/58000$?** The supplied K2 accounts
+(`chat.txt`, lines 4627–4631, and `chat3.md`, lines 33463–33465) report
+this cutoff for a different envelope. The replay above also tests the last
+row, which has $q_L\le76923$ and $q_R=76924$. At $u=12/25$ even the
+relaxed margin is negative for $M_{10}=2574$, and the drift is positive.
+Thus every partition with the current auxiliary tables needs integer
+$M_{10}\ge2575$. The [strict scalar check](Chaos/Fourth/NearGaussCheck.lean#L950-L952)
+$M_{10}^2<100\,S_{1,\rm den}$ then forces $S_{1,\rm den}\ge66307$.
+Repartitioning alone cannot recover the proposed cutoff.
 
 ### Remaining cumulants — what a certificate proves
 

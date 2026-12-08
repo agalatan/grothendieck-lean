@@ -26,7 +26,7 @@ projections (`Chaos/Fourth/WickProd.lean`), and the symmetric diagram sixth-cumu
    expands `-(1/4) E[steinPhi'Eps4 ε (F) uTot4P(F)]` across
    `(k, ℓ) ∈ {2, 4, 6} × {0, 2, 4, 6, 8, 10, 12}`, kills centered modes `ℓ ∈ {0, 8, 10, 12}` and
    off-diagonal chaos terms by Ornstein–Uhlenbeck orthogonality, and passes to `ε_N → 0`.
-4. **25-slab stereographic Bernstein certificate** (`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`):
+4. **Stereographic Bernstein certificate** (`chaos4_l1_lt_sqrt_two_div_pi_of_s_le`):
    evaluates `checkNearGauss4QSlabs` in stereographic coordinates `(u, q)` using
    `Chaos4.sixth_cumulant_le_sym` to prove `∫ |F| < √(2 / π)` for all `sParam F ≤ 1 / 66500`.
 -/
@@ -2067,7 +2067,7 @@ theorem chaos4_l1_sub_cGauss_le_two_step {d : ℕ} {F : MvPolynomial (Fin d) ℝ
     ring
   linarith
 
-/-! ### Section 4: 25-slab stereographic Bernstein certificate (`0 < s ≤ 1 / 66500`) -/
+/-! ### Section 4: Stereographic Bernstein certificate (`0 < s ≤ 1 / 66500`) -/
 
 private lemma evalInt_pPow4 (p : List Int) : ∀ (n : ℕ) (x : ℝ),
     evalInt (pPow4 p n) x = (evalInt p x) ^ n
