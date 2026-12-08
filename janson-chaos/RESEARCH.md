@@ -211,7 +211,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.79.
 | Squarefree, no three disjoint edges, $d\ge12$ | Strict for maximum squared coefficient mass per vertex at most $1/40$ at unit variance, with higher caps for larger orders | [P+C, balanced supports](BALANCED.md) |
 | Squarefree, no three disjoint edges, largest triple codegree $L$ | Strict for $d\ge100$ and $L\le(57/50)^d$, with stronger ranges for larger orders | [P+C, matching number two](TWO_MATCHING.md) |
 | $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
-| Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
+| Every real $d\ge1$ | Norm ratio $<0.90743$ | [P+C, resolvent estimate](RESOLVENT.md) |
+| Separately harmonic with $j_i\le n_i$, including squarefree, $d\ge5$ | Strict for tilt cost at least $.34$ from degree five or $.2642$ from degree twenty | [P+C, tilted spectrum](RESOLVENT.md#an-error-quadratic-in-the-inverse-degree) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
 | Real homogeneous harmonic polynomials, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
 | Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |

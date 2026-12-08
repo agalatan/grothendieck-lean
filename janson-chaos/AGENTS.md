@@ -38,6 +38,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Shared coefficients, radial recurrences or sums of independent blocks | [Blocks](BLOCKS.md) |
 | Dimension thresholds from radial Fourier estimates | [Radial weight](RADIAL_WEIGHT.md) |
 | Angular slices, small orders and radial intervals | [Damped weight](DAMPED.md) and [Finite cutoffs](SMALL_RADIAL.md) |
+| Uniform projection bounds, resolvent splitting or the spectrum after a harmonic tilt | [Resolvent estimate](RESOLVENT.md) |
 | Approximate eigenfunctions or subspace degree losses | [Gaussian mixture](MIXTURE.md) and [Shifted weight](SHIFT.md) |
 | Pointwise or time-integrated signs for the gradient square | [Terminal integrals](ABSORPTION.md) |
 | Higher variations and tilted conditional densities | [Mixed variations](TILT.md) |

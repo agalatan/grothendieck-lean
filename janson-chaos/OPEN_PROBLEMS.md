@@ -13,6 +13,11 @@ optimal global relative slope in [mixed stability](MIXED_STABILITY.md)
 equal to its limiting value $1/96$? Can one bridge the intermediate
 coefficients between the [two Waring perturbation ranges](WARING.md#explicit-balls-for-mixed-wick-perturbations)?
 
+The [resolvent projection bound](RESOLVENT.md) now gives $.90743$
+in every degree. Can one combine its scalar approximation error with a
+constraint specific to a single chaos level? A continuous multiplier
+peaked at one cannot alone beat the [cosine example](MIXTURE.md#why-a-bound-for-approximate-eigenfunctions-alone-cannot-be-sharp).
+
 ## 1. Control the whole signed remainder
 
 In [Stein notation](STEIN.md) the precise missing bound is
