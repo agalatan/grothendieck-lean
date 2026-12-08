@@ -231,7 +231,8 @@ tracks the detailed results in rows 3.8 and 3.33–3.80.
 | Unit real chaos, $d>2$, gradient matrix $A$, $m=\mathbb E F^3$ | Upper bound on Stein variance after removing the quadratic and skewness terms, and a signed residual estimate | [P+C, full quadratic projection](STEIN.md#keep-the-full-quadratic-projection) |
 | Unit real chaos, $d\ge2$ | Only a single Wick power maximizes the absolute unscaled mixed cumulant. Its normalized ratio grows as $\sqrt5(125/27)^d/(8\cdot3^{1/4})$ | [P+C, Hermite maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization) |
 | Real unit chaos of order $d\ge2$ | Squared relative error $\le K V$ with $K<0.14881842$, and a smaller bound on positive excess | [P+C, sharp Stein test variance](STEIN.md#sharp-variance-for-the-stein-test) |
-| Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
+| Every real $d\ge1$ | Norm ratio $<0.90743$ | [P+C, resolvent estimate](RESOLVENT.md) |
+| Separately harmonic with $j_i\le n_i$, including squarefree, $d\ge5$ | Strict for tilt cost at least $.34$ from degree five or $.2642$ from degree twenty | [P+C, tilted spectrum](RESOLVENT.md#an-error-quadratic-in-the-inverse-degree) |
 | Weighted elementary symmetric forms in independent standard normals, $d\ge2$ | Strict in all dimensions, squared ratio below $12/19$ from order five | [P+C, product weights](SYMMETRIC.md) |
 | Real homogeneous harmonic polynomials, $n\le1.5d^2$ from order five or $n\le1.93d^2$ from order 500 | Strict, including arbitrary squarefree coefficients | [P+C, harmonic ranges](SYMMETRIC.md#a-stronger-range-for-scalar-harmonic-chaos) |
 | Squarefree chaos with small squared slice covariances relative to the Jensen gain | Strict under the explicit test (1) | [P+C, interpolation](SLICES.md) |

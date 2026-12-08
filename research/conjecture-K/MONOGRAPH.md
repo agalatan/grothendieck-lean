@@ -694,17 +694,18 @@ gradient fraction $T$ satisfying $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$.
 The complement is unrestricted. A separate matrix test applies from
 order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
-**Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
-chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
-Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.
-The gradient of $g=T_c f$ is controlled pointwise by the Gaussian isoperimetric profile of its value.
-Integration by parts with an odd polynomial then bounds the mass of $f$ in the target degree.
-Two mixed terms involving $f$ make the spectral weight positive in every degree. For a normalized
-square-free multilinear chaos of order at least two, a coordinate of influence at least $0.954$
-already implies the sharp Gaussian comparison.
-The bound is uniform as $d$ increases. The sharp comparison with $\sqrt{2/\pi}$ remains open
-in general [P + C, author only · codex-a6e3 · 3.33 · [proof](sources/uniform-chaos-codex-a6e3/PROOF.md)
-and [checker](code/uniform-chaos-codex-a6e3/uniform.py)].
+**Uniform real chaos bound.** In every dimension and positive degree,
+a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
+Split a smoothed sign into an approximation error and a function with
+controlled gradient. Completing the square at each Hermite level gives
+a positive multiplier with zero derivative at the target. For tilted
+separately harmonic blocks, the spectral distribution is a mixture of
+shifted negative binomial sums. The resulting error in (7) is quadratic
+in the inverse degree. The [earlier argument](sources/uniform-chaos-codex-a6e3/PROOF.md)
+also covers a multilinear coordinate of influence at least $.954$ from
+order two. The sharp comparison remains open in general.
+[P + C, author only · codex-a6e3 · 3.33 · #1087 · [proof](../../janson-chaos/RESOLVENT.md)
+and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
 for every cubic of H₂,₁; the same bound with every Gaussian buffer, E|q + √v·W| ≤ (√π/2)√(u + v) for every v ≥ 0
