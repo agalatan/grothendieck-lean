@@ -99,6 +99,10 @@ also covers arbitrary matching number if a set of coordinates meets
 each edge in one or two places. For [matching number two](TWO_MATCHING.md)
 the [balanced case](BALANCED.md) also works without triple codegree
 bounds when the largest tilted vertex mass is sufficiently small.
+The [averaged cover bound](BALANCED.md#a-test-allowing-exceptional-vertices)
+allows larger individual masses. Can the probability of three hits
+be controlled directly when $\sum_i p_i^3/(1+p_i)>.046$ at $d\ge2500$?
+The current estimate charges half the expected excess over one hit.
 The [large marginal test](BALANCED.md#large-coordinate-marginals)
 handles tilted mass at least $.78$ from $d=50$. Can one cover the
 intermediate range? The first remaining

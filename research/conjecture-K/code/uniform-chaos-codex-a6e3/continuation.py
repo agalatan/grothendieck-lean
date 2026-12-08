@@ -68,6 +68,32 @@ def covers():
         print("PASS d >=", d, "tilted marginal <=", x)
 
 
+def dispersion():
+    # Keep the individual factors in the mixed quadratic projection.
+    rho, a = Q(7, 10), Q(4, 3)
+    require(Q(1, 4) <= rho < 1 and a > 1, "weight domain")
+    for d, h, cap in [(20, ".283", ".030"), (50, ".269", ".039"),
+                      (100, ".264", ".042"), (500, ".26", ".045"),
+                      (2500, ".2584", ".046")]:
+        h, cap = Q(h), Q(cap)
+        z = 2*h-Q(1, 2)+(1+2*rho)*cap
+        require(0 < z < Q(1, 2) and 8*a**3*z < 27*(a-1)**2, "cover average")
+        bracket = 1+(1/rho-1)*a*z
+        require(bracket < 2*(1/rho-1)*a, "increasing in H")
+        lower = sum(h**k/factorial(k) for k in range(7))
+        require((rho+(1-rho)/lower)*bracket < 1, "dispersion bound")
+        print("PASS d >=", d, "aggregate tilt <=", cap)
+    lines = 2*(17**2+17+1)
+    n = 5000
+    require(lines == 614 and 18+3 >= 20 and 37**2 < 4*lines, "incidence obstruction")
+    require(max(Q(18, lines), Q(3, n)) < Q(1, 6), "largest marginal")
+    require(lines*Q(18, lines)**3+Q(1, 216)+Q(27, n**2) < Q(".030"),
+            "example aggregate tilt")
+    require(Q(1, 288)+(Q(324, lines)+Q(1, 36)+Q(9, n))/2 < Q(".283"),
+            "example cost")
+    require(Q(1, 6) > Q(".08"), "example exceeds the old cap")
+
+
 def tail_coefficients(poly):
     # Integral from s to infinity of exp(-x)*poly(x) = exp(-s)*H(s).
     result = []
@@ -146,5 +172,6 @@ if __name__ == "__main__":
     ctx.prec = 180
     mixed_gap()
     covers()
+    dispersion()
     cubic()
     quintic()

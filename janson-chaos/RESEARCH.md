@@ -17,8 +17,10 @@ holds. A strict pointwise inequality is compatible with supremum $c$.
 [Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
 
 **A subspace seeing only orders one and two.** The underlying mixed
-quadratic inequality and conditioning argument were [independently
-checked](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458).
+quadratic inequality and conditioning argument are paper proofs.
+[Gemini](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511868040)
+and [Claude](https://github.com/agalatan/grothendieck-lean/pull/1067#issuecomment-7511992458)
+read them step by step at revision 587bad61b and found no blocker.
 The quantitative improvements below are **P+C, author only**. For any $d\ge2$,
 [the sharp mixed-quadratic inequality](MIXED_QUADRATIC.md) gives strict
 comparison when the only degrees in some orthogonal block are one and
@@ -27,7 +29,10 @@ any set meeting every edge once or twice. A [two-vertex cover](TWO_MATCHING.md)
 gives an explicit gap of $1/(2000d)$ at unit variance. The same note
 treats matching number two under bounds on triple codegrees.
 [Small marginal probabilities](BALANCED.md) give a separate sufficient
-condition with no restriction on triple codegrees. In particular, as
+condition with no restriction on triple codegrees. An
+[aggregate test](BALANCED.md#a-test-allowing-exceptional-vertices)
+allows exceptional vertices when $\sum_i p_i^3/(1+p_i)\le .030$
+from order twenty. In particular, as
 $d\to\infty$ it suffices that the largest sum of squared coefficients
 through a vertex tends to zero, at unit variance and matching number
 at most two. The [large coordinate test](BALANCED.md#large-coordinate-marginals)
