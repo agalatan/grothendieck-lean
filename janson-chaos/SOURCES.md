@@ -381,7 +381,8 @@ PYTHONOPTIMIZE=1 uv run --script "$wbase/verify_all_even_waring_and_nontransvers
 For Lean verification use the
 [package instructions](README.md) and [axiom report](Axioms.lean).
 
-From `janson-chaos/`, compare the certificates with the committed Lean
+For the retired certificate proofs, work in [the archived `janson-chaos/`](https://github.com/agalatan/grothendieck-lean/tree/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos).
+Compare the certificates with the committed Lean
 sources and run the generator tests with
 
 ```sh

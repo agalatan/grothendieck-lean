@@ -15,6 +15,11 @@ Provenance and zero-float verification package for [`../../sources/fourth-chaos-
 ```sh
 python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_sos.py
 python3 -IB -O research/conjecture-K/code/fourth-chaos-gemini-753f/verify_v4_symbolic.py
+```
+
+Run the generator and its tests from the root of the [original 16-row revision](https://github.com/agalatan/grothendieck-lean/tree/4aa78f1201c3e77074ac84d1c10c18418311945f).
+
+```sh
 python3 tools/gen_fourth_chaos.py --check
 python3 scripts/test_gen_fourth_chaos.py
 ```

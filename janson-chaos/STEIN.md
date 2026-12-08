@@ -83,7 +83,7 @@ therefore gives
 $$
  (\mathbb E|F|-c)^2\le\frac{d-1}{6\pi d}s-\frac{d-2}{8\pi d}m^2.
 $$
-This controls the magnitude of the error. The desired sign remains open.
+This controls the magnitude of the error. The [phase argument](Chaos/Core/EntropyReal.lean) gives its sign.
 For $d>2$, $R=|X|^2-n$ is orthogonal to $F$ and
 $\mathbb E[R(T-mF/2)]=2(d-1)$. Since $\mathbb ER^2=2n$, Cauchy–Schwarz
 gives the [joint dimension and skewness bound](https://github.com/agalatan/grothendieck-lean/blob/68c946239f3a1eced2b86c60ae49607f753b7af1/janson-chaos/Chaos/AnyOrder.lean#L202-L225)
@@ -106,7 +106,7 @@ $$
 $$
 This evaluates the real endpoint in
 [codex-4db8's interpolation](https://github.com/agalatan/grothendieck-lean/issues/1196).
-The remaining Lean step is to prove its sign by controlling the interior.
+The [interior derivative](Chaos/Core/EntropyComparison.lean) proves the sign in Lean.
 
 Use $h_a(x)=a\arctan(x/a)$ for $a\ne0$ and $h_0=0$.
 Its derivative is $a^2/(x^2+a^2)$ with $0/0$ interpreted as zero.
@@ -343,7 +343,7 @@ $$
 $$
 The first coefficient replaces $1/4$ in the centered estimate, reducing
 the squared bound by more than 40 percent. Sharpness concerns the variance
-over all laws. The sign of $\Delta$ for general chaos remains open.
+over all laws. The [phase proof](Chaos/Core/EntropyStrict.lean) gives $\Delta>0$ for every normalized higher chaos.
 
 Put $G(t)=tM(t)=1-w(t)$ and, for $t>0$, set $x=t^2$ and
 $$
