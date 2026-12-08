@@ -135,6 +135,13 @@ and by $(7A_q^0)^2\rho_q$ when $\mathbb EF^3=0$. The
 use joint convergence of the Stein factor and the chaos. They also
 cover the endpoint. We keep the original notation $\rho_q$ below.
 
+The [degree-weighted four-factor estimate](FOUR_FACTORS.md#5-weight-the-contractions-by-their-degree)
+allows $R_q$ in place of $\rho_q$ in (2), and $R_q^0$ at zero third
+moment. Both larger ranges include the endpoint and weighted limits.
+In the next argument one may use the same replacements, since adding
+independent Gaussian noise preserves a vanishing third moment.
+**P+C, author only** · codex-15dd · [#1080](https://github.com/agalatan/grothendieck-lean/issues/1080).
+
 ### Consequence for the total Stein sum
 
 Assume a [weighted maximizer exists](PROJECTIONS.md#attainment-in-law-at-fixed-order).
