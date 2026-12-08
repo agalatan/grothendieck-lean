@@ -108,3 +108,30 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Third.Statement.real_third_chaos_l1_lt_sqrt_two_div_pi
 #print axioms Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
 #print axioms Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
+
+-- Polynomial Stein identities, the signed deficit and the quadratic comparison.
+#print axioms Chaos.Core.WienerChaos.abs_moment_deficit
+#print axioms Chaos.Core.WienerChaos.abs_moment_deficit_lower
+#print axioms Chaos.Core.WienerChaos.centered_gamma_moment
+#print axioms Chaos.Core.WienerChaos.gamma_moment
+#print axioms Chaos.Core.WienerChaos.gamma_moment_weighted
+#print axioms Chaos.Core.WienerChaos.hermite_four_gamma
+#print axioms Chaos.Core.WienerChaos.hermite_two_gamma
+#print axioms Chaos.Core.WienerChaos.l1_le_quadratic
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_polynomial_moments
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_stein_remainder
+#print axioms Chaos.Core.WienerChaos.l1_lt_quadratic
+#print axioms Chaos.Core.WienerChaos.pair_l1_le_quadratic
+#print axioms Chaos.Core.WienerChaos.pair_l1_lt_quadratic
+#print axioms Chaos.Core.WienerChaos.quadratic_abs_moment_gap
+#print axioms Chaos.Core.WienerChaos.quadratic_centered_gamma
+#print axioms Chaos.Core.WienerChaos.quadratic_fluctuation
+#print axioms Chaos.Core.WienerChaos.quadratic_fourth_le
+#print axioms Chaos.Core.WienerChaos.quadratic_gamma_variance
+#print axioms Chaos.Core.WienerChaos.quadratic_remainder
+#print axioms Chaos.Core.WienerChaos.stein_chain
+#print axioms Chaos.Core.WienerChaos.two_step_stein
+#print axioms Chaos.Core.complex_wick11_l1_le
+#print axioms Chaos.Core.complex_wick11_l1_lt
+#print axioms Chaos.NearGauss.steinG_curvature_lower
+#print axioms Chaos.NearGauss.steinG_second_neg

@@ -67,7 +67,7 @@ $$
  \qquad
  V\le\frac{d-1}{3d}s-\frac{d-2}{4d}m^2.
 $$
-The [centered Stein estimate](Chaos/NearGauss/AbsoluteMoment.lean#L120-L133)
+The [centered Stein estimate](Chaos/NearGauss/AbsoluteMoment.lean#L121-L134)
 therefore gives
 $$
  (\mathbb E|F|-c)^2\le\frac{d-1}{6\pi d}s-\frac{d-2}{8\pi d}m^2.
@@ -75,7 +75,7 @@ $$
 This controls the magnitude of the error. The desired sign remains open.
 For $d>2$, $R=|X|^2-n$ is orthogonal to $F$ and
 $\mathbb E[R(T-mF/2)]=2(d-1)$. Since $\mathbb ER^2=2n$, Cauchy–Schwarz
-gives the [joint dimension and skewness bound](Chaos/AnyOrder.lean#L177-L201)
+gives the [joint dimension and skewness bound](Chaos/AnyOrder.lean#L197-L220)
 $$
  n\left(s-\tfrac32m^2\right)\ge6d(d-1).
 $$
@@ -101,8 +101,55 @@ $$
 The sums over modes always start at $m=1$. At $d=2$ the correction vanishes.
 The weighted square is positive since $h>0$ and $T$ has nonconstant leading
 term. [MODES](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) gives the full derivation and a skewness test.
-For the formal integration-by-parts input see [Stein.lean](Chaos/Core/Stein.lean),
-`PolyBoundC1.chaos_stein_F`.
+
+### The signed identity in Lean
+
+**Lean** · codex-8dc2 · [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062)
+and [#1085](https://github.com/agalatan/grothendieck-lean/issues/1085).
+The [Lean convention](Chaos/NearGauss/Kernel1D.lean) for the Stein solution
+is $\phi'-x\phi=|x|-c$. Set $G(x)=x\phi(x)=c(1-g(x))$ and
+$W=\Gamma(F,F)-d=dT$. The [curvature proof](Chaos/NearGauss/Curvature.lean)
+differentiates $G$ across zero and proves
+$$
+ G''-xG'+G=3\phi'+c,\qquad
+ -G''(x)>\frac{6c}{x^4+10x^2+15}.
+$$
+For $x>0$ the difference between $\phi(x)+1$ and
+$c(x^4+9x^2+8)/(x(x^4+10x^2+15))$, multiplied by $e^{-x^2/2}$,
+is strictly increasing. Its upper bound $c/x$ forces it to be negative.
+Evenness and the direct value at zero complete the curvature estimate.
+
+The [chain rule tested against a polynomial](Chaos/NearGauss/TwoStep.lean)
+applied with weight $W$ gives the equivalent [deficit identity](Chaos/NearGauss/Signed.lean)
+$$
+ 3d^2(c-\mathbb E|F|)=\mathbb E[W^2(-G''(F))]+\mathbb E[((L+d)W)G(F)] .
+$$
+For $d>1$ the first term is strictly positive because
+$\mathbb E[|X|^2 W]=2d(d-1)$. Thus a nonnegative second term suffices.
+At $d=2$ each centered square of a first derivative lies in the second
+chaos, so $(L+2)W=0$. Rescaling gives strict comparison for every
+nonzero real quadratic chaos. Phase averaging gives the complex result for
+any two quadratic components on the same Gaussian space. The
+[explicit bidegree $(1,1)$ theorem](Chaos/NearGauss/Wick11.lean) applies to
+$\sum_{ij}c_{ij}(Z_i\overline{Z_j}-\delta_{ij})$ for arbitrary complex coefficients
+and $Z_j=(X_j+iY_j)/\sqrt2$. Both real and complex weak forms include zero.
+For higher orders one still needs to control the signed term relative to the weighted square.
+
+The [quantitative bound](Chaos/NearGauss/Deficit.lean) uses the tangent
+to $6c/(y^2+10y+15)$ at $a\ge0$. If $\mathbb E[F^2W^2]\le a\mathbb EW^2$,
+the first term is at least $b=6c\mathbb EW^2/(a^2+10a+15)$.
+As $\phi$ decreases from $\phi(0)=0$ on the positive half-line and is odd,
+$G\le0$. The Stein equation and $\phi'\ge-c$ give $G(x)\ge-|x|$.
+Thus Cauchy–Schwarz bounds the second term below by $-\|(L+d)W\|_2$.
+The theorem `l1_lt_of_polynomial_moments` proves strict comparison whenever
+$\mathbb E[((L+d)W)^2]<b^2$. Both hypotheses use only polynomial moments.
+For $d\le1$ one has $W=0$, so the strict premise cannot hold.
+
+At order two [the fourth-moment calculation](Chaos/Core/QuadraticMoments.lean)
+gives $\mathbb EW^2=2s/3$ and $\mathbb EP^4\le15(\mathbb EP^2)^2$
+for any quadratic chaos $P$. Cauchy–Schwarz with $P=F,W$ gives $a=15$.
+Consequently `quadratic_abs_moment_gap` proves $c-\mathbb E|F|\ge cs/1170$
+at unit variance. The coefficient is a lower bound. Its optimal value is unknown.
 
 For $B=\mathbb E[F^2T^2]$, Jensen under $T^2/V$ gives the quick test
 $$
