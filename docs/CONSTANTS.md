@@ -108,7 +108,9 @@ gives the cap $142633/200000$ and reciprocal $200000/142633>1.4022$.
 The [Lean reduction](../Grothe/LowerAnalytic/HalfTiltResult.lean) `HalfTilt.lower_of_comparisons`
 assumes [`SphereComparison`](../Grothe/LowerAnalytic/HalfTiltAligned.lean) at 14 fixed
 remote radii and [`ProfileComparison`](../Grothe/LowerAnalytic/HalfTiltFixed.lean)
-for nine profile bands. Both Gaussian comparisons remain open in Lean.
+for nine profile bands. The further reduction `HalfTilt.lower_of_sectors` proves both
+from three open analytic estimates on [six coefficients and a first variation](../Grothe/LowerAnalytic/HalfTiltSectors.lean)
+and [scalar Gaussian prices](../Grothe/LowerAnalytic/HalfTiltBridge.lean).
 `HalfTilt.exterior_bound` proves the cap unconditionally for $t\le 0.75881$ and $t\ge 0.88175$.
 
 | number | what it is | where |

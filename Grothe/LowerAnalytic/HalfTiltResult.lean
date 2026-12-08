@@ -1,7 +1,8 @@
 import Grothe.LowerAnalytic.CapNodes
+import Grothe.LowerAnalytic.HalfTiltBridge
 import Grothe.LowerAnalytic.HalfTiltEnd
-import Grothe.LowerAnalytic.HalfTiltFixed
 import Grothe.LowerAnalytic.HalfTiltRetune
+import Grothe.LowerAnalytic.HalfTiltSectors
 
 /-!
 # Reduction to the two interior Gaussian comparisons
@@ -84,5 +85,13 @@ theorem lower_of_comparisons (hs : SphereComparison) (hp : ProfileComparison)
     rwa [VOf, map_smul, inner_smul_right, hw, Complex.ofReal_re] at h
   have hT := transferInputs_of_witnessCap (by norm_num) (by norm_num) 2 hcap
   exact le_trans (by norm_num) (transfer_lower hT hK)
+
+/-- It suffices to check a one-coordinate inequality on six complex numbers,
+the directional estimate for a single remote cubic, and scalar Rice prices.
+This statement still has three analytic hypotheses. -/
+theorem lower_of_sectors (hs : SectorComparison) (hv : VariationComparison) (hp : RicePrices)
+    {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K := by
+  have hc := base_of_sectors hs hv
+  exact lower_of_comparisons (spheres_of_base hc hp) (profiles_of_base hc hp) hK
 
 end Grothe.LowerAnalytic.HalfTilt

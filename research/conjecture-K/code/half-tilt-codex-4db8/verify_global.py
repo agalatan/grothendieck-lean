@@ -1,7 +1,8 @@
-"""Global cubic comparison and Lean band checks. Agent-ID: codex-4db8, #1241.
+"""Global cubic comparison and Lean band checks. Agent-ID: codex-4db8, #1241, #1245.
 
 Run with python3 -IB verify_global.py. This checks the original bands
-in GLOBAL.txt §§1–4. For the alternative shoulder proof in Appendix A
+in GLOBAL.txt §§1–4 and the exact Rice data in HalfTiltPrices.lean.
+For the alternative shoulder proof in Appendix A
 also run check.py, extended.py and verify_grid.py.
 """
 from fractions import Fraction as Q
@@ -122,10 +123,32 @@ ROW7 = (Q(".8305981"), Q(".1395547"), Q(".752"), Q(".064"))
 PEAK = (Q(".8456"), Q(".1432"), Q(".7564"), Q(".064"))
 
 
-def tangent(profile, scale, at, refinement):
+def read_prices():
+    """Read each branch of the Lean tangent table and the Row 6 endpoint."""
+    source = (HERE.parents[3] / "Grothe/LowerAnalytic/HalfTiltPrices.lean").read_text()
+    assert rice.S == 10**45
+    assert "⟨x, value / 10^45, low / 10^45, high / 10^45⟩" in source
+    body = source.split("def Band.tangent (b : Band) : RiceTangent :=", 1)[1].split("\n\n", 1)[0]
+    prices = []
+    for branch in body.split("\n  else"):
+        match = re.fullmatch(
+            r"\s*(?:if b\.lo < ([0-9/]+) then\s+)?"
+            r"enclosure \(([0-9/]+)\) (\d+)\s+\((-?\d+)\) (-?\d+)\s*", branch
+        )
+        assert match, branch
+        right = Q(match[1]) if match[1] else None
+        prices.append((right, (Q(match[2]), int(match[3]), int(match[4]), int(match[5]))))
+    endpoint = re.search(r"^def riceEndpoint : ℚ := (\d+) / 10\^45$", source, re.MULTILINE)
+    assert endpoint
+    return prices, int(endpoint[1])
+
+
+def tangent(profile, scale, at, refinement, expected):
     ell, beta, _, limit = profile
     parts = [(x, y, n * refinement) for x, y, n in rice.SEGS_MED]
     value, slope = rice.calc_rice(EPS / scale, ell, beta, at, parts)
+    actual = at, value.hi, slope.lo, slope.hi
+    assert actual == expected, (actual, expected)
     assert 0 < at < limit
     # Upper tangent on the entire uncut energy interval, including zero.
     increment = max(-at * slope.lo, (limit - at) * slope.hi)
@@ -144,10 +167,15 @@ def upper(bands):
         (PEAK, Q("1.012"), ".03022005", 2, ".8585"),
         (PEAK, Q("1.033"), ".01938171", 1, ".887"),
     ]
+    prices, endpoint_hi = read_prices()
+    assert len(prices) == len(rows)
     lo = Q(".7963")
-    for profile, scale, at, refinement, right in rows:
+    for i, (profile, scale, at, refinement, right) in enumerate(rows):
         ell, beta, base, limit = profile
         hi = Q(right)
+        # Row 6 spans the first two bands. The final branch is unconditional.
+        threshold, expected = prices[i]
+        assert threshold == (hi if i + 1 < len(rows) else None)
         assert 0 < lo < hi
         assert scale/EPS - 1/base >= Q(".315") * max(0, scale - 1)
         if profile == ROW6:
@@ -160,18 +188,20 @@ def upper(bands):
             root = Q(1 + isqrt(r.numerator * 10**24 // r.denominator), 10**12)
             assert root**2 >= r and root > 1
             endpoint, _ = rice.calc_rice(EPS/scale, ell, beta, limit, rice.SEGS_MED)
+            assert endpoint.hi == endpoint_hi, (endpoint.hi, endpoint_hi)
             error = scale**2 * limit * (root-1)**2/EPS
             clipped = scale * Q(endpoint.hi, rice.S) + error
         else:
             cut = lo
         assert (EPS/scale)**2 * (PI4 - cut**2) <= limit
-        uncut = scale * tangent(profile, scale, Q(at), refinement)
+        uncut = scale * tangent(profile, scale, Q(at), refinement, expected)
         cost = 2*(scale*beta)**2/EPS
         if cut > lo:
             check_band(bands, lo, cut, cost + max(uncut, clipped), -2*scale*ell, Q(1))
         check_band(bands, cut, hi, cost + uncut, -2*scale*ell, Q(1))
         lo = hi
     assert lo**2 > PI4 and Q("1.4022") * CAP < 1
+    print(f"HalfTiltPrices.lean matched {len(prices)} tangent enclosures and the Row 6 endpoint.")
 
 
 if __name__ == "__main__":

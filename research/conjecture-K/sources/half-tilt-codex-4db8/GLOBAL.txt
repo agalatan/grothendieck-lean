@@ -253,8 +253,22 @@ L=aZ+bH, intercept C and radius r=√limit. The required estimate is
   ‖RG‖≤r  ⟹  J(L,G,ξ) + (2b²+d²)/ε ≤ C,
 
 where d=(stretch−1)r at ‖RG‖=r and d=0 in the interior. HalfTiltProfiles
-uses this boundary term to pay for clipping. Both comparisons remain
-unproved in Lean.
+uses this boundary term to pay for clipping.
+
+Theorem lower_of_sectors derives both comparisons from three analytic
+inputs. SectorComparison is Theorem 1 of §7.5.17 with d₂ equal to the
+conjugate of B. Negating the visible coordinate in the negative sign
+gives the two signs on the odd terms of that theorem. The quadratic
+allowance contains the term 2(k_comp−pα) Re(conj d₃ · d₄). It vanishes
+on averaging because d₃ belongs to the centered (1,1) chaos and d₄ is
+constant. VariationComparison asserts |R|²≤k D V for the real first
+variation R and k=c_iso(1+ρ²). This follows on paper by Cauchy from the
+joint estimate. In Lean, testing one nonzero direction first gives D≥0,
+so 2R≤D+kV, including at V=0. The final input RicePrices concerns only
+two independent complex Gaussians. It includes the 14 radii and the
+supporting lines plus one endpoint for the ball tests. The rational
+replay checks the eight distinct lines and the endpoint in HalfTiltPrices
+against the quadrature output. All three inputs remain open in Lean.
 
 Appendix A. Fixed-radius trials on the shoulder (#1245)
 

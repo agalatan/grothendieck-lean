@@ -135,7 +135,26 @@ splits the real pairing at amplitudes $0.75881$, $0.7963$ and $0.88175$.
 
 The transfer `lower_of_comparisons` gives $200000/142633\le K$ conditional on
 `SphereComparison` and `ProfileComparison`. Both ask for a linear correction to each
-cubic test and remain open in Lean. Neither quantifies over the unimodular pair.
+cubic test. Neither quantifies over the unimodular pair.
+
+The further reduction `lower_of_sectors` uses the same three polynomials throughout.
+[HalfTiltCorrection](../Grothe/LowerAnalytic/HalfTiltCorrection.lean) constructs the
+linear correction from the six orthogonal pieces and proves its squared norm is
+at most $0.315$ times the nonremote energy.
+[HalfTiltSections](../Grothe/LowerAnalytic/HalfTiltSections.lean) integrates out
+the visible coordinate. [HalfTiltAverage](../Grothe/LowerAnalytic/HalfTiltAverage.lean)
+cancels a cross term between a centered quadratic and the constants.
+[HalfTiltScale](../Grothe/LowerAnalytic/HalfTiltScale.lean) transports the resulting
+trial to the required scale. Three analytic estimates remain open.
+
+- [`SectorComparison`](../Grothe/LowerAnalytic/HalfTiltSectors.lean) is a one-coordinate
+  Gaussian integral inequality for six arbitrary complex coefficients.
+- [`VariationComparison`](../Grothe/LowerAnalytic/HalfTiltSectors.lean) bounds the
+  first variation in two linear directions by the deficit of one remote cubic.
+- [`RicePrices`](../Grothe/LowerAnalytic/HalfTiltBridge.lean) bounds a scalar
+  integral of two independent complex Gaussians. The [price checker](../Grothe/LowerAnalytic/HalfTiltPrices.lean)
+  proves the cost calculations given the supporting lines and one endpoint value.
+
 The [paper calculation](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
 describes the Lean route in §5 and Appendix A. The
 [grid replay](../research/conjecture-K/code/half-tilt-codex-4db8/verify_grid.py)
