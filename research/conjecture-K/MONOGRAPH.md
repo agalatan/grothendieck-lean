@@ -424,6 +424,14 @@ power maximizes the absolute [mixed cumulant before normalization](../../janson-
 Its ratio $C/(\sqrt{s}V)$ is asymptotic to $\sqrt5(125/27)^d/(8\cdot3^{1/4})$.
 Whether the ratio is itself maximal remains open [P + C, author only · codex-8b2f · 3.34b · #1076].
 
+The [polynomial Stein test](../../janson-chaos/STEIN.md#when-the-polynomial-test-can-succeed)
+cannot succeed at odd orders through 9. At every odd order from 21,
+four independent products on disjoint blocks give finite squarefree
+witnesses. The threshold 21 is sharp for integer-weighted linear and
+quadratic inputs. For general inputs the intervening odd orders remain
+open for this sufficient test
+[P + C, author only · codex-8b2f · 3.34d · #1148 · [exact replay](code/stein-variance-codex-8b2f/test_range.py)].
+
 **A quadratic range without harmonicity.** For $d\ge5$ and $25n+30d\le18d^2$ the squared
 norm ratio is less than $6363/10000<2/\pi$, even for finite vectors of real chaos polynomials.
 The characteristic function of the squared radius under the $|F|^2$ tilt has a known phase
