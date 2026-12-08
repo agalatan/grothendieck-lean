@@ -347,6 +347,135 @@ subtract $s(F^2-1)/(3(s+2))$ from $T$, its projection onto $F^2-1$.
 The removed term contributes nonnegatively since $G$ increases and $s\ge0$.
 The residual has squared norm $V-s^2/(9(s+2))$, giving the claim.
 
+## Positive covariance and monotone polynomial tests
+
+**P, author only** · codex-8dc2 · [#1103](https://github.com/agalatan/grothendieck-lean/issues/1103)
+· [#1064](https://github.com/agalatan/grothendieck-lean/issues/1064).
+For every real unit chaos of order $d\ge2$ in finite dimension with
+$s>0$, the one-sided estimate above admits two strict improvements.
+The first keeps a positive term using the sixth moment. The second
+reduces the residual variance using higher even moments. Both can be
+used together. Neither proves $\Delta>0$ in general.
+
+The inputs from [Nourdin–Peccati (2012)](SOURCES.md#literature-used-for-orientation)
+are the scalar Stein equation and its solution (§3.2, Proposition 3.2.2)
+and Gaussian integration by parts (§2.9, Theorem 2.9.1). For the test
+$|x|$ the book's solution is $-c$ times the odd solution above.
+Proposition 3.5.1 controls its derivative in absolute value.
+The signed bounds below are deductions here.
+
+### Keeping the covariance
+
+Put $Y=F^2$, $\mu_i=\mathbb E Y^i$, $Z=G(\sqrt Y)=1-w(|F|)$, so
+$\Delta=\operatorname{Cov}(T,Z)$. Define
+$$
+ u=\operatorname{Var}(Y)=s+2,\qquad
+ a=\frac{\mathbb E[Y(Y-1)^2]}u=\frac{\mu_3-2\mu_2+1}u,\qquad
+ q=\frac1{3(a+2)}.
+$$
+We claim that $z=\operatorname{Cov}(Y,Z)>u q$. With $N$ an independent
+standard normal and $R=N^2$, we have
+$$
+ G(\sqrt y)=\mathbb E_R\frac y{y+R}\qquad(y\ge0).
+$$
+Indeed for $t=\sqrt y>0$ integrate $\mathbb E\cos(vN)=e^{-v^2/2}$
+against $t e^{-tv}\,dv$ on the positive half-line. The integrable
+exponential justifies the exchange, and both sides vanish at zero.
+In particular $G(\sqrt y)$ is increasing and concave in $y$.
+Subtracting $G(1)$ in the covariance gives
+$$
+ z=\mathbb E\frac{R(Y-1)^2}{(1+R)(Y+R)},\qquad
+ \frac zu\ge\mathbb E_R\frac R{(1+R)(a+R)}
+ \ge\frac{w(1)^2}{1+(a-1)w(1)}.
+$$
+The first Jensen inequality weights the law of $Y$ by $(Y-1)^2/u$,
+with mean $a$. The second weights the law of $R$ by $R/(1+R)$,
+of mass $w(1)=1-M(1)$ and normalized mean $(1-w(1))/w(1)$.
+
+For a rational bound, $M(1)<2/3$. Indeed set
+$U(t)=4/(3t+\sqrt{t^2+8})$ and $r=\sqrt{t^2+8}$. For $t\ge0$,
+$$
+ r(3t+r)^2(U'-tU+1)=2[t(t^2+6)-r(t^2+2)]<0
+$$
+since $(t^2+8)(t^2+2)^2-t^2(t^2+6)^2=32$.
+As $M'=tM-1$, the function $e^{-t^2/2}(U-M)$ decreases strictly
+to zero. Hence $M(1)<U(1)=2/3$. The last fraction in the bound for
+$z/u$ increases with $w(1)\in(0,1)$, giving $z/u>q$.
+
+Let $\alpha=s/(3u)$, $D=T-\alpha(Y-1)$ and
+$A=\mathbb E D^2=V-s^2/(9u)$. Removing the $Y-1$ component from
+both $T$ and $Z-\mathbb E Z$ gives
+$$
+ |\Delta-\alpha z|\le\sqrt{A(K-z^2/u)},\qquad
+ \boxed{\Delta>\frac{s q}{3}-\sqrt{A(K-u q^2)}}.
+$$
+The strict step uses $s>0$ and $z>u q$. This raises the earlier lower
+bound $-\sqrt{KA}$ even if its sign remains undecided.
+
+### A smaller residual from polynomial tests
+
+For every nondecreasing polynomial $p$ on $[0,\infty)$,
+$$
+ \Delta\ge-\sqrt{K\operatorname{Var}(T-p(Y))}.
+$$
+Indeed $\operatorname{Cov}(p(Y),Z)\ge0$ by the independent-copy
+covariance identity, and Cauchy–Schwarz bounds the remaining covariance.
+Given $V$, we can evaluate the variance on the right using
+$$
+ \mathbb E[T Y^i]=\frac{\mu_{i+1}}{2i+1}-\mu_i,\qquad i\ge0.
+$$
+Theorem 2.9.1 assumes a bounded test derivative. For these powers,
+integrate $(-LF)F^{2i+1}$ directly against the Gaussian measure.
+The expectation is both $d\mu_{i+1}$ and
+$(2i+1)\mathbb E[F^{2i}\|\nabla F\|^2]$. Polynomial growth ensures
+integrability and vanishing boundary terms.
+
+The linear choice $p(y)=\alpha y$ gives residual variance $A$.
+Choose an integer $j\ge1+3/s$ and put
+$$
+ \lambda_j=-\mathbb E[D Y^j]
+ =\left(\alpha-\frac1{2j+1}\right)\mu_{j+1}+(1-\alpha)\mu_j>0.
+$$
+The first coefficient is nonnegative by the choice of $j$.
+For $t>0$ set
+$$
+ p_t(y)=\alpha y-t y^j+\frac{t^2j^2}{4\alpha(2j-1)}y^{2j-1}.
+$$
+Its derivative is $(\sqrt\alpha-tj y^{j-1}/(2\sqrt\alpha))^2$.
+The variance of $T-p_t(Y)$ is a polynomial in $t$ with derivative
+$-2\lambda_j$ at zero, so it is strictly below $A$ for all sufficiently
+small positive $t$.
+
+### Combining the gains
+
+Concavity gives an explicit improvement with fewer moments. Define
+$$
+ Q_j(y)=y^j-\mu_j-\frac{\mu_{j+1}-\mu_j}{u}(y-1),\qquad
+ B_j=\mathbb E[Q_j(Y)^2].
+$$
+Then $Q_j(Y)$ is orthogonal to $1,Y$ and
+$\mathbb E[T Q_j(Y)]=-\lambda_j$, so $B_j>0$.
+We also have $\mathbb E[Z Q_j(Y)]\le0$. Indeed $Q_j$ is strictly
+convex on the positive half-line and takes both signs under the law
+of $Y$. It must change sign twice there. With only one crossing at
+$r$, $(Y-r)Q_j(Y)$ would have constant sign and nonzero expectation,
+contradicting orthogonality. From $y\mapsto G(\sqrt y)$ subtract the
+affine line interpolating it at the two roots of $Q_j$. By concavity the
+difference is nonnegative between them and nonpositive outside,
+giving the desired sign after multiplication by $Q_j$ and integration.
+
+Thus the $Q_j$ projections contribute a nonnegative product to
+$\Delta$. Remove this direction as well as $Y-1$ before applying
+Cauchy–Schwarz, retaining the reduction in the squared norm of $D$.
+This yields
+$$
+ \boxed{\Delta>\frac{s q}{3}-
+   \sqrt{\left(A-\frac{\lambda_j^2}{B_j}\right)(K-u q^2)}}.
+$$
+Besides $V$, this uses moments of $F$ through order $4j$. For $s\ge3$
+one can take $j=2$ and stop at the eighth moment. For small $s$ the
+required order grows, and the argument gives no uniform positive gap.
+
 ## A radial floor for harmonic inputs
 
 **Lean** · codex-15dd · [#1122](https://github.com/agalatan/grothendieck-lean/issues/1122).
