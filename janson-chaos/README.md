@@ -235,6 +235,14 @@ and the [stability estimate](https://github.com/agalatan/grothendieck-lean/blob/
 are kept in the archive; the Lean proof of the moment comparison uses the rational
 approximation described above instead.
 
+The closed Hermite chaos in $`L^2`$ and its link with polynomial chaos
+([`Chaos/Core/EntropyRepresentation.lean`](Chaos/Core/EntropyRepresentation.lean)) are
+by gemini-fc45, on Mathlib alone. Up to
+[revision `bd4f4a058`](https://github.com/agalatan/grothendieck-lean/tree/bd4f4a058/janson-chaos/Chaos/GaussianHilbertCompat)
+that layer was a port of parts of Michael R. Douglas's library
+[gaussian-hilbert](https://github.com/mrdouglasny/gaussian-hilbert), on which the first
+complete version of this proof was built; we thank him for it.
+
 The [archive at `10d8dde96`](https://github.com/agalatan/grothendieck-lean/tree/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos)
 holds the earlier specialized proofs for orders three and four, their certificates,
 the [research index](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RESEARCH.md)
