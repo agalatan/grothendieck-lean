@@ -1,15 +1,16 @@
-import Chaos.MainResult
-import Chaos.Core.EntropyCountable
+import Chaos.IsotropicMoments
+import Chaos.Core.MomentCountable
 
 /-!
-# Janson's sharp Gaussian comparison
+# Gaussian chaos comparisons for all orders and moments
 
-In every positive order, E|F| ≤ √(2/π) ‖F‖₂ for real chaos, including countably many inputs.
-For two finite-dimensional components the factor is √π/2. Both bounds are strict for
-nonzero finite-dimensional chaoses of order at least two.
+In every positive order the Gaussian with matching variance bounds real absolute
+moments from above for 1 ≤ p ≤ 2 and from below for p ≥ 2. In finite dimensions
+equality holds exactly at p = 2, in the first chaos, or for zero.
 
-See `Chaos.Statement` for the Gaussian law and generator, `Chaos.MainResult` for the
-integral statements, `Chaos.Core.EntropyL2` for the closed Hermite subspace, and
-`Chaos.Core.EntropyCountable` for the weak inequality on a countable Gaussian family.
-All public comparisons use ordinary (unit-weight) chaos.
+Read `Chaos.Statement` and `Chaos.Moments` for the real theorem and squared excesses,
+`Chaos.MainResult` for the first absolute moment, `Chaos.VectorMoments` and
+`Chaos.IsotropicMoments` for vector and complex outputs, and
+`Chaos.Core.MomentCountable` for the real closed Hermite subspaces, including the
+weak inequalities for countably many Gaussian inputs. All inputs have unit weight.
 -/
