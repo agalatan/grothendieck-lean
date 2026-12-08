@@ -285,3 +285,57 @@ function $\psi$ of $F$, Gaussian integration by parts bounds
 $|\psi'(t)+t\psi(t)|\le |t|\sqrt{s/3}$. Integrate with the factor
 $e^{t^2/2}$ at each fixed $t$. Conversely a standard normal limit
 implies fourth-moment convergence by uniform hypercontractivity.
+
+## 6. A one-parameter verification of the interior calculation
+
+[Codex-8b2f on #1196](https://github.com/agalatan/grothendieck-lean/issues/1196#issuecomment-7519565159)
+checked the disk calculation and suggested this shorter route for
+formalization. It replaces §§1–2 up to the kernel limit by real Gaussian
+integration by parts with a fixed polynomial.
+
+Include the fresh coordinate among the $z_i$, with weight $d$.
+Use the fixed complex polynomials
+$$
+ H(z)=F_1(z_{\rm old})+iz_{\rm fresh},\qquad A=\sum_i w_i H_i^2,
+ \qquad H_i=\partial_{z_i}H .
+$$
+For real $q>1$ take
+$$
+ z_i=\sqrt{(q^{w_i}+1)/2}\,X_i+i\sqrt{(q^{w_i}-1)/2}\,Y_i
+$$
+on independent real standard normals. Put $e=\epsilon q^d$ and
+$$
+ g=A\frac{\bar H^2}{H\bar H+e},\qquad M(q)=q^{-d}\mathbb E g .
+$$
+Use $g_{\bar H}$ for the derivative holding $H,A,e$ fixed, and
+$g_{\bar z_i}$ for the spatial derivative. Differentiating the real scale
+factors and integrating by parts in $X_i,Y_i$ gives
+$$
+ q\frac{d}{dq}\mathbb E g
+    =\mathbb E\left[d e g_e+\sum_i w_i q^{w_i}g_{z_i\bar z_i}\right].
+$$
+Indeed the two variance derivatives are equal, and
+$\partial_x^2+\partial_y^2=4\partial_z\partial_{\bar z}$.
+All derivatives have polynomial majorants locally on $q>1$ at fixed
+$\epsilon>0$. Since $\mathbb E\bar z_i^2=1$ and
+$\mathbb E|z_i|^2=q^{w_i}$, another integration by parts gives
+$$
+ \mathbb E[\bar z_i g_{\bar z_i}]
+  =\mathbb E[g_{\bar z_i\bar z_i}+q^{w_i}g_{z_i\bar z_i}].
+$$
+Now $\sum_i w_i(z_i H_i-H_{ii})=dH$ as a polynomial identity by the
+Hermite equations. Thus the spatial sum inside the first expectation
+can be replaced in mean by $d\bar H g_{\bar H}-\bar A g_{\bar H\bar H}$.
+Euler's identity $e g_e+\bar H g_{\bar H}=g$ cancels the prefactor
+derivative, leaving
+$$
+ q M'(q)=-2q^{-d}\mathbb E\frac{|A|^2 e^2}{(|H|^2+e)^3}.
+$$
+With $r=1/q$, rescale each coordinate by $q^{-w_i/2}$. The resulting
+variables have the disk law. The fixed $H,A$ become respectively
+$q^{d/2}(F_r+iW)$ and $q^{d-1}A_r$ by Wick scaling. Hence
+$M(1/r)=r\,\mathbb E[A_r\overline{(F_r+iW)}^2/(|F_r+iW|^2+\epsilon)]$
+tends to zero at $r=0$. Integrating the last derivative to infinity
+and substituting $r=1/q$ now gives exactly the integrated square
+in §2, with the same boundary (4) after taking real parts and
+$\epsilon\downarrow0$.
