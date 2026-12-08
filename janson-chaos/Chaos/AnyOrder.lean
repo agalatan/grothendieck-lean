@@ -1,5 +1,5 @@
 import Chaos.Core.ComplexTransfer
-import Chaos.Core.CubicRadial
+import Chaos.Core.LinearBlock
 import Chaos.NearGauss.AbsoluteMoment
 
 /-!

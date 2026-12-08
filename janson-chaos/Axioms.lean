@@ -40,6 +40,12 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound
 #print axioms Chaos.Core.WienerChaos.radial_l1_bound_of_variance
 #print axioms Chaos.Core.l1_le_of_cubic_radial_family
+#print axioms Chaos.Core.l1_le_of_linear_block_radial
+#print axioms Chaos.Core.l1_lt_of_linear_block
+#print axioms Chaos.Core.linear_block_deficit
+#print axioms Chaos.Core.linear_block_moments
+#print axioms Chaos.Core.linear_form_moments
+#print axioms Chaos.Core.vector_l1_lt_l2
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_le_sqrt_pi_div_two
 #print axioms Chaos.Fourth.Statement.complex_wick22_l1_lt

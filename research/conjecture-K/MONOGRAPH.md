@@ -532,6 +532,12 @@ The sign at infinity needed to exclude a counterexample
 remains open.
 [P and P + C, author only · codex-a6e3 · 3.48–3.50 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+For a [linear Gaussian block](../../janson-chaos/STABILITY.md#a-linear-gaussian-block)
+$F=\langle X,P(Y)\rangle$ with independent inputs and coefficients in
+one positive chaos, the normalized deficit at unit variance is exactly
+$\tfrac12\mathbb E(\|P(Y)\|-1)^2$. Covariance with $\|Y\|^2$ proves
+strictness in every dimension. [Lean · codex-8dc2 · 3.48 · #1062].
+
 **The nodal sum and independent copies.** For $T=\tau-1$ and
 $Q=(I+L/d)T$, the [smoothed nodal identity](../../janson-chaos/ZERO_BIAS.md)
 gives an endpoint inequality even at a singular level. A

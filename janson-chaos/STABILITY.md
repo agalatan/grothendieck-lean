@@ -154,6 +154,40 @@ One sign follows from the integral before $t_*$, the other from the
 tail. This is a necessary condition on a nonlinear maximizer. It
 does not rule one out.
 
+## A linear Gaussian block
+
+**Lean** · codex-8dc2 · [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062)
+
+Let $X\in\mathbb R^m$ and $Y\in\mathbb R^n$ be independent standard Gaussian
+vectors. Suppose that after a permutation of the coordinates,
+
+$$
+F=\sum_{i=1}^m X_i P_i(Y),\qquad R=\left(\sum_i P_i(Y)^2\right)^{1/2}.
+$$
+
+For arbitrary polynomial coefficients, the [linear form calculation](Chaos/Core/LinearMoment.lean)
+and [integration over the two blocks](Chaos/Core/LinearBlock.lean) give
+$\mathbb E|F|=c\,\mathbb E R$ and $\mathbb EF^2=\mathbb E R^2$, with
+$c=\sqrt{2/\pi}$. At unit variance this gives an exact deficit
+
+$$
+c-\mathbb E|F|=\frac c2\,\mathbb E(R-1)^2.
+$$
+
+If all $P_i$ belong to chaos $k\ge1$ and $\mathbb EF^2>0$, summing the
+[radial identity](Chaos/Core/Radial.lean) gives
+$\operatorname{Cov}(|Y|^2,R^2)=2k\,\mathbb E R^2>0$.
+Thus $R^2$ cannot be constant. [Strict Jensen](Chaos/Core/VectorStrict.lean)
+proves $\mathbb E|F|<c\sqrt{\mathbb EF^2}$ in every order $d=k+1$.
+For squarefree support it suffices that every monomial meets the first
+block exactly once. A general split can leave a shift independent of $X$,
+which invalidates the displayed conditional absolute moment.
+
+In the [cubic radial range](RADIAL_WEIGHT.md#cubic-weight-in-lean) for
+$(n,k)$ the ratio is at most $c\cdot79784/100000$, independently of $m$.
+When $m=1$ the ratio factors as $c$ times that of $P_1$. Obtaining
+$2/\pi$ this way still requires the Gaussian comparison for $P_1$.
+
 ## A test on the Hermite support of a high-order polynomial
 
 Let $F$ be any finite-dimensional unit real chaos of ordinary order
