@@ -62,8 +62,8 @@ theorem squared_excess_gap (hF : WienerChaos d F) (hd : 0 < d) (hv : gaussE n (F
     ∃ η : ℝ, 0 ≤ η ∧ (1 < d → 0 < η) ∧
       (∫ y, max (|y| - b) 0 ^ 2 ∂gaussianReal 0 1) + η ≤
       ∫ x, max (|eval x F| - b) 0 ^ 2 ∂stdGaussian n := by
-  have hX : Integrable (fun x ↦ eval x F ^ 2) (stdGaussian n) := by
-    exact (integrable_eval (F ^ 2)).congr (Eventually.of_forall fun x ↦ map_pow _ F 2)
+  have hX : Integrable (fun x ↦ eval x F ^ 2) (stdGaussian n) :=
+    (integrable_eval (F ^ 2)).congr (Eventually.of_forall fun x ↦ map_pow _ F 2)
   have hv' : (∫ x, eval x F ^ 2 ∂stdGaussian n) = 1 := by
     simpa only [gaussE_apply, map_pow] using hv
   obtain ⟨L, hL, hsh⟩ := shell_lower hb

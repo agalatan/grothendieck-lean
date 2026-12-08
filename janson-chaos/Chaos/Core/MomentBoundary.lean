@@ -135,8 +135,8 @@ lemma integrable_kernel (he : 0 < e) (x : ℝ) :
   int_of_bound (by unfold kernel; fun_prop (disch := intros; positivity))
     (fun _ ↦ abs_kernel_le he (by positivity))
 
-lemma continuous_meanKernel (he : 0 < e) : Continuous (meanKernel e) := by
-  exact continuous_of_dominated (F := fun x y : ℝ ↦ kernel e (x ^ 2 + y ^ 2))
+lemma continuous_meanKernel (he : 0 < e) : Continuous (meanKernel e) :=
+  continuous_of_dominated (F := fun x y : ℝ ↦ kernel e (x ^ 2 + y ^ 2))
     (bound := fun _ ↦ 1 + 4 / e)
     (fun x ↦ (integrable_kernel he x).aestronglyMeasurable)
     (fun _ ↦ Eventually.of_forall fun _ ↦ abs_kernel_le he (by positivity))
