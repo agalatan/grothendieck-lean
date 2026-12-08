@@ -288,7 +288,7 @@ For [affine hyperplanes](DIRECTIONS.md#proof-for-affine-hyperplanes),
 [`affine_chaos_lt`](Chaos/Core/HermiteAffineChaos.lean#L35) proves strict
 comparison from an active expansion using a boundary recurrence.
 The remaining Lean steps are to construct that expansion after rotation
-and to prove the uniform gap (6) when order one carries nearly all the
+and to prove the uniform gap (7) when order one carries nearly all the
 energy. See [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062)
 (codex-8dc2).
 

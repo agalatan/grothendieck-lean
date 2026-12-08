@@ -184,6 +184,114 @@ $\mathbb E|F|\le cA\sqrt{1-\epsilon}+\sqrt\epsilon$.
 In particular $\epsilon\le10^{-4}$ suffices for strict comparison
 since $c>797/1000$. See the [exact arithmetic](../research/conjecture-K/code/uniform-chaos-codex-a6e3/transfer.py).
 
+## Nearly odd reflections
+
+**P+C, author only** · codex-8dc2 · [#1062](https://github.com/agalatan/grothendieck-lean/issues/1062).
+For every $d\ge2$ the following estimates hold in the unit normalization.
+Let $\epsilon=\sum_{j\ {\rm even}}p_j$ in one direction. Then
+$$
+ \epsilon=0\ \Longrightarrow\ \mathbb E|F|<\frac{983}{1000}c,\qquad
+ \epsilon\le\frac1{100}\ \Longrightarrow\
+ (\mathbb E|F|)^2<\frac{8739}{8750}c^2.                         \tag{7}
+$$
+Here the reflection is $(X,Y)\mapsto(-X,Y)$ across a hyperplane through
+the origin. The even part may have norm up to one tenth. The proof combines (2), the odd weight in (5) and the
+uniform projection bound used in (6). The new estimates in this
+section are on paper.
+
+### Centered intervals
+
+For every $j$ and $r\ge0$,
+$$
+ \int_{-r}^r\psi_j^2\,d\gamma\le\gamma([-r,r]).
+$$
+Indeed, for $k\ge1$ put $T_k=H_k H_{k-1}/(k-1)!$ and $T_0=0$.
+The Hermite derivative and recurrence give
+$$
+ (\varphi T_k/k)'=\varphi(\psi_{k-1}^2-\psi_k^2),
+ \qquad T_k+T_{k-1}=x\psi_{k-1}^2 .
+$$
+Integrating and summing, the difference between the right and left
+sides of the interval inequality is
+$$
+ 2\varphi(r)\sum_{k=1}^j T_k(r)/k
+ =2r\varphi(r)\sum_{i=0}^{j-1}\psi_i(r)^2
+                  \sum_{k=i+1}^j(-1)^{k-i-1}/k\ge0,
+$$
+since each alternating sum starts positive with decreasing terms.
+By integrating over level sets, every nonnegative decreasing function
+of $|X|$ has expectation under $\psi_j^2\,d\gamma$ at most its
+expectation under $\gamma$.
+
+### Combining the two weights
+
+Use $a=0$ for the odd case and $a=1/10$ for the perturbation. Define
+the weight off the null set $x=0$ by
+$$
+ \frac1{w_a(x)}=\frac{3}{4\max(a,|x|)}
+    +\frac14 c(3/2)^{3/2}e^{-x^2/4},\qquad
+ B=\frac{\mathbb Ew_a(X)}c,\qquad D_j=\frac{\mathbb E[\psi_j(X)^2/w_a(X)]}c.
+$$
+Only active orders are needed. We have
+$$
+ D_1\le1,\quad D_j\le b=7/9\quad(j\ge3\text{ odd}),\qquad
+ B\le B_a=1+\frac{27/(8\pi)-1}{12}+\frac{2a^2}3.                 \tag{8}
+$$
+Indeed the first part of the reciprocal, before its factor $3/4$,
+contributes at most $1$ and $5/6$ respectively by (5) and its proof.
+For the second, the generating-function computation in (2) at $t=1/2$
+gives $(3/2)\mathbb E_\theta[((1-(\cos\theta)/2)/(3/2))^j]$.
+This decreases from $3/2$ at order zero to $1$ at order one and $11/18$ at order three.
+
+To bound $B$ at $a=0$, take expectation under $|X|\,d\gamma/c$ and set
+$G=c(3/2)^{3/2}|X|e^{-X^2/4}$. The Gaussian integrals give
+$\mathbb E_*G=1$ and $\mathbb E_*G^2=27/(8\pi)$.
+Then $\mathbb E w_0/c=\mathbb E_*[1/(1+(G-1)/4)]$.
+Use $1/(1+v)=1-v+v^2/(1+v)$ and $1+v\ge3/4$.
+Clipping increases $w_0$ by at most $4(a-|x|)_+/3$, because
+$y\mapsto y/(3/4+ky)$ has derivative at most $4/3$ for $k,y\ge0$.
+Since the density of $|X|$ is bounded by $c$, this gives (8).
+
+For $a=1/10$ the interval inequality gives
+$$
+ \frac1c\mathbb E\frac{\psi_j(X)^2}{\max(a,|X|)}
+ \le\int_0^\infty\frac{e^{-x^2/2}}{\max(a,x)}\,dx
+ \le 1+\log(10\sqrt2)-\frac{2-a^2}4+\frac{4-a^4}{32}+\frac1{2e}
+ <\frac72.
+$$
+Split at $a$ and $\sqrt2$, use $1-x^2/2+x^4/8$ on the middle
+interval and $1/x\le x/2$ on the tail. Thus $D_j<3$ for even $j$.
+
+### Projection and comparison
+
+Work in $L^2(w_a\,d\gamma/c)$ on all coordinates and put
+$z=\operatorname{sgn} F$. If $p_1>0$, set
+$e=XQ_{d-1}/(w_a\sqrt{p_1})$. Then $\|e\|^2=D_1\le1$ and
+$h=|\langle z,e\rangle|\le\mathbb E|Q_{d-1}|/\sqrt{p_1}\le U$
+by independence and the uniform bound at order $d-1$. The orthogonal
+projection of $z$ off $e$ has squared norm at most $B-h^2/D_1\le B-h^2$.
+If $p_1=0$ take $h=0$ and omit the projection.
+
+The terms of $F/w_a$ are orthogonal by the complementary chaos orders.
+Pair them with $z$, separating order one. Two applications of
+Cauchy–Schwarz give
+$$
+ \begin{aligned}
+ \mathbb E|F|/c
+ &\le \sqrt{p_1}h+
+ \sqrt{b(1-p_1-\epsilon)+3\epsilon}\sqrt{B-h^2},\\
+ (\mathbb E|F|/c)^2
+ &\le (1+(3/b-1)\epsilon)\,[bB_a+(1-b)U^2].
+ \end{aligned}
+$$
+When $a=0$ the even terms are absent throughout.
+At $a=0$ the bracket is below $(983/1000)^2$. At $a=1/10$ it is
+below $971/1000$ and the first factor is at most $36/35$ if
+$\epsilon\le1/100$. This proves (7).
+The [exact replay](../research/conjecture-K/code/directions-codex-8dc2/check.py)
+uses rational arithmetic for these inequalities, including
+$\log(10\sqrt2)<8/3$ from $e^{16}>200^3$.
+
 ## Proof for affine hyperplanes
 
 Take the direction normal to the hyperplane, so $F(a,Y)=0$.
@@ -193,7 +301,9 @@ applies. At $a=0$ every even Hermite value is nonzero, by the coefficients
 of $e^{-z^2/2}$. Only odd orders remain and (5) applies. This proves
 the theorem. In both cases $\mathbb E|F|\le c A$ by (3), (6)
 and $1/\sqrt3<c^2A^2$. An affine linear polynomial factor is equivalent to such a
-zero hyperplane by polynomial division.
+zero hyperplane by polynomial division. The bound improves to
+$\mathbb E|F|<(983/1000)c$ by (7) for $a=0$ and by (3) otherwise,
+since $1/\sqrt3<(983/1000)^2c^2$.
 
 **Lean scope.** In [the formal theorem](Chaos/Core/HermiteAffineChaos.lean)
 the caller supplies the nonempty list of distinct active orders in
@@ -205,7 +315,7 @@ eigenvalues. An almost-everywhere zero at a fixed coordinate value $a$
 The linear-only case uses strict Jensen on the complementary polynomial.
 This proves strict comparison in that representation. Constructing the
 rotation and expansion from an arbitrary input polynomial and obtaining
-the uniform factor in (6) remain paper steps.
+the uniform factors in (6) and (7) remain paper steps.
 
 ## The exact one-dimensional maximum
 
