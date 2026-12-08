@@ -48,6 +48,11 @@ this base even at arbitrarily small positive $s$, and the $L^4$ to
 $L^6$ estimate attains it for $s\ge1$. The small-$s$ argument keeps the central binomial factors of a Wick triangle.
 It still bounds each triangle contraction by the product of three norms.
 Can one exploit the fact that all three tensors come from the same $F$?
+
+The [unscaled maximum](FOUR_FACTORS.md#an-exact-maximum-before-normalization)
+is a single Wick power. Does it also maximize the normalized ratio
+$|C|/(\sqrt{s}\,V)$? The degree-four radial sequence in that proof rules
+out a general estimate on $|C|$ vanishing with one-slot purity.
 The [spread criterion](SPREAD.md) shows that the mixed moment can
 grow without bound in a family satisfying strict comparison.
 
