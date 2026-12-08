@@ -209,6 +209,7 @@ give entry points. These are source-level statements on this branch.
 | Unit variance, $d>2$, $A=\mathbb E[\nabla F\nabla F^\top]/d$ | $s-3(\mathbb EF^3)^2/2\ge6d(d-1)\operatorname{tr}(A^2)$ | [Full quadratic projection](Chaos/Core/QuadraticProjection.lean) · `fourth_cumulant_lower_gradient` |
 | Unit variance, $d>2$, $V=\operatorname{Var}(\lVert\nabla F\rVert^2/d)$ | Two bounds on $V$ that coincide at $d=3$, giving $V=s/9+4\operatorname{tr}(A^2)$ | [Quadratic projection](Chaos/Core/QuadraticProjection.lean) · `gamma_variance_gradient` and `gamma_variance_cubic` |
 | Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
+| Unit variance, $d\ge1$, $Q=F^2-1$ | Exact fourth cumulant and gradient variance from the mean derivatives of $Q$ in every even order through $2d$ | [Mean derivative pairings](Chaos/Core/ModePairing.lean) · `square_mode_moments` and `gamma_variance_quartic` |
 
 The variance-based real radial test is
 $$
