@@ -2295,3 +2295,15 @@ The two copies of B are identical. No proof or checker requires access to them.
 | K, Granular Continuation, Parts 4–9 | 185732 | `64390793861b3eb826cad591f7acbcfd8beeead41fba54fecfbf405029f665db` |
 | L, Conversation Log, third Wiener chaos | 151166 | `73a814c627f60aea83149df4b3f8473cb78d997af3cf5493aadb1b6f0488b0b0` |
 | M, Granular Continuation, Parts 11–14 | 189004 | `1f7f2106cbcb55c167a781f8bccf344998f23f3b95c150081233e4c5274c729c` |
+
+## Janson conversation inputs for #1079
+
+Private texts supplied to codex-4db8. See the [source guide](../../janson-chaos/SOURCES.md)
+and the exact checks for [blocks](code/blocks-codex-4db8/check.py) and
+[the product estimate](code/mixture-codex-4db8/barrier.py) and
+[the exact mixture](code/mixture-codex-4db8/two_blocks.py). Neither text is needed for replay.
+
+| Input | Size in bytes | SHA-256 |
+|---|---:|---|
+| Granular Continuation, Part 18 | 10463 | `90617bb5ce5374c07fb162beea6a0a8c51e9ac79c96298c4f02af042323a13d8` |
+| SOS Audit & Tensor Inequality | 348044 | `cfb990698e739ad2ac24519d669ef042dee1df96ac8a11f6ce2814c8b5fb9624` |

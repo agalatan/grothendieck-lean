@@ -46,6 +46,10 @@ can then be bounded pointwise, independently of the fourth moment.
 The argument also applies in arbitrary ambient dimension when sufficiently
 many Hermite indices lie in a chosen subspace.
 
+For two separately harmonic blocks the [exact mixture](TWO_BLOCKS.md)
+keeps the hyperbolic secant in the reciprocal sum. It allows opposite
+imbalances of the two block degrees in different summands.
+
 ## 1. A projection estimate with an error term
 
 Let $L=\Delta-x\cdot\nabla$, $C=5407/6561$, $b=27/250$.

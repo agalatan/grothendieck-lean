@@ -147,3 +147,13 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.complex_wick11_l1_lt
 #print axioms Chaos.NearGauss.steinG_curvature_lower
 #print axioms Chaos.NearGauss.steinG_second_neg
+
+-- Dilation estimates and Wick graph recursion in arbitrary order.
+#print axioms Chaos.Core.Dilation.bound
+#print axioms Chaos.Core.WickGraph.gval_full
+#print axioms Chaos.Core.WickGraph.gval_step_cert
+#print axioms Chaos.Core.WienerChaos.homogeneous_of_lap_eq_zero
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_biharmonic
+#print axioms Chaos.Core.WienerChaos.l1_lt_of_harmonic_dilation
+#print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_harmonic_dilation
+#print axioms Chaos.Core.homogeneous_l1_sq_le

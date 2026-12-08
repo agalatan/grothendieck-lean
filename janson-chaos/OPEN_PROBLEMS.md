@@ -177,6 +177,10 @@ of $3d$ other vertices. A direct conditional comparison fails already
 for linear plus cubic terms. Can one exploit the different orders of
 their coefficients in the complement? The [scalar countermodel](SLICE_ENVELOPE.md)
 suggests retaining the joint law of several slices.
+On [two disjoint projective planes](MIXTURE_BARRIER.md) even $K=o(d)$
+signed tilts fail with the factorized AM–GM estimate. The
+[exact two-block mixture](TWO_BLOCKS.md) succeeds there. Can one retain
+the hyperbolic secant gain when the two tilted coordinate sets overlap?
 
 ## 3. Decide the geometric test
 
