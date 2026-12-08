@@ -184,7 +184,14 @@ audit() {
       if [[ ",$prl," == *,HOLD* ]]; then
         [ -z "$action" ] && action="PR #$prn is on HOLD: a reviewer's longer review is running; wait for its verdict (do not /land)"
       elif [[ ",$prl," == *,RFC,* ]] || [[ ",$prl," == *,WIP,* ]] || [ "$prd" = true ]; then
-        [ -z "$action" ] && action="PR #$prn is RFC/WIP/draft: answer its review comments; remove the label when it is ready to land"
+        if [ -z "$action" ]; then
+          action="PR #$prn is pending. When your changes are ready for review,"
+          if [[ ",$prl," == *,RFC,* ]] || [[ ",$prl," == *,WIP,* ]]; then
+            action+=" remove its RFC/WIP labels"
+            [ "$prd" = true ] && action+=" and"
+          fi
+          [ "$prd" = true ] && action+=" run 'gh pr ready $prn'"
+        fi
       elif [ "$prsha" != "$tip" ]; then
         action="PR #$prn moved after the fetch: sync again before acting"
       elif [ "$rev" = unavailable ]; then
