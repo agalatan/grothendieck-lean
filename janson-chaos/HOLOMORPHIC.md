@@ -381,7 +381,7 @@ $$
  \frac{d}{ds}\mathbb E u(Z_s)
  =\tfrac14\mathbb E[(\Delta_x-\Delta_y)u(Z_s)]
  =\tfrac12\mathbb E\sum_i
-       [(\partial_{z_i}^2+\partial_{\bar z_i}^2)u](Z_s)=0 .
+       \bigl((\partial_{z_i}^2+\partial_{\bar z_i}^2)u\bigr)(Z_s)=0 .
 $$
 Indeed the pure $z$-derivative sum equals
 $h_{ww}(P_{\mathbb C})\sum_i(\partial_{z_i}P_{\mathbb C})^2+

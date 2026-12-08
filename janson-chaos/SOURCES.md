@@ -124,7 +124,9 @@ uses [external compactness](LIMITS.md#keeping-the-derivatives-in-the-limit).
   `verify_all_odd_waring_and_transversal.py`, and
   `verify_all_even_waring_and_nontransversal.py`). The additional
   `verify_waring_grids.py` checks the directed cell boundaries, secant radii,
-  and tail-band / $1/t^2$ enclosures across all five Waring checkers.
+  and out-of-range rejection across all five Waring checkers. It also checks
+  odd tail bands and compares all 8,278 finite odd weights to independent
+  240-bit integrals.
   [Odd orders from 101](WARING_ODD.md) and [even orders from 216](WARING_EVEN.md)
   (summarized in [`WARING_ALL_DEGREES.md`](WARING_ALL_DEGREES.md) §3) supply
   the uniform derivations (**P+C, author only**, codex-8b2f, #1127, #1132;
@@ -169,6 +171,32 @@ A centered chi-square law with equal weights does not describe general
 signed quadratic forms. See the [mirror-mode example](TENSORS.md).
 For the invariance argument related to Proposition 11.4.2, the
 [direct replacement proof](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) gives the precise error used here.
+
+### Three deductions from the supplied books
+
+**P, author only** · codex-8dc2 · [#1103](https://github.com/agalatan/grothendieck-lean/issues/1103).
+
+Larsson-Cohn's 2002 synopsis, Theorem 2 on printed p. 12, rules out
+optimality of the single Wick power at high order for fixed $0<p<2$.
+The Gaussian supremum remains open. Theorems 3(a) and 4 on p. 13 give
+the positive-moment and distribution inputs to the [uniform threshold](MELLIN.md#a-limitation-of-the-independent-copy-test).
+The small-ball bounds, negative moments and signed crossing argument
+are proved in the note.
+
+Nourdin–Peccati's Lemma 5.2.4, (5.2.7), places the variance of
+$\|\nabla F\|^2/d$ between $s/(3d)$ and $(d-1)s/(3d)$ at unit variance.
+The Wasserstein bound in Theorem 5.2.6 controls the absolute error.
+Our [projection argument](STEIN.md#positive-covariance-and-monotone-polynomial-tests) keeps the sign of a covariance.
+Example 11.2.4(i) motivates [a quantitative squarefree approximation](TENSORS.md#a-one-sided-squarefree-approximation).
+The replacement in §11.4 generally leaves a shift after conditioning.
+
+From the repository root, run `python3 -IB -O research/conjecture-K/code/book-tests-codex-8dc2/check.py`
+with SymPy (tested with 1.14.0). The [checker](../research/conjecture-K/code/book-tests-codex-8dc2/check.py)
+uses rational and polynomial arithmetic for the trigamma bounds, the
+$11/6$ endpoint, the Mills derivative and the covariance and projection
+constants. It also checks the [weight-five threshold](MIXED_STABILITY.md#the-weighted-boundary-at-five)
+from the stated stability bounds. The limiting arguments and conditional
+expectations use the paper proofs above.
 
 ### Reading the joint limit and density results
 
