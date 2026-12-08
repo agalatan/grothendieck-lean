@@ -18,7 +18,8 @@ Let $`Z`$ be a standard real Gaussian, so that
 $`\lVert Z\rVert_p=\bigl(\mathbb E\lvert Z\rvert^p\bigr)^{1/p}`$ is a constant that depends
 only on $`p`$.
 
-**Theorem.** For every $`n`$, every $`d\ge 1`$ and every $`F`$ as above:
+**Theorem.** For every number of variables $`n`$, every order $`d\ge 1`$ and every $`F`$
+as above:
 
 ```math
 \begin{aligned}
@@ -71,9 +72,11 @@ proofs, importing only Mathlib) and the statements in `Chaos/MainResult.lean` an
 On a fixed Wiener chaos all $`L^p`$ norms are equivalent, so one can ask which
 elements make the ratio $`\lVert X\rVert_p/\lVert X\rVert_2`$ largest. In *Gaussian
 Hilbert Spaces* (Cambridge University Press, 1997), Corollary 7.36 answers this for
-even integers $`p`$, and Remark 7.37 (p. 104) asks about the other exponents. In
-Janson's notation $`H^{:n:}`$ is the chaos of order $`n`$ and $`{:}\xi^n{:}`$ is a Wick
-power, the $`n`$-th Hermite polynomial of a single Gaussian variable $`\xi`$:
+even integers $`p`$, and Remark 7.37 (p. 104) asks about the other exponents. Janson
+writes $`n`$ for the order of the chaos, which is $`d`$ on this page (here $`n`$ is
+always the number of Gaussian variables). In his notation $`H^{:n:}`$ is the chaos of
+order $`n`$ and $`{:}\xi^n{:}`$ is a Wick power, the Hermite polynomial of degree $`n`$
+in a single Gaussian variable $`\xi`$. The remark reads, in his notation:
 
 > The corollary shows that if $`n\ge 1`$ and $`p`$ is an even integer $`\ge 2`$, then
 > $`\lVert X\rVert_p/\lVert X\rVert_2`$ is maximized for $`X\in H^{:n:}`$ by taking $`X`$
@@ -85,9 +88,9 @@ Where the question stands:
 | Exponent | Is the ratio maximized by a Wick power? |
 |---|---|
 | $`p`$ an even integer | Yes (Janson, Corollary 7.36). |
-| $`1\le p<2`$ | **No, in every order $`n\ge 2`$** (this package). The supremum is $`\lVert Z\rVert_p`$ and no polynomial chaos attains it. Larsson-Cohn (2002) had shown that the Wick power fails for large $`n`$. |
+| $`1\le p<2`$ | **No, in every order $`d\ge 2`$** (this package). The supremum is $`\lVert Z\rVert_p`$ and no polynomial chaos attains it. Larsson-Cohn (2002) had shown that the Wick power fails for large $`d`$. |
 | $`p>2`$, not an even integer | Open. The theorem above bounds the ratio from below, which says nothing about its maximum. |
-| $`0<p<1`$ | Not treated here. Larsson-Cohn's result for large $`n`$ covers this range. |
+| $`0<p<1`$ | Not treated here. Larsson-Cohn's result for large $`d`$ covers this range. |
 
 ## Further results
 
@@ -128,9 +131,9 @@ chaos, and all moments are finite there.
 
 | | In Lean |
 |---|---|
-| Orders | every $`d\ge 1`$ |
+| Order $`d`$ | every $`d\ge 1`$ |
 | Exponents | every real $`p\ge 1`$ |
-| Dimension | every finite $`n`$; countably many inputs for the inequalities |
+| Number of variables $`n`$ | every finite $`n`$; countably many inputs for the inequalities |
 | Equality cases | finite dimension |
 | Weights | unit weight on each input |
 
