@@ -18,6 +18,7 @@ Certifies over Q (zero floats, zero `assert` statements):
 4. Exact identity & <= 7/8 cap of complex hyperplane-vanishing Laguerre weights
    tilde_gamma_{a,b}^C for all 0 <= a, b <= 8, a != b.
 5. Equal-weight directional chord, planar fourth power and Crofton constant (#1124).
+6. Perturbation and correlated-direction constants for Waring sums (#1137).
 """
 
 import ast
@@ -283,6 +284,32 @@ def verify_directional_and_crofton(pi_lo: Fraction, pi_hi: Fraction) -> None:
     require(Fraction(157, 1000)*(1-1/lower)**2 > Fraction(7, 25)**2, "Crofton constant")
 
 
+def verify_waring_perturbations(pi_lo: Fraction, pi_hi: Fraction) -> None:
+    """Scalar bounds in WARING.md, #1137. Gate 3 checks the S4 slope itself."""
+    f = Fraction
+    delta = f(1, 1000)
+    z = f(31, 50)
+    require(f(797, 1000)**2 < 2/pi_hi < 2/pi_lo < f(4, 5)**2, "Gaussian mean")
+    require(1 - (f(797, 1000) - delta)**2 < z*z and z*f(8, 5) < 1,
+            "angular transfer")
+    require((f(8, 5)*delta)**2 + f(4, 5)**2 < 1, "positive angle branch")
+    require(f(6, 7)**4 > f(1, 2) and f(6, 7) + f(1, 625) < 1,
+            "diffuse fourth root and normalized distance")
+    # Gram polar coupling. Bound the operator error at d >= 3, eps <= 3/1000.
+    eps = 3*delta
+    require(f(99, 100)**2 < 1-eps, "lower singular value")
+    polar = (1 + 2*eps/3) / (1 + f(99, 100))**2 + eps/3
+    require(polar < f(13, 25)**2 and 3*f(13, 25) < f(8, 5), "polar transfer")
+    # With h = ||G-I||_F, compare |W| against the centered density residual.
+    h = 2*delta
+    require(1/(2*(1-h*h)) < f(18, 25)**2, "density L2 bound")
+    require(2*(z*f(18, 25) + h**2) < 1, "odd Frobenius radius")
+    h2 = f(5, 2)*delta
+    require(3/(8*(1-h2)) < z*z, "even residual after quadratic projection")
+    require(f(5, 2)*(z*z + h2) < 1, "even Frobenius radius")
+    require(z**2*f(4, 5)**2 < 1-f(4, 5)**2, "density comparison monotonicity")
+
+
 def main() -> None:
     self_audit_zero_floats()
     pi_lo, pi_hi = machin_pi_bounds()
@@ -291,6 +318,7 @@ def main() -> None:
     verify_part2_cumulants_and_t6(H)
     verify_part3_reflection_and_complex(H)
     verify_directional_and_crofton(pi_lo, pi_hi)
+    verify_waring_perturbations(pi_lo, pi_hi)
     print("ZERO-FLOAT EXACT RATIONAL VERIFICATION PASSED: ALL CHECKS OK")
 
 

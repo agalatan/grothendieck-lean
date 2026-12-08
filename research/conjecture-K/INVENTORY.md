@@ -2318,13 +2318,13 @@ The two copies of B are identical. No proof or checker requires access to them.
 
 | file | size | SHA-256 |
 |---|---:|---|
-| `code/all-degree-waring-gemini-fc45/README.md` | 7,175 B | `e3c7897ede4d5c3814029e81042f84cfa7aec5023952f260dab685df3d78cbd0` |
+| `code/all-degree-waring-gemini-fc45/README.md` | 7,492 B | `29c53ce5976440a142e70a5d40b89c70d3ff24c82ce1032e8d79a36d1c7be6d5` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_neargauss.py` | 36,344 B | `3962f081bf491b64fe63e0460f6ae3d9d02c934ff2adcdec8d73cc630ba18429` |
 | `code/all-degree-waring-gemini-fc45/verify_all_d_waring_and_semigroup.py` | 54,539 B | `cc5c1ab66c256493a39e928763a4bcaa7646637036c9c5b35fdfa4d3528a6f51` |
-| `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 194,834 B | `61f9e156df866809b691f51a6e7b177bb71627606c9cd0730563eaa58b058d38` |
-| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 72,066 B | `7e434adc3f8e94eefc68428665690a8cd486569bb3475202517e489a67094f5b` |
+| `code/all-degree-waring-gemini-fc45/verify_all_even_waring_and_nontransversal.py` | 195,660 B | `94ba92ec660f375788a8e6a9675e970b461a7f7fd3fe3ba6076d01d4a31a4597` |
+| `code/all-degree-waring-gemini-fc45/verify_all_odd_waring_and_transversal.py` | 72,899 B | `efcd507e75b95f706d73acb405babaf6964407303e77b2aa01482cd3d0823a4c` |
 | `code/all-degree-waring-gemini-fc45/verify_complete_all_d_frontier.py` | 15,418 B | `041e1896a083468a95decccd5600e8036c4e8c43080a5eabe6f55566d11978e6` |
-| `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 13,012 B | `235b498a8b8f70987087acc107694efc7b802e642c269b8bc8c3997b5455eac6` |
+| `code/all-degree-waring-gemini-fc45/verify_exact_rationals.py` | 14,469 B | `fc25e19b1556dab10139269c86ef5b2e3f4190a2e4a8f00c633340ea977412ff` |
 | `code/all-degree-waring-gemini-fc45/verify_fresh_all_d_breakthroughs.py` | 27,326 B | `f11d45250ba3892e5771d6c2a56759511efaf84377d7bd5f43b6e9c31a8ff966` |
 | `code/all-degree-waring-gemini-fc45/verify_nodal_crof_graded_breakthroughs.py` | 21,209 B | `6e832d40d5495720705b51068b22d379e0b9c8df4cc14b583dd6157436a68238` |
 | `code/all-degree-waring-gemini-fc45/verify_semigroup_jet_and_waring_d89.py` | 79,177 B | `796a403fd4cb0a341d99bde263b5c6790dc7f59cf8c40e1779c3a17391535cc2` |

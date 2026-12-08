@@ -467,6 +467,8 @@ def verify_gate_3_all_odd_above_101() -> None:
     m2_J = (mp.iv.mpf(2) * A_J / (pi_iv * sqrt_d0)) * (dh0 / (dh0 - mp.iv.mpf(4)))
     require(m2_J < mp.iv.mpf(1), "m2_J < 1 check")
     ub_regime1 = mp.iv.sqrt(mp.iv.mpf(1) - M_max * M_max * (mp.iv.mpf(1) - m2_J)) + mp.iv.sqrt(pt_J)
+    # #1137: S4 = sum c_i^4 <= 1 on the unit sphere.
+    require(c_gauss - ub_regime1 > mp.iv.mpf(1) / 1000, "large-M fourth-power deficit")
     require(ub_regime1 < c_gauss, f"Regime I (M >= 0.72) failed: {ub_regime1} vs {c_gauss}")
     print(f"  [PASS] Regime I (M in [0.72, 1], ALL d >= 101): E|F| <= {float(ub_regime1.b):.6f} < {float(c_gauss.a):.6f}")
 
@@ -614,6 +616,10 @@ def verify_gate_3_all_odd_above_101() -> None:
         mp.iv.exp(-mp.iv.mpf(kap_univ) / (M_min * M_min))
         + mp.iv.exp(-mp.iv.mpf("0.5") * c_U * c_U * sqrt_d0 / (M_min * M_min))
     )
+    # Sum all coordinate gains against S4. The tail costs at most its
+    # displayed coefficient times M^4 <= S4. See WARING.md (#1137).
+    require(gain_c4_coef - tail_c4_coef > mp.iv.mpf(1) / 1000,
+            "small-M fourth-power deficit")
     require(gain_c4_coef > mp.iv.mpf(10) * tail_c4_coef, f"Regime II failed: {gain_c4_coef}, {tail_c4_coef}")
     print(f"  [PASS] Regime II (0 < M <= 0.015, ALL d >= 101): Gain/M^4 >= {float(gain_c4_coef.a):.2f} > Tail/M^4 <= {float(tail_c4_coef.b):.2e}")
 
@@ -793,6 +799,12 @@ def verify_gate_3_all_odd_above_101() -> None:
             k_inf_iv = terminal_decay(t_end, gam_rtd, r_safe_iv, edges, rates)
             rem_end_iv = (mp.iv.mpf(2) * M_hi / (pi_iv * r4_d0 * t_end)) * mp.iv.exp(-d160 - k_inf_iv * om2_lo_iv / M_hi2)
             tot_tail_t = mpf_add(mpf_add(phi_tail_t, g_tail_t, PREC, round_up), rem_end_iv._mpi_[1], PREC, round_up)
+            # S4 <= min(M^2, M^4 + sigma_hi). Compare directed endpoints
+            # before converting the diagnostic loss/gain ratio to a float.
+            s4_hi = min(M_hi2.b, (M_hi2 * M_hi2 + sig_hi).b)
+            deficit_lo = mpf_sub(gain_box_t, tot_tail_t, PREC, round_down)
+            require(mpf_lt((s4_hi / 1000)._mpi_[1], deficit_lo),
+                    f"fourth-power deficit failed at M={M_lo}..{M_hi}, sigma={sig_lo}..{sig_hi}")
             require(
                 mpf_lt(tot_tail_t, gain_box_t),
                 f"Gate 3 box failed at M in [{float(M_lo.a):.4f},{float(M_hi.b):.4f}], sig_lo={float(sig_lo.a):.3e}: tail={to_float(tot_tail_t):.4e} >= gain={to_float(gain_box_t):.4e}",

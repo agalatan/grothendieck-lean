@@ -56,6 +56,11 @@ derivations from orders 101 and 216 respectively (**P+C, author only**).
 The odd checker now includes every band meeting a frequency cell and
 bounds the infinite remainder separately for each residual scale.
 
+Both Gate 3 commands compare the directed absolute gain minus loss with
+an upper bound on the fourth-power sum divided by 1000. For the
+[perturbation constants](../../../../janson-chaos/WARING.md#a-fourth-power-deficit-for-all-coefficient-profiles)
+also run `python3 -IBO "$base/verify_exact_rationals.py"` (#1137).
+
 | Script | Dependencies | Scope |
 |---|---|---|
 | `verify_exact_rationals.py` | stdlib only (AST zero-float audit) | Hermite and Laguerre bounds, equal-weight directional chord, planar and Crofton constants |
