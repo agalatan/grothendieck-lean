@@ -32,6 +32,7 @@ which inference they disprove. Skip routine build logs and duplicate chat text.
 | Random signs, common Gaussian factors or Walsh covariance | [Averaged signs](RANDOM_SIGNS.md), [common factors](COMMON_FACTORS.md) and [Walsh covariance](WALSH_COVARIANCE.md) |
 | Diagonal mode estimates and their exact certificates | [Drift](DRIFT.md) |
 | A mixed resolvent or a bound on the full covariance | [Gradient squares](GRAM.md) and [Spectral bounds](SPECTRAL.md) |
+| Signed sums of permuted tensor slots, the gradient variance floor or the fifth-order cumulant range | [Contraction squares](SLOT_GRAM.md) |
 | Zero-bias crossings or Laplace comparisons with the Gaussian | [Crossing](CROSSING.md) |
 | Joint convergence of derivatives or stability at the supremum | [Joint limits](LIMITS.md) |
 | Ratios of perturbations, correlated copies or the logarithmic moment | [Mellin tests](MELLIN.md) |
