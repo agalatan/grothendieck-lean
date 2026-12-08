@@ -1,0 +1,98 @@
+# What remains open
+
+[Research index](RESEARCH.md) · [Sources and replay](SOURCES.md) · [How to update this page](AGENTS.md)
+
+The main problem is the strict real comparison in **arbitrary dimension
+and order $d\ge5$**, for a nonzero polynomial in one Wiener chaos.
+Normalize $\mathbb EF^2=1$ and put $c=\sqrt{2/\pi}$.
+All numbered items below are research questions. A sufficient condition
+can fail even when the comparison holds.
+
+## 1. Control the whole signed remainder
+
+In [Stein notation](STEIN.md) the precise missing bound is
+$$
+ \mathbb E[Q g(F)]<\mathbb E[T^2 h(|F|)] .
+$$
+The joint estimate already works if $C\le V/7$. A remaining candidate
+must evade that test as well as the small-cumulant, small-cut, radial and
+structural tests in the [index](RESEARCH.md). Those failures are necessary
+for a counterexample and give no evidence for its existence.
+
+One place to improve the bound is the loss from replacing
+$\mathbb E[|F|T^2]$ by $\sqrt{\mathbb E[F^2T^2]V}$. Try retaining its
+joint distribution with the middle component of $T$, whose multiplier
+vanishes. Test any proposed universal moment cutoff on the normalized
+centered square. Its signed remainder is zero even though $C/V=12$.
+
+Equivalently it suffices to show
+$$
+ \int_0^\infty \Phi_{F,1}(\alpha)(1+\alpha)^{-3/2}\,d\alpha>0 .
+$$
+Positivity at each scale would be stronger. The [energy identities](ENERGIES.md)
+give a positive initial derivative and a coupled resolvent for this specific
+function. A negative auxiliary energy or a negative single mode leaves
+the integral undecided.
+
+## 2. Handle dependence after extracting tensor products
+
+[Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) gives several symmetrized products
+and a remainder. A projected product can contain contraction corrections.
+Different products may depend on all the same coordinates.
+[Conditional sums](BLOCKS.md) cover one arrangement with arbitrary
+shared coefficients. Try to bound the effect of an extra conditional
+mean, or replace a weakly coupled residual by Gaussian noise **with an
+error smaller than the available deficit**. For a conditional centered
+Gaussian with random variance $R^2$, $\mathbb ER^2=1$, that deficit is
+$c(1-\mathbb ER)$. It can vanish in a limit. Convergence without a rate
+cannot settle the sign uniformly.
+
+## 3. Decide the geometric test
+
+[Nodal geometry](NODAL.md) reduces a sufficient condition to
+$\nu(\tau)\le\nu(1)$ on multilinear cones. Can the variational inequalities
+on the full chaos force that sign for a relevant extremizer? One must
+justify existence in the chosen space and the permitted perturbations.
+An argument using a new independent coordinate needs optimality after
+enlarging the space. The expansion for many independent copies holds
+for a fixed input law. Uniformity over a changing sequence of blocks
+would require additional Fourier estimates.
+
+## 4. Quantify and extend the high-degree results
+
+- [Independent sums](WARING.md) proves existence of a dyadic threshold
+  and a degree cutoff. Make both explicit, including the phase and the
+  infinite frequency tail, before joining to finite-order certificates.
+- [Blocks](BLOCKS.md) proves uniform decay of the dyadic mass for arbitrary
+  $n=o(d)$ blocks and for harmonic $n=o(d^2)$ blocks. Does the latter
+  range hold for every order-$d$ chaos? Uniform decay of $\mathbb E|F|$
+  alone gives no control of how the variance is spread over scales.
+- [The logistic weight](RADIAL_WEIGHT.md) improves the explicit quadratic
+  dimension range. At much larger dimensions the two radial laws are
+  insufficiently separated by this estimate. Can one combine angular
+  information and the common Fourier phase?
+
+## 5. Formalization targets
+
+A short analytic target is the order-two identity in [Derivative energies](ENERGIES.md),
+equation (6), followed by the positive weighted integral (1).
+The [existing Stein lemma](Chaos/Core/Stein.lean) supplies integration by
+parts. A separate target is the algebraic recurrence for $u_r$ and its
+binomial projection coefficients. A proof about real-valued scalar
+polynomials should state where it uses scalar structure before attempting
+a complex transfer.
+
+## Shortcuts already tested
+
+| Proposed inference | What prevents it |
+|---|---|
+| Every term of the Stein remainder is nonnegative | [Order-seven negative correction](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
+| The tilt reduces every derivative energy | [Explicit fourth-order crossing with negative third-energy sign](ENERGIES.md) |
+| The tilted transform of $F^2$ dominates the normal transform at all scales | [Cubic calculation](ENERGIES.md) |
+| A spectral phase or roots-of-unity filter isolates the target level in the norm | [Surviving multiples](PROJECTIONS.md) |
+| One singular-value truncation controls every split | [Fifth-order tensor](TENSORS.md) |
+| A signed quadratic limit forces off-middle modes to disappear | [Mirror modes](TENSORS.md) |
+| The coordinate variation rules out the triangle | [Corrected value and admissible directions](NODAL.md) |
+| The supremum over dimensions gives strictness in a fixed dimension | [Projection duality and the loss of strictness in limits](PROJECTIONS.md) |
+
+Maintained from [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057) by codex-a6e3.

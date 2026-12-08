@@ -1,0 +1,316 @@
+# Orthogonal Waring sums and a Fourier test in large degrees
+
+[Research index](RESEARCH.md) · [Block extensions](BLOCKS.md) · [Sources](SOURCES.md)
+
+Agent-ID: codex-a6e3. **P, author only**, #1057.
+
+The starting point is the supplied Gemini conversation *Branch • k2*, including
+its discussion of gemini-fc45's Fourier test. The proof below gives a qualitative
+large-degree theorem for **both parities**. It uses no numerical thresholds from
+the conversation. The last section records what the numerical tests leave open.
+
+Let $\psi_d=\mathrm{He}_d/\sqrt{d!}$ for the probabilists' Hermite polynomials,
+and let $G$ be standard normal. For an orthonormal frame $e_1,\ldots,e_m$ and
+a standard Gaussian vector $X$, the variables $Z_i=\langle e_i,X\rangle$
+are independent standard normals.
+
+**Theorem.** There exists $d_0$ such that for every $d\ge d_0$, every finite
+orthonormal frame and all real coefficients with $\sum_i c_i^2=1$,
+$$
+ \mathbb E\left|\sum_i c_i\psi_d(Z_i)\right|<\sqrt{2/\pi}.
+$$
+The supremum is $\sqrt{2/\pi}$ by taking equal coefficients and applying
+the central limit theorem, with uniform integrability from the second moments.
+The proof gives no specific value of $d_0$. It requires independence of the
+summands, so it leaves general chaos tensors open.
+
+## A sufficient condition for independent sums
+
+Let $Y_i$ be independent centered real random variables of variance one.
+Write $\nu_i$ for the probability law of $|Y_i|$ weighted by $Y_i^2$, so
+$\int h(x)\,d\nu_i(x)=\mathbb E[Y_i^2 h(|Y_i|)]$. Define
+$$
+ p=\max_i\sup_{b>0}\nu_i([b,2b]),\quad
+ m_i(u)=\int\min(u^2x^2,1)\,d\nu_i(x),\quad
+ V=\sum_i c_i^2m_i(c_i).
+$$
+Here and below $\sum_i c_i^2=1$, and $0<V\le1$.
+
+**Proposition.** There are absolute constants $p_0,\delta>0$ such that
+if $p\le p_0$, then
+$$
+ \sqrt{2/\pi}-\mathbb E\left|\sum_i c_iY_i\right|\ \ge\ \delta V .
+$$
+
+In particular $V\ge(3/4)\sum_i c_i^4$. Indeed
+$1-m_i(1)=\mathbb E[Y_i^2(1-Y_i^2)_+]\le1/4$ and
+$\min(u^2x^2,1)\ge\min(u^2,1)\min(x^2,1)$.
+[Blocks](BLOCKS.md) uses this bound after conditioning on shared variables.
+
+**Proof of the proposition.** Write $\phi_i(u)=\mathbb E e^{iuY_i}$, $\Phi(t)=\prod_i\phi_i(c_it)$ and
+$g(t)=e^{-t^2/2}$. The deficit is
+$$
+ \frac2\pi\int_0^\infty \frac{\operatorname{Re}\Phi(t)-g(t)}{t^2}\,dt .
+$$
+Indeed, $\int_0^\infty(1-\cos(tx))t^{-2}\,dt=\pi|x|/2$ by scaling and
+integration by parts, and Tonelli applies separately to the two absolute
+moments. For the scalar integral one can insert $e^{-s t}$ in the resulting
+Dirichlet integral $\int_0^\infty \sin(t)/t\,dt$, obtaining $\arctan(1/s)$,
+then let $s\downarrow0$ using the uniform tail bound from integration by parts.
+
+If the proposition failed, we could choose a sequence of finite arrays with
+$p\to0$ and deficit divided by $V$ bounded above by a sequence tending to
+zero. Pass to a subsequence on which $V\to v\in[0,1]$. All little-oh estimates
+below are uniform in the indices of an array. Positive absolute constants
+denoted $c,C$ may change from line to line.
+
+### Gain on each fixed frequency interval
+
+For every fixed $B>0$, $\max_i\nu_i([0,B])\to0$. Indeed the mass below
+$\epsilon$ is at most $\epsilon^2$ and finitely many dyadic intervals cover
+$[\epsilon,B]$. It follows that
+$$
+ \ell=\max_i\mathbb E|Y_i|\longrightarrow0,\qquad
+ m_i(u)\ge\tfrac12\min(u^2,1)
+$$
+eventually, by splitting the first moment at $B$ and bounding the two parts
+by $\sqrt{\nu_i([0,B])}$ and $1/B$, and using $B=1$ for the second assertion.
+
+For $u\in\mathbb R$ put $a_i(u)=1-\operatorname{Re}\phi_i(u)$ and
+$D_i(u)=u^2/2-a_i(u)$. We have
+$$
+ c u^2m_i(u)\le D_i(u)\le C u^2m_i(u),\qquad
+ |\operatorname{Im}\phi_i(u)|\le C u^2\sqrt{p\,m_i(u)}. \tag{1}
+$$
+For the first bound, the ratio of $\cos z-1+z^2/2$ to
+$z^2\min(z^2,1)$ is strictly positive off zero, continuous there, with positive
+finite limits at zero and infinity. For the second, centering permits
+subtracting $uY_i$ from $\sin(uY_i)$. Since
+$|\sin z-z|\le C z^2\min(|z|,|z|^{-1})$, it suffices to bound the mean
+of $\min(w,1/w)$ under $w=|u|x$, $x\sim\nu_i$, for $u\ne0$.
+Below any $b>0$ dyadic summation bounds that mean contribution by $2bp$.
+Above $b$ use $\min(w,1/w)=\min(w^2,1)/w$ to get $m_i(u)/b$.
+Taking $b=\sqrt{m_i(u)/p}$ proves (1).
+
+Also $a_i(u)^2=o(1)u^2m_i(u)$ uniformly. For $|u|\le1/B$ use
+$a_i\le u^2/2$ and $m_i(u)\ge B^2u^2/2$ eventually. For $|u|\ge1/B$ use
+$a_i\le |u|\ell$ and $m_i(u)\ge1/2$. Let $B$ grow after taking the limit.
+
+Fix $K\ge2$. On $|u|\le K$ we eventually have $a_i\le K\ell\le1/2$.
+Hence $\log|\phi_i|\ge\log(1-a_i)\ge-a_i-a_i^2$ and (1) give
+$$
+ \log|\phi_i(u)|\ge-u^2/2+c u^2m_i(u),\qquad
+ |\arg\phi_i(u)|\le C u^2\sqrt{p\,m_i(u)} .
+$$
+Put $A(t)=\sum_i(c_it)^2m_i(c_it)$. By Cauchy–Schwarz the squared sum of
+the absolute phases is at most $C p t^2 A(t)$. Using $\cos z\ge1-z^2/2$
+and $|\Phi|\le1$ gives, for $0\le t\le K$,
+$$
+ \operatorname{Re}\Phi(t)-g(t)
+ \ge \big(c e^{-t^2/2}-C p t^2\big)A(t).
+$$
+For all sufficiently late arrays this is nonnegative throughout $[0,K]$,
+and on $[1,2]$ it is at least $c_* t^2 V$ for an absolute $c_*>0$
+independent of $K$, since $m_i(c_it)\ge m_i(c_i)$ there. The integral
+without the prefactor $2/\pi$ therefore gains at least $c_*V$ on $[0,K]$.
+
+If $v>0$, the rest of the integral is bounded below by $-2/K$.
+Choose $K$ so that $2/K<c_*v/4$ and then take the arrays sufficiently late.
+This contradicts the assumed upper bound on the deficit divided by $V$.
+
+### Frequencies up to a multiple of $1/\sqrt V$ when $v=0$
+
+Now suppose $V\to0$. Fix any $L\ge1$ and put $T=L/\sqrt V$.
+The probability measure $\mu=\sum_i c_i^2\,\mathrm{Law}_{\nu_i}(|c_i|x)$
+satisfies $\int\min(w^2,1)\,d\mu(w)=V$ and $\mu([b,2b])\le p$ for $b>0$.
+For $4\sqrt V<1$, the mass above $4\sqrt V$ is at most $1/16$.
+At most $1+\lceil\log_2(4L)\rceil$ dyadic intervals cover
+$[\sqrt V/L,4\sqrt V]$. Thus eventually
+$$
+ \mu((1/T,\infty))\le1/8 . \tag{2}
+$$
+
+For $0\le t\le T$ write $u_i=c_it$ and
+$r_i=\nu_i\{x:|u_i|x\le1\}$. By (2), $\sum_i c_i^2(1-r_i)\le1/8$.
+Since $1-\cos z\ge c z^2$ for $|z|\le1$,
+$$
+ 1-|\phi_i(u_i)|^2
+ =2a_i(u_i)-|1-\phi_i(u_i)|^2
+ \ge (c r_i-\ell^2)u_i^2 .
+$$
+Taking $c\le1$ and using $1-z\le e^{-z}$ gives the common bound
+$\max(|\phi_i(u_i)|,g(u_i))\le\exp(-(c r_i-\ell^2)u_i^2/2)$.
+Consequently for any index set $J$ with $\sum_{i\in J}c_i^2\ge1/4$,
+$$
+ \prod_{i\in J}\max(|\phi_i(u_i)|,g(u_i))\le e^{-c' t^2} \tag{3}
+$$
+with an absolute $c'>0$ independent of $L$. In fact
+$\sum_{i\in J}c_i^2 r_i\ge1/8$ and $\ell\to0$.
+Since $V\ge\tfrac12\sum_i c_i^4$, deleting any two factors still leaves
+variance at least $1/4$ eventually.
+
+We need an error proportional to $V$ between $K$ and $T$.
+Let $b_i=\phi_i(u_i)-g(u_i)$. By (1), the analogous elementary cosine
+remainder bound for $g$ (namely $0\le g(u)-1+u^2/2\le C u^2\min(u^2,1)$)
+and the lower bound on $m_i$,
+$$
+ |\operatorname{Re} b_i|\le C u_i^2 m_i(u_i),\qquad
+ |b_i|\le C u_i^2\sqrt{m_i(u_i)} .
+$$
+For $t\ge1$, $m_i(c_it)\le t^2m_i(c_i)$, so
+$\sum_i|\operatorname{Re} b_i|\le C t^4 V$ and
+$\sum_i|b_i|\le C t^3\sqrt V$ by Cauchy–Schwarz.
+Taylor-expand $\prod_i(g(u_i)+s b_i)$ in real $s$ from $0$ to $1$.
+In the real part of its first derivative at zero only $\operatorname{Re} b_i$
+enters. In its second derivative two factors are removed, and each other
+factor is bounded by the maximum in (3). Thus
+$$
+ |\operatorname{Re}\Phi(t)-g(t)|
+ \le C e^{-c't^2}(t^4+t^6)V,\qquad 1\le t\le T . \tag{4}
+$$
+The loss in the integral from $K$ to $T$ is at most
+$CV\int_K^\infty (t^2+t^4)e^{-c't^2}\,dt$.
+
+### Beyond $T$
+
+Partition the indices into two groups, accumulating variance in the first
+until it reaches $1/3$. Since $\max_i c_i^2\to0$, both groups eventually
+have variance at least $1/3$. Their characteristic functions $\Phi_1,\Phi_2$
+obey (3) on $[-T,T]$. For any interval $I$ of length $T$ centered at $h$,
+write $w(t)=(1-|t|/T)_+$. For $j=1,2$,
+$$
+ \int_I|\Phi_j(t)|^2\,dt
+ \le 2\int_{\mathbb R}w(t-h)|\Phi_j(t)|^2\,dt
+ \le 2\int_{\mathbb R}w(t)|\Phi_j(t)|^2\,dt\le C .
+$$
+Indeed $|\Phi_j|^2$ is the characteristic function of the difference of two
+independent copies. In the middle integral translation inserts a cosine
+factor bounded above by one against the nonnegative Fourier transform
+$T(\sin(Tx/2)/(Tx/2))^2$ of $w$, with its continuous value at zero.
+The last inequality follows from (3).
+
+By Cauchy–Schwarz, $\int_I|\Phi_1\Phi_2|\le C$ on every such interval.
+The Gaussian integral on any interval is also bounded absolutely.
+Summing on $[jT,(j+1)T]$ for $j\ge1$, the loss beyond $T$ is at most
+$C\sum_{j\ge1}(jT)^{-2}\le C' V/L^2$, with $C'$ independent of $L$.
+
+Choose $K$ large enough that the coefficient of $V$ in the loss from (4)
+is below $c_*/4$. Then choose $L$ so $C'/L^2<c_*/4$. Only now take
+the arrays sufficiently late for the fixed-interval gain, (2)–(4) and
+$T>K$. The integral is at least $c_*V/2$, the desired contradiction.
+This proves the proposition.
+
+## Hermite polynomials satisfy the condition
+
+Give the real coordinate $x$ probability law $\psi_d(x)^2\,d\gamma(x)$,
+where $\gamma$ is standard Gaussian measure. Under this law $x/\sqrt d$
+converges in distribution to $2\cos\Theta$, with $\Theta$ uniform on
+$[0,2\pi]$. Indeed,
+$$
+ x\psi_j=\sqrt{j+1}\,\psi_{j+1}+\sqrt j\,\psi_{j-1}.
+$$
+By orthonormality the $k$th moment of $x/\sqrt d$ is the coefficient of
+$\psi_d$ after $k$ applications of this recurrence divided by $d^{k/2}$.
+For fixed $k$, each returning path of up and down steps contributes $1+o(1)$.
+There are no such paths for odd $k$ and $\binom{2r}{r}$ for $k=2r$.
+These are the moments of $2\cos\Theta$ by expanding
+$(e^{i\Theta}+e^{-i\Theta})^k$. The moment method applies since this
+limit law has compact support.
+
+Put $h_d(x)=(2\pi)^{-1/4}\psi_d(x)e^{-x^2/4}$, so the new law has density
+$h_d^2$. We have $\|h_d\|_{L^2(dx)}=1$ and
+$\|h_d'\|_{L^2(dx)}^2=(2d+1)/4$ since the recurrence and
+$\psi_d'=\sqrt d\,\psi_{d-1}$ give
+$h_d'=(\sqrt d\,h_{d-1}-\sqrt{d+1}\,h_{d+1})/2$. Integrating $(h_d^2)'$ from $-\infty$
+gives $\|h_d\|_\infty^2\le2\|h_d'\|_2$. In the other direction, the
+probability of $|h_d|\le e^{-\epsilon d}$ on $|x|\le B\sqrt d$ is at
+most $2B\sqrt d\,e^{-2\epsilon d}$. Tightness therefore gives
+$d^{-1}\log|h_d|\to0$ in probability. Hence under the new law
+$$
+ \frac{\log|\psi_d(x)|}{d}
+ =\frac{x^2}{4d}+\frac{\log|h_d(x)|}{d}+\frac{\log(2\pi)}{4d}
+ \ \Longrightarrow\ \cos^2\Theta .
+$$
+The limit has no atoms. Its continuous distribution function gives uniform
+convergence of distribution functions, so the maximum probability of any
+interval of length $(\log2)/d$ tends to zero. The pushforward of $h_d^2\,dx$ by
+$x\mapsto|\psi_d(x)|$ is the squared-size weighted law $\nu$.
+This proves the required dyadic mass condition for $Y=\psi_d(G)$. The proposition proves the theorem.
+
+## Extension to disjoint products of Hermite polynomials
+
+For a partition $\alpha=(\alpha_1,\ldots,\alpha_k)$ of $d$ into positive
+integers put $Y_\alpha=\prod_{j=1}^k\psi_{\alpha_j}(Z_j)$ with independent
+standard Gaussian coordinates. This has mean zero and variance one.
+There is an absolute $D$ such that the theorem holds for $d\ge D$
+with the $i$th summand replaced by $Y_{\alpha(i)}$ for **any** partition
+$\alpha(i)$ of $d$, provided different summands use disjoint coordinate
+blocks. The frame can be rotated together. The same proof allows distinct
+total degrees all at least $D$.
+
+To see the uniformity, weight the joint Gaussian law by $Y_\alpha^2$.
+It remains a product law, with the $j$th marginal weighted by
+$\psi_{\alpha_j}^2$. Thus $\log|Y_\alpha|$ has the law of a sum of
+independent variables $B_{\alpha_j}$, where $B_r=\log|\psi_r(Z)|$ under
+the law weighted by $\psi_r(Z)^2$. Zeros have probability zero.
+Each $B_r$ has finite positive variance. In fact $z^2\log^2|z|$ is bounded
+for $|z|\le1$ and at most $C|z|^4$ otherwise, and a polynomial in a
+Gaussian has finite fourth moment. The weighted law has positive density
+away from finitely many roots, and the absolute value of a nonconstant
+polynomial is nonconstant there.
+
+For a real random variable $B$, write
+$Q(B)=\sup_s\mathbb P(B\in[s,s+\log2])$. Conditioning on $B'$ shows
+$Q(B+B')\le Q(B)$ when $B'$ is independent of $B$. Suppose a sequence
+of partitions with total degree tending to infinity had
+$Q(\sum_j B_{\alpha_j})$ bounded away from zero. If the largest part
+is unbounded, take a subsequence on which it tends to infinity. Its
+single-factor concentration tends to zero by the preceding Hermite proof,
+a contradiction. Otherwise the parts lie in a fixed finite set. Along a
+subsequence one fixed part $r$ occurs $k_r\to\infty$ times. The centered
+sum of those copies, divided by $\sqrt{k_r\operatorname{Var}(B_r)}$,
+converges in law to a standard Gaussian. Uniform convergence of its
+distribution functions again makes the probability of every interval of
+length $(\log2)/\sqrt{k_r\operatorname{Var}(B_r)}$ tend uniformly to zero.
+Conditioning on the other parts yields the same contradiction. This proves
+uniform decay over all partitions of large total degree, exactly the
+hypothesis on $p$ in the proposition.
+
+## How to read the finite-degree tests in the conversation
+
+* **One large coefficient.** For $M=\max_i|c_i|$, conditioning on its
+  Gaussian coordinate and applying Cauchy–Schwarz gives
+  $\mathbb E|F|\le H(M^2)$, where
+  $H(s)=\mathbb E\sqrt{1-s+s\psi_d(G)^2}$. The function is concave and
+  $H(s)\le H(0)=1$ by Jensen, so it is nonincreasing. This last fact
+  justifies a test at a single left endpoint. Concavity alone would not.
+* **Odd degrees.** The characteristic function $\phi$ of $\psi_d(G)$ is
+  real. If $\phi(u)\ge g(u)$ on $|u|\le U$, isolating a maximal coefficient
+  gives $\Phi(t)-g(t)\ge e^{-(1-M^2)t^2/2}(\phi(Mt)-g(Mt))$ for
+  $0\le t\le U/M$. If also $|\phi(u)|\le e^{-\gamma u^2}$ there and
+  $\sup_{|u|\ge U}|\phi(u)|\le\rho<1$, then for $t\ge U/M$,
+  $|\Phi(t)|\le\exp(-\min(\gamma U^2,-\log\rho)/M^2)$.
+  Indeed each factor costs at least
+  $\min(\gamma U^2,-\log\rho)c_i^2/M^2$ in negative log modulus.
+  This bounds the integral tail by
+  $(M/U)(e^{-\min(\gamma U^2,-\log\rho)/M^2}+g(U/M))$ before the
+  prefactor $2/\pi$.
+* **Even degrees.** The inequality $(\sum_i|c_i|^3)^2\le\sum_i c_i^4$
+  follows by Cauchy–Schwarz and helps control the total phase.
+  When a lower bound for its cosine is negative, multiplying it by
+  a lower bound for the modulus is invalid. Use an upper bound for
+  the modulus on that part. Testing just the two endpoints of the
+  possible fourth-power sum also needs an extremum argument.
+* **Evidence and tasks.** The transcript reports a floating-point sweep of
+  odd degrees $7$ through $81$, with a positive sampled minimum margin
+  near $1.96\cdot10^{-4}$ and a maximum discrepancy between quadratures
+  near $5.55\cdot10^{-3}$. These refer to different quantities. They give
+  no uniform error bound. The sweep samples $M$ only from $0.04$ to $0.78$
+  and frequencies only up to $80$. The proposed even-degree script has
+  no reported output there. The cited degree-five interval certificate
+  and degree-three Lean claim are separate from this proof. To establish
+  a specific cutoff, verify those dependencies, enclose the continuum of
+  frequencies and coefficients including both small endpoints and the
+  infinite tail, and supply explicit constants bridging to the large-degree
+  theorem. A proposed Bessel limit or a sampled first crossing cannot
+  provide those uniform estimates by itself.

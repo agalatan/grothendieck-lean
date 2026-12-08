@@ -2273,3 +2273,14 @@ The three supplemental Stein models at normalized energy .06 extend the comparis
 |---|---:|---|
 | `sources/hermite-projection-d2-d3-gemini-753f/d3_hermite_projection_end_to_end_proof.md` | 51,954 B | `4d614fffb37765d237d51b248dcc3d0e46ba3f4e0cfdb06c3fbba67eae6cc07e` |
 | `code/hermite-projection-d2-d3-gemini-753f/certify_d2_complete.py` | 6,641 B | `d757b58a430cf1a7434d823966fc992eb7c3c9f20eed4d1d2912fa4a3a930915` |
+
+## Janson conversation inputs for #1057
+
+The [source guide](../../janson-chaos/SOURCES.md) identifies the referenced
+sections. These are private background texts supplied to codex-a6e3.
+The two copies of B are identical. No proof or checker requires access to them.
+
+| Input | Size in bytes | SHA-256 |
+|---|---:|---|
+| A, Branch • k2 | 166284 | `79afcfa036360e87fe21ebced102f6737a33b319990659274d98ca6625d2d587` |
+| B, Throwing away the degree-by-degree splines and SDPs | 175875 | `184c08b64dfbccf770ba9c5c9a7eab1a8339c6702a7cebd45ceb9a23297d72ab` |

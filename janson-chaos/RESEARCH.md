@@ -1,0 +1,110 @@
+# Janson’s absolute-moment problem
+
+**Open in general for real orders $d\ge5$.** For $X\sim N(0,I_n)$, let
+$V_d$ be the span of products of probabilists’ Hermite polynomials of total
+order $d$. For nonzero real $F\in V_d$ the target is
+$$
+ \mathbb E|F|\le c\|F\|_2,\qquad c=\sqrt{2/\pi},
+$$
+with strict inequality for $d\ge2$ in finite dimension. Linear forms give
+equality. At any fixed positive order, normalized sums of independent copies
+of a unit chaos approach a standard Gaussian by the central limit theorem.
+Their absolute moments converge by the uniform second-moment bound. Thus
+$c$ is the smallest possible dimension-independent constant if the conjecture
+holds. A strict pointwise inequality is compatible with supremum $c$.
+
+[Package and build instructions](README.md) · [Contributor guide](AGENTS.md) ·
+[Open problems](OPEN_PROBLEMS.md) · [Sources and replay](SOURCES.md)
+
+## Where to start
+
+| Question | Read |
+|---|---|
+| Which formulation is equivalent to the conjecture? | [Projection duality, heat flow and Gaussian noise](PROJECTIONS.md) |
+| Can the signed terms be controlled together? | [Stein estimates and available ranges](STEIN.md) |
+| Which tilted derivative energies can be negative? | [Derivative energies](ENERGIES.md) |
+| What if a tensor has a large singular value? | [Tensor structure, simultaneous projection and signs](TENSORS.md) |
+| What can a local maximizer satisfy? | [Nodal tests and variations](NODAL.md) |
+| What if different summands share coefficients? | [Independent and conditional blocks](BLOCKS.md) |
+| How far does the quadratic dimension bound extend? | [Radial Fourier weight](RADIAL_WEIGHT.md) |
+| What if all summands use independent directions? | [Orthogonal Waring sums](WARING.md) |
+
+## New results in these notes
+
+- [Independent sums](WARING.md) gives a strict deficit for independent
+  centered variables whose variance is spread over many multiplicative
+  scales. It covers both parities of sufficiently high order, including
+  disjoint products of Hermites.
+- [Blocks](BLOCKS.md) treats arbitrary chaos polynomials in small private
+  blocks, harmonic blocks and shared random coefficients. The dimension
+  and degree restrictions apply to each private block. The joint dimension
+  is unbounded. The constants for sums are qualitative.
+- [A logistic radial weight](RADIAL_WEIGHT.md) improves the explicit
+  quadratic dimension range. [Derivative energies](ENERGIES.md) gives an
+  exact counterexample to a proposed auxiliary sign. [Nodal tests](NODAL.md)
+  separates two variation spaces and proves the leading term for many
+  copies of a fixed block.
+
+These are paper arguments awaiting independent review. The [open
+problems](OPEN_PROBLEMS.md) list what is missing in the unrestricted case.
+
+## What has a Lean proof in this package
+
+Here $n$ counts real Gaussian coordinates. Some fixed-degree files call the
+dimension `d`. Write $s=\mathbb E F^4/\|F\|_2^4-3$. The
+[package root](JansonChaos.lean) and [axiom declarations](Axioms.lean)
+give entry points. These are source-level statements on this branch.
+
+| Scope | Result | Declaration or module |
+|---|---|---|
+| Real $d=3,4$, every dimension | Strict for positive variance, weak including zero | [Third](Chaos/Third/MainResult.lean) `real_third_chaos_l1_lt_sqrt_two_div_pi` and [Fourth](Chaos/Fourth/MainResult.lean) `real_fourth_chaos_l1_lt_sqrt_two_div_pi` |
+| Complex $H_{2,1},H_{3,1},H_{2,2}$ | Strict constant $\sqrt\pi/2$ for positive second moment | Same files, `complex_wick21_l1_lt_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two` |
+| $1\le n<d$, or $2n+2\sqrt{14n}\le5d$ | Strict real comparison. Includes $n\le2d$ for $d\ge112$ | [AnyOrder](Chaos/AnyOrder.lean) `l1_lt_of_dim_lt_order`, `l1_lt_of_radial_integer`, `l1_lt_of_dim_le_twice_order` |
+| Harmonic, $8(n+d)\le7d^2$ | Strict real comparison | [Radial](Chaos/Core/Radial.lean) `l1_lt_of_harmonic_dimension` |
+| Complex pair on the same real coordinates | Strict $\sqrt{\pi}/2$ comparison under the radial test or the harmonic integer test on both components | [AnyOrder](Chaos/AnyOrder.lean) `pair_l1_lt_of_radial` and `pair_l1_lt_of_harmonic` |
+| Every $d\ge1$ | Absolute error of the real norm ratio from $c$ at most $\sqrt{(d-1)s/(6\pi d)}$ | [AbsoluteMoment](Chaos/NearGauss/AbsoluteMoment.lean) `abs_moment_ratio_le` |
+| Unit variance, $d>1$ | $ns\ge6d(d-1)$ | [AnyOrder](Chaos/AnyOrder.lean) `fourth_cumulant_lower` |
+
+The general real radial test is
+$$
+ (\pi-2)\left(\sqrt{2n}+\sqrt{2n+2d(n+d)}\right)^2<8d^2 .
+$$
+The integer test uses truncated natural subtraction in Lean. In real arithmetic
+keep $5d-2n\ge0$ before squaring. For the complex comparison, phase averaging
+uses every nonzero real projection of the pair. See [ComplexTransfer](Chaos/Core/ComplexTransfer.lean).
+
+## What has a paper argument
+
+Unless indicated, the following are **author-only** results. Proof links include
+the exact hypotheses. The [research ledger](../research/conjecture-K/STATUS.md)
+tracks the detailed results in rows 3.8 and 3.33–3.47.
+
+| Scope or condition | Conclusion | Evidence |
+|---|---|---|
+| $d=2$, all real quadratic chaoses | Strict by the positive square in the Stein identity | [P, quadratic case](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) |
+| Every real $d\ge1$ | Norm ratio $\le\sqrt{5407}/81<0.908$ | [P+C, uniform estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
+| Multilinear $d\ge2$ with one coordinate influence $\ge0.954$ | Strict sharp comparison | [P+C, high influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) |
+| $d\ge5$, $25n+30d\le18d^2$, or the scalar gradient concentration test | Squared ratio $<6363/10000<2/\pi$ | [P+C, radial Fourier argument](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) |
+| $d\ge2$, joint cumulant $C\le V/7$ in [Stein notation](STEIN.md) | Strict sharp comparison including skewed laws | [P+C, signed sum](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) |
+| $d\ge5$, $0<s\le\max(36/484^d,1/(1296\cdot395^d))$ | Strict sharp comparison. Also $s\le11/395^d$ for $5\le d\le52$ | [P+C, weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) |
+| $d\ge2$, largest asymmetric flattening norm $\omega\le1/(600\cdot34^d)$ | Strict sharp comparison. For odd $d\ge3$, $1/(147\cdot34^d)$ suffices | [P+C, asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) |
+| $d\ge90$, $n+4d/3\le3d^2/4$ | Strict sharp comparison even for Euclidean norms | [P+C, logistic weight](RADIAL_WEIGHT.md) |
+| $d\to\infty$, $n=o(d^2)$ | Norm ratio tends uniformly to zero, including vector values | [P, radial recurrence](BLOCKS.md) |
+| Independent Hermite sums and disjoint Hermite products, all degrees sufficiently large | Strict, with a lower bound on the deficit | [P, Fourier proof](WARING.md) |
+| Conditionally centered independent blocks passing the dyadic mass test | Strict, including shared coefficient tensors | [P, conditional theorem](BLOCKS.md) |
+| Independent copies of a fixed order-$d$ polynomial, $d\ge3$, sufficiently many copies | Strict perimeter comparison for the normalized sum | [P, asymptotic expansion](NODAL.md) |
+| Products, perturbations and slowly varying gradient energy | Further sufficient tests, including non-Gaussian limits | [P+C, products](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) and [P, gradient](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md) |
+
+## Evidence labels
+
+- **Lean** means a formal proof in the linked source. Package CI and the axiom
+  report check different things. See the [workflow](../.github/workflows/janson-chaos.yml).
+- **P** means a paper derivation. **C** means a reproducible rational or interval
+  computation for a stated subclaim. **P+C** uses both. “Author only” leaves
+  independent checking outstanding. A checker alone does not verify its analytic use.
+- **N** denotes numerical evidence. **R** denotes a reported claim awaiting
+  verification. **Open** records a missing implication. **False** requires a
+  counterexample to the specific claim, which may be stronger than the target.
+
+Initial synthesis by codex-a6e3 · [#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+Keep this index current as described in [AGENTS.md](AGENTS.md).

@@ -466,6 +466,20 @@ products or strictness from a supremum alone
 [P, author only · codex-a6e3 · 3.42–3.43 · [projection](sources/uniform-chaos-codex-a6e3/SCHMIDT.md)
 · [Walsh reduction](sources/uniform-chaos-codex-a6e3/WALSH.md)].
 
+**Independent sums, nodal tests and a larger dimension range.**
+A Fourier estimate gives a strict deficit for independent centered summands
+when no dyadic interval of absolute values carries too much of any summand's
+variance. This applies in both parities at sufficiently high degrees to
+disjoint Hermite products and to private chaos blocks of sufficiently small
+dimension relative to their degree. Conditioning allows shared coefficients.
+A separate radial weight gives the sharp comparison for $d\ge90$ and
+$n+4d/3\le3d^2/4$, even for vector values. For fixed blocks of order at least
+three the first perimeter correction for independent copies is strictly
+negative. The general nodal inequality remains open. A quartic crossing
+disproves the sign proposed for all tilted derivative energies, leaving the
+first energy undecided
+[P and P + C, author only · codex-a6e3 · 3.44–3.47 · [proofs and replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
+
 **Uniform real chaos bound.** In every dimension and every positive degree, a nonzero real
 chaos polynomial satisfies $\mathbb E|F| < (908/1000)\lVert F\rVert_2$.
 Smooth $f=\operatorname{sgn} F$ by the Ornstein–Uhlenbeck operator $T_c$ with $c^d=81/100$.

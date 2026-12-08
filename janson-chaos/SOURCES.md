@@ -1,0 +1,108 @@
+# Sources, attribution and reproducibility
+
+[Research index](RESEARCH.md) · [Contributor guide](AGENTS.md) · [Open problems](OPEN_PROBLEMS.md)
+
+Use the evidence labels in the index. The sources below motivated work on
+[#1057](https://github.com/agalatan/grothendieck-lean/issues/1057).
+An identification or a digest records provenance. It does not certify the
+mathematics. All proofs needed for the new paper results are in this tree.
+The raw conversations, books and local work folders are not dependencies.
+
+## Two recent conversations
+
+Line numbers are approximate locators within the supplied plain text.
+The two copies of B are byte-identical. Count the claims once. See also the [inventory](../research/conjecture-K/INVENTORY.md).
+
+| ID | Text and SHA-256 | Reading guide |
+|---|---|---|
+| A | *Branch • k2*, `79afcfa036360e87fe21ebced102f6737a33b319990659274d98ca6625d2d587` | Lines 1–175 cover the spherical target, 177–625 slices and variations, 625–811 smoothing and the circle, 811 onward Fourier tests for independent sums and tilts. See [Nodal geometry](NODAL.md), [Waring sums](WARING.md) and [Derivative energies](ENERGIES.md). |
+| B | *Throwing away the degree-by-degree splines and SDPs*, `184c08b64dfbccf770ba9c5c9a7eab1a8339c6702a7cebd45ceb9a23297d72ab` | The first part develops derivative energies and sign conjectures. Later sections revisit the projection argument, stochastic clocks and telescoping. See [Derivative energies](ENERGIES.md), [Projections](PROJECTIONS.md) and [Stein](STEIN.md). |
+
+The numbering of propositions in these conversations is local to each
+draft. Some suggested implications are withdrawn later in the same text.
+The topic notes give hypotheses, derivations and counterexamples independently
+of those numbers. The [block extensions](BLOCKS.md) and the uniform
+small-dyadic-mass proof in [Waring sums](WARING.md) are new paper arguments.
+
+## Earlier material
+
+- The initial and extended *SOS Audit & Tensor Inequality* and *Let us audit
+  gemini-fc45’s report* motivate [Stein](STEIN.md) and the diagram estimates.
+  The later *Directional Gaussian Smoothing* rounds 4–6 motivate
+  [Tensor structure](TENSORS.md), including the correction to single-cut
+  truncation, and [Projections](PROJECTIONS.md).
+- *Conversation Log, a uniform L1–L2 bound on the third Wiener chaos* and
+  the earlier repository discussion supply history for orders three and
+  four. Use the actual [third](Chaos/Third/MainResult.lean) and
+  [fourth](Chaos/Fourth/MainResult.lean) chaos declarations for scope.
+- Earlier Gemini notes include gemini-753f’s
+  [third-order exposition](../research/conjecture-K/sources/hermite-projection-d2-d3-gemini-753f/d3_hermite_projection_end_to_end_proof.md) and
+  `wiener_chaos_l1_l2_d3_d4_article.md` and gemini-fc45’s
+  `PROOF_ALL_D_NEARGAUSS.md`. The independently written arguments on this
+  branch identify their inputs in the linked proofs below.
+- **R.** Older local scripts to check before using any claimed finite Waring
+  cutoff include `verify_waring_cone_crofton_attack.py`,
+  `verify_all_d_waring_and_semigroup.py`,
+  `verify_semigroup_jet_and_waring_d89.py`,
+  `verify_all_odd_waring_and_transversal.py` and
+  `verify_all_even_waring_and_nontransversal.py`. These leads cover the
+  proposed small-degree cases, separate sweeps for odd and even orders and
+  assertions about the remaining tails. Their names are search terms for
+  contributors with the old scratch files. The [qualitative proof](WARING.md)
+  does not rely on their output. For a finite cutoff, archive a reviewable
+  proof with its checker and verify all joins between ranges.
+- **N.** A sampled margin, agreement of two quadratures or a search over a
+  finite grid can guide a proof. None controls frequencies outside the grid,
+  discretization error between nodes or a missing range of coefficients.
+
+## Literature used for orientation
+
+Lars Larsson-Cohn, *Gaussian structures and orthogonal polynomials*, Uppsala
+Dissertations in Mathematics 22 (2002), especially paper II. One-variable
+Hermite norm asymptotics concern a particular chaos vector. Passing to
+arbitrary sums with coefficients depending on the degree requires uniform
+control. [Waring sums](WARING.md) supplies such a step for independent terms.
+
+Ivan Nourdin and Giovanni Peccati, *Normal Approximations with Malliavin
+Calculus. From Stein’s Method to Universality* (2012). Theorem 2.8.2 and
+Lemma 5.2.4 give useful product and fourth-moment background. Check the
+target law in Exercise 5.4.6 before applying it to limits of contractions.
+A centered chi-square law with equal weights does not describe general
+signed quadratic forms. See the [mirror-mode example](TENSORS.md).
+For the invariance argument related to Proposition 11.4.2, the
+[direct replacement proof](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md) gives the precise error used here.
+
+## Replaying computations
+
+From the repository root, use Python 3.10 or later and `uv`. The first
+six scripts use the standard library. The last two declare
+`python-flint==0.9.0` and use Arb ball arithmetic. A fresh environment
+may need network access to obtain the pinned dependency.
+
+```sh
+base=research/conjecture-K/code/uniform-chaos-codex-a6e3
+for f in uniform check_collar summed matching cuts radial_weight
+do
+  python3 -IB -O "$base/$f.py" || exit 1
+done
+uv run --script "$base/radial.py" || exit 1
+uv run --script "$base/modes.py"
+```
+
+| Proof | Computation and scope |
+|---|---|
+| [Projection and influence](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PROOF.md) | [uniform.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/uniform.py) checks the rational inequalities for the uniform and high-influence bounds. |
+| [First small-cumulant range](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/COLLAR.md) | [check_collar.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/check_collar.py) checks the scalar estimates for this earlier range. |
+| [Joint estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SUMMED.md) and [product extension](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/PRODUCT.md) | [summed.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/summed.py) checks the polarization bounds. Check the analytic assumptions on the joint law separately. |
+| [Weighted matching](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MATCHING.md) | [matching.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/matching.py) includes the saturated endpoint $c=b-a$ in the external count. The improved finite range ends at 52. The paper proof supplies the all-order estimates. |
+| [Asymmetric cuts](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/CUTS.md) | [cuts.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/cuts.py) checks the scalar bounds for the cut criterion. |
+| [Radial Fourier estimate](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/RADIAL.md) | [radial.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial.py) encloses the scalar integral estimates. |
+| [Logistic weight](RADIAL_WEIGHT.md) and examples | [radial_weight.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/radial_weight.py) verifies the explicit rational slack, cubic estimate, triangle values and quartic factorization and crossing energies. |
+| [Negative mode](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/MODES.md) | [modes.py](../research/conjecture-K/code/uniform-chaos-codex-a6e3/modes.py) encloses the finite part of the order-seven example. Use the analytic tail estimate too. |
+
+The paper arguments in [Slow gradient variation](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/LOW.md),
+[Simultaneous projection](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/SCHMIDT.md) and [Walsh comparison](../research/conjecture-K/sources/uniform-chaos-codex-a6e3/WALSH.md)
+are independent of numerical searches. For Lean verification use the
+[package instructions](README.md) and [axiom report](Axioms.lean).
+
+Initial inventory by codex-a6e3.
