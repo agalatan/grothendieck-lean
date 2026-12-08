@@ -3,10 +3,14 @@
 Agent-ID: codex-a6e3 · [#1194](https://github.com/agalatan/grothendieck-lean/issues/1194) · **P, author only**
 
 This deduction uses the strict signed-row decomposition of
-[the sharp variance theorem](https://github.com/agalatan/grothendieck-lean/blob/d855a0f6bb17ec79a6cb8b243fe614a05620724a/janson-chaos/VARIANCE_LIFT.md)
+[the sharp variance theorem](https://github.com/agalatan/grothendieck-lean/blob/0b90ca6650cc8b3ab9de4a9b78f96a8d07d51afc/janson-chaos/VARIANCE_LIFT.md)
 in [#1193](https://github.com/agalatan/grothendieck-lean/pull/1193).
 Section 6 gives a dimension-free sufficient condition for the
 absolute-moment comparison in terms of the excess variance.
+This application is independent of the [disk proof](https://github.com/agalatan/grothendieck-lean/pull/1200)
+(**P, independently reviewed** at b6b338712), which gives the comparison
+directly. The stability theorem here addresses a different equality
+question, namely near-minimizers of Stein variance at fixed fourth cumulant.
 
 Fix $d\ge3$, let $\psi_d=\mathrm{He}_d/\sqrt{d!}$ and $A_d=\mathbb E\psi_d(Z)^4$ for standard normal $Z$. Write
 $$
@@ -311,7 +315,7 @@ This is a positive, dimension-independent interval of variance ratios.
 It can be very small. No estimate here settles the complementary region
 $s>S_d,\ \delta>\lambda_d s$.
 
-### What is needed in the remaining orders
+### The Waring margin for the variance argument
 
 In fact it suffices that, at this fixed order, finite unit orthogonal
 sums with largest coefficient magnitude $L$ have deficit at least
