@@ -12,6 +12,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 
 #print axioms Chaos.Core.hessian_ouL
 #print axioms Chaos.Core.Radial.third_moment
+#print axioms Chaos.Core.gamma_fourth
 #print axioms Chaos.Core.WienerChaos.abs_moment_ratio_le
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth
 #print axioms Chaos.Core.WienerChaos.abs_moment_sq_le_fourth_skew
@@ -28,6 +29,7 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.gamma_variance_gradient
 #print axioms Chaos.Core.WienerChaos.gamma_variance_le
 #print axioms Chaos.Core.WienerChaos.gamma_variance_le_skew
+#print axioms Chaos.Core.WienerChaos.gamma_variance_quartic
 #print axioms Chaos.Core.WienerChaos.l1_le_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_dim_le_twice_order
@@ -39,6 +41,8 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_radial_integer
 #print axioms Chaos.Core.WienerChaos.l1_lt_of_radial_variance
 #print axioms Chaos.Core.WienerChaos.l1_lt_sqrt17_div_five
+#print axioms Chaos.Core.WienerChaos.modePair_eq
+#print axioms Chaos.Core.WienerChaos.square_mode_moments
 #print axioms Chaos.Core.WienerChaos.pair_l1_le_of_cubic_radial
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_harmonic
 #print axioms Chaos.Core.WienerChaos.pair_l1_lt_of_radial

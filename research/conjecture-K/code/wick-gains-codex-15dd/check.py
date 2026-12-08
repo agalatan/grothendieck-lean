@@ -120,7 +120,7 @@ def tail_full_costs(C, E):
     check(Q(D+3, D)**3 < 16, "two full tail ratio")
 
 
-def joint_cost(A, B, C, E, kappa):
+def joint_cost(A, B, C, E, kappa, *, tail):
     # z = x/t. The derivative of P(z)/(1+z²)^(3/2) has the sign of
     # (1+z²)P'(z)-3zP(z). This cubic decreases strictly on [0,infinity).
     def P(z):
@@ -140,6 +140,11 @@ def joint_cost(A, B, C, E, kappa):
             hi = mid
     check(Q(2, 3)**3 * P(hi)**2 < kappa**2 * (1+lo**2)**3 and E < kappa,
           "joint cost including t=0")
+    if tail:
+        check(Q(607, 1000)**2 < P(lo)**2 / (1 + hi**2)**3
+              < P(hi)**2 / (1 + lo**2)**3 < Q(608, 1000)**2
+              and Q(612, 1000)**2 < kappa**2 * Q(3, 2)**3,
+              "last row margin, #1109")
 
 
 def positive_concave(poly, label):
@@ -206,7 +211,7 @@ if __name__ == "__main__":
                 split_costs(d, A, B)
                 finite_full_costs(d, C, E)
             start = last+1
-        joint_cost(A, B, C, E, kappa)
+        joint_cost(A, B, C, E, kappa, tail=last is None)
     check(ROWS[-1][1] is None, "infinite tail")
     print("PASS four weighted Wick costs for orders 5 through 49 and the infinite tail")
     cutoffs()
