@@ -196,29 +196,38 @@ $$
 $$
 Here the reflection is $(X,Y)\mapsto(-X,Y)$ across a hyperplane through
 the origin. The even part may have norm up to one tenth. The proof combines (2), the odd weight in (5) and the
-uniform projection bound used in (6). The new estimates in this
-section are on paper.
+uniform projection bound used in (6). The centered-interval estimate
+is proved in Lean. The optimization and (7) are paper results.
 
 ### Centered intervals
 
-For every $j$ and $r\ge0$,
+Put $M_j=\int_{-r}^r H_j^2\,d\gamma$ and $L_j=j!M_0-M_j$.
+For $r\ge0$ the interval estimate is
 $$
- \int_{-r}^r\psi_j^2\,d\gamma\le\gamma([-r,r]).
+ L_j\ge j!\,r\varphi(r)\qquad(j\ge1).
 $$
-Indeed, for $k\ge1$ put $T_k=H_k H_{k-1}/(k-1)!$ and $T_0=0$.
-The Hermite derivative and recurrence give
+In particular $\int_{-r}^r\psi_j^2\,d\gamma\le\gamma([-r,r])$ for all
+$j\ge0$, strictly for $j>0$ and $r>0$.
+
+To see this put $T_j(x)=\varphi(x)H_j(x)H_{j+1}(x)$ and
+$V_j=T_j(r)-T_j(-r)$. The [product derivative](Chaos/Core/HermiteFlux.lean)
+is $T'_j=\varphi((j+1)H_j^2-H_{j+1}^2)$, so
+$L_{j+1}=(j+1)L_j+V_j$. By the Hermite recurrence,
 $$
- (\varphi T_k/k)'=\varphi(\psi_{k-1}^2-\psi_k^2),
- \qquad T_k+T_{k-1}=x\psi_{k-1}^2 .
+ T_{j+1}(x)+(j+1)T_j(x)=x\varphi(x)H_{j+1}(x)^2 .
 $$
-Integrating and summing, the difference between the right and left
-sides of the interval inequality is
+Taking endpoint differences gives $V_{j+1}+(j+1)V_j\ge0$. Hence
 $$
- 2\varphi(r)\sum_{k=1}^j T_k(r)/k
- =2r\varphi(r)\sum_{i=0}^{j-1}\psi_i(r)^2
-                  \sum_{k=i+1}^j(-1)^{k-i-1}/k\ge0,
+ L_{j+2}\ge L_{j+1}+(j+1)^2L_j,\qquad
+ L_0=0,\quad L_1=2r\varphi(r).
 $$
-since each alternating sum starts positive with decreasing terms.
+In particular $L_2\ge L_1$. For $j\ge1$, dividing by $(j+2)!$ gives
+a convex combination of the two previous normalized gaps as a lower
+bound. Hence $L_j/j!\ge r\varphi(r)$ for all $j\ge1$ by induction.
+The factor one is sharp uniformly in $j$, since
+$L_2/2!=r\varphi(r)(1+r^2)$ and $r$ may tend to zero.
+The [Lean proof](Chaos/Core/HermiteInterval.lean) uses the half-open
+interval $(-r,r]$ with the same Gaussian mass.
 By integrating over level sets, every nonnegative decreasing function
 of $|X|$ has expectation under $\psi_j^2\,d\gamma$ at most its
 expectation under $\gamma$.

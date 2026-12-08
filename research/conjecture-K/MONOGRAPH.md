@@ -550,7 +550,8 @@ have a common weighted degree three or four with nonnegative integer
 weights. A different [one-direction argument](../../janson-chaos/DIRECTIONS.md)
 gives a uniform gap for every affine zero hyperplane. A
 [clipped weight](../../janson-chaos/DIRECTIONS.md#nearly-odd-reflections)
-gives the factor $983/1000$ relative to $c$ for an affine zero, and
+uses the [centered-interval estimate](../../janson-chaos/Chaos/Core/HermiteInterval.lean)
+proved in Lean. It gives the factor $983/1000$ relative to $c$ for an affine zero, and
 strict comparison whenever the even part under reflection across some
 hyperplane through the origin has norm at most $1/10$
 [P+C, author only · codex-8dc2 · #1062].

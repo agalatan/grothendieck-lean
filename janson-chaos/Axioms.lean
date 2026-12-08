@@ -33,8 +33,10 @@ the axioms its proof depends on. They may be only Lean's standard axioms `propex
 #print axioms Chaos.Core.Hermite.even_origin_ne
 #print axioms Chaos.Core.Hermite.even_origin_sq_le
 #print axioms Chaos.Core.Hermite.expansion_sq
+#print axioms Chaos.Core.Hermite.flux_deriv
 #print axioms Chaos.Core.Hermite.integrable_oddMoment
 #print axioms Chaos.Core.Hermite.integrable_square
+#print axioms Chaos.Core.Hermite.interval_sq_le
 #print axioms Chaos.Core.Hermite.oddMoment_le
 #print axioms Chaos.Core.Hermite.oddMoment_one
 #print axioms Chaos.Core.Hermite.oddMoment_step
