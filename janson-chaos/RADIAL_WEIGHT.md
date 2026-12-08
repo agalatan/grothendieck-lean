@@ -15,7 +15,7 @@ $$
  <\sqrt{2/\pi}\sqrt v
 $$
 whenever **one** column applies. This includes [real scalars](Chaos/Core/CubicRadial.lean#L252-L265)
-and [complex pairs](Chaos/AnyOrder.lean#L135-L146).
+and [complex pairs](Chaos/AnyOrder.lean#L145-L156).
 
 | Minimum order $D$ | 5 | 7 | 10 | 12 | 15 | 21 | 45 |
 |---|---|---|---|---|---|---|---|
