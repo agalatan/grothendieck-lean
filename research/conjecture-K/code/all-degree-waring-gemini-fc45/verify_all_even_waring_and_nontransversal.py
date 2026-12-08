@@ -794,6 +794,12 @@ def verify_gate_2() -> None:
         h_lo = s2_lo * s2_lo if s2_lo.b <= mp.mpf("2.5") else (mp.iv.mpf(5) * s2_lo - mp.iv.mpf("6.25"))
         require(((mp.iv.mpf(5) / mp.iv.mpf(6)) * h_lo - s_diff * s_diff).a > 0, f"Huber-Sine failed on {xbox}")
 
+        # Gate 4B applies Cauchy-Schwarz to the residual divided by x.
+        # It needs (sin x - x)^2 <= x² h(x²)/36: Taylor gives this for
+        # x <= 1.5. Beyond 2pi, x+1 <= 5x/4 and h(x²)/36 >= 25/16.
+        if xb.b >= mp.iv.mpf("1.5"):
+            require((s2_lo * h_lo / 36 - s_diff ** 2).a > 0, f"Weighted Huber-Sine failed on {xbox}")
+
     # 2d. Quasiconcavity of s -> ln(1 - eps - beta*s) / s:
     eps_s, bet_s = sp.symbols("eps_s bet_s", positive=True)
     # Write 1 - eps - beta*s = r > 0 (so s < (1 - eps)/beta):
@@ -3013,6 +3019,9 @@ def _worker_gate4b_slab(slab_degrees) -> str:
 
         cum_p3_hi = mp.iv.mpf(0)
         cum_p2_lo = mp.iv.mpf(0)
+        # On the complement of the prefix use the weighted Huber-Sine
+        # inequality of Gate 2c. Cauchy-Schwarz gives the factor
+        # sqrt(E_tail[psi²] * 30/36 * Psi(u)), with Psi the true residual.
         Lam_1_best = mp.mpf(10)
         inv_A1 = one_iv / (one_iv - mp.iv.mpf("0.5") * u1 * u1)
         for j in range(nz):
