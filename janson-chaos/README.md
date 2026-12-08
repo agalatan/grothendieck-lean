@@ -169,12 +169,7 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
    so it is nonnegative at $`q=1`$.
 4. At $`q=1`$, as the regularization is removed, its
    [limit](Chaos/Core/PhaseBoundary.lean) is
-
-   ```math
-   2d\Bigl(1-\frac{\mathbb E\lvert F\rvert}{\sqrt{2/\pi}}\Bigr),
-   ```
-
-   which gives the inequality.
+   $`2d\bigl(1-\mathbb E\lvert F\rvert/\sqrt{2/\pi}\bigr)`$, which gives the inequality.
 5. For $`d\ge 2`$ the expected square in step 2 has a
    [positive lower bound](Chaos/Core/EntropyStrict.lean) on a range of scales that
    does not depend on the regularization, so the inequality is strict.
