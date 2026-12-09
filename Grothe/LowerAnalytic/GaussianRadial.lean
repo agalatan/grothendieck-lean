@@ -5,7 +5,6 @@ import Grothe.LowerAnalytic.Gaussian
 
 * `integral_norm_gauss2`: `E √(x² + y²) = √2·√π/2 = √(π/2)` for independent standard real `x, y`
   (polar coordinates, then `∫_0^∞ r² e^{−r²/2} dr = √(2π)/2` from `E x² = 1` by evenness).
-* `integral_sq_fst_gauss2`: `E x² = 1` under the planar Gaussian.
 * `integral_two_linear`: for `a ⊥ b` in `ℝ^d` with `‖a‖ = ‖b‖ = s > 0` and continuous `F`,
   `∫ F(⟨a,x⟩, ⟨b,x⟩) d(stdGaussian d) = ∫ F(s p₁, s p₂) d(gauss2)`: the pair `(⟨a,x⟩, ⟨b,x⟩)/s`
   is a standard planar Gaussian (extend `a/s, b/s` to an orthonormal basis, use Mathlib's
@@ -97,19 +96,6 @@ theorem integral_norm_gauss2 : ∫ p, √(p.1 ^ 2 + p.2 ^ 2) ∂gauss2 = √2 * 
   rw [ENNReal.toReal_ofReal (by positivity)]
   field_simp
   norm_num
-
-/-- `E x² = 1` under the planar Gaussian. -/
-lemma integral_sq_fst_gauss2 : ∫ p, p.1 ^ 2 ∂gauss2 = 1 := by
-  have := integral_prod_mul (μ := gaussianReal 0 1) (ν := gaussianReal 0 1)
-    (fun x : ℝ => x ^ 2) (fun _ => (1 : ℝ))
-  simp only [mul_one, integral_const, probReal_univ, smul_eq_mul] at this
-  rw [this, integral_sq_gaussianReal]
-
-lemma integral_sq_snd_gauss2 : ∫ p, p.2 ^ 2 ∂gauss2 = 1 := by
-  have := integral_prod_mul (μ := gaussianReal 0 1) (ν := gaussianReal 0 1)
-    (fun _ => (1 : ℝ)) (fun y : ℝ => y ^ 2)
-  simp only [one_mul, integral_const, probReal_univ, smul_eq_mul] at this
-  rw [this, integral_sq_gaussianReal]
 
 /-! ### Two coordinates of the product Gaussian -/
 

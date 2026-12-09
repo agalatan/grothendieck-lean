@@ -15,7 +15,7 @@ the common scale of rows 08 and 09 with $\tau$. Their Stein argument uses $\sigm
 where the same $\delta=7263870357719407/9007199254740992$ occurs in both headers.
 The common variables and their normalization can be read directly in the
 [frame construction](../../Grothe/LowerAnalytic/RowGaussian.lean) and the
-[consumer](../../Grothe/LowerAnalytic/SparseSteinRows.lean).
+[consumer](https://github.com/agalatan/grothendieck-lean/blob/ea7efc4d3122d7b1512cf221de7b0f834db0addd/Grothe/LowerAnalytic/SparseSteinRows.lean).
 
 Suppose $\tau>0$ and write $q=R/\tau$. Projection gives
 $\operatorname{Re}\mathbb E[\bar Z h]=t$ and $\operatorname{Re}\mathbb E[\bar q k]=\tau$.

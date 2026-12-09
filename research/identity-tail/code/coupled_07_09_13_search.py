@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducible discovery and exact rational search for `data/coupled-rows/coupled_07_09_13.json`.
+"""Reproducible discovery and exact rational search for the historical coupled rows certificate.
 
 Extracts ordinary Stein witnesses from `Grothe/Lower/RowData{06,07,09,13}.lean`, prices dilated
 expectation plans at the sharp cubic first-moment upper bound `muHi = 8862269255 / 10^10` (`> √π/2`),
@@ -39,6 +39,7 @@ try:
 except ImportError:
     np = None
 
+from coupled_stein_profile import TABLES  # noqa: E402
 import first_chaos_profile as first  # noqa: E402
 import retuned_rice_profile as rrp  # noqa: E402
 from test_tight_shared_gate import EPS, PAD, header  # noqa: E402
@@ -889,15 +890,15 @@ def discover_certificate() -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify reproduced JSON matches committed file byte-for-byte")
-    parser.add_argument("--write", action="store_true", help="Overwrite data/coupled-rows/coupled_07_09_13.json")
+    parser.add_argument("--check", action="store_true", help="Check the reproduced JSON against its archived SHA-256")
+    parser.add_argument("--write", action="store_true", help="Write the reproduced JSON to handoff/coupled_07_09_13.json")
     args = parser.parse_args()
 
     t0 = time.time()
     cert_json = discover_certificate()
     rendered = (json.dumps(cert_json, separators=(",", ":")) + "\n").encode("utf-8")
     digest = hashlib.sha256(rendered).hexdigest()
-    target = ROOT / "data/coupled-rows/coupled_07_09_13.json"
+    target = ROOT / "handoff/coupled_07_09_13.json"
 
     print(
         f"Discovered endpoint {cert_json['endpoint']} (> {cert_json['rounded']}), "
@@ -906,15 +907,15 @@ def main() -> int:
     )
 
     if args.write:
+        target.parent.mkdir(exist_ok=True)
         target.write_bytes(rendered)
         print(f"Wrote {target}")
     if args.check or not args.write:
-        committed = target.read_bytes()
-        committed_digest = hashlib.sha256(committed).hexdigest()
-        if rendered != committed:
-            print(f"MISMATCH: reproduced {digest} != committed {committed_digest}", file=sys.stderr)
+        committed_digest = TABLES["coupled_sha256"]
+        if digest != committed_digest:
+            print(f"MISMATCH: reproduced {digest} != archived {committed_digest}", file=sys.stderr)
             return 1
-        print(f"OK: {target.relative_to(ROOT)} matches byte-for-byte ({len(rendered)} bytes)")
+        print(f"OK: archived SHA-256 matches ({len(rendered)} bytes)")
     return 0
 
 

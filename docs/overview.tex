@@ -176,29 +176,16 @@ Theorem \lean{HalfTilt.lower\_unconditional} applies the transfer to every admis
 matrix bound. The set of such bounds is nonempty by \lean{Grothe.Upper.bound}, so
 \lean{half\_tilt\_endpoint} gives the same lower bound for its infimum.
 
-\paragraph{The auxiliary identity-tail estimate.}
-The existing node caps concern $T_0=P_1-eP_3+\nu(I-P_1-P_3)$, where
-$(e,\nu)=(191/250,47/2000)$. The mixture $T_w=(1-w)T_0+wP_1$ with
-$w=2639/10000000$ has real payoff at most $713238560401/1000000000000$.
-Below $t=2043/2560$, the envelope covers the first 10 amplitude intervals (11 segments) using mass tangents and tightened scalar rows.
-On $[2043/2560, 8862269255/10^{10}]$ (which covers $[\,2043/2560,\sqrt\pi/2\,]$, since $t\le\sqrt\pi/2$ on every unimodular pair),
-the envelope couples $(\text{row }06,\text{row }07)$ across 22 segments on $[2043/2560, 41/50]$, $(\text{row }07,\text{row }09)$
-across 71 segments on $[41/50, 27/32]$, and $(\text{row }09,\text{row }13)$ across 88 segments on $[27/32, 8862269255/10^{10}]$:
-325 ordinary Stein witnesses (1,330 dilated plans priced at $\text{muHi}=8862269255/10^{10}>\sqrt\pi/2$) and the antiholomorphic Stein
-knots of row $0.845$ build expectation hulls on the nineteen fourth-excess intervals, outward integer grid bounds price all stop bands,
-concave two-row Schur gate interpolation prices intermediate mixtures, and the sharp all-buffer PVD remote cubic energy cap
-$\tau^2+t^2\le\pi/4$ supplies both the residual-scale cutoffs and tangent Rice energy gains.
-
-The scalar cap is the hard part. For unimodular $f,g$ write $h=\tfrac12(f+g)$, $k=\tfrac12(f-g)$ and $t=\|P_{1,0}h\|$.
+\paragraph{How the node caps enter at small amplitudes.}
+The rows concern $T_0=P_1-eP_3+\nu(I-P_1-P_3)$, where
+$(e,\nu)=(191/250,47/2000)$.
 The tail acts pointwise, $\Re\langle f,g\rangle=1-2\|k\|^2$, so in the \emph{hat units} $\hat\epsilon=(e+\nu)/(1-\nu)=25/31$
 and $\hat\nu=\nu/(1-\nu)=47/1953$ one has $\Re\langle f,T_0g\rangle=(1-\nu)\hat V+\nu$ with
 \[
- \hat V=t^2-\hat\epsilon\|P_{2,1}h\|^2-\|P_{1,0}k\|^2+\hat\epsilon\|P_{2,1}k\|^2-2\hat\nu\|k\|^2,
+ \hat V=t^2-\hat\epsilon\|P_{2,1}h\|^2-\|P_{1,0}k\|^2+\hat\epsilon\|P_{2,1}k\|^2-2\hat\nu\|k\|^2.
 \]
-The physical payoff of $T_w$ is at most
-$(1-w)(1-\nu)\hat V+wt^2+(1-w)\nu$.
-Only the term $\hat\epsilon\|P_{2,1}k\|^2$ is positive: we must show that a \emph{bounded} function cannot have too large a
-cubic part without paying elsewhere. After a rotation $P_{1,0}h=t\,z_1$, the cubic part of $k$ splits into pieces that
+To control the positive term $\hat\epsilon\|P_3k\|^2$, rotate so that $P_1h=t\,z_1$.
+The cubic part of $k$ splits into pieces that
 involve $z_1$ (\emph{visible} sectors) and a \emph{remote} residual $q\in H_{2,1}$ in the other coordinates. The proof then
 has four layers.
 \begin{enumerate}
@@ -206,7 +193,7 @@ has four layers.
  visible sectors is the supremum of an explicit finite-dimensional Gaussian integral, a convex one-variable
  \emph{potential} $\Psi_r$, evaluated at the scale of the remote residual. The tail stays pointwise inside the integrand:
  $|A|+|B|$ becomes the pair potential $\Psi_{\hat\nu}(A,B)=\sup_{|f|=|g|=1}\Re(\bar fA)+\Re(\bar gB)+\hat\nu\Re(\bar fg)$.
- One gate variable is shared across rows, and each row gives
+ Set $v=z_1(|z_1|^2-2)$, so $\|v\|^2=2$. With one gate variable shared across rows, each row gives
  $\hat V\le t^2-2\ell t+C-\hat\epsilon\|P_{2,1}h+(\beta/\hat\epsilon)v\|^2$, with the square retained.
 \item \textbf{The law of the remote cubic.} What remains is a statement about the distribution of $U=|q|^2/\E|q|^2$ for an
  arbitrary cubic Wick polynomial in arbitrarily many variables. We use exact identities and inequalities valid for
@@ -227,12 +214,6 @@ has four layers.
  $(\ell,\beta,C)=(\lambda m,0,\lambda+S+\lambda m^2)$ are rows. At each witness scale $\tau$, the majorant bounds the sum of the separate spectral cut and
  the potential. Lean checks this on the quadratic and affine branches of $\varphi_c(\tau v/\delta)$ in $v=\sqrt U$, with $\delta=3/4$. Convexity gives the bounds
  between witness scales. The kernel checks these polynomial inequalities and the cover of $0\le x\le31/4$.
- Below $t=2043/2560$ the amplitude cover uses 11 segments across the first 10 base intervals (tightened scalar rows and mass tangents),
- and on $[2043/2560, 8862269255/10^{10}]$ it uses 181 coupled segments (22 on $(\text{row }06,\text{row }07)$, 71 on $(\text{row }07,\text{row }09)$,
- and 88 on $(\text{row }09,\text{row }13)$). Within each coupled segment
- the row mixture is affine in $t$; by concavity of the two-row Schur complement, the combined row-and-gate discount is bounded below by the
- chord between its endpoint weights (minus an affine Gaussian Rice energy term when active). Subtracting it leaves a quadratic in the segment
- parameter, whose maximum is checked at the endpoints and at an interior vertex when one is present.
 \item \textbf{The node caps.} The rows use each potential only through upper bounds at the nodes of its table,
  $\Psi_r(s_i)-10^{-11}\le c_i$ (\lean{TailNodeCaps}). Lean proves them. By convexity it suffices to treat the vertex
  nodes; $238$ of the $2{,}012$ table entries are chord nodes. At a vertex node a pointwise majorant of the pair potential
@@ -242,17 +223,28 @@ has four layers.
  argument: a cover of the parameter space by pieces cut out by one to three linear constraints, up to two symmetries of
  the potential, with one S-lemma certificate per piece.
 \end{enumerate}
-\lean{FirstChaosProfile.phase\_budget} combines the low-amplitude envelope below $t=2043/2560$ with the coupled envelope on
-$[2043/2560, 8862269255/10^{10}]$ across the full physical range $0\le t\le\sqrt\pi/2$.
-On each closed segment, it maximizes the weighted sum of the row quadratic and the additional $t^2$ term.
-The sharp cubic first-moment inequality $\E|q|<\frac{\sqrt\pi}2\|q\|_2$ bounds both the residual scale $\tau$ and the linear
-Stein-cut expectation in \lean{Plan.pricedAt} by $\text{muHi}=8862269255/10^{10}$; the underlying node caps remain certified for $93/100$.
-Each coupled Stein pair---$(0.82,0.83)$ on $[2043/2560,41/50]$, $(0.83,0.845)$ on $[41/50,27/32]$, and $(0.845,0.885)$ on
-$[27/32,8862269255/10^{10}]$---shares that scale, its fourth excess and the Gaussian gate.
-For $t\ge 0.88175$, \lean{HalfTilt.high\_amplitude} combines this payoff estimate
-with the bound on the energy of the half-difference to remove the identity tail.
-This gives a separate proof of the cap $891453589/1250000000$ on this range.
-The main theorem uses the profile bands all the way to $\sqrt{\pi}/2$.
+
+To see how a row yields the desired bound for $T$, put
+$r=\epsilon/\hat\epsilon$, $a=2\hat\nu$ and $x=P_3h$. Then
+\[
+ \Re\langle f,Tg\rangle=r\hat V+(1-r)(t^2-\|P_1k\|^2)+ra\|k\|^2.
+\]
+Orthogonality gives $\|k\|^2=1-\|h\|^2\le1-t^2-\|x\|^2$.
+Since $\|v\|^2=2$, completing the square gives
+\[
+ \hat\epsilon\|x+(\beta/\hat\epsilon)v\|^2+a\|x\|^2
+ \ \ge\ \frac{2\beta^2a}{\hat\epsilon(\hat\epsilon+a)}.
+\]
+Substituting the row estimate and using $0<r<1$ now yields
+\[
+ \Re\langle f,Tg\rangle\le
+ (1-ra)t^2-2r\ell t+r\left(C+a-\frac{2\beta^2a}{\hat\epsilon(\hat\epsilon+a)}\right).
+\]
+On each of the five intervals with endpoints
+$0,3/10,1/2,63/100,18/25,474/625$,
+\lean{HalfTilt.low\_amplitude} checks that the chosen row gives a quadratic
+bounded by $B$. Two further row estimates supply the supporting planes for the
+fixed-radius calculation on $[0.7584,0.789]$.
 
 \subsection{The primal/dual viewpoint}
 For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel
@@ -621,7 +613,7 @@ Checking their closed intervals at this cut gives the cap $891453589/1250000000$
 \section{Why the gap is hard}
 \paragraph{The witness class caps the lower bound.} A game supported on degrees $\{1,3\}$ sees only the cubic constraint on
 roundings. Even a perfect evaluation of the norm of $P_{1,0}-\epsilon P_{2,1}$ cannot certify more than $1.4022581233$
-(the certified family ceiling above). An identity tail, as in the auxiliary witness $T_w$, acts pointwise and
+(the certified family ceiling above). An identity tail, as in the auxiliary witness $T_0$, acts pointwise and
 raises this ceiling only to about $1.40248$ in the model [F]. Proved obstructions are known for higher degrees: every
 game of degree $\le5$ is capped at $1.4036705$, and every game of degree $\le7$ at $1.4044895$, both below Haagerup's
 value. Reaching the upper

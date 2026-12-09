@@ -16,8 +16,7 @@ A second upper proof, of `K_G^ℂ < 1.404599395362` by a single Gaussian roundin
 **Reading this inventory.** Most paragraphs describe one module or one result.
 Where a paragraph says that a result takes an estimate as a hypothesis, or that
 it gives no numerical bound, this describes that result; it is not an open
-input of the main theorem, which has no hypotheses. Every module of the libraries is in the
-import closure of `Grothe/MainResult.lean`. A module called
+input of the main theorem, which has no hypotheses. `Grothe/MainResult.lean` imports the proofs of both bounds. A module called
 *archived* below has left the libraries and is not built or checked: a few
 modules that later work would reuse are kept in `abandonware/`, and the others
 are in git history only (`abandonware/README.md` lists both, with the commits).
@@ -74,16 +73,13 @@ Every admissible matrix bound is at least $1250000000/891453589$. The set of bou
 nonempty by `Grothe.Upper.bound`, so its infimum has the same lower bound.
 [`Grothe.Lower.HalfTilt.rounded_lt`](../Grothe/Lower/Cert/HalfTilt.lean) proves the strict decimal rounding.
 
-**An independent high-amplitude estimate.** The main proof covers the entire upper range with eight profile bands. At $t\ge 0.88175$, [`HalfTilt.high_amplitude`](../Grothe/LowerAnalytic/HalfTiltEnd.lean)
-uses [`FirstChaosProfile.phase_budget`](../Grothe/LowerAnalytic/FirstChaosProfile.lean) for the same unimodular pair.
-Adding the first-chaos projector with [weight](../Grothe/Lower/Cert/FirstChaos.lean) $w=2639/10000000$
-scales the cubic and identity-tail coefficients by $1-w$. The resulting real payoff is at most
-$713238560401/10^{12}$. The [energy estimate](../Grothe/LowerAnalytic/HalfTiltHigh.lean) then
-removes the identity tail and bounds the pure cubic payoff by $891453589/1250000000$.
-
-Below $t=2043/2560$, the 11 low-amplitude segments of `riceCells` (cells `0`–`9`) combine mass tangents and tightened scalar rows (`SparseSteinEnvelope.lean`), while `SparseSteinPrices.lean` and `SparseSteinRows.lean` retain the eleven dilated plain polynomials and 55 weight-and-cutoff pairs on `(row08, row09)` used by `SparseStein.actual_deductions_band`. [Dilation identity](../Grothe/Lower/CutDilation.lean) · [Moment bound for a transported node](../Grothe/Lower/SparseNodePricing.lean) · [Witnesses](../Grothe/LowerAnalytic/SparseWitnessData.lean) · [Central prices](../Grothe/LowerAnalytic/SparseSteinPrices.lean) · [Actual row inequalities](../Grothe/LowerAnalytic/SparseSteinRows.lean) · [Outer rows](../Grothe/LowerAnalytic/SparseOuterRows.lean) · [Amplitude envelope](../Grothe/Lower/SparseSteinEnvelope.lean).
-
-On $[2043/2560, 8862269255/10^{10}]$, `CoupledRows` couples `(row06, row07)` across 22 amplitude segments on $[2043/2560, 41/50]$, `(row07, row09)` across 71 amplitude segments on $[41/50, 27/32]$, and `(row09, row13)` across 88 amplitude segments on $[27/32, 8862269255/10^{10}]$. Across the nineteen fourth-excess intervals, 325 ordinary Stein witnesses and 1,330 dilated `SparseStein.Plan`s priced at `muHi` (combined on `row09` with its tightened antiholomorphic Stein knots) build expectation hulls (`RowCovers.lean`), outward integer grid checks verify all stop bands (`Prices0607.lean`, `Prices0709.lean`, `Prices0913.lean`), concave two-row Schur interpolation (`pairGainGen_concave`) prices intermediate endpoint mixtures, and the sharp quadratic Rice cap $\tau^2 \le \pi/4 - t^2$ (`tauSqSharp`, `tau_sq_le_tauSqTangR`) supplies both residual-scale cutoffs and tangent energy pricing (`Envelope.lean`). `FirstChaosProfile.phase_budget` combines the low-amplitude envelope below $t=2043/2560$ with `CoupledRows.coupled_bound_above` from $t=2043/2560$ upward. The phase rotation in [`HalfTilt.lower_of_comparisons`](../Grothe/LowerAnalytic/HalfTiltResult.lean) applies to the pure cubic witness after all amplitude ranges have been combined. The rows retain their registered native checks. [Amplitude proof](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Coupled envelope](../Grothe/LowerAnalytic/CoupledRows/Envelope.lean) · [Discovery and exact replay](../research/identity-tail/code/coupled_07_09_13_search.py).
+**The auxiliary rows.** For the low-amplitude calculation,
+[`tight_scalar_rows`](../Grothe/LowerAnalytic/LowerBoundTight.lean) gives each row
+with its negative square intact. In [`HalfTiltRetune`](../Grothe/LowerAnalytic/HalfTiltRetune.lean),
+the inequality $\|k\|^2\le 1-t^2-\|P_{2,1}h\|^2$ pays for removing the identity tail.
+Completing the square in $P_{2,1}h$ leaves a quadratic in $t$ on each of five intervals.
+The kernel checks their maxima and that the intervals cover $[0,0.7584]$.
+The same [node caps](CAPS.md) also supply the two supporting planes up to $t=0.789$.
 
 **Sharp cubic radius and antiholomorphic Stein calculus.** The main proof bounds the first moment of a normalized
 circular cubic by the sharp $\mathbb{E}|q| < (\sqrt\pi/2)\|q\|_2$ (`first_moment_lt_sqrt_pi_div_two_unit`), proved in
