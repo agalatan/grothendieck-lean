@@ -54,7 +54,7 @@ def newRegSteps1 : List Nat :=
 
 theorem newReg1_ok :
     regQ1SmoothedOK ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-      (newRegRQ (⟨1, by decide⟩ : Fin 10)) 9 newRegSteps1 = true :=
+      (newRegRQ (⟨1, by decide⟩ : Fin 9)) 9 newRegSteps1 = true :=
   regQ1SmoothedOK_of_parts
     (checkPartBool_chain newReg1_part0
     (checkPartBool_chain newReg1_part1
@@ -90,7 +90,7 @@ def newMeanArcs1 : List (Rat × List Nat) :=
 
 theorem newMean1_ok :
     meanQ1SmoothedArcsOK ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-      (newRhoQ (⟨1, by decide⟩ : Fin 10)) (newBudgetQ (⟨1, by decide⟩ : Fin 10))
+      (newRhoQ (⟨1, by decide⟩ : Fin 9)) (newBudgetQ (⟨1, by decide⟩ : Fin 9))
       12 newMeanArcs1 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean1_part0

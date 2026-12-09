@@ -6,6 +6,27 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part2
 import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part3
 import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part4
 import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part5
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part6
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part7
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part8
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part9
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part10
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part11
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part12
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part13
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part14
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part15
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part16
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part17
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part18
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part19
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part20
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part21
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part22
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part23
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part24
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part25
+import Grothe.Upper.Bivariate.ContourChecks.Channel5.Part26
 
 set_option warningAsError true
 set_option Elab.async false
@@ -22,25 +43,50 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps5 : List Nat := [
-  1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4
-]
+def newRegSteps5 : List Nat :=
+  newRegSteps5_0 ++ (newRegSteps5_1 ++ (newRegSteps5_2 ++ (newRegSteps5_3 ++ (newRegSteps5_4 ++
+    (newRegSteps5_5 ++ (newRegSteps5_6 ++ (newRegSteps5_7 ++ (newRegSteps5_8 ++ (newRegSteps5_9 ++
+    (newRegSteps5_10 ++ newRegSteps5_11 ))))))))))
 
 theorem newReg5_ok :
-    regQ1SmoothedOK ctCayley2Q stCayley2Q seCayley2Q newP5 newQ5
-      (newRegRQ (⟨5, by decide⟩ : Fin 10)) 5 newRegSteps5 = true := by
-  decide +kernel
+    regQ1DiagOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 9)) 10 newRegSteps5 = true :=
+  regQ1DiagOK_of_parts
+    (checkPartBool_chain newReg5_part0
+    (checkPartBool_chain newReg5_part1
+    (checkPartBool_chain newReg5_part2
+    (checkPartBool_chain newReg5_part3
+    (checkPartBool_chain newReg5_part4
+    (checkPartBool_chain newReg5_part5
+    (checkPartBool_chain newReg5_part6
+    (checkPartBool_chain newReg5_part7
+    (checkPartBool_chain newReg5_part8
+    (checkPartBool_chain newReg5_part9
+    (checkPartBool_chain newReg5_part10 newReg5_part11
+    )))))))))))
+    (by decide +kernel)
 
 def newMeanArcs5 : List (Rat × List Nat) :=
   newMeanArcs5_0 ++ (newMeanArcs5_1 ++ (newMeanArcs5_2 ++ (newMeanArcs5_3 ++ (newMeanArcs5_4 ++
     (newMeanArcs5_5 ++ (newMeanArcs5_6 ++ (newMeanArcs5_7 ++ (newMeanArcs5_8 ++ (newMeanArcs5_9 ++
     (newMeanArcs5_10 ++ (newMeanArcs5_11 ++ (newMeanArcs5_12 ++ (newMeanArcs5_13 ++
-    (newMeanArcs5_14 ++ newMeanArcs5_15 ))))))))))))))
+    (newMeanArcs5_14 ++ (newMeanArcs5_15 ++ (newMeanArcs5_16 ++ (newMeanArcs5_17 ++
+    (newMeanArcs5_18 ++ (newMeanArcs5_19 ++ (newMeanArcs5_20 ++ (newMeanArcs5_21 ++
+    (newMeanArcs5_22 ++ (newMeanArcs5_23 ++ (newMeanArcs5_24 ++ (newMeanArcs5_25 ++
+    (newMeanArcs5_26 ++ (newMeanArcs5_27 ++ (newMeanArcs5_28 ++ (newMeanArcs5_29 ++
+    (newMeanArcs5_30 ++ (newMeanArcs5_31 ++ (newMeanArcs5_32 ++ (newMeanArcs5_33 ++
+    (newMeanArcs5_34 ++ (newMeanArcs5_35 ++ (newMeanArcs5_36 ++ (newMeanArcs5_37 ++
+    (newMeanArcs5_38 ++ (newMeanArcs5_39 ++ (newMeanArcs5_40 ++ (newMeanArcs5_41 ++
+    (newMeanArcs5_42 ++ (newMeanArcs5_43 ++ (newMeanArcs5_44 ++ (newMeanArcs5_45 ++
+    (newMeanArcs5_46 ++ (newMeanArcs5_47 ++ (newMeanArcs5_48 ++ (newMeanArcs5_49 ++
+    (newMeanArcs5_50 ++ (newMeanArcs5_51 ++ (newMeanArcs5_52 ++ (newMeanArcs5_53 ++
+    (newMeanArcs5_54 ++ (newMeanArcs5_55 ++ (newMeanArcs5_56 ++ (newMeanArcs5_57 ++
+    (newMeanArcs5_58 ++ (newMeanArcs5_59 ++ (newMeanArcs5_60 ++ (newMeanArcs5_61 ++
+    (newMeanArcs5_62 ++ (newMeanArcs5_63 ++ (newMeanArcs5_64 ++ (newMeanArcs5_65 ++ newMeanArcs5_66
+    )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) )))))
 
 theorem newMean5_ok :
-    meanQ1SmoothedArcsOK ctCayley2Q stCayley2Q seCayley2Q newP5 newQ5
-      (newRhoQ (⟨5, by decide⟩ : Fin 10)) (newBudgetQ (⟨5, by decide⟩ : Fin 10))
-      8 newMeanArcs5 = true :=
+    meanQ1PhaseArcsOK newP5 (newRhoQ (⟨5, by decide⟩ : Fin 9))
+      (newBudgetQ (⟨5, by decide⟩ : Fin 9)) 11 newMeanArcs5 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean5_part0
     (sumSimpsonArcs_chain newMean5_part1
@@ -56,8 +102,59 @@ theorem newMean5_ok :
     (sumSimpsonArcs_chain newMean5_part11
     (sumSimpsonArcs_chain newMean5_part12
     (sumSimpsonArcs_chain newMean5_part13
-    (sumSimpsonArcs_chain newMean5_part14 newMean5_part15
-    )))))))))))))))
+    (sumSimpsonArcs_chain newMean5_part14
+    (sumSimpsonArcs_chain newMean5_part15
+    (sumSimpsonArcs_chain newMean5_part16
+    (sumSimpsonArcs_chain newMean5_part17
+    (sumSimpsonArcs_chain newMean5_part18
+    (sumSimpsonArcs_chain newMean5_part19
+    (sumSimpsonArcs_chain newMean5_part20
+    (sumSimpsonArcs_chain newMean5_part21
+    (sumSimpsonArcs_chain newMean5_part22
+    (sumSimpsonArcs_chain newMean5_part23
+    (sumSimpsonArcs_chain newMean5_part24
+    (sumSimpsonArcs_chain newMean5_part25
+    (sumSimpsonArcs_chain newMean5_part26
+    (sumSimpsonArcs_chain newMean5_part27
+    (sumSimpsonArcs_chain newMean5_part28
+    (sumSimpsonArcs_chain newMean5_part29
+    (sumSimpsonArcs_chain newMean5_part30
+    (sumSimpsonArcs_chain newMean5_part31
+    (sumSimpsonArcs_chain newMean5_part32
+    (sumSimpsonArcs_chain newMean5_part33
+    (sumSimpsonArcs_chain newMean5_part34
+    (sumSimpsonArcs_chain newMean5_part35
+    (sumSimpsonArcs_chain newMean5_part36
+    (sumSimpsonArcs_chain newMean5_part37
+    (sumSimpsonArcs_chain newMean5_part38
+    (sumSimpsonArcs_chain newMean5_part39
+    (sumSimpsonArcs_chain newMean5_part40
+    (sumSimpsonArcs_chain newMean5_part41
+    (sumSimpsonArcs_chain newMean5_part42
+    (sumSimpsonArcs_chain newMean5_part43
+    (sumSimpsonArcs_chain newMean5_part44
+    (sumSimpsonArcs_chain newMean5_part45
+    (sumSimpsonArcs_chain newMean5_part46
+    (sumSimpsonArcs_chain newMean5_part47
+    (sumSimpsonArcs_chain newMean5_part48
+    (sumSimpsonArcs_chain newMean5_part49
+    (sumSimpsonArcs_chain newMean5_part50
+    (sumSimpsonArcs_chain newMean5_part51
+    (sumSimpsonArcs_chain newMean5_part52
+    (sumSimpsonArcs_chain newMean5_part53
+    (sumSimpsonArcs_chain newMean5_part54
+    (sumSimpsonArcs_chain newMean5_part55
+    (sumSimpsonArcs_chain newMean5_part56
+    (sumSimpsonArcs_chain newMean5_part57
+    (sumSimpsonArcs_chain newMean5_part58
+    (sumSimpsonArcs_chain newMean5_part59
+    (sumSimpsonArcs_chain newMean5_part60
+    (sumSimpsonArcs_chain newMean5_part61
+    (sumSimpsonArcs_chain newMean5_part62
+    (sumSimpsonArcs_chain newMean5_part63
+    (sumSimpsonArcs_chain newMean5_part64
+    (sumSimpsonArcs_chain newMean5_part65 newMean5_part66
+    ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

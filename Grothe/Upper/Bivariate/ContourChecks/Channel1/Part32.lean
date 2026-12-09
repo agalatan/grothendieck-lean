@@ -22,7 +22,7 @@ def newMeanArcs1_92 : List (Rat × List Nat) := [
 theorem newMean1_part92 :
     sumSimpsonArcs (q1Unit 12)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 10)))
+        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
       4016 newMeanArcs1_92
       291162689508328952013463 = some 293593698454095303186359 := by
   decide +kernel
