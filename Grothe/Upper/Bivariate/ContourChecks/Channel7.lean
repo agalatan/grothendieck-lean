@@ -19,27 +19,25 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps7 : List Nat := [
-  2, 1, 1, 2, 2, 8
+  1, 1, 2, 4, 8, 8, 8
 ]
 
 theorem newReg7_ok :
-    regQ1DiagOK newP7 (newRegRQ (⟨7, by decide⟩ : Fin 10)) 4 newRegSteps7 = true := by
+    regQ1DiagOK newP7 (newRegRQ (⟨7, by decide⟩ : Fin 9)) 5 newRegSteps7 = true := by
   decide +kernel
 
 def newMeanArcs7 : List (Rat × List Nat) :=
-  newMeanArcs7_0 ++ (newMeanArcs7_1 ++ (newMeanArcs7_2 ++ (newMeanArcs7_3 ++
-    (newMeanArcs7_4 ++ newMeanArcs7_5 ))))
+  newMeanArcs7_0 ++ (newMeanArcs7_1 ++ (newMeanArcs7_2 ++ (newMeanArcs7_3 ++ newMeanArcs7_4 )))
 
 theorem newMean7_ok :
-    meanQ1AntiArcsOK newP7 (newRhoQ (⟨7, by decide⟩ : Fin 10))
-      (newBudgetQ (⟨7, by decide⟩ : Fin 10)) 7 newMeanArcs7 = true :=
+    meanQ1AntiArcsOK newP7 (newRhoQ (⟨7, by decide⟩ : Fin 9))
+      (newBudgetQ (⟨7, by decide⟩ : Fin 9)) 7 newMeanArcs7 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean7_part0
     (sumSimpsonArcs_chain newMean7_part1
     (sumSimpsonArcs_chain newMean7_part2
-    (sumSimpsonArcs_chain newMean7_part3
-    (sumSimpsonArcs_chain newMean7_part4 newMean7_part5
-    )))))
+    (sumSimpsonArcs_chain newMean7_part3 newMean7_part4
+    ))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate
