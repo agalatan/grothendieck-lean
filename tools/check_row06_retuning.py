@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Replay the scalar part of the angular-clipping comparison and the independent retuning.
+"""Replay the row-06 Stein reserve and the retuned scalar schedule.
 
-Run python3 -IB -O tools/check_angular_clipping.py from the repository root.
-The original search JSON supplies certified price banks. Lean checks the laws and
-these prices separately. The altered mass caps below are comparison inputs only.
-The production profile retains the original mass cap.
+Run python3 -IB -O tools/check_row06_retuning.py from the repository root.
+The original search JSON supplies the price banks. Lean checks the laws and
+these prices separately.
 
 Agent-ID: codex-a6e3, #1251.
 """
@@ -16,8 +15,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/identity-tail/code"))
-sys.path.insert(0, str(ROOT / "tools"))
-from check_clipped_reserve import angular_reserve, stein_reserve
 from first_chaos_profile import Segment, peak, physical_scales
 from coupled_stein_profile import EPS, TestWeightedTightGate, affine_pieces, checked, header
 from sparse_stein_dilation import outer, outer_discount, gate_minimum
@@ -31,7 +28,50 @@ WEIGHT = Q(re.search(r"^def weight : ℚ := ([0-9/]+)$", LEAN, re.MULTILINE).gro
 CAP = Q(re.search(r"^def cap : ℚ := ([0-9/]+)$", LEAN, re.MULTILINE).group(1))
 NUM, DEN = map(int, re.search(r"rounded_lt : \((\d+) : ℚ\)/(\d+) < endpoint", LEAN).groups())
 BOUND = Q(NUM, DEN)
-CLIPPED = Q(1479, 10000)
+
+
+def stein_reserve():
+    """Reprice the chords without changing either endpoint or its majorant."""
+    start, intercept, price = Q(".225"), Q("1.308946"), Q("1.0825")
+    delta, kappa, _, cap = header(6)[0][2:6]
+    checked(Q("1.306702479") + (Q("1.126") - price)*start**2 <= intercept,
+            "small scale quadratic")
+
+    def ordinate(node, l, h):
+        t, polynomial, _ = node.split(":")
+        p0, p1, p2, p4, p6 = map(Q, polynomial.split(","))
+
+        def value(x):
+            return (p0 + Q(".973612157")*p1 + p2 + p4*(2+x*x)
+                    + p6*(6+9*x*x+Q("40.45313")*x**3))
+
+        return Q(t), max(value(l), value(h))
+
+    data = (ROOT / "Grothe/Lower/RowData06.lean").read_text()
+    cells = re.findall(r'"([^"]+\|[^"]+)"', data)
+    margins = []
+    end = Q(0)
+    for cell in cells:
+        l, h, rects, _, nodes = cell.split("|")
+        l, h = Q(l), Q(h)
+        checked(l == end and l < h, "shape interval gap")
+        end = h
+        for rect in filter(None, rects.split(";")):
+            checked(Q(rect.split(":")[1]) < start, "unpriced rectangle")
+        points = [ordinate(n, l, h) for n in nodes.split(";") if n]
+        checked(points[0][0] <= start and points[-1][0] >= delta*Q(".973612157"),
+                "missing chord coverage")
+        for (u, y), (v, z) in zip(points, points[1:]):
+            checked(u < v, "chord ordering")
+            if v < start:
+                continue
+            slope = (z-y)/(v-u)
+            t = min(v, max(start, u, slope/(2*price)))
+            margins.append(intercept + price*t*t - (y + slope*(t-u)))
+    checked(end == Q(31, 4) and len(cells) == 18 and len(margins) == 122
+            and min(margins) > Q(".000002"), "restricted chord check")
+    print(f"Stein reserve: {len(margins)} chords, minimum margin {min(margins)}")
+    return cap-intercept, (price-kappa)*delta**2
 
 
 def quadratic(rows, cell, i, j, lo, hi, left, right, dl, dh):
@@ -150,7 +190,7 @@ def main():
             "wrong coupled row allocation")
     TestWeightedTightGate.setUpClass()
     source = TestWeightedTightGate()
-    for name, reserve in (("original", None), ("angular", angular_reserve()), ("root", stein_reserve())):
+    for name, reserve in (("original", None), ("root", stein_reserve())):
         refine = reserve is not None
         pieces = low(source, source.mass, refine, reserve)
         upper = high(source, cert, refine)
@@ -166,29 +206,12 @@ def main():
             print(f"  {label} segment {cell} at {display(t)} gives {display(v)}")
         overall = peak(pieces + upper, scales)
         checked(overall[0] > limit - Q(1, 10**12), "unexpected rounding")
-        for mass in (source.mass, CLIPPED):
-            trial = low(source, mass, refine, reserve)
-            checked(trial[2:] == pieces[2:] and peak(trial + upper, scales) == overall,
-                    "mass comparison changed a binding cell")
-            print(f"  mass {display(mass)} gives {display(peak(trial[:2], scales)[0])}")
 
     # Test the original joint discount and the row-06 quadratic alone at the new weight.
     for reserve in (None, outer[0][1:]):
         v = peak(low(source, source.mass, True, reserve), scales)[0]
         checked(v > CAP, "old reserve suffices at this weight")
         print(f"refined schedule with earlier price gives {display(v)}")
-
-    # Price the unsplit mass inequality directly, without the midpoint tangent.
-    a, b, c = physical_scales(WEIGHT)
-
-    def plain_mass(t, mass):
-        return a*((1 + t*t)/2 + mass) + b*t*t + c
-
-    trial = plain_mass(Q(".342"), CLIPPED)
-    prior = plain_mass(Q(".287"), source.mass)
-    checked(trial <= CAP < prior, "wrong direct mass-row comparison")
-    print(f"direct mass row: clipped at .342 gives {display(trial)}, "
-          f"original at .287 gives {display(prior)}")
 
     # At two fixed amplitudes the unrounded scalar bounds are affine in the
     # first-chaos weight. Their intersection bounds every retuning from below.

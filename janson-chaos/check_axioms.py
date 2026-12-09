@@ -14,17 +14,6 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 REQUIRED = {
-    "Chaos.AngularClip.angular_clipping",
-    "Chaos.AngularClip.cos_clipping",
-    "Chaos.AngularClip.projection_clipping",
-    "Chaos.AngularClip.gaussian_clip_le",
-    "Chaos.AngularClip.pair_clip_bound",
-    "Chaos.AngularClip.radial_clip_scaled_integrable",
-    "Chaos.AngularClip.radial_clip_integrable",
-    "Chaos.AngularClip.radial_clip_scaled_le",
-    "Chaos.AngularClip.radial_clip_le",
-    "Chaos.AngularClip.mass_integrable",
-    "Chaos.AngularClip.mass_le",
     "Chaos.janson_moments",
     "Chaos.janson_moments_of_ornsteinUhlenbeck",
     "Chaos.isRealChaos_iff_ornsteinUhlenbeck",

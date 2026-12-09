@@ -153,9 +153,7 @@ At each endpoint we take the better of the joint law deduction and the deduction
 The latter uses nonnegativity of the row 07 reserve and keeps the full Schur gain.
 For row 06 the root proof bounds the expected padded potential by $1.308946+1.0825\sigma^2$.
 It uses the original quadratic up to $\sigma=0.225$ and reuses the Stein chords on their
-intersection with $[0.225,\infty)$ above that scale. An independent angular clipping argument
-in \path{scratch/AngularReserve.lean} gives $1.30828+1.0934\sigma^2$ at every scale.
-Either estimate gives the stated endpoint.
+intersection with $[0.225,\infty)$ above that scale.
 On $[2133/2560, 8862269255/10^{10}]$ (which covers $[\,2133/2560,\sqrt\pi/2\,]$, since $t\le\sqrt\pi/2$ on every unimodular pair),
 the envelope couples $(\text{row }07,\text{row }09)$ across 47 segments on $[2133/2560, 27/32]$ and $(\text{row }09,\text{row }13)$
 across 77 segments on $[27/32, 8862269255/10^{10}]$: 247 ordinary Stein witnesses (1,048 dilated plans) and the antiholomorphic Stein

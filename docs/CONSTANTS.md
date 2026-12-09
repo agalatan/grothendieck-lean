@@ -76,20 +76,14 @@ Across the nineteen synchronized shape intervals, dilating verified plain Stein 
 
 The maximum now comes from the two coupled segments ending at $t=0.8383416048$ and $t=0.8497265471$.
 At those amplitudes the verified upper bounds are affine in $w$, with slopes of opposite sign.
-The [exact replay](../tools/check_angular_clipping.py) checks their intersection and every segment maximum.
+The [exact replay](../tools/check_row06_retuning.py) checks their intersection and every segment maximum.
 Changing only $w$ in this schedule cannot improve the eleventh decimal of the lower bound.
 
-There are two proofs of the extra row-`06` estimate. In each, $U$ is the squared normalized
-cubic radius, $\mathbb E U=1$, and $\sigma$ is the row scale. The table gives
-$\mathbb E[\Psi_{06}(\sigma\sqrt U)-10^{-11}]\le A+B\sigma^2$.
-
-| Proof | $A$ | $B$ | Valid range |
-|---|---:|---:|---|
-| [Root certificate](../Grothe/Lower/Cert/Row06Reserve.lean) with the small-scale quadratic | $1.308946$ | $1.0825$ | Full physical scale range, split at $0.225$ |
-| [Angular clipping](../scratch/AngularReserve.lean) | $1.30828$ | $1.0934$ | All $\sigma\ge 0$ |
-
-Both give the same physical endpoint. The independent [Janson bound](../janson-chaos/Chaos/AngularClipping.lean)
-also gives $S=1479/10000$ for the mass row. Substituting it improves the first two cells while leaving the maximum unchanged.
+For the squared normalized cubic radius $U$ with $\mathbb E U=1$, the
+[row 06 estimate](../Grothe/Lower/Cert/Row06Reserve.lean) over the full physical range is
+$\mathbb E[\Psi_{06}(\sigma\sqrt U)-10^{-11}]\le 1.308946+1.0825\sigma^2$.
+The proof uses the original quadratic up to $\sigma=0.225$. Above that scale it checks
+the maximum on each of the 122 restricted Stein chords.
 
 The mass row uses $\lambda=1/2$, $c=2\hat\nu+\lambda=2141/3906$ and $\delta=3/4$.
 At witness scale $\tau$, its potential $\varphi_c(\tau v/\delta)$ changes from quadratic to affine
