@@ -5,6 +5,7 @@ import Grothe.LowerAnalytic.HalfTiltEnd
 import Grothe.LowerAnalytic.HalfTiltPolarized
 import Grothe.LowerAnalytic.HalfTiltRetune
 import Grothe.LowerAnalytic.HalfTiltSectors
+import Grothe.LowerAnalytic.HalfTiltSliceResult
 
 /-!
 # Reduction to the two interior Gaussian comparisons
@@ -108,5 +109,11 @@ for the directional inequality for every profile, including zero energy. -/
 theorem lower_of_flow (hs : SectorComparison) (hf : FlowInputs)
     {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
   lower_of_sectors hs (variation_of_flow hf) hK
+
+/-- The scalar estimates hold for the concrete kernels. Only the sector
+inequality and the physical Gaussian identities are used here. -/
+theorem lower_of_physical (hs : SectorComparison) (he : PhysicalIdentities)
+    {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
+  lower_of_flow hs (flow_of_physical he) hK
 
 end Grothe.LowerAnalytic.HalfTilt

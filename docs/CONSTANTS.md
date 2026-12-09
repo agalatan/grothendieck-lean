@@ -114,8 +114,10 @@ The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supplies 
 For the sector inequality, [`sector_iff_core`](../Grothe/LowerAnalytic/HalfTiltCore.lean)
 restricts the translation to $[0,10]$ and the squared perturbation norm to $[0,64]$.
 For the first variation, [`RadialEnclosures.joint`](../Grothe/LowerAnalytic/HalfTiltProduct.lean)
-proves the Row 6 probe estimate with factor $0.274$ on $[0.064,0.098]$ given
-signed kernel enclosures and the Gaussian flow data.
+proves the Row 6 probe estimate with factor $0.274$ on $[0.064,0.098]$.
+[`SliceParam.kernel_estimates`](../Grothe/LowerAnalytic/HalfTiltSliceResult.lean)
+supplies the signed enclosures and the standard comparison with factor $0.26$
+up to $0.064$. The physical Gaussian identities remain a hypothesis.
 `HalfTilt.exterior_bound` proves the cap unconditionally for $t\le 0.75881$ and $t\ge 0.88175$.
 
 | number | what it is | where |

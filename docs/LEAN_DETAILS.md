@@ -184,8 +184,18 @@ the two probes at every positive energy. It uses the common weight up to
 $0.064$ for all profiles and the five slabs above that threshold for Row 6.
 At zero energy the first variation vanishes by reflection and the deficit
 is zero. Thus `lower_of_flow` takes `SectorComparison` and `FlowInputs`.
-The latter still requires the signed kernel estimates, including their tails,
-and the identities connecting the polarized flow to a remote cubic.
+The [explicit kernels](../Grothe/LowerAnalytic/HalfTiltSliceKernels.lean)
+now satisfy both scalar estimates by
+[`SliceParam.kernel_estimates`](../Grothe/LowerAnalytic/HalfTiltSliceResult.lean).
+The quadrature partitions the squared input radius $t$ at fixed endpoints.
+At squared horizontal coordinate $v$, a cut occurs at
+$\sqrt{\max(0,t(a+bt)^2-v)}$. Collecting the coefficients of each cut
+before rounding gives [signed bounds](../Grothe/LowerAnalytic/HalfTiltSliceSum.lean)
+that remain valid when neighboring heights have opposite signs.
+The [tail estimate](../Grothe/LowerAnalytic/HalfTiltSliceIntegral.lean)
+controls the integral past the last cut. The remaining hypotheses of
+`lower_of_physical` are the sector comparison and the Gaussian identities
+relating these specific integrals to a remote cubic.
 
 The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) bounds 39 distinct
 values of an integral over one complex Gaussian. Lean proves concavity in the

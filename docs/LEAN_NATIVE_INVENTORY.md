@@ -52,8 +52,13 @@ For each of five energy slabs it checks that the 861 intervals form a continuous
 chain from zero to 32 ending at height zero. It checks the slope inequality
 and both endpoint prices in every cell. The
 [input data](../Grothe/LowerAnalytic/HalfTiltRadialData.lean) include signed
-kernel enclosures. Their analytic validity is a hypothesis of
-`RadialEnclosures.joint`. The native check does not enter `main_bounds`.
+kernel enclosures. The [cross-section certificate](../Grothe/LowerAnalytic/HalfTiltSliceVerified.lean)
+`Grothe.LowerAnalytic.HalfTilt.SliceParam.verified` verifies these enclosures
+and the two standard endpoint tests for all three profiles. It uses a common
+mesh of 3,265 radial cells, rational interval arithmetic, and integer square
+roots. Lean proves the error bounds and the passage to integrals in
+[HalfTiltSliceEnclose](../Grothe/LowerAnalytic/HalfTiltSliceEnclose.lean).
+These checks do not enter `main_bounds`.
 
 Lean kernel-checks the spectral polynomial majorants and scale chords for `Grothe.Lower.certMassRow`.
 The witness module took about four minutes to build on Linux with two CPUs available. The axiom
