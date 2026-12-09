@@ -11,17 +11,19 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 set_option warningAsError true
 
-/-! # Soundness of coupled non-adjacent Stein row pairs with sharp remote cubic energy pricing
+/-! # Soundness of coupled Stein row pairs with sharp cubic radius and remote energy pricing
 
-Rows `0.83` (`row07`) and `0.845` (`row09`) on `[2133/2560, 27/32]`, and rows `0.845` (`row09`)
-and `0.885` (`row13`) on `[27/32, 8862269255/10^10]`, share the circular cubic `(A, B)`, its
-fourth excess `s ∈ [0, 42]`, its physical scale `τ` obeying `τ ^ 2 + t ^ 2 ≤ π / 4`
-(`BufferedCubicRadius.pres_sq_add_tOf_sq_le_pi_div_four`), and the three-variable Gaussian gate.
-Dilating verified ordinary `SNode` polynomials from `RowData07`, `RowData09`, and `RowData13`
-via `SparseStein.Plan` supplies synchronized expectation chords across the nineteen fourth-excess
-slabs with zero new `native_decide` facts.
+Rows `0.82` (`row06`) and `0.83` (`row07`) on `[2043/2560, 41/50]`, rows `0.83` (`row07`)
+and `0.845` (`row09`) on `[41/50, 27/32]`, and rows `0.845` (`row09`) and `0.885` (`row13`)
+on `[27/32, 8862269255/10^10]`, share the circular cubic `(A, B)`, its fourth excess `s ∈ [0, 42]`,
+its sharp normalized first-moment cap `E √U < √π / 2 < 8862269255 / 10^10`
+(`ThirdChaosBridge.first_moment_lt_sqrt_pi_div_two_unit`), its physical scale `τ` obeying
+`τ ^ 2 + t ^ 2 ≤ π / 4` (`BufferedCubicRadius.pres_sq_add_tOf_sq_le_pi_div_four`), and the
+three-variable Gaussian gate. Dilating verified ordinary `SNode` polynomials from `RowData06`,
+`RowData07`, `RowData09`, and `RowData13` via `SparseStein.Plan.pricedAt` supplies synchronized
+expectation chords across the nineteen fourth-excess slabs with zero new `native_decide` facts.
 
-Agent-ID: gemini-41f5
+Agent-ID: gemini-fc45
 -/
 
 open MeasureTheory MvPolynomial Grothe.Lower
@@ -41,8 +43,8 @@ def muLo : ℚ := 8862269254 / 10 ^ 10
 /-- Rational strict upper bound on `√π / 2` to 10 decimal places. -/
 def muHi : ℚ := 8862269255 / 10 ^ 10
 
-/-- Lower handoff amplitude where coupled `(row07, row09)` takes over from `riceCells`. -/
-def cutLow : ℚ := 2133 / 2560
+/-- Lower handoff amplitude where coupled `(row06, row07)` takes over from `riceCells`. -/
+def cutLow : ℚ := 2043 / 2560
 
 theorem pi_le_piHi : Real.pi ≤ (piHi : ℝ) := by
   norm_num [piHi]
@@ -262,17 +264,17 @@ def EncodedWitness.decode (w : EncodedWitness) : SparseStein.Witness :=
 
 theorem extras_of_plans_gen {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {U : Ω → ℝ} {x : ℝ} {P : ℝ → ℝ}
-    {mesh : List ℚ} (hmesh : meshOK 0 mesh = true)
+    {rho : ℚ} {mesh : List ℚ} (hmesh : meshOK 0 mesh = true)
     {caps : List (ℚ × ℚ)} {smax : ℚ} {ks : List SparseStein.Extra}
     (ps : List SparseStein.Plan) (ht : ps.map SparseStein.Plan.target = ks)
     (checks : ∀ p ∈ ps, p.witness.Checked mesh caps smax)
-    (priced : ps.all (fun p ↦ p.priced mesh) = true)
-    (hM : Moments μ U x) (hC : SteinCut μ U) (hr : ∫ y, √(U y) ∂μ ≤ 93 / 100)
+    (priced : ps.all (fun p ↦ p.pricedAt rho mesh) = true)
+    (hM : Moments μ U x) (hC : SteinCut μ U) (hr : ∫ y, √(U y) ∂μ ≤ rho)
     (hcap : CapsHold P caps smax) : SparseStein.ExtrasHold ks μ U (x ^ 2) P := by
   intro e he hl hh hi
   rw [← ht] at he
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp he
-  exact p.sound hmesh hcap (checks p hp) (List.all_eq_true.mp priced p hp) hM hC hr hl hh hi
+  exact p.soundAt hmesh hcap (checks p hp) (List.all_eq_true.mp priced p hp) hM hC hr hl hh hi
 
 theorem emptyCellNodes (r : Row) (c0 : ℚ) : CircularCellNodeBounds r c0 [] :=
   fun _ _ _ _ _ _ _ _ _ hc ↦ nomatch hc
@@ -409,7 +411,7 @@ theorem slabRowCovers_of_plans {r : Row} {c0 maxStop smax : ℚ}
     {ex : List SparseStein.Extra} {plans : List SparseStein.Plan}
     (htgt : plans.map SparseStein.Plan.target = ex)
     (hchecks : ∀ p ∈ plans, p.witness.Checked mesh fullNodes smax)
-    (hpriced : plans.all (fun p ↦ p.priced mesh) = true)
+    (hpriced : plans.all (fun p ↦ p.pricedAt muHi mesh) = true)
     {slabs : List (ℚ × ℚ)} {refsList : List (List KnotRef)} {outCells : List AntiSCell}
     (hlen : refsList.length = slabs.length)
     (hout : outCells = (slabs.zip refsList).map fun q ↦
@@ -422,7 +424,7 @@ theorem slabRowCovers_of_plans {r : Row} {c0 maxStop smax : ℚ}
   have hGI := gaussian_gramInputs a b ha haa hc
   have cut := steinCut_of_inputs _ hM hGI
   have radius := (first_moment_le_sqrt_pi_div_two_unit a b ha haa hc).trans
-    sqrt_pi_div_two_lt_93.le
+    half_sqrt_pi_lt_muHi.le
   have hP' : CapsHold P fullNodes smax := by rwa [← hnodes, ← hsmax]
   have extras := extras_of_plans_gen hmesh plans htgt hchecks hpriced hM cut radius hP'
   have hse : ∫ y, eval y (radU a b) ^ 2 ∂(stdGaussian d) - 2 =
@@ -529,7 +531,7 @@ theorem pairPricesHold_of_blocks {rL rR : Row} {capL capR c0L c0R maxStop : ℚ}
 /-! ### Coupled segment envelope above `cutLow` -/
 
 structure CoupledSeg where
-  pair : Bool
+  pair : ℕ
   lo : ℚ
   hi : ℚ
   wLo : ℚ
@@ -541,22 +543,31 @@ structure CoupledSeg where
   idxHi : ℕ
   deriving DecidableEq, Repr
 
-def validCoupledSeg (bands0 bands1 : List PriceBand) (tilt limit : ℚ) (s : CoupledSeg) : Bool :=
-  let aEnv := if s.pair then TightShared.row9 else row07.env
-  let bEnv := if s.pair then row13.env else TightShared.row9
-  let bands := if s.pair then bands1 else bands0
-  match bands[s.bandIdx]? with
+def selectBands (bands0 bands1 bands2 : List PriceBand) : ℕ → Option (List PriceBand)
+  | 0 => some bands0
+  | 1 => some bands1
+  | 2 => some bands2
+  | _ + 3 => none
+
+def validCoupledSeg (bands0 bands1 bands2 : List PriceBand) (tilt limit : ℚ)
+    (s : CoupledSeg) : Bool :=
+  let aEnv := match s.pair with | 0 => row06.env | 1 => row07.env | _ => TightShared.row9
+  let bEnv := match s.pair with | 0 => row07.env | 1 => TightShared.row9 | _ => row13.env
+  match selectBands bands0 bands1 bands2 s.pair with
   | none => false
-  | some band =>
-    match band.prices[s.idxLo]?, band.prices[s.idxHi]? with
-    | some pLo, some pHi =>
-      decide (0 ≤ s.lo ∧ s.lo < s.hi) &&
-      decide (pLo.1 = s.wLo ∧ pLo.2.1 = s.muR ∧ pHi.1 = s.wHi ∧ pHi.2.1 = s.muR) &&
-      decide (max 0 (tauSqSharp s.lo) * row08.delta ^ 2 ≤ band.stop ^ 2) &&
-      let dl := pLo.2.2 - s.muR * tauSqTang s.t0Rice s.lo
-      let dh := pHi.2.2 - s.muR * tauSqTang s.t0Rice s.hi
-      decide (SparseEnvelope.segmentCap aEnv bEnv s.lo s.hi s.wLo s.wHi dl dh 0 tilt ≤ limit)
-    | _, _ => false
+  | some bands =>
+    match bands[s.bandIdx]? with
+    | none => false
+    | some band =>
+      match band.prices[s.idxLo]?, band.prices[s.idxHi]? with
+      | some pLo, some pHi =>
+        decide (0 ≤ s.lo ∧ s.lo < s.hi) &&
+        decide (pLo.1 = s.wLo ∧ pLo.2.1 = s.muR ∧ pHi.1 = s.wHi ∧ pHi.2.1 = s.muR) &&
+        decide (max 0 (tauSqSharp s.lo) * row08.delta ^ 2 ≤ band.stop ^ 2) &&
+        let dl := pLo.2.2 - s.muR * tauSqTang s.t0Rice s.lo
+        let dh := pHi.2.2 - s.muR * tauSqTang s.t0Rice s.hi
+        decide (SparseEnvelope.segmentCap aEnv bEnv s.lo s.hi s.wLo s.wHi dl dh 0 tilt ≤ limit)
+      | _, _ => false
 
 theorem actual_deductions_pair {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {V t : ℝ} {Qh v : E}
@@ -704,22 +715,26 @@ theorem actual_deductions_pair {E : Type*} [NormedAddCommGroup E] [InnerProductS
 
 theorem coupled_profile_above {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {V t : ℝ} {Qh v : E}
-    {c07 c09 c13 maxStop07 maxStop09 maxStop13 : ℚ}
-    {slabs : List (ℚ × ℚ)} {cells07 cells09 cells13 : List AntiSCell}
-    {bands0 bands1 : List PriceBand} {segs : List CoupledSeg}
+    {c06 c07 c09 c13 maxStop06 maxStop07 maxStop09 maxStop13 : ℚ}
+    {slabs : List (ℚ × ℚ)} {cells06 cells07 cells09 cells13 : List AntiSCell}
+    {bands0 bands1 bands2 : List PriceBand} {segs : List CoupledSeg}
     (hslabsLen : slabs.length = 19)
     (hslabsChain : chainTo Prod.fst Prod.snd 0 42 slabs = true)
+    (hcov06 : SlabRowCovers row06 c06 maxStop06 slabs cells06)
     (hcov07 : SlabRowCovers row07 c07 maxStop07 slabs cells07)
     (hcov09 : SlabRowCovers row09 c09 maxStop09 slabs cells09)
     (hcov13 : SlabRowCovers row13 c13 maxStop13 slabs cells13)
-    (hmax09_0 : maxStop07 ≤ maxStop09) (hmax09_1 : maxStop13 ≤ maxStop09)
-    (hp0 : PairPricesHold row07 row09 row07.cap cap09Tight c07 c09 maxStop07
-      cells07 cells09 bands0)
-    (hp1 : PairPricesHold row09 row13 cap09Tight row13.cap c09 c13 maxStop13
-      cells09 cells13 bands1)
+    (hmax06_07 : maxStop06 ≤ maxStop07)
+    (hmax09_07 : maxStop09 ≤ maxStop07) (hmax13_09 : maxStop13 ≤ maxStop09)
+    (hp0 : PairPricesHold row06 row07 row06.cap row07.cap c06 c07 maxStop06
+      cells06 cells07 bands0)
+    (hp1 : PairPricesHold row07 row09 row07.cap cap09Tight c07 c09 maxStop09
+      cells07 cells09 bands1)
+    (hp2 : PairPricesHold row09 row13 cap09Tight row13.cap c09 c13 maxStop13
+      cells09 cells13 bands2)
     (hchain : chainTo CoupledSeg.lo CoupledSeg.hi cutLow muHi segs = true)
     {a b c budget : ℚ} (ha : 0 < a)
-    (hcheck : segs.all (validCoupledSeg bands0 bands1 (b / a) ((budget - c) / a)) = true)
+    (hcheck : segs.all (validCoupledSeg bands0 bands1 bands2 (b / a) ((budget - c) / a)) = true)
     (hv : ‖v‖ ^ 2 = 2) (htLow : (cutLow : ℝ) ≤ t)
     (hred : CircularSharedReduction rowData V t Qh v (sharpPhysicalScale t)) :
     (a : ℝ) * V + (b : ℝ) * t ^ 2 + (c : ℝ) ≤ (budget : ℝ) := by
@@ -728,89 +743,117 @@ theorem coupled_profile_above {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     exact (t_lt_muHi_of_sharpPhysicalScale hphys).le
   obtain ⟨s, hs, hlo, hhi⟩ := chainTo_sound CoupledSeg.lo CoupledSeg.hi segs cutLow muHi
     hchain t htLow htHi
-  cases hbandOpt : (if s.pair then bands1 else bands0)[s.bandIdx]? with
+  cases hbandsOpt : selectBands bands0 bands1 bands2 s.pair with
   | none =>
     have hval := List.all_eq_true.mp hcheck s hs
-    simp [validCoupledSeg, hbandOpt] at hval
-  | some band =>
-    cases hpLoOpt : band.prices[s.idxLo]? with
+    simp [validCoupledSeg, hbandsOpt] at hval
+  | some bands =>
+    cases hbandOpt : bands[s.bandIdx]? with
     | none =>
       have hval := List.all_eq_true.mp hcheck s hs
-      simp [validCoupledSeg, hbandOpt, hpLoOpt] at hval
-    | some pLo =>
-      cases hpHiOpt : band.prices[s.idxHi]? with
+      simp [validCoupledSeg, hbandsOpt, hbandOpt] at hval
+    | some band =>
+      cases hpLoOpt : band.prices[s.idxLo]? with
       | none =>
         have hval := List.all_eq_true.mp hcheck s hs
-        simp [validCoupledSeg, hbandOpt, hpLoOpt, hpHiOpt] at hval
-      | some pHi =>
-        have hval := List.all_eq_true.mp hcheck s hs
-        simp only [validCoupledSeg, hbandOpt, hpLoOpt, hpHiOpt,
-          Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hval
-        obtain ⟨hl0, hlh, hpwLo, hpmuLo, hpwHi, hpmuHi, hscale, hcap⟩ := hval
-        have hspanR : (s.lo : ℝ) < s.hi := Rat.cast_lt.mpr hlh
-        have hpos := sub_pos.mpr hspanR
-        let x := (t - (s.lo : ℝ)) / ((s.hi : ℝ) - s.lo)
-        have hx0 : 0 ≤ x := div_nonneg (sub_nonneg.mpr hlo) hpos.le
-        have hx1 : x ≤ 1 := (div_le_one hpos).mpr (by linarith)
-        have htEq : t = (1 - x) * (s.lo : ℝ) + x * (s.hi : ℝ) := by
-          dsimp [x]; field_simp [hpos.ne']; ring
-        have hbandMem := List.mem_of_getElem? hbandOpt
-        clear hbandOpt
-        have hpLoMem := List.mem_of_getElem? hpLoOpt
-        have hpHiMem := List.mem_of_getElem? hpHiOpt
-        have hsegBound :
-            V + ((b / a : ℚ) : ℝ) * t ^ 2 ≤ (((budget - c) / a : ℚ) : ℝ) := by
-          cases hpair : s.pair with
-          | false =>
-            simp only [hpair, Bool.false_eq_true, ↓reduceIte] at hbandMem hcap
-            obtain ⟨hw0, hw1, hz0, hz1, d7, d9, hdis, h7, h9⟩ :=
-              actual_deductions_pair (by rfl) (by rfl) (by decide +kernel) (by decide +kernel)
-                (List.mem_of_getElem? (i := 6) (by rfl))
-                (List.mem_of_getElem? (i := 8) (by rfl))
-                hslabsLen hslabsChain hcov07 hcov09 le_rfl hmax09_0 hp0 hred
-                hbandMem hpLoMem hpHiMem hl0 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
-            rw [hpwLo] at hw0 hw1 hdis
-            rw [hpwHi] at hz0 hz1 hdis
-            have hθ0 : 0 ≤ (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) :=
-              add_nonneg (mul_nonneg (sub_nonneg.mpr hx1) (Rat.cast_nonneg.mpr hw0))
-                (mul_nonneg hx0 (Rat.cast_nonneg.mpr hz0))
-            have hθ1 : (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) ≤ 1 := by
-              have hw1R : (s.wLo : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hw1
-              have hz1R : (s.wHi : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hz1
-              have h1 := mul_le_mul_of_nonneg_left hw1R (sub_nonneg.mpr hx1)
-              have h2 := mul_le_mul_of_nonneg_left hz1R hx0
-              linarith
-            exact SparseEnvelope.tilted_segment_bound row07.env TightShared.row9
-              s.lo s.hi s.wLo s.wHi _ _ 0 x hx0 hx1 hv htEq hcap d7 d9 h7 h9 hθ0 hθ1
-              (by simpa using hdis)
-          | true =>
-            simp only [hpair, ↓reduceIte] at hbandMem hcap
-            obtain ⟨hw0, hw1, hz0, hz1, d9, d13, hdis, h9, h13⟩ :=
-              actual_deductions_pair (by rfl) (by rfl) (by decide +kernel) (by decide +kernel)
-                (List.mem_of_getElem? (i := 8) (by rfl))
-                (List.mem_of_getElem? (i := 12) (by rfl))
-                hslabsLen hslabsChain hcov09 hcov13 hmax09_1 le_rfl hp1 hred
-                hbandMem hpLoMem hpHiMem hl0 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
-            rw [hpwLo] at hw0 hw1 hdis
-            rw [hpwHi] at hz0 hz1 hdis
-            have hθ0 : 0 ≤ (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) :=
-              add_nonneg (mul_nonneg (sub_nonneg.mpr hx1) (Rat.cast_nonneg.mpr hw0))
-                (mul_nonneg hx0 (Rat.cast_nonneg.mpr hz0))
-            have hθ1 : (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) ≤ 1 := by
-              have hw1R : (s.wLo : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hw1
-              have hz1R : (s.wHi : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hz1
-              have h1 := mul_le_mul_of_nonneg_left hw1R (sub_nonneg.mpr hx1)
-              have h2 := mul_le_mul_of_nonneg_left hz1R hx0
-              linarith
-            exact SparseEnvelope.tilted_segment_bound TightShared.row9 row13.env
-              s.lo s.hi s.wLo s.wHi _ _ 0 x hx0 hx1 hv htEq hcap d9 d13 h9 h13 hθ0 hθ1
-              (by simpa using hdis)
-        push_cast at hsegBound
-        have ha' : (0 : ℝ) < a := Rat.cast_pos.mpr ha
-        have hv' := (le_div_iff₀ ha').mp hsegBound
-        have he : (V + (b : ℝ) / a * t ^ 2) * a = (a : ℝ) * V + (b : ℝ) * t ^ 2 := by
-          field_simp
-        rw [he] at hv'
-        linarith
+        simp [validCoupledSeg, hbandsOpt, hbandOpt, hpLoOpt] at hval
+      | some pLo =>
+        cases hpHiOpt : band.prices[s.idxHi]? with
+        | none =>
+          have hval := List.all_eq_true.mp hcheck s hs
+          simp [validCoupledSeg, hbandsOpt, hbandOpt, hpLoOpt, hpHiOpt] at hval
+        | some pHi =>
+          have hval := List.all_eq_true.mp hcheck s hs
+          simp only [validCoupledSeg, hbandsOpt, hbandOpt, hpLoOpt, hpHiOpt,
+            Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hval
+          obtain ⟨hl0, hlh, hpwLo, hpmuLo, hpwHi, hpmuHi, hscale, hcap⟩ := hval
+          have hspanR : (s.lo : ℝ) < s.hi := Rat.cast_lt.mpr hlh
+          have hpos := sub_pos.mpr hspanR
+          let x := (t - (s.lo : ℝ)) / ((s.hi : ℝ) - s.lo)
+          have hx0 : 0 ≤ x := div_nonneg (sub_nonneg.mpr hlo) hpos.le
+          have hx1 : x ≤ 1 := (div_le_one hpos).mpr (by linarith)
+          have htEq : t = (1 - x) * (s.lo : ℝ) + x * (s.hi : ℝ) := by
+            dsimp [x]; field_simp [hpos.ne']; ring
+          have hbandMem := List.mem_of_getElem? hbandOpt
+          clear hbandOpt
+          have hpLoMem := List.mem_of_getElem? hpLoOpt
+          have hpHiMem := List.mem_of_getElem? hpHiOpt
+          have hsegBound :
+              V + ((b / a : ℚ) : ℝ) * t ^ 2 ≤ (((budget - c) / a : ℚ) : ℝ) := by
+            rcases hpair : s.pair with _ | _ | _ | k
+            · simp only [hpair, selectBands, Option.some.injEq] at hbandsOpt hcap
+              subst hbandsOpt
+              obtain ⟨hw0, hw1, hz0, hz1, d6, d7, hdis, h6, h7⟩ :=
+                actual_deductions_pair (by rfl) (by rfl) (by decide +kernel) (by decide +kernel)
+                  (List.mem_of_getElem? (i := 5) (by rfl))
+                  (List.mem_of_getElem? (i := 6) (by rfl))
+                  hslabsLen hslabsChain hcov06 hcov07 le_rfl hmax06_07 hp0 hred
+                  hbandMem hpLoMem hpHiMem hl0 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
+              rw [hpwLo] at hw0 hw1 hdis
+              rw [hpwHi] at hz0 hz1 hdis
+              have hθ0 : 0 ≤ (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) :=
+                add_nonneg (mul_nonneg (sub_nonneg.mpr hx1) (Rat.cast_nonneg.mpr hw0))
+                  (mul_nonneg hx0 (Rat.cast_nonneg.mpr hz0))
+              have hθ1 : (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) ≤ 1 := by
+                have hw1R : (s.wLo : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hw1
+                have hz1R : (s.wHi : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hz1
+                have h1 := mul_le_mul_of_nonneg_left hw1R (sub_nonneg.mpr hx1)
+                have h2 := mul_le_mul_of_nonneg_left hz1R hx0
+                linarith
+              exact SparseEnvelope.tilted_segment_bound row06.env row07.env
+                s.lo s.hi s.wLo s.wHi _ _ 0 x hx0 hx1 hv htEq hcap d6 d7 h6 h7 hθ0 hθ1
+                (by simpa using hdis)
+            · simp only [hpair, selectBands, Option.some.injEq] at hbandsOpt hcap
+              subst hbandsOpt
+              obtain ⟨hw0, hw1, hz0, hz1, d7, d9, hdis, h7, h9⟩ :=
+                actual_deductions_pair (by rfl) (by rfl) (by decide +kernel) (by decide +kernel)
+                  (List.mem_of_getElem? (i := 6) (by rfl))
+                  (List.mem_of_getElem? (i := 8) (by rfl))
+                  hslabsLen hslabsChain hcov07 hcov09 hmax09_07 le_rfl hp1 hred
+                  hbandMem hpLoMem hpHiMem hl0 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
+              rw [hpwLo] at hw0 hw1 hdis
+              rw [hpwHi] at hz0 hz1 hdis
+              have hθ0 : 0 ≤ (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) :=
+                add_nonneg (mul_nonneg (sub_nonneg.mpr hx1) (Rat.cast_nonneg.mpr hw0))
+                  (mul_nonneg hx0 (Rat.cast_nonneg.mpr hz0))
+              have hθ1 : (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) ≤ 1 := by
+                have hw1R : (s.wLo : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hw1
+                have hz1R : (s.wHi : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hz1
+                have h1 := mul_le_mul_of_nonneg_left hw1R (sub_nonneg.mpr hx1)
+                have h2 := mul_le_mul_of_nonneg_left hz1R hx0
+                linarith
+              exact SparseEnvelope.tilted_segment_bound row07.env TightShared.row9
+                s.lo s.hi s.wLo s.wHi _ _ 0 x hx0 hx1 hv htEq hcap d7 d9 h7 h9 hθ0 hθ1
+                (by simpa using hdis)
+            · simp only [hpair, selectBands, Option.some.injEq] at hbandsOpt hcap
+              subst hbandsOpt
+              obtain ⟨hw0, hw1, hz0, hz1, d9, d13, hdis, h9, h13⟩ :=
+                actual_deductions_pair (by rfl) (by rfl) (by decide +kernel) (by decide +kernel)
+                  (List.mem_of_getElem? (i := 8) (by rfl))
+                  (List.mem_of_getElem? (i := 12) (by rfl))
+                  hslabsLen hslabsChain hcov09 hcov13 hmax13_09 le_rfl hp2 hred
+                  hbandMem hpLoMem hpHiMem hl0 hpmuLo hpmuHi hscale hx0 hx1 htEq hlo
+              rw [hpwLo] at hw0 hw1 hdis
+              rw [hpwHi] at hz0 hz1 hdis
+              have hθ0 : 0 ≤ (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) :=
+                add_nonneg (mul_nonneg (sub_nonneg.mpr hx1) (Rat.cast_nonneg.mpr hw0))
+                  (mul_nonneg hx0 (Rat.cast_nonneg.mpr hz0))
+              have hθ1 : (1 - x) * (s.wLo : ℝ) + x * (s.wHi : ℝ) ≤ 1 := by
+                have hw1R : (s.wLo : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hw1
+                have hz1R : (s.wHi : ℝ) ≤ 1 := by simpa using Rat.cast_le.mpr hz1
+                have h1 := mul_le_mul_of_nonneg_left hw1R (sub_nonneg.mpr hx1)
+                have h2 := mul_le_mul_of_nonneg_left hz1R hx0
+                linarith
+              exact SparseEnvelope.tilted_segment_bound TightShared.row9 row13.env
+                s.lo s.hi s.wLo s.wHi _ _ 0 x hx0 hx1 hv htEq hcap d9 d13 h9 h13 hθ0 hθ1
+                (by simpa using hdis)
+            · simp [hpair, selectBands] at hbandsOpt
+          push_cast at hsegBound
+          have ha' : (0 : ℝ) < a := Rat.cast_pos.mpr ha
+          have hv' := (le_div_iff₀ ha').mp hsegBound
+          have he : (V + (b : ℝ) / a * t ^ 2) * a = (a : ℝ) * V + (b : ℝ) * t ^ 2 := by
+            field_simp
+          rw [he] at hv'
+          linarith
 
 end Grothe.LowerAnalytic.CoupledRows

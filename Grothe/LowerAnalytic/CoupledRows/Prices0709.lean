@@ -197,8 +197,30 @@ def bands0709 : List PriceBand := [
     (mkRat 143 500, mkRat 1 500, mkRat 122251852221563 500000000000000000)
 ]⟩,
   ⟨mkRat 61 250, [
-    (mkRat 251 1000, mkRat 1 500, mkRat 245256363437691 1000000000000000000),
-    (mkRat 7 25, mkRat 1 500, mkRat 763058423039 3125000000000000)
+    (mkRat 229 1000, mkRat 0 1, mkRat 62939959211989 1000000000000000000),
+    (mkRat 279 1000, mkRat 0 1, mkRat 61131966034039 1000000000000000000)
+]⟩,
+  ⟨mkRat 1 4, [
+    (mkRat 31 250, mkRat 0 1, mkRat 10494245916421 250000000000000000),
+    (mkRat 28 125, mkRat 0 1, mkRat 5408132186223 125000000000000000),
+    (mkRat 319 1000, mkRat 0 1, mkRat 43640395691679 1000000000000000000)
+]⟩,
+  ⟨mkRat 51 200, [
+    (mkRat 0 1, mkRat 0 1, mkRat 24942452189 1000000000000000),
+    (mkRat 27 500, mkRat 0 1, mkRat 13492788017407 500000000000000000),
+    (mkRat 149 1000, mkRat 0 1, mkRat 29898213256709 1000000000000000000)
+]⟩,
+  ⟨mkRat 13 50, [
+    (mkRat 0 1, mkRat 0 1, mkRat 19402471229 1000000000000000)
+]⟩,
+  ⟨mkRat 53 200, [
+    (mkRat 0 1, mkRat 0 1, mkRat 12266350369 1000000000000000)
+]⟩,
+  ⟨mkRat 27 100, [
+    (mkRat 0 1, mkRat 0 1, mkRat 10214772949 1000000000000000)
+]⟩,
+  ⟨mkRat 11 40, [
+    (mkRat 0 1, mkRat 0 1, mkRat 9246210169 1000000000000000)
 ]⟩
 ]
 
@@ -263,7 +285,7 @@ private theorem blocks0709_ok (i : ℕ) (hi : i < 19) : BlockVerified0709 i := b
   · exact block0709_18
 
 theorem prices0709_hold :
-    PairPricesHold row07 row09 row07.cap cap09Tight c07 c09 maxStop07 cells07 cells09 bands0709 :=
+    PairPricesHold row07 row09 row07.cap cap09Tight c07 c09 maxStop09 cells07 cells09 bands0709 :=
   pairPricesHold_of_blocks (by decide +kernel) (by decide +kernel) blocks0709_ok
 
 end Grothe.LowerAnalytic.CoupledRows

@@ -14,32 +14,32 @@ set_option maxRecDepth 40000
 set_option maxHeartbeats 4000000
 
 theorem w13_80_checked :
-    w13_80.Checked mesh13 row13FullNodes row13Smax := by
+    w13_80.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_81_checked :
-    w13_81.Checked mesh13 row13FullNodes row13Smax := by
+    w13_81.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_82_checked :
-    w13_82.Checked mesh13 row13FullNodes row13Smax := by
+    w13_82.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_83_checked :
-    w13_83.Checked mesh13 row13FullNodes row13Smax := by
+    w13_83.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_84_checked :
-    w13_84.Checked mesh13 row13FullNodes row13Smax := by
+    w13_84.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_85_checked :
-    w13_85.Checked mesh13 row13FullNodes row13Smax := by
+    w13_85.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 

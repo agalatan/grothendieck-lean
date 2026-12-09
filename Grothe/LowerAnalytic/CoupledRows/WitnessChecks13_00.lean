@@ -14,102 +14,102 @@ set_option maxRecDepth 40000
 set_option maxHeartbeats 4000000
 
 theorem w13_0_checked :
-    w13_0.Checked mesh13 row13FullNodes row13Smax := by
+    w13_0.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_1_checked :
-    w13_1.Checked mesh13 row13FullNodes row13Smax := by
+    w13_1.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_2_checked :
-    w13_2.Checked mesh13 row13FullNodes row13Smax := by
+    w13_2.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_3_checked :
-    w13_3.Checked mesh13 row13FullNodes row13Smax := by
+    w13_3.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_4_checked :
-    w13_4.Checked mesh13 row13FullNodes row13Smax := by
+    w13_4.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_5_checked :
-    w13_5.Checked mesh13 row13FullNodes row13Smax := by
+    w13_5.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_6_checked :
-    w13_6.Checked mesh13 row13FullNodes row13Smax := by
+    w13_6.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_7_checked :
-    w13_7.Checked mesh13 row13FullNodes row13Smax := by
+    w13_7.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_8_checked :
-    w13_8.Checked mesh13 row13FullNodes row13Smax := by
+    w13_8.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_9_checked :
-    w13_9.Checked mesh13 row13FullNodes row13Smax := by
+    w13_9.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_10_checked :
-    w13_10.Checked mesh13 row13FullNodes row13Smax := by
+    w13_10.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_11_checked :
-    w13_11.Checked mesh13 row13FullNodes row13Smax := by
+    w13_11.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_12_checked :
-    w13_12.Checked mesh13 row13FullNodes row13Smax := by
+    w13_12.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_13_checked :
-    w13_13.Checked mesh13 row13FullNodes row13Smax := by
+    w13_13.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_14_checked :
-    w13_14.Checked mesh13 row13FullNodes row13Smax := by
+    w13_14.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_15_checked :
-    w13_15.Checked mesh13 row13FullNodes row13Smax := by
+    w13_15.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_16_checked :
-    w13_16.Checked mesh13 row13FullNodes row13Smax := by
+    w13_16.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_17_checked :
-    w13_17.Checked mesh13 row13FullNodes row13Smax := by
+    w13_17.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_18_checked :
-    w13_18.Checked mesh13 row13FullNodes row13Smax := by
+    w13_18.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_19_checked :
-    w13_19.Checked mesh13 row13FullNodes row13Smax := by
+    w13_19.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
