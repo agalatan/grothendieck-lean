@@ -138,6 +138,24 @@ def run_cpp_live_controls(cpp_path: Path, threads: int = 4) -> int:
                 "nu_lo": "77710643/10000000000", "nu_hi": "77710645/10000000000",
                 "mu0_target": "3608/10000", "b_target": "1/2", "mu_glob_target": "202/1000",
             }, "REJECTED_SECOND_ORDER"),
+            # C9: Non-dyadic singleton nu = 6543/250000 upper-witness second-order rejection
+            ("C9 (Non-dyadic singleton nu = 6543/250000 false mu0)", {
+                "id": "ctrl_singleton_6543_250000",
+                "eps1": "4/5", "eta": "341/2500", "sigma_A": "7/20", "sigma_B": "1/8",
+                "l": "912859/1000000", "beta": "169137/1000000",
+                "b_A": "-68403/1000000", "b_B": "-35557/1000000",
+                "nu_lo": "6543/250000", "nu_hi": "6543/250000",
+                "mu0_target": "47/100", "b_target": "0/1", "mu_glob_target": "47/100",
+            }, "REJECTED_SECOND_ORDER"),
+            # C10: Non-dyadic singleton nu = 19427661/2500000000 finite-amplitude point refutation
+            ("C10 (Non-dyadic singleton nu = 19427661/2500000000 false T1)", {
+                "id": "ctrl_singleton_079_T1",
+                "eps1": "39/50", "eta": "779/10000", "sigma_A": "2/5", "sigma_B": "3/10",
+                "l": "751694/1000000", "beta": "118645/1000000",
+                "b_A": "-44919/1000000", "b_B": "-24762/1000000",
+                "nu_lo": "19427661/2500000000", "nu_hi": "19427661/2500000000",
+                "mu0_target": "29/100", "b_target": "0/1", "mu_glob_target": "29/100",
+            }, "REFUTED_FINITE_AMPLITUDE"),
         ]
 
         for label, row_dict, expected_tag in live_cases:
@@ -385,6 +403,49 @@ def run_verifier_corruption_controls(base_cert_path: Path, cpp_path: Path, repo_
             verify.verify_certificate_dict(c)
         expect_verify_error(v25, "V25 (Part C s0_valid_lo^2 <= 2*c1(nu_hi)^2 check)",
                             "sqrt(2)*c1(nu_hi)")
+        count += 1
+
+        # V26: ori_slab Theorem 1(1) mu0_lo Sylvester PSD check
+        def v26() -> None:
+            c = copy.deepcopy(base_cert)
+            c["rows"][0]["id"] = "custom_v26"
+            c["rows"][0]["mu0_enclosure"] = ["0x1.02p-2", "0x1.03p-2"]
+            verify.verify_certificate_dict(c)
+        expect_verify_error(v26, "V26 (Theorem 1(1) ori_slab mu0_lo PSD check)",
+                            "mu0_lo check")
+        count += 1
+
+        # V27: pot_slab Theorem 1(1) mu0_lo Sylvester PSD check (passing mu0_target, failing mu0_lo)
+        def v27() -> None:
+            c = copy.deepcopy(base_cert)
+            c["rows"][0]["id"] = "custom_v27"
+            c["rows"][0]["nu_subcerts"][0]["pot_slabs"][0][2] = [
+                "0x0p+0", "0x1.bfep-1", "-0x3.d70a3d70a3d72p-6", "-0x3.d70a3d70a3d70p-6", "0x0p+0", "0x1p-10"
+            ]
+            verify.verify_certificate_dict(c)
+        expect_verify_error(v27, "V27 (Theorem 1(1) pot_slab mu0_lo PSD check)",
+                            "P_re mu0_lo")
+        count += 1
+
+        # V28: Large-shift tail Theorem 1(1) lmin(C) - P_tail > mu0_lo check
+        def v28() -> None:
+            c = copy.deepcopy(base_cert)
+            c["rows"][0]["id"] = "custom_v28"
+            c["rows"][0]["mu0_enclosure"] = ["0x1.18p+0", "0x1.20p+0"]
+            verify.verify_certificate_dict(c)
+        expect_verify_error(v28, "V28 (Theorem 1(1) large-shift tail mu0_lo check)",
+                            "Large-shift exterior fails Theorem 1(1) mu0_lo")
+        count += 1
+
+        # V29: Part C mu0_target - b_target * s0 >= mu_glob_target check
+        def v29() -> None:
+            c = json.loads((HERE / "result_g80_4015_01.json").read_text(encoding="utf-8"),
+                           parse_float=verify._forbid_unquoted_decimal)
+            c["rows"][0]["id"] = "custom_v29"
+            c["rows"][0]["mu_glob_target"] = "15299/200000"
+            verify.verify_certificate_dict(c)
+        expect_verify_error(v29, "V29 (Part C mu0_target - b_target * s0 >= mu_glob_target)",
+                            "mu0_target - b_target * s0 < mu_glob_target")
         count += 1
 
     return count

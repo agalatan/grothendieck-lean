@@ -726,6 +726,7 @@ struct RowSpec {
   I inv_sqrt2, sqrt3, inv_sqrt12;
   I aA, aB, a0, a2, d2;
   I C00, C01, C11;  // 2x2 block of C(rho)
+  double mu0_tail_lo = 0.0;
 };
 
 static void init_row_spec(RowSpec& r) {
@@ -748,6 +749,8 @@ static void init_row_spec(RowSpec& r) {
   r.b_t = parse_rat_iv(r.b_s);
   r.mug_t = parse_rat_iv(r.mug_s);
   check_true(r.b_t.l >= 0.0 && r.mug_t.l > 0.0 && r.mug_t.l <= r.mu0_t.h, "Invalid margin targets");
+  check_true(r.b_t.l > 0.0 || (r.mu0_s == r.mug_s && r.mu0_t.l == r.mug_t.l && r.mu0_t.h == r.mug_t.h),
+             "b_target == 0 requires mu0_target == mu_glob_target");
 
   r.inv_sqrt2 = I(1.0) / sqrt_iv(I(2.0));
   r.sqrt3 = sqrt_iv(I(3.0));
@@ -778,6 +781,37 @@ static void init_row_spec(RowSpec& r) {
   r.C00 = r.p1 - sq(r.sA);
   r.C01 = -(r.sA * r.sB);
   r.C11 = r.p1 - sq(r.sB);
+
+  // Analytic large-shift exterior lower bound on mu_0 for u_* >= 10 (s >= s_tail = 24):
+  I psi10 = (I(10.0) * (c0 + I(100.0) * c1 + I(10000.0) * c2)) / (r.a0 + I(100.0) * r.a2);
+  check_true(psi10.l >= 24.0, "Row fails psi(10) >= 24");
+  I g9 = c0 + I(9.0) * c1 + I(81.0) * c2;
+  I Y_in = I(24.0) * r.a0 - I(3.0) * g9;
+  check_true(Y_in.l > 0.0, "Row fails Zone 1 Y_in > 0");
+  I P_z1 = (I(2.0) * (I(1.0) + sq(r.sA) + sq(r.sB))) / Y_in;
+  I P_z2 = (I(410.0) * expneg_iv(I(9.0))) / (rat_i64(18, 5) * r.a0);
+  I T_cone(30.0);
+  I g_tc = c0 + T_cone * c1 + sq(T_cone) * c2;
+  I rhs_cone = I(18.0) * (r.a0 + r.a2 * T_cone);
+  check_true(mul_up(30.0, mul_up(g_tc.h, g_tc.h)) < mul_dn(rhs_cone.l, rhs_cone.l),
+             "Row fails large-shift cone threshold at T=30");
+  check_true(mul_dn(3.0, r.aA.l) > mul_up(5.0, abs_aB.h), "Row fails 3*a_A > 5*|a_B|");
+  I kappa_y_cand = (I(3.0) * r.aA - I(5.0) * abs_aB) / (I(3.0) * r.a2);
+  double ky_lo = std::min(1.0, kappa_y_cand.l);
+  check_true(ky_lo > 0.0, "Row fails kappa_y > 0");
+  double B0_lo = mul_dn(ky_lo, g_tc.l);
+  double kx_lo = add_dn(add_dn(mul_dn(-div_up(5.0, 3.0), c0.h), mul_dn(4.0, c1.l)),
+                        mul_dn(1740.0, c2.l));
+  check_true(kx_lo > 0.0 && B0_lo > 0.0, "Row fails kappa_x > 0 or B0 > 0");
+  I s2pi = sqrt_iv(I(2.0) * PI_IV);
+  double fub_hi = add_up(mul_up(s2pi.h, add_up(div_up(2.0, kx_lo), s2pi.h)),
+                         div_up(8.0, mul_dn(kx_lo, B0_lo)));
+  double P_z3_hi = mul_up(div_up(2.0, PI_IV.l),
+                          mul_up(1803.0, mul_up(expneg_iv(I(15.0)).h, fub_hi)));
+  double P_tail_hi = add_up(add_up(P_z1.h, P_z2.h), P_z3_hi);
+  double lmin_C_lo = (r.p1 - sq(r.sA) - sq(r.sB)).l;
+  r.mu0_tail_lo = sub_dn(lmin_C_lo, P_tail_hi);
+  check_true(r.mu0_tail_lo > r.mu0_t.h, "Row fails large-shift exterior P_tail < lmin(C) - mu0_target");
 }
 
 static inline void nu_coeffs_iv(const RowSpec& row, I nu, I& c0, I& c1, I& c2) {
@@ -809,16 +843,17 @@ struct BlockPair {
 // giving Rem_{r >= r_cut} <= 4 * (T0^2 + 2*T0 + 2) * exp(-T0) / (sqrt(T0) * g_{nu_a}(T0)) * ||rho||^2.
 static double certified_radial_tail(const RowSpec& row, double u_max, I nu_a, I nu_b, double r_cut) {
   require_fe_upward();
+  I nu_full(nu_a.l, nu_b.h);
   I w0 = I(r_cut) - I(u_max);
   check_true(w0.l >= 8.0, "W0 = r_cut - u_max < 8 in certified_radial_tail");
-  I s_max = eval_psi_iv(row, I(u_max), nu_b);
-  I psi_w0 = eval_psi_iv(row, w0, nu_a);
+  I s_max = eval_psi_iv(row, I(u_max), nu_full);
+  I psi_w0 = eval_psi_iv(row, w0, nu_full);
   check_true(psi_w0.l >= mul_up(2.0, s_max.h), "psi(W0) < 2*s_max in certified_radial_tail");
   // Check |sA| <= 1 and |sB| <= 1 so D(T)^2 <= 2 T^2 on T >= 64
   check_true(mag(row.sA) <= 1.0 && mag(row.sB) <= 1.0, "|sigma| > 1 in certified_radial_tail");
   I t0 = sq(w0);
   I c0, c1, c2;
-  nu_coeffs_iv(row, nu_a, c0, c1, c2);
+  nu_coeffs_iv(row, nu_full, c0, c1, c2);
   I g_t0 = c0 + c1 * t0 + c2 * sq(t0);
   I num = I(4.0) * (sq(t0) + I(2.0) * t0 + I(2.0)) * expneg_iv(t0);
   I den = w0 * g_t0;
@@ -1730,12 +1765,12 @@ static OriginSlabOut eval_origin_slab(const RowSpec& row, double ul, double uh, 
   out.mu0_lo = std::min(sym2_lmin_lo(row, out.M.re, 0.0), sym2_lmin_lo(row, out.M.im, 0.0));
   double best_hi = std::numeric_limits<double>::infinity();
   for (int m = 0; m < K_u; ++m) {
-    Sym2 mre{pt_M[static_cast<size_t>(m)].re.a00 + rem_M.re.a00,
-             pt_M[static_cast<size_t>(m)].re.a01 + rem_M.re.a01,
-             pt_M[static_cast<size_t>(m)].re.a11 + rem_M.re.a11};
-    Sym2 mim{pt_M[static_cast<size_t>(m)].im.a00 + rem_M.im.a00,
-             pt_M[static_cast<size_t>(m)].im.a01 + rem_M.im.a01,
-             pt_M[static_cast<size_t>(m)].im.a11 + rem_M.im.a11};
+    Sym2 mre{pt_M[static_cast<size_t>(m)].re.a00 + rem_M.re.a00 + dnu_sym * dn_Mr00 + tail_iv,
+             pt_M[static_cast<size_t>(m)].re.a01 + rem_M.re.a01 + dnu_sym * dn_Mr01,
+             pt_M[static_cast<size_t>(m)].re.a11 + rem_M.re.a11 + dnu_sym * dn_Mr11 + tail_iv};
+    Sym2 mim{pt_M[static_cast<size_t>(m)].im.a00 + rem_M.im.a00 + dnu_sym * dn_Mi00 + tail_iv,
+             pt_M[static_cast<size_t>(m)].im.a01 + rem_M.im.a01 + dnu_sym * dn_Mi01,
+             pt_M[static_cast<size_t>(m)].im.a11 + rem_M.im.a11 + dnu_sym * dn_Mi11 + tail_iv};
     best_hi = std::min(best_hi, std::min(sym2_lmin_hi_point(row, mre), sym2_lmin_hi_point(row, mim)));
   }
   out.mu0_hi = best_hi;
@@ -1886,19 +1921,17 @@ static OriginSlabOut eval_origin_slab(const RowSpec& row, double ul, double uh, 
     }
   }
 
-  // Validity cap on s0:
-  I c0_a, c1_a, c2_a;
-  nu_coeffs_iv(row, nu_a, c0_a, c1_a, c2_a);
+  // Validity cap on s0 across the full subinterval nu_full:
   double cap1 = div_dn(mul_dn(R1, Y_min), mul_up(2.0, D_max));
   double cap2 = div_dn(1.0, mul_up(2.0, Q_out));
-  double cap3 = mul_dn(2.0, mul_dn(c1_a.l, row.inv_sqrt2.l));
+  double cap3 = mul_dn(2.0, mul_dn(c1.l, row.inv_sqrt2.l));
   double raw_slk = std::max(1e-4, sub_up(out.mu0_lo, row.mu0_t.l));
   double cap4 = (row.b_t.l > 0.0) ? 0.0078125 : std::min(0.0078125, 0.5 * raw_slk);
   out.s0_valid_lo = std::min({cap1, cap2, cap3, cap4});
 
   // Zone IV (r >= r_cut): T0 = (12 - 3)^2 = 81
   I t0(81.0);
-  I g_t0 = c0_a + c1_a * t0 + c2_a * sq(t0);
+  I g_t0 = c0 + c1 * t0 + c2 * sq(t0);
   I z4_tail = (I(8.0) * sqrt_iv(I(2.0)) * (sq(t0) + I(2.0) * t0 + I(2.0)) * expneg_iv(t0)) / sq(g_t0);
 
   // Zone I (15/4) + Zone II quartic (4/7) = 121/28 * E_max * D_max^3 / Y_min^2:
@@ -1907,11 +1940,12 @@ static OriginSlabOut eval_origin_slab(const RowSpec& row, double ul, double uh, 
   I B_cub_tot = z12 + I(0.0, anti_sum.h) + z3_tot + I(0.0, z4_tail.h);
   out.B_cub_hi = B_cub_tot.h;
 
-  // Choose largest dyadic s0 = 2^{-k} (k = 4..18) <= s0_valid_lo that satisfies strict PSD:
+  // Choose largest dyadic s0 = 2^{-k} (k = 4..18) <= s0_valid_lo that satisfies strict PSD and mu0' - b*s0 >= mu_glob:
   out.s0 = 0.0;
   for (int k = 4; k <= 18; ++k) {
     double cand = pow2_exact(-k);
     if (cand > out.s0_valid_lo) continue;
+    if (row.b_t.h > 0.0 && sub_dn(row.mu0_t.l, mul_up(row.b_t.h, cand)) < row.mug_t.h) continue;
     double excess_b = std::max(0.0, sub_up(out.B_cub_hi, row.b_t.l));
     double shift = add_up(row.mu0_t.h, mul_up(excess_b, cand));
     if (check_sym2_psd_strict(row, out.M.re, shift) && check_sym2_psd_strict(row, out.M.im, shift)) {
@@ -2999,10 +3033,20 @@ struct NuSubCert {
   std::vector<BulkSlabOut> bulk_slabs;
 };
 
+static inline I pick_admissible_nu_witness_iv(const RowSpec& row, I nu_a, I nu_b) {
+  if (nu_a.l <= row.nu_lo.l && row.nu_lo.h <= nu_b.h) return row.nu_lo;
+  if (nu_a.l <= row.nu_hi.l && row.nu_hi.h <= nu_b.h) return row.nu_hi;
+  double lo_in = std::max(nu_a.l, row.nu_lo.h);
+  double hi_in = std::min(nu_b.h, row.nu_hi.l);
+  check_true(lo_in <= hi_in, "Subinterval [nu_a, nu_b] contains no provably admissible nu in [nu_lo, nu_hi]");
+  double mid = std::min(hi_in, std::max(lo_in, 0.5 * (lo_in + hi_in)));
+  return I(mid, mid);
+}
+
 static bool probe_false_target_fast(const RowSpec& row, I nu_pt, int num_threads, std::string& reason_out) {
-  // 1. Instant second-order point probes at u_* in {0.0, 0.96, 1.08}:
+  // 1. Instant second-order point probes at u_* in {0.0, 0.96, 1.08} using full admissible nu_pt interval:
   for (double u0 : {0.0, 0.96, 1.08}) {
-    OriginSlabOut sl = eval_origin_slab(row, u0, u0, nu_pt, nu_pt);
+    OriginSlabOut sl = eval_origin_slab(row, u0, u0, I(nu_pt.l, nu_pt.l), I(nu_pt.h, nu_pt.h));
     if (sl.mu0_hi < row.mu0_t.l) {
       std::ostringstream oss;
       oss << "REJECTED_SECOND_ORDER on row " << row.id << " at u*=" << u0
@@ -3350,6 +3394,83 @@ static void eval_batch_amgm_ub(const AmgmGrid& g, const std::array<double, 4>* p
   }
 }
 
+// Exact FE_UPWARD interval enclosure of degree-2/3/4 polynomial coefficients for fast AM-GM path
+// (encloses a2 * u^2 first before multiplying by 3.0 so 3*a2*u^2 never rounds inward under FE_UPWARD!).
+static inline void compute_fast_amgm_poly_coeffs(
+    double u1_p, double u1_m, double a2_p, double a2_m, double rf, double neg1,
+    double& s2_lo, double& s2_hi, double& s3_lo, double& s3_hi, double& s4_lo, double& s4_hi) noexcept {
+  double au_p = abs_d(u1_p), au_m = abs_d(u1_m);
+  double aa_p = abs_d(a2_p), aa_m = abs_d(a2_m);
+  double Up = au_p + rf * aa_p;
+  double Um = au_m + rf * aa_m;
+
+  auto iv_add = [neg1](double al, double ah, double bl, double bh, double& ol, double& oh) noexcept {
+    oh = ah + bh;
+    ol = -(neg1 * al + neg1 * bl);
+  };
+  auto iv_sub = [neg1](double al, double ah, double bl, double bh, double& ol, double& oh) noexcept {
+    oh = ah - bl;
+    ol = -(bh + neg1 * al);
+  };
+  auto iv_sq_pt = [neg1](double x, double& ol, double& oh) noexcept {
+    double ax = abs_d(x);
+    oh = ax * ax;
+    ol = -((neg1 * ax) * ax);
+  };
+  auto iv_sq_nn = [neg1](double xl, double xh, double& ol, double& oh) noexcept {
+    oh = xh * xh;
+    ol = -((neg1 * xl) * xl);
+  };
+  auto iv_mul_pt = [neg1](double x, double bl, double bh, double& ol, double& oh) noexcept {
+    double hi_b = (x >= 0.0) ? bh : bl;
+    double lo_b = (x >= 0.0) ? bl : bh;
+    oh = x * hi_b;
+    ol = -((neg1 * x) * lo_b);
+  };
+
+  double up2_l, up2_h, um2_l, um2_h;
+  iv_sq_pt(u1_p, up2_l, up2_h);
+  iv_sq_pt(u1_m, um2_l, um2_h);
+  iv_add(up2_l, up2_h, um2_l, um2_h, s2_lo, s2_hi);
+
+  double up3_l, up3_h, um3_l, um3_h, uap_l, uap_h, uam_l, uam_h, dua_p_l, dua_p_h, dua_m_l, dua_m_h;
+  iv_mul_pt(u1_p, up2_l, up2_h, up3_l, up3_h);
+  iv_mul_pt(u1_m, um2_l, um2_h, um3_l, um3_h);
+  iv_mul_pt(u1_p, a2_p, a2_p, uap_l, uap_h);
+  iv_mul_pt(2.0, uap_l, uap_h, dua_p_l, dua_p_h);
+  iv_mul_pt(u1_m, a2_m, a2_m, uam_l, uam_h);
+  iv_mul_pt(2.0, uam_l, uam_h, dua_m_l, dua_m_h);
+  double s3p_l, s3p_h, s3m_l, s3m_h;
+  iv_sub(up3_l, up3_h, dua_p_l, dua_p_h, s3p_l, s3p_h);
+  iv_sub(um3_l, um3_h, dua_m_l, dua_m_h, s3m_l, s3m_h);
+  iv_add(s3p_l, s3p_h, s3m_l, s3m_h, s3_lo, s3_hi);
+
+  double ap2_l, ap2_h, am2_l, am2_h, up4_l, up4_h, um4_l, um4_h;
+  iv_sq_pt(a2_p, ap2_l, ap2_h);
+  iv_sq_pt(a2_m, am2_l, am2_h);
+  iv_sq_nn(up2_l, up2_h, up4_l, up4_h);
+  iv_sq_nn(um2_l, um2_h, um4_l, um4_h);
+  double a2up2_l, a2up2_h, a2um2_l, a2um2_h, t3p_l, t3p_h, t3m_l, t3m_h;
+  iv_mul_pt(a2_p, up2_l, up2_h, a2up2_l, a2up2_h);
+  iv_mul_pt(3.0, a2up2_l, a2up2_h, t3p_l, t3p_h);
+  iv_mul_pt(a2_m, um2_l, um2_h, a2um2_l, a2um2_h);
+  iv_mul_pt(3.0, a2um2_l, a2um2_h, t3m_l, t3m_h);
+  double q4p_l, q4p_h, q4m_l, q4m_h, s4p_l, s4p_h, s4m_l, s4m_h, s4_main_lo, s4_main_hi;
+  iv_add(ap2_l, ap2_h, up4_l, up4_h, q4p_l, q4p_h);
+  iv_sub(q4p_l, q4p_h, t3p_l, t3p_h, s4p_l, s4p_h);
+  iv_add(am2_l, am2_h, um4_l, um4_h, q4m_l, q4m_h);
+  iv_sub(q4m_l, q4m_h, t3m_l, t3m_h, s4m_l, s4m_h);
+  iv_add(s4p_l, s4p_h, s4m_l, s4m_h, s4_main_lo, s4_main_hi);
+
+  double Up2 = Up * Up, Um2 = Um * Um;
+  double Up3 = Up2 * Up, Um3 = Um2 * Um;
+  double rem_p = rf * (3.0 * au_p * (aa_p * aa_p) + rf * (aa_p * aa_p * aa_p) + 4.0 * aa_p * Up3 + 1.375 * (Up3 * Up2));
+  double rem_m = rf * (3.0 * au_m * (aa_m * aa_m) + rf * (aa_m * aa_m * aa_m) + 4.0 * aa_m * Um3 + 1.375 * (Um3 * Um2));
+  double rem_tot = rem_p + rem_m;
+  s4_hi = s4_main_hi + rem_tot;
+  s4_lo = -(rem_tot + neg1 * s4_main_lo);
+}
+
 // Stream g.cells ONCE for each chunk of D <= 32 unit directions omega_d, evaluating ALL n_sh radii at once
 // via exact per-direction PolyBucket (zero cross-monomial interval dependency!).
 static void eval_dirs_all_shells_ub(const AmgmGrid& g, const std::array<double, 4>* dirs, size_t n_dirs,
@@ -3612,8 +3733,9 @@ static void eval_dirs_all_shells_ub(const AmgmGrid& g, const std::array<double, 
         if (oi_fast > 0) {
           PolyBucket& pb = poly_acc[d * n_oct + (oi_fast - 1)];
           double rf = octs[oi_fast - 1].r_max;
-          double Up = au_p + rf * aa_p;
-          double Um = au_m + rf * aa_m;
+          double s2_lo, s2_hi, s3_lo, s3_hi, s4_lo, s4_hi;
+          compute_fast_amgm_poly_coeffs(u1_p, u1_m, a2_p, a2_m, rf, neg1,
+                                        s2_lo, s2_hi, s3_lo, s3_hi, s4_lo, s4_hi);
 
           auto iv_add = [neg1](double al, double ah, double bl, double bh, double& ol, double& oh) noexcept {
             oh = ah + bh;
@@ -3623,59 +3745,6 @@ static void eval_dirs_all_shells_ub(const AmgmGrid& g, const std::array<double, 
             oh = ah - bl;
             ol = -(bh + neg1 * al);
           };
-          auto iv_sq_pt = [neg1](double x, double& ol, double& oh) noexcept {
-            double ax = abs_d(x);
-            oh = ax * ax;
-            ol = -((neg1 * ax) * ax);
-          };
-          auto iv_sq_nn = [neg1](double xl, double xh, double& ol, double& oh) noexcept {
-            oh = xh * xh;
-            ol = -((neg1 * xl) * xl);
-          };
-          auto iv_mul_pt = [neg1](double x, double bl, double bh, double& ol, double& oh) noexcept {
-            double hi_b = (x >= 0.0) ? bh : bl;
-            double lo_b = (x >= 0.0) ? bl : bh;
-            oh = x * hi_b;
-            ol = -((neg1 * x) * lo_b);
-          };
-
-          double up2_l, up2_h, um2_l, um2_h;
-          iv_sq_pt(u1_p, up2_l, up2_h);
-          iv_sq_pt(u1_m, um2_l, um2_h);
-          double s2_lo, s2_hi;
-          iv_add(up2_l, up2_h, um2_l, um2_h, s2_lo, s2_hi);
-
-          double up3_l, up3_h, um3_l, um3_h, dua_p_l, dua_p_h, dua_m_l, dua_m_h;
-          iv_mul_pt(u1_p, up2_l, up2_h, up3_l, up3_h);
-          iv_mul_pt(u1_m, um2_l, um2_h, um3_l, um3_h);
-          iv_mul_pt(2.0 * u1_p, a2_p, a2_p, dua_p_l, dua_p_h);
-          iv_mul_pt(2.0 * u1_m, a2_m, a2_m, dua_m_l, dua_m_h);
-          double s3p_l, s3p_h, s3m_l, s3m_h, s3_lo, s3_hi;
-          iv_sub(up3_l, up3_h, dua_p_l, dua_p_h, s3p_l, s3p_h);
-          iv_sub(um3_l, um3_h, dua_m_l, dua_m_h, s3m_l, s3m_h);
-          iv_add(s3p_l, s3p_h, s3m_l, s3m_h, s3_lo, s3_hi);
-
-          double ap2_l, ap2_h, am2_l, am2_h, up4_l, up4_h, um4_l, um4_h;
-          iv_sq_pt(a2_p, ap2_l, ap2_h);
-          iv_sq_pt(a2_m, am2_l, am2_h);
-          iv_sq_nn(up2_l, up2_h, up4_l, up4_h);
-          iv_sq_nn(um2_l, um2_h, um4_l, um4_h);
-          double t3p_l, t3p_h, t3m_l, t3m_h;
-          iv_mul_pt(3.0 * a2_p, up2_l, up2_h, t3p_l, t3p_h);
-          iv_mul_pt(3.0 * a2_m, um2_l, um2_h, t3m_l, t3m_h);
-          double q4p_l, q4p_h, q4m_l, q4m_h, s4p_l, s4p_h, s4m_l, s4m_h, s4_main_lo, s4_main_hi;
-          iv_add(ap2_l, ap2_h, up4_l, up4_h, q4p_l, q4p_h);
-          iv_sub(q4p_l, q4p_h, t3p_l, t3p_h, s4p_l, s4p_h);
-          iv_add(am2_l, am2_h, um4_l, um4_h, q4m_l, q4m_h);
-          iv_sub(q4m_l, q4m_h, t3m_l, t3m_h, s4m_l, s4m_h);
-          iv_add(s4p_l, s4p_h, s4m_l, s4m_h, s4_main_lo, s4_main_hi);
-
-          double Up2 = Up * Up, Um2 = Um * Um;
-          double Up3 = Up2 * Up, Um3 = Um2 * Um;
-          double rem_p = rf * (3.0 * au_p * (aa_p * aa_p) + rf * (aa_p * aa_p * aa_p) + 4.0 * aa_p * Up3 + 1.375 * (Up3 * Up2));
-          double rem_m = rf * (3.0 * au_m * (aa_m * aa_m) + rf * (aa_m * aa_m * aa_m) + 4.0 * aa_m * Um3 + 1.375 * (Um3 * Um2));
-          double rem_tot = rem_p + rem_m;
-          double s4_hi = s4_main_hi + rem_tot;
 
           double cev_lo, cev_hi, cod_lo, cod_hi;
           iv_add(-u1_p, -u1_p, -u1_m, -u1_m, cev_lo, cev_hi);
@@ -3728,7 +3797,6 @@ static void eval_dirs_all_shells_ub(const AmgmGrid& g, const std::array<double, 
           }
 
           if (g.du > 0.0 || g.has_nu) {
-            double s4_lo = -(rem_tot + neg1 * s4_main_lo);
             double s2_lo_nn = std::max(0.0, s2_lo);
             if (g.du > 0.0) {
               acc_signed_nonneg_up(cell.Au_lo, cell.Au_hi, true, s2_lo_nn, s2_hi, pb.du2_hi, pb.du2_nlo);
@@ -4363,7 +4431,12 @@ static void certify_bulk_and_ray_slab(const RowSpec& row, double ul, double uh, 
         double rm = ray_out.radii[1 + lf.pass_prefix];
         if (rm > s0_val_min) break;
         double lo[4], hi[4];
-        for (int j = 0; j < 4; ++j) { lo[j] = lf.unit_lo[j] * rm; hi[j] = lf.unit_hi[j] * rm; }
+        for (int j = 0; j < 4; ++j) {
+          lo[j] = lf.unit_lo[j] * rm;
+          hi[j] = lf.unit_hi[j] * rm;
+          check_true(mul_dn(lf.unit_lo[j], rm) == lo[j] && mul_dn(lf.unit_hi[j], rm) == hi[j],
+                     "Non-exact unit_leaf * rm product in advance_leaf_part_c");
+        }
         BoxTargetBound tb = make_box_target_bound(row, one_minus_eta, b_ray_iv, lo, hi);
         double max_dl1 = -std::numeric_limits<double>::infinity();
         double max_dl2 = -std::numeric_limits<double>::infinity();
@@ -4450,7 +4523,12 @@ static void certify_bulk_and_ray_slab(const RowSpec& row, double ul, double uh, 
       for (size_t s = lf.pass_prefix; s < n_rem_sh; ++s) {
         double rm = ray_out.radii[1 + s];
         double lo[4], hi[4];
-        for (int j = 0; j < 4; ++j) { lo[j] = lf.unit_lo[j] * rm; hi[j] = lf.unit_hi[j] * rm; }
+        for (int j = 0; j < 4; ++j) {
+          lo[j] = lf.unit_lo[j] * rm;
+          hi[j] = lf.unit_hi[j] * rm;
+          check_true(mul_dn(lf.unit_lo[j], rm) == lo[j] && mul_dn(lf.unit_hi[j], rm) == hi[j],
+                     "Non-exact unit_leaf * rm product in check_leaf_all_shells");
+        }
         BoxTargetBound tb = make_box_target_bound(row, one_minus_eta, b_ray_iv, lo, hi);
         double max_dl1 = -std::numeric_limits<double>::infinity();
         double max_dl2 = -std::numeric_limits<double>::infinity();
@@ -4635,7 +4713,12 @@ static void certify_bulk_and_ray_slab(const RowSpec& row, double ul, double uh, 
         for (const auto& lf : active_leaves) {
           if (s < lf.pass_prefix) continue;
           double lo[4], hi[4];
-          for (int j = 0; j < 4; ++j) { lo[j] = lf.unit_lo[j] * rm; hi[j] = lf.unit_hi[j] * rm; }
+          for (int j = 0; j < 4; ++j) {
+            lo[j] = lf.unit_lo[j] * rm;
+            hi[j] = lf.unit_hi[j] * rm;
+            check_true(mul_dn(lf.unit_lo[j], rm) == lo[j] && mul_dn(lf.unit_hi[j], rm) == hi[j],
+                       "Non-exact unit_leaf * rm product in fallback_st");
+          }
           BoxTargetBound tb = make_box_target_bound(row, one_minus_eta, b_ray_iv, lo, hi);
           double max_dl1 = -std::numeric_limits<double>::infinity();
           double max_dl2 = -std::numeric_limits<double>::infinity();
@@ -4928,7 +5011,8 @@ static void certify_bulk_and_ray_slab(const RowSpec& row, double ul, double uh, 
             double rem_wf = bulk_cache[make_pt_key(wf)].ub[2];
             if (rem_wf >= q_pt) {
               double mr_hi = 0.0, tr_lo = 0.0;
-              if (check_certified_counterexample(row, 0.5 * (ul + uh), nu_a, wf, mr_hi, tr_lo)) {
+              I nu_wit = pick_admissible_nu_witness_iv(row, nu_a, nu_b);
+              if (check_certified_counterexample(row, 0.5 * (ul + uh), nu_wit, wf, mr_hi, tr_lo)) {
                 std::lock_guard<std::mutex> lk(msg_mtx);
                 if (!refuted_flag.load()) {
                   std::ostringstream oss;
@@ -4969,7 +5053,8 @@ static void certify_bulk_and_ray_slab(const RowSpec& row, double ul, double uh, 
         double bc[4] = {0.5 * (b.lo[0] + b.hi[0]), 0.5 * (b.lo[1] + b.hi[1]),
                         0.5 * (b.lo[2] + b.hi[2]), 0.5 * (b.lo[3] + b.hi[3])};
         double mr_hi = 0.0, tr_lo = 0.0;
-        if (check_certified_counterexample(row, 0.5 * (ul + uh), nu_a, bc, mr_hi, tr_lo)) {
+        I nu_wit = pick_admissible_nu_witness_iv(row, nu_a, nu_b);
+        if (check_certified_counterexample(row, 0.5 * (ul + uh), nu_wit, bc, mr_hi, tr_lo)) {
           std::lock_guard<std::mutex> lk(msg_mtx);
           if (!refuted_flag.load()) {
             std::ostringstream oss;
@@ -5157,6 +5242,54 @@ static void run_self_tests() {
   const double tw_eps[4] = {-0.35, 0.45, 1e-150, 0.0};
   double u2_eps = eval_point_amgm_ub(t_grids[2], tw_eps);
   check_true(abs_d(u2_re - u2_eps) <= 1e-11, "real_only vs 4D AM-GM path mismatch");
+
+  // 6. Exact regression for fast AM-GM quartic 3*a2*u^2 enclosure under FE_UPWARD (codex-8b2f):
+  // eps = 2^-53, A = 1 - eps, u1 = u = 2^-50, c2 = (1 + 2*eps)*u^2, rf = 2^-10 => a2 = A*u^2 exact;
+  // exact s4_main / (2*u^4) = A^2 + 1 - 3*A = -A + eps^2 > -A, so s4_hi from compute_fast_amgm_poly_coeffs
+  // must strictly exceed -2*A*u^4 (and P_hi(rf) must strictly exceed 2 * D^2 / (1 - D))!
+  {
+    volatile double v_neg1 = -1.0;
+    double eps53 = pow2_exact(-53);
+    double A_val = sub_dn(1.0, eps53);
+    double u_val = pow2_exact(-50);
+    double u2_exact = pow2_exact(-100);
+    double c2_val = mul_dn(add_dn(1.0, pow2_exact(-52)), u2_exact);
+    double rf_val = pow2_exact(-10);
+    double a2_val = 1.5 * (u_val * u_val) - 0.5 * c2_val;
+    check_true(a2_val == mul_dn(A_val, u2_exact), "Regression setup a2 != A*u^2");
+    double s2_l, s2_h, s3_l, s3_h, s4_l, s4_h;
+    compute_fast_amgm_poly_coeffs(u_val, u_val, a2_val, a2_val, rf_val, v_neg1,
+                                  s2_l, s2_h, s3_l, s3_h, s4_l, s4_h);
+    double minus_2A_u4 = -mul_dn(2.0, mul_dn(A_val, pow2_exact(-200)));
+    check_true(s4_h > minus_2A_u4, "Fast AM-GM quartic s4_hi inward-rounding regression failed");
+  }
+
+  // 7. Non-dyadic singleton-nu regression for upper witness and point refutation (codex-8b2f):
+  {
+    RowSpec sg_r;
+    sg_r.id = "selftest_nondyadic_singleton";
+    sg_r.eps1_s = "4/5"; sg_r.eta_s = "341/2500";
+    sg_r.sA_s = "7/20"; sg_r.sB_s = "1/8";
+    sg_r.l_s = "912859/1000000"; sg_r.beta_s = "169137/1000000";
+    sg_r.bA_s = "-68403/1000000"; sg_r.bB_s = "-35557/1000000";
+    sg_r.nu_lo_s = "6543/250000"; sg_r.nu_hi_s = "6543/250000";
+    sg_r.mu0_s = "4509/10000"; sg_r.b_s = "0/1"; sg_r.mug_s = "4509/10000";
+    init_row_spec(sg_r);
+    check_true(sg_r.nu_lo.l < sg_r.nu_lo.h, "6543/250000 must span a strict 1-ULP binary64 interval");
+    I wit_sg = pick_admissible_nu_witness_iv(sg_r, I(sg_r.nu_lo.l), I(sg_r.nu_hi.h));
+    check_true(wit_sg.l == sg_r.nu_lo.l && wit_sg.h == sg_r.nu_lo.h,
+               "Admissible witness for non-dyadic singleton must enclose exact rational");
+    OriginSlabOut sl_sg = eval_origin_slab(sg_r, 0.0, 0.0, I(sg_r.nu_lo.l), I(sg_r.nu_hi.h));
+    check_true(sl_sg.mu0_lo <= sl_sg.mu0_hi, "Origin slab mu0_lo > mu0_hi on non-dyadic singleton");
+    std::string r_reason;
+    check_true(!probe_false_target_fast(sg_r, wit_sg, 1, r_reason),
+               "Valid non-dyadic singleton falsely refuted");
+    RowSpec sg_false = sg_r;
+    sg_false.mu0_s = "47/100"; sg_false.mug_s = "47/100";
+    init_row_spec(sg_false);
+    check_true(probe_false_target_fast(sg_false, wit_sg, 1, r_reason),
+               "False target on non-dyadic singleton failed to refute");
+  }
 }
 
 static bool certify_nu_subinterval(const RowSpec& row, I nu_a, I nu_b, int num_threads,
@@ -5165,8 +5298,9 @@ static bool certify_nu_subinterval(const RowSpec& row, I nu_a, I nu_b, int num_t
   out.nu_a_hex = hex_d(nu_a.l);
   out.nu_b_hex = hex_d(nu_b.h);
 
-  // Fast counterexample probe first:
-  if (probe_false_target_fast(row, I(nu_a.l, nu_a.l), num_threads, err_msg)) return false;
+  // Fast counterexample probe first (evaluated across admissible rational witness interval in [nu_lo, nu_hi]):
+  I nu_adm_wit = pick_admissible_nu_witness_iv(row, nu_a, nu_b);
+  if (probe_false_target_fast(row, nu_adm_wit, num_threads, err_msg)) return false;
 
   // 1. Part C: Origin & Hessian slabs on [0, 3] (parallelized over 48 initial dyadic slabs):
   std::vector<std::pair<double, double>> ori_init;
@@ -5292,8 +5426,14 @@ static bool certify_nu_subinterval(const RowSpec& row, I nu_a, I nu_b, int num_t
   }
   out.pot_slabs.clear();
   for (const auto& part : pot_parts) {
-    for (const auto& ps : part) out.pot_slabs.push_back(ps);
+    for (const auto& ps : part) {
+      out.pot_slabs.push_back(ps);
+      global_mu0_lo = std::min(global_mu0_lo, sym2_lmin_lo(row, ps.P.re, 0.0));
+      global_mu0_lo = std::min(global_mu0_lo, sym2_lmin_lo(row, ps.P.im, 0.0));
+    }
   }
+  global_mu0_lo = std::min(global_mu0_lo, row.mu0_tail_lo);
+  out.mu0_lo = global_mu0_lo;
 
   // 3. Part D & Part E: Dyadic bulk slabs covering [0, 3], with LPT-ordered parallel sub-slab fan-out:
   std::vector<std::pair<double, double>> bulk_segs;

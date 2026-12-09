@@ -497,6 +497,7 @@ def verify_part_a_and_exteriors(row: dict[str, Any], u_pot_cut: Fraction, u_tail
         "C00": p1 - sA * sA,
         "C01": -(sA * sB),
         "C11": p1 - sB * sB,
+        "lmin_C": lmin_C,
         "c1_lo": c1_lo,
         "P_tail": P_tail_total,
     }
@@ -524,18 +525,31 @@ def require_sym2_psd_strict(c00: Fraction, c01: Fraction, c11: Fraction,
     require(d00 * d11 > off * off, f"{ctx}: non-positive determinant in Sylvester PSD check")
 
 
+def require_sym2_psd_weak(c00: Fraction, c01: Fraction, c11: Fraction,
+                          sym: tuple[Fraction, Fraction, Fraction, Fraction, Fraction, Fraction],
+                          shift: Fraction, ctx: str) -> None:
+    _, a00_h, a01_l, a01_h, _, a11_h = sym
+    d00 = c00 - shift - a00_h
+    d11 = c11 - shift - a11_h
+    require(d00 >= 0 and d11 >= 0, f"{ctx}: negative diagonal in Sylvester PSD mu0_lo check")
+    off = max(abs(c01 - a01_l), abs(c01 - a01_h))
+    require(d00 * d11 >= off * off, f"{ctx}: negative determinant in Sylvester PSD mu0_lo check")
+
+
 def verify_row_certificate(row: dict[str, Any], u_pot_cut: Fraction, u_tail_cut: Fraction,
                            s_tail: Fraction, r_amp: Fraction) -> dict[str, Any]:
     rid = row.get("id", "<unknown>")
     meta = verify_part_a_and_exteriors(row, u_pot_cut, u_tail_cut, s_tail, r_amp)
     c00, c01, c11 = meta["C00"], meta["C01"], meta["C11"]
-    mu0_t, b_t, c1_lo = meta["mu0_t"], meta["b_t"], meta["c1_lo"]
+    mu0_t, b_t, mug_t, c1_lo = meta["mu0_t"], meta["b_t"], meta["mug_t"], meta["c1_lo"]
 
     enc = row.get("mu0_enclosure")
     require(isinstance(enc, list) and len(enc) == 2, f"[{rid}] Missing mu0_enclosure")
     mu0_lo, mu0_hi = parse_hex_exact(enc[0]), parse_hex_exact(enc[1])
     require(mu0_t <= mu0_lo <= mu0_hi,
             f"[{rid}] mu0_enclosure [{fmt_dec_dn(mu0_lo)}, {fmt_dec_up(mu0_hi)}] fails mu0_target={fmt_dec_dn(mu0_t)}")
+    require(meta["lmin_C"] - mu0_lo > meta["P_tail"],
+            f"[{rid}] Large-shift exterior fails Theorem 1(1) mu0_lo: P_tail >= lmin_C - mu0_lo")
 
     subcerts = row.get("nu_subcerts")
     require(isinstance(subcerts, list) and len(subcerts) >= 1, f"[{rid}] Missing nu_subcerts")
@@ -577,10 +591,14 @@ def verify_row_certificate(row: dict[str, Any], u_pot_cut: Fraction, u_tail_cut:
                     f"[{rid}] ori_slab {oi}: invalid (B_cub_hi, s0_valid_lo, s0)")
             require(s0_valid_lo * s0_valid_lo <= 2 * c1_lo * c1_lo,
                     f"[{rid}] ori_slab {oi}: s0_valid_lo exceeds sqrt(2)*c1(nu_hi)")
+            require(mu0_t - b_t * s0 >= mug_t,
+                    f"[{rid}] ori_slab {oi}: mu0_target - b_target * s0 < mu_glob_target")
             excess_b = max(Fraction(0), b_cub_hi - b_t)
             shift = mu0_t + excess_b * s0
             require_sym2_psd_strict(c00, c01, c11, m_re, shift, f"[{rid}] ori_slab {oi} M_re")
             require_sym2_psd_strict(c00, c01, c11, m_im, shift, f"[{rid}] ori_slab {oi} M_im")
+            require_sym2_psd_weak(c00, c01, c11, m_re, mu0_lo, f"[{rid}] ori_slab {oi} M_re mu0_lo")
+            require_sym2_psd_weak(c00, c01, c11, m_im, mu0_lo, f"[{rid}] ori_slab {oi} M_im mu0_lo")
             parsed_ori.append((ul, uh, s0))
         require(parsed_ori[-1][1] == u_pot_cut, f"[{rid}] ori_slabs must end at {u_pot_cut}")
 
@@ -597,6 +615,8 @@ def verify_row_certificate(row: dict[str, Any], u_pot_cut: Fraction, u_tail_cut:
             p_im = parse_sym2(ps_item[3], f"[{rid}] pot_slab {pi_idx} P_im")
             require_sym2_psd_strict(c00, c01, c11, p_re, mu0_t, f"[{rid}] pot_slab {pi_idx} P_re")
             require_sym2_psd_strict(c00, c01, c11, p_im, mu0_t, f"[{rid}] pot_slab {pi_idx} P_im")
+            require_sym2_psd_weak(c00, c01, c11, p_re, mu0_lo, f"[{rid}] pot_slab {pi_idx} P_re mu0_lo")
+            require_sym2_psd_weak(c00, c01, c11, p_im, mu0_lo, f"[{rid}] pot_slab {pi_idx} P_im mu0_lo")
             prev_uh = uh
         require(prev_uh == u_tail_cut, f"[{rid}] pot_slabs must end at {u_tail_cut}")
 

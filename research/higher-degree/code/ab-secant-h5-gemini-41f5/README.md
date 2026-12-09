@@ -15,7 +15,7 @@
   - `rows_g80_4015_01..13.json`: all 25 exact denominator-$10^6$ covering rows (`0.6600`–`0.8860`) of witness `g80 = (1, -4/5, 341/2500)` at tilt $(2/5, 3/20)$.
 - `result_*.json` (51 certificates, each `< 300 KB`) — Exact IEEE-754 hexfloat certificates produced by `certify_ab_secant.cpp` across all 90 rows (91 shard-rows).
 - `verify.py` — Pure Python 3 stdlib exact rational (`fractions.Fraction`) verifier (`python3 -IB verify.py` and `python3 -IB -O verify.py`; AST-audited zero `float`, zero `Decimal`, zero `assert`). Audits `certify_ab_secant.cpp` hygiene, `nm -u` symbols, SHA-256 receipt binding (`cpp_sha256`, `input_sha256`), and `< 300 KB` file sizes; re-proves all Part A algebraic preconditions and all three analytic exteriors (`|\rho| >= 8`, `r >= R_cut`, `u_* >= 10 => s >= 24`) from scratch in exact rational arithmetic; verifies all `ori_slabs`, `pot_slabs`, `ray_slabs`, and `bulk_slabs` across `[0, 10]`; binds all 25 `g80` rows live against landed `G80LC`, `G80H67`, and `SH8G` master artifacts; and supports `--replay-cpp`.
-- `test_controls.py` — 33-control negative & corruption suite (`V1`–`V25` synthetic/corrupted certificate, `b = 0 => mu0' = mu_glob`, `s_{0,valid}^2 <= 2 c_1(nu_hi)^2`, SHA-256, `agent_id`, and size rejections + `C1`–`C8` live compiled C++ binary rejections of `-DNDEBUG`, false $\mu > \mu_0$ targets, and false Case II constant margins/slopes), passing under `python3 -IB -O` with zero `assert` statements.
+- `test_controls.py` — 39-control negative & corruption suite (`V1`–`V29` synthetic/corrupted certificate, `b = 0 => mu0' = mu_glob`, `s_{0,valid}^2 <= 2 c_1(nu_hi)^2`, `mu0' - b s_0 >= mu_glob`, global `mu0_lo` PSD across `ori_slabs`/`pot_slabs`/`P_tail`, SHA-256, `agent_id`, and size rejections + `C1`–`C10` live compiled C++ binary rejections of `-DNDEBUG`, false $\mu > \mu_0$ targets, false Case II constant margins/slopes, and non-dyadic singleton-$\nu$ targets), passing under `python3 -IB -O` with zero `assert` statements.
 
 ## Replay
 
@@ -23,7 +23,7 @@
 # 1. Exact rational audit of all 51 saved certificates (90 rows, Python 3 stdlib only):
 python3 -IB -O research/higher-degree/code/ab-secant-h5-gemini-41f5/verify.py
 
-# 2. Run all 33 negative & adversarial controls (including live C++ binary rejections):
+# 2. Run all 39 negative & adversarial controls (including live C++ binary rejections):
 python3 -IB -O research/higher-degree/code/ab-secant-h5-gemini-41f5/test_controls.py
 
 # 3. Recompile C++17 certifier from scratch and replay a suite live:
