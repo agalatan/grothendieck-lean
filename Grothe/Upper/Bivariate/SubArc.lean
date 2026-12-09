@@ -8,7 +8,7 @@ set_option warningAsError true
 
 Mathlib-free computational definitions for:
 1. Piecewise / per-step `j(s)` Q1 Taylor-Hardy Simpson quadrature across sub-arcs along `s ∈ [0, 1]`
-   for smoothed `2 × 2`, 1D phase, and 1D antisymmetric channels (with channel polynomial/smoothing
+   for smoothed `2 × 2` and 1D antisymmetric channels (with channel polynomial/smoothing
    Taylor-model data hoisted outside the per-arc `jQ` loop);
 2. Downward-rounded 128-bit fixed-point Parseval head-square accumulation `headParsevalLo`.
 
@@ -39,24 +39,6 @@ def smoothedLeafInv (ctQ stQ seQ : Rat) (pl ql : List Rat) (rhoQ : Rat) :
         match gauss2x2DenTM (evalRSmoothed dat t) jTM j16sq with
         | none => none
         | some den => tmInvPos (tmMul onePs2 den)
-
-/-- Per-leaf integrand enclosure for the 1D phase channel `R = diag(r, 0)`, hoisting `pl`. -/
-def phaseLeafInv (pl : List Rat) (rhoQ : Rat) : Rat → Int → Int → Option TM2 :=
-  let P := pl.map ofRatTM
-  let rhoTM := ofRatTM rhoQ
-  fun jQ ↦
-    let jTM := ofRatTM jQ
-    let omjTM := ofRatTM (1 - jQ)
-    let om2jTM := ofRatTM (1 - 2 * jQ)
-    let j2TM := ofRatTM (jQ * jQ)
-    let j16omj := ofRatTM (16 * jQ * jQ * (1 - jQ))
-    fun sm h ↦
-      match circleTM rhoTM sm h with
-      | none => none
-      | some (t, onePs2) =>
-        match gauss1DFactorTM (evalOddPoly P t) jTM omjTM om2jTM j2TM with
-        | none => none
-        | some f => tmInvPos (tmMul onePs2 (tmMul j16omj f))
 
 /-- Per-leaf integrand enclosure for an antisymmetric channel `R = diag(-r, r)`, hoisting `rl`. -/
 def antiLeafInv (rl : List Rat) (rhoQ : Rat) : Rat → Int → Int → Option TM2 :=
@@ -156,11 +138,6 @@ theorem meanQ1ArcsCore_of_acc {leafByJ : Rat → Int → Int → Option TM2}
 abbrev meanQ1SmoothedArcsOK (ctQ stQ seQ : Rat) (pl ql : List Rat)
     (rhoQ budgetQ : Rat) (k : Nat) (arcs : List (Rat × List Nat)) : Bool :=
   meanQ1ArcsCore (smoothedLeafInv ctQ stQ seQ pl ql rhoQ) budgetQ k arcs
-
-/-- Piecewise-`j` Q1 circle-mean check for the 1D phase channel `R = diag(r, 0)`. -/
-abbrev meanQ1PhaseArcsOK (pl : List Rat) (rhoQ budgetQ : Rat)
-    (k : Nat) (arcs : List (Rat × List Nat)) : Bool :=
-  meanQ1ArcsCore (phaseLeafInv pl rhoQ) budgetQ k arcs
 
 /-- Piecewise-`j` Q1 circle-mean check for an antisymmetric 1D channel `R = diag(-r, r)`. -/
 abbrev meanQ1AntiArcsOK (rl : List Rat) (rhoQ budgetQ : Rat)
