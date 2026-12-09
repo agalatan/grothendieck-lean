@@ -139,6 +139,10 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.RadialEnclosures.correction
 #print axioms Grothe.LowerAnalytic.HalfTilt.RadialEnclosures.joint
 #print axioms Grothe.LowerAnalytic.HalfTilt.Sector.Panel.Kernels.pair
+#print axioms Grothe.LowerAnalytic.HalfTilt.Sector.Panel.Ops.checked_sound
+#print axioms Grothe.LowerAnalytic.HalfTilt.Sector.Panel.Slab.sound
+#print axioms Grothe.LowerAnalytic.HalfTilt.Sector.Panel.action_integral
+#print axioms Grothe.LowerAnalytic.HalfTilt.Sector.Panel.outer_of_check
 #print axioms Grothe.LowerAnalytic.HalfTilt.Sector.Radial.error_of_check
 #print axioms Grothe.LowerAnalytic.HalfTilt.Sector.Radial.panel_error
 #print axioms Grothe.LowerAnalytic.HalfTilt.Sector.Radial.panels_total

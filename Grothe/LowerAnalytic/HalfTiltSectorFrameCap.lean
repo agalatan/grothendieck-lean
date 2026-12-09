@@ -1,6 +1,7 @@
 import Grothe.LowerAnalytic.HalfTiltSectorPanel
 import Grothe.LowerAnalytic.HalfTiltSectorCoordinates
 import Grothe.LowerAnalytic.HalfTiltCoercive
+import Grothe.LowerAnalytic.HalfTiltGram
 
 /-!
 # The pointwise radius in the rational frame

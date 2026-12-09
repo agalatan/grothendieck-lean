@@ -177,21 +177,21 @@ theorem mem_moments_at (m n : Price) (j p : ℕ) (k : ℤ) (hj : j ≤ 3)
 
 namespace Weighted
 
-private def rootPow : ℕ → Ival
+def rootPow : ℕ → Ival
   | 0 => ofRatI 1
   | n+1 => mulI (rootPow n) sqrt2I
 
-private theorem mem_rootPow (n : ℕ) : mem (√2 ^ n) (rootPow n) := by
+theorem mem_rootPow (n : ℕ) : mem (√2 ^ n) (rootPow n) := by
   induction n with
   | zero => simpa only [rootPow, pow_zero, Rat.cast_one] using mem_ofRatI 1
   | succ n ih =>
     rw [rootPow, pow_succ]
     exact mem_mul ih mem_sqrt2I
 
-private def realPhase (n : ℕ) : ℚ :=
+def realPhase (n : ℕ) : ℚ :=
   if n % 4 = 0 then 1 else if n % 4 = 2 then -1 else 0
 
-private theorem realPhase_cast (n : ℕ) : (realPhase n : ℝ) = (Complex.I ^ n).re := by
+theorem realPhase_cast (n : ℕ) : (realPhase n : ℝ) = (Complex.I ^ n).re := by
   unfold realPhase
   rw [Complex.I_pow_eq_pow_mod]
   have h : n % 4 < 4 := Nat.mod_lt _ (by decide)

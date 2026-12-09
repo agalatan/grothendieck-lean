@@ -24,7 +24,7 @@ def panelForm (A B C D : ℝ) (x d : ℂ) : ℝ :=
   (A+B*‖x‖^2/2)*‖d‖^2 + B/2*((conj x)^2*d^2).re +
     (C+3*D*‖x‖^2/4)*(conj x*d^2*conj d).re + D/4*((conj x)^3*d^3).re
 
-private theorem form_identity (A B C D : ℝ) (x d : ℂ) :
+theorem form_identity (A B C D : ℝ) (x d : ℂ) :
     panelForm A B C D x d =
       A*‖d‖^2 + B*(hre x d)^2 + C*hre x d*‖d‖^2 + D*(hre x d)^3 := by
   simp only [panelForm, hre_eq, Complex.sq_norm, Complex.normSq_apply]
