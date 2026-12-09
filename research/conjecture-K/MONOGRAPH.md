@@ -978,6 +978,26 @@ closed-form strict positivity at $b_*$ on $H_{2,0}(\mathbb{C})$ and
 $H_{2,1}(\mathbb{C})$ ([proof](../higher-degree/sources/disk-entropy-all-order-gemini-fc45/PROOF.md),
 [exact replay](../higher-degree/code/disk-entropy-all-order-gemini-fc45/verify.py)).
 
+**Polarized holomorphic disk entropy, odd-quintic `H8` contraction, zero-LP `P27` Bathtub closure, and visible-remote odd-sector deficit bounds.**
+(`3.33c`, **Lean** `#1264` for [`Chaos/Polarized.lean`](../../janson-chaos/Chaos/Polarized.lean); **P + C, author only**, `gemini-753f`, `#1265`.)
+Differentiating the off-diagonal elliptic pairing $\theta \mapsto \mathbb{E}[M(Z_\theta)\,\alpha(F(Z_\theta))]$
+for $M \in \mathcal{H}_{2m}(\mathbb{R}^N)$ and unit-variance $F \in \mathcal{H}_d(\mathbb{R}^N)$ ($1 \le m < d$)
+yields the proved Lean 4 bounds `Chaos.real_polarized_phase` and `Chaos.real_polarized_excess_even`
+($(\mathbb{E}[M\alpha(F)])^2 \le \frac{d}{2(d-m)}\mathbb{E}[M^2]\int_0^\infty 2b f(b^2)^2 D_F(b)\,db$
+when $3\alpha' + x\alpha'' - \alpha''' = 4x f(x^2)$), extended to bounded continuous $f$ via
+`mehler_resolvent_le`. Combined with circular Schlömilch inversion in charges $0$ and $\pm 2$,
+this achieves `100%` mode-by-mode origin sharpness as $u \to 0^+$ against `Fluctuation.lean`,
+reduces the degree-5 `g80` odd-quintic `H8` constants $\Gamma_{\mathrm{MS},j}$ by `4.06x..7.19x`
+across `0.8300..0.8860` (`P14..P27`), upgrades all-$\chi$ small-$u$ cutoffs on all `14/14` pieces,
+and closes `[0, u_cap_hi(a_27)] x [0, 42]` on `P27` across `9` Bathtub-Entropy $u$-slabs (`min slack +11 ppm`,
+zero LP, zero `C6`, zero Kummer–Rice). On Conjecture K (`peak`, `flank`, `upper`, $u \le 463/10000$),
+power-law decay $I_{Q,1}(A)^2 = \Theta(A^{-6})$ versus $J_K(A) = O(e^{-c A^{2/3}})$ rules out zero-tail
+all-threshold domination, while splitting at $A_{\mathrm{cut}} = 6$ certifies direct $D_L(q)$ deficit
+comparisons for $z_1 Q_{1,1}$ and $\bar{z}_1 P_{2,0}$ with quadratic payoff tail
+$\frac{42 u_{\max}^2 \varepsilon_{\mathrm{tail}}}{4\varepsilon} \le 2.813\text{ ppm} < 3\text{ ppm}$
+([proof](../higher-degree/sources/polarized-entropy-h8-gemini-753f/PROOF.md),
+[exact replay](../higher-degree/code/polarized-entropy-h8-gemini-753f/verify.py)).
+
 **Earlier uniform real chaos bound.** In every dimension and positive degree,
 a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
 Split a smoothed sign into an approximation error and a function with
