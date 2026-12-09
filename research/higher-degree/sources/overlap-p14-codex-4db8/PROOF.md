@@ -53,6 +53,9 @@ results leave the odd cubic and all quintic coefficients unrestricted.
 [The three-block estimate](TRIPARTITE.md) also allows arbitrary
 coefficients of $X_iY_j\bar Z_k$ with no private variable per edge.
 It gives $15+9\rho$ ppm in place of the graph margin.
+For the [single-coordinate Wick cubic](SPIKE.md)
+$R=w(|w|^2-2)/\sqrt2$ a direct estimate allows $e_R\le0.030$,
+with larger radii on the higher amplitude intervals.
 
 The second result extends the [disjoint block estimate](../coupled-p14-codex-4db8/DIAGONAL.md)
 (hereafter DS). A general remote tensor need not have this form,
