@@ -3,7 +3,7 @@ import Grothe.LowerAnalytic.HalfTiltHolomorphicGrowth
 /-!
 # Differentiating the polarized expectation
 
-On compact parameter intervals a bounded radial test with bounded first
+On compact parameter intervals a radial test with bounded first
 and second derivatives has polynomial envelopes for all terms of the
 interpolation. The scale derivative requires a compact subinterval of
 the open range, so no inverse minor axis occurs at the real endpoint.
@@ -23,7 +23,7 @@ open scoped ComplexConjugate Topology
 /-- Boundedness is only required on the physical half-line. -/
 structure Test.Bounded (f : Test) : Prop where
   cont : Continuous f.ddg
-  value : ∃ M : ℝ, ∀ t, 0 ≤ t → |f.g t| ≤ M
+  value : ∃ M : ℝ, ∀ t, 0 ≤ t → |f.g t| ≤ M * (1+t)
   first : ∃ M : ℝ, ∀ t, 0 ≤ t → |f.dg t| ≤ M
   second : ∃ M : ℝ, ∀ t, 0 ≤ t → |f.ddg t| ≤ M
 
@@ -61,10 +61,30 @@ variable (h : f.test.Bounded)
 
 include h
 
+theorem bound_g (hl : ∀ t ∈ s, 1 ≤ t)
+    (hb : Bound s (fun q x ↦ ((factor q * ‖f.p q x‖^2 : ℝ) : ℂ))) :
+    Bound s (fun q x ↦ (f.test.g (factor q * ‖f.p q x‖^2) : ℂ)) := by
+  obtain ⟨M, hM⟩ := h.value
+  refine ((Bound.const (M : ℂ)).mul ((Bound.const 1).add hb)).mono fun q hq x ↦ ?_
+  have hpos := pos (hl q hq)
+  have ht : 0 ≤ factor q * ‖f.p q x‖^2 := by unfold factor; positivity
+  rw [norm_mul, ← ofReal_one, ← ofReal_add, Complex.norm_real, Complex.norm_real,
+    Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_nonneg (add_nonneg zero_le_one ht)]
+  exact (hM _ ht).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
+
 theorem regular_g (hs : IsCompact s) (hl : ∀ t ∈ s, 1 ≤ t) :
     Regular s (fun q x ↦ (f.test.g (factor q * ‖f.p q x‖^2) : ℂ)) :=
-  f.test_bound hs hl (continuous_iff_continuousAt.mpr fun t ↦ (f.test.first t).continuousAt)
-    h.value
+  by
+    have hp := f.regular_val hs f.P
+    refine ⟨f.bound_g h hl ?_, ?_⟩
+    · simp only [ofReal_mul, ofReal_pow, ← mul_conj']
+      exact ((scale hs hl).mul (hp.mul hp.conj)).bound
+    · intro t ht
+      have hc : Continuous f.test.g :=
+        continuous_iff_continuousAt.mpr fun z ↦ (f.test.first z).continuousAt
+      have hv : Continuous (f.p t) := hp.continuous ht
+      fun_prop
 
 theorem regular_dg (hs : IsCompact s) (hl : ∀ t ∈ s, 1 ≤ t) :
     Regular s (fun q x ↦ (f.test.dg (factor q * ‖f.p q x‖^2) : ℂ)) :=

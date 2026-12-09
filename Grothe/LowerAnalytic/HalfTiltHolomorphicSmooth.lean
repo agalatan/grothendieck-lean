@@ -111,7 +111,11 @@ def test : Test where
 
 theorem bounded : p.test.Bounded where
   cont := smooth_cont (mix_cont p.cont_d₂ p.cont) (mix_bound p.b₂ p.b₃)
-  value := ⟨_, fun s _ ↦ smooth_bound (mix_bound p.b₀ p.b₁) s⟩
+  value := by
+    refine ⟨6 * p.bound, fun s hs ↦ ?_⟩
+    have hn := (abs_nonneg _).trans (p.b₀ 0)
+    exact (smooth_bound (mix_bound p.b₀ p.b₁) s).trans
+      (le_mul_of_one_le_right (by positivity) (le_add_of_nonneg_right hs))
   first := ⟨_, fun s _ ↦ smooth_bound (mix_bound p.b₁ p.b₂) s⟩
   second := ⟨_, fun s _ ↦ smooth_bound (mix_bound p.b₂ p.b₃) s⟩
 

@@ -91,8 +91,8 @@ private theorem bounded_test {u : ℝ → ℝ} (hb : ∃ M : ℝ, ∀ t, 0 ≤ t
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact hM _ (by unfold factor; positivity)
 
-private theorem scaled_kernel (h : f.test.Bounded) :
-    Bound (Set.Ici 1) (fun q x ↦ (f.test.kernel (factor q * ‖f.p q x‖^2) : ℂ)) := by
+theorem scaled_square :
+    Bound (Set.Ici 1) (fun q x ↦ ((factor q * ‖f.p q x‖^2 : ℝ) : ℂ)) := by
   have hp := f.scaled f.degree_P
   have hs : Bound (Set.Ici 1) (fun q x ↦ ((factor q * ‖f.p q x‖^2 : ℝ) : ℂ)) := by
     refine (hp.pow 2).mono fun q hq x ↦ ?_
@@ -102,6 +102,22 @@ private theorem scaled_kernel (h : f.test.Bounded) :
       abs_of_nonneg (Real.sqrt_nonneg _), div_pow, ← pow_mul, Nat.mul_comm 3 2,
       pow_mul, Real.sq_sqrt hpos.le]
     exact le_of_eq (by unfold factor p; ring)
+  exact hs
+
+theorem scaled_g (h : f.test.Bounded) :
+    Bound (Set.Ici 1) (fun q x ↦ (f.test.g (factor q * ‖f.p q x‖^2) : ℂ)) :=
+  f.bound_g h (fun _ ht ↦ ht) f.scaled_square
+
+theorem scaled_psi (h : f.test.Bounded) :
+    Bound (Set.Ici 1) (fun q x ↦ (f.test.psi (factor q * ‖f.p q x‖^2) : ℂ)) := by
+  have hs := f.scaled_square
+  simp only [Test.psi, Complex.ofReal_add, Complex.ofReal_mul]
+  simp only [Complex.ofReal_mul] at hs
+  exact (f.scaled_g h).add (hs.mul (f.bounded_test h.first))
+
+theorem scaled_kernel (h : f.test.Bounded) :
+    Bound (Set.Ici 1) (fun q x ↦ (f.test.kernel (factor q * ‖f.p q x‖^2) : ℂ)) := by
+  have hs := f.scaled_square
   simp only [Test.kernel, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat]
   simp only [Complex.ofReal_mul] at hs
   exact ((Bound.const 2).mul (f.bounded_test h.first)).add (hs.mul (f.bounded_test h.second))
@@ -113,7 +129,7 @@ include h hd
 theorem scaled_G :
     Bound (Set.Ici 1) (fun q x ↦ (q : ℂ) * f.G q x) := by
   refine (((f.scaled hd).mul (f.scaled f.degree_P).conj).mul
-    (f.bounded_test h.value)).mono fun q hq x ↦ ?_
+    (f.scaled_g h)).mono fun q hq x ↦ ?_
   have hpos : 0 < q := zero_lt_one.trans_le hq
   have he : (Real.sqrt q : ℂ)^2 = (q : ℂ) := by
     rw [← Complex.ofReal_pow, Real.sq_sqrt hpos.le]
