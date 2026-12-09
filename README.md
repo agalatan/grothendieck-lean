@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.4020554349 < K_G^{\mathbb C} \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots
+1.4022000518 < K_G^{\mathbb C} \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -15,11 +15,11 @@ value.
 
 | | value | theorem |
 |---|---|---|
-| lower bound | $1.4020554349 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
+| lower bound | $1.4022000518 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
 | upper bound | $K_G^{\mathbb C} \le 1.4044916624$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
-The two bounds are 0.00244 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
+The two bounds are about 0.00229 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
 parameters behind it and the other numbers that appear in the repository (earlier bounds, thresholds, targets).
 Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Result.lean) ·
 [the definitions they are stated with](Grothe/Statement.lean).
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Nov 2026 | **this repository (Lean theorem)** | $\mathbf{1.4020554349 < K}$ | $\mathbf{K\le 1.4044916624}$ |
+| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.4022000518 < K}$ | $\mathbf{K\le 1.4044916624}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -96,38 +96,29 @@ definitions, so reading it is enough to know what the theorems say:
   `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044916624$.
 - $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
   this target.
-- `Grothe.Statement.first_chaos_endpoint`: $K_G^{\mathbb C}$ is at least an exact rational, the reciprocal of the
-  bound $B$ below; the lower bound of `main_bounds` is this rational rounded strictly downward.
+- `Grothe.Statement.half_tilt_endpoint` proves $200000/142633 \le K_G^{\mathbb C}$.
+  The lower bound in `main_bounds` rounds this reciprocal strictly downward.
 
 [Statement](Grothe/Statement.lean) · [Upper bound](Grothe/Upper/Result.lean) · [Both bounds](Grothe/MainResult.lean).
 
 ### The lower bound
 
 On standard complex Gaussian space let $P_{p,q}$ project onto the Wick chaos of bidegree $(p,q)$.
-The witness is $T=(1-w)T_0+wP_{1,0}$, with
-$T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$ and $w=2639/10000000$.
-Its scalar cap is $B=713238560401/1000000000000$. Its reciprocal is `Grothe.Lower.FirstChaos.endpoint`.
-[Witness and transfer](Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Exact constants](docs/CONSTANTS.md#behind-the-lower-bound).
+The witness is $T=P_{1,0}-(7519/10000)P_{2,1}$. Its scalar cap is
+$B=713165/1000000$, so $1/B=200000/142633$.
+[Witness and transfer](Grothe/LowerAnalytic/HalfTiltResult.lean) · [Exact constants](docs/CONSTANTS.md#behind-the-lower-bound).
 
-1. **Transfer.** For $u_\ell=z_\ell/\lVert z\rVert$, the real vector payoff of the mixture is at least
-   $1-2/(n+1)$. It tends to one, so the scalar bound in every $n\ge2$ gives $K_G^{\mathbb C}\ge1/B$ by finite-matrix transfer.
-2. **Reduction.** Write $h=(f+g)/2$, $k=(f-g)/2$ and $t=\lVert P_{1,0}h\rVert\le9/10$. The identity-tail payoff
-   is $(1-\nu)\hat V+\nu$, where $\nu=47/2000$ and the normalized row weights are
-   $\hat\varepsilon=25/31$ and $\hat\nu=47/1953$. The first-chaos payoff is bounded by $t^2$, so a joint upper bound for the normalized payoff and $t^2$ controls the retuned operator.
-   From the hypothesis `TailNodeCaps` of step 4,
-   `circularReductionHyp_of_nodeCaps_sharp` (`Grothe/LowerAnalytic/Reduction.lean`) proves 14 inequalities for $\hat V$, the
-   rows. Row $r$ contains a convex function $\Psi_r$ of one real variable, the fibre potential with the tail
-   $\hat\nu$: a supremum over real parameters of an explicit integral against one complex Gaussian variable minus a
-   quadratic form (`pot`, `Grothe/LowerAnalytic/FibreSup.lean`). Lean proves the facts it uses about the law of a
-   cubic chaos of bidegree $(2,1)$ in any number of variables: $\mathbb{E}\,\lvert q\rvert^4 \le 44\,(\mathbb{E}\,\lvert q\rvert^2)^2$,
-   the sixth-moment inequality, and the Stein cuts from Gaussian integration by parts. A mass row bounds the
-   cubic part $\lVert P_{2,1} k \rVert$ (`massRow`, `Grothe/Lower/MassRow.lean`).
-3. **The common scale and the amplitude envelope.** Below $t=2043/2560$, the original scalar rows and mass tangents cover the amplitude range. From $t=2043/2560$ to $41/50$, rows `0.82` (`row06`) and `0.83` (`row07`) share the single circular cubic, its fourth excess on nineteen common shape intervals, its physical residual scale, and their joint three-variable Schur gate; from $t=41/50$ to $27/32$, rows `0.83` (`row07`) and `0.845` (`row09`) are coupled in the same way; and from $t=27/32$ up to $8862269255/10^{10} > \sqrt\pi/2$ (which covers every physical pair via the quadratic Rice bound), rows `0.845` (`row09`) and `0.885` (`row13`) are coupled. Dilating verified ordinary Stein polynomials from `RowData06`, `RowData07`, `RowData09`, and `RowData13` and pricing their linear term at `muHi = 8862269255/10^{10} > \sqrt\pi/2` supplies synchronized expectation chords across all nineteen slabs, while the sharp all-buffer PVD remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ (`Grothe/LowerAnalytic/BufferedCubicRadius.lean`) bounds the scale cutoff and finances additional tangent Rice energy pricing on hot segments. The kernel maximizes the mixed payoff bound on every closed segment, including interior vertices. [Coupled row soundness](Grothe/LowerAnalytic/CoupledRows/Soundness.lean) ·
-   [Coupled envelope](Grothe/LowerAnalytic/CoupledRows/Envelope.lean) · [Mixed amplitude bound](Grothe/LowerAnalytic/FirstChaosProfile.lean).
-4. **The node caps.** `TailNodeCaps` says that each $\Psi_r$, less $10^{-11}$, lies below a stored rational at each
-   stored node. `tailNodeCaps_cert` (`Grothe/LowerAnalytic/CapNodes.lean`) proves them with the checker
-   `GrotheCapsKernel/CapCheckNu.lean` ([CAPS.md](docs/CAPS.md)), and `first_chaos_endpoint` combines those caps with the mixed profile and the finite-matrix transfer.
-   [Combined statement](Grothe/MainResult.lean).
+1. **Transfer.** The normalized Gaussian vector $z/\lVert z\rVert$ gives a vector payoff tending to one.
+   A scalar cap for every dimension $n\ge2$ then gives $K_G^{\mathbb C}\ge 1/B$ by finite-matrix transfer.
+2. **Scalar cap.** For unimodular $f,g$ put $t=\lVert P_{1,0}((f+g)/2)\rVert$.
+   The [outer ranges](Grothe/LowerAnalytic/HalfTiltResult.lean) $t\le0.75881$ and $t\ge0.88175$
+   use the existing [node caps](Grothe/LowerAnalytic/CapNodes.lean). In the interior, rotation
+   aligns the first-chaos projection with one coordinate. The proof separates the cubic terms
+   involving that coordinate from a cubic in the remaining coordinates.
+3. **Two Gaussian estimates.** The [sector comparison](Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
+   controls the visible coordinate for six complex coefficients. The [variation comparison](Grothe/LowerAnalytic/HalfTiltResult.lean)
+   controls two directional responses of the remaining cubic. Together with the
+   [Rice integral estimates](Grothe/LowerAnalytic/HalfTiltCertified.lean), these prove the scalar cap.
 
 ### The upper bound
 
@@ -144,8 +135,8 @@ Every new disk positivity check, Hardy circle budget, and rational tail comparis
   usually that a checker program returns `true`; the programs do interval and exact rational arithmetic on finite
   data. Lean does not reduce them in the kernel: it runs them as compiled code and records each result as an
   axiom named after the fact. This trusts the Lean compiler and its runtime in addition to the kernel. The
-  allowed facts are listed in `data/axioms/native.txt`: for the lower bound, the checks of the rows of the
-  certificate and the node caps (chord nodes, ranges of nodes, pieces and their coverage); for the upper
+  allowed facts are listed in `data/axioms/native.txt`: for the lower bound, the Rice, radial and slice enclosures,
+  sector slabs, vertices and interpolation grids, row checks, and node caps (chord nodes, ranges of nodes, pieces and their coverage); for the upper
   bound, the cell witnesses, the overlap tables, the weighted head with the lower bounds of the linear
   coefficients, the disk and circle-mean checks of the first channel, the Cayley harmonic bound (`Grothe.Upper.Data.cayley_harm_ok`), the resmoothed Cayley overlap tables (`Grothe.Upper.Bivariate.cayley_tcell_rows_ok`, `Grothe.Upper.Bivariate.cayley_tcell_rows2_ok`), the wide reflected-tiger witness and overlap table (`Grothe.Upper.Data.wide_tig_sos_ok`, `Grothe.Upper.Bivariate.wide_tig_mu_ok`), and the mixed head and
   Parseval energy floors (`Grothe.Upper.Bivariate.budgets_ok`). The mass row and the envelope of the lower bound,

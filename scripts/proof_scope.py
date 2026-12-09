@@ -41,7 +41,10 @@ def lean_changed(base):
     print(f"Changed files relative to {base}:")
     for path in paths:
         print(f"  {path!r}")
-    return any(pattern.search(path) for path in paths)
+    # gen_root_imports.py --check compares these inputs to the generated Lean.
+    # Run it even for a change that forgot to regenerate the output modules.
+    return any(pattern.search(path) or path == "tools/gen_half_tilt.py" or
+               path.startswith("data/half-tilt/") for path in paths)
 
 
 def heavy_changed(base):

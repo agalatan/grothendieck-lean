@@ -29,6 +29,63 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 | node caps: piece facts | `Grothe.LowerAnalytic.pieceRange_KKx<i>_<J>` | `Grothe/LowerAnalytic/CapPieces/RKKx<i>_<J>.lean` | `pieceRangeOKNu` over consecutive pieces of a localised node, on one grid | `nodeCap_KKx<i>`, through `pieceOneOKNu_of_range` |
 | node caps: chord facts | `Grothe.LowerAnalytic.chordsOKRowKK` | `Grothe/LowerAnalytic/CapRowKK/Assembly.lean` | `chordOKLow`: the cap of every chord node of the row is above the chord of its two vertex nodes, at the vertex caps lowered by `10⁻¹²` | `capsRowKK`, through `nodeCaps_of_vertexCapsNu` |
 
+The [pure cubic bound](../Grothe/LowerAnalytic/HalfTiltResult.lean) uses
+[`Grothe.Lower.row03_covers`](../Grothe/Lower/HalfTiltNode.lean).
+For each moment cell of row 3 it checks that a stored Stein node has scale at least
+$0.24$ and meets the revised price at remote norm $0.22$. The proof of `row03_node`
+extends this price to larger norms. The rectangle checks in
+[`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
+
+The prescribed-radius comparisons use
+[`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
+It checks the rational intervals for 14 radii, eight triples and one endpoint.
+The [integer rule](../Grothe/LowerAnalytic/HalfTiltInteger.lean) evaluates a
+polynomial times a rounded exponential at rational nodes. Lean proves the
+truncation, quadrature and rounding estimates separately. The thirteen nodes,
+their weights and the bound on their moment errors are checked by the kernel
+in [HalfTiltMoments](../Grothe/LowerAnalytic/HalfTiltMoments.lean).
+
+The extended Row 6 comparison uses
+[`Grothe.LowerAnalytic.HalfTilt.radial_checked`](../Grothe/LowerAnalytic/HalfTiltMesh.lean).
+For each of five energy slabs it checks that the 861 intervals form a continuous
+chain from zero to 32 ending at height zero. It checks the slope inequality
+and both endpoint prices in every cell. The
+[input data](../Grothe/LowerAnalytic/HalfTiltRadialData.lean) include signed
+kernel enclosures. The [cross-section certificate](../Grothe/LowerAnalytic/HalfTiltSliceVerified.lean)
+`Grothe.LowerAnalytic.HalfTilt.SliceParam.verified` verifies these enclosures
+and the two standard endpoint tests for all three profiles. It uses a common
+mesh of 3,265 radial cells, rational interval arithmetic, and integer square
+roots. Lean proves the error bounds and the passage to integrals in
+[HalfTiltSliceEnclose](../Grothe/LowerAnalytic/HalfTiltSliceEnclose.lean).
+The sector reference calculation also uses
+[`Sector.Radial.verified`](../Grothe/LowerAnalytic/HalfTiltRadialFits.lean)
+for the initial values, damping signs and differential residuals of the radial fits.
+[`Sector.Radial.panels_verified`](../Grothe/LowerAnalytic/HalfTiltODEPanels.lean)
+checks the three angular polynomials on each panel and the coverage of $[0,10]$.
+The [integer replay](../research/conjecture-K/code/half-tilt-codex-4db8/ode_data.py)
+checks the numerical proposals independently of Lean.
+
+The [sector comparison](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
+uses three profiles, `six`, `seven` and `peak`. Each profile has three kinds of checks.
+
+- The `_slabs` theorem checks the [small-amplitude and exterior slabs](../Grothe/LowerAnalytic/HalfTiltSectorPanelCheck.lean)
+  by bounding two matrix polynomials on each slab.
+- The `BlockJJ_checked` theorems check [affine bounds at rational vertices](../Grothe/LowerAnalytic/HalfTiltSectorPanelVertexCheck.lean).
+  Lean regenerates a polar partition at each vertex, encloses the Fourier moments
+  and checks both matrix inequalities after the symmetry adjustments.
+- The `_grid` theorem checks the harmonic indices, the [strip partitions](../Grothe/LowerAnalytic/HalfTiltSectorPanelGrid.lean)
+  and the interpolation inequalities. Lean proves the passage to the whole
+  rectangle by convexity, including the first strip adjacent to the small-amplitude slabs.
+
+The [proposal search](../research/conjecture-K/code/half-tilt-codex-4db8/generate_vertices.py)
+uses floating-point optimization. The [Lean generator](../tools/gen_half_tilt.py)
+renders the [stored inputs](../data/half-tilt/README.md) with integer and rational arithmetic.
+CI compares its output byte for byte with the committed files. The independent replays for the
+[slabs](../research/conjecture-K/code/half-tilt-codex-4db8/verify_panels.py),
+[vertices](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertices.py)
+and [grid](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertex_grid.py)
+use integer and rational arithmetic. The Lean proofs check the committed proposals directly.
+
 Lean kernel-checks the spectral polynomial majorants and scale chords for `Grothe.Lower.certMassRow`.
 The witness module took about four minutes to build on Linux with two CPUs available. The axiom
 audit restricts both the mass certificate and `mass_law_bound` to Lean's three standard axioms.

@@ -12,13 +12,12 @@ version plus what the rulebook does not say.
 
 `Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`), without hypotheses:
 
-    1.4020554349 < K_G^ℂ ≤ 1.4044916624 < 1/γ† = 1.40457593…
+    1.4022000518 < K_G^ℂ ≤ 1.4044916624 < 1/γ† = 1.40457593…
 
-- The strict lower bound is `14020554349 / 10000000000`. Its exact endpoint is `Grothe.Statement.first_chaos_endpoint`.
-  The witness mixes the identity-tail operator with the first-chaos projector at weight 2639/10000000.
-  The physical amplitude certificate and finite-matrix transfer are in `Grothe/LowerAnalytic/FirstChaosProfile.lean`,
-  `Grothe/LowerAnalytic/BufferedCubicRadius.lean`, and `Grothe/LowerAnalytic/CoupledRows/`.
-  The coupled row schedule gives the scalar budget `713238560401/1000000000000`.
+- The strict lower bound is `14022000518 / 10000000000`. The exact endpoint is `200000/142633`
+  (`Grothe.Statement.half_tilt_endpoint`). The witness `P₁,₀ − (7519/10000) P₂,₁` has scalar cap
+  `713165/1000000`. See `Grothe/LowerAnalytic/HalfTiltResult.lean` for the comparisons and transfer
+  and `Grothe/Lower/Cert/HalfTilt.lean` for the rounding.
 - Upper bound: `14044916624 / 10000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
   count: the cell and phase channels in `Grothe/Upper/Rounding/` and `Grothe/Upper/Kernel/` with their certificate
   `Grothe/Upper/Certificate/`, and the bivariate channels in `Grothe/Upper/Bivariate/` (polynomial preprocessors on

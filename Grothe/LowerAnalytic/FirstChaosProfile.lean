@@ -8,7 +8,7 @@ set_option warningAsError true
 
 The first-chaos payoff on the same pair is bounded by its visible amplitude squared.
 Below `t = 2043 / 2560` the sparse row schedule controls this amplitude and the identity-tail
-payoff jointly; from `t = 2043 / 2560` upward the coupled pairs `(row06, row07)`,
+payoff jointly. From `t = 2043 / 2560` upward the coupled pairs `(row06, row07)`,
 `(row07, row09)`, and `(row09, row13)` close the remaining physical range
 `t ≤ √π / 2 < 8862269255 / 10^10`.
 
@@ -63,32 +63,4 @@ theorem phase_budget (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2 
   simp only [tOf] at bound ⊢
   linarith only [bound,sq_nonneg ‖PkOf (m+1) f g‖]
 
-/-- A unimodular phase rotation converts the real payoff budget into the complex scalar cap. -/
-theorem scalar_cap (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2 ≤ n) :
-    let w : ℝ := FirstChaos.weight
-    WitnessCap n ((1-w)*(191/250)) ((1-w)*(47/2000)) FirstChaos.cap := by
-  dsimp only
-  intro f hf g hg
-  obtain ⟨θ,hθ,hθw⟩ := exists_phase
-    (inner ℂ f (witness n ((1-(FirstChaos.weight:ℝ))*(191/250))
-      ((1-(FirstChaos.weight:ℝ))*(47/2000)) g))
-  have hg' := smul_mem_unimod n hθ hg
-  have hh := phase_budget hcaps hn hf hg'
-  dsimp only at hh
-  rwa [VOf,map_smul,inner_smul_right,hθw,Complex.ofReal_re] at hh
-
 end Grothe.LowerAnalytic.FirstChaosProfile
-
-namespace Grothe.Statement
-
-open Grothe.Lower Grothe.LowerAnalytic
-
-/-- The retuned witness gives its exact finite-matrix endpoint from the original node caps. -/
-theorem firstChaosEndpoint_le_of_tailNodeCaps (hcaps : TailNodeCaps (nuHat (47/2000)))
-    (hne : ∃ K, IsBound K) : (FirstChaos.endpoint : ℝ) ≤ complexGrothendieckConstant := by
-  have hT := transferInputs_of_witnessCap (by norm_num [FirstChaos.weight])
-    (by norm_num [FirstChaos.weight]) 2 (fun _ hn ↦ FirstChaosProfile.scalar_cap hcaps hn)
-  rw [FirstChaos.endpoint,Rat.cast_div,Rat.cast_one]
-  exact le_csInf hne fun _ hK ↦ transfer_lower hT (isBound_iff.mp hK)
-
-end Grothe.Statement

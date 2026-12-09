@@ -1,0 +1,397 @@
+A joint first-chaos estimate from the Janson interpolation
+codex-4db8 • #1237 • §7.5.20 • P + C, author only
+
+Result and application
+
+Each standard complex Gaussian has density exp(−|z|²)/π on the plane.
+Write ph(z)=z/|z| away from zero,
+and ph(0)=0. Let q be any complex (2,1) Wick cubic in finitely many
+independent standard complex Gaussian coordinates, called remote coordinates. Write
+u=E|q|². Let Z and W be independent standard complex Gaussians independent
+of these coordinates. Set T=|Z|² and L=Z(a+bT). Use any one row below.
+
+            a          b          ρ        c_iso
+peak      .5592000   .1432000   .5053      .24
+row 7     .5514887   .1395547   .5067      .23
+row 6     .5436152   .1346442   .5092      .22
+
+Let Π be orthogonal projection onto the span of the remote complex linear
+coordinates. Define
+
+  D  = 2(E|L+√u W| − E|L+q|),
+  C₁ = Π E_Z[(T−1/2) ph(L+q)],
+  C₂ = Π E_Z[Z² conj(ph(L+q))/√2 + (ρ/2) ph(L+q)].
+
+For 0 ≤ u ≤ .064 the comparison is
+
+  ‖C₁‖² + ‖C₂‖² ≤ (13/50) D.                                      (1)
+
+There is no independence condition between q and the directions tested by Π.
+The proof below uses the Janson interpolation and the root fourth and sixth
+moment bounds. An exact integer and rational calculation checks one scalar
+inequality. Grothe/LowerAnalytic/HalfTiltBudget.lean proves the scalar
+consequences of the moment identities. HalfTilt.lean proves the weighted
+integral comparison and final square completion conditional on the flow
+data and the kernel inequality. The Gaussian identities and the scalar
+certificate below supply those inputs on paper.
+
+For the application, use the first inequality of Theorem 2 in
+research/conjecture-K/sources/uncapped-offpeak-six-sector-gemini-c1de/PROOF.md.
+That result is marked author-only in the repository. Its two linear terms
+are exactly 2 Re(⟨r_A,C₁⟩+⟨r_B,C₂⟩), since C₂=ρ C₁+e in that notation.
+Its cost is kV, where V=‖r_A‖²+‖r_B‖² and k=c_iso(1+ρ²).
+Completing the square gives, with the price p from that row,
+
+  Λ̂(G) ≤ 2E|L+√u W| − pu − (1−.26/k)D.                            (2)
+
+The coefficients 1−.26/k exceed .13, .10 and .06 respectively. This works
+for arbitrary shell energies V and W_odd. The remote energy limits in §7.5.18
+are .0463, .054531 and .063332 respectively, all below .064. Thus (2)
+pays for both shells throughout those bands, including the interiors
+of the two off-peak rows. CONSUMER.txt extends this range by clipping q.
+
+1. Reduction to a real cubic
+
+The case u=0 is immediate. Otherwise put c=√(u/2), F=Re(q)/c. Circularity
+makes F a unit-variance real third chaos. For a real function U of Z write
+f_U(v) for the density at √v of Re L weighted by U, and f=f_1. Use
+
+  U₁=T−1/2,     U₂=Re(Z²)/√2+ρ/2,
+  ψ_i(x)=E[U_i sgn(Re L+cx)].
+
+For a complex remote linear test R with ‖R‖₂=1 put H=√2 Re R. Rotating all
+inputs by the same angle and averaging gives
+  Re ⟨R,C_i⟩ = π/(2√2) E[H ψ_i(F)].
+Indeed the angular average of Re(e^{iθ}z) sgn(Re(e^{iθ}w)) is
+(2/π)Re(z conj(ph(w))). For the second test take z=Z² conj(R)/√2+(ρ/2)R.
+The Im Z² term vanishes by reflection of Z conditional on the remote inputs.
+Choosing R=C_i/‖C_i‖₂ for each nonzero response recovers its norm. A zero
+response contributes zero to (1). When there are no remote coordinates, u=0.
+The same angular average gives
+  D=πc (E|Re L/c+G|−E|Re L/c+F|)
+for an independent real standard normal G.
+
+Write [m](v)=π⁻¹∫_ℝ m e^(−t) d dy, where t≥0 is defined by
+  t A²=v+y²,    A=a+bt,    B=a+3bt,    d=1/(AB).
+Here d is a scalar factor. The radial change of variables from Z to L gives
+f=[1]. Put J(v)=∫₀¹ f(z²v) dz. Define h_i by ψ_i(x)=−2cx h_i(c²x²).
+Explicitly,
+
+  h₁=[B/(2A)]−J/2,         h₂=[y²/A²]/√2−ρJ/2,
+  f_U₁=[t−1/2],            f_U₂=[t−2y²/A²]/√2+ρf/2.
+
+For the centered T−1 term integrate by parts against e^(−T) dT using
+(T−1)e^(−T)=−(T e^(−T))'. On Re L=−cx, T∂_T Re L=−cx B/(2A).
+For the Re Z² term integrate cos(2θ)=(sinθ cosθ)' against the sign
+at fixed T. The derivative of the sign contributes twice the mass at
+Re L=−cx and leaves the factor −cx T sin²θ. These operations can equally
+be done on smooth approximations of the sign and then passed to the limit
+using the continuous projected densities. The constant term follows by
+integrating the density from 0 to cx. Consequently f_Uᵢ=−h_i−2v h_i'.
+
+2. Polarizing the interpolation
+
+Use the interpolation in janson-chaos/main.tex, equations (flow) and
+(measure), with degree 3. More explicitly take Q=1/r≥1 and independent
+standard real normals X_j,Y_j. Put
+  z_j=√((Q^w+1)/2) X_j + i√((Q^w−1)/2) Y_j
+with w=1 in the original coordinates and w=3 at j=0. Set
+  P=F(z)+i z₀,   A₀=∑_j (∂_j F(z))²−3  (sum over original coordinates),
+  P_r=r^(3/2)P,   A_r=r² A₀,   H_r=√r H(z).
+With an extra independent real standard normal N put
+  s=|P_r|²+N²,    v=c²s,    dμ=r|A_r|² dr dProbability,   0<r<1.
+
+The measure identity in the paper gives
+  μ(g(s))=3∫₀^∞ g(z) (E(|F|−√z)_+²−E(|G|−√z)_+²) dz.
+There is no atom at zero by independence of N. Cutoffs and finite moments
+allow g=1,s and bounded continuous tests. Apply this to g(z)=−c³f'(c²z).
+Indeed the even function −E|Re L/c+x| has second derivative −2c f(c²x²).
+After subtracting its constant and quadratic terms it is the integral
+of g(z)(|x|−√z)_+² dz, as follows by differentiating twice. Thus
+
+  D = πc⁴ μ(−f'(v))/3.                                           (3)
+
+For each i write h(s)=c h_i(c²s), l(s)=c f_Uᵢ(c²s), and let
+Tf(s)=E f(s+N²) in this paragraph. Then l=−h−2s h'. Choose
+g=−2T(h−2h'). The exponential law of two independent normal squares
+gives T²(1−2∂)=I, so xTg(x²)=ψ_i(x).
+
+The key change in the paper's flow is to differentiate
+  H(z) Q^(−3) conj(P) g(Q^(−3)|P|²).
+The multiplier H(z) is holomorphic. As in the proof of (flow), Q∂_Q
+cancels 3 conj(P)∂_conj(P), leaving minus conj(A₀) times the second
+conjugate derivative. That derivative is
+  H(z) Q^(−6) P (2g'+sg'')(Q^(−3)|P|²),
+where the function in parentheses is evaluated at the indicated argument.
+At r=0 the original expression vanishes in L¹ because its scale is r.
+At r=1 the odd imaginary term averages to zero. Changing variables back
+to r leaves r dr. Finally
+  2g'+sg'' = T(l'−2l''−h')
+by Gaussian integration by parts E[N²(f−2f')(s+N²)]=Tf(s).
+All these differentiations have polynomial majorants since a,b>0.
+We obtain, with primes now in the physical variable v,
+
+  E[H ψ_i(F)] = c³∫₀¹ r E[H_r conj(A_r) P_r k_i(v)] dr,           (4)
+  k_i=f_Uᵢ'−u f_Uᵢ''−h_i'.
+
+2a. A simultaneous bound for lower degrees
+
+The insertion also works when several lower degrees use the same inputs.
+This section gives the general statement and two uses of entropy. The
+numerical cubic estimate in §3 uses a sharper special-purpose weight.
+
+Let F be a unit-variance real Hermite polynomial of positive weighted
+degree d on finitely many coordinates, with positive integer weights w_i.
+Here every Hermite product in F has the same weighted degree. Use the
+lifts in §2 with 3 replaced by d, the original coordinates of weights w_i,
+A₀=∑ w_i (∂_i F(z))²−d and A_r=r^(d−1) A₀. Write S=|P_r|².
+For a smooth real g on [0,∞) with polynomially bounded derivatives put
+
+  ψ(x)=x E g(x²+N²),         K(s)=2g'(s)+s g''(s).
+
+Let Π_j project on weight j in the original coordinates. For λ≥0 put
+w=1+λ log(1+S+N²), b_j=1+λ(log 4+2j), with N independent of the lifts.
+Then
+
+  ∑_{j<d} (d−j) ‖Π_j ψ(F)‖₂² / b_j
+       ≤ ∫₀¹ r E[|A_r|² S K(S)² / w] dr.                          (4a)
+
+One may omit N² from w and replace log 4 by log 3. Alternatively one
+may replace K(S) on the right by any square-integrable kernel K₀(S,N)
+with E_N K₀(s,N)=K(s), as in the final averaging step of (4).
+
+In particular (d,j)=(5,3) and (7,5) have the same factor 2 as (3,1)
+when λ=0. This estimates the response of the pure top degree to all
+lower tests at once. A finite perturbation also requires control of
+the remainder after those linear terms.
+
+To prove it, let H be a real unit test of weight j<d and H_r=r^(j/2)H(z).
+Use H(z)Q^(−d)conj(P)g(Q^(−d)|P|²) in the calculation of §2. At r=0
+this has the vanishing factor r^((d−j)/2). The second conjugate derivative
+gives Q^(−2d)H(z)P K(S), so after including conj(A₀) and dr/r we get
+
+  E[H ψ(F)] = ∫₀¹ r^((d−j)/2) E[H_r conj(A_r) P_r K(S)] dr.
+
+Take an orthonormal Hermite product basis indexed by α, of weights j_α<d.
+At each r, for B=∑ a_α (H_α)_r, the lift isometry gives E|B|²=∑|a_α|².
+Also E|∇B|²≤∑ j_α |a_α|² in the underlying real normals. Indeed each
+lifted product remains in its ordinary Hermite order |α|≤j_α, by expanding
+exp(tZ−t² E[Z²]/2) for the complex linear form Z into the product of the
+real generating functions. Gaussian integration by parts diagonalizes
+the gradient pairing in this orthonormal family.
+
+When E|B|²>0 write R=|B|²/E|B|². Jensen under R and the Gaussian
+entropy estimate in the paper (before bounding by the maximum degree) give
+
+  E[R log(1+S+N²)] ≤ log E[1+S+N²] + E[R log R]
+                   ≤ log 4 + 2 E|∇B|²/E|B|².
+
+Thus E[w|B|²]≤∑ b_(j_α) |a_α|², also for B=0. Choose
+a_α=x_α √((d−j_α)/b_(j_α)) r^((d−j_α−1)/2) for real scalars x_α.
+Integrating the cost gives at most ∑ x_α². Pair B with
+√r conj(A_r) P_r K(S) using Cauchy–Schwarz with weight w. Taking the
+supremum over ∑ x_α²=1 proves (4a).
+
+For a second consequence take λ=0 and ψ₀(x)=x E log(x²+N₁²+N₂²) with
+independent standard normals. For G standard normal one obtains
+
+  ∑_{j<d} (d−j) ‖Π_j ψ₀(F)‖₂²
+      ≤ (32d/27) (E[F² log F²] − E[G² log G²]).                    (4b)
+
+Indeed take g(s)=E log(s+N²+δ) for δ>0. With t=s+N²+δ and x=s/t,
+Jensen gives s K(s)²≤E[x(2−x)²/t]≤(32/27)E[1/t] by maximizing on [0,1].
+The measure formula bounds (4a)'s right side by (32d/27) times
+∫₀^∞ (E(|F|−√v)_+²−E(|G|−√v)_+²) dv/(v+δ). Let δ decrease to zero.
+The gap is nonnegative, and the responses converge in L² by domination
+using E|log(N₁²+N₂²)|<∞ and the polynomial moments of F. To evaluate
+the limiting integral, cut it at v=h² from below. For y≥h,
+
+  2∫_h^y (y−b)² db/b = y² log y²−(2 log h+3)y²+4hy−h².
+
+For 0≤y<h the right side is uniformly O(h²) by scaling, with 0 log 0=0.
+Taking y=|F| and |G| cancels the equal second moments and proves (4b).
+
+2b. Remote stability at every energy and degree
+
+The same flow and the entropy argument in Appendix A of janson-chaos/main.tex
+give a quantitative remote comparison. Let q be any circular complex
+chaos whose real part has a single Hermite weight d≥2, independent of Z,W.
+Use finitely many original coordinates and positive integer weights. Let
+L=Z ψ(|Z|²), where ψ is a polynomial with nonnegative coefficients and
+ψ(0)>0. Set
+
+  u=E|q|²,  χ=E|q|⁴−2u²,  B(v)=2 E|L+√v W|,  D=B(u)−2 E|L+q|.
+
+Then
+
+  D ≥ exp(−2−8(d−1)) χ [−B''(u/4)] / (1024·9^d d (d+2)³).         (4c)
+
+The factor −B'' is strictly positive and continuous. It gives a uniform
+positive coefficient on each bounded energy range. For q multiplied
+by a large scalar, D grows at most linearly and χ scales quartically.
+Thus no fixed positive coefficient of χ works at all energies.
+
+Write f(v) for the density of Re L at √v. For t solving tψ(t)²=v+y²
+and J(t)=(tψ(t)²)', the radial change of variables gives
+
+  f(v)=π⁻¹∫ e^(−t)/J(t) dy,
+  −f'(v)=π⁻¹∫ e^(−t)(1+J'(t)/J(t))/J(t)² dy > 0.
+
+Indeed J≥ψ(0)² and J'≥0. The exponential in t dominates polynomial
+factors as |y| tends to infinity, uniformly on compact v intervals.
+The same formulas bound f and its derivatives on the entire half-line,
+by absorbing polynomial factors in half the exponential and using
+t(v+y²)≥t(y²) for the inverse function. For a standard real normal G,
+angular averaging gives B(v)=π E|Re L+√(v/2)G|. The Gaussian heat
+equation, applied to the absolute value with second derivative twice
+the point mass at zero, gives
+
+  B'(v)=(π/2) E f(vG²/2),   B''(v)=(π/4) E[G² f'(vG²/2)].
+
+These extend to zero by continuity. Assume u>0, the zero case being
+immediate. With c²=u/2 and F=Re(q)/c, circularity gives EF²=1 and
+c⁴κ=3χ/8 for κ=EF⁴−3. Formula (3) in degree d reads
+
+  D=(πc⁴/d) ∫₀¹ r E[|A_r|² (−f'(c²(|P_r|²+N²)))] dr,
+
+by the same twice-differentiated test and the degree-d measure identity.
+
+Put R=1/3. We first restrict the old coordinates to |F_r|≤9/7
+and r≤R. The mass retained is at least
+
+  ∫₀ᴿ r E[|A_r|² 1_{|F_r|≤9/7}] dr
+     ≥ exp(−8(d−1)) κ / (384·9^d (d+2)³).
+
+Here are the details of the constants from Appendix A. In the proof of
+the homogeneous forms lemma, the disk of radius 1/(8√d M) has modulus
+of the degree-d form at most 1+2M/(8M−1)≤9/7 because M≥1. Thus the
+lemma holds with this threshold and the same denominator 128d M⁶.
+Use the random forms there with this smaller R. The binomial identity
+for their covariance and the substitution r=R|u₀|² for a unit vector
+(u₀,v₀) hold for every R in (0,1). The left side is therefore at least
+R² E[|T|²/M⁶]/(128d), with T=A_R realized at the pole and EM²≤d+2.
+The spectral formula gives R² E|T|²≥d² R^(2d) Var(Γ/d)≥dκ/(3·9^d)
+since R^(2d−j)≥R^(2d). If E|T|²=0 the mass bound follows immediately.
+
+The smaller R improves the entropy cost because T is holomorphic in
+the variables a_i X_i+i b_i Y_i, where a_i²=(1+R^w_i)/2, b_i²=1−a_i².
+Writing T_i for the complex derivative, the pair of partial derivatives
+of |T|² contributes
+
+  4a_i² Re(conj(T)T_i)²+4b_i² Im(conj(T)T_i)²
+      ≤ 2(1+R) |T|² |T_i|²
+
+to its squared gradient. The pair contributes |T_i|² to |∇T|². Thus
+the Gaussian entropy inequality in Appendix A applied to |T|²+δ and
+then δ↓0 gives, for Q=|T|²/E|T|²,
+
+  E[Q log Q] ≤ (1+R) E|∇T|²/E|T|² ≤ (4/3)(2d−2).
+
+Here the ordinary polynomial degree of T is at most 2d−2. As in §2a,
+E[Q log M²]≤log(d+2)+E[Q log Q]. Jensen applied to exp(−3 log M²)
+under Q yields E[|T|²/M⁶]≥E|T|² exp(−8(d−1))/(d+2)³, proving the
+claimed mass estimate.
+
+Finally the conditional Gaussian vector (Re P_r,Im P_r,N) has mean
+m=(Re F_r,Im F_r,0) and variances (1−r^d)/2,(1+r^d)/2,1. On the
+restricted set its density at x averaged with that at −x is at least
+
+  exp(−(9/8)|m|²−2|x|²)/(π√(2π)).
+
+Indeed the cross term gives a hyperbolic cosine at least one, all
+variances are at least 4/9 since r^d≤1/9, and their product is at most
+1/4. As (9/8)(9/7)²≤2, this dominates exp(−2)/4 times the centered
+density of covariance I₃/4.
+The integrand −f'(c²|x|²) is even and positive. Its expectation under
+that centered law is E[−G² f'(uG²/8)]=−4 B''(u/4)/π, since weighting
+a one-degree chi-square by its value gives the three-degree chi-square
+law. Multiplying the three bounds proves (4c).
+
+3. Two moment budgets
+
+Take w(v)=.95+v/5. For every unit real linear H,
+  2∫₀¹ r E[|H_r|² w(v)] dr ≤ 1.
+To see this write F_r=r^(3/2)F(z). Wick pairing gives
+  E|H_r|² |F_r|²=1+(1+r²)E|∂_H F|².
+The pairing of H_r with its conjugate gives 1. Pairing both linear
+factors into the same cubic leaves unmatched degrees. Pairing them into
+different cubics gives the two displayed terms since the normalized
+coordinates have variance one and unconjugated covariance r. The Hermite
+polynomials are Wick ordered with that covariance. The derivative norm
+squared is at most E|∇F|²=3. Each of the two independent auxiliary normal
+terms adds one to the expectation with |H_r|². The weighted mean of s is
+therefore at most 3+3(1+1/2)=7.5, and .95+.032·7.5/5≤1.
+
+The second budget is μ(v)≤2.92 μ(1). Indeed the measure formula gives
+  μ(1)=3(EF⁴−3)/6,       μ(s)=3(EF⁶−15)/30.
+Write χ=E|q/√u|⁴−2, M₆=E|q/√u|⁶. The fourth and sixth moment results in
+Grothe/LowerAnalytic/{CircularFourth,Circular,SixthMoment}.lean give
+  0≤χ≤42,        M₆≤6+9χ+40.45313 χ^(3/2).
+In the root development the projection has the representation poly_rep_H21.
+The relevant estimates are Circular.gaussian_fourth_moment_le_44 and
+Circular.gaussian_sixth, with Circular.tensorFacts from CircularTensor.lean.
+By angular averaging EF⁴−3=3χ/2 and EF⁶−15=5(M₆−6)/2. Hence
+μ(s)≤(3+40.45313√42/3)μ(1)≤91μ(1), including χ=0. Multiply by c²≤.032.
+
+Cauchy–Schwarz in (4), with weight w on H_r, and c²|P_r|²≤v give
+  ‖C₁‖²+‖C₂‖² ≤ π²c⁴ μ(v(k₁²+k₂²)/w)/16.
+In HalfTilt.joint_bound the measure ν is r dr dProbability. The observable
+probe includes c, so the two squared norms on the left are π²c⁴/8 times
+the sum of the squared real responses. Each direction may be chosen
+independently when applying Cauchy–Schwarz. The common factor |A_r|²
+is included in μ and occurs explicitly in the Lean integrals against ν.
+In view of (3) and the second budget we only need, for v≥0,
+
+  (3π/16) v (k₁²+k₂²)/w ≤ .26 (−f') + .001(v−2.92).              (5)
+
+4. Replaying the scalar certificate
+
+From the repository root run
+  python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/check.py
+with Python 3.10 or later and assertions enabled. This covers u≤.064.
+For the Row 6 extension to .098 with coefficient .274 see GLOBAL.txt
+Appendix A and the additional replay commands there.
+
+The left side of (5) is convex in u,
+so the checker uses only 0 and .064. Here are all the integrands. Put
+  θ=1+b/A+3b/B,   m=(2θ−1)θ+(b/A)²+(3b/B)²,  R=B/A,  z=ab/A².
+For an integrand g(t), write I(g)=∫_ℝ e^(−t)d² g(t) dy. Then
+  p=−π f'=I(θ),
+  a₁=1+θ(1+R)/2−z−tθ+ud(3θ−1+m/2−tm),
+  a₂=1+3R/2−tθ+ud(3θ−1+(θ+2b/A)R−tm),
+  π k₁=I(a₁)−j/2,
+  π k₂=I(a₂)/√2−(ρ/2)(I(θ+udm)+j),   j=−πJ'.
+These follow by [g]'=[d(g'−θg)] for g depending only on t, and
+[y²/A²]'=−[1/A²]/2 by integration by parts in y. Substituting y↦zy
+in J and integrating in z gives πJ=∫₀^∞(1−e^(−t))/(v+y²) dy. Thus
+  j=∫₀^∞ A^(−4) ((1−(1+t)e^(−t))/t²+2be^(−t)/B) dy.
+The quotient is ∫₀¹ x e^(−tx) dx and is 1/2 at zero. The integrand is
+decreasing in t and bounded by (v+y²)^(−2).
+
+On [0,18] the program multiplies (5) by π and encloses the integrals
+on 0≤y≤40 with 557 v intervals per row. It brackets t from below and
+above by bisection in the increasing table t A². The grid for t covers
+the whole rectangle since 50(a+50b)²>1618. Table entries have scale 10^18.
+Alternating Taylor sums of degrees 9 and 10 bound each exponential step,
+with outward rounding at scale 10^36. The explicit test on their width
+keeps the error in the divided difference below 10^(−18) before the A^(−4)
+factor. Since a>.54, the padding of 100 units covers both this factor
+and d² and integer truncation. All products use positive and negative
+parts separately. The printed ratios use the upper left and lower right
+sides of (5), with 3<π<22/7 chosen according to the sign of v−2.92.
+
+For either tail t≥7. In fact 7(a+7b)²<18 and 39(a+39b)²<40².
+Here d≤.202, θ≤1.23, m≤1.83, R≤3, z≤.04, b/A≤.1 and ud≤.013.
+Relative to e^(−t)d the absolute integrands preceding the j terms are at
+most
+  d(3.5+1.23t+.013(3.61+1.83t)),
+  d(.708(5.5+1.23t+.013(7+1.83t))+.255(1.23+.013·1.83)),
+respectively, both ≤.36t. The integral of e^(−t/2) over the whole y-axis
+is at most √(2π)(a+3b)<2.5 by taking v=0. Consequently the missing tails
+of πk_i for y≥40 in absolute value cost at most
+  .36·.202·39·10^(−8)·2.5 + 1/(6·40³) < 4·10^(−6).
+The omitted part of p is nonnegative. For v≥18, using e^(−7/2)<1/30,
+  |k_i|≤.36·.202·7·(2.5/3)/30 + 1/(8·18·4) < .016.
+This gives (5) even after dropping its nonnegative density term, since
+  (3π/16)·2·.016² < .001 w(18)(1−2.92/18)
+and w(v)(1−2.92/v) increases thereafter. This completes the proof of (1).

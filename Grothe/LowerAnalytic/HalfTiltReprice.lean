@@ -1,0 +1,137 @@
+import Grothe.LowerAnalytic.HalfTiltSchur
+import Grothe.LowerAnalytic.RowGaussian
+
+/-!
+# A second scale on the third certified Gaussian row
+
+Normalize the remote cubic, choose a scale from its moment cell, and
+charge the change using the positive semidefinite discounted matrix.
+No interpolation of a node cap at a new point is required.
+
+Agent-ID: codex-4db8, #1245.
+-/
+
+set_option warningAsError true
+
+open MeasureTheory Real Grothe.Lower MvPolynomial
+open scoped ComplexConjugate
+
+namespace Grothe.LowerAnalytic.HalfTilt
+
+variable {n : ℕ}
+
+private theorem choose_node {Ψ : ℝ → ℝ}
+    (hc : CapsHold (fun s => Ψ s - capPad) row03.nodeList row03.smax)
+    (hi : ∀ q : L2G n, Integrable (fun y => Ψ ‖q y‖) (stdGaussian (n+n)))
+    {p : L2G n} (hp : p ∈ H21 n) (hτ : 0.22 ≤ ‖p‖) :
+    ∃ q ∈ H21 n, (∫ y, Ψ ‖q y‖ ∂(stdGaussian (n+n))) ≤
+      1.161927 - 0.48 * ‖p‖ + 2 * (inner ℂ q p).re - 0.0183 * ‖q‖^2 + capPad := by
+  have ht : 0 < ‖p‖ := by linarith
+  let u := ((‖p‖ : ℂ)⁻¹) • p
+  have hu : u ∈ H21 n := (H21 n).smul_mem _ hp
+  have h1 : ‖u‖ = 1 := by
+    unfold u
+    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs,
+      abs_norm, inv_mul_cancel₀ ht.ne']
+  obtain ⟨A,B,hA,hcirc,hAA,hrep⟩ := law_of_unit_H21 n hu h1
+  have hm := gaussian_moments A B hA hAA hcirc
+  have hs := steinCut_of_inputs _ hm (gaussian_gramInputs A B hA hAA hcirc)
+  obtain ⟨σ,hσ,hb⟩ := row03_node _ hm hs hc hτ
+  have hσ₀ : 0 ≤ σ := by linarith
+  let q := (σ : ℂ) • u
+  have hq : ‖q‖ = σ := by
+    unfold q
+    rw [norm_smul, h1, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hσ₀]
+  have hip : (inner ℂ q p).re = σ * ‖p‖ := by
+    unfold q u
+    rw [inner_smul_left, Complex.conj_ofReal, inner_smul_left, map_inv₀, Complex.conj_ofReal,
+      ← Complex.ofReal_inv, Complex.re_ofReal_mul, Complex.re_ofReal_mul, re_inner_self]
+    field_simp
+  have heq : ∀ᵐ y ∂(stdGaussian (n+n)), ‖q y‖ = σ * √(eval y (radU A B)) := by
+    filter_upwards [Lp.coeFn_smul (σ : ℂ) u, hrep] with y hy hy'
+    rw [show q = (σ : ℂ) • u from rfl, hy, Pi.smul_apply, norm_smul, hy',
+      Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hσ₀]
+    congr 1
+    rw [← Real.sqrt_sq (norm_nonneg _), Complex.sq_norm, Complex.normSq_mk, radU]
+    simp only [map_add, map_mul]
+  have hif : Integrable (fun y => Ψ (σ * √(eval y (radU A B)))) (stdGaussian (n+n)) :=
+    (hi q).congr (heq.mono fun _ hy => congrArg Ψ hy)
+  have he := hb.integral (hif.sub (integrable_const _))
+  rw [integral_sub hif (integrable_const _), integral_const, probReal_univ, one_smul] at he
+  refine ⟨q, (H21 n).smul_mem _ hu, ?_⟩
+  rw [hq, hip, integral_congr_ae (heq.mono fun _ hy => congrArg Ψ hy)]
+  rw [← mul_assoc 2 σ ‖p‖]
+  exact sub_le_iff_le_add.mp he
+
+section
+
+variable {ft gt : (Fin ((n + 1) + (n + 1)) → ℝ) → ℂ}
+  (hfm : Measurable ft) (hgm : Measurable gt) (hfb : ∀ x, ‖ft x‖ ≤ 1) (hgb : ∀ x, ‖gt x‖ ≤ 1)
+
+set_option maxHeartbeats 1500000 in
+/-- The third row at the new scale, as a supporting plane with a visible cubic term. -/
+theorem row03_repriced (hcaps : TailNodeCaps (nuHat (47/2000)))
+    (f g : L2G (n+1)) (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1))))
+    (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
+    (hfa : ⇑f =ᵐ[stdGaussian ((n+1)+(n+1))] ft)
+    (hga : ⇑g =ᵐ[stdGaussian ((n+1)+(n+1))] gt)
+    (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) =
+      (tOf (n+1) f g : ℂ) • zeta0 n)
+    (hτ : 0.22 ≤ ‖pres hfm hgm hfb hgb‖) :
+    25/31 * ‖QkOf (n+1) f g‖^2 - ‖PkOf (n+1) f g‖^2 - 94/1953 * ‖kOf (n+1) f g‖^2 ≤
+      1.161927 - 0.48 * ‖pres hfm hgm hfb hgb‖ + 25/31 * ‖pres hfm hgm hfb hgb‖^2 +
+      capPad - 2 * (row03.ell : ℝ) * tOf (n+1) f g -
+      2 * (row03.beta : ℝ) * (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re := by
+  let r := row03
+  let R := rowR 2
+  let ν := nuHat (47/2000)
+  let Ψ := pot r.E R r.ell r.beta (aFib r.b1 r.b2 r.b3) ν
+  have hE : r.E.psdOK = true := by unfold r; decide +kernel
+  have hE1 : (r.E.subDiag (-1) ε ε).psdOK = true := by unfold r; decide +kernel
+  have hR : R.psdOK = true := by unfold R; decide +kernel
+  have hR1 : (R.subDiag (-1) ε).psdOK = true := by unfold R; decide +kernel
+  have hR2 : (R.subDiag ε 0).psdOK = true := by unfold R; decide +kernel
+  have hk : 2 < rowData.length := by decide +kernel
+  have hc : CapsHold (fun s => Ψ s - capPad) row03.nodeList row03.smax :=
+    capsHold_rowPot ν 2 hk (hcaps 2 hk)
+  have hi (q : L2G n) : Integrable (fun y => Ψ ‖q y‖) (stdGaussian (n+n)) := by
+    simpa [Ψ] using integrable_pot_comp (E := r.E) (R := R) (ℓ := r.ell) (β := r.beta)
+      (a := aFib r.b1 r.b2 r.b3) (ν := ν) hE hR (Lp.memLp q).aestronglyMeasurable
+      ((Lp.memLp q).integrable one_le_two).norm 1 zero_le_one
+  obtain ⟨q, hq, hb⟩ := choose_node hc hi (pres_mem hfm hgm hfb hgb) hτ
+  have hdisc := discounted_projected r (d := 183/10000) (by norm_num) row03_discounted_psd
+    (cK hfm hgm hfb hgb 0) (cK hfm hgm hfb hgb 1) (conjL (cK hfm hgm hfb hgb 2)) q hq
+  have hF := fibre_integrated r.E R r.ell r.beta r.b1 r.b2 r.b3 ν hfm hgm hfb hgb hE hR q
+  have hT : ν * ((∫ x, conj (ft x) * gt x ∂(stdGaussian ((n+1)+(n+1)))).re - 1)
+      = -(94/1953 * ‖kOf (n+1) f g‖^2) := by
+    have h : ∫ x, conj (ft x) * gt x ∂(stdGaussian ((n+1)+(n+1))) = inner ℂ f g := by
+      rw [inner_L2]
+      exact integral_congr_ae (by filter_upwards [hfa,hga] with x h₁ h₂; rw [h₁,h₂])
+    rw [h, re_inner_sub_one (n+1) hf hg]
+    unfold ν nuHat
+    ring
+  rw [hT] at hF
+  have hK := kside r.E R hE hE1 hR hR1 hR2 (measurable_kt hfm hgm) (norm_kt_le hfb hgb)
+    (kOf (n+1) f g) (kOf_ae f g hfa hga)
+  have hz : (inner ℂ (zeta0 n) (hOf (n+1) f g)).re = tOf (n+1) f g := by
+    have heq : inner ℂ (zeta0 n) ((H10 (n+1)).starProjection (hOf (n+1) f g)) =
+        inner ℂ (zeta0 n) (hOf (n+1) f g) := by
+      rw [← Submodule.inner_starProjection_left_eq_right,
+        Submodule.starProjection_eq_self_iff.2 zeta0_mem]
+    rw [← heq, hP, inner_smul_right, Complex.re_ofReal_mul, re_inner_self, norm_zeta0]
+    ring
+  have hL := inner_L_split r.ell r.beta (hOf (n+1) f g) (hOf_ae f g hfa hga)
+  have hLs : (inner ℂ (((r.ell : ℝ) : ℂ) • zeta0 n + ((r.beta : ℝ) : ℂ) • vL (n+1) 0)
+      (hOf (n+1) f g)).re = (∫ y, Lsec r.ell r.beta (ft := ft) (gt := gt) y
+        ∂(stdGaussian (n+n))).re := by rw [hL]; rfl
+  rw [← hLs, inner_add_left, inner_smul_left, inner_smul_left, Complex.conj_ofReal,
+    Complex.conj_ofReal, Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, hz] at hF
+  unfold Ψ at hb
+  unfold aXi at hF
+  unfold QkOf PkOf
+  norm_num only [ε, Rat.cast_div, Rat.cast_ofNat] at hK hdisc hF
+  linarith only [hK, hF, hdisc, hb]
+
+end
+
+end Grothe.LowerAnalytic.HalfTilt

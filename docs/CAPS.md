@@ -8,7 +8,7 @@ and their generator are, and what they cost. The mathematics of the lower bound 
 
 ## The statement
 
-The witness is `T = P₁,₀ − e·P₂,₁ + ν(Id − P₁,₀ − P₂,₁)` with `(e, ν) = (191/250, 47/2000)`. In hat units its weight is
+The node caps concern the auxiliary witness `T = P₁,₀ − e·P₂,₁ + ν(Id − P₁,₀ − P₂,₁)` with `(e, ν) = (191/250, 47/2000)`. In hat units its weight is
 `ε̂ = (e + ν)/(1 − ν) = 25/31` (the weight `ε` of the rows, `Grothe/Lower/RowDataTypes.lean`) and its tail is
 `ν̂ = ν/(1 − ν) = 47/1953` (`capNu`, `Grothe/LowerAnalytic/CapCommon.lean`).
 
@@ -29,9 +29,11 @@ these are theorems. The node caps are the remaining finite information:
 * `TailNodeCaps ν` (`Grothe/LowerAnalytic/RowGaussian.lean`): for every row `k` of `rowData` and every node `(s, c)` of its
   cap table, `Ψ_k(s) − capPad ≤ c`, with `capPad = 10⁻¹¹`;
 * `tailNodeCaps_cert : TailNodeCaps (nuHat (47/2000))` (`Grothe/LowerAnalytic/CapNodes.lean`) proves it for the 14 rows;
-* `first_chaos_endpoint` in `Grothe/MainResult.lean` applies `firstChaosEndpoint_le_of_tailNodeCaps`
-  to `tailNodeCaps_cert` and the six-channel bound. The node-cap hypothesis enters through
-  `FirstChaosProfile.scalar_cap`, `FirstChaosProfile.phase_budget` and `circularReductionHyp_of_nodeCaps`.
+* [`HalfTiltResult`](../Grothe/LowerAnalytic/HalfTiltResult.lean) supplies `tailNodeCaps_cert` to
+  `low_amplitude`, `shoulder_bound` and `high_amplitude`. For `t ≥ 0.88175`,
+  [`high_amplitude`](../Grothe/LowerAnalytic/HalfTiltEnd.lean) combines the real payoff estimate
+  [`FirstChaosProfile.phase_budget`](../Grothe/LowerAnalytic/FirstChaosProfile.lean) with a bound on
+  the half-difference energy. This gives the cap `713165/1000000` for the pure cubic witness.
 
 The mass row uses the explicit quadratic and affine branches of its potential. Lean checks the spectral
 majorant on each branch, then checks the chords between certified scales throughout the fourth-moment
