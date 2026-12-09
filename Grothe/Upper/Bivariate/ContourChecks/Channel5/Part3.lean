@@ -15,34 +15,39 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps5_9 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+def newMeanArcs5_4 : List (Rat × List Nat) := [
+  (1 / 5, [1, 1, 1, 1, 1, 1]),
+  (1 / 10, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newReg5_part9 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 9)))
-      731 newRegSteps5_9 = true := by
+theorem newMean5_part4 :
+    sumSimpsonArcs (q1Unit 9)
+      (antiLeafInv newP5 (newRhoQ (⟨5, by decide⟩ : Fin 8)))
+      78 newMeanArcs5_4
+      8498066707410806329798 = some 54430893947676506900709 := by
   decide +kernel
 
-def newRegSteps5_10 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4
+def newMeanArcs5_5 : List (Rat × List Nat) := [
+  (1 / 10, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newReg5_part10 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 9)))
-      763 newRegSteps5_10 = true := by
+theorem newMean5_part5 :
+    sumSimpsonArcs (q1Unit 9)
+      (antiLeafInv newP5 (newRhoQ (⟨5, by decide⟩ : Fin 8)))
+      94 newMeanArcs5_5
+      54430893947676506900709 = some 178290857320639441868895 := by
   decide +kernel
 
-def newRegSteps5_11 : List Nat := [
-  4, 4, 4, 4, 4, 4, 8, 8, 8, 16, 16, 32, 32, 64
+def newMeanArcs5_6 : List (Rat × List Nat) := [
+  (1 / 10, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
+  (1 / 5, [1, 1, 1, 1])
 ]
 
-theorem newReg5_part11 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 9)))
-      816 newRegSteps5_11 = true := by
+theorem newMean5_part6 :
+    sumSimpsonArcs (q1Unit 9)
+      (antiLeafInv newP5 (newRhoQ (⟨5, by decide⟩ : Fin 8)))
+      110 newMeanArcs5_6
+      178290857320639441868895 = some 247649244174132135443572 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

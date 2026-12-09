@@ -15,34 +15,34 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps5_3 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+  2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 8, 8, 16, 16, 16, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
 ]
 
 theorem newReg5_part3 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 9)))
-      233 newRegSteps5_3 = true := by
+    checkPartBool (q1Unit 9)
+      (regDiagLeafOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 8)))
+      146 newRegSteps5_3 = true := by
   decide +kernel
 
 def newRegSteps5_4 : List Nat := [
-  2, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 16, 32, 64, 32, 16, 16, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 2,
-  2, 2
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 16, 16, 16, 32
 ]
 
 theorem newReg5_part4 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 9)))
-      286 newRegSteps5_4 = true := by
+    checkPartBool (q1Unit 9)
+      (regDiagLeafOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 8)))
+      320 newRegSteps5_4 = true := by
   decide +kernel
 
-def newRegSteps5_5 : List Nat := [
-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+def newMeanArcs5_0 : List (Rat × List Nat) := [
+  (11 / 25, [4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newReg5_part5 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP5 (newRegRQ (⟨5, by decide⟩ : Fin 9)))
-      586 newRegSteps5_5 = true := by
+theorem newMean5_part0 :
+    sumSimpsonArcs (q1Unit 9)
+      (antiLeafInv newP5 (newRhoQ (⟨5, by decide⟩ : Fin 8)))
+      0 newMeanArcs5_0
+      0 = some 1714856775490506372068 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
