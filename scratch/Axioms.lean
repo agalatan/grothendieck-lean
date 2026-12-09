@@ -560,7 +560,6 @@ import Grothe
 #print axioms Grothe.Upper.Bivariate.newMean5_ok
 #print axioms Grothe.Upper.Bivariate.newMean6_ok
 #print axioms Grothe.Upper.Bivariate.newMean7_ok
-#print axioms Grothe.Upper.Bivariate.newMean8_ok
 #print axioms Grothe.Upper.Bivariate.newReg0_ok
 #print axioms Grothe.Upper.Bivariate.newReg1_ok
 #print axioms Grothe.Upper.Bivariate.newReg2_ok
@@ -569,7 +568,6 @@ import Grothe
 #print axioms Grothe.Upper.Bivariate.newReg5_ok
 #print axioms Grothe.Upper.Bivariate.newReg6_ok
 #print axioms Grothe.Upper.Bivariate.newReg7_ok
-#print axioms Grothe.Upper.Bivariate.newReg8_ok
 #print axioms Grothe.Upper.Bivariate.new_tails_rat_ok
 #print axioms Grothe.Upper.Bivariate.reciprocal_eq
 #print axioms Grothe.Upper.Bivariate.tail_after_parseval

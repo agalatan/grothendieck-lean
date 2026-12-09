@@ -61,6 +61,12 @@ REQUIRED = {
     "Chaos.Core.WienerChaos.l1_eq_iff",
     "Chaos.Core.WienerChaos.pair_l1_le",
     "Chaos.Core.WienerChaos.pair_l1_lt",
+    "Chaos.elliptic_inner_eq",
+    "Chaos.elliptic_norm_sq_eq",
+    "Chaos.real_polarized_phase",
+    "Chaos.real_polarized_excess",
+    "Chaos.real_polarized_excess_of_deriv3",
+    "Chaos.real_polarized_excess_even",
 }
 
 
