@@ -547,7 +547,6 @@ import Grothe
 #print axioms Grothe.Statement.half_tilt_endpoint
 #print axioms Grothe.Statement.main_bounds
 #print axioms Grothe.Upper.Bivariate.budgets_ok
-#print axioms Grothe.Upper.Bivariate.cayley_tcell_rows2_ok
 #print axioms Grothe.Upper.Bivariate.cayley_tcell_rows_ok
 #print axioms Grothe.Upper.Bivariate.hardy_anti_channel_tm_subarcs
 #print axioms Grothe.Upper.Bivariate.hardy_phase_channel_tm_subarcs

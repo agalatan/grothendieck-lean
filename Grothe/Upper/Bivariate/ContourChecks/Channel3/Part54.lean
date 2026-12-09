@@ -15,40 +15,40 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs3_154 : List (Rat × List Nat) := [
+def newMeanArcs3_151 : List (Rat × List Nat) := [
   (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newMean3_part154 :
+theorem newMean3_part151 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
         (newRhoQ (⟨3, by decide⟩ : Fin 8)))
-      4244 newMeanArcs3_154
-      233620412507165841366159 = some 235083368779049733716569 := by
+      4494 newMeanArcs3_151
+      242939375246892203024591 = some 244309494686798682947723 := by
   decide +kernel
 
-def newMeanArcs3_155 : List (Rat × List Nat) := [
+def newMeanArcs3_152 : List (Rat × List Nat) := [
   (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newMean3_part155 :
+theorem newMean3_part152 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
         (newRhoQ (⟨3, by decide⟩ : Fin 8)))
-      4276 newMeanArcs3_155
-      235083368779049733716569 = some 236563721259829417476269 := by
+      4526 newMeanArcs3_152
+      244309494686798682947723 = some 245676927428124294880911 := by
   decide +kernel
 
-def newMeanArcs3_156 : List (Rat × List Nat) := [
-  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs3_153 : List (Rat × List Nat) := [
+  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newMean3_part156 :
+theorem newMean3_part153 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
         (newRhoQ (⟨3, by decide⟩ : Fin 8)))
-      4308 newMeanArcs3_156
-      236563721259829417476269 = some 237696497236008399991813 := by
+      4558 newMeanArcs3_153
+      245676927428124294880911 = some 247042150526454995893493 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

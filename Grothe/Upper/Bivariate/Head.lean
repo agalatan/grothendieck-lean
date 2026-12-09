@@ -2,7 +2,6 @@ import Grothe.Upper.Bivariate.Parameters
 import Grothe.Upper.Bivariate.SubArc
 import Grothe.Upper.Certificate.Head
 import Grothe.Upper.Bivariate.CayleySmoothedTable
-import Grothe.Upper.Bivariate.CayleySmoothedTable2
 import Grothe.Upper.Bivariate.WideTigerOverlap
 
 set_option warningAsError true
@@ -26,11 +25,11 @@ def newHeadIntervals : Fin 8 → List Ival
   | ⟨0, _⟩ => bivarT 251 cayleyTCellRows (newP0.map ofRatI) (newQ0.map ofRatI) 501 167
   | ⟨1, _⟩ => bivarT 251 cayleyTCellRows (newP1.map ofRatI) (newQ1.map ofRatI) 501 167
   | ⟨2, _⟩ => bivarT 251 cayleyTCellRows (newP2.map ofRatI) (newQ2.map ofRatI) 501 167
-  | ⟨3, _⟩ => bivarT 251 cayleyTCellRows2 (newP3.map ofRatI) (newQ3.map ofRatI) 501 167
-  | ⟨4, _⟩ => bivarT 881 (onedRowsI 881 (phaseMuList 881)) (newP4.map ofRatI) [] 1763 0
+  | ⟨3, _⟩ => bivarT 251 cayleyTCellRows (newP3.map ofRatI) (newQ3.map ofRatI) 501 167
+  | ⟨4, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP4.map ofRatI) [] 503 0
   | ⟨5, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP5.map ofRatI) [] 503 0
   | ⟨6, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP6.map ofRatI) [] 503 0
-  | ⟨7, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP7.map ofRatI) [] 503 0
+  | ⟨7, _⟩ => bivarT 881 (onedRowsI 881 (phaseMuList 881)) (newP7.map ofRatI) [] 1763 0
   | ⟨_ + 8, h⟩ => absurd h (by omega)
 
 def combineAll {α : Type*} (base : Fin 6 → α) (ext : Fin 8 → α) (i : Fin 14) : α :=
@@ -77,12 +76,12 @@ theorem new_head_length (m : Fin 8) :
 def residual : ℚ := headBudget + ∑ i, weight i * allCaps Channels.phaseTailCap i
 
 theorem residual_eq :
-    residual = 287998523137899711997076289652 / 10 ^ 30 := by decide +kernel
+    residual = 287997518667694722321631414449 / 10 ^ 30 := by decide +kernel
 
 theorem residual_lt_center : residual < center := by rw [residual_eq]; decide +kernel
 
 theorem reciprocal_eq :
-    1 / (center - residual) = 10 ^ 30 / 712001476862100288002923710348 := by
+    1 / (center - residual) = 10 ^ 30 / 712002481332305277678368585551 := by
   rw [residual_eq]
   decide +kernel
 

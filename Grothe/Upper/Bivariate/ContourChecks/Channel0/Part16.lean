@@ -15,18 +15,6 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs0_43 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-]
-
-theorem newMean0_part43 :
-    sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
-        (newRhoQ (⟨0, by decide⟩ : Fin 8)))
-      864 newMeanArcs0_43
-      51387828131999493122404 = some 52430032282347174281363 := by
-  decide +kernel
-
 def newMeanArcs0_44 : List (Rat × List Nat) := [
   (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
@@ -35,8 +23,8 @@ theorem newMean0_part44 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 8)))
-      880 newMeanArcs0_44
-      52430032282347174281363 = some 53474905731602565954477 := by
+      1163 newMeanArcs0_44
+      70838364502733891531929 = some 71988184844351588920473 := by
   decide +kernel
 
 def newMeanArcs0_45 : List (Rat × List Nat) := [
@@ -47,8 +35,20 @@ theorem newMean0_part45 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 8)))
-      896 newMeanArcs0_45
-      53474905731602565954477 = some 54523092491560684568758 := by
+      1179 newMeanArcs0_45
+      71988184844351588920473 = some 73156064440345574249492 := by
+  decide +kernel
+
+def newMeanArcs0_46 : List (Rat × List Nat) := [
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+]
+
+theorem newMean0_part46 :
+    sumSimpsonArcs (q1Unit 13)
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
+        (newRhoQ (⟨0, by decide⟩ : Fin 8)))
+      1195 newMeanArcs0_46
+      73156064440345574249492 = some 74345408315553176570980 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

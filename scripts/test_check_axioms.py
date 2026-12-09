@@ -52,7 +52,6 @@ class CheckAxiomsTests(unittest.TestCase):
         for fact in (
             "Grothe.Upper.Bivariate.budgets_ok._native.native_decide.ax_1_1",
             "Grothe.Upper.Bivariate.cayley_tcell_rows_ok._native.native_decide.ax_1_1",
-            "Grothe.Upper.Bivariate.cayley_tcell_rows2_ok._native.native_decide.ax_1_1",
             "Grothe.Upper.Bivariate.wide_tig_mu_ok._native.native_decide.ax_1_1",
             "Grothe.Upper.Data.cayley_harm_ok._native.native_decide.ax_1_1",
             "Grothe.Upper.Data.wide_tig_sos_ok._native.native_decide.ax_1_1",
