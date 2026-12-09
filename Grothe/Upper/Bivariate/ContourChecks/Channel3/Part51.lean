@@ -15,40 +15,40 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs3_145 : List (Rat × List Nat) := [
-  (12 / 25, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8])
+def newMeanArcs3_142 : List (Rat × List Nat) := [
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
-theorem newMean3_part145 :
+theorem newMean3_part142 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
         (newRhoQ (⟨3, by decide⟩ : Fin 8)))
-      3600 newMeanArcs3_145
-      203988226378718511159843 = some 210007366456431065203395 := by
+      4124 newMeanArcs3_142
+      226802688177024050765255 = some 229635731050171575549727 := by
   decide +kernel
 
-def newMeanArcs3_146 : List (Rat × List Nat) := [
-  (12 / 25, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8])
+def newMeanArcs3_143 : List (Rat × List Nat) := [
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
-theorem newMean3_part146 :
+theorem newMean3_part143 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
         (newRhoQ (⟨3, by decide⟩ : Fin 8)))
-      3728 newMeanArcs3_146
-      210007366456431065203395 = some 215945664976576800934323 := by
+      4188 newMeanArcs3_143
+      229635731050171575549727 = some 232453985917868441993287 := by
   decide +kernel
 
-def newMeanArcs3_147 : List (Rat × List Nat) := [
-  (12 / 25, [8, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
+def newMeanArcs3_144 : List (Rat × List Nat) := [
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newMean3_part147 :
+theorem newMean3_part144 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
         (newRhoQ (⟨3, by decide⟩ : Fin 8)))
-      3856 newMeanArcs3_147
-      215945664976576800934323 = some 219988260657414642725167 := by
+      4252 newMeanArcs3_144
+      232453985917868441993287 = some 234644048030428718672371 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

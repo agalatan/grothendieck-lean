@@ -15,39 +15,40 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps2_9 : List Nat := [
-  8, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
-  16, 16, 16, 32, 32, 32
+def newMeanArcs2_5 : List (Rat × List Nat) := [
+  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newReg2_part9 :
-    checkPartBool (q1Unit 12)
-      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
-        (newRegRQ (⟨2, by decide⟩ : Fin 8)))
-      2920 newRegSteps2_9 = true := by
-  decide +kernel
-
-def newRegSteps2_10 : List Nat := [
-  32, 32, 32, 64, 64, 64, 128, 256
-]
-
-theorem newReg2_part10 :
-    checkPartBool (q1Unit 12)
-      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
-        (newRegRQ (⟨2, by decide⟩ : Fin 8)))
-      3424 newRegSteps2_10 = true := by
-  decide +kernel
-
-def newMeanArcs2_0 : List (Rat × List Nat) := [
-  (12 / 25, [4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4])
-]
-
-theorem newMean2_part0 :
-    sumSimpsonArcs (q1Unit 13)
+theorem newMean2_part5 :
+    sumSimpsonArcs (q1Unit 11)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRhoQ (⟨2, by decide⟩ : Fin 8)))
-      0 newMeanArcs2_0
-      0 = some 2666141744592965921546 := by
+      102 newMeanArcs2_5
+      5737747692138274942902 = some 7560313635312190756726 := by
+  decide +kernel
+
+def newMeanArcs2_6 : List (Rat × List Nat) := [
+  (12 / 25, [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+]
+
+theorem newMean2_part6 :
+    sumSimpsonArcs (q1Unit 11)
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
+        (newRhoQ (⟨2, by decide⟩ : Fin 8)))
+      134 newMeanArcs2_6
+      7560313635312190756726 = some 8710125906842530157686 := by
+  decide +kernel
+
+def newMeanArcs2_7 : List (Rat × List Nat) := [
+  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+]
+
+theorem newMean2_part7 :
+    sumSimpsonArcs (q1Unit 11)
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
+        (newRhoQ (⟨2, by decide⟩ : Fin 8)))
+      154 newMeanArcs2_7
+      8710125906842530157686 = some 9636211098510892074583 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

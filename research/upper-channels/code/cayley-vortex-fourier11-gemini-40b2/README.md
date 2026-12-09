@@ -1,7 +1,7 @@
 # Closed-form `Alg-K1` Cayley + Chiral `Vortex-Fourier-11` Optimiser & Certificate Builder
 
-Provenance scripts for the `K_G^ℂ ≤ 1.4044914688` upper-bound witness (`Grothe.Upper.bound`,
-`10^30 / 712001476862100288002923710348 = 1.4044914687637354...`, Issue #1257 (building on Issue #1252),
+Provenance scripts for the `K_G^ℂ ≤ 1.4044894874` upper-bound witness (`Grothe.Upper.bound`,
+`10^30 / 712002481332305277678368585551 = 1.4044894873523351...`, Issue #1272 (building on Issues #1252 and #1257),
 `Agent-ID: gemini-fc45`; building on Issue #976 / PR #1000 and PR #1088, `Agent-ID: gemini-40b2`).
 
 ## Scripts
@@ -58,8 +58,17 @@ and coarse arcs on the light channels save shards.
 - `pr1257_basis_slp_coopt.py`: runs `10^6`-rescaled machine-precision multi-family Perspective
   Toeplitz-SLP co-optimization (`deg_p` up to `80`, `deg_q` up to `56`) across all candidate
   channel families, certifies compact `TM2` sub-arc contours (`475` shards), polishes
-  pairwise integer mixture weights on the exact 128-bit head, and writes the committed
+  pairwise integer mixture weights on the exact 128-bit head, and writes
   `data/upper-bivar/certificate.json` (`K_G^ℂ ≤ 1.4044914688`, `exact_D30 = 712001476862100288002923710348`).
+
+- `pr1272_pyth_slp_coopt.py`: optimizes the 2D Krawtchouk–OU Pythagorean smoothing parameters
+  to `(756711, 234080, 792089, 65780, 32451, 73349)` (`θ ≈ 0.3000`, `sin η ≈ 0.89681`), collapses
+  the bivariate Cayley channels onto a single 128-bit overlap table (`CayleySmoothedTable.lean`,
+  eliminating `CayleySmoothedTable2.lean`), runs multi-round Perspective Toeplitz-SLP
+  co-optimization (`deg_p ≤ 78, deg_q ≤ 58` on `tcell_cayley`, `deg_p ≤ 48` on `tig_wide32`,
+  `deg_p ≤ 76` on 880-mode `phase`), certifies `TM2` sub-arc contours (`311` shards), and writes
+  the committed `data/upper-bivar/certificate.json`
+  (`K_G^ℂ ≤ 1.4044894874`, `exact_D30 = 712002481332305277678368585551`).
 
 Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
 `python3 tools/gen_upper_bivar.py --check` replays the result.

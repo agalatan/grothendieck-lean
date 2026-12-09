@@ -105,7 +105,6 @@ Grothe.LowerAnalytic.transferInputs_of_witnessCap
 Grothe.Statement.half_tilt_endpoint
 Grothe.Statement.main_bounds
 Grothe.Upper.Bivariate.budgets_ok
-Grothe.Upper.Bivariate.cayley_tcell_rows2_ok
 Grothe.Upper.Bivariate.cayley_tcell_rows_ok
 Grothe.Upper.Bivariate.hardy_anti_channel_tm_subarcs
 Grothe.Upper.Bivariate.hardy_phase_channel_tm_subarcs

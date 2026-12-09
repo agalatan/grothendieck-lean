@@ -15,25 +15,14 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps0_3 : List Nat := [
-  4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 16, 16, 64
 ]
 
 theorem newReg0_part3 :
     checkPartBool (q1Unit 9)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRegRQ (⟨0, by decide⟩ : Fin 8)))
-      308 newRegSteps0_3 = true := by
-  decide +kernel
-
-def newRegSteps0_4 : List Nat := [
-  4, 4, 4, 8, 8, 16, 16, 32, 32
-]
-
-theorem newReg0_part4 :
-    checkPartBool (q1Unit 9)
-      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
-        (newRegRQ (⟨0, by decide⟩ : Fin 8)))
-      388 newRegSteps0_4 = true := by
+      316 newRegSteps0_3 = true := by
   decide +kernel
 
 def newMeanArcs0_0 : List (Rat × List Nat) := [
@@ -45,7 +34,19 @@ theorem newMean0_part0 :
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 8)))
       0 newMeanArcs0_0
-      0 = some 900726411372020893794 := by
+      0 = some 900257588513856361326 := by
+  decide +kernel
+
+def newMeanArcs0_1 : List (Rat × List Nat) := [
+  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+]
+
+theorem newMean0_part1 :
+    sumSimpsonArcs (q1Unit 13)
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
+        (newRhoQ (⟨0, by decide⟩ : Fin 8)))
+      16 newMeanArcs0_1
+      900257588513856361326 = some 1789348269117303317573 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
