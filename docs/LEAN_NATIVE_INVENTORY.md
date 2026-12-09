@@ -62,8 +62,8 @@ The sector reference calculation also uses
 for the initial values, damping signs and differential residuals of the radial fits.
 [`Sector.Radial.panels_verified`](../Grothe/LowerAnalytic/HalfTiltODEPanels.lean)
 checks the three angular polynomials on each panel and the coverage of $[0,10]$.
-The [generator and integer replay](../research/conjecture-K/code/half-tilt-codex-4db8/ode_data.py)
-are independent of Lean's acceptance tests.
+The [integer replay](../research/conjecture-K/code/half-tilt-codex-4db8/ode_data.py)
+checks the numerical proposals independently of Lean.
 
 The [sector comparison](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
 uses three profiles, `six`, `seven` and `peak`. Each profile has three kinds of checks.
@@ -77,8 +77,10 @@ uses three profiles, `six`, `seven` and `peak`. Each profile has three kinds of 
   and the interpolation inequalities. Lean proves the passage to the whole
   rectangle by convexity, including the first strip adjacent to the small-amplitude slabs.
 
-The [proposal generator](../research/conjecture-K/code/half-tilt-codex-4db8/generate_vertices.py)
-uses floating-point optimization. The independent replays for the
+The [proposal search](../research/conjecture-K/code/half-tilt-codex-4db8/generate_vertices.py)
+uses floating-point optimization. The [Lean generator](../tools/gen_half_tilt.py)
+renders the [stored inputs](../data/half-tilt/README.md) with integer and rational arithmetic.
+CI compares its output byte for byte with the committed files. The independent replays for the
 [slabs](../research/conjecture-K/code/half-tilt-codex-4db8/verify_panels.py),
 [vertices](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertices.py)
 and [grid](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertex_grid.py)

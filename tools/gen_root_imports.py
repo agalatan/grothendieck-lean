@@ -13,11 +13,12 @@ Union merges can also revive entries that another delivery removed. Entries nami
 that exist only under abandonware/ (archived, not built) are dropped from the axiom lists and
 scratch/Axioms.lean, and --check reports any that remain.
 
---check also checks the list files that git union-merges (.gitattributes): data/root-imports-exclude.txt,
+--check also replays tools/gen_half_tilt.py against data/half-tilt/ and checks the list files
+that git union-merges (.gitattributes): data/root-imports-exclude.txt,
 data/axioms/native.txt, data/axioms/required.txt, data/axioms/modes/*.txt (sorted, no duplicates) and the `#print axioms` lines of
 scratch/Axioms.lean (sorted, no duplicates, imports first).
 """
-import glob, os, re, sys
+import glob, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The libraries of lakefile.toml with a generated root file (one root per library).
@@ -216,6 +217,10 @@ def main():
                 print(f"wrote {lib}.lean ({want.count('import ')} imports)")
     if check:
         bad += list_problems()
+        # The proof workflow and the cloud checker both run this read-only step.
+        generator = os.path.join(ROOT, "tools", "gen_half_tilt.py")
+        if subprocess.run([sys.executable, "-IB", generator, "--check"]).returncode:
+            bad.append("half-tilt certificates differ from their inputs")
     else:
         normalize_lists()
     for b in bad:

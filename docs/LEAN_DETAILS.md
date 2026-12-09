@@ -163,11 +163,8 @@ covers translations of modulus at least ten, perturbations of squared norm
 at least 64, or even coefficient pairs of norm at least seven.
 Its [inverse-distance estimate](../Grothe/LowerAnalytic/HalfTiltSingular.lean)
 is uniform in the location of the pole. Rotation reduces the rest to a real
-translation. The [confocal inequality](../Grothe/LowerAnalytic/HalfTiltEllipse.lean)
-gives a sufficient condition with five real parameters. For each translation
-and pair of even coefficients, one positive function must bound both a
-scalar integral and a quadratic form in the three odd coefficients.
-`lower_of_ellipse` uses that condition in place of `SectorComparison`.
+translation. The normalized estimate below treats the even and odd
+coefficients together.
 
 For the second estimate, [the extended Row 6 proof](../Grothe/LowerAnalytic/HalfTiltProduct.lean)
 compares both probes with one weighted integral for energies from $0.064$ to $0.098$.
@@ -178,7 +175,9 @@ to cancel all boundary terms. The [mesh check](../Grothe/LowerAnalytic/HalfTiltM
 constructs five continuous affine interpolants on 861 intervals each.
 It checks the joins, terminal value and both scalar estimates by exact rational
 arithmetic, given the signed enclosures at the two endpoint energies.
-The [generator](../research/conjecture-K/code/half-tilt-codex-4db8/radial_data.py) rounds those enclosures outwards.
+The [numerical replay](../research/conjecture-K/code/half-tilt-codex-4db8/radial_data.py)
+rounds those enclosures outwards. The [generator](../tools/gen_half_tilt.py)
+renders the stored integers as Lean data.
 The [moment calculation](../Grothe/LowerAnalytic/HalfTiltFlow.lean) only uses the
 interpolation measure identity with tests $1$ and $s$. Integrating the squared
 positive part against these tests gives $x^4/6$ and $x^6/30$. The
@@ -189,7 +188,7 @@ of an arbitrary nonzero cubic in $H_{2,1}$.
 the two probes at every positive energy. It uses the common weight up to
 $0.064$ for all profiles and the five slabs above that threshold for Row 6.
 At zero energy the first variation vanishes by reflection and the deficit
-is zero. Thus `lower_of_flow` takes `SectorComparison` and `FlowInputs`.
+is zero.
 The [explicit kernels](../Grothe/LowerAnalytic/HalfTiltSliceKernels.lean)
 now satisfy both scalar estimates by
 [`SliceParam.kernel_estimates`](../Grothe/LowerAnalytic/HalfTiltSliceResult.lean).

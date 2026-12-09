@@ -19,7 +19,10 @@ lower_of_comparisons assumes SphereComparison and ProfileComparison.
 Both are Gaussian inequalities for cubic tests, independent of f and g.
 Theorem lower_of_sectors reduces these to SectorComparison and
 VariationComparison. The Rice prices are proved independently in Lean.
-The unconditional main_bounds uses a different witness.
+The Lean proof discharges both comparisons. Theorem lower_unconditional
+uses the same cubic witness as (1) and yields the lower half of main_bounds.
+In particular, Lean checks the sector comparison directly using the
+slabs, vertex matrices and interpolation grid described in §5.6 below.
 
 Write h=(f+g)/2, k=(f−g)/2, t=‖Ph‖₂, s=‖Qk‖₂² and choose the visible
 coordinate Z so that Ph=tZ. At t=0 any coordinate works. By polarization,
@@ -437,12 +440,30 @@ Multiplying the gap by m(m²+|x|²) gives
 
 Choose the same positive function m(Z) for all odd coefficients.
 The first two terms give a scalar integral. The last term integrates
-to a quadratic form in the six real coordinates of C,D,E. Theorem
-sector_of_prices proves that it suffices to bound the scalar integral
+to a quadratic form in the six real coordinates of C,D,E. Splitting
+the allowance shows that it suffices to bound the scalar integral
 by the reference plus the linear and even allowances and the quadratic
 form by the odd allowance. The parameters needing such a function
 are 0≤q≤10 and |A|²+|B|²≤49. The existence of these functions with
-both bounds remains open in Lean.
+both bounds is a separate question.
+
+5.6. The sector proof used in Lean
+
+Normalize the five complex perturbation coefficients by a real
+amplitude s and a unit vector in ten dimensions. The large-allowance
+estimate leaves 0≤s≤4.8. For s≤.05 or q≥2.6 the polar slab bounds
+control the two reflection blocks directly. Elsewhere, radial and
+angular polynomial enclosures of the reference and its two responses
+cost at most .001s². At each rational vertex the checker integrates
+a majorant on an adaptive polar partition. Two rational matrix tests
+certify a plane in the normalized direction. Bernstein inequalities
+and convex interpolation extend the vertex bounds over each strip.
+The slab estimate supplies the bottom edge at s=.05, so no extrapolation
+to zero is needed. Theorem sector_of_covers combines the three profiles.
+
+Run python3 -IB tools/gen_half_tilt.py --check to reproduce all generated
+Lean modules from data/half-tilt/. The numerical research checks are
+independent of this generation step.
 
 Appendix A. Fixed-radius trials on the shoulder (#1245)
 
@@ -593,7 +614,7 @@ the repository root with Python 3.10 or later and assertions enabled
 The first checks the rational interval bounds in A.2. The second
 rounds the signed enclosures outwards to multiples of 10⁻¹², rounds the
 lower bound for p₀ downwards and recomputes all five interpolants. It
-compares the output with HalfTiltRadialData.lean. The third reads
+compares the output with data/half-tilt/radial.txt. The third reads
 the Lean table, checks both covers and all corner margins with exact
 fractions, and verifies all 14 prices by the Rice integral enclosure of
 §8.13(ii). That routine returns an enclosure of B(w²)−w²/e. Add w²/e
@@ -613,8 +634,8 @@ with the moment budgets and the two probes under the product measure.
 HalfTiltFlow computes the two required moments from the interpolation
 identity with tests 1 and s, using the existing circular moment
 theorems. In particular no numerical fourth- or sixth-moment inequality
-is a hypothesis of RadialEnclosures.joint. The interpolation measure
-identity itself, the two polarized probe identities, the kernel
-enclosures and the author-only six-sector theorem remain external to
-the Lean derivation. A successful Python replay does not discharge those
-Gaussian comparison hypotheses in Lean.
+is a hypothesis of RadialEnclosures.joint. The theorem physical_identities
+proves the interpolation and polarized probe identities. The signed
+kernel enclosures follow from SliceParam.kernel_estimates. Together
+these give variation_comparison. The sector proof in §5.6 completes
+the other input to lower_of_sectors.

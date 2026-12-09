@@ -51,6 +51,13 @@ class ScopeTest(unittest.TestCase):
         route.git("commit", "-qm", name)
         return route.git("rev-parse", "HEAD")
 
+    def test_half_tilt_inputs_alone_require_generation_check(self):
+        for path in ("data/half-tilt/peak.json", "tools/gen_half_tilt.py"):
+            with self.subTest(path=path):
+                before = route.git("rev-parse", "HEAD")
+                self.commit(path, "changed")
+                self.assertTrue(route.lean_changed(before))
+
     def freeze(self):
         self.base = self.commit("GrotheCapsKernel/Gate.lean", "staged")
         route.git("update-ref", STAGING, self.base)
