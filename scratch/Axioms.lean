@@ -219,8 +219,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.SectorSOS.Entry.sound
 #print axioms Grothe.LowerAnalytic.HalfTilt.SectorSOS.Poly.soundBox
 #print axioms Grothe.LowerAnalytic.HalfTilt.Sextic.rectangle_nonneg
-#print axioms Grothe.LowerAnalytic.HalfTilt.Sextic.residual_bound
-#print axioms Grothe.LowerAnalytic.HalfTilt.Sextic.secant
 #print axioms Grothe.LowerAnalytic.HalfTilt.SlabTest.bounds
 #print axioms Grothe.LowerAnalytic.HalfTilt.SlabTest.global_bounds
 #print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.absolute_eq
@@ -261,7 +259,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.width_ok
 #print axioms Grothe.LowerAnalytic.HalfTilt.TailIdentity.moments
 #print axioms Grothe.LowerAnalytic.HalfTilt.ThreeValues.bound
-#print axioms Grothe.LowerAnalytic.HalfTilt.Trials.response_caps
 #print axioms Grothe.LowerAnalytic.HalfTilt.aligned_profile
 #print axioms Grothe.LowerAnalytic.HalfTilt.allowance_even
 #print axioms Grothe.LowerAnalytic.HalfTilt.allowance_ge

@@ -127,7 +127,8 @@ The [retained cubic comparison](../research/conjecture-K/sources/half-tilt-codex
 uses a joint coefficient of $13/50$ up to remote energy $8/125$. For the witness with
 $\varepsilon=94/125$, the [clipped trial](../research/conjecture-K/sources/half-tilt-codex-4db8/CONSUMER.txt)
 gives a cap of $0.713245$ on $[0.80553,0.840]$. This research calculation uses the
-six-sector estimate in §7.5.17. Its Lean reduction takes the analytic estimates as hypotheses.
+six-sector estimate in §7.5.17. The [archived scalar proof](https://github.com/agalatan/grothendieck-lean/blob/c7ac9b0ec0a35a3e77add2c29e17120db339ebcc/Grothe/LowerAnalytic/HalfTiltClip.lean)
+takes the analytic estimates as hypotheses.
 
 | number | what it is | where |
 |---|---|---|

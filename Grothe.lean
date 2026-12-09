@@ -3465,7 +3465,6 @@ import Grothe.LowerAnalytic.HalfTiltBridge
 import Grothe.LowerAnalytic.HalfTiltBudget
 import Grothe.LowerAnalytic.HalfTiltCells
 import Grothe.LowerAnalytic.HalfTiltCertified
-import Grothe.LowerAnalytic.HalfTiltClip
 import Grothe.LowerAnalytic.HalfTiltCoercive
 import Grothe.LowerAnalytic.HalfTiltCompact
 import Grothe.LowerAnalytic.HalfTiltConcave
@@ -3729,7 +3728,6 @@ import Grothe.LowerAnalytic.HalfTiltSectorPrice
 import Grothe.LowerAnalytic.HalfTiltSectorRadial
 import Grothe.LowerAnalytic.HalfTiltSectorRectangle
 import Grothe.LowerAnalytic.HalfTiltSectorReduce
-import Grothe.LowerAnalytic.HalfTiltSectorResidual
 import Grothe.LowerAnalytic.HalfTiltSectorTransform
 import Grothe.LowerAnalytic.HalfTiltSectorWeights
 import Grothe.LowerAnalytic.HalfTiltSectors

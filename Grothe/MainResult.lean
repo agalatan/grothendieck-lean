@@ -25,7 +25,8 @@ namespace Grothe.Statement
 
 open Grothe.LowerAnalytic
 
-/-- The exact finite-matrix lower endpoint of the first-chaos retuning. -/
+/-- The earlier first-chaos endpoint. The high-amplitude part of the pure cubic
+proof reuses its scalar estimate `FirstChaosProfile.phase_budget`. -/
 theorem first_chaos_endpoint :
     (Grothe.Lower.FirstChaos.endpoint : ℝ) ≤ complexGrothendieckConstant :=
   firstChaosEndpoint_le_of_tailNodeCaps tailNodeCaps_cert ⟨_, Grothe.Upper.bound⟩
