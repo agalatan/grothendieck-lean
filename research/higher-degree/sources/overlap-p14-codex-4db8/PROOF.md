@@ -33,11 +33,20 @@ results leave the odd cubic and all quintic coefficients unrestricted.
     R=\sum_{e=\{i,j\}} c_e X_i X_j\overline{Y_e}/\sqrt{1+\delta_{ij}},
     \qquad \sum_e |c_e|^2=1 .
   $$
-  Put $e_R^2=a+b+\operatorname{dist}(Q,\mathbb C R)^2$. Then
+  One may also precompose this polynomial by any real orthogonal
+  transformation of the remote coordinates, provided the resulting
+  $R$ has bidegree $(2,1)$. In particular this covers arbitrary sums
+  $\sum_{ij}c_{ij}X_{ij}Y_i\bar Z_j$ with independent coordinates
+  in the three blocks, allowing both $Y_i$ and $\bar Z_j$ to recur.
+  Put $e_R^2=a+b+\operatorname{dist}(Q,\mathbb C R)^2$ and
+  $\rho=\mathbb E|R|^4/2-1\in[0,5]$. Then
   $$
-     V<\tau-15\cdot10^{-6}+\varepsilon e_R^2.                    \tag{1}
+     V<\tau-10^{-6}\min(15+45\rho,41+32\rho)+\varepsilon e_R^2. \tag{1}
   $$
-  In particular $e_R\le0.0043$ suffices. Vertex degrees, cycles,
+  It suffices that $e_R\le0.0043$ in general, $e_R\le0.0086$
+  for $\rho\ge1$, $e_R\le0.0114$ for $\rho\ge2$ or $e_R\le0.0158$
+  for $\rho=5$. Every weighted star has $\rho\ge1$ by (5) below.
+  Vertex degrees, cycles,
   weights and phases are unrestricted. Several terms on the same pair
   with separate independent $Y$'s can first be combined into one edge.
 
@@ -159,12 +168,12 @@ $\alpha=0.209$ and $c=\alpha/(\alpha-0.4^2)$ put
 $\Phi=(f_0,\sqrt c(f_2+0.976 f_0))$. Then
 $$
 \begin{gathered}
- 0\le g\le2.025,\quad g(v)\ge1.16-1.18v,\quad
+ 0\le g\le2.025/(1+4v),\quad g(v)\ge1.16-1.18v,\quad
  0\le f_0''(v)\le 9/(1+4v)^2,\quad
  |f_2'-0.576g|\le g/2+0.12,\\
- W_*(v):=1.5/s(v)^3\le W(v)\le1.6,\quad
- -W\le f_5''\le15.5 W,\quad f_5(v)\le0.384-2.23v/(1+6.6v),\\
- s(v)\|\Phi'(v)\|\le 2.13-3.85\min(s(v)-1,0.104).                \tag{3}
+ W_*(v):=1.52/s(v)^3\le W(v)\le1.6,\quad
+ -W\le f_5''\le15.5 W,\quad f_5(v)\le0.384-2.4v/(1+7v),\\
+ s(v)\|\Phi'(v)\|\le 2.127-5.75z+19z^2,\quad z=\min(s(v)-1,0.104).                \tag{3}
 \end{gathered}
 $$
 
@@ -172,7 +181,21 @@ Rotating the whole $X$ block and the whole $Y$ block separately gives
 $\sigma R$ charges $(2,-1)$. The profiles with frequency $\pm2$ have
 total absolute charge six and vanish upon projection through degree
 four. In the notation of (3)–(5) of the coupled bound, only $b_0,b_2,r_0$
-remain. Take $D_0=-0.12r_0$ before maximizing in $x_2$, as in DS.
+remain. This argument survives the real orthogonal changes of variables
+in the statement. In the initial coordinates the frequency $\pm2$
+profiles have zero **full real** projections of orders two and four.
+The frequency-zero profiles are invariant under a common phase, so
+their full projections of orders two and four are exactly the balanced
+bidegrees $(1,1)$ and $(2,2)$. The same balance holds in the transformed
+coordinates since the transformed $R$ has bidegree $(2,1)$. Real
+orthogonal changes preserve Gaussian measure and each real chaos
+(the degree filtration and its orthogonal differences), hence all
+norms and inner products used here. The example with $X_{ij}Y_i\bar Z_j$
+comes from conjugating the private edge variables and one vertex class
+of a bipartite graph. Accordingly we perform the remaining projection
+calculations in the initial graph coordinates.
+
+Take $D_0=-0.12r_0$ before maximizing in $x_2$, as in DS.
 The remote cost satisfies
 $$
  4\mu L\le\|b_0\|^2-\alpha\|r_0\|^2+
@@ -199,6 +222,10 @@ $$
 $$
 The lower bound uses the squared column lengths $2,4$ and
 nonnegative entries. The upper bound follows from $\mathbb E v^2\le6u^2$.
+The conditional fourth moment is $2v^2$, hence $J=\rho u^2$.
+In particular $\rho$ is the sum of $\sum_e |c_e|^4$ and the squared
+norm of the vector of weighted vertex degrees $D(|c_e|^2)_e$.
+For a star the entry at the common vertex is at least one.
 
 ## 3. Accounting for all shared endpoints
 
@@ -300,14 +327,23 @@ column with the sum of the next two.
 
 This proves $\|b_0\|^2\le\operatorname{Var}f_0(v)+5.5\cdot2.14u A_2$.
 In (4) the $Y$ coefficient obeys $|n_e-0.576m_e|\le m_e/2+0.12a_e$,
-so its squared contribution less $\alpha m_e^2$ is at most $0.44a_e^2$
-by $m_e\le2.025a_e$. For the $X$ contribution use
+so its squared contribution less $\alpha m_e^2$ is at most $J_1(u)a_e^2$,
+where
+$
+ M_1(u)=2.025(1-4u/(1+24u)),\qquad
+ J_1(u)=(M_1(u)/2+0.12)^2-\alpha M_1(u)^2 .
+$
+Indeed, the tilt by $W_e$ increases $v$ under the gamma coupling.
+Thus $m_e/a_e\le2.025\,\mathbb E(1+4v)^{-1}\le M_1(u)$ by
+$\mathbb E[v/(1+4v)]\ge u^2/(u+4\mathbb Ev^2)$ and (5).
+The quadratic defining $J_1$ increases on the nonnegative axis.
+For the $X$ contribution use
 $\|w\|^2-\alpha\|r\|^2\le c\|w+0.4r\|^2$ by completion of a square,
 where $w=P_2(f_2+0.576 f_0)$ and $r=P_2 f_0$. Bounding projections
 by centered norms yields
 $$
  4\mu L\le\mathbb E\|\Phi(v)-\Phi(u)\|^2+
-                   (0.44+5.5\cdot2.14u)A_2.                     \tag{9}
+                   (J_1(u)+5.5\cdot2.14u)A_2.                     \tag{9}
 $$
 
 ## 4. Paying for (9) with the support deficit
@@ -316,18 +352,19 @@ Write $\mathcal D=\psi(u)-\mathbb E\psi(v)$.
 First, integrating the lower bound on $W$ in (3) twice yields
 $$
  \psi(u)+(v-u)\psi'(u)-\psi(v)
-       \ge\frac{3(s(v)-s(u))^2}{3.2^2 s(u)}.
+       \ge\frac{3.04(s(v)-s(u))^2}{3.2^2 s(u)}.
 $$
-This follows also by taking the tangent deficit of $6s/3.2^2$.
+This follows also by taking the tangent deficit of $6.08s/3.2^2$.
 In the $s$ coordinate the speed of $\Phi$ is at most $2/3.2$ times
 the last bound in (3). Since $1\le s(u)<1.104$, the average of
 that bound between $s(u)$ and any $s(v)\ge1$ is at most
-$F(u)=2.13-1.925(s(u)-1)$. Indeed the bound decreases and the
-largest average is over $[1,s(u)]$, where it is affine.
+$F(u)=2.127-2.875(s(u)-1)+19(s(u)-1)^2/3$. Indeed the bound
+is nonincreasing and the largest average is over $[1,s(u)]$,
+where we integrate the displayed quadratic.
 Consequently
 $$
  \frac{\mathbb E\|\Phi(v)-\Phi(u)\|^2}{4\mu}
-       \le X(u)\mathcal D,\qquad X(u)=\frac{s(u)F(u)^2}{3\mu}.     \tag{10}
+       \le X(u)\mathcal D,\qquad X(u)=\frac{s(u)F(u)^2}{3.04\mu}.     \tag{10}
 $$
 
 To control the $A_2$ term, put $U_i=\sum_e d_{ie}v_e$. Integration
@@ -365,7 +402,7 @@ of this weighted law and density $2t'$ of mean $2/3$. By (5),
 $$
  \tfrac12 J W_*(89u/15)\le\mathcal D\le0.8J\le4u^2,\qquad
  L\le(X(u)+Y(u))\mathcal D,\quad
- Y(u)=\frac{0.44+5.5\cdot2.14u}{6\mu W_*(89u/15)}.              \tag{11}
+ Y(u)=\frac{J_1(u)+5.5\cdot2.14u}{6\mu W_*(89u/15)}.              \tag{11}
 $$
 
 Finally let $B_t(u)$ be the [DS §3 baseline](../coupled-p14-codex-4db8/DIAGONAL.md#3-paying-for-the-response-from-the-law-of-the-support)
@@ -377,19 +414,19 @@ $$
 The change $f_5(u)\mapsto\mathbb E f_5(v)$ is between
 $-\mathcal D$ and $15.5\mathcal D$ by (3) and Taylor's formula.
 By Cauchy–Schwarz and $\mathbb Ev^2\le6u^2$,
-$\mathbb E[v/(1+6.6v)]\ge u/(1+39.6u)$.
+$\mathbb E[v/(1+7v)]\ge u/(1+42u)$.
 The other factor in the difference of squares, after division by
 $4\mu$, is at least $-0.03$ as in DS since $f_5(u)\ge0.2$ on
 this interval. Therefore the scalar square increases by at most
 $S(u)\mathcal D$, where
 $$
  S(u)=\max\left(0.03,\frac{15.5}{4\mu}
-  \left(0.768-2.23u\left(\frac1{1+6.6u}+\frac1{1+39.6u}\right)-4P\nu\right)\right).
+  \left(0.768-2.4u\left(\frac1{1+7u}+\frac1{1+42u}\right)-4P\nu\right)\right).
 $$
 Insert (11) in the coupled bound to get
 $$
  V-\varepsilon e_R^2
-   \le B_t(u)+4u^2[ X(u)+Y(u)+S(u)-1]_+.                         \tag{12}
+   \le B_t(u)-(1-X(u)-Y(u)-S(u))\mathcal D.                         \tag{12}
 $$
 This also holds for $u=0$, when all remote charges vanish.
 
@@ -412,10 +449,19 @@ $g_{\rm vis}$ is the visible polynomial of DS §4. The replay checks
 the resulting tail inequalities at $e^8$ using decreasing upper bounds.
 
 For (12) take cells $[x,y]$ of width $10^{-4}$ in $u$.
-Bound $X$ by $s(y)F(x)^2/(3\mu)$, $Y$ by $Y(y)$ and $S$ by $S(x)$.
+Bound $X$ by $s(y)F(x)^2/(3.04\mu)$, $Y$ by replacing $J_1(u)$ by
+$J_1(x)$ and the other occurrences of $u$ by $y$, and $S$ by $S(x)$.
+Write $d_*$ for one minus the sum of these upper bounds. By (11)
+the subtracted term in (12) is bounded below for either sign by
+$
+ \rho\min\left(\tfrac12 x^2 W_*(89y/15)d_*,\;0.8 y^2 d_*\right).
+$
 For the baseline use the larger endpoint value in each variable and
 add $5(y-x)^2/8$, by convexity in $t$ and $\partial_u^2 B_t\ge-5$
-as in DS. The certified minimum room exceeds $15$ ppm, proving (1).
+as in DS. Each resulting lower bound on the margin is affine in
+$\rho$. At $\rho=0,2,5$ the replay certifies more than $15,105,201$
+ppm respectively in every cell. Linear interpolation on the two
+intervals proves (1).
 
 Run from the repository root with Python and python-flint.
 Neither replay reads cached quadrature values.
