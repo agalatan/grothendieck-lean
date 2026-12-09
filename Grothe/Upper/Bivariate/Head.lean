@@ -17,42 +17,41 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Finset Grothe.Upper.Kernel Grothe.Upper.Data
 
-theorem weight_nonneg (i : Fin 15) : 0 ≤ weight i := by
+theorem weight_nonneg (i : Fin 14) : 0 ≤ weight i := by
   fin_cases i <;> decide +kernel
 
 theorem weight_sum : ∑ i, weight i = 1 := by decide +kernel
 
-def newHeadIntervals : Fin 9 → List Ival
+def newHeadIntervals : Fin 8 → List Ival
   | ⟨0, _⟩ => bivarT 251 cayleyTCellRows (newP0.map ofRatI) (newQ0.map ofRatI) 501 167
   | ⟨1, _⟩ => bivarT 251 cayleyTCellRows (newP1.map ofRatI) (newQ1.map ofRatI) 501 167
   | ⟨2, _⟩ => bivarT 251 cayleyTCellRows (newP2.map ofRatI) (newQ2.map ofRatI) 501 167
   | ⟨3, _⟩ => bivarT 251 cayleyTCellRows2 (newP3.map ofRatI) (newQ3.map ofRatI) 501 167
-  | ⟨4, _⟩ => bivarT 251 cayleyTCellRows2 (newP4.map ofRatI) (newQ4.map ofRatI) 501 167
-  | ⟨5, _⟩ => bivarT 881 (onedRowsI 881 (phaseMuList 881)) (newP5.map ofRatI) [] 1763 0
+  | ⟨4, _⟩ => bivarT 881 (onedRowsI 881 (phaseMuList 881)) (newP4.map ofRatI) [] 1763 0
+  | ⟨5, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP5.map ofRatI) [] 503 0
   | ⟨6, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP6.map ofRatI) [] 503 0
   | ⟨7, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP7.map ofRatI) [] 503 0
-  | ⟨8, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP8.map ofRatI) [] 503 0
-  | ⟨_ + 9, h⟩ => absurd h (by omega)
+  | ⟨_ + 8, h⟩ => absurd h (by omega)
 
-def combineAll {α : Type*} (base : Fin 6 → α) (ext : Fin 9 → α) (i : Fin 15) : α :=
+def combineAll {α : Type*} (base : Fin 6 → α) (ext : Fin 8 → α) (i : Fin 14) : α :=
   if hb : i.val < 6 then base ⟨i.val, hb⟩
   else ext ⟨i.val - 6, by omega⟩
 
-def allHeads (base : Fin 6 → List Ival) : Fin 15 → List Ival :=
+def allHeads (base : Fin 6 → List Ival) : Fin 14 → List Ival :=
   combineAll base newHeadIntervals
 
-def allCaps (base : Fin 6 → ℚ) : Fin 15 → ℚ :=
+def allCaps (base : Fin 6 → ℚ) : Fin 14 → ℚ :=
   combineAll base newTailCap
 
 def newEnergyFloorsOK : Bool :=
-  (List.finRange 9).all (fun m ↦
+  (List.finRange 8).all (fun m ↦
     decide (ofRatHi (newEnergyFloor m) ≤ headParsevalLo (newHeadIntervals m) (newRhoQ m)))
 
 def newHeadLengthsOK : Bool :=
-  (List.finRange 9).all (fun m ↦ decide ((newHeadIntervals m).length = newLastIndex m + 1))
+  (List.finRange 8).all (fun m ↦ decide ((newHeadIntervals m).length = newLastIndex m + 1))
 
 def withinBudgets (base : Fin 6 → List Ival) : Bool :=
-  decide (absSum (addL (sumL ((List.finRange 15).map fun i ↦
+  decide (absSum (addL (sumL ((List.finRange 14).map fun i ↦
     (allHeads base i).map (mulI (ofRatI (weight i)))))
     [negI (ofRatI center)]) ≤ ofRatLo headBudget ∧
     newEnergyFloorsOK = true ∧ newHeadLengthsOK = true)
@@ -62,7 +61,7 @@ theorem budgets_ok : withinBudgets Channels.headIntervals = true := by
   native_decide
 
 theorem head_ok :
-    absSum (addL (sumL ((List.finRange 15).map fun i ↦
+    absSum (addL (sumL ((List.finRange 14).map fun i ↦
       (allHeads Channels.headIntervals i).map (mulI (ofRatI (weight i)))))
       [negI (ofRatI center)]) ≤ ofRatLo headBudget :=
   (of_decide_eq_true budgets_ok).1
@@ -70,7 +69,7 @@ theorem head_ok :
 theorem new_floors_ok : newEnergyFloorsOK = true :=
   (of_decide_eq_true budgets_ok).2.1
 
-theorem new_head_length (m : Fin 9) :
+theorem new_head_length (m : Fin 8) :
     (newHeadIntervals m).length = newLastIndex m + 1 :=
   of_decide_eq_true (List.all_eq_true.1 (of_decide_eq_true budgets_ok).2.2 m
     (List.mem_finRange m))
@@ -78,12 +77,12 @@ theorem new_head_length (m : Fin 9) :
 def residual : ℚ := headBudget + ∑ i, weight i * allCaps Channels.phaseTailCap i
 
 theorem residual_eq :
-    residual = 287998621276844380574512351943 / 10 ^ 30 := by decide +kernel
+    residual = 287998523137899711997076289652 / 10 ^ 30 := by decide +kernel
 
 theorem residual_lt_center : residual < center := by rw [residual_eq]; decide +kernel
 
 theorem reciprocal_eq :
-    1 / (center - residual) = 10 ^ 30 / 712001378723155619425487648057 := by
+    1 / (center - residual) = 10 ^ 30 / 712001476862100288002923710348 := by
   rw [residual_eq]
   decide +kernel
 

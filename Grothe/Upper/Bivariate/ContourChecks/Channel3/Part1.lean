@@ -14,40 +14,38 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs3_3 : List (Rat × List Nat) := [
-  (47 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2])
+def newRegSteps3_3 : List Nat := [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2
 ]
 
-theorem newMean3_part3 :
-    sumSimpsonArcs (q1Unit 10)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
-        (newRhoQ (⟨3, by decide⟩ : Fin 9)))
-      48 newMeanArcs3_3
-      2828326725825752128016 = some 4085594894052203130095 := by
+theorem newReg3_part3 :
+    checkPartBool (q1Unit 10)
+      (regSmoothedLeafOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
+      218 newRegSteps3_3 = true := by
   decide +kernel
 
-def newMeanArcs3_4 : List (Rat × List Nat) := [
-  (47 / 100, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+def newRegSteps3_4 : List Nat := [
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 16, 16, 16, 32, 32,
+  32
 ]
 
-theorem newMean3_part4 :
-    sumSimpsonArcs (q1Unit 10)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
-        (newRhoQ (⟨3, by decide⟩ : Fin 9)))
-      70 newMeanArcs3_4
-      4085594894052203130095 = some 5948817168947798204105 := by
+theorem newReg3_part4 :
+    checkPartBool (q1Unit 10)
+      (regSmoothedLeafOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
+      252 newRegSteps3_4 = true := by
   decide +kernel
 
-def newMeanArcs3_5 : List (Rat × List Nat) := [
-  (47 / 100, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+def newRegSteps3_5 : List Nat := [
+  16, 16, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2
 ]
 
-theorem newMean3_part5 :
-    sumSimpsonArcs (q1Unit 10)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
-        (newRhoQ (⟨3, by decide⟩ : Fin 9)))
-      102 newMeanArcs3_5
-      5948817168947798204105 = some 7843525860091971554809 := by
+theorem newReg3_part5 :
+    checkPartBool (q1Unit 10)
+      (regSmoothedLeafOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
+      480 newRegSteps3_5 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

@@ -14,41 +14,37 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs3_0 : List (Rat × List Nat) := [
-  (43 / 100, [1]),
-  (47 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newRegSteps3_0 : List Nat := [
+  32, 16, 16, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 ]
 
-theorem newMean3_part0 :
-    sumSimpsonArcs (q1Unit 10)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
-        (newRhoQ (⟨3, by decide⟩ : Fin 9)))
-      0 newMeanArcs3_0
-      0 = some 1027347641041234381088 := by
+theorem newReg3_part0 :
+    checkPartBool (q1Unit 10)
+      (regSmoothedLeafOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
+      0 newRegSteps3_0 = true := by
   decide +kernel
 
-def newMeanArcs3_1 : List (Rat × List Nat) := [
-  (47 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newRegSteps3_1 : List Nat := [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 ]
 
-theorem newMean3_part1 :
-    sumSimpsonArcs (q1Unit 10)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
-        (newRhoQ (⟨3, by decide⟩ : Fin 9)))
-      16 newMeanArcs3_1
-      1027347641041234381088 = some 1925228143978404120462 := by
+theorem newReg3_part1 :
+    checkPartBool (q1Unit 10)
+      (regSmoothedLeafOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
+      154 newRegSteps3_1 = true := by
   decide +kernel
 
-def newMeanArcs3_2 : List (Rat × List Nat) := [
-  (47 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newRegSteps3_2 : List Nat := [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 ]
 
-theorem newMean3_part2 :
-    sumSimpsonArcs (q1Unit 10)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
-        (newRhoQ (⟨3, by decide⟩ : Fin 9)))
-      32 newMeanArcs3_2
-      1925228143978404120462 = some 2828326725825752128016 := by
+theorem newReg3_part2 :
+    checkPartBool (q1Unit 10)
+      (regSmoothedLeafOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
+      186 newRegSteps3_2 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

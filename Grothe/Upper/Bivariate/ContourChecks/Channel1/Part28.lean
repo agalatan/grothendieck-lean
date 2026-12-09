@@ -16,39 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_80 : List (Rat × List Nat) := [
-  (33 / 100, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean1_part80 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      3104 newMeanArcs1_80
-      251174631803806654330213 = some 253361325667254342948539 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      4000 newMeanArcs1_80
+      207275460194778094806540 = some 210174370106287148298264 := by
   decide +kernel
 
 def newMeanArcs1_81 : List (Rat × List Nat) := [
-  (33 / 100, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean1_part81 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      3136 newMeanArcs1_81
-      253361325667254342948539 = some 255475592988419771593287 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      4064 newMeanArcs1_81
+      210174370106287148298264 = some 213058311794544390480320 := by
   decide +kernel
 
 def newMeanArcs1_82 : List (Rat × List Nat) := [
-  (33 / 100, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean1_part82 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      3168 newMeanArcs1_82
-      255475592988419771593287 = some 257520938707180491055561 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      4128 newMeanArcs1_82
+      213058311794544390480320 = some 215927634095585682981940 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

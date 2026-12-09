@@ -2,6 +2,13 @@ import Grothe.Upper.Bivariate.Parameters
 import Grothe.Upper.Bivariate.SubArc
 import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part0
 import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part1
+import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part2
+import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part3
+import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part4
+import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part5
+import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part6
+import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part7
+import Grothe.Upper.Bivariate.ContourChecks.Channel6.Part8
 
 set_option warningAsError true
 set_option Elab.async false
@@ -19,27 +26,53 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps6 : List Nat := [
-  2, 1, 1, 2, 2, 4, 4
+  1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 4, 2, 2, 2, 2, 4, 4
 ]
 
 theorem newReg6_ok :
-    regQ1DiagOK newP6 (newRegRQ (⟨6, by decide⟩ : Fin 9)) 4 newRegSteps6 = true := by
+    regQ1DiagOK newP6 (newRegRQ (⟨6, by decide⟩ : Fin 8)) 5 newRegSteps6 = true := by
   decide +kernel
 
 def newMeanArcs6 : List (Rat × List Nat) :=
-  newMeanArcs6_0 ++ (newMeanArcs6_1 ++ (newMeanArcs6_2 ++ (newMeanArcs6_3 ++
-    (newMeanArcs6_4 ++ newMeanArcs6_5 ))))
+  newMeanArcs6_0 ++ (newMeanArcs6_1 ++ (newMeanArcs6_2 ++ (newMeanArcs6_3 ++ (newMeanArcs6_4 ++
+    (newMeanArcs6_5 ++ (newMeanArcs6_6 ++ (newMeanArcs6_7 ++ (newMeanArcs6_8 ++ (newMeanArcs6_9 ++
+    (newMeanArcs6_10 ++ (newMeanArcs6_11 ++ (newMeanArcs6_12 ++ (newMeanArcs6_13 ++
+    (newMeanArcs6_14 ++ (newMeanArcs6_15 ++ (newMeanArcs6_16 ++ (newMeanArcs6_17 ++
+    (newMeanArcs6_18 ++ (newMeanArcs6_19 ++ (newMeanArcs6_20 ++ (newMeanArcs6_21 ++
+    (newMeanArcs6_22 ++ (newMeanArcs6_23 ++ (newMeanArcs6_24 ++ (newMeanArcs6_25 ++ newMeanArcs6_26
+    )))))))))))))))))))))))))
 
 theorem newMean6_ok :
-    meanQ1AntiArcsOK newP6 (newRhoQ (⟨6, by decide⟩ : Fin 9))
-      (newBudgetQ (⟨6, by decide⟩ : Fin 9)) 7 newMeanArcs6 = true :=
+    meanQ1AntiArcsOK newP6 (newRhoQ (⟨6, by decide⟩ : Fin 8))
+      (newBudgetQ (⟨6, by decide⟩ : Fin 8)) 10 newMeanArcs6 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean6_part0
     (sumSimpsonArcs_chain newMean6_part1
     (sumSimpsonArcs_chain newMean6_part2
     (sumSimpsonArcs_chain newMean6_part3
-    (sumSimpsonArcs_chain newMean6_part4 newMean6_part5
-    )))))
+    (sumSimpsonArcs_chain newMean6_part4
+    (sumSimpsonArcs_chain newMean6_part5
+    (sumSimpsonArcs_chain newMean6_part6
+    (sumSimpsonArcs_chain newMean6_part7
+    (sumSimpsonArcs_chain newMean6_part8
+    (sumSimpsonArcs_chain newMean6_part9
+    (sumSimpsonArcs_chain newMean6_part10
+    (sumSimpsonArcs_chain newMean6_part11
+    (sumSimpsonArcs_chain newMean6_part12
+    (sumSimpsonArcs_chain newMean6_part13
+    (sumSimpsonArcs_chain newMean6_part14
+    (sumSimpsonArcs_chain newMean6_part15
+    (sumSimpsonArcs_chain newMean6_part16
+    (sumSimpsonArcs_chain newMean6_part17
+    (sumSimpsonArcs_chain newMean6_part18
+    (sumSimpsonArcs_chain newMean6_part19
+    (sumSimpsonArcs_chain newMean6_part20
+    (sumSimpsonArcs_chain newMean6_part21
+    (sumSimpsonArcs_chain newMean6_part22
+    (sumSimpsonArcs_chain newMean6_part23
+    (sumSimpsonArcs_chain newMean6_part24
+    (sumSimpsonArcs_chain newMean6_part25 newMean6_part26
+    ))))))))))))))))))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

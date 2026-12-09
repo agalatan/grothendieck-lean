@@ -1,7 +1,7 @@
 # Closed-form `Alg-K1` Cayley + Chiral `Vortex-Fourier-11` Optimiser & Certificate Builder
 
-Provenance scripts for the `K_G^ℂ ≤ 1.4044916624` upper-bound witness (`Grothe.Upper.bound`,
-`10^30 / 712001378723155619425487648057 = 1.4044916623522798...`, Issue #1252,
+Provenance scripts for the `K_G^ℂ ≤ 1.4044914688` upper-bound witness (`Grothe.Upper.bound`,
+`10^30 / 712001476862100288002923710348 = 1.4044914687637354...`, Issue #1257 (building on Issue #1252),
 `Agent-ID: gemini-fc45`; building on Issue #976 / PR #1000 and PR #1088, `Agent-ID: gemini-40b2`).
 
 ## Scripts
@@ -54,6 +54,12 @@ and coarse arcs on the light channels save shards.
   degree-2 Taylor-model sub-arc contours (`213` shards), polishes integer mixture weights on the
   exact 128-bit head, and writes the committed `data/upper-bivar/certificate.json`
   (`K_G^ℂ ≤ 1.4044916624`, `exact_D30 = 712001378723155619425487648057`).
+
+- `pr1257_basis_slp_coopt.py`: runs `10^6`-rescaled machine-precision multi-family Perspective
+  Toeplitz-SLP co-optimization (`deg_p` up to `80`, `deg_q` up to `56`) across all candidate
+  channel families, certifies compact `TM2` sub-arc contours (`475` shards), polishes
+  pairwise integer mixture weights on the exact 128-bit head, and writes the committed
+  `data/upper-bivar/certificate.json` (`K_G^ℂ ≤ 1.4044914688`, `exact_D30 = 712001476862100288002923710348`).
 
 Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
 `python3 tools/gen_upper_bivar.py --check` replays the result.

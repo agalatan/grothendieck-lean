@@ -9,7 +9,7 @@ for byte (`AGENTS.md §13`).
 The certificate proves the unconditional upper bound
 
 ```text
-K_G^C <= 10^30 / 712001378723155619425487648057 = 1.40449166235227983215... <= 1.4044916624
+K_G^C <= 10^30 / 712001476862100288002923710348 = 1.40449146876373540029... <= 1.4044914688
 ```
 
 (`Grothe.Upper.bound`, `Grothe.Upper.constant_le`, and the upper half of
@@ -31,20 +31,20 @@ three analytic rounding families in `Grothe/Upper/Rounding/`:
    via `|(1 + i Θ)² (1 - Θ²)| = 1 - Θ⁴ ≤ 1`) at Pythagorean smoothing parameters
    `(924825/968633, 288008/968633)`, `(145435/165037, 78012/165037)` and
    `(23187/24245, 7084/24245)`, `(87841/98209, 43920/98209)`, paired with odd preprocessors
-   `(p(t), q(t))` satisfying `q(t) = t Q(t^2)` (`Q(0) = 0`, degree up to `40` in `X = t^2`).
+   `(p(t), q(t))` satisfying `q(t) = t Q(t^2)` (`Q(0) = 0`, degree up to `56` in `X = t^2`).
 
 Exact endpoint budget (`/ 10^30`):
-- `headBudget = 287998562460740 / 10^15`
-- weighted tail sum `= 58816104380574512351943 / 10^30`
-- `residual = 287998621276844380574512351943 / 10^30`
-- `1 - residual = 712001378723155619425487648057 / 10^30`
+- `headBudget = 287998460837817 / 10^15`
+- weighted tail sum `= 62300082711997076289652 / 10^30`
+- `residual = 287998523137899711997076289652 / 10^30`
+- `1 - residual = 712001476862100288002923710348 / 10^30`
 
-The nine active bivariate preprocessors are co-optimized via monotonic Perspective Toeplitz-SLP
+The eight active bivariate preprocessors are co-optimized via monotonic Perspective Toeplitz-SLP
 against the exact 128-bit smoothed overlap tables (`CayleySmoothedTable.lean`,
 `CayleySmoothedTable2.lean`, `WideTigerOverlap.lean`, unchanged from PR #1000) and certified by
 the part-minimizing `TM2` contour search in
 [`research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/`](../../research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/README.md)
-(`213` `ContourChecks/Channel*/Part*.lean` shards, down from `226`).
+(`475` `ContourChecks/Channel*/Part*.lean` shards).
 
 Every disk-positivity check, piecewise-`j` sub-arc Simpson circle-mean bound, and rational
 tail comparison after full Parseval head-energy subtraction (`headParsevalLo`) reduces in
