@@ -9,7 +9,7 @@ for byte (`AGENTS.md §13`).
 The certificate proves the unconditional upper bound
 
 ```text
-K_G^C <= 10^30 / 712000517754988500304244238354 = 1.40449336069741036988... <= 1.4044933607
+K_G^C <= 10^30 / 712001378723155619425487648057 = 1.40449166235227983215... <= 1.4044916624
 ```
 
 (`Grothe.Upper.bound`, `Grothe.Upper.constant_le`, and the upper half of
@@ -31,20 +31,20 @@ three analytic rounding families in `Grothe/Upper/Rounding/`:
    via `|(1 + i Θ)² (1 - Θ²)| = 1 - Θ⁴ ≤ 1`) at Pythagorean smoothing parameters
    `(924825/968633, 288008/968633)`, `(145435/165037, 78012/165037)` and
    `(23187/24245, 7084/24245)`, `(87841/98209, 43920/98209)`, paired with odd preprocessors
-   `(p(t), q(t))` satisfying `q(t) = t Q(t^2)` (`Q(0) = 0`, degree up to `37` in `X = t^2`).
+   `(p(t), q(t))` satisfying `q(t) = t Q(t^2)` (`Q(0) = 0`, degree up to `40` in `X = t^2`).
 
 Exact endpoint budget (`/ 10^30`):
-- `headBudget = 287999460425868 / 10^15`
-- weighted tail sum `= 21819143499695755761646 / 10^30`
-- `residual = 287999482245011499695755761646 / 10^30`
-- `1 - residual = 712000517754988500304244238354 / 10^30`
+- `headBudget = 287998562460740 / 10^15`
+- weighted tail sum `= 58816104380574512351943 / 10^30`
+- `residual = 287998621276844380574512351943 / 10^30`
+- `1 - residual = 712001378723155619425487648057 / 10^30`
 
-The ten preprocessors keep their PR #1000 polynomials; their sub-arc contours are re-certified
-by the part-minimizing search in
+The nine active bivariate preprocessors are co-optimized via monotonic Perspective Toeplitz-SLP
+against the exact 128-bit smoothed overlap tables (`CayleySmoothedTable.lean`,
+`CayleySmoothedTable2.lean`, `WideTigerOverlap.lean`, unchanged from PR #1000) and certified by
+the part-minimizing `TM2` contour search in
 [`research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/`](../../research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/README.md)
-(`226` `ContourChecks/Channel*/Part*.lean` shards instead of `561`). Finer arcs on the two
-heaviest Cayley channels tighten their tail caps (`5.98e-8 -> 1.59e-8`, `1.95e-8 -> 5.2e-9`),
-which pays for coarse arcs on the light channels.
+(`213` `ContourChecks/Channel*/Part*.lean` shards, down from `226`).
 
 Every disk-positivity check, piecewise-`j` sub-arc Simpson circle-mean bound, and rational
 tail comparison after full Parseval head-energy subtraction (`headParsevalLo`) reduces in

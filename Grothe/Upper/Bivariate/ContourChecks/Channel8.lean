@@ -1,7 +1,5 @@
 import Grothe.Upper.Bivariate.Parameters
 import Grothe.Upper.Bivariate.SubArc
-import Grothe.Upper.Bivariate.ContourChecks.Channel8.Part0
-import Grothe.Upper.Bivariate.ContourChecks.Channel8.Part1
 
 set_option warningAsError true
 set_option Elab.async false
@@ -19,25 +17,45 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps8 : List Nat := [
-  1, 1, 2, 4, 8, 16
+  1, 1, 1, 1, 2, 2, 2, 2, 4
 ]
 
 theorem newReg8_ok :
-    regQ1DiagOK newP8 (newRegRQ (⟨8, by decide⟩ : Fin 10)) 5 newRegSteps8 = true := by
+    regQ1DiagOK newP8 (newRegRQ (⟨8, by decide⟩ : Fin 9)) 4 newRegSteps8 = true := by
+  decide +kernel
+
+private def newMeanArcs8_0 : List (Rat × List Nat) := [
+  (3 / 10, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
+  (19 / 50, [1])
+]
+
+private theorem newMean8_part0 :
+    sumSimpsonArcs (q1Unit 5)
+      (antiLeafInv newP8 (newRhoQ (⟨8, by decide⟩ : Fin 9)))
+      0 newMeanArcs8_0
+      0 = some 2858492008929309909494 := by
+  decide +kernel
+
+private def newMeanArcs8_1 : List (Rat × List Nat) := [
+  (19 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2])
+]
+
+private theorem newMean8_part1 :
+    sumSimpsonArcs (q1Unit 5)
+      (antiLeafInv newP8 (newRhoQ (⟨8, by decide⟩ : Fin 9)))
+      16 newMeanArcs8_1
+      2858492008929309909494 = some 3626929273365562737212 := by
   decide +kernel
 
 def newMeanArcs8 : List (Rat × List Nat) :=
-  newMeanArcs8_0 ++ (newMeanArcs8_1 ++ (newMeanArcs8_2 ++ (newMeanArcs8_3 ++ newMeanArcs8_4 )))
+  newMeanArcs8_0 ++ newMeanArcs8_1
 
 theorem newMean8_ok :
-    meanQ1AntiArcsOK newP8 (newRhoQ (⟨8, by decide⟩ : Fin 10))
-      (newBudgetQ (⟨8, by decide⟩ : Fin 10)) 7 newMeanArcs8 = true :=
+    meanQ1AntiArcsOK newP8 (newRhoQ (⟨8, by decide⟩ : Fin 9))
+      (newBudgetQ (⟨8, by decide⟩ : Fin 9)) 5 newMeanArcs8 = true :=
   meanQ1ArcsCore_of_acc
-    (sumSimpsonArcs_chain newMean8_part0
-    (sumSimpsonArcs_chain newMean8_part1
-    (sumSimpsonArcs_chain newMean8_part2
-    (sumSimpsonArcs_chain newMean8_part3 newMean8_part4
-    ))))
+    (sumSimpsonArcs_chain newMean8_part0 newMean8_part1
+    )
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate
