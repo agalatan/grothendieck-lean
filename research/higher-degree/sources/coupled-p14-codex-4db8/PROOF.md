@@ -42,24 +42,27 @@ The stated intervals include their endpoints.
 | P14, $[0.824892,0.834936]$ | same family | $\le0.043$ |
 | P14 | either independent-factor family (14), any rank | $\le0.0165$ |
 | $[0.818,0.845]$ | same two families | $\le0.0099$ |
+| P14 | [arbitrary sums on disjoint blocks](DIAGONAL.md), both monomial types | $\le0.004$ |
 | P14 | any $R$ with $\mathbb E|R|^4-2\le0.022$ | $\le0.0019$ |
 
 In particular the first two lines allow arbitrary nonzero mixed
 coefficients within the indicated norm budget. The third and fourth lines allow $\bar Y Q(X)$ for
 any holomorphic quadratic, or $Y\sum c_{ij} X_i\bar Z_j$, with
-independent Gaussian blocks and unit normalization. The last line includes
+independent Gaussian blocks and unit normalization. The fifth permits
+any normalized sum of $X_i^2\bar Y_i/\sqrt2$ and $X_i Z_i\bar Y_i$
+on disjoint blocks. The last line includes
 every purely remote cubic with the stated fourth excess and no mixed
 terms. One can add unused independent coordinates if necessary.
 The proof gives the stronger upper bound
 $$
  V < \tau - m + \varepsilon e_R^2
- \quad\text{with}\quad m=400,\ 1500,\ 220,\ 80,\ 3 \text{ parts per million, respectively}.       \tag{1}
+ \quad\text{with}\quad m=400,\ 1500,\ 220,\ 80,\ 14,\ 3 \text{ parts per million, respectively}.       \tag{1}
 $$
 The mixed and remote residuals share a single budget. This is a
 sufficient condition on pairs. General P14 and the lower bound 1.403
 are open.
 
-The analytic input for all five lines is the all-amplitude matrix
+The analytic input for all six lines is the all-amplitude matrix
 bound of [H8GEN §3](../h8-general-g80-gemini-41f5/PROOF.md), using its
 stored curvatures. The last line also uses the joint interpolation
 identity of [#1267 §§1–5, 7.1](https://github.com/agalatan/grothendieck-lean/blob/dd418d16f6e25c8cd134c995b38834e9135ff44a/research/higher-degree/sources/quintic-law-codex-4db8/PROOF.md)
@@ -723,9 +726,10 @@ From the repository root with Python and `python-flint` installed, run
 python3 -IB research/higher-degree/code/coupled-p14-codex-4db8/verify.py
 python3 -IB research/higher-degree/code/coupled-p14-codex-4db8/diffuse.py
 python3 -IB research/higher-degree/code/coupled-p14-codex-4db8/factor.py
+python3 -IB research/higher-degree/code/coupled-p14-codex-4db8/diagonal.py
 ~~~
 
-All three scripts use explicit failures that remain active under `-O`.
+All four scripts use explicit failures that remain active under `-O`.
 They bind the H8GEN [source](../../code/h8-general-g80-gemini-41f5/certify_h8_general.cpp)
 and [receipt](../../code/h8-general-g80-gemini-41f5/result.json) by SHA-256.
 For their separate regeneration see [H8GEN §7](../h8-general-g80-gemini-41f5/PROOF.md).
