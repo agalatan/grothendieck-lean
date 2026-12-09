@@ -16,7 +16,7 @@ identity tail `ν`) is self-adjoint, the **polarisation identity** (`VOf_eq`; th
   `= t² − e‖Qh‖² − ‖Pk‖² + e‖Qk‖² + ν(‖h‖² − t² − ‖Qh‖²) − ν(‖k‖² − ‖Pk‖² − ‖Qk‖²)`.
 
 For a unimodular pair `‖h‖² + ‖k‖² = 1`, and in **hat units** `ε̂ = (e+ν)/(1−ν)`, `ν̂ = ν/(1−ν)`
-(`T = (1−ν)(P − ε̂Q + ν̂)`; `VOf_eq_hat`, `ν ≠ 1`):
+(`T = (1−ν)(P − ε̂Q + ν̂)`, `ν ≠ 1`):
 
   `Re ⟪f, T g⟫ = (1−ν)[t² − ε̂‖Qh‖² − ‖Pk‖² + ε̂‖Qk‖² + ν̂(1 − 2‖k‖²)] = (1−ν) V̂ + ν`,
   `V̂ = t² − ε̂‖Qh‖² − ‖Pk‖² + ε̂‖Qk‖² − 2ν̂‖k‖²` (`VhatOf`).
@@ -162,17 +162,6 @@ lemma normSq_hOf_add_normSq_kOf {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n
   have h2 : ‖(2 : ℂ)⁻¹‖ = 2⁻¹ := by simp
   rw [hOf, kOf, norm_smul, norm_smul, mul_pow, mul_pow, h2]
   linarith
-
-/-- **The identity in hat units**: for a unimodular pair and `ν ≠ 1`,
-`Re ⟪f, T g⟫ = (1−ν)[t² − ε̂‖Qh‖² − ‖Pk‖² + ε̂‖Qk‖² + ν̂(1 − 2‖k‖²)] = (1−ν) V̂ + ν`. -/
-theorem VOf_eq_hat (e : ℝ) {ν : ℝ} (hν : ν ≠ 1) {f g : L2G n}
-    (hf : f ∈ Unimod (stdGaussian (n + n))) (hg : g ∈ Unimod (stdGaussian (n + n))) :
-    VOf n e ν f g = (1 - ν) * VhatOf n e ν f g + ν := by
-  have h1 : (1 : ℝ) - ν ≠ 0 := sub_ne_zero.2 (Ne.symm hν)
-  have hk1 := normSq_hOf_add_normSq_kOf n hf hg
-  rw [VOf_eq, VhatOf, epsHat, nuHat]
-  field_simp
-  linear_combination ν * hk1
 
 /-- `Re ⟪f, g⟫ = ‖h‖² − ‖k‖²` (`f = h + k`, `g = h − k`). -/
 lemma re_inner_eq_normSq_hOf_sub (f g : L2G n) :

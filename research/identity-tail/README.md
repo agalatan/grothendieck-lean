@@ -16,6 +16,8 @@ use the [archived price tables and certificate digest](code/stein-prices.json)
 from [the earlier proof](https://github.com/agalatan/grothendieck-lean/tree/ea7efc4d3122d7b1512cf221de7b0f834db0addd/Grothe/LowerAnalytic).
 The tables contain the nine original prices, both tables of 43 prices, the thirteen
 restricted price tables and the sixteen Rice mixtures as exact fractions.
+The shared and weighted gate replays use the [historical 38-cell schedule](code/env_tight.json).
+The Lean generator reads both scalar caps directly from the two row certificates.
 Run `python3 research/identity-tail/code/coupled_07_09_13_search.py --check` from the repository
 root to reproduce the coupled certificate and compare its SHA-256 digest.
 The optional `--write` saves a copy in `handoff/`. Lean and CI do not read these research files.

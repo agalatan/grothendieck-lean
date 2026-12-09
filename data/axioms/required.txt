@@ -37,7 +37,6 @@ Grothe.LowerAnalytic.Circular.gE_radD_sub_one_sq
 Grothe.LowerAnalytic.Circular.gaussian_fourth_moment_le_44
 Grothe.LowerAnalytic.Circular.gaussian_x_le_sqrt42
 Grothe.LowerAnalytic.Circular.joint_sixth
-Grothe.LowerAnalytic.CircularCellNodeBounds.chord
 Grothe.LowerAnalytic.HalfTilt.low_amplitude
 Grothe.LowerAnalytic.HalfTilt.lower_unconditional
 Grothe.LowerAnalytic.HalfTilt.profile_cap
@@ -62,10 +61,7 @@ Grothe.LowerAnalytic.capsRow10
 Grothe.LowerAnalytic.capsRow11
 Grothe.LowerAnalytic.capsRow12
 Grothe.LowerAnalytic.capsRow13
-Grothe.LowerAnalytic.checkAntiCells_bracket
 Grothe.LowerAnalytic.checkAntiCells_sound
-Grothe.LowerAnalytic.circularCellNodes_row08
-Grothe.LowerAnalytic.circularCellNodes_row09
 Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps
 Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps_sharp
 Grothe.LowerAnalytic.circularRowBound_row08

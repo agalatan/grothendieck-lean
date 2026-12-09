@@ -15,8 +15,8 @@ to `capPad`, convex, `smax`-Lipschitz) and its retained gate square,
        − ε ‖Qh + (β/ε) v‖²`
 
 (`SharedReduction`, one law and one gate variable for all rows).  Completing the square over
-`(X₂, X₃)` and the certified row cap give the scalar inequality of every row (`rowOf_of_shared`),
-which the envelope (`env_bound`) mixes into the cap of `V`.
+`(X₂, X₃)` and the certified row cap give the scalar inequality of every row (`rowOf_of_shared`).
+The low-amplitude estimate uses the negative square in each row.
 -/
 
 open MeasureTheory

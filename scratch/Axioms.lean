@@ -39,7 +39,6 @@ import Grothe
 #print axioms Grothe.Lower.chord_goal
 #print axioms Grothe.Lower.coupled_of_gram
 #print axioms Grothe.Lower.cutSum_cell
-#print axioms Grothe.Lower.env_bound
 #print axioms Grothe.Lower.finite_transfer
 #print axioms Grothe.Lower.gateForm_ge
 #print axioms Grothe.Lower.gram_budget_of_scalars
@@ -96,7 +95,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.Circular.specV2_eq
 #print axioms Grothe.LowerAnalytic.Circular.specV4_eq
 #print axioms Grothe.LowerAnalytic.Circular.tensorFacts
-#print axioms Grothe.LowerAnalytic.CircularCellNodeBounds.chord
 #print axioms Grothe.LowerAnalytic.HalfTilt.Correction.average
 #print axioms Grothe.LowerAnalytic.HalfTilt.Correction.avoid
 #print axioms Grothe.LowerAnalytic.HalfTilt.Correction.integrable_pair
@@ -355,10 +353,8 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.pres_sq_le_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
-#print axioms Grothe.LowerAnalytic.RowHolds.mix
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
-#print axioms Grothe.LowerAnalytic.VOf_eq_hat
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty
 #print axioms Grothe.LowerAnalytic.VhatOf_frame
 #print axioms Grothe.LowerAnalytic.anchored_pair_nu
@@ -388,10 +384,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.capsRow13
 #print axioms Grothe.LowerAnalytic.chaos3_reW
 #print axioms Grothe.LowerAnalytic.chargeSplit_circular
-#print axioms Grothe.LowerAnalytic.checkAntiCells_bracket
 #print axioms Grothe.LowerAnalytic.checkAntiCells_sound
-#print axioms Grothe.LowerAnalytic.circularCellNodes_row08
-#print axioms Grothe.LowerAnalytic.circularCellNodes_row09
 #print axioms Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps
 #print axioms Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps_rice
 #print axioms Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps_sharp

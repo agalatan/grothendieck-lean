@@ -71,11 +71,6 @@ private theorem row08CheckedCells : checkAntiCells row08SubNodes row08.smax row0
     rw [hs, hk, row08BankSums_eq]
     exact row08Cells_ok
 
-/-- Individual scale-knot expectations at the fourth excess of this cubic. -/
-theorem circularCellNodes_row08 : CircularCellNodeBounds row08 (row08SubNodes.headD (0, 0)).2 row08Cells :=
-  checkAntiCells_node_bounds row08 row08SubNodes row08CapTight (mkRat 3 4) row08QuadBank row08Bank row08Cells
-    row08SubNodes_sublist row08Bank_ok row08CheckedCells
-
 /-- **Tightened antiholomorphic Stein bound for row `0.835` (`row08`)** up to `σ ≤ δ · 93/100`. -/
 theorem circularRowBound_row08 : CircularRowBound row08 row08CapTight := by
   have hstop : row08.delta * (93 / 100) ≤ mkRat 3 4 := by decide +kernel
