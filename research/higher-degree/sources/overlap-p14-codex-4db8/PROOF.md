@@ -50,9 +50,13 @@ results leave the odd cubic and all quintic coefficients unrestricted.
   weights and phases are unrestricted. Several terms on the same pair
   with separate independent $Y$'s can first be combined into one edge.
 
+[The three-block estimate](TRIPARTITE.md) also allows arbitrary
+coefficients of $X_iY_j\bar Z_k$ with no private variable per edge.
+It gives $15+9\rho$ ppm in place of the graph margin.
+
 The second result extends the [disjoint block estimate](../coupled-p14-codex-4db8/DIAGONAL.md)
 (hereafter DS). A general remote tensor need not have this form,
-and the two tests leave intermediate mixed coefficients open. These
+and the tests leave intermediate mixed coefficients open. These
 are sufficient conditions for the game. The full P14 inequality and
 the lower bound $1.403$ remain open.
 
