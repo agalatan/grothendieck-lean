@@ -120,6 +120,12 @@ supplies the signed enclosures and the standard comparison with factor $0.26$
 up to $0.064$. [`physical_identities`](../Grothe/LowerAnalytic/HalfTiltPhysical.lean)
 proves the Gaussian identities for these kernels. The only outstanding
 comparison for `HalfTilt.lower_of_sector` is the six-sector inequality.
+The [normalized domain](../Grothe/LowerAnalytic/HalfTiltSectorRectangle.lean) is
+$0\le w\le 10$, $0\le s\le 4.8$ and a unit vector in $\mathbb R^{10}$.
+For $s\ge 0.05$, the [reference fit](../Grothe/LowerAnalytic/HalfTiltODEReference.lean)
+uses radial error $2^{-27}$ times the specified weight and angular error $2^{-25}$
+per fitted polynomial. Together these cost at most $0.001s^2$ in the reference and
+its two responses, leaving $0.999s^2$ for the comparison with the cost.
 `HalfTilt.exterior_bound` proves the cap unconditionally for $t\le 0.75881$ and $t\ge 0.88175$.
 
 | number | what it is | where |

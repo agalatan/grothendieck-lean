@@ -206,6 +206,26 @@ and the [two moment identities](../Grothe/LowerAnalytic/HalfTiltHolomorphicTail.
 for the same weight as the directional tests. Thus `lower_of_sector` needs
 only `SectorComparison` in addition to the definition of a Grothendieck bound.
 
+[Normalization](../Grothe/LowerAnalytic/HalfTiltSectorRectangle.lean) reduces that
+comparison to two real variables and a unit vector in ten dimensions.
+For each row, [projection onto a line](../Grothe/LowerAnalytic/HalfTiltSectorAngles.lean)
+and [integration by parts](../Grothe/LowerAnalytic/HalfTiltODEProjected.lean)
+express the reference and its two signed responses in four scalar integrals.
+The [differential residual](../Grothe/LowerAnalytic/HalfTiltResidual.lean)
+controls each radial approximation on the entire half-line. Lean integrates the
+basis functions first [vertically](../Grothe/LowerAnalytic/HalfTiltODEVertical.lean)
+and then [over the angle](../Grothe/LowerAnalytic/HalfTiltODEMoments.lean).
+The [resulting fits](../Grothe/LowerAnalytic/HalfTiltODEReference.lean) cover
+all translations in $[0,10]$ for each of the three rows.
+
+For amplitudes at least $0.05$,
+[`rectangle_of_check`](../Grothe/LowerAnalytic/HalfTiltSectorCheck.lean)
+uses the residual allowance after the fit error. Each of the 49 Bernstein
+controls requires a Gram certificate that includes the errors on the cost
+coefficients. The [small-amplitude alternative](../Grothe/LowerAnalytic/HalfTiltSectorPanelResult.lean)
+pays for the singular disk by integrating a triangular bound on each ray.
+Both methods still need a covering with checked upper estimates.
+
 The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) bounds 39 distinct
 values of an integral over one complex Gaussian. Lean proves concavity in the
 noise variance, including at zero, using a [small-ball inequality](../Grothe/LowerAnalytic/HalfTiltSmallBall.lean)

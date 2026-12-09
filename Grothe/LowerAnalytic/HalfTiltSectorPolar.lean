@@ -25,7 +25,7 @@ def pairedRemainder (a : TiltRow) (d : Fin 6 → ℂ) (z : ℂ) : ℝ :=
   let x := translated a (d 0) z
   (excess x (expansion (perturb a d 1) z) + excess x (expansion (perturb a d (-1)) z)) / 2
 
-private theorem remainder_measurable (a : TiltRow) (d : Fin 6 → ℂ) :
+theorem remainder_measurable (a : TiltRow) (d : Fin 6 → ℂ) :
     Measurable (pairedRemainder a d) := by
   have hx : Continuous (translated a (d 0)) := (continuous_Lf _ _).add continuous_const
   have hs (s : ℂ) : Continuous (expansion (perturb a d s)) :=

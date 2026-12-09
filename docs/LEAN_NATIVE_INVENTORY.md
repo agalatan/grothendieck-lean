@@ -58,7 +58,13 @@ and the two standard endpoint tests for all three profiles. It uses a common
 mesh of 3,265 radial cells, rational interval arithmetic, and integer square
 roots. Lean proves the error bounds and the passage to integrals in
 [HalfTiltSliceEnclose](../Grothe/LowerAnalytic/HalfTiltSliceEnclose.lean).
-These checks do not enter `main_bounds`.
+The sector reference calculation also uses
+[`Sector.Radial.verified`](../Grothe/LowerAnalytic/HalfTiltRadialFits.lean)
+for the initial values, damping signs and differential residuals of the radial fits.
+[`Sector.Radial.panels_verified`](../Grothe/LowerAnalytic/HalfTiltODEPanels.lean)
+checks the three angular polynomials on each panel and the coverage of $[0,10]$.
+The [generator and integer replay](../research/conjecture-K/code/half-tilt-codex-4db8/ode_data.py)
+are independent of Lean's acceptance tests. These checks do not enter `main_bounds`.
 
 Lean kernel-checks the spectral polynomial majorants and scale chords for `Grothe.Lower.certMassRow`.
 The witness module took about four minutes to build on Linux with two CPUs available. The axiom
