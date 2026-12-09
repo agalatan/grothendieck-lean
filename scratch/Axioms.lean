@@ -8,8 +8,6 @@ import Grothe
 #print axioms Grothe.Chaos.Third.Statement.real_third_chaos_l1_lt_sqrt_two_div_pi
 #print axioms Grothe.Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
 #print axioms Grothe.Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
-#print axioms Grothe.Lower.FirstChaos.endpoint_eq
-#print axioms Grothe.Lower.FirstChaos.rounded_lt
 #print axioms Grothe.Lower.HalfTilt.endpoint_eq
 #print axioms Grothe.Lower.HalfTilt.rounded_lt
 #print axioms Grothe.Lower.ResponsePenalty.a_block
@@ -125,7 +123,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.CoupledStein.Grid.worst_le
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.payoff_split
 #print axioms Grothe.LowerAnalytic.FirstChaosProfile.phase_budget
-#print axioms Grothe.LowerAnalytic.FirstChaosProfile.scalar_cap
 #print axioms Grothe.LowerAnalytic.HalfTilt.Correction.average
 #print axioms Grothe.LowerAnalytic.HalfTilt.Correction.avoid
 #print axioms Grothe.LowerAnalytic.HalfTilt.Correction.integrable_pair
@@ -547,8 +544,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.witnessCap_of_VhatOf_le
 #print axioms Grothe.Statement.bounds_bddBelow
 #print axioms Grothe.Statement.constant_lt_of_upperBelow
-#print axioms Grothe.Statement.firstChaosEndpoint_le_of_tailNodeCaps
-#print axioms Grothe.Statement.first_chaos_endpoint
 #print axioms Grothe.Statement.half_tilt_endpoint
 #print axioms Grothe.Statement.main_bounds
 #print axioms Grothe.Upper.Bivariate.budgets_ok

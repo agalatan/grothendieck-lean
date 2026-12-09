@@ -2,7 +2,6 @@
 import Grothe.Upper.Result
 import Grothe.Lower.Cert.HalfTilt
 import Grothe.LowerAnalytic.HalfTiltResult
-import Grothe.LowerAnalytic.FirstChaosProfile
 
 /-!
 # The main result: `1.4022000518 < K_G^ℂ ≤ 1.4044916624`
@@ -24,12 +23,6 @@ That this upper bound is below Haagerup's value `1/γ†` is proved in the artic
 namespace Grothe.Statement
 
 open Grothe.LowerAnalytic
-
-/-- The earlier first-chaos endpoint. The high-amplitude part of the pure cubic
-proof reuses its scalar estimate `FirstChaosProfile.phase_budget`. -/
-theorem first_chaos_endpoint :
-    (Grothe.Lower.FirstChaos.endpoint : ℝ) ≤ complexGrothendieckConstant :=
-  firstChaosEndpoint_le_of_tailNodeCaps tailNodeCaps_cert ⟨_, Grothe.Upper.bound⟩
 
 /-- Every admissible matrix bound dominates the reciprocal of the pure cubic cap. -/
 theorem half_tilt_endpoint :

@@ -84,15 +84,14 @@ The outer ranges $t\le0.75881$ and $t\ge0.88175$ use the existing node caps.
 The high-amplitude argument also uses the following retuned payoff estimate.
 
 Let $T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$. The auxiliary witness is
-$T_w=(1-w)T_0+wP_{1,0}$. Its scalar cap $B_w$ gives an independent lower bound.
-[Payoff and transfer](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Exact endpoint](../Grothe/Lower/Cert/FirstChaos.lean).
+$T_w=(1-w)T_0+wP_{1,0}$. The proof uses the real payoff bound $B_w$ for this mixture.
+[Real payoff estimate](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Parameters](../Grothe/Lower/Cert/FirstChaos.lean) · [High-amplitude comparison](../Grothe/LowerAnalytic/HalfTiltEnd.lean).
 
 | Quantity | Exact value | Role |
 |---|---|---|
 | $w$ | $2639/10000000$ | weight on the first-chaos projector |
 | $\hat\varepsilon,\hat\nu$ | $25/31,\ 47/1953$ | normalized coefficients of the original identity-tail rows |
-| $B_w$ | `713238560401 / 1000000000000` | physical scalar cap |
-| $1/B_w$ | `1000000000000 / 713238560401` | earlier lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
+| $B_w$ | `713238560401 / 1000000000000` | upper bound on the real payoff of $T_w$ |
 
 For $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_{1,0}h\|$, the first-chaos payoff is $t^2-\|P_{1,0}k\|^2$.
 The certificate bounds the sum of the original normalized row payoff and the $t^2$ term with their retuned coefficients.
@@ -139,6 +138,7 @@ takes the analytic estimates as hypotheses.
 | `1.404554025` | an earlier upper bound of this repository: the initial twelve-preprocessor bivariate certificate (#856), $10^{27}/711969765819834623238463058 = 1.4045540246340\ldots$ rounded up to nine decimals | git history |
 | `1.404556392` | an earlier upper bound of this repository: the angular-selector mixture, $10^{27}/711968565817136711740669035 = 1.4045563919697\ldots$ rounded up to nine decimals | `Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/Bound.lean` |
 | `1.4020548774` | an earlier lower bound of this repository: coupled rows `07`, `09`, and `13` from $t = 2133/2560$ at weight $737/2500000$ before pricing dilated Stein plans at `muHi > √π/2` and coupling `(row06, row07)` on $[2043/2560, 41/50]$, $1/B = 250000000000/178309710993 = 1.4020548774812\ldots$ | git history |
+| `1.4020554349` | earlier lower bound from the retuned identity-tail witness, $1/B_w=1000000000000/713238560401$ | [history](../research/identity-tail/README.md) |
 | `1.4020514547` | an earlier lower bound of this repository: coupled rows `07`, `09`, and `13` at weight $3947/10000000$ before the all-buffer PVD sharp remote cubic energy cap $\tau^2 + t^2 \le \pi/4$, $1/B = 1000000000000/713240585153 = 1.4020514547492\ldots$ | git history |
 | `1.4020271923` | an earlier lower bound: the first-chaos retuning at weight $9856587/200000000000$ before coupling rows `07`, `09`, and `13`, $1/B = 1000000000000/713252927947$ | [earlier retuned Rice replay](../research/identity-tail/PRICED_RICE.md) |
 | `1.4020253021` | an earlier lower bound: the first-chaos retuning at weight $391473741/6250000000000$, $1/B = 500000000000/356626944773$, before the retuned row shares of #906 | git history |

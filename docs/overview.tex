@@ -171,10 +171,10 @@ Theorem \lean{HalfTilt.lower\_unconditional} applies the transfer to every admis
 matrix bound. The set of such bounds is nonempty by \lean{Grothe.Upper.bound}, so
 \lean{half\_tilt\_endpoint} gives the same lower bound for its infimum.
 
-\paragraph{The identity-tail certificate.}
+\paragraph{The auxiliary identity-tail estimate.}
 The existing node caps concern $T_0=P_1-eP_3+\nu(I-P_1-P_3)$, where
 $(e,\nu)=(191/250,47/2000)$. The mixture $T_w=(1-w)T_0+wP_1$ with
-$w=2639/10000000$ has scalar cap $713238560401/1000000000000$.
+$w=2639/10000000$ has real payoff at most $713238560401/1000000000000$.
 Below $t=2043/2560$, the envelope covers the first 10 amplitude intervals (11 segments) using mass tangents and tightened scalar rows.
 On $[2043/2560, 8862269255/10^{10}]$ (which covers $[\,2043/2560,\sqrt\pi/2\,]$, since $t\le\sqrt\pi/2$ on every unimodular pair),
 the envelope couples $(\text{row }06,\text{row }07)$ across 22 segments on $[2043/2560, 41/50]$, $(\text{row }07,\text{row }09)$
@@ -244,8 +244,9 @@ The sharp cubic first-moment inequality $\E|q|<\frac{\sqrt\pi}2\|q\|_2$ bounds b
 Stein-cut expectation in \lean{Plan.pricedAt} by $\text{muHi}=8862269255/10^{10}$; the underlying node caps remain certified for $93/100$.
 Each coupled Stein pair---$(0.82,0.83)$ on $[2043/2560,41/50]$, $(0.83,0.845)$ on $[41/50,27/32]$, and $(0.845,0.885)$ on
 $[27/32,8862269255/10^{10}]$---shares that scale, its fourth excess and the Gaussian gate.
-The certified node caps \lean{tailNodeCaps\_cert} and the mixed transfer give
-$1000000000000/713238560401\le\KG$ independently of Conjecture~K.
+For $t\ge 0.88175$, \lean{HalfTilt.high\_amplitude} combines this payoff estimate
+with the bound on the energy of the half-difference to remove the identity tail.
+This gives the cap $713165/10^6$ for the same pure cubic witness used at lower amplitudes.
 
 \subsection{The primal/dual viewpoint}
 For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel
