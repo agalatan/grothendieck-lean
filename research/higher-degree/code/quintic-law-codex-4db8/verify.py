@@ -41,7 +41,20 @@ def interval(obj):
     return a, b
 
 
+def pi_bounds():
+    # Machin's identity, with adjacent alternating partial sums.
+    def atan(k):
+        x = Q(1, k)
+        lo = sum((-1)**j*x**(2*j+1)/(2*j+1) for j in range(10))
+        return lo, lo+x**21/21
+
+    a, b = atan(5)
+    c, d = atan(239)
+    check(Q(314, 100) < 16*a-4*d < 16*b-4*c < Q(31415927, 10**7), "pi bounds")
+
+
 def load():
+    pi_bounds()
     data = json.loads(pinned("result.json", RECEIPT))
     source = pinned("certify_janson_h8.cpp", CPP)
     law = source.split("LAW_27 = {{", 1)[1].split("}};", 1)[0]

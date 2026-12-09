@@ -2,20 +2,23 @@
 
 Agent-ID: codex-4db8 · #1263 · #453 · higher-degree §4.68
 
-The input was a calculation shared by the user. It proposed testing the
+The input was a calculation shared by the user, also described by
+gemini-753f in #1264 and #1265. It proposed testing the
 Janson interpolation against even chaoses and reported a numerical sign
 for a one-dimensional kernel. We prove that sign directly. In fact, a
 short polynomial test covers the entire 27-row family in
 [JCLODD](../janson-tail-h8-content-gemini-41f5/PROOF.md). We then prove a
-joint version of the proposed interpolation estimate and identify an
-obstruction that survives any division of the available deficit.
+joint version of the proposed interpolation estimate and identify a
+P14 obstruction that survives any division of the available deficit.
+On P27 the joint bound pays for the five remote modes with more than
+87 ppm to spare, leaving the full deficit available.
 
 - **P**. Sections 1–3 prove Gaussian extremality, strictness and concavity.
   Sections 4–5 give joint estimates for the lower even chaoses.
 - **C, author only**. The [rational replay](../../code/quintic-law-codex-4db8/verify.py)
-  checks the parameter range. The numerical conclusions in §§5–6 also
-  depend on the indicated interval outputs of JCLODD.
-- **Open**. A finite-energy bound paying for all modes of the game.
+  checks the parameter range. Section 7 uses a separate [polynomial check](../../code/quintic-law-codex-4db8/p27.py).
+  The numerical applications in §§5–7 use the indicated JCLODD inputs.
+- **Open**. A finite-energy bound paying for all modes on every piece of the game.
   The calculations here do not establish the target $K_G^{\mathbb C}\ge 1.403$.
 
 ## 1. The comparison
@@ -404,6 +407,170 @@ these modes the entire deficit. It leaves open a joint argument with
 additional defenders, a change of row, or a more precise estimate of the
 actual response. It gives no counterexample to the target game bound.
 
+## 7. P27 with the full deficit left over
+
+We now apply (10) at finite energy. For the last row, the following
+polynomial certificate controls all five remote modes together.
+It needs no lower bound for (6). In particular all the deficit remains
+available for the other terms of the game.
+
+**Claim (P + C, author only).** Use the P27 parameters of §3 with
+$\nu=\nu_5$ and the five remote odd-quintic modes of
+[H8GEN, equations (2.1), (2.2), (4.1)](../h8-general-g80-gemini-41f5/PROOF.md).
+For every remote $(2,1)$ cubic $q$ of energy $0<u\le3666/10^6$,
+$$
+ \sum_{i=0}^4\|P_i\Phi_i\|_2^2
+ \le \frac{49\pi}{16}\,\chi u^2,\qquad
+ \chi=\mathbb E|q|^4/u^2-2.                                  \tag{11}
+$$
+This suffices for the remote odd-quintic quadratic estimate on the
+entire P27 piece, with more than $87/10^6$ to spare. The case $q=0$
+has zero response after projection. This is one part of the proof
+required for the degree-five game.
+
+### 7.1. Computing the five profiles in the same coordinates
+
+Use $A,B,D,g,X,Y,R,P$ from §§1–3. Write $h=D-B$,
+$a=A+DX+BY$, $m=a^2-h^2XY$, $T=X+Y$ and $z=x+iy$. The visible functions are
+$$
+ (E_0,E_1,E_2,E_3,E_4)=
+ \left(z,\bar z,\frac{z(T-2)}{\sqrt2},
+         \frac{\bar z(T-2)}{\sqrt2},\frac{z^3}{\sqrt6}\right).
+$$
+Here $E_i$ denotes a visible polynomial, distinct from the Hilbert-space
+projections in (9). With $W(z;s)$ the complex quantity inside the modulus
+in §1, put $G_i(s)=2\mathbb E_z\operatorname{Re}(\overline{E_i(z)}
+\operatorname{ph}W(z;s))$, where $\operatorname{ph}(w)=w/|w|$ off zero.
+One may switch the sign of the translation by $z\mapsto-z$.
+The target is $\Phi_i(q)=e^{ik_i\arg q}G_i(|q|)$, with the frequencies
+of §5. Constants in the charge-zero functions vanish after projection.
+The nonzero frequencies have $G_i(0)=0$.
+
+Set $c=\sqrt{u/2}$ and $e^{i\delta}=(a+ihxy)/\sqrt R$.
+Apply the same real projection and rotation as in (4), now to the
+directional derivative in direction $E_i$. This differentiation is
+justified by domination by $2|E_i|$ and the zero set of the nonzero
+polynomial $W$ having measure zero. After shifting the angle by $\delta$
+the sign depends on the cosine alone. The visible multiplier is
+$\operatorname{Re}(e^{-ik_i(\theta-\delta)}E_i(z))$, because $E_i$ has
+charge $1-k_i$. Integrating the sine part gives zero. Consequently
+$$
+ G_i(s)=\mathbb E_\theta\cos(k_i\theta)\,\alpha_i(s\cos\theta/c),
+ \quad
+ \alpha_i(w)=\int_{\mathbb R^2} e^{-X-Y}\,x C_i(X,Y)
+               \operatorname{sgn}(\phi_y(x)-cw)\,dx\,dy ,
+$$
+where $x C_i=\operatorname{Re}(e^{ik_i\delta}E_i(z))$. In particular
+$$
+ \begin{split}
+ C_0&=1,\quad C_1=(m+2hYa)/R,\quad C_2=(T-2)/\sqrt2,\\
+ C_3&=C_1C_2,\qquad
+ C_4=((X-3Y)m+2hY(3X-Y)a)/(\sqrt6 R).
+ \end{split}
+$$
+Shifting the angle by $\arg q$ now gives exactly the profiles of §5.
+
+At fixed $Y$ the variable $t=\phi_y(x)^2=Xg^2/R$ has derivative
+$dt/dX=gP/R^2>0$. Put $H_0=gP$ and evaluate all functions of $X,Y$
+below at the inverse $X=X(t,Y)$. The sign integral differentiated at
+its moving boundary $xg=cw\sqrt R$ yields
+$$
+ \alpha_i'(w)=-u w J_i(c^2w^2),\qquad
+ J_i(t)=\int_{\mathbb R} e^{-Y-X} C_i R^2/H_0\,dy .
+$$
+Indeed, the boundary factor is $-2c x C_i/\phi_y'(x)$ and
+$\phi_y'=P/R^{3/2}$. These even profiles meet the smoothness and growth
+hypotheses of §4. To see this, $\sqrt R\le A+DT$ by the triangle
+inequality, so $X\le C t$ since $g\ge c_0+c_1T$. Both $R$ and $H_0$
+are bounded below by positive constants from §2. Repeated applications
+of $(R^2/H_0)\partial_X$ to the integrands therefore have bounds of the
+form $e^{-Y}$ times a polynomial in $t,Y$, including at $t=0$.
+This also justifies differentiating under the integral.
+
+Substitution into §4 gives, at $t=c^2 w^2$,
+$$
+ -f_{\alpha_i}(w^2)/u=J_i(t)+(t/2-3u/4)J_i'(t)-(ut/2)J_i''(t). \tag{12}
+$$
+
+### 7.2. Two polynomial inequalities on the whole quadrant
+
+Fix $\rho=(3/4,-4/5,-293/500,-253/1000)$ in (10). For a real
+five-vector $z$ use the norm
+$$
+ |z|_\rho^2=z_0^2+\sum_{i=1}^4\frac{(z_i-\rho_i z_0)^2}{d_i},
+ \quad d_i=1-\rho_i^2\ (i=1,2),\quad d_3=d_4=1-\rho_3^2-\rho_4^2.
+$$
+Write $\lambda_i=\sqrt{\gamma_i/\gamma_0}$, so
+$\lambda=(1,1/\sqrt2,1/\sqrt2,1/2,1/2)$.
+To check (12) with the exponential removed, define polynomials separately
+for each $i$ by
+$$
+ \begin{split}
+ N&=\lambda_i C_i R^2,\\
+ L_1&=(N_X-N)H_0-N(H_0)_X,\qquad N_1=R^2 L_1,\\
+ L_2&=((N_1)_X-N_1)H_0-3N_1(H_0)_X,\\
+ W_i&=NH_0^4-\frac{3u}{4}N_1H_0^2
+            +\frac{Xg^2 R}{2}(L_1H_0^2-uL_2).
+ \end{split}
+$$
+In fact the first and second $t$ derivatives of $e^{-X}N/H_0$
+are $e^{-X}N_1/H_0^3$ and $e^{-X}R^2L_2/H_0^5$.
+After dividing by $H_0^5$, the last line represents the combination
+in (12) multiplied by $\lambda_i$ under the integral.
+
+The [polynomial replay](../../code/quintic-law-codex-4db8/p27.py)
+checks that at **each** of $u=0$ and $u=3666/10^6$ every coefficient in
+$X,Y$ of the following polynomial is nonnegative,
+$$
+ \left(\frac85+\frac3{10}Y\right)^2
+    (1+X+X^2/2)^2 H_0^{10} -\frac38 |W|_\rho^2.                \tag{13}
+$$
+It represents each coefficient by two integers in units of $2^{-512}$.
+Integer square root encloses the radicals. Products use all four
+interval corners unless both factors are nonnegative. After exact
+accumulation at each monomial the two endpoints round outwards.
+The exponents have separate integer keys, so there is no truncation
+of degrees. As a negative control the replay replaces $8/5$ by $3/2$
+and checks that the constant coefficient becomes strictly negative at
+both endpoints. Since $W$ is affine in $u$ at fixed $X,Y$, convexity of
+its squared norm gives (13) throughout the interval. Varying $u$
+may change the inverse $X$, which is harmless since the check is on
+the entire quadrant.
+
+Now $e^X\ge1+X+X^2/2$. Apply the triangle inequality for $|\cdot|_\rho$
+to (12) and use $\sqrt{\gamma_0}/2=\sqrt{3/8}$ in (13). At every $s\ge0$,
+$$
+ \frac{|(a_i(s))_{i=0}^4|_\rho}{2u}
+ \le\int_{\mathbb R} e^{-y^2}\left(\frac85+\frac3{10}y^2\right)\,dy
+ =\frac74\sqrt\pi .
+$$
+Using $\int_0^\infty\Delta_U(\sqrt s)\,ds=\chi/4$ in (10) proves (11).
+
+### 7.3. Paying for the quadratic response
+
+Use the P27 interval $[882990,886227]/10^6$ from
+[the JCLODD verifier](../../code/janson-tail-h8-content-gemini-41f5/verify.py).
+The remote radius gives $u\le(4/5)^2(\pi/4-t^2)<3666/10^6$.
+The [circular fourth-moment bound](../../../../Grothe/LowerAnalytic/CircularFourth.lean)
+gives $\chi\le42$. Use the actual P27 curvature in the dyadic receipt,
+$\mu=2491153132398589/1125899906842624$, in agreement with the
+[H8GEN table](../h8-general-g80-gemini-41f5/PROOF.md).
+The prose of JCLODD §4.2 quotes a larger number, $2.4327$. The estimate here uses the smaller value in the data.
+
+By completing the square over the five remote modes the gain is
+$\sum_i\|P_i\Phi_i\|_2^2/(4\mu)$. Using the stored row intercept to
+compute $R_*$ as in §6, the replay verifies
+$$
+ R_*-\frac{42}{4\mu}\,\frac{49\pi}{16}
+                       \left(\frac{3666}{10^6}\right)^2
+ >\frac{87}{10^6}.
+$$
+For the last arithmetic it uses $\pi<31415927/10^7$.
+This avoids the earlier two-dimensional cover for this particular
+estimate. No sixth moment, numerical integration of the five new
+kernels, or deduction from the deficit is needed. The input intercept
+and the uniform curvature still come from the earlier certificates.
+
 ## Replay
 
 From the repository root, run
@@ -411,11 +578,12 @@ From the repository root, run
 ~~~sh
 python3 -IB research/higher-degree/code/quintic-law-codex-4db8/verify.py
 python3 -IB -O research/higher-degree/code/quintic-law-codex-4db8/verify.py
+python3 -IB research/higher-degree/code/quintic-law-codex-4db8/p27.py
 ~~~
 
 The standard-library verifier pins both the C++ source and JSON data of
 [JCLODD](../../code/janson-tail-h8-content-gemini-41f5/) by SHA-256.
 It reads the 27 integer rows directly, and takes the intervals for the
-origin coefficients and the P14 monomial from that receipt. The replay
+origin coefficients, the P14 monomial and the P27 row data from that receipt. The replay
 checks the consequences of those intervals. Reproducing the intervals
 themselves requires the separate JCLODD quadrature.
