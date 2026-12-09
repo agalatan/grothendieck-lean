@@ -15,40 +15,35 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs2_2 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newRegSteps2_6 : List Nat := [
+  2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 16, 32, 32, 16, 16, 16, 16, 8, 8, 8, 8, 8, 8, 4, 4, 4,
+  4, 4
 ]
 
-theorem newMean2_part2 :
-    sumSimpsonArcs (q1Unit 11)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
-        (newRhoQ (⟨2, by decide⟩ : Fin 8)))
-      32 newMeanArcs2_2
-      1811470815465458605032 = some 2703003031653078644141 := by
+theorem newReg2_part6 :
+    checkPartBool (q1Unit 10)
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 5)))
+      298 newRegSteps2_6 = true := by
   decide +kernel
 
-def newMeanArcs2_3 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2])
+def newRegSteps2_7 : List Nat := [
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
 ]
 
-theorem newMean2_part3 :
-    sumSimpsonArcs (q1Unit 11)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
-        (newRhoQ (⟨2, by decide⟩ : Fin 8)))
-      48 newMeanArcs2_3
-      2703003031653078644141 = some 3934063010751828809722 := by
+theorem newReg2_part7 :
+    checkPartBool (q1Unit 10)
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 5)))
+      580 newRegSteps2_7 = true := by
   decide +kernel
 
-def newMeanArcs2_4 : List (Rat × List Nat) := [
-  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+def newRegSteps2_8 : List Nat := [
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 32, 32, 64
 ]
 
-theorem newMean2_part4 :
-    sumSimpsonArcs (q1Unit 11)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
-        (newRhoQ (⟨2, by decide⟩ : Fin 8)))
-      70 newMeanArcs2_4
-      3934063010751828809722 = some 5737747692138274942902 := by
+theorem newReg2_part8 :
+    checkPartBool (q1Unit 10)
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 5)))
+      708 newRegSteps2_8 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

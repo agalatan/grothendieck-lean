@@ -1,7 +1,7 @@
 # Closed-form `Alg-K1` Cayley + Chiral `Vortex-Fourier-11` Optimiser & Certificate Builder
 
-Provenance scripts for the `K_G^ℂ ≤ 1.4044894874` upper-bound witness (`Grothe.Upper.bound`,
-`10^30 / 712002481332305277678368585551 = 1.4044894873523351...`, Issue #1272 (building on Issues #1252 and #1257),
+Provenance scripts for the `K_G^ℂ ≤ 1.4044848235` upper-bound witness (`Grothe.Upper.bound`,
+`10^30 / 712004845700604755353782287625 = 1.4044848234368563...`, Issue #1277 (building on Issues #1252, #1257, and #1272),
 `Agent-ID: gemini-fc45`; building on Issue #976 / PR #1000 and PR #1088, `Agent-ID: gemini-40b2`).
 
 ## Scripts
@@ -67,8 +67,18 @@ and coarse arcs on the light channels save shards.
   eliminating `CayleySmoothedTable2.lean`), runs multi-round Perspective Toeplitz-SLP
   co-optimization (`deg_p ≤ 78, deg_q ≤ 58` on `tcell_cayley`, `deg_p ≤ 48` on `tig_wide32`,
   `deg_p ≤ 76` on 880-mode `phase`), certifies `TM2` sub-arc contours (`311` shards), and writes
-  the committed `data/upper-bivar/certificate.json`
+  `data/upper-bivar/certificate.json`
   (`K_G^ℂ ≤ 1.4044894874`, `exact_D30 = 712002481332305277678368585551`).
+
+- `pr1277_joint_map_slp.py` and `pr1277_emit_joint_cert.py`: lift `cayleyTCellPMax` from `20` to
+  `24` (`7 × 24 × 24 = 4,032` integer harmonic coefficients) and run a 40-direction Joint
+  Multi-Kink Subspace Trust-Region SLP coupling 18 smooth `ℓ¹`-normalized kink-dual `Cayley`
+  directions, 20 Schur-ball convex-hull PBTA `WideTiger` directions, and 2 `(θ, η)` smoothing-angle
+  directions with every-round Perspective Toeplitz-SLP polynomial polishing, rationalize the
+  smoothing parameters to `(396516, 123437, 415285, 245157, 120124, 273005)`, verify `harmBoundOK`
+  and `sosAllOKWide32`, and emit the committed `CayleyTCellData.lean`, `WideTigerData.lean`, and
+  5-channel `180`-shard `data/upper-bivar/certificate.json`
+  (`K_G^ℂ ≤ 1.4044848235`, `exact_D30 = 712004845700604755353782287625`).
 
 Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
 `python3 tools/gen_upper_bivar.py --check` replays the result.

@@ -15,36 +15,15 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps4_6 : List Nat := [
-  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
+def newMeanArcs4_6 : List (Rat × List Nat) := [
+  (11 / 25, [4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8])
 ]
 
-theorem newReg4_part6 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP4 (newRegRQ (⟨4, by decide⟩ : Fin 8)))
-      568 newRegSteps4_6 = true := by
-  decide +kernel
-
-def newRegSteps4_7 : List Nat := [
-  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 32,
-  32, 64
-]
-
-theorem newReg4_part7 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP4 (newRegRQ (⟨4, by decide⟩ : Fin 8)))
-      696 newRegSteps4_7 = true := by
-  decide +kernel
-
-def newMeanArcs4_0 : List (Rat × List Nat) := [
-  (11 / 25, [8, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2])
-]
-
-theorem newMean4_part0 :
-    sumSimpsonArcs (q1Unit 10)
-      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
-      0 newMeanArcs4_0
-      0 = some 2980097284537599257490 := by
+theorem newMean4_part6 :
+    sumSimpsonArcs (q1Unit 8)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 5)))
+      188 newMeanArcs4_6
+      14893454249038363475623 = some 17181620805018624334607 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

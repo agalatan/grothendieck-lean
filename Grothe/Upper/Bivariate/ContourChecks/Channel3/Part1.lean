@@ -14,37 +14,26 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps3_3 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+def newMeanArcs3_3 : List (Rat × List Nat) := [
+  (11 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newReg3_part3 :
-    checkPartBool (q1Unit 11)
-      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
-        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
-      439 newRegSteps3_3 = true := by
+theorem newMean3_part3 :
+    sumSimpsonArcs (q1Unit 7)
+      (antiLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
+      66 newMeanArcs3_3
+      4472702067344765669242 = some 5906218038697717593710 := by
   decide +kernel
 
-def newRegSteps3_4 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+def newMeanArcs3_4 : List (Rat × List Nat) := [
+  (11 / 25, [2, 4, 4, 4, 8, 8])
 ]
 
-theorem newReg3_part4 :
-    checkPartBool (q1Unit 11)
-      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
-        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
-      471 newRegSteps3_4 = true := by
-  decide +kernel
-
-def newRegSteps3_5 : List Nat := [
-  2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 16, 16, 16
-]
-
-theorem newReg3_part5 :
-    checkPartBool (q1Unit 11)
-      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
-        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
-      514 newRegSteps3_5 = true := by
+theorem newMean3_part4 :
+    sumSimpsonArcs (q1Unit 7)
+      (antiLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5)))
+      98 newMeanArcs3_4
+      5906218038697717593710 = some 6891220838165472795794 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

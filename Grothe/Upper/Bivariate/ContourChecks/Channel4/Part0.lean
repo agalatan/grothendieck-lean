@@ -14,34 +14,39 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps4_0 : List Nat := [
-  16, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+def newMeanArcs4_0 : List (Rat × List Nat) := [
+  (97 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
+  (11 / 25, [1, 1, 1])
 ]
 
-theorem newReg4_part0 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP4 (newRegRQ (⟨4, by decide⟩ : Fin 8)))
-      0 newRegSteps4_0 = true := by
+theorem newMean4_part0 :
+    sumSimpsonArcs (q1Unit 8)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 5)))
+      0 newMeanArcs4_0
+      0 = some 968931731756585993298 := by
   decide +kernel
 
-def newRegSteps4_1 : List Nat := [
-  2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+def newMeanArcs4_1 : List (Rat × List Nat) := [
+  (11 / 25, [1, 1, 1]),
+  (2 / 5, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newReg4_part1 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP4 (newRegRQ (⟨4, by decide⟩ : Fin 8)))
-      124 newRegSteps4_1 = true := by
+theorem newMean4_part1 :
+    sumSimpsonArcs (q1Unit 8)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 5)))
+      16 newMeanArcs4_1
+      968931731756585993298 = some 2656237902224596386630 := by
   decide +kernel
 
-def newRegSteps4_2 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+def newMeanArcs4_2 : List (Rat × List Nat) := [
+  (2 / 5, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2])
 ]
 
-theorem newReg4_part2 :
-    checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP4 (newRegRQ (⟨4, by decide⟩ : Fin 8)))
-      164 newRegSteps4_2 = true := by
+theorem newMean4_part2 :
+    sumSimpsonArcs (q1Unit 8)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 5)))
+      32 newMeanArcs4_2
+      2656237902224596386630 = some 4787111443063970327339 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
