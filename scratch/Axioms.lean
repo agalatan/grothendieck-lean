@@ -112,8 +112,10 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.CoupledRows.coupled_bound_above
 #print axioms Grothe.LowerAnalytic.CoupledRows.coupled_profile_above
 #print axioms Grothe.LowerAnalytic.CoupledRows.pairGainGen_concave
+#print axioms Grothe.LowerAnalytic.CoupledRows.prices0607_hold
 #print axioms Grothe.LowerAnalytic.CoupledRows.prices0709_hold
 #print axioms Grothe.LowerAnalytic.CoupledRows.prices0913_hold
+#print axioms Grothe.LowerAnalytic.CoupledRows.row06_slabCovers
 #print axioms Grothe.LowerAnalytic.CoupledRows.row07_slabCovers
 #print axioms Grothe.LowerAnalytic.CoupledRows.row09_slabCovers
 #print axioms Grothe.LowerAnalytic.CoupledRows.row13_slabCovers
@@ -548,7 +550,6 @@ import Grothe
 #print axioms Grothe.Upper.Bivariate.newMean6_ok
 #print axioms Grothe.Upper.Bivariate.newMean7_ok
 #print axioms Grothe.Upper.Bivariate.newMean8_ok
-#print axioms Grothe.Upper.Bivariate.newMean9_ok
 #print axioms Grothe.Upper.Bivariate.newReg0_ok
 #print axioms Grothe.Upper.Bivariate.newReg1_ok
 #print axioms Grothe.Upper.Bivariate.newReg2_ok
@@ -558,7 +559,6 @@ import Grothe
 #print axioms Grothe.Upper.Bivariate.newReg6_ok
 #print axioms Grothe.Upper.Bivariate.newReg7_ok
 #print axioms Grothe.Upper.Bivariate.newReg8_ok
-#print axioms Grothe.Upper.Bivariate.newReg9_ok
 #print axioms Grothe.Upper.Bivariate.new_tails_rat_ok
 #print axioms Grothe.Upper.Bivariate.reciprocal_eq
 #print axioms Grothe.Upper.Bivariate.tail_after_parseval

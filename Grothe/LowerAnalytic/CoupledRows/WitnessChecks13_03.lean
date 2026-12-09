@@ -14,102 +14,102 @@ set_option maxRecDepth 40000
 set_option maxHeartbeats 4000000
 
 theorem w13_60_checked :
-    w13_60.Checked mesh13 row13FullNodes row13Smax := by
+    w13_60.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_61_checked :
-    w13_61.Checked mesh13 row13FullNodes row13Smax := by
+    w13_61.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_62_checked :
-    w13_62.Checked mesh13 row13FullNodes row13Smax := by
+    w13_62.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_63_checked :
-    w13_63.Checked mesh13 row13FullNodes row13Smax := by
+    w13_63.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_64_checked :
-    w13_64.Checked mesh13 row13FullNodes row13Smax := by
+    w13_64.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_65_checked :
-    w13_65.Checked mesh13 row13FullNodes row13Smax := by
+    w13_65.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_66_checked :
-    w13_66.Checked mesh13 row13FullNodes row13Smax := by
+    w13_66.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_67_checked :
-    w13_67.Checked mesh13 row13FullNodes row13Smax := by
+    w13_67.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_68_checked :
-    w13_68.Checked mesh13 row13FullNodes row13Smax := by
+    w13_68.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_69_checked :
-    w13_69.Checked mesh13 row13FullNodes row13Smax := by
+    w13_69.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_70_checked :
-    w13_70.Checked mesh13 row13FullNodes row13Smax := by
+    w13_70.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_71_checked :
-    w13_71.Checked mesh13 row13FullNodes row13Smax := by
+    w13_71.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_72_checked :
-    w13_72.Checked mesh13 row13FullNodes row13Smax := by
+    w13_72.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_73_checked :
-    w13_73.Checked mesh13 row13FullNodes row13Smax := by
+    w13_73.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_74_checked :
-    w13_74.Checked mesh13 row13FullNodes row13Smax := by
+    w13_74.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_75_checked :
-    w13_75.Checked mesh13 row13FullNodes row13Smax := by
+    w13_75.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_76_checked :
-    w13_76.Checked mesh13 row13FullNodes row13Smax := by
+    w13_76.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_77_checked :
-    w13_77.Checked mesh13 row13FullNodes row13Smax := by
+    w13_77.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_78_checked :
-    w13_78.Checked mesh13 row13FullNodes row13Smax := by
+    w13_78.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 
 theorem w13_79_checked :
-    w13_79.Checked mesh13 row13FullNodes row13Smax := by
+    w13_79.Checked mesh0613 row13FullNodes row13Smax := by
   unfold SparseStein.Witness.Checked
   decide +kernel
 

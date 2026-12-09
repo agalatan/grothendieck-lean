@@ -8,20 +8,20 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4020548774 < K \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4020554349 < K \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.4020548774` | `14020548774 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
-| upper bound (weak, $\le$) | `1.4044933607` | `14044933607 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
+| lower bound (strict) | `1.4020554349` | `14020554349 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| upper bound (weak, $\le$) | `1.4044916624` | `14044916624 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
 `main_bounds` reads
 
 ```lean
 theorem main_bounds :
-    (14020548774 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
-      complexGrothendieckConstant ≤ 14044933607 / 10000000000
+    (14020554349 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+      complexGrothendieckConstant ≤ 14044916624 / 10000000000
 ```
 
 It has no hypotheses. Its axioms are Lean's three standard ones and `native_decide` facts that are all among those
@@ -32,8 +32,8 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `250000000000 / 178309710993` | $1.402054877481206753\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
-| upper bound ($K \le$) | $10^{30}/712000517754988500304244238354$ | $1.404493360697410369\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
+| lower endpoint ($\le K$) | `1000000000000 / 713238560401` | $1.402055434913356017\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
+| upper bound ($K \le$) | $10^{30}/712001378723155619425487648057$ | $1.404491662352279832\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
 $\lvert\sum a_{ij}\overline{\varepsilon_i}\delta_j\rvert$ over unimodular scalars and $V(A)$ the supremum of
@@ -41,8 +41,8 @@ $\lvert\sum a_{ij}\langle x_i,y_j\rangle\rvert$ over unit vectors of a complex H
 (`scalarOpt`, `vectorOpt` in `Grothe/Statement.lean`). A number $K$ is a *Grothendieck bound* (`IsBound K`) if
 $V(A)\le K\,C(A)$ for every $A$, and $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds.
 
-- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712000517754988500304244238354)`. For every finite
-  complex matrix, $V(A)\le [10^{30}/712000517754988500304244238354]\,C(A)$.
+- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712001378723155619425487648057)`. For every finite
+  complex matrix, $V(A)\le [10^{30}/712001378723155619425487648057]\,C(A)$.
 - Lower bound: every Grothendieck bound is at least the lower endpoint; for every $K$ below the endpoint some
   matrix has $V(A) > K\,C(A)$.
 
@@ -52,7 +52,7 @@ $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt = 0.711958659\ld
 is the value Haagerup proposed for $K$ in 1987. The comparison $K < 1/\gamma^\dagger$ is proved in the article's package [`haagerup-article/anc`](../haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` (from
 its own bound and $0.711958633 < \gamma^\dagger < 0.711958683$); the main target does not define $\gamma^\dagger$.
 
-The upper bound is below Haagerup's value by about $8.25\cdot10^{-5}$. Haagerup's own 1987 theorem is the weaker
+The upper bound is below Haagerup's value by about $8.43\cdot10^{-5}$. Haagerup's own 1987 theorem is the weaker
 bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
@@ -63,16 +63,16 @@ $T=(1-w)T_0+wP_{1,0}$. Its vector payoff tends to one, so its scalar cap $B$ giv
 
 | Quantity | Exact value | Role |
 |---|---|---|
-| $w$ | $737/2500000$ | weight on the first-chaos projector |
+| $w$ | $2639/10000000$ | weight on the first-chaos projector |
 | $\hat\varepsilon,\hat\nu$ | $25/31,\ 47/1953$ | normalized coefficients of the original identity-tail rows |
-| $B$ | `178309710993 / 250000000000` | physical scalar cap |
-| $1/B$ | `250000000000 / 178309710993` | exact lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
+| $B$ | `713238560401 / 1000000000000` | physical scalar cap |
+| $1/B$ | `1000000000000 / 713238560401` | exact lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
 
 For $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_{1,0}h\|$, the first-chaos payoff is $t^2-\|P_{1,0}k\|^2$.
 The certificate bounds the sum of the original normalized row payoff and the $t^2$ term with their retuned coefficients.
-Below $t=2133/2560$, the original amplitude segments cover the range. On $[2133/2560, 27/32]$, rows `0.83` (`row07`) and `0.845` (`row09`) are coupled on the nineteen common fourth-excess intervals; on $[27/32, 8862269255/10^{10}]$, rows `0.845` (`row09`) and `0.885` (`row13`) are coupled in the same way, and the sharp remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ (`BufferedCubicRadius.pres_sq_add_tOf_sq_le_pi_div_four`) bounds both the residual-scale cutoffs and the tangent Rice energy gains up to $\sqrt\pi/2 < 8862269255/10^{10}$.
+Below $t=2043/2560$, the original amplitude segments cover the range. On $[2043/2560, 41/50]$, rows `0.82` (`row06`) and `0.83` (`row07`) are coupled on the nineteen common fourth-excess intervals; on $[41/50, 27/32]$, rows `0.83` (`row07`) and `0.845` (`row09`) are coupled; and on $[27/32, 8862269255/10^{10}]$, rows `0.845` (`row09`) and `0.885` (`row13`) are coupled in the same way, with the sharp remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ (`BufferedCubicRadius.pres_sq_add_tOf_sq_le_pi_div_four`) bounding both the residual-scale cutoffs and the tangent Rice energy gains up to $\sqrt\pi/2 < 8862269255/10^{10}$.
 
-Across the nineteen synchronized shape intervals, dilating verified plain Stein polynomials from `RowData07`, `RowData09`, and `RowData13` (`SparseStein.Plan`) supplies dense expectation chords, combined on `row09` with its tightened antiholomorphic Stein knots. The outward integer grid checker verifies every stop band and endpoint weight, while $\tau^2 \le \pi/4 - t^2$ certifies both the scale cutoffs (`tauSqSharp`) and tangent energy pricing (`tauSqTang`) on peak segments. Concavity of the two-row Schur complement (`pairGainGen_concave`) interpolates the gate surplus between segment endpoints. [Buffered PVD and sharp Rice cap](../Grothe/LowerAnalytic/BufferedCubicRadius.lean) · [Coupled soundness](../Grothe/LowerAnalytic/CoupledRows/Soundness.lean) · [Coupled envelope](../Grothe/LowerAnalytic/CoupledRows/Envelope.lean) · [Mixed amplitude profile](../Grothe/LowerAnalytic/FirstChaosProfile.lean).
+Across the nineteen synchronized shape intervals, dilating verified plain Stein polynomials from `RowData06`, `RowData07`, `RowData09`, and `RowData13` and pricing their linear first-moment term at the sharp cubic radius upper bound `muHi = 8862269255 / 10^{10}` (`SparseStein.Plan.pricedAt`) supplies dense expectation chords, combined on `row09` with its tightened antiholomorphic Stein knots. The outward integer grid checker verifies every stop band and endpoint weight, while $\tau^2 \le \pi/4 - t^2$ certifies both the scale cutoffs (`tauSqSharp`) and tangent energy pricing (`tauSqTang`) on peak segments. Concavity of the two-row Schur complement (`pairGainGen_concave`) interpolates the gate surplus between segment endpoints. [Buffered PVD and sharp Rice cap](../Grothe/LowerAnalytic/BufferedCubicRadius.lean) · [Coupled soundness](../Grothe/LowerAnalytic/CoupledRows/Soundness.lean) · [Coupled envelope](../Grothe/LowerAnalytic/CoupledRows/Envelope.lean) · [Mixed amplitude profile](../Grothe/LowerAnalytic/FirstChaosProfile.lean).
 
 The mass row uses $\lambda=1/2$, $c=2\hat\nu+\lambda=2141/3906$ and $\delta=3/4$.
 At witness scale $\tau$, its potential $\varphi_c(\tau v/\delta)$ changes from quadratic to affine
@@ -80,16 +80,16 @@ at $v=c\delta/(\hat\varepsilon\tau)$. Lean checks both branches in the kernel. [
 
 ## Behind the upper bound
 
-The certificate mixes bivariate closed-form rational-Chebyshev algebraic unit-disk Cayley cell channels (`cayleyTCellRows` at Pythagorean parameters `(924825/968633, 288008/968633)` and `(145435/165037, 78012/165037)`, and `cayleyTCellRows2` at `(23187/24245, 7084/24245)` and `(87841/98209, 43920/98209)`, 251 head terms each, from `2,800` integer harmonic coefficients on a `160 × 160` dyadic mesh in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `37` in `X = t^2` and `Q(0) = 0`), extended multi-term phase rounding (`phaseMuList 881`, 881 head terms), and three wide non-uniform dyadic 32-bit reflected-tiger vortex channels (`wideTigMuList` on `112 × 144 × 64`, `mCenter = 31`, `aMax = 33`, 251 head terms) in `Grothe/Upper/Bivariate/`. Taking absolute values after mixing all interval heads preserves signed cancellation, and every disk positivity check, piecewise-`j` sub-arc Hardy circle budget, and rational tail comparison after Parseval head-energy subtraction (`headParsevalLo`) reduces in Lean's kernel.
+The certificate mixes bivariate closed-form rational-Chebyshev algebraic unit-disk Cayley cell channels (`cayleyTCellRows` at Pythagorean parameters `(924825/968633, 288008/968633)` and `(145435/165037, 78012/165037)`, and `cayleyTCellRows2` at `(23187/24245, 7084/24245)` and `(87841/98209, 43920/98209)`, 251 head terms each, from `2,800` integer harmonic coefficients on a `160 × 160` dyadic mesh in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `40` in `X = t^2` and `Q(0) = 0`), extended multi-term phase rounding (`phaseMuList 881`, 881 head terms), and three wide non-uniform dyadic 32-bit reflected-tiger vortex channels (`wideTigMuList` on `112 × 144 × 64`, `mCenter = 31`, `aMax = 33`, 251 head terms) in `Grothe/Upper/Bivariate/`. Taking absolute values after mixing all interval heads preserves signed cancellation, and every disk positivity check, piecewise-`j` sub-arc Hardy circle budget, and rational tail comparison after Parseval head-energy subtraction (`headParsevalLo`) reduces in Lean's kernel.
 
 | quantity | exact value | Lean declaration |
 |---|---|---|
 | target slope | `1` | `Bivariate.center` |
-| weighted head deviation | at most `287999460425868 / 10^15` | `Bivariate.head_ok` |
-| weighted sum of the tail caps | `21819143499695755761646 / 10^30` | weighted error in `Bivariate.residual` |
-| total residual | `287999482245011499695755761646 / 10^30` | `Bivariate.residual_eq` |
-| transfer factor | `10^30 / 712000517754988500304244238354` | `Grothe.Upper.Bivariate.isBound`, `Grothe.Upper.bound` |
-| bound rounded upward | `14044933607 / 10000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
+| weighted head deviation | at most `287998562460740 / 10^15` | `Bivariate.head_ok` |
+| weighted sum of the tail caps | `58816104380574512351943 / 10^30` | weighted error in `Bivariate.residual` |
+| total residual | `287998621276844380574512351943 / 10^30` | `Bivariate.residual_eq` |
+| transfer factor | `10^30 / 712001378723155619425487648057` | `Grothe.Upper.Bivariate.isBound`, `Grothe.Upper.bound` |
+| bound rounded upward | `14044916624 / 10000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
 
 The analytic realization, algebraic unit-disk Cayley identity, kernel-checked Taylor-model sub-arc contour budgets, Parseval tail subtraction, and variable-cutoff transfer use Lean's kernel. The native checks `Grothe.Upper.Data.cayley_harm_ok`, `Grothe.Upper.Bivariate.cayley_tcell_rows_ok`, `Grothe.Upper.Bivariate.cayley_tcell_rows2_ok`, `Grothe.Upper.Data.wide_tig_sos_ok`, `Grothe.Upper.Bivariate.wide_tig_mu_ok`, and `Grothe.Upper.Bivariate.budgets_ok` verify the closed-form Cayley harmonic bound, both smoothed Cayley cell overlap tables, the 32-bit wide reflected-tiger SOS and overlap tables, and the weighted interval head, Parseval energy floors, and head lengths from their definitions. [Parameters](../Grothe/Upper/Bivariate/Parameters.lean) · [Cayley cell data](../Grothe/Upper/Rounding/Data/CayleyTCellData.lean) · [Cayley smoothed table](../Grothe/Upper/Bivariate/CayleySmoothedTable.lean) · [Wide tiger overlap](../Grothe/Upper/Bivariate/WideTigerOverlap.lean) · [Contour checks](../Grothe/Upper/Bivariate/ContourChecks.lean) · [Head comparison](../Grothe/Upper/Bivariate/Head.lean) · [Transfer theorem](../Grothe/Upper/Bivariate/Bound.lean).
 
@@ -130,11 +130,13 @@ its two responses, leaving $0.999s^2$ for the comparison with the cost.
 
 | number | what it is | where |
 |---|---|---|
+| `1.4044933607` | an earlier upper bound of this repository: the closed-form Cayley and vortex-tiger certificate before full SLP co-optimization of all Cayley and wide-tiger preprocessors (#1088), $10^{30}/712000517754988500304244238354 = 1.4044933606974\ldots$ rounded up to ten decimals | git history |
 | `1.4044934005` | an earlier upper bound of this repository: the first closed-form Cayley and vortex-tiger certificate (#1000) with its original sub-arc contours (561 contour shards), $10^{30}/712000497586255998863530726815 = 1.4044934004822\ldots$ rounded up to ten decimals | git history |
 | `1.404549571` | an earlier upper bound of this repository: the resmoothed bivariate mixture before the wide dyadic reflected-tiger map (#962), $10^{30}/711972023533048975195531512839 = 1.4045495706947\ldots$ rounded up to nine decimals | git history |
 | `1.404550522` | an earlier upper bound of this repository: the unresmoothed bivariate mixture certificate, $10^{30}/711971541341811014386385764712 = 1.4045505219427\ldots$ rounded up to nine decimals | git history |
 | `1.404554025` | an earlier upper bound of this repository: the initial twelve-preprocessor bivariate certificate (#856), $10^{27}/711969765819834623238463058 = 1.4045540246340\ldots$ rounded up to nine decimals | git history |
 | `1.404556392` | an earlier upper bound of this repository: the angular-selector mixture, $10^{27}/711968565817136711740669035 = 1.4045563919697\ldots$ rounded up to nine decimals | `Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/Bound.lean` |
+| `1.4020548774` | an earlier lower bound of this repository: coupled rows `07`, `09`, and `13` from $t = 2133/2560$ at weight $737/2500000$ before pricing dilated Stein plans at `muHi > √π/2` and coupling `(row06, row07)` on $[2043/2560, 41/50]$, $1/B = 250000000000/178309710993 = 1.4020548774812\ldots$ | git history |
 | `1.4020514547` | an earlier lower bound of this repository: coupled rows `07`, `09`, and `13` at weight $3947/10000000$ before the all-buffer PVD sharp remote cubic energy cap $\tau^2 + t^2 \le \pi/4$, $1/B = 1000000000000/713240585153 = 1.4020514547492\ldots$ | git history |
 | `1.4020271923` | an earlier lower bound: the first-chaos retuning at weight $9856587/200000000000$ before coupling rows `07`, `09`, and `13`, $1/B = 1000000000000/713252927947$ | [earlier retuned Rice replay](../research/identity-tail/PRICED_RICE.md) |
 | `1.4020253021` | an earlier lower bound: the first-chaos retuning at weight $391473741/6250000000000$, $1/B = 500000000000/356626944773$, before the retuned row shares of #906 | git history |

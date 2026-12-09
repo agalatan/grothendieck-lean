@@ -10,15 +10,15 @@ Agent-ID: codex-a7c4
 
 namespace Grothe.Lower.FirstChaos
 
-def weight : ℚ := 737/2500000
+def weight : ℚ := 2639/10000000
 
-def cap : ℚ := 178309710993/250000000000
+def cap : ℚ := 713238560401/1000000000000
 
 def endpoint : ℚ := 1/cap
 
-theorem endpoint_eq : endpoint = 250000000000/178309710993 := by decide +kernel
+theorem endpoint_eq : endpoint = 1000000000000/713238560401 := by decide +kernel
 
-theorem rounded_lt : (14020548774 : ℚ)/10000000000 < endpoint := by
+theorem rounded_lt : (14020554349 : ℚ)/10000000000 < endpoint := by
   rw [endpoint_eq]
   decide +kernel
 

@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.4020548774 < K_G^{\mathbb C} \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots
+1.4020554349 < K_G^{\mathbb C} \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -15,8 +15,8 @@ value.
 
 | | value | theorem |
 |---|---|---|
-| lower bound | $1.4020548774 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
-| upper bound | $K_G^{\mathbb C} \le 1.4044933607$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
+| lower bound | $1.4020554349 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
+| upper bound | $K_G^{\mathbb C} \le 1.4044916624$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
 The two bounds are 0.00244 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Nov 2026 | **this repository (Lean theorem)** | $\mathbf{1.4020548774 < K}$ | $\mathbf{K\le 1.4044933607}$ |
+| Oct–Nov 2026 | **this repository (Lean theorem)** | $\mathbf{1.4020554349 < K}$ | $\mathbf{K\le 1.4044916624}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -91,9 +91,9 @@ definitions, so reading it is enough to know what the theorems say:
 - `Grothe.Statement.main_bounds`: the two bounds of the table above, as the rationals given there. Since
   $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds, the first part says that every $K$ with `IsBound K`
   is above the lower bound.
-- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712000517754988500304244238354)`: for every finite complex matrix
-  $A$, $V(A) \le 1.4044933606974\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
-  `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044933607$.
+- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712001378723155619425487648057)`: for every finite complex matrix
+  $A$, $V(A) \le 1.4044916623522\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
+  `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044916624$.
 - $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
   this target.
 - `Grothe.Statement.first_chaos_endpoint`: $K_G^{\mathbb C}$ is at least an exact rational, the reciprocal of the
@@ -105,8 +105,8 @@ definitions, so reading it is enough to know what the theorems say:
 
 On standard complex Gaussian space let $P_{p,q}$ project onto the Wick chaos of bidegree $(p,q)$.
 The witness is $T=(1-w)T_0+wP_{1,0}$, with
-$T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$ and $w=737/2500000$.
-Its scalar cap is $B=178309710993/250000000000$. Its reciprocal is `Grothe.Lower.FirstChaos.endpoint`.
+$T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$ and $w=2639/10000000$.
+Its scalar cap is $B=713238560401/1000000000000$. Its reciprocal is `Grothe.Lower.FirstChaos.endpoint`.
 [Witness and transfer](Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Exact constants](docs/CONSTANTS.md#behind-the-lower-bound).
 
 1. **Transfer.** For $u_\ell=z_\ell/\lVert z\rVert$, the real vector payoff of the mixture is at least
@@ -122,7 +122,7 @@ Its scalar cap is $B=178309710993/250000000000$. Its reciprocal is `Grothe.Lower
    cubic chaos of bidegree $(2,1)$ in any number of variables: $\mathbb{E}\,\lvert q\rvert^4 \le 44\,(\mathbb{E}\,\lvert q\rvert^2)^2$,
    the sixth-moment inequality, and the Stein cuts from Gaussian integration by parts. A mass row bounds the
    cubic part $\lVert P_{2,1} k \rVert$ (`massRow`, `Grothe/Lower/MassRow.lean`).
-3. **The common scale and the amplitude envelope.** Below $t=2133/2560$, the original scalar rows, mass tangents, and outer `06/07` pair cover the amplitude range. From $t=2133/2560$ to $27/32$, rows `0.83` (`row07`) and `0.845` (`row09`) share the single circular cubic, its fourth excess on nineteen common shape intervals, its physical residual scale, and their joint three-variable Schur gate; from $t=27/32$ up to $8862269255/10^{10} > \sqrt\pi/2$ (which covers every physical pair via the quadratic Rice bound), rows `0.845` (`row09`) and `0.885` (`row13`) are coupled in the same way. Dilating verified ordinary Stein polynomials from `RowData07`, `RowData09`, and `RowData13` supplies synchronized expectation chords across all nineteen slabs, while the sharp all-buffer PVD remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ (`Grothe/LowerAnalytic/BufferedCubicRadius.lean`) bounds the scale cutoff and finances additional tangent Rice energy pricing on hot segments. The kernel maximizes the mixed payoff bound on every closed segment, including interior vertices. [Coupled row soundness](Grothe/LowerAnalytic/CoupledRows/Soundness.lean) ·
+3. **The common scale and the amplitude envelope.** Below $t=2043/2560$, the original scalar rows and mass tangents cover the amplitude range. From $t=2043/2560$ to $41/50$, rows `0.82` (`row06`) and `0.83` (`row07`) share the single circular cubic, its fourth excess on nineteen common shape intervals, its physical residual scale, and their joint three-variable Schur gate; from $t=41/50$ to $27/32$, rows `0.83` (`row07`) and `0.845` (`row09`) are coupled in the same way; and from $t=27/32$ up to $8862269255/10^{10} > \sqrt\pi/2$ (which covers every physical pair via the quadratic Rice bound), rows `0.845` (`row09`) and `0.885` (`row13`) are coupled. Dilating verified ordinary Stein polynomials from `RowData06`, `RowData07`, `RowData09`, and `RowData13` and pricing their linear term at `muHi = 8862269255/10^{10} > \sqrt\pi/2` supplies synchronized expectation chords across all nineteen slabs, while the sharp all-buffer PVD remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ (`Grothe/LowerAnalytic/BufferedCubicRadius.lean`) bounds the scale cutoff and finances additional tangent Rice energy pricing on hot segments. The kernel maximizes the mixed payoff bound on every closed segment, including interior vertices. [Coupled row soundness](Grothe/LowerAnalytic/CoupledRows/Soundness.lean) ·
    [Coupled envelope](Grothe/LowerAnalytic/CoupledRows/Envelope.lean) · [Mixed amplitude bound](Grothe/LowerAnalytic/FirstChaosProfile.lean).
 4. **The node caps.** `TailNodeCaps` says that each $\Psi_r$, less $10^{-11}$, lies below a stored rational at each
    stored node. `tailNodeCaps_cert` (`Grothe/LowerAnalytic/CapNodes.lean`) proves them with the checker
@@ -131,9 +131,9 @@ Its scalar cap is $B=178309710993/250000000000$. Its reciprocal is `Grothe.Lower
 
 ### The upper bound
 
-The certificate mixes bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows` and `cayleyTCellRows2`, `Grothe/Upper/Bivariate/CayleySmoothedTable.lean` and `Grothe/Upper/Bivariate/CayleySmoothedTable2.lean`, from `2,800` integer harmonic coefficients in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `37` in `X = t^2` and `Q(0) = 0`), extended multi-term phase (`phaseMuList 881`), and a wide dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`, `Grothe/Upper/Bivariate/WideTigerOverlap.lean`).
+The certificate mixes bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows` and `cayleyTCellRows2`, `Grothe/Upper/Bivariate/CayleySmoothedTable.lean` and `Grothe/Upper/Bivariate/CayleySmoothedTable2.lean`, from `2,800` integer harmonic coefficients in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `40` in `X = t^2` and `Q(0) = 0`), extended multi-term phase (`phaseMuList 881`), and a wide dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`, `Grothe/Upper/Bivariate/WideTigerOverlap.lean`).
 
-Every new disk positivity check, Hardy circle budget, and rational tail comparison reduces in Lean's kernel (`TaylorHardy`). The transfer takes absolute values after summing all interval heads, then adds their weighted tail caps. The resulting factor is `10^30 / 712000517754988500304244238354`. [Bivariate mixture](Grothe/Upper/Bivariate/Bound.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
+Every new disk positivity check, Hardy circle budget, and rational tail comparison reduces in Lean's kernel (`TaylorHardy`). The transfer takes absolute values after summing all interval heads, then adds their weighted tail caps. The resulting factor is `10^30 / 712001378723155619425487648057`. [Bivariate mixture](Grothe/Upper/Bivariate/Bound.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
 
 ### What the computer checks and what is trusted
 

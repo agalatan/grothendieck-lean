@@ -7,9 +7,10 @@ set_option warningAsError true
 /-! # First-chaos retuning of the identity-tail witness
 
 The first-chaos payoff on the same pair is bounded by its visible amplitude squared.
-Below `t = 2133 / 2560` the sparse row schedule controls this amplitude and the identity-tail
-payoff jointly; from `t = 2133 / 2560` upward the coupled pairs `(row07, row09)` and
-`(row09, row13)` close the remaining physical range `t ≤ √π / 2 < 8862269255 / 10^10`.
+Below `t = 2043 / 2560` the sparse row schedule controls this amplitude and the identity-tail
+payoff jointly; from `t = 2043 / 2560` upward the coupled pairs `(row06, row07)`,
+`(row07, row09)`, and `(row09, row13)` close the remaining physical range
+`t ≤ √π / 2 < 8862269255 / 10^10`.
 
 Agent-ID: codex-a7c4
 -/
@@ -18,9 +19,9 @@ namespace Grothe.LowerAnalytic.FirstChaosProfile
 
 open Grothe.Lower
 
-private abbrev a : ℚ := 4881060639/5000000000
-private abbrev b : ℚ := 737/2500000
-private abbrev c : ℚ := 117465361/5000000000
+private abbrev a : ℚ := 19524846033/20000000000
+private abbrev b : ℚ := 2639/10000000
+private abbrev c : ℚ := 469875967/20000000000
 
 private theorem lowCheck :
     SparseEnvelope.riceMixedCheckAt CoupledRows.cutLow a b c FirstChaos.cap = true := by

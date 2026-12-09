@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Reproducible discovery and exact rational search for `data/coupled-rows/coupled_07_09_13.json`.
 
-Extracts ordinary Stein witnesses from `Grothe/Lower/RowData{07,09,13}.lean`, combines them on
-`row09` with the tightened antiholomorphic Stein knots from `data/antistein-rows/antistein_0.845.json`,
-builds dilated expectation hulls across the nineteen common fourth-excess slabs `s in [0, 42]`,
-optimizes coupled `(row07, row09)` and `(row09, row13)` segment weights, sharp remote cubic energy
+Extracts ordinary Stein witnesses from `Grothe/Lower/RowData{06,07,09,13}.lean`, prices dilated
+expectation plans at the sharp cubic first-moment upper bound `muHi = 8862269255 / 10^10` (`> √π/2`),
+combines them on `row09` with the tightened antiholomorphic Stein knots from
+`data/antistein-rows/antistein_0.845.json`, builds dilated expectation hulls across the nineteen
+common fourth-excess slabs `s in [0, 42]`, optimizes coupled `(row06, row07)`, `(row07, row09)`,
+and `(row09, row13)` segment weights from `cutLow = 2043/2560`, sharp remote cubic energy
 cutoffs/tangent gains (`τ^2 + t^2 ≤ π / 4`), and `FirstChaos.weight`, prunes non-binding interior
 hull knots, and verifies all outward integer grid tables in exact `fractions.Fraction` arithmetic.
 
@@ -12,7 +14,7 @@ Usage (from repository root):
   python3 research/identity-tail/code/coupled_07_09_13_search.py --check
   python3 research/identity-tail/code/coupled_07_09_13_search.py --write
 
-Agent-ID: gemini-41f5
+Agent-ID: gemini-fc45
 """
 
 from __future__ import annotations
@@ -46,7 +48,7 @@ PI_LO = Q(314159265358979323846, 10**20)
 PI_HI = Q(314159265358979323847, 10**20)
 MU_LO = Q(8862269254, 10**10)
 MU_HI = Q(8862269255, 10**10)
-CUT_LOW = Q(2133, 2560)
+CUT_LOW = Q(2043, 2560)
 C6 = Q(4045313, 100000)
 GRID_SCALE = 10**20
 
@@ -58,7 +60,7 @@ SLABS_19_Q = [
     (Q(8, 1), Q(10, 1)), (Q(10, 1), Q(16, 1)), (Q(16, 1), Q(42, 1)),
 ]
 PARENT_09 = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 7, 8, 9, 10, 10, 11]
-MAX_STOP_ROW = {7: Q(252, 1000), 9: Q(252, 1000), 13: Q(232, 1000)}
+MAX_STOP_ROW = {6: Q(316, 1000), 7: Q(316, 1000), 9: Q(276, 1000), 13: Q(232, 1000)}
 
 
 def q_floor(q: Q) -> int:
@@ -133,7 +135,7 @@ def exact_node_cost_q(p, d: Q, s: Q, root: Q) -> Q:
     d4 = d2 * d2
     d6 = d4 * d2
     return (
-        a0 + a1 * Q(93, 100) * d + a2 * d2 + a4 * (2 + s) * d4
+        a0 + a1 * MU_HI * d + a2 * d2 + a4 * (2 + s) * d4
         + a6 * (6 + 9 * s + C6 * s * root) * d6 - exact_offset_q(d, cuts)
     )
 
@@ -149,7 +151,7 @@ def discover_certificate() -> dict:
     }
 
     delta = raw_headers[8][2]
-    assert raw_headers[7][2] == delta and raw_headers[9][2] == delta and raw_headers[13][2] == delta
+    assert all(raw_headers[idx][2] == delta for idx in (6, 7, 9, 13))
 
     def exact_row_gate_tuple(idx: int):
         _, _, dlt, kappa, _, _, m11, m12, m13, m22, m23, m33, b1, b2, b3 = raw_headers[idx]
@@ -159,7 +161,7 @@ def discover_certificate() -> dict:
         base = kappa * dlt * dlt - dlt
         return (n11, x12, y13, m22, m23, m33, base)
 
-    gate_tups = {idx: exact_row_gate_tuple(idx) for idx in (7, 8, 9, 13)}
+    gate_tups = {idx: exact_row_gate_tuple(idx) for idx in (6, 7, 8, 9, 13)}
 
     def exact_pair_gain_q(i: int, j: int, th: Q) -> Q:
         gi, gj = gate_tups[i], gate_tups[j]
@@ -168,8 +170,9 @@ def discover_certificate() -> dict:
         assert a > 0 and det > 0
         return n - (c * x * x - 2 * b * x * y + a * y * y) / det - base
 
-    pools = {idx: load_row_witness_pool(idx) for idx in (7, 9, 13)}
-    assert pools[7][0] == pools[9][0]
+    pools = {idx: load_row_witness_pool(idx) for idx in (6, 7, 9, 13)}
+    assert pools[7][0] == pools[9][0] and pools[6][0] == pools[13][0]
+    mu_hi_f = float(MU_HI)
 
     def build_dense_pool_plans(idx: int, target_sigs_q: list[Q]):
         _, pool = pools[idx]
@@ -221,7 +224,7 @@ def discover_certificate() -> dict:
                     d4 = d2 * d2
                     d6 = d4 * d2
                     off = off_c0[mask] + off_c2[mask] * d2 + off_c4[mask] * d4
-                    base = p_a0[mask] + p_a1[mask] * 0.93 * dm + p_a2[mask] * d2 - off
+                    base = p_a0[mask] + p_a1[mask] * mu_hi_f * dm + p_a2[mask] * d2 - off
                     vmax = np.maximum(
                         base + p_a4[mask] * m4l * d4 + p_a6[mask] * m6l * d6,
                         base + p_a4[mask] * m4h * d4 + p_a6[mask] * m6h * d6,
@@ -237,7 +240,7 @@ def discover_certificate() -> dict:
                             d4 = d2 * d2
                             d6 = d4 * d2
                             off = off_c0_f[k_i] + off_c2_f[k_i] * d2 + off_c4_f[k_i] * d4
-                            base = p_a0_f[k_i] + p_a1_f[k_i] * 0.93 * dm + p_a2_f[k_i] * d2 - off
+                            base = p_a0_f[k_i] + p_a1_f[k_i] * mu_hi_f * dm + p_a2_f[k_i] * d2 - off
                             vm = max(
                                 base + p_a4_f[k_i] * m4l * d4 + p_a6_f[k_i] * m6l * d6,
                                 base + p_a4_f[k_i] * m4h * d4 + p_a6_f[k_i] * m6h * d6,
@@ -259,16 +262,23 @@ def discover_certificate() -> dict:
             out_slabs.append((slo, shi, pts))
         return out_slabs
 
+    sigs_06_q = sorted(set(
+        [Q(10 * k, 1000) for k in range(1, 24)]
+        + [Q(240 + 2 * k, 1000) for k in range(38)]
+        + [MAX_STOP_ROW[6]]
+    ))
     sigs_07_q = sorted(set(
         [Q(10 * k, 1000) for k in range(1, 19)]
         + [Q(185 + 2 * k, 1000) for k in range(34)]
         + [Q(410 + k, 2000) for k in range(85)]
+        + [Q(252 + 2 * k, 1000) for k in range(32)]
         + [MAX_STOP_ROW[7]]
     ))
     sigs_09_q = sorted(set(
         [Q(10 * k, 1000) for k in range(1, 19)]
         + [Q(180 + 2 * k, 1000) for k in range(36)]
         + [Q(380 + k, 2000) for k in range(115)]
+        + [Q(252 + 2 * k, 1000) for k in range(12)]
         + [MAX_STOP_ROW[9]]
     ))
     sigs_13_q = sorted(set(
@@ -279,13 +289,19 @@ def discover_certificate() -> dict:
     ))
 
     raw_plans = {
+        6: build_dense_pool_plans(6, sigs_06_q),
         7: build_dense_pool_plans(7, sigs_07_q),
         9: build_dense_pool_plans(9, sigs_09_q),
         13: build_dense_pool_plans(13, sigs_13_q),
     }
 
     a845 = json.loads((ROOT / "data/antistein-rows/antistein_0.845.json").read_text(encoding="utf-8"))
-    c0_map = {7: node_lists[7][0][1], 9: Q(a845["nodes"][0][1]), 13: node_lists[13][0][1]}
+    c0_map = {
+        6: node_lists[6][0][1],
+        7: node_lists[7][0][1],
+        9: Q(a845["nodes"][0][1]),
+        13: node_lists[13][0][1],
+    }
 
     def build_full_hull(idx: int, s_i: int):
         _, _, pts_raw = raw_plans[idx][s_i]
@@ -331,7 +347,7 @@ def discover_certificate() -> dict:
         assert hull[0][0] == 0 and hull[-1][0] == MAX_STOP_ROW[idx]
         return hull
 
-    full_hulls = {idx: [build_full_hull(idx, s_i) for s_i in range(19)] for idx in (7, 9, 13)}
+    full_hulls = {idx: [build_full_hull(idx, s_i) for s_i in range(19)] for idx in (6, 7, 9, 13)}
 
     def prune_hull_smart(hull, s_i: int):
         def point_tol(xm: Q) -> Q:
@@ -341,6 +357,8 @@ def discover_certificate() -> dict:
                 return Q(1, 10**7) if Q(185, 1000) <= xm <= Q(246, 1000) else Q(5, 10**6)
             if Q(190, 1000) <= xm <= Q(246, 1000):
                 return Q(10, 10**9)
+            if Q(246, 1000) < xm <= Q(316, 1000):
+                return Q(2, 10**6)
             if Q(170, 1000) <= xm <= Q(248, 1000):
                 return Q(5, 10**7)
             return Q(5, 10**6)
@@ -367,7 +385,7 @@ def discover_certificate() -> dict:
 
     pruned_hulls = {
         idx: [prune_hull_smart(full_hulls[idx][s_i], s_i) for s_i in range(19)]
-        for idx in (7, 9, 13)
+        for idx in (6, 7, 9, 13)
     }
 
     def make_grid_group(s_i: int, hull):
@@ -384,10 +402,10 @@ def discover_certificate() -> dict:
             ))
         return (sh_lo, sh_hi, rects)
 
-    groups = {idx: [make_grid_group(s_i, pruned_hulls[idx][s_i]) for s_i in range(19)] for idx in (7, 9, 13)}
+    groups = {idx: [make_grid_group(s_i, pruned_hulls[idx][s_i]) for s_i in range(19)] for idx in (6, 7, 9, 13)}
 
     pair_overlaps = {}
-    for idx_l, idx_r in [(7, 9), (9, 13)]:
+    for idx_l, idx_r in [(6, 7), (7, 9), (9, 13)]:
         ovs = []
         for s_i in range(19):
             for l_r in groups[idx_l][s_i][2]:
@@ -465,24 +483,34 @@ def discover_certificate() -> dict:
         for s_i in range(19):
             assert check_slab_rects_exact(groups[idx_l][s_i][2], groups[idx_r][s_i][2], stop_q, w_q, k_q, bound_q)
 
-    caps_row = {7: raw_headers[7][5], 9: Q(a845["cap"]), 13: raw_headers[13][5]}
-    kappas_row = {7: raw_headers[7][3], 9: raw_headers[9][3], 13: raw_headers[13][3]}
+    caps_row = {6: raw_headers[6][5], 7: raw_headers[7][5], 9: Q(a845["cap"]), 13: raw_headers[13][5]}
+    kappas_row = {idx: raw_headers[idx][3] for idx in (6, 7, 9, 13)}
     env_rows = {
+        6: (raw_headers[6][0], raw_headers[6][1], 2 * raw_headers[6][1] ** 2 / EPS + caps_row[6] + PAD),
         7: (raw_headers[7][0], raw_headers[7][1], 2 * raw_headers[7][1] ** 2 / EPS + caps_row[7] + PAD),
         9: source.rows[9],
         13: (raw_headers[13][0], raw_headers[13][1], 2 * raw_headers[13][1] ** 2 / EPS + caps_row[13] + PAD),
     }
 
-    knots_79 = sorted(set(
+    cut_67_79 = Q(41, 50)
+    knots_67 = sorted(set(
         [CUT_LOW]
+        + [Q(k, 1000) for k in range(799, 820)]
+        + [cut_67_79]
+    ))
+    knots_79 = sorted(set(
+        [cut_67_79]
+        + [Q(k, 1000) for k in range(821, 834)]
         + [Q(k, 4000) for k in range(3334, 3366)]
         + [Q(k, 8000) for k in range(6696, 6721)]
+        + [Q(k, 40000) for k in range(33526, 33539)]
         + [Q(8420, 10000), Q(8430, 10000), Q(27, 32)]
     ))
     knots_913 = sorted(set(
         [Q(27, 32)]
         + [Q(k, 2000) for k in range(1688, 1697)]
         + [Q(k, 8000) for k in range(6784, 6825)]
+        + [Q(k, 40000) for k in range(33982, 33995)]
         + [Q(k, 2000) for k in range(1707, 1721)]
         + [Q(k, 400) for k in range(345, 355)]
         + [Q(8855, 10000), Q(8860, 10000), Q(88615, 100000), MU_HI]
@@ -491,19 +519,23 @@ def discover_certificate() -> dict:
     def quantize_stop(pair_id: int, l_q: Q) -> Q:
         t2_pos = max(Q(0), tau_sq_sharp(l_q))
         raw_stop = ceil_sqrt_q(t2_pos * delta * delta, 10**10)
+        in_apex = (Q(8381, 10000) <= l_q <= Q(8385, 10000)) or (Q(8495, 10000) <= l_q <= Q(8499, 10000))
         in_peak = (Q(8365, 10000) <= l_q <= Q(8405, 10000)) or (Q(8485, 10000) <= l_q <= Q(8525, 10000))
-        if in_peak:
+        if in_apex:
+            st = Q(q_ceil(raw_stop * 40000), 40000)
+        elif in_peak:
             st = Q(q_ceil(raw_stop * 4000), 4000)
         elif Q(190, 1000) <= raw_stop <= Q(246, 1000):
             st = Q(q_ceil(raw_stop * 2000), 2000)
         else:
             st = Q(q_ceil(raw_stop * 200), 200)
-        max_allowed = MAX_STOP_ROW[7] if pair_id == 0 else MAX_STOP_ROW[13]
+        max_allowed = MAX_STOP_ROW[6] if pair_id == 0 else (MAX_STOP_ROW[9] if pair_id == 1 else MAX_STOP_ROW[13])
         assert st <= max_allowed
         assert max(Q(0), tau_sq_sharp(l_q)) * delta * delta <= st * st
         return st
 
     disc_cache = {}
+    disc_float_cache = {}
 
     def get_raw_discount(idx_l: int, idx_r: int, stop_q: Q, w_q: Q, mu_r_q: Q) -> tuple[Q, Q]:
         key = (idx_l, idx_r, stop_q, w_q, mu_r_q)
@@ -513,8 +545,16 @@ def discover_certificate() -> dict:
             bound_q = min_grid_bound_for_pair(idx_l, idx_r, stop_q, w_q, k_q)
             base_cap = (1 - w_q) * caps_row[idx_l] + w_q * caps_row[idx_r]
             assert bound_q >= 0
-            disc_cache[key] = (base_cap - bound_q, bound_q)
+            dr_q = base_cap - bound_q
+            disc_cache[key] = (dr_q, bound_q)
+            disc_float_cache[key] = float(dr_q)
         return disc_cache[key]
+
+    env_rows_f = {idx: (float(e), float(b), float(c)) for idx, (e, b, c) in env_rows.items()}
+    pen_f = {
+        (i, j): float((2 / EPS) * (env_rows[i][1] - env_rows[j][1]) ** 2)
+        for i, j in [(6, 7), (7, 9), (9, 13)]
+    }
 
     def exact_segment_cap(idx_l: int, idx_r: int, l_q: Q, h_q: Q, w_l: Q, w_r: Q, d_l: Q, d_r: Q, tilt: Q) -> Q:
         e_l, b_l, c_l = env_rows[idx_l]
@@ -560,38 +600,64 @@ def discover_certificate() -> dict:
             lw = max(lw, max(vals))
         return lw
 
+    pair_defs = [(0, (6, 7), knots_67), (1, (7, 9), knots_79), (2, (9, 13), knots_913)]
+
     def optimize_all_segments(w_fc: Q):
         a_c = (1 - w_fc) * (1 - first.NU)
         b_c = w_fc
         c_c = (1 - w_fc) * first.NU
         tilt = b_c / a_c
+        tilt_f = float(tilt)
         segs_out = []
         worst_cap = Q(0)
-        for pair_id, (idx_l, idx_r), knots in [(0, (7, 9), knots_79), (1, (9, 13), knots_913)]:
+        coarse_ws = [Q(k, 1000) for k in range(0, 1001, 25)]
+        w_float = {Q(k, 1000): k / 1000.0 for k in range(1001)}
+        for pair_id, (idx_l, idx_r), knots in pair_defs:
+            el_f, _, cl_f = env_rows_f[idx_l]
+            er_f, _, cr_f = env_rows_f[idx_r]
+            pf = pen_f[(idx_l, idx_r)]
             for l_q, h_q in zip(knots[:-1], knots[1:]):
                 st_q = quantize_stop(pair_id, l_q)
                 t0_q = (l_q + h_q) / 2
+                lf, hf = float(l_q), float(h_q)
+                l_t2_base = (1.0 + tilt_f) * lf * lf
+                h_t2_base = (1.0 + tilt_f) * hf * hf
                 is_hot = (Q(8332, 10000) <= l_q <= Q(8420, 10000)) or (Q(8475, 10000) <= l_q <= Q(8540, 10000))
-                mu_cands = [Q(0), Q(4, 10000), Q(8, 10000), Q(12, 10000), Q(16, 10000), Q(20, 10000)] if is_hot else [Q(0)]
-                coarse_ws = [Q(k, 1000) for k in range(0, 1001, 25)]
+                mu_cands = [Q(4 * k, 10000) for k in range(9)] if is_hot else [Q(0)]
                 best_seg = None
                 best_sc = Q(100)
                 for mu_r in mu_cands:
                     t2_l = tau_sq_tang(t0_q, l_q) if mu_r > 0 else Q(0)
                     t2_h = tau_sq_tang(t0_q, h_q) if mu_r > 0 else Q(0)
+                    m_tl_f = float(mu_r * t2_l)
+                    m_th_f = float(mu_r * t2_h)
 
-                    def pt_val(tq, t2q, w):
-                        dr = get_raw_discount(idx_l, idx_r, st_q, w, mu_r)[0] - mu_r * t2q
-                        return exact_segment_cap(idx_l, idx_r, tq, tq, w, w, dr, dr, tilt)
+                    def pt_val_l(w):
+                        key = (idx_l, idx_r, st_q, w, mu_r)
+                        if key not in disc_float_cache:
+                            get_raw_discount(idx_l, idx_r, st_q, w, mu_r)
+                        wf = w_float[w]
+                        omw = 1.0 - wf
+                        dr_f = disc_float_cache[key] - m_tl_f
+                        return l_t2_base - 2.0 * (omw * el_f + wf * er_f) * lf + (omw * cl_f + wf * cr_f - pf * wf * omw) - dr_f
 
-                    c_wl = min(coarse_ws, key=lambda w: pt_val(l_q, t2_l, w))
-                    c_wr = min(coarse_ws, key=lambda w: pt_val(h_q, t2_h, w))
-                    kl0, kr0 = int(c_wl * 1000), int(c_wr * 1000)
+                    def pt_val_h(w):
+                        key = (idx_l, idx_r, st_q, w, mu_r)
+                        if key not in disc_float_cache:
+                            get_raw_discount(idx_l, idx_r, st_q, w, mu_r)
+                        wf = w_float[w]
+                        omw = 1.0 - wf
+                        dr_f = disc_float_cache[key] - m_th_f
+                        return h_t2_base - 2.0 * (omw * el_f + wf * er_f) * hf + (omw * cl_f + wf * cr_f - pf * wf * omw) - dr_f
+
+                    c_wl = min(coarse_ws, key=pt_val_l)
+                    c_wr = min(coarse_ws, key=pt_val_h)
+                    kl0, kr0 = c_wl.numerator * (1000 // c_wl.denominator), c_wr.numerator * (1000 // c_wr.denominator)
                     step_w = 1 if is_hot else 5
                     wl_cands = [Q(k, 1000) for k in range(max(0, kl0 - 26), min(1000, kl0 + 26) + 1, step_w)]
                     wr_cands = [Q(k, 1000) for k in range(max(0, kr0 - 26), min(1000, kr0 + 26) + 1, step_w)]
-                    best_wl = min(wl_cands, key=lambda w: pt_val(l_q, t2_l, w))
-                    best_wr = min(wr_cands, key=lambda w: pt_val(h_q, t2_h, w))
+                    best_wl = min(wl_cands, key=pt_val_l)
+                    best_wr = min(wr_cands, key=pt_val_h)
                     d_raw_l, _ = get_raw_discount(idx_l, idx_r, st_q, best_wl, mu_r)
                     d_raw_r, _ = get_raw_discount(idx_l, idx_r, st_q, best_wr, mu_r)
                     sc = exact_segment_cap(
@@ -608,15 +674,23 @@ def discover_certificate() -> dict:
         return worst_cap, segs_out
 
     best_overall = None
-    for w_num in [294, 295, 296]:
+    for w_num in range(258, 292, 3):
         w_fc = Q(w_num, 1000000)
         w_cap, segs_out = optimize_all_segments(w_fc)
         g_cap = max(w_cap, compute_low_worst(w_fc))
         if best_overall is None or g_cap < best_overall[0]:
             best_overall = (g_cap, w_fc, segs_out)
 
+    w_c6 = int(best_overall[1] * 1000000)
+    for w_num in range(w_c6 - 3, w_c6 + 4):
+        w_fc = Q(w_num, 1000000)
+        w_cap, segs_out = optimize_all_segments(w_fc)
+        g_cap = max(w_cap, compute_low_worst(w_fc))
+        if g_cap < best_overall[0]:
+            best_overall = (g_cap, w_fc, segs_out)
+
     w_center = int(best_overall[1] * 10**8)
-    for w_num8 in range(w_center - 60, w_center + 61, 10):
+    for w_num8 in range(w_center - 90, w_center + 91, 10):
         w_fc = Q(w_num8, 10**8)
         w_cap, segs_out = optimize_all_segments(w_fc)
         g_cap = max(w_cap, compute_low_worst(w_fc))
@@ -634,11 +708,12 @@ def discover_certificate() -> dict:
     rounded_10 = Q(q_ceil(endpoint_q * 10**10) - 1, 10**10)
     assert rounded_10 < endpoint_q <= rounded_10 + Q(1, 10**10)
 
-    active_prices = {0: {}, 1: {}}
-    active_checks = {0: [], 1: []}
+    pair_map = {0: (6, 7), 1: (7, 9), 2: (9, 13)}
+    active_prices = {0: {}, 1: {}, 2: {}}
+    active_checks = {0: [], 1: [], 2: []}
     for _, seg in segs_win:
         pair_id, l_q, h_q, w_l, w_r, t0_q, st_q, _, mu_r, d_raw_l, d_raw_r, _ = seg
-        idx_l, idx_r = (7, 9) if pair_id == 0 else (9, 13)
+        idx_l, idx_r = pair_map[pair_id]
         active_prices[pair_id].setdefault(st_q, {})
         for w_ep, d_raw in [(w_l, d_raw_l), (w_r, d_raw_r)]:
             _, bnd = disc_cache[(idx_l, idx_r, st_q, w_ep, mu_r)]
@@ -656,17 +731,21 @@ def discover_certificate() -> dict:
         assert sc_chk <= (cap_12 - c_c) / a_c
 
     pre_checks = {
-        p_id: [
-            (
-                q_ceil(GRID_SCALE * st_q),
-                w_ep.denominator - w_ep.numerator,
-                w_ep.numerator,
-                w_ep.denominator * q_floor(GRID_SCALE * k_q),
-                w_ep.denominator * q_floor(GRID_SCALE * bnd),
-            )
-            for st_q, w_ep, _, k_q, bnd in active_checks[p_id]
-        ]
-        for p_id in (0, 1)
+        p_id: sorted(
+            [
+                (
+                    q_ceil(GRID_SCALE * st_q),
+                    w_ep.denominator - w_ep.numerator,
+                    w_ep.numerator,
+                    w_ep.denominator * q_floor(GRID_SCALE * k_q),
+                    w_ep.denominator * q_floor(GRID_SCALE * bnd),
+                )
+                for st_q, w_ep, _, k_q, bnd in active_checks[p_id]
+            ],
+            key=lambda t: t[0],
+            reverse=True,
+        )
+        for p_id in (0, 1, 2)
     }
 
     def check_pre_rects(l_rects, r_rects, checks_z) -> bool:
@@ -682,25 +761,32 @@ def discover_certificate() -> dict:
                         return False
                     r4, r5 = r_rect[4], r_rect[5]
                     for stop_z, w8, w9, curv_z, bud_z in checks_z:
+                        if stop_z < lo:
+                            break
                         if curv_z <= 0:
                             return False
                         hi = stop_z if stop_z < hi_raw else hi_raw
-                        if lo <= hi:
-                            a = (bud_z - w8 * l4 - w9 * r4) * s2
-                            b = (w8 * l5 + w9 * r5) * s_grid
-                            if b <= 2 * curv_z * lo:
-                                if 0 > a - b * lo + curv_z * lo * lo:
-                                    return False
-                            elif 2 * curv_z * hi <= b:
-                                if 0 > a - b * hi + curv_z * hi * hi:
-                                    return False
-                            else:
-                                if b * b > 4 * curv_z * a:
-                                    return False
+                        a = (bud_z - w8 * l4 - w9 * r4) * s2
+                        b = (w8 * l5 + w9 * r5) * s_grid
+                        if b <= 2 * curv_z * lo:
+                            if 0 > a - b * lo + curv_z * lo * lo:
+                                return False
+                        elif 2 * curv_z * hi <= b:
+                            if 0 > a - b * hi + curv_z * hi * hi:
+                                return False
+                        else:
+                            if b * b > 4 * curv_z * a:
+                                return False
         return True
 
-    for idx in (7, 13, 9):
-        rel_pairs = [(0, 7, 9)] if idx == 7 else ([(1, 9, 13)] if idx == 13 else [(0, 7, 9), (1, 9, 13)])
+    rel_pairs_map = {
+        6: [(0, 6, 7)],
+        7: [(0, 6, 7), (1, 7, 9)],
+        9: [(1, 7, 9), (2, 9, 13)],
+        13: [(2, 9, 13)],
+    }
+    for idx in (6, 13, 7, 9):
+        rel_pairs = rel_pairs_map[idx]
         for s_i in range(19):
             slo, shi = SLABS_19_Q[s_i]
             sh_lo = q_floor(GRID_SCALE * slo)
@@ -732,7 +818,7 @@ def discover_certificate() -> dict:
                         changed = True
                         break
 
-    for p_id, (idx_l, idx_r) in [(0, (7, 9)), (1, (9, 13))]:
+    for p_id, (idx_l, idx_r) in [(0, (6, 7)), (1, (7, 9)), (2, (9, 13))]:
         for st_q, w_ep, _, k_q, bnd in active_checks[p_id]:
             verify_grid_check_exact(idx_l, idx_r, st_q, w_ep, k_q, bnd)
 
@@ -743,7 +829,7 @@ def discover_certificate() -> dict:
         "rounded": q_str(rounded_10),
         "cut_low": q_str(CUT_LOW),
         "mu_hi": q_str(MU_HI),
-        "max_stops": {str(idx): q_str(MAX_STOP_ROW[idx]) for idx in (7, 9, 13)},
+        "max_stops": {str(idx): q_str(MAX_STOP_ROW[idx]) for idx in (6, 7, 9, 13)},
         "slabs": [[q_str(a), q_str(b)] for a, b in SLABS_19_Q],
         "parent_09": PARENT_09,
         "rows": {},
@@ -751,7 +837,7 @@ def discover_certificate() -> dict:
         "segments": [],
     }
 
-    for idx in (7, 9, 13):
+    for idx in (6, 7, 9, 13):
         w_set = sorted({src[1][:2] for h in pruned_hulls[idx] for _, _, src in h if src[0] == "plan"})
         w_map = {w_key: wi for wi, w_key in enumerate(w_set)}
         plans_list = []
@@ -781,7 +867,7 @@ def discover_certificate() -> dict:
             "slabs": slab_picks,
         }
 
-    for pair_id in (0, 1):
+    for pair_id in (0, 1, 2):
         bands_json = []
         for st_q in sorted(active_prices[pair_id].keys()):
             items = [

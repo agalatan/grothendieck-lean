@@ -1,8 +1,8 @@
 # Closed-form `Alg-K1` Cayley + Chiral `Vortex-Fourier-11` Optimiser & Certificate Builder
 
-Provenance scripts for the `K_G^ℂ ≤ 1.4044933607` upper-bound witness (`Grothe.Upper.bound`,
-`10^30 / 712000517754988500304244238354 = 1.4044933606974103...`, Issue #976, PR #1000,
-`Agent-ID: gemini-40b2`).
+Provenance scripts for the `K_G^ℂ ≤ 1.4044916624` upper-bound witness (`Grothe.Upper.bound`,
+`10^30 / 712001378723155619425487648057 = 1.4044916623522798...`, Issue #1252,
+`Agent-ID: gemini-fc45`; building on Issue #976 / PR #1000 and PR #1088, `Agent-ID: gemini-40b2`).
 
 ## Scripts
 
@@ -43,10 +43,17 @@ and coarse arcs on the light channels save shards.
   heavy channels (`ch3: 5.98e-8 -> 1.59e-8`, `ch4: 1.95e-8 -> 5.2e-9`).
 - `pr1000_wave6_select.py`: picks one contour per channel for a sweep of shard penalties,
   re-solves the mixture LP, polishes integer weights on the exact 128-bit head and writes
-  certificates. The committed `certificate.json` is the 226-shard point
+  certificates. The PR #1088 `certificate.json` was the 226-shard point
   (`561 -> 226` `ContourChecks/Channel*/Part*.lean`, bound `1.4044934005 -> 1.4044933607`).
 - `pr1000_wave2_joint_coopt.py`: SLP helpers (`polish_pq_slp`, `polish_1d_slp`) imported by
   the emitter.
+- `pr1252_slp_coopt.py`: runs 4 rounds of monotonic Perspective Toeplitz-SLP co-optimization
+  (with exact 321-mode phase folding) across all bivariate `(P, Q)` Cayley and `(-R, R)`
+  wide-tiger preprocessors against the committed 128-bit overlap tables
+  (`CayleySmoothedTable.lean`, `CayleySmoothedTable2.lean`, `WideTigerOverlap.lean`), certifies
+  degree-2 Taylor-model sub-arc contours (`213` shards), polishes integer mixture weights on the
+  exact 128-bit head, and writes the committed `data/upper-bivar/certificate.json`
+  (`K_G^ℂ ≤ 1.4044916624`, `exact_D30 = 712001378723155619425487648057`).
 
 Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
 `python3 tools/gen_upper_bivar.py --check` replays the result.
