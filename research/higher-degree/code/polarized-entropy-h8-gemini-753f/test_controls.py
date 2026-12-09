@@ -260,7 +260,7 @@ def main() -> int:
     run_tampered_json(
         base,
         lambda d: d["theorem4_conjecture_k"][2]["bands"][4].__setitem__("eps_Q_tail_hi_dy", frac_to_dyadic(F(1, 8))),
-        "C30 Conjecture K >= 1 ppm tail allowance tamper",
+        "C30 Conjecture K raw eps_tail >= 1e-4 tamper",
     )
     passed += 1
 

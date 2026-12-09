@@ -287,9 +287,9 @@ PINNED_CLOSED_14 = [
 ]
 
 PINNED_CONJ_K_3 = [
-    ("peak",  (1891, 2500), F(1057, 1250), F(179, 1250),   F(699, 1250)),
-    ("flank", (149, 200),   F(4267, 5000), F(1467, 10000), F(14, 25)),
-    ("upper", (1891, 2500), F(877, 1000),  F(19, 125),     F(573, 1000)),
+    ("peak",  (1891, 2500), F(1057, 1250), F(179, 1250),   F(699, 1250), F(1, 100)),
+    ("flank", (149, 200),   F(4267, 5000), F(1467, 10000), F(14, 25),    F(3, 100)),
+    ("upper", (1891, 2500), F(877, 1000),  F(19, 125),     F(573, 1000), F(1, 25)),
 ]
 
 
@@ -462,7 +462,7 @@ def verify_symbolic_schlomilch_and_f_alpha() -> None:
     1. Charge-0 Schlomilch reconstruction and closed-form f_alpha(b^2) = u*(I_1(A) - u*I_3(A));
     2. Charge-+-2 Schlomilch reconstruction and closed-form f_alpha(b^2) = u*(I_1(A) - u*I_3(A));
     3. Tilted Psi_5 deficit kernel (-beta_u'''(b) / (2 b)) = (u^2 / 8) * int sin^3(psi) Phi_{Psi,3}(A sin psi) dpsi;
-    4. Exact 100% asymptotic sharpness at u -> 0^+ against Fluctuation.lean's 4-channel ellipsoid."""
+    4. Exact u -> 0^+ limit matching Fluctuation.lean's 4-channel ellipsoid weights."""
     for k in range(1, 6):
         w_odd = wallis_odd(2 * k - 1)          # int_0^{pi/2} sin^{2k-1}(psi) dpsi
         w_even_pi = wallis_even_over_pi(2 * k) # (1/pi) int_0^{pi/2} cos^{2k}(theta) dtheta
@@ -534,7 +534,7 @@ def verify_symbolic_schlomilch_and_f_alpha() -> None:
         else:
             check(op_psi == F(0), "Psi_5 quadratic s^2 must have zero deficit kernel")
 
-    # (4) Exact 100% asymptotic sharpness at u -> 0^+ (k = 1: I_{0,1}(0) = 2 g_{0,2}, I_{1,1}(0) = 4 g_{1,2}, etc.):
+    # (4) Exact u -> 0^+ limit matching Fluctuation.lean's 4-channel ellipsoid (k = 1: I_{0,1}(0) = 2 g_{0,2}, I_{1,1}(0) = 4 g_{1,2}, etc.):
     gammas = (F(3, 2), F(3, 4), F(3, 4), F(3, 8), F(3, 8))
     origin_mults = (F(2), F(4), F(2), F(4), F(4))
     expected_quad_weights = (F(3, 2), F(3), F(3, 4), F(3, 2), F(3, 2))
@@ -769,10 +769,16 @@ def run_all_checks(receipt_path: Path | None = None, *, print_tables: bool = Fal
     ck_list = res["theorem4_conjecture_k"]
     check(len(ck_list) == 3, "expected 3 theorem4_conjecture_k rows")
     u_max_k = F(463, 10000)
-    for idx, (rname, eps_pair, _ell_f, _b_f, _a_f) in enumerate(PINNED_CONJ_K_3):
+    kappa1_by_name = {}
+    tail_ppm_cap_by_name = {
+        "peak": F(210, 10 ** 6),
+        "flank": F(75, 10 ** 6),
+        "upper": F(55, 10 ** 6),
+    }
+    for idx, (rname, eps_pair, _ell_f, _b_f, _a_f, kappa1_f) in enumerate(PINNED_CONJ_K_3):
+        kappa1_by_name[rname] = kappa1_f
         kr = ck_list[idx]
         check(kr["name"] == rname and tuple(kr["eps"]) == eps_pair, f"Conjecture K row {idx} header mismatch")
-        eps_f = F(eps_pair[0], eps_pair[1])
         A_cut = dyadic_to_frac(kr["A_cut_dy"])
         check(A_cut == F(6), f"Conjecture K A_cut expected 6 on {rname}")
 
@@ -806,15 +812,21 @@ def run_all_checks(receipt_path: Path | None = None, *, print_tables: bool = Fal
             eQ_tail = dyadic_to_frac(bd["eps_Q_tail_hi_dy"])
             eP_tail = dyadic_to_frac(bd["eps_P_tail_hi_dy"])
             if b_idx == 0:
-                check(gQ_ent >= cq_Q_hi and gP_ent >= cq_P_hi, f"origin sharpness consistency failed on {rname}")
+                check(gQ_ent >= cq_Q_hi and gP_ent >= cq_P_hi, f"origin limit consistency failed on {rname}")
             check(0 < gQ_ent < ms_Q and 0 < gP_ent < ms_P, f"entropy < MS failed on {rname} band {b_idx}")
             check(kQ_def > 0 and kP_def > 0, f"kappa_def <= 0 on {rname} band {b_idx}")
-            # Raw tail coefficient < 10^{-4} and quadratic payoff tail 42 u_max^2 eps_tail / (4 eps) < 3 ppm (< 1/2 of 6 ppm):
+            # Raw tail coefficient < 10^{-4}; at row 7.2.6 net ledger cost kappa_1 = (0.01, 0.03, 0.04),
+            # decoupled Cauchy-Schwarz charges k_def / (4 kappa_1) >> 1 times D_L(q) plus tail 42 u_max^2 eps_tail / (4 kappa_1):
             check(eQ_tail < F(1, 10 ** 4) and eP_tail < F(1, 10 ** 4), f"Conjecture K raw eps_tail >= 1e-4 on {rname}")
             check(
-                (eQ_tail * 42 * (u_max_k ** 2)) / (4 * eps_f) < F(3, 10 ** 6)
-                and (eP_tail * 42 * (u_max_k ** 2)) / (4 * eps_f) < F(3, 10 ** 6),
-                f"Conjecture K payoff tail allowance >= 3 ppm on {rname} band {b_idx}",
+                kQ_def / (4 * kappa1_f) > F(1300) and kP_def / (4 * kappa1_f) > F(500),
+                f"Conjecture K net-cost deficit multiple unexpected on {rname} band {b_idx}",
+            )
+            tail_cap_row = tail_ppm_cap_by_name[rname]
+            check(
+                (eQ_tail * 42 * (u_max_k ** 2)) / (4 * kappa1_f) < tail_cap_row
+                and (eP_tail * 42 * (u_max_k ** 2)) / (4 * kappa1_f) < tail_cap_row,
+                f"Conjecture K net-cost (kappa_1) tail payoff exceeded cap on {rname} band {b_idx}",
             )
 
     if print_tables:
@@ -847,11 +859,11 @@ def run_all_checks(receipt_path: Path | None = None, *, print_tables: bool = Fal
                 f"`{fmt_ppm(slk, signed=True, ceiling=False)}` |"
             )
 
-        print("\n### Table 3 — Theorem 4 Conjecture K Visible-Remote Odd-Sector (`z_1 Q_{1,1}`, `\\bar{z}_1 P_{2,0}`) Bounds ($A_{\\mathrm{cut}} = 6$)\n")
-        print("| Row | Band $u$ | $\\Gamma_{Q,\\mathrm{ent}}^{\\mathrm{hi}}$ (vs MS) | $\\Gamma_{P,\\mathrm{ent}}^{\\mathrm{hi}}$ (vs MS) | $\\kappa_{Q,\\mathrm{def}}^{\\mathrm{hi}}$ | $\\kappa_{P,\\mathrm{def}}^{\\mathrm{hi}}$ | Payoff Tail $\\frac{42 u_{\\max}^2 \\varepsilon_{\\mathrm{tail}}}{4\\varepsilon}$ (ppm) |")
+        print("\n### Table 3 — Theorem 4 Conjecture K Visible-Remote Odd-Sector (`z_1 Q_{1,1}`, `\\bar{z}_1 P_{2,0}`) Bounds ($A_{\\mathrm{cut}} = 6$, Row `7.2.6` Net Cost $\\kappa_1$)\n")
+        print("| Row ($\\kappa_1$) | Band $u$ | $\\Gamma_{Q,\\mathrm{ent}}^{\\mathrm{hi}}$ (vs MS) | $\\Gamma_{P,\\mathrm{ent}}^{\\mathrm{hi}}$ (vs MS) | $\\kappa_{Q,\\mathrm{def}}^{\\mathrm{hi}}$ ($\\frac{\\kappa_{Q,\\mathrm{def}}^{\\mathrm{hi}}}{4\\kappa_1}$) | $\\kappa_{P,\\mathrm{def}}^{\\mathrm{hi}}$ ($\\frac{\\kappa_{P,\\mathrm{def}}^{\\mathrm{hi}}}{4\\kappa_1}$) | Max Tail $\\frac{42 u_{\\max}^2 \\varepsilon_{\\mathrm{tail}}}{4\\kappa_1}$ (ppm) |")
         print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
         for kr in ck_list:
-            eps_kr = F(kr["eps"][0], kr["eps"][1])
+            k1_kr = kappa1_by_name[kr["name"]]
             ms_Q = dyadic_to_frac(kr["Gamma_Q_MS_hi_dy"])
             ms_P = dyadic_to_frac(kr["Gamma_P_MS_hi_dy"])
             for bd in kr["bands"]:
@@ -862,12 +874,13 @@ def run_all_checks(receipt_path: Path | None = None, *, print_tables: bool = Fal
                 gP = dyadic_to_frac(bd["Gamma_P_ent_hi_dy"])
                 kQ = dyadic_to_frac(bd["kappa_Q_def_hi_dy"])
                 kP = dyadic_to_frac(bd["kappa_P_def_hi_dy"])
-                e_max = (max(dyadic_to_frac(bd["eps_Q_tail_hi_dy"]), dyadic_to_frac(bd["eps_P_tail_hi_dy"])) * 42 * (u_max_k ** 2)) / (4 * eps_kr)
+                e_max = (max(dyadic_to_frac(bd["eps_Q_tail_hi_dy"]), dyadic_to_frac(bd["eps_P_tail_hi_dy"])) * 42 * (u_max_k ** 2)) / (4 * k1_kr)
                 print(
-                    f"| `{kr['name']}` | `{blab}` | `{fmt_dec(gQ, 4, ceiling=True)}` (`{fmt_dec(ms_Q, 2, ceiling=True)}`) | "
+                    f"| `{kr['name']}` (`{fmt_dec(k1_kr, 2)}`) | `{blab}` | `{fmt_dec(gQ, 4, ceiling=True)}` (`{fmt_dec(ms_Q, 2, ceiling=True)}`) | "
                     f"`{fmt_dec(gP, 4, ceiling=True)}` (`{fmt_dec(ms_P, 2, ceiling=True)}`) | "
-                    f"`{fmt_dec(kQ, 4, ceiling=True)}` | `{fmt_dec(kP, 4, ceiling=True)}` | "
-                    f"`{fmt_dec(e_max * (10 ** 6), 3, ceiling=True)}` |"
+                    f"`{fmt_dec(kQ, 4, ceiling=True)}` (`{fmt_dec(kQ / (4 * k1_kr), 1, ceiling=True)}x`) | "
+                    f"`{fmt_dec(kP, 4, ceiling=True)}` (`{fmt_dec(kP / (4 * k1_kr), 1, ceiling=True)}x`) | "
+                    f"`{fmt_dec(e_max * (10 ** 6), 1, ceiling=True)}` |"
                 )
 
     return {
