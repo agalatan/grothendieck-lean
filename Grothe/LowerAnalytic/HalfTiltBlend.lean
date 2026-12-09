@@ -27,25 +27,22 @@ theorem blend_bound {t p q s k z τ y ℓ β R w B : ℝ}
     (hy0 : 0 ≤ y) (hy1 : y ≤ 1) (hp : 0 ≤ p) (hz : z^2 ≤ 2*q)
     (hk : k ≤ 1 - t^2 - q)
     (hold : 25/31*s - p - 94/1953*k ≤ R - 2*ℓ*t - 2*β*z)
-    (hnew : 0.7519*s - p ≤ 0.7519/0.752 *
-      (B - 2*w*τ + 0.752*τ^2 - 2*0.8129036*t - 2*0.1346442*z)) :
-    let A := (1-y)*(0.7519/(25/31))
-    let M := y*(0.7519/0.752)
-    t^2 - 0.7519*q - p + 0.7519*s ≤
-      (1-A*(94/1953))*t^2 - 2*(A*ℓ+M*0.8129036)*t + A*(R+94/1953)
-      + M*(B-2*w*τ+0.752*τ^2) + 2*(A*β+M*0.1346442)^2/(0.7519+A*(94/1953)) := by
-  let A := (1-y)*(0.7519/(25/31))
-  let M := y*(0.7519/0.752)
+    (hnew : 0.752*s - p ≤ B - 2*w*τ + 0.752*τ^2 - 2*0.8129036*t - 2*0.1346442*z) :
+    let A := (1-y)*(0.752/(25/31))
+    t^2 - 0.752*q - p + 0.752*s ≤
+      (1-A*(94/1953))*t^2 - 2*(A*ℓ+y*0.8129036)*t + A*(R+94/1953)
+      + y*(B-2*w*τ+0.752*τ^2) + 2*(A*β+y*0.1346442)^2/(0.752+A*(94/1953)) := by
+  let A := (1-y)*(0.752/(25/31))
   have ha : 0 ≤ A := mul_nonneg (sub_nonneg.mpr hy1) (by norm_num)
   have hleft : 0 ≤ 1-y-A := by unfold A; linarith only [hy1]
-  have hd : 0 < 0.7519 + A*(94/1953) :=
+  have hd : 0 < 0.752 + A*(94/1953) :=
     add_pos_of_pos_of_nonneg (by norm_num) (mul_nonneg ha (by norm_num))
-  have hs := blend_square hd hz (A*β + M*0.1346442)
+  have hs := blend_square hd hz (A*β + y*0.1346442)
   have hm := mul_le_mul_of_nonneg_left hold ha
   have hn := mul_le_mul_of_nonneg_left hnew hy0
   have he := mul_le_mul_of_nonneg_left hk (mul_nonneg ha (by norm_num : (0 : ℝ) ≤ 94/1953))
   have hrem := mul_nonneg hleft hp
-  dsimp only [A, M] at hm he hs hrem ⊢
+  dsimp only [A] at hm he hs hrem ⊢
   linarith only [hm, hn, he, hs, hrem]
 
 end Grothe.LowerAnalytic.HalfTilt

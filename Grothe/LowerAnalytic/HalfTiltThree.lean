@@ -58,23 +58,22 @@ theorem ThreeValues.bound {F : ℝ → ℝ} {x h C : ℝ} (ht : ThreeValues F x 
 
 /-- Mesh widths used by the independent three-value replay. -/
 def Band.step (b : Band) : ℚ :=
-  if b.lo < 847/1000 then 1/1000 else if b.lo < 4247/5000 then 1/2000
-  else if b.lo < 8505467/10000000 then 1/3000 else if b.lo < 1717/2000 then 1/2000
+  if b.lo < 84713273/100000000 then 1/1000 else if b.lo < 84944093/100000000 then 1/2000
+  else if b.lo < 85054671/100000000 then 1/3000 else if b.lo < 1717/2000 then 1/2000
   else 1/1000
 
 /-- The priced function is only sampled at the three specified arguments. -/
 def Sampled (b : Band) (B : ℝ → ℝ) : Prop :=
-  ThreeValues (fun v => B v - (b.scale : ℝ)/(7519/10000)*v) b.peak.x b.step b.peak.value
+  ThreeValues (fun v => B v - (b.scale : ℝ)/(94/125)*v) b.peak.x b.step b.peak.value
 
 theorem peak_of_samples {b : Band} (hb : b ∈ bands) {B : ℝ → ℝ}
     (hh : 0 < (b.step : ℝ)) (hx : (b.step : ℝ) ≤ b.peak.x)
-    (hc : ConcaveOn ℝ (Ici 0) B) (ht : Sampled b B)
-    (he : 1 < b.stretch → B b.energy - (b.scale : ℝ)/(7519/10000)*b.energy ≤ riceEndpoint) :
+    (hc : ConcaveOn ℝ (Ici 0) B) (ht : Sampled b B) :
     PeakEstimate b B := by
   have ha := scale_pos hb
-  have hp : 0 ≤ (b.scale : ℝ)/(7519/10000) := by positivity
-  have h : ConcaveOn ℝ (Ici 0) (fun v => B v - (b.scale : ℝ)/(7519/10000)*v) :=
+  have hp : 0 ≤ (b.scale : ℝ)/(94/125) := by positivity
+  have h : ConcaveOn ℝ (Ici 0) (fun v => B v - (b.scale : ℝ)/(94/125)*v) :=
     hc.sub ((convexOn_id (convex_Ici _)).smul hp)
-  exact ⟨fun _ hv ↦ ThreeValues.bound ht h hh (sub_nonneg.mpr hx) hv, he⟩
+  exact fun _ hv ↦ ThreeValues.bound ht h hh (sub_nonneg.mpr hx) hv
 
 end Grothe.LowerAnalytic.HalfTilt

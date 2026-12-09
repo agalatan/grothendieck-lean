@@ -27,15 +27,13 @@ variable {n : ℕ}
 def visible (n : ℕ) (l b : ℝ) : L2G (n+1) :=
   (l : ℂ) • zeta0 n + (b : ℂ) • vL (n+1) 0
 
-def factor : ℝ := 7519/7520
-
 /-- Only fixed-radius tests on cubics, with no reference to the witness or its inputs. -/
 def SphereComparison : Prop :=
   ∀ (n : ℕ), 0 < n → ∀ j ∈ gridTrials, ∀ G ∈ H21 (n+1),
-    ‖(remote n).starProjection G‖ = factor * (j.w : ℝ) →
+    ‖(remote n).starProjection G‖ = (j.w : ℝ) →
     ∃ ξ ∈ H10 (n+1), ‖ξ‖^2 +
-      trialModuli (visible n (factor * 0.8129036) (factor * 0.1346442)) (G - ξ) -
-      ‖G‖^2 / 0.7519 ≤ factor * ((j.B : ℝ) - (j.w : ℝ)^2 / 0.752)
+      trialModuli (visible n 0.8129036 0.1346442) (G - ξ) -
+      ‖G‖^2 / 0.752 ≤ (j.B : ℝ) - (j.w : ℝ)^2 / 0.752
 
 theorem aligned_inner {h : L2G (n+1)}
     (hP : (H10 (n+1)).starProjection h = (‖(H10 (n+1)).starProjection h‖ : ℂ) • zeta0 n) :
@@ -54,12 +52,12 @@ theorem grid_trials (hs : SphereComparison) (hn : 0 < n) (f g : L2G (n+1))
       (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re
       ‖(remote n).starProjection (kOf (n+1) f g)‖ := by
   intro j hj
-  let e : ℝ := 0.7519
+  let e : ℝ := 0.752
   have he : 0 < e := by norm_num [e]
   let k := kOf (n+1) f g
   let G₀ := (e : ℂ) • (H21 (n+1)).starProjection k
   have hG₀ : G₀ ∈ H21 (n+1) := (H21 _).smul_mem _ ((H21 _).starProjection_apply_mem _)
-  have hr := mul_nonneg (show 0 ≤ factor by norm_num [factor]) (gridTrial_range hj).1.le
+  have hr := (gridTrial_range hj).1.le
   obtain ⟨G, hG, hnorm, hdist⟩ :=
     exists_exact_cubic (remote n) (remote_le n) (remote_unit hn) hr hG₀
   obtain ⟨ξ, hξ, hcost⟩ := hs n hn j hj G hG hnorm
@@ -70,11 +68,11 @@ theorem grid_trials (hs : SphereComparison) (hn : 0 < n) (f g : L2G (n+1))
       norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos he]
   have h := raw_trial he (h := hOf (n+1) f g) (k := kOf (n+1) f g)
     (by rwa [hOf_add_kOf]) (by rwa [hOf_sub_kOf])
-    (visible n (factor * 0.8129036) (factor * 0.1346442)) hG hξ
+    (visible n 0.8129036 0.1346442) hG hξ
   rw [hp] at hdist
-  have hl : (inner ℂ (visible n (factor * 0.8129036) (factor * 0.1346442))
-      (hOf (n+1) f g)).re = factor * 0.8129036 * tOf (n+1) f g +
-        factor * 0.1346442 * (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re := by
+  have hl : (inner ℂ (visible n 0.8129036 0.1346442)
+      (hOf (n+1) f g)).re = 0.8129036 * tOf (n+1) f g +
+        0.1346442 * (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re := by
     rw [visible, inner_add_left, inner_smul_left, inner_smul_left, Complex.conj_ofReal,
       Complex.conj_ofReal, Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul,
       aligned_inner hP]
@@ -82,7 +80,7 @@ theorem grid_trials (hs : SphereComparison) (hn : 0 < n) (f g : L2G (n+1))
   unfold G₀ k at hdist
   rw [hl, hdist] at h
   unfold QkOf PkOf
-  norm_num [e, factor] at h hcost ⊢
+  norm_num [e] at h hcost ⊢
   linarith only [h, hcost]
 
 theorem visible_sq_le (h : L2G (n+1)) :
@@ -102,9 +100,9 @@ theorem shoulder_bound (hcaps : TailNodeCaps (nuHat (47/2000)))
     (hs : SphereComparison) (hn : 0 < n) (f g : L2G (n+1))
     (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1)))) (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) = (tOf (n+1) f g : ℂ) • zeta0 n)
-    (hl : 0.7588 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.7963)
+    (hl : 0.7584 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.789)
     (hrad : ‖(remote n).starProjection (kOf (n+1) f g)‖ ^ 2 + tOf (n+1) f g ^ 2 ≤ Real.pi/4) :
-    VOf (n+1) (7519/10000) 0 f g ≤ 713164237/1000000000 := by
+    VOf (n+1) (94/125) 0 f g ≤ 891453589/1250000000 := by
   have hfm : Measurable (trunc ⇑f) := measurable_trunc (Lp.stronglyMeasurable f).measurable
   have hgm : Measurable (trunc ⇑g) := measurable_trunc (Lp.stronglyMeasurable g).measurable
   have hfb := norm_trunc_le ⇑f
@@ -115,10 +113,7 @@ theorem shoulder_bound (hcaps : TailNodeCaps (nuHat (47/2000)))
   change tOf (n+1) f g ^ 2 + ‖QhOf (n+1) f g‖ ^ 2 ≤ _ at hp
   have hk : ‖kOf (n+1) f g‖ ^ 2 ≤ 1 - tOf (n+1) f g ^ 2 - ‖QhOf (n+1) f g‖ ^ 2 := by
     linarith only [hp, normSq_hOf_add_normSq_kOf (n+1) hf hg]
-  have ht : ‖(remote n).starProjection (kOf (n+1) f g)‖ ≤ 0.458 := by
-    apply le_of_sq_le_sq _ (by norm_num)
-    linarith only [hrad, pow_le_pow_left₀ (by norm_num) hl 2, Real.pi_lt_d20]
-  have hb := grid_bound hl hu (norm_nonneg _) ht (sq_nonneg ‖PkOf (n+1) f g‖)
+  have hb := grid_bound hl hu (norm_nonneg _) hrad (sq_nonneg ‖PkOf (n+1) f g‖)
     (visible_sq_le (hOf (n+1) f g)) hk h3 (row04_plane hcaps hn f g hf hg hP)
     (grid_trials hs hn f g hf hg hP)
   rw [VOf_zero]

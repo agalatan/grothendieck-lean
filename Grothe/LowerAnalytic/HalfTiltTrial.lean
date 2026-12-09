@@ -126,41 +126,4 @@ theorem exists_exact_cubic (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjectio
     change ‖((r - ‖v‖ : ℝ) : ℂ) • q‖ ^ 2 = (r - ‖v‖) ^ 2
     rw [norm_smul, h1, mul_one, Complex.norm_real, Real.norm_eq_abs, sq_abs]
 
-/-- Clip just the projection onto a remote subspace of the cubic chaos.
-Both the remaining component and the exact distance are recorded. -/
-theorem exists_clipped_cubic (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjection]
-    (hR : R ≤ H21 n) {r : ℝ} (hr : 0 ≤ r) {G₀ : L2G n} (hG₀ : G₀ ∈ H21 n) :
-    ∃ G ∈ H21 n, G - R.starProjection G = G₀ - R.starProjection G₀ ∧
-      ‖R.starProjection G‖ = min ‖R.starProjection G₀‖ r ∧
-      ‖G - G₀‖ = max (‖R.starProjection G₀‖ - r) 0 := by
-  let q := R.starProjection G₀
-  have hq : q ∈ R := R.starProjection_apply_mem _
-  rcases le_or_gt ‖q‖ r with hl | hl
-  · exact ⟨G₀, hG₀, rfl, (min_eq_left hl).symm, by
-      rw [sub_self, norm_zero, max_eq_right (sub_nonpos.mpr hl)]⟩
-  have hpos := hr.trans_lt hl
-  let a := r / ‖q‖
-  have ha : 0 ≤ a := div_nonneg hr hpos.le
-  have ha' : a < 1 := (div_lt_one hpos).mpr hl
-  have har : a * ‖q‖ = r := div_mul_cancel₀ _ hpos.ne'
-  let v := (a : ℂ) • q
-  have hv : v ∈ R := R.smul_mem _ hq
-  have hp : R.starProjection (G₀ - q + v) = v := by
-    rw [map_add, map_sub, Submodule.starProjection_eq_self_iff.mpr hq,
-      Submodule.starProjection_eq_self_iff.mpr hv, show R.starProjection G₀ = q from rfl,
-      sub_self, zero_add]
-  refine ⟨G₀ - q + v, (H21 n).add_mem ((H21 n).sub_mem hG₀ (hR hq)) (hR hv), ?_, ?_, ?_⟩
-  · rw [hp, add_sub_cancel_right]
-  · rw [hp, min_eq_right hl.le]
-    change ‖(a : ℂ) • q‖ = r
-    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ha, har]
-  · rw [max_eq_left (sub_nonneg.mpr hl.le)]
-    have heq : G₀ - q + v - G₀ = ((a - 1 : ℝ) : ℂ) • q := by
-      rw [Complex.ofReal_sub, Complex.ofReal_one, sub_smul, one_smul]
-      change G₀ - q + v - G₀ = v - q
-      abel
-    rw [heq, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_neg (sub_neg.mpr ha')]
-    change -(a - 1) * ‖q‖ = ‖q‖ - r
-    linarith only [har]
-
 end Grothe.LowerAnalytic.HalfTilt

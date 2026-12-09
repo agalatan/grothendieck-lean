@@ -8,11 +8,11 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.402201552 < K \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4022042374 < K \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.402201552` | `14022015520 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| lower bound (strict) | `1.4022042374` | `14022042374 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
 | upper bound (weak, $\le$) | `1.4044916624` | `14044916624 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
@@ -20,7 +20,7 @@ $$1.402201552 < K \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 ```lean
 theorem main_bounds :
-    (14022015520 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14022042374 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044916624 / 10000000000
 ```
 
@@ -32,7 +32,7 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `1000000000 / 713164237` | $1.402201552066890869\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
+| lower endpoint ($\le K$) | `1250000000 / 891453589` | $1.402204237465917028\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
 | upper bound ($K \le$) | $10^{30}/712001378723155619425487648057$ | $1.404491662352279832\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
@@ -57,15 +57,15 @@ bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
 
-The witness $T=P_{1,0}-(7519/10000)P_{2,1}$ has vector payoff tending to one.
+The witness $T=P_{1,0}-(94/125)P_{2,1}$ has vector payoff tending to one.
 The [finite-matrix transfer](../Grothe/LowerAnalytic/HalfTiltResult.lean) thus gives $K\ge1/B$.
 The [rational certificate](../Grothe/Lower/Cert/HalfTilt.lean) checks the reciprocal and its strict rounding.
 
 | Quantity | Exact value | Role |
 |---|---|---|
-| $\varepsilon$ | `7519 / 10000` | magnitude of the cubic multiplier |
-| $B$ | `713164237 / 1000000000` | scalar payoff cap |
-| $1/B$ | `1000000000 / 713164237` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
+| $\varepsilon$ | `94 / 125` | magnitude of the cubic multiplier |
+| $B$ | `891453589 / 1250000000` | scalar payoff cap |
+| $1/B$ | `1250000000 / 891453589` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
 
 The [sector certificate](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
 and the [variation comparison](../Grothe/LowerAnalytic/HalfTiltResult.lean)
@@ -76,17 +76,18 @@ Elsewhere the [reference fit](../Grothe/LowerAnalytic/HalfTiltODEReference.lean)
 costs at most $0.001s^2$ in the reference and the two responses.
 The remaining $0.999s^2$ covers the vertex bounds and interpolation.
 The [Rice enclosures](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supply
-the prices at 14 prescribed radii and for the last nine amplitude intervals.
-The two tightest quadratics switch at $t=8505467/10^7$. At this cut the larger
-value is $71316423648761/10^{14}$, strictly below the cap.
+the prices at 14 prescribed radii and for the last eight amplitude intervals.
+The two tightest quadratics switch at $t=85054671/10^8$. At this cut the larger
+value is $53622716282930331279/75190000000000000000$, strictly below the cap.
 
 ### Auxiliary identity-tail witness
 
-The outer ranges $t\le0.7588$ and $t\ge0.88175$ use the existing node caps.
-The high-amplitude argument also uses the following retuned payoff estimate.
+The low-amplitude and fixed-radius estimates use the node caps up to $t=0.789$.
+The eight profile bands reach beyond $\sqrt\pi/2$. The following retuned payoff
+estimate gives a separate check at $t\ge0.88175$ and is independent of the profile proof.
 
 Let $T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$. The auxiliary witness is
-$T_w=(1-w)T_0+wP_{1,0}$. The proof uses the real payoff bound $B_w$ for this mixture.
+$T_w=(1-w)T_0+wP_{1,0}$. Its real payoff is bounded by $B_w$.
 [Real payoff estimate](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Parameters](../Grothe/Lower/Cert/FirstChaos.lean) · [High-amplitude comparison](../Grothe/LowerAnalytic/HalfTiltEnd.lean).
 
 | Quantity | Exact value | Role |

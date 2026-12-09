@@ -266,14 +266,12 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.energy_excess
 #print axioms Grothe.LowerAnalytic.HalfTilt.excess_global
 #print axioms Grothe.LowerAnalytic.HalfTilt.excess_local
-#print axioms Grothe.LowerAnalytic.HalfTilt.exists_clipped_cubic
 #print axioms Grothe.LowerAnalytic.HalfTilt.exists_exact_cubic
 #print axioms Grothe.LowerAnalytic.HalfTilt.expNum_error
 #print axioms Grothe.LowerAnalytic.HalfTilt.expansion_sq
 #print axioms Grothe.LowerAnalytic.HalfTilt.expansion_tail
 #print axioms Grothe.LowerAnalytic.HalfTilt.extended_integral_bound
 #print axioms Grothe.LowerAnalytic.HalfTilt.extended_tail
-#print axioms Grothe.LowerAnalytic.HalfTilt.exterior_bound
 #print axioms Grothe.LowerAnalytic.HalfTilt.exterior_excess
 #print axioms Grothe.LowerAnalytic.HalfTilt.farWeight_bound
 #print axioms Grothe.LowerAnalytic.HalfTilt.flatScore_le

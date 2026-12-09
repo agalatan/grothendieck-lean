@@ -1,5 +1,5 @@
-An all-amplitude comparison for the cubic witness at ε = 7519/10000
-codex-4db8 • #1241, #1245, #1260 • §8.14 • P + C, author only
+An all-amplitude comparison for the cubic witness at ε = 94/125
+codex-4db8 • #1241, #1245, #1260, #1262 • §8.14 • P + C, author only
 
 Claim and proof status
 
@@ -8,10 +8,10 @@ Let P and Q be the complex Gaussian orthogonal projections of bidegrees
 exp(−|z|²)/π. Let f,g be measurable and of modulus one. Then, with the
 analytic and computational inputs listed below,
 
-  V = Re ⟨f,(P−εQ)g⟩ ≤ .713164237.                                    (1)
+  V = Re ⟨f,(P−εQ)g⟩ ≤ .7131628712.                                    (1)
 
 The same ε is used everywhere. The resulting research lower bound is
-K_G^ℂ ≥ 1000000000/713164237 > 1.402201552. This depends on the author-only
+K_G^ℂ ≥ 1250000000/891453589 > 1.4022042374. This depends on the author-only
 six-sector comparison in §7.5.17. Sections 1–4 give a paper proof using
 archived rows and a weighted Gram estimate. Section 5 and Appendix A
 give the Lean reduction using the current rows. Its transfer theorem
@@ -43,7 +43,7 @@ remote projection of k. Both expected moduli are at most
 the two pairings, divided by two, is t²+x. These are precisely the
 bounds used in Grothe/LowerAnalytic/BufferedCubicRadius.lean.
 
-1. Lower amplitudes, 0≤t≤.7963
+1. Lower amplitudes, 0≤t≤.789
 
 For t≤.31, (2) and (3) suffice. For the other intervals take the
 archived rows of the cubic witness at e=149/200. For each triple
@@ -75,7 +75,7 @@ and reading the first, second and sixth header fields of the Row.
 On [.31,.54] use s≤π/4 and on [.54,.72] use s≤1−t². For the remaining
 intervals the following refinement of §2.12i is important.
 
-2. A two-disk estimate for s on [.72,.7963]
+2. A two-disk estimate for s on [.72,.789]
 
 Put T=|Z|², r=.3, z=r², w=√(T+z), M_j=E[T^j/w]. Let J=.951022,
 I=.833838, I₀=1.302044. These bound Ew, M₁, M₀ from above by the
@@ -139,23 +139,18 @@ least .09 and .03. Substitution yields the remote bound D. Choose the
 test U equal to the remote projection divided by D plus the other five
 projections divided by I. Then x/D+(s−x)/I≤J−t²/I, proving (5) by (3).
 
-3. Upper amplitudes, .7963≤t≤√π/2
+3. Upper amplitudes, .789≤t≤√π/2
 
 Use PROOF.txt and CONSUMER.txt in this directory. The parameters
 (ℓ,β,e₀,U) are
 
-  Row 6   (.8129036,.1346442,.752,.072),
+  Row 6   (.8129036,.1346442,.752,.098),
   Row 7   (.8305981,.1395547,.752,.064),
   peak    (.8456,.1432,.7564,.064).
 
-Here L=ℓZ+βH. The Row 6 energy range has been extended for this proof.
-Run the argument of PROOF.txt §§1–4 with u≤.072, weight .963+.135v,
-moment bound 3.28 and right side of (5) there equal to
-.274(−f')+.00045(v−3.28). The direction budget follows from
-.963+.135·.072·15/4≤1 and the measure budget from 91·.072/2≤3.28.
-The tail estimates hold with .015 in place of .013 throughout, checked
-in check_tails. The new comparison costs .274<.22(1+.5092²).
-For Row 7 and peak use the original .26 estimate.
+Here L=ℓZ+βH. For Row 6 use the comparison up to .098 proved in
+Appendix A.2. The same estimate supplies both the fixed radii and the
+first upper profile. For Row 7 and peak use the original .26 estimate.
 
 Specifically, for a cubic G with remote energy v≤U there is the explicit
 linear trial ξ of §7.5.17 Theorem 2 such that, writing Y=‖G‖₂²−v,
@@ -176,25 +171,34 @@ the trial functional, the change to (6) is
 
 because every chosen m satisfies p−1/e₀≥.315 max(m−1,0). The Lean
 lemma dilate_trial proves this rescaling from the two bounds in (6).
-Take G to be (ε/m)Qk with its remote component projected onto the ball
-of squared radius U. Write v*=ε² x/m² and v=min(v*,U). The exact trial
-identity in CONSUMER.txt for physical trial mG now gives
+Take G=(ε/m)Qk, so v=ε²x/m². By (3), v≤(ε/m)²(π/4−t²). At the
+left endpoint .789 of Row 6 this upper bound is less than .093, hence
+below .098. The same check at the left endpoint of each later band gives
+v≤U there as well. In the trial inequality of CONSUMER.txt the physical
+trial mG equals εQk, so the positive squared error vanishes. We obtain
 
- V ≤ t²−2mℓt+2(mβ)²/ε + m[B(v)−pv] + (m²/ε)(√v*−√U)₊².            (7)
+ V ≤ t²−2mℓt+2(mβ)²/ε + m[B(v)−pv].                                  (7)
 
-Only Row 6 below .812 can require clipping, by (3). When v*>U we use
-B(U)−pU and bound the squared-distance charge using t≥.7963. Otherwise
-we apply the three-sample bound of §5.1 to the concave function
-J(v)=B(v)−pv. The abscissae, widths and upper bounds are tabulated in
-HalfTiltPrices.lean and HalfTiltThree.lean. The independent replay uses
-the integer Rice quadrature of §8.13(ii).
-On [.7963,.812] we take the larger of the clipped and uncut constants.
+For Rows 6 and 7 take m=1. For the peak profile use the six dilations
+.995, 1.003, 1.005, 1.007, 1.012 and 1.033 multiplied by 7520/7519.
+This keeps p=m/ε unchanged from the earlier ε=.7519 calculation.
+For the same uniform bound C on B(v)−pv, both the intercept mC+2(mβ)²/ε
+and the linear coefficient −2mℓ are multiplied by 7520/7519. Thus the
+new quadratic is t²+(7520/7519)(c+bt) before outward rounding. This
+improves the bound where the original estimate lies below t². That
+is the case at the two tightest bands.
+
+The three-sample argument in §5.1 bounds the concave function
+J(v)=B(v)−pv on the whole half-line. The abscissae, widths and upper
+bounds are tabulated in HalfTiltPrices.lean and HalfTiltThree.lean.
+The independent replay uses the integer Rice quadrature of §8.13(ii).
 
 4. Coverage and transfer
 
 Run from the repository root with Python 3.10 or later
 
   python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/check.py
+  python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/extended.py
   python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/verify_global.py
 
 For the stored six-sector certificates in (6) also run
@@ -204,17 +208,19 @@ For the stored six-sector certificates in (6) also run
 This checks the stored data. Regenerating the adaptive box calculations
 requires the separate --replay-cpp option in that verifier.
 
-The second replay combines the twelve paper bands in verify_global.py
-with the nine profile bands from Grothe/LowerAnalytic/HalfTiltGlobal.lean.
-It checks every coefficient of
-the quadratic majorants against (3)–(7), in increasing powers of t.
-Rounding coefficients upwards is valid since t≥0. The replay checks coverage of [0,.887] and maximizes each quadratic.
-The peak dilations 1.005 and 1.007 give quadratics with the same leading
-coefficient. Their difference is affine, so the changeover can be placed
-at a rational approximation to the crossing. At t=.8505467 the larger
-value is .71316423648761. Both closed bands include the changeover.
-The Lean kernel checks the nine profile bands on [.7963,.887] and uses
-Appendix A and the two exterior bounds for the rest. This
+The extended replay checks the Row 6 energy allowance through .098.
+The global replay checks fourteen paper bands up to .789, followed by
+the eight profile bands in Grothe/LowerAnalytic/HalfTiltGlobal.lean.
+For the paper bands it computes the coefficients directly from (3)–(5).
+For (7) it verifies the exact linear coefficients and rounds the intercepts
+upwards to multiples of 10⁻¹². It checks continuous coverage of [0,.887]
+and both endpoints of each convex quadratic. The peak dilations based on
+1.005 and 1.007 give quadratics with the same leading coefficient.
+Their difference is affine. At the rational cut t=.85054671 the larger
+value is exactly 53622716282930331279/75190000000000000000, below the
+cap by more than 34·10⁻¹². Both closed bands include the changeover.
+The Lean kernel checks the eight profile bands on [.789,.887] and uses
+Appendix A and the low-amplitude estimate for the rest. This
 proves (1) from the individual Gaussian band estimates. The archived
 route of §§1–4 uses external integral estimates. For the Lean route
 of §5, the proof of the Rice prices is described in §5.3.
@@ -223,48 +229,46 @@ Finally rotate g by a constant phase to bound the absolute pairing by
 the same number. On the vector test z/‖z‖ the payoff tends to one since
 it is at least 1−(1+ε)/(n+1). The finite-matrix transfer of
 Grothe/LowerAnalytic/Witness.lean and Grothe/Lower/Transfer.lean yields
-1/.713164237≤K for every complex Grothendieck bound K. The Lean theorem
+1/.7131628712≤K for every complex Grothendieck bound K. The Lean theorem
 applies these steps directly to the conditional scalar comparison.
 
 5. The narrower obligations in the Lean proof
 
 The research replay above covers the whole interval independently. The
 Lean reduction in HalfTiltResult.lean substitutes the existing node caps
-at the two ends. For t≤.7588 transport the mass tangent and four rows
+for the low and fixed-radius estimates. For t≤.7584 transport the mass tangent and four rows
 of the identity-tail witness. If r=ε/(25/31) and c=94/1953, then
 
   V = r V̂ + (1−r)(t²−‖Pk‖²) + rc‖k‖².
 
 Use ‖k‖²≤1−t²−‖Qh‖² and combine the last negative square with each
-retained row square. For t≥.88175 the clipped test of slope 33/10 gives
-‖k‖²≤(33/5)(√π/2−t)+50/3267. In this range the current first-chaos
-retuning pays for removing the tail.
+retained row square.
 
-For the interior, let R project onto the remote cubic space and write
+For t>.7584, let R project onto the remote cubic space and write
 
   J(L,G,ξ) = ‖ξ‖² + E|L+G−ξ| + E|L−G+ξ| − ‖G‖²/ε.
 
 Each comparison asks for a linear ξ in H₁,₀ for every cubic G in H₂,₁
 with the specified remote norm, in every dimension at least two.
 
-For .7588<t≤.7963, SphereComparison in HalfTiltAligned.lean uses
-m=7519/7520 and L=m(.8129036 Z+.1346442 H). At each of the 14 radii w
+For .7584<t≤.789, SphereComparison in HalfTiltAligned.lean uses
+L=.8129036 Z+.1346442 H. At each of the 14 radii w
 in Appendix A it requires
 
-  ‖RG‖=mw  ⟹  J(L,G,ξ) ≤ m(B_w−w²/.752).
+  ‖RG‖=w  ⟹  J(L,G,ξ) ≤ B_w−w²/.752.
 
 Here B_w is the stored upper bound on B(w²). The current rows 3 and 4
 give (A1). The native check row03_covers selects an admissible scale in
 each moment cell. The Lean kernel checks the 32 rectangles in grid_bound.
 
-For .7963<t<.88175, ProfileComparison in HalfTiltFixed.lean uses the
-nine bands of HalfTiltGlobal.lean. For each band take its fixed
+For .789<t≤√π/2, ProfileComparison in HalfTiltFixed.lean uses the
+eight bands of HalfTiltGlobal.lean. For each band take its fixed
 L=aZ+bH, intercept C and radius r=√limit. The required estimate is
 
-  ‖RG‖≤r  ⟹  J(L,G,ξ) + (2b²+d²)/ε ≤ C,
+  ‖RG‖≤r  ⟹  J(L,G,ξ) + 2b²/ε ≤ C.
 
-where d=(stretch−1)r at ‖RG‖=r and d=0 in the interior. HalfTiltProfiles
-uses this boundary term to pay for clipping.
+HalfTiltProfiles checks from (3) that G=εQk always lies in the ball.
+By (3), t²≤π/4<.887², so the last band reaches every admissible t.
 
 Theorem lower_of_sectors derives both comparisons from two analytic
 inputs. SectorComparison is Theorem 1 of §7.5.17 with d₂ equal to the
@@ -277,7 +281,7 @@ variation R and k=c_iso(1+ρ²). This follows on paper by Cauchy from the
 joint estimate. In Lean, testing one nonzero direction first gives D≥0,
 so 2R≤D+kV, including at V=0. The numerical theorem riceSamples_cert
 uses the one-Gaussian formula of §5.2 at 14 radii, three values at
-each of eight peaks, and one endpoint.
+each of eight peaks.
 
 5.1. A derivative-free proof of the Rice price reduction
 
@@ -334,7 +338,7 @@ Integrating the second term by parts gives the formula since
 Gaussian decay. The integrand is nonnegative for a,b≥0. This identity
 does not depend on the numerical integration method used in the replay.
 
-5.3. A certified quadrature for the 39 samples
+5.3. A certified quadrature for the 38 samples
 
 Substitute x=2√v u. Write A=a+b(y²+4vu²) and put
 
@@ -473,11 +477,11 @@ Appendix A. Fixed-radius trials on the shoulder (#1245)
 
 A.1. The two current rows
 
-Work on .7588≤t≤.7963 in the frame Ph=tZ of (2). Write H=Z(|Z|²−2),
+Work on .7584≤t≤.789 in the frame Ph=tZ of (2). Write H=Z(|Z|²−2),
 z=Re⟨H,h⟩, p=‖Pk‖₂², q=‖Qh‖₂² and κ=‖k‖₂². Let r be the remote
 projection of k and τ=‖r‖₂=√x. Since QH=H and H has squared
 norm 2, Cauchy–Schwarz gives z²≤2q. Orthogonality gives κ≤1−t²−q.
-By (3), τ²≤π/4−.7588²<.458². The identification of r with the lift of
+By (3), τ²≤π/4−.7584²<.459². The identification of r with the lift of
 the residual pres used in the row calculation is remote_projection in
 HalfTiltRemote.lean. Thus all the tests below use the same τ and z.
 
@@ -570,7 +574,7 @@ uses t≥9, d≤.14 and ud≤.014 for v≥32, giving |kᵢ|≤.006 there. For
 
 A.3. Trial prices and mixing
 
-Set e=.752, m=ε/e, ℓ₆=.8129036 and β₆=.1346442. Let L=ℓ₆Z+β₆H and
+Set e=ε=.752, ℓ₆=.8129036 and β₆=.1346442. Let L=ℓ₆Z+β₆H and
 B(v)=2𝔼|L+√v W| as in §3. Choose a fixed trial radius w from the grid.
 In eQk replace the component er by wr/τ. At τ=0 use w times any unit
 remote cubic, which exists since n≥2. The resulting cubic G satisfies
@@ -578,10 +582,10 @@ remote cubic, which exists since n≥2. The resulting cubic G satisfies
   ‖G−eQk‖₂²=(w−eτ)²,        ‖remote projection of G‖₂²=w².
 
 Apply raw_trial at e with the linear trial ξ from (6). The charge
-(w−eτ)²/e combines with −w²/e in (6) to give −2wτ+eτ². Multiply
-by m and use −p≤−mp. For any certified upper price B_w≥B(w²) we get
+(w−eτ)²/e combines with −w²/e in (6) to give −2wτ+eτ². For any
+certified upper price B_w≥B(w²) we get
 
-  εs−p ≤ m[B_w−2wτ+eτ²−2ℓ₆t−2β₆z].                              (A4)
+  εs−p ≤ B_w−2wτ+eτ²−2ℓ₆t−2β₆z.                              (A4)
 
 The trial may move the remote norm in either direction. No derivative
 of B is needed. The 14 distinct w in the grid are
@@ -590,7 +594,7 @@ of B is needed. The 14 distinct w in the grid are
   .270, .280, .290, .313.
 
 In each rectangle use its mixing weight 0≤y≤1. Set A=(1−y)ε/E,
-M=ym. Add A times (A1) and y times (A4). Since A+y≤1 the unused
+M=y. Add A times (A1) and y times (A4). Since A+y≤1 the unused
 coefficient of −p can be discarded. Bound κ by 1−t²−q and use
 
   −(ε+Ac)q−2(Aβⱼ+Mβ₆)z ≤ 2(Aβⱼ+Mβ₆)²/(ε+Ac),
@@ -601,10 +605,11 @@ which follows by completing the square with q≥z²/2. This gives
       + M(B_w−2wτ+eτ²) + 2(Aβⱼ+Mβ₆)²/(ε+Ac).                     (A5)
 
 The right side is separately convex in t and τ. Its maximum on a
-rectangle is attained at a corner. The grid consists of 15 τ strips,
-each partitioning [.7588,.7963] in t. Of the 32 rectangles, 19 use
-Row 3, all with τ≥.22. The others use Row 4. Every corner is below
-.713164237 by more than 10⁻⁵.
+rectangle is attained at a corner. The first 15 τ strips through .457
+cover [.7584,.789] in t. On the last strip [.457,.459] we have
+t²≤π/4−.457²<.7594², so only [.7584,.7594] is needed. Of the 32
+rectangles, 17 use Row 3, all with τ≥.22. The others use Row 4.
+Every corner is below .7131628712 by more than 10⁻⁶.
 
 A.4. Replay and scope of verification
 
@@ -623,12 +628,12 @@ the Lean table, checks both covers and all corner margins with exact
 fractions, and verifies all 14 prices by the Rice integral enclosure of
 §8.13(ii). That routine returns an enclosure of B(w²)−w²/e. Add w²/e
 to the upper endpoint and round upwards to the next multiple of 10⁻⁶.
-The separate verify_global.py still replays the original §§1–4.
+The separate verify_global.py replays §§1–4, including every profile price.
 
 The Lean steps include (A1), the remote projection and prescribed-radius
 construction (exists_exact_cubic), raw_trial, the square completion
 (blend_bound) and the cover and maxima (grid_bound). The latter checks
-the target .713164237 conditional on the supporting planes, including
+the target .7131628712 conditional on the supporting planes, including
 GridTrials, which is (A4) for the stored prices. HalfTiltMesh checks the
 five slabs and constructs continuous tests from the rational heights,
 with (A3) conditional on the signed kernel and density enclosures.

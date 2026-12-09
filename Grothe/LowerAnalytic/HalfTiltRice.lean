@@ -63,9 +63,6 @@ There is no derivative or continuum of variances in these hypotheses. -/
 structure RiceSamples : Prop where
   sphere : ∀ j ∈ gridTrials, sample 0.8129036 0.1346442 ((j.w : ℝ)^2) ≤ (j.B : ℝ)
   peaks : ∀ b ∈ bands, Sampled b (sample b.baseLinear b.baseCubic)
-  endpoint : ∀ b ∈ bands, 1 < b.stretch →
-    sample b.baseLinear b.baseCubic b.energy -
-      (b.scale : ℝ)/(7519/10000)*b.energy ≤ riceEndpoint
 
 private theorem profile_signs :
     bands.all (fun b => decide
@@ -89,7 +86,7 @@ theorem prices_of_samples (h : RiceSamples) : RicePrices := by
   have he (v : ℝ) (hv : 0 < v) :
       rice b.baseLinear b.baseCubic v = sample b.baseLinear b.baseCubic v :=
     rice_plane hl' hβ' hv
-  refine peak_of_samples hb hs' hx'.le (rice_concave hl' hβ') ?_ ?_
+  refine peak_of_samples hb hs' hx'.le (rice_concave hl' hβ') ?_
   · have H := h.peaks b hb
     unfold Sampled at H ⊢
     obtain ⟨h₁, h₂, h₃, h₄⟩ := H
@@ -102,7 +99,5 @@ theorem prices_of_samples (h : RiceSamples) : RicePrices := by
       exact h₃
     · rw [he _ hp, he _ (add_pos hp hs')]
       exact h₄
-  · rw [he _ (energy_pos hb)]
-    exact h.endpoint b hb
 
 end Grothe.LowerAnalytic.HalfTilt
