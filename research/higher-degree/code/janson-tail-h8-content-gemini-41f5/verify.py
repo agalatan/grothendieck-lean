@@ -1125,9 +1125,7 @@ def verify_symbolic_ellipsoid_and_bstar_duality() -> None:
         check(u_val * u_val + n_11 + n_22 < e_u2, f"{label} |q|^2 sixth-chaos Bessel check failed")
         check(n_20 + n_31 <= l2_norm_sq(q_sq), f"{label} q^2 Bessel inequality failed")
         lhs_ell = F(2, 3) * n_22 + F(4, 3) * n_11 + F(1, 3) * n_31 + F(2, 3) * n_20
-        check(lhs_ell <= chi_u2, f"{label} 4-channel fourth-moment ellipsoid breached: {lhs_ell} > {chi_u2}")
-        if label == "q_A(1-mode)":
-            check(lhs_ell == chi_u2, "1-mode cubic must saturate the 4-channel ellipsoid with equality")
+        check(lhs_ell == chi_u2, f"{label} 4-channel fourth-moment ellipsoid identity failed: {lhs_ell} != {chi_u2}")
         if label == "q_B(R_mon)":
             check(n_31 == 0 and n_20 == 0, "R_mon = y1^2 conj(y2)/sqrt(2) must have identically zero H6 content P_{3,1}(q^2) = P_{2,0}(q^2) = 0")
 
