@@ -40,22 +40,26 @@ The stated intervals include their endpoints.
 |---|---|---|
 | $[0.790000,0.886227]$ | $Y_1^2\overline{Y_2}/\sqrt2$ in any orthonormal pair of remote coordinates | $\le0.022$ |
 | P14, $[0.824892,0.834936]$ | same family | $\le0.043$ |
+| P14 | either independent-factor family (14), any rank | $\le0.0165$ |
+| $[0.818,0.845]$ | same two families | $\le0.0099$ |
 | P14 | any $R$ with $\mathbb E|R|^4-2\le0.022$ | $\le0.0019$ |
 
 In particular the first two lines allow arbitrary nonzero mixed
-coefficients within the indicated norm budget. The third line includes
+coefficients within the indicated norm budget. The third and fourth lines allow $\bar Y Q(X)$ for
+any holomorphic quadratic, or $Y\sum c_{ij} X_i\bar Z_j$, with
+independent Gaussian blocks and unit normalization. The last line includes
 every purely remote cubic with the stated fourth excess and no mixed
 terms. One can add unused independent coordinates if necessary.
 The proof gives the stronger upper bound
 $$
  V < \tau - m + \varepsilon e_R^2
- \quad\text{with}\quad m=400,\ 1500,\ 3 \text{ parts per million, respectively}.       \tag{1}
+ \quad\text{with}\quad m=400,\ 1500,\ 220,\ 80,\ 3 \text{ parts per million, respectively}.       \tag{1}
 $$
 The mixed and remote residuals share a single budget. This is a
 sufficient condition on pairs. General P14 and the lower bound 1.403
 are open.
 
-The analytic input for all three lines is the all-amplitude matrix
+The analytic input for all five lines is the all-amplitude matrix
 bound of [H8GEN §3](../h8-general-g80-gemini-41f5/PROOF.md), using its
 stored curvatures. The last line also uses the joint interpolation
 identity of [#1267 §§1–5, 7.1](https://github.com/agalatan/grothendieck-lean/blob/dd418d16f6e25c8cd134c995b38834e9135ff44a/research/higher-degree/sources/quintic-law-codex-4db8/PROOF.md)
@@ -533,6 +537,184 @@ $|T_n'|\le n^2$ on the interval and $|T_n'|\ge n$ at the roots.
 The full interpolation and cutoff error is below $10^{-8}$ after
 the outer sums. This proves the claimed $10^{-7}$ allowance.
 
+## 6. Cubics with an independent Gaussian factor
+
+On mutually independent standard complex Gaussian blocks, let $Y$ be
+one coordinate. Either of the following unit cubics is allowed, with
+arbitrary coefficients and block dimensions.
+$
+ R=\bar Y\,Q(X),\qquad Q(X)=\sum_{ab}c_{ab}X_aX_b,
+ \qquad\text{or}\qquad
+ R=Y\,Q(X,Z),\qquad Q(X,Z)=\sum_{ab}c_{ab}X_a\bar Z_b.           \tag{14}
+$
+In either case $\mathbb E|Q|^2=1$. The monomial of §3 is a special
+case of the first family. The argument here is uniform in the rank of
+the coefficient matrix. Use the row $0.8400$ and $\mu=2.039$.
+
+### 6.1. Project before replacing the law
+
+Write $v=\sigma^2|Q|^2$. Introduce seven functions of $v$ by (8),
+integrating in $x,y$ alone and taking $\lambda=\sqrt v$. In the
+notation there, let $l=(T-2)/\sqrt2$ and $l_*=(T^2-6T+6)/\sqrt{12}$.
+$
+ \psi=[xgf+\lambda\sqrt{R_0}\,e],\quad
+ (f_0,f_2,f_5)=[xf(1,l,l_*)],\quad
+ (g_0,g_2)=[xl_1(1,l)],\quad q_0=[xl_2].
+$
+These are respectively the conditional support, the constant terms
+of the three radial profiles, their first two indicated coefficients
+against $L_1(|Y|^2)$, and the coefficient of $\Phi_0$ against
+$L_2(|Y|^2)$. The sign of the phase of $Y$ is immaterial. Values at
+zero are the limits in (8).
+
+Under separate block rotations the charges of $R$ are $(2,-1)$
+or $(1,1,-1)$. Frequency two in absolute value requires total degree
+at least six. Thus $b_1,b_3,b_4,r_1$ vanish. Frequency zero forces
+equal degrees in $Y$ and $\bar Y$. Let $P_2,P_4$ be the projections
+onto bidegrees $(1,1),(2,2)$ on the remaining blocks. The orthogonal
+components of the three remaining remote profiles, in increasing
+Laguerre degree in $Y$, are
+$
+ b_0=(P_4 f_0,\ P_2 g_0,\ \mathbb E q_0),\qquad
+ b_2=(P_2 f_2,\ \mathbb E g_2),\qquad
+ r_0=(P_2 f_0,\ \mathbb E g_0).                                \tag{15}
+$
+In particular this decomposition uses the actual polynomials.
+
+On the first component of $b_2$ take half the associated attacking
+variable as cubic defender, as in §4.2. This changes its profile to
+$P_2(f_2+f_0/2)$ and leaves price at least $\mu$. Put
+$(a,b,c)=(1.706,-0.056,1.148)$. Orthogonality gives
+$
+\begin{aligned}
+ \|P_4 f_0\|^2+\|P_2(f_2+f_0/2)\|^2
+ &\le \|f_0-a\|^2-\|P_2 f_0\|^2+\|P_2(f_2+f_0/2)\|^2\\
+ &\le \|f_0-a\|^2+\tfrac43\|f_2+f_0-c\|^2.
+\end{aligned}
+$
+Indeed $\|A-B/2\|^2-\|B\|^2\le4\|A\|^2/3$ by completing the square.
+Also $\|P_2 g_0\|^2\le\|g_0-b\|^2$. For the second component of
+$b_2$ take defender $dL_1(|Y|^2)$ with $d=0.0063$. Its linear
+term $d\,\mathbb E g_0$ and cross term with $x_2$ both matter.
+Use visible shifts $(d_0,d_2)=(-0.004,0.002)$. Define
+$
+\begin{aligned}
+ A(v)&=\psi+\frac{(f_0-a)^2+(g_0-b)^2+\tfrac43(f_2+f_0-c)^2}{4\mu}
+             +d_0 f_0+d_2 f_2+d g_0,\\
+ B(t)&=t^2-2(\ell+d_0)t+2p\beta^2-P\nu^2+2p\sqrt2\beta d_2\\
+ &\hspace{12mm}+(P-\mu)d_0^2+2k_0d_0d_2+C(d_2^2+d^2).
+\end{aligned}
+$
+Here $A(v),B(t)$ are local scalar functions. Substituting (15) into
+(3)–(4) and maximizing the remaining three scalar attacks yields
+$
+ V-\varepsilon e_R^2
+ \le B(t)-\kappa\mathbb E v+\mathbb E A(v)
+ +\frac{(\mathbb E f_5-2P\nu+2h_0d_0+2j_0d_2)^2+
+         (\mathbb E g_2+2k_0d)^2+(\mathbb E q_0)^2}{4\mu}.         \tag{16}
+$
+Only scalar expectations remain. In particular there is no assumption
+that a change of probability law preserves a chaos projection.
+
+### 6.2. A scale mixture
+
+For both choices in (14) the law of $|Q|^2$ is a mixture of
+exponentials. To see this in the first case, write $\operatorname{Re}Q$
+as a quadratic form in independent standard real normals. Multiplication
+of all complex inputs by $i$ negates the form, so its nonzero eigenvalues
+are paired as $\lambda_j,-\lambda_j$. After orthogonal diagonalization
+and a $45$ degree rotation of each pair the form is a sum
+$\sum_j2\lambda_j U_j V_j$ of products of independent real normals.
+Conditioning on the $U_j$ makes it normal with random variance.
+Since $Q$ is circular, its real projection determines its law by
+rotation of the characteristic function. Hence it has the law of
+$\sqrt S\,G$ for a standard circular Gaussian $G$ independent of
+$S=8\sum_j\lambda_j^2U_j^2$. In the second case condition on $Z$
+directly. In both cases $\mathbb ES=1$.
+
+It follows that $v$ has the law of $uE$ where $u=\sigma^2 S$ and
+$E$ is independent exponential of mean one. For **fixed** $u\ge0$
+let $J_t(u)$ be the right side of (16) with $v=uE$. Conditional
+Jensen for the three squares in (16) bounds that right side by
+$\mathbb E_u J_t(u)$. Keeping the expectation over $E$ inside each
+square is important. The [factor replay](../../code/coupled-p14-codex-4db8/factor.py)
+checks the following inequalities simultaneously for every $u\ge0$.
+
+| Visible amplitude | Lower bound on $\tau-J_t(u)$ in ppm | Sufficient $e_R$ |
+|---|---:|---:|
+| P14 | 220 | 0.0165 |
+| $[0.818,0.845]$ | 80 | 0.0099 |
+
+The $t$ dependence is an additive convex quadratic in $J_t$. As a
+control at $u=0.06$ and the lower P14 endpoint, taking zero remote
+defenders and bounding $P_4 f_0$ and $P_2 f_2$ separately by centering
+at $a$ and $c-a$ makes the analogous upper bound exceed the target by
+more than 100 ppm.
+
+### 6.3. Uniform error bounds for the factor replay
+
+We give details since a small set of sampled mixture scales would
+leave (16) unproved. Each of the six profile coefficients is bounded
+by two on the real axis by Cauchy–Schwarz against a unit basis element.
+The triangle inequality gives $\psi(v)\le 2+3\sqrt v$ since
+$\ell^2+2\beta^2+\nu^2<1$ and $1+b_A^2+b_B^2<2$. Thus
+$J_t(u)\le25+3\sqrt u-u$ for $u\ge e^4$, which suffices there.
+For $u\le e^{-48}$ we use $|J_t(u)-J_t(0)|\le 10^4\sqrt u$.
+Indeed $|\psi(v)-\psi(0)|\le3\sqrt v$ and the six coefficients
+change by at most $100\sqrt v$. For the latter use
+$w\max(1-\operatorname{erf}w,|l_1|,|l_2|)\le5$ and
+$\sqrt{R_0}/g\le2(1+T)$ in the visible integrals. The three
+multipliers $1,l,l_*$ have second moments one against the normalized
+Gaussian in $x,y$, and $\mathbb E(1+T)^2=5$. The bound for $J_t$
+now follows by differences of squares, $\mathbb E\sqrt E\le1$ and
+$\kappa<2$.
+
+Write $\alpha=\log u\in[-48,4]$. The four required averages have
+integrands $s e^{-s} F(e^r)$ in $dr$, with $s=e^{r-\alpha}$ and
+$F=A,f_5,g_2,q_0$. Use step $1/8$ on $[-84,9]$. In the strip
+$|\operatorname{Im}r|\le1$ the sector bound of §5 applies with
+$|\arg w|\le1/2$. Each of the six coefficients has modulus at most
+$5\pi/\sqrt2<12$ by Cauchy–Schwarz in the visible integrals, since
+$\mathbb E[x^2 l^2]=\mathbb E[x^2 l_*^2]=1/2$. Likewise
+$|\psi|\le 8(1+\sqrt{|v|})$. Thus $|F(v)|\le1000(1+|v|)$.
+On either edge the $L^1$ norm is bounded by
+$1000\int_0^\infty e^{-s/2}(1+55s)\,ds<10^6$ with $s$ now real.
+The strip error is below $10^{-9}$. For the omitted sums bound by
+the integrals of the same real envelope with $e^{-s}$ on
+$s\le e^{-36}$ and $s\ge e^5>140$, respectively. The envelopes
+including the log Jacobian decrease outwards. Each tail costs less
+than $10^{-9}$. The replay adds $10^{-8}$ per average in addition to
+all propagated input errors.
+
+For the visible integrals at $r=k/8$, reuse the first two grids of §5.
+Here $\sqrt v\le e^{4.5}<100$, so the same proof with envelope
+$200000 X_*Y_*$ gives strip error below $9\cdot10^{-8}$ and tails
+below $10^{-8}$. To evaluate all nodes together, round
+$\log(xg/\sqrt{R_0})$ to $n/16$ and keep the offset $\delta$.
+Then $\log w=(n-k)/16+\delta$. On $|\delta|\le1/30$ use 12 Chebyshev
+roots for $f,l_1,l_2,e$. Their moduli are at most five in disks of
+radius $0.6$ about real arguments. The error per function is at most
+$10(1/36)^{12}<10^{-17}$ by the same Cauchy and monic product argument
+as in §5, including the negligible cutoff at $w>9$. The replay sums
+the visible weights times each power of $\delta$ within each bin.
+A polynomial product with the reversed kernel coefficients performs
+the sum over $n$ at each $k$. The error budget per visible integral
+is $2\cdot10^{-7}$, with arithmetic enclosed by Arb.
+
+Finally interpolate $\tau-J_t(e^\alpha)$ on each unit interval
+using 16 Chebyshev roots. On complex disks of radius one about real
+points of $[-48,4]$, evaluate the averages by moving $\alpha$ in
+the density alone, keeping $r$ real. Its absolute mass is at most
+two and its integral against $\sqrt v$ is bounded by
+$e^{5/2}\int_0^\infty e^{-s/2}\sqrt s\,ds<32$. The real-axis
+coefficient bounds, (16), and $|e^\alpha|\le e^5$ therefore give
+modulus below 1000. The interpolation error is at most
+$2000(1/4)^{16}<5\cdot10^{-7}$. Interpolating the midpoints of
+the node balls adds at most 32 times the largest radius, since the
+discrete cosine formula bounds each Chebyshev coefficient error
+by twice that radius. The replay evaluates the resulting polynomial
+by interval arithmetic on 32 subintervals of each unit interval.
+
 ## Replay
 
 From the repository root with Python and `python-flint` installed, run
@@ -540,9 +722,10 @@ From the repository root with Python and `python-flint` installed, run
 ~~~sh
 python3 -IB research/higher-degree/code/coupled-p14-codex-4db8/verify.py
 python3 -IB research/higher-degree/code/coupled-p14-codex-4db8/diffuse.py
+python3 -IB research/higher-degree/code/coupled-p14-codex-4db8/factor.py
 ~~~
 
-Both scripts use explicit failures that remain active under `-O`.
+All three scripts use explicit failures that remain active under `-O`.
 They bind the H8GEN [source](../../code/h8-general-g80-gemini-41f5/certify_h8_general.cpp)
 and [receipt](../../code/h8-general-g80-gemini-41f5/result.json) by SHA-256.
 For their separate regeneration see [H8GEN §7](../h8-general-g80-gemini-41f5/PROOF.md).
