@@ -4,16 +4,19 @@
 Reads:
   data/coupled-rows/coupled_07_09_13.json
   data/coupled-rows/SHA256SUMS
+  Grothe/Lower/RowData06.lean
   Grothe/Lower/RowData07.lean
   Grothe/Lower/RowData09.lean
   Grothe/Lower/RowData13.lean
 
 Generates under Grothe/LowerAnalytic/CoupledRows/:
+  NodeToks06.lean
   NodeToks07.lean
   NodeToks13.lean
   WitnessData.lean
-  WitnessChecks07_XX.lean, WitnessChecks09_XX.lean, WitnessChecks13_XX.lean
+  WitnessChecks06_XX.lean, WitnessChecks07_XX.lean, WitnessChecks09_XX.lean, WitnessChecks13_XX.lean
   RowCovers.lean
+  Prices0607.lean
   Prices0709.lean
   Prices0913.lean
   Envelope.lean
@@ -153,22 +156,25 @@ def gen_nodetoks(idx: int) -> str:
 
 def gen_all(cert: dict) -> dict[str, str]:
     files: dict[str, str] = {}
+    files["NodeToks06.lean"] = gen_nodetoks(6)
     files["NodeToks07.lean"] = gen_nodetoks(7)
     files["NodeToks13.lean"] = gen_nodetoks(13)
 
     # WitnessData.lean: meshes, extracted Witnesses, Extras, Plans, Slab KnotRef lists
     wd_lines = [
         "import Grothe.LowerAnalytic.CoupledRows.Soundness",
+        "import Grothe.LowerAnalytic.CoupledRows.NodeToks06",
         "import Grothe.LowerAnalytic.CoupledRows.NodeToks07",
         "import Grothe.LowerAnalytic.CoupledRows.NodeToks13",
         "import Grothe.LowerAnalytic.AntiRows.Row09NodeToks",
+        "import Grothe.Lower.RowData06",
         "import Grothe.Lower.RowData07",
         "import Grothe.Lower.RowData09",
         "import Grothe.Lower.RowData13",
         "",
         "set_option warningAsError true",
         "",
-        f"/-! # Extracted ordinary Stein witnesses and multi-slab plans for rows 07, 09, and 13",
+        "/-! # Extracted ordinary Stein witnesses and multi-slab plans for rows 06, 07, 09, and 13",
         f"{MARKER} -/",
         "",
         "open Grothe.Lower",
@@ -180,17 +186,17 @@ def gen_all(cert: dict) -> dict[str, str]:
         "set_option maxHeartbeats 2000000",
         "",
         "def mesh0709 : List ℚ := eval% row07.vs",
-        "def mesh13 : List ℚ := eval% row13.vs",
+        "def mesh0613 : List ℚ := eval% row13.vs",
         "",
         "theorem mesh0709_ok : meshOK 0 mesh0709 = true := by decide +kernel",
-        "theorem mesh13_ok : meshOK 0 mesh13 = true := by decide +kernel",
+        "theorem mesh0613_ok : meshOK 0 mesh0613 = true := by decide +kernel",
         "",
         "def c09 : ℚ := (row09SubNodes.headD (0, 0)).2",
         "theorem row09_c0_mem : (0, c09) ∈ row09FullNodes := by decide +kernel",
         "",
     ]
 
-    for idx in (7, 9, 13):
+    for idx in (6, 7, 9, 13):
         ms_q = fmt_mkrat(cert["max_stops"][str(idx)])
         wd_lines.append(f"def maxStop{idx:02d} : ℚ := {ms_q}")
     wd_lines.append("")
@@ -199,7 +205,7 @@ def gen_all(cert: dict) -> dict[str, str]:
     wd_lines.append("def slabs19 : List (ℚ × ℚ) := " + wrap_items(slab_items))
     wd_lines.append("")
 
-    for idx in (7, 9, 13):
+    for idx in (6, 7, 9, 13):
         rdata = cert["rows"][str(idx)]
         for wi, (ci, ni) in enumerate(rdata["witnesses"]):
             wd_lines.append(
@@ -267,8 +273,8 @@ def gen_all(cert: dict) -> dict[str, str]:
 
     # Sharded WitnessChecks files for parallel Lake builds
     check_imports = []
-    for idx in (7, 9, 13):
-        mesh_name = "mesh13" if idx == 13 else "mesh0709"
+    for idx in (6, 7, 9, 13):
+        mesh_name = "mesh0613" if idx in (6, 13) else "mesh0709"
         w_list = cert["rows"][str(idx)]["witnesses"]
         n_shards = max(1, (len(w_list) + SHARD_SIZE - 1) // SHARD_SIZE)
         for sh in range(n_shards):
@@ -314,7 +320,7 @@ def gen_all(cert: dict) -> dict[str, str]:
         "",
         "set_option warningAsError true",
         "",
-        f"/-! # Assembled nineteen-slab expectation covers for `row07`, `row09`, and `row13`",
+        "/-! # Assembled nineteen-slab expectation covers for `row06`, `row07`, `row09`, `row13`",
         f"{MARKER} -/",
         "",
         "open Grothe.Lower",
@@ -331,9 +337,9 @@ def gen_all(cert: dict) -> dict[str, str]:
         "",
     ]
 
-    for idx in (7, 9, 13):
-        mesh_name = "mesh13" if idx == 13 else "mesh0709"
-        mesh_ok = "mesh13_ok" if idx == 13 else "mesh0709_ok"
+    for idx in (6, 7, 9, 13):
+        mesh_name = "mesh0613" if idx in (6, 13) else "mesh0709"
+        mesh_ok = "mesh0613_ok" if idx in (6, 13) else "mesh0709_ok"
         rdata = cert["rows"][str(idx)]
         rc_lines.append(
             f"private theorem witnessChecks{idx:02d} (p : SparseStein.Plan)"
@@ -367,7 +373,7 @@ def gen_all(cert: dict) -> dict[str, str]:
 
         rc_lines.append(
             f"private theorem planPrices{idx:02d} :"
-            f" plans{idx:02d}.all (fun p ↦ p.priced {mesh_name}) = true := by"
+            f" plans{idx:02d}.all (fun p ↦ p.pricedAt muHi {mesh_name}) = true := by"
         )
         rc_lines.append("  decide +kernel")
         rc_lines.append("")
@@ -401,10 +407,11 @@ def gen_all(cert: dict) -> dict[str, str]:
     rc_lines.append("")
     files["RowCovers.lean"] = "\n".join(rc_lines)
 
-    # Prices0709.lean and Prices0913.lean
+    # Prices0607.lean, Prices0709.lean, and Prices0913.lean
     pair_specs = [
-        (0, "0709", "row07", "row09", "row07.cap", "cap09Tight", "c07", "c09", "maxStop07", "cells07", "cells09"),
-        (1, "0913", "row09", "row13", "cap09Tight", "row13.cap", "c09", "c13", "maxStop13", "cells09", "cells13"),
+        (0, "0607", "row06", "row07", "row06.cap", "row07.cap", "c06", "c07", "maxStop06", "cells06", "cells07"),
+        (1, "0709", "row07", "row09", "row07.cap", "cap09Tight", "c07", "c09", "maxStop09", "cells07", "cells09"),
+        (2, "0913", "row09", "row13", "cap09Tight", "row13.cap", "c09", "c13", "maxStop13", "cells09", "cells13"),
     ]
     for p_id, tag, rL, rR, capL, capR, c0L, c0R, maxSt, cellsL, cellsR in pair_specs:
         bands_data = cert["pairs"][str(p_id)]
@@ -481,9 +488,9 @@ def gen_all(cert: dict) -> dict[str, str]:
         files[f"Prices{tag}.lean"] = "\n".join(plines)
 
     # Envelope.lean: CoupledSeg list + master coupled_profile theorem
-    band_index_maps = {0: {}, 1: {}}
-    price_index_maps = {0: {}, 1: {}}
-    for p_id in (0, 1):
+    band_index_maps = {0: {}, 1: {}, 2: {}}
+    price_index_maps = {0: {}, 1: {}, 2: {}}
+    for p_id in (0, 1, 2):
         for bi, bobj in enumerate(cert["pairs"][str(p_id)]):
             st_q = Fr(bobj["stop"])
             band_index_maps[p_id][st_q] = bi
@@ -495,6 +502,7 @@ def gen_all(cert: dict) -> dict[str, str]:
     elines = [
         "import Grothe.Lower.Cert.FirstChaos",
         "import Grothe.LowerAnalytic.CoupledRows.RowCovers",
+        "import Grothe.LowerAnalytic.CoupledRows.Prices0607",
         "import Grothe.LowerAnalytic.CoupledRows.Prices0709",
         "import Grothe.LowerAnalytic.CoupledRows.Prices0913",
         "",
@@ -502,7 +510,7 @@ def gen_all(cert: dict) -> dict[str, str]:
         "set_option maxRecDepth 20000",
         "set_option maxHeartbeats 2000000",
         "",
-        f"/-! # Coupled amplitude envelope on `[2133/2560, 8862269255/10^10]`",
+        "/-! # Coupled amplitude envelope on `[2043/2560, 8862269255/10^10]`",
         f"{MARKER} -/",
         "",
         "open Grothe.Lower",
@@ -513,14 +521,13 @@ def gen_all(cert: dict) -> dict[str, str]:
     ]
     for k, seg in enumerate(cert["segments"]):
         p_id = seg["pair"]
-        p_bool = "true" if p_id == 1 else "false"
         bi = band_index_maps[p_id][Fr(seg["stop"])]
         mu_q = Fr(seg["mu_r"])
         i_lo = price_index_maps[p_id][bi][(Fr(seg["w_lo"]), mu_q)]
         i_hi = price_index_maps[p_id][bi][(Fr(seg["w_hi"]), mu_q)]
         comma = "," if k + 1 < len(cert["segments"]) else ""
         elines.append(
-            f"  ⟨{p_bool}, {fmt_mkrat(seg['lo'])}, {fmt_mkrat(seg['hi'])},"
+            f"  ⟨{p_id}, {fmt_mkrat(seg['lo'])}, {fmt_mkrat(seg['hi'])},"
             f" {fmt_mkrat(seg['w_lo'])}, {fmt_mkrat(seg['w_hi'])},"
         )
         elines.append(
@@ -546,7 +553,7 @@ def gen_all(cert: dict) -> dict[str, str]:
         "  decide +kernel",
         "",
         "private theorem coupledValid :",
-        "    coupledSegs.all (validCoupledSeg bands0709 bands0913",
+        "    coupledSegs.all (validCoupledSeg bands0607 bands0709 bands0913",
         "      (coeffB / coeffA) ((FirstChaos.cap - coeffC) / coeffA)) = true := by",
         "  decide +kernel",
         "",
@@ -555,9 +562,9 @@ def gen_all(cert: dict) -> dict[str, str]:
         "    (hred : CircularSharedReduction rowData V t Qh v (sharpPhysicalScale t)) :",
         "    (coeffA : ℝ) * V + (coeffB : ℝ) * t ^ 2 + (coeffC : ℝ) ≤ (FirstChaos.cap : ℝ) :=",
         "  coupled_profile_above rfl (by decide +kernel)",
-        "    row07_slabCovers row09_slabCovers row13_slabCovers",
-        "    (by decide +kernel) (by decide +kernel)",
-        "    prices0709_hold prices0913_hold coupledChain",
+        "    row06_slabCovers row07_slabCovers row09_slabCovers row13_slabCovers",
+        "    (by decide +kernel) (by decide +kernel) (by decide +kernel)",
+        "    prices0607_hold prices0709_hold prices0913_hold coupledChain",
         "    (by decide +kernel) coupledValid hv htLow hred",
         "",
         "end Grothe.LowerAnalytic.CoupledRows",

@@ -109,8 +109,10 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.CoupledRows.coupled_bound_above
 #print axioms Grothe.LowerAnalytic.CoupledRows.coupled_profile_above
 #print axioms Grothe.LowerAnalytic.CoupledRows.pairGainGen_concave
+#print axioms Grothe.LowerAnalytic.CoupledRows.prices0607_hold
 #print axioms Grothe.LowerAnalytic.CoupledRows.prices0709_hold
 #print axioms Grothe.LowerAnalytic.CoupledRows.prices0913_hold
+#print axioms Grothe.LowerAnalytic.CoupledRows.row06_slabCovers
 #print axioms Grothe.LowerAnalytic.CoupledRows.row07_slabCovers
 #print axioms Grothe.LowerAnalytic.CoupledRows.row09_slabCovers
 #print axioms Grothe.LowerAnalytic.CoupledRows.row13_slabCovers

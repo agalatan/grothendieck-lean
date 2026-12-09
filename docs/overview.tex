@@ -30,11 +30,11 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4020548774\;<\;\KG\;\le\;1.4044916624$\\[6pt]
+\Large $1.4020554349\;<\;\KG\;\le\;1.4044916624$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact first-chaos-retuned lower endpoint is rounded down to $14020548774/10000000000$.
+The exact first-chaos-retuned lower endpoint is rounded down to $14020554349/10000000000$.
 The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044916624/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
@@ -53,7 +53,7 @@ The comparison of the infimum with the reciprocal phase integral is proved in th
 \begin{abstract}
 Grothendieck's inequality bounds how much a semidefinite (vector) relaxation of a bilinear optimisation problem can exceed the
 true optimum. The best constant in the complex case, $\KG$, has been known since 1987 to lie roughly in $[1.338,1.405]$; its
-first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0024367850$, and verify
+first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0024362275$, and verify
 the arguments in Lean. This note explains the problem, the two constructions, exactly what the computer checks, the new inequalities and
 obstructions found along the way, and why the remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear (cubic and
 higher) structure of bounded functions of Gaussian vectors.
@@ -94,7 +94,7 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020548774}$ & $\mathbf{1.4044916624}$\\\bottomrule
+Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020554349}$ & $\mathbf{1.4044916624}$\\\bottomrule
 \end{tabular}
 \end{center}
 The upper bound is $14044916624/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
@@ -142,18 +142,16 @@ Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$ re
 \[
  T=(1-w)T_0+wP_1,\quad T_0=P_1-eP_3+\nu(I-P_1-P_3),
 \]
-where $(e,\nu)=(191/250,47/2000)$ and $w=737/2500000$.
+where $(e,\nu)=(191/250,47/2000)$ and $w=2639/10000000$.
 For $u_\ell=z_\ell/\|z\|$, the real vector payoff of $T$ is at least $1-2/(n+1)$ and tends to one.
-On unimodular scalar functions the absolute payoff is at most $B=178309710993/250000000000$.
-The finite-partition transfer gives $\KG\ge1/B=250000000000/178309710993$.
+On unimodular scalar functions the absolute payoff is at most $B=713238560401/1000000000000$.
+The finite-partition transfer gives $\KG\ge1/B=1000000000000/713238560401$.
 The lower half of \lean{main\_bounds} rounds this exact value strictly down.
-Below $t=2133/2560$, the envelope covers the first 26 amplitude intervals (42 segments) using mass tangents, tightened scalar rows,
-the quadratic pair $(\text{row }06,\text{row }07)$ with its shared Gaussian gate, and the coupled pair $(\text{row }08,\text{row }09)$
-(eleven dilated Stein polynomials across nineteen common shape intervals, forty-three mixture weights, thirteen Gaussian Rice cutoffs,
-and Schur curvature $-g''/2\ge2019911/10^{10}$).
-On $[2133/2560, 8862269255/10^{10}]$ (which covers $[\,2133/2560,\sqrt\pi/2\,]$, since $t\le\sqrt\pi/2$ on every unimodular pair),
-the envelope couples $(\text{row }07,\text{row }09)$ across 47 segments on $[2133/2560, 27/32]$ and $(\text{row }09,\text{row }13)$
-across 77 segments on $[27/32, 8862269255/10^{10}]$: 247 ordinary Stein witnesses (1,048 dilated plans) and the antiholomorphic Stein
+Below $t=2043/2560$, the envelope covers the first 10 amplitude intervals (11 segments) using mass tangents and tightened scalar rows.
+On $[2043/2560, 8862269255/10^{10}]$ (which covers $[\,2043/2560,\sqrt\pi/2\,]$, since $t\le\sqrt\pi/2$ on every unimodular pair),
+the envelope couples $(\text{row }06,\text{row }07)$ across 22 segments on $[2043/2560, 41/50]$, $(\text{row }07,\text{row }09)$
+across 71 segments on $[41/50, 27/32]$, and $(\text{row }09,\text{row }13)$ across 88 segments on $[27/32, 8862269255/10^{10}]$:
+325 ordinary Stein witnesses (1,330 dilated plans priced at $\text{muHi}=8862269255/10^{10}>\sqrt\pi/2$) and the antiholomorphic Stein
 knots of row $0.845$ build expectation hulls on the nineteen fourth-excess intervals, outward integer grid bounds price all stop bands,
 concave two-row Schur gate interpolation prices intermediate mixtures, and the sharp all-buffer PVD remote cubic energy cap
 $\tau^2+t^2\le\pi/4$ supplies both the residual-scale cutoffs and tangent Rice energy gains.
@@ -196,9 +194,9 @@ has four layers.
  $(\ell,\beta,C)=(\lambda m,0,\lambda+S+\lambda m^2)$ are rows. At each witness scale $\tau$, the majorant bounds the sum of the separate spectral cut and
  the potential. Lean checks this on the quadratic and affine branches of $\varphi_c(\tau v/\delta)$ in $v=\sqrt U$, with $\delta=3/4$. Convexity gives the bounds
  between witness scales. The kernel checks these polynomial inequalities and the cover of $0\le x\le31/4$.
- Below $t=2133/2560$ the amplitude cover uses 42 segments across the first 26 base intervals (tightened scalar rows, mass tangents,
- the outer pair $(\text{row }06,\text{row }07)$, and 14 segments on $(\text{row }08,\text{row }09)$), and on $[2133/2560, 8862269255/10^{10}]$
- it uses 89 coupled segments (44 on $(\text{row }07,\text{row }09)$ and 45 on $(\text{row }09,\text{row }13)$). Within each coupled segment
+ Below $t=2043/2560$ the amplitude cover uses 11 segments across the first 10 base intervals (tightened scalar rows and mass tangents),
+ and on $[2043/2560, 8862269255/10^{10}]$ it uses 181 coupled segments (22 on $(\text{row }06,\text{row }07)$, 71 on $(\text{row }07,\text{row }09)$,
+ and 88 on $(\text{row }09,\text{row }13)$). Within each coupled segment
  the row mixture is affine in $t$; by concavity of the two-row Schur complement, the combined row-and-gate discount is bounded below by the
  chord between its endpoint weights (minus an affine Gaussian Rice energy term when active). Subtracting it leaves a quadratic in the segment
  parameter, whose maximum is checked at the endpoints and at an interior vertex when one is present.
@@ -211,15 +209,15 @@ has four layers.
  argument: a cover of the parameter space by pieces cut out by one to three linear constraints, up to two symmetries of
  the potential, with one S-lemma certificate per piece.
 \end{enumerate}
-\lean{FirstChaosProfile.phase\_budget} combines the low-amplitude envelope below $t=2133/2560$ with the coupled envelope on
-$[2133/2560, 8862269255/10^{10}]$ across the full physical range $0\le t\le\sqrt\pi/2$.
+\lean{FirstChaosProfile.phase\_budget} combines the low-amplitude envelope below $t=2043/2560$ with the coupled envelope on
+$[2043/2560, 8862269255/10^{10}]$ across the full physical range $0\le t\le\sqrt\pi/2$.
 On each closed segment, it maximizes the weighted sum of the row quadratic and the additional $t^2$ term.
-The sharp cubic first-moment inequality $\E|q|<\frac{\sqrt\pi}2\|q\|_2$ bounds the residual scale $\tau$ by
-$\sqrt\pi/2<93/100$; the rows are certified for $93/100$.
-Each coupled Stein pair---$(0.835,0.845)$ below $2133/2560$, $(0.83,0.845)$ on $[2133/2560,27/32]$, and $(0.845,0.885)$ on
+The sharp cubic first-moment inequality $\E|q|<\frac{\sqrt\pi}2\|q\|_2$ bounds both the residual scale $\tau$ and the linear
+Stein-cut expectation in \lean{Plan.pricedAt} by $\text{muHi}=8862269255/10^{10}$; the underlying node caps remain certified for $93/100$.
+Each coupled Stein pair---$(0.82,0.83)$ on $[2043/2560,41/50]$, $(0.83,0.845)$ on $[41/50,27/32]$, and $(0.845,0.885)$ on
 $[27/32,8862269255/10^{10}]$---shares that scale, its fourth excess and the Gaussian gate.
 The certified node caps \lean{tailNodeCaps\_cert} and the mixed transfer give
-$250000000000/178309710993\le\KG$ independently of Conjecture~K.
+$1000000000000/713238560401\le\KG$ independently of Conjecture~K.
 
 \subsection{The primal/dual viewpoint}
 For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel
