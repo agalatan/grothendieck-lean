@@ -76,7 +76,7 @@ private lemma deriv_compare {g g' : ℝ → ℝ} (hd : ∀ x, 0 ≤ x → HasDer
 
 variable {m : ℕ} {a c : Fin m → ℝ} {ε : ℝ}
 
-private lemma kernel_approx (ha : ∀ i, 0 < a i) (he : 0 < ε)
+lemma kernel_approx (ha : ∀ i, 0 < a i) (he : 0 < ε)
     (hJ : ∀ x, HasDerivAt J (f x) x)
     (h : ∀ s : ℝ, 0 ≤ s → 0 ≤ (∑ i, c i * bump (a i) s) - f s ∧
       (∑ i, c i * bump (a i) s) - f s ≤ ε * bump 1 s)
@@ -135,6 +135,54 @@ theorem approximate_meanKernel (hJ : ∀ x, HasDerivAt J (f x) x) (hf : Continuo
   obtain ⟨m, c, a, ha, h⟩ := kernel_majorant (smooth_cont hf hb) hlim he
   refine ⟨m, c, a, ha, fun s hs ↦ ?_, fun t ↦ ?_⟩
   · exact sub_nonneg.mp (h s hs).1
+  have heq : J (t ^ 2) - smooth J 0 =
+      ∫ y, (smooth J (t ^ 2 + y ^ 2) - 2 * smooth f (t ^ 2 + y ^ 2) - smooth J 0)
+          ∂gaussianReal 0 1 := by
+    have hu := int_shift (smooth_cont hc hbJ) (smooth_bound hbJ) (t ^ 2)
+    have hv := (int_shift (smooth_cont hf hb) (smooth_bound hb) (t ^ 2)).const_mul 2
+    rw [integral_sub (hu.sub' hv) (integrable_const _), integral_const, probReal_univ, one_smul,
+      ← radial_stein hJ hf hb hbJ (t ^ 2)]
+    congr 1
+    apply integral_congr_ae
+    refine Eventually.of_forall fun y ↦ ?_
+    dsimp only
+    rw [integral_sub (int_shift hc hbJ (t ^ 2 + y ^ 2)) ((int_shift hf hb (t ^ 2 + y ^ 2)).const_mul 2), integral_const_mul]
+    rfl
+  have hi (i : Fin m) (_ : i ∈ Finset.univ) :=
+    (integrable_kernel (ha i) t).const_mul (c i)
+  have hu := int_shift (smooth_cont hc hbJ) (smooth_bound hbJ) (t ^ 2)
+  have hv := (int_shift (smooth_cont hf hb) (smooth_bound hb) (t ^ 2)).const_mul 2
+  rw [heq]
+  simp only [meanKernel, ← integral_const_mul]
+  rw [← integral_finsetSum Finset.univ hi, ← integral_sub (integrable_finsetSum _ hi)
+    ((hu.sub' hv).sub' (integrable_const (smooth J 0))), ← Real.norm_eq_abs]
+  have hest := kernel_approx (c := c) ha he (smooth_deriv hJ hf hb hbJ) h
+  have hl := norm_integral_le_of_norm_le_const (μ := gaussianReal 0 1)
+    (f := fun y ↦ (∑ i, c i * kernel (a i) (t ^ 2 + y ^ 2)) -
+      (smooth J (t ^ 2 + y ^ 2) - 2 * smooth f (t ^ 2 + y ^ 2) - smooth J 0))
+    (C := 5 * ε) (Eventually.of_forall fun y ↦ by
+      rw [Real.norm_eq_abs]
+      exact hest _ (by positivity))
+  rwa [probReal_univ, mul_one] at hl
+
+/-- Two-sided variant of `approximate_meanKernel` recording the weighted upper bound on the bump
+combination over `[0, ∞)` as well. -/
+theorem approximate_meanKernel_twoSided (hJ : ∀ x, HasDerivAt J (f x) x) (hf : Continuous f)
+    (hb : ∀ x, |f x| ≤ M) (hbJ : ∀ x, |J x| ≤ 1)
+    {R : ℝ} (hR : ∀ x, R ≤ x → f x = 0) (he : 0 < ε) :
+    ∃ (m : ℕ) (c a : Fin m → ℝ), (∀ i, 0 < a i) ∧
+      (∀ s : ℝ, 0 ≤ s → 0 ≤ (∑ i, c i * bump (a i) s) - smooth f s ∧
+        (∑ i, c i * bump (a i) s) - smooth f s ≤ ε * bump 1 s) ∧
+      ∀ t : ℝ, |(∑ i, c i * meanKernel (a i) t) - (J (t ^ 2) - smooth J 0)| ≤ 5 * ε := by
+  have hc : Continuous J := continuous_iff_continuousAt.mpr fun x ↦ (hJ x).continuousAt
+  have hlim : Tendsto (fun s ↦ (s + 1) ^ 3 * smooth f s) atTop (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop R] with s hs
+    have hz : smooth f s = 0 := integral_eq_zero_of_ae
+      (Eventually.of_forall fun z ↦ hR _ (hs.trans (le_add_of_nonneg_right (sq_nonneg z))))
+    simp [hz]
+  obtain ⟨m, c, a, ha, h⟩ := kernel_majorant (smooth_cont hf hb) hlim he
+  refine ⟨m, c, a, ha, h, fun t ↦ ?_⟩
   have heq : J (t ^ 2) - smooth J 0 =
       ∫ y, (smooth J (t ^ 2 + y ^ 2) - 2 * smooth f (t ^ 2 + y ^ 2) - smooth J 0)
           ∂gaussianReal 0 1 := by

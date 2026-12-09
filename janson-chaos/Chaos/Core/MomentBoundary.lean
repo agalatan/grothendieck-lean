@@ -38,7 +38,7 @@ private def phase (e x y : ℝ) := (x ^ 2 - y ^ 2) / (x ^ 2 + y ^ 2 + e)
 private def first (e x y : ℝ) :=
   2 * (x / (x ^ 2 + y ^ 2 + e)) * (1 - phase e x y)
 
-private def second (e x y : ℝ) :=
+def second (e x y : ℝ) :=
   (2 - 8 * (x ^ 2 / (x ^ 2 + y ^ 2 + e))) *
     (1 / (x ^ 2 + y ^ 2 + e)) * (1 - phase e x y)
 
@@ -122,11 +122,11 @@ private lemma int_first (he : 0 < e) (x : ℝ) :
     Integrable (first e x) (gaussianReal 0 1) :=
   int_of_bound (cont_first he x) (first_bound he x)
 
-private lemma cont_second (he : 0 < e) (x : ℝ) : Continuous (second e x) := by
+lemma cont_second (he : 0 < e) (x : ℝ) : Continuous (second e x) := by
   unfold second phase
   fun_prop (disch := intros; positivity)
 
-private lemma int_second (he : 0 < e) (x : ℝ) :
+lemma int_second (he : 0 < e) (x : ℝ) :
     Integrable (second e x) (gaussianReal 0 1) :=
   int_of_bound (cont_second he x) (second_bound he x)
 
@@ -167,9 +167,9 @@ private lemma diff_first (he : 0 < e) (x y : ℝ) :
   field_simp
   ring
 
-private def slope (e x : ℝ) := ∫ y, first e x y ∂gaussianReal 0 1
+def slope (e x : ℝ) := ∫ y, first e x y ∂gaussianReal 0 1
 
-private lemma diff_phi (he : 0 < e) (x : ℝ) : HasDerivAt (phi e) (slope e x) x :=
+lemma diff_phi (he : 0 < e) (x : ℝ) : HasDerivAt (phi e) (slope e x) x :=
   diff_average (int_phase he) (cont_first he) (first_bound he) (diff_phase he) x
 
 lemma continuous_phi (he : 0 < e) : Continuous (phi e) :=
@@ -180,7 +180,18 @@ lemma abs_phi_le_one (he : 0 < e) (x : ℝ) : |phi e x| ≤ 1 := by
     (C := 1) (Eventually.of_forall (phase_bound he x))
   simpa only [Real.norm_eq_abs, probReal_univ, mul_one, phase, phi] using h
 
-private lemma diff_slope (he : 0 < e) (x : ℝ) :
+lemma abs_slope_le (he : 0 < e) (x : ℝ) : |slope e x| ≤ 2 * (1 + 1 / e) * 2 := by
+  have h := norm_integral_le_of_norm_le_const (μ := gaussianReal 0 1) (f := first e x)
+    (C := 2 * (1 + 1 / e) * 2) (Eventually.of_forall (first_bound he x))
+  simpa only [Real.norm_eq_abs, probReal_univ, mul_one, slope] using h
+
+lemma abs_deriv_slope_le (he : 0 < e) (x : ℝ) :
+    |∫ y, second e x y ∂gaussianReal 0 1| ≤ 10 * (1 / e) * 2 := by
+  have h := norm_integral_le_of_norm_le_const (μ := gaussianReal 0 1) (f := second e x)
+    (C := 10 * (1 / e) * 2) (Eventually.of_forall (second_bound he x))
+  simpa only [Real.norm_eq_abs, probReal_univ, mul_one] using h
+
+lemma diff_slope (he : 0 < e) (x : ℝ) :
     HasDerivAt (slope e) (∫ y, second e x y ∂gaussianReal 0 1) x :=
   diff_average (int_first he) (cont_second he) (second_bound he) (diff_first he) x
 
@@ -215,7 +226,7 @@ private lemma diff_correction (he : 0 < e) (x y : ℝ) :
   field_simp
   ring
 
-private lemma cancel (he : 0 < e) (x : ℝ) :
+lemma cancel (he : 0 < e) (x : ℝ) :
     2 * phi e x + x * slope e x - (∫ y, second e x y ∂gaussianReal 0 1) =
       2 * meanKernel e x := by
   have hc : Integrable (correction e x) (gaussianReal 0 1) :=

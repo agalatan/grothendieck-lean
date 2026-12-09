@@ -100,3 +100,14 @@ import JansonChaos
 #print axioms Chaos.Core.Entropy.Flow.slope_gap
 #print axioms Chaos.Core.WienerChaos.l1_le_unit
 #print axioms Chaos.Core.WienerChaos.l1_lt_unit
+#print axioms Chaos.elliptic_inner_eq
+#print axioms Chaos.elliptic_norm_sq_eq
+#print axioms Chaos.real_polarized_phase
+#print axioms Chaos.real_polarized_excess
+#print axioms Chaos.real_polarized_excess_of_deriv3
+#print axioms Chaos.real_polarized_excess_even
+#print axioms Chaos.Core.Entropy.elliptic_inner_eq
+#print axioms Chaos.Core.Entropy.elliptic_norm_sq_eq
+#print axioms Chaos.Core.Moments.polarized_phase_le
+#print axioms Chaos.Core.Moments.mehler_resolvent_le
+#print axioms Chaos.Core.Moments.polarized_excess_le

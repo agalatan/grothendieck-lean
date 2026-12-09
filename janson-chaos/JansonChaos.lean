@@ -1,4 +1,5 @@
 import Chaos.IsotropicMoments
+import Chaos.Polarized
 import Chaos.Core.MomentCountable
 
 /-!
