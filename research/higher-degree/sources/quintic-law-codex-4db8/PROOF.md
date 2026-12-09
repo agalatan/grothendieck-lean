@@ -403,9 +403,9 @@ The quadratic gain scales as $1/\mu$, so a repair changing only this
 curvature would require a multiplier greater than $147/100$.
 
 The example rules out that sufficient inequality, even after giving
-these modes the entire deficit. It leaves open a joint argument with
-additional defenders, a change of row, or a more precise estimate of the
-actual response. It gives no counterexample to the target game bound.
+these modes the entire deficit. The [coupled estimate in row 4.67a](../coupled-p14-codex-4db8/PROOF.md)
+retains the radial cubic defender and covers this very example on the
+original row, with over 390 ppm to spare throughout P14.
 
 ## 7. P27 with the full deficit left over
 

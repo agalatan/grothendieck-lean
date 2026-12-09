@@ -2,6 +2,7 @@ import Grothe.Upper.Bivariate.Parameters
 import Grothe.Upper.Bivariate.SubArc
 import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part0
 import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part1
+import Grothe.Upper.Bivariate.ContourChecks.Channel7.Part2
 
 set_option warningAsError true
 set_option Elab.async false
@@ -18,26 +19,31 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps7 : List Nat := [
-  1, 1, 2, 4, 8, 8, 8
-]
+def newRegSteps7 : List Nat :=
+  newRegSteps7_0 ++ newRegSteps7_1
 
 theorem newReg7_ok :
-    regQ1DiagOK newP7 (newRegRQ (⟨7, by decide⟩ : Fin 9)) 5 newRegSteps7 = true := by
-  decide +kernel
+    regQ1DiagOK newP7 (newRegRQ (⟨7, by decide⟩ : Fin 8)) 7 newRegSteps7 = true :=
+  regQ1DiagOK_of_parts
+    (checkPartBool_chain newReg7_part0 newReg7_part1
+    )
+    (by decide +kernel)
 
 def newMeanArcs7 : List (Rat × List Nat) :=
-  newMeanArcs7_0 ++ (newMeanArcs7_1 ++ (newMeanArcs7_2 ++ (newMeanArcs7_3 ++ newMeanArcs7_4 )))
+  newMeanArcs7_0 ++ (newMeanArcs7_1 ++ (newMeanArcs7_2 ++ (newMeanArcs7_3 ++ (newMeanArcs7_4 ++
+    (newMeanArcs7_5 ++ newMeanArcs7_6 )))))
 
 theorem newMean7_ok :
-    meanQ1AntiArcsOK newP7 (newRhoQ (⟨7, by decide⟩ : Fin 9))
-      (newBudgetQ (⟨7, by decide⟩ : Fin 9)) 7 newMeanArcs7 = true :=
+    meanQ1AntiArcsOK newP7 (newRhoQ (⟨7, by decide⟩ : Fin 8))
+      (newBudgetQ (⟨7, by decide⟩ : Fin 8)) 7 newMeanArcs7 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean7_part0
     (sumSimpsonArcs_chain newMean7_part1
     (sumSimpsonArcs_chain newMean7_part2
-    (sumSimpsonArcs_chain newMean7_part3 newMean7_part4
-    ))))
+    (sumSimpsonArcs_chain newMean7_part3
+    (sumSimpsonArcs_chain newMean7_part4
+    (sumSimpsonArcs_chain newMean7_part5 newMean7_part6
+    ))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

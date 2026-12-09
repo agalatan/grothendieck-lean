@@ -16,39 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_68 : List (Rat × List Nat) := [
-  (13 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean1_part68 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      2814 newMeanArcs1_68
-      219258041756103652860810 = some 221913626155743985491374 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      2688 newMeanArcs1_68
+      144603278602229416078460 = some 147805913770371815798724 := by
   decide +kernel
 
 def newMeanArcs1_69 : List (Rat × List Nat) := [
-  (13 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean1_part69 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      2830 newMeanArcs1_69
-      221913626155743985491374 = some 224429971938644497232540 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      2752 newMeanArcs1_69
+      147805913770371815798724 = some 150993444557608958176812 := by
   decide +kernel
 
 def newMeanArcs1_70 : List (Rat × List Nat) := [
-  (13 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean1_part70 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      2846 newMeanArcs1_70
-      224429971938644497232540 = some 226828396939604910236200 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      2816 newMeanArcs1_70
+      150993444557608958176812 = some 154165904324022852532360 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

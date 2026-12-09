@@ -16,40 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_50 : List (Rat × List Nat) := [
-  (33 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
-  (13 / 50, [1, 1, 1, 1, 1, 1])
+  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
 theorem newMean1_part50 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      2526 newMeanArcs1_50
-      131862085407532030183139 = some 133665016122255111252455 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      2004 newMeanArcs1_50
+      109454724327521228100606 = some 111134893767639355183734 := by
   decide +kernel
 
 def newMeanArcs1_51 : List (Rat × List Nat) := [
-  (13 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
 theorem newMean1_part51 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      2542 newMeanArcs1_51
-      133665016122255111252455 = some 135855063787607271629665 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      2036 newMeanArcs1_51
+      111134893767639355183734 = some 112811750582452629582986 := by
   decide +kernel
 
 def newMeanArcs1_52 : List (Rat × List Nat) := [
-  (13 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
 theorem newMean1_part52 :
-    sumSimpsonArcs (q1Unit 12)
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 9)))
-      2558 newMeanArcs1_52
-      135855063787607271629665 = some 138293441377645839769036 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 8)))
+      2068 newMeanArcs1_52
+      112811750582452629582986 = some 114485272892736680134846 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
