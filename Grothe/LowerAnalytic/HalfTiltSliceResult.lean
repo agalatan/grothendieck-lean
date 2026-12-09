@@ -1,5 +1,6 @@
-import Grothe.LowerAnalytic.HalfTiltPolarized
+import Grothe.LowerAnalytic.HalfTiltProjectionIdentities
 import Grothe.LowerAnalytic.HalfTiltSliceAssembly
+import Grothe.LowerAnalytic.HalfTiltSliceParams
 import Grothe.LowerAnalytic.HalfTiltSliceVerified
 
 /-!
@@ -12,13 +13,7 @@ set_option warningAsError true
 
 namespace Grothe.LowerAnalytic.HalfTilt
 
-def TiltRow.params (a : TiltRow) : SliceParam := ⟨a.l - 2*a.β, a.β, a.ρ⟩
-
 namespace SliceParam
-
-theorem good_params {a : TiltRow} (ha : a ∈ profiles) : a.params.Good := by
-  simp only [profiles, List.mem_cons, List.not_mem_nil, or_false] at ha
-  rcases ha with rfl | rfl | rfl <;> decide +kernel
 
 theorem params_six : TiltRow.six.params = six := by decide +kernel
 theorem params_seven : TiltRow.seven.params = seven := by decide +kernel
@@ -46,14 +41,6 @@ theorem kernel_estimates {a : TiltRow} (ha : a ∈ profiles) :
     exact ⟨row_other h ho hc hp, fun e => (show TiltRow.peak ≠ .six by decide +kernel) e |>.elim⟩
 
 end SliceParam
-
-/-- The interpolation identities specialize to one fixed, explicit triple of
-integrals per profile. No scalar enclosure is an input to this statement. -/
-def PhysicalIdentities : Prop :=
-  ∀ a, ∀ ha : a ∈ profiles,
-    let h := SliceParam.good_params ha
-    ∀ n : ℕ, 0 < n → ∀ q ∈ H21 n, ∀ c : ℝ, 0 < c → ‖q‖^2 = 2*c^2 →
-      2*c^2 ≤ a.limit → Polarized a h.first h.second h.density q c
 
 theorem flow_of_physical (he : PhysicalIdentities) : FlowInputs := by
   intro a ha

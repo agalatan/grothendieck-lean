@@ -160,6 +160,8 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.physical₂
 #print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.potential_derivatives
 #print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.project_deriv
+#print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.projection₁
+#print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.projection₂
 #print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.quadratic_profiles
 #print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.slice_mem
 #print axioms Grothe.LowerAnalytic.HalfTilt.SliceParam.Good.values_large
@@ -185,6 +187,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.allowance_even
 #print axioms Grothe.LowerAnalytic.HalfTilt.allowance_ge
 #print axioms Grothe.LowerAnalytic.HalfTilt.allowance_integral
+#print axioms Grothe.LowerAnalytic.HalfTilt.angular_projection
 #print axioms Grothe.LowerAnalytic.HalfTilt.axisPoint_eq
 #print axioms Grothe.LowerAnalytic.HalfTilt.ballPrice_pair_upper
 #print axioms Grothe.LowerAnalytic.HalfTilt.base_of_sectors
@@ -195,6 +198,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.correction_mem
 #print axioms Grothe.LowerAnalytic.HalfTilt.correction_of_cells
 #print axioms Grothe.LowerAnalytic.HalfTilt.cubic_ibp_of_deriv
+#print axioms Grothe.LowerAnalytic.HalfTilt.deficit_projection
 #print axioms Grothe.LowerAnalytic.HalfTilt.deficit_zero
 #print axioms Grothe.LowerAnalytic.HalfTilt.dilate_trial
 #print axioms Grothe.LowerAnalytic.HalfTilt.direction_budget
@@ -239,6 +243,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_ellipse
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_flow
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_physical
+#print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_sector
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_sectors
 #print axioms Grothe.LowerAnalytic.HalfTilt.measure_budget
 #print axioms Grothe.LowerAnalytic.HalfTilt.momentError13
@@ -250,9 +255,11 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.normal_six
 #print axioms Grothe.LowerAnalytic.HalfTilt.panelMean_bound
 #print axioms Grothe.LowerAnalytic.HalfTilt.phaseCubic_error
+#print axioms Grothe.LowerAnalytic.HalfTilt.physical_identities
 #print axioms Grothe.LowerAnalytic.HalfTilt.planeScore_int
 #print axioms Grothe.LowerAnalytic.HalfTilt.planeScore_nonneg
 #print axioms Grothe.LowerAnalytic.HalfTilt.plane_replace
+#print axioms Grothe.LowerAnalytic.HalfTilt.polarized_of_projections
 #print axioms Grothe.LowerAnalytic.HalfTilt.price_sound
 #print axioms Grothe.LowerAnalytic.HalfTilt.prices_of_samples
 #print axioms Grothe.LowerAnalytic.HalfTilt.profile_bound
@@ -261,6 +268,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.profiles_of_base
 #print axioms Grothe.LowerAnalytic.HalfTilt.projected_moments
 #print axioms Grothe.LowerAnalytic.HalfTilt.projection_charge
+#print axioms Grothe.LowerAnalytic.HalfTilt.projection_cubic
 #print axioms Grothe.LowerAnalytic.HalfTilt.quadrature13
 #print axioms Grothe.LowerAnalytic.HalfTilt.quadrature_error
 #print axioms Grothe.LowerAnalytic.HalfTilt.radial_checked
@@ -272,6 +280,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_radius
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_sum_norm
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_unit
+#print axioms Grothe.LowerAnalytic.HalfTilt.response_projection
 #print axioms Grothe.LowerAnalytic.HalfTilt.response_zero
 #print axioms Grothe.LowerAnalytic.HalfTilt.retained_bound
 #print axioms Grothe.LowerAnalytic.HalfTilt.riceSamples_cert
@@ -319,6 +328,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.turn_sector
 #print axioms Grothe.LowerAnalytic.HalfTilt.valueNum_error
 #print axioms Grothe.LowerAnalytic.HalfTilt.variation_absorbed
+#print axioms Grothe.LowerAnalytic.HalfTilt.variation_comparison
 #print axioms Grothe.LowerAnalytic.HalfTilt.variation_int
 #print axioms Grothe.LowerAnalytic.HalfTilt.variation_of_flow
 #print axioms Grothe.LowerAnalytic.HalfTilt.variation_reflection

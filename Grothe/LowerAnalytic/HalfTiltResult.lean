@@ -2,6 +2,7 @@ import Grothe.LowerAnalytic.CapNodes
 import Grothe.LowerAnalytic.HalfTiltCertified
 import Grothe.LowerAnalytic.HalfTiltCore
 import Grothe.LowerAnalytic.HalfTiltEnd
+import Grothe.LowerAnalytic.HalfTiltPhysical
 import Grothe.LowerAnalytic.HalfTiltPolarized
 import Grothe.LowerAnalytic.HalfTiltRetune
 import Grothe.LowerAnalytic.HalfTiltSectors
@@ -115,5 +116,15 @@ inequality and the physical Gaussian identities are used here. -/
 theorem lower_of_physical (hs : SectorComparison) (he : PhysicalIdentities)
     {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
   lower_of_flow hs (flow_of_physical he) hK
+
+/-- The directional comparison for all three profiles, including zero energy. -/
+theorem variation_comparison : VariationComparison :=
+  variation_of_flow (flow_of_physical physical_identities)
+
+/-- The only remaining input is the one-coordinate inequality for six
+complex coefficients. -/
+theorem lower_of_sector (hs : SectorComparison) {K : ℝ} (hK : IsGrothendieckBound K) :
+    200000/142633 ≤ K :=
+  lower_of_sectors hs variation_comparison hK
 
 end Grothe.LowerAnalytic.HalfTilt

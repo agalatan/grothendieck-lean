@@ -26,7 +26,7 @@ def correction (ρ α : ℝ) (r : Fin 6 → L2G n) : L2G (n + 1) :=
   T n 0 (((-1 / 2 : ℝ) : ℂ) • (r 1 + (ρ : ℂ) • conjL (r 2))) +
     (α : ℂ) • T n 3 (r 4)
 
-private theorem norm_conjL (u : L2G n) : ‖conjL u‖ = ‖u‖ := by
+theorem norm_conjL (u : L2G n) : ‖conjL u‖ = ‖u‖ := by
   have he : inner ℂ (conjL u) (conjL u) = inner ℂ u u := by
     rw [inner_L2, inner_L2]
     refine integral_congr_ae ?_
@@ -35,7 +35,7 @@ private theorem norm_conjL (u : L2G n) : ‖conjL u‖ = ‖u‖ := by
   rw [← Real.sqrt_sq (norm_nonneg (conjL u)), ← re_inner_self, he, re_inner_self,
     Real.sqrt_sq (norm_nonneg _)]
 
-private theorem conj_mem {u : L2G n} (hu : u ∈ Kspace n 2) : conjL u ∈ H10 n := by
+theorem conj_mem {u : L2G n} (hu : u ∈ Kspace n 2) : conjL u ∈ H10 n := by
   apply (Submodule.mem_iff_norm_starProjection _ _).mpr
   rw [← Real.sqrt_sq (norm_nonneg ((H10 n).starProjection (conjL u))), ← norm_sq_proj_K2,
     Submodule.starProjection_eq_self_iff.mpr hu, Real.sqrt_sq (norm_nonneg _), norm_conjL]

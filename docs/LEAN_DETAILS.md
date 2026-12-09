@@ -145,12 +145,13 @@ at most $0.315$ times the nonremote energy.
 the visible coordinate. [HalfTiltAverage](../Grothe/LowerAnalytic/HalfTiltAverage.lean)
 cancels a cross term between a centered quadratic and the constants.
 [HalfTiltScale](../Grothe/LowerAnalytic/HalfTiltScale.lean) transports the resulting
-trial to the required scale. Two analytic estimates remain open.
+trial to the required scale. The two estimates have different roles.
 
 - [`SectorComparison`](../Grothe/LowerAnalytic/HalfTiltSectors.lean) is a one-coordinate
-  Gaussian integral inequality for six arbitrary complex coefficients.
+  Gaussian integral inequality for six arbitrary complex coefficients. It remains open.
 - [`VariationComparison`](../Grothe/LowerAnalytic/HalfTiltSectors.lean) bounds the
   first variation in two linear directions by the deficit of one remote cubic.
+  The theorem `variation_comparison` proves it for all three profiles.
 
 For the first estimate, [`sector_exterior`](../Grothe/LowerAnalytic/HalfTiltCore.lean)
 covers translations of modulus at least ten, perturbations of squared norm
@@ -193,9 +194,17 @@ $\sqrt{\max(0,t(a+bt)^2-v)}$. Collecting the coefficients of each cut
 before rounding gives [signed bounds](../Grothe/LowerAnalytic/HalfTiltSliceSum.lean)
 that remain valid when neighboring heights have opposite signs.
 The [tail estimate](../Grothe/LowerAnalytic/HalfTiltSliceIntegral.lean)
-controls the integral past the last cut. The remaining hypotheses of
-`lower_of_physical` are the sector comparison and the Gaussian identities
-relating these specific integrals to a remote cubic.
+controls the integral past the last cut.
+
+[`physical_identities`](../Grothe/LowerAnalytic/HalfTiltPhysical.lean) connects these
+integrals to the remote cubic. A [vertical integration by parts](../Grothe/LowerAnalytic/HalfTiltSlicePrimitives.lean)
+produces two functions whose radial derivatives give the signed projected laws.
+Their [pointwise kernels](../Grothe/LowerAnalytic/HalfTiltSlicePhysical.lean) agree with
+the two certified columns, including at the origin. A second holomorphic
+insertion gives both the [deficit identity](../Grothe/LowerAnalytic/HalfTiltHolomorphicDeficit.lean)
+and the [two moment identities](../Grothe/LowerAnalytic/HalfTiltHolomorphicTail.lean)
+for the same weight as the directional tests. Thus `lower_of_sector` needs
+only `SectorComparison` in addition to the definition of a Grothendieck bound.
 
 The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) bounds 39 distinct
 values of an integral over one complex Gaussian. Lean proves concavity in the

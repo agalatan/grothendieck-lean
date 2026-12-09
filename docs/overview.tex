@@ -545,9 +545,10 @@ leave its endpoint unchanged.
 For the research witness with $\epsilon=7519/10000$, the scalar comparison
 in \lean{HalfTiltSliceResult} uses the same radial cuts for three profiles.
 On each horizontal slice, summation by parts gives bounds for both signs
-of each probe. The constant $200000/142633$ in
-\texttt{lower\_of\_physical} remains conditional on the six-sector inequality
-and the Gaussian identities for these kernels.
+of each probe. The Gaussian identities in \lean{HalfTiltPhysical} relate
+these probes to the two directional responses and the deficit of the same
+cubic. The constant $200000/142633$ in \texttt{lower\_of\_sector} remains
+conditional on the six-sector inequality.
 
 \subsection{Limits of the witness method}
 \begin{itemize}

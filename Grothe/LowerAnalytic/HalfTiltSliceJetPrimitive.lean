@@ -31,7 +31,7 @@ def Good.primitive (h : P.Good) (s z : ℝ) : ℝ :=
 def Good.dilated (h : P.Good) (s z : ℝ) : ℝ :=
   z^3 * (P.values 0 (h.order.symm (z^2*s))).density
 
-private theorem score_deriv (u z d r e : ℝ) :
+private theorem primitive_algebra (u z d r e : ℝ) :
     -(e * -(d * (2*z*u)) * (1 + z^2*u*d) +
       e * ((2*z*u)*d + z^2*u * (((1-r)*d)*(d * (2*z*u))))) =
       u^2 * (z^3 * (-2 * (e * (-r*d*d)))) := by ring
@@ -48,7 +48,7 @@ theorem Good.primitive_deriv (h : P.Good) (hs : 0 ≤ s) (z : ℝ) :
   have hd := ((hr.neg.exp).mul ((hw.mul ((h.jac_deriv ht).comp z hr)).const_add 1)).const_sub 1
   refine hd.congr_deriv ?_
   simp only [Function.comp_apply, Pi.neg_apply, Pi.mul_apply, dilated, density_eq, slope]
-  exact score_deriv s z (P.jac t) (P.score t) (exp (-t))
+  exact primitive_algebra s z (P.jac t) (P.score t) (exp (-t))
 
 theorem Good.primitive_one (h : P.Good) (hs : 0 < s) :
     h.primitive s 1 = s^2 * P.divided (h.order.symm s) := by

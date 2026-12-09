@@ -3535,6 +3535,7 @@ import Grothe.LowerAnalytic.HalfTiltNormal
 import Grothe.LowerAnalytic.HalfTiltOrdinate
 import Grothe.LowerAnalytic.HalfTiltPanels
 import Grothe.LowerAnalytic.HalfTiltPhase
+import Grothe.LowerAnalytic.HalfTiltPhysical
 import Grothe.LowerAnalytic.HalfTiltPlane
 import Grothe.LowerAnalytic.HalfTiltPolarized
 import Grothe.LowerAnalytic.HalfTiltPositive
@@ -3543,6 +3544,16 @@ import Grothe.LowerAnalytic.HalfTiltProbe
 import Grothe.LowerAnalytic.HalfTiltProduct
 import Grothe.LowerAnalytic.HalfTiltProfiles
 import Grothe.LowerAnalytic.HalfTiltProjected
+import Grothe.LowerAnalytic.HalfTiltProjection
+import Grothe.LowerAnalytic.HalfTiltProjectionAngle
+import Grothe.LowerAnalytic.HalfTiltProjectionCoord
+import Grothe.LowerAnalytic.HalfTiltProjectionDeficit
+import Grothe.LowerAnalytic.HalfTiltProjectionIdentities
+import Grothe.LowerAnalytic.HalfTiltProjectionPhysical
+import Grothe.LowerAnalytic.HalfTiltProjectionPolynomial
+import Grothe.LowerAnalytic.HalfTiltProjectionReflection
+import Grothe.LowerAnalytic.HalfTiltProjectionResult
+import Grothe.LowerAnalytic.HalfTiltProjectionRotation
 import Grothe.LowerAnalytic.HalfTiltQuadrature
 import Grothe.LowerAnalytic.HalfTiltRadial
 import Grothe.LowerAnalytic.HalfTiltRadialData
@@ -3610,6 +3621,7 @@ import Grothe.LowerAnalytic.HalfTiltSliceLaws
 import Grothe.LowerAnalytic.HalfTiltSliceMajorant
 import Grothe.LowerAnalytic.HalfTiltSliceMarginal
 import Grothe.LowerAnalytic.HalfTiltSliceMoments
+import Grothe.LowerAnalytic.HalfTiltSliceParams
 import Grothe.LowerAnalytic.HalfTiltSlicePhysical
 import Grothe.LowerAnalytic.HalfTiltSlicePlane
 import Grothe.LowerAnalytic.HalfTiltSlicePotential
@@ -3619,6 +3631,7 @@ import Grothe.LowerAnalytic.HalfTiltSliceRegular
 import Grothe.LowerAnalytic.HalfTiltSliceResult
 import Grothe.LowerAnalytic.HalfTiltSliceSegment
 import Grothe.LowerAnalytic.HalfTiltSliceSign
+import Grothe.LowerAnalytic.HalfTiltSliceSigned
 import Grothe.LowerAnalytic.HalfTiltSliceStandard
 import Grothe.LowerAnalytic.HalfTiltSliceSum
 import Grothe.LowerAnalytic.HalfTiltSliceTail
