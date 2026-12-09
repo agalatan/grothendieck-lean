@@ -9,6 +9,8 @@ Grothe.Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
 Grothe.Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
 Grothe.Lower.FirstChaos.endpoint_eq
 Grothe.Lower.FirstChaos.rounded_lt
+Grothe.Lower.HalfTilt.endpoint_eq
+Grothe.Lower.HalfTilt.rounded_lt
 Grothe.Lower.SharedGate.WeightedSchur.weighted_surplus_nonneg_weights
 Grothe.Lower.SparseEnvelope.endpoint_eq
 Grothe.Lower.SparseEnvelope.profile_bound
@@ -43,6 +45,9 @@ Grothe.LowerAnalytic.Circular.gaussian_x_le_sqrt42
 Grothe.LowerAnalytic.Circular.joint_sixth
 Grothe.LowerAnalytic.CircularCellNodeBounds.chord
 Grothe.LowerAnalytic.CoupledStein.Grid.worst_le
+Grothe.LowerAnalytic.HalfTilt.lower_unconditional
+Grothe.LowerAnalytic.HalfTilt.sector_comparison
+Grothe.LowerAnalytic.HalfTilt.variation_comparison
 Grothe.LowerAnalytic.SparseStein.actual_deductions
 Grothe.LowerAnalytic.antiStein_I
 Grothe.LowerAnalytic.antiStein_II
@@ -103,6 +108,7 @@ Grothe.LowerAnalytic.tenH_le_tenS
 Grothe.LowerAnalytic.tenS_le_sq_sum
 Grothe.LowerAnalytic.transferInputs_of_witnessCap
 Grothe.Statement.first_chaos_endpoint
+Grothe.Statement.half_tilt_endpoint
 Grothe.Statement.main_bounds
 Grothe.Upper.Bivariate.budgets_ok
 Grothe.Upper.Bivariate.cayley_tcell_rows2_ok

@@ -23,18 +23,18 @@
 \large New bounds, machine-checked in Lean}
 \author{Alin Galatan, with several AI research systems\\[2pt]
 \small\url{https://github.com/agalatan/grothendieck-lean}}
-\date{November 2026}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4020554349\;<\;\KG\;\le\;1.4044916624$\\[6pt]
+\Large $1.4022000518\;<\;\KG\;\le\;1.4044916624$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact first-chaos-retuned lower endpoint is rounded down to $14020554349/10000000000$.
+The exact lower endpoint $200000/142633$ is rounded strictly down to $14022000518/10000000000$.
 The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044916624/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
@@ -94,7 +94,7 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Nov 2026 & \textbf{this work} & $\mathbf{1.4020554349}$ & $\mathbf{1.4044916624}$\\\bottomrule
+Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.4022000518}$ & $\mathbf{1.4044916624}$\\\bottomrule
 \end{tabular}
 \end{center}
 The upper bound is $14044916624/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
@@ -138,15 +138,43 @@ quadrature of its energy table, was removed from the Lean libraries because the 
 it last existed at commit \texttt{460c76731}.
 
 \subsection{Lower bounds: Hermite projection games}
-Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$ respectively. The witness is
+Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$.
+For $T=P_1-(7519/10000)P_3$, the normalized Gaussian vector $z/\|z\|$ gives a vector payoff
+tending to one. In every dimension $n\ge2$ the absolute scalar payoff on unimodular functions
+is at most $B=713165/1000000$. Finite-partition transfer therefore gives
+$\KG\ge 1/B=200000/142633$. The lower half of \lean{main\_bounds} rounds this endpoint strictly down.
+
+To prove the scalar cap, rotate one function by a constant phase so that the payoff is real.
+Write $h=(f+g)/2$, $k=(f-g)/2$, $t=\|P_1h\|$ and $\epsilon=7519/10000$. Then
 \[
- T=(1-w)T_0+wP_1,\quad T_0=P_1-eP_3+\nu(I-P_1-P_3),
+ \Re\langle f,Tg\rangle=t^2-\|P_1k\|^2-\epsilon\|P_3h\|^2+\epsilon\|P_3k\|^2.
 \]
-where $(e,\nu)=(191/250,47/2000)$ and $w=2639/10000000$.
-For $u_\ell=z_\ell/\|z\|$, the real vector payoff of $T$ is at least $1-2/(n+1)$ and tends to one.
-On unimodular scalar functions the absolute payoff is at most $B=713238560401/1000000000000$.
-The finite-partition transfer gives $\KG\ge1/B=1000000000000/713238560401$.
-The lower half of \lean{main\_bounds} rounds this exact value strictly down.
+For $t\le0.75881$ or $t\ge0.88175$ the proof uses the node caps described below.
+In the interior, align $P_1h$ with a coordinate $z_1$. The part of $P_3k$ independent
+of $z_1$ is a remote cubic $q$, with $\|q\|^2+t^2\le\pi/4$. The other terms involve $z_1$.
+Two estimates control the interaction of these terms with $q$.
+\begin{enumerate}
+\item The sector comparison integrates out $z_1$ for arbitrary values of six complex
+ coefficients. Normalization leaves a translation $w\in[0,10]$, an amplitude $s\in[0,4.8]$
+ and a unit direction in $\mathbb R^{10}$. Slabs cover $s\le0.05$ or $w\ge2.6$.
+ On the remaining strips, polynomial majorants on polar cells give interval enclosures
+ of quadratic forms at the vertices. Gram matrix tests handle every direction.
+ Convexity and polynomial bounds on the interpolation error give the full strips.
+\item The variation comparison bounds two directional responses by the deficit
+ of the same remote cubic. Gaussian integration by parts gives identities for these
+ responses and their common weight. Signed estimates on radial slices then give
+ the comparison for each of the three profiles, including zero energy.
+\end{enumerate}
+Together with bounds for Rice integrals, these estimates control the interval up to
+$t=0.7963$ using fixed remote radii and the remaining interior using nine profile bands.
+Theorem \lean{HalfTilt.lower\_unconditional} applies the transfer to every admissible
+matrix bound. The set of such bounds is nonempty by \lean{Grothe.Upper.bound}, so
+\lean{half\_tilt\_endpoint} gives the same lower bound for its infimum.
+
+\paragraph{The identity-tail certificate.}
+The existing node caps concern $T_0=P_1-eP_3+\nu(I-P_1-P_3)$, where
+$(e,\nu)=(191/250,47/2000)$. The mixture $T_w=(1-w)T_0+wP_1$ with
+$w=2639/10000000$ has scalar cap $713238560401/1000000000000$.
 Below $t=2043/2560$, the envelope covers the first 10 amplitude intervals (11 segments) using mass tangents and tightened scalar rows.
 On $[2043/2560, 8862269255/10^{10}]$ (which covers $[\,2043/2560,\sqrt\pi/2\,]$, since $t\le\sqrt\pi/2$ on every unimodular pair),
 the envelope couples $(\text{row }06,\text{row }07)$ across 22 segments on $[2043/2560, 41/50]$, $(\text{row }07,\text{row }09)$
@@ -162,7 +190,7 @@ and $\hat\nu=\nu/(1-\nu)=47/1953$ one has $\Re\langle f,T_0g\rangle=(1-\nu)\hat 
 \[
  \hat V=t^2-\hat\epsilon\|P_{2,1}h\|^2-\|P_{1,0}k\|^2+\hat\epsilon\|P_{2,1}k\|^2-2\hat\nu\|k\|^2,
 \]
-The physical payoff of $T$ is at most
+The physical payoff of $T_w$ is at most
 $(1-w)(1-\nu)\hat V+wt^2+(1-w)\nu$.
 Only the term $\hat\epsilon\|P_{2,1}k\|^2$ is positive: we must show that a \emph{bounded} function cannot have too large a
 cubic part without paying elsewhere. After a rotation $P_{1,0}h=t\,z_1$, the cubic part of $k$ splits into pieces that
@@ -275,18 +303,20 @@ The discussion below records the lower certificates.
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}\toprule
 \textbf{Proved in Lean, checked by the kernel} & \textbf{Finite computations (\lean{native\_decide})}\\\midrule
-\multicolumn{2}{@{}p{0.96\textwidth}@{}}{\raggedright\emph{Lower bound.}\newline\lean{main\_bounds}, first part: the lower bound for $\KG$, hence for every Grothendieck bound, without hypotheses. The amplitude theorem \lean{FirstChaosProfile.phase\_budget} and \lean{tailNodeCaps\_cert} give the scalar cap of the retuned witness. The vector test and \lean{transferInputs\_of\_witnessCap} give finite-matrix transfer inputs.}\\[2pt]
-the retuned identity-tail witness on Gaussian $L^2$ and its vector value; the transfer to matrices;
-the polarisation identity in hat units; the per-row Gaussian reduction of $\langle f,T_0g\rangle$ for every unimodular pair
-(frames, fibre decomposition, Parseval, gates); the three facts of the mass row; all moment, Stein, spectral and
-contraction-Gram inequalities for every circular cubic, including the sixth-cumulant Wick identity; the soundness of the
-row checkers (Stein and spectral nodes), the envelope mixture argument and the kernel check of its intervals;
+\multicolumn{2}{@{}p{0.96\textwidth}@{}}{\raggedright\emph{Lower bound.}\newline
+\lean{HalfTilt.lower\_unconditional} gives the exact endpoint for every Grothendieck bound.
+The first part of \lean{main\_bounds} gives its strict rounding for $\KG$.}\\[2pt]
+The Gaussian witness and its vector value, finite-matrix transfer, amplitude reduction,
+the remote cubic identities, the sector and variation comparisons, the interpolation
+and matrix tests for the sector cover, and the soundness of the row and node checks.
+The exterior and shoulder estimates use
 the node caps \lean{TailNodeCaps} (the 14 potentials $\Psi_r$ with the tail $\hat\nu$, defined in Lean, lie below their
 stored rational caps at the tabulated nodes): convexity of the potentials, the majorant of the pair potential with
 prices on a polar grid, verified interval tables, the exact $LDL^{\mathsf T}$ check, and for the localised nodes the
 coverage by constrained pieces and the S-lemma
 &
-the inherited scalar and spectral row checks for rows 01--07 and 10--14, and the node-cap checks
+The Rice, radial and slice enclosures, the sector slabs, vertices and interpolation grids,
+the scalar and spectral checks for rows 01--07 and 10--14, and the node-cap checks
 for all fourteen potentials, including localised pieces and chord nodes. The kernel checks the
 two tightened row laws and the joint prices.
 The node-cap facts live in computation-only modules; CI replays them from a verified build cache or, when their sources
@@ -583,7 +613,7 @@ and positive prices covering the region where it is used.
 \section{Why the gap is hard}
 \paragraph{The witness class caps the lower bound.} A game supported on degrees $\{1,3\}$ sees only the cubic constraint on
 roundings. Even a perfect evaluation of the norm of $P_{1,0}-\epsilon P_{2,1}$ cannot certify more than $1.4022581233$
-(the certified family ceiling above). An identity tail, as in the witness of the Lean lower bound, acts pointwise and
+(the certified family ceiling above). An identity tail, as in the auxiliary witness $T_w$, acts pointwise and
 raises this ceiling only to about $1.40248$ in the model [F]. Proved obstructions are known for higher degrees: every
 game of degree $\le5$ is capped at $1.4036705$, and every game of degree $\le7$ at $1.4044895$, both below Haagerup's
 value. Reaching the upper

@@ -32,17 +32,17 @@ def Tree.price (t : Tree) (B : Slab) (x d e z : ℂ) : ℝ :=
   (P d+P e)/2
 
 private theorem param_leaf {t : Tree} {q : Quote} {z : ℂ}
-    (h : ∀ i, t.weight i z = (q.wt i : ℝ)) (hm : 0 < (q.m : ℝ)) (u : ℝ) (i : ℕ) :
+    (h : ∀ i, t.weight i z = (q.panelWt i : ℝ)) (hm : 0 < (q.m : ℝ)) (u : ℝ) (i : ℕ) :
     t.param i u z = panelInv q.l q.m u * (q.g : ℝ)^i := by
   rw [Tree.param, h, h, h, panelInv_coeff _ _ _ hm]
-  simp only [Quote.wt, show 3*i%3 = 0 by omega, show 3*i/3 = i by omega,
+  simp only [Quote.panelWt, show 3*i%3 = 0 by omega, show 3*i/3 = i by omega,
     show (3*i+1)%3 = 1 by omega, show (3*i+1)/3 = i by omega,
     show (3*i+2)%3 = 2 by omega, show (3*i+2)/3 = i by omega, Quote.coeff]
   push_cast
   ring
 
 private theorem price_leaf {t : Tree} {q : Quote} {z : ℂ}
-    (h : ∀ i, t.weight i z = (q.wt i : ℝ)) (hm : 0 < (q.m : ℝ))
+    (h : ∀ i, t.weight i z = (q.panelWt i : ℝ)) (hm : 0 < (q.m : ℝ))
     (B : Slab) (x d e : ℂ) :
     let V := (B.S : ℝ)^2*radiusCap (Complex.normSq z)
     panelInv q.l q.m (‖x‖^2) *
@@ -62,10 +62,10 @@ theorem Tree.priced {a : TiltRow} (ha : a ∈ profiles) {B : Slab} {t : Tree}
   obtain ⟨hout,hin⟩ := t.select Cell.root Cell.root_valid z _ ht
   rcases lt_or_ge ‖z‖ 6 with hz | hz
   · obtain ⟨c,q,hc,hz',hf,hq⟩ := hin (by rw [Cell.ind_root, ite_eq_left hz])
-    have hh (i : ℕ) : t.weight i z = (q.wt i : ℝ) := by
+    obtain ⟨hcol,hl,hm,hg,hg',hr⟩ := Slab.test_sound ha hlo hw hc hz' hf
+    have hh (i : ℕ) : t.weight i z = (q.panelWt i : ℝ) := by
       rw [Tree.weight, hq (fun r ↦ (r.wt i : ℝ))]
-      simp [tailInd, not_le.mpr hz]
-    obtain ⟨hl,hm,hg,hg',hr⟩ := Slab.test_sound ha hlo hw hc hz' hf
+      simp [tailInd, not_le.mpr hz, Quote.wt, hcol]
     have hR : 0 ≤ radiusCap (Complex.normSq z) := by
       have := Complex.normSq_nonneg z
       unfold radiusCap

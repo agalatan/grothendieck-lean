@@ -1,4 +1,4 @@
-import Grothe.LowerAnalytic.CapTables
+import Grothe.LowerAnalytic.HalfTiltSectorPanelCircle
 import Grothe.LowerAnalytic.HalfTiltSectorPanelTree
 import Grothe.LowerAnalytic.HalfTiltSectorPanelResult
 
@@ -22,29 +22,12 @@ def capQ (t : ℚ) : ℚ := (356+t*(1351+t*(950+417*t)))/1000
 
 def lengthQ (a : TiltRow) (r : ℚ) : ℚ := r * (a.params.a+a.params.b*r^2)
 
-/-- Reuse the dyadic endpoint balls at every node and in every slab. -/
-private def circles : Array (Array CapTab.CBall) :=
-  ((List.range 8).map (fun d ↦ CapTab.unitTable (16*2^d))).toArray
-
-private def cachedBall (N j d : ℕ) : CapTab.CBall :=
-  if d < 8 ∧ j < N ∧ 16*2^d = N then (circles.getD d #[]).getD j ⟨0,0,0⟩
-  else CapTab.unitBall N j
-
-private theorem cachedBall_eq (N j d : ℕ) : cachedBall N j d = CapTab.unitBall N j := by
-  unfold cachedBall
-  split
-  · next h =>
-      have he : circles.getD d #[] = CapTab.unitTable (16*2^d) := by
-        simp [circles, Array.getD, h.1]
-      rw [he, h.2.2, CapTab.unitTable_getD h.2.1]
-  · rfl
-
 def Cell.cosLo (c : Cell) : ℚ :=
-  let B := cachedBall (2*c.N) c.j (c.N.log2-3)
+  let B := Circle.ball (2*c.N) c.j
   max 0 (1-(B.re+B.rad))
 
 def Cell.cosHi (c : Cell) : ℚ :=
-  let B := cachedBall (2*c.N) (c.j+1) (c.N.log2-3)
+  let B := Circle.ball (2*c.N) (c.j+1)
   min 2 (1-(B.re-B.rad))
 
 def Slab.lower (B : Slab) (a : TiltRow) (c : Cell) : ℚ :=
@@ -58,7 +41,7 @@ def Slab.upper (B : Slab) (a : TiltRow) (c : Cell) : ℚ :=
   (max (H-B.lo) (B.hi-L))^2 + 2*B.hi*H*c.cosHi
 
 def Slab.test (B : Slab) (a : TiltRow) (c : Cell) (q : Quote) : Bool :=
-  decide (0 < q.l ∧ q.l ≤ q.m ∧ 0 ≤ q.g ∧
+  decide (q.columns = [] ∧ 0 < q.l ∧ q.l ≤ q.m ∧ 0 ≤ q.g ∧
     q.g * (B.upper a c + B.S^2*capQ (c.hi^2)) ≤ 2 ∧
     (q.l^2 ≤ B.lower a c ∨ (q.l = B.δ ∧ q.g = 0)))
 
@@ -99,7 +82,7 @@ private theorem angle_bounds {c : Cell} (hc : c.Valid) (θ : ℝ)
   have h₂ := (cos_le_cos_of_nonneg_of_le_pi (neg_nonneg.mpr hb)
     (by linarith only [ha,hu]) hl).trans uu
   rw [cos_abs] at h₁ h₂
-  simp only [Cell.cosLo, Cell.cosHi, cachedBall_eq]
+  simp only [Cell.cosLo, Cell.cosHi, Circle.ball_eq]
   push_cast
   refine ⟨max_le ?_ ?_, le_min ?_ ?_⟩
   · linarith only [neg_one_le_cos θ]
@@ -167,7 +150,7 @@ theorem Slab.bounds {a : TiltRow} (ha : a ∈ profiles) {B : Slab} (hlo : 0 ≤ 
   · exact mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left hw.2 (by norm_num)) h₂
       h₈ (by positivity)) h₄ h₆ (mul_nonneg (by positivity) (h₈.trans h₂))
 
-private theorem cap_upper {c : Cell} {z : ℂ} (hc : c.Valid) (hz : c.ind z = 1) :
+theorem cap_upper {c : Cell} {z : ℂ} (hc : c.Valid) (hz : c.ind z = 1) :
     radiusCap (Complex.normSq z) ≤ capQ (c.hi^2) := by
   have hh := (hit hc hz).2.1
   have he : (capQ (c.hi^2) : ℝ) = radiusCap ((c.hi : ℝ)^2) := by
@@ -181,14 +164,14 @@ private theorem cap_upper {c : Cell} {z : ℂ} (hc : c.Valid) (hz : c.ind z = 1)
 theorem Slab.test_sound {a : TiltRow} (ha : a ∈ profiles) {B : Slab} (hlo : 0 ≤ (B.lo : ℝ))
     {w : ℝ} (hw : w ∈ Set.Icc (B.lo : ℝ) B.hi) {c : Cell} (hc : c.Valid)
     {z : ℂ} (hz : c.ind z = 1) {q : Quote} (ht : B.test a c q = true) :
-    0 < (q.l : ℝ) ∧ (q.l : ℝ) ≤ q.m ∧ 0 ≤ (q.g : ℝ) ∧
+    q.columns = [] ∧ 0 < (q.l : ℝ) ∧ (q.l : ℝ) ≤ q.m ∧ 0 ≤ (q.g : ℝ) ∧
     (q.g : ℝ) * (‖translated a w z‖^2 + (B.S : ℝ)^2*radiusCap (Complex.normSq z)) ≤ 2 ∧
     ((q.l : ℝ) ≤ ‖translated a w z‖ ∨ ((q.l : ℝ) = B.δ ∧ (q.g : ℝ) = 0)) := by
   rw [Slab.test, decide_eq_true_eq] at ht
-  obtain ⟨hl,hm,hg,hc',hr⟩ := ht
+  obtain ⟨hcol,hl,hm,hg,hc',hr⟩ := ht
   obtain ⟨hu,hv⟩ := Slab.bounds ha hlo hw hc hz
   have hg' : 0 ≤ (q.g : ℝ) := by exact_mod_cast hg
-  refine ⟨by exact_mod_cast hl,by exact_mod_cast hm,hg',?_,?_⟩
+  refine ⟨hcol,by exact_mod_cast hl,by exact_mod_cast hm,hg',?_,?_⟩
   · have hh : (q.g : ℝ) * ((B.upper a c : ℝ) + (B.S : ℝ)^2*capQ (c.hi^2)) ≤ 2 := by
       exact_mod_cast hc'
     exact (mul_le_mul_of_nonneg_left (add_le_add hv

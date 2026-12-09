@@ -76,16 +76,16 @@ theorem form_eval {n : ℕ} (A : Mat n (Fin 10 → ℝ)) (y : Fin n → ℝ) (a 
   rw [form_sum (fun j i l ↦ weight t j * coeff a b j (A i l))]
   exact sum_congr rfl fun j _ ↦ form_scale (weight t j) (fun i l ↦ coeff a b j (A i l)) y
 
-def weightsI (a b : ℚ) : Fin 10 → Fin 10 → Ival :=
-  keep fun j ↦ keep fun k ↦ ofRatI (basisQ a b j k)
+def weightsI (a b : ℚ) : Stored 10 Ival :=
+  storeMat fun j k ↦ ofRatI (basisQ a b j k)
 
 def controlI (u p : Fin 10 → Ival) : Ival :=
   sumBand fun k ↦ mulI (u k) (p k)
 
 theorem coeff_mem {p : Fin 10 → ℝ} {q : Fin 10 → Ival} (h : ∀ k, mem (p k) (q k))
     (a b : ℚ) (j : Fin 10) :
-    mem (coeff a b j p) (controlI (weightsI a b j) q) := by
-  simp only [coeff, controlI, weightsI, keep_apply]
+    mem (coeff a b j p) (controlI ((weightsI a b).fn j) q) := by
+  simp only [coeff, controlI, weightsI, storeMat_apply]
   exact mem_sumBand fun k ↦ mem_mul (mem_ofRatI (basisQ a b j k)) (h k)
 
 end Grothe.LowerAnalytic.HalfTilt.Sector.Panel

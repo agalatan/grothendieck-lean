@@ -50,9 +50,8 @@ theorem high_amplitude (hcaps : TailNodeCaps (nuHat (47/2000)))
   have h := FirstChaosProfile.phase_budget hcaps hn hf hg
   have hsum : ‖hOf n f g‖ ^ 2 = 1 - ‖kOf n f g‖ ^ 2 := by
     linarith only [normSq_hOf_add_normSq_kOf n hf hg]
-  dsimp only [FirstChaos.weight, FirstChaos.cap] at h
+  dsimp only at h
   rw [VOf_eq, hsum] at h
-  push_cast at h
   rw [VOf_zero]
   exact high_of_energy (sq_nonneg _) ht (tOf_le n hf hg)
     (k_energy_clip (by omega) hf hg) h

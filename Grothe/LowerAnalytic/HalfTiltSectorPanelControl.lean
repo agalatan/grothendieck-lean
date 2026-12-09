@@ -18,21 +18,34 @@ open GrotheKernel Grothe.Interval SectorSOS Finset
 
 variable {n : ℕ}
 
-def keep {α : Type} (f : Fin n → α) : Fin n → α :=
-  let v := Vector.ofFn f
-  fun i ↦ v[i.val]
+/-- Store the vector itself. A lambda closing over `Vector.ofFn f` can be
+eta-expanded by the compiler and reconstruct the vector on each access. -/
+structure Cache (n : ℕ) (α : Type) where
+  data : Vector α n
 
-@[simp] theorem keep_apply {α : Type} (f : Fin n → α) (i : Fin n) : keep f i = f i := by
-  simp [keep]
+def Cache.fn {α : Type} (v : Cache n α) (i : Fin n) : α := v.data[i.val]
 
-def storeMat {α : Type} (A : Mat n α) : Mat n α := keep fun i ↦ keep (A i)
+def keep {α : Type} (f : Fin n → α) : Cache n α := ⟨Vector.ofFn f⟩
+
+@[simp] theorem keep_apply {α : Type} (f : Fin n → α) (i : Fin n) : (keep f).fn i = f i := by
+  simp [keep, Cache.fn]
+
+structure Stored (n : ℕ) (α : Type) where
+  rows : Cache n (Cache n α)
+
+def Stored.fn {α : Type} (A : Stored n α) : Mat n α := fun i j ↦ (A.rows.fn i).fn j
+
+def storeMat {α : Type} (A : Mat n α) : Stored n α := ⟨keep fun i ↦ keep (A i)⟩
 
 @[simp] theorem storeMat_apply {α : Type} (A : Mat n α) (i j : Fin n) :
-    storeMat A i j = A i j := by simp [storeMat]
+    (storeMat A).fn i j = A i j := by simp [storeMat, Stored.fn]
+
+def Cache.mats {α : Type} (T : Cache 4 (Stored n α)) : Fin 4 → Mat n α :=
+  fun k ↦ (T.fn k).fn
 
 def sumBand (f : Fin n → Ival) : Ival :=
   let v := keep f
-  ⟨∑ i, (v i).lo, ∑ i, (v i).hi⟩
+  ⟨∑ i, (v.fn i).lo, ∑ i, (v.fn i).hi⟩
 
 theorem mem_sumBand {f : Fin n → Ival} {g : Fin n → ℝ} (h : ∀ i, mem (g i) (f i)) :
     mem (∑ i, g i) (sumBand f) := by
@@ -78,16 +91,16 @@ private theorem form_response (C : Fin 4 → Mat n ℝ) (y : Fin n → ℝ) :
   refine sum_congr rfl fun j _ ↦ ?_
   ring
 
-def gramBand (C : Fin 4 → Mat n Ival) : Mat n Ival :=
+def gramBand (C : Fin 4 → Mat n Ival) : Stored n Ival :=
   storeMat fun i j ↦ sumBand fun k ↦ sumBand fun l ↦ mulI (C k l i) (C k l j)
 
 private theorem gram_mem {C : Fin 4 → Mat n ℝ} {B : Fin 4 → Mat n Ival}
     (h : ∀ k i j, mem (C k i j) (B k i j)) (i j : Fin n) :
-    mem (response C i j) (gramBand B i j) := by
+    mem (response C i j) ((gramBand B).fn i j) := by
   rw [gramBand, storeMat_apply, response]
   exact mem_sumBand fun k ↦ mem_sumBand fun l ↦ mem_mul (h k l i) (h k l j)
 
-def schurBand (R η : ℚ) (M G : Mat n Ival) : Mat n Ival :=
+def schurBand (R η : ℚ) (M G : Mat n Ival) : Stored n Ival :=
   let t := ofRatI (R-η/2)
   let u := ofRatI (1/(2*η))
   storeMat fun i j ↦ addI (addI (if i = j then t else zeroI) (negI (M i j)))
@@ -96,13 +109,13 @@ def schurBand (R η : ℚ) (M G : Mat n Ival) : Mat n Ival :=
 theorem schur_sound {R η : ℚ} {M : Mat n ℝ} {C : Fin 4 → Mat n ℝ}
     {B : Mat n Ival} {F : Fin 4 → Mat n Ival}
     (hM : ∀ i j, mem (M i j) (B i j)) (hC : ∀ k i j, mem (C k i j) (F k i j))
-    (hc : Gram.check (lowMatrix (schurBand R η B (gramBand F))) = true)
+    (hc : Gram.check (lowMatrix (schurBand R η B (gramBand F).fn).fn) = true)
     (y : Fin n → ℝ) : form2 M y + responseSq C y / (2*(η : ℝ)) ≤
       ((R : ℝ)-η/2) * ∑ i, y i^2 := by
   let A : Mat n ℝ := fun i j ↦ if i = j then (R : ℝ)-η/2 else 0
   let U := 1/(2*(η : ℝ))
   have ht : ∀ i j, mem (A i j - M i j - U * response C i j)
-      (schurBand R η B (gramBand F) i j) := by
+      ((schurBand R η B (gramBand F).fn).fn i j) := by
     intro i j
     rw [schurBand, storeMat_apply, sub_eq_add_neg, sub_eq_add_neg]
     refine mem_add (mem_add ?_ (mem_neg (hM i j)))
@@ -125,7 +138,7 @@ def rates : List ℚ :=
 
 def test (R : ℚ) (B : Mat n Ival) (F : Fin 4 → Mat n Ival) : Bool :=
   let G := gramBand F
-  rates.any fun η ↦ decide (0 < η) && Gram.check (lowMatrix (schurBand R η B G))
+  rates.any fun η ↦ decide (0 < η) && Gram.check (lowMatrix (schurBand R η B G.fn).fn)
 
 theorem test_sound {R : ℚ} {M : Mat n ℝ} {C : Fin 4 → Mat n ℝ}
     {B : Mat n Ival} {F : Fin 4 → Mat n Ival}

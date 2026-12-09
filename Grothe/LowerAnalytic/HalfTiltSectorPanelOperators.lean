@@ -53,29 +53,29 @@ noncomputable section
 
 variable (t : Tree) (w : ℝ) (z : ℂ)
 
-private theorem cat (p q : Op) :
+theorem kernel_append (p q : Op) :
     kernel t (p ++ q) w z = kernel t p w z + kernel t q w z := by
   simp [kernel]
 
-private theorem attach (i : ℕ) (f : Fourier) :
+theorem kernel_attach (i : ℕ) (f : Fourier) :
     kernel t (attachWeight i f) w z =
       (t.weight i z : ℂ) * Fourier.eval f (fun _ ↦ 1) w 1 z := by
   induction f with
   | nil => simp [kernel, attachWeight]
   | cons a f ih =>
     change kernel t ([(i,a)] ++ attachWeight i f) w z = _
-    rw [cat, ih, eval_cons, mul_add]
+    rw [kernel_append, ih, eval_cons, mul_add]
     simp [kernel]
 
 private theorem block (i : ℕ) (u f : Fourier) {r : ℝ}
     (hu : Fourier.eval u (fun _ ↦ 1) w 1 z = (r : ℂ)) :
     kernel t (blockOp i u f) w z =
       (t.param i r z : ℂ) * Fourier.eval f (fun _ ↦ 1) w 1 z := by
-  simp only [blockOp, cat, attach, eval_product, eval_square, hu, Tree.param]
+  simp only [blockOp, kernel_append, kernel_attach, eval_product, eval_square, hu, Tree.param]
   push_cast
   ring
 
-private theorem ref_eval (a : TiltRow) :
+theorem ref_eval (a : TiltRow) :
     Fourier.eval (refField a) (fun _ ↦ 1) w 1 z = translated a w z := by
   simp only [refField, eval_add, eval_product, eval_scale, eval_oneF, eval_radius,
     eval_visible, eval_shiftF, translated, Lf]
@@ -89,11 +89,11 @@ private theorem env_eval (B : Slab) :
   norm_num
   ring
 
-private def fourCoeffs (A B C D : ℝ) (x : ℂ) : Kernels :=
+def fourCoeffs (A B C D : ℝ) (x : ℂ) : Kernels :=
   ⟨((A+B*‖x‖^2/2 : ℝ) : ℂ), ((B/2 : ℝ) : ℂ) * conj x ^ 2,
     ((C+3*D*‖x‖^2/4 : ℝ) : ℂ) * conj x, ((D/4 : ℝ) : ℂ) * conj x ^ 3⟩
 
-private theorem worth_coeff (A B C D : ℝ) (x d : ℂ) :
+theorem worth_coeff (A B C D : ℝ) (x d : ℂ) :
     (fourCoeffs A B C D x).worth d = panelForm A B C D x d := by
   simp only [fourCoeffs, Kernels.worth, panelForm, Complex.sq_norm, Complex.normSq_apply]
   simp only [pow_succ, pow_zero, one_mul, Complex.add_re, Complex.mul_re, Complex.mul_im,
@@ -112,7 +112,7 @@ private theorem assemble_eq (x v : Fourier) (X : ℂ) (V : ℝ)
   have hu : Fourier.eval (energy x) (fun _ ↦ 1) w 1 z = ((‖X‖^2 : ℝ) : ℂ) := by
     rw [eval_energy, hx]
   dsimp only [Ops.apply, assemble, fourCoeffs]
-  simp only [cat, block t w z _ _ _ hu, eval_bar, eval_oneF, eval_product, eval_square,
+  simp only [kernel_append, block t w z _ _ _ hu, eval_bar, eval_oneF, eval_product, eval_square,
     eval_add, eval_scale, hu, hx, hv, Kernels.mk.injEq]
   push_cast
   exact ⟨by ring, by ring, by ring, by ring⟩

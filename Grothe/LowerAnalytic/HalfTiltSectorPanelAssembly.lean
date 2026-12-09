@@ -58,13 +58,16 @@ private def part (K : ℂ → Kernels) (e : Fin 4 → ℂ → ℂ) (v : Fin n �
   let t := expansion y (fun i ↦ v i z)
   (K z).quad t t + fac*s*(K z).tri u t t
 
-private theorem part_bound {a b S R : ℚ} {B : Matrices n Ival} {A : Matrices n ℝ}
-    {K : ℂ → Kernels} {e : Fin 4 → ℂ → ℂ} {v : Fin n → ℂ → ℂ} {fac w s : ℝ}
-    (hc : check a b S R B = true) (h : Encloses B A) (hr : Represents K e v fac w A)
-    (hw : w ∈ Set.Icc (a : ℝ) b) (hs : s ∈ Set.Icc (0 : ℝ) S)
-    (x : Fin 4 → ℝ) (hx : ∑ k, x k^2 ≤ 1) (y : Fin n → ℝ) :
+/-- The two integrated forms of a single block before the common factor s². -/
+def raw (A : Matrices n ℝ) (w s : ℝ) (x : Fin 4 → ℝ) (y : Fin n → ℝ) : ℝ :=
+  form2 (fun i j ↦ eval (A.M i j) w) y +
+    s * ∑ k, x k * form2 (fun i j ↦ eval (A.C k i j) w) y
+
+private theorem part_integral {A : Matrices n ℝ}
+    {K : ℂ → Kernels} {e : Fin 4 → ℂ → ℂ} {v : Fin n → ℂ → ℂ} {fac w : ℝ}
+    (hr : Represents K e v fac w A) (s : ℝ) (x : Fin 4 → ℝ) (y : Fin n → ℝ) :
     Integrable (part K e v fac s x y) gaussC ∧
-      (∫ z, part K e v fac s x y z ∂gaussC) ≤ (R : ℝ) * ∑ i, y i^2 := by
+      (∫ z, part K e v fac s x y z ∂gaussC) = raw A w s x y := by
   let Q (i j : Fin n) (z : ℂ) := (K z).quad (v i z) (v j z)
   let T (k : Fin 4) (i j : Fin n) (z : ℂ) := fac * (K z).tri (e k z) (v i z) (v j z)
   let F (k : Fin 4) (z : ℂ) := form2 (fun i j ↦ T k i j z) y
@@ -87,8 +90,24 @@ private theorem part_bound {a b S R : ℚ} {B : Matrices n Ival} {A : Matrices n
   rw [integral_add hQ.1 (hi.const_mul s), hQ.2, integral_const_mul]
   unfold F
   rw [integral_finsetSum _ (fun k _ ↦ (hT k).1.const_mul (x k))]
+  unfold raw
   simp_rw [integral_const_mul, fun k ↦ (hT k).2]
-  exact check_sound hc h hw hs x hx y
+
+theorem paired_integral {A₁ : Matrices 4 ℝ} {A₂ : Matrices 6 ℝ} {K : ℂ → Kernels}
+    {e : Fin 4 → ℂ → ℂ} {o : Fin 6 → ℂ → ℂ} {w : ℝ}
+    (hr₁ : Represents K e e 1 w A₁) (hr₂ : Represents K e o 3 w A₂)
+    (s : ℝ) (x : Fin 4 → ℝ) (y : Fin 6 → ℝ) :
+    Integrable (paired K e o s x y) gaussC ∧
+      (∫ z, paired K e o s x y z ∂gaussC) = s^2*(raw A₁ w s x x + raw A₂ w s x y) := by
+  have he := part_integral hr₁ s x x
+  have ho := part_integral hr₂ s x y
+  have hp : paired K e o s x y =
+      (fun z ↦ s^2 * (part K e e 1 s x x z + part K e o 3 s x y z)) := by
+    funext z
+    simp only [paired, Kernels.pair, part, one_mul]
+  rw [hp]
+  refine ⟨(he.1.add ho.1).const_mul (s^2), ?_⟩
+  rw [integral_const_mul, integral_add he.1 ho.1, he.2, ho.2]
 
 theorem paired_bound {a b S R : ℚ} {B₁ : Matrices 4 Ival} {B₂ : Matrices 6 Ival}
     {A₁ : Matrices 4 ℝ} {A₂ : Matrices 6 ℝ} {K : ℂ → Kernels}
@@ -102,16 +121,12 @@ theorem paired_bound {a b S R : ℚ} {B₁ : Matrices 4 Ival} {B₂ : Matrices 6
       (∫ z, paired K e o s x y z ∂gaussC) ≤ (R : ℝ)*s^2 := by
   have hx : ∑ i, x i^2 ≤ 1 :=
     (le_add_of_nonneg_right (sum_nonneg fun i _ ↦ sq_nonneg (y i))).trans_eq hxy
-  have he := part_bound hc₁ h₁ hr₁ hw hs x hx x
-  have ho := part_bound hc₂ h₂ hr₂ hw hs x hx y
-  have hp : paired K e o s x y =
-      (fun z ↦ s^2 * (part K e e 1 s x x z + part K e o 3 s x y z)) := by
-    funext z
-    simp only [paired, Kernels.pair, part, one_mul]
-  rw [hp]
-  refine ⟨(he.1.add ho.1).const_mul (s^2), ?_⟩
-  rw [integral_const_mul, integral_add he.1 ho.1, mul_comm (s^2)]
-  exact mul_le_mul_of_nonneg_right ((add_le_add he.2 ho.2).trans_eq
+  obtain ⟨hi,hp⟩ := paired_integral hr₁ hr₂ s x y
+  refine ⟨hi, ?_⟩
+  rw [hp, mul_comm (s^2)]
+  have he : raw A₁ w s x x ≤ (R : ℝ) * ∑ i, x i^2 := check_sound hc₁ h₁ hw hs x hx x
+  have ho : raw A₂ w s x y ≤ (R : ℝ) * ∑ i, y i^2 := check_sound hc₂ h₂ hw hs x hx y
+  exact mul_le_mul_of_nonneg_right ((add_le_add he ho).trans_eq
     (by rw [← mul_add, hxy, mul_one])) (sq_nonneg s)
 
 end

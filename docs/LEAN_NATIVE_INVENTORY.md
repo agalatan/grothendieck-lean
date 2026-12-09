@@ -29,15 +29,14 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 | node caps: piece facts | `Grothe.LowerAnalytic.pieceRange_KKx<i>_<J>` | `Grothe/LowerAnalytic/CapPieces/RKKx<i>_<J>.lean` | `pieceRangeOKNu` over consecutive pieces of a localised node, on one grid | `nodeCap_KKx<i>`, through `pieceOneOKNu_of_range` |
 | node caps: chord facts | `Grothe.LowerAnalytic.chordsOKRowKK` | `Grothe/LowerAnalytic/CapRowKK/Assembly.lean` | `chordOKLow`: the cap of every chord node of the row is above the chord of its two vertex nodes, at the vertex caps lowered by `10⁻¹²` | `capsRowKK`, through `nodeCaps_of_vertexCapsNu` |
 
-The conditional pure cubic bound also uses
+The [pure cubic bound](../Grothe/LowerAnalytic/HalfTiltResult.lean) uses
 [`Grothe.Lower.row03_covers`](../Grothe/Lower/HalfTiltNode.lean).
 For each moment cell of row 3 it checks that a stored Stein node has scale at least
 $0.24$ and meets the revised price at remote norm $0.22$. The proof of `row03_node`
 extends this price to larger norms. The rectangle checks in
 [`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
-The extra node search is independent of `main_bounds`.
 
-The same conditional result uses
+The prescribed-radius comparisons use
 [`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
 It checks the rational intervals for 14 radii, eight triples and one endpoint.
 The [integer rule](../Grothe/LowerAnalytic/HalfTiltInteger.lean) evaluates a
@@ -46,7 +45,7 @@ truncation, quadrature and rounding estimates separately. The thirteen nodes,
 their weights and the bound on their moment errors are checked by the kernel
 in [HalfTiltMoments](../Grothe/LowerAnalytic/HalfTiltMoments.lean).
 
-The separate extended Row 6 comparison uses
+The extended Row 6 comparison uses
 [`Grothe.LowerAnalytic.HalfTilt.radial_checked`](../Grothe/LowerAnalytic/HalfTiltMesh.lean).
 For each of five energy slabs it checks that the 861 intervals form a continuous
 chain from zero to 32 ending at height zero. It checks the slope inequality
@@ -64,7 +63,26 @@ for the initial values, damping signs and differential residuals of the radial f
 [`Sector.Radial.panels_verified`](../Grothe/LowerAnalytic/HalfTiltODEPanels.lean)
 checks the three angular polynomials on each panel and the coverage of $[0,10]$.
 The [generator and integer replay](../research/conjecture-K/code/half-tilt-codex-4db8/ode_data.py)
-are independent of Lean's acceptance tests. These checks do not enter `main_bounds`.
+are independent of Lean's acceptance tests.
+
+The [sector comparison](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
+uses three profiles, `six`, `seven` and `peak`. Each profile has three kinds of checks.
+
+- The `_slabs` theorem checks the [small-amplitude and exterior slabs](../Grothe/LowerAnalytic/HalfTiltSectorPanelCheck.lean)
+  by bounding two matrix polynomials on each slab.
+- The `BlockJJ_checked` theorems check [affine bounds at rational vertices](../Grothe/LowerAnalytic/HalfTiltSectorPanelVertexCheck.lean).
+  Lean regenerates a polar partition at each vertex, encloses the Fourier moments
+  and checks both matrix inequalities after the symmetry adjustments.
+- The `_grid` theorem checks the harmonic indices, the [strip partitions](../Grothe/LowerAnalytic/HalfTiltSectorPanelGrid.lean)
+  and the interpolation inequalities. Lean proves the passage to the whole
+  rectangle by convexity, including the first strip adjacent to the small-amplitude slabs.
+
+The [proposal generator](../research/conjecture-K/code/half-tilt-codex-4db8/generate_vertices.py)
+uses floating-point optimization. The independent replays for the
+[slabs](../research/conjecture-K/code/half-tilt-codex-4db8/verify_panels.py),
+[vertices](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertices.py)
+and [grid](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertex_grid.py)
+use integer and rational arithmetic. The Lean proofs check the committed proposals directly.
 
 Lean kernel-checks the spectral polynomial majorants and scale chords for `Grothe.Lower.certMassRow`.
 The witness module took about four minutes to build on Linux with two CPUs available. The axiom

@@ -1,4 +1,5 @@
 import Grothe.LowerAnalytic.CapTablesMk
+import Grothe.LowerAnalytic.HalfTiltSectorPanelCircle
 import Grothe.LowerAnalytic.HalfTiltSectorPanelMoment
 import Grothe.LowerAnalytic.HalfTiltSectorRadial
 
@@ -79,16 +80,24 @@ private def radialRow (a b : ℚ) : Array Ival :=
   let R := CapTab.radEncList a b
   tab 37 fun p ↦ toIv (climb a b L H R 10 p)
 
-private def radialLevel (N : ℕ) : Array (Array Ival) :=
-  tab N fun i ↦ radialRow ((i : ℚ)*6/N) (((i : ℚ)+1)*6/N)
+private def delayRows {α : Type} (n : ℕ) (f : ℕ → α) : Array (Thunk α) :=
+  tab n fun i ↦ Thunk.mk fun _ ↦ f i
 
-private def radialCache : Array (Array (Array Ival)) :=
-  tab 3 fun d ↦ radialLevel (64*2^d)
+private theorem delayRows_at {α : Type} {n i : ℕ} (f : ℕ → α) (a : α) (hi : i < n) :
+    ((delayRows n f).getD i (Thunk.pure a)).get = f i :=
+  congrArg Thunk.get (tab_at (fun j ↦ Thunk.mk fun _ ↦ f j) (Thunk.pure a) hi)
+
+private def radialLevel (N : ℕ) : Array (Thunk (Array Ival)) :=
+  delayRows N fun i ↦ radialRow ((i : ℚ)*6/N) (((i : ℚ)+1)*6/N)
+
+/-- Every dyadic level and annulus is memoized on first use. -/
+private def radialCache : Array (Thunk (Array (Thunk (Array Ival)))) :=
+  delayRows 9 fun d ↦ radialLevel (64*2^d)
 
 private def cachedRadial (a b : ℚ) (d i : ℕ) : Array Ival :=
   let N := 64*2^d
-  if d < 3 ∧ i < N ∧ (i : ℚ)*6/N = a ∧ ((i : ℚ)+1)*6/N = b then
-    (radialCache.getD d #[]).getD i #[]
+  if d < 9 ∧ i < N ∧ (i : ℚ)*6/N = a ∧ ((i : ℚ)+1)*6/N = b then
+    ((radialCache.getD d (Thunk.pure #[])).get.getD i (Thunk.pure #[])).get
   else radialRow a b
 
 private theorem cachedRadial_eq (a b : ℚ) (d i : ℕ) :
@@ -97,55 +106,91 @@ private theorem cachedRadial_eq (a b : ℚ) (d i : ℕ) :
   dsimp only
   split
   · next h =>
-      rw [radialCache, tab_at _ _ h.1, radialLevel, tab_at _ _ h.2.1, h.2.2.1, h.2.2.2]
+      rw [radialCache, delayRows_at _ _ h.1, radialLevel, delayRows_at _ _ h.2.1,
+        h.2.2.1, h.2.2.2]
   · rfl
 
-private def radial (a b : ℚ) : Array Ival :=
+private def radialFine (a b : ℚ) : Array Ival :=
   let N : ℕ := ⌊6/(b-a)⌋₊
   cachedRadial a b (N.log2-6) ⌊a*N/6⌋₊
 
-private theorem radial_mem {a b : ℚ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 6)
+private theorem radialFine_mem {a b : ℚ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 6)
     {p : ℕ} (hp : p ≤ 36) :
-    mem (radI a b p) ((radial a b).getD p zeroI) := by
-  simp only [radial, cachedRadial_eq, radialRow]
+    mem (radI a b p) ((radialFine a b).getD p zeroI) := by
+  simp only [radialFine, cachedRadial_eq, radialRow]
   rw [tab_at _ _ (by omega : p < 37)]
   have h := radPair_sound ha hab hb 10 p (by omega)
   exact mem_toIv h.1 h.2
 
+/-- Coarse cells reuse finer moment rows. This avoids the large-interval
+fallback of the radial Taylor estimate near the outer boundary. -/
+private def refineRadial : ℕ → ℚ → ℚ → Array Ival
+  | 0, a, b => radialFine a b
+  | n+1, a, b =>
+    if b-a ≤ 6/64 then radialFine a b else
+      let c := (a+b)/2
+      let L := refineRadial n a c
+      let H := refineRadial n c b
+      tab 37 fun p ↦ addI (L.getD p zeroI) (H.getD p zeroI)
+
+private theorem rad_add (a b c : ℚ) (p : ℕ) :
+    radI a c p + radI c b p = radI a b p := by
+  have h : Continuous (fun r : ℝ ↦ 2 * r^(p+1) * Real.exp (-r^2)) := by fun_prop
+  exact intervalIntegral.integral_add_adjacent_intervals
+    (h.intervalIntegrable _ _) (h.intervalIntegrable _ _)
+
+private theorem refineRadial_mem {a b : ℚ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 6)
+    {p : ℕ} (hp : p ≤ 36) (n : ℕ) :
+    mem (radI a b p) ((refineRadial n a b).getD p zeroI) := by
+  induction n generalizing a b with
+  | zero => exact radialFine_mem ha hab hb hp
+  | succ n ih =>
+    rw [refineRadial]
+    split
+    · exact radialFine_mem ha hab hb hp
+    · dsimp only
+      rw [tab_at _ _ (by omega : p < 37), ← rad_add a b ((a+b)/2) p]
+      exact mem_add (ih ha (by linarith) (by linarith)) (ih (by linarith) (by linarith) hb)
+
+private def radial := refineRadial 3
+
+private theorem radial_mem {a b : ℚ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 6)
+    {p : ℕ} (hp : p ≤ 36) :
+    mem (radI a b p) ((radial a b).getD p zeroI) :=
+  refineRadial_mem ha hab hb hp 3
+
 /-! ## Angular moments -/
 
-private def angularRow (N j : ℕ) (T : Array CapTab.CBall) : Array Ival :=
-  tab 13 fun k ↦ toIv (angEncWith T (2*N) j k).1
+private def angularRow (N j : ℕ) : Array Ival :=
+  tab 13 fun k ↦ toIv (Circle.cosInterval (2*N) j k)
 
-private def angularLevel (N : ℕ) : Array (Array Ival) :=
-  let T := CapTab.unitTable (2*N)
-  tab N fun j ↦ angularRow N j T
+private def angularLevel (N : ℕ) : Array (Thunk (Array Ival)) :=
+  delayRows N fun j ↦ angularRow N j
 
-private def angularCache : Array (Array (Array Ival)) :=
-  tab 8 fun d ↦ angularLevel (8*2^d)
+private def angularCache : Array (Array (Thunk (Array Ival))) :=
+  tab 10 fun d ↦ angularLevel (2*2^d)
 
 private def cachedAngles (N j d : ℕ) : Array Ival :=
-  if d < 8 ∧ j < N ∧ 8*2^d = N then (angularCache.getD d #[]).getD j #[]
-  else angularRow N j (CapTab.unitTable (2*N))
+  if d < 10 ∧ j < N ∧ 2*2^d = N then
+    ((angularCache.getD d #[]).getD j (Thunk.pure #[])).get
+  else angularRow N j
 
 private theorem cachedAngles_eq (N j d : ℕ) :
-    cachedAngles N j d = angularRow N j (CapTab.unitTable (2*N)) := by
+    cachedAngles N j d = angularRow N j := by
   unfold cachedAngles
   split
   · next h =>
-      rw [angularCache, tab_at _ _ h.1, h.2.2]
-      simp only [angularLevel]
-      rw [tab_at _ _ h.2.1]
+      rw [angularCache, tab_at _ _ h.1, h.2.2, angularLevel, delayRows_at _ _ h.2.1]
   · rfl
 
-private def angles (c : Cell) : Array Ival := cachedAngles c.N c.j (c.N.log2-3)
+private def angles (c : Cell) : Array Ival := cachedAngles c.N c.j (c.N.log2-1)
 
 private theorem angles_mem {c : Cell} (hj : c.j < c.N) (hN : 2 ≤ c.N ∧ c.N ≤ 2048)
     {k : ℤ} (hk : |k| ≤ 12) :
     mem (angC c.a c.b k) ((angles c).getD k.natAbs zeroI) := by
   have hk' : (k.natAbs : ℤ) ≤ 12 := by rw [Int.natCast_natAbs]; exact hk
   rw [angles, cachedAngles_eq, angularRow, tab_at _ _ (by omega : k.natAbs < 13),
-    GrotheKernel.angEncWith_unitTable (by omega), angC_natAbs]
+    Circle.cosInterval_eq, angC_natAbs]
   have h := angEnc_sound (N := 2*c.N) (j := c.j) (n := (k.natAbs : ℤ))
     (by omega) (by omega) (by omega) (by rw [abs_of_nonneg (by positivity)]; omega)
   exact mem_toIv h.1 h.2.1
@@ -282,34 +327,34 @@ private theorem bands_valid (t : Tree) (ht : t.momentOK = true) :
 /-! ## Shared transforms -/
 
 private structure Atom where
-  weights : Array Ival
+  weights : Array (Thunk Ival)
   angular : Array Ival
 
 private def prepareLeaf (s : Leaf) : Atom :=
-  ⟨tab 12 (fun i ↦ ofRatI (s.2.wt i)), angles s.1⟩
+  ⟨delayRows 12 (fun i ↦ ofRatI (s.2.wt i)), angles s.1⟩
 
 private def Atom.term (i m : ℕ) (u : Atom) : Ival :=
   let v := u.angular.getD m zeroI
-  mulI (u.weights.getD i zeroI) (addI v v)
+  mulI (u.weights.getD i (Thunk.pure zeroI)).get (addI v v)
 
 private theorem term_mem (s : Leaf) (h : inGrid s) {i : ℕ} (hi : i < 12)
     {k : ℤ} (hk : |k| ≤ 12) :
     mem (angularValue i k s) (Atom.term i k.natAbs (prepareLeaf s)) := by
   have ha := angles_mem h.1.2.2.2 h.2 hk
   simp only [angularValue, Atom.term, prepareLeaf, two_mul]
-  rw [tab_at _ _ hi]
+  rw [delayRows_at _ _ hi]
   exact mem_mul (mem_ofRatI _) (mem_add ha ha)
 
 private structure Ready where
   radial : Array Ival
-  angular : Array (Array Ival)
+  angular : Array (Array (Thunk Ival))
 
 private def prepareBand (B : Band) : Ready :=
   let A := B.cells.map prepareLeaf
-  ⟨radial B.a B.b, tab 12 fun i ↦ tab 13 fun k ↦ sumOver A (Atom.term i k)⟩
+  ⟨radial B.a B.b, tab 12 fun i ↦ delayRows 13 fun k ↦ sumOver A (Atom.term i k)⟩
 
 private def Ready.term (i p m : ℕ) (R : Ready) : Ival :=
-  mulI (R.radial.getD p zeroI) ((R.angular.getD i #[]).getD m zeroI)
+  mulI (R.radial.getD p zeroI) ((R.angular.getD i #[]).getD m (Thunk.pure zeroI)).get
 
 private theorem band_mem (B : Band) (hB : B.Valid) {i p : ℕ} {k : ℤ}
     (hi : i < 12) (hp : p ≤ 36) (hk : |k| ≤ 12) :
@@ -317,15 +362,16 @@ private theorem band_mem (B : Band) (hB : B.Valid) {i p : ℕ} {k : ℤ}
   have hk' : (k.natAbs : ℤ) ≤ 12 := by rw [Int.natCast_natAbs]; exact hk
   have h₀ : k.natAbs < 13 := by omega
   simp only [bandValue, Ready.term, prepareBand]
-  rw [tab_at _ _ hi, tab_at _ _ h₀]
+  rw [tab_at _ _ hi, delayRows_at _ _ h₀]
   exact mem_mul (radial_mem hB.1 hB.2.1 hB.2.2.1 hp)
     (sumOver_mem B.cells prepareLeaf (Atom.term i k.natAbs) (angularValue i k)
       (fun s hs ↦ term_mem s (hB.2.2.2 s hs) hi hk))
 
-private def tailRow : Array Ival := tab 37 fun p ↦ toIv (tailEnc 6 p)
+private def tailRow : Array (Thunk Ival) := delayRows 37 fun p ↦ toIv (tailEnc 6 p)
 
 private def assemble (R : List Ready) (i p m : ℕ) : Ival :=
-  addI (sumOver R (Ready.term i p m)) (if i = 0 ∧ m = 0 then tailRow.getD p zeroI else zeroI)
+  addI (sumOver R (Ready.term i p m))
+    (if i = 0 ∧ m = 0 then (tailRow.getD p (Thunk.pure zeroI)).get else zeroI)
 
 private theorem assemble_mem (t : Tree) (ht : t.momentOK = true)
     (i p : ℕ) (k : ℤ) (hi : i < 12) (hp : p ≤ 36) (hk : |k| ≤ 12) :
@@ -337,7 +383,7 @@ private theorem assemble_mem (t : Tree) (ht : t.momentOK = true)
   refine mem_add h ?_
   simp only [Int.natAbs_eq_zero]
   split_ifs
-  · rw [tailRow, tab_at _ _ (by omega : p < 37)]
+  · rw [tailRow, delayRows_at _ _ (by omega : p < 37)]
     have hh := tailEnc_any (R := 6) (by norm_num) (by norm_num) p
     push_cast at hh
     exact mem_toIv hh.1 hh.2
@@ -345,33 +391,32 @@ private theorem assemble_mem (t : Tree) (ht : t.momentOK = true)
 
 end Moment
 
-/-- A table indexed by weight, radial degree, and unsigned angular frequency. -/
+/-- Keep a concrete array so that accessing a moment cannot rebuild
+the table by expanding a function-valued field. -/
 structure MomentTable where
-  get : ℕ → ℕ → ℕ → Ival
+  data : Array (Array (Array (Thunk Ival)))
+
+def MomentTable.get (T : MomentTable) (i p m : ℕ) : Ival :=
+  (((T.data.getD i #[]).getD m #[]).getD p (Thunk.pure zeroI)).get
 
 def MomentTable.at (T : MomentTable) (i p : ℕ) (k : ℤ) : Ival := T.get i p k.natAbs
 
 namespace Moment
 
-/-- Only indices of the right parity occur in the polynomial. Keep the remaining
-entries available on demand, so the soundness theorem needs no parity hypothesis. -/
-private def needed (p m : ℕ) : Bool := decide (m ≤ p ∧ (p-m) % 2 = 0)
-
+/-- Compute each requested moment at most once. In particular a price using
+six columns does not pay for the other six or for unused frequencies. -/
 private def cache (f : ℕ → ℕ → ℕ → Ival) : MomentTable :=
-  let A := tab 12 fun i ↦ tab 13 fun m ↦ tab 37 fun p ↦ if needed p m then f i p m else zeroI
-  ⟨fun i p m ↦ if needed p m then ((A.getD i #[]).getD m #[]).getD p zeroI else f i p m⟩
+  ⟨tab 12 fun i ↦ tab 13 fun m ↦ delayRows 37 fun p ↦ f i p m⟩
 
 private theorem cache_eq (f : ℕ → ℕ → ℕ → Ival) (i p m : ℕ)
     (hi : i < 12) (hp : p ≤ 36) (hm : m < 13) : (cache f).get i p m = f i p m := by
-  simp only [cache]
-  by_cases h : needed p m = true
-  · rw [ite_eq_left h, tab_at _ _ hi, tab_at _ _ hm, tab_at _ _ (by omega : p < 37), ite_eq_left h]
-  · rw [ite_eq_right h]
+  simp only [MomentTable.get, cache]
+  rw [tab_at _ _ hi, tab_at _ _ hm, delayRows_at _ _ (by omega : p < 37)]
 
 end Moment
 
 open Moment in
-/-- Precompute the adaptive Fourier moments of the twelve leaf weights. -/
+/-- Memoize the adaptive Fourier moments of the twelve leaf weights. -/
 def Tree.moments (t : Tree) : MomentTable :=
   let rows := (bands t).map prepareBand
   cache (assemble rows)

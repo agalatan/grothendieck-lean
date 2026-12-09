@@ -107,17 +107,29 @@ noncomputable def Ops.entries (p : Ops) (t : Tree) (e : Fin 4 → Fourier) (v : 
     fun k i j r ↦ (fac : ℝ) * (action t p.c (tc (e k) (v i) (v j)) r +
       action t p.d (td (e k) (v i) (v j)) r)⟩
 
+/-- The basis polynomials and their interval scalars are independent of the tree. -/
+structure Plan (n : ℕ) where
+  quad : Stored n (List Lookup.Factor × List Lookup.Factor)
+  cubic : Cache 4 (Stored n (List Lookup.Factor × List Lookup.Factor))
+
+def plan (e : Fin 4 → Fourier) (v : Fin n → Fourier) : Plan n :=
+  ⟨storeMat fun i j ↦
+    (Lookup.compile (qa (v i) (v j)), Lookup.compile (qb (v i) (v j))),
+    keep fun k ↦ storeMat fun i j ↦
+      (Lookup.compile (tc (e k) (v i) (v j)), Lookup.compile (td (e k) (v i) (v j)))⟩
+
+def Responses.withPlan (L : Responses) (P : Plan n) (fac : ℚ) : Matrices n Ival :=
+  let c := ofRatI fac
+  ⟨fun i j r ↦
+    let x := P.quad.fn i j
+    addI (L.a.applyFactors x.1 r) (L.b.applyFactors x.2 r),
+    fun k i j r ↦
+      let x := P.cubic.mats k i j
+      mulI c (addI (L.c.applyFactors x.1 r) (L.d.applyFactors x.2 r))⟩
+
 def Responses.entries (L : Responses) (e : Fin 4 → Fourier) (v : Fin n → Fourier)
     (fac : ℚ) : Matrices n Ival :=
-  let c := ofRatI fac
-  ⟨fun i j ↦
-    let x := qa (v i) (v j)
-    let y := qb (v i) (v j)
-    fun r ↦ addI (L.a.act x r) (L.b.act y r),
-    fun k i j ↦
-      let x := tc (e k) (v i) (v j)
-      let y := td (e k) (v i) (v j)
-      fun r ↦ mulI c (addI (L.c.act x r) (L.d.act y r))⟩
+  L.withPlan (plan e v) fac
 
 theorem Ops.represents (p : Ops) (t : Tree) (e : Fin 4 → Fourier) (v : Fin n → Fourier)
     (fac : ℚ) (w : ℝ) (h : p.valid e v = true) :
@@ -143,9 +155,11 @@ theorem Ops.encloses (p : Ops) (t : Tree) (e : Fin 4 → Fourier) (v : Fin n →
   obtain ⟨⟨ha,hb,hc,hd⟩,hQ,hT⟩ := h
   constructor
   · intro i j r
+    simp only [Responses.entries, Responses.withPlan, plan, storeMat_apply]
     exact mem_add (act_mem t ht p.a _ (allowed ha (hQ i j).1) r)
       (act_mem t ht p.b _ (allowed hb (hQ i j).2) r)
   · intro k i j r
+    simp only [Responses.entries, Responses.withPlan, plan, Cache.mats, keep_apply, storeMat_apply]
     exact mem_mul (mem_ofRatI fac) (mem_add
       (act_mem t ht p.c _ (allowed hc (hT k i j).1) r)
       (act_mem t ht p.d _ (allowed hd (hT k i j).2) r))

@@ -8,11 +8,11 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4020554349 < K \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4022000518 < K \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.4020554349` | `14020554349 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| lower bound (strict) | `1.4022000518` | `14022000518 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
 | upper bound (weak, $\le$) | `1.4044916624` | `14044916624 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
@@ -20,7 +20,7 @@ $$1.4020554349 < K \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 ```lean
 theorem main_bounds :
-    (14020554349 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14022000518 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044916624 / 10000000000
 ```
 
@@ -32,7 +32,7 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `1000000000000 / 713238560401` | $1.402055434913356017\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
+| lower endpoint ($\le K$) | `200000 / 142633` | $1.402200051881401919\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
 | upper bound ($K \le$) | $10^{30}/712001378723155619425487648057$ | $1.404491662352279832\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
@@ -57,16 +57,42 @@ bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
 
-Let $T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$. The witness is
-$T=(1-w)T_0+wP_{1,0}$. Its vector payoff tends to one, so its scalar cap $B$ gives $K\ge 1/B$.
+The witness $T=P_{1,0}-(7519/10000)P_{2,1}$ has vector payoff tending to one.
+The [finite-matrix transfer](../Grothe/LowerAnalytic/HalfTiltResult.lean) thus gives $K\ge1/B$.
+The [rational certificate](../Grothe/Lower/Cert/HalfTilt.lean) checks the reciprocal and its strict rounding.
+
+| Quantity | Exact value | Role |
+|---|---|---|
+| $\varepsilon$ | `7519 / 10000` | magnitude of the cubic multiplier |
+| $B$ | `713165 / 1000000` | scalar payoff cap |
+| $1/B$ | `200000 / 142633` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
+
+The [sector certificate](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
+and the [variation comparison](../Grothe/LowerAnalytic/HalfTiltResult.lean)
+apply to the same three profiles. The sector proof reduces to
+$0\le w\le10$, $0\le s\le4.8$ and a unit vector in $\mathbb R^{10}$.
+For $s\le0.05$ or $w\ge2.6$ it uses polynomial bounds on slabs.
+Elsewhere the [reference fit](../Grothe/LowerAnalytic/HalfTiltODEReference.lean)
+costs at most $0.001s^2$ in the reference and the two responses.
+The remaining $0.999s^2$ covers the vertex bounds and interpolation.
+The [Rice enclosures](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supply
+the prices at 14 prescribed radii and for the last nine amplitude intervals.
+
+### Auxiliary identity-tail witness
+
+The outer ranges $t\le0.75881$ and $t\ge0.88175$ use the existing node caps.
+The high-amplitude argument also uses the following retuned payoff estimate.
+
+Let $T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$. The auxiliary witness is
+$T_w=(1-w)T_0+wP_{1,0}$. Its scalar cap $B_w$ gives an independent lower bound.
 [Payoff and transfer](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Exact endpoint](../Grothe/Lower/Cert/FirstChaos.lean).
 
 | Quantity | Exact value | Role |
 |---|---|---|
 | $w$ | $2639/10000000$ | weight on the first-chaos projector |
 | $\hat\varepsilon,\hat\nu$ | $25/31,\ 47/1953$ | normalized coefficients of the original identity-tail rows |
-| $B$ | `713238560401 / 1000000000000` | physical scalar cap |
-| $1/B$ | `1000000000000 / 713238560401` | exact lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
+| $B_w$ | `713238560401 / 1000000000000` | physical scalar cap |
+| $1/B_w$ | `1000000000000 / 713238560401` | earlier lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
 
 For $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_{1,0}h\|$, the first-chaos payoff is $t^2-\|P_{1,0}k\|^2$.
 The certificate bounds the sum of the original normalized row payoff and the $t^2$ term with their retuned coefficients.
@@ -102,31 +128,6 @@ uses a joint coefficient of $13/50$ up to remote energy $8/125$. For the witness
 $\varepsilon=94/125$, the [clipped trial](../research/conjecture-K/sources/half-tilt-codex-4db8/CONSUMER.txt)
 gives a cap of $0.713245$ on $[0.80553,0.840]$. This research calculation uses the
 six-sector estimate in §7.5.17. Its Lean reduction takes the analytic estimates as hypotheses.
-
-At $\varepsilon=7519/10000$ the [global cubic comparison](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt)
-gives the cap $142633/200000$ and reciprocal $200000/142633>1.4022$.
-The [Lean reduction](../Grothe/LowerAnalytic/HalfTiltResult.lean) `HalfTilt.lower_of_comparisons`
-assumes [`SphereComparison`](../Grothe/LowerAnalytic/HalfTiltAligned.lean) at 14 fixed
-remote radii and [`ProfileComparison`](../Grothe/LowerAnalytic/HalfTiltFixed.lean)
-for nine profile bands. The further reduction `HalfTilt.lower_of_sectors` proves both
-from two analytic estimates on [six coefficients and a first variation](../Grothe/LowerAnalytic/HalfTiltSectors.lean).
-The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supplies all the Gaussian prices.
-For the sector inequality, [`sector_iff_core`](../Grothe/LowerAnalytic/HalfTiltCore.lean)
-restricts the translation to $[0,10]$ and the squared perturbation norm to $[0,64]$.
-For the first variation, [`RadialEnclosures.joint`](../Grothe/LowerAnalytic/HalfTiltProduct.lean)
-proves the Row 6 probe estimate with factor $0.274$ on $[0.064,0.098]$.
-[`SliceParam.kernel_estimates`](../Grothe/LowerAnalytic/HalfTiltSliceResult.lean)
-supplies the signed enclosures and the standard comparison with factor $0.26$
-up to $0.064$. [`physical_identities`](../Grothe/LowerAnalytic/HalfTiltPhysical.lean)
-proves the Gaussian identities for these kernels. The only outstanding
-comparison for `HalfTilt.lower_of_sector` is the six-sector inequality.
-The [normalized domain](../Grothe/LowerAnalytic/HalfTiltSectorRectangle.lean) is
-$0\le w\le 10$, $0\le s\le 4.8$ and a unit vector in $\mathbb R^{10}$.
-For $s\ge 0.05$, the [reference fit](../Grothe/LowerAnalytic/HalfTiltODEReference.lean)
-uses radial error $2^{-27}$ times the specified weight and angular error $2^{-25}$
-per fitted polynomial. Together these cost at most $0.001s^2$ in the reference and
-its two responses, leaving $0.999s^2$ for the comparison with the cost.
-`HalfTilt.exterior_bound` proves the cap unconditionally for $t\le 0.75881$ and $t\ge 0.88175$.
 
 | number | what it is | where |
 |---|---|---|

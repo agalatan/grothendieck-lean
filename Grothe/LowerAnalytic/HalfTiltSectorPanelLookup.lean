@@ -20,7 +20,7 @@ open GrotheKernel Grothe.Interval
 
 /-- Translation degree first, then radial degree and frequency offset by six. -/
 structure Lookup where
-  data : Array (Array (Array Ival))
+  data : Array (Array (Array (Thunk Ival)))
 
 namespace Lookup
 
@@ -101,7 +101,7 @@ private theorem tab_at {α : Type} {n i : ℕ} (f : ℕ → α) (a : α) (hi : i
     (tab n f).getD i a = f i := toArray_map_range_getD _ _ _ hi
 
 private def get (L : Lookup) (j : Fin 10) (r : ℕ) (k : ℤ) : Ival :=
-  ((L.data.getD j.val #[]).getD r #[]).getD (k+6).toNat zeroI
+  (((L.data.getD j.val #[]).getD r #[]).getD (k+6).toNat (Thunk.pure zeroI)).get
 
 end Lookup
 
@@ -112,7 +112,7 @@ def build (T : MomentTable) (p : Op) : Lookup :=
     let P := (select p j).map pack
     tab 10 fun r ↦ tab 13 fun m ↦
       let k := (m : ℤ)-6
-      if active r k then evaluate T P r k else zeroI⟩
+      if active r k then Thunk.mk fun _ ↦ evaluate T P r k else Thunk.pure zeroI⟩
 
 namespace Lookup
 
@@ -126,6 +126,7 @@ private theorem get_build (T : MomentTable) (p : Op) (j : Fin 10)
   simp only [build, get]
   rw [tab_at _ _ j.isLt, tab_at _ _ (by omega : r < 10),
     tab_at _ _ (by omega : (k+6).toNat < 13), he, ite_eq_left h]
+  rfl
 
 private def scalarI (v : Term) : Ival :=
   mulI (mulI (ofRatI v.q) (Weighted.rootPow v.half)) (ofRatI (Weighted.realPhase v.imag))
@@ -134,12 +135,21 @@ private theorem scalar_mem (v : Term) : mem (scalar v) (scalarI v) := by
   rw [scalar, ← Weighted.realPhase_cast]
   exact mem_mul (mem_mul (mem_ofRatI _) (Weighted.mem_rootPow _)) (mem_ofRatI _)
 
-private def coeff (L : Lookup) (j : Fin 10) (v : Term) : Ival :=
-  mulI (scalarI v) (L.get j v.radial v.freq)
+/-- The factor and indices of one fixed input monomial, shared by every translation degree. -/
+structure Factor where
+  radial : ℕ
+  freq : ℤ
+  scale : Ival
+
+def compile (f : Fourier) : List Factor :=
+  f.map fun v ↦ ⟨v.radial, v.freq, scalarI v⟩
+
+def applyFactors (L : Lookup) (f : List Factor) (j : Fin 10) : Ival :=
+  f.foldl (fun u v ↦ addI u (mulI v.scale (L.get j v.radial v.freq))) zeroI
 
 /-- Apply a precomputed table to one short Fourier expansion. -/
 def act (L : Lookup) (f : Fourier) (j : Fin 10) : Ival :=
-  f.foldl (fun u v ↦ addI u (L.coeff j v)) zeroI
+  L.applyFactors (compile f) j
 
 end Lookup
 
@@ -147,11 +157,12 @@ open Lookup in
 theorem act_mem (t : Tree) (ht : t.momentOK = true) (p : Op) (f : Fourier)
     (h : admissible p f = true) (j : Fin 10) :
     mem (action t p f j) ((build t.moments p).act f j) := by
-  rw [action, act]
-  refine mem_foldl0 _ ((build t.moments p).coeff j) _ ?_
+  rw [action, act, applyFactors, compile, List.foldl_map]
+  refine mem_foldl0 f (fun v ↦ mulI (scalarI v)
+    ((build t.moments p).get j v.radial v.freq)) _ ?_
   intro v hv
   obtain ⟨ha,hr⟩ := indices h hv
-  rw [Lookup.coeff, get_build _ _ _ _ _ ha]
+  rw [get_build _ _ _ _ _ ha]
   exact mem_mul (scalar_mem v) (evaluate_mem t ht p _ _ j hr)
 
 end Grothe.LowerAnalytic.HalfTilt.Sector.Panel

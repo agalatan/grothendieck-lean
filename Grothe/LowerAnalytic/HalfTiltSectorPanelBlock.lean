@@ -27,20 +27,35 @@ def Encloses (B : Matrices n Ival) (A : Matrices n ℝ) : Prop :=
   (∀ i l d, mem (A.M i l d) (B.M i l d)) ∧
   (∀ k i l d, mem (A.C k i l d) (B.C k i l d))
 
-/-- Materialize the input once, shared across the ten controls. -/
-def check (a b S R : ℚ) (B : Matrices n Ival) : Bool :=
+private def controls (a b S R : ℚ) (M : Mat n (Fin 10 → Ival))
+    (C : Fin 4 → Mat n (Fin 10 → Ival)) : Bool :=
   let T := weightsI a b
-  let M := storeMat fun i l ↦ keep (B.M i l)
-  let C := keep fun k ↦ storeMat fun i l ↦ keep (B.C k i l)
   let u := ofRatI S
   decide (0 < S) && decide (∀ j : Fin 10,
-    test R (storeMat fun i l ↦ controlI (T j) (M i l))
-      (keep fun k ↦ storeMat fun i l ↦ mulI u (controlI (T j) (C k i l))) = true)
+    test R (storeMat fun i l ↦ controlI (T.fn j) (M i l)).fn
+      (keep fun k ↦ storeMat fun i l ↦ mulI u (controlI (T.fn j) (C k i l))).mats = true)
 
-private theorem keep_eq {α : Type} (f : Fin n → α) : keep f = f :=
-  funext (keep_apply f)
+/-- Materialize the input once, shared across the ten controls. -/
+def check (a b S R : ℚ) (B : Matrices n Ival) : Bool :=
+  let M := storeMat fun i l ↦ keep (B.M i l)
+  let C := keep fun k ↦ storeMat fun i l ↦ keep (B.C k i l)
+  controls a b S R (fun i l ↦ (M.fn i l).fn) (fun k i l ↦ (C.mats k i l).fn)
 
-private theorem storeMat_eq {α : Type} (B : Mat n α) : storeMat B = B :=
+private theorem check_eq (a b S R : ℚ) (B : Matrices n Ival) :
+    check a b S R B = controls a b S R B.M B.C := by
+  unfold check
+  refine congrArg₂ (controls (n := n) a b S R) ?_ ?_
+  · funext i l j
+    simp only [storeMat_apply, keep_apply]
+  · funext k i l j
+    simp only [Cache.mats, keep_apply, storeMat_apply]
+
+private theorem storeTensor_eq {α : Type} (C : Fin 4 → Mat n α) :
+    (keep fun k ↦ storeMat (C k)).mats = C := by
+  funext k i l
+  simp only [Cache.mats, keep_apply, storeMat_apply]
+
+private theorem storeMat_eq {α : Type} (B : Mat n α) : (storeMat B).fn = B :=
   funext fun i ↦ funext (storeMat_apply B i)
 
 private theorem slope_bound {S s : ℝ} (hS : 0 < S) (hs : s ∈ Set.Icc (0 : ℝ) S)
@@ -49,6 +64,7 @@ private theorem slope_bound {S s : ℝ} (hS : 0 < S) (hs : s ∈ Set.Icc (0 : �
   exact (mul_le_of_le_one_right (sq_nonneg _) hx).trans
     (pow_le_one₀ (div_nonneg hs.1 hS.le) ((div_le_one hS).mpr hs.2))
 
+set_option maxHeartbeats 800000 in
 private theorem control_bound {a b S R : ℚ} {B : Matrices n Ival} {A : Matrices n ℝ}
     (hc : check a b S R B = true) (h : Encloses B A)
     {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) S) (x : Fin 4 → ℝ) (hx : ∑ k, x k^2 ≤ 1)
@@ -56,7 +72,8 @@ private theorem control_bound {a b S R : ℚ} {B : Matrices n Ival} {A : Matrice
     form2 (fun i l ↦ coeff a b j (A.M i l)) y +
       s * ∑ k, x k * form2 (fun i l ↦ coeff a b j (A.C k i l)) y ≤
         (R : ℝ) * ∑ i, y i^2 := by
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, keep_eq, storeMat_eq] at hc
+  rw [check_eq] at hc
+  simp only [controls, Bool.and_eq_true, decide_eq_true_eq, storeTensor_eq, storeMat_eq] at hc
   have hS : 0 < (S : ℝ) := by exact_mod_cast hc.1
   have hh := test_sound (hc.2 j)
     (M := fun i l ↦ coeff a b j (A.M i l))

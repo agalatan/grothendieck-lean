@@ -27,6 +27,7 @@ structure Quote where
   l : ℚ
   m : ℚ
   g : ℚ
+  columns : List ℚ := []
   deriving DecidableEq, Repr
 
 structure Slab where
@@ -43,7 +44,12 @@ def Quote.coeff (q : Quote) (k : ℕ) : ℚ :=
   | 1 => -1/(2*q.m^3) - 2*c*q.m^2
   | _ => c
 
-def Quote.wt (q : Quote) (i : ℕ) : ℚ := q.coeff (i%3) * q.g^(i/3)
+def Quote.panelWt (q : Quote) (i : ℕ) : ℚ := q.coeff (i%3) * q.g^(i/3)
+
+/-- The clipped price uses three parameters. Vertex prices supply their
+six coefficients explicitly, checked against the shifted cubic. -/
+def Quote.wt (q : Quote) (i : ℕ) : ℚ :=
+  if q.columns = [] then q.panelWt i else q.columns[i]?.getD 0
 
 def Cell.root : Cell := ⟨0,6,0,1⟩
 

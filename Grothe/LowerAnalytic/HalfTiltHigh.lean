@@ -1,3 +1,4 @@
+import Grothe.Lower.Cert.FirstChaos
 import Grothe.LowerAnalytic.Witness
 import Grothe.LowerAnalytic.CapPolar
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -24,14 +25,15 @@ in `hold` are exactly those of `FirstChaosProfile.phase_budget`. -/
 theorem high_of_energy {t p q s y : ℝ} (hp : 0 ≤ p) (ht : 0.88175 ≤ t)
     (hu : t ≤ 9/10)
     (hy : y ≤ 33/5 * (√π/2 - t) + 50/3267)
-    (hold : t^2 - ((1 - 737/2500000) * (191/250)) * q - p
-      + ((1 - 737/2500000) * (191/250)) * s
-      + ((1 - 737/2500000) * (47/2000)) * (1 - y - t^2 - q)
-      - ((1 - 737/2500000) * (47/2000)) * (y - p - s) ≤ 178309710993/250000000000) :
+    (hold : t^2 - ((1 - (FirstChaos.weight : ℝ)) * (191/250)) * q - p
+      + ((1 - (FirstChaos.weight : ℝ)) * (191/250)) * s
+      + ((1 - (FirstChaos.weight : ℝ)) * (47/2000)) * (1 - y - t^2 - q)
+      - ((1 - (FirstChaos.weight : ℝ)) * (47/2000)) * (y - p - s) ≤ (FirstChaos.cap : ℝ)) :
     t^2 - 7519/10000 * q - p + 7519/10000 * s ≤ 713165/1000000 := by
   have hpi : √π < 1.77246 := by
     rw [Real.sqrt_lt' (by norm_num)]
     linarith only [Real.pi_lt_d20]
+  norm_num [FirstChaos.weight, FirstChaos.cap] at hold
   linarith only [hp, ht, hy, hold, hpi, mul_nonneg (sub_nonneg.mpr ht) (sub_nonneg.mpr hu)]
 
 private noncomputable def cut (r : ℝ) : ℝ := max (1 - 33/10 * r) 0 ^ 2

@@ -22,7 +22,7 @@ private def suggest (B : Slab) (c : Cell) (l h : ℚ) : Quote :=
   let m := (v + max v h)/2
   let g := if l ≤ B.δ ∨ 2.6 ≤ B.lo then 0 else
     2/(l^2+h^2+B.S^2*(capQ (c.lo^2)+capQ (c.hi^2)))
-  ⟨v,m,g⟩
+  ⟨v,m,g,[]⟩
 
 private def grow (B : Slab) (a : TiltRow) (ratio : ℚ) : ℕ → Cell → Tree
   | 0, c =>

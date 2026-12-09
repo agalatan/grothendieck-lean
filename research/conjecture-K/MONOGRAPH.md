@@ -25,15 +25,15 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4020554349 < K_G^ℂ ≤ 1.4044916624 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
-the cubic witness alone is 1.401700322371 (12.1); Lean's lower bound uses an identity tail with a first-chaos weight, transported Stein cuts and joint Gaussian gates. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
+**Why it matters.** The proved bounds are 1.4022000518 < K_G^ℂ ≤ 1.4044916624 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
+the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7519/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
 1.4022; no certificate with this witness exceeds 1.4022581233.
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.14, P + C, author only).** At $\varepsilon=7519/10000$, the [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) gives the scalar cap $.713165$ over the whole amplitude range. Its reciprocal is $200000/142633>1.4022$. This uses the author-only six-sector estimate of 7.5.17. The [Lean transfer](../../Grothe/LowerAnalytic/HalfTiltResult.lean) proves the two exterior intervals and gives the finite-matrix implication assuming the two interior comparisons.
+**A global cubic comparison (8.14).** At $\varepsilon=7519/10000$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.713165$ over the whole amplitude range. Its reciprocal is $200000/142633>1.4022$. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) records an earlier route through the archived rows and §7.5.17.
 
 - **Proved** (at the peak row unless the section says three rows or the whole box): the remote part,
   sup Λ(q) = S over all energies and finite dimensions for cubics independent of z₁ at the peak, flank and upper profiles (2.1, 3.3a, 3.15a, paper proofs with exact arithmetic); the A-shell with independent drivers, on the whole
@@ -143,10 +143,9 @@ not, and it matters only if a row cover uses it [R · 2.5].
 
 - The complete lower cover of the cubic witness gives K_G^ℂ ≥ 1250000000/891774069 > 1.401700322371, with row cap
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
-- 1.4018 needs a row cap below 5000/7009 = 0.7133685261…; the cover of the cubic witness does not reach it. Lean
-  proves K_G^ℂ > 1.402 with the identity-tail witness instead (#525, designed for 1.4018, tightened above 1.402 via
-  a common-scale Stein profile, transported cuts and the 93/100 cubic radius, and mixed with the first-chaos projector; `main_bounds`; `../identity-tail/`; [exact bounds](../../docs/CONSTANTS.md)), so a consumer of K at the
-  cubic witness improves the proved bound only if it exceeds 10¹²/713252927947 = 1.402027192343… (row cap below 713252927947/10¹²).
+- The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
+  gave the previous Lean lower bound 1.4020554349. Its high-amplitude estimate also enters
+  the pure cubic proof at ε = 7519/10000, whose cap is 713165/1000000 [Lean · STATUS 8.14].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for
   1.402, with the cap more than 6.12·10⁻⁷ below 500/701; the largest admissible allowance on that interval is
@@ -155,7 +154,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
 - No certificate with T_ε exceeds 1.4022581233, for any multiplier and dimension [R here · 12.2]; at ε = 149/200 the
   witness cannot reach 1.402 at all [R · 8.3]. A witness with an identity tail, (1, −ε, ν, ν, …), has the model
   ceiling 1.40248 at ε ≈ 0.768, ν ≈ 0.0235 [N · STATUS §10]; its certificate, at (ε, ν) = (191/250, 47/2000), designed for the
-  target 1.4018 and giving the Lean lower bound, is the subject of `../identity-tail/STATUS.md`. The degree-5 analogue of K fails numerically at its
+  target 1.4018, is the subject of `../identity-tail/STATUS.md`. The degree-5 analogue of K fails numerically at its
   flank rows and at its peak row (chapter 4, item 12.3).
 
 ### 1.6 The retained functional Λ̂

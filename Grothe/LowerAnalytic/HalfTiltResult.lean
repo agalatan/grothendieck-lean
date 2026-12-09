@@ -5,11 +5,12 @@ import Grothe.LowerAnalytic.HalfTiltEnd
 import Grothe.LowerAnalytic.HalfTiltPhysical
 import Grothe.LowerAnalytic.HalfTiltPolarized
 import Grothe.LowerAnalytic.HalfTiltRetune
+import Grothe.LowerAnalytic.HalfTiltSectorCertified
 import Grothe.LowerAnalytic.HalfTiltSectors
 import Grothe.LowerAnalytic.HalfTiltSliceResult
 
 /-!
-# Reduction to the two interior Gaussian comparisons
+# The pure cubic lower bound
 
 The two outer intervals use only the existing certificate. The interior
 uses the same remote projection in both ranges. The two modulus comparisons
@@ -121,10 +122,15 @@ theorem lower_of_physical (hs : SectorComparison) (he : PhysicalIdentities)
 theorem variation_comparison : VariationComparison :=
   variation_of_flow (flow_of_physical physical_identities)
 
-/-- The only remaining input is the one-coordinate inequality for six
-complex coefficients. -/
+/-- Insert the directional comparison into the two-comparison reduction. -/
 theorem lower_of_sector (hs : SectorComparison) {K : ℝ} (hK : IsGrothendieckBound K) :
     200000/142633 ≤ K :=
   lower_of_sectors hs variation_comparison hK
+
+/-- Every admissible complex Grothendieck bound dominates the reciprocal
+of the scalar cap of the pure cubic witness. -/
+theorem lower_unconditional {K : ℝ} (hK : IsGrothendieckBound K) :
+    200000/142633 ≤ K :=
+  lower_of_sector sector_comparison hK
 
 end Grothe.LowerAnalytic.HalfTilt

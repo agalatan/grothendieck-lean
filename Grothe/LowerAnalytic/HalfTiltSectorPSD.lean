@@ -25,13 +25,19 @@ variable {n : ℕ}
 
 abbrev Block (n : ℕ) := Fin n → Fin n → ℤ
 
-/-- Cache the rows before descending to the next pivot. -/
-def materialize (A : Block n) : Block n :=
-  let v := Vector.ofFn fun i ↦ Vector.ofFn (A i)
-  fun i j ↦ v[i.val][j.val]
+private abbrev CachedBlock (n : ℕ) := Vector (Vector ℤ n) n
+
+/-- Return a concrete value so that the recursive checker can share the
+rows even when the evaluator expands function-valued definitions. -/
+@[noinline] private def cache (A : Block n) : CachedBlock n :=
+  Vector.ofFn fun i ↦ Vector.ofFn (A i)
+
+private def read (v : CachedBlock n) : Block n := fun i j ↦ v[i.val][j.val]
+
+def materialize (A : Block n) : Block n := read (cache A)
 
 @[simp] theorem materialize_apply (A : Block n) (i j : Fin n) :
-    materialize A i j = A i j := by simp [materialize]
+    materialize A i j = A i j := by simp [materialize, read, cache]
 
 def minor (A : Block (n+1)) (i j : Fin n) : ℤ :=
   A 0 0 * A i.succ j.succ - A i.succ 0 * A 0 j.succ
@@ -48,7 +54,30 @@ def checkAux : (n : ℕ) → ℤ → Block n → Bool
       decide (∀ i j : Fin n, d * B i j = minor A i j) &&
       checkAux n (A 0 0) B
 
-def check (A : Block n) : Bool := checkAux n 1 (materialize A)
+/-- Keep the matrix in a vector across each recursive call. The reference
+equations above remain available for the proof by elimination. -/
+private def checkCached : (n : ℕ) → ℤ → CachedBlock n → Bool
+  | 0, _, _ => true
+  | n+1, d, v =>
+    let A := read v
+    let u := cache fun i j : Fin n ↦ minor A i j / d
+    decide (0 < A 0 0) &&
+      decide (∀ i : Fin n, A i.succ 0 = A 0 i.succ) &&
+      decide (∀ i j : Fin n, d * read u i j = minor A i j) &&
+      checkCached n (A 0 0) u
+
+private theorem checkCached_eq (n : ℕ) (d : ℤ) (v : CachedBlock n) :
+    checkCached n d v = checkAux n d (read v) := by
+  induction n generalizing d with
+  | zero => rfl
+  | succ n ih =>
+    simp only [checkCached, checkAux, ih, nextBlock, materialize]
+    rfl
+
+def check (A : Block n) : Bool := checkCached n 1 (cache A)
+
+theorem check_eq (A : Block n) : check A = checkAux n 1 (materialize A) :=
+  checkCached_eq n 1 (cache A)
 
 noncomputable def form (A : Block n) (x : Fin n → ℝ) : ℝ :=
   ∑ i, ∑ j, (A i j : ℝ) * x i * x j
@@ -112,6 +141,7 @@ private theorem sound_aux (n : ℕ) (d : ℤ) (A : Block n) (hd : 0 < d)
 
 theorem sound (M : Block n) (h : check M = true) (y : Fin n → ℝ) :
     0 ≤ ∑ i, ∑ j, (M i j : ℝ) * y i * y j := by
+  rw [check_eq] at h
   simpa only [form, materialize_apply] using sound_aux n 1 (materialize M) one_pos h y
 
 end Grothe.LowerAnalytic.HalfTilt.SectorSOS.Gram
