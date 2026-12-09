@@ -48,24 +48,4 @@ theorem w09_106_checked :
   unfold SparseStein.Witness.Checked
   decide +kernel
 
-theorem w09_107_checked :
-    w09_107.Checked mesh0709 row09FullNodes row09Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
-theorem w09_108_checked :
-    w09_108.Checked mesh0709 row09FullNodes row09Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
-theorem w09_109_checked :
-    w09_109.Checked mesh0709 row09FullNodes row09Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
-theorem w09_110_checked :
-    w09_110.Checked mesh0709 row09FullNodes row09Smax := by
-  unfold SparseStein.Witness.Checked
-  decide +kernel
-
 end Grothe.LowerAnalytic.CoupledRows

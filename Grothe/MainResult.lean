@@ -4,7 +4,7 @@ import Grothe.LowerAnalytic.CapNodes
 import Grothe.LowerAnalytic.FirstChaosProfile
 
 /-!
-# The main result: `1.4020552718 < K_G^ℂ ≤ 1.4044933607`
+# The main result: `1.4020554349 < K_G^ℂ ≤ 1.4044933607`
 
 The double inequality of the repository's goal, stated for the constant `K_G^ℂ` of `Grothe/Statement.lean`, without
 hypotheses: `main_bounds`.
@@ -34,9 +34,9 @@ theorem first_chaos_endpoint :
 /-- **The main result**: the exact lower endpoint rounded strictly downward, and the upper bound of the channel
 mixture rounded up. -/
 theorem main_bounds :
-    (14020552718 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14020554349 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044933607 / 10000000000 := by
-  have hlo : (14020552718 / 10000000000 : ℝ) < complexGrothendieckConstant := by
+  have hlo : (14020554349 / 10000000000 : ℝ) < complexGrothendieckConstant := by
     refine lt_of_lt_of_le ?_ first_chaos_endpoint
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
       (Rat.cast_lt (K := ℝ)).mpr Grothe.Lower.FirstChaos.rounded_lt

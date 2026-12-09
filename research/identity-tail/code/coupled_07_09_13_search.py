@@ -503,12 +503,14 @@ def discover_certificate() -> dict:
         + [Q(k, 1000) for k in range(821, 834)]
         + [Q(k, 4000) for k in range(3334, 3366)]
         + [Q(k, 8000) for k in range(6696, 6721)]
+        + [Q(k, 40000) for k in range(33526, 33539)]
         + [Q(8420, 10000), Q(8430, 10000), Q(27, 32)]
     ))
     knots_913 = sorted(set(
         [Q(27, 32)]
         + [Q(k, 2000) for k in range(1688, 1697)]
         + [Q(k, 8000) for k in range(6784, 6825)]
+        + [Q(k, 40000) for k in range(33982, 33995)]
         + [Q(k, 2000) for k in range(1707, 1721)]
         + [Q(k, 400) for k in range(345, 355)]
         + [Q(8855, 10000), Q(8860, 10000), Q(88615, 100000), MU_HI]
@@ -517,8 +519,11 @@ def discover_certificate() -> dict:
     def quantize_stop(pair_id: int, l_q: Q) -> Q:
         t2_pos = max(Q(0), tau_sq_sharp(l_q))
         raw_stop = ceil_sqrt_q(t2_pos * delta * delta, 10**10)
+        in_apex = (Q(8381, 10000) <= l_q <= Q(8385, 10000)) or (Q(8495, 10000) <= l_q <= Q(8499, 10000))
         in_peak = (Q(8365, 10000) <= l_q <= Q(8405, 10000)) or (Q(8485, 10000) <= l_q <= Q(8525, 10000))
-        if in_peak:
+        if in_apex:
+            st = Q(q_ceil(raw_stop * 40000), 40000)
+        elif in_peak:
             st = Q(q_ceil(raw_stop * 4000), 4000)
         elif Q(190, 1000) <= raw_stop <= Q(246, 1000):
             st = Q(q_ceil(raw_stop * 2000), 2000)
@@ -618,7 +623,7 @@ def discover_certificate() -> dict:
                 l_t2_base = (1.0 + tilt_f) * lf * lf
                 h_t2_base = (1.0 + tilt_f) * hf * hf
                 is_hot = (Q(8332, 10000) <= l_q <= Q(8420, 10000)) or (Q(8475, 10000) <= l_q <= Q(8540, 10000))
-                mu_cands = [Q(0), Q(4, 10000), Q(8, 10000), Q(12, 10000), Q(16, 10000), Q(20, 10000)] if is_hot else [Q(0)]
+                mu_cands = [Q(4 * k, 10000) for k in range(9)] if is_hot else [Q(0)]
                 best_seg = None
                 best_sc = Q(100)
                 for mu_r in mu_cands:

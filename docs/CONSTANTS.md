@@ -8,11 +8,11 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4020552718 < K \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4020554349 < K \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.4020552718` | `14020552718 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| lower bound (strict) | `1.4020554349` | `14020554349 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
 | upper bound (weak, $\le$) | `1.4044933607` | `14044933607 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
@@ -20,7 +20,7 @@ $$1.4020552718 < K \le 1.4044933607 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 ```lean
 theorem main_bounds :
-    (14020552718 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14020554349 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044933607 / 10000000000
 ```
 
@@ -32,7 +32,7 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `100000000000 / 71323864333` | $1.402055271894910158\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
+| lower endpoint ($\le K$) | `1000000000000 / 713238560401` | $1.402055434913356017\ldots$ | `Grothe.Statement.first_chaos_endpoint` | strictly downward (`Grothe.Lower.FirstChaos.rounded_lt`) |
 | upper bound ($K \le$) | $10^{30}/712000517754988500304244238354$ | $1.404493360697410369\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
@@ -63,10 +63,10 @@ $T=(1-w)T_0+wP_{1,0}$. Its vector payoff tends to one, so its scalar cap $B$ giv
 
 | Quantity | Exact value | Role |
 |---|---|---|
-| $w$ | $2721/10000000$ | weight on the first-chaos projector |
+| $w$ | $2639/10000000$ | weight on the first-chaos projector |
 | $\hat\varepsilon,\hat\nu$ | $25/31,\ 47/1953$ | normalized coefficients of the original identity-tail rows |
-| $B$ | `71323864333 / 100000000000` | physical scalar cap |
-| $1/B$ | `100000000000 / 71323864333` | exact lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
+| $B$ | `713238560401 / 1000000000000` | physical scalar cap |
+| $1/B$ | `1000000000000 / 713238560401` | exact lower endpoint in `Grothe.Lower.FirstChaos.endpoint` |
 
 For $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_{1,0}h\|$, the first-chaos payoff is $t^2-\|P_{1,0}k\|^2$.
 The certificate bounds the sum of the original normalized row payoff and the $t^2$ term with their retuned coefficients.

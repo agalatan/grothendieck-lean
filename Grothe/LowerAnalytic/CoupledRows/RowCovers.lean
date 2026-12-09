@@ -103,7 +103,9 @@ private theorem witnessChecks07 (p : SparseStein.Plan) (hp : p ∈ plans07) :
       checked_bool w07_84_checked, checked_bool w07_85_checked, checked_bool w07_86_checked,
       checked_bool w07_87_checked, checked_bool w07_88_checked, checked_bool w07_89_checked,
       checked_bool w07_90_checked, checked_bool w07_91_checked, checked_bool w07_92_checked,
-      checked_bool w07_93_checked, checked_bool w07_94_checked]
+      checked_bool w07_93_checked, checked_bool w07_94_checked, checked_bool w07_95_checked,
+      checked_bool w07_96_checked, checked_bool w07_97_checked, checked_bool w07_98_checked,
+      checked_bool w07_99_checked]
   exact List.all_eq_true.mp hall p hp
 
 private theorem planPrices07 : plans07.all (fun p ↦ p.pricedAt muHi mesh0709) = true := by
@@ -160,8 +162,7 @@ private theorem witnessChecks09 (p : SparseStein.Plan) (hp : p ∈ plans09) :
       checked_bool w09_96_checked, checked_bool w09_97_checked, checked_bool w09_98_checked,
       checked_bool w09_99_checked, checked_bool w09_100_checked, checked_bool w09_101_checked,
       checked_bool w09_102_checked, checked_bool w09_103_checked, checked_bool w09_104_checked,
-      checked_bool w09_105_checked, checked_bool w09_106_checked, checked_bool w09_107_checked,
-      checked_bool w09_108_checked, checked_bool w09_109_checked, checked_bool w09_110_checked]
+      checked_bool w09_105_checked, checked_bool w09_106_checked]
   exact List.all_eq_true.mp hall p hp
 
 private theorem planPrices09 : plans09.all (fun p ↦ p.pricedAt muHi mesh0709) = true := by
