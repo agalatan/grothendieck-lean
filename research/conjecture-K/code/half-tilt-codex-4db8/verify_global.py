@@ -63,15 +63,33 @@ def energy(lo):
     return I*J + extra*PI4, 1 + extra
 
 
+# The paper replay uses an older two-disk estimate through .7963.
+# The Lean proof covers this range with current node caps and sphere tests.
+PAPER_BANDS = """\
+0, 31/100, 5905408791/10000000000, 0, 1
+31/100, 9/25, 8229438433/10000000000, -333426881/500000000, 1
+9/25, 2/5, 8652390943/10000000000, -7852280693/10000000000, 1
+2/5, 27/50, 2342684991/2500000000, -966391827/1000000000, 1
+27/50, 127/200, 514069453/500000000, -2823923301/2500000000, 9931/10000
+127/200, 18/25, 361472329/312500000, -6659083439/5000000000, 9931/10000
+18/25, 759/1000, 6178681539/5000000000, -1801778841/1250000000, 396604423/400000000
+759/1000, 779/1000, 100807143/78125000, -1891778841/1250000000, 9915840239/10000000000
+779/1000, 391/500, 13071111557/10000000000, -15350135837/10000000000, 4958106891/5000000000
+391/500, 393/500, 206215151/156250000, -3878016167/2500000000, 9916269741/10000000000
+393/500, 159/200, 13324956647/10000000000, -15673993499/10000000000, 9916344319/10000000000
+159/200, 7963/10000, 1665603123/1250000000, -15673993499/10000000000, 4958255979/5000000000
+"""
+
+
 def read_bands():
     source = HERE.parents[3] / "Grothe/LowerAnalytic/HalfTiltGlobal.lean"
     body = source.read_text().split("def bands : List Band := [", 1)[1].split("]", 1)[0]
+    profiles = re.findall(r"⟨([-0-9/, ]+)⟩", body)
+    assert len(profiles) == 9
     rows = {}
     left = Q(0)
-    for line in body.strip().splitlines():
-        match = re.fullmatch(r"\s*⟨([-0-9/, ]+)⟩,?", line)
-        assert match, line
-        lo, hi, c, b, a = map(Q, match[1].split(", "))
+    for line in PAPER_BANDS.splitlines() + profiles:
+        lo, hi, c, b, a = map(Q, line.split(", "))
         assert 0 <= left == lo < hi and a >= 0
         assert max(c + b*t + a*t*t for t in (lo, hi)) < CAP
         rows[lo, hi] = c, b, a

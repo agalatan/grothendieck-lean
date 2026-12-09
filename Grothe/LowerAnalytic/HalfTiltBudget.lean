@@ -36,15 +36,6 @@ def Budget.standard : Budget :=
   ⟨0.064, 0.95, 0.2, 2.92, 0.26, 0.001, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num⟩
 
-/-- The extended comparison for Row 6 up to energy .072. -/
-def Budget.row6 : Budget :=
-  ⟨0.072, 0.963, 0.135, 3.28, 0.274, 0.00045, by norm_num, by norm_num, by norm_num,
-    by norm_num, by norm_num⟩
-
-/-- The extended factor is strictly smaller than the six-sector cost for Row 6. -/
-theorem Budget.row6_factor_lt : Budget.row6.factor < 0.22 * (1 + 0.5092 ^ 2) := by
-  norm_num [Budget.row6]
-
 /-- Weight in the Cauchy inequality for the linear probe. -/
 def Budget.weight (b : Budget) (v : ℝ) : ℝ := b.offset + b.slope * v
 

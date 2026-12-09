@@ -4,12 +4,10 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 
 /-!
-# Certifying a polynomial family on a rectangle
+# Degree elevation on a segment
 
-The two variables are translation and amplitude. Each monomial receives
-its own exponents, so coefficients may still depend on a unit direction.
-Use unnormalized Bernstein coefficients to avoid divisions. At degree
-six it takes seven controls per interval and forty-nine per rectangle.
+Expand a power of an affine function in the unnormalized Bernstein
+basis of any higher degree. The coefficients require no division.
 
 Agent-ID: codex-4db8, #1245.
 -/
@@ -44,37 +42,6 @@ theorem control_sum {n k : ℕ} (hk : k ≤ n) (a b t : ℝ) :
   have hm : r+l ∈ range (n+1) := Finset.mem_range.mpr (by omega)
   simp only [mul_ite, mul_zero, sum_ite_eq, ite_eq_left hm]
   rw [show n-(r+l) = (k-r)+(n-k-l) by omega, pow_add, pow_add, mul_pow, mul_pow]
-  ring
-
-variable {ι : Type*}
-
-theorem segment_nonneg (S : Finset ι) (p : ι → ℝ) (e : ι → ℕ)
-    {n : ℕ} (he : ∀ i ∈ S, e i ≤ n) {a b t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1)
-    (hc : ∀ j ∈ range (n+1), 0 ≤ ∑ i ∈ S, p i * control n (e i) j a b) :
-    0 ≤ ∑ i ∈ S, p i * ((1-t)*a+t*b)^(e i) := by
-  have h := Finset.sum_nonneg (s := range (n+1)) (fun j hj ↦
-    mul_nonneg (mul_nonneg (pow_nonneg ht j) (pow_nonneg (sub_nonneg.mpr ht') (n-j))) (hc j hj))
-  simp only [Finset.mul_sum] at h
-  rw [sum_comm] at h
-  refine h.trans_eq (sum_congr rfl fun i hi ↦ ?_)
-  rw [← control_sum (he i hi), Finset.mul_sum]
-  refine sum_congr rfl fun j _ ↦ ?_
-  ring
-
-/-- Two independent degree bounds. The index set can be sparse. -/
-theorem rectangle_nonneg (S : Finset ι) (p : ι → ℝ) (e f : ι → ℕ)
-    {m n : ℕ} (he : ∀ i ∈ S, e i ≤ m) (hf : ∀ i ∈ S, f i ≤ n)
-    {a b c d t u : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) (hu : 0 ≤ u) (hu' : u ≤ 1)
-    (hc : ∀ j ∈ range (m+1), ∀ k ∈ range (n+1),
-      0 ≤ ∑ i ∈ S, p i * control m (e i) j a b * control n (f i) k c d) :
-    0 ≤ ∑ i ∈ S, p i * ((1-t)*a+t*b)^(e i) * ((1-u)*c+u*d)^(f i) := by
-  refine segment_nonneg S (fun i ↦ p i * ((1-t)*a+t*b)^(e i)) f hf hu hu' ?_
-  intro k hk
-  have h := segment_nonneg S (fun i ↦ p i * control n (f i) k c d) e he
-    (a := a) (b := b) ht ht' (fun j hj ↦ by
-      refine (hc j hj k hk).trans_eq (sum_congr rfl fun i _ ↦ ?_)
-      ring)
-  refine h.trans_eq (sum_congr rfl fun i _ ↦ ?_)
   ring
 
 end

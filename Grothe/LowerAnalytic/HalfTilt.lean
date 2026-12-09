@@ -147,19 +147,6 @@ theorem joint_bound (h₁ : Direction b ν c A P v k₁) (h₂ : Direction b ν 
   convert mul_le_mul_of_nonneg_left hresult (by positivity : 0 ≤ π * c ^ 4 / 3) using 1 <;>
     ring
 
-/-- Complete the square once for both linear responses. -/
-theorem retained_bound {D k a b x y base payoff factor : ℝ} (hk : 0 < k)
-    (hc : a ^ 2 + b ^ 2 ≤ factor * D)
-    (hs : payoff ≤ base - D + 2 * (a * x + b * y) - k * (x ^ 2 + y ^ 2)) :
-    payoff ≤ base - (1 - factor / k) * D := by
-  apply le_of_mul_le_mul_left _ hk
-  have hd : k * (base - (1 - factor / k) * D) = k * (base - D) + factor * D := by
-    field_simp
-    ring
-  rw [hd]
-  linarith only [mul_le_mul_of_nonneg_left hs hk.le, hc, sq_nonneg (a - k * x),
-    sq_nonneg (b - k * y)]
-
 end
 
 end Grothe.LowerAnalytic.HalfTilt

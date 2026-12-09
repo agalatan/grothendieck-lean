@@ -21,7 +21,7 @@ open Real
 other nine bands. No arbitrary-dimensional Gaussian space occurs here. -/
 structure RicePrices : Prop where
   sphere : ∀ j ∈ gridTrials, rice 0.8129036 0.1346442 ((j.w : ℝ)^2) ≤ (j.B : ℝ)
-  ball : ∀ b ∈ bands.drop 12, TangentEstimate b (rice b.baseLinear b.baseCubic)
+  ball : ∀ b ∈ bands, TangentEstimate b (rice b.baseLinear b.baseCubic)
 
 def Band.profile (b : Band) : TiltRow :=
   if b.lo < 83/100 then .six else if b.lo < 21/25 then .seven else .peak
@@ -33,7 +33,7 @@ private def Band.matching (b : Band) : Prop :=
 
 private instance (b : Band) : Decidable b.matching := by unfold Band.matching; infer_instance
 
-private theorem matching_checked : (bands.drop 12).all (fun b => decide b.matching) = true := by
+private theorem matching_checked : bands.all (fun b => decide b.matching) = true := by
   decide +kernel
 
 set_option maxHeartbeats 1000000 in
@@ -66,7 +66,7 @@ theorem spheres_of_base (hc : BaseComparison) (hp : RicePrices) : SphereComparis
     one_div, inv_mul_eq_div] at hcost
   exact hcost
 
-private theorem energy_and_rim {b : Band} (hb : b ∈ bands.drop 12) {x : ℝ}
+private theorem energy_and_rim {b : Band} (hb : b ∈ bands) {x : ℝ}
     (hx : 0 ≤ x) (h : x ≤ √(b.limit : ℝ)) :
     (x / (b.scale : ℝ))^2 ≤ b.energy ∧
     (b.rim x = 0 ∨ (x / (b.scale : ℝ))^2 = b.energy ∧

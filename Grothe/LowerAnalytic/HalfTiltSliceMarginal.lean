@@ -77,12 +77,6 @@ theorem Good.density_continuous (h : P.Good) : ContinuousOn h.density (Ici 0) :=
   rw [show h.density = fun v => -2 * h.project P.slope v from funext h.density_project]
   exact continuousOn_const.mul (h.project_continuous P.slope_raw)
 
-theorem Good.density_bound (h : P.Good) : ∃ C : ℝ, ∀ v, 0 ≤ v → |h.density v| ≤ C := by
-  obtain ⟨C,hC⟩ := h.project_bound P.slope_raw
-  refine ⟨|-2| * C, fun v hv => ?_⟩
-  rw [h.density_project, abs_mul]
-  exact mul_le_mul_of_nonneg_left (hC v hv) (abs_nonneg _)
-
 end
 
 end Grothe.LowerAnalytic.HalfTilt.SliceParam

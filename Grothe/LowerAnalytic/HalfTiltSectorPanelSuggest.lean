@@ -76,13 +76,4 @@ def prepare (a : TiltRow) (w s : ℚ) (p : Template) : Cell → ℚ → ℚ × �
 
 end Fixed
 
-/-- Supply a previously computed upper bound for the squared projection. -/
-def suggestWith (a : TiltRow) (w s : ℚ) (p : Template) (c : Cell) (V : ℚ) : ℚ × ℚ × ℚ :=
-  Fixed.prepare a w s p c V
-
-/-- The output is the positive scale, the reciprocal slope and the tangent node. -/
-def suggest (a : TiltRow) (w s : ℚ) (p : Template) (c : Cell) : ℚ × ℚ × ℚ :=
-  let B : Slab := ⟨w,w,s,0⟩
-  suggestWith a w s p c (B.upper a c * s^2 * capQ (c.hi^2))
-
 end Grothe.LowerAnalytic.HalfTilt.Sector.Panel.Vertex

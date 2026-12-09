@@ -21,13 +21,6 @@ theorem valid_vertices {a : TiltRow} (ha : a ∈ profiles) (hv : valid a = true)
   intro v hm
   exact Data.sound ha hv (List.all_eq_true.mp hc v (by simpa using hm))
 
-theorem Valid.append {a : TiltRow} {V W : Array Data} (hv : Valid a V) (hw : Valid a W) :
-    Valid a (V ++ W) := by
-  intro v hm
-  rcases Array.mem_append.mp hm with h | h
-  · exact hv v h
-  · exact hw v h
-
 def Covered (a : TiltRow) : Prop :=
   slabs.all (run a) = true ∧ ∃ (V : Array Data) (B : List Band), Valid a V ∧ grid a V B = true
 

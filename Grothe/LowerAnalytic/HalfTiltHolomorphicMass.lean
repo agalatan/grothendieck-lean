@@ -56,13 +56,6 @@ theorem integrable_argument_pow (c : ℝ) (k : ℕ) :
 theorem integrable_argument (c : ℝ) : Integrable (f.argument c) f.sigma := by
   simpa only [pow_one] using f.integrable_argument_pow c 1
 
-theorem stage_moment (k : ℕ) :
-    Integrable (fun z ↦ (‖f.stageP z‖^2)^k) f.mass := by
-  rw [mass, integrable_withDensity_iff_integrable_smul' f.measurable_density
-    (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
-  simp only [ENNReal.toReal_ofReal (sq_nonneg _), smul_eq_mul]
-  exact f.norm_moment f.controlled_A k
-
 theorem mass_test (h : f.test.Bounded) (hd : f.h = f.A)
     (hi : Integrable (fun z ↦ f.test.kernel₂ (‖f.stageP z‖^2)) f.mass) :
     (∫ x, f.G₂ 1 x ∂law n) =

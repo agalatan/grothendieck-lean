@@ -4,9 +4,8 @@ import Grothe.LowerAnalytic.HalfTiltODELoss
 /-!
 # Uniform reference estimates for the three rows
 
-The coverage theorem supplies a fit at every shift. The separate error
-theorem applies to any member of the row on its entire closed panel.
-It therefore allows a single choice of fit on a whole rectangle.
+The error bound holds for every fit in a row on its entire closed panel.
+The interpolation check can therefore select one fit for a whole rectangle.
 
 Agent-ID: codex-4db8, #1245.
 -/
@@ -47,12 +46,6 @@ private theorem panel_data (hP : Supported P) :
   · refine ⟨peak,rfl,rfl,hd.2,?_⟩
     rw [panels, ite_eq_right (by decide +kernel), ite_eq_right (by decide +kernel)]
     exact hc.2
-
-theorem panels_total (hP : Supported P) (hw : w ∈ Icc (0 : ℝ) 10) :
-    ∃ f ∈ panels P, w ∈ Icc (f.lo : ℝ) f.hi := by
-  obtain ⟨d,_,_,_,hc⟩ := panel_data hP
-  obtain ⟨_,f,hf,hw',_⟩ := panels_cover hc hw
-  exact ⟨f,hf,hw'⟩
 
 theorem panel_error (h : P.Good) (hP : Supported P) (hf : f ∈ panels P)
     (hw : w ∈ Icc (0 : ℝ) 10) (hfw : w ∈ Icc (f.lo : ℝ) f.hi)

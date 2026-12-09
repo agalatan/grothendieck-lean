@@ -26,10 +26,6 @@ def shiftPoly (L g V h K c : ℝ) : ℝ :=
   let D := g*C+2*K*h
   A+B*c+C*c^2+D*c^3
 
-def shiftK (L g V h : ℝ) : ℝ := L*g^4 / ((1-g^2*V)*(1-g*h)^2)
-
-def shiftCubic (L g V h c : ℝ) : ℝ := shiftPoly L g V h (shiftK L g V h) c
-
 theorem shift_residual (L g V h K c : ℝ) :
     (1-g*c)*shiftPoly L g V h K c =
       L + K*(V-c^2)*(c-h)^2 + (K*((1-g^2*V)*(1-g*h)^2)-L*g^4)*c^4 := by
@@ -37,15 +33,6 @@ theorem shift_residual (L g V h K c : ℝ) :
   ring
 
 variable {L g V h K c : ℝ}
-
-private theorem shiftK_mul (L : ℝ) (hV : g^2*V < 1) (hh : g*h ≠ 1) :
-    shiftK L g V h * ((1-g^2*V)*(1-g*h)^2) = L*g^4 :=
-  div_mul_cancel₀ _ (mul_ne_zero (sub_ne_zero.mpr hV.ne')
-    (pow_ne_zero _ (sub_ne_zero.mpr hh.symm)))
-
-theorem shift_identity (L c : ℝ) (hV : g^2*V < 1) (hh : g*h ≠ 1) :
-    (1-g*c)*shiftCubic L g V h c = L + shiftK L g V h*(V-c^2)*(c-h)^2 := by
-  rw [shiftCubic, shift_residual, shiftK_mul L hV hh, sub_self, zero_mul, add_zero]
 
 /-- The multiplier may be rounded upward, so a certificate only needs
 to verify polynomial inequalities. The tangent may lie outside c² ≤ V. -/
@@ -66,12 +53,6 @@ theorem shiftPoly_bound (hL : 0 < L) (hc : c^2 ≤ V) (hV : g^2*V < 1)
   refine le_trans ?_ (add_le_add le_rfl hm)
   rw [← sub_le_iff_le_add, le_div_iff₀ hL]
   linarith only [sq_nonneg ((1-g*c)*y-L)]
-
-theorem shift_bound (hL : 0 < L) (hc : c^2 ≤ V) (hV : g^2*V < 1)
-    (hh : g*h ≠ 1) (y : ℝ) : 2*y ≤ (1-g*c)*y^2/L + shiftCubic L g V h c := by
-  exact shiftPoly_bound hL hc hV
-    (div_nonneg (mul_nonneg hL.le (Even.pow_nonneg (by decide : Even 4) _))
-      (mul_nonneg (sub_nonneg.mpr hV.le) (sq_nonneg _))) (shiftK_mul L hV hh).ge y
 
 end
 

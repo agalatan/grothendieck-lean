@@ -27,14 +27,14 @@ def Band.cubic (b : Band) : ℚ :=
   else b.linear / (8456/10000) * (1432/10000)
 
 private theorem linear_checked :
-    (bands.drop 12).all (fun b => decide (-b.b ≤ 2 * b.linear)) = true := by decide +kernel
+    bands.all (fun b => decide (-b.b ≤ 2 * b.linear)) = true := by decide +kernel
 
 /-- Only the maximal distance has to be paid, and only on the boundary. -/
 noncomputable def Band.rim (b : Band) (r : ℝ) : ℝ :=
   if r = Real.sqrt b.limit then ((b.stretch : ℝ) - 1) * Real.sqrt b.limit else 0
 
 def ProfileComparison : Prop :=
-  ∀ (n : ℕ), 0 < n → ∀ b ∈ bands.drop 12, ∀ G ∈ H21 (n+1),
+  ∀ (n : ℕ), 0 < n → ∀ b ∈ bands, ∀ G ∈ H21 (n+1),
     ‖(remote n).starProjection G‖ ≤ Real.sqrt b.limit →
     ∃ ξ ∈ H10 (n+1), 2 * (b.cubic : ℝ)^2 / (7519/10000) + ‖ξ‖^2 +
       trialModuli (visible n b.linear b.cubic) (G - ξ) - ‖G‖^2 / (7519/10000) +
@@ -43,7 +43,7 @@ def ProfileComparison : Prop :=
 theorem aligned_profile (hp : ProfileComparison) {n : ℕ} (hn : 0 < n)
     {h : L2G (n+1)}
     (hP : (H10 (n+1)).starProjection h = (‖(H10 (n+1)).starProjection h‖ : ℂ) • zeta0 n)
-    {b : Band} (hb : b ∈ bands.drop 12) : ModulusEstimate b h (remote n) := by
+    {b : Band} (hb : b ∈ bands) : ModulusEstimate b h (remote n) := by
   refine ⟨((b.linear : ℝ) : ℂ) • zeta0 n, ((b.cubic : ℝ) : ℂ) • vL (n+1) 0,
     (H21 _).smul_mem _ (vL_mem_H21 _ _), ?_, ?_⟩
   · rw [inner_smul_left, Complex.conj_ofReal, Complex.re_ofReal_mul, aligned_inner hP,

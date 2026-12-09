@@ -136,24 +136,6 @@ theorem slabRhs_le {a p : ℚ} {v P : ℝ} (hv : (a : ℝ) ≤ v) (hp : (p : ℝ
     linarith only [hp, hd, mul_le_mul_of_nonpos_right
       (show π ≤ 22 / 7 by linarith only [pi_lt_d4]) hs]
 
-/-- The backward recurrence can be rounded down by any amount preserving
-monotonicity. Only this one-sided comparison enters the lower test. -/
-theorem backward_slab_le {d u L y z : ℚ} (hd : 0 < d) (hu : 0 ≤ u)
-    (hy : y ≤ (d * L + u * z) / (d + u)) :
-    y - u * ((z - y) / d) ≤ L := by
-  rw [le_div_iff₀ (by positivity : 0 < d + u)] at hy
-  rw [← mul_div_assoc, sub_le_iff_le_add, ← sub_le_iff_le_add', le_div_iff₀ hd]
-  linarith only [hy]
-
-/-- The script stores twelve decimal places in the left height. -/
-def backwardHeight (d u L z : ℚ) : ℚ :=
-  (⌊((d * L + u * z) / (d + u)) * 10^12⌋ : ℚ) / 10^12
-
-theorem backwardHeight_le {d u L z : ℚ} (hd : 0 < d) (hu : 0 ≤ u) :
-    backwardHeight d u L z - u * ((z - backwardHeight d u L z) / d) ≤ L := by
-  apply backward_slab_le hd hu
-  exact (div_le_iff₀ (by norm_num : (0 : ℚ) < 10^12)).mpr (Int.floor_le _)
-
 /-- A signed kernel depends affinely on the slab parameter. -/
 def EnergyAffine (f : ℝ → ℝ) : Prop := ∃ x y : ℝ, ∀ u, f u = x + u * y
 

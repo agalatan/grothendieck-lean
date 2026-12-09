@@ -28,9 +28,6 @@ def Budget.extended : Budget :=
   ⟨0.098, 0.9412, 0.16, 4.459, 0.274, 0.000035, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num⟩
 
-theorem Budget.extended_factor_lt : Budget.extended.factor < 0.22 * (1 + 0.5092 ^ 2) := by
-  norm_num [Budget.extended]
-
 /-- The signed kernel pair enters through its squared Euclidean norm. -/
 def extendedKernel (v k₁ k₂ : ℝ) : ℝ :=
   3 * ((π * k₁) ^ 2 + (π * k₂) ^ 2) / (16 * Budget.extended.weight v)

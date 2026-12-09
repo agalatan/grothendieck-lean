@@ -63,7 +63,7 @@ def Band.step (b : Band) : ℚ :=
   else 1/1000
 
 private theorem signs :
-    (bands.drop 12).all (fun b => decide (0 < b.step ∧ b.step ≤ b.tangent.x ∧
+    bands.all (fun b => decide (0 < b.step ∧ b.step ≤ b.tangent.x ∧
       b.tangent.low ≤ 0 ∧ 0 ≤ b.tangent.high)) = true := by
   decide +kernel
 
@@ -71,7 +71,7 @@ private theorem signs :
 def Sampled (b : Band) (B : ℝ → ℝ) : Prop :=
   ThreeValues (fun v => B v - (b.scale : ℝ)/(7519/10000)*v) b.tangent.x b.step b.tangent.value
 
-theorem tangent_of_samples {b : Band} (hb : b ∈ bands.drop 12) {B : ℝ → ℝ}
+theorem tangent_of_samples {b : Band} (hb : b ∈ bands) {B : ℝ → ℝ}
     (hc : ConcaveOn ℝ (Ici 0) B) (ht : Sampled b B)
     (he : 1 < b.stretch → B b.energy - (b.scale : ℝ)/(7519/10000)*b.energy ≤ riceEndpoint) :
     TangentEstimate b B := by

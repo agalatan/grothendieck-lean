@@ -430,11 +430,4 @@ theorem Tree.moment_mem (t : Tree) (ht : t.momentOK = true) (i p : ℕ) (k : ℤ
   rw [cache_eq _ _ _ _ hi hp (by omega : k.natAbs < 13)]
   exact assemble_mem t ht i p k hi hp hk
 
-theorem Tree.moment_bounds (t : Tree) (ht : t.momentOK = true) (i p : ℕ) (k : ℤ)
-    (hi : i < 12) (hp : p ≤ 36) (hk : |k| ≤ 12) :
-    let I := t.moments.at i p k
-    ((I.lo / (D : ℚ) : ℚ) : ℝ) ≤ t.moment i p k ∧
-      t.moment i p k ≤ ((I.hi / (D : ℚ) : ℚ) : ℝ) :=
-  bounds_of_mem (t.moment_mem ht i p k hi hp hk)
-
 end Grothe.LowerAnalytic.HalfTilt.Sector.Panel

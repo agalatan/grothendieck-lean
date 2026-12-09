@@ -205,11 +205,13 @@ For the stored six-sector certificates in (6) also run
 This checks the stored data. Regenerating the adaptive box calculations
 requires the separate --replay-cpp option in that verifier.
 
-The second replay reads the 21 closed bands directly from
-Grothe/LowerAnalytic/HalfTiltGlobal.lean. It checks every coefficient of
+The second replay combines the twelve paper bands in verify_global.py
+with the nine profile bands from Grothe/LowerAnalytic/HalfTiltGlobal.lean.
+It checks every coefficient of
 the quadratic majorants against (3)–(7), in increasing powers of t.
-Rounding coefficients upwards is valid since t≥0. The Lean kernel checks
-that the intervals cover [0,.887] and maximizes each quadratic. This
+Rounding coefficients upwards is valid since t≥0. The replay checks coverage of [0,.887] and maximizes each quadratic.
+The Lean kernel checks the nine profile bands on [.7963,.887] and uses
+Appendix A and the two exterior bounds for the rest. This
 proves (1) from the individual Gaussian band estimates. The archived
 route of §§1–4 uses external integral estimates. For the Lean route
 of §5, the proof of the Rice prices is described in §5.3.
@@ -253,7 +255,7 @@ give (A1). The native check row03_covers selects an admissible scale in
 each moment cell. The Lean kernel checks the 32 rectangles in grid_bound.
 
 For .7963<t<.88175, ProfileComparison in HalfTiltFixed.lean uses the
-last nine bands of HalfTiltGlobal.lean. For each band take its fixed
+nine bands of HalfTiltGlobal.lean. For each band take its fixed
 L=aZ+bH, intercept C and radius r=√limit. The required estimate is
 
   ‖RG‖≤r  ⟹  J(L,G,ξ) + (2b²+d²)/ε ≤ C,

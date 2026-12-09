@@ -62,13 +62,13 @@ noncomputable def sample (l b v : ℝ) : ℝ :=
 There is no derivative or continuum of variances in these hypotheses. -/
 structure RiceSamples : Prop where
   sphere : ∀ j ∈ gridTrials, sample 0.8129036 0.1346442 ((j.w : ℝ)^2) ≤ (j.B : ℝ)
-  peaks : ∀ b ∈ bands.drop 12, Sampled b (sample b.baseLinear b.baseCubic)
-  endpoint : ∀ b ∈ bands.drop 12, 1 < b.stretch →
+  peaks : ∀ b ∈ bands, Sampled b (sample b.baseLinear b.baseCubic)
+  endpoint : ∀ b ∈ bands, 1 < b.stretch →
     sample b.baseLinear b.baseCubic b.energy -
       (b.scale : ℝ)/(7519/10000)*b.energy ≤ riceEndpoint
 
 private theorem profile_signs :
-    (bands.drop 12).all (fun b => decide
+    bands.all (fun b => decide
       (0 ≤ b.baseLinear - 2*b.baseCubic ∧ 0 ≤ b.baseCubic ∧
        0 < b.step ∧ b.step < b.tangent.x)) = true := by decide +kernel
 

@@ -43,10 +43,6 @@ lemma mono (hf : Bound s f) (h : ∀ t ∈ s, ∀ z, ‖g t z‖ ≤ ‖f t z‖
   obtain ⟨P, Q, hP, hQ, hb⟩ := hf
   exact ⟨P, Q, hP, hQ, fun t ht z ↦ (h t ht z).trans (hb t ht z)⟩
 
-lemma restrict {u : Set ℝ} (hf : Bound s f) (hu : u ⊆ s) : Bound u f := by
-  obtain ⟨P, Q, hP, hQ, hb⟩ := hf
-  exact ⟨P, Q, hP, hQ, fun t ht ↦ hb t (hu ht)⟩
-
 lemma of_le (M : ℝ) (h : ∀ t ∈ s, ∀ z, ‖f t z‖ ≤ M) : Bound s f := by
   refine ⟨C |M|, 1, fun x ↦ by simp, fun y ↦ by simp, fun t ht z ↦ ?_⟩
   simpa only [eval_C, map_one, mul_one] using (h t ht z).trans (le_abs_self M)
@@ -193,9 +189,6 @@ lemma continuous {t : ℝ} (hf : Regular s f) (ht : t ∈ s) : Continuous (f t) 
 lemma integrable {t : ℝ} (hf : Regular s f) (ht : t ∈ s) : Integrable (f t) (law n) :=
   hf.bound.integrable ht (hf.continuous ht)
 
-lemma restrict {u : Set ℝ} (hf : Regular s f) (hu : u ⊆ s) : Regular u f :=
-  ⟨hf.bound.restrict hu, fun _ ht ↦ hf.continuous (hu ht)⟩
-
 lemma const (c : ℂ) : Regular s (fun _ (_ : Sample n) ↦ c) :=
   ⟨Bound.const c, fun _ _ ↦ continuous_const⟩
 
@@ -217,9 +210,6 @@ lemma sub (hf : Regular s f) (hg : Regular s g) : Regular s (fun t z ↦ f t z -
 
 lemma mul (hf : Regular s f) (hg : Regular s g) : Regular s (fun t z ↦ f t z * g t z) :=
   ⟨hf.bound.mul hg.bound, fun _ ht ↦ (hf.continuous ht).mul (hg.continuous ht)⟩
-
-lemma neg (hf : Regular s f) : Regular s (fun t z ↦ -f t z) :=
-  ⟨hf.bound.neg, fun _ ht ↦ (hf.continuous ht).neg⟩
 
 lemma pow (hf : Regular s f) (k : ℕ) : Regular s (fun t z ↦ f t z ^ k) :=
   ⟨hf.bound.pow k, fun _ ht ↦ (hf.continuous ht).pow k⟩

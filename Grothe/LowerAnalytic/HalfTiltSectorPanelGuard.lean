@@ -38,12 +38,6 @@ def guard (a : TiltRow) (f : Fit) (l h c d : ℚ) (P Q R S : Plane) : Bool :=
 
 noncomputable section
 
-private theorem unit {x : Fin 10 → ℝ} (hx : ∑ i, x i^2 = 1) (i : Fin 10) :
-    |x i| ≤ 1 := by
-  have he : x i^2 ≤ 1 := hx ▸ Finset.single_le_sum (f := fun j ↦ x j^2)
-    (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
-  nlinarith only [he, sq_abs (x i)]
-
 private theorem affine {x A B : ℝ} (hx : |x| ≤ 1)
     (hl : 0 ≤ A+B*(-1)) (hr : 0 ≤ A+B*1) : 0 ≤ A+B*x := by
   obtain ⟨hlx, hrx⟩ := abs_le.mp hx
@@ -57,10 +51,6 @@ private theorem square {x y A B C : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1)
     apply affine hx <;> rw [add_right_comm] <;> assumption
   · rw [add_right_comm]
     apply affine hx <;> rw [add_right_comm] <;> assumption
-
-private def fitVal (a : TiltRow) (f : Fit) (x : Fin 10 → ℝ) (w s : ℝ) : ℝ :=
-  val f.P w + (s*((frame a).ea*x 0 + (frame a).eb*x 1))*val f.Q w +
-    (s*(frame a).ec*x 1)*val f.R w + 0.999*s^2
 
 set_option maxHeartbeats 600000 in
 private theorem edge_sound {a : TiltRow} {f : Fit} {l h s m : ℚ} {P Q : Plane}
@@ -86,7 +76,7 @@ private theorem edge_sound {a : TiltRow} {f : Fit} {l h s m : ℚ} {P Q : Plane}
   have h₃' := H _ _ h₃
   have h₄' := H _ _ h₄
   norm_num only [Rat.cast_neg, Rat.cast_one] at h₁' h₂' h₃' h₄'
-  have H' := square (unit hx 0) (unit hx 1) h₁' h₂' h₃' h₄'
+  have H' := square (unit_coord hx 0) (unit_coord hx 1) h₁' h₂' h₃' h₄'
   dsimp only [A, B, C] at H'
   unfold fitVal Plane.eval
   linarith only [H']
@@ -137,7 +127,7 @@ theorem rectangle_of_guard {a : TiltRow} (ha : a ∈ profiles) {f : Fit}
   have H := lower_reference ha ⟨hl.trans hw.1,hw.2.trans hh⟩ (hc'.trans hv.1) x hx hf
     ⟨hlf.trans hw.1,hw.2.trans hhf⟩
   dsimp only at H
-  rw [value_referenceEntries] at H
+  unfold fitVal at H
   refine le_trans ?_ H
   have h₁ := edge_cost hc hp hq hlh hw x hx
   have h₂ := edge_cost hd hr hs hlh hw x hx
@@ -187,7 +177,7 @@ theorem rectangle_of_startGuard {a : TiltRow} (ha : a ∈ profiles) {f : Fit}
   have H := lower_reference ha ⟨hl.trans hw.1,hw.2.trans hh⟩ hcd.le x hx hf
     ⟨hlf.trans hw.1,hw.2.trans hhf⟩
   dsimp only at H
-  rw [value_referenceEntries] at H
+  unfold fitVal at H
   have hu : sectionCost a (rebuild a w d x) ≤ targetAt a w x d - ((d : ℝ)-0.05)^2 := by
     have he := edge_cost hd hr hs hlh hw x hx
     unfold fitVal at he

@@ -66,18 +66,6 @@ theorem raiseRadial_sound {a b : ℚ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤
   · exact add_le_add (sub_le_sub (mul_le_mul_of_nonneg_left hL.2 (by positivity))
       (mul_le_mul_of_nonneg_left hH.1 (by positivity))) (mul_le_mul_of_nonneg_left h.2 (by positivity))
 
-def radialEnc (a b : ℚ) (p : ℕ) : ℚ × ℚ :=
-  if p ≤ 16 then radEnc a b p else raiseRadial a b (p-2) (radEnc a b (p-2))
-
-theorem radialEnc_sound {a b : ℚ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 8)
-    {p : ℕ} (hp : p ≤ 18) :
-    ((radialEnc a b p).1 : ℝ) ≤ radI a b p ∧ radI a b p ≤ (radialEnc a b p).2 := by
-  unfold radialEnc
-  split_ifs with h
-  · exact radEnc_sound ha hab hb h
-  · have hh := raiseRadial_sound ha hab hb (p-2) (radEnc_sound ha hab hb (by omega))
-    rwa [Nat.sub_add_cancel (by omega : 2 ≤ p)] at hh
-
 theorem tailEnc_any {R : ℚ} (hR : 1 ≤ R) (hR' : R ≤ 16) (p : ℕ) :
     ((tailEnc R p).1 : ℝ) ≤ tailI R p ∧ tailI R p ≤ (tailEnc R p).2 := by
   have h := exp_bounds (by linarith : 0 ≤ R) hR'

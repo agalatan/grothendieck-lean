@@ -98,32 +98,32 @@ private def Band.priceOK (b : Band) : Prop :=
 
 private instance (b : Band) : Decidable b.priceOK := by unfold Band.priceOK; infer_instance
 
-private theorem prices_checked : (bands.drop 12).all (fun b => decide b.priceOK) = true := by
+private theorem prices_checked : bands.all (fun b => decide b.priceOK) = true := by
   decide +kernel
 
 variable {b : Band}
 
-private theorem price_ok (hb : b ∈ bands.drop 12) : b.priceOK :=
+private theorem price_ok (hb : b ∈ bands) : b.priceOK :=
   of_decide_eq_true (List.all_eq_true.mp prices_checked b hb)
 
-theorem scale_pos (hb : b ∈ bands.drop 12) : 0 < (b.scale : ℝ) := by
+theorem scale_pos (hb : b ∈ bands) : 0 < (b.scale : ℝ) := by
   exact_mod_cast (price_ok hb).1
 
-theorem energy_pos (hb : b ∈ bands.drop 12) : 0 < (b.energy : ℝ) := by
+theorem energy_pos (hb : b ∈ bands) : 0 < (b.energy : ℝ) := by
   exact_mod_cast (price_ok hb).2.1
 
-theorem limit_eq_scale (hb : b ∈ bands.drop 12) :
+theorem limit_eq_scale (hb : b ∈ bands) :
     (b.limit : ℝ) = (b.scale : ℝ)^2 * b.energy := by
   simp only [(price_ok hb).2.2.1, Rat.cast_mul, Rat.cast_pow]
 
-theorem scale_price (hb : b ∈ bands.drop 12) :
+theorem scale_price (hb : b ∈ bands) :
     0.315 * max ((b.scale : ℝ) - 1) 0 ≤ (b.scale : ℝ)/(7519/10000) - b.price := by
   have h := Rat.cast_le (K := ℝ) |>.mpr (price_ok hb).2.2.2.1
   norm_num at h ⊢
   exact h
 
 private theorem tangent_bound {B : ℝ → ℝ} {v : ℝ}
-    (hb : b ∈ bands.drop 12) (h : TangentEstimate b B) (hv : 0 ≤ v) (hv' : v ≤ b.energy) :
+    (hb : b ∈ bands) (h : TangentEstimate b B) (hv : 0 ≤ v) (hv' : v ≤ b.energy) :
     B v - (b.scale : ℝ)/(7519/10000)*v ≤ b.upper := by
   obtain ⟨_, _, _, _, _, hx, hx', _⟩ := price_ok hb
   have hx₀ : (0 : ℝ) ≤ b.tangent.x := by exact_mod_cast hx
@@ -152,7 +152,7 @@ private theorem tangent_bound {B : ℝ → ℝ} {v : ℝ}
 /-- At the boundary the endpoint price absorbs the full squared clipping loss.
 Away from it the tangent bound suffices. -/
 theorem profile_price {B : ℝ → ℝ} {v rim : ℝ}
-    (hb : b ∈ bands.drop 12) (h : TangentEstimate b B) (hv : 0 ≤ v) (hv' : v ≤ b.energy)
+    (hb : b ∈ bands) (h : TangentEstimate b B) (hv : 0 ≤ v) (hv' : v ≤ b.energy)
     (hr : rim = 0 ∨ v = b.energy ∧ rim^2 ≤ ((b.stretch : ℝ)-1)^2 * b.limit) :
     (b.scale : ℝ) * (B v - (b.scale : ℝ)/(7519/10000)*v) +
       2*((b.scale : ℝ)*b.baseCubic)^2/(7519/10000) + rim^2/(7519/10000) ≤ b.c := by

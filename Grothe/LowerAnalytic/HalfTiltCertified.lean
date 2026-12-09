@@ -57,8 +57,8 @@ private def endpointOK (b : Band) : Bool :=
 /-- All numerical comparisons, with repeated input rows removed. -/
 def checkSamples : Bool :=
   (gridTrials.map sphereKey).dedup.all sphereOK &&
-    ((bands.drop 12).map peakKey).dedup.all peakOK &&
-    (bands.drop 12).all endpointOK
+    (bands.map peakKey).dedup.all peakOK &&
+    bands.all endpointOK
 
 private noncomputable def target (p : Peak) (v : ℝ) : ℝ :=
   sample p.l p.b v - (p.scale : ℝ) / (7519/10000) * v

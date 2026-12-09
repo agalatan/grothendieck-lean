@@ -147,23 +147,6 @@ theorem sector_energy_bound {a : TiltRow} (ha : a ∈ profiles) (d : Fin 6 → �
     linarith only [mean_bound (evenCoeffs a d) s, even_energy_upper ha d]
   linarith only [hc, he, hf, variation_reflection a d, projected_lower (d 0) (evenLinear a d / 2)]
 
-/-- A nonrectangular exterior, valid at every translation including zero. -/
-theorem sector_energy_exterior {a : TiltRow} (ha : a ∈ profiles) (d : Fin 6 → ℂ)
-    (h : 33 ≤ evenEnergy d + 1.75 * oddEnergy a d ∨ 12.1 ≤ oddEnergy a d) :
-    sectionCost a d ≤ reference a (d 0) + 2 * variation a (d 0) (d 1) (d 2) + allowance a d := by
-  have he : 0 ≤ evenEnergy d := by unfold evenEnergy; positivity
-  have ho : 0 ≤ oddEnergy a d := by unfold oddEnergy; positivity
-  have hb := allowance_split ha d
-  rcases h with h | h
-  · have hc := sector_energy_bound ha d (t := 6) (r := 3.2) (s := 6.6)
-      (by norm_num) (by norm_num) (by norm_num)
-    norm_num [div_eq_mul_inv] at hc
-    linarith only [h, hc, hb, he, ho]
-  · have hc := sector_energy_bound ha d (t := 3.8) (r := 1.36) (s := 2.74)
-      (by norm_num) (by norm_num) (by norm_num)
-    norm_num [div_eq_mul_inv] at hc
-    linarith only [h, hc, hb, he, ho]
-
 end
 
 end Grothe.LowerAnalytic.HalfTilt

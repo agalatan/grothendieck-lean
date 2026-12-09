@@ -91,10 +91,6 @@ def mul (p q : Fourier) : Fourier := p.flatMap fun t ↦ q.map t.mul
 def bar (p : Fourier) : Fourier := p.map Term.bar
 def scale (c : ℚ) (p : Fourier) : Fourier := mul [{ q := c }] p
 def sub (p q : Fourier) : Fourier := add p (scale (-1) q)
-def pow (p : Fourier) : ℕ → Fourier
-  | 0 => [{}]
-  | k+1 => mul (pow p k) p
-
 variable (x : Fin 10 → ℝ) (w s : ℝ) (z : ℂ)
 
 @[simp] theorem eval_nil : eval [] x w s z = 0 := by simp [eval]
@@ -133,12 +129,6 @@ variable (x : Fin 10 → ℝ) (w s : ℝ) (z : ℂ)
 @[simp] theorem eval_sub (p q : Fourier) :
     eval (sub p q) x w s z = eval p x w s z - eval q x w s z := by
   simp [sub, sub_eq_add_neg]
-
-@[simp] theorem eval_pow (p : Fourier) (k : ℕ) :
-    eval (pow p k) x w s z = eval p x w s z ^ k := by
-  induction k with
-  | zero => simp [pow, Term.eval, Term.factor, Term.phase]
-  | succ k ih => rw [pow, eval_mul, ih, pow_succ]
 
 end Fourier
 

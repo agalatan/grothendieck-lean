@@ -24,10 +24,6 @@ private def scaleDen : ℕ := paramDen * coordDen^2
 /-- Common denominator for every node and parameter row. -/
 def valueDen : ℕ := (paramDen * scaleDen)^2 * 2^128
 
-theorem valueDen_pos : 0 < valueDen := by
-  unfold valueDen scaleDen paramDen coordDen
-  positivity
-
 /-- Here `u` represents `a+b*(y²+4*v*x²)` at denominator
 `paramDen * scaleDen`, and `w` represents `v` at its square. -/
 def valueNum (a b v x y : ℕ) : ℕ :=

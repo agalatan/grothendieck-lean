@@ -100,24 +100,6 @@ theorem lower_of_sectors (hs : SectorComparison) (hv : VariationComparison)
   have hp := prices_of_samples riceSamples_cert
   exact lower_of_comparisons (spheres_of_base hc hp) (profiles_of_base hc hp) hK
 
-/-- It suffices to supply the bounded family of scalar and quadratic
-enclosures and the directional estimate for a remote cubic. -/
-theorem lower_of_ellipse (hs : EllipseComparison) (hv : VariationComparison)
-    {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
-  lower_of_sectors (sector_of_prices hs) hv hK
-
-/-- The polarized integral identities and scalar kernel enclosures suffice
-for the directional inequality for every profile, including zero energy. -/
-theorem lower_of_flow (hs : SectorComparison) (hf : FlowInputs)
-    {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
-  lower_of_sectors hs (variation_of_flow hf) hK
-
-/-- The scalar estimates hold for the concrete kernels. Only the sector
-inequality and the physical Gaussian identities are used here. -/
-theorem lower_of_physical (hs : SectorComparison) (he : PhysicalIdentities)
-    {K : ℝ} (hK : IsGrothendieckBound K) : 200000/142633 ≤ K :=
-  lower_of_flow hs (flow_of_physical he) hK
-
 /-- The directional comparison for all three profiles, including zero energy. -/
 theorem variation_comparison : VariationComparison :=
   variation_of_flow (flow_of_physical physical_identities)

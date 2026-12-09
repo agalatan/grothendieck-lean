@@ -36,7 +36,7 @@ private def Band.valid (b : Band) : Prop :=
 private instance (b : Band) : Decidable b.valid := by unfold Band.valid; infer_instance
 
 private theorem valid_profiles :
-    (bands.drop 12).all (fun b ↦ decide b.valid) = true := by decide +kernel
+    bands.all (fun b ↦ decide b.valid) = true := by decide +kernel
 
 variable {n : ℕ}
 
@@ -74,7 +74,7 @@ private lemma radius_le {b : Band} (hb : b.valid) {t x : ℝ}
 
 /-- The expected-modulus comparison, with the geometric radius estimate,
 implies the actual local quadratic bound for any unimodular pair. -/
-theorem profile_bound {b : Band} (hb : b ∈ bands.drop 12) {h k : L2G n}
+theorem profile_bound {b : Band} (hb : b ∈ bands) {h k : L2G n}
     (hf : h + k ∈ Unimod (stdGaussian (n + n))) (hg : h - k ∈ Unimod (stdGaussian (n + n)))
     (hl : (b.lo : ℝ) ≤ ‖(H10 n).starProjection h‖)
     (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjection] (hR : R ≤ H21 n)

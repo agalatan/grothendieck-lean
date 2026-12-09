@@ -27,11 +27,6 @@ def perturb (a : TiltRow) (d : Fin 6 → ℂ) (s : ℂ) : Fin 6 → ℂ :=
 def power (a : TiltRow) (d : Fin 6 → ℂ) : ℝ :=
   ∑ j, ‖perturb a d 1 j‖^2
 
-theorem evenCoeffs_le (a : TiltRow) (d : Fin 6 → ℂ) :
-    (∑ j, ‖evenCoeffs a d j‖^2) ≤ power a d := by
-  simp [power, Fin.sum_univ_six, evenCoeffs, perturb, add_assoc]
-  positivity
-
 theorem perturb_neg (a : TiltRow) (d : Fin 6 → ℂ) :
     (∑ j, ‖perturb a d (-1) j‖^2) = power a d := by
   simp [power, Fin.sum_univ_six, perturb]

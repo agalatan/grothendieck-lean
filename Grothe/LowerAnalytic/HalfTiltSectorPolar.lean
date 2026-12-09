@@ -5,10 +5,9 @@ import Grothe.LowerAnalytic.HalfTiltSliceChange
 /-!
 # Polar coordinates centred at the translated pole
 
-Use the visible cubic as a change of variables, translate, and only then
-pass to polar coordinates. The radial Jacobian cancels the inverse norm
-in the remainder estimate. The resulting price is regular at the pole,
-including when the translation is zero.
+After pairing the two signed remainders, change variables by the
+visible cubic and translate the origin to the pole. The radial Jacobian
+cancels the inverse norm in the remainder estimate.
 
 Agent-ID: codex-4db8, #1245.
 -/
@@ -94,66 +93,6 @@ theorem Good.translated_preimage (h : P.Good) {a : TiltRow}
   rw [translated, Lf, preimage, h.inverse_normSq, hA, div_mul_cancel₀ _ hn, sub_add_cancel]
 
 end SliceParam
-
-private theorem excess_nonneg {x : ℂ} (hx : 0 < ‖x‖) (d : ℂ) : 0 ≤ excess x d := by
-  apply nonneg_of_mul_nonneg_left _ hx
-  rw [excess, sub_mul, mul_assoc, div_mul_cancel₀ _ hx.ne']
-  have hh := (le_abs_self _).trans (abs_hre_le x (x+d))
-  rw [show hre x (x+d) = ‖x‖^2 + hre x d by
-    rw [← hre_self, hre, hre, hre, mul_add, Complex.add_re]] at hh
-  linarith only [hh]
-
-def ballField (a : TiltRow) (d : Fin 6 → ℂ) (x z : ℂ) (g : ℝ) : ℝ :=
-  (ballPrice g ‖x‖ (hre x (expansion (perturb a d 1) z))
-      (‖expansion (perturb a d 1) z‖^2) +
-    ballPrice g ‖x‖ (hre x (expansion (perturb a d (-1)) z))
-      (‖expansion (perturb a d (-1)) z‖^2)) / 2
-
-def polarBall {P : SliceParam} (h : P.Good) (a : TiltRow) (d : Fin 6 → ℂ)
-    (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
-  let x := Complex.polarCoord.symm p
-  let w := x - d 0
-  h.planeWeight w * ballField a d x (h.preimage w) (g p)
-
-/-- The price is evaluated with the radial Jacobian already cancelled.
-Both the cap and the matrix integral are nonsingular at the translated pole. -/
-theorem sector_of_polarBall {P : SliceParam} (h : P.Good) {a : TiltRow} (d : Fin 6 → ℂ)
-    (ha : P = ⟨a.l-2*a.β, a.β, a.ρ⟩) (g : ℝ × ℝ → ℝ)
-    (hc : ∀ p ∈ Complex.polarCoord.target,
-      let x := Complex.polarCoord.symm p
-      let z := h.preimage (x - d 0)
-      0 ≤ g p ∧ g p * (‖x‖^2 + ‖expansion (perturb a d 1) z‖^2) ≤ 1 ∧
-        g p * (‖x‖^2 + ‖expansion (perturb a d (-1)) z‖^2) ≤ 1)
-    (hi : IntegrableOn (polarBall h a d g) Complex.polarCoord.target)
-    (hb : (∫ p in Complex.polarCoord.target, polarBall h a d g p) ≤ allowance a d) :
-    sectionCost a d ≤ reference a (d 0) + 2*variation a (d 0) (d 1) (d 2) + allowance a d := by
-  obtain ⟨hf,he⟩ := pairedRemainder_integral a d
-  rw [h.shifted_polar (d 0) (remainder_measurable a d) hf] at he
-  suffices hh : sectionCost a d - reference a (d 0) - 2*variation a (d 0) (d 1) (d 2) ≤
-      allowance a d by linarith only [hh]
-  rw [← he]
-  refine le_trans (integral_mono_of_nonneg ?_ hi ?_) hb
-  · filter_upwards [ae_restrict_mem Complex.polarCoord.open_target.measurableSet] with p hp
-    have hr : 0 < p.1 := hp.1
-    have hx : 0 < ‖Complex.polarCoord.symm p‖ := by
-      rw [Complex.norm_polarCoord_symm, abs_of_pos hr]
-      exact hr
-    dsimp only [Pi.zero_apply, pairedRemainder]
-    rw [h.translated_preimage ha]
-    exact mul_nonneg (h.planeWeight_nonneg _) (mul_nonneg hr.le
-      (div_nonneg (add_nonneg (excess_nonneg hx _) (excess_nonneg hx _)) (by norm_num)))
-  · filter_upwards [ae_restrict_mem Complex.polarCoord.open_target.measurableSet] with p hp
-    have hr : 0 < p.1 := hp.1
-    have hn : ‖Complex.polarCoord.symm p‖ = p.1 := by
-      rw [Complex.norm_polarCoord_symm, abs_of_pos hr]
-    have hx : 0 < ‖Complex.polarCoord.symm p‖ := hr.trans_eq hn.symm
-    obtain ⟨hg,hp',hm'⟩ := hc p hp
-    have hd := add_le_add (excess_ballPrice hx hg hp') (excess_ballPrice hx hg hm')
-    rw [← add_div, le_div_iff₀ hx, hn] at hd
-    dsimp only [pairedRemainder, polarBall, ballField]
-    rw [h.translated_preimage ha, hn, ← mul_div_assoc, mul_comm p.1]
-    exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hd (by norm_num))
-      (h.planeWeight_nonneg _)
 
 end
 

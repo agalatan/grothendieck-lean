@@ -140,11 +140,6 @@ def extend : Profile where
 
 theorem extend_h {v : ℝ} (hv : 0 ≤ v) : p.extend.h v = p.h v := ite_eq_left hv
 
-theorem extend_physical {v : ℝ} (hv : 0 ≤ v) (u : ℝ) :
-    p.extend.physical v u = (-3 * p.d v - 2 * v * p.d₂ v) -
-      u * (-5 * p.d₂ v - 2 * v * p.d₃ v) - p.d v := by
-  simp only [Profile.physical, Profile.ell', Profile.ell'', extend, extFn, ite_eq_left hv]
-
 end RightProfile
 
 end Grothe.LowerAnalytic.HalfTilt.Holomorphic
