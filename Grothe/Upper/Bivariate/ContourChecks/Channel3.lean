@@ -100,16 +100,6 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part96
 import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part97
 import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part98
 import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part99
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part100
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part101
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part102
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part103
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part104
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part105
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part106
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part107
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part108
-import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part109
 
 set_option warningAsError true
 set_option Elab.async false
@@ -128,11 +118,12 @@ open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps3 : List Nat :=
   newRegSteps3_0 ++ (newRegSteps3_1 ++ (newRegSteps3_2 ++ (newRegSteps3_3 ++ (newRegSteps3_4 ++
-    (newRegSteps3_5 ++ (newRegSteps3_6 ++ newRegSteps3_7 ))))))
+    (newRegSteps3_5 ++ (newRegSteps3_6 ++ (newRegSteps3_7 ++ (newRegSteps3_8 ++
+    (newRegSteps3_9 ++ newRegSteps3_10 )))))))))
 
 theorem newReg3_ok :
-    regQ1SmoothedOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
-      (newRegRQ (⟨3, by decide⟩ : Fin 8)) 10 newRegSteps3 = true :=
+    regQ1SmoothedOK ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
+      (newRegRQ (⟨3, by decide⟩ : Fin 8)) 11 newRegSteps3 = true :=
   regQ1SmoothedOK_of_parts
     (checkPartBool_chain newReg3_part0
     (checkPartBool_chain newReg3_part1
@@ -140,8 +131,11 @@ theorem newReg3_ok :
     (checkPartBool_chain newReg3_part3
     (checkPartBool_chain newReg3_part4
     (checkPartBool_chain newReg3_part5
-    (checkPartBool_chain newReg3_part6 newReg3_part7
-    )))))))
+    (checkPartBool_chain newReg3_part6
+    (checkPartBool_chain newReg3_part7
+    (checkPartBool_chain newReg3_part8
+    (checkPartBool_chain newReg3_part9 newReg3_part10
+    ))))))))))
     (by decide +kernel)
 
 def newMeanArcs3 : List (Rat × List Nat) :=
@@ -216,23 +210,15 @@ def newMeanArcs3 : List (Rat × List Nat) :=
     (newMeanArcs3_274 ++ (newMeanArcs3_275 ++ (newMeanArcs3_276 ++ (newMeanArcs3_277 ++
     (newMeanArcs3_278 ++ (newMeanArcs3_279 ++ (newMeanArcs3_280 ++ (newMeanArcs3_281 ++
     (newMeanArcs3_282 ++ (newMeanArcs3_283 ++ (newMeanArcs3_284 ++ (newMeanArcs3_285 ++
-    (newMeanArcs3_286 ++ (newMeanArcs3_287 ++ (newMeanArcs3_288 ++ (newMeanArcs3_289 ++
-    (newMeanArcs3_290 ++ (newMeanArcs3_291 ++ (newMeanArcs3_292 ++ (newMeanArcs3_293 ++
-    (newMeanArcs3_294 ++ (newMeanArcs3_295 ++ (newMeanArcs3_296 ++ (newMeanArcs3_297 ++
-    (newMeanArcs3_298 ++ (newMeanArcs3_299 ++ (newMeanArcs3_300 ++ (newMeanArcs3_301 ++
-    (newMeanArcs3_302 ++ (newMeanArcs3_303 ++ (newMeanArcs3_304 ++ (newMeanArcs3_305 ++
-    (newMeanArcs3_306 ++ (newMeanArcs3_307 ++ (newMeanArcs3_308 ++ (newMeanArcs3_309 ++
-    (newMeanArcs3_310 ++ (newMeanArcs3_311 ++ (newMeanArcs3_312 ++ (newMeanArcs3_313 ++
-    (newMeanArcs3_314 ++ (newMeanArcs3_315 ++ (newMeanArcs3_316 ++ (newMeanArcs3_317 ++
-    (newMeanArcs3_318 ++ (newMeanArcs3_319 ++ newMeanArcs3_320
+    (newMeanArcs3_286 ++ newMeanArcs3_287
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) )))))))))))))))))))
+    ))))))))))))))))))))))))))))))))))))))))))))))
 
 theorem newMean3_ok :
-    meanQ1SmoothedArcsOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+    meanQ1SmoothedArcsOK ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
       (newRhoQ (⟨3, by decide⟩ : Fin 8)) (newBudgetQ (⟨3, by decide⟩ : Fin 8))
       13 newMeanArcs3 = true :=
   meanQ1ArcsCore_of_acc
@@ -522,44 +508,11 @@ theorem newMean3_ok :
     (sumSimpsonArcs_chain newMean3_part283
     (sumSimpsonArcs_chain newMean3_part284
     (sumSimpsonArcs_chain newMean3_part285
-    (sumSimpsonArcs_chain newMean3_part286
-    (sumSimpsonArcs_chain newMean3_part287
-    (sumSimpsonArcs_chain newMean3_part288
-    (sumSimpsonArcs_chain newMean3_part289
-    (sumSimpsonArcs_chain newMean3_part290
-    (sumSimpsonArcs_chain newMean3_part291
-    (sumSimpsonArcs_chain newMean3_part292
-    (sumSimpsonArcs_chain newMean3_part293
-    (sumSimpsonArcs_chain newMean3_part294
-    (sumSimpsonArcs_chain newMean3_part295
-    (sumSimpsonArcs_chain newMean3_part296
-    (sumSimpsonArcs_chain newMean3_part297
-    (sumSimpsonArcs_chain newMean3_part298
-    (sumSimpsonArcs_chain newMean3_part299
-    (sumSimpsonArcs_chain newMean3_part300
-    (sumSimpsonArcs_chain newMean3_part301
-    (sumSimpsonArcs_chain newMean3_part302
-    (sumSimpsonArcs_chain newMean3_part303
-    (sumSimpsonArcs_chain newMean3_part304
-    (sumSimpsonArcs_chain newMean3_part305
-    (sumSimpsonArcs_chain newMean3_part306
-    (sumSimpsonArcs_chain newMean3_part307
-    (sumSimpsonArcs_chain newMean3_part308
-    (sumSimpsonArcs_chain newMean3_part309
-    (sumSimpsonArcs_chain newMean3_part310
-    (sumSimpsonArcs_chain newMean3_part311
-    (sumSimpsonArcs_chain newMean3_part312
-    (sumSimpsonArcs_chain newMean3_part313
-    (sumSimpsonArcs_chain newMean3_part314
-    (sumSimpsonArcs_chain newMean3_part315
-    (sumSimpsonArcs_chain newMean3_part316
-    (sumSimpsonArcs_chain newMean3_part317
-    (sumSimpsonArcs_chain newMean3_part318
-    (sumSimpsonArcs_chain newMean3_part319 newMean3_part320
+    (sumSimpsonArcs_chain newMean3_part286 newMean3_part287
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    )))))))))))))))))))))))))))))))))))))))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

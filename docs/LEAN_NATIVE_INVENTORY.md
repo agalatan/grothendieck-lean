@@ -95,11 +95,10 @@ piece facts; CI replays them from a verified build cache. No per-fact timing is 
 
 ## Upper bound
 
-The upper bound of `main_bounds`, `K ≤ 1.4044914688`, comes from the bivariate mixture on the closed-form
+The upper bound of `main_bounds`, `K ≤ 1.4044894874`, comes from the bivariate mixture on the closed-form
 rational-Chebyshev algebraic unit-disk Cayley cell map, the wide dyadic 32-bit reflected-tiger vortex map, and the
 certified phase map. It uses the channels' native comparisons listed above together with `Grothe.Upper.Data.cayley_harm_ok`
-(`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `Grothe.Upper.Bivariate.cayley_tcell_rows_ok` and
-`Grothe.Upper.Bivariate.cayley_tcell_rows2_ok` (`Grothe/Upper/Bivariate/CayleySmoothedTable.lean` and
-`CayleySmoothedTable2.lean`), `Grothe.Upper.Data.wide_tig_sos_ok` (`Grothe/Upper/Rounding/Data/WideTigerData.lean`),
+(`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `Grothe.Upper.Bivariate.cayley_tcell_rows_ok`
+(`Grothe/Upper/Bivariate/CayleySmoothedTable.lean`), `Grothe.Upper.Data.wide_tig_sos_ok` (`Grothe/Upper/Rounding/Data/WideTigerData.lean`),
 `Grothe.Upper.Bivariate.wide_tig_mu_ok` (`Grothe/Upper/Bivariate/WideTigerOverlap.lean`), and
 `Grothe.Upper.Bivariate.budgets_ok` (`Grothe/Upper/Bivariate/Head.lean`) (`data/axioms/modes/upper.native.txt`).

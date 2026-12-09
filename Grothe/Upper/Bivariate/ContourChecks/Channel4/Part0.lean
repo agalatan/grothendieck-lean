@@ -15,7 +15,7 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps4_0 : List Nat := [
-  32, 16, 16, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+  16, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 ]
 
 theorem newReg4_part0 :
@@ -25,13 +25,13 @@ theorem newReg4_part0 :
   decide +kernel
 
 def newRegSteps4_1 : List Nat := [
-  2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+  2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 ]
 
 theorem newReg4_part1 :
     checkPartBool (q1Unit 10)
       (regDiagLeafOK newP4 (newRegRQ (⟨4, by decide⟩ : Fin 8)))
-      164 newRegSteps4_1 = true := by
+      124 newRegSteps4_1 = true := by
   decide +kernel
 
 def newRegSteps4_2 : List Nat := [
@@ -41,7 +41,7 @@ def newRegSteps4_2 : List Nat := [
 theorem newReg4_part2 :
     checkPartBool (q1Unit 10)
       (regDiagLeafOK newP4 (newRegRQ (⟨4, by decide⟩ : Fin 8)))
-      201 newRegSteps4_2 = true := by
+      164 newRegSteps4_2 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

@@ -15,40 +15,40 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs2_1 : List (Rat × List Nat) := [
-  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
+def newMeanArcs2_8 : List (Rat × List Nat) := [
+  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean2_part1 :
-    sumSimpsonArcs (q1Unit 13)
+theorem newMean2_part8 :
+    sumSimpsonArcs (q1Unit 11)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRhoQ (⟨2, by decide⟩ : Fin 8)))
-      48 newMeanArcs2_1
-      2666141744592965921546 = some 6223283252609793759810 := by
+      170 newMeanArcs2_8
+      9636211098510892074583 = some 10568919966737091861307 := by
   decide +kernel
 
-def newMeanArcs2_2 : List (Rat × List Nat) := [
-  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
+def newMeanArcs2_9 : List (Rat × List Nat) := [
+  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean2_part2 :
-    sumSimpsonArcs (q1Unit 13)
+theorem newMean2_part9 :
+    sumSimpsonArcs (q1Unit 11)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRhoQ (⟨2, by decide⟩ : Fin 8)))
-      112 newMeanArcs2_2
-      6223283252609793759810 = some 9784605935575857327166 := by
+      186 newMeanArcs2_9
+      10568919966737091861307 = some 11509778767537868794511 := by
   decide +kernel
 
-def newMeanArcs2_3 : List (Rat × List Nat) := [
-  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
+def newMeanArcs2_10 : List (Rat × List Nat) := [
+  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean2_part3 :
-    sumSimpsonArcs (q1Unit 13)
+theorem newMean2_part10 :
+    sumSimpsonArcs (q1Unit 11)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
         (newRhoQ (⟨2, by decide⟩ : Fin 8)))
-      176 newMeanArcs2_3
-      9784605935575857327166 = some 13350685366628577735106 := by
+      202 newMeanArcs2_10
+      11509778767537868794511 = some 12462432474735677026633 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

@@ -15,37 +15,39 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs4_3 : List (Rat × List Nat) := [
-  (97 / 200, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1])
+def newMeanArcs4_7 : List (Rat × List Nat) := [
+  (1 / 5, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean4_part3 :
-    sumSimpsonArcs (q1Unit 11)
-      (phaseLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
-      240 newMeanArcs4_3
-      13299217432277976285190 = some 14807911703990491194217 := by
+theorem newMean4_part7 :
+    sumSimpsonArcs (q1Unit 10)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
+      151 newMeanArcs4_7
+      15812207540880836799529 = some 33465882747676925079315 := by
   decide +kernel
 
-def newMeanArcs4_4 : List (Rat × List Nat) := [
-  (97 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs4_8 : List (Rat × List Nat) := [
+  (1 / 5, [1, 1, 1, 1, 1]),
+  (1 / 10, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean4_part4 :
-    sumSimpsonArcs (q1Unit 11)
-      (phaseLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
-      267 newMeanArcs4_4
-      14807911703990491194217 = some 15685771517239841604810 := by
+theorem newMean4_part8 :
+    sumSimpsonArcs (q1Unit 10)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
+      167 newMeanArcs4_8
+      33465882747676925079315 = some 95406706654241768200343 := by
   decide +kernel
 
-def newMeanArcs4_5 : List (Rat × List Nat) := [
-  (97 / 200, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs4_9 : List (Rat × List Nat) := [
+  (3 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
+  (1 / 10, [1, 1, 1, 1, 1])
 ]
 
-theorem newMean4_part5 :
-    sumSimpsonArcs (q1Unit 11)
-      (phaseLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
-      283 newMeanArcs4_5
-      15685771517239841604810 = some 16566171767430731953899 := by
+theorem newMean4_part9 :
+    sumSimpsonArcs (q1Unit 10)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
+      183 newMeanArcs4_9
+      95406706654241768200343 = some 337803484872245476559684 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
