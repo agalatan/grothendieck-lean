@@ -15,38 +15,39 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs4_39 : List (Rat × List Nat) := [
-  (97 / 200, [1, 1, 1]),
-  (2 / 5, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs4_43 : List (Rat × List Nat) := [
+  (3 / 10, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean4_part39 :
-    sumSimpsonArcs (q1Unit 11)
-      (phaseLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
-      1284 newMeanArcs4_39
-      64738172182446291359557 = some 65512833847905603455901 := by
+theorem newMean4_part43 :
+    sumSimpsonArcs (q1Unit 10)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
+      804 newMeanArcs4_43
+      683979755533020685568224 = some 684846611248991547146655 := by
   decide +kernel
 
-def newMeanArcs4_40 : List (Rat × List Nat) := [
-  (2 / 5, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs4_44 : List (Rat × List Nat) := [
+  (3 / 10, [1]),
+  (19 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean4_part40 :
-    sumSimpsonArcs (q1Unit 11)
-      (phaseLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
-      1300 newMeanArcs4_40
-      65512833847905603455901 = some 66296146627778745106349 := by
+theorem newMean4_part44 :
+    sumSimpsonArcs (q1Unit 10)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
+      820 newMeanArcs4_44
+      684846611248991547146655 = some 685568502468191410789464 := by
   decide +kernel
 
-def newMeanArcs4_41 : List (Rat × List Nat) := [
-  (2 / 5, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs4_45 : List (Rat × List Nat) := [
+  (3 / 10, [2, 2, 2]),
+  (19 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean4_part41 :
-    sumSimpsonArcs (q1Unit 11)
-      (phaseLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
-      1316 newMeanArcs4_41
-      66296146627778745106349 = some 67070919576622055110585 := by
+theorem newMean4_part45 :
+    sumSimpsonArcs (q1Unit 10)
+      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 8)))
+      836 newMeanArcs4_45
+      685568502468191410789464 = some 686417128499398914855928 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

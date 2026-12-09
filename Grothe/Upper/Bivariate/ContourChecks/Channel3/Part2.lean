@@ -16,37 +16,37 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps3_6 : List Nat := [
-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4
+  16, 32, 32, 64, 64, 32, 32, 32, 16, 16, 16, 16, 16, 16, 16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 4, 4,
+  4, 4, 4, 4, 4
 ]
 
 theorem newReg3_part6 :
-    checkPartBool (q1Unit 10)
-      (regSmoothedLeafOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+    checkPartBool (q1Unit 11)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
         (newRegRQ (⟨3, by decide⟩ : Fin 8)))
-      644 newRegSteps3_6 = true := by
+      688 newRegSteps3_6 = true := by
   decide +kernel
 
 def newRegSteps3_7 : List Nat := [
-  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 16, 16, 32, 64, 64
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
 ]
 
 theorem newReg3_part7 :
-    checkPartBool (q1Unit 10)
-      (regSmoothedLeafOK ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
+    checkPartBool (q1Unit 11)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
         (newRegRQ (⟨3, by decide⟩ : Fin 8)))
-      716 newRegSteps3_7 = true := by
+      1208 newRegSteps3_7 = true := by
   decide +kernel
 
-def newMeanArcs3_0 : List (Rat × List Nat) := [
-  (12 / 25, [16, 16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8])
+def newRegSteps3_8 : List Nat := [
+  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
 ]
 
-theorem newMean3_part0 :
-    sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP3 newQ3
-        (newRhoQ (⟨3, by decide⟩ : Fin 8)))
-      0 newMeanArcs3_0
-      0 = some 7994333956958669117752 := by
+theorem newReg3_part8 :
+    checkPartBool (q1Unit 11)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP3 newQ3
+        (newRegRQ (⟨3, by decide⟩ : Fin 8)))
+      1336 newRegSteps3_8 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
