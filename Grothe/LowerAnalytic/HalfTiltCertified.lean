@@ -32,7 +32,7 @@ private structure Peak where
   deriving DecidableEq
 
 private def peakKey (b : Band) : Peak :=
-  ⟨b.baseLinear, b.baseCubic, b.scale, b.tangent.x, b.step, b.tangent.value⟩
+  ⟨b.baseLinear, b.baseCubic, b.scale, b.peak.x, b.step, b.peak.value⟩
 
 private def priced (p : Peak) (v : ℚ) : ℚ × ℚ :=
   let bounds := enclosure p.l p.b v

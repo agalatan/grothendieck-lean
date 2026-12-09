@@ -17,11 +17,11 @@ namespace Grothe.LowerAnalytic.HalfTilt
 
 open Real
 
-/-- The expected values at the fourteen radii and supporting lines on the
+/-- The expected values at the fourteen radii and uniform bounds on the
 other nine bands. No arbitrary-dimensional Gaussian space occurs here. -/
 structure RicePrices : Prop where
   sphere : ∀ j ∈ gridTrials, rice 0.8129036 0.1346442 ((j.w : ℝ)^2) ≤ (j.B : ℝ)
-  ball : ∀ b ∈ bands, TangentEstimate b (rice b.baseLinear b.baseCubic)
+  ball : ∀ b ∈ bands, PeakEstimate b (rice b.baseLinear b.baseCubic)
 
 def Band.profile (b : Band) : TiltRow :=
   if b.lo < 83/100 then .six else if b.lo < 21/25 then .seven else .peak
@@ -90,7 +90,7 @@ theorem profiles_of_base (hc : BaseComparison) (hp : RicePrices) : ProfileCompar
   obtain ⟨ha, hl, hβ, hp₀, hu, hl', hβ'⟩ :=
     of_decide_eq_true (List.all_eq_true.mp matching_checked b hb)
   obtain ⟨hv, hr⟩ := energy_and_rim hb (norm_nonneg _) hnorm
-  have ht := profile_price hb (hp.ball b hb) (sq_nonneg _) hv hr
+  have ht := profile_price hb (hp.ball b hb) (sq_nonneg _) hr
   have hbase := hc b.profile ha n hn
   rw [hl, hβ, hp₀] at hbase
   obtain ⟨ξ, hξ, hcost⟩ := scale_trial (remote n) (by norm_num : (0 : ℝ) < 7519/10000)

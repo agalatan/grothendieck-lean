@@ -2,7 +2,7 @@
 
 This file lists, module by module, what the Lean development proves and which inputs enter as data. The short version is in [README.md](../README.md); the mathematics is explained in [OVERVIEW.pdf](../OVERVIEW.pdf).
 
-`Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`) proves `1.4022000518 < K_G^ℂ ≤ 1.4044916624` (in Lean `14022000518/10000000000` and `14044916624/10000000000`), without hypotheses. The lower half is the exact endpoint `half_tilt_endpoint` rounded strictly downward; the upper half is `Grothe.Upper.constant_le`. The upper-only module `Grothe/Upper/Result.lean` has two theorems: `Grothe.Upper.bound` ($V(A)\le[10^{30}/712001378723155619425487648057]\,C(A)$ for every finite complex matrix $A$; the factor is $1.4044916623522\ldots$) and `constant_le` (the same, rounded up to ten decimals, for the constant). The comparison $K_G^{\mathbb C}<1/\gamma^\dagger$ is proved in the article's own package (`haagerup-article/anc`, `Haagerup.constant_lt_inv_gammaDagger`). The scalar and vector suprema of the channels' library are definitionally equal to those in `Grothe.Statement`. [Upper entrypoint](../Grothe/Upper/Result.lean) · [Combined statement](../Grothe/MainResult.lean).
+`Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`) proves `1.402201552 < K_G^ℂ ≤ 1.4044916624` (in Lean `14022015520/10000000000` and `14044916624/10000000000`), without hypotheses. The lower half is the exact endpoint `half_tilt_endpoint` rounded strictly downward; the upper half is `Grothe.Upper.constant_le`. The upper-only module `Grothe/Upper/Result.lean` has two theorems: `Grothe.Upper.bound` ($V(A)\le[10^{30}/712001378723155619425487648057]\,C(A)$ for every finite complex matrix $A$; the factor is $1.4044916623522\ldots$) and `constant_le` (the same, rounded up to ten decimals, for the constant). The comparison $K_G^{\mathbb C}<1/\gamma^\dagger$ is proved in the article's own package (`haagerup-article/anc`, `Haagerup.constant_lt_inv_gammaDagger`). The scalar and vector suprema of the channels' library are definitionally equal to those in `Grothe.Statement`. [Upper entrypoint](../Grothe/Upper/Result.lean) · [Combined statement](../Grothe/MainResult.lean).
 
 The bivariate channels and the transfer of the mixture are in `Grothe/Upper/Bivariate/`, generated from `data/upper-bivar/certificate.json` by `tools/gen_upper_bivar.py` (except `SubArc.lean` and `SubArcSound.lean`, the piecewise-`j` sub-arc Simpson and Parseval head-energy soundness modules): `Parameters.lean` holds the rational preprocessors (including bivariate second-coordinate polynomials `Q(X)` of degree up to `40` in `X = t^2` with `Q(0) = 0`), `CayleySmoothedTable.lean` and `CayleySmoothedTable2.lean` check the smoothed overlap tables (`Grothe.Upper.Bivariate.cayley_tcell_rows_ok` and `Grothe.Upper.Bivariate.cayley_tcell_rows2_ok`) of the closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`Grothe/Upper/Kernel/CayleyCellKernel.lean`, `Grothe/Upper/Rounding/CayleyCell.lean`, and `Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `WideTigerOverlap.lean` checks the reflected-moment overlap table (`Grothe.Upper.Bivariate.wide_tig_mu_ok`) of the wide non-uniform dyadic 32-bit map (`Grothe/Upper/Kernel/WideCellKernel.lean`, `Grothe/Upper/Rounding/WideCell.lean`, and `Grothe/Upper/Rounding/Data/WideTigerData.lean`), `ContourChecks.lean` kernel-checks disk positivity, sub-arc Hardy circle means, and rational tail bounds (`decide +kernel`), `Head.lean` checks the mixed 128-bit interval head and Parseval energy floors (`Grothe.Upper.Bivariate.budgets_ok`), and `Bound.lean` proves `Grothe.Upper.Bivariate.isBound`. The earlier angular-selector mixture (`Grothe.Upper.Selector.isBound`, the bound `1.404556392`) is archived in `abandonware/Grothe/Upper/Selector/`.
 
@@ -70,7 +70,7 @@ complex matrix, with V taken over all finite-dimensional complex Hilbert spaces.
 **Lower bound.** `Grothe.Statement.half_tilt_endpoint` applies
 [`HalfTilt.lower_unconditional`](../Grothe/LowerAnalytic/HalfTiltResult.lean), which combines
 [`HalfTilt.sector_comparison`](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean) with `variation_comparison`.
-Every admissible matrix bound is at least $200000/142633$. The set of bounds is
+Every admissible matrix bound is at least $1000000000/713164237$. The set of bounds is
 nonempty by `Grothe.Upper.bound`, so its infimum has the same lower bound.
 [`Grothe.Lower.HalfTilt.rounded_lt`](../Grothe/Lower/Cert/HalfTilt.lean) proves the strict decimal rounding.
 
@@ -79,7 +79,7 @@ uses [`FirstChaosProfile.phase_budget`](../Grothe/LowerAnalytic/FirstChaosProfil
 Adding the first-chaos projector with [weight](../Grothe/Lower/Cert/FirstChaos.lean) $w=2639/10000000$
 scales the cubic and identity-tail coefficients by $1-w$. The resulting real payoff is at most
 $713238560401/10^{12}$. The [energy estimate](../Grothe/LowerAnalytic/HalfTiltHigh.lean) then
-removes the identity tail and bounds the pure cubic payoff by $713165/10^6$.
+removes the identity tail and bounds the pure cubic payoff by $713164237/10^9$.
 
 Below $t=2043/2560$, the 11 low-amplitude segments of `riceCells` (cells `0`–`9`) combine mass tangents and tightened scalar rows (`SparseSteinEnvelope.lean`), while `SparseSteinPrices.lean` and `SparseSteinRows.lean` retain the eleven dilated plain polynomials and 55 weight-and-cutoff pairs on `(row08, row09)` used by `SparseStein.actual_deductions_band`. [Dilation identity](../Grothe/Lower/CutDilation.lean) · [Moment bound for a transported node](../Grothe/Lower/SparseNodePricing.lean) · [Witnesses](../Grothe/LowerAnalytic/SparseWitnessData.lean) · [Central prices](../Grothe/LowerAnalytic/SparseSteinPrices.lean) · [Actual row inequalities](../Grothe/LowerAnalytic/SparseSteinRows.lean) · [Outer rows](../Grothe/LowerAnalytic/SparseOuterRows.lean) · [Amplitude envelope](../Grothe/Lower/SparseSteinEnvelope.lean).
 
@@ -120,14 +120,14 @@ identifies the integral kernels for the actual Gaussian pairings. The
 explains the choice of the joint estimate.
 
 For the pure cubic coefficient $7519/10000$, [HalfTiltResult](../Grothe/LowerAnalytic/HalfTiltResult.lean)
-splits the real pairing at amplitudes $0.75881$, $0.7963$ and $0.88175$.
+splits the real pairing at amplitudes $0.7588$, $0.7963$ and $0.88175$.
 
 - `exterior_bound` uses the existing node caps. At the low end
   [HalfTiltRetune](../Grothe/LowerAnalytic/HalfTiltRetune.lean) keeps the projected square
   when removing the identity tail. At the high end
   [HalfTiltHigh](../Grothe/LowerAnalytic/HalfTiltHigh.lean) clips the first-chaos test and
   [HalfTiltEnd](../Grothe/LowerAnalytic/HalfTiltEnd.lean) applies `FirstChaosProfile.phase_budget`.
-- On $[0.75881,0.7963]$, [HalfTiltReprice](../Grothe/LowerAnalytic/HalfTiltReprice.lean)
+- On $[0.7588,0.7963]$, [HalfTiltReprice](../Grothe/LowerAnalytic/HalfTiltReprice.lean)
   and [HalfTiltFourth](../Grothe/LowerAnalytic/HalfTiltFourth.lean) derive the two supporting
   planes from the current rows. The native check
   [`row03_covers`](../Grothe/Lower/HalfTiltNode.lean) finds a usable Stein node in every
@@ -143,7 +143,7 @@ splits the real pairing at amplitudes $0.75881$, $0.7963$ and $0.88175$.
   [HalfTiltGlobal](../Grothe/LowerAnalytic/HalfTiltGlobal.lean) checks the continuous
   coverage and the rational quadratic maxima.
 
-The intermediate transfer `lower_of_comparisons` derives $200000/142633\le K$ from
+The intermediate transfer `lower_of_comparisons` derives $1000000000/713164237\le K$ from
 `SphereComparison` and `ProfileComparison`. Both ask for a linear correction to each
 cubic test. Neither quantifies over the unimodular pair.
 
@@ -242,7 +242,12 @@ values of an integral over one complex Gaussian. Lean proves concavity in the
 noise variance, including at zero, using a [small-ball inequality](../Grothe/LowerAnalytic/HalfTiltSmallBall.lean)
 and [angular averaging](../Grothe/LowerAnalytic/HalfTiltAngular.lean). A
 [three-point check](../Grothe/LowerAnalytic/HalfTiltThree.lean) then bounds each
-peak without differentiating the integral. The [positive integral formula](../Grothe/LowerAnalytic/HalfTiltFormula.lean)
+peak without differentiating the integral. For the priced integral $J$, both
+neighbours $J(x-h)$ and $J(x+h)$ are at most $J(x)$. By concavity,
+$2J(x)-\min\{J(x-h),J(x+h)\}$ bounds the whole peak. The
+[profile prices](../Grothe/LowerAnalytic/HalfTiltPrices.lean) use this bound directly
+and charge the clipping loss separately at the Row 6 endpoint.
+The [positive integral formula](../Grothe/LowerAnalytic/HalfTiltFormula.lean)
 removes the second Gaussian by integration by parts. The
 [quadrature error bound](../Grothe/LowerAnalytic/HalfTiltApprox.lean) and
 [integer evaluator](../Grothe/LowerAnalytic/HalfTiltInteger.lean) give

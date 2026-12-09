@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.4022000518 < K_G^{\mathbb C} \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots
+1.402201552 < K_G^{\mathbb C} \le 1.4044916624 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -15,7 +15,7 @@ value.
 
 | | value | theorem |
 |---|---|---|
-| lower bound | $1.4022000518 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
+| lower bound | $1.402201552 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
 | upper bound | $K_G^{\mathbb C} \le 1.4044916624$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.4022000518 < K}$ | $\mathbf{K\le 1.4044916624}$ |
+| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402201552 < K}$ | $\mathbf{K\le 1.4044916624}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -96,7 +96,7 @@ definitions, so reading it is enough to know what the theorems say:
   `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044916624$.
 - $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
   this target.
-- `Grothe.Statement.half_tilt_endpoint` proves $200000/142633 \le K_G^{\mathbb C}$.
+- `Grothe.Statement.half_tilt_endpoint` proves $1000000000/713164237 \le K_G^{\mathbb C}$.
   The lower bound in `main_bounds` rounds this reciprocal strictly downward.
 
 [Statement](Grothe/Statement.lean) · [Upper bound](Grothe/Upper/Result.lean) · [Both bounds](Grothe/MainResult.lean).
@@ -105,13 +105,13 @@ definitions, so reading it is enough to know what the theorems say:
 
 On standard complex Gaussian space let $P_{p,q}$ project onto the Wick chaos of bidegree $(p,q)$.
 The witness is $T=P_{1,0}-(7519/10000)P_{2,1}$. Its scalar cap is
-$B=713165/1000000$, so $1/B=200000/142633$.
+$B=713164237/1000000000$, so $1/B=1000000000/713164237$.
 [Witness and transfer](Grothe/LowerAnalytic/HalfTiltResult.lean) · [Exact constants](docs/CONSTANTS.md#behind-the-lower-bound).
 
 1. **Transfer.** The normalized Gaussian vector $z/\lVert z\rVert$ gives a vector payoff tending to one.
    A scalar cap for every dimension $n\ge2$ then gives $K_G^{\mathbb C}\ge 1/B$ by finite-matrix transfer.
 2. **Scalar cap.** For unimodular $f,g$ put $t=\lVert P_{1,0}((f+g)/2)\rVert$.
-   The [outer ranges](Grothe/LowerAnalytic/HalfTiltResult.lean) $t\le0.75881$ and $t\ge0.88175$
+   The [outer ranges](Grothe/LowerAnalytic/HalfTiltResult.lean) $t\le0.7588$ and $t\ge0.88175$
    use the existing [node caps](Grothe/LowerAnalytic/CapNodes.lean). In the interior, rotation
    aligns the first-chaos projection with one coordinate. The proof separates the cubic terms
    involving that coordinate from a cubic in the remaining coordinates.

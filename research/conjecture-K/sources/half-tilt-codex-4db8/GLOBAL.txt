@@ -1,5 +1,5 @@
 An all-amplitude comparison for the cubic witness at ε = 7519/10000
-codex-4db8 • #1241, #1245 • §8.14 • P + C, author only
+codex-4db8 • #1241, #1245, #1260 • §8.14 • P + C, author only
 
 Claim and proof status
 
@@ -8,10 +8,10 @@ Let P and Q be the complex Gaussian orthogonal projections of bidegrees
 exp(−|z|²)/π. Let f,g be measurable and of modulus one. Then, with the
 analytic and computational inputs listed below,
 
-  V = Re ⟨f,(P−εQ)g⟩ ≤ .713165.                                    (1)
+  V = Re ⟨f,(P−εQ)g⟩ ≤ .713164237.                                    (1)
 
 The same ε is used everywhere. The resulting research lower bound is
-K_G^ℂ ≥ 200000/142633 > 1.4022. This depends on the author-only
+K_G^ℂ ≥ 1000000000/713164237 > 1.402201552. This depends on the author-only
 six-sector comparison in §7.5.17. Sections 1–4 give a paper proof using
 archived rows and a weighted Gram estimate. Section 5 and Appendix A
 give the Lean reduction using the current rows. Its transfer theorem
@@ -184,11 +184,10 @@ identity in CONSUMER.txt for physical trial mG now gives
 
 Only Row 6 below .812 can require clipping, by (3). When v*>U we use
 B(U)−pU and bound the squared-distance charge using t≥.7963. Otherwise
-we take an upper tangent to B(v)−pv over [0,U]. Concavity follows by
-the radially decreasing density argument in CONSUMER.txt. For tangent
-abscissa a₀ with value bounded above by F and derivative in [l,h], the
-uniform upper bound is F+max(−a₀ l,(U−a₀)h). The replay uses the integer
-Rice quadrature of §8.13(ii) with the listed subdivision multipliers.
+we apply the three-sample bound of §5.1 to the concave function
+J(v)=B(v)−pv. The abscissae, widths and upper bounds are tabulated in
+HalfTiltPrices.lean and HalfTiltThree.lean. The independent replay uses
+the integer Rice quadrature of §8.13(ii).
 On [.7963,.812] we take the larger of the clipped and uncut constants.
 
 4. Coverage and transfer
@@ -210,6 +209,10 @@ with the nine profile bands from Grothe/LowerAnalytic/HalfTiltGlobal.lean.
 It checks every coefficient of
 the quadratic majorants against (3)–(7), in increasing powers of t.
 Rounding coefficients upwards is valid since t≥0. The replay checks coverage of [0,.887] and maximizes each quadratic.
+The peak dilations 1.005 and 1.007 give quadratics with the same leading
+coefficient. Their difference is affine, so the changeover can be placed
+at a rational approximation to the crossing. At t=.8505467 the larger
+value is .71316423648761. Both closed bands include the changeover.
 The Lean kernel checks the nine profile bands on [.7963,.887] and uses
 Appendix A and the two exterior bounds for the rest. This
 proves (1) from the individual Gaussian band estimates. The archived
@@ -220,14 +223,14 @@ Finally rotate g by a constant phase to bound the absolute pairing by
 the same number. On the vector test z/‖z‖ the payoff tends to one since
 it is at least 1−(1+ε)/(n+1). The finite-matrix transfer of
 Grothe/LowerAnalytic/Witness.lean and Grothe/Lower/Transfer.lean yields
-1/.713165≤K for every complex Grothendieck bound K. The Lean theorem
+1/.713164237≤K for every complex Grothendieck bound K. The Lean theorem
 applies these steps directly to the conditional scalar comparison.
 
 5. The narrower obligations in the Lean proof
 
 The research replay above covers the whole interval independently. The
 Lean reduction in HalfTiltResult.lean substitutes the existing node caps
-at the two ends. For t≤.75881 transport the mass tangent and four rows
+at the two ends. For t≤.7588 transport the mass tangent and four rows
 of the identity-tail witness. If r=ε/(25/31) and c=94/1953, then
 
   V = r V̂ + (1−r)(t²−‖Pk‖²) + rc‖k‖².
@@ -244,7 +247,7 @@ For the interior, let R project onto the remote cubic space and write
 Each comparison asks for a linear ξ in H₁,₀ for every cubic G in H₂,₁
 with the specified remote norm, in every dimension at least two.
 
-For .75881<t≤.7963, SphereComparison in HalfTiltAligned.lean uses
+For .7588<t≤.7963, SphereComparison in HalfTiltAligned.lean uses
 m=7519/7520 and L=m(.8129036 Z+.1346442 H). At each of the 14 radii w
 in Appendix A it requires
 
@@ -295,21 +298,20 @@ M(√u)/√u through zero bounds this difference by (v−u)M(√u)/(2√u)
 on both sides of u. This gives concavity on the closed half-line.
 Conditioning on W and replacing v by v |Re W|² proves concavity of B.
 
-For J(v)=B(v)−mv/ε take x to be the tabulated tangent abscissa.
-Use h=1/(1000r), where r is the refinement in §3. The replay verifies
+For J(v)=B(v)−mv/ε take x to be the tabulated centre.
+Use h=1/(1000r), where r is the refinement in verify_global.py. The replay verifies
 
   max(J(x−h), J(x+h)) ≤ J(x),
   2J(x) − min(J(x−h), J(x+h)) ≤ C,
 
-where C is the stored upper value at x. Concavity bounds J by J(x)
+where C is the proposed uniform bound. Concavity bounds J by J(x)
 outside [x−h,x+h]. Inside, extrapolate the secant on the opposite
 half-interval. The resulting bound is at most C. Hence the horizontal
-line at height C works throughout the interval. Its slope zero lies
-in all the stored slope intervals. Run the independent value check with
+line at height C works throughout the interval. Run the independent value check with
 
   python3 -IB research/conjecture-K/code/half-tilt-codex-4db8/verify_three.py
 
-The check uses three times the subdivision count of the tangent replay.
+The check multiplies the base subdivision counts by 3r.
 The Lean proofs cover the projection identity, small-ball scaling,
 concavity and secant argument. The independent Python replay uses the
 older integral enclosures. The Lean certificate follows below.
@@ -471,11 +473,11 @@ Appendix A. Fixed-radius trials on the shoulder (#1245)
 
 A.1. The two current rows
 
-Work on .75881≤t≤.7963 in the frame Ph=tZ of (2). Write H=Z(|Z|²−2),
+Work on .7588≤t≤.7963 in the frame Ph=tZ of (2). Write H=Z(|Z|²−2),
 z=Re⟨H,h⟩, p=‖Pk‖₂², q=‖Qh‖₂² and κ=‖k‖₂². Let r be the remote
 projection of k and τ=‖r‖₂=√x. Since QH=H and H has squared
 norm 2, Cauchy–Schwarz gives z²≤2q. Orthogonality gives κ≤1−t²−q.
-By (3), τ²≤π/4−.75881²<.458². The identification of r with the lift of
+By (3), τ²≤π/4−.7588²<.458². The identification of r with the lift of
 the residual pres used in the row calculation is remote_projection in
 HalfTiltRemote.lean. Thus all the tests below use the same τ and z.
 
@@ -600,9 +602,9 @@ which follows by completing the square with q≥z²/2. This gives
 
 The right side is separately convex in t and τ. Its maximum on a
 rectangle is attained at a corner. The grid consists of 15 τ strips,
-each partitioning [.75881,.7963] in t. Of the 32 rectangles, 19 use
+each partitioning [.7588,.7963] in t. Of the 32 rectangles, 19 use
 Row 3, all with τ≥.22. The others use Row 4. Every corner is below
-.713165 by more than 10⁻⁵.
+.713164237 by more than 10⁻⁵.
 
 A.4. Replay and scope of verification
 
@@ -626,7 +628,7 @@ The separate verify_global.py still replays the original §§1–4.
 The Lean steps include (A1), the remote projection and prescribed-radius
 construction (exists_exact_cubic), raw_trial, the square completion
 (blend_bound) and the cover and maxima (grid_bound). The latter checks
-the target .713165 conditional on the supporting planes, including
+the target .713164237 conditional on the supporting planes, including
 GridTrials, which is (A4) for the stored prices. HalfTiltMesh checks the
 five slabs and constructs continuous tests from the rational heights,
 with (A3) conditional on the signed kernel and density enclosures.
