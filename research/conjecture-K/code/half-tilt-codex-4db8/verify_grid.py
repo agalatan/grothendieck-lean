@@ -27,7 +27,7 @@ C = Q(94, 1953)
 ELL = Q(".8129036")
 BETA = Q(".1346442")
 PAD = Q(1, 10**11)
-TARGET = Q(".713165")
+TARGET = Q(".713164237")
 
 
 def row(number):
@@ -65,7 +65,7 @@ def check_grid():
     for lo, hi, cells in table():
         assert lo == previous < hi
         previous = hi
-        end = Q(".75881")
+        end = Q(".7588")
         for a, b, use3, (w, bound), y in cells:
             assert a == end < b and type(use3) is bool
             assert not use3 or lo >= Q(".22")

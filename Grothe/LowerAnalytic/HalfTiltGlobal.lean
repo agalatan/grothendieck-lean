@@ -46,14 +46,14 @@ structure Band where
 The profile inequalities give these coefficients on the indicated intervals. -/
 def bands : List Band := [
     ⟨7963/10000, 203/250, 13735242841/10000000000, -8127955011/5000000000, 1⟩,
-    ⟨203/250, 83/100, 13731275439/10000000000, -8127955011/5000000000, 1⟩,
-    ⟨83/100, 21/25, 14026920419/10000000000, -8304876481/5000000000, 1⟩,
-    ⟨21/25, 847/1000, 1421036883/1000000000, -210343/125000, 1⟩,
-    ⟨847/1000, 4247/5000, 14324982179/10000000000, -1060171/625000, 1⟩,
-    ⟨4247/5000, 1701/2000, 717685679/500000000, -212457/125000, 1⟩,
-    ⟨1701/2000, 2131/2500, 449452581/312500000, -1064399/625000, 1⟩,
-    ⟨2131/2500, 1717/2000, 3613632439/2500000000, -267421/156250, 1⟩,
-    ⟨1717/2000, 887/1000, 3689800389/2500000000, -1091881/625000, 1⟩]
+    ⟨203/250, 83/100, 3432818789/2500000000, -8127955011/5000000000, 1⟩,
+    ⟨83/100, 21/25, 14026920021/10000000000, -8304876481/5000000000, 1⟩,
+    ⟨21/25, 847/1000, 888148021/625000000, -210343/125000, 1⟩,
+    ⟨847/1000, 4247/5000, 2864996401/2000000000, -1060171/625000, 1⟩,
+    ⟨4247/5000, 8505467/10000000, 2870742699/2000000000, -212457/125000, 1⟩,
+    ⟨8505467/10000000, 2131/2500, 14382482387/10000000000, -1064399/625000, 1⟩,
+    ⟨2131/2500, 1717/2000, 14454529511/10000000000, -267421/156250, 1⟩,
+    ⟨1717/2000, 887/1000, 14759199319/10000000000, -1091881/625000, 1⟩]
 
 /-- Every local estimate applies throughout its closed interval. -/
 def LocalBounds (t value : ℝ) (rows : List Band) : Prop :=
@@ -62,12 +62,12 @@ def LocalBounds (t value : ℝ) (rows : List Band) : Prop :=
 
 set_option maxHeartbeats 1600000 in
 private theorem maxima : bands.all (fun r ↦
-    decide (quadMax r.c r.b r.a r.lo r.hi ≤ 713165/1000000)) = true := by
+    decide (quadMax r.c r.b r.a r.lo r.hi ≤ 713164237/1000000000)) = true := by
   decide +kernel
 
 /-- Combine the profile bounds throughout the closed amplitude interval. -/
 theorem profile_cap {t value : ℝ} (ht : 0.7963 ≤ t) (hu : t ≤ 0.887)
-    (h : LocalBounds t value bands) : value ≤ 713165/1000000 := by
+    (h : LocalBounds t value bands) : value ≤ 713164237/1000000000 := by
   have cov : chainTo Band.lo Band.hi (7963/10000) (887/1000) bands = true := by
     decide +kernel
   obtain ⟨r, hr, hl, hh⟩ :=
@@ -76,7 +76,7 @@ theorem profile_cap {t value : ℝ} (ht : 0.7963 ≤ t) (hu : t ≤ 0.887)
   have hv := of_decide_eq_true (List.all_eq_true.mp maxima r hr)
   refine (h r hr hl hh).trans ((quadVal_le_quadMax r.c r.b r.a r.lo r.hi t hl hh).trans ?_)
   have hcast : ((quadMax r.c r.b r.a r.lo r.hi : ℚ) : ℝ) ≤
-      ((713165/1000000 : ℚ) : ℝ) := Rat.cast_le.mpr hv
+      ((713164237/1000000000 : ℚ) : ℝ) := Rat.cast_le.mpr hv
   push_cast at hcast
   exact hcast
 

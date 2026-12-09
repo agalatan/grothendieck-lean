@@ -29,7 +29,7 @@ theorem high_of_energy {t p q s y : ℝ} (hp : 0 ≤ p) (ht : 0.88175 ≤ t)
       + ((1 - (FirstChaos.weight : ℝ)) * (191/250)) * s
       + ((1 - (FirstChaos.weight : ℝ)) * (47/2000)) * (1 - y - t^2 - q)
       - ((1 - (FirstChaos.weight : ℝ)) * (47/2000)) * (y - p - s) ≤ (FirstChaos.cap : ℝ)) :
-    t^2 - 7519/10000 * q - p + 7519/10000 * s ≤ 713165/1000000 := by
+    t^2 - 7519/10000 * q - p + 7519/10000 * s ≤ 713164237/1000000000 := by
   have hpi : √π < 1.77246 := by
     rw [Real.sqrt_lt' (by norm_num)]
     linarith only [Real.pi_lt_d20]

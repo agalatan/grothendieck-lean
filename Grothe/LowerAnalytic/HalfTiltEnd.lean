@@ -46,7 +46,7 @@ theorem high_amplitude (hcaps : TailNodeCaps (nuHat (47/2000)))
     {n : ℕ} (hn : 2 ≤ n) {f g : L2G n}
     (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n)))
     (ht : 0.88175 ≤ tOf n f g) :
-    VOf n (7519/10000) 0 f g ≤ 713165/1000000 := by
+    VOf n (7519/10000) 0 f g ≤ 713164237/1000000000 := by
   have h := FirstChaosProfile.phase_budget hcaps hn hf hg
   have hsum : ‖hOf n f g‖ ^ 2 = 1 - ‖kOf n f g‖ ^ 2 := by
     linarith only [normSq_hOf_add_normSq_kOf n hf hg]

@@ -59,31 +59,22 @@ theorem ThreeValues.bound {F : ℝ → ℝ} {x h C : ℝ} (ht : ThreeValues F x 
 /-- Mesh widths used by the independent three-value replay. -/
 def Band.step (b : Band) : ℚ :=
   if b.lo < 847/1000 then 1/1000 else if b.lo < 4247/5000 then 1/2000
-  else if b.lo < 1701/2000 then 1/3000 else if b.lo < 1717/2000 then 1/2000
+  else if b.lo < 8505467/10000000 then 1/3000 else if b.lo < 1717/2000 then 1/2000
   else 1/1000
-
-private theorem signs :
-    bands.all (fun b => decide (0 < b.step ∧ b.step ≤ b.tangent.x ∧
-      b.tangent.low ≤ 0 ∧ 0 ≤ b.tangent.high)) = true := by
-  decide +kernel
 
 /-- The priced function is only sampled at the three specified arguments. -/
 def Sampled (b : Band) (B : ℝ → ℝ) : Prop :=
-  ThreeValues (fun v => B v - (b.scale : ℝ)/(7519/10000)*v) b.tangent.x b.step b.tangent.value
+  ThreeValues (fun v => B v - (b.scale : ℝ)/(7519/10000)*v) b.peak.x b.step b.peak.value
 
-theorem tangent_of_samples {b : Band} (hb : b ∈ bands) {B : ℝ → ℝ}
+theorem peak_of_samples {b : Band} (hb : b ∈ bands) {B : ℝ → ℝ}
+    (hh : 0 < (b.step : ℝ)) (hx : (b.step : ℝ) ≤ b.peak.x)
     (hc : ConcaveOn ℝ (Ici 0) B) (ht : Sampled b B)
     (he : 1 < b.stretch → B b.energy - (b.scale : ℝ)/(7519/10000)*b.energy ≤ riceEndpoint) :
-    TangentEstimate b B := by
-  obtain ⟨hh, hx, hl, hr⟩ := of_decide_eq_true (List.all_eq_true.mp signs b hb)
+    PeakEstimate b B := by
   have ha := scale_pos hb
   have hp : 0 ≤ (b.scale : ℝ)/(7519/10000) := by positivity
   have h : ConcaveOn ℝ (Ici 0) (fun v => B v - (b.scale : ℝ)/(7519/10000)*v) :=
     hc.sub ((convexOn_id (convex_Ici _)).smul hp)
-  refine ⟨⟨0, by exact_mod_cast hl, by exact_mod_cast hr, ?_⟩, he⟩
-  intro v hv _
-  rw [zero_mul, add_zero]
-  exact ThreeValues.bound ht h (by exact_mod_cast hh)
-    (sub_nonneg.mpr (by exact_mod_cast hx)) hv
+  exact ⟨fun _ hv ↦ ThreeValues.bound ht h hh (sub_nonneg.mpr hx) hv, he⟩
 
 end Grothe.LowerAnalytic.HalfTilt

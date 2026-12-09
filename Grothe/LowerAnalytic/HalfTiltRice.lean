@@ -70,7 +70,7 @@ structure RiceSamples : Prop where
 private theorem profile_signs :
     bands.all (fun b => decide
       (0 ≤ b.baseLinear - 2*b.baseCubic ∧ 0 ≤ b.baseCubic ∧
-       0 < b.step ∧ b.step < b.tangent.x)) = true := by decide +kernel
+       0 < b.step ∧ b.step < b.peak.x)) = true := by decide +kernel
 
 theorem prices_of_samples (h : RiceSamples) : RicePrices := by
   constructor
@@ -84,12 +84,12 @@ theorem prices_of_samples (h : RiceSamples) : RicePrices := by
   push_cast at hl'
   have hβ' : (0 : ℝ) ≤ b.baseCubic := by exact_mod_cast hβ
   have hs' : (0 : ℝ) < b.step := by exact_mod_cast hs
-  have hx' : (b.step : ℝ) < b.tangent.x := by exact_mod_cast hx
+  have hx' : (b.step : ℝ) < b.peak.x := by exact_mod_cast hx
   have hp := hs'.trans hx'
   have he (v : ℝ) (hv : 0 < v) :
       rice b.baseLinear b.baseCubic v = sample b.baseLinear b.baseCubic v :=
     rice_plane hl' hβ' hv
-  refine tangent_of_samples hb (rice_concave hl' hβ') ?_ ?_
+  refine peak_of_samples hb hs' hx'.le (rice_concave hl' hβ') ?_ ?_
   · have H := h.peaks b hb
     unfold Sampled at H ⊢
     obtain ⟨h₁, h₂, h₃, h₄⟩ := H

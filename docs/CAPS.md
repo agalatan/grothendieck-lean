@@ -33,7 +33,7 @@ these are theorems. The node caps are the remaining finite information:
   `low_amplitude`, `shoulder_bound` and `high_amplitude`. For `t ≥ 0.88175`,
   [`high_amplitude`](../Grothe/LowerAnalytic/HalfTiltEnd.lean) combines the real payoff estimate
   [`FirstChaosProfile.phase_budget`](../Grothe/LowerAnalytic/FirstChaosProfile.lean) with a bound on
-  the half-difference energy. This gives the cap `713165/1000000` for the pure cubic witness.
+  the half-difference energy. This gives the cap `713164237/1000000000` for the pure cubic witness.
 
 The mass row uses the explicit quadratic and affine branches of its potential. Lean checks the spectral
 majorant on each branch, then checks the chords between certified scales throughout the fourth-moment

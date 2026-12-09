@@ -306,6 +306,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.normal_four
 #print axioms Grothe.LowerAnalytic.HalfTilt.normal_six
 #print axioms Grothe.LowerAnalytic.HalfTilt.panelMean_bound
+#print axioms Grothe.LowerAnalytic.HalfTilt.peak_of_samples
 #print axioms Grothe.LowerAnalytic.HalfTilt.physical_identities
 #print axioms Grothe.LowerAnalytic.HalfTilt.planeScore_int
 #print axioms Grothe.LowerAnalytic.HalfTilt.planeScore_nonneg
@@ -366,7 +367,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.square_error
 #print axioms Grothe.LowerAnalytic.HalfTilt.square_integral
 #print axioms Grothe.LowerAnalytic.HalfTilt.standard_joint
-#print axioms Grothe.LowerAnalytic.HalfTilt.tangent_of_samples
 #print axioms Grothe.LowerAnalytic.HalfTilt.tensor_error
 #print axioms Grothe.LowerAnalytic.HalfTilt.trialModuli_smul
 #print axioms Grothe.LowerAnalytic.HalfTilt.trial_bound
