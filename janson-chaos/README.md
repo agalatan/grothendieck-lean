@@ -248,6 +248,24 @@ The same argument gives the mass constant $`1479/10000`$ at the parameters of
 the complex Grothendieck witness. The [application to row 06](../scratch/AngularReserve.lean)
 is checked separately with [the two-package script](../scripts/check_angular_clipping.sh).
 
+The [finite-matrix application](../scratch/AngularMass.lean) supplies the angular
+estimate to the same transfer as the root theorem. It reaches the strict bound
+$1.40205530623$ from the original node caps and existence of a Grothendieck
+bound. The proof of the angular reserve uses only the standard Lean axioms.
+The transfer retains its original row certificates.
+
+To reproduce the application on this research branch, run from the repository root
+
+```sh
+lake build Grothe.LowerAnalytic.FirstChaosProfile
+(cd janson-chaos && lake build Chaos.AngularClipping)
+bash scripts/check_angular_clipping.sh
+python3 -IB -O tools/check_angular_clipping.py
+```
+
+[Issue #1251](https://github.com/agalatan/grothendieck-lean/issues/1251) records
+the verification by codex-a6e3 and the separation from the root PR.
+
 ## Building the paper
 
 Run `latexmk -pdf main.tex` here. The bibliography is in the source.
