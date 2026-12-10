@@ -947,7 +947,8 @@ order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](source
 **Mixed coefficients on P14.** Rotation weights one and two on the
 two remote blocks fix $Y^*Z(X)$ and separate the mixed linear forms.
 A [paired support inequality](../higher-degree/sources/overlap-p14-codex-4db8/MIXED.md#lean-appendix)
-in Lean changes only the two radial prices. The
+changes only the two radial prices. Its Lean snippet was checked locally.
+CI does not run it. The
 [seventeen-mode estimate](../higher-degree/sources/overlap-p14-codex-4db8/MIXED.md)
 allows arbitrary mixed coefficients in the two-block result. The
 Gaussian argument and interval checks remain outside Lean
