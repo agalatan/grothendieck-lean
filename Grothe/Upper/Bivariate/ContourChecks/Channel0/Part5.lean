@@ -16,38 +16,36 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps0_15 : List Nat := [
-  4, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 16, 32, 64, 64, 128
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 ]
 
 theorem newReg0_part15 :
-    checkPartBool (q1Unit 11)
+    checkPartBool (q1Unit 12)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRegRQ (⟨0, by decide⟩ : Fin 4)))
-      1612 newRegSteps0_15 = true := by
+      2736 newRegSteps0_15 = true := by
   decide +kernel
 
-def newMeanArcs0_0 : List (Rat × List Nat) := [
-  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
+def newRegSteps0_16 : List Nat := [
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 ]
 
-theorem newMean0_part0 :
-    sumSimpsonArcs (q1Unit 12)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
-        (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      0 newMeanArcs0_0
-      0 = some 3553801420823347930812 := by
+theorem newReg0_part16 :
+    checkPartBool (q1Unit 12)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
+        (newRegRQ (⟨0, by decide⟩ : Fin 4)))
+      2800 newRegSteps0_16 = true := by
   decide +kernel
 
-def newMeanArcs0_1 : List (Rat × List Nat) := [
-  (12 / 25, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
+def newRegSteps0_17 : List Nat := [
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
 ]
 
-theorem newMean0_part1 :
-    sumSimpsonArcs (q1Unit 12)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
-        (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      64 newMeanArcs0_1
-      3553801420823347930812 = some 7106385298511250468344 := by
+theorem newReg0_part17 :
+    checkPartBool (q1Unit 12)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
+        (newRegRQ (⟨0, by decide⟩ : Fin 4)))
+      2864 newRegSteps0_17 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

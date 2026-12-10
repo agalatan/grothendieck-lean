@@ -66,16 +66,16 @@ private lemma heCayleyQ : seCayleyQ ^ 2 + ceCayleyQ ^ 2 = 1 := by
 
 private lemma gSmoothedCayleyLp_eq_nat :
     gSmoothedCayleyLp =
-      (memLp_smoothMap ((1085776 : ℝ) / 1137305) ((338457 : ℝ) / 1137305)
-        ((2339599 : ℝ) / 2577649) ((1081920 : ℝ) / 2577649)
+      (memLp_smoothMap ((13736459 : ℝ) / 14388541) ((4282500 : ℝ) / 14388541)
+        ((15924976 : ℝ) / 17494985) ((7243593 : ℝ) / 17494985)
         (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
         (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)).toLp
-      (smoothMap ((1085776 : ℝ) / 1137305) ((338457 : ℝ) / 1137305)
-        ((2339599 : ℝ) / 2577649) ((1081920 : ℝ) / 2577649) fCayleyTCell) := by
-  have hct : (ctCayleyQ : ℝ) = (1085776 : ℝ) / 1137305 := by norm_num [ctCayleyQ]
-  have hst : (stCayleyQ : ℝ) = (338457 : ℝ) / 1137305 := by norm_num [stCayleyQ]
-  have hse : (seCayleyQ : ℝ) = (2339599 : ℝ) / 2577649 := by norm_num [seCayleyQ]
-  have hce : (ceCayleyQ : ℝ) = (1081920 : ℝ) / 2577649 := by norm_num [ceCayleyQ]
+      (smoothMap ((13736459 : ℝ) / 14388541) ((4282500 : ℝ) / 14388541)
+        ((15924976 : ℝ) / 17494985) ((7243593 : ℝ) / 17494985) fCayleyTCell) := by
+  have hct : (ctCayleyQ : ℝ) = (13736459 : ℝ) / 14388541 := by norm_num [ctCayleyQ]
+  have hst : (stCayleyQ : ℝ) = (4282500 : ℝ) / 14388541 := by norm_num [stCayleyQ]
+  have hse : (seCayleyQ : ℝ) = (15924976 : ℝ) / 17494985 := by norm_num [seCayleyQ]
+  have hce : (ceCayleyQ : ℝ) = (7243593 : ℝ) / 17494985 := by norm_num [ceCayleyQ]
   refine toLp_congr_fn memLp_fSmoothedCayley _ ?_
   unfold fSmoothedCayley
   rw [hct, hst, hse, hce]
@@ -162,9 +162,9 @@ private lemma newHChan_dominated (m : Fin 4) : DominatedKernel (radialKernel (ne
 
 private lemma newHChan_mem (m : Fin 4) (n : ℕ) (hn : n < newLastIndex m + 1) :
     mem (newHChan m n) ((newHeadIntervals m).getD n zeroI) := by
-  have hdCayleyR : ((1085776 : ℝ) / 1137305) ^ 2 + ((338457 : ℝ) / 1137305) ^ 2 = 1 := by
+  have hdCayleyR : ((13736459 : ℝ) / 14388541) ^ 2 + ((4282500 : ℝ) / 14388541) ^ 2 = 1 := by
     norm_num
-  have heCayleyR : ((2339599 : ℝ) / 2577649) ^ 2 + ((1081920 : ℝ) / 2577649) ^ 2 = 1 := by
+  have heCayleyR : ((15924976 : ℝ) / 17494985) ^ 2 + ((7243593 : ℝ) / 17494985) ^ 2 = 1 := by
     norm_num
   fin_cases m
   · dsimp only [newHChan, newHeadIntervals]
@@ -238,7 +238,7 @@ private lemma newHChan_tail (m : Fin 4) :
       memLp_fTigWide32 hnewP3 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg3_ok newMean3_ok J
 
-theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 712006471275991735041268937402) := by
+theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 712007043987101754934899626638) := by
   obtain ⟨hBase, hsBase, hdBase, hmBase, heBase⟩ := Channels.exists_certified_channels
   have hlenBase (p : Fin 6) : (Channels.headIntervals p).length ≤ 320 + 1 := by
     rw [Channels.head_length]; simp only [Channels.lastIndex]; split <;> decide
@@ -275,7 +275,7 @@ theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 7120064712759917350412689374
     (by dsimp only [residual]; push_cast; exact le_rfl)
     (by exact_mod_cast residual_lt_center)
   have hv :
-      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 712006471275991735041268937402 := by
+      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 712007043987101754934899626638 := by
     rw [center, residual_eq]; norm_num
   rwa [← hv]
 

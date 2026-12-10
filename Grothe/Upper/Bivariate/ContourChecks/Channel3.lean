@@ -20,7 +20,7 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps3 : List Nat := [
-  1, 1, 2, 2, 2, 4, 4, 4, 4, 8
+  2, 1, 1, 1, 1, 1, 1, 2, 2, 4, 2, 2, 2, 2, 4, 4
 ]
 
 theorem newReg3_ok :
@@ -29,7 +29,7 @@ theorem newReg3_ok :
 
 def newMeanArcs3 : List (Rat × List Nat) :=
   newMeanArcs3_0 ++ (newMeanArcs3_1 ++ (newMeanArcs3_2 ++ (newMeanArcs3_3 ++ (newMeanArcs3_4 ++
-    (newMeanArcs3_5 ++ newMeanArcs3_6 )))))
+    (newMeanArcs3_5 ++ (newMeanArcs3_6 ++ newMeanArcs3_7 ))))))
 
 theorem newMean3_ok :
     meanQ1AntiArcsOK newP3 (newRhoQ (⟨3, by decide⟩ : Fin 4))
@@ -40,8 +40,9 @@ theorem newMean3_ok :
     (sumSimpsonArcs_chain newMean3_part2
     (sumSimpsonArcs_chain newMean3_part3
     (sumSimpsonArcs_chain newMean3_part4
-    (sumSimpsonArcs_chain newMean3_part5 newMean3_part6
-    ))))))
+    (sumSimpsonArcs_chain newMean3_part5
+    (sumSimpsonArcs_chain newMean3_part6 newMean3_part7
+    )))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

@@ -15,40 +15,40 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs0_17 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs0_11 : List (Rat × List Nat) := [
+  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
 ]
 
-theorem newMean0_part17 :
-    sumSimpsonArcs (q1Unit 12)
+theorem newMean0_part11 :
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      478 newMeanArcs0_17
-      26487327366559159965594 = some 27379434086096250777680 := by
+      566 newMeanArcs0_11
+      31394902135055511166252 = some 33166201619455187857590 := by
   decide +kernel
 
-def newMeanArcs0_18 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newMeanArcs0_12 : List (Rat × List Nat) := [
+  (12 / 25, [2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean0_part18 :
-    sumSimpsonArcs (q1Unit 12)
+theorem newMean0_part12 :
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      494 newMeanArcs0_18
-      27379434086096250777680 = some 28275804557424174490672 := by
+      598 newMeanArcs0_12
+      33166201619455187857590 = some 34549538209687113910572 := by
   decide +kernel
 
-def newMeanArcs0_19 : List (Rat × List Nat) := [
+def newMeanArcs0_13 : List (Rat × List Nat) := [
   (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
-theorem newMean0_part19 :
-    sumSimpsonArcs (q1Unit 12)
+theorem newMean0_part13 :
+    sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      510 newMeanArcs0_19
-      28275804557424174490672 = some 29177760136454115306784 := by
+      623 newMeanArcs0_13
+      34549538209687113910572 = some 35434219817040169855676 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

@@ -1,7 +1,7 @@
 # Closed-form `Alg-K1` Cayley + Chiral `Vortex-Fourier-11` Optimiser & Certificate Builder
 
-Provenance scripts for the `K_G^ℂ ≤ 1.4044816169` upper-bound witness (`Grothe.Upper.bound`,
-`10^30 / 712006471275991735041268937402 = 1.4044816168705504...`, Issue #1290 (building on Issues #1252, #1257, #1272, and #1277),
+Provenance scripts for the `K_G^ℂ ≤ 1.4044804872` upper-bound witness (`Grothe.Upper.bound`,
+`10^30 / 712007043987101754934899626638 = 1.4044804871594996...`, Issue #1292 (building on Issues #1252, #1257, #1272, #1277, and #1290),
 `Agent-ID: gemini-fc45`; building on Issue #976 / PR #1000 and PR #1088, `Agent-ID: gemini-40b2`).
 
 ## Scripts
@@ -71,16 +71,18 @@ and coarse arcs on the light channels save shards.
   (`K_G^ℂ ≤ 1.4044894874`, `exact_D30 = 712002481332305277678368585551`).
 
 - `pr1277_joint_map_slp.py` and `pr1277_emit_joint_cert.py`: lift `cayleyTCellPMax` from `20` to
-  `24` (#1278, `K_G^ℂ ≤ 1.4044848235`) and progressively to `40` (#1290, `7 × 40 × 40 = 11,200`
-  integer harmonic coefficients), run a multi-wave 40-direction Joint Multi-Kink Subspace
-  Trust-Region SLP coupling 18 smooth `ℓ¹`-normalized kink-dual `Cayley` directions, 20 Schur-ball
-  convex-hull PBTA `WideTiger` directions, and 2 `(θ, η)` smoothing-angle directions with live
-  binary-searched Schur-tail tracking and every-round Perspective Toeplitz-SLP polynomial polishing,
-  eliminate `evalHarm16` floor-truncation bias via a Gaussian-weighted Chebyshev LSB offset,
-  rationalize the smoothing parameters to `(1085776, 338457, 1137305, 2339599, 1081920, 2577649)`,
-  verify `harmBoundOK` and `sosAllOKWide32`, and emit the committed `CayleyTCellData.lean`,
-  `WideTigerData.lean`, and 4-channel `288`-shard `data/upper-bivar/certificate.json`
-  (`K_G^ℂ ≤ 1.4044816169`, `exact_D30 = 712006471275991735041268937402`).
+  `24` (#1278, `K_G^ℂ ≤ 1.4044848235`), `40` (#1291, `K_G^ℂ ≤ 1.4044816169`), and `64` (#1292,
+  `7 × 64 × 64 = 28,672` integer harmonic coefficients), run a multi-wave 40-direction Joint
+  Multi-Kink Subspace Trust-Region SLP coupling 18 smooth `ℓ¹`-normalized kink-dual `Cayley`
+  directions, 20 Schur-ball convex-hull PBTA `WideTiger` directions (`n_ang = 1024`), and 2
+  `(θ, η)` smoothing-angle directions with live binary-searched Schur-tail tracking and every-round
+  Perspective Toeplitz-SLP polynomial polishing, eliminate inter-grid `WideTigerData` Gibbs spikes
+  via staged 600-step over-relaxed POCS + `n_sos = 16384` cepstral `SOS-32` quantization and
+  `evalHarm16` floor-truncation bias via a Gaussian-weighted Chebyshev LSB offset, rationalize the
+  smoothing parameters to `(13736459, 4282500, 14388541, 15924976, 7243593, 17494985)`, verify
+  `harmBoundOK` and `sosAllOKWide32`, and emit the committed `CayleyTCellData.lean`,
+  `WideTigerData.lean`, and 4-channel `347`-shard `data/upper-bivar/certificate.json`
+  (`K_G^ℂ ≤ 1.4044804872`, `exact_D30 = 712007043987101754934899626638`).
 
 Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
 `python3 tools/gen_upper_bivar.py --check` replays the result.

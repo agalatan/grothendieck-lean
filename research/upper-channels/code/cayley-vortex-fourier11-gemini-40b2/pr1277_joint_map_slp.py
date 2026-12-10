@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Multi-Wave Joint 40-Direction Multi-Kink Subspace Trust-Region SLP Campaign:
 Co-optimizes:
-  1. `CayleyTCellData` (`W_cur` in `7 x pMax x pMax`, `pMax` up to 40, 18 smooth l1-normalized kink-dual directions),
+  1. `CayleyTCellData` (`W_cur` in `7 x pMax x pMax`, `pMax` up to 64, 18 smooth l1-normalized kink-dual directions),
   2. `WideTigerData` (`C_tig` in `64 x 112 x 144`, 20 Schur-ball convex-hull PBTA directions),
   3. Krawtchouk-OU smoothing angles `(theta, eta)` (2 exact finite-diff directions, rationalized via Euclid),
   4. All candidate channel preprocessors (`(P, Q)` up to `(92, 68)`, `R_tig` up to `60`, `P_phase` via `p1257` SLP),
@@ -67,6 +67,28 @@ Reproducing Issue #1290 (`1.4044848235 -> 1.4044816169`, `pMax: 24 -> 40` + live
         --joint-npz /tmp/pr1277_opt/wave9_quantized_joint.npz \\
         --specs-json /tmp/pr1277_opt/wave9_quantized_specs.json \\
         --deg-p-cayley 78 --deg-q-cayley 58 --deg-p-tiger 52 --repo <target-worktree>
+
+Reproducing Issue #1292 (`1.4044816169 -> 1.4044804872`, `pMax: 40 -> 64` + staged POCS-600 `SOS-32` + fine secondary `TM2`):
+  Starting directly from PR #1291 (`349823177a3be5d1f0a74df0b454409d35193e71`, or continuing from `wave9_ckpt_joint.npz`):
+  - Wave 10 (`pMax=52`, `n_ang=1024`, 64-bit `TM2`-safe `(78, 58)` / `52` degrees, 12 rounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1291 --out-dir /tmp/pr1292_opt --p-max 52 --rounds 12 --rng-base 10026 \\
+        --deg-p-cayley 78 --deg-q-cayley 58 --deg-p-tiger 52 --n-ang 1024 --tr-profile glide \\
+        --live-schur-tails --pocs-sos32 --max-den 3500 --tau-c 1e-8 --tau-q 5e-9 \\
+        --lsb-polish per-harmonic --ckpt-prefix wave10
+  - Wave 11 (`pMax=64`, `n_ang=1024`, unthrottled `eta` glide + staged 600-step over-relaxed POCS `SOS-32`, 14 rounds,
+    reaching continuous LP `1.4044803292` and quantized LP `1.4044803437`):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1291 --out-dir /tmp/pr1292_opt --p-max 64 --rounds 14 --rng-base 11026 \\
+        --resume-ckpt /tmp/pr1292_opt/wave10_ckpt_joint.npz --resume-specs /tmp/pr1292_opt/wave10_ckpt_specs.json \\
+        --deg-p-cayley 78 --deg-q-cayley 58 --deg-p-tiger 52 --n-ang 1024 --tr-profile glide --eta-max 1.56 \\
+        --live-schur-tails --pocs-sos32 --n-sos 16384 --max-den 4500 --tau-c 2e-9 --tau-q 1e-9 \\
+        --lsb-polish per-harmonic --ckpt-prefix wave11b
+  - Emit Lean data files and `data/upper-bivar/certificate.json` (`K_G^C <= 1.4044804872`, 347 shards):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_emit_joint_cert.py \\
+        --joint-npz /tmp/pr1292_opt/wave11b_quantized_joint.npz \\
+        --specs-json /tmp/pr1292_opt/wave11b_quantized_specs.json \\
+        --deg-p-cayley 78 --deg-q-cayley 58 --deg-p-tiger 52 --max-shards 360 --repo <target-worktree>
 
 Agent-ID: gemini-fc45
 """
@@ -577,6 +599,155 @@ def quantize_sparse_sos32_exact(
     }
 
 
+def quantize_sos32_exact_pocs(
+    C_modes: np.ndarray,
+    mask: np.ndarray,
+    tau_c: float = 2.0e-9,
+    tau_q: float = 1.0e-9,
+    n_sos: int = 16384,
+) -> dict[str, Any]:
+    """Staged 600-step over-relaxed POCS (`(260, 0.75) -> (220, 0.35) -> (120, 0.0)` on `n_pocs = 4096`)
+    + high-resolution cepstral spectral factorization (`n_sos = 16384`) for `WideTigerData`.
+    Eliminates inter-grid Gibbs spikes locally without uniform radial cell shrinkage, cutting
+    `SOS-32` quantization loss ~10x (`+141.7e-9 -> +14.5e-9`)."""
+    M, N1, N2 = C_modes.shape
+    K = N1 * N2
+    S = float(1 << 32)
+    cap = 1 << 64
+    rmax = math.sqrt(1.0 - 4.5e-7)
+
+    Cf = (C_modes * mask).reshape(M, K).copy()
+    mf = mask.reshape(M, K)
+    n_pocs = 4096
+
+    pad_chk = np.zeros((8192, K), dtype=np.complex128)
+    pad_chk[:M] = Cf
+    mx = np.max(np.abs(np.fft.ifft(pad_chk, axis=0) * 8192), axis=0)
+    bad = np.where(mx > rmax)[0]
+    for n_it, relax in ((260, 0.75), (220, 0.35), (120, 0.0)):
+        if len(bad) == 0:
+            break
+        sub = Cf[:, bad]
+        msub = mf[:, bad]
+        pad = np.zeros((n_pocs, len(bad)), dtype=np.complex128)
+        for _ in range(n_it):
+            pad[:M] = sub * msub
+            pad[M:] = 0.0
+            v = np.fft.ifft(pad, axis=0) * n_pocs
+            ab = np.abs(v)
+            ov = ab > rmax
+            if not np.any(ov):
+                break
+            v[ov] *= np.maximum(0.0, rmax - relax * (ab[ov] - rmax)) / ab[ov]
+            sub = (np.fft.fft(v, axis=0) / n_pocs)[:M] * msub
+        Cf[:, bad] = sub
+        pad_chk[:, bad] = 0.0
+        pad_chk[:M, bad] = sub
+        mx_sub = np.max(np.abs(np.fft.ifft(pad_chk[:, bad], axis=0) * 8192), axis=0)
+        bad = bad[mx_sub > math.sqrt(1.0 - 2.2e-7)]
+
+    Cre = np.zeros((M, K), dtype=np.int64)
+    Cim = np.zeros((M, K), dtype=np.int64)
+    Qre = np.zeros((M, K), dtype=np.int64)
+    Qim = np.zeros((M, K), dtype=np.int64)
+
+    def calc_sos_py(cr: np.ndarray, ci: np.ndarray, qr: np.ndarray, qi: np.ndarray) -> np.ndarray:
+        cro, cio, qro, qio = cr.astype(object), ci.astype(object), qr.astype(object), qi.astype(object)
+        e0 = np.sum(cro * cro + cio * cio + qro * qro + qio * qio, axis=0)
+        tl = np.zeros(cr.shape[1], dtype=object)
+        for m in range(1, M):
+            re_m = np.sum(cro[m:] * cro[:-m] + cio[m:] * cio[:-m] + qro[m:] * qro[:-m] + qio[m:] * qio[:-m], axis=0)
+            im_m = np.sum(cio[m:] * cro[:-m] - cro[m:] * cio[:-m] + qio[m:] * qro[:-m] - qro[m:] * qio[:-m], axis=0)
+            tl += 2 * (np.abs(re_m) + np.abs(im_m))
+        return e0 + tl
+
+    thr_c = int(round(tau_c * S))
+    thr_q = int(round(tau_q * S))
+    max_ratio = 0.0
+    for c0 in range(0, K, 256):
+        c1 = min(K, c0 + 256)
+        sub = Cf[:, c0:c1]
+        cr = np.rint(sub.real * S).astype(np.int64)
+        ci = np.rint(sub.imag * S).astype(np.int64)
+        small_c = (np.abs(cr) <= thr_c) & (np.abs(ci) <= thr_c)
+        cr[small_c] = 0
+        ci[small_c] = 0
+
+        qr = np.zeros_like(cr)
+        qi = np.zeros_like(ci)
+        nz = (cr != 0) | (ci != 0)
+        act_cols = np.where(np.any(nz, axis=0))[0]
+        if len(act_cols) > 0:
+            na = len(act_cols)
+            k_lo = np.argmax(nz[:, act_cols], axis=0)
+            k_hi = (M - 1) - np.argmax(nz[::-1, act_cols], axis=0)
+            B_span = k_hi - k_lo + 1
+            pad_q = np.zeros((n_sos, na), dtype=np.complex128)
+            for j_l, col_i in enumerate(act_cols):
+                kl, bs = int(k_lo[j_l]), int(B_span[j_l])
+                pad_q[:bs, j_l] = (cr[kl : kl + bs, col_i] + 1j * ci[kl : kl + bs, col_i]) / S
+            cq_val = np.fft.ifft(pad_q, axis=0) * n_sos
+            rem_sq = 1.0 - (cq_val.real**2 + cq_val.imag**2)
+            bad_b = np.min(rem_sq, axis=0) < 1.2e-7
+            if np.any(bad_b):
+                idx_b = np.where(bad_b)[0]
+                cur_max = 1.0 - np.min(rem_sq[:, idx_b], axis=0)
+                f_fix = np.sqrt((1.0 - 2.4e-7) / np.maximum(cur_max, 1.0))
+                for jb, fv in zip(idx_b, f_fix):
+                    ci_col = act_cols[jb]
+                    cr[:, ci_col] = np.rint(cr[:, ci_col] * fv).astype(np.int64)
+                    ci[:, ci_col] = np.rint(ci[:, ci_col] * fv).astype(np.int64)
+                    kl, bs = int(k_lo[jb]), int(B_span[jb])
+                    pad_q[:, jb] = 0.0
+                    pad_q[:bs, jb] = (cr[kl : kl + bs, ci_col] + 1j * ci[kl : kl + bs, ci_col]) / S
+                cq_val[:, idx_b] = np.fft.ifft(pad_q[:, idx_b], axis=0) * n_sos
+                rem_sq[:, idx_b] = 1.0 - (cq_val[:, idx_b].real**2 + cq_val[:, idx_b].imag**2)
+
+            rem_t = np.maximum(rem_sq - 5.0e-8, 1.0e-14)
+            cep = np.fft.fft(0.5 * np.log(rem_t), axis=0) / n_sos
+            cep_p = np.zeros_like(cep)
+            cep_p[0] = cep[0]
+            cep_p[1 : n_sos // 2] = 2.0 * cep[1 : n_sos // 2]
+            cep_p[n_sos // 2] = cep[n_sos // 2]
+            q_val = np.exp(np.fft.ifft(cep_p, axis=0) * n_sos)
+            q_c = (np.fft.fft(q_val, axis=0) / n_sos)[:M, :]
+            for j_l, col_i in enumerate(act_cols):
+                bs = int(B_span[j_l])
+                qr[:bs, col_i] = np.rint(q_c[:bs, j_l].real * S).astype(np.int64)
+                qi[:bs, col_i] = np.rint(q_c[:bs, j_l].imag * S).astype(np.int64)
+            small_q = (np.abs(qr) <= thr_q) & (np.abs(qi) <= thr_q)
+            qr[small_q] = 0
+            qi[small_q] = 0
+
+        tot = calc_sos_py(cr, ci, qr, qi)
+        for _ in range(10):
+            ov = [idx_o for idx_o, tv in enumerate(tot) if int(tv) > cap]
+            if not ov:
+                break
+            ov_arr = np.array(ov, dtype=np.int64)
+            rat = np.array([math.sqrt((cap * (1.0 - 6.0e-8)) / float(tot[i])) for i in ov], dtype=np.float64)
+            cr[:, ov_arr] = np.rint(cr[:, ov_arr] * rat[None, :]).astype(np.int64)
+            ci[:, ov_arr] = np.rint(ci[:, ov_arr] * rat[None, :]).astype(np.int64)
+            qr[:, ov_arr] = np.rint(qr[:, ov_arr] * rat[None, :]).astype(np.int64)
+            qi[:, ov_arr] = np.rint(qi[:, ov_arr] * rat[None, :]).astype(np.int64)
+            tot[ov_arr] = calc_sos_py(cr[:, ov_arr], ci[:, ov_arr], qr[:, ov_arr], qi[:, ov_arr])
+
+        for tv in tot:
+            assert int(tv) <= cap, f"SOS32 cap exceeded: {tv} > {cap}"
+            max_ratio = max(max_ratio, float(tv) / float(cap))
+        Cre[:, c0:c1], Cim[:, c0:c1], Qre[:, c0:c1], Qim[:, c0:c1] = cr, ci, qr, qi
+
+    return {
+        "Cre": Cre.reshape(M, N1, N2),
+        "Cim": Cim.reshape(M, N1, N2),
+        "Qre": Qre.reshape(M, N1, N2),
+        "Qim": Qim.reshape(M, N1, N2),
+        "max_sos_ratio": max_ratio,
+        "zero_frac_C": float(np.mean((Cre == 0) & (Cim == 0))),
+        "zero_frac_Q": float(np.mean((Qre == 0) & (Qim == 0))),
+    }
+
+
 def solve_joint_40dir_trust_lp(
     chans: list[dict[str, Any]],
     J_cay: np.ndarray,
@@ -677,14 +848,16 @@ def polish_all_polys(
     deg_p_tiger: int = 48,
 ) -> list[dict[str, Any]]:
     specs = [dict(s) for s in work_specs]
-    dp_lo = 76 if deg_p_cayley == 92 else max(50, deg_p_cayley - 10)
-    dq_lo = 56 if deg_q_cayley == 68 else max(40, deg_q_cayley - 8)
+    dp_lo = 76 if deg_p_cayley >= 78 else max(50, deg_p_cayley - 10)
+    dq_lo = 56 if deg_q_cayley >= 58 else max(40, deg_q_cayley - 8)
     tig_steps = 12 if deg_p_tiger >= 60 else 10
     for _ in range(rounds):
         cur_chans = build_work_chans(specs, rows_cay, mu_tig, ph_mu_881)
         cur_lp = p1257.solve_lp_exact(cur_chans, 321)
         cur_D = cur_lp["D"]
         for j, sp in enumerate(specs):
+            if cur_lp["w"][j] < 1e-9:
+                continue
             kind = sp["kind"]
             oth = [cur_chans[k] for k in range(len(cur_chans)) if k != j]
             if kind == "tcell_cayley":
@@ -733,7 +906,7 @@ def main() -> None:
         default=8,
         help="Number of joint map + polynomial SLP rounds",
     )
-    ap.add_argument("--p-max", type=int, default=24, help="Target Cayley Chebyshev degree cayleyTCellPMax (24..40)")
+    ap.add_argument("--p-max", type=int, default=24, help="Target Cayley Chebyshev degree cayleyTCellPMax (24..64)")
     ap.add_argument("--deg-p-cayley", type=int, default=78, help="Max degree of P(X) for active tcell_cayley channels")
     ap.add_argument("--deg-q-cayley", type=int, default=58, help="Max degree of Q(X) for active tcell_cayley channels")
     ap.add_argument("--deg-p-tiger", type=int, default=48, help="Max degree of P(X) for tig_wide32 channel")
@@ -767,6 +940,14 @@ def main() -> None:
         action="store_true",
         help="Use binary-searched Schur tails and refresh tail_base dynamically across angle/map updates",
     )
+    ap.add_argument("--n-ang", type=int, default=512, help="Angular FFT grid size for WideTiger PBTA/POCS steps")
+    ap.add_argument("--eta-max", type=float, default=None, help="Optional upper clamp on smoothing angle eta")
+    ap.add_argument(
+        "--pocs-sos32",
+        action="store_true",
+        help="Use staged 600-step over-relaxed POCS + high-res cepstral SOS-32 quantization",
+    )
+    ap.add_argument("--n-sos", type=int, default=16384, help="Cepstral FFT size for --pocs-sos32")
     args = ap.parse_args()
     if args.live_schur_tails:
         p1257.w2.schur_2x2_smoothed_tail = schur_2x2_smoothed_tail_fast
@@ -799,8 +980,14 @@ def main() -> None:
     # Smooth Hilbert-space metric `G_phi` with uniform outer ridge + diagonal ridge so directions are smooth everywhere!
     r_mid_tc = 0.5 * (np.array(u_tc[:-1]) + np.array(u_tc[1:])) / 256.0
     dr_tc = (np.array(u_tc[1:]) - np.array(u_tc[:-1])) / 256.0
-    ridge_outer = 0.025 if p_max_hi >= 32 else 0.04
-    ridge_diag = 1.2e-3 if p_max_hi >= 32 else 2.0e-3
+    if p_max_hi >= 60:
+        ridge_outer, ridge_diag = 0.012, 5.0e-4
+    elif p_max_hi >= 48:
+        ridge_outer, ridge_diag = 0.016, 7.5e-4
+    elif p_max_hi >= 32:
+        ridge_outer, ridge_diag = 0.025, 1.2e-3
+    else:
+        ridge_outer, ridge_diag = 0.04, 2.0e-3
     w_reg_tc = 2.0 * r_mid_tc * np.exp(-r_mid_tc**2) * dr_tc + ridge_outer / len(r_mid_tc)
     G_phi = (cay_hi.phi_f * w_reg_tc[None, :]) @ cay_hi.phi_f.T + ridge_diag * np.eye(p_max_hi)
     G_inv = np.linalg.inv(G_phi)
@@ -825,7 +1012,7 @@ def main() -> None:
     nz_exist = np.abs(C_tig_cur) > 0
     mask_bool = (w5.build_smart_mask(m_modes_wt, m_min_wt, r_tg1, r_tg2, r_zero=4.20, r2_crit=2.15, r1_crit=3.60, m_keep_outer=30) > 0.5) | nz_exist
     r_max_pbta = math.sqrt(1.0 - 4.0e-7)
-    n_ang = 512
+    n_ang = int(args.n_ang)
     K_wt = n1_wt * n2_wt
 
     ph_mu_881 = np.zeros(881, dtype=np.float64)
@@ -902,14 +1089,20 @@ def main() -> None:
     print(f"[Aligned Continuous Start] Continuous LP = {lp_c_init['bound']:.12f}", flush=True)
 
     if args.tr_profile == "glide":
-        tr_scales: tuple[float, ...] = (0.003, 0.01, 0.03, 0.08, 0.22, 0.50, 0.90)
-        rt_mult, ra_mult, eta_max = 0.38, 0.024, 1.50
+        tr_scales: tuple[float, ...] = (
+            (0.003, 0.01, 0.03, 0.09, 0.25, 0.55, 1.00) if p_max_hi >= 60 else (0.003, 0.01, 0.03, 0.08, 0.22, 0.50, 0.90)
+        )
+        rt_mult = 0.38
+        ra_mult = 0.032 if p_max_hi >= 60 else 0.024
+        eta_max = 1.56 if p_max_hi >= 60 else 1.50
     elif args.tr_profile == "wide":
         tr_scales = (0.002, 0.006, 0.018, 0.05, 0.14, 0.35, 0.65)
         rt_mult, ra_mult, eta_max = 0.35, 0.008, 1.40
     else:
         tr_scales = (0.002, 0.006, 0.018, 0.05, 0.14, 0.35)
         rt_mult, ra_mult, eta_max = 0.35, 0.008, 1.40
+    if args.eta_max is not None:
+        eta_max = float(args.eta_max)
 
     ckpt_npz_name = f"{args.ckpt_prefix}_ckpt_joint.npz" if args.ckpt_prefix else "ckpt_joint.npz"
     ckpt_sp_name = f"{args.ckpt_prefix}_ckpt_specs.json" if args.ckpt_prefix else "ckpt_specs.json"
@@ -1106,7 +1299,11 @@ def main() -> None:
     ct_q, st_q, se_q = cn_f / float(chyp_f), sn_f / float(chyp_f), se_f_i / float(ehyp_f)
     print(f"  Rationalized PYTH_FINAL = {pyth_final} (cos={ct_q:.7f}, sin_th={st_q:.7f}, sin_et={se_q:.7f})", flush=True)
 
-    q32 = quantize_sparse_sos32_exact(C_tig_cur, mask_bool, tau_c=args.tau_c, tau_q=args.tau_q)
+    q32 = (
+        quantize_sos32_exact_pocs(C_tig_cur, mask_bool, tau_c=args.tau_c, tau_q=args.tau_q, n_sos=args.n_sos)
+        if args.pocs_sos32
+        else quantize_sparse_sos32_exact(C_tig_cur, mask_bool, tau_c=args.tau_c, tau_q=args.tau_q)
+    )
     C_tig_q = (q32["Cre"].astype(np.float64) + 1j * q32["Cim"].astype(np.float64)) / float(1 << 32)
     mu_tig_q, _ = w1.eval_tig_mu_and_grad(C_tig_q, m_min_wt, L_wt1, L_wt2, ones_rf_wt, k_mu=250)
     print(f"  SOS-32 verified: max_sos={q32['max_sos_ratio']:.8f} <= 1.0, zeroC={q32['zero_frac_C']*100:.1f}%, zeroQ={q32['zero_frac_Q']*100:.1f}%", flush=True)
@@ -1120,7 +1317,8 @@ def main() -> None:
         best_q_b = 1e9
         best_W_q = W_cur.copy()
         best_rows_q = None
-        for beta_lsb in (0.44, 0.48, 0.50, 0.52, 0.56):
+        lsb_grid = (0.46, 0.49, 0.50, 0.51, 0.54) if args.pocs_sos32 else (0.44, 0.48, 0.50, 0.52, 0.56)
+        for beta_lsb in lsb_grid:
             W_cand = W_cur + (beta_lsb / 65536.0) * M_one
             rq_cand, wm_cand = cay_hi.rows_quantized(W_cand, B1_q, B2_q)
             h16_chk = eval_harm16_int(cay_hi.phi32, wm_cand)
