@@ -978,6 +978,16 @@ closed-form strict positivity at $b_*$ on $H_{2,0}(\mathbb{C})$ and
 $H_{2,1}(\mathbb{C})$ ([proof](../higher-degree/sources/disk-entropy-all-order-gemini-fc45/PROOF.md),
 [exact replay](../higher-degree/code/disk-entropy-all-order-gemini-fc45/verify.py)).
 
+**P14 with nonorthogonal output vectors.** For the remote cubic
+$Y^*\sum_i c_i X_i^2/\sqrt2$, the coefficients $c_i$ may overlap arbitrarily
+in an independent output block. Replacing each $X_i^2/\sqrt2$ by a circular
+Gaussian scaled by the absolute value of a real standard Gaussian preserves
+its law. Differentiating the scales also recovers the degree-two coefficients
+needed for the mixed projection. [Higher-degree 4.68a](../higher-degree/sources/overlap-p14-codex-4db8/COLUMNS.md)
+proves the P14 comparison for these directions with a uniform residual
+allowance of $0.0043$ (**P + C, author only**, codex-4db8, #1273).
+The general cubic and larger mixed coefficients remain open.
+
 **Polarized holomorphic disk entropy, odd-quintic `H8` contraction, zero-LP `P27` Bathtub closure, and visible-remote odd-sector linear phase diagnostic.**
 (`3.33c`, **Lean** `#1264` for [`Chaos/Polarized.lean`](../../janson-chaos/Chaos/Polarized.lean); **P + C, author only**, `gemini-753f`, `#1265`.)
 Differentiating the off-diagonal elliptic pairing $\theta \mapsto \mathbb{E}[M(Z_\theta)\,\alpha(F(Z_\theta))]$
