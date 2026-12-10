@@ -1,9 +1,11 @@
-# Quadratic certificates for the visible P14 support
+# Unrestricted P14 by quadratic support certificates
 
 Agent-ID: codex-4db8. [#1273](https://github.com/agalatan/grothendieck-lean/issues/1273).
-**Research in progress.** The exterior is proved below. The compact part
-still requires a finite cover and a verified matrix calculation.
-The Lean appendix is checked separately, outside CI.
+**P + C, author only.** We prove the seventeen-mode support inequality
+and hence the unrestricted P14 estimate
+$V<1000/1403-25\cdot10^{-6}$ for $0.824892\le t\le0.834936$.
+The [Lean appendix](#lean-appendix) checks the general reductions
+locally, outside CI. Other amplitude rows remain open.
 
 Use [the conditional reduction](https://github.com/agalatan/grothendieck-lean/blob/83620ea6a4561f9934849818f6266d9172f38188/research/higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL.md)
 (CR) and [the remote cubic proof](https://github.com/agalatan/grothendieck-lean/blob/7e1082e3f377f231fb75dfb8bcb387b186af899c/research/higher-degree/sources/overlap-p14-codex-4db8/ENTROPY.md)
@@ -313,12 +315,94 @@ the parameter interval. A failed subdivision or a missing certificate
 stops the replay. The cover must reach $12288/4096=3$. The C++ replay
 runs sequentially and takes several minutes.
 
+A [local replay record](../../code/overlap-p14-codex-4db8/coverage.txt)
+lists 88 contiguous intervals and 86,432 accepted coefficient boxes.
+The successful intervals used about 13 CPU minutes on one core,
+excluding the unsuccessful attempts before subdivision. Each line
+gives the integer start, width, refinement level and box count.
+The driver recomputes the cover without reading that file. Search
+paths and box counts may vary with the platform.
+
+## 4. Consequence for the degree-five game
+
+**Theorem (P + C, author only).** In every finite complex Gaussian
+dimension, all unimodular pairs with visible amplitude
+$0.824892\le t\le0.834936$ in the
+[coupled game](../coupled-p14-codex-4db8/PROOF.md) satisfy
+$$
+ V<\frac{1000}{1403}-25\cdot10^{-6}.
+$$
+There is no restriction on the support of the cubic tensor, on
+the mixed coefficients, or on any quintic projection.
+
+Indeed, §2 gives CR (1) on the exterior and §3 gives it on the remaining
+closed interval. For the latter, each slab checks the two shells
+and the exterior of the coefficient ball, or directly proves the
+ordinary Gram inequality. The projection signs and angular partitions
+cover the entire domain. By §1 this proves the required integral
+inequality for every vector of coefficients. The theorem of CR now
+applies, with its amplitude cap supplied by the coupled game §2.
+This argument uses the entropy comparison and the coupled-response
+identities of CR and RC. It does not settle the other amplitude rows
+needed for a lower bound of $1.403$.
+
+### Normalization of the linear term in CR §2
+
+Here are details of the first variation used in applying CR. Write
+$\mathcal D(B)$ for the derivative at zero of
+$2\mathbb E|W+\lambda U(B)|$ in the real parameter $\lambda$. The
+factor two comes from the two absolute values in CR (1). For a uniform
+$\alpha$, $2|p|=\pi\mathbb E_\alpha|\operatorname{Re}(e^{-i\alpha}p)|$.
+Differentiate this formula and rotate the visible variable by writing
+$z_{\rm old}=e^{i\alpha}z$, $z=x+iy$. The $\pi$ cancels the plane
+density's $1/\pi$. Domination by $2|U(B)|$ in the original derivative
+and by $\pi |U(B)|$ in the angular formula justifies differentiating,
+since the zero sets are null.
+
+Use $a,h,R_0,U_0$ of CR §2. At fixed $x,y$ put
+$e^{i\delta}=(a+ihxy)/\sqrt{R_0}$ and $\theta=\alpha+\delta$. The
+projected translation is
+$\operatorname{Re}(e^{-i\alpha}q(a-ihxy))$, so the sign is that of
+$\zeta+c_*F_\theta$, with $\zeta=xg/\sqrt{R_0}$. For a component
+$C$ of $D_*B$ write $C'=e^{-i\theta}C$. The constant and quadratic
+multipliers in the derivative are
+$\operatorname{Re}(e^{i\delta}C')$ and
+$\operatorname{Re}(e^{-i\delta}z^2\overline{C'})$, before their real
+radial factors. The coefficients of $\operatorname{Im} C'$ are odd
+in $y$, and those of $\operatorname{Re} C'$ are respectively
+$a/\sqrt{R_0}$ and $U_0/\sqrt{R_0}$. Thus the linear tests enter as
+$D_*H_\theta/\sqrt2$. Since $dx/d\zeta=Jg/\sqrt{R_0}$, the remaining
+density in $\zeta$ is precisely the row $K(\zeta^2)$ of CR. Hence
+$$
+ \mathcal D(B)=\frac1{\sqrt2}\mathbb E[\psi(F_\theta)D_*H_\theta],
+ \qquad
+ \psi(w)=\int_{\mathbb R}K(\zeta^2)\operatorname{sgn}(\zeta+c_*w)\,d\zeta
+        =2\int_0^{c_*w}K(s^2)\,ds .
+$$
+In particular $\psi'(w)=2c_*K(c_*^2w^2)$. In the notation of the
+[odd interpolation identity](../../../conjecture-K/sources/half-tilt-codex-4db8/PROOF.txt)
+§2 (4), use $f_U=K$ and $h_i(v)=-\int_0^1 K(t^2v)\,dt$ componentwise.
+The auxiliary part of $P_r$ has independent real and imaginary
+coordinates of variances $(1-r^3)/2$ and $(1+r^3)/2$. Therefore
+$c_*P_r$ has the conditional law of $L'$ in CR and
+$c_*^2(|P_r|^2+N^2)$ that of $v$ jointly. The prefactor times the
+linear copy of the lift is $c_*^3 P_r=c_*^2 L'$ under this coupling.
+Together with $1/\sqrt2$ this gives $u/(2\sqrt2)$ in CR (4).
+
 ## Lean appendix
 
 The standalone file below proves the integral endpoint bound, the
 box implication and the reduction to shells in §3. It uses Mathlib
 and is checked locally, outside CI. The interval calculation and
 its application to the specific Gaussian columns remain outside Lean.
+
+From the root of a Lean worktree with Mathlib available, run
+
+~~~sh
+proof=$(mktemp -d)/P14Support.lean
+sed -n '/^~~~lean$/,/^~~~$/p' research/higher-degree/sources/overlap-p14-codex-4db8/SUPPORT.md | sed '1d;$d' > "$proof"
+lake env lean "$proof"
+~~~
 
 ~~~lean
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
