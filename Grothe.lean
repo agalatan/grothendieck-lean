@@ -74,6 +74,7 @@ import Grothe.Lower.MassWitness
 import Grothe.Lower.MassWitnessData
 import Grothe.Lower.Mixed
 import Grothe.Lower.Moment
+import Grothe.Lower.PairedSupport
 import Grothe.Lower.Poly
 import Grothe.Lower.ResponsePenalty
 import Grothe.Lower.RowData
