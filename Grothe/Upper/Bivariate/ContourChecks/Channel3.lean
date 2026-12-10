@@ -2,6 +2,7 @@ import Grothe.Upper.Bivariate.Parameters
 import Grothe.Upper.Bivariate.SubArc
 import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part0
 import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part1
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part2
 
 set_option warningAsError true
 set_option Elab.async false
@@ -19,25 +20,28 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps3 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 4, 2, 2, 2, 2, 4, 4
+  1, 1, 2, 2, 2, 4, 4, 4, 4, 8
 ]
 
 theorem newReg3_ok :
-    regQ1DiagOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 5)) 5 newRegSteps3 = true := by
+    regQ1DiagOK newP3 (newRegRQ (⟨3, by decide⟩ : Fin 4)) 5 newRegSteps3 = true := by
   decide +kernel
 
 def newMeanArcs3 : List (Rat × List Nat) :=
-  newMeanArcs3_0 ++ (newMeanArcs3_1 ++ (newMeanArcs3_2 ++ (newMeanArcs3_3 ++ newMeanArcs3_4 )))
+  newMeanArcs3_0 ++ (newMeanArcs3_1 ++ (newMeanArcs3_2 ++ (newMeanArcs3_3 ++ (newMeanArcs3_4 ++
+    (newMeanArcs3_5 ++ newMeanArcs3_6 )))))
 
 theorem newMean3_ok :
-    meanQ1AntiArcsOK newP3 (newRhoQ (⟨3, by decide⟩ : Fin 5))
-      (newBudgetQ (⟨3, by decide⟩ : Fin 5)) 7 newMeanArcs3 = true :=
+    meanQ1AntiArcsOK newP3 (newRhoQ (⟨3, by decide⟩ : Fin 4))
+      (newBudgetQ (⟨3, by decide⟩ : Fin 4)) 8 newMeanArcs3 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean3_part0
     (sumSimpsonArcs_chain newMean3_part1
     (sumSimpsonArcs_chain newMean3_part2
-    (sumSimpsonArcs_chain newMean3_part3 newMean3_part4
-    ))))
+    (sumSimpsonArcs_chain newMean3_part3
+    (sumSimpsonArcs_chain newMean3_part4
+    (sumSimpsonArcs_chain newMean3_part5 newMean3_part6
+    ))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

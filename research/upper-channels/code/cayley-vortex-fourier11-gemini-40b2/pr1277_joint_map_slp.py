@@ -1,28 +1,72 @@
 #!/usr/bin/env python3
-"""Two-Wave (12 + 8 = 20 Rounds) Joint 40-Direction Multi-Kink Subspace Trust-Region SLP Campaign:
+"""Multi-Wave Joint 40-Direction Multi-Kink Subspace Trust-Region SLP Campaign:
 Co-optimizes:
-  1. `CayleyTCellData` (`W_cur` in `7 x 24 x 24`, 18 smooth l1-normalized kink-dual directions),
+  1. `CayleyTCellData` (`W_cur` in `7 x pMax x pMax`, `pMax` up to 40, 18 smooth l1-normalized kink-dual directions),
   2. `WideTigerData` (`C_tig` in `64 x 112 x 144`, 20 Schur-ball convex-hull PBTA directions),
   3. Krawtchouk-OU smoothing angles `(theta, eta)` (2 exact finite-diff directions, rationalized via Euclid),
-  4. All candidate channel preprocessors (`(P, Q)`, `R_tig`, `P_phase` via `p1257` Perspective Toeplitz-SLP),
-followed by exact `harm16` (`harmBoundOK <= 65536`) + `SOS-32` (`sosAllOKWide32 <= 2^64`) quantization
-and final 4-round polynomial SLP lock-on!
+  4. All candidate channel preprocessors (`(P, Q)` up to `(92, 68)`, `R_tig` up to `60`, `P_phase` via `p1257` SLP),
+followed by exact `harm16` (`harmBoundOK <= 65536`, with optional Gaussian-weighted Chebyshev LSB floor-bias
+elimination) + `SOS-32` (`sosAllOKWide32 <= 2^64`) quantization and final polynomial SLP lock-on!
 
 Reproducing PR #1278 (`1.4044894874 -> 1.4044848235`) from the 8-channel PR #1275 seed revision:
   1. Check out the starting PR #1275 tree (`fbbfd0391d7bde123c5b83e665ca3e794ae0db0c`, or `4aa4dc81e`):
        git worktree add --detach /tmp/grothe-seed-1275 fbbfd0391d7bde123c5b83e665ca3e794ae0db0c
-  2. Run Wave 1 (12 rounds, reaching quantized LP `1.4044865534`):
+  2. Run Wave 1 (12 rounds, `pMax=24`, reaching quantized LP `1.4044865534`):
        python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
          --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --rounds 12
   3. Run Wave 2 (8 resumed rounds from `/tmp/pr1277_opt/final_quantized_joint.npz`, 20 rounds total,
      reaching quantized LP `1.4044848149`):
        python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
          --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --rounds 8
-  4. Emit Lean data files and `data/upper-bivar/certificate.json` (`K_G^C <= 1.4044848235`):
-       python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_emit_joint_cert.py \\
-         --joint-npz /tmp/pr1277_opt/final_quantized_joint.npz \\
-         --specs-json /tmp/pr1277_opt/final_quantized_specs.json \\
-         --repo <target-worktree>
+
+Reproducing Issue #1290 (`1.4044848235 -> 1.4044816169`, `pMax: 24 -> 40` + live Schur tails + LSB bias fix):
+  Starting from Wave 2's output (or directly from PR #1278 `1d24e74bdd0de94ac1fdb893c4466f88fa5492f6`):
+  - Wave 3 (`pMax=28`, 10 rounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --p-max 28 --rounds 10 \\
+        --max-den 5000 --tau-c 2e-8 --tau-q 1.5e-8 --ckpt-prefix wave3
+  - Wave 4 (`pMax=32`, `deg=(92,68)/60`, uniform LSB offset, 10 rounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --p-max 32 --rounds 10 --rng-base 4026 \\
+        --resume-ckpt /tmp/pr1277_opt/wave3_ckpt_joint.npz --resume-specs /tmp/pr1277_opt/wave3_ckpt_specs.json \\
+        --strip-phase --deg-p-cayley 92 --deg-q-cayley 68 --deg-p-tiger 60 \\
+        --max-den 2200 --tau-c 1.5e-8 --tau-q 1e-8 --lsb-polish uniform --ckpt-prefix wave4
+  - Wave 5 (`pMax=36`, per-harmonic LSB polish, 8 rounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --p-max 36 --rounds 8 --rng-base 5026 \\
+        --resume-ckpt /tmp/pr1277_opt/wave4_ckpt_joint.npz --resume-specs /tmp/pr1277_opt/wave4_ckpt_specs.json \\
+        --strip-phase --deg-p-cayley 92 --deg-q-cayley 68 --deg-p-tiger 60 \\
+        --max-den 2200 --tau-c 1.5e-8 --tau-q 1e-8 --lsb-polish per-harmonic --ckpt-prefix wave5
+  - Wave 6 (`pMax=36`, `--tr-profile wide`, 8 rounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --p-max 36 --rounds 8 --rng-base 6026 \\
+        --resume-ckpt /tmp/pr1277_opt/wave5_ckpt_joint.npz --resume-specs /tmp/pr1277_opt/wave5_ckpt_specs.json \\
+        --strip-phase --deg-p-cayley 92 --deg-q-cayley 68 --deg-p-tiger 60 --tr-profile wide \\
+        --max-den 2200 --tau-c 1.5e-8 --tau-q 1e-8 --lsb-polish per-harmonic --ckpt-prefix wave6
+  - Wave 7 (`pMax=40`, `--tr-profile wide`, 8 rounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --p-max 40 --rounds 8 --rng-base 7026 \\
+        --resume-ckpt /tmp/pr1277_opt/wave6_ckpt_joint.npz --resume-specs /tmp/pr1277_opt/wave6_ckpt_specs.json \\
+        --strip-phase --deg-p-cayley 92 --deg-q-cayley 68 --deg-p-tiger 60 --tr-profile wide \\
+        --max-den 2200 --tau-c 1.5e-8 --tau-q 1e-8 --lsb-polish per-harmonic --ckpt-prefix wave7
+  - Wave 8 (`pMax=40`, `--tr-profile glide` unthrottled `eta`, 10 rounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --p-max 40 --rounds 10 --rng-base 8026 \\
+        --resume-ckpt /tmp/pr1277_opt/wave7_ckpt_joint.npz --resume-specs /tmp/pr1277_opt/wave7_ckpt_specs.json \\
+        --strip-phase --deg-p-cayley 92 --deg-q-cayley 68 --deg-p-tiger 60 --tr-profile glide \\
+        --max-den 2200 --tau-c 1.5e-8 --tau-q 1e-8 --lsb-polish per-harmonic --ckpt-prefix wave8
+  - Wave 9 (`pMax=40`, `--live-schur-tails` unlocking live `(92, 68)` / `60` preprocessors + exact angle-tail gradient, 10 rounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+        --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --p-max 40 --rounds 10 --rng-base 9026 \\
+        --resume-ckpt /tmp/pr1277_opt/wave8_ckpt_joint.npz --resume-specs /tmp/pr1277_opt/wave8_ckpt_specs.json \\
+        --strip-phase --deg-p-cayley 92 --deg-q-cayley 68 --deg-p-tiger 60 --tr-profile glide \\
+        --live-schur-tails --max-den 2200 --tau-c 1.5e-8 --tau-q 1e-8 --lsb-polish per-harmonic --ckpt-prefix wave9
+  - Emit Lean data files and `data/upper-bivar/certificate.json` (using `deg=(78, 58)` on `tcell_cayley`
+    and `deg=52` on `tig_wide32` to stay well inside 64-bit `TM2` complex Horner rounding bounds):
+      python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_emit_joint_cert.py \\
+        --joint-npz /tmp/pr1277_opt/wave9_quantized_joint.npz \\
+        --specs-json /tmp/pr1277_opt/wave9_quantized_specs.json \\
+        --deg-p-cayley 78 --deg-q-cayley 58 --deg-p-tiger 52 --repo <target-worktree>
 
 Agent-ID: gemini-fc45
 """
@@ -208,6 +252,143 @@ class ExactCayleyAdjoint:
         ov = self.ov_from_C25(C25)
         rows, _ = self.sm36.eval_rows_and_grad_ov(ov, B1, B2)
         return rows, wm_obj
+
+
+def schur_2x2_smoothed_tail_fast(
+    h_head: np.ndarray,
+    ct: float,
+    st: float,
+    se: float,
+    p: list[float],
+    q: list[float],
+    n_circ: int = 512,
+    rho_max: float = 1.080,
+) -> tuple[float, float]:
+    """Binary-searched + local fine-grid 2x2 smoothed Schur tail estimator (avoids 46-point rho staircase)."""
+    m00 = ct * ct + se * st * st
+    m01 = ct * st * (1.0 - se)
+    m11 = st * st + se * ct * ct
+    c00, c01sq, c0001, c0111, c11 = m00 * m00, m01 * m01, m00 * m01, m01 * m11, m11 * m11
+    th = 2.0 * np.pi * np.arange(n_circ) / n_circ
+    ei = np.exp(1j * th)
+    k_cut = len(h_head) - 1
+    k_idx = np.arange(k_cut + 1, dtype=np.float64)
+    eye2 = np.eye(2, dtype=np.complex128)[None, :, :]
+    p_rev = np.array(list(reversed(p)), dtype=np.float64)
+    q_rev = np.array(list(reversed(q)), dtype=np.float64)
+
+    def eval_pq(cs_rev: np.ndarray, z: np.ndarray) -> np.ndarray:
+        if len(cs_rev) == 0:
+            return np.zeros_like(z)
+        return np.polyval(cs_rev, z * z) * z
+
+    def is_feas(rho: float) -> bool:
+        zr = (rho + 4e-4) * ei
+        pvr, qvr = eval_pq(p_rev, zr), eval_pq(q_rev, zr)
+        ra = (c00 * pvr + c01sq * qvr).real
+        rb = (c0001 * pvr + c0111 * qvr).real
+        rc = (c01sq * pvr + c11 * qvr).real
+        if np.any(1.0 - ra <= 2e-4) or np.any((1.0 - ra) * (1.0 - rc) - rb * rb <= 2e-4):
+            return False
+        if np.any(1.0 + ra <= 2e-4) or np.any((1.0 + ra) * (1.0 + rc) - rb * rb <= 2e-4):
+            return False
+        return True
+
+    if not is_feas(1.010):
+        return 1e9, 1.0
+    lo, hi = 1.010, rho_max
+    if is_feas(hi):
+        rho_hi = hi
+    else:
+        for _ in range(13):
+            mid = 0.5 * (lo + hi)
+            if is_feas(mid):
+                lo = mid
+            else:
+                hi = mid
+        rho_hi = lo
+
+    rhos = np.unique(
+        np.concatenate(
+            [
+                np.linspace(1.010, rho_hi, 8),
+                np.linspace(max(1.010, rho_hi - 0.005), rho_hi, 12),
+            ]
+        )
+    )
+    best_tail, best_rho = 1e9, 1.0
+    for rho in rhos:
+        rf = float(rho)
+        z = rf * ei
+        pv, qv = eval_pq(p_rev, z), eval_pq(q_rev, z)
+        R_mat = np.zeros((n_circ, 2, 2), dtype=np.complex128)
+        R_mat[:, 0, 0] = c00 * pv + c01sq * qv
+        R_mat[:, 0, 1] = c0001 * pv + c0111 * qv
+        R_mat[:, 1, 0] = R_mat[:, 0, 1]
+        R_mat[:, 1, 1] = c01sq * pv + c11 * qv
+        im_r2 = eye2 - (R_mat @ R_mat)
+        det_im_sq = np.abs(np.linalg.det(im_r2)) ** 2
+        A = np.linalg.inv(im_r2)
+        C = R_mat @ A
+        reA, Cr, Ci = A.real, C.real, C.imag
+        best_den = np.zeros(n_circ, dtype=np.float64)
+        for beta in (0.12, 0.20, 0.30, 0.40, 0.46):
+            Z = reA - beta * eye2.real
+            eigZ = np.linalg.eigvalsh(Z)
+            okZ = eigZ[:, 0] > 1e-7
+            if not np.any(okZ):
+                continue
+            Zs = np.where(okZ[:, None, None], Z, eye2.real)
+            Zi = np.linalg.inv(Zs)
+            Kr = Cr @ Zi @ Cr
+            Ki = Ci @ Zi @ Ci
+            T = Zs - Kr
+            eigT = np.linalg.eigvalsh(T)
+            ok = okZ & (eigT[:, 0] > 1e-7)
+            if not np.any(ok):
+                continue
+            det_all = (
+                16.0
+                * (beta * beta)
+                * det_im_sq
+                * np.linalg.det(Zs)
+                * np.linalg.det(T + beta * eye2.real)
+                * np.linalg.det(T + Kr + Ki + beta * eye2.real)
+            )
+            best_den = np.maximum(best_den, np.where(ok, det_all, 0.0))
+        if np.any(best_den <= 1e-10):
+            continue
+        bud = float(np.mean(1.0 / best_den)) * 1.003
+        ef = float(np.sum((h_head**2) * ((rf * rf) ** (2.0 * k_idx + 1.0)))) * 0.999999
+        rem = max(bud - ef, 1e-22)
+        tl = math.sqrt(rem / ((rf ** (4 * k_cut + 6)) * (1.0 - rf**-4)))
+        if tl < best_tail:
+            best_tail, best_rho = tl, rf
+    return best_tail, best_rho
+
+
+def refresh_specs_tails(
+    work_specs: list[dict[str, Any]],
+    rows_cay: dict[int, dict[int, float]],
+    mu_tig: np.ndarray,
+    ct_f: float,
+    st_f: float,
+    se_f: float,
+) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for sp in work_specs:
+        kind = sp["kind"]
+        if kind == "tcell_cayley":
+            hv = w1.bivar_head_fft(rows_cay, sp["p"], sp["q"], 251)
+            tl, _ = p1257.w2.schur_2x2_smoothed_tail(hv, ct_f, st_f, se_f, sp["p"], sp["q"])
+            out.append({**sp, "tail_base": tl})
+        elif kind == "tig_wide32":
+            hv = w1.oned_head_fft(mu_tig, sp["p"], 251)
+            tl, _ = p1257.w2.schur_1d_tig_tail(hv, sp["p"])
+            out.append({**sp, "tail_base": tl})
+        else:
+            out.append(dict(sp))
+    return out
 
 
 def build_work_chans(
@@ -491,8 +672,14 @@ def polish_all_polys(
     st_f: float,
     se_f: float,
     rounds: int = 2,
+    deg_p_cayley: int = 78,
+    deg_q_cayley: int = 58,
+    deg_p_tiger: int = 48,
 ) -> list[dict[str, Any]]:
     specs = [dict(s) for s in work_specs]
+    dp_lo = 76 if deg_p_cayley == 92 else max(50, deg_p_cayley - 10)
+    dq_lo = 56 if deg_q_cayley == 68 else max(40, deg_q_cayley - 8)
+    tig_steps = 12 if deg_p_tiger >= 60 else 10
     for _ in range(rounds):
         cur_chans = build_work_chans(specs, rows_cay, mu_tig, ph_mu_881)
         cur_lp = p1257.solve_lp_exact(cur_chans, 321)
@@ -501,15 +688,15 @@ def polish_all_polys(
             kind = sp["kind"]
             oth = [cur_chans[k] for k in range(len(cur_chans)) if k != j]
             if kind == "tcell_cayley":
-                dp = 78 if cur_lp["w"][j] > 0.005 else 68
-                dq = 58 if cur_lp["w"][j] > 0.005 else 50
+                dp = deg_p_cayley if cur_lp["w"][j] > 0.005 else dp_lo
+                dq = deg_q_cayley if cur_lp["w"][j] > 0.005 else dq_lo
                 p_in = trunc_l1(sp["p"], dp)
                 q_in = [0.0] + trunc_l1(sp["q"][1:], dq - 1)
                 res = p1257.polish_pq_scaled(rows_cay, ct_f, st_f, se_f, p_in, q_in, oth, deg_p=dp, deg_q=dq, steps=10)
                 cand_sp = {**sp, "p": res["p"], "q": res["q"], "tail_base": res["tail"]}
             elif kind == "tig_wide32":
-                p_in = trunc_l1(sp["p"], 48)
-                res = p1257.polish_1d_scaled(mu_tig, "tig", p_in, oth, deg_p=48, k_cut=250, steps=10)
+                p_in = trunc_l1(sp["p"], deg_p_tiger)
+                res = p1257.polish_1d_scaled(mu_tig, "tig", p_in, oth, deg_p=deg_p_tiger, k_cut=250, steps=tig_steps)
                 cand_sp = {**sp, "p": res["p"], "tail_base": res["tail"]}
             else:
                 p_in = trunc_l1(sp["p"], 76)
@@ -532,7 +719,7 @@ def main() -> None:
         "--seed-repo",
         type=Path,
         default=REPO_MAIN,
-        help="Checkout of seed revision (PR #1275 fbbfd0391d7bde123c5b83e665ca3e794ae0db0c for full replay)",
+        help="Checkout of seed revision (PR #1275 fbbfd0391d7bde123c5b83e665ca3e794ae0db0c or PR #1278 1d24e74bdd)",
     )
     ap.add_argument(
         "--out-dir",
@@ -544,9 +731,45 @@ def main() -> None:
         "--rounds",
         type=int,
         default=8,
-        help="Number of joint map + polynomial SLP rounds (Wave 1 used 12; Wave 2 resumed with 8 = 20 total)",
+        help="Number of joint map + polynomial SLP rounds",
+    )
+    ap.add_argument("--p-max", type=int, default=24, help="Target Cayley Chebyshev degree cayleyTCellPMax (24..40)")
+    ap.add_argument("--deg-p-cayley", type=int, default=78, help="Max degree of P(X) for active tcell_cayley channels")
+    ap.add_argument("--deg-q-cayley", type=int, default=58, help="Max degree of Q(X) for active tcell_cayley channels")
+    ap.add_argument("--deg-p-tiger", type=int, default=48, help="Max degree of P(X) for tig_wide32 channel")
+    ap.add_argument("--rng-base", type=int, default=2026, help="Base RNG seed for kink-dual perturbations")
+    ap.add_argument(
+        "--tr-profile",
+        choices=("default", "wide", "glide"),
+        default="default",
+        help="Trust-region line-search schedule ('default', 'wide' up to 0.65, or 'glide' unthrottled eta)",
+    )
+    ap.add_argument("--resume-ckpt", type=Path, default=None, help="Optional .npz checkpoint (continuous or quantized)")
+    ap.add_argument("--resume-specs", type=Path, default=None, help="Optional .json channel specs matching --resume-ckpt")
+    ap.add_argument("--strip-phase", action="store_true", help="Drop kind=='phase' channels when loading/resuming")
+    ap.add_argument("--max-den", type=int, default=950, help="Max Euclid denominator for Pythagorean angle triples")
+    ap.add_argument("--tau-c", type=float, default=8.0e-8, help="WideTiger C zeroing threshold in SOS-32 quantization")
+    ap.add_argument("--tau-q", type=float, default=5.0e-8, help="WideTiger Q zeroing threshold in SOS-32 quantization")
+    ap.add_argument(
+        "--lsb-polish",
+        choices=("none", "uniform", "per-harmonic"),
+        default="none",
+        help="Eliminate Lean evalHarm16 downward-floor truncation bias via Chebyshev M_one offset",
+    )
+    ap.add_argument(
+        "--ckpt-prefix",
+        type=str,
+        default="",
+        help="Optional prefix for output files (<prefix>_ckpt_joint.npz, <prefix>_quantized_joint.npz)",
+    )
+    ap.add_argument(
+        "--live-schur-tails",
+        action="store_true",
+        help="Use binary-searched Schur tails and refresh tail_base dynamically across angle/map updates",
     )
     args = ap.parse_args()
+    if args.live_schur_tails:
+        p1257.w2.schur_2x2_smoothed_tail = schur_2x2_smoothed_tail_fast
     WT_1275 = args.seed_repo.resolve()
     OUT_DIR = args.out_dir.resolve()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -567,16 +790,19 @@ def main() -> None:
     w_ints = [int(x) for x in re.findall(r"-?\d+", re.search(r"def cayleyWMat32\s*:\s*Array \(Array \(Array Int\)\)\s*:=\s*#\[(.*?)\n\]\s*(?=def |theorem )", txt, re.S).group(1))]
     W_norm0 = np.array(w_ints, dtype=np.float64).reshape(7, p_max0, p_max0) / float(1 << 32)
 
-    p_max_hi = 24
+    p_max_hi = args.p_max
+    assert p_max_hi >= p_max0, f"--p-max ({p_max_hi}) must be >= seed pMax ({p_max0})"
     cay_hi = ExactCayleyAdjoint(u_tc, p_max_hi)
     W_cur = np.zeros((7, p_max_hi, p_max_hi), dtype=np.float64)
     W_cur[:, :p_max0, :p_max0] = W_norm0
 
-    # Smooth Hilbert-space metric `G_phi` with uniform outer ridge `0.04 / N` + `2e-3 * I` so directions are smooth everywhere!
+    # Smooth Hilbert-space metric `G_phi` with uniform outer ridge + diagonal ridge so directions are smooth everywhere!
     r_mid_tc = 0.5 * (np.array(u_tc[:-1]) + np.array(u_tc[1:])) / 256.0
     dr_tc = (np.array(u_tc[1:]) - np.array(u_tc[:-1])) / 256.0
-    w_reg_tc = 2.0 * r_mid_tc * np.exp(-r_mid_tc**2) * dr_tc + 0.04 / len(r_mid_tc)
-    G_phi = (cay_hi.phi_f * w_reg_tc[None, :]) @ cay_hi.phi_f.T + 2.0e-3 * np.eye(p_max_hi)
+    ridge_outer = 0.025 if p_max_hi >= 32 else 0.04
+    ridge_diag = 1.2e-3 if p_max_hi >= 32 else 2.0e-3
+    w_reg_tc = 2.0 * r_mid_tc * np.exp(-r_mid_tc**2) * dr_tc + ridge_outer / len(r_mid_tc)
+    G_phi = (cay_hi.phi_f * w_reg_tc[None, :]) @ cay_hi.phi_f.T + ridge_diag * np.eye(p_max_hi)
     G_inv = np.linalg.inv(G_phi)
 
     # Parse WideTiger
@@ -625,31 +851,70 @@ def main() -> None:
     lp_q0 = p1257.solve_lp_exact(build_work_chans(work_specs, rows_q0, mu_tig_cur, ph_mu_881), 321)
     print(f"[Baseline PR #1275] Quantized LP = {lp_q0['bound']:.12f} (theta={theta_cur:.6f}, eta={eta_cur:.6f})", flush=True)
 
-    # Resume from Wave 1 checkpoint (`1.404486553372`) if present!
-    prev_npz = OUT_DIR / "final_quantized_joint.npz"
-    prev_sp = OUT_DIR / "final_quantized_specs.json"
+    # Resume from explicit `--resume-ckpt` / `--resume-specs`, or default Wave 1 checkpoint if present!
+    prev_npz = args.resume_ckpt.resolve() if args.resume_ckpt is not None else (OUT_DIR / "final_quantized_joint.npz")
+    prev_sp = args.resume_specs.resolve() if args.resume_specs is not None else (OUT_DIR / "final_quantized_specs.json")
+    if args.resume_ckpt is not None or args.resume_specs is not None:
+        assert prev_npz.is_file() and prev_sp.is_file(), f"Missing resume checkpoint: {prev_npz} / {prev_sp}"
     if prev_npz.is_file() and prev_sp.is_file():
-        import shutil
-        shutil.copy2(prev_npz, OUT_DIR / "wave1_backup_joint.npz")
-        shutil.copy2(prev_sp, OUT_DIR / "wave1_backup_specs.json")
+        if args.resume_ckpt is None and not args.ckpt_prefix:
+            import shutil
+            shutil.copy2(prev_npz, OUT_DIR / "wave1_backup_joint.npz")
+            shutil.copy2(prev_sp, OUT_DIR / "wave1_backup_specs.json")
         d_prev = np.load(prev_npz)
-        W_cur = d_prev["W_cur"].copy()
-        C_tig_cur = (d_prev["Cre"].astype(np.float64) + 1j * d_prev["Cim"].astype(np.float64)) / float(1 << 32)
+        W_prev = d_prev["W_cur"]
+        pm_prev = W_prev.shape[1]
+        assert p_max_hi >= pm_prev, f"--p-max ({p_max_hi}) must be >= checkpoint pMax ({pm_prev})"
+        W_cur = np.zeros((7, p_max_hi, p_max_hi), dtype=np.float64)
+        W_cur[:, :pm_prev, :pm_prev] = W_prev
+        if "C_tig_cur" in d_prev:
+            C_tig_cur = d_prev["C_tig_cur"].copy()
+            theta_cur = float(d_prev["theta_cur"])
+            eta_cur = float(d_prev["eta_cur"])
+        else:
+            C_tig_cur = (d_prev["Cre"].astype(np.float64) + 1j * d_prev["Cim"].astype(np.float64)) / float(1 << 32)
+            pf = [int(x) for x in d_prev["pyth_final"]]
+            theta_cur = math.atan2(pf[1], pf[0])
+            eta_cur = math.asin(pf[3] / float(pf[5]))
         mu_tig_cur, _ = w1.eval_tig_mu_and_grad(C_tig_cur, m_min_wt, L_wt1, L_wt2, ones_rf_wt, k_mu=250)
-        pf = [int(x) for x in d_prev["pyth_final"]]
-        theta_cur = math.atan2(pf[1], pf[0])
-        eta_cur = math.asin(pf[3] / float(pf[5]))
         work_specs = json.loads(prev_sp.read_text(encoding="utf-8"))
         B1_cur, B2_cur = b_mats(theta_cur, eta_cur)
-        rq_prev, _ = cay_hi.rows_quantized(W_cur, B1_cur, B2_cur)
-        lp_prev = p1257.solve_lp_exact(build_work_chans(work_specs, rq_prev, mu_tig_cur, ph_mu_881), 321)
-        print(f"[Resumed from Wave 1] Quantized LP = {lp_prev['bound']:.12f} (theta={theta_cur:.6f}, eta={eta_cur:.6f})", flush=True)
+        rc_prev, _, _ = cay_hi.rows_cont(W_cur, B1_cur, B2_cur)
+        lp_prev = p1257.solve_lp_exact(build_work_chans(work_specs, rc_prev, mu_tig_cur, ph_mu_881), 321)
+        print(f"[Resumed from {prev_npz.name}] Continuous LP = {lp_prev['bound']:.12f} (theta={theta_cur:.6f}, eta={eta_cur:.6f})", flush=True)
+
+    if args.strip_phase:
+        work_specs = [s for s in work_specs if s["kind"] != "phase"]
 
     # Lock continuous `(P, Q)` onto continuous `W_cur` so continuous & quantized start aligned!
     rows_c_init, _, _ = cay_hi.rows_cont(W_cur, B1_cur, B2_cur)
-    work_specs = polish_all_polys(work_specs, rows_c_init, mu_tig_cur, ph_mu_881, math.cos(theta_cur), math.sin(theta_cur), math.sin(eta_cur), rounds=1)
+    if args.live_schur_tails:
+        work_specs = refresh_specs_tails(
+            work_specs, rows_c_init, mu_tig_cur, math.cos(theta_cur), math.sin(theta_cur), math.sin(eta_cur)
+        )
+    work_specs = polish_all_polys(
+        work_specs, rows_c_init, mu_tig_cur, ph_mu_881,
+        math.cos(theta_cur), math.sin(theta_cur), math.sin(eta_cur),
+        rounds=2 if args.live_schur_tails else 1,
+        deg_p_cayley=args.deg_p_cayley, deg_q_cayley=args.deg_q_cayley, deg_p_tiger=args.deg_p_tiger,
+    )
     lp_c_init = p1257.solve_lp_exact(build_work_chans(work_specs, rows_c_init, mu_tig_cur, ph_mu_881), 321)
     print(f"[Aligned Continuous Start] Continuous LP = {lp_c_init['bound']:.12f}", flush=True)
+
+    if args.tr_profile == "glide":
+        tr_scales: tuple[float, ...] = (0.003, 0.01, 0.03, 0.08, 0.22, 0.50, 0.90)
+        rt_mult, ra_mult, eta_max = 0.38, 0.024, 1.50
+    elif args.tr_profile == "wide":
+        tr_scales = (0.002, 0.006, 0.018, 0.05, 0.14, 0.35, 0.65)
+        rt_mult, ra_mult, eta_max = 0.35, 0.008, 1.40
+    else:
+        tr_scales = (0.002, 0.006, 0.018, 0.05, 0.14, 0.35)
+        rt_mult, ra_mult, eta_max = 0.35, 0.008, 1.40
+
+    ckpt_npz_name = f"{args.ckpt_prefix}_ckpt_joint.npz" if args.ckpt_prefix else "ckpt_joint.npz"
+    ckpt_sp_name = f"{args.ckpt_prefix}_ckpt_specs.json" if args.ckpt_prefix else "ckpt_specs.json"
+    quant_npz_name = f"{args.ckpt_prefix}_quantized_joint.npz" if args.ckpt_prefix else "final_quantized_joint.npz"
+    quant_sp_name = f"{args.ckpt_prefix}_quantized_specs.json" if args.ckpt_prefix else "final_quantized_specs.json"
 
     # ==========================================================================
     # JOINT 40-DIRECTION MULTI-KINK SUBSPACE SLP + EVERY-ROUND POLY POLISH!
@@ -658,10 +923,14 @@ def main() -> None:
         t_rd = time.time()
         B1_cur, B2_cur = b_mats(theta_cur, eta_cur)
         rows_c, ov_c, P_th_c = cay_hi.rows_cont(W_cur, B1_cur, B2_cur)
+        if args.live_schur_tails:
+            work_specs = refresh_specs_tails(
+                work_specs, rows_c, mu_tig_cur, math.cos(theta_cur), math.sin(theta_cur), math.sin(eta_cur)
+            )
         chans_cur = build_work_chans(work_specs, rows_c, mu_tig_cur, ph_mu_881)
         lp_cur = p1257.solve_lp_exact(chans_cur, 321)
 
-        rng = np.random.default_rng(2026 + rd)
+        rng = np.random.default_rng(args.rng_base + rd)
         Hw = np.sum([lp_cur["w"][j] * chans_cur[j]["h"][:251] for j in range(len(chans_cur))], axis=0)
         kink_ks = [k for k in range(1, 80) if abs(Hw[k]) < 3.0e-6][:16]
 
@@ -748,20 +1017,27 @@ def main() -> None:
         for a_idx, (th_p, et_p) in enumerate(((theta_cur + eps_a, eta_cur), (theta_cur, eta_cur + eps_a))):
             B1_p, B2_p = b_mats(th_p, et_p)
             r_p, _ = cay_hi.sm36.eval_rows_and_grad_ov(ov_c, B1_p, B2_p)
+            ct_p, st_p, se_p = math.cos(th_p), math.sin(th_p), math.sin(et_p)
             for j in cay_js:
                 wt = float(lp_cur["w"][j])
-                dh_j = (w1.bivar_head_fft(r_p, chans_cur[j]["p"], chans_cur[j]["q"], 251) - chans_cur[j]["h"]) / eps_a
+                hv_p = w1.bivar_head_fft(r_p, chans_cur[j]["p"], chans_cur[j]["q"], 251)
+                dh_j = (hv_p - chans_cur[j]["h"]) / eps_a
                 J_ang[:251, a_idx] += wt * dh_j
+                if args.live_schur_tails:
+                    tl_p, _ = p1257.w2.schur_2x2_smoothed_tail(
+                        hv_p, ct_p, st_p, se_p, chans_cur[j]["p"], chans_cur[j]["q"]
+                    )
+                    J_ang[0, a_idx] -= wt * (tl_p - float(chans_cur[j]["tail"])) / eps_a
 
         # 4. Joint 40-direction Trust-Region LP line search!
         best_b = lp_cur["bound"]
         best_state = None
         cur_max_l1 = float(np.max(cay_hi.l1_per_cell(cay_hi.harm_from_W(W_cur))))
         safe_cay_budget = max(0.01, min(0.18, 0.96 - cur_max_l1))
-        for scale_tr in (0.002, 0.006, 0.018, 0.05, 0.14, 0.35):
+        for scale_tr in tr_scales:
             rc = safe_cay_budget * scale_tr
-            rt = 0.35 * scale_tr
-            ra = 0.008 * scale_tr
+            rt = rt_mult * scale_tr
+            ra = ra_mult * scale_tr
             alpha, lam, dang, d_pred = solve_joint_40dir_trust_lp(chans_cur, J_cay, J_tig, J_ang, rc, rt, ra, k_lp=321)
             dW_tot = np.zeros_like(W_cur)
             for s_idx, av in enumerate(alpha):
@@ -776,12 +1052,17 @@ def main() -> None:
                 if lv > 1e-13:
                     C_try = C_try + float(lv) * D_tig_list[s_idx]
             th_try = theta_cur + float(dang[0])
-            et_try = min(max(eta_cur + float(dang[1]), 0.80), 1.40)
+            et_try = min(max(eta_cur + float(dang[1]), 0.80), eta_max)
 
             B1_t, B2_t = b_mats(th_try, et_try)
             r_try, _, _ = cay_hi.rows_cont(W_try, B1_t, B2_t)
             mu_try, _ = w1.eval_tig_mu_and_grad(C_try, m_min_wt, L_wt1, L_wt2, ones_rf_wt, k_mu=250)
-            b_try = p1257.solve_lp_exact(build_work_chans(work_specs, r_try, mu_try, ph_mu_881), 321)["bound"]
+            specs_try = (
+                refresh_specs_tails(work_specs, r_try, mu_try, math.cos(th_try), math.sin(th_try), math.sin(et_try))
+                if args.live_schur_tails
+                else work_specs
+            )
+            b_try = p1257.solve_lp_exact(build_work_chans(specs_try, r_try, mu_try, ph_mu_881), 321)["bound"]
             if b_try < best_b - 1e-13:
                 best_b = b_try
                 best_state = (W_try, C_try, mu_try, th_try, et_try, r_try, float(np.sum(np.abs(alpha))), s_lam, dang)
@@ -791,52 +1072,109 @@ def main() -> None:
             break
 
         W_cur, C_tig_cur, mu_tig_cur, theta_cur, eta_cur, rows_c_new, l1_a, s_l, da = best_state
-        # Re-polish all 8 channel polynomials AFTER EVERY ROUND so polynomials lock onto the moved maps!
+        if args.live_schur_tails:
+            work_specs = refresh_specs_tails(
+                work_specs, rows_c_new, mu_tig_cur, math.cos(theta_cur), math.sin(theta_cur), math.sin(eta_cur)
+            )
+        # Re-polish all candidate channel polynomials AFTER EVERY ROUND so polynomials lock onto the moved maps!
         work_specs = polish_all_polys(
             work_specs, rows_c_new, mu_tig_cur, ph_mu_881,
-            math.cos(theta_cur), math.sin(theta_cur), math.sin(eta_cur), rounds=1,
+            math.cos(theta_cur), math.sin(theta_cur), math.sin(eta_cur),
+            rounds=1, deg_p_cayley=args.deg_p_cayley, deg_q_cayley=args.deg_q_cayley, deg_p_tiger=args.deg_p_tiger,
         )
         best_b = p1257.solve_lp_exact(build_work_chans(work_specs, rows_c_new, mu_tig_cur, ph_mu_881), 321)["bound"]
 
         mx_l1_now = float(np.max(cay_hi.l1_per_cell(cay_hi.harm_from_W(W_cur))))
         print(
             f"  [Round {rd:2d} in {time.time()-t_rd:.1f}s] cont LP = {best_b:.12f} "
-            f"(delta vs #1275 = {(best_b - lp_q0['bound'])*1e6:+.4f}e-6 | |a|_1={l1_a:.4f}, sum_lam={s_l:.4f}, "
+            f"(delta vs seed = {(best_b - lp_q0['bound'])*1e6:+.4f}e-6 | |a|_1={l1_a:.4f}, sum_lam={s_l:.4f}, "
             f"th={theta_cur:.5f}, et={eta_cur:.5f}, max_harm_l1={mx_l1_now:.3f})",
             flush=True,
         )
-        np.savez(OUT_DIR / "ckpt_joint.npz", W_cur=W_cur, C_tig_cur=C_tig_cur, theta_cur=theta_cur, eta_cur=eta_cur)
-        (OUT_DIR / "ckpt_specs.json").write_text(json.dumps(work_specs, indent=2), encoding="utf-8")
+        np.savez(OUT_DIR / ckpt_npz_name, W_cur=W_cur, C_tig_cur=C_tig_cur, theta_cur=theta_cur, eta_cur=eta_cur)
+        (OUT_DIR / ckpt_sp_name).write_text(json.dumps(work_specs, indent=2), encoding="utf-8")
 
     # ==========================================================================
-    # FINAL EXACT QUANTIZATION (`PYTH` + `harm16` + `SOS-32`) + 4-ROUND SLP LOCK-ON!
+    # FINAL EXACT QUANTIZATION (`PYTH` + `harm16` + `SOS-32`) + SLP LOCK-ON!
     # ==========================================================================
     print("\n=== FINAL EXACT QUANTIZATION (`PYTH` + `harm16 <= 65536` + `SOS-32 <= 2^64`) ===", flush=True)
-    p_th = best_pyth_pair(theta_cur, mode="cos_sin", max_den=950)
-    p_et = best_pyth_pair(eta_cur, mode="sin_cos", max_den=950)
+    p_th = best_pyth_pair(theta_cur, mode="cos_sin", max_den=args.max_den)
+    p_et = best_pyth_pair(eta_cur, mode="sin_cos", max_den=args.max_den)
     pyth_final = (*p_th, *p_et)
     cn_f, sn_f, chyp_f, se_f_i, ce_f_i, ehyp_f = pyth_final
     assert cn_f**2 + sn_f**2 == chyp_f**2 and se_f_i**2 + ce_f_i**2 == ehyp_f**2
     ct_q, st_q, se_q = cn_f / float(chyp_f), sn_f / float(chyp_f), se_f_i / float(ehyp_f)
     print(f"  Rationalized PYTH_FINAL = {pyth_final} (cos={ct_q:.7f}, sin_th={st_q:.7f}, sin_et={se_q:.7f})", flush=True)
 
-    B1_q, B2_q = cay_hi.sm36.build_b_matrices(ct_q, st_q, se_q, k_max=250)
-    rows_cay_q, wm_obj_q = cay_hi.rows_quantized(W_cur, B1_q, B2_q)
-
-    q32 = quantize_sparse_sos32_exact(C_tig_cur, mask_bool, tau_c=8.0e-8, tau_q=5.0e-8)
+    q32 = quantize_sparse_sos32_exact(C_tig_cur, mask_bool, tau_c=args.tau_c, tau_q=args.tau_q)
     C_tig_q = (q32["Cre"].astype(np.float64) + 1j * q32["Cim"].astype(np.float64)) / float(1 << 32)
     mu_tig_q, _ = w1.eval_tig_mu_and_grad(C_tig_q, m_min_wt, L_wt1, L_wt2, ones_rf_wt, k_mu=250)
     print(f"  SOS-32 verified: max_sos={q32['max_sos_ratio']:.8f} <= 1.0, zeroC={q32['zero_frac_C']*100:.1f}%, zeroQ={q32['zero_frac_Q']*100:.1f}%", flush=True)
 
-    work_specs = polish_all_polys(work_specs, rows_cay_q, mu_tig_q, ph_mu_881, ct_q, st_q, se_q, rounds=4)
+    B1_q, B2_q = cay_hi.sm36.build_b_matrices(ct_q, st_q, se_q, k_max=250)
+    if args.lsb_polish != "none":
+        # Gaussian-weighted Chebyshev representation of uniform 1.0 to eliminate Lean evalHarm16 floor bias!
+        w_g_ls = np.sqrt(2.0 * r_mid_tc * np.exp(-r_mid_tc**2) * dr_tc + 1.0e-4)
+        v_one, *_ = np.linalg.lstsq(cay_hi.phi_f.T * w_g_ls[:, None], np.ones_like(r_mid_tc) * w_g_ls, rcond=1.0e-4)
+        M_one = np.outer(v_one, v_one)[None, :, :]
+        best_q_b = 1e9
+        best_W_q = W_cur.copy()
+        best_rows_q = None
+        for beta_lsb in (0.44, 0.48, 0.50, 0.52, 0.56):
+            W_cand = W_cur + (beta_lsb / 65536.0) * M_one
+            rq_cand, wm_cand = cay_hi.rows_quantized(W_cand, B1_q, B2_q)
+            h16_chk = eval_harm16_int(cay_hi.phi32, wm_cand)
+            l1_chk = np.abs(h16_chk[0]) + 2 * np.sum(np.abs(h16_chk[1:]), axis=0)
+            if int(np.max(l1_chk)) > 65536:
+                continue
+            sp_q = refresh_specs_tails(work_specs, rq_cand, mu_tig_q, ct_q, st_q, se_q) if args.live_schur_tails else work_specs
+            b_cand = p1257.solve_lp_exact(build_work_chans(sp_q, rq_cand, mu_tig_q, ph_mu_881), 321)["bound"]
+            print(f"    [Uniform LSB beta={beta_lsb:.2f}] pre-polish quantized LP = {b_cand:.12f}", flush=True)
+            if b_cand < best_q_b:
+                best_q_b = b_cand
+                best_W_q = W_cand
+                best_rows_q = rq_cand
+        if args.lsb_polish == "per-harmonic":
+            M_one_2d = M_one[0]
+            for h_idx in range(7):
+                for d_beta in (-0.06, -0.03, +0.03, +0.06):
+                    W_cand = best_W_q.copy()
+                    W_cand[h_idx] += (d_beta / 65536.0) * M_one_2d
+                    rq_cand, wm_cand = cay_hi.rows_quantized(W_cand, B1_q, B2_q)
+                    h16_chk = eval_harm16_int(cay_hi.phi32, wm_cand)
+                    l1_chk = np.abs(h16_chk[0]) + 2 * np.sum(np.abs(h16_chk[1:]), axis=0)
+                    if int(np.max(l1_chk)) > 65536:
+                        continue
+                    sp_q = refresh_specs_tails(work_specs, rq_cand, mu_tig_q, ct_q, st_q, se_q) if args.live_schur_tails else work_specs
+                    b_cand = p1257.solve_lp_exact(build_work_chans(sp_q, rq_cand, mu_tig_q, ph_mu_881), 321)["bound"]
+                    if b_cand < best_q_b - 1e-13:
+                        best_q_b = b_cand
+                        best_W_q = W_cand
+                        best_rows_q = rq_cand
+                        print(f"    [Harmonic {h_idx} d_beta={d_beta:+.2f}] improved pre-polish quantized LP = {best_q_b:.12f}", flush=True)
+        assert best_rows_q is not None
+        W_cur = best_W_q
+        rows_cay_q = best_rows_q
+        final_polish_rounds = 5
+    else:
+        rows_cay_q, _ = cay_hi.rows_quantized(W_cur, B1_q, B2_q)
+        final_polish_rounds = 4
+
+    if args.live_schur_tails:
+        work_specs = refresh_specs_tails(work_specs, rows_cay_q, mu_tig_q, ct_q, st_q, se_q)
+    work_specs = polish_all_polys(
+        work_specs, rows_cay_q, mu_tig_q, ph_mu_881, ct_q, st_q, se_q,
+        rounds=final_polish_rounds,
+        deg_p_cayley=args.deg_p_cayley, deg_q_cayley=args.deg_q_cayley, deg_p_tiger=args.deg_p_tiger,
+    )
     lp_final_q = p1257.solve_lp_exact(build_work_chans(work_specs, rows_cay_q, mu_tig_q, ph_mu_881), 321)
     print(
         f"\n[FINAL QUANTIZED BOUND in {time.time()-t0:.1f}s] {lp_final_q['bound']:.12f} "
-        f"(gain vs PR #1275 {lp_q0['bound']:.12f}: {(lp_final_q['bound'] - lp_q0['bound'])*1e6:+.4f}e-6)!",
+        f"(gain vs seed {lp_q0['bound']:.12f}: {(lp_final_q['bound'] - lp_q0['bound'])*1e6:+.4f}e-6)!",
         flush=True,
     )
     np.savez(
-        OUT_DIR / "final_quantized_joint.npz",
+        OUT_DIR / quant_npz_name,
         W_cur=W_cur,
         Cre=q32["Cre"],
         Cim=q32["Cim"],
@@ -844,7 +1182,7 @@ def main() -> None:
         Qim=q32["Qim"],
         pyth_final=np.array(pyth_final, dtype=np.int64),
     )
-    (OUT_DIR / "final_quantized_specs.json").write_text(json.dumps(work_specs, indent=2), encoding="utf-8")
+    (OUT_DIR / quant_sp_name).write_text(json.dumps(work_specs, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

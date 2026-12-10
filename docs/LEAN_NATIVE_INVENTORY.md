@@ -95,7 +95,7 @@ piece facts; CI replays them from a verified build cache. No per-fact timing is 
 
 ## Upper bound
 
-The upper bound of `main_bounds`, `K ≤ 1.4044848235`, comes from the bivariate mixture on the closed-form
+The upper bound of `main_bounds`, `K ≤ 1.4044816169`, comes from the bivariate mixture on the closed-form
 rational-Chebyshev algebraic unit-disk Cayley cell map and the wide dyadic 32-bit reflected-tiger vortex map.
 It uses the channels' native comparisons listed above together with `Grothe.Upper.Data.cayley_harm_ok`
 (`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `Grothe.Upper.Bivariate.cayley_tcell_rows_ok`

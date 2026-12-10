@@ -33,7 +33,7 @@ private lemma l1_ofListQ_le_one {l : List ℚ}
     l1 (ofListQ l) ≤ 1 :=
   (l1_ofListQ_le l).trans (by simpa only [Rat.cast_one] using Rat.cast_le.2 (of_decide_eq_true h))
 
-private lemma new_tail_cmp_of_fin (m : Fin 5) :
+private lemma new_tail_cmp_of_fin (m : Fin 4) :
     (((newBudgetQ m : ℝ) - (newEnergyFloor m : ℝ)) /
       (newRhoQ m : ℝ) ^ 4) * (newRhoQ m : ℝ)⁻¹ ^ (2 * (2 * newLastIndex m + 1)) ≤
       (newTailCap m : ℝ) ^ 2 * (1 - (newRhoQ m : ℝ)⁻¹ ^ 4) := by
@@ -66,16 +66,16 @@ private lemma heCayleyQ : seCayleyQ ^ 2 + ceCayleyQ ^ 2 = 1 := by
 
 private lemma gSmoothedCayleyLp_eq_nat :
     gSmoothedCayleyLp =
-      (memLp_smoothMap ((396516 : ℝ) / 415285) ((123437 : ℝ) / 415285)
-        ((245157 : ℝ) / 273005) ((120124 : ℝ) / 273005)
+      (memLp_smoothMap ((1085776 : ℝ) / 1137305) ((338457 : ℝ) / 1137305)
+        ((2339599 : ℝ) / 2577649) ((1081920 : ℝ) / 2577649)
         (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
         (norm_cayleyCellFn_le cayley_u_ok cayley_lut_ok cayley_harm_bound_ok)).toLp
-      (smoothMap ((396516 : ℝ) / 415285) ((123437 : ℝ) / 415285)
-        ((245157 : ℝ) / 273005) ((120124 : ℝ) / 273005) fCayleyTCell) := by
-  have hct : (ctCayleyQ : ℝ) = (396516 : ℝ) / 415285 := by norm_num [ctCayleyQ]
-  have hst : (stCayleyQ : ℝ) = (123437 : ℝ) / 415285 := by norm_num [stCayleyQ]
-  have hse : (seCayleyQ : ℝ) = (245157 : ℝ) / 273005 := by norm_num [seCayleyQ]
-  have hce : (ceCayleyQ : ℝ) = (120124 : ℝ) / 273005 := by norm_num [ceCayleyQ]
+      (smoothMap ((1085776 : ℝ) / 1137305) ((338457 : ℝ) / 1137305)
+        ((2339599 : ℝ) / 2577649) ((1081920 : ℝ) / 2577649) fCayleyTCell) := by
+  have hct : (ctCayleyQ : ℝ) = (1085776 : ℝ) / 1137305 := by norm_num [ctCayleyQ]
+  have hst : (stCayleyQ : ℝ) = (338457 : ℝ) / 1137305 := by norm_num [stCayleyQ]
+  have hse : (seCayleyQ : ℝ) = (2339599 : ℝ) / 2577649 := by norm_num [seCayleyQ]
+  have hce : (ceCayleyQ : ℝ) = (1081920 : ℝ) / 2577649 := by norm_num [ceCayleyQ]
   refine toLp_congr_fn memLp_fSmoothedCayley _ ?_
   unfold fSmoothedCayley
   rw [hct, hst, hse, hce]
@@ -108,19 +108,15 @@ private lemma hnewP2 : l1 (ofListQ newP2) ≤ 1 := l1_ofListQ_le_one (by decide 
 private lemma hnewP3_neg : l1 (ofListQ (newP3.map (- ·))) ≤ 1 :=
   l1_ofListQ_le_one (by decide +kernel)
 private lemma hnewP3 : l1 (ofListQ newP3) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
-private lemma hnewP4_neg : l1 (ofListQ (newP4.map (- ·))) ≤ 1 :=
-  l1_ofListQ_le_one (by decide +kernel)
-private lemma hnewP4 : l1 (ofListQ newP4) ≤ 1 := l1_ofListQ_le_one (by decide +kernel)
 
-private def newHChan : Fin 5 → ℕ → ℝ
+private def newHChan : Fin 4 → ℕ → ℝ
   | ⟨0, _⟩ => bivarKernel (ofListQ newP0) (ofListQ newQ0) (energy gSmoothedCayleyLp)
   | ⟨1, _⟩ => bivarKernel (ofListQ newP1) (ofListQ newQ1) (energy gSmoothedCayleyLp)
   | ⟨2, _⟩ => bivarKernel (ofListQ (newP2.map (- ·))) (ofListQ newP2) (energy gTigWide32Lp)
   | ⟨3, _⟩ => bivarKernel (ofListQ (newP3.map (- ·))) (ofListQ newP3) (energy gTigWide32Lp)
-  | ⟨4, _⟩ => bivarKernel (ofListQ (newP4.map (- ·))) (ofListQ newP4) (energy gTigWide32Lp)
-  | ⟨_ + 5, h⟩ => absurd h (by omega)
+  | ⟨_ + 4, h⟩ => absurd h (by omega)
 
-private lemma newHChan_summable (m : Fin 5) : Summable fun n ↦ |newHChan m n| := by
+private lemma newHChan_summable (m : Fin 4) : Summable fun n ↦ |newHChan m n| := by
   fin_cases m
   · exact summable_abs_bivarKernel _ _ hnewP0 hnewQ0 _
       (summable_abs_energy gSmoothedCayleyLp)
@@ -130,10 +126,8 @@ private lemma newHChan_summable (m : Fin 5) : Summable fun n ↦ |newHChan m n| 
       (summable_abs_energy gTigWide32Lp)
   · exact summable_abs_bivarKernel _ _ hnewP3_neg hnewP3 _
       (summable_abs_energy gTigWide32Lp)
-  · exact summable_abs_bivarKernel _ _ hnewP4_neg hnewP4 _
-      (summable_abs_energy gTigWide32Lp)
 
-private lemma newHChan_dominated (m : Fin 5) : DominatedKernel (radialKernel (newHChan m)) := by
+private lemma newHChan_dominated (m : Fin 4) : DominatedKernel (radialKernel (newHChan m)) := by
   have hsm_mCayley := measurable_smoothMap (ctCayleyQ : ℝ) (stCayleyQ : ℝ)
     (seCayleyQ : ℝ) (ceCayleyQ : ℝ)
     (measurable_cayleyCellFn cayleyTCellU cayleyTCellLut cayleyHarm16)
@@ -165,20 +159,12 @@ private lemma newHChan_dominated (m : Fin 5) : DominatedKernel (radialKernel (ne
       (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
         wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
       memLp_fTigWide32 hnewP3_neg hnewP3).dominated
-  · exact (rounding_diskKernel
-      (measurable_wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
-        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
-      (norm_wideCellFn32_le wide_tig_u1_ok wide_tig_u2_ok
-        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok')
-      (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
-        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
-      memLp_fTigWide32 hnewP4_neg hnewP4).dominated
 
-private lemma newHChan_mem (m : Fin 5) (n : ℕ) (hn : n < newLastIndex m + 1) :
+private lemma newHChan_mem (m : Fin 4) (n : ℕ) (hn : n < newLastIndex m + 1) :
     mem (newHChan m n) ((newHeadIntervals m).getD n zeroI) := by
-  have hdCayleyR : ((396516 : ℝ) / 415285) ^ 2 + ((123437 : ℝ) / 415285) ^ 2 = 1 := by
+  have hdCayleyR : ((1085776 : ℝ) / 1137305) ^ 2 + ((338457 : ℝ) / 1137305) ^ 2 = 1 := by
     norm_num
-  have heCayleyR : ((245157 : ℝ) / 273005) ^ 2 + ((120124 : ℝ) / 273005) ^ 2 = 1 := by
+  have heCayleyR : ((2339599 : ℝ) / 2577649) ^ 2 + ((1081920 : ℝ) / 2577649) ^ 2 = 1 := by
     norm_num
   fin_cases m
   · dsimp only [newHChan, newHeadIntervals]
@@ -207,16 +193,8 @@ private lemma newHChan_mem (m : Fin 5) (n : ℕ) (hn : n < newLastIndex m + 1) :
       (muTigWideOf32 wideTigU1 wideTigU2 wideTigNModes wideTigMCenter
         wideTigCreArr wideTigCimArr)
       (fun _ hk ↦ mem_muTigWideOf32 wide_tig_mu_ok hk) n hn
-  · dsimp only [newHChan, newHeadIntervals, gTigWide32Lp, memLp_fTigWide32, fTigWide32]
-    rw [ofListQ_map_neg,
-      tig_bivarKernel_eq_wide32 wide_tig_u1_ok wide_tig_u2_ok wide_tig_lut1_ok
-        wide_tig_lut2_ok wide_tig_sos_ok' (ofListQ newP4) n]
-    exact mem_bivarT_oned (Q := 0) (memB_ofListQ newP4 251)
-      (muTigWideOf32 wideTigU1 wideTigU2 wideTigNModes wideTigMCenter
-        wideTigCreArr wideTigCimArr)
-      (fun _ hk ↦ mem_muTigWideOf32 wide_tig_mu_ok hk) n hn
 
-private lemma newHChan_tail (m : Fin 5) :
+private lemma newHChan_tail (m : Fin 4) :
     ∑' n, |newHChan m (n + (newLastIndex m + 1))| ≤ (newTailCap m : ℝ) := by
   have hr1 : 1 < (newRhoQ m : ℝ) := by fin_cases m <;> norm_num [newRhoQ]
   have hT0 : 0 ≤ (newTailCap m : ℝ) := by fin_cases m <;> norm_num [newTailCap]
@@ -259,21 +237,12 @@ private lemma newHChan_tail (m : Fin 5) :
         wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
       memLp_fTigWide32 hnewP3 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
       (by norm_num [newBudgetQ]) newReg3_ok newMean3_ok J
-  · exact hardy_anti_channel_tm_subarcs
-      (measurable_wideCellFn32 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
-        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr)
-      (norm_wideCellFn32_le wide_tig_u1_ok wide_tig_u2_ok
-        wide_tig_lut1_ok wide_tig_lut2_ok wide_tig_sos_ok')
-      (fun _ u hc ↦ wideCellFn32_rot2 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2
-        wideTigNModes wideTigMCenter wideTigCreArr wideTigCimArr hc u)
-      memLp_fTigWide32 hnewP4 (by norm_num [newRhoQ]) (by norm_num [newRhoQ, newRegRQ])
-      (by norm_num [newBudgetQ]) newReg4_ok newMean4_ok J
 
-theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 712004845700604755353782287625) := by
+theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 712006471275991735041268937402) := by
   obtain ⟨hBase, hsBase, hdBase, hmBase, heBase⟩ := Channels.exists_certified_channels
   have hlenBase (p : Fin 6) : (Channels.headIntervals p).length ≤ 320 + 1 := by
     rw [Channels.head_length]; simp only [Channels.lastIndex]; split <;> decide
-  have hlenNew (m : Fin 5) : (newHeadIntervals m).length ≤ 320 + 1 := by
+  have hlenNew (m : Fin 4) : (newHeadIntervals m).length ≤ 320 + 1 := by
     rw [new_head_length]; fin_cases m <;> decide
   have htr := convex_transfer_variable_ival (N := 320) (wQ := weight)
     (h := combineAll hBase newHChan)
@@ -306,7 +275,7 @@ theorem isBound : Optima.IsBound ((10 : ℝ) ^ 30 / 7120048457006047553537822876
     (by dsimp only [residual]; push_cast; exact le_rfl)
     (by exact_mod_cast residual_lt_center)
   have hv :
-      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 712004845700604755353782287625 := by
+      1 / ((center : ℝ) - (residual : ℝ)) = (10 : ℝ) ^ 30 / 712006471275991735041268937402 := by
     rw [center, residual_eq]; norm_num
   rwa [← hv]
 

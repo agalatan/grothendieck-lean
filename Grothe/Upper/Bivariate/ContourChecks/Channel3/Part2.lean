@@ -1,6 +1,6 @@
 import Grothe.Upper.Bivariate.Parameters
 import Grothe.Upper.Bivariate.SubArc
-import Grothe.Upper.Bivariate.ContourChecks.Channel4.Part0
+import Grothe.Upper.Bivariate.ContourChecks.Channel3.Part0
 
 set_option warningAsError true
 set_option Elab.async false
@@ -15,15 +15,15 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs4_6 : List (Rat × List Nat) := [
+def newMeanArcs3_6 : List (Rat × List Nat) := [
   (11 / 25, [4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8])
 ]
 
-theorem newMean4_part6 :
+theorem newMean3_part6 :
     sumSimpsonArcs (q1Unit 8)
-      (antiLeafInv newP4 (newRhoQ (⟨4, by decide⟩ : Fin 5)))
-      188 newMeanArcs4_6
-      14893454249038363475623 = some 17181620805018624334607 := by
+      (antiLeafInv newP3 (newRhoQ (⟨3, by decide⟩ : Fin 4)))
+      188 newMeanArcs3_6
+      14893688309585210435523 = some 17181860070727527048243 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

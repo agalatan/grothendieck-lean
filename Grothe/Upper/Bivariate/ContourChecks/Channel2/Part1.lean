@@ -20,28 +20,28 @@ def newRegSteps2_3 : List Nat := [
 
 theorem newReg2_part3 :
     checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 5)))
-      182 newRegSteps2_3 = true := by
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 4)))
+      179 newRegSteps2_3 = true := by
   decide +kernel
 
 def newRegSteps2_4 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2
 ]
 
 theorem newReg2_part4 :
     checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 5)))
-      214 newRegSteps2_4 = true := by
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 4)))
+      211 newRegSteps2_4 = true := by
   decide +kernel
 
 def newRegSteps2_5 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8
 ]
 
 theorem newReg2_part5 :
     checkPartBool (q1Unit 10)
-      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 5)))
-      246 newRegSteps2_5 = true := by
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 4)))
+      248 newRegSteps2_5 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

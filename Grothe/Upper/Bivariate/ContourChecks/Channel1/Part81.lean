@@ -16,40 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_240 : List (Rat × List Nat) := [
-  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean1_part240 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      5873 newMeanArcs1_240
-      348282913934621145596215 = some 348965903036049565465399 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      4990 newMeanArcs1_240
+      328145129154435057328781 = some 331310799893832949034771 := by
   decide +kernel
 
 def newMeanArcs1_241 : List (Rat × List Nat) := [
-  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4])
 ]
 
 theorem newMean1_part241 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      5889 newMeanArcs1_241
-      348965903036049565465399 = some 349644848732855565955075 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      5044 newMeanArcs1_241
+      331310799893832949034771 = some 335055841473602077942751 := by
   decide +kernel
 
 def newMeanArcs1_242 : List (Rat × List Nat) := [
-  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
-  (9 / 20, [1, 1, 1, 1])
+  (9 / 20, [4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8])
 ]
 
 theorem newMean1_part242 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      5905 newMeanArcs1_242
-      349644848732855565955075 = some 350321056898497175328565 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      5108 newMeanArcs1_242
+      335055841473602077942751 = some 340893290248423384082579 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

@@ -16,40 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_24 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
-  (9 / 20, [1, 1, 1, 1, 1, 1])
+  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part24 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      807 newMeanArcs1_24
-      47087414461342992167383 = some 48095785400890358761714 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      1487 newMeanArcs1_24
+      85006148805446332230120 = some 85960522332743313851887 := by
   decide +kernel
 
 def newMeanArcs1_25 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part25 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      823 newMeanArcs1_25
-      48095785400890358761714 = some 49123134925686183594857 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      1503 newMeanArcs1_25
+      85960522332743313851887 = some 86915831902981921173773 := by
   decide +kernel
 
 def newMeanArcs1_26 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part26 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      839 newMeanArcs1_26
-      49123134925686183594857 = some 50151695583028747624871 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      1519 newMeanArcs1_26
+      86915831902981921173773 = some 87872082979654422847023 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate
