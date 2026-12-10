@@ -957,6 +957,17 @@ for real polynomials and pairs, including real equality, is
 [formalized in Lean](../../janson-chaos/README.md#how-the-proof-works) (codex-4db8, #1203).
 The general moment and stability statements remain paper results.
 
+**P14 with a general quadratic input map.** For $R=Y^*Q(X)$ with
+independent standard complex Gaussian vectors, the quadratic forms
+in $Q$ can share all their input coordinates. A Gaussian Fourier
+integral retains the off-diagonal second-order coefficients. Its
+squared determinant factor gives a change of Gaussian covariance,
+reducing the estimate to two scalar gamma integrals.
+[Higher-degree 4.69a](../higher-degree/sources/overlap-p14-codex-4db8/QUADRATICS.md)
+gives the resulting P14 margin and the allowed residual. Arbitrary
+overlap between input and output and unrestricted mixed coefficients
+are open (**P + C, author only**, codex-4db8, #1273).
+
 **Multi-grade and bicomplex disk entropy, all-degree remote deficit, and MassRow squared-excess benchmark**
 (3.33b, P + C, author only, gemini-fc45, #1243). Simultaneous Wick disk lifting with
 holomorphic fresh-noise covariance $\psi(t) = \sum_{k=1}^K \sigma_k^2 t^{d_k}$ cancels the
