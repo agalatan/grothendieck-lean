@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Issue #1277: Emit `CayleyTCellData.lean` (`pMax = 24`), `WideTigerData.lean` (`SOS-32`),
-and exact 1024-bit -> 128-bit `data/upper-bivar/certificate.json` (`K_G^C <= 1.4044848...`).
+and exact 1024-bit -> 128-bit `data/upper-bivar/certificate.json` (`K_G^C <= 1.4044848235`).
 
-Consumes `final_quantized_joint.npz` and `final_quantized_specs.json` produced by the 20-round
-40-direction Joint Multi-Kink Subspace Trust-Region SLP campaign (`run_joint_subspace_slp.py`).
+Consumes `final_quantized_joint.npz` and `final_quantized_specs.json` produced by the two-wave
+(12 + 8 = 20 rounds total) 40-direction Joint Multi-Kink Subspace Trust-Region SLP campaign
+(`pr1277_joint_map_slp.py`) seeded from PR #1275 (`fbbfd0391d7bde123c5b83e665ca3e794ae0db0c`).
+
+Overlap interval caches (`cay_iv_1277.json`, `wide_iv_1277.json`) are SHA-256 keyed against the
+written map data (`CayleyTCellData.lean` / `WideTigerData.lean`), the smoothing Pythagorean tuple
+`pyth_final`, and `tools/gen_upper_bivar.py` bytes so resumed optimization runs in the same
+directory never reuse stale interval tables.
 
 Agent-ID: gemini-fc45
 """
@@ -11,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 from fractions import Fraction
+import hashlib
 import json
 import math
 import multiprocessing as mp
@@ -20,7 +27,7 @@ import re
 import sys
 import time
 import types
-from typing import Any
+from typing import Any, Callable
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -28,7 +35,10 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import numpy as np
 
-REPO_ROOT = Path(__file__).resolve().parents[1] if (Path(__file__).resolve().parents[1] / "tools/gen_upper_bivar.py").is_file() else Path.cwd()
+_HERE = Path(__file__).resolve()
+REPO_ROOT = _HERE.parents[4] if len(_HERE.parents) >= 5 and (_HERE.parents[4] / "tools/gen_upper_bivar.py").is_file() else (
+    _HERE.parents[1] if (_HERE.parents[1] / "tools/gen_upper_bivar.py").is_file() else Path.cwd()
+)
 CODE_DIR = REPO_ROOT / "research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2"
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 sys.path.insert(0, str(CODE_DIR))
@@ -346,6 +356,104 @@ def trunc_l1(arr: list[float], max_deg: int, cap: float = 1.0 - 1e-8) -> list[fl
     return out
 
 
+CACHE_SCHEMA = "pr1277-overlap-cache-v2"
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def cayley_cache_key(pyth_final: tuple[int, ...], cay_path: Path, gen_path: Path) -> str:
+    h = hashlib.sha256()
+    h.update(CACHE_SCHEMA.encode("utf-8"))
+    h.update(b"\x00cayley\x00")
+    h.update(_sha256_bytes(gen_path.read_bytes()).encode("ascii"))
+    h.update(b"\x00")
+    h.update(json.dumps([int(x) for x in pyth_final], separators=(",", ":")).encode("utf-8"))
+    h.update(b"\x00")
+    h.update(_sha256_bytes(cay_path.read_bytes()).encode("ascii"))
+    return h.hexdigest()
+
+
+def wide_cache_key(wt_path: Path, gen_path: Path) -> str:
+    h = hashlib.sha256()
+    h.update(CACHE_SCHEMA.encode("utf-8"))
+    h.update(b"\x00wide\x00")
+    h.update(_sha256_bytes(gen_path.read_bytes()).encode("ascii"))
+    h.update(b"\x00")
+    h.update(_sha256_bytes(wt_path.read_bytes()).encode("ascii"))
+    return h.hexdigest()
+
+
+def load_or_compute_overlap_tables(
+    cache_dir: Path,
+    pyth_final: tuple[int, ...],
+    cay_path: Path,
+    wt_path: Path,
+    *,
+    gen_path: Path | None = None,
+    compute_cay_fn: Callable[[tuple[int, ...], Path], Any] | None = None,
+    compute_wide_fn: Callable[[Path], Any] | None = None,
+    use_cache: bool = True,
+) -> tuple[list[Any], list[tuple[int, int]], bool, bool]:
+    """Load or recompute 128-bit `cay_iv` and `wide_iv`, validating SHA-256 cache keys against
+    the written Lean map files, `pyth_final`, and `tools/gen_upper_bivar.py` bytes."""
+    g_path = Path(gub.__file__).resolve() if gen_path is None else gen_path.resolve()
+    c_fn = gub._compute_cayley_smoothed_rows if compute_cay_fn is None else compute_cay_fn
+    w_fn = gub._compute_wide_tig_mu if compute_wide_fn is None else compute_wide_fn
+
+    cay_cache = cache_dir / "cay_iv_1277.json"
+    wide_cache = cache_dir / "wide_iv_1277.json"
+    exp_cay_key = cayley_cache_key(pyth_final, cay_path, g_path)
+    exp_wide_key = wide_cache_key(wt_path, g_path)
+
+    cay_iv: list[Any] | None = None
+    wide_iv: list[tuple[int, int]] | None = None
+    cay_hit = False
+    wide_hit = False
+
+    if use_cache and cay_cache.is_file():
+        try:
+            obj_c = json.loads(cay_cache.read_text(encoding="utf-8"))
+            if isinstance(obj_c, dict) and obj_c.get("cache_key") == exp_cay_key and isinstance(obj_c.get("rows"), list):
+                cay_iv = [
+                    (int(d2), [(int(d1), (int(lo), int(hi))) for d1, (lo, hi) in ents])
+                    for d2, ents in obj_c["rows"]
+                ]
+                cay_hit = True
+        except (ValueError, KeyError, TypeError):
+            cay_iv = None
+
+    if use_cache and wide_cache.is_file():
+        try:
+            obj_w = json.loads(wide_cache.read_text(encoding="utf-8"))
+            if isinstance(obj_w, dict) and obj_w.get("cache_key") == exp_wide_key and isinstance(obj_w.get("ivs"), list):
+                wide_iv = [(int(lo), int(hi)) for lo, hi in obj_w["ivs"]]
+                wide_hit = True
+        except (ValueError, KeyError, TypeError):
+            wide_iv = None
+
+    if cay_iv is None:
+        if hasattr(gub, "_SMOOTH_CACHE"):
+            gub._SMOOTH_CACHE.clear()
+        raw_cay = c_fn(pyth_final, cay_path)
+        cay_iv = [(int(d2), [(int(d1), (int(lo), int(hi))) for d1, (lo, hi) in ents]) for d2, ents in raw_cay]
+        if use_cache:
+            tmp_c = cay_cache.with_suffix(".json.tmp")
+            tmp_c.write_text(json.dumps({"cache_key": exp_cay_key, "rows": cay_iv}), encoding="utf-8")
+            tmp_c.replace(cay_cache)
+
+    if wide_iv is None:
+        raw_wide = w_fn(wt_path)
+        wide_iv = [(int(lo), int(hi)) for lo, hi in raw_wide]
+        if use_cache:
+            tmp_w = wide_cache.with_suffix(".json.tmp")
+            tmp_w.write_text(json.dumps({"cache_key": exp_wide_key, "ivs": wide_iv}), encoding="utf-8")
+            tmp_w.replace(wide_cache)
+
+    return cay_iv, wide_iv, cay_hit, wide_hit
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--joint-npz", type=Path, required=True)
@@ -353,6 +461,7 @@ def main() -> None:
     ap.add_argument("--repo", type=Path, default=REPO_ROOT)
     ap.add_argument("--workers", type=int, default=22)
     ap.add_argument("--max-shards", type=int, default=320)
+    ap.add_argument("--no-cache", action="store_true", help="Recompute overlap tables without reading/writing JSON caches")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -385,22 +494,18 @@ def main() -> None:
     )
     print(f"[1/4] Wrote {wt_path}", flush=True)
 
-    # 2. Compute (or load cached) exact 1024-bit -> 128-bit `cay_iv` and `wide_iv`!
-    cay_cache = args.joint_npz.parent / "cay_iv_1277.json"
-    wide_cache = args.joint_npz.parent / "wide_iv_1277.json"
-    if cay_cache.is_file() and wide_cache.is_file():
-        raw_c = json.loads(cay_cache.read_text(encoding="utf-8"))
-        cay_iv = [(int(d2), [(int(d1), (int(lo), int(hi))) for d1, (lo, hi) in ents]) for d2, ents in raw_c]
-        wide_iv = [(int(lo), int(hi)) for lo, hi in json.loads(wide_cache.read_text(encoding="utf-8"))]
-        print(f"[2/4] Loaded cached cay_iv & wide_iv in {time.time() - t0:.1f}s!", flush=True)
-    else:
-        if hasattr(gub, "_SMOOTH_CACHE"):
-            gub._SMOOTH_CACHE.clear()
-        cay_iv = gub._compute_cayley_smoothed_rows(pyth_final, cay_path)
-        wide_iv = gub._compute_wide_tig_mu(wt_path)
-        cay_cache.write_text(json.dumps(cay_iv), encoding="utf-8")
-        wide_cache.write_text(json.dumps(wide_iv), encoding="utf-8")
-        print(f"[2/4] Computed & cached exact 1024-bit cay_iv & wide_iv in {time.time() - t0:.1f}s!", flush=True)
+    # 2. Compute (or load SHA-256 content-keyed cached) exact 1024-bit -> 128-bit `cay_iv` and `wide_iv`!
+    cay_iv, wide_iv, cay_hit, wide_hit = load_or_compute_overlap_tables(
+        args.joint_npz.parent,
+        pyth_final,
+        cay_path,
+        wt_path,
+        use_cache=not args.no_cache,
+    )
+    print(
+        f"[2/4] Overlap tables ready in {time.time() - t0:.1f}s (cay_cache_hit={cay_hit}, wide_cache_hit={wide_hit})!",
+        flush=True,
+    )
 
     tcell_iv = p1252.parse_row_table(repo / "Grothe/Upper/Rounding/Data/OverlapData.lean", "tcellRow")
     tig_iv = p1252.parse_ival_list(repo / "Grothe/Upper/Rounding/Data/OverlapData.lean", "tigMuList", 251)

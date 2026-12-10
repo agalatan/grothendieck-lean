@@ -1,15 +1,28 @@
 #!/usr/bin/env python3
-"""12-Round Joint 40-Direction Multi-Kink Subspace Trust-Region SLP Campaign:
+"""Two-Wave (12 + 8 = 20 Rounds) Joint 40-Direction Multi-Kink Subspace Trust-Region SLP Campaign:
 Co-optimizes:
   1. `CayleyTCellData` (`W_cur` in `7 x 24 x 24`, 18 smooth l1-normalized kink-dual directions),
   2. `WideTigerData` (`C_tig` in `64 x 112 x 144`, 20 Schur-ball convex-hull PBTA directions),
   3. Krawtchouk-OU smoothing angles `(theta, eta)` (2 exact finite-diff directions, rationalized via Euclid),
-  4. All 8 channel preprocessors (`(P, Q)`, `R_tig`, `P_phase` via `p1257` Perspective Toeplitz-SLP),
+  4. All candidate channel preprocessors (`(P, Q)`, `R_tig`, `P_phase` via `p1257` Perspective Toeplitz-SLP),
 followed by exact `harm16` (`harmBoundOK <= 65536`) + `SOS-32` (`sosAllOKWide32 <= 2^64`) quantization
 and final 4-round polynomial SLP lock-on!
 
-Saves checkpoints to `/Users/alingalatan/workspaces/grothe/handoff/pr1276_joint_map_opt/ckpt_joint.npz`
-after every round.
+Reproducing PR #1278 (`1.4044894874 -> 1.4044848235`) from the 8-channel PR #1275 seed revision:
+  1. Check out the starting PR #1275 tree (`fbbfd0391d7bde123c5b83e665ca3e794ae0db0c`, or `4aa4dc81e`):
+       git worktree add --detach /tmp/grothe-seed-1275 fbbfd0391d7bde123c5b83e665ca3e794ae0db0c
+  2. Run Wave 1 (12 rounds, reaching quantized LP `1.4044865534`):
+       python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+         --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --rounds 12
+  3. Run Wave 2 (8 resumed rounds from `/tmp/pr1277_opt/final_quantized_joint.npz`, 20 rounds total,
+     reaching quantized LP `1.4044848149`):
+       python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_joint_map_slp.py \\
+         --seed-repo /tmp/grothe-seed-1275 --out-dir /tmp/pr1277_opt --rounds 8
+  4. Emit Lean data files and `data/upper-bivar/certificate.json` (`K_G^C <= 1.4044848235`):
+       python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/pr1277_emit_joint_cert.py \\
+         --joint-npz /tmp/pr1277_opt/final_quantized_joint.npz \\
+         --specs-json /tmp/pr1277_opt/final_quantized_specs.json \\
+         --repo <target-worktree>
 
 Agent-ID: gemini-fc45
 """
@@ -20,6 +33,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 
+import argparse
 import json
 import math
 from pathlib import Path
@@ -33,9 +47,6 @@ from scipy.optimize import linprog
 
 CODE_DIR = Path(__file__).resolve().parent
 REPO_MAIN = CODE_DIR.parents[3]
-WT_1275 = REPO_MAIN
-OUT_DIR = REPO_MAIN / "handoff/pr1277_joint_map_opt"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(REPO_MAIN / "tools"))
 sys.path.insert(0, str(CODE_DIR))
 
@@ -516,6 +527,30 @@ def polish_all_polys(
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Joint 40-direction multi-kink subspace Trust-Region SLP campaign")
+    ap.add_argument(
+        "--seed-repo",
+        type=Path,
+        default=REPO_MAIN,
+        help="Checkout of seed revision (PR #1275 fbbfd0391d7bde123c5b83e665ca3e794ae0db0c for full replay)",
+    )
+    ap.add_argument(
+        "--out-dir",
+        type=Path,
+        default=REPO_MAIN / "handoff/pr1277_joint_map_opt",
+        help="Working directory for checkpoints and quantized outputs",
+    )
+    ap.add_argument(
+        "--rounds",
+        type=int,
+        default=8,
+        help="Number of joint map + polynomial SLP rounds (Wave 1 used 12; Wave 2 resumed with 8 = 20 total)",
+    )
+    args = ap.parse_args()
+    WT_1275 = args.seed_repo.resolve()
+    OUT_DIR = args.out_dir.resolve()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
     t0 = time.time()
     cert = json.loads((WT_1275 / "data/upper-bivar/certificate.json").read_text(encoding="utf-8"))
     p_scale = int(cert["p_scale"])
@@ -617,9 +652,9 @@ def main() -> None:
     print(f"[Aligned Continuous Start] Continuous LP = {lp_c_init['bound']:.12f}", flush=True)
 
     # ==========================================================================
-    # 8 ROUNDS OF FINE-SCALE JOINT 40-DIRECTION MULTI-KINK SUBSPACE SLP + EVERY-ROUND POLY POLISH!
+    # JOINT 40-DIRECTION MULTI-KINK SUBSPACE SLP + EVERY-ROUND POLY POLISH!
     # ==========================================================================
-    for rd in range(1, 9):
+    for rd in range(1, args.rounds + 1):
         t_rd = time.time()
         B1_cur, B2_cur = b_mats(theta_cur, eta_cur)
         rows_c, ov_c, P_th_c = cay_hi.rows_cont(W_cur, B1_cur, B2_cur)
