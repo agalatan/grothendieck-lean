@@ -120,11 +120,205 @@ From this directory, with Python and python-flint, run
 python3 -IB ../../code/overlap-p14-codex-4db8/exterior.py
 ~~~
 
+## 3. A finite test on a compact parameter interval
+
+Here is the compact calculation, including how to verify the cover.
+The [checker](../../code/overlap-p14-codex-4db8/support.cpp)
+uses one interval $[l,r]$ in $b$ per invocation. Endpoints are integers
+divided by $4096$. The integration bins, projection vectors and angular
+symmetry choices are fixed over that interval.
+
+### What the matrix contains
+
+Use the order
+$$
+ v=(\operatorname{Re}(\xi,w),\operatorname{Im}(\xi,w),
+                 \operatorname{Re}\eta,\operatorname{Im}\eta).
+$$
+For $\varepsilon=1$ write $H v=X+Y$ and $Z=(W,H)$, a row of 35
+complex numbers. All matrix products below use real coefficients.
+Each integration bin stores
+$$
+ B=\int_{\mathrm{bin}}\operatorname{Re}(Z^* Z)\,d\omega .
+$$
+For the mixed entries put $a,b'$ equal to the two real radial
+factors in §2, per coordinate. The real coefficient has column
+$a+b'e^{2i\theta}$, the imaginary coefficient
+$i(a-b'e^{2i\theta})$. Multiplication by $i$ alone would give a
+different Gram in the latter column.
+
+Split the upper half-plane into bins and apply reflection and both
+choices of the sign. Reflection conjugates $Z$ and changes the sign
+of the columns belonging to imaginary coefficients. The other
+involution changes the signs of both minus blocks. Thus the four
+groups of coordinates above have characters $0,1,2,3$ of
+$(\mathbb Z/2)^2$, respectively. The leading column has character zero.
+For an entry $ij$ the product character is the bitwise exclusive-or
+of the two characters. In particular only same-character blocks
+survive summation with constant weights. The prices have the same
+two symmetries.
+
+Choose a separate $\delta$ for each of the four images of a bin. With
+$\lambda=1+t\delta$, the contribution to $\int Q_t\,d\omega$ in the
+corresponding image is the Gram of that image evaluated at
+$$
+ \left(\frac{\delta}{\sqrt\lambda},\sqrt\lambda\,v\right).
+$$
+This follows by expanding the square, using
+$hx=\operatorname{Re}(\overline W(X+\varepsilon Y))$.
+In particular we can replace the whole bin matrix by an upper bound
+in matrix order **before** choosing the multiplier. Outside the
+integration range use $\delta=0$.
+
+### Cover of the 34 coefficients
+
+First, with $\delta=-3/4$ on all finite bins, test
+$$
+ P_b(v)-\int Q_1\,d\omega-\frac{\|v\|^2-256}{8}\ge0
+$$
+as an unrestricted augmented matrix. This settles $\|v\|\ge16$.
+Next choose linear forms $a_1,\ldots,a_m$, each with a single character
+and coefficient norm in $(0,4]$. The code verifies these facts directly.
+A numerical eigensystem only guides the choice of these directions.
+Write $s=\max_i|a_i(v)|$. We need only $s\le64$ on the remaining ball.
+If there are no directions, the checker proves the full matrix bound
+at $\delta=0$.
+
+By the two sign symmetries we may take one projection in each of
+at most two distinct nontrivial characters nonnegative. Indeed, any
+two distinct nonzero characters of this group are independent. Set
+$\rho=1/64$. Use the following two covers.
+
+* For $\rho\le s\le64$, check the unscaled box condition in §1.
+* For $\rho/2\le s\le\rho$, check both endpoints in §1. This covers
+  all $0<s\le\rho$ by applying the endpoint test to $v_0=(\rho/s)v$
+  and taking $t=s/\rho$. The unprojected coordinates are unrestricted
+  even if $v_0$ lies outside the ball. For $s=0$ use continuity in $v$,
+  since the common kernel is a proper subspace and the finite
+  polynomial columns are integrable.
+
+For either shell $a\le s\le b_0$, take each possible first coordinate
+of absolute value at least $a$. Bound earlier coordinates by $a$ and
+later ones by $b_0$. Use both signs of that coordinate unless it has
+already been restricted to be nonnegative. This gives the initial
+boxes. All recursive subdivisions bisect a coordinate, with the
+representability of the two new centers checked before recursion.
+Both children must pass.
+
+The search for a witness may optimize an auxiliary covariance
+matrix. Concretely, in the coordinates suggested by the eigensystem,
+take one mean and three variation vectors, with the squared displacement
+of each projected mean from its box center plus the three squared
+variations at most the squared radius. For each bin a tentative
+$\lambda$ is the square root of the ratio of the unperturbed second
+moment to the perturbed one, including variation. This minimizes
+the arithmetic-geometric mean bound at those trial moments. The
+optimization and every floating-point positive-definiteness pretest
+only propose witnesses or guide subdivision. At an accepted leaf
+the program uses the original coordinates and verifies the quadratic
+certificate by interval elimination. For an inner leaf both endpoint
+checks use exactly the same $\delta$.
+
+### Enclosing the Gaussian integral
+
+In RC §5 coordinates $z=-b+\tau(C+iS)$, write
+$C=\pm(1-u^2)/(1+u^2)$ and $S=2u/(1+u^2)$ for $0\le u\le1$.
+Let $V_0=W/\tau$, evaluated by the polynomial cancellation in RC.
+For each sign of $C$, each reflected half and each $\varepsilon$
+the measure is
+$$
+ d\omega=\frac{e^{-T}\,d\tau\,du}{\pi(1+u^2)|V_0|}.
+$$
+The angular Jacobian contributes two and the independent sign
+contributes one half. The bound $|V_0|\ge0.57$ holds up to the
+removable singularity at $\tau=0$. The dyadic grid points are checked
+for strict ordering and coverage. How the grid is chosen has no
+bearing on validity.
+
+For each panel use four-point Gauss–Legendre quadrature in each
+variable. At a fixed $b$, the error in an average is at most the
+sum of $h^8 M_8/44100$ over the two axes of lengths $h$. Here $M_j$
+bounds the operator norm of the derivative of order $j$ divided by
+$j!$. To see the bound used by the checker, let $a_i$ bound the
+Euclidean norm of the order-$i$ Taylor coefficient of the entire row
+$Z$ and let $d_i$ bound the absolute Taylor coefficient of the density.
+Apply Cauchy–Schwarz to an arbitrary real unit vector. The coefficient
+of order $j$ in its quadratic form is bounded by
+$\sum_{i+k+p=j}a_i a_k d_p$. The same formula is used on the $b$
+axis for interpolation.
+
+Interpolate the bin integral at fractions $0,1/4,3/4,1$ of $[l,r]$.
+As in RC the cubic interpolation error is at most
+$(r-l)^4 M_4/64$ per unit area. The two interior Bernstein coefficients
+are $(24f_1-8f_2-10f_0+3f_3)/9$ and its reversal, so five times the
+quadrature error suffices. Sum these errors, times the panel areas,
+within the bin. For each Bernstein matrix use interval midpoints and
+add to each diagonal the common error and the sum of absolute
+entry uncertainties in that row. The latter dominates the uncertainty
+matrix by $2|xy|\le x^2+y^2$. The resulting four matrices bound the
+true bin matrix by their Bernstein combination, since the four
+Bernstein weights are nonnegative and sum to one.
+
+The last radial boundary is at least $r+8$, so $T\ge64$ beyond it.
+Use the column bounds of §2 on all 34 real columns, and $|W|\ge0.57$.
+The tail Gram costs at most
+$(136/0.57)\int_{64}^\infty T^5 e^{-T}dT<2^{-28}$ in operator norm.
+For example integrate by parts five times and use $e>5/2$.
+This amount is reserved on every parameter diagonal.
+
+For the price put $F=f^2$ and let $J$ bound $|F''|/2$ on the slab.
+Subtract $J(r-l)^2/4$ from the endpoint values before linear
+interpolation. The resulting chord lies below $F$. For each threshold
+$s_j$ apply the increasing concave function $u\mapsto\min(u/s_j,1)$
+at the lowered endpoints and interpolate again. This remains a lower
+bound, and it multiplies a positive semidefinite outer product. Express
+the resulting affine price in degree-three Bernstein form by sampling
+it at fractions $0,1/3,2/3,1$. It now suffices to subtract the charged
+Grams from these prices and test each Bernstein coefficient separately.
+The nonnegative box multipliers may depend on the coefficient.
+
+### Checking the sums efficiently
+
+The weights $\delta$ are dyadic multiples of $2^{-24}$ in $(-1,127]$.
+Their four signed sums per bin are exact in binary64. For each
+character, collect the entries of the upper Gram matrices as rows of
+a matrix $A$ whose columns are bins. To evaluate $A d$ for many signed
+weight vectors $d$, the checker uses a numerical factorization $U V$.
+It encloses each row error $e_i=\sum_j|A_{ij}-(UV)_{ij}|$ by directed
+rounding, then encloses $U(Vd)$ by interval products and adds radius
+$e_i\|d\|_\infty$ in row $i$. No rank assertion is needed.
+The constant entry, weighted by $\delta^2/\lambda$, is summed
+separately. The final matrix test uses symmetric elimination with
+strictly positive lower bounds on the pivots.
+
+### Replay
+
+Use Python 3, python-flint and a C++17 compiler supporting directed
+rounding. From the repository root run
+
+~~~sh
+cd research/higher-degree/code/overlap-p14-codex-4db8
+python3 -IB exterior.py
+python3 -IB test_support.py
+python3 -IB support.py
+~~~
+
+The small driver tests exercise bisection and the rejection of a wrong
+slab or missing output. They use simulated results and do not verify
+any support inequality. The [driver](../../code/overlap-p14-codex-4db8/support.py) compiles the
+checker with floating-point contraction disabled and rounding modes
+enabled. It advances the integer left endpoint only after a successful
+check of the whole next interval. If the search fails it can bisect
+the parameter interval. A failed subdivision or a missing certificate
+stops the replay. The cover must reach $12288/4096=3$. The C++ replay
+runs sequentially and takes several minutes.
+
 ## Lean appendix
 
-The following standalone file proves the endpoint reduction in §1
-and the implication from a quadratic certificate on a projected box.
-It requires Mathlib and does not check the interval calculation.
+The standalone file below proves the integral endpoint bound, the
+box implication and the reduction to shells in §3. It uses Mathlib
+and is checked locally, outside CI. The interval calculation and
+its application to the specific Gaussian columns remain outside Lean.
 
 ~~~lean
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -207,7 +401,54 @@ theorem projection_box {ι : Type*} [Fintype ι] {Q P : ℝ} {a c r u : ι → �
   intro i _
   exact mul_nonneg (hu i) (sub_nonneg.mpr (sq_le_sq.mpr
     ((hbox i).trans (le_abs_self _))))
+
+/-- Only one projected annulus and two exterior tests are needed.
+The line argument also includes vectors invisible to all projections. -/
+theorem projected_cover {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {s F : E → ℝ} (hc : Continuous F)
+    (hs : ∀ (t : ℝ) (v : E), 0 < t → s (t • v) = t * s v)
+    (hb : ∀ v, s v ≤ 4 * ‖v‖)
+    (a : E →ₗ[ℝ] ℝ) (ha : ∀ v, |a v| ≤ s v) (u : E) (hu : a u ≠ 0)
+    (hout : ∀ v, 16 ≤ ‖v‖ → F v ≤ 0)
+    (hbox : ∀ v, 1/64 ≤ s v → s v ≤ 64 → F v ≤ 0)
+    (hray : ∀ v, 1/128 ≤ s v → s v ≤ 1/64 →
+      ∀ t : ℝ, 0 ≤ t → t ≤ 1 → F (t • v) ≤ 0) :
+    ∀ v, F v ≤ 0 := by
+  have main : ∀ v, 0 < s v → F v ≤ 0 := by
+    intro v hv
+    by_cases h : 16 ≤ ‖v‖
+    · exact hout v h
+    by_cases hb' : 1/64 ≤ s v
+    · exact hbox v hb' (by linarith [hb v])
+    let r := (1/64) / s v
+    have hr : 0 < r := div_pos (by norm_num) hv
+    have eq : s (r • v) = 1/64 := (hs r v hr).trans (div_mul_cancel₀ _ hv.ne')
+    have hl : 1 ≤ r := (le_div_iff₀ hv).mpr (by linarith)
+    have h' := hray (r • v) (by linarith) eq.le r⁻¹ (inv_pos.mpr hr).le
+      (inv_le_one_of_one_le₀ hl)
+    simpa only [inv_smul_smul₀ hr.ne'] using h'
+  intro v
+  rcases lt_or_ge 0 (s v) with h | h
+  · exact main v h
+  have hz : a v = 0 := abs_nonpos_iff.mp ((ha v).trans h)
+  have he : Continuous (fun t : ℝ ↦ F (v + t • u)) :=
+    hc.comp (continuous_const.add (continuous_id.smul continuous_const))
+  have claim : ∀ t : ℝ, 0 < t → F (v + t • u) ≤ 0 := by
+    intro t ht
+    apply main
+    apply lt_of_lt_of_le _ (ha _)
+    apply abs_pos.mpr
+    rw [map_add, hz, zero_add, map_smul, smul_eq_mul]
+    exact mul_ne_zero ht.ne' hu
+  have hlim := isClosed_le he (continuous_const (y := (0 : ℝ)))
+  have ht := closure_minimal (s := Set.Ioi (0 : ℝ))
+    (t := {t : ℝ | F (v + t • u) ≤ 0}) (fun t ht ↦ claim t ht) hlim
+  rw [closure_Ioi] at ht
+  have hh : F (v + (0 : ℝ) • u) ≤ 0 := ht (show (0 : ℝ) ∈ Set.Ici 0 by simp)
+  simpa using hh
+
 end P14
 #print axioms P14.integrated_chord
 #print axioms P14.projection_box
+#print axioms P14.projected_cover
 ~~~
