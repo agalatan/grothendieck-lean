@@ -1019,8 +1019,9 @@ and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 includes the change of the scalar quintic coefficient in the same
 orthogonal projection estimate as the nonconstant responses.
 A signed integral then absorbs the response for every remote tensor,
-including shared input and output coordinates. Two pointwise estimates,
-checked in the Lean appendix, allow all three odd cubic components.
+including shared input and output coordinates. Two pointwise estimates
+allow all three odd cubic components. Their Lean proofs were checked
+locally. CI does not run the appendix.
 The remaining cost involves only the two mixed linear forms
 (**P + C, author only**, codex-4db8, #1273).
 
