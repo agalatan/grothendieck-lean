@@ -73,12 +73,6 @@ Every admissible matrix bound is at least $1250000000/891453589$. The set of bou
 nonempty by `Grothe.Upper.bound`, so its infimum has the same lower bound.
 [`Grothe.Lower.HalfTilt.rounded_lt`](../Grothe/Lower/Cert/HalfTilt.lean) proves the strict decimal rounding.
 
-**Paired support.** [`Grothe.Lower.paired_support_le`](../Grothe/Lower/PairedSupport.lean)
-bounds the sum of two norms in a real Hilbert space by changing only
-the radial prices. The [degree-five application](../research/higher-degree/sources/overlap-p14-codex-4db8/MIXED.md)
-uses this inequality with complex numbers viewed as a real plane.
-The Gaussian matrix estimates remain outside the formal proof.
-
 **The auxiliary rows.** For the low-amplitude calculation,
 [`tight_scalar_rows`](../Grothe/LowerAnalytic/LowerBoundTight.lean) gives each row
 with its negative square intact. In [`HalfTiltRetune`](../Grothe/LowerAnalytic/HalfTiltRetune.lean),

@@ -80,13 +80,6 @@ the prices at 14 prescribed radii and for the last eight amplitude intervals.
 The two tightest quadratics switch at $t=85054671/10^8$. At this cut the larger
 value is $53622716282930331279/75190000000000000000$, strictly below the cap.
 
-### Paired support estimate
-
-For the auxiliary [paired support inequality](../Grothe/Lower/PairedSupport.lean)
-the common and alternating radial prices are $1+a$ and $(1+a)/(1+2a)$
-for every $a\ge0$. Both tangential prices are one. This identity of
-prices is independent of the endpoint certificate.
-
 ### Auxiliary rows for small amplitudes
 
 The [node caps](CAPS.md) apply to

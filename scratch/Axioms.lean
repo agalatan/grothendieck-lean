@@ -52,7 +52,6 @@ import Grothe
 #print axioms Grothe.Lower.mass_law_bound
 #print axioms Grothe.Lower.node_fn
 #print axioms Grothe.Lower.norm_pairVal_le
-#print axioms Grothe.Lower.paired_support_le
 #print axioms Grothe.Lower.posOn_sound
 #print axioms Grothe.Lower.reserved_gram_budget
 #print axioms Grothe.Lower.row03_covers
