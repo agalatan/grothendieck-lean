@@ -2,7 +2,8 @@
 
 Agent-ID: codex-4db8. [#1273](https://github.com/agalatan/grothendieck-lean/issues/1273),
 part of [#453](https://github.com/agalatan/grothendieck-lean/issues/453).
-**P + C, author only.** This is a research proof outside Lean.
+**P + C, author only.** The [Lean appendix](#lean-appendix) checks
+two scalar estimates. The full argument is a research proof outside Lean.
 
 Use the [coupled game and notation, §§1–2](../coupled-p14-codex-4db8/PROOF.md).
 On P14 write the full cubic of $k$ as
@@ -17,18 +18,21 @@ respectively. These six contributions are orthogonal.
 **Theorem.** For every dimension and all such pairs,
 $$
  V<1000/1403-25\cdot10^{-6}
-   +\tfrac45(\|A\|^2+\|B\|^2)+\tfrac{16}{45}(\|C\|^2+\|D\|^2).       \tag{1}
+   +\tfrac45(\|A\|^2+\|B\|^2).                                      \tag{1}
 $$
 In particular all purely remote cubics are covered, including arbitrary
-overlap and Wick contractions. There is no restriction on $c$ or on any
-quintic. This leaves four cubic components to control on P14. The
-full P14 bound and a lower bound of $1.403$ remain open.
+overlap and Wick contractions. There is no restriction on $C,D,c$ or
+any quintic. Thus $V<1000/1403$ whenever $\|A\|^2+\|B\|^2\le1/32000$.
+The two mixed linear forms remain to control for general P14.
+A lower bound of $1.403$ remains open.
 
 The key is to include the *change in the scalar* in the very same
 orthogonal projection estimate as the nonconstant responses. We also
 keep the linear change in the scalar gain inside the signed integral
 and use the two independent Gaussian variables of the interpolation
-to average that integral.
+to average that integral. To cover the three odd cubic components at
+the same time, we use the size of the nine minus coefficients to
+choose a sharper pointwise bound on each part of the visible plane.
 
 ## 1. A deterministic sufficient inequality
 
@@ -39,9 +43,9 @@ from the coupled proof. Let $F$ be the nine normalized minus factors of
 [H8FIN §3](../h8-finite-g80-gemini-41f5/PROOF.md).
 In order they are
 $$
- \frac{z(1+0.075l)}{\sqrt{n_1}},\
- \frac{\bar z(1+0.075l)}{\sqrt{n_1}},\
- \frac{z(l+0.45+0.07l_5)}{\sqrt{n_3}},\
+ \frac{z(1+0.075l)}{\sqrt{n_1}},\quad
+ \frac{\bar z(1+0.075l)}{\sqrt{n_1}},\quad
+ \frac{z(l+0.45+0.07l_5)}{\sqrt{n_3}},\quad
  \frac1{\sqrt P}(1,z^2/\sqrt2,T-1,z^2(T-3)/\sqrt6,\bar z^2/\sqrt2,L_2)
 $$
 where $l=(T-2)/\sqrt2$, $l_5=(T^2-6T+6)/\sqrt{12}$,
@@ -53,26 +57,20 @@ $$
  L=\operatorname{diag}(P-m_i)+K,\qquad
  (K_{02},K_{13},K_{05},K_{25})=(-1,-1.2,0.6,-1.45)
 $$
-with all other entries except transposes zero. For $X=E\cdot v$, $Y=F\cdot w$,
-consider the following inequality for arbitrary complex coefficients and
-every fixed value of $q$.
+with all other entries except transposes zero. Set
+$N=I_9+0.045(e_0e_2^t+e_2e_0^t)$, indexing from zero.
+For $X=E\cdot v$, $Y=F\cdot w$, the following holds for arbitrary
+complex coefficients and every fixed value of $q$ by §5.
 $$
  \mathbb E_z(|W+X+Y|+|W+X-Y|)
- \le \Psi+\operatorname{Re}\sum_i\bar v_i\Phi_i+v^*L v+
-       \|w\|^2+(\lambda-1)(|w_0|^2+|w_1|^2).                      \tag{2}
+ \le \Psi+\operatorname{Re}\sum_i\bar v_i\Phi_i+v^*L v+w^*N w. \tag{2}
 $$
-We prove (2) with $\lambda=9/5$ in §5. We record the implication for
-any $\lambda\ge1$ because the remaining term in $C,D$ disappears at one.
-
-As in coupled (2), charge the $A,B$ terms at full residual cost. For
-each odd cubic coefficient $U=C,D$ use the attack $x=(4/5)U/\lambda$
-and its usual linear-in-$x$ quintic defender. The exact residual in the
-positive cubic square is $(4/5)(1-1/\lambda)^2\|U\|^2$.
-The excess price $(\lambda-1)n_1\|x\|^2$ is at most
-$(\lambda-1)p\|x\|^2$. Thus the total charge is at most
-$(4/5)(1-1/\lambda)\|U\|^2$. All other minus terms cancel their costs
-unchanged. In particular the third cubic attack is unrestricted.
-Below, subtract the four residual charges from $V$.
+In the coupled game $w_0$ is centered of remote bidegree $(1,1)$
+and $w_2$ is constant. Thus the new cross term has zero expectation.
+All nine minus costs cancel exactly, with the three cubic attacks and
+their linear and quintic defenders as in coupled §2. As in coupled (2),
+charge just the two mixed terms $A,B$ at full residual cost. Below
+we subtract $(4/5)(\|A\|^2+\|B\|^2)$ from $V$.
 
 ## 2. Coupled responses
 
@@ -194,17 +192,100 @@ $\mathbb EZ^4=(3/2)\mathbb E|R|^4$. This proves the claimed bound.
 
 ## 5. Certificates
 
-### Visible prices
+### Two support inequalities
 
-For $W\ne0$, concavity of the square root bounds the sum of the two
-norms by $2|W|+2\operatorname{Re}(\bar X\operatorname{ph}W)
-+(|X|^2+|Y|^2)/|W|$. Rotate $q$ to be real nonnegative by the
-common visible phase. The prices are unchanged since the off-diagonal
-entries connect equal frequencies. Conjugation symmetry makes the two
-Gram matrices real. We check that the first is bounded by $L$ and the
-second by $\operatorname{diag}(1.8,1.8,1,\ldots,1)$.
+We give details of the visible calculation because a single use of
+the tangent inequality for the square root loses too much. Rotate
+$q$ to the nonnegative axis by a common phase with $z$. Both price
+matrices are unchanged since their off-diagonal entries connect equal
+visible frequencies.
 
-Use $b\ge0$ defined by $|q|=b g(b^2)/(A+D b^2)$ in QL notation.
+At each point with $W\ne0$, divide the two support arguments by $W$.
+Write $X/W=x+i x'$ and $Y/W=y+i y'$. We will bound
+$$
+ |1+X/W+Y/W|+|1+X/W-Y/W|
+ \le 2+2x+a x^2+b' (x')^2+c y^2+d (y')^2+e.                   \tag{6}
+$$
+In the real plane test the two norms against unit vectors. Their
+half-sum and half-difference are orthogonal with squared lengths
+adding to one. Write the half-sum as $s(\xi,\zeta)$, with $0\le s\le1$
+and $\xi^2+\zeta^2=1$. The half-difference is then
+$\pm\sqrt{1-s^2}(-\zeta,\xi)$, including a suitable choice when $s=0$.
+Put $a=1/(1-P_0)$ and $b'=1/(1-P_1)$ for $0\le P_0,P_1<1$.
+Maximizing first in $x,x'$ by completing squares, the excess over
+$2+2x+a x^2+b'(x')^2$ is bounded by
+$$
+ -(1-s^2)-P_0(1-s\xi)^2-P_1 s^2(1-\xi^2)
+       +2\sqrt{1-s^2}|\xi y'-\zeta y|.
+$$
+
+**Global estimate.** For $\delta\ge0$ use
+$$
+ e=\delta^2/(P_0+\delta),\quad P_1=\delta-e,\quad
+ c=1/(1+P_0+e),\quad d=1/(1+\delta)
+$$
+with $e=0$ if the denominator vanishes. Here $P_1\le P_0$.
+Subtract $c y^2+d(y')^2+e$ and maximize in $y,y'$. This gives
+$$
+ -P_0(1-s\xi)^2-P_1s^2(1-\xi^2)
+ +(1-s^2)((P_0+e)(1-\xi^2)+\delta\xi^2)-e
+ =-\frac{((P_0+\delta)s-P_0\xi)^2}{P_0+\delta}\le0 .
+$$
+Both sides are zero when $P_0=\delta=0$.
+
+**Estimate for a bounded radial component.** If $|y|\le U$ for $U>0$,
+take $d=1$, $e=0$ and choose $P_0,P_1>0$ independently. Maximizing
+only in $y'$ leaves, with $h=\sqrt{1-s^2}|\zeta|$,
+$$
+ 2|y|h-h^2-P_0(1-s\xi)^2-P_1s^2(1-\xi^2).
+$$
+Use $(1-s\xi)^2=(1-s)^2+s(1-s)(1-\xi^2)+s(1-\xi)^2$.
+For $s<1$ the result is at most
+$2|y|h-D(s)h^2-P_0(1-s)^2$, where
+$$
+ D(s)=1+P_0s/(1+s)+P_1s^2/(1-s^2).
+$$
+Maximize in $h$ and use $y^2\le U^2$ on the negative term.
+Thus (6) holds whenever
+$$
+ c\ge\max\left(0,\sup_{0\le s<1}
+  \left[\frac1{D(s)}-\frac{P_0(1-s)^2}{U^2}\right]\right).
+$$
+At $s=1$ the expression before completing squares is nonpositive.
+The checker rounds $U^2$ up to a tabulated endpoint and uses
+$s_j=1-(1-j/1024)^2$ for $0\le j\le1024$. On each interval evaluate
+the first term at the left endpoint and the second at the right,
+by monotonicity. The [Lean appendix](#lean-appendix) checks the scalar
+inequalities underlying these two estimates.
+
+### Four matrices with an auxiliary norm
+
+Use the positive definite matrices $J_0,J_1$ given by `met`
+divided by $1000$ in the [price replay](../../code/overlap-p14-codex-4db8/prices.cpp).
+Their interval Cholesky decompositions verify positivity. For
+$w=w_R+i w_I$ put
+$$
+ \tau^2=w_R^t J_0 w_R+w_I^t J_1 w_I.
+$$
+These matrices measure the size of the minus perturbation only for
+choosing bounds. The prices in (2) stay fixed.
+On each interval $\tau_0\le\tau\le\tau_1$ we may use the bounded
+estimate with
+$$
+ U^2\ \ge\ \tau_1^2\left(
+  \|J_0^{-1/2}\operatorname{Re}(F/W)\|^2+
+  \|J_1^{-1/2}\operatorname{Im}(F/W)\|^2\right)
+$$
+by Cauchy–Schwarz. On the last, unbounded interval use only global
+estimates. On any interval starting at zero require $e=0$. Otherwise
+$e|W|\le(e|W|/\tau_0^2)\tau^2$. Thus the constant in (6) has become a
+quadratic cost on the same nine coefficients. Convex combinations of
+all available estimates are allowed, separately in each integration bin.
+
+### Verifying the visible prices
+
+In this paragraph $A,B,D$ denote the scalar constants of QL,
+unrelated to the remote coefficients. Use $b\ge0$ defined by $|q|=b g(b^2)/(A+D b^2)$ in QL notation.
 For $|z|=r$, rotate $W$ by $-\arg z$. The real part is
 $r g(r^2)+|q|(A+Dr^2)\cos(\arg z)$, the imaginary part is
 $-|q|(A+Br^2)\sin(\arg z)$. The function
@@ -216,15 +297,90 @@ $$
 $$
 The last step follows on expanding the squared modulus as
 $(f(r)-f(b))^2+2f(r)f(b)(1+\cos(\arg z))$. This also proves local
-integrability. The [price replay](../../code/overlap-p14-codex-4db8/prices.cpp)
-uses the directed interval routine `eval_slab` of
-[H8GEN §7](../h8-general-g80-gemini-41f5/PROOF.md) on $0\le b\le3$.
-It starts with slabs of width $1/16$, bisecting until both differences
-are certified negative definite. It uses the full six-mode matrix
-and the sum of the radial and tangential nine-mode matrices.
-The source is pinned by the Python replay.
+integrability, with the possible zero at $z=-b$.
 
-For $b\ge3$ use a separate analytic estimate to shorten the replay.
+For $0\le b\le3$ use $z=-b+t(C+iS)$ with
+$C=\pm(1-w'^2)/(1+w'^2)$, $S=2w'/(1+w'^2)$ and $0\le w'\le1$,
+and reflect to the lower half-plane. In this calculation $t$ is
+distance from the possible zero. Put $V_0=W/t$. The checker cancels
+the factor $t$ algebraically using $T-b^2=t(t-2bC)$ before interval
+evaluation. With $\gamma=0.047798/\sqrt2$ and $H=b/(A+Db^2)$ this gives
+$$
+\begin{aligned}
+ \operatorname{Re}V_0
+ &=C g(T)+H\big[(2bC-t)\{A(c_1+c_2(T+b^2))
+       +D(c_2 b^2 T-c_0)\}-2\gamma g(b^2)tS^2\big],\\
+ \operatorname{Im}V_0&=S(g(T)+2\gamma f(b)\operatorname{Re}z).
+\end{aligned}
+$$
+In particular $|V_0|^2\ge0.57^2$ throughout.
+
+For either vector of factors write $u+i v'$ for that vector times
+$\bar V_0$. With the common measure
+$$
+ d\omega=\frac{4e^{-T}\,dt\,dw'}{\pi(1+w'^2)|V_0|^3},
+$$
+the two plus matrices for real and imaginary coefficients are
+the integrals of $a uu^t+b'v'(v')^t$ and $b'uu^t+a v'(v')^t$.
+For the minus matrices replace $a,b'$ by $c,d$ and add
+$J_k\int(e/\tau_0^2)t^2|V_0|^4\,d\omega$ for $k=0,1$ respectively,
+taking the added term to be zero when $\tau_0=0$.
+Indeed, reflection cancels every real-imaginary cross term, since
+the same estimate is used on both halves. The measures include
+the factor two from reflection. The formula for the added term uses
+$|W|=t|V_0|$ and the original Gaussian area element.
+Checking that these four matrices are bounded by $L,L,N,N$
+proves (2) by multiplying (6) by $|W|$ and integrating.
+
+The [price replay](../../code/overlap-p14-codex-4db8/prices.cpp)
+uses the directed interval primitives and Taylor jets of
+[H8GEN](../h8-general-g80-gemini-41f5/PROOF.md). It covers all of
+$[0,3]$ in 78 slabs. Here are details of the certificate.
+
+* In each slab use either a single interval in $\tau$, a split at
+  $1/16$, or the grid $(0,14,23,31,42,57,79,128,256)/1024$ followed
+  by $[1/4,\infty)$. Finite intervals can be bisected. For each
+  visible bin enclose the bound for $U^2$ over the whole slab and
+  bin, by solving with the two triangular Cholesky factors. Bins
+  touching $t=0$ use just the global estimates. A numerical search
+  chooses a convex combination of available tuples in each bin.
+  At step $j$ its choices have integer weights $1,\ldots,j$.
+  Each entry of the weighted sum is rounded up and the sum of the
+  weights is exact. The eigenvectors used to guide the search are
+  never used to certify a matrix.
+* Subdivide each integration bin into panels. On a panel apply
+  four-point Gauss–Legendre in each variable. On an interval of
+  width $h$ the error in an average is at most
+  $h^8 M_8/(9\binom84^2)$ by the Gauss error formula, with $M_j$
+  bounding the norm of the $j$-th derivative divided by $j!$.
+  The two errors add by positivity of the weights. Apply this bound
+  to every unit quadratic form. If $r_i$ bounds the norm of the
+  concatenated Taylor coefficient of $(u,v')$ and $m_i$ bounds the
+  absolute density coefficient, take
+  $M_j=\max(a,b')\sum_{i+l+k=j} r_i r_l m_k$ on the plus side,
+  by Cauchy–Schwarz. Use $\max(c,d)$ on the minus side. Bound the
+  scalar integrand of the added term separately by its Taylor
+  coefficients, and use the upper bound multiplying $J_k\succeq0$.
+* For a slab of width $h$ in $b$, interpolate at fractions
+  $0,1/4,3/4,1$. The product of distances to the nodes is bounded
+  by $h^4/64$, giving error at most $h^4 M_4/64$ times panel area.
+  For sample values $f_i$ the first interior Bernstein coefficient
+  is $(24f_1-8f_2-10f_0+3f_3)/9$ and the second is obtained by
+  reversal. Thus multiply the accumulated quadrature error by five.
+  At each Bernstein coefficient subtract the resulting matrices and
+  all errors from the prices. Interval symmetric elimination checks
+  positive pivots. Bernstein weights are nonnegative and sum to one.
+* Stop at $t=\lfloor b_{\rm right}+8\rfloor+1$. Beyond this, $T\ge64$,
+  $|W|\ge0.57$ and each factor is at most $2T^{5/2}$ in modulus.
+  Use $a=b'=c=d=1$, $e=0$ there. The omitted operator costs at most
+  $(36/0.57)\int_{64}^\infty T^5 e^{-T}dT<2^{-28}$, reserved in
+  every matrix. As a control, the uncorrected first minus entry at
+  $b=54/64$ exceeds $1.06$ even before adding this tail.
+
+### Exterior
+
+For $b\ge3$ use the global estimate $a=b'=c=d=1$, $e=0$.
+It suffices to bound the two ordinary Grams by $L,N$.
 Put $r_0=11/4$. For $r\le r_0$ the lower bound above can only decrease
 if $f(b)$ is replaced by $f(3)$, since $f(3)>f(r)$. Put $t=f(r)/f(3)$.
 By the arithmetic-geometric mean inequality
@@ -297,7 +453,7 @@ the monotonicity of $v e^{-12v}$ to prove (5) directly.
 Finally the scalar replay adds $60u^2/16000$ to $B$ and checks a
 strict margin of 25 parts per million after the amplitude interpolation
 cost $\kappa(\Delta\sigma)^2/4$ of coupled §2. Use that convexity
-argument for the original support problem with the two reduced attacks,
+argument for the original support problem with the odd attacks fixed,
 before inserting the test defenders. At the nodes the optimized scalar
 bound is convex in $t$, since $H>\operatorname{diag}(1,0)$ implies
 $(H+bb^t/m_5)^{-1}_{00}<1$. Thus the endpoints suffice. This proves (1).
@@ -314,4 +470,60 @@ for src in entropy prices; do
   c++ -std=c++17 -O3 -ffp-contract=off -frounding-math -pthread -Wall -Wextra -Werror "$src.cpp" -o "/tmp/p14-$src"
   "/tmp/p14-$src"
 done
+~~~
+
+## Lean appendix
+
+The two scalar steps of §5 are standalone Mathlib results. To check
+the following block in a configured worktree, run from its root
+
+~~~sh
+proof=$(mktemp -d)/Support.lean
+sed -n '/^~~~lean$/,/^~~~$/p' research/higher-degree/sources/overlap-p14-codex-4db8/ENTROPY.md | sed '1d;$d' > "$proof"
+lake env lean "$proof"
+~~~
+
+~~~lean
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-! Scalar estimates for the P14 support comparison. Agent-ID: codex-4db8, #1273. -/
+namespace P14
+
+theorem globalAction (p δ s x : ℝ) (hp : 0 ≤ p) (hd : 0 ≤ δ) :
+    let e := δ ^ 2 / (p + δ);
+    -p * (1 - s * x) ^ 2 - (δ - e) * s ^ 2 * (1 - x ^ 2) +
+      (1 - s ^ 2) * ((p + e) * (1 - x ^ 2) + δ * x ^ 2) ≤ e := by
+  dsimp only
+  rcases (add_nonneg hp hd).eq_or_lt with h | h
+  · have hp0 : p = 0 := by linarith
+    have hd0 : δ = 0 := by linarith
+    simp [hp0, hd0]
+  have hid :
+      -p * (1 - s * x) ^ 2 - (δ - δ ^ 2 / (p + δ)) * s ^ 2 * (1 - x ^ 2) +
+        (1 - s ^ 2) * ((p + δ ^ 2 / (p + δ)) * (1 - x ^ 2) + δ * x ^ 2) =
+      δ ^ 2 / (p + δ) - ((p + δ) * s - p * x) ^ 2 / (p + δ) := by
+    field_simp
+    ring
+  exact hid.trans_le (sub_le_self _ (div_nonneg (sq_nonneg _) h.le))
+
+theorem cappedAction (p q s x y h U D c : ℝ) (hp : 0 ≤ p) (hs : 0 ≤ s)
+    (hu : 0 < U) (hy : y ^ 2 ≤ U ^ 2) (hh : h ^ 2 = (1 - s ^ 2) * (1 - x ^ 2))
+    (hd : 0 < D) (he : D * (1 - s ^ 2) = 1 - s ^ 2 + p * s * (1 - s) + q * s ^ 2)
+    (hc : 1 / D - p * (1 - s) ^ 2 / U ^ 2 ≤ c) :
+    2 * y * h - h ^ 2 - p * (1 - s * x) ^ 2 - q * s ^ 2 * (1 - x ^ 2) ≤ c * y ^ 2 := by
+  have ha := mul_nonneg (mul_nonneg hp hs) (sq_nonneg (1 - x))
+  have hb : 2 * y * h - D * h ^ 2 ≤ 1 / D * y ^ 2 := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hd]
+    nlinarith only [sq_nonneg (D * h - y)]
+  have hw : p * (1 - s) ^ 2 / U ^ 2 * y ^ 2 ≤ p * (1 - s) ^ 2 := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (pow_pos hu 2)]
+    exact mul_le_mul_of_nonneg_left hy (mul_nonneg hp (sq_nonneg _))
+  have hx : D * h ^ 2 = (1 - s ^ 2 + p * s * (1 - s) + q * s ^ 2) * (1 - x ^ 2) := by
+    rw [hh, ← mul_assoc, he]
+  nlinarith only [ha, hb, hw, hx, hh, mul_le_mul_of_nonneg_right hc (sq_nonneg y)]
+
+end P14
 ~~~

@@ -1019,9 +1019,10 @@ and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 includes the change of the scalar quintic coefficient in the same
 orthogonal projection estimate as the nonconstant responses.
 A signed integral then absorbs the response for every remote tensor,
-including shared input and output coordinates. The game estimate still
-charges four other cubic components (**P + C, author only**, codex-4db8,
-#1273).
+including shared input and output coordinates. Two pointwise estimates,
+checked in the Lean appendix, allow all three odd cubic components.
+The remaining cost involves only the two mixed linear forms
+(**P + C, author only**, codex-4db8, #1273).
 
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
 for every cubic of H₂,₁; the same bound with every Gaussian buffer, E|q + √v·W| ≤ (√π/2)√(u + v) for every v ≥ 0

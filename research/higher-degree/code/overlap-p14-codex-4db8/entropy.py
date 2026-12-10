@@ -104,12 +104,13 @@ def exterior():
                                           t/rt2, (t*t-4*t+2)/2)])
 
     freq = [[1, -1, 1, -1, 3, 1], [1, -1, 1, 0, 2, 0, 2, -2, 0]]
-    diag = [[P-x for x in (m0, m1, m2, m2, m4, m5)], [R("1.8")]*2+[R(1)]*7]
+    diag = [[P-x for x in (m0, m1, m2, m2, m4, m5)], [R(1)]*9]
     cost = [[[z if i == j else R(0) for j in range(len(row))]
              for i, z in enumerate(row)] for row in diag]
     for i, j0, v in [(2, 0, k), (3, 1, -R("1.2")), (5, 0, h), (5, 2, j)]:
         cost[0][i][j0] = v
 
+    cost[1][2][0] = R("0.045")
     r0 = R(11)/4
     L = (V.A+V.B*r0*r0)*f(r0)/r0
     mass, peak = [R(0)]*2, [R(0)]*2
