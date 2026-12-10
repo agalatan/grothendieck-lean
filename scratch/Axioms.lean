@@ -503,7 +503,6 @@ import Grothe
 #print axioms Grothe.Upper.Bivariate.budgets_ok
 #print axioms Grothe.Upper.Bivariate.cayley_tcell_rows_ok
 #print axioms Grothe.Upper.Bivariate.hardy_anti_channel_tm_subarcs
-#print axioms Grothe.Upper.Bivariate.hardy_phase_channel_tm_subarcs
 #print axioms Grothe.Upper.Bivariate.hardy_smoothed_channel_tm_subarcs
 #print axioms Grothe.Upper.Bivariate.headParsevalLo_le
 #print axioms Grothe.Upper.Bivariate.isBound
@@ -512,17 +511,11 @@ import Grothe
 #print axioms Grothe.Upper.Bivariate.newMean2_ok
 #print axioms Grothe.Upper.Bivariate.newMean3_ok
 #print axioms Grothe.Upper.Bivariate.newMean4_ok
-#print axioms Grothe.Upper.Bivariate.newMean5_ok
-#print axioms Grothe.Upper.Bivariate.newMean6_ok
-#print axioms Grothe.Upper.Bivariate.newMean7_ok
 #print axioms Grothe.Upper.Bivariate.newReg0_ok
 #print axioms Grothe.Upper.Bivariate.newReg1_ok
 #print axioms Grothe.Upper.Bivariate.newReg2_ok
 #print axioms Grothe.Upper.Bivariate.newReg3_ok
 #print axioms Grothe.Upper.Bivariate.newReg4_ok
-#print axioms Grothe.Upper.Bivariate.newReg5_ok
-#print axioms Grothe.Upper.Bivariate.newReg6_ok
-#print axioms Grothe.Upper.Bivariate.newReg7_ok
 #print axioms Grothe.Upper.Bivariate.new_tails_rat_ok
 #print axioms Grothe.Upper.Bivariate.reciprocal_eq
 #print axioms Grothe.Upper.Bivariate.tail_after_parseval

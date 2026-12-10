@@ -15,38 +15,36 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps0_3 : List Nat := [
-  4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 16, 16, 64
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 ]
 
 theorem newReg0_part3 :
-    checkPartBool (q1Unit 9)
+    checkPartBool (q1Unit 10)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
-        (newRegRQ (⟨0, by decide⟩ : Fin 8)))
-      316 newRegSteps0_3 = true := by
+        (newRegRQ (⟨0, by decide⟩ : Fin 5)))
+      624 newRegSteps0_3 = true := by
   decide +kernel
 
-def newMeanArcs0_0 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newRegSteps0_4 : List Nat := [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2
 ]
 
-theorem newMean0_part0 :
-    sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
-        (newRhoQ (⟨0, by decide⟩ : Fin 8)))
-      0 newMeanArcs0_0
-      0 = some 900257588513856361326 := by
+theorem newReg0_part4 :
+    checkPartBool (q1Unit 10)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
+        (newRegRQ (⟨0, by decide⟩ : Fin 5)))
+      656 newRegSteps0_4 = true := by
   decide +kernel
 
-def newMeanArcs0_1 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+def newRegSteps0_5 : List Nat := [
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4
 ]
 
-theorem newMean0_part1 :
-    sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
-        (newRhoQ (⟨0, by decide⟩ : Fin 8)))
-      16 newMeanArcs0_1
-      900257588513856361326 = some 1789348269117303317573 := by
+theorem newReg0_part5 :
+    checkPartBool (q1Unit 10)
+      (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
+        (newRegRQ (⟨0, by decide⟩ : Fin 5)))
+      690 newRegSteps0_5 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

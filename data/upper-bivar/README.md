@@ -9,41 +9,41 @@ for byte (`AGENTS.md §13`).
 The certificate proves the unconditional upper bound
 
 ```text
-K_G^C <= 10^30 / 712002481332305277678368585551 = 1.40448948735233512607... <= 1.4044894874
+K_G^C <= 10^30 / 712004845700604755353782287625 = 1.40448482343685632346... <= 1.4044848235
 ```
 
 (`Grothe.Upper.bound`, `Grothe.Upper.constant_le`, and the upper half of
 `Grothe.Statement.main_bounds`).
 
 It combines rational polynomial preprocessors (`10^15` tap scale, `10^15` mixture-weight scale) on
-three analytic rounding families in `Grothe/Upper/Rounding/`:
+the analytic rounding families in `Grothe/Upper/Rounding/`:
 
 1. **Wide dyadic 32-bit reflected-tiger vortex (`wideTigMuList`):** three odd antisymmetric
    preprocessors `(-r(t), r(t))` through cutoff index `250` on the `112 × 144 × 64`
    (`mCenter = 31`, `aMax = 33`, `SH = 32`) non-uniform dyadic cell map
    (`Grothe/Upper/Rounding/Data/WideTigerData.lean` and
    `Grothe/Upper/Bivariate/WideTigerOverlap.lean`).
-2. **Multi-term phase (`phaseMuList 881`):** odd polynomial preprocessor `(p(t), 0)` evaluated
-   through index `880` (`n <= 1763`).
-3. **Closed-form rational-Chebyshev algebraic unit-disk Cayley cell (`cayleyTCellRows`):**
-   generated from `2,800` integer harmonic coefficients on a `160 × 160` dyadic mesh
+2. **Closed-form rational-Chebyshev algebraic unit-disk Cayley cell (`cayleyTCellRows`):**
+   generated from `7 × 24 × 24 = 4,032` integer harmonic coefficients on a `160 × 160` dyadic mesh
    (`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`, zero base-64, zero SOS witness
    via `|(1 + i Θ)² (1 - Θ²)| = 1 - Θ⁴ ≤ 1`) at co-optimized Pythagorean smoothing parameters
-   `(756711/792089, 234080/792089)` and `(65780/73349, 32451/73349)`, paired with four odd
-   preprocessors `(p(t), q(t))` satisfying `q(t) = t Q(t^2)` (`Q(0) = 0`, degree up to `58` in `X = t^2`).
+   `(396516/415285, 123437/415285)` and `(245157/273005, 120124/273005)`, paired with two odd
+   preprocessors `(p(t), q(t))` satisfying `q(t) = t Q(t^2)` (`Q(0) = 0`, degree up to `56` in `X = t^2`),
+   together with the second base smoothed-cell channel.
 
 Exact endpoint budget (`/ 10^30`):
-- `headBudget = 287997443706219 / 10^15`
-- weighted tail sum `= 74961475722321631414449 / 10^30`
-- `residual = 287997518667694722321631414449 / 10^30`
-- `1 - residual = 712002481332305277678368585551 / 10^30`
+- `headBudget = 287995086257597 / 10^15`
+- weighted tail sum `= 68041798244646217712375 / 10^30`
+- `residual = 287995154299395244646217712375 / 10^30`
+- `1 - residual = 712004845700604755353782287625 / 10^30`
 
-The eight active bivariate preprocessors are co-optimized via monotonic Perspective Toeplitz-SLP
+The five active bivariate preprocessors, both underlying maps, and the Krawtchouk–OU smoothing angle
+are co-optimized via multi-kink subspace Trust-Region SLP and monotonic Perspective Toeplitz-SLP
 against the exact 128-bit smoothed overlap tables (`CayleySmoothedTable.lean` and
 `WideTigerOverlap.lean`) and certified by
 the part-minimizing `TM2` contour search in
 [`research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/`](../../research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/README.md)
-(`311` `ContourChecks/Channel*/Part*.lean` shards).
+(`180` `ContourChecks/Channel*/Part*.lean` shards).
 
 Every disk-positivity check, piecewise-`j` sub-arc Simpson circle-mean bound, and rational
 tail comparison after full Parseval head-energy subtraction (`headParsevalLo`) reduces in

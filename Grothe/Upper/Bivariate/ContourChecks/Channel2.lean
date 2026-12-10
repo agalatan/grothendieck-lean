@@ -31,6 +31,10 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part27
 import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part28
 import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part29
 import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part30
+import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part31
+import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part32
+import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part33
+import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part34
 
 set_option warningAsError true
 set_option Elab.async false
@@ -48,16 +52,21 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps2 : List Nat :=
-  newRegSteps2_0 ++ (newRegSteps2_1 ++ (newRegSteps2_2 ++ newRegSteps2_3 ))
+  newRegSteps2_0 ++ (newRegSteps2_1 ++ (newRegSteps2_2 ++ (newRegSteps2_3 ++ (newRegSteps2_4 ++
+    (newRegSteps2_5 ++ (newRegSteps2_6 ++ (newRegSteps2_7 ++ newRegSteps2_8 )))))))
 
 theorem newReg2_ok :
-    regQ1SmoothedOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
-      (newRegRQ (⟨2, by decide⟩ : Fin 8)) 9 newRegSteps2 = true :=
-  regQ1SmoothedOK_of_parts
+    regQ1DiagOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 5)) 10 newRegSteps2 = true :=
+  regQ1DiagOK_of_parts
     (checkPartBool_chain newReg2_part0
     (checkPartBool_chain newReg2_part1
-    (checkPartBool_chain newReg2_part2 newReg2_part3
-    )))
+    (checkPartBool_chain newReg2_part2
+    (checkPartBool_chain newReg2_part3
+    (checkPartBool_chain newReg2_part4
+    (checkPartBool_chain newReg2_part5
+    (checkPartBool_chain newReg2_part6
+    (checkPartBool_chain newReg2_part7 newReg2_part8
+    ))))))))
     (by decide +kernel)
 
 def newMeanArcs2 : List (Rat × List Nat) :=
@@ -82,13 +91,14 @@ def newMeanArcs2 : List (Rat × List Nat) :=
     (newMeanArcs2_74 ++ (newMeanArcs2_75 ++ (newMeanArcs2_76 ++ (newMeanArcs2_77 ++
     (newMeanArcs2_78 ++ (newMeanArcs2_79 ++ (newMeanArcs2_80 ++ (newMeanArcs2_81 ++
     (newMeanArcs2_82 ++ (newMeanArcs2_83 ++ (newMeanArcs2_84 ++ (newMeanArcs2_85 ++
-    (newMeanArcs2_86 ++ newMeanArcs2_87 ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    ))))))))))))))))))))))))))
+    (newMeanArcs2_86 ++ (newMeanArcs2_87 ++ (newMeanArcs2_88 ++ (newMeanArcs2_89 ++
+    (newMeanArcs2_90 ++ (newMeanArcs2_91 ++ (newMeanArcs2_92 ++ (newMeanArcs2_93 ++
+    (newMeanArcs2_94 ++ newMeanArcs2_95 ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    ))))))))))))))))))))))))))))))))))
 
 theorem newMean2_ok :
-    meanQ1SmoothedArcsOK ctCayleyQ stCayleyQ seCayleyQ newP2 newQ2
-      (newRhoQ (⟨2, by decide⟩ : Fin 8)) (newBudgetQ (⟨2, by decide⟩ : Fin 8))
-      11 newMeanArcs2 = true :=
+    meanQ1AntiArcsOK newP2 (newRhoQ (⟨2, by decide⟩ : Fin 5))
+      (newBudgetQ (⟨2, by decide⟩ : Fin 5)) 11 newMeanArcs2 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean2_part0
     (sumSimpsonArcs_chain newMean2_part1
@@ -176,9 +186,17 @@ theorem newMean2_ok :
     (sumSimpsonArcs_chain newMean2_part83
     (sumSimpsonArcs_chain newMean2_part84
     (sumSimpsonArcs_chain newMean2_part85
-    (sumSimpsonArcs_chain newMean2_part86 newMean2_part87
+    (sumSimpsonArcs_chain newMean2_part86
+    (sumSimpsonArcs_chain newMean2_part87
+    (sumSimpsonArcs_chain newMean2_part88
+    (sumSimpsonArcs_chain newMean2_part89
+    (sumSimpsonArcs_chain newMean2_part90
+    (sumSimpsonArcs_chain newMean2_part91
+    (sumSimpsonArcs_chain newMean2_part92
+    (sumSimpsonArcs_chain newMean2_part93
+    (sumSimpsonArcs_chain newMean2_part94 newMean2_part95
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    )))))))
+    )))))))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

@@ -30,22 +30,22 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4022042374\;<\;\KG\;\le\;1.4044894874$\\[6pt]
+\Large $1.4022042374\;<\;\KG\;\le\;1.4044848235$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
 The exact lower endpoint $1250000000/891453589$ is rounded strictly down to $14022042374/10000000000$.
-The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044894874/10000000000$.\vspace{4pt}
+The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044848235/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
 
-The upper certificate combines bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map,
-a wide non-uniform dyadic 32-bit reflected-tiger vortex map, and the certified phase map (\path{Grothe/Upper/Bivariate/}),
+The upper certificate combines bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map
+and a wide non-uniform dyadic 32-bit reflected-tiger vortex map, together with the second base smoothed-cell channel (\path{Grothe/Upper/Bivariate/}),
 including second-coordinate polynomials $Q(X)$ of degree up to $58$ in $X=t^2$ with $Q(0)=0$. Every new disk positivity check,
 Hardy circle budget and rational tail comparison reduces in Lean's kernel; the weighted interval head is formed
 before taking absolute values.
 The theorem \lean{Grothe.Upper.bound} gives
-$V(A)\le[10^{30}/712002481332305277678368585551]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4044894873523\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.4044894874$.
+$V(A)\le[10^{30}/712004845700604755353782287625]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4044848234368\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.4044848235$.
 
 The comparison of the infimum with the reciprocal phase integral is proved in the article's own Lean package
 (\path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
@@ -94,13 +94,13 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.4022042374}$ & $\mathbf{1.4044894874}$\\\bottomrule
+Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.4022042374}$ & $\mathbf{1.4044848235}$\\\bottomrule
 \end{tabular}
 \end{center}
-The upper bound is $14044894874/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
+The upper bound is $14044848235/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
 For Haagerup's phase integral
 $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt$,
-an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.4044894874<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
+an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.4044848235<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
 $1/\gamma^\dagger$, the value that Haagerup proposed for $\KG$ in 1987 (proved in the article's own Lean package,
 \path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
 For the real constant the corresponding
@@ -656,7 +656,7 @@ a bound below the earlier threshold $1.404599395362$, by the single-channel proo
 \item Run a complex primal/dual search, alternating linear programs over games of degree $\le D$ and pools of roundings, to
  locate $\KG$ to about $10^{-4}$ using higher-degree games. A first search
  (\path{research/higher-degree/}, [N]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
- degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4044894874$. No rounding built from the binding responses
+ degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4044848235$. No rounding built from the binding responses
  beats Haagerup's $\gamma_H$ within that family. The independent multi-channel comparison is stated above.
 \item Use the sharp first-moment bound $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials, now proved
  (\path{Grothe/Chaos/Third/}). The rows of the lower proof are still certified for the radius $93/100$ and the constant
