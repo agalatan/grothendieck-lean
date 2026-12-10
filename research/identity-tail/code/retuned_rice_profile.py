@@ -7,11 +7,11 @@ from fractions import Fraction as Q
 from functools import cache
 from math import ceil, floor
 from pathlib import Path
-import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import priced_rice_profile as rice
+from coupled_stein_profile import archived_rows
 from physical_rice_scale import CUTS, clipped_model
 
 DEN = 10**13
@@ -20,12 +20,7 @@ CAP = Q(713252927947, 10**12)
 
 
 def read_shares():
-    text = Path("Grothe/Lower/SparseSteinEnvelope.lean").read_text()
-    body = text.split("def riceShares : List (ℚ × ℚ × ℚ) := [", 1)[1].split("]", 1)[0]
-    rows = [
-        (Q(l), Q(w), Q(z))
-        for l, w, z in re.findall(r"\(([0-9/]+), ([0-9/]+), ([0-9/]+)\)", body)
-    ]
+    rows = archived_rows("riceShares")
     rice.checked(
         len(rows) == 16 and rows == sorted(rows) and len({l for l, _, _ in rows}) == 16,
         "invalid central mixture path",

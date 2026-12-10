@@ -45,7 +45,7 @@ class CheckAxiomsTests(unittest.TestCase):
                      "Grothe.LowerAnalytic.HalfTilt.lower_unconditional",
                      "Grothe.Upper.constant_le",
                      "Grothe.LowerAnalytic.tailNodeCaps_cert",
-                     "Grothe.LowerAnalytic.SparseStein.actual_deductions"}
+                     "Grothe.LowerAnalytic.HalfTilt.low_amplitude"}
         self.assertTrue(headlines <= CHECKER.audit_policy("default")[0])
         self.assertEqual(CHECKER.audit_policy("default")[1], CHECKER.NATIVE)
         self.assertFalse([name for name in CHECKER.NATIVE if name.startswith("Grothe.UpperChaos.")])
@@ -132,7 +132,7 @@ class CheckAxiomsTests(unittest.TestCase):
                 self.assertIn("DISALLOWED AXIOM", stdout)
 
     def test_combined_report_rejects_native_envelope_and_mass_axioms(self):
-        for name in ("Grothe.Lower.SparseEnvelope.profile_bound", "Grothe.Lower.certMassRow", "Grothe.Lower.massCapsOK"):
+        for name in ("Grothe.LowerAnalytic.HalfTilt.profile_cap", "Grothe.Lower.certMassRow", "Grothe.Lower.massCapsOK"):
             with self.subTest(name=name):
                 fact = f"{name}._native.native_decide.ax_1_1"
                 record = f"'{name}' depends on axioms: [{fact}]\n"

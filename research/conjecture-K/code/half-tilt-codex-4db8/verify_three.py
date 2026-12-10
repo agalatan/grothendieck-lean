@@ -1,8 +1,8 @@
 """Check three scalar values per profile instead of differentiating the Rice integral.
 
 Agent-ID: codex-4db8, #1245, #1260. Run with python3 -IB verify_three.py.
-The radius check in verify_grid.py and the endpoint in verify_global.py
-are unchanged. This replay only needs values of the priced integral.
+This replay only needs the values of the priced integral. The radius
+checks and the interval cover are in verify_global.py and verify_grid.py.
 """
 from fractions import Fraction as Q
 from pathlib import Path
@@ -16,7 +16,7 @@ from verify_global import TRIALS, peak, read_prices
 
 
 def check():
-    prices, _ = read_prices()
+    prices = read_prices()
     assert len(prices) == len(TRIALS)
     for i, (profile, scale, at, refinement, _) in enumerate(TRIALS):
         bound = peak(profile, scale, Q(at), refinement, prices[i][1])

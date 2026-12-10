@@ -17,11 +17,11 @@ import Grothe.Lower.Cert.Row13
 import Grothe.Lower.Cert.Row14
 
 /-!
-# Scalar rows and witness transfer for the circular Gaussian reduction
+# Scalar rows for the circular Gaussian reduction
 
 The two checked antiholomorphic Stein bounds supply rows 08 and 09. Together with
-the mass tangent and the twelve other rows they feed the joint envelope. A uniform
-profile bound then transfers to the identity-tail witness through the node caps.
+the mass tangent and the twelve other rows they give the row estimates used to
+bound the pure cubic payoff at low amplitudes.
 -/
 
 open MeasureTheory MvPolynomial Grothe.Lower
@@ -105,23 +105,6 @@ theorem tight_scalar_rows (V t : ℝ) (Qh v : E)
     | 12 => simp [rowDataTight] at hr'; subst hr'; exact hplain row13 (by simp [rowData]) (rowFacts_of_checkRow _ certRow13)
     | 13 => simp [rowDataTight] at hr'; subst hr'; exact hplain row14 (by simp [rowData]) (rowFacts_of_checkRow _ certRow14)
     | k + 14 => simp [rowDataTight] at hr'
-
-/-- Transfer any uniform bound on the simultaneous circular profile to the identity-tail witness. -/
-theorem witnessCap_of_circular_profile {B : ℝ}
-    (hp : ∀ {F : Type} [NormedAddCommGroup F] [InnerProductSpace ℝ F] (V t : ℝ) (Qh v : F),
-      ‖v‖ ^ 2 = 2 → 0 ≤ t → t ≤ 9 / 10 →
-      V ≤ (1 - 1 / 2) * t ^ 2 + 1 / 2 + (massS : ℝ) - (ε : ℝ) * ‖Qh‖ ^ 2 →
-      CircularSharedReduction rowData V t Qh v → V ≤ B)
-    (hcaps : TailNodeCaps (nuHat (47 / 2000))) (n : ℕ) (hn : 2 ≤ n) :
-    WitnessCap n (191 / 250) (47 / 2000) ((1 - 47 / 2000) * B + 47 / 2000) := by
-  have he : epsHat (191 / 250) (47 / 2000) = ε := by norm_num [epsHat, ε]
-  have hν : 2 * nuHat (47 / 2000) + 1 / 2 = (massC : ℝ) := by norm_num [nuHat, massC]
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  refine witnessCap_of_VhatOf_le (m + 1) (by norm_num) fun f g hf hg _ => ?_
-  obtain ⟨v, hv, hshared⟩ := circularReductionHyp_of_nodeCaps he hcaps (n := m) (by omega) f g hf hg
-  exact hp _ _ _ v hv (norm_nonneg _) (tOf_le (m + 1) hf hg)
-    (massRow_frame (m + 1) (by omega) he hν hf hg) hshared
-
 
 end
 

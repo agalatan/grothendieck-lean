@@ -9,9 +9,6 @@ Grothe.Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
 Grothe.Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
 Grothe.Lower.HalfTilt.endpoint_eq
 Grothe.Lower.HalfTilt.rounded_lt
-Grothe.Lower.SharedGate.WeightedSchur.weighted_surplus_nonneg_weights
-Grothe.Lower.SparseEnvelope.endpoint_eq
-Grothe.Lower.SparseEnvelope.profile_bound
 Grothe.Lower.certMassRow
 Grothe.Lower.certRow01
 Grothe.Lower.certRow02
@@ -25,7 +22,6 @@ Grothe.Lower.certRow11
 Grothe.Lower.certRow12
 Grothe.Lower.certRow13
 Grothe.Lower.certRow14
-Grothe.Lower.cutG_dilate
 Grothe.Lower.gram_joint_of_scalars
 Grothe.Lower.mass_law_bound
 Grothe.LowerAnalytic.Chaos3.abs_first_moment_le_sqrt_two_div_pi
@@ -41,12 +37,12 @@ Grothe.LowerAnalytic.Circular.gE_radD_sub_one_sq
 Grothe.LowerAnalytic.Circular.gaussian_fourth_moment_le_44
 Grothe.LowerAnalytic.Circular.gaussian_x_le_sqrt42
 Grothe.LowerAnalytic.Circular.joint_sixth
-Grothe.LowerAnalytic.CircularCellNodeBounds.chord
-Grothe.LowerAnalytic.CoupledStein.Grid.worst_le
+Grothe.LowerAnalytic.HalfTilt.low_amplitude
 Grothe.LowerAnalytic.HalfTilt.lower_unconditional
+Grothe.LowerAnalytic.HalfTilt.profile_cap
 Grothe.LowerAnalytic.HalfTilt.sector_comparison
+Grothe.LowerAnalytic.HalfTilt.shoulder_bound
 Grothe.LowerAnalytic.HalfTilt.variation_comparison
-Grothe.LowerAnalytic.SparseStein.actual_deductions
 Grothe.LowerAnalytic.antiStein_I
 Grothe.LowerAnalytic.antiStein_II
 Grothe.LowerAnalytic.buffered_norm_H21_le_sqrt_pi_div_two
@@ -65,10 +61,7 @@ Grothe.LowerAnalytic.capsRow10
 Grothe.LowerAnalytic.capsRow11
 Grothe.LowerAnalytic.capsRow12
 Grothe.LowerAnalytic.capsRow13
-Grothe.LowerAnalytic.checkAntiCells_bracket
 Grothe.LowerAnalytic.checkAntiCells_sound
-Grothe.LowerAnalytic.circularCellNodes_row08
-Grothe.LowerAnalytic.circularCellNodes_row09
 Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps
 Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps_sharp
 Grothe.LowerAnalytic.circularRowBound_row08

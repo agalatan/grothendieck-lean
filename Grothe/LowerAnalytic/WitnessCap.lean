@@ -16,23 +16,16 @@ identity tail `ν`) is self-adjoint, the **polarisation identity** (`VOf_eq`; th
   `= t² − e‖Qh‖² − ‖Pk‖² + e‖Qk‖² + ν(‖h‖² − t² − ‖Qh‖²) − ν(‖k‖² − ‖Pk‖² − ‖Qk‖²)`.
 
 For a unimodular pair `‖h‖² + ‖k‖² = 1`, and in **hat units** `ε̂ = (e+ν)/(1−ν)`, `ν̂ = ν/(1−ν)`
-(`T = (1−ν)(P − ε̂Q + ν̂)`; `VOf_eq_hat`, `ν ≠ 1`):
+(`T = (1−ν)(P − ε̂Q + ν̂)`, `ν ≠ 1`):
 
   `Re ⟪f, T g⟫ = (1−ν)[t² − ε̂‖Qh‖² − ‖Pk‖² + ε̂‖Qk‖² + ν̂(1 − 2‖k‖²)] = (1−ν) V̂ + ν`,
   `V̂ = t² − ε̂‖Qh‖² − ‖Pk‖² + ε̂‖Qk‖² − 2ν̂‖k‖²` (`VhatOf`).
 
-After a phase (`g ↦ θg`, `|θ| = 1`) the pairing is real and nonnegative, so the scalar cap
-`‖⟪f, T g⟫‖ ≤ B` becomes the bound `V ≤ B` for the **scalar profile value** `V = Re ⟪f, T g⟫`, and a
-cap `c` of the hat value gives the endpoint `B = (1−ν)c + ν` (`witnessCap_of_VhatOf_le`).  The rows
-of a certificate bound the hat value, and their constant `ε` is the hat weight `ε̂`.
+A phase rotation of `g` makes the scalar pairing real and nonnegative
+(`exists_phase`, `smul_mem_unimod`). For small amplitudes the proof keeps
+the row square in hat units and uses it to bound the pure cubic payoff.
 
-The reduction below is stated for every witness whose hat weight is the constant of the rows, `ε̂ = ε`
-(hypothesis `epsHat e ν = ε`), and it bounds the hat value `V̂`.  The envelope bounds `V̂` using
-`‖v‖² = 2`, `0 ≤ t ≤ 9/10`, the mass row and `SharedReduction rowData V̂ t Qh v`. The bound `t ≤ 9/10` is proved
-(`tOf_le`): `t = ‖Ph‖` with `|h| ≤ 1`, `‖Ph‖² = Re⟪h, Ph⟫ ≤ E|Ph|`, and `Ph = Σₗ cₗ zₗ` is a complex
-Gaussian, so `E|Ph| = (√π/2)‖Ph‖` (`integral_norm_linL`, by the rotation invariance
-`integral_two_linear` and the planar radius `integral_norm_gauss2` of `GaussianRadial.lean`); hence
-`t ≤ √π/2 < 0.9`.  The Stein side uses `‖Qk‖ ≤ ρ`, which is proved
+The Stein side uses `‖Qk‖ ≤ ρ`
 (`normQk_le_rho`, item L3): `Qk ∈ H₂,₁` is a combination of Wick cubics (`exists_wick_repr`), so
 `Qk/‖Qk‖ = a + ib` a.e. with `a, b` real polynomials, `Chaos3 a` and `Circular Jstd a b`
 (`WickChaos.lean`), `∫ a² = 1/2`; the certified first-moment bound `E √U ≤ ρ` of the law
@@ -170,17 +163,6 @@ lemma normSq_hOf_add_normSq_kOf {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n
   rw [hOf, kOf, norm_smul, norm_smul, mul_pow, mul_pow, h2]
   linarith
 
-/-- **The identity in hat units**: for a unimodular pair and `ν ≠ 1`,
-`Re ⟪f, T g⟫ = (1−ν)[t² − ε̂‖Qh‖² − ‖Pk‖² + ε̂‖Qk‖² + ν̂(1 − 2‖k‖²)] = (1−ν) V̂ + ν`. -/
-theorem VOf_eq_hat (e : ℝ) {ν : ℝ} (hν : ν ≠ 1) {f g : L2G n}
-    (hf : f ∈ Unimod (stdGaussian (n + n))) (hg : g ∈ Unimod (stdGaussian (n + n))) :
-    VOf n e ν f g = (1 - ν) * VhatOf n e ν f g + ν := by
-  have h1 : (1 : ℝ) - ν ≠ 0 := sub_ne_zero.2 (Ne.symm hν)
-  have hk1 := normSq_hOf_add_normSq_kOf n hf hg
-  rw [VOf_eq, VhatOf, epsHat, nuHat]
-  field_simp
-  linear_combination ν * hk1
-
 /-- `Re ⟪f, g⟫ = ‖h‖² − ‖k‖²` (`f = h + k`, `g = h − k`). -/
 lemma re_inner_eq_normSq_hOf_sub (f g : L2G n) :
     (inner ℂ f g).re = ‖hOf n f g‖ ^ 2 - ‖kOf n f g‖ ^ 2 := by
@@ -202,7 +184,7 @@ lemma re_inner_sub_one {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n + n)))
     (inner ℂ f g).re - 1 = -2 * ‖kOf n f g‖ ^ 2 := by
   linarith [re_inner_eq_normSq_hOf_sub n f g, normSq_hOf_add_normSq_kOf n hf hg]
 
-/-! ### The first chaos is Gaussian: `‖P₁,₀ h‖ ≤ √π/2` for `|h| ≤ 1` -/
+/-! ### Real and imaginary coordinates of the first chaos -/
 
 /-- `Σₗ cₗ zₗ` as a function. -/
 def linC (c : Fin n → ℂ) (x : Fin (n + n) → ℝ) : ℂ := ∑ l, c l * zc n l x
@@ -224,11 +206,6 @@ lemma linC_im (c : Fin n → ℂ) (x : Fin (n + n) → ℝ) :
   simp only [linC, Complex.im_sum, Complex.mul_im, zc, bVec, Fin.sum_univ_add, Fin.append_left,
     Fin.append_right, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun l _ => by ring
-
-lemma norm_linC (c : Fin n → ℂ) (x : Fin (n + n) → ℝ) :
-    ‖linC n c x‖ = √((∑ i, aVec n c i * x i) ^ 2 + (∑ i, bVec n c i * x i) ^ 2) := by
-  rw [Complex.norm_def, Complex.normSq_apply, linC_re, linC_im]
-  congr 1; ring
 
 lemma sum_aVec_sq (c : Fin n → ℂ) : ∑ i, aVec n c i ^ 2 = ∑ l, ‖c l‖ ^ 2 := by
   simp only [aVec, Fin.sum_univ_add, Fin.append_left, Fin.append_right, neg_sq,
@@ -268,60 +245,6 @@ lemma linL_ae (c : Fin n → ℂ) :
   filter_upwards [h1, h2] with x hx hx2
   exact hx.trans (Finset.sum_congr rfl fun l _ => hx2 l)
 
-/-- **The first chaos is Gaussian**: `E|w| = (√π/2) ‖w‖` for `w = Σₗ cₗ zₗ`. -/
-lemma integral_norm_linL (c : Fin n → ℂ) :
-    ∫ x, ‖(∑ l, c l • zL n l : L2G n) x‖ ∂(stdGaussian (n + n))
-      = (√Real.pi / 2) * ‖(∑ l, c l • zL n l : L2G n)‖ := by
-  by_cases hc : ∀ l, c l = 0
-  · have hw : (∑ l, c l • zL n l : L2G n) = 0 := by simp [hc]
-    rw [hw, norm_zero, mul_zero]
-    exact integral_eq_zero_of_ae (by
-      filter_upwards [Lp.coeFn_zero ℂ 2 (stdGaussian (n + n))] with x hx; simp)
-  push Not at hc
-  obtain ⟨l₀, hl₀⟩ := hc
-  have hsum : 0 ≤ ∑ l, ‖c l‖ ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
-  obtain ⟨s, hsdef⟩ : ∃ s, s = √(∑ l, ‖c l‖ ^ 2) := ⟨_, rfl⟩
-  have hs : 0 < s := hsdef ▸ Real.sqrt_pos.2 (Finset.sum_pos' (fun _ _ => sq_nonneg _)
-    ⟨l₀, Finset.mem_univ _, pow_pos (norm_pos_iff.2 hl₀) 2⟩)
-  have hs2 : s ^ 2 = ∑ l, ‖c l‖ ^ 2 := hsdef ▸ Real.sq_sqrt hsum
-  have hd : 2 ≤ n + n := by have := Fin.pos l₀; omega
-  have hA := integral_two_linear hd (aVec n c) (bVec n c) s hs (by rw [sum_aVec_sq, hs2])
-    (by rw [sum_bVec_sq, hs2]) (sum_aVec_mul_bVec n c) (fun p => √(p.1 ^ 2 + p.2 ^ 2)) (by fun_prop)
-  have hB := integral_two_linear hd (aVec n c) (bVec n c) s hs (by rw [sum_aVec_sq, hs2])
-    (by rw [sum_bVec_sq, hs2]) (sum_aVec_mul_bVec n c) (fun p => p.1 ^ 2 + p.2 ^ 2) (by fun_prop)
-  obtain ⟨w, hw⟩ : ∃ w : L2G n, w = ∑ l, c l • zL n l := ⟨_, rfl⟩
-  rw [← hw]
-  dsimp only at hA hB
-  have hae := hw ▸ linL_ae n c
-  have e1 : ∫ x, ‖w x‖ ∂(stdGaussian (n + n)) = s * (√2 * √Real.pi / 2) := by
-    have e0 : (fun x => ‖w x‖) =ᵐ[stdGaussian (n + n)]
-        fun x => √((∑ i, aVec n c i * x i) ^ 2 + (∑ i, bVec n c i * x i) ^ 2) :=
-      hae.mono fun x hx => by simp only; rw [hx, norm_linC]
-    rw [integral_congr_ae e0, hA]
-    simp_rw [mul_pow, ← mul_add, Real.sqrt_mul (sq_nonneg s), Real.sqrt_sq hs.le]
-    rw [integral_const_mul, integral_norm_gauss2]
-  have e2 : ‖w‖ ^ 2 = 2 * s ^ 2 := by
-    have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) w
-    rw [inner_L2] at h
-    have h2 : ∫ x, conj (w x) * w x ∂(stdGaussian (n + n))
-        = ((∫ x, ‖w x‖ ^ 2 ∂(stdGaussian (n + n)) : ℝ) : ℂ) := by
-      rw [← integral_complex_ofReal]; congr 1; ext x; rw [Complex.conj_mul']; push_cast; rfl
-    rw [h2] at h
-    have h3 : ∫ x, ‖w x‖ ^ 2 ∂(stdGaussian (n + n)) = 2 * s ^ 2 := by
-      have e0 : (fun x => ‖w x‖ ^ 2) =ᵐ[stdGaussian (n + n)]
-          fun x => (∑ i, aVec n c i * x i) ^ 2 + (∑ i, bVec n c i * x i) ^ 2 :=
-        hae.mono fun x hx => by simp only; rw [hx, norm_linC, Real.sq_sqrt (by positivity)]
-      rw [integral_congr_ae e0, hB]
-      simp_rw [mul_pow, ← mul_add]
-      rw [integral_const_mul, integral_add, integral_sq_fst_gauss2, integral_sq_snd_gauss2]
-      · ring
-      · exact Integrable.comp_fst (integrable_pow_gaussian 2) _
-      · exact Integrable.comp_snd (integrable_pow_gaussian 2) _
-    exact Complex.ofReal_injective (by rw [Complex.ofReal_pow, ← h3]; exact h.symm)
-  have e3 : ‖w‖ = √2 * s := by
-    rw [← Real.sqrt_sq (norm_nonneg w), e2, Real.sqrt_mul (by norm_num), Real.sqrt_sq hs.le]
-  rw [e1, e3]; ring
-
 /-- `‖Π h‖² = Re⟪h, Π h⟫ ≤ E|Π h|` for a projection of a function bounded by one. -/
 private lemma norm_sq_starProjection_le_integral (K : Submodule ℂ (L2G n))
     [K.HasOrthogonalProjection] {h : L2G n} (hh : ∀ᵐ x ∂(stdGaussian (n + n)), ‖h x‖ ≤ 1) :
@@ -337,48 +260,6 @@ private lemma norm_sq_starProjection_le_integral (K : Submodule ℂ (L2G n))
           filter_upwards [hh] with x hx
           rw [norm_mul, Complex.norm_conj]
           exact mul_le_of_le_one_left (norm_nonneg _) hx)
-
-/-- **`‖P₁,₀ h‖ ≤ √π/2` for `|h| ≤ 1` a.e.** (the paper's `t ≤ E|z₁| = √π/2`): `‖Ph‖² = Re⟪h, Ph⟫
-≤ E|Ph| = (√π/2)‖Ph‖` since `Ph` is a complex Gaussian. -/
-theorem norm_starProjection_H10_le (h : L2G n) (hh : ∀ᵐ x ∂(stdGaussian (n + n)), ‖h x‖ ≤ 1) :
-    ‖(H10 n).starProjection h‖ ≤ √Real.pi / 2 := by
-  obtain ⟨w, hw⟩ : ∃ w : L2G n, w = (H10 n).starProjection h := ⟨_, rfl⟩
-  obtain ⟨c, hc⟩ :=
-    (Submodule.mem_span_range_iff_exists_fun ℂ).1 (hw ▸ (H10 n).starProjection_apply_mem h)
-  have hw2 : ‖w‖ ^ 2 ≤ (√Real.pi / 2) * ‖w‖ := by
-    have e := norm_sq_starProjection_le_integral n (H10 n) hh
-    rw [← hw] at e
-    exact e.trans_eq (by rw [← hc]; exact integral_norm_linL n c)
-  rw [← hw]
-  rcases (norm_nonneg w).eq_or_lt with h0 | h0
-  · rw [← h0]; positivity
-  · nlinarith
-
-lemma norm_hOf_le {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n + n)))
-    (hg : g ∈ Unimod (stdGaussian (n + n))) :
-    ∀ᵐ x ∂(stdGaussian (n + n)), ‖hOf n f g x‖ ≤ 1 := by
-  have hf' : ∀ᵐ x ∂(stdGaussian (n + n)), ‖f x‖ = 1 := hf
-  have hg' : ∀ᵐ x ∂(stdGaussian (n + n)), ‖g x‖ = 1 := hg
-  filter_upwards [Lp.coeFn_smul ((2 : ℂ)⁻¹) (f + g), Lp.coeFn_add f g, hf', hg'] with x h1 h2 h3 h4
-  have h2n : ‖(2 : ℂ)⁻¹‖ = 2⁻¹ := by simp
-  rw [hOf, h1, Pi.smul_apply, h2, Pi.add_apply, norm_smul, h2n]
-  calc 2⁻¹ * ‖f x + g x‖ ≤ 2⁻¹ * (‖f x‖ + ‖g x‖) :=
-        mul_le_mul_of_nonneg_left (norm_add_le _ _) (by norm_num)
-    _ = 1 := by rw [h3, h4]; norm_num
-
-/-- `t = ‖P₁,₀ h‖ ≤ √π/2` for a unimodular pair. -/
-theorem tOf_le_sqrt_pi {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n + n)))
-    (hg : g ∈ Unimod (stdGaussian (n + n))) : tOf n f g ≤ √Real.pi / 2 :=
-  norm_starProjection_H10_le n _ (norm_hOf_le n hf hg)
-
-/-- **`t ≤ 9/10`** for a unimodular pair (`√π/2 < 0.9` since `π < 3.24`). -/
-theorem tOf_le {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n + n)))
-    (hg : g ∈ Unimod (stdGaussian (n + n))) : tOf n f g ≤ 9 / 10 := by
-  refine (tOf_le_sqrt_pi n hf hg).trans ?_
-  have : √Real.pi ≤ 9 / 5 := by
-    rw [Real.sqrt_le_left (by norm_num)]
-    linarith [Real.pi_lt_d2]
-  linarith
 
 /-! ### `H₂,₁` consists of circular cubics: the first-moment bound -/
 
@@ -674,8 +555,8 @@ vector `v` with `‖v‖² = 2` and the simultaneous Gaussian reduction of the r
 `SharedReduction rowData V̂ t Qh v` (L4) for the hat value `V̂ = VhatOf n e ν f g` of the witness
 with weight `e` and tail `ν`.  The rows bound the hat value of a witness whose hat weight is their
 constant, `epsHat e ν = ε`; for the certified witness `(e, ν) = (ε, 0)` the hat value is the profile
-value `VOf n ε 0 f g` (`VhatOf_zero`).  (`t ≤ 9/10` is proved, `tOf_le`; the crude-row input
-`‖Qk‖ ≤ ρ` is proved, `normQk_le_rho`.) -/
+value `VOf n ε 0 f g` (`VhatOf_zero`).  The crude-row bound
+`‖Qk‖ ≤ ρ` follows from `normQk_le_rho`. -/
 def ReductionHyp (e ν : ℝ) (f g : L2G n) : Prop :=
   ∃ v : L2G n, ‖v‖ ^ 2 = 2 ∧
     SharedReduction rowData (VhatOf n e ν f g) (tOf n f g) (QhOf n f g) v
@@ -695,22 +576,6 @@ lemma smul_mem_unimod {μ : Measure (Fin (n + n) → ℝ)} {θ : ℂ} (hθ : ‖
   show ∀ᵐ x ∂μ, ‖(θ • g) x‖ = 1
   filter_upwards [Lp.coeFn_smul θ g, hg'] with x h1 h2
   rw [h1, Pi.smul_apply, norm_smul, hθ, h2, one_mul]
-
-/-- **The endpoint in hat units** (with the phase reduction): for a tail `ν < 1`, a cap `c` of the
-hat value `V̂` over the unimodular pairs with `V ≥ 0` gives the scalar cap `B = (1−ν)c + ν` of the
-witness.  At `ν = 0` this is `B = c` for `V̂ = V`. -/
-theorem witnessCap_of_VhatOf_le {e ν c : ℝ} (hν : ν < 1)
-    (h : ∀ f g : L2G n, f ∈ Unimod (stdGaussian (n + n)) → g ∈ Unimod (stdGaussian (n + n)) →
-      0 ≤ VOf n e ν f g → VhatOf n e ν f g ≤ c) :
-    WitnessCap n e ν ((1 - ν) * c + ν) := by
-  intro f hf g hg
-  obtain ⟨θ, hθ, hθw⟩ := exists_phase (inner ℂ f (witness n e ν g))
-  have hval : VOf n e ν f (θ • g) = ‖inner ℂ f (witness n e ν g)‖ := by
-    rw [VOf, map_smul, inner_smul_right, hθw, Complex.ofReal_re]
-  have hg' := smul_mem_unimod n hθ hg
-  have hc := h f (θ • g) hf hg' (hval ▸ norm_nonneg _)
-  rw [← hval, VOf_eq_hat n e hν.ne hf hg']
-  linarith [mul_le_mul_of_nonneg_left hc (sub_nonneg.2 hν.le)]
 
 end
 

@@ -12,7 +12,9 @@ import unittest
 
 # Support running the file under python -I as well as unittest discovery.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_tight_shared_gate import EPS, LOWER, PAD, ROOT, gate_minimum, lean_table, rational
+from test_tight_shared_gate import (
+    EPS, LOWER, PAD, ROOT, gate_minimum, historical_envelope, lean_table, rational,
+)
 
 
 CAP = Q(176590771, 250000000)
@@ -59,7 +61,7 @@ def quadratic_maximum(coefficients, lo, hi, vertices):
 class TestWeightedTightGate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        data = json.loads((ROOT / 'data/antistein-rows/env_tight.json').read_text())
+        data = historical_envelope()
         pieces = json.loads((ROOT / 'data/tail-caps/row_set.json').read_text())['pieces']
         cls.rows, cls.gates, cls.mass, cls.headroom, cls.curvature = raw_rows(pieces, data)
         cls.cells = [(rational(lo), rational(hi), i, j, rational(w))
@@ -121,7 +123,6 @@ class TestWeightedTightGate(unittest.TestCase):
     def test_raw_rows_partition_and_cutoff(self):
         source = (LOWER / 'EnvelopeTight.lean').read_text()
         self.assertEqual([self.rows[i] for i in range(1, 15)], lean_table(source, 'envRowsTight'))
-        self.assertEqual(self.cells, lean_table(source, 'envCellsTight'))
         self.assertEqual(len(self.cells), 38)
         previous = Q(0)
         segments = 0

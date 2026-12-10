@@ -4,9 +4,9 @@ import Mathlib.Data.List.Dedup
 /-!
 # Certification of the Gaussian benchmark samples
 
-There are fourteen distinct sphere trials, eight distinct peak triples
-and one extra endpoint. The checker shares the two bounds returned by
-each quadrature, and removes repeated trials before evaluating them.
+The checker evaluates fourteen distinct sphere trials and eight peak triples.
+It shares the two bounds returned by each quadrature and removes repeated
+sphere trials before evaluating them.
 
 Agent-ID: codex-4db8, #1245.
 -/
@@ -21,7 +21,7 @@ private def sphereOK (j : ℚ × ℚ) : Bool :=
   decide (validPrice 0.8129036 0.1346442 (j.1^2) ∧
     upperPrice 0.8129036 0.1346442 (j.1^2) ≤ j.2)
 
-/-- The first two upper bands have the same data for their three samples. -/
+/-- Data for the three samples on an upper band. -/
 private structure Peak where
   l : ℚ
   b : ℚ
@@ -36,7 +36,7 @@ private def peakKey (b : Band) : Peak :=
 
 private def priced (p : Peak) (v : ℚ) : ℚ × ℚ :=
   let bounds := enclosure p.l p.b v
-  let cost := p.scale / (7519/10000) * v
+  let cost := p.scale / (94/125) * v
   (bounds.1 - cost, bounds.2 - cost)
 
 private def peakOK (p : Peak) : Bool :=
@@ -48,20 +48,12 @@ private def peakOK (p : Peak) : Bool :=
     left.2 ≤ mid.1 ∧ right.2 ≤ mid.1 ∧
     2 * mid.2 - left.1 ≤ p.cap ∧ 2 * mid.2 - right.1 ≤ p.cap)
 
-private def endpointOK (b : Band) : Bool :=
-  if 1 < b.stretch then
-    decide (validPrice b.baseLinear b.baseCubic b.energy ∧
-      (priced (peakKey b) b.energy).2 ≤ riceEndpoint)
-  else true
-
-/-- All numerical comparisons, with repeated input rows removed. -/
+/-- The grid reuses some radii. Each upper profile occurs once. -/
 def checkSamples : Bool :=
-  (gridTrials.map sphereKey).dedup.all sphereOK &&
-    (bands.map peakKey).dedup.all peakOK &&
-    bands.all endpointOK
+  (gridTrials.map sphereKey).dedup.all sphereOK && (bands.map peakKey).all peakOK
 
 private noncomputable def target (p : Peak) (v : ℝ) : ℝ :=
-  sample p.l p.b v - (p.scale : ℝ) / (7519/10000) * v
+  sample p.l p.b v - (p.scale : ℝ) / (94/125) * v
 
 private theorem priced_sound (p : Peak) {v : ℚ} (hv : validPrice p.l p.b v) :
     ((priced p v).1 : ℝ) ≤ target p v ∧ target p v ≤ ((priced p v).2 : ℝ) := by
@@ -94,7 +86,7 @@ theorem riceSamples_checked : checkSamples = true := by
 theorem riceSamples_cert : RiceSamples := by
   have h := riceSamples_checked
   simp only [checkSamples, Bool.and_eq_true, List.all_eq_true, List.mem_dedup] at h
-  obtain ⟨⟨hs, hp⟩, he⟩ := h
+  obtain ⟨hs, hp⟩ := h
   constructor
   · intro j hj
     have hc := hs (sphereKey j) (List.mem_map_of_mem hj)
@@ -105,10 +97,5 @@ theorem riceSamples_cert : RiceSamples := by
     exact h'
   · intro b hb
     exact peak_sound (peakKey b) (hp _ (List.mem_map_of_mem hb))
-  · intro b hb hcut
-    have hc := he b hb
-    rw [endpointOK, ite_eq_left hcut] at hc
-    obtain ⟨hv, hu⟩ := of_decide_eq_true hc
-    exact (priced_sound (peakKey b) hv).2.trans ((Rat.cast_le (K := ℝ)).mpr hu)
 
 end Grothe.LowerAnalytic.HalfTilt

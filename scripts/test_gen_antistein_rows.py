@@ -90,17 +90,9 @@ def write_repo_fixture(root: Path) -> None:
     data_dir = root / "data" / "antistein-rows"
     data_dir.mkdir(parents=True, exist_ok=True)
     cert = make_minimal_cert()
-    env = {
-        "cap08": "4/3",
-        "cap09": "4/3",
-        "env_B": "7/10",
-        "worst": "69/100",
-        "cells": [["0", "9/10", 8, 9, "1/2"]],
-    }
     payloads = {
         "antistein_0.835.json": json.dumps(cert).encode("utf-8"),
-        "antistein_0.845.json": json.dumps(cert).encode("utf-8"),
-        "env_tight.json": json.dumps(env).encode("utf-8"),
+        "antistein_0.845.json": json.dumps(dict(cert, cap="5/3")).encode("utf-8"),
     }
     sums_lines = []
     for fname, raw in sorted(payloads.items()):
@@ -117,6 +109,18 @@ def run_gen(*args: str) -> tuple[int, str, str]:
 
 
 class GenAntiSteinRowsTests(unittest.TestCase):
+    def test_scalar_caps_come_from_the_two_row_certificates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_repo_fixture(root)
+            rc, _, err = run_gen("--repo", str(root))
+            self.assertEqual(rc, 0, err)
+            rows = (root / "Grothe/Lower/EnvelopeTight.lean").read_text(encoding="utf-8")
+            self.assertIn("def cap08Tight : ℚ := 4 / 3", rows)
+            self.assertIn("def cap09Tight : ℚ := 5 / 3", rows)
+            self.assertNotIn("envCellsTight", rows)
+
+
     def test_regeneration_preserves_handwritten_lean_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

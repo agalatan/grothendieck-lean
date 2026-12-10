@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Replay the physical affine Rice debit in the first-chaos identity-tail witness.
 
-The kernel checks the Lean prices independently. Run this numerical replay at the repository root.
+Run at the repository root to compare with the archived rational prices.
 Agent-ID: codex-a7c4
 """
-import ast
-import re
 import sys
 from fractions import Fraction as Q
 from functools import cache
@@ -14,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import first_chaos_profile as first
-from coupled_stein_profile import checked, quadratic_maximum
+from coupled_stein_profile import TABLES, checked, quadratic_maximum
 from physical_rice_scale import CUTS, MU_UP, SMALL, clipped_model
 
 
@@ -64,11 +62,8 @@ def physical_pieces(source, law, cuts, prices, small, use_affine=True):
 
 
 def restricted_tables():
-    source = Path("Grothe/LowerAnalytic/SparseSteinWeights.lean").read_text()
-    body = source.split("def prices : List (ℚ × ℚ) := [", 1)[1].split("]", 1)[0]
-    weights = [Q(w) for w in re.findall(r"\(([0-9/]+), [0-9/]+\)", body)]
-    tables = {Q(int(stop), 10000): [(weights[i],Q(n,10**13)) for i,n in ast.literal_eval(values)]
-              for stop,values in re.findall(r"\| \.cut(\d+) => entries (\[[^\n]*\])",source)}
+    tables = {Q(stop): [tuple(map(Q, row)) for row in rows]
+              for stop, rows in TABLES["restricted"].items()}
     checked(all(rows == sorted(dict(rows).items()) for rows in tables.values()),
             "restricted weights must be unique and sorted")
     return tables

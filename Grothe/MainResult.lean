@@ -1,17 +1,18 @@
 -- Grothe/MainResult.lean
+import Grothe.StatementBridges
 import Grothe.Upper.Result
 import Grothe.Lower.Cert.HalfTilt
 import Grothe.LowerAnalytic.HalfTiltResult
 
 /-!
-# The main result: `1.402201552 < K_G^ℂ ≤ 1.4044848235`
+# The main result: `1.4022042374 < K_G^ℂ ≤ 1.4044848235`
 
 The double inequality of the repository's goal, stated for the constant `K_G^ℂ` of `Grothe/Statement.lean`, without
 hypotheses: `main_bounds`.
 
-* The witness `P₁,₀ − (7519/10000) P₂,₁` has scalar cap `713164237/1000000000`.
+* The witness `P₁,₀ − (94/125) P₂,₁` has scalar cap `891453589/1250000000`.
   The sector and variation comparisons yield the exact lower endpoint
-  `1000000000/713164237` by finite-matrix transfer.
+  `1250000000/891453589` by finite-matrix transfer.
 * **The upper bound** is `Grothe.Upper.constant_le` (`Grothe/Upper/Result.lean`), from a mixture of Gaussian rounding
   channels with bivariate polynomial preprocessors: `Grothe.Upper.bound` gives `V(A) ≤ 1.4044848234368… · C(A)` for
   every finite complex matrix `A`. The lower proof takes the existence of an admissible bound from the same theorem.
@@ -35,9 +36,9 @@ theorem half_tilt_endpoint :
 /-- **The main result**: the exact lower endpoint rounded strictly downward, and the upper bound of the channel
 mixture rounded up. -/
 theorem main_bounds :
-    (14022015520 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14022042374 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044848235 / 10000000000 := by
-  have hlo : (14022015520 / 10000000000 : ℝ) < complexGrothendieckConstant := by
+  have hlo : (14022042374 / 10000000000 : ℝ) < complexGrothendieckConstant := by
     refine lt_of_lt_of_le ?_ half_tilt_endpoint
     simpa only [Rat.cast_div, Rat.cast_ofNat] using
       (Rat.cast_lt (K := ℝ)).mpr Grothe.Lower.HalfTilt.rounded_lt

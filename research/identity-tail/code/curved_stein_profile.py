@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, str(Path.cwd() / "research/identity-tail/code"))
 import sparse_stein_dilation as sparse
-from coupled_stein_profile import checked, affine_pieces, quadratic_maximum, EPS
+from coupled_stein_profile import archived_rows, checked, affine_pieces, quadratic_maximum, EPS
 
 
 def plus(a, b):
@@ -162,18 +162,10 @@ def production_deductions(law, weights, coeff):
 
 
 def check_lean_prices(declaration, expected, *, allow_additional=False):
-    source = Path("Grothe/LowerAnalytic/SparseSteinWeights.lean").read_text()
-    start = f"def {declaration} : List (ℚ × ℚ) := ["
-    body = source.split(start, 1)[1].split("]", 1)[0]
-    entries = []
-    for line in body.strip().splitlines():
-        pair = line.strip().removesuffix(",")
-        checked(pair.startswith("(") and pair.endswith(")"), "invalid Lean price entry")
-        weight, price = pair[1:-1].split(",")
-        entries.append((Q(weight.strip()), Q(price.strip())))
-    checked(entries == sorted(dict(entries).items()), f"Lean {declaration} weights must be unique and sorted")
+    entries = archived_rows(declaration)
+    checked(entries == sorted(dict(entries).items()), f"Archived {declaration} weights must be unique and sorted")
     selected = [(w, price) for w, price in entries if w in expected] if allow_additional else entries
-    checked(selected == sorted(expected.items()), f"Lean {declaration} differs from the physical replay")
+    checked(selected == sorted(expected.items()), f"Archived {declaration} differs from the physical replay")
 
 
 def main():
