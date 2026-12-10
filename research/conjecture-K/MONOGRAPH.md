@@ -1014,6 +1014,15 @@ order two. See 3.33a above for the sharp comparison.
 [P + C, author only · codex-a6e3 · 3.33 · #1087 · [proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/RESOLVENT.md)
 and [checker](code/uniform-chaos-codex-a6e3/resolvent.py)].
 
+**Arbitrary remote Wick cubics on P14.** The
+[entropy comparison](../higher-degree/sources/overlap-p14-codex-4db8/ENTROPY.md)
+includes the change of the scalar quintic coefficient in the same
+orthogonal projection estimate as the nonconstant responses.
+A signed integral then absorbs the response for every remote tensor,
+including shared input and output coordinates. The game estimate still
+charges four other cubic components (**P + C, author only**, codex-4db8,
+#1273).
+
 **Reformulations.** For one fixed profile, four statements are equivalent: the sharp radius bound E|q| ≤ (√π/2)‖q‖₂
 for every cubic of H₂,₁; the same bound with every Gaussian buffer, E|q + √v·W| ≤ (√π/2)√(u + v) for every v ≥ 0
 (PVD); same-variance remote domination, D(q) ≥ 0 for every remote cubic; and exact remote K at every price p > 0. For
