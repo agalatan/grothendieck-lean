@@ -30,10 +30,9 @@ these are theorems. The node caps are the remaining finite information:
   cap table, `Ψ_k(s) − capPad ≤ c`, with `capPad = 10⁻¹¹`;
 * `tailNodeCaps_cert : TailNodeCaps (nuHat (47/2000))` (`Grothe/LowerAnalytic/CapNodes.lean`) proves it for the 14 rows;
 * [`HalfTiltResult`](../Grothe/LowerAnalytic/HalfTiltResult.lean) supplies `tailNodeCaps_cert` to
-  `low_amplitude`, `shoulder_bound` and `high_amplitude`. For `t ≥ 0.88175`,
-  [`high_amplitude`](../Grothe/LowerAnalytic/HalfTiltEnd.lean) combines the real payoff estimate
-  [`FirstChaosProfile.phase_budget`](../Grothe/LowerAnalytic/FirstChaosProfile.lean) with a bound on
-  the half-difference energy. This gives the cap `713164237/1000000000` for the pure cubic witness.
+  `low_amplitude` and `shoulder_bound`. They give the bound up to `t = 0.7584` and the
+  two supporting planes used with fixed-radius tests up to `t = 0.789`. Above that cut
+  the [profile bounds](../Grothe/LowerAnalytic/HalfTiltProfiles.lean) suffice on their own.
 
 The mass row uses the explicit quadratic and affine branches of its potential. Lean checks the spectral
 majorant on each branch, then checks the chords between certified scales throughout the fourth-moment

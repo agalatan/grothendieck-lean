@@ -8,11 +8,11 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.402201552 < K \le 1.4044894874 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4022042374 < K \le 1.4044894874 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.402201552` | `14022015520 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| lower bound (strict) | `1.4022042374` | `14022042374 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
 | upper bound (weak, $\le$) | `1.4044894874` | `14044894874 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
@@ -20,7 +20,7 @@ $$1.402201552 < K \le 1.4044894874 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 ```lean
 theorem main_bounds :
-    (14022015520 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14022042374 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044894874 / 10000000000
 ```
 
@@ -32,7 +32,7 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `1000000000 / 713164237` | $1.402201552066890869\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
+| lower endpoint ($\le K$) | `1250000000 / 891453589` | $1.402204237465917028\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
 | upper bound ($K \le$) | $10^{30}/712002481332305277678368585551$ | $1.404489487352335126\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
@@ -57,15 +57,15 @@ bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
 
-The witness $T=P_{1,0}-(7519/10000)P_{2,1}$ has vector payoff tending to one.
+The witness $T=P_{1,0}-(94/125)P_{2,1}$ has vector payoff tending to one.
 The [finite-matrix transfer](../Grothe/LowerAnalytic/HalfTiltResult.lean) thus gives $K\ge1/B$.
 The [rational certificate](../Grothe/Lower/Cert/HalfTilt.lean) checks the reciprocal and its strict rounding.
 
 | Quantity | Exact value | Role |
 |---|---|---|
-| $\varepsilon$ | `7519 / 10000` | magnitude of the cubic multiplier |
-| $B$ | `713164237 / 1000000000` | scalar payoff cap |
-| $1/B$ | `1000000000 / 713164237` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
+| $\varepsilon$ | `94 / 125` | magnitude of the cubic multiplier |
+| $B$ | `891453589 / 1250000000` | scalar payoff cap |
+| $1/B$ | `1250000000 / 891453589` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
 
 The [sector certificate](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
 and the [variation comparison](../Grothe/LowerAnalytic/HalfTiltResult.lean)
@@ -76,30 +76,22 @@ Elsewhere the [reference fit](../Grothe/LowerAnalytic/HalfTiltODEReference.lean)
 costs at most $0.001s^2$ in the reference and the two responses.
 The remaining $0.999s^2$ covers the vertex bounds and interpolation.
 The [Rice enclosures](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supply
-the prices at 14 prescribed radii and for the last nine amplitude intervals.
-The two tightest quadratics switch at $t=8505467/10^7$. At this cut the larger
-value is $71316423648761/10^{14}$, strictly below the cap.
+the prices at 14 prescribed radii and for the last eight amplitude intervals.
+The two tightest quadratics switch at $t=85054671/10^8$. At this cut the larger
+value is $53622716282930331279/75190000000000000000$, strictly below the cap.
 
-### Auxiliary identity-tail witness
+### Auxiliary rows for small amplitudes
 
-The outer ranges $t\le0.7588$ and $t\ge0.88175$ use the existing node caps.
-The high-amplitude argument also uses the following retuned payoff estimate.
-
-Let $T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$. The auxiliary witness is
-$T_w=(1-w)T_0+wP_{1,0}$. The proof uses the real payoff bound $B_w$ for this mixture.
-[Real payoff estimate](../Grothe/LowerAnalytic/FirstChaosProfile.lean) · [Parameters](../Grothe/Lower/Cert/FirstChaos.lean) · [High-amplitude comparison](../Grothe/LowerAnalytic/HalfTiltEnd.lean).
-
-| Quantity | Exact value | Role |
-|---|---|---|
-| $w$ | $2639/10000000$ | weight on the first-chaos projector |
-| $\hat\varepsilon,\hat\nu$ | $25/31,\ 47/1953$ | normalized coefficients of the original identity-tail rows |
-| $B_w$ | `713238560401 / 1000000000000` | upper bound on the real payoff of $T_w$ |
-
-For $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_{1,0}h\|$, the first-chaos payoff is $t^2-\|P_{1,0}k\|^2$.
-The certificate bounds the sum of the original normalized row payoff and the $t^2$ term with their retuned coefficients.
-Below $t=2043/2560$, the original amplitude segments cover the range. On $[2043/2560, 41/50]$, rows `0.82` (`row06`) and `0.83` (`row07`) are coupled on the nineteen common fourth-excess intervals; on $[41/50, 27/32]$, rows `0.83` (`row07`) and `0.845` (`row09`) are coupled; and on $[27/32, 8862269255/10^{10}]$, rows `0.845` (`row09`) and `0.885` (`row13`) are coupled in the same way, with the sharp remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ (`BufferedCubicRadius.pres_sq_add_tOf_sq_le_pi_div_four`) bounding both the residual-scale cutoffs and the tangent Rice energy gains up to $\sqrt\pi/2 < 8862269255/10^{10}$.
-
-Across the nineteen synchronized shape intervals, dilating verified plain Stein polynomials from `RowData06`, `RowData07`, `RowData09`, and `RowData13` and pricing their linear first-moment term at the sharp cubic radius upper bound `muHi = 8862269255 / 10^{10}` (`SparseStein.Plan.pricedAt`) supplies dense expectation chords, combined on `row09` with its tightened antiholomorphic Stein knots. The outward integer grid checker verifies every stop band and endpoint weight, while $\tau^2 \le \pi/4 - t^2$ certifies both the scale cutoffs (`tauSqSharp`) and tangent energy pricing (`tauSqTang`) on peak segments. Concavity of the two-row Schur complement (`pairGainGen_concave`) interpolates the gate surplus between segment endpoints. [Buffered PVD and sharp Rice cap](../Grothe/LowerAnalytic/BufferedCubicRadius.lean) · [Coupled soundness](../Grothe/LowerAnalytic/CoupledRows/Soundness.lean) · [Coupled envelope](../Grothe/LowerAnalytic/CoupledRows/Envelope.lean) · [Mixed amplitude profile](../Grothe/LowerAnalytic/FirstChaosProfile.lean).
+The [node caps](CAPS.md) apply to
+$T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$.
+The normalized row coefficients are $\hat\varepsilon=25/31$ and $\hat\nu=47/1953$.
+For $t\le 0.7584$ the [low-amplitude calculation](../Grothe/LowerAnalytic/HalfTiltRetune.lean)
+retains the square in each row and checks five intervals with endpoints
+$0, 3/10, 1/2, 63/100, 18/25, 474/625$.
+On $[0.7584,0.789]$ two supporting planes from the rows enter the
+[fixed-radius calculation](../Grothe/Lower/HalfTiltGrid.lean).
+Above $0.789$ the [eight profile bands](../Grothe/LowerAnalytic/HalfTiltGlobal.lean)
+reach $0.887$, beyond the maximum possible amplitude $\sqrt\pi/2$.
 
 The mass row uses $\lambda=1/2$, $c=2\hat\nu+\lambda=2141/3906$ and $\delta=3/4$.
 At witness scale $\tau$, its potential $\varphi_c(\tau v/\delta)$ changes from quadratic to affine

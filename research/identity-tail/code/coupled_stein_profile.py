@@ -2,7 +2,7 @@
 """Exact shared-scale replay of the two checked Stein row tables, for task #674.
 
 Run from any directory. The program uses the row data and envelope of PR #672.
-Its output is a research result pending end-to-end Lean integration.
+It checks the nine exact prices from the historical identity-tail calculation.
 Agent-ID: codex-a7c4
 """
 from fractions import Fraction as Q
@@ -10,13 +10,19 @@ from functools import lru_cache
 import json
 from math import ceil, floor
 from pathlib import Path
-import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 from test_tight_shared_gate import EPS, gate_minimum, header
 from test_weighted_tight_gate import TestWeightedTightGate, quadratic_maximum
+
+# Exact inputs of the historical replays, extracted from the Lean tables at ea7efc4d3.
+TABLES = json.loads(Path(__file__).with_name("stein-prices.json").read_text())
+
+
+def archived_rows(name):
+    return [tuple(map(Q, row)) for row in TABLES[name]]
 
 
 def checked(condition, message):
@@ -191,10 +197,7 @@ def main():
     checked(envelope(source, closed.discount, True) == (top, binding, amplitude),
             "including all degenerate common faces changes the extremum")
     # Check the small rounded Lean table without reusing its arithmetic.
-    weight_file = ROOT / "Grothe/LowerAnalytic/CoupledSteinWeights.lean"
-    table = weight_file.read_text().split("def prices :",1)[1].split("def approxDiscount",1)[0]
-    prices = [(Q(w.replace(" ","")), Q(d.replace(" ","")))
-              for w,d in re.findall(r"\(([0-9 /]+), ([0-9 /]+)\)", table)]
+    prices = archived_rows("coupled")
     used = {p for lo,hi,i,j,fallback in source.cells if {i,j} <= {8,9}
             for _,_,w,z in affine_pieces(source.rows,8,9,lo,hi,fallback) for p in (w,z)}
     checked(len(used) == len(prices) == 9 and used == {w for w,_ in prices}, "price weights")

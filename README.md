@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.402201552 < K_G^{\mathbb C} \le 1.4044894874 < 1/\gamma^\dagger = 1.40457593\ldots
+1.4022042374 < K_G^{\mathbb C} \le 1.4044894874 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -15,7 +15,7 @@ value.
 
 | | value | theorem |
 |---|---|---|
-| lower bound | $1.402201552 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
+| lower bound | $1.4022042374 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
 | upper bound | $K_G^{\mathbb C} \le 1.4044894874$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402201552 < K}$ | $\mathbf{K\le 1.4044894874}$ |
+| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.4022042374 < K}$ | $\mathbf{K\le 1.4044894874}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -96,7 +96,7 @@ definitions, so reading it is enough to know what the theorems say:
   `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044894874$.
 - $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
   this target.
-- `Grothe.Statement.half_tilt_endpoint` proves $1000000000/713164237 \le K_G^{\mathbb C}$.
+- `Grothe.Statement.half_tilt_endpoint` proves $1250000000/891453589 \le K_G^{\mathbb C}$.
   The lower bound in `main_bounds` rounds this reciprocal strictly downward.
 
 [Statement](Grothe/Statement.lean) · [Upper bound](Grothe/Upper/Result.lean) · [Both bounds](Grothe/MainResult.lean).
@@ -104,21 +104,22 @@ definitions, so reading it is enough to know what the theorems say:
 ### The lower bound
 
 On standard complex Gaussian space let $P_{p,q}$ project onto the Wick chaos of bidegree $(p,q)$.
-The witness is $T=P_{1,0}-(7519/10000)P_{2,1}$. Its scalar cap is
-$B=713164237/1000000000$, so $1/B=1000000000/713164237$.
+The witness is $T=P_{1,0}-(94/125)P_{2,1}$. Its scalar cap is
+$B=891453589/1250000000$, so $1/B=1250000000/891453589$.
 [Witness and transfer](Grothe/LowerAnalytic/HalfTiltResult.lean) · [Exact constants](docs/CONSTANTS.md#behind-the-lower-bound).
 
 1. **Transfer.** The normalized Gaussian vector $z/\lVert z\rVert$ gives a vector payoff tending to one.
    A scalar cap for every dimension $n\ge2$ then gives $K_G^{\mathbb C}\ge 1/B$ by finite-matrix transfer.
 2. **Scalar cap.** For unimodular $f,g$ put $t=\lVert P_{1,0}((f+g)/2)\rVert$.
-   The [outer ranges](Grothe/LowerAnalytic/HalfTiltResult.lean) $t\le0.7588$ and $t\ge0.88175$
-   use the existing [node caps](Grothe/LowerAnalytic/CapNodes.lean). In the interior, rotation
+   The [node caps](Grothe/LowerAnalytic/CapNodes.lean) give the bound for $t\le0.7584$
+   and support the fixed-radius tests up to $t=0.789$. For $t>0.7584$, rotation
    aligns the first-chaos projection with one coordinate. The proof separates the cubic terms
    involving that coordinate from a cubic in the remaining coordinates.
 3. **Two Gaussian estimates.** The [sector comparison](Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
    controls the visible coordinate for six complex coefficients. The [variation comparison](Grothe/LowerAnalytic/HalfTiltResult.lean)
    controls two directional responses of the remaining cubic. Together with the
    [Rice integral estimates](Grothe/LowerAnalytic/HalfTiltCertified.lean), these prove the scalar cap.
+   The [eight profile bands](Grothe/LowerAnalytic/HalfTiltGlobal.lean) cover $0.789\le t\le\sqrt\pi/2$.
 
 ### The upper bound
 
@@ -129,7 +130,7 @@ Every new disk positivity check, Hardy circle budget, and rational tail comparis
 ### What the computer checks and what is trusted
 
 - **The Lean kernel** checks every definition and every proof step, including the soundness theorems of the
-  checkers (for example `SparseEnvelope.profile_bound`, `pot_le_of_nodeOKNu`, `head_le_of_check`). Besides the facts of the next item,
+  checkers (for example `HalfTilt.profile_cap`, `pot_le_of_nodeOKNu`, `head_le_of_check`). Besides the facts of the next item,
   the axiom report allows only `propext`, `Classical.choice` and `Quot.sound`.
 - **Compiled code** evaluates the `native_decide` facts. Each fact is a decidable statement about committed data,
   usually that a checker program returns `true`; the programs do interval and exact rational arithmetic on finite

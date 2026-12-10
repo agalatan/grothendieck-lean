@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Generate kernel-checked AntiStein row certificates and tightened envelope from data/antistein-rows/.
+"""Generate kernel-checked AntiStein row certificates and scalar rows from data/antistein-rows/.
 
 Reads:
   data/antistein-rows/antistein_0.835.json
   data/antistein-rows/antistein_0.845.json
-  data/antistein-rows/env_tight.json
   data/antistein-rows/SHA256SUMS
 
 Generates:
@@ -687,11 +686,6 @@ def gen_row_files(num: str, row_name: str, cert: dict, repo: str = REPO) -> dict
         f"    rw [hs, hk, {prefix}BankSums_eq]",
         f"    exact {prefix}Cells_ok",
         "",
-        f"/-- Individual scale-knot expectations at the fourth excess of this cubic. -/",
-        f"theorem circularCellNodes_{prefix} : CircularCellNodeBounds {prefix} ({prefix}SubNodes.headD (0, 0)).2 {prefix}Cells :=",
-        f"  checkAntiCells_node_bounds {prefix} {prefix}SubNodes {prefix}CapTight (mkRat 3 4) {prefix}QuadBank {prefix}Bank {prefix}Cells",
-        f"    {prefix}SubNodes_sublist {prefix}Bank_ok {prefix}CheckedCells",
-        "",
         f"/-- **Tightened antiholomorphic Stein bound for row `{row_name}` (`row{num}`)** up to `σ ≤ δ · 93/100`. -/",
         f"theorem circularRowBound_{prefix} : CircularRowBound {prefix} {prefix}CapTight := by",
         f"  have hstop : {prefix}.delta * (93 / 100) ≤ mkRat 3 4 := by decide +kernel",
@@ -706,12 +700,10 @@ def gen_row_files(num: str, row_name: str, cert: dict, repo: str = REPO) -> dict
     return files
 
 
-def gen_env_file(env_cert: dict, repo: str = REPO) -> str:
+def gen_env_file(cap08: Fr, cap09: Fr, repo: str = REPO) -> str:
     EPS = Fr(25, 31)
     CAPPAD = Fr(1, 10**11)
     Q_RE = r"\((-?\d+)\s*:\s*ℚ\)(?:\s*/\s*(\d+))?"
-    cap08 = Fr(env_cert["cap08"])
-    cap09 = Fr(env_cert["cap09"])
     env_rows = []
     for idx in range(1, 15):
         with open(os.path.join(repo, f"Grothe/Lower/RowData{idx:02d}.lean"), encoding="utf-8") as f:
@@ -733,10 +725,9 @@ def gen_env_file(env_cert: dict, repo: str = REPO) -> str:
         "import Grothe.Lower.RowData",
         "",
         "/-!",
-        f"# Scalar rows and amplitude cells for the circular Stein envelope {GENERATED_MARKER}",
+        f"# Scalar rows for the low-amplitude estimate {GENERATED_MARKER}",
         "",
-        f"The common envelope uses the row 08 cap `{cap08}`, the row 09 cap `{cap09}`,",
-        f"and {len(env_cert['cells'])} amplitude cells.",
+        f"The caps for rows 08 and 09 are `{cap08}` and `{cap09}`.",
         "-/",
         "",
         "namespace Grothe.Lower",
@@ -763,15 +754,6 @@ def gen_env_file(env_cert: dict, repo: str = REPO) -> str:
         "  simp only [rowDataTight, envRowsTight, List.map, Row.env, List.cons.injEq, EnvRow.mk.injEq, and_true]",
         "  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>",
         "    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩",
-        "",
-        "def envCellsTight : List EnvCell := [",
-    ]
-    cells = env_cert["cells"]
-    for i, (lo, hi, ri, rj, th) in enumerate(cells):
-        comma = "," if i + 1 < len(cells) else ""
-        lines.append(f"  ⟨{fmt_rat_div(lo)}, {fmt_rat_div(hi)}, {ri}, {rj}, {fmt_rat_div(th)}⟩{comma}")
-    lines += [
-        "]",
         "",
         "end Grothe.Lower",
         "",
@@ -806,13 +788,11 @@ def main(argv=None):
         cert08 = json.load(f)
     with open(os.path.join(data_dir, "antistein_0.845.json"), encoding="utf-8") as f:
         cert09 = json.load(f)
-    with open(os.path.join(data_dir, "env_tight.json"), encoding="utf-8") as f:
-        env_cert = json.load(f)
 
     want = {}
     want.update(gen_row_files("08", "0.835", cert08, repo=repo))
     want.update(gen_row_files("09", "0.845", cert09, repo=repo))
-    want[env_out] = gen_env_file(env_cert, repo=repo)
+    want[env_out] = gen_env_file(Fr(cert08["cap"]), Fr(cert09["cap"]), repo=repo)
     want_bytes = {}
     for path, content in want.items():
         raw = content.encode("utf-8")
@@ -873,7 +853,7 @@ def main(argv=None):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as f:
             f.write(raw)
-    print(f"wrote {len(want_bytes)} generated Lean files ({len(cert08['bank'])} bank08, {len(cert09['bank'])} bank09, {len(env_cert['cells'])} env cells)")
+    print(f"wrote {len(want_bytes)} generated Lean files ({len(cert08['bank'])} bank08, {len(cert09['bank'])} bank09)")
     return 0
 
 
