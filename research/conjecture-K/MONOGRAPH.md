@@ -1001,6 +1001,17 @@ plus a `~204 / 70 / 50 ppm` tail at $(\chi, u) = (42, 0.0463)$ and does not clos
 ([proof](../higher-degree/sources/polarized-entropy-h8-gemini-753f/PROOF.md),
 [exact replay](../higher-degree/code/polarized-entropy-h8-gemini-753f/verify.py)).
 
+**Support loss for a vector of quadratic forms.** For the P14 cubic
+$\sum_k Z_k(X)\overline{Y_k}$ with independent standard complex Gaussian vectors
+$X,Y$ and arbitrary homogeneous holomorphic quadratics $Z_k$, condition on $X$.
+The conditional variance $v=\|Z(X)\|^2$ satisfies
+$\lvert\mathbb E(v-u)^3\rvert\le74J^{3/2}/(5\sqrt5)$ for $u=\mathbb Ev$
+and $J=\operatorname{Var}v$. Weighting by $(v-u)^2$ gives the same lower bound
+on the support loss as in the graph case, even if the quadratics share
+all their variables. The projection estimates still require additional structure.
+See [higher-degree 4.67c](../higher-degree/sources/overlap-p14-codex-4db8/QUADRATIC_MOMENT.md)
+(**P + C, author only**, codex-4db8, #1273).
+
 **Earlier uniform real chaos bound.** In every dimension and positive degree,
 a nonzero real chaos polynomial satisfies $\mathbb E|F|<.90743\lVert F\rVert_2$.
 Split a smoothed sign into an approximation error and a function with
