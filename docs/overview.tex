@@ -35,12 +35,12 @@
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
 The exact lower endpoint $1250000000/891453589$ is rounded strictly down to $14022042374/10000000000$.
-The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044894874/10000000000$.\vspace{4pt}
+The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044848235/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
 
-The upper certificate combines bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map,
-a wide non-uniform dyadic 32-bit reflected-tiger vortex map, and the certified phase map (\path{Grothe/Upper/Bivariate/}),
+The upper certificate combines bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map
+and a wide non-uniform dyadic 32-bit reflected-tiger vortex map, together with the second base smoothed-cell channel (\path{Grothe/Upper/Bivariate/}),
 including second-coordinate polynomials $Q(X)$ of degree up to $58$ in $X=t^2$ with $Q(0)=0$. Every new disk positivity check,
 Hardy circle budget and rational tail comparison reduces in Lean's kernel; the weighted interval head is formed
 before taking absolute values.
