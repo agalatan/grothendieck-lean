@@ -510,12 +510,10 @@ import Grothe
 #print axioms Grothe.Upper.Bivariate.newMean1_ok
 #print axioms Grothe.Upper.Bivariate.newMean2_ok
 #print axioms Grothe.Upper.Bivariate.newMean3_ok
-#print axioms Grothe.Upper.Bivariate.newMean4_ok
 #print axioms Grothe.Upper.Bivariate.newReg0_ok
 #print axioms Grothe.Upper.Bivariate.newReg1_ok
 #print axioms Grothe.Upper.Bivariate.newReg2_ok
 #print axioms Grothe.Upper.Bivariate.newReg3_ok
-#print axioms Grothe.Upper.Bivariate.newReg4_ok
 #print axioms Grothe.Upper.Bivariate.new_tails_rat_ok
 #print axioms Grothe.Upper.Bivariate.reciprocal_eq
 #print axioms Grothe.Upper.Bivariate.tail_after_parseval

@@ -16,39 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_102 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part102 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      2055 newMeanArcs1_102
-      146153490412163691882984 = some 147213852285699463251294 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2735 newMeanArcs1_102
+      167499953258885598541533 = some 168767278850451039532541 := by
   decide +kernel
 
 def newMeanArcs1_103 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part103 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      2071 newMeanArcs1_103
-      147213852285699463251294 = some 148261115959138024916526 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2751 newMeanArcs1_103
+      168767278850451039532541 = some 170040123419557999968049 := by
   decide +kernel
 
 def newMeanArcs1_104 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part104 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      2087 newMeanArcs1_104
-      148261115959138024916526 = some 149297370870525704012641 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2767 newMeanArcs1_104
+      170040123419557999968049 = some 171318975132069987085827 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

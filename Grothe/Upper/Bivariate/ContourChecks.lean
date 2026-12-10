@@ -2,7 +2,6 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel0
 import Grothe.Upper.Bivariate.ContourChecks.Channel1
 import Grothe.Upper.Bivariate.ContourChecks.Channel2
 import Grothe.Upper.Bivariate.ContourChecks.Channel3
-import Grothe.Upper.Bivariate.ContourChecks.Channel4
 
 set_option warningAsError true
 
@@ -16,7 +15,7 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 
 theorem new_tails_rat_ok :
-    (List.finRange 5).all (fun m ↦
+    (List.finRange 4).all (fun m ↦
       decide (((newBudgetQ m - newEnergyFloor m) / newRhoQ m ^ 4) *
         (newRhoQ m)⁻¹ ^ (2 * (2 * newLastIndex m + 1)) ≤
           newTailCap m ^ 2 * (1 - (newRhoQ m)⁻¹ ^ 4))) = true := by

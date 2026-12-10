@@ -16,39 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_255 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8])
 ]
 
 theorem newMean1_part255 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      6113 newMeanArcs1_255
-      358078076894649325297926 = some 358699403897287703412559 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      8064 newMeanArcs1_255
+      499696853741631359567819 = some 506321944619203082913931 := by
   decide +kernel
 
 def newMeanArcs1_256 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8])
 ]
 
 theorem newMean1_part256 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      6129 newMeanArcs1_256
-      358699403897287703412559 = some 359317614151911913871407 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      8192 newMeanArcs1_256
+      506321944619203082913931 = some 512886646128095545575523 := by
   decide +kernel
 
 def newMeanArcs1_257 : List (Rat × List Nat) := [
-  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8])
 ]
 
 theorem newMean1_part257 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      6145 newMeanArcs1_257
-      359317614151911913871407 = some 359932717102954052773669 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      8320 newMeanArcs1_257
+      512886646128095545575523 = some 519388855889506410292699 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

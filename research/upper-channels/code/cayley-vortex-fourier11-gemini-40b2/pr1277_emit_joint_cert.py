@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Issue #1277: Emit `CayleyTCellData.lean` (`pMax = 24`), `WideTigerData.lean` (`SOS-32`),
-and exact 1024-bit -> 128-bit `data/upper-bivar/certificate.json` (`K_G^C <= 1.4044848235`).
+"""Issue #1277 / #1290: Emit `CayleyTCellData.lean` (`pMax` up to 40), `WideTigerData.lean` (`SOS-32`),
+and exact 1024-bit -> 128-bit `data/upper-bivar/certificate.json`.
 
-Consumes `final_quantized_joint.npz` and `final_quantized_specs.json` produced by the two-wave
-(12 + 8 = 20 rounds total) 40-direction Joint Multi-Kink Subspace Trust-Region SLP campaign
-(`pr1277_joint_map_slp.py`) seeded from PR #1275 (`fbbfd0391d7bde123c5b83e665ca3e794ae0db0c`).
+Consumes `<prefix>_quantized_joint.npz` and `<prefix>_quantized_specs.json` produced by the
+40-direction Joint Multi-Kink Subspace Trust-Region SLP campaign (`pr1277_joint_map_slp.py`).
 
 Overlap interval caches (`cay_iv_1277.json`, `wide_iv_1277.json`) are SHA-256 keyed against the
 written map data (`CayleyTCellData.lean` / `WideTigerData.lean`), the smoothing Pythagorean tuple
@@ -135,17 +134,19 @@ def emit_cayley_tcell_data_lean(u_tc: list[int], w_mat32: list[list[list[int]]])
         "",
         *fmt_nat_arr("cayleyTCellLut", lut),
         "",
+        "set_option maxHeartbeats 400000 in",
+        "set_option maxRecDepth 80000 in",
         "def cayleyWMat32 : Array (Array (Array Int)) := #[",
     ]
     for h_idx, mat in enumerate(w_mat32):
         h_comma = "," if h_idx + 1 < len(w_mat32) else ""
-        lines.append("  #[")
+        lines.append("  (#[")
         for p_idx, row in enumerate(mat):
             p_comma = "," if p_idx + 1 < len(mat) else ""
-            lines.append("    #[")
+            lines.append("    (#[")
             lines.append(gub.wrap_list([str(x) for x in row], indent="      ", width=96))
-            lines.append(f"    ]{p_comma}")
-        lines.append(f"  ]{h_comma}")
+            lines.append(f"    ] : Array Int){p_comma}")
+        lines.append(f"  ] : Array (Array Int)){h_comma}")
     lines.extend(
         [
             "]",
@@ -454,6 +455,119 @@ def load_or_compute_overlap_tables(
     return cay_iv, wide_iv, cay_hit, wide_hit
 
 
+def schur_2x2_smoothed_tail_fast(
+    h_head: np.ndarray,
+    ct: float,
+    st: float,
+    se: float,
+    p: list[float],
+    q: list[float],
+    n_circ: int = 512,
+    rho_max: float = 1.080,
+) -> tuple[float, float]:
+    """Binary-searched + local fine-grid 2x2 smoothed Schur tail estimator (avoids 46-point rho staircase)."""
+    m00 = ct * ct + se * st * st
+    m01 = ct * st * (1.0 - se)
+    m11 = st * st + se * ct * ct
+    c00, c01sq, c0001, c0111, c11 = m00 * m00, m01 * m01, m00 * m01, m01 * m11, m11 * m11
+    th = 2.0 * np.pi * np.arange(n_circ) / n_circ
+    ei = np.exp(1j * th)
+    k_cut = len(h_head) - 1
+    k_idx = np.arange(k_cut + 1, dtype=np.float64)
+    eye2 = np.eye(2, dtype=np.complex128)[None, :, :]
+    p_rev = np.array(list(reversed(p)), dtype=np.float64)
+    q_rev = np.array(list(reversed(q)), dtype=np.float64)
+
+    def eval_pq(cs_rev: np.ndarray, z: np.ndarray) -> np.ndarray:
+        if len(cs_rev) == 0:
+            return np.zeros_like(z)
+        return np.polyval(cs_rev, z * z) * z
+
+    def is_feas(rho: float) -> bool:
+        zr = (rho + 4e-4) * ei
+        pvr, qvr = eval_pq(p_rev, zr), eval_pq(q_rev, zr)
+        ra = (c00 * pvr + c01sq * qvr).real
+        rb = (c0001 * pvr + c0111 * qvr).real
+        rc = (c01sq * pvr + c11 * qvr).real
+        if np.any(1.0 - ra <= 2e-4) or np.any((1.0 - ra) * (1.0 - rc) - rb * rb <= 2e-4):
+            return False
+        if np.any(1.0 + ra <= 2e-4) or np.any((1.0 + ra) * (1.0 + rc) - rb * rb <= 2e-4):
+            return False
+        return True
+
+    if not is_feas(1.010):
+        return 1e9, 1.0
+    lo, hi = 1.010, rho_max
+    if is_feas(hi):
+        rho_hi = hi
+    else:
+        for _ in range(13):
+            mid = 0.5 * (lo + hi)
+            if is_feas(mid):
+                lo = mid
+            else:
+                hi = mid
+        rho_hi = lo
+
+    rhos = np.unique(
+        np.concatenate(
+            [
+                np.linspace(1.010, rho_hi, 8),
+                np.linspace(max(1.010, rho_hi - 0.005), rho_hi, 12),
+            ]
+        )
+    )
+    best_tail, best_rho = 1e9, 1.0
+    for rho in rhos:
+        rf = float(rho)
+        z = rf * ei
+        pv, qv = eval_pq(p_rev, z), eval_pq(q_rev, z)
+        R_mat = np.zeros((n_circ, 2, 2), dtype=np.complex128)
+        R_mat[:, 0, 0] = c00 * pv + c01sq * qv
+        R_mat[:, 0, 1] = c0001 * pv + c0111 * qv
+        R_mat[:, 1, 0] = R_mat[:, 0, 1]
+        R_mat[:, 1, 1] = c01sq * pv + c11 * qv
+        im_r2 = eye2 - (R_mat @ R_mat)
+        det_im_sq = np.abs(np.linalg.det(im_r2)) ** 2
+        A = np.linalg.inv(im_r2)
+        C = R_mat @ A
+        reA, Cr, Ci = A.real, C.real, C.imag
+        best_den = np.zeros(n_circ, dtype=np.float64)
+        for beta in (0.12, 0.20, 0.30, 0.40, 0.46):
+            Z = reA - beta * eye2.real
+            eigZ = np.linalg.eigvalsh(Z)
+            okZ = eigZ[:, 0] > 1e-7
+            if not np.any(okZ):
+                continue
+            Zs = np.where(okZ[:, None, None], Z, eye2.real)
+            Zi = np.linalg.inv(Zs)
+            Kr = Cr @ Zi @ Cr
+            Ki = Ci @ Zi @ Ci
+            T = Zs - Kr
+            eigT = np.linalg.eigvalsh(T)
+            ok = okZ & (eigT[:, 0] > 1e-7)
+            if not np.any(ok):
+                continue
+            det_all = (
+                16.0
+                * (beta * beta)
+                * det_im_sq
+                * np.linalg.det(Zs)
+                * np.linalg.det(T + beta * eye2.real)
+                * np.linalg.det(T + Kr + Ki + beta * eye2.real)
+            )
+            best_den = np.maximum(best_den, np.where(ok, det_all, 0.0))
+        if np.any(best_den <= 1e-10):
+            continue
+        bud = float(np.mean(1.0 / best_den)) * 1.003
+        ef = float(np.sum((h_head**2) * ((rf * rf) ** (2.0 * k_idx + 1.0)))) * 0.999999
+        rem = max(bud - ef, 1e-22)
+        tl = math.sqrt(rem / ((rf ** (4 * k_cut + 6)) * (1.0 - rf**-4)))
+        if tl < best_tail:
+            best_tail, best_rho = tl, rf
+    return best_tail, best_rho
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--joint-npz", type=Path, required=True)
@@ -461,6 +575,9 @@ def main() -> None:
     ap.add_argument("--repo", type=Path, default=REPO_ROOT)
     ap.add_argument("--workers", type=int, default=22)
     ap.add_argument("--max-shards", type=int, default=320)
+    ap.add_argument("--deg-p-cayley", type=int, default=78)
+    ap.add_argument("--deg-q-cayley", type=int, default=58)
+    ap.add_argument("--deg-p-tiger", type=int, default=52)
     ap.add_argument("--no-cache", action="store_true", help="Recompute overlap tables without reading/writing JSON caches")
     args = ap.parse_args()
 
@@ -517,23 +634,30 @@ def main() -> None:
     base_heads_iv, base_tails_q = p1257_load_base_only(repo)
 
     # 3. Run 4 rounds of 10^6-rescaled SLP polish on the exact 128-bit midpoints!
+    w2.schur_2x2_smoothed_tail = schur_2x2_smoothed_tail_fast
     cayo_f = p1252.rows_to_float(cay_iv)
     wide_f = p1252.ivs_to_float(wide_iv)
     ph_f = p1252.ivs_to_float(phase_ivs_881)
     base_f = [{"name": f"base_{b}", "h": p1252.ivs_to_float(base_heads_iv[b]), "tail": float(base_tails_q[b])} for b in range(6)]
     cto, sto, seo = pyth_final[0] / pyth_final[2], pyth_final[1] / pyth_final[2], pyth_final[3] / pyth_final[5]
 
+    dp_cay_hi = int(args.deg_p_cayley)
+    dq_cay_hi = int(args.deg_q_cayley)
+    dp_cay_lo = min(dp_cay_hi, 76)
+    dq_cay_lo = min(dq_cay_hi, 56)
+    dp_tig = int(args.deg_p_tiger)
+
     work: list[dict[str, Any]] = []
     for sp in work_specs:
         kind = sp["kind"]
         if kind == "tcell_cayley":
-            p_in = trunc_l1(sp["p"], 78)
-            q_in = [0.0] + trunc_l1(sp["q"][1:], 57)
+            p_in = trunc_l1(sp["p"], dp_cay_hi)
+            q_in = [0.0] + trunc_l1(sp["q"][1:], dq_cay_hi - 1)
             h_v, _, _ = w2.bivar_head_exact_f(cayo_f, p_in, q_in, 251)
             tl, rh = w2.schur_2x2_smoothed_tail(h_v, cto, sto, seo, p_in, q_in)
             work.append({"kind": kind, "pyth": pyth_final, "p": p_in, "q": q_in, "k_cut": 250, "h": h_v, "tail": tl, "rho": rh})
         elif kind == "tig_wide32":
-            p_in = trunc_l1(sp["p"], 48)
+            p_in = trunc_l1(sp["p"], dp_tig)
             h_v, _ = w2.oned_head_exact_f(wide_f, p_in, 251)
             tl, rh = w2.schur_1d_tig_tail(h_v, p_in)
             work.append({"kind": kind, "pyth": (), "p": p_in, "q": [], "k_cut": 250, "h": h_v, "tail": tl, "rho": rh})
@@ -553,13 +677,13 @@ def main() -> None:
             kind = cj["kind"]
             if kind == "tcell_cayley":
                 oth = base_f + [p1252.fold_321(work[k]) for k in range(len(work)) if k != j]
-                dp = 78 if w_cur[j] > 0.005 else 68
-                dq = 58 if w_cur[j] > 0.005 else 50
+                dp = dp_cay_hi if w_cur[j] > 0.005 else dp_cay_lo
+                dq = dq_cay_hi if w_cur[j] > 0.005 else dq_cay_lo
                 res = p1257.polish_pq_scaled(cayo_f, cto, sto, seo, trunc_l1(cj["p"], dp), [0.0] + trunc_l1(cj["q"][1:], dq - 1), oth, deg_p=dp, deg_q=dq, steps=12)
                 res["kind"], res["pyth"], res["k_cut"] = kind, pyth_final, 250
             elif kind == "tig_wide32":
                 oth = base_f + [p1252.fold_321(work[k]) for k in range(len(work)) if k != j]
-                res = p1257.polish_1d_scaled(wide_f, "tig", trunc_l1(cj["p"], 48), oth, deg_p=48, k_cut=250, steps=12)
+                res = p1257.polish_1d_scaled(wide_f, "tig", trunc_l1(cj["p"], dp_tig), oth, deg_p=dp_tig, k_cut=250, steps=12)
                 res["kind"], res["pyth"], res["k_cut"] = kind, (), 250
             else:
                 oth_full = base_f + [work[k] for k in range(len(work)) if k != j]
@@ -646,9 +770,11 @@ def certify_and_emit_robust(active_slp, seed_cert, tables, workers: int = 22, ma
         w_est = sp["w_est"]
         kind = sp["kind"]
         if w_est > 0.20:
-            for back in (0.00040, 0.00075, 0.00125, 0.00200, 0.00320):
-                for mk in (11, 12, 13, 14):
+            for back in (0.00075, 0.00125, 0.00200, 0.00320):
+                for mk in (11, 12, 13):
                     jobs.append((idx, sp, back, mk, (600, 2200, 7500), 13, True))
+            for back in (0.00075, 0.00125):
+                jobs.append((idx, sp, back, 14, (600, 2200, 7500), 14, True))
         elif kind == "phase":
             for back in (0.0020, 0.0045, 0.0085, 0.0140):
                 for mk in (9, 10, 11, 12):

@@ -16,39 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_87 : List (Rat × List Nat) := [
-  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part87 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      1815 newMeanArcs1_87
-      128379747558188032803373 = some 129699313768053942043564 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2495 newMeanArcs1_87
+      149362801601901277041694 = some 150512211074557222490299 := by
   decide +kernel
 
 def newMeanArcs1_88 : List (Rat × List Nat) := [
-  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part88 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      1831 newMeanArcs1_88
-      129699313768053942043564 = some 130999307083076347714913 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2511 newMeanArcs1_88
+      150512211074557222490299 = some 151668580534426048161035 := by
   decide +kernel
 
 def newMeanArcs1_89 : List (Rat × List Nat) := [
-  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part89 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      1847 newMeanArcs1_89
-      130999307083076347714913 = some 132277312016009975586064 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2527 newMeanArcs1_89
+      151668580534426048161035 = some 152835037511837298005327 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

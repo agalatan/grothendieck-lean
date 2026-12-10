@@ -16,40 +16,39 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs1_63 : List (Rat × List Nat) := [
-  (21 / 50, [1, 1, 1, 1, 1, 1]),
-  (39 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part63 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      1431 newMeanArcs1_63
-      92336605933981719625317 = some 93823233470384763996961 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2111 newMeanArcs1_63
+      123387729687374802318143 = some 124428865172611108698388 := by
   decide +kernel
 
 def newMeanArcs1_64 : List (Rat × List Nat) := [
-  (39 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part64 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      1447 newMeanArcs1_64
-      93823233470384763996961 = some 95326127807604254910820 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2127 newMeanArcs1_64
+      124428865172611108698388 = some 125472315510307733526509 := by
   decide +kernel
 
 def newMeanArcs1_65 : List (Rat × List Nat) := [
-  (39 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part65 :
-    sumSimpsonArcs (q1Unit 13)
+    sumSimpsonArcs (q1Unit 14)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 5)))
-      1463 newMeanArcs1_65
-      95326127807604254910820 = some 96839378092417632846187 := by
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2143 newMeanArcs1_65
+      125472315510307733526509 = some 126517977624431518884204 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

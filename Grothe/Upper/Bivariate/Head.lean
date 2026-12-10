@@ -16,38 +16,37 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Finset Grothe.Upper.Kernel Grothe.Upper.Data
 
-theorem weight_nonneg (i : Fin 11) : 0 ≤ weight i := by
+theorem weight_nonneg (i : Fin 10) : 0 ≤ weight i := by
   fin_cases i <;> decide +kernel
 
 theorem weight_sum : ∑ i, weight i = 1 := by decide +kernel
 
-def newHeadIntervals : Fin 5 → List Ival
+def newHeadIntervals : Fin 4 → List Ival
   | ⟨0, _⟩ => bivarT 251 cayleyTCellRows (newP0.map ofRatI) (newQ0.map ofRatI) 501 167
   | ⟨1, _⟩ => bivarT 251 cayleyTCellRows (newP1.map ofRatI) (newQ1.map ofRatI) 501 167
   | ⟨2, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP2.map ofRatI) [] 503 0
   | ⟨3, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP3.map ofRatI) [] 503 0
-  | ⟨4, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP4.map ofRatI) [] 503 0
-  | ⟨_ + 5, h⟩ => absurd h (by omega)
+  | ⟨_ + 4, h⟩ => absurd h (by omega)
 
-def combineAll {α : Type*} (base : Fin 6 → α) (ext : Fin 5 → α) (i : Fin 11) : α :=
+def combineAll {α : Type*} (base : Fin 6 → α) (ext : Fin 4 → α) (i : Fin 10) : α :=
   if hb : i.val < 6 then base ⟨i.val, hb⟩
   else ext ⟨i.val - 6, by omega⟩
 
-def allHeads (base : Fin 6 → List Ival) : Fin 11 → List Ival :=
+def allHeads (base : Fin 6 → List Ival) : Fin 10 → List Ival :=
   combineAll base newHeadIntervals
 
-def allCaps (base : Fin 6 → ℚ) : Fin 11 → ℚ :=
+def allCaps (base : Fin 6 → ℚ) : Fin 10 → ℚ :=
   combineAll base newTailCap
 
 def newEnergyFloorsOK : Bool :=
-  (List.finRange 5).all (fun m ↦
+  (List.finRange 4).all (fun m ↦
     decide (ofRatHi (newEnergyFloor m) ≤ headParsevalLo (newHeadIntervals m) (newRhoQ m)))
 
 def newHeadLengthsOK : Bool :=
-  (List.finRange 5).all (fun m ↦ decide ((newHeadIntervals m).length = newLastIndex m + 1))
+  (List.finRange 4).all (fun m ↦ decide ((newHeadIntervals m).length = newLastIndex m + 1))
 
 def withinBudgets (base : Fin 6 → List Ival) : Bool :=
-  decide (absSum (addL (sumL ((List.finRange 11).map fun i ↦
+  decide (absSum (addL (sumL ((List.finRange 10).map fun i ↦
     (allHeads base i).map (mulI (ofRatI (weight i)))))
     [negI (ofRatI center)]) ≤ ofRatLo headBudget ∧
     newEnergyFloorsOK = true ∧ newHeadLengthsOK = true)
@@ -57,7 +56,7 @@ theorem budgets_ok : withinBudgets Channels.headIntervals = true := by
   native_decide
 
 theorem head_ok :
-    absSum (addL (sumL ((List.finRange 11).map fun i ↦
+    absSum (addL (sumL ((List.finRange 10).map fun i ↦
       (allHeads Channels.headIntervals i).map (mulI (ofRatI (weight i)))))
       [negI (ofRatI center)]) ≤ ofRatLo headBudget :=
   (of_decide_eq_true budgets_ok).1
@@ -65,7 +64,7 @@ theorem head_ok :
 theorem new_floors_ok : newEnergyFloorsOK = true :=
   (of_decide_eq_true budgets_ok).2.1
 
-theorem new_head_length (m : Fin 5) :
+theorem new_head_length (m : Fin 4) :
     (newHeadIntervals m).length = newLastIndex m + 1 :=
   of_decide_eq_true (List.all_eq_true.1 (of_decide_eq_true budgets_ok).2.2 m
     (List.mem_finRange m))
@@ -73,12 +72,12 @@ theorem new_head_length (m : Fin 5) :
 def residual : ℚ := headBudget + ∑ i, weight i * allCaps Channels.phaseTailCap i
 
 theorem residual_eq :
-    residual = 287995154299395244646217712375 / 10 ^ 30 := by decide +kernel
+    residual = 287993528724008264958731062598 / 10 ^ 30 := by decide +kernel
 
 theorem residual_lt_center : residual < center := by rw [residual_eq]; decide +kernel
 
 theorem reciprocal_eq :
-    1 / (center - residual) = 10 ^ 30 / 712004845700604755353782287625 := by
+    1 / (center - residual) = 10 ^ 30 / 712006471275991735041268937402 := by
   rw [residual_eq]
   decide +kernel
 
