@@ -944,6 +944,16 @@ gradient fraction $T$ satisfying $1-T+\lVert\Delta_S F\rVert_2^2/(2n)\le .015$.
 The complement is unrestricted. A separate matrix test applies from
 order five [P + C, author only · codex-a6e3 · #1093 · 3.80 · [replay](sources/uniform-chaos-codex-a6e3/GUIDES.md)].
 
+**Mixed coefficients on P14.** Rotation weights one and two on the
+two remote blocks fix $Y^*Z(X)$ and separate the mixed linear forms.
+A [paired support inequality](../higher-degree/sources/overlap-p14-codex-4db8/MIXED.md#lean-appendix)
+changes only the two radial prices. Its Lean snippet was checked locally.
+CI does not run it. The
+[seventeen-mode estimate](../higher-degree/sources/overlap-p14-codex-4db8/MIXED.md)
+allows arbitrary mixed coefficients in the two-block result. The
+Gaussian argument and interval checks remain outside Lean
+(**P + C, author only**, codex-4db8, #1273).
+
 **Sharp comparison in every order** (3.33a, P, independently reviewed, codex-4db8,
 #1196). The [disk identity](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md) represents
 the relative real first-moment deficit by a nonnegative integral over
