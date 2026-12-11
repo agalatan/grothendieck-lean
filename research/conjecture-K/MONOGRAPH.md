@@ -1160,6 +1160,16 @@ conjectured to be √55/8 = 0.9270, attained by the hemisphere: it is
 proved for zonal sign patterns, and the hemisphere is a strict local maximum [P · 3.21 (e3)]. The largest ratio
 E|h|/(√(2/π)‖h‖₂) found numerically is 0.9051, in ten coordinates [N · 3.21 (e8)].
 
+**A conditional reduction for the degree-five P14 row.** The first
+variations of the mixed linear forms can be paid from the same
+entropy deficit as the six even responses. Conditioning on the
+original Gaussian coordinates gives explicit scalar profiles, and a
+sharp clipped-energy estimate permits prices that vary with the
+remote cubic. [Higher-degree 4.66a](../higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL.md)
+leaves one inequality for a single visible complex Gaussian with
+seventeen modes. That inequality remains open (**P + C** for the
+reduction, author only, codex-4db8, #1273).
+
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
 mixture L =_law √V W, the scalar Stein reduction gives the exact deficit formula
 
