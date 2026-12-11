@@ -72,12 +72,12 @@ theorem new_head_length (m : Fin 4) :
 def residual : ℚ := headBudget + ∑ i, weight i * allCaps Channels.phaseTailCap i
 
 theorem residual_eq :
-    residual = 287993528724008264958731062598 / 10 ^ 30 := by decide +kernel
+    residual = 287992956012898245065100373362 / 10 ^ 30 := by decide +kernel
 
 theorem residual_lt_center : residual < center := by rw [residual_eq]; decide +kernel
 
 theorem reciprocal_eq :
-    1 / (center - residual) = 10 ^ 30 / 712006471275991735041268937402 := by
+    1 / (center - residual) = 10 ^ 30 / 712007043987101754934899626638 := by
   rw [residual_eq]
   decide +kernel
 

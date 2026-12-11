@@ -134,8 +134,8 @@ def emit_cayley_tcell_data_lean(u_tc: list[int], w_mat32: list[list[list[int]]])
         "",
         *fmt_nat_arr("cayleyTCellLut", lut),
         "",
-        "set_option maxHeartbeats 400000 in",
-        "set_option maxRecDepth 80000 in",
+        f"set_option maxHeartbeats {2500000 if p_max > 48 else 400000} in",
+        f"set_option maxRecDepth {300000 if p_max > 48 else 80000} in",
         "def cayleyWMat32 : Array (Array (Array Int)) := #[",
     ]
     for h_idx, mat in enumerate(w_mat32):
@@ -574,7 +574,7 @@ def main() -> None:
     ap.add_argument("--specs-json", type=Path, required=True)
     ap.add_argument("--repo", type=Path, default=REPO_ROOT)
     ap.add_argument("--workers", type=int, default=22)
-    ap.add_argument("--max-shards", type=int, default=320)
+    ap.add_argument("--max-shards", type=int, default=360)
     ap.add_argument("--deg-p-cayley", type=int, default=78)
     ap.add_argument("--deg-q-cayley", type=int, default=58)
     ap.add_argument("--deg-p-tiger", type=int, default=52)
@@ -721,7 +721,7 @@ def main() -> None:
     )
 
 
-def certify_and_emit_robust(active_slp, seed_cert, tables, workers: int = 22, max_shards: int = 320) -> dict[str, Any]:
+def certify_and_emit_robust(active_slp, seed_cert, tables, workers: int = 22, max_shards: int = 360) -> dict[str, Any]:
     cay1_iv, cay2_iv, tcell_iv, wide_iv, tig_iv, phase_ivs_881, base_heads_iv, base_tails_q = tables
     oned_wide = [(0, [(2 * k + 1, wide_iv[k]) for k in range(251)])]
     oned_tig = [(0, [(2 * k + 1, tig_iv[k]) for k in range(251)])]
@@ -789,6 +789,10 @@ def certify_and_emit_robust(active_slp, seed_cert, tables, workers: int = 22, ma
                 for mk in (7, 8, 9, 10, 11, 12):
                     jobs.append((idx, sp, back, mk, (1, 4, 16, 64, 240), 12, False))
                     jobs.append((idx, sp, back, mk, (1, 4, 16, 64, 240), 12, True))
+            if kind in ("tcell_cayley", "tcell"):
+                for back in (0.0035, 0.0050, 0.0070, 0.0095):
+                    for mk in (11, 12, 13):
+                        jobs.append((idx, sp, back, mk, (600, 2200, 7500), 14, True))
 
     print(f"  Running {len(jobs)} TM2 contour certification jobs on {workers} cores...", flush=True)
     all_cands: dict[int, list[dict]] = {i: [] for i in range(len(specs))}

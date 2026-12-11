@@ -23,7 +23,7 @@ theorem newMean1_part0 :
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
       0 newMeanArcs1_0
-      0 = some 888950082755388850519 := by
+      0 = some 888964413276272342290 := by
   decide +kernel
 
 def newMeanArcs1_1 : List (Rat × List Nat) := [
@@ -35,7 +35,7 @@ theorem newMean1_part1 :
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
       16 newMeanArcs1_1
-      888950082755388850519 = some 1777522488449674628712 := by
+      888964413276272342290 = some 1777539166227172719926 := by
   decide +kernel
 
 def newMeanArcs1_2 : List (Rat × List Nat) := [
@@ -47,7 +47,7 @@ theorem newMean1_part2 :
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
       32 newMeanArcs1_2
-      1777522488449674628712 = some 3110605433777645856587 := by
+      1777539166227172719926 = some 3110620912109731768879 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

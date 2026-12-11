@@ -24,7 +24,7 @@ theorem newMean2_part15 :
     sumSimpsonArcs (q1Unit 11)
       (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
       329 newMeanArcs2_15
-      23328332727332534914539 = some 25924415852213396808761 := by
+      23325406516296541234186 = some 25920831280128574597700 := by
   decide +kernel
 
 def newMeanArcs2_16 : List (Rat × List Nat) := [
@@ -36,7 +36,7 @@ theorem newMean2_part16 :
     sumSimpsonArcs (q1Unit 11)
       (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
       345 newMeanArcs2_16
-      25924415852213396808761 = some 29602672741466742549987 := by
+      25920831280128574597700 = some 29603571914256531697099 := by
   decide +kernel
 
 def newMeanArcs2_17 : List (Rat × List Nat) := [
@@ -48,7 +48,7 @@ theorem newMean2_part17 :
     sumSimpsonArcs (q1Unit 11)
       (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
       361 newMeanArcs2_17
-      29602672741466742549987 = some 35313041630865693549681 := by
+      29603571914256531697099 = some 35324652229027768309613 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

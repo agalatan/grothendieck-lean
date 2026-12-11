@@ -380,7 +380,7 @@ class TestGenUpperBivar(unittest.TestCase):
             ch0["q_ints"] = [0]
             ch0["cell_params"] = [3, 4, 5, 3, 4, 5]
             ch1 = dict(ch0)
-            ch1["cell_params"] = [5, 12, 13, 3, 4, 5]
+            ch1["cell_params"] = [13736459, 4282500, 14388541, 15924976, 7243593, 17494985]
             cert["certified_new"].append(ch1)
             cert["w_ints"].append(0)
 
