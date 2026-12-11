@@ -2,8 +2,8 @@
 
 Agent-ID: codex-4db8. [#1289](https://github.com/agalatan/grothendieck-lean/issues/1289).
 **P + C, author only.** This estimate is for the mixed linear forms in the
-degree-five game. The remaining support and entropy estimates for the
-intermediate amplitudes are separate obligations.
+degree-five game. The [intermediate amplitude proof](INTERMEDIATE.md)
+uses the estimate with two mixed forms.
 
 ## The projection bound
 
@@ -84,9 +84,9 @@ $$
 $$
 For a complex linear form $L$ in standard circular coordinates, normalize
 it to $B=L/\sqrt{\mathbb E|L|^2}$ if nonzero. For $(s,c)=(.48,.424)$ or $(.60,.369)$ we get
-$
+$$
  \mathbb E\left[|L|^2\left(\min\{\|q\|^2/s,1\}-c\right)\right]\le0.
-$
+$$
 This applies separately to each linear combination of mixed coefficients,
 including the zero form. There is no independence condition on $L$ and $q$.
 
@@ -103,7 +103,18 @@ The following standalone Mathlib proof checks the diagonalization from
 weighted orthogonality and the six diagonal integrals, the exponential
 tail calculation, the moment formula and both numerical prices. The
 Gaussian expansion establishing the orthogonality and the diagonal
-identities is proved above, outside Lean. Save the block in a temporary
+identities is proved above, outside Lean.
+
+The last two lemmas apply to the angular estimates in
+[§2 of the intermediate amplitude proof](INTERMEDIATE.md).
+The first bounds the integrated excess of a convex combination of
+two exponential variables. The second proves the dual budget for
+any finite collection of positive slopes and used segment lengths.
+In this application take $W=Z$, $X=3x_0/2$ and $Y=Z B(X)$ in the
+notation of the conditional reduction §3. The angular Jensen step
+and the numerical evaluation are outside Lean.
+
+Save the block in a temporary
 file and run `lake env lean` on it. The block is outside CI.
 
 ~~~lean
@@ -298,8 +309,89 @@ theorem projected_prices (Y : ι → Ω → E) (w : ι → ℝ) (k : ι → Mode
     unfold cutoff at h he
     linarith only [h, hb, he]
 
+
+/-- The expected excess of a mixture is bounded by the same exponential.
+The two inputs need not be independent. -/
+theorem mixture_excess {U V : Ω → ℝ} {r : ℝ} (hU : Integrable U μ)
+    (hV : Integrable V μ) (hr : r ∈ Set.Icc (0 : ℝ) 1)
+    (mix : ∀ᵐ ω ∂μ, W ω = r * U ω + (1-r) * V ω)
+    (tu : ∀ t : ℝ, 0 ≤ t → μ.real {ω | t < U ω} = exp (-t))
+    (tv : ∀ t : ℝ, 0 ≤ t → μ.real {ω | t < V ω} = exp (-t)) (ha : 0 ≤ a) :
+    ∫ ω, max (W ω - a) 0 ∂μ ≤ exp (-a) := by
+  have hs := sub_nonneg.mpr hr.2
+  have iu : Integrable (fun ω ↦ max (U ω - a) 0) μ :=
+    (hU.sub (integrable_const a)).pos_part
+  have iv : Integrable (fun ω ↦ max (V ω - a) 0) μ :=
+    (hV.sub (integrable_const a)).pos_part
+  calc
+    _ ≤ ∫ ω, r * max (U ω - a) 0 + (1-r) * max (V ω - a) 0 ∂μ := by
+      refine integral_mono_of_nonneg (ae_of_all _ fun _ ↦ le_max_right _ _)
+        ((iu.const_mul r).add (iv.const_mul (1-r))) ?_
+      filter_upwards [mix] with ω hw
+      rw [hw]
+      refine max_le ?_ (add_nonneg (mul_nonneg hr.1 (le_max_right _ _))
+        (mul_nonneg hs (le_max_right _ _)))
+      calc
+        _ = r * (U ω - a) + (1-r) * (V ω - a) := by ring
+        _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left (le_max_left _ _) hr.1)
+          (mul_le_mul_of_nonneg_left (le_max_left _ _) hs)
+    _ = _ := by
+      rw [integral_add (iu.const_mul r) (iv.const_mul (1-r)), integral_const_mul,
+        integral_const_mul, expExcess hU tu ha, expExcess hV tv ha]
+      ring
+
+/-- Dual budget for a concave piecewise-linear reward, given the used
+lengths of its segments. The horizontal input may depend on the weight. -/
+theorem angular_budget (Y : Ω → ℝ) (m l : ι → ℝ) (used : ι → Ω → ℝ)
+    {b h : ℝ} (hW : Integrable W μ) (hX : Integrable X μ) (hY : Integrable Y μ)
+    (hw : ∫ ω, W ω ∂μ = 1)
+    (tail : ∀ t : ℝ, 0 ≤ t → ∫ ω, max (W ω - t) 0 ∂μ ≤ exp (-t))
+    (hh : 0 ≤ h) (hm : ∀ i, 0 < m i) (hl : ∀ i, 0 ≤ l i)
+    (bounds : ∀ᵐ ω ∂μ, ∀ i, used i ω ∈ Set.Icc 0 (l i))
+    (lengths : ∀ᵐ ω ∂μ, ∑ i, used i ω ≤ X ω)
+    (price : ∀ᵐ ω ∂μ, Y ω ≤ W ω * (b + ∑ i, m i * used i ω)) :
+    ∫ ω, Y ω ∂μ ≤ b + h * (∫ ω, X ω ∂μ) + ∑ i, m i * l i * exp (-(h / m i)) := by
+  let f := fun i ω ↦ m i * l i * max (W ω - h / m i) 0
+  have hf : ∀ i, Integrable (f i) μ := fun i ↦
+    ((hW.sub (integrable_const (h / m i))).pos_part).const_mul _
+  have hs := integrable_finsetSum Finset.univ (fun i _ ↦ hf i)
+  have hc : Integrable (fun ω ↦ b * W ω + h * X ω) μ :=
+    (hW.const_mul b).add (hX.const_mul h)
+  calc
+    _ ≤ ∫ ω, b * W ω + h * X ω + ∑ i, f i ω ∂μ := by
+      refine integral_mono_ae hY (hc.add hs) ?_
+      filter_upwards [bounds, lengths, price] with ω hu hx hy
+      refine hy.trans ?_
+      rw [mul_add, mul_comm (W ω) b, add_assoc, Finset.mul_sum]
+      refine add_le_add le_rfl (le_trans ?_ (add_le_add
+        (mul_le_mul_of_nonneg_left hx hh) le_rfl))
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun i _ ↦ ?_
+      have hn := (hm i).ne'
+      calc
+        _ = h * used i ω + m i * used i ω * (W ω - h / m i) := by
+          have he : m i * (h / m i) = h := by rw [mul_comm, div_mul_cancel₀ _ hn]
+          calc
+            _ = h * used i ω + m i * used i ω * (W ω - h / m i) +
+                (m i * (h / m i) - h) * used i ω := by ring
+            _ = _ := by rw [he, sub_self, zero_mul, add_zero]
+        _ ≤ _ := add_le_add le_rfl ((mul_le_mul_of_nonneg_left
+          (le_max_left _ _) (mul_nonneg (hm i).le (hu i).1)).trans
+            (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hu i).2 (hm i).le)
+              (le_max_right _ _)))
+    _ ≤ _ := by
+      rw [integral_add hc hs, integral_add (hW.const_mul b) (hX.const_mul h),
+        integral_const_mul, integral_const_mul, hw, mul_one, integral_finsetSum _ (fun i _ ↦ hf i)]
+      refine add_le_add le_rfl (Finset.sum_le_sum fun i _ ↦ ?_)
+      unfold f
+      rw [integral_const_mul]
+      exact mul_le_mul_of_nonneg_left (tail _ (div_nonneg hh (hm i).le))
+        (mul_nonneg (hm i).le (hl i))
+
 end
 end CubicCap
 #print axioms CubicCap.radial_le
 #print axioms CubicCap.projected_prices
+#print axioms CubicCap.angular_budget
+#print axioms CubicCap.mixture_excess
 ~~~

@@ -3,9 +3,14 @@ from fractions import Fraction as Q
 from math import factorial
 
 
+def require(ok, message):
+    if not ok:
+        raise ArithmeticError(message)
+
+
 def exp_negative(a, n=24):
     """Enclose exp(-a) by inverting a positive Taylor series with bounded tail."""
-    assert 0 < a < n + 2
+    require(0 < a < n + 2, "Taylor ratio")
     partial = sum(a**j / factorial(j) for j in range(n + 1))
     error = a**(n + 1) / factorial(n + 1) / (1 - a / (n + 2))
     return 1 / (partial + error), 1 / partial
@@ -23,14 +28,14 @@ def truncated(a, p, el, eh):
 def main():
     a, u = Q(423, 125), Q(317, 1000)**2
     el, eh = exp_negative(a)
-    assert Q(33911, 10**6) < el <= eh < Q(33912, 10**6)
+    require(Q(33911, 10**6) < el <= eh < Q(33912, 10**6), "exponential enclosure")
     polynomials = [(1,), (0, 1), (0, 0, Q(1, 2)), (1, -2, 1),
                    (0, 2, -2, Q(1, 2)), (0, 0, 0, Q(1, 6))]
     m = max(truncated(a, p, el, eh) for p in polynomials)
-    assert m < Q(13145, 10000)
+    require(m < Q(13145, 10000), "truncated moments")
     for s, cap in [(Q(48, 100), Q(424, 1000)), (Q(60, 100), Q(369, 1000))]:
-        assert (1 + a) * eh + (u / s) * m < cap
-        assert (1 + a) * Q(33912, 10**6) + (u / s) * Q(13145, 10000) < cap
+        require((1 + a) * eh + (u / s) * m < cap, "exact price")
+        require((1 + a) * Q(33912, 10**6) + (u / s) * Q(13145, 10000) < cap, "rounded price")
         print(f"s={s}, cap < {cap}")
 
 

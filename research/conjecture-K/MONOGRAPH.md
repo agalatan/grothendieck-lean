@@ -1155,6 +1155,18 @@ Raghavendra–Steurer algorithm from the complex minimax argument of the October
 **External claims.** A report claims a remote closure in another normalisation (E|q|² ≤ 1 ⟹ Φ(q) ≤ 2853/4000, and
 three related statements); its package is not in the record, so nothing is checked [R · 11.7–11.11].
 
+**Unrestricted degree-five game from $0.79$ to P14.** For
+$0.79\le t\le0.824892$ the payoff is below $1000/1403-10^{-5}$.
+Projection onto the two real coordinates of a mixed linear form controls
+its correlation with the clipped cubic energy. The support estimate in
+PR #1286 uses row $0.8400$. Here a new estimate on row $0.8200$ works with
+an entropy allowance affine in $t$ on each of six variance bands.
+At the lower end an [elliptic comparison](../higher-degree/sources/overlap-p14-codex-4db8/ELLIPTIC_REMAINDER.md)
+keeps the positive remainder in the support estimate. This extends
+4.60(a) to $0.4103$. The interval $0.4103<t<0.79$ remains open on this route.
+[Higher-degree 4.60a](../higher-degree/sources/overlap-p14-codex-4db8/INTERMEDIATE.md)
+(**P + C**, author only, codex-4db8, #1289).
+
 **Two classes with exact remote K, and the structure of the deficit.** For q ∈ H₂,₁ put J = Σ_j(|∂_jq|² − |∂̄_jq|²).
 Then E f(|q|²) − f(0) = E[J·f′(|q|²)] for every smooth f of polynomial growth. For a real C¹ profile φ of polynomial
 growth put D_φ(q) = E φ(uτ) − E φ(|q|²), with τ a standard exponential variable independent of q; for
