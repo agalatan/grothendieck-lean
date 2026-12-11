@@ -2,13 +2,13 @@ import Grothe.LowerAnalytic.HalfTiltSchur
 import Grothe.LowerAnalytic.RowGaussian
 
 /-!
-# A second scale on the third certified Gaussian row
+# Supporting planes for the third and fourth Gaussian rows
 
 Normalize the remote cubic, choose a scale from its moment cell, and
 charge the change using the positive semidefinite discounted matrix.
 No interpolation of a node cap at a new point is required.
 
-Agent-ID: codex-4db8, #1245.
+Agent-ID: codex-4db8, #1245. Generalized by codex-c71e, #1296.
 -/
 
 set_option warningAsError true
@@ -20,13 +20,15 @@ namespace Grothe.LowerAnalytic.HalfTilt
 
 variable {n : ℕ}
 
-private theorem choose_node {Ψ : ℝ → ℝ}
-    (hc : CapsHold (fun s => Ψ s - capPad) row03.nodeList row03.smax)
+private theorem choose_node (a : TiltPrice) {Ψ : ℝ → ℝ}
+    (hc : CapsHold (fun s => Ψ s - capPad) a.row.nodeList a.row.smax)
     (hi : ∀ q : L2G n, Integrable (fun y => Ψ ‖q y‖) (stdGaussian (n+n)))
-    {p : L2G n} (hp : p ∈ H21 n) (hτ : 0.22 ≤ ‖p‖) :
+    {p : L2G n} (hp : p ∈ H21 n) (hτ : (a.cut : ℝ) ≤ ‖p‖) :
     ∃ q ∈ H21 n, (∫ y, Ψ ‖q y‖ ∂(stdGaussian (n+n))) ≤
-      1.161927 - 0.48 * ‖p‖ + 2 * (inner ℂ q p).re - 0.0183 * ‖q‖^2 + capPad := by
-  have ht : 0 < ‖p‖ := by linarith
+      (a.intercept : ℝ) - 2 * a.radius * ‖p‖ + 2 * (inner ℂ q p).re -
+        a.discount * ‖q‖^2 + capPad := by
+  have hcut : 0 < a.cut := by cases a <;> decide +kernel
+  have ht := lt_of_lt_of_le (Rat.cast_pos.mpr hcut) hτ
   let u := ((‖p‖ : ℂ)⁻¹) • p
   have hu : u ∈ H21 n := (H21 n).smul_mem _ hp
   have h1 : ‖u‖ = 1 := by
@@ -36,8 +38,7 @@ private theorem choose_node {Ψ : ℝ → ℝ}
   obtain ⟨A,B,hA,hcirc,hAA,hrep⟩ := law_of_unit_H21 n hu h1
   have hm := gaussian_moments A B hA hAA hcirc
   have hs := steinCut_of_inputs _ hm (gaussian_gramInputs A B hA hAA hcirc)
-  obtain ⟨σ,hσ,hb⟩ := row03_node _ hm hs hc hτ
-  have hσ₀ : 0 ≤ σ := by linarith
+  obtain ⟨σ,hσ₀,hb⟩ := a.node _ hm hs hc hτ
   let q := (σ : ℂ) • u
   have hq : ‖q‖ = σ := by
     unfold q
@@ -69,37 +70,45 @@ variable {ft gt : (Fin ((n + 1) + (n + 1)) → ℝ) → ℂ}
   (hfm : Measurable ft) (hgm : Measurable gt) (hfb : ∀ x, ‖ft x‖ ≤ 1) (hgb : ∀ x, ‖gt x‖ ≤ 1)
 
 set_option maxHeartbeats 1500000 in
-/-- The third row at the new scale, as a supporting plane with a visible cubic term. -/
-theorem row03_repriced (hcaps : TailNodeCaps (nuHat (47/2000)))
+/-- A supporting plane with a visible cubic term at any of the certified scales. -/
+theorem repriced (a : TiltPrice) (hcaps : TailNodeCaps (nuHat (47/2000)))
     (f g : L2G (n+1)) (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hfa : ⇑f =ᵐ[stdGaussian ((n+1)+(n+1))] ft)
     (hga : ⇑g =ᵐ[stdGaussian ((n+1)+(n+1))] gt)
     (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) =
       (tOf (n+1) f g : ℂ) • zeta0 n)
-    (hτ : 0.22 ≤ ‖pres hfm hgm hfb hgb‖) :
+    (hτ : (a.cut : ℝ) ≤ ‖pres hfm hgm hfb hgb‖) :
     25/31 * ‖QkOf (n+1) f g‖^2 - ‖PkOf (n+1) f g‖^2 - 94/1953 * ‖kOf (n+1) f g‖^2 ≤
-      1.161927 - 0.48 * ‖pres hfm hgm hfb hgb‖ + 25/31 * ‖pres hfm hgm hfb hgb‖^2 +
-      capPad - 2 * (row03.ell : ℝ) * tOf (n+1) f g -
-      2 * (row03.beta : ℝ) * (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re := by
-  let r := row03
-  let R := rowR 2
+      (a.intercept : ℝ) - 2 * a.radius * ‖pres hfm hgm hfb hgb‖ +
+      25/31 * ‖pres hfm hgm hfb hgb‖^2 +
+      capPad - 2 * (a.row.ell : ℝ) * tOf (n+1) f g -
+      2 * (a.row.beta : ℝ) * (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re := by
+  let r := a.row
+  let i : ℕ := match a with
+    | .third => 2
+    | .low | .high => 3
+  let R := rowR i
   let ν := nuHat (47/2000)
   let Ψ := pot r.E R r.ell r.beta (aFib r.b1 r.b2 r.b3) ν
-  have hE : r.E.psdOK = true := by unfold r; decide +kernel
-  have hE1 : (r.E.subDiag (-1) ε ε).psdOK = true := by unfold r; decide +kernel
-  have hR : R.psdOK = true := by unfold R; decide +kernel
-  have hR1 : (R.subDiag (-1) ε).psdOK = true := by unfold R; decide +kernel
-  have hR2 : (R.subDiag ε 0).psdOK = true := by unfold R; decide +kernel
-  have hk : 2 < rowData.length := by decide +kernel
-  have hc : CapsHold (fun s => Ψ s - capPad) row03.nodeList row03.smax :=
-    capsHold_rowPot ν 2 hk (hcaps 2 hk)
+  have hE : r.E.psdOK = true := by unfold r; cases a <;> decide +kernel
+  have hE1 : (r.E.subDiag (-1) ε ε).psdOK = true := by unfold r; cases a <;> decide +kernel
+  have hR : R.psdOK = true := by unfold R i; cases a <;> decide +kernel
+  have hR1 : (R.subDiag (-1) ε).psdOK = true := by unfold R i; cases a <;> decide +kernel
+  have hR2 : (R.subDiag ε 0).psdOK = true := by unfold R i; cases a <;> decide +kernel
+  have hk : i < rowData.length := by unfold i; cases a <;> decide +kernel
+  have hc : CapsHold (fun s => Ψ s - capPad) r.nodeList r.smax := by
+    have hr : rowData.getD i row01 = r := by unfold r i; cases a <;> rfl
+    have h := capsHold_rowPot ν i hk (hcaps i hk)
+    rw [hr] at h
+    exact h
   have hi (q : L2G n) : Integrable (fun y => Ψ ‖q y‖) (stdGaussian (n+n)) := by
     simpa [Ψ] using integrable_pot_comp (E := r.E) (R := R) (ℓ := r.ell) (β := r.beta)
       (a := aFib r.b1 r.b2 r.b3) (ν := ν) hE hR (Lp.memLp q).aestronglyMeasurable
       ((Lp.memLp q).integrable one_le_two).norm 1 zero_le_one
-  obtain ⟨q, hq, hb⟩ := choose_node hc hi (pres_mem hfm hgm hfb hgb) hτ
-  have hdisc := discounted_projected r (d := 183/10000) (by norm_num) row03_discounted_psd
+  obtain ⟨q, hq, hb⟩ := choose_node a hc hi (pres_mem hfm hgm hfb hgb) hτ
+  have hdisc := discounted_projected r (d := a.discount)
+    (by cases a <;> decide +kernel) a.discounted_psd
     (cK hfm hgm hfb hgb 0) (cK hfm hgm hfb hgb 1) (conjL (cK hfm hgm hfb hgb 2)) q hq
   have hF := fibre_integrated r.E R r.ell r.beta r.b1 r.b2 r.b3 ν hfm hgm hfb hgb hE hR q
   have hT : ν * ((∫ x, conj (ft x) * gt x ∂(stdGaussian ((n+1)+(n+1)))).re - 1)

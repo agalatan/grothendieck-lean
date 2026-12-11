@@ -19,6 +19,9 @@ import Grothe
 #print axioms Grothe.Lower.ResponsePenalty.row_bound
 #print axioms Grothe.Lower.ResponsePenalty.row_bound_of_split
 #print axioms Grothe.Lower.ResponsePenalty.v_block
+#print axioms Grothe.Lower.TiltPrice.discounted_psd
+#print axioms Grothe.Lower.TiltPrice.node
+#print axioms Grothe.Lower.TiltPrice.nodes_checked
 #print axioms Grothe.Lower.budget_of_bud
 #print axioms Grothe.Lower.certMassRow
 #print axioms Grothe.Lower.certRow01
@@ -54,9 +57,6 @@ import Grothe
 #print axioms Grothe.Lower.norm_pairVal_le
 #print axioms Grothe.Lower.posOn_sound
 #print axioms Grothe.Lower.reserved_gram_budget
-#print axioms Grothe.Lower.row03_covers
-#print axioms Grothe.Lower.row03_discounted_psd
-#print axioms Grothe.Lower.row03_node
 #print axioms Grothe.Lower.rowBound_of_check
 #print axioms Grothe.Lower.rowBound_of_specCells
 #print axioms Grothe.Lower.rowData_gatesOK
@@ -296,6 +296,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_radius
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_sum_norm
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_unit
+#print axioms Grothe.LowerAnalytic.HalfTilt.repriced
 #print axioms Grothe.LowerAnalytic.HalfTilt.response_projection
 #print axioms Grothe.LowerAnalytic.HalfTilt.response_zero
 #print axioms Grothe.LowerAnalytic.HalfTilt.riceSamples_cert
@@ -305,7 +306,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.rice_concave
 #print axioms Grothe.LowerAnalytic.HalfTilt.rice_flat
 #print axioms Grothe.LowerAnalytic.HalfTilt.rice_plane
-#print axioms Grothe.LowerAnalytic.HalfTilt.row03_repriced
 #print axioms Grothe.LowerAnalytic.HalfTilt.row04_plane
 #print axioms Grothe.LowerAnalytic.HalfTilt.rule_x
 #print axioms Grothe.LowerAnalytic.HalfTilt.rule_y

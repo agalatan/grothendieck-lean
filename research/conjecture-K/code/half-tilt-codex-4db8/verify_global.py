@@ -2,6 +2,7 @@
 
 Run with python3 -IB verify_global.py. This checks the paper argument up
 to .789, then the eight Lean bands using the three-sample peak bounds.
+The 94/125 tables are archived in tables_0752.txt (codex-c71e, #1296).
 For the alternative shoulder proof in Appendix A also run check.py,
 extended.py and verify_grid.py.
 """
@@ -63,7 +64,7 @@ def energy(lo):
 
 
 def read_bands():
-    source = HERE.parents[3] / "Grothe/LowerAnalytic/HalfTiltGlobal.lean"
+    source = HERE / "tables_0752.txt"
     body = source.read_text().split("def bands : List Band := [", 1)[1].split("]", 1)[0]
     profiles = re.findall(r"⟨([-0-9/, ]+)⟩", body)
     assert len(profiles) == 8
@@ -157,7 +158,7 @@ TRIALS = [
 
 def check_steps(bands):
     """Match the independent trial widths to Band.step at each Lean band."""
-    source = (HERE.parents[3] / "Grothe/LowerAnalytic/HalfTiltThree.lean").read_text()
+    source = (HERE / "tables_0752.txt").read_text()
     body = source.split("def Band.step (b : Band) : ℚ :=", 1)[1].split("\n\n", 1)[0]
     steps = []
     for branch in body.split("else"):
@@ -172,7 +173,7 @@ def check_steps(bands):
 
 def read_prices():
     """Read each branch of the Lean peak table."""
-    source = (HERE.parents[3] / "Grothe/LowerAnalytic/HalfTiltPrices.lean").read_text()
+    source = (HERE / "tables_0752.txt").read_text()
     assert rice.S == 10**45
     assert "⟨x, value / 10^45⟩" in source
     body = source.split("def Band.peak (b : Band) : RicePeak :=", 1)[1].split("\n\n", 1)[0]

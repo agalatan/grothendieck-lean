@@ -1,6 +1,6 @@
 # Higher-degree games: start here
 
-The proved lower bound K_G^ℂ > 1.4022042374 uses the cubic witness P₁,₀ − (94/125)P₂,₁. Its scalar cap is 891453589/1250000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
+The proved lower bound K_G^ℂ > 1.4022124463 uses the cubic witness P₁,₀ − (7523/10000)P₂,₁. Its scalar cap is 3565793481/5000000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
 Even a perfect evaluation of a cubic witness cannot certify more than 1.4022581233 ([`../conjecture-K/`](../conjecture-K/README.md),
 ledger 12.2). Larger lower bounds need games of higher degree. In particular, the third decimal of K_G^ℂ needs a

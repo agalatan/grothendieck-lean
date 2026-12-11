@@ -3,12 +3,12 @@ import Grothe.Lower.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Exact quadratic bounds for the cubic witness with coefficient 94/125
+# Exact quadratic bounds for the cubic witness with coefficient 7523/10000
 
-The eight profile bands cover [0.789, 0.887].
+The ten profile bands cover [0.789, 0.887].
 The kernel checks the coverage and all quadratic maxima on these intervals.
 
-Agent-ID: codex-4db8, #1241.
+Agent-ID: codex-4db8, #1241. Retuned by codex-c71e, #1296.
 -/
 
 set_option warningAsError true
@@ -41,18 +41,23 @@ structure Band where
   c : ℚ
   b : ℚ
   a : ℚ
+  center : ℚ
+  step : ℚ
+  peakPrice : ℚ
 
 /-- Outward bounds for the coefficients of c + b t + a t², in amplitude order.
-The profile inequalities give these coefficients on the indicated intervals. -/
+The last three columns give the midpoint, step and price for each Rice triple. -/
 def bands : List Band := [
-    ⟨789/1000, 83/100, 1373310136567/1000000000000, -2032259/1250000, 1⟩,
-    ⟨83/100, 21/25, 701439277537/500000000000, -8305981/5000000, 1⟩,
-    ⟨21/25, 84713273/100000000, 1421225826297/1000000000000, -39544484/23496875, 1⟩,
-    ⟨84713273/100000000, 84944093/100000000, 143268871757/100000000000, -199312148/117484375, 1⟩,
-    ⟨84944093/100000000, 85054671/100000000, 717781124349/500000000000, -39941916/23496875, 1⟩,
-    ⟨85054671/100000000, 8520237/10000000, 1438439520519/1000000000000, -200107012/117484375, 1⟩,
-    ⟨8520237/10000000, 1717/2000, 22588206111/15625000000, -201100592/117484375, 1⟩,
-    ⟨1717/2000, 887/1000, 295223244787/200000000000, -205273628/117484375, 1⟩]
+    ⟨0.789, 0.83, 1.37412861501, -1.62678268432, 1, 0.05287798, 0.001, 1.325079355⟩,
+    ⟨0.83, 0.84, 1.403717655388, -1.66219291772, 1, 0.04445169, 0.001, 1.351068939⟩,
+    ⟨0.84, 0.84672128, 1.421034852611, -1.682744, 1, 0.04009828, 0.001, 1.373932188⟩,
+    ⟨0.84672128, 0.84877112, 1.431058678683, -1.6945824, 1, 0.03606141, 0.0005, 1.373577118⟩,
+    ⟨0.84877112, 0.84946797, 1.433929562164, -1.6979648, 1, 0.03493125, 0.0002, 1.373482507⟩,
+    ⟨0.84946797, 0.84980769, 1.435007026571, -1.6992332, 1, 0.03451007, 0.0002, 1.373447892⟩,
+    ⟨0.84980769, 0.8505046, 1.436084922696, -1.7005016, 1, 0.03409032, 0.0002, 1.373413697⟩,
+    ⟨0.8505046, 0.85264167, 1.438961669285, -1.703884, 1, 0.03297794, 0.0005, 1.373324801⟩,
+    ⟨0.85264167, 0.85822477, 1.449776576347, -1.716568, 1, 0.02889546, 0.001, 1.373017441⟩,
+    ⟨0.85822477, 0.887, 1.475902311759, -1.7470096, 1, 0.01965197, 0.001, 1.372438292⟩]
 
 /-- Every local estimate applies throughout its closed interval. -/
 def LocalBounds (t value : ℝ) (rows : List Band) : Prop :=
@@ -61,12 +66,12 @@ def LocalBounds (t value : ℝ) (rows : List Band) : Prop :=
 
 set_option maxHeartbeats 1600000 in
 private theorem maxima : bands.all (fun r ↦
-    decide (quadMax r.c r.b r.a r.lo r.hi ≤ 891453589/1250000000)) = true := by
+    decide (quadMax r.c r.b r.a r.lo r.hi ≤ 3565793481/5000000000)) = true := by
   decide +kernel
 
 /-- Combine the profile bounds throughout the closed amplitude interval. -/
 theorem profile_cap {t value : ℝ} (ht : 0.789 ≤ t) (hu : t ≤ 0.887)
-    (h : LocalBounds t value bands) : value ≤ 891453589/1250000000 := by
+    (h : LocalBounds t value bands) : value ≤ 3565793481/5000000000 := by
   have cov : chainTo Band.lo Band.hi (789/1000) (887/1000) bands = true := by
     decide +kernel
   obtain ⟨r, hr, hl, hh⟩ :=
@@ -75,7 +80,7 @@ theorem profile_cap {t value : ℝ} (ht : 0.789 ≤ t) (hu : t ≤ 0.887)
   have hv := of_decide_eq_true (List.all_eq_true.mp maxima r hr)
   refine (h r hr hl hh).trans ((quadVal_le_quadMax r.c r.b r.a r.lo r.hi t hl hh).trans ?_)
   have hcast : ((quadMax r.c r.b r.a r.lo r.hi : ℚ) : ℝ) ≤
-      ((891453589/1250000000 : ℚ) : ℝ) := Rat.cast_le.mpr hv
+      ((3565793481/5000000000 : ℚ) : ℝ) := Rat.cast_le.mpr hv
   push_cast at hcast
   exact hcast
 

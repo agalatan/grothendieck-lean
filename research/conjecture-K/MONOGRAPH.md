@@ -25,15 +25,16 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4022042374 < K_G^ℂ ≤ 1.4044804872 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
-the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 94/125, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
+**Why it matters.** The proved bounds are 1.4022124463 < K_G^ℂ ≤ 1.4044804872 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
+the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7523/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
 1.4022; no certificate with this witness exceeds 1.4022581233.
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.14).** At $\varepsilon=94/125$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.7131628712$ over the whole amplitude range. Its reciprocal is $1250000000/891453589>1.4022042374$. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) records an earlier route through the archived rows and §7.5.17.
+**A global cubic comparison (8.14).** At $\varepsilon=7523/10000$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.7131586962$ over the whole amplitude range. Its reciprocal is $5000000000/3565793481>1.4022124463$.
+The key is to retain the dependence on the remote norm $\tau$ in row 4. In each moment cell a stored node of scale $\sigma\ge r$ supplies a line of slope $-2\sigma$. Checking it at a threshold $u$ bounds it by a line of slope $-2r$ for every $\tau\ge u$. The [two row 4 choices](sources/cubic-envelope-codex-c71e/PROOF.md) handle the low and high ends of the difficult region. Mixing these prices with a fixed test at $.752$ gives the required coefficient $.7523$ on the cubic energy. The [exact replay](code/cubic-envelope-codex-c71e/verify.py) checks all rectangles and the ten upper bands. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) at $.752$ uses archived rows and §7.5.17.
 
 - **Proved** (at the peak row unless the section says three rows or the whole box): the remote part,
   sup Λ(q) = S over all energies and finite dimensions for cubics independent of z₁ at the peak, flank and upper profiles (2.1, 3.3a, 3.15a, paper proofs with exact arithmetic); the A-shell with independent drivers, on the whole
@@ -145,7 +146,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
 - The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
   gave the previous Lean lower bound 1.4020554349. Its rows give the low-amplitude estimates in
-  the pure cubic proof at ε = 94/125, whose cap is 891453589/1250000000 [Lean · STATUS 8.14].
+  the pure cubic proof at ε = 7523/10000, whose cap is 3565793481/5000000000 [Lean · STATUS 8.14].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for
   1.402, with the cap more than 6.12·10⁻⁷ below 500/701; the largest admissible allowance on that interval is

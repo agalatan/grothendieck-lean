@@ -2,13 +2,13 @@ import Grothe.LowerAnalytic.HalfTiltTrial
 import Grothe.LowerAnalytic.HalfTiltGlobal
 
 /-!
-# The eight Gaussian profile bands
+# The ten Gaussian profile bands
 
 The bound on the remote projection places the actual trial inside each
-profile ball. Row 6 uses the same squared radius 0.098 as the grid. The
+profile ball. Before dilation, row 6 uses the same squared radius 0.098 as the grid. The
 positive cubic square therefore costs zero throughout these bands.
 
-Agent-ID: codex-4db8, #1245.
+Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1296.
 -/
 
 set_option warningAsError true
@@ -17,15 +17,26 @@ namespace Grothe.LowerAnalytic.HalfTilt
 
 open Grothe.Lower
 
+def Band.baseLinear (b : Band) : ℚ :=
+  if b.lo < 83/100 then 8129036/10000000
+  else if b.lo < 21/25 then 8305981/10000000 else 8456/10000
+
+def Band.baseCubic (b : Band) : ℚ :=
+  if b.lo < 83/100 then 1346442/10000000
+  else if b.lo < 21/25 then 1395547/10000000 else 1432/10000
+
+/-- Upper bound on the remote energy before dilation. -/
+def Band.energy (b : Band) : ℚ := if b.lo < 83/100 then 98/1000 else 64/1000
+
+/-- Recover the dilation from the coefficient of t, including on rows 6 and 7. -/
+def Band.scale (b : Band) : ℚ := b.b / (-2 * b.baseLinear)
+
 /-- Squared radius after dilation of the profile. -/
-def Band.limit (b : Band) : ℚ :=
-  if b.lo < 83/100 then 98/1000
-  else if b.lo < 21/25 then 64/1000
-  else (b.b / (-2 * (8456/10000)))^2 * (64/1000)
+def Band.limit (b : Band) : ℚ := b.scale^2 * b.energy
 
 private def Band.valid (b : Band) : Prop :=
   0 ≤ b.lo ∧ b.a = 1 ∧ 0 ≤ b.limit ∧
-    (94/125 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
+    (7523/10000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
 
 private instance (b : Band) : Decidable b.valid := by unfold Band.valid; infer_instance
 
@@ -36,7 +47,7 @@ variable {n : ℕ}
 
 noncomputable section
 
-private abbrev coeff : ℝ := 94/125
+private abbrev coeff : ℝ := 7523/10000
 
 /-- A Gaussian profile estimate at a prescribed remote radius. The inequality
 concerns arbitrary cubics in the ball, independently of the original response.
@@ -70,7 +81,7 @@ theorem profile_bound {b : Band} (hb : b ∈ bands) {h k : L2G n}
     (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjection] (hR : R ≤ H21 n)
     (hrad : ‖R.starProjection k‖ ^ 2 + ‖(H10 n).starProjection h‖ ^ 2 ≤ Real.pi / 4)
     (hm : ModulusEstimate b h R) :
-    (inner ℂ (h + k) (witness n (94/125) 0 (h - k))).re ≤
+    (inner ℂ (h + k) (witness n (7523/10000) 0 (h - k))).re ≤
       (b.c : ℝ) + b.b * ‖(H10 n).starProjection h‖ + b.a * ‖(H10 n).starProjection h‖ ^ 2 := by
   have hv := of_decide_eq_true (List.all_eq_true.mp valid_profiles b hb)
   have he : 0 < coeff := by norm_num [coeff]
