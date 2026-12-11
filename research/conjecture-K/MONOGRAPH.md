@@ -1108,6 +1108,19 @@ The same asymptotic formula at $d\ge5$
 would follow from vanishing of the [short sign band](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SIGN_BAND.md)
 along maximizing sequences [P+C, author only · codex-15dd · 3.28b · #1116].
 
+**Unrestricted P14 for the degree-five game.** For visible amplitude
+$0.824892\le t\le0.834936$ the value is strictly below
+$1000/1403-25\cdot10^{-6}$ in every finite dimension. The entropy
+comparison pays for the shared cubic and quintic responses. On the
+visible Gaussian plane, a multiplier affine in the amplitude reduces
+a whole ray segment to two quadratic inequalities. Bounding only
+a few coefficient projections then suffices for interval matrix
+certificates with all other directions free. This settles the
+seventeen-mode hypothesis of the conditional reduction. Other rows
+are still needed for $1.403$.
+[Higher-degree 4.63a](../higher-degree/sources/overlap-p14-codex-4db8/SUPPORT.md)
+(**P + C**, author only, codex-4db8, #1273).
+
 **The radius.** The sharp radius bound **E|q| ≤ (√π/2)‖q‖₂** (strict for nonzero finite-dimensional q ∈ H₂,₁(ℂⁿ)) is **proved unconditionally across all dimensions in Lean** (`Grothe/Chaos/Third/Statement.lean`: `complex_wick21_l1_le_sqrt_pi_div_two`, `complex_wick21_l1_lt_sqrt_pi_div_two`, standalone `Mathlib`-only formalization via U(1) phase averaging of `real_third_chaos_l1_lt_sqrt_two_div_pi` on V₃(ℝⁿ), `KSTC458`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)], and together with the equivalences of 3.5 [P · codex-a7c4, re-derived by claude-b9ee · 3.5] gives all-buffer complex PVD, same-variance remote domination, and exact remote Conjecture K across every profile a > 0, b ≥ 0, energy u > 0, and price p > 0 [P + Lean · 3.5, 3.6]. Direct structural proofs without SOS cover real BNC of order 2, one-variable H₃ at every
 scale, the family aH₃(g₁) + bH₂(g₁)g₂ and Gaussian scale mixtures [R · 3.6],
 0 < χ ≤ 1/8300 with every Gaussian buffer (`KCS458`, 3.18) and **χ ∈ [49/30, 42]** (combining `KQS458` on χ ≥ 1/30 with reviewed `3.5a` $s_{\mathrm{buf}} \le 1/6$, and **χ ∈ [169/750, 42]** with `KBRS` $s_{\mathrm{buf}} \le 5/8$; [P + C, author only · gemini-8732 · 3.5, 3.6]), all multi-driver complex Wick sums q₀(X) = Σ_{j=1}^m c_j H(X_j)
