@@ -1197,6 +1197,16 @@ the sign [N · 3.22]. The [literature audit](sources/interpolation-literature-co
 Gaussian comparison and Parisi formulas do not supply that sign automatically. It also separates the real
 Raghavendra–Steurer algorithm from the complex minimax argument of the October manuscript.
 
+**The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
+the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
+Rescaling all dual variables keeps the same visible integral and
+increases all seven response prices. After division by their common
+gain, convexity reduces the entropy comparison to the two extreme
+scales. The scalar calculation then uses 104 amplitude intervals.
+Together with P14 the result reaches down to $t=0.824892$.
+[Higher-degree 4.62a](../higher-degree/sources/overlap-p14-codex-4db8/SCALED.md)
+(**P + C**, author only, codex-4db8, #1287).
+
 **External claims.** A report claims a remote closure in another normalisation (E|q|² ≤ 1 ⟹ Φ(q) ≤ 2853/4000, and
 three related statements); its package is not in the record, so nothing is checked [R · 11.7–11.11].
 
