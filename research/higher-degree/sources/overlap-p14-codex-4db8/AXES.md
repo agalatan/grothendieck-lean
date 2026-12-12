@@ -11,7 +11,8 @@ The [previous proof](CHORDS.md) gives $b\ge5/4$. On $1\le b\le5/4$
 it suffices by [the exterior estimates](TILTED.md) to work on the ball in
 (2) with $|\omega|\le1$. We retain the entire mixed matrix and both
 terms of the tilt. The remaining hypothesis for the amplitude result
-is (1) on the portion of (2) with $0\le b<1$. **This is open.**
+is (1) on the [smaller region](LIFT.md) with $0\le b<15/16$,
+$|\omega|<3/4$ and coefficient norm less than $6/5$. **This is open.**
 
 ## Two chords for one variable
 

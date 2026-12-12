@@ -16,8 +16,8 @@ ROW = {
 }
 
 
-def valid(i, m):
-    return m > 0 and m / E >= 1 / ROW[i][2] + Q(315, 1000) * max(m - 1, 0)
+def valid(i, m, rate=E):
+    return m > 0 and m / rate >= 1 / ROW[i][2] + Q(315, 1000) * max(m - 1, 0)
 
 
 @lru_cache(None)
@@ -57,11 +57,11 @@ def upper(x):
     return Q(int((x * 10**14).upper().ceil().unique_fmpz()), 10**14)
 
 
-def support(i, m, x):
-    require(valid(i, m))
+def support(i, m, x, rate=E):
+    require(valid(i, m, rate))
 
     def f(t):
-        return rice(i, t) - arb(m / E * t)
+        return rice(i, t) - arb(m / rate * t)
 
     l, c, r = [f(x + Q(j, 100000)) for j in [-1, 0, 1]]
     require(l < c and r < c, (i, m, x, l, c, r))

@@ -1199,13 +1199,21 @@ of 4.60a. Other rows and changes of price remain possible.
 **A compact replacement test on the .60 row.** The new price has
 a mean-zero cubic–linear term and a nonquadratic charge for the
 imaginary part of one minus coefficient. If the support test holds
-for $0\le b<1$, $|\omega|\le1$ and coefficient norm at most 16,
+on [region (4)](../higher-degree/sources/overlap-p14-codex-4db8/CORE.md),
+where $0\le b<15/16$, $|\omega|<3/4$, $1/1000<\lVert v\rVert<6/5$
+and $\lVert\Pi v\rVert^2>\max\{10^{-6},q^2/100+\lVert v\rVert^2/20\}$,
 then $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$. This hypothesis
 remains open. [Higher-degree 4.66d](../higher-degree/sources/overlap-p14-codex-4db8/CHORDS.md)
 proves the support inequality for $b\ge5/4$ using at most three real
 projections and the exterior estimates.
 [Higher-degree 4.66e](../higher-degree/sources/overlap-p14-codex-4db8/AXES.md)
 covers $1\le b\le5/4$ with two chords in $\omega^2$ and up to five projections.
+[Higher-degree 4.66f](../higher-degree/sources/overlap-p14-codex-4db8/LIFT.md)
+covers $15/16\le b\le1$ with adaptive projections and proves both size
+restrictions on a possible violation below that interval.
+[Higher-degree 4.66g](../higher-degree/sources/overlap-p14-codex-4db8/CORE.md)
+uses a single map $\Pi$ to eight real coordinates and a quadratic
+estimate near zero to obtain the last restriction.
 [Higher-degree 4.66c](../higher-degree/sources/overlap-p14-codex-4db8/TILTED.md)
 (**P + C**, conditional, author only, codex-4db8, #1289).
 
@@ -1271,6 +1279,17 @@ locations of the two peaks. The resulting cap $.712943838$ gives
 $K_G^{\mathbb C}>1.402635027753$.
 [Higher-degree 4.62d](../higher-degree/sources/bridge-codex-0ee5/PROOF.md)
 (**P + C**, author only, codex-0ee5, #1311).
+
+**Varying the cubic penalty.** At cubic penalty $.7564$ take a fixed
+$.464$ share of the degree-five game. The resulting operator is
+$P-.7766304Q+.0632896S$. On $[.69,.75]$ first bound the quarter mixture
+by $.71301$, with the remote trials still anchored at $.765$. On
+$[.75,.81]$ use the pure cubic cap $.71310$. Combining each with the
+degree-five estimate gives the desired bound for the same operator.
+Above $.81$, pricing the two games at common endpoints on 91 intervals
+gives the limiting cap $.71293866$, hence $K_G^{\mathbb C}>1.402645214947$.
+[Higher-degree 4.62e](../higher-degree/sources/prism-codex-0ee5/PROOF.md)
+(**P + C**, author only, codex-0ee5, #1319).
 
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
