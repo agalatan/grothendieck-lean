@@ -208,10 +208,11 @@ remote cubic spaces. On the latter project onto the real line through
 $Y$ as in Bridge. On the former the last fibre coefficient is conjugated,
 giving the indicated linear ordering also for imaginary directions.
 
-The [Lean proof](../../../../Grothe/LowerAnalytic/KSideRemainder.lean)
+The [Lean proof](../../../../Grothe/LowerAnalytic/KSide.lean)
 establishes this strengthening of the k-side inequality for positive
 gates and separately the nonnegativity of the three forms under the
-usual subtracted-gate hypotheses. Apply the unchanged integrated
+usual subtracted-gate hypotheses. The original `kside` used in the main
+proof follows by dropping those forms. Apply the unchanged integrated
 fibre inequality as in Bridge to obtain (3).
 
 **Using the same fourth moment.** We split $\sqrt\chi$ at
@@ -559,7 +560,7 @@ Python standard library. The generator creates a new local directory.
 The counts above describe one run and may vary with solver versions.
 
 ~~~sh
-lake build Grothe.LowerAnalytic.KSideRemainder
+lake build Grothe.LowerAnalytic.KSide
 work=$(mktemp -d)
 code=research/higher-degree/code/coupled-codex-0ee5
 python3 -B "$code/generate.py" "$work/proposals"
