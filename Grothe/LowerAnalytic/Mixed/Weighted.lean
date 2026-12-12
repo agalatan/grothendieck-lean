@@ -47,7 +47,7 @@ private theorem complex_square (F : MvPolynomial (Fin n) ℝ) (w : Fin n → ℕ
   rw [Fin.sum_univ_succ]
   simp only [extend, Fin.cons_zero, Fin.cons_succ, pderiv_freshPoly_zero,
     pderiv_freshPoly_succ, energy, map_sum, map_mul,
-    ← map_pow, Complex.I_sq, map_neg, map_natCast]
+    ← map_pow, Complex.I_sq, map_neg, map_one, map_natCast]
   simp only [sq, map_mul]
   ring
 
@@ -65,7 +65,7 @@ private theorem integral_old (F : MvPolynomial (Fin n) ℝ) (w : Fin n → ℕ) 
       (∑ i, (extend w d i : ℂ) * eval (fun j ↦ (z j : ℂ)) (pderiv i (freshPoly F)) ^ 2)
         ∂stdGaussian (n + 1)) =
     ∫ p : (Fin n → ℝ) × ℝ, g ((eval p.1 F : ℂ) + I * p.2) ((eval p.1 (energy w F) - d : ℝ) : ℂ)
-      ∂(stdGaussian n).prod (gaussianReal 0 1) := by
+      ∂(stdGaussian n).prod (ProbabilityTheory.gaussianReal 0 1) := by
   rw [integral_fresh]
   refine integral_congr_ae (Filter.Eventually.of_forall fun p ↦ ?_)
   have h : (fun i ↦ ((Fin.cons p.2 p.1 : Fin (n + 1) → ℝ) i : ℂ)) =

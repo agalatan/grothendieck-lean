@@ -2,6 +2,7 @@ import Grothe
 
 #print axioms Grothe.Janson.Weighted.Eigen.l1_le
 #print axioms Grothe.Janson.Weighted.buffered_l1_le
+#print axioms Grothe.Janson.dropLinear_variance
 #print axioms Grothe.Lower.HalfTilt.endpoint_eq
 #print axioms Grothe.Lower.HalfTilt.rounded_lt
 #print axioms Grothe.Lower.ResponsePenalty.a_block
@@ -352,6 +353,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.S_Cop
 #print axioms Grothe.LowerAnalytic.Seven.Model.projection
 #print axioms Grothe.LowerAnalytic.Seven.Model.trial
+#print axioms Grothe.LowerAnalytic.Seven.affine_trial
 #print axioms Grothe.LowerAnalytic.Seven.conditional_slope
 #print axioms Grothe.LowerAnalytic.Seven.conditional_trial
 #print axioms Grothe.LowerAnalytic.Seven.intercept

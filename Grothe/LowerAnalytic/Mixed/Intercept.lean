@@ -21,7 +21,7 @@ open Grothe.Lower
 
 noncomputable section
 
-private theorem map_gaussC_real :
+theorem map_gaussC_real :
     gaussC.map (fun z ↦ √2 * z.re) = gaussianReal 0 1 := by
   have he : (fun z : ℂ ↦ √2 * z.re) ∘ toC = fun x ↦ x 0 := by
     funext x

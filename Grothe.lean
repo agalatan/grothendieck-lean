@@ -3726,6 +3726,7 @@ import Grothe.LowerAnalytic.JointSixthCore
 import Grothe.LowerAnalytic.KSide
 import Grothe.LowerAnalytic.LowerBoundTight
 import Grothe.LowerAnalytic.MassRowFrame
+import Grothe.LowerAnalytic.Mixed.Affine
 import Grothe.LowerAnalytic.Mixed.Excess
 import Grothe.LowerAnalytic.Mixed.Frame
 import Grothe.LowerAnalytic.Mixed.Intercept
