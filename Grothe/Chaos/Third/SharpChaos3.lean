@@ -18,7 +18,8 @@ This module assembles the near-Gaussian two-step Stein resolvent on `(0, 1 / 173
    `Circular J a b` (`Chaos3 a`, `gaussE d (a * a) = 1 / 2`).
 -/
 
-open Filter MeasureTheory MvPolynomial Real Set
+open Filter MvPolynomial Real Set
+open MeasureTheory hiding integrable_eval
 open scoped Topology
 
 namespace Grothe.Chaos.Third

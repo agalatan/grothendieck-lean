@@ -25,7 +25,8 @@ overhead):
    `|kernelJ k l ε x - cCenter k l ε| ≤ (A + B |x|) / 10⁶ + bdryErr k l ε * (1 + x²)`.
 -/
 
-open Finset Filter MeasureTheory Real Set
+open Finset Filter Real Set
+open MeasureTheory hiding integrable_eval
 open scoped Topology
 
 namespace Grothe.Chaos.Third

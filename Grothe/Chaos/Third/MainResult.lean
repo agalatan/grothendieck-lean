@@ -28,7 +28,8 @@ of `Grothe/Chaos/Third/Statement.lean`:
 
 namespace Grothe.Chaos.Third.Statement
 
-open Filter MeasureTheory MvPolynomial Grothe.Chaos.Third Grothe.LowerAnalytic
+open Filter MvPolynomial Grothe.Chaos.Third Grothe.LowerAnalytic
+open MeasureTheory hiding integrable_eval
 open scoped ComplexConjugate
 
 noncomputable section

@@ -21,7 +21,8 @@ SOS certificates:
   forms.
 -/
 
-open MeasureTheory MvPolynomial
+open MvPolynomial
+open MeasureTheory hiding integrable_eval
 
 namespace Grothe.Chaos.Third
 

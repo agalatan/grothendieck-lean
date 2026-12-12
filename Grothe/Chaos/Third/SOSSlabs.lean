@@ -41,7 +41,8 @@ Chaining `chaos3SOSRow_sound` across the 24 kernel-certified slabs `Row00..Row23
    `0 < gaussE d (F * F)`).
 -/
 
-open Finset MeasureTheory MvPolynomial
+open Finset MvPolynomial
+open MeasureTheory hiding integrable_eval
 
 namespace Grothe.Chaos.Third
 

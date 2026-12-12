@@ -21,7 +21,8 @@ and `List ι`:
   `E[U₂⁴] ≤ 15 E[U₂²]²` and `E[U₄⁴] ≤ 639 E[U₄²]²`.
 -/
 
-open Finset MeasureTheory MvPolynomial
+open Finset MvPolynomial
+open MeasureTheory hiding integrable_eval
 
 namespace Grothe.Chaos.Third
 

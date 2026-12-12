@@ -30,7 +30,8 @@ regime `0 < s(F) ≤ 1 / 1730` (`1 / 2000 < 1 / 1730`):
    * `chaos3_l1_lt_sqrt_two_div_pi_of_s_le`: `s ≤ 1 / 1730 ⟹ ∫ |F| < √(2 / π)`.
 -/
 
-open Finset Filter MeasureTheory MvPolynomial Real Set
+open Finset Filter MvPolynomial Real Set
+open MeasureTheory hiding integrable_eval
 open scoped Topology
 
 namespace Grothe.Chaos.Third

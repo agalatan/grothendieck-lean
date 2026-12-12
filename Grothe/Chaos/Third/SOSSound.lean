@@ -32,7 +32,8 @@ satisfies the strict Gaussian `L¹` bound
    checks on `[r.xLo, 1]`.
 -/
 
-open Finset MeasureTheory MvPolynomial
+open Finset MvPolynomial
+open MeasureTheory hiding integrable_eval
 
 namespace Grothe.Chaos.Third
 
