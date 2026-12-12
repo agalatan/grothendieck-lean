@@ -4141,6 +4141,7 @@ import Grothe.Upper.Kernel.WideCellKernel
 import Grothe.Upper.Optima
 import Grothe.Upper.Reflected.Channel
 import Grothe.Upper.Reflected.Energy
+import Grothe.Upper.Reflected.SineCell
 import Grothe.Upper.Result
 import Grothe.Upper.Rounding.CayleyCell
 import Grothe.Upper.Rounding.CellHermite
