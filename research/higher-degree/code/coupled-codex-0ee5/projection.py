@@ -10,6 +10,22 @@ KNOTS = [Q(i, 20) for i in range(1, 8)]
 START = Q(1978, 10000)
 
 
+MODES = (None,)
+
+
+def weights(lam, mode):
+    """Coefficients of the imaginary, real, holomorphic, linear and visible terms."""
+    require(mode is None)
+    return (
+        Q(1),
+        lam / (lam + 2 * RHO),
+        lam / (lam + RHO),
+        1 / (3 + 2 * RHO / lam),
+        Q(0),
+        FEE,
+    )
+
+
 def require(cond):
     if not cond:
         raise ArithmeticError("projection certificate rejected")
