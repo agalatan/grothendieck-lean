@@ -1221,6 +1221,18 @@ $K_G^{\mathbb C}>1.402342395660$.
 [Higher-degree 4.62b](../higher-degree/sources/two-bounds-codex-0ee5/PROOF.md)
 (**P + C**, author only, codex-0ee5, #1298).
 
+**Using the same support below its interpolation range.** Keep the operator
+above with $\lambda=.38$. For $t\in[.67,.765]$ fix the remote dual vector
+at a node of the $.765$ proof. The exact price for using amplitude $v$
+instead of the actual remote cubic norm $u$ is $.8(u-v)^2$ in the degree-five
+game. Retain the negative squares on the visible cubic and the two mixed
+quintic directions. Inserting $Z(T^2-6T+6)/\sqrt{12}$, $T=|Z|^2$, into the
+mass estimate allows simultaneous elimination of the visible cubic and
+quintic. The resulting 48 rectangles, together with the exterior bounds,
+give $K_G^{\mathbb C}>1.402530444512$.
+[Higher-degree 4.62c](../higher-degree/sources/beyond-codex-0ee5/PROOF.md)
+(**P + C**, author only, codex-0ee5, #1304).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and

@@ -77,10 +77,10 @@ def test(j, M, k, ct, st, a, b, c):
     return M * (2 * j) ** 2 * det > 1
 
 
-def channel(edges, cr, aux=None):
+def channel(edges, cr, aux=None, *, main=None):
     if aux is None:
         ct, st, h, se, ce, d = DATA["cell_params"]
-        nums = DATA["p_ints"], DATA["q_ints"]
+        nums = main if main is not None else (DATA["p_ints"], DATA["q_ints"])
         bits = BITS
         j = Q(42, 100)
         deg, rad = 73, Q(112, 100)

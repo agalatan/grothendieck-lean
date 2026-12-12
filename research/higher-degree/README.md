@@ -2,6 +2,11 @@
 
 The proved lower bound K_G^ℂ > 1.4022042374 uses the cubic witness P₁,₀ − (94/125)P₂,₁. Its scalar cap is 891453589/1250000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with frozen remote trials.** The [38% mixture](sources/beyond-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}>1.402530444512$ (**P + C**, author only, ledger 4.62c).
+Two retained squares and a visible quintic test let the degree-five game carry more weight.
+The new 48-rectangle cover has a finite Lean replay conditional on the price inputs.
+
 **Research bound beyond the cubic family.** The [mixed witness](sources/two-bounds-codex-0ee5/PROOF.md)
 gives $K_G^{\mathbb C}>1.402302972456$ with the high-amplitude g80 estimates starting at $.79$.
 Using the additional interval in [#1297](https://github.com/agalatan/grothendieck-lean/pull/1297)
