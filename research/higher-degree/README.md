@@ -2,6 +2,12 @@
 
 The proved lower bound K_G^ℂ > 1.4022042374 uses the cubic witness P₁,₀ − (94/125)P₂,₁. Its scalar cap is 891453589/1250000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound beyond the cubic family.** The [mixed witness](sources/two-bounds-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}>1.402302972456$ with the high-amplitude g80 estimates starting at $.79$.
+Using the additional interval in [#1297](https://github.com/agalatan/grothendieck-lean/pull/1297)
+gives $K_G^{\mathbb C}>1.402342395660$ (**P + C**, author only, ledger 4.62b).
+Both versions use the same two quintic directions below their respective switches.
+
 Even a perfect evaluation of a cubic witness cannot certify more than 1.4022581233 ([`../conjecture-K/`](../conjecture-K/README.md),
 ledger 12.2). Larger lower bounds need games of higher degree. In particular, the third decimal of K_G^ℂ needs a
 certified 1.404, because the upper bound 1.4044804872 is already below 1.4045.
