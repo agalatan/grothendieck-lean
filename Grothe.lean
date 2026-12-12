@@ -4008,6 +4008,11 @@ import Grothe.Upper.Kernel.Table
 import Grothe.Upper.Kernel.TaylorHardy
 import Grothe.Upper.Kernel.WideCellKernel
 import Grothe.Upper.Optima
+import Grothe.Upper.Reflected.Contour
+import Grothe.Upper.Reflected.Mixture
+import Grothe.Upper.Reflected.Pairing
+import Grothe.Upper.Reflected.Projection
+import Grothe.Upper.Reflected.SplitTail
 import Grothe.Upper.Result
 import Grothe.Upper.Rounding.CayleyCell
 import Grothe.Upper.Rounding.CellHermite

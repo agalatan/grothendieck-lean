@@ -528,6 +528,12 @@ import Grothe
 #print axioms Grothe.Upper.Data.wide_tig_sos_ok
 #print axioms Grothe.Upper.Data.wide_tig_u1_ok
 #print axioms Grothe.Upper.Data.wide_tig_u2_ok
+#print axioms Grothe.Upper.Reflected.Split.tail
+#print axioms Grothe.Upper.Reflected.Test.disk
+#print axioms Grothe.Upper.Reflected.determinant_bound
+#print axioms Grothe.Upper.Reflected.projection_residual
+#print axioms Grothe.Upper.Reflected.reflected_split
+#print axioms Grothe.Upper.Reflected.upper_of_prefix
 #print axioms Grothe.Upper.bound
 #print axioms Grothe.Upper.constant_le
 #print axioms Grothe.Upper.mean1_ok
