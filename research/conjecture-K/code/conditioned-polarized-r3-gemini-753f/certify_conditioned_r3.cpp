@@ -2,18 +2,18 @@
 // Self-contained zero-libm C++17 outward-rounded IEEE-754 interval certifier for:
 //   1. Theorem 1 (R3 Conditioned Polarized Flow & Dimensionless Wick Weight):
 //      4D continuum box enclosures over (u, a_3, r_v, theta) + self-certified c^2|W|^2 >= 16 far-tail
-//      and u -> 0^+ origin slab on PROOF.txt monotone radial kernels across all 16 covering bands
-//      on [0.7588, 0.8863], proving alpha_cond_hi < pi_max with zero clipping (plus unconditioned
+//      on PROOF.txt monotone radial kernels (with full y >= 40 analytic tails) across all 16 covering
+//      bands on [0.7588, 0.8863], proving alpha_cond_hi < pi_max with zero clipping (plus unconditioned
 //      obstruction > 0.20 on B01).
-//   2. Theorem 2 (Closed-Form 2.4 ppm Algebraic Majorant Psi_nuh^alg):
+//   2. Theorem 2 (Closed-Form Algebraic Majorant Psi_nuh^alg & 16-Band Gaussian Benchmark Envelope):
 //      Outward-rounded 2D (r_Z, theta_Z) + 1D (r_W) Mean-Value/Darboux enclosures of B_nuh^alg(v)
 //      across all 16 covering bands on [0.7588, 0.8863] (> sqrt(pi)/2), certifying V_b^alg < 0.713090
-//      (strictly beating both master and PR #1301's 1.402342395660 bound).
-//   3. Theorem 3 (Gaussian-Basis Tail Kernel Decomposition & Small-u Price-Gap Closure):
-//      Outward-rounded certification of the gentle concave majorant Phibar_lo >= dPhi_alg + eY^2/dk
-//      and full tail-augmented conditioned polarized flow (P_0 + P_tail > 0, alpha_cond_tail < k_eff,
-//      flow_gap = 0) on low (.79, .135), mid (.82, .145), and peak (.8405, .153), closing the
-//      small-u negative-deficit price gap with > 1,000 ppm dual slack.
+//      (Gaussian benchmark reciprocal 1 / V_max^alg > 1.4023543925).
+//   3. Theorem 3 (3-Term Gaussian-Basis Tail Majorant & Small-u Price-Gap Closure):
+//      Outward-rounded certification of the 3-term Schlomilch Gaussian-basis majorant Phibar >= dPhi_alg
+//      and full tail-augmented conditioned polarized flow (p_0 + p_tail > 0, P_c > 0, alpha_tail_hi < pi_max)
+//      on low (.79, .135), mid (.82, .145), and peak (.845, .1543), certifying V_lo_hi < 0.713048 on
+//      u in [0, 1/2500].
 //
 // Build:
 //   c++ -std=c++17 -O3 -ffp-contract=off -frounding-math -pthread -Wall -Wextra -Werror certify_conditioned_r3.cpp -o certify_conditioned_r3
@@ -249,8 +249,8 @@ struct I {
 inline I hull_i(I a, I b) { return I(std::min(a.l, b.l), std::max(a.h, b.h)); }
 inline I intersect_i(I a, I b) {
   double lo = std::max(a.l, b.l), hi = std::min(a.h, b.h);
-  require(lo <= hi + 1e-12, "disjoint interval intersection");
-  return (lo <= hi) ? I(lo, hi) : I(0.5 * (lo + hi), 0.5 * (lo + hi));
+  require(lo <= hi, "disjoint interval intersection");
+  return I(lo, hi);
 }
 
 inline std::string iv_json(I v) {
@@ -584,8 +584,52 @@ struct PureKernelTable {
     }
     cells.resize(NV);
     static const I inv_s2 = inv_pos(sqrti(I(2.0)));
-    const I k_tail(-5e-6, 5e-6);
-    const I p_tail(0.0, 2e-6);
+
+    // Self-certified analytic y >= 40 tails for all 5 kernels and sqrt(v)-weighted far-tails:
+    // On y >= 40 and any v >= 0, s = v + y^2 >= 1600 => t >= t(1600) > 30.
+    // For all t > 0:
+    //   0 < s^2 * f = t^2 * exp(-t) * (A / B)^2 <= t^2 * exp(-t),
+    //   0 < s^2 * j = 1 - (1 + t)*exp(-t) + 2*b*t^2*exp(-t)/(a + 3*b*t) < 1 - (1 + t/3)*exp(-t) < 1.
+    // On t >= t_40 > 30 (> 3), t^2*exp(-t) and t^3*exp(-t) are strictly decreasing, while
+    //   int_{40}^inf s^{-2} dy <= int_{40}^inf y^{-4} dy = 1 / (3 * 40^3) = 1 / 192000,
+    //   int_{40}^inf sqrt(v) * s^{-2} dy <= int_{40}^inf (1/2) y^{-3} dy = 1 / (4 * 40^2) = 1 / 6400
+    // (since (v + y^2)^2 >= (2*sqrt(v)*y) * y^2 = 2*sqrt(v)*y^3 for all v >= 0, y > 0).
+    size_t idx_y40 = 0;
+    while (idx_y40 + 1 < pts.size() && pts[idx_y40 + 1].s_hi <= 1600.0) ++idx_y40;
+    const auto& P40 = pts[idx_y40];
+    require(P40.s_lo <= 1600.0 && P40.t.l > 30.0, "y >= 40 tail bracket requires s_lo <= 1600 and t > 30");
+    require(P40.R.h <= 3.0 && P40.th.h <= 1.2 && P40.m.h <= 2.0 && P40.z_ab.h < 1.0,
+            "y >= 40 monotone profile bounds out of range");
+    const I t40_lo(P40.t.l, P40.t.l);
+    const I et40 = expneg(t40_lo);
+    const I E2(0.0, (sq(t40_lo) * et40).h);
+    const I E3(0.0, (sq(t40_lo) * t40_lo * et40).h);
+    const I R_all_y40(1.0, 3.0);
+    const I d40(0.0, P40.d.h), th40(1.0, P40.th.h), m40(1.0, P40.m.h);
+    const I bA40(0.0, P40.b_over_A.h), z40(0.0, P40.z_ab.h);
+    const I w2_s2 = I(2.0) * E2, w2t_s2 = I(2.0) * E3, s2_j(0.0, 1.0);
+    const I Iy40(0.0, rat_i(1, 192000).h);
+    const I Isv_y40(0.0, rat_i(1, 6400).h);
+
+    const I s2_p = w2_s2 * th40;
+    const I s2_k10_nonj = w2_s2 * (I(1.0) + I(0.5) * th40 * (I(1.0) + R_all_y40) - z40) - w2t_s2 * th40;
+    const I s2_k10 = s2_k10_nonj - I(0.5) * s2_j;
+    const I s2_k1u = w2_s2 * d40 * (I(3.0) * th40 - I(1.0) + I(0.5) * m40) - w2t_s2 * d40 * m40;
+    const I s2_k20_nonj = (w2_s2 * (I(1.0) + I(1.5) * R_all_y40) - w2t_s2 * th40) * inv_s2
+                        - I(0.5) * rho * (w2_s2 * th40);
+    const I s2_k20 = s2_k20_nonj - I(0.5) * rho * s2_j;
+    const I s2_k2u = (w2_s2 * d40 * (I(3.0) * th40 - I(1.0) + (th40 + I(2.0) * bA40) * R_all_y40)
+                   - w2t_s2 * d40 * m40) * inv_s2 - I(0.5) * rho * (w2_s2 * d40 * m40);
+
+    const I p_tail   = s2_p   * Iy40;
+    const I k10_tail = s2_k10 * Iy40;
+    const I k1u_tail = s2_k1u * Iy40;
+    const I k20_tail = s2_k20 * Iy40;
+    const I k2u_tail = s2_k2u * Iy40;
+    const I sv_k10_nonj_tail = s2_k10_nonj * Isv_y40;
+    const I sv_k1u_tail      = s2_k1u      * Isv_y40;
+    const I sv_k20_nonj_tail = s2_k20_nonj * Isv_y40;
+    const I sv_k2u_tail      = s2_k2u      * Isv_y40;
 
     for (int iv = 0; iv < NV; ++iv) {
       double v0 = v_grid[iv], v1 = v_grid[iv + 1];
@@ -624,7 +668,8 @@ struct PureKernelTable {
         sum_k2_0 = sum_k2_0 + w2 * a2_0 * inv_s2 - I(0.5) * rho * (w2 * th_iv + dy * j_iv);
         sum_k2_u = sum_k2_u + w2 * a2_1 * inv_s2 - I(0.5) * rho * (w2 * d_iv * m_iv);
       }
-      cells[iv] = {sum_p + p_tail, sum_k1_0 + k_tail, sum_k1_u, sum_k2_0 + k_tail, sum_k2_u};
+      cells[iv] = {sum_p + p_tail, sum_k1_0 + k10_tail, sum_k1_u + k1u_tail,
+                   sum_k2_0 + k20_tail, sum_k2_u + k2u_tail};
     }
 
     // Fit 16-term exponential basis on midpoints of cells, then CERTIFY rigorous FE_UPWARD 5-scale
@@ -714,9 +759,10 @@ struct PureKernelTable {
     ek20[3] = std::max(ek20[3], tk20);
     ek2u[3] = std::max(ek2u[3], tk2u);
 
-    // (b) True kernel tail on v >= vmax = 45 certified by monotonicity of e^{-t}, t*e^{-t}, t^{3/2}*e^{-t} for t > 1.5
+    // (b) True kernel tail on v >= vmax = 60 certified by monotonicity of e^{-t}, sqrt(t)*e^{-t},
+    //     t*e^{-t}, t^{3/2}*e^{-t}, and j(t) for t > 1.5, plus exact int_0^inf sqrt(v)*j dy <= pi / (4*vmax).
     I far_p(0.0), far_k10(0.0), far_k1u(0.0), far_k20(0.0), far_k2u(0.0);
-    I far_sv_k10(0.0), far_sv_k1u(0.0), far_sv_k20(0.0), far_sv_k2u(0.0);
+    I far_sv_k10_nonj(0.0), far_sv_k1u(0.0), far_sv_k20_nonj(0.0), far_sv_k2u(0.0);
     size_t lo_far = 0;
     for (size_t iy = 0; iy + 1 < ys.size(); ++iy) {
       double y0 = ys[iy], y1 = ys[iy + 1];
@@ -724,13 +770,13 @@ struct PureKernelTable {
       double s_min = add_dn(vmax, mul_dn(y0, y0));
       while (lo_far + 1 < pts.size() && pts[lo_far + 1].s_hi <= s_min) ++lo_far;
       const auto& L = pts[lo_far];
-      require(L.t.l > 1.5, "far-tail t_min must exceed 1.5 for t^{3/2}*exp(-t) monotonicity");
+      require(L.s_lo <= s_min && L.t.l > 1.5, "far-tail t_min must exceed 1.5 for t^{3/2}*exp(-t) monotonicity");
       I R_all(1.0, 3.0);
       I d_hi(0.0, L.d.h), th_hi(1.0, L.th.h), m_hi(1.0, L.m.h);
       I f_hi(0.0, L.f.h), tf_hi(0.0, (L.t * L.f).h), j_hi(0.0, L.j_ig.h);
       // sqrt(v) <= sqrt(s) = sqrt(t) * (a + b*t): sqrt(t)*A*f = sqrt(t)*e^{-t} / (A * B^2), decreasing for t > 1.5
       I sv_fac = sqrti(L.t) * (a + b * L.t);
-      I sv_f_hi(0.0, (sv_fac * L.f).h), sv_tf_hi(0.0, (sv_fac * L.t * L.f).h), sv_j_hi(0.0, (sv_fac * L.j_ig).h);
+      I sv_f_hi(0.0, (sv_fac * L.f).h), sv_tf_hi(0.0, (sv_fac * L.t * L.f).h);
       I bA_hi(0.0, L.b_over_A.h), z_hi(0.0, L.z_ab.h);
       I w2_hi = I(2.0) * dy * f_hi;
       I w2t_hi = I(2.0) * dy * tf_hi;
@@ -742,40 +788,23 @@ struct PureKernelTable {
       far_k20 = far_k20 + w2_hi * (I(1.0) + I(1.5) * R_all) * inv_s2 - w2t_hi * th_hi * inv_s2 - I(0.5) * rho * (w2_hi * th_hi + dy * j_hi);
       far_k2u = far_k2u + w2_hi * d_hi * (I(3.0) * th_hi - I(1.0) + (th_hi + I(2.0) * bA_hi) * R_all) * inv_s2
                         - w2t_hi * d_hi * m_hi * inv_s2 - I(0.5) * rho * (w2_hi * d_hi * m_hi);
-      far_sv_k10 = far_sv_k10 + sw2_hi * (I(1.0) + I(0.5) * th_hi * (I(1.0) + R_all) - z_hi) - sw2t_hi * th_hi - I(0.5) * dy * sv_j_hi;
+      far_sv_k10_nonj = far_sv_k10_nonj + sw2_hi * (I(1.0) + I(0.5) * th_hi * (I(1.0) + R_all) - z_hi) - sw2t_hi * th_hi;
       far_sv_k1u = far_sv_k1u + sw2_hi * d_hi * (I(3.0) * th_hi - I(1.0) + I(0.5) * m_hi) - sw2t_hi * d_hi * m_hi;
-      far_sv_k20 = far_sv_k20 + sw2_hi * (I(1.0) + I(1.5) * R_all) * inv_s2 - sw2t_hi * th_hi * inv_s2 - I(0.5) * rho * (sw2_hi * th_hi + dy * sv_j_hi);
+      far_sv_k20_nonj = far_sv_k20_nonj + sw2_hi * (I(1.0) + I(1.5) * R_all) * inv_s2 - sw2t_hi * th_hi * inv_s2 - I(0.5) * rho * (sw2_hi * th_hi);
       far_sv_k2u = far_sv_k2u + sw2_hi * d_hi * (I(3.0) * th_hi - I(1.0) + (th_hi + I(2.0) * bA_hi) * R_all) * inv_s2
                               - sw2t_hi * d_hi * m_hi * inv_s2 - I(0.5) * rho * (sw2_hi * d_hi * m_hi);
     }
     ep[4]   = (far_p   + p_tail).abs_hi();
-    ek10[4] = (far_k10 + k_tail).abs_hi();
-    ek1u[4] = far_k1u.abs_hi();
-    ek20[4] = (far_k20 + k_tail).abs_hi();
-    ek2u[4] = far_k2u.abs_hi();
-    // Note: for y >= 40, sqrt(v)*e^{-(v + y^2)} <= e^{-1600} * sup(sqrt(v) e^{-v}) < 1e-600 << 1e-6
-    sv_ek10_far = (far_sv_k10 + k_tail).abs_hi();
-    sv_ek1u_far = far_sv_k1u.abs_hi();
-    sv_ek20_far = (far_sv_k20 + k_tail).abs_hi();
-    sv_ek2u_far = far_sv_k2u.abs_hi();
-  }
-
-  // Enclose p(v) on [v_lo, v_hi] (used for exact B0 double integral!)
-  I query_p(double v_lo, double v_hi) const {
-    if (v_lo >= vmax) return I(0.0, 0.005);
-    size_t nv = cells.size();
-    auto find_idx = [&](double v) -> size_t {
-      if (v <= 0.0) return 0;
-      if (v >= vmax) return nv - 1;
-      auto it = std::upper_bound(v_grid.begin(), v_grid.end(), v);
-      size_t idx = (it == v_grid.begin()) ? 0 : size_t((it - v_grid.begin()) - 1);
-      if (idx >= nv) idx = nv - 1;
-      return idx;
-    };
-    size_t i0 = find_idx(v_lo), i1 = find_idx(v_hi);
-    I acc = cells[i0].p;
-    for (size_t i = i0 + 1; i <= i1; ++i) acc = hull_i(acc, cells[i].p);
-    return acc;
+    ek10[4] = (far_k10 + k10_tail).abs_hi();
+    ek1u[4] = (far_k1u + k1u_tail).abs_hi();
+    ek20[4] = (far_k20 + k20_tail).abs_hi();
+    ek2u[4] = (far_k2u + k2u_tail).abs_hi();
+    // Since 0 < j < (v + y^2)^{-2} for all y >= 0, int_0^inf sqrt(v)*j dy <= pi / (4*v) <= pi / (4*vmax) on v >= vmax:
+    const I sv_j_all(0.0, (verified_pi() / (I(4.0) * I(vmax))).h);
+    sv_ek10_far = (far_sv_k10_nonj + sv_k10_nonj_tail - I(0.5) * sv_j_all).abs_hi();
+    sv_ek1u_far = (far_sv_k1u      + sv_k1u_tail).abs_hi();
+    sv_ek20_far = (far_sv_k20_nonj + sv_k20_nonj_tail - I(0.5) * rho * sv_j_all).abs_hi();
+    sv_ek2u_far = (far_sv_k2u      + sv_k2u_tail).abs_hi();
   }
 };
 
@@ -843,12 +872,11 @@ inline J4 expneg_j4(const J4& a) {
 // using the exact closed-form 3D Gaussian convolution of the certified 16-term exponential basis
 // enclosed via 4D forward-mode Mean-Value Theorem (J4) + closed-form Cauchy-Schwarz error envelope!
 R3CertResult certify_r3_profile(const PureKernelTable& tbl,
-                                double U_max, double beta_corr_val, double target_alpha,
+                                double U_max, I beta_corr, double target_alpha,
                                 const TailModel& tail) {
   static const I pi = verified_pi();
   const I gamma_w = rat_i(1, 25); // 0.04
   const I inv_w_denom = inv_pos(I(1.0) + rat_i(11, 2) * gamma_w); // 50/61
-  const I beta_corr(beta_corr_val, beta_corr_val);
 
   // 1. Unconditioned PROOF.txt eq. (5) lower bound at u = 0^+
   double uncond_lo = 0.0;
@@ -948,10 +976,7 @@ R3CertResult certify_r3_profile(const PureKernelTable& tbl,
 
     auto mvt_clamp = [&](I fm, const J4& jt) -> I {
       I mv = fm + jt.d[0] * du + jt.d[1] * da3 + jt.d[2] * drv + jt.d[3] * dth;
-      double lo = std::max(jt.f.l, mv.l), hi = std::min(jt.f.h, mv.h);
-      require(lo <= add_up(hi, 1e-11), "J4 MVT vs 0th-order disjointness");
-      if (lo > hi) lo = hi;
-      return I(lo, hi);
+      return intersect_i(jt.f, mv);
     };
     I P_c    = mvt_clamp(P_m,   P_j);
     I cK1_re = mvt_clamp(C1x_m, C1x_j);
@@ -1424,7 +1449,7 @@ inline DPhiBin enclose_dPhi_bin(const ZPolarGrid& zg, I ell, I beta, I R_iv, I n
       for (int ir = 0; ir < NSUB; ++ir) {
         double r0 = r_pts_s[ir], r1 = r_pts_s[ir + 1];
         I wrs = expneg(sq(I(r0))) - expneg(sq(I(r1)));
-        if (wrs.l < 0.0) wrs = I(0.0, std::max(0.0, wrs.h));
+        if (wrs.l < 0.0) wrs = I(0.0, wrs.h);
         I r_s(r0, r1);
         I rad_s = r_s * (a_prof + beta * sq(r_s));
         for (int it = 0; it < NSUB; ++it) {
@@ -1432,10 +1457,7 @@ inline DPhiBin enclose_dPhi_bin(const ZPolarGrid& zg, I ell, I beta, I R_iv, I n
           sub_iv = sub_iv + w_s * delta_alg_polar_iv(rad_s, s_sub[it], c_sub[it], R_iv, nuh);
         }
       }
-      double lo_r = std::max(cell_darb.l, sub_iv.l);
-      double hi_r = std::min(cell_darb.h, sub_iv.h);
-      if (lo_r > hi_r) lo_r = hi_r;
-      base_sum = base_sum + I(lo_r, hi_r);
+      base_sum = base_sum + intersect_i(cell_darb, sub_iv);
     } else {
       base_sum = base_sum + cell_darb;
     }
@@ -1449,11 +1471,7 @@ inline DPhiBin enclose_dPhi_bin(const ZPolarGrid& zg, I ell, I beta, I R_iv, I n
 inline I query_dPhi_bin(const DPhiBin& b, I R_q) {
   I dR(sub_dn(R_q.l, b.Rm), sub_up(R_q.h, b.Rm));
   I mv = b.base + b.slope * dR;
-  double lo = std::max(mv.l, b.darb.l);
-  double hi = std::min(mv.h, b.darb.h);
-  require(lo <= add_up(hi, 1e-12), "DPhiBin MV vs Darboux disjointness");
-  if (lo > hi) lo = hi;
-  return I(lo, hi);
+  return intersect_i(mv, b.darb);
 }
 
 inline I enclose_dPhi_alg(const ZPolarGrid& zg, I ell, I beta, I R_iv, I nuh) {
@@ -1602,7 +1620,7 @@ inline void g_and_erfc_scalar(double x, I& g_out, I& erfc_out) {
   double dx_hi = std::max(0.0, sub_up(x, xk));
   double g_lo = std::max(gk1.l, sub_dn(gk.l, mul_up(ek.h, dx_hi)));
   double g_hi = std::min(gk.h, sub_up(gk.h, mul_dn(ek1.l, dx_lo)));
-  if (g_lo > g_hi) g_lo = g_hi;
+  require(g_lo <= g_hi, "g_and_erfc_scalar empty MVT/monotone intersection");
   g_out = I(g_lo, g_hi);
 }
 
@@ -1713,10 +1731,7 @@ inline I enclose_B0_scalar(I ell, I beta, double v) {
     I F_mid = I(2.0) * expneg(tm_iv) * h_mid;
     I mv = dT * F_mid + (F_prime * hdp2 - F_prime * hdm2);
 
-    double lo = std::max(darb.l, mv.l), hi = std::min(darb.h, mv.h);
-    require(lo <= add_up(hi, 1e-11), "enclose_B0_scalar MV vs Darboux disjointness");
-    if (lo > hi) lo = hi;
-    sum = sum + I(lo, hi);
+    sum = sum + intersect_i(darb, mv);
 
     h_prev = h_cur;
     dh_prev = dh_cur;
@@ -1792,7 +1807,8 @@ struct B0ConcaveTable {
     double neg_s1_hi = sub_up(p_eff.h, slp_node[m + 1].l);
     double hi_right = add_up((I(B0_node[m + 1].h) - p_eff * I(vk1)).h, (I(neg_s1_hi, neg_s1_hi) * dw1).h);
     double hi = std::min(hi_left, hi_right);
-    return I(std::min(lo, hi), hi);
+    require(lo <= hi, "B0ConcaveTable chord lower bound exceeded tangent upper bound");
+    return I(lo, hi);
   }
 };
 
@@ -1901,7 +1917,7 @@ int main(int argc, char** argv) {
       tbl.build(a, beta, rho, 60.0, 2800);
       TailModel no_tail;
       I pimax_ref = rat_i(sp.pimax_4, 10000);
-      R3CertResult r3 = certify_r3_profile(tbl, U_max, 0.00003, pimax_ref.l, no_tail);
+      R3CertResult r3 = certify_r3_profile(tbl, U_max, rat_i(3, 100000), pimax_ref.l, no_tail);
       if (!diag) require(r3.alpha_hi < pimax_ref.l, std::string("R3 alpha_hi >= pi_max on ") + sp.id);
       if (idx == 0) {
         // On low (.79, .135), certify unconditioned PROOF.txt eq. (5) strictly exceeds pi_max = 0.1955!
@@ -1958,14 +1974,14 @@ int main(int argc, char** argv) {
         auto it0 = std::upper_bound(R_ed.begin(), R_ed.end(), R_iv.l);
         size_t i0 = (it0 == R_ed.begin()) ? 0 : size_t((it0 - R_ed.begin()) - 1);
         if (i0 >= dPhi_tab.size()) i0 = dPhi_tab.size() - 1;
-        I R_sub0(std::max(R_iv.l, R_ed[i0]), std::min(R_iv.h, R_ed[i0 + 1]));
-        if (R_sub0.l > R_sub0.h) R_sub0 = I(R_sub0.h, R_sub0.h);
-        I acc = query_dPhi_bin(dPhi_tab[i0], R_sub0);
+        double r0_l = std::max(R_iv.l, R_ed[i0]), r0_h = std::min(R_iv.h, R_ed[i0 + 1]);
+        require(r0_l <= r0_h, "query_dPhi initial bin intersection empty");
+        I acc = query_dPhi_bin(dPhi_tab[i0], I(r0_l, r0_h));
         size_t idx = i0 + 1;
         while (idx < dPhi_tab.size() && R_ed[idx] < R_iv.h) {
-          I R_sub(std::max(R_iv.l, R_ed[idx]), std::min(R_iv.h, R_ed[idx + 1]));
-          if (R_sub.l > R_sub.h) R_sub = I(R_sub.h, R_sub.h);
-          acc = hull_i(acc, query_dPhi_bin(dPhi_tab[idx], R_sub));
+          double rl = std::max(R_iv.l, R_ed[idx]), rh = std::min(R_iv.h, R_ed[idx + 1]);
+          require(rl <= rh, "query_dPhi bin intersection empty");
+          acc = hull_i(acc, query_dPhi_bin(dPhi_tab[idx], I(rl, rh)));
           ++idx;
         }
         if (R_iv.h > 6.0) acc = hull_i(acc, far_dphi);
@@ -2150,8 +2166,10 @@ int main(int argc, char** argv) {
           if (tail_margin < min_margin) min_margin = tail_margin;
           if (!diag) require(min_margin > 0.0, std::string("T3 pointwise majorant failed on ") + t3_specs[k].first);
 
-          // 2. Certify 1D pointwise p_0(v) + p_tail(v) > 0 for ALL v >= 0 (for v >= 19, 2*mu*v - 3 > 0 for all mu >= 0.08!)
-          // and full tail-augmented 4D R3 flow on u in (0, 0.015]
+          // 2. Certify 1D pointwise positivity p_0(v) + p_tail(v) > 0:
+          //    compact minimum min_p1d > 0 on [0, vmax], and strict positivity on v >= vmax
+          //    (since p_0(v) > 0 and 2*mu*v - 3 >= 2*0.08*60 - 3 = 6.6 > 0 for all mu >= 0.08),
+          //    plus full tail-augmented 4D R3 flow on u in (0, 1/2500] (keeping convolution min_P_lo distinct!).
           PureKernelTable tbl;
           tbl.build(a, beta, rho, 60.0, 3200);
           double min_p1d = 1e30;
@@ -2165,12 +2183,13 @@ int main(int argc, char** argv) {
             }
             if (pt.l < min_p1d) min_p1d = pt.l;
           }
-          require(min_p1d > 0.0, std::string("T3 1D pointwise p0 + p_tail <= 0 on ") + t3_specs[k].first);
+          require(min_p1d > 0.0, std::string("T3 compact [0,60] 1D p0 + p_tail <= 0 on ") + t3_specs[k].first);
+          for (size_t m = 0; m < t3_model.mus.size(); ++m)
+            require((I(2.0) * t3_model.mus[m] * I(tbl.vmax) - I(3.0)).l > 0.0, "T3 exterior v >= vmax p_tail <= 0");
           double U_lo = rat_i(1, 2500).h;
-          R3CertResult r3_t = certify_r3_profile(tbl, U_lo, 0.00003, pimax_ref.l, t3_model);
-          r3_t.min_P_lo = min_p1d; // exact 1D pointwise lower bound on p0(v) + p_tail(v) over all v >= 0!
+          R3CertResult r3_t = certify_r3_profile(tbl, U_lo, rat_i(3, 100000), pimax_ref.l, t3_model);
           if (!diag) {
-            require(r3_t.min_P_lo > 0.0, std::string("T3 tail min_P_lo <= 0 on ") + t3_specs[k].first);
+            require(r3_t.min_P_lo > 0.0, std::string("T3 tail convolution min_P_lo <= 0 on ") + t3_specs[k].first);
             require(r3_t.alpha_hi < pimax_ref.l, std::string("T3 tail alpha_hi >= pi_max on ") + t3_specs[k].first);
           }
 
@@ -2263,7 +2282,7 @@ int main(int argc, char** argv) {
 
     std::cout << "[OK] certify_conditioned_r3 passed all " << band_outs.size()
               << " bands + 3 T3 profiles: global_V_alg_hi = " << std::setprecision(9) << global_V_hi
-              << " < 0.713090 (K_G^C > " << std::setprecision(10) << (1.0 / global_V_hi) << ")\n";
+              << " < 0.713090 (benchmark 1/V_alg_hi > " << std::setprecision(10) << div_dn(1.0, global_V_hi) << ")\n";
     return 0;
   } catch (const std::exception& e) {
     std::cerr << e.what() << "\n";

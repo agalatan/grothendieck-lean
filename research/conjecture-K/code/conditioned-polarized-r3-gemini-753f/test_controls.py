@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""29-control positive & negative audit suite for #1280 (conditioned-polarized-r3).
+"""31-control positive & negative audit suite for #1280 (conditioned-polarized-r3).
 
 Zero floats, zero `assert` statements, pure Python 3 stdlib; executes identically
 under `python3 -IB` and `python3 -IB -O`.
@@ -151,6 +151,10 @@ def run_all_controls() -> int:
             (base_cpp.replace("#ifdef NDEBUG", "#ifdef NEVER_DEFINED_XYZ"), "Control 11: missing NDEBUG guard"),
             (base_cpp.replace("fesetround(FE_UPWARD)", "0"), "Control 12: missing fesetround(FE_UPWARD)"),
             (base_cpp.replace("keep_fp", "noop_val"), "Control 13: missing keep_fp"),
+            (
+                base_cpp + "\nvoid _bad_clamp(double lo, double hi) { if (lo > hi) lo = hi; }\n",
+                "Control 13b: silent disjoint-interval clamp",
+            ),
         )
         for idx_c, (mut_src, lbl) in enumerate(cpp_mutations, start=9):
             bad_cpp = tmp / f"bad_{idx_c}.cpp"
@@ -306,7 +310,7 @@ def run_all_controls() -> int:
         )
         passed += 1
 
-    check(passed >= 29, f"expected >= 29 controls, ran {passed}")
+    check(passed >= 31, f"expected >= 31 controls, ran {passed}")
     print(f"[OK] all {passed} controls in test_controls.py passed")
     return 0
 

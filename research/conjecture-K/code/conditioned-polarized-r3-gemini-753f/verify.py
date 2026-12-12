@@ -19,7 +19,7 @@ Audits:
      S0-monotonicity, and exact polynomial equivalence of all three cancellation-free
      polar branches of `Delta_alg(L, R)`; exact rational replay of each band's quadratic
      maximization over `[t_lo, t_hi]` and `V_alg_hi <= global_V_alg_hi < cap_target`.
-  5. Theorem 3 (Gentle Concave Gaussian-Basis Tail Majorant): exact rational Wallis /
+  5. Theorem 3 (3-Term Gaussian-Basis Tail Majorant): exact rational Wallis /
      Schlomilch series & Gaussian expectation identities for `Phi_mu(R)` and `p_tail(v)`,
      plus certificate audit (`min_maj_margin_lo > 0`, `min_P_tail_lo > 0`,
      `alpha_tail_hi < pi_max`, `V_lo_hi < t3_cap_target`) on `low`, `mid`, `peak`.
@@ -73,6 +73,10 @@ FORBIDDEN_CPP_PATTERNS = (
     (
         r"\bstd::(?:sin|cos|tan|asin|acos|atan|atan2|exp|exp2|expm1|log|log2|log1p|pow|erf|erfc|hypot|cbrt|fma)\b",
         "forbidden std::libm transcendental call",
+    ),
+    (
+        r"\bif\s*\(\s*(\w*lo\w*)\s*>\s*(\w*hi\w*)\s*\)\s*\1\s*=\s*\2\s*;",
+        "forbidden silent disjoint-interval clamp",
     ),
 )
 
@@ -278,20 +282,31 @@ def frac_sqrt_bounds(x: Fraction, scale_bits: int = 80) -> tuple[Fraction, Fract
 
 
 def verify_theorem1_symbolic() -> None:
-    # 1. Conditioned tilt denominator: E_{Z ~ CN(0,1)}[1 + gamma_w * (|Z|^4 + ...)] -> 1 + (11/2)*gamma_w
-    # Verify exact Wick radial moments of standard complex Gaussian Z (|Z|^2 ~ Exp(1)):
-    # E[|Z|^{2k}] = k!, and for circular cubic monomials / conditioned polarized weight:
+    # 1. Conditioned polarized Wick budget (11/2):
+    # At each r in (0, 1), Wick pairing gives E[|H_r|^2 |F_r|^2] = 1 + (1 + r^2) E|d_H F|^2 <= 1 + 3*(1 + r^2).
+    # Integrating against 2*r dr on (0, 1) (without the two auxiliary normals X_0, Y_0):
+    #   2 * int_0^1 (r + 3*r + 3*r^3) dr = 2 * (1/2 + 3/2 + 3/4) = 11/2.
     gamma_w = Fraction(1, 25)
-    wick_coeff = Fraction(11, 2)  # 5.5: from 3 + 5/2 in polarized R3 conditioned tilt
-    w_denom = 1 + wick_coeff * gamma_w
+    wick_int = 2 * (Fraction(1, 2) + Fraction(3, 2) + Fraction(3, 4))
+    require(wick_int == Fraction(11, 2), "conditioned Wick integral must equal 11/2")
+    w_denom = 1 + wick_int * gamma_w
     require(w_denom == Fraction(61, 50), "conditioned weight denominator must equal 61/50")
     require(1 / w_denom == Fraction(50, 61), "inv_w_denom must equal 50/61")
 
-    # 2. Fourth-excess / sixth-moment shift: on H_{2,1}, E|q|^4 = (2 + chi)*u^2 with 0 <= chi <= 42,
-    # so E|q|^4 <= 44 u^2 and the conditioned variance shift is (44 + 1/2)*u = (89/2)*u.
+    # 2. Flow-discrepancy sixth-moment shift (91 - 2 = 89 -> (89/2)*u):
+    # Under dmu = r |A_r|^2 dr dP (PROOF.txt §3 & SixthMoment.lean), M_6 <= 6 + 9*chi + 40.45313*chi^{3/2}
+    # on 0 <= chi <= 42 gives mu(s) <= (3 + 40.45313*sqrt(42)/3) * mu(1) <= 91 * mu(1).
+    # Conditional on W = F_r, E_{X_0, Y_0, N}[s | W] = |W|^2 + (1-r^3)/2 + (1+r^3)/2 + 1 = |W|^2 + 2,
+    # so mu(|W|^2) = mu(s) - 2*mu(1) <= (91 - 2)*mu(1) = 89*mu(1), and c^2 = u/2 gives (89/2)*u.
+    c6 = Fraction(4045313, 100000)
     chi_max = Fraction(42, 1)
-    shift_coeff = (2 + chi_max) + Fraction(1, 2)
-    require(shift_coeff == Fraction(89, 2), "conditioned variance shift must equal 89/2")
+    require((c6 * c6) * chi_max < Fraction((91 - 3) * 3, 1) ** 2, "sixth-moment 91*mu(1) bound failed")
+    aux_normals_var = Fraction(1, 2) + Fraction(1, 2) + Fraction(1, 1)  # (1-r^3)/2 + (1+r^3)/2 + 1 = 2
+    require(aux_normals_var == Fraction(2, 1), "auxiliary normal conditional variance sum must equal 2")
+    mu_w2_factor = Fraction(91, 1) - aux_normals_var
+    require(mu_w2_factor == Fraction(89, 1), "conditioned flow factor must equal 89")
+    shift_coeff = mu_w2_factor * Fraction(1, 2)
+    require(shift_coeff == Fraction(89, 2), "conditioned physical variance shift must equal 89/2")
 
     # 3. Symbolic verification of 1D & 3D Gaussian convolution identity via rational Taylor moments:
     # For G ~ N(0, 1), E[(v_x + sigma_x G) * exp(-mu * (v_x + sigma_x G)^2)]
@@ -771,7 +786,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"[OK] #1280 pure-Fraction replay verified: "
         f"low_t_V_hi <= {low_str}, full_V_alg_hi <= {v_str} < {format_decimal_ceil(res['cap_target'], 6)} "
-        f"(K_G^C > {k_str})"
+        f"(benchmark 1/V_alg_hi > {k_str})"
     )
     return 0
 
