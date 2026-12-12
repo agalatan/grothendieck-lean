@@ -408,6 +408,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.fn_eq_sum
 #print axioms Grothe.LowerAnalytic.gE_SU
 #print axioms Grothe.LowerAnalytic.gE_rotD
+#print axioms Grothe.LowerAnalytic.gateRemainder_nonneg
 #print axioms Grothe.LowerAnalytic.gaussian_gramInputs
 #print axioms Grothe.LowerAnalytic.gaussian_moments
 #print axioms Grothe.LowerAnalytic.gaussian_steinInputs
@@ -433,6 +434,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.integral_two_linear
 #print axioms Grothe.LowerAnalytic.joint_scalar
 #print axioms Grothe.LowerAnalytic.kside
+#print axioms Grothe.LowerAnalytic.kside_with_gate_remainders
 #print axioms Grothe.LowerAnalytic.majEll_le_psiT_of_le
 #print axioms Grothe.LowerAnalytic.massRow_frame
 #print axioms Grothe.LowerAnalytic.nodeCapNu_of_rangeOK
