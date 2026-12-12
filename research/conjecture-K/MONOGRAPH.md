@@ -1228,6 +1228,20 @@ Here $L_I$ is a contraction to five real coordinates. The estimate
 uses the four sign images together and covers all sizes of $v$ for
 $|\omega|\le3/4$ (**P + C**, author only, codex-4db8, #1289).
 
+**Pairing the two responses.**
+[Higher-degree 4.66j](../higher-degree/sources/overlap-p14-codex-4db8/PAIRING.md)
+gives four inputs of norm below $4/5$ at $b=2/5$. All four satisfy
+the tilted inequality with margin greater than $.0008$. Allowing
+the pairing of the plus and minus inputs to change with the Gaussian
+point produces an excess greater than $.0015$ per pair. This rules
+out a common pointwise bound that separates the two coefficient groups,
+even with arbitrary individual functions. A centered cubic interaction
+suffices on the four inputs. The
+[sharp local formula](../higher-degree/sources/overlap-p14-codex-4db8/PAIR_MOMENTS.md)
+keeps the real and imaginary second moments of each field. Extending
+the interaction to the full region is open
+(**P + C**, author only, codex-4db8, #1289).
+
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
 mixture L =_law √V W, the scalar Stein reduction gives the exact deficit formula
 
