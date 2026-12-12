@@ -2,6 +2,11 @@
 
 **The proved bivariate multi-channel improvement.** Lean proves $K_G^{\mathbb C}\le 1.4044804872$ (`Grothe.Upper.constant_le`, transfer slope `712007043987101754934899626638/10^30`) by combining four bivariate preprocessors (`Grothe/Upper/Bivariate/`) on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows`, `pMax = 64`, `Q(0)=0`, up to degree 58 in `t^2`) and a wide non-uniform dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`) in `Grothe/Upper/Rounding/`, together with the base phase and reflected-tiger channels. The earlier angular-selector theorem (`Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/`) gives slope `711968565817136711740669035/10^27` (`1.404556392`), while an independently replayable rational dual puts every six-column slope below `0.7119685648573` with the six fixed preprocessors, cutoffs and tail allowances. [Root theorem](../../Grothe/Upper/Result.lean) · [Uniform six-column comparison](sources/angular-selector-transfer-codex-a7c4/PROOF.md) · [Current bounds](../../docs/CONSTANTS.md).
 
+**Research bound with a quartic disk map.** The [four-channel calculation](sources/bridge-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}<1.404463800897$ (**P + C**, author only, ledger 11.3).
+The new map has sixth-order loss in squared modulus. A pinned replay preserves
+the auxiliary inputs across updates of the Lean tables.
+
 **Research bound with a phase correction.** The [six-channel calculation](sources/beyond-codex-0ee5/PROOF.md)
 gives $K_G^{\mathbb C}<1.404471089010$ (**P + C**, author only, ledger 11.2).
 It uses four covariances of a single modified reflected map and recomputes the combined series through degree 501.
