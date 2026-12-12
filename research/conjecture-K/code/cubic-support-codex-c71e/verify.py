@@ -1,7 +1,8 @@
 """Replay the bounds in Grothe.Lower.HalfTilt for #1309 (codex-c71e).
 
 Uses the integer Rice evaluation from #1296. Reads the archived #1309 Lean tables
-and majorants, and checks the latter with rational Bernstein coefficients.
+and checks the original radii against the current row 4 majorants, with
+rational Bernstein coefficients. The new radii follow the original ones.
 The analytic inputs, including the quadrature error, are proved in Lean.
 """
 from bisect import bisect_right
@@ -104,7 +105,8 @@ def check_provenance():
     path = root / "research/higher-degree/code/two-bounds-codex-0ee5/tests.json"
     old = {g["sigma"]: g["tests"] for g in json.loads(path.read_bytes()) if g["row"] == 4}
     groups = json.loads((root / "data/half-tilt/stein.json").read_bytes())
-    assert len(groups) == 7
+    assert [g["sigma"] for g in groups] == [205, 235, 265, 295, 325, 355, 370,
+                                                245, 255, 275, 285, 310, 340]
     for group in groups:
         assert len(group["tests"]) == 3
         for test in group["tests"]:
@@ -128,7 +130,7 @@ def check_planes():
 
     radii, prices = field("radius"), field("intercept")
     cells = json.loads(table.split("def records")[1].split("  (")[1].split(" : List")[0])
-    assert len(radii) == len(prices) == len(cells) == 8
+    assert len(radii) == len(prices) == len(cells) == 14
     planes = {"none": (data[5], 0, 0)}
     for i, (s, price, group) in enumerate(zip(radii, prices, cells)):
         assert s > 0
