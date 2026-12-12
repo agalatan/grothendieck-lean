@@ -31,6 +31,8 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 
 The [pure cubic bound](../Grothe/LowerAnalytic/HalfTiltResult.lean) uses
 [`Grothe.Lower.TiltPrice.nodes_checked`](../Grothe/Lower/HalfTiltNode.lean).
+The same check verifies that the parsed row includes the node
+$(0,610637245059/500000000000)$ for the zero trial.
 For each of eight scales, this checks a full cover in the fourth-moment parameter,
 the polynomial majorant over each chord and the tail, and the integrated price
 at the endpoints of every cell. The [input](../data/half-tilt/README.md) contains
@@ -39,9 +41,17 @@ of the sharp first moment bound on the nonnegative linear coefficient.
 The rectangle checks in
 [`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
 
+The three [radial estimates](../Grothe/LowerAnalytic/RadialGame/Prices.lean)
+use `Grothe.LowerAnalytic.RadialGame.schedules_checked`. Each list gives a trial
+dual variable on each of 864 consecutive intervals of width $1/144$ in the squared
+radius. The [checker](../Grothe/LowerAnalytic/RadialGame/Checker.lean) bounds
+the signed sum with outward-rounded exponential differences and adds the tail
+from $6$ to infinity. The pointwise, integration and energy inequalities use
+only the standard Lean axioms.
+
 The prescribed-radius comparisons use
 [`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
-It checks the rational intervals for 13 radii and ten triples.
+It checks the rational intervals for 14 radii and twelve triples.
 The [integer rule](../Grothe/LowerAnalytic/HalfTiltInteger.lean) evaluates a
 polynomial times a rounded exponential at rational nodes. Lean proves the
 truncation, quadrature and rounding estimates separately. The thirteen nodes,

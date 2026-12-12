@@ -353,6 +353,12 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.pres_sq_le_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
+#print axioms Grothe.LowerAnalytic.RadialGame.energy_le
+#print axioms Grothe.LowerAnalytic.RadialGame.integral_le_fee
+#print axioms Grothe.LowerAnalytic.RadialGame.planes
+#print axioms Grothe.LowerAnalytic.RadialGame.quarter_turn
+#print axioms Grothe.LowerAnalytic.RadialGame.remote_loss
+#print axioms Grothe.LowerAnalytic.RadialGame.schedules_checked
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty

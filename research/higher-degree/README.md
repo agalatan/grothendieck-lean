@@ -1,6 +1,6 @@
 # Higher-degree games: start here
 
-The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
+The proved lower bound K_G^ℂ > 1.4022551066 uses the cubic witness P₁,₀ − (7553/10000)P₂,₁. Its scalar cap is 713137/1000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
 **Research bound from curvature of the fibre potential.** The
 [53.6% mixture](sources/law-codex-6832/PROOF.md) gives
