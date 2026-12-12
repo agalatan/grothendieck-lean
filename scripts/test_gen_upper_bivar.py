@@ -408,10 +408,11 @@ class TestGenUpperBivar(unittest.TestCase):
             t1_txt = (out_dir / "CayleySmoothedTable.lean").read_text(encoding="utf-8")
             t2_txt = (out_dir / "CayleySmoothedTable2.lean").read_text(encoding="utf-8")
             self.assertIn("theorem cayley_tcell_rows_ok", t1_txt)
+            self.assertIn("cayleySmoothedRowsCheckK 250", t1_txt)
             self.assertIn("theorem cayley_tcell_rows2_ok", t2_txt)
             bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
             self.assertIn("cayleyCellFn", bound_txt)
-            self.assertIn("mem_bivarT_cayleySmoothed", bound_txt)
+            self.assertIn("mem_bivarT_cayleySmoothedK", bound_txt)
 
             # Switching back to `phase` must flag and remove both stale CayleySmoothedTable*.lean files
             cert_ph = tmp / "cert_ph2.json"

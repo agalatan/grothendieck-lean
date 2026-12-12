@@ -81,7 +81,7 @@ and coarse arcs on the light channels save shards.
   `evalHarm16` floor-truncation bias via a Gaussian-weighted Chebyshev LSB offset, rationalize the
   smoothing parameters to `(13736459, 4282500, 14388541, 15924976, 7243593, 17494985)`, verify
   `harmBoundOK` and `sosAllOKWide32`, and emit the committed `CayleyTCellData.lean`,
-  `WideTigerData.lean`, and 4-channel `347`-shard `data/upper-bivar/certificate.json`
+  `WideTigerData.lean`, and 4-channel `341`-shard (`345`-file `ContourChecks/`) `data/upper-bivar/certificate.json`
   (`K_G^ℂ ≤ 1.4044804872`, `exact_D30 = 712007043987101754934899626638`).
 
 - `pr1294_kcut340_slp.py` (with `pr1277_emit_joint_cert.py --k-cut-cayley 340`): extends the
@@ -92,7 +92,7 @@ and coarse arcs on the light channels save shards.
   `--deg-q-cayley 58`, `--deg-p-tiger 52`) + staged 600-step over-relaxed POCS `SOS-32`
   quantization at Pythagorean smoothing parameters
   `(7857400, 2450721, 8230721, 2872884, 1278013, 3144325)`, and emits the committed
-  `CayleyTCellData.lean`, `WideTigerData.lean`, and 4-channel `222`-shard
+  `CayleyTCellData.lean`, `WideTigerData.lean`, and 4-channel `215`-shard (`219`-file `ContourChecks/`)
   `data/upper-bivar/certificate.json`
   (`K_G^ℂ ≤ 1.4044791474`, `exact_D30 = 712007723234358754079090906603`).
 

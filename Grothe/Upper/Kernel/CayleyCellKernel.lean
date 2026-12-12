@@ -17,9 +17,10 @@ Pure `Init` + `WideCellKernel` + `SmoothedStages` kernel supporting:
    slices (scale `2⁶⁴`, supported on `m ∈ {-11, …, +13}`) of
    `ph(z₁) · (1 + i Θ(w))² · (1 - Θ(w)²)` whose modulus on `S¹` is identically `|1 - Θ(w)⁴| ≤ 1`
    with zero Fejér–Riesz SOS witness and zero megabyte lookup tables;
-4. Parametric `computeCayleySmoothedRows` feeding `lagTableDyad256 uArr 18` and `modeOverlapsWide`
-   directly into `SmoothedStages` (`gammaCells`, `kBlocks`, `smoothedRows`), plus 32-bit (`2³²`,
-   `CAP = 2⁶⁴`) `sosAllOKWide32` and `tigMuWideCheck32` for `WideTiger`.
+4. Parametric 1280-bit `computeCayleySmoothedRowsK` feeding `lagTableDyad256_1280 uArr 18 kMax`
+   and `modeOverlapsWideK` into 1280-bit smoothed-row assembly (`gammaCellsK`, `kBlocks1280`,
+   `smoothedRows1280`), plus 32-bit (`2³²`, `CAP = 2⁶⁴`) `sosAllOKWide32` and `tigMuWideCheck32`
+   for `WideTiger`.
 
 Agent-ID: gemini-40b2
 -/
@@ -28,14 +29,13 @@ namespace Grothe.Upper.Kernel.CayleyCell
 
 open Grothe.Upper.Kernel Grothe.Upper.Kernel.Cell Grothe.Upper.Kernel.WideCell
 
-/-! ### 1. Exact shift constants (`2³²`, `2⁴⁸`, `2⁶⁴`, `2²²⁴`, `2⁷²⁰`) -/
+/-! ### 1. Exact shift constants (`2³²`, `2⁴⁸`, `2⁶⁴`, `2²²⁴`) -/
 
 def sh16 : Int := 65536
 def sh32 : Int := (2 : Int) ^ 32
 def sh48_c : Int := (2 : Int) ^ 48
 def sh64_c : Int := (2 : Int) ^ 64
 def sh224 : Int := (2 : Int) ^ 224
-def sh720 : Int := (2 : Int) ^ 720
 def sosCap32 : Int := (2 : Int) ^ 64
 def c36_512_4 : Int := 36 * (512 ^ 4)
 
@@ -173,44 +173,7 @@ def expandCayleyK1_64 (nCells : Nat) (harm16 : Array (Array Int)) : Array Int ×
     else 0
   (creArr, cimArr)
 
-/-! ### 4. Smoothed row evaluator on dyadic `CayleyCell` & 32-bit `WideTiger` checkers -/
-
-/-- Compute `(allOK, rows)` enclosing `energy (toLp (smoothMap ct st se ce fCayley))` on `headIdx 501`. -/
-def computeCayleySmoothedRows (uArr : Array Nat) (harm16 : Array (Array Int))
-    (cn sn chyp se _ce ehyp : Nat) : Bool × List RowI :=
-  let nBins := uArr.size - 1
-  let nCells := nBins * nBins
-  let binom := binomArr251
-  let tbl := lagTableDyad256 uArr 18
-  let pair := expandCayleyK1_64 nCells harm16
-  let (lagOK, ov560) := modeOverlapsWide 36 17 nBins nBins 18 sh416 sh720 pair.1 pair.2 tbl tbl
-  let g := gammaCells binom ov560
-  let gm := gammaMids g
-  let denM : Int := Int.ofNat (ehyp * chyp)
-  let u0N : Int := Int.ofNat (ehyp * cn)
-  let u1N : Int := -(Int.ofNat (se * sn))
-  let v0N : Int := Int.ofNat (ehyp * sn)
-  let v1N : Int := Int.ofNat (se * cn)
-  let (bOK, bMid512, bMid400) := extractBMids (bTable1024 u0N u1N v0N v1N denM)
-  let ks := kBlocks gm bMid512
-  let rows := smoothedRows binom bMid400 ks
-  let ok := (List.range 251).all fun k => (ks.getD k (false, #[], #[])).1
-  let meshOK := dyadEdges256OK uArr && harmBoundOK nCells harm16
-  (decide (0 < ehyp * chyp) && meshOK && lagOK && gammaOK g && bOK && ok, rows)
-
-def cayleySmoothedRowsCheck (uArr : Array Nat) (harm16 : Array (Array Int))
-    (cn sn chyp se ce ehyp : Nat) (expected : List RowI) : Bool :=
-  let res := computeCayleySmoothedRows uArr harm16 cn sn chyp se ce ehyp
-  res.1 && rowListEq res.2 expected
-
-theorem cayleySmoothedRowsCheck_iff (uArr : Array Nat) (harm16 : Array (Array Int))
-    (cn sn chyp se ce ehyp : Nat) (expected : List RowI) :
-    cayleySmoothedRowsCheck uArr harm16 cn sn chyp se ce ehyp expected = true ↔
-      computeCayleySmoothedRows uArr harm16 cn sn chyp se ce ehyp = (true, expected) := by
-  unfold cayleySmoothedRowsCheck
-  cases computeCayleySmoothedRows uArr harm16 cn sn chyp se ce ehyp with
-  | mk b l =>
-    simp only [Bool.and_eq_true, rowListEq_iff, Prod.mk.injEq]
+/-! ### 4. 32-bit `WideTiger` RLE decoder and checkers -/
 
 /-- 6-byte base-64 RLE decoder (`u < 2³⁵` decodes signed `u - 2³⁴`; `u ≥ 2³⁵` appends `u - 2³⁵ + 1` zeros)
 for 32-bit (`2³²`) SOS witnesses. -/

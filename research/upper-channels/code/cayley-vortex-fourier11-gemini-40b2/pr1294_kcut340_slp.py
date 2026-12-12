@@ -5,8 +5,10 @@ Multi-Kink Subspace Trust-Region SLP campaign (`pr1294_kcut340_slp.py`).
 Removes all hardcoded `250`, `251`, `167`, `n_fft = 1024` cutoffs across:
   1. `exact_lag_orth_from_dyad256_k` (`n <= k_max`, `1280`-bit Laguerre cell table via `tools/gen_upper_bivar.py`),
   2. `SmoothMapEngineK` (`max_b = (2 * k_max + 1) // 3`, `k <= k_max`),
-  3. `bivar_head_fft` (`n_fft = 2048` so `2 * k_out <= 700` never aliases),
-  4. `dual_bivar_row_weights_k` (`max_d2 = (2 * k_max + 1) // 3`, `n_fft = 2048`),
+  3. `build_chans_k` (exact truncated-product head evaluation via `w2.bivar_head_exact_f`, avoiding
+     `n_fft = 2048` wrap-around when high-degree `(p, q)` compositions exceed degree 2047),
+  4. `dual_bivar_row_weights_k` (`max_d2 = (2 * k_max + 1) // 3`, `n_fft = 2048` search-gradient
+     approximation; candidate acceptance always compares exact truncated products),
   5. `polish_pq_scaled_k` (`k_out = k_cut + 1`, `k_lp >= k_cut + 1`, live `schur_2x2_smoothed_tail_fast`).
 
 Reproducing Issue #1294 (`1.4044804872 -> < 1.40448000`, `K_cut: 250 -> 340` + `pMax: 64 -> 72`):
@@ -331,6 +333,9 @@ def dual_bivar_row_weights_k(
     k_max: int,
     n_fft: int = 2048,
 ) -> dict[int, dict[int, float]]:
+    """Fast `n_fft`-point FFT search-gradient approximation to `∂(dual_h · h) / ∂rows[d2][d1]`
+    (composed powers above `n_fft - 1` wrap modulo `n_fft`; accepted candidates are verified with
+    exact truncated Cauchy products in `build_chans_k` and `polish_pq_scaled_k`)."""
     theta = 2.0 * np.pi * np.arange(n_fft) / n_fft
     z = np.exp(1j * theta)
     k_lp = len(dual_h)
@@ -668,7 +673,7 @@ def main() -> None:
         for sp in specs:
             kind = sp["kind"]
             if kind == "tcell_cayley":
-                hv = w1.bivar_head_fft(rows_cay, sp["p"], sp["q"], k_out=k_out, n_fft=2048)
+                hv, _, _ = w2.bivar_head_exact_f(rows_cay, sp["p"], sp["q"], k_out)
                 tl = p1277.schur_2x2_smoothed_tail_fast(hv, ct_f, st_f, se_f, sp["p"], sp["q"])[0] if refresh_tails else sp["tail_base"]
                 ns = {**sp, "tail_base": tl, "k_cut": k_cut}
                 upd_specs.append(ns)

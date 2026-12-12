@@ -374,13 +374,16 @@ def _compute_rows_from_gmid(
     binom: list[list[int]],
     g_mid: list[list[list[tuple[int, int]]]],
     k_max: int = 250,
+    d_bits: int | None = None,
 ) -> list[tuple[int, list[tuple[int, tuple[int, int]]]]]:
     cn, sn, chyp, se, ce, ehyp = pyth
     assert cn > 0 and sn > 0 and chyp > 0 and se > 0 and ce > 0 and ehyp > 0
     assert cn * cn + sn * sn == chyp * chyp, f"non-Pythagorean (cn, sn, chyp): {(cn, sn, chyp)}"
     assert se * se + ce * ce == ehyp * ehyp, f"non-Pythagorean (se, ce, ehyp): {(se, ce, ehyp)}"
 
-    delta_bits = 0 if k_max == 250 else 256
+    eff_d_bits = (1024 if k_max == 250 else 1280) if d_bits is None else d_bits
+    assert eff_d_bits in (1024, 1280)
+    delta_bits = eff_d_bits - 1024
     half_delta = delta_bits // 2
     d_lag_b = 1 << (1024 + delta_bits)
     n_tot = 2 * k_max + 1
@@ -1083,12 +1086,8 @@ def _ensure_cayley_gamma_cached(cayley_path: Path, k_max: int = 250) -> None:
         d = len(cur)
         cur = [1] + [cur[j - 1] + cur[j] for j in range(1, d)] + [1]
         binom.append(cur)
-    if k_max == 250:
-        m_rows = _lag_mids_dyad256(u_arr, 18, sh_lag_bits=416, k_max=250, d_bits=1024)
-        sh_dot_bits = 720
-    else:
-        m_rows = _lag_mids_dyad256(u_arr, 18, sh_lag_bits=544, k_max=k_max, d_bits=1280)
-        sh_dot_bits = 848
+    m_rows = _lag_mids_dyad256(u_arr, 18, sh_lag_bits=544, k_max=k_max, d_bits=1280)
+    sh_dot_bits = 848
     _MP_STATE["cre"] = cre
     _MP_STATE["cim"] = cim
     _MP_STATE["binom"] = binom
@@ -1122,7 +1121,7 @@ def _compute_cayley_smoothed_rows(
         return _SMOOTH_CACHE[cache_key]
     _ensure_cayley_gamma_cached(cayley_path, k_max=k_max)
     rows_out = _compute_rows_from_gmid(
-        pyth, _SMOOTH_CACHE["cayley_binom"], _SMOOTH_CACHE["cayley_g_mid"], k_max=k_max
+        pyth, _SMOOTH_CACHE["cayley_binom"], _SMOOTH_CACHE["cayley_g_mid"], k_max=k_max, d_bits=1280
     )
     _SMOOTH_CACHE[cache_key] = rows_out
     return rows_out
@@ -1220,7 +1219,7 @@ def _format_cayley_smoothed_table_lean(
         lines.append("  [")
         lines.append(wrap_list(rsub, indent="    "))
         lines.append(f"  ]{rc_comma}")
-    chk_fn = "cayleySmoothedRowsCheck" if k_max == 250 else f"cayleySmoothedRowsCheckK {k_max}"
+    chk_fn = f"cayleySmoothedRowsCheckK {k_max}"
     chk_first = f"    {chk_fn} cayleyTCellU cayleyHarm16 {cn} {sn} {chyp} {se} {ce} {ehyp}"
     lines.extend(
         [
@@ -2812,26 +2811,16 @@ def build_expected_files(
         elif c["kind"] == "tcell_cayley":
             c_idx_m = ch_cayley_idx[m]
             assert c_idx_m is not None
-            tbl_kmax = cayley_table_kmax[c_idx_m]
             vn = _cayley_variant_names(c_idx_m)
             suf = vn["suf"]
             rows_ok = vn["rows_ok"]
-            if tbl_kmax == 250:
-                b_lines += [
-                    "  · dsimp only [newHChan, newHeadIntervals]",
-                    f"    rw [gSmoothed{suf}Lp_eq_nat]",
-                    "    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok",
-                    f"      hd{suf}R he{suf}R {rows_ok}",
-                    f"      (by simp [newQ{m}, ofListQ]) (memB_ofListQ newP{m} 251) (memB_ofListQ newQ{m} 251) n hn",
-                ]
-            else:
-                b_lines += [
-                    "  · dsimp only [newHChan, newHeadIntervals]",
-                    f"    rw [gSmoothed{suf}Lp_eq_nat]",
-                    "    exact mem_bivarT_cayleySmoothedK cayley_u_ok cayley_lut_ok cayley_harm_bound_ok",
-                    f"      hd{suf}R he{suf}R {rows_ok} (by decide) (by simp [newQ{m}, ofListQ])",
-                    f"      (memB_ofListQ newP{m} {k_len}) (memB_ofListQ newQ{m} {k_len}) n hn",
-                ]
+            b_lines += [
+                "  · dsimp only [newHChan, newHeadIntervals]",
+                f"    rw [gSmoothed{suf}Lp_eq_nat]",
+                "    exact mem_bivarT_cayleySmoothedK cayley_u_ok cayley_lut_ok cayley_harm_bound_ok",
+                f"      hd{suf}R he{suf}R {rows_ok} (by decide) (by simp [newQ{m}, ofListQ])",
+                f"      (memB_ofListQ newP{m} {k_len}) (memB_ofListQ newQ{m} {k_len}) n hn",
+            ]
         elif c["kind"] == "tig":
             b_lines += [
                 "  · dsimp only [newHChan, newHeadIntervals, gTigLp, memLp_fTig, fTig]",

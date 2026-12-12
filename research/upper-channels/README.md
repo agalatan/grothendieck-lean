@@ -120,3 +120,14 @@ runs are of 24 November 2026; [`INVENTORY.md`](INVENTORY.md) says where the logs
 ## Endpoint restrictions on rounding channels
 
 For the common-map class, high alternating score and high first coefficient each impose a restriction on transfer. If the absolute alternating score approaches one, the transfer slope approaches minus one. If the first coefficient approaches $\pi/4$, the entire series approaches the phase series and the slope approaches $\pi/2-1$. Both limits hold uniformly over convex mixtures and dimensions. [Proofs and explicit thresholds](STATUS.md#7-rigidity-of-the-transfer-slope).
+
+## Four sine harmonics and reflected phase correction (ledger §11)
+
+The replays in [`code/two-bounds-codex-0ee5/check.py`](code/two-bounds-codex-0ee5/check.py) (ledger 11.1) and [`code/beyond-codex-0ee5/certify.py`](code/beyond-codex-0ee5/certify.py) (ledger 11.2) assert the `K_cut = 250` `Parameters.lean`, `CayleySmoothedTable.lean`, `WideTigerOverlap.lean`, `CayleyTCellData.lean`, and `WideTigerData.lean` inputs from master commit `117e9ed40f0e31b7615215d9c77cab2cca92a117`. Because subsequent Lean certificates replace those live files, run both replays in a detached checkout of `117e9ed40f0e31b7615215d9c77cab2cca92a117`:
+
+```sh
+git worktree add --detach ../upper-replay 117e9ed40f0e31b7615215d9c77cab2cca92a117
+(cd ../upper-replay && python3 -IB research/upper-channels/code/two-bounds-codex-0ee5/check.py)
+(cd ../upper-replay && python3 -IB research/upper-channels/code/beyond-codex-0ee5/certify.py)
+git worktree remove ../upper-replay
+```

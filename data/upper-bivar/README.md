@@ -44,7 +44,7 @@ against the exact 128-bit smoothed overlap tables (`CayleySmoothedTable.lean` an
 `WideTigerOverlap.lean`) and certified by
 the part-minimizing `TM2` contour search in
 [`research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/`](../../research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/README.md)
-(`222` `ContourChecks/Channel*/Part*.lean` shards).
+(`215` `ContourChecks/Channel*/Part*.lean` shards, `219` files under `ContourChecks/`).
 
 Every disk-positivity check, piecewise-`j` sub-arc Simpson circle-mean bound, and rational
 tail comparison after full Parseval head-energy subtraction (`headParsevalLo`) reduces in
