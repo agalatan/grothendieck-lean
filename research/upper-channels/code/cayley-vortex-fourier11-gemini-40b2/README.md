@@ -103,10 +103,14 @@ and coarse arcs on the light channels save shards.
   `CayleySmoothedTable2.lean`), runs anti-aliased (`n_circ = 2048`) smooth-tail-gradient Perspective
   Toeplitz-SLP (`deg_p` up to `86`, `deg_q` up to `64` on `tcell_cayley`, `deg_p = 64` on
   `tig_wide32`), certifies sharded 1280-bit/1024-bit overlap tables (`CayleyShards/`,
-  `WideTigerShards/`) and `TM2` sub-arc contours (`229` `ContourChecks/Channel*/Part*.lean` shards,
-  `233` files under `ContourChecks/`), and emits the committed RLE32 mixed-first-difference
+  `WideTigerShards/`) and `TM2` sub-arc contours (`222` `ContourChecks/Channel*/Part*.lean` shards,
+  `226` files under `ContourChecks/`), and emits the committed RLE32 mixed-first-difference
   `CayleyTCellData.lean`, `WideTigerData.lean`, and 4-channel `data/upper-bivar/certificate.json`
   (`K_G^ℂ ≤ 1.4044638369`, `exact_D30 = 712015485019288593189226509130`).
 
-Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
-`python3 tools/gen_upper_bivar.py --check` replays the result.
+Re-run the single-table `K_cut = 402` search directly from the committed `data/upper-bivar/`
+seed inputs via `python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/run_wave14_joint_slp.py --k-cut 402 --single-table --rounds 2 --write`
+(by default `load_wide_tiger_base64` reads the 64-mode SOS base from `data/upper-bivar/wide_tiger.json`,
+or parses `wideTigNModes`/`wideTigCreStrs`/`wideTigCimStrs` if `--wt-base-lean` points to any
+`WideTigerData.lean`), and replay the committed Lean generators byte for byte with
+`python3 tools/gen_upper_cell_data.py --check && python3 tools/gen_upper_bivar.py --check`.

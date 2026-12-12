@@ -1,8 +1,10 @@
 # Bivariate smoothed-cell, phase, and reflected-tiger upper certificate
 
-This directory holds the exact rational input data (`certificate.json`) used by
-`tools/gen_upper_bivar.py` to generate the `Grothe/Upper/Bivariate/` Lean modules byte
-for byte (`AGENTS.md §13`).
+This directory holds the exact rational and integer input data (`certificate.json`,
+`cayley_tcell.json`, and `wide_tiger.json`) used by `tools/gen_upper_bivar.py` and
+`tools/gen_upper_cell_data.py` to generate `Grothe/Upper/Bivariate/`,
+`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`, and
+`Grothe/Upper/Rounding/Data/WideTigerData.lean` byte for byte (`AGENTS.md §13`).
 
 ## Mathematical summary
 
@@ -48,7 +50,7 @@ and 82-mode phase-corrected `WideTiger` map against the exact 1280-bit / 1024-bi
 (`CayleySmoothedTable.lean` and `WideTigerOverlap.lean`) and
 certified by the part-minimizing `TM2` contour search in
 [`research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/`](../../research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/README.md)
-(`229` `ContourChecks/Channel*/Part*.lean` shards, `233` files under `ContourChecks/`).
+(`222` `ContourChecks/Channel*/Part*.lean` shards, `226` files under `ContourChecks/`).
 
 Every disk-positivity check, piecewise-`j` sub-arc Simpson circle-mean bound, and rational
 tail comparison after full Parseval head-energy subtraction (`headParsevalLo`) reduces in
@@ -69,6 +71,7 @@ The continuous-to-discrete optimiser and exact certificate emitter that produced
 From the repository root:
 
 ```sh
+python3 tools/gen_upper_cell_data.py --check
 python3 tools/gen_upper_bivar.py --check
 lake build Grothe.Upper.Result
 ```
