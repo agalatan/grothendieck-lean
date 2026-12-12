@@ -1,4 +1,5 @@
-import Grothe.Chaos.Third.WickSix
+import Grothe.LowerAnalytic.JointSixthCore
+import Grothe.LowerAnalytic.WickChaos
 
 /-!
 # Moments, contractions, and pointwise cones for real third Gaussian chaos
@@ -24,16 +25,11 @@ Gaussian expectation `E` (`IsGaussianExpectation E`):
   and the `3 × 3` `(DF, Dτ, Dη)` Gram inequality.
 -/
 
-open Lean Elab Command in
-run_cmd do
-  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
-  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
-    elabCommand (← `(set_option allowUnsafeReducibility true in
-      attribute [local irreducible] $(mkIdent (pre ++ n))))
-
 open MvPolynomial
 
 namespace Grothe.Chaos.Third
+
+open Grothe.LowerAnalytic
 
 
 noncomputable section
@@ -132,7 +128,7 @@ variable [DecidableEq ι] {F : MvPolynomial ι ℝ}
 
 /-- Every second partial derivative of a third-chaos polynomial is a homogeneous linear form
 with coefficients `6 f_{kab}`. -/
-lemma Chaos3.pderiv2_eq_sum (hF : Chaos3 F) (a b : ι) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.pderiv2_eq_sum (hF : Chaos3 F) (a b : ι) :
     pderiv a (pderiv b F) = ∑ k, C (6 * cubicKernel F k a b) * X k := by
   have heig := hF.ouL_pderiv2 a b
   rw [ouL_apply] at heig
@@ -146,7 +142,7 @@ lemma Chaos3.pderiv2_eq_sum (hF : Chaos3 F) (a b : ι) :
   exact neg_inj.mp heig.symm
 
 /-- Exact quadratic-form representation `η = ∑_{i,j} M_{ij} X_i X_j`. -/
-lemma Chaos3.etaP_eq_quad (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.etaP_eq_quad (hF : Chaos3 F) :
     etaP F = ∑ i, ∑ j, C (gramM F i j) * (X i * X j) := by
   obtain ⟨h12, _, h23⟩ := cubicKernel_symm_all F
   have hcyc : ∀ k a b, cubicKernel F k a b = cubicKernel F a b k := fun k a b ↦ by
@@ -191,7 +187,7 @@ lemma Chaos3.etaP_eq_quad (hF : Chaos3 F) :
   simp only [Finset.mul_sum]
 
 /-- `∂_k η = 2 ∑_j M_{kj} X_j`. -/
-lemma Chaos3.pderiv_etaP (hF : Chaos3 F) (k : ι) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.pderiv_etaP (hF : Chaos3 F) (k : ι) :
     pderiv k (etaP F) = 2 * ∑ j, C (gramM F k j) * X j := by
   rw [hF.etaP_eq_quad, map_sum]
   have hrow : ∀ i, pderiv k (∑ j, C (gramM F i j) * (X i * X j))
@@ -218,7 +214,7 @@ lemma Chaos3.pderiv_etaP (hF : Chaos3 F) (k : ι) :
   rw [hsym]; ring
 
 /-- `∂_l ∂_k η = 2 M_{kl}`. -/
-lemma Chaos3.pderiv2_etaP (hF : Chaos3 F) (k l : ι) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.pderiv2_etaP (hF : Chaos3 F) (k l : ι) :
     pderiv l (pderiv k (etaP F)) = C (2 * gramM F k l) := by
   rw [hF.pderiv_etaP k, ofNat_mul_apply, map_sum]
   have h1 : ∑ j, pderiv l (C (gramM F k j) * X j)
@@ -230,7 +226,7 @@ lemma Chaos3.pderiv2_etaP (hF : Chaos3 F) (k l : ι) :
   · simp
 
 /-- `L τ = 4 (η - τ)`. -/
-lemma Chaos3.ouL_tauP
+lemma _root_.Grothe.LowerAnalytic.Chaos3.ouL_tauP
     (hF : Chaos3 F) : ouL (tauP F) = 4 * (etaP F - tauP F) := by
   unfold tauP etaP
   rw [ouL_C_mul, hF.ouL_gam]
@@ -246,10 +242,10 @@ section moments
 variable {E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ} (hE : IsGaussianExpectation E) {F : MvPolynomial ι ℝ}
 include hE
 
-lemma Chaos3.gE_tauP (hF : Chaos3 F) : E (tauP F) = E (F * F) := by
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_tauP (hF : Chaos3 F) : E (tauP F) = E (F * F) := by
   unfold tauP; rw [C_mul_apply, hF.gE_gam hE]; ring
 
-lemma Chaos3.gE_F_sq_tau_sub (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_F_sq_tau_sub (hF : Chaos3 F) :
     E (F ^ 2 * (tauP F - C (E (F * F)))) = (E (F ^ 4) - 3 * E (F ^ 2) ^ 2) / 3 := by
   have h := gE_mul_ouL hE (F * F * F) F
   rw [hF.eig, gam_mul_left, gam_mul_left, show F * F * F * -(3 * F) = -(3 * F ^ 4) by ring,
@@ -265,10 +261,10 @@ lemma Chaos3.gE_F_sq_tau_sub (hF : Chaos3 F) :
 
 variable [DecidableEq ι]
 
-lemma Chaos3.gE_etaP (hF : Chaos3 F) : E (etaP F) = E (F * F) := by
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_etaP (hF : Chaos3 F) : E (etaP F) = E (F * F) := by
   unfold etaP; rw [C_mul_apply, hF.gE_gam2 hE]; ring
 
-lemma Chaos3.trace_gramM
+lemma _root_.Grothe.LowerAnalytic.Chaos3.trace_gramM
     (hF : Chaos3 F) : ∑ i, gramM F i i = E (F * F) := by
   rw [hF.gE_sq_eq_kernel hE]
   unfold gramM kerG
@@ -281,7 +277,7 @@ lemma Chaos3.trace_gramM
     Finset.sum_congr rfl fun c _ ↦ sq (cubicKernel F a b c) |>.symm
 
 /-- `L η = -2 (η - E F²)`. -/
-lemma Chaos3.ouL_etaP (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.ouL_etaP (hF : Chaos3 F) :
     ouL (etaP F) = -(2 * (etaP F - C (E (F * F)))) := by
   unfold etaP
   rw [ouL_C_mul, hF.ouL_gam2, hF.gam3_eq hE]
@@ -289,7 +285,7 @@ lemma Chaos3.ouL_etaP (hF : Chaos3 F) :
   norm_num
 
 /-- `L ((1/2)(η - E F²)²) = w_η - 2 (η - E F²)²`. -/
-lemma Chaos3.ouL_etaP_sub_sq (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.ouL_etaP_sub_sq (hF : Chaos3 F) :
     ouL (C (1 / 2) * ((etaP F - C (E (F * F))) * (etaP F - C (E (F * F)))))
       = wEtaP F - 2 * ((etaP F - C (E (F * F))) * (etaP F - C (E (F * F)))) := by
   set d := etaP F - C (E (F * F))
@@ -304,7 +300,7 @@ lemma Chaos3.ouL_etaP_sub_sq (hF : Chaos3 F) :
 
 /-- **Master `η - E F²` expectation formula**: for every polynomial `P`,
 `E[P (η - E F²)] = ∑_{i,j} M_{ij} E[∂_j ∂_i P]`. -/
-theorem Chaos3.gE_mul_etaP_sub (hF : Chaos3 F) (P : MvPolynomial ι ℝ) :
+theorem _root_.Grothe.LowerAnalytic.Chaos3.gE_mul_etaP_sub (hF : Chaos3 F) (P : MvPolynomial ι ℝ) :
     E (P * (etaP F - C (E (F * F)))) = ∑ i, ∑ j, gramM F i j * E (pderiv j (pderiv i P)) := by
   set d := etaP F - C (E (F * F))
   have hd_ouL : ouL d = -(2 * d) := by
@@ -326,11 +322,11 @@ theorem Chaos3.gE_mul_etaP_sub (hF : Chaos3 F) (P : MvPolynomial ι ℝ) :
     rw [C_mul_apply, hE.ibp]
   linarith
 
-lemma Chaos3.gE_eta_sub_zero
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_eta_sub_zero
     (hF : Chaos3 F) : E (etaP F - C (E (F * F))) = 0 := by
   rw [map_sub, hF.gE_etaP hE, gE_C hE, sub_self]
 
-lemma Chaos3.gE_eta_sub_sq (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_eta_sub_sq (hF : Chaos3 F) :
     E ((etaP F - C (E (F * F))) ^ 2) = 2 * invM F := by
   rw [sq, hF.gE_mul_etaP_sub hE, invM_eq_sum_sq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -339,12 +335,12 @@ lemma Chaos3.gE_eta_sub_sq (hF : Chaos3 F) :
   simp only [map_sub, pderiv_C, sub_zero, hF.pderiv2_etaP i j, gE_C hE]
   ring
 
-lemma Chaos3.gE_wEtaP (hF : Chaos3 F) : E (wEtaP F) = 4 * invM F := by
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_wEtaP (hF : Chaos3 F) : E (wEtaP F) = 4 * invM F := by
   have h := gE_ouL hE (C (1 / 2) * ((etaP F - C (E (F * F))) * (etaP F - C (E (F * F)))))
   rw [hF.ouL_etaP_sub_sq hE, map_sub, ofNat_mul_apply, ← sq, hF.gE_eta_sub_sq hE] at h
   linarith
 
-lemma Chaos3.gE_pderiv_eta_mul (hF : Chaos3 F) (i j : ι) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_pderiv_eta_mul (hF : Chaos3 F) (i j : ι) :
     E (pderiv i (etaP F) * pderiv j (etaP F)) = 4 * ∑ k, gramM F i k * gramM F j k := by
   rw [hF.pderiv_etaP i, hF.pderiv_etaP j]
   have hexp : (2 * ∑ a, C (gramM F i a) * X a) * (2 * ∑ b, C (gramM F j b) * X b)
@@ -367,7 +363,7 @@ lemma Chaos3.gE_pderiv_eta_mul (hF : Chaos3 F) (i j : ι) :
     · ring
   simp only [hrow, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
 
-lemma Chaos3.gE_eta_sub_cube (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_eta_sub_cube (hF : Chaos3 F) :
     E ((etaP F - C (E (F * F))) ^ 3) = 8 * invT3M F := by
   set d := etaP F - C (E (F * F))
   rw [show d ^ 3 = d ^ 2 * d by ring, hF.gE_mul_etaP_sub hE (d ^ 2)]
@@ -394,7 +390,7 @@ lemma Chaos3.gE_eta_sub_cube (hF : Chaos3 F) :
   refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   rw [gramM_symm F j k, gramM_symm F i j]; ring
 
-lemma Chaos3.gE_eta_sub_four (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_eta_sub_four (hF : Chaos3 F) :
     E ((etaP F - C (E (F * F))) ^ 4) = 12 * invM F ^ 2 + 48 * invT4M F := by
   set d := etaP F - C (E (F * F))
   rw [show d ^ 4 = d ^ 3 * d by ring, hF.gE_mul_etaP_sub hE (d ^ 3)]
@@ -456,7 +452,7 @@ lemma Chaos3.gE_eta_sub_four (hF : Chaos3 F) :
     refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
     rw [gramM_symm F k l]; ring
 
-lemma Chaos3.gE_tau_eta_sub (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_tau_eta_sub (hF : Chaos3 F) :
     E ((tauP F - C (E (F * F))) * (etaP F - C (E (F * F)))) = 4 * invM F := by
   set dt := tauP F - C (E (F * F))
   set de := etaP F - C (E (F * F))
@@ -472,7 +468,7 @@ lemma Chaos3.gE_tau_eta_sub (hF : Chaos3 F) :
     hF.gE_eta_sub_sq hE] at hsym
   linarith
 
-lemma Chaos3.gE_wTauEtaP
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_wTauEtaP
     (hF : Chaos3 F) : E (wTauEtaP F) = 8 * invM F := by
   set dt := tauP F - C (E (F * F))
   set de := etaP F - C (E (F * F))
@@ -485,7 +481,7 @@ lemma Chaos3.gE_wTauEtaP
     hF.gE_tau_eta_sub hE] at hibp
   linarith
 
-lemma Chaos3.gE_pderiv_F_mul (hF : Chaos3 F) (i j : ι) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_pderiv_F_mul (hF : Chaos3 F) (i j : ι) :
     E (pderiv i F * pderiv j F) = 3 * gramM F i j := by
   obtain ⟨h12, _, h23⟩ := cubicKernel_symm_all F
   have hcyc : ∀ k a b, cubicKernel F k a b = cubicKernel F a b k := fun k a b ↦ by
@@ -512,7 +508,7 @@ lemma Chaos3.gE_pderiv_F_mul (hF : Chaos3 F) (i j : ι) :
     map_neg, ofNat_mul_apply, hgam] at hibp
   linarith
 
-lemma Chaos3.gE_F_mul_pderiv2 (hF : Chaos3 F) (i j : ι) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_F_mul_pderiv2 (hF : Chaos3 F) (i j : ι) :
     E (F * pderiv j (pderiv i F)) = 0 := by
   have hsym := gE_mul_ouL_comm hE F (pderiv j (pderiv i F))
   rw [hF.ouL_pderiv2 j i, hF.eig,
@@ -521,7 +517,7 @@ lemma Chaos3.gE_F_mul_pderiv2 (hF : Chaos3 F) (i j : ι) :
     map_neg, map_neg, ofNat_mul_apply] at hsym
   linarith
 
-lemma Chaos3.gE_F_sq_eta_sub (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_F_sq_eta_sub (hF : Chaos3 F) :
     E (F ^ 2 * (etaP F - C (E (F * F)))) = 6 * invM F := by
   rw [hF.gE_mul_etaP_sub hE (F ^ 2), invM_eq_sum_sq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -534,11 +530,11 @@ lemma Chaos3.gE_F_sq_eta_sub (hF : Chaos3 F) :
     hF.gE_F_mul_pderiv2 hE i j, gramM_symm F j i]
   ring
 
-lemma Chaos3.wick4_inv (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.wick4_inv (hF : Chaos3 F) :
     E (F ^ 4) - 3 * E (F ^ 2) ^ 2 = 36 * invM F + 54 * invU F := by
   rw [hF.wick4 hE]; unfold invM invU; ring
 
-lemma Chaos3.gE_tau_sub_sq (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_tau_sub_sq (hF : Chaos3 F) :
     E ((tauP F - C (E (F * F))) ^ 2) = 8 * invM F + 6 * invU F := by
   set dt := tauP F - C (E (F * F))
   set de := etaP F - C (E (F * F))
@@ -567,7 +563,7 @@ lemma Chaos3.gE_tau_sub_sq (hF : Chaos3 F) :
   rw [hF2] at hw4
   linarith
 
-lemma Chaos3.gE_wTauP
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_wTauP
     (hF : Chaos3 F) : E (wTauP F) = 16 * invM F + 24 * invU F := by
   set dt := tauP F - C (E (F * F))
   set de := etaP F - C (E (F * F))
@@ -778,7 +774,7 @@ variable [DecidableEq ι] {E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ} (hE : IsGaus
 include hE
 
 /-- Signed sixth-cumulant bound retaining `-4320 tr(M³)`. -/
-theorem Chaos3.wick6_signed_le (hF : Chaos3 F) :
+theorem _root_.Grothe.LowerAnalytic.Chaos3.wick6_signed_le (hF : Chaos3 F) :
     E (F ^ 6) - 15 * E (F ^ 4) * E (F ^ 2) + 30 * E (F ^ 2) ^ 3
       ≤ 216 * (135 / 2 * invU F * √(invU F) + 45 * invU F * √(invM F)
           + 150 * invM F * √(invU F)) - 4320 * invT3M F := by
@@ -815,7 +811,7 @@ theorem Chaos3.wick6_signed_le (hF : Chaos3 F) :
   linarith
 
 /-- Unconditional sixth-cumulant upper bound `κ₆(F) ≤ 67 κ₄(F)^{3/2}` for real third chaos. -/
-theorem Chaos3.wick6_le_67 (hF : Chaos3 F) :
+theorem _root_.Grothe.LowerAnalytic.Chaos3.wick6_le_67 (hF : Chaos3 F) :
     E (F ^ 6) - 15 * E (F ^ 4) * E (F ^ 2) + 30 * E (F ^ 2) ^ 3
       ≤ 67 * (E (F ^ 4) - 3 * E (F ^ 2) ^ 2) * √(E (F ^ 4) - 3 * E (F ^ 2) ^ 2) := by
   have hsig := hF.wick6_signed_le hE
@@ -866,7 +862,7 @@ theorem Chaos3.wick6_le_67 (hF : Chaos3 F) :
   linarith
 
 /-- Exact Gaussian bound `E[ν²] ≤ 9 tr(M³) + 6 m √m`. -/
-theorem Chaos3.gE_nuP_sq_le (hF : Chaos3 F) :
+theorem _root_.Grothe.LowerAnalytic.Chaos3.gE_nuP_sq_le (hF : Chaos3 F) :
     E (nuP F ^ 2) ≤ 9 * invT3M F + 6 * invM F * √(invM F) := by
   obtain ⟨h12, _, h23⟩ := cubicKernel_symm_all F
   have hcyc : ∀ k a b, cubicKernel F k a b = cubicKernel F a b k := fun k a b ↦ by
@@ -1149,7 +1145,7 @@ section pointwise_chaos3
 variable [DecidableEq ι] {F : MvPolynomial ι ℝ}
 
 /-- Pointwise operator-norm bound `w_η(x) ≤ 4 √m η(x)`. -/
-lemma Chaos3.eval_wEtaP_le (hF : Chaos3 F) (x : ι → ℝ) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.eval_wEtaP_le (hF : Chaos3 F) (x : ι → ℝ) :
     eval x (wEtaP F) ≤ 4 * √(invM F) * eval x (etaP F) := by
   obtain ⟨h12, _, h23⟩ := cubicKernel_symm_all F
   have hcyc : ∀ k a b, cubicKernel F k a b = cubicKernel F a b k := fun k a b ↦ by
@@ -1233,7 +1229,7 @@ lemma Chaos3.eval_wEtaP_le (hF : Chaos3 F) (x : ι → ℝ) :
   rw [hw]; linarith
 
 /-- Pointwise operator-norm bound `ν(x)² ≤ 3 √m τ(x) η(x)`. -/
-lemma Chaos3.eval_nuP_sq_le (hF : Chaos3 F) (x : ι → ℝ) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.eval_nuP_sq_le (hF : Chaos3 F) (x : ι → ℝ) :
     eval x (nuP F) ^ 2 ≤ 3 * √(invM F) * eval x (tauP F) * eval x (etaP F) := by
   have h2nu : 2 * eval x (nuP F) = ∑ i, eval x (pderiv i F) * eval x (pderiv i (etaP F)) := by
     unfold nuP gam

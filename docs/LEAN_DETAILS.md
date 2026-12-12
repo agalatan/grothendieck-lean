@@ -83,10 +83,11 @@ The same [node caps](CAPS.md) also supply the three threshold estimates and one 
 
 **Sharp cubic radius and antiholomorphic Stein calculus.** The main proof bounds the first moment of a normalized
 circular cubic by the sharp $\mathbb{E}|q| < (\sqrt\pi/2)\|q\|_2$ (`first_moment_lt_sqrt_pi_div_two_unit`), proved in
-the standalone [`Grothe/Chaos/Third/`](../Grothe/Chaos/Third/) from the sharp real inequality
+[`Grothe/Chaos/Third/`](../Grothe/Chaos/Third/) from the sharp real inequality
 $\mathbb{E}|F| \le \sqrt{2/\pi}\,\|F\|_2$ on the real third chaos and averaging over the phase of $q$.
-[`ThirdChaosBridge.lean`](../Grothe/LowerAnalytic/ThirdChaosBridge.lean) transfers it to the definitions of
-`Grothe.LowerAnalytic` (they agree by `rfl`), and [`WitnessCap.lean`](../Grothe/LowerAnalytic/WitnessCap.lean) lifts
+`Grothe/Chaos/Third/` uses the Gaussian, Ornstein–Uhlenbeck and Wick definitions of `Grothe.LowerAnalytic`;
+[`ThirdChaosBridge.lean`](../Grothe/LowerAnalytic/ThirdChaosBridge.lean) states the bounds in the forms the
+main proof uses, and [`WitnessCap.lean`](../Grothe/LowerAnalytic/WitnessCap.lean) lifts
 it to the Hilbert-space submodule $H_{2,1}$ (`integral_norm_H21_lt_sqrt_pi_div_two`,
 `norm_starProjection_H21_lt_sqrt_pi_div_two`, `norm_QkOf_le_sqrt_pi_div_two`).
 [`BufferedCubicRadius.lean`](../Grothe/LowerAnalytic/BufferedCubicRadius.lean) proves all-buffer complex PVD

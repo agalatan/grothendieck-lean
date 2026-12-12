@@ -26,16 +26,9 @@ of `Grothe/Chaos/Third/Statement.lean`:
      norm is positive.
 -/
 
-open Lean Elab Command in
-run_cmd do
-  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
-  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
-    elabCommand (← `(set_option allowUnsafeReducibility true in
-      attribute [local irreducible] $(mkIdent (pre ++ n))))
-
 namespace Grothe.Chaos.Third.Statement
 
-open Filter MeasureTheory MvPolynomial Grothe.Chaos.Third
+open Filter MeasureTheory MvPolynomial Grothe.Chaos.Third Grothe.LowerAnalytic
 open scoped ComplexConjugate
 
 noncomputable section

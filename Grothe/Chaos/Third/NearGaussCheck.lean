@@ -25,6 +25,8 @@ near-Gaussian expansion on `V₃(ℝᵈ)`:
 
 namespace Grothe.Chaos.Third
 
+open Grothe.LowerAnalytic
+
 /-- Mesh count `N = 256` on `[0, 1023/1024]`. -/
 def nearGaussN : ℕ := 256
 

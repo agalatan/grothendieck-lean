@@ -21,16 +21,11 @@ and `List ι`:
   `E[U₂⁴] ≤ 15 E[U₂²]²` and `E[U₄⁴] ≤ 639 E[U₄²]²`.
 -/
 
-open Lean Elab Command in
-run_cmd do
-  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
-  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
-    elabCommand (← `(set_option allowUnsafeReducibility true in
-      attribute [local irreducible] $(mkIdent (pre ++ n))))
-
 open Finset MeasureTheory MvPolynomial
 
 namespace Grothe.Chaos.Third
+
+open Grothe.LowerAnalytic
 
 
 noncomputable section
@@ -782,14 +777,14 @@ def uTotP (F : MvPolynomial (Fin d) ℝ) : MvPolynomial (Fin d) ℝ :=
 lemma uTotP_eq_add (F : MvPolynomial (Fin d) ℝ) : uTotP F = u2P F + u4P F := by
   unfold uTotP u2P u4P; ring
 
-lemma Chaos3.ouL_u2P {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.ouL_u2P {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     ouL (u2P F) = -(C 2 * u2P F) := by
   have hE := gaussE_isGaussianExpectation d
   unfold u2P
   rw [ofNat_mul_apply, map_sub, hF.ouL_etaP hE, ouL_C, sub_zero, map_ofNat]
   ring
 
-lemma Chaos3.ouL_u4P {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.ouL_u4P {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     ouL (u4P F) = -(C 4 * u4P F) := by
   have hE := gaussE_isGaussianExpectation d
   unfold u4P
@@ -808,7 +803,7 @@ def kerU2 (F : MvPolynomial (Fin d) ℝ) (l : List (Fin d)) : ℝ :=
 lemma isPermInv_kerU2 (F : MvPolynomial (Fin d) ℝ) : IsPermInv (kerU2 F) :=
   isPermInv_symmMultiset 2 (rawKerU2 F)
 
-lemma Chaos3.u2P_eq_wickSum
+lemma _root_.Grothe.LowerAnalytic.Chaos3.u2P_eq_wickSum
     {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     u2P F = wickSum 2 (kerU2 F) := by
   have hE := gaussE_isGaussianExpectation d
@@ -877,7 +872,7 @@ lemma kerDF_pair (F : MvPolynomial (Fin d) ℝ) (i c b : Fin d) :
   rw [Finset.sum_congr rfl hval, Finset.sum_const, nsmul_eq_mul,
     mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hcard0)]
 
-lemma Chaos3.pderiv_eq_wickSum2
+lemma _root_.Grothe.LowerAnalytic.Chaos3.pderiv_eq_wickSum2
     {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) (i : Fin d) :
     pderiv i F = wickSum 2 (kerDF F i) := by
   set D := pderiv i F - wickSum 2 (kerDF F i)
@@ -916,7 +911,7 @@ def kerU4 (F : MvPolynomial (Fin d) ℝ) (l : List (Fin d)) : ℝ :=
 lemma isPermInv_kerU4 (F : MvPolynomial (Fin d) ℝ) : IsPermInv (kerU4 F) :=
   isPermInv_symmMultiset 4 (rawKerU4 F)
 
-lemma Chaos3.u4P_eq_wickSum
+lemma _root_.Grothe.LowerAnalytic.Chaos3.u4P_eq_wickSum
     {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     u4P F = wickSum 4 (kerU4 F) := by
   change u4P F = wickSum 4 (fun l ↦ symmMultiset 4 (rawKerU4 F) (Multiset.ofList l))
@@ -986,7 +981,7 @@ lemma Chaos3.u4P_eq_wickSum
   rwa [hcancel, hcancel] at h8
 
 /-- Exact `L²` norms and cumulant relation for `u2P F`, `u4P F`, `uTotP F`. -/
-lemma Chaos3.gE_u2P_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_u2P_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (u2P F ^ 2) = 72 * invM F := by
   have hE := gaussE_isGaussianExpectation d
   unfold u2P
@@ -995,7 +990,7 @@ lemma Chaos3.gE_u2P_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
   rw [mul_pow, h6sq, C_mul_apply, hF.gE_eta_sub_sq hE]
   ring
 
-lemma Chaos3.gE_u4P_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_u4P_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (u4P F ^ 2) = 54 * invU F := by
   have hE := gaussE_isGaussianExpectation d
   set dt := tauP F - C (gaussE d (F * F))
@@ -1007,7 +1002,7 @@ lemma Chaos3.gE_u4P_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     hF.gE_tau_sub_sq hE, hF.gE_tau_eta_sub hE, hF.gE_eta_sub_sq hE]
   ring
 
-lemma Chaos3.gE_uTotP_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_uTotP_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (uTotP F ^ 2) = gaussE d (u2P F ^ 2) + gaussE d (u4P F ^ 2) := by
   have hE := gaussE_isGaussianExpectation d
   have horth : gaussE d (u2P F * u4P F) = 0 :=
@@ -1016,14 +1011,14 @@ lemma Chaos3.gE_uTotP_sq {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     map_add, map_add, ofNat_mul_apply, horth]
   ring
 
-lemma Chaos3.kappa4_eq_u2_u4
+lemma _root_.Grothe.LowerAnalytic.Chaos3.kappa4_eq_u2_u4
     {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (F ^ 4) - 3 * gaussE d (F ^ 2) ^ 2
       = 1 / 2 * gaussE d (u2P F ^ 2) + gaussE d (u4P F ^ 2) := by
   have hE := gaussE_isGaussianExpectation d
   rw [hF.wick4_inv hE, hF.gE_u2P_sq, hF.gE_u4P_sq]; ring
 
-lemma Chaos3.u4P_sq_le {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
+lemma _root_.Grothe.LowerAnalytic.Chaos3.u4P_sq_le {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (u4P F ^ 2) ≤ 3 / 4 * gaussE d (u2P F ^ 2) := by
   rw [hF.gE_u4P_sq, hF.gE_u2P_sq]
   linarith [invU_le_invM F]
@@ -1046,7 +1041,7 @@ lemma ouL_prodProj (F : MvPolynomial (Fin d) ℝ) (j k l : ℕ) :
     · simp
   · simp
 
-lemma Chaos3.u_mul_eq_sum_prodProj
+lemma _root_.Grothe.LowerAnalytic.Chaos3.u_mul_eq_sum_prodProj
     {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F)
     {j k : ℕ} (hj : j = 2 ∨ j = 4) (hk : k = 2 ∨ k = 4) :
     (if j = 2 then u2P F else u4P F) * (if k = 2 then u2P F else u4P F)
@@ -1075,7 +1070,7 @@ lemma Chaos3.u_mul_eq_sum_prodProj
     ring
 
 /-- Contraction `L²` bound matching `nearGaussContrSqExact`. -/
-lemma Chaos3.gE_prodProj_sq_le
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_prodProj_sq_le
     {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F)
     {j k l : ℕ} (hj : j = 2 ∨ j = 4) (hk : k = 2 ∨ k = 4)
     (hl : l = 0 ∨ l = 2 ∨ l = 4 ∨ l = 6 ∨ l = 8) :
@@ -1188,7 +1183,7 @@ private lemma gE_five_chaos_sq (P0 P2 P4 P6 P8 : MvPolynomial (Fin d) ℝ)
   simp only [map_add, o02, o04, o06, o08, o24, o26, o28, o46, o48, o68, add_zero]
 
 /-- `E[U₂⁴] ≤ 15 E[U₂²]²` (`1 + 8 + 6 = 15`). -/
-lemma Chaos3.gE_u2P_four_le
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_u2P_four_le
     {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (u2P F ^ 4) ≤ 15 * gaussE d (u2P F ^ 2) ^ 2 := by
   have hmul := hF.u_mul_eq_sum_prodProj (Or.inl rfl) (Or.inl rfl)
@@ -1209,7 +1204,7 @@ lemma Chaos3.gE_u2P_four_le
     show gaussE d (u2P F ^ 2) * gaussE d (u2P F ^ 2) = gaussE d (u2P F ^ 2) ^ 2 from (sq _).symm]
 
 /-- `E[U₄⁴] ≤ 639 E[U₄²]²` (`1 + 32 + 216 + 320 + 70 = 639`). -/
-lemma Chaos3.gE_u4P_four_le
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_u4P_four_le
     {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (u4P F ^ 4) ≤ 639 * gaussE d (u4P F ^ 2) ^ 2 := by
   have hmul := hF.u_mul_eq_sum_prodProj (Or.inr rfl) (Or.inr rfl)

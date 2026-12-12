@@ -25,17 +25,12 @@ overhead):
    `|kernelJ k l ε x - cCenter k l ε| ≤ (A + B |x|) / 10⁶ + bdryErr k l ε * (1 + x²)`.
 -/
 
-open Lean Elab Command in
-run_cmd do
-  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
-  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
-    elabCommand (← `(set_option allowUnsafeReducibility true in
-      attribute [local irreducible] $(mkIdent (pre ++ n))))
-
 open Finset Filter MeasureTheory Real Set
 open scoped Topology
 
 namespace Grothe.Chaos.Third
+
+open Grothe.LowerAnalytic
 
 
 noncomputable section
@@ -479,6 +474,15 @@ lemma hasDerivAt_steinPhi (x : ℝ) : HasDerivAt steinPhi (steinPhi' x) x := by
     _ = x * (Real.exp (x ^ 2 / 2)
           * ∫ t in (0 : ℝ)..x, (|t| - cGauss) * Real.exp (-t ^ 2 / 2))
         + |x| - cGauss := by rw [hcancel]; ring
+
+/-- `rᵏ e^{−r²/2}` is Lebesgue integrable. -/
+private lemma integrable_pow_mul_exp (k : ℕ) :
+    Integrable (fun r : ℝ ↦ r ^ k * Real.exp (-r ^ 2 / 2)) := by
+  have h := (integrable_gaussian_iff (fun t ↦ t ^ k)).mp (integrable_pow_gaussian k)
+  refine (h.const_mul (Real.sqrt (2 * Real.pi))).congr (Filter.Eventually.of_forall fun x ↦ ?_)
+  simp only [ProbabilityTheory.gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
+  have : Real.sqrt (2 * Real.pi) ≠ 0 := by positivity
+  field_simp
 
 /-- Half-line Gaussian integral `∫₀^∞ exp(-t²/2) dt = 1 / cGauss`. -/
 private lemma integral_exp_half_Ioi :

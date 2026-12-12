@@ -1,12 +1,13 @@
-import Mathlib.Data.Rat.Defs
-import Mathlib.Data.Nat.Choose.Basic
+import Grothe.LowerAnalytic.AntiSteinRowCheck
 
 /-!
 # Computable pure-integer Bernstein checker for real third-chaos SOS slab certificates
 
-This standalone module verifies each of the 24 real third-chaos (`Chaos3`) Malliavin–Stein SOS
+This module verifies each of the 24 real third-chaos (`Chaos3`) Malliavin–Stein SOS
 slab witnesses (`Grothe/Chaos/Third/Rows/Row00.lean`..`Row23.lean`) via proof-producing kernel
-reduction (`decide +kernel`) with zero heavy analysis imports.
+reduction (`decide +kernel`) with zero heavy analysis imports. The list-polynomial operations and
+the Bernstein conversions (`pAdd`, `pMul`, `pAffine`, `pScalePow`, `toBernSeg`, `toBernRay`,
+`dcSplit`) are those of `Grothe/LowerAnalytic/RadiusRowCheck.lean` and `AntiSteinRowCheck.lean`.
 
 Every finite-segment check (`k = 0, …, K - 1`) is performed in pure `List Int` arithmetic in the
 local unit coordinate `w = (r - a_k) / h_k ∈ [0, 1]` at the universal integer scale
@@ -17,80 +18,7 @@ Analytic soundness (`chaos3SOSRow_sound`) is proved in `Grothe/Chaos/Third/SOSSo
 
 namespace Grothe.Chaos.Third
 
-/-! ### Pure-integer univariate polynomial operations and Bernstein subdivision -/
-
-def pAdd : List Int → List Int → List Int
-  | [], q => q
-  | p, [] => p
-  | a :: p, b :: q => (a + b) :: pAdd p q
-
-def pSub : List Int → List Int → List Int
-  | [], q => q.map (- ·)
-  | p, [] => p
-  | a :: p, b :: q => (a - b) :: pSub p q
-
-def pScale (c : Int) (p : List Int) : List Int :=
-  p.map (c * ·)
-
-def pMul : List Int → List Int → List Int
-  | [], _ => []
-  | a :: p, q => pAdd (pScale a q) (0 :: pMul p q)
-
-/-- Check that all coefficients past degree `d` vanish. -/
-def pTrimOK (d : ℕ) (p : List Int) : Bool :=
-  (p.drop (d + 1)).all (· == 0)
-
-/-- Horner composition `p(a + w t)` truncated to degree `d`. -/
-def pAffineAux (p : List Int) (a w : Int) : ℕ → List Int → List Int
-  | 0, acc => acc
-  | j + 1, acc => pAffineAux p a w j (pAdd (pMul acc [a, w]) [p.getD j 0])
-
-def pAffine (p : List Int) (d : ℕ) (a w : Int) : List Int :=
-  pAffineAux p a w (d + 1) []
-
-/-- `D^d * p(x / D) = ∑_{k=0}^d (p_k * D^{d-k}) x^k`. -/
-def pScalePow (D : Int) (d : ℕ) (p : List Int) : List Int :=
-  (List.range (d + 1)).map fun k ↦ p.getD k 0 * D ^ (d - k)
-
-/-- `lcm_{k ≤ d} C(d, k)`. -/
-def lcmChoose (d : ℕ) : ℕ :=
-  (List.range (d + 1)).foldl (fun acc j ↦ Nat.lcm acc (d.choose j)) 1
-
-/-- Scaled integer Bernstein coefficients of `p(a + w t)` on `t ∈ [0, 1]` (scale `lcmChoose d`). -/
-def toBernSeg (p : List Int) (d : ℕ) (a w : Int) : List Int :=
-  let q := pAffine p d a w
-  let M := lcmChoose d
-  (List.range (d + 1)).map fun m ↦
-    (List.range (m + 1)).foldl (fun acc k ↦
-      acc + q.getD k 0 * ((m.choose k * (M / d.choose k) : ℕ) : Int)) 0
-
-/-- Scaled integer Bernstein coefficients of `(1 - t)^d p(a + w t / (1 - t))` on `t ∈ [0, 1)`. -/
-def toBernRay (p : List Int) (d : ℕ) (a w : Int) : List Int :=
-  let q := pAffine p d a w
-  let M := lcmChoose d
-  (List.range (d + 1)).map fun k ↦
-    q.getD k 0 * ((M / d.choose k : ℕ) : Int)
-
-/-- One unscaled de Casteljau sum step `b_i ↦ b_i + b_{i+1}`. -/
-def dcStep : List Int → List Int
-  | x :: y :: rest => (x + y) :: dcStep (y :: rest)
-  | _ => []
-
-/-- Build left and right half Bernstein vectors (scaled by `2^d`) in one pass. -/
-def dcSplitAux : ℕ → List Int → List Int → List Int × List Int
-  | 0, [x], rAcc => ([x], x :: rAcc)
-  | 0, _, rAcc => ([], rAcc)
-  | k + 1, cur, rAcc =>
-    let h := cur.headD 0
-    let t := cur.getLastD 0
-    let sh : Int := (2 : Int) ^ (k + 1)
-    let (ls, rs) := dcSplitAux k (dcStep cur) ((t * sh) :: rAcc)
-    ((h * sh) :: ls, rs)
-
-def dcSplit (b : List Int) : List Int × List Int :=
-  match b with
-  | [] => ([], [])
-  | _ :: _ => dcSplitAux (b.length - 1) b []
+open Grothe.LowerAnalytic
 
 /-! ### Fixed integer scales -/
 
