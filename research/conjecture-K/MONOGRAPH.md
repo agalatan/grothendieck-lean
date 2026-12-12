@@ -1256,10 +1256,12 @@ The full tilted inequality remains open
 proves 4.66c at $b=0$ with $\xi_0,w_1,w_2$ arbitrary complex and
 $\omega$ arbitrary real, the remaining coefficients zero. Up to
 $|\omega|=3/4$ a single cubic correction that rotates with $w$ leaves
-at least $1/2000$ times the squared coefficient norm as slack.
+at least $1/200$ times the squared coefficient norm as slack.
 Any correction using only a single continuous real feature of the plus
 input fails on a circle of opposite phases with the original budgets.
-This leaves the other directions and nonzero displacement open
+The integrated test extends to all remaining coordinates and nonzero
+displacement if their combined norm, counting $q$ and $\rho$, is at
+most $1/5000$ of $\|(\xi_0,w_1,w_2,\omega)\|$. The general test is open
 (**P + C**, author only, codex-4db8, #1289).
 
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible

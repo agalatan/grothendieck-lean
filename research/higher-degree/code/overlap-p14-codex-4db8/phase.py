@@ -3,7 +3,7 @@
 python3 -IB phase.py with python-flint and C++17. See PHASE.md.
 """
 
-from math import comb
+from math import comb, factorial
 import os
 from pathlib import Path
 import subprocess
@@ -18,7 +18,7 @@ import interact as h  # noqa: E402
 
 p = h.p
 ctx.prec = 176
-reserve = R(1)/2000
+reserve = R(1)/200
 
 
 def cost(x, y):
@@ -27,11 +27,11 @@ def cost(x, y):
 
 # Rational proposals only. Their construction is not used in the proof.
 profile = [
-    (13, 65, 144, 124), (70, 66, -615, 224), (171, 391, -967, 622),
-    (315, 585, -1185, 925), (500, 798, -688, 939), (722, 420, -778, 1106),
-    (979, -133, -832, 945), (1267, -794, -927, 957), (1581, -1706, -575, 1065),
-    (1916, -2954, -395, 1486), (2268, -4666, -1126, 2164), (2631, -6297, -1586, 2936),
-    (3000, -5838, -2428, 5172), (6001, -10000, -8000, 3300),
+    (13, 65, 144, 124), (70, 66, -615, 224), (171, 483, -912, 620),
+    (315, 702, -1062, 967), (500, 828, -519, 1005), (722, 453, -707, 1177),
+    (979, -124, -857, 908), (1267, -855, -1062, 916), (1581, -1811, -718, 1105),
+    (1916, -3018, -466, 1445), (2268, -4670, -1152, 2139), (2631, -6301, -1591, 2928),
+    (3000, -5861, -2422, 5170), (6001, -10001, -8000, 3300),
 ]
 
 
@@ -112,7 +112,66 @@ def minus(s):
     return v
 
 
+def gram(c, d, m):
+    """Integrate a product whose odd powers vanish."""
+    if any((i+j)%2 and not (a == 0 or b == 0)
+           for i,a in enumerate(c) for j,b in enumerate(d)):
+        raise ArithmeticError("odd product")
+    return sum(a*b*m[(i+j)//2] for i,a in enumerate(c) for j,b in enumerate(d))
+
+
+def radial_bounds():
+    """Check the exterior and inverse-radius norms directly from the radial fields."""
+    W, u, B, c, d = coeffs(R(1), R(0))
+    _, _, _, e, f = coeffs(R(0), R(1))
+    # W/r is a quadratic in T. The same constant term divides the two tails.
+    if not (all(W[i] == 0 for i in (0, 2, 4))
+            and W[1] > R(1)/2 and W[3] > 0 and W[5] > 0):
+        raise ArithmeticError("radial profile")
+
+    def primary(m, bound):
+        a = (gram(c,c,m)+gram(d,d,m))/2
+        b = (gram(e,e,m)+gram(f,f,m))/2
+        h = (gram(c,e,m)+gram(d,f,m))/2
+        if not (gram(u,u,m) < bound and gram(B,B,m) < bound
+                and a < bound and (bound-a)*(bound-b) > h*h):
+            raise ArithmeticError("Gaussian norms")
+
+    primary([factorial(k) for k in range(6)], (R(105)/100)**2)
+    # Twice the inverse-radius moments. E[2 T^k/r] = 2 Gamma(k+1/2).
+    m = [2*R.pi().sqrt()]
+    for k in range(5):
+        m.append(m[-1]*(2*k+1)/2)
+    primary(m, R(2))
+
+    # Additional fields of TILTED section 1, grouped by angular frequency.
+    z = [0, R(1)]
+    zl = [0, -p.sq2, 0, 1/p.sq2]
+    zl5 = [0, 6/p.sq12, 0, -6/p.sq12, 0, 1/p.sq12]
+    n1 = p.p - p.P/400
+    if not all(t > 0 for t in (p.P, n1, p.n2, p.n3)):
+        raise ArithmeticError("minus normalizations")
+    F1 = [0, 1-3/(20*p.sq2), 0, 3/(40*p.sq2)]
+    F2 = [0, R(45)/100-p.sq2+R(42)/(100*p.sq12), 0,
+          1/p.sq2-R(42)/(100*p.sq12), 0, R(7)/(100*p.sq12)]
+
+    def norm(v):
+        return gram(v, v, m)
+
+    even = [[R(1)], [0,0,1/p.sq2], [-1,0,R(1)], [0,0,-3/p.sq6,0,1/p.sq6],
+            [0,0,1/p.sq2], [R(1),0,-2,0,R(1)/2]]
+    traces = [
+        norm(z)+norm(zl), norm(zl)+norm(zl5), norm([0,0,0,1/p.sq6]),
+        norm([1+p.bA,0,-p.bA])+norm([0,0,-p.bB/p.sq2]),
+        norm(B)/n1+norm(F2)/p.n3, norm(F1)/p.n2, sum(map(norm, even))/p.P,
+    ]
+    if not all(t < 4 for t in traces):
+        raise ArithmeticError("perturbation norms")
+    return W[1]
+
+
 def tails():
+    g0 = radial_bounds()
     # Integrate 2 exp(-r^2)/g(0) times the squared columns on both tails.
     m = [R.pi().sqrt()*(cut.erf()+R(limit).erfc())/2,
          (1-(-cut**2).exp()+R(-limit**2).exp())/2]
@@ -120,7 +179,7 @@ def tails():
         m.append(((j-1)*m[j-2]-cut**(j-1)*(-cut**2).exp()
                   +limit**(j-1)*R(-limit**2).exp())/2)
     def sq(c):
-        return 2*sum(u*v*m[i+j] for i,u in enumerate(c) for j,v in enumerate(c))/p.profile(R(0))
+        return 2*sum(u*v*m[i+j] for i,u in enumerate(c) for j,v in enumerate(c))/g0
     def tc(x,y):
         _, _, _, C, D = coeffs(R(x),R(y))
         return (sq(C)+sq(D))/2
@@ -133,11 +192,9 @@ def exterior(bins):
     c = (cost(R(1), R(1))-a-b)/2
     if not (a-abs(c) > R(74)/100 and b-abs(c) > R(74)/100 and L > 2):
         raise ArithmeticError("price matrix")
-    if not sum(m*(g*g+h0*h0).sqrt() for m,*_,g,h0,v in bins) < R(6)/5:
+    if not sum(m*(g*g+h0*h0).sqrt() for m,*_,g,h0,v in bins) < R(3)/2:
         raise ArithmeticError("angular charge")
-    if not (1+R(207**2+44**2+104**2+5**2+8**2+106**2)/10**6 < (R(105)/100)**2
-            and 1+R(1)/400 < (R(105)/100)**2 and
-            4*R(105)/100 + R(9)/16*R(6)/5 + R(16)/80 < (R(74)/100-reserve)*8):
+    if not 4*R(105)/100 + R(9)/16*R(3)/2 + R(1)/5 < (R(74)/100-reserve)*8:
         raise ArithmeticError("large amplitude")
 
 
