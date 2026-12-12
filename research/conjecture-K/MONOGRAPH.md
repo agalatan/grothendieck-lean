@@ -145,7 +145,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
 - The complete lower cover of the cubic witness gives K_G^ℂ ≥ 1250000000/891774069 > 1.401700322371, with row cap
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
 - The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
-  gave the previous Lean lower bound 1.4020554349. Its rows give the low-amplitude estimates in
+  gave an earlier Lean lower bound of 1.4020554349. Its rows give the low-amplitude estimates in
   the pure cubic proof at ε = 7523/10000, whose cap is 3565793481/5000000000 [Lean · STATUS 8.14].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for

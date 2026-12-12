@@ -69,6 +69,12 @@ section
 variable {ft gt : (Fin ((n + 1) + (n + 1)) → ℝ) → ℂ}
   (hfm : Measurable ft) (hgm : Measurable gt) (hfb : ∀ x, ‖ft x‖ ≤ 1) (hgb : ∀ x, ‖gt x‖ ≤ 1)
 
+/-- Index of the auxiliary gate matrix. Keep this computation independent of
+the hypothesis on the remote norm so each matrix check is closed. -/
+private def gateIndex : TiltPrice → ℕ
+  | .third => 2
+  | .low | .high => 3
+
 set_option maxHeartbeats 1500000 in
 /-- A supporting plane with a visible cubic term at any of the certified scales. -/
 theorem repriced (a : TiltPrice) (hcaps : TailNodeCaps (nuHat (47/2000)))
@@ -85,9 +91,7 @@ theorem repriced (a : TiltPrice) (hcaps : TailNodeCaps (nuHat (47/2000)))
       capPad - 2 * (a.row.ell : ℝ) * tOf (n+1) f g -
       2 * (a.row.beta : ℝ) * (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re := by
   let r := a.row
-  let i : ℕ := match a with
-    | .third => 2
-    | .low | .high => 3
+  let i := gateIndex a
   let R := rowR i
   let ν := nuHat (47/2000)
   let Ψ := pot r.E R r.ell r.beta (aFib r.b1 r.b2 r.b3) ν

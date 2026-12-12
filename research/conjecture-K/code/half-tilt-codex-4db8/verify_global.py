@@ -227,7 +227,7 @@ def upper(bands):
         check_quadratic(lo, hi, c, b, a)
         lo = hi
     assert lo**2 > PI4 and Q("1.4022042374") < 1/CAP < Q("1.4022042375")
-    print(f"HalfTiltPrices.lean matched {len(prices)} three-sample bounds.")
+    print(f"tables_0752.txt matched {len(prices)} archived three-sample bounds.")
 
 
 if __name__ == "__main__":

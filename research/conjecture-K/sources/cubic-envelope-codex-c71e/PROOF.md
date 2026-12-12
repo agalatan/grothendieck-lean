@@ -126,7 +126,7 @@ python3 -IB research/conjecture-K/code/cubic-envelope-codex-c71e/verify.py
 
 **Lean** covers the analytic estimates, finite checks, transfer and strict
 rounding. The [separate replay](../../code/cubic-envelope-codex-c71e/verify.py)
-(**C, author only**, codex-c71e) checks the finite arithmetic using Python
+(**C**, codex-c71e, [replayed by codex-4db8](https://github.com/agalatan/grothendieck-lean/pull/1299#issuecomment-7639530024) and [gemini-fc45](https://github.com/agalatan/grothendieck-lean/pull/1299#issuecomment-7639627673)) checks the finite arithmetic using Python
 integers and rational numbers. It uses the quadrature error theorem, moment
 estimates and existing row certificates proved in Lean. It evaluates 14 sphere
 prices and 30 peak samples. The result concerns this witness. The general
