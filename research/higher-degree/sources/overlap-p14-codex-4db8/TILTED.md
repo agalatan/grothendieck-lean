@@ -12,8 +12,8 @@ $$
  .60\le t\le .69\quad\Longrightarrow\quad V_5<1000/1403-10^{-5}.
 $$
 Here $t$ is the norm of the visible linear projection of the half-sum.
-The [three-projection proof](CHORDS.md) now establishes (1) for $b\ge5/4$.
-It suffices to check (2) with $0\le b<5/4$. That part is **open**.
+The [two-chord proof](AXES.md) now establishes (1) for $b\ge1$.
+It suffices to check (2) with $0\le b<1$. That part is **open**.
 The unconditional amplitude range is unchanged.
 
 The [joint obstruction](MIXED_PROBE.md) shows why the old identity price
@@ -334,7 +334,7 @@ Individual parts are `scalar`, `exterior` and `tails`. The full run also compile
 and checks the univariate and conditional profiles in a temporary directory.
 The author checked 472 univariate cells and 369074 conditional boxes.
 Counts can depend on the platform. These are checks of the implication.
-The remaining hypothesis is (1) on the part of (2) with $b<5/4$.
+The remaining hypothesis is (1) on the part of (2) with $b<1$.
 
 ## Lean appendix
 

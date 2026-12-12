@@ -25,16 +25,18 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4022124463 < K_G^ℂ ≤ 1.4044804872 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
-the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7523/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
+**Why it matters.** The proved bounds are 1.4022467891 < K_G^ℂ ≤ 1.4044804872 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
+the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7543/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
 1.4022; no certificate with this witness exceeds 1.4022581233.
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.14).** At $\varepsilon=7523/10000$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.7131586962$ over the whole amplitude range. Its reciprocal is $5000000000/3565793481>1.4022124463$.
-The key is to retain the dependence on the remote norm $\tau$ in row 4. In each moment cell a stored node of scale $\sigma\ge r$ supplies a line of slope $-2\sigma$. Checking it at a threshold $u$ bounds it by a line of slope $-2r$ for every $\tau\ge u$. The [two row 4 choices](sources/cubic-envelope-codex-c71e/PROOF.md) handle the low and high ends of the difficult region. Mixing these prices with a fixed test at $.752$ gives the required coefficient $.7523$ on the cubic energy. The [exact replay](code/cubic-envelope-codex-c71e/verify.py) checks all rectangles and the ten upper bands. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) at $.752$ uses archived rows and §7.5.17.
+**A global cubic comparison (8.15).** At $\varepsilon=7543/10000$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.71314123$ over the whole amplitude range. Its reciprocal is $100000000/71314123>1.4022467891$.
+At each of [eight scales](sources/cubic-support-codex-c71e/PROOF.md), a trial parallel to the remote cubic gives a row 4 estimate with a term $-2\sigma\tau+(25/31)\tau^2$ in the remote norm $\tau$. The sharp first moment bound prices the linear term in the Stein majorant. Mixing these estimates with tests at $.752$ gives the required coefficient $.7543$ on the cubic energy. The [exact replay](code/cubic-support-codex-c71e/verify.py) checks the majorants, the rectangles and the ten upper bands. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) at $.752$ uses archived rows and §7.5.17.
+
+**A phase constraint (8.16).** The pointwise identity $\Re(\bar h k)=0$ restricts the component of $k$ along $H_0=.794Z-(.315/2)Z(|Z|^2-2)$. Averaging over the angle of the visible coordinate gives $\tau\le.379+11\|h-H_0\|^2$. Expanding the square keeps the visible cubic pairing available for the mixture of 8.15. The phase estimate covers 19 of 62 rectangles. On 39 others, $|h|\le1$ implies a squared distance of at least $.0064$ from $.835Z-(.303/2)Z(|Z|^2-2)$. The last gap near $t=.843$ closes by combining row 7 and the first peak profile in proportions $1:3$ before completing the visible square. The pure cubic witness at $\varepsilon=.7553$ has scalar cap $.713137$, giving $K_G^{\mathbb C}>1.4022551066$ outside Lean ([proof](sources/phase-residual-codex-c71e/PROOF.md), [exact replay](code/phase-residual-codex-c71e/verify.py), **P + C, author only**, codex-c71e, #1315).
 
 - **Proved** (at the peak row unless the section says three rows or the whole box): the remote part,
   sup Λ(q) = S over all energies and finite dimensions for cubics independent of z₁ at the peak, flank and upper profiles (2.1, 3.3a, 3.15a, paper proofs with exact arithmetic); the A-shell with independent drivers, on the whole
@@ -146,7 +148,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
 - The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
   gave an earlier Lean lower bound of 1.4020554349. Its rows give the low-amplitude estimates in
-  the pure cubic proof at ε = 7523/10000, whose cap is 3565793481/5000000000 [Lean · STATUS 8.14].
+  the pure cubic proof at ε = 7543/10000, whose cap is 71314123/100000000 [Lean · STATUS 8.15].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for
   1.402, with the cap more than 6.12·10⁻⁷ below 500/701; the largest admissible allowance on that interval is
@@ -1136,8 +1138,9 @@ radius domination holds for one two-variable family around the known counterexam
 on χ ∈ [0, 11/2] with 10 self-contained Compactly-Supported Damped Level-3 (`ε = 1/6` on `[11/2, 9]`, `ε = 1/25` on `[25, 26]`)
 and Level-2 Stein rows in `cert_912.json` on χ ∈ [11/2, 42], largest row bound ≤ 0.9118551) [P + C ·
 gemini-4c4c · 3.7]; both pass the 0.916 radius test of the uncapped degree-5 game in `../higher-degree`, and the radius 2287/2500 used there follows from them. From the two first-order radial Stein identities of 2.5 alone, a 23-row
-certificate gives E|q| ≤ (93/100)‖q‖₂ [Lean, `first_moment_lt_93`, not used by `main_bounds`]; the main proof uses the
-sharp E|q| ≤ (√π/2)‖q‖₂ [Lean · 3.6, 3.7], which gives the ρ = 46731/50000 used in 8.12, and all second-moment constraints on the kernels together stop near 0.9286
+certificate gave E|q| ≤ (93/100)‖q‖₂ [Lean at `eb029b0f4`, `first_moment_lt_93`].
+The main proof and the phase estimate of 8.16 use the sharp E|q| ≤ (√π/2)‖q‖₂ [Lean · 3.6, 3.7].
+It also gives the ρ = 46731/50000 used in 8.12. All second-moment constraints on the kernels together stop near 0.9286
 [N · 3.7]. In degree 4, the sharp Gaussian bounds **E|F| ≤ √(2/π)‖F‖₂** on real fourth chaos V₄(ℝᵈ) and **E‖Q‖ ≤ (√π/2)‖Q‖₂** on both circular H₃,₁(ℂⁿ) and non-circular H₂,₂(ℂⁿ) (all strict when nonzero) are **proved unconditionally across all dimensions in Lean** (`Chaos/Fourth/MainResult.lean`: `real_fourth_chaos_l1_le_sqrt_two_div_pi`, `real_fourth_chaos_l1_lt_sqrt_two_div_pi`, `wickQuartic_l1_le_sqrt_two_div_pi`, `wickQuartic_l1_lt_sqrt_two_div_pi`, `complex_wick31_l1_le_sqrt_pi_div_two`, `complex_wick31_l1_lt_sqrt_pi_div_two`, `complex_wick22_l1_le_sqrt_pi_div_two`, `complex_wick22_l1_lt_sqrt_pi_div_two`, standalone `Mathlib`-only formalization gluing a two-step Mehler–Stein near-Gaussian resolvent on `0 < s ≤ 1/66500` with a 22-slab signed `10×10` SOS Malliavin–Stein cover on `3/200000 ≤ s ≤ 636` and circularity-free `U(1)` phase projection, `KV4SOS`) [Lean · gemini-753f · 3.32]. On the complex quintic chaos H₃,₂(ℂⁿ), diffuse sums reach √π/2, hyperplane-vanishing and conditionally
 Gaussian quintics (including H₃,₂(ℂ¹) and every Wick monomial) satisfy E|q| ≤ (√π/2)‖q‖₂, multi-start searches in
 d = 1…6 stay at or below 0.6919 [N], and a closed-form degree-6 majorant with the three-pair Frobenius sixth-moment
@@ -1196,11 +1199,13 @@ of 4.60a. Other rows and changes of price remain possible.
 **A compact replacement test on the .60 row.** The new price has
 a mean-zero cubic–linear term and a nonquadratic charge for the
 imaginary part of one minus coefficient. If the support test holds
-for $0\le b<5/4$, $|\omega|\le1$ and coefficient norm at most 16,
+for $0\le b<1$, $|\omega|\le1$ and coefficient norm at most 16,
 then $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$. This hypothesis
 remains open. [Higher-degree 4.66d](../higher-degree/sources/overlap-p14-codex-4db8/CHORDS.md)
 proves the support inequality for $b\ge5/4$ using at most three real
 projections and the exterior estimates.
+[Higher-degree 4.66e](../higher-degree/sources/overlap-p14-codex-4db8/AXES.md)
+covers $1\le b\le5/4$ with two chords in $\omega^2$ and up to five projections.
 [Higher-degree 4.66c](../higher-degree/sources/overlap-p14-codex-4db8/TILTED.md)
 (**P + C**, conditional, author only, codex-4db8, #1289).
 

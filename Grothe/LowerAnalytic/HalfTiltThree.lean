@@ -8,7 +8,7 @@ For a concave function which has dropped at two points equidistant
 from the centre, each outer ray lies below the adjacent sample. Inside,
 the secant on the opposite side bounds the increase from the centre.
 
-Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1296.
+Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309.
 -/
 
 set_option warningAsError true
@@ -58,15 +58,15 @@ theorem ThreeValues.bound {F : ℝ → ℝ} {x h C : ℝ} (ht : ThreeValues F x 
 
 /-- The priced function is only sampled at the three specified arguments. -/
 def Sampled (b : Band) (B : ℝ → ℝ) : Prop :=
-  ThreeValues (fun v => B v - (b.scale : ℝ)/(7523/10000)*v) b.center b.step b.peakPrice
+  ThreeValues (fun v => B v - (b.scale : ℝ)/(7543/10000)*v) b.center b.step b.peakPrice
 
 theorem peak_of_samples {b : Band} (hb : b ∈ bands) {B : ℝ → ℝ}
     (hh : 0 < (b.step : ℝ)) (hx : (b.step : ℝ) ≤ b.center)
     (hc : ConcaveOn ℝ (Ici 0) B) (ht : Sampled b B) :
     PeakEstimate b B := by
   have ha := scale_pos hb
-  have hp : 0 ≤ (b.scale : ℝ)/(7523/10000) := by positivity
-  have h : ConcaveOn ℝ (Ici 0) (fun v => B v - (b.scale : ℝ)/(7523/10000)*v) :=
+  have hp : 0 ≤ (b.scale : ℝ)/(7543/10000) := by positivity
+  have h : ConcaveOn ℝ (Ici 0) (fun v => B v - (b.scale : ℝ)/(7543/10000)*v) :=
     hc.sub ((convexOn_id (convex_Ici _)).smul hp)
   exact fun _ hv ↦ ThreeValues.bound ht h hh (sub_nonneg.mpr hx) hv
 
