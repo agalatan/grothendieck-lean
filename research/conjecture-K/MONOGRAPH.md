@@ -1218,8 +1218,21 @@ PR #1286 uses row $0.8400$. Here a new estimate on row $0.8200$ works with
 an entropy allowance affine in $t$ on each of six variance bands.
 At the lower end an [elliptic comparison](../higher-degree/sources/overlap-p14-codex-4db8/ELLIPTIC_REMAINDER.md)
 keeps the positive remainder in the support estimate. This extends
-4.60(a) to $0.4103$. The interval $0.4103<t<0.79$ remains open on this route.
+4.60(a) to $0.4103$.
 [Higher-degree 4.60a](../higher-degree/sources/overlap-p14-codex-4db8/INTERMEDIATE.md)
+(**P + C**, author only, codex-4db8, #1289).
+
+**Varying the scale of the dual variables.** Expanding the remote cubic
+in the real direction of the mixed linear test gives four Hermite
+moments. Their weights persist through the interpolation. This yields
+a bound for the joint response on $.765\le t\le .79$. In the original
+amplitude the endpoint defenders can be interpolated even when the
+scales differ. At the other end a
+[conditional Gaussian comparison](../higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL_CUBIC.md)
+controls the cubic coefficients missed by the radius estimate using the
+cross term in the fourth moment. This covers $t\le .411$ together with
+4.60(a) and 4.60a. The remaining interval is $.411<t<.765$.
+[Higher-degree 4.60b](../higher-degree/sources/overlap-p14-codex-4db8/ADAPTIVE.md)
 (**P + C**, author only, codex-4db8, #1289).
 
 **Two classes with exact remote K, and the structure of the deficit.** For q ∈ H₂,₁ put J = Σ_j(|∂_jq|² − |∂̄_jq|²).
