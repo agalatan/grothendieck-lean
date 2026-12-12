@@ -403,8 +403,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.fibreGram_eq
 #print axioms Grothe.LowerAnalytic.fibre_integrated
 #print axioms Grothe.LowerAnalytic.filtered_pieceAt_eq
-#print axioms Grothe.LowerAnalytic.first_moment_le_93
-#print axioms Grothe.LowerAnalytic.first_moment_lt_93
 #print axioms Grothe.LowerAnalytic.first_moment_lt_sqrt_pi_div_two_unit
 #print axioms Grothe.LowerAnalytic.fluctuation_bound
 #print axioms Grothe.LowerAnalytic.fn_eq_sum
@@ -466,8 +464,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.radAB_sq_le_radC1_mul_radC2
 #print axioms Grothe.LowerAnalytic.radial_cut
 #print axioms Grothe.LowerAnalytic.radiusRow_sound
-#print axioms Grothe.LowerAnalytic.radiusRows_chain
-#print axioms Grothe.LowerAnalytic.radiusRows_ok
 #print axioms Grothe.LowerAnalytic.reductionHyp_of_nodeCaps
 #print axioms Grothe.LowerAnalytic.rotD_reW
 #print axioms Grothe.LowerAnalytic.rowOf_of_circular
