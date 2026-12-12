@@ -161,9 +161,13 @@ def radial_bounds():
     even = [[R(1)], [0,0,1/p.sq2], [-1,0,R(1)], [0,0,-3/p.sq6,0,1/p.sq6],
             [0,0,1/p.sq2], [R(1),0,-2,0,R(1)/2]]
     traces = [
-        norm(z)+norm(zl), norm(zl)+norm(zl5), norm([0,0,0,1/p.sq6]),
-        norm([1+p.bA,0,-p.bA])+norm([0,0,-p.bB/p.sq2]),
-        norm(B)/n1+norm(F2)/p.n3, norm(F1)/p.n2, sum(map(norm, even))/p.P,
+        norm(z)+norm(zl),  # E_1, E_3
+        norm(zl)+norm(zl5),  # E_2, E_5
+        norm([0,0,0,1/p.sq6]),  # E_4
+        norm([1+p.bA,0,-p.bA])+norm([0,0,-p.bB/p.sq2]),  # Z
+        norm(B)/n1+norm(F2)/p.n3,  # F_0, F_2
+        norm(F1)/p.n2,  # F_1
+        sum(map(norm, even))/p.P,  # F_3 through F_8
     ]
     if not all(t < 4 for t in traces):
         raise ArithmeticError("perturbation norms")

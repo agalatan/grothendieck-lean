@@ -77,7 +77,7 @@ def refined_radius(h, pi_hi, base):
         "quartic_sos_458",
         v.REPO_ROOT / "research/conjecture-K/code/quartic-sos-v3-v12-458-gemini-8732/verify.py",
     )
-    data = v.REPO_ROOT / "data/third-chaos/cert_v3_sos_458.json"
+    data = verify.DEFAULT_CERT
     rows = json.loads(data.read_text())["rows"]
     refined = []
     for index, left, right, cap in REFINEMENTS:

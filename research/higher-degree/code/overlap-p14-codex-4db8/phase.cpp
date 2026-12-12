@@ -141,7 +141,7 @@ double margin(Vec z) {
 }
 size_t leaves=0;
 array<I,5> diag;
-void box(Vec lo, Vec hi,int depth=0) {
+template<auto vertex> void box(Vec lo, Vec hi,int depth=0,double threshold=small) {
   require(depth<135,"depth exceeded");
   bool near=true;
   double longest=0;
@@ -149,7 +149,7 @@ void box(Vec lo, Vec hi,int depth=0) {
   array<I,5> cost;
   I total;
   for (int j=0;j<5;j++) {
-    if (max(-lo[j],hi[j])>small) near=false;
+    if (max(-lo[j],hi[j])>threshold) near=false;
     cost[j]=diag[j]*sq(I(hi[j])-I(lo[j]));
     total=total+cost[j];
     if (cost[j].h>longest) {longest=cost[j].h;axis=j;}
@@ -161,7 +161,7 @@ void box(Vec lo, Vec hi,int depth=0) {
     Vec z;
     for (int k=0;k<5;k++) z[k]=((i>>k)&1)?hi[k]:lo[k];
     if (z==Vec{}) break;
-    m[i]=margin(z);
+    m[i]=vertex(z);
     require(m[i]>0,"vertex");
     // A very small margin suggests subdividing immediately.
     if (m[i]*4<total.l/16) break;
@@ -192,8 +192,8 @@ void box(Vec lo, Vec hi,int depth=0) {
   Vec l=lo,h=hi;
   h[axis]=l[axis]=.5*(lo[axis]+hi[axis]);
   require(lo[axis]<h[axis] && h[axis]<hi[axis],"stalled");
-  box(lo,h,depth+1);
-  box(l,hi,depth+1);
+  box<vertex>(lo,h,depth+1,threshold);
+  box<vertex>(l,hi,depth+1,threshold);
 }
 void check() {
   enforce_fe_upward();
@@ -202,8 +202,10 @@ void check() {
   I c=rat_i(2,5);
   I a=P-I(2)*R*c+Q*sq(c),d=Q+I(2)*R*c+P*sq(c);
   diag={U,a,d,d,U};
-  box(Vec{-8.,0.,-8.,0.,-8.},Vec{8.,8.,8.,8.,8.});
+  box<margin>(Vec{-8.,0.,-8.,0.,-8.},Vec{8.,8.,8.,8.,8.});
   printf("%zu nodes, %zu boxes\n",seen.size(),leaves);
 }
 }
+#ifndef PHASE_LIBRARY
 int main() {phase::check();}
+#endif

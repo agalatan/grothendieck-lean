@@ -242,7 +242,7 @@ def int_exp_neg_sq_bracket(r: F, pairs: int = 28) -> tuple[F, F]:
 
 
 # =============================================================================
-# Gate 0: Direct Lean 4 Source Bindings + Parsed Chaos3 SOS Slabs (Row00..22)
+# Gate 0: Direct Lean 4 Source Bindings + Verified Chaos3 SOS Rows (collar + KQS458)
 # =============================================================================
 
 def parse_lean_rat_field(src: str, field: str, label: str) -> F:
@@ -253,8 +253,51 @@ def parse_lean_rat_field(src: str, field: str, label: str) -> F:
     return F(num, den)
 
 
+# The 23 third-chaos SOS rows (former Lean rows Row00..Row22 of the retired `Grothe/Chaos/Third/`,
+# removed in #1370 and kept at master f5f4091d4): the six collar rows of KSTC458 followed by rows[1:] of
+# KQS458. Both certificates are pinned by SHA-256 and re-verified by their own exact verifiers.
+SOS_SOURCES = (
+    (
+        "sharp_third_chaos_collar",
+        REPO_ROOT / "research/conjecture-K/code/sharp-third-chaos-gemini-753f",
+        "verify_collar.py",
+        "cert_v3_collar.json",
+        "1b44077451ac5965bb9bbe0ea525d420193b7b2289527e367baf5074af61a7fc",
+        6,
+        0,
+    ),
+    (
+        "quartic_sos_458",
+        REPO_ROOT / "research/conjecture-K/code/quartic-sos-v3-v12-458-gemini-8732",
+        "verify.py",
+        "cert_v3_sos_458.json",
+        "20f75be159014cc10658a45bf855e0c8e24a7b45c5fc3a08e3aaffe9decd9769",
+        18,
+        1,
+    ),
+)
+_SOS_ROWS: list[dict] = []
+
+
+def verified_sos_rows() -> list[dict]:
+    """Rows of the two pinned SOS certificates, each certificate checked by its own verifier once."""
+    if not _SOS_ROWS:
+        import importlib.util
+        for name, folder, script, cert_name, digest, n_rows, skip in SOS_SOURCES:
+            cert_path = folder / cert_name
+            require(sha256_file(cert_path) == digest, f"SHA-256 of {cert_name}")
+            spec = importlib.util.spec_from_file_location(name, folder / script)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            cert = json.loads(cert_path.read_text(encoding="utf-8"))
+            require(len(cert["rows"]) == n_rows, f"row count of {cert_name}")
+            module.verify_certificate_dict(cert, quiet=True)
+            _SOS_ROWS.extend(cert["rows"][skip:])
+    return _SOS_ROWS
+
+
 def check_lean_bindings() -> list[tuple[F, F, F]]:
-    """Bind directly to Lean 4 definitions, theorems, and Row00..Row22 SOS bounds."""
+    """Bind directly to Lean 4 definitions and theorems; read the 23 verified SOS rows [1/2000, 90]."""
     moment_src = (REPO_ROOT / "Grothe" / "Lower" / "Moment.lean").read_text(encoding="utf-8")
     require(
         re.search(r"def\s+C6\s*:\s*ℚ\s*:=\s*4045313\s*/\s*100000\b", moment_src) is not None,
@@ -302,22 +345,17 @@ def check_lean_bindings() -> list[tuple[F, F, F]]:
     ):
         require(thm in pvd_src, f"BufferedCubicRadius.lean missing {thm}")
 
-    sos_src = (REPO_ROOT / "Grothe" / "Chaos" / "Third" / "SOSSlabs.lean").read_text(encoding="utf-8")
     rows_sos: list[tuple[F, F, F]] = []
-    for idx in range(23):
+    for idx, row in enumerate(verified_sos_rows()):
         tag = f"Row{idx:02d}"
-        rpath = REPO_ROOT / "Grothe" / "Chaos" / "Third" / "Rows" / f"{tag}.lean"
-        rsrc = rpath.read_text(encoding="utf-8")
-        require(f"chaos3SOS{tag}_ok" in sos_src, f"SOSSlabs.lean missing chaos3SOS{tag}_ok")
-        slo = parse_lean_rat_field(rsrc, "sLo", tag)
-        shi = parse_lean_rat_field(rsrc, "sHi", tag)
-        bnd = parse_lean_rat_field(rsrc, "bound", tag)
+        slo, shi, bnd = parse_rat(row["s_lo"]), parse_rat(row["s_hi"]), parse_rat(row["bound"])
         require(slo < shi and bnd > 0, f"ordered {tag}")
         if idx == 0:
             require(slo == F(1, 2000), f"Row00 sLo != 1/2000: {slo}")
         else:
             require(slo == rows_sos[-1][1], f"non-contiguous SOS row at {tag}")
         rows_sos.append((slo, shi, bnd))
+    require(len(rows_sos) == 23, f"expected 23 SOS rows, got {len(rows_sos)}")
     require(rows_sos[-1][1] == F(90), f"Row22 sHi != 90: {rows_sos[-1][1]}")
     return rows_sos
 
