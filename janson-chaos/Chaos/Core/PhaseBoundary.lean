@@ -1,3 +1,4 @@
+-- janson-chaos/Chaos/Core/PhaseBoundary.lean and Grothe/Janson/PhaseBoundary.lean
 import Chaos.Core.Stein
 
 /-!
@@ -166,77 +167,75 @@ private lemma boundary_at (a k x : ℝ) :
       rw [div_eq_mul_inv (2 * k) (Real.sqrt _), ← h]
       ring
 
-variable {n d : ℕ} {F : MvPolynomial (Fin n) ℝ}
+variable {n d : ℕ} {w : Fin n → ℕ} {F : MvPolynomial (Fin n) ℝ}
 
-private lemma bracket_prod (F : MvPolynomial (Fin n) ℝ) (k : ℝ) :
-    Integrable (Function.uncurry fun x g ↦ bracket (eval x (gam F F)) k (eval x F) g)
+private lemma bracket_prod (w : Fin n → ℕ) (F : MvPolynomial (Fin n) ℝ) (k : ℝ) :
+    Integrable (Function.uncurry fun x g ↦ bracket (eval x (weightedEnergy w F)) k (eval x F) g)
       ((stdGaussian n).prod (gaussianReal 0 1)) := by
-  have hA := (integrable_eval (gam F F)).abs.mul_prod
+  have hA := (integrable_eval (weightedEnergy w F)).abs.mul_prod
     (integrable_const (μ := gaussianReal 0 1) (1 : ℝ))
   have hB := ((integrable_eval F).abs.const_mul |k|).mul_prod
     (normal_id.abs.mul_const (Real.pi / 2))
   refine (hA.add hB).mono' ?_ (Eventually.of_forall fun p ↦ bracket_bound _ _ _ _)
   have hf := (MvPolynomial.continuous_eval F).measurable
-  have ha := (MvPolynomial.continuous_eval (gam F F)).measurable
+  have ha := (MvPolynomial.continuous_eval (weightedEnergy w F)).measurable
   unfold Function.uncurry bracket weight angle
   apply Measurable.aestronglyMeasurable
   fun_prop
 
 /-- The expected real phase at the degenerate Gaussian boundary.
 The inner variable is a fresh standard normal, independent of the chaos. -/
-def phaseBoundary (d : ℕ) (F : MvPolynomial (Fin n) ℝ) : ℝ :=
-  ∫ x, ∫ g, (eval x (gam F F) - (d : ℝ)) *
+def weightedPhaseBoundary (w : Fin n → ℕ) (d : ℕ) (F : MvPolynomial (Fin n) ℝ) : ℝ :=
+  ∫ x, ∫ g, (eval x (weightedEnergy w F) - (d : ℝ)) *
     ((eval x F ^ 2 - g ^ 2) / (eval x F ^ 2 + g ^ 2)) ∂gaussianReal 0 1 ∂stdGaussian n
 
 /-- Two arctangent Stein identities evaluate the boundary exactly in every order. -/
-theorem WienerChaos.phaseBoundary_eq (hF : WienerChaos d F) (hv : gaussE n (F ^ 2) = 1) :
-    phaseBoundary d F = 2 * (d : ℝ) *
+theorem WeightedChaos.phaseBoundary_eq (hF : WeightedChaos w d F) (hv : gaussE n (F ^ 2) = 1) :
+    weightedPhaseBoundary w d F = 2 * (d : ℝ) *
       (1 - (∫ x, |eval x F| ∂stdGaussian n) / Real.sqrt (2 / Real.pi)) := by
-  let K := fun x g ↦ bracket (eval x (gam F F)) (d : ℝ) (eval x F) g
+  let K := fun x g ↦ bracket (eval x (weightedEnergy w F)) (d : ℝ) (eval x F) g
   have hK : Integrable (Function.uncurry K) ((stdGaussian n).prod (gaussianReal 0 1)) :=
-    bracket_prod F d
+    bracket_prod w F d
   have hzero (g : ℝ) : (∫ x, K x g ∂stdGaussian n) = 0 := by
-    have hz : gam F 1 = 0 := by simp [gam]
-    simpa only [K, bracket, hz, map_one, map_zero, mul_one, zero_mul, add_zero] using
-      (angle_test g).chaos_stein_F hF.eig 1
+    exact (angle_test g).weighted_stein hF
   have hk : (∫ x, ∫ g, K x g ∂gaussianReal 0 1 ∂stdGaussian n) = 0 := by
     rw [integral_integral_swap hK]
     simp_rw [hzero, integral_zero]
   have hi : Integrable (fun x ↦ 2 * ∫ g, K x g ∂gaussianReal 0 1) (stdGaussian n) :=
     hK.integral_prod_left.const_mul 2
-  have hA := integrable_eval (gam F F)
+  have hA := integrable_eval (weightedEnergy w F)
   have hB := integrable_const (μ := stdGaussian n) (d : ℝ)
   have hC := (integrable_eval F).abs.const_mul (2 * (d : ℝ) / Real.sqrt (2 / Real.pi))
-  unfold phaseBoundary
+  unfold weightedPhaseBoundary
   simp_rw [boundary_at]
   rw [integral_sub ((hA.fun_add hB).sub' hC) hi, integral_sub (hA.fun_add hB) hC,
-    integral_add hA hB, ← gaussE_apply, hF.gamma_mean hv, integral_const, probReal_univ,
+    integral_add hA hB, ← gaussE_apply, hF.energy_mean hv, integral_const, probReal_univ,
     one_smul, integral_const_mul, integral_const_mul, hk]
   ring
 
 /-- Regularized real phase in product-measure form, matching the real part
 of the interpolation at its endpoint. -/
-def phaseRegularized (d : ℕ) (F : MvPolynomial (Fin n) ℝ) (ε : ℝ) : ℝ :=
-  ∫ p : (Fin n → ℝ) × ℝ, (eval p.1 (gam F F) - (d : ℝ)) *
+def weightedPhaseRegularized (w : Fin n → ℕ) (d : ℕ) (F : MvPolynomial (Fin n) ℝ) (ε : ℝ) : ℝ :=
+  ∫ p : (Fin n → ℝ) × ℝ, (eval p.1 (weightedEnergy w F) - (d : ℝ)) *
     ((eval p.1 F ^ 2 - p.2 ^ 2) / (eval p.1 F ^ 2 + p.2 ^ 2 + ε))
       ∂(stdGaussian n).prod (gaussianReal 0 1)
 
 /-- The regularized phase converges to the exact relative absolute-moment
 deficit times twice the degree. This statement makes no sign assumption. -/
-theorem WienerChaos.tendsto_phaseRegularized (hF : WienerChaos d F)
+theorem WeightedChaos.tendsto_phaseRegularized (hF : WeightedChaos w d F)
     (hv : gaussE n (F ^ 2) = 1) :
-    Tendsto (phaseRegularized d F) (𝓝[>] 0)
+    Tendsto (weightedPhaseRegularized w d F) (𝓝[>] 0)
       (𝓝 (2 * (d : ℝ) * (1 - (∫ x, |eval x F| ∂stdGaussian n) / Real.sqrt (2 / Real.pi)))) := by
   let μ := (stdGaussian n).prod (gaussianReal 0 1)
-  let f := fun (ε : ℝ) (p : (Fin n → ℝ) × ℝ) ↦ (eval p.1 (gam F F) - (d : ℝ)) *
+  let f := fun (ε : ℝ) (p : (Fin n → ℝ) × ℝ) ↦ (eval p.1 (weightedEnergy w F) - (d : ℝ)) *
     ((eval p.1 F ^ 2 - p.2 ^ 2) / (eval p.1 F ^ 2 + p.2 ^ 2 + ε))
-  let B := fun p : (Fin n → ℝ) × ℝ ↦ |eval p.1 (gam F F) - (d : ℝ)| * 1
+  let B := fun p : (Fin n → ℝ) × ℝ ↦ |eval p.1 (weightedEnergy w F) - (d : ℝ)| * 1
   have hB : Integrable B μ :=
-    ((integrable_eval (gam F F)).sub' (integrable_const (d : ℝ))).abs.mul_prod
+    ((integrable_eval (weightedEnergy w F)).sub' (integrable_const (d : ℝ))).abs.mul_prod
       (integrable_const (1 : ℝ))
   have hm (ε : ℝ) : AEStronglyMeasurable (f ε) μ := by
     have hf := (MvPolynomial.continuous_eval F).measurable
-    have ha := (MvPolynomial.continuous_eval (gam F F)).measurable
+    have ha := (MvPolynomial.continuous_eval (weightedEnergy w F)).measurable
     unfold f
     apply Measurable.aestronglyMeasurable
     fun_prop
@@ -248,9 +247,9 @@ theorem WienerChaos.tendsto_phaseRegularized (hF : WienerChaos d F)
     apply div_le_one_of_le₀ _ (by positivity)
     exact abs_le.mpr ⟨by linarith [sq_nonneg (eval p.1 F)], by linarith [sq_nonneg p.2]⟩
   have hi : Integrable (f 0) μ := hB.mono' (hm 0) (Eventually.of_forall (hb 0 le_rfl))
-  have heq : (∫ p, f 0 p ∂μ) = phaseBoundary d F := by
+  have heq : (∫ p, f 0 p ∂μ) = weightedPhaseBoundary w d F := by
     rw [integral_prod _ hi]
-    simp only [f, add_zero, phaseBoundary]
+    simp only [f, add_zero, weightedPhaseBoundary]
   rw [← hF.phaseBoundary_eq hv, ← heq]
   refine tendsto_integral_filter_of_dominated_convergence (F := f) B
     (Eventually.of_forall hm) ?_ hB (Eventually.of_forall fun p ↦ ?_)
@@ -264,6 +263,36 @@ theorem WienerChaos.tendsto_phaseRegularized (hF : WienerChaos d F)
       exact tendsto_const_nhds
     · exact tendsto_const_nhds.mul (tendsto_const_nhds.div
         (tendsto_const_nhds.add nhdsWithin_le_nhds) (by rwa [add_zero]))
+
+/-! ### Ordinary chaos at unit weights -/
+
+def phaseBoundary (d : ℕ) (F : MvPolynomial (Fin n) ℝ) : ℝ :=
+  ∫ x, ∫ g, (eval x (gam F F) - (d : ℝ)) *
+    ((eval x F ^ 2 - g ^ 2) / (eval x F ^ 2 + g ^ 2)) ∂gaussianReal 0 1 ∂stdGaussian n
+
+/-- Two arctangent Stein identities evaluate the boundary exactly in every order. -/
+theorem WienerChaos.phaseBoundary_eq (hF : WienerChaos d F) (hv : gaussE n (F ^ 2) = 1) :
+    phaseBoundary d F = 2 * (d : ℝ) *
+      (1 - (∫ x, |eval x F| ∂stdGaussian n) / Real.sqrt (2 / Real.pi)) := by
+  simpa only [phaseBoundary, weightedPhaseBoundary, weightedEnergy, gam, Nat.cast_one,
+    map_one, one_mul] using hF.weighted.phaseBoundary_eq hv
+
+def phaseRegularized (d : ℕ) (F : MvPolynomial (Fin n) ℝ) (ε : ℝ) : ℝ :=
+  ∫ p : (Fin n → ℝ) × ℝ, (eval p.1 (gam F F) - (d : ℝ)) *
+    ((eval p.1 F ^ 2 - p.2 ^ 2) / (eval p.1 F ^ 2 + p.2 ^ 2 + ε))
+      ∂(stdGaussian n).prod (gaussianReal 0 1)
+
+/-- The regularized phase converges to the exact relative absolute-moment
+deficit times twice the degree. This statement makes no sign assumption. -/
+theorem WienerChaos.tendsto_phaseRegularized (hF : WienerChaos d F)
+    (hv : gaussE n (F ^ 2) = 1) :
+    Tendsto (phaseRegularized d F) (𝓝[>] 0)
+      (𝓝 (2 * (d : ℝ) * (1 - (∫ x, |eval x F| ∂stdGaussian n) / Real.sqrt (2 / Real.pi)))) := by
+  have he : phaseRegularized d F = weightedPhaseRegularized (fun _ ↦ 1) d F := by
+    funext ε
+    simp [phaseRegularized, weightedPhaseRegularized, weightedEnergy, gam]
+  rw [he]
+  exact hF.weighted.tendsto_phaseRegularized hv
 
 end
 end Chaos.Core

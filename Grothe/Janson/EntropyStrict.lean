@@ -1,7 +1,8 @@
+-- janson-chaos/Chaos/Core/EntropyStrict.lean and Grothe/Janson/EntropyStrict.lean
 import Grothe.Janson.EntropyMass
 
 /-!
-# Strict real comparison in every higher Wiener chaos
+# Strict real comparison for nonlinear weighted eigenfunctions
 
 Copied from `janson-chaos/Chaos/Core/EntropyStrict.lean` (namespace `Chaos.Core` renamed
 `Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
@@ -19,7 +20,7 @@ open scoped Topology
 
 namespace Grothe.Janson
 
-variable {n d : ℕ} {F : MvPolynomial (Fin n) ℝ}
+variable {n d : ℕ} {w : Fin n → ℕ} {F : MvPolynomial (Fin n) ℝ}
 
 namespace Entropy.Flow
 
@@ -52,30 +53,40 @@ theorem slope_gap (f : Flow n) {c : ℝ} (hc : 0 < c)
 
 end Entropy.Flow
 
-/-- Strict first-moment comparison for variance-one real chaos of order at least two. -/
-theorem WienerChaos.l1_lt_unit (hF : WienerChaos d F) (hd : 1 < d)
+/-- Strict first-moment comparison for a normalized nonlinear weighted eigenfunction. -/
+theorem WeightedChaos.l1_lt_unit (hF : WeightedChaos w d F) (hd : 0 < d) (hn : Nonlinear F)
     (hv : gaussE n (F ^ 2) = 1) : (∫ x, |eval x F| ∂stdGaussian n) < √(2 / Real.pi) := by
-  obtain ⟨c, hc, hm⟩ := Entropy.uniform_mass hF hd hv
-  have hd0 : 0 < d := by omega
+  obtain ⟨c, hc, hm⟩ := Entropy.uniform_mass hF hd hn
   have hε : 0 < (1 : ℝ) / 3 ^ d := by positivity
-  have hgap : ∀ᶠ ε in 𝓝[>] (0 : ℝ), c / 3 ^ (d + 1) ≤ phaseRegularized d F ε := by
+  have hgap : ∀ᶠ ε in 𝓝[>] (0 : ℝ), c / 3 ^ (d + 1) ≤ weightedPhaseRegularized w d F ε := by
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hε)]
       with ε he he'
     have hp : 0 < ε := he
-    rw [← Entropy.fresh_boundary hF hd0 hp]
-    exact (Entropy.freshFlow hF hd0 hp).slope_gap hc (hm ε hp (le_of_lt he'))
+    rw [← Entropy.weighted_fresh_boundary hF hd hp]
+    exact (Entropy.weightedFreshFlow hF hd hp).slope_gap hc (hm ε hp (le_of_lt he'))
   have hpos := (div_pos hc (by positivity : 0 < (3 : ℝ) ^ (d + 1))).trans_le
     (ge_of_tendsto (hF.tendsto_phaseRegularized hv) hgap)
   have hh := pos_of_mul_pos_right hpos (by positivity : 0 ≤ 2 * (d : ℝ))
   exact (div_lt_one (by positivity : 0 < √(2 / Real.pi))).mp (sub_pos.mp hh)
 
+/-- The weighted first-moment bound is strict when some first derivative is nonconstant. -/
+theorem WeightedChaos.l1_lt (hF : WeightedChaos w d F) (hd : 0 < d) (hn : Nonlinear F) :
+    (∫ x, |eval x F| ∂stdGaussian n) < √(2 / Real.pi) * √(gaussE n (F ^ 2)) := by
+  have hv := gaussE_sq_pos hn.ne_zero
+  obtain ⟨h₂, h₁⟩ := normalized_moments F hv
+  have hu := (hF.const_mul _).l1_lt_unit hd (hn.const_mul (by positivity)) h₂
+  rw [h₁] at hu
+  exact (div_lt_iff₀ (Real.sqrt_pos.mpr hv)).mp hu
+
 /-- Strict sharp Gaussian first-moment comparison for every nonzero higher chaos. -/
 theorem WienerChaos.l1_lt (hF : WienerChaos d F) (hd : 1 < d)
     (hv : 0 < gaussE n (F ^ 2)) :
     (∫ x, |eval x F| ∂stdGaussian n) < √(2 / Real.pi) * √(gaussE n (F ^ 2)) := by
-  obtain ⟨h₂, h₁⟩ := normalized_moments F hv
-  have hu := (hF.const_mul _).l1_lt_unit hd h₂
-  rw [h₁] at hu
-  exact (div_lt_iff₀ (Real.sqrt_pos.mpr hv)).mp hu
+  have hne : F ≠ 0 := by rintro rfl; simp at hv
+  exact hF.weighted.l1_lt (by omega) (hF.nonlinear hd hne)
+
+theorem WienerChaos.l1_lt_unit (hF : WienerChaos d F) (hd : 1 < d)
+    (hv : gaussE n (F ^ 2) = 1) : (∫ x, |eval x F| ∂stdGaussian n) < √(2 / Real.pi) :=
+  hF.weighted.l1_lt_unit (by omega) (hF.nonlinear hd (by rintro rfl; simp at hv)) hv
 
 end Grothe.Janson

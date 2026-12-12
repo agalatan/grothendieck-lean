@@ -1,5 +1,9 @@
 import Grothe
 
+#print axioms Grothe.Janson.WeightedChaos.l1_le
+#print axioms Grothe.Janson.WeightedChaos.l1_lt
+#print axioms Grothe.Janson.WeightedChaos.pair_l1_le
+#print axioms Grothe.Janson.WeightedChaos.pair_l1_lt
 #print axioms Grothe.Lower.HalfTilt.endpoint_eq
 #print axioms Grothe.Lower.HalfTilt.rounded_lt
 #print axioms Grothe.Lower.ResponsePenalty.a_block
@@ -345,6 +349,12 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.pres_sq_le_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
+#print axioms Grothe.LowerAnalytic.RadialGame.energy_le
+#print axioms Grothe.LowerAnalytic.RadialGame.integral_le_fee
+#print axioms Grothe.LowerAnalytic.RadialGame.planes
+#print axioms Grothe.LowerAnalytic.RadialGame.quarter_turn
+#print axioms Grothe.LowerAnalytic.RadialGame.remote_loss
+#print axioms Grothe.LowerAnalytic.RadialGame.schedules_checked
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty
@@ -356,7 +366,9 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.budget_c
 #print axioms Grothe.LowerAnalytic.budget_w
 #print axioms Grothe.LowerAnalytic.buffered_norm_H21_le_sqrt_pi_div_two
-#print axioms Grothe.LowerAnalytic.buffered_norm_H21_real_le_sqrt_pi_div_two
+#print axioms Grothe.LowerAnalytic.buffered_norm_H21_lt_sqrt_pi_div_two
+#print axioms Grothe.LowerAnalytic.buffered_pair_first_moment
+#print axioms Grothe.LowerAnalytic.buffered_pair_first_moment_lt
 #print axioms Grothe.LowerAnalytic.capCoverFastOK_eq
 #print axioms Grothe.LowerAnalytic.capsHold_pot
 #print axioms Grothe.LowerAnalytic.capsHold_rowPot
@@ -445,10 +457,12 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.norm_starProjection_H21_le
 #print axioms Grothe.LowerAnalytic.norm_starProjection_H21_le_93
 #print axioms Grothe.LowerAnalytic.norm_starProjection_H21_lt_sqrt_pi_div_two
+#print axioms Grothe.LowerAnalytic.pair_response_energy_le_pi_div_four
 #print axioms Grothe.LowerAnalytic.pieceAtCoord_of_pieceAt
 #print axioms Grothe.LowerAnalytic.pieceCoverOK_of_fast
 #print axioms Grothe.LowerAnalytic.pot_le_of_nodeOKNu
 #print axioms Grothe.LowerAnalytic.pot_le_of_pieceBoundsNu
+#print axioms Grothe.LowerAnalytic.pres_skew_energy_le_pi_div_four
 #print axioms Grothe.LowerAnalytic.pres_sq_add_tOf_sq_le_pi_div_four
 #print axioms Grothe.LowerAnalytic.psiT_le_majPoly
 #print axioms Grothe.LowerAnalytic.psiT_le_majPoly_of_cellOKNu
@@ -459,6 +473,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.radial_cut
 #print axioms Grothe.LowerAnalytic.radiusRow_sound
 #print axioms Grothe.LowerAnalytic.reductionHyp_of_nodeCaps
+#print axioms Grothe.LowerAnalytic.response_energy_le_pi_div_four
 #print axioms Grothe.LowerAnalytic.rotD_reW
 #print axioms Grothe.LowerAnalytic.rowOf_of_circular
 #print axioms Grothe.LowerAnalytic.rowSharedWith_frame

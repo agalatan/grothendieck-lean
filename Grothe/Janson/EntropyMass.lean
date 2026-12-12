@@ -1,3 +1,4 @@
+-- janson-chaos/Chaos/Core/EntropyMass.lean and Grothe/Janson/EntropyMass.lean
 import Grothe.Janson.EntropyReal
 import Grothe.Janson.EntropyCompact
 import Grothe.Janson.EntropySplit
@@ -23,7 +24,7 @@ namespace Grothe.Janson.Entropy
 open EntropyKernel Complex MeasureTheory ProbabilityTheory MvPolynomial
 open scoped NNReal
 
-variable {n d : ℕ} {F : MvPolynomial (Fin n) ℝ} {q ε : ℝ}
+variable {n d : ℕ} {w : Fin n → ℕ} {F : MvPolynomial (Fin n) ℝ} {q ε : ℝ}
 
 theorem Flow.integrable_mass (f : Flow n) (hq : 1 ≤ q) :
     Integrable (fun x ↦ mass (f.h q x) (f.a q x) (f.reg q)) (law n) := by
@@ -44,43 +45,44 @@ theorem Flow.integrable_mass (f : Flow n) (hq : 1 ≤ q) :
     exact div_le_div_of_nonneg_left (by positivity) (by positivity)
       (pow_le_pow_left₀ he.le (le_add_of_nonneg_left (sq_nonneg _)) 3)
 
-private def oldZ (q : ℝ) (x : Sample n) (i : Fin n) : ℂ := ellipse 1 q (x.1 i) (x.2 i)
+private def oldZ (w : Fin n → ℕ) (q : ℝ) (x : Sample n) (i : Fin n) : ℂ :=
+  ellipse (w i) q (x.1 i) (x.2 i)
 
-private def oldVal (P : MvPolynomial (Fin n) ℝ) (q : ℝ) (x : Sample n) : ℂ :=
-  eval (oldZ q x) (MvPolynomial.map ofRealHom P)
+private def oldVal (w : Fin n → ℕ) (P : MvPolynomial (Fin n) ℝ) (q : ℝ) (x : Sample n) : ℂ :=
+  eval (oldZ w q x) (MvPolynomial.map ofRealHom P)
 
-private def amp (F : MvPolynomial (Fin n) ℝ) (d : ℕ) (q : ℝ) (x : Sample n) : ℂ :=
-  oldVal (gam F F) q x - d
+private def amp (w : Fin n → ℕ) (F : MvPolynomial (Fin n) ℝ) (d : ℕ) (q : ℝ) (x : Sample n) : ℂ :=
+  oldVal w (weightedEnergy w F) q x - d
 
-private theorem old_cont (P : MvPolynomial (Fin n) ℝ) :
-    Continuous (Function.uncurry (oldVal P)) :=
+private theorem old_cont (w : Fin n → ℕ) (P : MvPolynomial (Fin n) ℝ) :
+    Continuous (Function.uncurry (oldVal w P)) :=
   (MvPolynomial.continuous_eval _).comp (continuous_pi fun i ↦ by
-    change Continuous (fun p : ℝ × Sample n ↦ ellipse 1 p.1 (p.2.1 i) (p.2.2 i))
+    change Continuous (fun p : ℝ × Sample n ↦ ellipse (w i) p.1 (p.2.1 i) (p.2.2 i))
     unfold ellipse major minor
     fun_prop)
 
-private theorem fresh_val (hF : WienerChaos d F) (hd : 0 < d) (he : 0 < ε)
+private theorem fresh_val (hF : WeightedChaos w d F) (hd : 0 < d) (he : 0 < ε)
     (q : ℝ) (p : Sample n × ℝ × ℝ) (P : MvPolynomial (Fin n) ℝ) :
-    (freshFlow hF hd he).val (oldVars n P) q (prepend p) = oldVal P q p.1 := by
+    (weightedFreshFlow hF hd he).val (oldVars n P) q (prepend p) = oldVal w P q p.1 := by
   change eval _ (rename Fin.succ (MvPolynomial.map ofRealHom P)) = _
   rw [eval_rename]
-  have hz : (freshFlow hF hd he).Z q (prepend p) ∘ Fin.succ = oldZ q p.1 := by
+  have hz : (weightedFreshFlow hF hd he).Z q (prepend p) ∘ Fin.succ = oldZ w q p.1 := by
     funext i
-    simp [Flow.Z, freshFlow, freshWeight, prepend, oldZ]
+    simp [Flow.Z, weightedFreshFlow, weightedFreshWeight, prepend, oldZ]
   rw [hz]
   rfl
 
-private theorem split_mass (hF : WienerChaos d F) (hd : 0 < d) (he : 0 < ε)
+private theorem split_mass (hF : WeightedChaos w d F) (hd : 0 < d) (he : 0 < ε)
     (q : ℝ) (p : Sample n × ℝ × ℝ) :
-    let f := freshFlow hF hd he
+    let f := weightedFreshFlow hF hd he
     mass (f.h q (prepend p)) (f.a q (prepend p)) (f.reg q) =
-      mass (PhaseBox.shift (oldVal F q p.1) (major d q) (minor d q) p.2)
-        (amp F d q p.1) (ε * q ^ d) := by
-  let f := freshFlow hF hd he
+      mass (PhaseBox.shift (oldVal w F q p.1) (major d q) (minor d q) p.2)
+        (amp w F d q p.1) (ε * q ^ d) := by
+  let f := weightedFreshFlow hF hd he
   have hz : f.Z q (prepend p) 0 = ellipse d q p.2.1 p.2.2 := by
-    simp [Flow.Z, f, freshFlow, freshWeight, prepend]
+    simp [Flow.Z, f, weightedFreshFlow, weightedFreshWeight, prepend]
   have hh : f.h q (prepend p) =
-      PhaseBox.shift (oldVal F q p.1) (major d q) (minor d q) p.2 := by
+      PhaseBox.shift (oldVal w F q p.1) (major d q) (minor d q) p.2 := by
     change eval (f.Z q (prepend p)) (oldVars n F + C I * X 0) = _
     rw [map_add, map_mul, eval_C, eval_X, hz]
     change f.val (oldVars n F) q (prepend p) + _ = _
@@ -89,35 +91,35 @@ private theorem split_mass (hF : WienerChaos d F) (hd : 0 < d) (he : 0 < ε)
     push_cast
     rw [mul_add, mul_assoc I (minor d q : ℂ), ← mul_assoc I I, I_mul_I]
     ring
-  have ha : f.a q (prepend p) = amp F d q p.1 := by
-    have hs : f.A = oldVars n (gam F F) - d := freshPoly_square F d
+  have ha : f.a q (prepend p) = amp w F d q p.1 := by
+    have hs : f.A = oldVars n (weightedEnergy w F) - d := freshPoly_square F w d
     unfold Flow.a Flow.val
     rw [hs, map_sub, map_natCast]
-    exact congrArg (· - (d : ℂ)) (fresh_val hF hd he q p (gam F F))
+    exact congrArg (· - (d : ℂ)) (fresh_val hF hd he q p (weightedEnergy w F))
   change mass (f.h q (prepend p)) (f.a q (prepend p)) _ = _
   rw [hh, ha]
   rfl
 
-private theorem amp_support (hF : WienerChaos d F) (hd : 1 < d) (hv : gaussE n (F ^ 2) = 1)
-    (hq : 1 < q) : 0 < law n (Function.support (amp F d q)) := by
-  have hc : Continuous (amp F d q) :=
-    ((old_cont (gam F F)).comp (Continuous.prodMk_right q)).sub continuous_const
+private theorem amp_support (hw : ∀ i, 0 < w i) (hn : Nonlinear F) (d : ℕ)
+    (hq : 1 < q) : 0 < law n (Function.support (amp w F d q)) := by
+  have hc : Continuous (amp w F d q) :=
+    ((old_cont w (weightedEnergy w F)).comp (Continuous.prodMk_right q)).sub continuous_const
   refine hc.isOpen_support.measure_pos (law n) ?_
-  obtain ⟨x, hx⟩ := hF.exists_gamma_ne hd hv
-  let p : Sample n := (fun i ↦ x i / major 1 q, 0)
-  have he : oldZ q p = fun i ↦ (x i : ℂ) := by
+  obtain ⟨x, hx⟩ := hn.energy_ne hw d
+  let p : Sample n := (fun i ↦ x i / major (w i) q, 0)
+  have he : oldZ w q p = fun i ↦ (x i : ℂ) := by
     funext i
     simp only [oldZ, p, ellipse, Pi.zero_apply, ofReal_zero, mul_zero, add_zero,
-      ← ofReal_mul, mul_div_cancel₀ _ (major_pos 1 hq.le).ne']
+      ← ofReal_mul, mul_div_cancel₀ _ (major_pos (w i) hq.le).ne']
   refine ⟨p, ?_⟩
   rw [Function.mem_support, amp, oldVal, he, eval_map]
-  have ht : eval₂ ofRealHom (fun i ↦ (x i : ℂ)) (gam F F) = (eval x (gam F F) : ℂ) :=
+  have ht : eval₂ ofRealHom (fun i ↦ (x i : ℂ)) (weightedEnergy w F) = (eval x (weightedEnergy w F) : ℂ) :=
     (eval₂_comp ofRealHom x _).symm
   rw [ht]
   exact sub_ne_zero.mpr (by exact_mod_cast hx)
 
-private def lowerFn (F : MvPolynomial (Fin n) ℝ) (d : ℕ) (q : ℝ) (x : Sample n) : ℝ :=
-  PhaseBox.lower (oldVal F q x) (amp F d q x) (major d q) (minor d q)
+private def lowerFn (w : Fin n → ℕ) (F : MvPolynomial (Fin n) ℝ) (d : ℕ) (q : ℝ) (x : Sample n) : ℝ :=
+  PhaseBox.lower (oldVal w F q x) (amp w F d q x) (major d q) (minor d q)
 
 private theorem lower_bound {h A : Sample n → ℂ} {a b e : ℝ} {K : Sample (n+1) → ℝ}
     (hh : Continuous h) (hA : Continuous A) (ha : 0 < a) (hb : 0 < b)
@@ -147,51 +149,52 @@ private theorem cont_x {α β γ : Type*} [TopologicalSpace α] [TopologicalSpac
     {g : α → β → γ} (hc : Continuous (Function.uncurry g)) (q : α) :
     Continuous (g q) := hc.comp (Continuous.prodMk_right q)
 
-private theorem lower_pos_le (hF : WienerChaos d F) (hd : 1 < d)
-    (hv : gaussE n (F ^ 2) = 1) (he : 0 < ε) (he' : ε ≤ 1 / 3 ^ d)
+private theorem lower_pos_le (hF : WeightedChaos w d F) (hd : 0 < d)
+    (hnl : Nonlinear F) (he : 0 < ε) (he' : ε ≤ 1 / 3 ^ d)
     (hq : q ∈ Set.Icc (2:ℝ) 3) :
-    let f := freshFlow hF (by omega) he
-    0 < (∫ x, lowerFn F d q x ∂law n) ∧
-      (∫ x, lowerFn F d q x ∂law n) ≤
+    let f := weightedFreshFlow hF hd he
+    0 < (∫ x, lowerFn w F d q x ∂law n) ∧
+      (∫ x, lowerFn w F d q x ∂law n) ≤
         ∫ x, mass (f.h q x) (f.a q x) (f.reg q) ∂law (n+1) := by
-  let f := freshFlow hF (by omega) he
+  let f := weightedFreshFlow hF hd he
   have ht : 1 < q := lt_of_lt_of_le (by norm_num) hq.1
   have hq0 : 0 < q := zero_lt_one.trans ht
   have hu : ε * q ^ d ≤ 1 := by
     refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hq0.le hq.2 d) he.le).trans ?_
     exact (le_div_iff₀ (by positivity : 0 < (3:ℝ) ^ d)).mp he'
-  have hh := cont_x (old_cont F) q
-  have ha : Continuous (amp F d q) :=
-    (cont_x (old_cont (gam F F)) q).sub (continuous_const (y := (d : ℂ)))
+  have hh := cont_x (old_cont w F) q
+  have ha : Continuous (amp w F d q) :=
+    (cont_x (old_cont w (weightedEnergy w F)) q).sub (continuous_const (y := (d : ℂ)))
   unfold lowerFn
-  exact lower_bound (h := oldVal F q) (A := amp F d q) (a := major d q) (b := minor d q) (e := ε * q ^ d) (K := fun x ↦ mass (f.h q x) (f.a q x) (f.reg q))
-    hh ha (major_pos d ht.le) (minor_pos (by omega : 0 < d) ht)
-    (mul_pos he (pow_pos hq0 d)) hu (amp_support hF hd hv ht)
-    (f.integrable_mass ht.le) (split_mass hF (by omega) he q)
+  exact lower_bound (h := oldVal w F q) (A := amp w F d q) (a := major d q) (b := minor d q)
+    (e := ε * q ^ d) (K := fun x ↦ mass (f.h q x) (f.a q x) (f.reg q))
+    hh ha (major_pos d ht.le) (minor_pos hd ht)
+    (mul_pos he (pow_pos hq0 d)) hu (amp_support hF.pos hnl d ht)
+    (f.integrable_mass ht.le) (split_mass hF hd he q)
 
 set_option maxHeartbeats 600000 in
 /-- After integrating the fresh coordinates, a lower bound survives uniformly
 in both the interior scale and all sufficiently small regularizations. -/
-theorem uniform_mass (hF : WienerChaos d F) (hd : 1 < d) (hv : gaussE n (F ^ 2) = 1) :
+theorem uniform_mass (hF : WeightedChaos w d F) (hd : 0 < d) (hnl : Nonlinear F) :
     ∃ c : ℝ, 0 < c ∧ ∀ ε : ℝ, ∀ he : 0 < ε, ε ≤ 1 / 3 ^ d → ∀ q ∈ Set.Icc (2:ℝ) 3,
-      let f := freshFlow hF (by omega) he
+      let f := weightedFreshFlow hF hd he
       c ≤ ∫ x, mass (f.h q x) (f.a q x) (f.reg q) ∂law (n+1) := by
-  have hp (q : ℝ) (hq : q ∈ Set.Icc (2:ℝ) 3) : 0 < ∫ x, lowerFn F d q x ∂law n :=
-    (lower_pos_le hF hd hv (ε := 1 / 3 ^ d) (by positivity) le_rfl hq).1
-  have hi (q : ℝ) (hq : q ∈ Set.Icc (2:ℝ) 3) : Integrable (lowerFn F d q) (law n) :=
+  have hp (q : ℝ) (hq : q ∈ Set.Icc (2:ℝ) 3) : 0 < ∫ x, lowerFn w F d q x ∂law n :=
+    (lower_pos_le hF hd hnl (ε := 1 / 3 ^ d) (by positivity) le_rfl hq).1
+  have hi (q : ℝ) (hq : q ∈ Set.Icc (2:ℝ) 3) : Integrable (lowerFn w F d q) (law n) :=
     Integrable.of_integral_ne_zero (hp q hq).ne'
-  have hn (q : ℝ) (_ : q ∈ Set.Icc (2:ℝ) 3) (x : Sample n) : 0 ≤ lowerFn F d q x :=
+  have hn (q : ℝ) (_ : q ∈ Set.Icc (2:ℝ) 3) (x : Sample n) : 0 ≤ lowerFn w F d q x :=
     lower_nonneg _ _ _ _
-  have hc (x : Sample n) : ContinuousOn (fun q ↦ lowerFn F d q x) (Set.Icc (2:ℝ) 3) := by
-    have hh := cont_q (old_cont F) x
-    have ha : Continuous (fun q ↦ amp F d q x) :=
-      (cont_q (old_cont (gam F F)) x).sub (continuous_const (y := (d : ℂ)))
+  have hc (x : Sample n) : ContinuousOn (fun q ↦ lowerFn w F d q x) (Set.Icc (2:ℝ) 3) := by
+    have hh := cont_q (old_cont w F) x
+    have ha : Continuous (fun q ↦ amp w F d q x) :=
+      (cont_q (old_cont w (weightedEnergy w F)) x).sub (continuous_const (y := (d : ℂ)))
     have hm : Continuous (major d) := by unfold major; fun_prop
     have hb : Continuous (minor d) := by unfold minor; fun_prop
     have h₁ : ∀ t ∈ Set.Icc (2:ℝ) 3, major d t ≠ 0 :=
       fun t ht ↦ (major_pos _ (le_trans (by norm_num) ht.1)).ne'
     have h₂ : ∀ t ∈ Set.Icc (2:ℝ) 3, minor d t ≠ 0 :=
-      fun t ht ↦ (minor_pos (by omega) (lt_of_lt_of_le (by norm_num) ht.1)).ne'
+      fun t ht ↦ (minor_pos hd (lt_of_lt_of_le (by norm_num) ht.1)).ne'
     have hg : Continuous (gaussianPDFReal 0 1) := by
       rw [gaussianPDFReal_def]
       fun_prop
@@ -206,6 +209,6 @@ theorem uniform_mass (hF : WienerChaos d F) (hd : 1 < d) (hv : gaussE n (F ^ 2) 
   have hsc := lowerSemicontinuousOn_integral hi hn hc
   obtain ⟨r, hr, hmin⟩ := hsc.exists_isMinOn (Set.nonempty_Icc.mpr (by norm_num)) isCompact_Icc
   exact ⟨_, hp r hr, fun _ he he' _ hq ↦ (isMinOn_iff.mp hmin _ hq).trans
-    (lower_pos_le hF hd hv he he' hq).2⟩
+    (lower_pos_le hF hd hnl he he' hq).2⟩
 
 end Grothe.Janson.Entropy

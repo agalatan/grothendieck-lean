@@ -1,4 +1,8 @@
 # Theorems that must appear in the default axiom report scratch/Axioms.lean (one per line, sorted; union-merged).
+Grothe.Janson.WeightedChaos.l1_le
+Grothe.Janson.WeightedChaos.l1_lt
+Grothe.Janson.WeightedChaos.pair_l1_le
+Grothe.Janson.WeightedChaos.pair_l1_lt
 Grothe.Lower.HalfTilt.endpoint_eq
 Grothe.Lower.HalfTilt.rounded_lt
 Grothe.Lower.certMassRow
@@ -38,6 +42,9 @@ Grothe.LowerAnalytic.HalfTilt.variation_comparison
 Grothe.LowerAnalytic.antiStein_I
 Grothe.LowerAnalytic.antiStein_II
 Grothe.LowerAnalytic.buffered_norm_H21_le_sqrt_pi_div_two
+Grothe.LowerAnalytic.buffered_norm_H21_lt_sqrt_pi_div_two
+Grothe.LowerAnalytic.buffered_pair_first_moment
+Grothe.LowerAnalytic.buffered_pair_first_moment_lt
 Grothe.LowerAnalytic.capCoverFastOK_eq
 Grothe.LowerAnalytic.capsRow00
 Grothe.LowerAnalytic.capsRow01
@@ -76,11 +83,14 @@ Grothe.LowerAnalytic.norm_pres_le_93
 Grothe.LowerAnalytic.norm_starProjection_H21_le
 Grothe.LowerAnalytic.norm_starProjection_H21_le_93
 Grothe.LowerAnalytic.norm_starProjection_H21_lt_sqrt_pi_div_two
+Grothe.LowerAnalytic.pair_response_energy_le_pi_div_four
 Grothe.LowerAnalytic.pieceAtCoord_of_pieceAt
 Grothe.LowerAnalytic.pieceCoverOK_of_fast
+Grothe.LowerAnalytic.pres_skew_energy_le_pi_div_four
 Grothe.LowerAnalytic.pres_sq_add_tOf_sq_le_pi_div_four
 Grothe.LowerAnalytic.radAB_sq_le_radC1_mul_radC2
 Grothe.LowerAnalytic.radiusRow_sound
+Grothe.LowerAnalytic.response_energy_le_pi_div_four
 Grothe.LowerAnalytic.rowOf_of_circular
 Grothe.LowerAnalytic.tailNodeCaps_cert
 Grothe.LowerAnalytic.tenH_le_tenS

@@ -1,3 +1,4 @@
+-- janson-chaos/Chaos/Core/EntropyReal.lean and Grothe/Janson/EntropyReal.lean
 import Chaos.Core.EntropyComparison
 import Chaos.Core.EntropyFresh
 import Chaos.Core.PhaseBoundary
@@ -18,13 +19,13 @@ namespace Chaos.Core
 open MeasureTheory MvPolynomial Filter Complex
 open scoped Topology ComplexConjugate
 
-variable {n d : ℕ} {F : MvPolynomial (Fin n) ℝ}
+variable {n d : ℕ} {w : Fin n → ℕ} {F : MvPolynomial (Fin n) ℝ}
 
 namespace Entropy
 
-def freshFlow (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) : Flow (n + 1) where
-  w := freshWeight n d
-  hw := freshWeight_pos n hd
+def weightedFreshFlow (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) : Flow (n + 1) where
+  w := weightedFreshWeight w d
+  hw := weightedFreshWeight_pos hF.pos hd
   d := d
   hd := hd
   H := freshPoly F
@@ -34,9 +35,9 @@ def freshFlow (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) : Flo
 
 open EntropyKernel
 
-theorem fresh_boundary (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) :
-    (freshFlow hF hd he).slope 1 = phaseRegularized d F ε := by
-  let f := freshFlow hF hd he
+theorem weighted_fresh_boundary (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) :
+    (weightedFreshFlow hF hd he).slope 1 = weightedPhaseRegularized w d F ε := by
+  let f := weightedFreshFlow hF hd he
   let g := fun H A : ℂ ↦ (A * kernel H (conj H) ε).re
   have hi : Integrable (f.G 1) (law (n + 1)) :=
     (f.regular_G (isCompact_singleton (x := (1 : ℝ))) (by simp)).integrable (by simp)
@@ -45,7 +46,7 @@ theorem fresh_boundary (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < 
     exact ellipse_one _ _ _
   have hx (x : Sample (n+1)) : (f.G 1 x).re =
       g (eval (fun i ↦ (x.1 i : ℂ)) (freshPoly F))
-        (∑ i, (freshWeight n d i : ℂ) *
+        (∑ i, (weightedFreshWeight w d i : ℂ) *
           eval (fun j ↦ (x.1 j : ℂ)) (pderiv i (freshPoly F)) ^ 2) := by
     simp only [Flow.G, Flow.a, Flow.h, Flow.val, hz, Flow.reg, one_pow, mul_one, Flow.A,
       map_sum, map_mul, eval_C, map_pow]
@@ -56,25 +57,42 @@ theorem fresh_boundary (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < 
   simp_rw [hx]
   rw [law, integral_fun_fst (fun x : Fin (n+1) → ℝ ↦
     g (eval (fun i ↦ (x i : ℂ)) (freshPoly F))
-      (∑ i, (freshWeight n d i : ℂ) * eval (fun j ↦ (x j : ℂ)) (pderiv i (freshPoly F)) ^ 2)),
-    probReal_univ, one_smul, integral_freshPoly F d g]
-  unfold phaseRegularized
+      (∑ i, (weightedFreshWeight w d i : ℂ) * eval (fun j ↦ (x j : ℂ)) (pderiv i (freshPoly F)) ^ 2)),
+    probReal_univ, one_smul, integral_freshPoly F w d g]
+  unfold weightedPhaseRegularized
   refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
   dsimp only [g]
   rw [boundary_re]
   simp
 
+def freshFlow (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) : Flow (n + 1) where
+  w := freshWeight n d
+  hw := freshWeight_pos n hd
+  d := d
+  hd := hd
+  H := freshPoly F
+  eigen := freshPoly_eigen F hF.weighted
+  ε := ε
+  hε := he
+
+theorem fresh_boundary (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) :
+    (freshFlow hF hd he).slope 1 = phaseRegularized d F ε := by
+  have heq : phaseRegularized d F ε = weightedPhaseRegularized (fun _ ↦ 1) d F ε := by
+    simp [phaseRegularized, weightedPhaseRegularized, weightedEnergy, gam]
+  rw [heq]
+  exact weighted_fresh_boundary hF.weighted hd he
+
 end Entropy
 
 /-- At variance one, a real Gaussian polynomial of a single positive order has
 absolute first moment at most that of a standard normal. -/
-theorem WienerChaos.l1_le_unit (hF : WienerChaos d F) (hd : 0 < d) (hv : gaussE n (F ^ 2) = 1) :
+theorem WeightedChaos.l1_le_unit (hF : WeightedChaos w d F) (hd : 0 < d) (hv : gaussE n (F ^ 2) = 1) :
     (∫ x, |eval x F| ∂stdGaussian n) ≤ √(2 / Real.pi) := by
-  have hpos : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ phaseRegularized d F ε := by
+  have hpos : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ weightedPhaseRegularized w d F ε := by
     filter_upwards [self_mem_nhdsWithin] with ε he
-    rw [← Entropy.fresh_boundary hF hd (show 0 < ε from he)]
+    rw [← Entropy.weighted_fresh_boundary hF hd (show 0 < ε from he)]
     simpa only [Entropy.Flow.slope, one_pow, div_one] using
-      (Entropy.freshFlow hF hd (show 0 < ε from he)).boundary_nonneg
+      (Entropy.weightedFreshFlow hF hd (show 0 < ε from he)).boundary_nonneg
   have h := ge_of_tendsto (hF.tendsto_phaseRegularized hv) hpos
   have hh := nonneg_of_mul_nonneg_right h (by positivity : 0 < 2 * (d : ℝ))
   exact (div_le_one (by positivity : 0 < √(2 / Real.pi))).mp (sub_nonneg.mp hh)
@@ -89,24 +107,23 @@ theorem normalized_moments (F : MvPolynomial (Fin n) ℝ) (hv : 0 < gaussE n (F 
       integral_const_mul, div_eq_inv_mul]
 
 /-- Sharp real Gaussian first-moment comparison in every dimension and positive order. -/
-theorem WienerChaos.l1_le (hF : WienerChaos d F) (hd : 0 < d) :
+theorem WeightedChaos.l1_le (hF : WeightedChaos w d F) (hd : 0 < d) :
     (∫ x, |eval x F| ∂stdGaussian n) ≤ √(2 / Real.pi) * √(gaussE n (F ^ 2)) := by
-  have hn : 0 ≤ gaussE n (F ^ 2) := by rw [sq]; exact gaussE_mul_self_nonneg F
-  rcases hn.eq_or_lt with hz | hv
-  · have hs : (∫ x, eval x F ^ 2 ∂stdGaussian n) = 0 := by
-      simpa only [gaussE_apply, map_pow] using hz.symm
-    have hint : Integrable (fun x ↦ eval x F ^ 2) (stdGaussian n) :=
-      (integrable_eval (F ^ 2)).congr (Eventually.of_forall fun x ↦ map_pow _ F 2)
-    have he := (integral_eq_zero_iff_of_nonneg (fun x ↦ sq_nonneg (eval x F)) hint).mp hs
-    have hi : (∫ x, |eval x F| ∂stdGaussian n) = 0 :=
-      integral_eq_zero_of_ae (he.mono fun x hx ↦ by
-        change eval x F ^ 2 = 0 at hx
-        simp [sq_eq_zero_iff.mp hx])
-    rw [hi]
-    positivity
+  by_cases hz : F = 0
+  · simp [hz]
+  have hv := gaussE_sq_pos hz
   obtain ⟨h₂, h₁⟩ := normalized_moments F hv
   have hu := (hF.const_mul _).l1_le_unit hd h₂
   rw [h₁] at hu
   exact (div_le_iff₀ (Real.sqrt_pos.mpr hv)).mp hu
+
+/-- The ordinary comparison is the case of unit weights. -/
+theorem WienerChaos.l1_le (hF : WienerChaos d F) (hd : 0 < d) :
+    (∫ x, |eval x F| ∂stdGaussian n) ≤ √(2 / Real.pi) * √(gaussE n (F ^ 2)) :=
+  hF.weighted.l1_le hd
+
+theorem WienerChaos.l1_le_unit (hF : WienerChaos d F) (hd : 0 < d) (hv : gaussE n (F ^ 2) = 1) :
+    (∫ x, |eval x F| ∂stdGaussian n) ≤ √(2 / Real.pi) :=
+  hF.weighted.l1_le_unit hd hv
 
 end Chaos.Core

@@ -1,3 +1,4 @@
+-- Grothe/LowerAnalytic/ThirdChaosBridge.lean
 import Grothe.LowerAnalytic.AntiSteinRowCheck
 import Grothe.LowerAnalytic.Circular
 import Grothe.LowerAnalytic.JointSixthCore
@@ -109,14 +110,10 @@ theorem Circular.first_moment_lt_sqrt_pi_div_two {d : ℕ} {J : Fin d → Fin d 
 theorem Circular.first_moment_le_sqrt_pi_div_two {d : ℕ} {J : Fin d → Fin d → ℝ}
     {a b : MvPolynomial (Fin d) ℝ} (hc : Circular J a b) (ha : Chaos3 a) :
     ∫ x, √(eval x (radU a b)) ∂(stdGaussian d) ≤ (√Real.pi / 2) * √(gaussE d (radU a b)) := by
-  by_cases hne : a = 0
-  · have hb0 : b = 0 := by
-      have hda := hc.da
-      rw [hne, rotD_zero] at hda
-      exact neg_eq_zero.mp hda.symm
-    subst hne hb0
-    simp [radU]
-  · exact (hc.first_moment_lt_sqrt_pi_div_two ha hne).le
+  have h := ha.wienerChaos.pair_l1_le (hc.chaos3_right ha).wienerChaos (by norm_num)
+  rw [janson_stdGaussian_eq, janson_gaussE_eq] at h
+  simp only [radU, map_add, map_mul, sq] at h ⊢
+  exact h
 
 /-- **Sharp radius of normalized circular cubics**: for `q = a + ib` with `Chaos3 a`,
 `E a² = 1/2` and `Circular J a b` (any complex structure `J`), `E|q| = E √U < √π / 2`. -/
