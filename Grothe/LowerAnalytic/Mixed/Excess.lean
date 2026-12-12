@@ -290,7 +290,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
   {X B : Ω → ℝ}
 
 omit [IsProbabilityMeasure μ] in
-private lemma noise_int (hx : Integrable X μ) (hb : Integrable B μ) :
+lemma noise_int (hx : Integrable X μ) (hb : Integrable B μ) :
     Integrable (fun y ↦ noise (X y) (B y)) μ := by
   have h : Integrable (fun p : Ω × ℂ ↦ max |X p.1| (B p.1 * |p.2.re|))
       (μ.prod gaussC) :=

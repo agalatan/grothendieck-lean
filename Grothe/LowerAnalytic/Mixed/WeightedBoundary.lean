@@ -53,7 +53,7 @@ theorem Eigen.stein (hF : Eigen w d F) {g g' : ℝ → ℝ} {M : ℝ} {k : ℕ}
       (hg.integrable' (pderiv i F * pderiv i F) F)).sub (hg.integrable (X i * pderiv i F) F)
   have hz (i : Fin n) : (∫ x, A i x ∂stdGaussian n) = 0 := by
     unfold A
-    rw [integral_sub ((hg.integrable (pderiv i (pderiv i F)) F).add
+    rw [integral_sub ((hg.integrable (pderiv i (pderiv i F)) F).fun_add
       (hg.integrable' (pderiv i F * pderiv i F) F)) (hg.integrable (X i * pderiv i F) F),
       hg.stein_coord (pderiv i F) F i, sub_self]
   have h : (∫ x, ∑ i, (w i : ℝ) * A i x ∂stdGaussian n) = 0 := by
@@ -62,6 +62,7 @@ theorem Eigen.stein (hF : Eigen w d F) {g g' : ℝ → ℝ} {M : ℝ} {k : ℕ}
   refine Eq.trans (integral_congr_ae (Eventually.of_forall fun x ↦ ?_)) h
   have he := congrArg (eval x) hF.eqn
   simp only [map_sum, map_mul, eval_C, map_sub, eval_X] at he
+  dsimp only
   rw [← he]
   simp only [energy, map_sum, map_mul, eval_C, Finset.sum_mul, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_

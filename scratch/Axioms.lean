@@ -350,6 +350,8 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
 #print axioms Grothe.LowerAnalytic.S_Cop
+#print axioms Grothe.LowerAnalytic.Seven.Model.projection
+#print axioms Grothe.LowerAnalytic.Seven.Model.trial
 #print axioms Grothe.LowerAnalytic.Seven.conditional_slope
 #print axioms Grothe.LowerAnalytic.Seven.conditional_trial
 #print axioms Grothe.LowerAnalytic.Seven.intercept

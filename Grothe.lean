@@ -3731,6 +3731,7 @@ import Grothe.LowerAnalytic.Mixed.Frame
 import Grothe.LowerAnalytic.Mixed.Intercept
 import Grothe.LowerAnalytic.Mixed.Pair
 import Grothe.LowerAnalytic.Mixed.Seven
+import Grothe.LowerAnalytic.Mixed.Slope
 import Grothe.LowerAnalytic.Mixed.Weighted
 import Grothe.LowerAnalytic.Mixed.WeightedBoundary
 import Grothe.LowerAnalytic.Mixed.Witness
