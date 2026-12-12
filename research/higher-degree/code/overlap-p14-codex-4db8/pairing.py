@@ -31,7 +31,7 @@ rows = [
 x0, x1, coeff = [[R(j) / 1000 for j in row] for row in rows]
 
 
-def plus(row):
+def plus(row, q=q):
     u, v, r, s, j, k, w, d = row
     a = (207 * w + 44 * d) / 1000
     e = (104 * w + 5 * d) / 1000
