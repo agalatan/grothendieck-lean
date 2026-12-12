@@ -1,4 +1,5 @@
-"""Replay the bounds in Grothe.Lower.HalfTilt for #1309 (codex-c71e).
+# research/conjecture-K/code/cubic-support-codex-c71e/verify.py
+"""Replay #1309 (codex-c71e) or pass --current for #1367 (codex-6832).
 
 Uses the integer Rice evaluation from #1296. Reads the actual Lean constants
 and majorants, and checks the latter with rational Bernstein coefficients.
@@ -11,6 +12,7 @@ from math import ceil, comb
 from pathlib import Path
 import re
 import runpy
+import sys
 
 HERE = Path(__file__).resolve().parent
 BASELINE = runpy.run_path(str(HERE.parent / "cubic-envelope-codex-c71e/verify.py"))
@@ -19,8 +21,11 @@ LOWER = BASELINE["LOWER"]
 ANALYTIC = BASELINE["ANALYTIC"]
 PI4 = BASELINE["PI4"]
 SIX, SEVEN, PEAK = (BASELINE[k] for k in ("SIX", "SEVEN", "PEAK"))
-EPS = Q("0.7543")
-CAP = Q("0.71314123")
+ARCHIVE = HERE / "tables_07543.txt"
+CURRENT = __name__ == "__main__" and sys.argv[1:] == ["--current"]
+EPS = Q("0.75475" if CURRENT else "0.7543")
+CAP = Q("0.71313892" if CURRENT else "0.71314123")
+START, STOP, RADIUS = map(Q, (".742", ".797", ".485") if CURRENT else (".746", ".795", ".479"))
 C, H, DISCOUNT = Q(94, 1953), Q(25, 31), Q(".12678")
 MEAN = Q(".886226926")
 BASE = Q(".752")
@@ -97,18 +102,26 @@ def check_cell(line, sigma, X, Y, lip):
     return lo, hi, max(cost(lo), cost(hi))+DISCOUNT*sigma*sigma
 
 
-def check_provenance():
-    """The proposals are unchanged apart from choosing new moment intervals."""
+def price_table():
+    if CURRENT:
+        return (ANALYTIC / "HalfTiltSteinData.lean").read_text()
+    # The earlier proof and #1315 use eight prices, with a different last
+    # scale. Recover their exact proposals by index, independently of the
+    # current table. The same polynomial replay checks both sets of prices.
     root = LOWER.parents[1]
     path = root / "research/higher-degree/code/two-bounds-codex-0ee5/tests.json"
     old = {g["sigma"]: g["tests"] for g in json.loads(path.read_bytes()) if g["row"] == 4}
-    groups = json.loads((root / "data/half-tilt/stein.json").read_bytes())
-    assert len(groups) == 7
-    for group in groups:
-        assert len(group["tests"]) == 3
-        for test in group["tests"]:
-            assert any(all(x[k] == test[k] for k in ("knots", "values", "poly"))
-                       for x in old[group["sigma"]])
+    groups = []
+    for s, m, n, i, j in [
+        (205, 661, 3942, 2, 6), (235, 459, 1673, 1, 4), (265, 441, 2044, 1, 4),
+        (295, 602, 3405, 2, 6), (325, 484, 2673, 1, 5), (355, 525, 3068, 1, 6),
+        (370, 224, 2115, 0, 2),
+    ]:
+        tests = [dict(old[s][k], cell=[lo, hi])
+                 for k, lo, hi in [(i, 0, m), (j, m, n), (9, n, 7750)]]
+        groups.append({"sigma": s, "tests": tests})
+    render = runpy.run_path(str(root / "tools/gen_half_tilt.py"))["render_stein"]
+    return render(groups, quadratic=(14,))
 
 
 def check_planes():
@@ -120,14 +133,14 @@ def check_planes():
     source = (LOWER / "RowData04.lean").read_text().split(": Row :=")[1]
     X, Y = zip(*(tuple(map(Q, t.split(":"))) for t in source.split('"')[1].split(";")))
     assert X[0] == 0 and all(x < y for x, y in zip(X, X[1:]))
-    table = (ANALYTIC / "HalfTiltSteinData.lean").read_text()
+    table = price_table()
 
     def field(name):
         return numbers(table.split("def "+name+" ")[1].split("[")[1].split("]")[0])
 
     radii, prices = field("radius"), field("intercept")
     cells = json.loads(table.split("def records")[1].split("  (")[1].split(" : List")[0])
-    assert len(radii) == len(prices) == len(cells) == 8
+    assert len(radii) == len(prices) == len(cells) == (10 if CURRENT else 8)
     planes = {"none": (data[5], 0, 0)}
     for i, (s, price, group) in enumerate(zip(radii, prices, cells)):
         assert s > 0
@@ -153,7 +166,7 @@ def check_low():
     rows = [(Q(1, 8), Q(0), Q(1, 2) + mass + Q(1, 32))]
     rows += [tuple(map(Q, line.replace(" ", "").split(",")))
              for line in re.findall(r"⟨([-0-9/, ]+)⟩", table)]
-    source = (ANALYTIC / "HalfTiltRetune.lean").read_text()
+    source = (ANALYTIC / "HalfTiltRetune.lean" if CURRENT else ARCHIVE).read_text()
     cells = source.split("private def cells : List Cell :=", 1)[1].split("]", 1)[0]
     left = Q(0)
     ratio = EPS / H
@@ -171,13 +184,13 @@ def check_low():
         assert a > 0
         maximum = max(maximum, *(d + t*(b+a*t) for t in (lo, hi)))
         left = hi
-    assert left == Q(".746") and maximum < CAP
+    assert left == START and maximum < CAP
     print("Low envelope, 5 cells, maximum", maximum)
 
 
 def check_grid():
     ell, beta, planes = check_planes()
-    source = (LOWER / "HalfTiltGrid.lean").read_text()
+    source = (LOWER / "HalfTiltGrid.lean" if CURRENT else ARCHIVE).read_text()
     literal = source.split("private def grid : List Strip := ")[1].split("\n]\n")[0] + "\n]"
     literal = re.sub(r"(?:some )?(\w+)(?=, ⟨)", r'"\1"', literal)
     grid = json.loads(literal.replace("⟨", "[").replace("⟩", "]"), parse_float=Q)
@@ -187,13 +200,13 @@ def check_grid():
     count = 0
     for lo, hi, last, cells in grid:
         assert lo == previous < hi
-        assert last >= Q(".795") or last**2 + lo**2 >= PI4
+        assert last >= STOP or last**2 + lo**2 >= PI4
         previous = hi
-        end = Q(".746")
+        end = START
         for a, b, name, (w, bound), y in cells:
             r0, r1, r2 = planes[name]
             assert end == a < b and (name == "none" or lo > 0)
-            assert 0 <= y <= Q(".957")
+            assert 0 <= y <= Q(".949" if CURRENT else ".957")
             assert prices.setdefault(w, bound) == bound
             count += 1
             end = b
@@ -211,8 +224,8 @@ def check_grid():
                     )
                     minimum = min(minimum, CAP-value)
         assert end == last
-    assert previous**2 + Q(".746")**2 > PI4
-    assert len(grid) == 25 and count == 38 and len(prices) == 13
+    assert previous**2 + START**2 > PI4
+    assert (len(grid), count, len(prices)) == ((26, 48, 10) if CURRENT else (25, 38, 13))
     assert minimum > Q(1, 10**7)
     print("Grid,", count, "rectangles, minimum slack", minimum, flush=True)
     for w, bound in sorted(prices.items()):
@@ -222,11 +235,11 @@ def check_grid():
 
 
 def check_bands():
-    source = (ANALYTIC / "HalfTiltGlobal.lean").read_text()
+    source = (ANALYTIC / "HalfTiltGlobal.lean" if CURRENT else ARCHIVE).read_text()
     table = source.split("def bands : List Band := [", 1)[1].split("]", 1)[0]
     bands = re.findall(r"⟨([-0-9., ]+)⟩", table)
-    assert len(bands) == 10
-    previous = Q(".795")
+    assert len(bands) == (11 if CURRENT else 10)
+    previous = STOP
     maxima = []
     for line in bands:
         lo, hi, c, b, a, x, h, price = map(Q, line.split(", "))
@@ -251,7 +264,10 @@ def check_bands():
         maxima.extend((c+b*t+t*t, t) for t in (lo, hi))
     assert previous == Q(".887") and previous**2 > PI4
     worst, switch = max(maxima)
-    assert worst == Q(".7131412289613057") and switch == Q(".84704163")
+    if CURRENT:
+        assert worst == Q(".71313891244289") and switch == Q(".8465481")
+    else:
+        assert worst == Q(".7131412289613057") and switch == Q(".84704163")
     assert CAP == Q(ceil(worst*10**8), 10**8) and worst < CAP
     print(len(bands), "bands, maximum", worst, "at", switch, "slack", CAP-worst)
 
@@ -259,12 +275,19 @@ def check_bands():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled.")
-    check_provenance()
+    if sys.argv[1:] and not CURRENT:
+        raise SystemExit("usage: verify.py [--current]")
     check_low()
     check_grid()
     check_bands()
-    old = Q(5000000000, 3565793481)
-    assert 1/CAP == Q(100000000, 71314123)
-    assert Q("1.4022467891") < 1/CAP < Q("1.4022467892")
-    assert 1/CAP-old > Q(3434, 10**8)
+    if CURRENT:
+        old = Q(100000000, 71314123)
+        assert 1/CAP == Q(100000000, 71313892)
+        assert Q("1.4022513313") < 1/CAP < Q("1.4022513314")
+        assert 1/CAP-old > Q(4542, 10**9)
+    else:
+        old = Q(5000000000, 3565793481)
+        assert 1/CAP == Q(100000000, 71314123)
+        assert Q("1.4022467891") < 1/CAP < Q("1.4022467892")
+        assert 1/CAP-old > Q(3434, 10**8)
     print("New lower endpoint", 1/CAP, "increase", 1/CAP-old)

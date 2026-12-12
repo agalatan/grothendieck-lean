@@ -103,8 +103,8 @@ shells and q are the "odd-frequency" = "z-even" block.
 
 | quantity | value | status and source |
 |---|---|---|
-| proved bounds (Lean, `main_bounds`) | 1.4022467891 < K_G^ℂ ≤ 1.4044791474 | `Grothe/MainResult.lean`; `docs/LEAN_DETAILS.md` |
-| witness cap of the proved lower bound | B = 71314123/100000000 for the pure cubic witness at ε = 7543/10000. Its reciprocal is the exact endpoint rounded down in `main_bounds`. | [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound) |
+| proved bounds (Lean, `main_bounds`) | 1.4022513313 < K_G^ℂ ≤ 1.4044791474 | `Grothe/MainResult.lean`; `docs/LEAN_DETAILS.md` |
+| witness cap of the proved lower bound | B = 71313892/100000000 for the pure cubic witness at ε = 3019/4000. Its reciprocal is the exact endpoint rounded down in `main_bounds`. | [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound) |
 | pure cubic with a phase constraint (outside Lean, 8.16) | At ε = .7553 the scalar cap .713137 gives $K_G^{\mathbb C}>1.4022551066$. **P + C, author only**, codex-c71e, #1315. | [Proof](sources/phase-residual-codex-c71e/PROOF.md) · [Exact replay](code/phase-residual-codex-c71e/verify.py) |
 | row cap of the cubic-witness cover (Lean until #525) | 891774069/1250000000 = 0.7134192552 | `STATUS.md` 12.1 |
 | row cap needed for 1.402 | below 500/701 = 0.7132667617… | `STATUS.md`, section 8 |

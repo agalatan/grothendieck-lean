@@ -3,12 +3,12 @@ import Grothe.Lower.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Exact quadratic bounds for the cubic witness with coefficient 7543/10000
+# Exact quadratic bounds for the cubic witness with coefficient 3019/4000
 
-The ten profile bands cover [0.795, 0.887].
+The eleven profile bands cover [0.797, 0.887].
 The kernel checks the coverage and all quadratic maxima on these intervals.
 
-Agent-ID: codex-4db8, #1241. Retuned by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1241. Retuned by codex-c71e, #1309 and codex-6832, #1367.
 -/
 
 set_option warningAsError true
@@ -48,16 +48,17 @@ structure Band where
 /-- Outward bounds for the coefficients of c + b t + a t², in amplitude order.
 The last three columns give the midpoint, step and price for each Rice triple. -/
 def bands : List Band := [
-    ⟨0.795, 0.83, 1.378808740354, -1.632342944944, 1, 0.05242163, 0.001, 1.325026318⟩,
-    ⟨0.83, 0.842, 1.408509113273, -1.667874208724, 1, 0.0440082, 0.0003, 1.351023347⟩,
-    ⟨0.842, 0.84570277, 1.424318253365, -1.68663376, 1, 0.04030015, 0.0003, 1.373949551⟩,
-    ⟨0.84570277, 0.84665845, 1.428609010936, -1.69170736, 1, 0.03855635, 0.00015, 1.373792669⟩,
-    ⟨0.84665845, 0.84704163, 1.430255660031, -1.69365224, 1, 0.0378941, 0.0001, 1.373734377⟩,
-    ⟨0.84704163, 0.84739239, 1.43097191843, -1.69449784, 1, 0.03760723, 0.0001, 1.373709353⟩,
-    ⟨0.84739239, 0.84831926, 1.432405028441, -1.69618904, 1, 0.03703542, 0.00015, 1.37365989⟩,
-    ⟨0.84831926, 0.85103655, 1.436780794909, -1.7013472, 1, 0.03530724, 0.0003, 1.37351372⟩,
-    ⟨0.85103655, 0.8570592, 1.44973425206, -1.716568, 1, 0.03034436, 0.0005, 1.373122458⟩,
-    ⟨0.8570592, 0.887, 1.475824505516, -1.7470096, 1, 0.02100935, 0.001, 1.372512289⟩]
+    ⟨0.797, 0.83, 1.379875310427, -1.63361107456, 1, 0.0523132, 0.0006, 1.325013049⟩,
+    ⟨0.83, 0.8424, 1.409602145948, -1.66916994176, 1, 0.04390282, 0.0003, 1.351012805⟩,
+    ⟨0.8424, 0.84539423, 1.425060779542, -1.687513184, 1, 0.040344, 0.0002, 1.3739535⟩,
+    ⟨0.84539423, 0.84604767, 1.42760570021, -1.69052352, 1, 0.03930679, 0.00012, 1.373859548⟩,
+    ⟨0.84604767, 0.84637002, 1.429122386167, -1.692316192, 1, 0.03869303, 0.00007, 1.373804765⟩,
+    ⟨0.84637002, 0.8465481, 1.429609055696, -1.6928912, 1, 0.03849679, 0.00006, 1.373787377⟩,
+    ⟨0.8465481, 0.84687215, 1.430210362195, -1.693601504, 1, 0.03825478, 0.00007, 1.373766023⟩,
+    ⟨0.84687215, 0.84770023, 1.431613947765, -1.69525888, 1, 0.03769188, 0.00012, 1.373716728⟩,
+    ⟨0.84770023, 0.85009196, 1.435341387383, -1.699656, 1, 0.03621041, 0.0003, 1.373589531⟩,
+    ⟨0.85009196, 0.85634366, 1.446842791503, -1.7131856, 1, 0.03175951, 0.0005, 1.373229646⟩,
+    ⟨0.85634366, 0.887, 1.475807759123, -1.7470096, 1, 0.02131615, 0.001, 1.372529565⟩]
 
 /-- Every local estimate applies throughout its closed interval. -/
 def LocalBounds (t value : ℝ) (rows : List Band) : Prop :=
@@ -66,13 +67,13 @@ def LocalBounds (t value : ℝ) (rows : List Band) : Prop :=
 
 set_option maxHeartbeats 1600000 in
 private theorem maxima : bands.all (fun r ↦
-    decide (quadMax r.c r.b r.a r.lo r.hi ≤ 71314123/100000000)) = true := by
+    decide (quadMax r.c r.b r.a r.lo r.hi ≤ 71313892/100000000)) = true := by
   decide +kernel
 
 /-- Combine the profile bounds throughout the closed amplitude interval. -/
-theorem profile_cap {t value : ℝ} (ht : 0.795 ≤ t) (hu : t ≤ 0.887)
-    (h : LocalBounds t value bands) : value ≤ 71314123/100000000 := by
-  have cov : chainTo Band.lo Band.hi (795/1000) (887/1000) bands = true := by
+theorem profile_cap {t value : ℝ} (ht : 0.797 ≤ t) (hu : t ≤ 0.887)
+    (h : LocalBounds t value bands) : value ≤ 71313892/100000000 := by
+  have cov : chainTo Band.lo Band.hi (797/1000) (887/1000) bands = true := by
     decide +kernel
   obtain ⟨r, hr, hl, hh⟩ :=
     chainTo_sound Band.lo Band.hi _ _ _ cov t
@@ -80,7 +81,7 @@ theorem profile_cap {t value : ℝ} (ht : 0.795 ≤ t) (hu : t ≤ 0.887)
   have hv := of_decide_eq_true (List.all_eq_true.mp maxima r hr)
   refine (h r hr hl hh).trans ((quadVal_le_quadMax r.c r.b r.a r.lo r.hi t hl hh).trans ?_)
   have hcast : ((quadMax r.c r.b r.a r.lo r.hi : ℚ) : ℝ) ≤
-      ((71314123/100000000 : ℚ) : ℝ) := Rat.cast_le.mpr hv
+      ((71313892/100000000 : ℚ) : ℝ) := Rat.cast_le.mpr hv
   push_cast at hcast
   exact hcast
 

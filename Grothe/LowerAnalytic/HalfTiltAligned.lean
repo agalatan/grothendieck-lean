@@ -11,7 +11,7 @@ All tests use the same visible profile. Their radii and prices are independent
 of the unimodular pair. The distance to the specified sphere accounts for
 the linear and quadratic terms in the actual remote norm.
 
-Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309 and codex-6832, #1367.
 -/
 
 set_option warningAsError true
@@ -100,9 +100,9 @@ theorem shoulder_bound (hcaps : TailNodeCaps (nuHat (47/2000)))
     (hs : SphereComparison) (hn : 0 < n) (f g : L2G (n+1))
     (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1)))) (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) = (tOf (n+1) f g : ℂ) • zeta0 n)
-    (hl : 0.746 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.795)
+    (hl : 0.742 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.797)
     (hrad : ‖(remote n).starProjection (kOf (n+1) f g)‖ ^ 2 + tOf (n+1) f g ^ 2 ≤ Real.pi/4) :
-    VOf (n+1) (7543/10000) 0 f g ≤ 71314123/100000000 := by
+    VOf (n+1) (3019/4000) 0 f g ≤ 71313892/100000000 := by
   have hfm : Measurable (trunc ⇑f) := measurable_trunc (Lp.stronglyMeasurable f).measurable
   have hgm : Measurable (trunc ⇑g) := measurable_trunc (Lp.stronglyMeasurable g).measurable
   have hfb := norm_trunc_le ⇑f
