@@ -218,9 +218,10 @@ def main():
     if check:
         bad += list_problems()
         # The proof workflow and the cloud checker both run this read-only step.
-        generator = os.path.join(ROOT, "tools", "gen_half_tilt.py")
-        if subprocess.run([sys.executable, "-IB", generator, "--check"]).returncode:
-            bad.append("half-tilt certificates differ from their inputs")
+        for name in ("gen_half_tilt.py", "gen_clipped_mass.py"):
+            generator = os.path.join(ROOT, "tools", name)
+            if subprocess.run([sys.executable, "-IB", generator, "--check"]).returncode:
+                bad.append(f"{name}: certificates differ from their inputs")
     else:
         normalize_lists()
     for b in bad:

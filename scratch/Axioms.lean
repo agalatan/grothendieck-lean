@@ -8,8 +8,12 @@ import Grothe
 #print axioms Grothe.Chaos.Third.Statement.real_third_chaos_l1_lt_sqrt_two_div_pi
 #print axioms Grothe.Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
 #print axioms Grothe.Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
+#print axioms Grothe.Lower.Blaschke.translate
+#print axioms Grothe.Lower.Clipped.mass
 #print axioms Grothe.Lower.HalfTilt.endpoint_eq
 #print axioms Grothe.Lower.HalfTilt.rounded_lt
+#print axioms Grothe.Lower.Joint.low
+#print axioms Grothe.Lower.Joint.trial_price
 #print axioms Grothe.Lower.ResponsePenalty.a_block
 #print axioms Grothe.Lower.ResponsePenalty.complete_square
 #print axioms Grothe.Lower.ResponsePenalty.h_block

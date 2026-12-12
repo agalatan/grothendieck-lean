@@ -36,6 +36,7 @@ import Grothe.Chaos.Third.Statement
 import Grothe.Chaos.Third.Stein
 import Grothe.Chaos.Third.WickProd
 import Grothe.Lower.Basic
+import Grothe.Lower.Blaschke
 import Grothe.Lower.Cert.HalfTilt
 import Grothe.Lower.Cert.MassRow
 import Grothe.Lower.Cert.MassWitnesses
@@ -51,6 +52,8 @@ import Grothe.Lower.Cert.Row11
 import Grothe.Lower.Cert.Row12
 import Grothe.Lower.Cert.Row13
 import Grothe.Lower.Cert.Row14
+import Grothe.Lower.ClippedData
+import Grothe.Lower.ClippedLaw
 import Grothe.Lower.Cuts
 import Grothe.Lower.Envelope
 import Grothe.Lower.EnvelopePure
@@ -59,6 +62,14 @@ import Grothe.Lower.Gate
 import Grothe.Lower.Gram
 import Grothe.Lower.HalfTiltGrid
 import Grothe.Lower.HalfTiltNode
+import Grothe.Lower.JointBox
+import Grothe.Lower.JointCharge
+import Grothe.Lower.JointCover
+import Grothe.Lower.JointData
+import Grothe.Lower.JointLow
+import Grothe.Lower.JointPlan
+import Grothe.Lower.JointPrices
+import Grothe.Lower.JointSchur
 import Grothe.Lower.Law
 import Grothe.Lower.MassCover
 import Grothe.Lower.MassFacts
@@ -93,6 +104,7 @@ import Grothe.Lower.RowReduction
 import Grothe.Lower.Rows
 import Grothe.Lower.SpecRows
 import Grothe.Lower.Stein
+import Grothe.Lower.SteinProfile
 import Grothe.Lower.Support
 import Grothe.Lower.Sweep
 import Grothe.Lower.Transfer
