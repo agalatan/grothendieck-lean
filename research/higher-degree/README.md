@@ -2,6 +2,11 @@
 
 The proved lower bound K_G^ℂ > 1.4022124463 uses the cubic witness P₁,₀ − (7523/10000)P₂,₁. Its scalar cap is 3565793481/5000000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with shared quintic coordinates.** The [48% mixture](sources/bridge-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}>1.402635027753$ (**P + C**, author only, ledger 4.62d).
+The two identity rows share a single pair of quintic coordinates, and the two
+large-amplitude estimates share the same visible amplitude.
+
 **Research bound with frozen remote trials.** The [38% mixture](sources/beyond-codex-0ee5/PROOF.md)
 gives $K_G^{\mathbb C}>1.402530444512$ (**P + C**, author only, ledger 4.62c).
 Two retained squares and a visible quintic test let the degree-five game carry more weight.

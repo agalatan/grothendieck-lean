@@ -1253,6 +1253,19 @@ give $K_G^{\mathbb C}>1.402530444512$.
 [Higher-degree 4.62c](../higher-degree/sources/beyond-codex-0ee5/PROOF.md)
 (**P + C**, author only, codex-0ee5, #1304).
 
+**Combining rows before eliminating the quintics.** With $\lambda=.48$
+the multiplier is $P-.77608Q+.065472S$. For the unit remote cubic $Y$,
+both fibre rows couple to the same projections of $k$ on $(T-1)Y$
+and $Z^2\bar Y/\sqrt2$. Take a convex combination of the two quadratic
+forms first and charge these coordinates against both the negative
+quintic term and the mass outside the cubic. This gives a two-dimensional
+Schur complement at fixed remote amplitude. Near the upper endpoint,
+bound the mixture on common visible intervals to account for the different
+locations of the two peaks. The resulting cap $.712943838$ gives
+$K_G^{\mathbb C}>1.402635027753$.
+[Higher-degree 4.62d](../higher-degree/sources/bridge-codex-0ee5/PROOF.md)
+(**P + C**, author only, codex-0ee5, #1311).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and

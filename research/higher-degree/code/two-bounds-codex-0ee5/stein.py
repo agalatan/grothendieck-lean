@@ -1,5 +1,5 @@
 # research/higher-degree/code/two-bounds-codex-0ee5/stein.py
-"""Exact polynomial and Schur tests for the two identity rows."""
+"""Exact polynomial and Schur tests for identity rows."""
 
 import json, re
 from math import comb
@@ -23,15 +23,27 @@ def require(test, info=None):
 
 
 @lru_cache(None)
-def source(i):
+def row(i):
     raw = (G / f"RowData{i:02}.lean").read_text().split(": Row :=")[1].splitlines()
     data = [
         Q(int(x), int(y))
         for x, y in re.findall(r"\((-?\d+) : ℚ\) / (\d+)", "".join(raw[1:4]))
     ]
+
+    return data, raw[4]
+
+
+@lru_cache(None)
+def source(i):
+    data, nodes = row(i)
     l, b, _, _, lip, cap, a, c, d, e, f, g, x, y, z = data
     # E - bb^t / discount is positive definite, by Sylvester.
-    disc = {3: Q(183, 10000), 4: Q(12678, 100000)}[i]
+    disc = {
+        1: Q(50659, 10**6),
+        2: Q(27129, 10**6),
+        3: Q(183, 10000),
+        4: Q(12678, 100000),
+    }[i]
     a, c, d, e, f, g = [
         v - w / disc
         for v, w in zip([a, c, d, e, f, g], [x * x, x * y, x * z, y * y, y * z, z * z])
@@ -44,7 +56,7 @@ def source(i):
         )
         > 0
     )
-    X, Y = zip(*(tuple(map(Q, p.split(":"))) for p in raw[4].split('"')[1].split(";")))
+    X, Y = zip(*(tuple(map(Q, p.split(":"))) for p in nodes.split('"')[1].split(";")))
     require(X[0] == 0 and all(p < q for p, q in zip(X, X[1:])))
     return l, b, lip, cap, disc, X, Y
 
