@@ -23,6 +23,12 @@ $K_G^{\mathbb C}<1.404338989599$ (**P + C**, author only, ledger 11.4).
 Retaining the two coordinate degrees permits different polynomial
 covariances on the two arms of the same reflected map.
 
+**Lower-cost upper certificate.** At a common cutoff of degree 501,
+the [separate-rate refit](sources/refit-codex-0ee5/PROOF.md) gives
+$K_G^{\mathbb C}<1.404385571300$ (**P + C**, author only, ledger 11.4a).
+Keeping the quartic at 501 and taking the reflected pair to degree 801
+gives $1.404372380782$.
+
 **Research bound with a quartic disk map.** The [four-channel calculation](sources/bridge-codex-0ee5/PROOF.md)
 gives $K_G^{\mathbb C}<1.404463800897$ (**P + C**, author only, ledger 11.3).
 The new map has sixth-order loss in squared modulus. A pinned replay preserves
