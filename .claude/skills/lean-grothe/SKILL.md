@@ -12,11 +12,11 @@ version plus what the rulebook does not say.
 
 `Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`), without hypotheses:
 
-    1.4022580561 < K_G^ℂ ≤ 1.4044791474 < 1/γ† = 1.40457593…
+    1.4022581001 < K_G^ℂ ≤ 1.4044791474 < 1/γ† = 1.40457593…
 
-- The strict lower bound is `14022580561 / 10000000000`. The exact endpoint is `2000000/1426271`
-  (`Grothe.Statement.half_tilt_endpoint`). The witness `P₁,₀ − (7563/10000) P₂,₁` has scalar cap
-  `1426271/2000000`. See `Grothe/LowerAnalytic/HalfTiltResult.lean` for the comparisons and transfer
+- The strict lower bound is `14022581001 / 10000000000`. The exact endpoint is `1250000000/891419347`
+  (`Grothe.Statement.half_tilt_endpoint`). The witness `P₁,₀ − (75636/100000) P₂,₁` has scalar cap
+  `891419347/1250000000`. See `Grothe/LowerAnalytic/HalfTiltResult.lean` for the comparisons and transfer
   and `Grothe/Lower/Cert/HalfTilt.lean` for the rounding.
 - Upper bound: `14044791474 / 10000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
   count: the cell and phase channels in `Grothe/Upper/Rounding/` and `Grothe/Upper/Kernel/` with their certificate

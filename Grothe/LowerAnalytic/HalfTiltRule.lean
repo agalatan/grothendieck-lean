@@ -49,7 +49,7 @@ structure Window (a b v : ℝ) : Prop where
 
 theorem rule_x (h : Window a b v) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 6) :
     |(∫ x in (0 : ℝ)..6, densityKernel a b v x y) / 6 -
-      rule 20 (fun x => densityKernel a b v x y)| ≤ 3 / 10^12 := by
+      rule 20 (fun x => densityKernel a b v x y)| ≤ 176 / 10^14 := by
   refine panelMean_bound (by decide : 0 < 20) node weight
     (by unfold densityKernel; fun_prop) ?_
   intro i
@@ -57,7 +57,7 @@ theorem rule_x (h : Window a b v) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 6) :
   have hx : x ∈ Icc (0 : ℝ) 6 := panelPoint_mem i (by norm_num)
   let f := fun z : ℂ => complexKernel a b v (x + (3/((20:ℕ):ℂ))*z) y
   have hd : Differentiable ℂ f := by unfold f complexKernel; fun_prop
-  have hb (z : ℂ) (hz : z ∈ Metric.sphere (0 : ℂ) 2) : ‖f z‖ ≤ 1000 := by
+  have hb (z : ℂ) (hz : z ∈ Metric.sphere (0 : ℂ) 2) : ‖f z‖ ≤ 780 := by
     refine complexKernel_bound (by linarith [h.ha]) h.ha' h.hb h.hb' h.hv.le h.hv'
       hx.1 hy.1 (X := x+3/10) (Y := y) ?_ ?_ (by linarith [hx.2]) (by linarith [hy.2])
       (shift_x h.ha h.ha' h.hb h.hb' h.hv.le h.hv' hx.1 hx.2 hy.1 hy.2)
@@ -73,7 +73,7 @@ theorem rule_x (h : Window a b v) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 6) :
 
 theorem rule_y (h : Window a b v) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 6) :
     |(∫ y in (0 : ℝ)..6, densityKernel a b v x y) / 6 -
-      rule 10 (densityKernel a b v x)| ≤ 3 / 10^12 := by
+      rule 10 (densityKernel a b v x)| ≤ 176 / 10^14 := by
   refine panelMean_bound (by decide : 0 < 10) node weight
     (by unfold densityKernel; fun_prop) ?_
   intro i
@@ -81,7 +81,7 @@ theorem rule_y (h : Window a b v) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 6) :
   have hy : y ∈ Icc (0 : ℝ) 6 := panelPoint_mem i (by norm_num)
   let f := fun z : ℂ => complexKernel a b v x (y + (3/((10:ℕ):ℂ))*z)
   have hd : Differentiable ℂ f := by unfold f complexKernel; fun_prop
-  have hb (z : ℂ) (hz : z ∈ Metric.sphere (0 : ℂ) 2) : ‖f z‖ ≤ 1000 := by
+  have hb (z : ℂ) (hz : z ∈ Metric.sphere (0 : ℂ) 2) : ‖f z‖ ≤ 780 := by
     refine complexKernel_bound (by linarith [h.ha]) h.ha' h.hb h.hb' h.hv.le h.hv'
       hx.1 hy.1 (X := x) (Y := y+3/5) ?_ ?_ (by linarith [hx.2]) (by linarith [hy.2])
       (shift_y h.ha h.ha' h.hb h.hb' h.hv.le h.hv' hx.1 hx.2 hy.1 hy.2)

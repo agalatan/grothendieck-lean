@@ -55,7 +55,7 @@ private theorem average_rule (n : ℕ) {F : ℝ → ℝ → ℝ} (hF : Continuou
 /-- Sum of the two one-dimensional errors for the mean on the square [0,6]². -/
 theorem tensor_error {a b v : ℝ} (h : Window a b v) :
     |(∫ x in (0 : ℝ)..6, ∫ y in (0 : ℝ)..6, densityKernel a b v x y) / 36 -
-      rule 10 (fun y ↦ rule 20 (fun x ↦ densityKernel a b v x y))| ≤ 6 / 10^12 := by
+      rule 10 (fun y ↦ rule 20 (fun x ↦ densityKernel a b v x y))| ≤ 352 / 10^14 := by
   have hc : Continuous (densityKernel a b v).uncurry := by
     unfold Function.uncurry densityKernel
     fun_prop

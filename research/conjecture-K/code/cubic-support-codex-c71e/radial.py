@@ -22,9 +22,36 @@ OLD = runpy.run_path(str(HERE / "verify.py"))
 LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
 SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
-rice = OLD["rice"]
-E, CAP = Q(".7563"), Q(".7131355")
-START, END = Q(".726"), Q(".801")
+estimate = OLD["BASELINE"]["rice_estimate"]
+E, CAP = Q(".75636"), Q(".7131354776")
+START, END = Q(".726"), Q(".8012")
+RICE_ERROR = Q(3, 10**10)
+
+
+def quadrature():
+    """Recompute the moment error and propagate the bounds proved in Lean."""
+    source = (ANALYTIC / "HalfTiltMoments.lean").read_text()
+    nodes, weights = [[Q(int(n), 2**52) for n in s.split(",")]
+                      for s in re.findall(r"#\[([^\]]+)\]", source)]
+    assert len(nodes) == len(weights) == 13 and max(map(abs, nodes)) <= 1
+    assert min(weights) >= 0 and sum(weights) == 1
+    error = Q(4, 2**60)
+    for k in range(60):
+        mean = Q(0) if k % 2 else Q(1, k+1)
+        error += abs(sum(w*x**k for w, x in zip(weights, nodes)) - mean)/2**k
+    assert error <= Q(225, 10**17)
+    # HalfTiltDisk bounds the complex exponential by 11/4 on the two circles.
+    a, b, v = Q(48, 5), Q(3, 20), Q(1, 10)
+    assert 2*(v + (a+b)*(a+8*b*v*40))*Q(11, 4) <= 780
+    assert 780*Q(225, 10**17) <= Q(176, 10**14)
+    assert 82*Q(352, 10**14) + Q(3, 10**12) <= Q(295, 10**12)
+    assert Q(295, 10**12) + 82*Q(3, 10**14) <= RICE_ERROR
+
+
+def rice(linear, beta, variance):
+    r = estimate(linear, beta, variance)
+    return (Q("81.243300030876")*r - RICE_ERROR,
+            Q("81.243300030877")*r + RICE_ERROR)
 
 
 def low():
@@ -159,7 +186,7 @@ def middle(energy):
         end = START
         for a, b, name, (w, bound), y, method in cells:
             assert end == a < b and (name == "origin" or lo > 0)
-            assert 0 <= y <= Q(".920") and prices.setdefault(w, bound) == bound
+            assert 0 <= y <= Q(".918") and prices.setdefault(w, bound) == bound
             end = b
             r0, r1, r2 = planes[name]
             D, u, v, c, r = energy[method]
@@ -193,7 +220,7 @@ def high():
         if key in trials:
             return trials[key]
         ell, beta = {6: SIX, 7: SEVEN, 8: PEAK}[row]
-        start, limit = (Q(".801"), Q(".098")) if row == 6 else (Q(".837"), Q(".064"))
+        start, limit = (Q(".8012"), Q(".098")) if row == 6 else (Q(".837"), Q(".064"))
         base = Q(".7564") if row == 8 else BASE
         assert m > 0 and E**2*(PI4-start**2) <= m**2*limit and 0 < h < x
 
@@ -234,7 +261,9 @@ if __name__ == "__main__":
         sys.exit(0)
     if sys.argv[1:]:
         sys.exit("Usage: python3 -IB radial.py [--emit]")
+    quadrature()
     low()
     middle(radial())
     high()
-    print("Exact endpoint", 1/CAP, "strictly exceeds", (10**10//CAP), "/ 10^10")
+    assert 1/CAP == Q(1250000000, 891419347) > Q(14022581001, 10**10)
+    print("Exact endpoint", 1/CAP, "strictly exceeds 14022581001 / 10^10")

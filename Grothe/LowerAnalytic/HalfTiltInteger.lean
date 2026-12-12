@@ -38,7 +38,7 @@ def estimate (l b v : ℚ) : ℚ :=
 
 def enclosure (l b v : ℚ) : ℚ × ℚ :=
   let r := estimate l b v
-  (81.243300030876 * r - 7/10^10, 81.243300030877 * r + 7/10^10)
+  (81.243300030876 * r - 3/10^10, 81.243300030877 * r + 3/10^10)
 
 def lowerPrice (l b v : ℚ) : ℚ := (enclosure l b v).1
 def upperPrice (l b v : ℚ) : ℚ := (enclosure l b v).2
