@@ -1,0 +1,84 @@
+import Grothe.LowerAnalytic.RadialGame.Forms
+import Grothe.LowerAnalytic.RadialGame.Energy
+
+/-!
+# Explicit energy estimates for the middle range
+
+Each of the two radial trials uses 2,016 intervals of width 1/288 in the
+squared radius. The integers encode positive dual variables by trial.
+The bounds are checked from rational arithmetic in fee.
+
+Agent-ID: codex-4db8, #1373.
+-/
+
+set_option warningAsError true
+
+namespace Grothe.LowerAnalytic.RadialGame
+
+open MeasureTheory ProbabilityTheory Grothe.Lower HalfTilt
+
+/-- Search for a positive dual variable on one annulus. With
+u = d + s/(1+d), the price is u - s + (c²/8)(1/d + 1/u).
+We bisect using its derivative. No assumption on optimality or on the
+sign of the derivative enters the proof. Only the price is certified. -/
+private def bisect (s w : ℚ) : ℕ → ℚ → ℚ → ℚ
+  | 0, l, r => (l+r)/2
+  | n+1, l, r =>
+    let d := (l+r)/2
+    let u := d + s/(1+d)
+    if (1-s/(1+d)^2)*(1-w/u^2) < w/d^2 then
+      bisect s w n d r
+    else
+      bisect s w n l d
+
+/-- Round to the nearest multiple of 1/100000, undoing the offset in
+`trial`. This list can be compared with the independent rational replay. -/
+def schedule (m : Method) : List ℕ :=
+  if m = .projection then [] else
+    let v := plane m
+    (List.range 2016).map fun i =>
+      let s := radiusMin v.a v.b ((i : ℚ)/288) (((i : ℚ)+1)/288)
+      let d := bisect s (v.c^2/8) 24 (1/1000000) 2
+      (Rat.floor (100000*d + 1/2)).toNat - 1
+
+private def good (m : Method) : Bool :=
+  let v := plane m
+  decide (0 ≤ v.b ∧ 0 < v.c ∧ v.r = 0 ∧ (schedule m).length * (1/288 : ℚ) ≤ 1024 ∧
+    1+v.a^2+v.b^2/2 + fee v.a v.b v.c (1/288) 0 (schedule m) ≤ v.D)
+
+/-- Two finite, signed sums with outward rounding. -/
+theorem schedules_checked :
+    good .small = true ∧ good .middle = true := by
+  native_decide
+
+theorem planes {n : ℕ} (hn : 0 < n) {h k : L2G (n+1)}
+    (hf : h+k ∈ Unimod (stdGaussian ((n+1)+(n+1))))
+    (hg : h-k ∈ Unimod (stdGaussian ((n+1)+(n+1))))
+    (h1 : ‖h‖^2 + ‖k‖^2 = 1)
+    {t q : ℝ} (ht : (inner ℂ (zeta0 n) h).re = t)
+    (hp : ‖k‖^2 ≤ 1 - t^2 - q) (m : Method) :
+    let v := plane m
+    ‖k‖^2 ≤ (v.D : ℝ) - 2*v.a*t + v.b*(inner ℂ (vL (n+1) 0) h).re -
+      v.c*‖(remote n).starProjection k‖ - v.r*(t^2+q) := by
+  by_cases hm : m = .projection
+  · subst m
+    simp [plane]
+    linarith only [hp]
+  have ok : good m = true := by
+    obtain ⟨h₂,h₃⟩ := schedules_checked
+    cases m
+    · contradiction
+    · exact h₂
+    · exact h₃
+  obtain ⟨hb,hc,hr,hl,hf'⟩ := of_decide_eq_true ok
+  let v := plane m
+  have he : fee v.a v.b v.c (1/288) 0 (schedule m) ≤ v.D-(1+v.a^2+v.b^2/2) :=
+    le_sub_iff_add_le'.mpr hf'
+  have hu := energy_le hn hf hg h1 hb hc (by norm_num : (0 : ℚ) ≤ 1/288) (schedule m) hl he
+  dsimp only
+  rw [hr,Rat.cast_zero,zero_mul,sub_zero]
+  have hid : 1+v.a^2+v.b^2/2+(v.D-(1+v.a^2+v.b^2/2)) = v.D := by ring
+  rw [ht, hid] at hu
+  exact hu
+
+end Grothe.LowerAnalytic.RadialGame

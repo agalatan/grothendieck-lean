@@ -10,30 +10,35 @@ a fourth-row estimate and a trial at a specified remote radius `w` for the
 new witness. Completing the square after mixing leaves a sum of quadratics
 in `t` and `τ`. Both maxima and both covers are checked here.
 
-The conditional input `GridTrials` includes the Rice integral prices. Run
-`research/conjecture-K/code/cubic-support-codex-c71e/verify.py` to replay
-the outward rounding of those prices and the grid in exact arithmetic.
+The Rice prices are checked by HalfTiltCertified and the energy estimates
+by RadialGame.Prices.
 
-Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1245 and #1373. Retuned by codex-c71e, #1309.
 -/
 
 set_option warningAsError true
 
 namespace Grothe.LowerAnalytic.HalfTilt
 
-open Grothe.Lower
+open Grothe.Lower RadialGame
 
 /-- The trial radius and an upper bound on the two expected moduli. -/
 structure GridTrial where
   w : ℚ
   B : ℚ
 
+private inductive Choice where
+  | base
+  | fixed (a : Option TiltPrice)
+  deriving DecidableEq
+
 private structure Cell where
   lo : ℚ
   hi : ℚ
-  pick : Option TiltPrice
+  pick : Choice
   trial : GridTrial
   y : ℚ
+  method : Method
 
 private structure Strip where
   lo : ℚ
@@ -42,74 +47,100 @@ private structure Strip where
   cells : List Cell
 
 private def grid : List Strip := [
-  ⟨0, 0.052, 0.795, [
-    ⟨0.746, 0.795, none, ⟨0.02, 1.322099343⟩, 0.446⟩]⟩,
-  ⟨0.052, 0.087, 0.795, [
-    ⟨0.746, 0.795, none, ⟨0.05, 1.325190305⟩, 0.446⟩]⟩,
-  ⟨0.087, 0.15, 0.795, [
-    ⟨0.746, 0.784256, some 0, ⟨0.05, 1.325190305⟩, 0.381⟩,
-    ⟨0.784256, 0.795, some 0, ⟨0.08, 1.330889995⟩, 0.68⟩]⟩,
-  ⟨0.15, 0.213, 0.795, [
-    ⟨0.746, 0.795, some 0, ⟨0.14, 1.349816915⟩, 0.446⟩]⟩,
-  ⟨0.213, 0.276, 0.795, [
-    ⟨0.746, 0.795, some 1, ⟨0.17, 1.362843767⟩, 0.346⟩]⟩,
-  ⟨0.276, 0.298, 0.795, [
-    ⟨0.746, 0.795, some 2, ⟨0.207, 1.381956188⟩, 0.445⟩]⟩,
-  ⟨0.298, 0.323, 0.795, [
-    ⟨0.746, 0.787828, some 2, ⟨0.24, 1.401665086⟩, 0.402⟩,
-    ⟨0.787828, 0.795, some 2, ⟨0.24, 1.401665086⟩, 0.702⟩]⟩,
-  ⟨0.323, 0.341, 0.795, [
-    ⟨0.746, 0.783678, some 3, ⟨0.25, 1.408106867⟩, 0.377⟩,
-    ⟨0.783678, 0.795, some 3, ⟨0.25, 1.408106867⟩, 0.676⟩]⟩,
-  ⟨0.341, 0.357, 0.795, [
-    ⟨0.746, 0.778308, some 3, ⟨0.28, 1.428676313⟩, 0.345⟩,
-    ⟨0.778308, 0.795, some 3, ⟨0.27, 1.421616919⟩, 0.643⟩]⟩,
-  ⟨0.357, 0.382, 0.795, [
-    ⟨0.746, 0.772924, some 4, ⟨0.29, 1.435932793⟩, 0.313⟩,
-    ⟨0.772924, 0.789632, some 4, ⟨0.28, 1.428676313⟩, 0.577⟩,
-    ⟨0.789632, 0.795, some 4, ⟨0.28, 1.428676313⟩, 0.713⟩]⟩,
-  ⟨0.382, 0.4, 0.795, [
-    ⟨0.746, 0.760337, some 4, ⟨0.313, 1.453347409⟩, 0.238⟩,
-    ⟨0.760337, 0.795, some 4, ⟨0.31, 1.451019909⟩, 0.533⟩]⟩,
-  ⟨0.4, 0.425, 0.790822, [
-    ⟨0.746, 0.769433, some 5, ⟨0.313, 1.453347409⟩, 0.292⟩,
-    ⟨0.769433, 0.790822, some 5, ⟨0.313, 1.453347409⟩, 0.563⟩]⟩,
-  ⟨0.425, 0.447, 0.777672, [
-    ⟨0.746, 0.762756, some 6, ⟨0.313, 1.453347409⟩, 0.252⟩,
-    ⟨0.762756, 0.777672, some 6, ⟨0.313, 1.453347409⟩, 0.443⟩]⟩,
-  ⟨0.447, 0.4485, 0.765238, [
-    ⟨0.746, 0.76342, some 7, ⟨0.313, 1.453347409⟩, 0.256⟩,
-    ⟨0.76342, 0.765238, some 7, ⟨0.313, 1.453347409⟩, 0.371⟩]⟩,
-  ⟨0.4485, 0.45, 0.76436, [
-    ⟨0.746, 0.763239, some 7, ⟨0.313, 1.453347409⟩, 0.255⟩,
-    ⟨0.763239, 0.76436, some 7, ⟨0.313, 1.453347409⟩, 0.365⟩]⟩,
-  ⟨0.45, 0.4515, 0.763478, [
-    ⟨0.746, 0.762797, some 7, ⟨0.313, 1.453347409⟩, 0.252⟩,
-    ⟨0.762797, 0.763478, some 7, ⟨0.313, 1.453347409⟩, 0.357⟩]⟩,
-  ⟨0.4515, 0.4526, 0.762592, [
-    ⟨0.746, 0.762364, some 7, ⟨0.313, 1.453347409⟩, 0.25⟩,
-    ⟨0.762364, 0.762592, some 7, ⟨0.313, 1.453347409⟩, 0.301⟩]⟩,
-  ⟨0.4526, 0.4534, 0.76194, [
-    ⟨0.746, 0.76194, some 7, ⟨0.313, 1.453347409⟩, 0.247⟩]⟩,
-  ⟨0.4534, 0.4543, 0.761464, [
-    ⟨0.746, 0.761464, some 7, ⟨0.313, 1.453347409⟩, 0.236⟩]⟩,
-  ⟨0.4543, 0.45555, 0.760927, [
-    ⟨0.746, 0.760927, some 7, ⟨0.313, 1.453347409⟩, 0.201⟩]⟩,
-  ⟨0.45555, 0.45705, 0.76018, [
-    ⟨0.746, 0.76018, some 7, ⟨0.313, 1.453347409⟩, 0.164⟩]⟩,
-  ⟨0.45705, 0.45855, 0.759279, [
-    ⟨0.746, 0.759279, some 7, ⟨0.313, 1.453347409⟩, 0.129⟩]⟩,
-  ⟨0.45855, 0.46005, 0.758374, [
-    ⟨0.746, 0.758374, some 7, ⟨0.313, 1.453347409⟩, 0.096⟩]⟩,
-  ⟨0.46005, 0.46905, 0.757465, [
-    ⟨0.746, 0.757465, some 7, ⟨0.313, 1.453347409⟩, 0⟩]⟩,
-  ⟨0.46905, 0.479, 0.751925, [
-    ⟨0.746, 0.751925, some 7, ⟨0.313, 1.453347409⟩, 0⟩]⟩
+  ⟨0, 0.09, 0.799, [
+    ⟨0.733, 0.799, .fixed none, ⟨0.062, 1.3271603898⟩, 0.378, .projection⟩]⟩,
+  ⟨0.09, 0.19, 0.799, [
+    ⟨0.733, 0.755142, .fixed (some 0), ⟨0.062, 1.3271603898⟩, 0.118, .projection⟩,
+    ⟨0.755142, 0.799, .fixed (some 0), ⟨0.08, 1.3308899937⟩, 0.502, .projection⟩]⟩,
+  ⟨0.19, 0.225, 0.799, [
+    ⟨0.733, 0.799, .fixed (some 0), ⟨0.17, 1.362843766⟩, 0.344, .small⟩]⟩,
+  ⟨0.225, 0.26, 0.799, [
+    ⟨0.733, 0.799, .fixed (some 1), ⟨0.17, 1.362843766⟩, 0.344, .small⟩]⟩,
+  ⟨0.26, 0.285, 0.799, [
+    ⟨0.733, 0.79561, .fixed (some 1), ⟨0.207, 1.3819561874⟩, 0.322, .small⟩,
+    ⟨0.79561, 0.799, .fixed (some 1), ⟨0.207, 1.3819561874⟩, 0.732, .small⟩]⟩,
+  ⟨0.285, 0.31, 0.799, [
+    ⟨0.733, 0.787634, .fixed (some 2), ⟨0.22, 1.3894305507⟩, 0.27, .small⟩,
+    ⟨0.787634, 0.799, .fixed (some 2), ⟨0.22, 1.3894305507⟩, 0.7, .small⟩]⟩,
+  ⟨0.31, 0.31875, 0.799, [
+    ⟨0.733, 0.784599, .fixed (some 2), ⟨0.24, 1.4016650846⟩, 0.25, .small⟩,
+    ⟨0.784599, 0.799, .fixed (some 2), ⟨0.24, 1.4016650846⟩, 0.68, .small⟩]⟩,
+  ⟨0.31875, 0.3275, 0.799, [
+    ⟨0.733, 0.778043, .fixed (some 3), ⟨0.24, 1.4016650846⟩, 0.206, .small⟩,
+    ⟨0.778043, 0.787084, .fixed (some 2), ⟨0.25, 1.4081068661⟩, 0.56, .small⟩,
+    ⟨0.787084, 0.79633, .fixed (some 2), ⟨0.25, 1.4081068661⟩, 0.68, .small⟩,
+    ⟨0.79633, 0.799, .fixed (some 2), ⟨0.25, 1.4081068661⟩, 0.792, .small⟩]⟩,
+  ⟨0.3275, 0.33625, 0.799, [
+    ⟨0.733, 0.779302, .fixed (some 3), ⟨0.26, 1.4147589655⟩, 0.214, .small⟩,
+    ⟨0.779302, 0.792042, .fixed (some 3), ⟨0.25, 1.4081068661⟩, 0.6, .small⟩,
+    ⟨0.792042, 0.799, .fixed (some 3), ⟨0.25, 1.4081068661⟩, 0.754, .small⟩]⟩,
+  ⟨0.33625, 0.35625, 0.799, [
+    ⟨0.733, 0.770848, .fixed (some 3), ⟨0.28, 1.4286763123⟩, 0.16, .small⟩,
+    ⟨0.770848, 0.778012, .fixed (some 3), ⟨0.28, 1.4286763123⟩, 0.394, .small⟩,
+    ⟨0.778012, 0.783523, .fixed (some 3), ⟨0.27, 1.4216169184⟩, 0.538, .small⟩,
+    ⟨0.783523, 0.788694, .fixed (some 3), ⟨0.27, 1.4216169184⟩, 0.606, .small⟩,
+    ⟨0.788694, 0.794549, .fixed (some 3), ⟨0.27, 1.4216169184⟩, 0.68, .small⟩,
+    ⟨0.794549, 0.799, .fixed (some 3), ⟨0.26, 1.4147589655⟩, 0.936, .small⟩]⟩,
+  ⟨0.35625, 0.35946, 0.799, [
+    ⟨0.733, 0.767768, .fixed (some 3), ⟨0.282, 1.4301119797⟩, 0.14, .small⟩,
+    ⟨0.767768, 0.773894, .fixed (some 3), ⟨0.282, 1.4301119797⟩, 0.406, .small⟩,
+    ⟨0.773894, 0.775054, .fixed (some 3), ⟨0.282, 1.4301119797⟩, 0.454, .small⟩,
+    ⟨0.775054, 0.775693, .fixed (some 3), ⟨0.282, 1.4301119797⟩, 0.466, .small⟩,
+    ⟨0.775693, 0.778853, .fixed (some 3), ⟨0.282, 1.4301119797⟩, 0.492, .small⟩,
+    ⟨0.778853, 0.799, .fixed (some 3), ⟨0.28, 1.4286763123⟩, 0.644, .small⟩]⟩,
+  ⟨0.35946, 0.38, 0.799, [
+    ⟨0.733, 0.767083, .fixed (some 4), ⟨0.29, 1.4359327922⟩, 0.134, .small⟩,
+    ⟨0.767083, 0.773763, .fixed (some 4), ⟨0.282, 1.4301119797⟩, 0.4, .small⟩,
+    ⟨0.773763, 0.775086, .fixed (some 4), ⟨0.282, 1.4301119797⟩, 0.454, .small⟩,
+    ⟨0.775086, 0.775945, .fixed (some 4), ⟨0.282, 1.4301119797⟩, 0.468, .small⟩,
+    ⟨0.775945, 0.780665, .fixed (some 4), ⟨0.282, 1.4301119797⟩, 0.506, .small⟩,
+    ⟨0.780665, 0.799, .fixed (some 4), ⟨0.282, 1.4301119797⟩, 0.656, .small⟩]⟩,
+  ⟨0.38, 0.393, 0.799, [
+    ⟨0.733, 0.757087, .fixed (some 4), ⟨0.313, 1.4533474085⟩, 0.082, .middle⟩,
+    ⟨0.757087, 0.777217, .fixed (some 4), ⟨0.313, 1.4533474085⟩, 0.368, .middle⟩,
+    ⟨0.777217, 0.799, .fixed (some 4), ⟨0.305, 1.4471776775⟩, 0.658, .small⟩]⟩,
+  ⟨0.393, 0.424937, 0.794324, [
+    ⟨0.733, 0.749443, .fixed (some 5), ⟨0.313, 1.4533474085⟩, 0.032, .middle⟩,
+    ⟨0.749443, 0.752717, .fixed (some 5), ⟨0.313, 1.4533474085⟩, 0.158, .middle⟩,
+    ⟨0.752717, 0.756537, .fixed (some 5), ⟨0.313, 1.4533474085⟩, 0.206, .middle⟩,
+    ⟨0.756537, 0.777985, .fixed (some 5), ⟨0.313, 1.4533474085⟩, 0.368, .middle⟩,
+    ⟨0.777985, 0.794324, .fixed (some 5), ⟨0.313, 1.4533474085⟩, 0.85, .small⟩]⟩,
+  ⟨0.424937, 0.445625, 0.777707, [
+    ⟨0.733, 0.749565, .fixed (some 6), ⟨0.313, 1.4533474085⟩, 0.032, .middle⟩,
+    ⟨0.749565, 0.753471, .fixed (some 6), ⟨0.313, 1.4533474085⟩, 0.164, .middle⟩,
+    ⟨0.753471, 0.761771, .fixed (some 6), ⟨0.313, 1.4533474085⟩, 0.244, .middle⟩,
+    ⟨0.761771, 0.777707, .fixed (some 6), ⟨0.313, 1.4533474085⟩, 0.4, .middle⟩]⟩,
+  ⟨0.445625, 0.450313, 0.76604, [
+    ⟨0.733, 0.756867, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.08, .middle⟩,
+    ⟨0.756867, 0.762594, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.27, .middle⟩,
+    ⟨0.762594, 0.764492, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.32, .middle⟩,
+    ⟨0.764492, 0.765395, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.338, .middle⟩,
+    ⟨0.765395, 0.76604, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.356, .middle⟩]⟩,
+  ⟨0.450313, 0.451094, 0.763294, [
+    ⟨0.733, 0.759387, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.096, .middle⟩,
+    ⟨0.759387, 0.763294, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.28, .middle⟩]⟩,
+  ⟨0.451094, 0.451875, 0.762832, [
+    ⟨0.733, 0.759645, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.098, .middle⟩,
+    ⟨0.759645, 0.762832, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.256, .middle⟩]⟩,
+  ⟨0.451875, 0.452657, 0.76237, [
+    ⟨0.733, 0.759865, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.098, .middle⟩,
+    ⟨0.759865, 0.76237, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.23, .middle⟩]⟩,
+  ⟨0.452657, 0.455, 0.761906, [
+    ⟨0.733, 0.760047, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.1, .middle⟩,
+    ⟨0.760047, 0.761906, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.184, .middle⟩]⟩,
+  ⟨0.455, 0.46125, 0.760509, [
+    ⟨0.733, 0.760509, .fixed (some 7), ⟨0.313, 1.4533474085⟩, 0.06, .middle⟩]⟩,
+  ⟨0.46125, 0.47375, 0.756735, [
+    ⟨0.733, 0.756735, .fixed (some 7), ⟨0.02, 1.3220993417⟩, 0, .middle⟩]⟩,
+  ⟨0.47375, 0.48, 0.748973, [
+    ⟨0.733, 0.748973, .fixed (some 7), ⟨0.02, 1.3220993417⟩, 0, .middle⟩]⟩,
+  ⟨0.48, 0.512, 0.744982, [
+    ⟨0.733, 0.744982, .base, ⟨0.02, 1.3220993417⟩, 0, .middle⟩]⟩
 ]
 
 /-- The disk bound may shorten a strip at large remote norms. -/
 private def coversEnd (u : Strip) : Prop :=
-  795/1000 ≤ u.last ∨
+  799/1000 ≤ u.last ∨
     (0 ≤ u.lo ∧ 0 ≤ u.last ∧ 314159265358979323847/10^20 / 4 ≤ u.lo^2 + u.last^2)
 
 private instance (u : Strip) : Decidable (coversEnd u) := by unfold coversEnd; infer_instance
@@ -131,42 +162,58 @@ theorem gridTrial_range {g : GridTrial} (hg : g ∈ gridTrials) :
 def GridTrials (t p s z τ : ℝ) : Prop :=
   ∀ g ∈ gridTrials, 0.752*s - p ≤ (g.B : ℝ) - 2*g.w*τ + 0.752*τ^2 - 2*0.8129036*t - 2*0.1346442*z
 
-private def Cell.r0 (v : Cell) : ℚ := v.pick.elim row04.cap TiltPrice.intercept
-private def Cell.r1 (v : Cell) : ℚ := v.pick.elim 0 fun a ↦ -2 * a.radius
-private def Cell.r2 (v : Cell) : ℚ := v.pick.elim 0 fun _ ↦ 25/31
+private def Cell.r0 (v : Cell) : ℚ :=
+  match v.pick with
+  | .base => row04.cap
+  | .fixed a => a.elim 1.2213 TiltPrice.intercept
+
+private def Cell.r1 (v : Cell) : ℚ :=
+  match v.pick with
+  | .base => 0
+  | .fixed a => -2 * a.elim 0 TiltPrice.radius
+
+private def Cell.r2 (v : Cell) : ℚ :=
+  match v.pick with
+  | .base => 0
+  | .fixed _ => 25/31
 
 /-- Upper bound on the whole rectangle after the common square completion. -/
 private def price (u : Strip) (v : Cell) : ℚ :=
-  let A := (7543/10000-v.y*(94/125))/(25/31)
-  quadMax 0 (-2*(A*row04.ell+v.y*(8129036/10000000))) (1-A*(94/1953)) v.lo v.hi +
-    quadMax (A*(v.r0+capPad+94/1953)+v.y*v.trial.B) (A*v.r1-2*v.y*v.trial.w)
-      (A*v.r2+v.y*(752/1000)) u.lo u.hi +
-    2*(A*row04.beta+v.y*(1346442/10000000))^2/(7543/10000+A*(94/1953))
+  let A := (7554/10000-v.y*(94/125))/(25/31)
+  let L := A*(94/1953)
+  let f := plane v.method
+  quadMax 0 (-2*(A*row04.ell+v.y*0.8129036+L*f.a)) (1-L*f.r) v.lo v.hi +
+    quadMax (A*(v.r0+capPad)+L*f.D+v.y*v.trial.B) (A*v.r1-L*f.c-2*v.y*v.trial.w)
+      (A*v.r2+v.y*0.752) u.lo u.hi +
+    2*(A*row04.beta+v.y*0.1346442-L*f.b/2)^2/(7554/10000+L*f.r)
 
 private def valid (u : Strip) (v : Cell) : Prop :=
-  0 ≤ v.y ∧ v.y ≤ 957/1000 ∧ (v.pick = none ∨ 0 < u.lo) ∧ price u v ≤ 71314123/100000000
+  0 ≤ v.y ∧ v.y ≤ 937/1000 ∧ (v.pick = .fixed none ∨ 0 < u.lo) ∧ price u v ≤ 142627329/200000000
 
 private instance (u : Strip) (v : Cell) : Decidable (valid u v) := by
   unfold valid
   infer_instance
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 8600000 in
 private theorem grid_checked :
-    chainTo Strip.lo Strip.hi 0 (479/1000) grid = true ∧
-    grid.all (fun u => decide (coversEnd u) && chainTo Cell.lo Cell.hi (746/1000) u.last u.cells &&
+    chainTo Strip.lo Strip.hi 0 (512/1000) grid = true ∧
+    grid.all (fun u => decide (coversEnd u) && chainTo Cell.lo Cell.hi (733/1000) u.last u.cells &&
       u.cells.all (fun v => decide (valid u v))) = true := by
   decide +kernel
 
 /-- Cover the gap between the transported scalar envelope and the upper profiles. -/
 theorem grid_bound {t p q s k z τ : ℝ}
-    (ht : 0.746 ≤ t) (ht' : t ≤ 0.795) (hu : 0 ≤ τ) (hdisk : τ^2 + t^2 ≤ Real.pi/4)
-    (hp : 0 ≤ p) (hz : z^2 ≤ 2*q) (hk : k ≤ 1 - t^2 - q)
-    (hprices : ∀ a : TiltPrice, 0 < τ → 25/31*s - p - 94/1953*k ≤
-      (a.intercept : ℝ) - 2*a.radius*τ + 25/31*τ^2 + capPad - 2*row04.ell*t - 2*row04.beta*z)
+    (ht : 0.733 ≤ t) (ht' : t ≤ 0.799) (hu : 0 ≤ τ) (hdisk : τ^2 + t^2 ≤ Real.pi/4)
+    (hp : 0 ≤ p) (hz : z^2 ≤ 2*q)
+    (hk : ∀ m : Method, let v := plane m
+      k ≤ (v.D : ℝ) - 2*v.a*t + v.b*z - v.c*τ - v.r*(t^2+q))
+    (hprices : ∀ a : Option TiltPrice, (a ≠ none → 0 < τ) → 25/31*s - p - 94/1953*k ≤
+      ((a.elim (1.2213 : ℚ) TiltPrice.intercept : ℚ) : ℝ) -
+        2*a.elim (0 : ℚ) TiltPrice.radius*τ + 25/31*τ^2 + capPad - 2*row04.ell*t - 2*row04.beta*z)
     (h4 : 25/31*s - p - 94/1953*k ≤
       (row04.cap : ℝ) + capPad - 2*row04.ell*t - 2*row04.beta*z)
-    (h6 : GridTrials t p s z τ) : t^2 - 0.7543*q - p + 0.7543*s ≤ 0.71314123 := by
-  have hu' : τ ≤ 0.479 := by
+    (h6 : GridTrials t p s z τ) : t^2 - 0.7554*q - p + 0.7554*s ≤ 0.713136645 := by
+  have hu' : τ ≤ 0.512 := by
     apply le_of_sq_le_sq _ (by norm_num)
     linarith only [hdisk, pow_le_pow_left₀ (by norm_num) ht 2, Real.pi_lt_d20]
   obtain ⟨u, hmem, hl, hh⟩ := chainTo_sound Strip.lo Strip.hi grid _ _ grid_checked.1 τ
@@ -190,23 +237,27 @@ theorem grid_bound {t p q s k z τ : ℝ}
   have hrow : 25/31*s - p - 94/1953*k ≤
       (v.r0 + v.r1*τ + v.r2*τ^2 + capPad) - 2*row04.ell*t - 2*row04.beta*z := by
     cases hr : v.pick with
-    | none => simpa [Cell.r0, Cell.r1, Cell.r2, hr] using h4
-    | some a =>
-      have hcut : 0 < u.lo := by simpa [hr] using huse
-      have h := hprices a ((Rat.cast_pos.mpr hcut).trans_le hl)
+    | base => simpa [Cell.r0, Cell.r1, Cell.r2, hr] using h4
+    | fixed a =>
+      have h := hprices a (by
+        intro ha
+        have hcut : 0 < u.lo := by simpa [hr, ha] using huse
+        exact (Rat.cast_pos.mpr hcut).trans_le hl)
       simp [Cell.r0, Cell.r1, Cell.r2, hr, sub_eq_add_neg] at h ⊢
       linarith only [h]
   have hy := (Rat.cast_le (K := ℝ)).mpr hy1
   push_cast at hy
-  have hblend := blend_bound (Rat.cast_nonneg.mpr hy0) hy hp hz hk hrow htrial
+  have hblend := blend_bound v.method (Rat.cast_nonneg.mpr hy0) hy hp hz (hk v.method) hrow htrial
   refine hblend.trans ?_
   have htarget := Rat.cast_le (K := ℝ) |>.mpr hmax
-  let A := (7543/10000-v.y*(94/125))/(25/31)
-  have hT := quadVal_le_quadMax 0 (-2*(A*row04.ell+v.y*(8129036/10000000)))
-    (1-A*(94/1953)) _ _ t hv1 hv2
-  have hU := quadVal_le_quadMax (A*(v.r0+capPad+94/1953)+v.y*v.trial.B)
-    (A*v.r1-2*v.y*v.trial.w) (A*v.r2+v.y*(752/1000)) _ _ τ hl hh
-  dsimp only [price, A] at hT hU htarget
+  let A := (7554/10000-v.y*(94/125))/(25/31)
+  let L := A*(94/1953)
+  let f := plane v.method
+  have hT := quadVal_le_quadMax 0 (-2*(A*row04.ell+v.y*0.8129036+L*f.a))
+    (1-L*f.r) _ _ t hv1 hv2
+  have hU := quadVal_le_quadMax (A*(v.r0+capPad)+L*f.D+v.y*v.trial.B)
+    (A*v.r1-L*f.c-2*v.y*v.trial.w) (A*v.r2+v.y*0.752) _ _ τ hl hh
+  dsimp only [price, A, L, f] at hT hU htarget
   push_cast at hT hU htarget
   norm_num at hT hU htarget ⊢
   linarith only [hT, hU, htarget]
