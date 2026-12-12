@@ -1147,7 +1147,7 @@ theorem tig_bivarKernel_eq_wide_of_memLp {u1 u2 lut1 lut2 : Array ℕ} {nModes m
 
 /-! ### 5. 1024-bit Soundness of `lagTableDyad256` and `modeOverlapsWide` -/
 
-private def expPartialW (M : ℕ) (x : ℝ) : ℝ :=
+def expPartialW (M : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ range (M + 1), x ^ k / (k.factorial : ℝ)
 
 private lemma hasDerivAt_expPartialW : ∀ M : ℕ, ∀ x : ℝ,
@@ -1174,7 +1174,7 @@ private lemma expPartialW_zero (M : ℕ) : expPartialW M 0 = 1 := by
   · intro k _ hk; simp [zero_pow hk]
   · simp
 
-private lemma exp_taylor_480_bounds_wide {s : ℝ} (hs0 : 0 ≤ s) (hs36 : s ≤ 36) :
+lemma exp_taylor_480_bounds_wide {s : ℝ} (hs0 : 0 ≤ s) (hs36 : s ≤ 36) :
     expPartialW 480 s ≤ Real.exp s ∧
       Real.exp s ≤ expPartialW 480 s + 2 * (s ^ 481 / ((481 : ℕ).factorial : ℝ)) := by
   have hd_neg_exp : ∀ x : ℝ, HasDerivAt (fun t => Real.exp (-t)) (-Real.exp (-x)) x := fun x =>
@@ -1384,7 +1384,7 @@ theorem expNegU256_sound {u : ℕ} (hu : u ≤ 1536) :
           ≤ (Real.exp s)⁻¹ * (dLag : ℝ) * (Real.exp s * (dLag : ℝ)) := hm
         _ = (dLag : ℝ) * dLag := by field_simp [(Real.exp_pos s).ne']
 
-private def gamCoeffW (a : ℕ) : ℕ → ℝ
+def gamCoeffW (a : ℕ) : ℕ → ℝ
   | 0 => 2 / (a + 2 : ℝ)
   | k + 1 => gamCoeffW a k * (2 / (a + 2 + 2 * (k + 1) : ℝ))
 
@@ -1392,7 +1392,7 @@ private lemma gamCoeffW_pos (a : ℕ) : ∀ k : ℕ, 0 < gamCoeffW a k
   | 0 => by unfold gamCoeffW; positivity
   | k + 1 => by unfold gamCoeffW; have := gamCoeffW_pos a k; positivity
 
-private def gamTermW (a k : ℕ) (r : ℝ) : ℝ :=
+def gamTermW (a k : ℕ) (r : ℝ) : ℝ :=
   gamCoeffW a k * r ^ (a + 2 + 2 * k) * Real.exp (-r ^ 2)
 
 private lemma hasDerivAt_gamTermW (a k : ℕ) (r : ℝ) :
@@ -1437,7 +1437,7 @@ private lemma hasDerivAt_gamPartialW (a : ℕ) : ∀ M : ℕ, ∀ r : ℝ,
     rw [h1]
     linear_combination (r ^ (a + 3 + 2 * M) * Real.exp (-r ^ 2)) * hc
 
-private lemma F0Val_series_480_bounds_wide (a : ℕ) {r : ℝ} (hr0 : 0 ≤ r) (hr6 : r ≤ 6) :
+lemma F0Val_series_480_bounds_wide (a : ℕ) {r : ℝ} (hr0 : 0 ≤ r) (hr6 : r ≤ 6) :
     (∑ k ∈ range 481, gamTermW a k r) ≤ F0Val a r ∧
       F0Val a r ≤ (∑ k ∈ range 481, gamTermW a k r) + 2 * gamTermW a 481 r := by
   set S : ℝ → ℝ := fun t => ∑ k ∈ range 481, gamTermW a k t
@@ -1653,7 +1653,7 @@ private lemma f0AndBdy0_256_sound {uArr : Array ℕ} (hu : dyadEdges256OK uArr =
     have h2 := mul_le_mul_of_nonneg_right hF_hi dLag_pos.le
     rw [add_mul] at h2; push_cast; linarith [hsAcc.2]
 
-private lemma dyadLagInt_zero (uArr : Array ℕ) (a i : ℕ) :
+lemma dyadLagInt_zero (uArr : Array ℕ) (a i : ℕ) :
     dyadLagInt uArr a 0 i =
       F0Val a ((uArr.getD (i + 1) 0 : ℝ) / 256) - F0Val a ((uArr.getD i 0 : ℝ) / 256) := by
   unfold dyadLagInt F0Val
@@ -1695,7 +1695,7 @@ private lemma hasDerivAt_neg_bdyVal_wide (a n : ℕ) (r : ℝ) :
       2 * ((rTilde n a).eval (r ^ 2) - (rTilde n (a + 1)).eval (r ^ 2)) * Real.exp (-r ^ 2)) * hpow +
     (2 * r ^ (a + 1) * Real.exp (-r ^ 2)) * h2
 
-private lemma dyadLagInt_succ (uArr : Array ℕ) (a n i : ℕ) :
+lemma dyadLagInt_succ (uArr : Array ℕ) (a n i : ℕ) :
     dyadLagInt uArr a (n + 1) i =
       ((dyadLagInt uArr a n i * (-(2 * (n : ℝ) + a)) +
         (bdyVal a n ((uArr.getD (i + 1) 0 : ℝ) / 256) -
@@ -1721,7 +1721,7 @@ private lemma dyadLagInt_succ (uArr : Array ℕ) (a n i : ℕ) :
   have hne : 2 * ((n : ℝ) + 1) ≠ 0 := by positivity
   rw [eq_div_iff hne]; linarith
 
-private lemma bdyVal_succ_256 (a n u : ℕ) :
+lemma bdyVal_succ_256 (a n u : ℕ) :
     bdyVal a (n + 1) ((u : ℝ) / 256) =
       if u = 0 then 0
       else
@@ -1751,12 +1751,12 @@ private lemma bdyVal_succ_256 (a n u : ℕ) :
       push_cast at hrec ⊢
       linear_combination (r ^ (a + 2) * Real.exp (-r ^ 2)) * hrec
 
-private lemma array_push_getD_lt_wide {α : Type*} (xs : Array α) (x d : α) {i : ℕ} (h : i < xs.size) :
+lemma array_push_getD_lt_wide {α : Type*} (xs : Array α) (x d : α) {i : ℕ} (h : i < xs.size) :
     (xs.push x).getD i d = xs.getD i d := by
   rw [array_getD_lt_wide (xs.push x) i d (by rw [Array.size_push]; omega),
     Array.getElem_push_lt h, array_getD_lt_wide xs i d h]
 
-private lemma array_push_getD_eq_wide {α : Type*} (xs : Array α) (x d : α) {i : ℕ} (h : xs.size = i) :
+lemma array_push_getD_eq_wide {α : Type*} (xs : Array α) (x d : α) {i : ℕ} (h : xs.size = i) :
     (xs.push x).getD i d = x := by
   subst h
   rw [array_getD_lt_wide (xs.push x) xs.size d (by rw [Array.size_push]; omega), Array.getElem_push_eq]
@@ -1882,7 +1882,7 @@ private lemma maxAbsInt_ge_wide (n : ℕ) (f : ℕ → ℤ) :
       rw [Int.ofNat_eq_natCast, ← Int.abs_eq_natAbs, Int.cast_abs]
     · exact (ih k hlt).trans (le_max_left _ _)
 
-private lemma bilinear_midpoint_error_wide (n1B n2B : ℕ)
+lemma bilinear_midpoint_error_wide (n1B n2B : ℕ)
     (x y : ℕ → ℝ) (ma mb : ℕ → ℤ) (c : ℕ → ℤ)
     (hx : ∀ i < n1B, |x i - (ma i : ℝ)| ≤ 1)
     (hy : ∀ j < n2B, |y j - (mb j : ℝ)| ≤ 1) :
@@ -1985,7 +1985,7 @@ private lemma bilinear_midpoint_error_wide (n1B n2B : ℕ)
         simp only [sumInt_cast, Int.cast_abs, M]
         ring
 
-private theorem sumInt_congr_lt_wide {n : ℕ} {f g : ℕ → ℤ} (h : ∀ i < n, f i = g i) :
+theorem sumInt_congr_lt_wide {n : ℕ} {f g : ℕ → ℤ} (h : ∀ i < n, f i = g i) :
     sumInt n f = sumInt n g := by
   induction n with
   | zero => rfl

@@ -23,7 +23,7 @@ theorem newReg0_part12 :
     checkPartBool (q1Unit 12)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRegRQ (⟨0, by decide⟩ : Fin 4)))
-      2639 newRegSteps0_12 = true := by
+      2620 newRegSteps0_12 = true := by
   decide +kernel
 
 def newRegSteps0_13 : List Nat := [
@@ -34,18 +34,18 @@ theorem newReg0_part13 :
     checkPartBool (q1Unit 12)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRegRQ (⟨0, by decide⟩ : Fin 4)))
-      2671 newRegSteps0_13 = true := by
+      2652 newRegSteps0_13 = true := by
   decide +kernel
 
 def newRegSteps0_14 : List Nat := [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 ]
 
 theorem newReg0_part14 :
     checkPartBool (q1Unit 12)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRegRQ (⟨0, by decide⟩ : Fin 4)))
-      2703 newRegSteps0_14 = true := by
+      2684 newRegSteps0_14 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

@@ -22,8 +22,8 @@ theorem weight_nonneg (i : Fin 10) : 0 ≤ weight i := by
 theorem weight_sum : ∑ i, weight i = 1 := by decide +kernel
 
 def newHeadIntervals : Fin 4 → List Ival
-  | ⟨0, _⟩ => bivarT 251 cayleyTCellRows (newP0.map ofRatI) (newQ0.map ofRatI) 501 167
-  | ⟨1, _⟩ => bivarT 251 cayleyTCellRows (newP1.map ofRatI) (newQ1.map ofRatI) 501 167
+  | ⟨0, _⟩ => bivarT 341 cayleyTCellRows (newP0.map ofRatI) (newQ0.map ofRatI) 681 227
+  | ⟨1, _⟩ => bivarT 341 cayleyTCellRows (newP1.map ofRatI) (newQ1.map ofRatI) 681 227
   | ⟨2, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP2.map ofRatI) [] 503 0
   | ⟨3, _⟩ => bivarT 251 (onedRowsI 251 wideTigMuList) (newP3.map ofRatI) [] 503 0
   | ⟨_ + 4, h⟩ => absurd h (by omega)
@@ -72,12 +72,12 @@ theorem new_head_length (m : Fin 4) :
 def residual : ℚ := headBudget + ∑ i, weight i * allCaps Channels.phaseTailCap i
 
 theorem residual_eq :
-    residual = 287992956012898245065100373362 / 10 ^ 30 := by decide +kernel
+    residual = 287992276765641245920909093397 / 10 ^ 30 := by decide +kernel
 
 theorem residual_lt_center : residual < center := by rw [residual_eq]; decide +kernel
 
 theorem reciprocal_eq :
-    1 / (center - residual) = 10 ^ 30 / 712007043987101754934899626638 := by
+    1 / (center - residual) = 10 ^ 30 / 712007723234358754079090906603 := by
   rw [residual_eq]
   decide +kernel
 

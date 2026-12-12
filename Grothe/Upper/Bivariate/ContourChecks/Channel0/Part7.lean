@@ -16,14 +16,15 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps0_21 : List Nat := [
-  64, 128, 256
+  8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 16, 16, 16, 16, 16, 32, 32, 32, 64,
+  64, 64, 128, 256
 ]
 
 theorem newReg0_part21 :
     checkPartBool (q1Unit 12)
       (regSmoothedLeafOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRegRQ (⟨0, by decide⟩ : Fin 4)))
-      3648 newRegSteps0_21 = true := by
+      3160 newRegSteps0_21 = true := by
   decide +kernel
 
 def newMeanArcs0_0 : List (Rat × List Nat) := [
@@ -35,7 +36,7 @@ theorem newMean0_part0 :
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
       0 newMeanArcs0_0
-      0 = some 3775384598426107115364 := by
+      0 = some 3775433624982861531948 := by
   decide +kernel
 
 def newMeanArcs0_1 : List (Rat × List Nat) := [
@@ -47,7 +48,7 @@ theorem newMean0_part1 :
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
       68 newMeanArcs0_1
-      3775384598426107115364 = some 7328409679306433149556 := by
+      3775433624982861531948 = some 7328507470029982219004 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

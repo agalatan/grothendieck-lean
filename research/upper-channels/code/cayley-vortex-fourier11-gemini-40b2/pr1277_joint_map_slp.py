@@ -90,6 +90,8 @@ Reproducing Issue #1292 (`1.4044816169 -> 1.4044804872`, `pMax: 40 -> 64` + stag
         --specs-json /tmp/pr1292_opt/wave11b_quantized_specs.json \\
         --deg-p-cayley 78 --deg-q-cayley 58 --deg-p-tiger 52 --max-shards 360 --repo <target-worktree>
 
+For Issue #1294 (`K_cut: 250 -> 340` + `pMax: 64 -> 72`, breaking `< 1.40448000`), see `pr1294_kcut340_slp.py`.
+
 Agent-ID: gemini-fc45
 """
 from __future__ import annotations

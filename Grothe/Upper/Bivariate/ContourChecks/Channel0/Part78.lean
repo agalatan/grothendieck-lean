@@ -16,39 +16,40 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newMeanArcs0_212 : List (Rat × List Nat) := [
-  (9 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (3 / 10, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean0_part212 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      5023 newMeanArcs0_212
-      263160244963646515392735 = some 264793951708919266735065 := by
+      4957 newMeanArcs0_212
+      260438684425975356057337 = some 264036725888979491316633 := by
   decide +kernel
 
 def newMeanArcs0_213 : List (Rat × List Nat) := [
-  (9 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (3 / 10, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
+  (33 / 100, [1, 1, 1])
 ]
 
 theorem newMean0_part213 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      5039 newMeanArcs0_213
-      264793951708919266735065 = some 266530945456034676816109 := by
+      4973 newMeanArcs0_213
+      264036725888979491316633 = some 267025858177109705059367 := by
   decide +kernel
 
 def newMeanArcs0_214 : List (Rat × List Nat) := [
-  (9 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (33 / 100, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean0_part214 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      5055 newMeanArcs0_214
-      266530945456034676816109 = some 268361769937970137345713 := by
+      4989 newMeanArcs0_214
+      267025858177109705059367 = some 269226279967477479161863 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

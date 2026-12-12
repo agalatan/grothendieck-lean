@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Issue #1277 / #1290: Emit `CayleyTCellData.lean` (`pMax` up to 40), `WideTigerData.lean` (`SOS-32`),
-and exact 1024-bit -> 128-bit `data/upper-bivar/certificate.json`.
+"""Issue #1277 / #1290 / #1292 / #1294: Emit `CayleyTCellData.lean` (`pMax` up to 72), `WideTigerData.lean`
+(`SOS-32`), and exact 1024/1280-bit -> 128-bit `data/upper-bivar/certificate.json` (`K_cut` up to 340).
 
 Consumes `<prefix>_quantized_joint.npz` and `<prefix>_quantized_specs.json` produced by the
-40-direction Joint Multi-Kink Subspace Trust-Region SLP campaign (`pr1277_joint_map_slp.py`).
+40-direction Joint Multi-Kink Subspace Trust-Region SLP campaign (`pr1277_joint_map_slp.py` /
+`pr1294_kcut340_slp.py`).
 
 Overlap interval caches (`cay_iv_1277.json`, `wide_iv_1277.json`) are SHA-256 keyed against the
 written map data (`CayleyTCellData.lean` / `WideTigerData.lean`), the smoothing Pythagorean tuple
@@ -134,8 +135,8 @@ def emit_cayley_tcell_data_lean(u_tc: list[int], w_mat32: list[list[list[int]]])
         "",
         *fmt_nat_arr("cayleyTCellLut", lut),
         "",
-        f"set_option maxHeartbeats {2500000 if p_max > 48 else 400000} in",
-        f"set_option maxRecDepth {300000 if p_max > 48 else 80000} in",
+        f"set_option maxHeartbeats {3500000 if p_max > 64 else (2500000 if p_max > 48 else 400000)} in",
+        f"set_option maxRecDepth {400000 if p_max > 64 else (300000 if p_max > 48 else 80000)} in",
         "def cayleyWMat32 : Array (Array (Array Int)) := #[",
     ]
     for h_idx, mat in enumerate(w_mat32):
@@ -364,7 +365,7 @@ def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def cayley_cache_key(pyth_final: tuple[int, ...], cay_path: Path, gen_path: Path) -> str:
+def cayley_cache_key(pyth_final: tuple[int, ...], cay_path: Path, gen_path: Path, k_max: int = 250) -> str:
     h = hashlib.sha256()
     h.update(CACHE_SCHEMA.encode("utf-8"))
     h.update(b"\x00cayley\x00")
@@ -373,6 +374,8 @@ def cayley_cache_key(pyth_final: tuple[int, ...], cay_path: Path, gen_path: Path
     h.update(json.dumps([int(x) for x in pyth_final], separators=(",", ":")).encode("utf-8"))
     h.update(b"\x00")
     h.update(_sha256_bytes(cay_path.read_bytes()).encode("ascii"))
+    if k_max != 250:
+        h.update(f"\x00kmax={k_max}".encode("utf-8"))
     return h.hexdigest()
 
 
@@ -392,20 +395,21 @@ def load_or_compute_overlap_tables(
     cay_path: Path,
     wt_path: Path,
     *,
+    k_max: int = 250,
     gen_path: Path | None = None,
-    compute_cay_fn: Callable[[tuple[int, ...], Path], Any] | None = None,
+    compute_cay_fn: Callable[..., Any] | None = None,
     compute_wide_fn: Callable[[Path], Any] | None = None,
     use_cache: bool = True,
 ) -> tuple[list[Any], list[tuple[int, int]], bool, bool]:
     """Load or recompute 128-bit `cay_iv` and `wide_iv`, validating SHA-256 cache keys against
-    the written Lean map files, `pyth_final`, and `tools/gen_upper_bivar.py` bytes."""
+    the written Lean map files, `pyth_final`, `k_max`, and `tools/gen_upper_bivar.py` bytes."""
     g_path = Path(gub.__file__).resolve() if gen_path is None else gen_path.resolve()
     c_fn = gub._compute_cayley_smoothed_rows if compute_cay_fn is None else compute_cay_fn
     w_fn = gub._compute_wide_tig_mu if compute_wide_fn is None else compute_wide_fn
 
     cay_cache = cache_dir / "cay_iv_1277.json"
     wide_cache = cache_dir / "wide_iv_1277.json"
-    exp_cay_key = cayley_cache_key(pyth_final, cay_path, g_path)
+    exp_cay_key = cayley_cache_key(pyth_final, cay_path, g_path, k_max=k_max)
     exp_wide_key = wide_cache_key(wt_path, g_path)
 
     cay_iv: list[Any] | None = None
@@ -437,7 +441,7 @@ def load_or_compute_overlap_tables(
     if cay_iv is None:
         if hasattr(gub, "_SMOOTH_CACHE"):
             gub._SMOOTH_CACHE.clear()
-        raw_cay = c_fn(pyth_final, cay_path)
+        raw_cay = c_fn(pyth_final, cay_path) if k_max == 250 else c_fn(pyth_final, cay_path, k_max=k_max)
         cay_iv = [(int(d2), [(int(d1), (int(lo), int(hi))) for d1, (lo, hi) in ents]) for d2, ents in raw_cay]
         if use_cache:
             tmp_c = cay_cache.with_suffix(".json.tmp")
@@ -575,6 +579,7 @@ def main() -> None:
     ap.add_argument("--repo", type=Path, default=REPO_ROOT)
     ap.add_argument("--workers", type=int, default=22)
     ap.add_argument("--max-shards", type=int, default=360)
+    ap.add_argument("--k-cut-cayley", type=int, default=250)
     ap.add_argument("--deg-p-cayley", type=int, default=78)
     ap.add_argument("--deg-q-cayley", type=int, default=58)
     ap.add_argument("--deg-p-tiger", type=int, default=52)
@@ -611,12 +616,14 @@ def main() -> None:
     )
     print(f"[1/4] Wrote {wt_path}", flush=True)
 
-    # 2. Compute (or load SHA-256 content-keyed cached) exact 1024-bit -> 128-bit `cay_iv` and `wide_iv`!
+    # 2. Compute (or load SHA-256 content-keyed cached) exact 1024/1280-bit -> 128-bit `cay_iv` and `wide_iv`!
+    kc_cay = int(args.k_cut_cayley)
     cay_iv, wide_iv, cay_hit, wide_hit = load_or_compute_overlap_tables(
         args.joint_npz.parent,
         pyth_final,
         cay_path,
         wt_path,
+        k_max=kc_cay,
         use_cache=not args.no_cache,
     )
     print(
@@ -646,6 +653,13 @@ def main() -> None:
     dp_cay_lo = min(dp_cay_hi, 76)
     dq_cay_lo = min(dq_cay_hi, 56)
     dp_tig = int(args.deg_p_tiger)
+    k_fold_cap = max(321, kc_cay + 1)
+
+    def _fold_k(ch: dict[str, Any]) -> dict[str, Any]:
+        h = ch["h"]
+        if len(h) <= k_fold_cap:
+            return ch
+        return {**ch, "h": h[:k_fold_cap], "tail": float(ch["tail"]) + float(np.sum(np.abs(h[k_fold_cap:])))}
 
     work: list[dict[str, Any]] = []
     for sp in work_specs:
@@ -653,9 +667,9 @@ def main() -> None:
         if kind == "tcell_cayley":
             p_in = trunc_l1(sp["p"], dp_cay_hi)
             q_in = [0.0] + trunc_l1(sp["q"][1:], dq_cay_hi - 1)
-            h_v, _, _ = w2.bivar_head_exact_f(cayo_f, p_in, q_in, 251)
+            h_v, _, _ = w2.bivar_head_exact_f(cayo_f, p_in, q_in, kc_cay + 1)
             tl, rh = w2.schur_2x2_smoothed_tail(h_v, cto, sto, seo, p_in, q_in)
-            work.append({"kind": kind, "pyth": pyth_final, "p": p_in, "q": q_in, "k_cut": 250, "h": h_v, "tail": tl, "rho": rh})
+            work.append({"kind": kind, "pyth": pyth_final, "p": p_in, "q": q_in, "k_cut": kc_cay, "h": h_v, "tail": tl, "rho": rh})
         elif kind == "tig_wide32":
             p_in = trunc_l1(sp["p"], dp_tig)
             h_v, _ = w2.oned_head_exact_f(wide_f, p_in, 251)
@@ -676,13 +690,16 @@ def main() -> None:
             cj = work[j]
             kind = cj["kind"]
             if kind == "tcell_cayley":
-                oth = base_f + [p1252.fold_321(work[k]) for k in range(len(work)) if k != j]
+                oth = base_f + [_fold_k(work[k]) for k in range(len(work)) if k != j]
                 dp = dp_cay_hi if w_cur[j] > 0.005 else dp_cay_lo
                 dq = dq_cay_hi if w_cur[j] > 0.005 else dq_cay_lo
-                res = p1257.polish_pq_scaled(cayo_f, cto, sto, seo, trunc_l1(cj["p"], dp), [0.0] + trunc_l1(cj["q"][1:], dq - 1), oth, deg_p=dp, deg_q=dq, steps=12)
-                res["kind"], res["pyth"], res["k_cut"] = kind, pyth_final, 250
+                res = p1257.polish_pq_scaled(
+                    cayo_f, cto, sto, seo, trunc_l1(cj["p"], dp), [0.0] + trunc_l1(cj["q"][1:], dq - 1),
+                    oth, deg_p=dp, deg_q=dq, steps=12, k_cut=kc_cay,
+                )
+                res["kind"], res["pyth"], res["k_cut"] = kind, pyth_final, kc_cay
             elif kind == "tig_wide32":
-                oth = base_f + [p1252.fold_321(work[k]) for k in range(len(work)) if k != j]
+                oth = base_f + [_fold_k(work[k]) for k in range(len(work)) if k != j]
                 res = p1257.polish_1d_scaled(wide_f, "tig", trunc_l1(cj["p"], dp_tig), oth, deg_p=dp_tig, k_cut=250, steps=12)
                 res["kind"], res["pyth"], res["k_cut"] = kind, (), 250
             else:
@@ -739,7 +756,7 @@ def certify_and_emit_robust(active_slp, seed_cert, tables, workers: int = 22, ma
             pyth = tuple(ch["pyth"])
             P_iv = [w5.of_rat_i(Fraction(x, P_SCALE)) for x in p_ints]
             Q_iv = [w5.of_rat_i(Fraction(x, P_SCALE)) for x in q_ints]
-            h_iv = w5.bivar_t_exact(251, cay1_iv, P_iv, Q_iv, 501, 167)
+            h_iv = w5.bivar_t_exact(kc + 1, cay1_iv, P_iv, Q_iv, 2 * kc + 1, (2 * kc + 1) // 3)
         elif kind == "phase":
             q_ints, pyth = [], None
             P_iv = [w5.of_rat_i(Fraction(x, P_SCALE)) for x in p_ints]
