@@ -7,9 +7,9 @@ import Grothe.LowerAnalytic.ThirdChaosBridge
 
 Normalize the remote cubic, use its sharp first moment bound, and
 charge the change using the positive semidefinite discounted matrix.
-No interpolation of a node cap at a new point is required.
+For a zero test vector use the first node of row 4 directly.
 
-Agent-ID: codex-4db8, #1245. Generalized by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1245 and #1373. Generalized by codex-c71e, #1309.
 -/
 
 set_option warningAsError true
@@ -71,6 +71,31 @@ private theorem choose_node (a : TiltPrice) {Ψ : ℝ → ℝ}
   dsimp only [σ]
   linarith only [he]
 
+/-- At the origin one needs no normalisation, so this also covers p = 0. -/
+private theorem choose_trial (a : Option TiltPrice) {Ψ : ℝ → ℝ}
+    (hc : CapsHold (fun s => Ψ s - capPad) row04.nodeList row04.smax)
+    (hi : ∀ q : L2G n, Integrable (fun y => Ψ ‖q y‖) (stdGaussian (n+n)))
+    {p : L2G n} (hp : p ∈ H21 n) (hτ : a ≠ none → 0 < ‖p‖) :
+    ∃ q ∈ H21 n, (∫ y, Ψ ‖q y‖ ∂(stdGaussian (n+n))) ≤
+      ((a.elim (1.2213 : ℚ) TiltPrice.intercept : ℚ) : ℝ) -
+        2 * a.elim (0 : ℚ) TiltPrice.radius * ‖p‖ + 2 * (inner ℂ q p).re -
+        TiltPrice.discount * ‖q‖^2 + capPad := by
+  cases a with
+  | some a => exact choose_node a hc hi hp (hτ (by simp))
+  | none =>
+    have hmem : (0, 610637245059/500000000000) ∈ row04.nodeList := by
+      decide +kernel
+    have hz := hc.caps _ hmem
+    have he : (∫ y, Ψ ‖(0 : L2G n) y‖ ∂stdGaussian (n+n)) = Ψ 0 := by
+      trans ∫ _ : Fin (n+n) → ℝ, Ψ 0 ∂stdGaussian (n+n)
+      · exact integral_congr_ae (by filter_upwards [Lp.coeFn_zero ℂ 2 (stdGaussian (n+n))]
+          with y hy; simp [hy])
+      · simp
+    refine ⟨0, (H21 n).zero_mem, ?_⟩
+    rw [he]
+    norm_num at hz ⊢
+    linarith only [hz]
+
 section
 
 variable {ft gt : (Fin ((n + 1) + (n + 1)) → ℝ) → ℂ}
@@ -78,16 +103,17 @@ variable {ft gt : (Fin ((n + 1) + (n + 1)) → ℝ) → ℂ}
 
 set_option maxHeartbeats 1500000 in
 /-- A supporting plane with a visible cubic term at any of the certified scales. -/
-theorem repriced (a : TiltPrice) (hcaps : TailNodeCaps (nuHat (47/2000)))
+theorem repriced (a : Option TiltPrice) (hcaps : TailNodeCaps (nuHat (47/2000)))
     (f g : L2G (n+1)) (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hfa : ⇑f =ᵐ[stdGaussian ((n+1)+(n+1))] ft)
     (hga : ⇑g =ᵐ[stdGaussian ((n+1)+(n+1))] gt)
     (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) =
       (tOf (n+1) f g : ℂ) • zeta0 n)
-    (hτ : 0 < ‖pres hfm hgm hfb hgb‖) :
+    (hτ : a ≠ none → 0 < ‖pres hfm hgm hfb hgb‖) :
     25/31 * ‖QkOf (n+1) f g‖^2 - ‖PkOf (n+1) f g‖^2 - 94/1953 * ‖kOf (n+1) f g‖^2 ≤
-      (a.intercept : ℝ) - 2 * a.radius * ‖pres hfm hgm hfb hgb‖ +
+      ((a.elim (1.2213 : ℚ) TiltPrice.intercept : ℚ) : ℝ) -
+      2 * a.elim (0 : ℚ) TiltPrice.radius * ‖pres hfm hgm hfb hgb‖ +
       25/31 * ‖pres hfm hgm hfb hgb‖^2 +
       capPad - 2 * (row04.ell : ℝ) * tOf (n+1) f g -
       2 * (row04.beta : ℝ) * (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re := by
@@ -111,7 +137,7 @@ theorem repriced (a : TiltPrice) (hcaps : TailNodeCaps (nuHat (47/2000)))
     simpa [Ψ] using integrable_pot_comp (E := r.E) (R := R) (ℓ := r.ell) (β := r.beta)
       (a := aFib r.b1 r.b2 r.b3) (ν := ν) hE hR (Lp.memLp q).aestronglyMeasurable
       ((Lp.memLp q).integrable one_le_two).norm 1 zero_le_one
-  obtain ⟨q, hq, hb⟩ := choose_node a hc hi (pres_mem hfm hgm hfb hgb) hτ
+  obtain ⟨q, hq, hb⟩ := choose_trial a hc hi (pres_mem hfm hgm hfb hgb) hτ
   have hdisc := discounted_projected r (d := TiltPrice.discount)
     (by decide +kernel) TiltPrice.discounted_psd
     (cK hfm hgm hfb hgb 0) (cK hfm hgm hfb hgb 1) (conjL (cK hfm hgm hfb hgb 2)) q hq

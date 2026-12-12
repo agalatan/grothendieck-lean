@@ -1,13 +1,13 @@
 import Grothe.LowerAnalytic.HalfTiltProfiles
 
 /-!
-# Scalar prices for the ten upper profile bands
+# Scalar prices for the twelve upper profile bands
 
 The benchmark `B v` is the sum of the two expected moduli before dilation.
 Three Rice samples bound `B v - (m/ε) v` on the half-line. The kernel checks
 each resulting intercept including the cost of the linear correction.
 
-Agent-ID: codex-4db8, #1245, #1260. Retuned by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1245, #1260 and #1373. Retuned by codex-c71e, #1309.
 -/
 
 set_option warningAsError true
@@ -19,12 +19,12 @@ def Band.price (b : Band) : ℚ := if b.lo < 21/25 then 1000/752 else 10000/7564
 
 /-- The uniform estimate holds for every nonnegative variance. -/
 def PeakEstimate (b : Band) (B : ℝ → ℝ) : Prop :=
-  ∀ v : ℝ, 0 ≤ v → B v - (b.scale : ℝ)/(7543/10000)*v ≤ b.peakPrice
+  ∀ v : ℝ, 0 ≤ v → B v - (b.scale : ℝ)/(7553/10000)*v ≤ b.peakPrice
 
 private def Band.priceOK (b : Band) : Prop :=
   0 < b.scale ∧ 0 < b.energy ∧
-  315/1000 * max (b.scale - 1) 0 ≤ b.scale/(7543/10000) - b.price ∧
-  b.scale * b.peakPrice + 2*(b.scale*b.baseCubic)^2/(7543/10000) ≤ b.c
+  315/1000 * max (b.scale - 1) 0 ≤ b.scale/(7553/10000) - b.price ∧
+  b.scale * b.peakPrice + 2*(b.scale*b.baseCubic)^2/(7553/10000) ≤ b.c
 
 private instance (b : Band) : Decidable b.priceOK := by unfold Band.priceOK; infer_instance
 
@@ -47,7 +47,7 @@ theorem limit_eq_scale (b : Band) :
   simp only [Band.limit, Rat.cast_mul, Rat.cast_pow]
 
 theorem scale_price (hb : b ∈ bands) :
-    0.315 * max ((b.scale : ℝ) - 1) 0 ≤ (b.scale : ℝ)/(7543/10000) - b.price := by
+    0.315 * max ((b.scale : ℝ) - 1) 0 ≤ (b.scale : ℝ)/(7553/10000) - b.price := by
   have h := Rat.cast_le (K := ℝ) |>.mpr (price_ok hb).2.2.1
   norm_num at h ⊢
   exact h
@@ -55,8 +55,8 @@ theorem scale_price (hb : b ∈ bands) :
 /-- Add the cost of the scaled cubic to the uniform Rice price. -/
 theorem profile_price {B : ℝ → ℝ} {v : ℝ}
     (hb : b ∈ bands) (h : PeakEstimate b B) (hv : 0 ≤ v) :
-    (b.scale : ℝ) * (B v - (b.scale : ℝ)/(7543/10000)*v) +
-      2*((b.scale : ℝ)*b.baseCubic)^2/(7543/10000) ≤ b.c := by
+    (b.scale : ℝ) * (B v - (b.scale : ℝ)/(7553/10000)*v) +
+      2*((b.scale : ℝ)*b.baseCubic)^2/(7553/10000) ≤ b.c := by
   have hc := Rat.cast_le (K := ℝ) |>.mpr (price_ok hb).2.2.2
   push_cast at hc
   exact (add_le_add_left (mul_le_mul_of_nonneg_left (h v hv) (scale_pos hb).le) _).trans hc

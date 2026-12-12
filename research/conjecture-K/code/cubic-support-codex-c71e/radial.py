@@ -1,0 +1,175 @@
+"""Replay the numerical part of the radial cubic proof, #1373.
+
+Agent-ID: codex-4db8. Run with python3 -IB radial.py. The inputs are the
+Lean declarations. In particular no minimizer or floating-point optimizer
+is trusted. The annular sum here uses alternating Taylor bounds at one step
+and a geometric progression, independently of Lean's exponential enclosure.
+"""
+
+from fractions import Fraction as Q
+import json
+from math import ceil, factorial
+from pathlib import Path
+import re
+import runpy
+
+HERE = Path(__file__).resolve().parent
+OLD = runpy.run_path(str(HERE / "verify.py"))
+LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
+SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
+C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
+rice = OLD["rice"]
+E, CAP = Q(".7553"), Q(".713137")
+START, END = Q(".72583"), Q(".799")
+
+
+def low():
+    """The first four transported rows of the identity-tail envelope."""
+    source = (LOWER / "EnvelopeTight.lean").read_text()
+    table = source.split("def envRowsTight : List EnvRow := [", 1)[1].split("]", 1)[0]
+    mass = (LOWER / "MassNodes.lean").read_text().split("def massS : ℚ := ", 1)[1]
+    mass = Q(mass.splitlines()[0].replace(" ", ""))
+    rows = [(Q(1, 8), Q(0), Q(1, 2) + mass + Q(1, 32))]
+    rows += [tuple(map(Q, line.replace(" ", "").split(",")))
+             for line in re.findall(r"⟨([-0-9/, ]+)⟩", table)]
+    text = (ANALYTIC / "HalfTiltRetune.lean").read_text()
+    cells = text.split("private def cells : List Cell :=", 1)[1].split("]", 1)[0]
+    previous, scale = Q(0), E / H
+    assert 0 < scale <= 1 and 1 - scale*C > 0
+    values = []
+    for line in re.findall(r"⟨([-0-9/, ]+)⟩", cells):
+        left, right, index = line.split(", ")
+        left, right = Q(left), Q(right)
+        assert previous == left < right
+        ell, beta, c = rows[int(index)]
+        for t in (left, right):
+            values.append(t*t + scale*(c - 2*ell*t + C*(1 - t*t) - 2*beta**2*C/(H*(H+C))))
+        previous = right
+    assert previous == START and max(values) < CAP
+    print(len(values)//2, "low intervals, maximum", max(values))
+
+
+def radial():
+    """Outward endpoint bounds for each signed annular price."""
+    folder = ANALYTIC / "RadialGame"
+    forms = (folder / "Forms.lean").read_text()
+    trials = (folder / "Prices.lean").read_text()
+    step = Q(1, 144)
+    scale = 10**30
+    left = sum((-step)**j / factorial(j) for j in range(12))
+    right = left + step**12 / factorial(12)
+    planes = {}
+    for name, line in re.findall(r"\| \.(\w+) => ⟨([-0-9., ]+)⟩", forms):
+        D, a, b, c, r = planes[name] = tuple(map(Q, line.split(", ")))
+        if name == "projection":
+            assert (D, a, b, c, r) == (1, 0, 0, 0, 1)
+            continue
+        assert c > 0 and b >= 0 and r == 0
+        data = trials.split("| ." + name + " => [", 1)[1].split("]", 1)[0]
+        schedule = json.loads("[" + data + "]")
+        assert len(schedule)*step == 6 and a - 2*b >= 0
+        lo, hi, total = Q(1), Q(1), Q(0)
+        for i, index in enumerate(schedule):
+            d = Q(index + 1, 100000)
+            assert d > 0
+            s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
+            price = d - d*s/(1+d) + c*c/8 * (1/d + (1+d)/(d*(1+d)+s))
+            lo2 = Q((lo*left*scale)//1, scale)
+            hi2 = Q(ceil(hi*right*scale), scale)
+            total += price * (hi-lo2 if price >= 0 else lo-hi2)
+            lo, hi = lo2, hi2
+        total += c*hi
+        assert 1 + a*a + b*b/2 + total < D
+        print(name, len(schedule), "annuli plus tail, fee in 1e-10 (ceil)", ceil(total*10**10))
+    assert set(planes) == {"projection", "small", "middle", "large"}
+    return planes
+
+
+def middle(energy):
+    ell, beta, planes = OLD["check_planes"]()
+    planes["base"] = planes["none"]
+    row = (LOWER / "RowData04.lean").read_text().split(": Row :=")[1]
+    first = row.split('"')[1].split(";")[0]
+    x, y = map(Q, first.split(":"))
+    assert x == 0 and y <= Q("1.2213")
+    planes["origin"] = (Q("1.2213"), 0, H)
+    source = (LOWER / "HalfTiltGrid.lean").read_text()
+    literal = source.split("private def grid : List Strip := ")[1].split("\n]\n")[0] + "\n]"
+    literal = re.sub(r"\.fixed \(some (\d+)\)", r'"\1"', literal)
+    literal = literal.replace(".fixed none", '"origin"')
+    literal = re.sub(r"\.([a-z]+)", r'"\1"', literal)
+    grid = json.loads(literal.replace("⟨", "[").replace("⟩", "]"), parse_float=Q)
+    prev, prices, values = Q(0), {}, []
+    for lo, hi, last, cells in grid:
+        assert prev == lo < hi and (last >= END or last >= 0 and last**2 + lo**2 >= PI4)
+        end = START
+        for a, b, name, (w, bound), y, method in cells:
+            assert end == a < b and (name == "origin" or lo > 0)
+            assert 0 <= y <= Q(".938") and prices.setdefault(w, bound) == bound
+            end = b
+            r0, r1, r2 = planes[name]
+            D, u, v, c, r = energy[method]
+            A = (E-y*BASE)/H
+            L = A*C
+            assert 0 <= A <= 1-y and 1-L*r >= 0 and A*r2 + y*BASE >= 0
+            for t in (a, b):
+                for tau in (lo, hi):
+                    cost = A*(r0+r1*tau+r2*tau**2+PAD-2*ell*t)
+                    cost += y*(bound-2*w*tau+BASE*tau**2-2*SIX[0]*t)
+                    cost += L*(D-2*u*t-c*tau-r*t*t)
+                    values.append(t*t+cost+2*(A*beta+y*SIX[1]-L*v/2)**2/(E+L*r))
+        assert end == last
+        prev = hi
+    assert prev**2 + START**2 >= PI4 and max(values) < CAP
+    for w, bound in prices.items():
+        assert w > 0 and w*w <= Q(".098") and rice(*SIX, w*w)[1] <= bound
+    print(len(grid), "strips,", len(values)//4, "rectangles,", len(prices), "Rice prices")
+
+
+def high():
+    source = (ANALYTIC / "HalfTiltGlobal.lean").read_text()
+    table = source.split("def bands : List Band := [", 1)[1].split("]", 1)[0]
+    for name in ("beforePeak", "firstPeak"):
+        row = source.split("def " + name + " : Band :=", 1)[1].split("\n\n", 1)[0]
+        table = table.replace(name, row)
+    previous, values = END, []
+    for line in re.findall(r"⟨([-0-9., ]+)⟩", table):
+        lo, hi, c, b, a, x, h, price = map(Q, line.split(", "))
+        assert previous == lo < hi and a == 1
+        previous = hi
+        ell, beta = SIX if lo < Q(".83") else SEVEN if lo < Q(".84") else PEAK
+        base = BASE if lo < Q(".84") else Q(".7564")
+        limit = Q(".098") if lo < Q(".83") else Q(".064")
+        m = -b/(2*ell)
+        assert m > 0 and m/E >= 1/base + Q(".315")*max(0, m-1)
+        assert E**2*(PI4-lo**2) <= m**2*limit and 0 < h < x
+
+        def priced(v):
+            return [z-m/E*v for z in rice(ell, beta, v)]
+
+        left, mid, right = map(priced, (x-h, x, x+h))
+        assert max(left[1], right[1]) <= mid[0]
+        assert 2*mid[1] - min(left[0], right[0]) <= price
+        assert m*price + 2*(m*beta)**2/E <= c
+        if lo == Q(".842"):
+            c0, b0, beta0 = prior
+            cm = (c0+3*c)/4 - 3*(beta0-m*beta)**2/(8*E)
+            bm = (b0+3*b)/4
+            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".8435")))
+            lo = Q(".8435")
+            assert lo < hi
+        values.extend((c+b*t+t*t, t) for t in (lo, hi))
+        prior = c, b, m*beta
+    assert previous == Q(".887") and previous**2 > PI4 and len(values) == 26
+    worst, switch = max(values)
+    assert worst < CAP
+    print(len(values)//2, "high intervals, maximum", worst, "at", switch, "slack", CAP-worst)
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled.")
+    low()
+    middle(radial())
+    high()
+    print("Exact endpoint", 1/CAP, "strictly exceeds", (10**10//CAP), "/ 10^10")
