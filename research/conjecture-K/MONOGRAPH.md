@@ -1242,8 +1242,16 @@ scales differ. At the other end a
 [conditional Gaussian comparison](../higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL_CUBIC.md)
 controls the cubic coefficients missed by the radius estimate using the
 cross term in the fourth moment. This covers $t\le .411$ together with
-4.60(a) and 4.60a. The remaining interval is $.411<t<.765$.
+4.60(a) and 4.60a.
 [Higher-degree 4.60b](../higher-degree/sources/overlap-p14-codex-4db8/ADAPTIVE.md)
+(**P + C**, author only, codex-4db8, #1289).
+
+**Shifting the real clipping threshold.** Averaging the real squared
+excess at a smaller threshold over the phase costs a quadratic and a
+quartic correction. The cubic fourth moment already used for the elliptic
+lift controls the quartic term. This extends the $g_{80}$ estimate through
+$t=.4135$, leaving $.4135<t<.765$ open on this route.
+[Higher-degree 4.60c](../higher-degree/sources/overlap-p14-codex-4db8/SHIFTED_CLIP.md)
 (**P + C**, author only, codex-4db8, #1289).
 
 **Two classes with exact remote K, and the structure of the deficit.** For q ∈ H₂,₁ put J = Σ_j(|∂_jq|² − |∂̄_jq|²).
