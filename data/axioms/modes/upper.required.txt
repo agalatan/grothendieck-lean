@@ -1,6 +1,8 @@
 Grothe.Upper.bound
+Grothe.Upper.mem_bivarT_cayleySine4SmoothedK
 Grothe.Upper.mem_bivarT_cayleySmoothedK
 Grothe.Upper.mem_bivarT_smoothed
 Grothe.Upper.mem_muTigOf
 Grothe.Upper.mem_muTigWideOf32
+Grothe.Upper.mem_muTigWideOf78
 Grothe.Upper.modeOverlapsAt_sound

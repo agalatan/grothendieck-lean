@@ -596,4 +596,289 @@ theorem cayleySmoothedRowsCheckK_iff (kMax : Nat) (uArr : Array Nat) (harm16 : A
   | mk b l =>
     simp only [Bool.and_eq_true, rowListEq_iff, Prod.mk.injEq]
 
+/-! ### 6. 22-bit 4-sine algebraic Cayley & 15-bit 3-harmonic phase-corrected `WideTiger` -/
+
+def sh15_c : Int := 32768
+def sh22_c : Int := 4194304
+def sh44_c : Int := (2 : Int) ^ 44
+def sh270 : Int := (2 : Int) ^ 270
+def sh872_k : Int := (2 : Int) ^ 872
+
+private def cumsum2DRowLoop (n2 : Nat) (deltas : Array Int) (base : Nat) :
+    Nat → Int → Array Int → Array Int → Array Int × Array Int
+  | 0, _, col, acc => (col, acc)
+  | rem + 1, rowAcc, col, acc =>
+    let j := n2 - (rem + 1)
+    let rowNxt := rowAcc + deltas.getD (base + j) 0
+    let colNxt := col.getD j 0 + rowNxt
+    cumsum2DRowLoop n2 deltas base rem rowNxt (col.set! j colNxt) (acc.push colNxt)
+
+private def cumsum2DLoop (n1 n2 : Nat) (deltas : Array Int) (blockOff : Nat) :
+    Nat → Array Int → Array Int → Array Int
+  | 0, _, acc => acc
+  | rem + 1, col, acc =>
+    let i := n1 - (rem + 1)
+    let (col', acc') := cumsum2DRowLoop n2 deltas (blockOff + i * n2) n2 0 col acc
+    cumsum2DLoop n1 n2 deltas blockOff rem col' acc'
+
+/-- Reconstruct `nBlocks` flat `n1 × n2` integer grids from RLE32 mixed first differences. -/
+def decodeCumsumBlocks (nBlocks n1 n2 : Nat) (ss : List String) : Array (Array Int) :=
+  let nCells := n1 * n2
+  let deltas := decodeWideTable32 (nBlocks * nCells) ss
+  Array.ofFn fun (bIdx : Fin nBlocks) =>
+    cumsum2DLoop n1 n2 deltas (bIdx.val * nCells) n1
+      (Array.replicate n2 0) (Array.mkEmpty nCells)
+
+/-- Check `10 * (|s1| + |s2| + |s3| + |s4|) ≤ 2²²` (`4194304`) on every cell `c < nCells`. -/
+def sine4BoundOK (nCells : Nat) (sArr : Array (Array Int)) : Bool :=
+  decide (sArr.size == 4) &&
+    (List.range 4).all (fun h => decide ((sArr.getD h #[]).size == nCells)) &&
+    (List.range nCells).all fun cell =>
+      let s1 := (sArr.getD 0 #[]).getD cell 0
+      let s2 := (sArr.getD 1 #[]).getD cell 0
+      let s3 := (sArr.getD 2 #[]).getD cell 0
+      let s4 := (sArr.getD 3 #[]).getD cell 0
+      let l1Nat := 10 * (s1.natAbs + s2.natAbs + s3.natAbs + s4.natAbs)
+      decide (l1Nat ≤ 4194304)
+
+/-- Compute the 33 purely real taps (`v ∈ 0..32`, scale `2⁸⁸`) of the sixth-order-loss quartic
+disk polynomial `D⁴ w¹⁶ + 10 D³ w¹² U + 50 D² w⁸ U² + 150 D w⁴ U³ + 250 U⁴`
+(`= (D² w⁸ + 5 D w⁴ U + 15 U²)² + (5 U²)(5 U² - D² w⁸)`, `D = 2²²`)
+where `U(w) = ∑_{r=1}^4 s_r (w^{4+r} - w^{4-r})`. -/
+def expandCellSine4_33 (s1 s2 s3 s4 : Int) : Array Int :=
+  let uArr9 : Array Int := #[-s4, -s3, -s2, -s1, 0, s1, s2, s3, s4]
+  let f12 : Array (Int × (Int × Int)) := Array.ofFn fun (uIdx : Fin 17) =>
+    let u := uIdx.val
+    let sLo := if u ≤ 8 then 0 else u - 8
+    let sHi := min 8 u
+    let cnt := sHi + 1 - sLo
+    let q := sumInt cnt fun off =>
+      let s := sLo + off
+      let t := u - s
+      uArr9.getD s 0 * uArr9.getD t 0
+    let d8 := if u == 8 then sh44_c else 0
+    let lin := if decide (4 ≤ u ∧ u ≤ 12) then 5 * sh22_c * uArr9.getD (u - 4) 0 else 0
+    (d8 + lin + 15 * q, (5 * q, 5 * q - d8))
+  Array.ofFn fun (vIdx : Fin 33) =>
+    let v := vIdx.val
+    let uLo := if v ≤ 16 then 0 else v - 16
+    let uHi := min 16 v
+    let cnt := uHi + 1 - uLo
+    sumInt cnt fun off =>
+      let u := uLo + off
+      let t := v - u
+      let lu := f12.getD u (0, (0, 0))
+      let rt := f12.getD t (0, (0, 0))
+      lu.1 * rt.1 + lu.2.1 * rt.2.2
+
+/-- Expand 22-bit 4-sine `sArr` across `nCells` into `(creArr88, cimArr88)` of length `36 * nCells`
+(`idxM = v + 2 ∈ 2..34`, `cimArr88 ≡ 0`). -/
+def expandCayleySine4_88 (nCells : Nat) (sArr : Array (Array Int)) : Array Int × Array Int :=
+  let h0 := sArr.getD 0 #[]
+  let h1 := sArr.getD 1 #[]
+  let h2 := sArr.getD 2 #[]
+  let h3 := sArr.getD 3 #[]
+  let cellTaps : Array (Array Int) := Array.ofFn fun (cIdx : Fin nCells) =>
+    let c := cIdx.val
+    expandCellSine4_33 (h0.getD c 0) (h1.getD c 0) (h2.getD c 0) (h3.getD c 0)
+  let creArr := Array.ofFn fun (idx : Fin (36 * nCells)) =>
+    let k := idx.val / nCells
+    let c := idx.val % nCells
+    if decide (2 ≤ k ∧ k ≤ 34) then
+      (cellTaps.getD c #[]).getD (k - 2) 0
+    else 0
+  let cimArr := Array.replicate (36 * nCells) 0
+  (creArr, cimArr)
+
+/-- 1280-bit parametric-`kMax` smoothed row evaluator for the 22-bit 4-sine Cayley map. -/
+def computeCayleySine4SmoothedRowsK (kMax : Nat) (uArr : Array Nat) (sArr : Array (Array Int))
+    (cn sn chyp se _ce ehyp : Nat) : Bool × List RowI :=
+  let nBins := uArr.size - 1
+  let nCells := nBins * nBins
+  let binom := binomArrK (kMax + 1)
+  let tbl := lagTableDyad256_1280 uArr 18 kMax
+  let pair := expandCayleySine4_88 nCells sArr
+  let (lagOK, ov688) :=
+    modeOverlapsWideK kMax 36 17 nBins nBins 18 sh544_k sh872_k pair.1 pair.2 tbl tbl
+  let g := gammaCellsK kMax binom ov688
+  let gm := gammaMidsK kMax g
+  let denM : Int := Int.ofNat (ehyp * chyp)
+  let u0N : Int := Int.ofNat (ehyp * cn)
+  let u1N : Int := -(Int.ofNat (se * sn))
+  let v0N : Int := Int.ofNat (ehyp * sn)
+  let v1N : Int := Int.ofNat (se * cn)
+  let (bOK, bMid640, bMid528) := extractBMids1280K kMax (bTable1280K kMax u0N u1N v0N v1N denM)
+  let ks := kBlocks1280 kMax gm bMid640
+  let rows := smoothedRows1280 kMax binom bMid528 ks
+  let ok := (List.range (kMax + 1)).all fun k => (ks.getD k (false, #[], #[])).1
+  let meshOK := dyadEdges256OK uArr && sine4BoundOK nCells sArr
+  (decide (18 ≤ kMax) && decide (0 < ehyp * chyp) && meshOK && lagOK &&
+      gammaOKK kMax g && bOK && ok,
+    rows)
+
+def cayleySine4SmoothedRowsCheckK (kMax : Nat) (uArr : Array Nat) (sArr : Array (Array Int))
+    (cn sn chyp se ce ehyp : Nat) (expected : List RowI) : Bool :=
+  let res := computeCayleySine4SmoothedRowsK kMax uArr sArr cn sn chyp se ce ehyp
+  res.1 && rowListEq res.2 expected
+
+theorem cayleySine4SmoothedRowsCheckK_iff (kMax : Nat) (uArr : Array Nat)
+    (sArr : Array (Array Int)) (cn sn chyp se ce ehyp : Nat) (expected : List RowI) :
+    cayleySine4SmoothedRowsCheckK kMax uArr sArr cn sn chyp se ce ehyp expected = true ↔
+      computeCayleySine4SmoothedRowsK kMax uArr sArr cn sn chyp se ce ehyp = (true, expected) := by
+  unfold cayleySine4SmoothedRowsCheckK
+  cases computeCayleySine4SmoothedRowsK kMax uArr sArr cn sn chyp se ce ehyp with
+  | mk b l =>
+    simp only [Bool.and_eq_true, rowListEq_iff, Prod.mk.injEq]
+
+/-- Check `|d0| + 2(|a1| + |b1| + |a2| + |b2| + |a3| + |b3|) ≤ 32768` (`2¹⁵`) on every cell. -/
+def phase3BoundOK (nCells : Nat) (ph15 : Array (Array Int)) : Bool :=
+  decide (ph15.size == 7) &&
+    (List.range 7).all (fun h => decide ((ph15.getD h #[]).size == nCells)) &&
+    (List.range nCells).all fun cell =>
+      let d0 := (ph15.getD 0 #[]).getD cell 0
+      let a1 := (ph15.getD 1 #[]).getD cell 0
+      let b1 := (ph15.getD 2 #[]).getD cell 0
+      let a2 := (ph15.getD 3 #[]).getD cell 0
+      let b2 := (ph15.getD 4 #[]).getD cell 0
+      let a3 := (ph15.getD 5 #[]).getD cell 0
+      let b3 := (ph15.getD 6 #[]).getD cell 0
+      let l1Nat := d0.natAbs +
+        2 * (a1.natAbs + b1.natAbs + a2.natAbs + b2.natAbs + a3.natAbs + b3.natAbs)
+      decide (l1Nat ≤ 32768)
+
+/-- Compute the 19 complex taps (`v ∈ 0..18`, scale `2 · (2¹⁵)³ = 2⁴⁶`) of
+`(32768 + U)(2 · 32768² + U²)` where `U = i · w³ · θ_int`. -/
+def expandCellPhase19 (d0 a1 b1 a2 b2 a3 b3 : Int) : Array (Int × Int) :=
+  let ur : Array Int := #[b3, b2, b1, 0, -b1, -b2, -b3]
+  let ui : Array Int := #[a3, a2, a1, d0, a1, a2, a3]
+  let ur' : Array Int := #[b3, b2, b1, sh15_c, -b1, -b2, -b3]
+  let vp : Array (Int × Int) := Array.ofFn fun (tIdx : Fin 13) =>
+    let t := tIdx.val
+    let sLo := if t ≤ 6 then 0 else t - 6
+    let sHi := min 6 t
+    let cnt := sHi + 1 - sLo
+    let qr := sumInt cnt fun off =>
+      let s := sLo + off
+      let r := t - s
+      ur.getD s 0 * ur.getD r 0 - ui.getD s 0 * ui.getD r 0
+    let qi := sumInt cnt fun off =>
+      let s := sLo + off
+      let r := t - s
+      ur.getD s 0 * ui.getD r 0 + ui.getD s 0 * ur.getD r 0
+    ((if t == 6 then 2 * sh15_c * sh15_c else 0) + qr, qi)
+  Array.ofFn fun (vIdx : Fin 19) =>
+    let v := vIdx.val
+    let sLo := if v ≤ 12 then 0 else v - 12
+    let sHi := min 6 v
+    let cnt := sHi + 1 - sLo
+    let kr := sumInt cnt fun off =>
+      let s := sLo + off
+      let t := v - s
+      let p2 := vp.getD t (0, 0)
+      ur'.getD s 0 * p2.1 - ui.getD s 0 * p2.2
+    let ki := sumInt cnt fun off =>
+      let s := sLo + off
+      let t := v - s
+      let p2 := vp.getD t (0, 0)
+      ur'.getD s 0 * p2.2 + ui.getD s 0 * p2.1
+    (kr, ki)
+
+/-- Multiply 64-mode `(cre32, cim32)` (`mCenter = 31`, scale `2³²`) by 19-mode `expandCellPhase19`
+(`center = 9`, scale `2⁴⁶`) across `nCells`, giving 82-mode `(cre78, cim78)` (`mCenter = 40`). -/
+def expandWidePhase78 (nCells : Nat) (cre32 cim32 : Array Int)
+    (ph15 : Array (Array Int)) : Array Int × Array Int :=
+  let p0 := ph15.getD 0 #[]
+  let p1 := ph15.getD 1 #[]
+  let p2 := ph15.getD 2 #[]
+  let p3 := ph15.getD 3 #[]
+  let p4 := ph15.getD 4 #[]
+  let p5 := ph15.getD 5 #[]
+  let p6 := ph15.getD 6 #[]
+  let facCells : Array (Array (Int × Int)) := Array.ofFn fun (cIdx : Fin nCells) =>
+    let c := cIdx.val
+    expandCellPhase19 (p0.getD c 0) (p1.getD c 0) (p2.getD c 0)
+      (p3.getD c 0) (p4.getD c 0) (p5.getD c 0) (p6.getD c 0)
+  let prodCells : Array (Array (Int × Int)) := Array.ofFn fun (cIdx : Fin nCells) =>
+    let c := cIdx.val
+    let fac := facCells.getD c #[]
+    Array.ofFn fun (mIdx : Fin 82) =>
+      let m := mIdx.val
+      let sLo := if m ≤ 63 then 0 else m - 63
+      let sHi := min 18 m
+      let cnt := sHi + 1 - sLo
+      let pr := sumInt cnt fun off =>
+        let s := sLo + off
+        let t := m - s
+        let f := fac.getD s (0, 0)
+        let zr := getWideCoeff nCells cre32 t c
+        let zi := getWideCoeff nCells cim32 t c
+        mulSkipZero f.1 zr - mulSkipZero f.2 zi
+      let pi := sumInt cnt fun off =>
+        let s := sLo + off
+        let t := m - s
+        let f := fac.getD s (0, 0)
+        let zr := getWideCoeff nCells cre32 t c
+        let zi := getWideCoeff nCells cim32 t c
+        mulSkipZero f.1 zi + mulSkipZero f.2 zr
+      (pr, pi)
+  let cre78 := Array.ofFn fun (idx : Fin (82 * nCells)) =>
+    let m := idx.val / nCells
+    let c := idx.val % nCells
+    ((prodCells.getD c #[]).getD m (0, 0)).1
+  let cim78 := Array.ofFn fun (idx : Fin (82 * nCells)) =>
+    let m := idx.val / nCells
+    let c := idx.val % nCells
+    ((prodCells.getD c #[]).getD m (0, 0)).2
+  (cre78, cim78)
+
+/-- Compute `(allOK, muList)` enclosing `muTigWideOf78` (`82` modes, `mCenter = 40`,
+`aMax = 41`). -/
+def computeTigMuWide78 (u1 u2 : Array Nat) (cre32 cim32 : Array Int)
+    (ph15 : Array (Array Int)) : Bool × List Ival :=
+  let n1Bins := u1.size - 1
+  let n2Bins := u2.size - 1
+  let nCells := n1Bins * n2Bins
+  let pair78 := expandWidePhase78 nCells cre32 cim32 ph15
+  let tbl1 := lagTableDyad256 u1 41
+  let tbl2 := if u1 == u2 then tbl1 else lagTableDyad256 u2 41
+  let (widthOK, ov) :=
+    modeOverlapsWide 82 40 n1Bins n2Bins 41 sh832 sh270 pair78.1 pair78.2 tbl1 tbl2
+  let boundsOK :=
+    dyadEdges256OK u1 && dyadEdges256OK u2 && phase3BoundOK nCells ph15
+  let muList := List.ofFn fun (kkIdx : Fin 251) =>
+    let kk := kkIdx.val
+    sumIval 82 fun idxM =>
+      let mSigned : Int := Int.ofNat idxM - 40
+      let a := mSigned.natAbs
+      let b := (1 - mSigned).natAbs
+      let k0 := (a + b - 1) / 2
+      let evenM : Bool := decide (mSigned % 2 == 0)
+      if kk < k0 then zeroI
+      else
+        let mArr := ov.getD idxM #[]
+        sumIval (kk - k0 + 1) fun n1 =>
+          let n2 := kk - k0 - n1
+          let (reIv, imIv) := (mArr.getD n1 #[]).getD n2 ((0, 0), (0, 0))
+          let sr := sqIntIval reIv.1 reIv.2
+          let si := sqIntIval imIv.1 imIv.2
+          let na := Int.ofNat (risingFact n1 a)
+          let nb := Int.ofNat (risingFact n2 b)
+          let vIv := ivDivPosL (sr.1 + si.1, sr.2 + si.2) (sh256 * na * nb)
+          if evenM then ⟨vIv.1, vIv.2⟩ else ⟨-vIv.2, -vIv.1⟩
+  (boundsOK && widthOK, muList)
+
+def tigMuWideCheck78 (u1 u2 : Array Nat) (cre32 cim32 : Array Int)
+    (ph15 : Array (Array Int)) (expected : List Ival) : Bool :=
+  let res := computeTigMuWide78 u1 u2 cre32 cim32 ph15
+  res.1 && ivalListEq res.2 expected
+
+theorem tigMuWideCheck78_iff (u1 u2 : Array Nat) (cre32 cim32 : Array Int)
+    (ph15 : Array (Array Int)) (expected : List Ival) :
+    tigMuWideCheck78 u1 u2 cre32 cim32 ph15 expected = true ↔
+      computeTigMuWide78 u1 u2 cre32 cim32 ph15 = (true, expected) := by
+  unfold tigMuWideCheck78
+  cases computeTigMuWide78 u1 u2 cre32 cim32 ph15 with
+  | mk b l =>
+    simp only [Bool.and_eq_true, ivalListEq_iff, Prod.mk.injEq]
+
 end Grothe.Upper.Kernel.CayleyCell

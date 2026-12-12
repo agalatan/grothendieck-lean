@@ -52,6 +52,59 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part48
 import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part49
 import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part50
 import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part51
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part52
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part53
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part54
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part55
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part56
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part57
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part58
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part59
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part60
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part61
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part62
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part63
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part64
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part65
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part66
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part67
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part68
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part69
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part70
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part71
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part72
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part73
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part74
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part75
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part76
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part77
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part78
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part79
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part80
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part81
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part82
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part83
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part84
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part85
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part86
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part87
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part88
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part89
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part90
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part91
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part92
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part93
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part94
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part95
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part96
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part97
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part98
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part99
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part100
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part101
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part102
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part103
+import Grothe.Upper.Bivariate.ContourChecks.Channel1.Part104
 
 set_option warningAsError true
 set_option Elab.async false
@@ -69,14 +122,15 @@ namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
 def newRegSteps1 : List Nat :=
-  newRegSteps1_0 ++ newRegSteps1_1
+  newRegSteps1_0 ++ (newRegSteps1_1 ++ newRegSteps1_2 )
 
 theorem newReg1_ok :
-    regQ1SmoothedOK ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
+    regQ1SmoothedOK ctCayley2Q stCayley2Q seCayley2Q newP1 newQ1
       (newRegRQ (⟨1, by decide⟩ : Fin 4)) 8 newRegSteps1 = true :=
   regQ1SmoothedOK_of_parts
-    (checkPartBool_chain newReg1_part0 newReg1_part1
-    )
+    (checkPartBool_chain newReg1_part0
+    (checkPartBool_chain newReg1_part1 newReg1_part2
+    ))
     (by decide +kernel)
 
 def newMeanArcs1 : List (Rat × List Nat) :=
@@ -117,14 +171,56 @@ def newMeanArcs1 : List (Rat × List Nat) :=
     (newMeanArcs1_138 ++ (newMeanArcs1_139 ++ (newMeanArcs1_140 ++ (newMeanArcs1_141 ++
     (newMeanArcs1_142 ++ (newMeanArcs1_143 ++ (newMeanArcs1_144 ++ (newMeanArcs1_145 ++
     (newMeanArcs1_146 ++ (newMeanArcs1_147 ++ (newMeanArcs1_148 ++ (newMeanArcs1_149 ++
-    (newMeanArcs1_150 ++ (newMeanArcs1_151 ++ (newMeanArcs1_152 ++ newMeanArcs1_153
+    (newMeanArcs1_150 ++ (newMeanArcs1_151 ++ (newMeanArcs1_152 ++ (newMeanArcs1_153 ++
+    (newMeanArcs1_154 ++ (newMeanArcs1_155 ++ (newMeanArcs1_156 ++ (newMeanArcs1_157 ++
+    (newMeanArcs1_158 ++ (newMeanArcs1_159 ++ (newMeanArcs1_160 ++ (newMeanArcs1_161 ++
+    (newMeanArcs1_162 ++ (newMeanArcs1_163 ++ (newMeanArcs1_164 ++ (newMeanArcs1_165 ++
+    (newMeanArcs1_166 ++ (newMeanArcs1_167 ++ (newMeanArcs1_168 ++ (newMeanArcs1_169 ++
+    (newMeanArcs1_170 ++ (newMeanArcs1_171 ++ (newMeanArcs1_172 ++ (newMeanArcs1_173 ++
+    (newMeanArcs1_174 ++ (newMeanArcs1_175 ++ (newMeanArcs1_176 ++ (newMeanArcs1_177 ++
+    (newMeanArcs1_178 ++ (newMeanArcs1_179 ++ (newMeanArcs1_180 ++ (newMeanArcs1_181 ++
+    (newMeanArcs1_182 ++ (newMeanArcs1_183 ++ (newMeanArcs1_184 ++ (newMeanArcs1_185 ++
+    (newMeanArcs1_186 ++ (newMeanArcs1_187 ++ (newMeanArcs1_188 ++ (newMeanArcs1_189 ++
+    (newMeanArcs1_190 ++ (newMeanArcs1_191 ++ (newMeanArcs1_192 ++ (newMeanArcs1_193 ++
+    (newMeanArcs1_194 ++ (newMeanArcs1_195 ++ (newMeanArcs1_196 ++ (newMeanArcs1_197 ++
+    (newMeanArcs1_198 ++ (newMeanArcs1_199 ++ (newMeanArcs1_200 ++ (newMeanArcs1_201 ++
+    (newMeanArcs1_202 ++ (newMeanArcs1_203 ++ (newMeanArcs1_204 ++ (newMeanArcs1_205 ++
+    (newMeanArcs1_206 ++ (newMeanArcs1_207 ++ (newMeanArcs1_208 ++ (newMeanArcs1_209 ++
+    (newMeanArcs1_210 ++ (newMeanArcs1_211 ++ (newMeanArcs1_212 ++ (newMeanArcs1_213 ++
+    (newMeanArcs1_214 ++ (newMeanArcs1_215 ++ (newMeanArcs1_216 ++ (newMeanArcs1_217 ++
+    (newMeanArcs1_218 ++ (newMeanArcs1_219 ++ (newMeanArcs1_220 ++ (newMeanArcs1_221 ++
+    (newMeanArcs1_222 ++ (newMeanArcs1_223 ++ (newMeanArcs1_224 ++ (newMeanArcs1_225 ++
+    (newMeanArcs1_226 ++ (newMeanArcs1_227 ++ (newMeanArcs1_228 ++ (newMeanArcs1_229 ++
+    (newMeanArcs1_230 ++ (newMeanArcs1_231 ++ (newMeanArcs1_232 ++ (newMeanArcs1_233 ++
+    (newMeanArcs1_234 ++ (newMeanArcs1_235 ++ (newMeanArcs1_236 ++ (newMeanArcs1_237 ++
+    (newMeanArcs1_238 ++ (newMeanArcs1_239 ++ (newMeanArcs1_240 ++ (newMeanArcs1_241 ++
+    (newMeanArcs1_242 ++ (newMeanArcs1_243 ++ (newMeanArcs1_244 ++ (newMeanArcs1_245 ++
+    (newMeanArcs1_246 ++ (newMeanArcs1_247 ++ (newMeanArcs1_248 ++ (newMeanArcs1_249 ++
+    (newMeanArcs1_250 ++ (newMeanArcs1_251 ++ (newMeanArcs1_252 ++ (newMeanArcs1_253 ++
+    (newMeanArcs1_254 ++ (newMeanArcs1_255 ++ (newMeanArcs1_256 ++ (newMeanArcs1_257 ++
+    (newMeanArcs1_258 ++ (newMeanArcs1_259 ++ (newMeanArcs1_260 ++ (newMeanArcs1_261 ++
+    (newMeanArcs1_262 ++ (newMeanArcs1_263 ++ (newMeanArcs1_264 ++ (newMeanArcs1_265 ++
+    (newMeanArcs1_266 ++ (newMeanArcs1_267 ++ (newMeanArcs1_268 ++ (newMeanArcs1_269 ++
+    (newMeanArcs1_270 ++ (newMeanArcs1_271 ++ (newMeanArcs1_272 ++ (newMeanArcs1_273 ++
+    (newMeanArcs1_274 ++ (newMeanArcs1_275 ++ (newMeanArcs1_276 ++ (newMeanArcs1_277 ++
+    (newMeanArcs1_278 ++ (newMeanArcs1_279 ++ (newMeanArcs1_280 ++ (newMeanArcs1_281 ++
+    (newMeanArcs1_282 ++ (newMeanArcs1_283 ++ (newMeanArcs1_284 ++ (newMeanArcs1_285 ++
+    (newMeanArcs1_286 ++ (newMeanArcs1_287 ++ (newMeanArcs1_288 ++ (newMeanArcs1_289 ++
+    (newMeanArcs1_290 ++ (newMeanArcs1_291 ++ (newMeanArcs1_292 ++ (newMeanArcs1_293 ++
+    (newMeanArcs1_294 ++ (newMeanArcs1_295 ++ (newMeanArcs1_296 ++ (newMeanArcs1_297 ++
+    (newMeanArcs1_298 ++ (newMeanArcs1_299 ++ (newMeanArcs1_300 ++ (newMeanArcs1_301 ++
+    (newMeanArcs1_302 ++ (newMeanArcs1_303 ++ (newMeanArcs1_304 ++ (newMeanArcs1_305 ++
+    (newMeanArcs1_306 ++ (newMeanArcs1_307 ++ (newMeanArcs1_308 ++ newMeanArcs1_309
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) ))))))))))))))))))))))))))))))))
+    ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) ))))))))
 
 theorem newMean1_ok :
-    meanQ1SmoothedArcsOK ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
+    meanQ1SmoothedArcsOK ctCayley2Q stCayley2Q seCayley2Q newP1 newQ1
       (newRhoQ (⟨1, by decide⟩ : Fin 4)) (newBudgetQ (⟨1, by decide⟩ : Fin 4))
-      12 newMeanArcs1 = true :=
+      13 newMeanArcs1 = true :=
   meanQ1ArcsCore_of_acc
     (sumSimpsonArcs_chain newMean1_part0
     (sumSimpsonArcs_chain newMean1_part1
@@ -278,9 +374,167 @@ theorem newMean1_ok :
     (sumSimpsonArcs_chain newMean1_part149
     (sumSimpsonArcs_chain newMean1_part150
     (sumSimpsonArcs_chain newMean1_part151
-    (sumSimpsonArcs_chain newMean1_part152 newMean1_part153
+    (sumSimpsonArcs_chain newMean1_part152
+    (sumSimpsonArcs_chain newMean1_part153
+    (sumSimpsonArcs_chain newMean1_part154
+    (sumSimpsonArcs_chain newMean1_part155
+    (sumSimpsonArcs_chain newMean1_part156
+    (sumSimpsonArcs_chain newMean1_part157
+    (sumSimpsonArcs_chain newMean1_part158
+    (sumSimpsonArcs_chain newMean1_part159
+    (sumSimpsonArcs_chain newMean1_part160
+    (sumSimpsonArcs_chain newMean1_part161
+    (sumSimpsonArcs_chain newMean1_part162
+    (sumSimpsonArcs_chain newMean1_part163
+    (sumSimpsonArcs_chain newMean1_part164
+    (sumSimpsonArcs_chain newMean1_part165
+    (sumSimpsonArcs_chain newMean1_part166
+    (sumSimpsonArcs_chain newMean1_part167
+    (sumSimpsonArcs_chain newMean1_part168
+    (sumSimpsonArcs_chain newMean1_part169
+    (sumSimpsonArcs_chain newMean1_part170
+    (sumSimpsonArcs_chain newMean1_part171
+    (sumSimpsonArcs_chain newMean1_part172
+    (sumSimpsonArcs_chain newMean1_part173
+    (sumSimpsonArcs_chain newMean1_part174
+    (sumSimpsonArcs_chain newMean1_part175
+    (sumSimpsonArcs_chain newMean1_part176
+    (sumSimpsonArcs_chain newMean1_part177
+    (sumSimpsonArcs_chain newMean1_part178
+    (sumSimpsonArcs_chain newMean1_part179
+    (sumSimpsonArcs_chain newMean1_part180
+    (sumSimpsonArcs_chain newMean1_part181
+    (sumSimpsonArcs_chain newMean1_part182
+    (sumSimpsonArcs_chain newMean1_part183
+    (sumSimpsonArcs_chain newMean1_part184
+    (sumSimpsonArcs_chain newMean1_part185
+    (sumSimpsonArcs_chain newMean1_part186
+    (sumSimpsonArcs_chain newMean1_part187
+    (sumSimpsonArcs_chain newMean1_part188
+    (sumSimpsonArcs_chain newMean1_part189
+    (sumSimpsonArcs_chain newMean1_part190
+    (sumSimpsonArcs_chain newMean1_part191
+    (sumSimpsonArcs_chain newMean1_part192
+    (sumSimpsonArcs_chain newMean1_part193
+    (sumSimpsonArcs_chain newMean1_part194
+    (sumSimpsonArcs_chain newMean1_part195
+    (sumSimpsonArcs_chain newMean1_part196
+    (sumSimpsonArcs_chain newMean1_part197
+    (sumSimpsonArcs_chain newMean1_part198
+    (sumSimpsonArcs_chain newMean1_part199
+    (sumSimpsonArcs_chain newMean1_part200
+    (sumSimpsonArcs_chain newMean1_part201
+    (sumSimpsonArcs_chain newMean1_part202
+    (sumSimpsonArcs_chain newMean1_part203
+    (sumSimpsonArcs_chain newMean1_part204
+    (sumSimpsonArcs_chain newMean1_part205
+    (sumSimpsonArcs_chain newMean1_part206
+    (sumSimpsonArcs_chain newMean1_part207
+    (sumSimpsonArcs_chain newMean1_part208
+    (sumSimpsonArcs_chain newMean1_part209
+    (sumSimpsonArcs_chain newMean1_part210
+    (sumSimpsonArcs_chain newMean1_part211
+    (sumSimpsonArcs_chain newMean1_part212
+    (sumSimpsonArcs_chain newMean1_part213
+    (sumSimpsonArcs_chain newMean1_part214
+    (sumSimpsonArcs_chain newMean1_part215
+    (sumSimpsonArcs_chain newMean1_part216
+    (sumSimpsonArcs_chain newMean1_part217
+    (sumSimpsonArcs_chain newMean1_part218
+    (sumSimpsonArcs_chain newMean1_part219
+    (sumSimpsonArcs_chain newMean1_part220
+    (sumSimpsonArcs_chain newMean1_part221
+    (sumSimpsonArcs_chain newMean1_part222
+    (sumSimpsonArcs_chain newMean1_part223
+    (sumSimpsonArcs_chain newMean1_part224
+    (sumSimpsonArcs_chain newMean1_part225
+    (sumSimpsonArcs_chain newMean1_part226
+    (sumSimpsonArcs_chain newMean1_part227
+    (sumSimpsonArcs_chain newMean1_part228
+    (sumSimpsonArcs_chain newMean1_part229
+    (sumSimpsonArcs_chain newMean1_part230
+    (sumSimpsonArcs_chain newMean1_part231
+    (sumSimpsonArcs_chain newMean1_part232
+    (sumSimpsonArcs_chain newMean1_part233
+    (sumSimpsonArcs_chain newMean1_part234
+    (sumSimpsonArcs_chain newMean1_part235
+    (sumSimpsonArcs_chain newMean1_part236
+    (sumSimpsonArcs_chain newMean1_part237
+    (sumSimpsonArcs_chain newMean1_part238
+    (sumSimpsonArcs_chain newMean1_part239
+    (sumSimpsonArcs_chain newMean1_part240
+    (sumSimpsonArcs_chain newMean1_part241
+    (sumSimpsonArcs_chain newMean1_part242
+    (sumSimpsonArcs_chain newMean1_part243
+    (sumSimpsonArcs_chain newMean1_part244
+    (sumSimpsonArcs_chain newMean1_part245
+    (sumSimpsonArcs_chain newMean1_part246
+    (sumSimpsonArcs_chain newMean1_part247
+    (sumSimpsonArcs_chain newMean1_part248
+    (sumSimpsonArcs_chain newMean1_part249
+    (sumSimpsonArcs_chain newMean1_part250
+    (sumSimpsonArcs_chain newMean1_part251
+    (sumSimpsonArcs_chain newMean1_part252
+    (sumSimpsonArcs_chain newMean1_part253
+    (sumSimpsonArcs_chain newMean1_part254
+    (sumSimpsonArcs_chain newMean1_part255
+    (sumSimpsonArcs_chain newMean1_part256
+    (sumSimpsonArcs_chain newMean1_part257
+    (sumSimpsonArcs_chain newMean1_part258
+    (sumSimpsonArcs_chain newMean1_part259
+    (sumSimpsonArcs_chain newMean1_part260
+    (sumSimpsonArcs_chain newMean1_part261
+    (sumSimpsonArcs_chain newMean1_part262
+    (sumSimpsonArcs_chain newMean1_part263
+    (sumSimpsonArcs_chain newMean1_part264
+    (sumSimpsonArcs_chain newMean1_part265
+    (sumSimpsonArcs_chain newMean1_part266
+    (sumSimpsonArcs_chain newMean1_part267
+    (sumSimpsonArcs_chain newMean1_part268
+    (sumSimpsonArcs_chain newMean1_part269
+    (sumSimpsonArcs_chain newMean1_part270
+    (sumSimpsonArcs_chain newMean1_part271
+    (sumSimpsonArcs_chain newMean1_part272
+    (sumSimpsonArcs_chain newMean1_part273
+    (sumSimpsonArcs_chain newMean1_part274
+    (sumSimpsonArcs_chain newMean1_part275
+    (sumSimpsonArcs_chain newMean1_part276
+    (sumSimpsonArcs_chain newMean1_part277
+    (sumSimpsonArcs_chain newMean1_part278
+    (sumSimpsonArcs_chain newMean1_part279
+    (sumSimpsonArcs_chain newMean1_part280
+    (sumSimpsonArcs_chain newMean1_part281
+    (sumSimpsonArcs_chain newMean1_part282
+    (sumSimpsonArcs_chain newMean1_part283
+    (sumSimpsonArcs_chain newMean1_part284
+    (sumSimpsonArcs_chain newMean1_part285
+    (sumSimpsonArcs_chain newMean1_part286
+    (sumSimpsonArcs_chain newMean1_part287
+    (sumSimpsonArcs_chain newMean1_part288
+    (sumSimpsonArcs_chain newMean1_part289
+    (sumSimpsonArcs_chain newMean1_part290
+    (sumSimpsonArcs_chain newMean1_part291
+    (sumSimpsonArcs_chain newMean1_part292
+    (sumSimpsonArcs_chain newMean1_part293
+    (sumSimpsonArcs_chain newMean1_part294
+    (sumSimpsonArcs_chain newMean1_part295
+    (sumSimpsonArcs_chain newMean1_part296
+    (sumSimpsonArcs_chain newMean1_part297
+    (sumSimpsonArcs_chain newMean1_part298
+    (sumSimpsonArcs_chain newMean1_part299
+    (sumSimpsonArcs_chain newMean1_part300
+    (sumSimpsonArcs_chain newMean1_part301
+    (sumSimpsonArcs_chain newMean1_part302
+    (sumSimpsonArcs_chain newMean1_part303
+    (sumSimpsonArcs_chain newMean1_part304
+    (sumSimpsonArcs_chain newMean1_part305
+    (sumSimpsonArcs_chain newMean1_part306
+    (sumSimpsonArcs_chain newMean1_part307
+    (sumSimpsonArcs_chain newMean1_part308 newMean1_part309
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

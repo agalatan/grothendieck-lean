@@ -497,6 +497,7 @@ import Grothe
 #print axioms Grothe.Statement.half_tilt_endpoint
 #print axioms Grothe.Statement.main_bounds
 #print axioms Grothe.Upper.Bivariate.budgets_ok
+#print axioms Grothe.Upper.Bivariate.cayley_tcell_rows2_ok
 #print axioms Grothe.Upper.Bivariate.cayley_tcell_rows_ok
 #print axioms Grothe.Upper.Bivariate.hardy_anti_channel_tm_subarcs
 #print axioms Grothe.Upper.Bivariate.hardy_smoothed_channel_tm_subarcs
@@ -535,10 +536,12 @@ import Grothe
 #print axioms Grothe.Upper.mean3_ok
 #print axioms Grothe.Upper.mean4_ok
 #print axioms Grothe.Upper.mean5_ok
+#print axioms Grothe.Upper.mem_bivarT_cayleySine4SmoothedK
 #print axioms Grothe.Upper.mem_bivarT_cayleySmoothedK
 #print axioms Grothe.Upper.mem_bivarT_smoothed
 #print axioms Grothe.Upper.mem_muTigOf
 #print axioms Grothe.Upper.mem_muTigWideOf32
+#print axioms Grothe.Upper.mem_muTigWideOf78
 #print axioms Grothe.Upper.modeOverlapsAt_sound
 #print axioms Grothe.Upper.reg1_ok
 #print axioms Grothe.Upper.reg2_ok
