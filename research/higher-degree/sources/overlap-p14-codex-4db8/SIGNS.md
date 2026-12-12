@@ -16,7 +16,7 @@ $L_I:\mathbb R^{34}\to\mathbb R^5$ with
 $.97\,\mathrm{Id}\prec L_I L_I^\top\prec\mathrm{Id}$ such that
 for $b\in I$, $|\omega|\le3/4$ and arbitrary other coefficients,
 $$
- \Delta\ge \frac{q^2+4N}{4096}-16\|L_I v\|^2. \tag{14}
+ \Delta\ge \frac{q^2+8N}{1024}-2\|L_I v\|^2. \tag{14}
 $$
 Two rows act on $v_0$ and one on each other block. In particular,
 on the 29-dimensional kernel of $L_I$ the support inequality is
@@ -27,14 +27,15 @@ can print the exact rows.
 Thus every violation in [the exterior reduction](LIFT.md)
 must also satisfy
 $$
- \|L_I v\|>\frac{\sqrt{q^2+4N}}{256} \qquad(b\in I). \tag{15}
+ \|L_I v\|>\frac{\sqrt{q^2+8N}}{32\sqrt2} \qquad(b\in I). \tag{15}
 $$
-At a common endpoint both restrictions apply. This further limits
-where one must test (1). The case of large projected coefficients
-remains **open**. The map can vary between intervals. The reason
-five rows suffice here despite [CORE §2](CORE.md) is that the
-comparison in (14) uses a positive part of the radial square that
-the raw Gram estimate discards.
+In particular $\|L_I v\|>\|v\|/16$. At a common endpoint both
+restrictions apply. This excludes a neighborhood of each kernel.
+The [eight projections](CORE.md) give a larger relative threshold,
+but the maps are different. The case of large projected coefficients remains
+**open**. The map can vary between intervals. Five rows suffice here
+despite [CORE §2](CORE.md) because (14) uses a positive part of the
+radial square that the raw Gram estimate discards.
 
 ## 1. Keeping the positive part
 
@@ -173,9 +174,12 @@ proposes a shift, three fractions and slopes for each bin. It puts
 more shift near the zero of $W$. At the midpoint it eliminates the
 $q$ coordinate and selects two eigenvectors of the first block and
 one from each of the other blocks, using the lowest eigenvalues.
-The next eigenvalues in each block guide the allocation of the three
-fractions. The search averages these proposals and scales the chosen
-rows slightly down. All choices remain fixed on their interval.
+To score the choice we add $1.8$ to those five eigenvalues and
+take the minimum over the whole adjusted spectrum. A large negative
+eigenvalue in a selected direction can therefore lower the score.
+All four blocks contribute to the updates of the three fractions.
+The search averages the fractions and scales the chosen rows down
+by a factor of $.99$. The resulting choices are fixed on the interval.
 The verification uses the proposed binary values as exact inputs,
 checks all fraction constraints and tests the actual matrices of §3.
 It does not rely on the computed eigenspaces or the numerical scores.

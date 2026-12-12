@@ -22,13 +22,13 @@ bool check5(Proof& pf,double lo,double hi,const vector<Choice>& opts,const Proje
   }
   for(int k=0;k<4;k++){
     F[k]=tilted_price(pf.q,lo,hi,k,rat_i(3,4));
-    F[k][0]=F[k][0]-I(0x1p-12);
+    F[k][0]=F[k][0]-I(0x1p-10);
     for(int i=1;i<D;i++){
       I& x=F[k][pairno(i,i)];
-      x=x-I(0x1p-28)-I(0x1p-10);
+      x=x-I(0x1p-28)-I(0x1p-7);
       for(int j=1;j<=i;j++)for(const auto& row:P){
         I& y=F[k][pairno(i,j)];
-        y=y+I(16)*I(row[i])*I(row[j]);
+        y=y+I(2)*I(row[i])*I(row[j]);
       }
     }
   }
@@ -91,7 +91,7 @@ void certify(int j,int step,int fine) {
   double lo=j/64.,hi=(j+step)/64.;
   Proof pf;
   pf.build(lo,hi,K,A,0x1p-22);
-  for(double scale:{.06,.04,.05,.03,.02,0.}){
+  for(double scale:{.04,.05,.06,.03,.02,.07,.01,0.}){
     vector<Choice> opts;
     auto P=fit(pf,lo,hi,K,A,scale,opts);
     if(!check5(pf,lo,hi,opts,P))continue;

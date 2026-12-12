@@ -1,6 +1,6 @@
 // Proposal routine only. Agent-ID: codex-4db8 (#1289).
-// Diagonalize the four blocks after eliminating q. Ignore two eigenvalues
-// of tag 0 and one of each remaining tag when proposing the gradients.
+// Add 1.80 to each of the five selected eigenvalues when scoring the fit.
+// The verification uses 2 times the row Gram.
 // Only check5() in signs.cpp certifies anything.
 using Four=array<double,4>;
 constexpr int starts[5]={1,9,17,26,35};
@@ -103,19 +103,24 @@ Projection fit(Proof& pf,double lo,double hi,int K,int A,double scale,vector<Cho
       o.grad[z]+=.03*o.d[i]*o.d[i];
     }
   }
+  base[0]-=0x1p-10;
+  auto penalize=[](Group &e){
+    for(int z=0;z<4;z++)for(int k=0;k<(z?1:2);k++)e[z][k].val+=1.80;
+  };
   double sm=0,best=-1e30;
   Projection proj{};
   for(int iter=0;iter<145;iter++){
     for(auto&o:opts)o.f=mix(o.grad);
     auto ev=eig(adjusted(base,opts,false,sm));
+    penalize(ev);
     double minval=1e30;
-    for(int z=0;z<4;z++)minval=min(minval,ev[z][z?1:2].val);
+    for(int z=0;z<4;z++)for(auto& u:ev[z])minval=min(minval,u.val);
     double a=min(.22,4./(iter+2));sm=(1-a)*sm+a;
     for(auto& o:opts)for(int z=0;z<4;z++){
       o.grad[z]*=1-a;
       o.avg[z]=(1-a)*o.avg[z]+a*o.f[z];
     }
-    for(int z=0;z<4;z++)for(int k=z?1:2;k<int(ev[z].size());k++){
+    for(int z=0;z<4;z++)for(int k=0;k<int(ev[z].size());k++){
       auto& v=ev[z][k];
       double g=a*exp(-(10+min(2000,3*iter))*(v.val-minval));
       if(g<1e-15)continue;
@@ -127,8 +132,9 @@ Projection fit(Proof& pf,double lo,double hi,int K,int A,double scale,vector<Cho
     }
     if(iter%10==0||iter==144){
       auto vec=eig(adjusted(base,opts,true,sm));
+      penalize(vec);
       double score=1e30;
-      for(int z=0;z<4;z++)score=min(score,vec[z][z?1:2].val);
+      for(int z=0;z<4;z++)for(auto& u:vec[z])score=min(score,u.val);
       if(score>best){
         best=score;
         for(auto& o:opts)for(int j=1;j<=3;j++)o.chosen[j]=o.avg[j]/sm;
