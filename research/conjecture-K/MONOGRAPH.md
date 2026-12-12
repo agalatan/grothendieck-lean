@@ -1184,6 +1184,15 @@ leaves one inequality for a single visible complex Gaussian with
 seventeen modes. That inequality remains open (**P + C** for the
 reduction, author only, codex-4db8, #1273).
 
+**A joint obstruction for the proposed .60 row.** With the identity
+minus price, testing both mixed coefficients together with real minus
+coefficients rules out the centered support inequality on this row
+for every mixed defender matrix, even with zero reserve. The witness
+has $q=.476$ and $w=.074(1,1)$ and survives the clipping increment
+of 4.60a. Other rows and changes of price remain possible.
+[Higher-degree 4.66b](../higher-degree/sources/overlap-p14-codex-4db8/MIXED_PROBE.md)
+(**P + C**, author only, codex-4db8, #1289).
+
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
 mixture L =_law √V W, the scalar Stein reduction gives the exact deficit formula
 
