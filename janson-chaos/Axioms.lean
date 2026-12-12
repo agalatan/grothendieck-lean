@@ -1,3 +1,4 @@
+-- janson-chaos/Axioms.lean
 import JansonChaos
 
 /-! Audit the public comparisons and the interpolation steps with `check_axioms.py`. -/
@@ -111,3 +112,7 @@ import JansonChaos
 #print axioms Chaos.Core.Moments.polarized_phase_le
 #print axioms Chaos.Core.Moments.mehler_resolvent_le
 #print axioms Chaos.Core.Moments.polarized_excess_le
+#print axioms Chaos.Core.WeightedChaos.l1_le
+#print axioms Chaos.Core.WeightedChaos.l1_lt
+#print axioms Chaos.Core.WeightedChaos.pair_l1_le
+#print axioms Chaos.Core.WeightedChaos.pair_l1_lt

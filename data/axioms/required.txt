@@ -87,7 +87,6 @@ Grothe.LowerAnalytic.pair_response_energy_le_pi_div_four
 Grothe.LowerAnalytic.pieceAtCoord_of_pieceAt
 Grothe.LowerAnalytic.pieceCoverOK_of_fast
 Grothe.LowerAnalytic.pres_skew_energy_le_pi_div_four
-Grothe.LowerAnalytic.pres_skew_energy_lt_pi_div_four
 Grothe.LowerAnalytic.pres_sq_add_tOf_sq_le_pi_div_four
 Grothe.LowerAnalytic.radAB_sq_le_radC1_mul_radC2
 Grothe.LowerAnalytic.radiusRow_sound

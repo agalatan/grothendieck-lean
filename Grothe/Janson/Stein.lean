@@ -1,10 +1,10 @@
--- Grothe/Janson/Stein.lean
+-- janson-chaos/Chaos/Core/Stein.lean and Grothe/Janson/Stein.lean
 import Grothe.Janson.Weighted
 
 /-!
 # Gaussian integration by parts for test functions of polynomial growth
 
-Adapted from `janson-chaos/Chaos/Core/Stein.lean` (namespace `Chaos.Core` renamed
+Copied from `janson-chaos/Chaos/Core/Stein.lean` (namespace `Chaos.Core` renamed
 `Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
 stays the reference for the article.
 -/
@@ -118,6 +118,64 @@ theorem PolyBoundC1.weighted_stein {m : ℕ} {w : Fin d → ℕ} {F : MvPolynomi
   rw [map_sum, map_mul, map_natCast] at hnum
   dsimp only
   rw [he, map_sum, ← hnum, Finset.sum_sub_distrib, Finset.sum_mul, Finset.sum_mul]
+
+/-- **Universal Stein Identity A (degree-generic)**: for any `m : ℕ` with `ouL F = -(m * F)` and
+any polynomial `W`, `E[(Γ(F, F) g'(F) - m F g(F)) W + Γ(F, W) g(F)] = 0`. -/
+theorem PolyBoundC1.chaos_stein_F {m : ℕ} {F : MvPolynomial (Fin d) ℝ}
+    (hF : ouL F = -((m : MvPolynomial (Fin d) ℝ) * F)) (W : MvPolynomial (Fin d) ℝ) :
+    ∫ x, ((eval x (gam F F) * g' (eval x F) - (m : ℝ) * eval x F * g (eval x F)) * eval x W
+        + eval x (gam F W) * g (eval x F)) ∂(stdGaussian d) = 0 := by
+  have hsum : ∑ j : Fin d, ∫ x, (eval x (pderiv j (pderiv j F * W)) * g (eval x F)
+        + eval x (pderiv j F * W * pderiv j F) * g' (eval x F)
+        - eval x (X j * (pderiv j F * W)) * g (eval x F)) ∂(stdGaussian d) = 0 := by
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    have hi1 : Integrable (fun x ↦ eval x (pderiv j (pderiv j F * W)) * g (eval x F)
+        + eval x (pderiv j F * W * pderiv j F) * g' (eval x F)) (stdGaussian d) :=
+      (hg.integrable (pderiv j (pderiv j F * W)) F).add
+        (hg.integrable' (pderiv j F * W * pderiv j F) F)
+    have hi2 := hg.integrable (X j * (pderiv j F * W)) F
+    rw [integral_sub hi1 hi2, hg.stein_coord (pderiv j F * W) F j, sub_self]
+  have hint : ∀ j : Fin d, Integrable (fun x ↦
+      eval x (pderiv j (pderiv j F * W)) * g (eval x F)
+        + eval x (pderiv j F * W * pderiv j F) * g' (eval x F)
+        - eval x (X j * (pderiv j F * W)) * g (eval x F)) (stdGaussian d) := fun j ↦
+    ((hg.integrable (pderiv j (pderiv j F * W)) F).add
+      (hg.integrable' (pderiv j F * W * pderiv j F) F)).sub
+      (hg.integrable (X j * (pderiv j F * W)) F)
+  rw [← integral_finsetSum Finset.univ (fun j _ ↦ hint j)] at hsum
+  refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)) hsum
+  have houL : -((m : ℝ) * eval x F) = ∑ j : Fin d,
+      (eval x (pderiv j (pderiv j F)) - x j * eval x (pderiv j F)) := by
+    have h1 := congrArg (eval x) hF
+    rw [ouL_apply] at h1
+    simp only [map_sum, map_sub, map_mul, eval_X, map_neg, map_natCast] at h1
+    linarith
+  have hgamF : eval x (gam F F) = ∑ j : Fin d, eval x (pderiv j F) ^ 2 := by
+    unfold gam; simp only [map_sum, map_mul]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hgamW : eval x (gam F W) = ∑ j : Fin d, eval x (pderiv j F) * eval x (pderiv j W) := by
+    unfold gam; simp only [map_sum, map_mul]
+  have hmF : -((m : ℝ) * eval x F) * g (eval x F) * eval x W
+      = ∑ j : Fin d, (eval x (pderiv j (pderiv j F)) - x j * eval x (pderiv j F))
+          * g (eval x F) * eval x W := by
+    rw [houL, Finset.sum_mul, Finset.sum_mul]
+  calc (eval x (gam F F) * g' (eval x F) - (m : ℝ) * eval x F * g (eval x F)) * eval x W
+        + eval x (gam F W) * g (eval x F)
+      = eval x (gam F F) * g' (eval x F) * eval x W
+        + (-((m : ℝ) * eval x F) * g (eval x F) * eval x W)
+        + eval x (gam F W) * g (eval x F) := by ring
+    _ = (∑ j : Fin d, eval x (pderiv j F) ^ 2 * g' (eval x F) * eval x W)
+        + (∑ j : Fin d, (eval x (pderiv j (pderiv j F)) - x j * eval x (pderiv j F))
+            * g (eval x F) * eval x W)
+        + (∑ j : Fin d, eval x (pderiv j F) * eval x (pderiv j W) * g (eval x F)) := by
+        rw [hgamF, hmF, hgamW, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
+    _ = ∑ j : Fin d, (eval x (pderiv j (pderiv j F * W)) * g (eval x F)
+        + eval x (pderiv j F * W * pderiv j F) * g' (eval x F)
+        - eval x (X j * (pderiv j F * W)) * g (eval x F)) := by
+        rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        simp only [pderiv_mul, map_add, map_mul, eval_X]
+        ring
 
 end stein_ibp
 

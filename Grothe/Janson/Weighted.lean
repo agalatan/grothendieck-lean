@@ -1,8 +1,12 @@
--- Grothe/Janson/Weighted.lean
+-- janson-chaos/Chaos/Core/Weighted.lean and Grothe/Janson/Weighted.lean
 import Grothe.Janson.Gaussian
 
 /-!
 # Weighted Ornstein–Uhlenbeck eigenfunctions
+
+Copied from `janson-chaos/Chaos/Core/Weighted.lean` (namespace `Chaos.Core` renamed
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 Giving each Gaussian coordinate a positive integer weight allows independent
 linear noise and an ordinary chaos to have the same eigenvalue. The weights
@@ -37,10 +41,6 @@ lemma WienerChaos.weighted (hF : WienerChaos d F) : WeightedChaos (fun _ ↦ 1) 
   eig := by
     simpa only [weightedNumber, Nat.cast_one, map_one, one_mul, ouL_apply,
       ← Finset.sum_neg_distrib, neg_sub] using neg_eq_iff_eq_neg.mpr hF.eig
-
-lemma weightedEnergy_one (F : MvPolynomial (Fin n) ℝ) :
-    weightedEnergy (fun _ ↦ 1) F = gam F F := by
-  simp [weightedEnergy, gam]
 
 lemma WeightedChaos.const_mul (hF : WeightedChaos w d F) (a : ℝ) :
     WeightedChaos w d (C a * F) where

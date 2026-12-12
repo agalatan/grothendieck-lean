@@ -263,27 +263,6 @@ theorem Circular.buffered_first_moment_le_sqrt_pi_div_two {d : ℕ} {J : Fin d �
   exact buffered_pair_first_moment ha.wienerChaos (hc.chaos3_right ha).wienerChaos
     (by norm_num) σ
 
-/-- Radial-invariance identity for the complex Gaussian buffer:
-`∫ z, ‖w + σ z‖ ∂gaussC = ∫ z, ‖(‖w‖ : ℂ) + σ z‖ ∂gaussC`. -/
-lemma integral_norm_add_gaussC_eq_norm (w : ℂ) (σ : ℝ) :
-    ∫ z : ℂ, ‖w + (σ : ℂ) * z‖ ∂gaussC = ∫ z : ℂ, ‖(‖w‖ : ℂ) + (σ : ℂ) * z‖ ∂gaussC := by
-  by_cases hw : w = 0
-  · simp [hw]
-  · have hn : 0 < ‖w‖ := norm_pos_iff.mpr hw
-    have hnc : (‖w‖ : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-    set c : ℂ := conj w / (‖w‖ : ℂ)
-    have hc : ‖c‖ = 1 := by
-      simp [c, div_self hn.ne']
-    rw [← integral_rot_gaussC c hc (fun z ↦ ‖(‖w‖ : ℂ) + (σ : ℂ) * z‖)]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
-    dsimp only
-    have hmul : c * (w + (σ : ℂ) * z) = (‖w‖ : ℂ) + (σ : ℂ) * (c * z) := by
-      dsimp only [c]
-      have hcw : conj w * w = (‖w‖ : ℂ) ^ 2 := Complex.conj_mul' w
-      field_simp [hnc]
-      linear_combination hcw
-    rw [← hmul, norm_mul, hc, one_mul]
-
 /-- Use the Wick representation without normalizing. This also covers the zero cubic. -/
 private lemma buffered_H21_repr (n : ℕ) {ψ : L2G n} (hψ : ψ ∈ H21 n) (σ : ℝ) :
     ∃ a b : MvPolynomial (Fin (n + n)) ℝ, Chaos3 a ∧ Circular (Jstd n) a b ∧
@@ -330,15 +309,6 @@ theorem buffered_norm_H21_le_sqrt_pi_div_two (n : ℕ) {ψ : L2G n} (hψ : ψ �
   obtain ⟨a, b, ha, hc, hvar, he⟩ := buffered_H21_repr n hψ σ
   rw [he, ← hvar]
   exact hc.buffered_first_moment_le_sqrt_pi_div_two ha σ
-
-/-- Radial form of `buffered_norm_H21_le_sqrt_pi_div_two`:
-`∫ x, (∫ z : ℂ, ‖(‖ψ x‖ : ℂ) + (σ : ℂ) * z‖ ∂gaussC) ∂(stdGaussian (n + n))`
-`≤ (√π / 2) * √(‖ψ‖^2 + σ^2)`. -/
-theorem buffered_norm_H21_real_le_sqrt_pi_div_two (n : ℕ) {ψ : L2G n} (hψ : ψ ∈ H21 n) (σ : ℝ) :
-    ∫ x, (∫ z : ℂ, ‖(‖ψ x‖ : ℂ) + (σ : ℂ) * z‖ ∂gaussC) ∂(stdGaussian (n + n))
-      ≤ (√Real.pi / 2) * √(‖ψ‖ ^ 2 + σ ^ 2) := by
-  simp_rw [← integral_norm_add_gaussC_eq_norm]
-  exact buffered_norm_H21_le_sqrt_pi_div_two n hψ σ
 
 /-! ### Section 3: A joint cap on the remote cubic and a visible quadratic coefficient -/
 
@@ -640,16 +610,15 @@ abbrev skewResidual : L2G n := (skewQuadratic n).starProjection (cK hfm hgm hfb 
 
 include hfa hga hP
 
-private lemma pres_skew_comparison :
-    let E := ‖pres hfm hgm hfb hgb‖ ^ 2 + ‖skewResidual hfm hgm hfb hgb‖ ^ 2 +
-      tOf (n + 1) f g ^ 2
-    E ≤ Real.pi / 4 ∧
-      (E = Real.pi / 4 → pres hfm hgm hfb hgb = 0 ∧ skewResidual hfm hgm hfb hgb = 0) := by
+/-- Joint energy cap retaining the imaginary quadratic coefficient of the visible Gaussian. -/
+theorem pres_skew_energy_le_pi_div_four :
+    ‖pres hfm hgm hfb hgb‖ ^ 2 + ‖skewResidual hfm hgm hfb hgb‖ ^ 2 +
+      tOf (n + 1) f g ^ 2 ≤ Real.pi / 4 := by
   have hf : ∀ᵐ x ∂stdGaussian ((n + 1) + (n + 1)), ‖f x‖ ≤ 1 :=
     hfa.mono fun x hx ↦ hx.symm ▸ hfb x
   have hg : ∀ᵐ x ∂stdGaussian ((n + 1) + (n + 1)), ‖g x‖ ≤ 1 :=
     hga.mono fun x hx ↦ hx.symm ▸ hgb x
-  obtain ⟨hb, he⟩ := pair_response_energy_le_pi_div_four f g hf hg
+  obtain ⟨hb, _⟩ := pair_response_energy_le_pi_div_four f g hf hg
   set h := hOf (n + 1) f g
   set k := kOf (n + 1) f g
   have hz : (H10 (n + 1)).starProjection (zeta0 n) = zeta0 n :=
@@ -670,25 +639,7 @@ private lemma pres_skew_comparison :
       tOf (n + 1) f g ^ 2 ≤ responseEnergy h + responseEnergy k := by
     rw [← hk, ← ht, responseEnergy, responseEnergy]
     linarith only [sq_nonneg ‖responseCubic h‖, sq_nonneg (inner ℂ (zeta0 n) k).re]
-  refine ⟨hdrop.trans hb, fun hEq ↦ ?_⟩
-  have hzero := (he (le_antisymm hb (hEq ▸ hdrop))).2
-  rw [hzero, norm_zero, zero_pow two_ne_zero] at hk
-  exact ⟨norm_eq_zero.mp (by nlinarith only [hk, sq_nonneg ‖skewResidual hfm hgm hfb hgb‖]),
-    norm_eq_zero.mp (by nlinarith only [hk, sq_nonneg ‖pres hfm hgm hfb hgb‖])⟩
-
-/-- The aligned joint cap is strict if either retained cubic component is nonzero. -/
-theorem pres_skew_energy_lt_pi_div_four
-    (hne : pres hfm hgm hfb hgb ≠ 0 ∨ skewResidual hfm hgm hfb hgb ≠ 0) :
-    ‖pres hfm hgm hfb hgb‖ ^ 2 + ‖skewResidual hfm hgm hfb hgb‖ ^ 2 +
-      tOf (n + 1) f g ^ 2 < Real.pi / 4 := by
-  obtain ⟨h, he⟩ := pres_skew_comparison hfm hgm hfb hgb f g hfa hga hP
-  exact h.lt_of_ne (fun heq ↦ hne.elim (· (he heq).1) (· (he heq).2))
-
-/-- Joint energy cap retaining the imaginary quadratic coefficient of the visible Gaussian. -/
-theorem pres_skew_energy_le_pi_div_four :
-    ‖pres hfm hgm hfb hgb‖ ^ 2 + ‖skewResidual hfm hgm hfb hgb‖ ^ 2 +
-      tOf (n + 1) f g ^ 2 ≤ Real.pi / 4 :=
-  (pres_skew_comparison hfm hgm hfb hgb f g hfa hga hP).1
+  exact hdrop.trans hb
 
 /-- Dropping the quadratic term gives the remote cap used by the circular reduction. -/
 theorem pres_sq_add_tOf_sq_le_pi_div_four :

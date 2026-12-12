@@ -59,11 +59,12 @@ lemma Chaos3.wienerChaos {ι : Type*} [Fintype ι] {F : MvPolynomial ι ℝ} (hF
 
 /-! ### A nonzero third-chaos polynomial has positive variance -/
 
-/-- The Gaussian measure has full support, so every nonzero cubic has positive variance. -/
+/-- A nonzero real third-chaos polynomial has `E F² > 0`: the standard Gaussian sees every
+nonzero polynomial (`Grothe.Janson.gaussE_sq_pos`). -/
 lemma Chaos3.gE_sq_pos_of_ne_zero {d : ℕ} {F : MvPolynomial (Fin d) ℝ} (_hF : Chaos3 F)
     (hne : F ≠ 0) : 0 < gaussE d (F * F) := by
-  have h := Grothe.Janson.gaussE_sq_pos hne
-  rwa [janson_gaussE_eq, sq] at h
+  rw [← sq, ← janson_gaussE_eq]
+  exact Grothe.Janson.gaussE_sq_pos hne
 
 /-! ### The sharp real bound -/
 

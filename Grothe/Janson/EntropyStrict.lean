@@ -1,10 +1,10 @@
--- Grothe/Janson/EntropyStrict.lean
+-- janson-chaos/Chaos/Core/EntropyStrict.lean and Grothe/Janson/EntropyStrict.lean
 import Grothe.Janson.EntropyMass
 
 /-!
 # Strict real comparison for nonlinear weighted eigenfunctions
 
-Adapted from `janson-chaos/Chaos/Core/EntropyStrict.lean` (namespace `Chaos.Core` renamed
+Copied from `janson-chaos/Chaos/Core/EntropyStrict.lean` (namespace `Chaos.Core` renamed
 `Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
 stays the reference for the article.
 
@@ -58,12 +58,12 @@ theorem WeightedChaos.l1_lt_unit (hF : WeightedChaos w d F) (hd : 0 < d) (hn : N
     (hv : gaussE n (F ^ 2) = 1) : (∫ x, |eval x F| ∂stdGaussian n) < √(2 / Real.pi) := by
   obtain ⟨c, hc, hm⟩ := Entropy.uniform_mass hF hd hn
   have hε : 0 < (1 : ℝ) / 3 ^ d := by positivity
-  have hgap : ∀ᶠ ε in 𝓝[>] (0 : ℝ), c / 3 ^ (d + 1) ≤ phaseRegularized w d F ε := by
+  have hgap : ∀ᶠ ε in 𝓝[>] (0 : ℝ), c / 3 ^ (d + 1) ≤ weightedPhaseRegularized w d F ε := by
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hε)]
       with ε he he'
     have hp : 0 < ε := he
-    rw [← Entropy.fresh_boundary hF hd hp]
-    exact (Entropy.freshFlow hF hd hp).slope_gap hc (hm ε hp (le_of_lt he'))
+    rw [← Entropy.weighted_fresh_boundary hF hd hp]
+    exact (Entropy.weightedFreshFlow hF hd hp).slope_gap hc (hm ε hp (le_of_lt he'))
   have hpos := (div_pos hc (by positivity : 0 < (3 : ℝ) ^ (d + 1))).trans_le
     (ge_of_tendsto (hF.tendsto_phaseRegularized hv) hgap)
   have hh := pos_of_mul_pos_right hpos (by positivity : 0 ≤ 2 * (d : ℝ))
@@ -84,5 +84,9 @@ theorem WienerChaos.l1_lt (hF : WienerChaos d F) (hd : 1 < d)
     (∫ x, |eval x F| ∂stdGaussian n) < √(2 / Real.pi) * √(gaussE n (F ^ 2)) := by
   have hne : F ≠ 0 := by rintro rfl; simp at hv
   exact hF.weighted.l1_lt (by omega) (hF.nonlinear hd hne)
+
+theorem WienerChaos.l1_lt_unit (hF : WienerChaos d F) (hd : 1 < d)
+    (hv : gaussE n (F ^ 2) = 1) : (∫ x, |eval x F| ∂stdGaussian n) < √(2 / Real.pi) :=
+  hF.weighted.l1_lt_unit (by omega) (hF.nonlinear hd (by rintro rfl; simp at hv)) hv
 
 end Grothe.Janson

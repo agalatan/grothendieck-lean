@@ -1,4 +1,4 @@
--- Grothe/Janson/EntropyMass.lean
+-- janson-chaos/Chaos/Core/EntropyMass.lean and Grothe/Janson/EntropyMass.lean
 import Grothe.Janson.EntropyReal
 import Grothe.Janson.EntropyCompact
 import Grothe.Janson.EntropySplit
@@ -8,7 +8,7 @@ import Grothe.Janson.EntropyNonconstant
 /-!
 # A positive lower bound independent of regularization
 
-Adapted from `janson-chaos/Chaos/Core/EntropyMass.lean` (namespace `Chaos.Core` renamed
+Copied from `janson-chaos/Chaos/Core/EntropyMass.lean` (namespace `Chaos.Core` renamed
 `Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
 stays the reference for the article.
 
@@ -63,24 +63,24 @@ private theorem old_cont (w : Fin n → ℕ) (P : MvPolynomial (Fin n) ℝ) :
 
 private theorem fresh_val (hF : WeightedChaos w d F) (hd : 0 < d) (he : 0 < ε)
     (q : ℝ) (p : Sample n × ℝ × ℝ) (P : MvPolynomial (Fin n) ℝ) :
-    (freshFlow hF hd he).val (oldVars n P) q (prepend p) = oldVal w P q p.1 := by
+    (weightedFreshFlow hF hd he).val (oldVars n P) q (prepend p) = oldVal w P q p.1 := by
   change eval _ (rename Fin.succ (MvPolynomial.map ofRealHom P)) = _
   rw [eval_rename]
-  have hz : (freshFlow hF hd he).Z q (prepend p) ∘ Fin.succ = oldZ w q p.1 := by
+  have hz : (weightedFreshFlow hF hd he).Z q (prepend p) ∘ Fin.succ = oldZ w q p.1 := by
     funext i
-    simp [Flow.Z, freshFlow, freshWeight, prepend, oldZ]
+    simp [Flow.Z, weightedFreshFlow, weightedFreshWeight, prepend, oldZ]
   rw [hz]
   rfl
 
 private theorem split_mass (hF : WeightedChaos w d F) (hd : 0 < d) (he : 0 < ε)
     (q : ℝ) (p : Sample n × ℝ × ℝ) :
-    let f := freshFlow hF hd he
+    let f := weightedFreshFlow hF hd he
     mass (f.h q (prepend p)) (f.a q (prepend p)) (f.reg q) =
       mass (PhaseBox.shift (oldVal w F q p.1) (major d q) (minor d q) p.2)
         (amp w F d q p.1) (ε * q ^ d) := by
-  let f := freshFlow hF hd he
+  let f := weightedFreshFlow hF hd he
   have hz : f.Z q (prepend p) 0 = ellipse d q p.2.1 p.2.2 := by
-    simp [Flow.Z, f, freshFlow, freshWeight, prepend]
+    simp [Flow.Z, f, weightedFreshFlow, weightedFreshWeight, prepend]
   have hh : f.h q (prepend p) =
       PhaseBox.shift (oldVal w F q p.1) (major d q) (minor d q) p.2 := by
     change eval (f.Z q (prepend p)) (oldVars n F + C I * X 0) = _
@@ -152,11 +152,11 @@ private theorem cont_x {α β γ : Type*} [TopologicalSpace α] [TopologicalSpac
 private theorem lower_pos_le (hF : WeightedChaos w d F) (hd : 0 < d)
     (hnl : Nonlinear F) (he : 0 < ε) (he' : ε ≤ 1 / 3 ^ d)
     (hq : q ∈ Set.Icc (2:ℝ) 3) :
-    let f := freshFlow hF hd he
+    let f := weightedFreshFlow hF hd he
     0 < (∫ x, lowerFn w F d q x ∂law n) ∧
       (∫ x, lowerFn w F d q x ∂law n) ≤
         ∫ x, mass (f.h q x) (f.a q x) (f.reg q) ∂law (n+1) := by
-  let f := freshFlow hF hd he
+  let f := weightedFreshFlow hF hd he
   have ht : 1 < q := lt_of_lt_of_le (by norm_num) hq.1
   have hq0 : 0 < q := zero_lt_one.trans ht
   have hu : ε * q ^ d ≤ 1 := by
@@ -177,7 +177,7 @@ set_option maxHeartbeats 600000 in
 in both the interior scale and all sufficiently small regularizations. -/
 theorem uniform_mass (hF : WeightedChaos w d F) (hd : 0 < d) (hnl : Nonlinear F) :
     ∃ c : ℝ, 0 < c ∧ ∀ ε : ℝ, ∀ he : 0 < ε, ε ≤ 1 / 3 ^ d → ∀ q ∈ Set.Icc (2:ℝ) 3,
-      let f := freshFlow hF hd he
+      let f := weightedFreshFlow hF hd he
       c ≤ ∫ x, mass (f.h q x) (f.a q x) (f.reg q) ∂law (n+1) := by
   have hp (q : ℝ) (hq : q ∈ Set.Icc (2:ℝ) 3) : 0 < ∫ x, lowerFn w F d q x ∂law n :=
     (lower_pos_le hF hd hnl (ε := 1 / 3 ^ d) (by positivity) le_rfl hq).1

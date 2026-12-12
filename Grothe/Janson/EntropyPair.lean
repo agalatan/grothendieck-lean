@@ -1,10 +1,10 @@
--- Grothe/Janson/EntropyPair.lean
+-- janson-chaos/Chaos/Core/EntropyPair.lean and Grothe/Janson/EntropyPair.lean
 import Grothe.Janson.EntropyStrict
 
 /-!
 # Sharp phase projection for a pair of real polynomials
 
-Adapted from `janson-chaos/Chaos/Core/EntropyPair.lean` (namespace `Chaos.Core` renamed
+Copied from `janson-chaos/Chaos/Core/EntropyPair.lean` (namespace `Chaos.Core` renamed
 `Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
 stays the reference for the article.
 

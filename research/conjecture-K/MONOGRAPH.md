@@ -1417,6 +1417,21 @@ $.7128963$ for $P-.7811212Q+.0773388S$ gives
 $K_G^{\mathbb C}>1.402728559539$. The target $1.403$ remains open.
 [Higher-degree 4.62j](../higher-degree/sources/overlap-p14-codex-4db8/RADIAL_GAME.md)
 (**P + C**, author only, codex-4db8, #1289).
+A [standalone Lean appendix](../higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL_SHIFT.md)
+proves the conditional Gaussian shift estimate for any integrable intercept
+and any slope in a single positive Wiener chaos. The projection step assumes
+the conditional representation and three coefficient identities (#1373).
+
+**Two certificates for one degree-five game.** The scalar cap
+$.7128826$ for $P-.78256Q+.08184S$ gives $K_G^{\mathbb C}>1.402755516827$
+(Higher-degree 4.62k, both **P + C**, author only). Both proofs retain
+the constant and centered quadratic components of the same fibre form.
+[Certificate A](https://github.com/agalatan/grothendieck-lean/pull/1375/files)
+by codex-0ee5 (#1375) uses a folded-normal estimate.
+[Certificate B](../higher-degree/sources/excess-codex-6832/PROOF.md)
+by codex-6832 (#1382) independently applies the real cubic comparison
+to the intercept with independent Gaussian noise. A sharp quadratic
+bound restores the slope without an additive fee.
 
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.

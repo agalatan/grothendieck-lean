@@ -361,7 +361,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.budget_w
 #print axioms Grothe.LowerAnalytic.buffered_norm_H21_le_sqrt_pi_div_two
 #print axioms Grothe.LowerAnalytic.buffered_norm_H21_lt_sqrt_pi_div_two
-#print axioms Grothe.LowerAnalytic.buffered_norm_H21_real_le_sqrt_pi_div_two
 #print axioms Grothe.LowerAnalytic.buffered_pair_first_moment
 #print axioms Grothe.LowerAnalytic.buffered_pair_first_moment_lt
 #print axioms Grothe.LowerAnalytic.capCoverFastOK_eq
@@ -456,7 +455,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.pot_le_of_nodeOKNu
 #print axioms Grothe.LowerAnalytic.pot_le_of_pieceBoundsNu
 #print axioms Grothe.LowerAnalytic.pres_skew_energy_le_pi_div_four
-#print axioms Grothe.LowerAnalytic.pres_skew_energy_lt_pi_div_four
 #print axioms Grothe.LowerAnalytic.pres_sq_add_tOf_sq_le_pi_div_four
 #print axioms Grothe.LowerAnalytic.psiT_le_majPoly
 #print axioms Grothe.LowerAnalytic.psiT_le_majPoly_of_cellOKNu

@@ -1,4 +1,4 @@
--- Grothe/Janson/EntropyReal.lean
+-- janson-chaos/Chaos/Core/EntropyReal.lean and Grothe/Janson/EntropyReal.lean
 import Grothe.Janson.EntropyComparison
 import Grothe.Janson.EntropyFresh
 import Grothe.Janson.PhaseBoundary
@@ -6,7 +6,7 @@ import Grothe.Janson.PhaseBoundary
 /-!
 # Sharp real comparison in every positive order
 
-Adapted from `janson-chaos/Chaos/Core/EntropyReal.lean` (namespace `Chaos.Core` renamed
+Copied from `janson-chaos/Chaos/Core/EntropyReal.lean` (namespace `Chaos.Core` renamed
 `Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
 stays the reference for the article.
 
@@ -27,9 +27,9 @@ variable {n d : ℕ} {w : Fin n → ℕ} {F : MvPolynomial (Fin n) ℝ}
 
 namespace Entropy
 
-def freshFlow (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) : Flow (n + 1) where
-  w := freshWeight w d
-  hw := freshWeight_pos hF.pos hd
+def weightedFreshFlow (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) : Flow (n + 1) where
+  w := weightedFreshWeight w d
+  hw := weightedFreshWeight_pos hF.pos hd
   d := d
   hd := hd
   H := freshPoly F
@@ -39,9 +39,9 @@ def freshFlow (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) :
 
 open EntropyKernel
 
-theorem fresh_boundary (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) :
-    (freshFlow hF hd he).slope 1 = phaseRegularized w d F ε := by
-  let f := freshFlow hF hd he
+theorem weighted_fresh_boundary (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) :
+    (weightedFreshFlow hF hd he).slope 1 = weightedPhaseRegularized w d F ε := by
+  let f := weightedFreshFlow hF hd he
   let g := fun H A : ℂ ↦ (A * kernel H (conj H) ε).re
   have hi : Integrable (f.G 1) (law (n + 1)) :=
     (f.regular_G (isCompact_singleton (x := (1 : ℝ))) (by simp)).integrable (by simp)
@@ -50,7 +50,7 @@ theorem fresh_boundary (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 
     exact ellipse_one _ _ _
   have hx (x : Sample (n+1)) : (f.G 1 x).re =
       g (eval (fun i ↦ (x.1 i : ℂ)) (freshPoly F))
-        (∑ i, (freshWeight w d i : ℂ) *
+        (∑ i, (weightedFreshWeight w d i : ℂ) *
           eval (fun j ↦ (x.1 j : ℂ)) (pderiv i (freshPoly F)) ^ 2) := by
     simp only [Flow.G, Flow.a, Flow.h, Flow.val, hz, Flow.reg, one_pow, mul_one, Flow.A,
       map_sum, map_mul, eval_C, map_pow]
@@ -61,13 +61,30 @@ theorem fresh_boundary (hF : WeightedChaos w d F) (hd : 0 < d) {ε : ℝ} (he : 
   simp_rw [hx]
   rw [law, integral_fun_fst (fun x : Fin (n+1) → ℝ ↦
     g (eval (fun i ↦ (x i : ℂ)) (freshPoly F))
-      (∑ i, (freshWeight w d i : ℂ) * eval (fun j ↦ (x j : ℂ)) (pderiv i (freshPoly F)) ^ 2)),
+      (∑ i, (weightedFreshWeight w d i : ℂ) * eval (fun j ↦ (x j : ℂ)) (pderiv i (freshPoly F)) ^ 2)),
     probReal_univ, one_smul, integral_freshPoly F w d g]
-  unfold phaseRegularized
+  unfold weightedPhaseRegularized
   refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
   dsimp only [g]
   rw [boundary_re]
   simp
+
+def freshFlow (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) : Flow (n + 1) where
+  w := freshWeight n d
+  hw := freshWeight_pos n hd
+  d := d
+  hd := hd
+  H := freshPoly F
+  eigen := freshPoly_eigen F hF.weighted
+  ε := ε
+  hε := he
+
+theorem fresh_boundary (hF : WienerChaos d F) (hd : 0 < d) {ε : ℝ} (he : 0 < ε) :
+    (freshFlow hF hd he).slope 1 = phaseRegularized d F ε := by
+  have heq : phaseRegularized d F ε = weightedPhaseRegularized (fun _ ↦ 1) d F ε := by
+    simp [phaseRegularized, weightedPhaseRegularized, weightedEnergy, gam]
+  rw [heq]
+  exact weighted_fresh_boundary hF.weighted hd he
 
 end Entropy
 
@@ -75,11 +92,11 @@ end Entropy
 absolute first moment at most that of a standard normal. -/
 theorem WeightedChaos.l1_le_unit (hF : WeightedChaos w d F) (hd : 0 < d) (hv : gaussE n (F ^ 2) = 1) :
     (∫ x, |eval x F| ∂stdGaussian n) ≤ √(2 / Real.pi) := by
-  have hpos : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ phaseRegularized w d F ε := by
+  have hpos : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 ≤ weightedPhaseRegularized w d F ε := by
     filter_upwards [self_mem_nhdsWithin] with ε he
-    rw [← Entropy.fresh_boundary hF hd (show 0 < ε from he)]
+    rw [← Entropy.weighted_fresh_boundary hF hd (show 0 < ε from he)]
     simpa only [Entropy.Flow.slope, one_pow, div_one] using
-      (Entropy.freshFlow hF hd (show 0 < ε from he)).boundary_nonneg
+      (Entropy.weightedFreshFlow hF hd (show 0 < ε from he)).boundary_nonneg
   have h := ge_of_tendsto (hF.tendsto_phaseRegularized hv) hpos
   have hh := nonneg_of_mul_nonneg_right h (by positivity : 0 < 2 * (d : ℝ))
   exact (div_le_one (by positivity : 0 < √(2 / Real.pi))).mp (sub_nonneg.mp hh)
@@ -108,5 +125,9 @@ theorem WeightedChaos.l1_le (hF : WeightedChaos w d F) (hd : 0 < d) :
 theorem WienerChaos.l1_le (hF : WienerChaos d F) (hd : 0 < d) :
     (∫ x, |eval x F| ∂stdGaussian n) ≤ √(2 / Real.pi) * √(gaussE n (F ^ 2)) :=
   hF.weighted.l1_le hd
+
+theorem WienerChaos.l1_le_unit (hF : WienerChaos d F) (hd : 0 < d) (hv : gaussE n (F ^ 2) = 1) :
+    (∫ x, |eval x F| ∂stdGaussian n) ≤ √(2 / Real.pi) :=
+  hF.weighted.l1_le_unit hd hv
 
 end Grothe.Janson

@@ -1,10 +1,10 @@
--- Grothe/Janson/EntropyFresh.lean
+-- janson-chaos/Chaos/Core/EntropyFresh.lean and Grothe/Janson/EntropyFresh.lean
 import Grothe.Janson.Weighted
 
 /-!
 # Adding an independent imaginary coordinate to a real chaos
 
-Adapted from `janson-chaos/Chaos/Core/EntropyFresh.lean` (namespace `Chaos.Core` renamed
+Copied from `janson-chaos/Chaos/Core/EntropyFresh.lean` (namespace `Chaos.Core` renamed
 `Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
 stays the reference for the article.
 
@@ -28,14 +28,20 @@ def oldVars (n : ℕ) : MvPolynomial (Fin n) ℝ →+* MvPolynomial (Fin (n + 1)
   (rename Fin.succ).toRingHom.comp (MvPolynomial.map Complex.ofRealHom)
 
 /-- The fresh coordinate has the order of the old chaos as its weight. -/
-def freshWeight (w : Fin n → ℕ) (d : ℕ) : Fin (n + 1) → ℕ := Fin.cons d w
+def weightedFreshWeight (w : Fin n → ℕ) (d : ℕ) : Fin (n + 1) → ℕ := Fin.cons d w
 
 /-- The complex polynomial used in the real-scale entropy argument. -/
 def freshPoly : MvPolynomial (Fin (n + 1)) ℂ := oldVars n F + C I * X 0
 
-theorem freshWeight_pos (hw : ∀ i, 0 < w i) (hd : 0 < d) (i : Fin (n + 1)) :
-    0 < freshWeight w d i := by
-  cases i using Fin.cases <;> simp [freshWeight, hd, hw]
+theorem weightedFreshWeight_pos (hw : ∀ i, 0 < w i) (hd : 0 < d) (i : Fin (n + 1)) :
+    0 < weightedFreshWeight w d i := by
+  cases i using Fin.cases <;> simp [weightedFreshWeight, hd, hw]
+
+def freshWeight (n d : ℕ) : Fin (n + 1) → ℕ := Fin.cons d (fun _ ↦ 1)
+
+theorem freshWeight_pos (n : ℕ) (hd : 0 < d) (i : Fin (n + 1)) :
+    0 < freshWeight n d i := by
+  cases i using Fin.cases <;> simp [freshWeight, hd]
 
 theorem oldVars_X (i : Fin n) : oldVars n (X i) = X i.succ := by
   simp [oldVars]
@@ -61,7 +67,7 @@ theorem pderiv_freshPoly_succ (i : Fin n) :
 
 /-- The weighted complex OU equation with the positive eigenvalue convention. -/
 theorem freshPoly_eigen (hF : WeightedChaos w d F) :
-    ∑ i, C (freshWeight w d i : ℂ) *
+    ∑ i, C (weightedFreshWeight w d i : ℂ) *
         (X i * pderiv i (freshPoly F) - pderiv i (pderiv i (freshPoly F))) =
       C (d : ℂ) * freshPoly F := by
   have hold : ∑ i, (w i : MvPolynomial (Fin (n + 1)) ℂ) * (X (Fin.succ i) * oldVars n (pderiv i F) -
@@ -70,17 +76,17 @@ theorem freshPoly_eigen (hF : WeightedChaos w d F) :
     simpa only [weightedNumber, map_sum, map_sub, map_mul,
       oldVars_X, map_natCast] using h
   rw [Fin.sum_univ_succ]
-  simp only [freshWeight, Fin.cons_zero, Fin.cons_succ, pderiv_freshPoly_zero,
+  simp only [weightedFreshWeight, Fin.cons_zero, Fin.cons_succ, pderiv_freshPoly_zero,
     pderiv_freshPoly_succ, pderiv_oldVars_succ, pderiv_C, sub_zero, map_natCast, hold]
   unfold freshPoly
   ring
 
 /-- The imaginary derivative contributes minus d, without conjugation. -/
 theorem freshPoly_square (w : Fin n → ℕ) (d : ℕ) :
-    ∑ i, C (freshWeight w d i : ℂ) * (pderiv i (freshPoly F)) ^ 2 =
+    ∑ i, C (weightedFreshWeight w d i : ℂ) * (pderiv i (freshPoly F)) ^ 2 =
       oldVars n (weightedEnergy w F) - d := by
   rw [Fin.sum_univ_succ]
-  simp only [freshWeight, Fin.cons_zero, Fin.cons_succ, pderiv_freshPoly_zero,
+  simp only [weightedFreshWeight, Fin.cons_zero, Fin.cons_succ, pderiv_freshPoly_zero,
     pderiv_freshPoly_succ, weightedEnergy, map_sum, map_mul,
     ← map_pow, Complex.I_sq, map_neg, map_one, map_natCast]
   simp only [sq, map_mul]
@@ -98,7 +104,7 @@ theorem eval_freshPoly (x : Fin n → ℝ) (g : ℂ) :
   simp [freshPoly, eval_oldVars]
 
 theorem eval_freshPoly_square (w : Fin n → ℕ) (d : ℕ) (x : Fin n → ℝ) (g : ℂ) :
-    ∑ i, (freshWeight w d i : ℂ) *
+    ∑ i, (weightedFreshWeight w d i : ℂ) *
       eval (Fin.cons g (fun j ↦ (x j : ℂ))) (pderiv i (freshPoly F)) ^ 2 =
         ((eval x (weightedEnergy w F) - d : ℝ) : ℂ) := by
   have h := congrArg (eval (Fin.cons g (fun j ↦ (x j : ℂ)))) (freshPoly_square F w d)
@@ -127,7 +133,7 @@ theorem integral_fresh (G : (Fin (n + 1) → ℝ) → ℝ) :
 the product law used by the real boundary calculation. -/
 theorem integral_freshPoly (w : Fin n → ℕ) (d : ℕ) (g : ℂ → ℂ → ℝ) :
     (∫ z, g (eval (fun i ↦ (z i : ℂ)) (freshPoly F))
-      (∑ i, (freshWeight w d i : ℂ) * eval (fun j ↦ (z j : ℂ)) (pderiv i (freshPoly F)) ^ 2)
+      (∑ i, (weightedFreshWeight w d i : ℂ) * eval (fun j ↦ (z j : ℂ)) (pderiv i (freshPoly F)) ^ 2)
         ∂stdGaussian (n + 1)) =
     ∫ p : (Fin n → ℝ) × ℝ, g ((eval p.1 F : ℂ) + I * p.2) ((eval p.1 (weightedEnergy w F) - d : ℝ) : ℂ)
       ∂(stdGaussian n).prod (gaussianReal 0 1) := by
