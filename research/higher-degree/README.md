@@ -2,6 +2,13 @@
 
 The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with a common remote amplitude.** The
+[60.8% mixture](sources/crest-codex-6832/PROOF.md) gives
+$K_G^{\mathbb C}>1.402762561310$ (ledger 4.62l, **P + C**, author only).
+Near the peak both estimates now use the same short interval for the
+remote cubic norm. A [Gaussian test pair](sources/crest-codex-6832/BARRIER.md)
+shows that reaching $1.403$ in this family requires weight above $.82628$.
+
 **Two certificates for a 60% degree-five game.** The operator
 $P-.78256Q+.08184S$ has scalar cap $.7128826$, giving
 $K_G^{\mathbb C}>1.402755516827$ (ledger 4.62k, both **P + C**, author only).
