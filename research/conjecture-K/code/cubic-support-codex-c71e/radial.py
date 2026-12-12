@@ -1,8 +1,11 @@
 """Replay the numerical part of the radial cubic proof, #1373.
 
 Agent-ID: codex-4db8. Run with python3 -IB radial.py. The inputs are the
-Lean declarations. In particular no minimizer or floating-point optimizer
-is trusted. The annular sum here uses alternating Taylor bounds at one step
+Lean declarations. Given the slopes (a, b, c) in Forms.lean, regenerate
+the three lists of dual variables and the rounded intercepts D with
+python3 -IB radial.py --emit. The default run compares these with Lean
+before checking the cover. No optimality assumption enters the bounds.
+The annular sum here uses alternating Taylor bounds at one step
 and a geometric progression, independently of Lean's exponential enclosure.
 """
 
@@ -12,6 +15,7 @@ from math import ceil, factorial
 from pathlib import Path
 import re
 import runpy
+import sys
 
 HERE = Path(__file__).resolve().parent
 OLD = runpy.run_path(str(HERE / "verify.py"))
@@ -49,11 +53,32 @@ def low():
     print(len(values)//2, "low intervals, maximum", max(values))
 
 
-def radial():
-    """Outward endpoint bounds for each signed annular price."""
+def annular_trial(s, c):
+    """Bisect the price derivative in exact rationals to propose a trial.
+
+    With u = d + s/(1+d), the price is u - s + (c²/8)(1/d + 1/u).
+    Round to the nearest 1/100000, then undo the +1 in Lean's trial.
+    A derivative zero need not be optimal. We certify the rounded price.
+    """
+    left, right = Q(1, 10**6), Q(2)
+    weight = c*c/8
+    for _ in range(24):
+        d = (left + right)/2
+        u = d + s/(1+d)
+        slope = (1 - s/(1+d)**2)*(1 - weight/u**2) - weight/d**2
+        if slope < 0:
+            left = d
+        else:
+            right = d
+    return round((left + right)/2 * 100000) - 1
+
+
+def radial(emit=False):
+    """Reconstruct the schedules and bound the signed annular charges."""
     folder = ANALYTIC / "RadialGame"
     forms = (folder / "Forms.lean").read_text()
-    trials = (folder / "Prices.lean").read_text()
+    if not emit:
+        trials = (folder / "Prices.lean").read_text()
     step = Q(1, 144)
     scale = 10**30
     left = sum((-step)**j / factorial(j) for j in range(12))
@@ -64,22 +89,37 @@ def radial():
         if name == "projection":
             assert (D, a, b, c, r) == (1, 0, 0, 0, 1)
             continue
-        assert c > 0 and b >= 0 and r == 0
-        data = trials.split("| ." + name + " => [", 1)[1].split("]", 1)[0]
-        schedule = json.loads("[" + data + "]")
-        assert len(schedule)*step == 6 and a - 2*b >= 0
+        assert c > 0 and b >= 0 and r == 0 and a - 2*b >= 0
         lo, hi, total = Q(1), Q(1), Q(0)
-        for i, index in enumerate(schedule):
+        schedule = []
+        for i in range(864):
+            s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
+            index = annular_trial(s, c)
+            schedule.append(index)
             d = Q(index + 1, 100000)
             assert d > 0
-            s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
             price = d - d*s/(1+d) + c*c/8 * (1/d + (1+d)/(d*(1+d)+s))
             lo2 = Q((lo*left*scale)//1, scale)
             hi2 = Q(ceil(hi*right*scale), scale)
             total += price * (hi-lo2 if price >= 0 else lo-hi2)
             lo, hi = lo2, hi2
         total += c*hi
-        assert 1 + a*a + b*b/2 + total < D
+        assert len(schedule)*step == 6
+        bound = 1 + a*a + b*b/2 + total
+        units = ceil(bound*10**7)
+        if emit:
+            print(f"  -- D = {units // 10**7}.{units % 10**7:07d}")
+            print(f"  | .{name} => [")
+            for j in range(0, len(schedule), 12):
+                end = "," if j + 12 < len(schedule) else "]"
+                print("    " + ", ".join(map(str, schedule[j:j+12])) + end)
+            continue
+        data = trials.split("| ." + name + " => [", 1)[1].split("]", 1)[0]
+        recorded = json.loads("[" + data + "]")
+        assert len(recorded) == len(schedule), (name, len(recorded))
+        for i, index in enumerate(recorded):
+            assert type(index) is int and index == schedule[i], (name, i, index, schedule[i])
+        assert bound < D and D == Q(units, 10**7), (name, D, units)
         print(name, len(schedule), "annuli plus tail, fee in 1e-10 (ceil)", ceil(total*10**10))
     assert set(planes) == {"projection", "small", "middle", "large"}
     return planes
@@ -169,6 +209,11 @@ def high():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled.")
+    if sys.argv[1:] == ["--emit"]:
+        radial(emit=True)
+        sys.exit(0)
+    if sys.argv[1:]:
+        sys.exit("Usage: python3 -IB radial.py [--emit]")
     low()
     middle(radial())
     high()

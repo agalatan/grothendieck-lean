@@ -33,13 +33,17 @@ Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof re
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.15).** At $\varepsilon=7553/10000$ the
+**A global cubic comparison (8.15a).** At $\varepsilon=7553/10000$ the
 [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives $K_G^\mathbb{C}\ge 1000000/713137>1.4022551066$.
 The [radial estimates](../../Grothe/LowerAnalytic/RadialGame/Energy.lean) retain both the remote norm
 and the visible cubic pairing. They combine with the fourth-row Stein estimates and the fixed-radius tests
 on the middle range. At high amplitudes two Gaussian profiles overlap. Mixing before completing the
 square gives the scalar cap $0.713137$ throughout this overlap.
-The [exact replay](code/cubic-support-codex-c71e/radial.py) reads the numerical trials from Lean.
+The [exact replay](code/cubic-support-codex-c71e/radial.py) starts from the three sets of slopes in
+[Forms.lean](../../Grothe/LowerAnalytic/RadialGame/Forms.lean). It uses rational bisection on each
+annulus to reconstruct all 2,592 trials and checks the three intercepts by rounding the bounds upward.
+Run `python3 -IB research/conjecture-K/code/cubic-support-codex-c71e/radial.py --emit` to print the tables.
+The Lean proof checks the chosen trials directly and does not assume optimality.
 The earlier [eight-scale argument](sources/cubic-support-codex-c71e/PROOF.md) is archived with its
 [original numerical tables](code/cubic-support-codex-c71e/tables_07543.txt).
 
@@ -155,7 +159,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
 - The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
   gave an earlier Lean lower bound of 1.4020554349. Its rows give the low-amplitude estimates in
-  the pure cubic proof at ε = 7553/10000, whose cap is 713137/1000000 [Lean · STATUS 8.15].
+  the pure cubic proof at ε = 7553/10000, whose cap is 713137/1000000 [Lean · STATUS 8.15a].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for
   1.402, with the cap more than 6.12·10⁻⁷ below 500/701; the largest admissible allowance on that interval is
