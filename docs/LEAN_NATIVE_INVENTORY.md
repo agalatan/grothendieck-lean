@@ -31,6 +31,8 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 
 The [pure cubic bound](../Grothe/LowerAnalytic/HalfTiltResult.lean) uses
 [`Grothe.Lower.TiltPrice.nodes_checked`](../Grothe/Lower/HalfTiltNode.lean).
+The same check verifies that the parsed row includes the node
+$(0,610637245059/500000000000)$ for the zero trial.
 For each of eight scales, this checks a full cover in the fourth-moment parameter,
 the polynomial majorant over each chord and the tail, and the integrated price
 at the endpoints of every cell. The [input](../data/half-tilt/README.md) contains
@@ -39,9 +41,19 @@ of the sharp first moment bound on the nonnegative linear coefficient.
 The rectangle checks in
 [`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
 
+The two [radial estimates](../Grothe/LowerAnalytic/RadialGame/Prices.lean)
+use `Grothe.LowerAnalytic.RadialGame.schedules_checked`. Each estimate uses 1,680 consecutive
+intervals of width $1/240$ in the squared radius. On each interval 24 rational bisection
+steps propose a constant trial. If the squared visible modulus has lower bound $0<s\le1$,
+a second bisection proposes a trial scaled by the perpendicular component of the remote cubic.
+The [checker](../Grothe/LowerAnalytic/RadialGame/Checker.lean) needs only the price of
+the selected trial. It bounds the signed sum with outward-rounded exponential differences and adds the tail
+from $7$ to infinity. The pointwise, integration and energy inequalities use
+only the standard Lean axioms.
+
 The prescribed-radius comparisons use
 [`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
-It checks the rational intervals for 13 radii and ten triples.
+It checks the rational intervals for 20 radii and nine triples.
 The [integer rule](../Grothe/LowerAnalytic/HalfTiltInteger.lean) evaluates a
 polynomial times a rounded exponential at rational nodes. Lean proves the
 truncation, quadrature and rounding estimates separately. The thirteen nodes,

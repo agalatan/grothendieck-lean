@@ -1,5 +1,6 @@
 import Grothe.Lower.Cert.Row04
 import Grothe.LowerAnalytic.HalfTiltSteinData
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Fixed-radius Stein prices for the fourth Gaussian row
@@ -9,7 +10,7 @@ remote cubic. A polynomial and a weighted Stein cut cover each interval
 of the fourth moment parameter. No new bounds on the potential at its
 mesh points are required.
 
-Agent-ID: codex-c71e, #1309. Schur discount from codex-4db8, #1245.
+Agent-ID: codex-c71e, #1309. Schur discount and zero trial by codex-4db8, #1245 and #1373.
 -/
 
 set_option warningAsError true
@@ -28,6 +29,14 @@ namespace TiltPrice
 def discount : ℚ := 12678 / 100000
 
 def meanCap : ℚ := 886226926 / 1000000000
+
+/-- Complex first moment bound for the Stein trials. -/
+theorem sqrt_pi_div_two_le_meanCap : Real.sqrt Real.pi / 2 ≤ (meanCap : ℝ) := by
+  rw [div_le_iff₀ (by norm_num)]
+  apply le_of_sq_le_sq _ (by norm_num [meanCap])
+  rw [Real.sq_sqrt Real.pi_pos.le]
+  norm_num [meanCap]
+  linarith only [Real.pi_lt_d20]
 
 theorem discounted_psd : (row04.discounted discount).psdOK = true := by
   decide +kernel
@@ -61,7 +70,9 @@ private def valid (a : TiltPrice) : Bool :=
   let cells := a.records.map (decode a)
   chainTo Cell.lo Cell.hi 0 xMax cells && cells.all (check a)
 
-theorem nodes_checked : ∀ a : TiltPrice, valid a = true := by
+/-- The nonzero trials and the zero trial use the same parsed list of nodes. -/
+theorem nodes_checked : (∀ a : TiltPrice, valid a = true) ∧
+    (0, 610637245059/500000000000) ∈ row04.nodeList := by
   native_decide
 
 variable {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -101,7 +112,7 @@ theorem node (a : TiltPrice) (hM : Moments μ U x) (hS : SteinCut μ U)
     (hc : CapsHold Ψ row04.nodeList row04.smax) :
     0 < (a.radius : ℝ) ∧
     TB μ U Ψ a.radius ((a.intercept : ℝ) - discount * (a.radius : ℝ) ^ 2) := by
-  have hvalid := nodes_checked a
+  have hvalid := nodes_checked.1 a
   simp only [valid, Bool.and_eq_true] at hvalid
   obtain ⟨hchain, hall⟩ := hvalid
   obtain ⟨c, hmem, hl, hu⟩ := chainTo_sound Cell.lo Cell.hi _ _ _ hchain x
