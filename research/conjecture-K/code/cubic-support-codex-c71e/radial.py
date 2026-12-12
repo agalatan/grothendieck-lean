@@ -2,9 +2,9 @@
 
 Agent-ID: codex-4db8. Run with python3 -IB radial.py. The inputs are the
 Lean declarations. Given the slopes (a, b, c) in Forms.lean, regenerate
-the three lists of dual variables and the rounded intercepts D with
-python3 -IB radial.py --emit. The default run compares these with Lean
-before checking the cover. No optimality assumption enters the bounds.
+the dual variables by rational bisection. The default run independently
+checks the rounded intercepts and the cover. With --emit, print the two
+lists for comparison with Lean's schedule. No optimality is assumed.
 The annular sum here uses alternating Taylor bounds at one step
 and a geometric progression, independently of Lean's exponential enclosure.
 """
@@ -23,12 +23,12 @@ LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
 SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
 rice = OLD["rice"]
-E, CAP = Q(".7553"), Q(".713137")
-START, END = Q(".72583"), Q(".799")
+E, CAP = Q(".7554"), Q(".713136645")
+START, END = Q(".733"), Q(".799")
 
 
 def low():
-    """The first four transported rows of the identity-tail envelope."""
+    """Transport four identity-tail rows and mix the last two on a fifth interval."""
     source = (LOWER / "EnvelopeTight.lean").read_text()
     table = source.split("def envRowsTight : List EnvRow := [", 1)[1].split("]", 1)[0]
     mass = (LOWER / "MassNodes.lean").read_text().split("def massS : ℚ := ", 1)[1]
@@ -36,6 +36,9 @@ def low():
     rows = [(Q(1, 8), Q(0), Q(1, 2) + mass + Q(1, 32))]
     rows += [tuple(map(Q, line.replace(" ", "").split(",")))
              for line in re.findall(r"⟨([-0-9/, ]+)⟩", table)]
+    # Combine two retained squares around the same v before transport.
+    ell, beta, c = [(x+3*y)/4 for x, y in zip(rows[3], rows[4])]
+    rows[4] = (ell, beta, c-3*(rows[3][1]-rows[4][1])**2/(8*H))
     text = (ANALYTIC / "HalfTiltRetune.lean").read_text()
     cells = text.split("private def cells : List Cell :=", 1)[1].split("]", 1)[0]
     previous, scale = Q(0), E / H
@@ -70,16 +73,14 @@ def annular_trial(s, c):
             left = d
         else:
             right = d
-    return round((left + right)/2 * 100000) - 1
+    return int((left + right)*50000 + Q(1, 2)) - 1
 
 
 def radial(emit=False):
     """Reconstruct the schedules and bound the signed annular charges."""
     folder = ANALYTIC / "RadialGame"
     forms = (folder / "Forms.lean").read_text()
-    if not emit:
-        trials = (folder / "Prices.lean").read_text()
-    step = Q(1, 144)
+    step = Q(1, 288)
     scale = 10**30
     left = sum((-step)**j / factorial(j) for j in range(12))
     right = left + step**12 / factorial(12)
@@ -89,10 +90,10 @@ def radial(emit=False):
         if name == "projection":
             assert (D, a, b, c, r) == (1, 0, 0, 0, 1)
             continue
-        assert c > 0 and b >= 0 and r == 0 and a - 2*b >= 0
+        assert c > 0 and b >= 0 and r == 0 and a+b-7*b/2 >= 0
         lo, hi, total = Q(1), Q(1), Q(0)
         schedule = []
-        for i in range(864):
+        for i in range(2016):
             s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
             index = annular_trial(s, c)
             schedule.append(index)
@@ -104,24 +105,15 @@ def radial(emit=False):
             total += price * (hi-lo2 if price >= 0 else lo-hi2)
             lo, hi = lo2, hi2
         total += c*hi
-        assert len(schedule)*step == 6
+        assert len(schedule)*step == 7
         bound = 1 + a*a + b*b/2 + total
-        units = ceil(bound*10**7)
+        units = ceil(bound*10**8)
         if emit:
-            print(f"  -- D = {units // 10**7}.{units % 10**7:07d}")
-            print(f"  | .{name} => [")
-            for j in range(0, len(schedule), 12):
-                end = "," if j + 12 < len(schedule) else "]"
-                print("    " + ", ".join(map(str, schedule[j:j+12])) + end)
+            print(json.dumps(schedule))
             continue
-        data = trials.split("| ." + name + " => [", 1)[1].split("]", 1)[0]
-        recorded = json.loads("[" + data + "]")
-        assert len(recorded) == len(schedule), (name, len(recorded))
-        for i, index in enumerate(recorded):
-            assert type(index) is int and index == schedule[i], (name, i, index, schedule[i])
-        assert bound < D and D == Q(units, 10**7), (name, D, units)
-        print(name, len(schedule), "annuli plus tail, fee in 1e-10 (ceil)", ceil(total*10**10))
-    assert set(planes) == {"projection", "small", "middle", "large"}
+        assert bound < D and D == Q(units, 10**8), (name, D, units)
+        print(name, len(schedule), "annuli plus tail, D =", D)
+    assert set(planes) == {"projection", "small", "middle"}
     return planes
 
 
@@ -145,7 +137,7 @@ def middle(energy):
         end = START
         for a, b, name, (w, bound), y, method in cells:
             assert end == a < b and (name == "origin" or lo > 0)
-            assert 0 <= y <= Q(".938") and prices.setdefault(w, bound) == bound
+            assert 0 <= y <= Q(".937") and prices.setdefault(w, bound) == bound
             end = b
             r0, r1, r2 = planes[name]
             D, u, v, c, r = energy[method]
@@ -195,12 +187,12 @@ def high():
             c0, b0, beta0 = prior
             cm = (c0+3*c)/4 - 3*(beta0-m*beta)**2/(8*E)
             bm = (b0+3*b)/4
-            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".8435")))
-            lo = Q(".8435")
+            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".84395")))
+            lo = Q(".84395")
             assert lo < hi
         values.extend((c+b*t+t*t, t) for t in (lo, hi))
         prior = c, b, m*beta
-    assert previous == Q(".887") and previous**2 > PI4 and len(values) == 26
+    assert previous == Q(".887") and previous**2 > PI4 and len(values) == 20
     worst, switch = max(values)
     assert worst < CAP
     print(len(values)//2, "high intervals, maximum", worst, "at", switch, "slack", CAP-worst)

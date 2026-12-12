@@ -38,7 +38,7 @@ def Band.limit (b : Band) : ℚ := b.scale^2 * b.energy
 
 private def Band.valid (b : Band) : Prop :=
   0 ≤ b.lo ∧ b.a = 1 ∧ 0 ≤ b.limit ∧
-    (7553/10000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
+    (7554/10000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
 
 private instance (b : Band) : Decidable b.valid := by unfold Band.valid; infer_instance
 
@@ -49,7 +49,7 @@ def Band.linear (b : Band) : ℚ := -b.b/2
 
 def Band.cubic (b : Band) : ℚ := b.scale * b.baseCubic
 
-noncomputable abbrev profileCoeff : ℝ := 7553/10000
+noncomputable abbrev profileCoeff : ℝ := 7554/10000
 
 lemma profile_radius {b : Band} (hb : b ∈ bands) {t x : ℝ}
     (hl : (b.lo : ℝ) ≤ t) (hx : x^2 ≤ profileCoeff^2 * (Real.pi/4 - t^2)) :
@@ -70,9 +70,9 @@ def RawProfile (b : Band) (t q z value : ℝ) : Prop :=
     2*b.cubic*z - profileCoeff*q - 2*(b.cubic : ℝ)^2/profileCoeff
 
 private theorem close_mix {t q z value : ℝ}
-    (ht : 0.842 ≤ t) (hu : t ≤ 0.8435) (hz : z^2 ≤ 2*q)
+    (ht : 0.842 ≤ t) (hu : t ≤ 0.84395) (hz : z^2 ≤ 2*q)
     (h₁ : RawProfile beforePeak t q z value) (h₂ : RawProfile firstPeak t q z value) :
-    value ≤ 713137/1000000 := by
+    value ≤ 142627329/200000000 := by
   have hs := blend_square (by norm_num [profileCoeff] : 0 < profileCoeff) hz
     (((beforePeak.cubic : ℝ)+3*firstPeak.cubic)/4)
   have he := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr ht) (sub_nonpos.mpr hu)
@@ -80,12 +80,12 @@ private theorem close_mix {t q z value : ℝ}
     firstPeak, profileCoeff] at h₁ h₂ hs
   linarith only [h₁,h₂,hs,he,ht,hu]
 
-/-- Price each band at its certified amplitude. On [.842,.8435] the two
+/-- Price each band at its certified amplitude. On [.842,.84395] the two
 admissible profiles are mixed with weights 1/4 and 3/4 before paying for z. -/
 theorem profile_bound {t q z value : ℝ} (ht : 0.799 ≤ t) (hu : t ≤ 0.887)
     (hz : z^2 ≤ 2*q)
     (h : ∀ b ∈ bands, (b.lo : ℝ) ≤ t → RawProfile b t q z value) :
-    value ≤ 713137/1000000 := by
+    value ≤ 142627329/200000000 := by
   apply profile_cap ht hu
   · intro hl hr
     exact close_mix hl hr hz

@@ -3,9 +3,9 @@ import Grothe.Lower.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Exact quadratic bounds for the cubic witness with coefficient 7553/10000
+# Exact quadratic bounds for the cubic witness with coefficient 7554/10000
 
-Twelve profiles and one mixed interval cover [0.799, 0.887].
+Nine bands and one mixed interval cover [0.799, 0.887].
 The kernel checks the coverage and all quadratic maxima on these intervals.
 
 Agent-ID: codex-4db8, #1241 and #1373. Retuned by codex-c71e, #1309.
@@ -48,50 +48,47 @@ structure Band where
 /-- Both of these profiles are valid from t = .842 onward. On the first
 part of their overlap we keep both prices until after mixing. -/
 def beforePeak : Band :=
-  ⟨0.83, 0.842, 1.410945929061, -1.6707630289158, 1, 0.04377104, 0.0001, 1.350999551⟩
+  ⟨0.836, 0.842, 1.4182754748578, -1.6794693582, 1, 0.04083757, 0.000125, 1.3507135429⟩
 
 def firstPeak : Band :=
-  ⟨0.842, 0.845214, 1.42609759873, -1.6887409952, 1, 0.04034466, 0.0001, 1.373953526⟩
+  ⟨0.842, 0.8452, 1.4262861169784, -1.6889642336, 1, 0.04034478, 0.0001, 1.3739535364⟩
 
 /-- Outward bounds for the coefficients of c + b t + a t², in amplitude order.
 The last three columns give the midpoint, step and price for each Rice triple. -/
 def bands : List Band := [
-    ⟨0.799, 0.83, 1.381187238179, -1.6351702236648, 1, 0.05217758, 0.0004, 1.32499714⟩,
+    ⟨0.799, 0.836, 1.3814253143552, -1.63545327669832, 1, 0.05215311, 0.000175, 1.3249941693⟩,
     beforePeak,
     firstPeak,
-    ⟨0.845214, 0.845521, 1.427461271093, -1.6903544, 1, 0.03978813, 0.0001, 1.373902919⟩,
-    ⟨0.845521, 0.845671, 1.428033249002, -1.69103088, 1, 0.03955549, 0.00009, 1.373881907⟩,
-    ⟨0.845671, 0.845817, 1.428405100757, -1.691470592, 1, 0.0394045, 0.00008, 1.373868315⟩,
-    ⟨0.845817, 0.846042, 1.428905756825, -1.692062512, 1, 0.03920152, 0.00009, 1.373850104⟩,
-    ⟨0.846042, 0.846613, 1.429821486038, -1.69314488, 1, 0.03883118, 0.0001, 1.373817046⟩,
-    ⟨0.846613, 0.847941, 1.432470300566, -1.6962736, 1, 0.03776662, 0.00015, 1.373723255⟩,
-    ⟨0.847941, 0.851104, 1.438206450608, -1.7030384, 1, 0.0354949, 0.0002, 1.373529301⟩,
-    ⟨0.851104, 0.856912, 1.452600314781, -1.7199504, 1, 0.02999182, 0.0004, 1.373096211⟩,
-    ⟨0.856912, 0.887, 1.475787669468, -1.7470096, 1, 0.02169181, 0.001, 1.372550992⟩]
+    ⟨0.8452, 0.8455029, 1.4277215972453, -1.690662570464, 1, 0.0397591, 0.00011, 1.3739002945⟩,
+    ⟨0.8455029, 0.8456498, 1.428113161119, -1.691125688672, 1, 0.03959984, 0.00005, 1.3738858994⟩,
+    ⟨0.8456498, 0.8459362, 1.4284907058444, -1.69157214856, 1, 0.0394465, 0.00005, 1.3738720872⟩,
+    ⟨0.8459362, 0.8472799, 1.4298739150571, -1.69320728528, 1, 0.03888645, 0.00011, 1.3738219686⟩,
+    ⟨0.8472799, 0.8543223, 1.4369827676424, -1.701597531424, 1, 0.03605062, 0.0002, 1.3735759601⟩,
+    ⟨0.8543223, 0.887, 1.475255655379, -1.746396742944, 1, 0.0219416, 0.00035, 1.3725642413⟩]
 
 /-- Every local estimate applies throughout its closed interval. -/
 def LocalBounds (t value : ℝ) (rows : List Band) : Prop :=
   ∀ r ∈ rows, (r.lo : ℝ) ≤ t → t ≤ r.hi →
     value ≤ (r.c : ℝ) + r.b * t + r.a * t ^ 2
 
-private def Band.start (b : Band) : ℚ := if b.lo = 842/1000 then 8435/10000 else b.lo
+private def Band.start (b : Band) : ℚ := if b.lo = 842/1000 then 84395/100000 else b.lo
 
 set_option maxHeartbeats 1600000 in
 private theorem maxima : bands.all (fun r ↦
-    decide (quadMax r.c r.b r.a r.start r.hi ≤ 713137/1000000)) = true := by
+    decide (quadMax r.c r.b r.a r.start r.hi ≤ 142627329/200000000)) = true := by
   decide +kernel
 
 /-- Combine the profile bounds throughout the closed amplitude interval. -/
 theorem profile_cap {t value : ℝ} (ht : 0.799 ≤ t) (hu : t ≤ 0.887)
-    (hm : 0.842 ≤ t → t ≤ 0.8435 → value ≤ 713137/1000000)
-    (h : LocalBounds t value bands) : value ≤ 713137/1000000 := by
+    (hm : 0.842 ≤ t → t ≤ 0.84395 → value ≤ 142627329/200000000)
+    (h : LocalBounds t value bands) : value ≤ 142627329/200000000 := by
   have cov : chainTo Band.lo Band.hi (799/1000) (887/1000) bands = true := by
     decide +kernel
   obtain ⟨r, hr, hl, hh⟩ :=
     chainTo_sound Band.lo Band.hi _ _ _ cov t
       (by push_cast; linarith only [ht]) (by push_cast; linarith only [hu])
   have hv := of_decide_eq_true (List.all_eq_true.mp maxima r hr)
-  have hs : (r.start : ℝ) ≤ t ∨ (0.842 ≤ t ∧ t ≤ 0.8435) := by
+  have hs : (r.start : ℝ) ≤ t ∨ (0.842 ≤ t ∧ t ≤ 0.84395) := by
     unfold Band.start
     split
     next he =>
