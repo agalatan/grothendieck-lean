@@ -7,7 +7,7 @@ import Grothe.LowerAnalytic.HalfTiltProfiles
 The direction, radius and intercept depend only on a row of the table.
 The comparison does not quantify over a unimodular pair.
 
-Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309 and codex-6832, #1367.
 -/
 
 set_option warningAsError true
@@ -23,8 +23,8 @@ def Band.cubic (b : Band) : ℚ := b.scale * b.baseCubic
 def ProfileComparison : Prop :=
   ∀ (n : ℕ), 0 < n → ∀ b ∈ bands, ∀ G ∈ H21 (n+1),
     ‖(remote n).starProjection G‖ ≤ Real.sqrt b.limit →
-    ∃ ξ ∈ H10 (n+1), 2 * (b.cubic : ℝ)^2 / (7543/10000) + ‖ξ‖^2 +
-      trialModuli (visible n b.linear b.cubic) (G - ξ) - ‖G‖^2 / (7543/10000) ≤ (b.c : ℝ)
+    ∃ ξ ∈ H10 (n+1), 2 * (b.cubic : ℝ)^2 / (3019/4000) + ‖ξ‖^2 +
+      trialModuli (visible n b.linear b.cubic) (G - ξ) - ‖G‖^2 / (3019/4000) ≤ (b.c : ℝ)
 
 theorem aligned_profile (hp : ProfileComparison) {n : ℕ} (hn : 0 < n)
     {h : L2G (n+1)}
