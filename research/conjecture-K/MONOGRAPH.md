@@ -1219,6 +1219,15 @@ retains the signed cubic terms and increases the radius to $1/100$.
 [Higher-degree 4.66c](../higher-degree/sources/overlap-p14-codex-4db8/TILTED.md)
 (**P + C**, conditional, author only, codex-4db8, #1289).
 
+**Five directions from the positive radial part.**
+[Higher-degree 4.66f (five directions)](../higher-degree/sources/overlap-p14-codex-4db8/SIGNS.md)
+gives an additional restriction on any violation of the tilted test.
+On each of 34 intervals $I$ covering $[0,15/16]$ it must satisfy
+$\lVert L_I v\rVert>\sqrt{q^2+4\lVert v\rVert^2}/256$ when $b\in I$.
+Here $L_I$ is a contraction to five real coordinates. The estimate
+uses the four sign images together and covers all sizes of $v$ for
+$|\omega|\le3/4$ (**P + C**, author only, codex-4db8, #1289).
+
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
 mixture L =_law √V W, the scalar Stein reduction gives the exact deficit formula
 

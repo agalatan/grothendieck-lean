@@ -20,6 +20,12 @@ $\lVert\Pi v\rVert^2>\max\{10^{-4},q^2/100+\lVert v\rVert^2/20\}$,
 where $v$ and $\Pi$ are given in [CORE §1](CORE.md). That part is **open**.
 The unconditional amplitude range is unchanged.
 
+A further necessary condition for a violation is
+$\lVert L_I v\rVert>\sqrt{q^2+4\lVert v\rVert^2}/256$ on each
+interval $I$ containing $b$. The [five directions](SIGNS.md)
+in this test depend on $I$ and use the positive part of the radial
+error.
+
 The [joint obstruction](MIXED_PROBE.md) shows why the old identity price
 fails when both mixed coefficients are present. We introduce a term linear
 in the mixed coefficients that has mean zero against the remote cubic.
