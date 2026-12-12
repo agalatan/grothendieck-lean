@@ -724,7 +724,7 @@ def verify_all(result_path: Path, cpp_path: Path, repo_root: Path) -> dict[str, 
                 tlo == Fraction(7588, 10000)
                 and ell == Fraction(7900, 10000)
                 and beta == Fraction(1350, 10000)
-                and uncond_lo > Fraction(201, 1000)
+                and uncond_lo > Fraction(2011, 10000)
                 and uncond_lo > pimax,
                 "B01 unconditioned PROOF.txt eq. (5) witness (v = 63/25) obstruction check failed",
             )
