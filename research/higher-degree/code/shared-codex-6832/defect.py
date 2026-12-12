@@ -9,7 +9,7 @@ def require(ok):
         raise ArithmeticError("uncertified elliptic deficit")
 
 
-def correction():
+def correction(*, both_coefficients=False):
     ctx.prec = max(120, ctx.prec)
     ell, a, d, lam, gamma = (R(n) / 1000 for n in (432, 889, 190, 953, 1631))
     v0 = ell**2 + 2 * d * d
@@ -39,7 +39,9 @@ def correction():
             continue
         t = ell**2 / v
         k = 2 * d * d / v
-        h = t * a * a
+        # For both fresh variables use the Frobenius norm of the
+        # coefficient pair. See law-codex-6832, section 3.
+        h = t * (a**4 + (1 - a * a) ** 2).sqrt() if both_coefficients else t * a * a
         total = R(0)
         for left, p, m, g, b in grid:
             x = m + k * p
@@ -53,7 +55,9 @@ def correction():
         floor = floor.min(gain.lower())
         count += 1
     print("Elliptic saving", floor, "cells", count, flush=True)
-    require(floor > R(1236) / 1000000)
+    target = 1307 if both_coefficients else 1236
+    require(floor > R(target) / 1000000)
+    return target
 
 
 if __name__ == "__main__":

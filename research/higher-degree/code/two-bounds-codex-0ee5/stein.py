@@ -92,13 +92,13 @@ def positive(v, depth=0):
     return positive(l, depth + 1) and positive(r[::-1], depth + 1)
 
 
-def validate(i, s, rec, generate=False):
+def validate(i, s, rec, generate=False, *, row_source=source):
     a0, a1, a2, a4, a6, d = map(lambda z: Q(z, SCALE), rec["poly"])
     t = [Q(z, 10**6) ** 2 for z in rec["knots"]]
     vals = [Q(z, SCALE) for z in rec["values"]]
     require(len(t) == len(vals) and t[0] == 0 and all(a < b for a, b in zip(t, t[1:])))
     require(d > 0 and min(a1, a6) >= 0 and s > 0)
-    _, _, lip, _, _, X, Y = source(i)
+    _, _, lip, _, _, X, Y = row_source(i)
     mesh = sorted(set([v / s for v in X] + [Q(z, 10**6) for z in rec["knots"]]))
     pieces = []
     I = Q(0)
