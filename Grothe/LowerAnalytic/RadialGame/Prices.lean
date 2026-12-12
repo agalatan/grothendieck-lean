@@ -4,7 +4,7 @@ import Grothe.LowerAnalytic.RadialGame.Energy
 /-!
 # Explicit energy estimates for the middle range
 
-Each of the three radial trials uses 864 intervals of width 1/144 in the
+Each of the three radial trials starts with 864 intervals of width 1/144 in the
 squared radius. The integers encode positive dual variables by trial.
 The bounds are checked from rational arithmetic in fee.
 
@@ -17,7 +17,7 @@ namespace Grothe.LowerAnalytic.RadialGame
 
 open MeasureTheory ProbabilityTheory Grothe.Lower HalfTilt
 
-private def schedule : Method → List ℕ
+private def coarse : Method → List ℕ
   | .projection => []
   | .small => [
     749, 570, 548, 544, 544, 545, 546, 548, 551, 553, 556, 558,
@@ -239,10 +239,18 @@ private def schedule : Method → List ℕ
     4360, 4352, 4345, 4338, 4331, 4323, 4316, 4309, 4302, 4295, 4288, 4281,
     4275, 4268, 4261, 4255, 4248, 4241, 4235, 4228, 4222, 4216, 4209, 4203]
 
+/-- At the last switch between row four and its fixed-radius trial, use
+two half-steps per annulus. Each half uses the same dual variable but
+has its own lower bound for the squared radius. -/
+private def schedule (m : Method) : List ℕ :=
+  if m = .large then (coarse m).flatMap (fun i => [i, i]) else coarse m
+
+private def step (m : Method) : ℚ := if m = .large then 1/288 else 1/144
+
 private def good (m : Method) : Bool :=
   let v := plane m
-  decide (0 ≤ v.b ∧ 0 < v.c ∧ v.r = 0 ∧ (schedule m).length * (1/144 : ℚ) ≤ 1024 ∧
-    1+v.a^2+v.b^2/2 + fee v.a v.b v.c (1/144) 0 (schedule m) ≤ v.D)
+  decide (0 ≤ v.b ∧ 0 < v.c ∧ v.r = 0 ∧ (schedule m).length * (step m) ≤ 1024 ∧
+    1+v.a^2+v.b^2/2 + fee v.a v.b v.c (step m) 0 (schedule m) ≤ v.D)
 
 /-- Three finite, signed sums with outward rounding. -/
 theorem schedules_checked :
@@ -271,9 +279,9 @@ theorem planes {n : ℕ} (hn : 0 < n) {h k : L2G (n+1)}
     · exact h₄
   obtain ⟨hb,hc,hr,hl,hf'⟩ := of_decide_eq_true ok
   let v := plane m
-  have he : fee v.a v.b v.c (1/144) 0 (schedule m) ≤ v.D-(1+v.a^2+v.b^2/2) :=
+  have he : fee v.a v.b v.c (step m) 0 (schedule m) ≤ v.D-(1+v.a^2+v.b^2/2) :=
     le_sub_iff_add_le'.mpr hf'
-  have hu := energy_le hn hf hg h1 hb hc (by norm_num : (0 : ℚ) ≤ 1/144) (schedule m) hl he
+  have hu := energy_le hn hf hg h1 hb hc (by unfold step; split <;> norm_num : (0 : ℚ) ≤ step m) (schedule m) hl he
   dsimp only
   rw [hr,Rat.cast_zero,zero_mul,sub_zero]
   have hid : 1+v.a^2+v.b^2/2+(v.D-(1+v.a^2+v.b^2/2)) = v.D := by ring

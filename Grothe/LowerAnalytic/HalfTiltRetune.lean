@@ -18,7 +18,7 @@ namespace Grothe.LowerAnalytic.HalfTilt
 
 open Grothe.Lower
 
-private def ratio : ℚ := (7553 / 10000) / ε
+private def ratio : ℚ := (75532 / 100000) / ε
 private def price : ℚ := 94 / 1953
 
 private def intercept (a : EnvRow) : ℚ :=
@@ -33,16 +33,16 @@ private structure Cell where
   i : ℕ
 
 private def cells : List Cell :=
-  [⟨0, 29/100, 0⟩, ⟨29/100, 1/2, 1⟩, ⟨1/2, 63/100, 2⟩, ⟨63/100, 72583/100000, 3⟩]
+  [⟨0, 29/100, 0⟩, ⟨29/100, 1/2, 1⟩, ⟨1/2, 63/100, 2⟩, ⟨63/100, 72584/100000, 3⟩]
 
 private def checkCell (d : Cell) : Bool :=
   match envRowAtPure envRowsTight massS (1/4) d.i with
   | none => false
-  | some a => decide (retunedMax a d.l d.u ≤ 713137/1000000)
+  | some a => decide (retunedMax a d.l d.u ≤ 713136865/1000000000)
 
 private theorem checked : cells.all checkCell = true := by decide +kernel
 
-private theorem covers : chainTo Cell.l Cell.u 0 (72583/100000) cells = true := by
+private theorem covers : chainTo Cell.l Cell.u 0 (72584/100000) cells = true := by
   decide +kernel
 
 private theorem pay_square {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -60,7 +60,7 @@ private theorem retune {n : ℕ} {f g : L2G n}
     (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n)))
     {v : L2G n} (hv : ‖v‖ ^ 2 = 2) {a : EnvRow}
     (ha : RowOf a (VhatOf n (191/250) (47/2000) f g) (tOf n f g) (QhOf n f g) v) :
-    VOf n (7553/10000) 0 f g ≤ (intercept a : ℝ)
+    VOf n (75532/100000) 0 f g ≤ (intercept a : ℝ)
       + ((-2 * ratio * a.ell : ℚ) : ℝ) * tOf n f g
       + ((1 - ratio * price : ℚ) : ℝ) * tOf n f g ^ 2 := by
   have hp := normSq_starProjection_add_le (H10 n) (H21 n) (H21_le_orthogonal n) (hOf n f g)
@@ -72,12 +72,12 @@ private theorem retune {n : ℕ} {f g : L2G n}
   norm_num [intercept, ratio, price, epsHat, nuHat, ε] at ha hs ⊢
   linarith only [ha, hs, hp, hk, sq_nonneg ‖PkOf n f g‖]
 
-/-- Every pair with amplitude at most .72583 satisfies the target cap.
+/-- Every pair with amplitude at most .72584 satisfies the target cap.
 Only the node caps already used in the main theorem are needed. -/
 theorem low_amplitude (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2 ≤ n)
     {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n)))
-    (ht : tOf n f g ≤ 72583/100000) :
-    VOf n (7553/10000) 0 f g ≤ 713137/1000000 := by
+    (ht : tOf n f g ≤ 72584/100000) :
+    VOf n (75532/100000) 0 f g ≤ 713136865/1000000000 := by
   obtain ⟨m, rfl⟩ : ∃ m, n=m+1 := ⟨n-1, by omega⟩
   have he : epsHat (191/250) (47/2000) = ε := by norm_num [epsHat, ε]
   have hν : 2*nuHat (47/2000)+1/2 = (massC : ℝ) := by norm_num [nuHat,massC]
@@ -96,7 +96,7 @@ theorem low_amplitude (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2
     have hrow := tight_scalar_rows _ _ _ v hm hred _ _ _ ha
     refine (retune hf hg hv hrow).trans
       ((quadVal_le_quadMax _ _ _ _ _ _ hl hu).trans ?_)
-    have hq : (retunedMax a d.l d.u : ℝ) ≤ ((713137/1000000 : ℚ) : ℝ) :=
+    have hq : (retunedMax a d.l d.u : ℝ) ≤ ((713136865/1000000000 : ℚ) : ℝ) :=
       Rat.cast_le.mpr (of_decide_eq_true hc)
     push_cast at hq
     exact hq

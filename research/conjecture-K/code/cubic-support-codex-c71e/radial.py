@@ -19,8 +19,8 @@ LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
 SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
 rice = OLD["rice"]
-E, CAP = Q(".7553"), Q(".713137")
-START, END = Q(".72583"), Q(".799")
+E, CAP = Q(".75532"), Q(".713136865")
+START, END = Q(".72584"), Q(".799")
 
 
 def low():
@@ -54,10 +54,11 @@ def radial():
     folder = ANALYTIC / "RadialGame"
     forms = (folder / "Forms.lean").read_text()
     trials = (folder / "Prices.lean").read_text()
-    step = Q(1, 144)
+    def enclosing_exp(step):
+        left = sum((-step)**j / factorial(j) for j in range(12))
+        return left, left + step**12 / factorial(12)
+
     scale = 10**30
-    left = sum((-step)**j / factorial(j) for j in range(12))
-    right = left + step**12 / factorial(12)
     planes = {}
     for name, line in re.findall(r"\| \.(\w+) => ⟨([-0-9., ]+)⟩", forms):
         D, a, b, c, r = planes[name] = tuple(map(Q, line.split(", ")))
@@ -67,6 +68,11 @@ def radial():
         assert c > 0 and b >= 0 and r == 0
         data = trials.split("| ." + name + " => [", 1)[1].split("]", 1)[0]
         schedule = json.loads("[" + data + "]")
+        step = Q(1, 144)
+        if name == "large":
+            step /= 2
+            schedule = [i for i in schedule for _ in range(2)]
+        left, right = enclosing_exp(step)
         assert len(schedule)*step == 6 and a - 2*b >= 0
         lo, hi, total = Q(1), Q(1), Q(0)
         for i, index in enumerate(schedule):
@@ -123,6 +129,7 @@ def middle(energy):
     assert prev**2 + START**2 >= PI4 and max(values) < CAP
     for w, bound in prices.items():
         assert w > 0 and w*w <= Q(".098") and rice(*SIX, w*w)[1] <= bound
+    print("Middle maximum", max(values), "slack", CAP-max(values))
     print(len(grid), "strips,", len(values)//4, "rectangles,", len(prices), "Rice prices")
 
 

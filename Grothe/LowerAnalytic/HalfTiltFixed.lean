@@ -19,8 +19,8 @@ open Grothe.Lower MeasureTheory ProbabilityTheory
 def ProfileComparison : Prop :=
   ∀ (n : ℕ), 0 < n → ∀ b ∈ bands, ∀ G ∈ H21 (n+1),
     ‖(remote n).starProjection G‖ ≤ Real.sqrt b.limit →
-    ∃ ξ ∈ H10 (n+1), 2 * (b.cubic : ℝ)^2 / (7553/10000) + ‖ξ‖^2 +
-      trialModuli (visible n b.linear b.cubic) (G - ξ) - ‖G‖^2 / (7553/10000) ≤ (b.c : ℝ)
+    ∃ ξ ∈ H10 (n+1), 2 * (b.cubic : ℝ)^2 / (75532/100000) + ‖ξ‖^2 +
+      trialModuli (visible n b.linear b.cubic) (G - ξ) - ‖G‖^2 / (75532/100000) ≤ (b.c : ℝ)
 
 /-- Retain the same visible cubic pairing across the two overlapping profiles. -/
 theorem aligned_profile (hp : ProfileComparison) {n : ℕ} (hn : 0 < n)
@@ -30,8 +30,8 @@ theorem aligned_profile (hp : ProfileComparison) {n : ℕ} (hn : 0 < n)
     (hrad : ‖(remote n).starProjection (kOf (n+1) f g)‖^2 + tOf (n+1) f g ^ 2 ≤ Real.pi / 4)
     (b : Band) (hb : b ∈ bands) (hl : (b.lo : ℝ) ≤ tOf (n+1) f g) :
     RawProfile b (tOf (n+1) f g) (‖QhOf (n+1) f g‖^2)
-      (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re (VOf (n+1) (7553/10000) 0 f g) := by
-  let e : ℝ := 7553/10000
+      (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re (VOf (n+1) (75532/100000) 0 f g) := by
+  let e : ℝ := 75532/100000
   have he : 0 < e := by norm_num [e]
   let k := kOf (n+1) f g
   let G := (e : ℂ) • (H21 (n+1)).starProjection k
