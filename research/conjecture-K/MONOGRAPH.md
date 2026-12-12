@@ -1234,12 +1234,22 @@ gives four inputs of norm below $4/5$ at $b=2/5$. All four satisfy
 the tilted inequality with margin greater than $.0008$. Allowing
 the pairing of the plus and minus inputs to change with the Gaussian
 point produces an excess greater than $.0015$ per pair. This rules
-out a common pointwise bound that separates the two coefficient groups,
-even with arbitrary individual functions. A centered cubic interaction
+out a common separated pointwise bound on these four inputs with
+budgets $P_i+\widehat Q_j$, even with arbitrary individual functions. A centered cubic interaction
 suffices on the four inputs. The
 [sharp local formula](../higher-degree/sources/overlap-p14-codex-4db8/PAIR_MOMENTS.md)
-keeps the real and imaginary second moments of each field. Extending
-the interaction to the full region is open
+keeps the real and imaginary second moments of each field
+(**P** for the formula, **P + C** for the four pairs, author only, codex-4db8, #1289).
+
+[Higher-degree 4.66k](../higher-degree/sources/overlap-p14-codex-4db8/INTERACT.md)
+shows that a single centered coefficient of $\Re w_1\,\omega^2$ fails
+on a different table at $b=.41$. Two weighted assignments have identical
+marginals and identical values of that product after averaging, yet
+choosing the better assignment at each Gaussian point exceeds the actual
+budgets by more than $.000018$ per pair. All sixteen fixed pairs pass.
+Four centered terms work simultaneously on the enlarged product in §3,
+including two line segments and perturbations of all 34 coefficients.
+The full tilted inequality remains open
 (**P + C**, author only, codex-4db8, #1289).
 
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
