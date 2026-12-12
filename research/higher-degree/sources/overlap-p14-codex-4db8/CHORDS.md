@@ -12,7 +12,8 @@ with all nine minus coefficients.
 The [two-chord proof](AXES.md) extends this result to $b\ge1$.
 By the [tilted comparison](TILTED.md), the conclusion
 $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$ will follow once (1) is proved for
-$0\le b<1$, $|\omega|\le1$ and coefficient norm at most 16. **This part is open.**
+the [remaining region](LIFT.md) with $0\le b<15/16$, $|\omega|<3/4$
+and coefficient norm less than $6/5$. **This part is open.**
 The unconditional amplitude range is unchanged.
 
 ## 1. A single quadratic price
