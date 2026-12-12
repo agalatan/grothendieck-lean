@@ -2,6 +2,13 @@
 
 The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound from curvature of the fibre potential.** The
+[53.6% mixture](sources/law-codex-6832/PROOF.md) gives
+$K_G^{\mathbb C}>1.402705735200$ (**P + C**, author only, ledger 4.62i).
+Varying the two phases separately forces positive curvature between
+the certified knots of rows 2 and 3. The elliptic estimate keeps both
+fresh Gaussian variables in the same quadratic test.
+
 **Research bound with a quantitative radius deficit.** The
 [51.64% mixture](sources/shared-codex-6832/PROOF.md) gives
 $K_G^{\mathbb C}>1.402690191464$ (**P + C**, author only, ledger 4.62h).

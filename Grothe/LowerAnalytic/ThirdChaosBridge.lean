@@ -1,4 +1,8 @@
+import Grothe.LowerAnalytic.AntiSteinRowCheck
 import Grothe.LowerAnalytic.Circular
+import Grothe.LowerAnalytic.JointSixthCore
+import Grothe.LowerAnalytic.RadiusCheck
+import Grothe.LowerAnalytic.WickChaos
 import Grothe.Janson.EntropyPair
 
 /-!

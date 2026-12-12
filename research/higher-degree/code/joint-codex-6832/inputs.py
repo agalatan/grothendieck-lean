@@ -79,7 +79,7 @@ def visible():
     print("Visible absolute integral", val, flush=True)
 
 
-def displaced():
+def displaced(trials=None, *, unit=10**6):
     import displaced as d
 
     V, D, R = d.V, d.D, d.R
@@ -92,10 +92,13 @@ def displaced():
     shifts = (d.HERE / "displaced_shifts.txt").read_text().splitlines()
     nodes = []
     # band, node, scale, allowance, shifts, upper G and b, lower c, upper a5
-    for i, n, m, fee, j, k, G, b, c, a5 in [
-        (7, 360, 1118, 1844, -1126336, 533527, 712691, 731936, 155446, 9059),
-        (9, 370, 1133, 1190, -1119014, 530059, 712666, 743834, 156377, 8686),
-    ]:
+    if trials is None:
+        require(unit == 10**6)
+        trials = [
+            (7, 360, 1118, 1844, -1126336, 533527, 712691, 731936, 155446, 9059),
+            (9, 370, 1133, 1190, -1119014, 530059, 712666, 743834, 156377, 8686),
+        ]
+    for i, n, m, fee, j, k, G, b, c, a5 in trials:
         head, left, right = [
             list(map(int, line.split())) for line in bands[3 * i : 3 * i + 3]
         ]
@@ -109,22 +112,22 @@ def displaced():
         gap, y = d.row.saddle(D.gaussian(grid, s), s, R(69) / 100, r, R(fee) / 10**6)
         # Recheck the entropy offsets against the shifted saddle at t0.
         rest = left[2:]
-        for index, (offset, unit, shift) in enumerate(
+        for index, (offset, width, shift) in enumerate(
             zip([-270, 82, 111], [86, 19, 20], [u, v, w], strict=True)
         ):
-            z = (10 * y[index] + 10000 * shift - offset) / unit
+            z = (10 * y[index] + 10000 * shift - offset) / width
             require(
                 abs(100000 * z - rest[index] - s * s * rest[index + 3])
                 < rest[index + 6]
             )
-        require(V.target - gap / 10**6 + r * cost < R(G) / 10**6)
-        require(r * (V.ell + y[0] / 1000 + R(28) / 100 * s * s + u) < R(b) / 10**6)
+        require(V.target - gap / 10**6 + r * cost < R(G) / unit)
+        require(r * (V.ell + y[0] / 1000 + R(28) / 100 * s * s + u) < R(b) / unit)
         require(
-            r * (V.rt2 * V.beta + y[1] / 1000 - R(14) / 100 * s * s + v) > R(c) / 10**6
+            r * (V.rt2 * V.beta + y[1] / 1000 - R(14) / 100 * s * s + v) > R(c) / unit
         )
-        require(r * (V.nu + y[2] / 1000 - R(17) / 100 * s * s + w) < R(a5) / 10**6)
+        require(r * (V.nu + y[2] / 1000 - R(17) / 100 * s * s + w) < R(a5) / unit)
         nodes.append(
-            (Q(n * m, 10**6) / prism.gates.eps, *[Q(z, 10**6) for z in (G, b, c, a5)])
+            (Q(n * m, 10**6) / prism.gates.eps, *[Q(z, unit) for z in (G, b, c, a5)])
         )
     require(V.ROWS[0]["ints"][2:4] == [-65846, -37758])
     for h, val in [(d.h0, prism.cover.h0), (d.h2, prism.cover.h2)]:
