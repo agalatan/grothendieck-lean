@@ -539,7 +539,7 @@ import Grothe
 #print axioms Grothe.Upper.mean3_ok
 #print axioms Grothe.Upper.mean4_ok
 #print axioms Grothe.Upper.mean5_ok
-#print axioms Grothe.Upper.mem_bivarT_cayleySmoothed
+#print axioms Grothe.Upper.mem_bivarT_cayleySmoothedK
 #print axioms Grothe.Upper.mem_bivarT_smoothed
 #print axioms Grothe.Upper.mem_muTigOf
 #print axioms Grothe.Upper.mem_muTigWideOf32

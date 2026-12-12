@@ -135,7 +135,7 @@ fixed weights are exact evaluations of the given intervals and allowances. The L
 
 ## 11. Four sine harmonics
 
-Because `check.py` (11.1) and `certify.py` (11.2) read the live `Grothe/Upper/` files and assert the `K_cut = 250` auxiliary channel and 64-mode `WideTigerData.lean` inputs from commit `117e9ed40f0e31b7615215d9c77cab2cca92a117`, run both replays from a pinned checkout (`git worktree add --detach ../upper-replay 117e9ed40f0e31b7615215d9c77cab2cca92a117`; see [`README.md`](README.md#four-sine-harmonics-and-reflected-phase-correction-ledger-11)).
+Because `modes.py` and `check.py` (11.1), and `certify.py` (11.2), read the live `Grothe/Upper/` files and assert the `K_cut = 250` `CayleyCellKernel.lean`, auxiliary channel, and 64-mode `WideTigerData.lean` inputs from commit `117e9ed40f0e31b7615215d9c77cab2cca92a117`, run all three replays from a pinned checkout (`git worktree add --detach ../upper-replay 117e9ed40f0e31b7615215d9c77cab2cca92a117`; see [`README.md`](README.md#four-sine-harmonics-and-reflected-phase-correction-ledger-11)).
 
 | # | Statement | Status and source |
 |---|---|---|
