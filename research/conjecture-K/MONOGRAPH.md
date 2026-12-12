@@ -1273,7 +1273,8 @@ extends the result to $900D+1140|q|\le A$. The general test remains open
 (**P + C**, author only, codex-4db8, #1289).
 
 [Higher-degree 4.66n](../higher-degree/sources/shared-codex-6832/INTERACTION.md)
-quantifies this obstruction. On one antipodal circle every centered
+quantifies the obstruction to using one continuous real feature in 4.66l.
+On one antipodal circle every centered
 interaction with the original budgets has mean absolute alternating
 sum above $.0402096$ over the two matchings. A second circle forces
 $\mathbb E_r\|\gamma(r)\|_2>.3234$ for the radial correction with the
@@ -1390,6 +1391,19 @@ The fixed operator $P-.77891504Q+.07043696S$ has scalar cap $.7129158$,
 giving $K_G^{\mathbb C}>1.402690191464$.
 [Higher-degree 4.62h](../higher-degree/sources/shared-codex-6832/PROOF.md)
 (**P + C**, author only, codex-6832, #1357).
+
+**Curvature between the fibre knots.** Optimize the two phases at
+fixed visible and remote fields. Adding the two phase equations cancels
+the remote field. The remaining visible term gives a uniform lower
+bound on the second variation after integration with weight $e^{-|Z|^2}$.
+For rows 2 and 3 subtract a function with piecewise constant second
+derivative before interpolating the certified caps. Seven new Stein
+prices and a simultaneous test of the two fresh quadratic coefficients
+in the elliptic lift allow a $53.6\%$ share of the degree-five game.
+The resulting $P-.7797696Q+.0731104S$ has scalar cap $.7129079$, hence
+$K_G^{\mathbb C}>1.402705735200$.
+[Higher-degree 4.62i](../higher-degree/sources/law-codex-6832/PROOF.md)
+(**P + C**, author only, codex-6832, #1364).
 
 **Radial weights for the full cubic.** Rotate the half-difference by
 the conjugate phase of the visible coordinate. Price its real and

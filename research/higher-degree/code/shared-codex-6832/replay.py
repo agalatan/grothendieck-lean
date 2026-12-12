@@ -60,7 +60,8 @@ def visible():
     print("Visible and remote price", total, flush=True)
 
 
-def rectangle(item, costs, nodes, tt, uu):
+def rectangle(item, costs, nodes, tt, uu, *, w=w, gain=GAIN):
+    e, j = (1 - w) * E + w * eps, w * eta
     mode, i, s, h, z, l, *choice = item
     require(all(type(x) is int for x in item[1:]))
     require(1 <= i <= 3 and 1 <= h <= 3 and 0 <= l <= 20 and min(s, z) >= 0)
@@ -77,7 +78,11 @@ def rectangle(item, costs, nodes, tt, uu):
         require(A * C == residual)
     else:
         if mode == "node":
-            require(len(choice) == 3 and 0 <= choice[0] < 1000 and choice[2] in (0, 1))
+            require(
+                len(choice) == 3
+                and 0 <= choice[0] < 1000
+                and 0 <= choice[2] < len(nodes)
+            )
             lam = Q(choice[0], 1000)
             o = (w - lam) / (1 - lam)
             residual -= o * eta
@@ -117,7 +122,7 @@ def rectangle(item, costs, nodes, tt, uu):
         b = A * B
         q = e + j
         if mode == "ellipse":
-            val += o * (ELLIPSE - GAIN - BETA * t)
+            val += o * (ELLIPSE - gain - BETA * t)
             b += o * CUBIC / 2
         if mode == "node":
             tau = tau1 + h0 * (t1 - t) / (p * h2)
@@ -142,7 +147,17 @@ def rectangle(item, costs, nodes, tt, uu):
     return max(bound(t, u) for t in tt for u in uu)
 
 
-def low():
+def low(
+    *,
+    w=w,
+    cap=cap,
+    plan_path=HERE / "plan.json",
+    row_prices=joint.prices,
+    node_prices=displaced,
+    both_coefficients=False
+):
+    require(0 < w < 1)
+    e, j = (1 - w) * E + w * eps, w * eta
     require(R.pi() / 4 < R(g.PI4) and R.pi().sqrt() / 2 < R(g.stein.MU))
     start, stop, umax = Q(3, 10), Q(69, 100), Q(84, 100)
     require(
@@ -150,9 +165,10 @@ def low():
     )
     require(stop == g.end)
     visible()
-    nodes = displaced()
-    costs = joint.prices()
-    plan = iter(json.loads((HERE / "plan.json").read_text()))
+    gain = Q(defect.correction(both_coefficients=both_coefficients), 10**6)
+    nodes = node_prices()
+    costs = row_prices()
+    plan = iter(json.loads(plan_path.read_text()))
     stats = []
 
     def visit(a, b, c, d):
@@ -167,7 +183,7 @@ def low():
             visit(a, b, (c + d) / 2, d)
         else:
             require(isinstance(entry, list))
-            val = rectangle(entry, costs, nodes, (a, b), (c, d))
+            val = rectangle(entry, costs, nodes, (a, b), (c, d), w=w, gain=gain)
             require(val < cap, (entry, a, b, c, d, prism.show(val)))
             stats.append((val, entry[0]))
 
@@ -181,12 +197,12 @@ def low():
         prism.show(max(stats)[0]),
         flush=True,
     )
-    require(GAIN == Q(1236, 10**6))
-    defect.correction()
+    require(gain == (Q(1307, 10**6) if both_coefficients else GAIN))
     elliptic()
+    return max(stats)[0]
 
 
-def middle():
+def middle(*, w=w, cap=cap):
     cover, old = prism.cover, prism.old
     pure, mixed = Q(713090, 10**6), Q(713004, 10**6)
     require(prism.five == Q(1000, 1403) - Q(1, 10**5) and prism.switch == Q(3, 4))
