@@ -1264,7 +1264,15 @@ displacement if their combined norm, counting $q$ and $\rho$, is at
 most $1/5000$ of $\|(\xi_0,w_1,w_2,\omega)\|$. The general test is open
 (**P + C**, author only, codex-4db8, #1289).
 
-[Higher-degree 4.66m](../higher-degree/sources/shared-codex-6832/INTERACTION.md)
+[Higher-degree 4.66m](../higher-degree/sources/overlap-p14-codex-4db8/ORBIT.md)
+takes the mean around each circle with a common minus direction. At $b=0$
+this gives the integrated test for arbitrary complex $\xi_0,w_1,w_2,\eta_0$,
+all other coefficients zero. With $A=\|(\xi_0,w_1,w_2,\eta_0/\sqrt{n_1})\|$
+and $D$ the joint norm of $q$ and the remaining coefficients, convexity
+extends the result to $900D+1140|q|\le A$. The general test remains open
+(**P + C**, author only, codex-4db8, #1289).
+
+[Higher-degree 4.66n](../higher-degree/sources/shared-codex-6832/INTERACTION.md)
 quantifies this obstruction. On one antipodal circle every centered
 interaction with the original budgets has mean absolute alternating
 sum above $.0402096$ over the two matchings. A second circle forces

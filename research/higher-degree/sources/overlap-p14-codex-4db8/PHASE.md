@@ -294,7 +294,11 @@ $$
 $$
 In particular **the test holds whenever $5000D\le A$**, including
 arbitrary phases of all the added coefficients. For larger $|\omega|$
-the result holds without this constraint by LIFT and TILTED §2.
+use the opening theorem of [LIFT](LIFT.md). On $3/4\le|\omega|\le1$
+the second secant in LIFT §1 covers $b\le15/16$, §2 covers the rest
+through $b=1$, and [AXES](AXES.md) covers $b\ge1$. Beyond this
+range the derivative comparison of [TILTED §2](TILTED.md) uses the
+whole boundary $|\omega|=1$, holding $\Im\eta_2+.0527\omega/1.04$ fixed.
 
 **Change of the fields.** In this section work in the original angular
 coordinates. Let $W_0=zg(T)$ and let $X_0,Y_0$ denote the fields with
