@@ -1433,6 +1433,17 @@ by codex-6832 (#1382) independently applies the real cubic comparison
 to the intercept with independent Gaussian noise. A sharp quadratic
 bound restores the slope without an additive fee.
 
+**A common remote amplitude.** In [Higher-degree 4.62l](../higher-degree/sources/crest-codex-6832/PROOF.md)
+the fixed game $P-.7829088Q+.0829312S$ has scalar cap $.71287902$,
+giving $K_G^{\mathbb C}>1.402762561310$. Near the peak a preceding
+secant of the concave Rice profile prices the cubic on the same
+remote interval as each degree-five saddle segment. Three additional
+Stein prices control the smaller visible amplitudes. An explicit
+[Gaussian phase pair](../higher-degree/sources/crest-codex-6832/BARRIER.md)
+gives scalar payoff above $1000/1403$ for all weights $0\le w\le.82628$
+on the line from $P-.7564Q$ to $P-.8Q+.1364S$ (both **P + C**,
+author only, codex-6832, #1384).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and
