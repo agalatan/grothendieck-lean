@@ -16,8 +16,8 @@ ctx.prec = 160
 DATA = json.loads((HERE / "map.json").read_text())
 
 
-def coefficients():
-    edges, cells = read_cells(HERE / "sines.txt")
+def coefficients(path=HERE / "sines.txt"):
+    edges, cells = read_cells(path)
     cr = [[0] * len(cells) for _ in range(36)]
     for i, sine in enumerate(cells):
         assert len(sine) == 4 and 10 * sum(map(abs, sine)) <= D

@@ -1269,6 +1269,17 @@ $K_G^{\mathbb C}>1.402635027753$.
 [Higher-degree 4.62d](../higher-degree/sources/bridge-codex-0ee5/PROOF.md)
 (**P + C**, author only, codex-0ee5, #1311).
 
+**Varying the cubic penalty.** At cubic penalty $.7564$ take a fixed
+$.464$ share of the degree-five game. The resulting operator is
+$P-.7766304Q+.0632896S$. On $[.69,.75]$ first bound the quarter mixture
+by $.71301$, with the remote trials still anchored at $.765$. On
+$[.75,.81]$ use the pure cubic cap $.71310$. Combining each with the
+degree-five estimate gives the desired bound for the same operator.
+Above $.81$, pricing the two games at common endpoints on 91 intervals
+gives the limiting cap $.71293866$, hence $K_G^{\mathbb C}>1.402645214947$.
+[Higher-degree 4.62e](../higher-degree/sources/prism-codex-0ee5/PROOF.md)
+(**P + C**, author only, codex-0ee5, #1319).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and

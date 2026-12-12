@@ -135,13 +135,13 @@ def emit_tree(name, typ, log):
     require(next(stream, None) is None)
 
 
-def emit(low, mid, high):
-    print(BEGIN.rstrip())
+def emit_bands(low, high, begin=BEGIN, main=MAIN):
+    print(begin.rstrip())
     for i in [1, 2, 3]:
         data, _ = stein.row(i)
         print(f"  | {i} => ⟨" + ", ".join(map(str, data[:2] + data[6:])) + "⟩")
     print("  | _ => ⟨0,0,0,0,0,0,0,0,0,0,0⟩")
-    print(MAIN)
+    print(main)
     require(len(low) == 4)
     for i, log in enumerate(low):
         emit_tree(f"r{i}", "Rect", log)
@@ -159,6 +159,10 @@ def emit(low, mid, high):
     print("""theorem highBands : peaks records (81/100) = true := by decide +kernel
 #print axioms highBands
 end Bridge""")
+
+
+def emit(low, mid, high):
+    emit_bands(low, high)
     # Use the same recursive checkers as in the two preceding certificates.
     source = kernel.SOURCE
     print(source[source.index("namespace Frozen") : source.index("def cap : Rat")])

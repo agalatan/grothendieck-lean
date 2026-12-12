@@ -49,7 +49,7 @@ def multiply(a, b):
     return list(zip(re, im))
 
 
-def reflected(*, path=HERE / "phase.txt", bits=DATA["bits"]):
+def phase_cells(path, bits):
     wt = g._parse_wide_tiger_data(
         ROOT / "Grothe/Upper/Rounding/Data/WideTigerData.lean"
     )
@@ -79,6 +79,11 @@ def reflected(*, path=HERE / "phase.txt", bits=DATA["bits"]):
             im[i].append(y)
     assert len(re[0]) == N * M
     print("All phase cells verified", flush=True)
+    return u, v, re, im
+
+
+def reflected(*, path=HERE / "phase.txt", bits=DATA["bits"]):
+    u, v, re, im = phase_cells(path, bits)
     # Modes -40,...,41. Each input midpoint has denominator 2^192.
     amax = 41
     g._MP_STATE.update(

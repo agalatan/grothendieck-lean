@@ -107,18 +107,20 @@ def frozen():
     return trials
 
 
-def cost(o):
-    e = rate - eps * o
-    h = price - eta * o
+def cost(o, cubic=E, weight=lam):
+    e = (1 - weight) * cubic + (weight - o) * eps
+    h = (weight - o) * eta
     A = e / H
     return A, A * C - h, e + h, h
 
 
-def candidate(node, trial, o, rows, A3, tt, uu):
+def candidate(node, trial, o, rows, A3, tt, uu, cubic=E, weight=lam):
     v, G, b0, clo, chi, a5 = node
     T, F, a, d, c, R, J = trial
-    A, delta, D, h = cost(o)
-    require(0 < o <= lam and 0 <= A3 <= A <= 1 - o and delta >= 0 and D > 0 and R <= 0)
+    A, delta, D, h = cost(o, cubic, weight)
+    require(
+        0 < o <= weight and 0 <= A3 <= A <= 1 - o and delta >= 0 and D > 0 and R <= 0
+    )
     L, B, s, P, k = [A3 * x + (A - A3) * y for x, y in zip(*rows)]
     require(k >= 0 and 1 - h >= 0)
     beta = B + delta * F
@@ -128,7 +130,7 @@ def candidate(node, trial, o, rows, A3, tt, uu):
     fixed += (
         (o * eps * v * bA - delta * d) ** 2
         + (o * eps * v * bB - delta * rt[1] * c) ** 2
-    ) / price
+    ) / (weight * eta)
 
     # Maximize over the sixth attack first, then the visible cubic.
     def visible_part(t):
@@ -148,9 +150,9 @@ def candidate(node, trial, o, rows, A3, tt, uu):
     return fixed + max(map(visible_part, tt)) + max(map(remote_part, uu))
 
 
-def proposal(node, trial, o, rows, t, u):
+def proposal(node, trial, o, rows, t, u, cubic=E, weight=lam):
     # Minimize the centre quadratic over row weights. Only selects a rational trial.
-    A, d, D, _ = cost(o)
+    A, d, D, _ = cost(o, cubic, weight)
     _, F, _, _, _, R, _ = trial
     L, B, s, P, k = [x - y for x, y in zip(*rows)]
     S = (o * h0 * (t - stop) + d * R / eta) / h2
@@ -159,9 +161,13 @@ def proposal(node, trial, o, rows, t, u):
     return min(A, max(Q(0), Q(round(x * 10000), 10000)))
 
 
-def middle(trials, nodes, log, *, left=start, limit=limit):
+def middle(
+    trials, nodes, log, *, left=start, right=stop, limit=limit, cubic=E, weight=lam
+):
     require(0 < rt[0] and rt[0] ** 2 < 2 < rt[1] ** 2 and bB < 0)
-    require(0 <= left < stop and left**2 + Q(60, 100) ** 2 > PI4)
+    require(
+        0 <= left < right <= stop and 0 < weight < 1 and left**2 + Q(60, 100) ** 2 > PI4
+    )
     stats = []
 
     def cover(tl, th, ul, uh, depth):
@@ -176,11 +182,13 @@ def middle(trials, nodes, log, *, left=start, limit=limit):
         best = None
         for j in (380, 300, 250, 200, 150, 125, 225, 175):
             o = Q(j, 1000)
-            if o > lam or cost(o)[1] < 0:
+            if o > weight or cost(o, cubic, weight)[1] < 0:
                 continue
             for i, trial in enumerate(trials):
-                x = proposal(node, trial, o, rows, t, u)
-                mx = candidate(node, trial, o, rows, x, (tl, th), (ul, uh))
+                x = proposal(node, trial, o, rows, t, u, cubic, weight)
+                mx = candidate(
+                    node, trial, o, rows, x, (tl, th), (ul, uh), cubic, weight
+                )
                 if mx <= limit:
                     stats.append((mx, i, nodes.index(node), j))
                     log.append((*node, *trial, o, *rows[0], *rows[1], x))
@@ -196,7 +204,7 @@ def middle(trials, nodes, log, *, left=start, limit=limit):
             cover(tl, th, ul, u, depth + 1)
             cover(tl, th, u, uh, depth + 1)
 
-    cover(left, stop, Q(0), Q(6, 10), 0)
+    cover(left, right, Q(0), Q(6, 10), 0)
     print("Frozen cover", len(stats), "worst", show(max(stats)[0]), flush=True)
     for i, tag in [(1, "supports"), (2, "nodes"), (3, "weights")]:
         print(tag, sorted(set(x[i] for x in stats)), flush=True)

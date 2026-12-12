@@ -17,13 +17,13 @@ lam = Q(48, 100)
 limit = Q(712943838, 10**9)
 
 
-def support(cell):
+def support(cell, rate=E):
     x, i, n, k = cell
     m = Q(n, 10**8)
     L, B, _, rad = ROW[i]
     left = Q(x, 10**6)
-    require(E**2 * (PI4 - left**2) <= m**2 * rad)
-    price = rice.support(i, m, Q(k, 10**9))
+    require(rate**2 * (PI4 - left**2) <= m**2 * rad)
+    price = rice.support(i, m, Q(k, 10**9), rate)
     return m, L, B, ROW[i][2], rad, price
 
 
@@ -52,7 +52,7 @@ def gauss(n):
 
 def margins(x, y, vals):
     g = scaled_game()
-    scale = 1 + Q(3 * (x + y - 1680000), 4000000)
+    scale = 1 + max(Q(0), Q(3 * (x + y - 1680000), 4000000))
     require(1 <= scale <= Q(107, 100))
     r, e = arb(scale), arb(scale - 1)
     ends = [arb(z) / 10**6 for z in (x, y)]
@@ -85,19 +85,25 @@ def margins(x, y, vals):
     ]
 
 
-def run():
-    cells = [
-        tuple(map(int, row.split()))
-        for row in (HERE / "peaks.txt").read_text().splitlines()
-    ]
+def run(
+    *,
+    path=HERE / "peaks.txt",
+    rate=E,
+    weight=lam,
+    cap_limit=limit,
+    start=840000,
+    last=234
+):
+    cells = [tuple(map(int, row.split())) for row in path.read_text().splitlines()]
     cuts = [cell[0] for cell in cells] + [887000]
     require(cuts[0] == 810000 and Q(cuts[-1], 10**6) ** 2 > PI4)
-    require(840000 in cuts and 860000 in cuts and arb.pi() / 4 < arb(PI4))
+    require(834936 <= start <= 840000 and last <= 260)
+    require(start in cuts and 860000 in cuts and arb.pi() / 4 < arb(PI4))
     with get_context("fork").Pool(4) as pool:
-        trials = pool.map(support, cells)
+        trials = pool.starmap(support, [(cell, rate) for cell in cells])
     print("Cubic supports verified", len(cells), flush=True)
     scaled_game().prices()
-    ns = [*range(0, 110, 5), *range(110, 235)]
+    ns = [*range(0, 110, 5), *range(110, last + 1)]
     with get_context("fork").Pool(4) as pool:
         values = {n: tuple(map(arb, v)) for n, v in zip(ns, pool.map(gauss, ns))}
     print("Gaussian values verified", len(ns), flush=True)
@@ -106,16 +112,16 @@ def run():
     for x, y, trial in zip(cuts, cuts[1:], trials):
         require(x < y)
         m, L, B, e0, rad, price = trial
-        caps = margins(x, y, values) if 840000 <= x < 860000 else [G80, G80]
+        caps = margins(x, y, values) if start <= x < 860000 else [G80, G80]
         for z, cap in zip((x, y), caps):
             t = Q(z, 10**6)
-            cubic = t**2 - 2 * m * L * t + 2 * (m * B) ** 2 / E + m * price
-            total = (1 - lam) * cubic + lam * cap
+            cubic = t**2 - 2 * m * L * t + 2 * (m * B) ** 2 / rate + m * price
+            total = (1 - weight) * cubic + weight * cap
             stats.append((total, z, cubic, cap))
         log.append((Q(x, 10**6), Q(y, 10**6), m, L, B, e0, rad, price, *caps))
     worst, z, c, g = max(stats)
     print("Joint peak", show(worst), z, show(c), show(g), flush=True)
-    require(worst < limit)
+    require(worst < cap_limit)
     return log
 
 
