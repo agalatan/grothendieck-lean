@@ -3727,6 +3727,7 @@ import Grothe.LowerAnalytic.HalfTiltSpline
 import Grothe.LowerAnalytic.HalfTiltSquare
 import Grothe.LowerAnalytic.HalfTiltStandard
 import Grothe.LowerAnalytic.HalfTiltStein
+import Grothe.LowerAnalytic.HalfTiltSteinData
 import Grothe.LowerAnalytic.HalfTiltTail
 import Grothe.LowerAnalytic.HalfTiltTensor
 import Grothe.LowerAnalytic.HalfTiltThree

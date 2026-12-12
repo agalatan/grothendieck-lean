@@ -1,6 +1,6 @@
 # The identity-tail witness: start here
 
-The Lean lower bound K_G^ℂ > 1.4022124463 (`main_bounds`) uses the pure cubic witness and the node caps developed here. The earlier bound K_G^ℂ > 1.4020554349 retunes the identity-tail witness with the first-chaos projector and couples `(row06, row07)`, `(row07, row09)`, and `(row09, row13)` across the nineteen fourth-excess intervals with Stein plans priced at $\sqrt\pi/2$ under the sharp all-buffer PVD remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ ([historical constants](../../docs/CONSTANTS.md#other-numbers-you-will-meet)). An [earlier retuning](PRICED_RICE.md) coupled only rows `08` and `09`, and a [predecessor retuning](FIRST_CHAOS_RETUNING.md) used the unrestricted remote radius. Fourteen transported ordinates, a joint gate for rows 0.82 and 0.83 and the curvature of the central Schur complement gave the [scalar cap](CURVED_SCHUR.md). It replaced the cubic witness
+The Lean lower bound K_G^ℂ > 1.4022467891 (`main_bounds`) uses the pure cubic witness and the node caps developed here. The earlier bound K_G^ℂ > 1.4020554349 retunes the identity-tail witness with the first-chaos projector and couples `(row06, row07)`, `(row07, row09)`, and `(row09, row13)` across the nineteen fourth-excess intervals with Stein plans priced at $\sqrt\pi/2$ under the sharp all-buffer PVD remote cubic energy cap $\tau^2 + t^2 \le \pi/4$ ([historical constants](../../docs/CONSTANTS.md#other-numbers-you-will-meet)). An [earlier retuning](PRICED_RICE.md) coupled only rows `08` and `09`, and a [predecessor retuning](FIRST_CHAOS_RETUNING.md) used the unrestricted remote radius. Fourteen transported ordinates, a joint gate for rows 0.82 and 0.83 and the curvature of the central Schur complement gave the [scalar cap](CURVED_SCHUR.md). It replaced the cubic witness
 P₁,₀ − (149/200)P₂,₁, which gave 1.401700322371 with the same machinery (rows, node caps, law nodes). This folder
 records how the new witness was found and certified:
 
@@ -11,7 +11,7 @@ K ≈ 1.40212 (ledger 3.1). **The integer certificate is complete** (ledger 5.1)
 stays below the design target 5000/7009 (K > 1.4018) with a margin of 5.6·10⁻⁵; its exact maximum gives
 1/B = 1.4019105…. In the earlier calculation the central rows share nineteen fourth-excess intervals and gain a quadratic discount from the Schur curvature. The ordinary rows 13 and 14 share the amplitude interval containing their crossover. The final amplitude cover has 38 cells. The original identity-tail endpoint is 25000000000000/17831387166289 ([`SparseEnvelope.endpoint_eq`](https://github.com/agalatan/grothendieck-lean/blob/ea7efc4d3122d7b1512cf221de7b0f834db0addd/Grothe/Lower/Cert/SparseEnvelope.lean)). Ledger §6 records the node-cap port. The [physical residual-scale proof](PHYSICAL_RICE.md) gives the paper endpoint 100000000000000/71325509501647 with those same inputs.
 
-The current proof uses the node caps through $t=0.789$. The historical calculations here
+The current proof uses the node caps through $t=0.795$. The historical calculations here
 use the [archived price tables and certificate digest](code/stein-prices.json)
 from [the earlier proof](https://github.com/agalatan/grothendieck-lean/tree/ea7efc4d3122d7b1512cf221de7b0f834db0addd/Grothe/LowerAnalytic).
 The tables contain the nine original prices, both tables of 43 prices, the thirteen

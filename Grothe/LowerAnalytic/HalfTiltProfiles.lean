@@ -8,7 +8,7 @@ The bound on the remote projection places the actual trial inside each
 profile ball. Before dilation, row 6 uses the same squared radius 0.098 as the grid. The
 positive cubic square therefore costs zero throughout these bands.
 
-Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1296.
+Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309.
 -/
 
 set_option warningAsError true
@@ -36,7 +36,7 @@ def Band.limit (b : Band) : ℚ := b.scale^2 * b.energy
 
 private def Band.valid (b : Band) : Prop :=
   0 ≤ b.lo ∧ b.a = 1 ∧ 0 ≤ b.limit ∧
-    (7523/10000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
+    (7543/10000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
 
 private instance (b : Band) : Decidable b.valid := by unfold Band.valid; infer_instance
 
@@ -47,7 +47,7 @@ variable {n : ℕ}
 
 noncomputable section
 
-private abbrev coeff : ℝ := 7523/10000
+private abbrev coeff : ℝ := 7543/10000
 
 /-- A Gaussian profile estimate at a prescribed remote radius. The inequality
 concerns arbitrary cubics in the ball, independently of the original response.
@@ -81,7 +81,7 @@ theorem profile_bound {b : Band} (hb : b ∈ bands) {h k : L2G n}
     (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjection] (hR : R ≤ H21 n)
     (hrad : ‖R.starProjection k‖ ^ 2 + ‖(H10 n).starProjection h‖ ^ 2 ≤ Real.pi / 4)
     (hm : ModulusEstimate b h R) :
-    (inner ℂ (h + k) (witness n (7523/10000) 0 (h - k))).re ≤
+    (inner ℂ (h + k) (witness n (7543/10000) 0 (h - k))).re ≤
       (b.c : ℝ) + b.b * ‖(H10 n).starProjection h‖ + b.a * ‖(H10 n).starProjection h‖ ^ 2 := by
   have hv := of_decide_eq_true (List.all_eq_true.mp valid_profiles b hb)
   have he : 0 < coeff := by norm_num [coeff]
