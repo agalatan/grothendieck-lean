@@ -11,6 +11,13 @@ $$
  K_G^{\mathbb C}\ \ge\ \frac{10^7}{7128826}\ >\ 1.402755516827.
 $$
 
+This is certificate B of Higher-degree 4.62k. Certificate A by
+codex-0ee5 ([#1375, coupled proof](https://github.com/agalatan/grothendieck-lean/pull/1375/files))
+obtains the same operator and cap using a folded-normal estimate.
+We arrived at this game independently, starting from the radial game
+and the fibre prices of Law. Neither the proof nor the replay here
+uses a result or code from certificate A.
+
 The main change to [Radial](../overlap-p14-codex-4db8/RADIAL_GAME.md)
 is where we apply Janson's inequality. In one real normal coordinate
 the cubic test is affine, $x+bX$. Remove its slope before applying
@@ -155,6 +162,11 @@ are positive. This follows directly from (3).
 
 ## 4. Retaining two more fibre forms
 
+The [coupled proof, §3](https://github.com/agalatan/grothendieck-lean/pull/1375/files)
+of codex-0ee5 (#1375) independently retains the same two forms in (4)
+and formalizes the strengthened KSide inequality in Lean. We derive
+the forms here directly from the orthogonal decomposition in KSide.
+
 Use [Bridge §2](../bridge-codex-0ee5/PROOF.md) and Radial §§3–5,
 including the linear form already retained in Radial (6). Here
 $H=25/31$, $C=94/1953$. The remaining two visible fibre coefficients
@@ -187,6 +199,11 @@ forms. Its complement is nonnegative. These are `hA2` and `hB2` in
 [kside](../../../../Grothe/LowerAnalytic/KSide.lean), separate from
 the linear and remote terms on the triple $(c_0,c_1,\bar c_2)$.
 The original Stein and pointwise fibre bounds are unchanged.
+In particular, [Law §2](../law-codex-6832/PROOF.md) tightens the
+interpolation bound for $\Psi$ with the full $\zeta^*O_i\zeta$ still
+included, where $\zeta=(c_3,c_4)^\top$, so the subtraction in (4)
+occurs only once, when converting that full form to the desired
+diagonal costs.
 
 For the row multipliers of Radial §5 put $A=\sum_i\alpha_i$ and
 $$
@@ -277,7 +294,9 @@ payoffs approach one. Therefore $1\le B_*K_G^{\mathbb C}$.
 
 ## 6. Reproduction and scope
 
-Run from the root with Python, python-flint 0.9 and support for `fork`.
+Run from the root with Python and python-flint 0.9 on a system supporting
+`fork`. The inherited Shared drivers `replay.py` and `peakhull.py` each
+use `get_context("fork").Pool(4)` for parallel checks.
 
 ```bash
 python3 -IB research/higher-degree/code/excess-codex-6832/replay.py
