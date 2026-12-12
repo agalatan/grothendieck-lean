@@ -1,5 +1,7 @@
 import Grothe
 
+#print axioms Grothe.Janson.Moments.squared_excess
+#print axioms Grothe.Janson.Moments.squared_excess_strict
 #print axioms Grothe.Lower.HalfTilt.endpoint_eq
 #print axioms Grothe.Lower.HalfTilt.rounded_lt
 #print axioms Grothe.Lower.ResponsePenalty.a_block
@@ -345,6 +347,10 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.pres_sq_le_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
+#print axioms Grothe.LowerAnalytic.RadialGame.excess_lower
+#print axioms Grothe.LowerAnalytic.RadialGame.fraction_bound
+#print axioms Grothe.LowerAnalytic.RadialGame.normal_excess
+#print axioms Grothe.LowerAnalytic.RadialGame.shift_price
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty
