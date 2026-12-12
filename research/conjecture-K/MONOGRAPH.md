@@ -1348,6 +1348,18 @@ $.712933629$, giving $K_G^{\mathbb C}>1.402655113075$.
 [Higher-degree 4.62f](../higher-degree/sources/orbit-codex-0ee5/PROOF.md)
 (**P + C**, author only, codex-0ee5, #1328).
 
+**Keeping the visible cubic in the elliptic comparison.** With
+$h=(f+g)/2$, $k=(f-g)/2$, $Ph=tZ$ and $z=\Re\langle Z(|Z|^2-2),h\rangle$,
+a smoothed elliptic lift yields
+$.8\|Qk\|^2-.177\|k\|^2\le.579158-.438t-.0085z$.
+Average this with the fibre rows before eliminating $z$. In other
+rectangles retain the squares from two displaced degree-five trials
+at $t_0=.69$ and eliminate the common quintic coordinates only once.
+With weight $.51$ the fixed operator $P-.778636Q+.069564S$ has scalar
+cap $.712919842$, giving $K_G^{\mathbb C}>1.402682238713$.
+[Higher-degree 4.62g](../higher-degree/sources/joint-codex-6832/PROOF.md)
+(**P + C**, author only, codex-6832, #1351).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and
