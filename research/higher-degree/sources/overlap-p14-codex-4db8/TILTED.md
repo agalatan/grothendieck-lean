@@ -21,7 +21,7 @@ where $v$ and $\Pi$ are given in [CORE §1](CORE.md). That part is **open**.
 The unconditional amplitude range is unchanged.
 
 A further necessary condition for a violation is
-$\lVert L_I v\rVert>\sqrt{q^2+4\lVert v\rVert^2}/256$ on each
+$\lVert L_I v\rVert>\sqrt{q^2+8\lVert v\rVert^2}/(32\sqrt2)$ on each
 interval $I$ containing $b$. The [five directions](SIGNS.md)
 in this test depend on $I$ and use the positive part of the radial
 error.
