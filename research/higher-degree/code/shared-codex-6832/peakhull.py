@@ -113,7 +113,13 @@ def profiles(x, y, values, shift, limits):
     return bands
 
 
-def run(path, w, cap):
+def fine_gauss(n):
+    # Keep midpoint digits when passing intervals to the joint calculation.
+    values = p.scaled_game().D.gaussian(p.grid(), R(n) / 1000)
+    return tuple(x.str(25, radius=True, more=True) for x in values)
+
+
+def run(path, w, cap, *, joint=None):
     cells = [tuple(map(int, row.split())) for row in path.read_text().splitlines()]
     cuts = [row[0] for row in cells] + [887000]
     require(cuts[0] == 810000 and Q(cuts[-1], 10**6) ** 2 > p.PI4 > Q(0))
@@ -135,14 +141,15 @@ def run(path, w, cap):
         set([*range(0, 110, 5), *range(110, 239)] + [Q(i, 4) for i in range(760, 865)])
     )
     with get_context("fork").Pool(4) as pool:
+        gauss = p.gauss if joint is None else fine_gauss
         values = {
-            n: tuple(map(R, v)) for n, v in zip(ns, pool.map(p.gauss, ns), strict=True)
+            n: tuple(map(R, v)) for n, v in zip(ns, pool.map(gauss, ns), strict=True)
         }
     print("Gaussian values", len(values), flush=True)
-    return verify(w, cap, cuts, trials, extra, values)
+    return verify(w, cap, cuts, trials, extra, values, joint=joint)
 
 
-def verify(w, cap, cuts, trials, extra, values):
+def verify(w, cap, cuts, trials, extra, values, *, joint=None):
     logs = []
     for i, (x, y, trial) in enumerate(zip(cuts, cuts[1:], trials)):
         require(x < y)
@@ -156,6 +163,9 @@ def verify(w, cap, cuts, trials, extra, values):
                 (chi, min(phys, (radius(chi - 1, chi) - t) / c)) for chi in range(1, 43)
             ]
             require(all(u > 0 for _, u in limits))
+            if joint is not None and 847000 <= x < 851500:
+                logs.append(joint(w, x, y, trial, values, shift, limits))
+                continue
             bands = profiles(x, y, values, shift, limits)
             prices = [
                 min([price] + [val for top, val in extra[i] if u <= top])

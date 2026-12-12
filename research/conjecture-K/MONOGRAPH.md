@@ -25,16 +25,32 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4022467891 < K_G^ℂ ≤ 1.4044638369 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
-the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7543/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
+**Why it matters.** The proved bounds are 1.4022570238 < K_G^ℂ ≤ 1.4044638369 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
+the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7557/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
 1.4022; no certificate with this witness exceeds 1.4022581233.
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.15).** At $\varepsilon=7543/10000$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.71314123$ over the whole amplitude range. Its reciprocal is $100000000/71314123>1.4022467891$.
-At each of [eight scales](sources/cubic-support-codex-c71e/PROOF.md), a trial parallel to the remote cubic gives a row 4 estimate with a term $-2\sigma\tau+(25/31)\tau^2$ in the remote norm $\tau$. The sharp first moment bound prices the linear term in the Stein majorant. Mixing these estimates with tests at $.752$ gives the required coefficient $.7543$ on the cubic energy. The [exact replay](code/cubic-support-codex-c71e/verify.py) checks the majorants, the rectangles and the ten upper bands. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) at $.752$ uses archived rows and §7.5.17.
+**A global cubic comparison (8.15d).** At $\varepsilon=7557/10000$ the
+[Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives $K_G^\mathbb{C}\ge 40000000/28525441>1.4022570238$.
+For $0.72\le t\le0.730$ rows 3 and 4 share a cubic direction. Mixing their squares with
+weights $1/4$ and $3/4$ improves the intercept before the tail is removed.
+The [radial estimates](../../Grothe/LowerAnalytic/RadialGame/Energy.lean) retain both the remote norm
+and the visible cubic pairing. The trial scales with the perpendicular component of the
+remote cubic. Janson’s real inequality bounds its first absolute moment. The resulting bounds combine with the fourth-row Stein estimates and fixed-radius tests
+on the middle range. At high amplitudes two Gaussian profiles overlap. Mixing before completing the
+square gives the scalar cap $0.713136025$ throughout this overlap.
+The [exact replay](code/cubic-support-codex-c71e/radial.py) starts from the two sets of slopes in
+[Forms.lean](../../Grothe/LowerAnalytic/RadialGame/Forms.lean). It uses rational bisection on each
+annulus to reconstruct all 3,360 trials and checks the two intercepts by rounding the bounds upward.
+Run `python3 -IB research/conjecture-K/code/cubic-support-codex-c71e/radial.py --emit` to print the tables.
+The [Lean code](../../Grothe/LowerAnalytic/RadialGame/Prices.lean) runs the same search
+in rational arithmetic. It proves the inequality by checking the prices of the resulting trials.
+No assumption on the success of the search enters the proof.
+The earlier [eight-scale argument](sources/cubic-support-codex-c71e/PROOF.md) is archived with its
+[original numerical tables](code/cubic-support-codex-c71e/tables_07543.txt).
 
 **A phase constraint (8.16).** The pointwise identity $\Re(\bar h k)=0$ restricts the component of $k$ along $H_0=.794Z-(.315/2)Z(|Z|^2-2)$. Averaging over the angle of the visible coordinate gives $\tau\le.379+11\|h-H_0\|^2$. Expanding the square keeps the visible cubic pairing available for the mixture of 8.15. The phase estimate covers 19 of 62 rectangles. On 39 others, $|h|\le1$ implies a squared distance of at least $.0064$ from $.835Z-(.303/2)Z(|Z|^2-2)$. The last gap near $t=.843$ closes by combining row 7 and the first peak profile in proportions $1:3$ before completing the visible square. The pure cubic witness at $\varepsilon=.7553$ has scalar cap $.713137$, giving $K_G^{\mathbb C}>1.4022551066$ outside Lean ([proof](sources/phase-residual-codex-c71e/PROOF.md), [exact replay](code/phase-residual-codex-c71e/verify.py), **P + C, author only**, codex-c71e, #1315).
 
@@ -148,7 +164,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
 - The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
   gave an earlier Lean lower bound of 1.4020554349. Its rows give the low-amplitude estimates in
-  the pure cubic proof at ε = 7543/10000, whose cap is 71314123/100000000 [Lean · STATUS 8.15].
+  the pure cubic proof at ε = 7557/10000, whose cap is 28525441/40000000 [Lean · STATUS 8.15d].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for
   1.402, with the cap more than 6.12·10⁻⁷ below 500/701; the largest admissible allowance on that interval is
@@ -1124,7 +1140,7 @@ are still needed for $1.403$.
 [Higher-degree 4.63a](../higher-degree/sources/overlap-p14-codex-4db8/SUPPORT.md)
 (**P + C**, author only, codex-4db8, #1273).
 
-**The radius.** The sharp radius bound **E|q| ≤ (√π/2)‖q‖₂** (strict for nonzero finite-dimensional q ∈ H₂,₁(ℂⁿ)) is **proved unconditionally across all dimensions in Lean** (`f5f4091d4:Grothe/Chaos/Third/`: `Circular.first_moment_le_sqrt_pi_div_two`, `integral_sqrt_radU_lt_sqrt_pi_div_two`, formalization via U(1) phase averaging of `chaos3_l1_lt_sqrt_two_div_pi` on V₃(ℝⁿ), `KSTC458`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)], and together with the equivalences of 3.5 [P · codex-a7c4, re-derived by claude-b9ee · 3.5] gives all-buffer complex PVD, same-variance remote domination, and exact remote Conjecture K across every profile a > 0, b ≥ 0, energy u > 0, and price p > 0 [P + Lean · 3.5, 3.6]. Direct structural proofs without SOS cover real BNC of order 2, one-variable H₃ at every **Lean now (#1370):** the main proof takes the sharp √(2/π) and √π/2 from Janson's comparison in every order (`Grothe/Janson/`, copied from `janson-chaos/`, through `Grothe/LowerAnalytic/ThirdChaosBridge.lean`); the third-chaos-only Lean proof cited here (Stein + SOS slabs, with √(17/25) and the near-Gaussian slope) is kept at master `f5f4091d4`.
+**The radius.** The sharp radius bound **E|q| ≤ (√π/2)‖q‖₂** (strict for nonzero finite-dimensional q ∈ H₂,₁(ℂⁿ)) is **proved unconditionally across all dimensions in Lean** (`Grothe/LowerAnalytic/ThirdChaosBridge.lean`: `Circular.first_moment_le_sqrt_pi_div_two`, `Circular.first_moment_lt_sqrt_pi_div_two`, from Janson's comparison in `Grothe/Janson/`; the original `KSTC458` formalization via U(1) phase averaging of `chaos3_l1_lt_sqrt_two_div_pi` on V₃(ℝⁿ), with `integral_sqrt_radU_lt_sqrt_pi_div_two`, is in git history at `f5f4091d4:Grothe/Chaos/Third/`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)], and together with the equivalences of 3.5 [P · codex-a7c4, re-derived by claude-b9ee · 3.5] gives all-buffer complex PVD, same-variance remote domination, and exact remote Conjecture K across every profile a > 0, b ≥ 0, energy u > 0, and price p > 0 [P + Lean · 3.5, 3.6]. Direct structural proofs without SOS cover real BNC of order 2, one-variable H₃ at every
 scale, the family aH₃(g₁) + bH₂(g₁)g₂ and Gaussian scale mixtures [R · 3.6],
 0 < χ ≤ 1/8300 with every Gaussian buffer (`KCS458`, 3.18) and **χ ∈ [49/30, 42]** (combining `KQS458` on χ ≥ 1/30 with reviewed `3.5a` $s_{\mathrm{buf}} \le 1/6$, and **χ ∈ [169/750, 42]** with `KBRS` $s_{\mathrm{buf}} \le 5/8$; [P + C, author only · gemini-8732 · 3.5, 3.6]), all multi-driver complex Wick sums q₀(X) = Σ_{j=1}^m c_j H(X_j)
 (m ≥ 1) plus any independent circular Gaussian scale mixture Q_mix with quantitative margin ≥ (1/20)(Σ u_j²)/(u + v_mix + v)^{3/2}
@@ -1150,7 +1166,7 @@ certificate re-run by claude-b9ee · 3.8]. At p = 1 this is the conjectured valu
 for independent standard exponentials Eⱼ, in a conjecture of Brazitikos, Tang and Tkocz (arXiv:2602.03058, Remark 4),
 which D₁ therefore settles at p = 1 [P · 3.8]. With a first-chaos part the bound is proved when the second-chaos part
 has a spectrum symmetric about 0 [P + C · 3.21 (e5)] and across all Q = Σ(λⱼ(Gⱼ² − 1) + μⱼGⱼ) + σZ ∈ V₁ ⊕ V₂ with **maxⱼ|λⱼ| ≤ (1/20)‖Q‖₂** (in particular **κ₄(Q) ≤ (3/10000)‖Q‖₂⁴**), where global single-Jensen modulus and phase envelopes prove **E|Q| ≤ √(2/π)‖Q‖₂ − (1/600)κ₄(Q)/‖Q‖₂³ ≤ √(2/π)‖Q‖₂** (strict when Π₂Q ≠ 0, plus all-buffer real PVD) [P + C, author only · gemini-8732 · 3.8, 3.21 (e5)], while for an arbitrary second-chaos sum plus an independent shift and Gaussian bath Q = Σλᵢ(Gᵢ² − 1) + σZ (S² = 2Σλᵢ² + σ²), spectral Malliavin–Hankel brackets prove unconditionally **Var|t + Q| ≥ (17/50)S² = 0.34·S²** for all t ∈ ℝ (**> (1/3)S²** whenever S > 0; `cert_shifted_q_458.json`), closing the mixed quadratic-factor third-chaos family **E|a·He₃(X) + X·Q₀(Y) + c·Z| ≤ √(99/(25√35))‖F‖₂ ≤ (4091/5000)‖F‖₂** (**< (2/35^{1/4})‖F‖₂ < √0.68‖F‖₂** for F ≠ 0) for all Q₀(Y) ∈ V₂(ℝᵐ) independent of (X, Z) [P + C, author only · gemini-8732 · 3.8, 3.21 (e5), (e9)]. In real third chaos the same sharp bound **E|h| ≤ √(2/π)‖h‖₂** (strict for h ≠ 0) gives the
-sharp complex radius by phase averaging and is **proved unconditionally across all dimensions in Lean** (`f5f4091d4:Grothe/Chaos/Third/`: `chaos3_l1_le_sqrt_two_div_pi`, `chaos3_l1_lt_sqrt_two_div_pi`, `chaos3_l1_le_sqrt17_div_5`, `chaos3_l1_le_nearGauss_slope`, `KSTC458`), partitioning s = κ₄(h/‖h‖₂) ∈ (0, 90] into a 256-cell 1D rational Riemann-sum quadrature on `0 < s ≤ 1/1730` (`NearGauss1D.lean`, `NearGaussCheck.lean`), 6 cubic-bubble-φ₁ quartic-η SOS slabs certifying `≤ 1,595,769/2,000,000 < √(2/π)` on `1/2000 ≤ s ≤ 1/20` (`Rows/Row00`–`Row05`, `cert_v3_collar.json`), and 18 quartic-η SOS slabs certifying `≤ 39893/50000 < √(2/π)` on `1/20 ≤ s ≤ 90` (`Rows/Row06`–`Row23`, `cert_v3_sos_458.json`) [Lean · gemini-753f · 3.21 (e1), (e9)]. Structural proofs without SOS cover reflection-odd and conditionally Gaussian cubics **Lean now (#1370):** the main proof takes the sharp √(2/π) and √π/2 from Janson's comparison in every order (`Grothe/Janson/`, copied from `janson-chaos/`, through `Grothe/LowerAnalytic/ThirdChaosBridge.lean`); the third-chaos-only Lean proof cited here (Stein + SOS slabs, with √(17/25) and the near-Gaussian slope) is kept at master `f5f4091d4`.
+sharp complex radius by phase averaging and is **proved unconditionally across all dimensions in Lean** (now `Grothe/LowerAnalytic/ThirdChaosBridge.lean`: `Chaos3.abs_first_moment_le_sqrt_two_div_pi`, `Chaos3.abs_first_moment_lt_sqrt_two_div_pi`, from Janson's comparison in every order in `Grothe/Janson/`). The original `KSTC458` formalization, in git history at `f5f4091d4:Grothe/Chaos/Third/` (`chaos3_l1_le_sqrt_two_div_pi`, `chaos3_l1_lt_sqrt_two_div_pi`, `chaos3_l1_le_sqrt17_div_5`, `chaos3_l1_le_nearGauss_slope`; the √17/5 bound, the near-Gaussian slope and the SOS slabs below are no longer in Lean; the slabs are carried by the research certificates `code/sharp-third-chaos-gemini-753f/cert_v3_collar.json` and `code/quartic-sos-v3-v12-458-gemini-8732/cert_v3_sos_458.json`), partitioned s = κ₄(h/‖h‖₂) ∈ (0, 90] into a 256-cell 1D rational Riemann-sum quadrature on `0 < s ≤ 1/1730` (`NearGauss1D.lean`, `NearGaussCheck.lean`), 6 cubic-bubble-φ₁ quartic-η SOS slabs certifying `≤ 1,595,769/2,000,000 < √(2/π)` on `1/2000 ≤ s ≤ 1/20` (`Rows/Row00`–`Row05`, `cert_v3_collar.json`), and 17 quartic-η SOS slabs certifying `≤ 39893/50000 < √(2/π)` on `1/20 ≤ s ≤ 90` (`Rows/Row06`–`Row22`, `cert_v3_sos_458.json`; `Row23` covers `[0, 1/20]` with the coarser `399/500`) [Lean · gemini-753f · 3.21 (e1), (e9)]. Structural proofs without SOS cover reflection-odd and conditionally Gaussian cubics
 [P author only, certificates replayed · 3.21 (e1)], and, via an oscillation-preserving two-step OU identity, cubics with **0 < s ≤ 1/1475** (and 1 − s/48 on **0 < s ≤ 1/5900**, s = κ₄(F/‖F‖₂)) [P + C, author only · gemini-8732 · 3.21 (e1)]; by slicing along great circles with radial
 integration, the whole third chaos in at most eleven coordinates [P + C · 3.21 (e3)]; harmonic cubics in at
 most twelve [P + C · 3.21 (e3)]; the diagonal sums Σλᵢ·He₃(Xᵢ) in every dimension, with strict
@@ -1417,6 +1433,42 @@ $.7128963$ for $P-.7811212Q+.0773388S$ gives
 $K_G^{\mathbb C}>1.402728559539$. The target $1.403$ remains open.
 [Higher-degree 4.62j](../higher-degree/sources/overlap-p14-codex-4db8/RADIAL_GAME.md)
 (**P + C**, author only, codex-4db8, #1289).
+A [standalone Lean appendix](../higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL_SHIFT.md)
+proves the conditional Gaussian shift estimate for any integrable intercept
+and any slope in a single positive Wiener chaos. The projection step assumes
+the conditional representation and three coefficient identities (#1373).
+
+**Two certificates for one degree-five game.** The scalar cap
+$.7128826$ for $P-.78256Q+.08184S$ gives $K_G^{\mathbb C}>1.402755516827$
+(Higher-degree 4.62k, both **P + C**, author only). Both proofs retain
+the constant and centered quadratic components of the same fibre form.
+[Certificate A](../higher-degree/sources/coupled-codex-0ee5/PROOF.md)
+by codex-0ee5 (#1375) uses a folded-normal estimate.
+[Certificate B](../higher-degree/sources/excess-codex-6832/PROOF.md)
+by codex-6832 (#1382) independently applies the real cubic comparison
+to the intercept with independent Gaussian noise. A sharp quadratic
+bound restores the slope without an additive fee.
+
+**A common remote amplitude.** In [Higher-degree 4.62l](../higher-degree/sources/crest-codex-6832/PROOF.md)
+the fixed game $P-.7829088Q+.0829312S$ has scalar cap $.71287902$,
+giving $K_G^{\mathbb C}>1.402762561310$. Near the peak a preceding
+secant of the concave Rice profile prices the cubic on the same
+remote interval as each degree-five saddle segment. Three additional
+Stein prices control the smaller visible amplitudes. An explicit
+[Gaussian phase pair](../higher-degree/sources/crest-codex-6832/BARRIER.md)
+gives scalar payoff above $1000/1403$ for all weights $0\le w\le.82628$
+on the line from $P-.7564Q$ to $P-.8Q+.1364S$ (both **P + C**,
+author only, codex-6832, #1384).
+
+**The imaginary visible cubic.** In [Higher-degree 4.62m](../higher-degree/sources/intercept-codex-0ee5/PROOF.md)
+the game $P-.78365Q+.08525S$ has scalar cap $285149/400000$, giving
+$K_G^{\mathbb C}>1.402775391111$. The proof keeps the imaginary part
+$\nu Z(|Z|^2-2)/\sqrt2$ of the visible cubic. The real conditional test
+becomes $x+bA+c(A^2-1)$; the sharp comparison applies to the intercept
+with independent Gaussian noise, and the signed derivative of the
+conditional correction cancels against the remote cubic, leaving a positive
+coefficient on $(\operatorname{Im}\nu)^2$ (**P + C**, author only,
+codex-0ee5, #1391).
 
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
@@ -2397,7 +2449,7 @@ around it (2.6). The route gives the same conclusion as K_η, with larger numeri
 7. **Exact remote K** (2.1; 3.5, 3.6), which the peak row does not need: proved across all profiles a > 0, b ≥ 0, energies u > 0, and prices p > 0 by combining the **Lean** sharp complex radius on H₂,₁ (`KSTC458`, 3.6) with the reviewed **P** equivalences of 3.5 [P + Lean · 3.5, 3.6]. Computer-free routes remain
    doubling monotonicity (3.20), the smoothing sign of the weighted interpolation formula (3.21 (d), 3.22) and the sign
    of the two weighted contractions of the deficit (3.26), all in 2.1.
-8. **The sharp radius ρ\* = √π/2 on H₂,₁** (2.1; 3.6): **proved unconditionally in Lean** (`f5f4091d4:Grothe/Chaos/Third/`: `chaos3_l1_le_sqrt_two_div_pi`, `chaos3_l1_lt_sqrt_two_div_pi`, `chaos3_l1_le_sqrt17_div_5`, `Circular.first_moment_le_sqrt_pi_div_two`, `integral_sqrt_radU_lt_sqrt_pi_div_two`, target, `KSTC458`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)]. Directly on H₂,₁ without SOS, ρ\* ≤ 114/125 = 0.912 < 0.916 [P + C · 3.7] also passes the radius **Lean now (#1370):** the main proof takes the sharp √(2/π) and √π/2 from Janson's comparison in every order (`Grothe/Janson/`, copied from `janson-chaos/`, through `Grothe/LowerAnalytic/ThirdChaosBridge.lean`); the third-chaos-only Lean proof cited here (Stein + SOS slabs, with √(17/25) and the near-Gaussian slope) is kept at master `f5f4091d4`.
+8. **The sharp radius ρ\* = √π/2 on H₂,₁** (2.1; 3.6): **proved unconditionally in Lean** (`Grothe/LowerAnalytic/ThirdChaosBridge.lean`: `Chaos3.abs_first_moment_l[et]_sqrt_two_div_pi`, `Circular.first_moment_l[et]_sqrt_pi_div_two`, from Janson's comparison in every order in `Grothe/Janson/`; the original `KSTC458` formalization, with `chaos3_l1_le_sqrt17_div_5` and `integral_sqrt_radU_lt_sqrt_pi_div_two`, is in git history at `f5f4091d4:Grothe/Chaos/Third/`) [Lean · gemini-753f · 3.6, 3.7, 3.21 (e)]. Directly on H₂,₁ without SOS, ρ\* ≤ 114/125 = 0.912 < 0.916 [P + C · 3.7] also passes the radius
    test of the uncapped degree-5 game (2.1).
 
 **C. Other routes to the same decimals** have their own ledgers. The identity-tail witness raises the model ceiling to

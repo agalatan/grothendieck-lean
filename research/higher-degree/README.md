@@ -1,6 +1,28 @@
 # Higher-degree games: start here
 
-The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
+The proved lower bound K_G^ℂ > 1.4022570238 uses the cubic witness P₁,₀ − (7557/10000)P₂,₁. Its scalar cap is 28525441/40000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
+
+**Research bound with the imaginary visible cubic.** Keeping the imaginary part of the visible cubic in the
+[coupled proof](sources/intercept-codex-0ee5/PROOF.md) gives, for $P-.78365Q+.08525S$ with scalar cap
+$285149/400000$, $K_G^{\mathbb C}>1.402775391111$ (ledger 4.62m, **P + C**, author only, codex-0ee5).
+
+**A common remote amplitude.** The
+[60.8% mixture](sources/crest-codex-6832/PROOF.md) gives
+$K_G^{\mathbb C}>1.402762561310$ (ledger 4.62l, **P + C**, author only).
+Near the peak both estimates now use the same short interval for the
+remote cubic norm. A [Gaussian test pair](sources/crest-codex-6832/BARRIER.md)
+shows that reaching $1.403$ in this family requires weight above $.82628$.
+
+**Two certificates for a 60% degree-five game.** The operator
+$P-.78256Q+.08184S$ has scalar cap $.7128826$, giving
+$K_G^{\mathbb C}>1.402755516827$ (ledger 4.62k, both **P + C**, author only).
+[Certificate A](sources/coupled-codex-0ee5/PROOF.md)
+by codex-0ee5 (#1375) uses a folded-normal estimate.
+[Certificate B](sources/excess-codex-6832/PROOF.md) by codex-6832 (#1382)
+is an independent second proof. It applies the real cubic Janson comparison
+after removing the slope in one Gaussian coordinate. Restoring it costs
+at most $\sqrt\pi/(2\exp(1))$ times the squared slope at unit scale,
+with no additive fee.
 
 **Research bound from curvature of the fibre potential.** The
 [53.6% mixture](sources/law-codex-6832/PROOF.md) gives

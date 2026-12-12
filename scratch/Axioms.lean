@@ -345,6 +345,13 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.pres_sq_le_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
+#print axioms Grothe.LowerAnalytic.RadialGame.energy_le
+#print axioms Grothe.LowerAnalytic.RadialGame.integral_le_fee
+#print axioms Grothe.LowerAnalytic.RadialGame.planes
+#print axioms Grothe.LowerAnalytic.RadialGame.quarter_turn
+#print axioms Grothe.LowerAnalytic.RadialGame.quarter_turn_scaled
+#print axioms Grothe.LowerAnalytic.RadialGame.remote_loss
+#print axioms Grothe.LowerAnalytic.RadialGame.schedules_checked
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty
@@ -400,6 +407,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.fn_eq_sum
 #print axioms Grothe.LowerAnalytic.gE_SU
 #print axioms Grothe.LowerAnalytic.gE_rotD
+#print axioms Grothe.LowerAnalytic.gateRemainder_nonneg
 #print axioms Grothe.LowerAnalytic.gaussian_gramInputs
 #print axioms Grothe.LowerAnalytic.gaussian_moments
 #print axioms Grothe.LowerAnalytic.gaussian_steinInputs
@@ -425,6 +433,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.integral_two_linear
 #print axioms Grothe.LowerAnalytic.joint_scalar
 #print axioms Grothe.LowerAnalytic.kside
+#print axioms Grothe.LowerAnalytic.kside_with_gate_remainders
 #print axioms Grothe.LowerAnalytic.majEll_le_psiT_of_le
 #print axioms Grothe.LowerAnalytic.massRow_frame
 #print axioms Grothe.LowerAnalytic.nodeCapNu_of_rangeOK

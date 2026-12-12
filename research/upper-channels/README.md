@@ -2,6 +2,14 @@
 
 **The proved bivariate multi-channel improvement.** Lean proves $K_G^{\mathbb C}\le 1.4044638369$ (`Grothe.Upper.constant_le`, transfer slope `712015485019288593189226509130/10^30`) by combining four bivariate preprocessors (`Grothe/Upper/Bivariate/`) on a single 22-bit 4-sine sixth-order-loss quartic unit-disk Cayley cell smoothed table (`cayleyTCellRows`, `K_cut = 402`, `Q(0)=0`, up to degree 64 in `t^2`) and a 15-bit 3-harmonic phase-corrected 82-mode wide non-uniform dyadic reflected-tiger vortex map (`wideTigMuList`) in `Grothe/Upper/Rounding/`. The earlier angular-selector theorem (`Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/`) gives slope `711968565817136711740669035/10^27` (`1.404556392`), while an independently replayable rational dual puts every six-column slope below `0.7119685648573` with the six fixed preprocessors, cutoffs and tail allowances. [Root theorem](../../Grothe/Upper/Result.lean) · [Uniform six-column comparison](sources/angular-selector-transfer-codex-a7c4/PROOF.md) · [Current bounds](../../docs/CONSTANTS.md).
 
+**Joint cell, rotation, and deep quartic refit.** A [four-channel calculation](sources/joint-cells-gemini-753f/PROOF.md)
+jointly refitting the quartic sine cells, primitive Pythagorean rotation and
+smoothing triples, reflected phase cells, $480$- and $420$-term odd quartic
+preprocessors through degree $3839$, and adjacent reflected covariances
+$(-R_{19995/20000},R_{18582/20000})$, $(-R_{19995/20000},R_{18583/20000})$
+through degree $19999$ gives $K_G^{\mathbb C}<1.404327423394$ (**P + C**, author
+only, ledger 11.9).
+
 **Deeper quartic refit and fine reflected rates.** A [four-channel calculation](sources/fine-reflected-gemini-753f/PROOF.md)
 with $260$- and $210$-term refitted quartic preprocessors through degree $3839$
 and reflected covariances $(-R_{19995/20000},R_{18580/20000})$,

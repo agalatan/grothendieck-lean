@@ -1,6 +1,6 @@
 """Replay the bounds in Grothe.Lower.HalfTilt for #1309 (codex-c71e).
 
-Uses the integer Rice evaluation from #1296. Reads the actual Lean constants
+Uses the integer Rice evaluation from #1296. Reads the archived #1309 Lean tables
 and majorants, and checks the latter with rational Bernstein coefficients.
 The analytic inputs, including the quadrature error, are proved in Lean.
 """
@@ -13,6 +13,7 @@ import re
 import runpy
 
 HERE = Path(__file__).resolve().parent
+ARCHIVE = HERE / "tables_07543.txt"
 BASELINE = runpy.run_path(str(HERE.parent / "cubic-envelope-codex-c71e/verify.py"))
 rice = BASELINE["rice"]
 LOWER = BASELINE["LOWER"]
@@ -153,7 +154,7 @@ def check_low():
     rows = [(Q(1, 8), Q(0), Q(1, 2) + mass + Q(1, 32))]
     rows += [tuple(map(Q, line.replace(" ", "").split(",")))
              for line in re.findall(r"⟨([-0-9/, ]+)⟩", table)]
-    source = (ANALYTIC / "HalfTiltRetune.lean").read_text()
+    source = ARCHIVE.read_text()
     cells = source.split("private def cells : List Cell :=", 1)[1].split("]", 1)[0]
     left = Q(0)
     ratio = EPS / H
@@ -177,7 +178,7 @@ def check_low():
 
 def check_grid():
     ell, beta, planes = check_planes()
-    source = (LOWER / "HalfTiltGrid.lean").read_text()
+    source = ARCHIVE.read_text()
     literal = source.split("private def grid : List Strip := ")[1].split("\n]\n")[0] + "\n]"
     literal = re.sub(r"(?:some )?(\w+)(?=, ⟨)", r'"\1"', literal)
     grid = json.loads(literal.replace("⟨", "[").replace("⟩", "]"), parse_float=Q)
@@ -222,7 +223,7 @@ def check_grid():
 
 
 def check_bands():
-    source = (ANALYTIC / "HalfTiltGlobal.lean").read_text()
+    source = ARCHIVE.read_text()
     table = source.split("def bands : List Band := [", 1)[1].split("]", 1)[0]
     bands = re.findall(r"⟨([-0-9., ]+)⟩", table)
     assert len(bands) == 10
