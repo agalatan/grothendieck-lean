@@ -314,8 +314,14 @@ $3.05$. Displaced checks the conditional inequalities with these prices.
 In the last line of [Conditional §2](../overlap-p14-codex-4db8/CONDITIONAL.md)
 the integral of the squared lift is $\chi/4$. Keeping this mass before
 the final relaxation to $42/4$ gives (6). In particular (6) bounds the
-completed squares on the whole response space. We may therefore apply
-it to $y/(1-\gamma)$ with $\gamma=.26$. By homogeneity,
+completed squares on the whole response space. Set $\gamma=.26$ and
+$r=1-\gamma$. Apply (6) at $ry$. By homogeneity,
+$$
+ r\bigl(\Delta+\mathcal L(y)-\mathcal Q(y)\bigr)
+ =\Delta+\mathcal L(ry)-\mathcal Q(ry)-\gamma\Delta
+   -\gamma r\mathcal Q(y).
+$$
+Dividing by $r>0$ gives
 $$
  \Delta+\mathcal L(y)-\mathcal Q(y)
  \le\frac{.002165\,\chi\sigma^4/16-\gamma\Delta}{1-\gamma}
@@ -553,10 +559,12 @@ checks the entire domain, including the radial tails. A failed search
 or a failed check establishes no bound.
 
 Run these commands from the repository root in an environment with
-the pinned Lean and Python 3.12. The author's search used NumPy
-2.3.5, SciPy 1.17.0, Clarabel 0.11.1 and python-flint 0.9.0 on Linux.
-Both scripts use fork. The verifier needs only python-flint and the
-Python standard library. The generator creates a new local directory.
+the pinned Lean and Python 3.12. The generator requires NumPy, SciPy,
+Clarabel and python-flint. The tested versions on Linux were 2.3.5,
+1.17.0, 0.11.1 and 0.9.0 respectively. It creates a new local directory
+and forks five workers for the fibre searches, then six for the radial
+searches. The verifier also uses fork and needs only python-flint and
+the Python standard library.
 The counts above describe one run and may vary with solver versions.
 
 ~~~sh
