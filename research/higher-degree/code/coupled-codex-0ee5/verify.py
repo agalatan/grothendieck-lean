@@ -131,7 +131,9 @@ def insert(mat, form, perm):
 
 
 def trial(item, table, nodes):
-    ref, rows, params = item
+    ref, rows, params, *tags = item
+    require(len(tags) <= 1)
+    mode = tags[0] if tags else None
     require(type(ref) is int and all(type(x) is int for x in params))
     lam, tc = Q(ref, 10**6), g.end
     require(0 < lam <= tc)
@@ -171,17 +173,23 @@ def trial(item, table, nodes):
     require(min(e0, jk, jh) > 0 and min(m, p) >= 0)
     price, rx, ry = moments(curve, m, L, B, D)
     rem, imag, real, hol, pure, mix = blocks(rx, ry)
-    rho = projection.RHO
+    ci, cr, cd, cl, cv, fee = projection.weights(lam, mode)
+    require(min(ci, cr, cd, cl, cv, fee) >= 0)
     root = R(2).sqrt()
     # Keep both odd gate surpluses in kside. The visible coordinates are reversed.
-    positive(imag + diagonal(cp - h - A * H, jk) + O)
-    positive(real + diagonal(cp * lam / (lam + 2 * rho) - h - A * H, jk) + O)
-    positive(hol + diagonal(cp * lam / (lam + rho) - h, jk, jk))
+    positive(imag + diagonal(cp * ci - h - A * H, jk) + O)
+    positive(real + diagonal(cp * cr - h - A * H, jk) + O)
+    positive(hol + diagonal(cp * cd - h, jk, jk))
     insert(pure, O, [1, 0])
-    positive(pure + diagonal(-h - A * H, p + A, jk))
+    positive(pure + diagonal(cp * cv - h - A * H, p + A, jk))
+    if cv:
+        # Only the imaginary visible block has the extra projection.
+        pure_real = blocks(rx, rx)[4]
+        insert(pure_real, O, [1, 0])
+        positive(pure_real + diagonal(-h - A * H, p + A, jk))
     insert(mix, M, [2, 0, 1])
     v = Matrix([[1], [-root], [0], [0], [0]])
-    mix += v * v.transpose() * R(cp / (3 + 2 * rho / lam))
+    mix += v * v.transpose() * R(cp * cl)
     positive(mix + diagonal(-e0 + N * aa, -e0 + N * aa, 1 - N, jk, jk))
 
     # The retained cubic cost excludes the remote cubic, and jk+N*eta=j.
@@ -190,7 +198,7 @@ def trial(item, table, nodes):
     positive(xx)
     inverse = xx.inv()
     d1, d2 = [eps * v0 * Q(x, 10**6) for x in (65846, 37758)]
-    base = R(jh + cost + cp * (lam**2 + 2 * projection.FEE * lam) - D0 * a5 / eta)
+    base = R(jh + cost + cp * (lam**2 + 2 * fee * lam) - D0 * a5 / eta)
     base += R(cp) * R.pi() / 4 + price
     base += R(N * (G - tc**2 + 2 * b0 * tc - (d1**2 + d2**2) / eta))
 
@@ -312,35 +320,37 @@ def low(folder):
         )
 
 
-def middle():
+def middle(mixed_limit=Q(713, 1000)):
     require(prism.five == Q(1000, 1403) - Q(1, 100000) and prism.switch == Q(3, 4))
     # Replay the Prism algorithm with tighter stopping values on both intervals.
     old = prism.mixed, prism.pure
     try:
-        prism.mixed, prism.pure = Q(713, 1000), Q(713072, 10**6)
+        prism.mixed, prism.pure = mixed_limit, Q(713072, 10**6)
         prism.middle(weight=w, cap=cap)
     finally:
         prism.mixed, prism.pure = old
 
 
-def main():
+def replay(folder, *, mixed_limit=Q(713, 1000), peak_test=None):
     if not __debug__:
         raise RuntimeError("Enable assertions in inherited checks")
     require(
         (H, C, E, eps, eta, g.end)
         == (Q(25, 31), Q(94, 1953), Q(7564, 10000), Q(4, 5), Q(341, 2500), Q(69, 100))
     )
-    require(
-        0 < cap
-        and 0 < lower < 1 / cap
-        and (e, j) == (Q(78256, 100000), Q(8184, 100000))
-    )
+    require(0 < cap and 0 < lower < 1 / cap)
+    low(folder)
+    middle(mixed_limit)
+    peak = shared.peakhull.run(joint.orbit / "peaks.txt", w, cap, joint=peak_test)
+    require(peak < cap)
+    print("PASS  K >", prism.show(lower), "reciprocal", prism.show(1 / cap), flush=True)
+
+
+def main():
+    require((e, j) == (Q(78256, 100000), Q(8184, 100000)))
     if len(sys.argv) != 2:
         raise SystemExit("Pass the local directory produced by generate.py")
-    low(Path(sys.argv[1]))
-    middle()
-    shared.peakhull.run(joint.orbit / "peaks.txt", w, cap)
-    print("PASS  K >", prism.show(lower), "reciprocal", prism.show(1 / cap), flush=True)
+    replay(Path(sys.argv[1]))
 
 
 if __name__ == "__main__":
