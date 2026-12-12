@@ -446,7 +446,7 @@ inline I norm_prob_iv(double a, double b) {
 }
 
 // ============================================================================
-// 3. Monotone Radial Table + Certified 10-Term Exponential Basis for Pure Kernels
+// 3. Monotone Radial Table + Certified 16-Term Exponential Basis for Pure Kernels
 // ============================================================================
 struct RadialPoint {
   double s_lo, s_hi;   // t * (a + b*t)^2
@@ -462,9 +462,10 @@ struct PureKernelTable {
   };
   std::vector<VCell> cells;
   double vmax;
+  double eq5_v63_25_lo = 0.0;
 
-  // Certified 11-term exponential decomposition on v >= 0 with 5-scale error envelope:
-  //   |f(v) - sum_j c_j exp(-mu_j v)| <= e0*e^{-2.5v} + e1*e^{-0.8v} + e2*e^{-0.3v} + e3*e^{-0.06v} + e4
+  // Certified 16-term exponential decomposition on v >= 0 with 5-scale error envelope:
+  //   |f(v) - sum_j c_j exp(-mu_j v)| <= e0*e^{-2.5v} + e1*e^{-0.8v} + e2*e^{-0.3v} + e3*e^{-0.03v} + e4
   static constexpr int NMU = 16;
   std::array<I, NMU> mus;
   I lam1, lam2, lam3, lam4;
@@ -670,6 +671,42 @@ struct PureKernelTable {
       }
       cells[iv] = {sum_p + p_tail, sum_k1_0 + k10_tail, sum_k1_u + k1u_tail,
                    sum_k2_0 + k20_tail, sum_k2_u + k2u_tail};
+    }
+
+    // Singleton enclosure of PROOF.txt eq. (5) weighted, shifted u = 0^+ ratio at witness v_* = 63/25:
+    //   ((3/16) * v * (k_{1,0}(v)^2 + k_{2,0}(v)^2) / (19/20 + v/5) - (1/1000)*pi*(v - 73/25)) / p_0(v)
+    {
+      static const I pi = verified_pi();
+      const I vw = rat_i(63, 25);
+      I sp_w(0.0), sk10_w(0.0), sk20_w(0.0);
+      size_t lo_idx = 0;
+      for (size_t iy = 0; iy + 1 < ys_fine.size(); ++iy) {
+        double y0 = ys_fine[iy], y1 = ys_fine[iy + 1];
+        I dy(sub_dn(y1, y0), sub_up(y1, y0));
+        double s_min = add_dn(vw.l, mul_dn(y0, y0));
+        double s_max = add_up(vw.h, mul_up(y1, y1));
+        while (lo_idx + 1 < pts.size() && pts[lo_idx + 1].s_hi <= s_min) ++lo_idx;
+        size_t hi_idx = lo_idx;
+        while (hi_idx + 1 < pts.size() && pts[hi_idx].s_lo < s_max) ++hi_idx;
+        const auto& L = pts[lo_idx];
+        const auto& H = pts[hi_idx];
+        I t_iv(L.t.l, H.t.h), R_iv(L.R.l, H.R.h);
+        I th_iv(H.th.l, L.th.h), f_iv(H.f.l, L.f.h), j_iv(H.j_ig.l, L.j_ig.h), z_iv(H.z_ab.l, L.z_ab.h);
+        I w2 = I(2.0) * dy * f_iv;
+        sp_w = sp_w + w2 * th_iv;
+        I a1_0 = I(1.0) + I(0.5) * th_iv * (I(1.0) + R_iv) - z_iv - t_iv * th_iv;
+        I a2_0 = I(1.0) + I(1.5) * R_iv - t_iv * th_iv;
+        sk10_w = sk10_w + w2 * a1_0 - I(0.5) * dy * j_iv;
+        sk20_w = sk20_w + w2 * a2_0 * inv_s2 - I(0.5) * rho * (w2 * th_iv + dy * j_iv);
+      }
+      I p0_w  = sp_w   + p_tail;
+      I k10_w = sk10_w + k10_tail;
+      I k20_w = sk20_w + k20_tail;
+      require(p0_w.l > 0.0, "PROOF.txt eq. (5) witness p_0(63/25) lower bound <= 0");
+      I w_eq5 = rat_i(19, 20) + vw * rat_i(1, 5);
+      I shift_eq5 = rat_i(1, 1000) * pi * (vw - rat_i(73, 25));
+      I eq5_iv = (rat_i(3, 16) * vw * (sq(k10_w) + sq(k20_w)) / w_eq5 - shift_eq5) / p0_w;
+      eq5_v63_25_lo = std::max(0.0, eq5_iv.l);
     }
 
     // Fit 16-term exponential basis on midpoints of cells, then CERTIFY rigorous FE_UPWARD 5-scale
@@ -878,20 +915,8 @@ R3CertResult certify_r3_profile(const PureKernelTable& tbl,
   const I gamma_w = rat_i(1, 25); // 0.04
   const I inv_w_denom = inv_pos(I(1.0) + rat_i(11, 2) * gamma_w); // 50/61
 
-  // 1. Unconditioned PROOF.txt eq. (5) lower bound at u = 0^+
-  double uncond_lo = 0.0;
-  for (size_t iv = 1; iv + 1 < tbl.cells.size(); ++iv) {
-    double v0 = tbl.v_grid[iv], v1 = tbl.v_grid[iv + 1];
-    if (v1 > 12.0) break;
-    const auto& c = tbl.cells[iv];
-    double k1_abs_lo = (c.k1_0.l > 0.0) ? c.k1_0.l : ((c.k1_0.h < 0.0) ? -c.k1_0.h : 0.0);
-    double k2_abs_lo = (c.k2_0.l > 0.0) ? c.k2_0.l : ((c.k2_0.h < 0.0) ? -c.k2_0.h : 0.0);
-    I num = rat_i(3, 16) * I(v0, v0) * (sq(I(k1_abs_lo)) + sq(I(k2_abs_lo)));
-    if (c.p.h > 1e-6) {
-      double ratio_lo = (num / I(c.p.h)).l;
-      if (ratio_lo > uncond_lo) uncond_lo = ratio_lo;
-    }
-  }
+  // 1. Unconditioned PROOF.txt eq. (5) weighted, shifted lower bound at u = 0^+, witness v_* = 63/25
+  double uncond_lo = tbl.eq5_v63_25_lo;
 
   // Exact closed-form 3D Gaussian convolution on a 4D box (u, a3, rv, th) — ZERO 3D loop!
   auto eval_box = [&](I u_iv, I a3_iv, I rv_iv, I th_iv, double& a_out, double& p_lo_out) {
@@ -1920,8 +1945,8 @@ int main(int argc, char** argv) {
       R3CertResult r3 = certify_r3_profile(tbl, U_max, rat_i(3, 100000), pimax_ref.l, no_tail);
       if (!diag) require(r3.alpha_hi < pimax_ref.l, std::string("R3 alpha_hi >= pi_max on ") + sp.id);
       if (idx == 0) {
-        // On low (.79, .135), certify unconditioned PROOF.txt eq. (5) strictly exceeds pi_max = 0.1955!
-        require(r3.uncond_alpha_lo > 0.200, "unconditioned obstruction check on B01 failed");
+        // On low (.79, .135), certify unconditioned PROOF.txt eq. (5) at v = 63/25 strictly exceeds 0.201 > 0.1955!
+        require(r3.uncond_alpha_lo > rat_i(201, 1000).h, "unconditioned eq. (5) obstruction check on B01 failed");
       }
 
       // 2. Certify Psi_nuh^alg Gaussian benchmark cap B_alg(v) - (price + lam)*v on [0, U_max] (Theorem 2)
@@ -2109,7 +2134,7 @@ int main(int argc, char** argv) {
     if (!first_err.empty()) throw std::runtime_error(first_err);
 
     // ------------------------------------------------------------------------
-    // Theorem 3: Certify gentle concave Gaussian-basis tail majorant + tail-augmented
+    // Theorem 3: Certify 3-term Schlömilch Gaussian-basis tail majorant + tail-augmented
     // R3 flow + small-u price-gap closure on low (B01), mid (B02), peak (B05)!
     // ------------------------------------------------------------------------
     struct TailProfOut {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""31-control positive & negative audit suite for #1280 (conditioned-polarized-r3).
+"""35-control positive & negative audit suite for #1280 (conditioned-polarized-r3).
 
 Zero floats, zero `assert` statements, pure Python 3 stdlib; executes identically
 under `python3 -IB` and `python3 -IB -O`.
@@ -285,6 +285,32 @@ def run_all_controls() -> int:
 
         check_json_mutation(mut_28b, "Control 28b: T3 V_lo_hi >= t3_cap_target")
 
+        # 28c. Theorem 3 U_lo_den under-cover (codex-0ee5 regression 1: 2500 -> 250000)
+        def mut_28c(d: dict[str, Any]) -> None:
+            d["theorem3_tail_profiles"][2]["U_lo_den"] = 250000
+
+        check_json_mutation(mut_28c, "Control 28c: T3 U_lo_den under-cover (250000)")
+
+        # 28d. Theorem 3 band_id remapping (codex-0ee5 regression 2: low B01 -> B05)
+        def mut_28d(d: dict[str, Any]) -> None:
+            d["theorem3_tail_profiles"][0]["band_id"] = "B05"
+
+        check_json_mutation(mut_28d, "Control 28d: T3 low band_id remapped to B05")
+
+        # 28e. Theorem 3 target cap inflation (codex-0ee5 regression 3: t3_cap_target_num -> 800000, V_lo_hi_dy -> 0.75)
+        def mut_28e(d: dict[str, Any]) -> None:
+            d["t3_cap_target_num"] = 800000
+            d["theorem3_tail_profiles"][2]["V_lo_hi_dy"] = [0, 3, -2]
+
+        check_json_mutation(mut_28e, "Control 28e: T3 t3_cap_target_num inflation")
+
+        # 28f. Theorem 1/2 target cap & pimax_4 spec tamper
+        def mut_28f(d: dict[str, Any]) -> None:
+            d["cap_target_num"] = 800000
+            d["bands"][0]["pimax_4"] = 9999
+
+        check_json_mutation(mut_28f, "Control 28f: cap_target_num / pimax_4 spec tamper")
+
         # 29. Theorem 4 low-t node-cap transport cell-gap tamper control
         fake_repo = tmp / "fake_repo"
         (fake_repo / "Grothe" / "Lower").mkdir(parents=True)
@@ -310,7 +336,7 @@ def run_all_controls() -> int:
         )
         passed += 1
 
-    check(passed >= 31, f"expected >= 31 controls, ran {passed}")
+    check(passed >= 35, f"expected >= 35 controls, ran {passed}")
     print(f"[OK] all {passed} controls in test_controls.py passed")
     return 0
 

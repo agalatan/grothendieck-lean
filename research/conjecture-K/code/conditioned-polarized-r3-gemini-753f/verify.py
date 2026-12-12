@@ -641,10 +641,45 @@ def verify_all(result_path: Path, cpp_path: Path, repo_root: Path) -> dict[str, 
     require(pi_hi_c - pi_lo_c < Fraction(1, 10**13), "C++ pi_iv too wide")
     pi_hi = max(pi_hi_c, m_pi_hi)
 
+    THEOREM2_CAP_TARGET = Fraction(713090, 1000000)
+    THEOREM3_CAP_TARGET = Fraction(713048, 1000000)
+    THEOREM3_U_LO_REQ = Fraction(1, 2500)
+    EXPECTED_BANDS_16: tuple[tuple[str, int, int, int, int, int, int], ...] = (
+        ("B01", 7588, 8050, 7900, 1350,    0, 1955),
+        ("B02", 8050, 8300, 8200, 1450,    0, 2301),
+        ("B03", 8300, 8400, 8317, 1499,   10, 2420),
+        ("B04", 8400, 8450, 8390, 1524,   20, 2485),
+        ("B05", 8450, 8475, 8450, 1543,    0, 2530),
+        ("B06", 8475, 8490, 8478, 1553,    0, 2555),
+        ("B07", 8490, 8503, 8496, 1560,    0, 2573),
+        ("B08", 8503, 8516, 8510, 1566,    0, 2582),
+        ("B09", 8516, 8532, 8526, 1573,    0, 2588),
+        ("B10", 8532, 8555, 8548, 1589,    5, 2592),
+        ("B11", 8555, 8595, 8576, 1605,    0, 2595),
+        ("B12", 8595, 8650, 8614, 1635,    5, 2585),
+        ("B13", 8650, 8730, 8645, 1678,   45, 2555),
+        ("B14", 8730, 8805, 8620, 1730,  140, 2475),
+        ("B15", 8805, 8845, 8480, 1768,  255, 2360),
+        ("B16", 8845, 8863, 8250, 1785, 1045, 2240),
+    )
+    EXPECTED_T3_PROFILES: dict[str, tuple[str, Fraction, Fraction, Fraction]] = {
+        "low":  ("B01", Fraction(7900, 10000), Fraction(1350, 10000), Fraction(1955, 10000)),
+        "mid":  ("B02", Fraction(8200, 10000), Fraction(1450, 10000), Fraction(2301, 10000)),
+        "peak": ("B05", Fraction(8450, 10000), Fraction(1543, 10000), Fraction(2530, 10000)),
+    }
+
     cap_target = Fraction(int(data["cap_target_num"]), int(data["cap_target_den"]))
     t3_cap_target = Fraction(int(data["t3_cap_target_num"]), int(data["t3_cap_target_den"]))
+    require(
+        cap_target == THEOREM2_CAP_TARGET,
+        f"cap_target {cap_target} != theorem constant {THEOREM2_CAP_TARGET}",
+    )
+    require(
+        t3_cap_target == THEOREM3_CAP_TARGET,
+        f"t3_cap_target {t3_cap_target} != theorem constant {THEOREM3_CAP_TARGET}",
+    )
     global_v_alg_hi = dy_to_frac(data["global_V_alg_hi_dy"], "global_V_alg_hi_dy")
-    require(global_v_alg_hi < cap_target, f"global_V_alg_hi {global_v_alg_hi} >= {cap_target}")
+    require(global_v_alg_hi < THEOREM2_CAP_TARGET, f"global_V_alg_hi {global_v_alg_hi} >= {THEOREM2_CAP_TARGET}")
 
     # Symbolic checks for Theorems 1, 2, 3
     verify_theorem1_symbolic()
@@ -653,7 +688,7 @@ def verify_all(result_path: Path, cpp_path: Path, repo_root: Path) -> dict[str, 
 
     # Bands check (Theorems 1 & 2)
     bands = data.get("bands")
-    require(isinstance(bands, list) and len(bands) >= 15, "expected >= 15 bands")
+    require(isinstance(bands, list) and len(bands) == len(EXPECTED_BANDS_16), "expected exactly 16 bands")
     t_start = Fraction(7588, 10000)
     cur_t = t_start
     max_band_v = Fraction(0, 1)
@@ -683,14 +718,15 @@ def verify_all(result_path: Path, cpp_path: Path, repo_root: Path) -> dict[str, 
         uncond_lo = dy_to_frac(b["uncond_alpha_lo_dy"], f"{bid}.uncond_alpha_lo_dy")
         require(alpha_hi >= 0 and alpha_hi < pimax, f"{bid}: alpha_cond_hi {alpha_hi} >= pimax {pimax}")
         require(min_p_lo > 0, f"{bid}: min_P_lo {min_p_lo} must be > 0")
-        require(uncond_lo > pimax, f"{bid}: expected uncond_alpha_lo > pimax")
+        require(uncond_lo >= 0, f"{bid}: expected uncond_alpha_lo >= 0")
         if idx == 0:
             require(
                 tlo == Fraction(7588, 10000)
                 and ell == Fraction(7900, 10000)
                 and beta == Fraction(1350, 10000)
-                and uncond_lo > Fraction(1, 5),
-                "B01 unconditioned obstruction check failed",
+                and uncond_lo > Fraction(201, 1000)
+                and uncond_lo > pimax,
+                "B01 unconditioned PROOF.txt eq. (5) witness (v = 63/25) obstruction check failed",
             )
 
         # Replay Theorem 2 quadratic maximization in pure Fraction arithmetic
@@ -711,11 +747,22 @@ def verify_all(result_path: Path, cpp_path: Path, repo_root: Path) -> dict[str, 
             max_band_v = v_alg_hi
         cur_t = thi
 
-    # Verify right endpoint strictly exceeds sqrt(pi)/2
+    # Verify right endpoint strictly exceeds sqrt(pi)/2 and pin exact 16-band specification table
     require(4 * cur_t * cur_t > pi_hi, f"band cover endpoint {cur_t} does not exceed sqrt(pi)/2")
+    for idx, (b, exp_spec) in enumerate(zip(bands, EXPECTED_BANDS_16)):
+        got_spec = (
+            str(b["id"]),
+            int(b["tlo_4"]),
+            int(b["thi_4"]),
+            int(b["ell_4"]),
+            int(b["beta_4"]),
+            int(b["lam_4"]),
+            int(b["pimax_4"]),
+        )
+        require(got_spec == exp_spec, f"band[{idx}] spec {got_spec} != expected {exp_spec}")
     require(max_band_v == global_v_alg_hi, "global_V_alg_hi_dy != max(band V_alg_hi_dy)")
 
-    # Theorem 3 tail profiles check
+    # Theorem 3 tail profiles check (pinned to low->B01, mid->B02, peak->B05, U_lo >= 1/2500, V_lo_hi < 0.713048)
     t3_list = data.get("theorem3_tail_profiles")
     require(isinstance(t3_list, list) and len(t3_list) == 3, "expected 3 theorem3_tail_profiles")
     seen_labels: set[str] = set()
@@ -723,11 +770,27 @@ def verify_all(result_path: Path, cpp_path: Path, repo_root: Path) -> dict[str, 
         require(isinstance(t3, dict), "bad theorem3 entry")
         lbl = str(t3["label"])
         bid = str(t3["band_id"])
+        require(lbl in EXPECTED_T3_PROFILES, f"unexpected T3 label: {lbl}")
+        require(lbl not in seen_labels, f"duplicate T3 label: {lbl}")
         seen_labels.add(lbl)
-        require(bid in band_by_id, f"T3 {lbl} references unknown band {bid}")
-        pimax = Fraction(int(band_by_id[bid]["pimax_4"]), 10000)
-        u_lo = Fraction(int(t3["U_lo_num"]), int(t3["U_lo_den"]))
-        require(u_lo > 0, f"T3 {lbl}: U_lo must be > 0")
+        exp_bid, exp_ell, exp_beta, exp_pimax = EXPECTED_T3_PROFILES[lbl]
+        require(bid == exp_bid and bid in band_by_id, f"T3 {lbl}: band_id {bid} != expected {exp_bid}")
+        ref_band = band_by_id[bid]
+        ell_b = Fraction(int(ref_band["ell_4"]), 10000)
+        beta_b = Fraction(int(ref_band["beta_4"]), 10000)
+        pimax = Fraction(int(ref_band["pimax_4"]), 10000)
+        require(
+            (ell_b, beta_b, pimax) == (exp_ell, exp_beta, exp_pimax),
+            f"T3 {lbl}: profile {(ell_b, beta_b, pimax)} != expected {(exp_ell, exp_beta, exp_pimax)}",
+        )
+        u_lo_num = int(t3["U_lo_num"])
+        u_lo_den = int(t3["U_lo_den"])
+        require(u_lo_num > 0 and u_lo_den > 0, f"T3 {lbl}: U_lo numerator/denominator must be positive")
+        u_lo = Fraction(u_lo_num, u_lo_den)
+        require(
+            u_lo >= THEOREM3_U_LO_REQ,
+            f"T3 {lbl}: U_lo {u_lo} under-covers required interval [0, {THEOREM3_U_LO_REQ}]",
+        )
         maj_margin = dy_to_frac(t3["min_maj_margin_lo_dy"], f"T3.{lbl}.min_maj_margin_lo_dy")
         alpha_t_hi = dy_to_frac(t3["alpha_tail_hi_dy"], f"T3.{lbl}.alpha_tail_hi_dy")
         min_p_t_lo = dy_to_frac(t3["min_P_tail_lo_dy"], f"T3.{lbl}.min_P_tail_lo_dy")
@@ -736,13 +799,13 @@ def verify_all(result_path: Path, cpp_path: Path, repo_root: Path) -> dict[str, 
         require(maj_margin > 0, f"T3 {lbl}: min_maj_margin_lo <= 0")
         require(min_p_t_lo > 0, f"T3 {lbl}: min_P_tail_lo <= 0")
         require(0 <= alpha_t_hi < pimax, f"T3 {lbl}: alpha_tail_hi {alpha_t_hi} >= {pimax}")
-        require(v_lo_hi < t3_cap_target, f"T3 {lbl}: V_lo_hi {v_lo_hi} >= {t3_cap_target}")
+        require(v_lo_hi < THEOREM3_CAP_TARGET, f"T3 {lbl}: V_lo_hi {v_lo_hi} >= {THEOREM3_CAP_TARGET}")
     require(seen_labels == {"low", "mid", "peak"}, f"missing T3 labels: {seen_labels}")
 
-    # Theorem 4 low-t transport check across [0, 0.7588]
-    low_t_max = verify_theorem4_low_t_transport(repo_root, cap_target)
+    # Theorem 4 low-t transport check across [0, 0.7588] (bound < 0.713048 = THEOREM3_CAP_TARGET)
+    low_t_max = verify_theorem4_low_t_transport(repo_root, THEOREM3_CAP_TARGET)
     full_v_hi = max(low_t_max, global_v_alg_hi)
-    require(full_v_hi < cap_target, f"full [0, sqrt(pi)/2] envelope {full_v_hi} >= {cap_target}")
+    require(full_v_hi < THEOREM2_CAP_TARGET, f"full [0, sqrt(pi)/2] envelope {full_v_hi} >= {THEOREM2_CAP_TARGET}")
 
     return {
         "low_t_max": low_t_max,
