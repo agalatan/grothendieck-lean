@@ -427,7 +427,11 @@ end Grothe.Chaos.Third
 """
 
 import pathlib
-out_path = str(pathlib.Path(__file__).resolve().parents[4] / "Grothe/Chaos/Third/NearGaussCheck.lean")
+# The Lean module was retired with `Grothe/Chaos/Third/` (#1370; at master f5f4091d4): write the
+# regenerated file to the git-ignored handoff/ folder for comparison with that commit.
+out_dir = pathlib.Path(__file__).resolve().parents[4] / "handoff" / "near-gauss-check"
+out_dir.mkdir(parents=True, exist_ok=True)
+out_path = str(out_dir / "NearGaussCheck.lean")
 open(out_path, "w").write(lean_src)
 bad = [(i + 1, len(l), l) for i, l in enumerate(lean_src.splitlines()) if len(l) > 100]
 assert not bad, bad

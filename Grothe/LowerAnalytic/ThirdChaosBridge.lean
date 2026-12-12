@@ -10,10 +10,10 @@ import Grothe.Janson.EntropyPair
 
 `Grothe/Janson/` (copied from the separate package `janson-chaos/`, which stays the reference for
 the article) proves Janson's sharp comparison `E|F| ≤ √(2/π) √(E F²)` on the real Wiener chaos of
-every positive order, strict in every order `≥ 2` (`Grothe.Janson.WienerChaos.l1_le`,
-`Grothe.Janson.WienerChaos.l1_lt`), and the sharp comparison
-`E √(F² + G²) < (√π / 2) √(E (F² + G²))` for two real components of the same order `≥ 2`
-(`Grothe.Janson.WienerChaos.pair_l1_lt`). Its Gaussian measure, expectation and
+every positive order, strict in every order `≥ 2` when `E F² > 0`
+(`Grothe.Janson.WienerChaos.l1_le`, `Grothe.Janson.WienerChaos.l1_lt`), and the sharp comparison
+`E √(F² + G²) < (√π / 2) √(E (F² + G²))` for two real components of the same order `≥ 2` with
+positive total energy `E (F² + G²) > 0` (`Grothe.Janson.WienerChaos.pair_l1_lt`). Its Gaussian measure, expectation and
 Ornstein–Uhlenbeck generator are, definitionally, those of `Grothe.LowerAnalytic` (`stdGaussian`,
 `gaussE`, `ouL`), and every `Chaos3 F` is in its third chaos (`Chaos3.wienerChaos`: the degree
 bound follows from the eigenvalue equation). This file states the results in the forms that the

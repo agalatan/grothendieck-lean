@@ -467,7 +467,8 @@ normalised by $\E|q|^2=1$, and $U=|q|^2$.
 \item \textbf{First moment [Lean].} $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for every nonzero circular cubic $q$, with the sharp
  constant $\sqrt\pi/2=0.8862$ of a complex Gaussian (\path{Grothe/Janson/}, used by the main proof through
  \path{ThirdChaosBridge.lean}). It follows from Janson's sharp real inequality $\E|F|\le\sqrt{2/\pi}\,\|F\|_2$ on the
- real Wiener chaos of every positive order, strict in every order at least two, averaged over the phase of $q$. The
+ real Wiener chaos of every positive order, strict in every order at least two for $F\ne0$, averaged over the phase
+ of $q$ (strict for a pair of positive total energy). The
  Lean proof is copied from the separate package \path{janson-chaos/} and uses no \lean{native\_decide}. An earlier
  proof for the third chaos alone, by a two-step Stein expansion near the Gaussian and kernel-checked sum-of-squares
  slabs in the fourth cumulant, together with its bounds $\sqrt{17}/5$ and the near-Gaussian slope, is in git history
