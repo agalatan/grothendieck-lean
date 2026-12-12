@@ -262,6 +262,10 @@ this page, [`Axioms.lean`](Axioms.lean) and the
 [required theorem list](check_axioms.py) in the same change, and keep what a Lean
 theorem states distinct from what a paper proof claims.
 
+[`Grothe/Janson/`](../Grothe/Janson/) holds a copy of part of `Chaos/Core` (namespace
+`Grothe.Janson`), used by the main proof. After changing a copied module, update the
+copy and run `python3 scripts/check_janson_copy.py` from the repository root.
+
 ## Sources, credits and license
 
 The question is Remark 7.37 of S. Janson, *Gaussian Hilbert Spaces*, Cambridge Tracts in
