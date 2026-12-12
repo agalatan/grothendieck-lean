@@ -31,15 +31,17 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 
 The [pure cubic bound](../Grothe/LowerAnalytic/HalfTiltResult.lean) uses
 [`Grothe.Lower.TiltPrice.nodes_checked`](../Grothe/Lower/HalfTiltNode.lean).
-In each moment cell it finds a Stein node of scale at least $r$ that meets
-the prescribed price at remote norm $u$. The pairs $(u,r)$ are
-$(0.22,0.24)$ on row 3 and $(0.15,0.18)$ and $(0.364,0.28)$ on row 4.
-`TiltPrice.node` extends each price to all larger norms. The rectangle checks in
+For each of eight scales, this checks a full cover in the fourth-moment parameter,
+the polynomial majorant over each chord and the tail, and the integrated price
+at the endpoints of every cell. The [input](../data/half-tilt/README.md) contains
+one quadratic and 21 weighted Stein tests. `TiltPrice.node` justifies the use
+of the sharp first moment bound on the nonnegative linear coefficient.
+The rectangle checks in
 [`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
 
 The prescribed-radius comparisons use
 [`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
-It checks the rational intervals for 14 radii and ten triples.
+It checks the rational intervals for 13 radii and ten triples.
 The [integer rule](../Grothe/LowerAnalytic/HalfTiltInteger.lean) evaluates a
 polynomial times a rounded exponential at rational nodes. Lean proves the
 truncation, quadrature and rounding estimates separately. The thirteen nodes,

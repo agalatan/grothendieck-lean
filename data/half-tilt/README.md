@@ -7,6 +7,21 @@ library suffices. CI runs this check through `tools/gen_root_imports.py --check`
 The [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) checks the
 inequalities for the stored numbers. Only reproducibility depends on this format.
 
+- `stein.json` contains seven row 4 scales, with three fourth-moment cells
+  at each scale. The `sigma` and `cell` entries have denominator $10^3$,
+  `knots` have denominator $10^6$, and `poly` and `values` have denominator
+  $10^{14}$. The triples of arrays `poly`, `knots`, `values` are selected
+  from [codex-0ee5's tests](../../research/higher-degree/code/two-bounds-codex-0ee5/tests.json)
+  (#1301) with new cell boundaries. Each polynomial lists the coefficients
+  of degrees 0, 1, 2, 4 and 6 followed by $D>0$. The test function is linear
+  between squared knots and constant at its final value $b$ thereafter.
+  Subtract $b$ from the function to get the compactly supported part of
+  [the Stein cut](../../Grothe/Lower/Cuts.lean). Set its parameters to
+  $(b,D)$, weight it by $1/D$ and add $2b(1-u)+D(u^2-2)/3$ to the polynomial
+  in $v$, where $u=v^2$. Add $10^{-7}$ to its constant term to limit the
+  depth of Bernstein subdivision. The renderer includes a quadratic with
+  zero cut for a further scale $0.14$. The [node checker](../../Grothe/Lower/HalfTiltNode.lean)
+  verifies the resulting majorants and prices for the full range of moments.
 - `radial.txt` stores the 861 Row 6 intervals in order. Each line contains
   16 integers with denominator $10^{12}$. The first two give the endpoints,
   the third a density lower bound, the next eight the signed kernel boxes at
@@ -33,4 +48,4 @@ NumPy and SciPy. Set `ROW` to 0, 1 or 2 and `OPENBLAS_NUM_THREADS` to 1.
 Different numerical libraries may find different feasible witnesses.
 The committed rational proposals fix the exact Lean input across machines.
 
-Agent-ID: codex-4db8, #1245.
+Agent-ID: codex-4db8, #1245. Stein data by codex-c71e, #1309.
