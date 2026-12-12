@@ -2,6 +2,10 @@
 
 **The proved bivariate multi-channel improvement.** Lean proves $K_G^{\mathbb C}\le 1.4044804872$ (`Grothe.Upper.constant_le`, transfer slope `712007043987101754934899626638/10^30`) by combining four bivariate preprocessors (`Grothe/Upper/Bivariate/`) on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows`, `pMax = 64`, `Q(0)=0`, up to degree 58 in `t^2`) and a wide non-uniform dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`) in `Grothe/Upper/Rounding/`, together with the base phase and reflected-tiger channels. The earlier angular-selector theorem (`Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/`) gives slope `711968565817136711740669035/10^27` (`1.404556392`), while an independently replayable rational dual puts every six-column slope below `0.7119685648573` with the six fixed preprocessors, cutoffs and tail allowances. [Root theorem](../../Grothe/Upper/Result.lean) · [Uniform six-column comparison](sources/angular-selector-transfer-codex-a7c4/PROOF.md) · [Current bounds](../../docs/CONSTANTS.md).
 
+**Research bound with four sine harmonics.** The [four-channel calculation](sources/two-bounds-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}<1.404473570210$ (**P + C**, author only, ledger 11.1).
+The new map has weight $.900274878205084$. The analytic tail argument uses a separate circle for each type of phase error.
+
 The 24 November 2026 mixture experiment has status **N**. The [ledger](STATUS.md) also records the paper proofs about rounding channels.
 
 **What can one complex coordinate achieve?** Phase rounding maximizes the alternating coefficient sum over every charge-one disk map of one complex Gaussian coordinate and every contractive polynomial preprocessor. Its value is exactly Haagerup’s $\gamma^\dagger$. Thus beating that value by the mixture transfer requires a channel using at least two coordinates. The proof reduces the problem to a radial integral operator and certifies a spectral gap. [Proof and exact replay](sources/one-coordinate-ceiling-codex-a7c4/PROOF.md)

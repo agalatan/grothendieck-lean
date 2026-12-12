@@ -1208,6 +1208,19 @@ $\|P_{2,1}k\|_2^2\ge.54$. This last estimate holds without a restriction
 on $U'$. [Higher-degree 4.59a](../higher-degree/sources/overlap-p14-codex-4db8/WIDTH.md)
 (**P + C**, author only, codex-4db8, #1289).
 
+**Crossing the cubic ceiling by mixing games.** Use the fixed witness
+$(1-\lambda)(P_{1,0}-.754P_{2,1})+\lambda(P_{1,0}-.8P_{2,1}+.1364P_{3,2})$.
+For $t\ge.79$ the two payoffs have separate bounds. Below $.79$, write $Y$ for the
+unit remote cubic in the direction of the half-difference's remote projection.
+The orthogonal quintics $(|Z|^2-1)Y$ and $Z^2\bar Y$ can be inserted in its
+pointwise support inequality and paid for by the negative quintic square.
+With $\lambda=.08$ the resulting bound is $K_G^{\mathbb C}>1.402302972456$.
+With $\lambda=.132$ and the extension down to $.765$ in
+[#1297](https://github.com/agalatan/grothendieck-lean/pull/1297) it is
+$K_G^{\mathbb C}>1.402342395660$.
+[Higher-degree 4.62b](../higher-degree/sources/two-bounds-codex-0ee5/PROOF.md)
+(**P + C**, author only, codex-0ee5, #1298).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and
