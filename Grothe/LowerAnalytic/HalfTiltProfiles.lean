@@ -1,14 +1,16 @@
+import Grothe.LowerAnalytic.HalfTiltBlend
 import Grothe.LowerAnalytic.HalfTiltTrial
 import Grothe.LowerAnalytic.HalfTiltGlobal
 
 /-!
-# The ten Gaussian profile bands
+# The Gaussian profile bands
 
 The bound on the remote projection places the actual trial inside each
 profile ball. Before dilation, row 6 uses the same squared radius 0.098 as the grid. The
-positive cubic square therefore costs zero throughout these bands.
+distance from the optimal remote test therefore vanishes throughout these bands.
+At the crossing, a convex combination retains the common visible cubic pairing.
 
-Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1245 and #1373. Retuned by codex-c71e, #1309.
 -/
 
 set_option warningAsError true
@@ -36,73 +38,65 @@ def Band.limit (b : Band) : ℚ := b.scale^2 * b.energy
 
 private def Band.valid (b : Band) : Prop :=
   0 ≤ b.lo ∧ b.a = 1 ∧ 0 ≤ b.limit ∧
-    (7543/10000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
+    (7553/10000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
 
 private instance (b : Band) : Decidable b.valid := by unfold Band.valid; infer_instance
 
 private theorem valid_profiles :
     bands.all (fun b ↦ decide b.valid) = true := by decide +kernel
 
-variable {n : ℕ}
+def Band.linear (b : Band) : ℚ := -b.b/2
 
-noncomputable section
+def Band.cubic (b : Band) : ℚ := b.scale * b.baseCubic
 
-private abbrev coeff : ℝ := 7543/10000
+noncomputable abbrev profileCoeff : ℝ := 7553/10000
 
-/-- A Gaussian profile estimate at a prescribed remote radius. The inequality
-concerns arbitrary cubics in the ball, independently of the original response.
--/
-def ModulusEstimate (b : Band) (h : L2G n) (R : Submodule ℂ (L2G n))
-    [R.HasOrthogonalProjection] : Prop :=
-  ∃ A B : L2G n, B ∈ H21 n ∧
-    -(b.b : ℝ) * ‖(H10 n).starProjection h‖ ≤ 2 * (inner ℂ A h).re ∧
-    ∀ G ∈ H21 n, ‖R.starProjection G‖ ≤ Real.sqrt b.limit →
-      ∃ ξ ∈ H10 n, ‖B‖ ^ 2 / coeff + ‖ξ‖ ^ 2 + trialModuli (A + B) (G - ξ)
-        - ‖G‖ ^ 2 / coeff ≤ (b.c : ℝ)
-
-private lemma radius_le {b : Band} (hb : b.valid) {t x : ℝ}
-    (hl : (b.lo : ℝ) ≤ t) (hx : x^2 ≤ coeff^2 * (Real.pi/4 - t^2)) :
+lemma profile_radius {b : Band} (hb : b ∈ bands) {t x : ℝ}
+    (hl : (b.lo : ℝ) ≤ t) (hx : x^2 ≤ profileCoeff^2 * (Real.pi/4 - t^2)) :
     x ≤ Real.sqrt b.limit := by
-  obtain ⟨hl₀, _, hu, hc⟩ := hb
+  obtain ⟨hl₀, _, hu, hc⟩ := of_decide_eq_true (List.all_eq_true.mp valid_profiles b hb)
   have hl' : (0 : ℝ) ≤ b.lo := by exact_mod_cast hl₀
   have hu' : (0 : ℝ) ≤ b.limit := by exact_mod_cast hu
   have hc' := (Rat.cast_le (K := ℝ)).mpr hc
   push_cast at hc'
   apply le_of_sq_le_sq _ (by positivity)
   rw [Real.sq_sqrt hu']
-  unfold coeff at hx
+  unfold profileCoeff at hx
   linarith only [hx, pow_le_pow_left₀ hl' hl 2, Real.pi_lt_d20, hc']
 
-/-- The expected-modulus comparison, with the geometric radius estimate,
-implies the actual local quadratic bound for any unimodular pair. -/
-theorem profile_bound {b : Band} (hb : b ∈ bands) {h k : L2G n}
-    (hf : h + k ∈ Unimod (stdGaussian (n + n))) (hg : h - k ∈ Unimod (stdGaussian (n + n)))
-    (hl : (b.lo : ℝ) ≤ ‖(H10 n).starProjection h‖)
-    (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjection] (hR : R ≤ H21 n)
-    (hrad : ‖R.starProjection k‖ ^ 2 + ‖(H10 n).starProjection h‖ ^ 2 ≤ Real.pi / 4)
-    (hm : ModulusEstimate b h R) :
-    (inner ℂ (h + k) (witness n (7543/10000) 0 (h - k))).re ≤
-      (b.c : ℝ) + b.b * ‖(H10 n).starProjection h‖ + b.a * ‖(H10 n).starProjection h‖ ^ 2 := by
-  have hv := of_decide_eq_true (List.all_eq_true.mp valid_profiles b hb)
-  have he : 0 < coeff := by norm_num [coeff]
-  let G₀ := (coeff : ℂ) • (H21 n).starProjection k
-  have hG₀ : G₀ ∈ H21 n := (H21 n).smul_mem _ ((H21 n).starProjection_apply_mem _)
-  have hp : R.starProjection G₀ = (coeff : ℂ) • R.starProjection k := by
-    unfold G₀
-    rw [map_smul, ← ContinuousLinearMap.comp_apply, Submodule.starProjection_comp_starProjection_of_le hR]
-  have hr : ‖R.starProjection G₀‖ ≤ Real.sqrt b.limit := by
-    apply radius_le hv hl
-    rw [hp, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos he, mul_pow]
-    exact mul_le_mul_of_nonneg_left (le_sub_iff_add_le.mpr hrad) (sq_nonneg _)
-  obtain ⟨A, B, hB, hA, hmod⟩ := hm
-  obtain ⟨ξ, hξ, hc⟩ := hmod G₀ hG₀ hr
-  have ht := trial_bound he hf hg A hB hG₀ hξ
-  rw [hv.2.1, Rat.cast_one, one_mul]
-  unfold G₀ at hc ht
-  rw [sub_self, norm_zero, zero_pow (by decide : 2 ≠ 0), zero_div, add_zero] at ht
-  change (inner ℂ (h + k) (witness n coeff 0 (h - k))).re ≤ _
-  linarith only [hc, ht, hA]
+/-- A profile leaves the pairing z and cubic energy q untouched. -/
+def RawProfile (b : Band) (t q z value : ℝ) : Prop :=
+  value ≤ t^2 + (b.b : ℝ)*t + b.c -
+    2*b.cubic*z - profileCoeff*q - 2*(b.cubic : ℝ)^2/profileCoeff
 
-end
+private theorem close_mix {t q z value : ℝ}
+    (ht : 0.842 ≤ t) (hu : t ≤ 0.8435) (hz : z^2 ≤ 2*q)
+    (h₁ : RawProfile beforePeak t q z value) (h₂ : RawProfile firstPeak t q z value) :
+    value ≤ 713137/1000000 := by
+  have hs := blend_square (by norm_num [profileCoeff] : 0 < profileCoeff) hz
+    (((beforePeak.cubic : ℝ)+3*firstPeak.cubic)/4)
+  have he := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr ht) (sub_nonpos.mpr hu)
+  norm_num [RawProfile, Band.cubic, Band.scale, Band.baseLinear, Band.baseCubic, beforePeak,
+    firstPeak, profileCoeff] at h₁ h₂ hs
+  linarith only [h₁,h₂,hs,he,ht,hu]
+
+/-- Price each band at its certified amplitude. On [.842,.8435] the two
+admissible profiles are mixed with weights 1/4 and 3/4 before paying for z. -/
+theorem profile_bound {t q z value : ℝ} (ht : 0.799 ≤ t) (hu : t ≤ 0.887)
+    (hz : z^2 ≤ 2*q)
+    (h : ∀ b ∈ bands, (b.lo : ℝ) ≤ t → RawProfile b t q z value) :
+    value ≤ 713137/1000000 := by
+  apply profile_cap ht hu
+  · intro hl hr
+    exact close_mix hl hr hz
+      (h beforePeak (by simp [bands]) (by norm_num [beforePeak]; linarith only [hl]))
+      (h firstPeak (by simp [bands]) (by norm_num [firstPeak] at hl ⊢; exact hl))
+  intro b hb hl _
+  have hv := of_decide_eq_true (List.all_eq_true.mp valid_profiles b hb)
+  have hs := blend_square (by norm_num [profileCoeff] : 0 < profileCoeff) hz b.cubic
+  have hm := h b hb hl
+  rw [hv.2.1, Rat.cast_one, one_mul]
+  unfold RawProfile at hm
+  linarith only [hm, hs]
 
 end Grothe.LowerAnalytic.HalfTilt

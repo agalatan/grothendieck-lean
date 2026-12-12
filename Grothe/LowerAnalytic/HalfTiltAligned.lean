@@ -1,3 +1,4 @@
+import Grothe.LowerAnalytic.RadialGame.Prices
 import Grothe.Lower.HalfTiltGrid
 import Grothe.LowerAnalytic.HalfTiltFourth
 import Grothe.LowerAnalytic.HalfTiltRemote
@@ -11,7 +12,7 @@ All tests use the same visible profile. Their radii and prices are independent
 of the unimodular pair. The distance to the specified sphere accounts for
 the linear and quadratic terms in the actual remote norm.
 
-Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1245 and #1373. Retuned by codex-c71e, #1309.
 -/
 
 set_option warningAsError true
@@ -100,9 +101,9 @@ theorem shoulder_bound (hcaps : TailNodeCaps (nuHat (47/2000)))
     (hs : SphereComparison) (hn : 0 < n) (f g : L2G (n+1))
     (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1)))) (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) = (tOf (n+1) f g : ℂ) • zeta0 n)
-    (hl : 0.746 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.795)
+    (hl : 0.72583 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.799)
     (hrad : ‖(remote n).starProjection (kOf (n+1) f g)‖ ^ 2 + tOf (n+1) f g ^ 2 ≤ Real.pi/4) :
-    VOf (n+1) (7543/10000) 0 f g ≤ 71314123/100000000 := by
+    VOf (n+1) (7553/10000) 0 f g ≤ 713137/1000000 := by
   have hfm : Measurable (trunc ⇑f) := measurable_trunc (Lp.stronglyMeasurable f).measurable
   have hgm : Measurable (trunc ⇑g) := measurable_trunc (Lp.stronglyMeasurable g).measurable
   have hfb := norm_trunc_le ⇑f
@@ -113,8 +114,11 @@ theorem shoulder_bound (hcaps : TailNodeCaps (nuHat (47/2000)))
   change tOf (n+1) f g ^ 2 + ‖QhOf (n+1) f g‖ ^ 2 ≤ _ at hp
   have hk : ‖kOf (n+1) f g‖ ^ 2 ≤ 1 - tOf (n+1) f g ^ 2 - ‖QhOf (n+1) f g‖ ^ 2 := by
     linarith only [hp, normSq_hOf_add_normSq_kOf (n+1) hf hg]
+  have hplanes := RadialGame.planes hn (h := hOf (n+1) f g) (k := kOf (n+1) f g)
+    (by rwa [hOf_add_kOf]) (by rwa [hOf_sub_kOf]) (normSq_hOf_add_normSq_kOf _ hf hg)
+    (aligned_inner hP) hk
   have hb := grid_bound hl hu (norm_nonneg _) hrad (sq_nonneg ‖PkOf (n+1) f g‖)
-    (visible_sq_le (hOf (n+1) f g)) hk hprices (row04_plane hcaps hn f g hf hg hP)
+    (visible_sq_le (hOf (n+1) f g)) hplanes hprices (row04_plane hcaps hn f g hf hg hP)
     (grid_trials hs hn f g hf hg hP)
   rw [VOf_zero]
   unfold QhOf

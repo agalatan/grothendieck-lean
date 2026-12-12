@@ -25,16 +25,23 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4022467891 < K_G^ℂ ≤ 1.4044791474 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
-the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7543/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
+**Why it matters.** The proved bounds are 1.4022551066 < K_G^ℂ ≤ 1.4044791474 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
+the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7553/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
 1.4022; no certificate with this witness exceeds 1.4022581233.
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.15).** At $\varepsilon=7543/10000$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.71314123$ over the whole amplitude range. Its reciprocal is $100000000/71314123>1.4022467891$.
-At each of [eight scales](sources/cubic-support-codex-c71e/PROOF.md), a trial parallel to the remote cubic gives a row 4 estimate with a term $-2\sigma\tau+(25/31)\tau^2$ in the remote norm $\tau$. The sharp first moment bound prices the linear term in the Stein majorant. Mixing these estimates with tests at $.752$ gives the required coefficient $.7543$ on the cubic energy. The [exact replay](code/cubic-support-codex-c71e/verify.py) checks the majorants, the rectangles and the ten upper bands. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) at $.752$ uses archived rows and §7.5.17.
+**A global cubic comparison (8.15).** At $\varepsilon=7553/10000$ the
+[Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives $K_G^\mathbb{C}\ge 1000000/713137>1.4022551066$.
+The [radial estimates](../../Grothe/LowerAnalytic/RadialGame/Energy.lean) retain both the remote norm
+and the visible cubic pairing. They combine with the fourth-row Stein estimates and the fixed-radius tests
+on the middle range. At high amplitudes two Gaussian profiles overlap. Mixing before completing the
+square gives the scalar cap $0.713137$ throughout this overlap.
+The [exact replay](code/cubic-support-codex-c71e/radial.py) reads the numerical trials from Lean.
+The earlier [eight-scale argument](sources/cubic-support-codex-c71e/PROOF.md) is archived with its
+[original numerical tables](code/cubic-support-codex-c71e/tables_07543.txt).
 
 **A phase constraint (8.16).** The pointwise identity $\Re(\bar h k)=0$ restricts the component of $k$ along $H_0=.794Z-(.315/2)Z(|Z|^2-2)$. Averaging over the angle of the visible coordinate gives $\tau\le.379+11\|h-H_0\|^2$. Expanding the square keeps the visible cubic pairing available for the mixture of 8.15. The phase estimate covers 19 of 62 rectangles. On 39 others, $|h|\le1$ implies a squared distance of at least $.0064$ from $.835Z-(.303/2)Z(|Z|^2-2)$. The last gap near $t=.843$ closes by combining row 7 and the first peak profile in proportions $1:3$ before completing the visible square. The pure cubic witness at $\varepsilon=.7553$ has scalar cap $.713137$, giving $K_G^{\mathbb C}>1.4022551066$ outside Lean ([proof](sources/phase-residual-codex-c71e/PROOF.md), [exact replay](code/phase-residual-codex-c71e/verify.py), **P + C, author only**, codex-c71e, #1315).
 
@@ -148,7 +155,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
 - The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
   gave an earlier Lean lower bound of 1.4020554349. Its rows give the low-amplitude estimates in
-  the pure cubic proof at ε = 7543/10000, whose cap is 71314123/100000000 [Lean · STATUS 8.15].
+  the pure cubic proof at ε = 7553/10000, whose cap is 713137/1000000 [Lean · STATUS 8.15].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for
   1.402, with the cap more than 6.12·10⁻⁷ below 500/701; the largest admissible allowance on that interval is
