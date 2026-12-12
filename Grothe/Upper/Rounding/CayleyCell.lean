@@ -2407,6 +2407,1484 @@ theorem mem_bivarT_cayleySmoothedK {kMax : ℕ} {uArr lut : Array ℕ} {harm16 :
 
 end
 
+/-! ### 4. Soundness of 22-bit 4-sine `cayleySine4CellFn` & 78-bit phase-corrected `wideCellFn78` -/
+
+private lemma sumInt_eq_sum_range : ∀ (n : ℕ) (f : ℕ → ℤ), sumInt n f = ∑ k ∈ range n, f k
+  | 0, _ => by simp [sumInt]
+  | n + 1, f => by simp [sumInt, Finset.sum_range_succ, sumInt_eq_sum_range n f]
+
+private lemma cauchy_sum_range_mul_eq (M N : ℕ) (A B : ℕ → ℂ) (w : ℂ) :
+    (∑ s ∈ range (M + 1), A s * w ^ s) * (∑ t ∈ range (N + 1), B t * w ^ t) =
+      ∑ m ∈ range (M + N + 1),
+        (let sLo := if m ≤ N then 0 else m - N
+         let sHi := min M m
+         let cnt := sHi + 1 - sLo
+         ∑ off ∈ range cnt, A (sLo + off) * B (m - (sLo + off))) * w ^ m := by
+  rw [Finset.sum_mul_sum, ← Finset.sum_product']
+  have hrhs :
+      (∑ m ∈ range (M + N + 1),
+        (∑ off ∈ range (min M m + 1 - (if m ≤ N then 0 else m - N)),
+          A ((if m ≤ N then 0 else m - N) + off) *
+            B (m - ((if m ≤ N then 0 else m - N) + off))) * w ^ m) =
+      ∑ x ∈ (range (M + N + 1)).sigma
+          (fun m => range (min M m + 1 - (if m ≤ N then 0 else m - N))),
+        (A ((if x.1 ≤ N then 0 else x.1 - N) + x.2) *
+          B (x.1 - ((if x.1 ≤ N then 0 else x.1 - N) + x.2))) * w ^ x.1 := by
+    simp_rw [Finset.sum_mul]
+    exact Finset.sum_sigma' (range (M + N + 1))
+      (fun m => range (min M m + 1 - (if m ≤ N then 0 else m - N)))
+      (fun m off => (A ((if m ≤ N then 0 else m - N) + off) *
+        B (m - ((if m ≤ N then 0 else m - N) + off))) * w ^ m)
+  dsimp only
+  rw [hrhs]
+  refine Finset.sum_bij
+    (fun (p : ℕ × ℕ) _ =>
+      (⟨p.1 + p.2, p.1 - (if p.1 + p.2 ≤ N then 0 else p.1 + p.2 - N)⟩ : (_ : ℕ) × ℕ))
+    (fun p hp => ?_) (fun p₁ hp₁ p₂ hp₂ h => ?_) (fun x hx => ?_) (fun p hp => ?_)
+  · rcases p with ⟨p1, p2⟩
+    rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hp
+    rw [Finset.mem_sigma, Finset.mem_range, Finset.mem_range]
+    dsimp only
+    split_ifs <;> omega
+  · rcases p₁ with ⟨p11, p12⟩
+    rcases p₂ with ⟨p21, p22⟩
+    rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hp₁ hp₂
+    rcases Sigma.mk.inj_iff.1 h with ⟨h1, h2⟩
+    have h2' : p11 - (if p11 + p12 ≤ N then 0 else p11 + p12 - N) =
+        p21 - (if p21 + p22 ≤ N then 0 else p21 + p22 - N) := eq_of_heq h2
+    dsimp only at h1 h2'
+    split_ifs at h2' <;> exact Prod.ext (by omega) (by omega)
+  · rcases x with ⟨x1, x2⟩
+    rw [Finset.mem_sigma, Finset.mem_range, Finset.mem_range] at hx
+    dsimp only at hx ⊢
+    let sLo := if x1 ≤ N then 0 else x1 - N
+    refine ⟨(sLo + x2, x1 - (sLo + x2)), ?_, ?_⟩
+    · rw [Finset.mem_product, Finset.mem_range, Finset.mem_range]
+      dsimp only [sLo]
+      split_ifs at hx ⊢ <;> omega
+    · have hsum : sLo + x2 + (x1 - (sLo + x2)) = x1 := by
+        by_cases hN : x1 ≤ N <;> (simp only [sLo, hN, ↓reduceIte] at hx ⊢; omega)
+      refine Sigma.ext hsum (heq_of_eq ?_)
+      rw [hsum]
+      by_cases hN : x1 ≤ N <;> (simp only [sLo, hN, ↓reduceIte] at hx ⊢; omega)
+  · rcases p with ⟨p1, p2⟩
+    rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hp
+    dsimp only
+    have hs : (if p1 + p2 ≤ N then 0 else p1 + p2 - N) +
+        (p1 - (if p1 + p2 ≤ N then 0 else p1 + p2 - N)) = p1 := by
+      split_ifs <;> omega
+    have ht : p1 + p2 - p1 = p2 := by omega
+    rw [hs, ht, pow_add]
+    ring
+
+/-- 22-bit 4-sine closed-form algebraic unit-disk rounding map (`2⁸⁸ = 2⁶⁴ · 2²⁴`). -/
+def cayleySine4CellFn (uArr lut : Array ℕ) (sArr : Array (Array Int)) (u : ℂ × ℂ) : ℂ :=
+  let nBins := uArr.size - 1
+  let pair := expandCayleySine4_88 (nBins * nBins) sArr
+  (((2 : ℝ) ^ 64 : ℝ) : ℂ)⁻¹ * wideCellFn uArr uArr lut lut 36 17 pair.1 pair.2 u
+
+theorem measurable_cayleySine4CellFn (uArr lut : Array ℕ) (sArr : Array (Array Int)) :
+    Measurable (cayleySine4CellFn uArr lut sArr) :=
+  measurable_const.mul (measurable_wideCellFn _ _ _ _ _ _ _ _)
+
+theorem cayleySine4CellFn_rot2 (uArr lut : Array ℕ) (sArr : Array (Array Int))
+    {c : ℂ} (hc : ‖c‖ = 1) (u : ℂ × ℂ) :
+    cayleySine4CellFn uArr lut sArr (rot2 c u) = c * cayleySine4CellFn uArr lut sArr u := by
+  simp only [cayleySine4CellFn, wideCellFn_rot2 _ _ _ _ _ _ _ _ hc u]
+  ring
+
+private lemma sine_pair_unit_pow {w : ℂ} (hwc : w * conj w = 1) (s : ℝ) (k : ℕ) (hk : k ≤ 4) :
+    (-(s : ℂ)) * w ^ (4 - k) + (s : ℂ) * w ^ (4 + k) =
+      w ^ 4 * (Complex.I * ((2 * (s * (w ^ k).im) : ℝ) : ℂ)) := by
+  have hw_pow : w ^ k * conj (w ^ k) = 1 := by rw [map_pow, ← mul_pow, hwc, one_pow]
+  have h1 : w ^ (4 - k) = w ^ 4 * conj (w ^ k) := by
+    have hsplit : w ^ 4 = w ^ (4 - k) * w ^ k := by rw [← pow_add]; congr 1; omega
+    calc w ^ (4 - k) = w ^ (4 - k) * (w ^ k * conj (w ^ k)) := by rw [hw_pow, mul_one]
+      _ = (w ^ (4 - k) * w ^ k) * conj (w ^ k) := by ring
+      _ = w ^ 4 * conj (w ^ k) := by rw [← hsplit]
+  have h2 : w ^ (4 + k) = w ^ 4 * w ^ k := pow_add w 4 k
+  rw [h1, h2]
+  have hz : ∀ z : ℂ, -(s : ℂ) * conj z + (s : ℂ) * z =
+      Complex.I * ((2 * (s * z.im) : ℝ) : ℂ) := fun z => by
+    apply Complex.ext <;> simp
+    ring
+  linear_combination w ^ 4 * hz (w ^ k)
+
+/-- Core algebraic unit-disk identity for the sixth-order-loss quartic disk polynomial:
+for `θ ∈ [-1, 1]`,
+`‖(1 - 2 θ² + (2/5) θ⁴) + i (2 θ - (6/5) θ³)‖² = 1 - (4/25) θ⁶ (1 - θ²) ≤ 1`. -/
+private lemma norm_algQuartic_le_one {θ : ℝ} (hθ : |θ| ≤ 1) :
+    ‖((1 : ℂ) - 2 * (θ : ℂ) ^ 2 + (2 / 5 : ℂ) * (θ : ℂ) ^ 4) +
+      Complex.I * (2 * (θ : ℂ) - (6 / 5 : ℂ) * (θ : ℂ) ^ 3)‖ ≤ 1 := by
+  have hz : ((1 : ℂ) - 2 * (θ : ℂ) ^ 2 + (2 / 5 : ℂ) * (θ : ℂ) ^ 4) +
+      Complex.I * (2 * (θ : ℂ) - (6 / 5 : ℂ) * (θ : ℂ) ^ 3) =
+      ((1 - 2 * θ ^ 2 + 2 / 5 * θ ^ 4 : ℝ) : ℂ) +
+        Complex.I * ((2 * θ - 6 / 5 * θ ^ 3 : ℝ) : ℂ) := by
+    push_cast; ring
+  have hsq : ‖((1 : ℂ) - 2 * (θ : ℂ) ^ 2 + (2 / 5 : ℂ) * (θ : ℂ) ^ 4) +
+      Complex.I * (2 * (θ : ℂ) - (6 / 5 : ℂ) * (θ : ℂ) ^ 3)‖ ^ 2 =
+      1 - 4 / 25 * θ ^ 6 * (1 - θ ^ 2) := by
+    rw [hz, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
+    ring
+  have hθ2 : θ ^ 2 ≤ 1 := by
+    have := sq_le_sq.2 (by simpa using hθ : |θ| ≤ |1|)
+    linarith
+  have hθ6 : 0 ≤ θ ^ 6 := by positivity
+  have hle : 1 - 4 / 25 * θ ^ 6 * (1 - θ ^ 2) ≤ 1 ^ 2 := by nlinarith
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (by norm_num : 2 ≠ 0)).1
+    (hsq.trans_le hle)
+
+private lemma expandCellSine4_33_eval_eq (s1 s2 s3 s4 : Int) {w : ℂ} (hw : ‖w‖ = 1) :
+    let taps := expandCellSine4_33 s1 s2 s3 s4
+    let thInt : ℝ := 2 * ((s1 : ℝ) * w.im + (s2 : ℝ) * (w ^ 2).im +
+      (s3 : ℝ) * (w ^ 3).im + (s4 : ℝ) * (w ^ 4).im)
+    ∑ v ∈ range 33, (((taps.getD v 0 : ℤ) : ℝ) : ℂ) * w ^ v =
+      w ^ 16 * ((4194304 : ℂ) ^ 4 +
+        10 * (4194304 : ℂ) ^ 3 * (Complex.I * (thInt : ℂ)) -
+        50 * (4194304 : ℂ) ^ 2 * (thInt : ℂ) ^ 2 -
+        150 * (4194304 : ℂ) * Complex.I * (thInt : ℂ) ^ 3 +
+        250 * (thInt : ℂ) ^ 4) := by
+  have hwc : w * conj w = 1 := by
+    rw [mul_comm, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hw]; simp
+  dsimp only [expandCellSine4_33]
+  set uArr9 : Array Int := #[-s4, -s3, -s2, -s1, 0, s1, s2, s3, s4]
+  set f12 : Array (Int × (Int × Int)) := Array.ofFn fun (uIdx : Fin 17) =>
+    let u := uIdx.val
+    let sLo := if u ≤ 8 then 0 else u - 8
+    let sHi := min 8 u
+    let cnt := sHi + 1 - sLo
+    let q := sumInt cnt fun off =>
+      let s := sLo + off; let t := u - s
+      uArr9.getD s 0 * uArr9.getD t 0
+    let d8 := if u == 8 then sh44_c else 0
+    let lin := if decide (4 ≤ u ∧ u ≤ 12) then 5 * sh22_c * uArr9.getD (u - 4) 0 else 0
+    (d8 + lin + 15 * q, (5 * q, 5 * q - d8))
+  have htap_sum :
+      ∑ v ∈ range 33,
+        ((((Array.ofFn fun (vIdx : Fin 33) =>
+          let v := vIdx.val
+          let uLo := if v ≤ 16 then 0 else v - 16
+          let uHi := min 16 v
+          let cnt := uHi + 1 - uLo
+          sumInt cnt fun off =>
+            let u := uLo + off; let t := v - u
+            let lu := f12.getD u (0, (0, 0))
+            let rt := f12.getD t (0, (0, 0))
+            lu.1 * rt.1 + lu.2.1 * rt.2.2).getD v 0 : ℤ) : ℝ) : ℂ) * w ^ v =
+      (∑ u ∈ range 17, ((((f12.getD u (0, (0, 0))).1 : ℤ) : ℝ) : ℂ) * w ^ u) *
+        (∑ t ∈ range 17, ((((f12.getD t (0, (0, 0))).1 : ℤ) : ℝ) : ℂ) * w ^ t) +
+      (∑ u ∈ range 17, ((((f12.getD u (0, (0, 0))).2.1 : ℤ) : ℝ) : ℂ) * w ^ u) *
+        (∑ t ∈ range 17, ((((f12.getD t (0, (0, 0))).2.2 : ℤ) : ℝ) : ℂ) * w ^ t) := by
+    rw [cauchy_sum_range_mul_eq 16 16
+          (fun u => ((((f12.getD u (0, (0, 0))).1 : ℤ) : ℝ) : ℂ))
+          (fun t => ((((f12.getD t (0, (0, 0))).1 : ℤ) : ℝ) : ℂ)) w,
+        cauchy_sum_range_mul_eq 16 16
+          (fun u => ((((f12.getD u (0, (0, 0))).2.1 : ℤ) : ℝ) : ℂ))
+          (fun t => ((((f12.getD t (0, (0, 0))).2.2 : ℤ) : ℝ) : ℂ)) w,
+        ← sum_add_distrib]
+    refine sum_congr rfl fun v hv => ?_
+    rw [array_ofFn_getD _ v 0 (mem_range.1 hv)]
+    dsimp only
+    rw [sumInt_eq_sum_range]
+    push_cast
+    rw [sum_add_distrib, add_mul]
+  rw [htap_sum]
+  set U9 : ℂ := ∑ s ∈ range 9, (((uArr9.getD s 0 : ℤ) : ℝ) : ℂ) * w ^ s
+  set thInt : ℝ := 2 * ((s1 : ℝ) * w.im + (s2 : ℝ) * (w ^ 2).im +
+    (s3 : ℝ) * (w ^ 3).im + (s4 : ℝ) * (w ^ 4).im)
+  have hU9_eq : U9 = w ^ 4 * (Complex.I * (thInt : ℂ)) := by
+    have hs1 := sine_pair_unit_pow hwc (s1 : ℝ) 1 (by omega)
+    have hs2 := sine_pair_unit_pow hwc (s2 : ℝ) 2 (by omega)
+    have hs3 := sine_pair_unit_pow hwc (s3 : ℝ) 3 (by omega)
+    have hs4 := sine_pair_unit_pow hwc (s4 : ℝ) 4 (by omega)
+    simp only [pow_one] at hs1
+    have hu0 : uArr9.getD 0 0 = -s4 := rfl
+    have hu1 : uArr9.getD 1 0 = -s3 := rfl
+    have hu2 : uArr9.getD 2 0 = -s2 := rfl
+    have hu3 : uArr9.getD 3 0 = -s1 := rfl
+    have hu4 : uArr9.getD 4 0 = 0 := rfl
+    have hu5 : uArr9.getD 5 0 = s1 := rfl
+    have hu6 : uArr9.getD 6 0 = s2 := rfl
+    have hu7 : uArr9.getD 7 0 = s3 := rfl
+    have hu8 : uArr9.getD 8 0 = s4 := rfl
+    dsimp only [U9, thInt]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+      hu0, hu1, hu2, hu3, hu4, hu5, hu6, hu7, hu8]
+    push_cast at hs1 hs2 hs3 hs4 ⊢
+    linear_combination hs1 + hs2 + hs3 + hs4
+  set qAt : ℕ → ℤ := fun t =>
+    let sLo := if t ≤ 8 then 0 else t - 8
+    let sHi := min 8 t
+    let cnt := sHi + 1 - sLo
+    sumInt cnt fun off => uArr9.getD (sLo + off) 0 * uArr9.getD (t - (sLo + off)) 0
+  have hq_sum : ∑ t ∈ range 17, (((qAt t : ℤ) : ℝ) : ℂ) * w ^ t = U9 ^ 2 := by
+    dsimp only [U9, qAt]
+    rw [sq, cauchy_sum_range_mul_eq 8 8
+      (fun s => (((uArr9.getD s 0 : ℤ) : ℝ) : ℂ))
+      (fun s => (((uArr9.getD s 0 : ℤ) : ℝ) : ℂ)) w]
+    refine sum_congr rfl fun t _ => ?_
+    dsimp only; rw [sumInt_eq_sum_range]; push_cast; rfl
+  have hd8_sum : ∑ t ∈ range 17, ((((if t == 8 then sh44_c else 0 : ℤ) : ℝ) : ℂ) * w ^ t) =
+      (4194304 : ℂ) ^ 2 * w ^ 8 := by
+    unfold sh44_c
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+      Nat.reduceBEq, ↓reduceIte, Bool.false_eq_true]
+    push_cast; norm_num
+  have hlin_sum : ∑ u ∈ range 17,
+      ((((if decide (4 ≤ u ∧ u ≤ 12) then 5 * sh22_c * uArr9.getD (u - 4) 0 else 0 :
+        ℤ) : ℝ) : ℂ) * w ^ u) =
+      5 * (4194304 : ℂ) * w ^ 4 * U9 := by
+    dsimp only [U9]; unfold sh22_c
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+      Nat.reduceLeDiff, Nat.reduceSub, false_and, and_false, and_self,
+      decide_false, decide_true, Bool.false_eq_true, ↓reduceIte]
+    push_cast; ring
+  have hf1 : ∑ u ∈ range 17, ((((f12.getD u (0, (0, 0))).1 : ℤ) : ℝ) : ℂ) * w ^ u =
+      (4194304 : ℂ) ^ 2 * w ^ 8 + 5 * (4194304 : ℂ) * w ^ 4 * U9 + 15 * U9 ^ 2 := by
+    have hsplit : ∀ u ∈ range 17,
+        ((((f12.getD u (0, (0, 0))).1 : ℤ) : ℝ) : ℂ) * w ^ u =
+        ((((if u == 8 then sh44_c else 0 : ℤ) : ℝ) : ℂ) * w ^ u +
+          ((((if decide (4 ≤ u ∧ u ≤ 12) then 5 * sh22_c * uArr9.getD (u - 4) 0 else 0 :
+            ℤ) : ℝ) : ℂ) * w ^ u)) +
+          (15 : ℂ) * ((((qAt u : ℤ) : ℝ) : ℂ) * w ^ u) := fun u hu => by
+      dsimp only [f12, qAt]
+      rw [array_ofFn_getD _ u (0, (0, 0)) (mem_range.1 hu)]
+      dsimp only; push_cast; ring
+    rw [sum_congr rfl hsplit, sum_add_distrib, sum_add_distrib, ← mul_sum,
+      hd8_sum, hlin_sum, hq_sum]
+  have hf21 : ∑ u ∈ range 17, ((((f12.getD u (0, (0, 0))).2.1 : ℤ) : ℝ) : ℂ) * w ^ u =
+      5 * U9 ^ 2 := by
+    have hsplit : ∀ u ∈ range 17,
+        ((((f12.getD u (0, (0, 0))).2.1 : ℤ) : ℝ) : ℂ) * w ^ u =
+        (5 : ℂ) * ((((qAt u : ℤ) : ℝ) : ℂ) * w ^ u) := fun u hu => by
+      dsimp only [f12, qAt]
+      rw [array_ofFn_getD _ u (0, (0, 0)) (mem_range.1 hu)]
+      dsimp only; push_cast; ring
+    rw [sum_congr rfl hsplit, ← mul_sum, hq_sum]
+  have hf22 : ∑ t ∈ range 17, ((((f12.getD t (0, (0, 0))).2.2 : ℤ) : ℝ) : ℂ) * w ^ t =
+      5 * U9 ^ 2 - (4194304 : ℂ) ^ 2 * w ^ 8 := by
+    have hsplit : ∀ t ∈ range 17,
+        ((((f12.getD t (0, (0, 0))).2.2 : ℤ) : ℝ) : ℂ) * w ^ t =
+        (5 : ℂ) * ((((qAt t : ℤ) : ℝ) : ℂ) * w ^ t) -
+          ((((if t == 8 then sh44_c else 0 : ℤ) : ℝ) : ℂ) * w ^ t) := fun t ht => by
+      dsimp only [f12, qAt]
+      rw [array_ofFn_getD _ t (0, (0, 0)) (mem_range.1 ht)]
+      dsimp only; push_cast; ring
+    rw [sum_congr rfl hsplit, sum_sub_distrib, ← mul_sum, hq_sum, hd8_sum]
+  rw [hf1, hf21, hf22, hU9_eq]
+  have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
+  have hI3 : Complex.I ^ 3 = -Complex.I := by
+    calc Complex.I ^ 3 = Complex.I ^ 2 * Complex.I := by ring
+      _ = -Complex.I := by rw [hI2]; ring
+  have hI4 : Complex.I ^ 4 = 1 := by
+    calc Complex.I ^ 4 = (Complex.I ^ 2) ^ 2 := by ring
+      _ = 1 := by rw [hI2]; ring
+  ring_nf
+  simp only [hI2, hI3, hI4]
+  ring
+
+theorem norm_cayleySine4CellFn_le {uArr lut : Array ℕ} {sArr : Array (Array Int)}
+    (hu : dyadEdges256OK uArr = true) (hlut : binLUT256OK uArr lut = true)
+    (hsine : sine4BoundOK ((uArr.size - 1) * (uArr.size - 1)) sArr = true)
+    (u : ℂ × ℂ) :
+    ‖cayleySine4CellFn uArr lut sArr u‖ ≤ 1 := by
+  unfold cayleySine4CellFn wideCellFn
+  dsimp only
+  split_ifs with h
+  · simp
+  · push Not at h
+    obtain ⟨hz1, hz2, hr1, hr2⟩ := h
+    have hph1 : ‖ph u.1‖ = 1 := by simp [ph, div_self (norm_ne_zero_iff.2 hz1)]
+    have hph2 : ‖ph u.2‖ = 1 := by simp [ph, div_self (norm_ne_zero_iff.2 hz2)]
+    set w := ph u.1 * conj (ph u.2)
+    have hw : ‖w‖ = 1 := by rw [norm_mul, Complex.norm_conj, hph1, hph2, mul_one]
+    have hwc : w * conj w = 1 := by
+      rw [mul_comm, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hw]; simp
+    have hb1 := (dyadBin256_spec hu hlut hr1).1
+    have hb2 := (dyadBin256_spec hu hlut hr2).1
+    set nBins := uArr.size - 1
+    set nCells := nBins * nBins
+    set cell := wideCellIdx nBins lut lut u.1 u.2
+    have hcell : cell < nCells := by dsimp only [cell, wideCellIdx, nCells]; nlinarith
+    have hnCells_pos : 0 < nCells := by omega
+    set s1 := (sArr.getD 0 #[]).getD cell 0
+    set s2 := (sArr.getD 1 #[]).getD cell 0
+    set s3 := (sArr.getD 2 #[]).getD cell 0
+    set s4 := (sArr.getD 3 #[]).getD cell 0
+    have hl1_le : 10 * (s1.natAbs + s2.natAbs + s3.natAbs + s4.natAbs) ≤ 4194304 := by
+      unfold sine4BoundOK at hsine
+      simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at hsine
+      exact hsine.2 cell hcell
+    set taps := expandCellSine4_33 s1 s2 s3 s4
+    have hsum36 : ∑ k ∈ range 36,
+        wideCoeffC nCells (expandCayleySine4_88 nCells sArr).1
+          (expandCayleySine4_88 nCells sArr).2 k cell * w ^ k =
+        (w ^ 2 / (((2 : ℝ) ^ 24 : ℝ) : ℂ)) *
+          ∑ v ∈ range 33, (((taps.getD v 0 : ℤ) : ℝ) : ℂ) * w ^ v := by
+      have hget : ∀ k < 36,
+          getWideCoeff nCells (expandCayleySine4_88 nCells sArr).1 k cell =
+            (if decide (2 ≤ k ∧ k ≤ 34) then taps.getD (k - 2) 0 else 0) ∧
+          getWideCoeff nCells (expandCayleySine4_88 nCells sArr).2 k cell = 0 := fun k hk => by
+        have hidx : k * nCells + cell < 36 * nCells := by nlinarith
+        have hdiv : (k * nCells + cell) / nCells = k := by
+          rw [mul_comm k nCells, Nat.mul_add_div hnCells_pos, Nat.div_eq_of_lt hcell, add_zero]
+        have hmod : (k * nCells + cell) % nCells = cell := by
+          rw [mul_comm k nCells, Nat.mul_add_mod, Nat.mod_eq_of_lt hcell]
+        unfold getWideCoeff expandCayleySine4_88
+        dsimp only
+        rw [array_ofFn_getD _ (k * nCells + cell) 0 hidx, hdiv, hmod]
+        have hrep : (Array.replicate (36 * nCells) (0 : Int)).getD (k * nCells + cell) 0 = 0 := by
+          rw [array_getD_lt_cayley _ _ _ (by simpa using hidx)]; simp
+        rw [hrep]
+        by_cases hk2 : 2 ≤ k ∧ k ≤ 34
+        · simp only [decide_eq_true hk2, ↓reduceIte, and_true]
+          rw [array_ofFn_getD _ cell (#[] : Array Int) hcell]
+        · simp [decide_eq_false hk2]
+      have hterm : ∀ k ∈ range 36,
+          wideCoeffC nCells (expandCayleySine4_88 nCells sArr).1
+            (expandCayleySine4_88 nCells sArr).2 k cell * w ^ k =
+          if 2 ≤ k ∧ k ≤ 34 then
+            (w ^ 2 / (((2 : ℝ) ^ 24 : ℝ) : ℂ)) *
+              ((((taps.getD (k - 2) 0 : ℤ) : ℝ) : ℂ) * w ^ (k - 2))
+          else 0 := fun k hk => by
+        obtain ⟨hr, hi⟩ := hget k (mem_range.1 hk)
+        unfold wideCoeffC
+        rw [hr, hi]
+        by_cases hk2 : 2 ≤ k ∧ k ≤ 34
+        · rw [ite_eq_left hk2, decide_eq_true hk2]
+          simp only [↓reduceIte, Int.cast_zero, Complex.ofReal_zero, zero_mul, add_zero]
+          have hpow : w ^ k = w ^ 2 * w ^ (k - 2) := by rw [← pow_add]; congr 1; omega
+          rw [hpow]; ring
+        · rw [ite_eq_right hk2, decide_eq_false hk2]; simp
+      rw [sum_congr rfl hterm, Finset.mul_sum]
+      simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+      norm_num
+    set thInt : ℝ := 2 * ((s1 : ℝ) * w.im + (s2 : ℝ) * (w ^ 2).im +
+      (s3 : ℝ) * (w ^ 3).im + (s4 : ℝ) * (w ^ 4).im)
+    set θ : ℝ := 5 * thInt / 4194304
+    have hθ_abs : |θ| ≤ 1 := by
+      dsimp only [θ]
+      rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 4194304), div_le_one (by positivity)]
+      have him_le : ∀ m : ℕ, |(w ^ m).im| ≤ 1 := fun m => by
+        have hm : ‖w ^ m‖ = 1 := by rw [norm_pow, hw, one_pow]
+        exact (Complex.abs_im_le_norm _).trans_eq hm
+      have b_term : ∀ (c : ℤ) (x : ℝ), |x| ≤ 1 → |(c : ℝ) * x| ≤ (c.natAbs : ℝ) :=
+        fun c x hx => by
+          have hc : |(c : ℝ)| = (c.natAbs : ℝ) := by
+            rw [← Int.cast_natCast, ← Int.abs_eq_natAbs, Int.cast_abs]
+          calc |(c : ℝ) * x| = |(c : ℝ)| * |x| := abs_mul _ _
+            _ = (c.natAbs : ℝ) * |x| := by rw [hc]
+            _ ≤ (c.natAbs : ℝ) * 1 := mul_le_mul_of_nonneg_left hx (Nat.cast_nonneg _)
+            _ = (c.natAbs : ℝ) := mul_one _
+      have hs1' := b_term s1 w.im (by simpa using him_le 1)
+      have hs2' := b_term s2 (w ^ 2).im (him_le 2)
+      have hs3' := b_term s3 (w ^ 3).im (him_le 3)
+      have hs4' := b_term s4 (w ^ 4).im (him_le 4)
+      have hsum_nat : 10 * ((s1.natAbs : ℝ) + s2.natAbs + s3.natAbs + s4.natAbs) ≤ 4194304 := by
+        exact_mod_cast hl1_le
+      dsimp only [thInt]
+      have h52 : (5 : ℝ) * (2 * ((s1 : ℝ) * w.im + (s2 : ℝ) * (w ^ 2).im +
+          (s3 : ℝ) * (w ^ 3).im + (s4 : ℝ) * (w ^ 4).im)) =
+          10 * ((s1 : ℝ) * w.im + (s2 : ℝ) * (w ^ 2).im +
+            (s3 : ℝ) * (w ^ 3).im + (s4 : ℝ) * (w ^ 4).im) := by ring
+      rw [h52, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 10)]
+      have t1 := abs_add_le ((s1 : ℝ) * w.im + (s2 : ℝ) * (w ^ 2).im + (s3 : ℝ) * (w ^ 3).im)
+        ((s4 : ℝ) * (w ^ 4).im)
+      have t2 := abs_add_le ((s1 : ℝ) * w.im + (s2 : ℝ) * (w ^ 2).im) ((s3 : ℝ) * (w ^ 3).im)
+      have t3 := abs_add_le ((s1 : ℝ) * w.im) ((s2 : ℝ) * (w ^ 2).im)
+      linarith
+    rw [hsum36, expandCellSine4_33_eval_eq s1 s2 s3 s4 hw]
+    have hth_eq : (thInt : ℂ) = ((4194304 : ℂ) / 5) * (θ : ℂ) := by
+      dsimp only [θ]; push_cast; ring
+    have hw_cancel : conj w ^ 17 * w ^ 2 * w ^ 16 = w := by
+      calc conj w ^ 17 * w ^ 2 * w ^ 16
+          = conj w ^ 17 * w ^ 18 := by ring
+        _ = (w * conj w) ^ 17 * w := by ring
+        _ = w := by rw [hwc, one_pow, one_mul]
+    have hpoly : (4194304 : ℂ) ^ 4 +
+        10 * (4194304 : ℂ) ^ 3 * (Complex.I * (((4194304 : ℂ) / 5) * (θ : ℂ))) -
+        50 * (4194304 : ℂ) ^ 2 * (((4194304 : ℂ) / 5) * (θ : ℂ)) ^ 2 -
+        150 * (4194304 : ℂ) * Complex.I * (((4194304 : ℂ) / 5) * (θ : ℂ)) ^ 3 +
+        250 * (((4194304 : ℂ) / 5) * (θ : ℂ)) ^ 4 =
+      (4194304 : ℂ) ^ 4 * (((1 : ℂ) - 2 * (θ : ℂ) ^ 2 + (2 / 5 : ℂ) * (θ : ℂ) ^ 4) +
+        Complex.I * (2 * (θ : ℂ) - (6 / 5 : ℂ) * (θ : ℂ) ^ 3)) := by ring
+    have hmain_eq : (((2 : ℝ) ^ 64 : ℝ) : ℂ)⁻¹ *
+        (ph u.2 * conj w ^ 17 * ((w ^ 2 / (((2 : ℝ) ^ 24 : ℝ) : ℂ)) *
+          (w ^ 16 * ((4194304 : ℂ) ^ 4 +
+            10 * (4194304 : ℂ) ^ 3 * (Complex.I * (thInt : ℂ)) -
+            50 * (4194304 : ℂ) ^ 2 * (thInt : ℂ) ^ 2 -
+            150 * (4194304 : ℂ) * Complex.I * (thInt : ℂ) ^ 3 +
+            250 * (thInt : ℂ) ^ 4)))) =
+        ph u.2 * w * (((1 : ℂ) - 2 * (θ : ℂ) ^ 2 + (2 / 5 : ℂ) * (θ : ℂ) ^ 4) +
+          Complex.I * (2 * (θ : ℂ) - (6 / 5 : ℂ) * (θ : ℂ) ^ 3)) := by
+      rw [hth_eq, hpoly]
+      calc (((2 : ℝ) ^ 64 : ℝ) : ℂ)⁻¹ *
+            (ph u.2 * conj w ^ 17 * ((w ^ 2 / (((2 : ℝ) ^ 24 : ℝ) : ℂ)) *
+              (w ^ 16 * ((4194304 : ℂ) ^ 4 *
+                (((1 : ℂ) - 2 * (θ : ℂ) ^ 2 + (2 / 5 : ℂ) * (θ : ℂ) ^ 4) +
+                  Complex.I * (2 * (θ : ℂ) - (6 / 5 : ℂ) * (θ : ℂ) ^ 3))))))
+          = (ph u.2 * (conj w ^ 17 * w ^ 2 * w ^ 16)) *
+              ((((2 : ℝ) ^ 64 : ℝ) : ℂ)⁻¹ * (((2 : ℝ) ^ 24 : ℝ) : ℂ)⁻¹ * (4194304 : ℂ) ^ 4 *
+                (((1 : ℂ) - 2 * (θ : ℂ) ^ 2 + (2 / 5 : ℂ) * (θ : ℂ) ^ 4) +
+                  Complex.I * (2 * (θ : ℂ) - (6 / 5 : ℂ) * (θ : ℂ) ^ 3))) := by
+            rw [div_eq_mul_inv (w ^ 2)]; ring
+        _ = ph u.2 * w * (((1 : ℂ) - 2 * (θ : ℂ) ^ 2 + (2 / 5 : ℂ) * (θ : ℂ) ^ 4) +
+              Complex.I * (2 * (θ : ℂ) - (6 / 5 : ℂ) * (θ : ℂ) ^ 3)) := by
+            rw [hw_cancel]; norm_num
+    rw [hmain_eq, norm_mul, norm_mul, hph2, hw, one_mul, one_mul]
+    exact norm_algQuartic_le_one hθ_abs
+
+theorem memLp_cayleySine4CellFn {uArr lut : Array ℕ} {sArr : Array (Array Int)}
+    (hu : dyadEdges256OK uArr = true) (hlut : binLUT256OK uArr lut = true)
+    (hsine : sine4BoundOK ((uArr.size - 1) * (uArr.size - 1)) sArr = true) :
+    MemLp (cayleySine4CellFn uArr lut sArr) 2 mu2 :=
+  MemLp.of_bound (measurable_cayleySine4CellFn uArr lut sArr).aestronglyMeasurable 1
+    (Filter.Eventually.of_forall (norm_cayleySine4CellFn_le hu hlut hsine))
+
+def gScaledCayleySine4 (uArr : Array ℕ) (sArr : Array (Array Int)) (k j1 j2 : ℕ) : ℂ :=
+  let mSigned : ℤ := (j1 : ℤ) - j2
+  if -17 ≤ mSigned ∧ mSigned ≤ 18 then
+    let idxM := (mSigned + 17).toNat
+    let n1 := min j1 j2
+    let n2 := min (k + 1 - j1) (k - j2)
+    let k0 := (mSigned.natAbs + (1 - mSigned).natAbs - 1) / 2
+    let nBins := uArr.size - 1
+    let pair := expandCayleySine4_88 (nBins * nBins) sArr
+    (((2 : ℝ) ^ 64 : ℝ) : ℂ)⁻¹ * wideModeOverlap uArr uArr 17 pair.1 pair.2 idxM n1 n2 /
+      (((n1 + n2).choose n1 * risingFact (n1 + n2) k0 : ℕ) : ℂ)
+  else 0
+
+private lemma integral_H2_cayleySine4CellFn_eq {uArr lut : Array ℕ}
+    (hu : dyadEdges256OK uArr = true) (hlut : binLUT256OK uArr lut = true)
+    (sArr : Array (Array Int)) (k j1 j2 : ℕ) (_hj1 : j1 ≤ k + 1) (_hj2 : j2 ≤ k) :
+    ∫ w, conj (H2 ((j1, j2), (k + 1 - j1, k - j2)) w) *
+        cayleySine4CellFn uArr lut sArr w ∂mu2 =
+      ((k.factorial : ℕ) : ℂ) * gScaledCayleySine4 uArr sArr k j1 j2 := by
+  have hch : j1 + (k + 1 - j1) = j2 + (k - j2) + 1 := by omega
+  set nBins := uArr.size - 1
+  set pair := expandCayleySine4_88 (nBins * nBins) sArr
+  have hmul : (fun w => conj (H2 ((j1, j2), (k + 1 - j1, k - j2)) w) *
+        cayleySine4CellFn uArr lut sArr w) =
+      fun w => (((2 : ℝ) ^ 64 : ℝ) : ℂ)⁻¹ *
+        (conj (H2 ((j1, j2), (k + 1 - j1, k - j2)) w) *
+          wideCellFn uArr uArr lut lut 36 17 pair.1 pair.2 w) := by
+    funext w; unfold cayleySine4CellFn; dsimp only [nBins, pair]; ring
+  rw [hmul, integral_const_mul,
+    integral_H2_wideCellFn_charge_one hu hu hlut hlut 36 17 pair.1 pair.2 hch]
+  dsimp only [gScaledCayleySine4, nBins, pair]
+  set mSigned : ℤ := (j1 : ℤ) - j2
+  by_cases hrange : -17 ≤ mSigned ∧ mSigned ≤ 18
+  · rw [ite_eq_left (by omega), ite_eq_left hrange]
+    set n1 := min j1 j2
+    set n2 := min (k + 1 - j1) (k - j2)
+    set k0 := (mSigned.natAbs + (1 - mSigned).natAbs - 1) / 2
+    have hsum_k : n1 + n2 + k0 = k := by dsimp only [n1, n2, k0, mSigned]; omega
+    have hfac_eq : n1.factorial * n2.factorial *
+        ((n1 + n2).choose n1 * risingFact (n1 + n2) k0) = k.factorial := by
+      have hch_fac := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right n1 n2)
+      rw [Nat.add_sub_cancel_left] at hch_fac
+      calc n1.factorial * n2.factorial * ((n1 + n2).choose n1 * risingFact (n1 + n2) k0)
+          = ((n1 + n2).choose n1 * n1.factorial * n2.factorial) * risingFact (n1 + n2) k0 := by ring
+        _ = (n1 + n2).factorial * risingFact (n1 + n2) k0 := by rw [hch_fac]
+        _ = (n1 + n2 + k0).factorial := factorial_mul_risingFact (n1 + n2) k0
+        _ = k.factorial := by rw [hsum_k]
+    have hden_pos : 0 < (n1 + n2).choose n1 * risingFact (n1 + n2) k0 :=
+      mul_pos (Nat.choose_pos (Nat.le_add_right n1 n2)) (risingFact_pos (n1 + n2) k0)
+    have hden_ne : (((n1 + n2).choose n1 * risingFact (n1 + n2) k0 : ℕ) : ℂ) ≠ 0 := by
+      exact_mod_cast hden_pos.ne'
+    have hfacC : ((k.factorial : ℕ) : ℂ) =
+        ((n1.factorial * n2.factorial : ℕ) : ℂ) *
+          (((n1 + n2).choose n1 * risingFact (n1 + n2) k0 : ℕ) : ℂ) := by
+      exact_mod_cast hfac_eq.symm
+    rw [hfacC]; field_simp; norm_num
+  · rw [ite_eq_right (by omega), ite_eq_right hrange]; simp
+
+private theorem cayleySine4_smoothed_energy_eq {ct st se ce : ℝ} (hd : ct ^ 2 + st ^ 2 = 1)
+    (he : se ^ 2 + ce ^ 2 = 1) {uArr lut : Array ℕ} {sArr : Array (Array Int)}
+    (hu : dyadEdges256OK uArr = true) (hlut : binLUT256OK uArr lut = true)
+    (hsine : sine4BoundOK ((uArr.size - 1) * (uArr.size - 1)) sArr = true)
+    {d1 d2 : ℕ} (hodd : (d1 + d2) % 2 = 1) :
+    let G := (memLp_smoothMap ct st se ce (measurable_cayleySine4CellFn uArr lut sArr)
+      (norm_cayleySine4CellFn_le hu hlut hsine)).toLp
+        (smoothMap ct st se ce (cayleySine4CellFn uArr lut sArr))
+    let k := (d1 + d2 - 1) / 2
+    energy G (d1, d2) =
+      ∑ p2 ∈ range (d2 + 1),
+        if p2 ≤ k + 1 ∧ d2 - p2 ≤ k then
+          let q2 := d2 - p2
+          let p1 := k + 1 - p2
+          let q1 := k - q2
+          (((k + 1).choose p1 * k.choose q1 : ℕ) : ℝ) *
+            ‖∑ j1 ∈ range (k + 2),
+              ((bCoeff ct (-(se * st)) st (se * ct) p1 p2 j1 : ℝ) : ℂ) *
+                ∑ j2 ∈ range (k + 1),
+                  gScaledCayleySine4 uArr sArr k j1 j2 *
+                    ((bCoeff ct (-(se * st)) st (se * ct) q1 q2 j2 : ℝ) : ℂ)‖ ^ 2 /
+            (k + 1 : ℝ)
+        else 0 := by
+  dsimp only
+  set F := cayleySine4CellFn uArr lut sArr
+  set hLP := memLp_smoothMap ct st se ce (measurable_cayleySine4CellFn uArr lut sArr)
+    (norm_cayleySine4CellFn_le hu hlut hsine)
+  set G := hLP.toLp (smoothMap ct st se ce F)
+  set k := (d1 + d2 - 1) / 2
+  rw [energy_eq_sum_bidegFinset G (d1, d2)]
+  set P2Set : Finset ℕ := (range (d2 + 1)).filter fun p2 => p2 ≤ k + 1 ∧ d2 - p2 ≤ k
+  set ι : ℕ → Idx2 := fun p2 => ((k + 1 - p2, k - (d2 - p2)), (p2, d2 - p2))
+  have hι_mem : ∀ p2 ∈ P2Set, ι p2 ∈ bidegFinset (d1, d2) := fun p2 hp2 => by
+    simp only [P2Set, mem_filter, mem_range] at hp2
+    rw [mem_bidegFinset]; simp only [ι, bideg, Prod.ext_iff]; omega
+  have hι_inj : ∀ a ∈ P2Set, ∀ b ∈ P2Set, ι a = ι b → a = b := fun a _ b _ hab => by
+    simp only [ι, Prod.mk.injEq] at hab; exact hab.2.1
+  have hzero_out : ∀ i ∈ bidegFinset (d1, d2), i ∉ P2Set.image ι → ‖⟪hvec2 i, G⟫_ℂ‖ ^ 2 = 0 := by
+    intro i hi hnot
+    have hbi := mem_bidegFinset.1 hi
+    by_cases hch : i.1.1 + i.2.1 = i.1.2 + i.2.2 + 1
+    · exfalso; apply hnot; rw [Finset.mem_image]
+      refine ⟨i.2.1, ?_, ?_⟩
+      · simp only [P2Set, mem_filter, mem_range]; simp only [bideg, Prod.ext_iff] at hbi; omega
+      · simp only [ι]; simp only [bideg, Prod.ext_iff] at hbi; ext <;> simp <;> omega
+    · rw [inner_hvec2_left]
+      have hint : ∫ u, conj (H2 i u) * G u ∂mu2 =
+          ∫ u, conj (H2 i u) * smoothMap ct st se ce F u ∂mu2 := by
+        refine integral_congr_ae ?_; filter_upwards [hLP.coeFn_toLp] with u hu'; rw [hu']
+      rw [hint, integral_H2_charge_one hLP
+        (fun c x hc => smoothMap_rot2 ct st se ce
+          (fun _ v hc' => cayleySine4CellFn_rot2 uArr lut sArr hc' v) hc x) hch]
+      simp
+  rw [← sum_subset (image_subset_iff.2 hι_mem) hzero_out, sum_image hι_inj, ← sum_filter]
+  refine sum_congr rfl fun p2 hp2 => ?_
+  simp only [mem_filter, mem_range] at hp2
+  obtain ⟨_, hp2_le, hq2_le⟩ := hp2
+  set q2 := d2 - p2; set p1 := k + 1 - p2; set q1 := k - q2
+  have hp_sum : p1 + p2 = k + 1 := by omega
+  have hq_sum : q1 + q2 = k := by omega
+  dsimp only [ι]
+  change ‖⟪hvec2 ((p1, q1), (p2, q2)), G⟫_ℂ‖ ^ 2 = _
+  rw [inner_hvec2_left]
+  have hint : ∫ u, conj (H2 ((p1, q1), (p2, q2)) u) * G u ∂mu2 =
+      ∫ u, conj (H2 ((p1, q1), (p2, q2)) u) * smoothMap ct st se ce F u ∂mu2 := by
+    refine integral_congr_ae ?_; filter_upwards [hLP.coeFn_toLp] with u hu'; rw [hu']
+  rw [hint, integral_H2_smoothMap hd he (measurable_cayleySine4CellFn uArr lut sArr)
+    (norm_cayleySine4CellFn_le hu hlut hsine)]
+  dsimp only
+  rw [hp_sum, hq_sum]
+  have hsum_eq :
+      (∑ j1 ∈ range (k + 1 + 1), ∑ j2 ∈ range (k + 1),
+        ((bCoeff ct (-(se * st)) st (se * ct) p1 p2 j1 *
+          bCoeff ct (-(se * st)) st (se * ct) q1 q2 j2 : ℝ) : ℂ) *
+          ∫ w, conj (H2 ((j1, j2), (k + 1 - j1, k - j2)) w) * F w ∂mu2) =
+      ((k.factorial : ℕ) : ℂ) *
+        ∑ j1 ∈ range (k + 2),
+          ((bCoeff ct (-(se * st)) st (se * ct) p1 p2 j1 : ℝ) : ℂ) *
+            ∑ j2 ∈ range (k + 1),
+              gScaledCayleySine4 uArr sArr k j1 j2 *
+                ((bCoeff ct (-(se * st)) st (se * ct) q1 q2 j2 : ℝ) : ℂ) := by
+    rw [show k + 1 + 1 = k + 2 from rfl, mul_sum]
+    refine sum_congr rfl fun j1 hj1 => ?_
+    rw [mul_sum, mul_sum]
+    refine sum_congr rfl fun j2 hj2 => ?_
+    rw [integral_H2_cayleySine4CellFn_eq hu hlut sArr k j1 j2
+      (by have := mem_range.1 hj1; omega) (by have := mem_range.1 hj2; omega)]
+    push_cast; ring
+  rw [hsum_eq, norm_mul, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg (nrm2_pos ((p1, q1), (p2, q2))).le, Complex.norm_natCast,
+    mul_pow, mul_pow]
+  have hnrm : nrm2 ((p1, q1), (p2, q2)) ^ 2 = ((fac2 ((p1, q1), (p2, q2)) : ℕ) : ℝ)⁻¹ := by
+    rw [nrm2, inv_pow, Real.sq_sqrt (fac2_pos _).le]
+  rw [hnrm]
+  have hbinom_fac : fac2 ((p1, q1), (p2, q2)) * ((k + 1).choose p1 * k.choose q1) =
+      (k + 1) * k.factorial ^ 2 := by
+    have hc1' := Nat.choose_mul_factorial_mul_factorial (show p1 ≤ k + 1 by omega)
+    have hc2' := Nat.choose_mul_factorial_mul_factorial (show q1 ≤ k by omega)
+    rw [show k + 1 - p1 = p2 by omega] at hc1'
+    rw [show k - q1 = q2 by omega] at hc2'
+    unfold fac2; dsimp only
+    calc p1.factorial * q1.factorial * (p2.factorial * q2.factorial) *
+            ((k + 1).choose p1 * k.choose q1)
+        = ((k + 1).choose p1 * p1.factorial * p2.factorial) *
+            (k.choose q1 * q1.factorial * q2.factorial) := by ring
+      _ = (k + 1).factorial * k.factorial := by rw [hc1', hc2']
+      _ = (k + 1) * k.factorial ^ 2 := by rw [Nat.factorial_succ]; ring
+  have hfac2_ne : ((fac2 ((p1, q1), (p2, q2)) : ℕ) : ℝ) ≠ 0 := by
+    exact_mod_cast (fac2_pos ((p1, q1), (p2, q2))).ne'
+  have hk1_ne : (k + 1 : ℝ) ≠ 0 := by positivity
+  have hbinomR : ((fac2 ((p1, q1), (p2, q2)) : ℕ) : ℝ) *
+      (((k + 1).choose p1 * k.choose q1 : ℕ) : ℝ) =
+      (k + 1 : ℝ) * ((k.factorial : ℕ) : ℝ) ^ 2 := by exact_mod_cast hbinom_fac
+  rw [eq_div_iff hk1_ne]
+  have h1 : (((fac2 ((p1, q1), (p2, q2)) : ℕ) : ℝ)⁻¹ * ((k.factorial : ℕ) : ℝ) ^ 2) *
+      (k + 1 : ℝ) = (((k + 1).choose p1 * k.choose q1 : ℕ) : ℝ) := by
+    rw [inv_mul_eq_div, div_mul_eq_mul_div, div_eq_iff hfac2_ne]; linarith [hbinomR]
+  set S := ‖∑ j1 ∈ range (k + 2),
+      ((bCoeff ct (-(se * st)) st (se * ct) p1 p2 j1 : ℝ) : ℂ) *
+        ∑ j2 ∈ range (k + 1),
+          gScaledCayleySine4 uArr sArr k j1 j2 *
+            ((bCoeff ct (-(se * st)) st (se * ct) q1 q2 j2 : ℝ) : ℂ)‖ ^ 2
+  linear_combination S * h1
+
+/-- Core algebraic unit-disk identity for the 3-harmonic phase factor:
+for `θ ∈ [-1, 1]`, `‖(1 + i θ) (1 - θ² / 2)‖² = 1 - (3/4) θ⁴ + (1/4) θ⁶ ≤ 1`. -/
+theorem norm_algPhase3_le_one {θ : ℝ} (hθ : |θ| ≤ 1) :
+    ‖((1 : ℂ) + Complex.I * (θ : ℂ)) * (1 - (θ : ℂ) ^ 2 / 2)‖ ≤ 1 := by
+  have hsq : ‖((1 : ℂ) + Complex.I * (θ : ℂ)) * (1 - (θ : ℂ) ^ 2 / 2)‖ ^ 2 =
+      1 - θ ^ 4 * (3 - θ ^ 2) / 4 := by
+    rw [norm_mul, mul_pow, ← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq]
+    have h1 : Complex.normSq ((1 : ℂ) + Complex.I * (θ : ℂ)) = 1 + θ ^ 2 := by
+      rw [Complex.normSq_apply]; simp; ring
+    have h2 : Complex.normSq (1 - (θ : ℂ) ^ 2 / 2) = (1 - θ ^ 2 / 2) ^ 2 := by
+      have hc : (1 : ℂ) - (θ : ℂ) ^ 2 / 2 = ((1 - θ ^ 2 / 2 : ℝ) : ℂ) := by push_cast; rfl
+      rw [hc, Complex.normSq_ofReal]; ring
+    rw [h1, h2]; ring
+  have hθ2 : θ ^ 2 ≤ 1 := by
+    have := sq_le_sq.2 (by simpa using hθ : |θ| ≤ |1|)
+    linarith
+  have hθ4 : 0 ≤ θ ^ 4 := by positivity
+  have hle : 1 - θ ^ 4 * (3 - θ ^ 2) / 4 ≤ 1 ^ 2 := by nlinarith
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (by norm_num : 2 ≠ 0)).1
+    (hsq.trans_le hle)
+
+/-- 78-bit (`2⁷⁸ = 2⁵⁴ · 2²⁴`, `82` modes `mCenter = 40`) phase-corrected wide tiger map. -/
+def wideCellFn78 (u1 u2 lut1 lut2 : Array ℕ) (cre32 cim32 : Array Int)
+    (ph15 : Array (Array Int)) (u : ℂ × ℂ) : ℂ :=
+  let nCells := (u1.size - 1) * (u2.size - 1)
+  let pair78 := expandWidePhase78 nCells cre32 cim32 ph15
+  (((2 : ℝ) ^ 54 : ℝ) : ℂ)⁻¹ * wideCellFn u1 u2 lut1 lut2 82 40 pair78.1 pair78.2 u
+
+theorem measurable_wideCellFn78 (u1 u2 lut1 lut2 : Array ℕ) (cre32 cim32 : Array Int)
+    (ph15 : Array (Array Int)) :
+    Measurable (wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15) :=
+  measurable_const.mul (measurable_wideCellFn _ _ _ _ _ _ _ _)
+
+theorem wideCellFn78_rot2 (u1 u2 lut1 lut2 : Array ℕ) (cre32 cim32 : Array Int)
+    (ph15 : Array (Array Int)) {c : ℂ} (hc : ‖c‖ = 1) (u : ℂ × ℂ) :
+    wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15 (rot2 c u) =
+      c * wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15 u := by
+  simp only [wideCellFn78, wideCellFn_rot2 _ _ _ _ _ _ _ _ hc u]
+  ring
+
+private lemma phase_pair_unit_pow {w : ℂ} (hwc : w * conj w = 1) (a b : ℝ) (k : ℕ) (hk : k ≤ 3) :
+    (((b : ℂ) + (a : ℂ) * Complex.I) * w ^ (3 - k)) +
+      ((-(b : ℂ) + (a : ℂ) * Complex.I) * w ^ (3 + k)) =
+      w ^ 3 * (Complex.I * ((2 * (a * (w ^ k).re - b * (w ^ k).im) : ℝ) : ℂ)) := by
+  have hw_pow : w ^ k * conj (w ^ k) = 1 := by rw [map_pow, ← mul_pow, hwc, one_pow]
+  have h1 : w ^ (3 - k) = w ^ 3 * conj (w ^ k) := by
+    have hsplit : w ^ 3 = w ^ (3 - k) * w ^ k := by rw [← pow_add]; congr 1; omega
+    calc w ^ (3 - k) = w ^ (3 - k) * (w ^ k * conj (w ^ k)) := by rw [hw_pow, mul_one]
+      _ = (w ^ (3 - k) * w ^ k) * conj (w ^ k) := by ring
+      _ = w ^ 3 * conj (w ^ k) := by rw [← hsplit]
+  have h2 : w ^ (3 + k) = w ^ 3 * w ^ k := pow_add w 3 k
+  rw [h1, h2]
+  have hz : ∀ z : ℂ, ((b : ℂ) + (a : ℂ) * Complex.I) * conj z +
+      (-(b : ℂ) + (a : ℂ) * Complex.I) * z =
+      Complex.I * ((2 * (a * z.re - b * z.im) : ℝ) : ℂ) := fun z => by
+    apply Complex.ext <;> simp
+    ring
+  linear_combination w ^ 3 * hz (w ^ k)
+
+private lemma expandCellPhase19_eval_eq (d0 a1 b1 a2 b2 a3 b3 : Int) {w : ℂ} (hw : ‖w‖ = 1) :
+    let fac := expandCellPhase19 d0 a1 b1 a2 b2 a3 b3
+    let thInt : ℝ := (d0 : ℝ) +
+      2 * ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im +
+        (a2 : ℝ) * (w ^ 2).re - (b2 : ℝ) * (w ^ 2).im +
+        (a3 : ℝ) * (w ^ 3).re - (b3 : ℝ) * (w ^ 3).im)
+    ∑ s ∈ range 19,
+        ((((fac.getD s (0, 0)).1 : ℤ) : ℝ) : ℂ) * w ^ s +
+      ∑ s ∈ range 19,
+        ((((fac.getD s (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I * w ^ s =
+      w ^ 9 * (((32768 : ℂ) + Complex.I * (thInt : ℂ)) *
+        (2 * (32768 : ℂ) ^ 2 - (thInt : ℂ) ^ 2)) := by
+  have hwc : w * conj w = 1 := by
+    rw [mul_comm, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hw]; simp
+  dsimp only [expandCellPhase19]
+  set ur : Array Int := #[b3, b2, b1, 0, -b1, -b2, -b3]
+  set ui : Array Int := #[a3, a2, a1, d0, a1, a2, a3]
+  set ur' : Array Int := #[b3, b2, b1, sh15_c, -b1, -b2, -b3]
+  set vp : Array (Int × Int) := Array.ofFn fun (tIdx : Fin 13) =>
+    let t := tIdx.val
+    let sLo := if t ≤ 6 then 0 else t - 6
+    let sHi := min 6 t
+    let cnt := sHi + 1 - sLo
+    let qr := sumInt cnt fun off =>
+      let s := sLo + off; let r := t - s
+      ur.getD s 0 * ur.getD r 0 - ui.getD s 0 * ui.getD r 0
+    let qi := sumInt cnt fun off =>
+      let s := sLo + off; let r := t - s
+      ur.getD s 0 * ui.getD r 0 + ui.getD s 0 * ur.getD r 0
+    ((if t == 6 then 2 * sh15_c * sh15_c else 0) + qr, qi)
+  set out19 : Array (Int × Int) := Array.ofFn fun (vIdx : Fin 19) =>
+    let v := vIdx.val
+    let sLo := if v ≤ 12 then 0 else v - 12
+    let sHi := min 6 v
+    let cnt := sHi + 1 - sLo
+    let kr := sumInt cnt fun off =>
+      let s := sLo + off; let t := v - s; let p2 := vp.getD t (0, 0)
+      ur'.getD s 0 * p2.1 - ui.getD s 0 * p2.2
+    let ki := sumInt cnt fun off =>
+      let s := sLo + off; let t := v - s; let p2 := vp.getD t (0, 0)
+      ur'.getD s 0 * p2.2 + ui.getD s 0 * p2.1
+    (kr, ki)
+  rw [← sum_add_distrib]
+  have hcomb :
+      ∑ v ∈ range 19,
+        (((((out19.getD v (0, 0)).1 : ℤ) : ℝ) : ℂ) * w ^ v +
+          ((((out19.getD v (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I * w ^ v) =
+      (∑ s ∈ range 7,
+        ((((ur'.getD s 0 : ℤ) : ℝ) : ℂ) + (((ui.getD s 0 : ℤ) : ℝ) : ℂ) * Complex.I) * w ^ s) *
+      (∑ t ∈ range 13,
+        (((((vp.getD t (0, 0)).1 : ℤ) : ℝ) : ℂ) +
+          ((((vp.getD t (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I) * w ^ t) := by
+    rw [cauchy_sum_range_mul_eq 6 12
+      (fun s => ((((ur'.getD s 0 : ℤ) : ℝ) : ℂ) + (((ui.getD s 0 : ℤ) : ℝ) : ℂ) * Complex.I))
+      (fun t => (((((vp.getD t (0, 0)).1 : ℤ) : ℝ) : ℂ) +
+        ((((vp.getD t (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I)) w]
+    refine sum_congr rfl fun v hv => ?_
+    dsimp only [out19]
+    rw [array_ofFn_getD _ v (0, 0) (mem_range.1 hv)]
+    dsimp only
+    rw [sumInt_eq_sum_range, sumInt_eq_sum_range]
+    push_cast
+    rw [← add_mul, Finset.sum_mul, ← sum_add_distrib]
+    refine congrArg (· * w ^ v) (sum_congr rfl fun off _ => ?_)
+    linear_combination
+      ((((ui.getD ((if v ≤ 12 then 0 else v - 12) + off) 0 : ℤ) : ℝ) : ℂ) *
+        ((((vp.getD (v - ((if v ≤ 12 then 0 else v - 12) + off)) (0, 0)).2 : ℤ) : ℝ) : ℂ)) *
+        (-Complex.I_sq)
+  rw [hcomb]
+  set U7 : ℂ := ∑ s ∈ range 7,
+    ((((ur.getD s 0 : ℤ) : ℝ) : ℂ) + (((ui.getD s 0 : ℤ) : ℝ) : ℂ) * Complex.I) * w ^ s
+  set thInt : ℝ := (d0 : ℝ) +
+    2 * ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im +
+      (a2 : ℝ) * (w ^ 2).re - (b2 : ℝ) * (w ^ 2).im +
+      (a3 : ℝ) * (w ^ 3).re - (b3 : ℝ) * (w ^ 3).im)
+  have hU7_eq : U7 = w ^ 3 * (Complex.I * (thInt : ℂ)) := by
+    have hp1 := phase_pair_unit_pow hwc (a1 : ℝ) (b1 : ℝ) 1 (by omega)
+    have hp2 := phase_pair_unit_pow hwc (a2 : ℝ) (b2 : ℝ) 2 (by omega)
+    have hp3 := phase_pair_unit_pow hwc (a3 : ℝ) (b3 : ℝ) 3 (by omega)
+    simp only [pow_one] at hp1
+    have hr0 : ur.getD 0 0 = b3 := rfl; have hi0 : ui.getD 0 0 = a3 := rfl
+    have hr1 : ur.getD 1 0 = b2 := rfl; have hi1 : ui.getD 1 0 = a2 := rfl
+    have hr2 : ur.getD 2 0 = b1 := rfl; have hi2 : ui.getD 2 0 = a1 := rfl
+    have hr3 : ur.getD 3 0 = 0 := rfl; have hi3 : ui.getD 3 0 = d0 := rfl
+    have hr4 : ur.getD 4 0 = -b1 := rfl; have hi4 : ui.getD 4 0 = a1 := rfl
+    have hr5 : ur.getD 5 0 = -b2 := rfl; have hi5 : ui.getD 5 0 = a2 := rfl
+    have hr6 : ur.getD 6 0 = -b3 := rfl; have hi6 : ui.getD 6 0 = a3 := rfl
+    dsimp only [U7, thInt]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+      hr0, hi0, hr1, hi1, hr2, hi2, hr3, hi3, hr4, hi4, hr5, hi5, hr6, hi6]
+    push_cast at hp1 hp2 hp3 ⊢
+    linear_combination hp1 + hp2 + hp3
+  have hU7'_eq : (∑ s ∈ range 7,
+      ((((ur'.getD s 0 : ℤ) : ℝ) : ℂ) + (((ui.getD s 0 : ℤ) : ℝ) : ℂ) * Complex.I) * w ^ s) =
+      (32768 : ℂ) * w ^ 3 + U7 := by
+    dsimp only [U7, ur', ur, sh15_c]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
+    have h0 : (#[b3, b2, b1, (32768 : Int), -b1, -b2, -b3] : Array Int).getD 0 0 = b3 := rfl
+    have h1 : (#[b3, b2, b1, (32768 : Int), -b1, -b2, -b3] : Array Int).getD 1 0 = b2 := rfl
+    have h2 : (#[b3, b2, b1, (32768 : Int), -b1, -b2, -b3] : Array Int).getD 2 0 = b1 := rfl
+    have h3 : (#[b3, b2, b1, (32768 : Int), -b1, -b2, -b3] : Array Int).getD 3 0 = 32768 := rfl
+    have h4 : (#[b3, b2, b1, (32768 : Int), -b1, -b2, -b3] : Array Int).getD 4 0 = -b1 := rfl
+    have h5 : (#[b3, b2, b1, (32768 : Int), -b1, -b2, -b3] : Array Int).getD 5 0 = -b2 := rfl
+    have h6 : (#[b3, b2, b1, (32768 : Int), -b1, -b2, -b3] : Array Int).getD 6 0 = -b3 := rfl
+    have g0 : (#[b3, b2, b1, (0 : Int), -b1, -b2, -b3] : Array Int).getD 0 0 = b3 := rfl
+    have g1 : (#[b3, b2, b1, (0 : Int), -b1, -b2, -b3] : Array Int).getD 1 0 = b2 := rfl
+    have g2 : (#[b3, b2, b1, (0 : Int), -b1, -b2, -b3] : Array Int).getD 2 0 = b1 := rfl
+    have g3 : (#[b3, b2, b1, (0 : Int), -b1, -b2, -b3] : Array Int).getD 3 0 = 0 := rfl
+    have g4 : (#[b3, b2, b1, (0 : Int), -b1, -b2, -b3] : Array Int).getD 4 0 = -b1 := rfl
+    have g5 : (#[b3, b2, b1, (0 : Int), -b1, -b2, -b3] : Array Int).getD 5 0 = -b2 := rfl
+    have g6 : (#[b3, b2, b1, (0 : Int), -b1, -b2, -b3] : Array Int).getD 6 0 = -b3 := rfl
+    rw [h0, h1, h2, h3, h4, h5, h6, g0, g1, g2, g3, g4, g5, g6]
+    push_cast; ring
+  have hvp_eq : (∑ t ∈ range 13,
+      (((((vp.getD t (0, 0)).1 : ℤ) : ℝ) : ℂ) +
+        ((((vp.getD t (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I) * w ^ t) =
+      2 * (32768 : ℂ) ^ 2 * w ^ 6 + U7 ^ 2 := by
+    have hsq : U7 ^ 2 = ∑ t ∈ range 13,
+        (let sLo := if t ≤ 6 then 0 else t - 6
+         let sHi := min 6 t
+         let cnt := sHi + 1 - sLo
+         ((((sumInt cnt fun off =>
+           ur.getD (sLo + off) 0 * ur.getD (t - (sLo + off)) 0 -
+             ui.getD (sLo + off) 0 * ui.getD (t - (sLo + off)) 0 : ℤ) : ℝ) : ℂ) +
+          (((sumInt cnt fun off =>
+           ur.getD (sLo + off) 0 * ui.getD (t - (sLo + off)) 0 +
+             ui.getD (sLo + off) 0 * ur.getD (t - (sLo + off)) 0 : ℤ) : ℝ) : ℂ) *
+            Complex.I)) * w ^ t := by
+      dsimp only [U7]
+      rw [sq, cauchy_sum_range_mul_eq 6 6
+        (fun s => ((((ur.getD s 0 : ℤ) : ℝ) : ℂ) + (((ui.getD s 0 : ℤ) : ℝ) : ℂ) * Complex.I))
+        (fun s => ((((ur.getD s 0 : ℤ) : ℝ) : ℂ) + (((ui.getD s 0 : ℤ) : ℝ) : ℂ) * Complex.I)) w]
+      refine sum_congr rfl fun t _ => ?_
+      dsimp only
+      rw [sumInt_eq_sum_range, sumInt_eq_sum_range]
+      push_cast
+      refine congrArg (· * w ^ t) ?_
+      rw [Finset.sum_mul, ← sum_add_distrib]
+      refine sum_congr rfl fun off _ => ?_
+      linear_combination
+        ((((ui.getD ((if t ≤ 6 then 0 else t - 6) + off) 0 : ℤ) : ℝ) : ℂ) *
+          (((ui.getD (t - ((if t ≤ 6 then 0 else t - 6) + off)) 0 : ℤ) : ℝ) : ℂ)) *
+          Complex.I_sq
+    rw [hsq]
+    have hsplit : ∀ t ∈ range 13,
+        (((((vp.getD t (0, 0)).1 : ℤ) : ℝ) : ℂ) +
+          ((((vp.getD t (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I) * w ^ t =
+        ((((if t == 6 then 2 * sh15_c * sh15_c else 0 : ℤ) : ℝ) : ℂ) * w ^ t) +
+        (let sLo := if t ≤ 6 then 0 else t - 6
+         let sHi := min 6 t
+         let cnt := sHi + 1 - sLo
+         ((((sumInt cnt fun off =>
+           ur.getD (sLo + off) 0 * ur.getD (t - (sLo + off)) 0 -
+             ui.getD (sLo + off) 0 * ui.getD (t - (sLo + off)) 0 : ℤ) : ℝ) : ℂ) +
+          (((sumInt cnt fun off =>
+           ur.getD (sLo + off) 0 * ui.getD (t - (sLo + off)) 0 +
+             ui.getD (sLo + off) 0 * ur.getD (t - (sLo + off)) 0 : ℤ) : ℝ) : ℂ) *
+            Complex.I)) * w ^ t := fun t ht => by
+      dsimp only [vp]
+      rw [array_ofFn_getD _ t (0, 0) (mem_range.1 ht)]
+      dsimp only; push_cast; ring
+    rw [sum_congr rfl hsplit, sum_add_distrib]
+    refine congrArg (· + _) ?_
+    unfold sh15_c
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
+      Nat.reduceBEq, ↓reduceIte, Bool.false_eq_true]
+    push_cast; norm_num
+  rw [hU7'_eq, hvp_eq, hU7_eq]
+  linear_combination (w ^ 9 * ((32768 : ℂ) + Complex.I * (thInt : ℂ)) * (thInt : ℂ) ^ 2) *
+    Complex.I_sq
+
+theorem norm_wideCellFn78_le {u1 u2 lut1 lut2 : Array ℕ}
+    {cre32 cim32 qre32 qim32 : Array Int} {ph15 : Array (Array Int)}
+    (hu1 : dyadEdges256OK u1 = true) (hu2 : dyadEdges256OK u2 = true)
+    (hlut1 : binLUT256OK u1 lut1 = true) (hlut2 : binLUT256OK u2 lut2 = true)
+    (hsos : sosAllOKWide32 64 ((u1.size - 1) * (u2.size - 1)) cre32 cim32 qre32 qim32 = true)
+    (hph : phase3BoundOK ((u1.size - 1) * (u2.size - 1)) ph15 = true)
+    (u : ℂ × ℂ) :
+    ‖wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15 u‖ ≤ 1 := by
+  have hbase_le : ‖wideCellFn32 u1 u2 lut1 lut2 64 31 cre32 cim32 u‖ ≤ 1 :=
+    norm_wideCellFn32_le hu1 hu2 hlut1 hlut2 hsos u
+  unfold wideCellFn32 wideCellFn at hbase_le
+  unfold wideCellFn78 wideCellFn
+  dsimp only at hbase_le ⊢
+  split_ifs at hbase_le ⊢ with h
+  · simp
+  · push Not at h
+    obtain ⟨hz1, hz2, hr1, hr2⟩ := h
+    have hph1 : ‖ph u.1‖ = 1 := by simp [ph, div_self (norm_ne_zero_iff.2 hz1)]
+    have hph2 : ‖ph u.2‖ = 1 := by simp [ph, div_self (norm_ne_zero_iff.2 hz2)]
+    set w := ph u.1 * conj (ph u.2)
+    have hw : ‖w‖ = 1 := by rw [norm_mul, Complex.norm_conj, hph1, hph2, mul_one]
+    have hwc : w * conj w = 1 := by
+      rw [mul_comm, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hw]; simp
+    have hb1 := (dyadBin256_spec hu1 hlut1 hr1).1
+    have hb2 := (dyadBin256_spec hu2 hlut2 hr2).1
+    set n1Bins := u1.size - 1
+    set n2Bins := u2.size - 1
+    set nCells := n1Bins * n2Bins
+    set cell := wideCellIdx n2Bins lut1 lut2 u.1 u.2
+    have hcell : cell < nCells := by dsimp only [cell, wideCellIdx, nCells]; nlinarith
+    have hnCells_pos : 0 < nCells := by omega
+    set d0 := (ph15.getD 0 #[]).getD cell 0
+    set a1 := (ph15.getD 1 #[]).getD cell 0
+    set b1 := (ph15.getD 2 #[]).getD cell 0
+    set a2 := (ph15.getD 3 #[]).getD cell 0
+    set b2 := (ph15.getD 4 #[]).getD cell 0
+    set a3 := (ph15.getD 5 #[]).getD cell 0
+    set b3 := (ph15.getD 6 #[]).getD cell 0
+    have hl1_le : d0.natAbs +
+        2 * (a1.natAbs + b1.natAbs + a2.natAbs + b2.natAbs + a3.natAbs + b3.natAbs) ≤ 32768 := by
+      unfold phase3BoundOK at hph
+      simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at hph
+      exact hph.2 cell hcell
+    set fac := expandCellPhase19 d0 a1 b1 a2 b2 a3 b3
+    have hsum82 : ∑ m ∈ range 82,
+        wideCoeffC nCells (expandWidePhase78 nCells cre32 cim32 ph15).1
+          (expandWidePhase78 nCells cre32 cim32 ph15).2 m cell * w ^ m =
+        (∑ s ∈ range 19,
+          (((((fac.getD s (0, 0)).1 : ℤ) : ℝ) : ℂ) +
+            ((((fac.getD s (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I) * w ^ s) *
+        (∑ t ∈ range 64, wideCoeffC nCells cre32 cim32 t cell * w ^ t) := by
+      rw [cauchy_sum_range_mul_eq 18 63
+        (fun s => (((((fac.getD s (0, 0)).1 : ℤ) : ℝ) : ℂ) +
+          ((((fac.getD s (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I))
+        (fun t => wideCoeffC nCells cre32 cim32 t cell) w]
+      refine sum_congr rfl fun m hm => ?_
+      have hm_lt : m < 82 := mem_range.1 hm
+      have hidx : m * nCells + cell < 82 * nCells := by nlinarith
+      have hdiv : (m * nCells + cell) / nCells = m := by
+        rw [mul_comm m nCells, Nat.mul_add_div hnCells_pos, Nat.div_eq_of_lt hcell, add_zero]
+      have hmod : (m * nCells + cell) % nCells = cell := by
+        rw [mul_comm m nCells, Nat.mul_add_mod, Nat.mod_eq_of_lt hcell]
+      unfold wideCoeffC getWideCoeff expandWidePhase78
+      dsimp only
+      rw [array_ofFn_getD _ (m * nCells + cell) 0 hidx,
+        array_ofFn_getD _ (m * nCells + cell) 0 hidx, hdiv, hmod,
+        array_ofFn_getD _ cell #[] hcell, array_ofFn_getD _ m (0, 0) hm_lt]
+      dsimp only
+      rw [array_ofFn_getD _ cell #[] hcell, sumInt_eq_sum_range, sumInt_eq_sum_range]
+      simp_rw [mulSkipZero_eq]
+      push_cast
+      refine congrArg (· * w ^ m) ?_
+      rw [div_eq_mul_inv, add_mul, mul_right_comm _ Complex.I _,
+        Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, ← sum_add_distrib]
+      refine sum_congr rfl fun off _ => ?_
+      unfold getWideCoeff
+      dsimp only [fac, d0, a1, b1, a2, b2, a3, b3]
+      rw [div_eq_mul_inv]
+      ring_nf
+      simp only [Complex.I_sq]
+      ring
+    have hfac_eval : (∑ s ∈ range 19,
+        (((((fac.getD s (0, 0)).1 : ℤ) : ℝ) : ℂ) +
+          ((((fac.getD s (0, 0)).2 : ℤ) : ℝ) : ℂ) * Complex.I) * w ^ s) =
+        w ^ 9 * (((32768 : ℂ) + Complex.I *
+          (((d0 : ℝ) + 2 * ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im +
+            (a2 : ℝ) * (w ^ 2).re - (b2 : ℝ) * (w ^ 2).im +
+            (a3 : ℝ) * (w ^ 3).re - (b3 : ℝ) * (w ^ 3).im) : ℝ) : ℂ)) *
+          (2 * (32768 : ℂ) ^ 2 -
+            (((d0 : ℝ) + 2 * ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im +
+              (a2 : ℝ) * (w ^ 2).re - (b2 : ℝ) * (w ^ 2).im +
+              (a3 : ℝ) * (w ^ 3).re - (b3 : ℝ) * (w ^ 3).im) : ℝ) : ℂ) ^ 2)) := by
+      rw [← expandCellPhase19_eval_eq d0 a1 b1 a2 b2 a3 b3 hw, ← sum_add_distrib]
+      exact sum_congr rfl fun s _ => by ring
+    set thInt : ℝ := (d0 : ℝ) +
+      2 * ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im +
+        (a2 : ℝ) * (w ^ 2).re - (b2 : ℝ) * (w ^ 2).im +
+        (a3 : ℝ) * (w ^ 3).re - (b3 : ℝ) * (w ^ 3).im)
+    set θ : ℝ := thInt / 32768
+    have hθ_abs : |θ| ≤ 1 := by
+      dsimp only [θ]
+      rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 32768), div_le_one (by positivity)]
+      have hre_le : ∀ m : ℕ, |(w ^ m).re| ≤ 1 ∧ |(w ^ m).im| ≤ 1 := fun m => by
+        have hm : ‖w ^ m‖ = 1 := by rw [norm_pow, hw, one_pow]
+        exact ⟨(Complex.abs_re_le_norm _).trans_eq hm, (Complex.abs_im_le_norm _).trans_eq hm⟩
+      have b_term : ∀ (c : ℤ) (x : ℝ), |x| ≤ 1 → |(c : ℝ) * x| ≤ (c.natAbs : ℝ) :=
+        fun c x hx => by
+          have hc : |(c : ℝ)| = (c.natAbs : ℝ) := by
+            rw [← Int.cast_natCast, ← Int.abs_eq_natAbs, Int.cast_abs]
+          calc |(c : ℝ) * x| = |(c : ℝ)| * |x| := abs_mul _ _
+            _ = (c.natAbs : ℝ) * |x| := by rw [hc]
+            _ ≤ (c.natAbs : ℝ) * 1 := mul_le_mul_of_nonneg_left hx (Nat.cast_nonneg _)
+            _ = (c.natAbs : ℝ) := mul_one _
+      have hd0 : |(d0 : ℝ)| ≤ (d0.natAbs : ℝ) := by
+        rw [← Int.cast_natCast, ← Int.abs_eq_natAbs, Int.cast_abs]
+      have ha1 := b_term a1 w.re (by simpa using (hre_le 1).1)
+      have hb1' := b_term b1 w.im (by simpa using (hre_le 1).2)
+      have ha2 := b_term a2 (w ^ 2).re (hre_le 2).1
+      have hb2' := b_term b2 (w ^ 2).im (hre_le 2).2
+      have ha3 := b_term a3 (w ^ 3).re (hre_le 3).1
+      have hb3' := b_term b3 (w ^ 3).im (hre_le 3).2
+      have hsum_nat : (d0.natAbs : ℝ) +
+          2 * ((a1.natAbs : ℝ) + b1.natAbs + a2.natAbs + b2.natAbs + a3.natAbs + b3.natAbs) ≤
+          32768 := by exact_mod_cast hl1_le
+      dsimp only [thInt]
+      have t1 := abs_add_le (d0 : ℝ) (2 * ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im +
+        (a2 : ℝ) * (w ^ 2).re - (b2 : ℝ) * (w ^ 2).im +
+        (a3 : ℝ) * (w ^ 3).re - (b3 : ℝ) * (w ^ 3).im))
+      rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2)] at t1
+      have t2 := abs_sub ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im +
+        (a2 : ℝ) * (w ^ 2).re - (b2 : ℝ) * (w ^ 2).im + (a3 : ℝ) * (w ^ 3).re)
+        ((b3 : ℝ) * (w ^ 3).im)
+      have t3 := abs_add_le ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im +
+        (a2 : ℝ) * (w ^ 2).re - (b2 : ℝ) * (w ^ 2).im) ((a3 : ℝ) * (w ^ 3).re)
+      have t4 := abs_sub ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im + (a2 : ℝ) * (w ^ 2).re)
+        ((b2 : ℝ) * (w ^ 2).im)
+      have t5 := abs_add_le ((a1 : ℝ) * w.re - (b1 : ℝ) * w.im) ((a2 : ℝ) * (w ^ 2).re)
+      have t6 := abs_sub ((a1 : ℝ) * w.re) ((b1 : ℝ) * w.im)
+      linarith
+    rw [hsum82, hfac_eval]
+    have hth_eq : (thInt : ℂ) = (32768 : ℂ) * (θ : ℂ) := by
+      dsimp only [θ]; push_cast; ring
+    have hw_cancel : conj w ^ 40 * w ^ 9 = conj w ^ 31 := by
+      calc conj w ^ 40 * w ^ 9 = conj w ^ 31 * (w * conj w) ^ 9 := by ring
+        _ = conj w ^ 31 := by rw [hwc, one_pow, mul_one]
+    have hprod_eq :
+        (((2 : ℝ) ^ 54 : ℝ) : ℂ)⁻¹ *
+          (ph u.2 * conj w ^ 40 *
+            ((w ^ 9 * (((32768 : ℂ) + Complex.I * (thInt : ℂ)) *
+              (2 * (32768 : ℂ) ^ 2 - (thInt : ℂ) ^ 2))) *
+              ∑ t ∈ range 64, wideCoeffC nCells cre32 cim32 t cell * w ^ t)) =
+        (((256 : ℝ) : ℂ)⁻¹ *
+          (ph u.2 * conj w ^ 31 * ∑ t ∈ range 64, wideCoeffC nCells cre32 cim32 t cell * w ^ t)) *
+        (((1 : ℂ) + Complex.I * (θ : ℂ)) * (1 - (θ : ℂ) ^ 2 / 2)) := by
+      rw [hth_eq]
+      calc (((2 : ℝ) ^ 54 : ℝ) : ℂ)⁻¹ *
+            (ph u.2 * conj w ^ 40 *
+              ((w ^ 9 * (((32768 : ℂ) + Complex.I * ((32768 : ℂ) * (θ : ℂ))) *
+                (2 * (32768 : ℂ) ^ 2 - ((32768 : ℂ) * (θ : ℂ)) ^ 2))) *
+                ∑ t ∈ range 64, wideCoeffC nCells cre32 cim32 t cell * w ^ t))
+          = (ph u.2 * (conj w ^ 40 * w ^ 9) *
+              ∑ t ∈ range 64, wideCoeffC nCells cre32 cim32 t cell * w ^ t) *
+            ((((2 : ℝ) ^ 54 : ℝ) : ℂ)⁻¹ * (2 * (32768 : ℂ) ^ 3) *
+              (((1 : ℂ) + Complex.I * (θ : ℂ)) * (1 - (θ : ℂ) ^ 2 / 2))) := by ring
+        _ = _ := by rw [hw_cancel]; norm_num; ring
+    rw [hprod_eq, norm_mul]
+    simpa only [one_mul] using
+      mul_le_mul hbase_le (norm_algPhase3_le_one hθ_abs) (norm_nonneg _) zero_le_one
+
+theorem memLp_wideCellFn78 {u1 u2 lut1 lut2 : Array ℕ}
+    {cre32 cim32 qre32 qim32 : Array Int} {ph15 : Array (Array Int)}
+    (hu1 : dyadEdges256OK u1 = true) (hu2 : dyadEdges256OK u2 = true)
+    (hlut1 : binLUT256OK u1 lut1 = true) (hlut2 : binLUT256OK u2 lut2 = true)
+    (hsos : sosAllOKWide32 64 ((u1.size - 1) * (u2.size - 1)) cre32 cim32 qre32 qim32 = true)
+    (hph : phase3BoundOK ((u1.size - 1) * (u2.size - 1)) ph15 = true) :
+    MemLp (wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15) 2 mu2 :=
+  MemLp.of_bound (measurable_wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15).aestronglyMeasurable 1
+    (Filter.Eventually.of_forall (norm_wideCellFn78_le hu1 hu2 hlut1 hlut2 hsos hph))
+
+def muTigWideOf78 (u1 u2 : Array ℕ) (cre32 cim32 : Array Int)
+    (ph15 : Array (Array Int)) (k : ℕ) : ℝ :=
+  let nCells := (u1.size - 1) * (u2.size - 1)
+  let pair78 := expandWidePhase78 nCells cre32 cim32 ph15
+  ((2 : ℝ) ^ 108)⁻¹ * muTigWideOf u1 u2 82 40 pair78.1 pair78.2 k
+
+private lemma memLp_raw_of_wide78 {u1 u2 lut1 lut2 : Array ℕ}
+    {cre32 cim32 qre32 qim32 : Array Int} {ph15 : Array (Array Int)}
+    (hu1 : dyadEdges256OK u1 = true) (hu2 : dyadEdges256OK u2 = true)
+    (hlut1 : binLUT256OK u1 lut1 = true) (hlut2 : binLUT256OK u2 lut2 = true)
+    (hsos : sosAllOKWide32 64 ((u1.size - 1) * (u2.size - 1)) cre32 cim32 qre32 qim32 = true)
+    (hph : phase3BoundOK ((u1.size - 1) * (u2.size - 1)) ph15 = true) :
+    let pair78 := expandWidePhase78 ((u1.size - 1) * (u2.size - 1)) cre32 cim32 ph15
+    MemLp (wideCellFn u1 u2 lut1 lut2 82 40 pair78.1 pair78.2) 2 mu2 := by
+  dsimp only
+  set pair78 := expandWidePhase78 ((u1.size - 1) * (u2.size - 1)) cre32 cim32 ph15
+  refine MemLp.of_bound
+    (measurable_wideCellFn u1 u2 lut1 lut2 82 40 pair78.1 pair78.2).aestronglyMeasurable
+    ((2 : ℝ) ^ 54) (Filter.Eventually.of_forall fun u => ?_)
+  have h1 := norm_wideCellFn78_le hu1 hu2 hlut1 hlut2 hsos hph u
+  have heq : wideCellFn u1 u2 lut1 lut2 82 40 pair78.1 pair78.2 u =
+      (((2 : ℝ) ^ 54 : ℝ) : ℂ) * wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15 u := by
+    unfold wideCellFn78; dsimp only [pair78]; rw [← mul_assoc]; norm_num
+  rw [heq, norm_mul, Complex.norm_of_nonneg (by positivity)]
+  nlinarith
+
+theorem tig_bivarKernel_eq_wide78 {u1 u2 lut1 lut2 : Array ℕ}
+    {cre32 cim32 qre32 qim32 : Array Int} {ph15 : Array (Array Int)}
+    (hu1 : dyadEdges256OK u1 = true) (hu2 : dyadEdges256OK u2 = true)
+    (hlut1 : binLUT256OK u1 lut1 = true) (hlut2 : binLUT256OK u2 lut2 = true)
+    (hsos : sosAllOKWide32 64 ((u1.size - 1) * (u2.size - 1)) cre32 cim32 qre32 qim32 = true)
+    (hph : phase3BoundOK ((u1.size - 1) * (u2.size - 1)) ph15 = true)
+    (R : ℝ[X]) (j : ℕ) :
+    bivarKernel (-R) R (energy ((memLp_wideCellFn78 hu1 hu2 hlut1 hlut2 hsos hph).toLp
+      (wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15))) j =
+      bivarKernel R 0 (onedTable (muTigWideOf78 u1 u2 cre32 cim32 ph15)) j := by
+  set pair78 := expandWidePhase78 ((u1.size - 1) * (u2.size - 1)) cre32 cim32 ph15
+  set hLP78 := memLp_wideCellFn78 hu1 hu2 hlut1 hlut2 hsos hph
+  set hLP24 := memLp_raw_of_wide78 hu1 hu2 hlut1 hlut2 hsos hph
+  set G78 := hLP78.toLp (wideCellFn78 u1 u2 lut1 lut2 cre32 cim32 ph15)
+  set G24 := hLP24.toLp (wideCellFn u1 u2 lut1 lut2 82 40 pair78.1 pair78.2)
+  have hG_eq : G78 = ((((2 : ℝ) ^ 54)⁻¹ : ℝ) : ℂ) • G24 := by
+    rw [← sub_eq_zero, Lp.eq_zero_iff_ae_eq_zero]
+    filter_upwards [Lp.coeFn_sub G78 (((((2 : ℝ) ^ 54)⁻¹ : ℝ) : ℂ) • G24),
+      hLP78.coeFn_toLp, Lp.coeFn_smul ((((2 : ℝ) ^ 54)⁻¹ : ℝ) : ℂ) G24,
+      hLP24.coeFn_toLp] with u hsub hu78 hus hu24
+    rw [Pi.zero_apply, hsub, Pi.sub_apply, hu78, hus, Pi.smul_apply, hu24, smul_eq_mul]
+    unfold wideCellFn78; dsimp only [pair78]; push_cast; exact sub_self _
+  have hen : energy G78 = fun p => ((2 : ℝ) ^ 108)⁻¹ * energy G24 p := by
+    funext p
+    rw [energy_eq_sum_bidegFinset, energy_eq_sum_bidegFinset, Finset.mul_sum, hG_eq]
+    refine sum_congr rfl fun i _ => ?_
+    rw [inner_smul_right, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+    norm_num
+  have hbk : bivarKernel (-R) R (energy G78) j =
+      ((2 : ℝ) ^ 108)⁻¹ * bivarKernel (-R) R (energy G24) j := by
+    rw [hen]; unfold bivarKernel; simp_rw [mul_assoc]; exact tsum_mul_left
+  rw [hbk, tig_bivarKernel_eq_wide_of_memLp hu1 hu2 hlut1 hlut2 hLP24 R j,
+    bivarKernel_oned_eq_head R 0 _ (Nat.lt_succ_self j),
+    bivarKernel_oned_eq_head R 0 _ (Nat.lt_succ_self j), Finset.mul_sum]
+  refine sum_congr rfl fun k _ => ?_
+  unfold muTigWideOf78; dsimp only [pair78]; ring
+
+theorem mem_muTigWideOf78 {u1 u2 : Array ℕ} {cre32 cim32 : Array Int}
+    {ph15 : Array (Array Int)} {tigMuList : List Ival}
+    (hcheck : tigMuWideCheck78 u1 u2 cre32 cim32 ph15 tigMuList = true)
+    {k : ℕ} (hk : k < 251) :
+    mem (muTigWideOf78 u1 u2 cre32 cim32 ph15 k) (tigMuList.getD k zeroI) := by
+  have hcomp := (tigMuWideCheck78_iff u1 u2 cre32 cim32 ph15 tigMuList).1 hcheck
+  unfold computeTigMuWide78 at hcomp
+  set n1Bins := u1.size - 1
+  set n2Bins := u2.size - 1
+  set pair78 := expandWidePhase78 (n1Bins * n2Bins) cre32 cim32 ph15
+  set tbl1 := lagTableDyad256 u1 41
+  set tbl2 := if u1 == u2 then tbl1 else lagTableDyad256 u2 41
+  cases hov_eq : modeOverlapsWide 82 40 n1Bins n2Bins 41 sh832 sh270
+      pair78.1 pair78.2 tbl1 tbl2 with
+  | mk widthOK ov =>
+    dsimp only at hcomp
+    change (match modeOverlapsWide 82 40 n1Bins n2Bins 41 sh832 sh270
+        pair78.1 pair78.2 tbl1 tbl2 with | (widthOK, ov) => _) = (true, tigMuList) at hcomp
+    rw [hov_eq] at hcomp
+    simp only [Prod.mk.injEq, Bool.and_eq_true] at hcomp
+    obtain ⟨⟨⟨⟨hu1, hu2⟩, _⟩, hw_ok⟩, hlist⟩ := hcomp
+    subst hw_ok
+    have htbl1_s : ∀ a ≤ 41, ∀ n ≤ 250, ∀ i < n1Bins,
+        memLag (dyadLagInt u1 a n i) (((tbl1.getD a #[]).getD n #[]).getD i (0, 0)) :=
+      fun _ ha _ hn _ hi => lagTableDyad256_sound hu1 ha hn hi
+    have htbl2_s : ∀ a ≤ 41, ∀ n ≤ 250, ∀ j < n2Bins,
+        memLag (dyadLagInt u2 a n j) (((tbl2.getD a #[]).getD n #[]).getD j (0, 0)) := by
+      intro a ha n hn j hj
+      dsimp only [tbl2]
+      by_cases heq : (u1 == u2) = true
+      · have hu_eq : u1 = u2 := beq_iff_eq.1 heq
+        subst hu_eq
+        simp only [beq_self_eq_true, ↓reduceIte]
+        exact htbl1_s a ha n hn j hj
+      · rw [ite_eq_right heq]
+        exact lagTableDyad256_sound hu2 ha hn hj
+    rw [← hlist, list_ofFn_getD_wide _ k zeroI hk]
+    unfold muTigWideOf78 muTigWideOf
+    dsimp only [n1Bins, n2Bins, pair78]
+    rw [Finset.mul_sum]
+    refine mem_sumIval 82 _ _ fun idxM hM => ?_
+    simp only [Int.ofNat_eq_natCast, Nat.cast_ofNat]
+    set mSigned : ℤ := (idxM : ℤ) - 40
+    set a := mSigned.natAbs
+    set b := (1 - mSigned).natAbs
+    set k0 := (a + b - 1) / 2
+    by_cases hlt : k < k0
+    · change k < (((idxM : ℤ) - 40).natAbs + (1 - ((idxM : ℤ) - 40)).natAbs - 1) / 2 at hlt
+      simp only [ite_eq_left hlt, mul_zero]
+      exact mem_zero
+    · change ¬k < (((idxM : ℤ) - 40).natAbs + (1 - ((idxM : ℤ) - 40)).natAbs - 1) / 2 at hlt
+      simp only [ite_eq_right hlt, Finset.mul_sum]
+      have ha_ok : ((idxM : ℤ) - (40 : ℕ)).natAbs ≤ 41 ∧
+          (1 - ((idxM : ℤ) - (40 : ℕ))).natAbs ≤ 41 := by omega
+      refine mem_sumIval (k - k0 + 1) _ _ fun n1 hn1 => ?_
+      set n2 := k - k0 - n1
+      have hov_s := modeOverlapsWide_sound (bLag := 192) (by omega)
+        (by unfold sh832; rfl) (by unfold sh270; positivity) htbl1_s htbl2_s pair78.1 pair78.2
+        hov_eq hM ha_ok (by omega) n1 (by omega) n2 (by omega)
+      dsimp only at hov_s
+      have hsc138 : (2 : ℝ) ^ (2 * 192 + 24) / (sh270 : ℝ) = (2 : ℝ) ^ 138 := by
+        unfold sh270; push_cast; ring
+      rw [hsc138] at hov_s
+      let pair := ((ov.getD idxM #[]).getD n1 #[]).getD n2 ((0, 0), (0, 0))
+      let reIv := pair.1
+      let imIv := pair.2
+      have hsr := sqIntIval_sound hov_s.1 hov_s.2.1
+      have hsi := sqIntIval_sound hov_s.2.2.1 hov_s.2.2.2
+      have hnorm_sq :
+          ‖wideModeOverlap u1 u2 40 pair78.1 pair78.2 idxM n1 n2‖ ^ 2 * (2 : ℝ) ^ 276 =
+          ((wideModeOverlap u1 u2 40 pair78.1 pair78.2 idxM n1 n2).re * (2 : ℝ) ^ 138) ^ 2 +
+            ((wideModeOverlap u1 u2 40 pair78.1 pair78.2 idxM n1 n2).im * (2 : ℝ) ^ 138) ^ 2 := by
+        rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+      set na : ℤ := (risingFact n1 a : ℤ)
+      set nb : ℤ := (risingFact n2 b : ℤ)
+      have hden_pos : (0 : ℤ) < sh256 * na * nb := by
+        unfold sh256; dsimp only [na, nb]
+        have := risingFact_pos n1 a; have := risingFact_pos n2 b; positivity
+      set sr := sqIntIval reIv.1 reIv.2
+      set si := sqIntIval imIv.1 imIv.2
+      set vIv := ivDivPosL (sr.1 + si.1, sr.2 + si.2) (sh256 * na * nb)
+      have hvIv : (vIv.1 : ℝ) ≤ (((2 : ℝ) ^ 108)⁻¹ *
+            (‖wideModeOverlap u1 u2 40 pair78.1 pair78.2 idxM n1 n2‖ ^ 2 /
+              ((risingFact n1 a * risingFact n2 b : ℕ) : ℝ))) * (D : ℝ) ∧
+          (((2 : ℝ) ^ 108)⁻¹ *
+            (‖wideModeOverlap u1 u2 40 pair78.1 pair78.2 idxM n1 n2‖ ^ 2 /
+              ((risingFact n1 a * risingFact n2 b : ℕ) : ℝ))) * (D : ℝ) ≤ (vIv.2 : ℝ) := by
+        have hsc : (((2 : ℝ) ^ 108)⁻¹ *
+              (‖wideModeOverlap u1 u2 40 pair78.1 pair78.2 idxM n1 n2‖ ^ 2 /
+                ((risingFact n1 a * risingFact n2 b : ℕ) : ℝ))) * (D : ℝ) *
+              ((sh256 * na * nb : ℤ) : ℝ) =
+            ‖wideModeOverlap u1 u2 40 pair78.1 pair78.2 idxM n1 n2‖ ^ 2 * (2 : ℝ) ^ 276 := by
+          unfold D K sh256; dsimp only [na, nb]
+          have hna : (risingFact n1 a : ℝ) ≠ 0 := by exact_mod_cast (risingFact_pos n1 a).ne'
+          have hnb : (risingFact n2 b : ℝ) ≠ 0 := by exact_mod_cast (risingFact_pos n2 b).ne'
+          push_cast; field_simp [hna, hnb]; ring
+        exact ⟨ediv_le_of_mul hden_pos (by rw [hsc, hnorm_sq]; push_cast; linarith [hsr.1, hsi.1]),
+          le_neg_ediv_neg_of_mul hden_pos
+            (by rw [hsc, hnorm_sq]; push_cast; linarith [hsr.2, hsi.2])⟩
+      change mem (((2 : ℝ) ^ 108)⁻¹ * ((if mSigned % 2 = 0 then (1 : ℝ) else -1) *
+          (‖wideModeOverlap u1 u2 40 pair78.1 pair78.2 idxM n1 n2‖ ^ 2 /
+            ((risingFact n1 a * risingFact n2 b : ℕ) : ℝ))))
+        (if decide ((mSigned % 2 == 0) = true) then ⟨vIv.1, vIv.2⟩ else ⟨-vIv.2, -vIv.1⟩)
+      by_cases hev : mSigned % 2 = 0
+      · have hb_ev : decide ((mSigned % 2 == 0) = true) = true := by simp [hev]
+        rw [ite_eq_left hev, hb_ev, ite_eq_left rfl, one_mul]; exact hvIv
+      · have hb_ev : decide ((mSigned % 2 == 0) = true) = false := by simp [hev]
+        rw [ite_eq_right hev, hb_ev]
+        simp only [Bool.false_eq_true, ↓reduceIte, mem, Int.cast_neg]
+        exact ⟨by linarith [hvIv.2], by linarith [hvIv.1]⟩
+
+section
+attribute [local irreducible] Array.ofFn List.ofFn List.flatten sumInt sumIval
+  binomArrK lagTableDyad256_1280 modeOverlapsWideK expandCayleySine4_88
+  bTable1280K extractBMids1280K gammaCellsK gammaMidsK gammaOKK
+  kBlock1280 kBlocks1280 qBlock1280 dotCells1280 smoothedTerm1280 flatIdx headIdx energyBox1280
+
+private lemma gammaLookup_cayleySine4_1280_sound {kMax : ℕ} (hk18 : 18 ≤ kMax)
+    {uArr : Array ℕ} (hu : dyadEdges256OK uArr = true)
+    (sArr : Array (Array Int)) {ov : OverlapBox}
+    (hcomp : modeOverlapsWideK kMax 36 17 (uArr.size - 1) (uArr.size - 1) 18 sh544_k sh872_k
+      (expandCayleySine4_88 ((uArr.size - 1) * (uArr.size - 1)) sArr).1
+      (expandCayleySine4_88 ((uArr.size - 1) * (uArr.size - 1)) sArr).2
+      (lagTableDyad256_1280 uArr 18 kMax) (lagTableDyad256_1280 uArr 18 kMax) = (true, ov))
+    (hg : gammaOKK kMax (gammaCellsK kMax (binomArrK (kMax + 1)) ov) = true)
+    {k j1 j2 : ℕ} (hk : k ≤ kMax) (_hj1 : j1 ≤ k + 1) (_hj2 : j2 ≤ k) :
+    let gm := gammaMidsK kMax (gammaCellsK kMax (binomArrK (kMax + 1)) ov)
+    |(gScaledCayleySine4 uArr sArr k j1 j2).re * 2 ^ 640 -
+      ((gLookup704 gm k j1 j2).1 : ℝ)| ≤ 1 ∧
+    |(gScaledCayleySine4 uArr sArr k j1 j2).im * 2 ^ 640 -
+      ((gLookup704 gm k j1 j2).2 : ℝ)| ≤ 1 := by
+  unfold gScaledCayleySine4 gLookup704
+  dsimp only
+  simp only [Int.ofNat_eq_natCast]
+  set mSigned : ℤ := (j1 : ℤ) - j2
+  by_cases hrange : -17 ≤ mSigned ∧ mSigned ≤ 18
+  · rw [ite_eq_left hrange, ite_eq_left (decide_eq_true hrange)]
+    set idxM := (mSigned + 17).toNat
+    set n1 := min j1 j2
+    set n2 := min (k + 1 - j1) (k - j2)
+    set k0 := (((idxM : ℤ) - 17).natAbs + (1 - ((idxM : ℤ) - 17)).natAbs - 1) / 2
+    have hM : idxM < 36 := by omega
+    have hms_eq : (idxM : ℤ) - 17 = mSigned := by omega
+    have hk0_eq : k0 = (mSigned.natAbs + (1 - mSigned).natAbs - 1) / 2 := by
+      dsimp only [k0]; rw [hms_eq]
+    have hk0_le18 : k0 ≤ 18 := by rw [hk0_eq]; omega
+    have hk0_le : k0 ≤ kMax := hk0_le18.trans hk18
+    have hnot_lt : ¬kMax < k0 := by omega
+    have hsum_k : n1 + n2 + k0 = k := by rw [hk0_eq]; dsimp only [n1, n2, mSigned]; omega
+    have hn1_le : n1 ≤ kMax - k0 := by omega
+    have hn2_le : n2 ≤ kMax - k0 - n1 := by omega
+    have htbl_s : ∀ a ≤ 18, ∀ n ≤ kMax, ∀ i < uArr.size - 1,
+        memLag1280 (dyadLagInt uArr a n i)
+          ((((lagTableDyad256_1280 uArr 18 kMax).getD a #[]).getD n #[]).getD i (0, 0)) :=
+      fun _ ha _ hn _ hi => lagTableDyad256_1280_sound hu ha hn hi
+    have hov_s := modeOverlapsWideK_sound (bLag := 736) (by decide)
+      (by unfold sh544_k; rfl) (by unfold sh872_k; positivity) htbl_s htbl_s
+      (expandCayleySine4_88 ((uArr.size - 1) * (uArr.size - 1)) sArr).1
+      (expandCayleySine4_88 ((uArr.size - 1) * (uArr.size - 1)) sArr).2
+      hcomp hM (by omega) hk0_le n1 hn1_le n2 hn2_le
+    dsimp only at hov_s
+    have hsc624 : (2 : ℝ) ^ (2 * 736 + 24) / (sh872_k : ℝ) = (2 : ℝ) ^ 624 := by
+      unfold sh872_k; push_cast; ring
+    rw [hsc624] at hov_s
+    set pair := expandCayleySine4_88 ((uArr.size - 1) * (uArr.size - 1)) sArr
+    set wov := wideModeOverlap uArr uArr 17 pair.1 pair.2 idxM n1 n2
+    set binom := binomArrK (kMax + 1)
+    have hn2_lt_raw :
+        n2 < kMax - (((idxM : ℤ) - 17).natAbs + (1 - ((idxM : ℤ) - 17)).natAbs - 1) / 2 + 1 -
+          n1 := by
+      dsimp only [k0] at hn2_le; omega
+    have hgm_at : (((gammaMidsK kMax (gammaCellsK kMax binom ov)).getD idxM #[]).getD n1 #[]).getD
+        n2 (0, 0) = (gammaCell binom ov idxM n1 n2).2 := by
+      unfold gammaMidsK gammaCellsK
+      rw [array_ofFn_getD _ idxM #[] hM]; dsimp only
+      simp only [Int.ofNat_eq_natCast, show (((idxM : ℤ) - 17).natAbs +
+        (1 - ((idxM : ℤ) - 17)).natAbs - 1) / 2 = k0 from rfl, ite_eq_right hnot_lt]
+      rw [array_ofFn_getD _ n1 #[] (by omega), array_ofFn_getD _ n2 (0, 0) hn2_lt_raw]
+      rw [array_ofFn_getD _ idxM #[] hM]; dsimp only
+      simp only [show (((idxM : ℤ) - 17).natAbs +
+        (1 - ((idxM : ℤ) - 17)).natAbs - 1) / 2 = k0 from rfl, ite_eq_right hnot_lt]
+      rw [array_ofFn_getD _ n1 #[] (by omega), array_ofFn_getD _ n2 (false, 0, 0) hn2_lt_raw]
+    have hg_ok : (gammaCell binom ov idxM n1 n2).1 = true := by
+      unfold gammaOKK at hg
+      have h0 := List.all_eq_true.mp hg idxM (List.mem_range.mpr hM)
+      dsimp only at h0
+      simp only [Int.ofNat_eq_natCast, show (((idxM : ℤ) - 17).natAbs +
+        (1 - ((idxM : ℤ) - 17)).natAbs - 1) / 2 = k0 from rfl, ite_eq_right hnot_lt] at h0
+      have h1 := List.all_eq_true.mp h0 n1 (List.mem_range.mpr (by omega))
+      have h2 := List.all_eq_true.mp h1 n2 (List.mem_range.mpr (by omega))
+      unfold gammaCellsK at h2
+      rw [array_ofFn_getD _ idxM #[] hM] at h2; dsimp only at h2
+      simp only [Int.ofNat_eq_natCast, show (((idxM : ℤ) - 17).natAbs +
+        (1 - ((idxM : ℤ) - 17)).natAbs - 1) / 2 = k0 from rfl, ite_eq_right hnot_lt] at h2
+      rw [array_ofFn_getD _ n1 #[] (by omega), array_ofFn_getD _ n2 (false, 0, 0) hn2_lt_raw] at h2
+      exact h2
+    rw [hgm_at, ← hk0_eq]
+    set denGNat := (n1 + n2).choose n1 * risingFact (n1 + n2) k0
+    have hd : 0 < denGNat := mul_pos (Nat.choose_pos (by omega)) (risingFact_pos _ _)
+    have hbino := getBinom_binomArrK (mMax := kMax + 1) (n := n1 + n2) (k := n1)
+      (by omega) (by omega)
+    unfold gammaCell at hg_ok ⊢
+    simp only [Int.ofNat_eq_natCast] at hg_ok ⊢
+    rw [show (((idxM : ℤ) - 17).natAbs + (1 - ((idxM : ℤ) - 17)).natAbs - 1) / 2 = k0 from rfl,
+      hbino] at hg_ok ⊢
+    let iv := ((ov.getD idxM #[]).getD n1 #[]).getD n2 ((0, 0), (0, 0))
+    change ((toMid iv.1 (Int.ofNat denGNat * sh48)).1 &&
+      (toMid iv.2 (Int.ofNat denGNat * sh48)).1) = true at hg_ok
+    rw [Bool.and_eq_true] at hg_ok
+    have hre688 : ((((2 : ℝ) ^ 64 : ℝ) : ℂ)⁻¹ * wov).re * 2 ^ 688 = wov.re * 2 ^ 624 := by
+      rw [← Complex.ofReal_inv, Complex.re_ofReal_mul]; ring
+    have him688 : ((((2 : ℝ) ^ 64 : ℝ) : ℂ)⁻¹ * wov).im * 2 ^ 688 = wov.im * 2 ^ 624 := by
+      rw [← Complex.ofReal_inv, Complex.im_ofReal_mul]; ring
+    have hre_div : ∀ z : ℂ, (z / ((denGNat : ℝ) : ℂ)).re = z.re / (denGNat : ℝ) := fun z => by
+      rw [div_eq_mul_inv, ← Complex.ofReal_inv, mul_comm, Complex.re_ofReal_mul, div_eq_mul_inv,
+        mul_comm]
+    have him_div : ∀ z : ℂ, (z / ((denGNat : ℝ) : ℂ)).im = z.im / (denGNat : ℝ) := fun z => by
+      rw [div_eq_mul_inv, ← Complex.ofReal_inv, mul_comm, Complex.im_ofReal_mul, div_eq_mul_inv,
+        mul_comm]
+    rw [show (((n1 + n2).choose n1 * risingFact (n1 + n2) k0 : ℕ) : ℂ) = ((denGNat : ℝ) : ℂ) by
+      dsimp only [denGNat]; push_cast; rfl, hre_div, him_div]
+    have hdiv_mid : ∀ {x : ℝ} {iv0 : ℤ × ℤ},
+        (iv0.1 : ℝ) ≤ x * 2 ^ 688 → x * 2 ^ 688 ≤ (iv0.2 : ℝ) →
+        (toMid iv0 (Int.ofNat denGNat * sh48)).1 = true →
+        |x / (denGNat : ℝ) * 2 ^ 640 - ((toMid iv0 (Int.ofNat denGNat * sh48)).2 : ℝ)| ≤ 1 := by
+      intro x iv0 hl hu hok
+      have hden : (0 : ℤ) < Int.ofNat denGNat * sh48 := by
+        unfold sh48; simp only [Int.ofNat_eq_natCast]; positivity
+      have hdR : (denGNat : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
+      have hs : x / (denGNat : ℝ) * 2 ^ 640 * ((Int.ofNat denGNat * sh48 : ℤ) : ℝ) =
+          x * 2 ^ 688 := by
+        unfold sh48; push_cast [Int.ofNat_eq_natCast]; field_simp; ring
+      exact midpoint_err_le_one (ediv_le_of_mul hden (by rw [hs]; exact hl))
+        (le_neg_ediv_neg_of_mul hden (by rw [hs]; exact hu)) (of_decide_eq_true hok)
+    exact ⟨hdiv_mid (by rw [hre688]; exact hov_s.1) (by rw [hre688]; exact hov_s.2.1) hg_ok.1,
+      hdiv_mid (by rw [him688]; exact hov_s.2.2.1) (by rw [him688]; exact hov_s.2.2.2) hg_ok.2⟩
+  · rw [ite_eq_right hrange, ite_eq_right (mt of_decide_eq_true hrange)]
+    simp
+
+end
+
+section
+attribute [local irreducible] Array.ofFn List.ofFn List.flatten sumInt sumIval
+  binomArrK lagTableDyad256_1280 modeOverlapsWideK expandCayleySine4_88
+  bTable1280K extractBMids1280K gammaCellsK gammaMidsK gammaOKK
+  kBlock1280 kBlocks1280 qBlock1280 dotCells1280 smoothedTerm1280 flatIdx headIdx energyBox1280
+
+theorem cayleySine4SmoothedRowsCheckK_table_sound {kMax : ℕ}
+    {uArr lut : Array ℕ} {sArr : Array (Array Int)}
+    (hu : dyadEdges256OK uArr = true) (hlut : binLUT256OK uArr lut = true)
+    (hsine : sine4BoundOK ((uArr.size - 1) * (uArr.size - 1)) sArr = true)
+    {cn sn chyp se ce ehyp : ℕ}
+    (hd : ((cn : ℝ) / chyp) ^ 2 + ((sn : ℝ) / chyp) ^ 2 = 1)
+    (he : ((se : ℝ) / ehyp) ^ 2 + ((ce : ℝ) / ehyp) ^ 2 = 1)
+    {rows : List RowI}
+    (hcheck : cayleySine4SmoothedRowsCheckK kMax uArr sArr cn sn chyp se ce ehyp rows = true) :
+    let ct := (cn : ℝ) / chyp; let st := (sn : ℝ) / chyp
+    let seR := (se : ℝ) / ehyp; let ceR := (ce : ℝ) / ehyp
+    let G := (memLp_smoothMap ct st seR ceR (measurable_cayleySine4CellFn uArr lut sArr)
+      (norm_cayleySine4CellFn_le hu hlut hsine)).toLp
+        (smoothMap ct st seR ceR (cayleySine4CellFn uArr lut sArr))
+    (∀ p : ℕ × ℕ, (p.1 + p.2) % 2 = 0 → energy G p = 0) ∧
+    (flatIdx rows).Nodup ∧
+    (∀ p ∈ flatIdx rows, p ∈ headIdx (2 * kMax + 1)) ∧
+    (∀ p ∈ headIdx (2 * kMax + 1), p ∉ flatIdx rows → energy G p = 0) ∧
+    (∀ r ∈ rows, r.1 ≤ (2 * kMax + 1) / 3 ∧
+      ∀ e ∈ r.2, e.1 ≤ 2 * kMax + 1 ∧ mem (energy G (e.1, r.1)) e.2) := by
+  let ct := (cn : ℝ) / chyp; let st := (sn : ℝ) / chyp
+  let seR := (se : ℝ) / ehyp; let ceR := (ce : ℝ) / ehyp
+  let G := (memLp_smoothMap ct st seR ceR (measurable_cayleySine4CellFn uArr lut sArr)
+    (norm_cayleySine4CellFn_le hu hlut hsine)).toLp
+      (smoothMap ct st seR ceR (cayleySine4CellFn uArr lut sArr))
+  have hc := (cayleySine4SmoothedRowsCheckK_iff _ _ _ _ _ _ _ _ _ _).mp hcheck
+  unfold computeCayleySine4SmoothedRowsK at hc
+  dsimp (config := { iota := false, proj := false, zetaDelta := false }) only at hc
+  set nBins := uArr.size - 1
+  set nCells := nBins * nBins
+  set binom := binomArrK (kMax + 1)
+  set tbl := lagTableDyad256_1280 uArr 18 kMax
+  set pair := expandCayleySine4_88 nCells sArr
+  generalize hv : modeOverlapsWideK kMax 36 17 nBins nBins 18 sh544_k sh872_k pair.1 pair.2
+    tbl tbl = overlap at hc
+  obtain ⟨okv, ov⟩ := overlap
+  let denM : ℤ := Int.ofNat (ehyp * chyp)
+  let u0N : ℤ := Int.ofNat (ehyp * cn)
+  let u1N : ℤ := -(Int.ofNat (se * sn))
+  let v0N : ℤ := Int.ofNat (ehyp * sn)
+  let v1N : ℤ := Int.ofNat (se * cn)
+  generalize hx : extractBMids1280K kMax (bTable1280K kMax u0N u1N v0N v1N denM) = mids at hc
+  obtain ⟨okx, b640, b528⟩ := mids
+  let gc := gammaCellsK kMax binom ov
+  let gm := gammaMidsK kMax gc
+  let ks := kBlocks1280 kMax gm b640
+  change (decide (18 ≤ kMax) && decide (0 < ehyp * chyp) &&
+      (dyadEdges256OK uArr && sine4BoundOK nCells sArr) &&
+      okv && gammaOKK kMax gc && okx &&
+      ((List.range (kMax + 1)).all fun k => (ks.getD k (false, #[], #[])).1),
+      smoothedRows1280 kMax binom b528 ks) = (true, rows) at hc
+  simp only [Prod.mk.injEq, Bool.and_eq_true, decide_eq_true_eq] at hc
+  obtain ⟨⟨⟨⟨⟨⟨⟨hk18, hpos⟩, _, _⟩, rfl⟩, hg⟩, rfl⟩, hk⟩, hrows⟩ := hc
+  have hdM : (0 : ℤ) < denM := by dsimp [denM]; exact_mod_cast hpos
+  have hehyp : 0 < ehyp := Nat.pos_of_mul_pos_right hpos
+  have hchyp : 0 < chyp := Nat.pos_of_mul_pos_left hpos
+  have ratios : (u0N : ℝ) / denM = ct ∧ (u1N : ℝ) / denM = -(seR * st) ∧
+      (v0N : ℝ) / denM = st ∧ (v1N : ℝ) / denM = seR * ct := by
+    have h1 : (ehyp : ℝ) ≠ 0 := by positivity
+    have h2 : (chyp : ℝ) ≠ 0 := by positivity
+    dsimp only [u0N, u1N, v0N, v1N, denM, ct, st, seR]
+    push_cast [Int.ofNat_eq_natCast]
+    exact ⟨by field_simp, by field_simp, by field_simp, by field_simp⟩
+  have bs : tableEnclosesK kMax ct st seR (2 ^ 640) b640 ∧
+      tableEnclosesK kMax ct st seR (2 ^ 528) b528 := by
+    have row {a b : ℕ} (hb : b ≤ (2 * kMax + 1) / 3) (ha : a ≤ kMax + 1 - b) :=
+      extractBMids1280K_sound hdM hx hb ha
+    constructor <;> intro b hb a ha <;> have h := row hb ha <;>
+      dsimp only at h <;> rw [ratios.1, ratios.2.1, ratios.2.2.1, ratios.2.2.2] at h
+    · exact ⟨fun j hj => h.1 j (by omega), h.2.1⟩
+    · exact ⟨fun j hj => h.2.2.1 j (by omega), h.2.2.2⟩
+  have hpar := energy_eq_zero_of_even
+    (memLp_smoothMap ct st seR ceR (measurable_cayleySine4CellFn uArr lut sArr)
+      (norm_cayleySine4CellFn_le hu hlut hsine))
+    (fun c x hc' => smoothMap_rot2 ct st seR ceR
+      (fun _ v hcv => cayleySine4CellFn_rot2 uArr lut sArr hcv v) hc' x)
+  have hentry_eq : ∀ d1 d2, smoothedRowEntry1280 binom b528 ks d1 d2 =
+      (d1, sumIval (d2 + 1) (smoothedTerm1280 binom b528
+        (ks.getD ((d1 + d2 - 1) / 2) (false, #[], #[])).2.1
+        (ks.getD ((d1 + d2 - 1) / 2) (false, #[], #[])).2.2 ((d1 + d2 - 1) / 2) d2)) := by
+    intro d1 d2; unfold smoothedRowEntry1280; dsimp only
+  have shape := flatIdx_ofFn_props_k kMax hrows
+    (fun m t => congrArg Prod.fst (hentry_eq (1 - m.val % 2 + 2 * t.val) m.val))
+  obtain ⟨hnod, hiff, hrow⟩ := shape
+  refine ⟨hpar, hnod, fun p hp => ((hiff p).1 hp).2, fun p hp hn => hpar p (by
+      have : (p.1 + p.2) % 2 ≠ 1 := fun h => hn ((hiff p).2 ⟨h, hp⟩)
+      omega), fun r hr => ?_⟩
+  obtain ⟨hd2, ent⟩ := hrow r hr
+  refine ⟨hd2, fun e he' => ?_⟩
+  obtain ⟨hle, m, t, heq, rfl⟩ := ent e he'
+  refine ⟨hle, ?_⟩
+  let d2 := m.val
+  let d1 := 1 - d2 % 2 + 2 * t.val
+  have he1 : (smoothedRowEntry1280 binom b528 ks d1 d2).1 = d1 :=
+    congrArg Prod.fst (hentry_eq d1 d2)
+  change mem (energy G ((smoothedRowEntry1280 binom b528 ks d1 d2).1, r.1)) _
+  rw [he1, heq, hentry_eq]
+  dsimp only
+  have hdeg : d1 + 3 * d2 ≤ 2 * kMax + 1 := by
+    have ht := t.isLt; have hm := m.isLt; dsimp only [d1, d2] at ht hm ⊢; omega
+  have ho : (d1 + d2) % 2 = 1 := by dsimp only [d1]; omega
+  rw [cayleySine4_smoothed_energy_eq hd he hu hlut hsine ho]
+  let k := (d1 + d2 - 1) / 2
+  have hk_le : k ≤ kMax := by dsimp only [k]; omega
+  have hdm : d2 ≤ min ((2 * kMax + 1) / 3) (kMax - k) := by dsimp only [k]; omega
+  have hat : ks.getD k (false, #[], #[]) = kBlock1280 kMax gm b640 k := by
+    dsimp only [ks]; unfold kBlocks1280; exact array_ofFn_getD _ k _ (by omega : k < kMax + 1)
+  have hgood := List.all_eq_true.mp hk k (List.mem_range.mpr (by omega))
+  rw [hat] at hgood ⊢
+  apply mem_sumIval
+  intro p hp
+  exact smoothedTerms_cayley_1280_sound hk_le hdm
+    (fun _ ha _ hb =>
+      gammaLookup_cayleySine4_1280_sound hk18 hu sArr hv hg hk_le (by omega) (by omega))
+    bs.1 bs.2 hgood p hp
+
+theorem mem_bivarT_cayleySine4SmoothedK {kMax : ℕ} {uArr lut : Array ℕ} {sArr : Array (Array Int)}
+    (hu : dyadEdges256OK uArr = true) (hlut : binLUT256OK uArr lut = true)
+    (hsine : sine4BoundOK ((uArr.size - 1) * (uArr.size - 1)) sArr = true)
+    {cn sn chyp se ce ehyp : ℕ}
+    (hd : ((cn : ℝ) / chyp) ^ 2 + ((sn : ℝ) / chyp) ^ 2 = 1)
+    (he : ((se : ℝ) / ehyp) ^ 2 + ((ce : ℝ) / ehyp) ^ 2 = 1)
+    {rows : List RowI}
+    (hcheck : cayleySine4SmoothedRowsCheckK kMax uArr sArr cn sn chyp se ce ehyp rows = true)
+    {K : ℕ} (hK : K ≤ kMax + 1)
+    {P Q : ℝ[X]} {PI QI : List Ival}
+    (hQ0 : Q.coeff 0 = 0) (hP : memB K P PI) (hQ : memB K Q QI) :
+    let ct := (cn : ℝ) / chyp; let st := (sn : ℝ) / chyp
+    let seR := (se : ℝ) / ehyp; let ceR := (ce : ℝ) / ehyp
+    let G := (memLp_smoothMap ct st seR ceR (measurable_cayleySine4CellFn uArr lut sArr)
+      (norm_cayleySine4CellFn_le hu hlut hsine)).toLp
+        (smoothMap ct st seR ceR (cayleySine4CellFn uArr lut sArr))
+    ∀ j < K, mem (bivarKernel P Q (energy G) j)
+      ((bivarT K rows PI QI (2 * kMax + 1) ((2 * kMax + 1) / 3)).getD j zeroI) := by
+  obtain ⟨hpar, hnod, hsub, hcov, hrow⟩ :=
+    cayleySine4SmoothedRowsCheckK_table_sound hu hlut hsine hd he hcheck
+  exact mem_bivarT_of_table (N := 2 * kMax + 1) (K := K) (NZ := 2 * kMax + 1)
+    (MW := (2 * kMax + 1) / 3) (by omega) hQ0 hP hQ _ hpar hnod hsub hcov hrow
+
+end
+
 end
 
 end Grothe.Upper

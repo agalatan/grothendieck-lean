@@ -485,6 +485,100 @@ class TestGenUpperBivar(unittest.TestCase):
             self.assertIn("mem_bivarT_cayleySmoothedK", bound_txt)
             self.assertIn("(memB_ofListQ newP1 261)", bound_txt)
 
+    def test_sine4_cayley_and_phase78_widetiger_generation(self) -> None:
+        """Verify `cayleySine4Arr` and `wideTigPhase15Arr` RLE32 cumsum decoding and Lean emission."""
+        enc = [chr(v + 49 if (v + 48) >= 92 else v + 48) for v in range(64)]
+
+        def rle_zeros(count: int) -> str:
+            u_val = 34359738368 + (count - 1)
+            return "".join(enc[(u_val >> (6 * b)) & 63] for b in range(6))
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            # 2x2 dyadic grid [0, 768, 1536]: 4 cells
+            # Cayley sine4: 4 * 4 = 16 zeros
+            cay_lean = tmp / "CayleyTCellData.lean"
+            cay_lean.write_text(
+                "\n".join(
+                    [
+                        "def cayleyTCellU : Array Nat := #[0, 768, 1536]",
+                        'def cayleySine4DeltaStrings : List String := [\n  "' + rle_zeros(16) + '"\n]',
+                        "def cayleySine4Arr : Array (Array Int) :=",
+                        "  decodeCumsumBlocks 4 2 2 cayleySine4DeltaStrings",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            # WideTiger 64-mode base (64 * 4 = 256 zeros) + phase15 (7 * 4 = 28 zeros)
+            wt_lean = tmp / "WideTigerData.lean"
+            wt_lean.write_text(
+                "\n".join(
+                    [
+                        "def wideTigNModes : Nat := 64",
+                        "def wideTigMCenter : Nat := 31",
+                        "def wideTigAMax : Nat := 33",
+                        "def wideTigU1 : Array Nat := #[0, 768, 1536]",
+                        "def wideTigU2 : Array Nat := #[0, 768, 1536]",
+                        'def wideTigCreStrs : List String := [\n  "' + rle_zeros(256) + '"\n]',
+                        'def wideTigCimStrs : List String := [\n  "' + rle_zeros(256) + '"\n]',
+                        'def wideTigPhaseDeltaStrings : List String := [\n  "' + rle_zeros(28) + '"\n]',
+                        "def wideTigPhase15Arr : Array (Array Int) :=",
+                        "  decodeCumsumBlocks 7 2 2 wideTigPhaseDeltaStrings",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            cert = _make_synthetic_cert("tcell_cayley")
+            ch0 = cert["certified_new"][0]
+            ch0["last_index"] = 255
+            ch0["q_ints"] = [0]
+            ch0["cell_params"] = [3, 4, 5, 3, 4, 5]
+            ch1 = dict(_make_synthetic_cert("tig_wide32")["certified_new"][0])
+            ch1["last_index"] = 250
+            cert["certified_new"].append(ch1)
+            cert["w_ints"].append(0)
+
+            cert_path = tmp / "cert_sine4_ph78.json"
+            out_dir = tmp / "out_sine4_ph78"
+            cert_path.write_text(json.dumps(cert), encoding="utf-8")
+
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                rc = gen.main(
+                    [
+                        "--root",
+                        str(ROOT),
+                        "--cert",
+                        str(cert_path),
+                        "--cayley-data",
+                        str(cay_lean),
+                        "--widetig-data",
+                        str(wt_lean),
+                        "--out-dir",
+                        str(out_dir),
+                    ]
+                )
+            self.assertEqual(rc, 0, msg=stderr.getvalue())
+            tbl_txt = (out_dir / "CayleySmoothedTable.lean").read_text(encoding="utf-8")
+            self.assertIn("cayleySine4SmoothedRowsCheckK 255 cayleyTCellU cayleySine4Arr", tbl_txt)
+            ov_txt = (out_dir / "WideTigerOverlap.lean").read_text(encoding="utf-8")
+            self.assertIn("tigMuWideCheck78 wideTigU1 wideTigU2 wideTigCreArr wideTigCimArr", ov_txt)
+            bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
+            self.assertIn("cayleySine4CellFn cayleyTCellU cayleyTCellLut cayleySine4Arr", bound_txt)
+            self.assertIn("mem_bivarT_cayleySine4SmoothedK", bound_txt)
+            self.assertIn("phase3BoundOK_of_tigMuWideCheck78 wide_tig_mu_ok", bound_txt)
+            self.assertIn("wideCellFn78 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2", bound_txt)
+            self.assertIn("tig_bivarKernel_eq_wide78", bound_txt)
+            self.assertIn("mem_muTigWideOf78 wide_tig_mu_ok", bound_txt)
+            for p in out_dir.rglob("*.lean"):
+                for line_no, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                    self.assertLessEqual(
+                        len(line), 100, f"{p.name}:{line_no} exceeds 100 chars: {len(line)}"
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()

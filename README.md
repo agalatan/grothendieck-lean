@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.4022467891 < K_G^{\mathbb C} \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots
+1.4022467891 < K_G^{\mathbb C} \le 1.4044646445 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -16,10 +16,10 @@ value.
 | | value | theorem |
 |---|---|---|
 | lower bound | $1.4022467891 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
-| upper bound | $K_G^{\mathbb C} \le 1.4044791474$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
+| upper bound | $K_G^{\mathbb C} \le 1.4044646445$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
-The two bounds are about 0.00223 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
+The two bounds are about 0.00222 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
 parameters behind it and the other numbers that appear in the repository (earlier bounds, thresholds, targets).
 Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Result.lean) ·
 [the definitions they are stated with](Grothe/Statement.lean).
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.4022467891 < K}$ | $\mathbf{K\le 1.4044791474}$ |
+| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.4022467891 < K}$ | $\mathbf{K\le 1.4044646445}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -91,9 +91,9 @@ definitions, so reading it is enough to know what the theorems say:
 - `Grothe.Statement.main_bounds`: the two bounds of the table above, as the rationals given there. Since
   $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds, the first part says that every $K$ with `IsBound K`
   is above the lower bound.
-- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712007723234358754079090906603)`: for every finite complex matrix
-  $A$, $V(A) \le 1.4044791473011\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
-  `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044791474$.
+- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712015075591756400846852324528)`: for every finite complex matrix
+  $A$, $V(A) \le 1.4044646444724\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
+  `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044646445$.
 - $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
   this target.
 - `Grothe.Statement.half_tilt_endpoint` proves $100000000/71314123 \le K_G^{\mathbb C}$.
@@ -124,9 +124,9 @@ $B=71314123/100000000$, so $1/B=100000000/71314123$.
 
 ### The upper bound
 
-The certificate mixes bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows`, `Grothe/Upper/Bivariate/CayleySmoothedTable.lean`, through cutoff index `340` from `36,288` integer harmonic coefficients in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `57` in `X = t^2` and `Q(0) = 0`) and a wide dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`, `Grothe/Upper/Bivariate/WideTigerOverlap.lean`).
+The certificate mixes bivariate preprocessors on a 22-bit 4-sine sixth-order-loss quartic unit-disk Cayley cell map (`cayleyTCellRows` and `cayleyTCellRows2`, `Grothe/Upper/Bivariate/CayleySmoothedTable.lean` and `Grothe/Upper/Bivariate/CayleySmoothedTable2.lean`, through cutoff index `354` from RLE32 mixed-first-difference sine amplitudes in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `64` in `X = t^2` and `Q(0) = 0`) and a 15-bit 3-harmonic phase-corrected 82-mode wide dyadic reflected-tiger vortex map (`wideTigMuList`, `Grothe/Upper/Bivariate/WideTigerOverlap.lean`).
 
-Every new disk positivity check, Hardy circle budget, and rational tail comparison reduces in Lean's kernel (`TaylorHardy`). The transfer takes absolute values after summing all interval heads, then adds their weighted tail caps. The resulting factor is `10^30 / 712007723234358754079090906603`. [Bivariate mixture](Grothe/Upper/Bivariate/Bound.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
+Every new disk positivity check, Hardy circle budget, and rational tail comparison reduces in Lean's kernel (`TaylorHardy`). The transfer takes absolute values after summing all interval heads, then adds their weighted tail caps. The resulting factor is `10^30 / 712015075591756400846852324528`. [Bivariate mixture](Grothe/Upper/Bivariate/Bound.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
 
 ### What the computer checks and what is trusted
 
