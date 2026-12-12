@@ -23,7 +23,7 @@ LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
 SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
 rice = OLD["rice"]
-E, CAP = Q(".7554"), Q(".713136645")
+E, CAP = Q(".755406"), Q(".713136632")
 START, END = Q(".733"), Q(".799")
 
 
@@ -80,7 +80,7 @@ def radial(emit=False):
     """Reconstruct the schedules and bound the signed annular charges."""
     folder = ANALYTIC / "RadialGame"
     forms = (folder / "Forms.lean").read_text()
-    step = Q(1, 288)
+    step = Q(1, 576)
     scale = 10**30
     left = sum((-step)**j / factorial(j) for j in range(12))
     right = left + step**12 / factorial(12)
@@ -93,7 +93,7 @@ def radial(emit=False):
         assert c > 0 and b >= 0 and r == 0 and a+b-7*b/2 >= 0
         lo, hi, total = Q(1), Q(1), Q(0)
         schedule = []
-        for i in range(2016):
+        for i in range(4032):
             s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
             index = annular_trial(s, c)
             schedule.append(index)

@@ -26,7 +26,7 @@ structure Plane where
 
 def plane : Method → Plane
   | .projection => ⟨1, 0, 0, 0, 1⟩
-  | .small => ⟨1.78350132, 0.8592, 0.3045, 0.0258, 0⟩
-  | .middle => ⟨1.76353015, 0.8383, 0.2913, 0.0663, 0⟩
+  | .small => ⟨1.78347424, 0.8592, 0.3045, 0.0258, 0⟩
+  | .middle => ⟨1.76348508, 0.8383, 0.2913, 0.0663, 0⟩
 
 end Grothe.LowerAnalytic.RadialGame

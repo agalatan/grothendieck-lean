@@ -103,7 +103,7 @@ theorem shoulder_bound (hcaps : TailNodeCaps (nuHat (47/2000)))
     (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) = (tOf (n+1) f g : ℂ) • zeta0 n)
     (hl : 0.733 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.799)
     (hrad : ‖(remote n).starProjection (kOf (n+1) f g)‖ ^ 2 + tOf (n+1) f g ^ 2 ≤ Real.pi/4) :
-    VOf (n+1) (7554/10000) 0 f g ≤ 142627329/200000000 := by
+    VOf (n+1) (755406/1000000) 0 f g ≤ 713136632/1000000000 := by
   have hfm : Measurable (trunc ⇑f) := measurable_trunc (Lp.stronglyMeasurable f).measurable
   have hgm : Measurable (trunc ⇑g) := measurable_trunc (Lp.stronglyMeasurable g).measurable
   have hfb := norm_trunc_le ⇑f

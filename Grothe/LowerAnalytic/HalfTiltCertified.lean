@@ -36,7 +36,7 @@ private def peakKey (b : Band) : Peak :=
 
 private def priced (p : Peak) (v : ℚ) : ℚ × ℚ :=
   let bounds := enclosure p.l p.b v
-  let cost := p.scale / (7554/10000) * v
+  let cost := p.scale / (755406/1000000) * v
   (bounds.1 - cost, bounds.2 - cost)
 
 private def peakOK (p : Peak) : Bool :=
@@ -53,7 +53,7 @@ def checkSamples : Bool :=
   (gridTrials.map sphereKey).dedup.all sphereOK && (bands.map peakKey).all peakOK
 
 private noncomputable def target (p : Peak) (v : ℝ) : ℝ :=
-  sample p.l p.b v - (p.scale : ℝ) / (7554/10000) * v
+  sample p.l p.b v - (p.scale : ℝ) / (755406/1000000) * v
 
 private theorem priced_sound (p : Peak) {v : ℚ} (hv : validPrice p.l p.b v) :
     ((priced p v).1 : ℝ) ≤ target p v ∧ target p v ≤ ((priced p v).2 : ℝ) := by
