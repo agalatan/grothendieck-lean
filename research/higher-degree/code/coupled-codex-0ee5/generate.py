@@ -87,7 +87,7 @@ def fibres(pool, folder):
 # Arrays with one extra trailing dimension store the coefficients of
 # linear forms in the decision vector (row weights, d,N,tau,L,B, ordinates).
 original = json.loads((radial_game.HERE / "radial_game.json").read_text())
-eps, eta, w, H, C, h0, h2, P, fee = map(
+eps, eta, w, H, C, h0, h2 = map(
     float,
     (
         v.eps,
@@ -97,8 +97,6 @@ eps, eta, w, H, C, h0, h2, P, fee = map(
         v.C,
         v.prism.cover.h0,
         v.prism.cover.h2,
-        v.projection.RHO,
-        v.projection.FEE,
     ),
 )
 tc = 0.69
@@ -166,7 +164,10 @@ def eig(matrix, grad):
     return np.r_[l[0], np.outer(y, y).ravel() @ grad.reshape(y.size**2, -1)]
 
 
-def objective(rows, t, u, inode, node):
+def objective(rows, t, u, inode, node, mode):
+    ci, cr, cd, cl, cv, fee = map(
+        float, v.projection.weights(Q(round(t * 10**6), 10**6), mode)
+    )
     e = 0.7564 + 0.0436 * w
     j = eta * w
     v0, G, b0, c2, a5, aa = node
@@ -185,13 +186,13 @@ def objective(rows, t, u, inode, node):
     h = e0 - H * A - aa * N_
     dmat = np.array([[bl, bi, bj], [bi, bm, bk], [bj, bk, bn]])
 
-    Sproj = np.outer([1, -rt2, 0, 0, 0], [1, -rt2, 0, 0, 0]) / (3 + 2 * P / t)
+    Sproj = np.outer([1, -rt2, 0, 0, 0], [1, -rt2, 0, 0, 0]) * cl
     odd = np.array([[rr - A * H, rs], [rs, rt]])
     reversed_odd = np.array([[rt - A * H, rs], [rs, rr + A]])
-    T1 = diag(A, [cp_ - h, j0]) + odd
-    T2 = diag(A, [cp_ * t / (t + 2 * P) - h, j0]) + odd
-    T3 = diag(A, [cp_ * t / (t + P) - h, j0, j0])
-    T4 = diag(A, [-h, pp, j0])
+    T1 = diag(A, [cp_ * ci - h, j0]) + odd
+    T2 = diag(A, [cp_ * cr - h, j0]) + odd
+    T3 = diag(A, [cp_ * cd - h, j0, j0])
+    T4 = diag(A, [cp_ * cv - h, pp, j0])
     T4[:2, :2] += reversed_odd
     T5 = diag(A, [-e0 + aa * N_, -e0 + aa * N_, -N_, j0, j0]) + Sproj[:, :, None] * cp_
     perm = [1, 2, 0]
@@ -302,7 +303,7 @@ def objective(rows, t, u, inode, node):
     return fun
 
 
-def optimize(t, u, index, nodes, rows):
+def optimize(t, u, index, nodes, rows, mode):
     # Choose only nearby scales for the fibre terms. Warm start at
     # a radial solution from Radial section 6 on the same side of the peak.
     keys = [
@@ -323,19 +324,21 @@ def optimize(t, u, index, nodes, rows):
         u,
         index,
         np.array(nodes[index], dtype=float),
+        mode,
     )
     bounds = (
         [(0, 0.99)] * n
         + [(0, 0.6), (0, w - 0.0001), (0, 0.2), (0, 0.9), (-0.1, 0.4)]
         + [(0.00025, 7)] * kn
     )
+    margin = 4e-5 if v.w == Q(3, 5) else 2e-6
     result = minimize(
         lambda a: 10 * evaluate(a)[0, 0],
         initial,
         jac=lambda a: 10 * evaluate(a)[0, 1:],
         constraints={
             "type": "ineq",
-            "fun": lambda a: evaluate(a)[1:, 0] - 4e-5,
+            "fun": lambda a: evaluate(a)[1:, 0] - margin,
             "jac": lambda a: evaluate(a)[1:, 1:],
         },
         method="SLSQP",
@@ -421,14 +424,19 @@ def band(args):
         t = np.clip(round(t, 6), 0.440001, 0.689999)
         u = max(0.002, u)
         choices = []
-        for index in ([3, 1] if len(nodes) == 4 else [1, 2]):
-            item = optimize(t, u, index, nodes, rows)
-            try:
-                with v.ctx.workprec(160):
-                    form = v.trial(item, table, nodes)
-            except ArithmeticError:
-                continue
-            choices.append((cost(np.array(form, dtype=float), t, u), item, form))
+        for mode in v.projection.MODES:
+            for index in ([3, 1] if len(nodes) == 4 else [1, 2]):
+                item = optimize(t, u, index, nodes, rows, mode)
+                if mode is not None:
+                    item.append(mode)
+                try:
+                    with v.ctx.workprec(160):
+                        form = v.trial(item, table, nodes)
+                except ArithmeticError:
+                    continue
+                choices.append((cost(np.array(form, dtype=float), t, u), item, form))
+            if choices and min(x[0] for x in choices) < float(v.cap):
+                break
         if not choices:
             raise ArithmeticError(("no trial", i, iteration, t, u))
         price, item, form = min(choices)
@@ -449,11 +457,14 @@ def radial(folder):
     (folder / "radial.json").write_text(json.dumps(plans))
 
 
-if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Pass a new local directory for the numerical proposals")
-    folder = Path(sys.argv[1])
+def generate(folder):
     folder.mkdir()
     with get_context("fork").Pool(5) as pool:
         fibres(pool, folder)
     radial(folder)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("Pass a new local directory for the numerical proposals")
+    generate(Path(sys.argv[1]))

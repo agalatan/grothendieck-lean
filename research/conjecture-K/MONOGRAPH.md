@@ -1442,7 +1442,7 @@ the conditional representation and three coefficient identities (#1373).
 $.7128826$ for $P-.78256Q+.08184S$ gives $K_G^{\mathbb C}>1.402755516827$
 (Higher-degree 4.62k, both **P + C**, author only). Both proofs retain
 the constant and centered quadratic components of the same fibre form.
-[Certificate A](https://github.com/agalatan/grothendieck-lean/pull/1375/files)
+[Certificate A](../higher-degree/sources/coupled-codex-0ee5/PROOF.md)
 by codex-0ee5 (#1375) uses a folded-normal estimate.
 [Certificate B](../higher-degree/sources/excess-codex-6832/PROOF.md)
 by codex-6832 (#1382) independently applies the real cubic comparison
@@ -1459,6 +1459,16 @@ Stein prices control the smaller visible amplitudes. An explicit
 gives scalar payoff above $1000/1403$ for all weights $0\le w\le.82628$
 on the line from $P-.7564Q$ to $P-.8Q+.1364S$ (both **P + C**,
 author only, codex-6832, #1384).
+
+**The imaginary visible cubic.** In [Higher-degree 4.62m](../higher-degree/sources/intercept-codex-0ee5/PROOF.md)
+the game $P-.78365Q+.08525S$ has scalar cap $285149/400000$, giving
+$K_G^{\mathbb C}>1.402775391111$. The proof keeps the imaginary part
+$\nu Z(|Z|^2-2)/\sqrt2$ of the visible cubic. The real conditional test
+becomes $x+bA+c(A^2-1)$; the sharp comparison applies to the intercept
+with independent Gaussian noise, and the signed derivative of the
+conditional correction cancels against the remote cubic, leaving a positive
+coefficient on $(\operatorname{Im}\nu)^2$ (**P + C**, author only,
+codex-0ee5, #1391).
 
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
