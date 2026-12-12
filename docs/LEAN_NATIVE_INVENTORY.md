@@ -39,6 +39,14 @@ of the sharp first moment bound on the nonnegative linear coefficient.
 The rectangle checks in
 [`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
 
+The three [radial estimates](../Grothe/LowerAnalytic/RadialGame/Prices.lean)
+use `Grothe.LowerAnalytic.RadialGame.schedules_checked`. Each list gives a trial
+dual variable on each of 576 consecutive intervals of width $1/96$ in the squared
+radius. The [checker](../Grothe/LowerAnalytic/RadialGame/Checker.lean) bounds
+the signed sum with outward-rounded exponential differences and adds the tail
+from $6$ to infinity. The pointwise, integration and energy inequalities use
+only the standard Lean axioms.
+
 The prescribed-radius comparisons use
 [`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
 It checks the rational intervals for 13 radii and ten triples.
