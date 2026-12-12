@@ -1,8 +1,11 @@
 """Replay the numerical part of the radial cubic proof, #1373.
 
 Agent-ID: codex-4db8. Run with python3 -IB radial.py. The inputs are the
-Lean declarations. In particular no minimizer or floating-point optimizer
-is trusted. The annular sum here uses alternating Taylor bounds at one step
+Lean declarations. Given the slopes (a, b, c) in Forms.lean, regenerate
+the dual variables by rational bisection. The default run independently
+checks the rounded intercepts and the cover. With --emit, print the two
+lists for comparison with Lean's schedule. No optimality is assumed.
+The annular sum here uses alternating Taylor bounds at one step
 and a geometric progression, independently of Lean's exponential enclosure.
 """
 
@@ -12,6 +15,7 @@ from math import ceil, factorial
 from pathlib import Path
 import re
 import runpy
+import sys
 
 HERE = Path(__file__).resolve().parent
 OLD = runpy.run_path(str(HERE / "verify.py"))
@@ -19,12 +23,12 @@ LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
 SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
 rice = OLD["rice"]
-E, CAP = Q(".75532"), Q(".713136865")
-START, END = Q(".72584"), Q(".799")
+E, CAP = Q(".7554"), Q(".713136645")
+START, END = Q(".733"), Q(".799")
 
 
 def low():
-    """The first four transported rows of the identity-tail envelope."""
+    """Transport four identity-tail rows and mix the last two on a fifth interval."""
     source = (LOWER / "EnvelopeTight.lean").read_text()
     table = source.split("def envRowsTight : List EnvRow := [", 1)[1].split("]", 1)[0]
     mass = (LOWER / "MassNodes.lean").read_text().split("def massS : ℚ := ", 1)[1]
@@ -32,6 +36,9 @@ def low():
     rows = [(Q(1, 8), Q(0), Q(1, 2) + mass + Q(1, 32))]
     rows += [tuple(map(Q, line.replace(" ", "").split(",")))
              for line in re.findall(r"⟨([-0-9/, ]+)⟩", table)]
+    # Combine two retained squares around the same v before transport.
+    ell, beta, c = [(x+3*y)/4 for x, y in zip(rows[3], rows[4])]
+    rows[4] = (ell, beta, c-3*(rows[3][1]-rows[4][1])**2/(8*H))
     text = (ANALYTIC / "HalfTiltRetune.lean").read_text()
     cells = text.split("private def cells : List Cell :=", 1)[1].split("]", 1)[0]
     previous, scale = Q(0), E / H
@@ -49,45 +56,64 @@ def low():
     print(len(values)//2, "low intervals, maximum", max(values))
 
 
-def radial():
-    """Outward endpoint bounds for each signed annular price."""
+def annular_trial(s, c):
+    """Bisect the price derivative in exact rationals to propose a trial.
+
+    With u = d + s/(1+d), the price is u - s + (c²/8)(1/d + 1/u).
+    Round to the nearest 1/100000, then undo the +1 in Lean's trial.
+    A derivative zero need not be optimal. We certify the rounded price.
+    """
+    left, right = Q(1, 10**6), Q(2)
+    weight = c*c/8
+    for _ in range(24):
+        d = (left + right)/2
+        u = d + s/(1+d)
+        slope = (1 - s/(1+d)**2)*(1 - weight/u**2) - weight/d**2
+        if slope < 0:
+            left = d
+        else:
+            right = d
+    return int((left + right)*50000 + Q(1, 2)) - 1
+
+
+def radial(emit=False):
+    """Reconstruct the schedules and bound the signed annular charges."""
     folder = ANALYTIC / "RadialGame"
     forms = (folder / "Forms.lean").read_text()
-    trials = (folder / "Prices.lean").read_text()
-    def enclosing_exp(step):
-        left = sum((-step)**j / factorial(j) for j in range(12))
-        return left, left + step**12 / factorial(12)
-
+    step = Q(1, 288)
     scale = 10**30
+    left = sum((-step)**j / factorial(j) for j in range(12))
+    right = left + step**12 / factorial(12)
     planes = {}
     for name, line in re.findall(r"\| \.(\w+) => ⟨([-0-9., ]+)⟩", forms):
         D, a, b, c, r = planes[name] = tuple(map(Q, line.split(", ")))
         if name == "projection":
             assert (D, a, b, c, r) == (1, 0, 0, 0, 1)
             continue
-        assert c > 0 and b >= 0 and r == 0
-        data = trials.split("| ." + name + " => [", 1)[1].split("]", 1)[0]
-        schedule = json.loads("[" + data + "]")
-        step = Q(1, 144)
-        if name == "large":
-            step /= 2
-            schedule = [i for i in schedule for _ in range(2)]
-        left, right = enclosing_exp(step)
-        assert len(schedule)*step == 6 and a - 2*b >= 0
+        assert c > 0 and b >= 0 and r == 0 and a+b-7*b/2 >= 0
         lo, hi, total = Q(1), Q(1), Q(0)
-        for i, index in enumerate(schedule):
+        schedule = []
+        for i in range(2016):
+            s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
+            index = annular_trial(s, c)
+            schedule.append(index)
             d = Q(index + 1, 100000)
             assert d > 0
-            s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
             price = d - d*s/(1+d) + c*c/8 * (1/d + (1+d)/(d*(1+d)+s))
             lo2 = Q((lo*left*scale)//1, scale)
             hi2 = Q(ceil(hi*right*scale), scale)
             total += price * (hi-lo2 if price >= 0 else lo-hi2)
             lo, hi = lo2, hi2
         total += c*hi
-        assert 1 + a*a + b*b/2 + total < D
-        print(name, len(schedule), "annuli plus tail, fee in 1e-10 (ceil)", ceil(total*10**10))
-    assert set(planes) == {"projection", "small", "middle", "large"}
+        assert len(schedule)*step == 7
+        bound = 1 + a*a + b*b/2 + total
+        units = ceil(bound*10**8)
+        if emit:
+            print(json.dumps(schedule))
+            continue
+        assert bound < D and D == Q(units, 10**8), (name, D, units)
+        print(name, len(schedule), "annuli plus tail, D =", D)
+    assert set(planes) == {"projection", "small", "middle"}
     return planes
 
 
@@ -111,7 +137,7 @@ def middle(energy):
         end = START
         for a, b, name, (w, bound), y, method in cells:
             assert end == a < b and (name == "origin" or lo > 0)
-            assert 0 <= y <= Q(".938") and prices.setdefault(w, bound) == bound
+            assert 0 <= y <= Q(".937") and prices.setdefault(w, bound) == bound
             end = b
             r0, r1, r2 = planes[name]
             D, u, v, c, r = energy[method]
@@ -129,7 +155,6 @@ def middle(energy):
     assert prev**2 + START**2 >= PI4 and max(values) < CAP
     for w, bound in prices.items():
         assert w > 0 and w*w <= Q(".098") and rice(*SIX, w*w)[1] <= bound
-    print("Middle maximum", max(values), "slack", CAP-max(values))
     print(len(grid), "strips,", len(values)//4, "rectangles,", len(prices), "Rice prices")
 
 
@@ -162,12 +187,12 @@ def high():
             c0, b0, beta0 = prior
             cm = (c0+3*c)/4 - 3*(beta0-m*beta)**2/(8*E)
             bm = (b0+3*b)/4
-            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".8435")))
-            lo = Q(".8435")
+            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".84395")))
+            lo = Q(".84395")
             assert lo < hi
         values.extend((c+b*t+t*t, t) for t in (lo, hi))
         prior = c, b, m*beta
-    assert previous == Q(".887") and previous**2 > PI4 and len(values) == 26
+    assert previous == Q(".887") and previous**2 > PI4 and len(values) == 20
     worst, switch = max(values)
     assert worst < CAP
     print(len(values)//2, "high intervals, maximum", worst, "at", switch, "slack", CAP-worst)
@@ -176,6 +201,11 @@ def high():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled.")
+    if sys.argv[1:] == ["--emit"]:
+        radial(emit=True)
+        sys.exit(0)
+    if sys.argv[1:]:
+        sys.exit("Usage: python3 -IB radial.py [--emit]")
     low()
     middle(radial())
     high()
