@@ -202,9 +202,8 @@ def low(
     return max(stats)[0]
 
 
-def middle(*, w=w, cap=cap):
+def middle(*, w=w, cap=cap, pure=Q(713090, 10**6), mixed=Q(713004, 10**6)):
     cover, old = prism.cover, prism.old
-    pure, mixed = Q(713090, 10**6), Q(713004, 10**6)
     require(prism.five == Q(1000, 1403) - Q(1, 10**5) and prism.switch == Q(3, 4))
     share = (4 * w - 1) / 3
     require(0 < share < 1 and (1 - share) / 4 + share == w)

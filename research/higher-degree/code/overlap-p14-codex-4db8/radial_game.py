@@ -200,13 +200,21 @@ def polynomial(valid, value):
     return valid, up(z), *coeff(Q(1), Q(0)), *coeff(Q(0), Q(1))
 
 
-def radial(item, costs, node):
+def game(weight):
+    require(0 < weight < 1)
+    return (1 - weight) * old.E + weight * EPS, weight * ETA
+
+
+def radial(item, costs, node, *, weight=w, penalty=P, fee=FEE, odd=None):
+    """The original projection and block tests are the defaults. See #1378 for alternatives."""
+    e, j = game(weight)
     ref, rows, params = item
     require(type(ref) is int and all(type(x) is int for x in params))
     t0 = Q(ref, 10**6)
     require(0 < t0 <= T0)
     unused, cp, N, tau, L, B, *curve = [Q(v, SCALE) for v in params]
-    require(unused == 0 and cp >= 0 and 0 <= N < w and tau >= 0)
+    require(unused == 0 and cp >= 0 and 0 <= N < weight and tau >= 0)
+    require(fee >= 0 and t0 + 2 * penalty > 0)
     v0, G, b0, c2, a5 = node
     h0, h2 = old.prism.cover.h0, old.prism.cover.h2
     require(h0 < 0 < h2)
@@ -233,9 +241,17 @@ def radial(item, costs, node):
     require(mass >= 0 and p >= 0 and j0 > 0 and H0 > 0)
     price, rx, ry = moments(curve, mass, L, B, D)
     remote, imag, real, hol, pure, mix = blocks(rx, ry)
+    if odd is not None:
+        # Keep the two forms from hA2 and hB2 in KSide.kside. The visible
+        # basis lists the cubic first, whereas the Lean gate lists it second.
+        a0, b0_gate, c0 = odd(rows)
+        gain = Matrix([[a0 - A * H, b0_gate], [b0_gate, c0]])
+        real += gain
+        imag += gain
+        pure += Matrix([[c0 - A * H, b0_gate, 0], [b0_gate, a0 + A, 0], [0, 0, 0]])
     positive(imag + diagonal(cp - h, j0))
-    positive(real + diagonal(cp * t0 / (t0 + 2 * P) - h, j0))
-    positive(hol + diagonal(cp * t0 / (t0 + P) - h, j0, j0))
+    positive(real + diagonal(cp * t0 / (t0 + 2 * penalty) - h, j0))
+    positive(hol + diagonal(cp * t0 / (t0 + penalty) - h, j0, j0))
     positive(pure + diagonal(-h, p, j0))
     root = R(2).sqrt()
     mix += diagonal(-H0, -H0, 1 - N, j0, j0)
@@ -245,7 +261,7 @@ def radial(item, costs, node):
             mix[k, l] += M[i, n]
     for i, x in enumerate([1, -root]):
         for n, y in enumerate([1, -root]):
-            mix[i, n] += R(cp / (3 + 2 * P / t0)) * x * y
+            mix[i, n] += R(cp / (3 + 2 * penalty / t0)) * x * y
     positive(mix)
 
     # Eliminate X after adding the fibre and node prices.
@@ -258,7 +274,7 @@ def radial(item, costs, node):
     def value(t, u):
         theta = tau + slope * (t - t0)
         v = R(j0 + (1 - j0) * t * t + cost - 2 * ell * t + A * H * u * u)
-        v += R(cp) * (R.pi() / 4 + R(t0 * t0 - 2 * t0 * t + 2 * FEE * t0))
+        v += R(cp) * (R.pi() / 4 + R(t0 * t0 - 2 * t0 * t + 2 * fee * t0))
         v += price - R(L * t)
         # Compare with the original displaced expression at W=z=X=0.
         const = (
@@ -296,7 +312,8 @@ def radial(item, costs, node):
     return polynomial(valid, value)
 
 
-def ordinary(costs):
+def ordinary(costs, *, weight=w):
+    e, j = game(weight)
     A = (e - j) / (H - C)
     delta = j - A * C
     require(0 < A < 1 and delta > 0)
@@ -313,7 +330,9 @@ def ordinary(costs):
             )
 
 
-def cover(polys):
+def cover(polys, *, weight=w, cap=CAP):
+    e, j = game(weight)
+
     def maximum(a, b, c, d):
         v = max(c * a + d * a * a, c * b + d * b * b)
         if d < 0 and a < -c / (2 * d) < b:
@@ -329,7 +348,7 @@ def cover(polys):
             if valid <= a
         ]
         v = min(prices)
-        if v < CAP:
+        if v < cap:
             return 1, v
         require(depth < 40, ("uncovered", a, b, c, d, v))
         if b - a > d - c:
@@ -343,7 +362,7 @@ def cover(polys):
     start, upper = Q(44, 100), Q(8, 10)
     r = Q(431, 500)
     require(0 < e - j and 1 - j > (e - j) * r * r)
-    require(j + (1 - j) * start**2 + (e - j) * (g.PI4 - r * r * start**2) < CAP)
+    require(j + (1 - j) * start**2 + (e - j) * (g.PI4 - r * r * start**2) < cap)
     require(R.pi() / 4 < R(g.PI4) and start**2 + upper**2 > g.PI4)
     count, top = visit(start, T0, Q(0), upper, 0)
     print("Covered rectangles", count, "maximum", old.prism.show(top), flush=True)
