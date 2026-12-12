@@ -15,28 +15,16 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs1_114 : List (Rat × List Nat) := [
-  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-]
-
-theorem newMean1_part114 :
-    sumSimpsonArcs (q1Unit 14)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
-      2931 newMeanArcs1_114
-      182507818461065225999043 = some 183817665953877003470147 := by
-  decide +kernel
-
 def newMeanArcs1_115 : List (Rat × List Nat) := [
   (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part115 :
-    sumSimpsonArcs (q1Unit 14)
+    sumSimpsonArcs (q1Unit 12)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
-      2947 newMeanArcs1_115
-      183817665953877003470147 = some 185131814087599083780134 := by
+      2767 newMeanArcs1_115
+      159219425252739541913695 = some 159944661722422625298998 := by
   decide +kernel
 
 def newMeanArcs1_116 : List (Rat × List Nat) := [
@@ -44,11 +32,23 @@ def newMeanArcs1_116 : List (Rat × List Nat) := [
 ]
 
 theorem newMean1_part116 :
-    sumSimpsonArcs (q1Unit 14)
+    sumSimpsonArcs (q1Unit 12)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
-      2963 newMeanArcs1_116
-      185131814087599083780134 = some 186448548783830441648843 := by
+      2783 newMeanArcs1_116
+      159944661722422625298998 = some 160665758881989765746965 := by
+  decide +kernel
+
+def newMeanArcs1_117 : List (Rat × List Nat) := [
+  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+]
+
+theorem newMean1_part117 :
+    sumSimpsonArcs (q1Unit 12)
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      2799 newMeanArcs1_117
+      160665758881989765746965 = some 161382007576248875186814 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

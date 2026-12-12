@@ -425,6 +425,65 @@ class TestGenUpperBivar(unittest.TestCase):
             self.assertFalse((out_dir / "CayleySmoothedTable.lean").exists())
             self.assertFalse((out_dir / "CayleySmoothedTable2.lean").exists())
 
+    def test_tcell_cayley_extended_kcut_above_250(self) -> None:
+        """Verify 1280-bit `cayleySmoothedRowsCheckK` and `mem_bivarT_cayleySmoothedK` for `K_cut > 250`."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            cay_lean = tmp / "CayleyTCellData.lean"
+            w_zero_h = "  #[\n    #[\n      0, 0\n    ],\n    #[\n      0, 0\n    ]\n  ]"
+            cay_lean.write_text(
+                "\n".join(
+                    [
+                        "def cayleyTCellPMax : Nat := 2",
+                        "def cayleyTCellU : Array Nat := #[0, 768, 1536]",
+                        "def cayleyWMat32 : Array (Array (Array Int)) := #[",
+                        ",\n".join([w_zero_h] * 7),
+                        "]",
+                        "theorem cayley_u_ok : True := trivial",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            cert = _make_synthetic_cert("tcell_cayley")
+            ch0 = cert["certified_new"][0]
+            ch0["last_index"] = 250
+            ch0["q_ints"] = [0]
+            ch0["cell_params"] = [3, 4, 5, 3, 4, 5]
+            ch1 = dict(ch0)
+            ch1["last_index"] = 260
+            cert["certified_new"].append(ch1)
+            cert["w_ints"].append(0)
+
+            cert_path = tmp / "cert_cay_k260.json"
+            out_dir = tmp / "out_cay_k260"
+            cert_path.write_text(json.dumps(cert), encoding="utf-8")
+
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                rc = gen.main(
+                    [
+                        "--root",
+                        str(ROOT),
+                        "--cert",
+                        str(cert_path),
+                        "--cayley-data",
+                        str(cay_lean),
+                        "--out-dir",
+                        str(out_dir),
+                    ]
+                )
+            self.assertEqual(rc, 0, msg=stderr.getvalue())
+            tbl_txt = (out_dir / "CayleySmoothedTable.lean").read_text(encoding="utf-8")
+            self.assertIn("cayleySmoothedRowsCheckK 260", tbl_txt)
+            self.assertIn("private def cayleyTCellRow_173 : RowI :=", tbl_txt)
+            head_txt = (out_dir / "Head.lean").read_text(encoding="utf-8")
+            self.assertIn("bivarT 251 cayleyTCellRows (newP0.map ofRatI) (newQ0.map ofRatI) 521 173", head_txt)
+            self.assertIn("bivarT 261 cayleyTCellRows (newP1.map ofRatI) (newQ1.map ofRatI) 521 173", head_txt)
+            bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
+            self.assertIn("mem_bivarT_cayleySmoothedK", bound_txt)
+            self.assertIn("(memB_ofListQ newP1 261)", bound_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

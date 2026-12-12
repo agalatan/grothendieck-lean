@@ -131,8 +131,10 @@ def polish_pq_scaled(
     steps: int = 12,
     l1_cap: float = 1.0 - 1e-8,
     sparsify_tol: float = 1e-11,
+    k_cut: int = 250,
 ) -> dict[str, Any]:
     Mp, Mq = deg_p + 1, deg_q + 1
+    k_out = k_cut + 1
     p = [p_init[i] if i < len(p_init) else 0.0 for i in range(Mp)]
     q = [q_init[i] if i < len(q_init) else 0.0 for i in range(Mq)]
     q[0] = 0.0
@@ -146,9 +148,9 @@ def polish_pq_scaled(
 
     proj(p)
     proj(q)
-    k_lp = max([321] + [len(ch["h"]) for ch in other_chs])
+    k_lp = max([321, k_out] + [len(ch["h"]) for ch in other_chs])
     n_nl = k_lp - 1
-    h_cur, _, _ = w2.bivar_head_exact_f(rows_tbl, p, q, 251)
+    h_cur, _, _ = w2.bivar_head_exact_f(rows_tbl, p, q, k_out)
     tl_cur, rho_cur = w2.schur_2x2_smoothed_tail(h_cur, ct, st, se, p, q)
     lp0 = solve_lp_exact(other_chs + [{"h": h_cur, "tail": tl_cur}], k_lp)
     best_D = lp0["D"]
@@ -156,13 +158,13 @@ def polish_pq_scaled(
     delta = 0.005
 
     for _ in range(steps):
-        h_cur, Sp, Sq = w2.bivar_head_exact_f(rows_tbl, p, q, 251)
+        h_cur, Sp, Sq = w2.bivar_head_exact_f(rows_tbl, p, q, k_out)
         Jp = np.zeros((k_lp, Mp), dtype=np.float64)
         Jq = np.zeros((k_lp, Mq), dtype=np.float64)
         for m in range(Mp):
-            Jp[m:251, m] = Sp[: 251 - m]
+            Jp[m:k_out, m] = Sp[: k_out - m]
         for m in range(1, Mq):
-            Jq[m:251, m] = Sq[: 251 - m]
+            Jq[m:k_out, m] = Sq[: k_out - m]
         J = np.hstack([Jp, Jq])
         n_u = Mp + Mq
         m_oth = len(other_chs)
@@ -179,7 +181,7 @@ def polish_pq_scaled(
             H_oth[: min(len(hj), k_lp), j] = hj[:k_lp]
             c_lp[j] = -(H_oth[0, j] - ch["tail"])
         h_pad = np.zeros(k_lp, dtype=np.float64)
-        h_pad[:251] = h_cur
+        h_pad[:k_out] = h_cur
         c_lp[idx_wc] = -(h_pad[0] - tl_cur)
         c_lp[idx_u : idx_u + n_u] = -J[0, :]
         c_lp[idx_nl:] = 1.0 / S_NL
@@ -248,7 +250,7 @@ def polish_pq_scaled(
             qn = [0.0] + [q[m] + frac * float(dp_u[Mp + m]) for m in range(1, Mq)]
             proj(pn)
             proj(qn)
-            ht, _, _ = w2.bivar_head_exact_f(rows_tbl, pn, qn, 251)
+            ht, _, _ = w2.bivar_head_exact_f(rows_tbl, pn, qn, k_out)
             tlt, rhot = w2.schur_2x2_smoothed_tail(ht, ct, st, se, pn, qn)
             if not (tlt < 0.05):
                 continue
@@ -272,7 +274,7 @@ def polish_pq_scaled(
         p_sp.pop()
     while len(q_sp) > 2 and q_sp[-1] == 0.0:
         q_sp.pop()
-    hs, _, _ = w2.bivar_head_exact_f(rows_tbl, p_sp, q_sp, 251)
+    hs, _, _ = w2.bivar_head_exact_f(rows_tbl, p_sp, q_sp, k_out)
     tls, rhos = w2.schur_2x2_smoothed_tail(hs, ct, st, se, p_sp, q_sp)
     if tls < 0.05 and solve_lp_exact(other_chs + [{"h": hs, "tail": tls}], k_lp)["D"] >= best_D - 1e-14:
         return {"h": hs, "tail": tls, "rho": rhos, "p": p_sp, "q": q_sp}
@@ -576,7 +578,13 @@ def _cert_worker(job):
     try:
         if is_2d:
             w3.certify_tcell_cayley_min_parts(
-                tuple(spec["pyth"]), spec["p_ints"], spec["q_ints"], P_SCALE, head_iv, w_est=w_est
+                tuple(spec["pyth"]),
+                spec["p_ints"],
+                spec["q_ints"],
+                P_SCALE,
+                head_iv,
+                w_est=w_est,
+                k_cut=int(spec.get("k_cut", 250)),
             )
         else:
             proxy_kind = "tig_wide32" if kind in ("tig_wide32", "tig") else "phase"
