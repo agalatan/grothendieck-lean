@@ -24,6 +24,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 sys.path.insert(0, str(CODE_DIR))
 
 import gen_upper_bivar as gub  # noqa: E402
+import gen_upper_cell_data as gucd  # noqa: E402
 import pr1277_emit_joint_cert as emit  # noqa: E402
 
 
@@ -40,24 +41,35 @@ def _fake_wide_compute(wt_path: Path) -> list[tuple[int, int]]:
 
 
 def _write_tiny_wide_tiger_lean(path: Path, c0_val: int) -> None:
-    """Write a valid 2x2 dyadic `WideTigerData.lean` (`2` modes, `4` cells -> `8` entries) with mode-0 cell-0 = `c0_val`."""
-    vals_cre = np.array([c0_val] + [0] * 7, dtype=np.int64)
-    vals_cim = np.zeros(8, dtype=np.int64)
-    vals_qre = np.array([(1 << 32) - abs(c0_val)] + [1 << 32] * 7, dtype=np.int64)
-    vals_qim = np.zeros(8, dtype=np.int64)
-    cre_s = emit.encode_wide_table32_rle(vals_cre)
-    cim_s = emit.encode_wide_table32_rle(vals_cim)
-    qre_s = emit.encode_wide_table32_rle(vals_qre)
-    qim_s = emit.encode_wide_table32_rle(vals_qim)
-    txt = emit.emit_wide_tiger32_lean([0, 768, 1536], [0, 768, 1536], 2, 0, 1, cre_s, cim_s, qre_s, qim_s)
-    path.write_text(txt, encoding="utf-8")
+    """Write a valid 2x2 dyadic 82-mode phase-corrected `WideTigerData.lean` (`64` base modes + `7` phase blocks)."""
+    n_modes = 64
+    n_cells = 4
+    vals_cre = [c0_val] + [0] * (n_modes * n_cells - 1)
+    vals_cim = [0] * (n_modes * n_cells)
+    vals_qre = [(1 << 32) - abs(c0_val)] + [1 << 32] * 3 + [0] * ((n_modes - 1) * n_cells)
+    vals_qim = [0] * (n_modes * n_cells)
+    spec = {
+        "n_modes": n_modes,
+        "m_center": 31,
+        "a_max": 33,
+        "u1": [0, 768, 1536],
+        "u2": [0, 768, 1536],
+        "base_sos_format": "delta2d_zigzag_varint_xz_b85_v1",
+        "base_sos_b85": gucd.pack_base_sos_b85([vals_cre, vals_cim, vals_qre, vals_qim], n_modes, 2, 2),
+        "phase15_rle32": gucd.encode_rle32([0] * (7 * n_cells), chunk_tokens=15),
+    }
+    path.write_text(gucd.render_wide_tiger_lean(spec), encoding="utf-8")
 
 
-def _write_tiny_cayley_lean(path: Path, w00: int) -> None:
-    """Write a valid 2x2 dyadic `CayleyTCellData.lean` (`pMax = 2`, `7 x 2 x 2` entries) with harmonic-0 `[0][0] = w00`."""
-    w_mat = [[[0, 0], [0, 0]] for _ in range(7)]
-    w_mat[0][0][0] = w00
-    path.write_text(emit.emit_cayley_tcell_data_lean([0, 768, 1536], w_mat), encoding="utf-8")
+def _write_tiny_cayley_lean(path: Path, s00: int) -> None:
+    """Write a valid 2x2 dyadic 4-sine `CayleyTCellData.lean` (`4 x 2 x 2` entries) with `s₁[0, 0] = s00`."""
+    # Mixed 2D first differences for block 0 = [[s00, 0], [0, 0]] are [[s00, -s00], [-s00, s00]]
+    deltas = [s00, -s00, -s00, s00] + [0] * 12
+    spec = {
+        "u": [0, 768, 1536],
+        "sine4_rle32": gucd.encode_rle32(deltas, chunk_tokens=15),
+    }
+    path.write_text(gucd.render_cayley_tcell_lean(spec), encoding="utf-8")
 
 
 class TestPr1277EmitCache(unittest.TestCase):
@@ -192,14 +204,14 @@ class TestPr1277EmitCache(unittest.TestCase):
             pyth1 = (396516, 123437, 415285, 245157, 120124, 273005)
             pyth2 = (756711, 234080, 792089, 65780, 32451, 73349)
 
-            _write_tiny_cayley_lean(cay_path, 1 << 29)
+            _write_tiny_cayley_lean(cay_path, 1 << 16)
             _write_tiny_wide_tiger_lean(wt_path, 1 << 29)
             c_v1, w_v1, ch_v1, wh_v1 = emit.load_or_compute_overlap_tables(same_dir, pyth1, cay_path, wt_path)
             self.assertFalse(ch_v1)
             self.assertFalse(wh_v1)
 
             # Mutate Cayley weight, smoothing tuple, and WideTiger RLE32 coefficient in place and rerun in `same_dir`
-            _write_tiny_cayley_lean(cay_path, 1 << 30)
+            _write_tiny_cayley_lean(cay_path, 1 << 17)
             _write_tiny_wide_tiger_lean(wt_path, 1 << 30)
             c_v2_warm, w_v2_warm, ch_v2, wh_v2 = emit.load_or_compute_overlap_tables(same_dir, pyth2, cay_path, wt_path)
             self.assertFalse(ch_v2)

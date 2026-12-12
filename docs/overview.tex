@@ -30,22 +30,22 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4022467891\;<\;\KG\;\le\;1.4044646445$\\[6pt]
+\Large $1.4022467891\;<\;\KG\;\le\;1.4044638369$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
 The exact lower endpoint $100000000/71314123$ is rounded strictly down to $14022467891/10000000000$.
-The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044646445/10000000000$.\vspace{4pt}
+The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044638369/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
 
 The upper certificate combines bivariate preprocessors on a 22-bit 4-sine sixth-order-loss quartic unit-disk Cayley cell map
 and a 15-bit 3-harmonic phase-corrected 82-mode wide dyadic reflected-tiger vortex map (\path{Grothe/Upper/Bivariate/}),
-including second-coordinate polynomials $Q(X)$ of degree up to $64$ in $X=t^2$ with $Q(0)=0$ and head cutoff index $354$. Every new disk positivity check,
+including second-coordinate polynomials $Q(X)$ of degree up to $64$ in $X=t^2$ with $Q(0)=0$ and head cutoff index $402$. Every disk positivity check,
 Hardy circle budget and rational tail comparison reduces in Lean's kernel; the weighted interval head is formed
 before taking absolute values.
 The theorem \lean{Grothe.Upper.bound} gives
-$V(A)\le[10^{30}/712015075591756400846852324528]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4044646444724\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.4044646445$.
+$V(A)\le[10^{30}/712015485019288593189226509130]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4044638368685\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.4044638369$.
 
 The comparison of the infimum with the reciprocal phase integral is proved in the article's own Lean package
 (\path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
@@ -53,7 +53,7 @@ The comparison of the infimum with the reciprocal phase integral is proved in th
 \begin{abstract}
 Grothendieck's inequality bounds how much a semidefinite (vector) relaxation of a bilinear optimisation problem can exceed the
 true optimum. The best constant in the complex case, $\KG$, has been known since 1987 to lie roughly in $[1.338,1.405]$; its
-first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0022178554$, and verify
+first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0022170478$, and verify
 the arguments in Lean. This note explains the problem, the two constructions, exactly what the computer checks, the new inequalities and
 obstructions found along the way, and why the remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear (cubic and
 higher) structure of bounded functions of Gaussian vectors.
@@ -94,13 +94,13 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.4022467891}$ & $\mathbf{1.4044646445}$\\\bottomrule
+Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.4022467891}$ & $\mathbf{1.4044638369}$\\\bottomrule
 \end{tabular}
 \end{center}
-The upper bound is $14044646445/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
+The upper bound is $14044638369/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
 For Haagerup's phase integral
 $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt$,
-an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.4044646445<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
+an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.4044638369<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
 $1/\gamma^\dagger$, the value that Haagerup proposed for $\KG$ in 1987 (proved in the article's own Lean package,
 \path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
 For the real constant the corresponding
@@ -117,19 +117,21 @@ independently of the lower row certificates.
 
 \subsection{Upper bounds by rounding}
 
-The six original channels, their data and their checker are in
-\path{Grothe/Upper/}, and their certificate is in \path{Grothe/Upper/Certificate/}. Cell-map energies for the three smoothed channels
-and the two reflected channels feed interval coefficients. The phase channel
-uses its analytic Hermite coefficients. The finite check takes absolute values
-after mixing the signed coefficients. Each infinite tail is controlled by a
-mean on its own circle. The certificate of the bound, in \path{Grothe/Upper/Bivariate/}, adds five preprocessors
-to these six channels, acting on the same three certified maps: one reflected tiger channel at a steeper scale,
-one odd phase polynomial of degree 81 (evaluated through index 800), and three smoothed cell channels whose second coordinate is a
-polynomial $t\,Q(t^2)$ with $Q(0)=0$, where $Q$ has degree at most $17$ (so $t\,Q(t^2)$ has degree up to $35$ in $t$). For these three cell channels, the smoothed second-coordinate covariance
-keeps these preprocessors strictly contractive on their Hardy circles, so their tails are again controlled by circle means.
+The rounding channels, their data and their evaluators are in
+\path{Grothe/Upper/Rounding/} and \path{Grothe/Upper/Kernel/}, and the certificate of the mixture is in
+\path{Grothe/Upper/Bivariate/} (transferred via \path{Grothe/Upper/Certificate/VariableCutoff.lean}). Smoothed
+cell-map energies on the 22-bit 4-sine sixth-order-loss quartic unit-disk Cayley map (evaluated through cutoff index
+$402$) and reflected-moment energies on the 15-bit 3-harmonic phase-corrected 82-mode wide dyadic tiger map (through
+index $250$) feed 128-bit interval coefficients. The finite check takes absolute values after mixing the signed
+coefficients across bivariate smoothed-cell preprocessors $(p(t), q(t))$ (with $q(t) = t\,Q(t^2)$ and $Q(0) = 0$) and
+antisymmetric reflected-tiger preprocessors $(-r(t), r(t))$. For the smoothed cell channels, the smoothed
+second-coordinate covariance keeps these preprocessors strictly contractive on their Hardy circles, so every channel's
+infinite tail is controlled by a piecewise-$j$ sub-arc circle mean after Parseval head-energy subtraction.
 The advertised rational bound follows from the reciprocal
 gap in the transfer theorem. The production theorem applies to every finite
 complex matrix and uses the scalar and vector optima in \path{Grothe/Statement.lean}.
+The earlier six-channel certificate modules (\path{Grothe/Upper/Certificate/}, last present at commit
+\texttt{117e9ed40}) were retired once the bivariate mixture placed zero weight on those channels.
 The article in \path{haagerup-article/} is frozen; it has its own Lean package under
 \path{haagerup-article/anc} and states a bound of its own.
 
@@ -298,14 +300,12 @@ class, at every odd amplitude and sharing. These are separate subclasses;
 odd sectors over A/B cores remain open. Neither result is a premise of the Lean endpoint.
 
 \section{What exactly the computer checks}\label{sec:trust}
-For the six channels of the upper proof, Lean's kernel checks the Hardy-space disk and circle-mean contours of five
-of them (\lean{TaylorHardySound.lean}) and the rational tail comparisons directly. \lean{native\_decide} is used for the two bounded cell-map
-norm witnesses and their overlap tables, for the weighted head with the six
-lower bounds of the linear coefficients, and for the contour of the first channel
-(\path{Grothe/Upper/Certificate/}). Their soundness is proved in Lean.
-The bivariate channels of \path{Grothe/Upper/Bivariate/} have all their disk and sub-arc circle-mean contours and tail
-bounds checked in the kernel, adding \lean{native\_decide} checks for the resmoothed cell overlap table and for the
-mixed head and Parseval energy floors.
+For the bivariate channels of \path{Grothe/Upper/Bivariate/}, Lean's kernel checks every Hardy-space disk-positivity
+test, piecewise-$j$ sub-arc circle-mean contour (\lean{SubArcSound.lean}), and rational tail comparison after Parseval
+head-energy subtraction directly. \lean{native\_decide} is used for the finite data and table checks of the upper
+proof: the 4-sine Cayley harmonic bound, the wide reflected-tiger base SOS witness, the sharded smoothed Cayley cell
+overlap table, the sharded 82-mode wide-tiger overlap table, and the mixed head with the Parseval energy floors. Their
+soundness is proved in Lean.
 The physical meaning and the error budget of each integer are proved in the kernel.
 The report of the upper proof alone is in \path{scratch/UpperAxioms.lean}.
 The discussion below records the lower certificates.
@@ -340,8 +340,7 @@ in addition to the kernel. Other finite calculations reduce in Lean's kernel and
 \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, together with the stated finite inputs.
 No step of either bound rests on a certificate that is checked outside Lean.
 
-The repository-wide audit covers the native facts listed in \path{data/axioms/native.txt}, read by \path{scripts/check_axioms.py}. These check, for the upper bound, the cell witnesses and overlap tables, the weighted head with the
-lower bounds of the linear coefficients, the contour of the first channel, the resmoothed cell overlap table and the mixed head with the Parseval energy floors of the bivariate preprocessors;
+The repository-wide audit covers the native facts listed in \path{data/axioms/native.txt}, read by \path{scripts/check_axioms.py}. These check, for the upper bound, the 4-sine Cayley harmonic bound, the wide reflected-tiger base SOS witness, the sharded smoothed Cayley cell overlap table, the sharded 82-mode wide-tiger overlap table, and the mixed head with the Parseval energy floors of the bivariate preprocessors;
 for the lower bound, the row checks and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
 The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
 No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
@@ -671,7 +670,7 @@ a bound below the earlier threshold $1.404599395362$, by the single-channel proo
 \item Run a complex primal/dual search, alternating linear programs over games of degree $\le D$ and pools of roundings, to
  locate $\KG$ to about $10^{-4}$ using higher-degree games. A first search
  (\path{research/higher-degree/}, [N]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
- degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4044646445$. No rounding built from the binding responses
+ degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4044638369$. No rounding built from the binding responses
  beats Haagerup's $\gamma_H$ within that family. The independent multi-channel comparison is stated above.
 \item Use the sharp first-moment bound $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials, now proved
  (\path{Grothe/Janson/}). The rows of the lower proof are still certified for the radius $93/100$ and the constant

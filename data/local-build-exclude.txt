@@ -6,8 +6,6 @@
 Grothe\.LowerAnalytic\.CapNodes
 Grothe\.LowerAnalytic\.CapPieces\..*
 Grothe\.LowerAnalytic\.CapRow[0-9]+(\..*)?
-# The cell and phase channels' overlap table and the Hardy contour evaluations (also of the bivariate channels).
+# The bivariate upper channels' 1280-bit/1024-bit overlap tables and Hardy contour evaluations.
 # CI and targeted upper builds check these.
-Grothe\.Upper\.Rounding\.Data\.OverlapData
-Grothe\.Upper\.Rounding\.ContourChecks\..*
-Grothe\.Upper\.Bivariate\.(SmoothedTable|ContourChecks(\..*)?)
+Grothe\.Upper\.Bivariate\.(CayleySmoothedTable|CayleyShards\..*|WideTigerOverlap|WideTigerShards\..*|ContourChecks(\..*)?)

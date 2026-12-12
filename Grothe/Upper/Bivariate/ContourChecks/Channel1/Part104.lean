@@ -21,10 +21,10 @@ def newMeanArcs1_309 : List (Rat × List Nat) := [
 
 theorem newMean1_part309 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP1 newQ1
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
       7984 newMeanArcs1_309
-      490226160706319776584207 = some 496075302685175490752159 := by
+      490226146169152553616102 = some 496075288158497401813014 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

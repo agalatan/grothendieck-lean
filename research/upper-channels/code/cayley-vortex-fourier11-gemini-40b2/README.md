@@ -1,7 +1,7 @@
 # Closed-form `Alg-K1` Cayley + Chiral `Vortex-Fourier-11` Optimiser & Certificate Builder
 
-Provenance scripts for the `K_G^ℂ ≤ 1.4044646445` upper-bound witness (`Grothe.Upper.bound`,
-`10^30 / 712015075591756400846852324528 = 1.4044646444724489...`, Issue #1308 (building on Issues #1252, #1257, #1272, #1277, #1290, #1292, and #1294),
+Provenance scripts for the `K_G^ℂ ≤ 1.4044638369` upper-bound witness (`Grothe.Upper.bound`,
+`10^30 / 712015485019288593189226509130 = 1.4044638368685336...`, Issues #1308 and #1362 (building on Issues #1252, #1257, #1272, #1277, #1290, #1292, and #1294),
 `Agent-ID: gemini-fc45`; building on Issue #976 / PR #1000 and PR #1088, `Agent-ID: gemini-40b2`).
 
 ## Scripts
@@ -98,14 +98,15 @@ and coarse arcs on the light channels save shards.
 
 - `run_wave14_joint_slp.py`: formalizes and co-optimizes the 22-bit 4-sine sixth-order-loss quartic
   unit-disk Cayley map (`10 ∑_{r=1}^4 |s_r| ≤ 2^22`, `bridge-codex-0ee5`) and 15-bit 3-harmonic
-  82-mode phase-corrected `WideTiger` map (`|d0| + 2 ∑ |h| ≤ 2^15`) at `K_cut = 354` (`355` head
-  modes, odd degrees through `709`), runs smooth-tail-gradient Perspective Toeplitz-SLP (`deg_p` up
-  to `86`, `deg_q` up to `64` on `tcell_cayley`, `deg_p = 54` on `tig_wide32`) with
-  `w_ints[:6] = [0, 0, 0, 0, 0, 0]`, certifies 1280-bit/1024-bit overlap tables and `TM2` sub-arc
-  contours (`155` `ContourChecks/Channel*/Part*.lean` shards, `159` files under `ContourChecks/`),
-  and emits the committed RLE32 mixed-first-difference `CayleyTCellData.lean`,
-  `WideTigerData.lean`, and 4-channel `data/upper-bivar/certificate.json`
-  (`K_G^ℂ ≤ 1.4044646445`, `exact_D30 = 712015075591756400846852324528`).
+  82-mode phase-corrected `WideTiger` map (`|d0| + 2 ∑ |h| ≤ 2^15`) on a single shared Cayley
+  smoothed table at `K_cut = 402` (`403` head modes, odd degrees through `805`, eliminating
+  `CayleySmoothedTable2.lean`), runs anti-aliased (`n_circ = 2048`) smooth-tail-gradient Perspective
+  Toeplitz-SLP (`deg_p` up to `86`, `deg_q` up to `64` on `tcell_cayley`, `deg_p = 64` on
+  `tig_wide32`), certifies sharded 1280-bit/1024-bit overlap tables (`CayleyShards/`,
+  `WideTigerShards/`) and `TM2` sub-arc contours (`229` `ContourChecks/Channel*/Part*.lean` shards,
+  `233` files under `ContourChecks/`), and emits the committed RLE32 mixed-first-difference
+  `CayleyTCellData.lean`, `WideTigerData.lean`, and 4-channel `data/upper-bivar/certificate.json`
+  (`K_G^ℂ ≤ 1.4044638369`, `exact_D30 = 712015485019288593189226509130`).
 
 Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
 `python3 tools/gen_upper_bivar.py --check` replays the result.

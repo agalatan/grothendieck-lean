@@ -31,17 +31,18 @@ def six_columns(sources):
 
     channels.R6 = sources / "src6"
     channels.check_six_params()
-    # the pinned checkout keeps the old paths; the live files moved (#786) and are compared by payload
-    from lean_payload import LIVE, same_payload
+    # the pinned checkout keeps the old paths; the post-#786 moved files are read on disk or at MOVED (#1362)
+    from lean_payload import read_moved, same_payload
+    git_root = CODE.parents[2]
     for pinned, what in (("Grothe/UpperSix/Haagerup/Data/OverlapData.lean", "current overlap table"),
                          ("Grothe/UpperSix/Haagerup/Parameters.lean", "current preprocessors")):
-        require(same_payload((ROOT / LIVE[pinned]).read_text(), (channels.R6 / pinned).read_text()), what)
-    params = (ROOT / LIVE["Grothe/UpperSix/Certificate/Parameters.lean"]).read_text()
+        require(same_payload(read_moved(ROOT, pinned, git_root=git_root), (channels.R6 / pinned).read_text()), what)
+    params = read_moved(ROOT, "Grothe/UpperSix/Certificate/Parameters.lean", git_root=git_root)
     first = params.split("def firstPolynomial : List ℚ := [", 1)[1].split("]", 1)[0]
     first_poly = [Fraction(int(x.strip().removesuffix(" / d12Q")), 10**12) for x in first.split(",")]
     tail_block = params.partition("def tailCap : Fin 6 → ℚ")[2]
     caps = [int(x) for x in re.findall(r"\| [0-5] => (\d+) / 10 \^ 15", tail_block)]
-    variable = (ROOT / LIVE["Grothe/UpperSix/Certificate/Head.lean"]).read_text()
+    variable = read_moved(ROOT, "Grothe/UpperSix/Certificate/Head.lean", git_root=git_root)
     phase = re.search(r"if p = 2 then (\d+) / 10 \^ 15 else tailCap p", variable)
     require(len(caps) == 6 and phase is not None, "Lean root tail-cap declarations")
     caps[2] = int(phase.group(1))

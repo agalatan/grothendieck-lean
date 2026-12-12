@@ -16,6 +16,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import gen_upper_bivar as gen  # noqa: E402
+import gen_upper_cell_data as cell_gen  # noqa: E402
 
 
 def _make_synthetic_cert(kind: str = "phase") -> dict:
@@ -277,24 +278,30 @@ class TestGenUpperBivar(unittest.TestCase):
             self.assertEqual(rc, 0, err)
 
     def test_tig_wide32_channel_and_overlap_generation(self) -> None:
-        """Verify `tig_wide32` 6-char RLE32 WideTigerOverlap.lean emission and stale cleanup."""
+        """Verify `tig_wide32` 82-mode `tigMuWideCheck78` WideTigerOverlap.lean emission and stale cleanup."""
+        enc = [chr(v + 49 if (v + 48) >= 92 else v + 48) for v in range(64)]
+
+        def rle_zeros(count: int) -> str:
+            u_val = 34359738368 + (count - 1)
+            return "".join(enc[(u_val >> (6 * b)) & 63] for b in range(6))
+
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
-            wt32_lean = tmp / "WideTigerData32.lean"
-            # 2 modes (mCenter=0, aMax=1) on 2x2 dyadic grid [0, 768, 1536] -> 8 entries = RLE32 run of 8 zeros
-            u_rle8_32 = 34359738368 + 7
-            enc = [chr(v + 49 if (v + 48) >= 92 else v + 48) for v in range(64)]
-            rle8_32 = "".join(enc[(u_rle8_32 >> (6 * b)) & 63] for b in range(6))
+            wt32_lean = tmp / "WideTigerData.lean"
+            # 64 base modes (mCenter=31, aMax=33) + 7 phase blocks on 2x2 grid [0, 768, 1536]
             wt32_lean.write_text(
                 "\n".join(
                     [
-                        "def wideTigNModes : Nat := 2",
-                        "def wideTigMCenter : Nat := 0",
-                        "def wideTigAMax : Nat := 1",
+                        "def wideTigNModes : Nat := 64",
+                        "def wideTigMCenter : Nat := 31",
+                        "def wideTigAMax : Nat := 33",
                         "def wideTigU1 : Array Nat := #[0, 768, 1536]",
                         "def wideTigU2 : Array Nat := #[0, 768, 1536]",
-                        'def wideTigCreStrs : List String := [\n  "' + rle8_32 + '"\n]',
-                        'def wideTigCimStrs : List String := [\n  "' + rle8_32 + '"\n]',
+                        'def wideTigCreStrs : List String := [\n  "' + rle_zeros(256) + '"\n]',
+                        'def wideTigCimStrs : List String := [\n  "' + rle_zeros(256) + '"\n]',
+                        'def wideTigPhaseDeltaStrings : List String := [\n  "' + rle_zeros(28) + '"\n]',
+                        "def wideTigPhase15Arr : Array (Array Int) :=",
+                        "  decodeCumsumBlocks 7 2 2 wideTigPhaseDeltaStrings",
                     ]
                 )
                 + "\n",
@@ -322,11 +329,14 @@ class TestGenUpperBivar(unittest.TestCase):
                 )
             self.assertEqual(rc, 0, msg=stderr.getvalue())
             ov_txt = (out_dir / "WideTigerOverlap.lean").read_text(encoding="utf-8")
-            self.assertIn("tigMuWideCheck32", ov_txt)
+            self.assertIn("tigMuWideCheck78", ov_txt)
+            self.assertIn("tigMuWideShards4_sound", ov_txt)
+            for s_idx in range(4):
+                self.assertTrue((out_dir / "WideTigerShards" / f"Part{s_idx}.lean").is_file())
             bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
-            self.assertIn("wideCellFn32", bound_txt)
-            self.assertIn("tig_bivarKernel_eq_wide32", bound_txt)
-            self.assertIn("mem_muTigWideOf32 wide_tig_mu_ok", bound_txt)
+            self.assertIn("wideCellFn78", bound_txt)
+            self.assertIn("tig_bivarKernel_eq_wide78", bound_txt)
+            self.assertIn("mem_muTigWideOf78 wide_tig_mu_ok", bound_txt)
 
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
                 rc_chk0 = gen.main(
@@ -344,31 +354,36 @@ class TestGenUpperBivar(unittest.TestCase):
                 )
             self.assertEqual(rc_chk0, 0, msg=stderr.getvalue())
 
-            # Switching back to a `phase`-only certificate must flag and remove stale WideTigerOverlap.lean
+            # Switching back to a `phase`-only certificate must flag and remove stale WideTigerOverlap.lean + shards
             cert_ph = tmp / "cert_ph.json"
             cert_ph.write_text(json.dumps(_make_synthetic_cert("phase")), encoding="utf-8")
             rc_chk, _, err_chk = _run_gen(cert_ph, out_dir, check=True)
             self.assertEqual(rc_chk, 1)
             self.assertIn("WideTigerOverlap.lean", err_chk)
+            self.assertIn("WideTigerShards/Part0.lean", err_chk)
             rc_clean, _, err_clean = _run_gen(cert_ph, out_dir, check=False)
             self.assertEqual(rc_clean, 0, msg=err_clean)
             self.assertFalse((out_dir / "WideTigerOverlap.lean").exists())
+            self.assertFalse((out_dir / "WideTigerShards").exists())
 
     def test_tcell_cayley_channel_and_table_generation(self) -> None:
         """Verify `tcell_cayley` CayleySmoothedTable(.lean / 2.lean) generation and stale cleanup."""
+        enc = [chr(v + 49 if (v + 48) >= 92 else v + 48) for v in range(64)]
+
+        def rle_zeros(count: int) -> str:
+            u_val = 34359738368 + (count - 1)
+            return "".join(enc[(u_val >> (6 * b)) & 63] for b in range(6))
+
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             cay_lean = tmp / "CayleyTCellData.lean"
-            w_zero_h = "  #[\n    #[\n      0, 0\n    ],\n    #[\n      0, 0\n    ]\n  ]"
             cay_lean.write_text(
                 "\n".join(
                     [
-                        "def cayleyTCellPMax : Nat := 2",
                         "def cayleyTCellU : Array Nat := #[0, 768, 1536]",
-                        "def cayleyWMat32 : Array (Array (Array Int)) := #[",
-                        ",\n".join([w_zero_h] * 7),
-                        "]",
-                        "theorem cayley_u_ok : True := trivial",
+                        'def cayleySine4DeltaStrings : List String := [\n  "' + rle_zeros(16) + '"\n]',
+                        "def cayleySine4Arr : Array (Array Int) :=",
+                        "  decodeCumsumBlocks 4 2 2 cayleySine4DeltaStrings",
                     ]
                 )
                 + "\n",
@@ -408,11 +423,11 @@ class TestGenUpperBivar(unittest.TestCase):
             t1_txt = (out_dir / "CayleySmoothedTable.lean").read_text(encoding="utf-8")
             t2_txt = (out_dir / "CayleySmoothedTable2.lean").read_text(encoding="utf-8")
             self.assertIn("theorem cayley_tcell_rows_ok", t1_txt)
-            self.assertIn("cayleySmoothedRowsCheckK 250", t1_txt)
+            self.assertIn("cayleySine4SmoothedRowsCheckK 250", t1_txt)
             self.assertIn("theorem cayley_tcell_rows2_ok", t2_txt)
             bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
-            self.assertIn("cayleyCellFn", bound_txt)
-            self.assertIn("mem_bivarT_cayleySmoothedK", bound_txt)
+            self.assertIn("cayleySine4CellFn", bound_txt)
+            self.assertIn("mem_bivarT_cayleySine4SmoothedK", bound_txt)
 
             # Switching back to `phase` must flag and remove both stale CayleySmoothedTable*.lean files
             cert_ph = tmp / "cert_ph2.json"
@@ -425,22 +440,26 @@ class TestGenUpperBivar(unittest.TestCase):
             self.assertEqual(rc_clean, 0, msg=err_clean)
             self.assertFalse((out_dir / "CayleySmoothedTable.lean").exists())
             self.assertFalse((out_dir / "CayleySmoothedTable2.lean").exists())
+            self.assertFalse((out_dir / "CayleyShards").exists())
 
     def test_tcell_cayley_extended_kcut_above_250(self) -> None:
-        """Verify 1280-bit `cayleySmoothedRowsCheckK` and `mem_bivarT_cayleySmoothedK` for `K_cut > 250`."""
+        """Verify 1280-bit `cayleySine4SmoothedRowsCheckK` and `mem_bivarT_cayleySine4SmoothedK` for `K_cut > 250`."""
+        enc = [chr(v + 49 if (v + 48) >= 92 else v + 48) for v in range(64)]
+
+        def rle_zeros(count: int) -> str:
+            u_val = 34359738368 + (count - 1)
+            return "".join(enc[(u_val >> (6 * b)) & 63] for b in range(6))
+
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             cay_lean = tmp / "CayleyTCellData.lean"
-            w_zero_h = "  #[\n    #[\n      0, 0\n    ],\n    #[\n      0, 0\n    ]\n  ]"
             cay_lean.write_text(
                 "\n".join(
                     [
-                        "def cayleyTCellPMax : Nat := 2",
                         "def cayleyTCellU : Array Nat := #[0, 768, 1536]",
-                        "def cayleyWMat32 : Array (Array (Array Int)) := #[",
-                        ",\n".join([w_zero_h] * 7),
-                        "]",
-                        "theorem cayley_u_ok : True := trivial",
+                        'def cayleySine4DeltaStrings : List String := [\n  "' + rle_zeros(16) + '"\n]',
+                        "def cayleySine4Arr : Array (Array Int) :=",
+                        "  decodeCumsumBlocks 4 2 2 cayleySine4DeltaStrings",
                     ]
                 )
                 + "\n",
@@ -476,13 +495,26 @@ class TestGenUpperBivar(unittest.TestCase):
                 )
             self.assertEqual(rc, 0, msg=stderr.getvalue())
             tbl_txt = (out_dir / "CayleySmoothedTable.lean").read_text(encoding="utf-8")
-            self.assertIn("cayleySmoothedRowsCheckK 260", tbl_txt)
-            self.assertIn("private def cayleyTCellRow_173 : RowI :=", tbl_txt)
+            self.assertIn("cayleySine4SmoothedRowsCheckK 260", tbl_txt)
+            self.assertIn("cayleySine4SmoothedShards4_sound", tbl_txt)
+            rows_data_txt = (out_dir / "CayleyShards" / "RowsData.lean").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn("decodeSmoothedRowsK 260 cayleyRowsStrs", rows_data_txt)
+            for s_idx in range(4):
+                self.assertTrue(
+                    (out_dir / "CayleyShards" / f"Table0Part{s_idx}.lean").is_file()
+                )
+            rows_ref = gen._compute_cayley_smoothed_rows(
+                (3, 4, 5, 3, 4, 5), cay_lean, k_max=260
+            )
+            enc_lines = gen._encode_smoothed_rows_b64(rows_ref, 260)
+            self.assertEqual(gen._decode_smoothed_rows_b64(enc_lines, 260), rows_ref)
             head_txt = (out_dir / "Head.lean").read_text(encoding="utf-8")
             self.assertIn("bivarT 251 cayleyTCellRows (newP0.map ofRatI) (newQ0.map ofRatI) 521 173", head_txt)
             self.assertIn("bivarT 261 cayleyTCellRows (newP1.map ofRatI) (newQ1.map ofRatI) 521 173", head_txt)
             bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
-            self.assertIn("mem_bivarT_cayleySmoothedK", bound_txt)
+            self.assertIn("mem_bivarT_cayleySine4SmoothedK", bound_txt)
             self.assertIn("(memB_ofListQ newP1 261)", bound_txt)
 
     def test_sine4_cayley_and_phase78_widetiger_generation(self) -> None:
@@ -578,6 +610,92 @@ class TestGenUpperBivar(unittest.TestCase):
                     self.assertLessEqual(
                         len(line), 100, f"{p.name}:{line_no} exceeds 100 chars: {len(line)}"
                     )
+
+    def test_pure_bivariate_no_base_channels(self) -> None:
+        """Verify `n_base == 0` emits pure `Fin M` modules with zero legacy 6-channel imports."""
+        cert = _make_synthetic_cert("phase")
+        cert["w_ints"] = [10**15]
+        cert["hb_num"] = 200_000_000_000_000
+        # residual = 0.2 + 1.0 = 1.2? Need residual < 1: set tail_cap = "1/10", exact_D30 = 7 * 10**29
+        cert["certified_new"][0]["tail_cap"] = "1/10"
+        cert["exact_D30"] = 700_000_000_000_000_000_000_000_000_000
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            cert_path = tmp / "cert_pure.json"
+            out_dir = tmp / "out_pure"
+            cert_path.write_text(json.dumps(cert), encoding="utf-8")
+            rc, _, err = _run_gen(cert_path, out_dir, check=False)
+            self.assertEqual(rc, 0, msg=err)
+            rc_chk, _, err_chk = _run_gen(cert_path, out_dir, check=True)
+            self.assertEqual(rc_chk, 0, msg=err_chk)
+
+            params_txt = (out_dir / "Parameters.lean").read_text(encoding="utf-8")
+            head_txt = (out_dir / "Head.lean").read_text(encoding="utf-8")
+            bound_txt = (out_dir / "Bound.lean").read_text(encoding="utf-8")
+            self.assertNotIn("Grothe.Upper.Rounding.Parameters", params_txt)
+            self.assertNotIn("Grothe.Upper.Certificate.Head", head_txt)
+            self.assertNotIn("Grothe.Upper.Certificate.Bound", bound_txt)
+            self.assertIn("import Grothe.Upper.Certificate.VariableCutoff", bound_txt)
+            self.assertNotIn("combineAll", bound_txt)
+
+    def test_cell_data_provenance_generator_check(self) -> None:
+        """Verify `tools/gen_upper_cell_data.py` round-trip and repository `--check`."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            cay_json = tmp / "cayley_tcell.json"
+            wt_json = tmp / "wide_tiger.json"
+            cay_out = tmp / "CayleyTCellData.lean"
+            wt_out = tmp / "WideTigerData.lean"
+
+            cay_json.write_text(
+                json.dumps(
+                    {
+                        "u": [0, 768, 1536],
+                        "sine4_rle32": cell_gen.encode_rle32([0] * 16, chunk_tokens=15),
+                    }
+                ),
+                encoding="utf-8",
+            )
+            zeros_4 = [[0] * (64 * 4) for _ in range(4)]
+            wt_json.write_text(
+                json.dumps(
+                    {
+                        "n_modes": 64,
+                        "m_center": 31,
+                        "a_max": 33,
+                        "u1": [0, 768, 1536],
+                        "u2": [0, 768, 1536],
+                        "base_sos_format": "delta2d_zigzag_varint_xz_b85_v1",
+                        "base_sos_b85": cell_gen.pack_base_sos_b85(zeros_4, 64, 2, 2),
+                        "phase15_rle32": cell_gen.encode_rle32([0] * 28, chunk_tokens=15),
+                    }
+                ),
+                encoding="utf-8",
+            )
+            base_argv = [
+                "--root",
+                str(ROOT),
+                "--cayley-json",
+                str(cay_json),
+                "--widetig-json",
+                str(wt_json),
+                "--cayley-out",
+                str(cay_out),
+                "--widetig-out",
+                str(wt_out),
+            ]
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(cell_gen.main(base_argv), 0)
+                self.assertEqual(cell_gen.main([*base_argv, "--check"]), 0)
+            cay_out.write_text(cay_out.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(cell_gen.main([*base_argv, "--check"]), 1)
+
+        # Also enforce byte-for-byte provenance check on the repository's committed data modules!
+        err_repo = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err_repo):
+            rc_repo = cell_gen.main(["--root", str(ROOT), "--check"])
+        self.assertEqual(rc_repo, 0, msg=err_repo.getvalue())
 
 
 if __name__ == "__main__":

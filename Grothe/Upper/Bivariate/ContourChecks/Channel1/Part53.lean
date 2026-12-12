@@ -21,10 +21,10 @@ def newMeanArcs1_156 : List (Rat × List Nat) := [
 
 theorem newMean1_part156 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP1 newQ1
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
       4553 newMeanArcs1_156
-      351552014396409774719395 = some 352296940534883601143225 := by
+      351552007983014935270446 = some 352296934094535803287675 := by
   decide +kernel
 
 def newMeanArcs1_157 : List (Rat × List Nat) := [
@@ -33,10 +33,10 @@ def newMeanArcs1_157 : List (Rat × List Nat) := [
 
 theorem newMean1_part157 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP1 newQ1
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
       4569 newMeanArcs1_157
-      352296940534883601143225 = some 353040465586403147219321 := by
+      352296934094535803287675 = some 353040459136356976182316 := by
   decide +kernel
 
 def newMeanArcs1_158 : List (Rat × List Nat) := [
@@ -45,10 +45,10 @@ def newMeanArcs1_158 : List (Rat × List Nat) := [
 
 theorem newMean1_part158 :
     sumSimpsonArcs (q1Unit 13)
-      (smoothedLeafInv ctCayley2Q stCayley2Q seCayley2Q newP1 newQ1
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
       4585 newMeanArcs1_158
-      353040465586403147219321 = some 353782586109490212785503 := by
+      353040459136356976182316 = some 353782579641069739421144 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

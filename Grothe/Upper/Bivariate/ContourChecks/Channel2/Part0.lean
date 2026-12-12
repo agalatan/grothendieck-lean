@@ -14,41 +14,34 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs2_0 : List (Rat × List Nat) := [
-  (97 / 200, [2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1])
+def newRegSteps2_0 : List Nat := [
+  8, 8, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2
 ]
 
-theorem newMean2_part0 :
-    sumSimpsonArcs (q1Unit 8)
-      (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
-      0 newMeanArcs2_0
-      0 = some 1001298135240316057102 := by
+theorem newReg2_part0 :
+    checkPartBool (q1Unit 8)
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 4)))
+      0 newRegSteps2_0 = true := by
   decide +kernel
 
-def newMeanArcs2_1 : List (Rat × List Nat) := [
-  (97 / 200, [1, 1, 1, 1, 1]),
-  (11 / 25, [1, 1, 1]),
-  (2 / 5, [1, 1, 1, 1, 1, 1]),
-  (9 / 25, [1, 1])
+def newRegSteps2_1 : List Nat := [
+  4, 4, 8, 8, 16, 16, 8, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 8, 8, 8
 ]
 
-theorem newMean2_part1 :
-    sumSimpsonArcs (q1Unit 8)
-      (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
-      18 newMeanArcs2_1
-      1001298135240316057102 = some 2495209773457563433483 := by
+theorem newReg2_part1 :
+    checkPartBool (q1Unit 8)
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 4)))
+      72 newRegSteps2_1 = true := by
   decide +kernel
 
-def newMeanArcs2_2 : List (Rat × List Nat) := [
-  (9 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
-  (67 / 200, [1, 1, 1, 1, 1, 1, 1])
+def newRegSteps2_2 : List Nat := [
+  32
 ]
 
-theorem newMean2_part2 :
-    sumSimpsonArcs (q1Unit 8)
-      (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
-      34 newMeanArcs2_2
-      2495209773457563433483 = some 5432098798510189394669 := by
+theorem newReg2_part2 :
+    checkPartBool (q1Unit 8)
+      (regDiagLeafOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 4)))
+      224 newRegSteps2_2 = true := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

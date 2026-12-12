@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SIX = "f6620f3b6bb3a8defc0ab37569eb744e4afa4726"
 sys.path.insert(0, str(HERE))
-from lean_payload import LIVE, payload, same_payload  # noqa: E402
+from lean_payload import LIVE, MOVED, payload, read_moved, same_payload  # noqa: E402
 
 SOURCES = None
 
@@ -60,21 +60,22 @@ class PayloadTests(unittest.TestCase):
     def test_live_files_have_the_pinned_payload(self):
         for old in ("Grothe/UpperSix/Haagerup/Data/OverlapData.lean", "Grothe/UpperSix/Haagerup/Parameters.lean"):
             with self.subTest(path=old):
-                live = (ROOT / LIVE[old]).read_text()
+                live = read_moved(ROOT, old, git_root=ROOT)
                 self.assertNotEqual(live, pinned(old))          # bytes differ: imports and namespaces moved
                 self.assertTrue(same_payload(live, pinned(old)))
 
     def test_one_coefficient_mutation_is_rejected(self):
         for old in ("Grothe/UpperSix/Haagerup/Data/OverlapData.lean", "Grothe/UpperSix/Haagerup/Parameters.lean"):
             with self.subTest(path=old):
-                live = (ROOT / LIVE[old]).read_text()
+                live = read_moved(ROOT, old, git_root=ROOT)
                 mutated, literal = mutate(live)
                 self.assertTrue(literal.isdigit())
                 self.assertFalse(same_payload(mutated, pinned(old)))
 
     def test_live_paths_exist(self):
-        for new in LIVE.values():
-            self.assertTrue((ROOT / new).is_file(), new)
+        for old, new in LIVE.items():
+            txt = read_moved(ROOT, old, git_root=ROOT)
+            self.assertTrue(len(txt) > 0, f"{MOVED}:{new}")
 
 
 @unittest.skipUnless(SOURCES is not None or "--sources" in sys.argv, "needs --sources and python-flint")
@@ -95,17 +96,17 @@ class ReplayTests(unittest.TestCase):
         old = verify.fixed_lower(rows, caps, weights)
         self.assertTrue(verify.CURRENT <= old)
         with tempfile.TemporaryDirectory() as tmp:
-            for new in LIVE.values():
+            for old, new in LIVE.items():
                 (Path(tmp) / new).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy(ROOT / new, Path(tmp) / new)
+                (Path(tmp) / new).write_text(read_moved(ROOT, old, git_root=ROOT))
             target = Path(tmp) / LIVE["Grothe/UpperSix/Haagerup/Data/OverlapData.lean"]
             target.write_text(mutate(target.read_text())[0])
             with self.assertRaises(ArithmeticError):
                 self.replay(Path(tmp))
         with tempfile.TemporaryDirectory() as tmp:          # a coefficient of the first preprocessor
-            for new in LIVE.values():
+            for old, new in LIVE.items():
                 (Path(tmp) / new).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy(ROOT / new, Path(tmp) / new)
+                (Path(tmp) / new).write_text(read_moved(ROOT, old, git_root=ROOT))
             target = Path(tmp) / LIVE["Grothe/UpperSix/Certificate/Parameters.lean"]
             target.write_text(mutate(target.read_text(), after="def firstPolynomial")[0])
             rows, caps, weights = self.replay(Path(tmp))

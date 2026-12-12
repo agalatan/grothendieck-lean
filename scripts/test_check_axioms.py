@@ -51,8 +51,14 @@ class CheckAxiomsTests(unittest.TestCase):
         self.assertFalse([name for name in CHECKER.NATIVE if name.startswith("Grothe.UpperChaos.")])
         for fact in (
             "Grothe.Upper.Bivariate.budgets_ok._native.native_decide.ax_1_1",
-            "Grothe.Upper.Bivariate.cayley_tcell_rows_ok._native.native_decide.ax_1_1",
-            "Grothe.Upper.Bivariate.wide_tig_mu_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.cayley_tcell_rows_part0_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.cayley_tcell_rows_part1_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.cayley_tcell_rows_part2_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.cayley_tcell_rows_part3_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.wide_tig_mu_part0_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.wide_tig_mu_part1_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.wide_tig_mu_part2_ok._native.native_decide.ax_1_1",
+            "Grothe.Upper.Bivariate.wide_tig_mu_part3_ok._native.native_decide.ax_1_1",
             "Grothe.Upper.Data.cayley_harm_ok._native.native_decide.ax_1_1",
             "Grothe.Upper.Data.wide_tig_sos_ok._native.native_decide.ax_1_1",
         ):

@@ -3,12 +3,12 @@
 Joint co-optimization & certification of:
   1. 22-bit 4-sine sixth-order quartic disk Cayley cell amplitudes `s_int[4, 160, 160]` (`10 * sum |s_r| <= 2^22`),
   2. 15-bit 3-harmonic WideTiger phase corrections `ph_int[7, 112, 144]` (`|d0| + 2 * sum |h| <= 2^15`),
-  3. Dual Pythagorean smoothing angles `(pyth1, pyth2)` at `K_cut = 354` (`355` head modes, odd degrees <= 709),
-  4. High-degree bivariate `(p, q)` preprocessors via smooth-tail-gradient Perspective Toeplitz-SLP
-     (`l1_cap = 1 - 2e-15`) and 54-degree WideTiger polynomials, with ZERO legacy base channel weight
-     (`w_ints[:6] == [0, 0, 0, 0, 0, 0]`),
+   3. Dual Pythagorean smoothing angles `(pyth1, pyth2)` at `K_cut = 402` (`403` head modes, odd degrees <= 805),
+   4. High-degree bivariate `(p, q)` preprocessors via smooth-tail-gradient Perspective Toeplitz-SLP
+      (`l1_cap = 1 - 2e-15`) and 64-degree WideTiger polynomials, in pure 0-base bivariate format
+      (`len(w_ints) == len(certified_new)`),
 followed by exact 1280-bit/1024-bit interval certification, Lean-kernel TM2 sub-arc contour synthesis,
-and compact RLE32 `CayleyTCellData.lean` + `WideTigerData.lean` emission.
+and deterministic `data/upper-bivar/{cayley_tcell,wide_tiger,certificate}.json` + Lean emission.
 
 Agent-ID: gemini-fc45
 """
@@ -41,6 +41,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 sys.path.insert(0, str(CODE_DIR))
 
 import gen_upper_bivar as gub
+import gen_upper_cell_data as gucd
 import pr1277_joint_map_slp  # installs emit_sub140450_lean_cert stub
 import pr1277_emit_joint_cert as p1277
 import pr1000_wave2_joint_coopt as w2
@@ -123,7 +124,7 @@ def _bud_2x2_elem(
         z01 = re_a01
         z11 = re_a11 - beta
         det_z = z00 * z11 - z01 * z01
-        ok_z = (det_im_sq > 1e-24) & (z00 > 1e-7) & (det_z > 1e-12)
+        ok_z = (det_im_sq > 1e-12) & (z00 > 4e-3) & (det_z > 1.5e-4)
         inv_dz = 1.0 / np.where(ok_z, det_z, 1.0)
         zi00 = z11 * inv_dz
         zi01 = -z01 * inv_dz
@@ -151,7 +152,7 @@ def _bud_2x2_elem(
         t01 = z01 - kr01
         t11 = z11 - kr11
         det_t = t00 * t11 - t01 * t01
-        ok = ok_z & (t00 > 1e-7) & (det_t > 1e-12)
+        ok = ok_z & (t00 > 4e-3) & (det_t > 1.5e-4)
         det_tb = (t00 + beta) * (t11 + beta) - t01 * t01
         s_00 = t00 + kr00 + ki00 + beta
         s_01 = t01 + kr01 + ki01
@@ -160,8 +161,8 @@ def _bud_2x2_elem(
         det_all = 16.0 * (beta * beta) * det_im_sq * det_z * det_tb * det_tkki
         best_den = np.maximum(best_den, np.where(ok, det_all, 0.0))
 
-    ok_all = np.all(best_den > 1e-10, axis=-1)
-    safe_den = np.where(best_den > 1e-10, best_den, 1.0)
+    ok_all = np.all(best_den > 5e-4, axis=-1)
+    safe_den = np.where(best_den > 5e-4, best_den, 1.0)
     bud = np.mean(1.0 / safe_den, axis=-1) * 1.003
     return bud, ok_all
 
@@ -173,7 +174,7 @@ def schur_2x2_tail_smooth(
     se: float,
     p: list[float],
     q: list[float],
-    n_circ: int = 256,
+    n_circ: int = 2048,
     rho_max: float = 1.080,
 ) -> tuple[float, float]:
     """Exact 2x2 `smoothedLeafInv` Schur-Hardy tail evaluator via 24-step bisection +
@@ -196,14 +197,14 @@ def schur_2x2_tail_smooth(
         return np.polyval(cs_rev, z * z) * z
 
     def is_feas(rho: float) -> bool:
-        zr = (rho + 4e-4) * ei
+        zr = (rho + 6e-4) * ei
         pvr, qvr = eval_pq(p_rev, zr), eval_pq(q_rev, zr)
         ra = (c00 * pvr + c01sq * qvr).real
         rb = (c0001 * pvr + c0111 * qvr).real
         rc = (c01sq * pvr + c11 * qvr).real
-        if np.any(1.0 - ra <= 2e-4) or np.any((1.0 - ra) * (1.0 - rc) - rb * rb <= 2e-4):
+        if np.any(1.0 - ra <= 4e-4) or np.any((1.0 - ra) * (1.0 - rc) - rb * rb <= 4e-4):
             return False
-        if np.any(1.0 + ra <= 2e-4) or np.any((1.0 + ra) * (1.0 + rc) - rb * rb <= 2e-4):
+        if np.any(1.0 + ra <= 4e-4) or np.any((1.0 + ra) * (1.0 + rc) - rb * rb <= 4e-4):
             return False
         _, ok = _bud_2x2_elem(eval_pq(p_rev, rho * ei), eval_pq(q_rev, rho * ei), c00, c01sq, c0001, c0111, c11)
         return bool(ok)
@@ -266,7 +267,7 @@ def grad_tail_envelope_2x2(
     se: float,
     p: list[float],
     q: list[float],
-    n_circ: int = 256,
+    n_circ: int = 1024,
 ) -> np.ndarray:
     """Vectorized Envelope-Theorem gradient `∂(tl)/∂(p, q)` at `rf = best_rho` (~1 ms for 150 vars!)."""
     Mp, Mq = len(p), len(q)
@@ -560,11 +561,40 @@ class ExactSine4AdjointK:
         return rows, ov, grad_s
 
 
+def load_wide_tiger_base64(wt_path: Path | None = None) -> dict[str, Any]:
+    """Load the 64-mode SOS base `(u1, u2, cre, cim)` from `wide_tiger.json` or any `WideTigerData.lean`."""
+    p = (wt_path if wt_path is not None else (REPO_ROOT / "data/upper-bivar/wide_tiger.json")).resolve()
+    if p.suffix == ".json":
+        spec = json.loads(p.read_text(encoding="utf-8"))
+        u1 = [int(x) for x in spec["u1"]]
+        u2 = [int(x) for x in spec["u2"]]
+        n1, n2 = len(u1) - 1, len(u2) - 1
+        n_modes = int(spec["n_modes"])
+        cre_flat, cim_flat, _, _ = gucd.unpack_base_sos_b85(spec["base_sos_b85"], n_modes, n1, n2)
+    else:
+        txt = p.read_text(encoding="utf-8")
+        u1 = [int(x) for x in re.findall(r"\d+", re.search(r"def wideTigU1\s*:\s*Array Nat\s*:=\s*#\[(.*?)\]", txt, re.S).group(1))]
+        u2 = [int(x) for x in re.findall(r"\d+", re.search(r"def wideTigU2\s*:\s*Array Nat\s*:=\s*#\[(.*?)\]", txt, re.S).group(1))]
+        n1, n2 = len(u1) - 1, len(u2) - 1
+        n_modes = int(re.search(r"def wideTigNModes\s*:\s*Nat\s*:=\s*(\d+)", txt).group(1))
+        exp_sz = n_modes * n1 * n2
+        m_cre = re.search(r"def wideTigCreStrs\s*:\s*List String\s*:=\s*\[(.*?)\n\]", txt, re.S)
+        m_cim = re.search(r"def wideTigCimStrs\s*:\s*List String\s*:=\s*\[(.*?)\n\]", txt, re.S)
+        assert m_cre is not None and m_cim is not None
+        cre_flat = gucd.decode_rle32(exp_sz, re.findall(r'"([^"]*)"', m_cre.group(1)))
+        cim_flat = gucd.decode_rle32(exp_sz, re.findall(r'"([^"]*)"', m_cim.group(1)))
+    assert n_modes == 64 and n1 == 112 and n2 == 144
+    n_cells = n1 * n2
+    cre_2d = [cre_flat[m * n_cells : (m + 1) * n_cells] for m in range(64)]
+    cim_2d = [cim_flat[m * n_cells : (m + 1) * n_cells] for m in range(64)]
+    return {"u1": u1, "u2": u2, "cre": cre_2d, "cim": cim_2d}
+
+
 class ExactWidePhaseAdjoint:
     """Exact differentiable + integer-exact 15-bit 3-harmonic phase evaluator on 82-mode WideTiger."""
 
-    def __init__(self, wt_lean_path: Path, k_max: int = 250):
-        self.wt = gub._parse_wide_tiger_data(wt_lean_path)
+    def __init__(self, wt_lean_path: Path | None = None, k_max: int = 250):
+        self.wt = load_wide_tiger_base64(wt_lean_path)
         self.u1, self.u2 = self.wt["u1"], self.wt["u2"]
         self.n1, self.n2 = 112, 144
         self.k_max = k_max
@@ -695,6 +725,22 @@ def step_l1_box_int(cur: np.ndarray, grad: np.ndarray, weights: list[int], cap: 
 
     assert int(np.max(np.sum(w * np.abs(prop), axis=0))) <= cap
     return prop.reshape(cur.shape)
+
+
+def write_cumsum_txt(txt_path: Path, arr: np.ndarray) -> None:
+    d, n1, n2 = arr.shape
+    lines: list[str] = []
+    for b in range(d):
+        prev_row = np.zeros(n2, dtype=np.int64)
+        for i in range(n1):
+            row = arr[b, i, :]
+            col_diff = row - prev_row
+            prev_row = row
+            delta = np.empty(n2, dtype=np.int64)
+            delta[0] = col_diff[0]
+            delta[1:] = col_diff[1:] - col_diff[:-1]
+            lines.append(" ".join(str(int(x)) for x in delta))
+    txt_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def parse_cumsum_txt(txt_path: Path, n_blocks: int, n1: int, n2: int) -> np.ndarray:
@@ -828,6 +874,10 @@ def emit_sine4_cayley_lean(edges: list[int], s_int: np.ndarray) -> str:
 
 def emit_phase78_widetiger_lean(wt_base_lean: Path, ph_int: np.ndarray) -> str:
     base_txt = wt_base_lean.read_text(encoding="utf-8")
+    base_txt = base_txt.replace(
+        "64 modes (`m ∈ -31..32`, `mCenter = 31`)",
+        "82 phase-corrected modes (`m ∈ -40..41`, base `64` modes `mCenter = 31` + 15-bit 3-harmonic phase)",
+    )
     idx_end = base_txt.rfind("end Grothe.Upper.Data")
     assert idx_end != -1
     flat_d = encode_cumsum_deltas(ph_int)
@@ -913,13 +963,13 @@ def compute_exact_cayley_rows(
         d = len(cur)
         cur = [1] + [cur[j - 1] + cur[j] for j in range(1, d)] + [1]
         binom.append(cur)
-    m_rows = gub._lag_mids_dyad256(edges, 18, sh_lag_bits=544, k_max=k_max, d_bits=1280)
+    m_rows = gub._lag_mids_dyad256(edges, 18, sh_lag_bits=616, k_max=k_max, d_bits=1280)
     gub._MP_STATE["cre"] = cre88
     gub._MP_STATE["cim"] = [[0] * 25600 for _ in range(36)]
     gub._MP_STATE["binom"] = binom
     gub._MP_STATE["m_rows"] = m_rows
     gub._MP_STATE["n_bins"] = 160
-    gub._MP_STATE["sh_dot_bits"] = 872
+    gub._MP_STATE["sh_dot_bits"] = 728
     gub._MP_STATE["k_max"] = k_max
     g_mid: list[list[list[tuple[int, int]]]] = [[] for _ in range(36)]
     with mp.get_context("fork").Pool(processes=workers) as pool:
@@ -939,8 +989,10 @@ def multiply_laurent(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> list
     return list(zip(re_o, im_o))
 
 
-def compute_exact_wide78_mu(wt_base_lean: Path, ph_int: np.ndarray, workers: int = 10) -> list[tuple[int, int]]:
-    wt = gub._parse_wide_tiger_data(wt_base_lean)
+def compute_exact_wide78_mu_and_shards(
+    wt_base_lean: Path | None, ph_int: np.ndarray, workers: int = 10
+) -> tuple[list[tuple[int, int]], list[list[tuple[int, int]]]]:
+    wt = load_wide_tiger_base64(wt_base_lean)
     u, v = wt["u1"], wt["u2"]
     N, M = 112, 144
     ph_flat = ph_int.reshape(7, N * M)
@@ -978,19 +1030,194 @@ def compute_exact_wide78_mu(wt_base_lean: Path, ph_int: np.ndarray, workers: int
     )
     with mp.get_context("fork").Pool(processes=workers) as pool:
         parts = pool.map(gub._widetig_mode_worker, range(82))
-    return [tuple(map(sum, zip(*col))) for col in zip(*parts)]
+    shards: list[list[tuple[int, int]]] = []
+    for m_lo, m_hi in gub.WIDETIG_MODE_SPLITS:
+        shards.append([tuple(map(sum, zip(*col))) for col in zip(*parts[m_lo:m_hi])])
+    full = [tuple(map(sum, zip(*col))) for col in zip(*parts)]
+    return full, shards
+
+
+def compute_exact_wide78_mu(wt_base_lean: Path | None, ph_int: np.ndarray, workers: int = 10) -> list[tuple[int, int]]:
+    full, _ = compute_exact_wide78_mu_and_shards(wt_base_lean, ph_int, workers=workers)
+    return full
+
+
+def solve_joint_kkt_l1(
+    chs: list[dict[str, Any]],
+    r1_d: dict,
+    r2_d: dict,
+    mu_d: np.ndarray,
+    th1: float,
+    et1: float,
+    th2: float,
+    et2: float,
+    kc: int,
+    l1_cap: float = 1.0 - 2e-15,
+    delta: float = 1e-5,
+) -> tuple[float, np.ndarray, np.ndarray, list[np.ndarray]]:
+    """Non-degenerate L1-constrained joint `(w, u_all)` KKT LP across all 4 channels simultaneously."""
+    k_out = kc + 1
+    M = len(chs)
+    Js: list[np.ndarray] = []
+    gtls: list[np.ndarray] = []
+    u_lens: list[int] = []
+    H = np.zeros((k_out, M), dtype=np.float64)
+    tls = np.zeros(M, dtype=np.float64)
+    for j, cj in enumerate(chs):
+        H[: min(len(cj["h"]), k_out), j] = cj["h"][:k_out]
+        tls[j] = cj["tail"]
+        if cj["kind"] == "tcell_cayley":
+            ism = cj["slot"] == 1
+            rd = r1_d if ism else r2_d
+            th, et = (th1, et1) if ism else (th2, et2)
+            Mp, Mq = len(cj["p"]), len(cj["q"])
+            hv, Sp, Sq = w2.bivar_head_exact_f(rd, cj["p"], cj["q"], k_out)
+            Jp = np.zeros((k_out, Mp), dtype=np.float64)
+            Jq = np.zeros((k_out, Mq), dtype=np.float64)
+            for m in range(Mp):
+                Jp[m:k_out, m] = Sp[: k_out - m]
+            for m in range(1, Mq):
+                Jq[m:k_out, m] = Sq[: k_out - m]
+            J = np.hstack([Jp, Jq])
+            gtl = grad_tail_envelope_2x2(
+                hv, J, cj["rho"], cj["tail"], math.cos(th), math.sin(th), math.sin(et), cj["p"], cj["q"]
+            )
+        else:
+            Mp = len(cj["p"])
+            _, Sp = w2.oned_head_exact_f(mu_d, cj["p"], 251)
+            J = np.zeros((k_out, Mp), dtype=np.float64)
+            for m in range(Mp):
+                J[m:251, m] = Sp[: 251 - m]
+            gtl = np.zeros(Mp, dtype=np.float64)
+        Js.append(J)
+        gtls.append(gtl)
+        u_lens.append(J.shape[1])
+
+    n_u = sum(u_lens)
+    n_nl = k_out - 1
+    n_tot = M + 2 * n_u + n_nl
+    idx_v = M + n_u
+    idx_t = M + 2 * n_u
+
+    S_NL = p1257.S_NL
+    c_lp = np.zeros(n_tot, dtype=np.float64)
+    c_lp[:M] = -(H[0] - tls)
+    off = M
+    u_offs: list[int] = []
+    for j in range(M):
+        u_offs.append(off)
+        c_lp[off : off + u_lens[j]] = -(Js[j][0] - gtls[j])
+        off += u_lens[j]
+    c_lp[idx_t:] = 1.0 / S_NL
+
+    tp = np.zeros((n_nl, n_tot), dtype=np.float64)
+    tn = np.zeros((n_nl, n_tot), dtype=np.float64)
+    tp[:, :M] = S_NL * H[1:]
+    tn[:, :M] = -S_NL * H[1:]
+    for j in range(M):
+        uo, ul = u_offs[j], u_lens[j]
+        tp[:, uo : uo + ul] = S_NL * Js[j][1:]
+        tn[:, uo : uo + ul] = -S_NL * Js[j][1:]
+    tp[:, idx_t:] = -np.eye(n_nl)
+    tn[:, idx_t:] = -np.eye(n_nl)
+
+    tr1 = np.zeros((n_u, n_tot), dtype=np.float64)
+    tr2 = np.zeros((n_u, n_tot), dtype=np.float64)
+    ab1 = np.zeros((n_u, n_tot), dtype=np.float64)
+    ab2 = np.zeros((n_u, n_tot), dtype=np.float64)
+    l1_rows: list[np.ndarray] = []
+    row_i = 0
+    for j, cj in enumerate(chs):
+        uo, ul = u_offs[j], u_lens[j]
+        vo = idx_v + row_i
+        pq_flat = np.array(list(cj["p"]) + list(cj["q"]), dtype=np.float64)
+        tr1[row_i : row_i + ul, j] = -delta
+        tr1[row_i : row_i + ul, uo : uo + ul] = np.eye(ul)
+        tr2[row_i : row_i + ul, j] = -delta
+        tr2[row_i : row_i + ul, uo : uo + ul] = -np.eye(ul)
+        ab1[row_i : row_i + ul, j] = pq_flat
+        ab1[row_i : row_i + ul, uo : uo + ul] = np.eye(ul)
+        ab1[row_i : row_i + ul, vo : vo + ul] = -np.eye(ul)
+        ab2[row_i : row_i + ul, j] = -pq_flat
+        ab2[row_i : row_i + ul, uo : uo + ul] = -np.eye(ul)
+        ab2[row_i : row_i + ul, vo : vo + ul] = -np.eye(ul)
+        Mp = len(cj["p"])
+        r_p = np.zeros(n_tot, dtype=np.float64)
+        r_p[j] = -l1_cap
+        r_p[vo : vo + Mp] = 1.0
+        l1_rows.append(r_p)
+        if len(cj["q"]) > 0:
+            r_q = np.zeros(n_tot, dtype=np.float64)
+            r_q[j] = -l1_cap
+            r_q[vo + Mp : vo + ul] = 1.0
+            l1_rows.append(r_q)
+        row_i += ul
+
+    A_ub = np.vstack([tp, tn, tr1, tr2, ab1, ab2, np.array(l1_rows)])
+    eq_rows = [np.zeros(n_tot, dtype=np.float64)]
+    eq_rows[0][:M] = 1.0
+    b_eq = [1.0]
+    for j, cj in enumerate(chs):
+        if len(cj["q"]) > 0:
+            r_q0 = np.zeros(n_tot, dtype=np.float64)
+            r_q0[u_offs[j] + len(cj["p"])] = 1.0
+            eq_rows.append(r_q0)
+            b_eq.append(0.0)
+    bounds = [(0.0, 1.0)] * M + [(None, None)] * n_u + [(0.0, None)] * (n_u + n_nl)
+    kkt_opts = {**p1257.HIGHS_OPTS, "time_limit": 4.0}
+    res = linprog(
+        c_lp,
+        A_ub=A_ub,
+        b_ub=np.zeros(A_ub.shape[0], dtype=np.float64),
+        A_eq=np.array(eq_rows),
+        b_eq=np.array(b_eq, dtype=np.float64),
+        bounds=bounds,
+        method="highs",
+        options=kkt_opts,
+    )
+    if not res.success or res.ineqlin is None or res.ineqlin.marginals is None:
+        lp_fb = p1257.solve_lp_exact(chs, k_out)
+        return lp_fb["D"], lp_fb["w"], lp_fb["dual_h"][:k_out], [np.zeros(ul) for ul in u_lens]
+    marg = res.ineqlin.marginals
+    mp_pos = -S_NL * marg[:n_nl]
+    mp_neg = -S_NL * marg[n_nl : 2 * n_nl]
+    dual_h = np.zeros(k_out, dtype=np.float64)
+    dual_h[0] = 1.0
+    dual_h[1:] = mp_neg - mp_pos
+    us = [res.x[u_offs[j] : u_offs[j] + u_lens[j]] for j in range(M)]
+    return -float(res.fun), res.x[:M], dual_h, us
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", type=Path, required=True)
-    ap.add_argument("--wt-base-lean", type=Path, required=True)
+    ap.add_argument(
+        "--wt-base-lean",
+        type=Path,
+        default=None,
+        help="Optional WideTigerData.lean or wide_tiger.json path (defaults to data/upper-bivar/wide_tiger.json)",
+    )
     ap.add_argument("--bridge-dir", type=Path, default=None)
     ap.add_argument("--cert-117", type=Path, default=None)
-    ap.add_argument("--workers", type=int, default=10)
-    ap.add_argument("--rounds", type=int, default=3)
-    ap.add_argument("--k-cut-cayley", type=int, default=354)
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--rounds", type=int, default=0)
+    ap.add_argument("--k-cut-cayley", type=int, default=402)
     ap.add_argument("--max-shards", type=int, default=240)
+    ap.add_argument(
+        "--allow-two-cayley-tables",
+        action="store_true",
+        help="Allow two distinct Cayley Pythagorean tables (default: single Cayley table only)",
+    )
+    ap.add_argument(
+        "--angle-polish",
+        action="store_true",
+        help="Run cached-overlap Pythagorean smoothing angle polish when rounds == 0",
+    )
+    ap.add_argument(
+        "--apply-repo",
+        action="store_true",
+        help="Also update data/upper-bivar/*.json and regenerate Grothe/Upper/{Rounding/Data,Bivariate}/",
+    )
     args = ap.parse_args()
 
     t0 = time.time()
@@ -999,33 +1226,59 @@ def main() -> None:
     kc = int(args.k_cut_cayley)
     k_out = kc + 1
 
-    cay_txt = (REPO_ROOT / "Grothe/Upper/Rounding/Data/CayleyTCellData.lean").read_text(encoding="utf-8")
-    edges = [int(x) for x in re.findall(r"\d+", re.search(r"def cayleyTCellU\s*:\s*Array Nat\s*:=\s*#\[(.*?)\]", cay_txt, re.S).group(1))]
-    br_dir = (args.bridge_dir if args.bridge_dir is not None else (REPO_ROOT / "research/upper-channels/code/bridge-codex-0ee5")).resolve()
-    br_map = json.loads((br_dir / "map.json").read_text(encoding="utf-8"))
+    cay_json_path = REPO_ROOT / "data/upper-bivar/cayley_tcell.json"
+    wt_json_path = REPO_ROOT / "data/upper-bivar/wide_tiger.json"
+    cay_spec = json.loads(cay_json_path.read_text(encoding="utf-8"))
+    wt_spec = json.loads(wt_json_path.read_text(encoding="utf-8"))
+    edges = [int(x) for x in cay_spec["u"]]
     seed_cert = json.loads((REPO_ROOT / "data/upper-bivar/certificate.json").read_text(encoding="utf-8"))
     cert_117 = json.loads(args.cert_117.read_text(encoding="utf-8")) if (args.cert_117 and args.cert_117.is_file()) else seed_cert
 
-    print("[0/5] Initializing ExactSine4AdjointK (quartic disk map) & ExactWidePhaseAdjoint...", flush=True)
-    s_int = parse_cumsum_txt(br_dir / "sines.txt", 4, 160, 160)
-    ph_int = parse_cumsum_txt(br_dir / "phase.txt", 7, 112, 144)
+    print(f"[0/5] Initializing ExactSine4AdjointK (kc={kc}) & ExactWidePhaseAdjoint...", flush=True)
+    if args.bridge_dir is not None:
+        br_dir = args.bridge_dir.resolve()
+        s_int = parse_cumsum_txt(br_dir / "sines.txt", 4, 160, 160)
+        ph_int = parse_cumsum_txt(br_dir / "phase.txt", 7, 112, 144)
+    else:
+        s_int = np.array(
+            gucd.decode_cumsum_blocks(4, 160, 160, gucd.decode_rle32(4 * 25600, cay_spec["sine4_rle32"])),
+            dtype=np.int64,
+        ).reshape(4, 160, 160)
+        ph_int = np.array(
+            gucd.decode_cumsum_blocks(7, 112, 144, gucd.decode_rle32(7 * 112 * 144, wt_spec["phase15_rle32"])),
+            dtype=np.int64,
+        ).reshape(7, 112, 144)
+    s_orig = s_int.copy()
+    ph_orig = ph_int.copy()
     assert int(np.max(10 * np.sum(np.abs(s_int), axis=0))) <= D22
     assert int(np.max(np.abs(ph_int[0]) + 2 * np.sum(np.abs(ph_int[1:]), axis=0))) <= B15
+    wt_src = args.wt_base_lean.resolve() if args.wt_base_lean is not None else wt_json_path
     sine_eng = ExactSine4AdjointK(edges, k_max=kc)
-    wide_eng = ExactWidePhaseAdjoint(args.wt_base_lean, k_max=250)
+    wide_eng = ExactWidePhaseAdjoint(wt_src, k_max=250)
 
-    # Sanity-check float engines against cached exact 1280-bit / 1024-bit interval tables if present!
-    pyth1 = tuple(int(x) for x in br_map["cell_params"])
-    pyth2 = (13736459, 4282500, 14388541, 15924976, 7243593, 17494985)
+    cay_chs_seed = [c for c in cert_117["certified_new"] if c["kind"] == "tcell_cayley"]
+    tig_chs_seed = [c for c in cert_117["certified_new"] if c["kind"] == "tig_wide32"]
+    assert len(cay_chs_seed) >= 1 and len(tig_chs_seed) >= 2
+    main_cay_seed = cay_chs_seed[-1]
+    aux_cay_seed = cay_chs_seed[0]
+    pyth1 = tuple(int(x) for x in main_cay_seed["cell_params"])
+    pyth2 = (
+        tuple(int(x) for x in aux_cay_seed["cell_params"])
+        if args.allow_two_cayley_tables
+        else pyth1
+    )
     theta1 = math.atan2(pyth1[1], pyth1[0])
     eta1 = math.atan2(pyth1[3], pyth1[4])
     theta2 = math.atan2(pyth2[1], pyth2[0])
     eta2 = math.atan2(pyth2[3], pyth2[4])
 
     B1_1, B2_1 = sine_eng.sm36.build_b_matrices(math.cos(theta1), math.sin(theta1), math.sin(eta1))
-    B1_2, B2_2 = sine_eng.sm36.build_b_matrices(math.cos(theta2), math.sin(theta2), math.sin(eta2))
     rows1, _, _ = sine_eng.eval_ov_and_grad_s(s_int, B1_1, B2_1)
-    rows2, _, _ = sine_eng.eval_ov_and_grad_s(s_int, B1_2, B2_2)
+    if args.allow_two_cayley_tables and pyth2 != pyth1:
+        B1_2, B2_2 = sine_eng.sm36.build_b_matrices(math.cos(theta2), math.sin(theta2), math.sin(eta2))
+        rows2, _, _ = sine_eng.eval_ov_and_grad_s(s_int, B1_2, B2_2)
+    else:
+        B1_2, B2_2, rows2 = B1_1, B2_1, rows1
     mu_tig, _ = wide_eng.eval_mu_and_grad_ph(ph_int)
 
     cay_cache = out_dir / f"cay88_iv_k{kc}.json"
@@ -1068,19 +1321,14 @@ def main() -> None:
     print(f"[0/5] WidePhase adjoint check: fd={fd_w:.8e} vs analytic={an_w:.8e}", flush=True)
     assert abs(fd_w - an_w) <= 1e-4 * abs(an_w) + 1e-13, f"WidePhase adjoint mismatch: {fd_w} vs {an_w}"
 
-    # Build initial zero-base workspace!
-    p0_seed = [x / P_SCALE for x in cert_117["certified_new"][0]["p_ints"]]
-    q0_seed = [x / P_SCALE for x in cert_117["certified_new"][0]["q_ints"]]
-    p1_br = [x / P_SCALE for x in br_map["p_ints"]]
-    q1_br = [x / P_SCALE for x in br_map["q_ints"]]
-
+    # Build initial zero-base workspace warm-started from cert_117!
+    p0_seed = [x / P_SCALE for x in aux_cay_seed["p_ints"]]
+    q0_seed = [x / P_SCALE for x in aux_cay_seed["q_ints"]]
+    p1_seed = [x / P_SCALE for x in main_cay_seed["p_ints"]]
+    q1_seed = [x / P_SCALE for x in main_cay_seed["q_ints"]]
     p_tigs = [
-        [0.95000, -0.05000],
-        [0.95100, -0.04900],
-        [0.93800, -0.06200],
-        [0.97100, -0.02900],
-        [x / P_SCALE for x in seed_cert["certified_new"][2]["p_ints"]],
-        [x / P_SCALE for x in seed_cert["certified_new"][3]["p_ints"]],
+        [x / P_SCALE for x in tig_chs_seed[0]["p_ints"]],
+        [x / P_SCALE for x in tig_chs_seed[1]["p_ints"]],
     ]
 
     l1_cap = 1.0 - 2e-15
@@ -1096,39 +1344,54 @@ def main() -> None:
         tl, rh = w2.schur_1d_tig_tail(hv, p_v)
         return {"kind": "tig_wide32", "slot": -1, "p": p_v, "q": [], "k_cut": 250, "h": hv, "tail": tl, "rho": rh}
 
+    aux_slot = 2 if args.allow_two_cayley_tables else 1
     work: list[dict[str, Any]] = [
-        make_cay_ch(rows2, theta2, eta2, p0_seed, q0_seed, 2),
-        make_cay_ch(rows1, theta1, eta1, p1_br, q1_br, 1),
+        make_cay_ch(rows2 if aux_slot == 2 else rows1, theta2 if aux_slot == 2 else theta1, eta2 if aux_slot == 2 else eta1, p0_seed, q0_seed, aux_slot),
+        make_cay_ch(rows1, theta1, eta1, p1_seed, q1_seed, 1),
         *[make_tig_ch(mu_tig, pt) for pt in p_tigs],
     ]
 
-    def polish_all_polys(chs: list[dict[str, Any]], r1: dict, r2: dict, mu_v: np.ndarray, th1: float, et1: float, rounds: int = 2) -> list[dict[str, Any]]:
+    def polish_all_polys(
+        chs: list[dict[str, Any]],
+        r1: dict,
+        r2: dict,
+        mu_v: np.ndarray,
+        th1: float,
+        et1: float,
+        th2: float,
+        et2: float,
+        rounds: int = 2,
+    ) -> list[dict[str, Any]]:
         cur = [dict(c) for c in chs]
         for _ in range(rounds):
             lp_c = p1257.solve_lp_exact(cur, k_out)
             cur_D = lp_c["D"]
             w_c = lp_c["w"]
-            for j in sorted(range(len(cur)), key=lambda i: -w_c[i]):
+            order = [i for i in range(len(cur)) if w_c[i] <= 0.20] + [
+                i for i in range(len(cur)) if w_c[i] > 0.20
+            ]
+            for j in order:
                 if w_c[j] < 1e-10 and j > 1:
                     continue
                 oth = [cur[k] for k in range(len(cur)) if k != j]
                 cj = cur[j]
                 if cj["kind"] == "tcell_cayley":
-                    is_main = cj["slot"] == 1
-                    rd = r1 if is_main else r2
-                    th_j = th1 if is_main else theta2
-                    et_j = et1 if is_main else eta2
+                    use_slot1 = cj["slot"] == 1
+                    is_main = float(w_c[j]) > 0.20
+                    rd = r1 if use_slot1 else r2
+                    th_j = th1 if use_slot1 else th2
+                    et_j = et1 if use_slot1 else et2
                     dp = 86 if is_main else 78
                     dq = 64 if is_main else 58
                     res = polish_pq_tailgrad(
                         rd, math.cos(th_j), math.sin(th_j), math.sin(et_j),
                         cj["p"], cj["q"], oth, k_cut=kc, deg_p=dp, deg_q=dq,
-                        steps=(16 if is_main else 12), l1_cap=l1_cap,
+                        steps=(1 if is_main else 8), l1_cap=l1_cap,
                     )
                     cand_j = {**cj, "p": res["p"], "q": res["q"], "h": res["h"], "tail": res["tail"], "rho": res["rho"]}
                 else:
                     res = p1257.polish_1d_scaled(
-                        mu_v, "tig", cj["p"], oth, deg_p=54, k_cut=250, steps=14, l1_cap=l1_cap,
+                        mu_v, "tig", cj["p"], oth, deg_p=64, k_cut=250, steps=10, l1_cap=l1_cap,
                     )
                     cand_j = {**cj, "p": res["p"], "h": res["h"], "tail": res["tail"], "rho": res["rho"]}
                 try_l = list(cur)
@@ -1140,8 +1403,8 @@ def main() -> None:
         return cur
 
     lp_init = p1257.solve_lp_exact(work, k_out)
-    print(f"[1/5] Initial 6-chan bound = {lp_init['bound']:.15f} (tl1={work[1]['tail']:.3e}, rho1={work[1]['rho']:.5f})", flush=True)
-    work = polish_all_polys(work, rows1, rows2, mu_tig, theta1, eta1, rounds=3)
+    print(f"[1/5] Initial 4-chan bound = {lp_init['bound']:.15f} (tl1={work[1]['tail']:.3e}, rho1={work[1]['rho']:.5f})", flush=True)
+    work = polish_all_polys(work, rows1, rows2, mu_tig, theta1, eta1, theta2, eta2, rounds=2)
     cur_lp = p1257.solve_lp_exact(work, k_out)
     print(
         f"[1/5] After tail-grad poly SLP: bound = {cur_lp['bound']:.15f} "
@@ -1151,7 +1414,67 @@ def main() -> None:
 
     step_s_schedule = [2048, 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1]
     step_ph_schedule = [256, 128, 64, 32, 16, 8, 4, 2, 1]
-    step_ang_schedule = [3e-3, 1.5e-3, 7e-4, 3e-4, 1.5e-4, 7e-5, 3e-5]
+    step_ang_schedule = [1.5e-2, 6e-3, 2.5e-3, 1e-3, 4e-4, 1.5e-4, 6e-5, 2e-5]
+
+    if args.angle_polish and args.rounds == 0:
+        C33_0, _ = sine_eng.expand_sine4(s_int)
+        ov_0 = sine_eng.ov_from_C33(C33_0)
+        for _ in range(2):
+            cur_lp = p1257.solve_lp_exact(work, k_out)
+            cur_D = cur_lp["D"]
+            dual_h = cur_lp["dual_h"]
+            w_cur = cur_lp["w"]
+            eps_a = 1e-5
+            grad_ang = [0.0, 0.0]
+            slot1_idxs = [idx for idx, c in enumerate(work) if c["kind"] == "tcell_cayley" and c["slot"] == 1 and w_cur[idx] > 1e-9]
+            for a_idx in range(2):
+                th_p = theta1 + (eps_a if a_idx == 0 else 0.0)
+                et_p = eta1 + (eps_a if a_idx == 1 else 0.0)
+                th_m = theta1 - (eps_a if a_idx == 0 else 0.0)
+                et_m = eta1 - (eps_a if a_idx == 1 else 0.0)
+                B1p, B2p = sine_eng.sm36.build_b_matrices(math.cos(th_p), math.sin(th_p), math.sin(et_p))
+                B1m, B2m = sine_eng.sm36.build_b_matrices(math.cos(th_m), math.sin(th_m), math.sin(et_m))
+                rp, _ = sine_eng.sm36.eval_rows_and_grad_ov(ov_0, B1p, B2p)
+                rm, _ = sine_eng.sm36.eval_rows_and_grad_ov(ov_0, B1m, B2m)
+                for idx in slot1_idxs:
+                    cp = make_cay_ch(rp, th_p, et_p, work[idx]["p"], work[idx]["q"], 1)
+                    cm = make_cay_ch(rm, th_m, et_m, work[idx]["p"], work[idx]["q"], 1)
+                    vp = float(dual_h[:k_out] @ cp["h"]) - cp["tail"]
+                    vm = float(dual_h[:k_out] @ cm["h"]) - cm["tail"]
+                    grad_ang[a_idx] += w_cur[idx] * (vp - vm) / (2.0 * eps_a)
+            gn_a = math.hypot(grad_ang[0], grad_ang[1])
+            improved_ang = False
+            if gn_a > 0:
+                dir_th, dir_et = grad_ang[0] / gn_a, grad_ang[1] / gn_a
+                for st_a in step_ang_schedule:
+                    th_t = min(max(0.05, theta1 + st_a * dir_th), 1.45)
+                    et_t = min(max(0.05, eta1 + st_a * dir_et), 1.45)
+                    py_t = rationalize_pyth(th_t, et_t)
+                    th_r = math.atan2(py_t[1], py_t[0])
+                    et_r = math.atan2(py_t[3], py_t[4])
+                    B1t, B2t = sine_eng.sm36.build_b_matrices(math.cos(th_r), math.sin(th_r), math.sin(et_r))
+                    rt, _ = sine_eng.sm36.eval_rows_and_grad_ov(ov_0, B1t, B2t)
+                    w_try = list(work)
+                    for idx, c in enumerate(work):
+                        if c["kind"] == "tcell_cayley" and c["slot"] == 1:
+                            w_try[idx] = make_cay_ch(rt, th_r, et_r, c["p"], c["q"], 1)
+                    lp_t = p1257.solve_lp_exact(w_try, k_out)
+                    if lp_t["D"] > cur_D + 1e-15:
+                        pyth1, theta1, eta1, B1_1, B2_1, rows1 = py_t, th_r, et_r, B1t, B2t, rt
+                        if not args.allow_two_cayley_tables:
+                            pyth2, theta2, eta2, B1_2, B2_2, rows2 = py_t, th_r, et_r, B1t, B2t, rt
+                        work = w_try
+                        improved_ang = True
+                        break
+            work = polish_all_polys(work, rows1, rows2, mu_tig, theta1, eta1, theta2, eta2, rounds=2)
+            cur_lp = p1257.solve_lp_exact(work, k_out)
+            print(
+                f"[1b/5] After single-table angle+poly polish (improved_ang={improved_ang}): "
+                f"bound = {cur_lp['bound']:.15f} (w={[round(float(x), 6) for x in cur_lp['w']]})",
+                flush=True,
+            )
+            if not improved_ang:
+                break
 
     for rd in range(1, args.rounds + 1):
         t_rd = time.time()
@@ -1160,101 +1483,175 @@ def main() -> None:
         dual_h = cur_lp["dual_h"]
         w_cur = cur_lp["w"]
 
-        # 2A. Optimize main Pythagorean smoothing angles `(theta1, eta1)`!
-        eps_a = 1e-5
-        grad_ang = [0.0, 0.0]
-        for a_idx in range(2):
-            th_p = theta1 + (eps_a if a_idx == 0 else 0.0)
-            et_p = eta1 + (eps_a if a_idx == 1 else 0.0)
-            th_m = theta1 - (eps_a if a_idx == 0 else 0.0)
-            et_m = eta1 - (eps_a if a_idx == 1 else 0.0)
-            B1p, B2p = sine_eng.sm36.build_b_matrices(math.cos(th_p), math.sin(th_p), math.sin(et_p))
-            B1m, B2m = sine_eng.sm36.build_b_matrices(math.cos(th_m), math.sin(th_m), math.sin(et_m))
-            rp, _, _ = sine_eng.eval_ov_and_grad_s(s_int, B1p, B2p)
-            rm, _, _ = sine_eng.eval_ov_and_grad_s(s_int, B1m, B2m)
-            cp = make_cay_ch(rp, th_p, et_p, work[1]["p"], work[1]["q"], 1)
-            cm = make_cay_ch(rm, th_m, et_m, work[1]["p"], work[1]["q"], 1)
-            vp = float(dual_h[:k_out] @ cp["h"]) - cp["tail"]
-            vm = float(dual_h[:k_out] @ cm["h"]) - cm["tail"]
-            grad_ang[a_idx] = w_cur[1] * (vp - vm) / (2.0 * eps_a)
-        gn_a = math.hypot(grad_ang[0], grad_ang[1])
-        if gn_a > 0:
-            dir_th, dir_et = grad_ang[0] / gn_a, grad_ang[1] / gn_a
-            for st_a in step_ang_schedule:
-                th_t = min(max(0.05, theta1 + st_a * dir_th), 1.45)
-                et_t = min(max(0.05, eta1 + st_a * dir_et), 1.45)
-                py_t = rationalize_pyth(th_t, et_t)
-                th_r = math.atan2(py_t[1], py_t[0])
-                et_r = math.atan2(py_t[3], py_t[4])
-                B1t, B2t = sine_eng.sm36.build_b_matrices(math.cos(th_r), math.sin(th_r), math.sin(et_r))
-                rt, _, _ = sine_eng.eval_ov_and_grad_s(s_int, B1t, B2t)
-                ct_ch = make_cay_ch(rt, th_r, et_r, work[1]["p"], work[1]["q"], 1)
-                w_try = list(work)
-                w_try[1] = ct_ch
-                lp_t = p1257.solve_lp_exact(w_try, k_out)
-                if lp_t["D"] > cur_D + 1e-15:
-                    pyth1, theta1, eta1 = py_t, th_r, et_r
-                    B1_1, B2_1, rows1 = B1t, B2t, rt
-                    work = w_try
-                    cur_lp = lp_t
-                    cur_D = lp_t["D"]
-                    dual_h = cur_lp["dual_h"]
-                    w_cur = cur_lp["w"]
-                    break
+        # 2A. Optimize BOTH main (`slot=1`) and auxiliary (`slot=2`) Pythagorean smoothing angles
+        #     reusing cached Laguerre overlap `ov_cur` so angle evaluations take <0.02s each!
+        C33_cur, _ = sine_eng.expand_sine4(s_int)
+        ov_cur = sine_eng.ov_from_C33(C33_cur)
+        for ch_idx, slot_id in ((1, 1), (0, 2)):
+            if w_cur[ch_idx] <= 1e-9:
+                continue
+            th_c = theta1 if slot_id == 1 else theta2
+            et_c = eta1 if slot_id == 1 else eta2
+            eps_a = 1e-5
+            grad_ang = [0.0, 0.0]
+            for a_idx in range(2):
+                th_p = th_c + (eps_a if a_idx == 0 else 0.0)
+                et_p = et_c + (eps_a if a_idx == 1 else 0.0)
+                th_m = th_c - (eps_a if a_idx == 0 else 0.0)
+                et_m = et_c - (eps_a if a_idx == 1 else 0.0)
+                B1p, B2p = sine_eng.sm36.build_b_matrices(math.cos(th_p), math.sin(th_p), math.sin(et_p))
+                B1m, B2m = sine_eng.sm36.build_b_matrices(math.cos(th_m), math.sin(th_m), math.sin(et_m))
+                rp, _ = sine_eng.sm36.eval_rows_and_grad_ov(ov_cur, B1p, B2p)
+                rm, _ = sine_eng.sm36.eval_rows_and_grad_ov(ov_cur, B1m, B2m)
+                cp = make_cay_ch(rp, th_p, et_p, work[ch_idx]["p"], work[ch_idx]["q"], slot_id)
+                cm = make_cay_ch(rm, th_m, et_m, work[ch_idx]["p"], work[ch_idx]["q"], slot_id)
+                vp = float(dual_h[:k_out] @ cp["h"]) - cp["tail"]
+                vm = float(dual_h[:k_out] @ cm["h"]) - cm["tail"]
+                grad_ang[a_idx] = w_cur[ch_idx] * (vp - vm) / (2.0 * eps_a)
+            gn_a = math.hypot(grad_ang[0], grad_ang[1])
+            if gn_a > 0:
+                dir_th, dir_et = grad_ang[0] / gn_a, grad_ang[1] / gn_a
+                for st_a in step_ang_schedule:
+                    th_t = min(max(0.05, th_c + st_a * dir_th), 1.45)
+                    et_t = min(max(0.05, et_c + st_a * dir_et), 1.45)
+                    py_t = rationalize_pyth(th_t, et_t)
+                    th_r = math.atan2(py_t[1], py_t[0])
+                    et_r = math.atan2(py_t[3], py_t[4])
+                    B1t, B2t = sine_eng.sm36.build_b_matrices(math.cos(th_r), math.sin(th_r), math.sin(et_r))
+                    rt, _ = sine_eng.sm36.eval_rows_and_grad_ov(ov_cur, B1t, B2t)
+                    ct_ch = make_cay_ch(rt, th_r, et_r, work[ch_idx]["p"], work[ch_idx]["q"], slot_id)
+                    w_try = list(work)
+                    w_try[ch_idx] = ct_ch
+                    lp_t = p1257.solve_lp_exact(w_try, k_out)
+                    if lp_t["D"] > cur_D + 1e-15:
+                        if slot_id == 1:
+                            pyth1, theta1, eta1 = py_t, th_r, et_r
+                            B1_1, B2_1, rows1 = B1t, B2t, rt
+                        else:
+                            pyth2, theta2, eta2 = py_t, th_r, et_r
+                            B1_2, B2_2, rows2 = B1t, B2t, rt
+                        work = w_try
+                        cur_lp = lp_t
+                        cur_D = lp_t["D"]
+                        dual_h = cur_lp["dual_h"]
+                        w_cur = cur_lp["w"]
+                        break
 
-        # 2B. Exact integer cellwise adjoint step on `s_int[4, 160, 160]`!
-        rw1 = p1294.dual_bivar_row_weights_k(dual_h[:k_out], [(float(w_cur[1]), work[1]["p"], work[1]["q"])], kc)
+        # 2B. Non-degenerate L1-constrained joint KKT dual + cellwise adjoint step on `s_int[4, 160, 160]`!
+        _, w_kkt, dual_kkt, _ = solve_joint_kkt_l1(
+            work, rows1, rows2, mu_tig, theta1, eta1, theta2, eta2, kc, l1_cap=l1_cap, delta=1e-5
+        )
+        acc_s = 0
+
+        def _cay_dual_with_tail(db: np.ndarray, cj: dict[str, Any]) -> np.ndarray:
+            dh = db.copy()
+            rf, tl = cj["rho"], cj["tail"]
+            if tl > 1e-15 and rf > 1.001:
+                k_idx = np.arange(k_out, dtype=np.float64)
+                denom_rf = (rf ** (4 * kc + 6)) * (1.0 - rf**-4)
+                dh += 0.999999 * cj["h"][:k_out] * ((rf * rf) ** (2.0 * k_idx + 1.0)) / (tl * denom_rf)
+            return dh
+
+        dh1 = _cay_dual_with_tail(dual_kkt, work[1])
+        rw1 = p1294.dual_bivar_row_weights_k(dh1, [(float(w_kkt[1]), work[1]["p"], work[1]["q"])], kc)
         _, _, gs1 = sine_eng.eval_ov_and_grad_s(s_int, B1_1, B2_1, row_weights=rw1)
-        if w_cur[0] > 1e-9:
-            rw2 = p1294.dual_bivar_row_weights_k(dual_h[:k_out], [(float(w_cur[0]), work[0]["p"], work[0]["q"])], kc)
+        if w_kkt[0] > 1e-9:
+            dh0 = _cay_dual_with_tail(dual_kkt, work[0])
+            rw2 = p1294.dual_bivar_row_weights_k(dh0, [(float(w_kkt[0]), work[0]["p"], work[0]["q"])], kc)
             _, _, gs2 = sine_eng.eval_ov_and_grad_s(s_int, B1_2, B2_2, row_weights=rw2)
             gs_tot = gs1 + gs2
         else:
             gs_tot = gs1
 
-        acc_s = 0
-        for st_s in step_s_schedule:
-            s_try = step_l1_box_int(s_int, gs_tot, [1, 1, 1, 1], D22 // 10, st_s)
-            if np.array_equal(s_try, s_int):
-                continue
-            r1_t, _, _ = sine_eng.eval_ov_and_grad_s(s_try, B1_1, B2_1)
-            r2_t, _, _ = sine_eng.eval_ov_and_grad_s(s_try, B1_2, B2_2)
-            w_try = list(work)
-            w_try[0] = make_cay_ch(r2_t, theta2, eta2, work[0]["p"], work[0]["q"], 2)
-            w_try[1] = make_cay_ch(r1_t, theta1, eta1, work[1]["p"], work[1]["q"], 1)
-            lp_t = p1257.solve_lp_exact(w_try, k_out)
-            if lp_t["D"] > cur_D + 1e-15:
-                s_int, rows1, rows2 = s_try, r1_t, r2_t
-                work = w_try
-                cur_lp = lp_t
-                cur_D = lp_t["D"]
-                dual_h = cur_lp["dual_h"]
-                w_cur = cur_lp["w"]
-                acc_s = st_s
-                break
+        gmax_s = float(np.max(np.abs(gs_tot)))
+        if gmax_s > 0.0:
+            for st_s in (256, 64, 16, 4, 1):
+                delta_s = np.round(st_s * (gs_tot / gmax_s)).astype(np.int64)
+                if not np.any(delta_s):
+                    continue
+                s_try = s_int + delta_s
+                cap_s = D22 // 10
+                l1_s = np.sum(np.abs(s_try), axis=0)
+                over_s = l1_s > cap_s
+                if np.any(over_s):
+                    s_try[:, over_s] = (s_try[:, over_s] * cap_s) // l1_s[None, over_s]
+                if np.array_equal(s_try, s_int):
+                    continue
+                C33_t, _ = sine_eng.expand_sine4(s_try)
+                ov_t = sine_eng.ov_from_C33(C33_t)
+                r1_t, _ = sine_eng.sm36.eval_rows_and_grad_ov(ov_t, B1_1, B2_1)
+                r2_t, _ = sine_eng.sm36.eval_rows_and_grad_ov(ov_t, B1_2, B2_2)
+                w_try = list(work)
+                w_try[0] = make_cay_ch(r2_t, theta2, eta2, work[0]["p"], work[0]["q"], 2)
+                w_try[1] = make_cay_ch(r1_t, theta1, eta1, work[1]["p"], work[1]["q"], 1)
+                lp_t = p1257.solve_lp_exact(w_try, k_out)
+                if lp_t["D"] <= cur_D + 1e-15:
+                    # 1-step joint KKT polynomial re-alignment at proposed cell grid!
+                    _, w_tr, _, u_tr = solve_joint_kkt_l1(
+                        w_try, r1_t, r2_t, mu_tig, theta1, eta1, theta2, eta2, kc, l1_cap=l1_cap, delta=8e-4
+                    )
+                    w_nl = []
+                    for j, cj in enumerate(w_try):
+                        if w_tr[j] > 1e-6:
+                            du = u_tr[j] / w_tr[j]
+                            if cj["kind"] == "tcell_cayley":
+                                Mp = len(cj["p"])
+                                pn = [cj["p"][m] + float(du[m]) for m in range(Mp)]
+                                qn = [0.0] + [cj["q"][m] + float(du[Mp + m]) for m in range(1, len(cj["q"]))]
+                                sp_l1 = sum(abs(x) for x in pn)
+                                if sp_l1 > l1_cap:
+                                    pn = [x * l1_cap / sp_l1 for x in pn]
+                                sq_l1 = sum(abs(x) for x in qn)
+                                if sq_l1 > l1_cap:
+                                    qn = [x * l1_cap / sq_l1 for x in qn]
+                                ism = cj["slot"] == 1
+                                w_nl.append(
+                                    make_cay_ch(
+                                        r1_t if ism else r2_t,
+                                        theta1 if ism else theta2,
+                                        eta1 if ism else eta2,
+                                        pn,
+                                        qn,
+                                        cj["slot"],
+                                    )
+                                )
+                            else:
+                                pn = [cj["p"][m] + float(du[m]) for m in range(len(cj["p"]))]
+                                sp_l1 = sum(abs(x) for x in pn)
+                                if sp_l1 > l1_cap:
+                                    pn = [x * l1_cap / sp_l1 for x in pn]
+                                w_nl.append(make_tig_ch(mu_tig, pn))
+                        else:
+                            w_nl.append(cj)
+                    w_try = w_nl
+                    lp_t = p1257.solve_lp_exact(w_try, k_out)
+                if lp_t["D"] > cur_D + 1e-15:
+                    s_int, rows1, rows2 = s_try, r1_t, r2_t
+                    work = w_try
+                    cur_lp = lp_t
+                    cur_D = lp_t["D"]
+                    dual_h = cur_lp["dual_h"]
+                    w_cur = cur_lp["w"]
+                    acc_s = st_s
+                    break
 
-        # 2C. Exact integer cellwise adjoint step on `ph_int[7, 112, 144]`!
+        # 2C. Exact integer cellwise adjoint step on `ph_int[7, 112, 144]` using non-degenerate KKT dual!
+        _, w_kkt, dual_kkt, _ = solve_joint_kkt_l1(
+            work, rows1, rows2, mu_tig, theta1, eta1, theta2, eta2, kc, l1_cap=l1_cap, delta=1e-5
+        )
         mu_w = np.zeros(251, dtype=np.float64)
         for j in range(2, len(work)):
-            if w_cur[j] <= 1e-11:
+            if w_kkt[j] <= 1e-11:
                 continue
-            # h_tig = bivar_oned(mu, p) is LINEAR in `mu`! Compute exact adjoint d(dual_h · h_tig)/d(mu)!
-            # Even simpler: unit-basis linearity or Toeplitz power matrix!
-            # Wait: `oned_head_exact_f(mu, p, 251)` is linear in `mu`? NO!
-            # Wait: `bivarKernel (-R) R (energy G) = bivarKernel R 0 (onedTable mu)` IS LINEAR IN `mu`!!
-            # Check: `bivarKernel R 0 (onedTable mu) n = sum_{d1 odd} [t^{d1}](R(t)^{2n+1}??)` NO:
-            # `bivarKernel P 0 E n = sum_d1 E(d1, 0) * coeff_{2n+1}(P^{d1})` — IT IS 100% LINEAR IN `mu[k]` (`d1 = 2k+1`)!!
             pj = work[j]["p"]
-            # Build P(z) odd polynomial powers up to degree 501
             p_odd = np.zeros(502, dtype=np.float64)
             for l, c_val in enumerate(pj):
                 if 2 * l + 1 < 502:
                     p_odd[2 * l + 1] = c_val
-            # Power series P(z)^{2k+1} truncated to 502:
             p2 = np.convolve(p_odd, p_odd)[:502]
             pw = p_odd.copy()
-            wj = float(w_cur[j])
-            dh_251 = dual_h[:251]
+            wj = float(w_kkt[j])
+            dh_251 = dual_kkt[:251]
             odd_idx = 2 * np.arange(251) + 1
             for k in range(251):
                 mu_w[k] += wj * float(dh_251 @ pw[odd_idx])
@@ -1281,7 +1678,7 @@ def main() -> None:
                 break
 
         # 2D. Polish all channel polynomials against updated maps!
-        work = polish_all_polys(work, rows1, rows2, mu_tig, theta1, eta1, rounds=2)
+        work = polish_all_polys(work, rows1, rows2, mu_tig, theta1, eta1, theta2, eta2, rounds=2)
         cur_lp = p1257.solve_lp_exact(work, k_out)
         print(
             f"  [Joint rd {rd:2d} in {time.time()-t_rd:4.1f}s] bound = {cur_lp['bound']:.15f} "
@@ -1300,24 +1697,61 @@ def main() -> None:
     cur_lp = p1257.solve_lp_exact(work, k_out)
     for i, c in enumerate(work):
         c["pyth"] = (pyth1 if c["slot"] == 1 else pyth2) if c["kind"] == "tcell_cayley" else ()
-    active = [{**c, "w_lp": float(cur_lp["w"][i])} for i, c in enumerate(work) if cur_lp["w"][i] > 1e-10]
+    active = [{**c, "w_lp": float(cur_lp["w"][i])} for i, c in enumerate(work) if cur_lp["w"][i] > 1e-6]
     print(f"[3/5] Active channels = {len(active)} (LP bound = {cur_lp['bound']:.15f}), computing exact 1280-bit / 1024-bit tables...", flush=True)
 
     used_pyths: list[tuple[int, int, int, int, int, int]] = []
     for c in active:
         if c["kind"] == "tcell_cayley" and c["pyth"] not in used_pyths:
             used_pyths.append(c["pyth"])
-    assert 1 <= len(used_pyths) <= 2
+    max_cayley_tables = 2 if args.allow_two_cayley_tables else 1
+    assert 1 <= len(used_pyths) <= max_cayley_tables, (
+        f"Expected at most {max_cayley_tables} Cayley table(s), got {len(used_pyths)}"
+    )
     py_a = used_pyths[0]
     py_b = used_pyths[1] if len(used_pyths) == 2 else py_a
 
-    cre88 = compute_exact_sine4_cre88(s_int)
-    cay_ivs = compute_exact_cayley_rows(edges, cre88, used_pyths, k_max=kc, workers=args.workers)
+    tables_cache = out_dir / f"exact_tables_k{kc}_{len(used_pyths)}.json"
+    if (
+        tables_cache.is_file()
+        and np.array_equal(s_int, s_orig)
+        and np.array_equal(ph_int, ph_orig)
+    ):
+        cached_t = json.loads(tables_cache.read_text(encoding="utf-8"))
+        if [tuple(p) for p in cached_t.get("used_pyths", [])] == list(used_pyths):
+            print(f"  [cache] Loaded exact 1280-bit/1024-bit tables from {tables_cache}", flush=True)
+            cay_ivs = [
+                [(int(d2), [(int(d1), (int(lo), int(hi))) for d1, (lo, hi) in ents]) for d2, ents in tbl]
+                for tbl in cached_t["cay_ivs"]
+            ]
+            wide_iv = [(int(lo), int(hi)) for lo, hi in cached_t["wide_iv"]]
+            wide_shards = [
+                [(int(lo), int(hi)) for lo, hi in sh] for sh in cached_t["wide_shards"]
+            ]
+        else:
+            cached_t = None
+    else:
+        cached_t = None
+    if cached_t is None:
+        cre88 = compute_exact_sine4_cre88(s_int)
+        cay_ivs = compute_exact_cayley_rows(edges, cre88, used_pyths, k_max=kc, workers=args.workers)
+        wide_iv, wide_shards = compute_exact_wide78_mu_and_shards(wt_src, ph_int, workers=args.workers)
+        if np.array_equal(s_int, s_orig) and np.array_equal(ph_int, ph_orig):
+            tables_cache.write_text(
+                json.dumps(
+                    {
+                        "used_pyths": [list(p) for p in used_pyths],
+                        "cay_ivs": cay_ivs,
+                        "wide_iv": wide_iv,
+                        "wide_shards": wide_shards,
+                    }
+                ),
+                encoding="utf-8",
+            )
     cay_iv_a = cay_ivs[0]
     cay_iv_b = cay_ivs[1] if len(used_pyths) == 2 else cay_ivs[0]
-    wide_iv = compute_exact_wide78_mu(args.wt_base_lean, ph_int, workers=args.workers)
 
-    print("[4/5] Synthesizing Lean-kernel TM2 sub-arc contours (w_ints[:6] == [0]*6)...", flush=True)
+    print("[4/5] Synthesizing Lean-kernel TM2 sub-arc contours (pure 0-base bivariate format)...", flush=True)
     p1257.PYTH1 = py_a
     p1257.PYTH2 = py_b
     cw5 = p1277.w5
@@ -1359,24 +1793,21 @@ def main() -> None:
         w_est = sp["w_est"]
         kind = sp["kind"]
         if w_est > 0.20:
-            for back in (0.00035, 0.00055, 0.00075, 0.00125, 0.00200, 0.00320):
-                for mk in (11, 12, 13):
+            for back in (0.00035, 0.00040, 0.00055, 0.00080, 0.00125):
+                for mk in (12, 13):
                     jobs.append((idx, sp, back, mk, (600, 2200, 7500), 13, True))
-            for back in (0.00035, 0.00055, 0.00075, 0.00125):
-                jobs.append((idx, sp, back, 14, (600, 2200, 7500), 14, True))
         elif w_est > 0.02:
-            for back in (0.0007, 0.0015, 0.0030, 0.0055):
-                for mk in (8, 9, 10, 11, 12):
+            for back in (0.0015, 0.0040, 0.0085, 0.0160, 0.0280, 0.0450):
+                for mk in (7, 8, 9, 10):
                     jobs.append((idx, sp, back, mk, (64, 200, 800, 2500), 12, True))
+        elif kind == "tcell_cayley":
+            for back in (0.0165, 0.0185, 0.0205, 0.0230):
+                for mk in (11, 12, 13):
+                    jobs.append((idx, sp, back, mk, (240, 900, 3200), 14, True))
         else:
-            for back in (0.0012, 0.0028, 0.0060, 0.0110, 0.0180):
-                for mk in (7, 8, 9, 10, 11, 12):
-                    jobs.append((idx, sp, back, mk, (1, 4, 16, 64, 240), 12, False))
-                    jobs.append((idx, sp, back, mk, (1, 4, 16, 64, 240), 12, True))
-            if kind == "tcell_cayley":
-                for back in (0.0035, 0.0050, 0.0070, 0.0095):
-                    for mk in (11, 12, 13):
-                        jobs.append((idx, sp, back, mk, (600, 2200, 7500), 14, True))
+            for back in (0.0020, 0.0045, 0.0085, 0.0140):
+                for mk in (8, 9, 10, 11):
+                    jobs.append((idx, sp, back, mk, (16, 64, 240), 12, True))
 
     print(f"  Running {len(jobs)} TM2 contour certification jobs on {args.workers} cores...", flush=True)
     all_cands: dict[int, list[dict[str, Any]]] = {i: [] for i in range(len(specs))}
@@ -1393,14 +1824,11 @@ def main() -> None:
             flush=True,
         )
 
-    zero_base_heads = [[(0, 0)] for _ in range(6)]
-    big_base_tails = [Fraction(1, 1) for _ in range(6)]
-    base_f = [p1252.ivs_to_float(h) for h in zero_base_heads]
     head_f = [p1252.ivs_to_float(h) for h in heads]
     k_lp_cert = max(321, kc + 1)
 
     def lp_exact_tails(tails_q: list[Fraction]) -> tuple[float, np.ndarray]:
-        chans = [{"h": h, "tail": float(t)} for h, t in zip(base_f + head_f, list(big_base_tails) + list(tails_q))]
+        chans = [{"h": h, "tail": float(t)} for h, t in zip(head_f, tails_q)]
         res = p1257.solve_lp_exact(chans, k_lp_cert)
         return res["D"], res["w"]
 
@@ -1412,12 +1840,12 @@ def main() -> None:
         pick_l = [
             min(
                 all_cands[i],
-                key=lambda c: float(w_ref[6 + i]) * float(Fraction(*c["tail_cap"])) + lam * w3.count_parts(c),
+                key=lambda c: float(w_ref[i]) * float(Fraction(*c["tail_cap"])) + lam * w3.count_parts(c),
             )
             for i in range(len(specs))
         ]
         d_val, wv = lp_exact_tails([Fraction(*c["tail_cap"]) for c in pick_l])
-        active_shards = sum(w3.count_parts(c) for i, c in enumerate(pick_l) if wv[6 + i] > 1e-12)
+        active_shards = sum(w3.count_parts(c) for i, c in enumerate(pick_l) if wv[i] > 1e-12)
         print(f"    lam={lam:.1e}: 1/D={1.0 / d_val:.15f}, active_shards={active_shards}", flush=True)
         if lam == 3e-11:
             fallback_pick = (pick_l, wv)
@@ -1427,10 +1855,9 @@ def main() -> None:
         chosen_pick = fallback_pick
 
     pick, wl = chosen_pick
-    all_heads = list(zero_base_heads) + list(heads)
-    all_tails = list(big_base_tails) + [Fraction(*c["tail_cap"]) for c in pick]
+    all_heads = list(heads)
+    all_tails = [Fraction(*c["tail_cap"]) for c in pick]
     wl = np.maximum(wl, 0.0)
-    wl[:6] = 0.0
     wl /= wl.sum()
     K = len(all_heads)
     w_ints = [int(round(x * W_SCALE)) for x in wl]
@@ -1455,7 +1882,7 @@ def main() -> None:
 
     bd, bhb = ev_exact(w_ints)
     big = int(np.argmax(w_ints))
-    act = [i for i in range(6, K) if w_ints[i] > 0 and i != big]
+    act = [i for i in range(K) if w_ints[i] > 0 and i != big]
     for step in (10_000, 1_000, 100, 10, 1):
         for i in act:
             for dl in (-step, step):
@@ -1469,11 +1896,11 @@ def main() -> None:
                     bd, bhb, w_ints = d, hb, cw
 
     new_chs = []
-    new_w = [0, 0, 0, 0, 0, 0]
+    new_w = []
     for i, c in enumerate(pick):
-        if w_ints[6 + i] > 0:
+        if w_ints[i] > 0:
             new_chs.append(c)
-            new_w.append(w_ints[6 + i])
+            new_w.append(w_ints[i])
 
     out_cert = {
         "p_scale": P_SCALE,
@@ -1485,17 +1912,46 @@ def main() -> None:
         "w_ints": new_w,
         "certified_new": new_chs,
     }
-    assert out_cert["w_ints"][:6] == [0, 0, 0, 0, 0, 0], f"Nonzero base weights: {out_cert['w_ints'][:6]}"
+    assert len(out_cert["w_ints"]) == len(out_cert["certified_new"])
+    assert sum(out_cert["w_ints"]) == W_SCALE
 
-    cay_lean_txt = emit_sine4_cayley_lean(edges, s_int)
-    wt_lean_txt = emit_phase78_widetiger_lean(args.wt_base_lean, ph_int)
+    write_cumsum_txt(out_dir / "cayley_sine4.txt", s_int)
+    write_cumsum_txt(out_dir / "wide_tiger_phase.txt", ph_int)
+    new_cay_spec = dict(cay_spec)
+    new_cay_spec["sine4_rle32"] = gucd.encode_rle32(encode_cumsum_deltas(s_int).tolist(), chunk_tokens=15)
+    new_wt_spec = dict(wt_spec)
+    new_wt_spec["phase15_rle32"] = gucd.encode_rle32(encode_cumsum_deltas(ph_int).tolist(), chunk_tokens=15)
+    cay_lean_txt = gucd.render_cayley_tcell_lean(new_cay_spec)
+    wt_lean_txt = gucd.render_wide_tiger_lean(new_wt_spec)
+    (out_dir / "cayley_tcell.json").write_text(json.dumps(new_cay_spec, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "wide_tiger.json").write_text(json.dumps(new_wt_spec, indent=2) + "\n", encoding="utf-8")
     (out_dir / "CayleyTCellData.lean").write_text(cay_lean_txt, encoding="utf-8")
     (out_dir / "WideTigerData.lean").write_text(wt_lean_txt, encoding="utf-8")
     cert_out = out_dir / "certificate_wave14.json"
     cert_out.write_text(json.dumps(out_cert, indent=2) + "\n", encoding="utf-8")
-    # Save exact precomputed tables for instant local gen_upper_bivar verification!
     (out_dir / "cay_ivs_final.json").write_text(json.dumps({"pyths": used_pyths, "tables": cay_ivs}), encoding="utf-8")
     (out_dir / "wide_iv_final.json").write_text(json.dumps(wide_iv), encoding="utf-8")
+
+    if args.apply_repo:
+        cay_lean_repo = (REPO_ROOT / "Grothe/Upper/Rounding/Data/CayleyTCellData.lean").resolve()
+        wt_lean_repo = (REPO_ROOT / "Grothe/Upper/Rounding/Data/WideTigerData.lean").resolve()
+        if not np.array_equal(s_int, s_orig):
+            cay_json_path.write_text(json.dumps(new_cay_spec, indent=2) + "\n", encoding="utf-8")
+            cay_lean_repo.write_text(cay_lean_txt, encoding="utf-8")
+        if not np.array_equal(ph_int, ph_orig):
+            wt_json_path.write_text(json.dumps(new_wt_spec, indent=2) + "\n", encoding="utf-8")
+            wt_lean_repo.write_text(wt_lean_txt, encoding="utf-8")
+        (REPO_ROOT / "data/upper-bivar/certificate.json").write_text(
+            json.dumps(out_cert, indent=2) + "\n", encoding="utf-8"
+        )
+        gub._SMOOTH_CACHE[f"widetig_32_{wt_lean_repo}"] = wide_iv
+        gub._SMOOTH_CACHE[f"widetig_32_shards_{wt_lean_repo}"] = wide_shards
+        for py_u, tbl_u in zip(used_pyths, cay_ivs):
+            gub._SMOOTH_CACHE[f"cayley_rows_{cay_lean_repo}_{py_u}_{kc}"] = tbl_u
+        rc_biv = gub.main(["--root", str(REPO_ROOT)])
+        assert rc_biv == 0, f"gen_upper_bivar.py failed with rc={rc_biv}"
+        rc_cd = gucd.main(["--root", str(REPO_ROOT), "--check"])
+        assert rc_cd == 0, f"gen_upper_cell_data.py --check failed with rc={rc_cd}"
 
     d30 = out_cert["exact_D30"]
     n_shards = sum(w3.count_parts(c) for c in out_cert["certified_new"])

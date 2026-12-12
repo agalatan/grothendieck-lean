@@ -4,6 +4,7 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part0
 import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part1
 import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part2
 import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part3
+import Grothe.Upper.Bivariate.ContourChecks.Channel2.Part4
 
 set_option warningAsError true
 set_option Elab.async false
@@ -20,18 +21,21 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newRegSteps2 : List Nat := [
-  2, 1, 1, 1, 1, 1, 1, 2, 2, 4, 2, 2, 2, 2, 4, 4
-]
+def newRegSteps2 : List Nat :=
+  newRegSteps2_0 ++ (newRegSteps2_1 ++ newRegSteps2_2 )
 
 theorem newReg2_ok :
-    regQ1DiagOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 4)) 5 newRegSteps2 = true := by
-  decide +kernel
+    regQ1DiagOK newP2 (newRegRQ (⟨2, by decide⟩ : Fin 4)) 8 newRegSteps2 = true :=
+  regQ1DiagOK_of_parts
+    (checkPartBool_chain newReg2_part0
+    (checkPartBool_chain newReg2_part1 newReg2_part2
+    ))
+    (by decide +kernel)
 
 def newMeanArcs2 : List (Rat × List Nat) :=
   newMeanArcs2_0 ++ (newMeanArcs2_1 ++ (newMeanArcs2_2 ++ (newMeanArcs2_3 ++ (newMeanArcs2_4 ++
-    (newMeanArcs2_5 ++ (newMeanArcs2_6 ++ (newMeanArcs2_7 ++ (newMeanArcs2_8 ++ newMeanArcs2_9
-    ))))))))
+    (newMeanArcs2_5 ++ (newMeanArcs2_6 ++ (newMeanArcs2_7 ++ (newMeanArcs2_8 ++ (newMeanArcs2_9 ++
+    (newMeanArcs2_10 ++ newMeanArcs2_11 ))))))))))
 
 theorem newMean2_ok :
     meanQ1AntiArcsOK newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4))
@@ -45,8 +49,10 @@ theorem newMean2_ok :
     (sumSimpsonArcs_chain newMean2_part5
     (sumSimpsonArcs_chain newMean2_part6
     (sumSimpsonArcs_chain newMean2_part7
-    (sumSimpsonArcs_chain newMean2_part8 newMean2_part9
-    )))))))))
+    (sumSimpsonArcs_chain newMean2_part8
+    (sumSimpsonArcs_chain newMean2_part9
+    (sumSimpsonArcs_chain newMean2_part10 newMean2_part11
+    )))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

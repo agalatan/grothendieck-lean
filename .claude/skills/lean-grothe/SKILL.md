@@ -12,16 +12,18 @@ version plus what the rulebook does not say.
 
 `Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`), without hypotheses:
 
-    1.4022467891 < K_G^ℂ ≤ 1.4044646445 < 1/γ† = 1.40457593…
+    1.4022467891 < K_G^ℂ ≤ 1.4044638369 < 1/γ† = 1.40457593…
 
 - The strict lower bound is `14022467891 / 10000000000`. The exact endpoint is `100000000/71314123`
   (`Grothe.Statement.half_tilt_endpoint`). The witness `P₁,₀ − (7543/10000) P₂,₁` has scalar cap
   `71314123/100000000`. See `Grothe/LowerAnalytic/HalfTiltResult.lean` for the comparisons and transfer
   and `Grothe/Lower/Cert/HalfTilt.lean` for the rounding.
-- Upper bound: `14044646445 / 10000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
-  count: the cell and phase channels in `Grothe/Upper/Rounding/` and `Grothe/Upper/Kernel/` with their certificate
-  `Grothe/Upper/Certificate/`, and the bivariate channels in `Grothe/Upper/Bivariate/` (polynomial preprocessors on
-  the same certified maps, generated from `data/upper-bivar/` by `tools/gen_upper_bivar.py`).
+- Upper bound: `14044638369 / 10000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
+  count: the smoothed Cayley cell and reflected wide-tiger channels in `Grothe/Upper/Rounding/` and
+  `Grothe/Upper/Kernel/` (with cell witnesses generated from `data/upper-bivar/` by `tools/gen_upper_cell_data.py`),
+  the variable-cutoff transfer in `Grothe/Upper/Certificate/VariableCutoff.lean`, and the bivariate channels and
+  mixture certificate in `Grothe/Upper/Bivariate/` (generated from `data/upper-bivar/certificate.json` by
+  `tools/gen_upper_bivar.py`).
   `Grothe/Upper/Result.lean` has exactly two theorems: `Grothe.Upper.bound` (the exact value, for every finite
   matrix) and `constant_le` (rounded up).
 - `1/γ†` is Haagerup's proposed value; K is strictly below it. That comparison is proved in the article's own
@@ -55,7 +57,7 @@ statement or from `python3 scripts/check_constants.py --print`, never from memor
 | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` | the theorems |
 | `Grothe/Lower/` | lower certificate: exact rational checker, rows, Stein cuts, mass row, envelope, transfer to matrices |
 | `Grothe/LowerAnalytic/` | Gaussian analysis for the lower bound; the node caps (`Cap*.lean`, `CapRowKK`, `CapPieces/`, `CapNodes`) |
-| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (the channels' library), `Certificate/` (their certificate), `Bivariate/` (the bivariate channels and the transfer of the mixture), `Result.lean` |
+| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (the channels' library and cell data), `Certificate/VariableCutoff.lean` (unequal-cutoff transfer), `Bivariate/` (the bivariate channels and the transfer of the mixture), `Result.lean` |
 | `GrotheCapsKernel/` | the Mathlib-free checker program of the node caps, a precompiled library |
 | `Grothe.lean`, `GrotheCapsKernel.lean` | generated roots (`python3 tools/gen_root_imports.py`); never edit by hand |
 | `data/` | inputs of generated modules; `data/axioms/` the lists the axiom check reads |

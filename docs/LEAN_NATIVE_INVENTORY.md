@@ -7,10 +7,10 @@ required declarations in `data/axioms/required.txt`; CI checks it on every pushe
 a pull request lands.
 
 The proof-check workflow also audits `scratch/UpperAxioms.lean` against the allowlist of the upper proof
-alone. It covers the two cell witnesses and both overlap-table checks of the library
-`Grothe/Upper/`, and from the certificate `Grothe/Upper/Certificate/` the contour checks of the first
-channel and the head check with the six linear floors. The disk and circle checks of the other five
-channels and the rational tail comparisons reduce in the kernel.
+alone. It covers the 4-sine Cayley harmonic bound and wide reflected-tiger base SOS witness in
+`Grothe/Upper/Rounding/Data/`, the sharded smoothed Cayley overlap table and sharded 82-mode wide-tiger overlap table in
+`Grothe/Upper/Bivariate/`, and the mixed head check with the Parseval energy floors. Every disk-positivity check,
+sub-arc circle-mean contour, and rational tail comparison reduces in the kernel.
 [Run the upper-only audit](../README.md#building) · [Upper allowlist](../data/axioms/modes/upper.native.txt).
 
 ## Lower bound
@@ -98,13 +98,12 @@ piece facts; CI replays them from a verified build cache. No per-fact timing is 
 
 ## Upper bound
 
-The upper bound of `main_bounds`, `K ≤ 1.4044646445`, comes from the bivariate mixture on the 22-bit 4-sine
-sixth-order-loss quartic unit-disk Cayley cell map (`K_cut = 354`) and the 15-bit 3-harmonic phase-corrected 82-mode
+The upper bound of `main_bounds`, `K ≤ 1.4044638369`, comes from the bivariate mixture on the 22-bit 4-sine
+sixth-order-loss quartic unit-disk Cayley cell map (`K_cut = 402`) and the 15-bit 3-harmonic phase-corrected 82-mode
 wide dyadic reflected-tiger vortex map.
-It uses the channels' native comparisons listed above together with `Grothe.Upper.Data.cayley_harm_ok`
-(`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `Grothe.Upper.Bivariate.cayley_tcell_rows_ok`
-(`Grothe/Upper/Bivariate/CayleySmoothedTable.lean`), `Grothe.Upper.Bivariate.cayley_tcell_rows2_ok`
-(`Grothe/Upper/Bivariate/CayleySmoothedTable2.lean`), `Grothe.Upper.Data.wide_tig_sos_ok`
+It uses the native checks `Grothe.Upper.Data.cayley_harm_ok`
+(`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `Grothe.Upper.Bivariate.cayley_tcell_rows_part0_ok`–`cayley_tcell_rows_part3_ok`
+(`Grothe/Upper/Bivariate/CayleyShards/Table0Part0.lean`–`Table0Part3.lean`, assembled in `CayleySmoothedTable.lean`), `Grothe.Upper.Data.wide_tig_sos_ok`
 (`Grothe/Upper/Rounding/Data/WideTigerData.lean`),
-`Grothe.Upper.Bivariate.wide_tig_mu_ok` (`Grothe/Upper/Bivariate/WideTigerOverlap.lean`), and
+`Grothe.Upper.Bivariate.wide_tig_mu_part0_ok`–`wide_tig_mu_part3_ok` (`Grothe/Upper/Bivariate/WideTigerShards/Part0.lean`–`Part3.lean`, assembled in `WideTigerOverlap.lean`), and
 `Grothe.Upper.Bivariate.budgets_ok` (`Grothe/Upper/Bivariate/Head.lean`) (`data/axioms/modes/upper.native.txt`).

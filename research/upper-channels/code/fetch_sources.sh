@@ -11,12 +11,14 @@
 # Agent-ID: claude-b9ee (worker).   Usage: fetch_sources.sh [TARGET_DIR]
 set -euo pipefail
 SIX=f6620f3b6bb3a8defc0ab37569eb744e4afa4726
+MOVED=117e9ed40f0e31b7615215d9c77cab2cca92a117
 EIGHTEEN=76c4647b7de50c89aba82da63a3ee3d37f7c0cc3
 NPZ_SHA=cd95bb2964de41113752e8df8ab40cc91beee1d7506413e1953004917578df9b
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(git -C "$here" rev-parse --show-toplevel)"
 target="${1:-$here}"; mkdir -p "$target"; target="$(cd "$target" && pwd)"
 if ! git -C "$root" cat-file -e "$SIX^{commit}" 2>/dev/null; then git -C "$root" fetch --quiet ${FETCH_OPTS:-} origin "$SIX"; fi
+if ! git -C "$root" cat-file -e "$MOVED^{commit}" 2>/dev/null; then git -C "$root" fetch --quiet ${FETCH_OPTS:-} origin "$MOVED"; fi
 if ! git -C "$root" cat-file -e "$EIGHTEEN^{commit}" 2>/dev/null; then
   git -C "$root" fetch --quiet ${FETCH_OPTS:-} origin refs/pull/556/head
   got="$(git -C "$root" rev-parse FETCH_HEAD)"
