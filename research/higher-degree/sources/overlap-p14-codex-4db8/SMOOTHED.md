@@ -8,7 +8,7 @@ under [#453](https://github.com/agalatan/grothendieck-lean/issues/453).
 every measurable unimodular pair in every finite complex Gaussian
 dimension satisfies
 $$
- V_5<1000/1403-3\cdot10^{-5} \qquad (0\le t\le .4314).
+ V_5<1000/1403-3\cdot10^{-5} \qquad (0\le t\le .4316).
 $$
 This gives a single proof for the lower interval and extends the
 [previous endpoint](SHIFTED_CLIP.md) of $.4135$. No restriction on
@@ -49,7 +49,7 @@ gives $A=\operatorname{Re}\mathbb E[\bar U k]\le\mathbb E|U|
 \le\sqrt{\pi A}/2$, so $A\le\pi/4$. For $t\le .25$, use
 $\mathbb E q^2\ge A$ in (1). This gives
 $\eta+(1-\eta)(.25)^2+(\epsilon-\eta)\pi/4<.711566$.
-It remains to consider $.25\le t\le .4314$.
+It remains to consider $.25\le t\le .4316$.
 
 ## 2. A smoothed comparison for the whole cubic
 
@@ -174,28 +174,42 @@ grid $R=j/100$ for $0\le j\le800$, $Z=i/50$ for $0\le i\le200$.
   This bound is convex in $Z\ge0$ since $D$ is nonnegative, increasing
   and convex. At each $Z$ knot take the larger of this bound and all
   vertex values.
-* Interpolate those maxima linearly in $Z$. On the compact rectangle
-  add the following uniform allowance for interpolation in both axes,
+* Interpolate the maxima linearly in $Z$. On a strip $x\le Z\le x+1/50$
+  add the allowance
   $$
-   \frac{\gamma}{8}\left(\frac5{100^2}+\frac{2/3}{50^2}\right)
-        +\frac{24c}{8\cdot50^2}.                                 \tag{6}
+    \frac{\gamma H(x)}8\left(\frac1{100^2}+\frac{\ell^2}{50^2}\right),
+    \qquad H(x)=\frac{\sqrt{\pi/8}}{\sqrt{d^2+\ell^2 b^2 x^2}}.   \tag{6}
   $$
   For fixed $q,s$, $g$ is the Euclidean norm of a linear function of
-  $C,D$. Replacing $D$ by its chord costs at most the last term since
-  $|D''|\le24c$ and the Lipschitz constant is at most one. Convexity
-  then bounds $g$ by the bilinear interpolation of its four corner
-  values. For each of the two means $F$, the second partial derivatives
-  in $R,Z$ are bounded above by $\pi\sqrt{2/\pi}/(4d)$ and
-  $\ell^2\pi\sqrt{2/\pi}/(4d)$ respectively, below $5$ and $2/3$.
-  Indeed the norm is $\pi/2$ times the average absolute projection on
-  a uniform line. Condition on the elliptical perturbation and integrate
-  the independent normal of standard deviation $d$. Its folded mean as
-  a function of the shift has second derivative at most $\sqrt{2/\pi}/d$.
-  The mean squares of the shift derivatives are $1/2,\ell^2/2$ after
-  averaging directions and perturbations. This also justifies
-  differentiation. The chord error in each variable is at most its
-  second derivative bound times the squared mesh width divided by eight.
-  Applying the two one-dimensional estimates successively gives (6).
+  $C,D$. It is nondecreasing in $D$ since the cross term is nonnegative.
+  Thus replacing the convex function $D$ by its chord only increases
+  $g$. Convexity then bounds $g$ by the bilinear interpolation of its
+  four corner values.
+
+  It remains to bound the chord error of each mean $F$. The norm is
+  $\pi/2$ times the average absolute projection on a uniform line. At
+  angle $\theta$, the projected normal has mean $m=R\cos\theta$ or
+  $R\sin\theta$ and variance $\sigma^2=d^2+pZ^2$ with
+  $p=\ell^2(a^2\cos^2\theta+b^2\sin^2\theta)$. Put $w=m/\sigma$.
+  Differentiating the folded mean
+  $\sqrt{2/\pi}\,\sigma e^{-w^2/2}+m\,\mathrm{erf}(w/\sqrt2)$
+  twice in $R$ and twice in $Z$ gives, respectively,
+  $$
+    \sqrt{2/\pi}\,\frac{e^{-w^2/2}}{\sigma}
+    \left(\frac{\partial m}{\partial R}\right)^2,\qquad
+    \sqrt{2/\pi}\,\frac{p\, e^{-w^2/2}}{\sigma}
+        \frac{d^2+pZ^2w^2}{\sigma^2}.
+  $$
+  Since $w^2e^{-w^2/2}\le2/e<1$ and $a\ge b$, the exponential
+  in the first expression and the product of the exponential and
+  the last fraction in the second are both at most one. We have
+  $\sigma\ge\sqrt{d^2+\ell^2 b^2 x^2}$. The angular averages of
+  $(\partial m/\partial R)^2,p$ are $1/2,\ell^2/2$. This gives
+  $F_{RR}\le H(x)$ and $F_{ZZ}\le\ell^2 H(x)$. Differentiation
+  under the angular integral is valid by smoothness on a compact
+  set with $\sigma\ge d>0$. The one-dimensional chord error is at
+  most the curvature bound times the squared mesh width divided by
+  eight. Applying this successively in the two variables proves (6).
 * For $Z\ge4$, $g-\gamma F\le D$ by $F\ge R$ and $\alpha<\gamma$.
   The same applies to the chord in (3). Use
   $D\le((\beta-2c)Z^2+cZ^4)/4$ on this tail. Since $Z^2$ is exponential
@@ -204,10 +218,10 @@ grid $R=j/100$ for $0\le j\le800$, $Z=i/50$ for $0\le i\le200$.
   On a knot interval $[x,y]$ the exact masses of the two linear hat
   functions under $2Ze^{-Z^2}\,dZ$ are $e^{-x^2}-m$ and $m-e^{-y^2}$,
   where $m=(y-x)^{-1}\int_x^y e^{-v^2}\,dv$. The checker uses Arb for
-  these integrals and adds (6) once.
+  these integrals and weights (6) by the mass of its strip.
 
-The right side of (4) is convex in $t$. At $.25$ and $.4314$ the
-verified upper bounds are $.679263$ and $.712723$ respectively, both
+The right side of (4) is convex in $t$. At $.25$ and $.4316$ the
+verified upper bounds are $.679190$ and $.712718$ respectively, both
 below $1000/1403-3\cdot10^{-5}$. This proves the theorem.
 
 ## Replay and Lean scope

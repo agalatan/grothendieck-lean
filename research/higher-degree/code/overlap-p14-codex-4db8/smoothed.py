@@ -152,9 +152,10 @@ def main():
     pol = list(edges())
     need(len(tab) == 4 * p.Z_DEN + 1 and len(pol) == N, "tables")
     need(alpha < gamma and 8 * alpha > 2 * Q(eta, M) and beta >= 2 * c >= 0, "tail")
-    sy = Q(4, 5) / d * Q(355, 113) / 4
-    need(sy < 5 and sy * ell**2 < Q(2, 3), "second derivatives")
-    err = (gamma * (Q(5, 10000) + Q(2, 3) / ZDEN**2) + 24 * c / ZDEN**2) / 8
+    need(a * a >= Q(1, 2), "smaller variance on the second axis")
+    curvature = (R.pi() / 8).sqrt()
+    widths = rat(gamma * (Q(1, 10000) + (ell / ZDEN) ** 2) / 8)
+    err = R(0)
     prev = vertices(0, pol, tab, mesh)
     integral = R(0)
     for i in range(1, 4 * ZDEN + 1):
@@ -164,6 +165,9 @@ def main():
         a0, b0 = (-x * x).exp() - avg, avg - (-y * y).exp()
         need(a0 > 0 and b0 > 0, "positive hats")
         integral += (a0 * prev + b0 * nxt) / M
+        # For this strip, both projection variances are at least v.
+        v = rat(d * d) + rat(ell * ell * (1 - a * a)) * x * x
+        err += (a0 + b0) * widths * curvature / v.sqrt()
         prev = nxt
         if i % 50 == 0:
             print("through", i // ZDEN, integral.str(9), flush=True)
@@ -171,14 +175,14 @@ def main():
     tail = rat(((beta - 2 * c) * 17 + c * (16**2 + 32 + 2)) / 4) * R(-16).exp()
     value = (
         integral
-        + rat(err)
+        + err
         + tail
         + R(eta) / M
         + rat(gamma / 2) * (R.pi() / 4 / rat(lam) + rat(lam * (ell**2 + 2 * d * d)))
         + rat(c * c / (2 * Q(9364, 10000)))
     )
-    print("error", float(err), "tail", tail.str(7))
-    for t, cap in [(Q(1, 4), 679263), (Q(4314, 10000), 712723)]:
+    print("error", err.str(13), "tail", tail.str(7))
+    for t, cap in [(Q(1, 4), 679190), (Q(4316, 10000), 712718)]:
         v = value + rat(Q(8636, 10000) * t * t - beta * t)
         print(t, v.str(13))
         need(v < R(cap) / 10**6 < target, "bound")
