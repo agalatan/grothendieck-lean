@@ -21,16 +21,17 @@ if not __debug__:
 
 
 def radial(args):
-    a, edges = args
-    ctx.prec = 2 * N + 256
-    x = [arb(Q(v * v, 65536)) for v in edges]
+    a, edges, *opts = args
+    count, rate = opts if opts else (N, Q(1))
+    ctx.prec = 2 * count + 256
+    x = [arb(rate * Q(v * v, 65536)) for v in edges]
     r = arb(a + 2) / 2
     jm = [arb(0)] * len(x)
     j = [u**r * (-u).exp() for u in x]
     lo = [u.gamma_lower(r) for u in x]
     z = [v - u for u, v in zip(lo, lo[1:])]
     values = array("q")
-    for n in range(N):
+    for n in range(count):
         scale = B / arb(prod(range(n + 1, n + a + 1))).sqrt()
         for v in z:
             u = v * scale
@@ -49,26 +50,26 @@ def radial(args):
     return values
 
 
-def reflected_radials(out):
+def reflected_radials(out, count=N):
     g = bridge.phase.g
     t = g._parse_wide_tiger_data(
         bridge.phase.ROOT / "Grothe/Upper/Rounding/Data/WideTigerData.lean"
     )
-    jobs = [(a, t[col]) for col in ("u1", "u2") for a in range(42)]
+    jobs = [(a, t[col], count, Q(1)) for col in ("u1", "u2") for a in range(42)]
     with get_context("fork").Pool(6) as pool:
         for i, block in enumerate(pool.imap(radial, jobs)):
-            assert len(block) == N * 160
+            assert len(block) == count * 160
             block.tofile(out)
             if i % 10 == 0:
                 print("Reflected radial block", i, flush=True)
 
 
-def reflected_cells(out):
-    bits = DATA["bits"]
-    u, v, re, im = bridge.phase.phase_cells(HERE / "phase.txt", bits)
+def reflected_cells(out, data=DATA, here=HERE, count=N):
+    bits = data["bits"]
+    u, v, re, im = bridge.phase.phase_cells(here / "phase.txt", bits)
     h, w = len(u) - 1, len(v) - 1
     den = 2 ** (33 + 3 * bits)
-    array("q", [N, DATA["first"], len(DATA["r"]), *DATA["r"]]).tofile(out)
+    array("q", [count, data["first"], len(data["r"]), *data["r"]]).tofile(out)
     for pair in zip(re, im, strict=True):
         for row in pair:
             assert len(row) == h * w and max(map(abs, row)) <= den
@@ -78,9 +79,9 @@ def reflected_cells(out):
             block.tofile(out)
 
 
-def write(out):
-    edges, coeff = bridge.coefficients(HERE / "sines.txt")
-    c, s, h, nu, noise, den = DATA["cell_params"]
+def write(out, data=DATA, here=HERE):
+    edges, coeff = bridge.coefficients(here / "sines.txt")
+    c, s, h, nu, noise, den = data["cell_params"]
     assert c * c + s * s == h * h and nu * nu + noise * noise == den * den
     assert min(c, s, h, nu, noise, den) > 0
     assert all(not any(row) for row in (coeff[0], coeff[1], coeff[-1]))

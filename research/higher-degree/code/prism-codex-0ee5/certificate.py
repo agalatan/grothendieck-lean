@@ -18,10 +18,10 @@ mixed = Q(71301, 10**5)
 pure = Q(71310, 10**5)
 
 
-def middle():
+def middle(weight=weight, cap=cap):
     require(gates.end == Q(69, 100) and cover.stop == Q(765, 1000))
     share = (weight - Q(1, 4)) / Q(3, 4)
-    require(share == Q(107, 375))
+    require(0 <= share <= 1 and (1 - share) / 4 + share == weight)
     require((1 - share) * mixed + share * five < cap)
     require((1 - weight) * pure + weight * five < cap)
     data = [

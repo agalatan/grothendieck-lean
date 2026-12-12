@@ -20,7 +20,7 @@ end = Q(69, 100)
 local = Q(722, 1000)
 
 
-def displaced():
+def displaced(left=Q(67, 100), upper=Q(56, 100)):
     sys.path.insert(0, str(HERE.parent / "overlap-p14-codex-4db8"))
     import displaced as d
 
@@ -47,10 +47,11 @@ def displaced():
     require(abs(d.h0) < d.Q(15, 100))
     frozen = Q(1118, 1000) * Q(360, 1000) / eps
     shift = Q(733, 1000) + Q(15, 100) * (eta + Q(1, 100))
+    require(0 < left <= end and Q(42, 100) < upper)
     val = (
         Q(7127, 10000)
-        + Q(2, 100) * (2 * shift - end - Q(67, 100))
-        + eps * max((z - frozen) ** 2 for z in [Q(42, 100), Q(56, 100)])
+        + (end - left) * (2 * shift - end - left)
+        + eps * max((z - frozen) ** 2 for z in [Q(42, 100), upper])
     )
     require(val < local, show(val))
     print("Displaced trial verified", show(val), flush=True)

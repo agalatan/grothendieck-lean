@@ -50,6 +50,10 @@ theorem endpoints :
         header + BEGIN[BEGIN.index("def v₀") :],
         MAIN.replace("mix (1/5) cost", "mix (57/325) cost"),
     )
+    emit_middle(mid)
+
+
+def emit_middle(mid):
     source = kernel.SOURCE
     print(source[source.index("namespace Frozen") : source.index("def w : Rat")])
     print("""def w : Rat := 1/4
