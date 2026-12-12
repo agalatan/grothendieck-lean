@@ -1,13 +1,5 @@
 import Grothe
 
-#print axioms Grothe.Chaos.Third.Statement.complex_wick21_l1_le_sqrt_pi_div_two
-#print axioms Grothe.Chaos.Third.Statement.complex_wick21_l1_lt_sqrt_pi_div_two
-#print axioms Grothe.Chaos.Third.Statement.real_third_chaos_l1_le_nearGauss_slope
-#print axioms Grothe.Chaos.Third.Statement.real_third_chaos_l1_le_sqrt17_div_5
-#print axioms Grothe.Chaos.Third.Statement.real_third_chaos_l1_le_sqrt_two_div_pi
-#print axioms Grothe.Chaos.Third.Statement.real_third_chaos_l1_lt_sqrt_two_div_pi
-#print axioms Grothe.Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
-#print axioms Grothe.Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
 #print axioms Grothe.Lower.HalfTilt.endpoint_eq
 #print axioms Grothe.Lower.HalfTilt.rounded_lt
 #print axioms Grothe.Lower.ResponsePenalty.a_block

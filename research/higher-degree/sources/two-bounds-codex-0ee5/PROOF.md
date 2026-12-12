@@ -41,7 +41,7 @@ Set $\tau=\|Rk\|$ and take $Y=Rk/\tau$ if $\tau>0$, any unit remote cubic otherw
 Then $\langle Y,k\rangle=\tau$ and $Y$ is independent of $Z$.
 We have $q\ge z^2/2$, $\kappa\le 1-t^2-q$ and $t^2+\tau^2\le\pi/4$
 by [remote_radius](../../../../Grothe/LowerAnalytic/HalfTiltResult.lean).
-The [third-chaos comparison](../../../../Grothe/Chaos/Third/MainResult.lean)
+The [third-chaos comparison](../../../../Grothe/Chaos/Third/SharpChaos3.lean)
 gives $\mathbb E|Y|\le\sqrt\pi/2$ and $\sqrt s\le\sqrt\pi/2$
 by testing $Qk/\sqrt s$ against $k$ when $s>0$.
 
