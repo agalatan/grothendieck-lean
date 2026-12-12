@@ -66,6 +66,7 @@ Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps
 Grothe.LowerAnalytic.circularReductionHyp_of_nodeCaps_sharp
 Grothe.LowerAnalytic.circularRowBound_row08
 Grothe.LowerAnalytic.circularRowBound_row09
+Grothe.LowerAnalytic.clipped_projection_mass
 Grothe.LowerAnalytic.filtered_pieceAt_eq
 Grothe.LowerAnalytic.first_moment_lt_sqrt_pi_div_two_unit
 Grothe.LowerAnalytic.gaussian_gramInputs
@@ -87,6 +88,7 @@ Grothe.LowerAnalytic.norm_starProjection_H21_lt_sqrt_pi_div_two
 Grothe.LowerAnalytic.pieceAtCoord_of_pieceAt
 Grothe.LowerAnalytic.pieceCoverOK_of_fast
 Grothe.LowerAnalytic.pres_sq_add_tOf_sq_le_pi_div_four
+Grothe.LowerAnalytic.projection_defect
 Grothe.LowerAnalytic.radAB_sq_le_radC1_mul_radC2
 Grothe.LowerAnalytic.radiusRow_sound
 Grothe.LowerAnalytic.rowOf_of_circular

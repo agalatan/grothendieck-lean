@@ -348,6 +348,12 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.variation_reflection
 #print axioms Grothe.LowerAnalytic.HalfTilt.variation_zero
 #print axioms Grothe.LowerAnalytic.HalfTilt.weighted_error
+#print axioms Grothe.LowerAnalytic.Joint.MVOf_Cop
+#print axioms Grothe.LowerAnalytic.Joint.low_mixed
+#print axioms Grothe.LowerAnalytic.Joint.lower_of_remaining
+#print axioms Grothe.LowerAnalytic.Joint.planes
+#print axioms Grothe.LowerAnalytic.Joint.small_mixed
+#print axioms Grothe.LowerAnalytic.Joint.through_666
 #print axioms Grothe.LowerAnalytic.Jpot_le_of_nodeOKcNu
 #print axioms Grothe.LowerAnalytic.Jpot_le_qfNu
 #print axioms Grothe.LowerAnalytic.N_eq
@@ -395,6 +401,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.circularRowBound_row08
 #print axioms Grothe.LowerAnalytic.circularRowBound_row09
 #print axioms Grothe.LowerAnalytic.circularSharedReduction_frame_sharp
+#print axioms Grothe.LowerAnalytic.clipped_projection_mass
 #print axioms Grothe.LowerAnalytic.coupled_circular
 #print axioms Grothe.LowerAnalytic.covariance_order
 #print axioms Grothe.LowerAnalytic.coverOK_sound
@@ -460,6 +467,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.pot_le_of_nodeOKNu
 #print axioms Grothe.LowerAnalytic.pot_le_of_pieceBoundsNu
 #print axioms Grothe.LowerAnalytic.pres_sq_add_tOf_sq_le_pi_div_four
+#print axioms Grothe.LowerAnalytic.projection_defect
 #print axioms Grothe.LowerAnalytic.psiT_le_majPoly
 #print axioms Grothe.LowerAnalytic.psiT_le_majPoly_of_cellOKNu
 #print axioms Grothe.LowerAnalytic.qf_le_loewnerUp
