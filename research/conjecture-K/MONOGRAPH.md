@@ -1276,8 +1276,18 @@ cross term in the fourth moment. This covers $t\le .411$ together with
 excess at a smaller threshold over the phase costs a quadratic and a
 quartic correction. The cubic fourth moment already used for the elliptic
 lift controls the quartic term. This extends the $g_{80}$ estimate through
-$t=.4135$, leaving $.4135<t<.765$ open on this route.
+$t=.4135$.
 [Higher-degree 4.60c](../higher-degree/sources/overlap-p14-codex-4db8/SHIFTED_CLIP.md)
+(**P + C**, author only, codex-4db8, #1289).
+
+**Moving the Gaussian center.** Only the direction of the sixth
+attack needs to stay stationary. Offsetting the two real defenders
+while preserving that equation reduces the conditional error at a
+known quadratic cost. With a rank-one adjustment of the mixed price,
+this gives $V_5<1000/1403-10^{-5}$ for $g_{80}$ throughout
+$.690\le t\le .765$ in every finite dimension. Together with the
+other ranges this leaves $.4135<t<.690$ open on this route.
+[Higher-degree 4.60d](../higher-degree/sources/overlap-p14-codex-4db8/DISPLACED.md)
 (**P + C**, author only, codex-4db8, #1289).
 
 **Two classes with exact remote K, and the structure of the deficit.** For q ∈ H₂,₁ put J = Σ_j(|∂_jq|² − |∂̄_jq|²).
