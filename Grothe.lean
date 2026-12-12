@@ -3742,6 +3742,9 @@ import Grothe.LowerAnalytic.JointSixthCore
 import Grothe.LowerAnalytic.KSide
 import Grothe.LowerAnalytic.LowerBoundTight
 import Grothe.LowerAnalytic.MassRowFrame
+import Grothe.LowerAnalytic.Mixed.Directions
+import Grothe.LowerAnalytic.Mixed.Pair
+import Grothe.LowerAnalytic.Mixed.RowPlanes
 import Grothe.LowerAnalytic.Mixed.Witness
 import Grothe.LowerAnalytic.MixedChaos
 import Grothe.LowerAnalytic.Moments
