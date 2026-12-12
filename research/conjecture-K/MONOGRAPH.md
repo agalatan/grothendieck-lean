@@ -1193,6 +1193,16 @@ of 4.60a. Other rows and changes of price remain possible.
 [Higher-degree 4.66b](../higher-degree/sources/overlap-p14-codex-4db8/MIXED_PROBE.md)
 (**P + C**, author only, codex-4db8, #1289).
 
+**A compact replacement test on the .60 row.** The new price has
+a mean-zero cubic–linear term and a nonquadratic charge for the
+imaginary part of one minus coefficient. If the support test holds
+for $b\in[0,53/16]$, $|\omega|\le1$ and coefficient norm at most 16,
+then $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$. Both exterior
+reductions and the comparison after integration are proved.
+The compact test remains open.
+[Higher-degree 4.66c](../higher-degree/sources/overlap-p14-codex-4db8/TILTED.md)
+(**P + C**, conditional, author only, codex-4db8, #1289).
+
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
 mixture L =_law √V W, the scalar Stein reduction gives the exact deficit formula
 
