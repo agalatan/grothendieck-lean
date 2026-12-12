@@ -1220,7 +1220,7 @@ retains the signed cubic terms and increases the radius to $1/100$.
 (**P + C**, conditional, author only, codex-4db8, #1289).
 
 **Five directions from the positive radial part.**
-[Higher-degree 4.66f (five directions)](../higher-degree/sources/overlap-p14-codex-4db8/SIGNS.md)
+[Higher-degree 4.66i](../higher-degree/sources/overlap-p14-codex-4db8/SIGNS.md)
 gives an additional restriction on any violation of the tilted test.
 On each of 34 intervals $I$ covering $[0,15/16]$ it must satisfy
 $\lVert L_I v\rVert>\sqrt{q^2+8\lVert v\rVert^2}/(32\sqrt2)$ when $b\in I$.

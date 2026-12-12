@@ -30,7 +30,9 @@ $$
  \|L_I v\|>\frac{\sqrt{q^2+8N}}{32\sqrt2} \qquad(b\in I). \tag{15}
 $$
 In particular $\|L_I v\|>\|v\|/16$. At a common endpoint both
-restrictions apply. The case of large projected coefficients remains
+restrictions apply. This excludes a neighborhood of each kernel.
+The [eight projections](CORE.md) give a larger relative threshold,
+but the maps are different. The case of large projected coefficients remains
 **open**. The map can vary between intervals. Five rows suffice here
 despite [CORE §2](CORE.md) because (14) uses a positive part of the
 radial square that the raw Gram estimate discards.
