@@ -1,3 +1,4 @@
+-- Grothe/LowerAnalytic/HalfTiltResult.lean
 import Grothe.LowerAnalytic.CapNodes
 import Grothe.LowerAnalytic.HalfTiltCertified
 import Grothe.LowerAnalytic.HalfTiltCore
@@ -106,5 +107,14 @@ of the scalar cap of the pure cubic witness. -/
 theorem lower_unconditional {K : ℝ} (hK : IsGrothendieckBound K) :
     100000000/71314123 ≤ K :=
   lower_of_sector sector_comparison hK
+
+/-- The pure cubic cap before taking scalar suprema or transferring to matrices.
+This form can be combined with a degree-five price on the very same pair. -/
+theorem cubic_pair_cap {n : ℕ} (hn : 2 ≤ n) {f g : L2G n}
+    (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n))) :
+    VOf n (7543/10000) 0 f g ≤ 71314123/100000000 := by
+  have hc := base_of_sectors sector_comparison variation_comparison
+  have hp := prices_of_samples riceSamples_cert
+  exact real_cap (spheres_of_base hc hp) (profiles_of_base hc hp) hn hf hg
 
 end Grothe.LowerAnalytic.HalfTilt

@@ -219,6 +219,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.correction_mem
 #print axioms Grothe.LowerAnalytic.HalfTilt.correction_of_cells
 #print axioms Grothe.LowerAnalytic.HalfTilt.cubic_ibp_of_deriv
+#print axioms Grothe.LowerAnalytic.HalfTilt.cubic_pair_cap
 #print axioms Grothe.LowerAnalytic.HalfTilt.deficit_projection
 #print axioms Grothe.LowerAnalytic.HalfTilt.deficit_zero
 #print axioms Grothe.LowerAnalytic.HalfTilt.dilate_trial
@@ -338,6 +339,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.weighted_error
 #print axioms Grothe.LowerAnalytic.Jpot_le_of_nodeOKcNu
 #print axioms Grothe.LowerAnalytic.Jpot_le_qfNu
+#print axioms Grothe.LowerAnalytic.MVOf_Cop
 #print axioms Grothe.LowerAnalytic.N_eq
 #print axioms Grothe.LowerAnalytic.PhysicalRice.fibre_mean_energy_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.joint_fibre_energy_priced
@@ -345,6 +347,12 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.pres_sq_le_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
+#print axioms Grothe.LowerAnalytic.S_Cop
+#print axioms Grothe.LowerAnalytic.Seven.large
+#print axioms Grothe.LowerAnalytic.Seven.lower_of_ranges
+#print axioms Grothe.LowerAnalytic.Seven.retune
+#print axioms Grothe.LowerAnalytic.Seven.scalar
+#print axioms Grothe.LowerAnalytic.Seven.small
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty
@@ -425,6 +433,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.integral_two_linear
 #print axioms Grothe.LowerAnalytic.joint_scalar
 #print axioms Grothe.LowerAnalytic.kside
+#print axioms Grothe.LowerAnalytic.lower_of_mixedCap
 #print axioms Grothe.LowerAnalytic.majEll_le_psiT_of_le
 #print axioms Grothe.LowerAnalytic.massRow_frame
 #print axioms Grothe.LowerAnalytic.nodeCapNu_of_rangeOK
@@ -488,6 +497,7 @@ import Grothe
 #print axioms Grothe.Statement.constant_lt_of_upperBelow
 #print axioms Grothe.Statement.half_tilt_endpoint
 #print axioms Grothe.Statement.main_bounds
+#print axioms Grothe.Statement.seven_of_ranges
 #print axioms Grothe.Upper.Bivariate.budgets_ok
 #print axioms Grothe.Upper.Bivariate.cayley_tcell_rows_ok
 #print axioms Grothe.Upper.Bivariate.hardy_anti_channel_tm_subarcs
