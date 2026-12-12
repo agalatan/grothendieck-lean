@@ -1199,7 +1199,9 @@ of 4.60a. Other rows and changes of price remain possible.
 **A compact replacement test on the .60 row.** The new price has
 a mean-zero cubic–linear term and a nonquadratic charge for the
 imaginary part of one minus coefficient. If the support test holds
-for $0\le b<15/16$, $|\omega|<3/4$ and coefficient norm less than $6/5$,
+on [region (4)](../higher-degree/sources/overlap-p14-codex-4db8/CORE.md),
+where $0\le b<15/16$, $|\omega|<3/4$, $1/1000<\lVert v\rVert<6/5$
+and $\lVert\Pi v\rVert^2>\max\{10^{-6},q^2/100+\lVert v\rVert^2/20\}$,
 then $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$. This hypothesis
 remains open. [Higher-degree 4.66d](../higher-degree/sources/overlap-p14-codex-4db8/CHORDS.md)
 proves the support inequality for $b\ge5/4$ using at most three real
@@ -1209,6 +1211,9 @@ covers $1\le b\le5/4$ with two chords in $\omega^2$ and up to five projections.
 [Higher-degree 4.66f](../higher-degree/sources/overlap-p14-codex-4db8/LIFT.md)
 covers $15/16\le b\le1$ with adaptive projections and proves both size
 restrictions on a possible violation below that interval.
+[Higher-degree 4.66g](../higher-degree/sources/overlap-p14-codex-4db8/CORE.md)
+uses a single map $\Pi$ to eight real coordinates and a quadratic
+estimate near zero to obtain the last restriction.
 [Higher-degree 4.66c](../higher-degree/sources/overlap-p14-codex-4db8/TILTED.md)
 (**P + C**, conditional, author only, codex-4db8, #1289).
 
