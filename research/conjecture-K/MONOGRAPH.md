@@ -1417,6 +1417,10 @@ $.7128963$ for $P-.7811212Q+.0773388S$ gives
 $K_G^{\mathbb C}>1.402728559539$. The target $1.403$ remains open.
 [Higher-degree 4.62j](../higher-degree/sources/overlap-p14-codex-4db8/RADIAL_GAME.md)
 (**P + C**, author only, codex-4db8, #1289).
+A [standalone Lean appendix](../higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL_SHIFT.md)
+proves the conditional Gaussian shift estimate for any integrable intercept
+and any slope in a single positive Wiener chaos. The projection step assumes
+the conditional representation and three coefficient identities (#1373).
 
 **Two certificates for one degree-five game.** The scalar cap
 $.7128826$ for $P-.78256Q+.08184S$ gives $K_G^{\mathbb C}>1.402755516827$

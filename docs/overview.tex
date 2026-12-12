@@ -479,19 +479,6 @@ normalised by $\E|q|^2=1$, and $U=|q|^2$.
  $0.973612157$.
 \end{itemize}
 
-\paragraph{A shift estimate for the mixed witness.}
-For a real polynomial $F$ in any one Wiener chaos of positive order and $r>0$,
-\lean{RadialGame.shift\_price} proves
-\[
- 0.198r\,\E\frac{F^2}{r^2+F^2}\le \frac{0.142}{r}\E F^2+0.00208r .
-\]
-For $X=F/r$, bound $X^2/(1+X^2)$ by $X^2-0.683(|X|-0.23)_+^2$.
-The squared-excess comparison in \path{Grothe/Janson/MomentExcess.lean}
-bounds the expected square from below by its Gaussian counterpart.
-A tangent in the variance at $(0.23/0.814)^2$ then gives a lower bound of
-$0.415\,\E X^2-0.0153$ for that expected square.
-This auxiliary result is independent of the current bound.
-
 \paragraph{A common budget for the same tensor.}
 The two joint sixth-moment bounds share one tensor and scalar argument in
 \path{JointSixthCore.lean}: Hilbert--Schmidt and cubic-trace bounds, a completed

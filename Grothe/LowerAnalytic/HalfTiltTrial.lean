@@ -32,8 +32,7 @@ private theorem support_le (A f : L2G n) (hf : f ∈ Unimod (stdGaussian (n + n)
   filter_upwards [hf'] with x hx
   rw [norm_mul, Complex.norm_conj, hx, mul_one]
 
-/-- Test the sum and the difference against the same unimodular pair. -/
-theorem moduli_le {h k : L2G n} (hf : h + k ∈ Unimod (stdGaussian (n + n)))
+private theorem moduli_le {h k : L2G n} (hf : h + k ∈ Unimod (stdGaussian (n + n)))
     (hg : h - k ∈ Unimod (stdGaussian (n + n))) (L D : L2G n) :
     2 * ((inner ℂ L h).re + (inner ℂ D k).re) ≤ trialModuli L D := by
   refine le_trans (le_of_eq ?_) (add_le_add (support_le (L + D) _ hf) (support_le (L - D) _ hg))
