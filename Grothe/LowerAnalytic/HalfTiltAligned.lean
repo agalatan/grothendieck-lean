@@ -101,9 +101,9 @@ theorem shoulder_bound (hcaps : TailNodeCaps (nuHat (47/2000)))
     (hs : SphereComparison) (hn : 0 < n) (f g : L2G (n+1))
     (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1)))) (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) = (tOf (n+1) f g : ℂ) • zeta0 n)
-    (hl : 0.731 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.799)
+    (hl : 0.730 ≤ tOf (n+1) f g) (hu : tOf (n+1) f g ≤ 0.799)
     (hrad : ‖(remote n).starProjection (kOf (n+1) f g)‖ ^ 2 + tOf (n+1) f g ^ 2 ≤ Real.pi/4) :
-    VOf (n+1) (7556/10000) 0 f g ≤ 3565681/5000000 := by
+    VOf (n+1) (7557/10000) 0 f g ≤ 28525441/40000000 := by
   have hfm : Measurable (trunc ⇑f) := measurable_trunc (Lp.stronglyMeasurable f).measurable
   have hgm : Measurable (trunc ⇑g) := measurable_trunc (Lp.stronglyMeasurable g).measurable
   have hfb := norm_trunc_le ⇑f

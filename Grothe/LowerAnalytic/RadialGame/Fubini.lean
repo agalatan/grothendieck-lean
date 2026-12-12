@@ -1,3 +1,5 @@
+import Grothe.LowerAnalytic.RowGaussian
+import Mathlib.Analysis.Real.Pi.Bounds
 import Grothe.LowerAnalytic.FibreIntegral
 import Grothe.LowerAnalytic.WitnessCap
 import Grothe.LowerAnalytic.RadialGame.Checker
@@ -7,7 +9,7 @@ import Grothe.LowerAnalytic.RadialGame.Checker
 
 Condition first on the visible complex Gaussian. A quarter turn rotates
 the visible polynomial and preserves the remote function. On each annulus we can use
-either the unit second moment alone or both moments of the remote cubic.
+the unit second moment alone or the first moments of two real projections as well.
 
 Agent-ID: codex-4db8, #1373.
 -/
@@ -55,8 +57,36 @@ private lemma average {F : ℂ → ℝ} (hi : Integrable F gaussC) :
   rw [integral_div, integral_add hi hr, integral_rot_gaussC _ Complex.norm_I F]
   ring
 
+/-- Real Janson applied after an arbitrary complex rotation. Each real
+projection has variance one half, so its first absolute moment is at most 1/√π. -/
+private theorem axis_moment {q : L2G n} (hq : ‖q‖ = 1) (hq3 : q ∈ H21 n)
+    (U : ℂ) (hU : ‖U‖ = 1) :
+    Integrable (fun y ↦ |dot U (q y)|) (stdGaussian (n+n)) ∧
+    ∫ y, |dot U (q y)| ∂stdGaussian (n+n) ≤ (56419 : ℝ)/100000 := by
+  let v := (starRingEnd ℂ U) • q
+  have hv : ‖v‖ = 1 := by simp [v, norm_smul, hq, hU]
+  have hv3 : v ∈ H21 n := (H21 n).smul_mem _ hq3
+  have eq : (fun y ↦ |dot U (q y)|) =ᵐ[stdGaussian (n+n)] fun y ↦ |(v y).re| := by
+    filter_upwards [Lp.coeFn_smul (starRingEnd ℂ U) q] with y hy
+    simp only [v,hy, Pi.smul_apply, smul_eq_mul, dot]
+  refine ⟨((Lp.memLp v).integrable one_le_two).re.abs.congr eq.symm, ?_⟩
+  rw [integral_congr_ae eq]
+  obtain ⟨A,B,hA,_,hAA,he⟩ := law_of_unit_H21 n hv3 hv
+  have hm := hA.abs_first_moment_le_sqrt_two_div_pi
+  have hAA' : gaussE (n+n) (A*A) = 1/2 := by
+    rw [gaussE_apply, ← hAA]
+    exact integral_congr_ae (Filter.Eventually.of_forall fun _ ↦ by simp only [map_mul,sq])
+  rw [hAA'] at hm
+  refine le_trans (le_of_eq (integral_congr_ae (he.mono fun y hy ↦ ?_))) (hm.trans ?_)
+  · simp only at hy ⊢
+    rw [hy]
+  · apply le_of_sq_le_sq _ (by norm_num)
+    rw [mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by norm_num), div_mul_eq_mul_div,
+      div_le_iff₀ Real.pi_pos]
+    linarith only [Real.pi_gt_d20]
+
 private lemma conditional {a b c : ℝ} {q : L2G n} (hq : ‖q‖ = 1)
-    (hmoment : ∫ y, ‖q y‖ ∂stdGaussian (n+n) ≤ TiltPrice.meanCap)
+    (hq3 : q ∈ H21 n)
     {F : (Fin (n+n) → ℝ) → ℂ → ℝ}
     (hi : ∀ᵐ z ∂gaussC, Integrable (fun y ↦ F y z) (stdGaussian (n+n)))
     (hf : ∀ᵐ z ∂gaussC, ∀ᵐ y ∂(stdGaussian (n+n)), ∃ h k, Phases h k ∧
@@ -82,14 +112,35 @@ private lemma conditional {a b c : ℝ} {q : L2G n} (hq : ‖q‖ = 1)
         ((sq_int q).const_mul _), integral_const_mul, ← norm_sq_eq_integral q, hq] at he
     simpa using he
   · intro hs0 hu
+    have hpos : 0 < ‖vis a b z‖ := by
+      by_contra! h
+      rw [le_antisymm h (norm_nonneg _), zero_pow (by decide)] at hr
+      exact hs0.not_ge hr
+    let U : ℂ := ((‖vis a b z‖⁻¹ : ℝ) : ℂ) * vis a b z
+    have hU : ‖U‖ = 1 := by
+      unfold U
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hpos),
+        inv_mul_cancel₀ hpos.ne']
+    have hw : (‖vis a b z‖ : ℂ)*U = vis a b z := by
+      unfold U
+      rw [← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hpos.ne', Complex.ofReal_one, one_mul]
     have hm : ∀ᵐ y ∂stdGaussian (n+n), (F y z + F y (Complex.I*z))/2 ≤
-        linearCost c s d * ‖q y‖ + squareCost c s d * ‖q y‖^2 := by
+        linearCost c s d * ((|dot U (q y)| + |dot (Complex.I*U) (q y)|)/2) +
+          squareCost c s d * ‖q y‖^2 := by
       filter_upwards [hz, hz'] with y hy hy'
       obtain ⟨h,k,hk,e⟩ := hy
       obtain ⟨h',k',hk',e'⟩ := hy'
       rw [e, e', vis_rot]
-      exact quarter_turn_scaled hk hk' c _ _ hd hs0 hu hr
-    have hiY := ((Lp.memLp q).integrable one_le_two).norm
+      have h := quarter_turn_scaled hk hk' c U (q y) hU hd hs0 hu hr
+      rwa [hw] at h
+    obtain ⟨i₀,m₀⟩ := axis_moment hq hq3 U hU
+    obtain ⟨i₁,m₁⟩ := axis_moment hq hq3 (Complex.I*U) (by rw [norm_mul, Complex.norm_I, hU, mul_one])
+    have hiY : Integrable (fun y ↦ (|dot U (q y)| + |dot (Complex.I*U) (q y)|)/2)
+        (stdGaussian (n+n)) := (i₀.add i₁).div_const 2
+    have hmoment : ∫ y, (|dot U (q y)| + |dot (Complex.I*U) (q y)|)/2 ∂stdGaussian (n+n) ≤
+        (56419 : ℝ)/100000 := by
+      rw [integral_div, integral_add i₀ i₁]
+      linarith only [m₀,m₁]
     have he := integral_mono_ae ((hi₁.add hi₂).div_const 2)
       ((hiY.const_mul _).add ((sq_int q).const_mul _)) hm
     simp only [Pi.add_apply] at he
@@ -101,8 +152,7 @@ private lemma conditional {a b c : ℝ} {q : L2G n} (hq : ‖q‖ = 1)
     have : 0 ≤ 1-s := sub_nonneg.mpr hu
     positivity
 
-/-- A unit remote cubic has first moment below √π/2 by Janson's inequality.
-The rational majorant is used only for the scaled trials. -/
+/-- Integrate the better available price on each annulus. -/
 theorem remote_loss {h k : L2G (n+1)}
     (hf : h+k ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hg : h-k ∈ Unimod (stdGaussian ((n+1)+(n+1))))
@@ -154,10 +204,7 @@ theorem remote_loss {h k : L2G (n+1)}
     rfl
   have ha := average hI.integral_prod_right
   rw [he, ← mp.integral_comp' H, integral_prod_symm _ hI, ← ha.2]
-  have hmoment : ∫ y, ‖q y‖ ∂stdGaussian (n+n) ≤ TiltPrice.meanCap := by
-    exact (integral_norm_H21_lt_sqrt_pi_div_two_unit n hq3 hq).le.trans
-      TiltPrice.sqrt_pi_div_two_le_meanCap
-  exact integral_le_fee hb hc hs (conditional hq hmoment hI.prod_left_ae he') ha.1 ds hh
+  exact integral_le_fee hb hc hs (conditional hq hq3 hI.prod_left_ae he') ha.1 ds hh
 
 end
 end Grothe.LowerAnalytic.RadialGame

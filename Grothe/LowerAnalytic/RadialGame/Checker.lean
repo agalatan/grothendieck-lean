@@ -1,4 +1,3 @@
-import Grothe.Lower.HalfTiltNode
 import Grothe.LowerAnalytic.RadialGame.Annulus
 
 /-!
@@ -15,7 +14,7 @@ set_option warningAsError true
 
 namespace Grothe.LowerAnalytic.RadialGame
 
-open MeasureTheory Real CapTab Grothe.Lower
+open MeasureTheory Real CapTab
 
 def radiusQ (a b t : ℚ) := t*(a+b-b*t/2)^2
 
@@ -25,11 +24,11 @@ def radiusMin (a b u v : ℚ) :=
 def trial (i : ℕ) : ℚ := ((i : ℚ) + 1)/100000
 
 /-- The constant trial is always available. On 0 < s ≤ 1 we can also
-scale the trial by the remote modulus and use its first moment. -/
+scale it by the perpendicular component of the remote cubic. -/
 def price (c s d : ℚ) :=
   let fixed := d - d*s/(1+d) + c^2/8*(1/d + (1+d)/(d*(1+d)+s))
   if 0 < s ∧ s ≤ 1 then
-    min fixed (((1-s)*d + c^2/(8*d)) * TiltPrice.meanCap + (s*d^2 + c^2/(8*s)))
+    min fixed (((1-s)*d + c^2/(4*d)) * (56419/100000) + (s*d^2 + c^2/(4*s))/2)
   else fixed
 
 def charge (p u v : ℚ) :=
@@ -47,7 +46,7 @@ def fee (a b c step : ℚ) : ℚ → List ℕ → ℚ
 def Priced (a b c : ℝ) (G : ℂ → ℝ) : Prop :=
   ∀ᵐ z ∂gaussC, ∀ s d : ℝ, 0 ≤ s → s ≤ R a b (‖z‖^2) → 0 < d →
     G z ≤ base s d + rate c s d ∧
-    (0 < s → s ≤ 1 → G z ≤ linearCost c s d * TiltPrice.meanCap + squareCost c s d)
+    (0 < s → s ≤ 1 → G z ≤ linearCost c s d * (56419/100000) + squareCost c s d)
 
 private theorem radiusMin_sound {a b u v : ℚ} {t : ℝ} (hb : 0 ≤ b) (hu : 0 ≤ u)
     (hl : (u : ℝ) ≤ t) (hr : t ≤ (v : ℝ)) :

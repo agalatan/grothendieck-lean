@@ -17,30 +17,36 @@ namespace Grothe.LowerAnalytic.RadialGame
 
 open MeasureTheory ProbabilityTheory Grothe.Lower HalfTilt
 
-/-- Search for a positive dual variable on one annulus. With
-u = d + s/(1+d), the constant trial costs u - s + (c²/8)(1/d + 1/u).
-We bisect using its derivative and test both trials at the resulting d.
-The proof checks the price directly, so it needs no assumption about
-optimality or the sign of the derivative. -/
-private def bisect (s w : ℚ) : ℕ → ℚ → ℚ → ℚ
+/-- Use a sign test to propose a trial by rational bisection. The
+certificate checks the price at the result independently of the test. -/
+private def bisect (left : ℚ → Bool) : ℕ → ℚ → ℚ → ℚ
   | 0, l, r => (l+r)/2
   | n+1, l, r =>
     let d := (l+r)/2
-    let u := d + s/(1+d)
-    if (1-s/(1+d)^2)*(1-w/u^2) < w/d^2 then
-      bisect s w n d r
-    else
-      bisect s w n l d
+    if left d then bisect left n d r else bisect left n l d
 
-/-- Round to the nearest multiple of 1/100000, undoing the offset in
-`trial`. This list can be compared with the independent rational replay. -/
+private def rounded (test : ℚ → Bool) : ℕ :=
+  let d := bisect test 24 (1/1000000) 2
+  (Rat.floor (100000*d + 1/2)).toNat - 1
+
+/-- Try the derivatives of both prices when the directional trial is available.
+The list still records only one integer per annulus. -/
+private def choose (s c : ℚ) : ℕ :=
+  let w := c^2/8
+  let i := rounded fun d =>
+    let u := d + s/(1+d)
+    decide ((1-s/(1+d)^2)*(1-w/u^2) < w/d^2)
+  if 0 < s ∧ s ≤ 1 then
+    let j := rounded fun d => decide ((56419/100000)*(1-s-2*w/d^2) + s*d < 0)
+    if price c s (trial j) < price c s (trial i) then j else i
+  else i
+
+/-- The two lists can be compared with the independent rational replay. -/
 def schedule (m : Method) : List ℕ :=
   if m = .projection then [] else
     let v := plane m
     (List.range 1680).map fun i =>
-      let s := radiusMin v.a v.b ((i : ℚ)/240) (((i : ℚ)+1)/240)
-      let d := bisect s (v.c^2/8) 24 (1/1000000) 2
-      (Rat.floor (100000*d + 1/2)).toNat - 1
+      choose (radiusMin v.a v.b ((i : ℚ)/240) (((i : ℚ)+1)/240)) v.c
 
 private def good (m : Method) : Bool :=
   let v := plane m

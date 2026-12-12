@@ -9,7 +9,9 @@ import Mathlib.Tactic.Ring
 For the half-sum and half-difference of two phases, completing the square
 in the direction perpendicular to the half-difference saves a square.
 A second completion charges the remaining two real components separately.
-Averaging at W and at iW eliminates the direction of the test vector.
+For a fixed trial, averaging at W and at iW eliminates the direction of
+the test vector. The directional trial instead uses its component
+perpendicular to W and the first absolute moment of a real cubic.
 
 Agent-ID: codex-4db8, #1373.
 -/
@@ -46,7 +48,7 @@ private theorem two_sq (u v : ℂ) {a : ℝ} (ha : 0 < a) :
   rw [dot_eq, norm_sq, norm_sq, ← sub_le_iff_le_add', le_div_iff₀ ha]
   linarith only [sq_nonneg (u.re-a*v.re), sq_nonneg (u.im-a*v.im)]
 
-theorem phase_charge {h k : ℂ} (hk : Phases h k) (W : ℂ) {d : ℝ} (hd : 0 < d) :
+theorem phase_charge {h k : ℂ} (hk : Phases h k) (W : ℂ) {d : ℝ} (hd : 0 ≤ d) :
     ‖k‖^2 + 2*dot W h - 1 - ‖W‖^2 ≤
       d - d*‖W‖^2/(1+d) - d*‖k‖^2 - (dot W k)^2/(1+d) := by
   let a := dot W k
@@ -111,7 +113,7 @@ private theorem cost {h k : ℂ} (hk : Phases h k) (c : ℝ) (W V : ℂ)
     simp only [norm_sq, dot_eq, Complex.sub_re, Complex.sub_im]
     ring
   unfold loss
-  linarith only [hk.1, he, phase_charge hk W hd, dual_charge W V k c hd]
+  linarith only [hk.1, he, phase_charge hk W hd.le, dual_charge W V k c hd]
 
 def base (s d : ℝ) := d - d*s/(1+d)
 
@@ -148,46 +150,104 @@ theorem quarter_turn {h k h' k' : ℂ} (hk : Phases h k) (hk' : Phases h' k')
   unfold base
   linarith only [hi]
 
-/-- Linear coefficient for a trial scaled by the modulus of the remote cubic. -/
-def linearCost (c s d : ℝ) := (1-s)*d + c^2/(8*d)
+/-- The trial variable is d times the magnitude of the component of V
+perpendicular to W. -/
+def linearCost (c s d : ℝ) := (1-s)*d + c^2/(4*d)
 
-/-- Quadratic coefficient for the scaled trial. -/
-def squareCost (c s d : ℝ) := s*d^2 + c^2/(8*s)
+def squareCost (c s d : ℝ) := (s*d^2 + c^2/(4*s))/2
 
-private theorem scaled_cost {c s d y : ℝ} (hd : 0 < d) (hy : 0 < y)
-    (hs : 0 < s) (hu : s ≤ 1) :
-    base s (d*y) + rate c s (d*y)*y^2 ≤
-      linearCost c s d * y + squareCost c s d * y^2 := by
-  have hx := mul_pos hd hy
-  have hb : base s (d*y) ≤ (1-s)*(d*y) + s*(d*y)^2 := by
-    have h : base s (d*y) = (1-s)*(d*y) + s*(d*y)^2/(1+d*y) := by
-      unfold base
-      field_simp
-      ring
-    rw [h]
-    exact add_le_add le_rfl (div_le_self (by positivity) (by linarith only [hx]))
-  have hq : (1+d*y)/(d*y*(1+d*y)+s) ≤ 1/s := by
-    rw [div_le_div_iff₀ (by positivity) hs]
-    linarith only [mul_le_mul_of_nonneg_left hu hx.le, sq_nonneg (d*y)]
-  have hr : rate c s (d*y) ≤ c^2/8*(1/(d*y) + 1/s) :=
-    mul_le_mul_of_nonneg_left (add_le_add le_rfl hq) (by positivity)
-  refine (add_le_add hb (mul_le_mul_of_nonneg_right hr (sq_nonneg y))).trans_eq ?_
-  unfold linearCost squareCost
-  field_simp
+private theorem perp_cost (c w b : ℝ) {d : ℝ} (hd : 0 < d) :
+    c*w*b - d*|w| *b^2 ≤ c^2/(4*d)*|w| := by
+  rcases le_total 0 w with h | h
+  · rw [abs_of_nonneg h]
+    field_simp
+    linarith only [mul_nonneg h (sq_nonneg (2*d*b-c))]
+  · rw [abs_of_nonpos h]
+    field_simp
+    linarith only [mul_nonpos_of_nonpos_of_nonneg h (sq_nonneg (2*d*b+c))]
+
+private theorem split_cost (c v w a b r : ℝ) {s d : ℝ} (hd : 0 < d)
+    (hs : 0 < s) (hu : s ≤ 1) (hr : s ≤ r^2) :
+    let x := d*|w|
+    c*(v*a+w*b) + base (r^2) x - x*(a^2+b^2) - (r*a)^2/(1+x) ≤
+      linearCost c s d * |w| + s*d^2*w^2 + c^2/(4*s)*v^2 := by
+  intro x
+  have hx : 0 ≤ x := by unfold x; positivity
+  have hb : base (r^2) x ≤ (1-s)*x + s*x^2 := by
+    refine le_trans (b := base s x) (sub_le_sub_left
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hr hx) (by positivity)) _) ?_
+    unfold base
+    field_simp
+    linarith only [mul_nonneg hs.le (pow_nonneg hx 3)]
+  have he : s ≤ x + r^2/(1+x) := by
+    rw [← sub_le_iff_le_add', le_div_iff₀ (by positivity)]
+    linarith only [hr, mul_le_mul_of_nonneg_left hu hx, sq_nonneg x]
+  have hp : c*v*a - s*a^2 ≤ c^2/(4*s)*v^2 := by
+    field_simp
+    linarith only [sq_nonneg (2*s*a-c*v)]
+  have ha : s*a^2 ≤ x*a^2 + (r*a)^2/(1+x) := by
+    rw [mul_pow, mul_div_right_comm, ← add_mul]
+    exact mul_le_mul_of_nonneg_right he (sq_nonneg a)
+  have heq : x^2 = d^2*w^2 := by unfold x; rw [mul_pow, sq_abs]
+  rw [heq] at hb
+  unfold linearCost
+  have hw := perp_cost c w b hd
+  change c*w*b - x*b^2 ≤ _ at hw
+  rw [add_mul ((1-s)*d) _ |w|, mul_assoc (1-s) d]
+  linarith only [hb,hp,ha,hw]
+
+private theorem components {U : ℂ} (hU : ‖U‖ = 1) (v k : ℂ) :
+    dot v k = dot U v * dot U k + dot (Complex.I*U) v * dot (Complex.I*U) k := by
+  have hu : U.re^2 + U.im^2 = 1 := by rw [← norm_sq,hU,one_pow]
+  simp only [dot_eq, Complex.I_mul_re, Complex.I_mul_im]
+  linarith only [congrArg (fun t ↦ t*(v.re*k.re+v.im*k.im)) hu]
+
+private theorem components_sq {U : ℂ} (hU : ‖U‖ = 1) (v : ℂ) :
+    (dot U v)^2 + (dot (Complex.I*U) v)^2 = ‖v‖^2 := by
+  rw [pow_two, pow_two, ← components hU, dot_eq, norm_sq]
   ring
 
-/-- For 0 < s ≤ 1 take the dual variable d·‖V‖.
-The linear term can now use Janson's first moment estimate. -/
+private theorem directional {h k : ℂ} (hk : Phases h k) (c : ℝ) (U V : ℂ)
+    {r s d : ℝ} (hU : ‖U‖ = 1) (hd : 0 < d) (hs : 0 < s) (hu : s ≤ 1) (hr : s ≤ r^2) :
+    loss c ((r : ℂ)*U) V h k ≤ linearCost c s d * |dot (Complex.I*U) V| +
+      s*d^2*(dot (Complex.I*U) V)^2 + c^2/(4*s)*(dot U V)^2 := by
+  let W := (r : ℂ)*U
+  let x := d*|dot (Complex.I*U) V|
+  have hx : 0 ≤ x := by unfold x; positivity
+  have hw : ‖W‖^2 = r^2 := by
+    rw [show W = (r : ℂ)*U from rfl, norm_mul, hU, mul_one, Complex.norm_real,
+      Real.norm_eq_abs, sq_abs]
+  have he : ‖h-W‖^2 = ‖h‖^2-2*dot W h+‖W‖^2 := by
+    simp only [norm_sq, dot_eq, Complex.sub_re, Complex.sub_im]
+    ring
+  have hk' : dot W k = r * dot U k := by
+    unfold W
+    rw [dot_eq, dot_eq, Complex.re_ofReal_mul, Complex.im_ofReal_mul]
+    ring
+  refine le_trans ?_ (split_cost c (dot U V) (dot (Complex.I*U) V)
+    (dot U k) (dot (Complex.I*U) k) r hd hs hu hr)
+  change loss c W V h k ≤ c*_ + base (r^2) x - x*_ - _/(1+x)
+  rw [← components hU, components_sq hU, ← hk', ← hw]
+  unfold loss base
+  linarith only [hk.1,he,phase_charge hk W hx]
+
+/-- Rotate the visible coordinate by a quarter turn. The two perpendicular
+components exchange roles, so the quadratic cost uses only the norm. -/
 theorem quarter_turn_scaled {h k h' k' : ℂ} (hk : Phases h k) (hk' : Phases h' k')
-    (c : ℝ) (W V : ℂ) {d s : ℝ} (hd : 0 < d) (hs : 0 < s) (hu : s ≤ 1)
-    (hw : s ≤ ‖W‖^2) :
-    (loss c W V h k + loss c (Complex.I*W) V h' k') / 2 ≤
-      linearCost c s d * ‖V‖ + squareCost c s d * ‖V‖^2 := by
-  rcases eq_or_ne V 0 with rfl | hv
-  · simp [loss, dot]
-    linarith only [sq_nonneg ‖h-W‖, sq_nonneg ‖h'-Complex.I*W‖]
-  have hy := norm_pos_iff.mpr hv
-  exact (quarter_turn hk hk' c W V (mul_pos hd hy) hs.le hw).trans (scaled_cost hd hy hs hu)
+    (c : ℝ) (U V : ℂ) {d s r : ℝ} (hU : ‖U‖ = 1) (hd : 0 < d)
+    (hs : 0 < s) (hu : s ≤ 1) (hr : s ≤ r^2) :
+    (loss c ((r : ℂ)*U) V h k + loss c (Complex.I*((r : ℂ)*U)) V h' k') / 2 ≤
+      linearCost c s d * ((|dot U V| + |dot (Complex.I*U) V|)/2) + squareCost c s d * ‖V‖^2 := by
+  have hv : ‖Complex.I*U‖ = 1 := by rw [norm_mul,Complex.norm_I,hU,mul_one]
+  have ha := directional hk c U V hU hd hs hu hr
+  have hb := directional hk' c (Complex.I*U) V hv hd hs hu hr
+  have he : dot (Complex.I*(Complex.I*U)) V = -dot U V := by
+    rw [← mul_assoc,Complex.I_mul_I,neg_one_mul]
+    simp [dot]
+  rw [he, abs_neg, neg_sq] at hb
+  rw [mul_left_comm Complex.I (r : ℂ) U, ← components_sq hU]
+  unfold squareCost
+  linarith only [ha,hb]
 
 end
 end Grothe.LowerAnalytic.RadialGame

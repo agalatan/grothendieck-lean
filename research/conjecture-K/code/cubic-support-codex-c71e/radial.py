@@ -23,8 +23,8 @@ LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
 SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
 rice = OLD["rice"]
-E, CAP = Q(".7556"), Q(".7131362")
-START, END = Q(".731"), Q(".799")
+E, CAP = Q(".7557"), Q(".713136025")
+START, END = Q(".730"), Q(".799")
 
 
 def low():
@@ -56,7 +56,10 @@ def low():
     print(len(values)//2, "low intervals, maximum", max(values))
 
 
-def annular_trial(s, c):
+AXIS = Q(".56419")
+
+
+def annular_trial(s, c, perpendicular=False):
     """Bisect the constant trial price derivative in exact rationals to propose a trial.
 
     With u = d + s/(1+d), the constant trial costs u - s + (c²/8)(1/d + 1/u).
@@ -69,6 +72,8 @@ def annular_trial(s, c):
         d = (left + right)/2
         u = d + s/(1+d)
         slope = (1 - s/(1+d)**2)*(1 - weight/u**2) - weight/d**2
+        if perpendicular:
+            slope = AXIS*(1-s-2*weight/d**2) + s*d
         if slope < 0:
             left = d
         else:
@@ -81,8 +86,8 @@ def radial(emit=False):
     folder = ANALYTIC / "RadialGame"
     forms = (folder / "Forms.lean").read_text()
     step = Q(1, 240)
-    moment = OLD["MEAN"]
-    assert moment**2 >= PI4
+    # Same lower bound on pi as Real.pi_gt_d20.
+    assert AXIS**2 * Q(314159265358979323846, 10**20) >= 1
     scale = 10**30
     left = sum((-step)**j / factorial(j) for j in range(12))
     right = left + step**12 / factorial(12)
@@ -98,19 +103,28 @@ def radial(emit=False):
         schedule = []
         for i in range(1680):
             s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
+
+            def price(index):
+                d = Q(index + 1, 100000)
+                assert d > 0
+                fixed = d - d*s/(1+d) + c*c/8 * (1/d + (1+d)/(d*(1+d)+s))
+                if 0 < s <= 1:
+                    other = AXIS*((1-s)*d + c*c/(4*d)) + (s*d*d + c*c/(4*s))/2
+                    if other < fixed:
+                        return other, True
+                return fixed, False
+
             index = annular_trial(s, c)
-            schedule.append(index)
-            d = Q(index + 1, 100000)
-            assert d > 0
-            price = d - d*s/(1+d) + c*c/8 * (1/d + (1+d)/(d*(1+d)+s))
             if 0 < s <= 1:
-                other = moment*((1-s)*d + c*c/(8*d)) + s*d*d + c*c/(8*s)
-                if other < price:
-                    price = other
-                    scaled += 1
+                second = annular_trial(s, c, perpendicular=True)
+                if price(second)[0] < price(index)[0]:
+                    index = second
+            schedule.append(index)
+            cost, chosen = price(index)
+            scaled += chosen
             lo2 = Q((lo*left*scale)//1, scale)
             hi2 = Q(ceil(hi*right*scale), scale)
-            total += price * (hi-lo2 if price >= 0 else lo-hi2)
+            total += cost * (hi-lo2 if cost >= 0 else lo-hi2)
             lo, hi = lo2, hi2
         total += c*hi
         assert len(schedule)*step == 7
@@ -145,7 +159,7 @@ def middle(energy):
         end = START
         for a, b, name, (w, bound), y, method in cells:
             assert end == a < b and (name == "origin" or lo > 0)
-            assert 0 <= y <= Q(".933") and prices.setdefault(w, bound) == bound
+            assert 0 <= y <= Q(".930") and prices.setdefault(w, bound) == bound
             end = b
             r0, r1, r2 = planes[name]
             D, u, v, c, r = energy[method]
@@ -191,12 +205,13 @@ def high():
         assert max(left[1], right[1]) <= mid[0]
         assert 2*mid[1] - min(left[0], right[0]) <= price
         assert m*price + 2*(m*beta)**2/E <= c
-        if lo == Q(".84275"):
+        if lo == Q(".84352"):
             c0, b0, beta0 = prior
-            cm = (c0+3*c)/4 - 3*(beta0-m*beta)**2/(8*E)
-            bm = (b0+3*b)/4
-            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".84436")))
-            lo = Q(".84436")
+            w = Q(331, 400)
+            cm = (1-w)*c0+w*c - 2*w*(1-w)*(beta0-m*beta)**2/E
+            bm = (1-w)*b0+w*b
+            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".84456")))
+            lo = Q(".84456")
             assert lo < hi
         values.extend((c+b*t+t*t, t) for t in (lo, hi))
         prior = c, b, m*beta

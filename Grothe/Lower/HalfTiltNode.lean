@@ -30,7 +30,7 @@ def discount : ℚ := 12678 / 100000
 
 def meanCap : ℚ := 886226926 / 1000000000
 
-/-- Common first moment bound for the Stein and radial trials. -/
+/-- Complex first moment bound for the Stein trials. -/
 theorem sqrt_pi_div_two_le_meanCap : Real.sqrt Real.pi / 2 ≤ (meanCap : ℝ) := by
   rw [div_le_iff₀ (by norm_num)]
   apply le_of_sq_le_sq _ (by norm_num [meanCap])
