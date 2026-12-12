@@ -28,8 +28,9 @@ $$
  N<36/25,\quad S>\max\{10^{-6},q^2/100+N/20\}. \tag{4}
 $$
 In particular $\|v\|_2>\max\{1/1000,q/\sqrt{95}\}$. The closure of
-(4) is compact and avoids the point of equality. Proving (1) there
-is still **open**. The projections give necessary conditions on a
+(4) is compact and avoids the point of equality. The
+[affine estimate](AFFINE.md) improves the threshold for $S$ from
+$10^{-6}$ to $10^{-4}$. The remaining inequality is **open**. The projections give necessary conditions on a
 violation. One still needs control of the other directions for a
 vector satisfying (4).
 
