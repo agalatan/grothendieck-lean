@@ -24,6 +24,7 @@ import Grothe.Janson.Gaussian
 import Grothe.Janson.PhaseBoundary
 import Grothe.Janson.PhaseBox
 import Grothe.Janson.Stein
+import Grothe.Janson.Weighted
 import Grothe.Lower.Basic
 import Grothe.Lower.Cert.HalfTilt
 import Grothe.Lower.Cert.MassRow

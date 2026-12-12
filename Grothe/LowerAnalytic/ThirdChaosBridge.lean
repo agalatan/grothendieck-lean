@@ -1,3 +1,4 @@
+-- Grothe/LowerAnalytic/ThirdChaosBridge.lean
 import Grothe.LowerAnalytic.AntiSteinRowCheck
 import Grothe.LowerAnalytic.Circular
 import Grothe.LowerAnalytic.JointSixthCore
@@ -58,60 +59,11 @@ lemma Chaos3.wienerChaos {ι : Type*} [Fintype ι] {F : MvPolynomial ι ℝ} (hF
 
 /-! ### A nonzero third-chaos polynomial has positive variance -/
 
-private lemma eq_zero_of_C_mul_eq_zero {ι : Type*} {c : ℝ} (hc : c ≠ 0) {P : MvPolynomial ι ℝ}
-    (h : C c * P = 0) : P = 0 := by
-  have h' := congrArg (fun Q ↦ C c⁻¹ * Q) h
-  simp only [mul_zero, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul] at h'
-  exact h'
-
-/-- A real third-chaos polynomial with `E F² = 0` is zero: its kernel vanishes, so its third
-derivatives vanish, and the eigenvalue equations `L ∂²F = -∂²F`, `L ∂F = -2 ∂F`, `L F = -3 F`
-then kill the second derivatives, the first derivatives and `F` in turn. -/
-lemma Chaos3.gE_sq_pos_of_ne_zero {d : ℕ} {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F)
+/-- The Gaussian measure has full support, so every nonzero cubic has positive variance. -/
+lemma Chaos3.gE_sq_pos_of_ne_zero {d : ℕ} {F : MvPolynomial (Fin d) ℝ} (_hF : Chaos3 F)
     (hne : F ≠ 0) : 0 < gaussE d (F * F) := by
-  have hker := hF.gE_sq_eq_kernel (gaussE_isGaussianExpectation d)
-  refine lt_of_le_of_ne (gaussE_mul_self_nonneg F) fun h0 ↦ hne ?_
-  have hnn : 0 ≤ ∑ i, ∑ j, ∑ k, cubicKernel F i j k ^ 2 := by positivity
-  have hsum : ∑ i, ∑ j, ∑ k, cubicKernel F i j k ^ 2 = 0 := by
-    linarith
-  have h3 : ∀ i j k : Fin d, pderiv i (pderiv j (pderiv k F)) = 0 := by
-    intro i j k
-    have h1 : cubicKernel F i j k ^ 2
-        ≤ ∑ i, ∑ j, ∑ k, cubicKernel F i j k ^ 2 := by
-      refine le_trans ?_ (Finset.single_le_sum (f := fun i ↦ ∑ j, ∑ k,
-        cubicKernel F i j k ^ 2)
-        (fun _ _ ↦ by positivity) (Finset.mem_univ i))
-      refine le_trans ?_ (Finset.single_le_sum (f := fun j ↦ ∑ k,
-        cubicKernel F i j k ^ 2)
-        (fun _ _ ↦ by positivity) (Finset.mem_univ j))
-      exact Finset.single_le_sum (f := fun k ↦ cubicKernel F i j k ^ 2)
-        (fun _ _ ↦ by positivity) (Finset.mem_univ k)
-    have hk0 : cubicKernel F i j k = 0 := by
-      have := sq_nonneg (cubicKernel F i j k)
-      exact pow_eq_zero_iff (two_ne_zero) |>.mp (by linarith)
-    have hkern : kern F i j k = 0 := by
-      unfold cubicKernel at hk0; linarith
-    rw [hF.pderiv3_eq, hkern, map_zero]
-  have h2 : ∀ j k : Fin d, pderiv j (pderiv k F) = 0 := by
-    intro j k
-    have e := hF.ouL_pderiv2 j k
-    rw [ouL_apply] at e
-    simp only [h3, map_zero, mul_zero, sub_zero, Finset.sum_const_zero] at e
-    exact neg_eq_zero.mp e.symm
-  have h1 : ∀ k : Fin d, pderiv k F = 0 := by
-    intro k
-    have e := hF.ouL_pderiv k
-    rw [ouL_apply] at e
-    simp only [h2, map_zero, mul_zero, sub_zero, Finset.sum_const_zero] at e
-    refine eq_zero_of_C_mul_eq_zero (c := 2) two_ne_zero ?_
-    rw [map_ofNat]
-    exact neg_eq_zero.mp e.symm
-  have e := hF.eig
-  rw [ouL_apply] at e
-  simp only [h1, map_zero, mul_zero, sub_zero, Finset.sum_const_zero] at e
-  refine eq_zero_of_C_mul_eq_zero (c := 3) three_ne_zero ?_
-  rw [map_ofNat]
-  exact neg_eq_zero.mp e.symm
+  have h := Grothe.Janson.gaussE_sq_pos hne
+  rwa [janson_gaussE_eq, sq] at h
 
 /-! ### The sharp real bound -/
 
@@ -157,14 +109,10 @@ theorem Circular.first_moment_lt_sqrt_pi_div_two {d : ℕ} {J : Fin d → Fin d 
 theorem Circular.first_moment_le_sqrt_pi_div_two {d : ℕ} {J : Fin d → Fin d → ℝ}
     {a b : MvPolynomial (Fin d) ℝ} (hc : Circular J a b) (ha : Chaos3 a) :
     ∫ x, √(eval x (radU a b)) ∂(stdGaussian d) ≤ (√Real.pi / 2) * √(gaussE d (radU a b)) := by
-  by_cases hne : a = 0
-  · have hb0 : b = 0 := by
-      have hda := hc.da
-      rw [hne, rotD_zero] at hda
-      exact neg_eq_zero.mp hda.symm
-    subst hne hb0
-    simp [radU]
-  · exact (hc.first_moment_lt_sqrt_pi_div_two ha hne).le
+  have h := ha.wienerChaos.pair_l1_le (hc.chaos3_right ha).wienerChaos (by norm_num)
+  rw [janson_stdGaussian_eq, janson_gaussE_eq] at h
+  simp only [radU, map_add, map_mul, sq] at h ⊢
+  exact h
 
 /-- **Sharp radius of normalized circular cubics**: for `q = a + ib` with `Chaos3 a`,
 `E a² = 1/2` and `Circular J a b` (any complex structure `J`), `E|q| = E √U < √π / 2`. -/

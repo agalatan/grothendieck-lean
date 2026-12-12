@@ -1,9 +1,10 @@
+-- Grothe/Janson/EntropyPair.lean
 import Grothe.Janson.EntropyStrict
 
 /-!
 # Sharp phase projection for a pair of real polynomials
 
-Copied from `janson-chaos/Chaos/Core/EntropyPair.lean` (namespace `Chaos.Core` renamed
+Adapted from `janson-chaos/Chaos/Core/EntropyPair.lean` (namespace `Chaos.Core` renamed
 `Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
 stays the reference for the article.
 
@@ -98,8 +99,8 @@ private lemma pair_comparison {a b : MvPolynomial (Fin d) ℝ} {K : ℝ} (hK : 0
     let L := ∫ x, √(eval x a ^ 2 + eval x b ^ 2) ∂stdGaussian d
     let V := gaussE d (a ^ 2 + b ^ 2)
     let R := π / (2 * √2) * K * √V
-    L ≤ R ∧ ((∀ θ, 0 < gaussE d (projection a b θ ^ 2) →
-      projectedMean a b θ < K * √(gaussE d (projection a b θ ^ 2))) → 0 < V → L < R) := by
+    L ≤ R ∧ ((∀ θ, projectedMean a b θ < K * √(gaussE d (projection a b θ ^ 2)) ∨
+      projectedMean a b (θ + π / 2) < K * √(gaussE d (projection a b (θ + π / 2) ^ 2))) → L < R) := by
   intro L V R
   let g := projectedMean a b
   let v (θ : ℝ) := gaussE d (projection a b θ ^ 2)
@@ -135,13 +136,12 @@ private lemma pair_comparison {a b : MvPolynomial (Fin d) ℝ} {K : ℝ} (hK : 0
   · have hn (θ : ℝ) : 0 ≤ D θ :=
       sub_nonneg.mpr ((add_le_add (hw θ) (hw (θ + π / 2))).trans (hj θ))
     linarith only [hid, intervalIntegral.integral_nonneg_of_forall (μ := volume) pi_pos.le hn]
-  · intro hs hV
+  · intro hs
     have hp (θ : ℝ) : 0 < D θ := by
       refine sub_pos.mpr (lt_of_lt_of_le ?_ (hj θ))
-      rcases lt_or_ge 0 (v θ) with h | h
-      · exact add_lt_add_of_lt_of_le (hs θ h) (hw _)
-      · have ht' : 0 < v (θ + π / 2) := by linarith only [hsum θ, h, hV]
-        exact add_lt_add_of_le_of_lt (hw _) (hs _ ht')
+      rcases hs θ with h | h
+      · exact add_lt_add_of_lt_of_le h (hw _)
+      · exact add_lt_add_of_le_of_lt (hw _) h
     linarith only [hid, intervalIntegral.intervalIntegral_pos_of_pos hD hp pi_pos]
 
 private lemma sharp_phase_constant : π / (2 * √2) * √(2 / π) = √π / 2 := by
@@ -153,11 +153,43 @@ private lemma sharp_phase_constant : π / (2 * √2) * √(2 / π) = √π / 2 :
 variable {n k : ℕ} {F G : MvPolynomial (Fin n) ℝ}
 
 /-- The sharp pair inequality holds in every positive order, including for the zero pair. -/
-theorem WienerChaos.pair_l1_le (hF : WienerChaos k F) (hG : WienerChaos k G) (hk : 0 < k) :
+theorem WeightedChaos.pair_l1_le {w : Fin n → ℕ}
+    (hF : WeightedChaos w k F) (hG : WeightedChaos w k G) (hk : 0 < k) :
     (∫ x, √(eval x F ^ 2 + eval x G ^ 2) ∂stdGaussian n) ≤
       √π / 2 * √(gaussE n (F ^ 2 + G ^ 2)) := by
   have h := (pair_comparison (a := F) (b := G) (K := √(2 / π)) (by positivity)
     (fun θ ↦ ((hF.const_mul (cos θ)).sub (hG.const_mul (sin θ))).l1_le hk)).1
+  rwa [sharp_phase_constant] at h
+
+theorem WienerChaos.pair_l1_le (hF : WienerChaos k F) (hG : WienerChaos k G) (hk : 0 < k) :
+    (∫ x, √(eval x F ^ 2 + eval x G ^ 2) ∂stdGaussian n) ≤
+      √π / 2 * √(gaussE n (F ^ 2 + G ^ 2)) :=
+  hF.weighted.pair_l1_le hG.weighted hk
+
+private lemma nonlinear_projection (θ : ℝ) (hn : Nonlinear F ∨ Nonlinear G) :
+    Nonlinear (projection F G θ) ∨ Nonlinear (projection F G (θ + π / 2)) := by
+  by_contra! h
+  simp only [Nonlinear, not_exists, not_not] at h
+  rcases hn with ⟨i, x, y, hxy⟩ | ⟨i, x, y, hxy⟩ <;> apply hxy <;>
+    have h₁ := h.1 i x y <;> have h₂ := h.2 i x y <;>
+    simp only [projection, cos_add_pi_div_two, sin_add_pi_div_two, map_sub,
+      pderiv_C_mul, map_mul, eval_C] at h₁ h₂
+  · linear_combination cos θ * h₁ - sin θ * h₂ -
+      (eval x (pderiv i F) - eval y (pderiv i F)) * Real.cos_sq_add_sin_sq θ
+  · linear_combination -sin θ * h₁ - cos θ * h₂ -
+      (eval x (pderiv i G) - eval y (pderiv i G)) * Real.cos_sq_add_sin_sq θ
+
+/-- A nonlinear component gives strictness in at least one of every two orthogonal slices. -/
+theorem WeightedChaos.pair_l1_lt {w : Fin n → ℕ}
+    (hF : WeightedChaos w k F) (hG : WeightedChaos w k G) (hk : 0 < k)
+    (hn : Nonlinear F ∨ Nonlinear G) :
+    (∫ x, √(eval x F ^ 2 + eval x G ^ 2) ∂stdGaussian n) <
+      √π / 2 * √(gaussE n (F ^ 2 + G ^ 2)) := by
+  have hp (θ : ℝ) : WeightedChaos w k (projection F G θ) :=
+    (hF.const_mul (cos θ)).sub (hG.const_mul (sin θ))
+  have h := (pair_comparison (a := F) (b := G) (K := √(2 / π)) (by positivity)
+    (fun θ ↦ (hp θ).l1_le hk)).2 (fun θ ↦
+      (nonlinear_projection θ hn).imp ((hp θ).l1_lt hk) ((hp _).l1_lt hk))
   rwa [sharp_phase_constant] at h
 
 /-- The sharp comparison is strict for every nonzero pair of higher chaoses. -/
@@ -165,9 +197,12 @@ theorem WienerChaos.pair_l1_lt (hF : WienerChaos k F) (hG : WienerChaos k G) (hk
     (hv : 0 < gaussE n (F ^ 2 + G ^ 2)) :
     (∫ x, √(eval x F ^ 2 + eval x G ^ 2) ∂stdGaussian n) <
       √π / 2 * √(gaussE n (F ^ 2 + G ^ 2)) := by
-  have h := (pair_comparison (a := F) (b := G) (K := √(2 / π)) (by positivity)
-    (fun θ ↦ ((hF.const_mul (cos θ)).sub (hG.const_mul (sin θ))).l1_le (by omega))).2
-    (fun θ hθ ↦ ((hF.const_mul (cos θ)).sub (hG.const_mul (sin θ))).l1_lt hk hθ) hv
-  rwa [sharp_phase_constant] at h
+  refine hF.weighted.pair_l1_lt hG.weighted (by omega) ?_
+  by_cases hf : F = 0
+  · right
+    apply hG.nonlinear hk
+    rintro rfl
+    simp [hf] at hv
+  · exact Or.inl (hF.nonlinear hk hf)
 
 end Grothe.Janson
