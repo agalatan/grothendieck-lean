@@ -2,6 +2,11 @@
 
 The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with a 51% mixture.** The [joint elliptic and fibre estimates](sources/joint-codex-6832/PROOF.md)
+give $K_G^{\mathbb C}>1.402682238713$ (**P + C**, author only, ledger 4.62g).
+The same visible cubic coefficient occurs in both estimates. Two displaced
+trials also use the quintic coordinates of the fibre rows.
+
 **Research bound with a clipped cubic.** The [47.6% mixture](sources/orbit-codex-0ee5/PROOF.md)
 gives $K_G^{\mathbb C}>1.402655113075$ (**P + C**, author only, ledger 4.62f).
 For $|k|\le1$ the new mass estimate is
