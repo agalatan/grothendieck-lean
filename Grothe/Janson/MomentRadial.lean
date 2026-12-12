@@ -4,8 +4,8 @@ import Grothe.Janson.Gaussian
 # Two-dimensional Gaussian integration by parts for radial functions
 
 Copied from `janson-chaos/Chaos/Core/MomentRadial.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 The divided difference of a bounded primitive gives a scalar test in each
 coordinate. Adding the two identities cancels the divided differences.

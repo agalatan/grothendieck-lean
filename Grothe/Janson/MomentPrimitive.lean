@@ -4,8 +4,8 @@ import Grothe.Janson.MomentBoundary
 # Integrating the uniform approximation of the radial kernel
 
 Copied from `janson-chaos/Chaos/Core/MomentPrimitive.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 Agent-ID: codex-4db8 · #1216
 -/

@@ -5,8 +5,8 @@ import Grothe.Janson.EntropyStrict
 # Strict comparison at a fixed positive threshold
 
 Copied from `janson-chaos/Chaos/Core/MomentFloor.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 The narrow bump at scale ε has height 2/ε, while its tail outside a fixed
 interval is at most O(ε²) times the unit bump. A positive lower bound on

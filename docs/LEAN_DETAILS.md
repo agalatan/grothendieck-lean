@@ -129,10 +129,22 @@ subtracted expectation from below by its value for a centered Gaussian of
 the same variance. [`normal_excess`](../Grothe/LowerAnalytic/RadialGame/NormalExcess.lean)
 bounds that value below by $0.415\,\mathbb E X^2-0.0153$. Its proof integrates
 the tangent in the variance at $(0.23/0.814)^2$ over $|G|>0.814$ for a standard
-normal $G$. Both estimates use only the standard axioms. This proves the
-shift price in [§2 of the radial argument](../research/higher-degree/sources/overlap-p14-codex-4db8/RADIAL_GAME.md).
-The mixed witness still needs the conditional comparison and the joint projection
-bounds. The estimate is independent of `main_bounds`.
+normal $G$. Both estimates use only the standard axioms.
+
+To pass from this estimate to the change in Gaussian noise,
+[`density_difference`](../Grothe/LowerAnalytic/RadialGame/NormalSlope.lean)
+compares the two densities with relative variances $1\pm u$.
+Multiplying each logarithm by its variance cancels the spatial variable.
+[`increment_le`](../Grothe/LowerAnalytic/RadialGame/NormalVariation.lean)
+integrates the derivative bound with $u=2s/(1+s^2)$ and uses continuity
+at the zero variance endpoint. [`conditional_shift`](../Grothe/LowerAnalytic/RadialGame/Conditional.lean)
+allows any integrable intercept on the same Gaussian space as the slope.
+
+[`projection_of_model`](../Grothe/LowerAnalytic/RadialGame/Projection.lean)
+then gives (3) in [§2 of the radial argument](../research/higher-degree/sources/overlap-p14-codex-4db8/RADIAL_GAME.md)
+assuming the conditional integral identity and the three coefficient identities.
+The realization of these identities for the mixed cubic and the rest of the
+mixed witness proof remain open. The estimate is independent of `main_bounds`.
 
 The [half-tilt comparison](../Grothe/LowerAnalytic/HalfTilt.lean) controls both responses
 using one integral. [HalfTiltBudget](../Grothe/LowerAnalytic/HalfTiltBudget.lean) proves

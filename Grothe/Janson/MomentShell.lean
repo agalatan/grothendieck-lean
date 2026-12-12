@@ -4,8 +4,8 @@ import Grothe.Janson.Gaussian
 # A uniform lower bound for the Gaussian average of a rising cutoff
 
 Copied from `janson-chaos/Chaos/Core/MomentShell.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 The fundamental theorem of calculus fixes the weighted mass of the
 derivative on the positive half of the shell. The Gaussian density

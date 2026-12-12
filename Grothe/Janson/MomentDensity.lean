@@ -5,8 +5,8 @@ import Grothe.RealOpaque
 # Density of cubic resolvents
 
 Copied from `janson-chaos/Chaos/Core/MomentDensity.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 Under the change of variables `x = 1 / (1 + s)`, the ratios to the kernel
 at scale one are scalar multiples of `(1 + t x)⁻³`, for `t ≥ 0`.

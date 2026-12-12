@@ -5,8 +5,8 @@ import Grothe.RealOpaque
 # Smooth cutoffs for squared excesses
 
 Copied from `janson-chaos/Chaos/Core/MomentCutoff.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 A smooth rising step in the squared variable bounds a threshold indicator from
 both sides. Integrating against the triangular kernel gives squared excesses.

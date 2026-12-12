@@ -5,8 +5,8 @@ import Grothe.RealOpaque
 # Passing from smooth tests to squared excesses
 
 Copied from `janson-chaos/Chaos/Core/MomentLimit.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 Raising the threshold by δ reduces the squared excess by at most
 δ times one plus the square of the input. This gives an integrated

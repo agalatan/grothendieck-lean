@@ -121,14 +121,6 @@ The analytic realization, algebraic unit-disk Cayley identity, kernel-checked Ta
 
 None of these is the current bound.
 
-For a real polynomial $F$ in a single positive Wiener chaos, the
-[conditional shift estimate](../Grothe/LowerAnalytic/RadialGame/ShiftPrice.lean)
-gives $0.198\,\mathbb E[F^2/(1+F^2)]\le 0.14188\,\mathbb E[F^2]+0.00207$.
-At scale $r>0$, `RadialGame.shift_price` uses the rounded coefficients
-$0.142$ and $0.00208$ from the
-[radial argument](../research/higher-degree/sources/overlap-p14-codex-4db8/RADIAL_GAME.md).
-All decimals in these estimates are exact rationals.
-
 The [retained cubic comparison](../research/conjecture-K/sources/half-tilt-codex-4db8/PROOF.txt)
 uses a joint coefficient of $13/50$ up to remote energy $8/125$. For the witness with
 $\varepsilon=94/125$, the [clipped trial](../research/conjecture-K/sources/half-tilt-codex-4db8/CONSUMER.txt)

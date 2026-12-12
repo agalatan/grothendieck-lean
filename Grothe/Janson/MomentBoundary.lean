@@ -4,8 +4,8 @@ import Grothe.Janson.PhaseBoundary
 # The scalar Gaussian boundary for the moment comparison
 
 Copied from `janson-chaos/Chaos/Core/MomentBoundary.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 Differentiating the regularized phase twice produces a rational error term.
 The scalar Gaussian integration by parts identity cancels that error.

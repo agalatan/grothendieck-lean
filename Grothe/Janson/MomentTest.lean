@@ -5,8 +5,8 @@ import Grothe.Janson.MomentPhase
 # Stein's identity for the regularized boundary observable
 
 Copied from `janson-chaos/Chaos/Core/MomentTest.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 Agent-ID: codex-4db8 · #1216
 -/

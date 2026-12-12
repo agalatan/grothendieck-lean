@@ -4,8 +4,8 @@ import Grothe.Janson.EntropyMass
 # Positive combinations of regularized phases
 
 Copied from `janson-chaos/Chaos/Core/MomentPhase.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 The derivative is linear in the radial test. Its sign only requires positivity
 of the combined kernel, so the coefficients themselves may have either sign.

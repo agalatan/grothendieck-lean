@@ -10,8 +10,8 @@ import Grothe.Janson.MomentShell
 # Squared-excess comparison for a Gaussian chaos in any positive order
 
 Copied from `janson-chaos/Chaos/Core/MomentExcess.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 Transfer the sign of a simultaneous phase interpolation to a smooth cutoff of
 the squared excess. Each test is defined up to an additive constant and a

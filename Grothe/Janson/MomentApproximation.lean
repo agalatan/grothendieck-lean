@@ -7,8 +7,8 @@ import Grothe.Janson.MomentRadial
 # Approximating radial tests while preserving the sign of the interior derivative
 
 Copied from `janson-chaos/Chaos/Core/MomentApproximation.lean` (namespace `Chaos.Core` renamed
-`Grothe.Janson`) for the conditional shift inequality in #1373.
-The package `janson-chaos/` remains the reference for the article.
+`Grothe.Janson`) so that the main proof uses no separate package; the package `janson-chaos/`
+stays the reference for the article.
 
 A Gaussian average of the cutoff derivative is approximated from above by a finite
 sum of bumps. The error stays integrable on the half-line, so we can control the

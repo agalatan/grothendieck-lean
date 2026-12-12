@@ -3745,7 +3745,11 @@ import Grothe.LowerAnalytic.Pieces
 import Grothe.LowerAnalytic.Potential
 import Grothe.LowerAnalytic.PotentialReg
 import Grothe.LowerAnalytic.RadialCut
+import Grothe.LowerAnalytic.RadialGame.Conditional
 import Grothe.LowerAnalytic.RadialGame.NormalExcess
+import Grothe.LowerAnalytic.RadialGame.NormalSlope
+import Grothe.LowerAnalytic.RadialGame.NormalVariation
+import Grothe.LowerAnalytic.RadialGame.Projection
 import Grothe.LowerAnalytic.RadialGame.ShiftPrice
 import Grothe.LowerAnalytic.RadialParts
 import Grothe.LowerAnalytic.RadiusCheck

@@ -258,6 +258,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_sectors
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_unconditional
 #print axioms Grothe.LowerAnalytic.HalfTilt.measure_budget
+#print axioms Grothe.LowerAnalytic.HalfTilt.moduli_le
 #print axioms Grothe.LowerAnalytic.HalfTilt.momentError13
 #print axioms Grothe.LowerAnalytic.HalfTilt.noise_max
 #print axioms Grothe.LowerAnalytic.HalfTilt.norm_sq_correction
@@ -347,9 +348,14 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.pres_sq_le_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
+#print axioms Grothe.LowerAnalytic.RadialGame.conditional_shift
+#print axioms Grothe.LowerAnalytic.RadialGame.density_difference
 #print axioms Grothe.LowerAnalytic.RadialGame.excess_lower
 #print axioms Grothe.LowerAnalytic.RadialGame.fraction_bound
+#print axioms Grothe.LowerAnalytic.RadialGame.increment_le
 #print axioms Grothe.LowerAnalytic.RadialGame.normal_excess
+#print axioms Grothe.LowerAnalytic.RadialGame.projection_of_model
+#print axioms Grothe.LowerAnalytic.RadialGame.shared_trial
 #print axioms Grothe.LowerAnalytic.RadialGame.shift_price
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
