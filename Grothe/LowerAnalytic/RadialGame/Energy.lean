@@ -23,7 +23,7 @@ noncomputable section
 variable {n : ℕ}
 
 private lemma remote_direction (hn : 0 < n) (k : L2G (n+1)) :
-    ∃ q : L2G n, ‖q‖ = 1 ∧ (inner ℂ (T n 0 q) k).re = ‖(remote n).starProjection k‖ := by
+    ∃ q ∈ H21 n, ‖q‖ = 1 ∧ (inner ℂ (T n 0 q) k).re = ‖(remote n).starProjection k‖ := by
   let p := (remote n).starProjection k
   have hp : p ∈ remote n := (remote n).starProjection_apply_mem _
   have aux : ∃ v ∈ remote n, ‖v‖ = 1 ∧ (inner ℂ v p).re = ‖p‖ := by
@@ -42,8 +42,8 @@ private lemma remote_direction (hn : 0 < n) (k : L2G (n+1)) :
     unfold p
     rw [← Submodule.inner_starProjection_left_eq_right, Submodule.starProjection_eq_self_iff.2 hv]
   rw [he] at hip
-  obtain ⟨q,_,rfl⟩ := Submodule.mem_map.mp hv
-  refine ⟨q, ?_, hip⟩
+  obtain ⟨q,hq3,rfl⟩ := Submodule.mem_map.mp hv
+  refine ⟨q, hq3, ?_, hip⟩
   rwa [← Real.sqrt_sq (norm_nonneg (T n 0 q)), ← re_inner_self, inner_T, ite_eq_left rfl,
     mul_one, re_inner_self, Real.sqrt_sq (norm_nonneg _)] at h1
 
@@ -67,8 +67,8 @@ theorem energy_le (hn : 0 < n) {h k : L2G (n+1)}
     (ds : List ℕ) (hh : ds.length * step ≤ 1024) (hfee : fee a b c step 0 ds ≤ g) :
     ‖k‖^2 ≤ (↑(1+a^2+b^2/2+g : ℚ) : ℝ) - 2*a*(inner ℂ (zeta0 n) h).re +
       b*(inner ℂ (vL (n+1) 0) h).re - c*‖(remote n).starProjection k‖ := by
-  obtain ⟨q,hq,hv⟩ := remote_direction hn k
-  have hm := (remote_loss hf hg hq hb hc hs ds hh).trans (Rat.cast_le.mpr hfee)
+  obtain ⟨q,hq3,hq,hv⟩ := remote_direction hn k
+  have hm := (remote_loss hf hg hq hq3 hb hc hs ds hh).trans (Rat.cast_le.mpr hfee)
   rw [hv, norm_sub_rev, norm_sub_sq (𝕜 := ℂ), center_sq] at hm
   have he : (inner ℂ (center n a b) h).re =
       a*(inner ℂ (zeta0 n) h).re + (-(b : ℝ)/2)*(inner ℂ (vL (n+1) 0) h).re := by

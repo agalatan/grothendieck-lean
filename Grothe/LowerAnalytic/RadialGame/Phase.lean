@@ -148,5 +148,46 @@ theorem quarter_turn {h k h' k' : ℂ} (hk : Phases h k) (hk' : Phases h' k')
   unfold base
   linarith only [hi]
 
+/-- Linear coefficient for a trial scaled by the modulus of the remote cubic. -/
+def linearCost (c s d : ℝ) := (1-s)*d + c^2/(8*d)
+
+/-- Quadratic coefficient for the scaled trial. -/
+def squareCost (c s d : ℝ) := s*d^2 + c^2/(8*s)
+
+private theorem scaled_cost {c s d y : ℝ} (hd : 0 < d) (hy : 0 < y)
+    (hs : 0 < s) (hu : s ≤ 1) :
+    base s (d*y) + rate c s (d*y)*y^2 ≤
+      linearCost c s d * y + squareCost c s d * y^2 := by
+  have hx := mul_pos hd hy
+  have hb : base s (d*y) ≤ (1-s)*(d*y) + s*(d*y)^2 := by
+    have h : base s (d*y) = (1-s)*(d*y) + s*(d*y)^2/(1+d*y) := by
+      unfold base
+      field_simp
+      ring
+    rw [h]
+    exact add_le_add le_rfl (div_le_self (by positivity) (by linarith only [hx]))
+  have hq : (1+d*y)/(d*y*(1+d*y)+s) ≤ 1/s := by
+    rw [div_le_div_iff₀ (by positivity) hs]
+    linarith only [mul_le_mul_of_nonneg_left hu hx.le, sq_nonneg (d*y)]
+  have hr : rate c s (d*y) ≤ c^2/8*(1/(d*y) + 1/s) :=
+    mul_le_mul_of_nonneg_left (add_le_add le_rfl hq) (by positivity)
+  refine (add_le_add hb (mul_le_mul_of_nonneg_right hr (sq_nonneg y))).trans_eq ?_
+  unfold linearCost squareCost
+  field_simp
+  ring
+
+/-- For 0 < s ≤ 1 take the dual variable d·‖V‖.
+The linear term can now use Janson's first moment estimate. -/
+theorem quarter_turn_scaled {h k h' k' : ℂ} (hk : Phases h k) (hk' : Phases h' k')
+    (c : ℝ) (W V : ℂ) {d s : ℝ} (hd : 0 < d) (hs : 0 < s) (hu : s ≤ 1)
+    (hw : s ≤ ‖W‖^2) :
+    (loss c W V h k + loss c (Complex.I*W) V h' k') / 2 ≤
+      linearCost c s d * ‖V‖ + squareCost c s d * ‖V‖^2 := by
+  rcases eq_or_ne V 0 with rfl | hv
+  · simp [loss, dot]
+    linarith only [sq_nonneg ‖h-W‖, sq_nonneg ‖h'-Complex.I*W‖]
+  have hy := norm_pos_iff.mpr hv
+  exact (quarter_turn hk hk' c W V (mul_pos hd hy) hs.le hw).trans (scaled_cost hd hy hs hu)
+
 end
 end Grothe.LowerAnalytic.RadialGame

@@ -1,3 +1,4 @@
+import Grothe.Lower.HalfTiltNode
 import Grothe.LowerAnalytic.RadialGame.Annulus
 
 /-!
@@ -14,7 +15,7 @@ set_option warningAsError true
 
 namespace Grothe.LowerAnalytic.RadialGame
 
-open MeasureTheory Real CapTab
+open MeasureTheory Real CapTab Grothe.Lower
 
 def radiusQ (a b t : ℚ) := t*(a+b-b*t/2)^2
 
@@ -23,7 +24,13 @@ def radiusMin (a b u v : ℚ) :=
 
 def trial (i : ℕ) : ℚ := ((i : ℚ) + 1)/100000
 
-def price (c s d : ℚ) := d - d*s/(1+d) + c^2/8*(1/d + (1+d)/(d*(1+d)+s))
+/-- The constant trial is always available. On 0 < s ≤ 1 we can also
+scale the trial by the remote modulus and use its first moment. -/
+def price (c s d : ℚ) :=
+  let fixed := d - d*s/(1+d) + c^2/8*(1/d + (1+d)/(d*(1+d)+s))
+  if 0 < s ∧ s ≤ 1 then
+    min fixed (((1-s)*d + c^2/(8*d)) * TiltPrice.meanCap + (s*d^2 + c^2/(8*s)))
+  else fixed
 
 def charge (p u v : ℚ) :=
   let U := expNegEnc u
@@ -39,7 +46,8 @@ def fee (a b c step : ℚ) : ℚ → List ℕ → ℚ
 /-- An upper price for a conditional mean in two frames. -/
 def Priced (a b c : ℝ) (G : ℂ → ℝ) : Prop :=
   ∀ᵐ z ∂gaussC, ∀ s d : ℝ, 0 ≤ s → s ≤ R a b (‖z‖^2) → 0 < d →
-    G z ≤ base s d + rate c s d
+    G z ≤ base s d + rate c s d ∧
+    (0 < s → s ≤ 1 → G z ≤ linearCost c s d * TiltPrice.meanCap + squareCost c s d)
 
 private theorem radiusMin_sound {a b u v : ℚ} {t : ℝ} (hb : 0 ≤ b) (hu : 0 ≤ u)
     (hl : (u : ℝ) ≤ t) (hr : t ≤ (v : ℝ)) :
@@ -79,7 +87,7 @@ private theorem tail {a b c : ℝ} {G : ℂ → ℝ} (hc : 0 < c)
   have hh : ∀ᵐ z ∂gaussC, outside u z * G z ≤ outside u z * c := by
     filter_upwards [hg] with z hz
     refine mul_le_mul_of_nonneg_left ?_ (by unfold outside; split <;> norm_num)
-    refine (hz 0 (c/2) le_rfl (by unfold R; positivity) (by positivity)).trans ?_
+    refine (hz 0 (c/2) le_rfl (by unfold R; positivity) (by positivity)).1.trans ?_
     unfold base rate
     apply le_of_eq
     field_simp
@@ -110,10 +118,15 @@ private theorem fee_sound {a b c step : ℚ} {G : ℂ → ℝ} (hb : 0 ≤ b) (h
     filter_upwards [hg] with z hz
     intro hl hr
     obtain ⟨hn,hr'⟩ := radiusMin_sound (a := a) hb hu hl hr
-    refine (hz _ (trial i) hn hr' (by unfold trial; positivity)).trans ?_
-    unfold price base rate
-    push_cast
-    exact le_rfl
+    have h := hz _ (trial i) hn hr' (by unfold trial; positivity)
+    unfold price
+    dsimp only
+    split
+    next hp =>
+      push_cast
+      exact le_min h.1 (h.2 (Rat.cast_pos.mpr hp.1) (by exact_mod_cast hp.2))
+    · push_cast
+      exact h.1
 
 theorem integral_le_fee {a b c step : ℚ} {G : ℂ → ℝ} (hb : 0 ≤ b) (hc : 0 < c)
     (hs : 0 ≤ step) (hg : Priced a b c G) (hi : Integrable G gaussC)

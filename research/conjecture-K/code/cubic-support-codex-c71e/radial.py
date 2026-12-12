@@ -23,8 +23,8 @@ LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
 SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
 rice = OLD["rice"]
-E, CAP = Q(".7554"), Q(".713136645")
-START, END = Q(".733"), Q(".799")
+E, CAP = Q(".7556"), Q(".7131362")
+START, END = Q(".731"), Q(".799")
 
 
 def low():
@@ -57,9 +57,9 @@ def low():
 
 
 def annular_trial(s, c):
-    """Bisect the price derivative in exact rationals to propose a trial.
+    """Bisect the constant trial price derivative in exact rationals to propose a trial.
 
-    With u = d + s/(1+d), the price is u - s + (c²/8)(1/d + 1/u).
+    With u = d + s/(1+d), the constant trial costs u - s + (c²/8)(1/d + 1/u).
     Round to the nearest 1/100000, then undo the +1 in Lean's trial.
     A derivative zero need not be optimal. We certify the rounded price.
     """
@@ -80,7 +80,9 @@ def radial(emit=False):
     """Reconstruct the schedules and bound the signed annular charges."""
     folder = ANALYTIC / "RadialGame"
     forms = (folder / "Forms.lean").read_text()
-    step = Q(1, 288)
+    step = Q(1, 240)
+    moment = OLD["MEAN"]
+    assert moment**2 >= PI4
     scale = 10**30
     left = sum((-step)**j / factorial(j) for j in range(12))
     right = left + step**12 / factorial(12)
@@ -92,14 +94,20 @@ def radial(emit=False):
             continue
         assert c > 0 and b >= 0 and r == 0 and a+b-7*b/2 >= 0
         lo, hi, total = Q(1), Q(1), Q(0)
+        scaled = 0
         schedule = []
-        for i in range(2016):
+        for i in range(1680):
             s = min(t*(a+b-b*t/2)**2 for t in (i*step, (i+1)*step))
             index = annular_trial(s, c)
             schedule.append(index)
             d = Q(index + 1, 100000)
             assert d > 0
             price = d - d*s/(1+d) + c*c/8 * (1/d + (1+d)/(d*(1+d)+s))
+            if 0 < s <= 1:
+                other = moment*((1-s)*d + c*c/(8*d)) + s*d*d + c*c/(8*s)
+                if other < price:
+                    price = other
+                    scaled += 1
             lo2 = Q((lo*left*scale)//1, scale)
             hi2 = Q(ceil(hi*right*scale), scale)
             total += price * (hi-lo2 if price >= 0 else lo-hi2)
@@ -112,7 +120,7 @@ def radial(emit=False):
             print(json.dumps(schedule))
             continue
         assert bound < D and D == Q(units, 10**8), (name, D, units)
-        print(name, len(schedule), "annuli plus tail, D =", D)
+        print(name, len(schedule), "annuli,", scaled, "scaled trials, D =", D)
     assert set(planes) == {"projection", "small", "middle"}
     return planes
 
@@ -137,7 +145,7 @@ def middle(energy):
         end = START
         for a, b, name, (w, bound), y, method in cells:
             assert end == a < b and (name == "origin" or lo > 0)
-            assert 0 <= y <= Q(".937") and prices.setdefault(w, bound) == bound
+            assert 0 <= y <= Q(".933") and prices.setdefault(w, bound) == bound
             end = b
             r0, r1, r2 = planes[name]
             D, u, v, c, r = energy[method]
@@ -183,12 +191,12 @@ def high():
         assert max(left[1], right[1]) <= mid[0]
         assert 2*mid[1] - min(left[0], right[0]) <= price
         assert m*price + 2*(m*beta)**2/E <= c
-        if lo == Q(".842"):
+        if lo == Q(".84275"):
             c0, b0, beta0 = prior
             cm = (c0+3*c)/4 - 3*(beta0-m*beta)**2/(8*E)
             bm = (b0+3*b)/4
-            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".84395")))
-            lo = Q(".84395")
+            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".84436")))
+            lo = Q(".84436")
             assert lo < hi
         values.extend((c+b*t+t*t, t) for t in (lo, hi))
         prior = c, b, m*beta

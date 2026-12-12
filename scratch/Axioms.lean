@@ -349,6 +349,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.RadialGame.integral_le_fee
 #print axioms Grothe.LowerAnalytic.RadialGame.planes
 #print axioms Grothe.LowerAnalytic.RadialGame.quarter_turn
+#print axioms Grothe.LowerAnalytic.RadialGame.quarter_turn_scaled
 #print axioms Grothe.LowerAnalytic.RadialGame.remote_loss
 #print axioms Grothe.LowerAnalytic.RadialGame.schedules_checked
 #print axioms Grothe.LowerAnalytic.TintNu_grid

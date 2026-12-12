@@ -43,15 +43,17 @@ The rectangle checks in
 
 The two [radial estimates](../Grothe/LowerAnalytic/RadialGame/Prices.lean)
 use `Grothe.LowerAnalytic.RadialGame.schedules_checked`. For each estimate, 24 steps of rational
-bisection propose one dual variable on each of 2,016 consecutive intervals of width $1/288$ in the squared
-radius. The [checker](../Grothe/LowerAnalytic/RadialGame/Checker.lean) bounds
-the signed sum with outward-rounded exponential differences and adds the tail
+bisection propose one dual variable on each of 1,680 consecutive intervals of width $1/240$ in the squared
+radius. Where $0<s\le1$ for the lower bound $s$ on the squared visible modulus,
+the [checker](../Grothe/LowerAnalytic/RadialGame/Checker.lean) takes the smaller of the
+constant price and the price obtained by scaling the dual variable by the remote modulus.
+It bounds the signed sum with outward-rounded exponential differences and adds the tail
 from $7$ to infinity. The pointwise, integration and energy inequalities use
 only the standard Lean axioms.
 
 The prescribed-radius comparisons use
 [`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
-It checks the rational intervals for 15 radii and nine triples.
+It checks the rational intervals for 19 radii and nine triples.
 The [integer rule](../Grothe/LowerAnalytic/HalfTiltInteger.lean) evaluates a
 polynomial times a rounded exponential at rational nodes. Lean proves the
 truncation, quadrature and rounding estimates separately. The thirteen nodes,

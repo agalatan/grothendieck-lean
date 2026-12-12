@@ -17,7 +17,7 @@ namespace Grothe.LowerAnalytic.HalfTilt
 
 open Real
 
-/-- The expected values at the fifteen radii and uniform bounds on the
+/-- The expected values at the nineteen radii and uniform bounds on the
 nine upper bands. No arbitrary-dimensional Gaussian space occurs here. -/
 structure RicePrices : Prop where
   sphere : ∀ j ∈ gridTrials, rice 0.8129036 0.1346442 ((j.w : ℝ)^2) ≤ (j.B : ℝ)
@@ -73,7 +73,7 @@ theorem profiles_of_base (hc : BaseComparison) (hp : RicePrices) : ProfileCompar
     (sq_nonneg (‖(remote n).starProjection G‖ / (b.scale : ℝ)))
   have hbase := hc b.profile ha n hn
   rw [hl, hβ, hp₀] at hbase
-  obtain ⟨ξ, hξ, hcost⟩ := scale_trial (remote n) (by norm_num : (0 : ℝ) < 7554/10000)
+  obtain ⟨ξ, hξ, hcost⟩ := scale_trial (remote n) (by norm_num : (0 : ℝ) < 7556/10000)
     (scale_pos hb) (scale_price hb) (visible n b.baseLinear b.baseCubic) G hG
     (B := rice b.baseLinear b.baseCubic ((‖(remote n).starProjection G‖ / (b.scale : ℝ))^2)) (by
       intro g hg he

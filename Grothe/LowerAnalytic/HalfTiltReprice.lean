@@ -42,11 +42,8 @@ private theorem choose_node (a : TiltPrice) {Ψ : ℝ → ℝ}
     rw [hy, ← Real.sqrt_sq (norm_nonneg _), Complex.sq_norm, Complex.normSq_mk, radU]
     simp only [map_add, map_mul]
   have hmean : ∫ y, √(eval y (radU A B)) ∂(stdGaussian (n+n)) ≤ TiltPrice.meanCap := by
-    have hp : √Real.pi < 2 * (TiltPrice.meanCap : ℝ) :=
-      (Real.sqrt_lt' (by norm_num [TiltPrice.meanCap])).mpr (by
-        norm_num [TiltPrice.meanCap]
-        linarith only [Real.pi_lt_d20])
-    linarith only [hp, first_moment_lt_sqrt_pi_div_two_unit A B hA hAA hcirc]
+    exact (first_moment_lt_sqrt_pi_div_two_unit A B hA hAA hcirc).le.trans
+      TiltPrice.sqrt_pi_div_two_le_meanCap
   obtain ⟨hσ, hb⟩ := a.node hm hs hmean hc
   let σ : ℝ := a.radius
   let q := (σ : ℂ) • u

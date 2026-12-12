@@ -1,12 +1,13 @@
 import Grothe.LowerAnalytic.FibreIntegral
+import Grothe.LowerAnalytic.WitnessCap
 import Grothe.LowerAnalytic.RadialGame.Checker
 
 /-!
 # A radial estimate with a remote test
 
 Condition first on the visible complex Gaussian. A quarter turn rotates
-the visible polynomial and preserves the remote function. After integrating
-over the remote space only its second moment remains.
+the visible polynomial and preserves the remote function. On each annulus we can use
+either the unit second moment alone or both moments of the remote cubic.
 
 Agent-ID: codex-4db8, #1373.
 -/
@@ -55,6 +56,7 @@ private lemma average {F : ℂ → ℝ} (hi : Integrable F gaussC) :
   ring
 
 private lemma conditional {a b c : ℝ} {q : L2G n} (hq : ‖q‖ = 1)
+    (hmoment : ∫ y, ‖q y‖ ∂stdGaussian (n+n) ≤ TiltPrice.meanCap)
     {F : (Fin (n+n) → ℝ) → ℂ → ℝ}
     (hi : ∀ᵐ z ∂gaussC, Integrable (fun y ↦ F y z) (stdGaussian (n+n)))
     (hf : ∀ᵐ z ∂gaussC, ∀ᵐ y ∂(stdGaussian (n+n)), ∃ h k, Phases h k ∧
@@ -65,25 +67,46 @@ private lemma conditional {a b c : ℝ} {q : L2G n} (hq : ‖q‖ = 1)
     rot_mp.quasiMeasurePreserving.ae hf] with z hi₁ hi₂ hz hz'
   intro s d hs hr hd
   rw [vis_norm] at hr
-  have hm : ∀ᵐ y ∂stdGaussian (n+n), (F y z + F y (Complex.I*z))/2 ≤
-      base s d + rate c s d * ‖q y‖^2 := by
-    filter_upwards [hz, hz'] with y hy hy'
-    obtain ⟨h,k,hk,e⟩ := hy
-    obtain ⟨h',k',hk',e'⟩ := hy'
-    rw [e, e', vis_rot]
-    exact quarter_turn hk hk' c _ _ hd hs hr
-  have he := integral_mono_ae ((hi₁.add hi₂).div_const 2)
-    ((integrable_const _).add ((sq_int q).const_mul _)) hm
-  simp only [Pi.add_apply] at he
-  rw [integral_div, integral_add hi₁ hi₂, integral_add (integrable_const _)
-      ((sq_int q).const_mul _), integral_const_mul, ← norm_sq_eq_integral q, hq] at he
-  simpa using he
+  constructor
+  · have hm : ∀ᵐ y ∂stdGaussian (n+n), (F y z + F y (Complex.I*z))/2 ≤
+        base s d + rate c s d * ‖q y‖^2 := by
+      filter_upwards [hz, hz'] with y hy hy'
+      obtain ⟨h,k,hk,e⟩ := hy
+      obtain ⟨h',k',hk',e'⟩ := hy'
+      rw [e, e', vis_rot]
+      exact quarter_turn hk hk' c _ _ hd hs hr
+    have he := integral_mono_ae ((hi₁.add hi₂).div_const 2)
+      ((integrable_const _).add ((sq_int q).const_mul _)) hm
+    simp only [Pi.add_apply] at he
+    rw [integral_div, integral_add hi₁ hi₂, integral_add (integrable_const _)
+        ((sq_int q).const_mul _), integral_const_mul, ← norm_sq_eq_integral q, hq] at he
+    simpa using he
+  · intro hs0 hu
+    have hm : ∀ᵐ y ∂stdGaussian (n+n), (F y z + F y (Complex.I*z))/2 ≤
+        linearCost c s d * ‖q y‖ + squareCost c s d * ‖q y‖^2 := by
+      filter_upwards [hz, hz'] with y hy hy'
+      obtain ⟨h,k,hk,e⟩ := hy
+      obtain ⟨h',k',hk',e'⟩ := hy'
+      rw [e, e', vis_rot]
+      exact quarter_turn_scaled hk hk' c _ _ hd hs0 hu hr
+    have hiY := ((Lp.memLp q).integrable one_le_two).norm
+    have he := integral_mono_ae ((hi₁.add hi₂).div_const 2)
+      ((hiY.const_mul _).add ((sq_int q).const_mul _)) hm
+    simp only [Pi.add_apply] at he
+    rw [integral_div, integral_add hi₁ hi₂, integral_add (hiY.const_mul _)
+        ((sq_int q).const_mul _), integral_const_mul, integral_const_mul,
+        ← norm_sq_eq_integral q, hq, one_pow, mul_one] at he
+    refine he.trans (add_le_add (mul_le_mul_of_nonneg_left hmoment ?_) le_rfl)
+    unfold linearCost
+    have : 0 ≤ 1-s := sub_nonneg.mpr hu
+    positivity
 
-/-- The trial works for every remote L² unit vector, without any chaos restriction. -/
+/-- A unit remote cubic has first moment below √π/2 by Janson's inequality.
+The rational majorant is used only for the scaled trials. -/
 theorem remote_loss {h k : L2G (n+1)}
     (hf : h+k ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hg : h-k ∈ Unimod (stdGaussian ((n+1)+(n+1))))
-    {q : L2G n} (hq : ‖q‖ = 1)
+    {q : L2G n} (hq : ‖q‖ = 1) (hq3 : q ∈ H21 n)
     {a b c step : ℚ} (hb : 0 ≤ b) (hc : 0 < c) (hs : 0 ≤ step)
     (ds : List ℕ) (hh : ds.length * step ≤ 1024) :
     (c : ℝ)*(inner ℂ (T n 0 q) k).re - ‖h - center n a b‖^2 ≤
@@ -131,7 +154,10 @@ theorem remote_loss {h k : L2G (n+1)}
     rfl
   have ha := average hI.integral_prod_right
   rw [he, ← mp.integral_comp' H, integral_prod_symm _ hI, ← ha.2]
-  exact integral_le_fee hb hc hs (conditional hq hI.prod_left_ae he') ha.1 ds hh
+  have hmoment : ∫ y, ‖q y‖ ∂stdGaussian (n+n) ≤ TiltPrice.meanCap := by
+    exact (integral_norm_H21_lt_sqrt_pi_div_two_unit n hq3 hq).le.trans
+      TiltPrice.sqrt_pi_div_two_le_meanCap
+  exact integral_le_fee hb hc hs (conditional hq hmoment hI.prod_left_ae he') ha.1 ds hh
 
 end
 end Grothe.LowerAnalytic.RadialGame
