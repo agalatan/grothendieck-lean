@@ -23,8 +23,8 @@ LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
 SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
 rice = OLD["rice"]
-E, CAP = Q(".7557"), Q(".713136025")
-START, END = Q(".730"), Q(".799")
+E, CAP = Q(".7563"), Q(".7131355")
+START, END = Q(".726"), Q(".801")
 
 
 def low():
@@ -159,7 +159,7 @@ def middle(energy):
         end = START
         for a, b, name, (w, bound), y, method in cells:
             assert end == a < b and (name == "origin" or lo > 0)
-            assert 0 <= y <= Q(".930") and prices.setdefault(w, bound) == bound
+            assert 0 <= y <= Q(".920") and prices.setdefault(w, bound) == bound
             end = b
             r0, r1, r2 = planes[name]
             D, u, v, c, r = energy[method]
@@ -181,22 +181,21 @@ def middle(energy):
 
 
 def high():
+    """Both trials use the same physical cubic. Its nonremote energy cancels."""
     source = (ANALYTIC / "HalfTiltGlobal.lean").read_text()
-    table = source.split("def bands : List Band := [", 1)[1].split("]", 1)[0]
-    for name in ("beforePeak", "firstPeak"):
-        row = source.split("def " + name + " : Band :=", 1)[1].split("\n\n", 1)[0]
-        table = table.replace(name, row)
-    previous, values = END, []
-    for line in re.findall(r"⟨([-0-9., ]+)⟩", table):
-        lo, hi, c, b, a, x, h, price = map(Q, line.split(", "))
-        assert previous == lo < hi and a == 1
-        previous = hi
-        ell, beta = SIX if lo < Q(".83") else SEVEN if lo < Q(".84") else PEAK
-        base = BASE if lo < Q(".84") else Q(".7564")
-        limit = Q(".098") if lo < Q(".83") else Q(".064")
-        m = -b/(2*ell)
-        assert m > 0 and m/E >= 1/base + Q(".315")*max(0, m-1)
-        assert E**2*(PI4-lo**2) <= m**2*limit and 0 < h < x
+    table = source.split("def intervals : List Interval := [", 1)[1].split("]", 1)[0]
+    table = re.sub(r"single ([0-9.]+) ([0-9.]+) (⟨[^⟩]+⟩)", r"⟨\1, \2, 1, \3, \3⟩", table)
+    rows = json.loads("[" + table.replace("⟨", "[").replace("⟩", "]") + "]", parse_float=Q)
+    trials = {}
+
+    def check(row, m, x, h, price):
+        key = (row, m, x, h, price)
+        if key in trials:
+            return trials[key]
+        ell, beta = {6: SIX, 7: SEVEN, 8: PEAK}[row]
+        start, limit = (Q(".801"), Q(".098")) if row == 6 else (Q(".837"), Q(".064"))
+        base = Q(".7564") if row == 8 else BASE
+        assert m > 0 and E**2*(PI4-start**2) <= m**2*limit and 0 < h < x
 
         def priced(v):
             return [z-m/E*v for z in rice(ell, beta, v)]
@@ -204,21 +203,27 @@ def high():
         left, mid, right = map(priced, (x-h, x, x+h))
         assert max(left[1], right[1]) <= mid[0]
         assert 2*mid[1] - min(left[0], right[0]) <= price
-        assert m*price + 2*(m*beta)**2/E <= c
-        if lo == Q(".84352"):
-            c0, b0, beta0 = prior
-            w = Q(331, 400)
-            cm = (1-w)*c0+w*c - 2*w*(1-w)*(beta0-m*beta)**2/E
-            bm = (1-w)*b0+w*b
-            values.extend((cm+bm*t+t*t, t) for t in (lo, Q(".84456")))
-            lo = Q(".84456")
-            assert lo < hi
-        values.extend((c+b*t+t*t, t) for t in (lo, hi))
-        prior = c, b, m*beta
-    assert previous == Q(".887") and previous**2 > PI4 and len(values) == 20
+        residual = (1/base + Q(".315")*max(0, m-1))/m - 1/E
+        trials[key] = start, m*price, m*ell, m*beta, residual
+        return trials[key]
+
+    previous, values, mixed = END, [], 0
+    for lo, hi, w, a, b in rows:
+        assert previous == lo < hi and 0 <= w <= 1
+        previous = hi
+        x, y = check(*a), check(*b)
+        assert max(x[0], y[0]) <= lo
+        cost, ell, beta, residual = [w*s + (1-w)*t for s, t in zip(x[1:], y[1:])]
+        assert residual <= 0
+        if a != b:
+            mixed += 1
+        for t in (lo, hi):
+            values.append((t*t - 2*ell*t + cost + 2*beta**2/E, t))
+    assert previous == Q(".887") and previous**2 > PI4
     worst, switch = max(values)
     assert worst < CAP
-    print(len(values)//2, "high intervals, maximum", worst, "at", switch, "slack", CAP-worst)
+    print(len(rows), "high intervals,", mixed, "mixed,", len(trials), "Rice triples")
+    print("Maximum", worst, "at", switch, "slack", CAP-worst)
 
 
 if __name__ == "__main__":

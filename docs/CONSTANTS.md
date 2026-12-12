@@ -8,11 +8,11 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4022570238 < K \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4022580561 < K \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.4022570238` | `14022570238 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| lower bound (strict) | `1.4022580561` | `14022580561 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
 | upper bound (weak, $\le$) | `1.4044791474` | `14044791474 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
@@ -20,7 +20,7 @@ $$1.4022570238 < K \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 ```lean
 theorem main_bounds :
-    (14022570238 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14022580561 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044791474 / 10000000000
 ```
 
@@ -32,7 +32,7 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `40000000 / 28525441` | $1.402257023826555389\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
+| lower endpoint ($\le K$) | `2000000 / 1426271` | $1.402258056147814826\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
 | upper bound ($K \le$) | $10^{30}/712007723234358754079090906603$ | $1.404479147301114340\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
@@ -57,15 +57,15 @@ bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
 
-The witness $T=P_{1,0}-(7557/10000)P_{2,1}$ has vector payoff tending to one.
+The witness $T=P_{1,0}-(7563/10000)P_{2,1}$ has vector payoff tending to one.
 The [finite-matrix transfer](../Grothe/LowerAnalytic/HalfTiltResult.lean) thus gives $K\ge1/B$.
 The [rational certificate](../Grothe/Lower/Cert/HalfTilt.lean) checks the reciprocal and its strict rounding.
 
 | Quantity | Exact value | Role |
 |---|---|---|
-| $\varepsilon$ | `7557 / 10000` | magnitude of the cubic multiplier |
-| $B$ | `28525441 / 40000000` | scalar payoff cap |
-| $1/B$ | `40000000 / 28525441` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
+| $\varepsilon$ | `7563 / 10000` | magnitude of the cubic multiplier |
+| $B$ | `1426271 / 2000000` | scalar payoff cap |
+| $1/B$ | `2000000 / 1426271` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
 
 The [sector certificate](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
 and the [variation comparison](../Grothe/LowerAnalytic/HalfTiltResult.lean)
@@ -76,9 +76,9 @@ Elsewhere the [reference fit](../Grothe/LowerAnalytic/HalfTiltODEReference.lean)
 costs at most $0.001s^2$ in the reference and the two responses.
 The remaining $0.999s^2$ covers the vertex bounds and interpolation.
 The [Rice enclosures](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supply
-the prices at 20 prescribed radii and three samples for each of the nine high bands.
-After mixing on the overlap, the largest value at an endpoint is
-$55713751948665611/78125000000000000$ at $t=0.8452156$.
+the prices at 24 prescribed radii and three samples for each of 12 dilated profiles.
+The largest high-range endpoint value occurs at $t=0.8445778$. Its gap below $B$ is
+$594149965626491143748742237/12605000000000000000000000000000000000$.
 The [exact replay](../research/conjecture-K/code/cubic-support-codex-c71e/radial.py)
 checks the intervals, the prices and the strict rounding of the reciprocal.
 
@@ -87,12 +87,13 @@ checks the intervals, the prices and the strict rounding of the reciprocal.
 The [node caps](CAPS.md) apply to
 $T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$.
 The normalized row coefficients are $\hat\varepsilon=25/31$ and $\hat\nu=47/1953$.
-For $t\le 0.730$ the [low-amplitude calculation](../Grothe/LowerAnalytic/HalfTiltRetune.lean)
+For $t\le 0.726$ the [low-amplitude calculation](../Grothe/LowerAnalytic/HalfTiltRetune.lean)
 retains the square in each row and checks five intervals with endpoints
-$0, 29/100, 1/2, 63/100, 18/25, 730/1000$. On the last interval rows 3 and 4 have weights $1/4$ and $3/4$.
-On $[0.730,0.799]$ the [Stein estimates](../Grothe/Lower/HalfTiltNode.lean) for row 4
+$0, 29/100, 1/2, 63/100, 18/25, 726/1000$. On the last interval rows 3 and 4 have weights $1/4$ and $3/4$.
+On $[0.726,0.801]$ the [Stein estimates](../Grothe/Lower/HalfTiltNode.lean) for row 4
 use the sharp first moment bound $\sqrt{\pi}/2<0.886226926$ and Schur cost $0.12678\sigma^2$.
-The eight scales $\sigma=0.14,0.205,0.235,0.265,0.295,0.325,0.355,0.37$
+The fourteen scales
+$\sigma\in\{140,205,235,245,255,265,275,285,295,310,325,340,355,370\}/1000$
 together with the zero trial and the uniform row 4 bound enter the
 [fixed-radius calculation](../Grothe/Lower/HalfTiltGrid.lean).
 Write $z$ for the visible cubic pairing and $\tau$ for the remote norm.
@@ -102,15 +103,17 @@ give $\|k\|_2^2\le D-2at+bz-c\tau$ with these exact coefficients.
 | $D$ | $a$ | $b$ | $c$ |
 |---:|---:|---:|---:|
 | 1.84593202 | 0.88948 | 0.31256 | 0.0698 |
-| 1.79261201 | 0.849 | 0.295 | 0.106 |
+| 1.80484848 | 0.83773 | 0.29088 | 0.17249 |
 
 Each estimate uses 1,680 annuli of width $1/240$ in the squared radius and the remaining tail.
 Where the lower bound $s$ on $|W|^2$ satisfies $0<s\le1$, the directional trial uses
 $\mathbb E|\Re(\bar U V)|\le 1/\sqrt\pi\le 56419/100000$ for every unit complex number $U$
 and every unit remote cubic $V$.
-Above $0.799$ the [nine profile bands](../Grothe/LowerAnalytic/HalfTiltGlobal.lean)
-reach $0.887$. The two profiles that overlap on $[0.84352,0.84456]$ are mixed with weights
-$69/400$ and $331/400$. The last band extends beyond the maximum possible amplitude $\sqrt\pi/2$.
+From $t=0.801$ the [eight intervals](../Grothe/LowerAnalytic/HalfTiltGlobal.lean)
+reach $0.887$. Four of them mix profiles 7 and 8. In order, the weights on profile 7 are
+$0.659562,0.23069,0.14335,0.094736$. For scale $m$ and base price $p_0$, the coefficient
+of the squared norm off the remote subspace is
+$(p_0+0.315\max(m-1,0))/m-1/\varepsilon$. Its weighted average is nonpositive on each interval.
 
 The mass row uses $\lambda=1/2$, $c=2\hat\nu+\lambda=2141/3906$ and $\delta=3/4$.
 At witness scale $\tau$, its potential $\varphi_c(\tau v/\delta)$ changes from quadratic to affine
