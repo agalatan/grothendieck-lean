@@ -21,7 +21,7 @@ D = 1 << BITS
 DATA = json.loads((HERE / "map.json").read_text())
 
 
-def coefficients():
+def read_cells(path):
     s = (ROOT / "Grothe/Upper/Rounding/Data/CayleyTCellData.lean").read_text()
     edges = list(
         map(
@@ -37,7 +37,7 @@ def coefficients():
     assert len(edges) == 161 and edges[0] == 0 and edges[-1] == 1536
     assert all(x < y for x, y in zip(edges, edges[1:]))
     # Mixed first differences. Four blocks of 160 rows in increasing harmonic order.
-    lines = (HERE / "sines.txt").read_text().splitlines()
+    lines = path.read_text().splitlines()
     assert len(lines) == 640
     cells = [[] for _ in range(25600)]
     for k in range(4):
@@ -50,6 +50,11 @@ def coefficients():
                 row += x
                 col[j] += row
                 cells[i * 160 + j].append(col[j])
+    return edges, cells
+
+
+def coefficients():
+    edges, cells = read_cells(HERE / "sines.txt")
     cre = [[0] * len(cells) for _ in range(36)]
     for i, sine in enumerate(cells):
         assert len(sine) == 4 and 2 * sum(map(abs, sine)) <= D
@@ -69,7 +74,7 @@ def coefficients():
     return edges, cre
 
 
-def transform(edges, cre):
+def transform(edges, cre, *, data=DATA):
     binom = [[comb(i, k) for k in range(i + 1)] for i in range(252)]
     lag = g._lag_mids_dyad256(edges, 18, sh_lag_bits=416)
     # gamma midpoints are on 2^-512. The second division shifts another 48 bits.
@@ -85,5 +90,5 @@ def transform(edges, cre):
         gm = dict(pool.imap_unordered(g._gmid_worker, range(36)))
     print("Gamma widths checked", flush=True)
     return g._compute_rows_from_gmid(
-        tuple(DATA["cell_params"]), binom, [gm[i] for i in range(36)]
+        tuple(data["cell_params"]), binom, [gm[i] for i in range(36)]
     )

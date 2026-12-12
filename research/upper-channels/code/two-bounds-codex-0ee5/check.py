@@ -107,7 +107,7 @@ def head(rows, p, q):
     return f
 
 
-def check_linear(edges, cr, rows):
+def check_linear(edges, cr, rows, *, data=DATA):
     """Check both first moments directly against the two degree-one energy entries."""
     r = [arb(Q(a, 256)) for a in edges]
     mass = [(-x * x).exp() for x in r]
@@ -128,7 +128,7 @@ def check_linear(edges, cr, rows):
         )
         / 2**88
     )
-    a, b, h, d, _, g = DATA["cell_params"]
+    a, b, h, d, _, g = data["cell_params"]
     for i, val in enumerate([(a * x - b * d * y / g) / h, (b * x + a * d * y / g) / h]):
         lo, hi = rows[i][1][0][1]
         assert arb(Q(lo, 2**128)) <= val * val and val * val <= arb(Q(hi, 2**128))

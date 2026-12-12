@@ -159,9 +159,9 @@ def proposal(node, trial, o, rows, t, u):
     return min(A, max(Q(0), Q(round(x * 10000), 10000)))
 
 
-def middle(trials, nodes, log):
+def middle(trials, nodes, log, *, left=start, limit=limit):
     require(0 < rt[0] and rt[0] ** 2 < 2 < rt[1] ** 2 and bB < 0)
-    require(start**2 + Q(60, 100) ** 2 > PI4)
+    require(0 <= left < stop and left**2 + Q(60, 100) ** 2 > PI4)
     stats = []
 
     def cover(tl, th, ul, uh, depth):
@@ -196,7 +196,7 @@ def middle(trials, nodes, log):
             cover(tl, th, ul, u, depth + 1)
             cover(tl, th, u, uh, depth + 1)
 
-    cover(start, stop, Q(0), Q(6, 10), 0)
+    cover(left, stop, Q(0), Q(6, 10), 0)
     print("Frozen cover", len(stats), "worst", show(max(stats)[0]), flush=True)
     for i, tag in [(1, "supports"), (2, "nodes"), (3, "weights")]:
         print(tag, sorted(set(x[i] for x in stats)), flush=True)

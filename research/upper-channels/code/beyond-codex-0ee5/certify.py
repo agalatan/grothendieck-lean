@@ -19,8 +19,8 @@ S = 10**15
 N, M = 112, 144
 
 
-def differences():
-    lines = (HERE / "phase.txt").read_text().splitlines()
+def differences(path):
+    lines = path.read_text().splitlines()
     assert len(lines) == 7 * N
     out = []
     for block in range(7):
@@ -49,7 +49,7 @@ def multiply(a, b):
     return list(zip(re, im))
 
 
-def reflected():
+def reflected(*, path=HERE / "phase.txt", bits=DATA["bits"]):
     wt = g._parse_wide_tiger_data(
         ROOT / "Grothe/Upper/Rounding/Data/WideTigerData.lean"
     )
@@ -57,11 +57,10 @@ def reflected():
     assert (wt["n_modes"], wt["m_center"], len(u), len(v)) == (64, 31, N + 1, M + 1)
     assert max(u + v) <= 6 * 256
     assert all(len(a) == M * N for a in wt["cre"] + wt["cim"])
-    bits = DATA["bits"]
     B = 2**bits
     re = [[] for _ in range(82)]
     im = [[] for _ in range(82)]
-    for j, row in enumerate(differences()):
+    for j, row in enumerate(differences(path)):
         assert abs(row[0]) + 2 * sum(map(abs, row[1:])) <= B
         # U = i B theta, X = exp(i(alpha-beta)).
         U = [(0, 0)] * 7

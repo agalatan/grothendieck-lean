@@ -25,16 +25,16 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4022124463 < K_G^ℂ ≤ 1.4044791474 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
-the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7523/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
+**Why it matters.** The proved bounds are 1.4022467891 < K_G^ℂ ≤ 1.4044791474 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
+the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7543/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
 1.4022; no certificate with this witness exceeds 1.4022581233.
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.14).** At $\varepsilon=7523/10000$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.7131586962$ over the whole amplitude range. Its reciprocal is $5000000000/3565793481>1.4022124463$.
-The key is to retain the dependence on the remote norm $\tau$ in row 4. In each moment cell a stored node of scale $\sigma\ge r$ supplies a line of slope $-2\sigma$. Checking it at a threshold $u$ bounds it by a line of slope $-2r$ for every $\tau\ge u$. The [two row 4 choices](sources/cubic-envelope-codex-c71e/PROOF.md) handle the low and high ends of the difficult region. Mixing these prices with a fixed test at $.752$ gives the required coefficient $.7523$ on the cubic energy. The [exact replay](code/cubic-envelope-codex-c71e/verify.py) checks all rectangles and the ten upper bands. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) at $.752$ uses archived rows and §7.5.17.
+**A global cubic comparison (8.15).** At $\varepsilon=7543/10000$, the [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives the scalar cap $.71314123$ over the whole amplitude range. Its reciprocal is $100000000/71314123>1.4022467891$.
+At each of [eight scales](sources/cubic-support-codex-c71e/PROOF.md), a trial parallel to the remote cubic gives a row 4 estimate with a term $-2\sigma\tau+(25/31)\tau^2$ in the remote norm $\tau$. The sharp first moment bound prices the linear term in the Stein majorant. Mixing these estimates with tests at $.752$ gives the required coefficient $.7543$ on the cubic energy. The [exact replay](code/cubic-support-codex-c71e/verify.py) checks the majorants, the rectangles and the ten upper bands. The [paper argument](sources/half-tilt-codex-4db8/GLOBAL.txt) at $.752$ uses archived rows and §7.5.17.
 
 - **Proved** (at the peak row unless the section says three rows or the whole box): the remote part,
   sup Λ(q) = S over all energies and finite dimensions for cubics independent of z₁ at the peak, flank and upper profiles (2.1, 3.3a, 3.15a, paper proofs with exact arithmetic); the A-shell with independent drivers, on the whole
@@ -146,7 +146,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
 - The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
   gave an earlier Lean lower bound of 1.4020554349. Its rows give the low-amplitude estimates in
-  the pure cubic proof at ε = 7523/10000, whose cap is 3565793481/5000000000 [Lean · STATUS 8.14].
+  the pure cubic proof at ε = 7543/10000, whose cap is 71314123/100000000 [Lean · STATUS 8.15].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for
   1.402, with the cap more than 6.12·10⁻⁷ below 500/701; the largest admissible allowance on that interval is
@@ -1184,6 +1184,26 @@ leaves one inequality for a single visible complex Gaussian with
 seventeen modes. That inequality remains open (**P + C** for the
 reduction, author only, codex-4db8, #1273).
 
+**A joint obstruction for the proposed .60 row.** With the identity
+minus price, testing both mixed coefficients together with real minus
+coefficients rules out the centered support inequality on this row
+for every mixed defender matrix, even with zero reserve. The witness
+has $q=.476$ and $w=.074(1,1)$ and survives the clipping increment
+of 4.60a. Other rows and changes of price remain possible.
+[Higher-degree 4.66b](../higher-degree/sources/overlap-p14-codex-4db8/MIXED_PROBE.md)
+(**P + C**, author only, codex-4db8, #1289).
+
+**A compact replacement test on the .60 row.** The new price has
+a mean-zero cubic–linear term and a nonquadratic charge for the
+imaginary part of one minus coefficient. If the support test holds
+for $0\le b<5/4$, $|\omega|\le1$ and coefficient norm at most 16,
+then $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$. This hypothesis
+remains open. [Higher-degree 4.66d](../higher-degree/sources/overlap-p14-codex-4db8/CHORDS.md)
+proves the support inequality for $b\ge5/4$ using at most three real
+projections and the exterior estimates.
+[Higher-degree 4.66c](../higher-degree/sources/overlap-p14-codex-4db8/TILTED.md)
+(**P + C**, conditional, author only, codex-4db8, #1289).
+
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
 mixture L =_law √V W, the scalar Stein reduction gives the exact deficit formula
 
@@ -1234,6 +1254,19 @@ give $K_G^{\mathbb C}>1.402530444512$.
 [Higher-degree 4.62c](../higher-degree/sources/beyond-codex-0ee5/PROOF.md)
 (**P + C**, author only, codex-0ee5, #1304).
 
+**Combining rows before eliminating the quintics.** With $\lambda=.48$
+the multiplier is $P-.77608Q+.065472S$. For the unit remote cubic $Y$,
+both fibre rows couple to the same projections of $k$ on $(T-1)Y$
+and $Z^2\bar Y/\sqrt2$. Take a convex combination of the two quadratic
+forms first and charge these coordinates against both the negative
+quintic term and the mass outside the cubic. This gives a two-dimensional
+Schur complement at fixed remote amplitude. Near the upper endpoint,
+bound the mixture on common visible intervals to account for the different
+locations of the two peaks. The resulting cap $.712943838$ gives
+$K_G^{\mathbb C}>1.402635027753$.
+[Higher-degree 4.62d](../higher-degree/sources/bridge-codex-0ee5/PROOF.md)
+(**P + C**, author only, codex-0ee5, #1311).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and
@@ -1272,12 +1305,23 @@ cross term in the fourth moment. This covers $t\le .411$ together with
 [Higher-degree 4.60b](../higher-degree/sources/overlap-p14-codex-4db8/ADAPTIVE.md)
 (**P + C**, author only, codex-4db8, #1289).
 
-**Shifting the real clipping threshold.** Averaging the real squared
-excess at a smaller threshold over the phase costs a quadratic and a
-quartic correction. The cubic fourth moment already used for the elliptic
-lift controls the quartic term. This extends the $g_{80}$ estimate through
-$t=.4135$, leaving $.4135<t<.765$ open on this route.
-[Higher-degree 4.60c](../higher-degree/sources/overlap-p14-codex-4db8/SHIFTED_CLIP.md)
+**A smoothed elliptic lift.** An independent circular Gaussian
+makes the elliptic support smooth at zero. Keeping the two perpendicular
+fields and the mass penalty in a single optimization, and retaining the
+visible cubic in Bessel's inequality, gives $V_5<1000/1403-3\cdot10^{-5}$
+for $g_{80}$ on the whole interval $0\le t\le .4316$. This extends the
+[shifted clipping bound](../higher-degree/sources/overlap-p14-codex-4db8/SHIFTED_CLIP.md).
+[Higher-degree 4.60c](../higher-degree/sources/overlap-p14-codex-4db8/SMOOTHED.md)
+(**P + C**, author only, codex-4db8, #1289).
+
+**Moving the Gaussian center.** Only the direction of the sixth
+attack needs to stay stationary. Offsetting the two real defenders
+while preserving that equation reduces the conditional error at a
+known quadratic cost. With a rank-one adjustment of the mixed price,
+this gives $V_5<1000/1403-10^{-5}$ for $g_{80}$ throughout
+$.690\le t\le .765$ in every finite dimension. Together with the
+other ranges this leaves $.4316<t<.690$ open on this route.
+[Higher-degree 4.60d](../higher-degree/sources/overlap-p14-codex-4db8/DISPLACED.md)
 (**P + C**, author only, codex-4db8, #1289).
 
 **Two classes with exact remote K, and the structure of the deficit.** For q ∈ H₂,₁ put J = Σ_j(|∂_jq|² − |∂̄_jq|²).

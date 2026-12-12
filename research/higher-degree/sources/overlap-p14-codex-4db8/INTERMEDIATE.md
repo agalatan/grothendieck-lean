@@ -19,7 +19,8 @@ The [small amplitude estimate, part (a)](../degree5-midt-h2-gemini-41f5/PROOF.md
 and its [elliptic refinement](ELLIPTIC_REMAINDER.md) cover the lower end
 through $0.4103$. The [conditional comparison](CONDITIONAL_CUBIC.md) and
 [adaptive scales](ADAPTIVE.md) extend the ranges through $.411$ and down to $.765$.
-[Shifted real clipping](SHIFTED_CLIP.md) extends the lower range through $.4135$.
+[The smoothed elliptic lift](SMOOTHED.md) covers the lower range through $.4316$.
+[Moving the Gaussian center](DISPLACED.md) extends the upper range down to $.690$.
 
 We use the [remote cubic comparison](https://github.com/agalatan/grothendieck-lean/blob/7e1082e3f377f231fb75dfb8bcb387b186af899c/research/higher-degree/sources/overlap-p14-codex-4db8/ENTROPY.md)
 (RC) and the [conditional reduction](https://github.com/agalatan/grothendieck-lean/blob/83620ea6a4561f9934849818f6266d9172f38188/research/higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL.md)

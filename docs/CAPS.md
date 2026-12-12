@@ -30,8 +30,10 @@ these are theorems. The node caps are the remaining finite information:
   cap table, `Ψ_k(s) − capPad ≤ c`, with `capPad = 10⁻¹¹`;
 * `tailNodeCaps_cert : TailNodeCaps (nuHat (47/2000))` (`Grothe/LowerAnalytic/CapNodes.lean`) proves it for the 14 rows;
 * [`HalfTiltResult`](../Grothe/LowerAnalytic/HalfTiltResult.lean) supplies `tailNodeCaps_cert` to
-  `low_amplitude` and `shoulder_bound`. They give the bound up to `t = 0.757` and the
-  three threshold estimates and one uniform estimate used with fixed-radius tests up to `t = 0.789`. Above that cut
+  `low_amplitude` and `shoulder_bound`. They give the bound up to `t = 0.746` and the
+  row 4 bounds used with fixed-radius tests up to `t = 0.795`. The
+  [eight new scales](../Grothe/Lower/HalfTiltNode.lean) reuse the same certified mesh.
+  Above that cut
   the [profile bounds](../Grothe/LowerAnalytic/HalfTiltProfiles.lean) suffice on their own.
 
 The mass row uses the explicit quadratic and affine branches of its potential. Lean checks the spectral

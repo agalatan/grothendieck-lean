@@ -10,6 +10,7 @@ from math import ceil
 from pathlib import Path
 import re
 
+ARCHIVE = Path(__file__).with_name("tables_07523.txt")
 EPS = Q("0.7523")
 CAP = Q("0.7131586962")
 PI4 = Q(314159265358979323847, 4*10**20)
@@ -73,7 +74,7 @@ def check_low():
     rows = [(Q(1, 8), Q(0), Q(1, 2) + mass + Q(1, 32))]
     rows += [tuple(map(Q, line.replace(" ", "").split(",")))
              for line in re.findall(r"⟨([-0-9/, ]+)⟩", table)]
-    source = (ANALYTIC / "HalfTiltRetune.lean").read_text()
+    source = ARCHIVE.read_text()
     cells = source.split("private def cells : List Cell :=", 1)[1].split("]", 1)[0]
     left = Q(0)
     ratio = EPS / EHAT
@@ -119,7 +120,7 @@ def node_price(node, lo, hi, cut, radius, discount):
 def check_planes():
     """Verify positive definiteness and compute the worst cell's best node."""
     planes = {}
-    source = (LOWER / "HalfTiltNode.lean").read_text()
+    source = ARCHIVE.read_text()
     for name, number in (("third", 3), ("low", 4), ("high", 4)):
         def field(key):
             cases = source.split(f"def {key} : TiltPrice → ℚ", 1)[1].split("\n\n")[0]
@@ -153,7 +154,7 @@ def check_planes():
 
 def check_grid():
     planes = check_planes()
-    source = (LOWER / "HalfTiltGrid.lean").read_text()
+    source = ARCHIVE.read_text()
     literal = source.split("private def grid : List Strip := ")[1].split("\n]\n")[0] + "\n]"
     literal = re.sub(r"(?:some \.)?(\w+)(?=, ⟨)", r'"\1"', literal)
     grid = json.loads(literal.replace("⟨", "[").replace("⟩", "]"), parse_float=Q)
@@ -198,7 +199,7 @@ def check_grid():
 
 
 def check_bands():
-    source = (ANALYTIC / "HalfTiltGlobal.lean").read_text()
+    source = ARCHIVE.read_text()
     table = source.split("def bands : List Band := [", 1)[1].split("]", 1)[0]
     bands = re.findall(r"⟨([-0-9., ]+)⟩", table)
     assert len(bands) == 10
