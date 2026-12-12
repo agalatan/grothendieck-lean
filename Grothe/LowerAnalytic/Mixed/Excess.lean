@@ -102,7 +102,7 @@ private lemma scaled_log (x : ℝ) {a : ℝ} (ha : 0 < a) :
   rw [log_div (by positivity) (by positivity), log_exp, Real.log_pow]
   push_cast
   field_simp
-  ring
+
 
 private abbrev rate : ℝ := 0.3678795
 
@@ -201,7 +201,7 @@ private lemma inc_inside (x : ℝ) {r y : ℝ} (hr : 0 < r) (hy : 0 ≤ y) (hu :
     have hc' := inc_cont x r
     unfold f
     fun_prop
-  have hz : f 0 = 0 := by simp [f, increment]; ring
+  have hz : f 0 = 0 := by simp [f, increment]
   apply sub_nonneg.mp
   rw [← hz]
   refine increase (f := f) hy hc.continuousOn ?_
@@ -230,8 +230,8 @@ private lemma inc_outer_deriv (x : ℝ) {r y : ℝ} (hr : 0 < r) (hy : 1 < y) :
       rw [abs_of_neg (sub_neg.mpr ht), neg_sub]
       rfl
     · field_simp
-      ring
-  · have step (z : ℝ) : exp (-z^2) ≤ 1 := exp_le_one_iff.mpr (by simp)
+
+  · have step (z : ℝ) : exp (-z^2) ≤ 1 := exp_le_one_iff.mpr (neg_nonpos.mpr (sq_nonneg z))
     linarith only [mul_le_mul_of_nonneg_left (step (x/(r*(1+y)))) hr.le,
       mul_le_mul_of_nonneg_left (step (x/(r*(y-1)))) hr.le]
 
@@ -252,7 +252,11 @@ private lemma inc_all (x : ℝ) {r y : ℝ} (hr : 0 < r) (hy : 0 ≤ y) :
     unfold rate
     nlinarith only [sq_nonneg (2*0.3678795*y-1)]
   unfold f at hd
-  linarith only [hd, hi, mul_le_mul_of_nonneg_left hq hr.le]
+  calc
+    _ ≤ r*rate*(1^2 - 2*1^4/15) + r*y - r := by linarith only [hd, hi]
+    _ = r * (rate*(1^2 - 2*1^4/15) + y - 1) := by ring
+    _ ≤ r * (rate*y^2) := mul_le_mul_of_nonneg_left hq hr.le
+    _ = _ := by ring
 
 /-- Uniform in the intercept and the slope, including both singular scales.
 The independent real Gaussian in noise has variance 1/2. -/
@@ -263,20 +267,20 @@ theorem slope_price (x b : ℝ) {r : ℝ} (hr : 0 < r) :
   have he : √π/2*rate ≤ 0.326025 := by unfold rate; linarith only [hp]
   have h := inc_all x (y := |b|/r) hr (by positivity)
   have h₁ : r * (1+|b|/r) = r+|b| := by field_simp
-  have h₂ : r * |1 - |b|/r| = |r - |b| | := by
-    rw [← abs_of_pos hr, ← abs_mul, abs_of_pos hr]
-    congr 1
-    field_simp
+  have h₂ : r * |1 - |b|/r| = abs (r - |b|) := by
+    calc
+      _ = |r * (1 - |b|/r)| := by rw [abs_mul, abs_of_pos hr]
+      _ = _ := by rw [mul_sub, mul_one, mul_div_cancel₀ _ hr.ne']
   unfold increment at h
   rw [h₁, h₂, div_pow, sq_abs] at h
-  have eq : noise x |r+b| + noise x |r-b| = noise x (r+|b|) + noise x |r - |b| | := by
+  have eq : noise x |r+b| + noise x |r-b| = noise x (r+|b|) + noise x (abs (r - |b|)) := by
     rcases le_total 0 b with hb | hb
     · rw [abs_of_nonneg hb, abs_of_pos (by linarith : 0 < r+b)]
     rw [abs_of_nonpos hb, sub_neg_eq_add, ← sub_eq_add_neg, abs_of_pos (by linarith : 0 < r-b),
       add_comm]
   rw [eq]
   calc
-    _ = √π/2 * (√π * ((noise x (r+|b|) + noise x |r - |b| |)/2 - noise x r)) := by
+    _ = √π/2 * (√π * ((noise x (r+|b|) + noise x (abs (r - |b|)))/2 - noise x r)) := by
       rw [← mul_assoc, div_mul_eq_mul_div, ← sq, sq_sqrt pi_pos.le]
     _ ≤ √π/2 * (r*rate*(b^2/r^2)) := mul_le_mul_of_nonneg_left h (by positivity)
     _ = (√π/2*rate)/r*b^2 := by field_simp
@@ -285,6 +289,7 @@ theorem slope_price (x b : ℝ) {r : ℝ} (hr : 0 < r) :
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {X B : Ω → ℝ}
 
+omit [IsProbabilityMeasure μ] in
 private lemma noise_int (hx : Integrable X μ) (hb : Integrable B μ) :
     Integrable (fun y ↦ noise (X y) (B y)) μ := by
   have h : Integrable (fun p : Ω × ℂ ↦ max |X p.1| (B p.1 * |p.2.re|))
@@ -302,9 +307,11 @@ theorem conditional_slope (hx : Integrable X μ) (hb : Integrable B μ)
   have hp := noise_int hx (hi.add hb).abs
   have hm := noise_int hx (hi.sub hb).abs
   have hc := noise_int hx hi
-  rw [add_comm (π/2 * _), ← sub_le_iff_le_add, ← mul_sub, ← integral_sub ((hp.add hm).div_const 2) hc,
+  have hav : Integrable (fun y ↦ (noise (X y) |r+B y| + noise (X y) |r-B y|)/2) μ :=
+    (hp.add hm).div_const 2
+  rw [add_comm (π/2 * _), ← sub_le_iff_le_add, ← mul_sub, ← integral_sub hav hc,
     ← integral_const_mul, ← integral_const_mul]
-  exact integral_mono ((((hp.add hm).div_const 2).sub hc).const_mul _) (hs.const_mul _)
+  exact integral_mono ((hav.sub hc).const_mul _) (hs.const_mul _)
     (fun y ↦ slope_price (X y) (B y) hr)
 
 end

@@ -3728,8 +3728,11 @@ import Grothe.LowerAnalytic.LowerBoundTight
 import Grothe.LowerAnalytic.MassRowFrame
 import Grothe.LowerAnalytic.Mixed.Excess
 import Grothe.LowerAnalytic.Mixed.Frame
+import Grothe.LowerAnalytic.Mixed.Intercept
 import Grothe.LowerAnalytic.Mixed.Pair
 import Grothe.LowerAnalytic.Mixed.Seven
+import Grothe.LowerAnalytic.Mixed.Weighted
+import Grothe.LowerAnalytic.Mixed.WeightedBoundary
 import Grothe.LowerAnalytic.Mixed.Witness
 import Grothe.LowerAnalytic.MixedChaos
 import Grothe.LowerAnalytic.Moments
