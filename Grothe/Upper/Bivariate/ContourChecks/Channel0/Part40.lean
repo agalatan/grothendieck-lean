@@ -23,8 +23,8 @@ theorem newMean0_part98 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      1983 newMeanArcs0_98
-      112363772778242299239257 = some 113225060692808886697443 := by
+      1970 newMeanArcs0_98
+      113270040987789413352077 = some 114144687492014930734217 := by
   decide +kernel
 
 def newMeanArcs0_99 : List (Rat × List Nat) := [
@@ -35,8 +35,8 @@ theorem newMean0_part99 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      1999 newMeanArcs0_99
-      113225060692808886697443 = some 114083068634605215939697 := by
+      1986 newMeanArcs0_99
+      114144687492014930734217 = some 115014792856859080942177 := by
   decide +kernel
 
 def newMeanArcs0_100 : List (Rat × List Nat) := [
@@ -47,8 +47,8 @@ theorem newMean0_part100 :
     sumSimpsonArcs (q1Unit 13)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
         (newRhoQ (⟨0, by decide⟩ : Fin 4)))
-      2015 newMeanArcs0_100
-      114083068634605215939697 = some 114938033125914938466303 := by
+      2002 newMeanArcs0_100
+      115014792856859080942177 = some 115880746281896558757742 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

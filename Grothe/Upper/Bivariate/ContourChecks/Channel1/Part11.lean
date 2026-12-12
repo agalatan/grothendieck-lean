@@ -15,40 +15,41 @@ Agent-ID: gemini-40b2
 namespace Grothe.Upper.Bivariate
 open Grothe.Upper.Kernel.TaylorHardy
 
-def newMeanArcs1_30 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-]
-
-theorem newMean1_part30 :
-    sumSimpsonArcs (q1Unit 14)
-      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
-        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
-      1587 newMeanArcs1_30
-      90896024864541820077480 = some 91853866266662561899637 := by
-  decide +kernel
-
 def newMeanArcs1_31 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
 ]
 
 theorem newMean1_part31 :
-    sumSimpsonArcs (q1Unit 14)
+    sumSimpsonArcs (q1Unit 12)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
-      1603 newMeanArcs1_31
-      91853866266662561899637 = some 92812698962489458943637 := by
+      645 newMeanArcs1_31
+      38672455538709209256111 = some 39848442509809897365466 := by
   decide +kernel
 
 def newMeanArcs1_32 : List (Rat × List Nat) := [
-  (12 / 25, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+  (9 / 20, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]),
+  (21 / 50, [1, 1])
 ]
 
 theorem newMean1_part32 :
-    sumSimpsonArcs (q1Unit 14)
+    sumSimpsonArcs (q1Unit 12)
       (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
         (newRhoQ (⟨1, by decide⟩ : Fin 4)))
-      1619 newMeanArcs1_32
-      92812698962489458943637 = some 93772519891241327848633 := by
+      661 newMeanArcs1_32
+      39848442509809897365466 = some 41056974019753046519751 := by
+  decide +kernel
+
+def newMeanArcs1_33 : List (Rat × List Nat) := [
+  (21 / 50, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+]
+
+theorem newMean1_part33 :
+    sumSimpsonArcs (q1Unit 12)
+      (smoothedLeafInv ctCayleyQ stCayleyQ seCayleyQ newP1 newQ1
+        (newRhoQ (⟨1, by decide⟩ : Fin 4)))
+      677 newMeanArcs1_33
+      41056974019753046519751 = some 42295025397594881180833 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

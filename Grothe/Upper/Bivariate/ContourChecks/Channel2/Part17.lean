@@ -22,19 +22,19 @@ def newMeanArcs2_42 : List (Rat × List Nat) := [
 theorem newMean2_part42 :
     sumSimpsonArcs (q1Unit 11)
       (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
-      840 newMeanArcs2_42
-      163389654813542177501306 = some 175725157636863181901566 := by
+      836 newMeanArcs2_42
+      162406884643710135898495 = some 174793347201001207283395 := by
   decide +kernel
 
 def newMeanArcs2_43 : List (Rat × List Nat) := [
-  (29 / 100, [4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2])
+  (29 / 100, [4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2])
 ]
 
 theorem newMean2_part43 :
     sumSimpsonArcs (q1Unit 11)
       (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
-      904 newMeanArcs2_43
-      175725157636863181901566 = some 183993495167733593075002 := by
+      900 newMeanArcs2_43
+      174793347201001207283395 = some 183502327837398576502779 := by
   decide +kernel
 
 def newMeanArcs2_44 : List (Rat × List Nat) := [
@@ -44,8 +44,8 @@ def newMeanArcs2_44 : List (Rat × List Nat) := [
 theorem newMean2_part44 :
     sumSimpsonArcs (q1Unit 11)
       (antiLeafInv newP2 (newRhoQ (⟨2, by decide⟩ : Fin 4)))
-      952 newMeanArcs2_44
-      183993495167733593075002 = some 189004124463459259019320 := by
+      950 newMeanArcs2_44
+      183502327837398576502779 = some 188521790648856561876445 := by
   decide +kernel
 
 end Grothe.Upper.Bivariate

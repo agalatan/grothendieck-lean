@@ -203,7 +203,10 @@ def _gmid_worker(idx_m: int) -> tuple[int, list[list[tuple[int, int]]]]:
     a = abs(m_signed)
     b = abs(1 - m_signed)
     k0 = (a + b - 1) // 2
-    nr = 250 - k0
+    k_max = _MP_STATE.get("k_max", 250)
+    if k_max < k0:
+        return idx_m, []
+    nr = k_max - k0
     abs_cre = [abs(x) for x in cre_slice]
     abs_cim = [abs(x) for x in cim_slice]
     max_cre, max_cim = max(abs_cre), max(abs_cim)
@@ -252,9 +255,15 @@ def _k_worker(k: int) -> list[tuple[int, int, int, int]]:
     binom = _MP_STATE["binom"]
     b_mid_512 = _MP_STATE["b_mid_512"]
     b_mid_400 = _MP_STATE["b_mid_400"]
+    k_max = _MP_STATE.get("k_max", 250)
+    sh_t1 = _MP_STATE.get("sh_t1", 624)
+    sh_c = _MP_STATE.get("sh_c", 512)
+    sh_v = _MP_STATE.get("sh_v", 448)
+    n_tot = 2 * k_max + 1
+    mw = n_tot // 3
     mul = operator.mul
 
-    max_d2 = min(167, 250 - k)
+    max_d2 = min(mw, k_max - k)
     kp1 = k + 1
     bands: list[tuple[int, int, list[int], list[int], int, int]] = []
     for j1 in range(k + 2):
@@ -286,8 +295,8 @@ def _k_worker(k: int) -> list[tuple[int, int, int, int]]:
             dot_im = sum(map(mul, gim_b, b_sub))
             err_re = sgre + sb2_kp1
             err_im = sgim + sb2_kp1
-            mr0, mr1 = (dot_re - err_re) >> 624, -((-(dot_re + err_re)) >> 624)
-            mi0, mi1 = (dot_im - err_im) >> 624, -((-(dot_im + err_im)) >> 624)
+            mr0, mr1 = (dot_re - err_re) >> sh_t1, -((-(dot_re + err_re)) >> sh_t1)
+            mi0, mi1 = (dot_im - err_im) >> sh_t1, -((-(dot_im + err_im)) >> sh_t1)
             assert mr1 - mr0 <= 2 and mi1 - mi0 <= 2, f"t1OK width check failed at k={k}, q2={q2}"
             r_arr.append((mr0 + mr1) >> 1)
             i_arr.append((mi0 + mi1) >> 1)
@@ -300,7 +309,7 @@ def _k_worker(k: int) -> list[tuple[int, int, int, int]]:
     out: list[tuple[int, int, int, int]] = []
     for d2 in range(max_d2 + 1):
         d1 = 2 * k + 1 - d2
-        if d1 < 0 or d1 + 3 * d2 > 501:
+        if d1 < 0 or d1 + 3 * d2 > n_tot:
             continue
         acc_lo = acc_hi = 0
         p2_min = 0 if d2 <= k else (d2 - k)
@@ -316,15 +325,15 @@ def _k_worker(k: int) -> list[tuple[int, int, int, int]]:
             dot_im = sum(map(mul, b1_row, t1_im))
             err_re = sb1 + st_re + kp2
             err_im = sb1 + st_im + kp2
-            cre_lo, cre_hi = (dot_re - err_re) >> 512, -((-(dot_re + err_re)) >> 512)
-            cim_lo, cim_hi = (dot_im - err_im) >> 512, -((-(dot_im + err_im)) >> 512)
+            cre_lo, cre_hi = (dot_re - err_re) >> sh_c, -((-(dot_re + err_re)) >> sh_c)
+            cim_lo, cim_hi = (dot_im - err_im) >> sh_c, -((-(dot_im + err_im)) >> sh_c)
             sr_lo = cre_lo * cre_lo if cre_lo >= 0 else (cre_hi * cre_hi if cre_hi <= 0 else 0)
             sr_hi = max(cre_lo * cre_lo, cre_hi * cre_hi)
             si_lo = cim_lo * cim_lo if cim_lo >= 0 else (cim_hi * cim_hi if cim_hi <= 0 else 0)
             si_hi = max(cim_lo * cim_lo, cim_hi * cim_hi)
             bp = b_kp1[p1] * b_k[q1]
-            n_lo = ((sr_lo + si_lo) * bp) >> 448
-            n_hi = -((-((sr_hi + si_hi) * bp)) >> 448)
+            n_lo = ((sr_lo + si_lo) * bp) >> sh_v
+            n_hi = -((-((sr_hi + si_hi) * bp)) >> sh_v)
             acc_lo += n_lo // kp1
             acc_hi += -((-n_hi) // kp1)
         out.append((d2, d1, acc_lo, acc_hi))
@@ -344,6 +353,7 @@ def _ensure_gamma_cached(tcell_path: Path) -> None:
     _MP_STATE["m_rows"] = m_rows
     _MP_STATE["n_bins"] = 64
     _MP_STATE["sh_dot_bits"] = 680
+    _MP_STATE["k_max"] = 250
     g_mid: list[list[list[tuple[int, int]]]] = [[] for _ in range(36)]
     if workers > 1 and "fork" in mp.get_all_start_methods():
         ctx = mp.get_context("fork")
@@ -363,11 +373,23 @@ def _compute_rows_from_gmid(
     pyth: tuple[int, int, int, int, int, int],
     binom: list[list[int]],
     g_mid: list[list[list[tuple[int, int]]]],
+    k_max: int = 250,
+    d_bits: int | None = None,
 ) -> list[tuple[int, list[tuple[int, tuple[int, int]]]]]:
     cn, sn, chyp, se, ce, ehyp = pyth
     assert cn > 0 and sn > 0 and chyp > 0 and se > 0 and ce > 0 and ehyp > 0
     assert cn * cn + sn * sn == chyp * chyp, f"non-Pythagorean (cn, sn, chyp): {(cn, sn, chyp)}"
     assert se * se + ce * ce == ehyp * ehyp, f"non-Pythagorean (se, ce, ehyp): {(se, ce, ehyp)}"
+
+    eff_d_bits = (1024 if k_max == 250 else 1280) if d_bits is None else d_bits
+    assert eff_d_bits in (1024, 1280)
+    delta_bits = eff_d_bits - 1024
+    half_delta = delta_bits // 2
+    d_lag_b = 1 << (1024 + delta_bits)
+    n_tot = 2 * k_max + 1
+    mw = n_tot // 3
+    sh_b_hi = 512 + half_delta
+    sh_b_lo = 624 + half_delta
 
     den_m = ehyp * chyp
     u0_n, u1_n = ehyp * cn, -(se * sn)
@@ -391,18 +413,18 @@ def _compute_rows_from_gmid(
             res.append((s_lo // den_m, -((-s_hi) // den_m)))
         return res
 
-    row0s = [[(D_LAG, D_LAG)]]
+    row0s = [[(d_lag_b, d_lag_b)]]
     cur = row0s[0]
-    for _ in range(167):
+    for _ in range(mw):
         cur = _step_row(v0_n, v1_n, cur)
         row0s.append(cur)
 
     b_mid_512: list[list[tuple[list[int], int]]] = []
     b_mid_400: list[list[tuple[list[int], int]]] = []
-    for b in range(168):
+    for b in range(mw + 1):
         cur = row0s[b]
         tb = [cur]
-        for _ in range(251 - b):
+        for _ in range(k_max + 1 - b):
             cur = _step_row(u0_n, u1_n, cur)
             tb.append(cur)
         m512_b: list[tuple[list[int], int]] = []
@@ -411,11 +433,11 @@ def _compute_rows_from_gmid(
             ints512: list[int] = []
             ints400: list[int] = []
             for lo, hi in row:
-                bp0, bp1 = lo >> 512, -((-hi) >> 512)
-                assert bp1 - bp0 <= 2, "bOK 512 width check failed"
+                bp0, bp1 = lo >> sh_b_hi, -((-hi) >> sh_b_hi)
+                assert bp1 - bp0 <= 2, "bOK hi width check failed"
                 ints512.append((bp0 + bp1) >> 1)
-                cp0, cp1 = lo >> 624, -((-hi) >> 624)
-                assert cp1 - cp0 <= 2, "bOK 400 width check failed"
+                cp0, cp1 = lo >> sh_b_lo, -((-hi) >> sh_b_lo)
+                assert cp1 - cp0 <= 2, "bOK lo width check failed"
                 ints400.append((cp0 + cp1) >> 1)
             m512_b.append((ints512, sum(abs(x) for x in ints512)))
             m400_b.append((ints400, sum(abs(x) for x in ints400)))
@@ -426,25 +448,31 @@ def _compute_rows_from_gmid(
     _MP_STATE["g_mid"] = g_mid
     _MP_STATE["b_mid_512"] = b_mid_512
     _MP_STATE["b_mid_400"] = b_mid_400
+    _MP_STATE["k_max"] = k_max
+    _MP_STATE["sh_t1"] = 624 + half_delta
+    _MP_STATE["sh_c"] = 512 + half_delta
+    _MP_STATE["sh_v"] = 448 + delta_bits
 
     workers = min(12, max(1, mp.cpu_count() or 1))
-    row_maps: list[dict[int, tuple[int, int]]] = [{} for _ in range(168)]
+    row_maps: list[dict[int, tuple[int, int]]] = [{} for _ in range(mw + 1)]
     if workers > 1 and "fork" in mp.get_all_start_methods():
         ctx = mp.get_context("fork")
         with ctx.Pool(processes=workers) as pool:
-            for chunk in pool.imap_unordered(_k_worker, range(251), chunksize=4):
+            for chunk in pool.imap_unordered(_k_worker, range(k_max + 1), chunksize=4):
                 for d2, d1, lo, hi in chunk:
                     row_maps[d2][d1] = (lo, hi)
     else:
-        for k in range(251):
+        for k in range(k_max + 1):
             for d2, d1, lo, hi in _k_worker(k):
                 row_maps[d2][d1] = (lo, hi)
 
     rows_out: list[tuple[int, list[tuple[int, tuple[int, int]]]]] = []
-    for d2 in range(168):
+    for d2 in range(mw + 1):
         n_start = 1 - (d2 & 1)
-        n_count = (501 - 3 * d2 - n_start) // 2 + 1
-        rows_out.append((d2, [(n_start + 2 * t, row_maps[d2][n_start + 2 * t]) for t in range(n_count)]))
+        n_count = (n_tot - 3 * d2 - n_start) // 2 + 1
+        rows_out.append(
+            (d2, [(n_start + 2 * t, row_maps[d2][n_start + 2 * t]) for t in range(n_count)])
+        )
     return rows_out
 
 
@@ -648,19 +676,24 @@ def _parse_wide_tiger_data(widetig_path: Path) -> dict[str, Any]:
 
 
 def _lag_mids_dyad256(
-    u_arr: list[int], a_max: int, sh_lag_bits: int = 832
+    u_arr: list[int],
+    a_max: int,
+    sh_lag_bits: int = 832,
+    k_max: int = 250,
+    d_bits: int = 1024,
 ) -> list[list[tuple[list[int], int]]]:
     assert len(u_arr) >= 2 and u_arr[0] == 0 and u_arr[-1] == 1536
     for idx in range(len(u_arr) - 1):
         assert u_arr[idx] < u_arr[idx + 1]
-    d_lag_sq = 1 << 2048
+    d_lag_k = 1 << d_bits
+    d_lag_sq = 1 << (2 * d_bits)
     exp_arr: list[tuple[int, int]] = []
     for u in u_arr:
         if u == 0:
-            exp_arr.append((D_LAG, D_LAG))
+            exp_arr.append((d_lag_k, d_lag_k))
         else:
             s_num = u * u
-            t_lo = t_hi = a_lo = a_hi = D_LAG
+            t_lo = t_hi = a_lo = a_hi = d_lag_k
             for k in range(1, 481):
                 den = 65536 * k
                 t_lo = (t_lo * s_num) // den
@@ -716,7 +749,7 @@ def _lag_mids_dyad256(
         ]
         ma_list: list[tuple[list[int], int]] = [_extract_mid_row(jc)]
         bdym1 = [(0, 0)] * n_pts
-        for n in range(250):
+        for n in range(k_max):
             c1 = -(2 * n + a)
             den_j = 2 * (n + 1)
             jn: list[tuple[int, int]] = []
@@ -1042,24 +1075,26 @@ def _parse_cayley_tcell_data(cayley_path: Path) -> tuple[list[int], list[list[in
     return u_arr, cre, cim
 
 
-def _ensure_cayley_gamma_cached(cayley_path: Path) -> None:
-    cache_id = str(cayley_path.resolve())
+def _ensure_cayley_gamma_cached(cayley_path: Path, k_max: int = 250) -> None:
+    cache_id = f"{cayley_path.resolve()}_{k_max}"
     if _SMOOTH_CACHE.get("cayley_path") == cache_id and "cayley_g_mid" in _SMOOTH_CACHE:
         return
     u_arr, cre, cim = _parse_cayley_tcell_data(cayley_path)
     binom: list[list[int]] = [[1]]
     cur = [1]
-    for _ in range(251):
+    for _ in range(k_max + 1):
         d = len(cur)
         cur = [1] + [cur[j - 1] + cur[j] for j in range(1, d)] + [1]
         binom.append(cur)
-    m_rows = _lag_mids_dyad256(u_arr, 18, sh_lag_bits=416)
+    m_rows = _lag_mids_dyad256(u_arr, 18, sh_lag_bits=544, k_max=k_max, d_bits=1280)
+    sh_dot_bits = 848
     _MP_STATE["cre"] = cre
     _MP_STATE["cim"] = cim
     _MP_STATE["binom"] = binom
     _MP_STATE["m_rows"] = m_rows
     _MP_STATE["n_bins"] = len(u_arr) - 1
-    _MP_STATE["sh_dot_bits"] = 720
+    _MP_STATE["sh_dot_bits"] = sh_dot_bits
+    _MP_STATE["k_max"] = k_max
     workers = min(12, max(1, mp.cpu_count() or 1))
     g_mid: list[list[list[tuple[int, int]]]] = [[] for _ in range(36)]
     if workers > 1 and "fork" in mp.get_all_start_methods():
@@ -1079,13 +1114,14 @@ def _ensure_cayley_gamma_cached(cayley_path: Path) -> None:
 def _compute_cayley_smoothed_rows(
     pyth: tuple[int, int, int, int, int, int],
     cayley_path: Path,
+    k_max: int = 250,
 ) -> list[tuple[int, list[tuple[int, tuple[int, int]]]]]:
-    cache_key = f"cayley_rows_{cayley_path.resolve()}_{pyth}"
+    cache_key = f"cayley_rows_{cayley_path.resolve()}_{pyth}_{k_max}"
     if cache_key in _SMOOTH_CACHE:
         return _SMOOTH_CACHE[cache_key]
-    _ensure_cayley_gamma_cached(cayley_path)
+    _ensure_cayley_gamma_cached(cayley_path, k_max=k_max)
     rows_out = _compute_rows_from_gmid(
-        pyth, _SMOOTH_CACHE["cayley_binom"], _SMOOTH_CACHE["cayley_g_mid"]
+        pyth, _SMOOTH_CACHE["cayley_binom"], _SMOOTH_CACHE["cayley_g_mid"], k_max=k_max, d_bits=1280
     )
     _SMOOTH_CACHE[cache_key] = rows_out
     return rows_out
@@ -1095,6 +1131,7 @@ def _format_cayley_smoothed_table_lean(
     rows: list[tuple[int, list[tuple[int, tuple[int, int]]]]],
     pyth: tuple[int, int, int, int, int, int],
     c_idx: int,
+    k_max: int = 250,
 ) -> str:
     cn, sn, chyp, se, ce, ehyp = pyth
     suf = "" if c_idx == 0 else str(c_idx + 1)
@@ -1173,14 +1210,17 @@ def _format_cayley_smoothed_table_lean(
 
     lines.append("")
     lines.append(f"def {rows_def} : List RowI := ([")
-    row_names = [f"{row_pref}_{d2}" for d2 in range(168)]
-    n_rchunks = (168 + 15) // 16
+    n_rows = len(rows)
+    row_names = [f"{row_pref}_{d2}" for d2 in range(n_rows)]
+    n_rchunks = (n_rows + 15) // 16
     for rc_idx in range(n_rchunks):
         rsub = row_names[16 * rc_idx : 16 * (rc_idx + 1)]
         rc_comma = "," if rc_idx + 1 < n_rchunks else ""
         lines.append("  [")
         lines.append(wrap_list(rsub, indent="    "))
         lines.append(f"  ]{rc_comma}")
+    chk_fn = f"cayleySmoothedRowsCheckK {k_max}"
+    chk_first = f"    {chk_fn} cayleyTCellU cayleyHarm16 {cn} {sn} {chyp} {se} {ce} {ehyp}"
     lines.extend(
         [
             "] : List (List RowI)).flatten",
@@ -1188,12 +1228,12 @@ def _format_cayley_smoothed_table_lean(
             f"theorem {thm_name} :",
             *(
                 [
-                    f"    cayleySmoothedRowsCheck cayleyTCellU cayleyHarm16 {cn} {sn} {chyp} {se} {ce} {ehyp}",
+                    chk_first,
                     f"      {rows_def} = true := by",
                 ]
-                if len(f"    cayleySmoothedRowsCheck cayleyTCellU cayleyHarm16 {cn} {sn} {chyp} {se} {ce} {ehyp}") <= 100
+                if len(chk_first) <= 100
                 else [
-                    "    cayleySmoothedRowsCheck cayleyTCellU cayleyHarm16",
+                    f"    {chk_fn} cayleyTCellU cayleyHarm16",
                     f"      {cn} {sn} {chyp} {se} {ce} {ehyp} {rows_def} = true := by",
                 ]
             ),
@@ -1924,12 +1964,17 @@ def build_expected_files(
         rows = _compute_smoothed_rows(pyth, tcell_path)
         files[out_dir / f"SmoothedTable{rsuf}.lean"] = _format_smoothed_table_lean(rows, pyth, t_idx)
 
+    cayley_table_kmax = [
+        max(250, max(k_cuts[m] for m in range(M) if ch_cayley_idx[m] == c_idx))
+        for c_idx in range(len(cayley_tables))
+    ]
     for c_idx, pyth in enumerate(cayley_tables):
         rsuf = "" if c_idx == 0 else str(c_idx + 1)
         cy_path = cayley_path or (tcell_path.parent / "CayleyTCellData.lean")
-        rows_cy = _compute_cayley_smoothed_rows(pyth, cy_path)
+        tbl_kmax = cayley_table_kmax[c_idx]
+        rows_cy = _compute_cayley_smoothed_rows(pyth, cy_path, k_max=tbl_kmax)
         files[out_dir / f"CayleySmoothedTable{rsuf}.lean"] = _format_cayley_smoothed_table_lean(
-            rows_cy, pyth, c_idx
+            rows_cy, pyth, c_idx, k_max=tbl_kmax
         )
 
     wt_n_cells = 0
@@ -2259,9 +2304,19 @@ def build_expected_files(
             rows_e = _variant_names(ch_variant_idx[m])["rows"]
             head_vals.append(f"bivarT 251 {rows_e} (newP{m}.map ofRatI) (newQ{m}.map ofRatI) 501 167")
         elif c["kind"] == "tcell_cayley":
-            assert k_cut == 250
-            rows_e = _cayley_variant_names(ch_cayley_idx[m])["rows"]  # type: ignore[arg-type]
-            head_vals.append(f"bivarT 251 {rows_e} (newP{m}.map ofRatI) (newQ{m}.map ofRatI) 501 167")
+            c_idx_m = ch_cayley_idx[m]
+            assert c_idx_m is not None
+            tbl_kmax = cayley_table_kmax[c_idx_m]
+            assert 250 <= k_cut <= tbl_kmax
+            rows_e = _cayley_variant_names(c_idx_m)["rows"]
+            if tbl_kmax == 250:
+                head_vals.append(f"bivarT 251 {rows_e} (newP{m}.map ofRatI) (newQ{m}.map ofRatI) 501 167")
+            else:
+                n_tot = 2 * tbl_kmax + 1
+                head_vals.append(
+                    f"bivarT {k_cut + 1} {rows_e} (newP{m}.map ofRatI) (newQ{m}.map ofRatI)"
+                    f" {n_tot} {n_tot // 3}"
+                )
         elif c["kind"] == "tig":
             assert k_cut == 250
             head_vals.append(f"bivarT 251 (onedRowsI 251 tigMuList) (newP{m}.map ofRatI) [] 503 0")
@@ -2754,15 +2809,17 @@ def build_expected_files(
                 f"      (by simp [newQ{m}, ofListQ]) (memB_ofListQ newP{m} 251) (memB_ofListQ newQ{m} 251) n hn",
             ]
         elif c["kind"] == "tcell_cayley":
-            vn = _cayley_variant_names(ch_cayley_idx[m])  # type: ignore[arg-type]
+            c_idx_m = ch_cayley_idx[m]
+            assert c_idx_m is not None
+            vn = _cayley_variant_names(c_idx_m)
             suf = vn["suf"]
             rows_ok = vn["rows_ok"]
             b_lines += [
                 "  · dsimp only [newHChan, newHeadIntervals]",
                 f"    rw [gSmoothed{suf}Lp_eq_nat]",
-                "    exact mem_bivarT_cayleySmoothed cayley_u_ok cayley_lut_ok cayley_harm_bound_ok",
-                f"      hd{suf}R he{suf}R {rows_ok}",
-                f"      (by simp [newQ{m}, ofListQ]) (memB_ofListQ newP{m} 251) (memB_ofListQ newQ{m} 251) n hn",
+                "    exact mem_bivarT_cayleySmoothedK cayley_u_ok cayley_lut_ok cayley_harm_bound_ok",
+                f"      hd{suf}R he{suf}R {rows_ok} (by decide) (by simp [newQ{m}, ofListQ])",
+                f"      (memB_ofListQ newP{m} {k_len}) (memB_ofListQ newQ{m} {k_len}) n hn",
             ]
         elif c["kind"] == "tig":
             b_lines += [

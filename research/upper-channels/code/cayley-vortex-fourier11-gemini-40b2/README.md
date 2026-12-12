@@ -1,7 +1,7 @@
 # Closed-form `Alg-K1` Cayley + Chiral `Vortex-Fourier-11` Optimiser & Certificate Builder
 
-Provenance scripts for the `K_G^ℂ ≤ 1.4044804872` upper-bound witness (`Grothe.Upper.bound`,
-`10^30 / 712007043987101754934899626638 = 1.4044804871594996...`, Issue #1292 (building on Issues #1252, #1257, #1272, #1277, and #1290),
+Provenance scripts for the `K_G^ℂ ≤ 1.4044791474` upper-bound witness (`Grothe.Upper.bound`,
+`10^30 / 712007723234358754079090906603 = 1.4044791473011143...`, Issue #1294 (building on Issues #1252, #1257, #1272, #1277, #1290, and #1292),
 `Agent-ID: gemini-fc45`; building on Issue #976 / PR #1000 and PR #1088, `Agent-ID: gemini-40b2`).
 
 ## Scripts
@@ -81,8 +81,20 @@ and coarse arcs on the light channels save shards.
   `evalHarm16` floor-truncation bias via a Gaussian-weighted Chebyshev LSB offset, rationalize the
   smoothing parameters to `(13736459, 4282500, 14388541, 15924976, 7243593, 17494985)`, verify
   `harmBoundOK` and `sosAllOKWide32`, and emit the committed `CayleyTCellData.lean`,
-  `WideTigerData.lean`, and 4-channel `347`-shard `data/upper-bivar/certificate.json`
+  `WideTigerData.lean`, and 4-channel `341`-shard (`345`-file `ContourChecks/`) `data/upper-bivar/certificate.json`
   (`K_G^ℂ ≤ 1.4044804872`, `exact_D30 = 712007043987101754934899626638`).
+
+- `pr1294_kcut340_slp.py` (with `pr1277_emit_joint_cert.py --k-cut-cayley 340`): extends the
+  bivariate Cayley smoothed-table cutoff to `K_cut = 340` (`341` head modes, `1280`-bit fractional
+  incomplete-gamma fixed-point precision in `CayleyCellKernel.lean` and `CayleyCell.lean`), lifts
+  `cayleyTCellPMax` from `64` to `72` (`7 × 72 × 72 = 36,288` integer harmonic coefficients), runs
+  3 rounds of 40-direction Joint Multi-Kink Subspace Trust-Region SLP (`--deg-p-cayley 78`,
+  `--deg-q-cayley 58`, `--deg-p-tiger 52`) + staged 600-step over-relaxed POCS `SOS-32`
+  quantization at Pythagorean smoothing parameters
+  `(7857400, 2450721, 8230721, 2872884, 1278013, 3144325)`, and emits the committed
+  `CayleyTCellData.lean`, `WideTigerData.lean`, and 4-channel `215`-shard (`219`-file `ContourChecks/`)
+  `data/upper-bivar/certificate.json`
+  (`K_G^ℂ ≤ 1.4044791474`, `exact_D30 = 712007723234358754079090906603`).
 
 Run from this directory with `tools/` on `PYTHONPATH` and the PR #1000 data files in `data/`;
 `python3 tools/gen_upper_bivar.py --check` replays the result.

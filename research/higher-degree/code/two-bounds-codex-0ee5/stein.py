@@ -35,6 +35,11 @@ def row(i):
 
 @lru_cache(None)
 def source(i):
+    if i == 0:
+        # Chords majorize the capped quadratic on [0,1], then the slope is 2.
+        # This is a scalar law test only. It has no row or Schur discount.
+        knots = [Q(k, 100) for k in range(101)]
+        return Q(0), Q(0), Q(2), Q(0), Q(0), knots, [v**2 for v in knots]
     data, nodes = row(i)
     l, b, _, _, lip, cap, a, c, d, e, f, g, x, y, z = data
     # E - bb^t / discount is positive definite, by Sylvester.

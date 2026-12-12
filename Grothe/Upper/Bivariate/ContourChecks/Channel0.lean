@@ -124,6 +124,8 @@ import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part120
 import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part121
 import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part122
 import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part123
+import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part124
+import Grothe.Upper.Bivariate.ContourChecks.Channel0.Part125
 
 set_option warningAsError true
 set_option Elab.async false
@@ -262,13 +264,15 @@ def newMeanArcs0 : List (Rat × List Nat) :=
     (newMeanArcs0_334 ++ (newMeanArcs0_335 ++ (newMeanArcs0_336 ++ (newMeanArcs0_337 ++
     (newMeanArcs0_338 ++ (newMeanArcs0_339 ++ (newMeanArcs0_340 ++ (newMeanArcs0_341 ++
     (newMeanArcs0_342 ++ (newMeanArcs0_343 ++ (newMeanArcs0_344 ++ (newMeanArcs0_345 ++
-    (newMeanArcs0_346 ++ (newMeanArcs0_347 ++ (newMeanArcs0_348 ++ newMeanArcs0_349
+    (newMeanArcs0_346 ++ (newMeanArcs0_347 ++ (newMeanArcs0_348 ++ (newMeanArcs0_349 ++
+    (newMeanArcs0_350 ++ (newMeanArcs0_351 ++ (newMeanArcs0_352 ++
+    (newMeanArcs0_353 ++ newMeanArcs0_354
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    ))))))))))))))))))))))))))))))))))))))))))))))))
+    )))))))))))))))))))))))))))))))))))))))))))))))))))))
 
 theorem newMean0_ok :
     meanQ1SmoothedArcsOK ctCayleyQ stCayleyQ seCayleyQ newP0 newQ0
@@ -623,12 +627,17 @@ theorem newMean0_ok :
     (sumSimpsonArcs_chain newMean0_part345
     (sumSimpsonArcs_chain newMean0_part346
     (sumSimpsonArcs_chain newMean0_part347
-    (sumSimpsonArcs_chain newMean0_part348 newMean0_part349
+    (sumSimpsonArcs_chain newMean0_part348
+    (sumSimpsonArcs_chain newMean0_part349
+    (sumSimpsonArcs_chain newMean0_part350
+    (sumSimpsonArcs_chain newMean0_part351
+    (sumSimpsonArcs_chain newMean0_part352
+    (sumSimpsonArcs_chain newMean0_part353 newMean0_part354
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-    )))))))))))))))))))))))))))))
+    ))))))))))))))))))))))))))))))))))
     (by decide +kernel)
 
 end Grothe.Upper.Bivariate

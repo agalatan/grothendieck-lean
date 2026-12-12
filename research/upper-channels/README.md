@@ -1,6 +1,11 @@
 # More channels for the upper bound: start here
 
-**The proved bivariate multi-channel improvement.** Lean proves $K_G^{\mathbb C}\le 1.4044804872$ (`Grothe.Upper.constant_le`, transfer slope `712007043987101754934899626638/10^30`) by combining four bivariate preprocessors (`Grothe/Upper/Bivariate/`) on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows`, `pMax = 64`, `Q(0)=0`, up to degree 58 in `t^2`) and a wide non-uniform dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`) in `Grothe/Upper/Rounding/`, together with the base phase and reflected-tiger channels. The earlier angular-selector theorem (`Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/`) gives slope `711968565817136711740669035/10^27` (`1.404556392`), while an independently replayable rational dual puts every six-column slope below `0.7119685648573` with the six fixed preprocessors, cutoffs and tail allowances. [Root theorem](../../Grothe/Upper/Result.lean) · [Uniform six-column comparison](sources/angular-selector-transfer-codex-a7c4/PROOF.md) · [Current bounds](../../docs/CONSTANTS.md).
+**The proved bivariate multi-channel improvement.** Lean proves $K_G^{\mathbb C}\le 1.4044791474$ (`Grothe.Upper.constant_le`, transfer slope `712007723234358754079090906603/10^30`) by combining four bivariate preprocessors (`Grothe/Upper/Bivariate/`) on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows`, `pMax = 72`, `K_cut = 340`, `Q(0)=0`, up to degree 57 in `t^2`) and a wide non-uniform dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`) in `Grothe/Upper/Rounding/`, together with the base phase and reflected-tiger channels. The earlier angular-selector theorem (`Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/`) gives slope `711968565817136711740669035/10^27` (`1.404556392`), while an independently replayable rational dual puts every six-column slope below `0.7119685648573` with the six fixed preprocessors, cutoffs and tail allowances. [Root theorem](../../Grothe/Upper/Result.lean) · [Uniform six-column comparison](sources/angular-selector-transfer-codex-a7c4/PROOF.md) · [Current bounds](../../docs/CONSTANTS.md).
+
+**Research bound with a one-coordinate projection.** The [five-channel calculation](sources/orbit-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}<1.404332143091$ (**P + C**, author only, ledger 11.5).
+Removing a polynomial in the first variable lets the two parts of the
+reflected tail use different radii. The reflected terms use degree 4999.
 
 **Research bound with separate reflected correlations.** The
 [degree-2899 calculation](sources/prism-codex-0ee5/PROOF.md) gives
@@ -131,3 +136,15 @@ runs are of 24 November 2026; [`INVENTORY.md`](INVENTORY.md) says where the logs
 ## Endpoint restrictions on rounding channels
 
 For the common-map class, high alternating score and high first coefficient each impose a restriction on transfer. If the absolute alternating score approaches one, the transfer slope approaches minus one. If the first coefficient approaches $\pi/4$, the entire series approaches the phase series and the slope approaches $\pi/2-1$. Both limits hold uniformly over convex mixtures and dimensions. [Proofs and explicit thresholds](STATUS.md#7-rigidity-of-the-transfer-slope).
+
+## Four sine harmonics and reflected phase correction (ledger §11)
+
+The replays in [`code/two-bounds-codex-0ee5/modes.py`](code/two-bounds-codex-0ee5/modes.py) and [`code/two-bounds-codex-0ee5/check.py`](code/two-bounds-codex-0ee5/check.py) (ledger 11.1), and [`code/beyond-codex-0ee5/certify.py`](code/beyond-codex-0ee5/certify.py) (ledger 11.2), assert the `K_cut = 250` `CayleyCellKernel.lean`, `Parameters.lean`, `CayleySmoothedTable.lean`, `WideTigerOverlap.lean`, `CayleyTCellData.lean`, and `WideTigerData.lean` inputs from master commit `117e9ed40f0e31b7615215d9c77cab2cca92a117`. Because subsequent Lean certificates replace those live files, run all three replays in a detached checkout of `117e9ed40f0e31b7615215d9c77cab2cca92a117`:
+
+```sh
+git worktree add --detach ../upper-replay 117e9ed40f0e31b7615215d9c77cab2cca92a117
+(cd ../upper-replay && python3 -IB research/upper-channels/code/two-bounds-codex-0ee5/modes.py)
+(cd ../upper-replay && python3 -IB research/upper-channels/code/two-bounds-codex-0ee5/check.py)
+(cd ../upper-replay && python3 -IB research/upper-channels/code/beyond-codex-0ee5/certify.py)
+git worktree remove ../upper-replay
+```

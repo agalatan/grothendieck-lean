@@ -50,9 +50,9 @@ def gauss(n):
     return tuple(x.str(25, radius=True) for x in v)
 
 
-def margins(x, y, vals):
+def margins(x, y, vals, shift=Q(0)):
     g = scaled_game()
-    scale = 1 + max(Q(0), Q(3 * (x + y - 1680000), 4000000))
+    scale = 1 + max(Q(0), Q(3 * (x + y - 1680000), 4000000) + shift)
     require(1 <= scale <= Q(107, 100))
     r, e = arb(scale), arb(scale - 1)
     ends = [arb(z) / 10**6 for z in (x, y)]
@@ -92,7 +92,8 @@ def run(
     weight=lam,
     cap_limit=limit,
     start=840000,
-    last=234
+    last=234,
+    refine=False,
 ):
     cells = [tuple(map(int, row.split())) for row in path.read_text().splitlines()]
     cuts = [cell[0] for cell in cells] + [887000]
@@ -104,6 +105,8 @@ def run(
     print("Cubic supports verified", len(cells), flush=True)
     scaled_game().prices()
     ns = [*range(0, 110, 5), *range(110, last + 1)]
+    if refine:
+        ns = sorted(set(ns + [Q(i, 4) for i in range(760, 865)]))
     with get_context("fork").Pool(4) as pool:
         values = {n: tuple(map(arb, v)) for n, v in zip(ns, pool.map(gauss, ns))}
     print("Gaussian values verified", len(ns), flush=True)
@@ -112,7 +115,8 @@ def run(
     for x, y, trial in zip(cuts, cuts[1:], trials):
         require(x < y)
         m, L, B, e0, rad, price = trial
-        caps = margins(x, y, values) if start <= x < 860000 else [G80, G80]
+        shift = Q(2, 10000) if refine and 845000 <= x < 849500 else Q(0)
+        caps = margins(x, y, values, shift) if start <= x < 860000 else [G80, G80]
         for z, cap in zip((x, y), caps):
             t = Q(z, 10**6)
             cubic = t**2 - 2 * m * L * t + 2 * (m * B) ** 2 / rate + m * price

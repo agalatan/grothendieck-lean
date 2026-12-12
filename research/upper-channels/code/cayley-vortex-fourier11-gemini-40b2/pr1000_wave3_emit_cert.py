@@ -87,6 +87,7 @@ def certify_tcell_cayley_min_parts(
     head_iv: list[tuple[int, int]],
     w_est: float,
     part_penalty_D: float = 1.5e-11,
+    k_cut: int = 250,
 ) -> dict[str, Any]:
     """Synthesize a `tcell_cayley` `TM2` contour minimizing `w_est * tail_cap + part_penalty_D * parts`!"""
     assert sum(abs(x) for x in p_ints) <= p_scale
@@ -280,7 +281,7 @@ def certify_tcell_cayley_min_parts(
                         bud_num += 1
                         budget_q = Fraction(bud_num, 10**6)
 
-                    lhs = ((budget_q - ef_q) / (rho_q**4)) * (r_inv ** (2 * 501))
+                    lhs = ((budget_q - ef_q) / (rho_q**4)) * (r_inv ** (2 * (2 * k_cut + 1)))
                     if lhs <= 0:
                         tc_num = 1
                     else:
@@ -290,7 +291,7 @@ def certify_tcell_cayley_min_parts(
 
                     cand = {
                         "kind": "tcell_cayley",
-                        "K_cut": 250,
+                        "K_cut": k_cut,
                         "cell_params": list(pyth),
                         "p_scale": p_scale,
                         "p_ints": list(p_ints),

@@ -2,6 +2,12 @@
 
 The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with a clipped cubic.** The [47.6% mixture](sources/orbit-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}>1.402655113075$ (**P + C**, author only, ledger 4.62f).
+For $|k|\le1$ the new mass estimate is
+$\|k\|_2^2\ge1.19\|P_{2,1}k\|_2^2-.0844$. It controls the first
+crossing of the two identity rows.
+
 **Research bound with cubic penalty $.7564$.** The [46.4% mixture](sources/prism-codex-0ee5/PROOF.md)
 gives $K_G^{\mathbb C}>1.402645214947$ (**P + C**, author only, ledger 4.62e).
 The operator is fixed on the whole amplitude range. The middle estimate
@@ -26,7 +32,7 @@ Both versions use the same two quintic directions below their respective switche
 
 Even a perfect evaluation of a cubic witness cannot certify more than 1.4022581233 ([`../conjecture-K/`](../conjecture-K/README.md),
 ledger 12.2). Larger lower bounds need games of higher degree. In particular, the third decimal of K_G^ℂ needs a
-certified 1.404, because the upper bound 1.4044804872 is already below 1.4045.
+certified 1.404, because the upper bound 1.4044791474 is already below 1.4045.
 
 This folder records what is known about higher-degree games:
 - their numerical values and the responses that bind them;
@@ -105,7 +111,7 @@ record.
 | 7 | (1, −0.906596, 0.541570, −0.242531) | 1.404113 |
 | 9 | (1, −0.93600, 0.72057, −0.59202, 0.23468) | < 1.404218 (**P + C**, author only), 1.4041781 (**N**) against t = 0 multi-spike pairs (1.40430 in the PD2 pool; at most 1.40430 after retuning, open; STATUS 1.6, 1.8, 2.6) |
 
-- **Bracket.** Upper bound K_G^ℂ ≤ 1.4044804872 < 1/γ† = 1.404575934663742 (**Lean**: `Grothe.Statement.main_bounds`, `Haagerup.constant_lt_inv_gammaDagger` (article package `haagerup-article/anc`)); heuristic lower end at most 1.40430, open after STATUS 2.6 (λ₉ of STATUS 1.6 itself is below 1.404218 certified and ≈ 1.4041781 numerically against mesoscopic t = 0 multi-spike pairs, and a degree-9 game retuned against the larger pool is at most 1.40430; STATUS 1.6, 1.8, 2.6). Its left end is a model estimate, not a bound
+- **Bracket.** Upper bound K_G^ℂ ≤ 1.4044791474 < 1/γ† = 1.404575934663742 (**Lean**: `Grothe.Statement.main_bounds`, `Haagerup.constant_lt_inv_gammaDagger` (article package `haagerup-article/anc`)); heuristic lower end at most 1.40430, open after STATUS 2.6 (λ₉ of STATUS 1.6 itself is below 1.404218 certified and ≈ 1.4041781 numerically against mesoscopic t = 0 multi-spike pairs, and a degree-9 game retuned against the larger pool is at most 1.40430; STATUS 1.6, 1.8, 2.6). Its left end is a model estimate, not a bound
   (STATUS 1.8). Haagerup's 1/γ† lies above the proved multi-channel upper bound. No rounding built from the degree-9 binding responses
   beats Haagerup's γ_H (STATUS 3.3).
 - **The degree-5 programme.** At t = 0 a row bound is at least λ₁ρ\*², so the proved radius bound caps the cubic

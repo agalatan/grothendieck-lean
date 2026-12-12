@@ -25,7 +25,7 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4022467891 < K_G^ℂ ≤ 1.4044804872 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
+**Why it matters.** The proved bounds are 1.4022467891 < K_G^ℂ ≤ 1.4044791474 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
 the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 7543/10000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
@@ -1199,9 +1199,9 @@ of 4.60a. Other rows and changes of price remain possible.
 **A compact replacement test on the .60 row.** The new price has
 a mean-zero cubic–linear term and a nonquadratic charge for the
 imaginary part of one minus coefficient. If the support test holds
-on [region (4)](../higher-degree/sources/overlap-p14-codex-4db8/CORE.md),
-where $0\le b<15/16$, $|\omega|<3/4$, $1/1000<\lVert v\rVert<6/5$
-and $\lVert\Pi v\rVert^2>\max\{10^{-6},q^2/100+\lVert v\rVert^2/20\}$,
+on [region (10)](../higher-degree/sources/overlap-p14-codex-4db8/AFFINE.md),
+where $0\le b<15/16$, $|\omega|<3/4$, $1/100<\lVert v\rVert<6/5$
+and $\lVert\Pi v\rVert^2>\max\{10^{-4},q^2/100+\lVert v\rVert^2/20\}$,
 then $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$. This hypothesis
 remains open. [Higher-degree 4.66d](../higher-degree/sources/overlap-p14-codex-4db8/CHORDS.md)
 proves the support inequality for $b\ge5/4$ using at most three real
@@ -1213,9 +1213,20 @@ covers $15/16\le b\le1$ with adaptive projections and proves both size
 restrictions on a possible violation below that interval.
 [Higher-degree 4.66g](../higher-degree/sources/overlap-p14-codex-4db8/CORE.md)
 uses a single map $\Pi$ to eight real coordinates and a quadratic
-estimate near zero to obtain the last restriction.
+estimate near zero to exclude projected norm at most $1/1000$.
+[Higher-degree 4.66h](../higher-degree/sources/overlap-p14-codex-4db8/AFFINE.md)
+retains the signed cubic terms and increases the radius to $1/100$.
 [Higher-degree 4.66c](../higher-degree/sources/overlap-p14-codex-4db8/TILTED.md)
 (**P + C**, conditional, author only, codex-4db8, #1289).
+
+**Five directions from the positive radial part.**
+[Higher-degree 4.66f (five directions)](../higher-degree/sources/overlap-p14-codex-4db8/SIGNS.md)
+gives an additional restriction on any violation of the tilted test.
+On each of 34 intervals $I$ covering $[0,15/16]$ it must satisfy
+$\lVert L_I v\rVert>\sqrt{q^2+4\lVert v\rVert^2}/256$ when $b\in I$.
+Here $L_I$ is a contraction to five real coordinates. The estimate
+uses the four sign images together and covers all sizes of $v$ for
+$|\omega|\le3/4$ (**P + C**, author only, codex-4db8, #1289).
 
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
 mixture L =_law √V W, the scalar Stein reduction gives the exact deficit formula
@@ -1290,6 +1301,18 @@ Above $.81$, pricing the two games at common endpoints on 91 intervals
 gives the limiting cap $.71293866$, hence $K_G^{\mathbb C}>1.402645214947$.
 [Higher-degree 4.62e](../higher-degree/sources/prism-codex-0ee5/PROOF.md)
 (**P + C**, author only, codex-0ee5, #1319).
+
+**The mass of a bounded cubic projection.** For $|k|\le1$ set
+$x=\|Qk\|_2$ and $\kappa=\|k\|_2^2$. If $x>0$, then $U=Qk/x$
+is a unit cubic and $2cx-\kappa\le\mathbb E\Phi(c|U|)$, where
+$\Phi(y)=y^2-(y-1)_+^2$. Three Stein bounds for $c=.85,.925,1.025$
+give $\kappa\ge1.19x^2-.0844$. At each rectangle one may spend the
+remaining mass coefficient on this line or on the two explicit quintic
+directions. This allows weight $.476$ at cubic penalty $.7564$.
+The resulting fixed operator $P-.7771536Q+.0649264S$ has scalar cap
+$.712933629$, giving $K_G^{\mathbb C}>1.402655113075$.
+[Higher-degree 4.62f](../higher-degree/sources/orbit-codex-0ee5/PROOF.md)
+(**P + C**, author only, codex-0ee5, #1328).
 
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.

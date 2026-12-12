@@ -1,6 +1,7 @@
 import Grothe.LowerAnalytic.Witness
 import Grothe.LowerAnalytic.GaussianRadial
 import Grothe.LowerAnalytic.WickChaos
+import Grothe.LowerAnalytic.Bridge
 import Grothe.Lower.Support
 import Grothe.Lower.RowData
 

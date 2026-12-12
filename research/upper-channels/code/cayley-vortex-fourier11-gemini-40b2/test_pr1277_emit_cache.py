@@ -27,9 +27,9 @@ import gen_upper_bivar as gub  # noqa: E402
 import pr1277_emit_joint_cert as emit  # noqa: E402
 
 
-def _fake_cay_compute(pyth: tuple[int, ...], cay_path: Path) -> list[tuple[int, list[tuple[int, tuple[int, int]]]]]:
+def _fake_cay_compute(pyth: tuple[int, ...], cay_path: Path, k_max: int = 250) -> list[tuple[int, list[tuple[int, tuple[int, int]]]]]:
     digest = int.from_bytes(hashlib.sha256(cay_path.read_bytes()).digest()[:8], "big")
-    base = sum(pyth) + (digest % 1000003)
+    base = sum(pyth) + k_max + (digest % 1000003)
     return [(0, [(0, (base, base + 1)), (1, (base + 2, base + 3))])]
 
 
@@ -167,6 +167,16 @@ class TestPr1277EmitCache(unittest.TestCase):
             self.assertFalse(wh7)
             self.assertEqual(c7, c5_cold)
             self.assertEqual(w7, w5_cold)
+
+            # 8. Changing `k_max` (e.g. `250 -> 340`) invalidates only the Cayley cache and passes `k_max=340`
+            c8, w8, ch8, wh8 = emit.load_or_compute_overlap_tables(
+                same_dir, pyth2, cay_path, wt_path, k_max=340,
+                gen_path=gen_path, compute_cay_fn=_fake_cay_compute, compute_wide_fn=_fake_wide_compute,
+            )
+            self.assertFalse(ch8)
+            self.assertTrue(wh8)
+            self.assertNotEqual(c8, c7)
+            self.assertEqual(w8, w7)
 
     def test_real_generators_warm_vs_cold_in_same_dir(self) -> None:
         """End-to-end check with real 1024-bit `gub._compute_cayley_smoothed_rows` and `gub._compute_wide_tig_mu`
