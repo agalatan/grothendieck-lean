@@ -25,7 +25,7 @@ def Trial.valid (a : Trial) : Bool :=
 
 def trials : List Trial := trials1 ++ trials2 ++ trials3
 
-/-- 38 complete nonzero-scale sweeps and the three zero-scale row nodes. -/
+/-- 58 complete nonzero-scale sweeps and the three zero-scale row nodes. -/
 theorem checked : trials.all Trial.valid = true := by native_decide
 
 theorem trial_price {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

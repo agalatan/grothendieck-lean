@@ -12,6 +12,10 @@ import Grothe
 #print axioms Grothe.Lower.Clipped.mass
 #print axioms Grothe.Lower.HalfTilt.endpoint_eq
 #print axioms Grothe.Lower.HalfTilt.rounded_lt
+#print axioms Grothe.Lower.Joint.Second.Sheet.bound
+#print axioms Grothe.Lower.Joint.Second.ellipse_bound
+#print axioms Grothe.Lower.Joint.Second.low
+#print axioms Grothe.Lower.Joint.Second.node_bound
 #print axioms Grothe.Lower.Joint.low
 #print axioms Grothe.Lower.Joint.trial_price
 #print axioms Grothe.Lower.ResponsePenalty.a_block
@@ -348,10 +352,14 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.variation_reflection
 #print axioms Grothe.LowerAnalytic.HalfTilt.variation_zero
 #print axioms Grothe.LowerAnalytic.HalfTilt.weighted_error
+#print axioms Grothe.LowerAnalytic.Joint.High.bound
 #print axioms Grothe.LowerAnalytic.Joint.MVOf_Cop
+#print axioms Grothe.LowerAnalytic.Joint.aligned51
 #print axioms Grothe.LowerAnalytic.Joint.low_mixed
+#print axioms Grothe.LowerAnalytic.Joint.lower51_of_remaining
 #print axioms Grothe.LowerAnalytic.Joint.lower_of_remaining
 #print axioms Grothe.LowerAnalytic.Joint.planes
+#print axioms Grothe.LowerAnalytic.Joint.small51
 #print axioms Grothe.LowerAnalytic.Joint.small_mixed
 #print axioms Grothe.LowerAnalytic.Joint.through_666
 #print axioms Grothe.LowerAnalytic.Jpot_le_of_nodeOKcNu

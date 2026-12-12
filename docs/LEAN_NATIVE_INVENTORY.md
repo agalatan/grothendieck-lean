@@ -39,20 +39,25 @@ of the sharp first moment bound on the nonnegative linear coefficient.
 The rectangle checks in
 [`grid_bound`](../Grothe/Lower/HalfTiltGrid.lean) run in the Lean kernel.
 
-The mixed witness uses three further finite checks.
+The two mixed witnesses use the following finite checks.
 
 * [Clipped.checked](../Grothe/Lower/ClippedLaw.lean) checks three prices
   on 54 fourth-moment cells in total. The resulting bound is
   $1.19 \|Qk\|^2 - .08433 \le \|k\|^2$ for $|k|\le 1$.
-* [Joint.checked](../Grothe/Lower/JointPrices.lean) checks 38 nonzero
-  trial scales over 380 cells and the three zero-scale row prices.
+* [Joint.checked](../Grothe/Lower/JointPrices.lean) checks 58 nonzero
+  trial scales over 580 cells and the three zero-scale row prices.
 * [Joint.cover_checked](../Grothe/Lower/JointLow.lean) checks the five
   subdivision trees on $[.33,.69]$. Five leaves are outside the radius
   constraint. Of the 104 active leaves, 54 use the clipped
   estimate. Each active leaf eliminates the two quintic coordinates
   after averaging the row inequalities.
+* [Joint.Second.checked](../Grothe/Lower/JointSecond.lean) checks the 51%
+  mixture on $[.30,.69]$. The 96 active leaves use 39 row, 43 elliptic
+  and 14 displaced estimates. The last group checks both directed bounds
+  on the square root of two. The elliptic and displaced analytic estimates
+  are explicit hypotheses of [the reduction](../Grothe/LowerAnalytic/SecondEnd.lean).
 
-[The generator](../tools/gen_clipped_mass.py) reads the three files in
+[The generator](../tools/gen_clipped_mass.py) reads the four files in
 [data/lower-clipped](../data/lower-clipped/). The real inequalities,
 projection argument and soundness of the cover are separate proofs.
 

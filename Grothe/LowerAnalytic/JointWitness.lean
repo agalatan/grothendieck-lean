@@ -23,7 +23,7 @@ namespace Grothe.LowerAnalytic.Joint
 
 variable {n : ℕ}
 
-private theorem choose_direction (hn : 0 < n) {p : L2G n} (hp : p ∈ H21 n) :
+theorem choose_direction (hn : 0 < n) {p : L2G n} (hp : p ∈ H21 n) :
     ∃ Y ∈ H21 n, ‖Y‖ = 1 ∧ p = (‖p‖ : ℂ) • Y := by
   have unit (v : L2G n) (hv : ‖v‖ ≠ 0) : ‖((‖v‖ : ℂ)⁻¹) • v‖ = 1 := by
     rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm, inv_mul_cancel₀ hv]

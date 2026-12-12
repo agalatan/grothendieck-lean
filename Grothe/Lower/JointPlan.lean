@@ -12,23 +12,23 @@ def plan1 : Plan :=
       (.splitT
         (.leaf 0 0 (1) true)
         (.splitU
-          (.leaf 13 13 (0) false)
+          (.leaf 19 19 (0) false)
           (.splitT
-            (.leaf 0 14 (21/50) true)
-            (.leaf 13 27 (7/50) false))))
+            (.leaf 0 20 (21/50) true)
+            (.leaf 19 42 (7/50) false))))
       (.splitT
-        (.leaf 1 14 (9/10) true)
+        (.leaf 1 20 (9/10) true)
         (.splitU
-          (.leaf 14 27 (9/10) false)
+          (.leaf 20 42 (9/10) false)
           (.splitT
             (.splitU
-              (.leaf 1 14 (3/50) false)
-              (.leaf 1 15 (3/50) false))
+              (.leaf 1 20 (3/50) false)
+              (.leaf 1 21 (3/50) false))
             (.splitU
-              (.leaf 14 29 (13/50) false)
+              (.leaf 20 46 (13/50) false)
               (.splitT
-                (.leaf 15 29 (23/50) false)
-                (.leaf 14 30 (1/25) false)))))))
+                (.leaf 21 46 (23/50) false)
+                (.leaf 20 47 (1/25) false)))))))
     (.splitU
       (.splitT
         (.splitU
@@ -37,153 +37,153 @@ def plan1 : Plan :=
               (.leaf 1 1 (1) true)
               (.leaf 2 2 (1) true))
             (.splitU
-              (.leaf 1 15 (14/25) true)
-              (.leaf 2 15 (14/25) true)))
+              (.leaf 1 21 (14/25) true)
+              (.leaf 2 21 (14/25) true)))
           (.splitT
-            (.leaf 3 3 (1) true)
+            (.leaf 8 8 (1) true)
             (.splitU
               (.splitT
                 (.leaf 2 2 (1) true)
                 (.splitU
-                  (.leaf 2 17 (11/25) true)
-                  (.leaf 2 18 (11/25) true)))
+                  (.leaf 2 23 (11/25) true)
+                  (.leaf 2 31 (11/25) true)))
               (.splitT
-                (.leaf 5 21 (41/50) true)
+                (.leaf 10 36 (41/50) true)
                 (.splitU
                   (.splitT
-                    (.leaf 3 18 (13/25) true)
+                    (.leaf 8 31 (13/25) true)
                     (.splitU
-                      (.leaf 3 18 (9/25) true)
-                      (.leaf 3 19 (9/25) true)))
+                      (.leaf 8 31 (9/25) true)
+                      (.leaf 8 34 (9/25) true)))
                   (.splitT
                     (.splitU
-                      (.leaf 5 20 (1/2) true)
+                      (.leaf 10 35 (1/2) true)
                       (.splitT
-                        (.leaf 7 22 (29/50) true)
+                        (.leaf 12 37 (29/50) true)
                         (.splitU
-                          (.leaf 6 21 (23/50) true)
-                          (.leaf 7 22 (23/50) true))))
+                          (.leaf 11 36 (23/50) true)
+                          (.leaf 12 37 (23/50) true))))
                     (.splitU
                       (.splitT
-                        (.leaf 4 20 (2/5) true)
-                        (.leaf 3 20 (6/25) true))
-                      (.leaf 6 21 (9/25) true))))))))
+                        (.leaf 9 35 (2/5) true)
+                        (.leaf 8 35 (6/25) true))
+                      (.leaf 11 36 (9/25) true))))))))
         (.splitU
           (.splitT
-            (.leaf 2 15 (1/25) true)
+            (.leaf 2 21 (1/25) true)
             (.splitU
               (.splitT
-                (.leaf 15 30 (9/10) false)
-                (.leaf 15 31 (1/25) false))
+                (.leaf 21 47 (9/10) false)
+                (.leaf 21 48 (1/25) false))
               (.splitT
                 (.splitU
-                  (.leaf 15 32 (29/50) false)
-                  (.leaf 16 35 (12/25) false))
+                  (.leaf 21 49 (29/50) false)
+                  (.leaf 22 52 (12/25) false))
                 (.splitU
                   (.splitT
-                    (.leaf 15 33 (4/25) false)
-                    (.leaf 32 32 (0) false))
+                    (.leaf 21 50 (4/25) false)
+                    (.leaf 49 49 (0) false))
                   (.splitT
                     (.splitU
                       (.splitT
-                        (.leaf 16 34 (11/50) false)
-                        (.leaf 16 34 (1/10) false))
+                        (.leaf 22 51 (11/50) false)
+                        (.leaf 22 51 (1/10) false))
                       (.splitT
                         (.splitU
-                          (.leaf 16 35 (11/50) false)
-                          (.leaf 16 36 (11/50) false))
-                        (.leaf 16 35 (2/25) false)))
+                          (.leaf 22 52 (11/50) false)
+                          (.leaf 22 53 (11/50) false))
+                        (.leaf 22 52 (2/25) false)))
                     (.splitU
-                      (.leaf 34 34 (0) false)
-                      (.leaf 35 35 (0) false)))))))
+                      (.leaf 51 51 (0) false)
+                      (.leaf 52 52 (0) false)))))))
           (.splitT
             (.splitU
               (.splitT
-                (.leaf 2 17 (4/25) true)
-                (.leaf 17 17 (0) false))
-              (.leaf 2 19 (1/25) true))
+                (.leaf 2 23 (4/25) true)
+                (.leaf 23 23 (0) false))
+              (.leaf 2 34 (1/25) true))
             (.splitU
               (.splitT
                 (.splitU
                   (.splitT
-                    (.leaf 17 38 (23/25) false)
-                    (.leaf 17 37 (19/50) false))
+                    (.leaf 23 55 (23/25) false)
+                    (.leaf 23 54 (19/50) false))
                   (.splitT
-                    (.leaf 17 39 (29/50) false)
-                    (.leaf 17 39 (9/25) false)))
+                    (.leaf 23 57 (29/50) false)
+                    (.leaf 23 57 (9/25) false)))
                 (.splitU
                   (.splitT
                     (.splitU
                       (.splitT
-                        (.leaf 17 36 (1/5) false)
-                        (.leaf 17 36 (1/25) false))
-                      (.leaf 17 38 (7/50) false))
+                        (.leaf 23 53 (1/5) false)
+                        (.leaf 23 53 (1/25) false))
+                      (.leaf 23 55 (7/50) false))
                     (.splitU
-                      (.leaf 36 36 (0) false)
-                      (.leaf 37 37 (0) false)))
-                  (.leaf 17 39 (1/25) false)))
+                      (.leaf 53 53 (0) false)
+                      (.leaf 54 54 (0) false)))
+                  (.leaf 23 57 (1/25) false)))
               (.splitT
                 (.splitU
-                  (.leaf 18 39 (12/25) false)
-                  (.leaf 20 40 (23/50) false))
+                  (.leaf 31 57 (12/25) false)
+                  (.leaf 35 60 (23/50) false))
                 (.splitU
-                  (.leaf 20 39 (1/25) false)
-                  (.leaf 40 40 (0) false)))))))
+                  (.leaf 35 57 (1/25) false)
+                  (.leaf 60 60 (0) false)))))))
       (.splitT
         (.splitU
           (.splitT
             (.splitU
-              (.leaf 9 9 (1) true)
+              (.leaf 14 14 (1) true)
               (.splitT
                 (.splitU
-                  (.leaf 10 10 (1) true)
-                  (.leaf 11 11 (1) true))
-                (.leaf 10 25 (24/25) true)))
+                  (.leaf 15 15 (1) true)
+                  (.leaf 16 16 (1) true))
+                (.leaf 15 40 (24/25) true)))
             (.splitU
               (.splitT
-                (.leaf 9 24 (7/10) true)
+                (.leaf 14 39 (7/10) true)
                 (.splitU
                   (.splitT
                     (.splitU
                       (.splitT
-                        (.leaf 8 23 (27/50) true)
-                        (.leaf 8 23 (23/50) true))
-                      (.leaf 9 23 (1/2) true))
-                    (.leaf 8 23 (8/25) true))
-                  (.leaf 9 24 (21/50) true)))
+                        (.leaf 13 38 (27/50) true)
+                        (.leaf 13 38 (23/50) true))
+                      (.leaf 14 38 (1/2) true))
+                    (.leaf 13 38 (8/25) true))
+                  (.leaf 14 39 (21/50) true)))
               (.splitT
-                (.leaf 10 25 (7/10) true)
-                (.leaf 11 24 (21/50) true))))
+                (.leaf 15 40 (7/10) true)
+                (.leaf 16 39 (21/50) true))))
           (.splitT
-            (.leaf 12 12 (1) true)
-            (.leaf 12 25 (14/25) true)))
+            (.leaf 17 17 (1) true)
+            (.leaf 17 40 (14/25) true)))
         (.splitU
           (.splitT
-            (.leaf 24 24 (0) false)
-            (.leaf 24 40 (13/50) false))
-          (.leaf 25 40 (19/25) false)))))
+            (.leaf 39 39 (0) false)
+            (.leaf 39 60 (13/50) false))
+          (.leaf 40 60 (19/25) false)))))
 
 def plan2 : Plan :=
   (.splitU
     (.splitU
-      (.leaf 13 26 (11/25) false)
-      (.leaf 13 27 (1/10) false))
+      (.leaf 19 41 (11/25) false)
+      (.leaf 19 42 (1/10) false))
     (.splitU
-      (.leaf 28 28 (0) false)
+      (.leaf 44 44 (0) false)
       (.splitU
-        (.leaf 29 29 (0) false)
-        (.leaf 30 30 (0) false))))
+        (.leaf 46 46 (0) false)
+        (.leaf 47 47 (0) false))))
 
 def plan3 : Plan :=
   (.splitU
     (.splitU
-      (.leaf 31 31 (0) false)
-      (.leaf 33 33 (0) false))
+      (.leaf 48 48 (0) false)
+      (.leaf 50 50 (0) false))
     (.splitU
       (.splitU
-        (.leaf 36 36 (0) false)
-        (.leaf 37 37 (0) false))
-      (.leaf 39 39 (0) false)))
+        (.leaf 53 53 (0) false)
+        (.leaf 54 54 (0) false))
+      (.leaf 57 57 (0) false)))
 
 def plan4 : Plan :=
   (.splitU
@@ -191,7 +191,7 @@ def plan4 : Plan :=
       (.splitU
         (.splitU
           (.splitT
-            (.leaf 40 40 (0) false)
+            (.leaf 60 60 (0) false)
             .outside)
           .outside)
         .outside)
@@ -206,27 +206,27 @@ def plan5 : Plan :=
     (.splitU
       (.splitU
         (.leaf 1 2 (11/50) true)
-        (.leaf 3 4 (7/25) true))
+        (.leaf 8 9 (7/25) true))
       (.splitU
         (.splitU
           (.splitU
-            (.leaf 9 9 (9/50) true)
-            (.leaf 9 10 (7/50) true))
+            (.leaf 14 14 (9/50) true)
+            (.leaf 14 15 (7/50) true))
           (.splitT
             (.splitT
               (.splitU
                 (.splitT
                   (.splitT
                     (.splitU
-                      (.leaf 1 10 (0) true)
-                      (.leaf 10 11 (16/25) true))
-                    (.leaf 10 11 (37/50) true))
-                  (.leaf 10 11 (37/50) true))
-                (.leaf 11 11 (3/50) true))
+                      (.leaf 1 15 (0) true)
+                      (.leaf 15 16 (16/25) true))
+                    (.leaf 15 16 (37/50) true))
+                  (.leaf 15 16 (37/50) true))
+                (.leaf 16 16 (3/50) true))
               (.splitU
-                (.leaf 10 11 (37/50) true)
-                (.leaf 11 11 (3/50) true)))
-            (.leaf 10 11 (14/25) true)))
-        (.leaf 12 12 (3/50) true))))
+                (.leaf 15 16 (37/50) true)
+                (.leaf 16 16 (3/50) true)))
+            (.leaf 15 16 (14/25) true)))
+        (.leaf 17 17 (3/50) true))))
 
 end Grothe.Lower.Joint
