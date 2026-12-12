@@ -26,8 +26,8 @@ def read(path, size, signed):
         yield x - (1 << 128) if signed and x >= 1 << 127 else x
 
 
-def main_head(path):
-    p, q = DATA["p_ints"].copy(), DATA["q_ints"].copy()
+def main_head(path, data=DATA):
+    p, q = data["p_ints"].copy(), data["q_ints"].copy()
     assert sum(map(abs, p)) <= D and sum(map(abs, q)) <= D and q.pop(0) == 0
     p[0] -= D
     q[0] += D

@@ -2,6 +2,11 @@
 
 **The proved bivariate multi-channel improvement.** Lean proves $K_G^{\mathbb C}\le 1.4044804872$ (`Grothe.Upper.constant_le`, transfer slope `712007043987101754934899626638/10^30`) by combining four bivariate preprocessors (`Grothe/Upper/Bivariate/`) on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows`, `pMax = 64`, `Q(0)=0`, up to degree 58 in `t^2`) and a wide non-uniform dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`) in `Grothe/Upper/Rounding/`, together with the base phase and reflected-tiger channels. The earlier angular-selector theorem (`Grothe.Upper.Selector.isBound`, archived in `abandonware/Grothe/Upper/Selector/`) gives slope `711968565817136711740669035/10^27` (`1.404556392`), while an independently replayable rational dual puts every six-column slope below `0.7119685648573` with the six fixed preprocessors, cutoffs and tail allowances. [Root theorem](../../Grothe/Upper/Result.lean) · [Uniform six-column comparison](sources/angular-selector-transfer-codex-a7c4/PROOF.md) · [Current bounds](../../docs/CONSTANTS.md).
 
+**Research bound with a one-coordinate projection.** The [five-channel calculation](sources/orbit-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}<1.404332143091$ (**P + C**, author only, ledger 11.5).
+Removing a polynomial in the first variable lets the two parts of the
+reflected tail use different radii. The reflected terms use degree 4999.
+
 **Research bound with separate reflected correlations.** The
 [degree-2899 calculation](sources/prism-codex-0ee5/PROOF.md) gives
 $K_G^{\mathbb C}<1.404338989599$ (**P + C**, author only, ledger 11.4).

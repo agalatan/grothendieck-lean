@@ -123,7 +123,7 @@ static Polynomial compose(const Polynomial &energy, int n, int a, int b, int par
 static void reflect(std::ifstream &in, const char *path, std::ofstream &out) {
     std::ifstream radial(path, std::ios::binary);
     auto h = read_row(in,3);
-    assert(h[0] > 0 && h[0] <= 1600 && h[1] > 0 && h[1] <= 1000);
+    assert(h[0] > 0 && h[0] <= 2500 && h[1] > 0 && h[1] <= 1000);
     assert(h[2] > 0 && h[2] <= 32);
     int n = h[0];
     Row rates = read_row(in,h[2]);

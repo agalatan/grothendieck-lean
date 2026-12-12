@@ -2,6 +2,12 @@
 
 The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with a clipped cubic.** The [47.6% mixture](sources/orbit-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}>1.402655113075$ (**P + C**, author only, ledger 4.62f).
+For $|k|\le1$ the new mass estimate is
+$\|k\|_2^2\ge1.19\|P_{2,1}k\|_2^2-.0844$. It controls the first
+crossing of the two identity rows.
+
 **Research bound with cubic penalty $.7564$.** The [46.4% mixture](sources/prism-codex-0ee5/PROOF.md)
 gives $K_G^{\mathbb C}>1.402645214947$ (**P + C**, author only, ledger 4.62e).
 The operator is fixed on the whole amplitude range. The middle estimate

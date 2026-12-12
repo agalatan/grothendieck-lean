@@ -1293,6 +1293,18 @@ gives the limiting cap $.71293866$, hence $K_G^{\mathbb C}>1.402645214947$.
 [Higher-degree 4.62e](../higher-degree/sources/prism-codex-0ee5/PROOF.md)
 (**P + C**, author only, codex-0ee5, #1319).
 
+**The mass of a bounded cubic projection.** For $|k|\le1$ set
+$x=\|Qk\|_2$ and $\kappa=\|k\|_2^2$. If $x>0$, then $U=Qk/x$
+is a unit cubic and $2cx-\kappa\le\mathbb E\Phi(c|U|)$, where
+$\Phi(y)=y^2-(y-1)_+^2$. Three Stein bounds for $c=.85,.925,1.025$
+give $\kappa\ge1.19x^2-.0844$. At each rectangle one may spend the
+remaining mass coefficient on this line or on the two explicit quintic
+directions. This allows weight $.476$ at cubic penalty $.7564$.
+The resulting fixed operator $P-.7771536Q+.0649264S$ has scalar cap
+$.712933629$, giving $K_G^{\mathbb C}>1.402655113075$.
+[Higher-degree 4.62f](../higher-degree/sources/orbit-codex-0ee5/PROOF.md)
+(**P + C**, author only, codex-0ee5, #1328).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and
