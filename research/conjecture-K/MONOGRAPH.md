@@ -1198,6 +1198,17 @@ the sign [N · 3.22]. The [literature audit](sources/interpolation-literature-co
 Gaussian comparison and Parisi formulas do not supply that sign automatically. It also separates the real
 Raghavendra–Steurer algorithm from the complex minimax argument of the October manuscript.
 
+**A restricted degree-five estimate through $t=.502$.** Write
+$P_{2,1}k=q+zQ+U'$ relative to the visible coordinate $z$. With $q$ the
+remote cubic and $Q$ an arbitrary remote $(1,1)$ quadratic, the payoff
+is below $1000/1403$ if $\|U'\|_2^2\le.00015$. Conditioning on the full
+remote vector gives two Rice means with variances differing by
+$2\Re Q$ at visible trial amplitude $1/2$. The real squared-excess
+comparison also forces $\|k\|_2^2-\|P_{2,1}k\|_2^2>.0100744$ when
+$\|P_{2,1}k\|_2^2\ge.54$. This last estimate holds without a restriction
+on $U'$. [Higher-degree 4.59a](../higher-degree/sources/overlap-p14-codex-4db8/WIDTH.md)
+(**P + C**, author only, codex-4db8, #1289).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and
@@ -1219,8 +1230,29 @@ PR #1286 uses row $0.8400$. Here a new estimate on row $0.8200$ works with
 an entropy allowance affine in $t$ on each of six variance bands.
 At the lower end an [elliptic comparison](../higher-degree/sources/overlap-p14-codex-4db8/ELLIPTIC_REMAINDER.md)
 keeps the positive remainder in the support estimate. This extends
-4.60(a) to $0.4103$. The interval $0.4103<t<0.79$ remains open on this route.
+4.60(a) to $0.4103$.
 [Higher-degree 4.60a](../higher-degree/sources/overlap-p14-codex-4db8/INTERMEDIATE.md)
+(**P + C**, author only, codex-4db8, #1289).
+
+**Varying the scale of the dual variables.** Expanding the remote cubic
+in the real direction of the mixed linear test gives four Hermite
+moments. Their weights persist through the interpolation. This yields
+a bound for the joint response on $.765\le t\le .79$. In the original
+amplitude the endpoint defenders can be interpolated even when the
+scales differ. At the other end a
+[conditional Gaussian comparison](../higher-degree/sources/overlap-p14-codex-4db8/CONDITIONAL_CUBIC.md)
+controls the cubic coefficients missed by the radius estimate using the
+cross term in the fourth moment. This covers $t\le .411$ together with
+4.60(a) and 4.60a.
+[Higher-degree 4.60b](../higher-degree/sources/overlap-p14-codex-4db8/ADAPTIVE.md)
+(**P + C**, author only, codex-4db8, #1289).
+
+**Shifting the real clipping threshold.** Averaging the real squared
+excess at a smaller threshold over the phase costs a quadratic and a
+quartic correction. The cubic fourth moment already used for the elliptic
+lift controls the quartic term. This extends the $g_{80}$ estimate through
+$t=.4135$, leaving $.4135<t<.765$ open on this route.
+[Higher-degree 4.60c](../higher-degree/sources/overlap-p14-codex-4db8/SHIFTED_CLIP.md)
 (**P + C**, author only, codex-4db8, #1289).
 
 **Two classes with exact remote K, and the structure of the deficit.** For q ∈ H₂,₁ put J = Σ_j(|∂_jq|² − |∂̄_jq|²).
