@@ -5,13 +5,14 @@ Reads:
   data/third-chaos/cert_v3_collar.json
   data/third-chaos/cert_v3_sos_458.json
   data/third-chaos/near_gauss.json
-  data/third-chaos/wick_graphs.json
   data/third-chaos/SHA256SUMS
 
 Generates:
   Grothe/Chaos/Third/Rows/Row00.lean .. Row23.lean
   Grothe/Chaos/Third/NearGaussCheck.lean
-  Grothe/Chaos/Third/WickGraphData.lean
+
+The Wick-graph moment certificates that `Grothe/Chaos/Third/` uses are those of
+`Grothe/LowerAnalytic/WickGraphData.lean` (`tools/gen_wick_graphs.py`).
 
 Usage:
   python3 tools/gen_third_chaos.py          # write generated Lean files
@@ -21,7 +22,6 @@ from __future__ import annotations
 
 from fractions import Fraction
 import hashlib
-import itertools
 import json
 from math import isqrt
 from pathlib import Path
@@ -32,7 +32,6 @@ REQUIRED_DATA = (
     "cert_v3_collar.json",
     "cert_v3_sos_458.json",
     "near_gauss.json",
-    "wick_graphs.json",
 )
 SCALAR_SCALE = 1_000_000_000_000_000  # 10^15
 SQRT_M_SCALE = 10_000_000_000         # 10^10
@@ -422,6 +421,8 @@ near-Gaussian expansion on `V₃(ℝᵈ)`:
 
 namespace Grothe.Chaos.Third
 
+open Grothe.LowerAnalytic
+
 /-- Mesh count `N = {n_cells}` on `[0, 1023/1024]`. -/
 def nearGaussN : ℕ := {n_cells}
 
@@ -697,185 +698,6 @@ end Grothe.Chaos.Third
 
 
 # ---------------------------------------------------------------------------
-# 3. WickGraphData.lean
-# ---------------------------------------------------------------------------
-
-def _wg_norm(es: list[tuple[int, int]]) -> tuple[tuple[int, int], ...]:
-    return tuple(sorted((min(a, b), max(a, b)) for a, b in es))
-
-
-def _wg_canon(es: list[tuple[int, int]], n_verts: int) -> tuple[tuple[tuple[int, int], ...], tuple[int, ...]]:
-    best = None
-    best_p = None
-    for p in itertools.permutations(range(n_verts)):
-        k = _wg_norm([(p[a], p[b]) for a, b in es])
-        if best is None or k < best:
-            best = k
-            best_p = p
-    assert best is not None and best_p is not None
-    return best, best_p
-
-
-def _wg_deg(es: tuple[tuple[int, int], ...], n_verts: int) -> list[int]:
-    d = [0] * n_verts
-    for a, b in es:
-        d[a] += 1
-        d[b] += 1
-    return d
-
-
-def _wg_run(n_verts: int, rule: str) -> dict:
-    root: tuple[tuple[int, int], ...] = ()
-    states: dict = {}
-    stack = [root]
-    while stack:
-        s = stack.pop()
-        if s in states:
-            continue
-        d = _wg_deg(s, n_verts)
-        if all(x == 3 for x in d):
-            states[s] = None
-            continue
-        cands = [v for v in range(n_verts) if d[v] < 3]
-        v0 = max(cands, key=lambda v: (d[v], -v)) if rule == "max" else min(cands, key=lambda v: (d[v], v))
-        succ = []
-        for t in range(n_verts):
-            if t == v0 or d[t] >= 3:
-                continue
-            c, p = _wg_canon(list(s) + [(v0, t)], n_verts)
-            succ.append((t, c, p))
-            stack.append(c)
-        states[s] = (v0, 3 - d[v0], succ)
-    return states
-
-
-def _wg_wrap(text: str) -> str:
-    out: list[str] = []
-    for line in text.splitlines():
-        if len(line) <= 100:
-            out.append(line)
-            continue
-        if " + " in line and ("linear_combination" in line or "theorem wg" in line):
-            indent = len(line) - len(line.lstrip())
-            sub_indent = " " * (indent + 4)
-            parts = line.split(" + ")
-            cur = parts[0]
-            for p in parts[1:]:
-                if len(cur) + 3 + len(p) <= 100:
-                    cur += " + " + p
-                else:
-                    out.append(cur)
-                    cur = sub_indent + "+ " + p
-            out.append(cur)
-            continue
-        if "gval_step_cert" in line and "(succ := [" in line:
-            indent = len(line) - len(line.lstrip())
-            sub = " " * (indent + 2)
-            idx = line.index("(succ := [")
-            head = line[:idx].rstrip()
-            tail = line[idx:]
-            items = tail.split("), (")
-            out.append(head)
-            cur = sub + items[0]
-            for it in items[1:]:
-                cand = cur + "), (" + it
-                if len(cand) <= 100:
-                    cur = cand
-                else:
-                    out.append(cur + "),")
-                    cur = sub + "  (" + it
-            out.append(cur)
-            continue
-        if "def wg6_" in line and " := [" in line:
-            idx = line.index(" := [")
-            out.append(line[:idx + 4])
-            out.append("  " + line[idx + 4:])
-            continue
-        out.append(line)
-    return "\n".join(out) + "\n"
-
-
-def render_wick_graphs(spec: dict) -> str:
-    rule = str(spec["rule"])
-    moments = [(int(n), str(nm)) for n, nm in spec["moments"]]
-    defs_out: list[str] = []
-    thms_out: list[str] = []
-
-    def lean_frac(q: Fraction) -> str:
-        if q.denominator == 1:
-            return f"({q.numerator} : ℝ)"
-        return f"({q.numerator} / {q.denominator} : ℝ)"
-
-    for n_verts, name in moments:
-        st = _wg_run(n_verts, rule)
-        keys = sorted(st.keys(), key=lambda s: (len(s), s))
-        nm = {s: f"{name}_{i}" for i, s in enumerate(keys)}
-        mu = {s: Fraction(0) for s in keys}
-        mu[()] = Fraction(1)
-        for s in keys:
-            if st[s] is None:
-                continue
-            _, k, succ = st[s]
-            for _, c, _ in succ:
-                mu[c] += mu[s] / k
-        for s in keys:
-            es_str = "[" + ", ".join(f"({a}, {b})" for a, b in s) + "]"
-            defs_out.append(
-                f"/-- A partial graph on {n_verts} vertices. -/\n"
-                f"def {nm[s]} : List (Fin {n_verts} × Fin {n_verts}) := {es_str}\n"
-            )
-        full = [s for s in keys if st[s] is None]
-        rhs = " + ".join(f"{lean_frac(mu[s])} * gval E F {nm[s]}" for s in full if mu[s] != 0)
-        lines = [
-            f"theorem {name}_moment : E (F ^ {n_verts}) = {rhs} := by",
-            f"  rw [← gval_empty E F (N := {n_verts})]",
-            f"  change gval E F {nm[()]} = _",
-        ]
-        lc = []
-        for s in keys:
-            if st[s] is None or mu[s] == 0:
-                continue
-            v0, k, succ = st[s]
-            idx_s = nm[s].split("_")[-1]
-            sl = "[" + ", ".join(
-                f"({t}, ![{', '.join(str(x) for x in p)}], {nm[c]})" for t, c, p in succ
-            ) + "]"
-            lines.append(f"  have h{idx_s} : (({k} : ℕ) : ℝ) * gval E F {nm[s]} = _ :=")
-            lines.append(f"    gval_step_cert hE hF (v₀ := {v0}) (succ := {sl}) (by decide +kernel)")
-            lc.append(f"{lean_frac(mu[s] / k)} * h{idx_s}")
-        lines.extend([
-            "  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,",
-            "    Nat.cast_ofNat, Nat.cast_one] at *",
-            "  linear_combination " + " + ".join(lc),
-        ])
-        thms_out.append("\n".join(lines))
-
-    raw = (
-        "import Grothe.Chaos.Third.WickGraph\n\n"
-        "/-!\n"
-        "# The second, fourth and sixth moments of a cubic chaos as multigraph sums\n\n"
-        "Generated by `tools/gen_third_chaos.py` from `data/third-chaos/wick_graphs.json`;\n"
-        "do not edit.\n"
-        "The edge-step certificates (`gval_step_cert`) of the moments `E F²`, `E F⁴`, `E F⁶`\n"
-        "of a cubic chaos, ending in the closed (cubic) multigraphs. Each partial graph is stored\n"
-        "in canonical form (normalised sorted edge list).\n"
-        "-/\n\n"
-        "namespace Grothe.Chaos.Third\n\n"
-        "noncomputable section\n\n"
-        + "\n".join(defs_out)
-        + "\nsection moments\n\n"
-        "variable {ι : Type*} [Fintype ι] [DecidableEq ι] {E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ}\n"
-        "  (hE : IsGaussianExpectation E) {F : MvPolynomial ι ℝ} (hF : Chaos3 F)\n"
-        "include hE hF\n\n"
-        + "\n\n".join(thms_out)
-        + "\n\nend moments\n\nend\n\nend Grothe.Chaos.Third\n"
-    )
-    out = _wg_wrap(raw)
-    check_line_widths("WickGraphData.lean", out)
-    return out
-
-
-# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -893,7 +715,6 @@ def run(root: Path = ROOT, *, check: bool = False) -> int:
     collar = json.loads((data_dir / "cert_v3_collar.json").read_text(encoding="utf-8"))
     bulk = json.loads((data_dir / "cert_v3_sos_458.json").read_text(encoding="utf-8"))
     ng_cfg = json.loads((data_dir / "near_gauss.json").read_text(encoding="utf-8"))
-    wg_cfg = json.loads((data_dir / "wick_graphs.json").read_text(encoding="utf-8"))
 
     row_specs: list[tuple[str, dict]] = []
     for r in collar["rows"]:
@@ -911,7 +732,6 @@ def run(root: Path = ROOT, *, check: bool = False) -> int:
     for idx, (src_label, raw) in enumerate(row_specs):
         expected_files[rows_dir / f"Row{idx:02d}.lean"] = render_sos_row(idx, src_label, raw)
     expected_files[tc_dir / "NearGaussCheck.lean"] = render_near_gauss(ng_cfg)
-    expected_files[tc_dir / "WickGraphData.lean"] = render_wick_graphs(wg_cfg)
 
     if not check:
         rows_dir.mkdir(parents=True, exist_ok=True)

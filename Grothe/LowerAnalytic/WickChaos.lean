@@ -1,5 +1,6 @@
 import Grothe.LowerAnalytic.WickCubic
-import Grothe.LowerAnalytic.Bridge
+import Grothe.LowerAnalytic.Circular
+import Grothe.LowerAnalytic.Influence
 
 /-!
 # The Wick cubics as circular third-chaos polynomials

@@ -30,17 +30,13 @@ regime `0 < s(F) ≤ 1 / 1730` (`1 / 2000 < 1 / 1730`):
    * `chaos3_l1_lt_sqrt_two_div_pi_of_s_le`: `s ≤ 1 / 1730 ⟹ ∫ |F| < √(2 / π)`.
 -/
 
-open Lean Elab Command in
-run_cmd do
-  let pre := Name.mkNum `_private.Mathlib.Basic.Real.Basic 0 ++ `Real
-  for n in [`zero, `one, `add, `neg, `mul, `inv', `lt, `le, `sup, `inf] do
-    elabCommand (← `(set_option allowUnsafeReducibility true in
-      attribute [local irreducible] $(mkIdent (pre ++ n))))
-
-open Finset Filter MeasureTheory MvPolynomial Real Set
+open Finset Filter MvPolynomial Real Set
+open MeasureTheory hiding integrable_eval
 open scoped Topology
 
 namespace Grothe.Chaos.Third
+
+open Grothe.LowerAnalytic
 
 
 noncomputable section
@@ -295,7 +291,7 @@ lemma chaos3_l1_sub_cGauss_tendsto {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
       exact mul_le_mul_of_nonneg_right (abs_steinPhi'Eps_le hε0 hε1 (eval ω F)) (abs_nonneg _)
   · exact Eventually.of_forall fun ω ↦ (tendsto_steinPhi'Eps (eval ω F)).mul_const _
 
-lemma Chaos3.gE_uTotP_zero
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_uTotP_zero
     {d : ℕ} {F : MvPolynomial (Fin d) ℝ} (hF : Chaos3 F) :
     gaussE d (uTotP F) = 0 := by
   have hE := gaussE_isGaussianExpectation d
@@ -306,7 +302,7 @@ lemma Chaos3.gE_uTotP_zero
   rw [mul_one] at h2 h4
   rw [uTotP_eq_add, map_add, h2, h4, add_zero]
 
-lemma Chaos3.gE_h2_mul_uTotP {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_h2_mul_uTotP {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF : Chaos3 F) (hF2 : gaussE d (F * F) = 1) :
     gaussE d ((F ^ 2 - 1) * uTotP F) = gaussE d (F ^ 4) - 3 := by
   have hg : PolyBoundC1 (fun x : ℝ ↦ x ^ 3 / 3 - x) (fun x : ℝ ↦ x ^ 2 - 1) 2 2 := by
@@ -355,7 +351,7 @@ lemma Chaos3.gE_h2_mul_uTotP {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
   rw [hexp, hF2, h1] at hst
   linarith
 
-lemma Chaos3.gE_h4_mul_uTotP {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
+lemma _root_.Grothe.LowerAnalytic.Chaos3.gE_h4_mul_uTotP {d : ℕ} {F : MvPolynomial (Fin d) ℝ}
     (hF : Chaos3 F) (hF2 : gaussE d (F * F) = 1) :
     gaussE d ((F ^ 4 - 6 * F ^ 2 + 3) * uTotP F)
       = (3 / 5) * (gaussE d (F ^ 6) - 15 * gaussE d (F ^ 4) + 30) := by
