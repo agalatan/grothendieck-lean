@@ -465,10 +465,13 @@ normalised by $\E|q|^2=1$, and $U=|q|^2$.
  \]
  Each budget is certified by two positive semidefinite $2\times2$ Gram matrices of contractions of the coefficient tensor.
 \item \textbf{First moment [Lean].} $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for every nonzero circular cubic $q$, with the sharp
- constant $\sqrt\pi/2=0.8862$ of a complex Gaussian (\path{Grothe/Chaos/Third/}, used by the main proof through
- \path{ThirdChaosBridge.lean}). It follows from the sharp real inequality $\E|F|\le\sqrt{2/\pi}\,\|F\|_2$ on the real
- third chaos, averaged over the phase of $q$. The real inequality is proved by a two-step Stein expansion near the
- Gaussian and by kernel-checked sum-of-squares slabs in the fourth cumulant elsewhere. An earlier route by exact dual
+ constant $\sqrt\pi/2=0.8862$ of a complex Gaussian (\path{Grothe/Janson/}, used by the main proof through
+ \path{ThirdChaosBridge.lean}). It follows from Janson's sharp real inequality $\E|F|\le\sqrt{2/\pi}\,\|F\|_2$ on the
+ real Wiener chaos of every positive order, strict in every order at least two, averaged over the phase of $q$. The
+ Lean proof is copied from the separate package \path{janson-chaos/} and uses no \lean{native\_decide}. An earlier
+ proof for the third chaos alone, by a two-step Stein expansion near the Gaussian and kernel-checked sum-of-squares
+ slabs in the fourth cumulant, together with its bounds $\sqrt{17}/5$ and the near-Gaussian slope, is in git history
+ and \path{research/conjecture-K/}. An earlier route by exact dual
  certificates (pointwise majorants of $|q|$ from the two radial forms of the antiholomorphic Stein identity) gives
  $0.93$ (recorded in \path{research/conjecture-K/}; its Lean proof was removed after master commit
  \texttt{eb029b0f4}). The rows of the lower proof are still certified for $93/100$ and the constant
@@ -670,7 +673,7 @@ a bound below the earlier threshold $1.404599395362$, by the single-channel proo
  degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4044791474$. No rounding built from the binding responses
  beats Haagerup's $\gamma_H$ within that family. The independent multi-channel comparison is stated above.
 \item Use the sharp first-moment bound $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials, now proved
- (\path{Grothe/Chaos/Third/}). The rows of the lower proof are still certified for the radius $93/100$ and the constant
+ (\path{Grothe/Janson/}). The rows of the lower proof are still certified for the radius $93/100$ and the constant
  $0.973612157$; recertifying them for $0.8863$ shrinks their scale ranges by $5$ to $9\%$, and the bound removes the cap
  that the first moment put on the cubic weight of a degree-5 game (item~1).
  Equivalently, $P_{2,1}$ is extremal for the complex
