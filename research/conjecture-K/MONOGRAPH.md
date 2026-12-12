@@ -1405,6 +1405,19 @@ $K_G^{\mathbb C}>1.402705735200$.
 [Higher-degree 4.62i](../higher-degree/sources/law-codex-6832/PROOF.md)
 (**P + C**, author only, codex-6832, #1364).
 
+**Radial weights for the full cubic.** Rotate the half-difference by
+the conjugate phase of the visible coordinate. Price its real and
+imaginary components separately as functions of the visible radius.
+The resulting Gram matrices group the mixed cubic with its linear
+and fifth-order partners. The variance change when replacing a fresh
+normal by the visible one is controlled by a real quadratic. Applying
+Janson squared excess to this quadratic improves the projection cost.
+Together these allow a degree-five share of $.567$. The scalar cap
+$.7128963$ for $P-.7811212Q+.0773388S$ gives
+$K_G^{\mathbb C}>1.402728559539$. The target $1.403$ remains open.
+[Higher-degree 4.62j](../higher-degree/sources/overlap-p14-codex-4db8/RADIAL_GAME.md)
+(**P + C**, author only, codex-4db8, #1289).
+
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
 Rescaling all dual variables keeps the same visible integral and
