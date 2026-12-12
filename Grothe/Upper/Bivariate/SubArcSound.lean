@@ -1,5 +1,6 @@
 import Grothe.Upper.Bivariate.SubArc
 import Grothe.Upper.Rounding.TaylorHardySound
+import Grothe.Upper.Rounding.DiagGauss
 import Grothe.Upper.Rounding.Transfer
 
 set_option warningAsError true
@@ -1744,6 +1745,93 @@ theorem hardy_anti_channel_tm_subarcs {G : ℂ × ℂ → ℂ}
     (hreal_unsmoothed hGm hG1 hGch hGL hP hR)
   exact sum_sq_le_of_mean_le
     (f := fun t ↦ HholPair G G (RtGen 1 0 1 (ofListQ (rl.map (- ·))) (ofListQ rl) t))
+    (fun θ ↦ hball _ (mem_ball_of_lt (by linarith) hrr θ))
+    (summable_abs_of_hasSum_ball (by linarith) hrr hball) hm J
+
+/-- Master Hardy budget theorem for a diagonal channel `R = diag(t P(t²), t Q(t²))` with two
+independent polynomials (both coordinates checked separately by `regQ1DiagOK`) and piecewise
+`j(s)`. Agent-ID: claude-b9ee. -/
+theorem hardy_diag_channel_tm_subarcs {G : ℂ × ℂ → ℂ}
+    (hGm : Measurable G) (hG1 : ∀ u, ‖G u‖ ≤ 1)
+    (hGch : ∀ c u, ‖c‖ = 1 → G (rot2 c u) = c * G u) (hGL : MemLp G 2 mu2)
+    {pl ql : List ℚ} {rhoQ regionRQ budgetQ : ℚ} {kp kq km : ℕ}
+    {stepsP stepsQ : List ℕ} {arcsM : List (Rat × List Nat)}
+    (hP : l1 (ofListQ pl) ≤ 1) (hQ : l1 (ofListQ ql) ≤ 1)
+    (hρ1 : 1 < (rhoQ : ℝ)) (hrr : (rhoQ : ℝ) < (regionRQ : ℝ))
+    (hB0 : 0 ≤ (budgetQ : ℝ))
+    (hregP : regQ1DiagOK pl regionRQ kp stepsP = true)
+    (hregQ : regQ1DiagOK ql regionRQ kq stepsQ = true)
+    (hmean_ok : meanQ1DiagArcsOK pl ql rhoQ budgetQ km arcsM = true)
+    (J : ℕ) :
+    ∑ n ∈ range J, bivarKernel (ofListQ pl) (ofListQ ql) (energy (hGL.toLp G)) n ^ 2 *
+      (rhoQ : ℝ) ^ (2 * (2 * n + 1)) ≤ (budgetQ : ℝ) := by
+  have hU := kerPos_on_ball_of_regQ1PairOK (by linarith) hregP hregQ
+  have hm := hmean_of_meanQ1ArcsCore hGm hG1 (by linarith) hB0 hrr hU hmean_ok
+    (fun jQ _ pos w inv hli ↦ by
+      unfold diagLeafInv at hli
+      cases hc : circleTM (ofRatTM rhoQ) (Int.ofNat (Nat.mul (Nat.add (Nat.add pos pos) w) _))
+          (Int.ofNat (Nat.mul w _)) with
+      | none => rw [hc] at hli; simp at hli
+      | some p =>
+        rw [hc] at hli; dsimp only at hli
+        obtain ⟨hct, honePs2⟩ := memTMC_circleTM hc
+        have hpTM := memTMC_evalOddPoly hct pl
+        have hqTM := memTMC_evalOddPoly hct ql
+        cases hf : gauss1DFactorTM (evalOddPoly (pl.map ofRatTM) p.1)
+            (ofRatTM jQ) (ofRatTM (1 - jQ)) (ofRatTM (1 - 2 * jQ)) (ofRatTM (jQ * jQ)) with
+        | none => rw [hf] at hli; simp at hli
+        | some fT =>
+          rw [hf] at hli; dsimp only at hli
+          cases hg : gauss1DFactorTM (evalOddPoly (ql.map ofRatTM) p.1)
+              (ofRatTM jQ) (ofRatTM (1 - jQ)) (ofRatTM (1 - 2 * jQ)) (ofRatTM (jQ * jQ)) with
+          | none => rw [hg] at hli; simp at hli
+          | some gT =>
+            rw [hg] at hli; dsimp only at hli
+            obtain ⟨h1d, hfTM⟩ := gauss1DFactorTM_sound hpTM hf
+            obtain ⟨h1e, hgTM⟩ := gauss1DFactorTM_sound hqTM hg
+            let unit := Nat.div D64N (Nat.mul 2 (Nat.pow 2 km))
+            let sFn : ℝ → ℝ := fun u ↦
+              (((Int.ofNat (Nat.mul (Nat.add (Nat.add pos pos) w) unit) : ℤ) : ℝ) +
+                ((Int.ofNat (Nat.mul w unit) : ℤ) : ℝ) * u) / (D64 : ℝ)
+            have hconstTM : memTM2 (fun _ ↦ 16 * (jQ : ℝ) ^ 2) (ofRatTM (16 * jQ * jQ)) := by
+              convert memTM2_ofRatTM (16 * jQ * jQ) using 1; funext _; push_cast; ring
+            have hdenTM_raw := memTM2_mul hconstTM (memTM2_mul hfTM hgTM)
+            have hdiag : ∀ u : ℝ, |u| ≤ 1 →
+                let t := chartPt (rhoQ : ℝ) false (sFn u)
+                let rp := t * Polynomial.aeval (t ^ 2) (ofListQ pl)
+                let rq := t * Polynomial.aeval (t ^ 2) (ofListQ ql)
+                (Z (Bj (RtGen 1 0 1 (ofListQ pl) (ofListQ ql) t) (jQ : ℝ))).PD ∧
+                (T (Bj (RtGen 1 0 1 (ofListQ pl) (ofListQ ql) t) (jQ : ℝ))
+                  (RtGen 1 0 1 (ofListQ pl) (ofListQ ql) t).Cmat).PD ∧
+                gaussDenominator (RtGen 1 0 1 (ofListQ pl) (ofListQ ql) t) (jQ : ℝ) =
+                  16 * (jQ : ℝ) ^ 2 * (diag1Factor rp (jQ : ℝ) * diag1Factor rq (jQ : ℝ)) :=
+              fun u hu ↦ by
+                obtain ⟨hu0, hden0, ht0⟩ := h1d u hu
+                obtain ⟨hv0, hdenv0, htv0⟩ := h1e u hu
+                set t := chartPt (rhoQ : ℝ) false (sFn u)
+                set rp := t * Polynomial.aeval (t ^ 2) (ofListQ pl)
+                set rq := t * Polynomial.aeval (t ^ 2) (ofListQ ql)
+                have hgd := gaussDen_diag_pair rp rq hu0 hden0 ht0 hv0 hdenv0 htv0
+                have hRt : RtGen 1 0 1 (ofListQ pl) (ofListQ ql) t = ⟨rp, 0, rq⟩ := by
+                  simp only [RtGen, rp, rq, Complex.ofReal_one, Complex.ofReal_zero]
+                  congr 1 <;> ring
+                simpa only [hRt] using hgd
+            have hdenTM : memTM2 (fun u ↦
+                gaussDenominator (RtGen 1 0 1 (ofListQ pl) (ofListQ ql)
+                  (chartPt (rhoQ : ℝ) false (sFn u))) (jQ : ℝ))
+                (tmMul (ofRatTM (16 * jQ * jQ)) (tmMul fT gT)) := fun u hu ↦ by
+              dsimp only; rw [(hdiag u hu).2.2]
+              convert hdenTM_raw u hu using 2
+              dsimp only [sFn, unit, diag1Factor]
+            obtain ⟨_, hinvTM⟩ := memTM2_invPos (memTM2_mul honePs2 hdenTM) hli
+            exact ⟨fun u hu ↦ ⟨(hdiag u hu).1, (hdiag u hu).2.1⟩, hinvTM⟩)
+  have hs := summable_abs_bivarKernel (ofListQ pl) (ofListQ ql) hP hQ _
+    (summable_abs_energy (hGL.toLp G))
+  have hdiff := differentiableOn_HholPair_RtGen hGm hGm hG1 hG1 Metric.isOpen_ball hU
+  have hball := hasSum_odd_of_eqOn_real (by linarith) hdiff hs
+    (hreal_unsmoothed hGm hG1 hGch hGL hP hQ)
+  exact sum_sq_le_of_mean_le
+    (f := fun t ↦ HholPair G G (RtGen 1 0 1 (ofListQ pl) (ofListQ ql) t))
     (fun θ ↦ hball _ (mem_ball_of_lt (by linarith) hrr θ))
     (summable_abs_of_hasSum_ball (by linarith) hrr hball) hm J
 

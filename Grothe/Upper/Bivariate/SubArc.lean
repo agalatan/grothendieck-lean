@@ -144,6 +144,34 @@ abbrev meanQ1AntiArcsOK (rl : List Rat) (rhoQ budgetQ : Rat)
     (k : Nat) (arcs : List (Rat × List Nat)) : Bool :=
   meanQ1ArcsCore (antiLeafInv rl rhoQ) budgetQ k arcs
 
+/-- Per-leaf integrand enclosure for a diagonal channel `R = diag(t P(t²), t Q(t²))` with two
+independent odd polynomials (e.g. the reflected pair `(−R_p, R_r)` with separate rates). -/
+def diagLeafInv (pl ql : List Rat) (rhoQ : Rat) : Rat → Int → Int → Option TM2 :=
+  let P := pl.map ofRatTM
+  let Q := ql.map ofRatTM
+  let rhoTM := ofRatTM rhoQ
+  fun jQ ↦
+    let jTM := ofRatTM jQ
+    let omjTM := ofRatTM (1 - jQ)
+    let om2jTM := ofRatTM (1 - 2 * jQ)
+    let j2TM := ofRatTM (jQ * jQ)
+    let j16sq := ofRatTM (16 * jQ * jQ)
+    fun sm h ↦
+      match circleTM rhoTM sm h with
+      | none => none
+      | some (t, onePs2) =>
+        match gauss1DFactorTM (evalOddPoly P t) jTM omjTM om2jTM j2TM with
+        | none => none
+        | some f =>
+          match gauss1DFactorTM (evalOddPoly Q t) jTM omjTM om2jTM j2TM with
+          | none => none
+          | some g => tmInvPos (tmMul onePs2 (tmMul j16sq (tmMul f g)))
+
+/-- Piecewise-`j` Simpson budget check for a diagonal channel `diag(t P(t²), t Q(t²))`. -/
+abbrev meanQ1DiagArcsOK (pl ql : List Rat) (rhoQ budgetQ : Rat)
+    (k : Nat) (arcs : List (Rat × List Nat)) : Bool :=
+  meanQ1ArcsCore (diagLeafInv pl ql rhoQ) budgetQ k arcs
+
 /-- Per-leaf boundary positivity test for a smoothed `2 × 2` channel on `|t| = regRQ`. -/
 def regSmoothedLeafOK (ctQ stQ seQ : Rat) (pl ql : List Rat) (regRQ : Rat) :
     Int → Int → Bool :=

@@ -4158,6 +4158,7 @@ import Grothe.Upper.Rounding.Data.OverlapData
 import Grothe.Upper.Rounding.Data.TCellData
 import Grothe.Upper.Rounding.Data.TigerData
 import Grothe.Upper.Rounding.Data.WideTigerData
+import Grothe.Upper.Rounding.DiagGauss
 import Grothe.Upper.Rounding.GaussianCore
 import Grothe.Upper.Rounding.Parameters
 import Grothe.Upper.Rounding.SchurGaussian

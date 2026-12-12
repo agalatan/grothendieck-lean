@@ -1209,6 +1209,71 @@ theorem kerPos_on_ball_of_regQ1AntiOK {rl : List ℚ} {regRQ : ℚ} {k : ℕ} {s
     rw [hRt]
     exact ⟨⟨by simp; linarith, by simp [det]; nlinarith⟩, ⟨by simp; linarith, by simp [det]; nlinarith⟩⟩
 
+/-- Soundness of the one-dimensional boundary check: `regQ1DiagOK pl` gives
+`|Re (t P(t²))| < 1` on the first-quadrant arc `|t| = regRQ`. -/
+theorem reContractive_of_regQ1DiagOK {pl : List ℚ} {regRQ : ℚ} {k : ℕ} {steps : List ℕ}
+    (hok : regQ1DiagOK pl regRQ k steps = true) (s : ℝ) (hs : s ∈ Set.Icc (0 : ℝ) 1) :
+    let rv : ℂ := chartPt (regRQ : ℝ) false s *
+      Polynomial.aeval (chartPt (regRQ : ℝ) false s ^ 2) (ofListQ pl)
+    0 < 1 - rv.re ∧ 0 < 1 + rv.re := by
+  unfold regQ1DiagOK at hok
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
+  obtain ⟨⟨hk, hsum⟩, hpart⟩ := hok
+  set M := Nat.pow 2 k
+  set unit := Nat.div D64N (Nat.mul 2 M)
+  have hMpos : 0 < M := by dsimp only [M]; rw [nat_pow_eq]; positivity
+  have hne : steps ≠ [] := by intro h; rw [h] at hsum; simp [sumNatList] at hsum; omega
+  have hunit_mul : 2 * M * unit = D64N := by simpa [M, unit, nat_pow_eq] using unit_mul_pow2 hk
+  have hunit_pos : 0 < unit := by
+    by_contra h0; push Not at h0
+    have hu0 : unit = 0 := by omega
+    rw [hu0, mul_zero] at hunit_mul; norm_num [D64N] at hunit_mul
+  have hs0 : ((0 : ℕ) * 2 * (unit : ℝ)) / (D64 : ℝ) ≤ s := by simpa using hs.1
+  have hs1 : s ≤ (((0 + sumNatList steps : ℕ) : ℝ) * 2 * (unit : ℝ)) / (D64 : ℝ) := by
+    rw [zero_add, hsum]
+    have hmulR : (M : ℝ) * 2 * (unit : ℝ) = (D64 : ℝ) := by
+      rw [← D64N_eq_R, ← hunit_mul]; push_cast; ring
+    rw [hmulR, div_self D64_pos.ne']; exact hs.2
+  refine checkPartBool_sound unit _
+    (fun s =>
+      let rv : ℂ := chartPt (regRQ : ℝ) false s *
+        Polynomial.aeval (chartPt (regRQ : ℝ) false s ^ 2) (ofListQ pl)
+      0 < 1 - rv.re ∧ 0 < 1 + rv.re)
+    (fun pos w hleaf s' h1 h2 => ?_) steps 0 hne hpart s hs0 hs1
+  obtain ⟨u, hu, hs'_eq⟩ := exists_u_of_leaf hunit_pos h1 h2
+  cases hc : circleTM (ofRatTM regRQ) (Int.ofNat (Nat.mul (Nat.add (Nat.add pos pos) w) unit))
+      (Int.ofNat (Nat.mul w unit)) with
+  | none => rw [hc] at hleaf; simp at hleaf
+  | some p =>
+    rw [hc] at hleaf
+    simp only [reContractive1D, Bool.and_eq_true] at hleaf
+    have hrTM := memTMC_evalOddPoly (memTMC_circleTM hc).1 pl
+    have h1m := pos_of_tmLo_pos (memTM2_sub memTM2_one hrTM.1) hleaf.1 hu
+    have h1p := pos_of_tmLo_pos (memTM2_add memTM2_one hrTM.1) hleaf.2 hu
+    dsimp only at h1m h1p
+    rw [← hs'_eq] at h1m h1p
+    exact ⟨h1m, h1p⟩
+
+/-- Disk gate for a diagonal covariance `diag(t P(t²), t Q(t²))` from the two one-dimensional
+boundary checks. -/
+theorem kerPos_on_ball_of_regQ1PairOK {pl ql : List ℚ} {regRQ : ℚ} {kp kq : ℕ}
+    {stepsP stepsQ : List ℕ} (hr : 0 < (regRQ : ℝ))
+    (hokP : regQ1DiagOK pl regRQ kp stepsP = true) (hokQ : regQ1DiagOK ql regRQ kq stepsQ = true) :
+    ∀ t ∈ Metric.ball (0 : ℂ) (regRQ : ℝ),
+      ∃ l > 0, KerPos (RtGen 1 0 1 (ofListQ pl) (ofListQ ql) t) l := by
+  refine kerPos_on_ball_of_reContractive_Q1 hr fun s hs => ?_
+  obtain ⟨hp1, hp2⟩ := reContractive_of_regQ1DiagOK hokP s hs
+  obtain ⟨hq1, hq2⟩ := reContractive_of_regQ1DiagOK hokQ s hs
+  dsimp only at hp1 hp2 hq1 hq2 ⊢
+  have hRt : RtGen 1 0 1 (ofListQ pl) (ofListQ ql) (chartPt (regRQ : ℝ) false s) =
+      ⟨chartPt (regRQ : ℝ) false s * Polynomial.aeval (chartPt (regRQ : ℝ) false s ^ 2) (ofListQ pl),
+       0, chartPt (regRQ : ℝ) false s * Polynomial.aeval (chartPt (regRQ : ℝ) false s ^ 2) (ofListQ ql)⟩ := by
+    simp only [RtGen, Complex.ofReal_one, Complex.ofReal_zero]; congr 1 <;> ring
+  rw [hRt]
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  all_goals simp only [det, Complex.zero_re, neg_zero]
+  all_goals nlinarith [mul_pos hp1 hq1, mul_pos hp2 hq2]
+
 /-! ### 6. Quarter-circle symmetry, 1D singularity-free identities, and TM-2 Simpson quadrature -/
 
 private lemma gauss_symm_neg (R : Sym2C) (j : ℝ) :
