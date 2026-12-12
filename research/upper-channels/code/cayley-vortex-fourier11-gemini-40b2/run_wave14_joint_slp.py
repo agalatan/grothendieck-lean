@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 from fractions import Fraction
+import hashlib
 import json
 import math
 from math import prod
@@ -562,7 +563,7 @@ class ExactSine4AdjointK:
 
 
 def load_wide_tiger_base64(wt_path: Path | None = None) -> dict[str, Any]:
-    """Load the 64-mode SOS base `(u1, u2, cre, cim)` from `wide_tiger.json` or any `WideTigerData.lean`."""
+    """Load the 64-mode SOS base `(u1, u2, cre, cim, qre, qim)` from `wide_tiger.json` or `WideTigerData.lean`."""
     p = (wt_path if wt_path is not None else (REPO_ROOT / "data/upper-bivar/wide_tiger.json")).resolve()
     if p.suffix == ".json":
         spec = json.loads(p.read_text(encoding="utf-8"))
@@ -570,24 +571,177 @@ def load_wide_tiger_base64(wt_path: Path | None = None) -> dict[str, Any]:
         u2 = [int(x) for x in spec["u2"]]
         n1, n2 = len(u1) - 1, len(u2) - 1
         n_modes = int(spec["n_modes"])
-        cre_flat, cim_flat, _, _ = gucd.unpack_base_sos_b85(spec["base_sos_b85"], n_modes, n1, n2)
+        m_center = int(spec["m_center"])
+        a_max = int(spec["a_max"])
+        cre_flat, cim_flat, qre_flat, qim_flat = gucd.unpack_base_sos_b85(
+            spec["base_sos_b85"], n_modes, n1, n2
+        )
     else:
         txt = p.read_text(encoding="utf-8")
         u1 = [int(x) for x in re.findall(r"\d+", re.search(r"def wideTigU1\s*:\s*Array Nat\s*:=\s*#\[(.*?)\]", txt, re.S).group(1))]
         u2 = [int(x) for x in re.findall(r"\d+", re.search(r"def wideTigU2\s*:\s*Array Nat\s*:=\s*#\[(.*?)\]", txt, re.S).group(1))]
         n1, n2 = len(u1) - 1, len(u2) - 1
         n_modes = int(re.search(r"def wideTigNModes\s*:\s*Nat\s*:=\s*(\d+)", txt).group(1))
+        m_mc = re.search(r"def wideTigMCenter\s*:\s*Nat\s*:=\s*(\d+)", txt)
+        m_am = re.search(r"def wideTigAMax\s*:\s*Nat\s*:=\s*(\d+)", txt)
+        m_center = int(m_mc.group(1)) if m_mc is not None else 31
+        a_max = int(m_am.group(1)) if m_am is not None else 33
         exp_sz = n_modes * n1 * n2
         m_cre = re.search(r"def wideTigCreStrs\s*:\s*List String\s*:=\s*\[(.*?)\n\]", txt, re.S)
         m_cim = re.search(r"def wideTigCimStrs\s*:\s*List String\s*:=\s*\[(.*?)\n\]", txt, re.S)
-        assert m_cre is not None and m_cim is not None
+        m_qre = re.search(r"def wideTigQreStrs\s*:\s*List String\s*:=\s*\[(.*?)\n\]", txt, re.S)
+        m_qim = re.search(r"def wideTigQimStrs\s*:\s*List String\s*:=\s*\[(.*?)\n\]", txt, re.S)
+        assert m_cre is not None and m_cim is not None and m_qre is not None and m_qim is not None
         cre_flat = gucd.decode_rle32(exp_sz, re.findall(r'"([^"]*)"', m_cre.group(1)))
         cim_flat = gucd.decode_rle32(exp_sz, re.findall(r'"([^"]*)"', m_cim.group(1)))
+        qre_flat = gucd.decode_rle32(exp_sz, re.findall(r'"([^"]*)"', m_qre.group(1)))
+        qim_flat = gucd.decode_rle32(exp_sz, re.findall(r'"([^"]*)"', m_qim.group(1)))
     assert n_modes == 64 and n1 == 112 and n2 == 144
     n_cells = n1 * n2
     cre_2d = [cre_flat[m * n_cells : (m + 1) * n_cells] for m in range(64)]
     cim_2d = [cim_flat[m * n_cells : (m + 1) * n_cells] for m in range(64)]
-    return {"u1": u1, "u2": u2, "cre": cre_2d, "cim": cim_2d}
+    return {
+        "u1": u1,
+        "u2": u2,
+        "n_modes": n_modes,
+        "m_center": m_center,
+        "a_max": a_max,
+        "cre": cre_2d,
+        "cim": cim_2d,
+        "cre_flat": cre_flat,
+        "cim_flat": cim_flat,
+        "qre_flat": qre_flat,
+        "qim_flat": qim_flat,
+    }
+
+
+EXACT_TABLES_CACHE_VERSION = "wave14-exact-tables-v1"
+
+
+def compute_exact_tables_cache_key(
+    edges: list[int],
+    s_int: np.ndarray,
+    wt_base: dict[str, Any],
+    ph_int: np.ndarray,
+    kc: int,
+    used_pyths: list[tuple[int, ...]],
+) -> str:
+    """SHA-256 cache key over all evaluated grids, edges, SOS base, smoothing params, and evaluator version."""
+    h = hashlib.sha256()
+    meta = {
+        "evaluator_version": EXACT_TABLES_CACHE_VERSION,
+        "k_cut_cayley": int(kc),
+        "used_pyths": [[int(x) for x in p] for p in used_pyths],
+        "edges": [int(x) for x in edges],
+        "wt_u1": [int(x) for x in wt_base["u1"]],
+        "wt_u2": [int(x) for x in wt_base["u2"]],
+        "wt_n_modes": int(wt_base["n_modes"]),
+        "wt_m_center": int(wt_base["m_center"]),
+        "wt_a_max": int(wt_base["a_max"]),
+    }
+    h.update(json.dumps(meta, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+    h.update(b"\x00s_int\x00")
+    h.update(np.ascontiguousarray(s_int, dtype="<i8").tobytes())
+    h.update(b"\x00ph_int\x00")
+    h.update(np.ascontiguousarray(ph_int, dtype="<i8").tobytes())
+    for key in ("cre_flat", "cim_flat", "qre_flat", "qim_flat"):
+        h.update(f"\x00{key}\x00".encode("utf-8"))
+        h.update(np.asarray(wt_base[key], dtype="<i8").tobytes())
+    return h.hexdigest()
+
+
+def load_or_compute_exact_tables(
+    out_dir: Path,
+    edges: list[int],
+    s_int: np.ndarray,
+    wt_src: Path,
+    wt_base: dict[str, Any],
+    ph_int: np.ndarray,
+    kc: int,
+    used_pyths: list[tuple[int, ...]],
+    workers: int,
+    compute_cayley_fn: Any = None,
+    compute_wide_fn: Any = None,
+) -> tuple[list[Any], list[tuple[int, int]], list[list[tuple[int, int]]], bool]:
+    """Load persisted exact overlap tables only when the full input-content SHA-256 key matches."""
+    cache_key = compute_exact_tables_cache_key(edges, s_int, wt_base, ph_int, kc, used_pyths)
+    tables_cache = out_dir / f"exact_tables_k{kc}_{len(used_pyths)}.json"
+    if tables_cache.is_file():
+        cached_t = json.loads(tables_cache.read_text(encoding="utf-8"))
+        if (
+            cached_t.get("evaluator_version") == EXACT_TABLES_CACHE_VERSION
+            and cached_t.get("cache_key") == cache_key
+            and [tuple(p) for p in cached_t.get("used_pyths", [])] == list(used_pyths)
+        ):
+            print(f"  [cache] Loaded exact 1280-bit/1024-bit tables from {tables_cache}", flush=True)
+            cay_ivs = [
+                [(int(d2), [(int(d1), (int(lo), int(hi))) for d1, (lo, hi) in ents]) for d2, ents in tbl]
+                for tbl in cached_t["cay_ivs"]
+            ]
+            wide_iv = [(int(lo), int(hi)) for lo, hi in cached_t["wide_iv"]]
+            wide_shards = [
+                [(int(lo), int(hi)) for lo, hi in sh] for sh in cached_t["wide_shards"]
+            ]
+            return cay_ivs, wide_iv, wide_shards, True
+
+    if compute_cayley_fn is None:
+        cre88 = compute_exact_sine4_cre88(s_int)
+        cay_ivs = compute_exact_cayley_rows(edges, cre88, used_pyths, k_max=kc, workers=workers)
+    else:
+        cay_ivs = compute_cayley_fn(edges, s_int, used_pyths, kc, workers)
+    if compute_wide_fn is None:
+        wide_iv, wide_shards = compute_exact_wide78_mu_and_shards(wt_src, ph_int, workers=workers)
+    else:
+        wide_iv, wide_shards = compute_wide_fn(wt_src, ph_int, workers)
+    tables_cache.write_text(
+        json.dumps(
+            {
+                "evaluator_version": EXACT_TABLES_CACHE_VERSION,
+                "cache_key": cache_key,
+                "used_pyths": [list(p) for p in used_pyths],
+                "cay_ivs": cay_ivs,
+                "wide_iv": wide_iv,
+                "wide_shards": wide_shards,
+            }
+        ),
+        encoding="utf-8",
+    )
+    return cay_ivs, wide_iv, wide_shards, False
+
+
+def build_evaluated_cell_specs(
+    cay_spec: dict[str, Any],
+    edges: list[int],
+    s_int: np.ndarray,
+    wt_spec: dict[str, Any],
+    wt_base: dict[str, Any],
+    wt_src: Path,
+    wt_json_path: Path,
+    ph_int: np.ndarray,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build cayley_tcell.json and wide_tiger.json payloads matching the exact evaluated inputs."""
+    new_cay_spec = dict(cay_spec)
+    new_cay_spec["u"] = [int(x) for x in edges]
+    new_cay_spec["sine4_rle32"] = gucd.encode_rle32(encode_cumsum_deltas(s_int).tolist(), chunk_tokens=15)
+
+    new_wt_spec = dict(wt_spec)
+    new_wt_spec["n_modes"] = int(wt_base["n_modes"])
+    new_wt_spec["m_center"] = int(wt_base["m_center"])
+    new_wt_spec["a_max"] = int(wt_base["a_max"])
+    new_wt_spec["u1"] = [int(x) for x in wt_base["u1"]]
+    new_wt_spec["u2"] = [int(x) for x in wt_base["u2"]]
+    if wt_src.resolve() != wt_json_path.resolve():
+        n1 = len(new_wt_spec["u1"]) - 1
+        n2 = len(new_wt_spec["u2"]) - 1
+        new_wt_spec["base_sos_format"] = "delta2d_zigzag_varint_xz_b85_v1"
+        new_wt_spec["base_sos_b85"] = gucd.pack_base_sos_b85(
+            (wt_base["cre_flat"], wt_base["cim_flat"], wt_base["qre_flat"], wt_base["qim_flat"]),
+            new_wt_spec["n_modes"],
+            n1,
+            n2,
+        )
+    new_wt_spec["phase15_rle32"] = gucd.encode_rle32(encode_cumsum_deltas(ph_int).tolist(), chunk_tokens=15)
+    return new_cay_spec, new_wt_spec
 
 
 class ExactWidePhaseAdjoint:
@@ -1711,43 +1865,17 @@ def main() -> None:
     py_a = used_pyths[0]
     py_b = used_pyths[1] if len(used_pyths) == 2 else py_a
 
-    tables_cache = out_dir / f"exact_tables_k{kc}_{len(used_pyths)}.json"
-    if (
-        tables_cache.is_file()
-        and np.array_equal(s_int, s_orig)
-        and np.array_equal(ph_int, ph_orig)
-    ):
-        cached_t = json.loads(tables_cache.read_text(encoding="utf-8"))
-        if [tuple(p) for p in cached_t.get("used_pyths", [])] == list(used_pyths):
-            print(f"  [cache] Loaded exact 1280-bit/1024-bit tables from {tables_cache}", flush=True)
-            cay_ivs = [
-                [(int(d2), [(int(d1), (int(lo), int(hi))) for d1, (lo, hi) in ents]) for d2, ents in tbl]
-                for tbl in cached_t["cay_ivs"]
-            ]
-            wide_iv = [(int(lo), int(hi)) for lo, hi in cached_t["wide_iv"]]
-            wide_shards = [
-                [(int(lo), int(hi)) for lo, hi in sh] for sh in cached_t["wide_shards"]
-            ]
-        else:
-            cached_t = None
-    else:
-        cached_t = None
-    if cached_t is None:
-        cre88 = compute_exact_sine4_cre88(s_int)
-        cay_ivs = compute_exact_cayley_rows(edges, cre88, used_pyths, k_max=kc, workers=args.workers)
-        wide_iv, wide_shards = compute_exact_wide78_mu_and_shards(wt_src, ph_int, workers=args.workers)
-        if np.array_equal(s_int, s_orig) and np.array_equal(ph_int, ph_orig):
-            tables_cache.write_text(
-                json.dumps(
-                    {
-                        "used_pyths": [list(p) for p in used_pyths],
-                        "cay_ivs": cay_ivs,
-                        "wide_iv": wide_iv,
-                        "wide_shards": wide_shards,
-                    }
-                ),
-                encoding="utf-8",
-            )
+    cay_ivs, wide_iv, wide_shards, _ = load_or_compute_exact_tables(
+        out_dir=out_dir,
+        edges=edges,
+        s_int=s_int,
+        wt_src=wt_src,
+        wt_base=wide_eng.wt,
+        ph_int=ph_int,
+        kc=kc,
+        used_pyths=used_pyths,
+        workers=args.workers,
+    )
     cay_iv_a = cay_ivs[0]
     cay_iv_b = cay_ivs[1] if len(used_pyths) == 2 else cay_ivs[0]
 
@@ -1917,10 +2045,16 @@ def main() -> None:
 
     write_cumsum_txt(out_dir / "cayley_sine4.txt", s_int)
     write_cumsum_txt(out_dir / "wide_tiger_phase.txt", ph_int)
-    new_cay_spec = dict(cay_spec)
-    new_cay_spec["sine4_rle32"] = gucd.encode_rle32(encode_cumsum_deltas(s_int).tolist(), chunk_tokens=15)
-    new_wt_spec = dict(wt_spec)
-    new_wt_spec["phase15_rle32"] = gucd.encode_rle32(encode_cumsum_deltas(ph_int).tolist(), chunk_tokens=15)
+    new_cay_spec, new_wt_spec = build_evaluated_cell_specs(
+        cay_spec=cay_spec,
+        edges=edges,
+        s_int=s_int,
+        wt_spec=wt_spec,
+        wt_base=wide_eng.wt,
+        wt_src=wt_src,
+        wt_json_path=wt_json_path,
+        ph_int=ph_int,
+    )
     cay_lean_txt = gucd.render_cayley_tcell_lean(new_cay_spec)
     wt_lean_txt = gucd.render_wide_tiger_lean(new_wt_spec)
     (out_dir / "cayley_tcell.json").write_text(json.dumps(new_cay_spec, indent=2) + "\n", encoding="utf-8")
@@ -1935,10 +2069,10 @@ def main() -> None:
     if args.apply_repo:
         cay_lean_repo = (REPO_ROOT / "Grothe/Upper/Rounding/Data/CayleyTCellData.lean").resolve()
         wt_lean_repo = (REPO_ROOT / "Grothe/Upper/Rounding/Data/WideTigerData.lean").resolve()
-        if not np.array_equal(s_int, s_orig):
+        if new_cay_spec != cay_spec or not cay_lean_repo.is_file() or cay_lean_repo.read_text(encoding="utf-8") != cay_lean_txt:
             cay_json_path.write_text(json.dumps(new_cay_spec, indent=2) + "\n", encoding="utf-8")
             cay_lean_repo.write_text(cay_lean_txt, encoding="utf-8")
-        if not np.array_equal(ph_int, ph_orig):
+        if new_wt_spec != wt_spec or not wt_lean_repo.is_file() or wt_lean_repo.read_text(encoding="utf-8") != wt_lean_txt:
             wt_json_path.write_text(json.dumps(new_wt_spec, indent=2) + "\n", encoding="utf-8")
             wt_lean_repo.write_text(wt_lean_txt, encoding="utf-8")
         (REPO_ROOT / "data/upper-bivar/certificate.json").write_text(

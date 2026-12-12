@@ -3484,6 +3484,44 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: missing WideTigerData file {widetig_path}", file=sys.stderr)
         return 1
 
+    if (
+        args.check
+        and args.cert is None
+        and args.out_dir is None
+        and args.cayley_data is None
+        and args.widetig_data is None
+    ):
+        needs_cayley_json = "tcell_cayley" in norm_kinds
+        needs_widetig_json = "tig_wide32" in norm_kinds
+        cay_json = root / "data/upper-bivar/cayley_tcell.json"
+        wt_json = root / "data/upper-bivar/wide_tiger.json"
+        if needs_cayley_json and not cay_json.is_file():
+            print(f"ERROR: missing Cayley cell JSON source {cay_json}", file=sys.stderr)
+            return 1
+        if needs_widetig_json and not wt_json.is_file():
+            print(f"ERROR: missing WideTiger cell JSON source {wt_json}", file=sys.stderr)
+            return 1
+        if needs_cayley_json or needs_widetig_json:
+            import gen_upper_cell_data
+
+            cell_mismatches: list[str] = []
+            if needs_cayley_json:
+                cay_expected = gen_upper_cell_data.render_cayley_tcell_lean(
+                    json.loads(cay_json.read_text(encoding="utf-8"))
+                )
+                if cayley_path.is_symlink() or cayley_path.read_text(encoding="utf-8") != cay_expected:
+                    cell_mismatches.append(f"content mismatch in {cayley_path}")
+            if needs_widetig_json:
+                wt_expected = gen_upper_cell_data.render_wide_tiger_lean(
+                    json.loads(wt_json.read_text(encoding="utf-8"))
+                )
+                if widetig_path.is_symlink() or widetig_path.read_text(encoding="utf-8") != wt_expected:
+                    cell_mismatches.append(f"content mismatch in {widetig_path}")
+            if cell_mismatches:
+                for msg in cell_mismatches:
+                    print(f"gen_upper_cell_data --check: {msg}", file=sys.stderr)
+                return 1
+
     expected = build_expected_files(dat, out_dir, tcell_path, widetig_path, cayley_path)
 
     def _rel(p: Path) -> Path:
@@ -3499,17 +3537,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.check:
-        if (
-            args.cayley_data is None
-            and args.widetig_data is None
-            and (root / "data/upper-bivar/cayley_tcell.json").is_file()
-            and (root / "data/upper-bivar/wide_tiger.json").is_file()
-        ):
-            import gen_upper_cell_data
-
-            rc_cell = gen_upper_cell_data.main(["--root", str(root), "--check"])
-            if rc_cell != 0:
-                return rc_cell
         mismatches: list[str] = []
         for path, content in sorted(expected.items()):
             if not path.is_file():

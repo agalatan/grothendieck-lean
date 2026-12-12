@@ -697,6 +697,80 @@ class TestGenUpperBivar(unittest.TestCase):
             rc_repo = cell_gen.main(["--root", str(ROOT), "--check"])
         self.assertEqual(rc_repo, 0, msg=err_repo.getvalue())
 
+    def _run_missing_cell_json_check(self, missing_name: str) -> None:
+        cert = {
+            "p_scale": 10**15,
+            "w_scale": 10**15,
+            "hb_scale": 10**15,
+            "d_pow": 30,
+            "hb_num": 100_000_000_000_000,
+            "exact_D30": 800_000_000_000_000_000_000_000_000_000,
+            "w_ints": [500_000_000_000_000, 500_000_000_000_000],
+            "certified_new": [
+                {
+                    "kind": "tcell_cayley",
+                    "k_cut": 4,
+                    "cell_params": [3, 4, 5, 3, 4, 5],
+                    "p_ints": [10**15],
+                    "q_ints": [0],
+                    "r_poly": "1",
+                    "r_tail": "1",
+                    "tail_cap": "1/10",
+                },
+                {
+                    "kind": "tig_wide32",
+                    "k_cut": 4,
+                    "p_ints": [10**15],
+                    "r_poly": "1",
+                    "r_tail": "1",
+                    "tail_cap": "1/10",
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            data_dir = tmp / "data/upper-bivar"
+            lean_dir = tmp / "Grothe/Upper/Rounding/Data"
+            data_dir.mkdir(parents=True)
+            lean_dir.mkdir(parents=True)
+            (data_dir / "certificate.json").write_text(json.dumps(cert), encoding="utf-8")
+            cay_spec = {
+                "u": [0, 768, 1536],
+                "sine4_rle32": cell_gen.encode_rle32([0] * 16, chunk_tokens=15),
+            }
+            zeros_4 = [[0] * (64 * 4) for _ in range(4)]
+            wt_spec = {
+                "n_modes": 64,
+                "m_center": 31,
+                "a_max": 33,
+                "u1": [0, 768, 1536],
+                "u2": [0, 768, 1536],
+                "base_sos_format": "delta2d_zigzag_varint_xz_b85_v1",
+                "base_sos_b85": cell_gen.pack_base_sos_b85(zeros_4, 64, 2, 2),
+                "phase15_rle32": cell_gen.encode_rle32([0] * 28, chunk_tokens=15),
+            }
+            (lean_dir / "CayleyTCellData.lean").write_text(
+                cell_gen.render_cayley_tcell_lean(cay_spec), encoding="utf-8"
+            )
+            (lean_dir / "WideTigerData.lean").write_text(
+                cell_gen.render_wide_tiger_lean(wt_spec), encoding="utf-8"
+            )
+            if missing_name != "cayley_tcell.json":
+                (data_dir / "cayley_tcell.json").write_text(json.dumps(cay_spec), encoding="utf-8")
+            if missing_name != "wide_tiger.json":
+                (data_dir / "wide_tiger.json").write_text(json.dumps(wt_spec), encoding="utf-8")
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                rc = gen.main(["--root", str(tmp), "--check"])
+            self.assertEqual(rc, 1, msg=f"expected rc=1 when {missing_name} is missing")
+            self.assertIn(missing_name, stderr.getvalue())
+
+    def test_repo_check_fails_early_when_cayley_json_missing(self) -> None:
+        self._run_missing_cell_json_check("cayley_tcell.json")
+
+    def test_repo_check_fails_early_when_widetig_json_missing(self) -> None:
+        self._run_missing_cell_json_check("wide_tiger.json")
+
 
 if __name__ == "__main__":
     unittest.main()

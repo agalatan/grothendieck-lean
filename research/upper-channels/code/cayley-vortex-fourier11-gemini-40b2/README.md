@@ -109,8 +109,9 @@ and coarse arcs on the light channels save shards.
   (`K_G^ℂ ≤ 1.4044638369`, `exact_D30 = 712015485019288593189226509130`).
 
 Re-run the single-table `K_cut = 402` search directly from the committed `data/upper-bivar/`
-seed inputs via `python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/run_wave14_joint_slp.py --k-cut 402 --single-table --rounds 2 --write`
-(by default `load_wide_tiger_base64` reads the 64-mode SOS base from `data/upper-bivar/wide_tiger.json`,
-or parses `wideTigNModes`/`wideTigCreStrs`/`wideTigCimStrs` if `--wt-base-lean` points to any
-`WideTigerData.lean`), and replay the committed Lean generators byte for byte with
-`python3 tools/gen_upper_cell_data.py --check && python3 tools/gen_upper_bivar.py --check`.
+seed inputs via `python3 research/upper-channels/code/cayley-vortex-fourier11-gemini-40b2/run_wave14_joint_slp.py --out-dir <fresh-directory> --k-cut-cayley 402 --rounds 2`
+(single-table mode is the default; add `--apply-repo` only when explicitly updating the committed
+tree; by default `load_wide_tiger_base64` reads the 64-mode SOS base from `data/upper-bivar/wide_tiger.json`,
+or parses `wideTigNModes`/`wideTigCreStrs`/`wideTigCimStrs`/`wideTigQreStrs`/`wideTigQimStrs` if
+`--wt-base-lean` points to any `WideTigerData.lean`), and replay the committed Lean generators byte
+for byte with `python3 tools/gen_upper_cell_data.py --check && python3 tools/gen_upper_bivar.py --check`.
