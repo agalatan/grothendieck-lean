@@ -281,7 +281,8 @@ theorem slope_price (x b : ℝ) {r : ℝ} (hr : 0 < r) :
   rw [eq]
   calc
     _ = √π/2 * (√π * ((noise x (r+|b|) + noise x (abs (r - |b|)))/2 - noise x r)) := by
-      rw [← mul_assoc, div_mul_eq_mul_div, ← sq, sq_sqrt pi_pos.le]
+      rw [← mul_assoc, show √π/2 * √π = π/2 by
+        rw [div_mul_eq_mul_div, ← sq, sq_sqrt pi_pos.le]]
     _ ≤ √π/2 * (r*rate*(b^2/r^2)) := mul_le_mul_of_nonneg_left h (by positivity)
     _ = (√π/2*rate)/r*b^2 := by field_simp
     _ ≤ _ := by gcongr
