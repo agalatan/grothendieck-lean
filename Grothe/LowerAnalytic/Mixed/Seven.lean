@@ -9,8 +9,8 @@ import Grothe.Upper.Result
 
 Use the proved cubic cap at 0.7543 with weight 0.398. At the other end the
 price for the 60% game may be relaxed to 0.71305. Bessel pays for the
-coefficient change up to amplitude 0.69. Below 0.297 the projection estimate
-alone suffices. No new Rice quadrature or shared fourth-moment split is used.
+coefficient change up to amplitude 0.69. Below 0.3075 the mass row
+and the cubic projection estimate suffice. No new Rice quadrature or shared fourth-moment split is used.
 
 Agent-ID: codex-6832, #1389.
 -/
@@ -42,15 +42,20 @@ private theorem payoff (e j : ℝ) :
   ring
 
 /-- An unconditional cap at the small end, in all dimensions. -/
-theorem small (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n)))
-    (ht : tOf n f g ≤ 0.297) :
+theorem small (hn : 0 < n) (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n)))
+    (ht : tOf n f g ≤ 0.3075) :
     MVOf n 0.7818114 0.0821128 f g ≤ 0.71291052 := by
   have hs := pow_le_pow_left₀ (norm_nonneg _) (norm_QkOf_le_sqrt_pi_div_two n hf hg) 2
   rw [div_pow, Real.sq_sqrt Real.pi_pos.le] at hs
   have ht0 : 0 ≤ tOf n f g := norm_nonneg _
-  rw [payoff]
-  linarith only [budget hf hg, hs, Real.pi_lt_d20, pow_le_pow_left₀ ht0 ht 2,
-    sq_nonneg ‖QhOf n f g‖, sq_nonneg ‖PkOf n f g‖]
+  obtain ⟨hi,hprice⟩ := integral_phiMass_QkOf_le n hn hf hg
+  have hm := twice_normSq_QkOf_le n epsR_pos massC_pos hf hg hi
+  have hc : (25:ℝ)/31 * ‖QkOf n f g‖^2 - (0.5+94/1953)*‖kOf n f g‖^2 ≤ 0.16561 := by
+    norm_num [ε, massC, massS] at hm hprice
+    linarith only [hm, hprice]
+  refine (MVOf_le_relax n (by norm_num) hf hg).trans ?_
+  linarith only [hc, hs, Real.pi_lt_d20, pow_le_pow_left₀ ht0 ht 2,
+    sq_nonneg ‖QhOf n f g‖, sq_nonneg ‖PkOf n f g‖, sq_nonneg ‖SkOf n f g‖]
 
 /-- Retune the pair using its signed cubic and quintic energies. -/
 theorem retune (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n)))
@@ -65,17 +70,16 @@ theorem large (hn : 2 ≤ n) (hf : f ∈ Unimod (stdGaussian (n+n)))
     (hg : g ∈ Unimod (stdGaussian (n+n)))
     (h5 : MVOf n 0.8 0.1364 f g ≤ 1000/1403 - 4/10000000) :
     MVOf n 0.7818114 0.0821128 f g ≤ 0.71291052 := by
-  have h := MVOf_mix n (7543/10000) 0.8 0.1364 0.602 f g
-  rw [MVOf_zero] at h
-  norm_num at h ⊢
-  linarith only [h, HalfTilt.cubic_pair_cap hn hf hg, h5]
+  rw [show (0.7818114:ℝ) = (1-0.602)*(7543/10000)+0.602*0.8 by norm_num,
+    show (0.0821128:ℝ) = 0.602*0.1364 by norm_num, MVOf_mix, MVOf_zero]
+  linarith only [HalfTilt.cubic_pair_cap hn hf hg, h5]
 
 /-- The outstanding part of the radial estimate, in the aligned frame. -/
 def RadialRange : Prop :=
   ∀ m : ℕ, 0 < m → ∀ f g : L2G (m+1),
     f ∈ Unimod (stdGaussian ((m+1)+(m+1))) → g ∈ Unimod (stdGaussian ((m+1)+(m+1))) →
     (H10 (m+1)).starProjection (hOf (m+1) f g) = (tOf (m+1) f g : ℂ) • zeta0 m →
-    0.297 < tOf (m+1) f g → tOf (m+1) f g ≤ 0.69 →
+    0.3075 < tOf (m+1) f g → tOf (m+1) f g ≤ 0.69 →
     MVOf (m+1) 0.78256 0.08184 f g ≤ 0.71305
 
 /-- The displaced, intermediate and upper estimates have the same conclusion. -/
@@ -89,8 +93,8 @@ def FifthRange : Prop :=
 theorem scalar (hr : RadialRange) (h5 : FifthRange) (hn : 2 ≤ n) :
     MixedCap n 0.7818114 0.0821128 0.71291052 := by
   refine mixedCap_of_pairs n fun f hf g hg => ?_
-  rcases le_or_gt (tOf n f g) 0.297 with ht | ht
-  · exact small hf hg ht
+  rcases le_or_gt (tOf n f g) 0.3075 with ht | ht
+  · exact small (by omega) hf hg ht
   obtain ⟨m, rfl⟩ : ∃ m, n=m+1 := ⟨n-1, by omega⟩
   obtain ⟨ζ, hζ, hζ1, hP⟩ := exists_frame_vector (m+1) (Nat.succ_pos m) (hOf (m+1) f g)
   obtain ⟨W, hW⟩ := exists_Cop_eq (Nat.succ_pos m) hζ hζ1

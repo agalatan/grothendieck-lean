@@ -348,10 +348,12 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
 #print axioms Grothe.LowerAnalytic.S_Cop
+#print axioms Grothe.LowerAnalytic.Seven.conditional_slope
 #print axioms Grothe.LowerAnalytic.Seven.large
 #print axioms Grothe.LowerAnalytic.Seven.lower_of_ranges
 #print axioms Grothe.LowerAnalytic.Seven.retune
 #print axioms Grothe.LowerAnalytic.Seven.scalar
+#print axioms Grothe.LowerAnalytic.Seven.slope_price
 #print axioms Grothe.LowerAnalytic.Seven.small
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq

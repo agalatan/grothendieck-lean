@@ -37,9 +37,11 @@ lemma Cop_quinL (a b c d e : Fin m) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
+  conv_lhs => lhs; lhs; rw [Finset.mul_sum]
+  rw [Finset.sum_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Finset.mul_sum, Finset.sum_mul]
+  conv_lhs => lhs; rw [Finset.mul_sum]
+  rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun r _ => ?_
