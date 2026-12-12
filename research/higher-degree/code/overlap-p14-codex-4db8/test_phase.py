@@ -4,6 +4,7 @@ from math import comb
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import phase as ph  # noqa: E402
@@ -44,6 +45,28 @@ class PhaseTests(unittest.TestCase):
                 for t in (R(0), R(1)/3, R(1)):
                     result = sum(a*comb(5,i)*t**i*(1-t)**(5-i) for i,a in enumerate(controls))
                     self.close(result, (l+(u-l)*t)**k)
+
+    def test_radial_bounds(self):
+        self.close(ph.radial_bounds(), ph.p.profile(R(0)))
+        self.close(ph.gram([1,0,-1], [1,0,-1], [1,1,2]), 1)
+        with self.assertRaisesRegex(ArithmeticError, "odd product"):
+            ph.gram([1], [0,1], [1,1])
+        with patch.object(ph.p, "be", R(0)):
+            with self.assertRaisesRegex(ArithmeticError, "radial profile"):
+                ph.radial_bounds()
+        with patch.object(ph.p, "n3", R(1)/10):
+            with self.assertRaisesRegex(ArithmeticError, "perturbation norms"):
+                ph.radial_bounds()
+
+    def test_gaussian_columns(self):
+        # Recover I + GᵀG and the squared minus norm from the actual columns.
+        m = [1,1,2,6,24,120]
+        for x,y in [(1,0), (0,1), (1,1)]:
+            _, _, B, c, d = ph.coeffs(R(x), R(y))
+            self.close(ph.gram(B,B,m), 1+R(1)/400)
+            expected = x*x + y*y + sum((a*x+b*y)**2 for a,b in
+                                        [(207,44), (104,5), (8,106)])*R(1)/10**6
+            self.close((ph.gram(c,c,m)+ph.gram(d,d,m))/2, expected)
 
     def test_partition(self):
         bins = list(ph.radial())
