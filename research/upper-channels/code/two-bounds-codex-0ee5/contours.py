@@ -77,14 +77,24 @@ def test(j, M, k, ct, st, a, b, c):
     return M * (2 * j) ** 2 * det > 1
 
 
-def channel(edges, cr, aux=None, *, main=None, data=DATA, last=(102610, 210)):
+def channel(
+    edges,
+    cr,
+    aux=None,
+    *,
+    main=None,
+    data=DATA,
+    last=(102610, 210),
+    order=503,
+    mixed=(103370, 210)
+):
     if aux is None:
         ct, st, h, se, ce, d = data["cell_params"]
         nums = main if main is not None else (data["p_ints"], data["q_ints"])
         bits = BITS
         j = Q(42, 100)
         deg, rad = 73, Q(112, 100)
-        bounds = [(105900, 165), (103370, 210), last]
+        bounds = [(105900, 165), mixed, last]
     else:
         ct, st, h, se, ce, d = (
             13736459,
@@ -119,7 +129,7 @@ def channel(edges, cr, aux=None, *, main=None, data=DATA, last=(102610, 210)):
         [Q(1)]
         + [sum(abs(v) * rad ** (2 * k + 1) for k, v in enumerate(p)) for p in polys]
     )
-    low = arb(mass**deg / rad**503) * 6 / arb(2 * j).sqrt()
+    low = arb(mass**deg / rad**order) * 6 / arb(2 * j).sqrt()
     tail = low
     for k, (rr, mm) in enumerate(bounds, 1):
         r = arb(Q(rr, 100000))
@@ -173,7 +183,7 @@ def channel(edges, cr, aux=None, *, main=None, data=DATA, last=(102610, 210)):
         add = (
             M
             * [ph, 2 * (diff * ph).sqrt(), diff][k - 1]
-            / (r**503 * (1 - r ** (-4)).sqrt())
+            / (r**order * (1 - r ** (-4)).sqrt())
         )
         print("  block", k, "arcs", count, "tail", add, flush=True)
         tail += add

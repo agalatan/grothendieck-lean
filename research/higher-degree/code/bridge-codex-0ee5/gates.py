@@ -18,12 +18,6 @@ glo = Q(1000, 1403) - Q(3, 10**5)
 split = Q(34, 100)
 end = Q(69, 100)
 local = Q(722, 1000)
-boxes = [
-    (340, 670, 0, 820, 48),
-    (670, 690, 0, 420, 48),
-    (670, 690, 420, 560, 35),
-    (670, 690, 560, 820, 48),
-]
 
 
 def displaced():
@@ -62,8 +56,8 @@ def displaced():
     print("Displaced trial verified", show(val), flush=True)
 
 
-def coefficients(l):
-    rate = (1 - l) * E + l * eps
+def coefficients(l, cubic=E):
+    rate = (1 - l) * cubic + l * eps
     price = l * eta
     weight = (rate - price) / (H - C)
     loss = price - weight * C
@@ -103,27 +97,27 @@ def trials(raw):
     return prices
 
 
-def cover(prices):
+def cover(prices, *, cubic=E, weight=lam, cap=limit):
     require(arb.pi() / 4 < arb(PI4) and arb.pi().sqrt() / 2 < arb(stein.MU))
-    require((1 - lam) * (split**2 + E * PI4) + lam * glo < limit)
-    require(split**2 + Q(82, 100) ** 2 > PI4 and lam == Q(48, 100))
-    require(Q(4, 5) * Q(35, 100) + Q(1, 5) == lam)
-    require(coefficients(lam)[:2] == (Q(77608, 10**5), Q(65472, 10**6)))
-    # These four domains and their order are also checked in finite_bridge.py.
-    (a, b, u, v, k), *rest = boxes
-    require((a, b, u, v, k) == (1000 * split, 670, 0, 820, 48))
-    require([(r[0], r[1]) for r in rest] == [(b, 1000 * end)] * 3)
-    require(
-        [(r[2], r[3], r[4]) for r in rest]
-        == [(u, 420, 48), (420, 560, 35), (560, v, 48)]
-    )
+    require((1 - weight) * (split**2 + cubic * PI4) + weight * glo < cap)
+    require(split**2 + Q(82, 100) ** 2 > PI4)
+    require(split == Q(34, 100) and end == Q(69, 100))
+    lighter = Q(35, 100)
+    share = (weight - lighter) / (1 - lighter)
+    require(0 < share < 1 and (1 - share) * lighter + share == weight)
+    # The standalone Lean checker verifies these same four ranges.
+    boxes = [
+        (340, 670, 0, 820, weight),
+        (670, 690, 0, 420, weight),
+        (670, 690, 420, 560, lighter),
+        (670, 690, 560, 820, weight),
+    ]
     used = set()
     stats = []
     logs = []
-    for tl, th, ul, uh, frac in boxes:
-        l = Q(frac, 100)
-        e, j, A, reserve = coefficients(l)
-        bound = limit if l == lam else (limit - local / 5) * 5 / 4
+    for tl, th, ul, uh, l in boxes:
+        e, j, A, reserve = coefficients(l, cubic)
+        bound = cap if l == weight else (cap - share * local) / (1 - share)
         log = []
         logs.append(log)
 
@@ -194,13 +188,13 @@ def cover(prices):
     return logs
 
 
-def run():
+def run(*, cubic=E, weight=lam, cap=limit):
     displaced()
     records = json.loads((HERE / "tests.json").read_text())
     records.extend(
         x for x in json.loads((stein.HERE / "tests.json").read_text()) if x["row"] == 3
     )
-    return cover(trials(records))
+    return cover(trials(records), cubic=cubic, weight=weight, cap=cap)
 
 
 if __name__ == "__main__":

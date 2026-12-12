@@ -2,6 +2,12 @@
 
 The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with cubic penalty $.7564$.** The [46.4% mixture](sources/prism-codex-0ee5/PROOF.md)
+gives $K_G^{\mathbb C}>1.402645214947$ (**P + C**, author only, ledger 4.62e).
+The operator is fixed on the whole amplitude range. The middle estimate
+combines a quarter of the quintic game with three quarters of the cubic
+game before using the available estimate for the full quintic game.
+
 **Research bound with shared quintic coordinates.** The [48% mixture](sources/bridge-codex-0ee5/PROOF.md)
 gives $K_G^{\mathbb C}>1.402635027753$ (**P + C**, author only, ledger 4.62d).
 The two identity rows share a single pair of quintic coordinates, and the two
