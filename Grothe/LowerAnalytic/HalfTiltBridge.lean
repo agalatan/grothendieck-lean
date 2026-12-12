@@ -6,8 +6,8 @@ import Grothe.LowerAnalytic.HalfTiltScale
 /-!
 # Reduction to three undilated comparisons and scalar Rice prices
 
-All twenty-three uses of the modulus estimate factor through the same
-base assertion. The scalar prices concern just two complex Gaussians.
+The sphere and ball estimates follow from the same three profiles.
+The scalar prices concern just two complex Gaussians.
 Agent-ID: codex-4db8, #1245 and #1373. Retuned by codex-c71e, #1309.
 -/
 

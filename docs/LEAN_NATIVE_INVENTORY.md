@@ -31,6 +31,8 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 
 The [pure cubic bound](../Grothe/LowerAnalytic/HalfTiltResult.lean) uses
 [`Grothe.Lower.TiltPrice.nodes_checked`](../Grothe/Lower/HalfTiltNode.lean).
+The same check verifies that the parsed row includes the node
+$(0,610637245059/500000000000)$ for the zero trial.
 For each of eight scales, this checks a full cover in the fourth-moment parameter,
 the polynomial majorant over each chord and the tail, and the integrated price
 at the endpoints of every cell. The [input](../data/half-tilt/README.md) contains

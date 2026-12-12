@@ -83,17 +83,16 @@ private theorem choose_trial (a : Option TiltPrice) {Ψ : ℝ → ℝ}
   cases a with
   | some a => exact choose_node a hc hi hp (hτ (by simp))
   | none =>
-    have hmem : (0, 610637245059/500000000000) ∈ row04.nodeList := by
-      decide +kernel
-    have hz := hc.caps _ hmem
+    have hz := hc.caps _ TiltPrice.nodes_checked.2
     have he : (∫ y, Ψ ‖(0 : L2G n) y‖ ∂stdGaussian (n+n)) = Ψ 0 := by
       trans ∫ _ : Fin (n+n) → ℝ, Ψ 0 ∂stdGaussian (n+n)
-      · exact integral_congr_ae (by filter_upwards [Lp.coeFn_zero ℂ 2 (stdGaussian (n+n))]
-          with y hy; simp [hy])
+      · apply integral_congr_ae
+        filter_upwards [Lp.coeFn_zero ℂ 2 (stdGaussian (n+n))] with y hy
+        simp only [hy, Pi.zero_apply, norm_zero]
       · simp
     refine ⟨0, (H21 n).zero_mem, ?_⟩
     rw [he]
-    norm_num at hz ⊢
+    norm_num [Option.elim] at hz ⊢
     linarith only [hz]
 
 section
