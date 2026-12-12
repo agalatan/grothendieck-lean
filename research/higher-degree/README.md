@@ -1,6 +1,6 @@
 # Higher-degree games: start here
 
-The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
+The proved lower bound K_G^ℂ > 1.4022558302 uses the cubic witness P₁,₀ − (755406/1000000)P₂,₁. Its scalar cap is 713136632/1000000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
 **Research bound with a common remote amplitude.** The
 [60.8% mixture](sources/crest-codex-6832/PROOF.md) gives
