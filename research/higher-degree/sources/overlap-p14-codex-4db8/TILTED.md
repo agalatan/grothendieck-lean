@@ -13,11 +13,11 @@ $$
 $$
 Here $t$ is the norm of the visible linear projection of the half-sum.
 The [adaptive cover](LIFT.md) establishes (1) for $b\ge15/16$.
-The [eight-projection estimate](CORE.md) removes a neighborhood of
-the point of equality. It suffices to check (2) with $0\le b<15/16$,
+The [affine estimate](AFFINE.md) removes a neighborhood of the
+point of equality using the [eight projections](CORE.md). It suffices to check (2) with $0\le b<15/16$,
 $|\omega|<3/4$, $\lVert v\rVert<6/5$ and
-$\lVert\Pi v\rVert^2>\max\{10^{-6},q^2/100+\lVert v\rVert^2/20\}$,
-where $v$ and $\Pi$ are given there. That part is **open**.
+$\lVert\Pi v\rVert^2>\max\{10^{-4},q^2/100+\lVert v\rVert^2/20\}$,
+where $v$ and $\Pi$ are given in [CORE §1](CORE.md). That part is **open**.
 The unconditional amplitude range is unchanged.
 
 The [joint obstruction](MIXED_PROBE.md) shows why the old identity price
@@ -338,7 +338,7 @@ Individual parts are `scalar`, `exterior` and `tails`. The full run also compile
 and checks the univariate and conditional profiles in a temporary directory.
 The author checked 472 univariate cells and 369074 conditional boxes.
 Counts can depend on the platform. These are checks of the implication.
-The remaining hypothesis is (1) on [region (4)](CORE.md).
+The remaining hypothesis is (1) on [region (10)](AFFINE.md).
 
 ## Lean appendix
 
