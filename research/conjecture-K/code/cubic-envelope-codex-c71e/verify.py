@@ -40,8 +40,8 @@ def axis(n):
 XS, YS = axis(20), axis(10)
 
 
-def rice(linear, beta, variance):
-    """Integer quadrature from HalfTiltInteger, with HalfTiltEnclosure's error bound."""
+def rice_estimate(linear, beta, variance):
+    """Integer quadrature from HalfTiltInteger, before normalization."""
     assert Q("0.5") <= linear - 2*beta <= Q("0.6")
     assert 0 <= beta <= Q("0.15") and 0 < variance <= Q("0.1")
     params = [(linear - 2*beta)*D, beta*D, variance*D]
@@ -61,7 +61,12 @@ def rice(linear, beta, variance):
             for _ in range(64):
                 f = (f*f) >> 128
             total += wx*wy*2*(w + (u+b*S)*(u+8*b*v*x))*f
-    est = Q(total, 200*(2**52)**2*d*2**128)
+    return Q(total, 200*(2**52)**2*d*2**128)
+
+
+def rice(linear, beta, variance):
+    """Retain the original additive error for the archived tables."""
+    est = rice_estimate(linear, beta, variance)
     return (Q("81.243300030876")*est - Q(7, 10**10),
             Q("81.243300030877")*est + Q(7, 10**10))
 

@@ -27,14 +27,14 @@ def Band.limit (b : Band) : ℚ := b.scale^2 * b.energy
 
 private def Band.valid (b : Band) : Prop :=
   0 ≤ b.lo ∧ b.row ∈ [6, 7, 8] ∧ 0 ≤ b.limit ∧
-    (7563/10000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
+    (75636/100000 : ℚ)^2 * (314159265358979323847/10^20 / 4 - b.lo^2) ≤ b.limit
 
 private instance (b : Band) : Decidable b.valid := by unfold Band.valid; infer_instance
 
 private theorem valid_profiles :
     bands.all (fun b ↦ decide b.valid) = true := by decide +kernel
 
-noncomputable abbrev profileCoeff : ℝ := 7563/10000
+noncomputable abbrev profileCoeff : ℝ := 75636/100000
 
 lemma profile_radius {b : Band} (hb : b ∈ bands) {t x : ℝ}
     (hl : (b.lo : ℝ) ≤ t) (hx : x^2 ≤ profileCoeff^2 * (Real.pi/4 - t^2)) :
@@ -55,10 +55,10 @@ def RawProfile (b : Band) (t q z shell value : ℝ) : Prop :=
     2*b.cubic*z - profileCoeff*q + b.residual*shell
 
 /-- Cancel the signed cost off the remote subspace before completing the shared square. -/
-theorem profile_bound {t q z shell value : ℝ} (ht : 0.801 ≤ t) (hu : t ≤ 0.887)
+theorem profile_bound {t q z shell value : ℝ} (ht : 0.8012 ≤ t) (hu : t ≤ 0.887)
     (hz : z^2 ≤ 2*q) (hs : 0 ≤ shell)
     (h : ∀ b ∈ bands, (b.lo : ℝ) ≤ t → RawProfile b t q z shell value) :
-    value ≤ 1426271/2000000 := by
+    value ≤ 891419347/1250000000 := by
   apply profile_cap ht hu
   intro i hi hl h0 h1 ha hb hδ
   have hfirst := h i.first (List.mem_flatMap.mpr ⟨i,hi,by simp⟩)

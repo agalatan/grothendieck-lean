@@ -44,14 +44,14 @@ theorem weight_sum : ∑ i, weight i = 1 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
-theorem momentError13 : momentError node weight 60 ≤ 3 / 10^15 := by
+theorem momentError13 : momentError node weight 60 ≤ 225 / 10^17 := by
   decide +kernel
 
 /-- Two-sided error certificate on a single normalized panel. -/
 theorem quadrature13 {f : ℂ → ℂ} (hf : Differentiable ℂ f) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ z ∈ Metric.sphere (0 : ℂ) 2, ‖f z‖ ≤ M) :
     |(∫ x : ℝ in (-1 : ℝ)..1, (f x).re) / 2 -
-      ∑ i, (weight i : ℝ) * (f (node i : ℝ)).re| ≤ M * (3 / 10^15) := by
+      ∑ i, (weight i : ℝ) * (f (node i : ℝ)).re| ≤ M * (225 / 10^17) := by
   refine (quadrature_error node weight 60 node_abs_le weight_nonneg weight_sum hf hM hbound).trans ?_
   have h := (Rat.cast_le (K := ℝ)).mpr momentError13
   push_cast at h

@@ -53,7 +53,7 @@ only the standard Lean axioms.
 
 The prescribed-radius comparisons use
 [`Grothe.LowerAnalytic.HalfTilt.riceSamples_checked`](../Grothe/LowerAnalytic/HalfTiltCertified.lean).
-It checks the rational intervals for 24 radii and twelve triples.
+It checks the rational intervals for 26 radii and sixteen triples.
 The [integer rule](../Grothe/LowerAnalytic/HalfTiltInteger.lean) evaluates a
 polynomial times a rounded exponential at rational nodes. Lean proves the
 truncation, quadrature and rounding estimates separately. The thirteen nodes,
