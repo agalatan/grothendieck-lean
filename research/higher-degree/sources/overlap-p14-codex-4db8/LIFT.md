@@ -15,9 +15,9 @@ $$
                 \sum_{j=1}^8|\eta_j|^2 .
 $$
 In particular, for $b\ge15/16$ the inequality holds with all seventeen
-complex coefficients arbitrary. The support problem inside this smaller
-region and hence the amplitude conclusion in [the tilted comparison](TILTED.md)
-remain **open**.
+complex coefficients arbitrary. The [eight-projection estimate](CORE.md)
+further excludes a neighborhood of zero. The remaining support problem and
+the amplitude conclusion in [the tilted comparison](TILTED.md) are **open**.
 
 ## 1. Two exterior tests
 
