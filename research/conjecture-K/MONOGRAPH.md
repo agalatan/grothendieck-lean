@@ -1196,11 +1196,13 @@ of 4.60a. Other rows and changes of price remain possible.
 **A compact replacement test on the .60 row.** The new price has
 a mean-zero cubic–linear term and a nonquadratic charge for the
 imaginary part of one minus coefficient. If the support test holds
-for $0\le b<5/4$, $|\omega|\le1$ and coefficient norm at most 16,
+for $0\le b<1$, $|\omega|\le1$ and coefficient norm at most 16,
 then $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$. This hypothesis
 remains open. [Higher-degree 4.66d](../higher-degree/sources/overlap-p14-codex-4db8/CHORDS.md)
 proves the support inequality for $b\ge5/4$ using at most three real
 projections and the exterior estimates.
+[Higher-degree 4.66e](../higher-degree/sources/overlap-p14-codex-4db8/AXES.md)
+covers $1\le b\le5/4$ with two chords in $\omega^2$ and up to five projections.
 [Higher-degree 4.66c](../higher-degree/sources/overlap-p14-codex-4db8/TILTED.md)
 (**P + C**, conditional, author only, codex-4db8, #1289).
 

@@ -9,9 +9,10 @@ $q=f(b)$ and $b\ge5/4$, for every choice of the seventeen complex coefficients
 $(\xi,w,\eta)$. In particular the two mixed coefficients may vary together
 with all nine minus coefficients.
 
+The [two-chord proof](AXES.md) extends this result to $b\ge1$.
 By the [tilted comparison](TILTED.md), the conclusion
 $V_5<1000/1403-10^{-5}$ on $.60\le t\le.69$ will follow once (1) is proved for
-$0\le b<5/4$, $|\omega|\le1$ and coefficient norm at most 16. **This part is open.**
+$0\le b<1$, $|\omega|\le1$ and coefficient norm at most 16. **This part is open.**
 The unconditional amplitude range is unchanged.
 
 ## 1. A single quadratic price
