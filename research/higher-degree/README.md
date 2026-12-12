@@ -2,6 +2,13 @@
 
 The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with a 60% degree-five game.** The
+[conditional slope estimate and two fibre forms](sources/excess-codex-6832/PROOF.md)
+give $K_G^{\mathbb C}>1.402755516827$ (**P + C**, author only, ledger 4.62k).
+Apply the real cubic Janson comparison after removing the slope in
+one Gaussian coordinate. Restoring it costs at most
+$\sqrt\pi/(2\exp(1))$ times the squared slope at unit scale.
+
 **Research bound from curvature of the fibre potential.** The
 [53.6% mixture](sources/law-codex-6832/PROOF.md) gives
 $K_G^{\mathbb C}>1.402705735200$ (**P + C**, author only, ledger 4.62i).
