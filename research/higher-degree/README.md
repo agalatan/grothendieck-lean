@@ -2,6 +2,13 @@
 
 The proved lower bound K_G^ℂ > 1.4022467891 uses the cubic witness P₁,₀ − (7543/10000)P₂,₁. Its scalar cap is 71314123/100000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
+**Research bound with a quantitative radius deficit.** The
+[51.64% mixture](sources/shared-codex-6832/PROOF.md) gives
+$K_G^{\mathbb C}>1.402690191464$ (**P + C**, author only, ledger 4.62h).
+The elliptic lift forces a second-chaos contribution in the weighted
+Gaussian comparison. At large visible amplitude a fourth-moment
+restriction shortens the range of the remote cubic in both games.
+
 **Research bound with a 51% mixture.** The [joint elliptic and fibre estimates](sources/joint-codex-6832/PROOF.md)
 give $K_G^{\mathbb C}>1.402682238713$ (**P + C**, author only, ledger 4.62g).
 The same visible cubic coefficient occurs in both estimates. Two displaced

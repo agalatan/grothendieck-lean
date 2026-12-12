@@ -1264,6 +1264,13 @@ displacement if their combined norm, counting $q$ and $\rho$, is at
 most $1/5000$ of $\|(\xi_0,w_1,w_2,\omega)\|$. The general test is open
 (**P + C**, author only, codex-4db8, #1289).
 
+[Higher-degree 4.66m](../higher-degree/sources/shared-codex-6832/INTERACTION.md)
+quantifies this obstruction. On one antipodal circle every centered
+interaction with the original budgets has mean absolute alternating
+sum above $.0402096$ over the two matchings. A second circle forces
+$\mathbb E_r\|\gamma(r)\|_2>.3234$ for the radial correction with the
+$1/200$ reserve (**P + C**, author only, codex-6832, #1357).
+
 **A weighted interpolation target.** Put F=√(2/u)Re q and Γ=‖DF‖²/3. For the visible
 mixture L =_law √V W, the scalar Stein reduction gives the exact deficit formula
 
@@ -1361,6 +1368,20 @@ With weight $.51$ the fixed operator $P-.778636Q+.069564S$ has scalar
 cap $.712919842$, giving $K_G^{\mathbb C}>1.402682238713$.
 [Higher-degree 4.62g](../higher-degree/sources/joint-codex-6832/PROOF.md)
 (**P + C**, author only, codex-6832, #1351).
+
+**A forced deficit in the elliptic lift.** Assign the two fresh
+normals multiplying the visible coordinate weight two, and the fresh
+circular buffer weight three. In the weighted-chaos endpoint identity,
+a known quadratic coefficient survives conditioning on all the original
+coordinates. Its second-chaos norm under the tilted Gaussian law saves
+$.001236$ from the elliptic price above. The visible fifth-order test
+also sees the remote cubic and both quintic coordinates. Near the peak,
+Hermite interpolation bounds $t+.315u$ in terms of the fourth excess
+of that same remote cubic. Use this shorter range for $u$ in both games.
+The fixed operator $P-.77891504Q+.07043696S$ has scalar cap $.7129158$,
+giving $K_G^{\mathbb C}>1.402690191464$.
+[Higher-degree 4.62h](../higher-degree/sources/shared-codex-6832/PROOF.md)
+(**P + C**, author only, codex-6832, #1357).
 
 **The degree-five game above P14.** For $0.834936\le t\le\sqrt{\pi}/2$
 the game value is below $1000/1403-4\cdot10^{-7}$ for every pair.
