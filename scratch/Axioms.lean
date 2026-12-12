@@ -444,8 +444,8 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.integral_two_linear
 #print axioms Grothe.LowerAnalytic.joint_scalar
 #print axioms Grothe.LowerAnalytic.kside
-#print axioms Grothe.LowerAnalytic.lower_of_mixedCap
 #print axioms Grothe.LowerAnalytic.kside_with_gate_remainders
+#print axioms Grothe.LowerAnalytic.lower_of_mixedCap
 #print axioms Grothe.LowerAnalytic.majEll_le_psiT_of_le
 #print axioms Grothe.LowerAnalytic.massRow_frame
 #print axioms Grothe.LowerAnalytic.nodeCapNu_of_rangeOK

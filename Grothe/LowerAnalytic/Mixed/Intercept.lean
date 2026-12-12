@@ -94,13 +94,14 @@ private lemma pair_abs (F : MvPolynomial (Fin n) ℝ) {r : ℝ} (hr : 0 < r) :
   change max |eval y F| |r/√2*(√2*z.re)| = max |eval y F| (r*|z.re|)
   rw [← mul_assoc, div_mul_cancel₀ _ (by positivity), abs_mul, abs_of_pos hr]
 
+set_option maxHeartbeats 600000 in
 private lemma pair_variance (F : MvPolynomial (Fin n) ℝ) (s : ℝ) :
     (∫ x, eval x (addNormal F s) ^ 2 ∂stdGaussian (n+1)) +
     (∫ x, eval x (addNormal F (-s)) ^ 2 ∂stdGaussian (n+1)) =
       2 * ((∫ y, eval y F ^ 2 ∂stdGaussian n) + s^2) := by
   have hi {m : ℕ} (P : MvPolynomial (Fin m) ℝ) :
       Integrable (fun x ↦ eval x P ^ 2) (stdGaussian m) := by
-    simpa only [map_pow] using integrable_eval (P^2)
+    exact (integrable_eval (P^2)).congr (Filter.Eventually.of_forall fun x ↦ map_pow (eval x) P 2)
   rw [← integral_add (hi (addNormal F s)) (hi (addNormal F (-s))), split_integral]
   have he (a t : ℝ) : (a + s*t)^2 + (a + -s*t)^2 = 2*(a^2 + s^2*t^2) := by ring
   simp_rw [split_normal, he]
