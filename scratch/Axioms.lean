@@ -16,6 +16,8 @@ import Grothe
 #print axioms Grothe.Lower.Joint.Second.ellipse_bound
 #print axioms Grothe.Lower.Joint.Second.low
 #print axioms Grothe.Lower.Joint.Second.node_bound
+#print axioms Grothe.Lower.Joint.Second.rows
+#print axioms Grothe.Lower.Joint.Second.tangent_bound
 #print axioms Grothe.Lower.Joint.low
 #print axioms Grothe.Lower.Joint.trial_price
 #print axioms Grothe.Lower.ResponsePenalty.a_block
@@ -355,6 +357,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.Joint.High.bound
 #print axioms Grothe.LowerAnalytic.Joint.MVOf_Cop
 #print axioms Grothe.LowerAnalytic.Joint.aligned51
+#print axioms Grothe.LowerAnalytic.Joint.bands51
 #print axioms Grothe.LowerAnalytic.Joint.low_mixed
 #print axioms Grothe.LowerAnalytic.Joint.lower51_of_remaining
 #print axioms Grothe.LowerAnalytic.Joint.lower_of_remaining
@@ -371,6 +374,10 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.PhysicalRice.pres_sq_le_priced
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_price
 #print axioms Grothe.LowerAnalytic.PhysicalRice.rice_tangent
+#print axioms Grothe.LowerAnalytic.Quintic.deviation
+#print axioms Grothe.LowerAnalytic.Quintic.lower
+#print axioms Grothe.LowerAnalytic.Quintic.price
+#print axioms Grothe.LowerAnalytic.Quintic.split_bound
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty

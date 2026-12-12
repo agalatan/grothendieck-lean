@@ -54,10 +54,19 @@ The two mixed witnesses use the following finite checks.
 * [Joint.Second.checked](../Grothe/Lower/JointSecond.lean) checks the 51%
   mixture on $[.30,.69]$. The 96 active leaves use 39 row, 43 elliptic
   and 14 displaced estimates. The last group checks both directed bounds
-  on the square root of two. The elliptic and displaced analytic estimates
-  are explicit hypotheses of [the reduction](../Grothe/LowerAnalytic/SecondEnd.lean).
+  on the square root of two. Another 55 active leaves and one radius
+  exclusion use the tangent to the projection deficit at missing mass
+  $.15$ and the ordinary and clipped row inequalities. These cover
+  $[.329,.444]$ and $[.51,.598]$. [The reduction](../Grothe/LowerAnalytic/SecondEnd.lean)
+  requires the elliptic support only on $(.444,.51)$ and the displaced
+  estimates only on subrectangles of $(.598,.69]$.
+* [Quintic.checked](../Grothe/LowerAnalytic/QuinticPrice.lean) bounds the
+  Gaussian mean modulus of the residual of the visible quintic by
+  $0.71021572$. It uses 17 radial intervals and the tail beyond radius 4.
+  [The fibre estimate](../Grothe/LowerAnalytic/QuinticSupport.lean)
+  applies this bound to the same fifth coefficient in both displaced trials.
 
-[The generator](../tools/gen_clipped_mass.py) reads the four files in
+[The generator](../tools/gen_clipped_mass.py) reads the five files in
 [data/lower-clipped](../data/lower-clipped/). The real inequalities,
 projection argument and soundness of the cover are separate proofs.
 

@@ -3770,6 +3770,8 @@ import Grothe.LowerAnalytic.Pieces
 import Grothe.LowerAnalytic.Potential
 import Grothe.LowerAnalytic.PotentialReg
 import Grothe.LowerAnalytic.ProjectionDefect
+import Grothe.LowerAnalytic.QuinticPrice
+import Grothe.LowerAnalytic.QuinticSupport
 import Grothe.LowerAnalytic.RadialCut
 import Grothe.LowerAnalytic.RadialParts
 import Grothe.LowerAnalytic.RadiusCheck

@@ -68,19 +68,22 @@ def node (n : Node) (τ : ℚ) (upper : Bool) : Sheet :=
 def Elliptic (w : Point) : Prop :=
   4/5*w.s - 177/1000*w.mass ≤ 579158/10^6 - 438/1000*w.t - 85/10000*w.z
 
-/-- The two inequalities from the displaced estimate and the lower
-support for the fifth coordinate. The real variable D is ηW-a₅. -/
-def Node.holds (n : Node) (w : Point) : Prop :=
-  ∃ D : ℝ, (η : ℝ)*(3/4*w.t-1/4*w.z-71022/10^5)-n.a ≤ D ∧
-    w.value 1 ≤ n.G + w.t^2 - (anchor : ℝ)^2 +
+/-- The displaced estimate at the actual visible coefficient W. -/
+def Node.holds (n : Node) (w : Point) (W : ℝ) : Prop :=
+  let D := (η : ℝ)*W - n.a
+  w.value 1 ≤ n.G + w.t^2 - (anchor : ℝ)^2 +
       2*((n.b : ℝ)+h₀*D)*(anchor-w.t) + 4/5*(w.u-n.v)^2 -
       5/4*(2/5*Real.sqrt 2*w.z+n.c+h₂*D)^2 -
       η*((w.x-n.x/(η : ℝ))^2+(w.y-n.y/(η : ℝ))^2)
 
-structure Inputs (w : Point) : Prop where
-  elliptic : Elliptic w
-  first : left.holds w
-  second : right.holds w
+/-- Where the additional covers do not already prove the claim. -/
+def Needed (t : ℝ) : Prop := 444/1000 < t ∧ (t < 51/100 ∨ 598/1000 < t)
+
+/-- These restricted hypotheses suffice for all of the original 96 leaves. -/
+structure Inputs (w : Point) (W : ℝ) : Prop where
+  elliptic : w.t < 51/100 → 42/100 ≤ w.u → Elliptic w
+  first : 598/1000 < w.t → 147/400 ≤ w.u → w.u ≤ 231/400 → left.holds w W
+  second : 3909/6400 ≤ w.t → 21/40 ≤ w.u → w.u ≤ 63/100 → right.holds w W
 
 theorem row_bound {w : Point} (hv : Feasible w) : w.value weight ≤ row.eval w := by
   have h := hv.charge (l := weight) (b := false) (by decide +kernel)
@@ -106,10 +109,15 @@ private theorem root_bound (z : ℝ) :
 
 set_option maxHeartbeats 1400000 in
 theorem node_bound {w : Point} (hv : Feasible w) (ht : w.t ≤ (anchor : ℝ))
-    {n : Node} (hn : n.holds w) {τ : ℚ} (hτ : 0 ≤ τ) :
+    {n : Node} {W : ℝ} (hn : n.holds w W)
+    (hW : 3/4*w.t-1/4*w.z-71022/10^5 ≤ W) {τ : ℚ} (hτ : 0 ≤ τ) :
     ∃ b : Bool, w.value weight ≤ (node n τ b).eval w := by
   obtain ⟨b,hb⟩ := root_bound w.z
-  obtain ⟨D,hD,h⟩ := hn
+  unfold Node.holds at hn
+  dsimp only at hn
+  set D := (η : ℝ)*W - n.a
+  have hD : (η : ℝ)*(3/4*w.t-1/4*w.z-71022/10^5)-n.a ≤ D :=
+    sub_le_sub (mul_le_mul_of_nonneg_left hW (by norm_num [η])) le_rfl
   have htau : 0 ≤ (τ : ℝ) := Rat.cast_nonneg.mpr hτ
   have hm : 2*((h₀ : ℝ)*(anchor-w.t)-5/4*τ*h₂) ≤ 0 := by
     have hh : (h₀ : ℝ) < 0 := by norm_num [h₀, a₀, a₂, η]
@@ -121,8 +129,8 @@ theorem node_bound {w : Point} (hv : Feasible w) (ht : w.t ≤ (anchor : ℝ))
   have h₃ := mul_le_mul_of_nonneg_left hb htau
   refine ⟨b, ?_⟩
   norm_num [Sheet.eval, node, Point.value, Point.cost, j, e, weight, rate, fifth, C, ε, o,
-    η, anchor] at h h₁ ⊢
-  linarith only [hv.sum, hv.diff, hv.bessel, hv.linear, h, h₁, h₂', h₃,
+    η, anchor] at hn h₁ ⊢
+  linarith only [hv.sum, hv.diff, hv.bessel, hv.linear, hn, h₁, h₂', h₃,
     show w.directions = w.x^2+w.y^2 from rfl]
 
 end Grothe.Lower.Joint.Second
