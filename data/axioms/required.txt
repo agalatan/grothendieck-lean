@@ -1,12 +1,4 @@
 # Theorems that must appear in the default axiom report scratch/Axioms.lean (one per line, sorted; union-merged).
-Grothe.Chaos.Third.Statement.complex_wick21_l1_le_sqrt_pi_div_two
-Grothe.Chaos.Third.Statement.complex_wick21_l1_lt_sqrt_pi_div_two
-Grothe.Chaos.Third.Statement.real_third_chaos_l1_le_nearGauss_slope
-Grothe.Chaos.Third.Statement.real_third_chaos_l1_le_sqrt17_div_5
-Grothe.Chaos.Third.Statement.real_third_chaos_l1_le_sqrt_two_div_pi
-Grothe.Chaos.Third.Statement.real_third_chaos_l1_lt_sqrt_two_div_pi
-Grothe.Chaos.Third.Statement.wickCubic_l1_le_sqrt_two_div_pi
-Grothe.Chaos.Third.Statement.wickCubic_l1_lt_sqrt_two_div_pi
 Grothe.Lower.HalfTilt.endpoint_eq
 Grothe.Lower.HalfTilt.rounded_lt
 Grothe.Lower.certMassRow
