@@ -4,11 +4,11 @@ import Mathlib.Data.List.Dedup
 /-!
 # Certification of the Gaussian benchmark samples
 
-The checker evaluates fourteen distinct sphere trials and eight peak triples.
+The checker evaluates fourteen distinct sphere trials and ten peak triples.
 It shares the two bounds returned by each quadrature and removes repeated
 sphere trials before evaluating them.
 
-Agent-ID: codex-4db8, #1245.
+Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1296.
 -/
 
 set_option warningAsError true
@@ -32,11 +32,11 @@ private structure Peak where
   deriving DecidableEq
 
 private def peakKey (b : Band) : Peak :=
-  ⟨b.baseLinear, b.baseCubic, b.scale, b.peak.x, b.step, b.peak.value⟩
+  ⟨b.baseLinear, b.baseCubic, b.scale, b.center, b.step, b.peakPrice⟩
 
 private def priced (p : Peak) (v : ℚ) : ℚ × ℚ :=
   let bounds := enclosure p.l p.b v
-  let cost := p.scale / (94/125) * v
+  let cost := p.scale / (7523/10000) * v
   (bounds.1 - cost, bounds.2 - cost)
 
 private def peakOK (p : Peak) : Bool :=
@@ -53,7 +53,7 @@ def checkSamples : Bool :=
   (gridTrials.map sphereKey).dedup.all sphereOK && (bands.map peakKey).all peakOK
 
 private noncomputable def target (p : Peak) (v : ℝ) : ℝ :=
-  sample p.l p.b v - (p.scale : ℝ) / (94/125) * v
+  sample p.l p.b v - (p.scale : ℝ) / (7523/10000) * v
 
 private theorem priced_sound (p : Peak) {v : ℚ} (hv : validPrice p.l p.b v) :
     ((priced p v).1 : ℝ) ≤ target p v ∧ target p v ≤ ((priced p v).2 : ℝ) := by

@@ -8,11 +8,11 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.4022042374 < K \le 1.4044804872 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.4022124463 < K \le 1.4044804872 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.4022042374` | `14022042374 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| lower bound (strict) | `1.4022124463` | `14022124463 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
 | upper bound (weak, $\le$) | `1.4044804872` | `14044804872 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
@@ -20,7 +20,7 @@ $$1.4022042374 < K \le 1.4044804872 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 ```lean
 theorem main_bounds :
-    (14022042374 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14022124463 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044804872 / 10000000000
 ```
 
@@ -32,7 +32,7 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `1250000000 / 891453589` | $1.402204237465917028\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
+| lower endpoint ($\le K$) | `5000000000 / 3565793481` | $1.402212446301794111\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
 | upper bound ($K \le$) | $10^{30}/712007043987101754934899626638$ | $1.404480487159499693\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
@@ -57,15 +57,15 @@ bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
 
-The witness $T=P_{1,0}-(94/125)P_{2,1}$ has vector payoff tending to one.
+The witness $T=P_{1,0}-(7523/10000)P_{2,1}$ has vector payoff tending to one.
 The [finite-matrix transfer](../Grothe/LowerAnalytic/HalfTiltResult.lean) thus gives $K\ge1/B$.
 The [rational certificate](../Grothe/Lower/Cert/HalfTilt.lean) checks the reciprocal and its strict rounding.
 
 | Quantity | Exact value | Role |
 |---|---|---|
-| $\varepsilon$ | `94 / 125` | magnitude of the cubic multiplier |
-| $B$ | `891453589 / 1250000000` | scalar payoff cap |
-| $1/B$ | `1250000000 / 891453589` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
+| $\varepsilon$ | `7523 / 10000` | magnitude of the cubic multiplier |
+| $B$ | `3565793481 / 5000000000` | scalar payoff cap |
+| $1/B$ | `5000000000 / 3565793481` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
 
 The [sector certificate](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
 and the [variation comparison](../Grothe/LowerAnalytic/HalfTiltResult.lean)
@@ -76,21 +76,23 @@ Elsewhere the [reference fit](../Grothe/LowerAnalytic/HalfTiltODEReference.lean)
 costs at most $0.001s^2$ in the reference and the two responses.
 The remaining $0.999s^2$ covers the vertex bounds and interpolation.
 The [Rice enclosures](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supply
-the prices at 14 prescribed radii and for the last eight amplitude intervals.
-The two tightest quadratics switch at $t=85054671/10^8$. At this cut the larger
-value is $53622716282930331279/75190000000000000000$, strictly below the cap.
+the prices at 14 prescribed radii and for the last ten amplitude intervals.
+The largest endpoint value among the ten quadratics is
+$7131586961418321/10^{16}$ at the cut $t=84980769/10^8$.
+The [exact replay](../research/conjecture-K/code/cubic-envelope-codex-c71e/verify.py)
+checks the intervals, the prices and the strict rounding of the reciprocal.
 
 ### Auxiliary rows for small amplitudes
 
 The [node caps](CAPS.md) apply to
 $T_0=P_{1,0}-(191/250)P_{2,1}+(47/2000)(I-P_{1,0}-P_{2,1})$.
 The normalized row coefficients are $\hat\varepsilon=25/31$ and $\hat\nu=47/1953$.
-For $t\le 0.7584$ the [low-amplitude calculation](../Grothe/LowerAnalytic/HalfTiltRetune.lean)
+For $t\le 0.757$ the [low-amplitude calculation](../Grothe/LowerAnalytic/HalfTiltRetune.lean)
 retains the square in each row and checks five intervals with endpoints
-$0, 3/10, 1/2, 63/100, 18/25, 474/625$.
-On $[0.7584,0.789]$ two supporting planes from the rows enter the
+$0, 3/10, 1/2, 63/100, 18/25, 757/1000$.
+On $[0.757,0.789]$ three prices from Stein nodes and the uniform row 4 price enter the
 [fixed-radius calculation](../Grothe/Lower/HalfTiltGrid.lean).
-Above $0.789$ the [eight profile bands](../Grothe/LowerAnalytic/HalfTiltGlobal.lean)
+Above $0.789$ the [ten profile bands](../Grothe/LowerAnalytic/HalfTiltGlobal.lean)
 reach $0.887$, beyond the maximum possible amplitude $\sqrt\pi/2$.
 
 The mass row uses $\lambda=1/2$, $c=2\hat\nu+\lambda=2141/3906$ and $\delta=3/4$.
@@ -125,6 +127,7 @@ takes the analytic estimates as hypotheses.
 
 | number | what it is | where |
 |---|---|---|
+| `1.4022042374` | the pure cubic bound at $\varepsilon=94/125$, with exact endpoint $1250000000/891453589$ | [earlier calculation](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt) |
 | `1.4044816169` | an earlier upper bound of this repository: `pMax = 40` Cayley Chebyshev lift with live Schur-tail tracking and LSB floor-bias compensation (#1291), $10^{30}/712006471275991735041268937402 = 1.4044816168705\ldots$ rounded up to ten decimals | git history |
 | `1.4044848235` | an earlier upper bound of this repository: joint multi-kink subspace co-optimization of the `pMax = 24` Cayley map, `WideTigerData`, and Krawtchouk–OU smoothing angle (#1278), $10^{30}/712004845700604755353782287625 = 1.4044848234368\ldots$ rounded up to ten decimals | git history |
 | `1.4044894874` | an earlier upper bound of this repository: single-table Krawtchouk–OU smoothing-angle optimization on the `pMax = 20` Cayley and wide-tiger maps (#1275), $10^{30}/712002481332305277678368585551 = 1.4044894873523\ldots$ rounded up to ten decimals | git history |

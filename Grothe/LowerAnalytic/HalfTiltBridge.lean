@@ -6,9 +6,9 @@ import Grothe.LowerAnalytic.HalfTiltScale
 /-!
 # Reduction to three undilated comparisons and scalar Rice prices
 
-All twenty-two uses of the modulus estimate factor through the same
+All twenty-four uses of the modulus estimate factor through the same
 base assertion. The scalar prices concern just two complex Gaussians.
-Agent-ID: codex-4db8, #1245.
+Agent-ID: codex-4db8, #1245. Retuned by codex-c71e, #1296.
 -/
 
 set_option warningAsError true
@@ -18,7 +18,7 @@ namespace Grothe.LowerAnalytic.HalfTilt
 open Real
 
 /-- The expected values at the fourteen radii and uniform bounds on the
-eight upper bands. No arbitrary-dimensional Gaussian space occurs here. -/
+ten upper bands. No arbitrary-dimensional Gaussian space occurs here. -/
 structure RicePrices : Prop where
   sphere : ∀ j ∈ gridTrials, rice 0.8129036 0.1346442 ((j.w : ℝ)^2) ≤ (j.B : ℝ)
   ball : ∀ b ∈ bands, PeakEstimate b (rice b.baseLinear b.baseCubic)
@@ -58,10 +58,10 @@ private theorem energy_le {b : Band} (hb : b ∈ bands) {x : ℝ}
     (x / (b.scale : ℝ))^2 ≤ b.energy := by
   have hm := scale_pos hb
   have hu := energy_pos hb
-  have hl : 0 ≤ (b.limit : ℝ) := by rw [limit_eq_scale hb]; positivity
+  have hl : 0 ≤ (b.limit : ℝ) := by rw [limit_eq_scale b]; positivity
   rw [div_pow, div_le_iff₀ (by positivity)]
   exact (pow_le_pow_left₀ hx h 2).trans_eq
-    ((Real.sq_sqrt hl).trans ((limit_eq_scale hb).trans (mul_comm _ _)))
+    ((Real.sq_sqrt hl).trans ((limit_eq_scale b).trans (mul_comm _ _)))
 
 set_option maxHeartbeats 800000 in
 theorem profiles_of_base (hc : BaseComparison) (hp : RicePrices) : ProfileComparison := by
@@ -73,7 +73,7 @@ theorem profiles_of_base (hc : BaseComparison) (hp : RicePrices) : ProfileCompar
     (sq_nonneg (‖(remote n).starProjection G‖ / (b.scale : ℝ)))
   have hbase := hc b.profile ha n hn
   rw [hl, hβ, hp₀] at hbase
-  obtain ⟨ξ, hξ, hcost⟩ := scale_trial (remote n) (by norm_num : (0 : ℝ) < 94/125)
+  obtain ⟨ξ, hξ, hcost⟩ := scale_trial (remote n) (by norm_num : (0 : ℝ) < 7523/10000)
     (scale_pos hb) (scale_price hb) (visible n b.baseLinear b.baseCubic) G hG
     (B := rice b.baseLinear b.baseCubic ((‖(remote n).starProjection G‖ / (b.scale : ℝ))^2)) (by
       intro g hg he

@@ -1,5 +1,6 @@
 # Each is a documented finite exact computation (README.md, docs/LEAN_NATIVE_INVENTORY.md).
 # native_decide facts allowed in the default axiom report (one per line, sorted; union-merged by git).
+Grothe.Lower.TiltPrice.nodes_checked._native.native_decide.ax_1_1
 Grothe.Lower.certRow01._native.native_decide.ax_1_1
 Grothe.Lower.certRow02._native.native_decide.ax_1_1
 Grothe.Lower.certRow03._native.native_decide.ax_1_1
@@ -12,7 +13,6 @@ Grothe.Lower.certRow11._native.native_decide.ax_1_1
 Grothe.Lower.certRow12._native.native_decide.ax_1_1
 Grothe.Lower.certRow13._native.native_decide.ax_1_1
 Grothe.Lower.certRow14._native.native_decide.ax_1_1
-Grothe.Lower.row03_covers._native.native_decide.ax_1_1
 Grothe.LowerAnalytic.HalfTilt.Sector.Panel.Vertex.peakBlock00_checked._native.native_decide.ax_1_1
 Grothe.LowerAnalytic.HalfTilt.Sector.Panel.Vertex.peakBlock01_checked._native.native_decide.ax_1_1
 Grothe.LowerAnalytic.HalfTilt.Sector.Panel.Vertex.peakBlock02_checked._native.native_decide.ax_1_1

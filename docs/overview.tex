@@ -30,11 +30,11 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4022042374\;<\;\KG\;\le\;1.4044804872$\\[6pt]
+\Large $1.4022124463\;<\;\KG\;\le\;1.4044804872$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact lower endpoint $1250000000/891453589$ is rounded strictly down to $14022042374/10000000000$.
+The exact lower endpoint $5000000000/3565793481$ is rounded strictly down to $14022124463/10000000000$.
 The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044804872/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
@@ -94,7 +94,7 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.4022042374}$ & $\mathbf{1.4044804872}$\\\bottomrule
+Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.4022124463}$ & $\mathbf{1.4044804872}$\\\bottomrule
 \end{tabular}
 \end{center}
 The upper bound is $14044804872/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
@@ -139,19 +139,19 @@ it last existed at commit \texttt{460c76731}.
 
 \subsection{Lower bounds: Hermite projection games}
 Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$.
-For $T=P_1-(94/125)P_3$, the normalized Gaussian vector $z/\|z\|$ gives a vector payoff
+For $T=P_1-(7523/10000)P_3$, the normalized Gaussian vector $z/\|z\|$ gives a vector payoff
 tending to one. In every dimension $n\ge2$ the absolute scalar payoff on unimodular functions
-is at most $B=891453589/1250000000$. Finite-partition transfer therefore gives
-$\KG\ge 1/B=1250000000/891453589$. The lower half of \lean{main\_bounds} rounds this endpoint strictly down.
+is at most $B=3565793481/5000000000$. Finite-partition transfer therefore gives
+$\KG\ge 1/B=5000000000/3565793481$. The lower half of \lean{main\_bounds} rounds this endpoint strictly down.
 
 To prove the scalar cap, rotate one function by a constant phase so that the payoff is real.
-Write $h=(f+g)/2$, $k=(f-g)/2$, $t=\|P_1h\|$ and $\epsilon=94/125$. Then
+Write $h=(f+g)/2$, $k=(f-g)/2$, $t=\|P_1h\|$ and $\epsilon=7523/10000$. Then
 \[
  \Re\langle f,Tg\rangle=t^2-\|P_1k\|^2-\epsilon\|P_3h\|^2+\epsilon\|P_3k\|^2.
 \]
-The node caps described below give the estimate for $t\le0.7584$ and
-two supporting planes for the fixed-radius argument up to $t=0.789$.
-For $t>0.7584$, align $P_1h$ with a coordinate $z_1$. The part of $P_3k$ independent
+The node caps described below give the estimate for $t\le0.757$ and
+three threshold estimates and a uniform bound for the fixed-radius argument up to $t=0.789$.
+For $t>0.757$, align $P_1h$ with a coordinate $z_1$. The part of $P_3k$ independent
 of $z_1$ is a remote cubic $q$, with $\|q\|^2+t^2\le\pi/4$. The other terms involve $z_1$.
 Two estimates control the interaction of these terms with $q$.
 \begin{enumerate}
@@ -167,10 +167,10 @@ Two estimates control the interaction of these terms with $q$.
  the comparison for each of the three profiles, including zero energy.
 \end{enumerate}
 Together with bounds for Rice integrals, these estimates control the interval up to
-$t=0.789$ using fixed remote radii and the whole upper range using eight profile bands.
+$t=0.789$ using fixed remote radii and the whole upper range using ten profile bands.
 Indeed the last band ends at $0.887$, beyond the bound $t\le\sqrt{\pi}/2$.
 At $t\ge0.789$ the squared remote norm of the trial $\epsilon P_3k$ is at
-most $\epsilon^2(\pi/4-t^2)$. This fits the full Row~6 allowance of $0.098$.
+most $\epsilon^2(\pi/4-t^2)$. This fits the Row~6 allowance of $0.098$ even before dilation.
 The later bands satisfy the corresponding estimates for their own dilations.
 Theorem \lean{HalfTilt.lower\_unconditional} applies the transfer to every admissible
 matrix bound. The set of such bounds is nonempty by \lean{Grothe.Upper.bound}, so
@@ -241,10 +241,17 @@ Substituting the row estimate and using $0<r<1$ now yields
  (1-ra)t^2-2r\ell t+r\left(C+a-\frac{2\beta^2a}{\hat\epsilon(\hat\epsilon+a)}\right).
 \]
 On each of the five intervals with endpoints
-$0,3/10,1/2,63/100,18/25,474/625$,
+$0,3/10,1/2,63/100,18/25,757/1000$,
 \lean{HalfTilt.low\_amplitude} checks that the chosen row gives a quadratic
-bounded by $B$. Two further row estimates supply the supporting planes for the
-fixed-radius calculation on $[0.7584,0.789]$.
+bounded by $B$. On $[0.757,0.789]$ let $\tau$ be the remote norm.
+A Stein node of scale $\sigma\ge r$ gives a term $-2\sigma\tau$.
+After checking the price at $\tau=u$, we can use slope $-2r$ throughout
+$\tau\ge u$. We use $(u,r)=(0.22,0.24)$ for row 3 and $(0.15,0.18)$ and
+$(0.364,0.28)$ for row 4, together with the uniform row 4 bound.
+Mix a fixed-radius test of weight $0\le y\le0.994$ with a row of weight
+$A=(\epsilon-0.752y)/\hat\epsilon$. Then $A+y\le1$ and the coefficient
+on $\|P_3k\|^2$ is exactly $\epsilon$. Completing a common square leaves
+two quadratics, one in $t$ and one in $\tau$, checked on 42 rectangles.
 
 \subsection{The primal/dual viewpoint}
 For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel
@@ -569,7 +576,7 @@ The Gaussian Gram instantiation and a certificate that tracks $D$ are still
 required: the rows and the envelope of the lower bound do not, and these lemmas
 leave its endpoint unchanged.
 
-For the pure cubic witness with $\epsilon=94/125$,
+For the pure cubic witness with $\epsilon=7523/10000$,
 \lean{HalfTiltSliceResult} uses the same radial cuts for three profiles.
 On each horizontal slice, summation by parts gives bounds for both signs
 of each probe. The Gaussian identities in \lean{HalfTiltPhysical} relate
@@ -581,8 +588,8 @@ The final profile estimate uses three values of a concave function $J$.
 If both neighbours $J(x\pm h)$ are at most $J(x)$, the secant on each side
 bounds the opposite side by extrapolation. Thus $J$ is at most
 $2J(x)-\min\{J(x-h),J(x+h)\}$ on the whole half-line.
-The two tightest quadratic bounds meet near $t=0.85054671$.
-Checking their closed intervals at this cut gives the cap $891453589/1250000000$.
+The two tightest quadratic bounds meet near $t=0.84980769$.
+Checking their closed intervals at this cut gives the cap $3565793481/5000000000$.
 
 \subsection{Limits of the witness method}
 \begin{itemize}

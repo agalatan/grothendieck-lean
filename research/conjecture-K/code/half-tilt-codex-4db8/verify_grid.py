@@ -1,5 +1,6 @@
 """Replay the middle-amplitude table in HalfTiltGrid.lean. Agent-ID: codex-4db8, #1245, #1262.
 
+The 94/125 tables are archived in tables_0752.txt (codex-c71e, #1296).
 Run with python3 -IB verify_grid.py. This replays both covers and all
 corner bounds with exact fractions, then checks the 14 distinct Rice
 prices. GLOBAL.txt Appendix A derives the supporting planes needed by
@@ -40,7 +41,7 @@ def row(number):
 
 
 def table():
-    source = (LOWER / "HalfTiltGrid.lean").read_text()
+    source = (HERE / "tables_0752.txt").read_text()
     literal = source.split("private def grid : List Strip := ")[1].split("\n]\n")[0] + "\n]"
     return json.loads(literal.replace("⟨", "[").replace("⟩", "]"), parse_float=Q)
 
@@ -65,7 +66,7 @@ def check_low():
     rows = [(Q(1, 8), Q(0), Q(1, 2) + mass + Q(1, 32))]
     rows += [tuple(map(Q, line.replace(" ", "").split(",")))
              for line in re.findall(r"⟨([-0-9/, ]+)⟩", table)]
-    source = (LOWER.parent / "LowerAnalytic/HalfTiltRetune.lean").read_text()
+    source = (HERE / "tables_0752.txt").read_text()
     cells = source.split("private def cells : List Cell :=", 1)[1].split("]", 1)[0]
     left = Q(0)
     ratio = EPS / EHAT
