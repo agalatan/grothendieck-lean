@@ -3009,10 +3009,10 @@ lemma buildChooseTable_spec (maxU h : ℕ) :
       omega
     exact ⟨hsz', fun u hu ↦ hacc u (by omega)⟩
 
-private noncomputable def arrToPoly (m : ℕ) (arr : Array Int) : ℝ[X] :=
+noncomputable def arrToPoly (m : ℕ) (arr : Array Int) : ℝ[X] :=
   ∑ j ∈ range m, C ((arr.getD j 0 : ℤ) : ℝ) * X ^ j
 
-private lemma coeff_arrToPoly (m : ℕ) (arr : Array Int) (j : ℕ) :
+lemma coeff_arrToPoly (m : ℕ) (arr : Array Int) (j : ℕ) :
     (arrToPoly m arr).coeff j = if j < m then ((arr.getD j 0 : ℤ) : ℝ) else 0 := by
   unfold arrToPoly
   rw [finsetSum_coeff]
@@ -6150,7 +6150,7 @@ lemma hornerFinalMul_spec (rDen a b : ℤ) (N : ℕ) (isOdd : Bool) (cols : ℕ 
 def fastConvCol (W : ℕ → ℕ → ℤ) (E : ℕ → ℤ) (k : ℕ) : ℤ :=
   (∑ r ∈ range (min 46 (k + 1)), E (k - r) * W (k - r) r) / (2 ^ 96 : ℤ)
 
-private lemma abs_ediv_sub_div_le_one (z : ℤ) {D : ℤ} (hD : 0 < D) :
+lemma abs_ediv_sub_div_le_one (z : ℤ) {D : ℤ} (hD : 0 < D) :
     |((z / D : ℤ) : ℝ) - (z : ℝ) / (D : ℝ)| ≤ 1 := by
   have hDR : (0 : ℝ) < (D : ℝ) := Int.cast_pos.2 hD
   have hdiv := Int.mul_ediv_add_emod z D
