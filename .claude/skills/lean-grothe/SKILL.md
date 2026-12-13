@@ -12,7 +12,7 @@ version plus what the rulebook does not say.
 
 `Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`), without hypotheses:
 
-    1.402258124 < K_G^ℂ ≤ 1.4044791474 < 1/γ† = 1.40457593…
+    1.402258124 < K_G^ℂ ≤ 1.4043353147 < 1/γ† = 1.40457593…
 
 - The strict lower bound is `14022581240 / 10000000000`. The exact endpoint is `100000000000/71313546549`
   (`Grothe.Statement.half_tilt_endpoint`). The witness `(P₁,₀ − (756372/1000000) P₂,₁ + νI)/(1+ν)`
@@ -20,10 +20,11 @@ version plus what the rulebook does not say.
   See `Grothe/LowerAnalytic/RadialTail/PairCap.lean` for the comparisons,
   `Grothe/LowerAnalytic/RadialTail/Transfer.lean` for the transfer and
   `Grothe/Lower/Cert/HalfTilt.lean` for the rounding.
-- Upper bound: `14044791474 / 10000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
-  count: the cell and phase channels in `Grothe/Upper/Rounding/` and `Grothe/Upper/Kernel/` with their certificate
-  `Grothe/Upper/Certificate/`, and the bivariate channels in `Grothe/Upper/Bivariate/` (polynomial preprocessors on
-  the same certified maps, generated from `data/upper-bivar/` by `tools/gen_upper_bivar.py`).
+- Upper bound: `14043353147 / 10000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
+  count: the weighted-$L^2$ Wick-projected quartic and reflected channels in `Grothe/Upper/Weighted/` with their sharded
+  certificate `Grothe/Upper/Weighted/Cert/` (generated from `data/upper-weighted/` by `tools/gen_upper_weighted.py`),
+  building on `Grothe/Upper/Rounding/` and `Grothe/Upper/Kernel/` (with earlier certificates in
+  `Grothe/Upper/Certificate/` and `Grothe/Upper/Bivariate/`).
   `Grothe/Upper/Result.lean` has exactly two theorems: `Grothe.Upper.bound` (the exact value, for every finite
   matrix) and `constant_le` (rounded up).
 - `1/γ†` is Haagerup's proposed value; K is strictly below it. That comparison is proved in the article's own
@@ -57,7 +58,7 @@ statement or from `python3 scripts/check_constants.py --print`, never from memor
 | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` | the theorems |
 | `Grothe/Lower/` | lower certificate: exact rational checker, rows, Stein cuts, mass row, envelope, transfer to matrices |
 | `Grothe/LowerAnalytic/` | Gaussian analysis for the lower bound; the node caps (`Cap*.lean`, `CapRowKK`, `CapPieces/`, `CapNodes`) |
-| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (the channels' library), `Certificate/` (their certificate), `Bivariate/` (the bivariate channels and the transfer of the mixture), `Result.lean` |
+| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (the channels' library), `Certificate/` and `Bivariate/` (earlier certificates), `Weighted/` (the weighted-$L^2$ Wick projection proof and sharded `Cert/`), `Result.lean` |
 | `GrotheCapsKernel/` | the Mathlib-free checker program of the node caps, a precompiled library |
 | `Grothe.lean`, `GrotheCapsKernel.lean` | generated roots (`python3 tools/gen_root_imports.py`); never edit by hand |
 | `data/` | inputs of generated modules; `data/axioms/` the lists the axiom check reads |

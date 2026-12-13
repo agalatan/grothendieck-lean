@@ -594,6 +594,8 @@ import Grothe
 #print axioms Grothe.Upper.Data.wide_tig_sos_ok
 #print axioms Grothe.Upper.Data.wide_tig_u1_ok
 #print axioms Grothe.Upper.Data.wide_tig_u2_ok
+#print axioms Grothe.Upper.Weighted.Cert.weighted_isBound
+#print axioms Grothe.Upper.Weighted.Cert.weighted_isBound_exact
 #print axioms Grothe.Upper.bound
 #print axioms Grothe.Upper.constant_le
 #print axioms Grothe.Upper.mean1_ok

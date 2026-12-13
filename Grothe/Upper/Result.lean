@@ -1,16 +1,17 @@
 import Grothe.Statement
-import Grothe.Upper.Bivariate.Bound
+import Grothe.Upper.Weighted.Cert.Final
 
 /-! # The upper bound for the complex Grothendieck constant
 
-A mixture of Gaussian rounding channels gives the transfer factor
-`10^30 / 712007723234358754079090906603` for every finite complex matrix; rounded upward,
-`K_G^ℂ ≤ 1.4044791474`. The cell and phase channels (`Grothe/Upper/Certificate/`) use their
-certified heads and Hardy tails; the bivariate channels (`Grothe/Upper/Bivariate/`) add
-polynomial preprocessors `(p(t), q(t))` on a closed-form rational-Chebyshev algebraic unit-disk
-Cayley cell map (`cayleyTCellRows`) and on a wide non-uniform dyadic 32-bit
-reflected-tiger vortex map (`wideTigMuList`), with kernel-checked
-sub-arc Taylor-Hardy contours.
+A three-channel weighted-$L^2$ projected Gaussian rounding mixture gives the transfer factor
+`10^24 / 712080647398869902808637` for every finite complex matrix; rounded upward,
+`K_G^ℂ ≤ 1.4043353147`. The quartic channel (`Grothe/Upper/Weighted/QuarticChannel.lean`) uses
+degree-`(480, 420)` odd polynomial preprocessors on a refitted 4-sine smoothed algebraic unit-disk
+Cayley cell map at head cutoff `1920` with depth-10 Estrin Taylor-model contours and projected-mode
+residual credit; the two reflected channels (`Grothe/Upper/Weighted/ReflChannel.lean`) use
+bivariate reflected cubics `(-R_{19995/20000}, R_{18582/20000})` and
+`(-R_{19995/20000}, R_{18583/20000})` on a refitted 82-mode phase-corrected wide dyadic cell map
+at head cutoff `4500` and weighted-$L^2$ Wick projection degree `8800`.
 -/
 
 set_option warningAsError true
@@ -18,11 +19,11 @@ set_option warningAsError true
 namespace Grothe.Upper
 
 /-- Admissibility at the exact transfer endpoint of the mixture, for every finite complex matrix. -/
-theorem bound : Statement.IsBound ((10 : ℝ) ^ 30 / 712007723234358754079090906603) :=
-  Grothe.Upper.Bivariate.isBound
+theorem bound : Statement.IsBound ((10 : ℝ) ^ 24 / 712080647398869902808637) :=
+  Grothe.Upper.Weighted.Cert.weighted_isBound_exact
 
 /-- The upper bound rounded upward to ten decimal places. -/
-theorem constant_le : Statement.complexGrothendieckConstant ≤ 14044791474 / 10000000000 :=
+theorem constant_le : Statement.complexGrothendieckConstant ≤ 14043353147 / 10000000000 :=
   (csInf_le Grothe.Upper.Optima.bounds_bddBelow bound).trans (by norm_num)
 
 end Grothe.Upper

@@ -104,5 +104,7 @@ Grothe.Upper.Bivariate.reciprocal_eq
 Grothe.Upper.Bivariate.tail_after_parseval
 Grothe.Upper.Bivariate.wide_tig_mu_ok
 Grothe.Upper.Channels.exists_certified_channels
+Grothe.Upper.Weighted.Cert.weighted_isBound
+Grothe.Upper.Weighted.Cert.weighted_isBound_exact
 Grothe.Upper.bound
 Grothe.Upper.constant_le
