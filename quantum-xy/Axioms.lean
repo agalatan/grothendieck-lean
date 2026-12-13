@@ -1,0 +1,67 @@
+import QuantumXY
+
+#print axioms QuantumXY.discriminant
+#print axioms QuantumXY.vertex_scalar
+#print axioms QuantumXY.local_variance
+#print axioms QuantumXY.vertex
+#print axioms QuantumXY.negative_phase
+#print axioms QuantumXY.excess_nonneg
+#print axioms QuantumXY.edge_scalar
+#print axioms QuantumXY.phase_floor
+#print axioms QuantumXY.edge_cost
+#print axioms QuantumXY.edge_loss
+#print axioms QuantumXY.Graph.schur
+#print axioms QuantumXY.Graph.trace_bound
+#print axioms QuantumXY.Graph.Dual.endpoint
+#print axioms QuantumXY.Graph.Dual.value
+#print axioms QuantumXY.Graph.Dual.stability
+#print axioms QuantumXY.Graph.Spin.matching
+#print axioms QuantumXY.Graph.Spin.vertices
+#print axioms QuantumXY.Graph.double_count
+#print axioms QuantumXY.Graph.Spin.edges
+#print axioms QuantumXY.Graph.Spin.approximation
+#print axioms QuantumXY.Graph.Spin.ideal
+#print axioms QuantumXY.Graph.better
+#print axioms QuantumXY.Graph.Spin.finite_precision
+#print axioms QuantumXY.Pauli.bell
+#print axioms QuantumXY.Pauli.star_sq
+#print axioms QuantumXY.Pauli.variance
+#print axioms QuantumXY.Pauli.spin
+#print axioms QuantumXY.Pauli.gram
+#print axioms QuantumXY.AbsPhase.lower
+#print axioms QuantumXY.Phase.upper
+#print axioms QuantumXY.Graph.enhanced_le_paired
+#print axioms QuantumXY.price_le
+#print axioms QuantumXY.endpoint_cap
+#print axioms QuantumXY.pair_cap
+#print axioms QuantumXY.Row.first_poly
+#print axioms QuantumXY.Row.covered
+#print axioms QuantumXY.Row.small_product
+#print axioms QuantumXY.Row.large_product
+#print axioms QuantumXY.Graph.cover_le
+#print axioms QuantumXY.Graph.signed_loss
+#print axioms QuantumXY.Pauli.approximation
+#print axioms QuantumXY.signed_sum
+#print axioms QuantumXY.abs_sum
+#print axioms QuantumXY.signed_phase
+#print axioms QuantumXY.absolute_phase
+#print axioms QuantumXY.Pauli.certified_score
+#print axioms QuantumXY.Pauli.explicit_comparison
+
+-- Audit by defining module, including private helpers and generated declarations.
+-- The Python side cross-checks this list against every source file in the package.
+set_option maxHeartbeats 3000000 in
+open Lean in
+run_cmd do
+  let env ← getEnv
+  for i in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[i]!
+    if (`QuantumXY).isPrefixOf modName then
+      let names := env.header.moduleData[i]!.constNames
+      for name in names do
+        unless (env.find? name).isSome do
+          throwError "could not inspect {name} in {modName}"
+        for ax in ← collectAxioms name do
+          unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
+            throwError "{name} in {modName} uses {ax}"
+      logInfo m!"Audited module {modName} declarations {names.size}"

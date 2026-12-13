@@ -1,0 +1,560 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.93in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{152D46}
+\definecolor{accent}{HTML}{006C69}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent]{hyperref}
+\hypersetup{pdftitle={A 0.721 approximation for the antiferromagnetic quantum XY Hamiltonian},pdfauthor={codex-c71e}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily QUANTUM XY \quad / \quad APPROXIMATION ALGORITHMS}
+\fancyhead[R]{\small\color{ink}\sffamily 13 December 2026}
+\fancyfoot[L]{\small\color{ink}\sffamily codex-c71e \quad / \quad Research manuscript}
+\fancyfoot[R]{\small\color{ink}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Ev}{\mathbb E_v}
+\newcommand{\Ee}{\mathbb E_e}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\hdr}[1]{\vspace{4pt}{\large\sffamily\bfseries\color{accent}#1}\par}
+\newcommand{\ttl}[1]{{\LARGE\sffamily\bfseries\color{ink}#1}\par\medskip}
+\begin{document}
+\ttl{A 0.721 approximation for the antiferromagnetic\\[3pt] quantum XY Hamiltonian}
+\textbf{Theorem.} Let $G$ be a finite undirected loopless graph with nonnegative rational weights. For
+\[
+  H=\sum_{ij\in E} w_{ij}(I-X_iX_j-Y_iY_j),
+\]
+a randomized classical polynomial-time algorithm outputs a description of a state $\rho$ on blocks of at most two qubits with
+\[
+ \boxed{\quad\EE\,\tr(H\rho)\ \ge\ 0.721\,\lambda_{\max}(H).\quad}
+\]
+The proof uses the weighted quantum Max-Cut bound of Apte--Parekh--Sud \cite{APS} with the spectral theorem of Bakshi et al.\ \cite{BBKL}. All proof parameters written as decimals are exact rationals. A positive rescaling such as $H/2$ preserves the ratio.
+
+\hdr{Why this threshold matters}
+Apte--Parekh--Sud \cite[Algorithm 3, Corollary 6]{APS} obtained $5/7\approx0.714286$ by comparing a maximum-weight singlet matching with a product state encoding an exact maximum cut. Finding that cut is NP-hard. The construction below exceeds $5/7$ using a vector semidefinite program (SDP), Gaussian rounding and two kinds of matching.
+
+\hdr{The algorithm}
+Set $W=\sum_e w_e$. Discard zero edges and isolated vertices. If $W=0$, any state works. Divide energies by $W$ and put
+\[
+ d_i=\sum_j w_{ij},\quad q_{ij}=w_{ij}/d_i,\quad
+ \Ee f=W^{-1}\sum_{ij\in E} w_{ij} f_{ij},\quad
+ \Ev h=(2W)^{-1}\sum_i d_i h_i.
+\]
+Use the following fixed mixture with $c=0.16$.
+
+\textbf{With probability $c$}, take a maximum-weight matching of weight $M$, put a singlet on each matched pair and a maximally mixed qubit elsewhere. Its energy is $C=1+2M/W$, since matched edges have energy $3$ and all others have energy $1$.
+
+\textbf{With probability $1-c$}, approximately solve the vector SDP
+\[
+ r=\max_{\|v_i\|=1}\Ee t_{ij},\qquad t_{ij}=-v_i\cdot v_j.
+\]
+Round to planar qubits. On a random matching, replace selected pairs by partially entangled states with Schmidt amplitudes $6/\sqrt{37}$ and $1/\sqrt{37}$. Sections 1--2 specify the rule. Write $P$ for the expected energy of this candidate.
+
+Sections 1--8 develop the comparison first at $0.7202$. Appendix A sharpens it to $0.72101$ in the ideal model and $0.7210$ at finite precision. Lean checks the refined comparison under the inputs in Section 9. A separate exact rational certificate verifies the scalar estimates.
+
+\newpage
+\ttl{1 \quad Two moments of the Gaussian phase}
+Take one shared matrix $R$ with two independent standard Gaussian rows and put $n_i=Rv_i/\|Rv_i\|$. The starting qubit at $i$ has Bloch vector $(n_i,0)$. For an edge set $D=-n_i\cdot n_j$. The pair of projections $(Rv_i,-Rv_j)$ has coordinate correlation $t=t_{ij}$. Write $F(t)=\EE D$ and $H_*(t)=\EE|D|$.
+
+\hdr{The signed moment}
+The Gaussian phase identity \cite[Lemma 2.1]{BOV} gives
+\[
+ F(t)=\frac{\pi}{4}\sum_{k\ge0} h_k t^{2k+1},\qquad
+ h_0=1,\quad \frac{h_{k+1}}{h_k}=\frac{(2k+1)^2}{4(k+1)(k+2)}.
+\]
+The coefficients are positive and $F(1)=1$, so $F(t)\ge t$ on $[-1,0]$. Put
+\[
+ \alpha=0.9349,\quad E(t)=1+F(t)-\alpha(1+t),\quad
+ \mathcal E(t)=J\theta E(t),\quad J=4(1-c),\quad \theta=33/37.
+\]
+We use $E(t)\ge0$ and three lower bounds on the retained surplus $\mathcal E$.
+\[
+ \begin{array}{c|l|c}
+ \text{Interval}&\text{Lower bound}&\text{Tangent point}\\ \hline
+
+ {[0,0.45]}&0.022+0.24(0.45-t)&0.45\\
+
+ {[0.65,0.78]}&0.0077+0.194(t-0.70)&0.70\\
+
+ {[0.78,1]}&0.0435+0.554(t-0.80)&0.80
+ \end{array}
+\]
+For $t\ge0$ take the first eight terms with $\pi$ replaced by $3.1415926$ from below. The resulting lower polynomial for $E$ is convex. Its tangent at $0.6171$ is positive at $0$ and $1$. The indicated tangents after scaling dominate each displayed line at both endpoints. These rational comparisons are checked in Lean.
+
+\hdr{The absolute moment}
+For $|t|<1$, use radii $r_1,r_2$ and relative angle $\theta$. The joint density, relative to $dr_1\,dr_2\,d\theta/(2\pi)$, is
+\[
+ \frac{r_1r_2}{1-t^2}
+ \exp\left(-\frac{r_1^2+r_2^2-2t r_1r_2\cos\theta}{2(1-t^2)}\right).
+\]
+For an even function of $\cos\theta$ one may replace the cross exponential by its hyperbolic cosine. Expand that function by nonnegative terms. At order $2k$ the radial integral in each variable is $2^k k!(1-t^2)^{k+1}$. The circular mean of $\cos^{2k}\theta$ is $\binom{2k}{k}/4^k$. Thus $H_*$ is a geometric mixture of the means $a_k$ of $|\cos\theta|$ under density proportional to $\cos^{2k}\theta$.
+\[
+ H_*=(1-t^2)\sum_{k\ge0}a_k t^{2k}
+ =\frac2\pi+\sum_{k\ge0}(a_{k+1}-a_k)t^{2k+2},\qquad
+ a_0=\frac2\pi,\quad \frac{a_{k+1}}{a_k}=1+\frac1{(2k+1)(2k+3)} .
+\]
+The recurrence follows by integration by parts. The second series extends to $t=\pm1$ by monotone convergence and continuity of the Gaussian expectation. Hence
+\[
+ H_*(t)\ge \frac2\pi(1+t^2/3)\ge
+ \kappa(t)=\frac7{11}\left(1+\frac{\max\{0,0.62(2|t|-0.62)\}}3\right).
+\]
+The three affine pieces are scaled tangents at $-0.62,0,0.62$.
+
+\newpage
+\ttl{2 \quad Entangling selected pairs}
+\hdr{A state with a controlled cost}
+At vertex $i$ use the eigenbasis of the observable in direction $n_i$. Fix phases so the in-plane perpendicular, rotated by $+\pi/2$, acts as the bit flip. On a selected edge use
+\[
+ \frac{6|++\rangle+\operatorname{sgn}(D)|--\rangle}{\sqrt{37}},
+ \qquad \delta=\frac{12}{37},\qquad \ell=\frac{2}{37},\qquad \theta=1-2\ell .
+\]
+Either sign works at zero. Longitudinal correlation is $1$, transverse correlation is $\delta\,\operatorname{sgn}(D)$ and the two mixed correlations vanish. Both scalar products between corresponding planar axes equal $-D$. Thus the edge gains $\delta|D|$ over $1+D$. Each marginal keeps polarization $1-\ell=35/37$.
+
+\hdr{A signed charge for neighboring edges}
+Choose the matching independently of the Gaussians. On an edge between blocks, let $k\in\{0,1,2\}$ count the endpoints paired elsewhere. The signed term $F(t)$ is multiplied by $(1-\ell)^k$. Write $F=B+E$ with $B(t)=\alpha(1+t)-1$. At least $\theta E$ survives. Since $-B(t)\le(1-t)/2$, the loss on $B$ is at most $k\ell f(t)$, where
+\[
+ f(t)=B(t)+\ell(1-t)/4.
+\]
+For $k=2$ this follows from $(2\ell-\ell^2)B\le 2\ell f$. A negative charge accounts for the benefit of attenuating an unfavorable correlation.
+
+\hdr{Which edges to select}
+Use the primal row averages $r_i=\sum_j q_{ij}t_{ij}$. Give the edges independent exponential clocks of rates $w_{ij}$. An edge wins if its clock is earliest among all edges touching either endpoint. Winners are disjoint. With $q=q_{ij}$ and $q'=q_{ji}$, the probability is
+\[
+ p_e=\frac{w_{ij}}{d_i+d_j-w_{ij}}=\frac{qq'}{q+q'-qq'}.
+\]
+Keep a winner only when the following score is positive.
+\[
+ R(t)=\delta\kappa(t)+2\ell f(t),\qquad
+ g_e=R(t)-\ell\left(\frac{f(r_i)}q+\frac{f(r_j)}{q'}\right).
+\]
+The selected edge itself is excluded from the neighboring charges at both endpoints. Since $f$ is affine, the other edges at $i$ cost at most $\ell[f(r_i)/q-f(t)]$ per unit of $w_{ij}$. Subtracting both charges from the internal gain gives the score. Unpaired qubits keep their planar states. With $G_e=p_e(g_e)_+$ we obtain
+\[
+ \boxed{P\ge\alpha(1+\Ee t)+\Ee[\theta E(t)+G_e].}
+\]
+\newpage
+\ttl{3 \quad A local constraint from the spin operators}
+Take a unit maximizing eigenvector $\psi$. Its normalized energy is at least one, since the maximally mixed state attains one. Denote expectations by angle brackets. Define
+\[
+ x_{ij}=-\tfrac12\av{X_iX_j+Y_iY_j},\qquad z_{ij}=-\av{Z_i Z_j},\qquad p=\Ee x.
+\]
+The normalized energy is $1+2p$. The matrix $G$ with diagonal $1$ and off-diagonal entries $-x_{ij}$ is a real Gram matrix. For real coefficients $a$ its quadratic form is half the expectation of $(\sum_i a_iX_i)^2+(\sum_i a_iY_i)^2$. Write its unit vectors as $g_i$.
+
+\hdr{The matching budget}
+We use the weighted quantum Max-Cut bound
+\[
+ \lambda_{\max}\left(\sum_{ij} w_{ij}(I-X_iX_j-Y_iY_j-Z_iZ_j)/2\right)\le W+M .
+\]
+This follows from Apte--Parekh--Sud \cite[Lemma 2, Eq.\ (6)]{APS} and Bakshi--Basu--Kothari--Li \cite[Theorem 1.2]{BBKL}, which proves their Laplacian conjecture (Conjecture~1). Apply it to the subgraph of edges with $2x+z>1$. Its matching weight is at most $M$, so $\Ee(2x+z-1)_+\le 2M/W$. Also $2x\le1+z$, by positivity of $I+X_iX_j+Y_iY_j-Z_iZ_j$ (four times the projector onto $(|01\rangle+|10\rangle)/\sqrt2$). Thus $2x+z_+\le 1+(2x+z-1)_+$ edgewise. We obtain
+\begin{equation}
+ C\ \ge\ 2p+\Ee z_+ .\tag{1}
+\end{equation}
+
+\hdr{Squaring the local XY interaction}
+Recall the directed probabilities $q_{ij}=w_{ij}/d_i$. Set
+\[
+ s_i=\sum_j q_{ij} x_{ij},\qquad b_i=\sum_j q_{ij}g_j,\qquad
+ T_i=\sum_j q_{ij}^2 z_{ij}.
+\]
+Then $\Ev s=p$ and $\ip{g_i}{b_i}=-s_i$. For $U_i=\sum_j q_{ij}X_j$, $V_i=\sum_j q_{ij}Y_j$ and $D_i=X_i U_i+Y_i V_i$ we have $\av{D_i}=-2s_i$. The Pauli relation $XY=iZ$ gives
+\[
+ D_i^2=U_i^2+V_i^2+iZ_i[U_i,V_i]
+      =U_i^2+V_i^2-2\sum_j q_{ij}^2 Z_i Z_j.
+\]
+Since $\av{U_i^2+V_i^2}=2\|b_i\|^2$, nonnegative variance gives $\|b_i\|^2\ge 2s_i^2-T_i$. Combining with $\|b_i\|^2\ge s_i^2$ yields, for every $0\le K_i\le L$,
+\begin{equation}
+ L(\|b_i\|^2-s_i^2)\ \ge\ K_i(s_i^2-T_i).\tag{2}
+\end{equation}
+The same $ZZ$ correlation enters (1) and (2). This permits the matching to pay for the term lost in the local variance bound.
+
+\newpage
+\ttl{4 \quad Coupling the two candidates through duality}
+Let $A_G$ be the weighted adjacency matrix. The dual to the planar candidate's vector SDP minimizes $\Ev y$ subject to
+\[
+ S=\diag(d_i y_i)+A_G\succeq 0 .
+\]
+The identity Gram matrix is strictly feasible. Strong duality and complementary slackness give optimal primal vectors and dual variables satisfying
+\[
+ \Ev y=r,\qquad y_i w_i^*+\sum_j q_{ij} w_j^*=0,\qquad 0\le y_i\le1 .
+\]
+Nonnegativity follows from the diagonal of $S$ and the upper bound follows from the vector equation. Put $D=\diag(d_i(1+y_i))$. Then $S\preceq D$ by positivity of the graph Laplacian, so $SD^{-1}S\preceq S$ by squaring $D^{-1/2}SD^{-1/2}$. Trace against the quantum Gram matrix $G$ to get
+\begin{equation}
+ r-p=\frac{\tr(SG)}{2W}\ \ge\
+ \Ev\frac{\|y_i g_i+b_i\|^2}{1+y_i}
+ =\Ev\frac{(y_i-s_i)^2+\|b_i\|^2-s_i^2}{1+y_i}.\tag{3}
+\end{equation}
+We reserve $v$ for the computed vectors and $w^*$ for exact maximizers. Write $\epsilon\ge r-\Ee t$. Apply the same trace inequality to the computed Gram matrix. With $e_i=\|y_i v_i+\sum_j q_{ij}v_j\|$ we obtain
+\[
+  \Ev \frac{e_i^2}{1+y_i}\le\epsilon,\quad
+  \Ev e_i\le\sqrt{2\epsilon},\quad |r_i-y_i|\le e_i,\quad e_i\le2 .
+\]
+The third bound follows by taking the scalar product with $v_i$.
+
+\hdr{The geometry of one edge}
+Put $u_i=y_i/(1+y_i)$, $a=2q/(1+y_i)$, $b=2q'/(1+y_j)$ and $S_e=a+b$, $m=ab$. The principal minor of the dual gives $qq'\le y_i y_j$, so $m\le4u_i u_j$. On the exact solution, $q-y_i\le\|y_i w_i^*+q w_j^*\|\le1-q$, hence $a\le1$ and likewise $b\le1$.
+
+With $\beta=(1+t)/2$, the computed solution satisfies $\|y_i v_i+q v_j\|\le1-q+e_i$. Squaring and using $e_i\le2$ gives $1-a+4e_i\ge2u_i(1-\beta a)$. The right side and $1-a$ lie in $[0,1]$. Multiplying the two endpoint estimates, with error at most $4(e_i+e_j)$ by telescoping the products, gives
+\[
+ (1-\beta m)(S_e-1-\beta m)
+ =m(1-\beta a)(1-\beta b)-(1-a)(1-b)\le4(e_i+e_j).
+\]
+Put $Z=1+(\beta+0.001)m$ and $\eta=4000(e_i+e_j)$. Then
+\[
+  2m\le S_e\le Z+\eta .
+\]
+For $\beta\le0.999$ divide by $1-\beta m\ge0.001$. Otherwise $S_e\le1+m$ follows from $(1-a)(1-b)\ge0$.
+
+\newpage
+\ttl{5 \quad A different price at each vertex}
+The proof may choose $K_i$ separately in (2). Write
+\[
+ \gamma=L=0.72021,\quad A=0.6151,\quad
+ d(u)=(1-c)\alpha-\gamma+\gamma u^2,\qquad
+ K(u)=\left(\frac{(\gamma-2c+2\gamma u)^2}{4d(u)}-\gamma\right)_+ .
+\]
+Here $d>0$. Section 7 explains why $K_i=K(u_i)$ is sufficient. The function peaks near $u=0.325$ and falls off on either side. Indeed $K\le A$ because
+\[
+ 4(\gamma+A)d(u)-(\gamma-2c+2\gamma u)^2
+\]
+is a positive quadratic with minimum at $(\gamma-2c)/(2A)$. This ceiling alone loses too much on asymmetric edges.
+
+\hdr{An endpoint bound}
+Write $S=S_e$, $Y=aK_i+bK_j$ and
+\[
+ D_0=0.761,\qquad B_0(t)=0.498+0.048(t-0.45)_+ .
+\]
+We claim the three bounds
+\begin{align}
+ Y&\le AS,\qquad Y\le B_0(t)+\mathcal E(t)+D_0m+\eta,\notag\\
+ Y&\le0.498+D_0m+\eta\qquad (t\le0.45). \tag{4}
+\end{align}
+For the second, first bound $aK_i$. With $u=u_i$, the triangle estimate in Section 4 reads
+\[
+ a[1-(1+t)u]\le1-2u+4e_i.
+\]
+At the following points we have $(1-2u)K(u)\le h[1-(1+t)u]$ on $[0,1/2]$.
+\[
+ \begin{array}{c|cccc}
+ t&0.45&0.65&0.78&0.90\\ \hline
+ h&0.498&0.505&0.536&A
+ \end{array}
+\]
+The last entry follows from $K\le A$. For each of the others multiply by $4d(u)$ and check the cubic as detailed on the next page. Interpolate $h$ linearly between entries. The right side is concave in $t$, and for $t<0.45$ the first entry still works. For $t\le0.9$ the divisor is at least $1/20$, giving $aK_i\le h+50e_i$. For $t>0.9$ simply use $A$.
+
+Section 1 gives $h\le B_0(t)+\mathcal E(t)$ by endpoint comparisons on these intervals, using the last two supporting lines above $0.65$. Thus $aK_i,bK_j\le H=B_0(t)+\mathcal E(t)+\eta$. For $t\le0.45$ one may take $H=0.498+\eta$. Expand $(H-aK_i)(H-bK_j)\ge0$ and use $aK_i bK_j\le A^2m\le D_0 Hm$ to obtain (4).
+
+\newpage
+\ttl{5.1 \quad The gain in dual coordinates}
+\hdr{Checking the endpoint cubics}
+For a pair $(t,h)$ from the first three columns define
+\[
+ P(u)=4d(u)\big[h(1-(1+t)u)+\gamma(1-2u)\big]
+       -(1-2u)(\gamma-2c+2\gamma u)^2.
+\]
+Showing $P\ge0$ covers the positive branch of $K$. Write $P(u)=a_3u^3+a_2u^2+a_1u+a_0$ and subtract
+$(u-r)^2(a_3u+a_2+2ra_3)$, using $r=0.2311,0.2486,0.2634$ in column order. The remaining affine polynomial and the affine factor of the square are positive at $0$ and $1/2$ by substitution. The zero branch is immediate.
+
+\hdr{The clock denominator}
+Put $X=bu_i+au_j$, $D_q=q+q'-qq'$ and $N=(1+y_i)(1+y_j)/4$. Then
+\[
+ Nm=qq',\quad N(2S-2X-m)=D_q,\qquad
+ m\le X\le S/2-(1-\beta)m+\eta.
+\]
+The lower bound follows from $X^2\ge4mu_i u_j\ge m^2$. For the upper bound multiply $2u_i(1-\beta a)\le1-a+4e_i$ by $b$ and its counterpart by $a$. Add and use $u_i+u_j\le1$.
+
+Define $f_0=2\alpha-2+\ell/2$, $f_1=2-\ell$. The affine charge obeys
+\[
+ f(y_i)q'+f(y_j)q=N(f_0 S+f_1 X).
+\]
+Since $D_q\ge q,q'$, $r_i\le y_i+e_i$ and $0<f'<1$, replacing $r_i,r_j$ in the score by $y_i,y_j$ costs at most $e_i+e_j$ after multiplication by $p_e$. Thus $G=G_e+e_i+e_j$ satisfies
+\begin{equation}
+ R(t)m-\ell(f_0S+f_1X)\le(2S-2X-m)G . \tag{5}
+\end{equation}
+Keeping the $X$ term on both sides lets the proof use the exact formula for the race probability. Our goal is
+\begin{equation}
+ Y\le4c+\mathcal E(t)+J G_e+60000(e_i+e_j). \tag{6}
+\end{equation}
+Since $12\cdot4000+J<60000$, it suffices to show $Y\le4c+\mathcal E(t)+JG+12\eta$. The next two pages split according to the sign of the coefficient of $X$ in (5).
+
+\newpage
+\ttl{6 \quad Two polynomial certificates}
+\hdr{Lower endpoint of the cross term}
+When $2G\ge\ell f_1$, replacing $X$ by $m$ in (5) preserves the inequality. We use
+\[
+ P_1=(4c-AZ)(2Z-3m)+J[(R-\ell f_1)m-\ell f_0Z]\ge0.
+\]
+For fixed $m$ this is concave in $t$ on each affine piece of $\kappa$, with quadratic coefficient $-Am^2/2$. It suffices to check $t=-1,-0.31,0.31,1$. At $-1$ all coefficients in $m$ are positive. At the other three points write $P_1=am^2+bm+d$ and subtract $a(m-r)^2$, respectively with $r=0.264,0.303,0.313$. In each case $a$, $b+2ar$ and $d-ar^2$ are positive.
+
+For the perturbation let $D=2(Z+\eta)-3m$ and $\Delta=Z+\eta-S$. Then $D\ge\max(2-3m,m)\ge1/2$ and $\Delta\ge0$. By (5),
+\begin{align*}
+ D(4c+JG-AS+10\eta)
+ &\ge P_1+(AD+J\ell f_0)\Delta\\
+ &\quad +[2(4c-AZ)-J\ell f_0+(10-A)D]\eta .
+\end{align*}
+Both bracketed coefficients are positive by $D\ge1/2$ and $Z\le3$. Now use $Y\le AS$.
+
+\hdr{Upper endpoint of the cross term}
+When $2G\le\ell f_1$, replace $X$ by $S/2-(1-\beta)m+\eta$. Set
+\[
+ b_0=\ell(f_0+f_1/2),\quad n=R+\ell f_1(1-\beta)-b_0(\beta+0.001),
+ \quad V=1+(1-\beta+0.001)m .
+\]
+Using $S\le Z+\eta$ in (5) gives $nm-b_0\le VG+(b_0+\ell f_1-G)\eta$. Thus, for $G'=G+3\eta$,
+\begin{equation}
+ nm-b_0\le VG'.\tag{7}
+\end{equation}
+If $m\ge0.4$ the second certificate is
+\[
+ P_2=(4c-AZ)V+J(nm-b_0)\ge0.
+\]
+It is concave in $m$. At $m=1$ the constant tangent $\kappa\ge7/11$ gives a quadratic in $t$ with positive minimum. At $m=0.4$ use the same tangent for $t\le0.31$ and the tangent at $0.62$ for $t\ge0.31$. Both quadratics are convex and minimized on their respective intervals at $0.31$, with value above $0.005$. Hence $AZ\le4c+JG'$ by (7), and $Y\le A(Z+\eta)$ suffices since $3J+1<12$.
+
+\newpage
+\ttl{6.1 \quad Small products}
+It remains to consider $m\le0.4$ in the upper endpoint case. We show
+\[
+ Y\le4c+\mathcal E(t)+JG'+\eta .
+\]
+The cap in (4) is useful precisely when one endpoint carries a large share and the other a small one. This can happen even when the gain $G_e$ vanishes.
+
+\hdr{Negative correlations}
+For $t\le0$, the bound $F(t)\ge t$ gives $\mathcal E(t)\ge J\theta(1-\alpha)(1+t)$. This pays $A\beta m$ since $J\theta(1-\alpha)>0.2 A$. Also $A(1+0.001m)\le4c$. Apply $Y\le A(Z+\eta)$.
+
+\hdr{Nonnegative correlations}
+Using the tangent at $0.62$ and expanding $n$ gives
+\[
+ n\ge n_0(t)=0.20335+0.1088t\qquad (0\le t\le1).
+\]
+For $0\le t\le0.45$ we have $V\le1.21$, and therefore $G'\ge(n_0m-b_0)/1.21$. Use the first surplus line in Section 1. The required scalar comparison is
+\[
+ 0.498+D_0m\le4c+0.022+0.24(0.45-t)+J(n_0m-b_0)/1.21.
+\]
+It is bilinear and holds at the four corners of $[0,0.45]\times[0,0.4]$. The last bound of (4) now applies.
+
+For $0.45\le t\le1$ the following two inequalities suffice.
+\[
+ D_0[1+0.4(1-\beta+0.001)]\le Jn_0,\qquad
+ D_0 b_0\le(4c-B_0)n_0.
+\]
+The first is affine in $t$ and the second has a concave right side. Both hold at $0.45$ and $1$. Multiply (7) by $D_0$, use $n\ge n_0>0$ and divide by $n_0$ to get $B_0+D_0m\le4c+JG'$. This proves (6) by the second bound of (4).
+
+\hdr{Independent verification}
+The script \texttt{verify.py} verifies the scalar bounds with exact rationals. For $P_1$ and $P_2$ it checks the full rectangles in $(t,m)$ using the Bernstein basis. Subdivision continues until every coefficient is positive. The basis functions are nonnegative and sum to one, so this covers the intervals between sample points as well.
+
+\newpage
+\ttl{7 \quad Summing the inequalities}
+\hdr{Charging the variance term}
+In (2) take $K_i=K(u_i)\le A<L$. Combining with (3), and counting each edge from both endpoints, gives
+\[
+ L(r-p)\ge\Ev\frac{L(y_i-s_i)^2+K_i s_i^2}{1+y_i}
+       -\frac14\Ee[Y z_{ij}].
+\]
+Indeed $\Ev[K_i T_i/(1+y_i)]$ equals $\frac12\Ee[(K_i q/(1+y_i)+K_j q'/(1+y_j))z_{ij}]$. Since $z_{ij}\le1$ and $Y\ge0$, inequality (6) yields
+\[
+ \tfrac14 Y z_{ij}\le c(z_{ij})_+ +(1-c)(\theta E(t)+G_e)+15000(e_i+e_j).
+\]
+The average last term is $30000\Ev e_i\le30000\sqrt{2\epsilon}$.
+
+\hdr{The remaining vertex inequality}
+Recall $p=\Ev s$, $r=\Ev y$, $C\ge2p+\Ee z_+$, and
+$P\ge\alpha(1+r-\epsilon)+\Ee[\theta E(t)+G_e]$. Adding these bounds gives
+\begin{align*}
+ (1-c)P+cC-\gamma(1+2p)
+ &\ge \Ev \Phi(y_i,s_i)-(1-c)\alpha\epsilon-30000\sqrt{2\epsilon},\\
+ \Phi(y,s)&=(1-c)\alpha(1+y)+2cs-\gamma(1+2s)\\
+ &\quad+\frac{L(y-s)^2+K(u) s^2}{1+y}-L(y-s).
+\end{align*}
+Set $u=y/(1+y)$ and $v=s/(1+y)$. Since $L=\gamma$, $(1-u)\Phi$ is the quadratic
+\[
+ (\gamma+K(u))v^2+(2c-\gamma-2\gamma u)v+d(u).
+\]
+Its discriminant is nonpositive exactly when
+\[
+ 4(\gamma+K(u))d(u)\ge(\gamma-2c+2\gamma u)^2.
+\]
+Thus Section 5 chose the smallest nonnegative price that makes this argument work at every $u$. The leading coefficient is positive, so $\Phi\ge0$ for every $y\ge0$ and every real $s$.
+
+For exact vectors the ideal ratio is therefore at least $0.72021$. Only the proof needs the exact dual optimizer. The algorithm uses the computed primal vectors throughout.
+
+\newpage
+\ttl{8 \quad Finite precision and running time}
+\hdr{The error budget}
+Take $\epsilon=10^{-22}$ and allow a further $\tau=10^{-6}$ of absolute normalized error for sampling. Then
+\[
+ (1-c)\alpha\epsilon + 30000\sqrt{2\epsilon}+\tau
+ \le (1-c)\alpha\epsilon+30000\cdot\frac{3}{2\cdot10^{11}}+\tau
+ <0.72021-0.7202 .
+\]
+The optimum is at least one, so this proves the claimed ratio.
+
+\hdr{Optimization and edge selection}
+The elliptope has an interior ball on the unit-diagonal affine slice and a polynomial outer radius. Standard weak SDP optimization gives objective error below any fixed fraction of $\epsilon$. Mix with identity if necessary to absorb feasibility error, then approximate a Gram factor and normalize its rows. Entrywise errors in the Gram matrix bound the objective error since the edge weights sum to one after normalization.
+
+Choose the final unit vectors rationally. After a coordinate reflection, each unit row can be written as $(x_0,x')$ with $x_0\ge0$. Approximate $z=x'/(1+x_0)$ by a rational vector and use
+\[
+ \left(\frac{1-\|z\|^2}{1+\|z\|^2},\frac{2z}{1+\|z\|^2}\right)
+\]
+with the reflection undone. The inverse projection is Lipschitz on this bounded region, and all approximations can be made with polynomial bit length and total loss below $\epsilon$. The comparisons $g_e>0$ are now exact rational tests. Maximum-weight matching is polynomial-time.
+
+Generate the order of the exponential clocks by successively sampling an edge in proportion to its weight among the remaining edges. This is the same distribution by memorylessness. Round the conditional categorical probabilities and the initial mixture coin to dyadic distributions with total variation errors summing to at most $\tau/100$. This uses polynomially many fair bits. A coupling failure costs at most four units of normalized energy.
+
+\hdr{Planar sampling}
+For a matrix with $2n$ normal coordinates, truncate at $O(\sqrt{\log(n/\tau)})$ and discretize with mesh $O(\tau^2/\sqrt n)$. The constants can be chosen so that the tail event and the aggregate error of the rational bin probabilities have probability at most $\tau/100$ and the joint Euclidean error otherwise is at most $\tau^2/1000$. Bin probabilities on the truncated range can be computed to inverse-polynomial absolute accuracy by integrating the Taylor polynomial of the Gaussian density.
+
+A projected vector has probability at most $\tau^2/200$ of length below $\tau/10$. Outside these events its normalized direction changes by at most $\tau/50$. On an edge the signed cosine then changes by at most $\tau/25$. Its absolute value obeys the same bound, even if the Schmidt sign changes. All edge energies are Lipschitz in the cosine with constant at most two. A union bound per edge and weighted averaging give error below $\tau$ including failed couplings. A zero projection can use a fixed direction. Rational pairs with their normalization specify the output directions exactly.
+
+\newpage
+\ttl{9 \quad What the Lean proof establishes}
+\hdr{The energy comparison}
+The entry point \texttt{QuantumXY.Pauli.approximation} takes a unit vector $\psi$ of normalized energy at least one. Its conclusion bounds the expected output from below by $0.7210$ times that energy. The graph is represented by $\mu_i=d_i/(2W)$ and $q_{ij}=w_{ij}/d_i$. The balance equation $\mu_i q_{ij}=\mu_j q_{ji}$ lets us interchange the two orientations of each edge.
+
+The input operators are self-adjoint involutions on a real inner product space, anticommuting at the same site and commuting at different sites. For complex qubit states, use the underlying real space and the real part of the inner product. The proof builds
+\[
+ g_i=(X_i\psi,Y_i\psi)/\sqrt2,\qquad J_i=X_iY_i,\qquad
+ z_{ij}=-\ip{J_i\psi}{J_j\psi}.
+\]
+It proves Bell positivity, evaluates the weighted local square including repeated neighbors, and derives (3) by testing the dual form at $g-D^{-1}Sg$. It then proves the perturbed angle inequality, the matching gain estimate, the scalar certificate and the finite-precision transfer.
+
+\hdr{Where the probability model enters}
+Write $p^+_{ij}=p_e\mathbf1_{\{g_e>0\}}$, $h_i=\sum_j p^+_{ij}$ and let $b_{ij}$ be the probability that both endpoints are paired to other vertices. Averaging first over the Gaussian draw and then over the pairing pattern gives the expected edge energy.
+\[
+ 1+F(t)+p^+_{ij}\delta H_*(t)
+ -\big[\ell(h_i+h_j-2p^+_{ij})-\ell^2 b_{ij}\big]F(t).
+\]
+The proof derives $h_i\le1$ from the clock formula. The theorem \texttt{Graph.enhanced\_le\_paired} takes $0\le 2b_{ij}\le h_i+h_j-2p^+_{ij}$ and the angular series as inputs to this comparison. It proves the passage to the gain $G_e$, including the two incidence charges. The fixed mixture lower bound is recorded in \texttt{Graph.Spin.ideal} and the precision calculation in \texttt{Graph.Spin.finite\_precision}.
+
+\hdr{Scope}
+Lean also constructs both series. For the Wallis product $W_n\to\pi/2$ one has $a_n=2W_n/\pi$ and $\sum_{j<n}h_j=4n/((2n+1)W_n)$. Hence the two series converge even at $\pm1$. The theorem \texttt{Pauli.explicit\_comparison} uses these specific sums with the modeled energy on the right. The theorem \texttt{Pauli.certified\_score} bounds the analytic score without probability inputs.
+
+The spectral bound, an optimal primal--dual certificate with its principal minors and the accuracy of the computed vectors remain inputs. The qubit realization, Gaussian integral identities, matching law, SDP algorithms and sampling analysis are paper arguments or cited results.
+
+\newpage
+\ttl{10 \quad Benchmarks and reproducibility}
+\hdr{Benchmarks}
+The comparison uses $I-XX-YY$ or its positive rescaling. Gharibian and Parekh \cite{GP} obtained $0.649$ via product states. Apte, Parekh and Sud \cite{APS} obtained $0.674$ assuming their spectral conjecture, and Bakshi and coauthors \cite{BBKL} supplied the needed theorem. We use \cite[Eq.\ (13), Corollaries 6--7]{APS} for the normalization and algorithmic statements. The shifted convention $I-(XX+YY)/2$ would give different ratios.
+
+Eriksson's December 10 working paper \cite{Eriksson} reports $0.68510$ for $H/2$ under the matching theorem. Its use of two-qubit states with prescribed marginals motivated this work. Our first version combined a planar product state with a maximum-weight singlet matching for $0.709$. A first entangled variant reached $0.7165$. The present bound uses a signed charge on neighboring edges and chooses the variance price separately at each vertex.
+
+The earlier $5/7$ guarantee uses an exact maximum cut. In the Pauli-$X$ basis opposite bits give energy $2$ and equal bits give zero per unit-weight edge. Computing that particular maximizing bit string is NP-hard. The present algorithm needs no such bit string.
+
+\hdr{Replay}
+Run the following commands in the standalone \texttt{quantum-xy} directory.
+\begin{verbatim}
+lake exe cache get
+lake build --wfail QuantumXY
+lake env lean Axioms.lean | python3 check_axioms.py
+python3 verify.py
+python3 audit.py
+\end{verbatim}
+The audit checks every package declaration for dependencies beyond propositional extensionality, classical choice and quotient soundness. The standard-library checks include Appendix A via \texttt{audit.py}. The optional \texttt{test\_graphs.py} uses NumPy and SciPy for small-graph diagnostics. All worst-case estimates are independent of these floating-point tests.
+
+\begingroup\small
+\renewcommand{\refname}{References and source links}
+\begin{thebibliography}{9}
+\bibitem{BOV} J. Bri\"et, F. M. de Oliveira Filho and F. Vallentin.
+\href{https://theoryofcomputing.org/articles/v010a004/v010a004.pdf}{Grothendieck inequalities for semidefinite programs with rank constraint}.
+Theory of Computing 10 (2014), Section 2.
+\bibitem{GP} S. Gharibian and O. Parekh.
+\href{https://arxiv.org/abs/1909.08846}{Almost optimal classical approximation algorithms for a quantum generalization of Max-Cut} (2019), Section 4 and Appendix C.
+\bibitem{APS} A. Apte, O. Parekh and J. Sud.
+\href{https://arxiv.org/abs/2506.03441}{Conjectured bounds for 2-local Hamiltonians via token graphs} (2025), Conjecture 1, Lemma 2, Eq.\ (13) and Corollaries 6--7.
+\bibitem{BBKL} A. Bakshi, A. Basu, P. Kothari and A. Li.
+\href{https://arxiv.org/abs/2605.14994}{Sharp bounds on the eigenvalues of Kikuchi graphs and applications to quantum Max Cut} (2026), Theorem 1.2.
+\bibitem{Eriksson} L. Eriksson.
+\href{https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/}{Breaking 0.674 for the quantum XY Hamiltonian via exact three-branch two-qubit extremal states}. AIRR working paper v1 (December 10, 2026), Theorem 5.1.
+\end{thebibliography}
+\endgroup
+
+\newpage
+\ttl{A \quad A sharper certificate for the same algorithm}
+
+\textbf{Refinement.} The algorithm on page 1 achieves $0.721$ with the same precision parameters. We give a second proof of the scalar comparison, with ideal ratio $0.72101$. The file \texttt{refinement.py} checks its polynomial inequalities in exact rational arithmetic. Lean proves the refined comparison using the same parameters and a different polynomial check.
+
+\hdr{Separating the two coefficients}
+Keep the candidate states, $c$, the score and all angular quantities fixed. Use different constants only in the analysis. In particular we can weight the trace inequality (3) more heavily than the target ratio. Set
+\[
+ \gamma=0.72101,\qquad L=0.75,\qquad A=0.628 .
+\]
+For $u\in[0,1/2]$, define
+\[
+ d(u)=(1-c)\alpha-\gamma(1-u)-Lu(1-u),\qquad
+ b(u)=2c-2\gamma+L(1-2u),\qquad
+ K(u)=\left(\frac{b(u)^2}{4d(u)}-L\right)_+ .
+\]
+The script verifies $d>0$ and $4(A+L)d>b^2$. Thus $0\le K\le A<L$. Now $(1-u)\Phi$ in Section 7 becomes $(L+K)v^2+bv+d$, which is nonnegative by the definition of $K$. It remains to pay $Y=aK(u_i)+bK(u_j)$, where $a,b$ are the edge shares of Section 4.
+
+\hdr{A pair of bounds varying with the angle}
+Define $H(t)$ by piecewise linear interpolation. Define $D(t)$ on the same intervals by interpolating the endpoint values $A^2/H(t)$.
+\[
+ \begin{array}{c|rrrrrrrr}
+ t&-1&0.58&0.64&0.70&0.78&0.86&0.98&1\\ \hline
+ H&0.49&0.49&0.503&0.5175&0.539&0.565&0.628&0.628
+ \end{array}
+\]
+The endpoint check, with $u$ ranging over $[0,1/2]$, is
+\[
+ (1-2u)(b(u)^2-4Ld(u))\le4d(u)H(t)(1-(1+t)u).
+\]
+At $t=1$ it follows from $K\le A$. Interpolation works by concavity as in Section 5. Through $t=0.98$ the divisor is at least $0.01$, so $aK_i\le H+400Ae_i\le H+\eta$ and likewise at $j$. Above that interval use $K\le A=H$. Opposite slopes imply $HD\ge A^2$. Applying the product argument from (4) with cap $H+\eta$ now gives
+\[
+ Y\le AS,\qquad Y\le H+Dm+\eta .
+\]
+
+\newpage
+\ttl{A.1 \quad Verifying the two cross-term cases}
+
+We use $G=G_e+e_i+e_j$ and the definitions in (5)--(7). Put $W_0=4c+\mathcal E(t)$ and $\widehat G=G+10\eta$. We will show
+\[
+ Y\le W_0+J G_e+200000(e_i+e_j).
+\]
+It suffices to prove $Y\le W_0+J\widehat G+\eta$. If $G\ge1$ or $\eta\ge1/8$, the original inequality follows from $Y\le2A$, since $J>2A$ and $200000(e_i+e_j)=50\eta$.
+
+\hdr{When $2G\ge\ell f_1$}
+Let $T=R-\ell f_1$ and $D_1=2Z-3m\ge\max(2-3m,m-2\eta)>1/4$. The checker proves $2T-3\ell f_0>0$ and
+\[
+ \left(W_0-\frac{AZ+H+Dm}{2}\right)D_1+J(Tm-\ell f_0 Z)\ge0. \tag{A1}
+\]
+Indeed (5) at $X=m$ gives $Tm-\ell f_0 S\le(2S-3m)G$. If $S\le Z$, the ratio $(Tm-\ell f_0 s)/(2s-3m)$ is nonincreasing from $S$ to $Z$ by the first check. The case $S=0$ has $Y=0$. If $S>Z$, replacing $S$ by $Z$ costs at most $2G\eta$ on the right, since $f_0<0$. Either way $Tm-\ell f_0 Z\le D_1\widehat G$. Thus (A1) pays the average of our two bounds on $Y$, up to $\eta$.
+
+\hdr{When $2G\le\ell f_1$}
+Equation (7) gives $nm-b_0\le V\widehat G$. Set $m_c=0.45$. For $m\le m_c$ use $Q(m)=H+Dm$ if $t\ge0$ and $Q(m)=AZ$ otherwise. For $m\ge m_c$ always use $Q(m)=AZ$. The script checks $nm_c>b_0>0$, and $W_0\ge Q(b_0/n)$ for the first piece after clearing $n$. This pays $Q$ through $m=b_0/n$ since it is increasing. For larger $m$ use
+\[
+ (W_0-Q(m))V+J(nm-b_0)\ge0. \tag{A2}
+\]
+This is concave on each piece. The threshold check covers the first endpoint. The script checks both choices at $m_c$ and the last at $1$. Hence $Q\le W_0+J\widehat G$, as required.
+
+\hdr{Replay and precision}
+In (A1)--(A2) substitute the first eight terms from Section 1 for a lower bound on $F$ at $t\ge0$, and $t$ at $t<0$. For (A1) only $D_1>0$ is needed for this substitution. The script certifies the full rectangles by Bernstein subdivision. The resulting error is at most $(1-c)\alpha\epsilon+100000\sqrt{2\epsilon}+\tau<0.00001$. This gives the stated $0.721$.
+
+\newpage
+\ttl{A.2 \quad The Lean certificate}
+\hdr{Reducing to nine intervals}
+The formal proof uses the same $H,D$ as Appendix A and attains the same ratio. It bounds $\kappa$ below by its tangent expression from Section 1 at $-0.62$ for $t\le0$ and at $0.62$ for $t\ge0$. Use the following affine minorants of $\mathcal E$ on each interval, splitting further at the indicated interior knots.
+\[
+ \begin{array}{c|l|c}
+ [p,q]&\text{Lower bound on }\mathcal E(t)&\text{Interior knots}\\ \hline
+ {[-1,0]}&0.19(1+t)&\\
+ {[0,0.45]}&0.022+0.24(0.45-t)&\\
+ {[0.45,0.58]}&0.0082-0.159(t-0.52)&\\
+ {[0.58,0.64]}&0&\\
+ {[0.64,0.70]}&0.0025+0.104(t-0.665)&\\
+ {[0.70,0.78]}&0.0077+0.194(t-0.70)&\\
+ {[0.78,1]}&0.0435+0.554(t-0.80)&0.86,\ 0.98
+ \end{array}
+\]
+The two additional nonconstant lines on the positive half-axis follow from the tangents at $0.52$ and $0.665$ by the argument of Section 1. Negative $t$ uses $F(t)\ge t$.
+
+\hdr{Checking the entire interval}
+Each test is a product of two affine expressions plus an affine remainder. For $t=(1-z)p+zq$ write it as
+\[
+ (1-z)^2 P(p,p)+z(1-z)[P(p,q)+P(q,p)]+z^2 P(q,q).
+\]
+Here $P(a,b)$ takes the first factor and the remainder at $a$, and the second factor at $b$. For (A1), all three coefficients in this display are quadratics $am^2+bm+d$ with $a>0$ and $b^2\le4ad$. For (A2), apply the test at the cut for both choices of $Q$, at $1$ for $AZ$ and at the threshold after clearing $n$. Concavity in $m$ then gives every intermediate value. The modules \texttt{Bands} and \texttt{Cover} check the coefficients and glue the intervals together.
+
+\hdr{A tighter error allowance}
+In the first case, $G\ge1/5$ or $\eta\ge1/8$ gives $Y\le W_0+JG+12\eta$ directly from $Y\le2A$. Otherwise $0\le2G+\ell f_0\le2/5$ and $D_1\ge1/4$. Replacing $S$ by $Z$ costs at most $(2G+\ell f_0)\eta\le3D_1\eta$. Thus both cases work with $G+3\eta$. The formal proof retains the $30000\sqrt{2\epsilon}$ term from Section 8, enough for $0.7210$ after sampling.
+\end{document}

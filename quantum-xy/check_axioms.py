@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Check the axiom report of the quantum-xy package.
+
+    lake env lean Axioms.lean | python3 check_axioms.py
+
+Reads the output of `Axioms.lean` on standard input (or from the file given as the only argument) and exits with an
+error unless all package modules were audited, there is a report for every `#print axioms` line of `Axioms.lean`, and every reported theorem depends
+only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`. Standard library only.
+"""
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+REQUIRED = {
+    "QuantumXY.discriminant",
+    "QuantumXY.vertex_scalar",
+    "QuantumXY.local_variance",
+    "QuantumXY.vertex",
+    "QuantumXY.negative_phase",
+    "QuantumXY.excess_nonneg",
+    "QuantumXY.edge_scalar",
+    "QuantumXY.phase_floor",
+    "QuantumXY.edge_cost",
+    "QuantumXY.edge_loss",
+    "QuantumXY.Graph.schur",
+    "QuantumXY.Graph.trace_bound",
+    "QuantumXY.Graph.Dual.endpoint",
+    "QuantumXY.Graph.Dual.value",
+    "QuantumXY.Graph.Dual.stability",
+    "QuantumXY.Graph.Spin.matching",
+    "QuantumXY.Graph.Spin.vertices",
+    "QuantumXY.Graph.double_count",
+    "QuantumXY.Graph.Spin.edges",
+    "QuantumXY.Graph.Spin.approximation",
+    "QuantumXY.Graph.Spin.ideal",
+    "QuantumXY.Graph.better",
+    "QuantumXY.Graph.Spin.finite_precision",
+    "QuantumXY.Pauli.bell",
+    "QuantumXY.Pauli.star_sq",
+    "QuantumXY.Pauli.variance",
+    "QuantumXY.Pauli.spin",
+    "QuantumXY.Pauli.gram",
+    "QuantumXY.AbsPhase.lower",
+    "QuantumXY.Phase.upper",
+    "QuantumXY.Graph.enhanced_le_paired",
+    "QuantumXY.price_le",
+    "QuantumXY.endpoint_cap",
+    "QuantumXY.pair_cap",
+    "QuantumXY.Row.first_poly",
+    "QuantumXY.Row.covered",
+    "QuantumXY.Row.small_product",
+    "QuantumXY.Row.large_product",
+    "QuantumXY.Graph.cover_le",
+    "QuantumXY.Graph.signed_loss",
+    "QuantumXY.signed_sum",
+    "QuantumXY.abs_sum",
+    "QuantumXY.signed_phase",
+    "QuantumXY.absolute_phase",
+    "QuantumXY.Pauli.certified_score",
+    "QuantumXY.Pauli.explicit_comparison",
+    "QuantumXY.Pauli.approximation",
+}
+
+
+def parse(text):
+    """Map each reported theorem to the set of its axioms."""
+    flat = " ".join(text.split())
+    reports = {}
+    for name, body in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", flat):
+        reports[name] = {a.strip() for a in body.split(",") if a.strip()}
+    for name in re.findall(r"'([^']+)' does not depend on any axioms", flat):
+        reports[name] = set()
+    return reports
+
+
+def main():
+    if len(sys.argv) > 2:
+        sys.exit(__doc__)
+    text = pathlib.Path(sys.argv[1]).read_text() if len(sys.argv) == 2 else sys.stdin.read()
+    reports = parse(text)
+    requested = re.findall(r"^#print axioms (\S+)", (HERE / "Axioms.lean").read_text(), re.M)
+    errors = []
+    expected_modules = {"QuantumXY"} | {
+        ".".join(path.relative_to(HERE).with_suffix("").parts)
+        for path in (HERE / "QuantumXY").rglob("*.lean")
+    }
+    modules = dict(re.findall(r"Audited module (\S+) declarations (\d+)", text))
+    for module in sorted(expected_modules - modules.keys()):
+        errors.append(f"no full declaration audit for {module}")
+    for module in sorted(modules.keys() - expected_modules):
+        errors.append(f"unexpected module {module}")
+    if re.search(r"(?:^|\s)error:", text, re.MULTILINE):
+        errors.append("Lean emitted an error")
+    for name in sorted(REQUIRED.difference(requested)):
+        errors.append(f"Axioms.lean omits required theorem {name}")
+    for name in requested:
+        if name not in reports:
+            errors.append(f"no axiom report for {name}")
+    for name in reports:
+        if name not in requested:
+            errors.append(f"report for {name}, which Axioms.lean does not request")
+    for name, axioms in sorted(reports.items()):
+        extra = sorted(axioms - STANDARD)
+        if extra:
+            errors.append(f"{name} depends on axioms outside propext, Classical.choice, Quot.sound: {', '.join(extra)}")
+    for name in requested:
+        if name in reports:
+            print(f"{name}: {', '.join(sorted(reports[name])) or 'no axioms'}")
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        sys.exit(1)
+    print(f"OK: {len(requested)} named theorems, {sum(map(int, modules.values()))} declarations in {len(modules)} modules, standard axioms only")
+
+
+if __name__ == "__main__":
+    main()

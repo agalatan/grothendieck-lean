@@ -29,7 +29,7 @@ number of its Stein row (`01`–`14`), `i` a node of its cap table and `J` a blo
 | node caps: piece facts | `Grothe.LowerAnalytic.pieceRange_KKx<i>_<J>` | `Grothe/LowerAnalytic/CapPieces/RKKx<i>_<J>.lean` | `pieceRangeOKNu` over consecutive pieces of a localised node, on one grid | `nodeCap_KKx<i>`, through `pieceOneOKNu_of_range` |
 | node caps: chord facts | `Grothe.LowerAnalytic.chordsOKRowKK` | `Grothe/LowerAnalytic/CapRowKK/Assembly.lean` | `chordOKLow`: the cap of every chord node of the row is above the chord of its two vertex nodes, at the vertex caps lowered by `10⁻¹²` | `capsRowKK`, through `nodeCaps_of_vertexCapsNu` |
 
-The [pure cubic bound](../Grothe/LowerAnalytic/HalfTiltResult.lean) uses
+The [perturbed cubic bound](../Grothe/LowerAnalytic/HalfTiltResult.lean) uses
 [`Grothe.Lower.TiltPrice.nodes_checked`](../Grothe/Lower/HalfTiltNode.lean).
 The same check verifies that the parsed row includes the node
 $(0,610637245059/500000000000)$ for the zero trial.
@@ -100,6 +100,14 @@ CI compares its output byte for byte with the committed files. The independent r
 [vertices](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertices.py)
 and [grid](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertex_grid.py)
 use integer and rational arithmetic. The Lean proofs check the committed proposals directly.
+
+The lower bound also uses the [angular comparison](../Grothe/LowerAnalytic/RadialTail/Angular.lean)
+verified by [`RadialTail.Angle.Table.checked`](../Grothe/LowerAnalytic/RadialTail/Verified.lean).
+The [table](../Grothe/LowerAnalytic/RadialTail/Table.lean) generates and checks 2001 pairs
+of bounds from the truncated series, 20000 radial bins with upward-rounded survival
+probabilities and 389 nodes for the squared shift. The polynomial uses the first 12
+terms of the diagonal series. The computation is sequential. The kernel checks the
+direction of each rounding step, the interpolation argument and both tails.
 
 Lean kernel-checks the spectral polynomial majorants and scale chords for `Grothe.Lower.certMassRow`.
 The witness module took about four minutes to build on Linux with two CPUs available. The axiom

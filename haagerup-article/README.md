@@ -13,6 +13,9 @@ folder is needed to build either of them, and they do not change when the reposi
 ## The article: `main.tex`, `main.pdf`
 
 - Build with `latexmk -pdf main.tex` (pdflatex). The bibliography is inside the file.
+- Published on Zenodo: [doi:10.5281/zenodo.25148968](https://doi.org/10.5281/zenodo.25148968) (version 1, 13 December
+  2026; all versions: [doi:10.5281/zenodo.25148967](https://doi.org/10.5281/zenodo.25148967)). The record holds
+  the PDF built from this `main.tex` and the Lean package of `anc/`.
 
 ## The Lean package: `anc/`
 
@@ -28,7 +31,7 @@ theorem Haagerup.constant_lt_inv_gammaDagger :
 [`anc/README.md`](anc/README.md) states the six public theorems and explains the layout, the build and the axiom
 report. `anc/scripts/` contains Python scripts that reproduce numbers of the article; they are not part
 of the proof. The Lean code and the scripts are released under the Apache License 2.0 (`anc/LICENSE`); the text of
-the article is licensed separately, through arXiv.
+the article is released under CC BY 4.0 (Zenodo record above).
 
 ## The CI job
 

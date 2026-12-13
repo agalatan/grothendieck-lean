@@ -1,4 +1,4 @@
-"""Package the paper with exactly the Lean snapshot cited in Appendix B.
+"""Package the paper with exactly the Lean snapshot cited in Appendix A.
 
 Run with Python 3 in a checkout containing the cited Git commit.
 """
@@ -16,7 +16,7 @@ SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain", "check_axiom
 def main():
     tex = (HERE / "main.tex").read_bytes()
     if REV.encode() not in tex:
-        raise SystemExit("Check the source revision in Appendix B before packaging.")
+        raise SystemExit("Check the source revision in Appendix A before packaging.")
     data = check_output(
         ["git", "archive", "--format=zip", REV + ":janson-chaos"], cwd=HERE.parent
     )
