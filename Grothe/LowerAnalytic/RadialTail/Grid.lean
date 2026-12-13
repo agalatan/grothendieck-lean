@@ -6,7 +6,7 @@ import Grothe.LowerAnalytic.RadialTail.Mix
 
 At low amplitude the projected half-difference already controls its mass.
 In the middle range, if the mass k is small, raise it to 0.18 in the scalar
-grid. Raise s by 0.0001 times the mass difference and p by 0.752 times the
+grid. Raise s by 0.0002 times the mass difference and p by 0.752 times the
 change in s. This preserves every fixed-radius trial and improves every
 fourth-row constraint. The grid objective increases by more than the missing
 separation penalty. No new sample or rectangle is needed.
@@ -60,7 +60,7 @@ theorem middle {t p q s k z τ : ℝ}
   rcases le_total 0.18 k with h | h
   · exact enough h (grid_bound ht ht' hu hdisk hp hz hk hprices h4 h6)
   rcases le_total q 0.1 with hq | hq
-  · let Δ := 0.0001*(0.18-k)
+  · let Δ := 0.0002*(0.18-k)
     have hΔ : 0 ≤ Δ := by unfold Δ; linarith only [h]
     have he : 25/31*(s+Δ) - (p+0.752*Δ) - 94/1953*0.18 ≤ 25/31*s-p-94/1953*k := by
       unfold Δ

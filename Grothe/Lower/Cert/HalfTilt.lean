@@ -11,18 +11,18 @@ set_option warningAsError true
 
 namespace Grothe.Lower.HalfTilt
 
-def cap : ℚ := 71313546549/100000000000
+def cap : ℚ := 71313546447/100000000000
 
 def endpoint : ℚ := 1/cap
 
-theorem endpoint_eq : endpoint = 100000000000/71313546549 := by decide +kernel
+theorem endpoint_eq : endpoint = 100000000000/71313546447 := by decide +kernel
 
-theorem rounded_lt : (14022581240 : ℚ)/10000000000 < endpoint := by
+theorem rounded_lt : (14022581260 : ℚ)/10000000000 < endpoint := by
   rw [endpoint_eq]
   decide +kernel
 
-/-- The rounded value exceeds the reciprocal of the pure cubic cap. -/
-theorem strict_gain : (25000000000 : ℚ)/17828386647 < 14022581240/10000000000 := by
+/-- The rounded value exceeds the previous exact endpoint from the identity perturbation. -/
+theorem strict_gain : (100000000000 : ℚ)/71313546549 < 14022581260/10000000000 := by
   decide +kernel
 
 end Grothe.Lower.HalfTilt

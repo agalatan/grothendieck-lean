@@ -71,7 +71,7 @@ private theorem scale (a : TiltRow) (w : ℂ) (x : Fin 10 → ℝ) {s : ℝ} (hs
 
 theorem normalize {a : TiltRow} (ha : a ∈ profiles) (d : Fin 6 → ℂ) :
     ∃ (s : ℝ) (x : Fin 10 → ℝ), 0 ≤ s ∧ (∑ i, x i ^ 2) = 1 ∧
-      rebuild a (d 0) s x = d ∧ s^2 ≤ allowance a d := by
+      rebuild a (d 0) s x = d ∧ 0.99953*s^2 ≤ allowance a d := by
   obtain ⟨x,hx⟩ := frame_onto ha d
   have hh := allowance_unit ha (d 0) x
   rw [hx] at hh
@@ -81,14 +81,14 @@ theorem normalize {a : TiltRow} (ha : a ∈ profiles) (d : Fin 6 → ℂ) :
       have h := Finset.single_le_sum (f := fun j => x j^2) (fun _ _ => sq_nonneg _)
         (Finset.mem_univ i)
       nlinarith only [h, hz, sq_nonneg (x i)]
-    refine ⟨0, fun i => if i = 0 then 1 else 0, le_rfl, ?_, ?_, by simpa using hz.le.trans hh⟩
+    refine ⟨0, fun i => if i = 0 then 1 else 0, le_rfl, ?_, ?_, by simpa [← hz] using hh⟩
     · simp
     · apply Eq.trans _ hx
       simp [rebuild, pair, he]
   let s := √(∑ i, x i^2)
   have hs : 0 < s := Real.sqrt_pos.mpr hp
   have hs' : s^2 = ∑ i, x i^2 := Real.sq_sqrt hn
-  refine ⟨s, fun i => x i/s, hs.le, ?_, (scale a (d 0) x hs).trans hx, hs'.le.trans hh⟩
+  refine ⟨s, fun i => x i/s, hs.le, ?_, (scale a (d 0) x hs).trans hx, by rwa [hs']⟩
   simp only [div_pow, ← Finset.sum_div, hs', div_self hp.ne']
 
 end

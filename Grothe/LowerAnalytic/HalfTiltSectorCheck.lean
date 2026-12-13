@@ -56,7 +56,7 @@ theorem lower_reference {a : TiltRow} (ha : a ∈ profiles) {w s : ℝ}
     {f : Fit} (hf : f ∈ panels a.params) (hwf : w ∈ Icc (f.lo : ℝ) f.hi) :
     let d := rebuild a w s x
     fitVal a f x w s ≤
-      reference a w + 2 * variation a w (d 1) (d 2) + s^2 := by
+      reference a w + 2 * variation a w (d 1) (d 2) + 0.99953*s^2 := by
   intro d
   let h := SliceParam.good_params ha
   have hs' : 0 ≤ s := le_trans (by norm_num) hs

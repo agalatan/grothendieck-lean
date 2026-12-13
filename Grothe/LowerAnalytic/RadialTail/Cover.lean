@@ -4,7 +4,7 @@ import Grothe.LowerAnalytic.RadialTail.Mix
 /-!
 # Scalar parameters for a positive identity perturbation
 
-All fifteen intervals use dilations of the existing cubic proof.
+Nineteen intervals use three cubic profiles and twenty certified dilations.
 The variance in the two comparison rows is evaluated on the same cubic.
 
 Agent-ID: codex-4db8, #1373.
@@ -29,31 +29,38 @@ private theorem mem_original (n : Fin 13) : original n ∈ intervals :=
   List.getElem_mem (l := intervals) (n := n.val) n.isLt
 
 private theorem first_mem (n : Fin 13) : row n ∈ bands :=
-  List.mem_flatMap.mpr ⟨original n, mem_original n, List.mem_cons_self⟩
+  (Interval.mem_bands (mem_original n)).1
 
 private theorem second_mem (n : Fin 13) : (original n).second ∈ bands :=
-  List.mem_flatMap.mpr ⟨original n, mem_original n, by simp⟩
+  (Interval.mem_bands (mem_original n)).2
+
+private theorem phase_mem {b : Band} (h : b ∈ phaseBands) : b ∈ bands :=
+  List.mem_append_left _ h
 
 theorem auxiliary : inside ∈ bands ∧ outer ∈ bands ∧ inside.row = 8 ∧ outer.row = 8 :=
   ⟨first_mem 9, first_mem 10, rfl, rfl⟩
 
 /-- Mix adjacent rows on the outer intervals before completing the shared square. -/
 def ordinary : List Interval :=
-  [original 0, original 1, {original 2 with hi := 0.84405},
-   ⟨0.84405, 0.84421, 0.09, row 2, row 3⟩,
-   ⟨0.845055, 0.84632, 0.4, row 9, row 10⟩,
-   ⟨0.84632, 0.8476, 0.9, row 10, row 11⟩,
+  [{original 0 with hi := 0.837077}, {original 1 with lo := 0.837077, weight := 0.607},
+   {original 2 with hi := 0.84395},
+   ⟨0.84395, 0.844131, 0.068, row 2, shoulderMix⟩,
+   ⟨0.845, 0.8455, 1, upperEdge, upperEdge⟩,
+   ⟨0.8455, 0.847, 1, row 10, row 10⟩,
+   ⟨0.847, 0.8476, 0.8, row 10, row 11⟩,
    {original 11 with lo := 0.8476}, original 12]
 
 theorem ordinary_mem {i : Interval} (hi : i ∈ ordinary) :
     i.first ∈ bands ∧ i.second ∈ bands := by
   simp only [ordinary, List.mem_cons, List.not_mem_nil, or_false] at hi
-  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨first_mem 0, second_mem 0⟩
   · exact ⟨first_mem 1, second_mem 1⟩
   · exact ⟨first_mem 2, second_mem 2⟩
-  · exact ⟨first_mem 2, first_mem 3⟩
-  · exact ⟨first_mem 9, first_mem 10⟩
+  · exact ⟨first_mem 2, phase_mem (by simp [phaseBands])⟩
+  · have he : upperEdge ∈ bands := phase_mem (by simp [phaseBands])
+    exact ⟨he, he⟩
+  · exact ⟨first_mem 10, first_mem 10⟩
   · exact ⟨first_mem 10, first_mem 11⟩
   · exact ⟨first_mem 11, second_mem 11⟩
   · exact ⟨first_mem 12, second_mem 12⟩
@@ -66,23 +73,29 @@ structure Central where
   split : Bool
 
 def central : List Central :=
-  [⟨0.84421, 0.8444201, row 3, 0.0001358, true⟩,
-   ⟨0.8444201, 0.84446346, row 4, 0.00025, true⟩,
-   ⟨0.84446346, 0.84447248, row 5, 0.00025, true⟩,
-   ⟨0.84447248, 0.84447755, row 6, 0.00025, true⟩,
-   ⟨0.84447755, 0.84449548, row 7, 0.00025, true⟩,
-   ⟨0.84449548, 0.84458743, row 8, 0.00033, true⟩,
-   ⟨0.84458743, 0.845055, row 9, 0.00059, false⟩]
+  [⟨0.844131, 0.8443, phaseLeft, 0.000543, true⟩,
+   ⟨0.8443, 0.84439, row 3, 0.000581, true⟩,
+   ⟨0.84439, 0.844434, phaseMid, 0.000654, true⟩,
+   ⟨0.844434, 0.844462, row 4, 0.000700, true⟩,
+   ⟨0.844462, 0.84447248, row 5, 0.000724, true⟩,
+   ⟨0.84447248, 0.84447755, row 6, 0.000730, true⟩,
+   ⟨0.84447755, 0.844496, row 7, 0.000740, true⟩,
+   ⟨0.844496, 0.84456, row 8, 0.000790, true⟩,
+   ⟨0.84456, 0.84468, phaseRight, 0.000885, true⟩,
+   ⟨0.84468, 0.845, row 9, 0.001044, false⟩]
 
 theorem central_mem {i : Central} (hi : i ∈ central) : i.b ∈ bands := by
   simp only [central, List.mem_cons, List.not_mem_nil, or_false] at hi
-  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact phase_mem (by simp [phaseBands])
   · exact first_mem 3
+  · exact phase_mem (by simp [phaseBands])
   · exact first_mem 4
   · exact first_mem 5
   · exact first_mem 6
   · exact first_mem 7
   · exact first_mem 8
+  · exact phase_mem (by simp [phaseBands])
   · exact first_mem 9
 
 namespace Central
@@ -123,17 +136,17 @@ theorem arithmetic :
 theorem coverage {t : ℝ} (ht : 0.8012 ≤ t) (hu : t ≤ 0.887) :
     (∃ i ∈ ordinary, (i.lo : ℝ) ≤ t ∧ t ≤ i.hi) ∨
     (∃ i ∈ central, (i.lo : ℝ) ≤ t ∧ t ≤ i.hi) := by
-  rcases le_or_gt t 0.84421 with h | h
-  · have c : chainTo Interval.lo Interval.hi 0.8012 0.84421 (ordinary.take 4) = true := by
+  rcases le_or_gt t 0.844131 with h | h
+  · have c : chainTo Interval.lo Interval.hi 0.8012 0.844131 (ordinary.take 4) = true := by
       decide +kernel
     obtain ⟨i, hi, hl, hr⟩ := chainTo_sound _ _ _ _ _ c t
       (by push_cast; linarith only [ht]) (by push_cast; linarith only [h])
     exact .inl ⟨i, List.mem_of_mem_take hi, hl, hr⟩
-  rcases le_or_gt t 0.845055 with h' | h'
-  · have c : chainTo Central.lo Central.hi 0.84421 0.845055 central = true := by decide +kernel
+  rcases le_or_gt t 0.845 with h' | h'
+  · have c : chainTo Central.lo Central.hi 0.844131 0.845 central = true := by decide +kernel
     exact .inr (chainTo_sound _ _ _ _ _ c t
       (by push_cast; linarith only [h]) (by push_cast; linarith only [h']))
-  have c : chainTo Interval.lo Interval.hi 0.845055 0.887 (ordinary.drop 4) = true := by
+  have c : chainTo Interval.lo Interval.hi 0.845 0.887 (ordinary.drop 4) = true := by
     decide +kernel
   obtain ⟨i, hi, hl, hr⟩ := chainTo_sound _ _ _ _ _ c t
     (by push_cast; linarith only [h']) (by push_cast; linarith only [hu])

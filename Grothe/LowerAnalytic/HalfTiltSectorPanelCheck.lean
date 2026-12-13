@@ -46,7 +46,7 @@ private theorem price_paired (t : Tree) (a : TiltRow) (B : Slab) (w s : ℝ) (x 
 
 theorem Slab.sound {a : TiltRow} (ha : a ∈ profiles) {B : Slab} {t : Tree}
     (hc : B.verify a t = true) (hlo : 0 ≤ (B.lo : ℝ)) (hhi : (B.hi : ℝ) ≤ 10)
-    (hδ : 0 < (B.δ : ℝ)) {w s : ℝ} (hw : w ∈ Set.Icc (B.lo : ℝ) B.hi)
+    (hδ : 1/125 ≤ (B.δ : ℝ)) {w s : ℝ} (hw : w ∈ Set.Icc (B.lo : ℝ) B.hi)
     (hs : 0 ≤ s) (hS : s^2 ≤ (B.S : ℝ)^2) : rectangleClaim a w s := by
   intro x hx
   simp only [Slab.verify, Bool.and_eq_true, decide_eq_true_eq] at hc

@@ -54,7 +54,7 @@ private theorem triangle_integral {δ : ℝ} (hδ : 0 < δ) :
 variable {P : SliceParam}
 
 private theorem weight_cap (h : P.Good) (ha : 0.543 ≤ (P.a : ℝ)) (hb : 0.134 ≤ (P.b : ℝ))
-    (w : ℂ) : h.planeWeight w * radiusCap (Complex.normSq (h.preimage w)) ≤ 2/π := by
+    (w : ℂ) : h.planeWeight w * radiusCap (Complex.normSq (h.preimage w)) ≤ 1.94/π := by
   have hh := mul_le_mul_of_nonneg_left (cap_weight (h.inverse_nonneg w) ha hb)
     (inv_nonneg.mpr pi_pos.le)
   rw [SliceParam.Good.preimage, h.inverse_normSq, SliceParam.Good.planeWeight,
@@ -71,13 +71,13 @@ theorem disk_charge (h : P.Good) {a : TiltRow} (hp : P = ⟨a.l-2*a.β, a.β, a.
     (hr : ∀ z, 0 < ‖translated a q z‖ →
       ‖translated a q z‖ * F z ≤
         s^2 * radiusCap (Complex.normSq z) * max (1-‖translated a q z‖/δ) 0) :
-    (∫ z, F z ∂gaussC) ≤ 2*δ*s^2 := by
+    (∫ z, F z ∂gaussC) ≤ 1.94*δ*s^2 := by
   have ht : Integrable (triangle δ) (volume.restrict Complex.polarCoord.target) := by
     apply Integrable.of_integral_ne_zero
     rw [triangle_integral hδ]
     positivity
   rw [h.shifted_polar q hm hi]
-  refine (integral_mono_of_nonneg ?_ (ht.const_mul (2/π*s^2)) ?_).trans_eq ?_
+  refine (integral_mono_of_nonneg ?_ (ht.const_mul (1.94/π*s^2)) ?_).trans_eq ?_
   · filter_upwards [ae_restrict_mem Complex.polarCoord.open_target.measurableSet] with p hpt
     have hpos : 0 < p.1 := hpt.1
     exact mul_nonneg (h.planeWeight_nonneg _) (mul_nonneg hpos.le (hf _))
@@ -92,10 +92,10 @@ theorem disk_charge (h : P.Good) {a : TiltRow} (hp : P = ⟨a.l-2*a.β, a.β, a.
     refine (mul_le_mul_of_nonneg_left he (h.planeWeight_nonneg w)).trans ?_
     have hm' := mul_le_mul_of_nonneg_right (weight_cap h ha hb w)
       (mul_nonneg (sq_nonneg s) (le_max_right (1-p.1/δ) 0))
-    change _ ≤ 2/π*s^2 * max (1-p.1/δ) 0
+    change _ ≤ 1.94/π*s^2 * max (1-p.1/δ) 0
     linarith only [hm']
   · rw [integral_const_mul, triangle_integral hδ,
-      show 2/π*s^2*(δ*π) = 2/π*π*(δ*s^2) by ring, div_mul_cancel₀ _ pi_pos.ne']
+      show 1.94/π*s^2*(δ*π) = 1.94/π*π*(δ*s^2) by ring, div_mul_cancel₀ _ pi_pos.ne']
     ring
 
 end

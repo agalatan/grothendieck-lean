@@ -12,11 +12,11 @@ version plus what the rulebook does not say.
 
 `Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`), without hypotheses:
 
-    1.402258124 < K_G^ℂ ≤ 1.4044791474 < 1/γ† = 1.40457593…
+    1.402258126 < K_G^ℂ ≤ 1.4044791474 < 1/γ† = 1.40457593…
 
-- The strict lower bound is `14022581240 / 10000000000`. The exact endpoint is `100000000000/71313546549`
+- The strict lower bound is `14022581260 / 10000000000`. The exact endpoint is `100000000000/71313546447`
   (`Grothe.Statement.half_tilt_endpoint`). The witness `(P₁,₀ − (756372/1000000) P₂,₁ + νI)/(1+ν)`
-  with `ν = 975/10000000000` has scalar cap `71313546549/100000000000`.
+  with `ν = 39/100000000` has scalar cap `71313546447/100000000000`.
   See `Grothe/LowerAnalytic/RadialTail/PairCap.lean` for the comparisons,
   `Grothe/LowerAnalytic/RadialTail/Transfer.lean` for the transfer and
   `Grothe/Lower/Cert/HalfTilt.lean` for the rounding.

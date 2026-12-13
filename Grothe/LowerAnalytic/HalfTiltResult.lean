@@ -45,7 +45,7 @@ namespace HalfTilt
 
 /-- Every admissible finite-matrix bound dominates the perturbed endpoint. -/
 theorem lower_unconditional {K : ℝ} (hK : IsGrothendieckBound K) :
-    100000000000/71313546549 ≤ K :=
+    100000000000/71313546447 ≤ K :=
   RadialTail.lower_of_pair_cap RadialTail.pair_cap_cert hK
 
 end HalfTilt

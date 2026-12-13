@@ -4,7 +4,7 @@ import Mathlib.Data.List.Dedup
 /-!
 # Certification of the Gaussian benchmark samples
 
-The checker evaluates the distinct sphere trials and 15 peak triples.
+The checker evaluates the distinct sphere trials and 20 peak triples.
 It shares the two bounds returned by each quadrature and removes repeated
 sphere trials before evaluating them.
 

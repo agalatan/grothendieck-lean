@@ -81,7 +81,7 @@ theorem reference_loss {w ρ s u v P Q R : ℝ} {H F : Axis → ℝ}
     (hQ : |2*w*(F .sin-F .cos) - Q| ≤ 1/33554432)
     (hR : |2*w*(ρ*F .sin-√2*F .second) - R| ≤ 1/33554432) :
     |(2*H .mass + 4*w^2*H .sin + u*(2*w*(H .sin-H .cos)) +
-      v*(2*w*(ρ*H .sin-√2*H .second))) - (P+u*Q+v*R)| ≤ 0.001*s^2 := by
+      v*(2*w*(ρ*H .sin-√2*H .second))) - (P+u*Q+v*R)| ≤ 0.00053*s^2 := by
   obtain ⟨hC,hA,hB⟩ := combined hw hρ (by norm_num : (0 : ℝ) ≤ 1/134217728) he
   have h₀ := (abs_sub_le _ _ _).trans (add_le_add hC hP)
   have h₁ := (abs_sub_le _ _ _).trans (add_le_add hA hQ)

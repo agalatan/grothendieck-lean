@@ -23,16 +23,16 @@ noncomputable section
 def radiusCap (t : ℝ) : ℝ := 0.356 + 1.351*t + 0.95*t^2 + 0.417*t^3
 
 theorem cap_weight {t a b : ℝ} (ht : 0 ≤ t) (ha : 0.543 ≤ a) (hb : 0.134 ≤ b) :
-    exp (-t) * radiusCap t / ((a+b*t)*(a+3*b*t)) ≤ 2 := by
+    exp (-t) * radiusCap t / ((a+b*t)*(a+3*b*t)) ≤ 1.94 := by
   have ha' : 0 < a := by linarith only [ha]
   have hb' : 0 < b := by linarith only [hb]
   have hx : 1 + t + t^2/2 + t^3/6 ≤ exp t := by
     refine le_trans (le_of_eq ?_) (sum_le_exp_of_nonneg ht 4)
     norm_num [Finset.sum_range_succ, Nat.factorial]
   have hu : radiusCap t ≤
-      2 * ((0.543+0.134*t)*(0.543+3*0.134*t)) * (1+t+t^2/2+t^3/6) := by
+      1.94 * ((0.543+0.134*t)*(0.543+3*0.134*t)) * (1+t+t^2/2+t^3/6) := by
     unfold radiusCap
-    linarith only [sq_nonneg (34681*t-89603), pow_nonneg ht 3,
+    linarith only [sq_nonneg (t^2-0.25), sq_nonneg (t-1.4), sq_nonneg t, pow_nonneg ht 3,
       pow_nonneg ht 4, pow_nonneg ht 5]
   rw [div_le_iff₀ (by positivity), exp_neg, inv_mul_eq_div, div_le_iff₀ (exp_pos _)]
   refine hu.trans ?_

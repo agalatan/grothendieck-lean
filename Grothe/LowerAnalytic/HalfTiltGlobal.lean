@@ -56,7 +56,7 @@ def Band.baseCubic (b : Band) : ℚ :=
   if b.row = 6 then 1346442/10000000
   else if b.row = 7 then 1395547/10000000 else 1428161/10000000
 
-def Band.price (b : Band) : ℚ := if b.row = 8 then 10000/7564 else 1000/752
+def Band.price (b : Band) : ℚ := if b.row = 8 then 2500/1891 - 0.00059 else 1000/752
 
 def Band.linear (b : Band) : ℚ := b.scale * b.baseLinear
 
@@ -97,7 +97,21 @@ def intervals : List Interval := [
     single 0.84752274 0.85732495 ⟨8, 1.01156, 0.03439047, 0.0000023, 1.3713012341808⟩,
     single 0.85732495 0.887 ⟨8, 1.03696, 0.02106111, 0.0000023, 1.3703744748023⟩]
 
-def bands : List Band := intervals.flatMap fun i => [i.first, i.second]
+/-- Extra trials for the identity perturbation. Each uses the peak profile. -/
+def shoulderMix : Band := ⟨8, 0.99966, 0.04118124, 0.0000023, 1.371895244702⟩
+def phaseLeft : Band := ⟨8, 1.00008, 0.04093537, 0.0000023, 1.3718724457701⟩
+def phaseMid : Band := ⟨8, 1.000225, 0.0408506, 0.0000023, 1.3718646063981⟩
+def phaseRight : Band := ⟨8, 1.00053, 0.04067244, 0.0000023, 1.3718481697025⟩
+def upperEdge : Band := ⟨8, 1.0014, 0.0401656, 0.0000023, 1.3718016788117⟩
+
+def phaseBands : List Band := [shoulderMix, phaseLeft, phaseMid, phaseRight, upperEdge]
+
+def bands : List Band := phaseBands ++ intervals.flatMap fun i => [i.first, i.second]
+
+theorem Interval.mem_bands {i : Interval} (hi : i ∈ intervals) :
+    i.first ∈ bands ∧ i.second ∈ bands :=
+  ⟨List.mem_append_right _ (List.mem_flatMap.mpr ⟨i, hi, by simp⟩),
+   List.mem_append_right _ (List.mem_flatMap.mpr ⟨i, hi, by simp⟩)⟩
 
 def Interval.mix (i : Interval) (f : Band → ℚ) : ℚ :=
   i.weight * f i.first + (1-i.weight) * f i.second

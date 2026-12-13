@@ -86,7 +86,7 @@ theorem scalar_cap (h : PairCap) (hn : 2 ≤ n) :
   linarith only [hc]
 
 theorem lower_of_pair_cap (h : PairCap) {K : ℝ} (hK : IsGrothendieckBound K) :
-    100000000000/71313546549 ≤ K := by
+    100000000000/71313546447 ≤ K := by
   have hT := transferInputs_of_witnessCap (by norm_num [cubicWeight,e,nu])
     (by norm_num [tailWeight,nu]) 2 (fun _ hn ↦ scalar_cap h hn)
   refine le_trans ?_ (transfer_lower hT hK)

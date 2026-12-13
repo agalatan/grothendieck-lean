@@ -2,7 +2,7 @@
 
 This file lists, module by module, what the Lean development proves and which inputs enter as data. The short version is in [README.md](../README.md); the mathematics is explained in [OVERVIEW.pdf](../OVERVIEW.pdf).
 
-`Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`) proves `1.402258124 < K_G^ℂ ≤ 1.4044791474` (in Lean `14022581240/10000000000` and `14044791474/10000000000`), without hypotheses. The lower half is the exact endpoint `half_tilt_endpoint` rounded strictly downward; the upper half is `Grothe.Upper.constant_le`. The upper-only module `Grothe/Upper/Result.lean` has two theorems: `Grothe.Upper.bound` ($V(A)\le[10^{30}/712007723234358754079090906603]\,C(A)$ for every finite complex matrix $A$; the factor is $1.4044791473011\ldots$) and `constant_le` (the same, rounded up to ten decimals, for the constant). The comparison $K_G^{\mathbb C}<1/\gamma^\dagger$ is proved in the article's own package (`haagerup-article/anc`, `Haagerup.constant_lt_inv_gammaDagger`). The scalar and vector suprema of the channels' library are definitionally equal to those in `Grothe.Statement`. [Upper entrypoint](../Grothe/Upper/Result.lean) · [Combined statement](../Grothe/MainResult.lean).
+`Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`) proves `1.402258126 < K_G^ℂ ≤ 1.4044791474` (in Lean `14022581260/10000000000` and `14044791474/10000000000`), without hypotheses. The lower half is the exact endpoint `half_tilt_endpoint` rounded strictly downward; the upper half is `Grothe.Upper.constant_le`. The upper-only module `Grothe/Upper/Result.lean` has two theorems: `Grothe.Upper.bound` ($V(A)\le[10^{30}/712007723234358754079090906603]\,C(A)$ for every finite complex matrix $A$; the factor is $1.4044791473011\ldots$) and `constant_le` (the same, rounded up to ten decimals, for the constant). The comparison $K_G^{\mathbb C}<1/\gamma^\dagger$ is proved in the article's own package (`haagerup-article/anc`, `Haagerup.constant_lt_inv_gammaDagger`). The scalar and vector suprema of the channels' library are definitionally equal to those in `Grothe.Statement`. [Upper entrypoint](../Grothe/Upper/Result.lean) · [Combined statement](../Grothe/MainResult.lean).
 
 The bivariate channels and the transfer of the mixture are in `Grothe/Upper/Bivariate/`, generated from `data/upper-bivar/certificate.json` by `tools/gen_upper_bivar.py` (except `SubArc.lean` and `SubArcSound.lean`, the piecewise-`j` sub-arc Simpson and Parseval head-energy soundness modules): `Parameters.lean` holds the rational preprocessors (including bivariate second-coordinate polynomials `Q(X)` of degree up to `57` in `X = t^2` with `Q(0) = 0`), `CayleySmoothedTable.lean` checks the smoothed overlap table (`Grothe.Upper.Bivariate.cayley_tcell_rows_ok`, through cutoff index `340`) of the closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`Grothe/Upper/Kernel/CayleyCellKernel.lean`, `Grothe/Upper/Rounding/CayleyCell.lean`, and `Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `WideTigerOverlap.lean` checks the reflected-moment overlap table (`Grothe.Upper.Bivariate.wide_tig_mu_ok`) of the wide non-uniform dyadic 32-bit map (`Grothe/Upper/Kernel/WideCellKernel.lean`, `Grothe/Upper/Rounding/WideCell.lean`, and `Grothe/Upper/Rounding/Data/WideTigerData.lean`), `ContourChecks.lean` kernel-checks disk positivity, sub-arc Hardy circle means, and rational tail bounds (`decide +kernel`), `Head.lean` checks the mixed 128-bit interval head and Parseval energy floors (`Grothe.Upper.Bivariate.budgets_ok`), and `Bound.lean` proves `Grothe.Upper.Bivariate.isBound`. The earlier angular-selector mixture (`Grothe.Upper.Selector.isBound`, the bound `1.404556392`) is archived in `abandonware/Grothe/Upper/Selector/`.
 
@@ -71,8 +71,8 @@ complex matrix, with V taken over all finite-dimensional complex Hilbert spaces.
 [pair estimate](../Grothe/LowerAnalytic/RadialTail/PairCap.lean) uses the same node,
 sector, variation and Rice certificates as the pure cubic proof. The
 [normalized witness](../Grothe/LowerAnalytic/RadialTail/Transfer.lean)
-$(P_{1,0}-(756372/1000000)P_{2,1}+\nu I)/(1+\nu)$ with $\nu=975/10000000000$
-gives $100000000000/71313546549\le K$ for every admissible matrix bound. The set of bounds is
+$(P_{1,0}-(756372/1000000)P_{2,1}+\nu I)/(1+\nu)$ with $\nu=39/100000000$
+gives $100000000000/71313546447\le K$ for every admissible matrix bound. The set of bounds is
 nonempty by `Grothe.Upper.bound`, so its infimum has the same lower bound.
 [`Grothe.Lower.HalfTilt.rounded_lt`](../Grothe/Lower/Cert/HalfTilt.lean) proves the strict decimal rounding.
 
@@ -192,12 +192,12 @@ at $0.726$ and $0.8012$. The cubic coefficient before normalization is $756372/1
   The expected moduli scale by $m$ and the cost of the correction scales by $m^2$.
   Thus [scale_trial](../Grothe/LowerAnalytic/HalfTiltScale.lean) retains the term
   $\delta S$, where $\delta=(p_0+0.315\max(m-1,0))/m-1/\varepsilon$
-  and $p_0$ is the profile's original price.
-  On each of eight outer intervals, the proof uses one or two dilations of the same $G$.
+  and $p_0$ is the price of the undilated profile. On the peak profile it equals $2500/1891-0.00059$.
+  On each of nine outer intervals, the proof uses one or two dilations of the same $G$.
   With bars denoting the weighted averages, the final quadratic is
   $t^2-2\bar\ell t+\overline{mJ}+2\bar\beta^2/\varepsilon$, where $J$ is the certified
   Rice price before dilation and $\ell,\beta$ are the scaled visible coefficients.
-  On seven central intervals the proof combines a signed trial with a phase estimate
+  On ten central intervals the proof combines a signed trial with a phase estimate
   at the same variance. In both cases the averaged coefficient of $S$ is nonpositive.
   The [interval proof](../Grothe/LowerAnalytic/RadialTail/Cover.lean) checks the maxima
   and coverage through $0.887$.
@@ -297,7 +297,7 @@ Gram check proves the required matrix inequalities. Convex interpolation with
 the vertex estimates to each closed strip.
 
 The [Rice certificate](../Grothe/LowerAnalytic/HalfTiltCertified.lean) checks 26 fixed radii and
-three samples for each of 15 dilations of the profiles. Each sample is an integral
+three samples for each of 20 dilations of the profiles. Each sample is an integral
 over one complex Gaussian. Lean proves concavity in the noise variance, including
 at zero, using a [small-ball inequality](../Grothe/LowerAnalytic/HalfTiltSmallBall.lean)
 and [angular averaging](../Grothe/LowerAnalytic/HalfTiltAngular.lean). A
@@ -350,9 +350,9 @@ through the Gaussian splitting and identifies the absolute deficit with the diff
 between the Rice value and the two expected moduli. [Retained](../Grothe/LowerAnalytic/RadialTail/Retained.lean)
 keeps the squared norm $v$ of this same shift in the signed estimate.
 [Together](../Grothe/LowerAnalytic/RadialTail/Together.lean) combines the two bounds.
-At zero variance the unpenalized estimate suffices. For the seven central intervals
+At zero variance the unpenalized estimate suffices. For the ten central intervals
 [Assembly](../Grothe/LowerAnalytic/RadialTail/Assembly.lean) uses the separation benchmark
-at large $v$ and a second affine price at small $v$. The eight outer intervals use
+at large $v$ and a second affine price at small $v$. The nine outer intervals use
 the earlier profile tests. Below $t=0.8012$, [Grid](../Grothe/LowerAnalytic/RadialTail/Grid.lean)
 reuses the old low and middle estimates. [PairCap](../Grothe/LowerAnalytic/RadialTail/PairCap.lean)
 joins the ranges. `RadialTail.pair_cap_cert` in [HalfTiltResult](../Grothe/LowerAnalytic/HalfTiltResult.lean)

@@ -148,16 +148,16 @@ def startGuard (a : TiltRow) (f : Fit) (l h d : ℚ) (R S : Plane) : Bool :=
 
 private def targetAt (a : TiltRow) (w : ℝ) (x : Fin 10 → ℝ) (s : ℝ) : ℝ :=
   let D := rebuild a w s x
-  reference a w + 2 * variation a w (D 1) (D 2) + s^2
+  reference a w + 2 * variation a w (D 1) (D 2) + 0.99953*s^2
 
 private theorem target_interp {a : TiltRow} (ha : a ∈ profiles) (w : ℝ)
-    (x : Fin 10 → ℝ) (c d t : ℝ) :
+    (x : Fin 10 → ℝ) (c d t : ℝ) (ht : 0 ≤ t) :
     (1-t)*targetAt a w x c + t*(targetAt a w x d-(d-c)^2) ≤
       targetAt a w x ((1-t)*c+t*d) := by
   have hr := reference_value (SliceParam.good_params ha) w
   simp only [targetAt, hr, rebuild_one, rebuild_two, Complex.mul_re,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, referenceValue]
-  linarith only [sq_nonneg (t*(d-c))]
+  linarith only [sq_nonneg (t*(d-c)), mul_nonneg ht (sq_nonneg (d-c))]
 
 theorem rectangle_of_startGuard {a : TiltRow} (ha : a ∈ profiles) {f : Fit}
     (hf : f ∈ panels a.params) {l h d : ℚ} {R S : Plane}
@@ -188,7 +188,7 @@ theorem rectangle_of_startGuard {a : TiltRow} (ha : a ∈ profiles) {f : Fit}
   obtain ⟨t,ht,ht',hsv⟩ := interpolate hcd hv
   have hc := convex_cost a x ht ht' w 0.05 w d
   rw [← hsv, show (1-t)*w+t*w=w by ring] at hc
-  have htgt := target_interp ha w x 0.05 d t
+  have htgt := target_interp ha w x 0.05 d t ht
   rw [← hsv] at htgt
   exact hc.trans ((add_le_add (mul_le_mul_of_nonneg_left (h₀ x hx) (sub_nonneg.mpr ht'))
     (mul_le_mul_of_nonneg_left hu ht)).trans htgt)

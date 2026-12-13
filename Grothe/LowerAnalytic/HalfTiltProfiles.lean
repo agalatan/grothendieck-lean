@@ -61,9 +61,9 @@ theorem profile_bound {t q z shell value : ℝ} (ht : 0.8012 ≤ t) (hu : t ≤ 
     value ≤ 17828386647/25000000000 := by
   apply profile_cap ht hu
   intro i hi hl h0 h1 ha hb hδ
-  have hfirst := h i.first (List.mem_flatMap.mpr ⟨i,hi,by simp⟩)
+  have hfirst := h i.first (Interval.mem_bands hi).1
     (le_trans (Rat.cast_le.mpr ha) hl)
-  have hsecond := h i.second (List.mem_flatMap.mpr ⟨i,hi,by simp⟩)
+  have hsecond := h i.second (Interval.mem_bands hi).2
     (le_trans (Rat.cast_le.mpr hb) hl)
   have hmix : value ≤ t^2 - 2*(i.mix Band.linear : ℝ)*t + i.mix Band.cost -
       2*i.mix Band.cubic*z - profileCoeff*q + i.mix Band.residual*shell := by

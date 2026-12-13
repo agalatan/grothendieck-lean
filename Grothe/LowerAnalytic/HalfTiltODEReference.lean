@@ -50,7 +50,7 @@ private theorem panel_data (hP : Supported P) :
 theorem panel_error (h : P.Good) (hP : Supported P) (hf : f ∈ panels P)
     (hw : w ∈ Icc (0 : ℝ) 10) (hfw : w ∈ Icc (f.lo : ℝ) f.hi)
     (hs : 0.05 ≤ s) (hu : |u| ≤ 2*s) (hv : |v| ≤ 2*s) :
-    |referenceValue h w u v - (val f.P w + u*val f.Q w + v*val f.R w)| ≤ 0.001*s^2 := by
+    |referenceValue h w u v - (val f.P w + u*val f.Q w + v*val f.R w)| ≤ 0.00053*s^2 := by
   obtain ⟨d,ha,hb,hd,hc⟩ := panel_data hP
   simp only [panelsOK, Bool.and_eq_true, List.all_eq_true] at hc
   obtain ⟨h₁,h₂,h₃⟩ := fit_sound hc.1.1 (hc.2 f hf) hfw

@@ -8,11 +8,11 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.402258124 < K \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.402258126 < K \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
-| lower bound (strict) | `1.402258124` | `14022581240 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
+| lower bound (strict) | `1.402258126` | `14022581260 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
 | upper bound (weak, $\le$) | `1.4044791474` | `14044791474 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
@@ -20,7 +20,7 @@ $$1.402258124 < K \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 ```lean
 theorem main_bounds :
-    (14022581240 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
+    (14022581260 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
       complexGrothendieckConstant ≤ 14044791474 / 10000000000
 ```
 
@@ -35,7 +35,7 @@ Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
-| lower endpoint ($\le K$) | `100000000000 / 71313546549` | $1.402258124005785519\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
+| lower endpoint ($\le K$) | `100000000000 / 71313546447` | $1.402258126011439925\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
 | upper bound ($K \le$) | $10^{30}/712007723234358754079090906603$ | $1.404479147301114340\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
@@ -63,26 +63,32 @@ bound $K < 1.40490913\ldots$
 The normalized witness $T=(P_{1,0}-\varepsilon P_{2,1}+\nu I)/(1+\nu)$ has vector payoff tending to one.
 The [finite-matrix transfer](../Grothe/LowerAnalytic/RadialTail/Transfer.lean) gives $K\ge1/B$.
 The [rational certificate](../Grothe/Lower/Cert/HalfTilt.lean) checks that the rounded bound
-exceeds even the previous exact endpoint $25000000000/17828386647$.
+exceeds the previous exact endpoint $100000000000/71313546549$.
 
 | Quantity | Exact value | Role |
 |---|---|---|
 | $\varepsilon$ | `756372 / 1000000` | coefficient of the cubic projection before adding the identity |
-| $\nu$ | `975 / 10000000000` | identity coefficient before normalization |
-| $B$ | `71313546549 / 100000000000` | scalar payoff cap |
-| $B-\nu(1-B)$ | `0.713135437520707885275` | target after subtracting twice $\nu$ times the squared half-difference norm from the pure cubic payoff |
-| $1/B$ | `100000000000 / 71313546549` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
+| $\nu$ | `39 / 100000000` | identity coefficient before normalization |
+| $B$ | `71313546447 / 100000000000` | scalar payoff cap |
+| $B-\nu(1-B)$ | `0.7131353525928311433` | target after subtracting twice $\nu$ times the squared half-difference norm from the pure cubic payoff |
+| $1/B$ | `100000000000 / 71313546447` | exact endpoint in `Grothe.Lower.HalfTilt.endpoint` |
 
 The [sector certificate](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
 and the [variation comparison](../Grothe/LowerAnalytic/HalfTiltResult.lean)
 apply to the same three profiles. The sector proof reduces to
 $0\le w\le10$, $0\le s\le4.8$ and a unit vector in $\mathbb R^{10}$.
-For $s\le0.05$ or $w\ge2.6$ it uses polynomial bounds on slabs.
+For $s\le0.05$ or $w\ge2.6$ the polynomial bound is $(1-2\delta)s^2$.
+The [integral near the pole](../Grothe/LowerAnalytic/HalfTiltSectorDisk.lean) adds
+at most $1.94\delta s^2$, with $\delta\ge0.008$ on every slab.
 Elsewhere the [reference fit](../Grothe/LowerAnalytic/HalfTiltODEReference.lean)
-costs at most $0.001s^2$ in the reference and the two responses.
-The remaining $0.999s^2$ covers the vertex bounds and interpolation.
+costs at most $0.00053s^2$ in the reference and the two responses.
+The vertex bounds and interpolation cost at most $0.999s^2$.
+Thus both estimates are at most $0.99953s^2$. The [two matrix estimates](../Grothe/LowerAnalytic/HalfTiltSectorBlock.lean)
+cover this cost at the peak price $p_0=2500/1891-0.00059$.
+The [peak row](../Grothe/LowerAnalytic/HalfTiltFamily.lean) uses $0.2395$ for the
+coefficient of $1+\rho^2$ in the variation estimate and $-0.5497546$ for the coupling.
 The [Rice enclosures](../Grothe/LowerAnalytic/HalfTiltCertified.lean) supply
-the prices at 26 prescribed radii and three samples for each of 15 dilated profiles.
+the prices at 26 prescribed radii and three samples for each of 20 dilated profiles.
 The additive allowance for each integral is $26/10^{13}$.
 The [central intervals](../Grothe/LowerAnalytic/RadialTail/Cover.lean) use a penalty
 $0\le\alpha\le0.00144$ with the reciprocal-moment bound $3.18$. At squared shift
@@ -118,13 +124,13 @@ Each estimate uses 1,680 annuli of width $1/240$ in the squared radius and the r
 Where the lower bound $s$ on $|W|^2$ satisfies $0<s\le1$, the directional trial uses
 $\mathbb E|\Re(\bar U V)|\le 1/\sqrt\pi\le 56419/100000$ for every unit complex number $U$
 and every unit remote cubic $V$.
-From $t=0.8012$ the [fifteen intervals](../Grothe/LowerAnalytic/RadialTail/Cover.lean)
+From $t=0.8012$ the [nineteen intervals](../Grothe/LowerAnalytic/RadialTail/Cover.lean)
 reach $0.887$. The [peak profile](../Grothe/LowerAnalytic/HalfTiltFamily.lean) uses
 $(\ell,\beta)=(0.8442,0.1428161)$, so $\ell-2\beta=0.5585678$.
 The second and third intervals mix profiles 7 and 8 with respective weights
 $0.605493544$ and $0.105586187$ on profile 7. For scale $m$ and base price $p_0$, the coefficient
 of the squared norm off the remote subspace is
-$(p_0+0.315\max(m-1,0))/m-1/\varepsilon$. On the seven central intervals, this coefficient is averaged with $1/\varepsilon$ from the phase test. The resulting coefficient is nonpositive on every interval.
+$(p_0+0.315\max(m-1,0))/m-1/\varepsilon$. On the ten central intervals, this coefficient is averaged with $1/\varepsilon$ from the phase test. The resulting coefficient is nonpositive on every interval.
 
 The mass row uses $\lambda=1/2$, $c=2\hat\nu+\lambda=2141/3906$ and $\delta=3/4$.
 At witness scale $\tau$, its potential $\varphi_c(\tau v/\delta)$ changes from quadratic to affine

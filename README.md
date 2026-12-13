@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.402258124 < K_G^{\mathbb C} \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots
+1.402258126 < K_G^{\mathbb C} \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -15,7 +15,7 @@ value.
 
 | | value | theorem |
 |---|---|---|
-| lower bound | $1.402258124 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
+| lower bound | $1.402258126 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
 | upper bound | $K_G^{\mathbb C} \le 1.4044791474$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402258124 < K}$ | $\mathbf{K\le 1.4044791474}$ |
+| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402258126 < K}$ | $\mathbf{K\le 1.4044791474}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -97,7 +97,7 @@ definitions, so reading it is enough to know what the theorems say:
   `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044791474$.
 - $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
   this target.
-- `Grothe.Statement.half_tilt_endpoint` proves $100000000000/71313546549 \le K_G^{\mathbb C}$.
+- `Grothe.Statement.half_tilt_endpoint` proves $100000000000/71313546447 \le K_G^{\mathbb C}$.
   The lower bound in `main_bounds` rounds this reciprocal strictly downward.
 
 [Statement](Grothe/Statement.lean) · [Upper bound](Grothe/Upper/Result.lean) · [Both bounds](Grothe/MainResult.lean).
@@ -105,9 +105,9 @@ definitions, so reading it is enough to know what the theorems say:
 ### The lower bound
 
 On standard complex Gaussian space let $P_{p,q}$ project onto the Wick chaos of bidegree $(p,q)$.
-With $\varepsilon=756372/1000000$ and $\nu=975/10000000000$, the witness is
+With $\varepsilon=756372/1000000$ and $\nu=39/100000000$, the witness is
 $T=(P_{1,0}-\varepsilon P_{2,1}+\nu I)/(1+\nu)$. Its scalar cap is
-$B=71313546549/100000000000$, so $1/B=100000000000/71313546549$.
+$B=71313546447/100000000000$, so $1/B=100000000000/71313546447$.
 [Pair estimate](Grothe/LowerAnalytic/RadialTail/PairCap.lean) · [Transfer](Grothe/LowerAnalytic/RadialTail/Transfer.lean) · [Exact constants](docs/CONSTANTS.md#behind-the-lower-bound).
 
 1. **Transfer.** The normalized Gaussian vector $z/\lVert z\rVert$ gives a vector payoff tending to one.
@@ -128,7 +128,7 @@ $B=71313546549/100000000000$, so $1/B=100000000000/71313546549$.
    controls two directional responses of the remaining cubic. The proof combines both
    with [Rice integral estimates](Grothe/LowerAnalytic/HalfTiltCertified.lean).
 4. **Phase separation.** The identity contributes $\nu(1-2\|(f-g)/2\|^2)$ before normalization.
-   On seven of the [fifteen high intervals](Grothe/LowerAnalytic/RadialTail/Cover.lean),
+   On ten of the [nineteen high intervals](Grothe/LowerAnalytic/RadialTail/Cover.lean),
    the [phase estimate](Grothe/LowerAnalytic/RadialTail/Pairing.lean) charges the separation of
    the two responses. Its error is controlled by the modulus deficit of the same remote cubic.
    [Combining the estimates](Grothe/LowerAnalytic/RadialTail/Together.lean) at the same variance

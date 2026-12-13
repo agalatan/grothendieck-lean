@@ -14,8 +14,8 @@ set_option warningAsError true
 namespace Grothe.LowerAnalytic.RadialTail
 
 def e : ℚ := 756372/1000000
-def nu : ℚ := 975/10000000000
-def cap : ℚ := 71313546549/100000000000
+def nu : ℚ := 39/100000000
+def cap : ℚ := 71313546447/100000000000
 def target : ℚ := cap - nu*(1-cap)
 
 /-- The expected separation of the reference phases may lose up to 690 times the

@@ -25,7 +25,7 @@ private def form (A B C : ℚ) (u v : ℂ) :=
 private theorem rat_real (r : ℚ) : (r : ℂ) = ((r : ℝ) : ℂ) := by norm_cast
 
 private theorem block_le {A B C l m n : ℚ} (h : Dominates A B C l m n) (u v : ℂ) :
-    ‖u‖^2 + ‖v‖^2 ≤ form A B C ((l : ℂ)*u + (m : ℂ)*v) ((n : ℂ)*v) := by
+    99953/100000*(‖u‖^2 + ‖v‖^2) ≤ form A B C ((l : ℂ)*u + (m : ℂ)*v) ((n : ℂ)*v) := by
   rw [rat_real l, rat_real m, rat_real n]
   simp only [form, hre_eq, Complex.sq_norm, Complex.normSq_apply, Complex.add_re,
     Complex.add_im, Complex.re_ofReal_mul, Complex.im_ofReal_mul]
@@ -49,10 +49,12 @@ private theorem separate (a : TiltRow) (d : Fin 6 → ℂ) :
   push_cast
   ring
 
-private theorem scalar_le {p m : ℚ} (h : 1 ≤ p*m^2) (u : ℂ) :
-    ‖u‖^2 ≤ (p : ℝ)*‖(m : ℂ)*u‖^2 := by
+private theorem scalar_le {p m : ℚ} (h : 99953/100000 ≤ p*m^2) (u : ℂ) :
+    99953/100000 * ‖u‖^2 ≤ (p : ℝ)*‖(m : ℂ)*u‖^2 := by
   rw [rat_real, norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs, ← mul_assoc]
-  exact le_mul_of_one_le_left (sq_nonneg _) (by exact_mod_cast h)
+  have hp := (Rat.cast_le (K := ℝ)).mpr h
+  push_cast at hp
+  exact mul_le_mul_of_nonneg_right hp (sq_nonneg _)
 
 private theorem pair_norm (x : Fin 10 → ℝ) (i j : Fin 10) :
     ‖pair x i j‖^2 = x i^2 + x j^2 := by
@@ -60,7 +62,7 @@ private theorem pair_norm (x : Fin 10 → ℝ) (i j : Fin 10) :
   simp [pair, sq]
 
 theorem allowance_unit {a : TiltRow} (ha : a ∈ profiles) (w : ℂ) (x : Fin 10 → ℝ) :
-    ∑ i, x i ^ 2 ≤ allowance a (rebuild a w 1 x) := by
+    0.99953 * (∑ i, x i ^ 2) ≤ allowance a (rebuild a w 1 x) := by
   obtain ⟨_,_,_,_,_,he,ho,hs⟩ := frame_valid ha
   have hh := block_le he (pair x 0 2) (conj (pair x 1 3))
   have hi := block_le ho (pair x 4 7) (pair x 5 8)

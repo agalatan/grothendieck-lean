@@ -57,28 +57,29 @@ private theorem row_lower {a : TiltRow} (ha : a ∈ profiles) :
 
 /-- The remaining integral is a polynomial on each panel. -/
 theorem sector_of_panel {a : TiltRow} (ha : a ∈ profiles) (w : ℂ) (s : ℝ) (x : Fin 10 → ℝ)
-    (hx : ∑ i, x i^2 = 1) {δ : ℝ} (hδ : 0 < δ) (J : ℂ → ℝ)
+    (hx : ∑ i, x i^2 = 1) {δ : ℝ} (hδ : 1/125 ≤ δ) (J : ℂ → ℝ)
     (hm : Measurable J) (hi : Integrable J gaussC)
     (hp : ∀ z, let d := rebuild a w s x
       Priced δ (s^2*radiusCap (Complex.normSq z)) (translated a w z)
         (expansion (perturb a d 1) z) (expansion (perturb a d (-1)) z) (J z))
     (hJ : (∫ z, J z ∂gaussC) ≤ (1-2*δ)*s^2) :
     let d := rebuild a w s x
-    sectionCost a d ≤ reference a w + 2 * variation a w (d 1) (d 2) + s^2 := by
+    sectionCost a d ≤ reference a w + 2 * variation a w (d 1) (d 2) + 0.99953*s^2 := by
   let d := rebuild a w s x
   let F (z : ℂ) := max (pairedRemainder a d z - J z) 0
   obtain ⟨hr,he⟩ := pairedRemainder_integral a d
   have hfm : Measurable F := ((remainder_measurable a d).sub hm).max measurable_const
   have hfi : Integrable F gaussC := (hr.sub hi).sup (integrable_const 0)
   obtain ⟨ha',hb'⟩ := row_lower ha
-  have hF := disk_charge (SliceParam.good_params ha) (a := a) rfl ha' hb' hδ s w
+  have hF := disk_charge (SliceParam.good_params ha) (a := a) rfl ha' hb'
+    (by linarith only [hδ] : 0 < δ) s w
     hfm hfi (fun _ ↦ le_max_right _ _) (fun z hz ↦
       (hp z).bound hz (frame_cap ha w s x hx 1 z norm_one)
         (frame_cap ha w s x hx (-1) z (by simp)))
   have hh := integral_mono (hr.sub' hi) hfi (fun z ↦ le_max_left _ _)
   rw [integral_sub hr hi, he, show d 0 = w from rfl] at hh
-  change sectionCost a d ≤ reference a w + 2 * variation a w (d 1) (d 2) + s^2
-  linarith only [hh, hF, hJ]
+  change sectionCost a d ≤ reference a w + 2 * variation a w (d 1) (d 2) + 0.99953*s^2
+  linarith only [hh, hF, hJ, mul_le_mul_of_nonneg_right hδ (sq_nonneg s), sq_nonneg s]
 
 end
 

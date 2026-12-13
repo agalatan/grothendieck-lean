@@ -30,11 +30,11 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.402258124\;<\;\KG\;\le\;1.4044791474$\\[6pt]
+\Large $1.402258126\;<\;\KG\;\le\;1.4044791474$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact lower endpoint $100000000000/71313546549$ is rounded strictly down to $14022581240/10000000000$.
+The exact lower endpoint $100000000000/71313546447$ is rounded strictly down to $14022581260/10000000000$.
 The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044791474/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
@@ -53,7 +53,7 @@ The comparison of the infimum with the reciprocal phase integral is proved in th
 \begin{abstract}
 Grothendieck's inequality bounds how much a semidefinite (vector) relaxation of a bilinear optimisation problem can exceed the
 true optimum. The best constant in the complex case, $\KG$, has been known since 1987 to lie roughly in $[1.338,1.405]$; its
-first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0022667011$, and verify
+first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0022210214$, and verify
 the arguments in Lean. This note explains the problem, the two constructions, exactly what the computer checks, the new inequalities and
 obstructions found along the way, and why the remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear (cubic and
 higher) structure of bounded functions of Gaussian vectors.
@@ -94,7 +94,7 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.402258124}$ & $\mathbf{1.4044791474}$\\\bottomrule
+Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.402258126}$ & $\mathbf{1.4044791474}$\\\bottomrule
 \end{tabular}
 \end{center}
 The upper bound is $14044791474/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
@@ -139,11 +139,11 @@ it last existed at commit \texttt{460c76731}.
 
 \subsection{Lower bounds: Hermite projection games}
 Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$.
-Write $\epsilon=756372/1000000$ and $\nu=975/10000000000$. For
+Write $\epsilon=756372/1000000$ and $\nu=39/100000000$. For
 $T=(P_1-\epsilon P_3+\nu I)/(1+\nu)$, the normalized Gaussian vector $z/\|z\|$ gives a vector payoff
 tending to one. In every dimension $n\ge2$ the absolute scalar payoff on unimodular functions
-is at most $B=71313546549/100000000000$. Finite-partition transfer therefore gives
-$\KG\ge 1/B=100000000000/71313546549$. The lower half of \lean{main\_bounds} rounds this endpoint strictly down.
+is at most $B=71313546447/100000000000$. Finite-partition transfer therefore gives
+$\KG\ge 1/B=100000000000/71313546447$. The lower half of \lean{main\_bounds} rounds this endpoint strictly down.
 
 Rotate one function by a constant phase so that the payoff is real.
 Write $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_1h\|$. Then
@@ -171,7 +171,7 @@ Two estimates control the interaction of these terms with $q$.
 \end{enumerate}
 Together with bounds for Rice integrals, these estimates control the interval up to
 $t=0.8012$ using fixed remote radii. Above this point the proof divides the range into
-eight outer intervals and seven central intervals.
+nine outer intervals and ten central intervals.
 Indeed the last band ends at $0.887$, beyond the bound $t\le\sqrt{\pi}/2$.
 At $t\ge0.8012$ the squared remote norm of the trial $\epsilon P_3k$ is at
 most $\epsilon^2(\pi/4-t^2)$. This fits the Row~6 allowance of $0.098$ even before dilation.
@@ -407,7 +407,7 @@ lower bounds of the linear coefficients, the contour of the first channel, the r
 for the lower bound, the row checks and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
 A separate entry in the audit checks the angular comparison for the perturbed cubic test.
 Its finite grid and survival probabilities are generated in \path{Grothe/LowerAnalytic/RadialTail/Table.lean}.
-The lower bound uses this comparison on the seven central intervals.
+The lower bound uses this comparison on the ten central intervals.
 The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
 No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
 The node-cap facts take about 340 CPU-hours in all, so CI replays them from a verified build cache.
@@ -658,6 +658,10 @@ cubic. The sector comparison in \lean{HalfTiltSectorCertified} supplies the
 other input to \lean{lower\_unconditional}.
 
 The peak profile uses $(\ell,\beta)=(0.8442,0.1428161)$ before dilation.
+The sector cost is at most $0.99953s^2$ in normalized coordinates. On the slabs
+the clipped reciprocal costs at most $1.94\delta s^2$ on top of $(1-2\delta)s^2$,
+with $\delta\ge0.008$. Elsewhere the interpolation costs $0.999s^2$ and the
+reference fit costs $0.00053s^2$. This gives the peak price $2500/1891-0.00059$.
 The weighted moment error of the fifteen quadrature nodes is at most
 $17/10^{18}$. The integrand has norm at most $780$ on both complex circles,
 so the error on each axis is at most $133/10^{16}$. Outside the square

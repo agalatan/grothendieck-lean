@@ -20,13 +20,13 @@ private def covers (x S : ℚ) : List (Slab × ℚ) → Bool
   | [] => false
   | (B,_) :: rest =>
     if B.S < S then covers x S rest
-    else decide (B.lo ≤ x ∧ 0 ≤ B.lo ∧ B.hi ≤ 10 ∧ 0 < B.δ) &&
+    else decide (B.lo ≤ x ∧ 0 ≤ B.lo ∧ B.hi ≤ 10 ∧ 1/125 ≤ B.δ) &&
       (decide (10 ≤ B.hi) || covers B.hi S rest)
 
 private theorem covers_sound {x S : ℚ} {L : List (Slab × ℚ)} {w s : ℝ}
     (h : covers x S L = true) (hw : (x : ℝ) ≤ w) (hw' : w ≤ 10)
     (hs : 0 ≤ s) (hs' : s ≤ S) :
-    ∃ r ∈ L, 0 ≤ (r.1.lo : ℝ) ∧ (r.1.hi : ℝ) ≤ 10 ∧ 0 < (r.1.δ : ℝ) ∧
+    ∃ r ∈ L, 0 ≤ (r.1.lo : ℝ) ∧ (r.1.hi : ℝ) ≤ 10 ∧ 1/125 ≤ (r.1.δ : ℝ) ∧
       w ∈ Icc (r.1.lo : ℝ) r.1.hi ∧ s^2 ≤ (r.1.S : ℝ)^2 := by
   induction L generalizing x with
   | nil => simp [covers] at h
@@ -44,7 +44,9 @@ private theorem covers_sound {x S : ℚ} {L : List (Slab × ℚ)} {w s : ℝ}
         refine ⟨(B,ratio),List.mem_cons_self,?_,?_,?_,?_,pow_le_pow_left₀ hs ht _⟩
         · exact_mod_cast hl'
         · exact_mod_cast hh
-        · exact_mod_cast hδ
+        · have hd := (Rat.cast_le (K := ℝ)).mpr hδ
+          push_cast at hd
+          exact hd
         · exact ⟨(Rat.cast_le.mpr hl).trans hw,hb⟩
       · have hn : ¬ (10 : ℚ) ≤ B.hi := by
           exact not_le.mpr (by exact_mod_cast hb.trans_le hw')
@@ -59,7 +61,7 @@ private theorem exterior : covers 2.6 4.8 slabs = true := by decide +kernel
 
 theorem slabs_cover {w s : ℝ} (hw : w ∈ Icc (0 : ℝ) 10) (hs : s ∈ Icc (0 : ℝ) 4.8)
     (h : s ≤ 0.05 ∨ 2.6 ≤ w) :
-    ∃ r ∈ slabs, 0 ≤ (r.1.lo : ℝ) ∧ (r.1.hi : ℝ) ≤ 10 ∧ 0 < (r.1.δ : ℝ) ∧
+    ∃ r ∈ slabs, 0 ≤ (r.1.lo : ℝ) ∧ (r.1.hi : ℝ) ≤ 10 ∧ 1/125 ≤ (r.1.δ : ℝ) ∧
       w ∈ Icc (r.1.lo : ℝ) r.1.hi ∧ s^2 ≤ (r.1.S : ℝ)^2 := by
   rcases h with h | h
   · exact covers_sound small (by simpa only [Rat.cast_zero] using hw.1) hw.2 hs.1
