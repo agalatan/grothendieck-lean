@@ -4,7 +4,8 @@
     lake env lean Axioms.lean | python3 check_axioms.py
 
 Reads the output of `Axioms.lean` on standard input (or from the file given as the only argument) and exits with an
-error unless all package modules were audited, there is a report for every `#print axioms` line of `Axioms.lean`, and every reported theorem depends
+error unless all package modules were audited, the manuscript refers to required reports,
+there is a report for every `#print axioms` line of `Axioms.lean`, and every reported theorem depends
 only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`. Standard library only.
 """
 import pathlib
@@ -165,6 +166,69 @@ REQUIRED = {
     "QuantumXY.Weights.guarantee",
     "QuantumXY.Matching.optimal",
     "QuantumXY.Qubit.for_matchings",
+    "QuantumXY.Weights.edge_bound",
+    "QuantumXY.Grid.quantize_error",
+    "QuantumXY.Gaussian.phase_dist",
+    "QuantumXY.Gaussian.phase_stability",
+    "QuantumXY.Gaussian.inverse_mean",
+    "QuantumXY.Gaussian.inverse_projection",
+    "QuantumXY.Grid.cost_mean",
+    "QuantumXY.Grid.project_error",
+    "QuantumXY.Grid.size_bound",
+    "QuantumXY.Grid.penalty_le",
+    "QuantumXY.Grid.direction_error",
+    "QuantumXY.Grid.cosine_diff",
+    "QuantumXY.Grid.grid_mean",
+    "QuantumXY.Dyadic.fair_mass",
+    "QuantumXY.Dyadic.word_bounds",
+    "QuantumXY.Dyadic.covers_exist",
+    "QuantumXY.Dyadic.enough",
+    "QuantumXY.Dyadic.from_counts",
+    "QuantumXY.Dyadic.table",
+    "QuantumXY.Dyadic.atom",
+    "QuantumXY.Dyadic.dominate",
+    "QuantumXY.Dyadic.compare",
+    "QuantumXY.Dyadic.change_law",
+    "QuantumXY.Grid.book_size",
+    "QuantumXY.Grid.exists_book",
+    "QuantumXY.Grid.grid_compare",
+    "QuantumXY.Grid.moments",
+    "QuantumXY.Dyadic.mix24",
+    "QuantumXY.Qubit.run_unit",
+    "QuantumXY.Qubit.split_run",
+    "QuantumXY.Qubit.finite_bound",
+    "QuantumXY.Weights.finite_for",
+    "QuantumXY.Weights.finite_guarantee",
+    "QuantumXY.Weights.benchmarks",
+    "QuantumXY.Chord.unit",
+    "QuantumXY.Chord.repair",
+    "QuantumXY.Chord.stable",
+    "QuantumXY.Chord.decode_eq",
+    "QuantumXY.Chord.decode_unit",
+    "QuantumXY.Chord.error",
+    "QuantumXY.Chord.near_exists",
+    "QuantumXY.Chord.primal",
+    "QuantumXY.Chord.finite_primal",
+    "QuantumXY.Grid.random_bits",
+    "QuantumXY.Dyadic.any_assignment",
+    "QuantumXY.Dyadic.covers_of_estimate",
+    "QuantumXY.Chord.near_of_estimate",
+    "QuantumXY.Pauli.xy_eq",
+    "QuantumXY.Pauli.pair_inner",
+    "QuantumXY.Pauli.star_expectation",
+    "QuantumXY.base_pos",
+    "QuantumXY.Chord.length",
+    "QuantumXY.Graph.row_le",
+    "QuantumXY.Refined.race_eq",
+    "QuantumXY.Rational.pad_eq",
+    "QuantumXY.Rational.transition_eq",
+    "QuantumXY.Rational.angle_eq",
+    "QuantumXY.Rational.score_eq",
+    "QuantumXY.Rational.objective_eq",
+    "QuantumXY.Rational.optimal",
+    "QuantumXY.Weights.from_estimates",
+    "QuantumXY.Weights.half_scale",
+    "QuantumXY.Weights.zero_output",
 }
 
 
@@ -179,13 +243,36 @@ def parse(text):
     return reports
 
 
+def paper_errors(tex):
+    """Check links to named proofs. This does not interpret mathematical prose."""
+    errors = []
+    sections = re.split(r"^\\sect\{", tex, flags=re.M)
+    refs = set()
+    for i, section in enumerate(sections):
+        rows = re.findall(r"^\\proofref\{([^{}]+)\}$", section, re.M)
+        if not rows:
+            errors.append(f"no Lean reference in article section {i}")
+        for row in rows:
+            for name in row.split(","):
+                full_name = "QuantumXY." + name.strip()
+                if full_name not in REQUIRED:
+                    errors.append(f"untracked article reference {full_name}")
+                refs.add(full_name)
+    for name in ("Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
+                 "Weights.zero_energy", "Weights.from_estimates", "Rational.optimal",
+                 "Weights.benchmarks", "Grid.moments", "Chord.primal", "Qubit.finite_bound"):
+        if "QuantumXY." + name not in refs:
+            errors.append(f"article omits {name}")
+    return errors
+
+
 def main():
     if len(sys.argv) > 2:
         sys.exit(__doc__)
     text = pathlib.Path(sys.argv[1]).read_text() if len(sys.argv) == 2 else sys.stdin.read()
     reports = parse(text)
     requested = re.findall(r"^#print axioms (\S+)", (HERE / "Axioms.lean").read_text(), re.M)
-    errors = []
+    errors = paper_errors((HERE / "main.tex").read_text())
     expected_modules = {"QuantumXY"} | {
         ".".join(path.relative_to(HERE).with_suffix("").parts)
         for path in (HERE / "QuantumXY").rglob("*.lean")

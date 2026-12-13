@@ -105,6 +105,20 @@ def algebra():
             require((loss*z-loss**2*b)*F <= loss*z*charge(Q(t))+(1-retain)*ex)
     print("Dual edge geometry, quadratic reduction and race denominator passed")
 
+def article_regressions():
+    """Reject missing proof links as well as typos in mathematical sections."""
+    from pathlib import Path
+    from check_axioms import paper_errors
+    tex = Path(__file__).with_name("main.tex").read_text()
+    require(not paper_errors(tex))
+    bad = tex.replace("Weights.finite_guarantee", "Weights.unproved")
+    errors = paper_errors(bad)
+    require("untracked article reference QuantumXY.Weights.unproved" in errors)
+    require("article omits Weights.finite_guarantee" in errors)
+    require(any("no Lean reference" in e for e in paper_errors(tex + "\n\\sect{Unsupported}")))
+    print("Article references resolve to required Lean reports")
+
+
 def audit_regressions():
     """Exercise the report parser on synthetic data without compiling Lean."""
     import re
@@ -147,6 +161,7 @@ def covariance_experiment():
         subprocess.run([str(exe)], check=True)
 
 if __name__=="__main__":
+    article_regressions()
     audit_regressions()
     pauli()
     pair()
