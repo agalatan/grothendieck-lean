@@ -125,3 +125,11 @@ import JansonChaos
 #print axioms Chaos.Core.Density.planar_le
 #print axioms Chaos.Core.Density.tendsto_planar
 #print axioms Chaos.Core.Density.integral_profile
+#print axioms Chaos.density_sphere
+#print axioms Chaos.density_sphere_integrable
+#print axioms Chaos.continuous_sphereSide
+#print axioms Chaos.sphereSide_zero
+#print axioms Chaos.tendsto_gap_div
+#print axioms Chaos.Core.Entropy.shell_identity
+#print axioms Chaos.Core.Entropy.continuous_shellIntegral
+#print axioms Chaos.Core.Density.integral_dens3_radial
