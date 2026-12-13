@@ -2,7 +2,7 @@
 """Additional exact checks for the XY proof.
 The small Pauli matrices use Gaussian integer entries with exact +/-1, +/-i
 operations. The rational checks use Fraction. The entry point also replays
-the edge certificate of the 0.7210 theorem (refinement.py).
+the edge certificate of the 0.7220 theorem (refinement.py).
 """
 from fractions import Fraction as Q
 from itertools import permutations, product
@@ -37,10 +37,10 @@ def pair():
     # longitudinal axis, X the in-plane transverse one in these coordinates.
     I, X, Z = [[1,0],[0,1]], [[0,1],[1,0]], [[1,0],[0,-1]]
     for sign in (-1,1):
-        v = [6,0,0,sign]
+        v = [11,0,0,2*sign]
         def expect(P, R):
             M = kron(P,R)
-            return Q(sum(v[i]*M[i][j]*v[j] for i in range(4) for j in range(4)),37)
+            return Q(sum(v[i]*M[i][j]*v[j] for i in range(4) for j in range(4)),125)
         require(expect(I,I)==expect(Z,Z)==1)
         require(expect(I,Z)==expect(Z,I)==1-loss)
         require(expect(I,X)==expect(X,I)==expect(X,Z)==expect(Z,X)==0)
@@ -105,6 +105,31 @@ def algebra():
             require((loss*z-loss**2*b)*F <= loss*z*charge(Q(t))+(1-retain)*ex)
     print("Dual edge geometry, quadratic reduction and race denominator passed")
 
+def check_strips(tex, root):
+    """Catch transcription drift between the paper, the replay and Lean."""
+    import re
+    from refinement import ROWS
+
+    lean = (root/"QuantumXY"/"Bands.lean").read_text()
+    strips = re.findall(r"^lemma strip(\d+) : Strip (.*?) (true|false) := by", lean, re.M | re.S)
+    table = [line for line in tex.splitlines() if line.startswith("$[") and line.count("&") == 5]
+    require(len(strips) == len(table) == len(ROWS))
+    for i, row in enumerate(ROWS):
+        p, q, h, k, center, a, b, r, l, ll, j, jj = row
+        label = "-" if center == -1000 else str(center)
+        cells = [f"[{p},{q}]", f"{h},{k}", f"{a},{b}", label, f"{l},{ll}", f"{j},{jj}"]
+        require(re.findall(r"\$([^$]+)\$", table[i]) == cells)
+        index, body, low = strips[i]
+        require(int(index) == i and (low == "true") == (q <= 30))
+        require(r == (-3 if p < 0 else 0 if p == 0 else 3))
+        v = 6280000+100*a+min(b*p, b*q)
+        vv = 6280000+100*a+b*q
+        numerators = (p, q, h, k, a, b, r, l, ll, j, jj, v, vv)
+        scales = (100, 100, 10000, 10000, 100000, 100000, 5, 100, 100, 100, 100, 10**7, 10**7)
+        require(body.split() == [f"({num}/{den})" for num, den in zip(numerators, scales)])
+    print("All certificate rows agree in Lean, the paper and the rational replay")
+
+
 def article_regressions():
     """Reject missing proof links as well as typos in mathematical sections."""
     from pathlib import Path
@@ -113,6 +138,7 @@ def article_regressions():
     check_links()
     tex = Path(__file__).with_name("main.tex").read_text()
     require(not paper_errors(tex))
+    check_strips(tex, Path(__file__).parent)
     bad = tex.replace("Weights.finite_guarantee", "Weights.unproved")
     errors = paper_errors(bad)
     require("untracked article reference QuantumXY.Weights.unproved" in errors)

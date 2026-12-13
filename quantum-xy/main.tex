@@ -41,7 +41,7 @@
 \newcommand{\secref}[1]{Section~\ref{p:#1}}
 % Attach a proof index entry to the subsection where the argument occurs.
 % The literal proofref lines are also checked by check_axioms.py.
-\newcommand{\proofrevision}{9849070de80ed78ba6964723dc73aa940c5e2d7c}
+\newcommand{\proofrevision}{61e427014e83a76d81da2b1e4d33ab09dbf45d2e}
 \makeatletter
 \newcommand{\proofindex}{}
 \newcommand{\indexbreak}{\g@addto@macro\proofindex{\clearpage}}
@@ -63,14 +63,14 @@
 \makeatother
 
 \title[Beyond $5/7$ for the quantum XY Hamiltonian]{Beyond $5/7$ for the quantum XY Hamiltonian:\\
-a $0.7210$ approximation with a Lean-verified guarantee}
+a $0.7220$ approximation with a Lean-verified guarantee}
 \author{Alin Galatan}
 \email{alin.galatan@gmail.com}
 \date{December 2026}
 \subjclass[2020]{Primary 68W25, 81P68. Secondary 68Q25, 90C22, 68V20}
 \keywords{quantum XY Hamiltonian, approximation algorithms, semidefinite programming, randomized
 rounding, maximum-weight matching, formal verification, Lean}
-\hypersetup{pdftitle={Beyond 5/7 for the quantum XY Hamiltonian: a 0.7210 approximation with a Lean-verified guarantee},
+\hypersetup{pdftitle={Beyond 5/7 for the quantum XY Hamiltonian: a 0.7220 approximation with a Lean-verified guarantee},
  pdfauthor={Alin Galatan},pdfsubject={Approximation algorithms for two-local Hamiltonians},
  pdfkeywords={quantum XY, semidefinite rounding, matching, approximation algorithms, Lean}}
 
@@ -80,7 +80,7 @@ rounding, maximum-weight matching, formal verification, Lean}
 \begin{abstract}
 We give a randomized algorithm for maximizing the energy of the antiferromagnetic quantum XY
 Hamiltonian on arbitrary finite graphs with nonnegative edge weights. The expected energy is at
-least $0.7210$ times the optimum over all quantum states. Every output is a pure state in which each
+least $0.7220$ times the optimum over all quantum states. Every output is a pure state in which each
 qubit is entangled with at most one other qubit. This exceeds the previous $5/7$ existence guarantee
 for such states, whose construction used an exact maximum cut.
 Our algorithm solves one vector semidefinite program and two weighted matching problems. The second
@@ -116,7 +116,7 @@ tensor product of unit vectors on disjoint singletons and pairs partitioning $V$
 For every such graph there is a distribution on block states, sampled using finitely many
 independent fair bits, whose output $\Phi$ satisfies
 \[
- \boxed{\quad \EE\,E_w(\Phi)\ \ge\ \frac{7210}{10000}\, E_w(\psi)
+ \boxed{\quad \EE\,E_w(\Phi)\ \ge\ \frac{7220}{10000}\, E_w(\psi)
        \qquad\text{for every unit vector }\psi.\quad}
 \]
 The distribution depends only on the weighted graph, not on $\psi$. Its one-coordinate sampling
@@ -168,12 +168,12 @@ Gharibian--Parekh~\cite{GP} & Single-qubit product & $0.649$\\
 Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Rounded cut or singlets & $0.674$\\
 Eriksson~\cite{Eriksson}, working paper & Entangled pairs after projection & $0.68510$\\
 Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Exact maximum cut or singlets & $5/7$\\
-\textbf{This work} & \textbf{Two matchings fixed before sampling} & $\mathbf{0.7210}$\\
+\textbf{This work} & \textbf{Two matchings fixed before sampling} & $\mathbf{0.7220}$\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-The difference from $5/7$ is exactly $47/7000$. Finding the maximum cut is the NP-hard step
+The difference from $5/7$ is exactly $27/3500$. Finding the maximum cut is the NP-hard step
 identified in~\cite[p.~23]{APS}. This is a property of that construction. It gives no hardness
 threshold at $5/7$, and our algorithm avoids the exact cut.
 
@@ -181,7 +181,7 @@ For Quantum Max Cut, Lee and Parekh~\cite{LP} used maximum-weight matching to co
 blocks of size at most two. Apte, Lee, Marwaha, Parekh and Sud~\cite{ALMPS} introduced partially
 entangled matchings and optimized rescaled edge weights. Both ideas are important here. For XY,
 in a working paper that has not been peer reviewed, Eriksson~\cite[Theorem 5.1]{Eriksson} reports $0.68510$ using the full matching bound and optimizing
-paired states for prescribed one-qubit marginals. Our gain over this benchmark is $359/10000$.
+paired states for prescribed one-qubit marginals. Our gain over this benchmark is $369/10000$.
 
 \subsection{The argument in brief}
 Our choice of pairs uses the SDP correlations before any random directions are drawn. A selected
@@ -195,7 +195,9 @@ same auxiliary correlation of the input. A sum of singlet projections bounds its
 the weight of a matching. A variance calculation at each vertex uses that correlation again, with a
 different coefficient. The optimal dual variables of the vector program determine how much of the
 variance bound to use at each vertex. A scalar inequality on each edge shows that the matching gain
-covers the remaining cost.
+covers the remaining cost. The difficult edges are those with little or no gain. There we keep
+both endpoint variables in a product bound and interpolate in the gain itself. This lets a single
+choice of the pair state work across the full correlation interval.
 
 The proof first analyzes an ideal Gaussian draw. Sections~\ref{sec:round}--\ref{sec:planar} give the
 construction and its lower bound. Sections~\ref{sec:input}--\ref{sec:comparison} compare this bound
@@ -232,12 +234,15 @@ Let $\cA$ maximize the sum of $w'_{ij}$. Let $\cB$ maximize the sum of $w'_{ij}g
 score $g_{ij}$ defined below, allowing the empty matching. The matchings are optimized separately on the padded graph, so even an originally
 isolated qubit may be paired. Put
 \[
- \ell=2/37,\quad \delta=12/37,\quad \alpha=0.9349,\quad
+ \ell=8/125,\quad \delta=44/125,\quad \alpha=0.9349,\quad
  f(t)=\alpha(1+t)-1+\ell(1-t)/4,
 \]
 \[
- \kappa(t)=\max_{s\in\{0,\pm0.62\}}\frac7{11}\bigl(1+s(2t-s)/3\bigr),
- \qquad R(t)=\delta\kappa(t)+2\ell f(t).
+ P_6(t)=1+\frac{t^2}{3}+\frac{4t^4}{45}+\frac{64t^6}{1575},\qquad
+ R(t)=\delta\kappa(t)+2\ell f(t),
+\]
+\[
+ \kappa(t)=0.6366\max_{s\in\{0,\pm3/5\}}\bigl(P_6(s)+P_6'(s)(t-s)\bigr).
 \]
 On each positive edge assign the score
 \[
@@ -250,7 +255,7 @@ f(t_{ij})$ correcting the double count of the pair itself. Ties may be resolved 
 \proofref{Rational.objective_eq, Rational.optimal, Matching.maximum, Matching.optimal}
 
 \hdr{Step 3. Sample a block state}
-Draw a uniform integer $U$ in $\{0,\ldots,2^{24}-1\}$. For $U<2684355$ return the singlet state on
+Draw a uniform integer $U$ in $\{0,\ldots,2^{24}-1\}$. For $U<2634023$ return the singlet state on
 $\cA$. Otherwise use $\cB$ and one independent table lookup $\xi_k$ per vertex, as in
 \secref{words}. Form
 \[
@@ -259,7 +264,7 @@ $\cA$. Otherwise use $\cB$ and one independent table lookup $\xi_k$ per vertex, 
 \]
 The same vector $\xi$ is used for all sites. Return the partially entangled state below. For
 analysis we first replace $\xi$ by independent standard complex Gaussians and the singlet
-probability by $c=4/25$.
+probability by $c=157/1000$.
 \proofref{Dyadic.mix24, Qubit.split_run, Grid.random_bits}
 
 \sect{The local states and their edge energies}{blocks}
@@ -295,9 +300,9 @@ squared amplitudes.
 \hdr{The partial branch}
 For $\cB$, use $s_e=1$ if $D_e\ge0$ and $-1$ otherwise. Set
 \[
- l_e=(6-s_e)/\sqrt{37},\qquad h_e=(6+s_e)/\sqrt{37}.
+ l_e=(11-2s_e)/\sqrt{125},\qquad h_e=(11+2s_e)/\sqrt{125}.
 \]
-Thus $l_eh_e=35/37$ and $h_e^2=1+\delta s_e$. Let $k$ be the number of endpoints of $ij$ paired on
+Thus $l_eh_e=117/125$ and $h_e^2=1+\delta s_e$. Let $k$ be the number of endpoints of $ij$ paired on
 edges other than $ij$. The energy on $ij$ is
 \[
  1+(1-\ell)^kD_{ij}+\mathbf1_{\{ij\in\cB\}}\delta|D_{ij}|.\tag{P}\label{eq:partial}
@@ -390,7 +395,7 @@ endpoints.
 \proofref{Gaussian.raw_even, Gaussian.raw_odd, Gaussian.signed_eq, Gaussian.absolute_eq}
 
 \sect{A lower bound for a matching chosen before rounding}{matching}
-With $c=4/25$, set $\theta=1-2\ell=33/37$, $J=4(1-c)$ and
+With $c=157/1000$, set $\theta=1-2\ell=109/125$, $J=4(1-c)$ and
 \[
  E(t)=1+F(t)-\alpha(1+t),\qquad \mathcal E(t)=J\theta E(t).
 \]
@@ -401,11 +406,13 @@ convexity of the first eight powers and $\pi>3.1415926$ give
  \sum_{k=0}^7h_k r^{2k}\big((2k+1)t-2kr\big).
 \]
 With $r=0.6171$ this affine lower bound is positive at both endpoints. Hence $E\ge0$ on $[-1,1]$.
-The first increment of $a_k$ gives
+The first three increments of $a_k$ are $2/\pi$ times $1/3$, $4/45$ and $64/1575$.
+The remaining increments are nonnegative. By convexity of $P_6$ and $0.6366<2/\pi$,
 \[
- H_*(t)\ge(2/\pi)(1+t^2/3)\ge \kappa(t).
+ H_*(t)\ge(2/\pi)P_6(t)\ge\kappa(t).
 \]
-Here $7/11\le 2/\pi$. The three affine minorants used for $\kappa$ are the scaled tangents at $0,\pm0.62$.
+Thus three rational affine functions suffice in the matching score, even though its analysis
+uses the sixth power of the correlation.
 \proofref{negative_phase, excess_nonneg, AbsPhase.lower, phase_floor}
 \hdr{A signed charge for neighboring edges}
 Figure~\ref{fig:retain} illustrates the effect we need to bound. On an edge between blocks, let
@@ -612,7 +619,7 @@ in (2) then determines how much of the term $s_i^2$ is available and how much of
 for on the incident edges.
 Choose the constants
 \[
-  \gamma=0.72101,\quad L=0.75,\quad A=0.628,\quad u_i=\frac{y_i}{1+y_i}\in[0,1/2].
+  \gamma=0.72201,\quad L=0.75,\quad A=0.6321,\quad u_i=\frac{y_i}{1+y_i}\in[0,1/2].
 \]
 For $u\in[0,1/2]$, define
 \begin{align*}
@@ -663,29 +670,33 @@ Write $Y=aK_i+bK_j$ and $S=a+b$. The two upper bounds we use are
 \[
  Y\le AS,\qquad Y\le H+Dm+\eta . \tag{4}
 \]
-Interpolate $H$ linearly between consecutive columns. For $D$ interpolate the values $A^2/H$ at the same knots.
-\[
- \begin{array}{c|rrrrrrrr}
- t&-1&0.58&0.64&0.70&0.78&0.86&0.98&1\\ \hline
- H&0.49&0.49&0.503&0.5175&0.539&0.565&0.628&0.628
- \end{array}
-\]
-First we check $(1-2u)K(u)\le H(t)(1-(1+t)u)$ for $0\le u\le1/2$. For the five knots from $0.58$ to
-$0.86$, clearing the denominator reduces this to
-\[
- 4d(u)\big[H(t)(1-(1+t)u)+L(1-2u)\big]-(1-2u)b(u)^2\ge0.
-\]
-To reproduce the check, divide this cubic by $(u-h)^2$, taking $10^5h$ respectively equal to
-$25467$, $25973$, $26558$, $27514$ and $28800$. The quotient and remainder are affine and both are
-positive at $0$ and $1/2$. This gives the desired sign. The $0.58$ bound extends to its left by
-monotonicity. At the two highest knots use $K\le A$. On each interval the factors $H(t)$ and
-$1-(1+t)u$ have opposite slopes or one is constant, so their product is concave and interpolation
-preserves the inequality.
+The table in \secref{certificate} specifies $H$ at the endpoints of each interval. Interpolate
+$H$ and $D$ separately, taking $D=A^2/H$ at each endpoint. Then $HD\ge A^2$ by convexity of the
+reciprocal. The first bound in (4) follows from $K\le A$. For the second we need two observations.
 
-Up to $t=0.98$ the factor $1-(1+t)u$ is at least $0.01$. The endpoint estimate of \secref{vertex}
-therefore gives $aK_i\le H+\eta$ and likewise $bK_j\le H+\eta$. Above $0.98$ use $K\le A=H$. Also
-$HD\ge A^2$. Apply the product bound $(aK_i)(bK_j)\le A^2m$ together with the common cap $H+\eta$ to
-get (4).
+\hdr{An endpoint bound with a shift}
+Allow a shift $s\in[0,0.3]$ and a budget $h\ge s$. We will use the inequality
+\[
+ (1-2u)(K(u)+s)\le h\big(1-(1+t)u\big),\qquad 0\le u\le1/2.
+\]
+For the zero part of the maximum defining $K$, this follows from $s\le h$ and $t\le1$.
+For the other part clear the denominator. The test is the cubic inequality
+\[
+ 4d(u)\big[h(1-(1+t)u)+(L-s)(1-2u)\big]-(1-2u)b(u)^2\ge0.
+\]
+We use $(h,s)=(H,0)$ here and a second choice for small gains below. In each case $h,s$ are
+affine on the interval and $h$ is nondecreasing. For fixed $u$ the right side of the endpoint
+bound is concave in $t$, so the two endpoints suffice.
+
+The triangle estimate of \secref{vertex} reads
+$a(1-(1+t)u_i)\le1-2u_i+4e_i$. Up to $t=0.98$ the factor multiplying $a$ is at least $0.01$.
+Since $K_i+s\le1$, we obtain $a(K_i+s)\le h+400e_i$, and similarly at $j$.
+Above $0.98$ we check $A+s\le h$ directly.
+
+\hdr{From a product bound to a sum}
+For $x,y\le h+\eta$ with $h>0$ and $xy\le hDm$, $D\ge0$, expand
+$(h+\eta-x)(h+\eta-y)\ge0$ to get $x+y\le h+\eta+Dm$.
+Apply this with $x=aK_i$, $y=bK_j$, $h=H$ and $xy\le A^2m$ to conclude (4).
 \proofref{endpoint_cap, pair_cap, Row.covered}
 \hdr{The cross term}
 Put $X=bu_i+au_j$, $D_q=q+q'-qq'$ and $N=(1+y_i)(1+y_j)/4$. Then
@@ -694,7 +705,11 @@ Put $X=bu_i+au_j$, $D_q=q+q'-qq'$ and $N=(1+y_i)(1+y_j)/4$. Then
  m\le X\le S/2-(1-\beta)m+\eta.
 \]
 The lower bound follows from $X^2\ge4mu_i u_j\ge m^2$. For the upper bound multiply $2u_i(1-\beta
-a)\le1-a+4e_i$ by $b$ and its counterpart by $a$. Add and use $u_i+u_j\le1$.
+a)\le1-a+4e_i$ by $b$ and its counterpart by $a$. Before using $u_i+u_j\le1$, retain the
+stronger inequality
+\[
+ X\le S/2-m+\beta m(u_i+u_j)+2(e_i+e_j).
+\]
 
 Define $f_0=2\alpha-2+\ell/2$, $f_1=2-\ell$. The affine charge obeys
 \[
@@ -715,69 +730,144 @@ For each positive edge, with the notation above,
 
 The term $4c$ is paid by the singlet branch, while $\mathcal E$ and $JG_{ij}$ are paid by the
 partial branch. The residual is small in expectation by~\eqref{eq:residual}. To prove the lemma, it
-suffices to show $Y\le4c+\mathcal E(t)+JG+12\eta$. The sign of $2G-\ell f_1$ determines which bound
-on $X$ to insert in (5).
+suffices to show $Y\le4c+\mathcal E(t)+JG+12\eta$. At $G=\ell f_1/2$ the cross term
+$X$ cancels in (5). We use the lower bound on $X$ above this point. Below it, we interpolate
+between two inequalities, one at zero and one at the cancellation point.
 \proofref{edge_scalar, edge_cost}
 
 \sect{The finite certificate on the whole correlation interval}{certificate}
-In each row let $W_0$ be $4c$ plus the indicated lower bound on $\mathcal E$. Let $R_0$ be $R$ with
-$\kappa$ replaced by its tangent term at $-0.62$ in the first row and at $0.62$ in the others. Split
-the last row also at $0.86$ and $0.98$.
+Set $W=4c+a_0+a_1t$. For $R_0$ keep one tangent in $\kappa$, at $-3/5$ in the first row, $0$ in
+the second and $3/5$ elsewhere. The table scales each column as indicated. Interpolate $H,\lambda,\mu$
+linearly from their values at $t_-,t_+$. At a shared endpoint either row works.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$100[t_-,t_+]$ & $10^4 H$ & $10^5(a_0,a_1)$ & $10^3r$ & $100\lambda$ & $100\mu$\\
+\midrule
+$[-100,0]$ & $4100,4100$ & $19000,19000$ & $-$ & $180,380$ & $240,400$\\
+$[0,30]$ & $4450,4450$ & $18005,-37596$ & $265$ & $260,260$ & $295,295$\\
+$[30,42]$ & $4420,4614$ & $16154,-31731$ & $360$ & $365,320$ & $388,341$\\
+$[42,51]$ & $4614,4777$ & $11943,-21672$ & $470$ & $320,295$ & $341,311$\\
+$[51,59]$ & $4777,4939$ & $6669,-11371$ & $550$ & $295,275$ & $311,288$\\
+$[59,64]$ & $4939,5050$ & $0,0$ & $0$ & $275,259$ & $288,276$\\
+$[64,69]$ & $5050,5169$ & $-6520,10185$ & $665$ & $259,243$ & $276,265$\\
+$[69,75]$ & $5169,5327$ & $-15591,23314$ & $715$ & $243,230$ & $265,255$\\
+$[75,85]$ & $5327,5635$ & $-39146,54285$ & $800$ & $227,201$ & $255,245$\\
+$[85,98]$ & $5635,6321$ & $-39146,54285$ & $800$ & $201,178$ & $245,240$\\
+$[98,100]$ & $6321,6321$ & $-39146,54285$ & $800$ & $170,165$ & $240,240$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For $t\le0$ use $F(t)\ge t$. In the other rows use the supporting line of \secref{matching}
+at the indicated $r$, with $r=0$ denoting the bound $\mathcal E\ge0$. Comparing affine functions
+at $t_-,t_+$ gives $W\le4c+\mathcal E(t)$. Also $R_0\le R$. Set
 \[
- \begin{array}{c|l|c}
- [p,q]&\text{Lower bound on }\mathcal E(t)&\text{Interior knots}\\ \hline
- {[-1,0]}&0.19(1+t)&\\
- {[0,0.45]}&0.022+0.24(0.45-t)&\\
- {[0.45,0.58]}&0.0082-0.159(t-0.52)&\\
- {[0.58,0.64]}&0&\\
- {[0.64,0.70]}&0.0025+0.104(t-0.665)&\\
- {[0.70,0.78]}&0.0077+0.194(t-0.70)&\\
- {[0.78,1]}&0.0435+0.554(t-0.80)&0.86,\ 0.98
- \end{array}
+ d_0=\ell f_0,\quad d_1=\ell f_1,\quad g_*=\frac{d_1}{2},\quad
+ \sigma=\beta+0.001,\quad D_0=2S-2X-m,\quad M_0=R_0m-d_0 S-d_1 X.
 \]
-For the six nonnegative intervals, use the affine bound of \secref{matching} with $r$ equal to
-$0.45$, $0.52$, $0.6171$, $0.665$, $0.70$ and $0.80$, respectively. After multiplication by
-$J\theta$, check the two endpoints of each interval. For negative $t$ use $F(t)\ge t$.
+Then $M_0\le D_0G$ by (5), and $D_0\ge0$ since $X\le S/2$ and $2m\le S$.
 \proofref{Row.covered, Row.first_poly}
 
-\hdr{Case $2G\ge\ell f_1$}
+\hdr{Large gains, $G\ge g_*$}
 If $G\ge1/5$ or $\eta\ge1/8$, use $Y\le2A$ directly. Otherwise put $D_1=2Z-3m\ge1/4$. The lower
-bound on $D_1$ follows by substituting $2m\le Z+\eta$ and $\eta<1/8$. The polynomial to be checked
-is
+bound follows by substituting $2m\le Z+\eta$ and $\eta<1/8$. The polynomial to check is
 \[
- \left(W_0-\frac{AZ+H+Dm}{2}\right)D_1+
- J\big((R_0-\ell f_1)m-\ell f_0 Z\big)\ge0. \tag{7}
+ \left(W-\frac{AZ+H+Dm}{2}\right)D_1+
+ J\big((R_0-d_1)m-d_0 Z\big)\ge0. \tag{7}
 \]
-Insert $X=m$ in (5) as a lower bound. Replacing $S$ by $Z$ costs at most $(2G+\ell
-f_0)\eta\le3D_1\eta$ since $0\le2G+\ell f_0\le2/5$. Hence the last parenthesis in (7) is at most
-$D_1(G+3\eta)$. Average the two bounds (4) and use $S\le Z+\eta$ to finish this case.
+Insert $X=m$ in (5) as a lower bound. Replacing $S$ by $Z$ costs at most $(2G+d_0)\eta\le
+3D_1\eta$ since $0\le2G+d_0\le2/5$. Hence the last parenthesis in (7) is at most
+$D_1(G+3\eta)$. Average the two bounds (4) and use $S\le Z+\eta$ and $3J+1\le12$.
 
-\hdr{Case $2G\le\ell f_1$}
-Put $V_m=1+(1-\beta+0.001)m$, $B=\ell(f_0+f_1/2)$ and
-$N_0=R_0+\ell f_1(1-\beta)-B(\beta+0.001)$.
-After bringing the $X$ terms in (5) to the same side, the coefficient $2G-\ell f_1$ is now
-nonpositive. The upper bound on $X$ gives $N_0m-B\le V_m(G+3\eta)$. For $m\le m_c=0.45$ take $Q=AZ$
-in the first row and $Q=H+Dm$ otherwise. Above $m_c$ take $Q=AZ$. Check $0<B\le N_0m_c$ and $W_0\ge
-Q(B/N_0)$ on the first piece. For $m\ge B/N_0$, use
-\[
- (W_0-Q(m))V_m+J(N_0m-B)\ge0. \tag{8}
-\]
-Concavity reduces (8) to the threshold, both sides at $m_c$, and $1$. Thus $Y\le Q+\eta\le
-W_0+J(G+3\eta)+\eta$, as required.
-\proofref{Row.small_product, Row.large_product, edge_scalar}
+\hdr{Small gains, $0\le G\le g_*$}
+We prove two bounds on the same edge.
+\begin{align}
+ Y&\le W+\lambda M_0+2\eta, \tag{8}\\
+ Y&\le W+Jg_*+\mu(M_0-D_0g_*)+2\eta. \tag{9}
+\end{align}
+The table has $0\le\lambda\le\mu\le5$. Multiply (8) by $g_*-G$ and (9) by $G$, then
+substitute $M_0\le D_0G$. The terms involving $D_0$ sum to at most
+$-(\mu-\lambda)D_0 G(g_*-G)\le0$. Dividing by $g_*>0$ gives $Y\le W+JG+2\eta$.
+The two bounds may thus use different multipliers.
+\proofref{pay_between, edge_scalar}
 
-\hdr{Certifying the interpolation}
-Every test in (7), the cleared threshold and the endpoint tests in (8) is a product of affine
-expressions plus affine terms in $t$. With $t=(1-z)p+zq$, expand it as
+\hdr{At the cancellation point}
+Let $B=d_0+g_*$ and $T_0=d_0+d_1$. Put $(Q_0,Q_1)=((A+H)/2,(A\sigma+D)/2)$ in the
+first two rows and $(H,D)$ in all later rows. By (4), $Y\le Q_0+Q_1m+\eta$. The table satisfies
 \[
- (1-z)^2 P(p,p)+z(1-z)[P(p,q)+P(q,p)]+z^2 P(q,q).
+ Q_0+\mu T_0\le W+Jg_*,\qquad Q_1\le\mu(R_0+g_*-T_0\sigma).
 \]
-Here $P(a,b)$ takes the first factor and the affine remainder at $a$, and the second factor at $b$.
-For (7), the three coefficients in this display are quadratics in $m$ with positive leading
-coefficients and nonpositive discriminants. For the other tests the three coefficients are
-nonnegative rationals. This proves Lemma~\ref{lem:edge}. The nine strips in \texttt{Bands.lean}
-check these comparisons by rational arithmetic inside Lean.
-\proofref{edge_cost}
+Since $M_0-D_0g_*=(R_0+g_*)m-T_0S$ and $S\le1+\sigma m+\eta$, these two tests imply (9)
+using $\mu T_0\le1$.
+
+\hdr{At zero gain in the first two rows}
+Here we check
+\[
+ Q_0+\lambda B\le W,\qquad
+ Q_1\le\lambda\big(R_0+d_1(1-\beta)-B\sigma\big).
+\]
+Use $X\le S/2-(1-\beta)m+\eta$ and $S\le1+\sigma m+\eta$ in $M_0$ to obtain (8).
+The error is at most $(1+\lambda(B+d_1))\eta\le2\eta$.
+\proofref{pay_pivot, edge_scalar}
+
+\hdr{At zero gain in the remaining rows}
+Replacing $u_i+u_j$ by $1$ in the triangle estimate can lose too much when the endpoints are
+asymmetric. To preserve this information, shift the price by $\lambda B$. Write
+\[
+ K_\lambda(u)=K(u)+\lambda B,\qquad V(t)=\min\{W(t),W(t_+)\}.
+\]
+Thus $V$ is affine and nondecreasing. Apply the shifted endpoint bound of \secref{reduction} with
+$(h,s)=(V,\lambda B)$. In addition, we check
+\[
+ K_\lambda(u)^2\le V\lambda\big[R_0+d_1(1-(1+t)u)\big]\qquad (0\le u\le1/2). \tag{10}
+\]
+Averaging (10) at $u_i,u_j$ bounds $K_\lambda(u_i)K_\lambda(u_j)$ by
+$V\lambda[R_0+d_1(1-\beta(u_i+u_j))]$.
+Apply the product argument to $aK_\lambda(u_i),bK_\lambda(u_j)$ with common bound $V+\eta$.
+\[
+ Y+\lambda B S\le V+\eta+
+ \lambda\big[R_0+d_1(1-\beta(u_i+u_j))\big]m .
+\]
+This is where the shift pays for the constant part of the charge. The stronger bound on $X$ in
+\secref{reduction} gives
+\[
+ \big[R_0+d_1(1-\beta(u_i+u_j))\big]m-BS
+ \le M_0+2d_1(e_i+e_j).
+\]
+Since $V\le W$ and $2\lambda d_1(e_i+e_j)\le\eta$, this proves (8).
+\proofref{Row.price_product, edge_cost}
+
+\hdr{Verifying the table}
+Here are the details needed to check the continuum of parameters using rational arithmetic.
+For (10) first use the affine bound $K(u)\le 0.69625-0.18u$. Clearing $4d(u)$ gives a cubic,
+as for the shifted endpoint bound. For each of these cubics $p(u)$, divide by $(u-u_0)^2$.
+The quotient and remainder are affine and nonnegative at $0$ and $1/2$. The rational centers
+$u_0$ are listed in \texttt{Cap.lean} and \texttt{Bands.lean}. They can also be found by rounding
+the location of the interior local minimum to seven decimal places. At the two highest knots use $K\le A$ for
+the endpoint bounds.
+\proofref{price_roof, endpoint_cap}
+
+With the affine bound substituted, the left side of (10) is convex in $u$ and the right side is
+affine. Check $u=0,1/2$. For each of these two values, the bracket in (10) is nonnegative and
+nondecreasing in $t$, while $\lambda$ is nonincreasing. The product $V\lambda$ is concave, and
+its chord has nonpositive slope. Multiplying that chord by the bracket gives a concave lower
+bound. The left side is convex in $t$, so the checks at $t_-,t_+$ suffice. Likewise each product on
+the right of a test for $Q_1$ has factors with opposite slopes or one constant factor. The
+tests for $Q_0$ are affine.
+\proofref{Row.price_square, Row.price_product}
+
+Finally, write $t=(1-z)t_-+zt_+$. In (7) take the first factor and the affine remainder at $t_x$ and
+the second factor at $t_y$, calling the result $P_{xy}(m)$ for $x,y\in\{-,+\}$. The left side of (7) is
+\[
+ (1-z)^2 P_{--}(m)+z(1-z)[P_{-+}(m)+P_{+-}(m)]+z^2 P_{++}(m).
+\]
+All three quadratics in $m$ have positive leading coefficients and nonpositive discriminants.
+The eleven checks in \texttt{Bands.lean} verify these claims inside Lean.
+Together with $G=G_{ij}+e_i+e_j$ and $12\cdot4000+J\le60000$, this proves Lemma~\ref{lem:edge}.
+\proofref{Row.first_poly, Row.covered, edge_cost}
 
 \sect{Combining the local inequalities}{comparison}
 \begin{proposition}[Uniform margin]\label{prop:margin}
@@ -785,7 +875,7 @@ On the normalized padded graph, take any feasible vector family with SDP objecti
 $10^{-22}$ and any maximizer in each matching problem. For every unit input $\psi$, the ideal
 mixture satisfies
 \[
-  (1-c)P+cC\ \ge\ 0.7210\,E'(\psi)+10^{-6}.
+  (1-c)P+cC\ \ge\ 0.7220\,E'(\psi)+10^{-6}.
 \]
 \end{proposition}
 \begin{proof}
@@ -814,7 +904,7 @@ computed value $\Ee t$ costs at most $\epsilon$ in the objective. We obtain
 \[
  (1-c)P+cC\ge\gamma(1+2p)-(1-c)\alpha\epsilon-30000\sqrt{2\epsilon}.
 \]
-Take $\epsilon=10^{-22}$. For $1+2p\ge1$ this leaves $10^{-6}$ of slack over $0.7210(1+2p)$. For
+Take $\epsilon=10^{-22}$. For $1+2p\ge1$ this leaves $10^{-6}$ of slack over $0.7220(1+2p)$. For
 $1+2p\le1$, use $\Ee t\ge-\epsilon$ and nonnegativity of the surplus, bonus and matching weight. The
 mixture is then at least $0.9$. Thus the estimate with slack holds for every unit input.
 \end{proof}
@@ -990,13 +1080,13 @@ unit states have absolute value at most three by Cauchy--Schwarz. In particular 
 and $C=1+2M\ge0$.
 \proofref{Qubit.average_lower, Weights.edge_bound, Qubit.bell_expectation}
 
-The last word sets the singlet probability to $p_0=2684355/2^{24}\ge c$. Combining
+The last word sets the singlet probability to $p_0=2634023/2^{24}\ge c$. Combining
 Proposition~\ref{prop:margin} with the loss on the partial branch and the change in probability
 gives
 \begin{align*}
  \EE E'(\Phi)&=(1-p_0)P_{\rm fin}+p_0 C\\
  &\ge (1-c)P+c C-(1-c)2\cdot10^{-7}-3(p_0-c)\\
- &\ge 0.7210\,E'(\psi)+5\cdot10^{-7}.
+ &\ge 0.7220\,E'(\psi)+5\cdot10^{-7}.
 \end{align*}
 These expectations use the uniform laws on the independent words. The proof never chooses a state
 after seeing the input $\psi$.
@@ -1008,9 +1098,9 @@ The extra oriented weight is at most $T/10^8$. For any unit state $\phi$, the ed
  \big|T'E'(\phi)-2E_w(\phi)\big|\le3T'/10^8.
 \]
 Use the lower inequality at the input and the upper inequality at every output. The total cost is at
-most $3(1+0.7210)T'/10^8$, covered by the margin $5T'/10^7$. This proves
+most $3(1+0.7220)T'/10^8$, covered by the margin $5T'/10^7$. This proves
 \[
-  \EE E_w(\Phi)\ge0.7210\,E_w(\psi)
+  \EE E_w(\Phi)\ge0.7220\,E_w(\psi)
 \]
 for the original weights on the original register. If $T=0$, nonnegativity forces every weight to
 vanish. The all-zero basis vector is a product of one-site unit states and has energy zero.
@@ -1147,7 +1237,7 @@ ECCC TR16-141, 2016.
 \section{Formal statements and reproducibility}\label{app:lean}
 The formalization uses Lean~4.36.0 and Mathlib v4.36.0. All declaration names below are relative to
 the namespace \code{QuantumXY}. The proof sources are pinned to
-\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{9849070de}}. The principal statements are in
+\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{61e427014}}. The principal statements are in
 \href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L483-L599}{\code{QuantumXY.lean}}.
 
 \begin{center}\small
@@ -1182,7 +1272,7 @@ the objective gap in Proposition~\ref{prop:margin}.
 \toprule
 Step & Quantity & Bound\\
 \midrule
-Proposition~\ref{prop:margin} & Margin above $0.7210 E'(\psi)$ & $\ge 10^{-6}$\\
+Proposition~\ref{prop:margin} & Margin above $0.7220 E'(\psi)$ & $\ge 10^{-6}$\\
 Sections~\ref{p:words}--\ref{p:transfer} & Loss from replacing the Gaussian & $\le(1-c)\,2\cdot10^{-7}$\\
 \secref{transfer} & Loss from changing the mixture & $\le3(p_0-c)$\\
 \secref{transfer} & Remaining margin before removing padding & $\ge 5\cdot10^{-7}$\\

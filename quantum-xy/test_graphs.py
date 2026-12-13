@@ -8,11 +8,9 @@ import numpy as np
 from scipy.linalg import eigh
 from scipy.optimize import minimize
 from scipy.special import hyp2f1
-from verify import alpha, c, A, boost, loss, rho
-from refinement import g, L, A as refined_cap
+from verify import alpha, c, A, boost, loss, rho, L, abs_scale
 
-alpha, c, A, boost, loss, rho = map(float, (alpha, c, A, boost, loss, rho))
-g, L, refined_cap = map(float, (g, L, refined_cap))
+alpha, c, A, boost, loss, rho, L, abs_scale = map(float, (alpha, c, A, boost, loss, rho, L, abs_scale))
 rng = np.random.default_rng(20261213)
 
 def optimum(n, edges):
@@ -97,7 +95,9 @@ def check(W):
     q, qp = w/d[I], w/d[J]
     def charge(x):
         return alpha*(1+x)-1+loss*(1-x)/4
-    floor = (7/11)*(1+np.maximum(0,.62*(2*np.abs(t)-.62)/3))
+    def line(r):
+        return 1+r*(2*t-r)/3+4/45*r**3*(4*t-3*r)+64/1575*r**5*(6*t-5*r)
+    floor = abs_scale*np.maximum(1, np.maximum(line(-.6), line(.6)))
     reward = boost*floor + 2*loss*charge(t)
     potential = reward - loss*(charge(y[I])/q+charge(y[J])/qp)
     race = w/(d[I]+d[J]-w)
@@ -120,8 +120,8 @@ def check(W):
                 common = sum(W[u,v] for u in a for v in b)
                 joint[k] += w[f]*w[h]*(1/rates[f]+1/rates[h])/(rates[f]+rates[h]-common)
     exterior = covered[I]+covered[J]-2*prob
-    # Use just the first two positive terms of the absolute cosine series.
-    paired_lb = prod+dot(boost*prob*(2/np.pi)*(1+t*t/3)
+    # Use just the first four positive terms of the absolute cosine series.
+    paired_lb = prod+dot(boost*prob*(2/np.pi)*(1+t*t/3+4/45*t**4+64/1575*t**6)
                          - (loss*exterior-loss**2*joint)*F)
     r = dot(t)
     p = dot(x)
@@ -129,10 +129,9 @@ def check(W):
     a_j = 2*w/(Y[J]+d[J])
     sla = np.diag(W@G@W)+(W**2*z).sum(axis=1)-2*(d*s)**2
     u = y/(1+y)
-    price = np.maximum(0,(rho-2*c+2*rho*u)**2/(4*((1-c)*alpha-rho+rho*u*u))-rho)
     cross = a_j*u[I]+a_i*u[J]
-    base = (1-c)*alpha-g*(1-u)-L*u*(1-u)
-    K = np.maximum(0,(2*c-2*g+L*(1-2*u))**2/(4*base)-L)
+    base = (1-c)*alpha-rho*(1-u)-L*u*(1-u)
+    price = np.maximum(0,(2*c-2*rho+L*(1-2*u))**2/(4*base)-L)
     checks = [
         A-price.max(), (cross-a_i*a_j).min(),
         ((a_i+a_j)/2-(1-t)/2*a_i*a_j-cross).min(),
@@ -142,9 +141,7 @@ def check(W):
         (1+(1+t)*a_i*a_j/2-a_i-a_j).min(),
         (4*c+4*(1-c)*((1-2*loss)*excess+extra)-a_i*price[I]-a_j*price[J]).min(),
         (1-covered).min(), (exterior-2*joint).min(), paired_lb-enhanced,
-        (1-c)*enhanced+c*tier-rho*e, refined_cap-K.max(),
-        (4*c+4*(1-c)*((1-2*loss)*excess+extra)-a_i*K[I]-a_j*K[J]).min(),
-        (1-c)*enhanced+c*tier-g*e]
+        (1-c)*enhanced+c*tier-rho*e]
     if gap>1.e-5 or min(checks)<-1.e-5 or not np.isfinite(checks).all():
         raise ValueError((gap,checks,W))
     return max(enhanced,tier)/e,((1-c)*enhanced+c*tier)/e,gap,paired_lb-prod

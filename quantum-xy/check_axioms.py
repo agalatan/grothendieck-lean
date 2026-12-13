@@ -53,8 +53,11 @@ REQUIRED = {
     "QuantumXY.pair_cap",
     "QuantumXY.Row.first_poly",
     "QuantumXY.Row.covered",
-    "QuantumXY.Row.small_product",
-    "QuantumXY.Row.large_product",
+    "QuantumXY.price_roof",
+    "QuantumXY.Row.price_square",
+    "QuantumXY.Row.price_product",
+    "QuantumXY.pay_pivot",
+    "QuantumXY.pay_between",
     "QuantumXY.Graph.cover_le",
     "QuantumXY.Graph.signed_loss",
     "QuantumXY.signed_sum",
@@ -267,7 +270,7 @@ def paper_errors(tex):
                 if full_name not in REQUIRED:
                     errors.append(f"untracked article reference {full_name}")
                 refs.add(full_name)
-    for name in ("Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
+    for name in ("pay_between", "pay_pivot", "Row.price_product", "Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
                  "Weights.zero_energy", "Weights.from_estimates", "Rational.optimal",
                  "Weights.from_matrix", "Elliptope.feasible_rows", "Qubit.run_product",
                  "Weights.benchmarks", "Grid.moments", "Chord.primal", "Qubit.finite_bound"):
