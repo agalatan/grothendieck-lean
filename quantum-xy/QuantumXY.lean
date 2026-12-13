@@ -1,4 +1,5 @@
-import QuantumXY.Variance
+import QuantumXY.Qubit
+import QuantumXY.Primal
 import QuantumXY.Series
 import QuantumXY.LocalCheck
 import QuantumXY.Pairs
@@ -87,8 +88,9 @@ theorem explicit_comparison {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q
       (1-c)*G.paired v signedMoment absoluteMoment both + c*(1+2*m) - 1 / 10^6 :=
   P.approximation G hψ loopless spectral D hv hgap signed_phase absolute_phase hj hopt le_rfl
 
-/-- The covariance comparison with explicit local certificate and matching
-inputs. The per-edge table is independent of the quantum input. -/
+/-- Conditional covariance comparison. The inputs `cert`, `best`, `optimal`
+and `weighted` are hypotheses. The separate integer replay checks the scalar
+inequalities underlying `cert` outside Lean. The table is state independent. -/
 theorem covariance_comparison {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i = 0)
     {m : ℝ} (spectral : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
       (∀ i j, keep i j = 0 ∨ keep i j = 1) →
@@ -143,4 +145,59 @@ theorem covariance_comparison {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G
   rw [he, Graph.arc_mul] at hw
   linarith only [hw]
 
+/-- The input vector need not maximize the Hamiltonian. For any accurate
+primal family, the only nonlocal quantum input is the spectral bound. -/
+theorem primal_score (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
+    {ψ : H} (hψ : ‖ψ‖ = 1) {m : ℝ}
+    (spectral : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
+      (∀ i j, keep i j = 0 ∨ keep i j = 1) →
+      G.arc (fun i j => keep i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤ 2*m)
+    {v : V → EuclideanSpace ℝ V} (hv : G.Primal v (1/10^22)) :
+    7210/10000 * P.xyEnergy G ψ ≤ G.mixture signedMoment v m - 1/10^6 := by
+  obtain ⟨g,_,hinner⟩ := Graph.compress (P.vectors ψ)
+  have hg : P.Gram ψ g := by
+    intro i j
+    rw [hinner]
+    exact P.gram ψ i j
+  simp only [P.expectation hg,neg_mul,neg_neg] at spectral
+  have hs := P.spin G hψ hg loopless spectral
+  have he : P.xyEnergy G ψ = G.energy g := by
+    unfold xyEnergy Graph.energy
+    simp only [P.expectation hg,neg_mul,sub_neg_eq_add,Graph.arc_add,Graph.arc_const,Graph.arc_mul]
+  rw [he]
+  exact hs.primal_score hμ loopless hv
+
 end QuantumXY.Pauli
+
+noncomputable section
+namespace QuantumXY.Qubit
+
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : Graph V)
+
+/-- The normalized operator I − XX − YY averaged over edges. -/
+def hamiltonian (ψ : State V) : State V :=
+  ∑ i, G.μ i • ∑ j, G.q i j • (ψ - (X i (X j ψ) + Y i (Y j ψ)))
+
+theorem expectation {ψ : State V} (hψ : ‖ψ‖ = 1) :
+    inner ℝ ψ (hamiltonian G ψ) = (operators V).xyEnergy G ψ := by
+  simp only [hamiltonian,inner_sum,real_inner_smul_right,inner_sub_right,
+    real_inner_self_eq_norm_sq,hψ,one_pow]
+  rfl
+
+/-- The same primal family works simultaneously for every unit vector of
+the complex qubit register. The spectral inequality is still a hypothesis.
+This is an existence theorem for a score, with no runtime assertion. -/
+theorem simultaneous (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0) :
+    ∃ v : V → EuclideanSpace ℝ V, G.Primal v (1/10^22) ∧
+      ∀ (m : ℝ) (ψ : State V), ‖ψ‖ = 1 →
+        (∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
+          (∀ i j, keep i j = 0 ∨ keep i j = 1) →
+          G.arc (fun i j => keep i j * (-inner ℝ ψ ((operators V).pair ψ i j) +
+            (operators V).z ψ i j - 1)) ≤ 2*m) →
+        7210/10000 * inner ℝ ψ (hamiltonian G ψ) ≤ G.mixture signedMoment v m - 1/10^6 := by
+  obtain ⟨v,hv⟩ := G.exists_primal (show (0 : ℝ) ≤ 1/10^22 by norm_num)
+  refine ⟨v,hv,fun m ψ hψ spectral => ?_⟩
+  rw [expectation G hψ]
+  exact (operators V).primal_score G hμ loopless hψ spectral hv
+
+end QuantumXY.Qubit

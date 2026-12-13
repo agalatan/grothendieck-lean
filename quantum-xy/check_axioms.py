@@ -83,6 +83,18 @@ REQUIRED = {
     "QuantumXY.Refined.finite",
     "QuantumXY.Pauli.covariance_comparison",
     "QuantumXY.Pauli.approximation",
+    "QuantumXY.Graph.compress",
+    "QuantumXY.Graph.exists_max",
+    "QuantumXY.Graph.optimal_psd",
+    "QuantumXY.Graph.psd_constraints",
+    "QuantumXY.Graph.psd_dual",
+    "QuantumXY.Graph.exists_dual",
+    "QuantumXY.Graph.exists_primal",
+    "QuantumXY.Graph.Spin.primal_score",
+    "QuantumXY.Qubit.operators",
+    "QuantumXY.Pauli.primal_score",
+    "QuantumXY.Qubit.expectation",
+    "QuantumXY.Qubit.simultaneous",
 }
 
 
