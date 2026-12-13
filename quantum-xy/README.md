@@ -1,6 +1,6 @@
 # Beyond 5/7 for the quantum XY Hamiltonian
 
-[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Main Lean theorems](QuantumXY.lean) · [CI workflow](../.github/workflows/quantum-xy.yml)
+[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Main Lean theorems](QuantumXY.lean) · [CI workflow](https://github.com/agalatan/grothendieck-lean/blob/master/.github/workflows/quantum-xy.yml) · [License](#license)
 
 We give a randomized **0.7210 approximation** for the antiferromagnetic quantum XY
 Hamiltonian. On any finite loopless graph with nonnegative weights, it produces a
@@ -52,7 +52,7 @@ The final five rows track earlier versions and the current theorem in this repos
 | --- | --- | ---: |
 | 2019 | [Gharibian and Parekh, Theorem 6](https://arxiv.org/pdf/1909.08846#page=8) used Gaussian rounding to produce product states. | 0.649 |
 | 2025–26 | [Apte, Parekh and Sud, Corollary 7](https://arxiv.org/pdf/2506.03441#page=23) combined product states and a singlet matching. [Bakshi, Basu, Kothari and Li](https://arxiv.org/abs/2605.14994) proved the required spectral conjecture in 2026. | 0.674 |
-| 10 Dec 2026 | [Eriksson, working paper v1, Theorem 5.1](https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/) reports a bound using two-qubit states with prescribed marginals and the matching theorem. | 0.68510 |
+| 10 Dec 2026 | [Eriksson, working paper v1 (not peer reviewed), Theorem 5.1](https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/) reports a bound using two-qubit states with prescribed marginals and the matching theorem. | 0.68510 |
 | 13 Dec 2026 | [First proof, §5](https://github.com/agalatan/grothendieck-lean/blob/5796b19a15216f58bdded7b854b139c3e28f0e65/quantum-xy/main.pdf#page=6) with parameters that can be checked by hand. | 0.700 |
 | 13 Dec 2026 | [First Lean certificate, PR #1404](https://github.com/agalatan/grothendieck-lean/pull/1404) coupled the local spin variance to the dual vector SDP. | 0.709 |
 | 13 Dec 2026 | [PR #1414](https://github.com/agalatan/grothendieck-lean/pull/1414) added partially entangled pairs to the planar state. | 0.7165 |
@@ -65,7 +65,7 @@ The final five rows track earlier versions and the current theorem in this repos
 [verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/4595115e719afa7136fc8bab4a6bbdad6a82b7c8/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
 
-* [`Weights.finite_guarantee`](QuantumXY.lean) constructs a table for the vertex type, then supplies rational unit vectors and both matchings for every positive-total instance. Every draw is normalized and [factors into local unit states](QuantumXY/TensorBlocks.lean) over a [partition into singletons and pairs](QuantumXY/Partition.lean). [`Weights.zero_output`](QuantumXY.lean) covers zero total.
+* [`Weights.finite_guarantee`](QuantumXY.lean) proves that a table for the vertex type exists and that, for every positive-total instance, rational unit vectors and both matchings exist for which the guarantee holds. This is an existence statement. The algorithmic statements are [`Weights.finite_for`](QuantumXY.lean), [`Weights.from_matrix`](QuantumXY.lean) and [`Weights.from_estimates`](QuantumXY.lean) below, which accept any data computed to the stated accuracy. Every draw is normalized and [factors into local unit states](QuantumXY/TensorBlocks.lean) over a [partition into singletons and pairs](QuantumXY/Partition.lean). [`Weights.zero_output`](QuantumXY.lean) covers zero total.
 * For rational weights, [`Weights.from_matrix`](QuantumXY.lean) accepts a feasible unit-diagonal positive semidefinite matrix within $10^{-24}$ of the optimum of the normalized, padded objective and a rational factor whose Gram matrix differs entrywise by at most $10^{-25}$. Lean proves the inner and outer radii for weak optimization, repairs the approximate rows to exact rational unit vectors and controls the objective loss.
 * For rational weights, [`Weights.from_estimates`](QuantumXY.lean) gives an alternative starting from a feasible unit-vector solution. Both versions accept **any** rational estimates within their stated error bounds, any allocation satisfying the ticket counts for the estimated Gaussian cell masses, and any maximizers of the two rational matching objectives. [`Weights.finite_for`](QuantumXY.lean) gives the underlying comparison for real edge weights.
 * [`Qubit.run`](QuantumXY.lean) is the state sampled from the finite law. [`Qubit.meanRun`](QuantumXY.lean) averages its energy over the uniform words. The continuous Gaussian draw is an intermediate proof device.
@@ -84,8 +84,8 @@ The index that follows links the steps of the argument to individual lines of Le
 The result is a randomized reduction with explicit numerical tolerances. It
 uses a single vector SDP and two matching problems. The finite sampler has
 a polynomial table-size bound and uses exactly $nk+24$ fair bits when all
-words are drawn. With $K=10^{20}(n+1)$ there are at most $8K(2K^2+1)^2$
-entries in the single-coordinate table. This is a theoretical construction
+words are drawn. With the grid scale $\Omega=10^{20}(n+1)$ there are at most
+$8\Omega(2\Omega^2+1)^2$ entries in the single-coordinate table. This is a theoretical construction
 with very large constants.
 
 Section 8 cites the external algorithms for weak SDP optimization, weighted
@@ -93,15 +93,17 @@ matching and Gaussian probabilities. The Lean proof verifies the approximation
 math and the accuracy needed from these routines. It does not implement these
 solvers or certify an end-to-end bit-complexity bound for them.
 
-### Separate research
+## License
 
-The [archived covariance experiment](https://github.com/agalatan/grothendieck-lean/blob/64cae3c122823a57ce10851cf8f923160391de5f/quantum-xy/main.pdf#page=17) studies a
-conditional 0.7308 comparison. It is outside this article. Its interval
-checker and conditional Lean modules supply no premise to the 0.7210 proof.
+The Lean code and the scripts in this folder are released under the Apache License 2.0 ([`LICENSE`](LICENSE)).
+The text of the article (`main.tex`, `main.pdf`) is released under CC BY 4.0
+([creativecommons.org/licenses/by/4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 ## Replay
 
-From `quantum-xy/` with the pinned toolchain and Mathlib dependencies, run
+The folder is a self-contained Lake package (`QuantumXY`, Mathlib only, Lean v4.36.0). Nothing else in the
+repository is needed. To build it from a fresh copy of the folder, install
+[elan](https://github.com/leanprover/elan), then run from the folder
 
 ```sh
 lake exe cache get
@@ -112,6 +114,10 @@ python3 verify.py
 python3 audit.py
 ```
 
+`lake exe cache get` downloads the compiled Mathlib of the pinned revision (`lake-manifest.json`), so only the
+package's own modules are compiled. The last line of `check_axioms.py` reads
+`OK: … standard axioms only`.
+
 [The audit](Axioms.lean) checks every declaration in every package module,
 including private lemmas. Only `propext`, `Classical.choice` and `Quot.sound`
 are allowed. [The report checker](check_axioms.py) checks the proof references in the
@@ -119,29 +125,38 @@ mathematical sections and rejects untracked names. The links help
 readers compare statements with the prose. The checker does not interpret
 natural language.
 
-The independent diagnostics include rational arithmetic, the separate
-[C++17 interval checker](covariance.cpp) and regression tests for missing
-proofs and extra axioms. The optional `python3 test_graphs.py` compares
+The Python scripts use exact rational arithmetic and the standard library only. They are independent
+diagnostics, not premises of the Lean proof.
+
+* [`refinement.py`](refinement.py) checks the edge certificate of the 0.7210 theorem ($\gamma=0.72101$,
+  $L=0.75$, $A=0.628$ and the table of $H$ in Section 6 of the paper).
+* [`verify.py`](verify.py) first replays the earlier, coarser certificate for 0.7202 ($L=0.72021$,
+  $A=0.6151$), whose constants and polynomial helpers the other scripts share, and then runs
+  `refinement.py`. Its first `PASS` line says that it is not the paper's certificate.
+* [`audit.py`](audit.py) checks the Pauli algebra, the pair states, the matching marginals and the scalar
+  identities of the dual edge geometry, tests the article's proof references and the axiom-report checker on
+  synthetic input, and runs `refinement.py`.
+
+The optional `python3 test_graphs.py` compares
 small graphs with numerical diagonalization using NumPy and SciPy.
 
-### Rebuild the paper and source archive
+## Rebuild the paper and source archive
 
 From a full checkout with the cited revision available, run
 
 ```sh
 python3 make_arxiv.py --check
-pdflatex -halt-on-error main.tex
-pdflatex -halt-on-error main.tex
+latexmk -pdf main.tex
 python3 make_arxiv.py
 ```
 
 [The packager](make_arxiv.py) verifies the generated [source links](prooflinks.tex)
 against the Lean files and checks the proof sources and dependency pins byte for
 byte against the cited revision. It writes `arxiv.zip` with the two TeX files at
-the top level and the self-contained Lean package and checker in `anc/`.
+the top level and the self-contained Lean package, its checker and `LICENSE` in `anc/`.
 To replay from the archive, compile the paper at the top level and run the first
 four commands under **Replay** inside `anc/`. The Lean replay downloads the pinned
-dependencies. The independent Python diagnostics require the full checkout.
+dependencies. The independent Python diagnostics need this folder, not the archive.
 
 For a new proof revision, update the revision in the paper and packager, run
 `python3 make_arxiv.py --links`, then repeat the checks above.

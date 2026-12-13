@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
-"""Exact scalar certificate for the XY approximation note. codex-c71e.
-Run with standard Python 3. No solver, numerical quadrature or files required.
+"""Exact scalar checks for the XY paper. Standard Python 3 only.
+
+Running this file checks two certificates:
+1. the earlier, coarser certificate (L = rho = 0.72021, A = 0.6151), kept
+   because its constants and polynomial helpers are shared by refinement.py
+   and audit.py. It is not the certificate of the paper;
+2. the current certificate of the 0.7210 theorem (gamma = 0.72101, L = 0.75,
+   A = 0.628 and the H table of Section 6), by calling refinement.py.
+No solver, numerical quadrature or files required.
 Coefficients in all arrays are in increasing order of degree.
 """
 from fractions import Fraction as Q
@@ -165,7 +172,8 @@ def verify():
             require(Q(498,1000)+D*m <= 4*c+Q(22,1000)+Q(24,100)*(lo-t)+J*g)
     require(2*Q(1,10**22) < Q(3,2*10**11)**2)
     require((1-c)*alpha*Q(1,10**22)+30000*Q(3,2*10**11)+Q(1,10**6) < rho-target)
-    print("PASS  exact ideal ratio >=", rho, " finite-precision target", target)
+    print("PASS  earlier coarser certificate (not the paper's): exact ideal ratio >=", rho,
+          " finite-precision target", target)
 
 def transpose(rows):
     return [list(col) for col in zip(*rows)]
@@ -193,3 +201,5 @@ def rectangle(name, coeff, lo, hi, floor, mlo=Q(0)):
 
 if __name__ == "__main__":
     verify()
+    from refinement import verify_refinement
+    verify_refinement()

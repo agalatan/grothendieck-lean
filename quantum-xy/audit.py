@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Additional exact checks for the XY proof. Agent codex-c71e.
+"""Additional exact checks for the XY proof.
 The small Pauli matrices use Gaussian integer entries with exact +/-1, +/-i
-operations. The rational checks use Fraction. The separate scalar covariance experiment
-runs an integer checker compiled with overflow trapping.
+operations. The rational checks use Fraction. The entry point also replays
+the edge certificate of the 0.7210 theorem (refinement.py).
 """
 from fractions import Fraction as Q
 from itertools import permutations, product
@@ -158,19 +158,6 @@ def audit_regressions():
     check(clean.replace("[propext]", "[extraAxiom]", 1), "Quot.sound: extraAxiom")
     print("Axiom report rejects missing modules and unapproved dependencies")
 
-def covariance_experiment():
-    """Run the independent interval checker. It provides no evidence to Lean."""
-    import os
-    from pathlib import Path
-    import subprocess
-    from tempfile import TemporaryDirectory
-    source = Path(__file__).with_name("covariance.cpp")
-    with TemporaryDirectory() as work:
-        exe = Path(work)/"covariance"
-        subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O3", "-ftrapv",
-                        str(source), "-o", str(exe)], check=True)
-        subprocess.run([str(exe)], check=True)
-
 if __name__=="__main__":
     article_regressions()
     audit_regressions()
@@ -179,4 +166,3 @@ if __name__=="__main__":
     clocks()
     algebra()
     verify_refinement()
-    covariance_experiment()
