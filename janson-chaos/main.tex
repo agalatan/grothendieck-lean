@@ -47,7 +47,8 @@ $b>0$, and consequently $\|F\|_p\le\|G\|_p$ for $1\le p<2$ and
 $\|F\|_p\ge\|G\|_p$ for $p>2$. The Gaussian value is approached in
 every order, so for $1\le p<2$ it is the supremum of $\|F\|_p/\|F\|_2$
 on the chaos, and for $d\ge2$ no element depending on finitely many
-inputs attains it; this answers a question of Janson for $1\le p<2$.
+inputs attains it. This answers a question of Janson for $1\le p<2$:
+for $d\ge2$, Wick powers are not maximizers.
 The proof adds an independent imaginary Gaussian to $F$ and deforms the
 inputs through a one-parameter family of complex Gaussian laws. Along
 this deformation a functional of the resulting complex polynomial is
@@ -136,7 +137,7 @@ the tail probabilities at every threshold would force $|F|$ and $|G|$
 to have the same law, because their second moments agree.
 \end{remark}
 
-\subsection{The idea of the proof: a monotone functional}\label{sec:idea}
+\subsection{The idea of the proof: a monotone functional}
 Let $F\in\HH_d$ be a polynomial in $X_1,\ldots,X_n$ with $\E F^2=1$, and
 put $\Gamma=\sum_{i=1}^n(\partial_iF)^2$. Gaussian integration by parts
 gives, for smooth $\psi$ of moderate growth,
@@ -163,10 +164,10 @@ $q\ge1$ replace each input by the complex Gaussian variable
 with independent standard normals $Y_i$. Then $\E z_i^2=1$ for all $q$,
 while $\E|z_i|^2=q^{w_i}$ grows. For a smooth test function $g$ on
 $[0,\infty)$ and $z=z(q)$, the functional
-\begin{equation}\label{eq:Phi-intro}
+\[
  \Phi(q)=\E\Bigl[A(z)\,\bigl(q^{-d}\,\overline{H(z)}\bigr)^2\,
           g\bigl(q^{-d}|H(z)|^2\bigr)\Bigr]
-\end{equation}
+\]
 satisfies (Lemma~\ref{lem:flow})
 \begin{equation}\label{eq:deriv-intro}
  q\,\Phi'(q)=-q^{-2d}\,\E\Bigl[\,|A(z)|^2\,
@@ -174,10 +175,10 @@ satisfies (Lemma~\ref{lem:flow})
  \qquad k(s)=\bigl(s^2g(s)\bigr)'' ,
 \end{equation}
 and has the endpoint values
-\begin{equation}\label{eq:ends-intro}
+\[
  \Phi(1)=\E\bigl[(\Gamma-d)(F^2-X_0^2)\,g(F^2+X_0^2)\bigr],
  \qquad \lim_{q\to\infty}\Phi(q)=0 .
-\end{equation}
+\]
 The derivative in \eqref{eq:deriv-intro} comes from two Gaussian
 integrations by parts, one in the variance and one in the complex
 inputs. By the eigenvalue equation of $F$, the first-order terms combine
@@ -203,11 +204,11 @@ $\Phi(1)=d\int_0^\infty f(s)\gap(\sqrt s)\dd s$, and removing the test
 function expresses $\gap(b)/b$ as an average of $|A|^2$ against a
 strictly positive Gaussian density (Proposition~\ref{prop:density}). At
 $b=0$ this gives, by \eqref{eq:slope},
-\begin{equation}\label{eq:endpoint-intro}
+\[
  2d\Bigl(1-\frac{\E|F|}{c}\Bigr)=
  \int_0^1\frac{r}{\sqrt{1-r^{2d}}}\,
    \E\bigl[|A_r|^2 e^{-Q_r}\bigr]\dd r ,
-\end{equation}
+\]
 where $A_r$ is $A(z(1/r))$ rescaled and $Q_r\ge0$ is a quadratic
 function of the rescaled $F(z(1/r))$; see \eqref{eq:lifts}
 and~\eqref{eq:endpoint}. For $d\ge2$ the polynomial $A$ is not zero, so
@@ -216,11 +217,10 @@ Theorem~\ref{th:l1} for polynomials.
 
 \begin{remark}
 The Lean formalization (Appendix~\ref{app:lean}) obtains the case $p=1$
-from the same functional more directly. It takes $g(s)=1/(s+\varepsilon)$,
-for which $k(s)=2\varepsilon^2/(s+\varepsilon)^3\ge0$, and proves that
-$\Phi(1)=\E[(\Gamma-d)(F^2-X_0^2)/(F^2+X_0^2+\varepsilon)]$ tends to
-$2d(1-\E|F|/c)$ as $\varepsilon\downarrow0$. This paper does not use
-that limit.
+more directly: with $g(s)=1/(s+\varepsilon)$, so that
+$k(s)=2\varepsilon^2/(s+\varepsilon)^3\ge0$, it proves that
+$\Phi(1)\to2d(1-\E|F|/c)$ as $\varepsilon\downarrow0$. This paper does
+not use that limit.
 \end{remark}
 
 \subsection{The extremal problem}\label{sec:extremal}
@@ -278,21 +278,25 @@ $0<p<1$ & supremum & open & not by Wick powers for large $d$ \cite{LC} \\
 $^*$Not attained by any element that depends on finitely many inputs.}\label{tab:extremal}
 \end{table}
 
-\emph{A projection norm.} At $p=1$ the theorem proves the asymptotic
-value of a projection norm stated by Heilman, Jones and
-Malavolta~\cite[Example 3.1]{HJM}. If $\Pi_d$ denotes the orthogonal
-projection of $L^2$ onto $\HH_d$, then for real-valued functions
+\emph{A projection norm.} Let $\Pi_d$ be the orthogonal projection of
+$L^2$ onto $\HH_d$. For real-valued functions,
 \[
  \|\Pi_d\|_{\infty\to1}
+ =\sup_{|f|,|g|\le1}\langle\Pi_d f,g\rangle
  =\sup_{|f|\le1}\|\Pi_d f\|_2^2
  =\Bigl(\,\sup_{F\in\HH_d,\ \|F\|_2=1}\E|F|\Bigr)^2 .
 \]
-The first equality follows by applying the Cauchy--Schwarz inequality to
-$\langle\Pi_d f,\Pi_d g\rangle$ and then taking $g=f$; the second by
-duality, testing against $\operatorname{sgn}F$. By
-Theorem~\ref{th:main} the right side equals $2/\pi$ when the number of
-inputs is unrestricted, and the norms on the first $n$ inputs increase
-to $2/\pi$ as $n\to\infty$.
+The second equality follows from
+$\langle\Pi_d f,g\rangle=\langle\Pi_d f,\Pi_d g\rangle$ by the
+Cauchy--Schwarz inequality and the choice $g=f$; the third by duality,
+testing against $\operatorname{sgn}F$. On functions of the first $n$
+inputs, Theorem~\ref{th:main} shows that this norm increases to $2/\pi$
+as $n\to\infty$ and, for $d\ge2$, stays strictly below $2/\pi$ (the last
+supremum is then attained, by compactness). So near-optimal functions
+must use a growing number of inputs, as Heilman, Jones and Malavolta
+state without proof in~\cite[Example~3.1]{HJM}; the functions
+$\operatorname{sgn}S_n$ of Section~\ref{sec:deductions} are
+asymptotically optimal.
 
 \subsection{Vectors and complex chaoses}
 For a vector $U=(U_1,\ldots,U_m)$ of elements of $\HH_d$, possibly
@@ -345,14 +349,11 @@ so for smooth $\psi$ of polynomial growth together with its derivative
 \begin{equation}\label{eq:stein}
  d\,\E[F\psi(F)]=\E[\Gamma\psi'(F)],\qquad \E\Gamma=d.
 \end{equation}
-The second assertion takes $\psi(x)=x$ and uses $\E F^2=1$. For a
-standard normal $G$ the analogue of \eqref{eq:stein} is
-$\E[G\psi(G)]=\E\psi'(G)$, so $F$ differs from $G$ exactly through
-the fluctuation of $\Gamma$ around its mean $d$. We want to pair
-$\Gamma-d$ with a function of $F$ and obtain a square. To this end we
-introduce a new coordinate $z_0$, independent of the others, and allow
-complex arguments. We give $z_0$ the weight $w_0=d$ and the other
-coordinates the weight $w_i=1$ ($1\le i\le n$), and put
+The second assertion takes $\psi(x)=x$ and uses $\E F^2=1$. As in
+Section~\ref{sec:intro}, we want to pair $\Gamma-d$ with a function of
+$F$ and obtain a square. To this end we introduce a new coordinate
+$z_0$, independent of the others, and allow complex arguments. We give
+$z_0$ the weight $w_0=d$ and the other coordinates the weight $w_i=1$ ($1\le i\le n$), and put
 \[
  H(z)=F(z_1,\ldots,z_n)+\ii z_0,\qquad
  A(z)=\sum_{i=0}^n w_i H_i(z)^2=\sum_{i=1}^n (\partial_i F(z))^2-d .
@@ -485,10 +486,10 @@ It remains to identify the two ends. At $q=1$ the inputs are real and
 The imaginary part of $(F-\ii X_0)^2$ is odd in $X_0$, which proves
 \eqref{eq:phi1}. At $q=1/r$ we have $A(z)=r^{1-d}A_r$ and
 $q^{-d/2}H(z)=F_r+\ii W_r$, so
-\begin{equation}\label{eq:Phi-r}
+\[
  \Phi(1/r)=r\,\E\bigl[A_r\,\overline{(F_r+\ii W_r)}^{\,2}\,
            g(|F_r+\ii W_r|^2)\bigr],
-\end{equation}
+\]
 which tends to zero as $r\downarrow0$ because of the factor $r$. By the
 polynomial majorants found after \eqref{eq:lifts}, $\Phi$ is continuous
 on $[1,\infty)$, so \eqref{eq:deriv}, valid for $q>1$, may be integrated
@@ -583,8 +584,9 @@ The first two terms cancel in the difference of expectations. Lemmas
  =\int_0^1 r\,\E\!\left[|A_r|^2
              f\big(|F_r+\ii W_r|^2+N^2\big)\right]\dd r .
 \end{equation}
-In particular the difference on the left defines a positive measure.
-We next read off its density, since this also settles strictness.
+Taking $f\ge0$ shows that $\gap(\sqrt s)\dd s$ is a positive measure
+on $(0,\infty)$. We next compute its density pointwise, since this also
+settles strictness.
 
 \subsection{A formula down to the origin}
 Condition on the old variables, meaning the pairs $(X_i,Y_i)$ with
@@ -605,7 +607,7 @@ Denote the conditional density of this vector by
                  {\pi\sqrt{2\pi}\sqrt{1-r^{2d}}}.
 \end{equation}
 For $0<r<1$ this is strictly positive everywhere. Let $\sigma_2$ be
-uniform \emph{probability} measure on the unit sphere in $\R^3$.
+the uniform \emph{probability} measure on the unit sphere in $\R^3$.
 
 \begin{proposition}\label{prop:density}
 For $b>0$,
@@ -679,10 +681,10 @@ $t=1$. In the second line the bracket is at most $\min(x^2,2xb)$,
 which gives convergence at both ends. Let $F$ have finite moments of
 all orders and $\E F^2=1$. Tonelli's theorem applied to each
 nonnegative integrand gives, in both ranges,
-\begin{equation}\label{eq:p}
+\[
  \E|F|^p-\E|G|^p
  =\frac{p(p-1)(p-2)}{2}\int_0^\infty b^{p-3}\gap(b)\dd b.
-\end{equation}
+\]
 The prefactor is positive for $p>2$ and negative for $1<p<2$. For a
 polynomial $F\in\HH_d$, Corollary~\ref{cor:finite} gives $\gap\ge0$,
 with $\gap>0$ on $(0,\infty)$ when $d\ge2$. This proves
@@ -699,7 +701,7 @@ $P\in\HH_j$ in finitely many inputs and any even integer $m\ge2$,
 \end{equation}
 For $j=0$ this is immediate. Otherwise \eqref{eq:stein}, which holds for
 $P$ with $j$ in place of $d$, applied with $\psi(x)=x^{m-1}$ and
-followed by H\"older's inequality, gives
+followed by H\"older's and Minkowski's inequalities, gives
 \[
  j\|P\|_m^m\le(m-1)\|P\|_m^{m-2}\sum_i \|\partial_i P\|_m^2.
 \]
@@ -866,7 +868,7 @@ bidegree (\code{complexWick}).
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4pt}
 \newcommand{\tcode}[1]{\texttt{\detokenize{#1}}}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabular}{lll}
