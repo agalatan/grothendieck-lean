@@ -120,10 +120,6 @@ sampling argument and running-time analysis. The Lean proof does not implement a
 classical SDP solver, a sampler or a quantum circuit. Section 9 of the paper describes
 the interface between those arguments and the formal comparison theorem.
 
-[Covariance](QuantumXY/Covariance.lean) proves a further local estimate from the
-Pauli relations. It projects the centered XY star onto a centered $ZZ$ observable.
-The 0.7210 proof uses only the ordinary variance bound.
-
 ## Replay
 
 Run the following inside `quantum-xy/`. The standalone Lake package pins Lean and Mathlib
@@ -142,7 +138,7 @@ The [axiom audit](check_axioms.py) checks the [named theorems](Axioms.lean) and 
 only `propext`, `Classical.choice` and `Quot.sound`. The two Python checks need only
 the standard library. [verify.py](verify.py) uses rational Bernstein subdivision,
 while Lean uses tangent lines, interpolation between endpoints and exact squares.
-[audit.py](audit.py) checks Pauli matrix identities, the entangled pair and the matching law, then runs [refinement.py](refinement.py).
+[audit.py](audit.py) checks Pauli matrix identities, the entangled pair and the matching law, tests the audit against a missing module and an extra axiom, then runs [refinement.py](refinement.py).
 
 An optional numerical diagnostic, `python3 test_graphs.py`, uses NumPy and SciPy to
 compare the inequalities with direct diagonalization on small graphs. The test uses

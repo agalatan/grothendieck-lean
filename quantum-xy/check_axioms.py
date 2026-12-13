@@ -60,7 +60,6 @@ REQUIRED = {
     "QuantumXY.absolute_phase",
     "QuantumXY.Pauli.certified_score",
     "QuantumXY.Pauli.explicit_comparison",
-    "QuantumXY.Pauli.covariance",
     "QuantumXY.Pauli.approximation",
 }
 

@@ -1,5 +1,4 @@
 import QuantumXY
-import QuantumXY.Covariance
 
 #print axioms QuantumXY.discriminant
 #print axioms QuantumXY.vertex_scalar
@@ -48,7 +47,6 @@ import QuantumXY.Covariance
 #print axioms QuantumXY.absolute_phase
 #print axioms QuantumXY.Pauli.certified_score
 #print axioms QuantumXY.Pauli.explicit_comparison
-#print axioms QuantumXY.Pauli.covariance
 
 -- Audit by defining module, including private helpers and generated declarations.
 -- The Python side cross-checks this list against every source file in the package.
