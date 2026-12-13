@@ -8,12 +8,12 @@ exact value, and that this page and the other documents state them.
 
 ## The current bounds
 
-$$1.402258124 < K \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots$$
+$$1.402258124 < K \le 1.4043353147 < 1/\gamma^\dagger = 1.40457593\ldots$$
 
 | | decimal | exact rational in Lean | theorem | file |
 |---|---|---|---|---|
 | lower bound (strict) | `1.402258124` | `14022581240 / 10000000000` | `Grothe.Statement.main_bounds`, first part | `Grothe/MainResult.lean` |
-| upper bound (weak, $\le$) | `1.4044791474` | `14044791474 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
+| upper bound (weak, $\le$) | `1.4043353147` | `14043353147 / 10000000000` | `Grothe.Statement.main_bounds`, second part; `Grothe.Upper.constant_le` | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` |
 | Haagerup's value (strict) | `1.40457593…` | `1 / gammaDagger` | `Haagerup.constant_lt_inv_gammaDagger` (article's package) | `haagerup-article/anc/` |
 
 `main_bounds` reads
@@ -21,7 +21,7 @@ $$1.402258124 < K \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots$$
 ```lean
 theorem main_bounds :
     (14022581240 / 10000000000 : ℝ) < complexGrothendieckConstant ∧
-      complexGrothendieckConstant ≤ 14044791474 / 10000000000
+      complexGrothendieckConstant ≤ 14043353147 / 10000000000
 ```
 
 It has no hypotheses. Its axioms are Lean's three standard ones and `native_decide` facts that are all among those
@@ -36,7 +36,7 @@ Each bound is the rounding of an exact value that Lean also states.
 | | exact value | decimal | theorem | rounding |
 |---|---|---|---|---|
 | lower endpoint ($\le K$) | `100000000000 / 71313546549` | $1.402258124005785519\ldots$ | `Grothe.Statement.half_tilt_endpoint` | strictly downward (`Grothe.Lower.HalfTilt.rounded_lt`) |
-| upper bound ($K \le$) | $10^{30}/712007723234358754079090906603$ | $1.404479147301114340\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
+| upper bound ($K \le$) | $10^{24}/712080647398869902808637$ | $1.404335314620413928\ldots$ | `Grothe.Upper.bound` | up to ten decimals (`Grothe.Upper.constant_le`) |
 
 **What the bounds say for one matrix.** For a finite complex matrix $A$ let $C(A)$ be the supremum of
 $\lvert\sum a_{ij}\overline{\varepsilon_i}\delta_j\rvert$ over unimodular scalars and $V(A)$ the supremum of
@@ -44,8 +44,8 @@ $\lvert\sum a_{ij}\langle x_i,y_j\rangle\rvert$ over unit vectors of a complex H
 (`scalarOpt`, `vectorOpt` in `Grothe/Statement.lean`). A number $K$ is a *Grothendieck bound* (`IsBound K`) if
 $V(A)\le K\,C(A)$ for every $A$, and $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds.
 
-- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712007723234358754079090906603)`. For every finite
-  complex matrix, $V(A)\le [10^{30}/712007723234358754079090906603]\,C(A)$.
+- Upper bound: `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 24 / 712080647398869902808637)`. For every finite
+  complex matrix, $V(A)\le [10^{24}/712080647398869902808637]\,C(A)$.
 - Lower bound: every Grothendieck bound is at least the lower endpoint; for every $K$ below the endpoint some
   matrix has $V(A) > K\,C(A)$.
 
@@ -55,7 +55,7 @@ $\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt = 0.711958659\ld
 is the value Haagerup proposed for $K$ in 1987. The comparison $K < 1/\gamma^\dagger$ is proved in the article's package [`haagerup-article/anc`](../haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` (from
 its own bound and $0.711958633 < \gamma^\dagger < 0.711958683$); the main target does not define $\gamma^\dagger$.
 
-The upper bound is below Haagerup's value by about $9.68\cdot10^{-5}$. Haagerup's own 1987 theorem is the weaker
+The upper bound is below Haagerup's value by about $2.41\cdot10^{-4}$. Haagerup's own 1987 theorem is the weaker
 bound $K < 1.40490913\ldots$
 
 ## Behind the lower bound
@@ -132,18 +132,21 @@ at $v=c\delta/(\hat\varepsilon\tau)$. Lean checks both branches in the kernel. [
 
 ## Behind the upper bound
 
-The certificate mixes two bivariate closed-form rational-Chebyshev algebraic unit-disk Cayley cell channels (`cayleyTCellRows` at Pythagorean parameters `(7857400/8230721, 2450721/8230721)` and `(2872884/3144325, 1278013/3144325)`, 341 head terms through cutoff index `340`, from `7 × 72 × 72 = 36,288` integer harmonic coefficients on a `160 × 160` dyadic mesh in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `57` in `X = t^2` and `Q(0) = 0`), two wide non-uniform dyadic 32-bit reflected-tiger vortex channels (`wideTigMuList` on `112 × 144 × 64`, `mCenter = 31`, `aMax = 33`, 251 head terms), and the base phase and reflected-tiger channels in `Grothe/Upper/Bivariate/`. Taking absolute values after mixing all interval heads preserves signed cancellation, and every disk positivity check, piecewise-`j` sub-arc Hardy circle budget, and rational tail comparison after Parseval head-energy subtraction (`headParsevalLo`) reduces in Lean's kernel.
+The certificate mixes a quartic bivariate channel (`Grothe/Upper/Weighted/QuarticChannel.lean`) and two reflected cubic channels (`Grothe/Upper/Weighted/ReflChannel.lean`), generated from `data/upper-weighted/` by `tools/gen_upper_weighted.py`. The quartic channel applies odd polynomial preprocessors of degrees up to `959` and `839` (`quarticPL`, `quarticQL`) to a refitted smoothed algebraic unit-disk Cayley cell map at Pythagorean parameters $(c_T,s_T)=(226300062212,\,73657037115)/237985456013$ and $(s_E,c_E)=(940112455347,\,178060935596)/956826591125$ (`quarticCTQ`, `quarticSTQ`, `quarticSEQ`, `quarticCEQ` in `Cert/CellData.lean`) through head cutoff `1920`, bounding its infinite tail by a phase-split decomposition (`PhaseSplit.lean`), depth-10 Estrin Taylor-model contours (`ContourKernel.lean`), and projected-mode residual credit (`ProjectionTail.lean`). The two reflected channels apply bivariate reflected cubics `(-R_{19995/20000}, R_{18582/20000})` and `(-R_{19995/20000}, R_{18583/20000})` to a refitted phase-corrected wide dyadic cell map (`112 × 144 × 64`) through head cutoff `4500`, bounding their infinite tails by anisotropic and rectangular weighted-$L^2$ Schur bounds (`OneCoord.lean`, `Anisotropic.lean`, `Rectangular.lean`), symmetric-power Frobenius and dyadic Wick bounds (`SymmetricPower.lean`, `DyadicWick.lean`) up to Wick projection degree `8800`, and fast Laguerre and Chebyshev transform soundness (`LaguerreSound.lean`, `FastTransformSound.lean`).
 
 | quantity | exact value | Lean declaration |
 |---|---|---|
-| target slope | `1` | `Bivariate.center` |
-| weighted head deviation | at most `287992275294490 / 10^15` | `Bivariate.head_ok` |
-| weighted sum of the tail caps | `1471151245920909093397 / 10^30` | weighted error in `Bivariate.residual` |
-| total residual | `287992276765641245920909093397 / 10^30` | `Bivariate.residual_eq` |
-| transfer factor | `10^30 / 712007723234358754079090906603` | `Grothe.Upper.Bivariate.isBound`, `Grothe.Upper.bound` |
-| bound rounded upward | `14044791474 / 10000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
+| mixture weights | `(786172876597971, 3024126636745, 210802340833937) / 999999344068653` | `Weighted.Cert.weightedW` |
+| linear-coefficient floor | `356043504233212378236767 / 500000000000000000000000` | `Weighted.Cert.weightedLin` |
+| nonlinear head loss ceiling | `1925846998031702839 / 500000000000000000000000` | `Weighted.Cert.weightedLoss` |
+| head-error and tail cost ceiling | `2509373558790259219 / 1000000000000000000000000` | `Weighted.Cert.weightedCost` |
+| certified slope | `712080647398869902808637 / 10^24` | `weightedLin - weightedLoss - weightedCost` |
+| transfer factor | `10^24 / 712080647398869902808637` | `Grothe.Upper.Weighted.Cert.weighted_isBound_exact`, `Grothe.Upper.bound` |
+| bound rounded upward | `14043353147 / 10000000000` | `Grothe.Upper.constant_le`, `main_bounds` |
 
-The analytic realization, algebraic unit-disk Cayley identity, kernel-checked Taylor-model sub-arc contour budgets, Parseval tail subtraction, and variable-cutoff transfer use Lean's kernel. The native checks `Grothe.Upper.Data.cayley_harm_ok`, `Grothe.Upper.Bivariate.cayley_tcell_rows_ok`, `Grothe.Upper.Data.wide_tig_sos_ok`, `Grothe.Upper.Bivariate.wide_tig_mu_ok`, and `Grothe.Upper.Bivariate.budgets_ok` verify the closed-form Cayley harmonic bound, the smoothed Cayley cell overlap table, the 32-bit wide reflected-tiger SOS and overlap tables, and the weighted interval head, Parseval energy floors, and head lengths from their definitions. [Parameters](../Grothe/Upper/Bivariate/Parameters.lean) · [Cayley cell data](../Grothe/Upper/Rounding/Data/CayleyTCellData.lean) · [Cayley smoothed table](../Grothe/Upper/Bivariate/CayleySmoothedTable.lean) · [Wide tiger overlap](../Grothe/Upper/Bivariate/WideTigerOverlap.lean) · [Contour checks](../Grothe/Upper/Bivariate/ContourChecks.lean) · [Head comparison](../Grothe/Upper/Bivariate/Head.lean) · [Transfer theorem](../Grothe/Upper/Bivariate/Bound.lean).
+The mixture has three channels. The optimiser that produced the data also returned a fourth weight, `655931347 / 10^15` (the unused entry of `mixWeightsInt` in `Cert/CellData.lean`); the certificate drops that channel and renormalises the other three weights by their sum `999999344068653 / 10^15`, so `weighted_isBound_of_checks` mixes exactly the three channels with cutoffs `1920`, `4500` and `4500`.
+
+The analytic weighted-$L^2$ Gaussian Schur bounds, Wick-projection tail decomposition, and fast Laguerre/Chebyshev transform soundness theorems are checked in Lean's kernel (`Grothe/Upper/Weighted/`). Sharded native checks under `Grothe/Upper/Weighted/Cert/` verify the quartic Estrin contour and tail credit, the quartic and reflected fixed-point heads, the reflected cell admissibility, projection energy and origin second moment, and the integer-cleared budget inequalities (`weighted_budgets_ok`). [Quartic channel](../Grothe/Upper/Weighted/QuarticChannel.lean) · [Reflected channel](../Grothe/Upper/Weighted/ReflChannel.lean) · [Transfer assembly](../Grothe/Upper/Weighted/WeightedBound.lean) · [Final certificate](../Grothe/Upper/Weighted/Cert/Final.lean).
 
 ## Other numbers you will meet
 
@@ -159,6 +162,7 @@ takes the analytic estimates as hypotheses.
 | number | what it is | where |
 |---|---|---|
 | `1.4022042374` | the pure cubic bound at $\varepsilon=94/125$, with exact endpoint $1250000000/891453589$ | [earlier calculation](../research/conjecture-K/sources/half-tilt-codex-4db8/GLOBAL.txt) |
+| `1.4044791474` | an earlier upper bound of this repository: `pMax = 72` Cayley Chebyshev lift with `K_cut = 340` and bivariate second-coordinate polynomials `Q(X)` up to degree `57` in `X = t^2` (#1295), $10^{30}/712007723234358754079090906603 = 1.4044791473011\ldots$ rounded up to ten decimals | `Grothe.Upper.Bivariate.isBound` (`Grothe/Upper/Bivariate/Bound.lean`) |
 | `1.4044804872` | an earlier upper bound of this repository: `pMax = 64` Cayley Chebyshev lift with `K_cut = 250` and staged POCS-600 `SOS-32` quantization (#1293), $10^{30}/712007043987101754934899626638 = 1.4044804871594\ldots$ rounded up to ten decimals | git history |
 | `1.4044816169` | an earlier upper bound of this repository: `pMax = 40` Cayley Chebyshev lift with live Schur-tail tracking and LSB floor-bias compensation (#1291), $10^{30}/712006471275991735041268937402 = 1.4044816168705\ldots$ rounded up to ten decimals | git history |
 | `1.4044848235` | an earlier upper bound of this repository: joint multi-kink subspace co-optimization of the `pMax = 24` Cayley map, `WideTigerData`, and Krawtchouk–OU smoothing angle (#1278), $10^{30}/712004845700604755353782287625 = 1.4044848234368\ldots$ rounded up to ten decimals | git history |

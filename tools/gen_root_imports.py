@@ -221,6 +221,9 @@ def main():
         generator = os.path.join(ROOT, "tools", "gen_half_tilt.py")
         if subprocess.run([sys.executable, "-IB", generator, "--check"]).returncode:
             bad.append("half-tilt certificates differ from their inputs")
+        wgen = os.path.join(ROOT, "tools", "gen_upper_weighted.py")
+        if subprocess.run([sys.executable, "-IB", wgen, "--check"]).returncode:
+            bad.append("weighted upper certificates differ from their inputs")
     else:
         normalize_lists()
     for b in bad:

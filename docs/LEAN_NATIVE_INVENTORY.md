@@ -118,10 +118,16 @@ piece facts; CI replays them from a verified build cache. No per-fact timing is 
 
 ## Upper bound
 
-The upper bound of `main_bounds`, `K ≤ 1.4044791474`, comes from the bivariate mixture on the closed-form
-rational-Chebyshev algebraic unit-disk Cayley cell map and the wide dyadic 32-bit reflected-tiger vortex map.
-It uses the channels' native comparisons listed above together with `Grothe.Upper.Data.cayley_harm_ok`
-(`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `Grothe.Upper.Bivariate.cayley_tcell_rows_ok`
-(`Grothe/Upper/Bivariate/CayleySmoothedTable.lean`), `Grothe.Upper.Data.wide_tig_sos_ok` (`Grothe/Upper/Rounding/Data/WideTigerData.lean`),
-`Grothe.Upper.Bivariate.wide_tig_mu_ok` (`Grothe/Upper/Bivariate/WideTigerOverlap.lean`), and
-`Grothe.Upper.Bivariate.budgets_ok` (`Grothe/Upper/Bivariate/Head.lean`) (`data/axioms/modes/upper.native.txt`).
+The upper bound of `main_bounds`, `K ≤ 1.4043353147`, comes from the weighted-$L^2$ Wick-projected mixture on the
+refitted smoothed algebraic unit-disk Cayley cell map (`Grothe/Upper/Weighted/QuarticChannel.lean`) and the refitted
+phase-corrected wide dyadic cell map (`Grothe/Upper/Weighted/ReflChannel.lean`). It uses `Grothe.Upper.Data.cayley_harm_ok`
+(`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`) and `Grothe.Upper.Data.wide_tig_sos_ok`
+(`Grothe/Upper/Rounding/Data/WideTigerData.lean`) together with the sharded quartic Estrin contour and tail check
+(`Grothe.Upper.Weighted.Cert.quartic_tail_ok`), the sharded quartic and reflected fixed-point head checks
+(`Grothe.Upper.Weighted.Cert.quartic_head_shard_*`, `Grothe.Upper.Weighted.Cert.refl_head_shard_*`), the reflected cell,
+projection-tail and origin second-moment checks (`Grothe.Upper.Weighted.Cert.refl_cells_ok`,
+`Grothe.Upper.Weighted.Cert.refl_tail_shard_*`, `Grothe.Upper.Weighted.Cert.refl_tail_orig_ok`), and the integer-cleared
+budget check (`Grothe.Upper.Weighted.Cert.weighted_budgets_ok` in `Grothe/Upper/Weighted/Cert/Final.lean`). The upper
+allowlist `data/axioms/modes/upper.native.txt` also retains the native facts of the earlier `Grothe/Upper/Certificate/`
+and `Grothe/Upper/Bivariate/` certificates (`Grothe.Upper.Bivariate.cayley_tcell_rows_ok`,
+`Grothe.Upper.Bivariate.wide_tig_mu_ok`, `Grothe.Upper.Bivariate.budgets_ok`, and the base cell and overlap tables).
