@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import subprocess
 
+import check_janson_copy
+
 
 # AGENTS.md §8: only the cap checker and the lake files force a rebuild that a 16 GB hosted VM cannot hold.
 HEAVY_PATHS = """
@@ -41,6 +43,12 @@ def lean_changed(base):
     print(f"Changed files relative to {base}:")
     for path in paths:
         print(f"  {path!r}")
+    # The two packages build separately. Check their shared sources here, before
+    # a Janson-only edit can skip the root build, also on the reconstructed merge.
+    if any(path.startswith(("Grothe/Janson/", "janson-chaos/Chaos/Core/")) or
+           path == "scripts/check_janson_copy.py" for path in paths):
+        if check_janson_copy.main(["--root", "."]):
+            raise SystemExit("Grothe/Janson is out of sync with janson-chaos/Chaos/Core")
     # gen_root_imports.py --check compares these inputs to the generated Lean.
     # Run it even for a change that forgot to regenerate the output modules.
     return any(pattern.search(path) or path == "tools/gen_half_tilt.py" or

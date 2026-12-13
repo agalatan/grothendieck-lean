@@ -58,6 +58,24 @@ class ScopeTest(unittest.TestCase):
                 self.commit(path, "changed")
                 self.assertTrue(route.lean_changed(before))
 
+    def test_janson_copy_checked_even_when_root_build_would_be_skipped(self):
+        original = "janson-chaos/Chaos/Core/Example.lean"
+        copy = "Grothe/Janson/Example.lean"
+        self.commit(original, "namespace Chaos.Core\nend Chaos.Core\n")
+        base = self.commit(copy, "namespace Grothe.Janson\nend Grothe.Janson\n")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            # A package-only module need not be imported by the main proof.
+            self.commit("janson-chaos/Chaos/Core/New.lean", "import Mathlib\n")
+            self.assertFalse(route.lean_changed(base))
+            self.commit(original, "import Mathlib\n")
+            with self.assertRaisesRegex(SystemExit, "out of sync"):
+                route.lean_changed(base)
+            synced = self.commit(copy, "import Mathlib\n")
+            self.assertTrue(route.lean_changed(base))
+            self.commit(copy, "import Mathlib.Data.Real.Basic\n")
+            with self.assertRaisesRegex(SystemExit, "out of sync"):
+                route.lean_changed(synced)
+
     def freeze(self):
         self.base = self.commit("GrotheCapsKernel/Gate.lean", "staged")
         route.git("update-ref", STAGING, self.base)

@@ -8,7 +8,8 @@ Fails unless
 * every listed theorem uses only `propext`, `Classical.choice`, `Quot.sound` and the allowed `native_decide` facts
   (the finite exact computations documented in README.md and docs/LEAN_NATIVE_INVENTORY.md),
 * the mass-row certificate and law bound use only the three standard axioms in the default report,
-* every required theorem (the headline results) appears in the report,
+* the Lean file requests every required headline theorem, and the report covers every
+  requested theorem, including results outside the headline list,
 * the complete input consists of well-formed axiom reports and whitespace only.
 
 The lists are data files, one name per line, sorted, union-merged by git (.gitattributes), checked for order and
@@ -45,6 +46,13 @@ def audit_policy(mode):
 
 # the default lists, as module constants (used by the tests and by other tools)
 REQUIRED, NATIVE = audit_policy("default")
+
+
+def requested_theorems(mode):
+    """Read the actual print commands separately from the required headline registry."""
+    filename = "UpperAxioms.lean" if mode == "upper" else "Axioms.lean"
+    with open(os.path.join(ROOT, "scratch", filename), encoding="utf-8") as f:
+        return set(re.findall(r"^\s*#print\s+axioms\s+(\S+)", f.read(), re.M))
 
 
 # A name may contain apostrophes; its closing quote precedes the report phrase.
@@ -91,6 +99,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         required, native = audit_policy(args.mode)
+        requested = requested_theorems(args.mode)
     except OSError as error:
         print(f"cannot read {args.mode} axiom policy: {error}", file=sys.stderr)
         return 1
@@ -106,12 +115,15 @@ def main(argv=None):
         bad.extend((name, axiom) for axiom in axioms if axiom not in theorem_allowed)
     for n, a in bad:
         print(f"DISALLOWED AXIOM in {n}: {a}")
-    missing = required - {n for n, _ in reports}
+    omitted = required - requested
+    for n in sorted(omitted):
+        print(f"MISSING #print axioms command for required theorem: {n}")
+    missing = requested - {n for n, _ in reports}
     for n in sorted(missing):
         print(f"MISSING from the report: {n}")
     used = {a for _, axioms in reports for a in axioms} & native
     print(f"checked {len(reports)} theorems; native_decide facts used: {len(used)} of {len(native)}")
-    return 1 if bad or missing else 0
+    return 1 if bad or omitted or missing else 0
 
 
 if __name__ == "__main__":
