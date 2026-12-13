@@ -1,6 +1,7 @@
 import Chaos.IsotropicMoments
 import Chaos.Polarized
 import Chaos.Core.MomentCountable
+import Chaos.Density
 
 /-!
 # Gaussian chaos comparisons for all orders and moments
@@ -11,7 +12,8 @@ equality holds exactly at p = 2, in the first chaos, or for zero.
 
 Read `Chaos.Statement` and `Chaos.Moments` for the real theorem and squared excesses,
 `Chaos.MainResult` for the first absolute moment, `Chaos.VectorMoments` and
-`Chaos.IsotropicMoments` for vector and complex outputs, and
+`Chaos.IsotropicMoments` for vector and complex outputs,
 `Chaos.Core.MomentCountable` for the real closed Hermite subspaces, including the
-weak inequalities for countably many Gaussian inputs. All inputs have unit weight.
+weak inequalities for countably many Gaussian inputs, and `Chaos.Density` for an exact
+positive formula for the first-moment deficit. All inputs have unit weight.
 -/

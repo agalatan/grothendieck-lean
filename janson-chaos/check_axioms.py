@@ -39,6 +39,8 @@ REQUIRED = {
     "Chaos.Core.janson_L2",
     "Chaos.Core.janson_L2_integral",
     "Chaos.janson",
+    "Chaos.density_endpoint",
+    "Chaos.density_endpoint_integrable",
     "Chaos.real_l1_le",
     "Chaos.real_l1_lt",
     "Chaos.real_l1_eq_iff",
