@@ -1,4 +1,5 @@
 import QuantumXY
+import QuantumXY.Covariance
 
 #print axioms QuantumXY.discriminant
 #print axioms QuantumXY.vertex_scalar
@@ -34,8 +35,35 @@ import QuantumXY
 #print axioms QuantumXY.price_le
 #print axioms QuantumXY.endpoint_cap
 #print axioms QuantumXY.pair_cap
-#print axioms QuantumXY.first_poly
-#print axioms QuantumXY.large_product
+#print axioms QuantumXY.Row.first_poly
+#print axioms QuantumXY.Row.covered
+#print axioms QuantumXY.Row.small_product
+#print axioms QuantumXY.Row.large_product
 #print axioms QuantumXY.Graph.cover_le
 #print axioms QuantumXY.Graph.signed_loss
 #print axioms QuantumXY.Pauli.approximation
+#print axioms QuantumXY.signed_sum
+#print axioms QuantumXY.abs_sum
+#print axioms QuantumXY.signed_phase
+#print axioms QuantumXY.absolute_phase
+#print axioms QuantumXY.Pauli.certified_score
+#print axioms QuantumXY.Pauli.explicit_comparison
+#print axioms QuantumXY.Pauli.covariance
+
+-- Audit by defining module, including private helpers and generated declarations.
+-- The Python side cross-checks this list against every source file in the package.
+set_option maxHeartbeats 3000000 in
+open Lean in
+run_cmd do
+  let env ← getEnv
+  for i in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[i]!
+    if (`QuantumXY).isPrefixOf modName then
+      let names := env.header.moduleData[i]!.constNames
+      for name in names do
+        unless (env.find? name).isSome do
+          throwError "could not inspect {name} in {modName}"
+        for ax in ← collectAxioms name do
+          unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
+            throwError "{name} in {modName} uses {ax}"
+      logInfo m!"Audited module {modName} declarations {names.size}"

@@ -14,10 +14,10 @@ of the maximum eigenvalue, using the [weighted spectral bound](https://arxiv.org
 and the [Kikuchi graph theorem](https://arxiv.org/abs/2605.14994). The guarantee
 applies to $H$ and $H/2$. An additive shift changes the approximation ratio.
 
-Two proofs analyze the same algorithm. The [Lean theorem](QuantumXY.lean)
-gives **0.7202** under the inputs below. [Appendix A](main.pdf#page=14) reaches
-**0.7210** with an [exact rational certificate](refinement.py) checked in CI.
-The refinement is outside the Lean theorem.
+The [Lean comparison](QuantumXY.lean) reaches **0.7210** under the inputs below.
+It proves the refined estimates of [Appendix A](main.pdf#page=14) with nine
+intervals. A second [exact rational certificate](refinement.py) uses Bernstein
+subdivision. CI checks both.
 
 ## How the approximation ratio evolved
 
@@ -94,12 +94,19 @@ $\mu_i=d_i/(2W)$ and transition probabilities $q_{ij}=w_{ij}/d_i$ after removing
 | Real Gram vectors, Bell positivity and the square of a weighted star | [Pauli](QuantumXY/Pauli.lean), [Variance](QuantumXY/Variance.lean), [Gram construction](QuantumXY.lean) |
 | Dual residual inequality, complementary slackness and sensitivity to the SDP gap | [Dual](QuantumXY/Dual.lean), [SDP](QuantumXY/SDP.lean) |
 | Exact rational inequalities and lower bounds from the first eight Gaussian series terms | [Vertex](QuantumXY/Vertex.lean), [Phase](QuantumXY/Phase.lean) |
-| Endpoint caps and the two polynomial checks | [Cap](QuantumXY/Cap.lean), [Polynomials](QuantumXY/Polynomials.lean), [Allowance](QuantumXY/Allowance.lean) |
+| Endpoint caps and interpolation | [Cap](QuantumXY/Cap.lean), [Polynomials](QuantumXY/Polynomials.lean) |
+| The nine intervals of Appendix A.2 | [Bands](QuantumXY/Bands.lean), [Cover](QuantumXY/Cover.lean) |
+| Payment at both endpoints of the cross term | [Payments](QuantumXY/Payments.lean), [Allowance](QuantumXY/Allowance.lean) |
 | Perturbed edge geometry and the two averaged budgets | [Edge](QuantumXY/Edge.lean), [Budgets](QuantumXY/Budgets.lean) |
 | Angular moments, pair-selection probabilities and the loss on neighboring edges | [Pairing](QuantumXY/Pairing.lean) |
-| Ideal ratio 0.72021 and the finite-precision ratio 0.7202 | [Guarantee](QuantumXY/Guarantee.lean) |
+| Normalization and convergence of both angular series on the closed interval | [Series](QuantumXY/Series.lean) |
+| Ideal ratio 0.72101 and the finite-precision ratio 0.7210 | [Guarantee](QuantumXY/Guarantee.lean) |
 
-The formal result is conditional. The following inputs are explicit in the statements.
+Two additional theorems make the boundary precise. [Pauli.certified_score](QuantumXY.lean)
+puts the analytic score itself on the right, with no sampling or joint-law assumption.
+[Pauli.explicit_comparison](QuantumXY.lean) uses the explicit series and joint
+probabilities to bound the modeled paired energy. The sampler-facing theorem
+[Pauli.approximation](QuantumXY.lean) accepts the following inputs.
 
 - Self-adjoint Pauli involutions on a real inner product space, with the stated same-site and different-site relations. The reference energy is at least one.
 - The [weighted quantum Max-Cut bound](https://arxiv.org/abs/2506.03441) on every edge subset, using the [Kikuchi graph theorem](https://arxiv.org/abs/2605.14994). The parameter $m$ is the maximum matching weight divided by $W$.
@@ -107,10 +114,15 @@ The formal result is conditional. The following inputs are explicit in the state
 - An optimal primal and dual SDP certificate, including the two-by-two minor inequalities. The approximate unit vectors have objective gap at most $10^{-22}$.
 - The joint probabilities of pairing neighboring vertices with different partners, subject to marginal bounds. The expected normalized output energy must agree with the modeled mixture up to a one-sided $10^{-6}$ sampling allowance.
 
-The paper supplies the reduction from the qubit model, construction of the two states,
+Lean proves the two series converge and have the correct normalization using Wallis’ product.
+The paper supplies their interpretation as Gaussian integrals, the reduction from the qubit model, construction of the two states,
 sampling argument and running-time analysis. The Lean proof does not implement a
 classical SDP solver, a sampler or a quantum circuit. Section 9 of the paper describes
 the interface between those arguments and the formal comparison theorem.
+
+[Covariance](QuantumXY/Covariance.lean) proves a further local estimate from the
+Pauli relations. It projects the centered XY star onto a centered $ZZ$ observable.
+The 0.7210 proof uses only the ordinary variance bound.
 
 ## Replay
 
@@ -126,7 +138,7 @@ python3 verify.py
 python3 audit.py
 ```
 
-The [axiom audit](check_axioms.py) checks the [theorem list](Axioms.lean) and allows
+The [axiom audit](check_axioms.py) checks the [named theorems](Axioms.lean) and every declaration in every package module. It allows
 only `propext`, `Classical.choice` and `Quot.sound`. The two Python checks need only
 the standard library. [verify.py](verify.py) uses rational Bernstein subdivision,
 while Lean uses tangent lines, interpolation between endpoints and exact squares.
