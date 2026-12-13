@@ -1,37 +1,28 @@
 \pdfoutput=1
-% Prepared with Codex (codex-c71e). See the disclosure and proof snapshot in Appendix A.
-\documentclass[11pt,letterpaper]{article}
-\usepackage[margin=1.08in,bottom=1in,headheight=15pt,headsep=17pt,footskip=30pt]{geometry}
+\documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{newtxtext,newtxmath}
 \usepackage[scaled=.91]{helvet}
 \usepackage[scaled=.85]{inconsolata}
-\usepackage{microtype,booktabs,xcolor,fancyhdr,titlesec,needspace,tikz}
+\usepackage[letterpaper,hmargin=1.07in,vmargin=1.1in]{geometry}
+\usepackage{microtype,booktabs,xcolor,needspace,tikz}
 \usepackage[font=small,labelfont=bf]{caption}
-\definecolor{ink}{HTML}{182F47}
+\definecolor{ink}{RGB}{19,67,108}
 \definecolor{accent}{HTML}{006660}
 \definecolor{rust}{HTML}{9B4126}
-\usepackage[colorlinks,linkcolor=accent,urlcolor=accent,citecolor=accent,bookmarksnumbered=true]{hyperref}
-\hypersetup{pdftitle={Beyond 5/7: A 0.7210 approximation for the antiferromagnetic quantum XY Hamiltonian},
- pdfauthor={Alin Galatan},pdfsubject={Approximation algorithms for two-local Hamiltonians},
- pdfkeywords={quantum XY, semidefinite rounding, matching, approximation algorithms, Lean}}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,bookmarksnumbered=true]{hyperref}
 \usepackage{bookmark}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\itshape Beyond $5/7$ for the quantum XY Hamiltonian}
-\fancyhead[R]{\small A. Galatan}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{.35pt}
-\titleformat{\section}{\normalfont\Large\bfseries\color{ink}}{\thesection}{.65em}{}
-\titleformat{\subsection}{\normalfont\large\bfseries\color{ink}}{\thesubsection}{.65em}{}
-\titlespacing*{\section}{0pt}{2.2ex plus .6ex minus .3ex}{1.2ex}
-\titlespacing*{\subsection}{0pt}{1.9ex plus .5ex minus .3ex}{.85ex}
-\setlength{\parindent}{1.05em}
 \setlength{\emergencystretch}{1.5em}
-\linespread{1.022}
+\linespread{1.035}
 \raggedbottom
 \widowpenalty=10000 \clubpenalty=10000
 \allowdisplaybreaks[1]
+\makeatletter
+% Displayed (not run-in) subsection headings: many subsections open with a labelled paragraph.
+\def\subsection{\@startsection{subsection}{2}\z@{.7\linespacing\@plus.5\linespacing}%
+  {.3\linespacing}{\normalfont\bfseries}}
+\makeatother
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -43,6 +34,8 @@
 \newcommand{\cB}{\mathcal B}
 \newcommand{\RR}{\mathbb R}
 \newcommand{\CC}{\mathbb C}
+\newcommand{\Dprec}{\Delta}% denominator of the rational rows (Section 7.1)
+\newcommand{\Kprec}{\Omega}% scale of the Gaussian grid (Section 7.3)
 \newcommand{\hdr}[1]{\par\addvspace{.8ex}\noindent\textbf{#1.}\enspace\ignorespaces}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\secref}[1]{Section~\ref{p:#1}}
@@ -69,21 +62,21 @@
 \ExplSyntaxOff
 \makeatother
 
+\title[Beyond $5/7$ for the quantum XY Hamiltonian]{Beyond $5/7$ for the quantum XY Hamiltonian:\\
+a $0.7210$ approximation with a Lean-verified guarantee}
+\author{Alin Galatan}
+\email{alin.galatan@gmail.com}
+\date{December 2026}
+\subjclass[2020]{Primary 68W25, 81P68. Secondary 68Q25, 90C22, 68V20}
+\keywords{quantum XY Hamiltonian, approximation algorithms, semidefinite programming, randomized
+rounding, maximum-weight matching, formal verification, Lean}
+\hypersetup{pdftitle={Beyond 5/7 for the quantum XY Hamiltonian: a 0.7210 approximation with a Lean-verified guarantee},
+ pdfauthor={Alin Galatan},pdfsubject={Approximation algorithms for two-local Hamiltonians},
+ pdfkeywords={quantum XY, semidefinite rounding, matching, approximation algorithms, Lean}}
+
 \begin{document}
 \setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
 \setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
-\thispagestyle{plain}
-\pdfbookmark[0]{Beyond 5/7 for quantum XY}{title}
-\begin{center}
-  {\color{ink}\LARGE\bfseries Beyond $5/7$ for the quantum XY Hamiltonian\par}
-  \vspace{.4em}
-  {\large A $0.7210$ approximation with a Lean-verified guarantee\par}
-  \vspace{1em}
-  {\large Alin Galatan}\par
-  \smallskip
-  {\small December 2026}
-\end{center}
-
 \begin{abstract}
 We give a randomized algorithm for maximizing the energy of the antiferromagnetic quantum XY
 Hamiltonian on arbitrary finite graphs with nonnegative edge weights. The expected energy is at
@@ -93,10 +86,11 @@ for such states, whose construction used an exact maximum cut.
 Our algorithm solves one vector semidefinite program and two weighted matching problems. The second
 matching accounts for both the gains and the losses that entangling a pair induces on neighboring
 edges. We control the cost by combining a local variance inequality with a residual bound for the
-vector program. The approximation proof in Lean~4 extends from the Pauli operators to a finite
-distribution on normalized output states. For rational inputs, the classical running-time argument
-uses standard polynomial-time algorithms.
+vector program. An accompanying Lean~4 package proves the approximation guarantee, from the Pauli
+operators to the finite distribution on normalized output states, using only the standard axioms.
+For rational inputs, the classical running-time argument uses standard polynomial-time algorithms.
 \end{abstract}
+\maketitle
 
 \section{Introduction}\label{p:intro}
 \proofref{Weights.finite_guarantee, Weights.finite_for, Qubit.run_unit, Weights.zero_output}
@@ -125,8 +119,8 @@ independent fair bits, whose output $\Phi$ satisfies
  \boxed{\quad \EE\,E_w(\Phi)\ \ge\ \frac{7210}{10000}\, E_w(\psi)
        \qquad\text{for every unit vector }\psi.\quad}
 \]
-The distribution depends only on the graph. The same one-coordinate sampling table works for all
-weights on a fixed vertex set. When the total weight is zero the output is the all-zero
+The distribution depends only on the weighted graph, not on $\psi$. Its one-coordinate sampling
+table does not depend on the weights: the same table works for all weights on a fixed vertex set. When the total weight is zero the output is the all-zero
 computational basis state.
 \end{theorem}
 
@@ -186,7 +180,7 @@ threshold at $5/7$, and our algorithm avoids the exact cut.
 For Quantum Max Cut, Lee and Parekh~\cite{LP} used maximum-weight matching to construct states on
 blocks of size at most two. Apte, Lee, Marwaha, Parekh and Sud~\cite{ALMPS} introduced partially
 entangled matchings and optimized rescaled edge weights. Both ideas are important here. For XY,
-Eriksson~\cite[Theorem 5.1]{Eriksson} reports $0.68510$ using the full matching bound and optimizing
+in a working paper that has not been peer reviewed, Eriksson~\cite[Theorem 5.1]{Eriksson} reports $0.68510$ using the full matching bound and optimizing
 paired states for prescribed one-qubit marginals. Our gain over this benchmark is $359/10000$.
 
 \subsection{The argument in brief}
@@ -234,8 +228,8 @@ conversion to rational rows is in \secref{rows}. Let $r_i=\sum_j q_{ij}t_{ij}$.
 \proofref{Graph.compress, Graph.exists_primal, Chord.finite_primal}
 
 \hdr{Step 2. Choose two matchings before drawing any bits}
-Let $\cA$ maximize the sum of $w'_{ij}$. Let $\cB$ maximize the sum of $w'_{ij}g_{ij}$, allowing the
-empty matching. The matchings are optimized separately on the padded graph, so even an originally
+Let $\cA$ maximize the sum of $w'_{ij}$. Let $\cB$ maximize the sum of $w'_{ij}g_{ij}$, with the
+score $g_{ij}$ defined below, allowing the empty matching. The matchings are optimized separately on the padded graph, so even an originally
 isolated qubit may be paired. Put
 \[
  \ell=2/37,\quad \delta=12/37,\quad \alpha=0.9349,\quad
@@ -834,18 +828,18 @@ moments to sufficient accuracy. Neither task uses the unknown state $\psi$.
 
 \sect{Repairing rational rows}{rows}
 \hdr{The input tolerance}
-Let $D=10^{25}(n+1)$. Take a feasible unit family $x_i$ with gap at most $10^{-23}$. The rounding
+Let ${\Dprec}=10^{25}(n+1)$. Take a feasible unit family $x_i$ with gap at most $10^{-23}$. The rounding
 step accepts integers $m_{ij}$ with
 \[
- |m_{ij}/D-(x_i)_j|\le1/D .
+ |m_{ij}/{\Dprec}-(x_i)_j|\le1/{\Dprec} .
 \]
-Such integers exist with $|m_{ij}|\le D$ by rounding down. Alternatively, given rational
-approximations $t_{ij}^{\,*}$ to the coordinates with error at most $1/(2D)$, use $m_{ij}=\lfloor D
+Such integers exist with $|m_{ij}|\le {\Dprec}$ by rounding down. Alternatively, given rational
+approximations $t_{ij}^{\,*}$ to the coordinates with error at most $1/(2{\Dprec})$, use $m_{ij}=\lfloor {\Dprec}
 t_{ij}^{\,*}+1/2\rfloor$. This suffices even at ties.
 \proofref{Chord.near_exists, Chord.near_of_estimate}
 
 \hdr{An exact correction}
-For row $i$ let $y_j=m_{ij}/D$. Use the unit coordinate pole $b=e_i$ if $y_i\ge0$ and $b=-e_i$
+For row $i$ let $y_j=m_{ij}/{\Dprec}$. Use the unit coordinate pole $b=e_i$ if $y_i\ge0$ and $b=-e_i$
 otherwise. Put $d=y+b$ and
 \[
  v_i=\frac{2\ip{d}{b}}{\ip{d}{d}}\,d-b .
@@ -861,7 +855,7 @@ The useful feature of this correction is its error bound. Since
  \|v_i-y\|\le|1-\|y\|^2|,
 \]
 if $\|y-x_i\|\le\eta\le1$ then $|\|y\|-1|\le\eta$ and $\|v_i-x_i\|\le4\eta$. The sum of the
-coordinate errors bounds the Euclidean error by $n/D\le10^{-25}$. Therefore the change in each inner
+coordinate errors bounds the Euclidean error by $n/{\Dprec}\le10^{-25}$. Therefore the change in each inner
 product is at most $8\cdot10^{-25}$ by the triangle inequality and Cauchy--Schwarz. The edge
 probabilities sum to one, so the final gap is at most $10^{-22}$.
 \proofref{Chord.error, Chord.repair, Chord.stable, Chord.primal, Chord.finite_primal}
@@ -896,32 +890,32 @@ Take rational rows $t_i$ satisfying
 \[
  \left|\ip{t_i}{t_j}-X_{ij}\right|\le 10^{-25} \quad\text{for all }i,j .
 \]
-For example, approximating each coordinate of a Gram factor to $1/(100D)$ gives row error at most
+For example, approximating each coordinate of a Gram factor to $1/(100{\Dprec})$ gives row error at most
 $10^{-27}$ and suffices by Cauchy--Schwarz. The diagonal bound gives $|\|t_i\|^2-1|\le10^{-25}$. Its
 objective is at most $10^{-23}$ below the optimum.
 \proofref{Elliptope.close_row, Elliptope.accurate_of_entries, Elliptope.exists_accurate}
 \proofref{Elliptope.approx}
 
-Round $Dt_i$ to the nearest integers as in \secref{rows}. The resulting row $y$ after division by
-$D$ satisfies $\|y-t_i\|\le10^{-25}$. Since $\|t_i\|\le2$, we have $|1-\|y\|^2|\le6\cdot10^{-25}$.
+Round ${\Dprec}t_i$ to the nearest integers as in \secref{rows}. The resulting row $y$ after division by
+${\Dprec}$ satisfies $\|y-t_i\|\le10^{-25}$. Since $\|t_i\|\le2$, we have $|1-\|y\|^2|\le6\cdot10^{-25}$.
 The exact correction therefore gives $\|v_i-t_i\|\le7\cdot10^{-25}$. By Cauchy--Schwarz the
 objective drops by at most $21\cdot10^{-25}$, leaving a final gap of at most $10^{-22}$. All
 subsequent matching scores use the corrected rows.
 \proofref{Chord.factor_error, Chord.repair_factor, Elliptope.feasible_rows, Weights.from_matrix}
 
 \sect{Quantization of the common Gaussian vector}{grid}
-Let $K=10^{20}(n+1)$. For one complex input $z$, outside the square $[-K,K]^2$ use zero. Inside,
+Let ${\Kprec}=10^{20}(n+1)$. For one complex input $z$, outside the square $[-{\Kprec},{\Kprec}]^2$ use zero. Inside,
 replace each real coordinate $r$ by the grid point
 \[
- \frac{\lfloor(r+K)K\rfloor-K^2}{K}.
+ \frac{\lfloor(r+{\Kprec}){\Kprec}\rfloor-{\Kprec}^2}{{\Kprec}}.
 \]
-Write $Q(z)$ for the resulting point. The coordinate error inside the square is at most $1/K$.
-Outside it $|z|>K$. Thus
+Write $Q(z)$ for the resulting point. The coordinate error inside the square is at most $1/{\Kprec}$.
+Outside it $|z|>{\Kprec}$. Thus
 \[
- |z-Q(z)|\le (2+|z|^2)/K.
+ |z-Q(z)|\le (2+|z|^2)/{\Kprec}.
 \]
 Use the same quantized vector for all projections. For a unit real row $v$ put $x=\sum_i v_i g_i$,
-$y=\sum_i v_i Q(g_i)$ and $B(g)=\sum_i(2+|g_i|^2)$. Then $|x-y|\le B(g)/K$ and $\EE B(g)=3n$.
+$y=\sum_i v_i Q(g_i)$ and $B(g)=\sum_i(2+|g_i|^2)$. Then $|x-y|\le B(g)/{\Kprec}$ and $\EE B(g)=3n$.
 \proofref{Grid.quantize_error, Grid.project_error, Grid.cost_mean}
 
 \hdr{Handling a projection near zero}
@@ -930,7 +924,7 @@ $|x|\cdot|\operatorname{dir}x-\operatorname{dir}y|\le2|x-y|$. The distance is al
 Splitting at $|x|=\tau=10^{-9}$ gives, almost surely,
 \[
  |\operatorname{dir}x-\operatorname{dir}y|
- \le 2\tau/|x|+2B(g)/(\tau K).
+ \le 2\tau/|x|+2B(g)/(\tau {\Kprec}).
 \]
 The Gaussian law of $x$ and polar integration give $\EE|x|^{-1}=\sqrt\pi$. Consequently the right
 side has expectation at most $10^{-8}$. The fixed convention at $y=0$ is covered.
@@ -945,11 +939,11 @@ It lets us choose the sign in \secref{blocks} after quantization even where the 
 \proofref{Grid.cosine_diff, Grid.grid_mean}
 
 \sect{A sampling table indexed by fair bits}{words}
-There are $M_K=(2K^2+1)^2$ possible cells. Let $\mu_a$ be the probability of cell $a$ after
+There are $M_{\Kprec}=(2{\Kprec}^2+1)^2$ possible cells. Let $\mu_a$ be the probability of cell $a$ after
 quantization of one complex Gaussian, including the overflow mass at the origin. Put
 \[
- k=\lfloor\log_2(4KM_K)\rfloor+1,\qquad N=2^k,\qquad
- 4KM_K<N\le8KM_K.
+ k=\lfloor\log_2(4{\Kprec}M_{\Kprec})\rfloor+1,\qquad N=2^k,\qquad
+ 4{\Kprec}M_{\Kprec}<N\le8{\Kprec}M_{\Kprec}.
 \]
 The table has $N$ entries. Each vertex receives an independent $k$-bit word. Including the branch
 decision the sample space has $2^{nk+24}$ elements.
@@ -957,23 +951,23 @@ decision the sample space has $2^{nk+24}$ elements.
 
 \hdr{Construction with inexact probabilities}
 Use rational estimates $t_a$ satisfying $|t_a-N\mu_a|\le1/2$. Let $u_a=\lceil t_a+1/2\rceil$ and
-request $\lceil(1-1/K)u_a\rceil$ words for cell $a$. We have
+request $\lceil(1-1/{\Kprec})u_a\rceil$ words for cell $a$. We have
 \[
  N\mu_a\le u_a\le N\mu_a+2,\qquad
- \sum_a\lceil(1-1/K)u_a\rceil\le(1-1/K)N+3M_K\le N.
+ \sum_a\lceil(1-1/{\Kprec})u_a\rceil\le(1-1/{\Kprec})N+3M_{\Kprec}\le N.
 \]
 Assign the requested words in any order and fill unused words arbitrarily. Each cell has probability
-$\nu_a\ge(1-1/K)\mu_a$. The proof also gives existence independently of the estimates by taking
+$\nu_a\ge(1-1/{\Kprec})\mu_a$. The proof also gives existence independently of the estimates by taking
 $u_a=\lceil N\mu_a\rceil$.
 \proofref{Dyadic.covers_of_estimate, Dyadic.enough, Dyadic.any_assignment}
 \proofref{Dyadic.covers_exist, Dyadic.from_counts, Grid.exists_book}
 
 \hdr{Error in the product distribution}
-For each configuration the product law under $\nu$ dominates $(1-1/K)^n$ times its probability under
-$\mu$. This factor is at least $1-n/K$. Apply this to $1+F$ for any observable $|F|\le1$ on
+For each configuration the product law under $\nu$ dominates $(1-1/{\Kprec})^n$ times its probability under
+$\mu$. This factor is at least $1-n/{\Kprec}$. Apply this to $1+F$ for any observable $|F|\le1$ on
 configurations. It gives
 \[
- \EE_{\nu^n} F\ge\EE_{\mu^n}F-2n/K .
+ \EE_{\nu^n} F\ge\EE_{\mu^n}F-2n/{\Kprec} .
 \]
 Together with \secref{grid} this bounds each angular shortfall by $10^{-7}$. The table is
 independent of the graph weights, the vector family and the eventual choice of the two matchings.
@@ -1050,8 +1044,8 @@ the factor by zero columns. The Schur complement entries are ratios of minors, s
 denominators are cleared the determinant bound gives polynomial bit lengths. Write the resulting
 decomposition as $X=L_0\Lambda L_0^{\mathsf T}$. Each entry of $L_0\sqrt{\Lambda}$ has magnitude at
 most one by the unit diagonal. For each positive pivot compute a rational square root approximation
-of relative error at most $1/(100D)$ by bisection. Polynomial bit length of the pivots suffices for
-this step. The coordinate error is then at most $1/(100D)$, precisely the input accuracy in
+of relative error at most $1/(100{\Dprec})$ by bisection. Polynomial bit length of the pivots suffices for
+this step. The coordinate error is then at most $1/(100{\Dprec})$, precisely the input accuracy in
 \secref{matrix}.
 
 \hdr{Matching}
@@ -1062,14 +1056,14 @@ algorithm~\cite{GMG} to each objective. The matchings can be found before genera
 words.
 
 \hdr{Sampling}
-The bound $N\le8K(2K^2+1)^2$ is polynomial in $n$. The real and imaginary parts of each complex
+The bound $N\le8{\Kprec}(2{\Kprec}^2+1)^2$ is polynomial in $n$. The real and imaginary parts of each complex
 Gaussian have independent $N(0,1/2)$ laws. Each cell inside the square is a rectangle up to null
 boundaries. At the origin, add one minus the mass of the full square. Approximate each
 one-dimensional interval probability to absolute error $1/(8N)$ using~\cite[Proposition 2.3 and
 supplement, Section 6]{BFS} and clip to $[0,1]$. A product of two such estimates incurs error at
 most $2/(8N)$. Including the overflow correction gives at most $1/(2N)$, sufficient for
 \secref{words}. The ticket counts and the table can therefore be constructed in polynomial time. The
-large constant in $K$ makes literal tabulation impractical. The table serves to certify a
+large constant in ${\Kprec}$ makes literal tabulation impractical. The table serves to certify a
 finite-randomness algorithm.
 
 \hdr{Output}
@@ -1127,7 +1121,8 @@ arXiv:1507.03549, 2015.
 
 \bibitem{Eriksson} L. Eriksson.
 \href{https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/versions/v1/}{Breaking 0.674 for the quantum XY Hamiltonian via exact three-branch two-qubit extremal states}.
-AIRR working paper ARR-2026-54YTN6T1RE90K9EN, v1, 10 December 2026.
+Working paper ARR-2026-54YTN6T1RE90K9EN, v1, AIRR, 10 December 2026. Not peer reviewed.
+\url{https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/}
 
 \bibitem{GMG} Z. Galil, S. Micali and H. Gabow.
 \href{https://web.eecs.umich.edu/~pettie/matching/Galil-Micali-Gabow-EVlogV-Matching.pdf}{An $O(EV\log V)$ algorithm for finding a maximal weighted matching in general graphs}.
@@ -1153,7 +1148,7 @@ ECCC TR16-141, 2016.
 The formalization uses Lean~4.36.0 and Mathlib v4.36.0. All declaration names below are relative to
 the namespace \code{QuantumXY}. The proof sources are pinned to
 \href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{4595115e7}}. The principal statements are in
-\href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L636-L752}{\code{QuantumXY.lean}}.
+\href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L483-L599}{\code{QuantumXY.lean}}.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
@@ -1208,7 +1203,9 @@ The audit traverses the dependencies of every declaration defined in the package
 helpers. The only permitted axioms are \code{propext}, \code{Classical.choice} and
 \code{Quot.sound}. It also checks that the index below names audited declarations. Readers can
 compare the prose with the linked statements directly. No simulation or external numerical
-certificate is a premise of the approximation proof.
+certificate is a premise of the approximation proof. The Lean package and the scripts are released
+under the Apache License~2.0 (file \code{LICENSE}). The text of this article is released under
+CC~BY~4.0.
 
 \clearpage
 \subsection*{Proof index}
