@@ -18,167 +18,122 @@ open Grothe.Upper.Weighted
 open Grothe.Upper.Weighted.LaguerreKernel
 open Grothe.Upper.Weighted.FastTransformKernel
 
-def quarticHeadHex04 : String :=
-  "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n\
-  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 cdfebcde 94aa8098 17b536077 11cc6d006\n\
-  217070ba1 1671555ef 2ad401ab7 1d671431b 3041518b2 22b0c9d13 356ded0f2 24d922851\n\
-  3bfa51ba0 262b26002 4116c034b 29a8644de 42d92f928 2dc747e99 43337ad29 305ef341c\n\
-  43d20ba71 310094d40 4506efc7e 30cc35705 45ac7ab11 31b08069f 4462b8b5c 33e7010f7\n\
-  421157d47 3544895b3 40cd78f72 34909fea5 408990452 3319a184f 3fe903034 31e193aa7\n\
-  3ef624e29 306aa035c 3e826b2c6 2dc03f651 4078f7e1e 25e78fb34 4ba330434 f6eed3a5 6a52de032\n\
-  -1e55ce2e6 a0d059cf2 -6192bb94a e7577d1d1 -ae31c80e6 130bf8bbf5 -f8f41b9f0 176743e6f5\n\
-  -1412780c9b 1bde20e11c -191be713c7 2169e1a163 -1fe6be072e 297f6bb2fc -2a1efb0eb1\n\
-  35f42d1def -39ae4eb9bf 489e2d2278 -5024bd6a0f 628cdf55e9 -6dd737ac3a 832c2f3102\n\
-  -91266168a8 a7c96a7047 -b6573635ab cbcf50d6a7 -d840e7ec76 e9edc11514 -f1ed6ab1b3\n\
-  fe1e123252 -100d4d6e5d7 107d0d99f27 -106ae732bc0 10b1e751ec8 -109dfb6fc36 110869c84e1\n\
-  -114cd79c25c 12429d93099 -1353ca35d42 1554a43131e -17b8737732a 1b46cec0258 -1f6bb1389a6\n\
-  24cbd323d96 -2ab28bb068f 318a283c0b2 -386e65e9751 3f8e5ed10ea -45e88b5041d 4b96145acb5\n\
-  -4face4a17f6 526bd2d2bc7 -5337777b045 529ca565c17 -505de261d6f 4d4ad4f8cd5 -495e932ebe2\n\
-  4578c29b08c -41964587edd 3e7e93ac959 -3c1d77dc7f7 3b2d76465de -3baa8860ada 3e710089a9f\n\
-  -43b459fa1ca 4c821bc9f89 -592c23d7d7c 6aaaa8a7922 -80ff7ac2dfd 9c889f6cdac -bc7847f49fe\n\
-  e034b773243 -10601d3c80cd 12c7c32e148d -15178a2b3246 173832d87be8 -190f28ac04f9\n\
-  1a906e982f85 -1bb53721923a 1c82e3b0234b -1d06a85d498a 1d523ebb71c9 -1d7d384ef226\n\
-  1d9aae0813cc -1dc170724fd7 1dfd838d6e4f -1e5fdce8b0f2 1eebbf2ff334 -1fabd0da9dec\n\
-  2099b157b8af -21b4c6a36aca 22e3af6594da -240c4d4613aa 24f34559c615 -255b1e1370b1\n\
-  24eb2b09442b -235f8174efb0 2080b7e92987 -1c6995fd77b7 178ef6c45b05 -131082430d52\n\
-  10bcddb060cc -134e52d479b5 1e451f08d771 -35e507ea767f 5ebddb0b595b -9d4b6c6583d7\n\
-  f52142082abd -1683ccc1d9e16 1f607a7317e32 -29ab689e9d570 34ea6cf0a71ff -40673fafa19ab\n\
-  4b379dc22c485 -54579fb6d5384 5ad1c881e58d4 -5dfe967d59152 5dd5fe87e4243 -5b596eaa0c8ae\n\
-  590e5a6410784 -5b8babe56df36 6a0ef6183845d -8f176483da829 d8f8537694aa3 -15a5e50b3e8655\n\
-  22ab6cf35ed7b8 -36674585ee0a8b 52f202088fe9e5 -7ab34c8d09d6eb b05b66c9a56f04\n\
-  -f6d88b099645c6 15147c6f528458c -1c2e1cc58627f94 24ee3bcb318fb96 -2f874e89d7d2cfd\n\
-  3c289ecbf2f698d -4afc694f891cd48 5c25f32b3123b01 -6fbfb1b2f046efb 85d9904e751027d\n\
-  -9e77714f0a5072a b98ff171b4f501b -d70b89d7c55fad5 f6c40ff26eb7e0e -11884abaad2aadee\n\
-  13c0a37787a69ce7 -161041e5277446d9 187159d3d434cc99 -1add778ca81c3ae6 1d4d9fe025ced957\n\
-  -1fba75dbc8770ae3 221c62cff75d730a -246bc1b6f4a91046 26a10a052c753ffb -28b4fb4ea1233912\n\
-  2aa0c562eda54f0b -2c5e2edbafeb63de 2de7b5941d2551c1 -2f38abba84a90f81 304d4cfc01812d97\n\
-  -3122cf3e70918a9d 31b76a973ccc02a3 -320a5cac756301b6 321be36ee38f3b62 -31ed33f48d73b5a6\n\
-  318069a1b3c12c44 -30d872d34798a519 2ff8f7689ff1606f -2ee63e95fdfeb4fd 2da51074d779347c\n\
-  -2c3a98bf19c7c5c4 2aac47268b54b349 -28ffb28f6c5d1027 273a7b83ffad5723 -256232e5fe2a2d43\n\
-  237c4107c3e554d6 -218dd1e368cd41dd 1f9bc26657b948a4 -1daa933a2caafbcb 1bbe5ccfb141b1b7\n\
-  -19dac8d368007058 18030ca7566f473a -1639e8daa2d83b5e 1481a91e4d327db3 -12dc28953e76c2e5\n\
-  114ad5f0a91b8ee0 -fcebb2f36d7aea6 e68846ed1ee6296 -d1889ae0a5112de bded6f632fef19b\n\
-  -abb36da8437e4b4 9ad3ad5f58bcd79 -8b44586c74b8a7a 7cf92662b40474b -6fe3f0c90997cab\n\
-  63f51b760d198c5 -591c12dd2421cf7 4f479cfe4e56c84 -46663f3ea579fa3 3e66772d3412012\n\
-  -373708751975fb3 30c71f3a2887451 -2b0688afe1fefdf 25e5c24c013367f -21562097048fe61\n\
-  1d49cf12f9d5eed -19b3e9282ba595d 16886ea2e381487 -13bc527135191a1 11456741b2461bf\n\
-  -f1a675686edcbf d32dc49029e649 -b8722a7c44e044 a104f4a66b625c -8c830d7866a6c6\n\
-  7a934770fe3866 -6ae66c40b18a05 5d35914602a791 -51422cd0d46b3d 46d47f27f8b13c\n\
-  -3dbbb6327b7720 35cc70276cb0fa -2ee0f129d4e8ea 28d7c1599a9086 -2393f5b5b13a9e\n\
-  1efbe9f359d6a2 -1af99d2e55dc59 1779873da08935 -146b08b3a8ae09 11bf59d0eb0f8d\n\
-  -f6a0ae8bac1bf d60081038ffe3 -b9823860a4663 a0a2601f99d54 -8af5a4a33863b 781a13b0ca685\n\
-  -67bf70b7f05b5 5998637ebf805 -4d625be9f83ff 42d6f607d45a1 -39b410dbd7bf0 31ae65859df65\n\
-  -2a7b17ec39616 23c4f2f471406 -1d38e0b799214 167efc79efffe -f4aa41867305 7574f9ca7db6\n\
-  184d1eb180a6 -b5a791870b8b 160fa02a48a67 -21645fc27536c 2ce828f053414 -3808a5d2e2d05\n\
-  42150ed929687 -4a5e3847eca52 504e7fe94f261 -53a02ada7cd5d 548d1004e3bda -541bc7723df08\n\
-  54647383c0da9 -58eea036f7d59 670165e19506c -8604986bd381f bfcba30dae5ba -120e6aff825f2a\n\
-  1b8d303e5d69ae -29a25fc8cd6202 3da8d11d8aed58 -592be4f129164f 7de3668519e58f\n\
-  -adae113c0034e2 ea88cada0ad7d2 -136847d567c8e9e 193b8e99430fa23 -204368226c2f9f9\n\
-  289f5f12614ef27 -326c775017abbdf 3dc40f7091a0ec7 -4abad1243548fb8 595fa1a0276d63d\n\
-  -69bab478d54ba87 7bccb32adad6730 -8f8e1904f2ccab6 a4eeb5654e737f8 -bbd56f93eac79a0\n\
-  d4203c91ed49555 -eda45c8ff0ac291 1082ecdf97457173 -1238505b150bba5d 13f65d7d69f9ffbd\n\
-  -15b8a9ae20b35e61 177a86e5408b756d -19371a9fc3b3ac5c 1ae975df4a2c3543 -1c8cae52080300c0\n\
-  1e1bf7281f6eb189 -1f92b99d3a023f17 20ecabd5c76f3ab7 -2225e61d76fdd354 233af55478660c43\n\
-  -2428eab7ef4b5efc 24ed680f3cdcff18 -2586a8994aeafda9 25f38605872cf24a -26337a088fa3dc5e\n\
-  26469c17d8d85ade -262d9c0d7469fa82 25e9b97517ef5ec4 -257cb868e6dba4a5 24e8d3e6053bbcd1\n\
-  -2430ae93c69b299b 235741fb25744ae0 -225fcd2a8d50abac 214dc2c89e56d251 -2024b7814422e2b4\n\
-  1ee850c70934d417 -1d9c34b516211d6d 1c43faf9e58c6a5d -1ae31f6f2b225014 197cf6311c0a2205\n\
-  -1814a1ae4f597236 16ad0a6d5612e71f -1548d8d7cf19e662 13ea70b796c06337 -1293ee921cdbb5c5\n\
-  11472684dbe5a133 -1005a4b35dbed0ea ed0aee7b358b6dd -da947631309b0a4 c9030846756a437\n\
-  -b85f13821a5b3a3 a8ad9e172d7cd1e -99f09acbcbb2103 8c2740928499281 -7f4e63aa933d95c\n\
-  7360cd186a08688 -68578fd22115b6e 5e2a595db9e5034 -54cfbd97d5bf63d 4c3d7c322883cbc\n\
-  -4468bffa4aeab25 3d4657221908b34 -36cae4e5d1faa70 30eb0c473ab9889 -2b9b94707af6d30\n\
-  26d186ca112c72a -22824776cbcc865 1ea3a87160fa498 -1b2bf80abebf169 18120b190de388b\n\
-  -154d439302bd8e6 12d593e83fb9614 -10a37fc41324de7 eb01a801d3791b -cf503df804bf42\n\
-  b6c6346ff74c15 -a10e1f35f4505f 8dda44fc392151 -7ce42d6125971f 6dec289cdfc189\n\
-  -60b8d61cea3320 5516aa30d85d15 -4ad776dd84cf2a 41d1f74faf77ce -39e16101ffe0c9\n\
-  32e4f99d303630 -2cbfb3d45332de 2757d20380fe08 -2296902bb221cd 1e67d3f9e3a0e6\n\
-  -1ab9e3f2643cc7 177d2473bc13a0 -14a3db4792e5cf 1221f88e62eceb -fece57313d104\n\
-  dfb579880320c -c452978dbf7eb ac336d3479a58 -96f3d3a17768d 843c008b9785a -73befb9fc0f3c\n\
-  653940d9a755a -586f8e4c05fde 4d2dd67a5a7a1 -434655143a683 3a90c111ba4e1 -32e9999e44c46\n\
-  2c318a56df378 -264ce41bf5f9f 2123282f80b6c -1c9ea2d876698 18ac14339f97c -153a647ccff8a\n\
-  123a6330aff91 -f9e8e7539671 d5ae2b544dfa -b64b00a6981a 9b275cbf45ac -83bc20fb1499\n\
-  6f915c38816e -5e3cb5d0e96e 4f601024d9e2 -42a8454dbf55 37cc0ee27316 -2e8afdb6882c\n\
-  26ac946c0335 -1fff6b8a51f5 1a587339e4e4 -15923a9cdceb 118c51a3e0c1 -e2aae2c3f6b\n\
-  b552999de6b -8f7003b8462 6fe67ae44c5 -55c25db5ae5 4033d924835 -2e89a909765 202d1a348a5\n\
-  -149def1a1b4 b6f6b40621 -4452bccbc4 -12ef5b16f2 52f483d732 -7f3ba931a2 9abac6844e\n\
-  -a7eec13cd9 a8f1c834b3 -9f85e32da4 8d26996477 -730fef18d5 524cbc7f74 -2bbb4064ae\n\
-  190cb55b 2ffa215d03 -63f25df94e 9b5613b347 -d5b5a569cc 112ab203f45 -151d35ad724\n\
-  192ceb3d4ba -1d53b8b0f90 218b7ea31a4 -25cdd2ed0dc 2a142724dd5 -2e579356c34 32910575608\n\
-  -36b9191096e 3ac84cc88f5 -3eb6e41fa3d 427d206e57b -46132a69ad1 49714c9922d -4c8fe2b0647\n\
-  4f679404c99 -51f147277d8 54265b20bfd -56009dcd783 577a82ad6fc -588f1a682e7 593a45d8569\n\
-  -5978acea74e 5947ec6213e -58a68a22c82 57941c1cb1a -5611381b035 541f926a97d -51c1e79a3ee\n\
-  4efc11ca522 -4bd2eb6758a 484c5aa2cf7 -446f2cf868b 40431914df6 -3bd093d0110 3720c994415\n\
-  -323d6e4f4cd 2d30b026b80 -2805048f641 22c516add1b -1d7b942de37 18331a02921 -12f603b51e5\n\
-  dce5938a00 -8c5a333538 3e4dc56dca cbb35864c -5447fc2ff8 97ed51fd18 -d74daa7710\n\
-  1121a602b72 -14813719b6f 179082b6331 -1a4d67cde13 1cb6b215ea6 -1ecc09c4302 208def3497b\n\
-  -21fda67635a 231d2d5b1e8 -23ef24432a1 2476bff7e42 -24b7b116e96 24b6130940c -2476534a273\n\
-  23fd1eadb84 -234f4992ef6 2271bca1cda -21695ed6769 203b02dc99e -1eeb53d791b 1d7ec4896f8\n\
-  -1bf97fba99a 1a5f5a61e4d -18b3c891e69 16f9d3c38f1 -1534151d3bd 1364b0d099c -118d5659e10\n\
-  faf417cad2 -dcb40c01a8 be1bc06d83 -9f2c105b05 7fe0eca1d6 -6032748969 4015e755a5\n\
-  -1f7ef6677a -19f2f2cbc 235071d638 -459ed11504 689105743c -8c29b19b31 b06636891f\n\
-  -d53e388c87 faa2c624df -1207e4a269a 146b41b7ee8 -16d20e93eb1 1939abbb53e -1b9f1d7e17f\n\
-  1dff12b5133 -2055f955397 22a00a7afa3 -24d96371e21 26fe14e3c02 -290a3dd552b 2afa1b4e71c\n\
-  -2cca228581e 2e770e2e42a -2ffdf527929 315c52dc214 -3290183e732 3397ad47c4b -3471fad7ad2\n\
-  351e645085a -359cc9f4f04 35ed7ac19d8 -361130007b6 3608f8a5547 -35d62fd80ce 357a6419c8e\n\
-  -34f74b54412 344ea8b7f12 -3382414c764 3293c3b32f6 -3184c02a084 305695190e2 -2f0a6cf9203\n\
-  2da131d101f -2c1b9287a44 2a79fe5ca20 -28bcb1fae0e 26e3baaf9e6 -24ef0a4de7a 22de80a213f\n\
-  -20b20414d11 1e698ed154e -1c054945831 198597d2b3c -16eb33eab7b 14373707af4 -116b2f4a6fd\n\
-  e8924dbe0f -b93a793bb2 88dccbb941 -57b34410ee 25ffdf2965 bf3a0ec83 -3dd6e49e3c\n\
-  6f53b57fb4 -a00f9a66de cfaced65f0 -fdccbf7559 12a102424b7 -1541a2fcb8b 17b914a5a14\n\
-  -1a021196ff4 1c17bad3267 -1df5b2c0e54 1f982b38433 -20fbfa4c7b2 221ea1e8fb4 -22fe5d64a6e\n\
-  239a21d6737 -23f1a409c72 2405518db37 -23d64f738f2 23666ce1f57 -22b81bb708e 21ce5e0210b\n\
-  -20acba20576 1f5724e197f -1dd1f2f82d4 1c21c1b16e7 -1a4b6797a20 1853dd905a3 -16403061096\n\
-  14156bbe9cf -11d88e0c5f8 f8e768085a -d3bdc04d51 ae53f1987e -88ee446568 63cc9eb7d7\n\
-  -3f2a63fbbb 1b3e0d57dd 7c6c3d8f3 -29b77b2ae6 4a6c567f92 -69c2748d08 879b7ed209\n\
-  -a3dd9ec1de be73196b17 -d74a380b43 ee54e164a2 -10388806bbc 116dda4c26c -1284fef4dc4\n\
-  137ddbfda07 -145882bcf6c 15152bb4ae9 -15b436a766f 1636274b2c9 -169ba5dd538 16e57c6d873\n\
-  -1714979d513 172a04195a9 -1726ef1b21f 170ca39b22a -16dc8a2b471 1698257758f -16411124198\n\
-  15d8fd54f86 -1561ac63af3 14dced54881 -144c986e350 13b288c0fa1 -131097dd6e2 126896cbca1\n\
-  -11bc495213f 110d5ee4d16 -105d6e0e818 fadedfc081 -f0032a2b42 e556789c8d -dae8d402df\n\
-  d0c75e9486 -c6fc470326 bd8eb2d8eb -b482d12137 abd9e7ca18 -a392857992 9ba8af4d61\n\
-  -94162dbf97 8cd2d45d67 -85d4e2575c 7f115affba -787c706ff7 7209e212b8 -6bad66e5f1\n\
-  655b074cd2 -5f077cde4c 58a87e072c -52350b0d18 4ba5a45e70 -44f47efd80 3e1da1684b\n\
-  -371efcab9d 2ff86efbe3 -28abc1ca6d 213c941981 -19b040b063 120db48d52 -a5d42623a\n\
-  2a86b19fb 5065af148 -ca3e2c157 142486f2eb -1b7c695f22 229fb05f06 -2982c1a13f 301a79039e\n\
-  -365c5a3df3 3c3ebd4d57 -41b8f41bea 46c36a0c4b -4b57bc47c3 4f70cb8777 -530ac70e1d\n\
-  5623311e63 -58b8ddb964 5acbeb350b -5c5db68f42 5d70ca43e0 -5e08ca6466 5e2a5c19ac\n\
-  -5ddb0bccdf 5d212fcb33 -5c03cab30d 5a8a6b88e9 -58bd0e6d7b 56a3fc3663 -5447ab39b8\n\
-  51b0a04164 -4ee7510c4d 4bf4083b50 -48decb036b 45af418486 -426ca108c6 3f1d9a0376\n\
-  -3bc8480b18 3872267d7e -35200720ec 31d60e092d -2e97af6151 2b67b2b5db -284837d9e4\n\
-  253ac11e3b -22403ea551 1f591e6575 -1c855c9759 19c497cc4e -1716248b7e 14792351a2\n\
-  -11ec951470 f6f70c3ad -d00b652d7 a9f816644 -84b18b434 602fbe7a6 -3c6edabb1 196fb6fa4\n\
-  8c7edbe6 -2a2d5a5c7 4ab106f0c -6a3eefce6 88bf1c5bb -a6164596e c226a2133 -dcd0c48c1\n\
-  f5f48edb1 -10d7227fa9 1232af4b76 -1370283ca8 148df6ca7c -158ac14347 1665757eac\n\
-  -171d51532d 17b1e8fbe2 -18232af453 187161a26d -189d327c40 18a79b2751 -1891ec6224\n\
-  185dc35269 -180d0120e9 17a1c191bc -171e508789 16851f2b75 -15d8b8a6b0 151bb71e8c\n\
-  -1450b8d85b 137a562395 -129b17e445 11b56f3d4f -10cbae2ba0 fe0017256 -ef46b9929 e0ac14517\n\
-  -d24a6a12a c438e04a9 -b68b78928 a9531abbd -9c9daa950 90762a464 -84e4e4ab3 79ef9feb3"
+private def quarticHeadB6404 : List String := [
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "000000000000000000000000Vanb]g:TgjSm^B]Pg[jpLYPk_dd:aocd_^0[]VTo`Hfgm^m]>_n^VfdLi_kWUQ6",
+  "bdWU_aNlSSkPlFcgdjXpBo]cgXjLd[]^iaFQPoUV[PLfRkRRb8QQjd]oX6hTnkZP@QQnljRV2i_PQkl4QRVfnm^0",
+  "ihbeUWFQRjb`XVFidign]4QSSUace4jQgYg`NQR^`]pmBkUQZjc<QQW][RY4kkhjdXJQPc`Soe:k_njlVH",
+  "QP^mSpW4jglbch4QPSbVVpDjRm[`p0peQPkRJiZp_RZ<p]d_iWHgpchgo6QP]]b^]8dPZX``JQVQVT]Y>We_odnF",
+  "Qfbn[PjN`aXboR9RbSinkn6QbaVXkh=SeimSdXFRiW^kQ`GTjllnkf8Snpdmo^;UnQp[dd@UR^YXeZ9WQRkbQe@",
+  "V[Q_haQMX^k^SQnHXQke]eU3Z`Q`gaa:ZeYVp]U1^dcY`bo2_bllT_Z1cZW`V`RBeWVXTRi9ilccameNlgnWiPg1",
+  "QQRmegjY@QTdlc_[^EQZZZTamaHQ^pkg^Wa5Qd]iW]l`4QgbSQQg]5QkpXQlm_FQmpbWRpT=RPQXfPTj2",
+  "RPgh_kQVORR_ZZZiSNRRTdRVTpGRSWbmfec<RRmmQf`g5RTbgo_Vd>RUdde`bSORY_kUiad0R^iRTTdPM",
+  "RfkSbfS`LRp_XeiXPKS^ino`SeLSo`f_nomATeUYkiiQ>U[olmQbQ;VWbiUWkWBWSZnXpjXMXPQnaYkV8",
+  "XjeoPjVcIYaaaoeZ]4ZPofnVUl1Z[pQi[[f<Z`SZ^_hV;Z]cbnhgjHZS^kUTdQAYgnn_T_T4YWP^dhRfC",
+  "XhVXPkXj<XW^jjpbbAWklk_Reg2WbVQRmUP?W^ZeZ_eYFW`W^pjUeAWk[flgfkNX`bR^YUZMYcpe]ob^L",
+  "[VPXpnX`G^]aWfQpnFaV`ogfoR3df_nWmmoFhgTk`gTi7mVTYlT[o8QPo]pcSPQIQUj[nYPko<QZ_XkfXnT?",
+  "Q_hXceQjjJQc^ecVY]k5Qf_]_cagf0QhhjZa_fh3Qj[Vln`Rj>Qk[pd]S[nGQkocfQkZWNQlXoUZXj]3",
+  "Ql`mWP^Ye<QljTmdP^PKQmWjR^ePo<QnPQeopXX?QoRikc`SmJQpcedkbahMRQ_QbnnV]>RSeknkp^a1",
+  "RVPeYhWmSDRXZl]``Xk;RZTc[QnWQ8RZoZWWn]b3RZQj^nWTULRVnnZgcmc=RQTiaSdZ_<QinRk_hlf9",
+  "Q`TYjdl]Y4QVRimeYah=QQ]mTldXhNQVcV[iR_[1QmeRf^lk`DS]TofWUa`GUoZYnmhhe>YmT`UpQYVA",
+  "`]jYeRTnS:geX^Sf_hP7pb[`kfcPk2QYm^kQo][W5QfVS`mb]_[6RPh_pR[bUjOR[dQlVTijmFReiVlpYaScI",
+  "RlXST[Rl_pBRo^fdck[Vn7RoWoioXXbfHRlhZbhi]Rc3Rj]mflSWjn:RlmXghbbfTOSZ_YPV`YjlLT`e]^hejml9",
+  "VjlRYnPgVcFZlk`[jTe_V1b^S]iRYjpR:lZWiPacQUn?QYemhgbcc_R4QndgS`TRcg^5RibjP[fk^_WD",
+  "SloVeQVln]WKUYZnfdYop^`LWR[dlWnSQVl3YXeWVTdioUhH[nhY[VRmim];`STUd[URdPXHckUT_S]Znii5",
+  "hSn_QdhcQS[NmQW`VRf_a`pAQQcdQk]_dS]i0QWiSnV_pWZ]S;Q_ba_ZVXSgj_DQfoPmXRholccC",
+  "Qnm_iYe]mUUbJRV[Tmo_Zpnb[1R`WpkTc^iWh_>Ria_bYfoZhj`ASRQdnlbUVR``@S[iX]XnV_^QV3",
+  "SfalkaYYVY]QDSpWiSiSQn^ZjOTXjSakYiU^Sd2TcQS`W[[cnWQATklpWQnomcdQ:USVRc_aTYeSQI",
+  "UZmP^obPgfVQJUbkfUg^lgRdTMUhpXg[ic_PfQ2UnWaWWnQfiokAVQb`e``kpepi<VTlka[dfhjUbO",
+  "VWUedPpaRQocHVX_cQPWRd[`_;VXghP[oQe^je4VWohVUnTZnab9VVWeeaYQj]n_DVScod_cSbeRj;",
+  "VPR`npflWdeT6Uli^^YpQnUZh1UghSlibmP`UdLUbQVZS^[bgQl=UZj]PPlYWVZfDUTR_c`hdgR[o9",
+  "TmpXXce`eg^R:TfccXkUoooi`5T^pSW]Qpb_VP8TVW^oaofP]Sg5So_PYZVgnYSo8SgfRYUl_XPQdA",
+  "S_of_UcP]^fpFSW]eYoeZk`Q[CSPPcTn^YS`jTJRilknV`_RZZ`KRbpdVin]]gTYJR[]ieU`k`YbZ?",
+  "RUTQok`kfh[a:QpUpggTdmP_m3Qjcm`pSTkPWa4QeZngge^^jgpKQ`_SpV]^ckVfNQZm[lQRVRopY5",
+  "QVf_YmXfW_np:QRjQ^p_mPp[hKpVild_Snj[Q2loV[cip^ieYCiokX]UnRphk4gXSnkaeoV[g=djcSYPacR^Y8",
+  "bcdXYS`[SQi1`cflfg^n^]k:^jXfYVeWgah?]UkkWRX]UXdFZhmSmZYR[m`9Y_nQm_XZTZV4XZ_okmV^oRWC",
+  "WZTPZjZWQYp0V^`ZQSWfPQnMUeTmVi]S^V`0TnjfcVQ[YohKTZSakUle^WVDSijUdlUciYm5SYcUcWYP_TPB",
+  "RmVmdajmWR`5Raa^hSnk]kUNRVXdRbeQnp]3QnYkfR]Vl_jBQf`VZ_fmV]ZGQ_eXaojZ``X8QXfT^hRUU`l=",
+  "QS_ZhnaWp[Z4omkPlUlpip;knlf`iffTV0h`T[Sm]PRa=e_bWhgpmnWFbkXda^nS]mC`ahXTgUb^d6",
+  "^abWYSoinZ1[i`aiWaobl>ZWanjmdea];Xmhnh`g`pY@Wh[fVm]idk?VggPScbcnQJUkTdYiaoR`AUQWQdZ`^Q^N",
+  "T[`nlpfWUeASidPkc]kgn0SXVYcScYmb=RkPSPgf]elJR^iRiSPho`3RSU`VXYdbbLQjppWohlVZCQboU[R`bg^B",
+  "QZgephQcoe1QSoi_b_iW[4n]RP^Ub`Z7gdbQjkSpdD`[bkTa_ajGW[bdj_mb^0QbhUSpiVpJ[_ZgW[_bdO",
+  "gVpekQPYV8QQddmaXUihKQ^VRRodfRf8Qi[mjVYadm1RR_mhQZfW[8RZjPpaWThT7RahaUWnicVFReQcTnbP_iE",
+  "ReoaeTnXUS6Re`]`bPlob?Rehcpkij_QDRjXgSYoYYS?SW]_mkkfd^2TVbRnQmn_TAVPcaoeWX^T4YRTfgYYX]`5",
+  "^kj^cjVoTlDenUph]mSe^MopRnXkYhQnJQ]jZPnVlZgpKQpW_UYpZ[V]2RhWaRmhm_WiCSfj]l]UZg_oF",
+  "TloY[fRlkhdKVZhhmi_k_eeJXSVlfdjn[p_=ZV[Wifl[oeVJ]fQngbn]RPpM`aTYaaTRVn[DciVpgd_h_RVM",
+  "g^ilWhXcf^S4kbQplSWnVTUEpRRoohRi_Si<QTPeSWZecn^_?QY]UPlkZQoRgJQ`Sm_WVc^`akEQfViRe]h`gVgJ",
+  "Qld]oXckXbRkERRXWifd_YS^SBRYS^iPiQkRfbORaRn_]pYmQhl<RhT`o^iiWemk=RoUkTYQW[ST`>",
+  "SUT_SkW^c[oo9S[nmiidUcm_h2Sc`hYUo_nVmn5SihahXfcdalX:SocpcbQSfmgpMTSppUdPSoV^d8",
+  "TXmbPgbQ]f]g=T^VnodPUk`dVBTanhSphVZbcp9TdpghnTVeUca2Tg]Pf]`iTnfb5TiRRfZWWf`jf>",
+  "TjQeb^ohgRYZCTjZhpeZeZRRb<TiniWRQPdYQ^MThlY_b`^fWTX@TgTXVTR[VXVc3Tdji[bpTjQam0",
+  "TanT[gbidRY`1T^`mPjihRaTV8TYdd`ekl_Rj]1TUZRSdfnghpd2TPfQ[^[ehQkdOSlg[gcd[^dPa@",
+  "Sg`lfToRWZdgGSbSZjbQ_nbWSDS[canehbPgZl=SUpS[UgeXl]kDSPZeWgfW^WRVCRkgcTZdUfbRp@",
+  "RfTWbYa_U^TcAR`ekfRVZchPiJRZY^WS^opWUU=RURm^fl]U]jP6RPRPojmXb_UiEQlW`Scaf[Wge0",
+  "Qgdgnliak[SmGQcWT`gdQXfnS8Q_RPTVjhUhjR7QZT_j`VWgig[FQV_c[WcpZfUT7QSPYnmco]bfpJ",
+  "pjcYeognWig;mkVUa[XgikUHkQobm_RVekU?hadRhiSZReQ:fUkYPkci^hR?dQYl]V^[Y^n6bRgoQWcSeS_K",
+  "`YgYlQSnjlgD^fmc_cWjdXYG]Vo[fV^So_dFZma^nfd^QhS?YgWkSpcnUUR4Xdjmchmdmha;Wem``Tfk]QSL",
+  "VjUmc]oZ^[gOVP]ocQ[pWUdHUZYQjlUigeROTgcTilllWng0TUPiTRaejST=Sf^o`lXhVeV8SWd]RdgmUoZ9",
+  "Rl[VQ`iSgfl2RaaQioY[appIRVnTQpehopo@Qo_PUbcjPUm7QgogoZPiUVT>Qa[fkYe[fiWCQZbfmXTcTQgB",
+  "QU^knkRmiTk;QPncc]`cWmk4mod[_UfQlWCj_lnpfXVShFg]cYkjlX]p9dgSRYPggiP>bZPieXmlVmM",
+  "`WSXXh^T[S8^]WT`YXmSp1[i^WhRca^mJZZkTdShePg7YRfiRm]nja:WpZnXno]]c;WPWRWYSSYTHVTjoSUXZaQE",
+  "U]fXYV^^SXBTh]ac]V]Ye9TTeiTXdVkSNSeT[]PdbPmISUcm`mTcZXFRiiogWeQ``GR^aQooohhp4RSc`^k_poSO",
+  "QklVScaTbP6QdUiT]pbjXKQ]_XZQRPPVJQVbXPQpi^]9QQ[fYaPZXp>mkj_PXp`T?imW_YTUlV2f^koUSepmM",
+  "c^hTUUl`jL`kUnVnhcXA^bhT`dlc]0[cpoSnklf9YmkUSbV`W4X_SlSdQl]MWUokeVPha6VSaZ_igfX=",
+  "UVPcn]`Si<T]kdl_[WkGSh[mRaW[lDSUTQVV_VSORfeidf]hgNRXbaj]`cm9Qn`[^TRPpBQeThgTYPn=",
+  "Q]Y^cTfPjJQUgXmT`]R1QPUU[jZcW<lakfS_YVMheipYRan8e^UkbV_jGbgj[mXTV<`_lgid_h3^dRlZbie@",
+  "]Qab[aSg=Ziag_Yeg:YghhfYjR3XlQ]mXcn8XT`_a[Pd9WcXlZUZX0WSihhbZV3Vi^liXd`HV`jjdffP7",
+  "VYabh^oYBVUWpQWSaKVRh`^hoPLVQhe^^WpMVRQpPXXR4VSadjT]nKVUoY_d`QJVYUpjVYd7V^SPXdPn0",
+  "Vbah_^j`MVgZhZ`R`8Vl]cehaZCWPcPdlXkJWUgjigfhIWZgmbTWV6W`_[VT__1WdjamTkXDWhfPTc[TE",
+  "WknhmoUXFWnbRUbliOWp]ichcX@XP`Rmflk7XPgkjXR[:XPSYmmZ]CWoe]hWhc<WmZaQWUj;WjVclSeaB",
+  "WfZSWdkm3Wagp_PjoHW[`cU`ddGWUgdPd[S<Vp`R_^nf3VimYge_Q8VcQgghfROV[Rlg^mb:VTS[WbT^=",
+  "UnVhj[`]:UgaaPgphGUaSo`iTR:UZTVYiRQGUTeSRhi_DTpgVQWTi?Tl]gVlpS@Thj_PjUhATenljXSQ8",
+  "TckpgUld1Tbb]dX^Y2TbQV_RYR;TbZSXPQjBTc[Ypp^`?TeSdmXP`HTgb[cWcQ=Tjc_jTdVDTnT_QS[a7",
+  "UQT_aQYYDUU`ZYW^WGUZQcfkSZBU_hanURmEUd^XjY_iFUhojoo]^5UmXRmY`YDVPUR^]Qf?VSblQTcaB",
+  "VVZeeddeMVX[phkVo@VYchXRloMVYmS]gfeBVYUlWfcWIVW_WQXjiNVTeQVmp^9VPghndnp8Ulg^XYU[=",
+  "UfdhlaVX@U_aRWYmc=UV^ZZ]a^8Tn^ppY_]9TdfSbPXVJTYVS`dQb?SoTk]VRgDScf[mcS`?SVmRWgl^@",
+  "Rkn[RX^_AR_nege_p2RSQ[USfo1Qh]fccWnBQ]SdgU]j;QQYliQ`j:hRieWY[?^bX`_fcBThldbZnKSW]S^[VO",
+  "ZZlaoad8ab_TXmeOfk^dic`0kUbWWVoOncmkjQSNQPRpoXl`AQQge_efm:QR_nbh^V1QR^V]no[FQQdQSgfdK",
+  "QPRUahjY<nma[YPoElTRUl_fLhkolpgPEeS]hRmjH`peSi^X;[bol`SS>VmhpPU[ORR[R[dT4RklgjeT@",
+  "Wia^k^P?]eW^_hPJb[gQWVl=fmcm_SRJkTgfXRnGoQm_cgY<QQcRg]V[=QTd[bZUh8QWSnkdSlAQYRU`TfVH",
+  "QZ]e]aVdKQ[RRihnPBQ[Q`ni_[GQZZR[XggNQXlX]VY`CQVeiPk`gDQSg`]jcn3QPPeXcfc:ldeWeWcGgaTQebe>",
+  "agpbbdXOZYXiSo_NSXWf_Tf?TZgij`lG]_QQSTb2fPRQ]UaAnpQbgXRBQWYUVZdZ1QamajXoh2QkhWYT]mG",
+  "RThZpjWj>R_ko]knlORjPTXjbgDSSUPZhT]MS^WhWpdU>ShV`UhhfKTPp`gPbU6TZbRVVTc7TdjbkfaZ4",
+  "Tmh[lkb`9UUXpbcnaFU^]oaXeR3UfQmfUik0UmVae]mRCVRjdhS[gJVXkRZgPn=V_VmPm[c4VcpTPRbP7",
+  "VhRQTdjU0Vk_ob`XlOVnU[bglh4VpTmXUjRCWP^Y`glR>WPobX^`b3WPigfT`m:VpmRTnVP=VoYQ]`]e2",
+  "VmPWZoTdGVjR[obQX0Vfa]TP`[MVb[YVegZ>V]eXkah`EVW]eXXgQNVQfiSVb]3UlbSblYR4UfPXQWST7",
+  "U_Ti[eoXHUWPXZgmfOTpe[npYRDTiRgnQY]?Ta]lpggkLTXe]b^_Z3TPkhlpU^LSjQZnYPh=SbY`f^cjJ",
+  "SYe]pXYn=SRSVRUpjJRkgk^lZpCRdaU`h^f:R]`obpTa9RUgieiZmBQpURaZgaKQilVcQh^@Qcj[QfRZ;",
+  "Q]pcRQef0QW^jjnVlEQRSmiXYa0nQcPaZn=iV^ckUSDdcPlbQoK`SkpRZj:ZlY]^]Q7Vhi[m_[BRiddkZo1",
+  "QRjVkeoCTlQlQplBXaikpWP?]T_p^Qb:`gcimabEdW`o^^jFgh`RY_h=kVfVS_nDnfSfZ^[7QQRiPRf`:",
+  "QT`[mjU]=QWkfZ`jR0Q[TVjko_1Q_[`gi]aLQb`mhnhT?Qeai_]aiHQh^[jgP[AQkTolPdY0Qmgj[Zp^A",
+  "QpRS`TnjFRQVV[bXd?RSR]hcfP:RTgS^dWp;RVPjhh]a4RWRQlZjl;RWjap[Vh:RXVpapjY3RXZYSg[l<",
+  "RXS]`ckp;RWc[]QPd0RVhZY^bX9RUcaX]VVFRTTVbRcV1RR]iYaSjDRP]c]iPSGQoTSRdYXLQldjik^]?",
+  "QimVnemVFQfnlmXSp1QcjZki`TDQ``VkQhgGQ]PSgl^p8QX]g[p]]KQTfefVmW0QPlfc]^[EmpbZWQh>jRQ]ZZ`3",
+  "fTPcSWiNbVZno^jE^YnigYbNY`h]imiIUigp^cT0RUmW^cf5QWinmhc7T`Xjl`YNW`eZhiQIZWndfYo@]hX]fQa7",
+  "_mkd^l`DahmlYWaCcWkmjVe2d]TS`miCeT[kfdmFeaYhT_d5e`jp^`QBeRnabTo5dYkPekZ2cTjoTcUKae]]_kUD",
+  "_jTnb^jG]dlYUkYLZU[Q^fh3W_dU[dc>Tafbci[;Q]g`ebl2QmSmPPP:UXcT[j]CXh]WPP[8]WYof_dM`hSfnZT4",
+  "dUcieWZ5gbcTjYg@jjojfh_1mniUiWbDpmPcdZ_CQRdn`UWo>QUThhjdfAQW^lmabT0QY_kTlUhOQ[WVbpUlH",
+  "Q]gioaRfCQ^n]mfhY6Q_lQc^jgKQ``jeTXeNQ`lkn`noAQ`p_YcdX8Q`kpYY^b9Q`_lj`PQNQ_ldhlln?",
+  "Q_QiiWSp0Q^Qnie[a7Q[mgg`]V@QZciSSeb1QYTgj^PU6QWdWdbTPMQUopQkjg<QTXbRXUUIQRaajPV^J",
+  "QPhaZQpRGooPdnQY0nTb[Vlm=l[ahiQV0jd[cVZe=hm^SR``NgVpR`od7edYikQo:dQdpo[oEbcSU^RfF",
+  "aTl]ifh=_jpcdpl<^bb`jZnE][bmin]>[XPfZan;ZVmmPceLYXTnjbWIX[gf_PpLWb`_jkeCVj]Yo]PBVSYnnj[=",
+  "U`Tl^j[4Tmj`Qnp1T]TS^W]0SnQRkoh;S`]ipW[0SSSdpYmIRiRUcf]0R_USmliERUYZQ^YBQn[ibihMQgYfggTL",
+  "QaP^fQR;QZ^c`Xf6QU_mSekOQQRXXWlJnUkThPKjhkZoPNggg_UP?eQPjie2bfaWZjA`cpeee>^i^jbeA]TmoVnJ",
+  "Zhcb^P1Y`gp]iDX]fYUgEW^kmY^DVch[Sh9UkmUj^:UUmdeYETd^^TgFTSTgad=Sejkfl@"
+]
 
-@[irreducible] def quarticHeadNums04 : Array Int := decodeHexInts quarticHeadHex04
+@[irreducible] def quarticHeadNums04 : Array Int := decodeVarintB64 quarticHeadB6404
 
 theorem quartic_head_shard_04 :
     quarticHeadShardOK quarticSines quarticPInts quarticQInts quarticCNum quarticSNum quarticHDen

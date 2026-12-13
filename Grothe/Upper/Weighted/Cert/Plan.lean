@@ -31,6 +31,7 @@ import Grothe.Upper.Weighted.Cert.ReflTail0
 import Grothe.Upper.Weighted.Cert.ReflTail1
 import Grothe.Upper.Weighted.Cert.ReflTail2
 import Grothe.Upper.Weighted.Cert.ReflTail3
+import Grothe.Upper.Weighted.Cert.ReflSosCheck
 import Grothe.Upper.Weighted.Cert.QuarticTail
 
 set_option warningAsError true
@@ -219,22 +220,23 @@ def reflHeadM (s : Fin 14) : List Nat :=
   | 13 => [3, 77, 1, 79, 81]
   | _ => []
 
-/-- Reflected head outputs for the slow rate `18582 / 20000` (scale `2 ^ 90`). -/
+/-- Reflected head outputs for the slow rate `18580 / 20000` (scale `2 ^ 90`). -/
 def reflHeadOut0 (s : Fin 14) : Array Int :=
   [reflHeadOut0_00, reflHeadOut0_01, reflHeadOut0_02, reflHeadOut0_03,
    reflHeadOut0_04, reflHeadOut0_05, reflHeadOut0_06, reflHeadOut0_07,
    reflHeadOut0_08, reflHeadOut0_09, reflHeadOut0_10, reflHeadOut0_11,
    reflHeadOut0_12, reflHeadOut0_13].getD s.val #[]
 
-/-- Reflected head outputs for the slow rate `18583 / 20000` (scale `2 ^ 90`). -/
+/-- Reflected head outputs for the slow rate `18581 / 20000` (scale `2 ^ 90`). -/
 def reflHeadOut1 (s : Fin 14) : Array Int :=
   [reflHeadOut1_00, reflHeadOut1_01, reflHeadOut1_02, reflHeadOut1_03,
    reflHeadOut1_04, reflHeadOut1_05, reflHeadOut1_06, reflHeadOut1_07,
    reflHeadOut1_08, reflHeadOut1_09, reflHeadOut1_10, reflHeadOut1_11,
    reflHeadOut1_12, reflHeadOut1_13].getD s.val #[]
 
-theorem refl_head_all : ∀ s, reflHeadShardOK reflPhaseParams (reflHeadOdd s)
-    (reflHeadA s) (reflHeadB s) (reflHeadM s) (reflHeadOut0 s) (reflHeadOut1 s) = true := by
+theorem refl_head_all : ∀ s, reflHeadShardOK reflCre32 reflCim32 reflFastRate
+    reflSlowRate0 reflSlowRate1 (reflHeadOdd s) (reflHeadA s) (reflHeadB s)
+    (reflHeadM s) (reflHeadOut0 s) (reflHeadOut1 s) = true := by
   intro ⟨s, hs⟩
   match s with
   | 0 =>
@@ -318,7 +320,7 @@ def reflTailM (s : Fin 4) : List Nat :=
 def reflTailProj (s : Fin 4) : Array Int :=
   [reflTailProj0, reflTailProj1, reflTailProj2, reflTailProj3].getD s.val #[]
 
-theorem refl_tail_all : ∀ s, reflTailShardOK reflPhaseParams (reflTailM s)
+theorem refl_tail_all : ∀ s, reflTailShardOK reflCre32 reflCim32 (reflTailM s)
     (reflTailProj s) = true := by
   intro ⟨s, hs⟩
   match s with

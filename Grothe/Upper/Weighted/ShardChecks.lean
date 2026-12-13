@@ -29,39 +29,40 @@ lemma triple_eq_of_fst {α β γ : Type} {p : α × β × γ} {a : α} (h : p.1 
     p = (a, p.2.1, p.2.2) := by
   obtain ⟨x, y, z⟩ := p; cases h; rfl
 
-lemma reflHeadShardOK_spec {cParams : Array Int} {isOdd : Bool} {aOrds bOrds mIdxs : List ℕ}
-    {out0 out1 : Array Int} (h : reflHeadShardOK cParams isOdd aOrds bOrds mIdxs out0 out1) :
+lemma reflHeadShardOK_spec {cre32 cim32 : Array Int} {aFast b0 b1 : ℕ} {isOdd : Bool}
+    {aOrds bOrds mIdxs : List ℕ} {out0 out1 : Array Int}
+    (h : reflHeadShardOK cre32 cim32 aFast b0 b1 isOdd aOrds bOrds mIdxs out0 out1) :
     let r1 := normLagMulti58 8960 1 1 wideTigU1 (aOrds.map fun a ↦ (a, 4500))
     let r2 := normLagMulti58 8960 1 1 wideTigU2 (bOrds.map fun b ↦ (b, 4500))
     r1 = (true, r1.2) ∧ r2 = (true, r2.2) ∧
-      fastReflSameParityHorner 11 4500 20000 19995 18582 18583 isOdd mIdxs (lagMapOf aOrds r1.2)
-        (lagMapOf bOrds r2.2) (reflModeColsOf cParams) = (true, out0, out1) := by
+      fastReflSameParityHorner 11 4500 20000 aFast b0 b1 isOdd
+        mIdxs (lagMapOf aOrds r1.2) (lagMapOf bOrds r2.2) (reflModeColsOf cre32 cim32) =
+          (true, out0, out1) := by
   unfold reflHeadShardOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨pair_eq_of_fst h1, pair_eq_of_fst h2, h3⟩
 
-lemma reflCellsOK_spec {cParams : Array Int} (h : reflCellsOK cParams = true) :
-    let rc := buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr
-    rc = (true, rc.2.1, rc.2.2) :=
-  triple_eq_of_fst h
+lemma reflCellsOK_spec {cre32 cim32 qre32 qim32 : Array Int}
+    (h : reflCellsOK cre32 cim32 qre32 qim32 = true) :
+    sosAllOKWide32 82 16128 cre32 cim32 qre32 qim32 = true := h
 
-lemma reflTailShardOK_spec {cParams : Array Int} {mList : List ℕ} {proj : Array Int}
-    (h : reflTailShardOK cParams mList proj = true) :
-    let rc := buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr
+lemma reflTailShardOK_spec {cre32 cim32 : Array Int} {mList : List ℕ} {proj : Array Int}
+    (h : reflTailShardOK cre32 cim32 mList proj = true) :
     let rl := normLagMulti58 9216 99 100 wideTigU1 (mList.map fun m ↦ (m, (8800 - m) / 2 + 1))
-    rl = (true, rl.2) ∧ (reflTailOrigProjShard mList rl.2 rc.2.1 rc.2.2).2 = proj := by
+    rl = (true, rl.2) ∧
+      (reflTailOrigProjShard mList rl.2 (scaleArray46 cre32) (scaleArray46 cim32)).2 = proj := by
   unfold reflTailShardOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨pair_eq_of_fst h.1, h.2⟩
 
-lemma reflTailOrigOK_spec {cParams : Array Int} {origHi : Int}
-    (h : reflTailOrigOK cParams origHi = true) :
-    let rc := buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr
+lemma reflTailOrigOK_spec {cre32 cim32 : Array Int} {origHi : Int}
+    (h : reflTailOrigOK cre32 cim32 origHi = true) :
     normLagOrder58 9216 99 100 wideTigU1 0 1 =
         (true, (normLagOrder58 9216 99 100 wideTigU1 0 1).2) ∧
       normLagOrder58 9216 1 2 wideTigU2 0 1 = (true, (normLagOrder58 9216 1 2 wideTigU2 0 1).2) ∧
-      reflWeightedOrigHi reflTailXW reflTailYW (reflOrigFull rc.2.1 rc.2.2) = origHi := by
+      reflWeightedOrigHi reflTailXW reflTailYW
+        (reflOrigFull (scaleArray46 cre32) (scaleArray46 cim32)) = origHi := by
   unfold reflTailOrigOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h

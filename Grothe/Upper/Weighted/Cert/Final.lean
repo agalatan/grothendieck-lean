@@ -20,7 +20,7 @@ open Grothe.Upper.Weighted.FastTransformKernel
 open Finset Grothe.Upper.Kernel.Cell
 
 /-- Quartic perturbation budget `β`. -/
-def weightedBeta : ℚ := (153558765371 : ℚ) / 1000000000000
+def weightedBeta : ℚ := (139921145677 : ℚ) / 500000000000
 
 /-- Quartic phase residual energy cap. -/
 def quarticEPhase : ℚ := (332336214206782382067018181 : ℚ) / 500000000000000000000000000000
@@ -32,7 +32,7 @@ def quarticERes : ℚ := (24344413411879717065853277 : ℚ) / 100000000000000000
 def quarticCPoly : ℚ := (1190558206687 : ℚ) / 1000000000000
 
 /-- Quartic weighted polynomial mass. -/
-def quarticBPoly : ℚ := (1067716015427 : ℚ) / 1000000000000
+def quarticBPoly : ℚ := (1070893938101 : ℚ) / 1000000000000
 
 /-- Quartic Hardy tail, block 1. -/
 def quarticT1 : ℚ := (1 : ℚ) / 1000000000000000000000000
@@ -44,43 +44,46 @@ def quarticT2 : ℚ := (4461173653927 : ℚ) / 200000000000000000000000
 def quarticT3 : ℚ := (1112162209922081 : ℚ) / 1000000000000000000000000
 
 /-- Quartic polynomial tail. -/
-def quarticTPoly : ℚ := (66026930537 : ℚ) / 8000000000000000000000
+def quarticTPoly : ℚ := (76904045025487 : ℚ) / 1000000000000000000000000
+
+/-- Reflected residual Hardy radius `ρ`. -/
+def reflRho : ℚ := (800641 : ℚ) / 800000
 
 /-- Reflected determinant cost cap. -/
-def reflDCap : ℚ := (2162307771491 : ℚ) / 1000000000000
+def reflDCap : ℚ := (270286564219 : ℚ) / 125000000000
 
 /-- Reflected projected residual energy cap. -/
-def reflERes : ℚ := (5468568737185463457 : ℚ) / 250000000000000000000000
+def reflERes : ℚ := (5066833690813239159 : ℚ) / 250000000000000000000000
 
 /-- Reflected polynomial-tail constant. -/
 def reflCPoly : ℚ := (77303648733 : ℚ) / 1000000000
 
 /-- Reflected residual Hardy tail. -/
-def reflTRes : ℚ := (2930134857531252249 : ℚ) / 250000000000000000000000
+def reflTRes : ℚ := (573233903938626921 : ℚ) / 1000000000000000000000000
 
 /-- Reflected polynomial tail. -/
-def reflTPoly : ℚ := (938206623841 : ℚ) / 1000000000000000000000000
+def reflTPoly : ℚ := (9842387787 : ℚ) / 6250000000000000000000
 
 /-- Linear-coefficient floor. -/
-def weightedLin : ℚ := (356043504233212378236767 : ℚ) / 500000000000000000000000
+def weightedLin : ℚ := (142417384214861787167269 : ℚ) / 200000000000000000000000
 
 /-- Nonlinear loss ceiling. -/
-def weightedLoss : ℚ := (1925846998031702839 : ℚ) / 500000000000000000000000
+def weightedLoss : ℚ := (2949567326331431 : ℚ) / 200000000000000000000000
 
 /-- Head-error and tail cost ceiling. -/
-def weightedCost : ℚ := (2509373558790259219 : ℚ) / 1000000000000000000000000
+def weightedCost : ℚ := (126280293557524973 : ℚ) / 1000000000000000000000000
 
 /-- Exact rational transfer endpoint `1 / (weightedLin - weightedLoss - weightedCost)`. -/
-def weightedU : ℚ := (10 : ℚ) ^ 24 / 712080647398869902808637
+def weightedU : ℚ := (10 : ℚ) ^ 24 / 712086780046178746654217
 
-/-- Mixture weights (quartic, reflected `18582`, reflected `18583`). -/
+/-- Mixture weights (quartic, reflected `18580`, reflected `18581`). -/
 def weightedW : Fin 3 → ℚ :=
-  ![(786172876597971 : ℚ) / 999999344068653, (3024126636745 : ℚ) / 999999344068653,
-    (210802340833937 : ℚ) / 999999344068653]
+  ![(785394743888435 : ℚ) / 1000000000000000, (51349006061567 : ℚ) / 1000000000000000,
+    (163256250049998 : ℚ) / 1000000000000000]
 
 /-- Pre-summed integer head array for the three active channels. -/
 def weightedCombArr : Array Int :=
-  weightedCombHeadInt 786172876597971 3024126636745 210802340833937
+  weightedCombHeadInt 785394743888435 51349006061567 163256250049998
     quarticNums reflHeadOut0 reflHeadOut1
 
 /-- Shard of each quartic grade. -/
@@ -102,10 +105,10 @@ def weightedBudgetsPart1 : Bool :=
     sumInt quarticQInts.size (fun j ↦ |quarticQInts.getD j 0|) ≤ (10 : ℤ) ^ 15 ∧
     2 * 1920 * sumInt quarticPInts.size
       (fun j ↦ |quarticPInts.getD j 0 - if j = 0 then 10 ^ 15 else 0|) *
-      1000000000000 ≤ 153558765371 * (10 : ℤ) ^ 15 ∧
+      500000000000 ≤ 139921145677 * (10 : ℤ) ^ 15 ∧
     2 * 1920 * sumInt (quarticQInts.size - 1)
       (fun j ↦ |quarticQInts.getD (j + 1) 0 + if j = 0 then 10 ^ 15 else 0|) *
-      1000000000000 ≤ 3 * 153558765371 * (10 : ℤ) ^ 15 ∧
+      500000000000 ≤ 3 * 139921145677 * (10 : ℤ) ^ 15 ∧
     (4 * (10 : ℤ) ^ 20 * (16 : ℤ) ^ 375 * (10 : ℤ) ^ 40 -
       314159265358979323846 * quarticPhaseLoInt) *
       500000000000000000000000000000 ≤
@@ -131,7 +134,7 @@ def weightedBudgetsPart2 : Bool :=
       (fun j ↦ |quarticPInts.getD j 0| * (2601 : ℤ) ^ j *
         (2500 : ℤ) ^ (quarticPInts.size - 1 - j)) *
       1000000000000 ≤
-      50 * 1067716015427 * (10 : ℤ) ^ 15 * (2500 : ℤ) ^ (quarticPInts.size - 1))
+      50 * 1070893938101 * (10 : ℤ) ^ 15 * (2500 : ℤ) ^ (quarticPInts.size - 1))
 
 set_option exponentiation.threshold 32768 in
 /-- Budget check part 3: quartic Hardy/polynomial tails and reflected residual energy. -/
@@ -141,7 +144,7 @@ def weightedBudgetsPart3 : Bool :=
       (fun j ↦ |quarticQInts.getD j 0| * (2601 : ℤ) ^ j *
         (2500 : ℤ) ^ (quarticQInts.size - 1 - j)) *
       1000000000000 ≤
-      50 * 1067716015427 * (10 : ℤ) ^ 15 * (2500 : ℤ) ^ (quarticQInts.size - 1) ∧
+      50 * 1070893938101 * (10 : ℤ) ^ 15 * (2500 : ℤ) ^ (quarticQInts.size - 1) ∧
     (120277174248619718614766801827790163982464169716573600729 : ℤ) *
       (1000000000000000000000000 : ℤ) ^ 2 * (100000 : ℤ) ^ (2 * (2 * 1920 + 1)) ≤
       (1 : ℤ) ^ 2 *
@@ -158,11 +161,11 @@ def weightedBudgetsPart3 : Bool :=
       (16000000000000000000000000000000000000000000000000000000000000 : ℤ) *
       ((100338 : ℤ) ^ 4 - (100000 : ℤ) ^ 4) * (100338 : ℤ) ^ (2 * (2 * 1920 + 1) - 4) ∧
     (2 * (1190558206687 : ℤ) * 1000000000000 + (1190558206687 : ℤ) ^ 2) *
-      (1067716015427 : ℤ) ^ 751 * (50 : ℤ) ^ (2 * 1920 + 1) * 8000000000000000000000 ≤
-      (66026930537 : ℤ) * (1000000000000 : ℤ) ^ 2 *
+      (1070893938101 : ℤ) ^ 751 * (50 : ℤ) ^ (2 * 1920 + 1) * 1000000000000000000000000 ≤
+      (76904045025487 : ℤ) * (1000000000000 : ℤ) ^ 2 *
       (1000000000000 : ℤ) ^ 751 * (51 : ℤ) ^ (2 * 1920 + 1) ∧
     (reflOrigHi * (2 : ℤ) ^ 58 - reflWeightedProjLo reflTailYW (projSum reflTailProj)) *
-      250000000000000000000000 ≤ 5468568737185463457 * (2 : ℤ) ^ 330 ∧
+      250000000000000000000000 ≤ 5066833690813239159 * (2 : ℤ) ^ 330 ∧
     0 ≤ reflDCap ∧
     0 ≤ reflTRes ∧
     0 ≤ reflTPoly)
@@ -171,22 +174,22 @@ set_option exponentiation.threshold 32768 in
 /-- Budget check part 4: reflected Hardy tails and global mixture slope/cost budget. -/
 def weightedBudgetsPart4 : Bool :=
   decide (
-    (139824208340215234927051710778699855807968176839636746879845769 : ℤ) *
-      (250000000000000000000000 : ℤ) ^ 2 * (100000000 : ℤ) ^ (2 * (2 * 4500 + 1)) ≤
-      (2930134857531252249 : ℤ) ^ 2 *
-      (62500000000000000000000000000000000000000000000000000000000000000000000 : ℤ) *
-      ((100050037 : ℤ) ^ 4 - (100000000 : ℤ) ^ 4) *
-      (100050037 : ℤ) ^ (2 * (2 * 4500 + 1) - 4) ∧
-    ((77303648733 : ℤ) ^ 2 * (590057879 : ℤ) ^ (8800 * 2)) *
-      (1000000000000000000000000 : ℤ) ^ 2 * (100 : ℤ) ^ (2 * (2 * 4500 + 1)) ≤
-      (938206623841 : ℤ) ^ 2 *
-      ((1000000000 : ℤ) ^ 2 * (500000000 : ℤ) ^ (8800 * 2)) *
+    (1875522224078447203267033574493004470806485218714902363416041 : ℤ) *
+      (1000000000000000000000000 : ℤ) ^ 2 * (100000000 : ℤ) ^ (2 * (2 * 4500 + 1)) ≤
+      (573233903938626921 : ℤ) ^ 2 *
+      (976562500000000000000000000000000000000000000000000000000000000000000 : ℤ) *
+      ((100080125 : ℤ) ^ 4 - (100000000 : ℤ) ^ 4) *
+      (100080125 : ℤ) ^ (2 * (2 * 4500 + 1) - 4) ∧
+    ((77303648733 : ℤ) ^ 2 * (368807879 : ℤ) ^ (8800 * 2)) *
+      (6250000000000000000000 : ℤ) ^ 2 * (100 : ℤ) ^ (2 * (2 * 4500 + 1)) ≤
+      (9842387787 : ℤ) ^ 2 *
+      ((1000000000 : ℤ) ^ 2 * (312500000 : ℤ) ^ (8800 * 2)) *
       ((118 : ℤ) ^ 4 - (100 : ℤ) ^ 4) * (118 : ℤ) ^ (2 * (2 * 4500 + 1) - 4) ∧
     ∑ p, weightedW p = 1 ∧
-    (356043504233212378236767 : ℤ) * (999999344068653 * (2 : ℤ) ^ 90) ≤
-      weightedCombArr.getD 0 0 * 500000000000000000000000 ∧
+    (142417384214861787167269 : ℤ) * (1000000000000000 * (2 : ℤ) ^ 90) ≤
+      weightedCombArr.getD 0 0 * 200000000000000000000000 ∧
     (sumInt 4499 fun i ↦ |weightedCombArr.getD (i + 1) 0|) *
-      500000000000000000000000 ≤ (1925846998031702839 : ℤ) * (999999344068653 * (2 : ℤ) ^ 90) ∧
+      200000000000000000000000 ≤ (2949567326331431 : ℤ) * (1000000000000000 * (2 : ℤ) ^ 90) ∧
     weightedW 0 * (quarticHeadErrQ weightedBeta +
       (quarticT1 + quarticT2 + quarticT3 + quarticTPoly)) +
       (weightedW 1 + weightedW 2) * (reflHeadErrQ 14 4500 reflLRef +
@@ -262,18 +265,18 @@ theorem weighted_isBound : Grothe.Upper.Optima.IsBound ((weightedU : ℚ) : ℝ)
     rw [hc]
     exact hardy_cmp_of_int (by norm_num) (by norm_num) (by norm_num) (by norm_num) hcmp3I
   have hcmp_res : (reflDCap * reflERes) ^ 2 *
-      (100050037 / 10 ^ 8 : ℚ)⁻¹ ^ (2 * (2 * 4500 + 1)) ≤
-      reflTRes ^ 2 * (1 - (100050037 / 10 ^ 8 : ℚ)⁻¹ ^ 4) := by
+      reflRho⁻¹ ^ (2 * (2 * 4500 + 1)) ≤
+      reflTRes ^ 2 * (1 - reflRho⁻¹ ^ 4) := by
     have hc : (reflDCap * reflERes) ^ 2 =
-        (139824208340215234927051710778699855807968176839636746879845769 : ℚ) /
-          62500000000000000000000000000000000000000000000000000000000000000000000 := by
+        (1875522224078447203267033574493004470806485218714902363416041 : ℚ) /
+          976562500000000000000000000000000000000000000000000000000000000000000 := by
       norm_num [reflDCap, reflERes]
-    have h10 : (100050037 / 10 ^ 8 : ℚ) = (100050037 : ℚ) / (100000000 : ℤ) := by norm_num
-    rw [hc, h10]
+    have hrho : reflRho = (100080125 : ℚ) / (100000000 : ℤ) := by norm_num [reflRho]
+    rw [hc, hrho]
     exact hardy_cmp_of_int (by norm_num) (by norm_num) (by norm_num) (by norm_num) hcmpResI
-  have hll := lin_loss_of_int (by norm_num : (0 : ℤ) < 999999344068653)
-    (by norm_num : (0 : ℤ) < 500000000000000000000000)
-    (by norm_num : (0 : ℤ) < 500000000000000000000000) hlinI hlossI
+  have hll := lin_loss_of_int (by norm_num : (0 : ℤ) < 1000000000000000)
+    (by norm_num : (0 : ℤ) < 200000000000000000000000)
+    (by norm_num : (0 : ℤ) < 200000000000000000000000) hlinI hlossI
   exact weighted_isBound_of_checks (pl := quarticPL) (ql := quarticQL) (hpl := rfl)
     (hql := rfl) (cNum := quarticCNum) (sNum := quarticSNum) (hDen := quarticHDen)
     (seNum := quarticSENum) (ceNum := quarticCENum) (eDen := quarticEDen)
@@ -308,6 +311,11 @@ theorem weighted_isBound : Grothe.Upper.Optima.IsBound ((weightedU : ℚ) : ℝ)
     (hQ_w := weighted_poly_mass_of_int (by omega) (by norm_num) hQ_wI)
     (hcmp1 := hcmp1) (hcmp2 := hcmp2) (hcmp3 := hcmp3)
     (hcmp_poly := poly_cmp_of_int (by norm_num) (by norm_num) (by norm_num) hcmpPolyI)
+    (cre32 := reflCre32) (cim32 := reflCim32) (qre32 := reflQre32) (qim32 := reflQim32)
+    (aFast := reflFastRate) (b0 := reflSlowRate0) (b1 := reflSlowRate1)
+    (ha_le := by decide +kernel) (hb0_le := by decide +kernel)
+    (hb1_le := by decide +kernel) (hb_ne := by decide +kernel)
+    (h5 := by norm_num [reflFastRate])
     (odd := reflHeadOdd) (A := reflHeadA) (B := reflHeadB)
     (M := reflHeadM) (out0 := reflHeadOut0) (out1 := reflHeadOut1)
     (hrhead := refl_head_all) (hcellsOK := refl_cells_ok) (σ := reflSigma)
@@ -316,20 +324,25 @@ theorem weighted_isBound : Grothe.Upper.Optima.IsBound ((weightedU : ℚ) : ℝ)
     (hMlen := hMlen) (TM := reflTailM) (proj := reflTailProj)
     (hrtail := refl_tail_all) (hTle := hTle) (hTnodup := hTnodup)
     (hTdisj := fun s₁ s₂ m h1 h2 ↦ hTdisjB s₁ s₂ m h1 h2)
-    (horig := refl_tail_orig_ok) (D_cap := reflDCap) (R_res := reflERes)
+    (horig := refl_tail_orig_ok) (ρQ := reflRho) (hρQ1 := by decide +kernel)
+    (D_cap := reflDCap) (R_res := reflERes)
     (R_poly := reflCPoly) (T_res := reflTRes) (T_poly' := reflTPoly)
     (hE := refl_eres_of_int (by norm_num) hEI)
     (hD0 := hD0) (hTres0 := hTres0) (hTpoly0 := hTpoly0)
     (hRpoly_le := by norm_num [detCost1, reflCPoly]) (hcmp_res := hcmp_res)
-    (hcmp_rpoly := refl_rpoly_cmp_of_int (by norm_num) (by norm_num) (by norm_num) hcmpRpolyI)
-    (hgate := by intro b hb; rcases hb with rfl | rfl <;> norm_num [detCost1, reflDCap])
+    (hcmp_rpoly := refl_rpoly_cmp_of_int (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num [reflFastRate]) hcmpRpolyI)
+    (hgate := by
+      intro b hb
+      rcases hb with rfl | rfl <;>
+        norm_num [detCost1, reflDCap, reflRho, reflFastRate, reflSlowRate0, reflSlowRate1])
     (wQ := weightedW) (linQ := weightedLin) (lossQ := weightedLoss) (costQ := weightedCost)
     (hw0 := by decide +kernel) (hw1 := hw1) (hlin := hll.1) (hloss := hll.2)
     (hcost := hcost) (hslope := hslope) (hU := hU)
 
-/-- Exact real-valued transfer bound `10 ^ 24 / 712080647398869902808637`. -/
+/-- Exact real-valued transfer bound `10 ^ 24 / 712086780046178746654217`. -/
 theorem weighted_isBound_exact :
-    Grothe.Upper.Optima.IsBound ((10 : ℝ) ^ 24 / 712080647398869902808637) := by
+    Grothe.Upper.Optima.IsBound ((10 : ℝ) ^ 24 / 712086780046178746654217) := by
   simpa only [weightedU, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] using weighted_isBound
 
 end Grothe.Upper.Weighted.Cert

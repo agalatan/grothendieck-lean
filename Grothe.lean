@@ -4094,6 +4094,7 @@ import Grothe.Upper.Weighted.Cert.QuarticHead12
 import Grothe.Upper.Weighted.Cert.QuarticHead13
 import Grothe.Upper.Weighted.Cert.QuarticHead14
 import Grothe.Upper.Weighted.Cert.QuarticTail
+import Grothe.Upper.Weighted.Cert.ReflCellData
 import Grothe.Upper.Weighted.Cert.ReflHead00
 import Grothe.Upper.Weighted.Cert.ReflHead01
 import Grothe.Upper.Weighted.Cert.ReflHead02
@@ -4108,6 +4109,8 @@ import Grothe.Upper.Weighted.Cert.ReflHead10
 import Grothe.Upper.Weighted.Cert.ReflHead11
 import Grothe.Upper.Weighted.Cert.ReflHead12
 import Grothe.Upper.Weighted.Cert.ReflHead13
+import Grothe.Upper.Weighted.Cert.ReflSosCheck
+import Grothe.Upper.Weighted.Cert.ReflSosData
 import Grothe.Upper.Weighted.Cert.ReflTail0
 import Grothe.Upper.Weighted.Cert.ReflTail1
 import Grothe.Upper.Weighted.Cert.ReflTail2

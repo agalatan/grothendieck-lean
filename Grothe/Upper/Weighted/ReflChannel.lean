@@ -20,6 +20,7 @@ namespace Grothe.Upper.Weighted
 
 open Finset Polynomial MeasureTheory
 open Grothe.Upper Grothe.Upper.Data Grothe.Upper.Kernel Grothe.Upper.Kernel.WideCell
+open Grothe.Upper.Kernel.CayleyCell
 open Grothe.Upper.Weighted.LaguerreKernel Grothe.Upper.Weighted.FastTransformKernel
 
 noncomputable section
@@ -56,45 +57,49 @@ private lemma reflModeTerm_congr {re₁ im₁ re₂ im₂ : ℕ → ℕ → ℕ 
     reflModeTerm re₁ im₁ m i j = reflModeTerm re₂ im₂ m i j := by
   unfold reflModeTerm; rw [hre, him]
 
-/-- Fixed reflected mode cell columns of the channel. -/
-def reflModeColsOf (cParams : Array Int) : ℕ → Array (Array Int) × Array (Array Int) :=
-  buildReflModeCols82 20 112 144 cParams wideTigCreArr wideTigCimArr
+/-- Fixed reflected mode cell columns of the channel (`scale 2^32 → 2^58` via `× 2^26`). -/
+def reflModeColsOf (cre32 cim32 : Array Int) : ℕ → Array (Array Int) × Array (Array Int) :=
+  buildReflSosModeCols82 112 144 cre32 cim32
 
-private lemma reflModeCols_spec {cParams cre82 cim82 : Array Int}
-    (hcells : buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr = (true, cre82, cim82))
+private lemma reflModeCols_spec {cre32 cim32 : Array Int}
     (hcoef : ∀ k < 82, ∀ cell < 16128,
-      |getWideCoeff 16128 cre82 k cell| ≤ (2 ^ 78 : ℤ) ∧
-        |getWideCoeff 16128 cim82 k cell| ≤ (2 ^ 78 : ℤ))
+      |getWideCoeff 16128 (scaleArray46 cre32) k cell| ≤ (2 ^ 78 : ℤ) ∧
+        |getWideCoeff 16128 (scaleArray46 cim32) k cell| ≤ (2 ^ 78 : ℤ))
     {m : ℕ} (hm : m < 82) :
     (∀ l < 160, ∀ p < 160,
-      |((reflModeColsOf cParams m).1.getD l #[]).getD p 0| ≤ b58Int ∧
-      |((((reflModeColsOf cParams m).1.getD l #[]).getD p 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
-        cellSliceReal 54 112 144 cre82 m p l| ≤ 1 / ((2 : ℝ) ^ 58)) ∧
+      |((reflModeColsOf cre32 cim32 m).1.getD l #[]).getD p 0| ≤ b58Int ∧
+      |((((reflModeColsOf cre32 cim32 m).1.getD l #[]).getD p 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
+        cellSliceReal 54 112 144 (scaleArray46 cre32) m p l| ≤ 1 / ((2 : ℝ) ^ 58)) ∧
     (∀ l < 160, ∀ p < 160,
-      |((reflModeColsOf cParams m).2.getD l #[]).getD p 0| ≤ b58Int ∧
-      |((((reflModeColsOf cParams m).2.getD l #[]).getD p 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
-        cellSliceReal 54 112 144 cim82 m p l| ≤ 1 / ((2 : ℝ) ^ 58)) ∧
-    (∀ l, 144 ≤ l → l < 160 → ∀ p < 160, ((reflModeColsOf cParams m).1.getD l #[]).getD p 0 = 0) ∧
-    (∀ l, 144 ≤ l → l < 160 → ∀ p < 160, ((reflModeColsOf cParams m).2.getD l #[]).getD p 0 = 0) := by
-  have heq := buildReflModeCols82_eq 20 112 144 cParams wideTigCreArr wideTigCimArr hm
+      |((reflModeColsOf cre32 cim32 m).2.getD l #[]).getD p 0| ≤ b58Int ∧
+      |((((reflModeColsOf cre32 cim32 m).2.getD l #[]).getD p 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
+        cellSliceReal 54 112 144 (scaleArray46 cim32) m p l| ≤ 1 / ((2 : ℝ) ^ 58)) ∧
+    (∀ l, 144 ≤ l → l < 160 → ∀ p < 160,
+      ((reflModeColsOf cre32 cim32 m).1.getD l #[]).getD p 0 = 0) ∧
+    (∀ l, 144 ≤ l → l < 160 → ∀ p < 160,
+      ((reflModeColsOf cre32 cim32 m).2.getD l #[]).getD p 0 = 0) := by
+  have heq := buildReflSosModeCols82_eq 112 144 cre32 cim32 m
   have h16 : (112 * 144 : ℕ) = 16128 := by norm_num
-  simp only [h16, hcells] at heq
-  have hc1 : ∀ cell < 112 * 144, |getWideCoeff (112 * 144) cre82 m cell| ≤ (2 : ℤ) ^ (58 + 20) :=
+  have hc1 : ∀ cell < 112 * 144,
+      |getWideCoeff (112 * 144) (scaleArray46 cre32) m cell| ≤ (2 : ℤ) ^ (58 + 20) :=
     fun cell hc ↦ by rw [h16]; exact (hcoef m hm cell (by omega)).1
-  have hc2 : ∀ cell < 112 * 144, |getWideCoeff (112 * 144) cim82 m cell| ≤ (2 : ℤ) ^ (58 + 20) :=
+  have hc2 : ∀ cell < 112 * 144,
+      |getWideCoeff (112 * 144) (scaleArray46 cim32) m cell| ≤ (2 : ℤ) ^ (58 + 20) :=
     fun cell hc ↦ by rw [h16]; exact (hcoef m hm cell (by omega)).2
-  have e1 : (reflModeColsOf cParams m).1 = shiftCellCols 20 112 144 cre82 m := by
+  have e1 : (reflModeColsOf cre32 cim32 m).1 =
+      shiftCellCols 20 112 144 (scaleArray46 cre32) m := by
     unfold reflModeColsOf; rw [heq]
-  have e2 : (reflModeColsOf cParams m).2 = shiftCellCols 20 112 144 cim82 m := by
+  have e2 : (reflModeColsOf cre32 cim32 m).2 =
+      shiftCellCols 20 112 144 (scaleArray46 cim32) m := by
     unfold reflModeColsOf; rw [heq]
   rw [e1, e2]
   refine ⟨fun l hl p hp ↦ ?_, fun l hl p hp ↦ ?_, fun l h1 h2 p hp ↦ ?_, fun l h1 h2 p hp ↦ ?_⟩
-  · obtain ⟨h1, _, h3⟩ := shiftCellCols_spec 20 112 144 cre82 m hc1 l p hl hp
+  · obtain ⟨h1, _, h3⟩ := shiftCellCols_spec 20 112 144 (scaleArray46 cre32) m hc1 l p hl hp
     exact ⟨h1, abs_le.2 h3⟩
-  · obtain ⟨h1, _, h3⟩ := shiftCellCols_spec 20 112 144 cim82 m hc2 l p hl hp
+  · obtain ⟨h1, _, h3⟩ := shiftCellCols_spec 20 112 144 (scaleArray46 cim32) m hc2 l p hl hp
     exact ⟨h1, abs_le.2 h3⟩
-  · exact (shiftCellCols_spec 20 112 144 cre82 m hc1 l p h2 hp).2.1 h1
-  · exact (shiftCellCols_spec 20 112 144 cim82 m hc2 l p h2 hp).2.1 h1
+  · exact (shiftCellCols_spec 20 112 144 (scaleArray46 cre32) m hc1 l p h2 hp).2.1 h1
+  · exact (shiftCellCols_spec 20 112 144 (scaleArray46 cim32) m hc2 l p h2 hp).2.1 h1
 
 /-- Total reflected head error budget: per-shard floor/weight/tail plus mode and flooring
 errors. -/
@@ -104,13 +109,15 @@ def reflHeadErr (S N L_ref : ℕ) : ℝ :=
       ((2 : ℝ) ^ 90) +
     (3 * (((13 * L_ref : ℕ) : ℝ) / ((2 ^ 58 : ℤ) : ℝ)) + ((82 * N ^ 2 : ℕ) : ℝ) / ((2 : ℝ) ^ 90))
 
-/-- **Reflected channel head error** for one slow rate `b` (fast rate `19995 / 20000`):
+/-- **Reflected channel head error** for one slow rate `b` and fast rate `aFast / 20000`:
 the summed shard outputs approximate `bivarKernel (-reflPoly a_q) (reflPoly b_q) (energy F)`. -/
 theorem refl_channel_head_err {ι : Type*} [Fintype ι] (σ : ℕ → ι) (odd : ι → Bool)
     (ms : ι → List ℕ) (U1 U2 : ι → ℕ → Array (Array Int))
-    {cParams cre82 cim82 : Array Int}
-    (hcells : buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr = (true, cre82, cim82))
-    {N L_err : ℕ} (hN : N ≤ 10000) (hNL : N * 160 ≤ L_err ^ 2)
+    {cre32 cim32 qre32 qim32 : Array Int}
+    (hsos : sosAllOKWide32 82 16128 cre32 cim32 qre32 qim32 = true)
+    {aFast N L_err : ℕ} (ha_le : aFast ≤ 20000) (hN : N ≤ 10000)
+    (h5 : (2 * (N : ℝ)) * (1 - ((aFast : ℕ) : ℝ) / ((20000 : ℕ) : ℝ)) ≤ 5)
+    (hNL : N * 160 ≤ L_err ^ 2)
     (hBl : 13 * (L_err * 160 + 2 * 160 + L_err + 161 * L_err + N) ≤ 2 ^ 58)
     (hσ : ∀ m < 82, m ∈ ms (σ m))
     (hms : ∀ s, ∀ m ∈ ms s, m < 82 ∧ σ m = s)
@@ -126,10 +133,12 @@ theorem refl_channel_head_err {ι : Type*} [Fintype ι] (σ : ℕ → ι) (odd :
         normLagBin 1 wideTigU2 (41 - (m : ℤ)).natAbs j l| ≤ 1 / ((2 : ℝ) ^ 58))
     {b : ℕ} (hb : b ≤ 20000) (out : ι → Array Int)
     (hout : ∀ s, ∀ k < N, (out s).getD k 0 = (if odd s then -1 else 1) *
-      evalSlow (20000 : ℤ) N (19995 : ℤ) (b : ℤ) (odd s)
+      evalSlow (20000 : ℤ) N (aFast : ℤ) (b : ℤ) (odd s)
         (fastShardCols 11 144 N (buildTreeMasks 128 11)
-          (reflModePacks 11 N (ms s) (U1 s) (U2 s) (reflModeColsOf cParams))
-          (buildReflFastWeights96 N 20000 19995 45)) k) :
+          (reflModePacks 11 N (ms s) (U1 s) (U2 s) (reflModeColsOf cre32 cim32))
+          (buildReflFastWeights96 N 20000 aFast 45)) k) :
+    let cre82 := scaleArray46 cre32
+    let cim82 := scaleArray46 cim32
     let F := reflChannelFn cre82 cim82
     let hFm : Measurable F :=
       measurable_scaledWideCellFn 54 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2 82 40 cre82 cim82
@@ -138,22 +147,20 @@ theorem refl_channel_head_err {ι : Type*} [Fintype ι] (σ : ℕ → ι) (odd :
       MemLp.of_bound hFm.aestronglyMeasurable 1 (Filter.Eventually.of_forall hF1)
     ∑ k ∈ range N,
       |((∑ s, (out s).getD k 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) -
-        bivarKernel (-reflPoly (((19995 : ℤ) : ℝ) / ((20000 : ℤ) : ℝ)))
+        bivarKernel (-reflPoly (((aFast : ℤ) : ℝ) / ((20000 : ℤ) : ℝ)))
           (reflPoly (((b : ℤ) : ℝ) / ((20000 : ℤ) : ℝ))) (energy (hFL.toLp F)) k| ≤
       reflHeadErr (Fintype.card ι) N (L_err * 160 + 2 * 160 + L_err + 161 * L_err + N) := by
-  intro F hFm
+  intro cre82 cim82 F hFm
   have hsz16 : (wideTigU1.size - 1) * (wideTigU2.size - 1) = 16128 := by
     rw [wideTigU1_size, wideTigU2_size]
-  obtain ⟨hF1, hcoef⟩ := buildReflCreCim82_sound wide_tig_u1_ok wide_tig_u2_ok
-    wide_tig_lut1_ok wide_tig_lut2_ok (cParams := cParams)
-    (qre64 := wideTigQreArr) (qim64 := wideTigQimArr)
-    (by rw [hsz16]; exact wide_tig_sos_bound_ok) (by rw [hsz16]; exact hcells)
+  obtain ⟨hF1, hcoef⟩ := sos32_to_refl82_sound wide_tig_u1_ok wide_tig_u2_ok
+    wide_tig_lut1_ok wide_tig_lut2_ok (by rw [hsz16]; exact hsos)
   refine ⟨hF1, ?_⟩
   intro hFL
   rw [hsz16] at hcoef
   set B : ℤ := 2 ^ 58 with hBdef
-  set mc := reflModeColsOf cParams with hmc
-  have hmcSpec : ∀ m < 82, _ := fun m hm ↦ reflModeCols_spec hcells hcoef hm
+  set mc := reflModeColsOf cre32 cim32 with hmc
+  have hmcSpec : ∀ m < 82, _ := fun m hm ↦ reflModeCols_spec hcoef hm
   -- Global dyadic modes
   let re_int : ℕ → ℕ → ℕ → ℤ := fun m ↦ reflModeRe N (U1 (σ m)) (U2 (σ m)) mc m
   let im_int : ℕ → ℕ → ℕ → ℤ := fun m ↦ reflModeIm N (U1 (σ m)) (U2 (σ m)) mc m
@@ -309,20 +316,16 @@ theorem refl_channel_head_err {ι : Type*} [Fintype ι] (σ : ℕ → ι) (odd :
       exact hne ((hms s₁ m (List.mem_toFinset.1 h1)).2.symm.trans
         (hms s₂ m (List.mem_toFinset.1 h2)).2)
   -- Weights
-  have h5 : (2 * (N : ℝ)) * (1 - ((19995 : ℕ) : ℝ) / ((20000 : ℕ) : ℝ)) ≤ 5 := by
-    have : (N : ℝ) ≤ 10000 := by exact_mod_cast hN
-    norm_num; linarith
-  obtain ⟨_, hW⟩ := buildReflFastWeights96_sound hN (by norm_num : 0 < 20000)
-    (by norm_num : 19995 ≤ 20000) h5
-  have haq : ((19995 : ℕ) : ℝ) / ((20000 : ℕ) : ℝ) = ((19995 : ℤ) : ℝ) / ((20000 : ℤ) : ℝ) := by
+  obtain ⟨_, hW⟩ := buildReflFastWeights96_sound hN (by norm_num : 0 < 20000) ha_le h5
+  have haq : ((aFast : ℕ) : ℝ) / ((20000 : ℕ) : ℝ) = ((aFast : ℤ) : ℝ) / ((20000 : ℤ) : ℝ) := by
     push_cast; ring
   rw [haq] at hW
   have hres := refl_shards_total_l1_err_le (univ : Finset ι) odd (B := B) (R_DEN := 20000)
-    (a := 19995) (b := (b : ℤ)) rfl (by norm_num) (by norm_num) (by norm_num)
+    (a := (aFast : ℤ)) (b := (b : ℤ)) rfl (by norm_num) (by positivity) (by exact_mod_cast ha_le)
     (by positivity) (by exact_mod_cast hb) (N := N) (L_ref := L_ref)
     (by rw [hBdef]; push_cast; exact_mod_cast hBl) hnorm hre_err him_err hparE hμ_eq
     (T := 2 * (5 : ℝ) ^ 46 / ((46 : ℕ).factorial : ℝ)) (by positivity)
-    (fun i r ↦ ((buildReflFastWeights96 N 20000 19995 45).getD i #[]).getD r 0)
+    (fun i r ↦ ((buildReflFastWeights96 N 20000 aFast 45).getD i #[]).getD r 0)
     (fun i hi r hr ↦ (hW i hi).2.1 r hr) (fun i hi ↦ (hW i hi).2.2)
     E hE_bdd (hE_par 0 (by norm_num) false (by simp))
     (hE_par 1 (by norm_num) true (by simp))
@@ -342,8 +345,8 @@ def reflOrigFull (cre82 cim82 : Array Int) : Array Int :=
 (projection degree `8800`) and the signed two-radius Hardy tail theorem. -/
 theorem refl_channel_tail {ι : Type*} [Fintype ι] [DecidableEq ι] (mL : ι → List ℕ)
     (lagT : ι → Array (Array (Array Int)))
-    {cParams cre82 cim82 : Array Int}
-    (hcells : buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr = (true, cre82, cim82))
+    {cre32 cim32 qre32 qim32 : Array Int}
+    (hsos : sosAllOKWide32 82 16128 cre32 cim32 qre32 qim32 = true)
     (hmL_le : ∀ s, ∀ m ∈ mL s, m ≤ 41) (hnodup : ∀ s, (mL s).Nodup)
     (hdisj : ∀ s₁ s₂ m, m ∈ mL s₁ → m ∈ mL s₂ → s₁ = s₂)
     (hlagT : ∀ s, normLagMulti58 9216 99 100 wideTigU1
@@ -356,14 +359,15 @@ theorem refl_channel_tail {ι : Type*} [Fintype ι] [DecidableEq ι] (mL : ι �
       |((ywRow.getD b2 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) - normLagBin (1 / 2) wideTigU2 0 0 b2| ≤
         1 / ((2 : ℝ) ^ 58))
     (hproj : ∀ b2 < 144, projTot.getD b2 0 =
-      ∑ s, (reflTailOrigProjShard (mL s) (lagT s) cre82 cim82).2.getD b2 0)
-    {s₂ α' ρ ρ' : ℝ} (hs₂0 : 0 ≤ s₂) (hs₂1 : s₂ ≤ 1)
+      ∑ s, (reflTailOrigProjShard (mL s) (lagT s) (scaleArray46 cre32) (scaleArray46 cim32)).2.getD
+        b2 0)
+    {s₁ s₂ α' ρ ρ' : ℝ} (hs₁0 : 0 ≤ s₁) (hs₁1 : s₁ ≤ 1) (hs₂0 : 0 ≤ s₂) (hs₂1 : s₂ ≤ 1)
     (hα'0 : 0 < α') (hα'1 : α' < 1) (hρ1 : 1 < ρ) (hρ'1 : 1 < ρ')
-    (hb₁_0 : 0 < (1 - 19995 / 20000) * ρ ^ 3)
-    (hba₁ : (1 - 19995 / 20000) * ρ ^ 3 < 19995 / 20000 * ρ)
-    (hab₁_1 : 19995 / 20000 * ρ - (1 - 19995 / 20000) * ρ ^ 3 < 1)
-    (hgate₁ : 4 * (99 / 100) * (19995 / 20000 * ρ) * ((1 - 19995 / 20000) * ρ ^ 3) ≤
-      (1 - 99 / 100) * (19995 / 20000 * ρ - 9 * ((1 - 19995 / 20000) * ρ ^ 3)))
+    (hb₁_0 : 0 < (1 - s₁) * ρ ^ 3)
+    (hba₁ : (1 - s₁) * ρ ^ 3 < s₁ * ρ)
+    (hab₁_1 : s₁ * ρ - (1 - s₁) * ρ ^ 3 < 1)
+    (hgate₁ : 4 * (99 / 100) * (s₁ * ρ) * ((1 - s₁) * ρ ^ 3) ≤
+      (1 - 99 / 100) * (s₁ * ρ - 9 * ((1 - s₁) * ρ ^ 3)))
     (hb₂_0 : 0 < (1 - s₂) * ρ ^ 3) (hba₂ : (1 - s₂) * ρ ^ 3 < s₂ * ρ)
     (hab₂_1 : s₂ * ρ - (1 - s₂) * ρ ^ 3 < 1)
     (hgate₂ : 4 * (1 / 2) * (s₂ * ρ) * ((1 - s₂) * ρ ^ 3) ≤
@@ -374,29 +378,30 @@ theorem refl_channel_tail {ι : Type*} [Fintype ι] [DecidableEq ι] (mL : ι �
       (1 - α') * (s₂ * ρ' - 9 * ((1 - s₂) * ρ' ^ 3)))
     {K : ℕ} {D_cap E_res C_poly T_res T_poly : ℝ}
     (hD0 : 0 ≤ D_cap) (hTres0 : 0 ≤ T_res) (hTpoly0 : 0 ≤ T_poly)
-    (hD_le : detCost1 (99 / 100) (19995 / 20000 * ρ - (1 - 19995 / 20000) * ρ ^ 3) *
+    (hD_le : detCost1 (99 / 100) (s₁ * ρ - (1 - s₁) * ρ ^ 3) *
       detCost1 (1 / 2) (s₂ * ρ - (1 - s₂) * ρ ^ 3) ≤ D_cap)
-    (hE : ((reflWeightedOrigHi xwRow ywRow (reflOrigFull cre82 cim82) * ((2 : ℤ) ^ 58) -
+    (hE : ((reflWeightedOrigHi xwRow ywRow
+          (reflOrigFull (scaleArray46 cre32) (scaleArray46 cim32)) * ((2 : ℤ) ^ 58) -
         reflWeightedProjLo ywRow projTot : ℤ) : ℝ) / ((2 : ℝ) ^ 330) ≤ E_res)
     (hCpoly_le : 3 * (detCost1 α' 0 / (99 / 100)) ≤ C_poly)
     (hcmp_res : (D_cap * E_res) ^ 2 * ρ⁻¹ ^ (2 * (2 * K + 1)) ≤ T_res ^ 2 * (1 - ρ⁻¹ ^ 4))
-    (hcmp_poly : (C_poly * (19995 / 20000 * ρ' + (1 - 19995 / 20000) * ρ' ^ 3) ^ 8800) ^ 2 *
+    (hcmp_poly : (C_poly * (s₁ * ρ' + (1 - s₁) * ρ' ^ 3) ^ 8800) ^ 2 *
         ρ'⁻¹ ^ (2 * (2 * K + 1)) ≤ T_poly ^ 2 * (1 - ρ'⁻¹ ^ 4)) :
+    let cre82 := scaleArray46 cre32
+    let cim82 := scaleArray46 cim32
     let F := reflChannelFn cre82 cim82
     let hFm : Measurable F :=
       measurable_scaledWideCellFn 54 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2 82 40 cre82 cim82
     ∃ hF1 : ∀ u, ‖F u‖ ≤ 1,
     let hFL : MemLp F 2 mu2 :=
       MemLp.of_bound hFm.aestronglyMeasurable 1 (Filter.Eventually.of_forall hF1)
-    ∑' n, |bivarKernel (-reflPoly (19995 / 20000)) (reflPoly s₂) (energy (hFL.toLp F)) (n + K)| ≤
+    ∑' n, |bivarKernel (-reflPoly s₁) (reflPoly s₂) (energy (hFL.toLp F)) (n + K)| ≤
       T_res + T_poly := by
-  intro F hFm
+  intro cre82 cim82 F hFm
   have hsz16 : (wideTigU1.size - 1) * (wideTigU2.size - 1) = 16128 := by
     rw [wideTigU1_size, wideTigU2_size]
-  obtain ⟨hF1, hcoef⟩ := buildReflCreCim82_sound wide_tig_u1_ok wide_tig_u2_ok
-    wide_tig_lut1_ok wide_tig_lut2_ok (cParams := cParams)
-    (qre64 := wideTigQreArr) (qim64 := wideTigQimArr)
-    (by rw [hsz16]; exact wide_tig_sos_bound_ok) (by rw [hsz16]; exact hcells)
+  obtain ⟨hF1, hcoef⟩ := sos32_to_refl82_sound wide_tig_u1_ok wide_tig_u2_ok
+    wide_tig_lut1_ok wide_tig_lut2_ok (by rw [hsz16]; exact hsos)
   rw [hsz16] at hcoef
   refine ⟨hF1, ?_⟩
   intro hFL
@@ -461,7 +466,7 @@ theorem refl_channel_tail {ι : Type*} [Fintype ι] [DecidableEq ι] (mL : ι �
     intro i hi
     rcases mem_biUnion.1 hi with ⟨m, hm, him⟩
     exact reflModeSet1_deg_le (hM_le m hm) i him
-  exact neg_reflected_two_radius_tail_le (by norm_num) (by norm_num) hs₂0 hs₂1
+  exact neg_reflected_two_radius_tail_le hs₁0 hs₁1 hs₂0 hs₂1
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hα'0 hα'1 hρ1 hρ'1
     hb₁_0 hba₁ hab₁_1 hgate₁ hb₂_0 hba₂ hab₂_1 hgate₂ hb'_0 hba' hab'_1 hgate' hFm hF1
     (fun c u hc ↦ scaledWideCellFn_rot2 54 _ _ _ _ 82 40 cre82 cim82 hc u)

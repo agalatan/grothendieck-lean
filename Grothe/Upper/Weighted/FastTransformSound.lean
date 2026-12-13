@@ -897,6 +897,128 @@ lemma buildReflModeCols82_eq (shCell h w : ℕ) (cParams cre64 cim64 : Array Int
       rw [array_ofFn_getD _ idxM (0, 0) hidx]
     · simp [hpl])
 
+lemma getWideCoeff_scaleArray46 (nCells : ℕ) (arr : Array Int) (k cell : ℕ) :
+    getWideCoeff nCells (scaleArray46 arr) k cell =
+      getWideCoeff nCells arr k cell * (2 : ℤ) ^ 46 := by
+  unfold getWideCoeff scaleArray46
+  simp only [Array.getD_eq_getD_getElem?, Array.getElem?_map]
+  cases arr[k * nCells + cell]? <;> simp
+
+/-- Direct soundness of 32-bit 82-mode Fejér–Riesz SOS tables (`sosAllOKWide32 82`): certifies
+`‖scaledWideCellFn 54 u1 u2 lut1 lut2 82 40 (scaleArray46 cre32) (scaleArray46 cim32) u‖ ≤ 1`
+AND entrywise coefficient bounds `|c| ≤ 2 ^ 78`. -/
+theorem sos32_to_refl82_sound {u1 u2 lut1 lut2 : Array ℕ}
+    (hu1 : dyadEdges256OK u1 = true) (hu2 : dyadEdges256OK u2 = true)
+    (hlut1 : binLUT256OK u1 lut1 = true) (hlut2 : binLUT256OK u2 lut2 = true)
+    {cre32 cim32 qre32 qim32 : Array Int}
+    (hsos_ok : sosAllOKWide32 82 ((u1.size - 1) * (u2.size - 1))
+      cre32 cim32 qre32 qim32 = true) :
+    let nCells := (u1.size - 1) * (u2.size - 1)
+    let cre82 := scaleArray46 cre32
+    let cim82 := scaleArray46 cim32
+    (∀ u : ℂ × ℂ,
+      ‖scaledWideCellFn 54 u1 u2 lut1 lut2 82 40 cre82 cim82 u‖ ≤ 1) ∧
+    (∀ k < 82, ∀ cell < nCells,
+      |getWideCoeff nCells cre82 k cell| ≤ (2 ^ 78 : ℤ) ∧
+        |getWideCoeff nCells cim82 k cell| ≤ (2 ^ 78 : ℤ)) := by
+  intro nCells cre82 cim82
+  have hsos_cell : ∀ cell < nCells,
+      sosCellTotWide 82 nCells cre32 cim32 qre32 qim32 cell ≤ sosCap32 := by
+    unfold sosAllOKWide32 at hsos_ok
+    simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at hsos_ok
+    exact hsos_ok.2
+  have hcircle82 : ∀ cell < nCells, ∀ w : ℂ, ‖w‖ = 1 →
+      ‖∑ k ∈ range 82,
+        cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+          (fun k ↦ getWideCoeff nCells cim82 k cell) k * w ^ k‖ ≤ (2 : ℝ) ^ 78 := by
+    intro cell hcell w hw
+    have hsq32 := norm_sq_poly_pair_le_sos_wide 82
+      (fun k ↦ getWideCoeff nCells cre32 k cell)
+      (fun k ↦ getWideCoeff nCells cim32 k cell)
+      (fun k ↦ getWideCoeff nCells qre32 k cell)
+      (fun k ↦ getWideCoeff nCells qim32 k cell) hw
+    have hcap32 : ((sosCellTotWide 82 nCells cre32 cim32 qre32 qim32 cell : ℤ) : ℝ) ≤
+        ((2 : ℝ) ^ 32) ^ 2 := by
+      have h1 : ((sosCellTotWide 82 nCells cre32 cim32 qre32 qim32 cell : ℤ) : ℝ) ≤
+          (sosCap32 : ℝ) := Int.cast_le.2 (hsos_cell cell hcell)
+      exact h1.trans_eq (by unfold sosCap32; push_cast; norm_num)
+    have h32 : ‖∑ k ∈ range 82,
+        cellIntC (fun k ↦ getWideCoeff nCells cre32 k cell)
+          (fun k ↦ getWideCoeff nCells cim32 k cell) k * w ^ k‖ ≤ (2 : ℝ) ^ 32 :=
+      le_of_sq_le_sq (hsq32.trans hcap32) (by positivity)
+    have hfac : ∑ k ∈ range 82,
+        cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+          (fun k ↦ getWideCoeff nCells cim82 k cell) k * w ^ k =
+        (((2 : ℝ) ^ 46 : ℝ) : ℂ) * ∑ k ∈ range 82,
+          cellIntC (fun k ↦ getWideCoeff nCells cre32 k cell)
+            (fun k ↦ getWideCoeff nCells cim32 k cell) k * w ^ k := by
+      rw [Finset.mul_sum]
+      refine sum_congr rfl fun k _ ↦ ?_
+      simp only [cellIntC, cre82, cim82, getWideCoeff_scaleArray46]
+      push_cast; ring
+    rw [hfac, norm_mul, Complex.norm_real,
+      Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 46)]
+    calc (2 : ℝ) ^ 46 * _ ≤ (2 : ℝ) ^ 46 * (2 : ℝ) ^ 32 :=
+          mul_le_mul_of_nonneg_left h32 (by positivity)
+      _ = (2 : ℝ) ^ 78 := by norm_num
+  refine ⟨fun u ↦ ?_, fun k hk cell hcell ↦ ?_⟩
+  · unfold scaledWideCellFn wideCellFn
+    split_ifs with h
+    · simp
+    · push Not at h
+      obtain ⟨hz1, hz2, hr1, hr2⟩ := h
+      have hph1 : ‖ph u.1‖ = 1 := by simp [ph, div_self (norm_ne_zero_iff.2 hz1)]
+      have hph2 : ‖ph u.2‖ = 1 := by simp [ph, div_self (norm_ne_zero_iff.2 hz2)]
+      set w := ph u.1 * conj (ph u.2)
+      have hw : ‖w‖ = 1 := by rw [norm_mul, Complex.norm_conj, hph1, hph2, mul_one]
+      have hb1 := (dyadBin256_spec hu1 hlut1 hr1).1
+      have hb2 := (dyadBin256_spec hu2 hlut2 hr2).1
+      set cell := wideCellIdx (u2.size - 1) lut1 lut2 u.1 u.2
+      have hcell : cell < nCells := by dsimp only [cell, wideCellIdx, nCells]; nlinarith
+      have hsum_eq : ∑ k ∈ range 82, wideCoeffC nCells cre82 cim82 k cell * w ^ k =
+          (∑ k ∈ range 82,
+            cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+              (fun k ↦ getWideCoeff nCells cim82 k cell) k * w ^ k) /
+            (((2 : ℝ) ^ 24 : ℝ) : ℂ) := by
+        rw [Finset.sum_div]
+        refine sum_congr rfl fun k _ ↦ ?_
+        unfold wideCoeffC cellIntC
+        rw [div_mul_eq_mul_div]
+      dsimp only
+      rw [hsum_eq, norm_div, norm_mul, norm_mul, norm_pow, Complex.norm_conj, hph2, hw, one_pow,
+        mul_one, one_mul, norm_div, Complex.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 24),
+        Complex.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 54), div_div]
+      rw [div_le_one (by positivity)]
+      exact (hcircle82 cell hcell w hw).trans_eq (by norm_num)
+  · have hcauchy := norm_fourier_coeff_le_of_circle_bound (hcircle82 cell hcell) hk
+    have hre_le : |(getWideCoeff nCells cre82 k cell : ℝ)| ≤ (2 : ℝ) ^ 78 := by
+      have h1 := (Complex.abs_re_le_norm (cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+        (fun k ↦ getWideCoeff nCells cim82 k cell) k)).trans hcauchy
+      simpa [cellIntC] using h1
+    have him_le : |(getWideCoeff nCells cim82 k cell : ℝ)| ≤ (2 : ℝ) ^ 78 := by
+      have h1 := (Complex.abs_im_le_norm (cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+        (fun k ↦ getWideCoeff nCells cim82 k cell) k)).trans hcauchy
+      simpa [cellIntC] using h1
+    exact ⟨by exact_mod_cast hre_le, by exact_mod_cast him_le⟩
+
+lemma buildReflSosModeCols82_eq (h w : ℕ) (cre32 cim32 : Array Int) (idxM : ℕ) :
+    buildReflSosModeCols82 h w cre32 cim32 idxM =
+      (shiftCellCols 20 h w (scaleArray46 cre32) idxM,
+       shiftCellCols 20 h w (scaleArray46 cim32) idxM) := by
+  unfold buildReflSosModeCols82 shiftCellCols
+  refine Prod.ext ?_ ?_ <;> (
+    refine Array.ext ?_ fun l hl1 hl2 ↦ ?_
+    · simp only [Array.size_ofFn]
+    · simp only [Array.getElem_ofFn]
+      refine Array.ext ?_ fun p hp1 hp2 ↦ ?_
+      · simp only [Array.size_ofFn]
+      · simp only [Array.getElem_ofFn]
+        by_cases hpl : p < h ∧ l < w
+        · simp only [decide_eq_true hpl, ↓reduceIte, getWideCoeff_scaleArray46]
+          have hpow : (2 : ℤ) ^ 46 = (2 : ℤ) ^ 26 * (2 : ℤ) ^ 20 := by norm_num
+          rw [hpow, ← mul_assoc, Int.mul_ediv_cancel _ (by norm_num : (2 : ℤ) ^ 20 ≠ 0)]
+        · simp [hpl])
+
 /-! ### 3. Exact `Nat`-SWAR algebra (`packTree`, `unpackTree`, matrix contractions) -/
 
 private lemma shiftLeft_eq_mul_pow (a s : ℕ) : a <<< s = a * 2 ^ s :=

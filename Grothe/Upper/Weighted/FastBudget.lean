@@ -242,25 +242,25 @@ lemma refl_eres_of_int {num rNum rDen : ℤ} {e : ℕ} (hrD : 0 < rDen)
   rw [div_le_div_iff₀ (pow_pos (by norm_num) e) (by exact_mod_cast hrD)]
   exact_mod_cast h
 
-lemma refl_rpoly_cmp_of_int {rNum rDen tNum tDen : ℤ} {n m : ℕ}
-    (hrD : 0 < rDen) (htD : 0 < tDen) (hm : 4 ≤ m)
-    (h : (rNum ^ 2 * (590057879 : ℤ) ^ (n * 2)) * tDen ^ 2 * (100 : ℤ) ^ m ≤
-      tNum ^ 2 * (rDen ^ 2 * (500000000 : ℤ) ^ (n * 2)) *
+lemma refl_rpoly_cmp_of_int {aFast : ℕ} {gNum gDen rNum rDen tNum tDen : ℤ} {n m : ℕ}
+    (hgD : 0 < gDen) (hrD : 0 < rDen) (htD : 0 < tDen) (hm : 4 ≤ m)
+    (hg : ((aFast : ℚ) / 20000 * (118 / 100 : ℚ) +
+        (1 - (aFast : ℚ) / 20000) * (118 / 100 : ℚ) ^ 3) = (gNum : ℚ) / gDen)
+    (h : (rNum ^ 2 * gNum ^ (n * 2)) * tDen ^ 2 * (100 : ℤ) ^ m ≤
+      tNum ^ 2 * (rDen ^ 2 * gDen ^ (n * 2)) *
         ((118 : ℤ) ^ 4 - (100 : ℤ) ^ 4) * (118 : ℤ) ^ (m - 4)) :
-    (((rNum : ℚ) / rDen) * (19995 / 20000 * (118 / 100 : ℚ) +
-        (1 - 19995 / 20000) * (118 / 100 : ℚ) ^ 3) ^ n) ^ 2 *
+    (((rNum : ℚ) / rDen) * ((aFast : ℚ) / 20000 * (118 / 100 : ℚ) +
+        (1 - (aFast : ℚ) / 20000) * (118 / 100 : ℚ) ^ 3) ^ n) ^ 2 *
         (118 / 100 : ℚ)⁻¹ ^ m ≤
       ((tNum : ℚ) / tDen) ^ 2 * (1 - (118 / 100 : ℚ)⁻¹ ^ 4) := by
-  have hg : (19995 / 20000 * (118 / 100 : ℚ) + (1 - 19995 / 20000) * (118 / 100 : ℚ) ^ 3) =
-      (590057879 : ℚ) / 500000000 := by norm_num
-  have hlhs : (((rNum : ℚ) / rDen) * ((590057879 : ℚ) / 500000000) ^ n) ^ 2 =
-      ((rNum ^ 2 * (590057879 : ℤ) ^ (n * 2) : ℤ) : ℚ) /
-        ((rDen ^ 2 * (500000000 : ℤ) ^ (n * 2) : ℤ) : ℚ) := by
+  have hlhs : (((rNum : ℚ) / rDen) * ((gNum : ℚ) / gDen) ^ n) ^ 2 =
+      ((rNum ^ 2 * gNum ^ (n * 2) : ℤ) : ℚ) /
+        ((rDen ^ 2 * gDen ^ (n * 2) : ℤ) : ℚ) := by
     rw [mul_pow, ← pow_mul, div_pow, div_pow, div_mul_div_comm]
     push_cast
     rfl
   rw [hg, hlhs]
-  exact hardy_cmp_of_int (mul_pos (pow_pos hrD 2) (pow_pos (by norm_num) (n * 2)))
+  exact hardy_cmp_of_int (mul_pos (pow_pos hrD 2) (pow_pos hgD (n * 2)))
     htD (by norm_num) hm h
 
 /-- Pre-summed integer head array `w₀ qTot[n] + w₁ r0Tot[n] + w₂ r1Tot[n]` for `n < 4500`. -/
