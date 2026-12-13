@@ -16,6 +16,35 @@ namespace Grothe.Upper.Weighted.ContourKernel
 open Grothe.Upper.Kernel
 open Grothe.Upper.Kernel.TaylorHardy
 
+/-- Split a list into even-indexed and odd-indexed elements for binary-tree (Estrin) evaluation. -/
+def splitEvenOdd {α : Type} : List α → List α × List α
+  | [] => ([], [])
+  | [a] => ([a], [])
+  | a :: b :: rest =>
+    let p := splitEvenOdd rest
+    (a :: p.1, b :: p.2)
+
+/-- Balanced binary-tree (Estrin) evaluation of `c₀ + x c₁ + x² c₂ + …` on a `TMC` up to tree
+depth `d` (falling back to `tmcHorner` at depth `0`), keeping `TM2` error depth `O(d)` instead of
+`O(cs.length)` for high-degree polynomials. -/
+def tmcEstrin : Nat → TMC → List TM2 → TMC
+  | _, _, [] => ⟨tmZero, tmZero⟩
+  | _, _, [c] => tmcOfR c
+  | 0, x, cs => tmcHorner x cs
+  | d + 1, x, cs =>
+    let p := splitEvenOdd cs
+    let x2 := tmcMul x x
+    tmcAdd (tmcEstrin d x2 p.1) (tmcMul x (tmcEstrin d x2 p.2))
+
+/-- Evaluate `R(t) = M diag(t P(t²), t Q(t²)) M` on a `TMC` using depth-10 `tmcEstrin`. -/
+def evalRSmoothedEstrin (dat : SmoothedTMData) (t : TMC) : SCT :=
+  let t2 := tmcMul t t
+  let p := tmcMul t (tmcEstrin 10 t2 dat.P)
+  let q := tmcMul t (tmcEstrin 10 t2 dat.Q)
+  let lc := fun (a b : TM2) ↦
+    (⟨tmAdd (tmMul a p.re) (tmMul b q.re), tmAdd (tmMul a p.im) (tmMul b q.im)⟩ : TMC)
+  ⟨lc dat.c00 dat.c01sq, lc dat.c0001 dat.c0111, lc dat.c01sq dat.c11⟩
+
 /-- `k = 1` leaf check (`Admissible1 (2 j) z` and `detCost1 (2 j) ‖z‖ ≤ M` for
 `z = ct² R.a + 2 ct st R.b + st² R.c`). -/
 def weightedBlock1LeafOK (ctTM stTM jTM gTM uTM twojTM mTM : TM2) (R : SCT) : Bool :=
@@ -126,7 +155,8 @@ def weightedQ1Block1OK (ctQ stQ seQ : Rat) (pl ql : List Rat) (rhoQ jQ mQ : Rat)
     checkPartBool unit (fun sm h ↦
       match circleTM rhoTM sm h with
       | none => false
-      | some (t, _) => weightedBlock1LeafOK ctTM stTM jTM gTM uTM twojTM mTM (evalRSmoothed dat t))
+      | some (t, _) =>
+        weightedBlock1LeafOK ctTM stTM jTM gTM uTM twojTM mTM (evalRSmoothedEstrin dat t))
       0 steps
 
 /-- Certify `k = 2` (`2 × 1` mixed) weighted contour test across the Q1 dyadic partition `steps`
@@ -148,7 +178,8 @@ def weightedQ1Block2OK (ctQ stQ seQ : Rat) (pl ql : List Rat) (rhoQ jQ mQ : Rat)
     checkPartBool unit (fun sm h ↦
       match circleTM rhoTM sm h with
       | none => false
-      | some (t, _) => weightedBlock2LeafOK ctTM stTM jTM gTM uTM twojTM mTM (evalRSmoothed dat t))
+      | some (t, _) =>
+        weightedBlock2LeafOK ctTM stTM jTM gTM uTM twojTM mTM (evalRSmoothedEstrin dat t))
       0 steps
 
 /-- Certify `k = 3` (`2 × 2` residual) weighted contour test across the Q1 dyadic partition `steps`
@@ -168,7 +199,7 @@ def weightedQ1Block3OK (ctQ stQ seQ : Rat) (pl ql : List Rat) (rhoQ jQ mQ : Rat)
     checkPartBool unit (fun sm h ↦
       match circleTM rhoTM sm h with
       | none => false
-      | some (t, _) => weightedBlock3LeafOK jTM gTM uTM twojTM mTM (evalRSmoothed dat t))
+      | some (t, _) => weightedBlock3LeafOK jTM gTM uTM twojTM mTM (evalRSmoothedEstrin dat t))
       0 steps
 
 end Grothe.Upper.Weighted.ContourKernel

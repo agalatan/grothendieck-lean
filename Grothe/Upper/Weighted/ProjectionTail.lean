@@ -1266,12 +1266,69 @@ private lemma memTMC_horner' {x : ℝ → ℂ} {X : TMC} (hx : memTMC x X) :
       Polynomial.aeval_X, Complex.coe_algebraMap]
     exact memTMC_add' (memTMC_ofR' (memTM2_ofRatTM' c)) (memTMC_mul' hx (memTMC_horner' hx cs))
 
+private lemma splitEvenOdd_map {α β : Type} (f : α → β) :
+    ∀ (l : List α),
+      splitEvenOdd (l.map f) = ((splitEvenOdd l).1.map f, (splitEvenOdd l).2.map f)
+  | [] => rfl
+  | [_] => rfl
+  | a :: b :: rest => by
+    simp only [List.map_cons, splitEvenOdd, splitEvenOdd_map f rest]
+
+private lemma aeval_ofListQ_splitEvenOdd (z : ℂ) :
+    ∀ (l : List ℚ),
+      Polynomial.aeval z (ofListQ l) =
+        Polynomial.aeval (z ^ 2) (ofListQ (splitEvenOdd l).1) +
+          z * Polynomial.aeval (z ^ 2) (ofListQ (splitEvenOdd l).2)
+  | [] => by simp [splitEvenOdd, ofListQ]
+  | [a] => by simp [splitEvenOdd, ofListQ]
+  | a :: b :: rest => by
+    simp only [splitEvenOdd, ofListQ, map_add, map_mul, Polynomial.aeval_C,
+      Polynomial.aeval_X, Complex.coe_algebraMap]
+    rw [aeval_ofListQ_splitEvenOdd z rest]
+    ring
+
+private lemma memTMC_estrin' :
+    ∀ (d : ℕ) {x : ℝ → ℂ} {X : TMC}, memTMC x X →
+      ∀ (pl : List ℚ),
+        memTMC (fun u ↦ Polynomial.aeval (x u) (ofListQ pl)) (tmcEstrin d X (pl.map ofRatTM))
+  | _, _, _, _, [] => by
+    simp only [List.map_nil, tmcEstrin, ofListQ, map_zero]
+    exact ⟨memTM2_zero', memTM2_zero'⟩
+  | _, _, _, _, [c] => by
+    simp only [List.map_cons, List.map_nil, tmcEstrin, ofListQ,
+      mul_zero, add_zero, Polynomial.aeval_C, Complex.coe_algebraMap]
+    exact memTMC_ofR' (memTM2_ofRatTM' c)
+  | 0, _, _, hx, c1 :: c2 :: cs => by
+    change memTMC (fun u ↦ Polynomial.aeval _ (ofListQ (c1 :: c2 :: cs)))
+      (tmcHorner _ ((c1 :: c2 :: cs).map ofRatTM))
+    exact memTMC_horner' hx (c1 :: c2 :: cs)
+  | d + 1, x, X, hx, c1 :: c2 :: cs => by
+    set pl := c1 :: c2 :: cs
+    have hmap : splitEvenOdd (pl.map ofRatTM) =
+        ((splitEvenOdd pl).1.map ofRatTM, (splitEvenOdd pl).2.map ofRatTM) :=
+      splitEvenOdd_map ofRatTM pl
+    have hx2 : memTMC (fun u ↦ x u ^ 2) (tmcMul X X) := by
+      simpa only [sq] using memTMC_mul' hx hx
+    have hev := memTMC_estrin' d hx2 (splitEvenOdd pl).1
+    have hod := memTMC_estrin' d hx2 (splitEvenOdd pl).2
+    have hcomb := memTMC_add' hev (memTMC_mul' hx hod)
+    have htm : tmcEstrin (d + 1) X (pl.map ofRatTM) =
+        tmcAdd (tmcEstrin d (tmcMul X X) ((splitEvenOdd pl).1.map ofRatTM))
+          (tmcMul X (tmcEstrin d (tmcMul X X) ((splitEvenOdd pl).2.map ofRatTM))) := by
+      dsimp only [pl, List.map_cons, tmcEstrin]
+      change tmcAdd (tmcEstrin d (tmcMul X X) (splitEvenOdd (pl.map ofRatTM)).1)
+        (tmcMul X (tmcEstrin d (tmcMul X X) (splitEvenOdd (pl.map ofRatTM)).2)) = _
+      rw [hmap]
+    rw [htm]
+    convert hcomb using 1; funext u
+    exact aeval_ofListQ_splitEvenOdd (x u) pl
+
 private lemma memSCT_evalRSmoothed' {ctQ stQ seQ : ℚ} {pl ql : List ℚ} {t : ℝ → ℂ} {T : TMC}
     (ht : memTMC t T) :
     memSCT (fun u ↦ RtGen (m00Sym (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ))
         (m01Sym (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ)) (m11Sym (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ))
         (ofListQ pl) (ofListQ ql) (t u))
-      (evalRSmoothed (mkSmoothedTMData ctQ stQ seQ pl ql) T) := by
+      (evalRSmoothedEstrin (mkSmoothedTMData ctQ stQ seQ pl ql) T) := by
   let m00Q : ℚ := ctQ * ctQ + seQ * stQ * stQ
   let m01Q : ℚ := ctQ * stQ * (1 - seQ)
   let m11Q : ℚ := stQ * stQ + seQ * ctQ * ctQ
@@ -1279,11 +1336,11 @@ private lemma memSCT_evalRSmoothed' {ctQ stQ seQ : ℚ} {pl ql : List ℚ} {t : 
   have hm01 : (m01Q : ℝ) = m01Sym (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ) := by simp [m01Q, m01Sym]
   have hm11 : (m11Q : ℝ) = m11Sym (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ) := by simp [m11Q, m11Sym]; ring
   have hp : memTMC (fun u ↦ t u * Polynomial.aeval (t u ^ 2) (ofListQ pl))
-      (tmcMul T (tmcHorner (tmcMul T T) (pl.map ofRatTM))) := by
-    simpa only [sq] using memTMC_mul' ht (memTMC_horner' (memTMC_mul' ht ht) pl)
+      (tmcMul T (tmcEstrin 10 (tmcMul T T) (pl.map ofRatTM))) := by
+    simpa only [sq] using memTMC_mul' ht (memTMC_estrin' 10 (memTMC_mul' ht ht) pl)
   have hq : memTMC (fun u ↦ t u * Polynomial.aeval (t u ^ 2) (ofListQ ql))
-      (tmcMul T (tmcHorner (tmcMul T T) (ql.map ofRatTM))) := by
-    simpa only [sq] using memTMC_mul' ht (memTMC_horner' (memTMC_mul' ht ht) ql)
+      (tmcMul T (tmcEstrin 10 (tmcMul T T) (ql.map ofRatTM))) := by
+    simpa only [sq] using memTMC_mul' ht (memTMC_estrin' 10 (memTMC_mul' ht ht) ql)
   have hlc : ∀ {c1 c2 : ℚ} {a b : TM2} {pF qF : ℝ → ℂ} {pT qT : TMC},
       memTM2 (fun _ ↦ (c1 : ℝ)) a → memTM2 (fun _ ↦ (c2 : ℝ)) b →
       memTMC pF pT → memTMC qF qT →
@@ -1297,7 +1354,7 @@ private lemma memSCT_evalRSmoothed' {ctQ stQ seQ : ℚ} {pl ql : List ℚ} {t : 
   have h00 := hlc (memTM2_ofRatTM' (m00Q * m00Q)) (memTM2_ofRatTM' (m01Q * m01Q)) hp hq
   have h01 := hlc (memTM2_ofRatTM' (m00Q * m01Q)) (memTM2_ofRatTM' (m01Q * m11Q)) hp hq
   have h11 := hlc (memTM2_ofRatTM' (m01Q * m01Q)) (memTM2_ofRatTM' (m11Q * m11Q)) hp hq
-  unfold memSCT evalRSmoothed mkSmoothedTMData; dsimp only
+  unfold memSCT evalRSmoothedEstrin mkSmoothedTMData; dsimp only
   refine ⟨?_, ?_, ?_⟩
   · convert h00 using 1; funext u; simp only [RtGen, ← hm00, ← hm01]; push_cast; ring
   · convert h01 using 1; funext u; simp only [RtGen, ← hm00, ← hm01, ← hm11]; push_cast; ring

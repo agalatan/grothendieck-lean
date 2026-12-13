@@ -3937,7 +3937,7 @@ private lemma precontractCol_l1_err_le {R_DEN a : ℤ} (hRD : 0 < R_DEN)
 /-- Error bound for `evalSlow`:
 `∑_{k < N} |evalSlow k - (reflPoly r_q * ∑_{j < N} P_col j * (X * reflPoly b_q ^ 2)^j).coeff k|`
 is bounded by `N * (N + 1) / 2 + ∑_{j < N} ∑_{k < N - j} |cols j k - (P_col j).coeff k|`. -/
-private lemma evalSlow_l1_err_le {R_DEN a b : ℤ} (hRD : 0 < R_DEN)
+lemma evalSlow_l1_err_le {R_DEN a b : ℤ} (hRD : 0 < R_DEN)
     (ha0 : 0 ≤ a) (ha1 : a ≤ R_DEN) (hb0 : 0 ≤ b) (hb1 : b ≤ R_DEN)
     (N : ℕ) (parity : Bool) (cols : ℕ → ℕ → ℤ) (P_col : ℕ → ℝ[X]) :
     let a_q := (a : ℝ) / (R_DEN : ℝ)
