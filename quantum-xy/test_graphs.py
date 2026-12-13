@@ -8,9 +8,9 @@ import numpy as np
 from scipy.linalg import eigh
 from scipy.optimize import minimize
 from scipy.special import hyp2f1
-from verify import alpha, c, L, A, B, rho
+from verify import alpha, c, A, boost, loss, rho
 
-alpha, c, L, A, B, rho = map(float, (alpha, c, L, A, B, rho))
+alpha, c, A, boost, loss, rho = map(float, (alpha, c, A, boost, loss, rho))
 rng = np.random.default_rng(20261213)
 
 def optimum(n, edges):
@@ -87,12 +87,37 @@ def check(W):
     s = -(W*G).sum(axis=1)/d
     gap,T,Y,S = vector_solution(W)
     y = Y/d
-    u = y/(1+y)
     tier = 1+2*matching(W)
     t = np.clip(T[I,J],-1,1)
     F = np.pi/4*t*hyp2f1(.5,.5,2,t*t)
     prod = 1+dot(F)
-    K = np.minimum(L,A-B*u)
+    # Reconstruct the eligibility rule and the probability of winning.
+    q, qp = w/d[I], w/d[J]
+    floor = (7/11)*(1+.62*(2*t-.62)/3)
+    reward = boost*floor + loss*(1+t)
+    potential = reward - loss/2*((1+y[I])/q+(1+y[J])/qp)
+    race = w/(d[I]+d[J]-w)
+    prob = race*(potential>0)
+    covered = np.bincount(np.r_[I,J],weights=np.tile(prob,2),minlength=n)
+    extra = prob*potential
+    enhanced = prod+dot(extra)
+    # Exact joint winning probabilities by conditioning on which of two
+    # disjoint clocks rings first in the union of their neighborhoods.
+    rates = d[I]+d[J]-w
+    joint = np.zeros_like(w)
+    active = [np.where(((I==i)|(J==i)) & (prob>0))[0] for i in range(n)]
+    for k,(i,j) in enumerate(zip(I,J)):
+        for f in active[i]:
+            for h in active[j]:
+                a,b = (I[f],J[f]),(I[h],J[h])
+                if set(a)&set(b):
+                    continue
+                common = sum(W[u,v] for u in a for v in b)
+                joint[k] += w[f]*w[h]*(1/rates[f]+1/rates[h])/(rates[f]+rates[h]-common)
+    exterior = covered[I]+covered[J]-2*prob
+    # Use just the first two positive terms of the absolute cosine series.
+    paired_lb = prod+dot(boost*prob*(2/np.pi)*(1+t*t/3)
+                         - (loss*exterior-loss**2*joint)*F)
     r = dot(t)
     p = dot(x)
     a_i = 2*w/(Y[I]+d[I])
@@ -103,11 +128,12 @@ def check(W):
         (z[I,J]-2*x+1).min(), tier-dot(2*x+np.maximum(0,z[I,J])),
         sla.min(), 2*(r-p)-np.sum(np.diag(S@G@S)/(Y+d)),
         (1+(1+t)*a_i*a_j/2-a_i-a_j).min(),
-        (4*c+4*(1-c)*(1+F-alpha*(1+t))-K[I]*a_i-K[J]*a_j).min(),
-        (1-c)*prod+c*tier-rho*e]
+        (4*c+4*(1-c)*(1+F-alpha*(1+t)+extra)-A*(a_i+a_j)).min(),
+        (1-covered).min(), (exterior-2*joint).min(), paired_lb-enhanced,
+        (1-c)*enhanced+c*tier-rho*e]
     if gap>1.e-5 or min(checks)<-1.e-5 or not np.isfinite(checks).all():
         raise ValueError((gap,checks,W))
-    return max(prod,tier)/e,(1-c)*prod/e+c*tier/e,gap
+    return max(enhanced,tier)/e,((1-c)*enhanced+c*tier)/e,gap,enhanced-prod
 
 def graphs():
     for n in range(2,9):
@@ -136,4 +162,5 @@ if __name__=="__main__":
     for col,name in [(1,'better candidate'),(2,'fixed mixture')]:
         row = min(results,key=lambda r:r[col])
         print(f"lowest {name} ratio {row[col]:.9f} on {row[0]}")
+    print(f"strict pairing gains on {sum(r[4]>1.e-8 for r in results)} graphs")
     print(f"maximum numerical SDP gap {max(r[3] for r in results):.2e}")

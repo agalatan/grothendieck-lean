@@ -10,8 +10,12 @@ def planar (G : Graph V) (F : ℝ → ℝ) (v : V → H) : ℝ :=
 
 def energy (G : Graph V) (g : V → H) : ℝ := 1 + 2 * G.arc (corr g)
 
+/-- Lower bound on the planar state improved on disjoint pairs. -/
+def enhanced (G : Graph V) (F : ℝ → ℝ) (v : V → H) : ℝ :=
+  G.planar F v + G.arc (G.improvement v)
+
 def mixture (G : Graph V) (F : ℝ → ℝ) (v : V → H) (m : ℝ) : ℝ :=
-  (1-c) * G.planar F v + c * (1+2*m)
+  (1-c) * G.enhanced F v + c * (1+2*m)
 
 lemma planar_eq (G : Graph V) (F : ℝ → ℝ) (v : V → H) :
     G.planar F v = α*(1+G.arc (corr v)) + G.arc (fun i j => excess F (corr v i j)) := by
@@ -25,36 +29,36 @@ set_option maxHeartbeats 600000 in
 /-- Loss for an arbitrary feasible SDP solution with additive objective gap ε. -/
 theorem Spin.approximation (S : G.Spin g z m) (D : G.Dual y w)
     (hf : Phase F) (hv : ∀ i, ‖v i‖ = 1) {ε : ℝ} (hgap : mean G.μ y - G.arc (corr v) ≤ ε) :
-    γ*G.energy g ≤ G.mixture F v m + (1-c)*α*ε + 3280*Real.sqrt (2*ε) := by
+    γ*G.energy g ≤ G.mixture F v m + (1-c)*α*ε + 1402*Real.sqrt (2*ε) := by
   have h₁ := S.vertices D
   have h₂ := S.edges D hf hv
   have h₃ := S.matching
   have h₄ := D.stability hv hgap
-  unfold mixture energy
+  unfold mixture enhanced energy
   rw [planar_eq]
   unfold c at h₁ h₂ ⊢
   unfold α at h₁ ⊢
   linarith only [h₁, h₂, h₃, h₄, hgap]
 
-/-- At the exact optimum the fixed mixture achieves 0.709005. -/
+/-- At the exact optimum the fixed mixture achieves 0.71651. -/
 theorem Spin.ideal (S : G.Spin g z m) (D : G.Dual y w) (hf : Phase F) :
-    709005 / 1000000 * G.energy g ≤ G.mixture F w m := by
+    71651 / 100000 * G.energy g ≤ G.mixture F w m := by
   have h := S.approximation D hf D.unit (show mean G.μ y - G.arc (corr w) ≤ 0 by
     rw [D.value, sub_self])
   simpa only [γ, mul_zero, Real.sqrt_zero, add_zero] using h
 
-/-- The expected energy of selecting the better candidate dominates the mixture. -/
+/-- The maximum of the two lower bounds dominates their mixture. -/
 theorem better (G : Graph V) (F : ℝ → ℝ) (v : V → H) (m : ℝ) :
-    G.mixture F v m ≤ max (G.planar F v) (1+2*m) := by
+    G.mixture F v m ≤ max (G.enhanced F v) (1+2*m) := by
   unfold mixture c
-  linarith only [le_max_left (G.planar F v) (1+2*m), le_max_right (G.planar F v) (1+2*m)]
+  linarith only [le_max_left (G.enhanced F v) (1+2*m), le_max_right (G.enhanced F v) (1+2*m)]
 
 /-- The arithmetic budget includes 10⁻⁶ of further additive sampling error. -/
 theorem Spin.finite_precision (S : G.Spin g z m) (D : G.Dual y w)
     (hf : Phase F) (hv : ∀ i, ‖v i‖ = 1)
     (hgap : mean G.μ y - G.arc (corr v) ≤ 1 / 10^22) (hopt : 1 ≤ G.energy g)
     {out : ℝ} (hsample : G.mixture F v m - 1 / 10^6 ≤ out) :
-    709 / 1000 * G.energy g ≤ out := by
+    7165 / 10000 * G.energy g ≤ out := by
   have h := S.approximation D hf hv hgap
   have hs : Real.sqrt (2*(1 / 10^22)) ≤ 3 / (2*10^11) :=
     Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩

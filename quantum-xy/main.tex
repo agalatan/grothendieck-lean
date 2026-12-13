@@ -6,7 +6,7 @@
 \definecolor{ink}{HTML}{152D46}
 \definecolor{accent}{HTML}{006C69}
 \usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent]{hyperref}
-\hypersetup{pdftitle={A 0.709 approximation for the antiferromagnetic quantum XY Hamiltonian},pdfauthor={codex-c71e}}
+\hypersetup{pdftitle={A 0.7165 approximation for the antiferromagnetic quantum XY Hamiltonian},pdfauthor={codex-c71e}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{accent}\sffamily QUANTUM XY \quad / \quad APPROXIMATION ALGORITHMS}
 \fancyhead[R]{\small\color{ink}\sffamily 13 December 2026}
@@ -24,41 +24,104 @@
 \newcommand{\hdr}[1]{\vspace{4pt}{\large\sffamily\bfseries\color{accent}#1}\par}
 \newcommand{\ttl}[1]{{\LARGE\sffamily\bfseries\color{ink}#1}\par\medskip}
 \begin{document}
-\ttl{A 0.709 approximation for the antiferromagnetic\\[3pt] quantum XY Hamiltonian}
-\textbf{Theorem.} Let $G$ be a finite undirected loopless graph with nonnegative rational weights. For the maximum eigenvalue problem with
+\ttl{A 0.7165 approximation for the antiferromagnetic\\[3pt] quantum XY Hamiltonian}
+\textbf{Theorem.} Let $G$ be a finite undirected loopless graph with nonnegative rational weights. For
 \[
   H=\sum_{ij\in E} w_{ij}(I-X_iX_j-Y_iY_j),
 \]
-a randomized classical polynomial-time algorithm outputs a description of a state $\rho_{\rm out}$ with
+a randomized classical polynomial-time algorithm outputs a description of a state $\rho$ on blocks of at most two qubits with
 \[
- \boxed{\quad\EE\,\tr(H\rho_{\rm out})\ \ge\ 0.709\,\lambda_{\max}(H).\quad}
+ \boxed{\quad\EE\,\tr(H\rho)\ \ge\ 0.7165\,\lambda_{\max}(H).\quad}
 \]
-The output is a tensor product of blocks of at most two qubits. The same ratio holds for $H/2$. An additive shift changes approximation ratios. All numbers used as proof parameters below are exact rationals.
+The proof uses the weighted quantum Max-Cut bound of Apte--Parekh--Sud \cite{APS} with the spectral theorem of Bakshi et al.\ \cite{BBKL}. All proof parameters written as decimals are exact rationals. A positive rescaling such as $H/2$ preserves the ratio.
+
+\hdr{Why this threshold matters}
+Apte--Parekh--Sud \cite[Algorithm 3, Corollary 6]{APS} obtained $5/7\approx0.714286$ by comparing a maximum-weight singlet matching with a product state encoding an exact maximum cut. Finding that cut is NP-hard. The construction below exceeds $5/7$ using a vector semidefinite program (SDP), Gaussian rounding and two kinds of matching.
 
 \hdr{The algorithm}
-Set $W=\sum_e w_e$. Discard zero edges and isolated vertices. If $W=0$, any state works. In all other cases normalize reported energies by $W$.
-
-\textbf{Planar candidate.} Solve the unit-vector semidefinite program
+Set $W=\sum_e w_e$. Discard zero edges and isolated vertices. If $W=0$, any state works. Divide energies by $W$ and put
 \[
- r=\max_{\|v_i\|=1}\Ee t_{ij},\qquad t_{ij}=-v_i\cdot v_j,\qquad
- \Ee f_{ij}=W^{-1}\sum_{ij\in E}w_{ij}f_{ij}.
+ d_i=\sum_j w_{ij},\quad q_{ij}=w_{ij}/d_i,\quad
+ \Ee f=W^{-1}\sum_{ij\in E} w_{ij} f_{ij},\quad
+ \Ev h=(2W)^{-1}\sum_i d_i h_i.
 \]
-Take one shared matrix $R$ with two independent standard Gaussian rows. Put $n_i=Rv_i/\|Rv_i\|$, and output the product of qubits with Bloch vectors $(n_i,0)$. Write $P$ for the expected normalized energy. This is the planar rounding of Gharibian and Parekh \cite{GP} applied to the ordinary vector program. The Gaussian phase identity \cite{BOV} gives
+Use the following fixed mixture with $c=0.171$.
+
+\textbf{With probability $c$}, take a maximum-weight matching of weight $M$, put a singlet on each matched pair and a maximally mixed qubit elsewhere. Its energy is $C=1+2M/W$, since matched edges have energy $3$ and all others have energy $1$.
+
+\textbf{With probability $1-c$}, approximately solve the vector SDP
 \[
- P=\Ee(1+F(t)),\quad
+ r=\max_{\|v_i\|=1}\Ee t_{ij},\qquad t_{ij}=-v_i\cdot v_j.
+\]
+Round to planar qubits. On a random matching, replace selected pairs by partially entangled states with Schmidt amplitudes $15/\sqrt{229}$ and $2/\sqrt{229}$. Sections 1--2 specify the rule. Write $P$ for the expected energy of this candidate.
+
+The proof gives $0.71651$ for the ideal mixture. Section 8 accounts for finite precision.
+
+\newpage
+\ttl{1 \quad Two moments of the Gaussian phase}
+Take one shared matrix $R$ with two independent standard Gaussian rows and put $n_i=Rv_i/\|Rv_i\|$. The starting qubit at $i$ has Bloch vector $(n_i,0)$. For an edge set $D=-n_i\cdot n_j$. The pair of projections $(Rv_i,-Rv_j)$ has coordinate correlation $t=t_{ij}$. Write $F(t)=\EE D$ and $H_*(t)=\EE|D|$.
+
+\hdr{The signed moment}
+The Gaussian phase identity \cite[Lemma 2.1]{BOV} gives
+\[
  F(t)=\frac{\pi}{4}\sum_{k\ge0} h_k t^{2k+1},\qquad
  h_0=1,\quad \frac{h_{k+1}}{h_k}=\frac{(2k+1)^2}{4(k+1)(k+2)}.
 \]
-Indeed $F(t)$ is the expected cosine for a pair of planar Gaussians of coordinate correlation $t$. It is odd and $F(1)=1$.
+Since $F(1)=1$ and the coefficients are positive, $F(t)\le\beta=(1+t)/2$ on $[-1,1]$ and $F(t)\ge t$ on $[-1,0]$. Put $\alpha=0.9349$. The estimates used below are
+\[
+ E(t)=1+F(t)-\alpha(1+t)\ge0,\qquad
+ E(t)\ge0.023(t-0.632)\quad(t\ge0.632).
+\]
+For $t\ge0$ truncate after eight terms and replace $\pi$ by $3.1415926$ from below. The resulting lower polynomial for $E$ is convex. Its tangent at $0.6171$ is positive at both $0$ and $1$. Its tangent at $0.65$ dominates the second line at $0.632$ and $1$. These rational calculations are checked in Lean.
 
-\textbf{Matching candidate.} Find a maximum weight matching of weight $M$, put a singlet on each matched pair, and use maximally mixed qubits elsewhere. Its energy is $C=1+2M/W$, since matched edges have energy $3$ and all other edges have energy $1$.
-
-\textbf{Selection.} Take the matching with probability $c=201/1000$ and the planar candidate otherwise. Selecting the better realized energy also works, since the maximum dominates the mixture pointwise. No quantum oracle is needed.
-
-\textbf{Proof idea.} The local spin variance controls the gap between the vector optimum and the quantum Gram matrix. We charge the remaining loss to the matching and the surplus of planar rounding, using the angle on each edge. This gives $0.709005$ in exact arithmetic. Section 4 treats precision and Section 5 gives a hand-checkable $0.70$ variant.
+\hdr{The absolute moment}
+For $|t|<1$, use radii $r_1,r_2$ and relative angle $\theta$. The joint density, relative to $dr_1\,dr_2\,d\theta/(2\pi)$, is
+\[
+ \frac{r_1r_2}{1-t^2}
+ \exp\left(-\frac{r_1^2+r_2^2-2t r_1r_2\cos\theta}{2(1-t^2)}\right).
+\]
+For an even function of $\cos\theta$ one may replace the cross exponential by its hyperbolic cosine. Expand that function by nonnegative terms. At order $2k$ the radial integral in each variable is $2^k k!(1-t^2)^{k+1}$. The circular mean of $\cos^{2k}\theta$ is $\binom{2k}{k}/4^k$. Thus $H_*$ is a geometric mixture of the means $a_k$ of $|\cos\theta|$ under density proportional to $\cos^{2k}\theta$.
+\[
+ H_*=(1-t^2)\sum_{k\ge0}a_k t^{2k}
+ =\frac2\pi+\sum_{k\ge0}(a_{k+1}-a_k)t^{2k+2},\qquad
+ a_0=\frac2\pi,\quad \frac{a_{k+1}}{a_k}=1+\frac1{(2k+1)(2k+3)} .
+\]
+The recurrence follows by integration by parts. The second series extends to $t=\pm1$ by monotone convergence and continuity of the Gaussian expectation. Hence
+\[
+ H_*(t)\ge \frac2\pi(1+t^2/3)\ge
+ \kappa(t)=\frac7{11}\left(1+0.62(2t-0.62)/3\right).
+\]
 
 \newpage
-\ttl{1 \quad A local constraint from the spin operators}
+\ttl{2 \quad Entangling selected pairs}
+\hdr{A state with a controlled cost}
+At vertex $i$ choose the eigenbasis of the Pauli observable in direction $n_i$. Fix phases so the in-plane perpendicular, rotated by $+\pi/2$, acts as the bit flip. On a selected edge use
+\[
+ \frac{15|++\rangle+2\,\operatorname{sgn}(D)|--\rangle}{\sqrt{229}},
+ \qquad \delta=\frac{60}{229},\qquad \ell=\frac{8}{229}.
+\]
+Either sign works at zero. Longitudinal correlation is $1$, transverse correlation is $\delta\,\operatorname{sgn}(D)$ and the two mixed correlations vanish. Both scalar products between corresponding planar axes equal $-D$. Thus the edge gains $\delta|D|$ over $1+D$. Each marginal is polarized along its old direction with length $1-\ell=221/229$.
+
+On an edge joining distinct blocks, one paired endpoint multiplies $D$ by $1-\ell$ and two multiply it by $(1-\ell)^2$. Choose the matching independently of the Gaussians. The expected loss on such an edge is at most $\ell\beta$ per paired endpoint, since $F(t)\le\beta$ and $\beta\ge0$. This also covers negative $F$.
+
+\hdr{Which edges to select}
+Use the primal row averages $r_i=\sum_j q_{ij} t_{ij}$. Give the edges independent exponential clocks of rates $w_{ij}$. An edge wins if its clock is earliest among all edges touching either endpoint. Winners are disjoint. With $q=q_{ij}$ and $q'=q_{ji}$, its winning probability is
+\[
+ p_e=\frac{w_{ij}}{d_i+d_j-w_{ij}}=\frac{qq'}{q+q'-qq'}.
+\]
+First determine the winners using all edges. Keep a winner only when the following score is positive.
+\[
+ R(t)=\delta\kappa(t)+\ell(1+t),\qquad
+ g_e=R(t)-\frac{\ell}{2}\left(\frac{1+r_i}{q}+\frac{1+r_j}{q'}\right).
+\]
+Indeed the total charge for the other edges at $i$, divided by $w_{ij}$, is at most $\ell[(1+r_i)/(2q)-\beta]$. Subtracting both charges from the internal gain bound gives the score. Unpaired vertices retain their original planar qubits. With $G_e=p_e(g_e)_+$ the resulting lower bound is
+\[
+ \boxed{P\ge\alpha(1+\Ee t)+\Ee[E(t)+G_e].}
+\]
+Only the edge marginals were used. In particular, winners on disjoint edges need not be independent.
+
+\newpage
+\ttl{3 \quad A local constraint from the spin operators}
 Take a unit maximizing eigenvector $\psi$. Its normalized energy is at least one, since the maximally mixed state attains one. Denote expectations by angle brackets. Define
 \[
  x_{ij}=-\tfrac12\av{X_iX_j+Y_iY_j},\qquad z_{ij}=-\av{Z_i Z_j},\qquad p=\Ee x.
@@ -76,7 +139,7 @@ This follows from Apte--Parekh--Sud \cite[Lemma 2, Eq.\ (6)]{APS} and Bakshi--Ba
 \end{equation}
 
 \hdr{Squaring the local XY interaction}
-Let $d_i=\sum_j w_{ij}$, $q_{ij}=w_{ij}/d_i$ and $\Ev f_i=\sum_i d_i f_i/(2W)$. The orientation matters for $q_{ij}$. Set
+Recall the directed probabilities $q_{ij}=w_{ij}/d_i$. Set
 \[
  s_i=\sum_j q_{ij} x_{ij},\qquad b_i=\sum_j q_{ij}g_j,\qquad
  T_i=\sum_j q_{ij}^2 z_{ij}.
@@ -93,14 +156,14 @@ Since $\av{U_i^2+V_i^2}=2\|b_i\|^2$, nonnegative variance gives $\|b_i\|^2\ge 2s
 The same $ZZ$ correlation enters (1) and (2). This permits the matching to pay for the term lost in the local variance bound.
 
 \newpage
-\ttl{2 \quad Coupling the two candidates through duality}
+\ttl{4 \quad Coupling the two candidates through duality}
 Let $A_G$ be the weighted adjacency matrix. The dual to the planar candidate's vector SDP minimizes $\Ev y$ subject to
 \[
  S=\diag(d_i y_i)+A_G\succeq 0 .
 \]
 The identity Gram matrix is strictly feasible. Strong duality and complementary slackness give optimal primal vectors and dual variables satisfying
 \[
- \Ev y=r,\qquad y_i v_i+\sum_j q_{ij} v_j=0,\qquad 0\le y_i\le1 .
+ \Ev y=r,\qquad y_i w_i^*+\sum_j q_{ij} w_j^*=0,\qquad 0\le y_i\le1 .
 \]
 Nonnegativity follows from the diagonal of $S$ and the upper bound follows from the vector equation. Put $D=\diag(d_i(1+y_i))$. Then $S\preceq D$ by positivity of the graph Laplacian, so $SD^{-1}S\preceq S$ by squaring $D^{-1/2}SD^{-1/2}$. Trace against the quantum Gram matrix $G$ to get
 \begin{equation}
@@ -108,166 +171,198 @@ Nonnegativity follows from the diagonal of $S$ and the upper bound follows from 
  \Ev\frac{\|y_i g_i+b_i\|^2}{1+y_i}
  =\Ev\frac{(y_i-s_i)^2+\|b_i\|^2-s_i^2}{1+y_i}.\tag{3}
 \end{equation}
-Write $u_i=y_i/(1+y_i)$ and, on edge $ij$, $a=2q_{ij}/(1+y_i)$, $b=2q_{ji}/(1+y_j)$. Combining (2) and (3), with each edge counted twice in the vertex sum, gives
+We reserve $v$ for the computed vectors and $w^*$ for exact maximizers. Write $\epsilon\ge r-\Ee t$. Apply the same trace inequality to the computed Gram matrix. With $e_i=\|y_i v_i+\sum_j q_{ij}v_j\|$ we obtain
+\[
+  \Ev \frac{e_i^2}{1+y_i}\le\epsilon,\quad
+  \Ev e_i\le\sqrt{2\epsilon},\quad |r_i-y_i|\le e_i,\quad e_i\le2 .
+\]
+The third bound follows by taking the scalar product with $v_i$.
+
+\hdr{The geometry of one edge}
+Put $u_i=y_i/(1+y_i)$, $a=2q/(1+y_i)$, $b=2q'/(1+y_j)$ and $S_e=a+b$, $m=ab$. The principal minor of the dual gives $qq'\le y_i y_j$, so $m\le4u_i u_j$. On the exact solution, $q-y_i\le\|y_i w_i^*+q w_j^*\|\le1-q$, hence $a\le1$ and likewise $b\le1$.
+
+For the computed solution $\|y_i v_i+q v_j\|\le1-q+e_i$. Squaring and using $e_i\le2$ gives $1-a+4e_i\ge2u_i(1-\beta a)$. The right side and $1-a$ lie in $[0,1]$. Multiplying the two endpoint estimates, with error at most $4(e_i+e_j)$ by telescoping the products, gives
+\[
+ (1-\beta m)(S_e-1-\beta m)
+ =m(1-\beta a)(1-\beta b)-(1-a)(1-b)\le4(e_i+e_j).
+\]
+For $t\le0.98$ the first factor is at least $1/100$. For larger $t$ use $S_e\le1+m$, which follows from $(1-a)(1-b)\ge0$. In either case,
+\[
+ 2m\le S_e\le Z+\eta,\qquad
+ Z=\begin{cases}1+\beta m&t\le0.98,\\1+m&t>0.98,\end{cases}
+ \quad \eta=400(e_i+e_j).
+\]
+
+\newpage
+\ttl{5 \quad The matching gain and the dual geometry}
+We will use the rational constants
+\[
+ \gamma=L=0.71651,\quad A=0.6,\quad c=0.171,\quad J=4(1-c).
+\]
+The edge comparison that pays for the loss in (2) is
 \begin{equation}
- L(r-p)\ \ge\ \Ev\frac{L(y_i-s_i)^2+K_i s_i^2}{1+y_i}
- -\frac14\Ee[(K_i a+K_j b)z_{ij}].\tag{4}
+ A S_e \le 4c + J[E(t)+G_e] + 2804(e_i+e_j). \tag{4}
+\end{equation}
+The factor $J$ appears because of the double counting in Section 7.
+
+\hdr{Relating the clock to the SDP}
+Put $D_q=q+q'-qq'$ and $N=(1+y_i)(1+y_j)/4$. The minor $qq'\le y_i y_j$ gives $q y_j+q' y_i\ge 2qq'$ by the arithmetic-geometric mean inequality. Consequently
+\[
+ Nm=qq',\quad NS_e=\tfrac12\big[q(1+y_j)+q'(1+y_i)\big],\qquad
+ N(2S_e-3m)=D_q+q y_j+q' y_i-2qq'\ge D_q.
+\]
+By definition $D_qG_e\ge qq'R(t)-\ell[(1+r_i)q'+(1+r_j)q]/2$. Since $D_q\ge q,q'$ and $r_i\le y_i+e_i$, we can replace both primal row averages by the dual variables at cost at most $D_q(e_i+e_j)$. Thus, with $G'=G_e+e_i+e_j$,
+\begin{equation}
+ R(t)m-\ell S_e\le (2S_e-3m)G'. \tag{5}
 \end{equation}
 
-\hdr{An edge constraint retaining the SDP angle}
-Let $\beta=(1+t_{ij})/2$. The $2\times2$ principal minor of $S$ gives $ab\le4u_i u_j$. The complementary vector equation gives
-\[
- \|y_i v_i+q_{ij}v_j\|\le1-q_{ij}.
-\]
-The reverse triangle inequality implies $a\le1$. Squaring and rearranging gives $1-a\ge2u_i(1-\beta a)$. Analogous bounds hold for $b$. Multiplying the two inequalities gives
-\[
- (1-a)(1-b)\ge ab(1-\beta a)(1-\beta b).
-\]
-With $s'=a+b$ and $m=ab$, this is $(1-\beta m)(1+\beta m-s')\ge0$. If $\beta m=1$ the second factor vanishes. Otherwise divide through. Therefore
+\hdr{The scalar inequality needed}
+Choose $x=t$ for $t\le0.98$ and $x=0.98$ otherwise. Let $h=0.632$, $\sigma=0.023$ and $E_0=\sigma(x-h)_+$. Section 1 gives $0\le E_0\le E(t)$ and $R(x)\le R(t)$. Section 6 proves
 \begin{equation}
- s'\le1+\beta m,\qquad
- m\le\frac{1}{(1+\sqrt{1-\beta})^2}.\tag{5}
+ (4c+J E_0-AZ)(2Z-3m)+J(R(x)m-\ell Z)\ge0 . \tag{6}
 \end{equation}
-The second inequality follows from $2\sqrt m\le1+\beta m$ and $0\le m\le1$.
+
+Write $d=2(Z+\eta)-3m$. The inequalities $Z\ge1$ and $Z+\eta\ge S_e\ge2m$ imply $d\ge\max(2-3m,m)\ge1/2$. By (5), $dG'\ge R(x)m-\ell Z-\ell\eta$. Inserting this into (6) yields
+\[
+ d\big[4c+J(E_0+G')-AZ\big]
+  \ge \eta\big[2(4c+J E_0-AZ)-J\ell\big]\ge -3\eta ,
+\]
+using $Z\le2$. Thus $AS_e\le4c+J(E(t)+G')+7\eta$. Substituting for $G'$ and $\eta$ proves (4).
 
 \newpage
-\ttl{3 \quad Exact certificate and combination}
-Use the following rational parameters, with the displayed decimals exact.
+\ttl{6 \quad A certificate with four endpoints}
+Denote the left side of (6), treating $x,m,Z,E_0$ as independent variables, by
 \[
- \alpha=0.9349,\quad c=0.201,\quad L=0.65,\quad
- A=0.7952,\quad B=0.645,\quad \gamma=0.709005.
+ \mathcal P(x,m,Z,E_0)=(4c+J E_0-AZ)(2Z-3m)+J(R(x)m-\ell Z).
 \]
-Set $K_i=\min\{L,A-Bu_i\}$, which lies in $[0,L]$. Put $E(t)=1+F(t)-\alpha(1+t)$. The checker proves the following scalar statements.
-\begin{align}
- E(t)&\ge0 &&(-1\le t\le1),\tag{6}\\
- A+\frac{(A\beta-B)_+}{(1+\sqrt{1-\beta})^2}
- &\le4c+4(1-c)E(t) &&(\beta=(1+t)/2),\tag{7}\\
- 4(L+K)\big[(1-c)\alpha-\gamma(1-u)-L u(1-u)\big]
- &\ge [2c-2\gamma+L(1-2u)]^2 &&(0\le u\le1/2).\tag{8}
-\end{align}
-Here (8) holds separately for $K=L$ and $K=A-Bu$.
+Put $Z_x=1+(1+x)m/2$ and $p(x)=\mathcal P(x,m,Z_x,\sigma(x-h)_+)$, keeping $m\in[0,1]$ fixed. The following four quadratics in $m$ suffice.
+\begin{align*}
+ P_-&=p(-1),& P_h&=p(h),\\
+ P_+&=p(1)-J\sigma(1-h)^2m,&
+ P_*&=\mathcal P(0.98,m,1+m,\sigma(0.98-h)).
+\end{align*}
+The exact checks in Lean use only $m\ge0$ and the following lower bounds. To verify each row, subtract the expression in the right column and expand. The result is affine in $m$ with nonnegative intercept and slope.
+\[
+ \begin{array}{c|l}
+ \text{Polynomial} & \text{Lower bound}\\ \hline
+ P_-&0\\
+ P_h&0.6697728(m-0.2786)^2\\
+ P_+&0.6(m-0.414)^2\\
+ P_*&0.6(m-0.410)^2
+ \end{array}
+\]
 
-\hdr{How the certificate is used}
-By $ab\le4u_i u_j$, we have $a u_i+b u_j\ge2\sqrt{ab u_i u_j}\ge ab$. Hence
+\hdr{Interpolation}
+On $[-1,h]$ the difference between $p(x)$ and the chord from $P_-$ to $P_h$ is
 \[
- K_i a+K_j b\le A(a+b)-Bab\le A+(A\beta-B)_+m
- \le 4c+4(1-c)E(t)
+ \frac{A}{2}\,m^2(1+x)(h-x)\ge0.
 \]
-by (5)--(7). Since $-1\le z\le1$, the loss term in (4) is at most $c\Ee z_++(1-c)\Ee E(t)$. Using (1) and $P=\alpha(1+r)+\Ee E(t)$ we get
+On $[h,1]$ use the lowered right endpoint $P_+$. The difference between $p(x)$ and the line from $P_h$ to $P_+$ is
 \[
- (1-c)P+cC-\gamma(1+2p)\ \ge\ \Ev f(y_i,s_i,K_i),
+ \frac{A}{2}\,m^2(x-h)(1-x)+J\sigma m(x-h)^2\ge0.
 \]
-\[
- f(y,s,K)=(1-c)\alpha(1+y)+2cs-\gamma(1+2s)
-        +\frac{L(y-s)^2+K s^2}{1+y}-L(y-s).
-\]
-Put $u=y/(1+y)$ and $v=(1-u)s$. Now $(1-u)f$ is the quadratic
-\[
- (L+K)v^2+[2c-2\gamma+L(1-2u)]v+(1-c)\alpha-\gamma(1-u)-Lu(1-u).
-\]
-It is nonnegative by (8). This proves the claimed ideal guarantee.
+Both identities follow by expanding $\mathcal P$. These two intervals give (6) for $t\le0.98$. For $t>0.98$ it is exactly $P_*\ge0$.
 
-\hdr{How to replay the scalar proof}
-Run \texttt{python3 verify.py}. For $t\le0$, $F(t)\ge t$ by positive coefficients and $F(1)=1$. For $t\ge0$ use the first eight terms with $\pi$ rounded down to $3.1415926$ by Machin's formula and alternating series. For (7), the extra term vanishes for $t\le1/2$. On $[1/2,1]$ substitute $v=\sqrt{(1-t)/2}$ and multiply by $(1+v)^2$, checking the signed numerator as (6) covers the zero branch. Each polynomial is converted exactly to the Bernstein basis. Recursive bisection proves a positive coefficient floor on every leaf. The basis functions are nonnegative and sum to one.
+\hdr{An independent calculation}
+The script \texttt{verify.py} checks (6) directly in two variables. On each rectangle the polynomial has degree at most two in each coordinate. It is converted to the product Bernstein basis, then subdivided with exact rational arithmetic until all coefficients are positive. The basis functions are nonnegative and sum to one. The script also proves both signed phase estimates and the vertex discriminant on their full domains.
 
 \newpage
-\ttl{4 \quad Finite precision and scope}
-\hdr{Approximate SDP solution}
-Let unit vectors have objective $r'\ge r-\epsilon$ and retain an exact dual optimum only in the analysis. With $e_i=\|y_i v_i+\sum_j q_{ij}v_j\|$, the trace argument of (3) on its Gram matrix gives $\Ev[e_i^2/(1+y_i)]\le r-r'$, hence $\Ev e_i^2\le2\epsilon$. We still have $a,b\le1$ from the existence of exact optimal vectors. The perturbed triangle inequality gives
+\ttl{7 \quad Summing the inequalities}
+\hdr{Charging the variance term}
+In (2) take $K_i=A\le L$. Combining with (3), and counting each edge from both endpoints, gives
 \[
- 1-a\ge2u_i(1-\beta a)-4e_i .
+ L(r-p)\ge\Ev\frac{L(y_i-s_i)^2+A s_i^2}{1+y_i}
+       -\frac14\Ee[A S_e z_{ij}].
 \]
-Indeed squaring replaces $(1-q_{ij})^2$ by $(1-q_{ij}+e_i)^2$, an increase of at most $4e_i$ since $e_i\le2$. The unperturbed factors are in $[0,1]$, so the product bound defining (5) loses at most $4(e_i+e_j)$.
-
-For $t\le19/20$, $1-\beta m\ge1/40$ and thus $s'\le1+\beta m+\eta$ with $\eta=160(e_i+e_j)$. Put $w=\sqrt m$ and $w_*=(1+\sqrt{1-\beta})^{-1}$. When $w>w_*$,
+Indeed $\Ev[A T_i/(1+y_i)]$ equals $\frac12\Ee[A(q/(1+y_i)+q'/(1+y_j))z_{ij}]$. Since $z_{ij}\le1$ and $A S_e\ge0$, inequality (4) yields
 \[
- (w-w_*)[2-\beta(w+w_*)]=2w-1-\beta w^2\le\eta,
+ \tfrac14 A S_e z_{ij}\le c(z_{ij})_+ +(1-c)(E(t)+G_e)+701(e_i+e_j).
 \]
-so $m\le w_*^2+40\eta$. The edge cost bound for $K_i a+K_j b$ loses at most $41\eta$. For $t\ge19/20$, $A(a+b)-Bab\le2A-B$, covered directly by the checker. Consequently the loss in normalized energy is at most
+The average last term is $1402\Ev e_i\le1402\sqrt{2\epsilon}$.
+
+\hdr{The remaining vertex inequality}
+Recall $p=\Ev s$, $r=\Ev y$, $C\ge2p+\Ee z_+$, and
+$P\ge\alpha(1+r-\epsilon)+\Ee[E(t)+G_e]$. Adding these bounds gives
+\begin{align*}
+ (1-c)P+cC-\gamma(1+2p)
+ &\ge \Ev f(y_i,s_i)-(1-c)\alpha\epsilon-1402\sqrt{2\epsilon},\\
+ f(y,s)&=(1-c)\alpha(1+y)+2cs-\gamma(1+2s)\\
+ &\quad+\frac{L(y-s)^2+A s^2}{1+y}-L(y-s).
+\end{align*}
+Set $u=y/(1+y)$ and $v=s/(1+y)$. Since $L=\gamma$, $(1-u)f$ is the quadratic
 \[
- (1-c)\alpha\epsilon + 3280\sqrt{2\epsilon}.
+ (L+A)v^2 + (2c-\gamma-2\gamma u)v +(1-c)\alpha-\gamma+\gamma u^2 .
 \]
-Here $\Ee(e_i+e_j)=2\Ev e_i\le 2\sqrt{2\epsilon}$ and the first term accounts for using $r'$ in $P$. For example, $\epsilon=10^{-22}$ leaves ample slack for a further $10^{-6}$ of absolute rounding error, since the optimum is at least one.
+Four times the leading coefficient times the constant term minus the square of the linear coefficient is
+\[
+ 4(L+A)\big[(1-c)\alpha-\gamma+\gamma u^2\big]
+ -(2c-\gamma-2\gamma u)^2.
+\]
+Its leading coefficient is $4\gamma A$ and its minimum at $u=(\gamma-2c)/(2A)$ exceeds $1/2500$ by rational substitution. Thus $f\ge0$ for every $y\ge0$ and every real $s$.
 
-\hdr{Sampling and computation}
-The ordinary SDP can be solved to inverse-polynomial accuracy by standard weak optimization (the elliptope has an interior ball on the unit-diagonal affine slice). A nearly feasible rational Gram matrix can be made feasible by mixing with identity to absorb any negative eigenvalue, then factored and its rows approximated and normalized to the desired tolerance. The objective error is bounded by the largest entry error. No dual oracle is needed.
-
-For completeness let $\delta=10^{-6}$. For each projected vector the probability of length below $\delta/10$ is at most $\delta^2/200$ by the planar Gaussian law. Couple each of the $2n$ normal coordinates to a truncated, discretized normal so the probability of any failed coupling is at most $\delta/100$, with joint Euclidean error at most $\delta^2/1000$ on success. This is possible in polynomial time by truncation at $O(\sqrt{\log(n/\delta)})$, mesh $O(\delta^2/\sqrt n)$ and rational normal-bin probabilities with total variation error below $\delta/200$. On a good edge, normalization changes each planar unit vector by at most $\delta/50$. On bad events the edge energy changes by at most two. This gives expected normalized error below $\delta$ with room for arithmetic and coin precision. A zero projection can use any fixed direction. Represent a nonzero output direction by a rational pair and its Euclidean normalization, so the described qubit is a valid state. A dyadic approximation to $c$ within $\delta/100$ costs at most $3\delta/100$ in normalized energy.
+For exact vectors the ideal ratio is therefore at least $0.71651$. Only the proof needs the exact dual optimizer. The algorithm uses the computed primal vectors throughout.
 
 \newpage
-\ttl{5 \quad A short independent scalar check for 0.70}
-The following parameters use the same operator and SDP argument. They give a weaker guarantee whose scalar inequalities can be checked by hand. In this variant take
+\ttl{8 \quad Finite precision and running time}
+\hdr{The error budget}
+Take $\epsilon=10^{-22}$ and allow a further $\tau=10^{-6}$ of absolute normalized error for sampling. Then
 \[
-  \alpha=\frac{14}{15},\qquad c=\frac29,\qquad
-  L=\frac23,\qquad A=B=4c=\frac89,\qquad \gamma=\frac7{10}.
+ (1-c)\alpha\epsilon + 1402\sqrt{2\epsilon}+\tau
+ \le (1-c)\alpha\epsilon+1402\cdot\frac{3}{2\cdot10^{11}}+\tau
+ <0.71651-0.7165 .
 \]
-\hdr{Gaussian inequality}
-For negative $t$ we have $F(t)\ge t$. For $0\le t\le1$, use $\pi>3.14$ and the four-term lower bound
-\[
- F(t)\ \ge\ R(t)=\frac{157}{200}
- \left(t+\frac{t^3}{8}+\frac{3t^5}{64}+\frac{25t^7}{1024}\right).
-\]
-Since $R$ is convex, it lies above its tangent line at $t_0=5/8$. Direct substitution gives
-\[
- 1+R(t_0)-t_0 R'(t_0)-\frac{14}{15}>\frac1{2500},
- \qquad R'(t_0)>\frac{14}{15}.
-\]
-This proves (6). In (7) the positive part is zero. In fact (5) gives $a+b-ab\le1$, which also follows immediately from $(1-a)(1-b)\ge0$. This variant therefore needs only $ab\le4u_i u_j$ and $0\le a,b\le1$ from the SDP geometry.
+The optimum is at least one, so this proves the claimed ratio.
 
-\hdr{The two vertex polynomials}
-Scale the left side minus the right side of (8) by $2025$. For $K=L$ the result is
-\[
- 111-1200u+3600u^2=11+(60u-10)^2.
-\]
-For $K=4c(1-u)$ the result is
-\[
- Q(u)=\frac{473}3-\frac{3980}3 u+4560u^2-4800u^3.
-\]
-For $x\in[0,1]$ use the four basis functions $(1-x)^3,3x(1-x)^2,3x^2(1-x),x^3$. The coefficients in this basis are
-\[
-\begin{array}{c|rrrr}
-   & 0&1&2&3\\ \hline
- 9Q(x/4)&1419&424&284&324\\
- 9Q((1+x)/4)&324&364&584&309
-\end{array}
-\]
-and are positive throughout. This proves (8) on the entire interval.
+\hdr{Optimization and edge selection}
+The elliptope has an interior ball on the unit-diagonal affine slice and a polynomial outer radius. Standard weak SDP optimization gives objective error below any fixed fraction of $\epsilon$. Mix with identity if necessary to absorb feasibility error, then approximate a Gram factor and normalize its rows. Entrywise errors in the Gram matrix bound the objective error since the edge weights sum to one after normalization.
 
-\hdr{Precision}
-All scaled discriminant margins are at least $11$. Completing the square gives an additive margin of at least $11/(2025\cdot 4\cdot 4/3)$ in $(1-u)f$. Since this argument used no rounded angle in the edge bound, it loses only $(1-c)\alpha\epsilon$ in the SDP approximation. The margin covers both it and the sampling error from Section 4.
+Choose the final unit vectors rationally. After a coordinate reflection, each unit row can be written as $(x_0,x')$ with $x_0\ge0$. Approximate $z=x'/(1+x_0)$ by a rational vector and use
+\[
+ \left(\frac{1-\|z\|^2}{1+\|z\|^2},\frac{2z}{1+\|z\|^2}\right)
+\]
+with the reflection undone. The inverse projection is Lipschitz on this bounded region, and all approximations can be made with polynomial bit length and total loss below $\epsilon$. The comparisons $g_e>0$ are now exact rational tests. Maximum-weight matching is polynomial-time.
+
+Generate the order of the exponential clocks by successively sampling an edge in proportion to its weight among the remaining edges. This is the same distribution by memorylessness. Round the conditional categorical probabilities and the initial mixture coin to dyadic distributions with total variation errors summing to at most $\tau/100$. This uses polynomially many fair bits. A coupling failure costs at most four units of normalized energy.
+
+\hdr{Planar sampling}
+For a matrix with $2n$ normal coordinates, truncate at $O(\sqrt{\log(n/\tau)})$ and discretize with mesh $O(\tau^2/\sqrt n)$. The constants can be chosen so that the tail event and the aggregate error of the rational bin probabilities have probability at most $\tau/100$ and the joint Euclidean error otherwise is at most $\tau^2/1000$. Bin probabilities on the truncated range can be computed to inverse-polynomial absolute accuracy by integrating the Taylor polynomial of the Gaussian density.
+
+A projected vector has probability at most $\tau^2/200$ of length below $\tau/10$. Outside these events its normalized direction changes by at most $\tau/50$. On an edge the signed cosine then changes by at most $\tau/25$. Its absolute value obeys the same bound, even if the Schmidt sign changes. All edge energies are Lipschitz in the cosine with constant at most two. A union bound per edge and weighted averaging give error below $\tau$ including failed couplings. A zero projection can use a fixed direction. Rational pairs with their normalization specify the output directions exactly.
+
 \newpage
-\ttl{6 \quad What the Lean proof establishes}
+\ttl{9 \quad What the Lean proof establishes}
 \hdr{The energy comparison}
-The entry point \texttt{QuantumXY.Pauli.approximation} takes a unit vector $\psi$ with normalized energy at least one. It bounds that energy by comparison with the expected output, for every finite loopless weighted graph represented by $\mu_i=d_i/(2W)$ and $q_{ij}=w_{ij}/d_i$. The balance equation $\mu_iq_{ij}=\mu_jq_{ji}$ lets us interchange the two orientations of an edge. In particular the factor $1/4$ in (4) is part of the proof.
+The entry point \texttt{QuantumXY.Pauli.approximation} takes a unit vector $\psi$ of normalized energy at least one. Its conclusion bounds the expected output from below by $0.7165$ times that energy. The graph is represented by $\mu_i=d_i/(2W)$ and $q_{ij}=w_{ij}/d_i$. The balance equation $\mu_i q_{ij}=\mu_j q_{ji}$ lets us interchange the two orientations of each edge.
 
 The input operators are self-adjoint involutions on a real inner product space, anticommuting at the same site and commuting at different sites. For complex qubit states, use the underlying real space and the real part of the inner product. The proof builds
 \[
-  g_i=(X_i\psi,Y_i\psi)/\sqrt2,\qquad J_i=X_iY_i,\qquad
-  z_{ij}=-\ip{J_i\psi}{J_j\psi}.
+ g_i=(X_i\psi,Y_i\psi)/\sqrt2,\qquad J_i=X_iY_i,\qquad
+ z_{ij}=-\ip{J_i\psi}{J_j\psi}.
 \]
-It proves the Bell inequality and evaluates the squared norm of the weighted local interaction, including the repeated-neighbor term. It also proves (3) directly by testing the dual form at $g-D^{-1}Sg$, then derives the angle constraint, perturbed edge estimate and averaged comparison. The exact and approximate cases are exposed separately in \texttt{Graph.Spin.ideal} and \texttt{Graph.Spin.finite\_precision}.
+It proves Bell positivity, evaluates the weighted local square including repeated neighbors, and derives (3) by testing the dual form at $g-D^{-1}Sg$. It then proves the perturbed angle inequality, the matching gain estimate, the scalar certificate and the finite-precision transfer.
 
-\hdr{A second proof of the scalar inequalities}
-Lean uses tangent lines to the same eight-term lower polynomial for $F$. For (6) use the tangent at $0.6171$. For (7), with $v=\sqrt{(1-t)/2}$, use tangents at $0.82,0.72,0.70$ on the successive intervals cut out by $0,0.33,0.38,0.42$. The resulting lower bounds on $E(t)$ are
+\hdr{Where the probability model enters}
+Write $p^+_{ij}=p_e\mathbf1_{\{g_e>0\}}$, $h_i=\sum_j p^+_{ij}$ and let $b_{ij}$ be the probability that both endpoints are paired to other vertices. Averaging first over the Gaussian draw and then over the pairing pattern gives the expected edge energy.
 \[
- \frac{-15939+21703t}{10^5},\quad
- \frac{-5664+8433t}{10^5},\quad
- \frac{-4279+6482t}{10^5}.
+ 1+F(t)+p^+_{ij}\delta H_*(t)
+ -\big[\ell(h_i+h_j-2p^+_{ij})-\ell^2 b_{ij}\big]F(t).
 \]
-After clearing the denominator each quartic lies above its endpoint chord, by factoring the difference. Beyond $0.42$ the nonnegativity of $E$ suffices. The two vertex checks use square decompositions. These proofs use no numerical output from Python.
+The proof of \texttt{Graph.enhanced\_le\_paired} takes only $0\le 2b_{ij}\le h_i+h_j-2p^+_{ij}$ and the angular series as inputs to this comparison. It proves the passage to the gain $G_e$, including the two incidence charges. The fixed mixture lower bound is recorded in \texttt{Graph.Spin.ideal} and the precision calculation in \texttt{Graph.Spin.finite\_precision}.
 
-\hdr{Inputs to the formal theorem}
-The weighted spectral inequality on every edge subset, the normalized Gaussian phase identity, and a feasible primal--dual certificate with complementary slackness are hypotheses. The approximate vectors and the sampler must meet the error allowances of Section 4. Existence of those certificates, the physical interpretation of the candidates, preparation and sampling, and polynomial running time are justified in the paper or by the cited results. They are outside the Lean theorem.
+\hdr{Scope}
+The spectral inequality for every edge subset, both Gaussian moment identities and an optimal primal--dual certificate with its principal minors are explicit hypotheses. The computed vectors must meet the SDP accuracy, and the expected sampled energy must attain the modeled mixture up to the stated allowance. The reduction from physical qubits, probability laws, existence and computation of SDP solutions, sampling implementation and running time are paper arguments or cited results. Lean checks the energy comparison under those inputs.
 
 \newpage
-\ttl{7 \quad Checks and comparison with prior work}
-\hdr{Benchmark}
-The comparison uses $I-XX-YY$ or its positive rescaling. Gharibian and Parekh \cite{GP} give $0.649$ via product states. Apte, Parekh and Sud \cite{APS} obtain $0.674$ assuming their spectral conjecture, and the proof by Bakshi and coauthors \cite{BBKL} supplies the needed input. The latter paper also displays the shifted convention $I-(XX+YY)/2$. The comparison here uses the earlier paper's Eq.\ (13) and Corollary 7. The $5/7$ statement in that work concerns existence. It does not provide the general polynomial-time algorithm considered here.
+\ttl{10 \quad Benchmarks and reproducibility}
+\hdr{Benchmarks}
+The comparison uses $I-XX-YY$ or its positive rescaling. Gharibian and Parekh \cite{GP} obtained $0.649$ via product states. Apte, Parekh and Sud \cite{APS} obtained $0.674$ assuming their spectral conjecture, and Bakshi and coauthors \cite{BBKL} supplied the needed theorem. We use \cite[Eq.\ (13), Corollaries 6--7]{APS} for the normalization and algorithmic statements. The shifted convention $I-(XX+YY)/2$ would give different ratios.
 
-A December 10 working paper \cite{Eriksson} claims $0.68510$ for $H/2$ under the matching theorem. The present argument does not rely on its extremal two-qubit formulas or numerical certificate. Its coupling of the planar and matching ideas motivated this investigation. Our improvement comes from the local variance inequality, the SDP dual edge constraint and a joint bound on the Gaussian rounding surplus and matching loss.
+Eriksson's December 10 working paper \cite{Eriksson} reports $0.68510$ for $H/2$ under the matching theorem. Its use of two-qubit states with prescribed marginals motivated this work. Our first version combined a planar product state with a maximum-weight singlet matching for $0.709$. Here we also modify the planar candidate, using a fixed Schmidt pair, an edge score from two phase moments, and a random matching whose marginal probabilities enter the dual inequality.
 
-\hdr{Verification status}
-Run the following commands in the standalone \texttt{quantum-xy} directory with Lean and Mathlib pinned by the package.
+The earlier $5/7$ guarantee uses an exact maximum cut. In the Pauli-$X$ basis opposite bits give energy $2$ and equal bits give zero per unit-weight edge. Computing that particular maximizing bit string is NP-hard. The present algorithm needs no such bit string.
+
+\hdr{Replay}
+Run the following commands in the standalone \texttt{quantum-xy} directory.
 \begin{verbatim}
 lake exe cache get
 lake build --wfail QuantumXY
@@ -275,9 +370,7 @@ lake env lean Axioms.lean | python3 check_axioms.py
 python3 verify.py
 python3 audit.py
 \end{verbatim}
-The axiom audit allows only propositional extensionality, classical choice and quotient soundness. The hypotheses in Section 6 are parameters of the theorems.
-
-The supplementary \texttt{audit.py} checks the local Pauli square, the projector identity, scalar reductions and the arithmetic of Section 5. The separate script \texttt{test\_graphs.py} uses NumPy and SciPy to compare intermediate inequalities against exact diagonalization in floating point on weighted and unweighted small graphs. This is a numerical diagnostic. It does not establish a worst-case ratio.
+The axiom audit allows only propositional extensionality, classical choice and quotient soundness. The Python checks use the standard library. The optional \texttt{test\_graphs.py} uses NumPy and SciPy for small-graph diagnostics. All worst-case estimates are independent of these floating-point tests.
 
 \begingroup\small
 \renewcommand{\refname}{References and source links}

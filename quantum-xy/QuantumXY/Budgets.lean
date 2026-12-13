@@ -23,7 +23,7 @@ structure Spin (G : Graph V) (g : V → H) (z : V → V → ℝ) (m : ℝ) : Pro
     G.arc (fun i j => keep i j * (2*corr g i j + z i j - 1)) ≤ 2*m
 
 def debt (G : Graph V) (y : V → ℝ) (z : V → V → ℝ) : ℝ :=
-  mean G.μ fun i => K (U (y i))/(1+y i) * G.localT z i
+  mean G.μ fun i => A/(1+y i) * G.localT z i
 
 variable {G : Graph V} {g v w : V → H} {z : V → V → ℝ} {m : ℝ} {y : V → ℝ}
 
@@ -48,13 +48,13 @@ theorem Spin.matching (S : G.Spin g z m) :
   rw [arc_add, arc_mul, arc_add, arc_const] at he
   linarith only [h, he]
 
-/-- Equations (2), (3) and (8) averaged over vertices. -/
+/-- The local spin and dual inequalities averaged over vertices. -/
 theorem Spin.vertices (S : G.Spin g z m) (D : G.Dual y w) :
     γ*(1+2*G.arc (corr g)) ≤ (1-c)*α*(1+mean G.μ y) + 2*c*G.arc (corr g) +
       G.debt y z := by
   have h := mean_mono G.μ0 fun i =>
     vertex (y i) (G.localX g i) (G.localB g i) (G.localT z i)
-      (D.nonneg i) (D.upper i) (G.local_gram S.unit i) (S.variance i)
+      (D.nonneg i) (G.local_gram S.unit i) (S.variance i)
   simp only [mean_add, mean_sub, mean_mul, mean_const G.total] at h
   have ht := G.trace_bound D.nonneg D.psd S.unit
   have hx : mean G.μ (G.localX g) = G.arc (corr g) := rfl
@@ -64,9 +64,9 @@ theorem Spin.vertices (S : G.Spin g z m) (D : G.Dual y w) :
 
 /-- Double counting, using reversibility of the edge measure. -/
 theorem double_count (G : Graph V) (y : V → ℝ) (hz : ∀ i j, z i j = z j i) :
-    G.arc (fun i j => (K (U (y i))*share (y i) (G.q i j) +
-      K (U (y j))*share (y j) (G.q j i))*z i j/4) = G.debt y z := by
-  let f := fun i j => K (U (y i))*share (y i) (G.q i j)*z i j
+    G.arc (fun i j => A*(share (y i) (G.q i j) +
+      share (y j) (G.q j i))*z i j/4) = G.debt y z := by
+  let f := fun i j => A*share (y i) (G.q i j)*z i j
   have he : G.arc f = 2*G.debt y z := by
     unfold arc debt
     rw [← mean_mul]
@@ -74,8 +74,8 @@ theorem double_count (G : Graph V) (y : V → ℝ) (hz : ∀ i j, z i j = z j i)
     funext i
     simp only [mean, f, localT, Finset.mul_sum, share]
     exact Finset.sum_congr rfl fun j _ => by ring
-  have hh : (fun i j => (K (U (y i))*share (y i) (G.q i j) +
-      K (U (y j))*share (y j) (G.q j i))*z i j/4) =
+  have hh : (fun i j => A*(share (y i) (G.q i j) +
+      share (y j) (G.q j i))*z i j/4) =
       fun i j => (1/4 : ℝ)*(f i j + f j i) := by
     funext i j
     unfold f
@@ -84,19 +84,35 @@ theorem double_count (G : Graph V) (y : V → ℝ) (hz : ∀ i j, z i j = z j i)
   rw [hh, arc_mul, arc_add, G.swap f, he]
   ring
 
+/-- Gain computed solely from the primal vectors and the graph. -/
+def improvement (G : Graph V) (v : V → H) (i j : V) : ℝ :=
+  bonus (corr v i j) (G.q i j) (G.q j i) (G.localX v i) (G.localX v j)
+
+lemma row_le (G : Graph V) (y : V → ℝ) (hv : ∀ i, ‖v i‖ = 1) (i : V) :
+    G.localX v i ≤ y i + G.err y v i := by
+  have hh := abs_real_inner_le_norm (v i) (G.action y v i)
+  rw [hv, one_mul, abs_le] at hh
+  have h := hh.1
+  unfold action at h
+  rw [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hv, inner_nbr] at h
+  unfold err action
+  linarith
+
 /-- The debt in the vertex inequality is paid once per undirected edge. -/
 theorem Spin.edges (S : G.Spin g z m) (D : G.Dual y w)
     {F : ℝ → ℝ} (hf : Phase F) (hv : ∀ i, ‖v i‖ = 1) :
     G.debt y z ≤ c*G.arc (fun i j => max (z i j) 0) +
-      (1-c)*G.arc (fun i j => excess F (corr v i j)) + 3280*mean G.μ (G.err y v) := by
+      (1-c)*(G.arc (fun i j => excess F (corr v i j)) + G.arc (G.improvement v)) +
+      1402*mean G.μ (G.err y v) := by
   have rev : ∀ i j, EndPoint (y j) (G.q j i) (corr v i j) (G.err y v j) := by
     intro i j
     rw [show corr v i j = corr v j i by unfold corr; rw [real_inner_comm (v i) (v j)]]
     exact D.endpoint hv j i
   have h := G.arc_mono fun i j =>
     edge_loss hf (corr_bounds hv i j).1 (corr_bounds hv i j).2 (D.endpoint hv i j)
-      (rev i j) (D.minor i j) (S.upper i j)
+      (rev i j) (D.minor i j) (S.upper i j) (G.row_le y hv i) (G.row_le y hv j)
   rw [G.double_count y S.symm] at h
+  unfold improvement
   simp only [arc_add, arc_mul, left, right] at h
   linarith only [h]
 

@@ -1,4 +1,5 @@
 import QuantumXY.Variance
+import QuantumXY.Pairing
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 /-! # A comparison theorem for the antiferromagnetic quantum XY Hamiltonian
@@ -33,19 +34,25 @@ lemma xy_eq (ψ : H) : P.xyEnergy G ψ = G.energy (P.vectors ψ) := by
 
 /-- Comparison for a unit vector ψ (take a maximizing eigenvector).
 The nonlocal spectral input has the normalization 2m, where m = M/W.
-The output bound assumes the indicated additive accuracy of the classical sampler. -/
+The output bound assumes the two-candidate energy estimate with sampling error. -/
 theorem approximation {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i = 0)
     {m : ℝ} (spectral : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
       (∀ i j, keep i j = 0 ∨ keep i j = 1) →
       G.arc (fun i j => keep i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤ 2*m)
     {y : V → ℝ} {w v : V → WithLp 2 (H × H)} (D : G.Dual y w)
     (hv : ∀ i, ‖v i‖ = 1) (hgap : mean G.μ y - G.arc (corr v) ≤ 1 / 10^22)
-    {F : ℝ → ℝ} (hf : Phase F) (hopt : 1 ≤ P.xyEnergy G ψ)
-    {out : ℝ} (hsample : G.mixture F v m - 1 / 10^6 ≤ out) :
-    709 / 1000 * P.xyEnergy G ψ ≤ out := by
+    {F Habs : ℝ → ℝ} (hf : Phase F) (ha : AbsPhase Habs)
+    {both : V → V → ℝ} (hj : G.Joint v both) (hopt : 1 ≤ P.xyEnergy G ψ)
+    {out : ℝ} (hsample :
+      (1-c)*G.paired v F Habs both + c*(1+2*m) - 1 / 10^6 ≤ out) :
+    7165 / 10000 * P.xyEnergy G ψ ≤ out := by
   simp only [P.expectation (P.gram ψ), neg_mul, neg_neg] at spectral
   have hs := P.spin G hψ (P.gram ψ) loopless spectral
   rw [P.xy_eq] at hopt ⊢
-  exact hs.finite_precision D hf hv hgap hopt hsample
+  apply hs.finite_precision D hf hv hgap hopt
+  have hp := G.enhanced_le_paired v hf ha hv hj
+  unfold Graph.mixture
+  unfold c at hsample ⊢
+  linarith only [hsample, hp]
 
 end QuantumXY.Pauli
