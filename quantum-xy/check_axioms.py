@@ -4,7 +4,8 @@
     lake env lean Axioms.lean | python3 check_axioms.py
 
 Reads the output of `Axioms.lean` on standard input (or from the file given as the only argument) and exits with an
-error unless all package modules were audited, there is a report for every `#print axioms` line of `Axioms.lean`, and every reported theorem depends
+error unless all package modules were audited, the manuscript refers to required reports,
+there is a report for every `#print axioms` line of `Axioms.lean`, and every reported theorem depends
 only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`. Standard library only.
 """
 import pathlib
@@ -12,6 +13,8 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+# In the arXiv bundle Lean lives in anc/ and the manuscript one level up.
+PAPER = (HERE.parent if HERE.name == "anc" else HERE) / "main.tex"
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 REQUIRED = {
     "QuantumXY.discriminant",
@@ -59,7 +62,6 @@ REQUIRED = {
     "QuantumXY.signed_phase",
     "QuantumXY.absolute_phase",
     "QuantumXY.Pauli.certified_score",
-    "QuantumXY.Pauli.explicit_comparison",
     "QuantumXY.Pauli.covariance",
     "QuantumXY.Refined.K_upper",
     "QuantumXY.Refined.square",
@@ -71,18 +73,7 @@ REQUIRED = {
     "QuantumXY.Refined.edges",
     "QuantumXY.Refined.comparison",
     "QuantumXY.Refined.gain_bound",
-    "QuantumXY.Refined.loss_bound",
-    "QuantumXY.Refined.moment_lower",
-    "QuantumXY.Refined.Pairs.plan_le",
     "QuantumXY.Refined.packing",
-    "QuantumXY.Refined.schmidt",
-    "QuantumXY.Refined.Plan.paired_bound",
-    "QuantumXY.Refined.leaf",
-    "QuantumXY.Refined.box",
-    "QuantumXY.Refined.Certificate.error",
-    "QuantumXY.Refined.finite",
-    "QuantumXY.Pauli.covariance_comparison",
-    "QuantumXY.Pauli.approximation",
     "QuantumXY.Graph.compress",
     "QuantumXY.Graph.exists_max",
     "QuantumXY.Graph.optimal_psd",
@@ -107,7 +98,6 @@ REQUIRED = {
     "QuantumXY.Pauli.spectral",
     "QuantumXY.Qubit.paired_bound",
     "QuantumXY.Pauli.spectral_profit",
-    "QuantumXY.Pauli.covariance_primal",
     "QuantumXY.Qubit.Shape.reduce",
     "QuantumXY.Qubit.Shape.norm_amp",
     "QuantumXY.Qubit.Shape.flip_sum",
@@ -165,6 +155,89 @@ REQUIRED = {
     "QuantumXY.Weights.guarantee",
     "QuantumXY.Matching.optimal",
     "QuantumXY.Qubit.for_matchings",
+    "QuantumXY.Weights.edge_bound",
+    "QuantumXY.Grid.quantize_error",
+    "QuantumXY.Gaussian.phase_dist",
+    "QuantumXY.Gaussian.phase_stability",
+    "QuantumXY.Gaussian.inverse_mean",
+    "QuantumXY.Gaussian.inverse_projection",
+    "QuantumXY.Grid.cost_mean",
+    "QuantumXY.Grid.project_error",
+    "QuantumXY.Grid.size_bound",
+    "QuantumXY.Grid.penalty_le",
+    "QuantumXY.Grid.direction_error",
+    "QuantumXY.Grid.cosine_diff",
+    "QuantumXY.Grid.grid_mean",
+    "QuantumXY.Dyadic.fair_mass",
+    "QuantumXY.Dyadic.word_bounds",
+    "QuantumXY.Dyadic.covers_exist",
+    "QuantumXY.Dyadic.enough",
+    "QuantumXY.Dyadic.from_counts",
+    "QuantumXY.Dyadic.table",
+    "QuantumXY.Dyadic.atom",
+    "QuantumXY.Dyadic.dominate",
+    "QuantumXY.Dyadic.compare",
+    "QuantumXY.Dyadic.change_law",
+    "QuantumXY.Grid.book_size",
+    "QuantumXY.Grid.exists_book",
+    "QuantumXY.Grid.grid_compare",
+    "QuantumXY.Grid.moments",
+    "QuantumXY.Dyadic.mix24",
+    "QuantumXY.Qubit.run_unit",
+    "QuantumXY.Qubit.split_run",
+    "QuantumXY.Qubit.finite_bound",
+    "QuantumXY.Weights.finite_for",
+    "QuantumXY.Weights.finite_guarantee",
+    "QuantumXY.Weights.benchmarks",
+    "QuantumXY.Chord.unit",
+    "QuantumXY.Chord.repair",
+    "QuantumXY.Chord.stable",
+    "QuantumXY.Chord.decode_eq",
+    "QuantumXY.Chord.decode_unit",
+    "QuantumXY.Chord.error",
+    "QuantumXY.Chord.near_exists",
+    "QuantumXY.Chord.primal",
+    "QuantumXY.Chord.finite_primal",
+    "QuantumXY.Grid.random_bits",
+    "QuantumXY.Dyadic.any_assignment",
+    "QuantumXY.Dyadic.covers_of_estimate",
+    "QuantumXY.Chord.near_of_estimate",
+    "QuantumXY.Pauli.xy_eq",
+    "QuantumXY.Pauli.pair_inner",
+    "QuantumXY.Pauli.star_expectation",
+    "QuantumXY.base_pos",
+    "QuantumXY.Chord.length",
+    "QuantumXY.Graph.row_le",
+    "QuantumXY.Refined.race_eq",
+    "QuantumXY.Rational.pad_eq",
+    "QuantumXY.Rational.transition_eq",
+    "QuantumXY.Rational.angle_eq",
+    "QuantumXY.Rational.score_eq",
+    "QuantumXY.Rational.objective_eq",
+    "QuantumXY.Rational.optimal",
+    "QuantumXY.Weights.from_estimates",
+    "QuantumXY.Weights.half_scale",
+    "QuantumXY.Weights.zero_output",
+    "QuantumXY.Qubit.split_prod",
+    "QuantumXY.Qubit.local_one_sq",
+    "QuantumXY.Qubit.local_two_sq",
+    "QuantumXY.Qubit.local_prod",
+    "QuantumXY.Qubit.Shape.blocks",
+    "QuantumXY.Qubit.zero_blocks",
+    "QuantumXY.Qubit.run_product",
+    "QuantumXY.Chord.factor_error",
+    "QuantumXY.Chord.repair_factor",
+    "QuantumXY.Elliptope.gram",
+    "QuantumXY.Elliptope.realize",
+    "QuantumXY.Elliptope.outer",
+    "QuantumXY.Elliptope.inner_ball",
+    "QuantumXY.Elliptope.exists_solution",
+    "QuantumXY.Elliptope.close_row",
+    "QuantumXY.Elliptope.accurate_of_entries",
+    "QuantumXY.Elliptope.exists_accurate",
+    "QuantumXY.Elliptope.approx",
+    "QuantumXY.Elliptope.feasible_rows",
+    "QuantumXY.Weights.from_matrix",
 }
 
 
@@ -179,13 +252,37 @@ def parse(text):
     return reports
 
 
+def paper_errors(tex):
+    """Check links to named proofs. This does not interpret mathematical prose."""
+    errors = []
+    sections = re.split(r"^\\(?:sect|proofsection)\{", tex, flags=re.M)
+    refs = set()
+    for i, section in enumerate(sections):
+        rows = re.findall(r"^\\proofref\{([^{}]+)\}$", section, re.M)
+        if not rows:
+            errors.append(f"no Lean reference in article section {i}")
+        for row in rows:
+            for name in row.split(","):
+                full_name = "QuantumXY." + name.strip()
+                if full_name not in REQUIRED:
+                    errors.append(f"untracked article reference {full_name}")
+                refs.add(full_name)
+    for name in ("Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
+                 "Weights.zero_energy", "Weights.from_estimates", "Rational.optimal",
+                 "Weights.from_matrix", "Elliptope.feasible_rows", "Qubit.run_product",
+                 "Weights.benchmarks", "Grid.moments", "Chord.primal", "Qubit.finite_bound"):
+        if "QuantumXY." + name not in refs:
+            errors.append(f"article omits {name}")
+    return errors
+
+
 def main():
     if len(sys.argv) > 2:
         sys.exit(__doc__)
     text = pathlib.Path(sys.argv[1]).read_text() if len(sys.argv) == 2 else sys.stdin.read()
     reports = parse(text)
     requested = re.findall(r"^#print axioms (\S+)", (HERE / "Axioms.lean").read_text(), re.M)
-    errors = []
+    errors = paper_errors(PAPER.read_text())
     expected_modules = {"QuantumXY"} | {
         ".".join(path.relative_to(HERE).with_suffix("").parts)
         for path in (HERE / "QuantumXY").rglob("*.lean")

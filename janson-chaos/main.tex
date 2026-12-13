@@ -38,27 +38,27 @@
 
 \begin{document}
 \begin{abstract}
-Let $F$ belong to a homogeneous Wiener chaos of order $d\ge1$. We prove
+Let $F$ belong to a real homogeneous Wiener chaos of order $d\ge1$.
+We prove
 that $\E|F|\le\sqrt{2/\pi}\,\|F\|_2$, with strict inequality when
-$d\ge2$ and $F\ne0$ depends on finitely many Gaussian inputs. This
+$d\ge2$ and $F\ne0$. This
 follows from a stronger comparison with a standard normal variable $G$:
 if $\E F^2=1$, then $\E(|F|-b)_+^2\ge\E(|G|-b)_+^2$ at every threshold
 $b>0$, and consequently $\|F\|_p\le\|G\|_p$ for $1\le p<2$ and
 $\|F\|_p\ge\|G\|_p$ for $p>2$. The Gaussian value is approached in
 every order, so for $1\le p<2$ it is the supremum of $\|F\|_p/\|F\|_2$
-on the chaos, and for $d\ge2$ no element depending on finitely many
-inputs attains it. This answers a question of Janson for $1\le p<2$:
+on the chaos, and for $d\ge2$ no element attains it. This answers a
+question of Janson for $1\le p<2$:
 for $d\ge2$, Wick powers are not maximizers.
 The proof adds an independent imaginary Gaussian to $F$ and deforms the
 inputs through a one-parameter family of complex Gaussian laws. Along
 this deformation a functional of the resulting complex polynomial is
-monotone, because its derivative is minus the expectation of a square,
-and its two endpoint values give the comparison. We also prove the
-corresponding comparisons for vectors and for complex chaoses, among
-them $\E|Q|\le(\sqrt\pi/2)\,\|Q\|_2$ for a complex chaos $Q$. The
-numbered results are formalized in an accompanying Lean~4 package:
-for polynomials in finitely many inputs, and for the weak scalar
-inequalities also with countably many inputs.
+monotone for a suitable class of tests. Its derivative is the negative
+of an expected weighted square, and its endpoints give the comparison.
+We also prove the corresponding comparisons for vectors and for complex chaoses, among
+them $\E|Q|\le(\sqrt\pi/2)\,\|Q\|_2$ for a complex chaos $Q$. An
+accompanying Lean~4 package proves the comparisons, including strictness
+on the closed chaos of countably many inputs.
 \end{abstract}
 \maketitle
 
@@ -66,10 +66,11 @@ inequalities also with countably many inputs.
 
 \subsection{The main results}
 Let $X_1,X_2,\ldots$ be independent standard real Gaussian variables.
-For $d\ge1$ let $\HH_d$ be the Wiener chaos of order $d$: the closed
-linear span in $L^2$ of the products $\prod_i\He_{\alpha_i}(X_i)$ with
+For $d\ge1$ let $\HH_d$ be the Wiener chaos of order $d$, the closed
+real linear span in $L^2$ of the products $\prod_i\He_{\alpha_i}(X_i)$ with
 $\sum_i\alpha_i=d$, where $\He_k$ is the monic Hermite polynomial of
-degree $k$. Write $\|F\|_p=(\E|F|^p)^{1/p}$, let $G$ be a standard
+degree $k$, orthogonal under the standard normal law. Write
+$\|F\|_p=(\E|F|^p)^{1/p}$, let $G$ be a standard
 real normal variable, and put $c=\E|G|=\sqrt{2/\pi}$.
 
 \begin{theorem}\label{th:l1}
@@ -77,15 +78,17 @@ Let $d\ge1$ and $F\in\HH_d$. Then
 \begin{equation}\label{eq:l1}
  \E|F|\ \le\ \sqrt{2/\pi}\;\|F\|_2 .
 \end{equation}
-If $d\ge2$ and $F\ne0$ is a polynomial in finitely many of the inputs
-$X_i$, the inequality is strict.
+If $d\ge2$ and $F\ne0$, the inequality is strict.
 \end{theorem}
 
-For $d=1$ every $F$ is a centered Gaussian variable and \eqref{eq:l1} is
-an equality. The constant cannot be improved in any order
+For $d=1$ every $F$ is centered Gaussian and \eqref{eq:l1} is an
+equality. Indeed, finite linear combinations of the $X_i$ converging
+to $F$ in $L^2$ have variances tending to $\E F^2$, so their laws
+converge to the centered Gaussian law with that variance.
+The constant cannot be improved in any order
 (Theorem~\ref{th:main}(iv)). So the supremum of $\|F\|_1/\|F\|_2$ over
 $\HH_d\setminus\{0\}$ equals $\sqrt{2/\pi}$ for every $d$, and for
-$d\ge2$ no element depending on finitely many inputs attains it. In
+$d\ge2$ no element of $\HH_d$ attains it. In
 particular a Wick power $\He_d(X_1)$ does not maximize $\|F\|_1/\|F\|_2$
 on $\HH_d$ when $d\ge2$. This answers, at $p=1$, a question of
 Janson~\cite[Remark~7.37]{Janson}, discussed in
@@ -108,8 +111,8 @@ Let $d\ge1$ and let $F\in\HH_d$ satisfy $\E F^2=1$.
  \|F\|_p&\ge\|G\|_p &&(2<p<\infty).
  \end{aligned}
 \end{equation}
-\item[(iii)] If $d\ge2$ and $F$ is a polynomial in finitely many inputs,
-every inequality in \eqref{eq:excess} and \eqref{eq:moments} is strict.
+\item[(iii)] If $d\ge2$, every inequality in \eqref{eq:excess} and
+\eqref{eq:moments} is strict.
 If $d=1$, every one is an equality.
 \item[(iv)] The inequalities are sharp in each order: for fixed $d$
 there are $F_n\in\HH_d$ with $\E F_n^2=1$ such that
@@ -145,8 +148,10 @@ gives, for smooth $\psi$ of moderate growth,
  d\,\E[F\psi(F)]=\E[\Gamma\psi'(F)],\qquad \E\Gamma=d,
  \qquad\text{while}\qquad \E[G\psi(G)]=\E\psi'(G).
 \]
-Thus $F$ differs from $G$ only through the fluctuation $\Gamma-d$, which
-takes both signs. The proof turns $\Gamma-d$ into a square.
+The correction to the Gaussian identity is therefore
+$d^{-1}\E[(\Gamma-d)\psi'(F)]$. The centered factor $\Gamma-d$ vanishes
+in the first chaos and takes both signs whenever it is nonzero.
+The proof turns this factor into a square.
 
 Add an independent standard normal $X_0$ and form the holomorphic
 polynomials
@@ -162,8 +167,8 @@ $q\ge1$ replace each input by the complex Gaussian variable
        +\ii\sqrt{\tfrac{q^{w_i}-1}{2}}\,Y_i ,
 \]
 with independent standard normals $Y_i$. Then $\E z_i^2=1$ for all $q$,
-while $\E|z_i|^2=q^{w_i}$ grows. For a smooth test function $g$ on
-$[0,\infty)$ and $z=z(q)$, the functional
+while $\E|z_i|^2=q^{w_i}$ grows. For a test function $g$ as in
+Lemma~\ref{lem:flow} and $z=z(q)$, the functional
 \[
  \Phi(q)=\E\Bigl[A(z)\,\bigl(q^{-d}\,\overline{H(z)}\bigr)^2\,
           g\bigl(q^{-d}|H(z)|^2\bigr)\Bigr]
@@ -184,10 +189,10 @@ integrations by parts, one in the variance and one in the complex
 inputs. By the eigenvalue equation of $F$, the first-order terms combine
 into a multiple of the derivative in $\overline H$, and the factors
 $q^{-d}$ are chosen so that this cancels the explicit dependence on $q$.
-In the remaining second-order
-term, differentiating $\overline H^{\,2}$ twice in the conjugate inputs
-produces $\overline{A}$, which meets the holomorphic factor $A$; this is
-the source of the square $|A|^2$. When $k\ge0$, $\Phi$ is therefore
+In the second-order term, differentiating the entire test factor
+twice in $\overline H$ gives $q^{-2d}k(q^{-d}|H|^2)$. The chain rule
+supplies $\sum_i w_i\overline{\partial_i H}^{\,2}=\overline A$,
+which combines with $A$ to give $|A|^2$. When $k\ge0$, $\Phi$ is therefore
 nonincreasing, and
 \[
  \Phi(1)=\int_1^\infty q^{-2d-1}\,\E\bigl[|A(z(q))|^2
@@ -224,14 +229,13 @@ not use that limit.
 \end{remark}
 
 \subsection{The extremal problem}\label{sec:extremal}
-On a fixed chaos all $L^p$ norms are equivalent, by hypercontractivity;
-see~\cite[Theorem~5.10]{Janson}. For each order $d$ and each exponent
-$p$ this raises an extremal problem with two parts: to determine the
-value
+On a fixed chaos the $L^p$ norms for $1\le p<\infty$ are equivalent
+by hypercontractivity~\cite[Theorem~5.10]{Janson}. For each order $d$
+and exponent $p$, one can ask for the value
 \[
  M_{d,p}=\sup\bigl\{\|F\|_p/\|F\|_2:\ F\in\HH_d,\ F\ne0\bigr\},
 \]
-and to determine whether the supremum is attained, and by which $F$. The
+and which functions, if any, attain the supremum. The
 same questions can be asked about the infimum.
 
 Janson~\cite[Corollary~7.36]{Janson} determined $M_{d,p}$ for even
@@ -239,23 +243,23 @@ integers $p\ge2$ and showed that it is attained by a Wick power
 $\He_d(X_1)$; the corollary does not assert that Wick powers are the
 only maximizers. He then asked whether a Wick power is a maximizer for
 the other exponents~\cite[Remark~7.37]{Janson}: ``We do not know whether
-this holds for other values of $p$.'' Larsson-Cohn~\cite{LC} showed that
-for each $0<p<2$ the Wick power fails to be a maximizer in all
-sufficiently high orders, by comparing it with normalized sums of
-independent Wick powers.
+this holds for other values of $p$.'' Larsson-Cohn~\cite[Proposition~5.1]{LC}
+showed that for each $0<p<2$ the Wick power fails to be a maximizer in
+all sufficiently high orders. He conjectured after that proposition that
+$\|\He_d(G)\|_p/\sqrt{d!}<\|G\|_p$ for every $d\ge2$ in this range.
 
 Theorem~\ref{th:main} gives, for $1\le p<2$,
 \[
  M_{d,p}=\|G\|_p\qquad\text{for every } d\ge1 .
 \]
-The supremum is attained for $d=1$. For $d\ge2$ every nonzero $F$ that
-depends on finitely many inputs lies strictly below it. In particular
-the answer to Janson's question is negative for $1\le p<2$ in every
-order $d\ge2$. For $p>2$ the theorem solves the opposite problem: the
-infimum of $\|F\|_p/\|F\|_2$ on $\HH_d\setminus\{0\}$ is $\|G\|_p$. For
-even integers $p\ge4$ this lower bound is due to Azmoodeh, Malicet,
-Mijoule and Poly~\cite{AMMP}. Our result says nothing about $M_{d,p}$
-for $p>2$ not an even integer, nor about $0<p<1$.
+The supremum is attained for $d=1$. For $d\ge2$ every nonzero $F\in\HH_d$
+lies strictly below it. This answers Janson's question in the negative
+and proves the conjectured strict comparison with a Wick power for
+$1\le p<2$ and $d\ge2$. For $p>2$ the theorem determines the infimum
+of $\|F\|_p/\|F\|_2$ on $\HH_d\setminus\{0\}$, which is $\|G\|_p$.
+For even integers $p\ge4$ this lower bound is due to Azmoodeh, Malicet,
+Mijoule and Poly~\cite[Theorem~4.2(2)]{AMMP}. The theorem leaves open
+the supremum for non-even $p>2$ and does not address $0<p<1$.
 Table~\ref{tab:extremal} summarizes the regimes for $d\ge2$.
 
 \begin{table}[t]
@@ -266,16 +270,15 @@ Table~\ref{tab:extremal} summarizes the regimes for $d\ge2$.
 \hline
 Exponent $p$ & Extremum & Value on $\HH_d\setminus\{0\}$ & Attained? \\
 \hline
-$1\le p<2$ & supremum & $\|G\|_p$ (Theorem~\ref{th:main}) & no$^*$ \\
-$p>2$ & infimum & $\|G\|_p$ (Theorem~\ref{th:main}; \cite{AMMP} for even $p$) & no$^*$ \\
+$1\le p<2$ & supremum & $\|G\|_p$ (Theorem~\ref{th:main}) & no \\
+$p>2$ & infimum & $\|G\|_p$ (Theorem~\ref{th:main}; \cite{AMMP} for even $p$) & no \\
 $p\ge4$ even & supremum & $\|\He_d(G)\|_p/\sqrt{d!}$ (\cite[Cor.~7.36]{Janson}) & yes (Wick powers) \\
 $p>2$ not even & supremum & open (\cite[Rem.~7.37]{Janson}) & open \\
 $0<p<1$ & supremum & open & not by Wick powers for large $d$ \cite{LC} \\
 \hline
 \end{tabular}
 \smallskip
-\caption{The $L^p$--$L^2$ extremal problem on $\HH_d$ for $d\ge2$.
-$^*$Not attained by any element that depends on finitely many inputs.}\label{tab:extremal}
+\caption{The $L^p$--$L^2$ extremal problem on $\HH_d$ for $d\ge2$.}\label{tab:extremal}
 \end{table}
 
 \emph{A projection norm.} Let $\Pi_d$ be the orthogonal projection of
@@ -289,29 +292,43 @@ $L^2$ onto $\HH_d$. For real-valued functions,
 The second equality follows from
 $\langle\Pi_d f,g\rangle=\langle\Pi_d f,\Pi_d g\rangle$ by the
 Cauchy--Schwarz inequality and the choice $g=f$; the third by duality,
-testing against $\operatorname{sgn}F$. On functions of the first $n$
-inputs, Theorem~\ref{th:main} shows that this norm increases to $2/\pi$
-as $n\to\infty$ and, for $d\ge2$, stays strictly below $2/\pi$ (the last
-supremum is then attained, by compactness). So near-optimal functions
-must use a growing number of inputs, as Heilman, Jones and Malavolta
-state without proof in~\cite[Example~3.1]{HJM}; the functions
-$\operatorname{sgn}S_n$ of Section~\ref{sec:deductions} are
-asymptotically optimal.
+testing against $\operatorname{sgn}F$. Thus the norm is $c^2=2/\pi$.
+For functions of $n$ inputs, write $\Pi_d^{(n)}$ for the corresponding
+projection. The unit sphere of the finite-dimensional chaos is compact,
+so the last supremum is attained. By strictness, for $d\ge2$ the norm
+of $\Pi_d^{(n)}$ is strictly less than $2/\pi$ for every fixed $n$.
+
+This also gives the asymptotic optimizers stated by Heilman, Jones and
+Malavolta~\cite[Example~3.1]{HJM}. Put
+\[
+ T_n=\frac1{\sqrt{n\,d!}}\sum_{j=1}^n\He_d(X_j),
+ \qquad f_n=\operatorname{sgn}T_n .
+\]
+Then $\|T_n\|_2=1$ and $T_n\Rightarrow G$ by the central limit theorem.
+The second-moment bound gives uniform integrability of $|T_n|$, so
+\[
+ \|\Pi_d^{(n)} f_n\|_2
+ \ge \langle\Pi_d^{(n)}f_n,T_n\rangle
+ =\E|T_n|\longrightarrow c .
+\]
+Squaring and using the upper bound $2/\pi$ gives
+$\langle\Pi_d^{(n)}f_n,f_n\rangle\to2/\pi$. For $d\ge2$
+any sequence approaching this value must use a growing number of inputs.
 
 \subsection{Vectors and complex chaoses}
 For a vector $U=(U_1,\ldots,U_m)$ of elements of $\HH_d$, possibly
 dependent, the Euclidean norm satisfies $\E|U|^p\le\E|Z|^p$ for
 $1\le p<2$, with the reverse inequality for $p>2$, where $Z$ is a
 centered Gaussian vector with the covariance of $U$
-(Theorem~\ref{th:vector}). In particular a complex-valued chaos $Q$
-satisfies $\E|Q|\le(\sqrt\pi/2)\,\|Q\|_2$, the value for a standard
+(Theorem~\ref{th:vector}). In particular, if $Q=U_1+\ii U_2$ with both
+$U_1,U_2\in\HH_d$, then $\E|Q|\le(\sqrt\pi/2)\,\|Q\|_2$, the value for a standard
 complex Gaussian variable.
 
 \subsection{Organization}
 Sections~\ref{sec:square} and~\ref{sec:boundary} prove the monotonicity
 identity and the density formula for polynomials in finitely many
 inputs. Section~\ref{sec:deductions} deduces the moment inequalities,
-extends the weak inequalities to all of $\HH_d$ and proves sharpness.
+extends both the weak and strict inequalities to all of $\HH_d$ and proves sharpness.
 Section~\ref{sec:vector} treats vectors and complex chaoses.
 Appendix~\ref{app:lean} describes the accompanying Lean~4
 formalization. The paper is self-contained and does not depend on it.
@@ -425,7 +442,8 @@ Consequently
 \begin{proof}
 Use $\partial_z=(\partial_x-\ii\partial_y)/2$ and
 $\partial_{\bar z}=(\partial_x+\ii\partial_y)/2$ for $z=x+\ii y$.
-For a smooth function $D(q,z,\bar z)$ evaluated at $z(q)$,
+Let $D(q,z,\bar z)$ be smooth with its derivatives of polynomial
+growth in the spatial variables, locally uniformly in $q>1$. At $z(q)$,
 \begin{equation}\label{eq:qdiff}
  q\frac{\mathrm d}{\mathrm dq}\E D
  =\E\left[q\partial_q D+\sum_{i=0}^n w_i q^{w_i}
@@ -490,16 +508,17 @@ $q^{-d/2}H(z)=F_r+\ii W_r$, so
  \Phi(1/r)=r\,\E\bigl[A_r\,\overline{(F_r+\ii W_r)}^{\,2}\,
            g(|F_r+\ii W_r|^2)\bigr],
 \]
-which tends to zero as $r\downarrow0$ because of the factor $r$. By the
-polynomial majorants found after \eqref{eq:lifts}, $\Phi$ is continuous
-on $[1,\infty)$, so \eqref{eq:deriv}, valid for $q>1$, may be integrated
-over $(1,\infty)$. With $\mathrm dq/q=-\mathrm dr/r$ and
-$q^{-2d}|A(z)|^2=r^2|A_r|^2$ this gives \eqref{eq:flow}.
+which tends to zero as $r\downarrow0$ because of the factor $r$.
+By \eqref{eq:deriv} and $q^{-2d}|A(z)|^2=r^2|A_r|^2$, the derivative
+of $\Phi(1/r)$ on $(0,1)$ is exactly the integrand in \eqref{eq:flow}.
+The polynomial majorants after \eqref{eq:lifts} and the growth bounds on
+$g,k$ give continuous extensions of both the function and this integrand
+to $[0,1]$ by dominated convergence. Integrating on compact subintervals
+and passing to the endpoints proves \eqref{eq:flow}.
 \end{proof}
 
-In terms of $r$, \eqref{eq:deriv} says that $r\mapsto\Phi(1/r)$ has
-derivative $r\,\E[|A_r|^2k(|F_r+\ii W_r|^2)]$ on $(0,1)$; it increases
-from $0$ to $\Phi(1)$ whenever $k\ge0$.
+In particular $\Phi(1/r)$ is real, since its derivative is real and
+its limit at zero is zero. It is nondecreasing in $r$ whenever $k\ge0$.
 
 \section{Recovering the squared excess}\label{sec:boundary}
 
@@ -508,7 +527,8 @@ differentiating twice in the next lemma is that the second derivative
 of $(x-b)_+^2$ is the step function $2\one_{\{x>b\}}$ away from $b$.
 
 \begin{lemma}[Boundary calculation]\label{lem:boundary}
-Let $Y$ be a standard normal variable. For $h(s)=s^2g(s)$ put
+Let $Y$ be a standard normal variable and let $g$ be as in
+Lemma~\ref{lem:flow}. For $h(s)=s^2g(s)$ put
 \[
  a(x,y)=(x^2-y^2)g(x^2+y^2),\quad
  \alpha(x)=\E a(x,Y),\quad B(x)=x\int_0^x\alpha(t)\dd t-\alpha(x).
@@ -543,8 +563,8 @@ over $Y$. The remainders cancel since $\E[Y R(x,Y)]=\E R_y(x,Y)$.
 \end{proof}
 
 \subsection{Inverting the Gaussian average}
-For a smooth test function $f$ compactly supported in $(0,\infty)$
-write $J(s)=\int_0^s f(v)\dd v$. We want the right side of
+Take a smooth test function $f$ compactly supported in $(0,\infty)$,
+extend it by zero to $\R$ and write $J(s)=\int_0^s f(v)\dd v$. We want the right side of
 \eqref{eq:Bpp} to be $2J(x^2)$ up to a constant. A constant is harmless
 because $F$ and $G$ have equal second moments.
 
@@ -589,8 +609,8 @@ on $(0,\infty)$. We next compute its density pointwise, since this also
 settles strictness.
 
 \subsection{A formula down to the origin}
-Condition on the old variables, meaning the pairs $(X_i,Y_i)$ with
-$i\ge1$. They determine both $F_r$, which we write $u+\ii v$, and
+Fix $0<r<1$ and condition on the pairs $(X_i,Y_i)$ with
+$i\ge1$, called the old variables. They determine both $F_r$, which we write $u+\ii v$, and
 $A_r$, since $A$ does not involve $z_0$. The remaining variables
 $X_0,Y_0,N$ are independent of them, and
 $\ii W_r=-\sqrt{(1-r^d)/2}\,Y_0+\ii\sqrt{(1+r^d)/2}\,X_0$. Hence,
@@ -630,8 +650,10 @@ In \eqref{eq:measure} put $s=b^2$ on the left and integrate in polar
 coordinates on the right. The respective radial factors are $2b$ and
 $4\pi b^2$, and $|A_r|^2$ comes out of the conditional expectation.
 Both sides are now integrals of $f(b^2)$ against locally integrable
-functions of $b$ (by Tonelli's theorem and the bound below). Since $f$
-is arbitrary this gives \eqref{eq:sphere} almost everywhere. The left
+functions of $b$ (by Tonelli's theorem and the bound below). Since $b\mapsto b^2$
+is a diffeomorphism of $(0,\infty)$, the tests $f(b^2)$ run through all
+smooth compactly supported functions there. This gives
+\eqref{eq:sphere} almost everywhere. The left
 side is continuous on $b>0$ by dominated convergence. For the right
 side use
 \[
@@ -660,9 +682,10 @@ $\prod_i\He_{\alpha_i}(x_i)$ is the monomial $\prod_ix_i^{\alpha_i}$.
 The part of degree $2d-2\ge2$ of $A$ is $\sum_{i\ge1}(\partial_i P)^2$,
 which is not the zero polynomial: on real arguments it is a sum of
 squares of real polynomials, not all zero. So $A$ is a nonzero
-polynomial. For $0<r<1$ the law of $z(1/r)$ has a positive density on
-$\C^n$, whence $\E|A_r|^2>0$, and $p_r$ is positive everywhere. The
-right sides of \eqref{eq:sphere} and \eqref{eq:endpoint} are therefore
+polynomial. For $0<r<1$ the law of $(z_1(1/r),\ldots,z_n(1/r))$
+has a positive density on $\C^n$, whence $\E|A_r|^2>0$. Since $p_r$
+is positive everywhere, the right sides of \eqref{eq:sphere}
+and \eqref{eq:endpoint} are
 strictly positive.
 \end{proof}
 
@@ -680,15 +703,15 @@ For $x>0$ substitute $b=xt$ and integrate separately below and above
 $t=1$. In the second line the bracket is at most $\min(x^2,2xb)$,
 which gives convergence at both ends. Let $F$ have finite moments of
 all orders and $\E F^2=1$. Tonelli's theorem applied to each
-nonnegative integrand gives, in both ranges,
-\[
+nonnegative integrand gives, for $1<p<\infty$ with $p\ne2$,
+\begin{equation}\label{eq:integrate-gap}
  \E|F|^p-\E|G|^p
  =\frac{p(p-1)(p-2)}{2}\int_0^\infty b^{p-3}\gap(b)\dd b.
-\]
+\end{equation}
 The prefactor is positive for $p>2$ and negative for $1<p<2$. For a
 polynomial $F\in\HH_d$, Corollary~\ref{cor:finite} gives $\gap\ge0$,
 with $\gap>0$ on $(0,\infty)$ when $d\ge2$. This proves
-\eqref{eq:moments} for $p\ne1$, including strictness. The case $p=1$ is
+\eqref{eq:moments} for $1<p<\infty$, $p\ne2$, including strictness. The case $p=1$ is
 Corollary~\ref{cor:finite}. This proves parts (i)--(iii) of
 Theorem~\ref{th:main} for polynomials in finitely many inputs.
 
@@ -699,33 +722,158 @@ $P\in\HH_j$ in finitely many inputs and any even integer $m\ge2$,
 \begin{equation}\label{eq:even}
  \|P\|_m\le(m-1)^{j/2}\|P\|_2 .
 \end{equation}
-For $j=0$ this is immediate. Otherwise \eqref{eq:stein}, which holds for
-$P$ with $j$ in place of $d$, applied with $\psi(x)=x^{m-1}$ and
-followed by H\"older's and Minkowski's inequalities, gives
+The cases $j=0$ and $m=2$ are immediate. For $j\ge1$ the first
+identity in \eqref{eq:stein} applies to $P$ with $j$ in place of $d$,
+regardless of normalization. Taking $\psi(x)=x$ gives
+\begin{equation}\label{eq:energy}
+ \sum_i\|\partial_i P\|_2^2=j\|P\|_2^2 .
+\end{equation}
+For $m>2$, take $\psi(x)=x^{m-1}$ instead and apply H\"older's inequality
+to each summand to get
 \[
- j\|P\|_m^m\le(m-1)\|P\|_m^{m-2}\sum_i \|\partial_i P\|_m^2.
+ j\|P\|_m^m=(m-1)\sum_i\E[P^{m-2}(\partial_i P)^2]
+ \le(m-1)\|P\|_m^{m-2}\sum_i \|\partial_i P\|_m^2.
 \]
-Each derivative lies in $\HH_{j-1}$, since $\He_k'=k\He_{k-1}$. Induct
-and use $\sum_i \|\partial_i P\|_2^2=j\|P\|_2^2$ to conclude.
+Each derivative lies in $\HH_{j-1}$, since $\He_k'=k\He_{k-1}$. For
+$P\ne0$, divide by $j\|P\|_m^{m-2}$ and use induction on $j$ together
+with \eqref{eq:energy} to obtain \eqref{eq:even}.
 
 Let now $F\in\HH_d$ be arbitrary with $\E F^2=1$, and let $F^{(n)}$ be
 its orthogonal projection onto the span of the products
 $\prod_i\He_{\alpha_i}(X_i)$ with $\sum_i\alpha_i=d$ that involve only
 $X_1,\ldots,X_n$. This span is finite-dimensional, so $F^{(n)}$ is a
-polynomial in $\HH_d$, and $F^{(n)}\to F$ in $L^2$. By \eqref{eq:even}
-applied to $F^{(n)}-F^{(n')}$, the sequence is Cauchy in every $L^m$, so
-$F$ has finite moments of all orders and $F^{(n)}\to F$ in every finite
-$L^p$. Normalizing $F^{(n)}$ (for $n$ large it is nonzero) does not
-affect this. Since $x\mapsto(|x|-b)_+$ is $1$-Lipschitz, the squared
-excesses converge as well. Hence parts (i) and (ii) of
+polynomial in $\HH_d$. These spans increase with dense union in
+$\HH_d$, so $F^{(n)}\to F$ in $L^2$. By \eqref{eq:even} applied to
+$F^{(n)}-F^{(n')}$, the sequence is Cauchy in $L^m$ for each even
+$m\ge2$. Its limit must be $F$. Taking $m$ arbitrarily large gives
+$F^{(n)}\to F$ in every finite $L^p$ and finiteness of all moments.
+Since $\|F^{(n)}\|_2\to1$, the normalized projections
+$P_n=F^{(n)}/\|F^{(n)}\|_2$ have the same limits. The map
+$x\mapsto(|x|-b)_+$ is $1$-Lipschitz, so $(|P_n|-b)_+$ converges
+in $L^2$ to $(|F|-b)_+$. Thus $D_{P_n}(b)\to D_F(b)$, and parts (i)
+and (ii) of
 Theorem~\ref{th:main}, and \eqref{eq:l1}, hold on all of $\HH_d$.
 
-\begin{remark}
-Strict inequalities need not survive this approximation, and we prove
-strictness only for polynomials in finitely many inputs. Passing the
-density formula \eqref{eq:sphere} to the limit would require uniform
-control of $A_r$ in the number of inputs; we do not pursue this here.
-\end{remark}
+\subsection{Why strictness survives the limit}
+Suppose $d\ge2$. For any variance-one $P\in\HH_d$ write
+\[
+ S_P(b)=D_P(b)/b\quad(b>0),\qquad S_P(0)=2(c-\E|P|).
+\]
+For $P=P_n$, Proposition~\ref{prop:density}
+expresses $S_P(b)$ by the right side of \eqref{eq:sphere}, including
+at $b=0$. Fix $b\ge0$. We will bound this integral away from zero
+uniformly in all sufficiently large $n$. We first find a fixed Hermite
+coefficient that forces $\E|A_r|^2$ to stay positive. We then use
+$|A_r|^2$ as a weight and bound the average density from below.
+Throughout, $P_r,A_r,p_r$ are the lifts and density for $P$.
+
+\smallskip
+\noindent\emph{A coefficient that persists.}
+Write $H_\alpha(X)=\prod_j\He_{\alpha_j}(X_j)$. Since $F\ne0$, choose
+$\alpha$ of order $d$ with $\langle F,H_\alpha\rangle\ne0$, choose $i$
+with $\alpha_i>0$, and put $\beta=\alpha-e_i$. Once $\alpha_j=0$ for
+all $j>n$, Gaussian integration by parts and the Hermite
+recurrence $(X_i-\partial_i)H_\beta=H_\alpha$ give
+\[
+ \langle\partial_i P,H_\beta\rangle
+ =\langle P,H_\alpha\rangle
+ =\frac{\langle F,H_\alpha\rangle}{\|F^{(n)}\|_2},
+ \qquad
+ \|\partial_i P\|_2^2\ge
+ \eta:=\frac{|\langle F,H_\alpha\rangle|^2}{\|H_\beta\|_2^2}>0 ,
+\]
+where we used $\|F^{(n)}\|_2\le1$ and Cauchy--Schwarz.
+For a polynomial $R$ in a single chaos, two integrations by parts give
+\[
+ \E[R^2\He_2(X_i)]=\E[\partial_i^2(R^2)]=2\|\partial_iR\|_2^2,
+\]
+since $\partial_i^2R$ vanishes or is orthogonal to $R$. Apply this to
+each $R=\partial_jP$ and use \eqref{eq:energy} on $\partial_i P$.
+As $A(X)=\sum_j(\partial_jP)^2-d$, we get
+\begin{equation}\label{eq:fixed-coefficient}
+ \E[A(X)\He_2(X_i)]=2\sum_j\|\partial_j\partial_iP\|_2^2
+ =2(d-1)\|\partial_iP\|_2^2\ge2(d-1)\eta .
+\end{equation}
+
+\smallskip
+\noindent\emph{Transport to the complex inputs.}
+Set $z=(z_j(1/r))_{1\le j\le n}$ for $0<r<1$. Since
+$\E z_j^2=1$ and $\E|z_j|^2=1/r$, the Gaussian generating function gives
+\[
+ \E\big[e^{s z_j-s^2/2}e^{t\overline{z_j}-t^2/2}\big]=e^{st/r}.
+\]
+Comparing coefficients and using independence gives, for multi-indices
+$\mu,\nu$,
+\[
+ \E[H_\mu(z)\overline{H_\nu(z)}]
+ =\one_{\mu=\nu}\,\mu!\,r^{-|\mu|},
+ \qquad \mu!=\prod_j\mu_j! .
+\]
+Thus $\E|P_r|^2=1$ since $P$ has order $d$. Expanding $A$ in Hermite
+polynomials, only the coefficient of $\He_2(z_i)$ contributes to
+\[
+ \E[A(z)\overline{\He_2(z_i)}]=r^{-2}\E[A(X)\He_2(X_i)] .
+\]
+Since $\E|\He_2(z_i)|^2=2r^{-2}$ and $A_r=r^{d-1}A(z)$, Cauchy--Schwarz
+and \eqref{eq:fixed-coefficient} imply
+\begin{equation}\label{eq:lift-lower}
+ \E|A_r|^2\ge \tfrac12 r^{2d-4}\bigl(\E[A(X)\He_2(X_i)]\bigr)^2
+ \ge 2(d-1)^2r^{2d-4}\eta^2 .
+\end{equation}
+
+\smallskip
+\noindent\emph{The density weight.}
+Put $M=2d-2$ and $K=\sum_{j=0}^M3^j$. A real polynomial $R$ of degree
+at most $M$ in the independent real inputs $(X,Y)$ has an orthogonal
+Hermite decomposition $R=\sum_{j=0}^M R_j$ by order. By \eqref{eq:even}
+with $m=4$ and Cauchy--Schwarz,
+\[
+ \|R\|_4\le\sum_{j=0}^M 3^{j/2}\|R_j\|_2\le\sqrt K\,\|R\|_2 .
+\]
+For a complex polynomial $V$ of degree at most $M$, this gives
+\[
+ \big\||V|^2\big\|_2\le\|\Re V\|_4^2+\|\Im V\|_4^2\le K\,\E|V|^2 .
+\]
+This applies to both $A_r$ and $P_r$, since $d\le 2d-2$.
+
+Fix $r\in[1/2,3/4]$. The factor $|A_r|^2$ and the density $p_r$
+depend on the same inputs. To keep track of this dependence, set
+$Z=|A_r|^2$ and take expectations under the probability measure with
+density $Z/\E Z$ relative to the original law. This is well defined by
+\eqref{eq:lift-lower}. Denote this expectation by $\E_Z$.
+Applying Cauchy--Schwarz under the original law gives
+\[
+ \E_Z|P_r|^2=\frac{\E[Z|P_r|^2]}{\E Z}
+ \le\frac{\|Z\|_2\,\big\||P_r|^2\big\|_2}{\E Z}
+ \le K^2\E|P_r|^2=K^2 .
+\]
+For $\theta\in S^2$ write the exponential in $p_r(b\theta)$
+in \eqref{eq:density} as $e^{-Q}$. Since $1-r^d\ge1/4$,
+\[
+ 0\le Q\le4\,|b\theta-(\Re P_r,\Im P_r,0)|^2
+ \le8(b^2+|P_r|^2).
+\]
+Thus $\E_Z Q\le T:=8(b^2+K^2)$ uniformly in $\theta$. Jensen's
+inequality for $t\mapsto e^{-t}$ gives
+\[
+ \frac{\E[Zp_r(b\theta)]}{\E Z}
+ =\frac{\E_Z e^{-Q}}{\pi\sqrt{2\pi}\sqrt{1-r^{2d}}}
+ \ge\frac{e^{-T}}{\pi\sqrt{2\pi}} .
+\]
+Average over the sphere and restrict the nonnegative integral in
+\eqref{eq:sphere} to $[1/2,3/4]$. By \eqref{eq:lift-lower},
+\[
+ S_{P_n}(b)\ge
+ \frac{4(d-1)^2\eta^2 e^{-T}}{d\sqrt{2\pi}}
+ \int_{1/2}^{3/4} r^{2d-3}\dd r>0 .
+\]
+The right side is independent of $n$. Since $P_n\to F$ in $L^2$,
+we obtain $S_F(b)>0$ at every fixed $b\ge0$. At zero this gives
+$\E|F|<c$, and for $b>0$ it gives $\gap(b)>0$. Now
+\eqref{eq:integrate-gap} gives strictness for $1<p<\infty$, $p\ne2$.
+Together with the Gaussian case $d=1$, this proves part~(iii) of
+Theorem~\ref{th:main} and, by scaling,
+Theorem~\ref{th:l1}.
 
 \subsection{Sharpness at a fixed order}
 For independent copies $U_j$ of $X_1\cdots X_d$ on disjoint blocks of
@@ -735,8 +883,7 @@ For any fixed finite $p\ge1$, choose an even integer $m>\max(p,2)$.
 By \eqref{eq:even}, $\sup_n\E|S_n|^m<\infty$, so uniform
 integrability gives convergence of the absolute $p$th moments and of
 each squared excess. This proves part (iv) of
-Theorem~\ref{th:main} and completes its proof, and with it the proof of
-Theorem~\ref{th:l1}.
+Theorem~\ref{th:main} and completes its proof.
 
 \begin{remark}
 The same argument applies to any variance-one sequence in $\HH_d$ that
@@ -758,10 +905,10 @@ For $1\le p<2$,
  \E|U|^p\ \le\ \E|Z_C|^p\
  \le\ \left(\frac{\tr C}{m}\right)^{p/2}\E\chi_m^p .
 \end{equation}
-Both inequalities reverse for $2<p<\infty$. Let $p\ne2$. If $d\ge2$,
-$U\ne0$ and the components are polynomials in finitely many inputs,
-the first inequality is strict. The second is an equality exactly when
-$C$ is a scalar matrix. At $p=2$ all three quantities are $\tr C$.
+Both inequalities reverse for $2<p<\infty$. Let $p\ne2$. If $d\ge2$ and
+$U\ne0$, the first inequality is strict. The second is an equality
+exactly when $C$ is a scalar matrix. At $p=2$ all three quantities are
+$\tr C$.
 \end{theorem}
 
 \begin{proof}
@@ -770,10 +917,10 @@ Theorem~\ref{th:main}, since their common second moment is
 $a^\top C a$ (if it vanishes, both are zero). Integrate over an
 independent standard normal vector $a$. Conditional on $U$, the
 projection $a^\top U$ has the law of $|U|G$, and likewise for $Z_C$.
-The common factor $\E|G|^p$ cancels. If $U\ne0$, the $a$ for which
-$a^\top U=0$ form a proper linear subspace, which has Gaussian measure
-zero; for the other $a$ the comparison is strict under the stated
-hypotheses. This proves the first assertion.
+The common factor $\E|G|^p$ cancels. The vectors $a$ for which
+$a^\top U=0$ in $L^2$ are exactly those in $\ker C$. If $U\ne0$ this
+is a proper subspace of Gaussian measure zero, so for $d\ge2$ and
+$p\ne2$ the scalar comparison is strict for almost every $a$.
 
 For the second, write $Z_C=C^{1/2}a$ in law. Conditional on $|a|$,
 the mean of $a^\top C a$ is $|a|^2\tr C/m$ by rotational symmetry.
@@ -781,6 +928,8 @@ Jensen's inequality for $t^{p/2}$ gives the result. For $p\ne2$
 equality requires the quadratic form to be constant almost everywhere
 on the unit sphere, hence everywhere by continuity. Evaluating at the
 eigenvectors shows that this is equivalent to $C$ being scalar.
+Finally, at $p=2$ summing the coordinate second moments gives
+$\E|U|^2=\E|Z_C|^2=\tr C$, and $\E\chi_m^2=m$.
 \end{proof}
 
 For a complex chaos $Q=U_1+\ii U_2$ with $U_1,U_2\in\HH_d$ put
@@ -793,34 +942,35 @@ $m=2$ of \eqref{eq:vector} (both inequalities) reads
  \E|Q|^p \ \ge\ \sigma^p\Gamma_{\rm E}(1+p/2)\quad(p>2),
 \]
 where $\Gamma_{\rm E}$ is Euler's gamma function. In particular
-$\E|Q|\le(\sqrt\pi/2)\sigma$. If $d\ge2$ and $Q\ne0$ is a polynomial in
-finitely many inputs, these comparisons are strict.
+$\E|Q|\le(\sqrt\pi/2)\sigma$. If $d\ge2$ and $Q\ne0$, these comparisons
+are strict.
 
-This applies to every complex Wick product with $a$ unbarred and
-$b$ conjugated factors, $a+b=d$, and to linear combinations at fixed
-total order: expanding the complex coordinates into real ones, the Wick
-product replaces each real monomial of degree $d$ by the product of the
-corresponding monic Hermite polynomials, so both parts lie in $\HH_d$.
-The constant is sharp at every bidegree: a product of $d$ distinct
-independent standard complex normals, with the last $b$ conjugated, is
-Wick ordered and has a rotation-invariant law, so normalized sums of
-independent copies converge to $Z$ by the two-dimensional central limit
-theorem, with convergence of moments by \eqref{eq:even}.
+Take independent standard complex normals $(X_j+\ii Y_j)/\sqrt2$,
+with all real inputs independent standard normals. A Wick product of
+$a$ unbarred and $b$ conjugated factors has total order $d=a+b$.
+Indeed, expand by multilinearity in the real inputs and replace each
+monomial by the corresponding product of monic Hermite polynomials.
+Both parts then belong to $\HH_d$, also for linear combinations at
+fixed total order.
+
+For sharpness at any fixed bidegree $(a,b)$, use $d$ distinct inputs
+and conjugate the last $b$. Their ordinary product is already Wick
+ordered. It has second absolute moment one by independence, and rotating
+just one input shows that its law is rotation invariant, even when
+$a=b$. Thus its real and imaginary parts are centered with covariance
+matrix $I_2/2$. By the two-dimensional central limit theorem, the sum of
+$n$ independent copies divided by $\sqrt n$ converges in law to $Z$.
+For any finite $p\ge1$, applying \eqref{eq:even} to both parts with
+an even $m>p$ gives a uniform $L^m$ bound, hence convergence of the
+absolute $p$th moments.
 
 \appendix
 \section{The Lean formalization}\label{app:lean}
 
 The ancillary directory \code{anc/} contains a standalone Lean~4 package
-that formalizes the finite-dimensional scalar, vector and complex
-comparisons of Theorems~\ref{th:main} and~\ref{th:vector} (including the
-scalar equality cases, strictness for nonzero vector and complex
-outputs, the equality case of the second inequality of
-Theorem~\ref{th:vector}, and sharpness), the density formula of
-Proposition~\ref{prop:density}, all-moment integrability and the weak
-scalar inequalities for countably many inputs. It depends only on Mathlib. The
-mathematics of this paper is independent of it; this appendix displays
-the main formalized statement and maps the paper's results to the
-declarations in \code{anc/}.
+depending only on Mathlib. This appendix gives the main scalar statement,
+maps the results of the paper to their Lean declarations and explains
+the differences between the proofs.
 
 \smallskip
 \noindent\textit{Definitions and main scalar statement.}
@@ -857,15 +1007,17 @@ point \code{janson_moments_of_ornsteinUhlenbeck}).
 \smallskip
 \noindent\textit{Correspondence with the paper.}
 Table~\ref{tab:lean} lists the principal formalized results and their
-locations in \code{anc/}. For countably many inputs and in the
-vector and complex modules, both moment directions are combined through
-the nonnegative quantity $(p-2)(\E|F|^p-\|F\|_2^p\,\E|G|^p)\ge0$. The
-vector theorems express $\E|Z_C|^p$ without matrix square roots as
-$\E_a(a^\top C a)^{p/2}$ over an independent standard Gaussian vector
-$a$; the two-component and complex Wick theorems compare against a
-standard complex Gaussian variable of unit second moment, and also cover
-arbitrary real tensors (\code{realWick}) and complex tensors of any
-bidegree (\code{complexWick}).
+locations in \code{anc/}. The scalar theorems
+\code{janson_moments} and \code{janson_moments_countable} give both
+directions and the equality cases, including $p=2$. The vector and
+complex comparisons combine the two directions by proving
+$(p-2)(M-R)\ge0$, with $M$ the moment under study and $R$ its reference
+moment. For example, in the first comparison of \eqref{eq:vector},
+$R=\E_a(a^\top C a)^{p/2}$ for a standard Gaussian vector $a$.
+These signed inequalities encode the comparisons for $p\ne2$.
+At $p=2$ the factor vanishes identically, so the common value $\tr C$
+comes from the separate second-moment calculation in the proof of
+Theorem~\ref{th:vector}.
 
 \begin{table}[t]
 \centering
@@ -884,19 +1036,28 @@ Theorem~\ref{th:main}(i), (iii), finite $n$ & \tcode{real_squared_excess} & \tco
 Theorem~\ref{th:main}(ii), (iii), finite $n$ & \tcode{janson_moments} & \tcode{Moments.lean} \\
  & \tcode{real_moment_compare_strict} & \tcode{Moments.lean} \\
 Theorem~\ref{th:l1}, finite $n$ & \tcode{real_l1_le}, \tcode{real_l1_eq_iff} & \tcode{MainResult.lean} \\
-Theorem~\ref{th:main}(i), (ii) on $\HH_d$ & \tcode{Core.squared_excess_countable} & \tcode{Core/MomentCountable.lean} \\
- & \tcode{Core.moment_compare_countable} & \tcode{Core/MomentCountable.lean} \\
-Theorem~\ref{th:l1} on $\HH_d$ (weak) & \tcode{Core.janson_countable} & \tcode{Core/EntropyCountable.lean} \\
+Theorem~\ref{th:main}(i)--(iii) on $\HH_d$ & \tcode{real_squared_excess_countable} & \tcode{Countable.lean} \\
+ & \tcode{real_squared_excess_eq_iff_countable} & \tcode{Countable.lean} \\
+ & \tcode{janson_moments_countable} & \tcode{Countable.lean} \\
+Theorem~\ref{th:l1} on $\HH_d$ & \tcode{real_l1_countable} & \tcode{Countable.lean} \\
+ & \tcode{real_l1_lt_countable} & \tcode{Countable.lean} \\
 Bound \eqref{eq:even} on $\HH_d$ & \tcode{Core.even_moment_countable} & \tcode{Core/MomentCountable.lean} \\
-Theorem~\ref{th:vector} (covariance) & \tcode{vector_moment_compare} & \tcode{VectorMoments.lean} \\
-Theorem~\ref{th:vector} (isotropic) & \tcode{vector_moment_isotropic} & \tcode{IsotropicMoments.lean} \\
+Theorem~\ref{th:vector} (finite $n$) & \tcode{vector_moment_compare} & \tcode{VectorMoments.lean} \\
+ & \tcode{gaussian_moment_trace} & \tcode{VectorIsotropic.lean} \\
+ & \tcode{vector_moment_trace} & \tcode{VectorIsotropic.lean} \\
+ & \tcode{vector_moment_isotropic} & \tcode{IsotropicMoments.lean} \\
+Theorem~\ref{th:vector} on $\HH_d$ & \tcode{vector_moment_compare_countable} & \tcode{Countable.lean} \\
+ & \tcode{vector_moment_trace_countable} & \tcode{Countable.lean} \\
+ & \tcode{vector_moment_isotropic_countable} & \tcode{Countable.lean} \\
 Complex chaos, $p=1$ & \tcode{pair_l1_le}, \tcode{pair_l1_lt} & \tcode{MainResult.lean} \\
-Complex chaos and Wick tensors & \tcode{pair_moment_compare} & \tcode{IsotropicMoments.lean} \\
- & \tcode{complexWick_moment_compare} & \tcode{IsotropicMoments.lean} \\
+ & \tcode{pair_l1_countable} & \tcode{Countable.lean} \\
+Complex chaos, Wick tensors & \tcode{pair_moment_compare} & \tcode{IsotropicMoments.lean} \\
+\quad and $\Gamma_{\rm E}(1+p/2)$ & \tcode{pair_moment_compare_gamma} & \tcode{IsotropicMoments.lean} \\
+ & \tcode{complexWick_moment_compare_gamma} & \tcode{IsotropicMoments.lean} \\
+ & \tcode{pair_moment_compare_countable_gamma} & \tcode{Countable.lean} \\
  & \tcode{realWick_moment_compare} & \tcode{Moments.lean} \\
-Theorem~\ref{th:vector}, second inequality & \tcode{gaussian_moment_trace} & \tcode{VectorIsotropic.lean} \\
-\quad and the combined chain & \tcode{vector_moment_trace} & \tcode{VectorIsotropic.lean} \\
 Theorem~\ref{th:main}(iv) & \tcode{real_sharp} & \tcode{Sharpness.lean} \\
+Complex bidegree sharpness & \tcode{complexWick_sharp} & \tcode{Sharpness.lean} \\
 Proposition~\ref{prop:density}, \eqref{eq:endpoint} & \tcode{density_endpoint} & \tcode{Density.lean} \\
 Proposition~\ref{prop:density}, \eqref{eq:sphere} & \tcode{density_sphere} & \tcode{DensitySphere.lean} \\
 \quad continuity at $b=0$ & \tcode{continuous_sphereSide} & \tcode{DensitySphere.lean} \\
@@ -908,19 +1069,16 @@ Proposition~\ref{prop:density}, \eqref{eq:sphere} & \tcode{density_sphere} & \tc
 
 \smallskip
 \noindent\textit{Scope.}
-Every numbered theorem, proposition and corollary of the paper is
-formalized for polynomials in finitely many inputs. The scalar moment
-and squared-excess comparisons are also formalized on the closed chaos
-of countably many inputs; the vector and complex comparisons of
-Section~\ref{sec:vector} are formalized for finitely many inputs only.
-Lean states sharpness for the explicit real sequence of normalized
-block products $x_{j,1}\cdots x_{j,d}$, and expresses the density $p_r$
-through its explicit Gaussian formula. The following are not formalized
-as separate statements: the remarks, the projection-norm paragraph of
-Section~\ref{sec:extremal}, the evaluation of the complex Gaussian
-constant as $\Gamma_{\rm E}(1+p/2)$ (Lean keeps it as a Gaussian
-integral), and sharpness at every complex bidegree in
-Section~\ref{sec:vector}.
+The package proves the comparisons on the closed chaos, including
+strictness, and the density identities for polynomials. It evaluates
+the complex Gaussian moment as $\Gamma_{\rm E}(1+p/2)$
+(\code{integral_norm_stdComplexCoord_rpow}). The sharpness statements
+give one sequence of normalized block sums for each order or bidegree,
+with moment convergence for every finite $p\ge1$ and, in the real case,
+convergence of squared excesses at every positive threshold.
+The general smooth test identities in Lemmas~\ref{lem:flow}
+and~\ref{lem:boundary}, the remarks and the projection norm calculation
+in Section~\ref{sec:extremal} are not separate Lean statements.
 
 \smallskip
 \noindent\textit{How the formal proof differs.}
@@ -938,6 +1096,10 @@ two-dimensional Gaussian average. The formal density formula follows the
 same regularized route: it lets $\varepsilon\downarrow0$ inside the
 integral over $r$, and, for $b>0$, tests the regularized identity
 against cutoffs that concentrate on the sphere of radius $b$.
+For strictness on the closed chaos, \code{Chaos/Core/CountableStrict.lean}
+uses a fourth-moment estimate and the Paley--Zygmund and Markov
+inequalities. The proof here uses the fourth-moment estimate to apply
+Jensen's inequality under a weighted probability measure.
 
 \smallskip
 \noindent\textit{Verification.}
@@ -954,9 +1116,8 @@ python3 check_axioms.py axioms.txt
 \end{verbatim}
 The check accepts only the three foundational axioms of Lean
 (\code{propext}, \code{Classical.choice} and \code{Quot.sound}) and fails
-if any required public theorem is missing from the report. The archived
-sources are those of revision
-\href{https://github.com/agalatan/grothendieck-lean/tree/1d7c045d0834c21564e477e63c0c3ee4d2b35269/janson-chaos}{\texttt{1d7c045d0}}
+if any required public theorem is missing from the report. The archived sources are those of revision
+\href{https://github.com/agalatan/grothendieck-lean/tree/c59299c42a0284e6827dafdfe16dd059dd862555/janson-chaos}{\texttt{c59299c42}}
 of the project repository.
 
 \section*{Acknowledgments}

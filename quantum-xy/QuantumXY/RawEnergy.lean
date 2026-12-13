@@ -27,7 +27,7 @@ theorem energy_sum {ψ : State V} (hψ : ‖ψ‖ = 1) :
   rw [← mul_assoc,mul_div_cancel₀ _ (by norm_num : (2:ℝ) ≠ 0)]
   rfl
 
-private lemma edge_bound {ψ : State V} (hψ : ‖ψ‖ = 1) (i j : V) : |edge ψ i j| ≤ 3 := by
+lemma edge_bound {ψ : State V} (hψ : ‖ψ‖ = 1) (i j : V) : |edge ψ i j| ≤ 3 := by
   let P := operators V
   have hx (k : V) : ‖P.X k ψ‖ = 1 := by
     have h := P.isoX k ψ ψ
