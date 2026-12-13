@@ -2,7 +2,7 @@
 
 This file lists, module by module, what the Lean development proves and which inputs enter as data. The short version is in [README.md](../README.md); the mathematics is explained in [OVERVIEW.pdf](../OVERVIEW.pdf).
 
-`Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`) proves `1.4022581232 < K_G^ℂ ≤ 1.4044791474` (in Lean `14022581232/10000000000` and `14044791474/10000000000`), without hypotheses. The lower half is the exact endpoint `half_tilt_endpoint` rounded strictly downward; the upper half is `Grothe.Upper.constant_le`. The upper-only module `Grothe/Upper/Result.lean` has two theorems: `Grothe.Upper.bound` ($V(A)\le[10^{30}/712007723234358754079090906603]\,C(A)$ for every finite complex matrix $A$; the factor is $1.4044791473011\ldots$) and `constant_le` (the same, rounded up to ten decimals, for the constant). The comparison $K_G^{\mathbb C}<1/\gamma^\dagger$ is proved in the article's own package (`haagerup-article/anc`, `Haagerup.constant_lt_inv_gammaDagger`). The scalar and vector suprema of the channels' library are definitionally equal to those in `Grothe.Statement`. [Upper entrypoint](../Grothe/Upper/Result.lean) · [Combined statement](../Grothe/MainResult.lean).
+`Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`) proves `1.402258124 < K_G^ℂ ≤ 1.4044791474` (in Lean `14022581240/10000000000` and `14044791474/10000000000`), without hypotheses. The lower half is the exact endpoint `half_tilt_endpoint` rounded strictly downward; the upper half is `Grothe.Upper.constant_le`. The upper-only module `Grothe/Upper/Result.lean` has two theorems: `Grothe.Upper.bound` ($V(A)\le[10^{30}/712007723234358754079090906603]\,C(A)$ for every finite complex matrix $A$; the factor is $1.4044791473011\ldots$) and `constant_le` (the same, rounded up to ten decimals, for the constant). The comparison $K_G^{\mathbb C}<1/\gamma^\dagger$ is proved in the article's own package (`haagerup-article/anc`, `Haagerup.constant_lt_inv_gammaDagger`). The scalar and vector suprema of the channels' library are definitionally equal to those in `Grothe.Statement`. [Upper entrypoint](../Grothe/Upper/Result.lean) · [Combined statement](../Grothe/MainResult.lean).
 
 The bivariate channels and the transfer of the mixture are in `Grothe/Upper/Bivariate/`, generated from `data/upper-bivar/certificate.json` by `tools/gen_upper_bivar.py` (except `SubArc.lean` and `SubArcSound.lean`, the piecewise-`j` sub-arc Simpson and Parseval head-energy soundness modules): `Parameters.lean` holds the rational preprocessors (including bivariate second-coordinate polynomials `Q(X)` of degree up to `57` in `X = t^2` with `Q(0) = 0`), `CayleySmoothedTable.lean` checks the smoothed overlap table (`Grothe.Upper.Bivariate.cayley_tcell_rows_ok`, through cutoff index `340`) of the closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`Grothe/Upper/Kernel/CayleyCellKernel.lean`, `Grothe/Upper/Rounding/CayleyCell.lean`, and `Grothe/Upper/Rounding/Data/CayleyTCellData.lean`), `WideTigerOverlap.lean` checks the reflected-moment overlap table (`Grothe.Upper.Bivariate.wide_tig_mu_ok`) of the wide non-uniform dyadic 32-bit map (`Grothe/Upper/Kernel/WideCellKernel.lean`, `Grothe/Upper/Rounding/WideCell.lean`, and `Grothe/Upper/Rounding/Data/WideTigerData.lean`), `ContourChecks.lean` kernel-checks disk positivity, sub-arc Hardy circle means, and rational tail bounds (`decide +kernel`), `Head.lean` checks the mixed 128-bit interval head and Parseval energy floors (`Grothe.Upper.Bivariate.budgets_ok`), and `Bound.lean` proves `Grothe.Upper.Bivariate.isBound`. The earlier angular-selector mixture (`Grothe.Upper.Selector.isBound`, the bound `1.404556392`) is archived in `abandonware/Grothe/Upper/Selector/`.
 
@@ -67,9 +67,12 @@ are in git history only ([`abandonware/README.md`](../abandonware/README.md) giv
 complex matrix, with V taken over all finite-dimensional complex Hilbert spaces.
 
 **Lower bound.** `Grothe.Statement.half_tilt_endpoint` applies
-[`HalfTilt.lower_unconditional`](../Grothe/LowerAnalytic/HalfTiltResult.lean), which combines
-[`HalfTilt.sector_comparison`](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean) with `variation_comparison`.
-Every admissible matrix bound is at least $25000000000/17828386647$. The set of bounds is
+[`RadialTail.lower_unconditional`](../Grothe/MainResult.lean). The
+[pair estimate](../Grothe/LowerAnalytic/RadialTail/PairCap.lean) uses the same node,
+sector, variation and Rice certificates as the pure cubic proof. The
+[normalized witness](../Grothe/LowerAnalytic/RadialTail/Transfer.lean)
+$(P_{1,0}-(756372/1000000)P_{2,1}+\nu I)/(1+\nu)$ with $\nu=975/10000000000$
+gives $100000000000/71313546549\le K$ for every admissible matrix bound. The set of bounds is
 nonempty by `Grothe.Upper.bound`, so its infimum has the same lower bound.
 [`Grothe.Lower.HalfTilt.rounded_lt`](../Grothe/Lower/Cert/HalfTilt.lean) proves the strict decimal rounding.
 
@@ -332,7 +335,7 @@ The [earlier proof](../research/conjecture-K/sources/cubic-support-codex-c71e/PR
 and [its replay](../research/conjecture-K/code/cubic-support-codex-c71e/verify.py)
 use the archived tables at $0.7543$.
 
-The auxiliary [phase comparison](../Grothe/LowerAnalytic/RadialTail/Fibre.lean)
+The [phase comparison](../Grothe/LowerAnalytic/RadialTail/Fibre.lean)
 compares the mean separation of two phases with an angular average of a rational function.
 The [finite check](../Grothe/LowerAnalytic/RadialTail/Verified.lean) covers the nodes.
 [Concavity](../Grothe/LowerAnalytic/RadialTail/Radius.lean) and a bound on the error of
@@ -342,8 +345,18 @@ puts the rational test and the absolute-value test on one Gaussian flow.
 The resulting [support inequality](../Grothe/LowerAnalytic/RadialTail/Comparison.lean)
 holds for every measurable unimodular pair on the product space when the independent
 circular shift has a normalized real third-chaos representation at positive scale.
-The [finite-matrix transfer](../Grothe/LowerAnalytic/RadialTail/Transfer.lean)
-for the identity perturbation still assumes `PairCap`.
+[Pairing](../Grothe/LowerAnalytic/RadialTail/Pairing.lean) pulls the original phases back
+through the Gaussian splitting and identifies the absolute deficit with the difference
+between the Rice value and the two expected moduli. [Retained](../Grothe/LowerAnalytic/RadialTail/Retained.lean)
+keeps the squared norm $v$ of this same shift in the signed estimate.
+[Together](../Grothe/LowerAnalytic/RadialTail/Together.lean) combines the two bounds.
+At zero variance the unpenalized estimate suffices. For the seven central intervals
+[Assembly](../Grothe/LowerAnalytic/RadialTail/Assembly.lean) uses the separation benchmark
+at large $v$ and a second affine price at small $v$. The eight outer intervals use
+the earlier profile tests. Below $t=0.8012$, [Grid](../Grothe/LowerAnalytic/RadialTail/Grid.lean)
+reuses the old low and middle estimates. [PairCap](../Grothe/LowerAnalytic/RadialTail/PairCap.lean)
+joins the ranges. `RadialTail.pair_cap_cert` in [MainResult](../Grothe/MainResult.lean)
+supplies all certificates to the [finite-matrix transfer](../Grothe/LowerAnalytic/RadialTail/Transfer.lean).
 
 The complete registry of native facts is `data/axioms/native.txt`; the default report
 is `scratch/Axioms.lean`, with its required declarations in

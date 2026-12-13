@@ -101,8 +101,8 @@ CI compares its output byte for byte with the committed files. The independent r
 and [grid](../research/conjecture-K/code/half-tilt-codex-4db8/verify_vertex_grid.py)
 use integer and rational arithmetic. The Lean proofs check the committed proposals directly.
 
-The auxiliary [angular comparison](../Grothe/LowerAnalytic/RadialTail/Angular.lean)
-uses [`RadialTail.Angle.Table.checked`](../Grothe/LowerAnalytic/RadialTail/Verified.lean).
+The lower bound also uses the [angular comparison](../Grothe/LowerAnalytic/RadialTail/Angular.lean)
+verified by [`RadialTail.Angle.Table.checked`](../Grothe/LowerAnalytic/RadialTail/Verified.lean).
 The [table](../Grothe/LowerAnalytic/RadialTail/Table.lean) generates and checks 2001 pairs
 of bounds from the truncated series, 20000 radial bins with upward-rounded survival
 probabilities and 389 nodes for the squared shift. The polynomial uses the first 12

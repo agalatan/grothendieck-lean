@@ -3762,6 +3762,8 @@ import Grothe.LowerAnalytic.RadialTail.Mesh
 import Grothe.LowerAnalytic.RadialTail.Mix
 import Grothe.LowerAnalytic.RadialTail.Monotone
 import Grothe.LowerAnalytic.RadialTail.Nodes
+import Grothe.LowerAnalytic.RadialTail.PairCap
+import Grothe.LowerAnalytic.RadialTail.Pairing
 import Grothe.LowerAnalytic.RadialTail.Payoff
 import Grothe.LowerAnalytic.RadialTail.Phase
 import Grothe.LowerAnalytic.RadialTail.Physical
@@ -3772,10 +3774,12 @@ import Grothe.LowerAnalytic.RadialTail.Radius
 import Grothe.LowerAnalytic.RadialTail.RadiusLaw
 import Grothe.LowerAnalytic.RadialTail.Ratio
 import Grothe.LowerAnalytic.RadialTail.Reflection
+import Grothe.LowerAnalytic.RadialTail.Retained
 import Grothe.LowerAnalytic.RadialTail.Sample
 import Grothe.LowerAnalytic.RadialTail.Separation
 import Grothe.LowerAnalytic.RadialTail.Series
 import Grothe.LowerAnalytic.RadialTail.Table
+import Grothe.LowerAnalytic.RadialTail.Together
 import Grothe.LowerAnalytic.RadialTail.Transfer
 import Grothe.LowerAnalytic.RadialTail.Trial
 import Grothe.LowerAnalytic.RadialTail.Verified

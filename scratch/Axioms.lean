@@ -2,6 +2,7 @@ import Grothe
 
 #print axioms Grothe.Lower.HalfTilt.endpoint_eq
 #print axioms Grothe.Lower.HalfTilt.rounded_lt
+#print axioms Grothe.Lower.HalfTilt.strict_gain
 #print axioms Grothe.Lower.ResponsePenalty.a_block
 #print axioms Grothe.Lower.ResponsePenalty.complete_square
 #print axioms Grothe.Lower.ResponsePenalty.h_block
@@ -407,12 +408,20 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.RadialTail.law
 #print axioms Grothe.LowerAnalytic.RadialTail.low
 #print axioms Grothe.LowerAnalytic.RadialTail.lower_of_pair_cap
+#print axioms Grothe.LowerAnalytic.RadialTail.lower_unconditional
 #print axioms Grothe.LowerAnalytic.RadialTail.middle
 #print axioms Grothe.LowerAnalytic.RadialTail.modulus_identity
 #print axioms Grothe.LowerAnalytic.RadialTail.normalize
+#print axioms Grothe.LowerAnalytic.RadialTail.pair_cap
+#print axioms Grothe.LowerAnalytic.RadialTail.pair_cap_cert
+#print axioms Grothe.LowerAnalytic.RadialTail.peak_price
 #print axioms Grothe.LowerAnalytic.RadialTail.priced_support
+#print axioms Grothe.LowerAnalytic.RadialTail.remote_support
+#print axioms Grothe.LowerAnalytic.RadialTail.retained
 #print axioms Grothe.LowerAnalytic.RadialTail.scalar_cap
+#print axioms Grothe.LowerAnalytic.RadialTail.separation_norm
 #print axioms Grothe.LowerAnalytic.RadialTail.separation_pair
+#print axioms Grothe.LowerAnalytic.RadialTail.simultaneous
 #print axioms Grothe.LowerAnalytic.TintNu_grid
 #print axioms Grothe.LowerAnalytic.VOf_eq
 #print axioms Grothe.LowerAnalytic.VOf_frame_with_penalty
