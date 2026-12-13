@@ -9,7 +9,7 @@ from subprocess import check_output
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
-REV = "1d7c045d0834c21564e477e63c0c3ee4d2b35269"
+REV = "c59299c42a0284e6827dafdfe16dd059dd862555"
 SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain", "check_axioms.py")
 
 
