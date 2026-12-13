@@ -71,7 +71,7 @@ Maximize $\Ee t$ for $t_{ij}=-\ip{v_i}{v_j}$ over unit vectors $v_i\in\RR^V$. Th
 \proofref{Graph.compress, Graph.exists_primal, Chord.finite_primal}
 
 \hdr{Step 2. Choose two matchings before drawing any bits}
-Let $\cA$ maximize the sum of $w'_{ij}$. Let $\cB$ maximize the sum of $w'_{ij}g_{ij}$, allowing the empty matching. The matchings are optimized separately. Put
+Let $\cA$ maximize the sum of $w'_{ij}$. Let $\cB$ maximize the sum of $w'_{ij}g_{ij}$, allowing the empty matching. The matchings are optimized separately on the padded graph, so even an originally isolated qubit may be paired. Put
 \[
  \ell=2/37,\quad \delta=12/37,\quad \alpha=0.9349,\quad
  f(t)=\alpha(1+t)-1+\ell(1-t)/4,
@@ -104,7 +104,9 @@ Choose directions $z_i\in\CC$ with $|z_i|=1$. For a matching $B$ give each match
   \end{cases}
  \qquad x\in\{0,1\}^V .
 \]
-This is a product over blocks of size one or two. In the squared norm, averaging a bit over its two values removes its edge factor. Disjointness leaves every other factor unchanged. Repeating gives norm one.
+Put $a_i(b)=z_i^b/\sqrt2$. Each unmatched site contributes $a_i$. A matched pair contributes $a_i(b)a_j(c)$ times $l_e$ for $b=c$ and $h_e$ otherwise. Its squared norm is $(2l_e^2+2h_e^2)/4=1$. The disjoint pairs and remaining singletons partition the sites. Multiplying the local amplitudes gives exactly $\Phi$.
+\proofref{Qubit.split_prod, Qubit.local_prod, Qubit.local_one_sq, Qubit.local_two_sq}
+\proofref{Qubit.Shape.blocks, Qubit.run_product, Qubit.zero_blocks}
 \proofref{Qubit.Shape.reduce, Qubit.Shape.norm_amp, Qubit.Shape.state_unit}
 
 \hdr{The energy of an edge}
@@ -471,6 +473,35 @@ if $\|y-x_i\|\le\eta\le1$ then $|\|y\|-1|\le\eta$ and $\|v_i-x_i\|\le4\eta$. The
 
 The tolerance applies to the actual primal objective. No dual solution enters the rounding procedure. The choice of an optimum in the compactness argument of Section 8 is used to prove existence and to analyze all feasible near-maximizers.
 
+\sect{13.1 \quad From a matrix SDP to rational rows}
+\hdr{The optimization problem}
+One can also start with a feasible matrix $X$ whose objective is within $10^{-24}$ of the maximum in
+\[
+  -\Ee X_{ij}\qquad\text{over}\qquad X\succeq 0,\quad X_{ii}=1.
+\]
+Every such real matrix is the Gram matrix of unit rows in $\RR^V$, and conversely. This gives the same optimum as in Step 1. In the affine space of real symmetric matrices of unit diagonal, the feasible set contains the closed Frobenius ball of radius one about $I$ and lies in the ball of radius $n$ about $I$.
+\proofref{Elliptope.gram, Elliptope.realize, Elliptope.exists_solution}
+
+For the outer bound use $|X_{ij}|\le1$ off the diagonal. For the inner bound write $X=I+A$. Cauchy--Schwarz on the ordered pairs gives
+\[
+ \left(\sum_{ij}A_{ij}z_i z_j\right)^2
+ \le \sum_{ij} A_{ij}^2\cdot\left(\sum_i z_i^2\right)^2.
+\]
+If $\sum_{ij} A_{ij}^2\le1$, then $z^\top Xz\ge0$ for every real $z$.
+\proofref{Elliptope.outer, Elliptope.inner_ball}
+
+\hdr{Allowing a small diagonal error in the factor}
+Take rational rows $t_i$ satisfying
+\[
+ \left|\ip{t_i}{t_j}-X_{ij}\right|\le 10^{-25} \quad\text{for all }i,j .
+\]
+For example, approximating each coordinate of a Gram factor to $1/(100D)$ gives row error at most $10^{-27}$ and suffices by Cauchy--Schwarz. The diagonal bound gives $|\|t_i\|^2-1|\le10^{-25}$. Its objective is at most $10^{-23}$ below the optimum.
+\proofref{Elliptope.close_row, Elliptope.accurate_of_entries, Elliptope.exists_accurate}
+\proofref{Elliptope.approx}
+
+Round $Dt_i$ to the nearest integers as in Section 13. The resulting row $y$ after division by $D$ satisfies $\|y-t_i\|\le10^{-25}$. Since $\|t_i\|\le2$, we have $|1-\|y\|^2|\le6\cdot10^{-25}$. The exact correction therefore gives $\|v_i-t_i\|\le7\cdot10^{-25}$. By Cauchy--Schwarz the objective drops by at most $21\cdot10^{-25}$, leaving a final gap of at most $10^{-22}$. All subsequent matching scores use the corrected rows.
+\proofref{Chord.factor_error, Chord.repair_factor, Elliptope.feasible_rows, Weights.from_matrix}
+
 \sect{14 \quad A finite grid for the common projection}
 Let $K=10^{20}(n+1)$. For one complex input $z$, outside the square $[-K,K]^2$ use zero. Inside, replace each real coordinate $r$ by the grid point
 \[
@@ -555,12 +586,12 @@ for the original weights on the original register. If $T=0$, nonnegativity force
 
 \sect{17 \quad Computational scope and replay}
 \hdr{What a solver must supply}
-For rational inputs the theorem \texttt{Weights.from\_estimates} accepts a vector SDP solution to the tolerance in Section 13, two maximum-weight matchings, and estimates of one-coordinate Gaussian cell masses to the tolerance in Section 15. One set of cell estimates serves all inputs of size $n$. The output is specified by the chosen matching, the local factors and the projected directions in Section 2. The state need never be expanded into its basis amplitudes to describe it.
+For rational input weights, \texttt{Weights.from\_matrix} takes the matrix solution and approximate factor of Section 13.1. Alternatively \texttt{Weights.from\_estimates} uses the vector solution of Section 13. Both accept the estimates and ticket allocation of Section 15 and any two maximizers of the rational matching objectives. Section 2 describes the output using only local amplitudes.
 \proofref{Chord.near_of_estimate, Chord.primal, Rational.optimal, Weights.from_estimates}
 \proofref{Grid.book_size, Grid.random_bits, Dyadic.covers_of_estimate}
 
 \hdr{Implementation context}
-For rational weights the intended polynomial-time implementation uses the vector SDP approximation of Goemans and Williamson \cite{GW}, weighted matching \cite{GMG}, and one-dimensional normal probabilities \cite{BFS}. The grid uses rectangular cells for two independent real components and sends overflow to the origin. Its size bound is polynomial in $n$ but the constants make a literal table impractical. The Lean development verifies the accuracy contracts, the table size and the approximation guarantee. It does not formalize the solvers or a bit-complexity theorem for an implementation.
+For rational inputs, standard polynomial-time primitives are weak SDP optimization \cite[Theorem 1.1]{KV} with the radii of Section 13.1, approximate factorization \cite{GW}, weighted matching \cite{GMG} and one-dimensional normal probabilities \cite{BFS}. The grid uses rectangular cells for two independent real components and sends overflow to the origin. Its size is polynomial in $n$ but the constants are impractical. Lean checks the tolerances, table size and approximation guarantee. Solver implementations and their bit complexity are outside the formalization.
 
 \hdr{How to check the proof}
 From the repository's \texttt{quantum-xy} directory, with its pinned Lean toolchain and Mathlib dependencies, run
@@ -582,6 +613,8 @@ Theory of Computing 10 (2014), Section 2.
 \href{https://arxiv.org/abs/2605.14994}{Sharp bounds on the eigenvalues of Kikuchi graphs and applications to quantum Max Cut} (2026), Theorem 1.2.
 \bibitem{Eriksson} L. Eriksson.
 \href{https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/}{Breaking 0.674 for the quantum XY Hamiltonian via exact three-branch two-qubit extremal states}. AIRR working paper v1 (December 10, 2026), Theorem 5.1.
+\bibitem{KV} E. de Klerk and F. Vallentin.
+\href{https://arxiv.org/abs/1507.03549}{On the Turing model complexity of interior point methods for semidefinite programming} (2015), Theorem 1.1 (Gr\"otschel, Lov\'asz and Schrijver).
 \bibitem{GW} M. Goemans and D. Williamson.
 \href{https://www-math.mit.edu/~goemans/PAPERS/maxcut-jacm.pdf}{Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming}. JACM 42 (1995).
 \bibitem{GMG} Z. Galil, S. Micali and H. Gabow.

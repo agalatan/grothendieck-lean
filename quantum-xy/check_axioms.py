@@ -229,6 +229,26 @@ REQUIRED = {
     "QuantumXY.Weights.from_estimates",
     "QuantumXY.Weights.half_scale",
     "QuantumXY.Weights.zero_output",
+    "QuantumXY.Qubit.split_prod",
+    "QuantumXY.Qubit.local_one_sq",
+    "QuantumXY.Qubit.local_two_sq",
+    "QuantumXY.Qubit.local_prod",
+    "QuantumXY.Qubit.Shape.blocks",
+    "QuantumXY.Qubit.zero_blocks",
+    "QuantumXY.Qubit.run_product",
+    "QuantumXY.Chord.factor_error",
+    "QuantumXY.Chord.repair_factor",
+    "QuantumXY.Elliptope.gram",
+    "QuantumXY.Elliptope.realize",
+    "QuantumXY.Elliptope.outer",
+    "QuantumXY.Elliptope.inner_ball",
+    "QuantumXY.Elliptope.exists_solution",
+    "QuantumXY.Elliptope.close_row",
+    "QuantumXY.Elliptope.accurate_of_entries",
+    "QuantumXY.Elliptope.exists_accurate",
+    "QuantumXY.Elliptope.approx",
+    "QuantumXY.Elliptope.feasible_rows",
+    "QuantumXY.Weights.from_matrix",
 }
 
 
@@ -260,6 +280,7 @@ def paper_errors(tex):
                 refs.add(full_name)
     for name in ("Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
                  "Weights.zero_energy", "Weights.from_estimates", "Rational.optimal",
+                 "Weights.from_matrix", "Elliptope.feasible_rows", "Qubit.run_product",
                  "Weights.benchmarks", "Grid.moments", "Chord.primal", "Qubit.finite_bound"):
         if "QuantumXY." + name not in refs:
             errors.append(f"article omits {name}")

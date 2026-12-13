@@ -214,6 +214,26 @@ import QuantumXY
 #print axioms QuantumXY.Weights.from_estimates
 #print axioms QuantumXY.Weights.half_scale
 #print axioms QuantumXY.Weights.zero_output
+#print axioms QuantumXY.Qubit.split_prod
+#print axioms QuantumXY.Qubit.local_one_sq
+#print axioms QuantumXY.Qubit.local_two_sq
+#print axioms QuantumXY.Qubit.local_prod
+#print axioms QuantumXY.Qubit.Shape.blocks
+#print axioms QuantumXY.Qubit.zero_blocks
+#print axioms QuantumXY.Qubit.run_product
+#print axioms QuantumXY.Chord.factor_error
+#print axioms QuantumXY.Chord.repair_factor
+#print axioms QuantumXY.Elliptope.gram
+#print axioms QuantumXY.Elliptope.realize
+#print axioms QuantumXY.Elliptope.outer
+#print axioms QuantumXY.Elliptope.inner_ball
+#print axioms QuantumXY.Elliptope.exists_solution
+#print axioms QuantumXY.Elliptope.close_row
+#print axioms QuantumXY.Elliptope.accurate_of_entries
+#print axioms QuantumXY.Elliptope.exists_accurate
+#print axioms QuantumXY.Elliptope.approx
+#print axioms QuantumXY.Elliptope.feasible_rows
+#print axioms QuantumXY.Weights.from_matrix
 
 -- Audit by defining module, including private helpers and generated declarations.
 -- The Python side cross-checks this list against every source file in the package.

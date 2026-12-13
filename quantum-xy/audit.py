@@ -115,6 +115,9 @@ def article_regressions():
     errors = paper_errors(bad)
     require("untracked article reference QuantumXY.Weights.unproved" in errors)
     require("article omits Weights.finite_guarantee" in errors)
+    for name in ("Qubit.run_product", "Weights.from_matrix", "Elliptope.feasible_rows"):
+        missing = tex.replace(name, "Weights.finite_guarantee")
+        require(f"article omits {name}" in paper_errors(missing))
     require(any("no Lean reference" in e for e in paper_errors(tex + "\n\\sect{Unsupported}")))
     print("Article references resolve to required Lean reports")
 
