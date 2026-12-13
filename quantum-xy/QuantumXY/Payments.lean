@@ -1,80 +1,74 @@
 import QuantumXY.Polynomials
 
-/-! Payment of the upper cross-term endpoint. For a fixed angle the payment
-polynomial is concave in the share product on each side of the cut. -/
+/-! Payment at zero gain. Shift the price by the fixed charge times the
+multiplier. An affine roof on the price controls the product of the shifted
+prices while retaining both endpoint variables. -/
 noncomputable section
 namespace QuantumXY.Row
 
-lemma width_ge {t m : ℝ} (ht' : t ≤ 1) (hm : 0 ≤ m) : 1 ≤ width t m := by
-  unfold width beta
-  linarith only [mul_nonneg (by linarith : 0 ≤ 1-(1+t)/2+1/1000) hm]
+def factor (x : Row) (u : ℝ) : ℝ := x.r + loss*gradient*(1-(1+x.t)*u)
+def square (x : Row) (u : ℝ) : Prop :=
+  (roof u + x.l*fixedCost)^2 ≤ x.factor u * (x.v*x.l)
 
-private lemma slope_nonneg {x : Row} (ht : -1 ≤ x.t) (hd : 0 ≤ x.d) (f : Bool) :
-    0 ≤ x.q₁ f := by
-  cases f
-  · exact hd
-  · change 0 ≤ A*x.u
-    unfold A u beta
-    linarith
+def Tilt (x : Row) : Prop :=
+  0 < x.v ∧ x.v ≤ x.w ∧ Knot x.t x.v (x.l*fixedCost) ∧
+  (x.t ≤ 98/100 ∨ A+x.l*fixedCost ≤ x.v) ∧ x.square 0 ∧ x.square (1/2)
 
-private lemma between {x : Row} {f : Bool} {p q m : ℝ}
-    (ht : -1 ≤ x.t) (ht' : x.t ≤ 1) (hd : 0 ≤ x.d)
-    (hl : p ≤ m) (hr : m ≤ q) (hp : 0 ≤ x.second x f p) (hq : 0 ≤ x.second x f q) :
-    0 ≤ x.second x f m := by
-  rcases (hl.trans hr).eq_or_lt with h | h
-  · rwa [le_antisymm (hr.trans h.ge) hl]
-  apply nonneg_of_mul_nonneg_right _ (sub_pos.mpr h)
-  have he := mul_nonneg (mul_nonneg (sub_nonneg.mpr hl) (sub_nonneg.mpr hr))
-    (mul_nonneg (slope_nonneg ht hd f) (by unfold beta; linarith : 0 ≤ 1-beta x.t+1/1000))
-  have h₁ := mul_nonneg (sub_nonneg.mpr hr) hp
-  have h₂ := mul_nonneg (sub_nonneg.mpr hl) hq
-  unfold second width at h₁ h₂ ⊢
-  linarith only [h₁, h₂, mul_nonneg (sub_nonneg.mpr h.le) he]
+def Ordered (x y : Row) : Prop :=
+  x.v ≤ y.v ∧ y.l ≤ x.l ∧ y.v*y.l ≤ x.v*x.l ∧
+  (y.t ≤ 98/100 ∨ (A+x.l*fixedCost ≤ x.v ∧ A+y.l*fixedCost ≤ y.v)) ∧
+  0 ≤ x.factor 0 ∧ x.factor 0 ≤ y.factor 0 ∧
+  0 ≤ x.factor (1/2) ∧ x.factor (1/2) ≤ y.factor (1/2)
 
-private lemma by_gain {x : Row} {f : Bool} {m G : ℝ} (ht' : x.t ≤ 1) (hm : 0 ≤ m)
-    (hp : x.n*m-fixedCost ≤ width x.t m*G) (hs : 0 ≤ x.second x f m) :
-    x.q₀ f + x.q₁ f*m ≤ x.w+J*G := by
-  apply le_of_mul_le_mul_right _ (by linarith [width_ge ht' hm] : 0 < width x.t m)
-  unfold second at hs
-  linarith only [hs, mul_le_mul_of_nonneg_left hp (by norm_num [J,c] : 0 ≤ J)]
+private lemma square_blend {x y : Row} {z u : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 1) (h : Ordered x y)
+    (ha : 0 ≤ x.factor u) (hb : x.factor u ≤ y.factor u)
+    (hp : x.square u) (hq : y.square u) : (mix x y z).square u := by
+  have hh := (blend_mono hz hz' hp hq).trans (blend_product hz hz' hb h.2.2.1)
+  have hn := ha.trans (blend_bounds hz hz' hb).1
+  have hi := hh.trans (mul_le_mul_of_nonneg_left (blend_product hz hz' h.1 h.2.1) hn)
+  unfold square
+  simp only [factor, mix, blend] at hi ⊢
+  linarith only [hi, mul_nonneg (mul_nonneg hz (sub_nonneg.mpr hz'))
+    (sq_nonneg (x.l*fixedCost-y.l*fixedCost))]
 
-/-- Above the cut the uniform price always suffices. -/
-theorem large_product {x : Row} {f : Bool} (h : Valid x f) {m G : ℝ}
-    (ht : -1 ≤ x.t) (ht' : x.t ≤ 1) (hd : 0 ≤ x.d)
-    (hm : cut ≤ m) (hm' : m ≤ 1) (hp : x.n*m-fixedCost ≤ width x.t m*G) :
-    A*ceiling x.t m ≤ x.w+J*G := by
-  have h₁ := between ht ht' hd hm hm' h.2.2.2.2.1 h.2.2.2.2.2
-  have h₂ := by_gain ht' ((by norm_num [cut] : 0 ≤ cut).trans hm) hp h₁
-  change A + A*x.u*m ≤ _ at h₂
-  unfold u at h₂
-  unfold ceiling
-  linarith only [h₂]
+lemma tilt_blend {x y : Row} {z : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 1) (ht : x.t ≤ y.t)
+    (hp : Tilt x) (hq : Tilt y) (h : Ordered x y) : Tilt (mix x y z) := by
+  obtain ⟨a,b,c₁,_,d,e⟩ := hp
+  obtain ⟨_,b',c₁',_,d',e'⟩ := hq
+  have ⟨hv,_,_,hr,ha,hb,hc,hd⟩ := h
+  refine ⟨a.trans_le (blend_bounds hz hz' hv).1, blend_mono hz hz' b b', ?_, ?_,
+    square_blend hz hz' h ha hb d d', square_blend hz hz' h hc hd e e'⟩
+  · have hh := knot_blend hz hz' ht hv c₁ c₁'
+    rw [show blend (x.l*fixedCost) (y.l*fixedCost) z = blend x.l y.l z * fixedCost by
+      unfold blend; ring] at hh
+    exact hh
+  · rcases hr with hr | hr
+    · exact Or.inl ((blend_bounds hz hz' ht).2.trans hr)
+    right
+    have hh := blend_mono hz hz' hr.1 hr.2
+    simp only [mix,blend] at hh ⊢
+    linarith only [hh]
 
-/-- At small products no gain is needed until n m reaches the fixed charge.
-After that crossing use concavity up to the cut. -/
-lemma small_product {x : Row} {f : Bool} (h : Valid x f) {m G : ℝ}
-    (ht : -1 ≤ x.t) (ht' : x.t ≤ 1) (hd : 0 ≤ x.d)
-    (hm : 0 ≤ m) (hm' : m ≤ cut) (hg : 0 ≤ G)
-    (hp : x.n*m-fixedCost ≤ width x.t m*G) :
-    x.q₀ f + x.q₁ f*m ≤ x.w+J*G := by
-  have hc := h.2.1
-  have hb : 0 < fixedCost := by norm_num [fixedCost, intercept, gradient, α, loss]
-  have hn : 0 < x.n := by unfold cut at hc; linarith
-  let p := fixedCost/x.n
-  have hp0 : 0 ≤ p := div_nonneg hb.le hn.le
-  have hpn : x.n*p = fixedCost := mul_div_cancel₀ _ hn.ne'
-  have hpp : x.q₀ f + x.q₁ f*p ≤ x.w := by
-    have hh := h.2.2.1
-    unfold threshold at hh
-    apply le_of_mul_le_mul_right _ hn
-    linarith only [hh, congrArg (x.q₁ f * ·) hpn]
-  rcases le_total m p with hl | hl
-  · linarith only [hpp, mul_le_mul_of_nonneg_left hl (slope_nonneg ht hd f),
-      mul_nonneg (by norm_num [J,c] : 0 ≤ J) hg]
-  have hs : 0 ≤ x.second x f p := by
-    unfold second
-    rw [hpn, sub_self, mul_zero, add_zero]
-    exact mul_nonneg (by linarith only [hpp]) (by linarith [width_ge ht' hp0])
-  exact by_gain ht' hm hp (between ht ht' hd hl hm' hs h.2.2.2.1)
+theorem price_square {x : Row} (h : Tilt x) (hl : 0 ≤ x.l)
+    {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1/2) :
+    (price u + x.l*fixedCost)^2 ≤ x.factor u * (x.v*x.l) := by
+  have hc : 0 ≤ fixedCost := by norm_num [fixedCost,loss,intercept,gradient,α]
+  refine (pow_le_pow_left₀ (add_nonneg (price_nonneg _) (mul_nonneg hl hc))
+    (add_le_add_left (price_roof hu') _) 2).trans ?_
+  have hi := blend_mono (by linarith : 0 ≤ 2*u) (by linarith : 2*u ≤ 1)
+    h.2.2.2.2.1 h.2.2.2.2.2
+  unfold blend roof factor at hi
+  unfold roof factor
+  linarith only [hi, mul_nonneg hu (sub_nonneg.mpr hu')]
+
+theorem price_product {x : Row} (h : Tilt x) (hl : 0 ≤ x.l)
+    {u v : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1/2) (hv : 0 ≤ v) (hv' : v ≤ 1/2) :
+    (price u + x.l*fixedCost)*(price v + x.l*fixedCost) ≤
+      x.v*(x.l*(x.r+loss*gradient*(1-beta x.t*(u+v)))) := by
+  have a := price_square h hl hu hu'
+  have b := price_square h hl hv hv'
+  unfold factor at a b
+  unfold beta
+  linarith only [a, b, sq_nonneg (price u-price v)]
 
 end QuantumXY.Row

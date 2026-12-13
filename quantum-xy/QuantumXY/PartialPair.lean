@@ -1,8 +1,8 @@
 import QuantumXY.BlockGain
 
 /-! Partial entanglement in the computational basis. For a selected
-pair the coefficients for equal and different bits are (6−s)/√37 and
-(6+s)/√37. The sign s depends on the planar directions. -/
+pair the coefficients for equal and different bits are (11−2s)/√125 and
+(11+2s)/√125. The sign s depends on the planar directions. -/
 noncomputable section
 namespace QuantumXY.Qubit
 variable {V : Type*}
@@ -10,22 +10,22 @@ variable {V : Type*}
 def chooseSign (d : ℝ) : ℝ := if 0 ≤ d then 1 else -1
 
 def partialPair (z : V → ℂ) : Shape V where
-  low e := (6-chooseSign (cosine z e.1 e.2))/Real.sqrt 37
-  high e := (6+chooseSign (cosine z e.1 e.2))/Real.sqrt 37
+  low e := (11-2*chooseSign (cosine z e.1 e.2))/Real.sqrt 125
+  high e := (11+2*chooseSign (cosine z e.1 e.2))/Real.sqrt 125
   unit e := by
-    rw [div_pow,div_pow,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 37)]
+    rw [div_pow,div_pow,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 125)]
     unfold chooseSign
     split <;> norm_num
 
 lemma partial_product (z : V → ℂ) (e : V × V) :
     (partialPair z).low e * (partialPair z).high e = 1-loss := by
-  simp only [partialPair,div_mul_div_comm,← sq,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 37)]
+  simp only [partialPair,div_mul_div_comm,← sq,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 125)]
   unfold chooseSign loss
   split <;> norm_num
 
 lemma partial_high (z : V → ℂ) (i j : V) :
     (partialPair z).high (i,j) ^ 2 = 1+boost*chooseSign (cosine z i j) := by
-  simp only [partialPair,div_pow,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 37)]
+  simp only [partialPair,div_pow,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 125)]
   unfold chooseSign boost
   split <;> norm_num
 

@@ -18,13 +18,13 @@ variable (m : V → V → ℤ)
 def angle (i j : V) : ℚ := -∑ k, Chord.decode i (m i) k * Chord.decode j (m j) k
 def localMean (i : V) := ∑ j, transition w i j * angle m i j
 
-def fee (t : ℚ) := 9349/10000*(1+t)-1+(2/37)*(1-t)/4
-def line (r t : ℚ) := 7/11*(1+r*(2*t-r)/3)
+def fee (t : ℚ) := 9349/10000*(1+t)-1+(8/125)*(1-t)/4
+def line (r t : ℚ) := 6366/10000*(1+r*(2*t-r)/3 + 4/45*r^3*(4*t-3*r) + 64/1575*r^5*(6*t-5*r))
 def gain (t : ℚ) :=
-  12/37 * max (line 0 t) (max (line (-62/100) t) (line (62/100) t)) + 2*(2/37)*fee t
+  44/125 * max (line 0 t) (max (line (-3/5) t) (line (3/5) t)) + 2*(8/125)*fee t
 
 def score (i j : V) : ℚ :=
-  gain (angle m i j) - 2/37 *
+  gain (angle m i j) - 8/125 *
     (fee (localMean w m i)/transition w i j + fee (localMean w m j)/transition w j i)
 
 variable {w} {W : Weights V} {G : Graph V}

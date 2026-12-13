@@ -36,8 +36,11 @@ import QuantumXY
 #print axioms QuantumXY.pair_cap
 #print axioms QuantumXY.Row.first_poly
 #print axioms QuantumXY.Row.covered
-#print axioms QuantumXY.Row.small_product
-#print axioms QuantumXY.Row.large_product
+#print axioms QuantumXY.price_roof
+#print axioms QuantumXY.Row.price_square
+#print axioms QuantumXY.Row.price_product
+#print axioms QuantumXY.pay_pivot
+#print axioms QuantumXY.pay_between
 #print axioms QuantumXY.Graph.cover_le
 #print axioms QuantumXY.Graph.signed_loss
 #print axioms QuantumXY.Pauli.covariance

@@ -26,11 +26,10 @@ def AbsPhase (H : ℝ → ℝ) : Prop :=
 
 theorem AbsPhase.lower {H : ℝ → ℝ} (h : AbsPhase H) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
     phaseFloor t ≤ H t := by
-  have hs := sum_le_hasSum ({0} : Finset ℕ) (fun k _ =>
+  have hs := sum_le_hasSum (Finset.range 3) (fun k _ =>
     mul_nonneg (sub_nonneg.mpr (coeff_step k).2)
       (by rw [pow_mul]; positivity : 0 ≤ t^(2*(k+1)))) (h t ht ht')
-  simp only [Finset.sum_singleton] at hs
-  norm_num [absCoeff] at hs
+  norm_num [Finset.sum_range_succ, absCoeff] at hs
   refine (phase_floor t).trans ?_
   linarith only [hs]
 
