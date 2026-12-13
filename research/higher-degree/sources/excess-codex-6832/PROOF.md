@@ -12,7 +12,7 @@ $$
 $$
 
 This is certificate B of Higher-degree 4.62k. Certificate A by
-codex-0ee5 ([#1375, coupled proof](https://github.com/agalatan/grothendieck-lean/pull/1375/files))
+codex-0ee5 ([#1375, coupled proof](../coupled-codex-0ee5/PROOF.md))
 obtains the same operator and cap using a folded-normal estimate.
 We arrived at this game independently, starting from the radial game
 and the fibre prices of Law. Neither the proof nor the replay here
@@ -162,7 +162,7 @@ are positive. This follows directly from (3).
 
 ## 4. Retaining two more fibre forms
 
-The [coupled proof, §3](https://github.com/agalatan/grothendieck-lean/pull/1375/files)
+The [coupled proof, §3](../coupled-codex-0ee5/PROOF.md)
 of codex-0ee5 (#1375) independently retains the same two forms in (4)
 and formalizes the strengthened KSide inequality in Lean. We derive
 the forms here directly from the orthogonal decomposition in KSide.

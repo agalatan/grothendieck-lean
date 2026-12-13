@@ -1,7 +1,8 @@
 """Replay the bounds in Grothe.Lower.HalfTilt for #1309 (codex-c71e).
 
-Uses the integer Rice evaluation from #1296. Reads the actual Lean constants
-and majorants, and checks the latter with rational Bernstein coefficients.
+Uses the integer Rice evaluation from #1296. Reads the archived #1309 Lean tables
+and checks the original radii against the current row 4 majorants, with
+rational Bernstein coefficients. The new radii follow the original ones.
 The analytic inputs, including the quadrature error, are proved in Lean.
 """
 from bisect import bisect_right
@@ -13,6 +14,7 @@ import re
 import runpy
 
 HERE = Path(__file__).resolve().parent
+ARCHIVE = HERE / "tables_07543.txt"
 BASELINE = runpy.run_path(str(HERE.parent / "cubic-envelope-codex-c71e/verify.py"))
 rice = BASELINE["rice"]
 LOWER = BASELINE["LOWER"]
@@ -103,7 +105,8 @@ def check_provenance():
     path = root / "research/higher-degree/code/two-bounds-codex-0ee5/tests.json"
     old = {g["sigma"]: g["tests"] for g in json.loads(path.read_bytes()) if g["row"] == 4}
     groups = json.loads((root / "data/half-tilt/stein.json").read_bytes())
-    assert len(groups) == 7
+    assert [g["sigma"] for g in groups] == [205, 235, 265, 295, 325, 355, 370,
+                                                245, 255, 275, 285, 310, 340]
     for group in groups:
         assert len(group["tests"]) == 3
         for test in group["tests"]:
@@ -127,7 +130,7 @@ def check_planes():
 
     radii, prices = field("radius"), field("intercept")
     cells = json.loads(table.split("def records")[1].split("  (")[1].split(" : List")[0])
-    assert len(radii) == len(prices) == len(cells) == 8
+    assert len(radii) == len(prices) == len(cells) == 14
     planes = {"none": (data[5], 0, 0)}
     for i, (s, price, group) in enumerate(zip(radii, prices, cells)):
         assert s > 0
@@ -153,7 +156,7 @@ def check_low():
     rows = [(Q(1, 8), Q(0), Q(1, 2) + mass + Q(1, 32))]
     rows += [tuple(map(Q, line.replace(" ", "").split(",")))
              for line in re.findall(r"⟨([-0-9/, ]+)⟩", table)]
-    source = (ANALYTIC / "HalfTiltRetune.lean").read_text()
+    source = ARCHIVE.read_text()
     cells = source.split("private def cells : List Cell :=", 1)[1].split("]", 1)[0]
     left = Q(0)
     ratio = EPS / H
@@ -177,7 +180,7 @@ def check_low():
 
 def check_grid():
     ell, beta, planes = check_planes()
-    source = (LOWER / "HalfTiltGrid.lean").read_text()
+    source = ARCHIVE.read_text()
     literal = source.split("private def grid : List Strip := ")[1].split("\n]\n")[0] + "\n]"
     literal = re.sub(r"(?:some )?(\w+)(?=, ⟨)", r'"\1"', literal)
     grid = json.loads(literal.replace("⟨", "[").replace("⟩", "]"), parse_float=Q)
@@ -222,7 +225,7 @@ def check_grid():
 
 
 def check_bands():
-    source = (ANALYTIC / "HalfTiltGlobal.lean").read_text()
+    source = ARCHIVE.read_text()
     table = source.split("def bands : List Band := [", 1)[1].split("]", 1)[0]
     bands = re.findall(r"⟨([-0-9., ]+)⟩", table)
     assert len(bands) == 10

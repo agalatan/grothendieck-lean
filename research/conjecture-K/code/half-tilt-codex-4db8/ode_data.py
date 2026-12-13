@@ -25,7 +25,7 @@ from functools import lru_cache
 from itertools import zip_longest
 
 M = 10**7
-rows = [(5436152, 1346442), (5514887, 1395547), (5592000, 1432000)]
+rows = [(5436152, 1346442), (5514887, 1395547), (5585678, 1428161)]
 weights = [(0, 0, 3), (1, 1, 3), (2, 0, 3), (3, 1, 5)]  # powers i,j in A^-i B^-j, and q=2*k+1
 D = 1 << 60
 

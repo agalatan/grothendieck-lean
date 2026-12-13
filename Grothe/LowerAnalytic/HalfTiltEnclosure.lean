@@ -54,7 +54,7 @@ private lemma decode_price {l b v : ℚ} (h : validPrice l b v) :
     exact hh
 
 private lemma estimate_error {l b v : ℚ} (h : validPrice l b v) :
-    |sample l b v - 144 / √π * (estimate l b v : ℝ)| ≤ 7/10^10 := by
+    |sample l b v - 144 / √π * (estimate l b v : ℝ)| ≤ 26/10^13 := by
   obtain ⟨hw, ha, hb, hv⟩ := decode_price h
   have hg := grid_error hw ha hb hv
   have hr := rice_approx (l := (l:ℝ)) hw

@@ -70,12 +70,12 @@ private lemma mul (h : Disk z c u) (k : Disk w d v) : Disk (z*w) (c*d) (u*v) := 
 private lemma sq (h : Disk z c u) : Disk (z^2) (c^2) (u^2) := by
   simpa only [pow_two] using h.mul h
 
-private lemma exp_bound (h : Disk z c u) (he : u - 2*c ≤ 1) : ‖Complex.exp (-z)‖ ≤ 3 := by
+private lemma exp_bound (h : Disk z c u) (he : u - 2*c ≤ 1) : ‖Complex.exp (-z)‖ ≤ 11/4 := by
   have h₁ := (Complex.abs_re_le_norm (z-c)).trans h.radius
   rw [Complex.sub_re, Complex.ofReal_re] at h₁
   rw [Complex.norm_exp, Complex.neg_re]
   exact (Real.exp_le_exp.mpr (by linarith only [(abs_le.mp h₁).1, he])).trans
-    Real.exp_one_lt_three.le
+    (Real.exp_one_lt_d9.le.trans (by norm_num))
 
 end Disk
 
@@ -87,7 +87,7 @@ theorem complexKernel_bound {a b v x y X Y : ℝ} {z w : ℂ}
     (hX : X ≤ 63/10) (hY : Y ≤ 33/5)
     (he : Y^2+4*X^2*(v+(a+b*(Y^2+4*v*X^2))^2) -
       2*(y^2+4*x^2*(v+(a+b*(y^2+4*v*x^2))^2)) ≤ 1) :
-    ‖complexKernel a b v z w‖ ≤ 1000 := by
+    ‖complexKernel a b v z w‖ ≤ 780 := by
   have h₂ : Disk 2 2 2 := by simpa using Disk.fixed (by norm_num : (0 : ℝ) ≤ 2)
   have h₄ : Disk 4 4 4 := by simpa using Disk.fixed (by norm_num : (0 : ℝ) ≤ 4)
   have h₈ : Disk 8 8 8 := by simpa using Disk.fixed (by norm_num : (0 : ℝ) ≤ 8)
@@ -111,9 +111,9 @@ theorem complexKernel_bound {a b v x y X Y : ℝ} {z w : ℂ}
       a+b*(Y^2+4*v*X^2) ≤ (3:ℝ)/5 + 3/20*(44+4*(1/10)*40) := by gcongr
       _ = 48/5 := by norm_num
   calc
-    2*(v+(a+b*(Y^2+4*v*X^2)+b)*(a+b*(Y^2+4*v*X^2)+8*b*v*X^2))*3 ≤
-        2*((1/10)+(48/5+3/20)*(48/5+8*(3/20)*(1/10)*40))*3 := by gcongr
-    _ ≤ 1000 := by norm_num
+    2*(v+(a+b*(Y^2+4*v*X^2)+b)*(a+b*(Y^2+4*v*X^2)+8*b*v*X^2))*(11/4) ≤
+        2*((1/10)+(48/5+3/20)*(48/5+8*(3/20)*(1/10)*40))*(11/4) := by gcongr
+    _ ≤ 780 := by norm_num
 
 end
 

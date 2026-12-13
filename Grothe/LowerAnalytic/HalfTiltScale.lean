@@ -5,7 +5,7 @@ import Grothe.LowerAnalytic.HalfTiltGlobal
 # Rescaling the Gaussian trial and its remote energy
 
 A trial on the unscaled cubic is evaluated before minimizing the linear cost.
-The price condition absorbs the change of that cost when the trial is dilated.
+The signed residual measures how much the linear cost changes under dilation.
 
 Agent-ID: codex-4db8, #1245.
 -/
@@ -34,14 +34,15 @@ theorem trialModuli_smul (z : ℂ) (L D : L2G n) :
 /-- Dilate an admissible trial from the comparison profile to the physical cubic.
 The remote energy in the benchmark is evaluated at the original scale. -/
 theorem scale_trial (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjection]
-    {e m p₀ : ℝ} (he : 0 < e) (hm : 0 < m)
-    (hprice : 0.315 * max (m - 1) 0 ≤ m / e - p₀)
+    {e m p₀ δ : ℝ} (he : 0 < e) (hm : 0 < m)
+    (hprice : 0.315 * max (m - 1) 0 ≤ m / e - p₀ + m*δ)
     (L G : L2G n) (hG : G ∈ H21 n) {B : ℝ}
     (hbase : ∀ g ∈ H21 n, ‖R.starProjection g‖ = ‖R.starProjection G‖ / m →
       ∃ ξ ∈ H10 n, ‖ξ‖ ^ 2 ≤ 0.315 * (‖g‖ ^ 2 - ‖R.starProjection g‖ ^ 2) ∧
         ‖ξ‖ ^ 2 + trialModuli L (g - ξ) - p₀ * ‖g‖ ^ 2 ≤ B - p₀ * ‖R.starProjection g‖ ^ 2) :
     ∃ ξ ∈ H10 n, ‖ξ‖ ^ 2 + trialModuli ((m : ℂ) • L) (G - ξ) - ‖G‖ ^ 2 / e ≤
-      m * (B - m / e * (‖R.starProjection G‖ / m) ^ 2) := by
+      m * (B - m / e * (‖R.starProjection G‖ / m) ^ 2) +
+        δ * (‖G‖^2 - ‖R.starProjection G‖^2) := by
   let g := (m : ℂ)⁻¹ • G
   have hnm : ‖(m : ℂ)‖ = m := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hm]
   have hmg : (m : ℂ) • g = G :=
@@ -64,6 +65,11 @@ theorem scale_trial (R : Submodule ℂ (L2G n)) [R.HasOrthogonalProjection]
   refine ⟨(m : ℂ) • ξ, (H10 n).smul_mem _ hξ, ?_⟩
   rw [show G - (m : ℂ) • ξ = (m : ℂ) • (g - ξ) by rw [smul_sub, hmg],
     trialModuli_smul, norm_smul, hnm, mul_pow, hval]
+  have hscaled : ‖G‖^2 - ‖R.starProjection G‖^2 =
+      m^2 * (‖g‖^2 - (‖R.starProjection G‖ / m)^2) := by
+    rw [hnorm]
+    field_simp
+  rw [hscaled]
   exact h
 
 end Grothe.LowerAnalytic.HalfTilt

@@ -34,10 +34,10 @@ theorem flatScore_nonneg {a b v : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hv : 0 ≤
 /-- A common quadratic bound in the squared radius for all three profiles. -/
 theorem flatScore_le {a b v : ℝ} (ha : 1 / 2 ≤ a) (ha' : a ≤ 3 / 5)
     (hb : 0 ≤ b) (hb' : b ≤ 3 / 20) (hv : 0 ≤ v) (hv' : v ≤ 1 / 10) (z : ℂ) :
-    flatScore a b v z ≤ 2 * (1 + Complex.normSq z) ^ 2 := by
+    flatScore a b v z ≤
+      2 * (1 / 10 + (3 / 4 + 3 / 20 * Complex.normSq z) * (3 / 5 + 27 / 100 * Complex.normSq z)) := by
   let t := z.im ^ 2 + 4 * v * z.re ^ 2
   let A := a + b * t
-  have hn := Complex.normSq_nonneg z
   have hx : z.re ^ 2 ≤ Complex.normSq z := by
     rw [Complex.normSq_apply]
     linarith only [sq_nonneg z.im]
@@ -51,24 +51,27 @@ theorem flatScore_le {a b v : ℝ} (ha : 1 / 2 ≤ a) (ha' : a ≤ 3 / 5)
     add_le_add ha' (mul_le_mul hb' ht (by unfold t; positivity) (by norm_num))
   have he : 8 * b * v * z.re ^ 2 ≤ 8 * (3 / 20) * (1 / 10) * Complex.normSq z := by
     gcongr
-  have hp : (A + b) * (A + 8 * b * v * z.re ^ 2) ≤ (3 / 4 + Complex.normSq z / 2) ^ 2 := by
-    rw [sq (3 / 4 + Complex.normSq z / 2)]
-    exact mul_le_mul (by linarith only [hhi, hb', hn]) (by linarith only [hhi, he, hn])
-      (by positivity) (by positivity)
   have hd : 0 ≤ 4 * (v + A ^ 2) - 1 := by
     linarith only [hv, pow_le_pow_left₀ (by norm_num) hlo 2]
   change 2 * (v + (A + b) * (A + 8 * b * v * z.re ^ 2)) *
     exp (-(z.re ^ 2 * (4 * (v + A ^ 2) - 1))) ≤ _
   refine (mul_le_of_le_one_right (by positivity)
     (exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg (sq_nonneg _) hd)))).trans ?_
-  linarith only [hp, hv', hn, sq_nonneg (Complex.normSq z)]
+  have h₁ : A + b ≤ 3 / 4 + 3 / 20 * Complex.normSq z := by linarith only [hhi, hb']
+  have h₂ : A + 8 * b * v * z.re ^ 2 ≤ 3 / 5 + 27 / 100 * Complex.normSq z := by
+    linarith only [hhi, he]
+  exact mul_le_mul_of_nonneg_left (add_le_add hv'
+    (mul_le_mul h₁ h₂ (by positivity)
+      (add_nonneg (by norm_num) (mul_nonneg (by norm_num) (Complex.normSq_nonneg z))))) (by norm_num)
 
 theorem flatScore_int {a b v : ℝ} (ha : 1 / 2 ≤ a) (ha' : a ≤ 3 / 5)
     (hb : 0 ≤ b) (hb' : b ≤ 3 / 20) (hv : 0 ≤ v) (hv' : v ≤ 1 / 10) :
     Integrable (flatScore a b v) gaussC := by
   refine integrable_of_le_qw' _ (by unfold flatScore; fun_prop) 2 fun z ↦ ?_
   rw [abs_of_nonneg (flatScore_nonneg (by linarith only [ha]) hb hv z)]
-  exact flatScore_le ha ha' hb hb' hv hv' z
+  refine (flatScore_le ha ha' hb hb' hv hv' z).trans ?_
+  unfold qw
+  linarith only [Complex.normSq_nonneg z, sq_nonneg (Complex.normSq z)]
 
 private theorem rescale_point (a b x y : ℝ) {r : ℝ} (hr : 0 < r) :
     2 * r * (exp (-((2 * r * x) ^ 2)) * planeScore a b r ⟨2 * r * x, y⟩) =

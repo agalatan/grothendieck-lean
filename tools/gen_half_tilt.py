@@ -22,7 +22,7 @@ VERTEX_NS = "Grothe.LowerAnalytic.HalfTilt.Sector.Panel.Vertex"
 RADIAL_NS = "Grothe.LowerAnalytic.HalfTilt.Sector.Radial"
 BLOCK = 128
 CHUNK = 16
-ROWS = [(5436152, 1346442), (5514887, 1395547), (5592000, 1432000)]
+ROWS = [(5436152, 1346442), (5514887, 1395547), (5585678, 1428161)]
 CUTS = [0, 5, 10, 15, 20, 30, 40, 50, 60, 80, 100, 120, 160, 200, 240, 320]  # units 1/32
 
 

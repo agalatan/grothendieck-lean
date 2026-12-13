@@ -3,12 +3,14 @@ import Grothe.Lower.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Exact quadratic bounds for the cubic witness with coefficient 7543/10000
+# Exact quadratic bounds for the cubic witness with coefficient 756372/1000000
 
-The ten profile bands cover [0.795, 0.887].
+Thirteen intervals cover [0.8012, 0.887]. The second and third combine
+two dilations with the same nonremote energy. Its weighted coefficient
+is nonpositive even if one of the two coefficients is positive.
 The kernel checks the coverage and all quadratic maxima on these intervals.
 
-Agent-ID: codex-4db8, #1241. Retuned by codex-c71e, #1309.
+Agent-ID: codex-4db8, #1241 and #1373. Retuned by codex-c71e, #1309.
 -/
 
 set_option warningAsError true
@@ -19,14 +21,15 @@ open Grothe.Lower
 
 /-- Transport a fixed linear trial to a new visible scale. Here `charge` is the
 squared norm of the trial, `shell` the nonremote energy, `v` the remote energy
-and `moduli` the sum of the two expected moduli before dilation. -/
-theorem dilate_trial {m p p₀ v shell charge moduli benchmark : ℝ}
+and `moduli` the sum of the two expected moduli before dilation. Retain the
+signed cost δ of the nonremote energy at physical scale. -/
+theorem dilate_trial {m p p₀ δ v shell charge moduli benchmark : ℝ}
     (hm : 0 ≤ m) (hs : 0 ≤ shell) (hc : 0 ≤ charge)
     (hcost : charge ≤ 0.315 * shell)
-    (hprice : 0.315 * max (m - 1) 0 ≤ p - p₀)
+    (hprice : 0.315 * max (m - 1) 0 ≤ p - p₀ + m*δ)
     (htrial : charge + moduli - p₀ * (v + shell) ≤ benchmark - p₀ * v) :
-    m ^ 2 * charge + m * moduli - m * p * (v + shell) ≤ m * (benchmark - p * v) := by
-  have hchange : (m - 1) * charge ≤ (p - p₀) * shell := by
+    m ^ 2 * charge + m * moduli - m * p * (v + shell) ≤ m * (benchmark - p * v) + δ * (m^2 * shell) := by
+  have hchange : (m - 1) * charge ≤ (p - p₀ + m*δ) * shell := by
     calc
       _ ≤ max (m - 1) 0 * charge := mul_le_mul_of_nonneg_right (le_max_left _ _) hc
       _ ≤ max (m - 1) 0 * (0.315 * shell) :=
@@ -35,53 +38,106 @@ theorem dilate_trial {m p p₀ v shell charge moduli benchmark : ℝ}
       _ ≤ _ := mul_le_mul_of_nonneg_right hprice hs
   linarith only [mul_le_mul_of_nonneg_left htrial hm, mul_le_mul_of_nonneg_left hchange hm]
 
+/-- Parameters of one dilated profile and its three Rice samples. -/
 structure Band where
-  lo : ℚ
-  hi : ℚ
-  c : ℚ
-  b : ℚ
-  a : ℚ
+  row : ℕ
+  scale : ℚ
   center : ℚ
   step : ℚ
   peakPrice : ℚ
 
-/-- Outward bounds for the coefficients of c + b t + a t², in amplitude order.
-The last three columns give the midpoint, step and price for each Rice triple. -/
-def bands : List Band := [
-    ⟨0.795, 0.83, 1.378808740354, -1.632342944944, 1, 0.05242163, 0.001, 1.325026318⟩,
-    ⟨0.83, 0.842, 1.408509113273, -1.667874208724, 1, 0.0440082, 0.0003, 1.351023347⟩,
-    ⟨0.842, 0.84570277, 1.424318253365, -1.68663376, 1, 0.04030015, 0.0003, 1.373949551⟩,
-    ⟨0.84570277, 0.84665845, 1.428609010936, -1.69170736, 1, 0.03855635, 0.00015, 1.373792669⟩,
-    ⟨0.84665845, 0.84704163, 1.430255660031, -1.69365224, 1, 0.0378941, 0.0001, 1.373734377⟩,
-    ⟨0.84704163, 0.84739239, 1.43097191843, -1.69449784, 1, 0.03760723, 0.0001, 1.373709353⟩,
-    ⟨0.84739239, 0.84831926, 1.432405028441, -1.69618904, 1, 0.03703542, 0.00015, 1.37365989⟩,
-    ⟨0.84831926, 0.85103655, 1.436780794909, -1.7013472, 1, 0.03530724, 0.0003, 1.37351372⟩,
-    ⟨0.85103655, 0.8570592, 1.44973425206, -1.716568, 1, 0.03034436, 0.0005, 1.373122458⟩,
-    ⟨0.8570592, 0.887, 1.475824505516, -1.7470096, 1, 0.02100935, 0.001, 1.372512289⟩]
+def Band.lo (b : Band) : ℚ := if b.row = 6 then 8012/10000 else 837/1000
 
-/-- Every local estimate applies throughout its closed interval. -/
-def LocalBounds (t value : ℝ) (rows : List Band) : Prop :=
-  ∀ r ∈ rows, (r.lo : ℝ) ≤ t → t ≤ r.hi →
-    value ≤ (r.c : ℝ) + r.b * t + r.a * t ^ 2
+def Band.baseLinear (b : Band) : ℚ :=
+  if b.row = 6 then 8129036/10000000
+  else if b.row = 7 then 8305981/10000000 else 8442/10000
 
-set_option maxHeartbeats 1600000 in
-private theorem maxima : bands.all (fun r ↦
-    decide (quadMax r.c r.b r.a r.lo r.hi ≤ 71314123/100000000)) = true := by
-  decide +kernel
+def Band.baseCubic (b : Band) : ℚ :=
+  if b.row = 6 then 1346442/10000000
+  else if b.row = 7 then 1395547/10000000 else 1428161/10000000
 
-/-- Combine the profile bounds throughout the closed amplitude interval. -/
-theorem profile_cap {t value : ℝ} (ht : 0.795 ≤ t) (hu : t ≤ 0.887)
-    (h : LocalBounds t value bands) : value ≤ 71314123/100000000 := by
-  have cov : chainTo Band.lo Band.hi (795/1000) (887/1000) bands = true := by
+def Band.price (b : Band) : ℚ := if b.row = 8 then 10000/7564 else 1000/752
+
+def Band.linear (b : Band) : ℚ := b.scale * b.baseLinear
+
+def Band.cubic (b : Band) : ℚ := b.scale * b.baseCubic
+
+def Band.cost (b : Band) : ℚ := b.scale * b.peakPrice
+
+/-- Coefficient of the squared norm off the remote subspace, after dilation. -/
+def Band.residual (b : Band) : ℚ :=
+  (b.price + 315/1000 * max (b.scale - 1) 0) / b.scale - 1000000/756372
+
+/-- Both trials apply on the same closed interval and see the same cubic. -/
+structure Interval where
+  lo : ℚ
+  hi : ℚ
+  weight : ℚ
+  first : Band
+  second : Band
+
+private def single (lo hi : ℚ) (b : Band) : Interval := ⟨lo, hi, 1, b, b⟩
+
+def intervals : List Interval := [
+    single 0.8012 0.83707012 ⟨6, 1.007632274, 0.05191174, 0.0000023, 1.3249662858724⟩,
+    ⟨0.83707012, 0.84303418, 0.605493544,
+      ⟨7, 1.01054913, 0.04183493, 0.0000023, 1.3508092559231⟩,
+      ⟨8, 0.996599864, 0.04298668, 0.0000023, 1.3720655000434⟩⟩,
+    ⟨0.84303418, 0.84419875, 0.105586187,
+      ⟨7, 1.013475727, 0.04017295, 0.0000023, 1.3506506080503⟩,
+      ⟨8, 0.999444789, 0.04130742, 0.0000023, 1.3719069799746⟩⟩,
+    single 0.84419875 0.84442048 ⟨8, 1.000129783, 0.04090626, 0.0000023, 1.3718697524382⟩,
+    single 0.84442048 0.84446346 ⟨8, 1.000286583, 0.0408146, 0.0000023, 1.3718612818518⟩,
+    single 0.84446346 0.84447248 ⟨8, 1.000317383, 0.0407966, 0.0000023, 1.3718596202189⟩,
+    single 0.84447248 0.84447755 ⟨8, 1.000325783, 0.0407917, 0.0000023, 1.3718591671735⟩,
+    single 0.84447755 0.84449548 ⟨8, 1.000339383, 0.04078375, 0.0000023, 1.3718584337869⟩,
+    single 0.84449548 0.84458697 ⟨8, 1.000404183, 0.0407459, 0.0000023, 1.3718549413775⟩,
+    single 0.84458697 0.84506137 ⟨8, 1.000739383, 0.04055028, 0.0000023, 1.3718369274478⟩,
+    single 0.84506137 0.84752274 ⟨8, 1.00248, 0.03953916, 0.0000023, 1.3717447751925⟩,
+    single 0.84752274 0.85732495 ⟨8, 1.01156, 0.03439047, 0.0000023, 1.3713012341808⟩,
+    single 0.85732495 0.887 ⟨8, 1.03696, 0.02106111, 0.0000023, 1.3703744748023⟩]
+
+def bands : List Band := intervals.flatMap fun i => [i.first, i.second]
+
+def Interval.mix (i : Interval) (f : Band → ℚ) : ℚ :=
+  i.weight * f i.first + (1-i.weight) * f i.second
+
+def Interval.intercept (i : Interval) : ℚ :=
+  i.mix Band.cost + 2 * (i.mix Band.cubic)^2 / (756372/1000000)
+
+def Interval.slope (i : Interval) : ℚ := -2 * i.mix Band.linear
+
+private def Interval.valid (i : Interval) : Prop :=
+  0 ≤ i.weight ∧ i.weight ≤ 1 ∧ i.first.lo ≤ i.lo ∧ i.second.lo ≤ i.lo ∧
+  i.mix Band.residual ≤ 0 ∧ quadMax i.intercept i.slope 1 i.lo i.hi ≤ 17828386647/25000000000
+
+private instance (i : Interval) : Decidable i.valid := by unfold Interval.valid; infer_instance
+
+set_option maxHeartbeats 3200000 in
+private theorem checked_intervals :
+    intervals.all (fun i ↦ decide i.valid) = true := by decide +kernel
+
+/-- It suffices to control the shared square and the signed energy term
+of two trials on a single interval. -/
+theorem profile_cap {t value : ℝ} (ht : 0.8012 ≤ t) (hu : t ≤ 0.887)
+    (h : ∀ i ∈ intervals, (i.lo : ℝ) ≤ t →
+      0 ≤ (i.weight : ℝ) → (i.weight : ℝ) ≤ 1 →
+      i.first.lo ≤ i.lo → i.second.lo ≤ i.lo → i.mix Band.residual ≤ 0 →
+      value ≤ (i.intercept : ℝ) + i.slope * t + 1 * t ^ 2) :
+    value ≤ 17828386647/25000000000 := by
+  have cov : chainTo Interval.lo Interval.hi (8012/10000) (887/1000) intervals = true := by
     decide +kernel
-  obtain ⟨r, hr, hl, hh⟩ :=
-    chainTo_sound Band.lo Band.hi _ _ _ cov t
+  obtain ⟨i, hi, hl, hr⟩ :=
+    chainTo_sound Interval.lo Interval.hi _ _ _ cov t
       (by push_cast; linarith only [ht]) (by push_cast; linarith only [hu])
-  have hv := of_decide_eq_true (List.all_eq_true.mp maxima r hr)
-  refine (h r hr hl hh).trans ((quadVal_le_quadMax r.c r.b r.a r.lo r.hi t hl hh).trans ?_)
-  have hcast : ((quadMax r.c r.b r.a r.lo r.hi : ℚ) : ℝ) ≤
-      ((71314123/100000000 : ℚ) : ℝ) := Rat.cast_le.mpr hv
-  push_cast at hcast
-  exact hcast
+  obtain ⟨h0,h1,ha,hb,hδ,hmax⟩ :=
+    of_decide_eq_true (List.all_eq_true.mp checked_intervals i hi)
+  have he := h i hi hl (by exact_mod_cast h0) (by exact_mod_cast h1) ha hb hδ
+  have hq := quadVal_le_quadMax i.intercept i.slope 1 i.lo i.hi t hl hr
+  rw [Rat.cast_one] at hq
+  refine he.trans (hq.trans ?_)
+  have hrational := (Rat.cast_le (K := ℝ)).mpr hmax
+  push_cast at hrational
+  exact hrational
 
 end Grothe.LowerAnalytic.HalfTilt
