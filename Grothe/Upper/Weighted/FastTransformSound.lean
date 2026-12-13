@@ -6584,6 +6584,365 @@ theorem fastReflSameParityHorner_eq {d N rDen aFast b0 b1 : ℕ} (hN : N ≤ 100
     rw [e0, e1]
     simp
 
+
+/-! ### 6e. Aggregated reflected head error over a same-parity shard partition -/
+
+private lemma l1_X_mul_reflPoly_sq_le_one' {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+    l1 (X * reflPoly q ^ 2) ≤ 1 := by
+  calc l1 (X * reflPoly q ^ 2) ≤ l1 (X : ℝ[X]) * l1 (reflPoly q ^ 2) := l1_mul_le _ _
+    _ ≤ 1 * (l1 (reflPoly q) ^ 2) := by
+        rw [l1_X]; exact mul_le_mul_of_nonneg_left (l1_pow_le _ 2) zero_le_one
+    _ ≤ 1 := by rw [one_mul]; exact pow_le_one₀ (l1_nonneg _) (l1_reflPoly_le_one hq0 hq1)
+
+private lemma l1_pow_X_mul_reflPoly_sq_le_one {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (n : ℕ) :
+    l1 ((X * reflPoly q ^ 2) ^ n) ≤ 1 :=
+  (l1_pow_le _ n).trans (pow_le_one₀ (l1_nonneg _) (l1_X_mul_reflPoly_sq_le_one' hq0 hq1))
+
+/-- Reflected double Horner polynomial `reflPoly qr * ∑_j (∑_i Δ i j (X P_a²)^i) (X P_b²)^j`. -/
+def reflDoublePoly (qr qa qb : ℝ) (N : ℕ) (Δ : ℕ → ℕ → ℝ) : ℝ[X] :=
+  reflPoly qr * ∑ j ∈ range N,
+    (∑ i ∈ range (N - j), C (Δ i j) * (X * reflPoly qa ^ 2) ^ i) * (X * reflPoly qb ^ 2) ^ j
+
+private lemma l1_reflDoublePoly_le {qr qa qb : ℝ} (hr0 : 0 ≤ qr) (hr1 : qr ≤ 1)
+    (ha0 : 0 ≤ qa) (ha1 : qa ≤ 1) (hb0 : 0 ≤ qb) (hb1 : qb ≤ 1) (N : ℕ) (Δ : ℕ → ℕ → ℝ) :
+    l1 (reflDoublePoly qr qa qb N Δ) ≤ ∑ j ∈ range N, ∑ i ∈ range (N - j), |Δ i j| := by
+  unfold reflDoublePoly
+  refine (l1_mul_le _ _).trans ?_
+  refine (mul_le_mul_of_nonneg_right (l1_reflPoly_le_one hr0 hr1) (l1_nonneg _)).trans ?_
+  rw [one_mul]
+  refine (l1_sum_le _ _).trans (sum_le_sum fun j _ ↦ ?_)
+  refine (l1_mul_le _ _).trans ?_
+  refine (mul_le_mul_of_nonneg_left (l1_pow_X_mul_reflPoly_sq_le_one hb0 hb1 j)
+    (l1_nonneg _)).trans ?_
+  rw [mul_one]
+  refine (l1_sum_le _ _).trans (sum_le_sum fun i _ ↦ ?_)
+  refine (l1_mul_le _ _).trans ?_
+  rw [l1_C]
+  exact (mul_le_mul_of_nonneg_left (l1_pow_X_mul_reflPoly_sq_le_one ha0 ha1 i)
+    (abs_nonneg _)).trans_eq (mul_one _)
+
+private lemma reflDoublePoly_sub (qr qa qb : ℝ) (N : ℕ) (Δ₁ Δ₂ : ℕ → ℕ → ℝ) :
+    reflDoublePoly qr qa qb N Δ₁ - reflDoublePoly qr qa qb N Δ₂ =
+      reflDoublePoly qr qa qb N (fun i j ↦ Δ₁ i j - Δ₂ i j) := by
+  unfold reflDoublePoly
+  rw [← mul_sub, ← sum_sub_distrib]
+  congr 1
+  refine sum_congr rfl fun j _ ↦ ?_
+  rw [← sub_mul, ← sum_sub_distrib]
+  congr 1
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [← sub_mul, ← map_sub]
+
+private lemma sum_reflDoublePoly {ι : Type*} (S : Finset ι) (qr qa qb : ℝ) (N : ℕ)
+    (Δ : ι → ℕ → ℕ → ℝ) :
+    ∑ s ∈ S, reflDoublePoly qr qa qb N (Δ s) =
+      reflDoublePoly qr qa qb N (fun i j ↦ ∑ s ∈ S, Δ s i j) := by
+  unfold reflDoublePoly
+  rw [← mul_sum, sum_comm]
+  congr 1
+  refine sum_congr rfl fun j _ ↦ ?_
+  rw [← sum_mul, sum_comm]
+  congr 1
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [← sum_mul, ← map_sum]
+
+/-- **Aggregated reflected finite-head `ℓ¹` error** for a same-parity shard partition `S`:
+the summed shard outputs `∑_s out_s / 2^90` approximate
+`bivarKernel (-reflPoly a_q) (reflPoly b_q) μ` on `k < N` within the per-shard floor/weight/tail
+budget plus the `164`-slice mode error and the `2 ^ 26` flooring of the energies. -/
+theorem refl_shards_total_l1_err_le {ι : Type*} (S : Finset ι) (odd : ι → Bool)
+    {B R_DEN a b : ℤ} (hB58 : B = 2 ^ 58)
+    (hRD : 0 < R_DEN) (ha0 : 0 ≤ a) (ha1 : a ≤ R_DEN) (hb0 : 0 ≤ b) (hb1 : b ≤ R_DEN)
+    {N L_ref : ℕ} (hB_large : ((13 * L_ref : ℕ) : ℝ) ≤ (B : ℝ))
+    {re_true im_true : ℕ → ℕ → ℕ → ℝ} {re_int im_int : ℕ → ℕ → ℕ → ℤ}
+    (hnorm : ∑ m_idx ∈ range 82,
+      (frobSq N N (re_true m_idx) + frobSq N N (im_true m_idx)) ≤ 1)
+    (hre_err : ∀ m_idx < 82,
+      frobNorm N N (fun u v ↦ ((re_int m_idx u v : ℤ) : ℝ) / (B : ℝ) - re_true m_idx u v) ≤
+        (L_ref : ℝ) / (B : ℝ))
+    (him_err : ∀ m_idx < 82,
+      frobNorm N N (fun u v ↦ ((im_int m_idx u v : ℤ) : ℝ) / (B : ℝ) - im_true m_idx u v) ≤
+        (L_ref : ℝ) / (B : ℝ))
+    {μ : ℕ × ℕ → ℝ} (hpar : ∀ p : ℕ × ℕ, (p.1 + p.2) % 2 = 0 → μ p = 0)
+    (hμ_eq : ∀ δ < 2, ∀ i j, i + j < N →
+      μ (2 * i + δ, 2 * j + 1 - δ) = exactReflEnergy N re_true im_true δ i j)
+    {T : ℝ} (hT0 : 0 ≤ T) (W : ℕ → ℕ → ℤ)
+    (hW_err : ∀ i < N, ∀ r ≤ 45,
+      |((W i r : ℤ) : ℝ) / ((2 : ℝ) ^ 96) - reflFastWeightExact ((a : ℝ) / (R_DEN : ℝ)) i r| ≤
+        2 / ((2 : ℝ) ^ 96))
+    (hW_tail : ∀ i < N,
+      ∑ r ∈ Ico 46 (2 * i + 1), |reflFastWeightExact ((a : ℝ) / (R_DEN : ℝ)) i r| ≤ T)
+    (E : ι → ℕ → ℕ → ℕ) (hE_bdd : ∀ s j i, E s j i ≤ 82 * 2 ^ 91)
+    (hE_ev : ∀ j i, i + j < N →
+      ∑ s ∈ S.filter (fun s ↦ odd s = false), ((E s j i : ℕ) : ℤ) =
+        dyadicReflEnergy N re_int im_int 0 i j)
+    (hE_od : ∀ j i, i + j < N →
+      ∑ s ∈ S.filter (fun s ↦ odd s = true), ((E s j i : ℕ) : ℤ) =
+        dyadicReflEnergy N re_int im_int 1 i j)
+    (out : ι → ℕ → ℤ)
+    (hout : ∀ s ∈ S, ∀ k < N, out s k = (if odd s then -1 else 1) *
+      evalSlow R_DEN N a b (odd s) (fun j k ↦ fastConvCol W (fun i ↦ (E s j i : ℤ)) k) k) :
+    let a_q := (a : ℝ) / (R_DEN : ℝ)
+    let b_q := (b : ℝ) / (R_DEN : ℝ)
+    ∑ k ∈ range N,
+      |((∑ s ∈ S, out s k : ℤ) : ℝ) / ((2 : ℝ) ^ 90) -
+        bivarKernel (-reflPoly a_q) (reflPoly b_q) μ k| ≤
+      (S.card : ℝ) * (2 * (N : ℝ) ^ 2 + (92 / ((2 : ℝ) ^ 96) + T) * (82 * 2 ^ 91 * (N : ℝ) ^ 2)) /
+          ((2 : ℝ) ^ 90) +
+        (3 * (((13 * L_ref : ℕ) : ℝ) / (B : ℝ)) + ((82 * N ^ 2 : ℕ) : ℝ) / ((2 : ℝ) ^ 90)) := by
+  intro a_q b_q
+  set S90 : ℝ := (2 : ℝ) ^ 90 with hS90
+  have hS : 0 < S90 := by positivity
+  have hRDR : (0 : ℝ) < (R_DEN : ℝ) := Int.cast_pos.2 hRD
+  have haq0 : 0 ≤ a_q := div_nonneg (by exact_mod_cast ha0) hRDR.le
+  have haq1 : a_q ≤ 1 := (div_le_one hRDR).2 (Int.cast_le.2 ha1)
+  have hbq0 : 0 ≤ b_q := div_nonneg (by exact_mod_cast hb0) hRDR.le
+  have hbq1 : b_q ≤ 1 := (div_le_one hRDR).2 (Int.cast_le.2 hb1)
+  set c : ℝ := 92 / ((2 : ℝ) ^ 96) + T with hc
+  have hc0 : 0 ≤ c := by positivity
+  set eSh : ℝ := 2 * (N : ℝ) ^ 2 + c * (82 * 2 ^ 91 * (N : ℝ) ^ 2) with heSh
+  let cols : ι → ℕ → ℕ → ℤ := fun s j k ↦ fastConvCol W (fun i ↦ (E s j i : ℤ)) k
+  let Ecol : ι → ℕ → ℕ → ℝ := fun s i j ↦ (((E s j i : ℕ) : ℤ) : ℝ)
+  let rq : ι → ℝ := fun s ↦ if odd s then a_q else b_q
+  let Ps : ι → ℝ[X] := fun s ↦ reflDoublePoly (rq s) a_q b_q N (Ecol s)
+  -- Per-shard error
+  have hshard : ∀ s ∈ S, ∑ k ∈ range N,
+      |((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k| ≤ eSh := by
+    intro s _
+    have h1 : ∑ k ∈ range N,
+        |((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k| ≤
+        ((N * (N + 1) / 2 : ℕ) : ℝ) + ∑ j ∈ range N, ∑ k ∈ range (N - j),
+          |((cols s j k : ℤ) : ℝ) -
+            (∑ i ∈ range (N - j), C (Ecol s i j) * (X * reflPoly a_q ^ 2) ^ i).coeff k| :=
+      evalSlow_l1_err_le hRD ha0 ha1 hb0 hb1 N (odd s) (cols s)
+        (fun j ↦ ∑ i ∈ range (N - j), C (Ecol s i j) * (X * reflPoly a_q ^ 2) ^ i)
+    have hcol : ∀ j ∈ range N, ∑ k ∈ range (N - j),
+        |((cols s j k : ℤ) : ℝ) -
+          (∑ i ∈ range (N - j), C (Ecol s i j) * (X * reflPoly a_q ^ 2) ^ i).coeff k| ≤
+        (N : ℝ) + c * (82 * 2 ^ 91 * (N : ℝ)) := by
+      intro j hj
+      have h2 := fastConvCol_l1_err_le (a_q := a_q) (T := T) (M := N - j) W
+        (fun i ↦ (E s j i : ℤ)) (fun _ _ ↦ Int.natCast_nonneg _)
+        (fun i hi r hr ↦ hW_err i (by omega) r hr) (fun i hi ↦ hW_tail i (by omega))
+      refine h2.trans ?_
+      have hNj : ((N - j : ℕ) : ℝ) ≤ (N : ℝ) := Nat.cast_le.2 (Nat.sub_le N j)
+      have hEsum : ∑ i ∈ range (N - j), (((E s j i : ℕ) : ℤ) : ℝ) ≤ 82 * 2 ^ 91 * (N : ℝ) := by
+        calc ∑ i ∈ range (N - j), (((E s j i : ℕ) : ℤ) : ℝ)
+            ≤ ∑ _i ∈ range (N - j), (82 * 2 ^ 91 : ℝ) := by
+              refine sum_le_sum fun i _ ↦ ?_
+              have := hE_bdd s j i
+              push_cast
+              exact_mod_cast this
+          _ = ((N - j : ℕ) : ℝ) * (82 * 2 ^ 91) := by simp
+          _ ≤ (N : ℝ) * (82 * 2 ^ 91) := mul_le_mul_of_nonneg_right hNj (by positivity)
+          _ = 82 * 2 ^ 91 * (N : ℝ) := by ring
+      exact add_le_add hNj (mul_le_mul_of_nonneg_left hEsum hc0)
+    have htri : ((N * (N + 1) / 2 : ℕ) : ℝ) ≤ (N : ℝ) ^ 2 := by
+      have : N * (N + 1) / 2 ≤ N ^ 2 := by
+        rcases N with _ | n
+        · simp
+        · exact Nat.div_le_of_le_mul (by nlinarith)
+      exact_mod_cast this
+    refine h1.trans ?_
+    calc ((N * (N + 1) / 2 : ℕ) : ℝ) + ∑ j ∈ range N, ∑ k ∈ range (N - j), _
+        ≤ (N : ℝ) ^ 2 + ∑ _j ∈ range N, ((N : ℝ) + c * (82 * 2 ^ 91 * (N : ℝ))) :=
+          add_le_add htri (sum_le_sum hcol)
+      _ = eSh := by rw [heSh]; simp; ring
+  -- Integer-energy and true polynomials per parity
+  let Pev : ℝ[X] := reflDoublePoly b_q a_q b_q N
+    (fun i j ↦ ((dyadicReflEnergy N re_int im_int 0 i j : ℤ) : ℝ))
+  let Pod : ℝ[X] := reflDoublePoly a_q a_q b_q N
+    (fun i j ↦ ((dyadicReflEnergy N re_int im_int 1 i j : ℤ) : ℝ))
+  let Tev : ℝ[X] := reflDoublePoly b_q a_q b_q N
+    (fun i j ↦ S90 * exactReflEnergy N re_true im_true 0 i j)
+  let Tod : ℝ[X] := reflDoublePoly a_q a_q b_q N
+    (fun i j ↦ S90 * exactReflEnergy N re_true im_true 1 i j)
+  -- Shard sums equal the integer-energy polynomials
+  have hdpoly_congr : ∀ (qr : ℝ) (Δ₁ Δ₂ : ℕ → ℕ → ℝ),
+      (∀ j < N, ∀ i < N - j, Δ₁ i j = Δ₂ i j) →
+      reflDoublePoly qr a_q b_q N Δ₁ = reflDoublePoly qr a_q b_q N Δ₂ := by
+    intro qr Δ₁ Δ₂ h
+    unfold reflDoublePoly
+    congr 1
+    refine sum_congr rfl fun j hj ↦ ?_
+    congr 1
+    refine sum_congr rfl fun i hi ↦ ?_
+    rw [h j (mem_range.1 hj) i (mem_range.1 hi)]
+  have hev_sum : ∑ s ∈ S.filter (fun s ↦ odd s = false), Ps s = Pev := by
+    have hrq : ∀ s ∈ S.filter (fun s ↦ odd s = false), Ps s = reflDoublePoly b_q a_q b_q N (Ecol s) := by
+      intro s hs
+      have hfs : odd s = false := (mem_filter.1 hs).2
+      simp only [Ps, rq, hfs, Bool.false_eq_true, ↓reduceIte]
+    rw [sum_congr rfl hrq, sum_reflDoublePoly]
+    refine hdpoly_congr _ _ _ fun j hj i hi ↦ ?_
+    simp only [Ecol]
+    rw [← Int.cast_sum, hE_ev j i (by omega)]
+  have hod_sum : ∑ s ∈ S.filter (fun s ↦ odd s = true), Ps s = Pod := by
+    have hrq : ∀ s ∈ S.filter (fun s ↦ odd s = true), Ps s = reflDoublePoly a_q a_q b_q N (Ecol s) := by
+      intro s hs
+      have hfs : odd s = true := (mem_filter.1 hs).2
+      simp only [Ps, rq, hfs, ↓reduceIte]
+    rw [sum_congr rfl hrq, sum_reflDoublePoly]
+    refine hdpoly_congr _ _ _ fun j hj i hi ↦ ?_
+    simp only [Ecol]
+    rw [← Int.cast_sum, hE_od j i (by omega)]
+  -- Truth: `S90 * bivarKernel = (Tev - Tod).coeff`
+  have hbk : ∀ k < N, S90 * bivarKernel (-reflPoly a_q) (reflPoly b_q) μ k =
+      Tev.coeff k - Tod.coeff k := by
+    intro k hk
+    rw [bivarKernel_neg_reflPoly_eq_horner_poly μ hpar hk, coeff_sub]
+    have hT : ∀ (qr : ℝ) (δ : ℕ) (hδ : δ < 2),
+        reflDoublePoly qr a_q b_q N (fun i j ↦ S90 * exactReflEnergy N re_true im_true δ i j) =
+          C S90 * (reflPoly qr * ∑ j ∈ range N,
+            (∑ i ∈ range (N - j), C (μ (2 * i + δ, 2 * j + 1 - δ)) * (X * reflPoly a_q ^ 2) ^ i) *
+              (X * reflPoly b_q ^ 2) ^ j) := by
+      intro qr δ hδ
+      unfold reflDoublePoly
+      rw [mul_left_comm]
+      refine congrArg (reflPoly qr * ·) ?_
+      rw [mul_sum]
+      refine sum_congr rfl fun j hj ↦ ?_
+      have hin : (∑ i ∈ range (N - j),
+            C (S90 * exactReflEnergy N re_true im_true δ i j) * (X * reflPoly a_q ^ 2) ^ i) =
+          C S90 * ∑ i ∈ range (N - j),
+            C (μ (2 * i + δ, 2 * j + 1 - δ)) * (X * reflPoly a_q ^ 2) ^ i := by
+        rw [mul_sum]
+        refine sum_congr rfl fun i hi ↦ ?_
+        have hij : i + j < N := by have := mem_range.1 hj; have := mem_range.1 hi; omega
+        rw [hμ_eq δ hδ i j hij, map_mul]
+        ring
+      rw [hin]
+      ring
+    have hTev := hT b_q 0 (by norm_num)
+    have hTod := hT a_q 1 (by norm_num)
+    simp only [Nat.add_zero, Nat.sub_zero, Nat.add_sub_cancel] at hTev hTod
+    change S90 * ((reflPoly b_q * _).coeff k - (reflPoly a_q * _).coeff k) =
+      (reflDoublePoly b_q a_q b_q N _).coeff k - (reflDoublePoly a_q a_q b_q N _).coeff k
+    rw [hTev, hTod, coeff_C_mul, coeff_C_mul]
+    ring
+  -- Combine pointwise
+  have hpt : ∀ k ∈ range N,
+      |((∑ s ∈ S, out s k : ℤ) : ℝ) - S90 * bivarKernel (-reflPoly a_q) (reflPoly b_q) μ k| ≤
+        (∑ s ∈ S, |((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k|) +
+          |(Pev - Tev).coeff k| + |(Pod - Tod).coeff k| := by
+    intro k hk
+    have hkN := mem_range.1 hk
+    rw [hbk k hkN]
+    have hout_sum : ((∑ s ∈ S, out s k : ℤ) : ℝ) =
+        ∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) *
+          ((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) := by
+      rw [Int.cast_sum]
+      refine sum_congr rfl fun s hs ↦ ?_
+      rw [hout s hs k hkN]
+      split_ifs <;> push_cast <;> ring
+    have hPs_sum : ∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) * (Ps s).coeff k =
+        Pev.coeff k - Pod.coeff k := by
+      rw [← sum_filter_add_sum_filter_not S (fun s ↦ odd s = true)]
+      have h1 : ∑ s ∈ S.filter (fun s ↦ odd s = true),
+          (if odd s then (-1 : ℝ) else 1) * (Ps s).coeff k = -Pod.coeff k := by
+        rw [← hod_sum, finsetSum_coeff, ← sum_neg_distrib]
+        refine sum_congr rfl fun s hs ↦ ?_
+        rw [(mem_filter.1 hs).2]; simp
+      have h2 : ∑ s ∈ S.filter (fun s ↦ ¬ odd s = true),
+          (if odd s then (-1 : ℝ) else 1) * (Ps s).coeff k = Pev.coeff k := by
+        have hfilt : S.filter (fun s ↦ ¬ odd s = true) = S.filter (fun s ↦ odd s = false) := by
+          ext s; simp
+        rw [hfilt, ← hev_sum, finsetSum_coeff]
+        refine sum_congr rfl fun s hs ↦ ?_
+        rw [(mem_filter.1 hs).2]; simp
+      rw [h1, h2]; ring
+    have hdecomp : (∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) *
+          ((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ)) - (Tev.coeff k - Tod.coeff k) =
+        (∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) *
+          (((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k)) +
+          (Pev - Tev).coeff k - (Pod - Tod).coeff k := by
+      rw [coeff_sub, coeff_sub]
+      have : ∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) *
+            (((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k) =
+          (∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) *
+            ((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ)) -
+          ∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) * (Ps s).coeff k := by
+        rw [← sum_sub_distrib]; exact sum_congr rfl fun s _ ↦ by ring
+      rw [this, hPs_sum]; ring
+    rw [hout_sum, hdecomp]
+    have habs_sgn : |∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) *
+          (((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k)| ≤
+        ∑ s ∈ S, |((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k| := by
+      refine (abs_sum_le_sum_abs _ _).trans (le_of_eq (sum_congr rfl fun s _ ↦ ?_))
+      rw [abs_mul]; split_ifs <;> simp
+    calc |(∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) *
+            (((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k)) +
+          (Pev - Tev).coeff k - (Pod - Tod).coeff k|
+        ≤ |(∑ s ∈ S, (if odd s then (-1 : ℝ) else 1) *
+            (((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k)) +
+          (Pev - Tev).coeff k| + |(Pod - Tod).coeff k| := abs_sub _ _
+      _ ≤ _ := add_le_add ((abs_add_le _ _).trans (add_le_add habs_sgn le_rfl)) le_rfl
+  -- Energy-difference ℓ¹ bounds
+  have hdiff_ev : l1 (Pev - Tev) ≤ ∑ j ∈ range N, ∑ i ∈ range (N - j),
+      |((dyadicReflEnergy N re_int im_int 0 i j : ℤ) : ℝ) - S90 * exactReflEnergy N re_true im_true 0 i j| := by
+    simp only [Pev, Tev]
+    rw [reflDoublePoly_sub]
+    exact l1_reflDoublePoly_le hbq0 hbq1 haq0 haq1 hbq0 hbq1 N _
+  have hdiff_od : l1 (Pod - Tod) ≤ ∑ j ∈ range N, ∑ i ∈ range (N - j),
+      |((dyadicReflEnergy N re_int im_int 1 i j : ℤ) : ℝ) - S90 * exactReflEnergy N re_true im_true 1 i j| := by
+    simp only [Pod, Tod]
+    rw [reflDoublePoly_sub]
+    exact l1_reflDoublePoly_le haq0 haq1 haq0 haq1 hbq0 hbq1 N _
+  have hfloor := refl_energy_floor_l1_err_le hB58 hB_large hnorm hre_err him_err
+  have habs_div : ∀ x y : ℝ, |x - S90 * y| / S90 = |x / S90 - y| := fun x y ↦ by
+    rw [show x / S90 - y = (x - S90 * y) / S90 by field_simp, abs_div, abs_of_pos hS]
+  have henergy : (∑ j ∈ range N, ∑ i ∈ range (N - j),
+        |((dyadicReflEnergy N re_int im_int 0 i j : ℤ) : ℝ) -
+          S90 * exactReflEnergy N re_true im_true 0 i j| +
+      ∑ j ∈ range N, ∑ i ∈ range (N - j),
+        |((dyadicReflEnergy N re_int im_int 1 i j : ℤ) : ℝ) -
+          S90 * exactReflEnergy N re_true im_true 1 i j|) / S90 ≤
+      3 * (((13 * L_ref : ℕ) : ℝ) / (B : ℝ)) + ((82 * N ^ 2 : ℕ) : ℝ) / ((2 : ℝ) ^ 90) := by
+    refine le_trans (le_of_eq ?_) hfloor
+    rw [sum_range_succ, sum_range_one, add_div, sum_div, sum_div]
+    congr 1 <;> refine sum_congr rfl fun j _ ↦ ?_ <;> rw [sum_div] <;>
+      exact sum_congr rfl fun i _ ↦ habs_div _ _
+  -- Final assembly
+  have hsum_k : ∑ k ∈ range N,
+      |((∑ s ∈ S, out s k : ℤ) : ℝ) - S90 * bivarKernel (-reflPoly a_q) (reflPoly b_q) μ k| ≤
+      (S.card : ℝ) * eSh +
+        (∑ j ∈ range N, ∑ i ∈ range (N - j),
+          |((dyadicReflEnergy N re_int im_int 0 i j : ℤ) : ℝ) -
+            S90 * exactReflEnergy N re_true im_true 0 i j| +
+        ∑ j ∈ range N, ∑ i ∈ range (N - j),
+          |((dyadicReflEnergy N re_int im_int 1 i j : ℤ) : ℝ) -
+            S90 * exactReflEnergy N re_true im_true 1 i j|) := by
+    refine (sum_le_sum hpt).trans ?_
+    rw [sum_add_distrib, sum_add_distrib, sum_comm]
+    have hcard : ∑ s ∈ S, ∑ k ∈ range N,
+        |((evalSlow R_DEN N a b (odd s) (cols s) k : ℤ) : ℝ) - (Ps s).coeff k| ≤
+        (S.card : ℝ) * eSh := by
+      calc _ ≤ ∑ _s ∈ S, eSh := sum_le_sum hshard
+        _ = (S.card : ℝ) * eSh := by simp
+    have h2 := (sum_abs_coeff_le_l1 (Pev - Tev) N).trans hdiff_ev
+    have h3 := (sum_abs_coeff_le_l1 (Pod - Tod) N).trans hdiff_od
+    linarith
+  have hrew : ∑ k ∈ range N,
+      |((∑ s ∈ S, out s k : ℤ) : ℝ) / ((2 : ℝ) ^ 90) -
+        bivarKernel (-reflPoly a_q) (reflPoly b_q) μ k| =
+      (∑ k ∈ range N,
+        |((∑ s ∈ S, out s k : ℤ) : ℝ) - S90 * bivarKernel (-reflPoly a_q) (reflPoly b_q) μ k|) /
+          S90 := by
+    rw [sum_div]
+    exact sum_congr rfl fun k _ ↦ (habs_div _ _).symm
+  rw [hrew]
+  calc (∑ k ∈ range N, _) / S90
+      ≤ ((S.card : ℝ) * eSh + (∑ j ∈ range N, ∑ i ∈ range (N - j), _ +
+          ∑ j ∈ range N, ∑ i ∈ range (N - j), _)) / S90 :=
+        div_le_div_of_nonneg_right hsum_k hS.le
+    _ = (S.card : ℝ) * eSh / S90 + (∑ j ∈ range N, ∑ i ∈ range (N - j),
+          |((dyadicReflEnergy N re_int im_int 0 i j : ℤ) : ℝ) -
+            S90 * exactReflEnergy N re_true im_true 0 i j| +
+        ∑ j ∈ range N, ∑ i ∈ range (N - j),
+          |((dyadicReflEnergy N re_int im_int 1 i j : ℤ) : ℝ) -
+            S90 * exactReflEnergy N re_true im_true 1 i j|) / S90 := by rw [add_div]
+    _ ≤ _ := add_le_add le_rfl henergy
+
 end
 
 end Grothe.Upper.Weighted
