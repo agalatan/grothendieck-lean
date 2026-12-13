@@ -30,11 +30,11 @@
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.4022581232\;<\;\KG\;\le\;1.4044791474$\\[6pt]
+\Large $1.402258124\;<\;\KG\;\le\;1.4044791474$\\[6pt]
 \normalsize The Lean~4/Mathlib theorem
 \lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
 Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact lower endpoint $25000000000/17828386647$ is rounded strictly down to $14022581232/10000000000$.
+The exact lower endpoint $100000000000/71313546549$ is rounded strictly down to $14022581240/10000000000$.
 The multi-channel bivariate Gaussian roundings give the upper bound rounded up to $14044791474/10000000000$.\vspace{4pt}
 \end{minipage}}
 \end{center}
@@ -94,7 +94,7 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.4022581232}$ & $\mathbf{1.4044791474}$\\\bottomrule
+Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.402258124}$ & $\mathbf{1.4044791474}$\\\bottomrule
 \end{tabular}
 \end{center}
 The upper bound is $14044791474/10000000000$ (the multi-channel bivariate transfer factor $1/(c-\delta)$ rounded up).
@@ -139,16 +139,19 @@ it last existed at commit \texttt{460c76731}.
 
 \subsection{Lower bounds: Hermite projection games}
 Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$.
-For $T=P_1-(756372/1000000)P_3$, the normalized Gaussian vector $z/\|z\|$ gives a vector payoff
+Write $\epsilon=756372/1000000$ and $\nu=975/10000000000$. For
+$T=(P_1-\epsilon P_3+\nu I)/(1+\nu)$, the normalized Gaussian vector $z/\|z\|$ gives a vector payoff
 tending to one. In every dimension $n\ge2$ the absolute scalar payoff on unimodular functions
-is at most $B=17828386647/25000000000$. Finite-partition transfer therefore gives
-$\KG\ge 1/B=25000000000/17828386647$. The lower half of \lean{main\_bounds} rounds this endpoint strictly down.
+is at most $B=71313546549/100000000000$. Finite-partition transfer therefore gives
+$\KG\ge 1/B=100000000000/71313546549$. The lower half of \lean{main\_bounds} rounds this endpoint strictly down.
 
-To prove the scalar cap, rotate one function by a constant phase so that the payoff is real.
-Write $h=(f+g)/2$, $k=(f-g)/2$, $t=\|P_1h\|$ and $\epsilon=756372/1000000$. Then
+Rotate one function by a constant phase so that the payoff is real.
+Write $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_1h\|$. Then
 \[
- \Re\langle f,Tg\rangle=t^2-\|P_1k\|^2-\epsilon\|P_3h\|^2+\epsilon\|P_3k\|^2.
+ (1+\nu)\Re\langle f,Tg\rangle-\nu
+ = t^2-\|P_1k\|^2-\epsilon\|P_3h\|^2+\epsilon\|P_3k\|^2-2\nu\|k\|^2 .
 \]
+We bound the right side by $B-\nu(1-B)$.
 The node caps described below give the estimate for $t\le0.726$ and
 the row 4 potential bounds for the fixed-radius argument up to $t=0.8012$.
 For $t>0.726$, align $P_1h$ with a coordinate $z_1$. The part of $P_3k$ independent
@@ -167,20 +170,41 @@ Two estimates control the interaction of these terms with $q$.
  the comparison for each of the three profiles, including zero energy.
 \end{enumerate}
 Together with bounds for Rice integrals, these estimates control the interval up to
-$t=0.8012$ using fixed remote radii and the whole upper range using thirteen intervals.
+$t=0.8012$ using fixed remote radii. Above this point the proof divides the range into
+eight outer intervals and seven central intervals.
 Indeed the last band ends at $0.887$, beyond the bound $t\le\sqrt{\pi}/2$.
 At $t\ge0.8012$ the squared remote norm of the trial $\epsilon P_3k$ is at
 most $\epsilon^2(\pi/4-t^2)$. This fits the Row~6 allowance of $0.098$ even before dilation.
 The later bands satisfy the corresponding estimates for their own dilations.
+On the central intervals the second test keeps the phase separation of the two
+responses to $F(z)\pm U$, where $F(z)=z(0.5585678+0.1428161|z|^2)$
+and $U=\epsilon q/m$ for the dilation $m$. Let $v=\|U\|^2$ and let $\Delta$
+be the deficit of the expected sum of moduli relative to its Gaussian value at $v$.
+The mean squared half-difference of the two optimal phases is at least
+$G(v)-0.0001-690\Delta$. For a standard real normal $X$ the benchmark is
+\[
+ G(v)=\mathbb E\left[0.095\,\frac{vX^2}{0.02+vX^2}
+               +0.895\,\frac{vX^2}{0.25205+vX^2}\right].
+\]
+This formula includes $G(0)=0$.
+The proof compares both deficits on the same Gaussian interpolation.
+The linear support estimate charges phase separation with coefficient
+$\alpha\le0.00144$. Since $690\alpha\le1$, the modulus deficit absorbs the error
+$690\alpha\Delta$. Deviations from the optimal phases cost at most
+$3.18\alpha^2/4$ in this comparison. After mixing with the signed cubic estimate,
+the coefficient of the nonremote energy is nonpositive.
+Large $v$ gives a lower bound on $G(v)$ and small $v$ gives a saving from
+a second affine Rice bound at the same $v$.
+
 Theorem \lean{HalfTilt.lower\_unconditional} applies the transfer to every admissible
 matrix bound. The set of such bounds is nonempty by \lean{Grothe.Upper.bound}, so
 \lean{half\_tilt\_endpoint} gives the same lower bound for its infimum.
 
 \paragraph{How the node caps enter at small amplitudes.}
-The rows concern $T_0=P_1-eP_3+\nu(I-P_1-P_3)$, where
-$(e,\nu)=(191/250,47/2000)$.
-The tail acts pointwise, $\Re\langle f,g\rangle=1-2\|k\|^2$, so in the \emph{hat units} $\hat\epsilon=(e+\nu)/(1-\nu)=25/31$
-and $\hat\nu=\nu/(1-\nu)=47/1953$ one has $\Re\langle f,T_0g\rangle=(1-\nu)\hat V+\nu$ with
+The rows concern $T_0=P_1-eP_3+\nu_0(I-P_1-P_3)$, where
+$(e,\nu_0)=(191/250,47/2000)$.
+The tail acts pointwise, $\Re\langle f,g\rangle=1-2\|k\|^2$, so in the \emph{hat units} $\hat\epsilon=(e+\nu_0)/(1-\nu_0)=25/31$
+and $\hat\nu=\nu_0/(1-\nu_0)=47/1953$ one has $\Re\langle f,T_0g\rangle=(1-\nu_0)\hat V+\nu_0$ with
 \[
  \hat V=t^2-\hat\epsilon\|P_{2,1}h\|^2-\|P_{1,0}k\|^2+\hat\epsilon\|P_{2,1}k\|^2-2\hat\nu\|k\|^2.
 \]
@@ -381,6 +405,9 @@ No step of either bound rests on a certificate that is checked outside Lean.
 The repository-wide audit covers the native facts listed in \path{data/axioms/native.txt}, read by \path{scripts/check_axioms.py}. These check, for the upper bound, the cell witnesses and overlap tables, the weighted head with the
 lower bounds of the linear coefficients, the contour of the first channel, the resmoothed cell overlap table and the mixed head with the Parseval energy floors of the bivariate preprocessors;
 for the lower bound, the row checks and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
+A separate entry in the audit checks the angular comparison for the perturbed cubic test.
+Its finite grid and survival probabilities are generated in \path{Grothe/LowerAnalytic/RadialTail/Table.lean}.
+The lower bound uses this comparison on the seven central intervals.
 The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
 No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
 The node-cap facts take about 340 CPU-hours in all, so CI replays them from a verified build cache.
@@ -622,7 +649,7 @@ The Gaussian Gram instantiation and a certificate that tracks $D$ are still
 required: the rows and the envelope of the lower bound do not, and these lemmas
 leave its endpoint unchanged.
 
-For the pure cubic witness with $\epsilon=756372/1000000$,
+For the cubic part with $\epsilon=756372/1000000$,
 \lean{HalfTiltSliceResult} uses the same radial cuts for three profiles.
 On each horizontal slice, summation by parts gives bounds for both signs
 of each probe. The Gaussian identities in \lean{HalfTiltPhysical} relate
@@ -658,7 +685,9 @@ Their coefficients satisfy $w\delta_1+(1-w)\delta_2\le0$, so the contribution
 of $S\ge0$ can be dropped after averaging. Completing the square in the common
 visible pairing then costs $2(w\beta_1+(1-w)\beta_2)^2/\epsilon$ for the
 scaled coefficients $\beta_i$. The resulting quadratics and the eleven
-single-profile bounds give the cap $17828386647/25000000000$.
+single-profile bounds give the pure cubic cap $17828386647/25000000000$.
+The phase-separation argument above uses the same Rice bounds to improve
+this cap after adding and normalizing the identity term.
 
 \subsection{Limits of the witness method}
 \begin{itemize}
