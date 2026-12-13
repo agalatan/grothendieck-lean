@@ -6943,6 +6943,120 @@ theorem refl_shards_total_l1_err_le {ι : Type*} (S : Finset ι) (odd : ι → B
             S90 * exactReflEnergy N re_true im_true 1 i j|) / S90 := by rw [add_div]
     _ ≤ _ := add_le_add le_rfl henergy
 
+
+/-! ### 6f. Energy identification of the packed reflected modes -/
+
+/-- Floored energy of reflected mode `m` at fast index `i`, slow column `j`. -/
+def reflModeTerm (re_int im_int : ℕ → ℕ → ℕ → ℤ) (m i j : ℕ) : ℤ :=
+  if Int.natAbs ((m : ℤ) - 40) / 2 ≤ i ∧ Int.natAbs (41 - (m : ℤ)) / 2 ≤ j then
+    (re_int m (i - Int.natAbs ((m : ℤ) - 40) / 2) (j - Int.natAbs (41 - (m : ℤ)) / 2) ^ 2 +
+      im_int m (i - Int.natAbs ((m : ℤ) - 40) / 2) (j - Int.natAbs (41 - (m : ℤ)) / 2) ^ 2) /
+      (2 ^ 26 : ℤ)
+  else 0
+
+lemma dyadicReflEnergy_eq_sum_term (N : ℕ) (re_int im_int : ℕ → ℕ → ℕ → ℤ) {δ i j : ℕ}
+    (hδ : δ < 2) (hij : i + j < N) :
+    dyadicReflEnergy N re_int im_int δ i j =
+      ∑ m ∈ range 82,
+        if Int.natAbs ((m : ℤ) - 40) % 2 = δ then reflModeTerm re_int im_int m i j else 0 := by
+  unfold dyadicReflEnergy
+  rw [ite_eq_left ⟨hδ, hij⟩]
+  refine sum_congr rfl fun m _ ↦ ?_
+  unfold reflModeTerm
+  dsimp only
+  split_ifs <;> first | rfl | (exfalso; tauto)
+
+/-- Real part of the dyadic reflected mode `m` built from the kernel's lag and cell tables. -/
+def reflModeRe (N : ℕ) (lagU1Map lagU2Map : ℕ → Array (Array Int))
+    (modeCols : ℕ → Array (Array Int) × Array (Array Int)) (m u v : ℕ) : ℤ :=
+  dyadicMode (2 ^ 58) N
+    (fun i' p ↦ ((lagU1Map (Int.natAbs ((m : ℤ) - 40))).getD i' #[]).getD p 0)
+    (fun p l ↦ ((modeCols m).1.getD l #[]).getD p 0)
+    (fun j' l ↦ ((lagU2Map (Int.natAbs (41 - (m : ℤ)))).getD j' #[]).getD l 0) u v
+
+/-- Imaginary part of the dyadic reflected mode `m`. -/
+def reflModeIm (N : ℕ) (lagU1Map lagU2Map : ℕ → Array (Array Int))
+    (modeCols : ℕ → Array (Array Int) × Array (Array Int)) (m u v : ℕ) : ℤ :=
+  dyadicMode (2 ^ 58) N
+    (fun i' p ↦ ((lagU1Map (Int.natAbs ((m : ℤ) - 40))).getD i' #[]).getD p 0)
+    (fun p l ↦ ((modeCols m).2.getD l #[]).getD p 0)
+    (fun j' l ↦ ((lagU2Map (Int.natAbs (41 - (m : ℤ)))).getD j' #[]).getD l 0) u v
+
+private lemma list_map_toArray_getD {α β : Type*} (F : α → β) (l : List α) (dflt : β) (a0 : α)
+    {pos : ℕ} (h : pos < l.length) :
+    (l.map F).toArray.getD pos dflt = F (l.getD pos a0) := by
+  simp [Array.getD, h, List.getD_eq_getElem?_getD]
+
+private lemma sum_range_length_getD (g : ℕ → ℤ) (l : List ℕ) :
+    ∑ pos ∈ range l.length, g (l.getD pos 0) = (l.map g).sum := by
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+    rw [List.length_cons, sum_range_succ']
+    simp only [List.getD_cons_succ, List.getD_cons_zero, List.map_cons, List.sum_cons, ih]
+    ring
+
+lemma modeEnergyCol_reflModePacks {d N : ℕ} {mIdxs : List ℕ}
+    {lagU1Map lagU2Map : ℕ → Array (Array Int)}
+    {modeCols : ℕ → Array (Array Int) × Array (Array Int)}
+    (hL : ∀ a i, ∀ p < 160, |((lagU1Map a).getD i #[]).getD p 0| ≤ b58Int)
+    (hR : ∀ b v, ∀ l < 144, |((lagU2Map b).getD v #[]).getD l 0| ≤ b58Int)
+    (hC1 : ∀ m ∈ mIdxs, ∀ l < 160, ∀ p < 160, |((modeCols m).1.getD l #[]).getD p 0| ≤ b58Int)
+    (hC2 : ∀ m ∈ mIdxs, ∀ l < 160, ∀ p < 160, |((modeCols m).2.getD l #[]).getD p 0| ≤ b58Int)
+    (hZ1 : ∀ m ∈ mIdxs, ∀ l, 144 ≤ l → l < 160 → ∀ p < 160, ((modeCols m).1.getD l #[]).getD p 0 = 0)
+    (hZ2 : ∀ m ∈ mIdxs, ∀ l, 144 ≤ l → l < 160 → ∀ p < 160, ((modeCols m).2.getD l #[]).getD p 0 = 0)
+    {pos : ℕ} (hpos : pos < mIdxs.length) {j : ℕ} (hj : j < N) {i : ℕ} (hi : i < N - j) :
+    (((modeEnergyCol d 144 N (buildTreeMasks 128 d)
+        ((reflModePacks d N mIdxs lagU1Map lagU2Map modeCols).getD pos (0, 0, #[], #[], #[]))
+          j).getD i 0 : ℕ) : ℤ) =
+      reflModeTerm (reflModeRe N lagU1Map lagU2Map modeCols)
+        (reflModeIm N lagU1Map lagU2Map modeCols) (mIdxs.getD pos 0) i j := by
+  have hm : mIdxs.getD pos 0 ∈ mIdxs := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hpos, Option.getD_some]
+    exact List.getElem_mem hpos
+  unfold reflModePacks
+  dsimp only
+  rw [list_map_toArray_getD _ _ _ 0 hpos]
+  generalize mIdxs.getD pos 0 = m at hm ⊢
+  rcases hmc : modeCols m with ⟨cRe, cIm⟩
+  have hcRe : (modeCols m).1 = cRe := by rw [hmc]
+  have hcIm : (modeCols m).2 = cIm := by rw [hmc]
+  have hspec := (reflModeEnergyCol_spec d (by norm_num : 144 ≤ 160) N rfl
+    (Int.ofNat m - 40).natAbs (1 - (Int.ofNat m - 40)).natAbs
+    (lagU1Map (Int.ofNat m - 40).natAbs) cRe cIm (lagU2Map (1 - (Int.ofNat m - 40)).natAbs)
+    (hL _) (fun l hl p hp ↦ hcRe ▸ hC1 m hm l hl p hp) (fun l hl p hp ↦ hcIm ▸ hC2 m hm l hl p hp)
+    (fun l h1 h2 p hp ↦ hcRe ▸ hZ1 m hm l h1 h2 p hp)
+    (fun l h1 h2 p hp ↦ hcIm ▸ hZ2 m hm l h1 h2 p hp) (hR _) rfl rfl rfl rfl rfl hj).2 i hi
+  change (((reflModeEnergyCol d 144 N (buildTreeMasks 128 d) _ _ _ _ _ j).getD i 0 : ℕ) : ℤ) = _
+  rw [hspec]
+  have hb : (1 - (Int.ofNat m - 40)) = 41 - (m : ℤ) := by rw [Int.ofNat_eq_natCast]; ring
+  unfold reflModeTerm reflModeRe reflModeIm
+  rw [hb, hcRe, hcIm]
+  simp only [Int.ofNat_eq_natCast]
+
+lemma fastShardEnergy_reflModePacks {d N : ℕ} {mIdxs : List ℕ}
+    {lagU1Map lagU2Map : ℕ → Array (Array Int)}
+    {modeCols : ℕ → Array (Array Int) × Array (Array Int)}
+    (hL : ∀ a i, ∀ p < 160, |((lagU1Map a).getD i #[]).getD p 0| ≤ b58Int)
+    (hR : ∀ b v, ∀ l < 144, |((lagU2Map b).getD v #[]).getD l 0| ≤ b58Int)
+    (hC1 : ∀ m ∈ mIdxs, ∀ l < 160, ∀ p < 160, |((modeCols m).1.getD l #[]).getD p 0| ≤ b58Int)
+    (hC2 : ∀ m ∈ mIdxs, ∀ l < 160, ∀ p < 160, |((modeCols m).2.getD l #[]).getD p 0| ≤ b58Int)
+    (hZ1 : ∀ m ∈ mIdxs, ∀ l, 144 ≤ l → l < 160 → ∀ p < 160, ((modeCols m).1.getD l #[]).getD p 0 = 0)
+    (hZ2 : ∀ m ∈ mIdxs, ∀ l, 144 ≤ l → l < 160 → ∀ p < 160, ((modeCols m).2.getD l #[]).getD p 0 = 0)
+    {j i : ℕ} (hij : i + j < N) :
+    ((fastShardEnergy d 144 N (buildTreeMasks 128 d)
+        (reflModePacks d N mIdxs lagU1Map lagU2Map modeCols) j i : ℕ) : ℤ) =
+      (mIdxs.map fun m ↦ reflModeTerm (reflModeRe N lagU1Map lagU2Map modeCols)
+        (reflModeIm N lagU1Map lagU2Map modeCols) m i j).sum := by
+  have hj : j < N := by omega
+  have hi : i < N - j := by omega
+  have hsz : (reflModePacks d N mIdxs lagU1Map lagU2Map modeCols).size = mIdxs.length := by
+    unfold reflModePacks; simp
+  unfold fastShardEnergy
+  rw [ite_eq_left hi, Nat.cast_sum, hsz, ← sum_range_length_getD]
+  refine sum_congr rfl fun pos hpos ↦ ?_
+  exact modeEnergyCol_reflModePacks hL hR hC1 hC2 hZ1 hZ2 (mem_range.1 hpos) hj hi
+
 end
 
 end Grothe.Upper.Weighted
