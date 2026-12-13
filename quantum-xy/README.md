@@ -120,6 +120,35 @@ sampling argument and running-time analysis. The Lean proof does not implement a
 classical SDP solver, a sampler or a quantum circuit. Section 9 of the paper describes
 the interface between those arguments and the formal comparison theorem.
 
+## A candidate above 0.73
+
+[Appendix B](main.pdf#page=17) describes a different matching algorithm.
+A new [covariance estimate](QuantumXY/Covariance.lean) controls edges with a
+large $ZZ$ correlation. On the rounding side each pair gets its own Schmidt
+amplitudes and the algorithm maximizes the resulting total gain over matchings.
+
+The candidate ratio is **0.7308**. The [Lean comparison](QuantumXY.lean) for
+this variant requires local certificates, two score-maximization witnesses and
+the weighted spectral bounds. The [integer checker](covariance.cpp) verifies the uniform
+scalar estimate separately. Lean does not yet verify the subdivision or
+produce these witnesses for every graph. The 0.7210 comparison above is
+independent of this experiment.
+
+| Step | Proof |
+| --- | --- |
+| Centered Pauli covariance and moving the center of the vertex square | [Covariance](QuantumXY/Covariance.lean), [Refined](QuantumXY/Refined.lean) |
+| State-independent edge estimate and three sufficient tests per box | [Deficit](QuantumXY/Deficit.lean), [Leaf](QuantumXY/Leaf.lean) |
+| Averaging both orientations and combining the two matching witnesses | [CovarianceBudget](QuantumXY/CovarianceBudget.lean), [MatchingGain](QuantumXY/MatchingGain.lean) |
+| Deterministic proof of the clock bound and explicit paired states in the moment model | [Packing](QuantumXY/Packing.lean), [Pairs](QuantumXY/Pairs.lean) |
+| Adaptive losses, switching from dual to computed scores, finite precision | [Adaptive](QuantumXY/Adaptive.lean), [LocalCheck](QuantumXY/LocalCheck.lean) |
+
+To replay the separate interval check after the standalone build, run
+
+```sh
+c++ -std=c++17 -O3 -ftrapv covariance.cpp -o .lake/covariance
+.lake/covariance
+```
+
 ## Replay
 
 Run the following inside `quantum-xy/`. The standalone Lake package pins Lean and Mathlib
@@ -135,8 +164,8 @@ python3 audit.py
 ```
 
 The [axiom audit](check_axioms.py) checks the [named theorems](Axioms.lean) and every declaration in every package module. It allows
-only `propext`, `Classical.choice` and `Quot.sound`. The two Python checks need only
-the standard library. [verify.py](verify.py) uses rational Bernstein subdivision,
+only `propext`, `Classical.choice` and `Quot.sound`. The Python code uses the standard
+library. The interval replay invoked by the audit also needs a C++17 compiler. [verify.py](verify.py) uses rational Bernstein subdivision,
 while Lean uses tangent lines, interpolation between endpoints and exact squares.
 [audit.py](audit.py) checks Pauli matrix identities, the entangled pair and the matching law, tests the audit against a missing module and an extra axiom, then runs [refinement.py](refinement.py).
 
