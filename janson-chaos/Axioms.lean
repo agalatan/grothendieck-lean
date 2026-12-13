@@ -11,8 +11,12 @@ import JansonChaos
 #print axioms Chaos.real_squared_excess
 #print axioms Chaos.real_squared_excess_strict
 #print axioms Chaos.realWick_moment_compare
+#print axioms Chaos.real_sharp
+#print axioms Chaos.sharpPoly_tendsto_integral
 #print axioms Chaos.vector_moment_compare
 #print axioms Chaos.vector_moment_isotropic
+#print axioms Chaos.gaussian_moment_trace
+#print axioms Chaos.vector_moment_trace
 #print axioms Chaos.pair_moment_compare
 #print axioms Chaos.complexWick_moment_compare
 #print axioms Chaos.Core.moment_compare_L2
@@ -37,6 +41,7 @@ import JansonChaos
 #print axioms Chaos.Core.Moments.moment_compare_strict
 #print axioms Chaos.Core.Moments.projection_moment
 #print axioms Chaos.Core.Moments.isotropic_moment
+#print axioms Chaos.Core.Moments.trace_moment
 #print axioms Chaos.Core.janson_countable
 #print axioms Chaos.Core.janson_L2
 #print axioms Chaos.Core.janson_L2_integral
@@ -111,3 +116,12 @@ import JansonChaos
 #print axioms Chaos.Core.Moments.polarized_phase_le
 #print axioms Chaos.Core.Moments.mehler_resolvent_le
 #print axioms Chaos.Core.Moments.polarized_excess_le
+#print axioms Chaos.density_endpoint
+#print axioms Chaos.density_endpoint_integrable
+#print axioms Chaos.Core.Entropy.density_endpoint_core
+#print axioms Chaos.Core.Entropy.densityLim_intervalIntegrable
+#print axioms Chaos.Core.Entropy.phase_eq_integral
+#print axioms Chaos.Core.Entropy.liftA_envelope
+#print axioms Chaos.Core.Density.planar_le
+#print axioms Chaos.Core.Density.tendsto_planar
+#print axioms Chaos.Core.Density.integral_profile

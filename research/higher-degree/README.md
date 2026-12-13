@@ -1,6 +1,6 @@
 # Higher-degree games: start here
 
-The proved lower bound K_G^ℂ > 1.4022581232 uses the cubic witness P₁,₀ − (756372/1000000)P₂,₁. Its scalar cap is 17828386647/25000000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
+The proved lower bound K_G^ℂ > 1.402258124 uses (P₁,₀ − (756372/1000000)P₂,₁ + νI)/(1+ν) with ν = 975/10000000000. Its scalar cap is 71313546549/100000000000. [Exact constants](../../docs/CONSTANTS.md#behind-the-lower-bound).
 
 **Research bound with the imaginary visible cubic.** Keeping the imaginary part of the visible cubic in the
 [coupled proof](sources/intercept-codex-0ee5/PROOF.md) gives, for $P-.78365Q+.08525S$ with scalar cap

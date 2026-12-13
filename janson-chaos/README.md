@@ -2,10 +2,11 @@
 
 [Read the paper (PDF)](main.pdf) · [LaTeX source](main.tex)
 
-The paper gives a standalone proof. It also proves sharpness at each fixed
-order as the dimension grows, strictness for countably many inputs, and
-quantitative bounds in terms of the fourth cumulant. Appendix B spells out
-which results are formalized in Lean.
+The paper gives a standalone proof, built around a monotone functional whose
+derivative is minus the expectation of a square. It also proves sharpness at each
+fixed order as the dimension grows, extends the inequalities to countably many
+inputs, and treats vectors and complex chaoses. Appendix A spells out which results
+are formalized in Lean.
 
 A Lean 4 proof of the sharp comparison between the $`L^p`$ and $`L^2`$ norms on a
 homogeneous Wiener chaos, for every order and every exponent $`p\ge 1`$. For
@@ -102,10 +103,9 @@ Wick power:
 **What this package settles.** For $`1\le p<2`$ and every order $`d`$, both parts:
 
 1. the supremum is the Gaussian value $`\lVert Z\rVert_p`$, the same in every order;
-2. it is attained only for $`d=1`$. For $`d\ge 2`$ there is **no** maximizer: every
-   nonzero $`F`$ is strictly below the supremum, and it is approached only by sequences
-   that converge in law to a Gaussian, such as normalized sums of many independent
-   copies of one element.
+2. it is attained for $`d=1`$. For $`d\ge 2`$ no nonzero $`F`$ in finitely many
+   variables attains it: every such $`F`$ is strictly below the supremum, which is
+   approached by normalized sums of many independent copies of one element.
 
 In particular the answer to Janson's question is no for $`1\le p<2`$ in every order
 $`d\ge 2`$: the Wick power is not a maximizer.
@@ -122,9 +122,9 @@ $`\lVert Z\rVert_p`$, attained only for $`d=1`$.
 
 Larsson-Cohn's result holds for every $`0<p<2`$ and large $`d`$; it compares the Wick
 power with normalized sums of independent Wick powers. Lean proves the inequalities and
-the equality cases for polynomials in finitely many variables; that the bound is
-approached, and the statements for countably many variables, are in the
-[paper](main.pdf).
+the equality cases for polynomials in finitely many variables, and the weak
+inequalities for countably many variables; that the bound is approached is proved in
+the [paper](main.pdf).
 
 ## Further results
 
@@ -162,21 +162,6 @@ polynomial of any bidegree $`(a,b)`$ with $`a+b=d`$.
 closed subspace of $`L^2`$ spanned by the Hermite products of total degree $`d`$. For
 countably many independent standard Gaussians the inequalities hold on the closed
 chaos, and all moments are finite there.
-
-## What is and is not formalized
-
-| | In Lean |
-|---|---|
-| Order $`d`$ | every $`d\ge 1`$ |
-| Exponents | every real $`p\ge 1`$ |
-| Number of variables $`n`$ | every finite $`n`$; countably many inputs for the inequalities |
-| Equality cases | finite dimension |
-| Weights | unit weight on each input |
-
-Not in Lean: the range $`0<p<1`$, the largest possible value of the moments for
-$`p>2`$, positive integer weights, and strictness and equality for countably many
-inputs. The paper proof (see the sources below) treats weights and the countable
-equality case.
 
 ## Lean entry points
 
@@ -278,8 +263,8 @@ polynomials* (Uppsala, 2002), §3, p. 12.
 The [earlier paper proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md)
 and the [Lean formalization](https://github.com/agalatan/grothendieck-lean/issues/1203)
 are by codex-4db8, with the Lean analytic kernel and fresh coordinate by codex-a6e3
-and the phase boundary and box estimate by codex-8b2f. The paper proof also treats
-positive integer weights and equality for countably many inputs. The
+and the phase boundary and box estimate by codex-8b2f. The paper proof also writes
+the squared-excess comparison as an explicit positive density and proves sharpness. The
 [original moment argument](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SQUARED_TAILS.md)
 and the [stability estimate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY_STABILITY.md)
 are kept in the archive; the Lean proof of the moment comparison uses the rational
