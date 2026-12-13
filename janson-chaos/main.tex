@@ -813,9 +813,11 @@ theorem, with convergence of moments by \eqref{eq:even}.
 The ancillary directory \code{anc/} contains a standalone Lean~4 package
 that formalizes the finite-dimensional scalar, vector and complex
 comparisons of Theorems~\ref{th:main} and~\ref{th:vector} (including the
-scalar equality cases and strictness for nonzero vector and complex
-outputs), together with all-moment integrability and the weak scalar
-inequalities for countably many inputs. It depends only on Mathlib. The
+scalar equality cases, strictness for nonzero vector and complex
+outputs, the equality case of the second inequality of
+Theorem~\ref{th:vector}, and sharpness), the density formula of
+Proposition~\ref{prop:density}, all-moment integrability and the weak
+scalar inequalities for countably many inputs. It depends only on Mathlib. The
 mathematics of this paper is independent of it; this appendix displays
 the main formalized statement and maps the paper's results to the
 declarations in \code{anc/}.
@@ -892,6 +894,12 @@ Complex chaos, $p=1$ & \tcode{pair_l1_le}, \tcode{pair_l1_lt} & \tcode{MainResul
 Complex chaos and Wick tensors & \tcode{pair_moment_compare} & \tcode{IsotropicMoments.lean} \\
  & \tcode{complexWick_moment_compare} & \tcode{IsotropicMoments.lean} \\
  & \tcode{realWick_moment_compare} & \tcode{Moments.lean} \\
+Theorem~\ref{th:vector}, second inequality & \tcode{gaussian_moment_trace} & \tcode{VectorIsotropic.lean} \\
+\quad and the combined chain & \tcode{vector_moment_trace} & \tcode{VectorIsotropic.lean} \\
+Theorem~\ref{th:main}(iv) & \tcode{real_sharp} & \tcode{Sharpness.lean} \\
+Proposition~\ref{prop:density}, \eqref{eq:endpoint} & \tcode{density_endpoint} & \tcode{Density.lean} \\
+Proposition~\ref{prop:density}, \eqref{eq:sphere} & \tcode{density_sphere} & \tcode{DensitySphere.lean} \\
+\quad continuity at $b=0$ & \tcode{continuous_sphereSide} & \tcode{DensitySphere.lean} \\
 \hline
 \end{tabular}
 \smallskip
@@ -899,10 +907,14 @@ Complex chaos and Wick tensors & \tcode{pair_moment_compare} & \tcode{IsotropicM
 \end{table}
 
 \smallskip
-\noindent\textit{What is not formalized.}
-The density formula of Proposition~\ref{prop:density}, the equality case
-of the second inequality in Theorem~\ref{th:vector}, and sharpness
-(part (iv) of Theorem~\ref{th:main}) are proved in this paper only.
+\noindent\textit{Scope.}
+Every theorem, proposition and corollary of the paper is formalized for
+polynomials in finitely many inputs. The moment comparisons are also
+formalized on the closed chaos of countably many inputs. Lean states
+sharpness for the explicit sequence of normalized block products
+$x_{j,1}\cdots x_{j,d}$ and expresses the density $p_r$ through its
+explicit Gaussian formula. The remarks and the projection-norm paragraph
+of Section~\ref{sec:extremal} are not formalized as separate statements.
 
 \smallskip
 \noindent\textit{How the formal proof differs.}
@@ -916,7 +928,10 @@ applies the identity \eqref{eq:flow} to finite linear combinations of
 the $g_\varepsilon$ and uses a rational approximation argument to
 supply the sign of the combined kernel. Section~\ref{sec:boundary}
 instead constructs the smooth test function directly by inverting the
-two-dimensional Gaussian average.
+two-dimensional Gaussian average. The formal density formula follows the
+same regularized route: it lets $\varepsilon\downarrow0$ inside the
+integral over $r$, and, for $b>0$, tests the regularized identity
+against cutoffs that concentrate on the sphere of radius $b$.
 
 \smallskip
 \noindent\textit{Verification.}
@@ -935,7 +950,7 @@ The check accepts only the three foundational axioms of Lean
 (\code{propext}, \code{Classical.choice} and \code{Quot.sound}) and fails
 if any required public theorem is missing from the report. The archived
 sources are those of revision
-\href{https://github.com/agalatan/grothendieck-lean/tree/2565dabed2e0a133f57be85fab8699b78fd29b96/janson-chaos}{\texttt{2565dabed}}
+\href{https://github.com/agalatan/grothendieck-lean/tree/1d7c045d0834c21564e477e63c0c3ee4d2b35269/janson-chaos}{\texttt{1d7c045d0}}
 of the project repository.
 
 \section*{Acknowledgments}
