@@ -35,9 +35,10 @@ class CheckAxiomsTests(unittest.TestCase):
         return code, stdout.getvalue(), stderr.getvalue()
 
     def report(self, mode="default"):
-        required, _ = CHECKER.audit_policy(mode)
-        return "".join(f"'{name}' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
-                       for name in sorted(required))
+        filename = "UpperAxioms.lean" if mode == "upper" else "Axioms.lean"
+        commands = (ROOT / "scratch" / filename).read_text().splitlines()
+        return "".join(f"'{line.split()[2]}' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+                       for line in commands if line.startswith("#print axioms "))
 
     def test_existing_policy_headlines_and_native_restrictions(self):
         headlines = {"Grothe.Statement.main_bounds",
@@ -118,9 +119,37 @@ class CheckAxiomsTests(unittest.TestCase):
     def test_each_mode_rejects_missing_required_result(self):
         for mode in ("default",) + MODES:
             with self.subTest(mode=mode):
-                text = self.report(mode).split("\n", 1)[1]
+                name = min(CHECKER.audit_policy(mode)[0])
+                text = "".join(line for line in self.report(mode).splitlines(keepends=True)
+                               if not line.startswith(f"'{name}' "))
                 args = [] if mode == "default" else [f"--{mode}"]
-                self.assertEqual(self.run_main(args, text)[0], 1)
+                code, stdout, _ = self.run_main(args, text)
+                self.assertEqual(code, 1)
+                self.assertIn(f"MISSING from the report: {name}", stdout)
+
+    def test_require_all_print_commands_independently_of_headlines(self):
+        for mode in ("default",) + MODES:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                scratch = Path(tmp) / "scratch"
+                scratch.mkdir()
+                filename = "UpperAxioms.lean" if mode == "upper" else "Axioms.lean"
+                source = (ROOT / "scratch" / filename).read_text()
+                args = [] if mode == "default" else [f"--{mode}"]
+                with patch.object(CHECKER, "ROOT", tmp):
+                    # Dropping an entire final record leaves a well-formed prefix.
+                    (scratch / filename).write_text(source + "\n#print axioms Test.extra'\n")
+                    code, stdout, _ = self.run_main(args, self.report(mode))
+                    self.assertEqual(code, 1)
+                    self.assertIn("MISSING from the report: Test.extra'", stdout)
+                    complete = self.report(mode) + "'Test.extra'' does not depend on any axioms\n"
+                    self.assertEqual(self.run_main(args, complete)[0], 0)
+                    # A stale report must not conceal removal of a required command.
+                    name = min(CHECKER.audit_policy(mode)[0])
+                    lines = [line for line in source.splitlines() if line != f"#print axioms {name}"]
+                    (scratch / filename).write_text("\n".join(lines))
+                    code, stdout, _ = self.run_main(args, self.report(mode))
+                    self.assertEqual(code, 1)
+                    self.assertIn(f"MISSING #print axioms command for required theorem: {name}", stdout)
 
     def test_each_mode_rejects_foreign_axiom(self):
         extra = "'Test.foreign' depends on axioms: [sorryAx]\n"
