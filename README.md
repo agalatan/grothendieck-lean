@@ -3,7 +3,7 @@
 This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
 
 $$
-1.402258124 < K_G^{\mathbb C} \le 1.4044791474 < 1/\gamma^\dagger = 1.40457593\ldots
+1.402258124 < K_G^{\mathbb C} \le 1.4043353147 < 1/\gamma^\dagger = 1.40457593\ldots
 $$
 
 $K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
@@ -16,10 +16,10 @@ value.
 | | value | theorem |
 |---|---|---|
 | lower bound | $1.402258124 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
-| upper bound | $K_G^{\mathbb C} \le 1.4044791474$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
+| upper bound | $K_G^{\mathbb C} \le 1.4043353147$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 | Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
-The two bounds are about 0.00223 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
+The two bounds are about 0.00208 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
 parameters behind it and the other numbers that appear in the repository (earlier bounds, thresholds, targets).
 Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Result.lean) ·
 [the definitions they are stated with](Grothe/Statement.lean).
@@ -33,7 +33,7 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402258124 < K}$ | $\mathbf{K\le 1.4044791474}$ |
+| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402258124 < K}$ | $\mathbf{K\le 1.4043353147}$ |
 
 ## Haagerup's value is a strict upper bound
 
@@ -50,8 +50,8 @@ where $1/\gamma^\dagger$ is the value that Haagerup proposed in 1987.
 - **The Lean proof.** The article's ancillary folder [`haagerup-article/anc/`](haagerup-article/anc) is a
   Lean package of its own that proves the article's bound without hypotheses. The article is frozen: it states
   its own bound and is not updated when the bounds of this repository change. The upper bound of `main_bounds`
-  adds bivariate resmoothed-cell, phase and reflected-tiger preprocessors to those channels
-  ([the upper bound](#the-upper-bound)).
+  adds bivariate polynomial preprocessors and weighted-$L^2$ Wick projection tails on refitted smoothed Cayley and
+  phase-corrected wide dyadic cell maps ([the upper bound](#the-upper-bound)).
   [Build instructions and trust](haagerup-article/anc/README.md) · [The article's exact bound](docs/CONSTANTS.md#other-numbers-you-will-meet).
 - **How it was found.** The construction was found by numerical optimisation with the assistance of AI systems,
   at the end of this project; the search is not part of the proof.
@@ -92,9 +92,9 @@ definitions, so reading it is enough to know what the theorems say:
 - `Grothe.Statement.main_bounds`: the two bounds of the table above, as the rationals given there. Since
   $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds, the first part says that every $K$ with `IsBound K`
   is above the lower bound.
-- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 30 / 712007723234358754079090906603)`: for every finite complex matrix
-  $A$, $V(A) \le 1.4044791473011\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
-  `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4044791474$.
+- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 24 / 712080647398869902808637)`: for every finite complex matrix
+  $A$, $V(A) \le 1.4043353146204\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
+  `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4043353147$.
 - $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
   this target.
 - `Grothe.Statement.half_tilt_endpoint` proves $100000000000/71313546549 \le K_G^{\mathbb C}$.
@@ -136,9 +136,9 @@ $B=71313546549/100000000000$, so $1/B=100000000000/71313546549$.
 
 ### The upper bound
 
-The certificate mixes bivariate preprocessors on a closed-form rational-Chebyshev algebraic unit-disk Cayley cell map (`cayleyTCellRows`, `Grothe/Upper/Bivariate/CayleySmoothedTable.lean`, through cutoff index `340` from `36,288` integer harmonic coefficients in `Grothe/Upper/Rounding/Data/CayleyTCellData.lean` with second-coordinate polynomials `Q(X)` of degree up to `57` in `X = t^2` and `Q(0) = 0`) and a wide dyadic 32-bit reflected-tiger vortex map (`wideTigMuList`, `Grothe/Upper/Bivariate/WideTigerOverlap.lean`).
+The certificate mixes a quartic bivariate channel (`Grothe/Upper/Weighted/QuarticChannel.lean`, odd polynomial preprocessors of degrees up to `959` and `839` on a refitted smoothed algebraic unit-disk Cayley cell map through head cutoff `1920`, with depth-10 Estrin Taylor-model contours and projected-mode residual credit) and two reflected cubic channels (`Grothe/Upper/Weighted/ReflChannel.lean`, bivariate reflected cubics `(-R_{19995/20000}, R_{18582/20000})` and `(-R_{19995/20000}, R_{18583/20000})` on a refitted phase-corrected wide dyadic cell map through head cutoff `4500` and weighted-$L^2$ Wick projection degree `8800`), generated from `data/upper-weighted/` by `tools/gen_upper_weighted.py`.
 
-Every new disk positivity check, Hardy circle budget, and rational tail comparison reduces in Lean's kernel (`TaylorHardy`). The transfer takes absolute values after summing all interval heads, then adds their weighted tail caps. The resulting factor is `10^30 / 712007723234358754079090906603`. [Bivariate mixture](Grothe/Upper/Bivariate/Bound.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
+The analytic weighted-$L^2$ Schur bounds, rectangular and phase-split tails, symmetric-power Frobenius and dyadic Wick projection bounds, and fast Laguerre/Chebyshev transform soundness theorems are checked in Lean's kernel (`Grothe/Upper/Weighted/`). The transfer takes absolute values after summing the weighted heads, then adds the head-error and tail caps. The resulting factor is `10^24 / 712080647398869902808637`. [Weighted mixture](Grothe/Upper/Weighted/WeightedBound.lean) · [Certificate](Grothe/Upper/Weighted/Cert/Final.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
 
 ### What the computer checks and what is trusted
 
@@ -152,8 +152,8 @@ Every new disk positivity check, Hardy circle budget, and rational tail comparis
   allowed facts are listed in `data/axioms/native.txt`: for the lower bound, the Rice, radial and slice enclosures,
   sector slabs, vertices and interpolation grids, row checks, and node caps (chord nodes, ranges of nodes, pieces and their coverage); for the upper
   bound, the cell witnesses, the overlap tables, the weighted head with the lower bounds of the linear
-  coefficients, the disk and circle-mean checks of the first channel, the Cayley harmonic bound (`Grothe.Upper.Data.cayley_harm_ok`), the resmoothed Cayley overlap table (`Grothe.Upper.Bivariate.cayley_tcell_rows_ok`), the wide reflected-tiger witness and overlap table (`Grothe.Upper.Data.wide_tig_sos_ok`, `Grothe.Upper.Bivariate.wide_tig_mu_ok`), and the mixed head and
-  Parseval energy floors (`Grothe.Upper.Bivariate.budgets_ok`). The mass row and the envelope of the lower bound,
+  coefficients, the disk and circle-mean checks of the first channel, the Cayley harmonic bound (`Grothe.Upper.Data.cayley_harm_ok`), the resmoothed Cayley overlap table (`Grothe.Upper.Bivariate.cayley_tcell_rows_ok`), the wide reflected-tiger witness and overlap table (`Grothe.Upper.Data.wide_tig_sos_ok`, `Grothe.Upper.Bivariate.wide_tig_mu_ok`), the bivariate mixed head and
+  Parseval energy floors (`Grothe.Upper.Bivariate.budgets_ok`), and the sharded quartic and reflected head, tail, cell and budget checks of the weighted-$L^2$ projection certificate (`Grothe.Upper.Weighted.Cert.*`). The mass row and the envelope of the lower bound,
   the remaining disk and circle-mean checks and the rational tail comparisons reduce in the kernel. The precise list is in the axiom report.
 - **The axiom report** is produced and checked by
   `lake env lean scratch/Axioms.lean | python3 scripts/check_axioms.py`. The check fails if a theorem of
@@ -174,7 +174,7 @@ Every new disk positivity check, Hardy circle budget, and rational tail comparis
 |---|---|
 | `Grothe/Statement.lean`, `Grothe/StatementBridges.lean` | the statement (definitions only) and what its targets say about the constant |
 | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` | the theorem `main_bounds` with both bounds; the upper bound |
-| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (channels, transfer theorem, interval and Hardy soundness, cell data), `Certificate/` (parameters, head, contour of the first channel, unequal cutoffs), `Bivariate/` (the bivariate channels, generated from `data/upper-bivar/`: contours, mixed head, transfer, `isBound`), `Result.lean` |
+| `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (channels, transfer theorem, interval and Hardy soundness, cell data), `Certificate/` (parameters, head, contour of the first channel, unequal cutoffs), `Bivariate/` (the bivariate channels, generated from `data/upper-bivar/`), `Weighted/` (the weighted-$L^2$ Wick projection proof and sharded `Cert/` generated from `data/upper-weighted/`), `Result.lean` |
 | `haagerup-article/` | the article, frozen, with its own Lean package under `anc/` |
 | `Grothe/Transfer.lean` | `IsGrothendieckBound`, dominated kernels, the transfer inequality |
 | `Grothe/Lower/` | the lower certificate: its checker in exact rational arithmetic with the soundness of rows, Stein cuts, the mass row and the envelope; the generated row data; the transfer to finite matrices |

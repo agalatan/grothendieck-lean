@@ -1,3 +1,5 @@
+Grothe.Upper.Weighted.Cert.weighted_isBound
+Grothe.Upper.Weighted.Cert.weighted_isBound_exact
 Grothe.Upper.bound
 Grothe.Upper.mem_bivarT_cayleySmoothedK
 Grothe.Upper.mem_bivarT_smoothed

@@ -1,15 +1,14 @@
+import Grothe.Upper.Weighted.ShardKernel
 import Grothe.Upper.Weighted.QuarticChannel
 import Grothe.Upper.Weighted.ReflChannel
 
 set_option warningAsError true
 
 /-!
-# Uniform `Bool` shard checks of the weighted upper-bound certificate
+# Soundness Unpacking of `ShardKernel` Checks
 
-Each generated certificate shard (`Grothe.Upper.Weighted.Cert.*`) states one of the checks below
-`= true` by `native_decide`, with the recorded output literal as an argument.  The `_spec`
-lemmas unpack such a check into the `(true, _)` equations consumed by the channel theorems of
-`ReflChannel` and `QuarticChannel`.
+Unpacks the computable `Bool` shard predicates of `Grothe/Upper/Weighted/ShardKernel.lean` into
+the `(true, _)` equations consumed by `ReflChannel` and `QuarticChannel`.
 
 Agent-ID: gemini-753f
 -/
@@ -20,67 +19,6 @@ open Finset
 open Grothe.Upper Grothe.Upper.Data Grothe.Upper.Kernel Grothe.Upper.Kernel.WideCell
 open Grothe.Upper.Kernel.CayleyCell
 open Grothe.Upper.Weighted.LaguerreKernel Grothe.Upper.Weighted.FastTransformKernel
-
-/-- Lag rows of angular order `a` inside the output of `normLagMulti58` on `keys`. -/
-def lagMapOf (keys : List ℕ) (rows : Array (Array (Array Int))) (a : ℕ) : Array (Array Int) :=
-  rows.getD (keys.idxOf a) #[]
-
-/-- Reflected head shard: lag rows for the orders `aOrds`/`bOrds` and the fast same-parity
-kernel at cutoff `4500` (fast rate `19995 / 20000`, slow rates `18582, 18583 / 20000`). -/
-def reflHeadShardOK (cParams : Array Int) (isOdd : Bool) (aOrds bOrds mIdxs : List ℕ)
-    (out0 out1 : Array Int) : Bool :=
-  let r1 := normLagMulti58 8960 1 1 wideTigU1 (aOrds.map fun a ↦ (a, 4500))
-  let r2 := normLagMulti58 8960 1 1 wideTigU2 (bOrds.map fun b ↦ (b, 4500))
-  r1.1 && r2.1 &&
-    fastReflSameParityHorner 11 4500 20000 19995 18582 18583 isOdd mIdxs (lagMapOf aOrds r1.2)
-      (lagMapOf bOrds r2.2) (reflModeColsOf cParams) == (true, out0, out1)
-
-/-- Reflected cells check (shared by all reflected shards). -/
-def reflCellsOK (cParams : Array Int) : Bool :=
-  (buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr).1
-
-/-- Reflected tail shard: projected original energies of the modes `mList`
-(projection degree `8800`). -/
-def reflTailShardOK (cParams : Array Int) (mList : List ℕ) (proj : Array Int) : Bool :=
-  let rc := buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr
-  let rl := normLagMulti58 9216 99 100 wideTigU1 (mList.map fun m ↦ (m, (8800 - m) / 2 + 1))
-  rl.1 && (reflTailOrigProjShard mList rl.2 rc.2.1 rc.2.2).2 == proj
-
-/-- Weight rows `xw`, `yw` of the reflected tail. -/
-def reflTailXW : Array Int := (normLagOrder58 9216 99 100 wideTigU1 0 1).2.getD 0 #[]
-/-- Weight row `yw` of the reflected tail. -/
-def reflTailYW : Array Int := (normLagOrder58 9216 1 2 wideTigU2 0 1).2.getD 0 #[]
-
-/-- Reflected tail weighted original energy (upper rounding). -/
-def reflTailOrigOK (cParams : Array Int) (origHi : Int) : Bool :=
-  let rc := buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr
-  (normLagOrder58 9216 99 100 wideTigU1 0 1).1 && (normLagOrder58 9216 1 2 wideTigU2 0 1).1 &&
-    reflWeightedOrigHi reflTailXW reflTailYW (reflOrigFull rc.2.1 rc.2.2) == origHi
-
-/-- Quartic head shard of grades `[kLo, kHi)` with numerators floor-divided to scale `2 ^ 90`. -/
-def quarticHeadShardOK (sines pInts qInts : Array Int) (cNum sNum hDen : ℕ)
-    (cInt sInt nuInt : ℤ) (kLo kHi : ℕ) (nums90 : Array Int) : Bool :=
-  let rc := buildQuarticCre33 25600 sines
-  let rl := normLagMulti58 3584 1 1 cayleyTCellU ((List.range 18).map fun a ↦ (a, 1920))
-  let re := fastQuarticEnergyShard 1920 60 kLo kHi cNum sNum hDen cInt sInt nuInt
-    (buildQuarticBand33 8 1920 rl.2 rc.2)
-  rc.1 && rl.1 && re.1 &&
-    (quarticHeadShardNumerators 1920 kLo kHi pInts qInts re.2).map
-      (fun z ↦ z / ((2 : ℤ) ^ 26 * (10 : ℤ) ^ 195)) == nums90
-
-/-- Quartic tail: three contour blocks, cells, lag rows, phase correlation and tail credit. -/
-def quarticTailOK (ctQ stQ seQ : ℚ) (pl ql : List ℚ) (sines : Array Int) (k : ℕ)
-    (steps1 steps2 steps3 : List ℕ) (corrLo credit : Int) : Bool :=
-  let rc := buildQuarticCre33 25600 sines
-  let rl := normLagMulti58 2048 21 25 cayleyTCellU ((List.range 7).map fun a ↦ (a, 376))
-  ContourKernel.weightedQ1Block1OK ctQ stQ seQ pl ql (101500 / 100000) (42 / 100) (165 / 100)
-      k steps1 &&
-    ContourKernel.weightedQ1Block2OK ctQ stQ seQ pl ql (100496 / 100000) (42 / 100) (220 / 100)
-      k steps2 &&
-    ContourKernel.weightedQ1Block3OK ctQ stQ seQ pl ql (100338 / 100000) (42 / 100) (225 / 100)
-      k steps3 &&
-    rc.1 && rl.1 && quarticPhaseCorrLo rl.2 rc.2 == corrLo &&
-      quarticTailCredit rl.2 rc.2 == credit
 
 /-! ### Unpacking -/
 
