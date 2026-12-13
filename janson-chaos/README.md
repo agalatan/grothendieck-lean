@@ -2,19 +2,15 @@
 
 [Read the paper (PDF)](main.pdf) · [LaTeX source](main.tex)
 
-The paper gives a standalone proof, built around a monotone functional whose
-derivative is minus the expectation of a square. It also proves sharpness at each
-fixed order as the dimension grows, extends both the weak and strict inequalities to
-countably many inputs, and treats vectors and complex chaoses. Every numbered theorem
-and proposition of the paper is formalized in Lean in full (both for polynomials in
-finitely many inputs and on the closed chaos of countably many inputs, including the
-Euler gamma constant and complex bidegree sharpness); Appendix A maps each one to its
-declaration and lists the few unnumbered remarks that are not separate Lean statements.
+The paper gives a standalone proof of the sharp moment comparisons for real,
+vector and complex Gaussian chaoses. It proves strictness even for countably
+many inputs and shows how to approach the optimal constants in every real
+order and complex bidegree. For $`1\le p<2`$ the result answers a question
+that Svante Janson left open in *Gaussian Hilbert Spaces* (1997).
 
-A Lean 4 proof of the sharp comparison between the $`L^p`$ and $`L^2`$ norms on a
-homogeneous Wiener chaos, for every order and every exponent $`p\ge 1`$. For
-$`1\le p<2`$ it answers a question that Svante Janson left open in *Gaussian Hilbert
-Spaces* (1997).
+The accompanying Lean 4 package proves the comparisons, the sharpness results
+and the density formula. Appendix A maps these results to Lean declarations
+and explains where the two proofs take different routes.
 
 ## What is proved
 
@@ -43,7 +39,7 @@ p>2:&\qquad \lVert F\rVert_p\;\ge\;\lVert Z\rVert_p\,\lVert F\rVert_2 .
 For $`p\ne 2`$, **equality holds if and only if $`d=1`$ or $`F=0`$**. In every order
 $`d\ge 2`$ both inequalities are strict for $`F\ne 0`$.
 
-In other words, on the chaos of order $`d`$:
+For $`F\ne0`$ in the chaos of order $`d`$, the ratio has the following sharp bounds.
 
 | Exponent | The ratio $`\lVert F\rVert_p/\lVert F\rVert_2`$ | The Gaussian value $`\lVert Z\rVert_p`$ is |
 |---|---|---|
@@ -51,11 +47,10 @@ In other words, on the chaos of order $`d`$:
 | $`p=2`$ | equals $`1`$ | attained by every $`F`$ |
 | $`p>2`$ | is at least $`\lVert Z\rVert_p`$ | the **infimum**; a minimum only for $`d=1`$ |
 
-For $`d=1`$ every $`F`$ is itself Gaussian, so the ratio equals $`\lVert Z\rVert_p`$. For
-$`d\ge 2`$ no $`F\ne0`$ reaches the Gaussian value, but normalized sums of many
-independent copies of one element come arbitrarily close to it, by the central limit
-theorem ([`real_sharp`](Chaos/Sharpness.lean) in Lean). The Lean development also proves
-the inequalities and the equality cases.
+For $`d=1`$ every $`F`$ is Gaussian. For $`d\ge 2`$ and $`p\ne 2`$, no
+nonzero $`F`$ reaches the Gaussian value. Normalized sums of products of
+independent Gaussians approach it as the number of inputs grows
+([`real_sharp`](Chaos/Sharpness.lean)).
 
 The first case at $`p=1`$, where $`\lVert Z\rVert_1=\sqrt{2/\pi}`$:
 
@@ -80,9 +75,10 @@ proofs, importing only Mathlib) and the statements in `Chaos/MainResult.lean` an
 
 ## The extremal problem
 
-Fix the order $`d`$ and an exponent $`p`$, and let $`\mathcal H_d`$ be the Wiener chaos
-of order $`d`$ (any number of variables). All $`L^p`$ norms are equivalent on
-$`\mathcal H_d`$, so the ratio $`\lVert F\rVert_p/\lVert F\rVert_2`$ is bounded there.
+Let $`\mathcal H_d`$ be the closed Wiener chaos of order $`d\ge1`$ generated
+by countably many independent standard real Gaussians. The extrema below
+allow arbitrarily many inputs. For each $`1\le p<\infty`$ the $`L^p`$
+and $`L^2`$ norms are equivalent on $`\mathcal H_d`$.
 The extremal problem has two parts:
 
 1. **The value.** What is the supremum of $`\lVert F\rVert_p/\lVert F\rVert_2`$ over
@@ -132,15 +128,17 @@ order ([`real_sharp`](Chaos/Sharpness.lean)) and every complex bidegree
 
 ## Further results
 
-**A stronger comparison.** With $`u_+=\max(u,0)`$, for every threshold $`b>0`$
+**A stronger comparison.** Write $`u_+=\max(u,0)`$ and
+$`\sigma=\lVert F\rVert_2`$. For every threshold $`b>0`$ we have
 
 ```math
 \mathbb E\bigl(\lvert F\rvert-b\bigr)_+^2\;\ge\;\mathbb E\bigl(\sigma\lvert Z\rvert-b\bigr)_+^2 ,
 ```
 
-strictly when $`d\ge 2`$ and $`F\ne 0`$. This compares squared excesses; individual tail
-probabilities need not be ordered. The moment comparison follows from it by
-integrating in $`b`$.
+strictly when $`d\ge 2`$ and $`F\ne 0`$. This compares squared excesses.
+Individual tail probabilities need not be ordered. Integration in $`b`$ gives
+the moment comparisons for $`p>1`$, $`p\ne 2`$. At $`p=1`$ the paper uses
+the right derivative of the gap at zero.
 
 **Two components and complex chaos.** For $`Q=F+iG`$ with $`F`$ and $`G`$ in the same
 chaos (they may be dependent), at $`p=1`$
@@ -156,8 +154,10 @@ hold against a standard complex Gaussian with the same second moment.
 satisfies the same two directions against a centered Gaussian vector with the same
 covariance (which may be singular). For vectors and complex outputs the
 comparisons are strict when $`d\ge 2`$, $`p\ne 2`$ and the output is nonzero.
-The second comparison, against the isotropic value, is an equality exactly when the
-covariance is scalar ([`gaussian_moment_trace`](Chaos/VectorIsotropic.lean)).
+For $`p\ne 2`$ the covariance-matched Gaussian and the isotropic Gaussian of the
+same total variance have equal absolute moments exactly when the covariance is
+scalar ([`gaussian_moment_trace`](Chaos/VectorIsotropic.lean)). At $`p=2`$ all
+three second moments equal the trace of the covariance.
 
 **Explicit presentations.** Everything above holds for the Wick polynomial of an
 arbitrary real tensor of order $`d`$ (no symmetry assumed) and for the complex Wick
@@ -181,10 +181,10 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
 | Real and complex Wick polynomials | [`realWick_l1_le`, `complexWick_l1_le`](Chaos/MainResult.lean), [`realWick_moment_compare`](Chaos/Moments.lean), [`pair_moment_compare`, `pair_moment_compare_gamma`, `complexWick_moment_compare`, `complexWick_moment_compare_gamma`, `integral_norm_stdComplexCoord_rpow`](Chaos/IsotropicMoments.lean) |
 | Finite vector of real chaoses | [`vector_moment_compare`](Chaos/VectorMoments.lean) (covariance form), [`vector_moment_isotropic`](Chaos/IsotropicMoments.lean) (total second moment only) |
 | Closed Hermite subspace in finite dimension | [`Core.janson_L2`](Chaos/Core/EntropyL2.lean), [`Core.moment_compare_L2`, `Core.squared_excess_L2`](Chaos/Core/MomentCountable.lean), [`Core.wienerChaos_orthogonal`](Chaos/Core/EntropyRepresentation.lean) |
-| Sharpness in each real order and complex bidegree | [`real_sharp`, `complexWick_sharp`](Chaos/Sharpness.lean): normalized block products approach every Gaussian moment and squared excess |
-| Gaussian vector against the isotropic value | [`gaussian_moment_trace`, `vector_moment_trace`](Chaos/VectorIsotropic.lean), with equality exactly for scalar covariance |
+| Sharpness in each real order and complex bidegree | [`real_sharp`, `complexWick_sharp`](Chaos/Sharpness.lean): normalized block sums approach the Gaussian moments and, in the real case, the squared excesses |
+| Gaussian vector against the isotropic value | [`gaussian_moment_trace`, `vector_moment_trace`](Chaos/VectorIsotropic.lean). For $`p\ne 2`$ the Gaussian comparison is an equality exactly for scalar covariance. |
 | Exact density formula (paper, Proposition 3.2) | [`density_endpoint`](Chaos/Density.lean) for the first-moment deficit; [`density_sphere`, `continuous_sphereSide`, `tendsto_gap_div`](Chaos/DensitySphere.lean) for the squared-excess gap |
-| Countable Gaussian family (scalar, vector, complex, strict) | [`real_l1_countable`, `real_l1_lt_countable`, `real_squared_excess_countable`, `real_squared_excess_strict_countable`, `janson_moments_countable`, `vector_moment_compare_countable`, `vector_moment_trace_countable`, `vector_moment_isotropic_countable`, `pair_moment_compare_countable_gamma`, `pair_l1_countable`](Chaos/Countable.lean) |
+| Countable Gaussian family (scalar, vector, complex, strict) | [`real_l1_countable`, `real_l1_lt_countable`, `real_squared_excess_countable`, `real_squared_excess_strict_countable`, `real_squared_excess_eq_iff_countable`, `janson_moments_countable`, `vector_moment_compare_countable`, `vector_moment_trace_countable`, `vector_moment_isotropic_countable`, `pair_moment_compare_countable_gamma`, `pair_l1_countable`](Chaos/Countable.lean) |
 
 ## How the proof works
 
