@@ -21,7 +21,7 @@ REQUIRED = {
     "QuantumXY.negative_phase",
     "QuantumXY.excess_nonneg",
     "QuantumXY.edge_scalar",
-    "QuantumXY.endpoint_scalar",
+    "QuantumXY.phase_floor",
     "QuantumXY.edge_cost",
     "QuantumXY.edge_loss",
     "QuantumXY.Graph.schur",
@@ -42,6 +42,9 @@ REQUIRED = {
     "QuantumXY.Pauli.variance",
     "QuantumXY.Pauli.spin",
     "QuantumXY.Pauli.gram",
+    "QuantumXY.AbsPhase.lower",
+    "QuantumXY.Phase.upper",
+    "QuantumXY.Graph.enhanced_le_paired",
     "QuantumXY.Pauli.approximation",
 }
 

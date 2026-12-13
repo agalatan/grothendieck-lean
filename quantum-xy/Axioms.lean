@@ -7,7 +7,7 @@ import QuantumXY
 #print axioms QuantumXY.negative_phase
 #print axioms QuantumXY.excess_nonneg
 #print axioms QuantumXY.edge_scalar
-#print axioms QuantumXY.endpoint_scalar
+#print axioms QuantumXY.phase_floor
 #print axioms QuantumXY.edge_cost
 #print axioms QuantumXY.edge_loss
 #print axioms QuantumXY.Graph.schur
@@ -28,4 +28,7 @@ import QuantumXY
 #print axioms QuantumXY.Pauli.variance
 #print axioms QuantumXY.Pauli.spin
 #print axioms QuantumXY.Pauli.gram
+#print axioms QuantumXY.AbsPhase.lower
+#print axioms QuantumXY.Phase.upper
+#print axioms QuantumXY.Graph.enhanced_le_paired
 #print axioms QuantumXY.Pauli.approximation

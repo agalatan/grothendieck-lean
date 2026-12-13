@@ -4,7 +4,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 /-! Gaussian phase rounding. The input is the published series identity.
-The four supporting lines below are proved directly from the first eight terms. -/
+The supporting lines below are proved directly from the first eight terms. -/
 noncomputable section
 namespace QuantumXY
 
@@ -78,7 +78,7 @@ private lemma support_le (hf : Phase F) {r t : ℝ} (hr : 0 ≤ r)
     positivity
 
 set_option maxHeartbeats 1500000 in
-/-- Inequality (6). The single supporting line at 0.6171 suffices on [0,1]. -/
+/-- The single supporting line at 0.6171 suffices on [0,1]. -/
 theorem excess_nonneg (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
     0 ≤ excess F t := by
   rcases le_total t 0 with h | h
@@ -89,23 +89,9 @@ theorem excess_nonneg (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
   linarith
 
 set_option maxHeartbeats 1500000 in
-lemma line82 (hf : Phase F) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    -15939/100000 + 21703/100000*t ≤ excess F t := by
-  refine le_trans ?_ (support_le hf (by norm_num : (0 : ℝ) ≤ 82/100) ht ht')
-  norm_num [support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 1500000 in
-lemma line72 (hf : Phase F) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    -5664/100000 + 8433/100000*t ≤ excess F t := by
-  refine le_trans ?_ (support_le hf (by norm_num : (0 : ℝ) ≤ 72/100) ht ht')
-  norm_num [support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 1500000 in
-lemma line70 (hf : Phase F) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    -4279/100000 + 6482/100000*t ≤ excess F t := by
-  refine le_trans ?_ (support_le hf (by norm_num : (0 : ℝ) ≤ 70/100) ht ht')
+lemma line65 (hf : Phase F) {t : ℝ} (ht : 632/1000 ≤ t) (ht' : t ≤ 1) :
+    23/1000*(t-632/1000) ≤ excess F t := by
+  refine le_trans ?_ (support_le hf (by norm_num : (0 : ℝ) ≤ 65/100) (by linarith) ht')
   norm_num [support, α, Finset.sum_range_succ, coeff]
   linarith
 

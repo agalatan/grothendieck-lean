@@ -1,97 +1,119 @@
 import QuantumXY.Phase
-import Mathlib.Analysis.Real.Sqrt
 
-/-! The scalar allowance for an edge. On each interval the appropriate quartic
-lies above its secant. This gives a short exact alternative to Bernstein subdivision. -/
+/-! The partially entangled pair has Schmidt weights 15 and 2, normalized
+by √229. Its transverse correlation is 60/229 and each marginal loses 8/229.
+Only two intervals, with a common endpoint 79/125, are needed. -/
 noncomputable section
 namespace QuantumXY
 
-private def quartic (f g x : ℝ) : ℝ :=
-  (f-g*x^2)*(1+x)^2 - A*(1-x^2) + B
+def loss : ℝ := 8/229
+def boost : ℝ := 60/229
+def beta (t : ℝ) : ℝ := (1+t)/2
+def phaseFloor (t : ℝ) : ℝ := 7/11*(1+(31/50)*(2*t-31/50)/3)
+def reward (t : ℝ) : ℝ := boost * phaseFloor t + loss * (1+t)
 
-private lemma secant {f g l r x : ℝ} (hl : 0 ≤ l) (hlr : l < r)
-    (hx : l ≤ x) (hx' : x ≤ r) (hg : 0 ≤ g)
-    (hl' : 0 ≤ quartic f g l) (hr' : 0 ≤ quartic f g r)
-    (hq : 0 ≤ g - f - A + 2*g*(l+r) + g*(l^2+l*r+r^2)) :
-    0 ≤ quartic f g x := by
-  let q := g - f - A + 2*g*(l+r) + g*(l^2+l*r+r^2)
-  have hr := hl.trans hlr.le
-  have hx0 := hl.trans hx
-  have h : 0 ≤ q + g*(2+l+r)*x + g*x^2 :=
-    add_nonneg (add_nonneg hq (by positivity)) (by positivity)
-  apply nonneg_of_mul_nonneg_right _ (sub_pos.mpr hlr)
-  rw [show (r-l)*quartic f g x =
-    (r-x)*quartic f g l + (x-l)*quartic f g r +
-    (r-l)*(x-l)*(r-x)*(q + g*(2+l+r)*x + g*x^2) by unfold q quartic; ring]
-  exact add_nonneg (add_nonneg (mul_nonneg (sub_nonneg.mpr hx') hl')
-    (mul_nonneg (sub_nonneg.mpr hx) hr')) (mul_nonneg (mul_nonneg
-      (mul_nonneg (sub_nonneg.mpr hlr.le) (sub_nonneg.mpr hx)) (sub_nonneg.mpr hx')) h)
+/-- The absolute phase moment dominates a quadratic. Its tangent is enough. -/
+theorem phase_floor (t : ℝ) : phaseFloor t ≤ 2/Real.pi * (1+t^2/3) := by
+  have hp : (7 : ℝ)/11 ≤ 2/Real.pi :=
+    (le_div_iff₀ Real.pi_pos).mpr (by linarith [Real.pi_lt_d4])
+  unfold phaseFloor
+  linarith only [sq_nonneg (t-31/50),
+    mul_le_mul_of_nonneg_right hp (by positivity : 0 ≤ 1+t^2/3)]
 
-private lemma use_line {a b e v : ℝ} (h : a+b*(1-2*v^2) ≤ e)
-    (hp : 0 ≤ quartic (4*c-A+4*(1-c)*(a+b)) (8*(1-c)*b) v) :
-    A*(1-v^2)-B ≤ (4*c-A+4*(1-c)*e)*(1+v)^2 := by
-  have H := mul_le_mul_of_nonneg_right h (sq_nonneg (1+v))
-  unfold quartic c at hp
-  unfold c
-  linarith only [H, hp]
+private def mid : ℝ := 632/1000
+private def slope : ℝ := 23/1000
+private def poly (t m z E : ℝ) : ℝ :=
+  (4*c + 4*(1-c)*E - A*z)*(2*z-3*m) + 4*(1-c)*(reward t*m - loss*z)
 
-variable {F : ℝ → ℝ}
+private lemma at_left {m : ℝ} (hm : 0 ≤ m) : 0 ≤ poly (-1) m 1 0 := by
+  unfold poly c A reward boost phaseFloor loss
+  linarith only [hm]
+
+private lemma at_mid {m : ℝ} (hm : 0 ≤ m) :
+    0 ≤ poly mid m (1+beta mid*m) 0 := by
+  unfold poly c A reward boost phaseFloor loss beta mid
+  linarith only [hm, sq_nonneg (m-2786/10000)]
+
+/-- Reduce the right endpoint by the curvature contribution of the excess line. -/
+private lemma at_right {m : ℝ} (hm : 0 ≤ m) :
+    0 ≤ poly 1 m (1+m) (slope*(1-mid)) - 4*(1-c)*slope*(1-mid)^2*m := by
+  unfold poly c A reward boost phaseFloor loss slope mid
+  linarith only [hm, sq_nonneg (m-414/1000)]
+
+private lemma near_right {m : ℝ} (hm : 0 ≤ m) :
+    0 ≤ poly (49/50) m (1+m) (slope*(49/50-mid)) := by
+  unfold poly c A reward boost phaseFloor loss slope mid
+  linarith only [hm, sq_nonneg (m-41/100)]
 
 set_option maxHeartbeats 800000 in
-private theorem edge_poly (hf : Phase F) {v : ℝ} (hv : 0 ≤ v) (hv' : v ≤ 1/2) :
-    A*(1-v^2)-B ≤ (4*c-A+4*(1-c)*excess F (1-2*v^2))*(1+v)^2 := by
-  have ht : 0 ≤ 1-2*v^2 := by nlinarith
-  have ht' : 1-2*v^2 ≤ 1 := by nlinarith
-  by_cases h₁ : v ≤ 33/100
-  · apply use_line (line82 hf ht ht')
-    apply secant (by norm_num) (by norm_num) hv h₁ <;> norm_num [quartic, c, A, B]
-  by_cases h₂ : v ≤ 38/100
-  · apply use_line (line72 hf ht ht')
-    apply secant (by norm_num) (by norm_num) (le_of_not_ge h₁) h₂ <;>
-      norm_num [quartic, c, A, B]
-  by_cases h₃ : v ≤ 42/100
-  · apply use_line (line70 hf ht ht')
-    apply secant (by norm_num) (by norm_num) (le_of_not_ge h₂) h₃ <;>
-      norm_num [quartic, c, A, B]
-  have h := mul_nonneg (excess_nonneg hf (by linarith : -1 ≤ 1-2*v^2) ht')
-    (sq_nonneg (1+v))
-  unfold A B c
-  nlinarith only [h, h₃, sq_nonneg (v-42/100)]
+private lemma low {t m : ℝ} (hm : 0 ≤ m) (ht : -1 ≤ t) (ht' : t ≤ mid) :
+    0 ≤ poly t m (1+beta t*m) 0 := by
+  have h₁ := mul_nonneg (sub_nonneg.mpr ht') (at_left hm)
+  have h₂ := mul_nonneg (sub_nonneg.mpr ht) (at_mid hm)
+  have h₃ := mul_nonneg (mul_nonneg (sub_nonneg.mpr ht) (sub_nonneg.mpr ht')) (sq_nonneg m)
+  simp only [poly, c, A, reward, boost, phaseFloor, loss, beta] at h₁ h₂ ⊢
+  unfold mid at h₁ h₂ h₃
+  linarith only [h₁, h₂, h₃]
 
-def beta (t : ℝ) : ℝ := (1+t)/2
-def radius (t : ℝ) : ℝ := 1/(1+Real.sqrt (1-beta t))
-def allowance (F : ℝ → ℝ) (t : ℝ) : ℝ := 4*c+4*(1-c)*excess F t
+set_option maxHeartbeats 1000000 in
+private lemma high {t m : ℝ} (hm : 0 ≤ m) (ht : mid ≤ t) (ht' : t ≤ 1) :
+    0 ≤ poly t m (1+beta t*m) (slope*(t-mid)) := by
+  have h₁ := mul_nonneg (sub_nonneg.mpr ht') (at_mid hm)
+  have h₂ := mul_nonneg (sub_nonneg.mpr ht) (at_right hm)
+  have h₃ := mul_nonneg (mul_nonneg (sub_nonneg.mpr ht) (sub_nonneg.mpr ht')) (sq_nonneg m)
+  have h₄ := mul_nonneg (sq_nonneg (t-mid)) hm
+  simp only [poly, c, A, reward, boost, phaseFloor, loss, beta] at h₁ h₂ ⊢
+  unfold slope at h₂ ⊢
+  unfold mid at h₁ h₂ h₃ h₄ ⊢
+  linarith only [h₁, h₂, h₃, h₄]
 
-lemma allowance_base (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
-    A ≤ allowance F t := by
-  unfold allowance A c
-  linarith [excess_nonneg hf ht ht']
+/- From the polynomial certificate to the actual edge contribution. The
+denominator is bounded below even when the SDP vectors are approximate. -/
+set_option maxHeartbeats 800000 in
+private lemma pay {s m z t E R G η : ℝ} (hs : 2*m ≤ s)
+    (hz : 1 ≤ z) (hz' : z ≤ 2) (hη : 0 ≤ η) (hs' : s ≤ z+η)
+    (he : 0 ≤ E) (he' : E ≤ R) (hg : 0 ≤ G)
+    (hgain : reward t*m-loss*s ≤ (2*s-3*m)*G) (hpoly : 0 ≤ poly t m z E) :
+    A*s ≤ 4*c+4*(1-c)*(R+G)+7*η := by
+  let d := 2*(z+η)-3*m
+  have hd : 1/2 ≤ d := by unfold d; linarith
+  have h₁ : 0 ≤ d*(4*c+4*(1-c)*(E+G)-A*z+6*η) := by
+    have hg' := mul_le_mul_of_nonneg_right hs' hg
+    have heη := mul_nonneg he hη
+    have hzη := mul_le_mul_of_nonneg_right hz' hη
+    have hdη := mul_le_mul_of_nonneg_right hd hη
+    unfold poly at hpoly
+    simp only [c, A, loss, d] at hpoly hgain hdη ⊢
+    linarith only [hpoly, hgain, hη, hg', heη, hzη, hdη, hs']
+  have h₂ := nonneg_of_mul_nonneg_right h₁ (by linarith : 0 < d)
+  unfold c A at h₂ ⊢
+  linarith only [h₂, he', hs', hη]
 
-/-- Inequality (7), with the positive part taken before multiplication. -/
-theorem edge_scalar (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
-    A + max (A*beta t-B) 0 * (radius t)^2 ≤ allowance F t := by
-  rcases le_total (A*beta t-B) 0 with h | h
-  · rw [max_eq_right h, zero_mul, add_zero]
-    exact allowance_base hf ht ht'
-  rw [max_eq_left h]
-  let v := Real.sqrt (1-beta t)
-  have hv : 0 ≤ v := Real.sqrt_nonneg _
-  have hv2 : v^2 = 1-beta t := Real.sq_sqrt (by unfold beta; linarith)
-  have hv' : v ≤ 1/2 := by
-    unfold A beta B at h
-    unfold beta at hv2
-    nlinarith
-  have H := edge_poly hf hv hv'
-  rw [show 1-2*v^2 = t by unfold beta at hv2; linarith, show 1-v^2 = beta t by linarith] at H
-  change A + (A*beta t-B)*(1/(1+v))^2 ≤ 4*c+4*(1-c)*excess F t
-  have hpos : 0 < 1+v := by linarith
-  field_simp
-  linarith only [H]
-
-/-- At the nearly parallel endpoint no inverse stability estimate is needed. -/
-theorem endpoint_scalar (hf : Phase F) {t : ℝ} (ht : 19/20 ≤ t) (ht' : t ≤ 1) :
-    2*A-B ≤ allowance F t := by
-  unfold allowance A B c
-  linarith [line82 hf (by linarith : 0 ≤ t) ht']
+theorem edge_scalar {F : ℝ → ℝ} (hf : Phase F)
+    {s m t G η : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) (hm : 0 ≤ m) (hm' : m ≤ 1)
+    (hs : 2*m ≤ s) (hcap : s ≤ 1+m) (hη : 0 ≤ η)
+    (hs' : t ≤ 49/50 → s ≤ 1+beta t*m+η) (hg : 0 ≤ G)
+    (hgain : reward t*m-loss*s ≤ (2*s-3*m)*G) :
+    A*s ≤ 4*c+4*(1-c)*(excess F t + G)+7*η := by
+  rcases le_total t (49/50) with h | h
+  · have hb : 0 ≤ beta t := by unfold beta; linarith
+    have hb' : beta t ≤ 1 := by unfold beta; linarith
+    have hz : 1 ≤ 1+beta t*m := by nlinarith
+    have hz' : 1+beta t*m ≤ 2 := by nlinarith
+    rcases le_total t mid with hmid | hmid
+    · exact pay hs hz hz' hη (hs' h) le_rfl (excess_nonneg hf ht ht') hg hgain
+        (low hm ht hmid)
+    · exact pay hs hz hz' hη (hs' h) (mul_nonneg (by norm_num [slope])
+        (sub_nonneg.mpr hmid)) (line65 hf (by unfold mid at hmid; linarith) ht') hg hgain
+        (high hm hmid ht')
+  · have hr : reward (49/50) ≤ reward t := by
+      unfold reward boost phaseFloor loss
+      linarith
+    have he : slope*(49/50-mid) ≤ excess F t := by
+      unfold slope mid
+      linarith [line65 hf (by linarith : 632/1000 ≤ t) ht']
+    apply pay hs (show 1 ≤ 1+m by linarith) (by linarith) hη (by linarith)
+      (by norm_num [slope, mid]) he hg _ (near_right hm)
+    linarith only [hgain, mul_le_mul_of_nonneg_right hr hm]
 
 end QuantumXY

@@ -4,9 +4,8 @@ The small Pauli matrices use Gaussian integer entries with exact +/-1, +/-i
 operations. Scalar checks use Fraction. No solver or external file is needed.
 """
 from fractions import Fraction as Q
-from itertools import product
-from math import comb
-from verify import L, c, A, B, alpha, rho, require
+from itertools import permutations, product
+from verify import L, c, A, boost, loss, alpha, rho, require
 
 def matmul(a, b):
     return [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)] for row in a]
@@ -31,29 +30,48 @@ def pauli():
     require(combine((1,matmul(a,b)),(1,matmul(b,a))) == kron(I,combine((2,H))))
     print("Pauli squares, cross terms and Bell projector passed")
 
-def hand():
-    # The tangent to 1+R at 5/8 dominates the claimed affine function.
-    t = Q(5,8)
-    a = [Q(157,200)*k for k in (1,Q(1,8),Q(3,64),Q(25,1024))]
-    h = sum(k*t**(2*i+1) for i,k in enumerate(a))
-    d = sum(k*(2*i+1)*t**(2*i) for i,k in enumerate(a))
-    require(1+h-t*d-Q(14,15)>Q(1,2500) and d>Q(14,15))
-    # Check cubic identities at four distinct rationals.
-    for j in range(4):
-        t = Q(j,3)
-        for half, row in enumerate(((1419,424,284,324),(324,364,584,309))):
-            u = (t+half)/4
-            C = Q(7,9)*Q(14,15)-Q(7,10)*(1-u)-Q(2,3)*u*(1-u)
-            D = Q(4,9)-Q(14,10)+Q(2,3)*(1-2*u)
-            require(2025*(Q(16,3)*C-D*D)==11+(60*u-10)**2)
-            cubic = 2025*(4*(Q(2,3)+Q(8,9)*(1-u))*C-D*D)
-            bern = sum(v*comb(3,i)*t**i*(1-t)**(3-i) for i,v in enumerate(row))
-            require(9*cubic == bern)
-    print("Hand proof tangent, square and two cubic expansions passed")
+def pair():
+    # Coordinates are in the two local eigenbases. Z is the in-plane
+    # longitudinal axis, X the in-plane transverse one in these coordinates.
+    I, X, Z = [[1,0],[0,1]], [[0,1],[1,0]], [[1,0],[0,-1]]
+    for sign in (-1,1):
+        v = [15,0,0,sign*2]
+        def expect(P, R):
+            M = kron(P,R)
+            return Q(sum(v[i]*M[i][j]*v[j] for i in range(4) for j in range(4)),229)
+        require(expect(I,I)==expect(Z,Z)==1)
+        require(expect(I,Z)==expect(Z,I)==1-loss)
+        require(expect(I,X)==expect(X,I)==expect(X,Z)==expect(Z,X)==0)
+        require(expect(X,X)==sign*boost)
+    print("Both Schmidt signs, reduced polarizations and transverse correlations passed")
+
+def clocks():
+    # Enumerate every weighted order on a graph with a triangle, a path
+    # and disjoint edges. Compare local winners with the marginal formula.
+    weights = {(0,1):2, (0,2):5, (1,2):3, (1,3):7, (2,4):1, (3,4):4}
+    incident = {e: {f for f in weights if set(e) & set(f)} for e in weights}
+    total = Q(0)
+    marginal = dict.fromkeys(weights,Q(0))
+    for order in permutations(weights):
+        p, left = Q(1), sum(weights.values())
+        seen, won = set(), set()
+        for e in order:
+            p *= Q(weights[e],left)
+            left -= weights[e]
+            if not (seen & incident[e]):
+                require(not (won & incident[e]))
+                won.add(e)
+            seen.add(e)
+        total += p
+        for e in won:
+            marginal[e] += p
+    require(total==1)
+    for e, w in weights.items():
+        a,b = (Q(w,sum(x for f,x in weights.items() if i in f)) for i in e)
+        require(marginal[e]==a*b/(a+b-a*b))
+    print("All weighted orders and local winning marginals passed")
 
 def algebra():
-    # Grid check of identities of degree at most two per variable after
-    # clearing denominators. Each variable takes more than two values.
     grid = [Q(k,3) for k in range(4)]
     for a,b,beta in product(grid, repeat=3):
         require((1-a)*(1-b)-a*b*(1-beta*a)*(1-beta*b)
@@ -62,18 +80,21 @@ def algebra():
         u, a = y/(1+y), 2*q/(1+y)
         require((1-a-2*u*(1-(1+t)*a/2))*(1+y)**2
                 ==(1-q)**2-(y*y-2*y*q*t+q*q))
-    for y,s,K in product(grid, repeat=3):
+    for y,s in product(grid, repeat=2):
         u,v = y/(1+y),s/(1+y)
         lhs = ((1-c)*alpha*(1+y)+2*c*s-rho*(1+2*s)
-               +(L*(y-s)**2+K*s*s)/(1+y)-L*(y-s))
-        rhs = ((L+K)*v*v+(L*(1-2*u)+2*c-2*rho)*v
+               +(L*(y-s)**2+A*s*s)/(1+y)-L*(y-s))
+        rhs = ((L+A)*v*v+(L*(1-2*u)+2*c-2*rho)*v
                +(1-c)*alpha-rho*(1-u)-L*u*(1-u))
         require((1-u)*lhs==rhs)
-    # Finite precision budget with sqrt(2) < 3/2.
-    require((1-c)*alpha*Q(1,10**22)+3280*Q(3,2*10**11)+Q(1,10**6)<rho-Q(709,1000))
-    print("Dual edge geometry, quadratic reduction and slack budget passed")
+    for y,Y,q,r in product(grid,repeat=4):
+        a,b = 2*q/(1+y),2*r/(1+Y)
+        require((2*(a+b)-3*a*b)*(1+y)*(1+Y)/4 ==
+                (q+r-q*r)+(q*Y+r*y-2*q*r))
+    print("Dual edge geometry, quadratic reduction and race denominator passed")
 
 if __name__=="__main__":
     pauli()
-    hand()
+    pair()
+    clocks()
     algebra()

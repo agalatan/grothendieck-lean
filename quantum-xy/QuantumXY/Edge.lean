@@ -58,74 +58,67 @@ private lemma product_bound {u v a b β e d : ℝ} (h : Side u a β e) (k : Side
     mul_le_mul_of_nonneg_right (show 1-a ≤ 1 by linarith [h.a0]) k.e0]
 
 private lemma sum_bound {u v a b β e d : ℝ} (h : Side u a β e) (k : Side v b β d)
-    (hβ : 0 ≤ β) (hβ' : β ≤ 39/40) (hm : a*b ≤ 4*u*v) :
-    a+b ≤ 1+β*(a*b)+160*(e+d) := by
+    (hβ : 0 ≤ β) (hβ' : β ≤ 99/100) (hm : a*b ≤ 4*u*v) :
+    a+b ≤ 1+β*(a*b)+400*(e+d) := by
   have ht := product_bound h k hβ (by linarith) hm
   have hw : a*b ≤ 1 := by nlinarith [h.a0, h.a1, k.a1]
-  have hg : 1/40 ≤ 1-β*(a*b) := by nlinarith
+  have hg : 1/100 ≤ 1-β*(a*b) := by nlinarith
   by_cases hs : 0 ≤ a+b-1-β*(a*b)
   · linarith only [ht, mul_le_mul_of_nonneg_right hg hs]
   · linarith [h.e0, k.e0]
 
-private lemma radius_spec {t : ℝ} (ht : t ≤ 1) :
-    0 ≤ radius t ∧ radius t ≤ 1 ∧ 2*radius t = 1+beta t*(radius t)^2 := by
-  have hn := Real.sqrt_nonneg (1-beta t)
-  have he := Real.sq_sqrt (show 0 ≤ 1-beta t by unfold beta; linarith)
-  have hp : 0 < 1+Real.sqrt (1-beta t) := by linarith
-  unfold radius
-  refine ⟨by positivity, (div_le_iff₀ hp).mpr (by linarith), ?_⟩
+/-- Probability of the edge winning its exponential race times its positive
+gain. The last two inputs are the primal row means. This evaluates to zero
+on an absent edge when both directed transition probabilities vanish. -/
+def bonus (t q q' r r' : ℝ) : ℝ :=
+  max ((q*q'*reward t - loss/2*((1+r)*q'+(1+r')*q)) / (q+q'-q*q')) 0
+
+private lemma race {t q q' r r' y y' e d : ℝ}
+    (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
+    (hyq : q*q' ≤ y*y') (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
+    reward t*(share y q * share y' q') - loss*(share y q + share y' q') ≤
+      (2*(share y q + share y' q') - 3*(share y q * share y' q')) *
+      (bonus t q q' r r' + (e+d)) := by
+  let G := bonus t q q' r r'
+  let D := q+q'-q*q'
+  have hq := hy.q0
+  have hq' := hy'.q0
+  have h₁ : q ≤ D := by unfold D; nlinarith [hy.cap, hy.y1]
+  have h₂ : q' ≤ D := by unfold D; nlinarith [hy'.cap, hy'.y1]
+  have hg : 0 ≤ G := le_max_right _ _
+  have hn : q*q'*reward t - loss/2*((1+r)*q'+(1+r')*q) ≤ D*G := by
+    rcases (hq.trans h₁).eq_or_lt with hD | hD
+    · have h : q = 0 := by linarith
+      have h' : q' = 0 := by linarith
+      rw [← hD, h, h']
+      simp
+    rw [mul_comm D]
+    exact (div_le_iff₀ hD).mp (le_max_left _ _)
+  have he := hy.e0
+  have he' := hy'.e0
+  have hh : q*q'*reward t - loss/2*((1+y)*q'+(1+y')*q) ≤ D*(G+(e+d)) := by
+    unfold loss at hn ⊢
+    linarith only [hn, mul_le_mul_of_nonneg_right hr hq', mul_le_mul_of_nonneg_right hr' hq,
+      mul_le_mul_of_nonneg_left h₂ he, mul_le_mul_of_nonneg_left h₁ he',
+      mul_nonneg he hq', mul_nonneg he' hq]
+  have hx : 2*q*q' ≤ q*y'+q'*y := by
+    have h := mul_nonneg hq hq'
+    nlinarith only [h, mul_nonneg hq hy'.y0, mul_nonneg hq' hy.y0,
+      sq_nonneg (q*y'-q'*y), mul_le_mul_of_nonneg_left hyq h]
+  have hbig : D ≤ q*(1+y')+q'*(1+y)-3*q*q' := by unfold D; linarith only [hx]
+  have hfinal := hh.trans (mul_le_mul_of_nonneg_right hbig (add_nonneg hg (add_nonneg he he')))
+  have hp : 0 < 1+y := by linarith [hy.y0]
+  have hp' : 0 < 1+y' := by linarith [hy'.y0]
+  unfold G at hfinal
+  unfold share
   field_simp
-  linarith only [he]
+  linarith only [hfinal]
 
-private lemma radius_bound {a b η t : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1)
-    (hb : 0 ≤ b) (hb' : b ≤ 1) (hη : 0 ≤ η) (ht : -1 ≤ t) (ht' : t ≤ 19/20)
-    (hs : a+b ≤ 1+beta t*(a*b)+η) :
-    a*b ≤ (radius t)^2+40*η := by
-  obtain ⟨hr, hr', hr2⟩ := radius_spec (show t ≤ 1 by linarith)
-  let w := Real.sqrt (a*b)
-  have hw : 0 ≤ w := Real.sqrt_nonneg _
-  have hw2 : w^2 = a*b := Real.sq_sqrt (mul_nonneg ha hb)
-  have hw' : w ≤ 1 := by nlinarith
-  have ham : 2*w ≤ a+b := by nlinarith [sq_nonneg (a-b)]
-  rcases le_total w (radius t) with h | h
-  · nlinarith
-  have hβ : 0 ≤ beta t := by unfold beta; linarith
-  have hβ' : beta t ≤ 39/40 := by unfold beta; linarith
-  have hp : 1/20 ≤ 2-beta t*(w+radius t) := by nlinarith
-  have hdiff : w-radius t ≤ 20*η := by
-    rw [← hw2] at hs
-    linarith only [hs, ham, hr2, mul_le_mul_of_nonneg_left hp (sub_nonneg.mpr h)]
-  nlinarith [mul_le_mul_of_nonneg_left (show w+radius t ≤ 2 by linarith) (sub_nonneg.mpr h)]
-
-private lemma cost_le {u v a b : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 ≤ a)
-    (hb : 0 ≤ b) (hm : a*b ≤ 4*u*v) :
-    K u*a + K v*b ≤ A*(a+b)-B*(a*b) := by
-  have ha' : 0 ≤ a*u := mul_nonneg ha hu
-  have hb' : 0 ≤ b*v := mul_nonneg hb hv
-  have hm' : 0 ≤ a*b := mul_nonneg ha hb
-  have h : a*b ≤ a*u+b*v := by
-    nlinarith only [ha', hb', hm', sq_nonneg (a*u-b*v), mul_le_mul_of_nonneg_left hm hm']
-  unfold K
-  linarith only [mul_le_mul_of_nonneg_right (min_le_right L (A-B*u)) ha,
-    mul_le_mul_of_nonneg_right (min_le_right L (A-B*v)) hb,
-    mul_le_mul_of_nonneg_left h (by norm_num [B] : 0 ≤ B)]
-
-private lemma cost_angle {F : ℝ → ℝ} (hf : Phase F)
-    {t a b η : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) (hm : 0 ≤ a*b) (hη : 0 ≤ η)
-    (hs : a+b ≤ 1+beta t*(a*b)+η) (hr : a*b ≤ (radius t)^2+40*η) :
-    A*(a+b)-B*(a*b) ≤ allowance F t + 41*η := by
-  have h := edge_scalar hf ht ht'
-  have hu : max (A*beta t-B) 0 ≤ 1 := by unfold A B beta; exact max_le (by linarith) zero_le_one
-  linarith only [h, mul_le_mul_of_nonneg_left hs (by norm_num [A] : 0 ≤ A),
-    mul_le_mul_of_nonneg_left hr (le_max_right (A*beta t-B) 0),
-    mul_le_mul_of_nonneg_right (le_max_left (A*beta t-B) 0) hm,
-    mul_le_mul_of_nonneg_right hu hη, mul_le_mul_of_nonneg_right
-      (show A ≤ 1 by norm_num [A]) hη]
-
-theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d : ℝ}
+theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d r r' : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
-    (hminor : q*q' ≤ y*y') :
-    K (U y)*share y q + K (U y')*share y' q' ≤ allowance F t + 6560*(e+d) := by
+    (hminor : q*q' ≤ y*y') (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
+    A*(share y q + share y' q') ≤
+      4*c+4*(1-c)*(excess F t + bonus t q q' r r')+2804*(e+d) := by
   have h := side hy
   have k := side hy'
   have hm : share y q * share y' q' ≤ 4*U y*U y' := by
@@ -134,36 +127,39 @@ theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d : ℝ}
     unfold share U
     field_simp
     linarith only [hminor]
-  refine (cost_le h.u0 k.u0 h.a0 k.a0 hm).trans ?_
-  rcases le_total t (19/20) with hsmall | hlarge
-  · have hs := sum_bound h k (by unfold beta; linarith) (by unfold beta; linarith) hm
-    have he : 0 ≤ 160*(e+d) := by linarith [h.e0, k.e0]
-    have hr := radius_bound h.a0 h.a1 k.a0 k.a1 he ht hsmall hs
-    linarith only [cost_angle hf ht ht' (mul_nonneg h.a0 k.a0) he hs hr]
-  · have hcap : A*(share y q + share y' q')-B*(share y q*share y' q') ≤ 2*A-B := by
-      unfold A B
-      linarith only [h.a1, k.a1, mul_nonneg (sub_nonneg.mpr h.a1) (sub_nonneg.mpr k.a1)]
-    linarith only [hcap, endpoint_scalar hf hlarge ht', h.e0, k.e0]
+  have hs : t ≤ 49/50 → share y q + share y' q' ≤
+      1+beta t*(share y q * share y' q')+400*(e+d) := by
+    intro ht2
+    exact sum_bound h k (by unfold beta; linarith) (by unfold beta; linarith) hm
+  have he := add_nonneg h.e0 k.e0
+  have hG : 0 ≤ bonus t q q' r r' := le_max_right _ _
+  have ha := mul_le_mul_of_nonneg_left k.a1 h.a0
+  have hb := mul_le_mul_of_nonneg_right h.a1 k.a0
+  have hc := mul_nonneg (sub_nonneg.mpr h.a1) (sub_nonneg.mpr k.a1)
+  have H := edge_scalar hf ht ht' (mul_nonneg h.a0 k.a0)
+    (by linarith [h.a1]) (by linarith) (by linarith) (by positivity) hs
+    (add_nonneg hG he) (race hy hy' hminor hr hr')
+  unfold c at H ⊢
+  linarith only [he, H]
 
-/-- Joint payment from the positive ZZ correlation and Gaussian surplus.
-For exact complementary slackness both error terms vanish. -/
-theorem edge_loss {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d z : ℝ}
+/-- Joint payment by matching, Gaussian surplus and the entangled-pair gain. -/
+theorem edge_loss {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d z r r' : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
-    (hminor : q*q' ≤ y*y') (hz : z ≤ 1) :
-    (K (U y)*share y q + K (U y')*share y' q')*z/4 ≤
-      c*max z 0 + (1-c)*excess F t + 1640*(e+d) := by
-  have h := edge_cost hf ht ht' hy hy' hminor
-  unfold allowance at h
-  have hE := excess_nonneg hf ht ht'
+    (hminor : q*q' ≤ y*y') (hz : z ≤ 1) (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
+    A*(share y q + share y' q')*z/4 ≤
+      c*max z 0 + (1-c)*(excess F t + bonus t q q' r r') + 701*(e+d) := by
+  have h := edge_cost hf ht ht' hy hy' hminor hr hr'
+  have hE := add_nonneg (excess_nonneg hf ht ht')
+    (show 0 ≤ bonus t q q' r r' from le_max_right _ _)
+  have he := add_nonneg hy.e0 hy'.e0
   rcases le_total z 0 with hz' | hz'
-  · have h0 := mul_nonneg (K_bounds (side hy).u1).1 (side hy).a0
-    have h1 := mul_nonneg (K_bounds (side hy').u1).1 (side hy').a0
+  · have h0 := mul_nonneg (by norm_num [A] : 0 ≤ A) (add_nonneg (side hy).a0 (side hy').a0)
     rw [max_eq_right hz']
     unfold c
-    linarith only [mul_nonpos_of_nonneg_of_nonpos (add_nonneg h0 h1) hz', hE, hy.e0, hy'.e0]
+    linarith only [mul_nonpos_of_nonneg_of_nonpos h0 hz', hE, he]
   · rw [max_eq_left hz']
     unfold c at h ⊢
     linarith only [mul_le_mul_of_nonneg_right h hz', mul_le_mul_of_nonneg_left hz hE,
-      mul_le_mul_of_nonneg_left hz (add_nonneg hy.e0 hy'.e0)]
+      mul_le_mul_of_nonneg_left hz he]
 
 end QuantumXY
