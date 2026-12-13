@@ -2777,6 +2777,21 @@ lemma reflModeSet1_deg_le {m : ℕ} (hm : m ≤ 41) :
   have hsum := (reflIdx1_props k r_i).2.2
   omega
 
+lemma reflModeSet1_disjoint {m1 m2 : ℕ} (h1 : m1 ≤ 41) (h2 : m2 ≤ 41) (hne : m1 ≠ m2) :
+    Disjoint (reflModeSet1 m1) (reflModeSet1 m2) := by
+  rw [Finset.disjoint_left]
+  intro i₁ hi1 hi2
+  rw [reflModeSet1_def] at hi1 hi2
+  rcases mem_biUnion.1 hi1 with ⟨k1, hk1, hr1⟩
+  rcases mem_biUnion.1 hi2 with ⟨k2, hk2, hr2⟩
+  rcases mem_image.1 hr1 with ⟨r_1, _, rfl⟩
+  rcases mem_image.1 hr2 with ⟨r_2, _, heq⟩
+  obtain ⟨hkk, _⟩ := reflIdx1_inj heq
+  rw [hkk] at hk2
+  have a1 := ((reflKIdxs_props h1).2 k1 (List.mem_toFinset.1 hk1)).2
+  have a2 := ((reflKIdxs_props h2).2 k1 (List.mem_toFinset.1 hk2)).2
+  omega
+
 /-- **Soundness of `reflWeightedOrigHi` & `reflWeightedProjLo`** (`verify_reflected_tail` in
 `check.py`, lines 354–362): combines a complete `origTot` (`82`-mode sum) and `projTot`
 (projection lower bound over `S₁`) with `xwRow, ywRow` (`normLagOrder58` at `(0, 1)`) to certify
