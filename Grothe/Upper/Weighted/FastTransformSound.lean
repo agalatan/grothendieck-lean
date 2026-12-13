@@ -6518,6 +6518,72 @@ lemma fastShardBlockLoop_spec (d w N : ℕ) (masks128 : Array ℕ) (wBias : Arra
     exact fastShardBlockLoop_spec d w N masks128 wBias modePacked hsz rDenZ b0Z b1Z W hW_bdd hwB
       jb (by omega) _ _ (by rw [hmin]; exact h0) (by rw [hmin]; exact h1)
 
+
+/-- **`fastReflSameParityHorner` computes the signed slow Horner evaluation** of the shard's
+`46`-tap fast-coordinate columns: `out_ρ[k] = ± evalSlow rDen N a b_ρ isOdd cols k` (sign `-` for
+odd shards). -/
+theorem fastReflSameParityHorner_eq {d N rDen aFast b0 b1 : ℕ} (hN : N ≤ 10000)
+    (hRD : 0 < rDen) (ha : aFast ≤ rDen)
+    (h5 : (2 * (N : ℝ)) * (1 - (aFast : ℝ) / (rDen : ℝ)) ≤ 5)
+    {isOdd : Bool} {mIdxs : List ℕ} (hlen : mIdxs.length ≤ 82)
+    {lagU1Map lagU2Map : ℕ → Array (Array Int)}
+    {modeCols : ℕ → Array (Array Int) × Array (Array Int)}
+    {okPar : Bool} {out0 out1 : Array Int}
+    (hres : fastReflSameParityHorner d N rDen aFast b0 b1 isOdd mIdxs lagU1Map lagU2Map modeCols =
+      (okPar, out0, out1)) :
+    let cols := fastShardCols d 144 N (buildTreeMasks 128 d)
+      (reflModePacks d N mIdxs lagU1Map lagU2Map modeCols) (buildReflFastWeights96 N rDen aFast 45)
+    ∀ k < N,
+      out0.getD k 0 = (if isOdd then -1 else 1) *
+          evalSlow (rDen : ℤ) N (aFast : ℤ) (b0 : ℤ) isOdd cols k ∧
+        out1.getD k 0 = (if isOdd then -1 else 1) *
+          evalSlow (rDen : ℤ) N (aFast : ℤ) (b1 : ℤ) isOdd cols k := by
+  intro cols
+  set W := buildReflFastWeights96 N rDen aFast 45 with hW
+  set modePacked := reflModePacks d N mIdxs lagU1Map lagU2Map modeCols with hmp
+  obtain ⟨_, hWi⟩ := buildReflFastWeights96_sound hN hRD ha h5
+  have hW_bdd : ∀ i < N, ∀ r ≤ 45, |(W.getD i #[]).getD r 0| ≤ (2 ^ 96 : ℤ) :=
+    fun i hi r hr ↦ (hWi i hi).1 r hr
+  have hwB : ∀ i < N, ∀ r ≤ 45,
+      ((reflFastWeightsBiased N rDen aFast).getD i #[]).getD r 0 =
+        ((W.getD i #[]).getD r 0 + (2 ^ 96 : ℤ)).toNat := by
+    intro i hi r hr
+    unfold reflFastWeightsBiased
+    rw [array_ofFn_getD _ i #[] hi]
+    dsimp only
+    rw [array_ofFn_getD _ r 0 (by omega)]
+  have hsz : modePacked.size ≤ 82 := by
+    rw [hmp]; unfold reflModePacks; simpa using hlen
+  have hloop := fastShardBlockLoop_spec d 144 N (buildTreeMasks 128 d)
+    (reflFastWeightsBiased N rDen aFast) modePacked hsz (rDen : ℤ) (b0 : ℤ) (b1 : ℤ) W hW_bdd hwB
+    ((N + 511) / 512) (by omega) #[] #[]
+    (fun m hm ↦ by exfalso; omega) (fun m hm ↦ by exfalso; omega)
+  obtain ⟨hq0, hq1⟩ := hloop
+  unfold fastReflSameParityHorner at hres
+  simp only [Int.ofNat_eq_natCast] at hres
+  set q := fastShardBlockLoop d 144 N (buildTreeMasks 128 d) (reflFastWeightsBiased N rDen aFast)
+    modePacked (rDen : ℤ) (b0 : ℤ) (b1 : ℤ) ((N + 511) / 512) (#[], #[]) with hq
+  intro k hk
+  cases isOdd with
+  | false =>
+    simp only [Bool.not_false, ↓reduceIte, Prod.mk.injEq] at hres
+    obtain ⟨_, ho0, ho1⟩ := hres
+    have e0 := (hornerFinalMul_spec (rDen : ℤ) (aFast : ℤ) (b0 : ℤ) N false cols q.1 hq0).2 k hk
+    have e1 := (hornerFinalMul_spec (rDen : ℤ) (aFast : ℤ) (b1 : ℤ) N false cols q.2 hq1).2 k hk
+    simp only [Bool.false_eq_true, ↓reduceIte] at e0 e1
+    rw [← ho0, ← ho1, e0, e1]
+    simp
+  | true =>
+    simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, Prod.mk.injEq] at hres
+    obtain ⟨_, ho0, ho1⟩ := hres
+    have e0 := (hornerFinalMul_spec (rDen : ℤ) (aFast : ℤ) (b0 : ℤ) N true cols q.1 hq0).2 k hk
+    have e1 := (hornerFinalMul_spec (rDen : ℤ) (aFast : ℤ) (b1 : ℤ) N true cols q.2 hq1).2 k hk
+    simp only [↓reduceIte] at e0 e1
+    rw [← ho0, ← ho1, array_ofFn_getD _ k 0 hk, array_ofFn_getD _ k 0 hk]
+    dsimp only
+    rw [e0, e1]
+    simp
+
 end
 
 end Grothe.Upper.Weighted
