@@ -2,9 +2,9 @@ import Chaos.IsotropicMoments
 import Chaos.VectorIsotropic
 import Chaos.Polarized
 import Chaos.Core.MomentCountable
+import Chaos.Sharpness
 import Chaos.Density
 import Chaos.DensitySphere
-import Chaos.Sharpness
 
 /-!
 # Gaussian chaos comparisons for all orders and moments
