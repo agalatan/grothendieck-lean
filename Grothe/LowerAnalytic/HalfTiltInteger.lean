@@ -38,17 +38,17 @@ def estimate (l b v : ℚ) : ℚ :=
 
 def enclosure (l b v : ℚ) : ℚ × ℚ :=
   let r := estimate l b v
-  (81.243300030876 * r - 3/10^10, 81.243300030877 * r + 3/10^10)
+  (81.243300030876 * r - 26/10^13, 81.243300030877 * r + 26/10^13)
 
 def lowerPrice (l b v : ℚ) : ℚ := (enclosure l b v).1
 def upperPrice (l b v : ℚ) : ℚ := (enclosure l b v).2
 
-private lemma axis_eq {n : ℕ} (hn : 60 / n * n = 60) (i : Fin n) (j : Fin 13) :
+private lemma axis_eq {n : ℕ} (hn : 60 / n * n = 60) (i : Fin n) (j : Fin 15) :
     (axisPoint i j : ℝ) / coordDen = panelPoint n i (node j) := by
   simp only [coordDen, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
   exact axisPoint_eq hn i j
 
-private lemma axis_le {n : ℕ} (hn : 60 / n * n = 60) (i : Fin n) (j : Fin 13) :
+private lemma axis_le {n : ℕ} (hn : 60 / n * n = 60) (i : Fin n) (j : Fin 15) :
     (axisPoint i j : ℝ) / coordDen ≤ 6 := by
   rw [axis_eq hn]
   exact (panelPoint_mem i (by exact_mod_cast node_abs_le j)).2
@@ -56,7 +56,7 @@ private lemma axis_le {n : ℕ} (hn : 60 / n * n = 60) (i : Fin n) (j : Fin 13) 
 theorem grid_error {a b v : ℕ} {A B V : ℝ} (h : Window A B V)
     (ha : (a:ℝ)/paramDen = A) (hb : (b:ℝ)/paramDen = B) (hv : (v:ℝ)/paramDen = V) :
     |(gridNum a b v : ℝ) / gridDen - rule 10 (fun y =>
-      rule 20 (fun x => densityKernel A B V x y))| ≤ 3 / 10^14 := by
+      rule 20 (fun x => densityKernel A B V x y))| ≤ 3 / 10^15 := by
   unfold gridNum gridDen
   refine weighted_error (by decide : 0 < 10) fun i j => ?_
   refine weighted_error (by decide : 0 < 20) fun k m => ?_

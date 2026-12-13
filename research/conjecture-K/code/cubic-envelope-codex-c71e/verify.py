@@ -32,7 +32,7 @@ S = D*T**2
 def axis(n):
     source = (ANALYTIC / "HalfTiltMoments.lean").read_text()
     nodes, weights = [list(map(int, s.split(","))) for s in re.findall(r"#\[([^\]]+)\]", source)]
-    assert len(nodes) == len(weights) == 13 and sum(weights) == 2**52
+    assert len(nodes) == len(weights) == 15 and sum(weights) == 2**52
     return [(((60//n)*((2*i+1)*2**52 + x))**2, w)
             for i in range(n) for x, w in zip(nodes, weights)]
 
@@ -57,8 +57,8 @@ def rice_estimate(linear, beta, variance):
             p = y*d + 4*x*(w + u*u)
             if p >= 40*den:
                 continue
-            f = 2**128 - (2**64*p // den)
-            for _ in range(64):
+            f = 2**128 - (2**60*p // den)
+            for _ in range(68):
                 f = (f*f) >> 128
             total += wx*wy*2*(w + (u+b*S)*(u+8*b*v*x))*f
     return Q(total, 200*(2**52)**2*d*2**128)

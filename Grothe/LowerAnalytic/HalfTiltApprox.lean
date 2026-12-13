@@ -35,8 +35,8 @@ private theorem square_mean (a b v : ℝ) :
     (fun x y ↦ by simp only [densityKernel, neg_sq]) he]
   ring
 
-private theorem scale_error {x y : ℝ} (h : |x - y| ≤ 352 / 10^14) :
-    |144 / √π * x - 144 / √π * y| ≤ 82 * (352 / 10^14) := by
+private theorem scale_error {x y : ℝ} (h : |x - y| ≤ 266 / 10^16) :
+    |144 / √π * x - 144 / √π * y| ≤ 82 * (266 / 10^16) := by
   have hp : 44 / 25 ≤ √π := (Real.le_sqrt (by norm_num) pi_pos.le).mpr
     (by linarith only [Real.pi_gt_d20])
   have hc : 144 / √π ≤ 82 := (div_le_iff₀ (by positivity)).mpr (by linarith only [hp])
@@ -46,7 +46,7 @@ private theorem scale_error {x y : ℝ} (h : |x - y| ≤ 352 / 10^14) :
 /-- Absolute error of the finite two-dimensional rule throughout the parameter window. -/
 theorem rice_approx {l b v : ℝ} (h : Window (l - 2 * b) b v) :
     |rice l b v - 144 / √π * rule 10 (fun y ↦ rule 20 (fun x ↦
-      densityKernel (l - 2 * b) b v x y))| ≤ 295 / 10^12 := by
+      densityKernel (l - 2 * b) b v x y))| ≤ 23 / 10^13 := by
   have hs := square_error (flatScore_int h.ha h.ha' h.hb h.hb' h.hv.le h.hv')
     (flatScore_nonneg (by linarith only [h.ha]) h.hb h.hv.le)
     (flatScore_le h.ha h.ha' h.hb h.hb' h.hv.le h.hv')

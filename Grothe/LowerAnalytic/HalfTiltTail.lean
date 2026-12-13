@@ -42,20 +42,21 @@ private theorem exp_bound : exp (-36 : ℝ) ≤ 1 / 4000000000000000 := by
   apply one_div_le_one_div_of_le (by norm_num)
   exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) Real.exp_one_gt_d9.le 36)
 
-/-- The normalized error is at most 3·10⁻¹², including the √π factor. -/
+/-- The normalized error is at most 10⁻¹³, including the √π factor. -/
 theorem square_error {F : ℂ → ℝ} (hi : Integrable F gaussC)
-    (hn : ∀ z, 0 ≤ F z) (hu : ∀ z, F z ≤ 2*(1+Complex.normSq z)^2) :
+    (hn : ∀ z, 0 ≤ F z) (hu : ∀ z, F z ≤
+      2 * (1 / 10 + (3 / 4 + 3 / 20 * Complex.normSq z) * (3 / 5 + 27 / 100 * Complex.normSq z))) :
     |√π * (∫ z, F z ∂gaussC) - √π * (∫ z in square, F z ∂gaussC)| ≤
-      3 / 10^12 := by
+      1 / 10^13 := by
   have hm : Integrable (fun z => tailInd 6 z * ‖z‖^4) gaussC := by
     apply Integrable.of_integral_ne_zero
     rw [fourth_tail]
     positivity
-  have ht : (∫ z in squareᶜ, F z ∂gaussC) ≤ ∫ z, 4 * (tailInd 6 z * ‖z‖^4) ∂gaussC := by
+  have ht : (∫ z in squareᶜ, F z ∂gaussC) ≤ ∫ z, 1 / 8 * (tailInd 6 z * ‖z‖^4) ∂gaussC := by
     rw [← integral_indicator measurable_square.compl]
-    apply integral_mono (hi.indicator measurable_square.compl) (hm.const_mul 4)
+    apply integral_mono (hi.indicator measurable_square.compl) (hm.const_mul (1 / 8))
     intro z
-    change (squareᶜ).indicator F z ≤ 4 * (tailInd 6 z * ‖z‖^4)
+    change (squareᶜ).indicator F z ≤ 1 / 8 * (tailInd 6 z * ‖z‖^4)
     by_cases hz : z ∈ squareᶜ
     · have h : 6 ≤ ‖z‖ := by
         by_contra! h

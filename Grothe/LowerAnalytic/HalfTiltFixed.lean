@@ -20,7 +20,7 @@ def ProfileComparison : Prop :=
   ∀ (n : ℕ), 0 < n → ∀ b ∈ bands, ∀ G ∈ H21 (n+1),
     ‖(remote n).starProjection G‖ ≤ Real.sqrt b.limit →
     ∃ ξ ∈ H10 (n+1), ‖ξ‖^2 +
-      trialModuli (visible n b.linear b.cubic) (G - ξ) - ‖G‖^2 / (75636/100000) ≤
+      trialModuli (visible n b.linear b.cubic) (G - ξ) - ‖G‖^2 / (756372/1000000) ≤
           (b.cost : ℝ) + b.residual * (‖G‖^2 - ‖(remote n).starProjection G‖^2)
 
 /-- All profiles use the same physical trial, so its nonremote energy is shared. -/
@@ -41,8 +41,8 @@ theorem aligned_profile (hp : ProfileComparison) {n : ℕ} (hn : 0 < n)
     (b : Band) (hb : b ∈ bands) (hl : (b.lo : ℝ) ≤ tOf (n+1) f g) :
     RawProfile b (tOf (n+1) f g) (‖QhOf (n+1) f g‖^2)
       (inner ℂ (vL (n+1) 0) (hOf (n+1) f g)).re
-      (shellEnergy (kOf (n+1) f g)) (VOf (n+1) (75636/100000) 0 f g) := by
-  let e : ℝ := 75636/100000
+      (shellEnergy (kOf (n+1) f g)) (VOf (n+1) (756372/1000000) 0 f g) := by
+  let e : ℝ := 756372/1000000
   have he : 0 < e := by norm_num [e]
   let k := kOf (n+1) f g
   let G := (e : ℂ) • (H21 (n+1)).starProjection k

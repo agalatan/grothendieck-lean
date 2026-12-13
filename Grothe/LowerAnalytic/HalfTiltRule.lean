@@ -49,7 +49,7 @@ structure Window (a b v : ℝ) : Prop where
 
 theorem rule_x (h : Window a b v) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 6) :
     |(∫ x in (0 : ℝ)..6, densityKernel a b v x y) / 6 -
-      rule 20 (fun x => densityKernel a b v x y)| ≤ 176 / 10^14 := by
+      rule 20 (fun x => densityKernel a b v x y)| ≤ 133 / 10^16 := by
   refine panelMean_bound (by decide : 0 < 20) node weight
     (by unfold densityKernel; fun_prop) ?_
   intro i
@@ -64,7 +64,7 @@ theorem rule_x (h : Window a b v) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 6) :
     · rw [radius i hz, add_sub_cancel_left]
       norm_num
     · simp
-  have H := quadrature13 hd (by norm_num) hb
+  have H := quadrature15 hd (by norm_num) hb
   have he (t : ℝ) : (f t).re = densityKernel a b v (panelPoint 20 i t) y := by
     unfold f x
     rw [point, complexKernel_real]
@@ -73,7 +73,7 @@ theorem rule_x (h : Window a b v) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 6) :
 
 theorem rule_y (h : Window a b v) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 6) :
     |(∫ y in (0 : ℝ)..6, densityKernel a b v x y) / 6 -
-      rule 10 (densityKernel a b v x)| ≤ 176 / 10^14 := by
+      rule 10 (densityKernel a b v x)| ≤ 133 / 10^16 := by
   refine panelMean_bound (by decide : 0 < 10) node weight
     (by unfold densityKernel; fun_prop) ?_
   intro i
@@ -88,7 +88,7 @@ theorem rule_y (h : Window a b v) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 6) :
     · simp
     · rw [radius i hz, add_sub_cancel_left]
       norm_num
-  have H := quadrature13 hd (by norm_num) hb
+  have H := quadrature15 hd (by norm_num) hb
   have he (t : ℝ) : (f t).re = densityKernel a b v x (panelPoint 10 i t) := by
     unfold f y
     rw [point, complexKernel_real]

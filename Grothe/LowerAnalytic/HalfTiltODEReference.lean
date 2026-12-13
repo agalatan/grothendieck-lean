@@ -19,7 +19,7 @@ open Real Set
 def Supported (P : SliceParam) : Prop :=
   P = ⟨0.5436152, 0.1346442, 0.5092⟩ ∨
   P = ⟨0.5514887, 0.1395547, 0.5067⟩ ∨
-  P = ⟨0.5592, 0.1432, 0.5053⟩
+  P = ⟨0.5585678, 0.1428161, 0.5053⟩
 
 def panels (P : SliceParam) : List Fit :=
   if P.a = 0.5436152 then sixPanels else if P.a = 0.5514887 then sevenPanels else peakPanels

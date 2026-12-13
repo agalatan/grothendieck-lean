@@ -12,7 +12,7 @@ import Grothe.LowerAnalytic.HalfTiltSliceResult
 # The pure cubic lower bound
 
 The node caps give the low range and support the fixed-radius estimates.
-The ten profile intervals reach beyond the Gaussian radius, so the same
+The thirteen profile intervals reach beyond the Gaussian radius, so the same
 estimate handles the whole upper range.
 
 Agent-ID: codex-4db8, #1245 and #1373. Retuned by codex-c71e, #1309.
@@ -40,7 +40,7 @@ private theorem aligned_cap (hs : SphereComparison) (hp : ProfileComparison)
     (hf : f ∈ Unimod (stdGaussian ((n+1)+(n+1)))) (hg : g ∈ Unimod (stdGaussian ((n+1)+(n+1))))
     (hP : (H10 (n+1)).starProjection (hOf (n+1) f g) = (tOf (n+1) f g : ℂ) • zeta0 n)
     (ht : 0.726 < tOf (n+1) f g) :
-    VOf (n+1) (75636/100000) 0 f g ≤ 891419347/1250000000 := by
+    VOf (n+1) (756372/1000000) 0 f g ≤ 17828386647/25000000000 := by
   have hrad := remote_radius hf hg hP
   rcases le_or_gt (tOf (n+1) f g) 0.8012 with hl | hl
   · exact shoulder_bound tailNodeCaps_cert hs hn f g hf hg hP ht.le hl hrad
@@ -53,7 +53,7 @@ private theorem aligned_cap (hs : SphereComparison) (hp : ProfileComparison)
 private theorem real_cap (hs : SphereComparison) (hp : ProfileComparison)
     {n : ℕ} (hn : 2 ≤ n) {f g : L2G n}
     (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n))) :
-    VOf n (75636/100000) 0 f g ≤ 891419347/1250000000 := by
+    VOf n (756372/1000000) 0 f g ≤ 17828386647/25000000000 := by
   rcases le_or_gt (tOf n f g) 0.726 with ht | ht
   · exact low_amplitude tailNodeCaps_cert hn hf hg (by linarith only [ht])
   obtain ⟨m, rfl⟩ : ∃ m, n=m+1 := ⟨n-1, by omega⟩
@@ -69,10 +69,10 @@ private theorem real_cap (hs : SphereComparison) (hp : ProfileComparison)
 
 /-- The two Gaussian comparisons imply the exact finite-matrix bound. -/
 theorem lower_of_comparisons (hs : SphereComparison) (hp : ProfileComparison)
-    {K : ℝ} (hK : IsGrothendieckBound K) : 1250000000/891419347 ≤ K := by
-  have hcap (n : ℕ) (hn : 2 ≤ n) : WitnessCap n (75636/100000) 0 (891419347/1250000000) := by
+    {K : ℝ} (hK : IsGrothendieckBound K) : 25000000000/17828386647 ≤ K := by
+  have hcap (n : ℕ) (hn : 2 ≤ n) : WitnessCap n (756372/1000000) 0 (17828386647/25000000000) := by
     intro f hf g hg
-    obtain ⟨θ, hθ, hw⟩ := exists_phase (inner ℂ f (witness n (75636/100000) 0 g))
+    obtain ⟨θ, hθ, hw⟩ := exists_phase (inner ℂ f (witness n (756372/1000000) 0 g))
     have h := real_cap hs hp hn hf (smul_mem_unimod n hθ hg)
     rwa [VOf, map_smul, inner_smul_right, hw, Complex.ofReal_re] at h
   have hT := transferInputs_of_witnessCap (by norm_num) (by norm_num) 2 hcap
@@ -82,7 +82,7 @@ theorem lower_of_comparisons (hs : SphereComparison) (hp : ProfileComparison)
 directional estimate for a single remote cubic remain as hypotheses.
 The numerical Gaussian integrals are certified in Lean. -/
 theorem lower_of_sectors (hs : SectorComparison) (hv : VariationComparison)
-    {K : ℝ} (hK : IsGrothendieckBound K) : 1250000000/891419347 ≤ K := by
+    {K : ℝ} (hK : IsGrothendieckBound K) : 25000000000/17828386647 ≤ K := by
   have hc := base_of_sectors hs hv
   have hp := prices_of_samples riceSamples_cert
   exact lower_of_comparisons (spheres_of_base hc hp) (profiles_of_base hc hp) hK
@@ -93,13 +93,13 @@ theorem variation_comparison : VariationComparison :=
 
 /-- Insert the directional comparison into the two-comparison reduction. -/
 theorem lower_of_sector (hs : SectorComparison) {K : ℝ} (hK : IsGrothendieckBound K) :
-    1250000000/891419347 ≤ K :=
+    25000000000/17828386647 ≤ K :=
   lower_of_sectors hs variation_comparison hK
 
 /-- Every admissible complex Grothendieck bound dominates the reciprocal
 of the scalar cap of the pure cubic witness. -/
 theorem lower_unconditional {K : ℝ} (hK : IsGrothendieckBound K) :
-    1250000000/891419347 ≤ K :=
+    25000000000/17828386647 ≤ K :=
   lower_of_sector sector_comparison hK
 
 end Grothe.LowerAnalytic.HalfTilt

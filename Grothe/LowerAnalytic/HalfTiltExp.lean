@@ -4,7 +4,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Fixed-point exponential for the Gaussian quadrature
 
-Start at the linear approximation to `exp (−t / 2^64)` on a grid with
+Start at the linear approximation to `exp (−t / 2^68)` on a grid with
 denominator `2^128`. Each squaring doubles the accumulated error at most
 and loses at most one grid unit to rounding. Arguments beyond 40 may be
 dropped within the same absolute tolerance.
@@ -24,7 +24,7 @@ private def squareLoop : ℕ → ℕ → ℕ
 
 /-- Numerator of the approximation to `exp (−p/q)` with denominator `2^128`. -/
 def expNum (p q : ℕ) : ℕ :=
-  if 40 * q ≤ p then 0 else squareLoop 64 (2^128 - 2^64 * p / q)
+  if 40 * q ≤ p then 0 else squareLoop 68 (2^128 - 2^60 * p / q)
 
 private noncomputable def value (x : ℕ) : ℝ := (x : ℝ) / 2^128
 
@@ -74,24 +74,24 @@ private theorem linear_exp {s : ℝ} (hs : 0 ≤ s) :
   linarith [pow_nonneg hs 3]
 
 private theorem start_error (p q : ℕ) (hq : 0 < q) (ht : (p : ℝ)/q ≤ 40) :
-    value (2^128 - 2^64 * p / q) ≤ 1 ∧
-    |value (2^128 - 2^64 * p / q) - exp (-((p : ℝ)/q / 2^64))| ≤ 1601 / 2^128 := by
-  obtain ⟨hl, hu⟩ := floor_bounds (2^64 * p) q hq
+    value (2^128 - 2^60 * p / q) ≤ 1 ∧
+    |value (2^128 - 2^60 * p / q) - exp (-((p : ℝ)/q / 2^68))| ≤ 8 / 2^128 := by
+  obtain ⟨hl, hu⟩ := floor_bounds (2^60 * p) q hq
   push_cast at hl hu
   rw [mul_div_assoc] at hl hu
-  have hm : (2^64 * p / q : ℕ) ≤ 2^128 := by
-    have : ((2^64 * p / q : ℕ) : ℝ) ≤ 2^128 := by linarith
+  have hm : (2^60 * p / q : ℕ) ≤ 2^128 := by
+    have : ((2^60 * p / q : ℕ) : ℝ) ≤ 2^128 := by linarith
     exact_mod_cast this
-  have hs : 0 ≤ (p : ℝ)/q / 2^64 := by positivity
-  have hsq : ((p : ℝ)/q / 2^64)^2 ≤ (40 / 2^64 : ℝ)^2 :=
+  have hs : 0 ≤ (p : ℝ)/q / 2^68 := by positivity
+  have hsq : ((p : ℝ)/q / 2^68)^2 ≤ (40 / 2^68 : ℝ)^2 :=
     pow_le_pow_left₀ hs (by gcongr) _
   obtain ⟨he, he'⟩ := linear_exp hs
   unfold value
   rw [Nat.cast_sub hm, Nat.cast_pow, Nat.cast_ofNat, abs_le]
-  have hn : (0 : ℝ) ≤ ((2^64 * p / q : ℕ) : ℝ) := by positivity
+  have hn : (0 : ℝ) ≤ ((2^60 * p / q : ℕ) : ℝ) := by positivity
   refine ⟨by linarith only [hn], ?_, ?_⟩ <;> linarith only [hl, hu, he, he', hsq]
 
-private theorem exp_cutoff : exp (-40 : ℝ) ≤ 1 / 10^16 := by
+private theorem exp_cutoff : exp (-40 : ℝ) ≤ 1 / 10^17 := by
   rw [exp_neg, inv_eq_one_div, show (40 : ℝ) = (40 : ℕ) * (1 : ℝ) by norm_num,
     exp_nat_mul]
   exact one_div_le_one_div_of_le (by norm_num)
@@ -99,7 +99,7 @@ private theorem exp_cutoff : exp (-40 : ℝ) ≤ 1 / 10^16 := by
 
 /-- Uniform absolute error of the integer exponential, including the cutoff. -/
 theorem expNum_error (p q : ℕ) (hq : 0 < q) :
-    |(expNum p q : ℝ) / 2^128 - Real.exp (-((p : ℝ)/q))| ≤ 1 / 10^16 := by
+    |(expNum p q : ℝ) / 2^128 - Real.exp (-((p : ℝ)/q))| ≤ 1 / 10^17 := by
   have hq' : 0 < (q : ℝ) := by exact_mod_cast hq
   unfold expNum
   split
@@ -111,9 +111,9 @@ theorem expNum_error (p q : ℕ) (hq : 0 < q) :
   next h =>
     have ht : (p : ℝ)/q ≤ 40 := (div_le_iff₀ hq').mpr (by exact_mod_cast (lt_of_not_ge h).le)
     obtain ⟨hx, he⟩ := start_error p q hq ht
-    have hloop := loop_error 64 _ hx _ (exp_pos (-((p : ℝ)/q / 2^64))).le
+    have hloop := loop_error 68 _ hx _ (exp_pos (-((p : ℝ)/q / 2^68))).le
       (exp_le_one_iff.mpr (by simp only [neg_nonpos]; positivity))
-    rw [← exp_nat_mul, show ((2^64 : ℕ) : ℝ) * -((p : ℝ)/q / 2^64) = -((p : ℝ)/q) by
+    rw [← exp_nat_mul, show ((2^68 : ℕ) : ℝ) * -((p : ℝ)/q / 2^68) = -((p : ℝ)/q) by
       push_cast; ring] at hloop
     change |value _ - _| ≤ _
     linarith only [hloop, he]

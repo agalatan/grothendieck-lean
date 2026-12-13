@@ -16,16 +16,16 @@ namespace Grothe.LowerAnalytic.HalfTilt
 
 open Real Set
 
-def axisPoint {n : ℕ} (i : Fin n) (j : Fin 13) : ℕ :=
+def axisPoint {n : ℕ} (i : Fin n) (j : Fin 15) : ℕ :=
   (60 / n) * (((2 * (i.val : ℤ) + 1) * 2^52 + nodeNum j).toNat)
 
 def weighted (n : ℕ) (F : ℕ → ℕ) : ℕ :=
-  ∑ i : Fin n, ∑ j : Fin 13, (weightNum j).toNat * F (axisPoint i j)
+  ∑ i : Fin n, ∑ j : Fin 15, (weightNum j).toNat * F (axisPoint i j)
 
 private theorem data_signs : ∀ j, -(2:ℤ)^52 ≤ nodeNum j ∧ 0 ≤ weightNum j := by
   decide +kernel
 
-theorem axisPoint_eq {n : ℕ} (hn : 60 / n * n = 60) (i : Fin n) (j : Fin 13) :
+theorem axisPoint_eq {n : ℕ} (hn : 60 / n * n = 60) (i : Fin n) (j : Fin 15) :
     (axisPoint i j : ℝ) / (20*2^52) = panelPoint n i (node j) := by
   have hp : (0 : ℝ) < n := by exact_mod_cast Nat.zero_lt_of_lt i.isLt
   have h : (0:ℤ) ≤ (2 * (i.val : ℤ) + 1) * 2^52 + nodeNum j := by
@@ -38,7 +38,7 @@ theorem axisPoint_eq {n : ℕ} (hn : 60 / n * n = 60) (i : Fin n) (j : Fin 13) :
   push_cast
   ring
 
-private theorem w_eq (j : Fin 13) :
+private theorem w_eq (j : Fin 15) :
     ((weightNum j).toNat : ℝ) / 2^52 = (weight j : ℝ) := by
   rw [← Int.cast_natCast, Int.toNat_of_nonneg (data_signs j).2]
   unfold weight
@@ -56,7 +56,7 @@ private theorem weighted_eq (n : ℕ) (F : ℕ → ℕ) (d : ℕ) :
   ring
 
 theorem weighted_error {n : ℕ} (hn : 0 < n) {F : ℕ → ℕ} {d : ℕ} {G : ℝ → ℝ} {ε : ℝ}
-    (h : ∀ (i : Fin n) (j : Fin 13),
+    (h : ∀ (i : Fin n) (j : Fin 15),
       |(F (axisPoint i j) : ℝ) / d - G (panelPoint n i (node j))| ≤ ε) :
     |(weighted n F : ℝ) / (n * 2^52 * d : ℕ) - rule n G| ≤ ε := by
   rw [weighted_eq, rule, panelMean]

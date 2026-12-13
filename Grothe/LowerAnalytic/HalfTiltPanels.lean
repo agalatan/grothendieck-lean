@@ -26,7 +26,7 @@ def panelPoint (n : ℕ) (i : Fin n) (t : ℝ) : ℝ :=
   (3 / (n : ℝ)) * (2 * (i : ℝ) + 1 + t)
 
 /-- The average of the thirteen-node estimates over all panels. -/
-def panelMean (n : ℕ) (node weight : Fin 13 → ℚ) (F : ℝ → ℝ) : ℝ :=
+def panelMean (n : ℕ) (node weight : Fin 15 → ℚ) (F : ℝ → ℝ) : ℝ :=
   (∑ i : Fin n, ∑ j, (weight j : ℝ) * F (panelPoint n i (node j))) / n
 
 variable {n : ℕ}
@@ -80,7 +80,7 @@ private theorem integral_panels (hn : 0 < n) {F : ℝ → ℝ} (hF : Continuous 
 
 /-- Applying the same error bound on each normalized panel costs that bound
 for the average on [0,6], regardless of the number of panels. -/
-theorem panelMean_bound (hn : 0 < n) (node weight : Fin 13 → ℚ) {F : ℝ → ℝ}
+theorem panelMean_bound (hn : 0 < n) (node weight : Fin 15 → ℚ) {F : ℝ → ℝ}
     (hF : Continuous F) {ε : ℝ}
     (h : ∀ i : Fin n, |(∫ t in (-1 : ℝ)..1, F (panelPoint n i t)) / 2 -
       ∑ j, (weight j : ℝ) * F (panelPoint n i (node j))| ≤ ε) :
@@ -89,7 +89,7 @@ theorem panelMean_bound (hn : 0 < n) (node weight : Fin 13 → ℚ) {F : ℝ →
   exact mean_error hn h
 
 /-- A normalized positive rule preserves a uniform error on the sampling interval. -/
-theorem panelMean_error (hn : 0 < n) {node weight : Fin 13 → ℚ}
+theorem panelMean_error (hn : 0 < n) {node weight : Fin 15 → ℚ}
     (hnode : ∀ j, |node j| ≤ 1) (hw : ∀ j, 0 ≤ weight j) (hs : ∑ j, weight j = 1)
     {F G : ℝ → ℝ} {ε : ℝ} (h : ∀ x ∈ Set.Icc (0 : ℝ) 6, |F x - G x| ≤ ε) :
     |panelMean n node weight F - panelMean n node weight G| ≤ ε := by
