@@ -1,0 +1,31 @@
+import QuantumXY
+
+#print axioms QuantumXY.discriminant
+#print axioms QuantumXY.vertex_scalar
+#print axioms QuantumXY.local_variance
+#print axioms QuantumXY.vertex
+#print axioms QuantumXY.negative_phase
+#print axioms QuantumXY.excess_nonneg
+#print axioms QuantumXY.edge_scalar
+#print axioms QuantumXY.endpoint_scalar
+#print axioms QuantumXY.edge_cost
+#print axioms QuantumXY.edge_loss
+#print axioms QuantumXY.Graph.schur
+#print axioms QuantumXY.Graph.trace_bound
+#print axioms QuantumXY.Graph.Dual.endpoint
+#print axioms QuantumXY.Graph.Dual.value
+#print axioms QuantumXY.Graph.Dual.stability
+#print axioms QuantumXY.Graph.Spin.matching
+#print axioms QuantumXY.Graph.Spin.vertices
+#print axioms QuantumXY.Graph.double_count
+#print axioms QuantumXY.Graph.Spin.edges
+#print axioms QuantumXY.Graph.Spin.approximation
+#print axioms QuantumXY.Graph.Spin.ideal
+#print axioms QuantumXY.Graph.better
+#print axioms QuantumXY.Graph.Spin.finite_precision
+#print axioms QuantumXY.Pauli.bell
+#print axioms QuantumXY.Pauli.star_sq
+#print axioms QuantumXY.Pauli.variance
+#print axioms QuantumXY.Pauli.spin
+#print axioms QuantumXY.Pauli.gram
+#print axioms QuantumXY.Pauli.approximation
