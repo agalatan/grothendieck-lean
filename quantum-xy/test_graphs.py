@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Numerical stress tests for the XY proof. codex-c71e. Requires NumPy and SciPy.
+"""Numerical stress tests for the XY proof. Requires NumPy and SciPy.
 These tests use direct diagonalization and small-graph dynamic programming.
-They are separate from the universal rational certificate in verify.py.
+They are separate from the exact rational certificates in refinement.py and verify.py.
 """
 from functools import lru_cache
 import numpy as np
@@ -145,45 +145,9 @@ def check(W):
         (1-c)*enhanced+c*tier-rho*e, refined_cap-K.max(),
         (4*c+4*(1-c)*((1-2*loss)*excess+extra)-a_i*K[I]-a_j*K[J]).min(),
         (1-c)*enhanced+c*tier-g*e]
-    # Covariance candidate. Test both orientations against the eigenvector,
-    # then compare a maximum score matching with the two witness marginals.
-    gamma, c1, L1, cap, mix = .73081, .15, .78, .127, .31
-    P1 = (1-c1)*alpha*(1+y)**2-gamma*(1+y)-L1*y
-    B1 = (2*gamma-2*c1)*(1+y)-L1*(1-y)
-    K1 = np.maximum(.25,B1**2/(4*P1)-L1)
-    center = B1/(2*(L1+K1))
-    zz = z[I,J]
-    spectral = np.maximum(0,(2*x+zz-1)/2)
-    kappa = np.full_like(t,.63661)
-    h = .63661
-    for j in range(7):
-        inc = h/((2*j+1)*(2*j+3))
-        kappa += inc*t**(2*j+2)
-        h += inc
-    def tilt(t):
-        return alpha*(1+t)-1+cap*(1-t)/4
-    cost = tilt(y[I])/q+tilt(y[J])/qp-2*tilt(t)
-    k = np.arange(261)[:,None]/1000
-    score = np.max((2*k*kappa-2*k**2*cost)/(1+k**2),axis=0)
-    weights = np.zeros_like(W)
-    weights[I,J] = weights[J,I] = w*score
-    best = matching(weights)
-    adjusted = prod-2*cap*dot(excess)+best
-    witness = ((1-mix)*race+mix*spectral)*score
-    debt = (a_i*K1[I]+a_j*K1[J])*zz
-    for i,probability in [(I,q),(J,qp)]:
-        debt -= 4*K1[i]/(1+y[i])*(center[i]*zz-probability*x)**2
-    checks.extend([
-        (2*sla[I]/d[I]**2*(1-zz**2)-4*(s[I]*zz-q*x)**2).min(),
-        (2*sla[J]/d[J]**2*(1-zz**2)-4*(s[J]*zz-qp*x)**2).min(),
-        (np.maximum(0,zz)-spectral).min(), best-dot(spectral*score),
-        best-dot(race*score), L1-K1.max(), P1.min(),
-        (4*c1*np.maximum(0,zz)+4*(1-c1)*((1-2*cap)*excess+witness)-debt).min(),
-        (1-c1)*adjusted+c1*tier-gamma*e,
-    ])
     if gap>1.e-5 or min(checks)<-1.e-5 or not np.isfinite(checks).all():
         raise ValueError((gap,checks,W))
-    return max(enhanced,tier)/e,((1-c)*enhanced+c*tier)/e,gap,paired_lb-prod,((1-c1)*adjusted+c1*tier)/e
+    return max(enhanced,tier)/e,((1-c)*enhanced+c*tier)/e,gap,paired_lb-prod
 
 def graphs():
     for n in range(2,9):
@@ -209,7 +173,7 @@ def graphs():
 if __name__=="__main__":
     results = [(name,*check(W)) for name,W in graphs()]
     print(f"PASS {len(results)} graphs")
-    for col,name in [(1,'better candidate'),(2,'fixed mixture'),(5,'covariance candidate')]:
+    for col,name in [(1,'better candidate'),(2,'fixed mixture')]:
         row = min(results,key=lambda r:r[col])
         print(f"lowest {name} ratio {row[col]:.9f} on {row[0]}")
     print(f"positive pairing lower bounds over the planar candidate on {sum(r[4]>1.e-8 for r in results)} graphs")

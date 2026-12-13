@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Appendix A of the XY paper. Agent codex-c71e.
+"""Edge certificate of the 0.7210 theorem (Sections 5 and 6 of the paper).
+Constants gamma = 0.72101, L = 0.75, A = 0.628 and the H table of Section 6.
 The check uses exact rational arithmetic and product Bernstein polynomials.
-Run verify.py first for the shared constants and estimates for pi.
-The audit.py entry point also invokes this certificate.
+It imports the shared constants and the estimate for pi from verify.py.
+The verify.py and audit.py entry points also invoke this certificate.
 """
 from fractions import Fraction as Q
 from math import comb

@@ -73,7 +73,9 @@ def bundle():
         raise ValueError("\n".join(errors))
     data = check_output(["git", "archive", "--format=zip", REV + ":quantum-xy"], cwd=HERE.parent)
     files = {"main.tex": tex, "prooflinks.tex": (HERE / "prooflinks.tex").read_bytes(),
-             "anc/check_axioms.py": (HERE / "check_axioms.py").read_bytes()}
+             "anc/check_axioms.py": (HERE / "check_axioms.py").read_bytes(),
+             # Not a proof file: taken from the checkout, like the checker above.
+             "anc/LICENSE": (HERE / "LICENSE").read_bytes()}
     with ZipFile(BytesIO(data)) as pinned:
         proof = {f for f in pinned.namelist() if f.endswith(".lean") or f in SUPPORT}
         local = {p.relative_to(HERE).as_posix() for p in lean_files()} | set(SUPPORT)
