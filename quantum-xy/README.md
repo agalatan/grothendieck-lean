@@ -13,8 +13,9 @@ H_w = \frac12\sum_{i,j}w_{ij}(I-X_iX_j-Y_iY_j),\qquad
 ```
 
 The sum counts each orientation. The same ratio holds for $H_w/2$.
-Isolated qubits stay in the register. If every weight is zero the procedure
-returns the all-zero basis state.
+Isolated qubits stay in the register and can be paired on an auxiliary edge
+after padding. The final energy uses the original weights. If every weight
+is zero the procedure returns the all-zero basis state.
 
 ## Why crossing 5/7 matters
 
@@ -54,8 +55,9 @@ The final five rows track earlier versions and the current theorem in this repos
 
 ## What Lean checks
 
-* [`Weights.finite_guarantee`](QuantumXY.lean) constructs a table for the vertex type, then supplies rational unit vectors and both matchings for every positive-total instance. Every draw is normalized. [`Weights.zero_output`](QuantumXY.lean) covers zero total.
-* [`Weights.from_estimates`](QuantumXY.lean) proves the same guarantee for **any** admissible rational estimates of the vector solution and Gaussian cell masses, any allocation satisfying the ticket counts, and any maximizers of the two rational matching objectives. [`Weights.finite_for`](QuantumXY.lean) gives the underlying comparison for real edge weights.
+* [`Weights.finite_guarantee`](QuantumXY.lean) constructs a table for the vertex type, then supplies rational unit vectors and both matchings for every positive-total instance. Every draw is normalized and [factors into local unit states](QuantumXY/TensorBlocks.lean) over a [partition into singletons and pairs](QuantumXY/Partition.lean). [`Weights.zero_output`](QuantumXY.lean) covers zero total.
+* For rational weights, [`Weights.from_matrix`](QuantumXY.lean) accepts a feasible unit-diagonal positive semidefinite matrix within $10^{-24}$ of the optimum and a rational factor whose Gram matrix differs entrywise by at most $10^{-25}$. Lean proves the inner and outer radii for weak optimization, repairs the approximate rows to exact rational unit vectors and controls the objective loss.
+* For rational weights, [`Weights.from_estimates`](QuantumXY.lean) gives an alternative starting from a feasible unit-vector solution. Both versions accept **any** rational estimates within their stated error bounds, any allocation satisfying the ticket counts for the estimated Gaussian cell masses, and any maximizers of the two rational matching objectives. [`Weights.finite_for`](QuantumXY.lean) gives the underlying comparison for real edge weights.
 * [`Qubit.run`](QuantumXY.lean) is the state sampled from the finite law. [`Qubit.meanRun`](QuantumXY.lean) averages its energy over the uniform words. The continuous Gaussian draw is an intermediate proof device.
 
 | Paper | Proof entry points |
@@ -64,7 +66,7 @@ The final five rows track earlier versions and the current theorem in this repos
 | §§3–4. The two angular moments and the fixed matching | [Projection](QuantumXY/Projection.lean), [Tilt](QuantumXY/Tilt.lean), [Series](QuantumXY/Series.lean), [GaussianRounding](QuantumXY/GaussianRounding.lean), [FixedPairs](QuantumXY/FixedPairs.lean) |
 | §§5–8. Weighted spectral bound, variance and duality | [Spectral](QuantumXY/Spectral.lean), [SpectralArc](QuantumXY/SpectralArc.lean), [Variance](QuantumXY/Variance.lean), [Perturb](QuantumXY/Perturb.lean), [Primal](QuantumXY/Primal.lean) |
 | §§9–12. Vertex and edge inequalities | [Vertex](QuantumXY/Vertex.lean), [Cap](QuantumXY/Cap.lean), [Bands](QuantumXY/Bands.lean), [Cover](QuantumXY/Cover.lean), [Edge](QuantumXY/Edge.lean), [Guarantee](QuantumXY/Guarantee.lean) |
-| §13. Rational rows and matching weights | [Chord](QuantumXY/Chord.lean), [RationalRows](QuantumXY/RationalRows.lean), [RationalPrimal](QuantumXY/RationalPrimal.lean), [RationalScores](QuantumXY/RationalScores.lean) |
+| §§13–13.1. Matrix SDP, rational rows and matching weights | [Chord](QuantumXY/Chord.lean), [RationalRows](QuantumXY/RationalRows.lean), [RationalPrimal](QuantumXY/RationalPrimal.lean), [RationalScores](QuantumXY/RationalScores.lean), [Elliptope](QuantumXY/Elliptope.lean), [MatrixFactor](QuantumXY/MatrixFactor.lean), [FactorRepair](QuantumXY/FactorRepair.lean) |
 | §§14–16. Grid error, finite sampling and original energy | [GridCost](QuantumXY/GridCost.lean), [GridMoments](QuantumXY/GridMoments.lean), [Tickets](QuantumXY/Tickets.lean), [DyadicLaw](QuantumXY/DyadicLaw.lean), [FiniteLaw](QuantumXY/FiniteLaw.lean), [MixtureCoin](QuantumXY/MixtureCoin.lean), [RawEnergy](QuantumXY/RawEnergy.lean) |
 
 ### Computational scope

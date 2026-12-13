@@ -1,3 +1,5 @@
+import QuantumXY.TensorBlocks
+import QuantumXY.MatrixFactor
 import QuantumXY.RationalScores
 import QuantumXY.RationalPrimal
 import QuantumXY.FiniteLaw
@@ -21,7 +23,7 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 The model is I − XX − YY. The article proves the 0.7210 bound in
 `Weights.finite_guarantee` and `Weights.zero_output`. The theorem
-`Weights.from_estimates` accepts approximate rational solver outputs.
+`Weights.from_matrix` accepts a rational factor of a weak matrix solution.
 The conditional covariance variant is independent of these proofs. -/
 noncomputable section
 namespace QuantumXY.Pauli
@@ -527,6 +529,16 @@ theorem run_unit (loopless : ∀ i, G.q i i = 0)
   · exact bell_unit a loopless
   exact rounded_unit G b loopless _
 
+/-- Every realization is a product of local unit amplitudes on a partition
+of the register into singleton and two-site blocks. -/
+theorem run_product (loopless : ∀ i, G.q i i = 0)
+    (x : V → Grid.Letter V) (w : Dyadic.Word 24) :
+    BlockProduct (run G v a b book x w) := by
+  unfold run
+  split
+  · exact Shape.blocks (bellShape V) a loopless (color_unit a)
+  exact Shape.blocks _ b loopless (Gaussian.draw_unit _)
+
 def meanRun (f : State V → ℝ) :=
   ∫ x, ∫ w, f (run G v a b book x w) ∂Dyadic.fair 24 ∂Grid.seeds V
 
@@ -631,7 +643,7 @@ theorem finite_guarantee (V : Type*) [Fintype V] [DecidableEq V] :
       (∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2) ∧
       G.Primal v (1/10^22) ∧ (∀ d : Matching G, d.mass ≤ a.mass) ∧
       (∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) ∧
-      (∀ x w, ‖run G v a b book x w‖ = 1) ∧
+      (∀ x w, ‖run G v a b book x w‖ = 1 ∧ BlockProduct (run G v a b book x w)) ∧
       ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
   obtain ⟨book,hc⟩ := Grid.exists_book V
   refine ⟨book,hc,fun W h => ?_⟩
@@ -640,9 +652,34 @@ theorem finite_guarantee (V : Type*) [Fintype V] [DecidableEq V] :
   let v := Chord.rows m
   obtain ⟨a,ha⟩ := Matching.maximum G (fun _ _ => 1)
   obtain ⟨b,hb⟩ := Matching.maximum G (Matching.net G v)
-  exact ⟨G,m,a,b,hs,hμ,loopless,scale,hv,ha,hb,run_unit G v a b book loopless,
+  exact ⟨G,m,a,b,hs,hμ,loopless,scale,hv,ha,hb,
+    fun x r => ⟨run_unit G v a b book loopless x r,run_product G v a b book loopless x r⟩,
     W.finite_for hμ loopless scale hv hc a b ha hb⟩
 
+private theorem rational_for {w : V → V → ℚ} (hw : ∀ i j, (w i j : ℝ) = W.w i j)
+    (h : 0 < W.total) (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
+    (scale : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
+    (t : V → V → ℚ) (hv : G.Primal (Chord.rows (Chord.nearest t)) (1/10^22))
+    (u : Grid.Cell (Grid.size V) → ℚ)
+    (hu : ∀ a, |(u a:ℝ) - 2^Grid.depth V * (Grid.bins V).real {a}| ≤ 1/2)
+    (book : Grid.Book V)
+    (hb : ∀ a, (Dyadic.request (Grid.size V) (Dyadic.estimate u) a : ℝ) /
+      2^Grid.depth V ≤ ((Grid.coin V).map book).real {a})
+    (a b : Matching G)
+    (ha : ∀ d : Matching G, Rational.objective w d (fun _ _ => 1) ≤
+      Rational.objective w a (fun _ _ => 1))
+    (hp : ∀ d : Matching G, Rational.objective w d (Rational.score w (Chord.nearest t)) ≤
+      Rational.objective w b (Rational.score w (Chord.nearest t))) :
+    let v := Chord.rows (Chord.nearest t)
+    (∀ y r, ‖run G v a b book y r‖ = 1 ∧ BlockProduct (run G v a b book y r)) ∧
+    ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
+  have hc : Grid.Law book := Dyadic.any_assignment (Grid.bins V) (Grid.size_pos V)
+    (Dyadic.covers_of_estimate _ _ u hu) book hb
+  exact ⟨fun y r => ⟨run_unit G _ a b book loopless y r,run_product G _ a b book loopless y r⟩,
+    W.finite_for hμ loopless scale hv hc a b
+    (Rational.optimal hw h scale (f := fun _ _ => 1) (g := fun _ _ => 1)
+      (fun _ _ => Rat.cast_one) ha)
+    (Rational.optimal hw h scale (Rational.score_eq _ hw h scale) hp)⟩
 
 /-- The oracle interface for rational inputs. Every approximate row and mass
 estimate in the stated windows works. The last two inputs use only rational
@@ -663,24 +700,43 @@ theorem from_estimates {w : V → V → ℚ} (hw : ∀ i j, (w i j : ℝ) = W.w 
     (hp : ∀ d : Matching G, Rational.objective w d (Rational.score w (Chord.nearest t)) ≤
       Rational.objective w b (Rational.score w (Chord.nearest t))) :
     let v := Chord.rows (Chord.nearest t)
-    (∀ y r, ‖run G v a b book y r‖ = 1) ∧
+    (∀ y r, ‖run G v a b book y r‖ = 1 ∧ BlockProduct (run G v a b book y r)) ∧
     ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
-  have hc : Grid.Law book := Dyadic.any_assignment (Grid.bins V) (Grid.size_pos V)
-    (Dyadic.covers_of_estimate _ _ u hu) book hb
-  have hv := Chord.primal G hx (Chord.near_of_estimate t ht)
-  exact ⟨run_unit G _ a b book loopless,W.finite_for hμ loopless scale hv hc a b
-    (Rational.optimal hw h scale (f := fun _ _ => 1) (g := fun _ _ => 1)
-      (fun _ _ => Rat.cast_one) ha)
-    (Rational.optimal hw h scale (Rational.score_eq _ hw h scale) hp)⟩
+  exact W.rational_for hw h hμ loopless scale t
+    (Chord.primal G hx (Chord.near_of_estimate t ht)) u hu book hb a b ha hp
+
+/-- Rational estimates of a Gram factor are allowed to violate the unit
+diagonal. The matrix solver supplies an objective tolerance of 10⁻²⁴.
+The diagonal and other entries of the factor Gram matrix may err by 10⁻²⁵. -/
+theorem from_matrix {w : V → V → ℚ} (hw : ∀ i j, (w i j : ℝ) = W.w i j)
+    (h : 0 < W.total) (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
+    (scale : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
+    {X : Matrix V V ℝ} (hx : Elliptope.Solution G X)
+    (t : V → V → ℚ) (ht : Elliptope.Accurate X t)
+    (u : Grid.Cell (Grid.size V) → ℚ)
+    (hu : ∀ a, |(u a:ℝ) - 2^Grid.depth V * (Grid.bins V).real {a}| ≤ 1/2)
+    (book : Grid.Book V)
+    (hb : ∀ a, (Dyadic.request (Grid.size V) (Dyadic.estimate u) a : ℝ) /
+      2^Grid.depth V ≤ ((Grid.coin V).map book).real {a})
+    (a b : Matching G)
+    (ha : ∀ d : Matching G, Rational.objective w d (fun _ _ => 1) ≤
+      Rational.objective w a (fun _ _ => 1))
+    (hp : ∀ d : Matching G, Rational.objective w d (Rational.score w (Chord.nearest t)) ≤
+      Rational.objective w b (Rational.score w (Chord.nearest t))) :
+    let v := Chord.rows (Chord.nearest t)
+    (∀ y r, ‖run G v a b book y r‖ = 1 ∧ BlockProduct (run G v a b book y r)) ∧
+    ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
+  exact W.rational_for hw h hμ loopless scale t
+    (Elliptope.feasible_rows hx ht) u hu book hb a b ha hp
 
 /-- On a zero-weight instance return the all-zero computational basis state. -/
 theorem zero_output (h : W.total = 0) :
     let zero : State V := EuclideanSpace.single (fun _ => false) 1
-    ‖zero‖ = 1 ∧ ∀ ψ : State V, 7210/10000 * W.energy ψ ≤ W.energy zero := by
+    ‖zero‖ = 1 ∧ BlockProduct zero ∧ ∀ ψ : State V, 7210/10000 * W.energy ψ ≤ W.energy zero := by
   dsimp only
   constructor
   · rw [EuclideanSpace.single,PiLp.norm_single,norm_one]
-  intro ψ
+  refine ⟨zero_blocks,fun ψ => ?_⟩
   rw [W.zero_energy h,W.zero_energy h,mul_zero]
 
 /-- Passing between the two common multiplicative normalizations. -/
