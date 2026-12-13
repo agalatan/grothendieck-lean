@@ -45,6 +45,13 @@ REQUIRED = {
     "QuantumXY.AbsPhase.lower",
     "QuantumXY.Phase.upper",
     "QuantumXY.Graph.enhanced_le_paired",
+    "QuantumXY.price_le",
+    "QuantumXY.endpoint_cap",
+    "QuantumXY.pair_cap",
+    "QuantumXY.first_poly",
+    "QuantumXY.large_product",
+    "QuantumXY.Graph.cover_le",
+    "QuantumXY.Graph.signed_loss",
     "QuantumXY.Pauli.approximation",
 }
 

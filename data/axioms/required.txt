@@ -1,6 +1,7 @@
 # Theorems that must appear in the default axiom report scratch/Axioms.lean (one per line, sorted; union-merged).
 Grothe.Lower.HalfTilt.endpoint_eq
 Grothe.Lower.HalfTilt.rounded_lt
+Grothe.Lower.HalfTilt.strict_gain
 Grothe.Lower.certMassRow
 Grothe.Lower.certRow01
 Grothe.Lower.certRow02
@@ -35,6 +36,10 @@ Grothe.LowerAnalytic.HalfTilt.profile_cap
 Grothe.LowerAnalytic.HalfTilt.sector_comparison
 Grothe.LowerAnalytic.HalfTilt.shoulder_bound
 Grothe.LowerAnalytic.HalfTilt.variation_comparison
+Grothe.LowerAnalytic.RadialTail.pair_cap
+Grothe.LowerAnalytic.RadialTail.pair_cap_cert
+Grothe.LowerAnalytic.RadialTail.remote_support
+Grothe.LowerAnalytic.RadialTail.simultaneous
 Grothe.LowerAnalytic.antiStein_I
 Grothe.LowerAnalytic.antiStein_II
 Grothe.LowerAnalytic.buffered_norm_H21_le_sqrt_pi_div_two

@@ -23,7 +23,7 @@ structure Spin (G : Graph V) (g : V → H) (z : V → V → ℝ) (m : ℝ) : Pro
     G.arc (fun i j => keep i j * (2*corr g i j + z i j - 1)) ≤ 2*m
 
 def debt (G : Graph V) (y : V → ℝ) (z : V → V → ℝ) : ℝ :=
-  mean G.μ fun i => A/(1+y i) * G.localT z i
+  mean G.μ fun i => price (U (y i))/(1+y i) * G.localT z i
 
 variable {G : Graph V} {g v w : V → H} {z : V → V → ℝ} {m : ℝ} {y : V → ℝ}
 
@@ -64,9 +64,9 @@ theorem Spin.vertices (S : G.Spin g z m) (D : G.Dual y w) :
 
 /-- Double counting, using reversibility of the edge measure. -/
 theorem double_count (G : Graph V) (y : V → ℝ) (hz : ∀ i j, z i j = z j i) :
-    G.arc (fun i j => A*(share (y i) (G.q i j) +
-      share (y j) (G.q j i))*z i j/4) = G.debt y z := by
-  let f := fun i j => A*share (y i) (G.q i j)*z i j
+    G.arc (fun i j => (share (y i) (G.q i j) * price (U (y i)) +
+      share (y j) (G.q j i) * price (U (y j)))*z i j/4) = G.debt y z := by
+  let f := fun i j => share (y i) (G.q i j)*price (U (y i))*z i j
   have he : G.arc f = 2*G.debt y z := by
     unfold arc debt
     rw [← mean_mul]
@@ -74,8 +74,8 @@ theorem double_count (G : Graph V) (y : V → ℝ) (hz : ∀ i j, z i j = z j i)
     funext i
     simp only [mean, f, localT, Finset.mul_sum, share]
     exact Finset.sum_congr rfl fun j _ => by ring
-  have hh : (fun i j => A*(share (y i) (G.q i j) +
-      share (y j) (G.q j i))*z i j/4) =
+  have hh : (fun i j => (share (y i) (G.q i j) * price (U (y i)) +
+      share (y j) (G.q j i) * price (U (y j)))*z i j/4) =
       fun i j => (1/4 : ℝ)*(f i j + f j i) := by
     funext i j
     unfold f
@@ -102,8 +102,8 @@ lemma row_le (G : Graph V) (y : V → ℝ) (hv : ∀ i, ‖v i‖ = 1) (i : V) :
 theorem Spin.edges (S : G.Spin g z m) (D : G.Dual y w)
     {F : ℝ → ℝ} (hf : Phase F) (hv : ∀ i, ‖v i‖ = 1) :
     G.debt y z ≤ c*G.arc (fun i j => max (z i j) 0) +
-      (1-c)*(G.arc (fun i j => excess F (corr v i j)) + G.arc (G.improvement v)) +
-      1402*mean G.μ (G.err y v) := by
+      (1-c)*(keep * G.arc (fun i j => excess F (corr v i j)) + G.arc (G.improvement v)) +
+      30000*mean G.μ (G.err y v) := by
   have rev : ∀ i j, EndPoint (y j) (G.q j i) (corr v i j) (G.err y v j) := by
     intro i j
     rw [show corr v i j = corr v j i by unfold corr; rw [real_inner_comm (v i) (v j)]]

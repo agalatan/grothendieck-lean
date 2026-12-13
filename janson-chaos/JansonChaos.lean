@@ -4,6 +4,7 @@ import Chaos.Polarized
 import Chaos.Core.MomentCountable
 import Chaos.Density
 import Chaos.DensitySphere
+import Chaos.Sharpness
 
 /-!
 # Gaussian chaos comparisons for all orders and moments
@@ -19,4 +20,5 @@ Read `Chaos.Statement` and `Chaos.Moments` for the real theorem and squared exce
 weak inequalities for countably many Gaussian inputs, and `Chaos.Density` for an exact
 positive formula for the first-moment deficit, with `Chaos.DensitySphere` for its
 version on spheres for the squared-excess gap. All inputs have unit weight.
+`Chaos.Sharpness` shows that the constants cannot be improved in any fixed order.
 -/

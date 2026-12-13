@@ -57,27 +57,44 @@ private lemma product_bound {u v a b β e d : ℝ} (h : Side u a β e) (k : Side
     mul_le_mul_of_nonneg_left hY' h.e0,
     mul_le_mul_of_nonneg_right (show 1-a ≤ 1 by linarith [h.a0]) k.e0]
 
-private lemma sum_bound {u v a b β e d : ℝ} (h : Side u a β e) (k : Side v b β d)
-    (hβ : 0 ≤ β) (hβ' : β ≤ 99/100) (hm : a*b ≤ 4*u*v) :
-    a+b ≤ 1+β*(a*b)+400*(e+d) := by
-  have ht := product_bound h k hβ (by linarith) hm
+private lemma sum_bound {u v a b t e d : ℝ} (h : Side u a (beta t) e)
+    (k : Side v b (beta t) d) (ht : -1 ≤ t) (hm : a*b ≤ 4*u*v) :
+    a+b ≤ ceiling t (a*b)+4000*(e+d) := by
   have hw : a*b ≤ 1 := by nlinarith [h.a0, h.a1, k.a1]
-  have hg : 1/100 ≤ 1-β*(a*b) := by nlinarith
-  by_cases hs : 0 ≤ a+b-1-β*(a*b)
-  · linarith only [ht, mul_le_mul_of_nonneg_right hg hs]
-  · linarith [h.e0, k.e0]
+  have h₀ := mul_nonneg h.a0 k.a0
+  have he := add_nonneg h.e0 k.e0
+  unfold ceiling
+  rcases le_total (beta t) (999/1000) with hb | hb
+  · have hp := product_bound h k (by unfold beta; linarith) (by linarith) hm
+    have hg : 1/1000 ≤ 1-beta t*(a*b) := by nlinarith
+    by_cases hs : 0 ≤ a+b-1-beta t*(a*b)
+    · linarith only [hp, mul_le_mul_of_nonneg_right hg hs, h₀]
+    · linarith
+  linarith only [mul_nonneg (sub_nonneg.mpr h.a1) (sub_nonneg.mpr k.a1),
+    mul_le_mul_of_nonneg_right hb h₀, he]
+
+private lemma cross_bound {u v a b t e d : ℝ} (h : Side u a (beta t) e)
+    (k : Side v b (beta t) d) (ht : -1 ≤ t) :
+    b*u+a*v ≤ (a+b)/2-(1-beta t)*(a*b)+4000*(e+d) := by
+  have hp := mul_nonneg (by unfold beta; linarith : 0 ≤ beta t) (mul_nonneg h.a0 k.a0)
+  linarith only [mul_le_mul_of_nonneg_left h.triangle k.a0,
+    mul_le_mul_of_nonneg_left k.triangle h.a0, mul_le_mul_of_nonneg_left h.u1 hp,
+    mul_le_mul_of_nonneg_left k.u1 hp, mul_le_mul_of_nonneg_right k.a1 h.e0,
+    mul_le_mul_of_nonneg_right h.a1 k.e0, h.e0, k.e0]
 
 /-- Probability of the edge winning its exponential race times its positive
 gain. The last two inputs are the primal row means. This evaluates to zero
 on an absent edge when both directed transition probabilities vanish. -/
 def bonus (t q q' r r' : ℝ) : ℝ :=
-  max ((q*q'*reward t - loss/2*((1+r)*q'+(1+r')*q)) / (q+q'-q*q')) 0
+  max ((q*q'*reward t - loss*(charge r*q'+charge r'*q)) / (q+q'-q*q')) 0
 
+set_option maxHeartbeats 800000 in
 private lemma race {t q q' r r' y y' e d : ℝ}
     (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
-    (hyq : q*q' ≤ y*y') (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
-    reward t*(share y q * share y' q') - loss*(share y q + share y' q') ≤
-      (2*(share y q + share y' q') - 3*(share y q * share y' q')) *
+    (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
+    reward t*(share y q * share y' q') -
+      loss*(intercept*(share y q + share y' q')+gradient*(share y' q'*U y+share y q*U y')) ≤
+      (2*(share y q + share y' q')-2*(share y' q'*U y+share y q*U y')-share y q*share y' q') *
       (bonus t q q' r r' + (e+d)) := by
   let G := bonus t q q' r r'
   let D := q+q'-q*q'
@@ -85,8 +102,7 @@ private lemma race {t q q' r r' y y' e d : ℝ}
   have hq' := hy'.q0
   have h₁ : q ≤ D := by unfold D; nlinarith [hy.cap, hy.y1]
   have h₂ : q' ≤ D := by unfold D; nlinarith [hy'.cap, hy'.y1]
-  have hg : 0 ≤ G := le_max_right _ _
-  have hn : q*q'*reward t - loss/2*((1+r)*q'+(1+r')*q) ≤ D*G := by
+  have hn : q*q'*reward t - loss*(charge r*q'+charge r'*q) ≤ D*G := by
     rcases (hq.trans h₁).eq_or_lt with hD | hD
     · have h : q = 0 := by linarith
       have h' : q' = 0 := by linarith
@@ -96,29 +112,53 @@ private lemma race {t q q' r r' y y' e d : ℝ}
     exact (div_le_iff₀ hD).mp (le_max_left _ _)
   have he := hy.e0
   have he' := hy'.e0
-  have hh : q*q'*reward t - loss/2*((1+y)*q'+(1+y')*q) ≤ D*(G+(e+d)) := by
-    unfold loss at hn ⊢
+  have hh : q*q'*reward t - loss*(charge y*q'+charge y'*q) ≤ D*(G+(e+d)) := by
+    unfold charge loss α at hn ⊢
     linarith only [hn, mul_le_mul_of_nonneg_right hr hq', mul_le_mul_of_nonneg_right hr' hq,
       mul_le_mul_of_nonneg_left h₂ he, mul_le_mul_of_nonneg_left h₁ he',
       mul_nonneg he hq', mul_nonneg he' hq]
-  have hx : 2*q*q' ≤ q*y'+q'*y := by
-    have h := mul_nonneg hq hq'
-    nlinarith only [h, mul_nonneg hq hy'.y0, mul_nonneg hq' hy.y0,
-      sq_nonneg (q*y'-q'*y), mul_le_mul_of_nonneg_left hyq h]
-  have hbig : D ≤ q*(1+y')+q'*(1+y)-3*q*q' := by unfold D; linarith only [hx]
-  have hfinal := hh.trans (mul_le_mul_of_nonneg_right hbig (add_nonneg hg (add_nonneg he he')))
   have hp : 0 < 1+y := by linarith [hy.y0]
   have hp' : 0 < 1+y' := by linarith [hy'.y0]
-  unfold G at hfinal
-  unfold share
+  unfold G D charge loss α at hh
+  unfold share U intercept gradient loss α
   field_simp
-  linarith only [hfinal]
+  linarith only [hh]
+
+private lemma cost_bounds {F : ℝ → ℝ} (hf : Phase F)
+    {t u v a b e d : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1)
+    (h : Side u a (beta t) e) (k : Side v b (beta t) d) :
+    a*price u + b*price v ≤ A*(a+b) ∧
+    a*price u + b*price v ≤ band t + surplus F t + slope*(a*b) + 4000*(e+d) ∧
+    (t ≤ 45/100 → a*price u + b*price v ≤ 498/1000+slope*(a*b)+4000*(e+d)) := by
+  have hp := mul_nonneg h.a0 k.a0
+  have he := add_nonneg h.e0 k.e0
+  have hmul : a*price u*(b*price v) ≤ A^2*(a*b) := by
+    have hh := mul_le_mul (price_le u) (price_le v) (price_nonneg v) (by norm_num [A])
+    linarith only [mul_le_mul_of_nonneg_left hh hp]
+  refine ⟨?_, ?_, ?_⟩
+  · linarith only [mul_le_mul_of_nonneg_left (price_le u) h.a0,
+      mul_le_mul_of_nonneg_left (price_le v) k.a0]
+  · have h₁ := endpoint_cap hf ht ht' h.u0 h.u1 h.a1 h.e0 h.triangle
+    have h₂ := endpoint_cap hf ht ht' k.u0 k.u1 k.a1 k.e0 k.triangle
+    have h₃ : 498/1000 ≤ band t+surplus F t+4000*(e+d) := by
+      unfold band
+      linarith only [surplus_nonneg hf ht ht', he, le_max_right (t-45/100) (0 : ℝ)]
+    have hh := pair_cap hp h₃ (by linarith only [h₁, h.e0, k.e0] :
+        a*price u ≤ _) (by linarith only [h₂, h.e0, k.e0] : b*price v ≤ _) hmul
+    linarith only [hh]
+  · intro hm
+    have h₁ := endpoint_mid hm h.u0 h.u1 h.e0 h.triangle
+    have h₂ := endpoint_mid hm k.u0 k.u1 k.e0 k.triangle
+    have h₃ : (498 : ℝ)/1000 ≤ 498/1000+4000*(e+d) := by linarith
+    have hh := pair_cap hp h₃ (by linarith only [h₁, h.e0, k.e0] :
+        a*price u ≤ _) (by linarith only [h₂, h.e0, k.e0] : b*price v ≤ _) hmul
+    linarith only [hh]
 
 theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d r r' : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
     (hminor : q*q' ≤ y*y') (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
-    A*(share y q + share y' q') ≤
-      4*c+4*(1-c)*(excess F t + bonus t q q' r r')+2804*(e+d) := by
+    share y q * price (U y) + share y' q' * price (U y') ≤
+      4*c+surplus F t+J*bonus t q q' r r'+60000*(e+d) := by
   have h := side hy
   have k := side hy'
   have hm : share y q * share y' q' ≤ 4*U y*U y' := by
@@ -127,38 +167,39 @@ theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d r r' : ℝ}
     unfold share U
     field_simp
     linarith only [hminor]
-  have hs : t ≤ 49/50 → share y q + share y' q' ≤
-      1+beta t*(share y q * share y' q')+400*(e+d) := by
-    intro ht2
-    exact sum_bound h k (by unfold beta; linarith) (by unfold beta; linarith) hm
+  have h₀ := mul_nonneg h.a0 k.a0
+  have hX : share y q * share y' q' ≤ share y' q'*U y+share y q*U y' := by
+    nlinarith only [h₀, mul_nonneg k.a0 h.u0, mul_nonneg h.a0 k.u0,
+      sq_nonneg (share y' q'*U y-share y q*U y'), mul_le_mul_of_nonneg_left hm h₀]
   have he := add_nonneg h.e0 k.e0
   have hG : 0 ≤ bonus t q q' r r' := le_max_right _ _
   have ha := mul_le_mul_of_nonneg_left k.a1 h.a0
   have hb := mul_le_mul_of_nonneg_right h.a1 k.a0
-  have hc := mul_nonneg (sub_nonneg.mpr h.a1) (sub_nonneg.mpr k.a1)
-  have H := edge_scalar hf ht ht' (mul_nonneg h.a0 k.a0)
-    (by linarith [h.a1]) (by linarith) (by linarith) (by positivity) hs
-    (add_nonneg hG he) (race hy hy' hminor hr hr')
-  unfold c at H ⊢
-  linarith only [he, H]
+  obtain ⟨hfl, hcap, hmid⟩ := cost_bounds hf ht ht' h k
+  have hh := edge_scalar hf ht ht' h₀ (by linarith [h.a1]) (by linarith only [ha,hb])
+    (sum_bound h k ht hm) hX (cross_bound h k ht) (by positivity) (add_nonneg hG he)
+    hfl hcap hmid (race hy hy' hr hr')
+  unfold J c at hh ⊢
+  linarith only [he, hh]
 
 /-- Joint payment by matching, Gaussian surplus and the entangled-pair gain. -/
 theorem edge_loss {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d z r r' : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
     (hminor : q*q' ≤ y*y') (hz : z ≤ 1) (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
-    A*(share y q + share y' q')*z/4 ≤
-      c*max z 0 + (1-c)*(excess F t + bonus t q q' r r') + 701*(e+d) := by
+    (share y q * price (U y) + share y' q' * price (U y'))*z/4 ≤
+      c*max z 0 + (1-c)*(keep * excess F t + bonus t q q' r r') + 15000*(e+d) := by
   have h := edge_cost hf ht ht' hy hy' hminor hr hr'
-  have hE := add_nonneg (excess_nonneg hf ht ht')
+  have hE := add_nonneg (mul_nonneg (by norm_num [loss] : (0 : ℝ) ≤ 1-2*loss) (excess_nonneg hf ht ht'))
     (show 0 ≤ bonus t q q' r r' from le_max_right _ _)
   have he := add_nonneg hy.e0 hy'.e0
+  unfold surplus J keep c at h
+  unfold keep c
   rcases le_total z 0 with hz' | hz'
-  · have h0 := mul_nonneg (by norm_num [A] : 0 ≤ A) (add_nonneg (side hy).a0 (side hy').a0)
+  · have h₀ := add_nonneg (mul_nonneg (side hy).a0 (price_nonneg (U y)))
+      (mul_nonneg (side hy').a0 (price_nonneg (U y')))
     rw [max_eq_right hz']
-    unfold c
-    linarith only [mul_nonpos_of_nonneg_of_nonpos h0 hz', hE, he]
+    linarith only [mul_nonpos_of_nonneg_of_nonpos h₀ hz', hE, he]
   · rw [max_eq_left hz']
-    unfold c at h ⊢
     linarith only [mul_le_mul_of_nonneg_right h hz', mul_le_mul_of_nonneg_left hz hE,
       mul_le_mul_of_nonneg_left hz he]
 

@@ -31,4 +31,11 @@ import QuantumXY
 #print axioms QuantumXY.AbsPhase.lower
 #print axioms QuantumXY.Phase.upper
 #print axioms QuantumXY.Graph.enhanced_le_paired
+#print axioms QuantumXY.price_le
+#print axioms QuantumXY.endpoint_cap
+#print axioms QuantumXY.pair_cap
+#print axioms QuantumXY.first_poly
+#print axioms QuantumXY.large_product
+#print axioms QuantumXY.Graph.cover_le
+#print axioms QuantumXY.Graph.signed_loss
 #print axioms QuantumXY.Pauli.approximation
