@@ -5,7 +5,8 @@ operations. Scalar checks use Fraction. No solver or external file is needed.
 """
 from fractions import Fraction as Q
 from itertools import permutations, product
-from verify import L, c, A, boost, loss, alpha, rho, require
+from refinement import verify_refinement
+from verify import L, c, A, boost, loss, alpha, rho, require, charge, price, intercept, gradient, retain
 
 def matmul(a, b):
     return [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)] for row in a]
@@ -35,10 +36,10 @@ def pair():
     # longitudinal axis, X the in-plane transverse one in these coordinates.
     I, X, Z = [[1,0],[0,1]], [[0,1],[1,0]], [[1,0],[0,-1]]
     for sign in (-1,1):
-        v = [15,0,0,sign*2]
+        v = [6,0,0,sign]
         def expect(P, R):
             M = kron(P,R)
-            return Q(sum(v[i]*M[i][j]*v[j] for i in range(4) for j in range(4)),229)
+            return Q(sum(v[i]*M[i][j]*v[j] for i in range(4) for j in range(4)),37)
         require(expect(I,I)==expect(Z,Z)==1)
         require(expect(I,Z)==expect(Z,I)==1-loss)
         require(expect(I,X)==expect(X,I)==expect(X,Z)==expect(Z,X)==0)
@@ -82,15 +83,25 @@ def algebra():
                 ==(1-q)**2-(y*y-2*y*q*t+q*q))
     for y,s in product(grid, repeat=2):
         u,v = y/(1+y),s/(1+y)
+        k = price(u)
+        require(0 <= k <= A)
         lhs = ((1-c)*alpha*(1+y)+2*c*s-rho*(1+2*s)
-               +(L*(y-s)**2+A*s*s)/(1+y)-L*(y-s))
-        rhs = ((L+A)*v*v+(L*(1-2*u)+2*c-2*rho)*v
+               +(L*(y-s)**2+k*s*s)/(1+y)-L*(y-s))
+        rhs = ((L+k)*v*v+(L*(1-2*u)+2*c-2*rho)*v
                +(1-c)*alpha-rho*(1-u)-L*u*(1-u))
         require((1-u)*lhs==rhs)
     for y,Y,q,r in product(grid,repeat=4):
         a,b = 2*q/(1+y),2*r/(1+Y)
-        require((2*(a+b)-3*a*b)*(1+y)*(1+Y)/4 ==
-                (q+r-q*r)+(q*Y+r*y-2*q*r))
+        x = b*y/(1+y)+a*Y/(1+Y)
+        N = (1+y)*(1+Y)/4
+        require((2*(a+b)-2*x-a*b)*N == q+r-q*r)
+        require((intercept*(a+b)+gradient*x)*N == charge(y)*r+charge(Y)*q)
+    # Check the signed attenuation inequality on the corners of the relaxed
+    # marginal triangle. It is affine in the angle and excess separately.
+    for z,b in [(0,0),(2,0),(2,1)]:
+        for t,ex in product([-1,1],[0,1]):
+            F = alpha*(1+t)-1+ex
+            require((loss*z-loss**2*b)*F <= loss*z*charge(Q(t))+(1-retain)*ex)
     print("Dual edge geometry, quadratic reduction and race denominator passed")
 
 if __name__=="__main__":
@@ -98,3 +109,4 @@ if __name__=="__main__":
     pair()
     clocks()
     algebra()
+    verify_refinement()

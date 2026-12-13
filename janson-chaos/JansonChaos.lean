@@ -2,6 +2,7 @@ import Chaos.IsotropicMoments
 import Chaos.VectorIsotropic
 import Chaos.Polarized
 import Chaos.Core.MomentCountable
+import Chaos.Sharpness
 import Chaos.Density
 
 /-!
@@ -17,4 +18,5 @@ Read `Chaos.Statement` and `Chaos.Moments` for the real theorem and squared exce
 `Chaos.Core.MomentCountable` for the real closed Hermite subspaces, including the
 weak inequalities for countably many Gaussian inputs, and `Chaos.Density` for an exact
 positive formula for the first-moment deficit. All inputs have unit weight.
+`Chaos.Sharpness` shows that the constants cannot be improved in any fixed order.
 -/

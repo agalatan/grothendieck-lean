@@ -62,18 +62,18 @@ def rate (t q q' r r' : ℝ) : ℝ :=
 
 lemma bonus_swap (t q q' r r' : ℝ) : bonus t q q' r r' = bonus t q' q r' r := by
   unfold bonus
-  rw [mul_comm q q', add_comm q q', add_comm ((1+r)*q')]
+  rw [mul_comm q q', add_comm q q', add_comm (charge r*q')]
 
 private lemma payment (t q q' r r' : ℝ) :
     bonus t q q' r r' = (q * rate t q q' r r') * reward t -
-      loss/2*(rate t q q' r r'*(1+r)+rate t q' q r' r*(1+r')) := by
+      loss*(rate t q q' r r'*charge r+rate t q' q r' r*charge r') := by
   unfold rate
   rw [← bonus_swap t q q' r r']
   by_cases h : 0 < bonus t q q' r r'
   · simp only [h, ↓reduceIte]
     unfold bonus at h ⊢
     rw [max_eq_left (le_of_lt (by simpa using h :
-      0 < (q*q'*reward t - loss/2*((1+r)*q'+(1+r')*q)) / (q+q'-q*q')))]
+      0 < (q*q'*reward t - loss*(charge r*q'+charge r'*q)) / (q+q'-q*q')))]
     ring
   · simp only [h, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]
     exact le_antisymm (le_of_not_gt h) (le_max_right _ _)
@@ -97,6 +97,24 @@ lemma win_nonneg (i j : V) : 0 ≤ G.win v i j := by
   unfold win density rate
   split <;> positivity
 
+lemma cover_le (i : V) : G.cover v i ≤ 1 := by
+  have hh : ∀ j, G.density v i j ≤ 1 := by
+    intro j
+    have h := G.q0 i j
+    have h' := G.q0 j i
+    have hq : G.q j i ≤ 1 := by
+      rw [← G.row j]
+      exact Finset.single_le_sum (fun k _ => G.q0 j k) (Finset.mem_univ i)
+    have hd : G.q j i ≤ G.q i j + G.q j i - G.q i j * G.q j i := by nlinarith
+    unfold density rate
+    split
+    · rcases (h'.trans hd).eq_or_lt with he | he
+      · rw [← he, div_zero]
+        norm_num
+      · exact (div_le_iff₀ he).mpr (by simpa using hd)
+    · norm_num
+  exact (mean_mono (G.q0 i) (g := fun _ => 1) hh).trans (mean_const (G.row i) 1).le
+
 /-- Joint probability that both endpoints are paired, but with other vertices.
 No independence between decisions on adjacent edges is assumed. -/
 structure Joint (both : V → V → ℝ) : Prop where
@@ -109,56 +127,71 @@ def paired (F H : ℝ → ℝ) (both : V → V → ℝ) : ℝ :=
     (loss*(G.cover v i + G.cover v j - 2*G.win v i j) - loss^2*both i j) * F (corr v i j)
 
 private def transfer (i j : V) : ℝ :=
-  G.density v i j * (1 + G.localX v i) - G.cover v i * (1 + corr v i j)
+  G.density v i j * charge (G.localX v i) - G.cover v i * charge (corr v i j)
 
 private lemma transfer_zero : G.arc (G.transfer v) = 0 := by
   have hh : ∀ i, mean (G.q i) (G.transfer v i) = 0 := by
     intro i
     unfold transfer
-    rw [mean_sub, mean_mul _ _ (G.cover v i), mean_add, mean_const (G.row i)]
-    have hh : mean (G.q i) (fun j => G.density v i j * (1 + G.localX v i)) =
-        G.cover v i * (1 + G.localX v i) := by
+    have hq : mean (G.q i) (fun j => charge (corr v i j)) = charge (G.localX v i) := by
+      unfold charge localX
+      simp only [mean_add, mean_sub, mean_mul, mean_const (G.row i),
+        show ∀ x : ℝ, loss*(1-x)/4 = (loss/4)*(1-x) from fun x => by ring]
+    rw [mean_sub, mean_mul _ _ (G.cover v i), hq]
+    have hh : mean (G.q i) (fun j => G.density v i j * charge (G.localX v i)) =
+        G.cover v i * charge (G.localX v i) := by
       simp only [cover, mean, ← mul_assoc, Finset.sum_mul]
     rw [hh]
     exact sub_self _
   unfold arc
   simp only [hh, mean_const G.total]
 
+/-- Charge the affine part of the signed phase. At least 1−2ℓ of
+the nonnegative remainder survives even with only marginal information. -/
+theorem signed_loss {F : ℝ → ℝ} (hf : Phase F) {t z b : ℝ}
+    (ht : -1 ≤ t) (ht' : t ≤ 1) (hz : z ≤ 2) (hb : 0 ≤ b) (hb' : 2*b ≤ z) :
+    (loss*z-loss^2*b)*F t ≤ loss*z*charge t+(1-keep)*excess F t := by
+  have he := excess_nonneg hf ht ht'
+  have h₁ := mul_nonneg (sub_nonneg.mpr hz) he
+  have h₂ := mul_nonneg hb he
+  have h₃ := mul_nonneg (sub_nonneg.mpr hb') (sub_nonneg.mpr ht')
+  have h₄ := mul_nonneg hb (sub_nonneg.mpr ht)
+  unfold excess α at h₁ h₂
+  unfold keep charge excess α loss
+  linarith only [h₁, h₂, h₃, h₄]
 
 private lemma pairwise {F H : ℝ → ℝ} (hf : Phase F) (ha : AbsPhase H)
     (hv : ∀ i, ‖v i‖ = 1) {both : V → V → ℝ} (hj : G.Joint v both) (i j : V) :
-    1 + F (corr v i j) + G.improvement v i j +
-      loss/2*(G.transfer v i j + G.transfer v j i) ≤
+    1 + F (corr v i j) - (1-keep)*excess F (corr v i j) + G.improvement v i j +
+      loss*(G.transfer v i j + G.transfer v j i) ≤
     1 + F (corr v i j) + G.win v i j * boost * H (corr v i j) -
       (loss*(G.cover v i + G.cover v j - 2*G.win v i j) - loss^2*both i j) * F (corr v i j) := by
   have hc : corr v j i = corr v i j := by unfold corr; rw [real_inner_comm]
   have hp : G.improvement v i j = G.win v i j * reward (corr v i j) -
-      loss/2*(G.density v i j*(1+G.localX v i)+G.density v j i*(1+G.localX v j)) := by
+      loss*(G.density v i j*charge (G.localX v i)+G.density v j i*charge (G.localX v j)) := by
     unfold improvement win density
     rw [hc, payment]
   obtain ⟨hl, hu⟩ := corr_bounds hv i j
   have hgain := mul_le_mul_of_nonneg_left (ha.lower hl hu) (G.win_nonneg v i j)
-  have hβ : 0 ≤ beta (corr v i j) := by unfold beta; linarith
-  have hat : 0 ≤ loss*(G.cover v i + G.cover v j - 2*G.win v i j) - loss^2*both i j := by
-    unfold loss
-    linarith only [hj.bound i j, hj.nonneg i j]
-  have h₁ := mul_le_mul_of_nonneg_left (hf.upper hl hu) hat
-  have h₂ := mul_nonneg (hj.nonneg i j) hβ
+  have hloss := signed_loss hf hl hu
+    (by linarith only [G.cover_le v i, G.cover_le v j, G.win_nonneg v i j] :
+      G.cover v i + G.cover v j - 2*G.win v i j ≤ 2)
+    (hj.nonneg i j) (hj.bound i j)
   rw [hp]
   unfold transfer
   rw [hc]
   unfold reward boost loss
-  unfold loss beta at h₁
-  unfold beta at h₂
-  linarith only [hgain, h₁, h₂]
+  unfold loss at hloss
+  linarith only [hgain, hloss]
 
 /-- Marginal probabilities suffice to charge all attenuated edges. -/
 theorem enhanced_le_paired {F H : ℝ → ℝ} (hf : Phase F) (ha : AbsPhase H)
     (hv : ∀ i, ‖v i‖ = 1) {both : V → V → ℝ} (hj : G.Joint v both) :
     G.enhanced F v ≤ G.paired v F H both := by
   have h := G.arc_mono (G.pairwise v hf ha hv hj)
-  rw [arc_add, arc_add _ (fun i j => 1 + F (corr v i j)) (G.improvement v), arc_mul,
-    arc_add _ (G.transfer v), G.swap (G.transfer v), G.transfer_zero v] at h
+  rw [arc_add, arc_add _ _ (G.improvement v), arc_sub,
+    arc_mul _ _ (1-keep), arc_mul _ _ loss, arc_add _ (G.transfer v),
+    G.swap (G.transfer v), G.transfer_zero v] at h
   simpa only [enhanced, planar, paired, add_zero, mul_zero] using h
 
 end Graph
