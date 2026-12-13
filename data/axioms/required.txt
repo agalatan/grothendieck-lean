@@ -36,7 +36,6 @@ Grothe.LowerAnalytic.HalfTilt.profile_cap
 Grothe.LowerAnalytic.HalfTilt.sector_comparison
 Grothe.LowerAnalytic.HalfTilt.shoulder_bound
 Grothe.LowerAnalytic.HalfTilt.variation_comparison
-Grothe.LowerAnalytic.RadialTail.lower_unconditional
 Grothe.LowerAnalytic.RadialTail.pair_cap
 Grothe.LowerAnalytic.RadialTail.pair_cap_cert
 Grothe.LowerAnalytic.RadialTail.remote_support

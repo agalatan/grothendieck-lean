@@ -67,7 +67,7 @@ are in git history only ([`abandonware/README.md`](../abandonware/README.md) giv
 complex matrix, with V taken over all finite-dimensional complex Hilbert spaces.
 
 **Lower bound.** `Grothe.Statement.half_tilt_endpoint` applies
-[`RadialTail.lower_unconditional`](../Grothe/MainResult.lean). The
+[`HalfTilt.lower_unconditional`](../Grothe/LowerAnalytic/HalfTiltResult.lean). The
 [pair estimate](../Grothe/LowerAnalytic/RadialTail/PairCap.lean) uses the same node,
 sector, variation and Rice certificates as the pure cubic proof. The
 [normalized witness](../Grothe/LowerAnalytic/RadialTail/Transfer.lean)
@@ -126,8 +126,8 @@ identifies the integral kernels for the actual Gaussian pairings. The
 [research derivation](../research/conjecture-K/sources/half-tilt-codex-4db8/PROOF.txt)
 explains the choice of the joint estimate.
 
-For the pure cubic coefficient $756372/1000000$, [HalfTiltResult](../Grothe/LowerAnalytic/HalfTiltResult.lean)
-splits the real pairing at $0.726$ and $0.8012$.
+[PairCap](../Grothe/LowerAnalytic/RadialTail/PairCap.lean) splits the perturbed real pairing
+at $0.726$ and $0.8012$. The cubic coefficient before normalization is $756372/1000000$.
 
 - For $t\le0.726$, [HalfTiltRetune](../Grothe/LowerAnalytic/HalfTiltRetune.lean)
   keeps the projected square when removing the identity tail. It uses the existing node caps.
@@ -184,8 +184,7 @@ splits the real pairing at $0.726$ and $0.8012$.
 - [HalfTiltTrial](../Grothe/LowerAnalytic/HalfTiltTrial.lean) proves the variational
   inequality and the exact distance for trials at a prescribed remote radius.
   For $0.8012<t\le\sqrt\pi/2$, [HalfTiltProfiles](../Grothe/LowerAnalytic/HalfTiltProfiles.lean)
-  applies [ProfileComparison](../Grothe/LowerAnalytic/HalfTiltFixed.lean) directly
-  to $G=(756372/1000000)P_{2,1}k$. The squared norm of its remote component is at most
+  gives the permitted radius for the trial $G=(756372/1000000)P_{2,1}k$. The squared norm of its remote component is at most
   $(756372/1000000)^2(\pi/4-t^2)$. The bounds on the squared radius before dilation
   are $0.098$ for row 6 and $0.064$ for rows 7 and 8.
   Let $R$ be the remote projection and $S=\|G\|^2-\|RG\|^2\ge0$. At scale $m>0$ the
@@ -194,19 +193,20 @@ splits the real pairing at $0.726$ and $0.8012$.
   Thus [scale_trial](../Grothe/LowerAnalytic/HalfTiltScale.lean) retains the term
   $\delta S$, where $\delta=(p_0+0.315\max(m-1,0))/m-1/\varepsilon$
   and $p_0$ is the profile's original price.
-  Two of the thirteen intervals pair two dilations. Both use the same $S$ and $z$.
-  [HalfTiltGlobal](../Grothe/LowerAnalytic/HalfTiltGlobal.lean) checks that the
-  weighted coefficient of $S$ is nonpositive. With bars denoting these weighted
-  averages, the final quadratic is
+  On each of eight outer intervals, the proof uses one or two dilations of the same $G$.
+  With bars denoting the weighted averages, the final quadratic is
   $t^2-2\bar\ell t+\overline{mJ}+2\bar\beta^2/\varepsilon$, where $J$ is the certified
   Rice price before dilation and $\ell,\beta$ are the scaled visible coefficients.
-  The kernel checks the maximum on each closed interval and coverage through $0.887$.
+  On seven central intervals the proof combines a signed trial with a phase estimate
+  at the same variance. In both cases the averaged coefficient of $S$ is nonpositive.
+  The [interval proof](../Grothe/LowerAnalytic/RadialTail/Cover.lean) checks the maxima
+  and coverage through $0.887$.
 
-The intermediate transfer `lower_of_comparisons` derives $25000000000/17828386647\le K$ from
-`SphereComparison` and `ProfileComparison`. Both ask for a linear correction to each
-cubic test. Neither quantifies over the unimodular pair.
-
-The further reduction `lower_of_sectors` uses the same three polynomials throughout.
+[HalfTiltBridge](../Grothe/LowerAnalytic/HalfTiltBridge.lean) derives
+`SphereComparison` and `ProfileComparison` from the three undilated comparisons
+and the Rice prices. Both give a linear correction for each cubic trial.
+The [central estimate](../Grothe/LowerAnalytic/RadialTail/Retained.lean) also uses
+the undilated comparison directly so the price can still depend on the variance.
 [HalfTiltCorrection](../Grothe/LowerAnalytic/HalfTiltCorrection.lean) constructs the
 linear correction from the six orthogonal pieces and proves its squared norm is
 at most $0.315$ times the nonremote energy.
@@ -271,8 +271,8 @@ Their [pointwise kernels](../Grothe/LowerAnalytic/HalfTiltSlicePhysical.lean) ag
 the two certified columns, including at the origin. A second holomorphic
 insertion gives both the [deficit identity](../Grothe/LowerAnalytic/HalfTiltHolomorphicDeficit.lean)
 and the [two moment identities](../Grothe/LowerAnalytic/HalfTiltHolomorphicTail.lean)
-for the same weight as the directional tests. Thus `lower_of_sector` needs
-only `SectorComparison` in addition to the definition of a Grothendieck bound.
+for the same weight as the directional tests. The [sector comparison](../Grothe/LowerAnalytic/HalfTiltSectorCertified.lean)
+provides the other input to `base_of_sectors`.
 
 [Normalization](../Grothe/LowerAnalytic/HalfTiltSectorRectangle.lean) reduces that
 comparison to two real variables and a unit vector in ten dimensions.
@@ -355,7 +355,7 @@ At zero variance the unpenalized estimate suffices. For the seven central interv
 at large $v$ and a second affine price at small $v$. The eight outer intervals use
 the earlier profile tests. Below $t=0.8012$, [Grid](../Grothe/LowerAnalytic/RadialTail/Grid.lean)
 reuses the old low and middle estimates. [PairCap](../Grothe/LowerAnalytic/RadialTail/PairCap.lean)
-joins the ranges. `RadialTail.pair_cap_cert` in [MainResult](../Grothe/MainResult.lean)
+joins the ranges. `RadialTail.pair_cap_cert` in [HalfTiltResult](../Grothe/LowerAnalytic/HalfTiltResult.lean)
 supplies all certificates to the [finite-matrix transfer](../Grothe/LowerAnalytic/RadialTail/Transfer.lean).
 
 The complete registry of native facts is `data/axioms/native.txt`; the default report

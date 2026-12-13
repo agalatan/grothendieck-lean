@@ -196,7 +196,7 @@ the coefficient of the nonremote energy is nonpositive.
 Large $v$ gives a lower bound on $G(v)$ and small $v$ gives a saving from
 a second affine Rice bound at the same $v$.
 
-Theorem \lean{RadialTail.lower\_unconditional} applies the transfer to every admissible
+Theorem \lean{HalfTilt.lower\_unconditional} applies the transfer to every admissible
 matrix bound. The set of such bounds is nonempty by \lean{Grothe.Upper.bound}, so
 \lean{half\_tilt\_endpoint} gives the same lower bound for its infimum.
 
@@ -649,7 +649,7 @@ The Gaussian Gram instantiation and a certificate that tracks $D$ are still
 required: the rows and the envelope of the lower bound do not, and these lemmas
 leave its endpoint unchanged.
 
-For the pure cubic witness with $\epsilon=756372/1000000$,
+For the cubic part with $\epsilon=756372/1000000$,
 \lean{HalfTiltSliceResult} uses the same radial cuts for three profiles.
 On each horizontal slice, summation by parts gives bounds for both signs
 of each probe. The Gaussian identities in \lean{HalfTiltPhysical} relate

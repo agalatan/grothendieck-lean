@@ -252,9 +252,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.joint_bound
 #print axioms Grothe.LowerAnalytic.HalfTilt.joint_extended
 #print axioms Grothe.LowerAnalytic.HalfTilt.low_amplitude
-#print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_comparisons
-#print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_sector
-#print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_sectors
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_unconditional
 #print axioms Grothe.LowerAnalytic.HalfTilt.measure_budget
 #print axioms Grothe.LowerAnalytic.HalfTilt.momentError15
@@ -286,7 +283,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.reference_int
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_le
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_norm
-#print axioms Grothe.LowerAnalytic.HalfTilt.remote_radius
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_sum_norm
 #print axioms Grothe.LowerAnalytic.HalfTilt.remote_unit
 #print axioms Grothe.LowerAnalytic.HalfTilt.repriced
@@ -408,7 +404,6 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.RadialTail.law
 #print axioms Grothe.LowerAnalytic.RadialTail.low
 #print axioms Grothe.LowerAnalytic.RadialTail.lower_of_pair_cap
-#print axioms Grothe.LowerAnalytic.RadialTail.lower_unconditional
 #print axioms Grothe.LowerAnalytic.RadialTail.middle
 #print axioms Grothe.LowerAnalytic.RadialTail.modulus_identity
 #print axioms Grothe.LowerAnalytic.RadialTail.normalize

@@ -2,7 +2,6 @@
 import Grothe.StatementBridges
 import Grothe.Upper.Result
 import Grothe.Lower.Cert.HalfTilt
-import Grothe.LowerAnalytic.RadialTail.PairCap
 import Grothe.LowerAnalytic.HalfTiltResult
 
 /-!
@@ -22,21 +21,6 @@ That this upper bound is below Haagerup's value `1/γ†` is proved in the artic
 (`haagerup-article/anc`, theorem `Haagerup.constant_lt_inv_gammaDagger`), not in this target.
 -/
 
-namespace Grothe.LowerAnalytic.RadialTail
-
-/-- The perturbed pair estimate with the node, sector and Rice certificates inserted. -/
-theorem pair_cap_cert : PairCap :=
-  pair_cap tailNodeCaps_cert (HalfTilt.low_amplitude tailNodeCaps_cert)
-    (HalfTilt.base_of_sectors HalfTilt.sector_comparison HalfTilt.variation_comparison)
-    (HalfTilt.prices_of_samples HalfTilt.riceSamples_cert)
-
-/-- Every admissible finite-matrix bound dominates the perturbed endpoint. -/
-theorem lower_unconditional {K : ℝ} (hK : IsGrothendieckBound K) :
-    100000000000/71313546549 ≤ K :=
-  lower_of_pair_cap pair_cap_cert hK
-
-end Grothe.LowerAnalytic.RadialTail
-
 namespace Grothe.Statement
 
 open Grothe.LowerAnalytic
@@ -47,7 +31,7 @@ theorem half_tilt_endpoint :
   simp only [Grothe.Lower.HalfTilt.endpoint_eq, Rat.cast_div, Rat.cast_ofNat]
   have hne : ∃ K, IsBound K := ⟨_, Grothe.Upper.bound⟩
   exact le_csInf hne fun _ hK ↦
-    RadialTail.lower_unconditional (isBound_iff.mp hK)
+    HalfTilt.lower_unconditional (isBound_iff.mp hK)
 
 /-- **The main result**: the exact lower endpoint rounded strictly downward, and the upper bound of the channel
 mixture rounded up. -/
