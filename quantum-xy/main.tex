@@ -55,7 +55,7 @@ Use the following fixed mixture with $c=0.16$.
 \]
 Round to planar qubits. On a matching, replace selected pairs by partially entangled states with Schmidt amplitudes $6/\sqrt{37}$ and $1/\sqrt{37}$. Sections 1--2 specify the rule. Appendix C.2 gives a deterministic choice of matching. Write $P$ for the expected energy of this candidate.
 
-Sections 1--8 develop the comparison first at $0.7202$. Appendix A sharpens it to $0.72101$ in the ideal model and $0.7210$ at finite precision. Lean checks the refined comparison under the inputs in Section 9. A separate exact rational certificate verifies the scalar estimates.
+Sections 1--8 develop the comparison first at $0.7202$. Appendix A sharpens it to $0.72101$ in the ideal model and $0.7210$ at finite precision. Lean proves the $0.7210$ energy bound for the deterministic matching variant and the exact Gaussian draw (Appendix D). Section 8 gives the finite-bit implementation.
 
 \newpage
 \ttl{1 \quad Two moments of the Gaussian phase}
@@ -430,7 +430,7 @@ The proof derives $h_i\le1$ from the clock formula. The theorem \texttt{Graph.en
 \hdr{Scope}
 Lean also constructs both series. For the Wallis product $W_n\to\pi/2$ one has $a_n=2W_n/\pi$ and $\sum_{j<n}h_j=4n/((2n+1)W_n)$. Hence the two series converge even at $\pm1$. The theorem \texttt{Pauli.explicit\_comparison} uses these specific sums with the modeled energy on the right. The theorem \texttt{Pauli.certified\_score} bounds the analytic score without probability inputs.
 
-Appendix C closes the spectral and dual inputs. On a loopless graph with positive vertex masses, \texttt{Qubit.simultaneous} constructs a primal family and two matchings. The resulting moment formula bounds the energy of every unit vector of the complex qubit register at ratio $0.7210$. The Gaussian integrals, preparation of the output blocks, sampling and polynomial runtime remain outside Lean.
+Appendix C closes the spectral and dual inputs. On a loopless graph with positive vertex masses, \texttt{Qubit.simultaneous} constructs a primal family and two matchings. The resulting moment formula bounds the energy of every unit vector of the complex qubit register at ratio $0.7210$. Appendix D evaluates the output states and Gaussian integrals in Lean. The finite-bit implementation and running time remain paper arguments.
 
 \newpage
 \ttl{10 \quad Benchmarks and reproducibility}
@@ -766,5 +766,82 @@ Each vector has norm one, and compression back to $\mathbb R^V$ preserves the ob
 This expression is continuous at zero. Its value there is $2(\Ev[y_i\|f_i\|^2]+\Ee[\ip{f_i}{f_j}])$. This proves positive semidefiniteness. Testing a single vertex yields $y_i\ge0$. At two vertices the discriminant of the restricted quadratic form implies $q_{ij}q_{ji}\le y_i y_j$. Here all $\mu_i$ are positive. Applying (3) at $w$ gives zero mean squared residual with strictly positive weights. Hence every residual vanishes.
 
 \hdr{A deterministic choice of pairs}
-In Section 2 use the greedy rule from Appendix B.3 with score $(g_e)_+$, and discard any selected edges of nonpositive score. The matching gains at least $\Ee G_e$. The same signed charge estimate works for this fixed matching. The modules \texttt{Matching} and \texttt{FixedPairs} prove this directly. Together with (C1), this removes the joint selection law from the comparison. The remaining analytic question is the interpretation of the moment series for the Gaussian draw.
+In Section 2 use the greedy rule from Appendix B.3 with score $(g_e)_+$, and discard any selected edges of nonpositive score. The matching gains at least $\Ee G_e$. The same signed charge estimate works for this fixed matching. The modules \texttt{Matching} and \texttt{FixedPairs} prove this directly. Together with (C1), this removes the joint selection law from the comparison. A maximum-profit matching with edge weights $w_e g_e$ does at least as well. Appendix D uses this choice.
+
+\newpage
+\ttl{D \quad A graph-only theorem in Lean}
+\hdr{The output states}
+Use a maximum-weight matching $a$ and a maximum-profit matching $b$ with profits $w_e g_e$ from Section 2. Either optimization can break ties arbitrarily. Fix planar directions $z_i\in\mathbb C$ of norm one. For a matching $B$ and two real numbers $l_e,h_e$ per matched edge with $l_e^2+h_e^2=2$, put
+\[
+ \Phi(x)=2^{-|V|/2}\prod_{i:x_i=1}z_i
+  \prod_{e=ij\in B}
+  \begin{cases}
+    l_e & x_i=x_j,\\
+    h_e & x_i\ne x_j,
+  \end{cases}
+ \qquad x\in\{0,1\}^V .
+\]
+This is a product over blocks of size one or two. In the squared norm, averaging a bit over its two values removes its edge factor. Disjointness leaves every other factor unchanged. Repeating gives norm one.
+
+On edge $ij$, $X_iX_j+Y_iY_j$ vanishes on equal bits and flips different bits with coefficient two. In the resulting inner product the phase has real part $-D_{ij}=\operatorname{Re}(\overline{z_i}z_j)$. A selected edge equal to $ij$ contributes $h_e^2$. A pair meeting $ij$ at just one endpoint contributes $l_e h_e$. The other pairs average away as in the norm calculation. The modules \texttt{Blocks}, \texttt{FlipSum}, \texttt{Amplitude} and \texttt{BlockGain} prove these formulas on the full register.
+
+\hdr{Two specializations}
+For $b$, use $s_e=\operatorname{sgn}(D_e)$, taking $s_e=1$ at zero, and set
+\[
+ l_e=(6-s_e)/\sqrt{37},\qquad h_e=(6+s_e)/\sqrt{37}.
+\]
+Thus $l_eh_e=35/37$ and $h_e^2=1+(12/37)s_e$. Write $k$ for the number of endpoints of $ij$ paired elsewhere. The exact energy on $ij$ is
+\[
+ 1+(35/37)^k D_{ij} + \mathbf 1_{\{ij\in b\}}(12/37)|D_{ij}|.
+\]
+For $a$ use $l_e=0$, $h_e=\sqrt2$, and opposite phases on matched sites. Give every unmatched site phase $-1$. An edge of positive weight cannot have both endpoints unmatched, since adding it would improve $a$. So the energy of the pure state is $3$ on $a$ and $1$ on every other positive edge. This gives the same energy as the mixed-state prescription on page 1. See \texttt{PartialPair} and \texttt{BellState}.
+
+\newpage
+\ttl{D.1 \quad Computing both angular averages}
+\hdr{A common draw}
+Let $g$ have independent complex Gaussian entries with density $\pi^{-1}\exp(-|z|^2)$. Take $z_i$ to be the phase of $\sum_k (v_i)_k g_k$, with phase one at zero. Each projection has the one-dimensional complex Gaussian law and hence is nonzero almost surely. Put $t=-\ip{v_i}{v_j}$. The projection pair for $v_i,-v_j$ has the law of
+\[
+ (x,t x+\sqrt{1-t^2}\,y)
+\]
+for independent standard complex Gaussians $x,y$. The module \texttt{Projection} proves equality of characteristic functions by expanding $\sum_k((v_i)_k u-(v_j)_k w)^2=u^2+2tuw+w^2$. This works at $|t|=1$ as well.
+
+\hdr{An exponential tilt}
+Write $d(x,y)=\operatorname{Re}(\bar x y)/(|x||y|)$, with value zero when a denominator vanishes. For $s=\sqrt{1-t^2}>0$, scaling the first Gaussian by $s$ in the integral and translating the second gives
+\[
+ \EE f(d(x,tx+sy))=(1-t^2)\EE\big[e^{2t\operatorname{Re}(\bar x y)} f(d(x,y))\big].
+\]
+The absolute exponential series for either $f(u)=u$ or $f(u)=|u|$ is bounded by $\exp(|t|(|x|^2+|y|^2))$. Scaling each one-variable Gaussian integral proves integrability. This justifies termwise integration in \texttt{Tilt} and \texttt{Expansion}.
+
+Set $R_n=\EE|x|^n$ and $C_n=(2/\pi)\int_0^{\pi/2}\cos^n\theta\,d\theta$. Reflection kills the even indices for the signed observable and the odd indices for the absolute one. Rotation invariance and polar coordinates give the coefficient of $t^n$ at each surviving index before multiplication by $1-t^2$.
+\[
+ b_n=\frac{2^n}{n!}R_n^2 C_{n+1},\qquad
+ R_{2k}=k!,\quad R_{2k+1}=\Gamma(k+3/2),\quad C_{n+2}=\frac{n+1}{n+2}C_n .
+\]
+Using $C_0=1$, $C_1=2/\pi$, induction gives $b_{2k}=a_k$ and $b_{2k+1}=(\pi/4)(2k+1)^2 h_k$. Taking first differences gives exactly the two series of Section 1. At $|t|=1$ the projected cosine equals $t$ almost surely. The series have the same values by Section 9. Theorems \texttt{Gaussian.signed\_draw} and \texttt{Gaussian.absolute\_draw} apply the identities to the shared draw.
+
+\newpage
+\ttl{D.2 \quad From normalized to raw weights}
+\hdr{The normalized theorem}
+Let $A$ denote the singlet state and $B(g)$ the partially entangled state from Appendix D. For any unit SDP vectors with objective gap at most $10^{-22}$ and any maximizers of the two matching objectives, \texttt{Qubit.for\_matchings} gives, simultaneously for every unit vector $\psi$,
+\[
+ 0.7210\,\ip{\psi}{H\psi}/W
+ \le (1-c)\,\EE\ip{B(g)}{H B(g)}/W+c\,\ip{A}{HA}/W-10^{-6}.
+\]
+Each inner product denotes its real part. The identity \texttt{Qubit.gaussian\_expectation} passes from the block calculation to the exact series, averaging the finite edge sum. The two moments suffice since $k$ and $b$ are fixed before drawing $g$. The theorem \texttt{Qubit.sampled} also tolerates a shortfall of $10^{-7}$ in each moment on each positive edge.
+
+For positive vertex masses and a loopless normalized graph, \texttt{Qubit.guarantee} supplies all three optimization witnesses and proves integrability and unit norms. By the first moment method some draw attains at least the mean of the partial branch. Taking the better of this draw and the singlet state proves \texttt{Qubit.block\_state}, a simultaneous pure-state existence statement.
+
+\hdr{Keeping isolated vertices}
+For raw symmetric weights let $T=\sum_{i,j} w_{ij}=2W$. If $T=0$, the Hamiltonian vanishes. Otherwise add
+\[
+ \epsilon_0=\frac{T}{10^8(|V|^2+1)}
+\]
+to every off-diagonal entry. The padded weights have positive row sums and oriented total $T'$ with $0\le T'-T\le T/10^8$. Use the padded graph for the SDP and matchings. Evaluate both output states on the original Hamiltonian. For any unit input or output $\phi$, each edge energy has magnitude at most three, so
+\[
+ \big|T'\,\ip{\phi}{H_{\rm norm}'\phi}-2\ip{\phi}{H\phi}\big|
+ \le 3T'/10^8 ,
+\]
+where $H_{\rm norm}'$ is the normalized padded Hamiltonian. Even after charging this error on both sides, the cost is at most $3(1+0.7210)T'/10^8<10^{-6}T'$.
+
+Lean checks the positive case in \texttt{Weights.guarantee} and the case $T=0$ in \texttt{Weights.zero\_energy}. The formal theorem uses exact Gaussian integration. The bit complexity and implementation of Section 8 are separate.
 \end{document}
