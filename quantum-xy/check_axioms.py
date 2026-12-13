@@ -95,6 +95,19 @@ REQUIRED = {
     "QuantumXY.Pauli.primal_score",
     "QuantumXY.Qubit.expectation",
     "QuantumXY.Qubit.simultaneous",
+    "QuantumXY.Matching.maximum",
+    "QuantumXY.Matching.profit_eq",
+    "QuantumXY.Matching.pack",
+    "QuantumXY.Matching.lower",
+    "QuantumXY.Matching.deterministic",
+    "QuantumXY.Pauli.sing_energy",
+    "QuantumXY.Pauli.sing_overlap",
+    "QuantumXY.Pauli.sing_cross",
+    "QuantumXY.Pauli.weighted_singlet",
+    "QuantumXY.Pauli.spectral",
+    "QuantumXY.Qubit.paired_bound",
+    "QuantumXY.Pauli.spectral_profit",
+    "QuantumXY.Pauli.covariance_primal",
 }
 
 
