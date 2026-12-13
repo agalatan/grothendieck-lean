@@ -116,3 +116,12 @@ import JansonChaos
 #print axioms Chaos.Core.Moments.polarized_phase_le
 #print axioms Chaos.Core.Moments.mehler_resolvent_le
 #print axioms Chaos.Core.Moments.polarized_excess_le
+#print axioms Chaos.density_endpoint
+#print axioms Chaos.density_endpoint_integrable
+#print axioms Chaos.Core.Entropy.density_endpoint_core
+#print axioms Chaos.Core.Entropy.densityLim_intervalIntegrable
+#print axioms Chaos.Core.Entropy.phase_eq_integral
+#print axioms Chaos.Core.Entropy.liftA_envelope
+#print axioms Chaos.Core.Density.planar_le
+#print axioms Chaos.Core.Density.tendsto_planar
+#print axioms Chaos.Core.Density.integral_profile
