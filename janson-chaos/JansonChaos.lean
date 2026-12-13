@@ -2,6 +2,7 @@ import Chaos.IsotropicMoments
 import Chaos.VectorIsotropic
 import Chaos.Polarized
 import Chaos.Core.MomentCountable
+import Chaos.Sharpness
 
 /-!
 # Gaussian chaos comparisons for all orders and moments
@@ -15,4 +16,5 @@ Read `Chaos.Statement` and `Chaos.Moments` for the real theorem and squared exce
 `Chaos.IsotropicMoments` and `Chaos.VectorIsotropic` for vector and complex outputs, and
 `Chaos.Core.MomentCountable` for the real closed Hermite subspaces, including the
 weak inequalities for countably many Gaussian inputs. All inputs have unit weight.
+`Chaos.Sharpness` shows that the constants cannot be improved in any fixed order.
 -/

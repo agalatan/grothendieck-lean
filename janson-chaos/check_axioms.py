@@ -23,6 +23,7 @@ REQUIRED = {
     "Chaos.real_squared_excess",
     "Chaos.real_squared_excess_strict",
     "Chaos.realWick_moment_compare",
+    "Chaos.real_sharp",
     "Chaos.vector_moment_compare",
     "Chaos.vector_moment_isotropic",
     "Chaos.gaussian_moment_trace",
