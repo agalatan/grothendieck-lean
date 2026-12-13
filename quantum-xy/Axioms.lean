@@ -69,6 +69,31 @@ import QuantumXY
 #print axioms QuantumXY.absolute_phase
 #print axioms QuantumXY.Pauli.certified_score
 #print axioms QuantumXY.Pauli.explicit_comparison
+#print axioms QuantumXY.Graph.compress
+#print axioms QuantumXY.Graph.exists_max
+#print axioms QuantumXY.Graph.optimal_psd
+#print axioms QuantumXY.Graph.psd_constraints
+#print axioms QuantumXY.Graph.psd_dual
+#print axioms QuantumXY.Graph.exists_dual
+#print axioms QuantumXY.Graph.exists_primal
+#print axioms QuantumXY.Graph.Spin.primal_score
+#print axioms QuantumXY.Qubit.operators
+#print axioms QuantumXY.Pauli.primal_score
+#print axioms QuantumXY.Qubit.expectation
+#print axioms QuantumXY.Qubit.simultaneous
+#print axioms QuantumXY.Matching.maximum
+#print axioms QuantumXY.Matching.profit_eq
+#print axioms QuantumXY.Matching.pack
+#print axioms QuantumXY.Matching.lower
+#print axioms QuantumXY.Matching.deterministic
+#print axioms QuantumXY.Pauli.sing_energy
+#print axioms QuantumXY.Pauli.sing_overlap
+#print axioms QuantumXY.Pauli.sing_cross
+#print axioms QuantumXY.Pauli.weighted_singlet
+#print axioms QuantumXY.Pauli.spectral
+#print axioms QuantumXY.Qubit.paired_bound
+#print axioms QuantumXY.Pauli.spectral_profit
+#print axioms QuantumXY.Pauli.covariance_primal
 
 -- Audit by defining module, including private helpers and generated declarations.
 -- The Python side cross-checks this list against every source file in the package.
