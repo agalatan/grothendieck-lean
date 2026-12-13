@@ -123,6 +123,20 @@ def lean_list(xs) -> str:
     return "[" + ", ".join(str(x) for x in xs) + "]"
 
 
+def lean_list_wrapped(xs, indent: str = "  ", width: int = 96) -> str:
+    toks = [str(x) for x in xs]
+    lines, cur = [], ""
+    for t in toks:
+        piece = t + ","
+        if cur and len(indent) + len(cur) + 1 + len(piece) > width:
+            lines.append(indent + cur)
+            cur = piece
+        else:
+            cur = piece if not cur else cur + " " + piece
+    lines.append(indent + cur.rstrip(","))
+    return "[\n" + "\n".join(lines) + "]"
+
+
 def gen_cell_data(mdata: dict, sines: list[int], phase: list[int]) -> str:
     cp = mdata["cell_params"]
     w = mdata["w_ints"]
@@ -190,14 +204,14 @@ SHARD_IMPORTS = ["Grothe.Upper.Weighted.Cert.CellData", "Grothe.Upper.Weighted.S
 def gen_quartic_tail(qt: dict) -> str:
     body = f"""
 def quarticContourK : Nat := {qt["k"]}
-def quarticSteps1 : List Nat := {lean_list(qt["steps1"])}
-def quarticSteps2 : List Nat := {lean_list(qt["steps2"])}
-def quarticSteps3 : List Nat := {lean_list(qt["steps3"])}
+def quarticSteps1 : List Nat := {lean_list_wrapped(qt["steps1"])}
+def quarticSteps2 : List Nat := {lean_list_wrapped(qt["steps2"])}
+def quarticSteps3 : List Nat := {lean_list_wrapped(qt["steps3"])}
 
 /-- Phase correlation lower bound (scale `2 ^ 204`). -/
-def quarticCorrLo : Int := {int(qt["corr_lo"], 16)}
+{int_def("quarticCorrLo", int(qt["corr_lo"], 16))}
 /-- Projected-mode tail credit (scale `2 ^ 408`). -/
-def quarticCredit : Int := {int(qt["credit"], 16)}
+{int_def("quarticCredit", int(qt["credit"], 16))}
 
 theorem quartic_tail_ok :
     quarticTailOK quarticCTQ quarticSTQ quarticSEQ quarticPL quarticQL quarticSines
@@ -282,7 +296,7 @@ theorem refl_cells_ok : reflCellsOK reflPhaseParams = true := by
   native_decide
 
 /-- Weighted original reflected energy (upper rounding, scale `2 ^ 272`). -/
-def reflOrigHi : Int := {orig_hi}
+{int_def("reflOrigHi", orig_hi)}
 
 theorem refl_tail_orig_ok : reflTailOrigOK reflPhaseParams reflOrigHi = true := by
   native_decide
@@ -294,10 +308,24 @@ def reflTailHex{s} : String :=
 def reflTailProj{s} : Array Int := decodeHexInts reflTailHex{s}
 
 theorem refl_tail_shard_{s} :
-    reflTailShardOK reflPhaseParams {lean_list(m_list)} reflTailProj{s} = true := by
+    reflTailShardOK reflPhaseParams {lean_list(m_list)}
+      reflTailProj{s} = true := by
   native_decide
 {extra}"""
     return (header(SHARD_IMPORTS, f"Reflected tail shard {s}") + "\n" + OPENS + body + FOOT)
+
+
+def int_def(name: str, v: int) -> str:
+    line = f"def {name} : Int := {v}"
+    if len(line) <= 100:
+        return line
+    sign, digits = ("-", str(-v)) if v < 0 else ("", str(v))
+    chunks = [digits[max(0, i - 80):i] for i in range(len(digits), 0, -80)][::-1]
+    body = [f"  {sign}({chunks[0]}"]
+    for c in chunks[1:]:
+        body.append(f"    * 10 ^ {len(c)} + {c}")
+    body[-1] += ")"
+    return f"def {name} : Int :=\n" + "\n".join(body)
 
 
 def vec(xs: list[str]) -> str:
@@ -314,7 +342,7 @@ def gen_plan() -> str:
     lines = [
         "",
         "/-- Grade cuts of the quartic head shards. -/",
-        f"def quarticCuts : List ℕ := {lean_list(QUARTIC_CUTS)}",
+        f"def quarticCuts : List ℕ := {lean_list_wrapped(QUARTIC_CUTS)}",
         "",
         "/-- Grade cut `s` of the quartic head shards. -/",
         "def quarticCut (s : ℕ) : ℕ := quarticCuts.getD s 0",
@@ -333,17 +361,17 @@ def gen_plan() -> str:
     lines += [
         "",
         "/-- Parity of the reflected head shards. -/",
-        f"def reflHeadOdd : Fin 14 → Bool := {odd}",
+        "def reflHeadOdd : Fin 14 → Bool :=",
+        "  ![" + ",\n    ".join(", ".join("true" if p[0] else "false" for p in plan[i:i + 7])
+                            for i in (0, 7)) + "]",
         "",
         "/-- Angular orders `a` (lag rows on `wideTigU1`) of the reflected head shards. -/",
         "def reflHeadA : Fin 14 → List ℕ :=",
-        "  " + vec([lean_list(p[1]) for p in plan[:7]])[:-1] + ",",
-        "    " + ", ".join(lean_list(p[1]) for p in plan[7:]) + "]",
+        "  ![" + ",\n    ".join(lean_list(p[1]) for p in plan) + "]",
         "",
         "/-- Angular orders `b` (lag rows on `wideTigU2`) of the reflected head shards. -/",
         "def reflHeadB : Fin 14 → List ℕ :=",
-        "  " + vec([lean_list(p[2]) for p in plan[:7]])[:-1] + ",",
-        "    " + ", ".join(lean_list(p[2]) for p in plan[7:]) + "]",
+        "  ![" + ",\n    ".join(lean_list(p[2]) for p in plan) + "]",
         "",
         "/-- Mode indices of the reflected head shards. -/",
         "def reflHeadM : Fin 14 → List ℕ :=",
