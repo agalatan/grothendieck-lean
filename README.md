@@ -151,9 +151,11 @@ The analytic weighted-$L^2$ Schur bounds, rectangular and phase-split tails, sym
   axiom named after the fact. This trusts the Lean compiler and its runtime in addition to the kernel. The
   allowed facts are listed in `data/axioms/native.txt`: for the lower bound, the Rice, radial and slice enclosures,
   sector slabs, vertices and interpolation grids, row checks, and node caps (chord nodes, ranges of nodes, pieces and their coverage); for the upper
-  bound, the cell witnesses, the overlap tables, the weighted head with the lower bounds of the linear
-  coefficients, the disk and circle-mean checks of the first channel, the Cayley harmonic bound (`Grothe.Upper.Data.cayley_harm_ok`), the resmoothed Cayley overlap table (`Grothe.Upper.Bivariate.cayley_tcell_rows_ok`), the wide reflected-tiger witness and overlap table (`Grothe.Upper.Data.wide_tig_sos_ok`, `Grothe.Upper.Bivariate.wide_tig_mu_ok`), the bivariate mixed head and
-  Parseval energy floors (`Grothe.Upper.Bivariate.budgets_ok`), and the sharded quartic and reflected head, tail, cell and budget checks of the weighted-$L^2$ projection certificate (`Grothe.Upper.Weighted.Cert.*`). The mass row and the envelope of the lower bound,
+  bound of `main_bounds`, the Cayley harmonic bound (`Grothe.Upper.Data.cayley_harm_ok`), the wide reflected-tiger
+  witness (`Grothe.Upper.Data.wide_tig_sos_ok`), and the sharded quartic and reflected head, tail, cell and budget
+  checks of the weighted-$L^2$ projection certificate (`Grothe.Upper.Weighted.Cert.*`). The list also still holds the
+  facts of the earlier upper certificates (cell witnesses, overlap tables, the six-channel head and contour checks,
+  the bivariate head), whose modules remain in the library but are not used by `main_bounds`. The mass row and the envelope of the lower bound,
   the remaining disk and circle-mean checks and the rational tail comparisons reduce in the kernel. The precise list is in the axiom report.
 - **The axiom report** is produced and checked by
   `lake env lean scratch/Axioms.lean | python3 scripts/check_axioms.py`. The check fails if a theorem of

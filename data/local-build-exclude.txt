@@ -11,3 +11,6 @@ Grothe\.LowerAnalytic\.CapRow[0-9]+(\..*)?
 Grothe\.Upper\.Rounding\.Data\.OverlapData
 Grothe\.Upper\.Rounding\.ContourChecks\..*
 Grothe\.Upper\.Bivariate\.(SmoothedTable|ContourChecks(\..*)?)
+# The weighted upper certificate's native_decide shards (about 34 CPU-hours; verified by CI). Upper.Result and
+# MainResult import them and are skipped with them.
+Grothe\.Upper\.Weighted\.Cert\..*

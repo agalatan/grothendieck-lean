@@ -952,20 +952,67 @@ def generate(root: Path) -> dict[Path, str]:
     return files
 
 
-def main() -> int:
+def _owned(p: Path) -> bool:
+    """A file this generator wrote: a regular file (not a symlink) that carries MARKER."""
+    return (not p.is_symlink() and p.is_file()
+            and MARKER in p.read_text(encoding="utf-8", errors="replace"))
+
+
+def scan(root: Path, files: dict[Path, str]) -> tuple[list[Path], list[str]]:
+    """Stale generated files to delete, and conflicts that forbid any write.
+
+    Every output path and its parents are checked before anything is written. A path
+    that exists must be a generated file; a stale `.lean` file is removed only if it
+    carries the marker. Anything else (a handwritten helper, a symlink) is a conflict.
+    """
+    out = root / REL_OUT
+    conflicts: list[str] = []
+    cur = root
+    for part in REL_OUT.parts:
+        cur = cur / part
+        if cur.is_symlink() or (cur.exists() and not cur.is_dir()):
+            parent = cur
+            conflicts.append(f"refusing to write under unowned or symlink path "
+                             f"{parent.relative_to(root)}")
+            break
+    if conflicts:
+        return [], conflicts
+    for p in sorted(files):
+        if p.is_symlink() or (p.exists() and not _owned(p)):
+            conflicts.append(f"refusing to overwrite unowned or symlink path {p.relative_to(root)}")
+    stale: list[Path] = []
+    if out.is_dir():
+        for p in sorted(out.glob("*.lean")):
+            if p in files:
+                continue
+            if _owned(p):
+                stale.append(p)
+            else:
+                conflicts.append(f"refusing to remove unowned or symlink entry "
+                                 f"{p.relative_to(root)}")
+    return stale, conflicts
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     ap.add_argument("--check", action="store_true", help="verify instead of writing")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     files = generate(args.root)
-    out = args.root / REL_OUT
-    stale = sorted(p for p in out.glob("*.lean") if p not in files) if out.exists() else []
+    stale, conflicts = scan(args.root, files)
     if args.check:
-        bad = [p for p, t in files.items() if not p.exists() or p.read_text() != t]
+        bad = [p for p, t in files.items()
+               if p.is_symlink() or not p.exists() or p.read_text() != t]
         for p in bad + stale:
             print(f"out of date: {p.relative_to(args.root)}", file=sys.stderr)
-        return 1 if bad or stale else 0
-    out.mkdir(parents=True, exist_ok=True)
+        for c in conflicts:
+            print(c, file=sys.stderr)
+        return 1 if bad or stale or conflicts else 0
+    if conflicts:
+        for c in conflicts:
+            print(c, file=sys.stderr)
+        return 1
+    (args.root / REL_OUT).mkdir(parents=True, exist_ok=True)
     for p in stale:
         p.unlink()
     for p, t in files.items():
