@@ -2,6 +2,11 @@
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Main Lean theorems](QuantumXY.lean) · [CI workflow](https://github.com/agalatan/grothendieck-lean/blob/master/.github/workflows/quantum-xy.yml) · [License](#license)
 
+Published on Zenodo: [doi:10.5281/zenodo.25166177](https://doi.org/10.5281/zenodo.25166177)
+(version 1, 13 December 2026). The record holds the PDF built from this `main.tex` and the
+Lean package of the arXiv source archive (`make_arxiv.py`), pinned to
+[revision `9849070de`](https://github.com/agalatan/grothendieck-lean/tree/9849070de80ed78ba6964723dc73aa940c5e2d7c/quantum-xy).
+
 We give a randomized **0.7210 approximation** for the antiferromagnetic quantum XY
 Hamiltonian. On any finite loopless graph with nonnegative weights, it produces a
 pure state on blocks of one or two qubits. Its **expected energy is at least

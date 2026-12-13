@@ -20,7 +20,8 @@ def main():
     data = check_output(
         ["git", "archive", "--format=zip", REV + ":janson-chaos"], cwd=HERE.parent
     )
-    files = {"main.tex": tex}
+    # The license is not a proof file: taken from the checkout.
+    files = {"main.tex": tex, "anc/LICENSE": (HERE / "LICENSE").read_bytes()}
     with ZipFile(BytesIO(data)) as package:
         for name in package.namelist():
             if name.endswith(".lean") or name in SUPPORT:
