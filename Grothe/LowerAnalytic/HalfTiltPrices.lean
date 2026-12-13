@@ -16,11 +16,11 @@ namespace Grothe.LowerAnalytic.HalfTilt
 
 /-- The uniform estimate holds for every nonnegative variance. -/
 def PeakEstimate (b : Band) (B : ℝ → ℝ) : Prop :=
-  ∀ v : ℝ, 0 ≤ v → B v - (b.scale : ℝ)/(75636/100000)*v ≤ b.peakPrice
+  ∀ v : ℝ, 0 ≤ v → B v - (b.scale : ℝ)/(756372/1000000)*v ≤ b.peakPrice
 
 private def Band.priceOK (b : Band) : Prop :=
   0 < b.scale ∧ 0 < b.energy ∧
-  315/1000 * max (b.scale - 1) 0 ≤ b.scale/(75636/100000) - b.price + b.scale*b.residual
+  315/1000 * max (b.scale - 1) 0 ≤ b.scale/(756372/1000000) - b.price + b.scale*b.residual
 
 private instance (b : Band) : Decidable b.priceOK := by unfold Band.priceOK; infer_instance
 
@@ -43,7 +43,7 @@ theorem limit_eq_scale (b : Band) :
   simp only [Band.limit, Rat.cast_mul, Rat.cast_pow]
 
 theorem scale_price (hb : b ∈ bands) :
-    0.315 * max ((b.scale : ℝ) - 1) 0 ≤ (b.scale : ℝ)/(75636/100000) - b.price + b.scale*b.residual := by
+    0.315 * max ((b.scale : ℝ) - 1) 0 ≤ (b.scale : ℝ)/(756372/1000000) - b.price + b.scale*b.residual := by
   have h := Rat.cast_le (K := ℝ) |>.mpr (price_ok hb).2.2
   norm_num at h ⊢
   exact h
@@ -51,7 +51,7 @@ theorem scale_price (hb : b ∈ bands) :
 /-- The expected moduli contribute the scaled Rice price. -/
 theorem profile_price {B : ℝ → ℝ} {v : ℝ}
     (hb : b ∈ bands) (h : PeakEstimate b B) (hv : 0 ≤ v) :
-    (b.scale : ℝ) * (B v - (b.scale : ℝ)/(75636/100000)*v) ≤ b.cost := by
+    (b.scale : ℝ) * (B v - (b.scale : ℝ)/(756372/1000000)*v) ≤ b.cost := by
   rw [Band.cost, Rat.cast_mul]
   exact mul_le_mul_of_nonneg_left (h v hv) (scale_pos hb).le
 

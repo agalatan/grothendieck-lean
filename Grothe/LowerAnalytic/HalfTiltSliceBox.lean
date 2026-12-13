@@ -77,7 +77,7 @@ theorem Has.recip (h : s.Has x) (hx : 1/2 ≤ x) : s.recip.Has (1/x) := by
 
 def negExp (x : ℚ) : ℚ := (expNum x.num.toNat x.den : ℚ) / 2^128
 
-theorem negExp_error {a : ℚ} (ha : 0 ≤ a) : |(negExp a : ℝ) - exp (-(a : ℝ))| ≤ 1/10^16 := by
+theorem negExp_error {a : ℚ} (ha : 0 ≤ a) : |(negExp a : ℝ) - exp (-(a : ℝ))| ≤ 1/10^17 := by
   have hn : 0 ≤ a.num := Rat.num_nonneg.mpr ha
   have he := expNum_error a.num.toNat a.den a.den_pos
   have heq : (a.num.toNat : ℝ) / a.den = (a : ℝ) := by
@@ -86,7 +86,7 @@ theorem negExp_error {a : ℚ} (ha : 0 ≤ a) : |(negExp a : ℝ) - exp (-(a : �
   simpa only [negExp, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using he
 
 def expRange (s : SliceBox) : SliceBox :=
-  ⟨negExp s.hi - 1/10^16, negExp s.lo + 1/10^16⟩
+  ⟨negExp s.hi - 1/10^17, negExp s.lo + 1/10^17⟩
 
 theorem Has.expRange (h : s.Has x) (hs : 0 ≤ s.lo) : s.expRange.Has (exp (-x)) := by
   have ht := le_trans h.1 h.2

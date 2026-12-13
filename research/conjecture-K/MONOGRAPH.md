@@ -25,24 +25,24 @@ Conjecture K says that Λ(G) never exceeds S, its supremum over the diffuse Gaus
 complex Gaussian, independent of z₁), on the box ε ∈ [0.74, 0.76], ℓ ∈ [0.76, 0.90], β ∈ [0.12, 0.16] with
 a = ℓ − 2β, b = β.
 
-**Why it matters.** The proved bounds are 1.4022581001 < K_G^ℂ ≤ 1.4044791474 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
-the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 75636/100000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
+**Why it matters.** The proved bounds are 1.4022581232 < K_G^ℂ ≤ 1.4044791474 (Lean, `main_bounds`, [exact bounds](../../docs/CONSTANTS.md)). The archived Lean lower bound of
+the cubic witness alone is 1.401700322371 (12.1); the current proof uses the pure cubic witness at ε = 756372/1000000, with an auxiliary identity-tail estimate. The cubic witness is T_ε = P₁,₀ − εP₂,₁: every pair of unimodular functions satisfies
 Re⟨f, T_εg⟩ ≤ t² − 2ℓt + 2β²/ε + Λ(G), exactly, and the proof replaces sup Λ by scalar relaxations. K with an error
 η ≤ 10⁻⁴ would turn the row into an explicit one-dimensional function and give about 1.402; exact K would give about
 1.4022; no certificate with this witness exceeds 1.4022581233.
 
 **Where things stand.** Conjecture K is open, and no violation is known. A proof splits into six layers (1.9).
 
-**A global cubic comparison (8.15f).** At $\varepsilon=75636/100000$ the
-[Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives $K_G^\mathbb{C}\ge 1250000000/891419347>1.4022581001$.
+**A global cubic comparison (8.15g).** At $\varepsilon=756372/1000000$ the
+[Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) gives $K_G^\mathbb{C}\ge 25000000000/17828386647>1.4022581232$.
 For $0.72\le t\le0.726$ rows 3 and 4 share a cubic direction. Mixing their squares with
 weights $1/4$ and $3/4$ improves the intercept before the tail is removed.
 The [radial estimates](../../Grothe/LowerAnalytic/RadialGame/Energy.lean) retain both the remote norm
 and the visible cubic pairing. The trial scales with the perpendicular component of the
 remote cubic. Janson’s real inequality bounds its first absolute moment. The resulting bounds combine with the fourth-row Stein estimates and fixed-radius tests
-on the middle range. On six high intervals, two profiles share the nonremote energy
+on the middle range. On two of thirteen high intervals, the profiles share the nonremote energy
 of the physical cubic. Its weighted coefficient is nonpositive. Completing the common
-square then gives the scalar cap $0.7131354776$.
+square then gives the scalar cap $0.71313546588$.
 The [exact replay](code/cubic-support-codex-c71e/radial.py) starts from the two sets of slopes in
 [Forms.lean](../../Grothe/LowerAnalytic/RadialGame/Forms.lean). It uses rational bisection on each
 annulus to reconstruct all 3,360 trials and checks the two intercepts by rounding the bounds upward.
@@ -137,7 +137,8 @@ supremum B₀ = 2E|L| < S (2.9), while at the corner (0.74, 0.90, 0.12), where �
 
 ### 1.4 The rows and the peak constants
 
-The principal certificates use three rows; statements for the whole box say so.
+The table below gives the three rows of the original profile box. The current Lean
+certificate (8.15g) uses a separate peak profile with $(\ell,\beta)=(0.8442,0.1428161)$.
 
 | row | ε | ℓ | β = b | a = ℓ − 2β | σ\* (maximiser of Λ(σW)) |
 |---|---|---|---|---|---|
@@ -165,7 +166,7 @@ not, and it matters only if a row cover uses it [R · 2.5].
   891774069/1250000000 = 0.7134192552 [Lean until #525 · 12.1]; master no longer carries it.
 - The identity-tail witness of #525, tightened with transported cuts and a first-chaos mixture,
   gave an earlier Lean lower bound of 1.4020554349. Its rows give the low-amplitude estimates in
-  the pure cubic proof at ε = 75636/100000, whose cap is 891419347/1250000000 [Lean · STATUS 8.15f].
+  the pure cubic proof at ε = 756372/1000000, whose cap is 17828386647/25000000000 [Lean · STATUS 8.15g].
 - 1.402 needs a row cap below 500/701 = 0.7132667617…; 1.4022 below 5000/7011 = 0.7131650263….
 - At the peak row an all-sector bound Λ ≤ S + η with η ≤ 10⁻⁴ covers the response interval t ∈ [0.84, 0.851] for
   1.402, with the cap more than 6.12·10⁻⁷ below 500/701; the largest admissible allowance on that interval is

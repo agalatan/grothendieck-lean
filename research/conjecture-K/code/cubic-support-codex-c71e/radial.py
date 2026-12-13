@@ -20,12 +20,13 @@ import sys
 HERE = Path(__file__).resolve().parent
 OLD = runpy.run_path(str(HERE / "verify.py"))
 LOWER, ANALYTIC = OLD["LOWER"], OLD["ANALYTIC"]
-SIX, SEVEN, PEAK = (OLD[k] for k in ("SIX", "SEVEN", "PEAK"))
+SIX, SEVEN = OLD["SIX"], OLD["SEVEN"]
+PEAK = Q(".8442"), Q(".1428161")
 C, H, PI4, PAD, BASE = (OLD[k] for k in ("C", "H", "PI4", "PAD", "BASE"))
 estimate = OLD["BASELINE"]["rice_estimate"]
-E, CAP = Q(".75636"), Q(".7131354776")
+E, CAP = Q(".756372"), Q(".71313546588")
 START, END = Q(".726"), Q(".8012")
-RICE_ERROR = Q(3, 10**10)
+RICE_ERROR = Q(26, 10**13)
 
 
 def quadrature():
@@ -33,19 +34,26 @@ def quadrature():
     source = (ANALYTIC / "HalfTiltMoments.lean").read_text()
     nodes, weights = [[Q(int(n), 2**52) for n in s.split(",")]
                       for s in re.findall(r"#\[([^\]]+)\]", source)]
-    assert len(nodes) == len(weights) == 13 and max(map(abs, nodes)) <= 1
+    assert len(nodes) == len(weights) == 15 and max(map(abs, nodes)) <= 1
     assert min(weights) >= 0 and sum(weights) == 1
     error = Q(4, 2**60)
     for k in range(60):
         mean = Q(0) if k % 2 else Q(1, k+1)
         error += abs(sum(w*x**k for w, x in zip(weights, nodes)) - mean)/2**k
-    assert error <= Q(225, 10**17)
+    assert error <= Q(17, 10**18)
     # HalfTiltDisk bounds the complex exponential by 11/4 on the two circles.
     a, b, v = Q(48, 5), Q(3, 20), Q(1, 10)
     assert 2*(v + (a+b)*(a+8*b*v*40))*Q(11, 4) <= 780
-    assert 780*Q(225, 10**17) <= Q(176, 10**14)
-    assert 82*Q(352, 10**14) + Q(3, 10**12) <= Q(295, 10**12)
-    assert Q(295, 10**12) + 82*Q(3, 10**14) <= RICE_ERROR
+    assert 780*Q(17, 10**18) <= Q(133, 10**16)
+    # For u >= 36, bound each factor divided by u at the left endpoint.
+    assert 2*(Q(1, 10*36**2) + (Q(3, 4*36)+Q(3, 20))*(Q(3, 5*36)+Q(27, 100))) <= Q(1, 8)
+    exp_one_lo = sum(Q(1, factorial(k)) for k in range(13))
+    assert 2*1370 / (8*exp_one_lo**36) <= Q(1, 10**13)
+    # HalfTiltExp starts with the linear approximation and rounds 68 squares.
+    assert Q(40, 2**68)**2 + Q(1, 2**128) <= Q(8, 2**128)
+    assert max(exp_one_lo**-40, Q(9, 2**60)) <= Q(1, 10**17)
+    assert 82*Q(266, 10**16) + Q(1, 10**13) <= Q(23, 10**13)
+    assert Q(23, 10**13) + 82*Q(3, 10**15) <= RICE_ERROR
 
 
 def rice(linear, beta, variance):
@@ -265,5 +273,5 @@ if __name__ == "__main__":
     low()
     middle(radial())
     high()
-    assert 1/CAP == Q(1250000000, 891419347) > Q(14022581001, 10**10)
-    print("Exact endpoint", 1/CAP, "strictly exceeds 14022581001 / 10^10")
+    assert 1/CAP == Q(25000000000, 17828386647) > Q(14022581232, 10**10)
+    print("Exact endpoint", 1/CAP, "strictly exceeds 14022581232 / 10^10")

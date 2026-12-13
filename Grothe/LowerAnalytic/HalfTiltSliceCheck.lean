@@ -17,7 +17,7 @@ namespace Grothe.LowerAnalytic.HalfTilt.SliceParam
 
 def six : SliceParam := ⟨0.5436152, 0.1346442, 0.5092⟩
 def seven : SliceParam := ⟨0.5514887, 0.1395547, 0.5067⟩
-def peak : SliceParam := ⟨0.5592, 0.1432, 0.5053⟩
+def peak : SliceParam := ⟨0.5585678, 0.1428161, 0.5053⟩
 
 abbrev Sections := List (Width × Heights)
 

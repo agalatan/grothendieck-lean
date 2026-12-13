@@ -33,14 +33,14 @@ private theorem average_error {F G : ℝ → ℝ} (hF : Continuous F) (hG : Cont
 private theorem average_rule (n : ℕ) {F : ℝ → ℝ → ℝ} (hF : Continuous F.uncurry) :
     (∫ x in (0 : ℝ)..6, rule n (F x)) / 6 =
       rule n (fun y ↦ (∫ x in (0 : ℝ)..6, F x y) / 6) := by
-  let term (i : Fin n) (j : Fin 13) (x : ℝ) :=
+  let term (i : Fin n) (j : Fin 15) (x : ℝ) :=
     (weight j : ℝ) * F x (panelPoint n i (node j))
-  have hc (i : Fin n) (j : Fin 13) : Continuous (term i j) :=
+  have hc (i : Fin n) (j : Fin 15) : Continuous (term i j) :=
     continuous_const.mul (hF.comp (continuous_id.prodMk continuous_const))
   have hi (i : Fin n) (_ : i ∈ Finset.univ) :
       IntervalIntegrable (fun x ↦ ∑ j, term i j x) volume 0 6 :=
     (continuous_finsetSum _ (fun j _ ↦ hc i j)).intervalIntegrable _ _
-  have hj (i : Fin n) (j : Fin 13) (_ : j ∈ Finset.univ) :
+  have hj (i : Fin n) (j : Fin 15) (_ : j ∈ Finset.univ) :
       IntervalIntegrable (term i j) volume 0 6 := (hc i j).intervalIntegrable _ _
   unfold rule panelMean
   rw [intervalIntegral.integral_div, intervalIntegral.integral_finsetSum hi,
@@ -55,7 +55,7 @@ private theorem average_rule (n : ℕ) {F : ℝ → ℝ → ℝ} (hF : Continuou
 /-- Sum of the two one-dimensional errors for the mean on the square [0,6]². -/
 theorem tensor_error {a b v : ℝ} (h : Window a b v) :
     |(∫ x in (0 : ℝ)..6, ∫ y in (0 : ℝ)..6, densityKernel a b v x y) / 36 -
-      rule 10 (fun y ↦ rule 20 (fun x ↦ densityKernel a b v x y))| ≤ 352 / 10^14 := by
+      rule 10 (fun y ↦ rule 20 (fun x ↦ densityKernel a b v x y))| ≤ 266 / 10^16 := by
   have hc : Continuous (densityKernel a b v).uncurry := by
     unfold Function.uncurry densityKernel
     fun_prop

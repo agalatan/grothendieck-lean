@@ -18,7 +18,7 @@ namespace Grothe.LowerAnalytic.HalfTilt
 
 open Grothe.Lower
 
-private def ratio : ℚ := (75636 / 100000) / ε
+private def ratio : ℚ := (756372 / 1000000) / ε
 private def price : ℚ := 94 / 1953
 
 private def intercept (a : EnvRow) : ℚ :=
@@ -69,7 +69,7 @@ private theorem lowRow_sound {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
 private def checkCell (d : Cell) : Bool :=
   match lowRow d.i with
   | none => false
-  | some a => decide (retunedMax a d.l d.u ≤ 891419347/1250000000)
+  | some a => decide (retunedMax a d.l d.u ≤ 17828386647/25000000000)
 
 private theorem checked : cells.all checkCell = true := by decide +kernel
 
@@ -91,7 +91,7 @@ private theorem retune {n : ℕ} {f g : L2G n}
     (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n)))
     {v : L2G n} (hv : ‖v‖ ^ 2 = 2) {a : EnvRow}
     (ha : RowOf a (VhatOf n (191/250) (47/2000) f g) (tOf n f g) (QhOf n f g) v) :
-    VOf n (75636/100000) 0 f g ≤ (intercept a : ℝ)
+    VOf n (756372/1000000) 0 f g ≤ (intercept a : ℝ)
       + ((-2 * ratio * a.ell : ℚ) : ℝ) * tOf n f g
       + ((1 - ratio * price : ℚ) : ℝ) * tOf n f g ^ 2 := by
   have hp := normSq_starProjection_add_le (H10 n) (H21 n) (H21_le_orthogonal n) (hOf n f g)
@@ -108,7 +108,7 @@ Only the node caps already used in the main theorem are needed. -/
 theorem low_amplitude (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2 ≤ n)
     {f g : L2G n} (hf : f ∈ Unimod (stdGaussian (n+n))) (hg : g ∈ Unimod (stdGaussian (n+n)))
     (ht : tOf n f g ≤ 726/1000) :
-    VOf n (75636/100000) 0 f g ≤ 891419347/1250000000 := by
+    VOf n (756372/1000000) 0 f g ≤ 17828386647/25000000000 := by
   obtain ⟨m, rfl⟩ : ∃ m, n=m+1 := ⟨n-1, by omega⟩
   have he : epsHat (191/250) (47/2000) = ε := by norm_num [epsHat, ε]
   have hν : 2*nuHat (47/2000)+1/2 = (massC : ℝ) := by norm_num [nuHat,massC]
@@ -127,7 +127,7 @@ theorem low_amplitude (hcaps : TailNodeCaps (nuHat (47/2000))) {n : ℕ} (hn : 2
     have hrow := lowRow_sound hv (tight_scalar_rows _ _ _ v hm hred) ha
     refine (retune hf hg hv hrow).trans
       ((quadVal_le_quadMax _ _ _ _ _ _ hl hu).trans ?_)
-    have hq : (retunedMax a d.l d.u : ℝ) ≤ ((891419347/1250000000 : ℚ) : ℝ) :=
+    have hq : (retunedMax a d.l d.u : ℝ) ≤ ((17828386647/25000000000 : ℚ) : ℝ) :=
       Rat.cast_le.mpr (of_decide_eq_true hc)
     push_cast at hq
     exact hq
