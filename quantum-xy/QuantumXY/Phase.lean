@@ -88,11 +88,46 @@ theorem excess_nonneg (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
   norm_num [support, α, Finset.sum_range_succ, coeff]
   linarith
 
-set_option maxHeartbeats 1500000 in
-lemma line65 (hf : Phase F) {t : ℝ} (ht : 632/1000 ≤ t) (ht' : t ≤ 1) :
-    23/1000*(t-632/1000) ≤ excess F t := by
-  refine le_trans ?_ (support_le hf (by norm_num : (0 : ℝ) ≤ 65/100) (by linarith) ht')
-  norm_num [support, α, Finset.sum_range_succ, coeff]
+def loss : ℝ := 2/37
+def boost : ℝ := 12/37
+def keep : ℝ := 1-2*loss
+def surplus (F : ℝ → ℝ) (t : ℝ) : ℝ := J * keep * excess F t
+
+lemma surplus_nonneg (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
+    0 ≤ surplus F t :=
+  mul_nonneg (by norm_num [J, c, keep, loss]) (excess_nonneg hf ht ht')
+
+set_option maxHeartbeats 2000000 in
+lemma line45 (hf : Phase F) {t : ℝ} (ht : 0/100 ≤ t) (ht' : t ≤ 45/100) :
+    22/1000+24/100*(45/100-t) ≤ surplus F t := by
+  have h := mul_le_mul_of_nonneg_left
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 45/100) (by linarith : 0 ≤ t) (by linarith))
+    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
+  unfold surplus
+  refine le_trans ?_ h
+  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
+  linarith
+
+set_option maxHeartbeats 2000000 in
+lemma line70 (hf : Phase F) {t : ℝ} (ht : 65/100 ≤ t) (ht' : t ≤ 78/100) :
+    77/10000+194/1000*(t-70/100) ≤ surplus F t := by
+  have h := mul_le_mul_of_nonneg_left
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 70/100) (by linarith : 0 ≤ t) (by linarith))
+    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
+  unfold surplus
+  refine le_trans ?_ h
+  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
+  linarith
+
+set_option maxHeartbeats 2000000 in
+lemma line80 (hf : Phase F) {t : ℝ} (ht : 78/100 ≤ t) (ht' : t ≤ 100/100) :
+    435/10000+554/1000*(t-80/100) ≤ surplus F t := by
+  have h := mul_le_mul_of_nonneg_left
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 80/100) (by linarith : 0 ≤ t) (by linarith))
+    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
+  unfold surplus
+  refine le_trans ?_ h
+  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
   linarith
 
 end QuantumXY

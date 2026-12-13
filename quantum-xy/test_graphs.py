@@ -93,14 +93,17 @@ def check(W):
     prod = 1+dot(F)
     # Reconstruct the eligibility rule and the probability of winning.
     q, qp = w/d[I], w/d[J]
-    floor = (7/11)*(1+.62*(2*t-.62)/3)
-    reward = boost*floor + loss*(1+t)
-    potential = reward - loss/2*((1+y[I])/q+(1+y[J])/qp)
+    def charge(x):
+        return alpha*(1+x)-1+loss*(1-x)/4
+    floor = (7/11)*(1+np.maximum(0,.62*(2*np.abs(t)-.62)/3))
+    reward = boost*floor + 2*loss*charge(t)
+    potential = reward - loss*(charge(y[I])/q+charge(y[J])/qp)
     race = w/(d[I]+d[J]-w)
     prob = race*(potential>0)
     covered = np.bincount(np.r_[I,J],weights=np.tile(prob,2),minlength=n)
     extra = prob*potential
-    enhanced = prod+dot(extra)
+    excess = 1+F-alpha*(1+t)
+    enhanced = prod+dot(extra-2*loss*excess)
     # Exact joint winning probabilities by conditioning on which of two
     # disjoint clocks rings first in the union of their neighborhoods.
     rates = d[I]+d[J]-w
@@ -123,17 +126,22 @@ def check(W):
     a_i = 2*w/(Y[I]+d[I])
     a_j = 2*w/(Y[J]+d[J])
     sla = np.diag(W@G@W)+(W**2*z).sum(axis=1)-2*(d*s)**2
+    u = y/(1+y)
+    price = np.maximum(0,(rho-2*c+2*rho*u)**2/(4*((1-c)*alpha-rho+rho*u*u))-rho)
+    cross = a_j*u[I]+a_i*u[J]
     checks = [
+        A-price.max(), (cross-a_i*a_j).min(),
+        ((a_i+a_j)/2-(1-t)/2*a_i*a_j-cross).min(),
         1.e-9-abs(e-(1+2*p)), np.linalg.eigvalsh(G)[0], r-p,
         (z[I,J]-2*x+1).min(), tier-dot(2*x+np.maximum(0,z[I,J])),
         sla.min(), 2*(r-p)-np.sum(np.diag(S@G@S)/(Y+d)),
         (1+(1+t)*a_i*a_j/2-a_i-a_j).min(),
-        (4*c+4*(1-c)*(1+F-alpha*(1+t)+extra)-A*(a_i+a_j)).min(),
+        (4*c+4*(1-c)*((1-2*loss)*excess+extra)-a_i*price[I]-a_j*price[J]).min(),
         (1-covered).min(), (exterior-2*joint).min(), paired_lb-enhanced,
         (1-c)*enhanced+c*tier-rho*e]
     if gap>1.e-5 or min(checks)<-1.e-5 or not np.isfinite(checks).all():
         raise ValueError((gap,checks,W))
-    return max(enhanced,tier)/e,((1-c)*enhanced+c*tier)/e,gap,enhanced-prod
+    return max(enhanced,tier)/e,((1-c)*enhanced+c*tier)/e,gap,paired_lb-prod
 
 def graphs():
     for n in range(2,9):
@@ -162,5 +170,5 @@ if __name__=="__main__":
     for col,name in [(1,'better candidate'),(2,'fixed mixture')]:
         row = min(results,key=lambda r:r[col])
         print(f"lowest {name} ratio {row[col]:.9f} on {row[0]}")
-    print(f"strict pairing gains on {sum(r[4]>1.e-8 for r in results)} graphs")
+    print(f"positive pairing lower bounds over the planar candidate on {sum(r[4]>1.e-8 for r in results)} graphs")
     print(f"maximum numerical SDP gap {max(r[3] for r in results):.2e}")
