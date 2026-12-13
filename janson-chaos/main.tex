@@ -56,9 +56,9 @@ monotone, because its derivative is minus the expectation of a square,
 and its two endpoint values give the comparison. We also prove the
 corresponding comparisons for vectors and for complex chaoses, among
 them $\E|Q|\le(\sqrt\pi/2)\,\|Q\|_2$ for a complex chaos $Q$. The
-finite-dimensional scalar, vector and complex comparisons, and the weak
-scalar inequalities for countably many inputs, are formalized in an
-accompanying Lean~4 package.
+numbered results are formalized in an accompanying Lean~4 package:
+for polynomials in finitely many inputs, and for the weak scalar
+inequalities also with countably many inputs.
 \end{abstract}
 \maketitle
 
@@ -908,13 +908,19 @@ Proposition~\ref{prop:density}, \eqref{eq:sphere} & \tcode{density_sphere} & \tc
 
 \smallskip
 \noindent\textit{Scope.}
-Every theorem, proposition and corollary of the paper is formalized for
-polynomials in finitely many inputs. The moment comparisons are also
-formalized on the closed chaos of countably many inputs. Lean states
-sharpness for the explicit sequence of normalized block products
-$x_{j,1}\cdots x_{j,d}$ and expresses the density $p_r$ through its
-explicit Gaussian formula. The remarks and the projection-norm paragraph
-of Section~\ref{sec:extremal} are not formalized as separate statements.
+Every numbered theorem, proposition and corollary of the paper is
+formalized for polynomials in finitely many inputs. The scalar moment
+and squared-excess comparisons are also formalized on the closed chaos
+of countably many inputs; the vector and complex comparisons of
+Section~\ref{sec:vector} are formalized for finitely many inputs only.
+Lean states sharpness for the explicit real sequence of normalized
+block products $x_{j,1}\cdots x_{j,d}$, and expresses the density $p_r$
+through its explicit Gaussian formula. The following are not formalized
+as separate statements: the remarks, the projection-norm paragraph of
+Section~\ref{sec:extremal}, the evaluation of the complex Gaussian
+constant as $\Gamma_{\rm E}(1+p/2)$ (Lean keeps it as a Gaussian
+integral), and sharpness at every complex bidegree in
+Section~\ref{sec:vector}.
 
 \smallskip
 \noindent\textit{How the formal proof differs.}

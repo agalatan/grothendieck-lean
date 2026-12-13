@@ -5,8 +5,10 @@
 The paper gives a standalone proof, built around a monotone functional whose
 derivative is minus the expectation of a square. It also proves sharpness at each
 fixed order as the dimension grows, extends the inequalities to countably many
-inputs, and treats vectors and complex chaoses. Every theorem and proposition of the
-paper is formalized in Lean; Appendix A maps each one to its declaration.
+inputs, and treats vectors and complex chaoses. Every numbered theorem and proposition
+of the paper is formalized in Lean for polynomials in finitely many inputs, and the
+scalar comparisons also for countably many inputs; Appendix A maps each one to its
+declaration and lists the few unnumbered claims that are not separate Lean statements.
 
 A Lean 4 proof of the sharp comparison between the $`L^p`$ and $`L^2`$ norms on a
 homogeneous Wiener chaos, for every order and every exponent $`p\ge 1`$. For
@@ -152,7 +154,8 @@ hold against a standard complex Gaussian with the same second moment.
 satisfies the same two directions against a centered Gaussian vector with the same
 covariance (which may be singular). For vectors and complex outputs the
 comparisons are strict when $`d\ge 2`$, $`p\ne 2`$ and the output is nonzero.
-The [paper](main.pdf) gives the full equality criteria.
+The second comparison, against the isotropic value, is an equality exactly when the
+covariance is scalar ([`gaussian_moment_trace`](Chaos/VectorIsotropic.lean)).
 
 **Explicit presentations.** Everything above holds for the Wick polynomial of an
 arbitrary real tensor of order $`d`$ (no symmetry assumed) and for the complex Wick
