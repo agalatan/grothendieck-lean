@@ -109,12 +109,20 @@ def article_regressions():
     """Reject missing proof links as well as typos in mathematical sections."""
     from pathlib import Path
     from check_axioms import paper_errors
+    from make_arxiv import check_links, proof_links
+    check_links()
     tex = Path(__file__).with_name("main.tex").read_text()
     require(not paper_errors(tex))
     bad = tex.replace("Weights.finite_guarantee", "Weights.unproved")
     errors = paper_errors(bad)
     require("untracked article reference QuantumXY.Weights.unproved" in errors)
     require("article omits Weights.finite_guarantee" in errors)
+    try:
+        proof_links(bad)
+    except ValueError as exc:
+        require("Weights.unproved" in str(exc))
+    else:
+        raise AssertionError("an unresolved source link passed")
     for name in ("Qubit.run_product", "Weights.from_matrix", "Elliptope.feasible_rows"):
         missing = tex.replace(name, "Weights.finite_guarantee")
         require(f"article omits {name}" in paper_errors(missing))

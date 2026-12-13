@@ -13,6 +13,8 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+# In the arXiv bundle Lean lives in anc/ and the manuscript one level up.
+PAPER = (HERE.parent if HERE.name == "anc" else HERE) / "main.tex"
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 REQUIRED = {
     "QuantumXY.discriminant",
@@ -266,7 +268,7 @@ def parse(text):
 def paper_errors(tex):
     """Check links to named proofs. This does not interpret mathematical prose."""
     errors = []
-    sections = re.split(r"^\\sect\{", tex, flags=re.M)
+    sections = re.split(r"^\\(?:sect|proofsection)\{", tex, flags=re.M)
     refs = set()
     for i, section in enumerate(sections):
         rows = re.findall(r"^\\proofref\{([^{}]+)\}$", section, re.M)
@@ -293,7 +295,7 @@ def main():
     text = pathlib.Path(sys.argv[1]).read_text() if len(sys.argv) == 2 else sys.stdin.read()
     reports = parse(text)
     requested = re.findall(r"^#print axioms (\S+)", (HERE / "Axioms.lean").read_text(), re.M)
-    errors = paper_errors((HERE / "main.tex").read_text())
+    errors = paper_errors(PAPER.read_text())
     expected_modules = {"QuantumXY"} | {
         ".".join(path.relative_to(HERE).with_suffix("").parts)
         for path in (HERE / "QuantumXY").rglob("*.lean")
