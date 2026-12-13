@@ -9,8 +9,10 @@ from scipy.linalg import eigh
 from scipy.optimize import minimize
 from scipy.special import hyp2f1
 from verify import alpha, c, A, boost, loss, rho
+from refinement import g, L, A as refined_cap
 
 alpha, c, A, boost, loss, rho = map(float, (alpha, c, A, boost, loss, rho))
+g, L, refined_cap = map(float, (g, L, refined_cap))
 rng = np.random.default_rng(20261213)
 
 def optimum(n, edges):
@@ -129,6 +131,8 @@ def check(W):
     u = y/(1+y)
     price = np.maximum(0,(rho-2*c+2*rho*u)**2/(4*((1-c)*alpha-rho+rho*u*u))-rho)
     cross = a_j*u[I]+a_i*u[J]
+    base = (1-c)*alpha-g*(1-u)-L*u*(1-u)
+    K = np.maximum(0,(2*c-2*g+L*(1-2*u))**2/(4*base)-L)
     checks = [
         A-price.max(), (cross-a_i*a_j).min(),
         ((a_i+a_j)/2-(1-t)/2*a_i*a_j-cross).min(),
@@ -138,7 +142,9 @@ def check(W):
         (1+(1+t)*a_i*a_j/2-a_i-a_j).min(),
         (4*c+4*(1-c)*((1-2*loss)*excess+extra)-a_i*price[I]-a_j*price[J]).min(),
         (1-covered).min(), (exterior-2*joint).min(), paired_lb-enhanced,
-        (1-c)*enhanced+c*tier-rho*e]
+        (1-c)*enhanced+c*tier-rho*e, refined_cap-K.max(),
+        (4*c+4*(1-c)*((1-2*loss)*excess+extra)-a_i*K[I]-a_j*K[J]).min(),
+        (1-c)*enhanced+c*tier-g*e]
     if gap>1.e-5 or min(checks)<-1.e-5 or not np.isfinite(checks).all():
         raise ValueError((gap,checks,W))
     return max(enhanced,tier)/e,((1-c)*enhanced+c*tier)/e,gap,paired_lb-prod

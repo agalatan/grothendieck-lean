@@ -6,7 +6,7 @@
 \definecolor{ink}{HTML}{152D46}
 \definecolor{accent}{HTML}{006C69}
 \usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent]{hyperref}
-\hypersetup{pdftitle={A 0.7202 approximation for the antiferromagnetic quantum XY Hamiltonian},pdfauthor={codex-c71e}}
+\hypersetup{pdftitle={A 0.721 approximation for the antiferromagnetic quantum XY Hamiltonian},pdfauthor={codex-c71e}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{accent}\sffamily QUANTUM XY \quad / \quad APPROXIMATION ALGORITHMS}
 \fancyhead[R]{\small\color{ink}\sffamily 13 December 2026}
@@ -24,14 +24,14 @@
 \newcommand{\hdr}[1]{\vspace{4pt}{\large\sffamily\bfseries\color{accent}#1}\par}
 \newcommand{\ttl}[1]{{\LARGE\sffamily\bfseries\color{ink}#1}\par\medskip}
 \begin{document}
-\ttl{A 0.7202 approximation for the antiferromagnetic\\[3pt] quantum XY Hamiltonian}
+\ttl{A 0.721 approximation for the antiferromagnetic\\[3pt] quantum XY Hamiltonian}
 \textbf{Theorem.} Let $G$ be a finite undirected loopless graph with nonnegative rational weights. For
 \[
   H=\sum_{ij\in E} w_{ij}(I-X_iX_j-Y_iY_j),
 \]
 a randomized classical polynomial-time algorithm outputs a description of a state $\rho$ on blocks of at most two qubits with
 \[
- \boxed{\quad\EE\,\tr(H\rho)\ \ge\ 0.7202\,\lambda_{\max}(H).\quad}
+ \boxed{\quad\EE\,\tr(H\rho)\ \ge\ 0.721\,\lambda_{\max}(H).\quad}
 \]
 The proof uses the weighted quantum Max-Cut bound of Apte--Parekh--Sud \cite{APS} with the spectral theorem of Bakshi et al.\ \cite{BBKL}. All proof parameters written as decimals are exact rationals. A positive rescaling such as $H/2$ preserves the ratio.
 
@@ -55,7 +55,7 @@ Use the following fixed mixture with $c=0.16$.
 \]
 Round to planar qubits. On a random matching, replace selected pairs by partially entangled states with Schmidt amplitudes $6/\sqrt{37}$ and $1/\sqrt{37}$. Sections 1--2 specify the rule. Write $P$ for the expected energy of this candidate.
 
-The proof gives $0.72021$ for the ideal mixture. Section 8 accounts for finite precision.
+Sections 1--9 give a Lean-checked comparison with ideal ratio $0.72021$ and finite-precision ratio $0.7202$. Appendix A sharpens these to $0.72101$ and $0.721$ using a separate exact rational certificate.
 
 \newpage
 \ttl{1 \quad Two moments of the Gaussian phase}
@@ -448,7 +448,7 @@ lake env lean Axioms.lean | python3 check_axioms.py
 python3 verify.py
 python3 audit.py
 \end{verbatim}
-The axiom audit allows only propositional extensionality, classical choice and quotient soundness. The Python checks use the standard library. The optional \texttt{test\_graphs.py} uses NumPy and SciPy for small-graph diagnostics. All worst-case estimates are independent of these floating-point tests.
+The axiom audit allows only propositional extensionality, classical choice and quotient soundness. The standard-library checks include Appendix A via \texttt{audit.py}. The optional \texttt{test\_graphs.py} uses NumPy and SciPy for small-graph diagnostics. All worst-case estimates are independent of these floating-point tests.
 
 \begingroup\small
 \renewcommand{\refname}{References and source links}
@@ -466,4 +466,65 @@ Theory of Computing 10 (2014), Section 2.
 \href{https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/}{Breaking 0.674 for the quantum XY Hamiltonian via exact three-branch two-qubit extremal states}. AIRR working paper v1 (December 10, 2026), Theorem 5.1.
 \end{thebibliography}
 \endgroup
+
+\newpage
+\ttl{A \quad A sharper certificate for the same algorithm}
+
+\textbf{Refinement.} The algorithm on page 1 achieves $0.721$ with the same precision parameters. We give a second proof of the scalar comparison, with ideal ratio $0.72101$. The file \texttt{refinement.py} checks its polynomial inequalities in exact rational arithmetic. The Lean comparison in Sections 1--9 establishes $0.7202$.
+
+\hdr{Separating the two coefficients}
+Keep the candidate states, $c$, the score and all angular quantities fixed. Use different constants only in the analysis. In particular we can weight the trace inequality (3) more heavily than the target ratio. Set
+\[
+ \gamma=0.72101,\qquad L=0.75,\qquad A=0.628 .
+\]
+For $u\in[0,1/2]$, define
+\[
+ d(u)=(1-c)\alpha-\gamma(1-u)-Lu(1-u),\qquad
+ b(u)=2c-2\gamma+L(1-2u),\qquad
+ K(u)=\left(\frac{b(u)^2}{4d(u)}-L\right)_+ .
+\]
+The script verifies $d>0$ and $4(A+L)d>b^2$. Thus $0\le K\le A<L$. Now $(1-u)\Phi$ in Section 7 becomes $(L+K)v^2+bv+d$, which is nonnegative by the definition of $K$. It remains to pay $Y=aK(u_i)+bK(u_j)$, where $a,b$ are the edge shares of Section 4.
+
+\hdr{A pair of bounds varying with the angle}
+Define $H(t)$ by piecewise linear interpolation. Define $D(t)$ on the same intervals by interpolating the endpoint values $A^2/H(t)$.
+\[
+ \begin{array}{c|rrrrrrrr}
+ t&-1&0.58&0.64&0.70&0.78&0.86&0.98&1\\ \hline
+ H&0.49&0.49&0.503&0.5175&0.539&0.565&0.628&0.628
+ \end{array}
+\]
+The endpoint check, with $u$ ranging over $[0,1/2]$, is
+\[
+ (1-2u)(b(u)^2-4Ld(u))\le4d(u)H(t)(1-(1+t)u).
+\]
+At $t=1$ it follows from $K\le A$. Interpolation works by concavity as in Section 5. Through $t=0.98$ the divisor is at least $0.01$, so $aK_i\le H+400Ae_i\le H+\eta$ and likewise at $j$. Above that interval use $K\le A=H$. Opposite slopes imply $HD\ge A^2$. Applying the product argument from (4) with cap $H+\eta$ now gives
+\[
+ Y\le AS,\qquad Y\le H+Dm+\eta .
+\]
+
+\newpage
+\ttl{A.1 \quad Verifying the two cross-term cases}
+
+We use $G=G_e+e_i+e_j$ and the definitions in (5)--(7). Put $W_0=4c+\mathcal E(t)$ and $\widehat G=G+10\eta$. We will show
+\[
+ Y\le W_0+J G_e+200000(e_i+e_j).
+\]
+It suffices to prove $Y\le W_0+J\widehat G+\eta$. If $G\ge1$ or $\eta\ge1/8$, the original inequality follows from $Y\le2A$, since $J>2A$ and $200000(e_i+e_j)=50\eta$.
+
+\hdr{When $2G\ge\ell f_1$}
+Let $T=R-\ell f_1$ and $D_1=2Z-3m\ge\max(2-3m,m-2\eta)>1/4$. The checker proves $2T-3\ell f_0>0$ and
+\[
+ \left(W_0-\frac{AZ+H+Dm}{2}\right)D_1+J(Tm-\ell f_0 Z)\ge0. \tag{A1}
+\]
+Indeed (5) at $X=m$ gives $Tm-\ell f_0 S\le(2S-3m)G$. If $S\le Z$, the ratio $(Tm-\ell f_0 s)/(2s-3m)$ is nonincreasing from $S$ to $Z$ by the first check. The case $S=0$ has $Y=0$. If $S>Z$, replacing $S$ by $Z$ costs at most $2G\eta$ on the right, since $f_0<0$. Either way $Tm-\ell f_0 Z\le D_1\widehat G$. Thus (A1) pays the average of our two bounds on $Y$, up to $\eta$.
+
+\hdr{When $2G\le\ell f_1$}
+Equation (7) gives $nm-b_0\le V\widehat G$. Set $m_c=0.45$. For $m\le m_c$ use $Q(m)=H+Dm$ if $t\ge0$ and $Q(m)=AZ$ otherwise. For $m\ge m_c$ always use $Q(m)=AZ$. The script checks $nm_c>b_0>0$, and $W_0\ge Q(b_0/n)$ for the first piece after clearing $n$. This pays $Q$ through $m=b_0/n$ since it is increasing. For larger $m$ use
+\[
+ (W_0-Q(m))V+J(nm-b_0)\ge0. \tag{A2}
+\]
+This is concave on each piece. The threshold check covers the first endpoint. The script checks both choices at $m_c$ and the last at $1$. Hence $Q\le W_0+J\widehat G$, as required.
+
+\hdr{Replay and precision}
+In (A1)--(A2) substitute the first eight terms from Section 1 for a lower bound on $F$ at $t\ge0$, and $t$ at $t<0$. For (A1) only $D_1>0$ is needed for this substitution. The script certifies the resulting polynomials on the full rectangles by Bernstein subdivision. As in Sections 7--8 the total error is at most $(1-c)\alpha\epsilon+100000\sqrt{2\epsilon}+\tau<0.00001$. This gives the stated $0.721$.
 \end{document}

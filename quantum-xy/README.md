@@ -1,4 +1,4 @@
-# A 0.7202 approximation for the antiferromagnetic quantum XY Hamiltonian
+# A 0.721 approximation for the antiferromagnetic quantum XY Hamiltonian
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Main Lean theorem](QuantumXY.lean) · [CI workflow](../.github/workflows/quantum-xy.yml)
 
@@ -9,15 +9,20 @@ H = \sum_{ij\in E} w_{ij}(I-X_i X_j-Y_i Y_j).
 ```
 
 The paper gives a randomized classical polynomial-time algorithm that describes a
-state made of one- and two-qubit blocks. Its expected energy is at least **72.02%**
+state made of one- and two-qubit blocks. Its expected energy is at least **72.10%**
 of the maximum eigenvalue, using the [weighted spectral bound](https://arxiv.org/pdf/2506.03441#page=5)
 and the [Kikuchi graph theorem](https://arxiv.org/abs/2605.14994). The guarantee
 applies to $H$ and $H/2$. An additive shift changes the approximation ratio.
 
+Two proofs analyze the same algorithm. The [Lean theorem](QuantumXY.lean)
+gives **0.7202** under the inputs below. [Appendix A](main.pdf#page=14) reaches
+**0.7210** with an [exact rational certificate](refinement.py) checked in CI.
+The refinement is outside the Lean theorem.
+
 ## How the approximation ratio evolved
 
 These are worst-case guarantees for efficient algorithms on general graphs.
-Higher is better. The last four rows trace the development in this repository.
+Higher is better. The last five rows trace the development in this repository.
 
 | Date | Result and method | Ratio |
 | --- | --- | ---: |
@@ -27,7 +32,8 @@ Higher is better. The last four rows trace the development in this repository.
 | 13 Dec 2026 | [First proof, §5](https://github.com/agalatan/grothendieck-lean/blob/5796b19a15216f58bdded7b854b139c3e28f0e65/quantum-xy/main.pdf#page=6) with parameters that can be checked by hand. | 0.700 |
 | 13 Dec 2026 | [First Lean certificate, PR #1404](https://github.com/agalatan/grothendieck-lean/pull/1404) coupled the local spin variance to the dual vector SDP. | 0.709 |
 | 13 Dec 2026 | [PR #1414](https://github.com/agalatan/grothendieck-lean/pull/1414) added partially entangled pairs to the planar state. | 0.7165 |
-| 13 Dec 2026 | [This paper](main.pdf) keeps the sign of the change on neighboring edges and chooses a separate variance bound at each vertex. | **0.7202** |
+| 13 Dec 2026 | [This paper](main.pdf) keeps the sign of the change on neighboring edges and chooses a separate variance bound at each vertex. | 0.7202 |
+| 13 Dec 2026 | [Appendix A](main.pdf#page=14) reweights the SDP trace inequality and interpolates two bounds on the same edge. | **0.7210** |
 
 The spectral input is [Apte, Parekh and Sud, Lemma 2, Eq. (6)](https://arxiv.org/pdf/2506.03441#page=5).
 It follows from their **Conjecture 1**, proved by [Bakshi et al., Theorem 1.2](https://arxiv.org/pdf/2605.14994#page=2).
@@ -52,12 +58,12 @@ Here the algorithm first rounds a vector semidefinite program (SDP) to planar
 qubit directions. On selected disjoint edges it entangles the two qubits just
 enough to gain energy while retaining most of each qubit's original polarization.
 It mixes that candidate with a maximum-weight singlet matching. This gives
-**0.7202 in polynomial time**. The gain is **0.37 percentage points** over
-our earlier 0.7165 and about **0.59 percentage points** over $5/7$.
+**0.7210 in polynomial time**. The gain is **0.45 percentage points** over
+our earlier 0.7165 and about **0.67 percentage points** over $5/7$.
 The algorithm approximates the quantum energy without finding an exact maximum
 cut. The hardness statement concerns that step of the earlier construction.
 
-## What changed at 0.7202
+## How the bound improved
 
 On a selected pair the Schmidt amplitudes are now $6/\sqrt{37}$ and $1/\sqrt{37}$.
 Each qubit keeps $35/37$ of its original polarization. On a neighboring edge,
@@ -70,6 +76,10 @@ variance comparison work at vertex $i$. This matters when an edge accounts for
 a large fraction of one endpoint's weighted degree and a small fraction of the
 other's. [Sections 5–6](main.pdf#page=6) show how the SDP geometry and the
 probability of selecting that edge pay for its two endpoint contributions.
+
+The 0.7210 refinement changes only the proof. It weights the trace inequality
+by $0.75$ and bounds the edge contribution in two ways. Averaging the bounds
+in one case and selecting between them in the other gives the extra margin.
 
 ## What Lean checks
 
@@ -120,7 +130,7 @@ The [axiom audit](check_axioms.py) checks the [theorem list](Axioms.lean) and al
 only `propext`, `Classical.choice` and `Quot.sound`. The two Python checks need only
 the standard library. [verify.py](verify.py) uses rational Bernstein subdivision,
 while Lean uses tangent lines, interpolation between endpoints and exact squares.
-[audit.py](audit.py) checks Pauli matrix identities, the entangled pair and the matching law.
+[audit.py](audit.py) checks Pauli matrix identities, the entangled pair and the matching law, then runs [refinement.py](refinement.py).
 
 An optional numerical diagnostic, `python3 test_graphs.py`, uses NumPy and SciPy to
 compare the inequalities with direct diagonalization on small graphs. The test uses

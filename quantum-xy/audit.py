@@ -5,6 +5,7 @@ operations. Scalar checks use Fraction. No solver or external file is needed.
 """
 from fractions import Fraction as Q
 from itertools import permutations, product
+from refinement import verify_refinement
 from verify import L, c, A, boost, loss, alpha, rho, require, charge, price, intercept, gradient, retain
 
 def matmul(a, b):
@@ -108,3 +109,4 @@ if __name__=="__main__":
     pair()
     clocks()
     algebra()
+    verify_refinement()
