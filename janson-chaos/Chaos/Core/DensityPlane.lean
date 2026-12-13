@@ -107,27 +107,27 @@ lemma integral_profile : ∫ p, profile p = π := by
   simp only [smul_eq_mul, mul_one]
   ring
 
-private lemma gaussianPDFReal_le (m : ℝ) (v : ℝ≥0) (x : ℝ) :
+lemma gaussianPDFReal_le (m : ℝ) (v : ℝ≥0) (x : ℝ) :
     gaussianPDFReal m v x ≤ (√(2 * π * v))⁻¹ := by
   rw [gaussianPDFReal_def]
   apply mul_le_of_le_one_right (by positivity)
   apply Real.exp_le_one_iff.mpr
   apply div_nonpos_of_nonpos_of_nonneg (by nlinarith [sq_nonneg (x - m)]) (by positivity)
 
-private lemma continuous_gaussianPDFReal (m : ℝ) (v : ℝ≥0) : Continuous (gaussianPDFReal m v) := by
+lemma continuous_gaussianPDFReal (m : ℝ) (v : ℝ≥0) : Continuous (gaussianPDFReal m v) := by
   rw [gaussianPDFReal_def]
   fun_prop
 
-private def var (b : ℝ) : ℝ≥0 := ⟨b ^ 2, sq_nonneg b⟩
+def var (b : ℝ) : ℝ≥0 := ⟨b ^ 2, sq_nonneg b⟩
 
-private lemma var_ne_zero {b : ℝ} (hb : b ≠ 0) : var b ≠ 0 := by
+lemma var_ne_zero {b : ℝ} (hb : b ≠ 0) : var b ≠ 0 := by
   intro h
   have := congrArg (fun x : ℝ≥0 ↦ (x : ℝ)) h
   simp only [var, NNReal.coe_zero] at this
   exact hb (pow_eq_zero_iff two_ne_zero |>.mp this)
 
 /-- An affine image of a standard Gaussian, rescaled in the integration variable. -/
-private lemma integral_affine (g : ℝ → ℝ) {m b c : ℝ} (hb : b ≠ 0) (hc : c ≠ 0) :
+lemma integral_affine (g : ℝ → ℝ) {m b c : ℝ} (hb : b ≠ 0) (hc : c ≠ 0) :
     ∫ y, g (m + b * y) ∂gaussianReal 0 1 =
       |c| * ∫ t, gaussianPDFReal m (var b) (c * t) * g (c * t) := by
   have he : MeasurableEmbedding (fun y : ℝ ↦ m + b * y) :=

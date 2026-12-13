@@ -38,18 +38,18 @@ def scaledAmplitude (d : ℕ) (F : MvPolynomial (Fin n) ℝ) (r : ℝ) (x y : Fi
   ((r ^ (d - 1) : ℝ) : ℂ) *
     (eval (liftPoint r x y) (MvPolynomial.map ofRealHom (∑ i, pderiv i F ^ 2)) - d)
 
-private lemma liftPoint_eq (r : ℝ) (p : (Fin n → ℝ) × (Fin n → ℝ)) :
+lemma liftPoint_eq (r : ℝ) (p : (Fin n → ℝ) × (Fin n → ℝ)) :
     liftPoint r p.1 p.2 = Core.Entropy.oldZ r⁻¹ p := by
   funext i
   simp [liftPoint, Core.Entropy.oldZ, Core.Entropy.ellipse, Core.Entropy.major,
     Core.Entropy.minor]
 
-private lemma scaledLift_eq (r : ℝ) (p : (Fin n → ℝ) × (Fin n → ℝ)) :
+lemma scaledLift_eq (r : ℝ) (p : (Fin n → ℝ) × (Fin n → ℝ)) :
     scaledLift d F r p.1 p.2 = Core.Entropy.liftF F d r p := by
   rw [scaledLift, liftPoint_eq]
   rfl
 
-private lemma scaledAmplitude_eq (r : ℝ) (p : (Fin n → ℝ) × (Fin n → ℝ)) :
+lemma scaledAmplitude_eq (r : ℝ) (p : (Fin n → ℝ) × (Fin n → ℝ)) :
     scaledAmplitude d F r p.1 p.2 = Core.Entropy.liftA F d r p := by
   rw [scaledAmplitude, liftPoint_eq]
   have h : (∑ i, pderiv i F ^ 2) = Core.gam F F := by

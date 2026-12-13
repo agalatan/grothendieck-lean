@@ -53,41 +53,41 @@ def densityLim (F : MvPolynomial (Fin n) ℝ) (d : ℕ) (r : ℝ) : ℝ :=
 
 /-! ### Scalar identities -/
 
-private lemma sqrt_pow_sq (hr : 0 ≤ r) : (√r ^ d) ^ 2 = r ^ d := by
+lemma sqrt_pow_sq (hr : 0 ≤ r) : (√r ^ d) ^ 2 = r ^ d := by
   rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt hr]
 
-private lemma two_freshIm_sq (hr : 0 < r) : 2 * freshIm d r ^ 2 = 1 + r ^ d := by
+lemma two_freshIm_sq (hr : 0 < r) : 2 * freshIm d r ^ 2 = 1 + r ^ d := by
   have hp : 0 < r⁻¹ ^ d := pow_pos (inv_pos.mpr hr) d
   unfold freshIm major
   rw [mul_pow, sqrt_pow_sq hr.le, Real.sq_sqrt (by linarith), inv_pow]
   field_simp
 
-private lemma two_freshRe_sq (hr : 0 < r) (hr1 : r ≤ 1) : 2 * freshRe d r ^ 2 = 1 - r ^ d := by
+lemma two_freshRe_sq (hr : 0 < r) (hr1 : r ≤ 1) : 2 * freshRe d r ^ 2 = 1 - r ^ d := by
   have hp : 1 ≤ r⁻¹ ^ d := one_le_pow₀ ((one_le_inv₀ hr).mpr hr1)
   unfold freshRe minor
   rw [neg_sq, mul_pow, sqrt_pow_sq hr.le, Real.sq_sqrt (by linarith), inv_pow]
   field_simp
 
-private lemma freshIm_ne (hr : 0 < r) : freshIm d r ≠ 0 := by
+lemma freshIm_ne (hr : 0 < r) : freshIm d r ≠ 0 := by
   intro h
   have := two_freshIm_sq (d := d) hr
   rw [h] at this
   linarith [pow_pos hr d]
 
-private lemma freshRe_ne (hd : 0 < d) (hr : 0 < r) (hr1 : r < 1) : freshRe d r ≠ 0 := by
+lemma freshRe_ne (hd : 0 < d) (hr : 0 < r) (hr1 : r < 1) : freshRe d r ≠ 0 := by
   intro h
   have := two_freshRe_sq (d := d) hr hr1.le
   rw [h] at this
   linarith [pow_lt_one₀ hr.le hr1 (Nat.pos_iff_ne_zero.mp hd)]
 
-private lemma four_sq (hr : 0 < r) (hr1 : r ≤ 1) :
+lemma four_sq (hr : 0 < r) (hr1 : r ≤ 1) :
     4 * freshIm d r ^ 2 * freshRe d r ^ 2 = 1 - r ^ (2 * d) := by
   have h1 := two_freshIm_sq (d := d) hr
   have h2 := two_freshRe_sq (d := d) hr hr1
   rw [mul_comm 2 d, pow_mul]
   linear_combination (1 - r ^ d) * h1 + (2 * freshIm d r ^ 2) * h2
 
-private lemma inv_sqrt_le (hd : 0 < d) (hr : 0 ≤ r) (hr1 : r < 1) :
+lemma inv_sqrt_le (hd : 0 < d) (hr : 0 ≤ r) (hr1 : r < 1) :
     1 / √(1 - r ^ (2 * d)) ≤ (1 - r) ^ (-(1 / 2 : ℝ)) := by
   have hp : r ^ (2 * d) ≤ r := pow_le_of_le_one hr hr1.le (by omega)
   rw [Real.rpow_neg (by linarith), ← Real.sqrt_eq_rpow, one_div]
@@ -324,14 +324,14 @@ theorem liftA_envelope (hF : WienerChaos d F) :
 
 /-! ### Measurability and the limit of the regularization -/
 
-private lemma continuous_oldVal (P : MvPolynomial (Fin n) ℝ) (q : ℝ) :
+lemma continuous_oldVal (P : MvPolynomial (Fin n) ℝ) (q : ℝ) :
     Continuous (oldVal P q) :=
   ((old_cont P).comp (Continuous.prodMk_right q)).congr fun _ ↦ rfl
 
-private lemma continuous_liftF (r : ℝ) : Continuous (liftF F d r) :=
+lemma continuous_liftF (r : ℝ) : Continuous (liftF F d r) :=
   continuous_const.mul (continuous_oldVal F r⁻¹)
 
-private lemma continuous_liftA (r : ℝ) : Continuous (liftA F d r) :=
+lemma continuous_liftA (r : ℝ) : Continuous (liftA F d r) :=
   continuous_const.mul ((continuous_oldVal (gam F F) r⁻¹).sub continuous_const)
 
 private lemma aesm_reg (ε r : ℝ) :
@@ -395,7 +395,7 @@ private lemma tendsto_inner (hd : 0 < d) (hr : 0 < r) (hr1 : r < 1) {B : Sample 
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg _) hp)]
   exact mul_le_mul (hBle x) (reg_le hd hε hr hr1 x) hp ((sq_nonneg _).trans (hBle x))
 
-private lemma ae_ne_one : ∀ᵐ r ∂(volume : Measure ℝ), r ≠ 1 := by
+lemma ae_ne_one : ∀ᵐ r ∂(volume : Measure ℝ), r ≠ 1 := by
   rw [ae_iff]
   simp
 
@@ -437,7 +437,7 @@ private lemma reg_tendsto (hd : 0 < d) {B : Sample n → ℝ} (hB : Integrable B
   rw [he]
   exact h
 
-private lemma bound_integrable (C : ℝ) :
+lemma bound_integrable (C : ℝ) :
     IntervalIntegrable (fun r : ℝ ↦ C * (1 - r) ^ (-(1 / 2 : ℝ))) volume 0 1 := by
   have h := (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := 1)
     (r := -(1 / 2 : ℝ)) (by norm_num)).comp_sub_left 1
