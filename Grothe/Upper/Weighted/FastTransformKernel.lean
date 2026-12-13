@@ -1081,80 +1081,102 @@ def reflHornerWithinBlockLoop (N j0 : Nat) (rDenZ b0Z b1Z : Int)
     let p1' := hornerShiftAddCol rDenZ b1Z len cRem convRows p1
     reflHornerWithinBlockLoop N j0 rDenZ b0Z b1Z convRows cRem (p0', p1')
 
+/-- Packed per-mode preprocessing `(aOrd, bOrd, rPreps, pRe, pIm)` of one reflected mode. -/
+abbrev ReflModePack :=
+  Nat × Nat × Array (Array Nat × Int) × Array (Array Nat × Array Int) × Array (Array Nat × Array Int)
+
+/-- Energy column `j` of one pre-packed reflected mode. -/
+def modeEnergyCol (d w N : Nat) (masks128 : Array Nat) (mp : ReflModePack) (j : Nat) : Array Nat :=
+  match mp with
+  | (aOrd, bOrd, rPreps, pRe, pIm) => reflModeEnergyCol d w N masks128 aOrd bOrd rPreps pRe pIm j
+
+/-- `200`-bit `j`-packed shard energies of the `512`-column block `[j0, j0 + jCnt)`: entry `i` packs
+`∑_{modes} energy(i, j0 + c)` in lane `c` (zero when `c ≥ jCnt` or `i ≥ N - (j0 + c)`). -/
+def fastShardBlockEPacked (d w N : Nat) (masks128 : Array Nat) (modePacked : Array ReflModePack)
+    (j0 jCnt : Nat) : Array Nat :=
+  let perModeCols : Array (Array (Array Nat)) := Array.ofFn fun (mPos : Fin modePacked.size) ↦
+    Array.ofFn fun (cIdx : Fin jCnt) ↦
+      modeEnergyCol d w N masks128 (modePacked.getD mPos.val (0, 0, #[], #[], #[])) (j0 + cIdx.val)
+  Array.ofFn fun (iIdx : Fin (N - j0)) ↦
+    packTree 200 9 0 fun c ↦
+      if decide (c < jCnt ∧ iIdx.val < N - (j0 + c)) then
+        sumNat modePacked.size fun mPos ↦ (((perModeCols.getD mPos #[]).getD c #[]).getD iIdx.val 0)
+      else 0
+
+/-- One `512`-column block of the streaming reflected Horner: `46`-tap contraction of the block's
+packed energies followed by the descending Horner sweep over its columns. -/
+def fastShardBlockStep (d w N : Nat) (masks128 : Array Nat) (wBias : Array (Array Nat))
+    (modePacked : Array ReflModePack) (rDenZ b0Z b1Z : Int) (jb : Nat)
+    (p01 : Array Int × Array Int) : Array Int × Array Int :=
+  let j0 := jb * 512
+  let jCnt := min 512 (N - j0)
+  let ePacked := fastShardBlockEPacked d w N masks128 modePacked j0 jCnt
+  let convRows := reflConvRowsLoop 45 9 jCnt (buildTreeMasks 200 9) ePacked wBias
+    (N - j0) 0 0 (Array.mkEmpty (N - j0))
+  reflHornerWithinBlockLoop N j0 rDenZ b0Z b1Z convRows jCnt p01
+
+/-- Descending loop over the blocks `jb = jbRem - 1, …, 0`. -/
+def fastShardBlockLoop (d w N : Nat) (masks128 : Array Nat) (wBias : Array (Array Nat))
+    (modePacked : Array ReflModePack) (rDenZ b0Z b1Z : Int) :
+    Nat → Array Int × Array Int → Array Int × Array Int
+  | 0, p01 => p01
+  | jb + 1, p01 =>
+    fastShardBlockLoop d w N masks128 wBias modePacked rDenZ b0Z b1Z jb
+      (fastShardBlockStep d w N masks128 wBias modePacked rDenZ b0Z b1Z jb p01)
+
+/-- Fast fixed-point weights at scale `2 ^ 96`, biased by `2 ^ 96` for unsigned `Nat`-SWAR. -/
+def reflFastWeightsBiased (N rDen aFast : Nat) : Array (Array Nat) :=
+  let wFast := buildReflFastWeights96 N rDen aFast 45
+  Array.ofFn fun (iIdx : Fin N) ↦
+    let row := wFast.getD iIdx.val #[]
+    Array.ofFn fun (rIdx : Fin (45 + 1)) ↦ (row.getD rIdx.val 0 + (2 : Int) ^ 96).toNat
+
+/-- Per-mode preprocessing for a same-parity subset `mIdxs` of the 82 reflected modes. -/
+def reflModePacks (d N : Nat) (mIdxs : List Nat)
+    (lagU1Map lagU2Map : Nat → Array (Array Int))
+    (modeCols : Nat → Array (Array Int) × Array (Array Int)) : Array ReflModePack :=
+  let w := 144
+  let m := 1 <<< d
+  let nBlocks := (N + m - 1) / m
+  (mIdxs.map fun mIdx ↦
+    let mSigned : Int := Int.ofNat mIdx - 40
+    let aOrd := mSigned.natAbs
+    let bOrd := (1 - mSigned).natAbs
+    let lRows := lagU1Map aOrd
+    let rPreps := prepReflRRows N w (lagU2Map bOrd)
+    let (cColsRe, cColsIm) := modeCols mIdx
+    let tempRe := swarMatMulRound 128 d N 160 w b58Int lRows cColsRe
+    let tempIm := swarMatMulRound 128 d N 160 w b58Int lRows cColsIm
+    let pRe := Array.ofFn fun (bIdx : Fin nBlocks) ↦ packReflRowBlock d w tempRe (bIdx.val * m)
+    let pIm := Array.ofFn fun (bIdx : Fin nBlocks) ↦ packReflRowBlock d w tempIm (bIdx.val * m)
+    ((aOrd, bOrd, rPreps, pRe, pIm) : ReflModePack)).toArray
+
 /-- Stream columns `j = N - 1` down to `0` in `512`-column `Nat`-SWAR blocks (`< 80 MB` RAM) for a
-same-parity subset `mIdxs` of the 82 reflected modes (e.g. `[40 - m, 40 + m]` sharing `aOrd = m`),
-performing the `46`-tap fast-coordinate contraction in `200`-bit `j`-packed `Nat`-SWAR (`46`
-`Nat.mul`s per `512` columns) and returning `(okParity, rate0Out, rate1Out)` at scale `2 ^ 90`. -/
+same-parity subset `mIdxs` of the 82 reflected modes, performing the `46`-tap fast-coordinate
+contraction in `200`-bit `j`-packed `Nat`-SWAR and returning `(okParity, rate0Out, rate1Out)` at
+scale `2 ^ 90`. -/
 def fastReflSameParityHorner (d N : Nat) (rDen aFast bSlow0 bSlow1 : Nat)
     (isOdd : Bool) (mIdxs : List Nat)
     (lagU1Map lagU2Map : Nat → Array (Array Int))
     (modeCols : Nat → Array (Array Int) × Array (Array Int)) :
     Bool × Array Int × Array Int :=
-  let w := 144
-  let biasW : Int := (2 : Int) ^ 96
-  let hOrd := 45
-  let m := 1 <<< d
-  let nBlocks := (N + m - 1) / m
   let masks128 := buildTreeMasks 128 d
-  let jD := 9
-  let jM := 1 <<< jD
-  let nJBlocks := (N + jM - 1) / jM
-  let masks200 := buildTreeMasks 200 jD
-  let wFast := buildReflFastWeights96 N rDen aFast hOrd
-  let wBias : Array (Array Nat) := Array.ofFn fun (iIdx : Fin N) ↦
-    let row := wFast.getD iIdx.val #[]
-    Array.ofFn fun (rIdx : Fin (hOrd + 1)) ↦ (row.getD rIdx.val 0 + biasW).toNat
+  let wBias := reflFastWeightsBiased N rDen aFast
   let okPar := mIdxs.all fun mIdx ↦
     let aOrd := (Int.ofNat mIdx - 40).natAbs
     decide (mIdx < 82 ∧ (decide (aOrd % 2 == 1) == isOdd))
-  let modePacked : Array (Nat × Nat × Array (Array Nat × Int) ×
-      Array (Array Nat × Array Int) × Array (Array Nat × Array Int)) :=
-    (mIdxs.map fun mIdx ↦
-      let mSigned : Int := Int.ofNat mIdx - 40
-      let aOrd := mSigned.natAbs
-      let bOrd := (1 - mSigned).natAbs
-      let lRows := lagU1Map aOrd
-      let rPreps := prepReflRRows N w (lagU2Map bOrd)
-      let (cColsRe, cColsIm) := modeCols mIdx
-      let tempRe := swarMatMulRound 128 d N 160 w b58Int lRows cColsRe
-      let tempIm := swarMatMulRound 128 d N 160 w b58Int lRows cColsIm
-      let pRe := Array.ofFn fun (bIdx : Fin nBlocks) ↦
-        packReflRowBlock d w tempRe (bIdx.val * m)
-      let pIm := Array.ofFn fun (bIdx : Fin nBlocks) ↦
-        packReflRowBlock d w tempIm (bIdx.val * m)
-      (aOrd, bOrd, rPreps, pRe, pIm)).toArray
+  let modePacked := reflModePacks d N mIdxs lagU1Map lagU2Map modeCols
   let rDenZ := Int.ofNat rDen
   let aZ := Int.ofNat aFast
   let b0Z := Int.ofNat bSlow0
   let b1Z := Int.ofNat bSlow1
-  let rec blockLoop (jbRem : Nat) (p01 : Array Int × Array Int) : Array Int × Array Int :=
-    match jbRem with
-    | 0 => p01
-    | jb + 1 =>
-      let j0 := jb * jM
-      let jCnt := min jM (N - j0)
-      let maxLen := N - j0
-      let perModeCols : Array (Array (Array Nat)) := Array.ofFn fun (mPos : Fin modePacked.size) ↦
-        let (aOrd, bOrd, rPreps, pRe, pIm) := modePacked.getD mPos.val (0, 0, #[], #[], #[])
-        Array.ofFn fun (cIdx : Fin jCnt) ↦
-          reflModeEnergyCol d w N masks128 aOrd bOrd rPreps pRe pIm (j0 + cIdx.val)
-      let ePacked : Array Nat := Array.ofFn fun (iIdx : Fin maxLen) ↦
-        let i := iIdx.val
-        packTree 200 jD 0 fun c ↦
-          if decide (c < jCnt ∧ i < N - (j0 + c)) then
-            sumNat modePacked.size fun mPos ↦
-              (((perModeCols.getD mPos #[]).getD c #[]).getD i 0)
-          else 0
-      let convRows := reflConvRowsLoop hOrd jD jCnt masks200 ePacked wBias
-        maxLen 0 0 (Array.mkEmpty maxLen)
-      let p01' := reflHornerWithinBlockLoop N j0 rDenZ b0Z b1Z convRows jCnt p01
-      blockLoop jb p01'
-  let (p0, p1) := blockLoop nJBlocks (#[], #[])
+  let p01 := fastShardBlockLoop d 144 N masks128 wBias modePacked rDenZ b0Z b1Z
+    ((N + 511) / 512) (#[], #[])
   if !isOdd then
-    (okPar, hornerFinalMul rDenZ b0Z N p0, hornerFinalMul rDenZ b1Z N p1)
+    (okPar, hornerFinalMul rDenZ b0Z N p01.1, hornerFinalMul rDenZ b1Z N p01.2)
   else
-    let od0 := hornerFinalMul rDenZ aZ N p0
-    let od1 := hornerFinalMul rDenZ aZ N p1
+    let od0 := hornerFinalMul rDenZ aZ N p01.1
+    let od1 := hornerFinalMul rDenZ aZ N p01.2
     (okPar,
      Array.ofFn fun (k : Fin N) ↦ -(od0.getD k.val 0),
      Array.ofFn fun (k : Fin N) ↦ -(od1.getD k.val 0))

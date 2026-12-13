@@ -6314,6 +6314,210 @@ theorem fastConvCol_l1_err_le {a_q T : ℝ} {M : ℕ}
           _ = (M : ℝ) := by simp
     _ = (M : ℝ) + (92 / S96 + T) * ∑ i ∈ range M, ((E i : ℤ) : ℝ) := by ring
 
+
+/-! ### 6d. Block-streaming structure of `fastReflSameParityHorner` -/
+
+lemma reflEnergyBlock_le (d w active : ℕ) (masks128 : Array ℕ)
+    (pReBlk pImBlk : Array ℕ × Array Int) (bShift : Array ℕ) (constBias : Int) (c : ℕ) :
+    (reflEnergyBlock d w active masks128 pReBlk pImBlk bShift constBias).getD c 0 ≤ 2 ^ 91 := by
+  rcases pReBlk with ⟨cRe, nSumRe⟩
+  rcases pImBlk with ⟨cIm, nSumIm⟩
+  unfold reflEnergyBlock
+  dsimp only
+  by_cases hc : c < active
+  · rw [array_ofFn_getD _ c 0 hc]
+    dsimp only
+    generalize hre : roundFixedK b58Int _ = re
+    generalize him : roundFixedK b58Int _ = im
+    have hbd : ∀ (x : ℤ) (y : ℤ), roundFixedK b58Int y = x → x * x ≤ 2 ^ 58 * 2 ^ 58 := by
+      intro x y hxy
+      have hx : |x| ≤ 2 ^ 58 := by
+        rw [← hxy, roundFixedK_eq_roundFixed b58Int_nonneg, ← b58Int_eq]
+        exact abs_roundFixed_le b58Int_nonneg _
+      rw [← abs_mul_abs_self x]
+      exact mul_le_mul hx hx (abs_nonneg _) (by positivity)
+    have h1 := hbd re _ hre
+    have h2 := hbd im _ him
+    rw [shiftRight_eq_div_pow]
+    refine Nat.div_le_of_le_mul ?_
+    rw [Int.toNat_le]
+    push_cast
+    nlinarith
+  · rw [array_getD_of_ge _ c 0 (by rw [Array.size_ofFn]; omega)]
+    positivity
+
+private lemma getD_ofFn_nat_le {n C : ℕ} (f : Fin n → ℕ) (hf : ∀ b, f b ≤ C) (i : ℕ) :
+    (Array.ofFn f).getD i 0 ≤ C := by
+  by_cases hi : i < n
+  · rw [array_ofFn_getD _ i 0 hi]; exact hf _
+  · rw [array_getD_of_ge _ i 0 (by rw [Array.size_ofFn]; omega)]; positivity
+
+private lemma getD_getD_ofFn_le {n C : ℕ} (f : Fin n → Array ℕ)
+    (hf : ∀ b : Fin n, ∀ c, (f b).getD c 0 ≤ C) (x y : ℕ) :
+    ((Array.ofFn f).getD x #[]).getD y 0 ≤ C := by
+  by_cases hx : x < n
+  · rw [array_ofFn_getD _ x _ hx]; exact hf _ _
+  · rw [array_getD_of_ge _ x _ (by rw [Array.size_ofFn]; omega)]; simp [Array.getD]
+
+lemma reflModeEnergyCol_le (d w N : ℕ) (masks128 : Array ℕ) (aOrd bOrd : ℕ)
+    (rPreps : Array (Array ℕ × ℤ)) (pRe pIm : Array (Array ℕ × Array Int)) (j i : ℕ) :
+    (reflModeEnergyCol d w N masks128 aOrd bOrd rPreps pRe pIm j).getD i 0 ≤ 2 ^ 91 := by
+  unfold reflModeEnergyCol
+  by_cases hg : decide (bOrd / 2 ≤ j ∧ aOrd / 2 < N - j) = true
+  · simp only [hg, ↓reduceIte]
+    generalize rPreps.getD (j - bOrd / 2) (#[], 0) = pr
+    rcases pr with ⟨bShift, constBias⟩
+    refine getD_ofFn_nat_le _ (fun b ↦ ?_) i
+    split
+    · positivity
+    · exact getD_getD_ofFn_le _ (fun _ _ ↦ reflEnergyBlock_le ..) _ _
+  · simp only [hg, Bool.false_eq_true, ↓reduceIte]
+    unfold Array.getD
+    split
+    · simp
+    · positivity
+
+lemma modeEnergyCol_le (d w N : ℕ) (masks128 : Array ℕ) (mp : ReflModePack) (j i : ℕ) :
+    (modeEnergyCol d w N masks128 mp j).getD i 0 ≤ 2 ^ 91 := by
+  rcases mp with ⟨aOrd, bOrd, rPreps, pRe, pIm⟩
+  exact reflModeEnergyCol_le ..
+
+/-- Shard energy at fast index `i`, slow column `j`: the sum over the shard's pre-packed modes of
+the floored energy columns, cut to `i < N - j`. -/
+def fastShardEnergy (d w N : ℕ) (masks128 : Array ℕ) (modePacked : Array ReflModePack)
+    (j i : ℕ) : ℕ :=
+  if i < N - j then
+    ∑ mPos ∈ range modePacked.size,
+      (modeEnergyCol d w N masks128 (modePacked.getD mPos (0, 0, #[], #[], #[])) j).getD i 0
+  else 0
+
+lemma fastShardEnergy_le (d w N : ℕ) (masks128 : Array ℕ) (modePacked : Array ReflModePack)
+    (hsz : modePacked.size ≤ 82) (j i : ℕ) :
+    fastShardEnergy d w N masks128 modePacked j i ≤ 82 * 2 ^ 91 := by
+  unfold fastShardEnergy
+  split_ifs
+  · calc (∑ mPos ∈ range modePacked.size, _)
+        ≤ ∑ _mPos ∈ range modePacked.size, 2 ^ 91 := sum_le_sum fun _ _ ↦ modeEnergyCol_le ..
+      _ = modePacked.size * 2 ^ 91 := by simp
+      _ ≤ 82 * 2 ^ 91 := Nat.mul_le_mul_right _ hsz
+  · positivity
+
+lemma fastShardBlockEPacked_getD (d w N : ℕ) (masks128 : Array ℕ)
+    (modePacked : Array ReflModePack) (j0 jCnt : ℕ) {i : ℕ} (hi : i < N - j0) :
+    (fastShardBlockEPacked d w N masks128 modePacked j0 jCnt).getD i 0 =
+      packTree 200 9 0 (fun c ↦
+        if c < jCnt then fastShardEnergy d w N masks128 modePacked (j0 + c) i else 0) := by
+  unfold fastShardBlockEPacked
+  dsimp only
+  rw [array_ofFn_getD _ i 0 hi]
+  dsimp only
+  congr 1
+  funext c
+  by_cases hc : c < jCnt
+  · rw [ite_eq_left hc]
+    unfold fastShardEnergy
+    by_cases hic : i < N - (j0 + c)
+    · rw [ite_eq_left (by simp [hc, hic]), ite_eq_left hic, sumNat_eq_sum]
+      refine sum_congr rfl fun mPos hm ↦ ?_
+      rw [array_ofFn_getD _ mPos #[] (mem_range.1 hm)]
+      dsimp only
+      rw [array_ofFn_getD _ c #[] hc]
+    · rw [ite_eq_right (by simp [hic]), ite_eq_right hic]
+  · rw [ite_eq_right (by simp [hc]), ite_eq_right hc]
+
+/-- Kernel slow-coordinate columns of a shard: the floor-divided `46`-tap contraction of the shard
+energies. -/
+def fastShardCols (d w N : ℕ) (masks128 : Array ℕ) (modePacked : Array ReflModePack)
+    (W : Array (Array Int)) (j k : ℕ) : ℤ :=
+  fastConvCol (fun i r ↦ (W.getD i #[]).getD r 0)
+    (fun i ↦ (fastShardEnergy d w N masks128 modePacked j i : ℤ)) k
+
+lemma fastShardBlockStep_spec (d w N : ℕ) (masks128 : Array ℕ) (wBias : Array (Array ℕ))
+    (modePacked : Array ReflModePack) (hsz : modePacked.size ≤ 82) (rDenZ b0Z b1Z : ℤ)
+    (W : Array (Array Int))
+    (hW_bdd : ∀ i < N, ∀ r ≤ 45, |(W.getD i #[]).getD r 0| ≤ (2 ^ 96 : ℤ))
+    (hwB : ∀ i < N, ∀ r ≤ 45,
+      (wBias.getD i #[]).getD r 0 = ((W.getD i #[]).getD r 0 + (2 ^ 96 : ℤ)).toNat)
+    {jb : ℕ} (hjb : jb * 512 < N) (p0 p1 : Array Int)
+    (hp0 : ∀ m < N - min N ((jb + 1) * 512),
+      p0.getD m 0 = evalSlowLoop rDenZ b0Z (fastShardCols d w N masks128 modePacked W) N
+        (N - min N ((jb + 1) * 512)) m)
+    (hp1 : ∀ m < N - min N ((jb + 1) * 512),
+      p1.getD m 0 = evalSlowLoop rDenZ b1Z (fastShardCols d w N masks128 modePacked W) N
+        (N - min N ((jb + 1) * 512)) m) :
+    let q := fastShardBlockStep d w N masks128 wBias modePacked rDenZ b0Z b1Z jb (p0, p1)
+    (∀ m < N - jb * 512, q.1.getD m 0 = evalSlowLoop rDenZ b0Z
+        (fastShardCols d w N masks128 modePacked W) N (N - jb * 512) m) ∧
+      (∀ m < N - jb * 512, q.2.getD m 0 = evalSlowLoop rDenZ b1Z
+        (fastShardCols d w N masks128 modePacked W) N (N - jb * 512) m) := by
+  intro q
+  set j0 := jb * 512 with hj0
+  set jCnt := min 512 (N - j0) with hjCnt
+  have hjCnt9 : jCnt ≤ 1 <<< 9 := by
+    rw [Nat.shiftLeft_eq, one_mul]; exact min_le_left _ _
+  have hconv := reflConvRowsLoop_spec 9 jCnt (N - j0) hjCnt9 (buildTreeMasks 200 9) rfl
+    (fun i c ↦ if c < jCnt then fastShardEnergy d w N masks128 modePacked (j0 + c) i else 0)
+    (fun i _ c _ ↦ by
+      split_ifs
+      · exact fastShardEnergy_le d w N masks128 modePacked hsz _ _
+      · positivity)
+    (fastShardBlockEPacked d w N masks128 modePacked j0 jCnt)
+    (fun i hi ↦ fastShardBlockEPacked_getD d w N masks128 modePacked j0 jCnt hi)
+    W (fun i hi r hr ↦ hW_bdd i (by omega) r hr) wBias (fun i hi r hr ↦ hwB i (by omega) r hr)
+  obtain ⟨_, hrows⟩ := hconv
+  have hcol : ∀ c < jCnt, ∀ k < N - (j0 + c),
+      ((reflConvRowsLoop 45 9 jCnt (buildTreeMasks 200 9)
+          (fastShardBlockEPacked d w N masks128 modePacked j0 jCnt) wBias
+          (N - j0) 0 0 (Array.mkEmpty (N - j0))).getD k #[]).getD c 0 =
+        fastShardCols d w N masks128 modePacked W (j0 + c) k := by
+    intro c hc k hk
+    rw [hrows k (by omega) c hc]
+    unfold fastShardCols fastConvCol
+    congr 1
+    refine sum_congr rfl fun r _ ↦ ?_
+    rw [ite_eq_left hc]
+  have hend : j0 + jCnt = min N ((jb + 1) * 512) := by
+    rw [hjCnt, hj0]; rw [Nat.add_mul, one_mul]; omega
+  have hspec := reflHornerWithinBlockLoop_spec N j0 rDenZ b0Z b1Z
+    (reflConvRowsLoop 45 9 jCnt (buildTreeMasks 200 9)
+      (fastShardBlockEPacked d w N masks128 modePacked j0 jCnt) wBias
+      (N - j0) 0 0 (Array.mkEmpty (N - j0)))
+    (fastShardCols d w N masks128 modePacked W) jCnt (by omega) hcol p0 p1
+    (by rw [hend]; exact hp0) (by rw [hend]; exact hp1)
+  exact hspec
+
+lemma fastShardBlockLoop_spec (d w N : ℕ) (masks128 : Array ℕ) (wBias : Array (Array ℕ))
+    (modePacked : Array ReflModePack) (hsz : modePacked.size ≤ 82) (rDenZ b0Z b1Z : ℤ)
+    (W : Array (Array Int))
+    (hW_bdd : ∀ i < N, ∀ r ≤ 45, |(W.getD i #[]).getD r 0| ≤ (2 ^ 96 : ℤ))
+    (hwB : ∀ i < N, ∀ r ≤ 45,
+      (wBias.getD i #[]).getD r 0 = ((W.getD i #[]).getD r 0 + (2 ^ 96 : ℤ)).toNat) :
+    ∀ (t : ℕ), t * 512 < N + 512 → ∀ (p0 p1 : Array Int),
+      (∀ m < N - min N (t * 512),
+        p0.getD m 0 = evalSlowLoop rDenZ b0Z (fastShardCols d w N masks128 modePacked W) N
+          (N - min N (t * 512)) m) →
+      (∀ m < N - min N (t * 512),
+        p1.getD m 0 = evalSlowLoop rDenZ b1Z (fastShardCols d w N masks128 modePacked W) N
+          (N - min N (t * 512)) m) →
+      let q := fastShardBlockLoop d w N masks128 wBias modePacked rDenZ b0Z b1Z t (p0, p1)
+      (∀ m < N, q.1.getD m 0 =
+          evalSlowLoop rDenZ b0Z (fastShardCols d w N masks128 modePacked W) N N m) ∧
+        (∀ m < N, q.2.getD m 0 =
+          evalSlowLoop rDenZ b1Z (fastShardCols d w N masks128 modePacked W) N N m)
+  | 0, _, p0, p1, hp0, hp1 => by
+    simp only [zero_mul, Nat.min_zero, Nat.sub_zero] at hp0 hp1
+    exact ⟨hp0, hp1⟩
+  | jb + 1, ht, p0, p1, hp0, hp1 => by
+    have hjb : jb * 512 < N := by rw [Nat.add_mul, one_mul] at ht; omega
+    obtain ⟨h0, h1⟩ := fastShardBlockStep_spec d w N masks128 wBias modePacked hsz rDenZ b0Z b1Z
+      W hW_bdd hwB hjb p0 p1 hp0 hp1
+    have hmin : N - min N (jb * 512) = N - jb * 512 := by rw [min_eq_right hjb.le]
+    show (∀ m < N, (fastShardBlockLoop d w N masks128 wBias modePacked rDenZ b0Z b1Z jb
+        (fastShardBlockStep d w N masks128 wBias modePacked rDenZ b0Z b1Z jb (p0, p1))).1.getD m 0 =
+          _) ∧ _
+    exact fastShardBlockLoop_spec d w N masks128 wBias modePacked hsz rDenZ b0Z b1Z W hW_bdd hwB
+      jb (by omega) _ _ (by rw [hmin]; exact h0) (by rw [hmin]; exact h1)
+
 end
 
 end Grothe.Upper.Weighted
