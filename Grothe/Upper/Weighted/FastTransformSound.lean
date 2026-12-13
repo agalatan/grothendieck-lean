@@ -6142,6 +6142,178 @@ lemma hornerFinalMul_spec (rDen a b : ℤ) (N : ℕ) (isOdd : Bool) (cols : ℕ 
   · rw [ite_eq_left hk0, ite_eq_left hk0, hp (k - 1) (by omega)]
   · rw [ite_eq_right hk0, ite_eq_right hk0]
 
+
+/-! ### 6c. Abstract `ℓ¹` error of the floor-divided `46`-tap fast-coordinate convolution -/
+
+/-- Floor-divided `46`-tap fast-coordinate convolution
+`(∑_{r < min 46 (k + 1)} E (k - r) * W (k - r) r) / 2 ^ 96`. -/
+def fastConvCol (W : ℕ → ℕ → ℤ) (E : ℕ → ℤ) (k : ℕ) : ℤ :=
+  (∑ r ∈ range (min 46 (k + 1)), E (k - r) * W (k - r) r) / (2 ^ 96 : ℤ)
+
+private lemma abs_ediv_sub_div_le_one (z : ℤ) {D : ℤ} (hD : 0 < D) :
+    |((z / D : ℤ) : ℝ) - (z : ℝ) / (D : ℝ)| ≤ 1 := by
+  have hDR : (0 : ℝ) < (D : ℝ) := Int.cast_pos.2 hD
+  have hdiv := Int.mul_ediv_add_emod z D
+  have hm0 : 0 ≤ z % D := Int.emod_nonneg z hD.ne'
+  have hm1 : z % D < D := Int.emod_lt_of_pos z hD
+  have hR : (z : ℝ) = (D : ℝ) * ((z / D : ℤ) : ℝ) + ((z % D : ℤ) : ℝ) := by
+    exact_mod_cast hdiv.symm
+  have hm0R : (0 : ℝ) ≤ ((z % D : ℤ) : ℝ) := by exact_mod_cast hm0
+  have hm1R : ((z % D : ℤ) : ℝ) < (D : ℝ) := by exact_mod_cast hm1
+  have heq : ((z / D : ℤ) : ℝ) - (z : ℝ) / (D : ℝ) = -(((z % D : ℤ) : ℝ) / (D : ℝ)) := by
+    rw [hR]; field_simp; ring
+  rw [heq, abs_neg, abs_div, abs_of_nonneg hm0R, abs_of_pos hDR, div_le_one hDR]
+  exact hm1R.le
+
+private lemma X_mul_reflPoly_sq_pow_eq (q : ℝ) (i : ℕ) :
+    (X * reflPoly q ^ 2) ^ i =
+      ∑ r ∈ range (2 * i + 1), monomial (i + r) (reflFastWeightExact q i r) := by
+  have hrp : reflPoly q = C (-(1 - q)) * X + C q := by
+    rw [reflPoly, C_neg]; ring
+  rw [mul_pow, ← pow_mul, hrp, add_pow, mul_sum]
+  refine sum_congr rfl fun r _ ↦ ?_
+  rw [← C_mul_X_pow_eq_monomial]
+  unfold reflFastWeightExact
+  rw [show (((2 * i).choose r : ℕ) : ℝ[X]) = C (((2 * i).choose r : ℕ) : ℝ) from
+    (map_natCast C _).symm]
+  rw [mul_pow, ← C_pow, ← C_pow, pow_add, C_mul, C_mul, C_mul, C_pow, C_pow, C_pow, C_neg, C_neg,
+    C_1, C_pow, neg_pow (C (1 - q))]
+  ring
+
+private lemma reflFastWeightExact_eq_zero {q : ℝ} {i r : ℕ} (h : 2 * i < r) :
+    reflFastWeightExact q i r = 0 := by
+  unfold reflFastWeightExact
+  rw [Nat.choose_eq_zero_of_lt h, Nat.cast_zero]
+  ring
+
+private lemma coeff_double_monomial_sum (M R : ℕ) (c : ℕ → ℕ → ℝ) {k : ℕ} (hk : k < M) :
+    (∑ i ∈ range M, ∑ r ∈ range R, monomial (i + r) (c i r)).coeff k =
+      ∑ r ∈ range (min R (k + 1)), c (k - r) r := by
+  rw [finsetSum_coeff]
+  simp_rw [finsetSum_coeff, coeff_monomial, Finsupp.single_apply]
+  rw [sum_comm]
+  have hinner : ∀ r ∈ range R,
+      (∑ i ∈ range M, if i + r = k then c i r else 0) = if r ≤ k then c (k - r) r else 0 := by
+    intro r _
+    by_cases hr : r ≤ k
+    · rw [ite_eq_left hr, sum_eq_single (k - r)]
+      · rw [ite_eq_left (by omega)]
+      · intro i _ hne; exact ite_eq_right (by omega)
+      · intro hnot; exact (hnot (mem_range.2 (by omega))).elim
+    · rw [ite_eq_right hr]
+      exact sum_eq_zero fun i _ ↦ ite_eq_right (by omega)
+  rw [sum_congr rfl hinner, ← sum_filter]
+  congr 1
+  ext r
+  simp only [mem_filter, mem_range]
+  omega
+
+/-- **`ℓ¹` error of `fastConvCol`** against the exact fast-coordinate column polynomial
+`∑_{i < M} E i * (X * reflPoly a_q ^ 2) ^ i` on coefficients `k < M`: floor rounding (`≤ 1` per
+coefficient), the `46`-tap weight error (`2 / 2^96` per tap), and the `r ≥ 46` binomial tail `T`. -/
+theorem fastConvCol_l1_err_le {a_q T : ℝ} {M : ℕ}
+    (W : ℕ → ℕ → ℤ) (E : ℕ → ℤ) (hE0 : ∀ i < M, 0 ≤ E i)
+    (hW_err : ∀ i < M, ∀ r ≤ 45,
+      |((W i r : ℤ) : ℝ) / ((2 : ℝ) ^ 96) - reflFastWeightExact a_q i r| ≤ 2 / ((2 : ℝ) ^ 96))
+    (hW_tail : ∀ i < M, ∑ r ∈ Ico 46 (2 * i + 1), |reflFastWeightExact a_q i r| ≤ T) :
+    ∑ k ∈ range M,
+      |((fastConvCol W E k : ℤ) : ℝ) -
+        (∑ i ∈ range M, C ((E i : ℤ) : ℝ) * (X * reflPoly a_q ^ 2) ^ i).coeff k| ≤
+      (M : ℝ) + (92 / ((2 : ℝ) ^ 96) + T) * ∑ i ∈ range M, ((E i : ℤ) : ℝ) := by
+  set S96 : ℝ := (2 : ℝ) ^ 96 with hS96
+  have hS : (0 : ℝ) < S96 := by positivity
+  set Pint : ℝ[X] := ∑ i ∈ range M, C ((E i : ℤ) : ℝ) * (X * reflPoly a_q ^ 2) ^ i
+  set Qhat : ℝ[X] := ∑ i ∈ range M, ∑ r ∈ range 46,
+    monomial (i + r) (((E i : ℤ) : ℝ) * (((W i r : ℤ) : ℝ) / S96))
+  set Qtr : ℝ[X] := ∑ i ∈ range M, ∑ r ∈ range 46,
+    monomial (i + r) (((E i : ℤ) : ℝ) * reflFastWeightExact a_q i r)
+  have hE0R : ∀ i < M, (0 : ℝ) ≤ ((E i : ℤ) : ℝ) := fun i hi ↦ by exact_mod_cast hE0 i hi
+  -- Step 1: floor rounding
+  have hstep1 : ∀ k < M, |((fastConvCol W E k : ℤ) : ℝ) - Qhat.coeff k| ≤ 1 := by
+    intro k hk
+    rw [coeff_double_monomial_sum M 46 _ hk]
+    unfold fastConvCol
+    have hsum : (∑ r ∈ range (min 46 (k + 1)),
+          ((E (k - r) : ℤ) : ℝ) * (((W (k - r) r : ℤ) : ℝ) / S96)) =
+        ((∑ r ∈ range (min 46 (k + 1)), E (k - r) * W (k - r) r : ℤ) : ℝ) /
+          (((2 ^ 96 : ℤ)) : ℝ) := by
+      push_cast; rw [sum_div]
+      exact sum_congr rfl fun r _ ↦ by rw [hS96]; ring
+    rw [hsum]
+    exact abs_ediv_sub_div_le_one _ (by positivity)
+  -- Step 2: weight error
+  have hstep2 : l1 (Qhat - Qtr) ≤ (92 / S96) * ∑ i ∈ range M, ((E i : ℤ) : ℝ) := by
+    have hdiff : Qhat - Qtr = ∑ i ∈ range M, ∑ r ∈ range 46,
+        monomial (i + r) (((E i : ℤ) : ℝ) *
+          (((W i r : ℤ) : ℝ) / S96 - reflFastWeightExact a_q i r)) := by
+      simp only [Qhat, Qtr, ← sum_sub_distrib, ← map_sub, mul_sub]
+    rw [hdiff]
+    refine (l1_sum_le _ _).trans ?_
+    rw [mul_sum]
+    refine sum_le_sum fun i hi ↦ ?_
+    have hiM := mem_range.1 hi
+    refine (l1_sum_le _ _).trans ?_
+    calc ∑ r ∈ range 46, l1 (monomial (i + r) (((E i : ℤ) : ℝ) *
+            (((W i r : ℤ) : ℝ) / S96 - reflFastWeightExact a_q i r)))
+        ≤ ∑ _r ∈ range 46, ((E i : ℤ) : ℝ) * (2 / S96) := by
+          refine sum_le_sum fun r hr ↦ ?_
+          rw [l1_monomial, abs_mul, abs_of_nonneg (hE0R i hiM)]
+          exact mul_le_mul_of_nonneg_left
+            (hW_err i hiM r (by have := mem_range.1 hr; omega)) (hE0R i hiM)
+      _ = 92 / S96 * ((E i : ℤ) : ℝ) := by simp; ring
+  -- Step 3: binomial tail
+  have hstep3 : l1 (Qtr - Pint) ≤ T * ∑ i ∈ range M, ((E i : ℤ) : ℝ) := by
+    have hdiff : Qtr - Pint = ∑ i ∈ range M, -(∑ r ∈ Ico 46 (max (2 * i + 1) 46),
+        monomial (i + r) (((E i : ℤ) : ℝ) * reflFastWeightExact a_q i r)) := by
+      simp only [Qtr, Pint, ← sum_sub_distrib]
+      refine sum_congr rfl fun i _ ↦ ?_
+      rw [X_mul_reflPoly_sq_pow_eq, mul_sum]
+      simp_rw [C_mul_monomial]
+      set f : ℕ → ℝ[X] := fun r ↦ monomial (i + r) (((E i : ℤ) : ℝ) * reflFastWeightExact a_q i r)
+      have h1 : ∑ r ∈ range (2 * i + 1), f r = ∑ r ∈ range (max (2 * i + 1) 46), f r := by
+        refine sum_subset (range_subset_range.2 (le_max_left _ _)) fun r _ hr ↦ ?_
+        rw [mem_range] at hr
+        simp only [f, reflFastWeightExact_eq_zero (by omega : 2 * i < r), mul_zero, map_zero]
+      have h2 : ∑ r ∈ range (max (2 * i + 1) 46), f r =
+          ∑ r ∈ range 46, f r + ∑ r ∈ Ico 46 (max (2 * i + 1) 46), f r :=
+        (sum_range_add_sum_Ico f (le_max_right _ _)).symm
+      change ∑ r ∈ range 46, f r - ∑ r ∈ range (2 * i + 1), f r = _
+      rw [h1, h2]; ring
+    rw [hdiff, mul_sum]
+    refine (l1_sum_le _ _).trans (sum_le_sum fun i hi ↦ ?_)
+    have hiM := mem_range.1 hi
+    rw [l1_neg_eq]
+    have hIco : Ico 46 (max (2 * i + 1) 46) = Ico 46 (2 * i + 1) := by
+      ext r; simp only [mem_Ico]; omega
+    rw [hIco]
+    refine (l1_sum_le _ _).trans ?_
+    simp_rw [l1_monomial, abs_mul, abs_of_nonneg (hE0R i hiM)]
+    rw [← mul_sum, mul_comm]
+    exact mul_le_mul_of_nonneg_right (hW_tail i hiM) (hE0R i hiM)
+  -- Combine
+  calc ∑ k ∈ range M, |((fastConvCol W E k : ℤ) : ℝ) - Pint.coeff k|
+      ≤ ∑ k ∈ range M, (|((fastConvCol W E k : ℤ) : ℝ) - Qhat.coeff k| +
+          |(Qhat - Qtr).coeff k| + |(Qtr - Pint).coeff k|) := by
+        refine sum_le_sum fun k _ ↦ ?_
+        rw [coeff_sub, coeff_sub]
+        set x := ((fastConvCol W E k : ℤ) : ℝ)
+        calc |x - Pint.coeff k|
+            = |(x - Qhat.coeff k) + (Qhat.coeff k - Qtr.coeff k) + (Qtr.coeff k - Pint.coeff k)| := by
+              ring_nf
+          _ ≤ |x - Qhat.coeff k| + |Qhat.coeff k - Qtr.coeff k| + |Qtr.coeff k - Pint.coeff k| :=
+              (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
+    _ = (∑ k ∈ range M, |((fastConvCol W E k : ℤ) : ℝ) - Qhat.coeff k|) +
+          (∑ k ∈ range M, |(Qhat - Qtr).coeff k|) + ∑ k ∈ range M, |(Qtr - Pint).coeff k| := by
+        rw [sum_add_distrib, sum_add_distrib]
+    _ ≤ (M : ℝ) + (92 / S96) * (∑ i ∈ range M, ((E i : ℤ) : ℝ)) +
+          T * ∑ i ∈ range M, ((E i : ℤ) : ℝ) := by
+        refine add_le_add (add_le_add ?_ ((sum_abs_coeff_le_l1 _ M).trans hstep2))
+          ((sum_abs_coeff_le_l1 _ M).trans hstep3)
+        calc ∑ k ∈ range M, |((fastConvCol W E k : ℤ) : ℝ) - Qhat.coeff k|
+            ≤ ∑ _k ∈ range M, (1 : ℝ) := sum_le_sum fun k hk ↦ hstep1 k (mem_range.1 hk)
+          _ = (M : ℝ) := by simp
+    _ = (M : ℝ) + (92 / S96 + T) * ∑ i ∈ range M, ((E i : ℤ) : ℝ) := by ring
+
 end
 
 end Grothe.Upper.Weighted
