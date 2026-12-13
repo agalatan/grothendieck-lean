@@ -44,22 +44,22 @@ theorem Flow.integrable_mass (f : Flow n) (hq : 1 ≤ q) :
     exact div_le_div_of_nonneg_left (by positivity) (by positivity)
       (pow_le_pow_left₀ he.le (le_add_of_nonneg_left (sq_nonneg _)) 3)
 
-private def oldZ (q : ℝ) (x : Sample n) (i : Fin n) : ℂ := ellipse 1 q (x.1 i) (x.2 i)
+def oldZ (q : ℝ) (x : Sample n) (i : Fin n) : ℂ := ellipse 1 q (x.1 i) (x.2 i)
 
-private def oldVal (P : MvPolynomial (Fin n) ℝ) (q : ℝ) (x : Sample n) : ℂ :=
+def oldVal (P : MvPolynomial (Fin n) ℝ) (q : ℝ) (x : Sample n) : ℂ :=
   eval (oldZ q x) (MvPolynomial.map ofRealHom P)
 
-private def amp (F : MvPolynomial (Fin n) ℝ) (d : ℕ) (q : ℝ) (x : Sample n) : ℂ :=
+def amp (F : MvPolynomial (Fin n) ℝ) (d : ℕ) (q : ℝ) (x : Sample n) : ℂ :=
   oldVal (gam F F) q x - d
 
-private theorem old_cont (P : MvPolynomial (Fin n) ℝ) :
+theorem old_cont (P : MvPolynomial (Fin n) ℝ) :
     Continuous (Function.uncurry (oldVal P)) :=
   (MvPolynomial.continuous_eval _).comp (continuous_pi fun i ↦ by
     change Continuous (fun p : ℝ × Sample n ↦ ellipse 1 p.1 (p.2.1 i) (p.2.2 i))
     unfold ellipse major minor
     fun_prop)
 
-private theorem fresh_val (hF : WienerChaos d F) (hd : 0 < d) (he : 0 < ε)
+theorem fresh_val (hF : WienerChaos d F) (hd : 0 < d) (he : 0 < ε)
     (q : ℝ) (p : Sample n × ℝ × ℝ) (P : MvPolynomial (Fin n) ℝ) :
     (freshFlow hF hd he).val (oldVars n P) q (prepend p) = oldVal P q p.1 := by
   change eval _ (rename Fin.succ (MvPolynomial.map ofRealHom P)) = _
@@ -70,7 +70,7 @@ private theorem fresh_val (hF : WienerChaos d F) (hd : 0 < d) (he : 0 < ε)
   rw [hz]
   rfl
 
-private theorem split_mass (hF : WienerChaos d F) (hd : 0 < d) (he : 0 < ε)
+theorem split_mass (hF : WienerChaos d F) (hd : 0 < d) (he : 0 < ε)
     (q : ℝ) (p : Sample n × ℝ × ℝ) :
     let f := freshFlow hF hd he
     mass (f.h q (prepend p)) (f.a q (prepend p)) (f.reg q) =
