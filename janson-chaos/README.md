@@ -163,21 +163,6 @@ closed subspace of $`L^2`$ spanned by the Hermite products of total degree $`d`$
 countably many independent standard Gaussians the inequalities hold on the closed
 chaos, and all moments are finite there.
 
-## What is and is not formalized
-
-| | In Lean |
-|---|---|
-| Order $`d`$ | every $`d\ge 1`$ |
-| Exponents | every real $`p\ge 1`$ |
-| Number of variables $`n`$ | every finite $`n`$; countably many inputs for the inequalities |
-| Equality cases | finite dimension |
-| Weights | unit weight on each input |
-
-Not in Lean: the range $`0<p<1`$, the largest possible value of the moments for
-$`p>2`$, positive integer weights, and strictness and equality for countably many
-inputs. The paper proof (see the sources below) treats weights and the countable
-equality case.
-
 ## Lean entry points
 
 Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
