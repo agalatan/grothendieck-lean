@@ -11,6 +11,8 @@ import JansonChaos
 #print axioms Chaos.real_squared_excess
 #print axioms Chaos.real_squared_excess_strict
 #print axioms Chaos.realWick_moment_compare
+#print axioms Chaos.real_sharp
+#print axioms Chaos.sharpPoly_tendsto_integral
 #print axioms Chaos.vector_moment_compare
 #print axioms Chaos.vector_moment_isotropic
 #print axioms Chaos.pair_moment_compare
