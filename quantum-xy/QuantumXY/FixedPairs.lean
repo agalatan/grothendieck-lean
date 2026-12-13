@@ -96,17 +96,25 @@ theorem lower (loopless : ∀ i, G.q i i = 0) (hv : ∀ i, ‖v i‖ = 1) :
   rw [b.profit_eq (net_symm v G)]
   simpa only [Graph.planar,energy,add_zero,mul_zero] using h
 
+/-- Any matching maximizing the explicit net profit works, independently
+of tie breaking. Its profit dominates the one from the packing argument. -/
+theorem optimal (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
+    (hv : ∀ i, ‖v i‖ = 1) (best : ∀ d : Matching G, d.profit (net G v) ≤ b.profit (net G v)) :
+    G.enhanced signedMoment v ≤ b.energy v := by
+  obtain ⟨d,hd⟩ := pack G (net G v)
+  have he : G.improvement v = fun i j =>
+      Refined.race (G.q i j) (G.q j i) * max (net G v i j) 0 :=
+    funext fun i => funext (improvement_eq v hμ i)
+  refine le_trans ?_ (b.lower v loopless hv)
+  unfold Graph.enhanced
+  rw [he]
+  exact add_le_add le_rfl (hd.trans (best d))
+
 /-- This matching depends only on the graph and feasible primal vectors. -/
 theorem deterministic (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     (hv : ∀ i, ‖v i‖ = 1) :
     ∃ b : Matching G, G.enhanced signedMoment v ≤ b.energy v := by
-  obtain ⟨b,hb⟩ := pack G (net G v)
-  have he : G.improvement v = fun i j =>
-      Refined.race (G.q i j) (G.q j i) * max (net G v i j) 0 :=
-    funext fun i => funext (improvement_eq v hμ i)
-  refine ⟨b,le_trans ?_ (b.lower v loopless hv)⟩
-  unfold Graph.enhanced
-  rw [he]
-  exact add_le_add le_rfl hb
+  obtain ⟨b,hb⟩ := maximum G (net G v)
+  exact ⟨b,b.optimal v hμ loopless hv hb⟩
 
 end QuantumXY.Matching

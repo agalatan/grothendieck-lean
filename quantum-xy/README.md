@@ -1,4 +1,4 @@
-# A 0.721 approximation for the antiferromagnetic quantum XY Hamiltonian
+# A 0.7210 approximation for the antiferromagnetic quantum XY Hamiltonian
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Main Lean theorem](QuantumXY.lean) · [CI workflow](../.github/workflows/quantum-xy.yml)
 
@@ -14,11 +14,13 @@ of the maximum eigenvalue. [Appendix C](main.pdf#page=22) gives a direct proof
 of the weighted spectral bound. The guarantee
 applies to $H$ and $H/2$. An additive shift changes the approximation ratio.
 
-The [Lean comparison](QuantumXY.lean) reaches **0.7210** for explicit angular
-series and two matchings chosen independently of the input state.
-It proves the refined estimates of [Appendix A](main.pdf#page=14) with nine
-intervals. A second [exact rational certificate](refinement.py) uses Bernstein
-subdivision. CI checks both.
+**The fixed target is 0.7210.** [Weights.guarantee](QuantumXY.lean) proves
+the expected-energy bound for the actual output states and the supplied
+edge weights. It includes isolated qubits. Lean constructs the SDP and
+matching witnesses, derives both Gaussian expectations and checks the
+state amplitudes. The proof uses only `propext`, `Classical.choice` and
+`Quot.sound`. The finite-bit implementation and its running time are
+paper arguments. [Appendix D](main.pdf#page=25) traces the proof.
 
 ## How the approximation ratio evolved
 
@@ -84,31 +86,46 @@ in one case and selecting between them in the other gives the extra margin.
 
 ## What Lean checks
 
-[Qubit.simultaneous](QuantumXY.lean) starts with a finite loopless
-[graph](QuantumXY/Graph.lean) and positive vertex masses. Use
-$\mu_i=d_i/(2W)$ and $q_{ij}=w_{ij}/d_i$ after discarding isolated vertices.
-The paper handles $W=0$ separately. All energies below are divided by $W$.
-
-Lean constructs a vector family $v$, a maximum-weight matching $a$ and a
-second matching $b$. They satisfy the following inequality for **every** unit
-vector $\psi$ of the complex qubit register.
+[Weights.guarantee](QuantumXY.lean) starts with symmetric, nonnegative
+[edge weights](QuantumXY/Weights.lean) with zero diagonal and positive
+total weight. It chooses the SDP vectors and two matchings before sampling.
+For a common Gaussian draw $g$, let $B(g)$ be the partially entangled block
+state and $A$ the singlet matching state. The same choices work for **every**
+unit vector $\psi$ of the complex qubit register.
 
 ```math
-0.7210\,\langle\psi,H\psi\rangle/W
-\le (1-c)P(v,b)+c(1+2m(a))-10^{-6}.
+0.7210\,\langle\psi,H\psi\rangle
+\le \frac{21}{25}\mathbb{E}_g\langle B(g),H B(g)\rangle
+  + \frac4{25}\langle A,H A\rangle.
 ```
 
-Here $m(a)$ is the weight of $a$ divided by $W$ and $P(v,b)$ is the explicit
-[paired energy](QuantumXY/FixedPairs.lean) in the two-series model.
-[Qubit.paired_bound](QuantumXY.lean) gives the same conclusion for **any**
-unit primal family whose objective is within $10^{-22}$ of optimal.
-Neither theorem assumes a spectral inequality, a dual certificate, a law of
-pairing events or a lower bound on the output. The proof of this comparison
-runs entirely in Lean. The Gaussian interpretation and implementation of
-the algorithm remain separate.
+Here $H$ uses the original weights. A small positive perturbation lets the
+proof keep isolated qubits. Lean bounds its cost on the input and both
+outputs. [Weights.zero_energy](QuantumXY/RawEnergy.lean) covers zero total
+weight. The Hamiltonian sums both orientations with half weight.
+
+[Qubit.guarantee](QuantumXY.lean) gives the normalized comparison with
+$10^{-6}$ to spare. [Qubit.for_matchings](QuantumXY.lean) applies to any
+unit primal family within $10^{-22}$ of optimal and **any** maximizers of
+the two specified matching objectives. The first uses edge weights and
+the second uses edge weights times the net gain in Section 2.
+[Qubit.block_state](QuantumXY.lean) also proves that one pure block state
+achieves the guarantee against every input.
+
+The angular identities hold for every correlation in $[-1,1]$.
+[Qubit.gaussian_expectation](QuantumXY.lean) equates the integral of the
+actual energy with the series used by [Qubit.simultaneous](QuantumXY.lean).
+The final theorem requires no spectral, optimization or moment hypotheses.
 
 | Step | Proof |
 | --- | --- |
+| Raw weights, normalization and the perturbation bound | [Weights](QuantumXY/Weights.lean), [RawEnergy](QuantumXY/RawEnergy.lean) |
+| The common Gaussian projection and its joint distribution | [Gaussian](QuantumXY/Gaussian.lean), [Projection](QuantumXY/Projection.lean) |
+| Change of variables, domination and exchange of the integral with the series | [Tilt](QuantumXY/Tilt.lean), [Expansion](QuantumXY/Expansion.lean) |
+| Radial and angular integrals and both coefficient sequences | [Angle](QuantumXY/Angle.lean), [Radial](QuantumXY/Radial.lean), [Parity](QuantumXY/Parity.lean), [AngularCoefficients](QuantumXY/AngularCoefficients.lean) |
+| Exact signed and absolute expectations, including parallel and antiparallel vectors | [PairIntegrals](QuantumXY/PairIntegrals.lean), [Endpoints](QuantumXY/Endpoints.lean), [GaussianRounding](QuantumXY/GaussianRounding.lean) |
+| Normalized amplitudes and the two-site matrix element | [Blocks](QuantumXY/Blocks.lean), [FlipSum](QuantumXY/FlipSum.lean), [Amplitude](QuantumXY/Amplitude.lean) |
+| Partial entanglement, singlet states and the expectation over directions | [BlockGain](QuantumXY/BlockGain.lean), [PartialPair](QuantumXY/PartialPair.lean), [BellState](QuantumXY/BellState.lean), [AngularLaw](QuantumXY/AngularLaw.lean) |
 | Complex amplitudes indexed by bit strings, Pauli gates and the normalized Hamiltonian | [Qubit](QuantumXY/Qubit.lean), [expectation](QuantumXY.lean) |
 | The weighted spectral bound by induction on the edge set | [Axes](QuantumXY/Axes.lean), [Singlet](QuantumXY/Singlet.lean), [Spectral](QuantumXY/Spectral.lean), [SpectralArc](QuantumXY/SpectralArc.lean) |
 | SDP attainment and construction of the complementary dual | [Compact](QuantumXY/Compact.lean), [Perturb](QuantumXY/Perturb.lean), [Diagonal](QuantumXY/Diagonal.lean), [Primal](QuantumXY/Primal.lean) |
@@ -132,10 +149,11 @@ Finally, a deterministic greedy matching earns the same lower bound as the
 clock procedure in Section 2.
 
 The original [Pauli.approximation](QuantumXY.lean) still accepts the
-probabilistic interface in Section 9. Lean proves convergence and normalization
-of both moment series. Identifying them with Gaussian integrals, realizing
-the output blocks, implementing the sampler and proving the polynomial
-running time remain paper arguments.
+probabilistic interface in Section 9. The graph-only proof uses deterministic
+matchings and exact Gaussian integration. [Qubit.sampled](QuantumXY.lean)
+also tolerates a one-sided error of $10^{-7}$ in each of the two moments.
+Lean does not implement a finite-bit sampler, an SDP solver or a matching
+solver, or prove their running times.
 
 ## A candidate above 0.73
 
