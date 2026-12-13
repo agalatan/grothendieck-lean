@@ -381,6 +381,9 @@ No step of either bound rests on a certificate that is checked outside Lean.
 The repository-wide audit covers the native facts listed in \path{data/axioms/native.txt}, read by \path{scripts/check_axioms.py}. These check, for the upper bound, the cell witnesses and overlap tables, the weighted head with the
 lower bounds of the linear coefficients, the contour of the first channel, the resmoothed cell overlap table and the mixed head with the Parseval energy floors of the bivariate preprocessors;
 for the lower bound, the row checks and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
+A separate entry in the audit checks the angular comparison for the perturbed cubic test.
+Its finite grid and survival probabilities are generated in \path{Grothe/LowerAnalytic/RadialTail/Table.lean}.
+The two bounds in the main theorem are independent of this comparison.
 The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
 No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
 The node-cap facts take about 340 CPU-hours in all, so CI replays them from a verified build cache.

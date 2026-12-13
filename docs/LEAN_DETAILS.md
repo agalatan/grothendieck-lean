@@ -332,6 +332,19 @@ The [earlier proof](../research/conjecture-K/sources/cubic-support-codex-c71e/PR
 and [its replay](../research/conjecture-K/code/cubic-support-codex-c71e/verify.py)
 use the archived tables at $0.7543$.
 
+The auxiliary [phase comparison](../Grothe/LowerAnalytic/RadialTail/Fibre.lean)
+compares the mean separation of two phases with an angular average of a rational function.
+The [finite check](../Grothe/LowerAnalytic/RadialTail/Verified.lean) covers the nodes.
+[Concavity](../Grothe/LowerAnalytic/RadialTail/Radius.lean) and a bound on the error of
+[chord interpolation](../Grothe/LowerAnalytic/RadialTail/Interpolation.lean) extend the comparison
+to every shift. The [cubic comparison](../Grothe/LowerAnalytic/RadialTail/Marginal.lean)
+puts the rational test and the absolute-value test on one Gaussian flow.
+The resulting [support inequality](../Grothe/LowerAnalytic/RadialTail/Comparison.lean)
+holds for every measurable unimodular pair on the product space when the independent
+circular shift has a normalized real third-chaos representation at positive scale.
+The [finite-matrix transfer](../Grothe/LowerAnalytic/RadialTail/Transfer.lean)
+for the identity perturbation still assumes `PairCap`.
+
 The complete registry of native facts is `data/axioms/native.txt`; the default report
 is `scratch/Axioms.lean`, with its required declarations in
 `data/axioms/required.txt`. CI checks the report on every pushed branch, and on

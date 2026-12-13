@@ -28,6 +28,10 @@ It has no hypotheses. Its axioms are Lean's three standard ones and `native_deci
 listed in `data/axioms/native.txt` (the list covers every headline theorem of the repository); the set for this
 theorem is what `#print axioms Grothe.Statement.main_bounds` prints (`scratch/Axioms.lean`).
 
+The auxiliary [angular comparison](../Grothe/LowerAnalytic/RadialTail/Angular.lean)
+uses a separate finite check in the audit. Its uniform additive error is $1/10000$.
+The endpoints of `main_bounds` are independent of this estimate.
+
 Each bound is the rounding of an exact value that Lean also states.
 
 | | exact value | decimal | theorem | rounding |
