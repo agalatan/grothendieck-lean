@@ -13,6 +13,8 @@ import JansonChaos
 #print axioms Chaos.realWick_moment_compare
 #print axioms Chaos.vector_moment_compare
 #print axioms Chaos.vector_moment_isotropic
+#print axioms Chaos.gaussian_moment_trace
+#print axioms Chaos.vector_moment_trace
 #print axioms Chaos.pair_moment_compare
 #print axioms Chaos.complexWick_moment_compare
 #print axioms Chaos.Core.moment_compare_L2
@@ -37,6 +39,7 @@ import JansonChaos
 #print axioms Chaos.Core.Moments.moment_compare_strict
 #print axioms Chaos.Core.Moments.projection_moment
 #print axioms Chaos.Core.Moments.isotropic_moment
+#print axioms Chaos.Core.Moments.trace_moment
 #print axioms Chaos.Core.janson_countable
 #print axioms Chaos.Core.janson_L2
 #print axioms Chaos.Core.janson_L2_integral
