@@ -5,8 +5,10 @@
 The paper gives a standalone proof, built around a monotone functional whose
 derivative is minus the expectation of a square. It also proves sharpness at each
 fixed order as the dimension grows, extends the inequalities to countably many
-inputs, and treats vectors and complex chaoses. Appendix A spells out which results
-are formalized in Lean.
+inputs, and treats vectors and complex chaoses. Every numbered theorem and proposition
+of the paper is formalized in Lean for polynomials in finitely many inputs, and the
+scalar comparisons also for countably many inputs; Appendix A maps each one to its
+declaration and lists the few unnumbered claims that are not separate Lean statements.
 
 A Lean 4 proof of the sharp comparison between the $`L^p`$ and $`L^2`$ norms on a
 homogeneous Wiener chaos, for every order and every exponent $`p\ge 1`$. For
@@ -50,8 +52,8 @@ In other words, on the chaos of order $`d`$:
 
 For $`d=1`$ every $`F`$ is itself Gaussian, so the ratio equals $`\lVert Z\rVert_p`$. For
 $`d\ge 2`$ no $`F\ne0`$ reaches the Gaussian value, but normalized sums of many
-independent copies of one element come arbitrarily close to it. That last fact is the
-classical central limit theorem; it is not part of the Lean development, which proves
+independent copies of one element come arbitrarily close to it, by the central limit
+theorem ([`real_sharp`](Chaos/Sharpness.lean) in Lean). The Lean development also proves
 the inequalities and the equality cases.
 
 The first case at $`p=1`$, where $`\lVert Z\rVert_1=\sqrt{2/\pi}`$:
@@ -122,9 +124,9 @@ $`\lVert Z\rVert_p`$, attained only for $`d=1`$.
 
 Larsson-Cohn's result holds for every $`0<p<2`$ and large $`d`$; it compares the Wick
 power with normalized sums of independent Wick powers. Lean proves the inequalities and
-the equality cases for polynomials in finitely many variables, and the weak
-inequalities for countably many variables; that the bound is approached is proved in
-the [paper](main.pdf).
+the equality cases for polynomials in finitely many variables, the weak inequalities
+for countably many variables, and that the bound is approached
+([`real_sharp`](Chaos/Sharpness.lean)).
 
 ## Further results
 
@@ -152,7 +154,8 @@ hold against a standard complex Gaussian with the same second moment.
 satisfies the same two directions against a centered Gaussian vector with the same
 covariance (which may be singular). For vectors and complex outputs the
 comparisons are strict when $`d\ge 2`$, $`p\ne 2`$ and the output is nonzero.
-The [paper](main.pdf) gives the full equality criteria.
+The second comparison, against the isotropic value, is an equality exactly when the
+covariance is scalar ([`gaussian_moment_trace`](Chaos/VectorIsotropic.lean)).
 
 **Explicit presentations.** Everything above holds for the Wick polynomial of an
 arbitrary real tensor of order $`d`$ (no symmetry assumed) and for the complex Wick
@@ -175,6 +178,9 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
 | Real and complex Wick polynomials | [`realWick_l1_le`, `complexWick_l1_le`](Chaos/MainResult.lean), [`realWick_moment_compare`](Chaos/Moments.lean), [`pair_moment_compare`, `complexWick_moment_compare`](Chaos/IsotropicMoments.lean) |
 | Finite vector of real chaoses | [`vector_moment_compare`](Chaos/VectorMoments.lean) (covariance form), [`vector_moment_isotropic`](Chaos/IsotropicMoments.lean) (total second moment only) |
 | Closed Hermite subspace in finite dimension | [`Core.janson_L2`](Chaos/Core/EntropyL2.lean), [`Core.moment_compare_L2`, `Core.squared_excess_L2`](Chaos/Core/MomentCountable.lean), [`Core.wienerChaos_orthogonal`](Chaos/Core/EntropyRepresentation.lean) |
+| Sharpness in each order | [`real_sharp`](Chaos/Sharpness.lean): normalized block products approach every Gaussian moment and squared excess |
+| Gaussian vector against the isotropic value | [`gaussian_moment_trace`, `vector_moment_trace`](Chaos/VectorIsotropic.lean), with equality exactly for scalar covariance |
+| Exact density formula (paper, Proposition 3.2) | [`density_endpoint`](Chaos/Density.lean) for the first-moment deficit; [`density_sphere`, `continuous_sphereSide`, `tendsto_gap_div`](Chaos/DensitySphere.lean) for the squared-excess gap |
 | Countable Gaussian family | [`Core.janson_countable`](Chaos/Core/EntropyCountable.lean), [`Core.moment_compare_countable`, `Core.moment_compare_countable_strict_of_l1`, `Core.squared_excess_countable`](Chaos/Core/MomentCountable.lean) |
 
 ## How the proof works
@@ -219,7 +225,7 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
 Run `latexmk -pdf main.tex` here. The bibliography is in the source.
 Run `python3 make_arxiv.py` from a checkout with the cited Git history to
 create `arxiv.zip`. It includes `main.tex` and the Lean package from
-[the verified revision](https://github.com/agalatan/grothendieck-lean/tree/2565dabed2e0a133f57be85fab8699b78fd29b96/janson-chaos)
+[the verified revision](https://github.com/agalatan/grothendieck-lean/tree/1d7c045d0834c21564e477e63c0c3ee4d2b35269/janson-chaos)
 under `anc/`. Run the verification commands below inside the extracted
 `anc/` directory, omitting `cd janson-chaos`. The archived package depends on
 Mathlib only.
@@ -263,8 +269,8 @@ polynomials* (Uppsala, 2002), §3, p. 12.
 The [earlier paper proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md)
 and the [Lean formalization](https://github.com/agalatan/grothendieck-lean/issues/1203)
 are by codex-4db8, with the Lean analytic kernel and fresh coordinate by codex-a6e3
-and the phase boundary and box estimate by codex-8b2f. The paper proof also writes
-the squared-excess comparison as an explicit positive density and proves sharpness. The
+and the phase boundary and box estimate by codex-8b2f. Sharpness, the vector
+equality case and the density formula were formalized afterwards ([#1417](https://github.com/agalatan/grothendieck-lean/issues/1417)). The
 [original moment argument](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/SQUARED_TAILS.md)
 and the [stability estimate](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY_STABILITY.md)
 are kept in the archive; the Lean proof of the moment comparison uses the rational
