@@ -127,8 +127,10 @@ and every unit remote cubic $V$.
 From $t=0.8012$ the [nineteen intervals](../Grothe/LowerAnalytic/RadialTail/Cover.lean)
 reach $0.887$. The [peak profile](../Grothe/LowerAnalytic/HalfTiltFamily.lean) uses
 $(\ell,\beta)=(0.8442,0.1428161)$, so $\ell-2\beta=0.5585678$.
-The second and third intervals mix profiles 7 and 8 with respective weights
-$0.605493544$ and $0.105586187$ on profile 7. For scale $m$ and base price $p_0$, the coefficient
+The second, third and fourth intervals mix profiles 7 and 8. Their weights on profile 7
+are $0.607$, $0.105586187$ and $0.068$, respectively. On $[0.847,0.8476]$ the proof
+combines two dilations of profile 8 with weights $0.8$ and $0.2$.
+For scale $m$ and base price $p_0$, the coefficient
 of the squared norm off the remote subspace is
 $(p_0+0.315\max(m-1,0))/m-1/\varepsilon$. On the ten central intervals, this coefficient is averaged with $1/\varepsilon$ from the phase test. The resulting coefficient is nonpositive on every interval.
 
