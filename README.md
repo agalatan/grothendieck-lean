@@ -37,7 +37,8 @@ Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Re
 
 ## Haagerup's value is a strict upper bound
 
-**The article: [haagerup-article/main.pdf](haagerup-article/main.pdf)** (on arXiv soon). It proves that
+**The article: [haagerup-article/main.pdf](haagerup-article/main.pdf)**, published on Zenodo as
+[doi:10.5281/zenodo.25148968](https://doi.org/10.5281/zenodo.25148968). It proves that
 $K_G^{\mathbb{C}}$ is strictly below Haagerup's value:
 
 $$K_G^{\mathbb{C}} \le 1.40456 < 1/\gamma^\dagger = 1.40457593\ldots,$$
