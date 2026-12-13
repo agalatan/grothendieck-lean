@@ -256,7 +256,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_of_sectors
 #print axioms Grothe.LowerAnalytic.HalfTilt.lower_unconditional
 #print axioms Grothe.LowerAnalytic.HalfTilt.measure_budget
-#print axioms Grothe.LowerAnalytic.HalfTilt.momentError13
+#print axioms Grothe.LowerAnalytic.HalfTilt.momentError15
 #print axioms Grothe.LowerAnalytic.HalfTilt.noise_max
 #print axioms Grothe.LowerAnalytic.HalfTilt.norm_sq_correction
 #print axioms Grothe.LowerAnalytic.HalfTilt.norm_sq_correction_le
@@ -278,7 +278,7 @@ import Grothe
 #print axioms Grothe.LowerAnalytic.HalfTilt.projected_moments
 #print axioms Grothe.LowerAnalytic.HalfTilt.projection_charge
 #print axioms Grothe.LowerAnalytic.HalfTilt.projection_cubic
-#print axioms Grothe.LowerAnalytic.HalfTilt.quadrature13
+#print axioms Grothe.LowerAnalytic.HalfTilt.quadrature15
 #print axioms Grothe.LowerAnalytic.HalfTilt.quadrature_error
 #print axioms Grothe.LowerAnalytic.HalfTilt.radial_checked
 #print axioms Grothe.LowerAnalytic.HalfTilt.raw_trial

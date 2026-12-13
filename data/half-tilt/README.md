@@ -7,12 +7,14 @@ library suffices. CI runs this check through `tools/gen_root_imports.py --check`
 The [Lean proof](../../Grothe/LowerAnalytic/HalfTiltResult.lean) checks the
 inequalities for the stored numbers. Only reproducibility depends on this format.
 
-- `stein.json` contains seven row 4 scales, with three fourth-moment cells
+- `stein.json` contains thirteen row 4 scales, with three fourth-moment cells
   at each scale. The `sigma` and `cell` entries have denominator $10^3$,
   `knots` have denominator $10^6$, and `poly` and `values` have denominator
   $10^{14}$. The triples of arrays `poly`, `knots`, `values` are selected
   from [codex-0ee5's tests](../../research/higher-degree/code/two-bounds-codex-0ee5/tests.json)
-  (#1301) with new cell boundaries. Each polynomial lists the coefficients
+  (#1301) with new cell boundaries. At each radius, the three tests cover
+  the fourth-moment parameter from 0 to 7.75. The six added radii follow
+  the original seven to keep the archived grid indices valid. Each polynomial lists the coefficients
   of degrees 0, 1, 2, 4 and 6 followed by $D>0$. The test function is linear
   between squared knots and constant at its final value $b$ thereafter.
   Subtract $b$ from the function to get the compactly supported part of

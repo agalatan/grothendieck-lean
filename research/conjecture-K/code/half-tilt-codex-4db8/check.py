@@ -4,7 +4,7 @@ from fractions import Fraction as Q
 from bisect import bisect_right
 from math import factorial
 
-ROWS = [(5592000, 1432000, 5053), (5514887, 1395547, 5067), (5436152, 1346442, 5092)]
+ROWS = [(5585678, 1428161, 5053), (5514887, 1395547, 5067), (5436152, 1346442, 5092)]
 S = 10**18
 
 

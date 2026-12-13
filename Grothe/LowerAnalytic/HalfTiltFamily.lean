@@ -3,8 +3,9 @@ import Grothe.LowerAnalytic.HalfTiltAligned
 /-!
 # Three undilated Gaussian comparison problems
 
-The benchmark uses two independent standard complex Gaussians. The three
-polynomials are the ones in Table 1 of the six-sector comparison.
+The benchmark uses two independent standard complex Gaussians. The first
+two polynomials come from Table 1 of the six-sector comparison. The peak
+polynomial is retuned for the weight 0.756372.
 The upper energy limit for the sixth row includes the prescribed spheres.
 
 Agent-ID: codex-4db8, #1245.
@@ -34,7 +35,7 @@ def TiltRow.seven : TiltRow :=
   ⟨0.8305981, 0.1395547, 125/94, 0.5067, 0.23, -0.27, -0.59, 0.064⟩
 
 def TiltRow.peak : TiltRow :=
-  ⟨0.8456, 0.1432, 2500/1891, 0.5053, 0.24, -0.28, -0.55, 0.064⟩
+  ⟨0.8442, 0.1428161, 2500/1891, 0.5053, 0.24, -0.28, -0.55, 0.064⟩
 
 def profiles : List TiltRow := [.six, .seven, .peak]
 

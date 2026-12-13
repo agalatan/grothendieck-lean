@@ -11,13 +11,13 @@ set_option warningAsError true
 
 namespace Grothe.Lower.HalfTilt
 
-def cap : ℚ := 28525441/40000000
+def cap : ℚ := 17828386647/25000000000
 
 def endpoint : ℚ := 1/cap
 
-theorem endpoint_eq : endpoint = 40000000/28525441 := by decide +kernel
+theorem endpoint_eq : endpoint = 25000000000/17828386647 := by decide +kernel
 
-theorem rounded_lt : (14022570238 : ℚ)/10000000000 < endpoint := by
+theorem rounded_lt : (14022581232 : ℚ)/10000000000 < endpoint := by
   rw [endpoint_eq]
   decide +kernel
 

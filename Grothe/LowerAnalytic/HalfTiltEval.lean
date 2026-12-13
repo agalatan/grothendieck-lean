@@ -50,9 +50,9 @@ private theorem kernel_error {a b v x y z : ℝ}
     (ha₀ : 0 ≤ a) (ha : a ≤ 3/5) (hb₀ : 0 ≤ b) (hb : b ≤ 3/20)
     (hv₀ : 0 ≤ v) (hv : v ≤ 1/10) (hx₀ : 0 ≤ x) (hx : x ≤ 6)
     (hy₀ : 0 ≤ y) (hy : y ≤ 6)
-    (hz : |z - Real.exp (-(y^2 + 4*x^2*(v+(a+b*(y^2+4*v*x^2))^2)))| ≤ 1/10^16) :
+    (hz : |z - Real.exp (-(y^2 + 4*x^2*(v+(a+b*(y^2+4*v*x^2))^2)))| ≤ 1/10^17) :
     let A := a+b*(y^2+4*v*x^2)
-    |2*(v+(A+b)*(A+8*b*v*x^2))*z - densityKernel a b v x y| ≤ 3/10^14 := by
+    |2*(v+(A+b)*(A+8*b*v*x^2))*z - densityKernel a b v x y| ≤ 3/10^15 := by
   let A := a+b*(y^2+4*v*x^2)
   have hA : A ≤ 204/25 := by
     calc
@@ -71,7 +71,7 @@ theorem valueNum_error (a b v x y : ℕ)
     (ha : (a:ℝ)/paramDen ≤ 3/5) (hb : (b:ℝ)/paramDen ≤ 3/20)
     (hv : (v:ℝ)/paramDen ≤ 1/10) (hx : (x:ℝ)/coordDen ≤ 6) (hy : (y:ℝ)/coordDen ≤ 6) :
     |(valueNum a b v x y : ℝ)/valueDen - densityKernel ((a:ℝ)/paramDen)
-      ((b:ℝ)/paramDen) ((v:ℝ)/paramDen) ((x:ℝ)/coordDen) ((y:ℝ)/coordDen)| ≤ 3/10^14 := by
+      ((b:ℝ)/paramDen) ((v:ℝ)/paramDen) ((x:ℝ)/coordDen) ((y:ℝ)/coordDen)| ≤ 3/10^15 := by
   have hD : 0 < paramDen := by unfold paramDen; positivity
   have hR : 0 < coordDen := by unfold coordDen; positivity
   have hD' : 0 < (paramDen : ℝ) := by exact_mod_cast hD

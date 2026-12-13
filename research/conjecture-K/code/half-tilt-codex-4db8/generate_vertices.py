@@ -595,6 +595,11 @@ def gen(row, path):
                     data, x, num = other, y, nn
                 if x <= lim - 0.00055:
                     break
+        # If changing templates did not buy the guard, halve the radial
+        # mesh width before giving up. The peak row needs this at (15/64, 49/200).
+        if x > lim - 0.00055 and k < 9:
+            k += 1
+            data, x, num, *_ = witness(w, s, k, a, data[4], row, n=n, limit=lim)
         if x > lim - 0.00055:
             raise RuntimeError((row, w, s, lim, x, k, a, t))
         idx[w, s] = len(idx)
