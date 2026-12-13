@@ -2190,12 +2190,12 @@ private lemma reflIdx1_inj {k₁ r₁ k₂ r₂ : ℕ} (h : reflIdx1 k₁ r₁ =
   omega
 
 @[irreducible] def reflModeSet1 (m : ℕ) : Finset (ℕ × ℕ) :=
-  let nCut := (12000 - m) / 2 + 1
+  let nCut := (8800 - m) / 2 + 1
   (reflKIdxs m).toFinset.biUnion fun k ↦ (range nCut).image (reflIdx1 k)
 
 private lemma reflModeSet1_def (m : ℕ) :
     reflModeSet1 m =
-      let nCut := (12000 - m) / 2 + 1
+      let nCut := (8800 - m) / 2 + 1
       (reflKIdxs m).toFinset.biUnion fun k ↦ (range nCut).image (reflIdx1 k) := by
   unfold reflModeSet1; rfl
 
@@ -2285,7 +2285,7 @@ private def reflSingleArrStep (nCut : ℕ) (leftRows : Array (Array Int)) (k : �
 
 private lemma reflSingleArrStep_spec
     {u1 : Array ℕ} (hu1 : dyadEdges256OK u1 = true)
-    {m nCut k : ℕ} (hnCut : nCut = (12000 - m) / 2 + 1)
+    {m nCut k : ℕ} (hnCut : nCut = (8800 - m) / 2 + 1)
     {leftRows : Array (Array Int)}
     (hl_sz : leftRows.size = nCut)
     (hl_bdd : ∀ r_i < nCut, ∀ b1 < 112,
@@ -2406,7 +2406,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
     (hcim_bdd : ∀ k < 82, ∀ cell < 16128, |getWideCoeff 16128 cim82 k cell| ≤ (2 ^ 78 : ℤ))
     {mList : List ℕ} (hm_le : ∀ m ∈ mList, m ≤ 41) (hm_nodup : mList.Nodup)
     {orders : List (ℕ × ℕ)} {lagOrders : Array (Array (Array Int))}
-    (horders : orders = mList.map fun m ↦ (m, (12000 - m) / 2 + 1))
+    (horders : orders = mList.map fun m ↦ (m, (8800 - m) / 2 + 1))
     (hok_lag : normLagMulti58 shLag 99 100 u1 orders = (true, lagOrders)) :
     let F := scaledWideCellFn 54 u1 u2 lut1 lut2 82 40 cre82 cim82
     let pr := reflTailOrigProjShard mList lagOrders cre82 cim82
@@ -2425,7 +2425,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
   obtain ⟨_, hlag_spec⟩ := normLagMulti58_sound hu1 hok_lag
   have hord_len : orders.length = mList.length := by rw [horders, List.length_map]
   -- Step invariant for one mode `k < 82` (`[cre82, cim82].foldl`)
-  have hmode_step : ∀ (m nCut k : ℕ), m ≤ 41 → nCut = (12000 - m) / 2 + 1 →
+  have hmode_step : ∀ (m nCut k : ℕ), m ≤ 41 → nCut = (8800 - m) / 2 + 1 →
       k < 82 → ((k : ℤ) - 40).natAbs = m →
       ∀ (leftRows : Array (Array Int)),
         leftRows.size = nCut →
@@ -2516,14 +2516,14 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
   -- Fold over `kIdxs = reflKIdxs m`
   have hklist_step : ∀ (m : ℕ), m ≤ 41 →
       ∀ (leftRows : Array (Array Int)),
-        leftRows.size = (12000 - m) / 2 + 1 →
-        (∀ r_i < (12000 - m) / 2 + 1, ∀ b1 < 112,
+        leftRows.size = (8800 - m) / 2 + 1 →
+        (∀ r_i < (8800 - m) / 2 + 1, ∀ b1 < 112,
           |((leftRows.getD r_i #[]).getD b1 0 : ℤ)| ≤ b58Int ∧
           |(((leftRows.getD r_i #[]).getD b1 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
             normLagBin (99 / 100) u1 m r_i b1| ≤ 1 / ((2 : ℝ) ^ 58)) →
         ∀ (acc : Array Int × Array Int),
           acc.1.size = 16128 → acc.2.size = 144 →
-          let nCut := (12000 - m) / 2 + 1
+          let nCut := (8800 - m) / 2 + 1
           let nxt := (reflKIdxs m).foldl (fun acc2 k ↦
             [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) acc
           nxt.1.size = 16128 ∧ nxt.2.size = 144 ∧
@@ -2540,7 +2540,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
     obtain ⟨hk_nodup, hk_props⟩ := reflKIdxs_props hm
     rw [reflModeSet1_def]
     have hdisj_k : ((reflKIdxs m).toFinset : Set ℕ).PairwiseDisjoint
-        (fun k ↦ (range ((12000 - m) / 2 + 1)).image (reflIdx1 k)) := by
+        (fun k ↦ (range ((8800 - m) / 2 + 1)).image (reflIdx1 k)) := by
       intro k1 _ k2 _ hne
       dsimp only [Function.onFun]
       rw [Finset.disjoint_left]
@@ -2553,7 +2553,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
     suffices hgen : ∀ (ks : List ℕ),
         (∀ k ∈ ks, k < 82 ∧ ((k : ℤ) - 40).natAbs = m) →
         ∀ (a0 : Array Int × Array Int), a0.1.size = 16128 → a0.2.size = 144 →
-          let nCut := (12000 - m) / 2 + 1
+          let nCut := (8800 - m) / 2 + 1
           let fn := ks.foldl (fun acc2 k ↦
             [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) a0
           fn.1.size = 16128 ∧ fn.2.size = 144 ∧
@@ -2580,7 +2580,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
       rw [List.foldl_cons, List.map_cons, List.sum_cons]
       obtain ⟨hk_lt, hk_abs⟩ := hks k List.mem_cons_self
       obtain ⟨h1_s1, h1_s2, h1_o, h1_p, h1_sum⟩ :=
-        hmode_step m ((12000 - m) / 2 + 1) k hm rfl hk_lt hk_abs leftRows hl_sz hl_bdd a0
+        hmode_step m ((8800 - m) / 2 + 1) k hm rfl hk_lt hk_abs leftRows hl_sz hl_bdd a0
       obtain ⟨h2_s1, h2_s2, h2_o, h2_p, h2_sum⟩ :=
         ih (fun k' hk' ↦ hks k' (List.mem_cons_of_mem k hk')) _ h1_s1 h1_s2
       refine ⟨h2_s1, h2_s2, fun c hc ↦ ?_,
@@ -2590,23 +2590,23 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 ((((ks.foldl (fun acc2 k' ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((12000 - m) / 2 + 1) leftRows k')
+                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k')
                     acc2) ([cre82, cim82].foldl
-                      (reflSingleArrStep ((12000 - m) / 2 + 1) leftRows k) a0)).2.getD b2 0 -
+                      (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k) a0)).2.getD b2 0 -
                   a0.2.getD b2 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 272))) =
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 (((([cre82, cim82].foldl
-                    (reflSingleArrStep ((12000 - m) / 2 + 1) leftRows k) a0).2.getD b2 0 -
+                    (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k) a0).2.getD b2 0 -
                   a0.2.getD b2 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 272))) +
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 ((((ks.foldl (fun acc2 k' ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((12000 - m) / 2 + 1) leftRows k')
+                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k')
                     acc2) ([cre82, cim82].foldl
-                      (reflSingleArrStep ((12000 - m) / 2 + 1) leftRows k) a0)).2.getD b2 0 -
+                      (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k) a0)).2.getD b2 0 -
                   ([cre82, cim82].foldl
-                    (reflSingleArrStep ((12000 - m) / 2 + 1) leftRows k) a0).2.getD b2 0 :
+                    (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k) a0).2.getD b2 0 :
                     ℤ) : ℝ) / ((2 : ℝ) ^ 272))) := by
           rw [← sum_add_distrib]
           exact sum_congr rfl fun b2 _ ↦ by push_cast; ring
@@ -2616,7 +2616,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
   have hpr_eq : pr =
       (List.range mList.length).foldl (fun acc idx ↦
         let m := mList.getD idx 0
-        let nCut := (12000 - m) / 2 + 1
+        let nCut := (8800 - m) / 2 + 1
         let leftRows := lagOrders.getD idx #[]
         (reflKIdxs m).foldl (fun acc2 k ↦
           [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) acc)
@@ -2625,7 +2625,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
   have houter : ∀ (n : ℕ), n ≤ mList.length →
       let cur := (List.range n).foldl (fun acc idx ↦
         let m := mList.getD idx 0
-        let nCut := (12000 - m) / 2 + 1
+        let nCut := (8800 - m) / 2 + 1
         let leftRows := lagOrders.getD idx #[]
         (reflKIdxs m).foldl (fun acc2 k ↦
           [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) acc)
@@ -2651,7 +2651,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       set prev := (List.range n).foldl (fun acc idx ↦
         let m := mList.getD idx 0
-        let nCut := (12000 - m) / 2 + 1
+        let nCut := (8800 - m) / 2 + 1
         let leftRows := lagOrders.getD idx #[]
         (reflKIdxs m).foldl (fun acc2 k ↦
           [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) acc)
@@ -2660,7 +2660,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
       have hm_mem : m ∈ mList := by
         dsimp [m]; rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn_lt]; simp
       have hm_41 : m ≤ 41 := hm_le m hm_mem
-      have hord_n : orders.getD n (0, 0) = (m, (12000 - m) / 2 + 1) := by
+      have hord_n : orders.getD n (0, 0) = (m, (8800 - m) / 2 + 1) := by
         rw [horders, List.getD_eq_getElem?_getD, List.getElem?_map,
           List.getElem?_eq_getElem hn_lt]
         dsimp [m]
@@ -2669,7 +2669,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
       dsimp only at hsp_n
       rw [hord_n] at hsp_n
       obtain ⟨_, _, _, hl_sz, hl_rows⟩ := hsp_n
-      have hl_bdd : ∀ r_i < (12000 - m) / 2 + 1, ∀ b1 < 112,
+      have hl_bdd : ∀ r_i < (8800 - m) / 2 + 1, ∀ b1 < 112,
           |(((lagOrders.getD n #[]).getD r_i #[]).getD b1 0 : ℤ)| ≤ b58Int ∧
           |((((lagOrders.getD n #[]).getD r_i #[]).getD b1 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
             normLagBin (99 / 100) u1 m r_i b1| ≤ 1 / ((2 : ℝ) ^ 58) := by
@@ -2691,7 +2691,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 ((((reflKIdxs m).foldl (fun acc2 k ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((12000 - m) / 2 + 1)
+                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1)
                     (lagOrders.getD n #[]) k) acc2) prev).2.getD b2 0 : ℤ) : ℝ) /
                   ((2 : ℝ) ^ 272)) =
             (∑ b2 ∈ range 144,
@@ -2700,7 +2700,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 (((((reflKIdxs m).foldl (fun acc2 k ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((12000 - m) / 2 + 1)
+                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1)
                     (lagOrders.getD n #[]) k) acc2) prev).2.getD b2 0 -
                   prev.2.getD b2 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 272))) := by
           rw [← sum_add_distrib]
@@ -2709,13 +2709,13 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 (((((reflKIdxs m).foldl (fun acc2 k ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((12000 - m) / 2 + 1)
+                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1)
                     (lagOrders.getD n #[]) k) acc2) prev).2.getD b2 0 : ℤ) : ℝ) /
                   ((2 : ℝ) ^ 272))) =
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 ((((reflKIdxs m).foldl (fun acc2 k ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((12000 - m) / 2 + 1)
+                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1)
                     (lagOrders.getD n #[]) k) acc2) prev).2.getD b2 0 : ℤ) : ℝ) /
                   ((2 : ℝ) ^ 272)) := by
           exact sum_congr rfl fun b2 _ ↦ by ring
@@ -2767,7 +2767,7 @@ private lemma reflKIdxs_range42_perm :
     · intro hmem; rw [List.mem_range] at hmem; exact (hk hmem).elim
 
 lemma reflModeSet1_deg_le {m : ℕ} (hm : m ≤ 41) :
-    ∀ i₁ ∈ reflModeSet1 m, i₁.1 + i₁.2 ≤ 12000 := by
+    ∀ i₁ ∈ reflModeSet1 m, i₁.1 + i₁.2 ≤ 8800 := by
   intro i₁ hi
   rw [reflModeSet1_def] at hi
   rcases mem_biUnion.1 hi with ⟨k, hk, hr⟩

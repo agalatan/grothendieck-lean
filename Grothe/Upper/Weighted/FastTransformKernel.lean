@@ -16,7 +16,7 @@ certificate, proved bit-for-bit equivalent (or tighter) in `FastTransformSound.l
    and `192`-bit) dense `Nat`-SWAR inner products executing GMP `mpn_mul_1` across `2 ^ d` rows per
    interpreter step with `O(2 ^ d · d)` divide-and-conquer binary-tree unpacking;
 4. `quarticTailCredit` & `reflTailOrigProj`: unrounded SWAR matrix-projection evaluators for
-   `verify_quartic_tail` (`d_q = 751`, `α = 84/100`) and `verify_reflected_tail` (`d_r = 12000`,
+   `verify_quartic_tail` (`d_q = 751`, `α = 84/100`) and `verify_reflected_tail` (`d_r = 8800`,
    `α₁ = 99/100`, `α₂ = 1/2`);
 5. `fastQuarticSymPower` / `fastQuarticGradeRange` / `fastQuarticMoments` and
    `fastReflModePairShard`: streaming bounded-memory evaluators for the `N_MAIN = 1920` quartic
@@ -510,7 +510,7 @@ def quarticTailCredit (lag7 : Array (Array (Array Int))) (cre33 : Array Int) : I
 
 /-- Compute `(origSum, projSum)` of `_refl_proj_worker` (`check.py` lines 296–324) across a list
 of angular orders `mList ⊆ {0, …, 41}` on `wideTigU1` (`112` bins) × `wideTigU2` (`144` bins).
-Here `lagOrders[idx]` is order `m = mList[idx]` at `count = (12000 - m) / 2 + 1`, `α = 99/100`. -/
+Here `lagOrders[idx]` is order `m = mList[idx]` at `count = (8800 - m) / 2 + 1`, `α = 99/100`. -/
 def reflTailOrigProjShard (mList : List Nat) (lagOrders : Array (Array (Array Int)))
     (cre82 cim82 : Array Int) : Array Int × Array Int :=
   let h := 112
@@ -522,7 +522,7 @@ def reflTailOrigProjShard (mList : List Nat) (lagOrders : Array (Array (Array In
   let initProj := Array.replicate w (0 : Int)
   (List.range mList.length).foldl (fun (acc : Array Int × Array Int) idx ↦
     let m := mList.getD idx 0
-    let nCut := (12000 - m) / 2 + 1
+    let nCut := (8800 - m) / 2 + 1
     let leftRows := lagOrders.getD idx #[]
     let kIdxs : List Nat :=
       if m == 0 then [40]
