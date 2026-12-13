@@ -29,87 +29,118 @@ def fixedCost : ℝ := loss*(intercept+gradient/2)
 def net (t : ℝ) : ℝ :=
   reward t+loss*gradient*(1-beta t)-fixedCost*(beta t+1/1000)
 
-private def first (r t m : ℝ) : ℝ :=
-  (4*c-A*ceiling t m)*(2*ceiling t m-3*m) +
-    J*((boost*tangent r t+2*loss*charge t-loss*gradient)*m-loss*intercept*ceiling t m)
+def cut : ℝ := 45/100
 
-private lemma first_left {m : ℝ} (hm : 0 ≤ m) : 0 ≤ first (-62/100) (-1) m := by
-  unfold first J ceiling beta c A tangent charge boost gradient intercept loss α
-  linarith only [hm, sq_nonneg m]
+/-- A row of the piecewise affine certificate. The last two coordinates are
+lower bounds for 4c plus the angular surplus, and for the paired reward. -/
+structure Row where
+  t : ℝ
+  h : ℝ
+  d : ℝ
+  w : ℝ
+  r : ℝ
 
-private lemma first_neg {m : ℝ} (hm : 0 ≤ m) : 0 ≤ first 0 (-31/100) m := by
-  unfold first J ceiling beta c A tangent charge boost gradient intercept loss α
-  linarith only [hm, sq_nonneg (m-264/1000)]
+namespace Row
 
-private lemma first_pos {m : ℝ} (hm : 0 ≤ m) : 0 ≤ first 0 (31/100) m := by
-  unfold first J ceiling beta c A tangent charge boost gradient intercept loss α
-  linarith only [hm, sq_nonneg (m-303/1000)]
+def mix (x y : Row) (z : ℝ) : Row :=
+  ⟨blend x.t y.t z, blend x.h y.h z, blend x.d y.d z, blend x.w y.w z, blend x.r y.r z⟩
 
-private lemma first_right {m : ℝ} (hm : 0 ≤ m) : 0 ≤ first (62/100) 1 m := by
-  unfold first J ceiling beta c A tangent charge boost gradient intercept loss α
-  linarith only [hm, sq_nonneg (m-313/1000)]
+def u (x : Row) : ℝ := beta x.t+1/1000
+def v (x : Row) : ℝ := 1-beta x.t+1/1000
+def n (x : Row) : ℝ := x.r + loss*gradient*(1-beta x.t) - fixedCost*x.u
+
+/-- The charge for small products is either flat or given by the triangle cap. -/
+def q₀ (x : Row) (flat : Bool) : ℝ := if flat then A else x.h
+def q₁ (x : Row) (flat : Bool) : ℝ := if flat then A*x.u else x.d
+
+def first (x y : Row) (m : ℝ) : ℝ :=
+  (x.w - (A*ceiling x.t m + x.h + x.d*m)/2)*(2*ceiling y.t m-3*m)
+    + J*((x.r-loss*gradient)*m-loss*intercept*ceiling x.t m)
+
+def threshold (x y : Row) (f : Bool) : ℝ :=
+  (x.w-x.q₀ f)*y.n - x.q₁ f*fixedCost
+
+def second (x y : Row) (f : Bool) (m : ℝ) : ℝ :=
+  (x.w-x.q₀ f-x.q₁ f*m)*width y.t m + J*(x.n*m-fixedCost)
+
+/- Coefficients in m of first x y. -/
+def a₀ (x : Row) : ℝ := 2*x.w-A-x.h-J*loss*intercept
+def a₁ (x y : Row) : ℝ :=
+  (x.w-(A+x.h)/2)*(2*y.u-3) - A*x.u-x.d + J*(x.r-loss*gradient-loss*intercept*x.u)
+def a₂ (x y : Row) : ℝ := (A*x.u+x.d)*(3-2*y.u)/2
+
+/-- The two diagonal tests and one symmetrized cross test are the three
+quadratic Bernstein coefficients in the interpolation variable. -/
+def Test (x y : Row) (f : Bool) : Prop :=
+  0 < x.a₂ y + y.a₂ x ∧
+  (x.a₁ y + y.a₁ x)^2 ≤ 4*(x.a₂ y + y.a₂ x)*(x.a₀+y.a₀) ∧
+  fixedCost ≤ x.n*cut ∧
+  0 ≤ threshold x y f + threshold y x f ∧
+  0 ≤ second x y f cut + second y x f cut ∧
+  0 ≤ second x y true cut + second y x true cut ∧
+  0 ≤ second x y true 1 + second y x true 1
+
+def Checks (x y : Row) (f : Bool) : Prop := Test x x f ∧ Test x y f ∧ Test y y f
+
+def Valid (x : Row) (f : Bool) : Prop :=
+  (∀ m : ℝ, 0 ≤ first x x m) ∧ fixedCost ≤ x.n*cut ∧
+  0 ≤ threshold x x f ∧ 0 ≤ second x x f cut ∧
+  0 ≤ second x x true cut ∧ 0 ≤ second x x true 1
+
+private lemma quad {a b d : ℝ} (ha : 0 < a) (h : b^2 ≤ 4*a*d) (m : ℝ) :
+    0 ≤ d+b*m+a*m^2 := by
+  apply nonneg_of_mul_nonneg_right _ ha
+  linarith only [sq_nonneg (2*a*m+b), h]
+
+private lemma first_cross {x y : Row} {f : Bool} (h : Test x y f) (m : ℝ) :
+    0 ≤ first x y m + first y x m := by
+  refine (quad h.1 h.2.1 m).trans ?_
+  unfold first a₀ a₁ a₂ u ceiling
+  exact le_of_eq (by ring)
+
+private lemma bern {a b c z : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 1) (ha : 0 ≤ a+a)
+    (hb : 0 ≤ b) (hc : 0 ≤ c+c) :
+    0 ≤ (1-z)^2*a+(1-z)*z*b+z^2*c :=
+  add_nonneg (add_nonneg (mul_nonneg (sq_nonneg _) (by linarith only [ha]))
+    (mul_nonneg (mul_nonneg (sub_nonneg.mpr hz') hz) hb))
+    (mul_nonneg (sq_nonneg _) (by linarith only [hc]))
 
 set_option maxHeartbeats 1500000 in
-private lemma between {r t p q m : ℝ} (hp : p ≤ t) (hq : t ≤ q) (hpq : p < q)
-    (hl : 0 ≤ first r p m) (hr : 0 ≤ first r q m) : 0 ≤ first r t m := by
-  apply nonneg_of_mul_nonneg_right _ (sub_pos.mpr hpq)
-  have h₁ := mul_nonneg (sub_nonneg.mpr hq) hl
-  have h₂ := mul_nonneg (sub_nonneg.mpr hp) hr
-  have h₃ := mul_nonneg (mul_nonneg (sub_nonneg.mpr hp) (sub_nonneg.mpr hq)) (sq_nonneg m)
-  simp only [first, ceiling, beta, A, tangent, charge] at h₁ h₂ ⊢
-  linarith only [h₁, h₂, mul_nonneg (sub_nonneg.mpr hpq.le) h₃]
+theorem first_poly {x y : Row} {f : Bool} (h : Checks x y f) {z : ℝ}
+    (hz : 0 ≤ z) (hz' : z ≤ 1) (m : ℝ) :
+    0 ≤ first (mix x y z) (mix x y z) m := by
+  refine (bern hz hz' (first_cross h.1 m) (first_cross h.2.1 m) (first_cross h.2.2 m)).trans ?_
+  simp only [first, mix, blend, ceiling, beta]
+  exact le_of_eq (by ring)
 
-theorem first_poly {m t : ℝ} (hm : 0 ≤ m) (ht : -1 ≤ t) (ht' : t ≤ 1) :
-    0 ≤ (4*c-A*ceiling t m)*(2*ceiling t m-3*m) +
-      J*((reward t-loss*gradient)*m-loss*intercept*ceiling t m) := by
-  suffices ∃ r, tangent r t ≤ phaseFloor t ∧ 0 ≤ first r t m by
-    obtain ⟨r, hr, h⟩ := this
-    unfold first J c boost at h
-    unfold J c reward boost
-    linarith only [h, mul_le_mul_of_nonneg_right hr hm]
-  unfold phaseFloor
-  rcases le_total t (-31/100) with h | h
-  · refine ⟨-62/100, (le_max_left _ _).trans (le_max_right _ _),
-      between ht h (by norm_num) (first_left hm) ?_⟩
-    convert first_neg hm using 1
-    unfold first tangent
-    ring
-  rcases le_total t (31/100) with k | k
-  · exact ⟨0, le_max_left _ _, between h k (by norm_num) (first_neg hm) (first_pos hm)⟩
-  refine ⟨62/100, (le_max_right _ _).trans (le_max_right _ _),
-    between k ht' (by norm_num) ?_ (first_right hm)⟩
-  convert first_pos hm using 1
-  unfold first tangent
-  ring
+set_option maxHeartbeats 1500000 in
+private lemma threshold_mix {x y : Row} {f : Bool} (h : Checks x y f) {z : ℝ}
+    (hz : 0 ≤ z) (hz' : z ≤ 1) : 0 ≤ threshold (mix x y z) (mix x y z) f := by
+  refine (bern hz hz' h.1.2.2.2.1 h.2.1.2.2.2.1 h.2.2.2.2.2.1).trans ?_
+  cases f <;> simp only [threshold, mix, q₀, q₁, n, u, beta, blend, Bool.false_eq_true,
+    ite_false, ite_true] <;> exact le_of_eq (by ring)
 
-private def second (t m : ℝ) : ℝ :=
-  (4*c-A*ceiling t m)*width t m + J*(net t*m-fixedCost)
+set_option maxHeartbeats 1500000 in
+private lemma second_mix {x y : Row} {f : Bool} {z m : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 1)
+    (h₁ : 0 ≤ second x x f m + second x x f m)
+    (h₂ : 0 ≤ second x y f m + second y x f m)
+    (h₃ : 0 ≤ second y y f m + second y y f m) :
+    0 ≤ second (mix x y z) (mix x y z) f m := by
+  refine (bern hz hz' h₁ h₂ h₃).trans ?_
+  cases f <;> simp only [second, mix, q₀, q₁, n, u, width, beta, blend, Bool.false_eq_true,
+    ite_false, ite_true] <;> exact le_of_eq (by ring)
 
-set_option maxHeartbeats 800000 in
-private lemma second_left {t : ℝ} : 0 ≤ second t (2/5) := by
-  have h₁ : tangent 0 t ≤ phaseFloor t := le_max_left _ _
-  have h₂ : tangent (62/100) t ≤ phaseFloor t :=
-    (le_max_right _ _).trans (le_max_right _ _)
-  unfold tangent at h₁ h₂
-  unfold second J net width ceiling beta c A reward fixedCost charge boost gradient intercept loss α
-  rcases le_total t (31/100) with h | h <;>
-    linarith only [h, h₁, h₂, sq_nonneg (t-31/100)]
+lemma valid_mix {x y : Row} {f : Bool} (h : Checks x y f) {z : ℝ}
+    (hz : 0 ≤ z) (hz' : z ≤ 1) : Valid (mix x y z) f := by
+  have hc := h
+  obtain ⟨⟨_,_,a,_,b,d,e⟩,⟨_,_,_,_,b',d',e'⟩,⟨_,_,a'',_,b'',d'',e''⟩⟩ := h
+  refine ⟨first_poly hc hz hz', ?_, threshold_mix hc hz hz', second_mix hz hz' b b' b'',
+    second_mix hz hz' d d' d'', second_mix hz hz' e e' e''⟩
+  have ha := blend_mono hz hz' a a''
+  rw [blend_const] at ha
+  refine ha.trans ?_
+  simp only [mix, n, u, beta, blend]
+  exact le_of_eq (by ring)
 
-private lemma second_right {t : ℝ} : 0 ≤ second t 1 := by
-  have h : tangent 0 t ≤ phaseFloor t := le_max_left _ _
-  unfold tangent at h
-  unfold second J net width ceiling beta c A reward fixedCost charge boost gradient intercept loss α
-  linarith only [h, sq_nonneg (t-784/1000), sq_nonneg (t-783/1000)]
-
-set_option maxHeartbeats 1000000 in
-theorem large_product {t m : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) (hm : 2/5 ≤ m) (hm' : m ≤ 1) :
-    0 ≤ (4*c-A*ceiling t m)*width t m + J*(net t*m-fixedCost) := by
-  have h₁ := mul_nonneg (sub_nonneg.mpr hm') (second_left (t := t))
-  have h₂ := mul_nonneg (sub_nonneg.mpr hm) (second_right (t := t))
-  have h₃ := mul_nonneg (mul_nonneg (sub_nonneg.mpr hm) (sub_nonneg.mpr hm'))
-    (mul_nonneg (show 0 ≤ beta t+1/1000 by unfold beta; linarith)
-      (show 0 ≤ 1-beta t+1/1000 by unfold beta; linarith))
-  simp only [second, width, ceiling, A] at h₁ h₂ ⊢
-  linarith only [h₁, h₂, h₃]
-
+end Row
 end QuantumXY

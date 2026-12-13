@@ -10,16 +10,16 @@ namespace QuantumXY
 
 def α : ℝ := 9349 / 10000
 def c : ℝ := 4 / 25
-def L : ℝ := 72021 / 100000
-def A : ℝ := 6151 / 10000
-def γ : ℝ := 72021 / 100000
+def L : ℝ := 3 / 4
+def A : ℝ := 628 / 1000
+def γ : ℝ := 72101 / 100000
 def J : ℝ := 4*(1-c)
-def base (u : ℝ) : ℝ := (1-c)*α-γ+γ*u^2
-def price (u : ℝ) : ℝ := max 0 ((γ-2*c+2*γ*u)^2/(4*base u)-γ)
+def base (u : ℝ) : ℝ := (1-c)*α-γ*(1-u)-L*u*(1-u)
+def price (u : ℝ) : ℝ := max 0 ((2*c-2*γ+L*(1-2*u))^2/(4*base u)-L)
 
 lemma base_pos (u : ℝ) : 0 < 4*base u := by
-  unfold base c γ α
-  linarith only [sq_nonneg u]
+  unfold base c γ α L
+  linarith only [sq_nonneg (u-19/1000), sq_nonneg (u-20/1000)]
 
 lemma price_nonneg (u : ℝ) : 0 ≤ price u := le_max_left _ _
 
@@ -35,13 +35,12 @@ theorem discriminant (u : ℝ) :
     (2*c - 2*γ + L*(1-2*u))^2 ≤
       4*(L + A)*((1-c)*α - γ*(1-u) - L*u*(1-u)) := by
   unfold c γ L A α
-  linarith only [sq_nonneg (u - 40021/123020)]
+  linarith only [sq_nonneg (u-3386/10000), sq_nonneg (u-3387/10000)]
 
 theorem price_le (u : ℝ) : price u ≤ A := by
   refine max_le (by norm_num [A]) (sub_le_iff_le_add.mpr ((div_le_iff₀ (base_pos u)).mpr ?_))
   have h := discriminant u
   unfold base
-  rw [show L = γ by rfl] at h
   linarith only [h]
 
 private theorem quadratic (u v : ℝ) :
@@ -51,11 +50,10 @@ private theorem quadratic (u v : ℝ) :
     unfold L
     linarith [price_nonneg u]
   have h := (div_le_iff₀ (base_pos u)).mp (sub_le_iff_le_add.mp
-    (show (γ-2*c+2*γ*u)^2/(4*base u)-γ ≤ price u from le_max_right _ _))
+    (show (2*c-2*γ+L*(1-2*u))^2/(4*base u)-L ≤ price u from le_max_right _ _))
   apply nonneg_of_mul_nonneg_right _ hp
   unfold base at h
-  rw [show L = γ by rfl]
-  linarith only [h, sq_nonneg (2*(γ+price u)*v+(2*c-2*γ+γ*(1-2*u)))]
+  linarith only [h, sq_nonneg (2*(L+price u)*v+(2*c-2*γ+L*(1-2*u)))]
 
 /-- Completing the square at an arbitrary real local correlation s. -/
 theorem vertex_scalar (y s : ℝ) (hy : 0 ≤ y) :

@@ -1,5 +1,5 @@
 import QuantumXY.Variance
-import QuantumXY.Pairing
+import QuantumXY.Series
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 /-! # A comparison theorem for the antiferromagnetic quantum XY Hamiltonian
@@ -45,7 +45,7 @@ theorem approximation {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i =
     {both : V → V → ℝ} (hj : G.Joint v both) (hopt : 1 ≤ P.xyEnergy G ψ)
     {out : ℝ} (hsample :
       (1-c)*G.paired v F Habs both + c*(1+2*m) - 1 / 10^6 ≤ out) :
-    7202 / 10000 * P.xyEnergy G ψ ≤ out := by
+    7210 / 10000 * P.xyEnergy G ψ ≤ out := by
   simp only [P.expectation (P.gram ψ), neg_mul, neg_neg] at spectral
   have hs := P.spin G hψ (P.gram ψ) loopless spectral
   rw [P.xy_eq] at hopt ⊢
@@ -54,5 +54,34 @@ theorem approximation {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i =
   unfold Graph.mixture
   unfold c at hsample ⊢
   linarith only [hsample, hp]
+
+/-- A direct lower bound on an explicit analytic score. This version does
+not quantify over output energies, angular functions or pair probabilities.
+The proof of attainability by a sampler is a separate question. -/
+theorem certified_score {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i = 0)
+    {m : ℝ} (spectral : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
+      (∀ i j, keep i j = 0 ∨ keep i j = 1) →
+      G.arc (fun i j => keep i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤ 2*m)
+    {y : V → ℝ} {w v : V → WithLp 2 (H × H)} (D : G.Dual y w)
+    (hv : ∀ i, ‖v i‖ = 1) (hgap : mean G.μ y - G.arc (corr v) ≤ 1 / 10^22)
+    (hopt : 1 ≤ P.xyEnergy G ψ) :
+    7210 / 10000 * P.xyEnergy G ψ ≤ G.mixture signedMoment v m - 1 / 10^6 := by
+  simp only [P.expectation (P.gram ψ), neg_mul, neg_neg] at spectral
+  have hs := P.spin G hψ (P.gram ψ) loopless spectral
+  rw [P.xy_eq] at hopt ⊢
+  exact hs.finite_precision D signed_phase hv hgap hopt le_rfl
+
+/-- Two explicit convergent series, with the modeled expected energy on
+the right. In particular no lower bound on an output variable is needed. -/
+theorem explicit_comparison {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i = 0)
+    {m : ℝ} (spectral : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
+      (∀ i j, keep i j = 0 ∨ keep i j = 1) →
+      G.arc (fun i j => keep i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤ 2*m)
+    {y : V → ℝ} {w v : V → WithLp 2 (H × H)} (D : G.Dual y w)
+    (hv : ∀ i, ‖v i‖ = 1) (hgap : mean G.μ y - G.arc (corr v) ≤ 1 / 10^22)
+    {both : V → V → ℝ} (hj : G.Joint v both) (hopt : 1 ≤ P.xyEnergy G ψ) :
+    7210 / 10000 * P.xyEnergy G ψ ≤
+      (1-c)*G.paired v signedMoment absoluteMoment both + c*(1+2*m) - 1 / 10^6 :=
+  P.approximation G hψ loopless spectral D hv hgap signed_phase absolute_phase hj hopt le_rfl
 
 end QuantumXY.Pauli

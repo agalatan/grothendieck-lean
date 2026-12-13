@@ -55,7 +55,7 @@ Use the following fixed mixture with $c=0.16$.
 \]
 Round to planar qubits. On a random matching, replace selected pairs by partially entangled states with Schmidt amplitudes $6/\sqrt{37}$ and $1/\sqrt{37}$. Sections 1--2 specify the rule. Write $P$ for the expected energy of this candidate.
 
-Sections 1--9 give a Lean-checked comparison with ideal ratio $0.72021$ and finite-precision ratio $0.7202$. Appendix A sharpens these to $0.72101$ and $0.721$ using a separate exact rational certificate.
+Sections 1--8 develop the comparison first at $0.7202$. Appendix A sharpens it to $0.72101$ in the ideal model and $0.7210$ at finite precision. Lean checks the refined comparison under the inputs in Section 9. A separate exact rational certificate verifies the scalar estimates.
 
 \newpage
 \ttl{1 \quad Two moments of the Gaussian phase}
@@ -410,7 +410,7 @@ A projected vector has probability at most $\tau^2/200$ of length below $\tau/10
 \newpage
 \ttl{9 \quad What the Lean proof establishes}
 \hdr{The energy comparison}
-The entry point \texttt{QuantumXY.Pauli.approximation} takes a unit vector $\psi$ of normalized energy at least one. Its conclusion bounds the expected output from below by $0.7202$ times that energy. The graph is represented by $\mu_i=d_i/(2W)$ and $q_{ij}=w_{ij}/d_i$. The balance equation $\mu_i q_{ij}=\mu_j q_{ji}$ lets us interchange the two orientations of each edge.
+The entry point \texttt{QuantumXY.Pauli.approximation} takes a unit vector $\psi$ of normalized energy at least one. Its conclusion bounds the expected output from below by $0.7210$ times that energy. The graph is represented by $\mu_i=d_i/(2W)$ and $q_{ij}=w_{ij}/d_i$. The balance equation $\mu_i q_{ij}=\mu_j q_{ji}$ lets us interchange the two orientations of each edge.
 
 The input operators are self-adjoint involutions on a real inner product space, anticommuting at the same site and commuting at different sites. For complex qubit states, use the underlying real space and the real part of the inner product. The proof builds
 \[
@@ -428,7 +428,9 @@ Write $p^+_{ij}=p_e\mathbf1_{\{g_e>0\}}$, $h_i=\sum_j p^+_{ij}$ and let $b_{ij}$
 The proof derives $h_i\le1$ from the clock formula. The theorem \texttt{Graph.enhanced\_le\_paired} takes $0\le 2b_{ij}\le h_i+h_j-2p^+_{ij}$ and the angular series as inputs to this comparison. It proves the passage to the gain $G_e$, including the two incidence charges. The fixed mixture lower bound is recorded in \texttt{Graph.Spin.ideal} and the precision calculation in \texttt{Graph.Spin.finite\_precision}.
 
 \hdr{Scope}
-The spectral inequality for every edge subset, both Gaussian moment identities and an optimal primal--dual certificate with its principal minors are explicit hypotheses. The computed vectors must meet the SDP accuracy, and the expected sampled energy must attain the modeled mixture up to the stated allowance. The reduction from physical qubits, probability laws, existence and computation of SDP solutions, sampling implementation and running time are paper arguments or cited results. Lean checks the energy comparison under those inputs.
+Lean also constructs both series. For the Wallis product $W_n\to\pi/2$ one has $a_n=2W_n/\pi$ and $\sum_{j<n}h_j=4n/((2n+1)W_n)$. Hence the two series converge even at $\pm1$. The theorem \texttt{Pauli.explicit\_comparison} uses these specific sums with the modeled energy on the right. The theorem \texttt{Pauli.certified\_score} bounds the analytic score without probability inputs.
+
+The spectral bound, an optimal primal--dual certificate with its principal minors and the accuracy of the computed vectors remain inputs. The qubit realization, Gaussian integral identities, matching law, SDP algorithms and sampling analysis are paper arguments or cited results.
 
 \newpage
 \ttl{10 \quad Benchmarks and reproducibility}
@@ -448,7 +450,7 @@ lake env lean Axioms.lean | python3 check_axioms.py
 python3 verify.py
 python3 audit.py
 \end{verbatim}
-The axiom audit allows only propositional extensionality, classical choice and quotient soundness. The standard-library checks include Appendix A via \texttt{audit.py}. The optional \texttt{test\_graphs.py} uses NumPy and SciPy for small-graph diagnostics. All worst-case estimates are independent of these floating-point tests.
+The audit checks every package declaration for dependencies beyond propositional extensionality, classical choice and quotient soundness. The standard-library checks include Appendix A via \texttt{audit.py}. The optional \texttt{test\_graphs.py} uses NumPy and SciPy for small-graph diagnostics. All worst-case estimates are independent of these floating-point tests.
 
 \begingroup\small
 \renewcommand{\refname}{References and source links}
@@ -470,7 +472,7 @@ Theory of Computing 10 (2014), Section 2.
 \newpage
 \ttl{A \quad A sharper certificate for the same algorithm}
 
-\textbf{Refinement.} The algorithm on page 1 achieves $0.721$ with the same precision parameters. We give a second proof of the scalar comparison, with ideal ratio $0.72101$. The file \texttt{refinement.py} checks its polynomial inequalities in exact rational arithmetic. The Lean comparison in Sections 1--9 establishes $0.7202$.
+\textbf{Refinement.} The algorithm on page 1 achieves $0.721$ with the same precision parameters. We give a second proof of the scalar comparison, with ideal ratio $0.72101$. The file \texttt{refinement.py} checks its polynomial inequalities in exact rational arithmetic. Lean proves the refined comparison using the same parameters and a different polynomial check.
 
 \hdr{Separating the two coefficients}
 Keep the candidate states, $c$, the score and all angular quantities fixed. Use different constants only in the analysis. In particular we can weight the trace inequality (3) more heavily than the target ratio. Set
@@ -526,5 +528,33 @@ Equation (7) gives $nm-b_0\le V\widehat G$. Set $m_c=0.45$. For $m\le m_c$ use $
 This is concave on each piece. The threshold check covers the first endpoint. The script checks both choices at $m_c$ and the last at $1$. Hence $Q\le W_0+J\widehat G$, as required.
 
 \hdr{Replay and precision}
-In (A1)--(A2) substitute the first eight terms from Section 1 for a lower bound on $F$ at $t\ge0$, and $t$ at $t<0$. For (A1) only $D_1>0$ is needed for this substitution. The script certifies the resulting polynomials on the full rectangles by Bernstein subdivision. As in Sections 7--8 the total error is at most $(1-c)\alpha\epsilon+100000\sqrt{2\epsilon}+\tau<0.00001$. This gives the stated $0.721$.
+In (A1)--(A2) substitute the first eight terms from Section 1 for a lower bound on $F$ at $t\ge0$, and $t$ at $t<0$. For (A1) only $D_1>0$ is needed for this substitution. The script certifies the full rectangles by Bernstein subdivision. The resulting error is at most $(1-c)\alpha\epsilon+100000\sqrt{2\epsilon}+\tau<0.00001$. This gives the stated $0.721$.
+
+\newpage
+\ttl{A.2 \quad The Lean certificate}
+\hdr{Reducing to nine intervals}
+The formal proof uses the same $H,D$ as Appendix A and attains the same ratio. It bounds $\kappa$ below by its tangent expression from Section 1 at $-0.62$ for $t\le0$ and at $0.62$ for $t\ge0$. Use the following affine minorants of $\mathcal E$ on each interval, splitting further at the indicated interior knots.
+\[
+ \begin{array}{c|l|c}
+ [p,q]&\text{Lower bound on }\mathcal E(t)&\text{Interior knots}\\ \hline
+ {[-1,0]}&0.19(1+t)&\\
+ {[0,0.45]}&0.022+0.24(0.45-t)&\\
+ {[0.45,0.58]}&0.0082-0.159(t-0.52)&\\
+ {[0.58,0.64]}&0&\\
+ {[0.64,0.70]}&0.0025+0.104(t-0.665)&\\
+ {[0.70,0.78]}&0.0077+0.194(t-0.70)&\\
+ {[0.78,1]}&0.0435+0.554(t-0.80)&0.86,\ 0.98
+ \end{array}
+\]
+The two additional nonconstant lines on the positive half-axis follow from the tangents at $0.52$ and $0.665$ by the argument of Section 1. Negative $t$ uses $F(t)\ge t$.
+
+\hdr{Checking the entire interval}
+Each test is a product of two affine expressions plus an affine remainder. For $t=(1-z)p+zq$ write it as
+\[
+ (1-z)^2 P(p,p)+z(1-z)[P(p,q)+P(q,p)]+z^2 P(q,q).
+\]
+Here $P(a,b)$ takes the first factor and the remainder at $a$, and the second factor at $b$. For (A1), all three coefficients in this display are quadratics $am^2+bm+d$ with $a>0$ and $b^2\le4ad$. For (A2), apply the test at the cut for both choices of $Q$, at $1$ for $AZ$ and at the threshold after clearing $n$. Concavity in $m$ then gives every intermediate value. The modules \texttt{Bands} and \texttt{Cover} check the coefficients and glue the intervals together.
+
+\hdr{A tighter error allowance}
+In the first case, $G\ge1/5$ or $\eta\ge1/8$ gives $Y\le W_0+JG+12\eta$ directly from $Y\le2A$. Otherwise $0\le2G+\ell f_0\le2/5$ and $D_1\ge1/4$. Replacing $S$ by $Z$ costs at most $(2G+\ell f_0)\eta\le3D_1\eta$. Thus both cases work with $G+3\eta$. The formal proof retains the $30000\sqrt{2\epsilon}$ term from Section 8, enough for $0.7210$ after sampling.
 \end{document}

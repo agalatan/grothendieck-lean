@@ -4,7 +4,7 @@
     lake env lean Axioms.lean | python3 check_axioms.py
 
 Reads the output of `Axioms.lean` on standard input (or from the file given as the only argument) and exits with an
-error unless there is a report for every `#print axioms` line of `Axioms.lean`, and every reported theorem depends
+error unless all package modules were audited, there is a report for every `#print axioms` line of `Axioms.lean`, and every reported theorem depends
 only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`. Standard library only.
 """
 import pathlib
@@ -48,10 +48,18 @@ REQUIRED = {
     "QuantumXY.price_le",
     "QuantumXY.endpoint_cap",
     "QuantumXY.pair_cap",
-    "QuantumXY.first_poly",
-    "QuantumXY.large_product",
+    "QuantumXY.Row.first_poly",
+    "QuantumXY.Row.covered",
+    "QuantumXY.Row.small_product",
+    "QuantumXY.Row.large_product",
     "QuantumXY.Graph.cover_le",
     "QuantumXY.Graph.signed_loss",
+    "QuantumXY.signed_sum",
+    "QuantumXY.abs_sum",
+    "QuantumXY.signed_phase",
+    "QuantumXY.absolute_phase",
+    "QuantumXY.Pauli.certified_score",
+    "QuantumXY.Pauli.explicit_comparison",
     "QuantumXY.Pauli.approximation",
 }
 
@@ -74,6 +82,17 @@ def main():
     reports = parse(text)
     requested = re.findall(r"^#print axioms (\S+)", (HERE / "Axioms.lean").read_text(), re.M)
     errors = []
+    expected_modules = {"QuantumXY"} | {
+        ".".join(path.relative_to(HERE).with_suffix("").parts)
+        for path in (HERE / "QuantumXY").rglob("*.lean")
+    }
+    modules = dict(re.findall(r"Audited module (\S+) declarations (\d+)", text))
+    for module in sorted(expected_modules - modules.keys()):
+        errors.append(f"no full declaration audit for {module}")
+    for module in sorted(modules.keys() - expected_modules):
+        errors.append(f"unexpected module {module}")
+    if re.search(r"(?:^|\s)error:", text, re.MULTILINE):
+        errors.append("Lean emitted an error")
     for name in sorted(REQUIRED.difference(requested)):
         errors.append(f"Axioms.lean omits required theorem {name}")
     for name in requested:
@@ -92,7 +111,7 @@ def main():
     if errors:
         print("\n".join(errors), file=sys.stderr)
         sys.exit(1)
-    print(f"OK: {len(requested)} theorems, standard axioms only")
+    print(f"OK: {len(requested)} named theorems, {sum(map(int, modules.values()))} declarations in {len(modules)} modules, standard axioms only")
 
 
 if __name__ == "__main__":

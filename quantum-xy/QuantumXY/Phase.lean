@@ -130,4 +130,26 @@ lemma line80 (hf : Phase F) {t : ℝ} (ht : 78/100 ≤ t) (ht' : t ≤ 100/100) 
   norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
   linarith
 
+set_option maxHeartbeats 2000000 in
+lemma line52 (hf : Phase F) {t : ℝ} (ht : 45/100 ≤ t) (ht' : t ≤ 58/100) :
+    82/10000-159/1000*(t-52/100) ≤ surplus F t := by
+  have h := mul_le_mul_of_nonneg_left
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 52/100) (by linarith : 0 ≤ t) (by linarith))
+    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
+  unfold surplus
+  refine le_trans ?_ h
+  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
+  linarith
+
+set_option maxHeartbeats 2000000 in
+lemma line665 (hf : Phase F) {t : ℝ} (ht : 64/100 ≤ t) (ht' : t ≤ 70/100) :
+    25/10000+104/1000*(t-665/1000) ≤ surplus F t := by
+  have h := mul_le_mul_of_nonneg_left
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 665/1000) (by linarith : 0 ≤ t) (by linarith))
+    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
+  unfold surplus
+  refine le_trans ?_ h
+  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
+  linarith
+
 end QuantumXY

@@ -124,41 +124,29 @@ private lemma race {t q q' r r' y y' e d : ℝ}
   field_simp
   linarith only [hh]
 
-private lemma cost_bounds {F : ℝ → ℝ} (hf : Phase F)
-    {t u v a b e d : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1)
-    (h : Side u a (beta t) e) (k : Side v b (beta t) d) :
+private lemma cost_bounds {F : ℝ → ℝ} {x : Row} {f : Bool} (hc : x.Certified F f)
+    {u v a b e d : ℝ} (h : Side u a (beta x.t) e) (k : Side v b (beta x.t) d) :
     a*price u + b*price v ≤ A*(a+b) ∧
-    a*price u + b*price v ≤ band t + surplus F t + slope*(a*b) + 4000*(e+d) ∧
-    (t ≤ 45/100 → a*price u + b*price v ≤ 498/1000+slope*(a*b)+4000*(e+d)) := by
+    a*price u + b*price v ≤ x.h+x.d*(a*b)+4000*(e+d) := by
   have hp := mul_nonneg h.a0 k.a0
   have he := add_nonneg h.e0 k.e0
   have hmul : a*price u*(b*price v) ≤ A^2*(a*b) := by
     have hh := mul_le_mul (price_le u) (price_le v) (price_nonneg v) (by norm_num [A])
     linarith only [mul_le_mul_of_nonneg_left hh hp]
-  refine ⟨?_, ?_, ?_⟩
+  constructor
   · linarith only [mul_le_mul_of_nonneg_left (price_le u) h.a0,
       mul_le_mul_of_nonneg_left (price_le v) k.a0]
-  · have h₁ := endpoint_cap hf ht ht' h.u0 h.u1 h.a1 h.e0 h.triangle
-    have h₂ := endpoint_cap hf ht ht' k.u0 k.u1 k.a1 k.e0 k.triangle
-    have h₃ : 498/1000 ≤ band t+surplus F t+4000*(e+d) := by
-      unfold band
-      linarith only [surplus_nonneg hf ht ht', he, le_max_right (t-45/100) (0 : ℝ)]
-    have hh := pair_cap hp h₃ (by linarith only [h₁, h.e0, k.e0] :
-        a*price u ≤ _) (by linarith only [h₂, h.e0, k.e0] : b*price v ≤ _) hmul
-    linarith only [hh]
-  · intro hm
-    have h₁ := endpoint_mid hm h.u0 h.u1 h.e0 h.triangle
-    have h₂ := endpoint_mid hm k.u0 k.u1 k.e0 k.triangle
-    have h₃ : (498 : ℝ)/1000 ≤ 498/1000+4000*(e+d) := by linarith
-    have hh := pair_cap hp h₃ (by linarith only [h₁, h.e0, k.e0] :
-        a*price u ≤ _) (by linarith only [h₂, h.e0, k.e0] : b*price v ≤ _) hmul
-    linarith only [hh]
+  have h₁ := endpoint_cap hc.knot hc.right h.u0 h.u1 h.a1 h.e0 h.triangle
+  have h₂ := endpoint_cap hc.knot hc.right k.u0 k.u1 k.a1 k.e0 k.triangle
+  exact pair_cap hp hc.pos hc.nonneg (by positivity) hc.product
+    (by linarith only [h₁, h.e0, k.e0]) (by linarith only [h₂, h.e0, k.e0]) hmul
 
 theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d r r' : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
     (hminor : q*q' ≤ y*y') (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
     share y q * price (U y) + share y' q' * price (U y') ≤
       4*c+surplus F t+J*bonus t q q' r r'+60000*(e+d) := by
+  obtain ⟨x, f, rfl, hc⟩ := Row.covered hf ht ht'
   have h := side hy
   have k := side hy'
   have hm : share y q * share y' q' ≤ 4*U y*U y' := by
@@ -172,13 +160,14 @@ theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d r r' : ℝ}
     nlinarith only [h₀, mul_nonneg k.a0 h.u0, mul_nonneg h.a0 k.u0,
       sq_nonneg (share y' q'*U y-share y q*U y'), mul_le_mul_of_nonneg_left hm h₀]
   have he := add_nonneg h.e0 k.e0
-  have hG : 0 ≤ bonus t q q' r r' := le_max_right _ _
+  have hG : 0 ≤ bonus x.t q q' r r' := le_max_right _ _
   have ha := mul_le_mul_of_nonneg_left k.a1 h.a0
   have hb := mul_le_mul_of_nonneg_right h.a1 k.a0
-  obtain ⟨hfl, hcap, hmid⟩ := cost_bounds hf ht ht' h k
-  have hh := edge_scalar hf ht ht' h₀ (by linarith [h.a1]) (by linarith only [ha,hb])
+  obtain ⟨hfl, hcap⟩ := cost_bounds hc h k
+  have hh := edge_scalar hf hc ht ht' h₀ (by linarith [h.a1]) (by linarith only [ha,hb])
+    (by linarith only [h.a1, k.a1])
     (sum_bound h k ht hm) hX (cross_bound h k ht) (by positivity) (add_nonneg hG he)
-    hfl hcap hmid (race hy hy' hr hr')
+    hfl hcap (race hy hy' hr hr')
   unfold J c at hh ⊢
   linarith only [he, hh]
 

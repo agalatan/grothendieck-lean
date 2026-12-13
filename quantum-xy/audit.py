@@ -104,7 +104,36 @@ def algebra():
             require((loss*z-loss**2*b)*F <= loss*z*charge(Q(t))+(1-retain)*ex)
     print("Dual edge geometry, quadratic reduction and race denominator passed")
 
+def audit_regressions():
+    """Exercise the report parser on synthetic data without compiling Lean."""
+    import re
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parent
+    names = re.findall(r"^#print axioms (\S+)", (root/"Axioms.lean").read_text(), re.M)
+    modules = ["QuantumXY"] + [
+        ".".join(p.relative_to(root).with_suffix("").parts)
+        for p in sorted((root/"QuantumXY").rglob("*.lean"))
+    ]
+    clean = "".join(f"'{name}' depends on axioms: [propext]\n" for name in names)
+    clean += "".join(f"Audited module {name} declarations 1\n" for name in modules)
+
+    def check(report, error=None):
+        p = subprocess.run([sys.executable, str(root/"check_axioms.py")],
+                           input=report, capture_output=True, text=True)
+        require(p.returncode == (1 if error else 0))
+        if error:
+            require(error in p.stderr)
+
+    check(clean)
+    check(clean.replace(f"Audited module {modules[-1]} declarations 1\n", ""),
+          f"no full declaration audit for {modules[-1]}")
+    check(clean.replace("[propext]", "[extraAxiom]", 1), "Quot.sound: extraAxiom")
+    print("Axiom report rejects missing modules and unapproved dependencies")
+
 if __name__=="__main__":
+    audit_regressions()
     pauli()
     pair()
     clocks()
