@@ -1,4 +1,5 @@
 import Chaos.IsotropicMoments
+import Chaos.VectorIsotropic
 import Chaos.Polarized
 import Chaos.Core.MomentCountable
 import Chaos.Density
@@ -11,8 +12,8 @@ moments from above for 1 ≤ p ≤ 2 and from below for p ≥ 2. In finite dimen
 equality holds exactly at p = 2, in the first chaos, or for zero.
 
 Read `Chaos.Statement` and `Chaos.Moments` for the real theorem and squared excesses,
-`Chaos.MainResult` for the first absolute moment, `Chaos.VectorMoments` and
-`Chaos.IsotropicMoments` for vector and complex outputs,
+`Chaos.MainResult` for the first absolute moment, `Chaos.VectorMoments`,
+`Chaos.IsotropicMoments` and `Chaos.VectorIsotropic` for vector and complex outputs,
 `Chaos.Core.MomentCountable` for the real closed Hermite subspaces, including the
 weak inequalities for countably many Gaussian inputs, and `Chaos.Density` for an exact
 positive formula for the first-moment deficit. All inputs have unit weight.

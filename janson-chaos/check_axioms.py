@@ -25,6 +25,8 @@ REQUIRED = {
     "Chaos.realWick_moment_compare",
     "Chaos.vector_moment_compare",
     "Chaos.vector_moment_isotropic",
+    "Chaos.gaussian_moment_trace",
+    "Chaos.vector_moment_trace",
     "Chaos.pair_moment_compare",
     "Chaos.complexWick_moment_compare",
     "Chaos.Core.moment_compare_L2",

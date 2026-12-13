@@ -20,14 +20,19 @@ noncomputable section
 
 variable {m n : ℕ}
 
-private abbrev Choices (m : ℕ) := Fin m × (Fin m → Bool)
+abbrev Choices (m : ℕ) := Fin m × (Fin m → Bool)
 
 private def sign (b : Bool) : ℝ := if b then -1 else 1
 
-private def signedShift (w : Choices m) (a : Fin m → ℝ) (i : Fin m) :=
+def signedShift (w : Choices m) (a : Fin m → ℝ) (i : Fin m) :=
   sign (w.2 i) * a (i + w.1)
 
-private lemma signedShift_preserving [NeZero m] (w : Choices m) :
+/-- No shift and no sign change leaves the direction unchanged. -/
+lemma signedShift_zero [NeZero m] (a : Fin m → ℝ) : signedShift (0, fun _ ↦ false) a = a := by
+  funext i
+  simp [signedShift, sign]
+
+lemma signedShift_preserving [NeZero m] (w : Choices m) :
     MeasurePreserving (signedShift w) (stdGaussian m) (stdGaussian m) := by
   have hs (i : Fin m) : MeasurePreserving (fun x : ℝ ↦ sign (w.2 i) * x)
       (gaussianReal 0 1) (gaussianReal 0 1) := by
@@ -64,7 +69,7 @@ private lemma sign_orthogonality (i j : Fin m) :
     change ∑ σ, f σ = 0
     linarith
 
-private lemma signed_pair [NeZero m] (a : Fin m → ℝ) (i j : Fin m) :
+lemma signed_pair [NeZero m] (a : Fin m → ℝ) (i j : Fin m) :
     (∑ w : Choices m, signedShift w a i * signedShift w a j) =
       if i = j then (Fintype.card (Fin m → Bool) : ℝ) * ∑ k, a k ^ 2 else 0 := by
   have he (k : Fin m) (σ : Fin m → Bool) :
@@ -105,7 +110,7 @@ private lemma sqrt_jensen {α : Type*} [Fintype α] [Nonempty α]
     simpa only [w, smul_eq_mul, ← Finset.mul_sum] using
       (convexOn_rpow (p := p / 2) (by linarith)).map_sum_le hw hsum hm
 
-private lemma shifted_integral [NeZero m] (φ : (Fin m → ℝ) → ℝ)
+lemma shifted_integral [NeZero m] (φ : (Fin m → ℝ) → ℝ)
     (hi : Integrable φ (stdGaussian m)) :
     let ψ := fun a ↦ (Fintype.card (Choices m) : ℝ)⁻¹ * ∑ w : Choices m, φ (signedShift w a)
     Integrable ψ (stdGaussian m) ∧ (∫ a, ψ a ∂stdGaussian m) = ∫ a, φ a ∂stdGaussian m := by
