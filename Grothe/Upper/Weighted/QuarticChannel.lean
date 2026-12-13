@@ -372,6 +372,98 @@ theorem quartic_channel_head_err (cut σq : ℕ → ℕ)
     _ ≤ 15 * 1920 / ((2 : ℝ) ^ 90) + (3 * εq + 4 * β ^ 14 / ((14 : ℕ).factorial : ℝ)) :=
         add_le_add le_rfl htot
 
+
+/-- **Quartic channel tail** from the contour checks, the phase residual, the projected-mode credit
+and the phase correlation lower bound (`α = 2 jQ = 21 / 25`, `N_phase = 376`, `d = 751`). -/
+theorem quartic_channel_tail
+    {ctQ stQ seQ ceQ : ℚ} (hd : (ctQ : ℝ) ^ 2 + (stQ : ℝ) ^ 2 = 1)
+    (he : (seQ : ℝ) ^ 2 + (ceQ : ℝ) ^ 2 = 1)
+    {pl ql : List ℚ} (hP : l1 (ofListQ pl) ≤ 1) (hQ : l1 (ofListQ ql) ≤ 1)
+    {rho1Q m1Q rho2Q m2Q rho3Q m3Q : ℚ}
+    (hrho1 : 1 < (rho1Q : ℝ)) (hrho2 : 1 < (rho2Q : ℝ)) (hrho3 : 1 < (rho3Q : ℝ))
+    (hm1_0 : 0 ≤ (m1Q : ℝ)) (hm2_0 : 0 ≤ (m2Q : ℝ)) (hm3_0 : 0 ≤ (m3Q : ℝ))
+    {k1 k2 k3 : ℕ} {steps1 steps2 steps3 : List ℕ}
+    (hok1 : ContourKernel.weightedQ1Block1OK ctQ stQ seQ pl ql rho1Q (42 / 100) m1Q k1 steps1 =
+      true)
+    (hok2 : ContourKernel.weightedQ1Block2OK ctQ stQ seQ pl ql rho2Q (42 / 100) m2Q k2 steps2 =
+      true)
+    (hok3 : ContourKernel.weightedQ1Block3OK ctQ stQ seQ pl ql rho3Q (42 / 100) m3Q k3 steps3 =
+      true)
+    {sines cre33 : Array Int} (hcre : buildQuarticCre33 25600 sines = (true, cre33))
+    {lag7 : Array (Array (Array Int))}
+    (hlag : normLagMulti58 2048 21 25 cayleyTCellU ((List.range 7).map fun a ↦ (a, 376)) =
+      (true, lag7))
+    {E_phase E_res C_poly r_poly b_poly T₁ T₂ T₃ T_poly : ℝ}
+    (hEph : 1 - (Real.pi / 4) *
+      ∑ k ∈ range 376, ((Nat.choose (2 * k) k : ℝ) ^ 2) / (16 ^ k * ((k : ℝ) + 1)) ≤ E_phase)
+    (hEres : 2 * (1 - ((quarticPhaseCorrLo lag7 cre33 : ℤ) : ℝ) / ((2 : ℝ) ^ 204)) -
+      ((quarticTailCredit lag7 cre33 : ℤ) : ℝ) / ((2 : ℝ) ^ 408) ≤ E_res)
+    (hEres0 : 0 ≤ E_res) (hCpoly0 : 0 ≤ C_poly)
+    (hCpoly : ((21 / 25 : ℝ)⁻¹ * (21 / 25 : ℝ)⁻¹) *
+      (1 + 2 * (1 - ((quarticPhaseCorrLo lag7 cre33 : ℤ) : ℝ) / ((2 : ℝ) ^ 204))) ≤ C_poly ^ 2)
+    (hT₁0 : 0 ≤ T₁) (hT₂0 : 0 ≤ T₂) (hT₃0 : 0 ≤ T₃)
+    (hr_poly1 : 1 ≤ r_poly) (hb_poly1 : 1 ≤ b_poly)
+    (hP_w : r_poly * l1w (r_poly ^ 2) (ofListQ pl) ≤ b_poly)
+    (hQ_w : r_poly * l1w (r_poly ^ 2) (ofListQ ql) ≤ b_poly)
+    (hcmp1 : ((m1Q : ℝ) * E_phase) ^ 2 * (rho1Q : ℝ)⁻¹ ^ (2 * (2 * 1920 + 1)) ≤
+      T₁ ^ 2 * (1 - (rho1Q : ℝ)⁻¹ ^ 4))
+    (hcmp2 : (2 * (m2Q : ℝ) * √(E_phase * E_res)) ^ 2 * (rho2Q : ℝ)⁻¹ ^ (2 * (2 * 1920 + 1)) ≤
+      T₂ ^ 2 * (1 - (rho2Q : ℝ)⁻¹ ^ 4))
+    (hcmp3 : ((m3Q : ℝ) * E_res) ^ 2 * (rho3Q : ℝ)⁻¹ ^ (2 * (2 * 1920 + 1)) ≤
+      T₃ ^ 2 * (1 - (rho3Q : ℝ)⁻¹ ^ 4))
+    (hcmp_poly : (2 * C_poly + C_poly ^ 2) * b_poly ^ 751 * r_poly⁻¹ ^ (2 * 1920 + 1) ≤ T_poly) :
+    let F := quarticChannelFn cre33
+    let hFm : Measurable F := measurable_scaledWideCellFn 64 cayleyTCellU cayleyTCellU
+      cayleyTCellLut cayleyTCellLut 33 15 cre33 #[]
+    ∃ hF1 : ∀ u, ‖F u‖ ≤ 1,
+    ∑' n, |bivarKernel (ofListQ pl) (ofListQ ql)
+      (energy ((memLp_smoothMap (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ) (ceQ : ℝ) hFm hF1).toLp
+        (smoothMap (ctQ : ℝ) (stQ : ℝ) (seQ : ℝ) (ceQ : ℝ) F))) (n + 1920)| ≤
+      T₁ + T₂ + T₃ + T_poly := by
+  intro F hFm
+  have hsz : (cayleyTCellU.size - 1) * (cayleyTCellU.size - 1) = 25600 := by
+    rw [cayleyTCellU_size]
+  obtain ⟨hF1, hcoef⟩ := buildQuarticCre33_sound cayley_u_ok cayley_u_ok cayley_lut_ok
+    cayley_lut_ok (by rw [hsz]; exact hcre)
+  rw [hsz] at hcoef
+  refine ⟨hF1, ?_⟩
+  have hj : (2 * ((42 / 100 : ℚ) : ℝ)) = 21 / 25 := by norm_num
+  obtain ⟨S_idx, hS_no_ph, hS_deg, hS_ch, hres⟩ := quarticTailCredit_sound (shLag := 2048)
+    (orders := (List.range 7).map fun a ↦ (a, 376))
+    cayley_u_ok cayley_lut_ok cayleyTCellU_size hF1 hcoef rfl hlag
+  obtain ⟨_, hlag_rows⟩ := normLagMulti58_sound cayley_u_ok hlag
+  have hlag0 : ∀ b < 160,
+      |((((lag7.getD 0 #[]).getD 0 #[]).getD b 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
+        normLagBin (21 / 25) cayleyTCellU 0 0 b| ≤ 1 / ((2 : ℝ) ^ 58) := by
+    intro b hb
+    have h := hlag_rows 0 (by simp)
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range
+      (by norm_num : 0 < 7), Option.map_some, Option.getD_some] at h
+    have h2 := ((h.2.2.2.2 0 (by norm_num)).2 b hb).2
+    norm_num at h2 ⊢
+    exact h2
+  have hcorr := quarticPhaseCorrLo_sound cayley_u_ok cayley_lut_ok cayleyTCellU_size hF1
+    (fun cell hc ↦ hcoef 16 (by norm_num) cell hc) hlag0
+  have hEph' : ∫ z, ‖phaseRes1 (2 * ((42 / 100 : ℚ) : ℝ)) 376 z‖ ^ 2
+      ∂(muAlpha (2 * ((42 / 100 : ℚ) : ℝ))) ≤ E_phase := by
+    rw [(integral_norm_phaseRes1_sq (by rw [hj]; norm_num) 376).2]
+    exact hEph
+  have hEres' : ∫ u, ‖resE2 (2 * ((42 / 100 : ℚ) : ℝ)) (2 * ((42 / 100 : ℚ) : ℝ)) S_idx F u‖ ^ 2
+      ∂(muAlpha2 (2 * ((42 / 100 : ℚ) : ℝ)) (2 * ((42 / 100 : ℚ) : ℝ))) ≤ E_res := by
+    rw [hj]
+    exact hres.trans ((sub_le_sub_right hcorr _).trans hEres)
+  have hCpoly' : ((2 * ((42 / 100 : ℚ) : ℝ))⁻¹ * (2 * ((42 / 100 : ℚ) : ℝ))⁻¹) *
+      (1 + ∫ u, ‖F u - phase2 u‖ ^ 2
+        ∂(muAlpha2 (2 * ((42 / 100 : ℚ) : ℝ)) (2 * ((42 / 100 : ℚ) : ℝ)))) ≤ C_poly ^ 2 := by
+    rw [hj]
+    refine le_trans ?_ hCpoly
+    exact mul_le_mul_of_nonneg_left (add_le_add le_rfl hcorr) (by positivity)
+  exact quartic_projected_tail_le hd he hP hQ (by norm_num) (by norm_num) hrho1 hrho2 hrho3
+    hm1_0 hm2_0 hm3_0 hok1 hok2 hok3 hFm hF1
+    (fun c u hc ↦ scaledWideCellFn_rot2 64 _ _ _ _ 33 15 cre33 #[] hc u)
+    (N := 376) (d := 751) (by norm_num) hS_no_ph hS_deg hS_ch hEres0 hCpoly0 hEph' hEres' hCpoly'
+    hT₁0 hT₂0 hT₃0 hr_poly1 hb_poly1 hP_w hQ_w hcmp1 hcmp2 hcmp3 hcmp_poly
+
 end
 
 end Grothe.Upper.Weighted
