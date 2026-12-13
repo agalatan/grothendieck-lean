@@ -45,7 +45,7 @@ theorem approximation {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i =
     {both : V → V → ℝ} (hj : G.Joint v both) (hopt : 1 ≤ P.xyEnergy G ψ)
     {out : ℝ} (hsample :
       (1-c)*G.paired v F Habs both + c*(1+2*m) - 1 / 10^6 ≤ out) :
-    7165 / 10000 * P.xyEnergy G ψ ≤ out := by
+    7202 / 10000 * P.xyEnergy G ψ ≤ out := by
   simp only [P.expectation (P.gram ψ), neg_mul, neg_neg] at spectral
   have hs := P.spin G hψ (P.gram ψ) loopless spectral
   rw [P.xy_eq] at hopt ⊢
