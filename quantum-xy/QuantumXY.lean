@@ -1,5 +1,8 @@
 import QuantumXY.Variance
 import QuantumXY.Series
+import QuantumXY.LocalCheck
+import QuantumXY.Pairs
+import QuantumXY.Packing
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 /-! # A comparison theorem for the antiferromagnetic quantum XY Hamiltonian
@@ -83,5 +86,61 @@ theorem explicit_comparison {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q
     7210 / 10000 * P.xyEnergy G ψ ≤
       (1-c)*G.paired v signedMoment absoluteMoment both + c*(1+2*m) - 1 / 10^6 :=
   P.approximation G hψ loopless spectral D hv hgap signed_phase absolute_phase hj hopt le_rfl
+
+/-- The covariance comparison with explicit local certificate and matching
+inputs. The per-edge table is independent of the quantum input. -/
+theorem covariance_comparison {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i = 0)
+    {m : ℝ} (spectral : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
+      (∀ i j, keep i j = 0 ∨ keep i j = 1) →
+      G.arc (fun i j => keep i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤ 2*m)
+    {y : V → ℝ} {w v : V → WithLp 2 (H × H)} (D : G.Dual y w)
+    (hv : ∀ i, ‖v i‖ = 1) (hgap : mean G.μ y - G.arc (corr v) ≤ 1 / 10^32)
+    (hopt : 1 ≤ P.xyEnergy G ψ) (p p' : Refined.Pairs G) {σ f : V → V → ℝ}
+    (cert : Refined.Certificate G y v σ f)
+    (best : G.arc ((p'.plan v Refined.momentFloor).net v (G.localX v)) ≤
+      G.arc ((p.plan v Refined.momentFloor).net v (G.localX v)))
+    (optimal : ∀ b : Finset (V × V), (∀ e ∈ b, 0 < Refined.weight G e) →
+      (∀ e ∈ b, ∀ a ∈ b, Refined.touch e a → e = a) →
+      (∑ e ∈ b, 2*Refined.weight G e*σ e.1 e.2) ≤ G.arc ((p'.plan v Refined.momentFloor).net v y))
+    (weighted : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
+      (∀ i j, keep i j = 0 ∨ keep i j = 1) →
+      G.arc (fun i j => keep i j * σ i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤
+        2*G.arc ((p'.plan v Refined.momentFloor).net v y)) :
+    7308/10000 * P.xyEnergy G ψ ≤
+      (1-Refined.c)*(p.plan v absoluteMoment).paired v+Refined.c*(1+2*m)-1/10^6 := by
+  simp only [P.expectation (P.gram ψ), neg_mul, neg_neg] at spectral weighted
+  have hs := P.spin G hψ (P.gram ψ) loopless spectral
+  rw [P.xy_eq] at hopt ⊢
+  obtain ⟨b,hb,hd,hval⟩ := Refined.packing G cert.score
+  have clock := hval.trans (optimal b hb hd)
+  have hi := p.plan_le v hv
+  apply le_trans (b := (1-Refined.c)*(p.plan v Refined.momentFloor).paired v +
+    Refined.c*(1+2*m)-1/10^6) _ (by unfold Refined.c; linarith only [hi])
+  apply Refined.finite P hψ (P.gram ψ) loopless hs D hv hgap hopt
+    (p.plan v Refined.momentFloor) (p'.plan v Refined.momentFloor) cert best clock
+  let val := fun i j => 2*corr (P.vectors ψ) i j + P.z ψ i j - 1
+  let mask := fun i j => if 0 < val i j then (1 : ℝ) else 0
+  have hw := weighted mask (by
+    intro i j
+    unfold mask val corr
+    rw [real_inner_comm (P.vectors ψ j),hs.symm i j]) (by
+      intro i j
+      unfold mask
+      split <;> simp)
+  have he : (fun i j => mask i j * σ i j * val i j) = fun i j =>
+      2 * (σ i j * Refined.singlet (corr (P.vectors ψ) i j) (P.z ψ i j)) := by
+    funext i j
+    unfold mask Refined.singlet
+    change (if 0 < val i j then _ else _) * _ * _ = 2*(σ i j*max 0 (val i j/2))
+    split
+    · rename_i h
+      rw [max_eq_right (by linarith : 0 ≤ val i j/2)]
+      ring
+    · rename_i h
+      rw [max_eq_left (by linarith : val i j/2 ≤ 0)]
+      ring
+  change G.arc (fun i j => mask i j * σ i j * val i j) ≤ _ at hw
+  rw [he, Graph.arc_mul] at hw
+  linarith only [hw]
 
 end QuantumXY.Pauli
