@@ -28,36 +28,27 @@
 \begin{document}
 \maketitle
 
+\begin{abstract}
+Grothendieck's inequality bounds how far the semidefinite (vector) relaxation of a bilinear optimisation problem
+over complex numbers of modulus one can exceed the true optimum. The best constant in the complex case, $\KG$, is
+unknown. We prove
+\[1.402258124\;<\;\KG\;\le\;1.4043353147,\]
+an interval of width $0.0020771907$, and verify both bounds in Lean. Before this work the best bounds were
+$1.4<\KG<1.404898554746$ (Heilman, Jones and Malavolta, September 2026). This note explains the problem, the two
+constructions, exactly what the computer checks, the inequalities and obstructions found along the way, and why the
+remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear
+(cubic and higher) structure of bounded functions of Gaussian vectors. Three auxiliary results with their own Lean
+packages are summarised in Section~\ref{sec:aux}.
+\end{abstract}
+
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
 \Large $1.402258124\;<\;\KG\;\le\;1.4043353147$\\[6pt]
-\normalsize The Lean~4/Mathlib theorem
-\lean{Grothe.Statement.main\_bounds} proves these bounds without hypotheses.
-Section~\ref{sec:trust} lists the native finite checks.\\[4pt]
-The exact lower endpoint $100000000000/71313546549$ is rounded strictly down to $14022581240/10000000000$.
-The weighted-$L^2$ Wick-projected Gaussian roundings give the upper bound rounded up to $14043353147/10000000000$.\vspace{4pt}
+\normalsize Theorem \lean{Grothe.Statement.main\_bounds}, proved in Lean~4 with Mathlib, without hypotheses.\\
+Section~\ref{sec:trust} says what is trusted.\vspace{4pt}
 \end{minipage}}
 \end{center}
 
-The upper certificate mixes a quartic bivariate channel on a refitted smoothed algebraic unit-disk Cayley cell map
-(odd polynomial preprocessors up to degrees $959$ and $839$, head cutoff $1920$, depth-$10$ Estrin Taylor-model contours and projected-mode residual credit)
-and two reflected cubic channels on a refitted phase-corrected wide dyadic cell map (head cutoff $4500$ and weighted-$L^2$ Wick projection degree $8800$, \path{Grothe/Upper/Weighted/}).
-The analytic weighted-$L^2$ Gaussian Schur bounds, Wick-projection tail decomposition and fast Laguerre/Chebyshev transform soundness theorems reduce in Lean's kernel; the weighted head is formed
-before taking absolute values.
-The theorem \lean{Grothe.Upper.bound} gives
-$V(A)\le[10^{24}/712080647398869902808637]\,C(A)$ for every finite complex matrix $A$. Its factor is $1.4043353146204\ldots$, and \lean{Grothe.Upper.constant\_le} states $K_G^{\mathbb C}\le1.4043353147$.
-
-The comparison of the infimum with the reciprocal phase integral is proved in the article's own Lean package
-(\path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
-
-\begin{abstract}
-Grothendieck's inequality bounds how much a semidefinite (vector) relaxation of a bilinear optimisation problem can exceed the
-true optimum. The best constant in the complex case, $\KG$, has been known since 1987 to lie roughly in $[1.338,1.405]$; its
-first two decimals were settled only in September 2026. We improve both bounds, to an interval of width $0.0020771907$, and verify
-the arguments in Lean. This note explains the problem, the two constructions, exactly what the computer checks, the new inequalities and
-obstructions found along the way, and why the remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear (cubic and
-higher) structure of bounded functions of Gaussian vectors.
-\end{abstract}
 
 \section{The question}
 Let $A=(a_{ij})$ be an $m\times n$ complex matrix. Compare
@@ -70,10 +61,6 @@ the first over unimodular scalars, the second over unit vectors in any complex H
 Grothendieck proved in 1953 that $V(A)\le K\,C(A)$ for a constant $K$ independent of $m$, $n$ and the dimension. The smallest
 such $K$ is the \emph{complex Grothendieck constant} $\KG$.
 
-Two further general results about these optima (a transfer
-of Grothendieck bounds to unit vectors of any complex inner product space,
-and attained optima in dimension $\min(m,n)$) are kept in \path{abandonware/} and are
-not built.
 
 \paragraph{Why it matters.}
 \begin{itemize}
@@ -90,6 +77,7 @@ not built.
 \begin{tabular}{@{}llll@{}}\toprule
 year & who & lower bound & upper bound\\\midrule
 1953 & Grothendieck & & $K<\infty$\\
+1978 & Pisier & & $e^{1-\gamma}=1.5262\ldots$\\
 1984 & Davie & $1.33807$ & \\
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
@@ -97,14 +85,18 @@ Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
 Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.402258124}$ & $\mathbf{1.4043353147}$\\\bottomrule
 \end{tabular}
 \end{center}
-The upper bound is $14043353147/10000000000$ (the weighted-$L^2$ Wick-projected transfer factor $10^{24}/712080647398869902808637$ rounded up).
-For Haagerup's phase integral
-$\gamma^\dagger=\int_0^{\pi/2}\cos^2 t\,(1+\sin^2 t)^{-1/2}\,dt$,
-an estimate of the integral gives $\gamma^\dagger<0.711958683$, hence $1.4043353147<1/\gamma^\dagger=1.40457593\ldots$, so $\KG$ is strictly below
-$1/\gamma^\dagger$, the value that Haagerup proposed for $\KG$ in 1987 (proved in the article's own Lean package,
-\path{haagerup-article/anc}, \lean{Haagerup.constant\_lt\_inv\_gammaDagger}).
-For the real constant the corresponding
-recent results are $1.773\le K_G^{\R}\le1.7799$ (Heilman--Jones--Malavolta, October 2026).
+Here $\gamma$ is Euler's constant. Before this work the two bounds were about $0.0049$ apart; they are now $0.0020771907$ apart. Haagerup's paper also
+singles out a number below his bound, $1/\gamma^\dagger=1.40457593\ldots$; Section~\ref{sec:aux} says how $\KG$
+compares with it. For the real constant the corresponding recent results are $1.773\le K_G^{\R}\le1.7799$
+(Heilman--Jones--Malavolta, arXiv:2610.10477).
+
+\begin{theorem*}
+$\dfrac{100000000000}{71313546549}\le\KG\le\dfrac{10^{24}}{712080647398869902808637}$; in particular
+$1.402258124<\KG\le1.4043353147$. That is: for every finite complex matrix $A$,
+$V(A)\le1.4043353146204\ldots\,C(A)$, and for every $K<100000000000/71313546549$ some matrix has $V(A)>K\,C(A)$.
+\end{theorem*}
+In Lean these are \lean{Grothe.Statement.half\_tilt\_endpoint}, \lean{Grothe.Upper.bound} and, for the decimal
+form, \lean{Grothe.Statement.main\_bounds}.
 
 \section{Two dual constructions}
 Both bounds use the same Gaussian picture. Let $Z=(z_1,\dots,z_n)$ be a standard complex Gaussian vector and decompose
@@ -115,27 +107,30 @@ The standard complex Gaussian measure, its rotation invariance and radial-moment
 form a shared Lean foundation. The upper rounding proof depends on this foundation
 independently of the lower row certificates.
 
-\subsection{Upper bounds by rounding}
+\subsection{Upper bounds by rounding}\label{sec:upper}
+A rounding scheme maps each unit vector to a complex number of modulus one through a Gaussian vector. If the
+resulting correlation kernel has linear coefficient $c_1$ and the absolute sum of its other coefficients is at most
+$\lambda<c_1$, then $V(A)\le C(A)/(c_1-\lambda)$ for every matrix $A$. So an upper bound is an explicit rounding
+together with a certified lower bound for its \emph{slope} $c_1-\lambda$.
 
-The six original channels, their data and their checker are in
-\path{Grothe/Upper/}, and their certificate is in \path{Grothe/Upper/Certificate/}. Cell-map energies for the three smoothed channels
-and the two reflected channels feed interval coefficients. The phase channel
-uses its analytic Hermite coefficients. The finite check takes absolute values
-after mixing the signed coefficients. Each infinite tail is controlled by a
-mean on its own circle. The certificate of the bound, in \path{Grothe/Upper/Bivariate/}, adds five preprocessors
-to these six channels, acting on the same three certified maps: one reflected tiger channel at a steeper scale,
-one odd phase polynomial of degree 81 (evaluated through index 800), and three smoothed cell channels whose second coordinate is a
-polynomial $t\,Q(t^2)$ with $Q(0)=0$, where $Q$ has degree at most $17$ (so $t\,Q(t^2)$ has degree up to $35$ in $t$). For these three cell channels, the smoothed second-coordinate covariance
-keeps these preprocessors strictly contractive on their Hardy circles, so their tails are again controlled by circle means.
-The advertised rational bound follows from the reciprocal
-gap in the transfer theorem. The production theorem applies to every finite
-complex matrix and uses the scalar and vector optima in \path{Grothe/Statement.lean}.
-The article in \path{haagerup-article/} is frozen; it has its own Lean package under
-\path{haagerup-article/anc} and states a bound of its own.
+The certificate mixes three channels, with weights
+\[(786172876597971,\ 3024126636745,\ 210802340833937)/999999344068653.\]
+\begin{itemize}
+\item \emph{A quartic bivariate channel.} Odd polynomial preprocessors of degrees up to $959$ and $839$ act on a
+ smoothed Cayley cell map of the unit disk. The first $1920$ coefficients are enclosed exactly; the tail is bounded
+ by a phase-split decomposition, Taylor-model contours and a credit for the projected modes.
+\item \emph{Two reflected cubic channels,} $(-R_{19995/20000},R_{18582/20000})$ and
+ $(-R_{19995/20000},R_{18583/20000})$ with $R_r(t)=rt-(1-r)t^3$, on a phase-corrected wide dyadic cell map. Their
+ heads run to index $4500$; their tails are bounded by weighted-$L^2$ Gaussian Schur bounds and Wick projection up
+ to degree $8800$.
+\end{itemize}
+The signed heads are summed before absolute values are taken. The linear floor, minus the head loss, minus the
+head-error and tail cost, gives the certified slope $712080647398869902808637/10^{24}$. The theorem
+\lean{Grothe.Upper.bound} states
+$V(A)\le[10^{24}/712080647398869902808637]\,C(A)$ for every finite complex matrix $A$; the factor is
+$1.4043353146204\ldots$, and \lean{Grothe.Upper.constant\_le} rounds it up to $\KG\le1.4043353147$
+(\path{Grothe/Upper/Weighted/}; exact parameters in \path{docs/CONSTANTS.md}).
 
-An earlier proof of $\KG<1.404599395362$ by a single Gaussian rounding channel, with a certified
-quadrature of its energy table, was removed from the Lean libraries because the main theorem does not use it;
-it last existed at commit \texttt{460c76731}.
 
 \subsection{Lower bounds: Hermite projection games}
 Let $P_1$ and $P_3$ denote the charge-one projections $P_{1,0}$ and $P_{2,1}$.
@@ -144,6 +139,18 @@ $T=(P_1-\epsilon P_3+\nu I)/(1+\nu)$, the normalized Gaussian vector $z/\|z\|$ g
 tending to one. In every dimension $n\ge2$ the absolute scalar payoff on unimodular functions
 is at most $B=71313546549/100000000000$. Finite-partition transfer therefore gives
 $\KG\ge 1/B=100000000000/71313546549$. The lower half of \lean{main\_bounds} rounds this endpoint strictly down.
+
+The proof of the scalar cap splits according to the first-chaos amplitude $t$ defined below:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+range of $t$ & what bounds the payoff\\\midrule
+$[0,\,0.726]$ & the node-cap rows, on five intervals (rows 3 and 4 mixed on the last)\\
+$[0.726,\,0.8012]$ & Stein estimates for row 4 at fourteen scales, mixed with fixed-radius tests\\
+$(0.8012,\,0.887]$ & fifteen intervals: eight outer ones, and seven central ones that use phase separation\\\bottomrule
+\end{tabular}
+\end{center}
+The rest of this subsection gives the argument in the order: the reduction, the two Gaussian estimates, the node
+caps, and the assembly. A first reading can skip to Section~\ref{sec:trust}.
 
 Rotate one function by a constant phase so that the payoff is real.
 Write $h=(f+g)/2$, $k=(f-g)/2$ and $t=\|P_1h\|$. Then
@@ -172,7 +179,7 @@ Two estimates control the interaction of these terms with $q$.
 Together with bounds for Rice integrals, these estimates control the interval up to
 $t=0.8012$ using fixed remote radii. Above this point the proof divides the range into
 eight outer intervals and seven central intervals.
-Indeed the last band ends at $0.887$, beyond the bound $t\le\sqrt{\pi}/2$.
+The last interval ends at $0.887$, which is above the largest possible value $\sqrt{\pi}/2$ of $t$.
 At $t\ge0.8012$ the squared remote norm of the trial $\epsilon P_3k$ is at
 most $\epsilon^2(\pi/4-t^2)$. This fits the Row~6 allowance of $0.098$ even before dilation.
 The later bands satisfy the corresponding estimates for their own dilations.
@@ -272,7 +279,7 @@ On each of the five intervals with endpoints
 $0,29/100,1/2,63/100,18/25,726/1000$,
 \lean{HalfTilt.low\_amplitude} checks that the chosen row gives a quadratic
 bounded by $B$. On $[0.726,0.8012]$ let $\tau$ be the remote norm.
-When $\tau>0$, take a trial parallel to the remote cubic at one of eight
+When $\tau>0$, take a trial parallel to the remote cubic at one of fourteen
 scales $\sigma$ between $0.14$ and $0.37$. At each scale we bound the row 4
 potential by a polynomial minus a Stein cut of nonnegative mean, with the
 same node tolerance as above. Charge the nonnegative linear coefficient at
@@ -318,341 +325,7 @@ $A=(\epsilon-0.752y)/\hat\epsilon$. Then $A+y\le1$ and the coefficient
 on $\|P_3k\|^2$ is exactly $\epsilon$. Completing a common square leaves
 two quadratics, one in $t$ and one in $\tau$, checked on 60 rectangles.
 
-\subsection{The primal/dual viewpoint}
-For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel
-coefficients $c_m(\mu)$ and Hermite projection games $Q=\sum_m q_m\Pi_m$,
-\[
- \frac1{K_G}=\sup_\mu\Bigl[c_1(\mu)-\sum_{m\ge3}|c_m(\mu)|\Bigr]=\inf_Q\ \mathrm{OPT}(Q),
-\]
-The complex programme uses charge-one bidegrees. A global complex minimax identity is not established here;
-the two endpoint proofs use separate one-sided transfer theorems. An upper bound comes from a realizable kernel,
-and a lower bound from a game with a uniform scalar norm cap. Finite-pool duality alone does not certify either global claim.
-
-For a convex mixture with weights $w_p$ and coefficient sequences $h_p(n)$,
-each finite interval list may have its own length $m_p$.
-The signed sum uses the coefficients with $n<m_p$ and pads each list with zeros.
-The true mixture differs from this polynomial by at most
-$\sum_p w_p\sum_{n\ge m_p}|h_p(n)|$ in $\ell^1$.
-The resulting finite-matrix bound is \lean{convex\_transfer\_variable\_ival}.
-
-Separate paper results in the Conjecture K monograph strengthen the common-response
-energy ellipsoid and reduce a joint-sector estimate to a specified pointwise remainder
-inequality. An exact rational checker verifies the conditional error budget, but
-the full pointwise inequality remains open. For the peak research profile, new
-paper and interval results cover every coefficient direction when $|w|\geq5/4$
-or $\sqrt{|A|^2+|B|^2}\leq1/512$, together with a directional exterior.
-They also give an unconditional retained joint estimate with error below
-$19\cdot10^{-6}$ on the restricted family $r_B=-2r_A$, under the monograph's
-stated energy caps, at the explicit remote trial with zero visible correction.
-These results were independently re-derived and replayed in review \#444 and are
-not premises of the Lean lower bound above.
-
-A separate scalar Edgeworth argument gives the same-variance remote deficit
-$D(q)\geq(7/50)\delta$ at the peak profile for $0<u\leq0.0463$
-and $\chi=\delta/u^2\leq10^{-10}$, and $D(q)\geq(11/100)\delta$ for every
-cubic shape at $u\leq10^{-5}$. Its explicit remainder and cutoffs have
-exact arithmetic checks; the analytic proof is author-only, pending independent
-review. On $0.03\leq u\leq0.0463$, $\chi\leq10^{-10}$ it also gives an exact
-retained A-core bound through the reviewed tilted remainder, with arbitrary
-sharing. With no A/B shells, the reviewed remote-core odd cost separately gives
-$\Lambda(q+O)\leq S-(7/50)\delta-(1988/47275)\|O\|^2$ on the small-$\chi$
-class, at every odd amplitude and sharing. These are separate subclasses;
-odd sectors over A/B cores remain open. Neither result is a premise of the Lean endpoint.
-
-\section{What exactly the computer checks}\label{sec:trust}
-For the six channels of the upper proof, Lean's kernel checks the Hardy-space disk and circle-mean contours of five
-of them (\lean{TaylorHardySound.lean}) and the rational tail comparisons directly. \lean{native\_decide} is used for the two bounded cell-map
-norm witnesses and their overlap tables, for the weighted head with the six
-lower bounds of the linear coefficients, and for the contour of the first channel
-(\path{Grothe/Upper/Certificate/}). Their soundness is proved in Lean.
-The bivariate channels of \path{Grothe/Upper/Bivariate/} have all their disk and sub-arc circle-mean contours and tail
-bounds checked in the kernel, adding \lean{native\_decide} checks for the resmoothed cell overlap table and for the
-mixed head and Parseval energy floors; the current root upper certificate in \path{Grothe/Upper/Weighted/} proves
-weighted-$L^2$ Wick-projection tail bounds and fast Laguerre/Chebyshev transform soundness in the kernel, with sharded
-\lean{native\_decide} checks under \path{Grothe/Upper/Weighted/Cert/} for the quartic contour and projected credit, the
-quartic and reflected fixed-point heads, the reflected cell, projection-energy and origin second-moment bounds, and
-the integer-cleared budget inequalities.
-The physical meaning and the error budget of each integer are proved in the kernel.
-The report of the upper proof alone is in \path{scratch/UpperAxioms.lean}.
-The discussion below records the lower certificates.
-\begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}\toprule
-\textbf{Proved in Lean, checked by the kernel} & \textbf{Finite computations (\lean{native\_decide})}\\\midrule
-\multicolumn{2}{@{}p{0.96\textwidth}@{}}{\raggedright\emph{Lower bound.}\newline
-\lean{HalfTilt.lower\_unconditional} gives the exact endpoint for every Grothendieck bound.
-The first part of \lean{main\_bounds} gives its strict rounding for $\KG$.}\\[2pt]
-The Gaussian witness and its vector value, finite-matrix transfer, amplitude reduction,
-the remote cubic identities, the sector and variation comparisons, the interpolation
-and matrix tests for the sector cover, and the soundness of the row and node checks.
-The low-amplitude and fixed-radius estimates use
-the node caps \lean{TailNodeCaps} (the 14 potentials $\Psi_r$ with the tail $\hat\nu$, defined in Lean, lie below their
-stored rational caps at the tabulated nodes): convexity of the potentials, the majorant of the pair potential with
-prices on a polar grid, verified interval tables, the exact $LDL^{\mathsf T}$ check, and for the localised nodes the
-coverage by constrained pieces and the S-lemma
-&
-The Rice, radial and slice enclosures, the sector slabs, vertices and interpolation grids,
-the scalar and spectral checks for rows 01--07 and 10--14, and the node-cap checks
-for all fourteen potentials, including localised pieces and chord nodes. The kernel checks the
-two tightened row laws and the joint prices.
-The node-cap facts live in computation-only modules; CI replays them from a verified build cache or, when their sources
-change, evaluates them on its own runner.\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The right-hand column lists finite computational inputs. Checks performed with \lean{native\_decide}
-run as compiled code and register an axiom named after the fact; these trust the Lean compiler and its runtime
-in addition to the kernel. Other finite calculations reduce in Lean's kernel and add no axiom. The analytic deductions use the standard axioms
-\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, together with the stated finite inputs.
-No step of either bound rests on a certificate that is checked outside Lean.
-
-The repository-wide audit covers the native facts listed in \path{data/axioms/native.txt}, read by \path{scripts/check_axioms.py}. These check, for the upper bound, the cell witnesses and overlap tables, the weighted head with the
-lower bounds of the linear coefficients, the contour of the first channel, the resmoothed cell overlap table and the mixed head with the Parseval energy floors of the bivariate preprocessors, and the sharded quartic and reflected head, tail, cell and budget checks of the weighted-$L^2$ projection certificate;
-for the lower bound, the row checks and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
-A separate entry in the audit checks the angular comparison for the perturbed cubic test.
-Its finite grid and survival probabilities are generated in \path{Grothe/LowerAnalytic/RadialTail/Table.lean}.
-The lower bound uses this comparison on the seven central intervals.
-The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
-No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
-The node-cap facts take about 340 CPU-hours in all, so CI replays them from a verified build cache.
-A hash of their computation sources is recorded with the cache. The numerical cap checker has its own precompiled library,
-\lean{GrotheCapsKernel}, whose constants retain the \lean{GrotheKernel} namespace.
-The digest is part of the build-cache key: when no verified cache matches, CI runs the same check on
-the self-hosted runner, which builds, audits and marks \path{.lake/build/caps-closure.sha} before saving
-the cache. That persistent build supplies later CI replay; no separate manual verification is needed.
-A digest alone is not verification. The node-cap facts import only computable definitions, the checker and rational
-data; their results are assembled for each row in \path{Grothe/LowerAnalytic/CapRowKK/Assembly.lean} and for all rows in
-\path{CapNodes.lean} (\path{docs/CAPS.md}).
-Thirteen algebraic facts for coupled complex modulus majorizers, finite descent and semiconvex chord
-assembly, using only the three standard axioms, and the generic response and quintic-transfer lemmas, which add no
-native facts, were proved in Lean. Their modules are archived: they are not built
-or checked by CI, and neither bound depends on them.
-
-\section{Discoveries along the way}\label{sec:discoveries}
-Status labels: \textbf{[Lean]} machine-checked in this repository; \textbf{[P]} written proof; \textbf{[P,C]} proof with an
-exact or interval-arithmetic certificate replayed independently; \textbf{[F]} floating-point evidence only.
-The Lean modules that serve neither bound have left the libraries. They were part of the
-build when these results were recorded; they are no longer built or checked by CI. Results whose Lean part is among them
-are marked \textbf{[Lean, archived]}: the modules on the fourth moment, the joint sixth moment, the fused Stein cuts and
-the arithmetic of the cubic ceiling are kept in \path{abandonware/}, and the others are in git history
-(\path{abandonware/README.md} gives the commit and the path). The written proofs of the cubic ceiling, of the
-fifth-chaos projection and of the separator for cubic preprocessors are in \path{research/}, under the
-\path{sources/} folders of \path{conjecture-K/}, \path{higher-degree/} and \path{upper-channels/}.
-
-Other upper-bound variants and their verification records are in git history only. Shared Gaussian phase identities
-and Laplace representations are part of the active build.
-
-\subsection{Common responses, common tails, and an architecture separator}
-\textbf{[P; supporting algebra in Lean, archived]} A symmetry-closed family of actual cubic responses has an exact
-five-mode first/cubic image and a fixed-size original-noise replica representation. It preserves the shared
-quadratic drivers: a scalar Gaussian used to describe a cubic's law must retain third-chaos noise correlation
-$\rho^3$, rather than acquire first-chaos correlation $\rho$.
-
-\textbf{[Lean, archived]} All correlation samples of a response pair use the same signed Hermite coefficients. Prices
-$a_i$ with $|\sum_i a_i\rho_i^{2k+1}|\le1$ for all $k\ge2$ bound the complete omitted absolute tail. A finite
-front and one geometric remainder budget certify every index. The resulting separator is linear in response
-columns, so it bounds whole convex pools, with explicit integration-error costs. Numerical pool screens
-still require certified input integrals; a favorable relaxation value is not an achievable rounding score.
-
-\textbf{[Lean, archived]} An exchange can retain the incumbent's signed coefficients with one error allowance.
-If $\sum_k|c_k-\widehat c_k|\le\xi$, then every admissible spectral price has error at most $\xi$,
-and the full reciprocal score satisfies $D(c)\ge D(\widehat c)-\xi$.
-The same coefficient error must not be charged independently at every sampled correlation.
-The current bounded phase-perturbation searches use this interface for discovery; their Gaussian
-integrals still require certification before they can improve either endpoint.
-
-\textbf{[P,C; polynomial certificate in Lean, archived]} The entire Gaussian-phase cubic-preprocessor family
-$H_{\rm phys}(A\rho+B\rho^3)$, $|A|+|B|\le1$, including arbitrary complex phases and convex mixtures,
-has full reciprocal score at most $0.71186$. Even the single-channel bound $1.404599395362$
-has reciprocal $0.7119464829\ldots$, above this ceiling.
-The separator is $\Re(c_0-\frac9{25}c_1-c_2-c_3)$; positive polynomial certificates handle all complex phases.
-Thus optimizing this class further cannot improve the current upper bound. General non-Gaussian cubic
-responses and nonlinear shared image fields are not excluded. The Gaussian-family coefficient extraction
-is a written application of the Gaussian phase identity; it is not connected end to end in Lean.
-
-\paragraph{Phase errors and exact symmetries [Lean, archived].}
-Phase alignment has an exact modulus-weighted quadratic defect. An unweighted
-degree-moment budget is unavailable: the phase coefficients satisfy
-$r_k\ge1/(4k(k+1))$ for $k\ge1$, so $\sum_k(2k+1)c_k=\infty$.
-Certificate comparison can instead align an anchor by a common isometry:
-if the measured blocks are transported with it and the remaining error is at
-most $e$, the complete energy-spectrum discrepancy is at most
-$2\|x\|e+e^2$. A pure symmetry has zero price, including its entire tail.
-The kernel is preserved only when its correlation operator is transported
-too; rotating only the response can change the anisotropic kernel used here.
-An additional polarized certificate prices the whole omitted energy change
-by $AB$, where $A,B$ bound the approximation errors of the response difference
-and sum by retained polynomials. These may be certified with positive
-squared-error integrals, avoiding subtraction of nearly equal moments in a
-residual Gram matrix. Two overlapping coordinate tests either keep the phase
-argument away from zero or resolve it by an affine polar chart. Lean checks
-the exact transformed Gaussian density and a Bernstein range enclosure.
-A symmetry-invariant cutoff preserves admissibility and costs at most its
-omitted mass in squared $L^2$ distance. This lets an upper construction use
-compact chart domains with an explicit full-spectrum allowance.
-An exact rational phase update has unit modulus for every real field, with
-a cancellation-free increment formula. A finite radius jet retains the radius
-and angle as independent polynomial variables until cancellations finish.
-Lean checks carry-free coefficient indexing, exact translation, and the
-finite remainder bound on complex patches. A norm-only homogeneous transport
-certificate also has a proved ceiling: its certified score cannot exceed
-$b/N^2$ when the anchor has norm $N>0$ and score at least $0\le b\le N^2$.
-This limits that certificate formula, not the corrected response's true score.
-The update assembly keeps the signed retained changes, passes the positive
-error price through contractive smoothing and the bivariate kernel, and
-connects the entire score to the transfer theorem. The reference error is
-the inherited anchor error plus finite weighted retained-data errors,
-charged once. These forty-seven Lean results change neither endpoint.
-The compact Gaussian integrals are not certified.
-
-\subsection{Inequalities for cubic Gaussian chaos}
-Throughout, $q$ is a circular cubic Wick polynomial (bidegree $(2,1)$) in any number of complex Gaussian variables,
-normalised by $\E|q|^2=1$, and $U=|q|^2$.
-\begin{itemize}
-\item \textbf{Sharp fourth moment [Lean; the real case archived].} Every real third-chaos variable satisfies $\E F^4\le93\,(\E F^2)^2$, with equality
- for $x^3-3x$. For the cubic kernel, write $N=\sum f^2$, $s=\|f\star f\|^2$ and
- $h=\|\operatorname{Sym}(f\star f)\|^2$. The Wick identity
- $\E F^4-3(\E F^2)^2=1296(s+3h/2)$, together with $\E F^2=6N$ and
- $h\le s\le N^2$, proves the bound directly, without a separate positivity premise
- on the Gaussian expectation. For a circular cubic, the complex contraction identities and Hilbert--Schmidt
- estimates instead give $\E U^2\le44$ at any dimension. Equality is attained by
- $Z(|Z|^2-2)/\sqrt2$ for a standard complex Gaussian $Z$; the equality calculation
- is analytic. The Lean theorem for the circular bound is \lean{Circular.fourth\_moment\_le\_variance}, in the build;
- the real bound is \lean{Chaos3.fourth\_le} in the archived module \lean{FourthMoment}.
- The circular bound implies $x\le\sqrt{42}$, while the certificate uses the larger range $x\le31/4$.
-\item \textbf{Sixth moment [Lean].} $\E U^3\le9m-12+C_6(m-2)^{3/2}$ with $m=\E U^2$ and $C_6=40.45313$. The Wick monomial mixed
- with Gaussian noise attains $40.295$, so the constant is sharp to $0.4\%$. The inequality is \emph{false} without circularity:
- two real cubics $He_3(x_0)/\sqrt{12}$, $He_3(x_1)/\sqrt{12}$ give $m=47$ and $\E U^3=13506>12622.55$.
-\item \textbf{The sixth cumulant as a sum over graphs [Lean].} The Wick identity for $\kappa_6$ of a cubic chaos is proved by
- expanding $\E F^2,\E F^4,\E F^6$ over closed cubic multigraphs, one Gaussian integration by parts per edge ($69+15+3$
- certified steps). The disconnected graphs cancel, and the six connected cubic multigraphs on six vertices give the tensor
- contractions.
-\item \textbf{Contraction-Gram budgets [Lean].} A new family of universal inequalities between the chaos components of $U$
- and of $q^2$. With $X=\Gamma(q,\bar q)/3-1$, $c=\Gamma(q,q)/3$, $r=\Re(c\bar q^2)/U$, $P=\E[XU]$, $Q=\E[rU]$, for example
- \[
-  \E X^2+\tfrac1{10}\E r^2\le\tfrac{34}{45}P-\tfrac1{18}Q .
- \]
- Each budget is certified by two positive semidefinite $2\times2$ Gram matrices of contractions of the coefficient tensor.
-\item \textbf{First moment [Lean].} $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for every nonzero circular cubic $q$, with the sharp
- constant $\sqrt\pi/2=0.8862$ of a complex Gaussian (\path{Grothe/Janson/}, used by the main proof through
- \path{ThirdChaosBridge.lean}). It follows from Janson's sharp real inequality $\E|F|\le\sqrt{2/\pi}\,\|F\|_2$ on the
- real Wiener chaos of every positive order, strict in every order at least two for $F\ne0$, averaged over the phase
- of $q$ (strict for a pair of positive total energy). The
- Lean proof is copied from the separate package \path{janson-chaos/} and uses no \lean{native\_decide}. An earlier
- proof for the third chaos alone, by a two-step Stein expansion near the Gaussian and kernel-checked sum-of-squares
- slabs in the fourth cumulant, together with its bounds $\sqrt{17}/5$ and the near-Gaussian slope, is in git history
- and \path{research/conjecture-K/}. An earlier route by exact dual
- certificates (pointwise majorants of $|q|$ from the two radial forms of the antiholomorphic Stein identity) gives
- $0.93$ (recorded in \path{research/conjecture-K/}; its Lean proof was removed after master commit
- \texttt{eb029b0f4}). The rows of the lower proof are still certified for $93/100$ and the constant
- $0.973612157$.
-\end{itemize}
-
-\paragraph{A common budget for the same tensor.}
-The two joint sixth-moment bounds share one tensor and scalar argument in
-\path{JointSixthCore.lean}: Hilbert--Schmidt and cubic-trace bounds, a completed
-square, and Young's inequality. The production cuts and parameterized refinements
-specialize that argument through the same real-to-complex normalization identities.
-The sixth moment and the Stein fluctuations cannot be optimized independently:
-both depend on the same contraction invariants. This connection is formalized
-in Lean, including the real/complex normalization and a finite checker that reserves
-part of the contraction budget before accepting a Stein cut. Signed reserve
-coefficients are retained. Ordinary and joint Gram budgets specialize one signed-reserve
-soundness theorem. Likewise, ordinary spectral cuts specialize the general shifted-cut
-theorem, and Stein and spectral nodes use the same polynomial-majorant integration lemma for an
-arbitrary integrable cut with nonnegative expectation. The spectral row checker accepts such nodes, each restricted
-to its proved kurtosis range, and the full checker and analytic bridge are in Lean; the spectral nodes of the rows of
-the lower bound cite only the separate budgets.
-Retaining the upper bound on the negative cumulant contraction yields a stronger
-parameterized moment family. An exact transport identity then upgrades a node's
-majorant when its budget permits a larger moment-cut weight, without a new
-half-line search. These two refinements were also formalized in Lean
-(archived modules \lean{JointSixth}, \lean{MomentLift}); the endpoint does not use them.
-The moment costs also admit a convex formulation with two $2\times2$ PSD blocks
-and linear constraints. An exact rational checker connects each accepted recipe
-to the actual cubic moment inequality, replacing the outer parameter grid.
-The checker and its exact scalar boundary were proved in Lean (archived modules
-\lean{MomentCone}, \lean{MomentConeBoundary}). For moment weight $w>0$ and
-$s_0$ cost $A>0$, the minimum $h_0$ cost is
-\[
- B_{\min}(w,A)=
- \begin{cases}
- 11781w/32+18225w^2/(4A),&11A\le360w,\\
- 198w+22500w^2/(A+40w),&11A\ge360w.
- \end{cases}
-\]
-Both branches have explicit feasible recipes. A three-rational checker for
-$(w,A,B)$ therefore replaces the auxiliary moment-cost variables, and the
-archived module connects its acceptance to the actual cubic on the checked node range. The
-contraction reserve and pointwise majorant still need their own exact checks.
-This is optimality within the certificate family; it does not identify all
-attainable response laws.
-
-
-\subsection{The remote functional}
-Let $L=z_1(a+b|z_1|^2)$ with the constants of the witness, and for a cubic $G$ put
-$\Lambda(G)=\E|L+G|+\E|L-G|-\E|G|^2/\epsilon$ and $S=\sup_v\{2\E|L+\sqrt vU|-v/\epsilon\}$, $U$ a complex Gaussian. The
-conjecture $\Lambda(G)\le S$ for all cubics (``Conjecture~K'') is the analytic heart of the lower bound.
-\begin{itemize}
-\item \textbf{A one-function reformulation [P].} Circular symmetry, $\E|W|=(\pi/2)\E|\Re W|$, and the identity $|a+b|+|a-b|=2\max(|a|,|b|)$ for real $a,b$ give exactly
- \[
-  \Lambda(G)=2\E|L|+\pi\,\E\bigl(|\Re G|-|\Re L|\bigr)_+-\E|G|^2/\epsilon,
- \]
- so $\sup_G\Lambda-2\E|L|=\sup_t\bigl[\tfrac{\pi^2\epsilon}{4}\|P_{2,1}t\|^2-\pi\E(|t|\,|\Re L|)\bigr]$ over real functions
- $|t|\le1$. All of the gain sits near the hyperplane $\Re z_1=0$.
-\item \textbf{The Gaussian is a strict local maximum [P,C].} At the Gaussian point every direction that involves $z_1$ has
- negative second variation, certified in interval arithmetic for seven sector coefficients. The Hessian's kernel is the
- entire $z_1$-independent cubic sector; a negative fourth-order term controls those genuine cubic directions.
-\item \textbf{The independent sector [P,C].} For every cubic $q$ not involving $z_1$, $\Lambda(q)<S+3.6\cdot10^{-7}$. Moment
- inequalities alone stall about $10^{-5}$ above $S$, because $h(x)=2\E|L+\sqrt x|$ is a Bernstein function and the
- three-moment relaxation is maximised by a two-point law [P]. Going below that floor needs the Stein and spectral cuts.
-\item \textbf{Two natural shortcuts are false [P,C].} $|q|^2$ does not dominate $\E|q|^2\cdot\mathrm{Exp}(1)$ in convex order,
- and there is no Gaussian Laplace domination: $Q=X(4(|X|^2-2)+3i(|Y|^2-1))/\sqrt{41}$ has $\E e^{-20|Q|^2}<0.0453<1/21$.
-\end{itemize}
-
-\subsection{Actual responses}
-Instead of bounding $\Lambda$ for all cubics, one can use that the cubic comes from a bounded response. Write $F$ for the
-cubic part of the response and $\mathcal N$ for the value of the witness on it.
-\begin{itemize}
-\item \textbf{Exact support [P].} The paired support $\frac12(\E|A+B|+\E|A-B|)$ is exactly the pointwise support function
- of the complex response set $\{(h,k)=(e^{i\alpha}\cos\theta,\,ie^{i\alpha}\sin\theta)\}$, because
- $(|A+B|+|A-B|)^2=4\max_\theta|A\cos\theta-iB\sin\theta|^2$.
-\item \textbf{Concentrated cubics are harmless [P,C].} At $\epsilon=1891/2500$ on the central rows $0.84\le t\le0.851$,
- $\mathcal N<0.71325<1/1.402$ whenever the cubic part of the response concentrates enough energy on a structured subspace:
- \begin{itemize}
- \item $80\%$ on one diagonal Wick direction;
- \item $90\%$ on one mixed monomial $X^2\bar Y$, or on a whole slice $\{X^2\bar A\}$;
- \item $93.5\%$, $96.2\%$, $97.6\%$, $99.2\%$ on any cubic in $2,3,4,6$ remote coordinates;
- \item $95.5\%$ to $99.95\%$ on $H_{2,0}(A)H_{0,1}(B)$ with $\dim A\le24$, via a sharp support theorem whose extremiser has law
-  $R_mG/\sqrt{m(m+1)}$, $R_m\sim\Gamma(m,1)$.
- \end{itemize}
- The remainder of the cubic may be arbitrary and fully coupled.
-\item \textbf{The obstruction to covering [P].} $Q_N=X_1(\sum_{j\le N}|X_j|^2-N-1)/\sqrt{N+1}$ keeps an influential direction
- while its projection onto every fixed-dimensional core tends to zero. So ``small core or Gaussian'' is not an exhaustive
- dichotomy.
-\item \textbf{How far from the benchmark structured cubics sit [F].} Remote-only payoffs relative to $S$:
- \begin{center}\small
- \begin{tabular}{@{}lccccccc@{}}\toprule
- sum of $N$ slices, $N=$ & 1 & 2 & 4 & 8 & 16 & 24 & $\infty$ (Gaussian)\\\midrule
- $S-\sup\Lambda$ ($10^{-3}$) & 1.68 & 1.42 & 1.08 & 0.73 & 0.43 & 0.32 & 0\\\bottomrule
- \end{tabular}
- \end{center}
- The tested concentrated cubics leave room of order $10^{-3}$; these diffuse sums approach the benchmark.
- This evidence does not classify all near-maximizers.
-\end{itemize}
-
-\paragraph{Response-penalty interface.}
-The weighted response Gram argument gives a price for the squares discarded by
-the raw lower row. Its Hilbert-space square completions and a consumer that
-allocates each square exactly once are formalized in
-\texttt{Lower/ResponsePenalty.lean};
-\texttt{VOf\_frame\_with\_penalty} connects the consumer to the witness identity.
-At the research peak profile the scalar h-only cut is greater than $10^{-4}$
-throughout $t\geq0.8456$, $D\geq0.04$, where $D$ is the weighted six-sector energy.
-The Gaussian Gram instantiation and a certificate that tracks $D$ are still
-required: the rows and the envelope of the lower bound do not, and these lemmas
-leave its endpoint unchanged.
-
+\paragraph{Profiles, quadrature and dilations.}
 For the cubic part with $\epsilon=756372/1000000$,
 \lean{HalfTiltSliceResult} uses the same radial cuts for three profiles.
 On each horizontal slice, summation by parts gives bounds for both signs
@@ -693,6 +366,250 @@ single-profile bounds give the pure cubic cap $17828386647/25000000000$.
 The phase-separation argument above uses the same Rice bounds to improve
 this cap after adding and normalizing the identity term.
 
+\subsection{The primal/dual viewpoint}
+For the real constant, Heilman, Jones and Malavolta proved an exact minimax: over rounding schemes $\mu$ with kernel
+coefficients $c_m(\mu)$ and Hermite projection games $Q=\sum_m q_m\Pi_m$,
+\[
+ \frac1{K_G}=\sup_\mu\Bigl[c_1(\mu)-\sum_{m\ge3}|c_m(\mu)|\Bigr]=\inf_Q\ \mathrm{OPT}(Q),
+\]
+The complex programme uses charge-one bidegrees. A global complex minimax identity is not established here;
+the two endpoint proofs use separate one-sided transfer theorems. An upper bound comes from a realizable kernel,
+and a lower bound from a game with a uniform scalar norm cap. Finite-pool duality alone does not certify either global claim.
+
+
+\section{What exactly the computer checks}\label{sec:trust}
+\emph{Upper bound.} The analytic weighted-$L^2$ Schur bounds, the rectangular and phase-split tails, the
+symmetric-power and dyadic Wick projection bounds, and the soundness of the fast Laguerre and Chebyshev transforms
+are proved and checked by the kernel (\path{Grothe/Upper/Weighted/}), as are the physical meaning and the error
+budget of each integer of the certificate. \lean{native\_decide} evaluates the Cayley harmonic bound
+(\lean{Grothe.Upper.Data.cayley\_harm\_ok}), the witness of the wide reflected cell map
+(\lean{Grothe.Upper.Data.wide\_tig\_sos\_ok}), and the sharded checks under \path{Grothe/Upper/Weighted/Cert/}: the
+quartic contour and projected credit, the quartic and reflected fixed-point heads, the reflected cell,
+projection-energy and origin second-moment bounds, and the integer-cleared budget inequalities.
+The report of the upper proof alone is in \path{scratch/UpperAxioms.lean}.
+
+\emph{Lower bound.} The table separates what the kernel checks from the finite computations.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}@{}}\toprule
+\textbf{Proved in Lean, checked by the kernel} & \textbf{Finite computations (\lean{native\_decide})}\\\midrule
+\multicolumn{2}{@{}p{0.96\textwidth}@{}}{\raggedright\emph{Lower bound.}\newline
+\lean{HalfTilt.lower\_unconditional} gives the exact endpoint for every Grothendieck bound.
+The first part of \lean{main\_bounds} gives its strict rounding for $\KG$.}\\[2pt]
+The Gaussian witness and its vector value, finite-matrix transfer, amplitude reduction,
+the remote cubic identities, the sector and variation comparisons, the interpolation
+and matrix tests for the sector cover, and the soundness of the row and node checks.
+The low-amplitude and fixed-radius estimates use
+the node caps \lean{TailNodeCaps} (the 14 potentials $\Psi_r$ with the tail $\hat\nu$, defined in Lean, lie below their
+stored rational caps at the tabulated nodes): convexity of the potentials, the majorant of the pair potential with
+prices on a polar grid, verified interval tables, the exact $LDL^{\mathsf T}$ check, and for the localised nodes the
+coverage by constrained pieces and the S-lemma
+&
+The Rice, radial and slice enclosures, the sector slabs, vertices and interpolation grids,
+the scalar and spectral checks for the twelve Stein rows 01--07 and 10--14, and the node-cap checks
+for all fourteen potentials, including localised pieces and chord nodes. (The
+two tightened row laws and the joint prices reduce in the kernel.)
+The node-cap facts live in computation-only modules; CI replays them from a verified build cache or, when their sources
+change, evaluates them on its own runner.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The right-hand column lists finite computational inputs. Checks performed with \lean{native\_decide}
+run as compiled code and register an axiom named after the fact; these trust the Lean compiler and its runtime
+in addition to the kernel. Other finite calculations reduce in Lean's kernel and add no axiom. The analytic deductions use the standard axioms
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, together with the stated finite inputs.
+No step of either bound rests on a certificate that is checked outside Lean.
+
+The repository-wide audit covers the native facts listed in \path{data/axioms/native.txt}, read by \path{scripts/check_axioms.py}. These check, for the upper bound, the two cell facts and the sharded weighted checks named above;
+for the lower bound, the row checks and the node caps (the range facts of the whole-fibre nodes, the coverage and piece facts of the localised nodes, and the chord facts).
+The list also still holds the facts of two earlier upper certificates (six channels, and bivariate preprocessors), whose modules remain in the library and are not used by \lean{main\_bounds}.
+A separate entry in the audit checks the angular comparison for the perturbed cubic test.
+Its finite grid and survival probabilities are generated in \path{Grothe/LowerAnalytic/RadialTail/Table.lean}.
+The lower bound uses this comparison on the seven central intervals.
+The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
+No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
+The node-cap facts take about 340 CPU-hours in all, so CI replays them from a build cache that it wrote itself, and
+uses the cache only when a digest of their sources matches; when the sources change it evaluates them again. The
+facts are assembled for each row in \path{Grothe/LowerAnalytic/CapRowKK/Assembly.lean} (one folder per row
+\texttt{KK}) and for all rows in \path{Grothe/LowerAnalytic/CapNodes.lean} (\path{docs/CAPS.md}).
+
+\section{Auxiliary results}\label{sec:aux}
+Three results obtained along the way have their own articles and their own Lean packages, each in its own folder of
+the repository and independent of the target \lean{Grothe}.
+
+\paragraph{Strictly below Haagerup's value (\texttt{haagerup-article/}).}
+Haagerup's 1987 paper proves $\KG<1.40490913\ldots$ and singles out a smaller number,
+$1/\gamma^\dagger=1.4045759346\ldots$ with $\gamma^\dagger=\int_0^{\pi/2}\cos^2t\,(1+\sin^2t)^{-1/2}\,dt$, as a
+plausible candidate for $\KG$. The article proves
+\[\KG\le1.40456<1/\gamma^\dagger,\]
+so $\KG$ is strictly below that value. The bound comes from a mixture of six Gaussian rounding channels, one of
+which rounds two complex coordinates. The package \path{haagerup-article/anc} depends on Mathlib only; its theorem
+\lean{Haagerup.constant\_lt\_inv\_gammaDagger} has no hypotheses and uses four \lean{native\_decide} computations.
+The article is frozen (\href{https://doi.org/10.5281/zenodo.25148968}{doi:10.5281/zenodo.25148968}). The upper bound
+of the present note is smaller and is proved by a different certificate.
+
+\paragraph{Janson's moment comparison for Gaussian chaos (\texttt{janson-chaos/}).}
+For $F$ in the real Wiener chaos of order $d\ge1$ and a standard Gaussian $Z$,
+\[\|F\|_p\le\|Z\|_p\,\|F\|_2\quad(1\le p<2),\qquad \|F\|_p\ge\|Z\|_p\,\|F\|_2\quad(p>2),\]
+with equality for $p\ne2$ if and only if $d=1$ or $F=0$. The Gaussian value is the supremum (respectively the
+infimum) in every order, approached by normalized sums of products of independent Gaussians; the same holds for
+vector and complex chaoses. For $1\le p<2$ this answers a question that Janson left open in \emph{Gaussian Hilbert
+Spaces} (1997). The Lean package proves the comparisons and their sharpness without \lean{native\_decide}
+(\href{https://doi.org/10.5281/zenodo.25166225}{doi:10.5281/zenodo.25166225}). The lower bound of this note uses the
+case $p=1$ for cubic chaoses.
+
+\paragraph{A $0.7301$ approximation for the quantum XY Hamiltonian (\texttt{quantum-xy/}).}
+For $H_w=\frac12\sum_{i,j}w_{ij}(I-X_iX_j-Y_iY_j)$ on a finite loopless graph with nonnegative weights, a randomized
+procedure (one vector semidefinite program, two maximum-weight matchings and finite random words) outputs a pure
+state $\Phi$ on blocks of one or two qubits with
+$\E\langle\Phi,H_w\Phi\rangle\ge\frac{7301}{10000}\langle\psi,H_w\psi\rangle$ for every unit state $\psi$. This is
+above the ratio $5/7$ that Apte, Parekh and Sud obtain with an exact maximum cut, and it uses no maximum-cut oracle.
+Lean proves the comparison (\path{quantum-xy/QuantumXY.lean}); the semidefinite and matching solvers are not
+formalized.
+
+\section{Discoveries along the way}\label{sec:discoveries}
+Status labels: \textbf{[Lean]} machine-checked in this repository; \textbf{[P]} written proof; \textbf{[P,C]} proof with an
+exact or interval-arithmetic certificate replayed independently; \textbf{[F]} floating-point evidence only.
+\textbf{[Lean, archived]} marks results whose Lean modules serve neither bound and have left the libraries: they are
+kept in \path{abandonware/} or in git history (\path{abandonware/README.md} gives the commit and the path) and are no
+longer built. The written proofs are in \path{research/}, under \path{research/conjecture-K/},
+\path{research/higher-degree/} and \path{research/upper-channels/}.
+
+
+\subsection{Common responses, common tails, and an architecture separator}
+\textbf{[Lean, archived]} All correlation samples of a response pair use the same signed Hermite coefficients. Prices
+$a_i$ with $|\sum_i a_i\rho_i^{2k+1}|\le1$ for all $k\ge2$ bound the complete omitted absolute tail. A finite
+front and one geometric remainder budget certify every index. The resulting separator is linear in response
+columns, so it bounds whole convex pools, with explicit integration-error costs. Numerical pool screens
+still require certified input integrals; a favorable relaxation value is not an achievable rounding score.
+
+\textbf{[P,C; polynomial certificate in Lean, archived]} The entire Gaussian-phase cubic-preprocessor family
+$H_{\rm phys}(A\rho+B\rho^3)$, $|A|+|B|\le1$, including arbitrary complex phases and convex mixtures,
+has full reciprocal score at most $0.71186$. The certified slope of the current mixture, $0.7120806\ldots$, is above
+this ceiling, so the current certificate lies outside this class.
+The separator is $\Re(c_0-\frac9{25}c_1-c_2-c_3)$; positive polynomial certificates handle all complex phases.
+Optimizing this class further therefore cannot improve the upper bound. General non-Gaussian cubic
+responses and nonlinear shared image fields are not excluded. The Gaussian-family coefficient extraction
+is a written application of the Gaussian phase identity; it is not connected end to end in Lean.
+
+\paragraph{Phase errors and exact symmetries [Lean, archived].}
+A further group of Lean results prices the change of a certificate under a perturbation of its response: an exact
+modulus-weighted defect for phase alignment, a zero price for exact symmetries, and a transport bound
+$2\|x\|e+e^2$ for an anchor moved by a common isometry with remaining error $e$. They change neither endpoint and
+their modules are archived.
+
+\subsection{Inequalities for cubic Gaussian chaos}
+Throughout, $q$ is a circular cubic Wick polynomial (bidegree $(2,1)$) in any number of complex Gaussian variables,
+normalised by $\E|q|^2=1$, and $U=|q|^2$.
+\begin{itemize}
+\item \textbf{Sharp fourth moment [Lean; the real case archived].} Every real third-chaos variable satisfies $\E F^4\le93\,(\E F^2)^2$, with equality
+ for $x^3-3x$. For the cubic kernel, write $N=\sum f^2$, $s=\|f\star f\|^2$ and
+ $h=\|\operatorname{Sym}(f\star f)\|^2$. The Wick identity
+ $\E F^4-3(\E F^2)^2=1296(s+3h/2)$, together with $\E F^2=6N$ and
+ $h\le s\le N^2$, proves the bound directly, without a separate positivity premise
+ on the Gaussian expectation. For a circular cubic, the complex contraction identities and Hilbert--Schmidt
+ estimates instead give $\E U^2\le44$ at any dimension. Equality is attained by
+ $Z(|Z|^2-2)/\sqrt2$ for a standard complex Gaussian $Z$; the equality calculation
+ is analytic. The Lean theorem for the circular bound is \lean{Circular.fourth\_moment\_le\_variance}, in the build;
+ the real bound is \lean{Chaos3.fourth\_le} in the archived module \lean{FourthMoment}.
+ The circular bound implies $x\le\sqrt{42}$, while the certificate uses the larger range $x\le31/4$.
+\item \textbf{Sixth moment [Lean].} $\E U^3\le9m-12+C_6(m-2)^{3/2}$ with $m=\E U^2$ and $C_6=40.45313$. The Wick monomial mixed
+ with Gaussian noise attains $40.295$, so the constant is sharp to $0.4\%$. The inequality is \emph{false} without circularity:
+ two real cubics $He_3(x_0)/\sqrt{12}$, $He_3(x_1)/\sqrt{12}$ give $m=47$ and $\E U^3=13506>12622.55$.
+\item \textbf{The sixth cumulant as a sum over graphs [Lean].} The Wick identity for $\kappa_6$ of a cubic chaos is proved by
+ expanding $\E F^2,\E F^4,\E F^6$ over closed cubic multigraphs, one Gaussian integration by parts per edge ($69+15+3$
+ certified steps). The disconnected graphs cancel, and the six connected cubic multigraphs on six vertices give the tensor
+ contractions.
+\item \textbf{Contraction-Gram budgets [Lean].} A new family of universal inequalities between the chaos components of $U$
+ and of $q^2$. With $X=\Gamma(q,\bar q)/3-1$, $c=\Gamma(q,q)/3$, $r=\Re(c\bar q^2)/U$, $P=\E[XU]$, $Q=\E[rU]$, for example
+ \[
+  \E X^2+\tfrac1{10}\E r^2\le\tfrac{34}{45}P-\tfrac1{18}Q .
+ \]
+ Each budget is certified by two positive semidefinite $2\times2$ Gram matrices of contractions of the coefficient tensor.
+\item \textbf{First moment [Lean].} $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for every nonzero circular cubic $q$, with the sharp
+ constant $\sqrt\pi/2=0.8862$ of a complex Gaussian (\path{Grothe/Janson/}, used by the main proof through
+ \path{Grothe/LowerAnalytic/ThirdChaosBridge.lean}). It follows from Janson's sharp real inequality $\E|F|\le\sqrt{2/\pi}\,\|F\|_2$ on the
+ real Wiener chaos of every positive order, strict in every order at least two for $F\ne0$, averaged over the phase
+ of $q$ (strict for a pair of positive total energy). The
+ Lean proof is copied from the separate package \path{janson-chaos/} (Section~\ref{sec:aux}) and uses no
+ \lean{native\_decide}. The node-cap rows of the lower proof are still certified for the weaker constants $93/100$ and
+ $0.973612157$; the fixed-radius Stein estimates of row~4 use $\sqrt\pi/2$.
+\end{itemize}
+
+\paragraph{A common budget for the same tensor.}
+The two joint sixth-moment bounds share one tensor and scalar argument in
+\path{Grothe/LowerAnalytic/JointSixthCore.lean}: Hilbert--Schmidt and cubic-trace bounds, a completed
+square, and Young's inequality. The production cuts and parameterized refinements
+specialize that argument through the same real-to-complex normalization identities.
+The sixth moment and the Stein fluctuations cannot be optimized independently:
+both depend on the same contraction invariants. This connection is formalized
+in Lean, including the real/complex normalization and a finite checker that reserves
+part of the contraction budget before accepting a Stein cut. Signed reserve
+coefficients are retained. Ordinary and joint Gram budgets specialize one signed-reserve
+soundness theorem. Likewise, ordinary spectral cuts specialize the general shifted-cut
+theorem, and Stein and spectral nodes use the same polynomial-majorant integration lemma for an
+arbitrary integrable cut with nonnegative expectation. The spectral row checker accepts such nodes, each restricted
+to its proved kurtosis range, and the full checker and analytic bridge are in Lean; the spectral nodes of the rows of
+the lower bound cite only the separate budgets.
+Two refinements of this argument (a stronger parameterized moment family and a convex formulation of the moment
+costs with an exact rational checker) were also formalized; their modules are archived and the endpoint does not use
+them.
+
+
+
+\subsection{The remote functional}
+Let $L=z_1(a+b|z_1|^2)$ with the constants of the witness, and for a cubic $G$ put
+$\Lambda(G)=\E|L+G|+\E|L-G|-\E|G|^2/\epsilon$ and $S=\sup_v\{2\E|L+\sqrt vU|-v/\epsilon\}$, $U$ a complex Gaussian. The
+conjecture $\Lambda(G)\le S$ for all cubics (``Conjecture~K'') is the analytic heart of the lower bound.
+\begin{itemize}
+\item \textbf{A one-function reformulation [P].} Circular symmetry, $\E|W|=(\pi/2)\E|\Re W|$, and the identity $|a+b|+|a-b|=2\max(|a|,|b|)$ for real $a,b$ give exactly
+ \[
+  \Lambda(G)=2\E|L|+\pi\,\E\bigl(|\Re G|-|\Re L|\bigr)_+-\E|G|^2/\epsilon,
+ \]
+ so $\sup_G\Lambda-2\E|L|=\sup_t\bigl[\tfrac{\pi^2\epsilon}{4}\|P_{2,1}t\|^2-\pi\E(|t|\,|\Re L|)\bigr]$ over real functions
+ $|t|\le1$. All of the gain sits near the hyperplane $\Re z_1=0$.
+\item \textbf{The Gaussian is a strict local maximum [P,C].} At the Gaussian point every direction that involves $z_1$ has
+ negative second variation, certified in interval arithmetic for seven sector coefficients. The Hessian's kernel is the
+ entire $z_1$-independent cubic sector; a negative fourth-order term controls those genuine cubic directions.
+\item \textbf{The independent sector [P,C].} For every cubic $q$ not involving $z_1$, $\Lambda(q)<S+3.6\cdot10^{-7}$. Moment
+ inequalities alone stall about $10^{-5}$ above $S$, because $h(x)=2\E|L+\sqrt x|$ is a Bernstein function and the
+ three-moment relaxation is maximised by a two-point law [P]. Going below that floor needs the Stein and spectral cuts.
+\item \textbf{Two natural shortcuts are false [P,C].} $|q|^2$ does not dominate $\E|q|^2\cdot\mathrm{Exp}(1)$ in convex order,
+ and there is no Gaussian Laplace domination: $Q=X(4(|X|^2-2)+3i(|Y|^2-1))/\sqrt{41}$ has $\E e^{-20|Q|^2}<0.0453<1/21$.
+\end{itemize}
+
+\subsection{Actual responses}
+Instead of bounding $\Lambda$ for all cubics, one can use that the cubic comes from a bounded response. Write $F$ for the
+cubic part of the response and $\mathcal N$ for the value of the witness on it.
+\begin{itemize}
+\item \textbf{Exact support [P].} The paired support $\frac12(\E|A+B|+\E|A-B|)$ is exactly the pointwise support function
+ of the complex response set $\{(h,k)=(e^{i\alpha}\cos\theta,\,ie^{i\alpha}\sin\theta)\}$, because
+ $(|A+B|+|A-B|)^2=4\max_\theta|A\cos\theta-iB\sin\theta|^2$.
+\item \textbf{Concentrated cubics are harmless [P,C].} For an earlier witness, $\epsilon=1891/2500$, on the central rows $0.84\le t\le0.851$,
+ $\mathcal N<0.71325<1/1.402$ whenever the cubic part of the response concentrates enough energy on a structured subspace:
+ \begin{itemize}
+ \item $80\%$ on one diagonal Wick direction;
+ \item $90\%$ on one mixed monomial $X^2\bar Y$, or on a whole slice $\{X^2\bar A\}$;
+ \item $93.5\%$, $96.2\%$, $97.6\%$, $99.2\%$ on any cubic in $2,3,4,6$ remote coordinates;
+ \item $95.5\%$ to $99.95\%$ on $H_{2,0}(A)H_{0,1}(B)$ with $\dim A\le24$, via a sharp support theorem whose extremiser has law
+  $R_mG/\sqrt{m(m+1)}$, $R_m\sim\Gamma(m,1)$.
+ \end{itemize}
+ The remainder of the cubic may be arbitrary and fully coupled.
+\item \textbf{The obstruction to covering [P].} $Q_N=X_1(\sum_{j\le N}|X_j|^2-N-1)/\sqrt{N+1}$ keeps an influential direction
+ while its projection onto every fixed-dimensional core tends to zero. So ``small core or Gaussian'' is not an exhaustive
+ dichotomy.
+\item \textbf{How far from the benchmark structured cubics sit [F].} Remote-only payoffs relative to $S$:
+ \begin{center}\small
+ \begin{tabular}{@{}lccccccc@{}}\toprule
+ sum of $N$ slices, $N=$ & 1 & 2 & 4 & 8 & 16 & 24 & $\infty$ (Gaussian)\\\midrule
+ $S-\sup\Lambda$ ($10^{-3}$) & 1.68 & 1.42 & 1.08 & 0.73 & 0.43 & 0.32 & 0\\\bottomrule
+ \end{tabular}
+ \end{center}
+ The tested concentrated cubics leave room of order $10^{-3}$; these diffuse sums approach the benchmark.
+ This evidence does not classify all near-maximizers.
+\end{itemize}
+
+
 \subsection{Limits of the witness method}
 \begin{itemize}
 \item \textbf{Ceilings [P,C] and [Lean, archived].} Actual finite Gaussian responses give the scalar cubic family a
@@ -711,7 +628,7 @@ this cap after adding and normalizing the identity term.
  transfer, in every Gaussian dimension, to compact operators on the sphere with the same bounded responses and the same
  shared drivers; the numerical bounds are unchanged. The dual operator can then be truncated with a rigorous error: the
  cubic multiplier tail and the signed cap assembly are proved in Lean (\lean{SphericalTransfer.cubic\_tail\_32\_12},
- \lean{global\_cap\_from\_truncation}; archived module); the analytic bridge is a written proof
+ \lean{global\_cap\_from\_truncation}; in git history); the analytic bridge is a written proof
  (\path{research/conjecture-K/sources/manuscript/legacy/global-response/spherical-dual-transfer.tex}). But
  the operator has no square-integrable kernel: its multiplicity-weighted squared coefficients grow like $r^7$. So no
  Hilbert--Schmidt-type certificate can control it, and direct coefficient optimisation is impractical (about
@@ -732,7 +649,7 @@ Already the first two Fourier rows of length three have $Q=4$ and $V=3\sqrt2$.
 The sharp factor with $n\ge2$ columns is $n\sin(\pi/(2n))/\sqrt2$.
 Its square is the sharp binary Bell bias ratio for real positive semidefinite
 coefficient matrices of size $n$ and rank at most two
-[written proofs, \path{docs/TwoSettings.tex}].
+[P, \path{docs/TwoSettings.tex}].
 
 In unrestricted sizes the tracial ratio $\sup_{A\ne0} V(A)/U(A)$ is at least
 $262000/196477>4/3$ [\path{docs/MatrixPhase.tex}]. Here the Gaussian witness
@@ -745,11 +662,11 @@ are in the written proof. These comparisons leave the bounds on $\KG$ unchanged.
 \section{Why the gap is hard}
 \paragraph{The witness class caps the lower bound.} A game supported on degrees $\{1,3\}$ sees only the cubic constraint on
 roundings. Even a perfect evaluation of the norm of $P_{1,0}-\epsilon P_{2,1}$ cannot certify more than $1.4022581233$
-(the certified family ceiling above). An identity tail, as in the auxiliary witness $T_0$, acts pointwise and
-raises this ceiling only to about $1.40248$ in the model [F]. Proved obstructions are known for higher degrees: every
-game of degree $\le5$ is capped at $1.4036705$, and every game of degree $\le7$ at $1.4044895$, both below Haagerup's
-value. Reaching the upper
-end of the interval therefore needs games of degree $\ge9$; in the real case the certified game uses all odd degrees up to
+(the certified family ceiling above). The proved bound $1.402258124$ already exceeds this by $7\cdot10^{-10}$, through
+the identity term $\nu I$ of the witness; a full identity tail acts pointwise and raises the ceiling only to about
+$1.40248$ in the model [F]. Every game of degree $\le5$ is capped at $1.4036705$ (proved). For degree $\le7$ the proved
+cap $1.4044895$ is above the current upper bound, and the model value of the best such game is $1.404113$ [F]. On
+that evidence, closing the gap needs games of degree $\ge9$; in the real case the certified game uses all odd degrees up to
 $21$.
 
 \paragraph{Certifying higher degree is the real bottleneck.} Two different certificate architectures, gated rows and
@@ -763,8 +680,8 @@ the cubic sector, and $0.724753$ when they are driven by independent copies; the
 So a higher-degree certificate must let one remote residual feed several degrees through the visible coordinate. The cubic
 rows already do this for their degree-3 sectors; extending them to the degree-5 companions of the same residual is the
 next construction [F]. For one degree-5 game with a capped cubic weight such rows are computed
-(\path{research/higher-degree/}, ledger rows~4.11--4.18; exact, by one author): they give $1.402$ if a sector inequality
-holds on each row, and that inequality is open in several parts.
+(\path{research/higher-degree/}, ledger rows~4.11--4.18; exact, by one author), conditionally on a sector inequality
+on each row that is open in several parts.
 
 \paragraph{Why the complex case is harder than the real one.} For real $\pm1$ responses, $h=\frac12(f+g)$ and
 $k=\frac12(f-g)$ have disjoint supports, so the two sides of a game decouple at every degree. For complex unimodular
@@ -775,24 +692,24 @@ independent, have identical marginals and covariances, but $\E[\bar r\,q|q|^2]$ 
 in the second.
 
 \section{Open problems}
-Work is tracked as GitHub issues of the repository: the open epics are \#22 (a better lower bound) and \#34 (research
-plans). Three epics are closed: \#12 (unconditional lower bound: the first part of \lean{main\_bounds}), \#17 (inputs of the upper bound:
-a bound below the earlier threshold $1.404599395362$, by the single-channel proof that has since been removed) and \#29 (build infrastructure).
+Work is tracked as GitHub issues of the repository; the research plans are collected in epic \#34, and the organised
+records of each problem are in \path{research/}.
 \begin{enumerate}
 \item Certify a game of degree $\ge5$ with a \emph{multi-grade fibre}: one bounded function of the visible coordinate and one
- remote direction per degree, so that the cross-degree coupling is kept. This is the route to a lower bound above $1.402$,
- then $1.403$. A design (\path{research/higher-degree/}, [N]) finds that, for the game of degree $5$ that it studies, a lossy
- all-sector inequality with error up to about $6\cdot10^{-4}$ per row suffices for $1.402$. That game needs a radius
- bound $0.916$ on the cubic chaos, which the sharp radius $\sqrt\pi/2=0.8862$ now gives; the game with a smaller cubic weight that has a
- conditional certificate leaves $3.7\cdot10^{-4}$ at its binding rows. The current gated rows lose several times that.
+ remote direction per degree, so that the cross-degree coupling is kept. This is the route beyond the ceiling of
+ cubic games (about $1.40226$, or $1.40248$ with an identity tail in the model), towards $1.403$. A design
+ (\path{research/higher-degree/}, [F]) studies one game of degree $5$; it needs a radius bound $0.916$ on the cubic
+ chaos, which the sharp radius $\sqrt\pi/2=0.8862$ gives. The current gated rows lose several times the room that
+ game leaves.
 \item Run a complex primal/dual search, alternating linear programs over games of degree $\le D$ and pools of roundings, to
  locate $\KG$ to about $10^{-4}$ using higher-degree games. A first search
- (\path{research/higher-degree/}, [N]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
- degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4043353147$. No rounding built from the binding responses
- beats Haagerup's $\gamma_H$ within that family. The independent multi-channel comparison is stated above.
-\item Use the sharp first-moment bound $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials, now proved
- (\path{Grothe/Janson/}). The rows of the lower proof are still certified for the radius $93/100$ and the constant
- $0.973612157$; recertifying them for $0.8863$ shrinks their scale ranges by $5$ to $9\%$, and the bound removes the cap
+ (\path{research/higher-degree/}, [F]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
+ degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4043353147$ in the model. No rounding built from the binding
+ responses has slope above $\gamma^\dagger$ within that family; the certified mixture of Section~\ref{sec:upper} lies outside it.
+\item Use the sharp first-moment bound $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials
+ (\path{Grothe/Janson/}) throughout. The fixed-radius Stein estimates of row~4 already use $\sqrt\pi/2$; the node-cap
+ rows are still certified for the radius $93/100$ and the constant
+ $0.973612157$. Recertifying them for $0.8863$ shrinks their scale ranges by $5$ to $9\%$, and the bound removes the cap
  that the first moment put on the cubic weight of a degree-5 game (item~1).
  Equivalently, $P_{2,1}$ is extremal for the complex
  little Grothendieck inequality; the real analogue for the third Hermite projection is the real inequality above
@@ -803,8 +720,9 @@ a bound below the earlier threshold $1.404599395362$, by the single-channel proo
 \section*{How this was made}
 The constructions and certificates were found by several AI research systems working on a shared manuscript, cross-checking
 each other's packages by independent replay. The endpoint theorems have no hypotheses; what their proofs rest on is
-listed in Section~\ref{sec:trust}, and their axioms are audited in CI. The discoveries labelled [P] and [C] also include paper proofs
-and external exact or interval certificates; they are not all formalized in Lean. Selected written proofs and reproducible certificate records accompany the repository; the larger working manuscript is maintained separately.
+listed in Section~\ref{sec:trust}, and their axioms are audited in CI. The results labelled [P] and [P,C] in
+Section~\ref{sec:discoveries} are written proofs and external exact or interval certificates; they are not all
+formalized in Lean. The written proofs and certificate records are in \path{research/}.
 
 \clearpage
 \section*{References}
