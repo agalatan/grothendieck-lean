@@ -76,9 +76,9 @@ theorem tendsto_boundary : Tendsto f.slope (𝓝[>] 1) (𝓝 (∫ x, f.G 1 x ∂
     have hh : Continuous (fun t ↦ f.h t x) := hc _
     have ha : Continuous (fun t ↦ f.a t x) := hc _
     have hr : Continuous (fun t ↦ (f.reg t : ℂ)) := by unfold reg; fun_prop
-    apply ContinuousAt.continuousWithinAt
-    exact ha.continuousAt.mul (((continuous_conj.comp hh).pow 2).continuousAt.div
-      ((hh.mul (continuous_conj.comp hh)).add hr).continuousAt (f.denom le_rfl x))
+    exact (ha.continuousAt.mul (((continuous_conj.comp hh).pow 2).continuousAt.div
+      ((hh.mul (continuous_conj.comp hh)).add hr).continuousAt
+        (f.denom le_rfl x))).continuousWithinAt
   have hr := (continuous_re.continuousAt.tendsto.comp hlim).div
     ((tendsto_id.mono_left nhdsWithin_le_nhds).pow f.d) (by simp)
   simpa only [Function.comp_def, id_eq, one_pow, div_one] using! hr

@@ -79,9 +79,7 @@ theorem pair_moment_compare {F G : MvPolynomial (Fin n) ℝ}
     pair_reference] at h
   refine ⟨h.1, fun hd' hp' hv ↦ h.2 hd' hp' ?_⟩
   by_contra! hz
-  have hzF : F = 0 := hz 0
-  have hzG : G = 0 := hz 1
-  simp [hzF, hzG] at hv
+  simp [show F = 0 from hz 0, show G = 0 from hz 1] at hv
 
 /-- Every mixed complex Wick bidegree of positive total order satisfies
 the modulus comparison. Strictness refers to the resulting Wick polynomial. -/
@@ -140,8 +138,7 @@ private lemma radial_gamma_integral {p : ℝ} (hp : 0 ≤ p) :
     (∫ r in Ioi (0 : ℝ), r * (Real.exp (-r ^ 2 / 2) * (r / √2) ^ p)) = Real.Gamma (1 + p / 2) := by
   let φ : ℝ → ℝ := fun r ↦ r ^ 2 / 2
   have hderiv : ∀ r ∈ Ioi (0 : ℝ), HasDerivWithinAt φ r (Ioi 0) r := fun r _ ↦ by
-    have h := (hasDerivAt_pow 2 r).div_const (2 : ℝ)
-    convert h.hasDerivWithinAt using 1
+    convert ((hasDerivAt_pow 2 r).div_const (2 : ℝ)).hasDerivWithinAt using 1
     ring
   have hinj : InjOn φ (Ioi 0) := fun r₁ hr₁ r₂ hr₂ he ↦ by
     have hsq : r₁ ^ 2 = r₂ ^ 2 := by dsimp [φ] at he; linarith
@@ -160,15 +157,13 @@ private lemma radial_gamma_integral {p : ℝ} (hp : 0 ≤ p) :
     (fun u ↦ Real.exp (-u) * u ^ (p / 2))
   rw [himg] at hsub
   rw [Real.Gamma_eq_integral (by positivity : 0 < 1 + p / 2)]
-  have hexp : (1 + p / 2) - 1 = p / 2 := by ring
-  rw [hexp, hsub]
+  rw [show (1 + p / 2) - 1 = p / 2 by ring, hsub]
   refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
   have hr0 : 0 < r := hr
   simp only [abs_of_pos hr0, smul_eq_mul, φ]
   have hpow : (r ^ 2 / 2) ^ (p / 2) = (r / √2) ^ p := by
-    have h1 : r ^ 2 / 2 = (r / √2) ^ 2 := by
-      rw [div_pow, Real.sq_sqrt zero_le_two]
-    rw [h1, ← Real.rpow_natCast (r / √2) 2,
+    rw [show r ^ 2 / 2 = (r / √2) ^ 2 by rw [div_pow, Real.sq_sqrt zero_le_two],
+      ← Real.rpow_natCast (r / √2) 2,
       ← Real.rpow_mul (by positivity : 0 ≤ r / √2)]
     ring_nf
   rw [hpow, show -(r ^ 2 / 2) = -r ^ 2 / 2 by ring]
@@ -189,10 +184,7 @@ theorem integral_norm_stdComplexCoord_rpow (hp : 0 ≤ p) :
         nlinarith [abs_nonneg q.1, abs_nonneg q.2, sq_abs q.1, sq_abs q.2]
       have hs := Real.sqrt_le_sqrt hsq
       rw [Real.sqrt_sq (by positivity)] at hs
-      have h2 : (1 : ℝ) ≤ √2 := by
-        rw [← Real.sqrt_one]
-        exact Real.sqrt_le_sqrt one_le_two
-      exact (div_le_self (Real.sqrt_nonneg _) h2).trans hs
+      exact (div_le_self (Real.sqrt_nonneg _) Real.one_lt_sqrt_two.le).trans hs
     calc (√(q.1 ^ 2 + q.2 ^ 2) / √2) ^ p
       _ ≤ (|q.1| + |q.2|) ^ p := Real.rpow_le_rpow (by positivity) hrad hp
       _ ≤ (2 * max |q.1| |q.2|) ^ p :=
@@ -301,8 +293,7 @@ theorem integral_norm_stdComplexCoord_rpow (hp : 0 ≤ p) :
     integral_const_mul, radial_gamma_integral hp, setIntegral_const,
     Real.volume_real_Ioo_of_le (by linarith [Real.pi_pos])]
   simp only [smul_eq_mul, mul_one]
-  have hlen : Real.pi - -Real.pi = 2 * Real.pi := by ring
-  rw [hlen]
+  rw [show Real.pi - -Real.pi = 2 * Real.pi by ring]
   have hpi_ne : (2 * Real.pi) ≠ 0 := by positivity
   field_simp
 

@@ -259,8 +259,7 @@ lemma test_sandwich (hF : WienerChaos d F) (hf : Continuous f) (hM : ∀ s, |f s
   have hpK : ∀ s, 0 ≤ s →
       |∑ i : Fin 2, ![1, ε] i * ![Moments.smooth f, Density.bump 1] i s| ≤ M + ε * 2 := by
     intro s hs
-    simp only [Fin.sum_univ_two]
-    simp only [Fin.isValue, Matrix.cons_val_zero, one_mul, Matrix.cons_val_one,
+    simp only [Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, one_mul, Matrix.cons_val_one,
       Matrix.cons_val_fin_one]
     refine (abs_add_le _ _).trans (add_le_add (hsK s hs) ?_)
     rw [abs_mul, abs_of_pos hε]
@@ -292,7 +291,6 @@ lemma test_intervalIntegrable (hF : WienerChaos d F) (hf : Continuous f) (hM : �
     (measurable_testReg hsm).aestronglyMeasurable ?_
   rw [ae_restrict_iff' measurableSet_Ioc]
   refine Eventually.of_forall fun r hr ↦ ?_
-  have hi := integrable_test hF hsm hsK hr.1 hr.2
   have hB0 : ∀ x, 0 ≤ B x := fun x ↦ (sq_nonneg _).trans (hBle 1 one_pos le_rfl x)
   unfold testReg
   rw [Real.norm_eq_abs, abs_mul, abs_of_pos hr.1]
@@ -305,10 +303,7 @@ lemma test_intervalIntegrable (hF : WienerChaos d F) (hf : Continuous f) (hM : �
     exact mul_le_mul (hBle r hr.1 hr.2 x) (planarWith_abs_le hsK _ _ _ _) (abs_nonneg _)
       (hB0 x)
   rw [integral_mul_const] at h1
-  have hC : 0 ≤ (∫ x, B x ∂law n) * M :=
-    mul_nonneg (integral_nonneg hB0) ((abs_nonneg _).trans (hM 0))
-  calc r * _ ≤ 1 * ((∫ x, B x ∂law n) * M) := mul_le_mul hr.2 h1 (abs_nonneg _) zero_le_one
-    _ = _ := one_mul _
+  exact (mul_le_mul hr.2 h1 (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
 
 end test
 
@@ -521,8 +516,7 @@ lemma cutoff_concentrated {b δ : ℝ} {J f : ℝ → ℝ} (hJ : ∀ x, HasDeriv
   mass := by
     have hd : ∀ x ∈ uIcc b (b + δ), HasDerivAt (fun c ↦ J (c ^ 2)) (2 * x * f (x ^ 2)) x := by
       intro x _
-      have := (hJ (x ^ 2)).comp x (hasDerivAt_pow 2 x)
-      exact this.congr_deriv (by rw [show (2 : ℕ) - 1 = 1 from rfl, pow_one]; push_cast; ring)
+      exact ((hJ (x ^ 2)).comp x (hasDerivAt_pow 2 x)).congr_deriv (by rw [show (2 : ℕ) - 1 = 1 from rfl, pow_one]; push_cast; ring)
     have hi : IntervalIntegrable (fun c ↦ 2 * c * f (c ^ 2)) volume b (b + δ) :=
       (by fun_prop : Continuous fun c ↦ 2 * c * f (c ^ 2)).intervalIntegrable _ _
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hi, hhi _ le_rfl, hlo _ le_rfl]
@@ -543,9 +537,8 @@ lemma densMax_fresh (hd : 0 < d) (hr : 0 < r) (hr1 : r < 1) :
       4 / √(2 * π) * (1 - r) ^ (-(1 / 2 : ℝ)) := by
   have he := sqrt_fresh (d := d) hr hr1.le
   have hp := Real.pi_pos
-  have hs : 0 < √(1 - r ^ (2 * d)) := Real.sqrt_pos.mpr (by
-    have : r ^ (2 * d) < 1 := pow_lt_one₀ hr.le hr1 (by omega)
-    linarith)
+  have hs : 0 < √(1 - r ^ (2 * d)) :=
+    Real.sqrt_pos.mpr (sub_pos.mpr (pow_lt_one₀ hr.le hr1 (by omega)))
   have hq : 0 < √(2 * π) := Real.sqrt_pos.mpr (by positivity)
   have h1 : 4 * π * Density.densMax (freshRe d r) (freshIm d r) =
       4 / √(2 * π) * (1 / √(1 - r ^ (2 * d))) := by
@@ -669,7 +662,6 @@ lemma test_tendsto (hF : WienerChaos d F) (hd : 0 < d) {b : ℝ} (hb : 0 < b) {�
       (𝓝 (∫ r in (0 : ℝ)..1, b / 2 * shellCore F d b r)) := by
   obtain ⟨B, hB, hBle⟩ := liftA_envelope hF
   have hB0 : ∀ x, 0 ≤ B x := fun x ↦ (sq_nonneg _).trans (hBle 1 one_pos le_rfl x)
-  have hBi : 0 ≤ ∫ x, B x ∂law n := integral_nonneg hB0
   set C := (∫ x, B x ∂law n) * ((b + 1) * (4 / √(2 * π)) / 2)
   refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
     (fun r ↦ C * (1 - r) ^ (-(1 / 2 : ℝ))) ?_ ?_ (bound_integrable C) ?_
@@ -679,7 +671,6 @@ lemma test_tendsto (hF : WienerChaos d F) (hd : 0 < d) {b : ℝ} (hb : 0 < b) {�
     filter_upwards [ae_ne_one] with r hr1 hr
     rw [uIoc_of_le zero_le_one] at hr
     have hlt : r < 1 := lt_of_le_of_ne hr.2 hr1
-    have hp : 0 ≤ (1 - r) ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg (by linarith) _
     unfold testReg
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos hr.1]
     have hin : |∫ x, ‖liftA F d r x‖ ^ 2 * Density.planarWith (Moments.smooth (g k))
@@ -691,9 +682,6 @@ lemma test_tendsto (hF : WienerChaos d F) (hd : 0 < d) {b : ℝ} (hb : 0 < b) {�
       exact mul_le_mul (hBle r hr.1 hr.2 x)
         (test_abs_le hd hb (hδ k) (hδ1 k) (hg k) (hM k) hr.1 hlt _) (abs_nonneg _) (hB0 x)
     rw [integral_mul_const] at hin
-    have hq : 0 ≤ (∫ x, B x ∂law n) * ((b + 1) * (4 / √(2 * π) * (1 - r) ^ (-(1 / 2 : ℝ))) / 2) :=
-      mul_nonneg hBi (div_nonneg (mul_nonneg (by linarith)
-        (mul_nonneg (by positivity) hp)) zero_le_two)
     calc r * _ ≤ 1 * ((∫ x, B x ∂law n) *
           ((b + 1) * (4 / √(2 * π) * (1 - r) ^ (-(1 / 2 : ℝ))) / 2)) :=
           mul_le_mul hr.2 hin (abs_nonneg _) zero_le_one
@@ -758,9 +746,6 @@ lemma shellCore_abs_le (hd : 0 < d) {B : Sample n → ℝ} (hB0 : ∀ x, 0 ≤ B
     exact mul_le_mul (hBle r hr hr1.le x) ((shell_abs_le _ _ _ _ _).trans hK) (abs_nonneg _)
       (hB0 x)
   rw [integral_mul_const] at hin
-  have hp : 0 ≤ (1 - r) ^ (-(1 / 2 : ℝ)) := Real.rpow_nonneg (by linarith) _
-  have hq : 0 ≤ (∫ x, B x ∂law n) * (4 / √(2 * π) * (1 - r) ^ (-(1 / 2 : ℝ))) :=
-    mul_nonneg (integral_nonneg hB0) (mul_nonneg (by positivity) hp)
   calc r * _ ≤ 1 * ((∫ x, B x ∂law n) * (4 / √(2 * π) * (1 - r) ^ (-(1 / 2 : ℝ)))) :=
         mul_le_mul hr1.le hin (abs_nonneg _) zero_le_one
     _ = _ := by ring
@@ -813,9 +798,8 @@ lemma shell_zero (m₀ s₀ m₁ s₁ : ℝ) :
 /-- At radius zero the shell integrand is a multiple of the limiting density at the origin. -/
 lemma shellCore_zero (hd : 0 < d) (hr : 0 < r) (hr1 : r < 1) :
     shellCore F d 0 r = 4 / √(2 * π) * densityLim F d r := by
-  have hs : 0 < √(1 - r ^ (2 * d)) := Real.sqrt_pos.mpr (by
-    have : r ^ (2 * d) < 1 := pow_lt_one₀ hr.le hr1 (by omega)
-    linarith)
+  have hs : 0 < √(1 - r ^ (2 * d)) :=
+    Real.sqrt_pos.mpr (sub_pos.mpr (pow_lt_one₀ hr.le hr1 (by omega)))
   have hq : 0 < √(2 * π) := Real.sqrt_pos.mpr (by positivity)
   have hp := Real.pi_pos
   have h : ∀ z : ℂ, Density.shell z.re (freshRe d r) z.im (freshIm d r) 0 =

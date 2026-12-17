@@ -34,9 +34,7 @@ private theorem continuous_integral_abs_L2 (μ : Measure Ω) [IsFiniteMeasure μ
     filter_upwards [Lp.coeFn_abs f, Lp.coeFn_const 2 μ (1 : ℝ)] with ω ha hc
     rw [Real.inner_apply, ha, hc, Function.const_apply, mul_one]
   rw [he]
-  have ha : Continuous (fun f : Lp ℝ 2 μ ↦ |f|) := continuous_id.sup continuous_neg
-  have hc : Continuous (fun _ : Lp ℝ 2 μ ↦ Lp.const 2 μ (1 : ℝ)) := continuous_const
-  exact ha.inner hc
+  exact (continuous_id.sup continuous_neg).inner continuous_const
 
 private theorem integral_abs_pullback {E : Type*} [MeasurableSpace E] {ν : Measure E}
     {T : Ω → E} (hT : MeasurePreserving T μ ν) (g : Lp ℝ 2 ν) :

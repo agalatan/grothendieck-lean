@@ -50,8 +50,7 @@ theorem integral_polar {g : E3 → ℝ} (hg : Integrable g) :
     exact congrArg g this
   have hGi : Integrable G (surface.prod (Measure.volumeIoiPow 2)) := by
     rw [← hmp.integrable_comp_emb (Homeomorph.measurableEmbedding h)]
-    have he : G ∘ h = g ∘ Subtype.val := funext hG
-    rw [he, ← integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl]
+    rw [show G ∘ h = g ∘ Subtype.val from funext hG, ← integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl]
     exact hg.integrableOn
   calc ∫ w, g w = ∫ x : ({0}ᶜ : Set E3), g x ∂((volume : Measure E3).comap Subtype.val) := by
         rw [integral_subtype_comap (measurableSet_singleton _).compl,
@@ -336,9 +335,7 @@ private lemma conc_Ioi (hb : 0 < b) (hδ : 0 < δ) (h : Concentrated f b δ) (T 
     rcases le_or_gt c b with h1 | h1
     · rw [h.low _ (pow_le_pow_left₀ hc0.le h1 2)]
       ring
-    · have h2 : b + δ < c := by
-        by_contra h3
-        exact hc.2 ⟨h1, not_lt.mp h3⟩
+    · have h2 : b + δ < c := not_le.mp fun h3 ↦ hc.2 ⟨h1, h3⟩
       rw [h.high _ (pow_le_pow_left₀ (by linarith) h2.le 2)]
       ring
 
@@ -363,9 +360,7 @@ theorem conc_close (hb : 0 < b) (hδ : 0 < δ) (h : Concentrated f b δ) {T : �
     rw [h1, intervalIntegral.integral_sub i1 i2, intervalIntegral.integral_mul_const,
       h.mass, one_mul]
   rw [← heq]
-  have hle := intervalIntegral.abs_integral_le_integral_abs (μ := volume) (f := fun c ↦
-    2 * c * f (c ^ 2) * ((c * T c - b * T b) / 2)) hbd
-  refine hle.trans ?_
+  refine (intervalIntegral.abs_integral_le_integral_abs hbd).trans ?_
   have hmono : (∫ c in b..b + δ, |2 * c * f (c ^ 2) * ((c * T c - b * T b) / 2)|) ≤
       ∫ c in b..b + δ, 2 * c * f (c ^ 2) * (η / 2) := by
     refine intervalIntegral.integral_mono_on hbd ?_ ((hfc.mul continuous_const).intervalIntegrable
@@ -395,10 +390,9 @@ theorem conc_bound (hb : 0 < b) (hδ : 0 < δ) (h : Concentrated f b δ) {T : �
     have hf0 := h.nonneg (c ^ 2)
     have hK0 : 0 ≤ K := (abs_nonneg _).trans (hK 0)
     rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg c), abs_of_nonneg hf0]
-    have h1 : |T c| ≤ K := hK c
     have h2 : c ≤ b + δ := hc.2
     have : c ^ 2 * (f (c ^ 2) * |T c|) ≤ c ^ 2 * (f (c ^ 2) * K) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1 hf0) (sq_nonneg c)
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hK c) hf0) (sq_nonneg c)
     nlinarith [mul_nonneg (mul_nonneg hc0 hf0) hK0]
   refine hmono.trans_eq ?_
   rw [intervalIntegral.integral_mul_const, h.mass, one_mul]

@@ -103,14 +103,10 @@ theorem janson_moments_countable (hd : 0 < d) (hf : f ∈ Core.countableWienerCh
   refine ⟨fun hle ↦ ?_, fun hge ↦ ?_, Core.moment_compare_countable_eq_iff hd hf hp⟩
   · rcases eq_or_lt_of_le hle with rfl | hlt
     · exact le_of_eq ((Core.moment_compare_countable_eq_iff hd hf hp).mpr (Or.inl rfl))
-    · have hneg : p - 2 < 0 := sub_lt_zero.mpr hlt
-      have hsub := nonpos_of_mul_nonneg_right hc hneg
-      exact sub_nonpos.mp hsub
+    · exact sub_nonpos.mp (nonpos_of_mul_nonneg_right hc (sub_lt_zero.mpr hlt))
   · rcases eq_or_lt_of_le hge with h2 | hgt
     · exact le_of_eq ((Core.moment_compare_countable_eq_iff hd hf hp).mpr (Or.inl h2.symm)).symm
-    · have hpos : 0 < p - 2 := sub_pos.mpr hgt
-      have hsub := nonneg_of_mul_nonneg_right hc hpos
-      exact sub_nonneg.mp hsub
+    · exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hc (sub_pos.mpr hgt))
 
 end scalar_countable
 
@@ -164,12 +160,10 @@ theorem projection_variance_countable_eq (U : Fin m → Lp ℝ 2 μ) (a : Fin m 
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     ring
-  rw [integral_congr_ae hae]
-  rw [integral_finsetSum _ fun i _ ↦
+  rw [integral_congr_ae hae, integral_finsetSum _ fun i _ ↦
     integrable_finsetSum _ fun j _ ↦ (integrable_mul_Lp (U i) (U j)).const_mul _]
   simp_rw [fun i ↦ integral_finsetSum Finset.univ fun j _ ↦
-    (integrable_mul_Lp (U i) (U j)).const_mul (a i * a j)]
-  simp_rw [integral_const_mul]
+    (integrable_mul_Lp (U i) (U j)).const_mul (a i * a j), integral_const_mul]
   simp only [dotProduct, mulVec, Matrix.of_apply]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Finset.mul_sum]
@@ -235,14 +229,11 @@ private lemma quadForm_integrable_gaussian (C : Matrix (Fin m) (Fin m) ℝ)
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     ring
-  have hnn (a : Fin m → ℝ) : 0 ≤ eval a P := by
-    rw [hev]
-    exact hC_nn a
+  have hnn (a : Fin m → ℝ) : 0 ≤ eval a P := hev a ▸ hC_nn a
   have hn (k : ℕ) : Integrable (fun a ↦ eval a P ^ k) (Core.stdGaussian m) := by
     simpa only [map_pow] using Core.integrable_eval (P ^ k)
-  have hi := Core.Moments.integrable_abs_rpow_of_nat (p := 1 / 2 * p) (by linarith)
-    (MvPolynomial.continuous_eval P).measurable hn
-  refine hi.congr (Eventually.of_forall fun a ↦ ?_)
+  refine (Core.Moments.integrable_abs_rpow_of_nat (p := 1 / 2 * p) (by linarith)
+    (MvPolynomial.continuous_eval P).measurable hn).congr (Eventually.of_forall fun a ↦ ?_)
   dsimp only
   rw [abs_of_nonneg (hnn a), Real.rpow_mul (hnn a), Real.sqrt_eq_rpow, hev]
 
@@ -380,10 +371,7 @@ theorem vector_moment_trace_countable {U : Fin m → Lp ℝ 2 μ} (hm : 0 < m) (
     exact add_nonneg h₁.1 h₂.1
   · rw [hsplit]
     exact add_pos_of_pos_of_nonneg (h₁.2 hd' hp' hn) h₂.1
-  · have hne : (p - 2) * (Y_val - Z_val) ≠ 0 := fun h ↦ by
-      rcases h₂.2.mp h with h | h
-      · exact hp' h
-      · exact hC h
+  · have hne : (p - 2) * (Y_val - Z_val) ≠ 0 := fun h ↦ (h₂.2.mp h).elim hp' hC
     rw [hsplit]
     exact add_pos_of_nonneg_of_pos h₁.1 (lt_of_le_of_ne h₂.1 (Ne.symm hne))
 
@@ -442,9 +430,7 @@ theorem pair_moment_compare_countable (hd : 0 < d)
     href] at h
   refine ⟨h.1, fun hd' hp' he ↦ h.2 hd' hp' ?_⟩
   by_contra! hz
-  have hf0 : f = 0 := hz 0
-  have hg0 : g = 0 := hz 1
-  simp [hf0, hg0] at he
+  simp [show f = 0 from hz 0, show g = 0 from hz 1] at he
 
 /-- Two-component complex chaos moment comparison on `ℋ_d` written explicitly with Euler's
 Gamma function `Γ(1 + p / 2)` (Section 5 of the paper). -/
@@ -467,14 +453,11 @@ theorem pair_l1_countable (hd : 0 < d)
         (∫ ω, √(f ω ^ 2 + g ω ^ 2) ∂μ) < √Real.pi / 2 * √(‖f‖ ^ 2 + ‖g‖ ^ 2)) := by
   have h := pair_moment_compare_countable_gamma (p := 1) hd hf hg le_rfl
   have hgamma : Real.Gamma (1 + (1 : ℝ) / 2) = √Real.pi / 2 := by
-    have h32 : (1 : ℝ) + 1 / 2 = 1 / 2 + 1 := by ring
-    rw [h32, Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
+    rw [show (1 : ℝ) + 1 / 2 = 1 / 2 + 1 by ring, Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
     ring
   simp only [Real.rpow_one, hgamma, show ((1 : ℝ) - 2) = -1 by norm_num, neg_one_mul,
     neg_nonneg, sub_nonpos, neg_pos, sub_neg] at h
-  have hcomm : √(‖f‖ ^ 2 + ‖g‖ ^ 2) * (√Real.pi / 2) =
-      √Real.pi / 2 * √(‖f‖ ^ 2 + ‖g‖ ^ 2) := mul_comm _ _
-  rw [hcomm] at h
+  rw [mul_comm (√(‖f‖ ^ 2 + ‖g‖ ^ 2))] at h
   exact ⟨h.1, fun hd' he ↦ h.2 hd' (by norm_num) he⟩
 
 end complex_countable

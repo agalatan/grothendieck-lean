@@ -114,12 +114,8 @@ private lemma mul_X_mem_hermiteSpanLe (i : Fin N) {k : ℕ} {P : MvPolynomial (F
         have hsum := sum_update_eq α i m
         omega
   · simp [(hermiteSpanLe N (k + 1)).zero_mem]
-  · intro p q _ _ hp hq
-    rw [add_mul]
-    exact (hermiteSpanLe N (k + 1)).add_mem hp hq
-  · intro c p _ hp
-    rw [smul_mul_assoc]
-    exact (hermiteSpanLe N (k + 1)).smul_mem c hp
+  · exact fun p q _ _ hp hq ↦ add_mul p q (X i) ▸ (hermiteSpanLe N (k + 1)).add_mem hp hq
+  · exact fun c p _ hp ↦ smul_mul_assoc c p (X i) ▸ (hermiteSpanLe N (k + 1)).smul_mem c hp
 
 private lemma monomial_mem_hermiteSpanLe :
     ∀ (k : ℕ) (s : Fin N →₀ ℕ) (a : ℝ),
@@ -139,7 +135,7 @@ private lemma monomial_mem_hermiteSpanLe :
     have hm : (monomial 0 a : MvPolynomial (Fin N) ℝ) = a • hermiteProduct 0 := by
       rw [h0, Algebra.smul_def, mul_one]; rfl
     rw [hm]
-    refine (hermiteSpanLe N 0).smul_mem a (Submodule.subset_span ⟨0, by simp, rfl⟩)
+    exact (hermiteSpanLe N 0).smul_mem a (Submodule.subset_span ⟨0, by simp, rfl⟩)
   | k + 1, s, a, hs => by
     rcases Nat.of_le_succ hs with hle | heq
     · exact hermiteSpanLe_mono (Nat.le_succ k) (monomial_mem_hermiteSpanLe k s a hle)
@@ -263,8 +259,8 @@ theorem gaussE_pow_four_le_of_totalDegree_le {M : ℕ} {P : MvPolynomial (Fin N)
     refine Finset.sum_congr rfl fun m hm ↦ ?_
     rw [Finset.mul_sum, map_sum, Finset.sum_eq_single m]
     · rw [sq]
-    · intro j _ hjm; exact horth m j hjm.symm
-    · intro hm'; exact absurd hm hm'
+    · exact fun j _ hjm ↦ horth m j hjm.symm
+    · exact fun hm' ↦ absurd hm hm'
   have hpt (x : Fin N → ℝ) :
       eval x (P ^ 4) ≤
         eval x (C ((M + 1 : ℝ) ^ 3) * ∑ m ∈ Finset.range (M + 1), (piece m ^ 2) ^ 2) := by
@@ -309,8 +305,7 @@ theorem gaussE_pow_four_le_of_totalDegree_le {M : ℕ} {P : MvPolynomial (Fin N)
           mul_le_mul_of_nonneg_right hpow (sq_nonneg _)
   have hsum_sq : (∑ m ∈ Finset.range (M + 1), gaussE N (piece m ^ 2) ^ 2) ≤
       (∑ m ∈ Finset.range (M + 1), gaussE N (piece m ^ 2)) ^ 2 :=
-    Finset.sum_sq_le_sq_sum_of_nonneg fun m _ ↦ by
-      rw [sq]; exact gaussE_mul_self_nonneg (piece m)
+    Finset.sum_sq_le_sq_sum_of_nonneg fun m _ ↦ sq (piece m) ▸ gaussE_mul_self_nonneg (piece m)
   calc gaussE N (P ^ 4)
     _ ≤ (M + 1 : ℝ) ^ 3 * ∑ m ∈ Finset.range (M + 1), gaussE N ((piece m ^ 2) ^ 2) := hint
     _ ≤ (M + 1 : ℝ) ^ 3 * ∑ m ∈ Finset.range (M + 1), ((9 : ℝ) ^ M * gaussE N (piece m ^ 2) ^ 2) :=
@@ -577,11 +572,10 @@ theorem scaledAmplitude_fourth_le {F : MvPolynomial (Fin n) ℝ} (hd : 1 < d)
   have hU4 := gaussE_pow_four_le_of_totalDegree_le hU_deg
   have hV4 := gaussE_pow_four_le_of_totalDegree_le hV_deg
   have hm_eq : ((2 * d - 2 : ℕ) : ℝ) + 1 = ((2 * d - 1 : ℕ) : ℝ) := by
-    have : 2 * d - 2 + 1 = 2 * d - 1 := by omega
-    exact_mod_cast this
+    exact_mod_cast (by omega : 2 * d - 2 + 1 = 2 * d - 1)
   rw [hm_eq] at hU4 hV4
-  have hU2_nn : 0 ≤ gaussE (n + n) (U ^ 2) := by rw [sq]; exact gaussE_mul_self_nonneg U
-  have hV2_nn : 0 ≤ gaussE (n + n) (V ^ 2) := by rw [sq]; exact gaussE_mul_self_nonneg V
+  have hU2_nn : 0 ≤ gaussE (n + n) (U ^ 2) := sq U ▸ gaussE_mul_self_nonneg U
+  have hV2_nn : 0 ≤ gaussE (n + n) (V ^ 2) := sq V ▸ gaussE_mul_self_nonneg V
   have hsq_sum : gaussE (n + n) (U ^ 2) ^ 2 + gaussE (n + n) (V ^ 2) ^ 2 ≤
       (gaussE (n + n) (U ^ 2) + gaussE (n + n) (V ^ 2)) ^ 2 := by nlinarith
   rw [h2_eq]
@@ -647,8 +641,7 @@ private lemma gaussE_gam_sub_mul_hermite2 {F : MvPolynomial (Fin n) ℝ} (hF : W
     rw [mul_comm (ouL (F ^ 2)), hE.ibp_ouL, hE.ibp_ouL, show gam (X i ^ 2 - 1) (F ^ 2) =
       gam (F ^ 2) (X i ^ 2 - 1) from Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _]
   have hQ_eig : ouL ((X i : MvPolynomial (Fin n) ℝ) ^ 2 - 1) = -C 2 * (X i ^ 2 - 1) := by
-    have he := hQ_chaos.2
-    simpa [Chaos.ornsteinUhlenbeck, ouL_apply, map_ofNat] using he
+    simpa [Chaos.ornsteinUhlenbeck, ouL_apply, map_ofNat] using hQ_chaos.2
   have hcalc : 2 * gaussE n (gam F F * (X i ^ 2 - 1)) =
       (2 * (d : ℝ) - 2) * gaussE n (F ^ 2 * (X i ^ 2 - 1)) := by
     calc 2 * gaussE n (gam F F * (X i ^ 2 - 1))
@@ -723,9 +716,8 @@ theorem scaledAmplitude_second_ge {F : MvPolynomial (Fin n) ℝ} (hF : WienerCha
     dsimp
     rw [norm_mul, Complex.norm_conj, ← sq]
   have hint_PQ : Integrable (fun p ↦ (Entropy.liftVal P r⁻¹ p * conj (Entropy.liftVal Q r⁻¹ p)).re)
-      (Entropy.law n) := by
-    have h := (hregP.mul hregQ.conj).integrable ht_mem
-    exact Complex.reCLM.integrable_comp h
+      (Entropy.law n) :=
+    Complex.reCLM.integrable_comp ((hregP.mul hregQ.conj).integrable ht_mem)
   have hre_int : (∫ p, (Entropy.liftVal P r⁻¹ p * conj (Entropy.liftVal Q r⁻¹ p)).re
       ∂Entropy.law n) = I_val := by
     have hc : (∫ p, Entropy.liftVal P r⁻¹ p * conj (Entropy.liftVal Q r⁻¹ p)
@@ -881,10 +873,8 @@ private lemma paley_zygmund_exp_lower {α : Type*} [MeasurableSpace α] {ν : Me
     by_cases hx : x ∈ B
     · have : x ∉ Bᶜ := fun hc ↦ hc hx
       simp [indBc, Set.indicator_of_notMem this, hQ_nn x]
-    · have hgt : M < Q x := not_le.mp hx
-      have : x ∈ Bᶜ := hx
-      simp only [indBc, Set.indicator_of_mem this, mul_one]
-      exact hgt.le
+    · simp only [indBc, Set.indicator_of_mem (show x ∈ Bᶜ from hx), mul_one]
+      exact (not_le.mp hx).le
   have hBc_le : (∫ x, indBc x ∂ν) ≤ 1 / (8 * C_Z) := by
     have h := integral_mono (hindBc_int.const_mul M) hQ_int hmarkov_pt
     rw [integral_const_mul] at h
@@ -900,8 +890,7 @@ private lemma paley_zygmund_exp_lower {α : Type*} [MeasurableSpace α] {ν : Me
     by_cases hxA : x ∈ A
     · by_cases hxB : x ∈ B
       · simp [indA, indAB, indBc, hxA, hxB]
-      · have hxBc : x ∈ Bᶜ := hxB
-        simp [indA, indAB, indBc, hxA, hxB, hxBc]
+      · simp [indA, indAB, indBc, hxA, hxB]
     · have h1 : 0 ≤ indAB x := Set.indicator_nonneg (fun _ _ ↦ zero_le_one) x
       have h2 : 0 ≤ indBc x := Set.indicator_nonneg (fun _ _ ↦ zero_le_one) x
       simp only [indA, Set.indicator_of_notMem hxA]
@@ -918,8 +907,7 @@ private lemma paley_zygmund_exp_lower {α : Type*} [MeasurableSpace α] {ν : Me
     refine hZ_int.mono' hm.aestronglyMeasurable (Eventually.of_forall fun x ↦ ?_)
     have hexp_le : Real.exp (-Q x) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hQ_nn x])
     rw [Real.norm_of_nonneg (mul_nonneg (hZ_nn x) (Real.exp_nonneg _))]
-    calc Z x * Real.exp (-Q x) ≤ Z x * 1 := mul_le_mul_of_nonneg_left hexp_le (hZ_nn x)
-      _ = Z x := mul_one _
+    exact mul_le_of_le_one_right (hZ_nn x) hexp_le
   have hlow_pt (x : α) : (m / 2 * Real.exp (-M)) * indAB x ≤ Z x * Real.exp (-Q x) := by
     by_cases hx : x ∈ A ∩ B
     · simp only [indAB, Set.indicator_of_mem hx, mul_one]
@@ -948,12 +936,8 @@ def sphereFloorConst (d : ℕ) : ℝ :=
 theorem sphereFloorConst_pos {d : ℕ} (hd : 1 < d) : 0 < sphereFloorConst d := by
   unfold sphereFloorConst
   dsimp only
-  have hd_sub : (0 : ℝ) < (d : ℝ) - 1 := by
-    have : (1 : ℝ) < (d : ℝ) := Nat.one_lt_cast.mpr hd
-    linarith
-  have h2d : 0 < ((2 * d - 1 : ℕ) : ℝ) := by
-    have : 0 < 2 * d - 1 := by omega
-    exact Nat.cast_pos.mpr this
+  have hd_sub : (0 : ℝ) < (d : ℝ) - 1 := sub_pos.mpr (Nat.one_lt_cast.mpr hd)
+  have h2d : 0 < ((2 * d - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
   have hpi := Real.pi_pos
   positivity
 
@@ -963,14 +947,10 @@ private lemma sphereDensity_integrable_and_upper {d : ℕ} {r : ℝ} (hd : 0 < d
         Chaos.sphereDensity d r ζ (b • (θ : EuclideanSpace ℝ (Fin 3)))) Chaos.sphereMeasure ∧
       (∫ θ, Chaos.sphereDensity d r ζ (b • (θ : EuclideanSpace ℝ (Fin 3)))
           ∂Chaos.sphereMeasure) ≤ (π * √(2 * π) * √(1 - r ^ (2 * d)))⁻¹ := by
-  have h1_sub_pos : 0 < 1 - r ^ d := by
-    have : r ^ d < 1 := pow_lt_one₀ hr0.le hr1 hd.ne'
-    linarith
+  have h1_sub_pos : 0 < 1 - r ^ d := sub_pos.mpr (pow_lt_one₀ hr0.le hr1 hd.ne')
   have h1_add_pos : 0 < 1 + r ^ d := by positivity
-  have h1_sub_2d_pos : 0 < √(1 - r ^ (2 * d)) := by
-    apply Real.sqrt_pos.mpr
-    have : r ^ (2 * d) < 1 := pow_lt_one₀ hr0.le hr1 (by omega)
-    linarith
+  have h1_sub_2d_pos : 0 < √(1 - r ^ (2 * d)) :=
+    Real.sqrt_pos.mpr (sub_pos.mpr (pow_lt_one₀ hr0.le hr1 (by omega)))
   have hpi := Real.pi_pos
   have hub_pt (θ : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
       Chaos.sphereDensity d r ζ (b • (θ : EuclideanSpace ℝ (Fin 3))) ≤
@@ -1031,10 +1011,8 @@ private lemma sphereDensity_lower_mid {d : ℕ} {r : ℝ} (hd : 1 < d) (hr0 : 0 
     rw [Real.sqrt_le_one]
     have : 0 ≤ r ^ (2 * d) := pow_nonneg hr0.le _
     linarith
-  have h1_sub_2d_pos : 0 < √(1 - r ^ (2 * d)) := by
-    apply Real.sqrt_pos.mpr
-    have : r ^ (2 * d) < 1 := pow_lt_one₀ hr0.le hr1 (by omega)
-    linarith
+  have h1_sub_2d_pos : 0 < √(1 - r ^ (2 * d)) :=
+    Real.sqrt_pos.mpr (sub_pos.mpr (pow_lt_one₀ hr0.le hr1 (by omega)))
   set Qζ : ℝ := 2 * (ζ.re ^ 2 / (1 - r ^ d) + ζ.im ^ 2 / (1 + r ^ d))
   have hθ_le : ∀ θ : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
       (Real.exp (-(32 * b ^ 2 / 7)) / (π * √(2 * π))) * Real.exp (-Qζ) ≤
@@ -1117,10 +1095,7 @@ theorem sphereSide_ge_coord_sq {F : MvPolynomial (Fin n) ℝ} (hd : 1 < d) (hF :
   let C_Z : ℝ := 2 * ((2 * d - 1 : ℕ) : ℝ) ^ 3 * (9 : ℝ) ^ (2 * d - 2)
   have hCZ1 : 1 ≤ C_Z := by
     dsimp [C_Z]
-    have h1 : (1 : ℝ) ≤ ((2 * d - 1 : ℕ) : ℝ) ^ 3 := by
-      have : 1 ≤ 2 * d - 1 := by omega
-      have hc : (1 : ℝ) ≤ ((2 * d - 1 : ℕ) : ℝ) := Nat.one_le_cast.mpr this
-      exact one_le_pow₀ hc
+    have h1 : (1 : ℝ) ≤ ((2 * d - 1 : ℕ) : ℝ) ^ 3 := one_le_pow₀ (Nat.one_le_cast.mpr (by omega))
     have h2 : (1 : ℝ) ≤ (9 : ℝ) ^ (2 * d - 2) := one_le_pow₀ (by norm_num)
     nlinarith
   have h_nonneg_int : ∀ r ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ Chaos.sphereIntegrand d F b r := by
@@ -1170,7 +1145,7 @@ theorem sphereSide_ge_coord_sq {F : MvPolynomial (Fin n) ℝ} (hd : 1 < d) (hF :
         Complex.continuous_ofReal.comp ((continuous_apply j).comp continuous_fst)
       have hy : Continuous (fun p : (Fin n → ℝ) × (Fin n → ℝ) ↦ (p.2 j : ℂ)) :=
         Complex.continuous_ofReal.comp ((continuous_apply j).comp continuous_snd)
-      exact ((continuous_const.mul hx).add ((continuous_const).mul hy))
+      exact (continuous_const.mul hx).add (continuous_const.mul hy)
     have hcont_eval (P : MvPolynomial (Fin n) ℂ) :
         Continuous (fun p : (Fin n → ℝ) × (Fin n → ℝ) ↦ eval (Chaos.liftPoint r p.1 p.2) P) := by
       induction P using MvPolynomial.induction_on with
@@ -1332,10 +1307,8 @@ theorem sphereSide_ge_coord_sq {F : MvPolynomial (Fin n) ℝ} (hd : 1 < d) (hF :
           (Real.continuous_exp.measurable.comp hQ_cont.measurable.neg)).aestronglyMeasurable)
         (Eventually.of_forall fun p ↦ by
           rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (Real.exp_nonneg _))]
-          calc Z p * Real.exp (-Q p) ≤ Z p * 1 :=
-                mul_le_mul_of_nonneg_left
-                  (Real.exp_le_one_iff.mpr (by linarith [hQ_nn p])) (sq_nonneg _)
-            _ = Z p := mul_one _)
+          exact mul_le_of_le_one_right (sq_nonneg _)
+            (Real.exp_le_one_iff.mpr (by linarith [hQ_nn p])))
     have h_p_int : (Real.exp (-(32 * b ^ 2 / 7)) / (π * √(2 * π))) *
         (∫ p, Z p * Real.exp (-Q p) ∂ν) ≤
         ∫ p, Z p * ∫ θ, Chaos.sphereDensity d r (Chaos.scaledLift d F r p.1 p.2)
@@ -1355,9 +1328,8 @@ theorem sphereSide_ge_coord_sq {F : MvPolynomial (Fin n) ℝ} (hd : 1 < d) (hF :
           gaussE n (F ^ 2 * (X i ^ 2 - 1)) ^ 2 ≤
           ((d : ℝ) - 1) ^ 2 / 2 * r ^ (2 * d - 4) *
             gaussE n (F ^ 2 * (X i ^ 2 - 1)) ^ 2 := by
-        have hd_nn : 0 ≤ ((d : ℝ) - 1) ^ 2 / 2 := by positivity
-        have hsq_nn : 0 ≤ gaussE n (F ^ 2 * (X i ^ 2 - 1)) ^ 2 := sq_nonneg _
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hd_nn) hsq_nn
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow (by positivity))
+          (sq_nonneg _)
       exact hcoef.trans h1
     have hpi := Real.pi_pos
     unfold Chaos.sphereIntegrand
@@ -1443,9 +1415,7 @@ theorem janson_countable_strict (hd : 1 < d) (hf : f ∈ countableWienerChaos X 
       abs_of_pos (inv_pos.mpr hnorm_pos)]
   rw [hscale] at hf₀_lt
   have hmul := mul_lt_mul_of_pos_right hf₀_lt hnorm_pos
-  rwa [inv_mul_cancel_left₀ hnorm_pos.ne' (∫ ω, |f ω| ∂μ) |> fun _ ↦
-    show ‖f‖⁻¹ * (∫ ω, |f ω| ∂μ) * ‖f‖ = ∫ ω, |f ω| ∂μ by
-      have : ‖f‖ ≠ 0 := hnorm_pos.ne'; field_simp] at hmul
+  rwa [mul_right_comm, inv_mul_cancel₀ hnorm_pos.ne', one_mul] at hmul
 
 /-- Complete equality criterion for the `L¹` comparison on the closed countable Wiener chaos. -/
 theorem janson_countable_eq_iff (hd : 0 < d) (hf : f ∈ countableWienerChaos X hX d) :
@@ -1703,9 +1673,8 @@ theorem moment_compare_countable_eq_iff (hd : 0 < d) (hf : f ∈ countableWiener
   constructor
   · intro heq
     by_contra! hne
-    have hlt := moment_compare_countable_strict (by omega) hf hp hne.1 hne.2.2
-    rw [heq, sub_self, mul_zero] at hlt
-    exact lt_irrefl 0 hlt
+    exact (moment_compare_countable_strict (by omega) hf hp hne.1 hne.2.2).ne'
+      (by rw [heq, sub_self, mul_zero])
   · rintro (rfl | rfl | rfl)
     · simp only [Real.rpow_two, sq_abs, Moments.normal_second, mul_one]
       exact (l2_norm_sq (g := f)).symm

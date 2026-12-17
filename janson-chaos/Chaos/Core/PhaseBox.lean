@@ -30,8 +30,7 @@ private lemma interval_mass {c R t : ℝ} (hc : |c| ≤ R) (ht : 0 ≤ t) (ht' :
       have h : |x| ≤ R + 1 := abs_le.mpr
         ⟨by linarith [(abs_le.mp hc).1, hx.1], by linarith [(abs_le.mp hc).2, hx.2]⟩
       simp only [gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      apply Real.exp_le_exp.mpr
+      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
       have hh := pow_le_pow_left₀ (abs_nonneg x) h 2
       rw [sq_abs] at hh
       linarith)
@@ -82,7 +81,7 @@ theorem mass_lower (h A : ℂ) {a b B R ε : ℝ}
   let κ := gaussianPDFReal 0 1 (R + 1)
   let box := Icc (-h.im / a - t) (-h.im / a + t) ×ˢ Icc (h.re / b - t) (h.re / b + t)
   let f := fun p : ℝ × ℝ ↦ 2 * ‖A‖ ^ 2 * ε ^ 2 / (‖shift h a b p‖ ^ 2 + ε) ^ 3
-  have hBp : 0 < B := lt_of_lt_of_le zero_lt_one hB
+  have hBp : 0 < B := zero_lt_one.trans_le hB
   have ht : 0 ≤ t := by unfold t; positivity
   have ht' : t ≤ 1 := div_le_one_of_le₀
     ((Real.sqrt_le_one.mpr he').trans hB) hBp.le
@@ -166,9 +165,8 @@ theorem integrated_mass {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [SFi
     unfold L lower
     have mp := measurable_gaussianPDFReal 0 1
     fun_prop
-  have hl : Integrable L μ := hj.mono' hm.aestronglyMeasurable (hle.mono fun x hx ↦ by
-    rw [Real.norm_eq_abs, abs_of_nonneg (hn x)]
-    exact hx)
+  have hl : Integrable L μ := hj.mono' hm.aestronglyMeasurable
+    (hle.mono fun x hx ↦ (abs_of_nonneg (hn x)).trans_le hx)
   rw [integral_prod _ hi]
   refine ⟨(integral_pos_iff_support_of_nonneg hn hl).mpr (hs.trans_le (measure_mono ?_)),
     integral_mono_ae hl hj hle⟩
