@@ -45,7 +45,7 @@ private theorem score_floor (S : G.Spin g z m)
 theorem Spin.primal_score (S : G.Spin g z m)
     (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     (hv : G.Primal v (1/10^22)) :
-    7210/10000 * G.energy g ≤ G.mixture signedMoment v m - 1/10^6 := by
+    7224/10000 * G.energy g ≤ G.mixture signedMoment v m - 1/10^6 := by
   obtain ⟨w,D⟩ := G.exists_dual hμ loopless
   have gap := hv.2 w D.unit
   rw [D.value] at gap

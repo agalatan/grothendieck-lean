@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Numerical stress tests for the XY proof. Requires NumPy and SciPy.
 These tests use direct diagonalization and small-graph dynamic programming.
-They are separate from the exact rational certificates in refinement.py and verify.py.
+They approximate the SDP and continuous angular moments on positive-degree
+graphs. The finite sampler's error budget is checked separately in verify.py.
 """
 from functools import lru_cache
 import numpy as np
 from scipy.linalg import eigh
 from scipy.optimize import minimize
 from scipy.special import hyp2f1
-from verify import alpha, c, A, boost, loss, rho
-from refinement import g, L, A as refined_cap
+from verify import Refined as R, alpha, abs_scale
 
-alpha, c, A, boost, loss, rho = map(float, (alpha, c, A, boost, loss, rho))
-g, L, refined_cap = map(float, (g, L, refined_cap))
+alpha, abs_scale = float(alpha), float(abs_scale)
+c, L, gamma, target = map(float, (R.c, R.L, R.gamma, R.target))
+delta, theta, rho, prob = map(float, (R.delta, R.theta, R.rho, R.prob))
+loss, boost = np.array(R.loss, dtype=float), np.array(R.boost, dtype=float)
 rng = np.random.default_rng(20261213)
 
 def optimum(n, edges):
@@ -72,9 +74,15 @@ def matching(W):
     @lru_cache(None)
     def m(vertices):
         if not vertices:
-            return 0.
+            return 0., ()
         i, rest = vertices[0], vertices[1:]
-        return max([m(rest)]+[W[i,j]+m(rest[:k]+rest[k+1:]) for k,j in enumerate(rest)])
+        best, edges = m(rest)
+        for k, j in enumerate(rest):
+            if W[i,j] > 0:
+                value, pairs = m(rest[:k]+rest[k+1:])
+                if W[i,j]+value > best:
+                    best, edges = W[i,j]+value, ((i,j),)+pairs
+        return best, edges
     return m(tuple(range(len(W))))
 
 def check(W):
@@ -89,65 +97,91 @@ def check(W):
     s = -(W*G).sum(axis=1)/d
     gap,T,Y,S = vector_solution(W)
     y = Y/d
-    tier = 1+2*matching(W)
+    tier = 1+2*matching(W)[0]
     t = np.clip(T[I,J],-1,1)
     F = np.pi/4*t*hyp2f1(.5,.5,2,t*t)
     prod = 1+dot(F)
-    # Reconstruct the eligibility rule and the probability of winning.
+    # Compute bids in ascending order. argmax selects the first maximizer.
     q, qp = w/d[I], w/d[J]
-    def charge(x):
-        return alpha*(1+x)-1+loss*(1-x)/4
-    floor = (7/11)*(1+np.maximum(0,.62*(2*np.abs(t)-.62)/3))
-    reward = boost*floor + 2*loss*charge(t)
-    potential = reward - loss*(charge(y[I])/q+charge(y[J])/qp)
-    race = w/(d[I]+d[J]-w)
-    prob = race*(potential>0)
-    covered = np.bincount(np.r_[I,J],weights=np.tile(prob,2),minlength=n)
-    extra = prob*potential
+    def cost(u):
+        return alpha*(1+u)-1+delta*(1-u)/4
+    poly = 1+t*t/3+4/45*t**4+64/1575*t**6
+    fee = cost(y[I])/q + cost(y[J])/qp - 2*cost(t)
+    bids = boost[:,None]*(abs_scale*poly) - loss[:,None]*fee
+    k = bids.argmax(axis=0)
+    potential = bids[k, np.arange(len(w))]
+    attenuation, gain = loss[k], boost[k]
+    scores = np.zeros_like(W)
+    scores[I,J] = w*potential
+    profit, pairs = matching(scores)
+    chosen = np.zeros_like(W)
+    for i,j in pairs:
+        chosen[i,j] = 1
+    selected = chosen[I,J]
+    local = np.bincount(np.r_[I,J],weights=np.tile(selected*attenuation,2),minlength=n)
+    polarization = (1-local[I]+selected*attenuation)*(1-local[J]+selected*attenuation)
+    # First four positive terms of the absolute cosine series.
+    absolute = (2/np.pi)*poly
+    fixed_lb = 1+dot(polarization*F+selected*gain*absolute)
+    r, p = dot(t), dot(x)
     excess = 1+F-alpha*(1+t)
-    enhanced = prod+dot(extra-2*loss*excess)
-    # Exact joint winning probabilities by conditioning on which of two
-    # disjoint clocks rings first in the union of their neighborhoods.
-    rates = d[I]+d[J]-w
-    joint = np.zeros_like(w)
-    active = [np.where(((I==i)|(J==i)) & (prob>0))[0] for i in range(n)]
-    for k,(i,j) in enumerate(zip(I,J)):
-        for f in active[i]:
-            for h in active[j]:
-                a,b = (I[f],J[f]),(I[h],J[h])
-                if set(a)&set(b):
-                    continue
-                common = sum(W[u,v] for u in a for v in b)
-                joint[k] += w[f]*w[h]*(1/rates[f]+1/rates[h])/(rates[f]+rates[h]-common)
-    exterior = covered[I]+covered[J]-2*prob
-    # Use just the first two positive terms of the absolute cosine series.
-    paired_lb = prod+dot(boost*prob*(2/np.pi)*(1+t*t/3)
-                         - (loss*exterior-loss**2*joint)*F)
-    r = dot(t)
-    p = dot(x)
-    a_i = 2*w/(Y[I]+d[I])
-    a_j = 2*w/(Y[J]+d[J])
-    sla = np.diag(W@G@W)+(W**2*z).sum(axis=1)-2*(d*s)**2
-    u = y/(1+y)
-    price = np.maximum(0,(rho-2*c+2*rho*u)**2/(4*((1-c)*alpha-rho+rho*u*u))-rho)
-    cross = a_j*u[I]+a_i*u[J]
-    base = (1-c)*alpha-g*(1-u)-L*u*(1-u)
-    K = np.maximum(0,(2*c-2*g+L*(1-2*u))**2/(4*base)-L)
-    checks = [
-        A-price.max(), (cross-a_i*a_j).min(),
-        ((a_i+a_j)/2-(1-t)/2*a_i*a_j-cross).min(),
-        1.e-9-abs(e-(1+2*p)), np.linalg.eigvalsh(G)[0], r-p,
-        (z[I,J]-2*x+1).min(), tier-dot(2*x+np.maximum(0,z[I,J])),
-        sla.min(), 2*(r-p)-np.sum(np.diag(S@G@S)/(Y+d)),
-        (1+(1+t)*a_i*a_j/2-a_i-a_j).min(),
-        (4*c+4*(1-c)*((1-2*loss)*excess+extra)-a_i*price[I]-a_j*price[J]).min(),
-        (1-covered).min(), (exterior-2*joint).min(), paired_lb-enhanced,
-        (1-c)*enhanced+c*tier-rho*e, refined_cap-K.max(),
-        (4*c+4*(1-c)*((1-2*loss)*excess+extra)-a_i*K[I]-a_j*K[J]).min(),
-        (1-c)*enhanced+c*tier-g*e]
-    if gap>1.e-5 or min(checks)<-1.e-5 or not np.isfinite(checks).all():
-        raise ValueError((gap,checks,W))
-    return max(enhanced,tier)/e,((1-c)*enhanced+c*tier)/e,gap,paired_lb-prod
+    baseline = alpha*(1+r)+theta*dot(excess)
+
+    # The clock and reweighted singlet estimates apply to the same profit.
+    zz = z[I,J]
+    race = w/(d[I]+d[J]-w)
+    singlet = np.maximum(0,(2*x+zz-1)/2)
+    clock_lb, singlet_lb = dot(potential*race), dot(potential*singlet)
+    enhanced = baseline+(1-rho)*clock_lb+rho*singlet_lb
+
+    # Check the covariance estimate and edge balance on the actual top state.
+    gram = np.diag(W@G@W)/d**2
+    variance = 2*gram+2*(W**2*z).sum(axis=1)/d**2-4*s**2
+    P = (1-c)*alpha*(1+y)**2-gamma*(1+y)-L*y
+    B = (2*gamma-2*c)*(1+y)-L*(1-y)
+    K = np.maximum(.25,B**2/(4*P)-L)
+    center = B/(2*(L+K))
+    def covariance(i,u):
+        return (1-zz**2)*variance[i]-4*(s[i]*zz-u*x)**2
+    def balance(i,u):
+        return K[i]/(1+y[i])*(2*u*zz-4*(center[i]*zz-u*x)**2)
+    debt = balance(I,q)+balance(J,qp)
+    paid = 4*c*np.maximum(zz,0)+4*(1-c)*(theta*excess+
+        potential*((1-rho)*race+rho*singlet))
+
+    # The dyadic coin has a 24-bit cutoff. Include the two moment tolerances.
+    ideal = (1-c)*fixed_lb+c*tier
+    finite = (1-prob)*(fixed_lb-2.e-7)+prob*tier
+    checks = {
+        "energy": 1.e-9-abs(e-(1+2*p)),
+        "Gram matrix": np.linalg.eigvalsh(G)[0],
+        "local Gram": (gram-s*s).min(),
+        "dual range": min(y.min(),1-y.max()),
+        "SDP comparison": r-p,
+        "Bell bound": (zz-2*x+1).min(),
+        "singlet matching": tier-dot(2*x+np.maximum(0,zz)),
+        "variance": variance.min(),
+        "Schur": 2*(r-p)-np.sum(np.diag(S@G@S)/(Y+d)),
+        "dual minor": (y[I]*y[J]-q*qp).min(),
+        "first endpoint": (1-y[I]**2-2*q*(1-y[I]*t)).min(),
+        "second endpoint": (1-y[J]**2-2*qp*(1-y[J]*t)).min(),
+        "vertex cap": L-K.max(),
+        "first covariance": covariance(I,q).min(),
+        "second covariance": covariance(J,qp).min(),
+        "edge balance": (paid-debt).min(),
+        "loss cap": delta-local.max(),
+        "zero bid": potential.min(),
+        "clock profit": profit-clock_lb,
+        "singlet profit": profit-singlet_lb,
+        "fixed matching": fixed_lb-baseline-profit,
+        "ideal comparison": (1-c)*enhanced+c*tier-gamma*e,
+        "dyadic comparison": finite-target*e,
+    }
+    failed = {key:val for key,val in checks.items() if not np.isfinite(val) or val < -1.e-5}
+    if not np.isfinite(gap) or gap>1.e-5 or failed:
+        raise ValueError((gap,failed,W))
+    strengths = set(k[selected>0])
+    return max(fixed_lb,tier)/e, ideal/e, finite/e, gap, fixed_lb-prod, strengths
 
 def graphs():
     for n in range(2,9):
@@ -172,9 +206,13 @@ def graphs():
 
 if __name__=="__main__":
     results = [(name,*check(W)) for name,W in graphs()]
-    print(f"PASS {len(results)} graphs")
-    for col,name in [(1,'better candidate'),(2,'fixed mixture')]:
+    mixed = sum(len(r[6])>1 for r in results)
+    if not mixed:
+        raise ValueError("No matching used distinct strengths")
+    strengths = set().union(*(r[6] for r in results))
+    print(f"PASS {len(results)} graphs ({mixed} mixed matchings, {len(strengths)} strengths)")
+    for col,name in [(1,'better candidate'),(2,'ideal mixture'),(3,'dyadic mixture')]:
         row = min(results,key=lambda r:r[col])
         print(f"lowest {name} ratio {row[col]:.9f} on {row[0]}")
-    print(f"positive pairing lower bounds over the planar candidate on {sum(r[4]>1.e-8 for r in results)} graphs")
-    print(f"maximum numerical SDP gap {max(r[3] for r in results):.2e}")
+    print(f"positive fixed-matching gains over the planar candidate on {sum(r[5]>1.e-8 for r in results)} graphs")
+    print(f"maximum numerical SDP gap {max(r[4] for r in results):.2e}")

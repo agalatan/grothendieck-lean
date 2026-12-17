@@ -1,8 +1,9 @@
+import QuantumXY.Uniform
 import QuantumXY.TensorBlocks
 import QuantumXY.MatrixFactor
 import QuantumXY.RationalScores
 import QuantumXY.RationalPrimal
-import QuantumXY.FiniteLaw
+import QuantumXY.CellEstimates
 import QuantumXY.MixtureCoin
 import QuantumXY.RawEnergy
 import QuantumXY.GaussianRounding
@@ -19,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 /-! # A comparison theorem for the antiferromagnetic quantum XY Hamiltonian
 
-The model is I − XX − YY. The article proves the 0.7210 bound in
+The model is I − XX − YY. The article proves the 0.7301 bound in
 `Weights.finite_guarantee` and `Weights.zero_output`. The theorem
 `Weights.from_matrix` accepts a rational factor of a weak matrix solution. -/
 noncomputable section
@@ -58,7 +59,7 @@ theorem certified_score {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i
     {y : V → ℝ} {w v : V → WithLp 2 (H × H)} (D : G.Dual y w)
     (hv : ∀ i, ‖v i‖ = 1) (hgap : mean G.μ y - G.arc (corr v) ≤ 1 / 10^22)
     (hopt : 1 ≤ P.xyEnergy G ψ) :
-    7210 / 10000 * P.xyEnergy G ψ ≤ G.mixture signedMoment v m - 1 / 10^6 := by
+    7224 / 10000 * P.xyEnergy G ψ ≤ G.mixture signedMoment v m - 1 / 10^6 := by
   simp only [P.expectation (P.gram ψ), neg_mul, neg_neg] at spectral
   have hs := P.spin G hψ (P.gram ψ) loopless spectral
   rw [P.xy_eq] at hopt ⊢
@@ -72,7 +73,7 @@ theorem primal_score (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
       (∀ i j, keep i j = 0 ∨ keep i j = 1) →
       G.arc (fun i j => keep i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤ 2*m)
     {v : V → EuclideanSpace ℝ V} (hv : G.Primal v (1/10^22)) :
-    7210/10000 * P.xyEnergy G ψ ≤ G.mixture signedMoment v m - 1/10^6 := by
+    7224/10000 * P.xyEnergy G ψ ≤ G.mixture signedMoment v m - 1/10^6 := by
   obtain ⟨g,_,hinner⟩ := Graph.compress (P.vectors ψ)
   have hg : P.Gram ψ g := by
     intro i j
@@ -106,15 +107,23 @@ theorem expectation {ψ : State V} (hψ : ‖ψ‖ = 1) :
 private lemma compare_pair (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     {v : V → EuclideanSpace ℝ V} (hv : G.Primal v (1/10^22)) (a b : Matching G)
     (ha : ∀ d : Matching G, d.mass ≤ a.mass)
-    (hb : G.enhanced signedMoment v ≤ b.energy v) (ψ : State V) (hψ : ‖ψ‖ = 1) :
-    7210/10000 * inner ℝ ψ (hamiltonian G ψ) ≤
-      (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
-  have h := (operators V).primal_score G hμ loopless hψ
-    ((operators V).spectral G loopless (m := a.mass) ha hψ) hv
+    (hb : ∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v))
+    (ψ : State V) (hψ : ‖ψ‖ = 1) :
+    7301/10000 * inner ℝ ψ (hamiltonian G ψ) ≤
+      (1-Refined.c)*b.energy v + Refined.c*(1+2*a.mass) - 1/10^6 := by
+  let P := operators V
+  obtain ⟨g,_,hinner⟩ := Graph.compress (P.vectors ψ)
+  have hg : P.Gram ψ g := by
+    intro i j
+    rw [hinner]
+    exact P.gram ψ i j
+  have he : P.xyEnergy G ψ = G.energy g := by
+    unfold Pauli.xyEnergy Graph.energy
+    simp only [P.expectation hg,neg_mul,sub_neg_eq_add,Graph.arc_add,Graph.arc_const,Graph.arc_mul]
   rw [expectation G hψ]
-  unfold Graph.mixture c at h
-  unfold c
-  linarith only [h,hb]
+  change 7301/10000 * P.xyEnergy G ψ ≤ _
+  rw [he]
+  exact Refined.global_gain Refined.uniform P G hμ loopless hψ hg hv a b ha hb
 
 /-- For every accurate feasible primal solution we can choose two
 deterministic matchings before seeing the input state. The conclusion
@@ -123,10 +132,10 @@ theorem paired_bound (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     {v : V → EuclideanSpace ℝ V} (hv : G.Primal v (1/10^22)) :
     ∃ a b : Matching G, (∀ d : Matching G, d.mass ≤ a.mass) ∧
       ∀ ψ : State V, ‖ψ‖ = 1 →
-        7210/10000 * inner ℝ ψ (hamiltonian G ψ) ≤
-          (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
+        7301/10000 * inner ℝ ψ (hamiltonian G ψ) ≤
+          (1-Refined.c)*b.energy v + Refined.c*(1+2*a.mass) - 1/10^6 := by
   obtain ⟨a,ha⟩ := Matching.maximum G (fun _ _ => 1)
-  obtain ⟨b,hb⟩ := Matching.deterministic v hμ loopless hv.1
+  obtain ⟨b,hb⟩ := Matching.maximum G (Matching.net G v)
   exact ⟨a,b,ha,compare_pair G hμ loopless hv a b ha hb⟩
 
 /-- There exist three witnesses chosen independently of the input state.
@@ -136,8 +145,8 @@ theorem simultaneous (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0) :
     ∃ (v : V → EuclideanSpace ℝ V) (a b : Matching G),
       G.Primal v (1/10^22) ∧ (∀ d : Matching G, d.mass ≤ a.mass) ∧
       ∀ ψ : State V, ‖ψ‖ = 1 →
-        7210/10000 * inner ℝ ψ (hamiltonian G ψ) ≤
-          (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
+        7301/10000 * inner ℝ ψ (hamiltonian G ψ) ≤
+          (1-Refined.c)*b.energy v + Refined.c*(1+2*a.mass) - 1/10^6 := by
   obtain ⟨v,hv⟩ := G.exists_primal (show (0 : ℝ) ≤ 1/10^22 by norm_num)
   obtain ⟨a,b,ha,hb⟩ := paired_bound G hμ loopless hv
   exact ⟨v,a,b,hv,ha,hb⟩
@@ -164,24 +173,26 @@ theorem bell_expectation (a : Matching G) (loopless : ∀ i, G.q i i = 0)
   simp only [mul_one]
 
 /-- The state prepared from one common draw of planar directions. -/
-def pairedState (b : Matching G) (z : V → ℂ) := (partialPair z).state b z
+def pairedState (b : Matching G) (v : V → EuclideanSpace ℝ V) (z : V → ℂ) := (partialPair G v z).state b z
 
-theorem paired_unit (b : Matching G) (loopless : ∀ i, G.q i i = 0)
-    {z : V → ℂ} (hz : ∀ i, ‖z i‖ = 1) : ‖pairedState G b z‖ = 1 :=
+theorem paired_unit (b : Matching G) (v : V → EuclideanSpace ℝ V)
+    (loopless : ∀ i, G.q i i = 0)
+    {z : V → ℂ} (hz : ∀ i, ‖z i‖ = 1) : ‖pairedState G b v z‖ = 1 :=
   Shape.state_unit _ b loopless hz
 
-theorem partial_expectation (b : Matching G) (loopless : ∀ i, G.q i i = 0)
+theorem partial_expectation (b : Matching G) (v : V → EuclideanSpace ℝ V)
+    (loopless : ∀ i, G.q i i = 0)
     {z : V → ℂ} (hz : ∀ i, ‖z i‖ = 1) :
-    inner ℝ (pairedState G b z) (hamiltonian G (pairedState G b z)) =
-      G.arc (planarValue b z) := by
-  rw [expectation G (paired_unit G b loopless hz)]
+    inner ℝ (pairedState G b v z) (hamiltonian G (pairedState G b v z)) =
+      G.arc (planarValue b v z) := by
+  rw [expectation G (paired_unit G b v loopless hz)]
   apply positive_congr
   intro i j hp
   have hij : i ≠ j := by
     intro he
     subst j
     simp [Refined.weight,loopless] at hp
-  exact partial_energy b z loopless hz hij
+  exact partial_energy b v z loopless hz hij
 
 open MeasureTheory
 
@@ -192,23 +203,23 @@ theorem sampled {Ω : Type*} [MeasurableSpace Ω]
     (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     {v : V → EuclideanSpace ℝ V} (hv : G.Primal v (1/10^22)) :
     ∃ a b : Matching G, ‖bellState a‖ = 1 ∧
-      (∀ z : V → ℂ, (∀ i, ‖z i‖ = 1) → ‖pairedState G b z‖ = 1) ∧
+      (∀ z : V → ℂ, (∀ i, ‖z i‖ = 1) → ‖pairedState G b v z‖ = 1) ∧
       ∀ (μ : Measure Ω) [IsProbabilityMeasure μ] (z : Ω → V → ℂ), Moments G v μ z →
         ∀ ψ : State V, ‖ψ‖ = 1 →
-          7210/10000 * inner ℝ ψ (hamiltonian G ψ) ≤
-            (1-c) * (∫ ω, inner ℝ (pairedState G b (z ω))
-              (hamiltonian G (pairedState G b (z ω))) ∂μ) +
-            c * inner ℝ (bellState a) (hamiltonian G (bellState a)) := by
+          7301/10000 * inner ℝ ψ (hamiltonian G ψ) ≤
+            (1-Refined.c) * (∫ ω, inner ℝ (pairedState G b v (z ω))
+              (hamiltonian G (pairedState G b v (z ω))) ∂μ) +
+            Refined.c * inner ℝ (bellState a) (hamiltonian G (bellState a)) := by
   obtain ⟨a,b,ha,h⟩ := paired_bound G hμ loopless hv
-  refine ⟨a,b,bell_unit a loopless,fun _ hz => paired_unit G b loopless hz,?_⟩
+  refine ⟨a,b,bell_unit a loopless,fun _ hz => paired_unit G b v loopless hz,?_⟩
   intro μ _ z hz ψ hψ
-  have he : (fun ω => inner ℝ (pairedState G b (z ω))
-      (hamiltonian G (pairedState G b (z ω)))) =
-      (fun ω => G.arc (planarValue b (z ω))) :=
-    funext fun ω => partial_expectation G b loopless (hz.unit ω)
+  have he : (fun ω => inner ℝ (pairedState G b v (z ω))
+      (hamiltonian G (pairedState G b v (z ω)))) =
+      (fun ω => G.arc (planarValue b v (z ω))) :=
+    funext fun ω => partial_expectation G b v loopless (hz.unit ω)
   rw [he,bell_expectation G a loopless ha]
   have hs := h ψ hψ
-  unfold c at hs ⊢
+  unfold Refined.c at hs ⊢
   linarith only [hs,average_lower b loopless hz]
 
 /-- Energy of a physical state in units of total edge weight. -/
@@ -218,16 +229,16 @@ variable {v : V → EuclideanSpace ℝ V}
 
 /-- A common complex Gaussian is sampled once, after choosing the matching. -/
 def rounded (b : Matching G) (v : V → EuclideanSpace ℝ V) (g : V → ℂ) : State V :=
-  pairedState G b (Gaussian.draw v g)
+  pairedState G b v (Gaussian.draw v g)
 
 theorem rounded_unit (b : Matching G) (loopless : ∀ i, G.q i i = 0)
     (g : V → ℂ) : ‖rounded G b v g‖ = 1 :=
-  paired_unit G b loopless (Gaussian.draw_unit g)
+  paired_unit G b v loopless (Gaussian.draw_unit g)
 
 private lemma rounded_eq (b : Matching G) (loopless : ∀ i, G.q i i = 0) :
     (fun g => value G (rounded G b v g)) =
-      (fun g => G.arc (planarValue b (Gaussian.draw v g))) :=
-  funext fun g => partial_expectation G b loopless (Gaussian.draw_unit g)
+      (fun g => G.arc (planarValue b v (Gaussian.draw v g))) :=
+  funext fun g => partial_expectation G b v loopless (Gaussian.draw_unit g)
 
 theorem rounded_integrable (b : Matching G) (loopless : ∀ i, G.q i i = 0)
     (hv : ∀ i, ‖v i‖ = 1) :
@@ -246,7 +257,7 @@ theorem gaussian_expectation (b : Matching G) (loopless : ∀ i, G.q i i = 0)
 
 /-- The expected energy using the original mixture coin. -/
 def output (v : V → EuclideanSpace ℝ V) (a b : Matching G) : ℝ :=
-  (1-c) * (∫ g, value G (rounded G b v g) ∂Gaussian.source V) + c * value G (bellState a)
+  (1-Refined.c) * (∫ g, value G (rounded G b v g) ∂Gaussian.source V) + Refined.c * value G (bellState a)
 
 /-- The two optimization objectives are explicit. Any pair of maximizers
 works for every input state, with no restriction on tie breaking. -/
@@ -255,22 +266,22 @@ theorem for_matchings (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     (ha : ∀ d : Matching G, d.mass ≤ a.mass)
     (hb : ∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v))
     (ψ : State V) (hψ : ‖ψ‖ = 1) :
-    7210/10000 * value G ψ ≤ output G v a b - 1/10^6 := by
+    7301/10000 * value G ψ ≤ output G v a b - 1/10^6 := by
   rw [output,gaussian_expectation G b loopless hv.1,
     show value G (bellState a) = _ from bell_expectation G a loopless ha]
-  exact compare_pair G hμ loopless hv a b ha (b.optimal v hμ loopless hv.1 hb) ψ hψ
+  exact compare_pair G hμ loopless hv a b ha hb ψ hψ
 
 /-- Every feasible SDP point within the stated tolerance suffices. -/
 theorem gaussian_bound (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     (hv : G.Primal v (1/10^22)) :
     ∃ a b : Matching G, (∀ d : Matching G, d.mass ≤ a.mass) ∧
       (∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) ∧
-      ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * value G ψ ≤ output G v a b - 1/10^6 := by
+      ∀ ψ : State V, ‖ψ‖ = 1 → 7301/10000 * value G ψ ≤ output G v a b - 1/10^6 := by
   obtain ⟨a,ha⟩ := Matching.maximum G (fun _ _ => 1)
   obtain ⟨b,hb⟩ := Matching.maximum G (Matching.net G v)
   exact ⟨a,b,ha,hb,for_matchings G hμ loopless hv a b ha hb⟩
 
-/-- The frozen 0.7210 guarantee. The only hypotheses concern the normalized
+/-- The frozen 0.7301 guarantee. The only hypotheses concern the normalized
 graph. The two matchings and the vector family work simultaneously for the
 entire complex unit sphere. Both outputs are normalized for every draw. -/
 theorem guarantee (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0) :
@@ -279,7 +290,7 @@ theorem guarantee (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0) :
       (∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) ∧
       ‖bellState a‖ = 1 ∧ (∀ g, ‖rounded G b v g‖ = 1) ∧
       Integrable (fun g => value G (rounded G b v g)) (Gaussian.source V) ∧
-      ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * value G ψ ≤ output G v a b - 1/10^6 := by
+      ∀ ψ : State V, ‖ψ‖ = 1 → 7301/10000 * value G ψ ≤ output G v a b - 1/10^6 := by
   obtain ⟨v,hv⟩ := G.exists_primal (show (0 : ℝ) ≤ 1/10^22 by norm_num)
   obtain ⟨a,b,ha,hb,h⟩ := gaussian_bound G hμ loopless hv
   exact ⟨v,a,b,hv,ha,hb,bell_unit a loopless,rounded_unit G b loopless,
@@ -290,20 +301,20 @@ consequence uses the first moment method and makes no search-time claim. -/
 theorem block_state (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0) :
     ∃ (b : Matching G) (s : Shape V) (z : V → ℂ), (∀ i, ‖z i‖ = 1) ∧
       ‖s.state b z‖ = 1 ∧ ∀ ψ : State V, ‖ψ‖ = 1 →
-        7210/10000 * value G ψ ≤ value G (s.state b z) := by
+        7301/10000 * value G ψ ≤ value G (s.state b z) := by
   obtain ⟨v,a,b,_,_,_,ha,hb,hi,h⟩ := guarantee G hμ loopless
   obtain ⟨g,hg⟩ := exists_integral_le hi
   rcases le_total (value G (rounded G b v g)) (value G (bellState a)) with le | le
   · refine ⟨a,bellShape V,coloring a,color_unit a,ha,fun ψ hψ => ?_⟩
     apply (h ψ hψ).trans
     change output G v a b - 1/10^6 ≤ value G (bellState a)
-    unfold output c
+    unfold output Refined.c
     linarith only [hg,le]
-  refine ⟨b,partialPair (Gaussian.draw v g),Gaussian.draw v g,Gaussian.draw_unit g,hb g,
+  refine ⟨b,partialPair G v (Gaussian.draw v g),Gaussian.draw v g,Gaussian.draw_unit g,hb g,
     fun ψ hψ => ?_⟩
   apply (h ψ hψ).trans
   change output G v a b - 1/10^6 ≤ value G (rounded G b v g)
-  unfold output c
+  unfold output Refined.c
   linarith only [hg,le]
 
 end QuantumXY.Qubit
@@ -323,9 +334,9 @@ private lemma transfer
 /-- The expected energy for the supplied weights, evaluated on the original
 register. The auxiliary positive graph is used only to choose the blocks. -/
 def expected (G : Graph V) (v : V → EuclideanSpace ℝ V) (a b : Matching G) : ℝ :=
-  (1-c) * (∫ g, W.energy (rounded G b v g) ∂Gaussian.source V) + c * W.energy (bellState a)
+  (1-Refined.c) * (∫ g, W.energy (rounded G b v g) ∂Gaussian.source V) + Refined.c * W.energy (bellState a)
 
-/-- Raw graph version of the 0.7210 theorem. Weights can be arbitrary
+/-- Raw graph version of the 0.7301 theorem. Weights can be arbitrary
 nonnegative reals. Isolated vertices stay in the register. If the total
 vanishes, `zero_energy` applies to every vector. -/
 theorem guarantee (h : 0 < W.total) :
@@ -335,7 +346,7 @@ theorem guarantee (h : 0 < W.total) :
       (∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) ∧
       ‖bellState a‖ = 1 ∧ (∀ g, ‖rounded G b v g‖ = 1) ∧
       Integrable (fun g => W.energy (rounded G b v g)) (Gaussian.source V) ∧
-      ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ W.expected G v a b := by
+      ∀ ψ : State V, ‖ψ‖ = 1 → 7301/10000 * W.energy ψ ≤ W.expected G v a b := by
   obtain ⟨G,hμ,loopless,scale⟩ := W.prepare h
   obtain ⟨v,a,b,hv,hm,hn,ha,hb,hi,hs⟩ := Qubit.guarantee G hμ loopless
   have hw : Integrable (fun g => W.energy (rounded G b v g)) (Gaussian.source V) :=
@@ -350,8 +361,8 @@ theorem guarantee (h : 0 < W.total) :
     integral_const,probReal_univ,one_smul] at he
   have ht := W.padded.total_nonneg
   have ho := mul_le_mul_of_nonneg_left (hs ψ hψ) ht
-  unfold output c at ho
-  unfold expected c
+  unfold output Refined.c at ho
+  unfold expected Refined.c
   linarith only [ho,he,ht,(abs_le.mp (W.transfer scale hψ)).1,
     (abs_le.mp (W.transfer scale ha)).2]
 
@@ -366,7 +377,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : Graph V)
 /-- Independent words index one table at each site. A separate 24-bit
 word chooses the branch. All decisions about the matchings precede the draw. -/
 def run (x : V → Grid.Letter V) (w : Dyadic.Word 24) : State V :=
-  if w.val < 2684355 then bellState a else rounded G b v (Grid.input book x)
+  if w.val < 2516583 then bellState a else rounded G b v (Grid.input book x)
 
 theorem run_unit (loopless : ∀ i, G.q i i = 0)
     (x : V → Grid.Letter V) (w : Dyadic.Word 24) :
@@ -415,12 +426,12 @@ theorem finite_bound (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     (ha : ∀ d : Matching G, d.mass ≤ a.mass)
     (hb : ∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v))
     (ψ : State V) (hψ : ‖ψ‖ = 1) :
-    7210/10000 * value G ψ ≤ meanRun G v a b book (value G) - 5/10^7 := by
-  have hs := compare_pair G hμ loopless hv a b ha (b.optimal v hμ loopless hv.1 hb) ψ hψ
+    7301/10000 * value G ψ ≤ meanRun G v a b book (value G) - 5/10^7 := by
+  have hs := compare_pair G hμ loopless hv a b ha hb ψ hψ
   let f := fun x => value G (rounded G b v (Grid.input book x))
   have hl : b.energy v - 2/10^7 ≤ ∫ x, f x ∂Grid.seeds V := by
-    have he : f = fun x => G.arc (planarValue b (Gaussian.draw v (Grid.input book x))) :=
-      funext fun _ => partial_expectation G b loopless (Gaussian.draw_unit _)
+    have he : f = fun x => G.arc (planarValue b v (Gaussian.draw v (Grid.input book x))) :=
+      funext fun _ => partial_expectation G b v loopless (Gaussian.draw_unit _)
     rw [he]
     exact average_lower b loopless (Grid.moments G hc hv.1)
   have hu : (∫ x, f x ∂Grid.seeds V) ≤ 3 := by
@@ -431,10 +442,10 @@ theorem finite_bound (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     Finset.sum_nonneg fun e _ => mul_nonneg (mul_nonneg (by norm_num)
       (Refined.weight_nonneg G e)) (by norm_num)
   rw [split_run,show value G (bellState a) = _ from bell_expectation G a loopless ha]
-  change 7210/10000 * value G ψ ≤ (1-Dyadic.prob)*(∫ x, f x ∂Grid.seeds V) +
+  change 7301/10000 * value G ψ ≤ (1-Dyadic.prob)*(∫ x, f x ∂Grid.seeds V) +
     Dyadic.prob*(1+2*a.mass) - 5/10^7
-  change 7210/10000 * value G ψ ≤ _ at hs
-  unfold c at hs
+  change 7301/10000 * value G ψ ≤ _ at hs
+  unfold Refined.c at hs
   unfold Dyadic.prob
   linarith only [hs,hl,hu,hm]
 
@@ -453,7 +464,7 @@ theorem finite_for (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
     (ha : ∀ d : Matching G, d.mass ≤ a.mass)
     (hb : ∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v))
     (ψ : State V) (hψ : ‖ψ‖ = 1) :
-    7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
+    7301/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
   have ht := W.padded.total_nonneg
   have ho := mul_le_mul_of_nonneg_left (finite_bound G v a b book hμ loopless hv hc ha hb ψ hψ) ht
   have he : W.padded.total * meanRun G v a b book (value G) -
@@ -491,7 +502,7 @@ theorem finite_guarantee (V : Type*) [Fintype V] [DecidableEq V] :
       G.Primal v (1/10^22) ∧ (∀ d : Matching G, d.mass ≤ a.mass) ∧
       (∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) ∧
       (∀ x w, ‖run G v a b book x w‖ = 1 ∧ BlockProduct (run G v a b book x w)) ∧
-      ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
+      ∀ ψ : State V, ‖ψ‖ = 1 → 7301/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
   obtain ⟨book,hc⟩ := Grid.exists_book V
   refine ⟨book,hc,fun W h => ?_⟩
   obtain ⟨G,hμ,loopless,scale⟩ := W.prepare h
@@ -519,7 +530,7 @@ private theorem rational_for {w : V → V → ℚ} (hw : ∀ i j, (w i j : ℝ) 
       Rational.objective w b (Rational.score w (Chord.nearest t))) :
     let v := Chord.rows (Chord.nearest t)
     (∀ y r, ‖run G v a b book y r‖ = 1 ∧ BlockProduct (run G v a b book y r)) ∧
-    ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
+    ∀ ψ : State V, ‖ψ‖ = 1 → 7301/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
   have hc : Grid.Law book := Dyadic.any_assignment (Grid.bins V) (Grid.size_pos V)
     (Dyadic.covers_of_estimate _ _ u hu) book hb
   exact ⟨fun y r => ⟨run_unit G _ a b book loopless y r,run_product G _ a b book loopless y r⟩,
@@ -548,7 +559,7 @@ theorem from_estimates {w : V → V → ℚ} (hw : ∀ i j, (w i j : ℝ) = W.w 
       Rational.objective w b (Rational.score w (Chord.nearest t))) :
     let v := Chord.rows (Chord.nearest t)
     (∀ y r, ‖run G v a b book y r‖ = 1 ∧ BlockProduct (run G v a b book y r)) ∧
-    ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
+    ∀ ψ : State V, ‖ψ‖ = 1 → 7301/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
   exact W.rational_for hw h hμ loopless scale t
     (Chord.primal G hx (Chord.near_of_estimate t ht)) u hu book hb a b ha hp
 
@@ -572,14 +583,14 @@ theorem from_matrix {w : V → V → ℚ} (hw : ∀ i j, (w i j : ℝ) = W.w i j
       Rational.objective w b (Rational.score w (Chord.nearest t))) :
     let v := Chord.rows (Chord.nearest t)
     (∀ y r, ‖run G v a b book y r‖ = 1 ∧ BlockProduct (run G v a b book y r)) ∧
-    ∀ ψ : State V, ‖ψ‖ = 1 → 7210/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
+    ∀ ψ : State V, ‖ψ‖ = 1 → 7301/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
   exact W.rational_for hw h hμ loopless scale t
     (Elliptope.feasible_rows hx ht) u hu book hb a b ha hp
 
 /-- On a zero-weight instance return the all-zero computational basis state. -/
 theorem zero_output (h : W.total = 0) :
     let zero : State V := EuclideanSpace.single (fun _ => false) 1
-    ‖zero‖ = 1 ∧ BlockProduct zero ∧ ∀ ψ : State V, 7210/10000 * W.energy ψ ≤ W.energy zero := by
+    ‖zero‖ = 1 ∧ BlockProduct zero ∧ ∀ ψ : State V, 7301/10000 * W.energy ψ ≤ W.energy zero := by
   dsimp only
   constructor
   · rw [EuclideanSpace.single,PiLp.norm_single,norm_one]
@@ -588,12 +599,92 @@ theorem zero_output (h : W.total = 0) :
 
 /-- Passing between the two common multiplicative normalizations. -/
 theorem half_scale (x y : ℝ) :
-    7210/10000 * (x/2) ≤ y/2 ↔ 7210/10000 * x ≤ y := by
+    7301/10000 * (x/2) ≤ y/2 ↔ 7301/10000 * x ≤ y := by
   constructor <;> intro hx <;> linarith
 
+/-- The finite coin, angular error and padding allowances in the paper. -/
+theorem error_budget :
+    Refined.c ≤ Dyadic.prob ∧ Dyadic.prob < Refined.c + 1/2^24 ∧
+    (1-Refined.c) * (2/10^7) + 3 * (Dyadic.prob-Refined.c) ≤ 5/10^7 ∧
+    3 * (1+(7301/10000 : ℝ))/10^8 = 51903/10^12 ∧
+    (51903/10^12 : ℝ) ≤ 5/10^7 := by
+  norm_num [Refined.c, Dyadic.prob]
+
 theorem benchmarks :
-    (7210/10000 : ℝ) - 68510/100000 = 359/10000 ∧
-    (7210/10000 : ℝ) - 5/7 = 47/7000 ∧
-    (68510/100000 : ℝ) < 5/7 ∧ (5/7 : ℝ) < 7210/10000 := by norm_num
+    (7301/10000 : ℝ) - 7224/10000 = 77/10000 ∧
+    (7301/10000 : ℝ) - 7210/10000 = 91/10000 ∧
+    (7301/10000 : ℝ) - 68510/100000 = 9/200 ∧
+    (7301/10000 : ℝ) - 5/7 = 1107/70000 ∧
+    (68510/100000 : ℝ) < 5/7 ∧ (5/7 : ℝ) < 73/100 ∧
+    (73/100 : ℝ) < 7301/10000 := by norm_num
+
+end QuantumXY.Weights
+
+noncomputable section
+namespace QuantumXY.Weights
+open Qubit MeasureTheory
+
+private lemma one_word {k : ℕ} (u : Dyadic.Word k) :
+    (Dyadic.fair k).real {u} = (1:ℝ) / 2^k := by
+  simpa only [Finset.coe_singleton,Finset.card_singleton,Nat.cast_one] using
+    Dyadic.fair_mass (k := k) {u}
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+private lemma flatten (h : (V → Grid.Letter V) → Dyadic.Word 24 → ℝ) :
+    (∫ x, ∫ w, h x w ∂Dyadic.fair 24 ∂Grid.seeds V) =
+      (∑ x, ∑ w, h x w) / (2:ℝ)^(Fintype.card V * Grid.depth V + 24) := by
+  have hw (x : V → Grid.Letter V) :
+      (∫ w, h x w ∂Dyadic.fair 24) = (1/(2:ℝ)^24) * ∑ w, h x w := by
+    rw [integral_fintype Integrable.of_finite, Finset.mul_sum]
+    simp only [one_word, smul_eq_mul]
+  simp_rw [hw]
+  rw [integral_fintype Integrable.of_finite]
+  have hx (x : V → Grid.Letter V) :
+      (Grid.seeds V).real {x} = (1/(2:ℝ)^(Grid.depth V))^(Fintype.card V) := by
+    rw [Grid.seeds, Dyadic.atom]
+    simp only [Grid.coin, one_word, Finset.prod_const, Finset.card_univ]
+  simp only [hx, smul_eq_mul, ← Finset.mul_sum, div_pow, one_pow, ← pow_mul]
+  rw [pow_add, Nat.mul_comm (Fintype.card V)]
+  ring
+
+/-- Raw finite average over fair words on every weight matrix, including zero total. -/
+theorem finite_average (W : Weights V) :
+    ∃ f : (V → Grid.Letter V) → Dyadic.Word 24 → State V,
+      (∀ x w, ‖f x w‖ = 1 ∧ BlockProduct (f x w)) ∧
+      ∀ ψ : State V, ‖ψ‖ = 1 →
+        (7301:ℝ)/10000 * W.energy ψ ≤
+          (∑ x, ∑ w, W.energy (f x w)) / (2:ℝ)^(Fintype.card V * Grid.depth V + 24) := by
+  rcases W.total_nonneg.eq_or_lt with hz | hp
+  · have H := W.zero_output hz.symm
+    refine ⟨fun _ _ => EuclideanSpace.single (fun _ => false) 1, fun _ _ => ⟨H.1,H.2.1⟩, ?_⟩
+    intro ψ _
+    simp [W.zero_energy hz.symm]
+  obtain ⟨book, _, h⟩ := Weights.finite_guarantee V
+  obtain ⟨G, m, a, b, _, _, _, _, _, _, _, hu, good⟩ := h W hp
+  refine ⟨run G (Chord.rows m) a b book, hu, ?_⟩
+  intro ψ hψ
+  exact (good ψ hψ).trans_eq (flatten (fun x w => W.energy (run G (Chord.rows m) a b book x w)))
+
+/-- A single block state for all unit inputs, for the unpadded Hamiltonian. -/
+theorem one_block_state (W : Weights V) :
+    ∃ φ : State V, ‖φ‖ = 1 ∧ BlockProduct φ ∧
+      ∀ ψ : State V, ‖ψ‖ = 1 → (7301:ℝ)/10000 * W.energy ψ ≤ W.energy φ := by
+  obtain ⟨f, hf, he⟩ := finite_average W
+  let Ω := (V → Grid.Letter V) × Dyadic.Word 24
+  let E := fun ω : Ω => W.energy (f ω.1 ω.2)
+  obtain ⟨a, _, best⟩ := Finset.exists_max_image (Finset.univ : Finset Ω) E
+    Finset.univ_nonempty
+  refine ⟨f a.1 a.2, (hf a.1 a.2).1, (hf a.1 a.2).2, ?_⟩
+  intro ψ hψ
+  refine (he ψ hψ).trans ?_
+  have h : (∑ ω : Ω, E ω) ≤ ∑ _ω : Ω, E a :=
+    Finset.sum_le_sum best
+  rw [Finset.sum_const,Finset.card_univ,show Fintype.card Ω = 2^(Fintype.card V * Grid.depth V + 24) from
+    Grid.random_bits V,
+    nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat] at h
+  rw [div_le_iff₀ (by positivity), mul_comm]
+  rw [Fintype.sum_prod_type] at h
+  exact h
 
 end QuantumXY.Weights

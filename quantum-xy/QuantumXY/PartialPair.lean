@@ -1,33 +1,42 @@
 import QuantumXY.BlockGain
 
-/-! Partial entanglement in the computational basis. For a selected
-pair the coefficients for equal and different bits are (6−s)/√37 and
-(6+s)/√37. The sign s depends on the planar directions. -/
+/-! A menu of Schmidt profiles in the computational basis. Select a profile
+from the SDP scores before drawing the planar directions. -/
 noncomputable section
 namespace QuantumXY.Qubit
-variable {V : Type*}
+open Matching
+variable {V R : Type*} [Fintype V] [NormedAddCommGroup R] [InnerProductSpace ℝ R]
+  (G : Graph V)
+
+section
+variable (v : V → R)
 
 def chooseSign (d : ℝ) : ℝ := if 0 ≤ d then 1 else -1
 
+def pairCoeff (k : Fin 261) (s : ℝ) : ℝ :=
+  (1000+(k.val:ℝ)*s) / Real.sqrt (1000000+(k.val:ℝ)^2)
+
+private lemma pairCoeff_unit (k : Fin 261) (d : ℝ) :
+    pairCoeff k (-chooseSign d)^2 + pairCoeff k (chooseSign d)^2 = 2 := by
+  unfold pairCoeff chooseSign
+  split_ifs <;> rw [div_pow,div_pow,Real.sq_sqrt (by positivity)] <;> field_simp <;> ring
+
 def partialPair (z : V → ℂ) : Shape V where
-  low e := (6-chooseSign (cosine z e.1 e.2))/Real.sqrt 37
-  high e := (6+chooseSign (cosine z e.1 e.2))/Real.sqrt 37
-  unit e := by
-    rw [div_pow,div_pow,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 37)]
-    unfold chooseSign
-    split <;> norm_num
+  low e := pairCoeff (chosen G v e.1 e.2) (-chooseSign (cosine z e.1 e.2))
+  high e := pairCoeff (chosen G v e.1 e.2) (chooseSign (cosine z e.1 e.2))
+  unit _ := pairCoeff_unit _ _
 
 lemma partial_product (z : V → ℂ) (e : V × V) :
-    (partialPair z).low e * (partialPair z).high e = 1-loss := by
-  simp only [partialPair,div_mul_div_comm,← sq,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 37)]
-  unfold chooseSign loss
-  split <;> norm_num
+    (partialPair G v z).low e * (partialPair G v z).high e =
+      1-pairLoss G v e.1 e.2 := by
+  simp only [partialPair,pairCoeff,pairLoss,chooseSign,Refined.lossK]
+  split_ifs <;> rw [div_mul_div_comm, ← sq, Real.sq_sqrt (by positivity)] <;>
+    field_simp <;> ring
 
 lemma partial_high (z : V → ℂ) (i j : V) :
-    (partialPair z).high (i,j) ^ 2 = 1+boost*chooseSign (cosine z i j) := by
-  simp only [partialPair,div_pow,Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 37)]
-  unfold chooseSign boost
-  split <;> norm_num
+    (partialPair G v z).high (i,j) ^ 2 = 1+pairBoost G v i j*chooseSign (cosine z i j) := by
+  simp only [partialPair,pairCoeff,pairBoost,chooseSign,Refined.boostK]
+  split_ifs <;> rw [div_pow,Real.sq_sqrt (by positivity)] <;> field_simp <;> ring
 
 lemma signed_abs (d : ℝ) : chooseSign d*d = |d| := by
   unfold chooseSign
@@ -37,43 +46,66 @@ lemma signed_abs (d : ℝ) : chooseSign d*d = |d| := by
   · rename_i h
     rw [abs_of_neg (not_le.mp h),neg_one_mul]
 
-variable [Fintype V] {G : Graph V} (m : Matching G) (z : V → ℂ)
+end
+
+variable {G} (m : Matching G) (v : V → R) (z : V → ℂ)
 
 def retain (i j : V) :=
-  (1-loss*m.outside i j)*(1-loss*m.outside j i)
+  (1-m.outerLoss v i j)*(1-m.outerLoss v j i)
 
-lemma retain_nonneg (loopless : ∀ i, G.q i i = 0) (i j : V) :
-    0 ≤ retain m i j := by
-  have hh : ∀ a b, 0 ≤ 1-loss*m.outside a b := by
+lemma retained_bounds (loopless : ∀ i, G.q i i = 0) (i j : V) :
+    0 ≤ retain m v i j ∧ retain m v i j ≤ 1 := by
+  have hh : ∀ a b, 0 ≤ 1-m.outerLoss v a b ∧ 1-m.outerLoss v a b ≤ 1 := by
     intro a b
-    unfold loss
-    linarith only [(m.bounds loopless a b).2]
-  exact mul_nonneg (hh i j) (hh j i)
+    obtain ⟨hl,hu⟩ := m.outerLoss_bounds v loopless a b
+    unfold Refined.δ at hu
+    constructor <;> linarith
+  exact ⟨mul_nonneg (hh i j).1 (hh j i).1,
+    (mul_le_mul (hh i j).2 (hh j i).2 (hh j i).1 zero_le_one).trans_eq (one_mul _)⟩
 
 def planarValue (i j : V) :=
-  1 + retain m i j * cosine z i j + m.flag i j * boost * |cosine z i j|
+  1 + retain m v i j * cosine z i j + m.flag i j * pairBoost G v i j * |cosine z i j|
+
+private lemma site_factor (loopless : ∀ i, G.q i i = 0) (i : V)
+    (e : V × V) (he : e ∈ m.edges) (hi : hit i e) :
+    (partialPair G v z).low e * (partialPair G v z).high e = 1-m.localLoss v i := by
+  rw [partial_product]
+  obtain ⟨j,k⟩ := e
+  have hf : m.flag j k = 1 :=
+    (m.capacity loopless j k).resolve_left (fun h => ((flags m).mp h).1 he)
+  change j = i ∨ k = i at hi
+  rcases hi with h | h
+  · subst i
+    rw [m.localLoss_eq v j k hf]
+  subst i
+  rw [m.localLoss_eq v k j ((m.symm k j).trans hf),pairLoss_symm G v k j]
+
+private lemma site_id (loopless : ∀ i, G.q i i = 0) (i : V) :
+    1+((1-m.localLoss v i)-1)*m.degree i = 1-m.localLoss v i := by
+  by_cases h : ∃ e ∈ m.edges, hit i e
+  · obtain ⟨e,he,hi⟩ := h
+    rw [degree_hit m loopless he hi]
+    ring
+  push Not at h
+  have ht : ∀ j, m.flag i j = 0 :=
+    fun j ↦ (flags m).mpr ⟨fun he => h (i,j) he (Or.inl rfl),fun he => h (j,i) he (Or.inr rfl)⟩
+  simp [localLoss, ht]
 
 lemma partial_gain (loopless : ∀ i, G.q i i = 0) {i j : V} (hij : i ≠ j) :
-    1 + cosine z i j * (∏ e ∈ m.edges, (partialPair z).gain i j e) =
-      planarValue m z i j := by
-  unfold planarValue retain Matching.outside
-  rw [← m.symm i j]
+    1 + cosine z i j * (∏ e ∈ m.edges, (partialPair G v z).gain i j e) =
+      planarValue m v z i j := by
+  unfold planarValue retain
   by_cases h : m.flag i j = 0
-  · rw [Shape.external m loopless _ hij h (partial_product z),h]
+  · rw [Shape.external_sites m loopless _ hij h (site_factor m v z loopless i)
+      (site_factor m v z loopless j), site_id m v loopless i, site_id m v loopless j]
+    unfold outerLoss
+    rw [← m.symm i j, h]
     ring
   have hh := (m.capacity loopless i j).resolve_left h
-  have hi : m.degree i = 1 := by
-    have hu : m.flag i j ≤ m.degree i :=
-      Finset.single_le_sum (f := m.flag i) (fun k _ => m.nonneg i k) (Finset.mem_univ j)
-    exact le_antisymm (m.degree_le loopless i) (hh.ge.trans hu)
-  have hj : m.degree j = 1 := by
-    have hu : m.flag j i ≤ m.degree j :=
-      Finset.single_le_sum (f := m.flag j) (fun k _ => m.nonneg j k) (Finset.mem_univ i)
-    rw [← m.symm i j] at hu
-    exact le_antisymm (m.degree_le loopless j) (hh.ge.trans hu)
   have hc : cosine z j i = cosine z i j := by unfold cosine; rw [real_inner_comm]
-  rw [Shape.internal m _ h (partial_high z i j) (by rw [partial_high,hc]),hi,hj,hh,
-    ← signed_abs (cosine z i j)]
+  rw [Shape.internal m _ h (partial_high G v z i j)
+    (by rw [partial_high,hc,pairBoost_symm G v j i]), m.outerLoss_zero v i j hh,
+    m.outerLoss_zero v j i ((m.symm j i).trans hh),hh,← signed_abs (cosine z i j)]
   ring
 
 variable [DecidableEq V]
@@ -82,9 +114,9 @@ variable [DecidableEq V]
 energy. No integral identity or independence between edges enters here. -/
 theorem partial_energy (loopless : ∀ i, G.q i i = 0) (hz : ∀ i, ‖z i‖ = 1)
     {i j : V} (hij : i ≠ j) :
-    let ψ := (partialPair z).state m z
-    1 - inner ℝ ψ ((operators V).pair ψ i j) = planarValue m z i j := by
+    let ψ := (partialPair G v z).state m z
+    1 - inner ℝ ψ ((operators V).pair ψ i j) = planarValue m v z i j := by
   dsimp only
-  rw [Shape.pair_expectation _ m loopless hz hij,sub_neg_eq_add,partial_gain m z loopless hij]
+  rw [Shape.pair_expectation _ m loopless hz hij,sub_neg_eq_add,partial_gain m v z loopless hij]
 
 end QuantumXY.Qubit
