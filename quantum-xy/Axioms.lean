@@ -204,6 +204,8 @@ import QuantumXY
 #print axioms QuantumXY.Qubit.finite_bound
 #print axioms QuantumXY.Weights.finite_for
 #print axioms QuantumXY.Weights.finite_guarantee
+#print axioms QuantumXY.Weights.finite_average
+#print axioms QuantumXY.Weights.one_block_state
 #print axioms QuantumXY.Weights.error_budget
 #print axioms QuantumXY.Weights.benchmarks
 #print axioms QuantumXY.Chord.unit

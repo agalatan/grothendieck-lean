@@ -619,3 +619,72 @@ theorem benchmarks :
     (73/100 : ℝ) < 7301/10000 := by norm_num
 
 end QuantumXY.Weights
+
+noncomputable section
+namespace QuantumXY.Weights
+open Qubit MeasureTheory
+
+private lemma one_word {k : ℕ} (u : Dyadic.Word k) :
+    (Dyadic.fair k).real {u} = (1:ℝ) / 2^k := by
+  simpa only [Finset.coe_singleton,Finset.card_singleton,Nat.cast_one] using
+    Dyadic.fair_mass (k := k) {u}
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+private lemma flatten (h : (V → Grid.Letter V) → Dyadic.Word 24 → ℝ) :
+    (∫ x, ∫ w, h x w ∂Dyadic.fair 24 ∂Grid.seeds V) =
+      (∑ x, ∑ w, h x w) / (2:ℝ)^(Fintype.card V * Grid.depth V + 24) := by
+  have hw (x : V → Grid.Letter V) :
+      (∫ w, h x w ∂Dyadic.fair 24) = (1/(2:ℝ)^24) * ∑ w, h x w := by
+    rw [integral_fintype Integrable.of_finite, Finset.mul_sum]
+    simp only [one_word, smul_eq_mul]
+  simp_rw [hw]
+  rw [integral_fintype Integrable.of_finite]
+  have hx (x : V → Grid.Letter V) :
+      (Grid.seeds V).real {x} = (1/(2:ℝ)^(Grid.depth V))^(Fintype.card V) := by
+    rw [Grid.seeds, Dyadic.atom]
+    simp only [Grid.coin, one_word, Finset.prod_const, Finset.card_univ]
+  simp only [hx, smul_eq_mul, ← Finset.mul_sum, div_pow, one_pow, ← pow_mul]
+  rw [pow_add, Nat.mul_comm (Fintype.card V)]
+  ring
+
+/-- Raw finite average over fair words on every weight matrix, including zero total. -/
+theorem finite_average (W : Weights V) :
+    ∃ f : (V → Grid.Letter V) → Dyadic.Word 24 → State V,
+      (∀ x w, ‖f x w‖ = 1 ∧ BlockProduct (f x w)) ∧
+      ∀ ψ : State V, ‖ψ‖ = 1 →
+        (7301:ℝ)/10000 * W.energy ψ ≤
+          (∑ x, ∑ w, W.energy (f x w)) / (2:ℝ)^(Fintype.card V * Grid.depth V + 24) := by
+  rcases W.total_nonneg.eq_or_lt with hz | hp
+  · have H := W.zero_output hz.symm
+    refine ⟨fun _ _ => EuclideanSpace.single (fun _ => false) 1, fun _ _ => ⟨H.1,H.2.1⟩, ?_⟩
+    intro ψ _
+    simp [W.zero_energy hz.symm]
+  obtain ⟨book, _, h⟩ := Weights.finite_guarantee V
+  obtain ⟨G, m, a, b, _, _, _, _, _, _, _, hu, good⟩ := h W hp
+  refine ⟨run G (Chord.rows m) a b book, hu, ?_⟩
+  intro ψ hψ
+  exact (good ψ hψ).trans_eq (flatten (fun x w => W.energy (run G (Chord.rows m) a b book x w)))
+
+/-- A single block state for all unit inputs, for the unpadded Hamiltonian. -/
+theorem one_block_state (W : Weights V) :
+    ∃ φ : State V, ‖φ‖ = 1 ∧ BlockProduct φ ∧
+      ∀ ψ : State V, ‖ψ‖ = 1 → (7301:ℝ)/10000 * W.energy ψ ≤ W.energy φ := by
+  obtain ⟨f, hf, he⟩ := finite_average W
+  let Ω := (V → Grid.Letter V) × Dyadic.Word 24
+  let E := fun ω : Ω => W.energy (f ω.1 ω.2)
+  obtain ⟨a, _, best⟩ := Finset.exists_max_image (Finset.univ : Finset Ω) E
+    Finset.univ_nonempty
+  refine ⟨f a.1 a.2, (hf a.1 a.2).1, (hf a.1 a.2).2, ?_⟩
+  intro ψ hψ
+  refine (he ψ hψ).trans ?_
+  have h : (∑ ω : Ω, E ω) ≤ ∑ _ω : Ω, E a :=
+    Finset.sum_le_sum best
+  rw [Finset.sum_const,Finset.card_univ,show Fintype.card Ω = 2^(Fintype.card V * Grid.depth V + 24) from
+    Grid.random_bits V,
+    nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat] at h
+  rw [div_le_iff₀ (by positivity), mul_comm]
+  rw [Fintype.sum_prod_type] at h
+  exact h
+
+end QuantumXY.Weights
