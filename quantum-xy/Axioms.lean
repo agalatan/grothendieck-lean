@@ -30,7 +30,9 @@ import QuantumXY
 #print axioms QuantumXY.Pauli.gram
 #print axioms QuantumXY.AbsPhase.lower
 #print axioms QuantumXY.Phase.upper
-#print axioms QuantumXY.Graph.enhanced_le_paired
+#print axioms QuantumXY.Matching.improvement_eq
+#print axioms QuantumXY.Matching.chooseSmall_symm
+#print axioms QuantumXY.Matching.pairBoost_bounds
 #print axioms QuantumXY.price_le
 #print axioms QuantumXY.endpoint_cap
 #print axioms QuantumXY.pair_cap
@@ -41,8 +43,8 @@ import QuantumXY
 #print axioms QuantumXY.Row.price_product
 #print axioms QuantumXY.pay_pivot
 #print axioms QuantumXY.pay_between
-#print axioms QuantumXY.Graph.cover_le
-#print axioms QuantumXY.Graph.signed_loss
+#print axioms QuantumXY.Matching.outerLoss_bounds
+#print axioms QuantumXY.Matching.signed_loss
 #print axioms QuantumXY.Pauli.covariance
 #print axioms QuantumXY.Refined.K_upper
 #print axioms QuantumXY.Refined.square
@@ -91,6 +93,10 @@ import QuantumXY
 #print axioms QuantumXY.Qubit.Shape.state_unit
 #print axioms QuantumXY.Qubit.Shape.pair_expectation
 #print axioms QuantumXY.Qubit.Shape.external
+#print axioms QuantumXY.Qubit.Shape.external_sites
+#print axioms QuantumXY.Qubit.partial_product
+#print axioms QuantumXY.Qubit.partial_high
+#print axioms QuantumXY.Qubit.retained_bounds
 #print axioms QuantumXY.Qubit.Shape.internal
 #print axioms QuantumXY.Qubit.partial_energy
 #print axioms QuantumXY.Qubit.bell_unit
@@ -164,6 +170,9 @@ import QuantumXY
 #print axioms QuantumXY.Dyadic.dominate
 #print axioms QuantumXY.Dyadic.compare
 #print axioms QuantumXY.Dyadic.change_law
+#print axioms QuantumXY.Grid.mem_slice
+#print axioms QuantumXY.Grid.cell_mass
+#print axioms QuantumXY.Grid.ticket_error
 #print axioms QuantumXY.Grid.book_size
 #print axioms QuantumXY.Grid.exists_book
 #print axioms QuantumXY.Grid.grid_compare
@@ -174,6 +183,7 @@ import QuantumXY
 #print axioms QuantumXY.Qubit.finite_bound
 #print axioms QuantumXY.Weights.finite_for
 #print axioms QuantumXY.Weights.finite_guarantee
+#print axioms QuantumXY.Weights.error_budget
 #print axioms QuantumXY.Weights.benchmarks
 #print axioms QuantumXY.Chord.unit
 #print axioms QuantumXY.Chord.repair
@@ -199,6 +209,7 @@ import QuantumXY
 #print axioms QuantumXY.Rational.transition_eq
 #print axioms QuantumXY.Rational.angle_eq
 #print axioms QuantumXY.Rational.score_eq
+#print axioms QuantumXY.Rational.chooseSmall_eq
 #print axioms QuantumXY.Rational.objective_eq
 #print axioms QuantumXY.Rational.optimal
 #print axioms QuantumXY.Weights.from_estimates
@@ -220,6 +231,7 @@ import QuantumXY
 #print axioms QuantumXY.Elliptope.exists_solution
 #print axioms QuantumXY.Elliptope.close_row
 #print axioms QuantumXY.Elliptope.accurate_of_entries
+#print axioms QuantumXY.Elliptope.accurate_of_pivots
 #print axioms QuantumXY.Elliptope.exists_accurate
 #print axioms QuantumXY.Elliptope.approx
 #print axioms QuantumXY.Elliptope.feasible_rows

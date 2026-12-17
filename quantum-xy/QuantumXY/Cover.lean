@@ -13,6 +13,7 @@ structure Certified (F : ℝ → ℝ) (x : Row) (f : Bool) : Prop where
   product : A^2 ≤ x.h*x.d
   budget : x.w ≤ 4*c+surplus F x.t
   gain : x.r ≤ reward x.t
+  gainSmall : x.rSmall ≤ smallReward x.t
   valid : Valid x f
   tilt : f = false → Tilt x
 
@@ -39,7 +40,7 @@ private lemma cover {p q h k a b r l l' j j' v v' t : ℝ} {f : Bool} {F : ℝ �
   have hb := knot_blend hz hz' hpq.le hhk hp hq
   rw [blend_const] at hb
   refine ⟨mix (node p h a b r l j v) (node q k a b r l' j' v') z, f, ht,
-    hb, ?_, hh.trans_le hH, ?_, ?_, ?_, ?_, valid_mix hs.1 hz hz', ?_⟩
+    hb, ?_, hh.trans_le hH, ?_, ?_, ?_, ?_, ?_, valid_mix hs.1 hz hz', ?_⟩
   · exact hr.imp (fun hp' => (blend_bounds hz hz' hpq.le).2.trans hp') (fun hk' => hk'.trans hH)
   · change 0 ≤ blend (A^2/h) (A^2/k) z
     unfold blend
@@ -56,6 +57,13 @@ private lemma cover {p q h k a b r l l' j j' v v' t : ℝ} {f : Bool} {F : ℝ �
     unfold reward
     rw [← ht] at hw ⊢
     unfold charge
+    unfold tangent blend at hw ⊢
+    linarith only [hw]
+  · simp only [mix, node, ht]
+    have hw := mul_le_mul_of_nonneg_left hrw (by norm_num [smallBoost] : 0 ≤ smallBoost)
+    unfold smallReward
+    rw [← ht] at hw ⊢
+    unfold smallCharge
     unfold tangent blend at hw ⊢
     linarith only [hw]
   · intro hf
@@ -84,39 +92,39 @@ theorem covered {F : ℝ → ℝ} (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' 
   · refine cover strip1 knot0_4450 knot30_4450 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h0 h1 ?_ he
     exact line265 hf h0 h1
-  rcases le_total t (42/100) with h2 | h2
-  · refine cover strip2 knot30_4420 knot42_4614 (by norm_num)
+  rcases le_total t (39/100) with h2 | h2
+  · refine cover strip2 knot30_4450 knot39_4592 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h1 h2 ?_ hp
-    exact line360 hf h1 h2
-  rcases le_total t (51/100) with h3 | h3
-  · refine cover strip3 knot42_4614 knot51_4777 (by norm_num)
+    exact line350 hf h1 h2
+  rcases le_total t (46/100) with h3 | h3
+  · refine cover strip3 knot39_4592 knot46_4713 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h2 h3 ?_ hp
-    exact line470 hf h2 h3
-  rcases le_total t (59/100) with h4 | h4
-  · refine cover strip4 knot51_4777 knot59_4939 (by norm_num)
+    exact line425 hf h2 h3
+  rcases le_total t (51/100) with h4 | h4
+  · refine cover strip4 knot46_4713 knot51_4806 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h3 h4 ?_ hp
-    exact line550 hf h3 h4
-  rcases le_total t (64/100) with h5 | h5
-  · refine cover strip5 knot59_4939 knot64_5050 (by norm_num)
+    exact line480 hf h3 h4
+  rcases le_total t (56/100) with h5 | h5
+  · refine cover strip5 knot51_4806 knot56_4904 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h4 h5 ?_ hp
-    linarith [surplus_nonneg hf ht ht']
-  rcases le_total t (69/100) with h6 | h6
-  · refine cover strip6 knot64_5050 knot69_5169 (by norm_num)
+    exact line535 hf h4 h5
+  rcases le_total t (64/100) with h6 | h6
+  · refine cover strip6 knot56_4904 knot64_5076 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h5 h6 ?_ hp
-    exact line665 hf h5 h6
-  rcases le_total t (75/100) with h7 | h7
-  · refine cover strip7 knot69_5169 knot75_5327 (by norm_num)
+    exact line594 hf h5 h6
+  rcases le_total t (69/100) with h7 | h7
+  · refine cover strip7 knot64_5076 knot69_5195 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h6 h7 ?_ hp
-    exact line715 hf h6 h7
-  rcases le_total t (85/100) with h8 | h8
-  · refine cover strip8 knot75_5327 knot85_5635 (by norm_num)
+    exact line672 hf h6 h7
+  rcases le_total t (76/100) with h8 | h8
+  · refine cover strip8 knot69_5195 knot76_5379 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h7 h8 ?_ hp
-    exact line800 hf (by linarith) (by linarith)
+    exact line705 hf h7 h8
   rcases le_total t (98/100) with h9 | h9
-  · refine cover strip9 knot85_5635 knot98_6321 (by norm_num)
+  · refine cover strip9 knot76_5379 knot98_6337 (by norm_num)
       (by norm_num) (by norm_num) (by norm_num [A]) h8 h9 ?_ hp
     exact line800 hf (by linarith) (by linarith)
-  refine cover strip10 knot98_6321 knot100_6321 (by norm_num)
+  refine cover strip10 knot98_6337 knot100_6337 (by norm_num)
     (by norm_num) (by norm_num) (by norm_num [A]) h9 hr ?_ hp
   exact line800 hf (by linarith) (by linarith)
 

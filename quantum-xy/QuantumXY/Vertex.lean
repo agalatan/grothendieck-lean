@@ -9,17 +9,17 @@ noncomputable section
 namespace QuantumXY
 
 def α : ℝ := 9349 / 10000
-def c : ℝ := 157 / 1000
-def L : ℝ := 3 / 4
-def A : ℝ := 6321 / 10000
-def γ : ℝ := 72201 / 100000
+def c : ℝ := 156 / 1000
+def L : ℝ := 746 / 1000
+def A : ℝ := 6337 / 10000
+def γ : ℝ := 72241 / 100000
 def J : ℝ := 4*(1-c)
 def base (u : ℝ) : ℝ := (1-c)*α-γ*(1-u)-L*u*(1-u)
 def price (u : ℝ) : ℝ := max 0 ((2*c-2*γ+L*(1-2*u))^2/(4*base u)-L)
 
 lemma base_pos (u : ℝ) : 0 < 4*base u := by
   unfold base c γ α L
-  linarith only [sq_nonneg (u-1865/100000), sq_nonneg (u-1866/100000)]
+  linarith only [sq_nonneg (u-1581/100000), sq_nonneg (u-1582/100000)]
 
 lemma price_nonneg (u : ℝ) : 0 ≤ price u := le_max_left _ _
 
@@ -35,7 +35,7 @@ theorem discriminant (u : ℝ) :
     (2*c - 2*γ + L*(1-2*u))^2 ≤
       4*(L + A)*((1-c)*α - γ*(1-u) - L*u*(1-u)) := by
   unfold c γ L A α
-  linarith only [sq_nonneg (u-3414/10000), sq_nonneg (u-3415/10000)]
+  linarith only [sq_nonneg (u-3396/10000), sq_nonneg (u-3397/10000)]
 
 theorem price_le (u : ℝ) : price u ≤ A := by
   refine max_le (by norm_num [A]) (sub_le_iff_le_add.mpr ((div_le_iff₀ (base_pos u)).mpr ?_))

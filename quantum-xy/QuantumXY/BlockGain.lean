@@ -56,10 +56,11 @@ namespace Shape
 variable (s : Shape V)
 
 include loopless in
-theorem external {i j : V} (hij : i ≠ j) (h : m.flag i j = 0)
-    {r : ℝ} (hp : ∀ e, s.low e * s.high e = r) :
+theorem external_sites {i j : V} (hij : i ≠ j) (h : m.flag i j = 0)
+    {r t : ℝ} (hp : ∀ e ∈ m.edges, hit i e → s.low e * s.high e = r)
+    (hq : ∀ e ∈ m.edges, hit j e → s.low e * s.high e = t) :
     (∏ e ∈ m.edges, s.gain i j e) =
-      (1+(r-1)*m.degree i)*(1+(r-1)*m.degree j) := by
+      (1+(r-1)*m.degree i)*(1+(t-1)*m.degree j) := by
   classical
   rw [← site_product m loopless i,← site_product m loopless j,← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun e he => ?_
@@ -71,8 +72,20 @@ theorem external {i j : V} (hij : i ≠ j) (h : m.flag i j = 0)
     simp only at ht
     grind
   have ht : touch (i,j) e ↔ hit i e ∨ hit j e := by unfold hit touch; grind
-  rw [gain,ite_eq_right hn,hp]
-  split_ifs <;> first | ring1 | grind
+  rw [gain,ite_eq_right hn,ht]
+  by_cases hi : hit i e
+  · have hj : ¬hit j e := fun hj => hn ⟨hi,hj⟩
+    simp [hi,hj,hp e he hi]
+  by_cases hj : hit j e
+  · simp [hi,hj,hq e he hj]
+  simp [hi,hj]
+
+include loopless in
+theorem external {i j : V} (hij : i ≠ j) (h : m.flag i j = 0)
+    {r : ℝ} (hp : ∀ e, s.low e * s.high e = r) :
+    (∏ e ∈ m.edges, s.gain i j e) =
+      (1+(r-1)*m.degree i)*(1+(r-1)*m.degree j) :=
+  external_sites m loopless s hij h (fun e _ _ ↦ hp e) (fun e _ _ ↦ hp e)
 
 theorem internal {i j : V} (h : m.flag i j ≠ 0) {r : ℝ}
     (hi : s.high (i,j)^2 = r) (hj : s.high (j,i)^2 = r) :

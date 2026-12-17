@@ -40,6 +40,9 @@ private lemma pay_first {F : ℝ → ℝ} {a : Row} {f : Bool} (hc : a.Certified
 def margin (a : Row) (s m x : ℝ) : ℝ :=
   a.r*m-loss*(intercept*s+gradient*x)
 
+def smallMargin (a : Row) (s m x : ℝ) : ℝ :=
+  a.rSmall*m-smallLoss*(smallIntercept*s+smallGradient*x)
+
 /-- The pivot cancels the cross term exactly. -/
 theorem pay_pivot {a : Row} {f : Bool} (h : a.Budgets f)
     {s m Y η : ℝ} (hm : 0 ≤ m) (hs : s ≤ ceiling a.t m+η)
@@ -59,7 +62,7 @@ private lemma pay_low {a : Row} (h : a.Budgets true)
     {s m x Y η : ℝ} (hm : 0 ≤ m) (hs : s ≤ ceiling a.t m+η)
     (hx : x ≤ s/2-(1-beta a.t)*m+η)
     (hη : 0 ≤ η) (hcost : Y ≤ a.cost true + a.rate true*m + η) :
-    Y ≤ a.w + a.l*margin a s m x + 2*η := by
+    Y ≤ a.w + a.l*smallMargin a s m x + 2*η := by
   obtain ⟨hl,hlj,hj,_,_,hp⟩ := h
   obtain ⟨hc,hd⟩ := hp rfl
   have hh := mul_le_mul_of_nonneg_right hd hm
@@ -68,22 +71,23 @@ private lemma pay_low {a : Row} (h : a.Budgets true)
   have ht := mul_le_mul_of_nonneg_left hx hl
   unfold Row.n Row.u at hh
   unfold ceiling at hi
-  simp only [margin, fixedCost, gradient, intercept, α, loss] at hc hh ⊢
+  simp only [smallMargin, fixedCost, smallGradient, smallIntercept, α, smallLoss] at hc hh ⊢
   linarith only [hc,hh,hi,he,ht,hcost,hη]
 
 /-- At gain G the multiplier is the convex combination of the multipliers
-at zero and at the pivot. The error from replacing each endpoint margin
+at zero and at the pivot. Each endpoint can use its own score. The error from replacing each endpoint margin
 by the actual one is nonpositive because l ≤ j. -/
-theorem pay_between {l j M D G w Y η : ℝ} (hl : 0 ≤ l) (hj : l ≤ j)
-    (hd : 0 ≤ D) (hg : 0 ≤ G) (hg' : G ≤ pivot) (hm : M ≤ D*G)
-    (hz : Y ≤ w + l*M + 2*η) (hp : Y ≤ w+J*pivot+j*(M-D*pivot)+2*η) :
+theorem pay_between {l j M N D G w Y η : ℝ} (hl : 0 ≤ l) (hj : l ≤ j)
+    (hd : 0 ≤ D) (hg : 0 ≤ G) (hg' : G ≤ pivot) (hm : M ≤ D*G) (hn : N ≤ D*G)
+    (hz : Y ≤ w + l*M + 2*η) (hp : Y ≤ w+J*pivot+j*(N-D*pivot)+2*η) :
     Y ≤ w+J*G+2*η := by
   have he : 0 < pivot := by norm_num [pivot,loss,gradient]
   have hi := sub_nonneg.mpr hg'
   have hj' := sub_nonneg.mpr hj
   apply le_of_mul_le_mul_right _ he
   linarith only [mul_le_mul_of_nonneg_right hz hi, mul_le_mul_of_nonneg_right hp hg,
-    mul_le_mul_of_nonneg_left hm (add_nonneg (mul_nonneg hl he.le) (mul_nonneg hj' hg)),
+    mul_le_mul_of_nonneg_left hm (mul_nonneg hl hi),
+    mul_le_mul_of_nonneg_left hn (mul_nonneg (hl.trans hj) hg),
     mul_nonneg (mul_nonneg hj' hd) (mul_nonneg hg hi)]
 
 theorem edge_scalar {F : ℝ → ℝ} (hf : Phase F)
@@ -93,7 +97,9 @@ theorem edge_scalar {F : ℝ → ℝ} (hf : Phase F)
     (hs' : s ≤ ceiling a.t m+η) (hx : m ≤ x) (hx' : x ≤ s/2-(1-beta a.t)*m+η)
     (hη : 0 ≤ η) (hg : 0 ≤ G)
     (hflat : Y ≤ A*s) (hcap : Y ≤ a.h+a.d*m+η)
-    (hshift : f = false → Y ≤ a.w + a.l*margin a s m x + 2*η)
+    (hshift : f = false → Y ≤ a.w + a.l*smallMargin a s m x + 2*η)
+    (hsmall : smallReward a.t*m-smallLoss*(smallIntercept*s+smallGradient*x) ≤
+      (2*s-2*x-m)*G)
     (hgain : reward a.t*m-loss*(intercept*s+gradient*x) ≤ (2*s-2*x-m)*G) :
     Y ≤ 4*c+surplus F a.t+J*G+12*η := by
   have he := surplus_nonneg hf ht ht'
@@ -118,7 +124,7 @@ theorem edge_scalar {F : ℝ → ℝ} (hf : Phase F)
       unfold ceiling at hfl
       linarith only [hcap,hfl]
   have hv := hc.valid.2
-  have hz : Y ≤ a.w+a.l*margin a s m x+2*η := by
+  have hz : Y ≤ a.w+a.l*smallMargin a s m x+2*η := by
     cases f
     · exact hshift rfl
     · exact pay_low hv hm hs' hx' hη hcost
@@ -126,7 +132,10 @@ theorem edge_scalar {F : ℝ → ℝ} (hf : Phase F)
   have hm' : margin a s m x ≤ (2*s-2*x-m)*G := by
     unfold margin
     linarith only [hgain, mul_le_mul_of_nonneg_right hc.gain hm]
-  have hh := pay_between hv.1 hv.2.1 hd hg (by unfold pivot; linarith only [h]) hm' hz hp
+  have hsmall' : smallMargin a s m x ≤ (2*s-2*x-m)*G := by
+    unfold smallMargin
+    linarith only [hsmall, mul_le_mul_of_nonneg_right hc.gainSmall hm]
+  have hh := pay_between hv.1 hv.2.1 hd hg (by unfold pivot; linarith only [h]) hsmall' hm' hz hp
   linarith only [hh, hc.budget, hη]
 
 end QuantumXY

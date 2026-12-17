@@ -18,14 +18,18 @@ variable (m : V → V → ℤ)
 def angle (i j : V) : ℚ := -∑ k, Chord.decode i (m i) k * Chord.decode j (m j) k
 def localMean (i : V) := ∑ j, transition w i j * angle m i j
 
-def fee (t : ℚ) := 9349/10000*(1+t)-1+(8/125)*(1-t)/4
+def fee (s t : ℚ) := 9349/10000*(1+t)-1+s*(1-t)/4
 def line (r t : ℚ) := 6366/10000*(1+r*(2*t-r)/3 + 4/45*r^3*(4*t-3*r) + 64/1575*r^5*(6*t-5*r))
-def gain (t : ℚ) :=
-  44/125 * max (line 0 t) (max (line (-3/5) t) (line (3/5) t)) + 2*(8/125)*fee t
+def floor (t : ℚ) := max (line 0 t) (max (line (-3/5) t) (line (3/5) t))
 
-def score (i j : V) : ℚ :=
-  gain (angle m i j) - 8/125 *
-    (fee (localMean w m i)/transition w i j + fee (localMean w m j)/transition w j i)
+def net (s d : ℚ) (i j : V) : ℚ :=
+  d * floor (angle m i j) + 2*s*fee s (angle m i j) - s *
+    (fee s (localMean w m i)/transition w i j + fee s (localMean w m j)/transition w j i)
+
+def largeScore := net w m (18/265) (96/265)
+def smallScore := net w m (25/433) (145/433)
+def score (i j : V) := max (largeScore w m i j) (smallScore w m i j)
+def chooseSmall (i j : V) : Bool := decide (largeScore w m i j < smallScore w m i j)
 
 variable {w} {W : Weights V} {G : Graph V}
 
@@ -53,32 +57,42 @@ theorem angle_eq (i j : V) : (angle m i j : ℝ) = corr (Chord.rows m) i j := by
   push_cast
   rfl
 
-lemma fee_eq (t : ℚ) : (fee t : ℝ) = charge t := by
-  unfold fee charge α loss
-  push_cast
-  rfl
-
 lemma line_eq (r t : ℚ) : (line r t : ℝ) = tangent r t := by
   unfold line tangent
   push_cast
   rfl
 
-lemma gain_eq (t : ℚ) : (gain t : ℝ) = reward t := by
-  unfold gain reward phaseFloor boost loss
-  simp only [Rat.cast_add,Rat.cast_mul,Rat.cast_div,Rat.cast_max,fee_eq,line_eq]
+lemma floor_eq (t : ℚ) : (floor t : ℝ) = phaseFloor t := by
+  simp only [floor,phaseFloor,Rat.cast_max,line_eq]
   push_cast
   rfl
+
+private lemma net_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
+    (hs : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
+    (i j : V) :
+    (largeScore w m i j : ℝ) = Matching.largeNet G (Chord.rows m) i j ∧
+    (smallScore w m i j : ℝ) = Matching.smallNet G (Chord.rows m) i j := by
+  have he (k : V) : (localMean w m k : ℝ) = G.localX (Chord.rows m) k := by
+    simp only [localMean,Rat.cast_sum,Rat.cast_mul,transition_eq hw h hs,angle_eq,
+      Graph.localX,mean]
+  simp only [largeScore,smallScore,net,fee,Rat.cast_sub,Rat.cast_mul,Rat.cast_div,Rat.cast_add,
+    floor_eq,angle_eq,he,transition_eq hw h hs,Matching.largeNet,Matching.smallNet,
+    reward,smallReward,charge,smallCharge,loss,smallLoss,boost,smallBoost,α]
+  push_cast
+  exact ⟨rfl,rfl⟩
 
 theorem score_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
     (hs : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
     (i j : V) : (score w m i j : ℝ) = Matching.net G (Chord.rows m) i j := by
-  have he (k : V) : (localMean w m k : ℝ) = G.localX (Chord.rows m) k := by
-    simp only [localMean,Rat.cast_sum,Rat.cast_mul,transition_eq hw h hs,angle_eq,
-      Graph.localX,mean]
-  simp only [score,Rat.cast_sub,Rat.cast_mul,Rat.cast_div,Rat.cast_add,gain_eq,angle_eq,
-    fee_eq,he,transition_eq hw h hs,Matching.net,loss]
-  push_cast
-  rfl
+  obtain ⟨hl,hs'⟩ := net_eq m hw h hs i j
+  rw [score,Rat.cast_max,Matching.net,hl,hs']
+
+/-- Rational comparison chooses the same amplitudes, including exact ties. -/
+theorem chooseSmall_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
+    (hs : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
+    (i j : V) : chooseSmall w m i j = Matching.chooseSmall G (Chord.rows m) i j := by
+  obtain ⟨hl,hs'⟩ := net_eq m hw h hs i j
+  simp only [chooseSmall,Matching.chooseSmall,← hl,← hs',Rat.cast_lt]
 
 def objective (w : V → V → ℚ) (d : Matching G) (f : V → V → ℚ) : ℚ :=
   ∑ e ∈ d.edges, pad w e.1 e.2 * f e.1 e.2

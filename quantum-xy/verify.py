@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact scalar checks for the 0.7220 XY theorem. Standard Python 3 only.
+"""Exact scalar checks for the 0.7224 XY theorem. Standard Python 3 only.
 
 The edge table is replayed by refinement.py. Polynomials are represented
 in increasing order of degree. All interval endpoints are rational.
@@ -7,16 +7,18 @@ in increasing order of degree. All interval endpoints are rational.
 from fractions import Fraction as Q
 from math import comb
 
-alpha, c, A = Q(9349, 10000), Q(157, 1000), Q(6321, 10000)
-L, rho, target = Q(3, 4), Q(72201, 100000), Q(7220, 10000)
-boost, loss = Q(44, 125), Q(8, 125)
+alpha, c, A = Q(9349, 10000), Q(156, 1000), Q(6337, 10000)
+L, rho, target = Q(746, 1000), Q(72241, 100000), Q(7224, 10000)
+boost, loss = Q(96, 265), Q(18, 265)
+small_boost, small_loss = Q(145, 433), Q(25, 433)
 J, retain = 4*(1-c), 1-2*loss
 intercept, gradient = 2*alpha-2+loss/2, 2-loss
-fixed = loss*(intercept+gradient/2)
+small_intercept, small_gradient = 2*alpha-2+small_loss/2, 2-small_loss
+fixed = small_loss*(small_intercept+small_gradient/2)
 pad = Q(1, 1000)
 pi0 = Q(31415926, 10000000)
 abs_scale = Q(6366, 10000)
-roof = [Q(69625, 100000), Q(-18, 100)]
+roof = [Q(70237, 100000), Q(-193, 1000)]
 
 def require(cond):
     if not cond:
@@ -80,8 +82,8 @@ def check(label, p, left, right, floor, *, quiet=False):
     if not quiet:
         print(f"{label} >= {floor} on [{left},{right}]  ({count} pieces, depth {depth})")
 
-def charge(t):
-    return alpha*(1+t)-1+loss*(1-t)/4
+def charge(t, attenuation=loss):
+    return alpha*(1+t)-1+attenuation*(1-t)/4
 
 # Numerator and positive denominator of the untruncated price plus L.
 P = mul(4, [(1-c)*alpha-rho, rho-L, L])
@@ -103,10 +105,12 @@ def verify():
     require(0 < pi0 < 16*arctan_partial(5, 8) - 4*arctan_partial(239, 3))
     require((16*arctan_partial(5, 9) - 4*arctan_partial(239, 2))*abs_scale < 2)
     require(0 < c < 1 and 0 < A < L and 0 < retain < 1)
-    require(0 < boost and (1-loss)**2 + boost**2 == 1)
-    require(rho > target > Q(7210, 10000) > Q(5, 7))
-    require(target-Q(5, 7) == Q(27, 3500))
-    require(target-Q(6851, 10000) == Q(369, 10000))
+    require(0 < small_loss < loss)
+    for attenuation, gain in ((loss, boost), (small_loss, small_boost)):
+        require(0 < gain and (1-attenuation)**2 + gain**2 == 1)
+    require(rho > target > Q(7220, 10000) > Q(7210, 10000) > Q(5, 7))
+    require(target-Q(5, 7) == Q(71, 8750))
+    require(target-Q(6851, 10000) == Q(373, 10000))
     check("Gaussian surplus", series(), Q(0), Q(1), Q(0))
     increment = Q(1)
     for k, expected in enumerate((Q(1, 3), Q(4, 45), Q(64, 1575))):
@@ -119,7 +123,7 @@ def verify():
     require(roof[0] + roof[1]/2 > 0)
     require(2*Q(1, 10**22) < Q(3, 2*10**11)**2)
     require((1-c)*alpha*Q(1, 10**22)+30000*Q(3, 2*10**11)+Q(1, 10**6) < rho-target)
-    prob = Q(2634023, 2**24)
+    prob = Q(2617246, 2**24)
     require(0 <= prob-c < Q(1, 2**24))
     require(3*(prob-c) + (1-c)*Q(2, 10**7) < Q(5, 10**7))
     require(3*(1+target)/10**8 < Q(5, 10**7))

@@ -88,8 +88,10 @@ theorem excess_nonneg (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
   norm_num [support, α, Finset.sum_range_succ, coeff]
   linarith
 
-def loss : ℝ := 8/125
-def boost : ℝ := 44/125
+def loss : ℝ := 18/265
+def boost : ℝ := 96/265
+def smallLoss : ℝ := 25/433
+def smallBoost : ℝ := 145/433
 def keep : ℝ := 1-2*loss
 def surplus (F : ℝ → ℝ) (t : ℝ) : ℝ := J * keep * excess F t
 
@@ -99,7 +101,7 @@ lemma surplus_nonneg (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
 
 set_option maxHeartbeats 2000000 in
 lemma line265 (hf : Phase F) {t : ℝ} (ht : 0/100 ≤ t) (ht' : t ≤ 30/100) :
-    (18005/100000)+(-37596/100000)*t ≤ surplus F t := by
+    (17866/100000)+(-37303/100000)*t ≤ surplus F t := by
   have h := mul_le_mul_of_nonneg_left
     (support_le hf (by norm_num : (0 : ℝ) ≤ 265/1000) (by linarith : 0 ≤ t) (by linarith))
     (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
@@ -109,10 +111,10 @@ lemma line265 (hf : Phase F) {t : ℝ} (ht : 0/100 ≤ t) (ht' : t ≤ 30/100) :
   linarith
 
 set_option maxHeartbeats 2000000 in
-lemma line360 (hf : Phase F) {t : ℝ} (ht : 30/100 ≤ t) (ht' : t ≤ 42/100) :
-    (16154/100000)+(-31731/100000)*t ≤ surplus F t := by
+lemma line350 (hf : Phase F) {t : ℝ} (ht : 30/100 ≤ t) (ht' : t ≤ 39/100) :
+    (16286/100000)+(-32205/100000)*t ≤ surplus F t := by
   have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 360/1000) (by linarith : 0 ≤ t) (by linarith))
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 350/1000) (by linarith : 0 ≤ t) (by linarith))
     (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
   unfold surplus
   refine le_trans ?_ h
@@ -120,10 +122,10 @@ lemma line360 (hf : Phase F) {t : ℝ} (ht : 30/100 ≤ t) (ht' : t ≤ 42/100) 
   linarith
 
 set_option maxHeartbeats 2000000 in
-lemma line470 (hf : Phase F) {t : ℝ} (ht : 42/100 ≤ t) (ht' : t ≤ 51/100) :
-    (11943/100000)+(-21672/100000)*t ≤ surplus F t := by
+lemma line425 (hf : Phase F) {t : ℝ} (ht : 39/100 ≤ t) (ht' : t ≤ 46/100) :
+    (13900/100000)+(-26074/100000)*t ≤ surplus F t := by
   have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 470/1000) (by linarith : 0 ≤ t) (by linarith))
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 425/1000) (by linarith : 0 ≤ t) (by linarith))
     (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
   unfold surplus
   refine le_trans ?_ h
@@ -131,10 +133,10 @@ lemma line470 (hf : Phase F) {t : ℝ} (ht : 42/100 ≤ t) (ht' : t ≤ 51/100) 
   linarith
 
 set_option maxHeartbeats 2000000 in
-lemma line550 (hf : Phase F) {t : ℝ} (ht : 51/100 ≤ t) (ht' : t ≤ 59/100) :
-    (6669/100000)+(-11371/100000)*t ≤ surplus F t := by
+lemma line480 (hf : Phase F) {t : ℝ} (ht : 46/100 ≤ t) (ht' : t ≤ 51/100) :
+    (11319/100000)+(-20382/100000)*t ≤ surplus F t := by
   have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 550/1000) (by linarith : 0 ≤ t) (by linarith))
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 480/1000) (by linarith : 0 ≤ t) (by linarith))
     (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
   unfold surplus
   refine le_trans ?_ h
@@ -142,10 +144,10 @@ lemma line550 (hf : Phase F) {t : ℝ} (ht : 51/100 ≤ t) (ht' : t ≤ 59/100) 
   linarith
 
 set_option maxHeartbeats 2000000 in
-lemma line665 (hf : Phase F) {t : ℝ} (ht : 64/100 ≤ t) (ht' : t ≤ 69/100) :
-    (-6520/100000)+(10185/100000)*t ≤ surplus F t := by
+lemma line535 (hf : Phase F) {t : ℝ} (ht : 51/100 ≤ t) (ht' : t ≤ 56/100) :
+    (7786/100000)+(-13434/100000)*t ≤ surplus F t := by
   have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 665/1000) (by linarith : 0 ≤ t) (by linarith))
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 535/1000) (by linarith : 0 ≤ t) (by linarith))
     (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
   unfold surplus
   refine le_trans ?_ h
@@ -153,10 +155,10 @@ lemma line665 (hf : Phase F) {t : ℝ} (ht : 64/100 ≤ t) (ht' : t ≤ 69/100) 
   linarith
 
 set_option maxHeartbeats 2000000 in
-lemma line715 (hf : Phase F) {t : ℝ} (ht : 69/100 ≤ t) (ht' : t ≤ 75/100) :
-    (-15591/100000)+(23314/100000)*t ≤ surplus F t := by
+lemma line594 (hf : Phase F) {t : ℝ} (ht : 56/100 ≤ t) (ht' : t ≤ 64/100) :
+    (2576/100000)+(-4222/100000)*t ≤ surplus F t := by
   have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 715/1000) (by linarith : 0 ≤ t) (by linarith))
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 594/1000) (by linarith : 0 ≤ t) (by linarith))
     (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
   unfold surplus
   refine le_trans ?_ h
@@ -164,8 +166,30 @@ lemma line715 (hf : Phase F) {t : ℝ} (ht : 69/100 ≤ t) (ht' : t ≤ 75/100) 
   linarith
 
 set_option maxHeartbeats 2000000 in
-lemma line800 (hf : Phase F) {t : ℝ} (ht : 75/100 ≤ t) (ht' : t ≤ 100/100) :
-    (-39146/100000)+(54285/100000)*t ≤ surplus F t := by
+lemma line672 (hf : Phase F) {t : ℝ} (ht : 64/100 ≤ t) (ht' : t ≤ 69/100) :
+    (-7573/100000)+(11760/100000)*t ≤ surplus F t := by
+  have h := mul_le_mul_of_nonneg_left
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 672/1000) (by linarith : 0 ≤ t) (by linarith))
+    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
+  unfold surplus
+  refine le_trans ?_ h
+  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
+  linarith
+
+set_option maxHeartbeats 2000000 in
+lemma line705 (hf : Phase F) {t : ℝ} (ht : 69/100 ≤ t) (ht' : t ≤ 76/100) :
+    (-13447/100000)+(20286/100000)*t ≤ surplus F t := by
+  have h := mul_le_mul_of_nonneg_left
+    (support_le hf (by norm_num : (0 : ℝ) ≤ 705/1000) (by linarith : 0 ≤ t) (by linarith))
+    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
+  unfold surplus
+  refine le_trans ?_ h
+  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
+  linarith
+
+set_option maxHeartbeats 2000000 in
+lemma line800 (hf : Phase F) {t : ℝ} (ht : 76/100 ≤ t) (ht' : t ≤ 100/100) :
+    (-38837/100000)+(53859/100000)*t ≤ surplus F t := by
   have h := mul_le_mul_of_nonneg_left
     (support_le hf (by norm_num : (0 : ℝ) ≤ 800/1000) (by linarith : 0 ≤ t) (by linarith))
     (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)

@@ -47,7 +47,9 @@ REQUIRED = {
     "QuantumXY.Pauli.gram",
     "QuantumXY.AbsPhase.lower",
     "QuantumXY.Phase.upper",
-    "QuantumXY.Graph.enhanced_le_paired",
+    "QuantumXY.Matching.improvement_eq",
+    "QuantumXY.Matching.chooseSmall_symm",
+    "QuantumXY.Matching.pairBoost_bounds",
     "QuantumXY.price_le",
     "QuantumXY.endpoint_cap",
     "QuantumXY.pair_cap",
@@ -58,8 +60,8 @@ REQUIRED = {
     "QuantumXY.Row.price_product",
     "QuantumXY.pay_pivot",
     "QuantumXY.pay_between",
-    "QuantumXY.Graph.cover_le",
-    "QuantumXY.Graph.signed_loss",
+    "QuantumXY.Matching.outerLoss_bounds",
+    "QuantumXY.Matching.signed_loss",
     "QuantumXY.signed_sum",
     "QuantumXY.abs_sum",
     "QuantumXY.signed_phase",
@@ -108,6 +110,10 @@ REQUIRED = {
     "QuantumXY.Qubit.Shape.state_unit",
     "QuantumXY.Qubit.Shape.pair_expectation",
     "QuantumXY.Qubit.Shape.external",
+    "QuantumXY.Qubit.Shape.external_sites",
+    "QuantumXY.Qubit.partial_product",
+    "QuantumXY.Qubit.partial_high",
+    "QuantumXY.Qubit.retained_bounds",
     "QuantumXY.Qubit.Shape.internal",
     "QuantumXY.Qubit.partial_energy",
     "QuantumXY.Qubit.bell_unit",
@@ -181,6 +187,9 @@ REQUIRED = {
     "QuantumXY.Dyadic.dominate",
     "QuantumXY.Dyadic.compare",
     "QuantumXY.Dyadic.change_law",
+    "QuantumXY.Grid.mem_slice",
+    "QuantumXY.Grid.cell_mass",
+    "QuantumXY.Grid.ticket_error",
     "QuantumXY.Grid.book_size",
     "QuantumXY.Grid.exists_book",
     "QuantumXY.Grid.grid_compare",
@@ -191,6 +200,7 @@ REQUIRED = {
     "QuantumXY.Qubit.finite_bound",
     "QuantumXY.Weights.finite_for",
     "QuantumXY.Weights.finite_guarantee",
+    "QuantumXY.Weights.error_budget",
     "QuantumXY.Weights.benchmarks",
     "QuantumXY.Chord.unit",
     "QuantumXY.Chord.repair",
@@ -216,6 +226,7 @@ REQUIRED = {
     "QuantumXY.Rational.transition_eq",
     "QuantumXY.Rational.angle_eq",
     "QuantumXY.Rational.score_eq",
+    "QuantumXY.Rational.chooseSmall_eq",
     "QuantumXY.Rational.objective_eq",
     "QuantumXY.Rational.optimal",
     "QuantumXY.Weights.from_estimates",
@@ -237,6 +248,7 @@ REQUIRED = {
     "QuantumXY.Elliptope.exists_solution",
     "QuantumXY.Elliptope.close_row",
     "QuantumXY.Elliptope.accurate_of_entries",
+    "QuantumXY.Elliptope.accurate_of_pivots",
     "QuantumXY.Elliptope.exists_accurate",
     "QuantumXY.Elliptope.approx",
     "QuantumXY.Elliptope.feasible_rows",
@@ -270,10 +282,13 @@ def paper_errors(tex):
                 if full_name not in REQUIRED:
                     errors.append(f"untracked article reference {full_name}")
                 refs.add(full_name)
-    for name in ("pay_between", "pay_pivot", "Row.price_product", "Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
+    for name in ("Matching.signed_loss", "Rational.chooseSmall_eq", "Rational.score_eq",
+                 "Qubit.Shape.external_sites", "Qubit.partial_energy", "Matching.improvement_eq",
+                 "pay_between", "pay_pivot", "Row.price_product", "Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
                  "Weights.zero_energy", "Weights.from_estimates", "Rational.optimal",
                  "Weights.from_matrix", "Elliptope.feasible_rows", "Qubit.run_product",
-                 "Weights.benchmarks", "Grid.moments", "Chord.primal", "Qubit.finite_bound"):
+                 "Weights.benchmarks", "Grid.cell_mass", "Grid.ticket_error", "Grid.moments",
+                 "Elliptope.accurate_of_pivots", "Weights.error_budget", "Chord.primal", "Qubit.finite_bound"):
         if "QuantumXY." + name not in refs:
             errors.append(f"article omits {name}")
     return errors

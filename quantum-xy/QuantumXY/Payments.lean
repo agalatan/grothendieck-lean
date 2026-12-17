@@ -6,7 +6,7 @@ prices while retaining both endpoint variables. -/
 noncomputable section
 namespace QuantumXY.Row
 
-def factor (x : Row) (u : ℝ) : ℝ := x.r + loss*gradient*(1-(1+x.t)*u)
+def factor (x : Row) (u : ℝ) : ℝ := x.rSmall + smallLoss*smallGradient*(1-(1+x.t)*u)
 def square (x : Row) (u : ℝ) : Prop :=
   (roof u + x.l*fixedCost)^2 ≤ x.factor u * (x.v*x.l)
 
@@ -52,7 +52,7 @@ lemma tilt_blend {x y : Row} {z : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 1) (ht : x.t 
 theorem price_square {x : Row} (h : Tilt x) (hl : 0 ≤ x.l)
     {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1/2) :
     (price u + x.l*fixedCost)^2 ≤ x.factor u * (x.v*x.l) := by
-  have hc : 0 ≤ fixedCost := by norm_num [fixedCost,loss,intercept,gradient,α]
+  have hc : 0 ≤ fixedCost := by norm_num [fixedCost,smallLoss,smallIntercept,smallGradient,α]
   refine (pow_le_pow_left₀ (add_nonneg (price_nonneg _) (mul_nonneg hl hc))
     (add_le_add_left (price_roof hu') _) 2).trans ?_
   have hi := blend_mono (by linarith : 0 ≤ 2*u) (by linarith : 2*u ≤ 1)
@@ -64,7 +64,7 @@ theorem price_square {x : Row} (h : Tilt x) (hl : 0 ≤ x.l)
 theorem price_product {x : Row} (h : Tilt x) (hl : 0 ≤ x.l)
     {u v : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1/2) (hv : 0 ≤ v) (hv' : v ≤ 1/2) :
     (price u + x.l*fixedCost)*(price v + x.l*fixedCost) ≤
-      x.v*(x.l*(x.r+loss*gradient*(1-beta x.t*(u+v)))) := by
+      x.v*(x.l*(x.rSmall+smallLoss*smallGradient*(1-beta x.t*(u+v)))) := by
   have a := price_square h hl hu hu'
   have b := price_square h hl hv hv'
   unfold factor at a b

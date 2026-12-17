@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the eleven intervals for the 0.7220 theorem using only Fraction.
+"""Replay the eleven intervals for the 0.7224 theorem using only Fraction.
 
 Lean checks the same numbers with norm_num and cubic witnesses. This
 independent verifier uses interval subdivision for the univariate bounds.
@@ -7,7 +7,8 @@ independent verifier uses interval subdivision for the univariate bounds.
 from fractions import Fraction as Q
 from verify import (
     A, B2, J, L, P, abs_scale, add, alpha, boost, c, charge, check, fixed,
-    gradient, intercept, loss, mul, pad, require, retain, rho, roof, series, target,
+    gradient, intercept, loss, mul, pad, require, retain, rho, roof, series,
+    small_boost, small_gradient, small_loss, target,
 )
 
 # p, q in hundredths, H(p), H(q) in ten-thousandths, supporting center in
@@ -15,19 +16,21 @@ from verify import (
 # intercept and slope in hundred-thousandths, tangent in fifths,
 # lambda(p), lambda(q), mu(p), mu(q) in hundredths.
 ROWS = (
-    (-100, 0, 4100, 4100, -1000, 19000, 19000, -3, 180, 380, 240, 400),
-    (0, 30, 4450, 4450, 265, 18005, -37596, 0, 260, 260, 295, 295),
-    (30, 42, 4420, 4614, 360, 16154, -31731, 3, 365, 320, 388, 341),
-    (42, 51, 4614, 4777, 470, 11943, -21672, 3, 320, 295, 341, 311),
-    (51, 59, 4777, 4939, 550, 6669, -11371, 3, 295, 275, 311, 288),
-    (59, 64, 4939, 5050, 0, 0, 0, 3, 275, 259, 288, 276),
-    (64, 69, 5050, 5169, 665, -6520, 10185, 3, 259, 243, 276, 265),
-    (69, 75, 5169, 5327, 715, -15591, 23314, 3, 243, 230, 265, 255),
-    (75, 85, 5327, 5635, 800, -39146, 54285, 3, 227, 201, 255, 245),
-    (85, 98, 5635, 6321, 800, -39146, 54285, 3, 201, 178, 245, 240),
-    (98, 100, 6321, 6321, 800, -39146, 54285, 3, 170, 165, 240, 240),
+    (-100, 0, 4100, 4100, -1000, 18992, 18992, -3, 180, 380, 240, 400),
+    (0, 30, 4450, 4450, 265, 17866, -37303, 0, 280, 280, 290, 290),
+    (30, 39, 4450, 4592, 350, 16286, -32205, 3, 354, 320, 373, 339),
+    (39, 46, 4592, 4713, 425, 13900, -26074, 3, 320, 306, 339, 315),
+    (46, 51, 4713, 4806, 480, 11319, -20382, 3, 306, 295, 315, 299),
+    (51, 56, 4806, 4904, 535, 7786, -13434, 3, 295, 284, 299, 286),
+    (56, 64, 4904, 5076, 594, 2576, -4222, 3, 286, 269, 286, 269),
+    (64, 69, 5076, 5195, 672, -7573, 11760, 3, 269, 255, 269, 262),
+    (69, 76, 5195, 5379, 705, -13447, 20286, 3, 255, 238, 262, 245),
+    (76, 98, 5379, 6337, 800, -38837, 53859, 3, 238, 179, 245, 220),
+    (98, 100, 6337, 6337, 800, -38837, 53859, 3, 179, 175, 220, 220),
 )
+
 F = loss*gradient
+F_small = small_loss*small_gradient
 I = loss*intercept
 E = F/2
 T = I+F
@@ -55,10 +58,11 @@ class Node:
     def __init__(self, t, h, w, v, r, l, j, low):
         self.t, self.h, self.w, self.v, self.l, self.j = t, h, w, v, l, j
         self.r = boost*tangent(r, t)+2*loss*charge(t)
+        self.r_small = small_boost*tangent(r, t)+2*small_loss*charge(t, small_loss)
         self.d = A*A/h
         self.u = (1+t)/2+pad
         self.slope = self.r+E-T*self.u
-        self.n = self.r+F*(1-t)/2-fixed*self.u
+        self.n = self.r_small+F_small*(1-t)/2-fixed*self.u
         cap(t, h)
         require(0 <= l <= j <= 5)
         cost, rate = ((A+h)/2, (A*self.u+self.d)/2) if low else (h, self.d)
@@ -72,11 +76,11 @@ class Node:
                 require((roof[0]+roof[1]*u+l*fixed)**2 <= self.factor(u)*v*l)
 
     def factor(self, u):
-        return self.r+F*(1-(1+self.t)*u)
+        return self.r_small+F_small*(1-(1+self.t)*u)
 
 def verify_refinement():
     require(0 < E < Q(1, 5) and 0 < T and 0 < fixed)
-    require(5*max(T, F+fixed) <= 1 and 3*J+1 <= 12)
+    require(5*max(T, F_small+fixed) <= 1 and 3*J+1 <= 12)
     require(2*A <= 4*c+J/5 and 2*A <= 4*c+Q(12, 8))
     require(12*4000+J <= 60000)
     last = -1

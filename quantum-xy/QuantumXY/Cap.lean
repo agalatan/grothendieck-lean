@@ -38,13 +38,13 @@ theorem knot_top {t h s : ℝ} (ht : t ≤ 1) (hh : 0 ≤ h) (hs : A+s ≤ h) :
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ht hu) hh]
 
 /-- A second affine bound for the vertex price, used only inside a product. -/
-def roof (u : ℝ) : ℝ := 69625/100000 - 18/100*u
+def roof (u : ℝ) : ℝ := 70237/100000 - 193/1000*u
 
 lemma price_roof {u : ℝ} (hu' : u ≤ 1/2) : price u ≤ roof u := by
   refine max_le (by unfold roof; linarith) (sub_le_iff_le_add.mpr
     ((div_le_iff₀ (base_pos u)).mpr ?_))
   unfold base c γ α L roof
-  have h := sq_nonneg (u-3735748/10000000)
+  have h := sq_nonneg (u-3749282/10000000)
   linarith only [hu', h, mul_nonneg h (sub_nonneg.mpr hu')]
 
 def blend (p q z : ℝ) : ℝ := (1-z)*p+z*q

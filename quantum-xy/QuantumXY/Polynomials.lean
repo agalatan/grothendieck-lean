@@ -8,6 +8,9 @@ namespace QuantumXY
 def charge (t : ℝ) : ℝ := α*(1+t)-1+loss*(1-t)/4
 def intercept : ℝ := 2*α-2+loss/2
 def gradient : ℝ := 2-loss
+def smallCharge (t : ℝ) : ℝ := α*(1+t)-1+smallLoss*(1-t)/4
+def smallIntercept : ℝ := 2*α-2+smallLoss/2
+def smallGradient : ℝ := 2-smallLoss
 def tangent (r t : ℝ) : ℝ :=
   6366/10000*(1+r*(2*t-r)/3 + 4/45*r^3*(4*t-3*r) + 64/1575*r^5*(6*t-5*r))
 def phaseFloor (t : ℝ) : ℝ :=
@@ -31,8 +34,10 @@ theorem phase_floor (t : ℝ) :
     phaseFloor t ≤ 2/Real.pi * (1+t^2/3+4/45*t^4+64/1575*t^6) :=
   max_le (tangent_le _ _) (max_le (tangent_le _ _) (tangent_le _ _))
 
+def smallReward (t : ℝ) : ℝ := smallBoost * phaseFloor t + 2*smallLoss*smallCharge t
+
 def ceiling (t m : ℝ) : ℝ := 1+(beta t+1/1000)*m
-def fixedCost : ℝ := loss*(intercept+gradient/2)
+def fixedCost : ℝ := smallLoss*(smallIntercept+smallGradient/2)
 def pivot : ℝ := loss*gradient/2
 def levy : ℝ := loss*(intercept+gradient)
 
@@ -44,6 +49,7 @@ structure Row where
   d : ℝ
   w : ℝ
   r : ℝ
+  rSmall : ℝ
   l : ℝ
   j : ℝ
   v : ℝ
@@ -52,10 +58,10 @@ namespace Row
 
 def mix (x y : Row) (z : ℝ) : Row :=
   ⟨blend x.t y.t z, blend x.h y.h z, blend x.d y.d z, blend x.w y.w z, blend x.r y.r z,
-    blend x.l y.l z, blend x.j y.j z, blend x.v y.v z⟩
+    blend x.rSmall y.rSmall z, blend x.l y.l z, blend x.j y.j z, blend x.v y.v z⟩
 
 def u (x : Row) : ℝ := beta x.t+1/1000
-def n (x : Row) : ℝ := x.r + loss*gradient*(1-beta x.t) - fixedCost*x.u
+def n (x : Row) : ℝ := x.rSmall + smallLoss*smallGradient*(1-beta x.t) - fixedCost*x.u
 def slope (x : Row) : ℝ := x.r + pivot - levy*x.u
 def cost (x : Row) (low : Bool) : ℝ := if low then (A+x.h)/2 else x.h
 def rate (x : Row) (low : Bool) : ℝ := if low then (A*x.u+x.d)/2 else x.d

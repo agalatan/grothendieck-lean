@@ -2,12 +2,15 @@
 """Additional exact checks for the XY proof.
 The small Pauli matrices use Gaussian integer entries with exact +/-1, +/-i
 operations. The rational checks use Fraction. The entry point also replays
-the edge certificate of the 0.7220 theorem (refinement.py).
+the edge certificate of the 0.7224 theorem (refinement.py).
 """
 from fractions import Fraction as Q
 from itertools import permutations, product
 from refinement import verify_refinement
-from verify import L, c, A, boost, loss, alpha, rho, require, charge, price, intercept, gradient, retain
+from verify import (
+    A, L, alpha, boost, c, charge, gradient, intercept, loss, price, require, retain, rho,
+    small_boost, small_gradient, small_intercept, small_loss,
+)
 
 def matmul(a, b):
     return [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)] for row in a]
@@ -36,16 +39,23 @@ def pair():
     # Coordinates are in the two local eigenbases. Z is the in-plane
     # longitudinal axis, X the in-plane transverse one in these coordinates.
     I, X, Z = [[1,0],[0,1]], [[0,1],[1,0]], [[1,0],[0,-1]]
-    for sign in (-1,1):
-        v = [11,0,0,2*sign]
-        def expect(P, R):
-            M = kron(P,R)
-            return Q(sum(v[i]*M[i][j]*v[j] for i in range(4) for j in range(4)),125)
-        require(expect(I,I)==expect(Z,Z)==1)
-        require(expect(I,Z)==expect(Z,I)==1-loss)
-        require(expect(I,X)==expect(X,I)==expect(X,Z)==expect(Z,X)==0)
-        require(expect(X,X)==sign*boost)
-    print("Both Schmidt signs, reduced polarizations and transverse correlations passed")
+    for m, n, attenuation, gain in ((16, 3, loss, boost), (29, 5, small_loss, small_boost)):
+        norm_sq = m*m+n*n
+        for sign in (-1, 1):
+            v = [m, 0, 0, n*sign]
+            def expect(P, R):
+                M = kron(P,R)
+                return Q(sum(v[i]*M[i][j]*v[j] for i in range(4) for j in range(4)), norm_sq)
+            require(expect(I,I)==expect(Z,Z)==1)
+            require(expect(I,Z)==expect(Z,I)==1-attenuation)
+            require(expect(I,X)==expect(X,I)==expect(X,Z)==expect(Z,X)==0)
+            require(expect(X,X)==sign*gain)
+            # Equal-bit and unequal-bit amplitudes before the common normalization.
+            lo, hi = m-n*sign, m+n*sign
+            require(lo**2+hi**2 == 2*norm_sq)
+            require(Q(lo*hi, norm_sq) == 1-attenuation)
+            require(Q(hi**2, norm_sq) == 1+sign*gain)
+    print("Both pair profiles, Schmidt signs, polarizations and transverse correlations passed")
 
 def clocks():
     # Enumerate every weighted order on a graph with a triangle, a path
@@ -96,13 +106,18 @@ def algebra():
         x = b*y/(1+y)+a*Y/(1+Y)
         N = (1+y)*(1+Y)/4
         require((2*(a+b)-2*x-a*b)*N == q+r-q*r)
-        require((intercept*(a+b)+gradient*x)*N == charge(y)*r+charge(Y)*q)
-    # Check the signed attenuation inequality on the corners of the relaxed
-    # marginal triangle. It is affine in the angle and excess separately.
-    for z,b in [(0,0),(2,0),(2,1)]:
-        for t,ex in product([-1,1],[0,1]):
-            F = alpha*(1+t)-1+ex
-            require((loss*z-loss**2*b)*F <= loss*z*charge(Q(t))+(1-retain)*ex)
+        for s, i, g in ((loss, intercept, gradient), (small_loss, small_intercept, small_gradient)):
+            require((i*(a+b)+g*x)*N == charge(y,s)*r+charge(Y,s)*q)
+    # Each endpoint may be unmatched, paired weakly or paired strongly.
+    # Split the attenuation slack into the surplus, product and square terms.
+    for a,b in product([Q(0), small_loss, loss], repeat=2):
+        require(a*a+b*b >= 2*a*b)
+        for t,ex in product([Q(-1),Q(1)], [Q(0),Q(1)]):
+            base = alpha*(1+t)-1
+            lhs = (a+b-a*b)*(base+ex)
+            rhs = a*charge(t,a)+b*charge(t,b)+(1-retain)*ex
+            parts = ((2*loss-a-b+a*b)*ex, a*b*(base+(1-t)/2), (a-b)**2*(1-t)/4)
+            require(min(parts) >= 0 and rhs-lhs == sum(parts))
     print("Dual edge geometry, quadratic reduction and race denominator passed")
 
 def check_strips(tex, root):
@@ -111,6 +126,7 @@ def check_strips(tex, root):
     from refinement import ROWS
 
     lean = (root/"QuantumXY"/"Bands.lean").read_text()
+    phase = (root/"QuantumXY"/"Phase.lean").read_text()
     strips = re.findall(r"^lemma strip(\d+) : Strip (.*?) (true|false) := by", lean, re.M | re.S)
     table = [line for line in tex.splitlines() if line.startswith("$[") and line.count("&") == 5]
     require(len(strips) == len(table) == len(ROWS))
@@ -119,11 +135,17 @@ def check_strips(tex, root):
         label = "-" if center == -1000 else str(center)
         cells = [f"[{p},{q}]", f"{h},{k}", f"{a},{b}", label, f"{l},{ll}", f"{j},{jj}"]
         require(re.findall(r"\$([^$]+)\$", table[i]) == cells)
+        if center > 0:
+            marker = f"lemma line{center} "
+            require(marker in phase)
+            proof = phase.split(marker, 1)[1].split("\n\n", 1)[0]
+            require(f"({a}/100000)+({b}/100000)*t ≤ surplus F t" in proof)
+            require(f"≤ {center}/1000)" in proof)
         index, body, low = strips[i]
         require(int(index) == i and (low == "true") == (q <= 30))
         require(r == (-3 if p < 0 else 0 if p == 0 else 3))
-        v = 6280000+100*a+min(b*p, b*q)
-        vv = 6280000+100*a+b*q
+        v = 4*c*10**7+100*a+min(b*p, b*q)
+        vv = 4*c*10**7+100*a+b*q
         numerators = (p, q, h, k, a, b, r, l, ll, j, jj, v, vv)
         scales = (100, 100, 10000, 10000, 100000, 100000, 5, 100, 100, 100, 100, 10**7, 10**7)
         require(body.split() == [f"({num}/{den})" for num, den in zip(numerators, scales)])
