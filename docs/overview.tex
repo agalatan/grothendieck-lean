@@ -719,6 +719,29 @@ this cap after adding and normalizing the identity term.
  responses, exploiting the unitary symmetry.
 \end{itemize}
 
+\subsection{Quantum correlations from the same two optima}
+For phase-valued measurements scored by their first mixed moment, let $Q(A)$
+use correlations $\langle U_i\psi,W_j\psi\rangle$ with cross-commuting
+unitaries. Let $U(A)$ use normalized traces of $U_i^*W_j$, the model with
+a maximally entangled state. Then $C(A)\le U(A)\le Q(A)\le V(A)$.
+
+With two rows $Q(A)=C(A)$, and the least factor in $V(A)\le K Q(A)$
+uniform in the number of columns is $\pi/(2\sqrt2)$
+[Lean, \lean{Grothe.Phase.phase\_relaxation\_gap}].
+Already the first two Fourier rows of length three have $Q=4$ and $V=3\sqrt2$.
+The sharp factor with $n\ge2$ columns is $n\sin(\pi/(2n))/\sqrt2$.
+Its square is the sharp binary Bell bias ratio for real positive semidefinite
+coefficient matrices of size $n$ and rank at most two
+[written proofs, \path{docs/TwoSettings.tex}].
+
+In unrestricted sizes the tracial ratio $\sup_{A\ne0} V(A)/U(A)$ is at least
+$262000/196477>4/3$ [\path{docs/MatrixPhase.tex}]. Here the Gaussian witness
+subtracts $0.214 I$ from the first projection. Optimizing over contractions
+gives two moment identities per covariance eigenvector. The scalar envelope,
+the deduction from spectral moment and Stein hypotheses, and the midpoint
+inequality are checked in Lean. The Gaussian and finite transfer arguments
+are in the written proof. These comparisons leave the bounds on $\KG$ unchanged.
+
 \section{Why the gap is hard}
 \paragraph{The witness class caps the lower bound.} A game supported on degrees $\{1,3\}$ sees only the cubic constraint on
 roundings. Even a perfect evaluation of the norm of $P_{1,0}-\epsilon P_{2,1}$ cannot certify more than $1.4022581233$
