@@ -120,8 +120,8 @@ theorem integral_fresh (G : (Fin (n + 1) → ℝ) → ℝ) :
   have he : MeasurePreserving E ((stdGaussian n).prod (gaussianReal 0 1)) (stdGaussian (n + 1)) :=
     hp.comp Measure.measurePreserving_swap
   rw [← he.integral_comp' G]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun p ↦ ?_)
-  exact congrArg G (Fin.insertNth_zero' p.2 p.1)
+  exact integral_congr_ae (Filter.Eventually.of_forall fun p ↦
+    congrArg G (Fin.insertNth_zero' p.2 p.1))
 
 /-- Specialize an arbitrary real test of the complex value and its derivative square to
 the product law used by the real boundary calculation. -/

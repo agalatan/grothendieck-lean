@@ -96,15 +96,13 @@ private lemma scalar_angle (x : ℝ) :
     Integrable (fun g ↦ g * angle x g - weight x g) (gaussianReal 0 1) ∧
     (∫ g, g * angle x g - weight x g ∂gaussianReal 0 1) = 0 := by
   have ha : Integrable (angle x) (gaussianReal 0 1) := by
-    refine (integrable_const (|x| * (Real.pi / 2))).mono' ?_ (Eventually.of_forall fun g ↦ ?_)
-    · exact (continuous_iff_continuousAt.mpr fun t ↦
-        ((angle_test x).deriv t).continuousAt).aestronglyMeasurable
-    · exact angle_le x g
+    refine (integrable_const (|x| * (Real.pi / 2))).mono' ?_ (Eventually.of_forall (angle_le x))
+    exact (continuous_iff_continuousAt.mpr fun t ↦
+      ((angle_test x).deriv t).continuousAt).aestronglyMeasurable
   have hw : Integrable (weight x) (gaussianReal 0 1) := by
-    refine (integrable_const (1 : ℝ)).mono' ?_ (Eventually.of_forall fun g ↦ ?_)
-    · unfold weight
-      exact (by fun_prop : Measurable _).aestronglyMeasurable
-    · exact weight_le x g
+    refine (integrable_const (1 : ℝ)).mono' ?_ (Eventually.of_forall (weight_le x))
+    unfold weight
+    exact (by fun_prop : Measurable _).aestronglyMeasurable
   have hi : Integrable (fun g ↦ g * angle x g) (gaussianReal 0 1) := by
     refine (normal_id.abs.mul_const (|x| * (Real.pi / 2))).mono'
       (normal_id.aestronglyMeasurable.mul ha.aestronglyMeasurable) (Eventually.of_forall fun g ↦ ?_)
@@ -244,8 +242,7 @@ theorem WienerChaos.tendsto_phaseRegularized (hF : WienerChaos d F)
     dsimp only [f, B]
     rw [Real.norm_eq_abs, abs_mul, abs_div, abs_of_nonneg
       (show 0 ≤ eval p.1 F ^ 2 + p.2 ^ 2 + ε by positivity)]
-    apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-    apply div_le_one_of_le₀ _ (by positivity)
+    refine mul_le_mul_of_nonneg_left (div_le_one_of_le₀ ?_ (by positivity)) (abs_nonneg _)
     exact abs_le.mpr ⟨by linarith [sq_nonneg (eval p.1 F)], by linarith [sq_nonneg p.2]⟩
   have hi : Integrable (f 0) μ := hB.mono' (hm 0) (Eventually.of_forall (hb 0 le_rfl))
   have heq : (∫ p, f 0 p ∂μ) = phaseBoundary d F := by
@@ -255,7 +252,7 @@ theorem WienerChaos.tendsto_phaseRegularized (hF : WienerChaos d F)
   refine tendsto_integral_filter_of_dominated_convergence (F := f) B
     (Eventually.of_forall hm) ?_ hB (Eventually.of_forall fun p ↦ ?_)
   · filter_upwards [self_mem_nhdsWithin] with ε hε
-    exact Eventually.of_forall (hb ε (le_of_lt hε))
+    exact Eventually.of_forall (hb ε hε.le)
   · dsimp only [f]
     by_cases h : eval p.1 F ^ 2 + p.2 ^ 2 = 0
     · have h' : eval p.1 F ^ 2 - p.2 ^ 2 = 0 := by

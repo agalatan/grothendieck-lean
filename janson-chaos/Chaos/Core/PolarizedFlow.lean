@@ -420,7 +420,7 @@ theorem tendsto_boundary_P :
   have hmem : ∀ᶠ t in 𝓝[>] (1 : ℝ), t ∈ Set.Icc (1 : ℝ) 2 := by
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
       (Iio_mem_nhds (show (1 : ℝ) < 2 by norm_num))] with t ht ht'
-    exact ⟨le_of_lt ht, le_of_lt ht'⟩
+    exact ⟨ht.le, ht'.le⟩
   have hlim : Tendsto (fun q ↦ ∫ x, f.GP P q x ∂law n) (𝓝[>] 1) (𝓝 (∫ x, f.GP P 1 x ∂law n)) := by
     refine h.bound.tendsto_integral hmem h.2 fun x ↦ ?_
     have hc (Q : MvPolynomial (Fin n) ℂ) : Continuous (fun t ↦ f.val Q t x) :=
@@ -474,8 +474,7 @@ theorem tendsto_slopeP_of_wDeg {k : ℕ} (hk : k < 2 * f.d) (hwP : WDeg f.w k P)
     rw [div_le_div_iff₀ (pow_pos hq0 _) (Real.sqrt_pos.mpr hq0), one_mul]
     have hsq : (√(q ^ k) * √q) ^ 2 ≤ (q ^ f.d) ^ 2 := by
       rw [mul_pow, Real.sq_sqrt (pow_nonneg hq0.le _), Real.sq_sqrt hq0.le, ← pow_succ, ← pow_mul]
-      have h2d : 2 * f.d = f.d * 2 := Nat.mul_comm _ _
-      rw [← h2d]
+      rw [Nat.mul_comm f.d 2]
       exact pow_le_pow_right₀ hq hk
     exact (abs_le_of_sq_le_sq' hsq (pow_nonneg hq0.le _)).2
   have hpt (x : Sample n) : ‖f.GP P q x‖ ≤ √(q ^ k) * b x := by
@@ -525,16 +524,15 @@ theorem fresh_polarized_boundary {n d : ℕ} {F M : MvPolynomial (Fin n) ℝ}
   let P := oldVars n M
   have hi : Integrable (f.GP P 1) (law (n + 1)) :=
     (f.regular_GP P (isCompact_singleton (x := (1 : ℝ))) (by simp)).integrable (by simp)
-  have hz (x : Sample (n + 1)) : f.Z 1 x = fun i ↦ (x.1 i : ℂ) := by
-    funext i; exact ellipse_one _ _ _
+  have hz (x : Sample (n + 1)) : f.Z 1 x = fun i ↦ (x.1 i : ℂ) :=
+    funext fun _ ↦ ellipse_one _ _ _
   have hx (p : (Fin n → ℝ) × ℝ) :
       (eval (Fin.cons (p.2 : ℂ) (fun i ↦ (p.1 i : ℂ))) P *
         EntropyKernel.kernel ((eval p.1 F : ℂ) + I * p.2)
           (conj ((eval p.1 F : ℂ) + I * p.2)) ε).re =
       eval p.1 M * ((eval p.1 F ^ 2 - p.2 ^ 2) / (eval p.1 F ^ 2 + p.2 ^ 2 + ε)) := by
     rw [eval_oldVars]
-    have hre := boundary_re ((eval p.1 F : ℂ) + I * p.2) (eval p.1 M) ε
-    simpa using hre
+    simpa using boundary_re ((eval p.1 F : ℂ) + I * p.2) (eval p.1 M) ε
   change (∫ z, f.GP P 1 z ∂law (n + 1)).re / 1 ^ d = _
   rw [one_pow, div_one,
     show (∫ z, f.GP P 1 z ∂law (n + 1)).re = ∫ z, (f.GP P 1 z).re ∂law (n + 1) from
@@ -598,8 +596,7 @@ theorem polarized_phase_le {n d k m₁ m₂ : ℕ} {F M : MvPolynomial (Fin n) �
       (∫ x, eval x M ^ 2 ∂stdGaussian n) / (2 * (d : ℝ) - (k : ℝ)) *
         ∑ j, b j * phaseRegularized d F (e j) := by
   have h2dk : 0 < 2 * (d : ℝ) - (k : ℝ) := by
-    have : (k : ℝ) < (2 * d : ℕ) := by exact_mod_cast hk
-    push_cast at this
+    have : (k : ℝ) < 2 * d := by exact_mod_cast hk
     linarith
   let U := (∫ x, eval x M ^ 2 ∂stdGaussian n) / (2 * (d : ℝ) - (k : ℝ))
   let V := ∑ j, b j * phaseRegularized d F (e j)
@@ -747,9 +744,7 @@ theorem polarized_phase_le {n d k m₁ m₂ : ℕ} {F M : MvPolynomial (Fin n) �
           (-(∫ z, mass ((fj j).h q z) ((fj j).a q z) ((fj j).reg q) ∂law (n + 1)) / q ^ (d + 1)) =
           -((1 / (2 * lam)) * (q ^ d * ∑ j, b j *
             ∫ z, mass ((fj j).h q z) ((fj j).a q z) ((fj j).reg q) ∂law (n + 1)) / q ^ (2 * d + 1)) := by
-        have hpow_split : q ^ (2 * d + 1) = q ^ d * q ^ (d + 1) := by
-          rw [← pow_add]; congr 1; omega
-        rw [hpow_split]
+        rw [show q ^ (2 * d + 1) = q ^ d * q ^ (d + 1) by ring]
         simp only [← mul_div_assoc, mul_neg, Finset.sum_neg_distrib, ← Finset.sum_div]
         field_simp
       unfold dΦ

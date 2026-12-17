@@ -111,10 +111,10 @@ theorem PolyBoundC1.chaos_stein_F {m : ℕ} {F : MvPolynomial (Fin d) ℝ}
     simp only [map_sum, map_sub, map_mul, eval_X, map_neg, map_natCast] at h1
     linarith
   have hgamF : eval x (gam F F) = ∑ j : Fin d, eval x (pderiv j F) ^ 2 := by
-    unfold gam; simp only [map_sum, map_mul]
+    simp only [gam, map_sum, map_mul]
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   have hgamW : eval x (gam F W) = ∑ j : Fin d, eval x (pderiv j F) * eval x (pderiv j W) := by
-    unfold gam; simp only [map_sum, map_mul]
+    simp only [gam, map_sum, map_mul]
   have hmF : -((m : ℝ) * eval x F) * g (eval x F) * eval x W
       = ∑ j : Fin d, (eval x (pderiv j (pderiv j F)) - x j * eval x (pderiv j F))
           * g (eval x F) * eval x W := by

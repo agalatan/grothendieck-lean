@@ -120,8 +120,7 @@ theorem exists_wienerChaos_lift {n₁ n₂ d : ℕ} (h : n₁ ≤ n₂)
     refine ⟨hermiteMultiLp (extendAlpha h α), ?_, comp_hermiteMultiLp_extendAlpha h α⟩
     refine Submodule.le_topologicalClosure _ (Submodule.subset_span ?_)
     exact ⟨extendAlpha h α, (sum_extendAlpha h α).trans hα, rfl⟩
-  · refine ⟨0, (wienerChaos n₂ d).zero_mem, ?_⟩
-    simp
+  · exact ⟨0, (wienerChaos n₂ d).zero_mem, by simp⟩
   · rintro g₁ g₂ _ _ ⟨f₁, hf₁, he₁⟩ ⟨f₂, hf₂, he₂⟩
     refine ⟨f₁ + f₂, (wienerChaos n₂ d).add_mem hf₁ hf₂, ?_⟩
     rw [map_add, map_add, he₁, he₂]
@@ -144,8 +143,7 @@ def countablePreChaos (X : ℕ → Ω → ℝ)
     rw [map_add, he₁, he₂]
   smul_mem' := by
     rintro c _ ⟨n, f, hf, rfl⟩
-    refine ⟨n, c • f, (wienerChaos n d).smul_mem c hf, ?_⟩
-    exact comp_smul_eq n c f
+    exact ⟨n, c • f, (wienerChaos n d).smul_mem c hf, comp_smul_eq n c f⟩
 
 /-- The order-`d` countable Wiener chaos as a closed `ℝ`-submodule of `L²(μ)`. -/
 def countableChaosSubmodule (X : ℕ → Ω → ℝ)
@@ -252,8 +250,7 @@ theorem exists_hermite_inner_ne_zero {d : ℕ} {f : Lp ℝ 2 μ}
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨n, α, hα, rfl⟩
     exact hall n α hα
-  have hself : inner ℝ f f = 0 := horth hmem
-  exact hne (inner_self_eq_zero.mp hself)
+  exact hne (inner_self_eq_zero.mp (horth hmem))
 
 end prefix_lift
 
@@ -280,8 +277,7 @@ theorem gaussE_sq_mul_hermite2 {P : MvPolynomial (Fin N) ℝ} (hd : 0 < d) (hP :
   rw [hd2, map_add] at h2
   have horth : gaussE N (P * pderiv i (pderiv i P)) = 0 := by
     rcases eq_or_lt_of_le (Nat.succ_le_of_lt hd) with rfl | hd2'
-    · have h0 : WienerChaos 0 (pderiv i P) := hP.pderiv i
-      have hc := eq_C_of_totalDegree_eq_zero (Nat.eq_zero_of_le_zero h0.deg)
+    · have hc := eq_C_of_totalDegree_eq_zero (Nat.eq_zero_of_le_zero (hP.pderiv i).deg)
       rw [hc, pderiv_C, mul_zero, map_zero]
     · obtain ⟨k, rfl⟩ : ∃ k, d = k + 2 := ⟨d - 2, by omega⟩
       have hk : WienerChaos k (pderiv i (pderiv i P)) := (hP.pderiv i).pderiv i
@@ -405,8 +401,8 @@ private lemma hermite_int_natDegree_and_coeff :
     obtain ⟨hdeg, hcoeff⟩ := hermite_int_natDegree_and_coeff m
     rw [Polynomial.hermite_succ]
     have hd_deg : (Polynomial.derivative (Polynomial.hermite m)).natDegree ≤ m :=
-      (Polynomial.natDegree_derivative_le _).trans (Nat.sub_le m 1 |>.trans le_rfl |> fun _ ↦
-        (Nat.sub_le_sub_right hdeg 1).trans (Nat.sub_le m 1))
+      (Polynomial.natDegree_derivative_le _).trans
+        ((Nat.sub_le_sub_right hdeg 1).trans (Nat.sub_le m 1))
     have hX_deg : (Polynomial.X * Polynomial.hermite m).natDegree ≤ m + 1 := by
       by_cases h0 : Polynomial.hermite m = 0
       · simp [h0]
@@ -481,8 +477,7 @@ theorem gaussE_sq_mul_hermite2_ge {P : MvPolynomial (Fin N) ℝ} (hd : 0 < d)
   have hm_pos : (0 : ℝ) < (((m + 1 : ℕ) : ℝ) ^ 2) := by positivity
   have hcs' : gaussE N (P * hermiteProduct α) ^ 2 ≤
       gaussE N (pderiv i P ^ 2) * gaussE N (hermiteProduct β ^ 2) := by
-    apply le_of_mul_le_mul_left _ hm_pos
-    linarith
+    exact le_of_mul_le_mul_left (by linarith) hm_pos
   rw [gaussE_sq_mul_hermite2 hd hP i, hnorm, div_mul_eq_mul_div, div_le_iff₀ hpos]
   nlinarith
 
@@ -522,13 +517,11 @@ private lemma integrable_coord_hermite2_sq
     (hX : ∀ n : ℕ, MeasurePreserving (fun ω (i : Fin n) ↦ X i.val ω) μ (stdGaussian n)) (k : ℕ) :
     Integrable (fun ω ↦ (X k ω ^ 2 - 1) ^ 2) μ ∧
       (∫ ω, (X k ω ^ 2 - 1) ^ 2 ∂μ) = ∫ t : ℝ, (t ^ 2 - 1) ^ 2 ∂gaussianReal 0 1 := by
-  have hmp1 : MeasurePreserving (fun ω (i : Fin (k + 1)) ↦ X i.val ω) μ (stdGaussian (k + 1)) :=
-    hX (k + 1)
   have hmp2 : MeasurePreserving (fun x : Fin (k + 1) → ℝ ↦ x ⟨k, Nat.lt_succ_self k⟩)
       (stdGaussian (k + 1)) (gaussianReal 0 1) :=
     measurePreserving_eval (fun _ : Fin (k + 1) ↦ gaussianReal 0 1) ⟨k, Nat.lt_succ_self k⟩
   have hmp : MeasurePreserving (X k) μ (gaussianReal 0 1) := by
-    simpa [Function.comp_def] using hmp2.comp hmp1
+    simpa [Function.comp_def] using hmp2.comp (hX (k + 1))
   have hint_g : Integrable (fun t : ℝ ↦ (t ^ 2 - 1) ^ 2) (gaussianReal 0 1) := by
     have h4 := integrable_pow_gaussian 4
     have h2 := (integrable_pow_gaussian 2).const_mul 2
@@ -575,8 +568,7 @@ private lemma tendsto_coord_hermite2 {d : ℕ} {f : Lp ℝ 2 μ} {g : ℕ → Lp
     hnorm_tend.eventually (gt_mem_nhds zero_lt_one)
   have h4_tend : Tendsto (fun m ↦ ((3 : ℝ) ^ d * ‖g m - f‖ ^ 2) ^ 2) atTop (𝓝 0) := by
     have hc : Continuous (fun r : ℝ ↦ ((3 : ℝ) ^ d * r ^ 2) ^ 2) := by fun_prop
-    have hcomp := (hc.tendsto 0).comp hnorm_tend
-    simpa [Function.comp_def] using hcomp
+    simpa [Function.comp_def] using (hc.tendsto 0).comp hnorm_tend
   have h2 : ∀ᶠ m in atTop, ((3 : ℝ) ^ d * ‖g m - f‖ ^ 2) ^ 2 < 2 * η * δ * (ε / 3) :=
     h4_tend.eventually (gt_mem_nhds (by positivity))
   obtain ⟨m₀, hm₀⟩ := Filter.eventually_atTop.mp (h1.and h2)
@@ -604,9 +596,8 @@ private lemma tendsto_coord_hermite2 {d : ℕ} {f : Lp ℝ 2 μ} {g : ℕ → Lp
       _ = 2 * ‖f‖ + 1 := by ring
   have hadd4_le : (∫ ω, ((g m + f) ω ^ 2) ^ 2 ∂μ) ≤ M := by
     refine hadd4.trans ?_
-    have hbase : (3 : ℝ) ^ d * ‖g m + f‖ ^ 2 ≤ (3 : ℝ) ^ d * (2 * ‖f‖ + 1) ^ 2 := by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      exact pow_le_pow_left₀ (norm_nonneg _) hadd_norm 2
+    have hbase : (3 : ℝ) ^ d * ‖g m + f‖ ^ 2 ≤ (3 : ℝ) ^ d * (2 * ‖f‖ + 1) ^ 2 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hadd_norm 2) (by positivity)
     have hsq := pow_le_pow_left₀ (by positivity) hbase 2
     dsimp [M]
     linarith
@@ -616,19 +607,15 @@ private lemma tendsto_coord_hermite2 {d : ℕ} {f : Lp ℝ 2 μ} {g : ℕ → Lp
         (δ / (4 * η)) * ((g m + f) ω ^ 2) ^ 2 +
         (η / 2) * (X k ω ^ 2 - 1) ^ 2 := by
     filter_upwards [Lp.coeFn_sub (g m) f, Lp.coeFn_add (g m) f] with ω hsub_ω hadd_ω
-    rw [Real.norm_eq_abs]
-    rw [Pi.sub_apply] at hsub_ω
-    rw [Pi.add_apply] at hadd_ω
-    rw [hsub_ω, hadd_ω]
+    rw [Real.norm_eq_abs, hsub_ω, hadd_ω, Pi.sub_apply, Pi.add_apply]
     have hfac : g m ω ^ 2 * (X k ω ^ 2 - 1) - f ω ^ 2 * (X k ω ^ 2 - 1) =
         ((g m ω - f ω) * (g m ω + f ω)) * (X k ω ^ 2 - 1) := by ring
     rw [hfac, abs_mul]
     set u := (g m ω - f ω) * (g m ω + f ω)
     set v := X k ω ^ 2 - 1
     have h_uv : |u| * |v| ≤ (2 * η)⁻¹ * u ^ 2 + (η / 2) * v ^ 2 := by
-      have h0 : 0 ≤ (|u| - η * |v|) ^ 2 := sq_nonneg _
       have hdiv : 0 ≤ (2 * η)⁻¹ * (|u| - η * |v|) ^ 2 :=
-        mul_nonneg (inv_nonneg.mpr (by positivity)) h0
+        mul_nonneg (inv_nonneg.mpr (by positivity)) (sq_nonneg _)
       have hexp : (2 * η)⁻¹ * (|u| - η * |v|) ^ 2 =
           (2 * η)⁻¹ * u ^ 2 + (η / 2) * v ^ 2 - |u| * |v| := by
         have hη0 : η ≠ 0 := hη.ne'
@@ -638,9 +625,8 @@ private lemma tendsto_coord_hermite2 {d : ℕ} {f : Lp ℝ 2 μ} {g : ℕ → Lp
       linarith
     have h_u2 : u ^ 2 ≤ (2 * δ)⁻¹ * ((g m ω - f ω) ^ 2) ^ 2 +
         (δ / 2) * ((g m ω + f ω) ^ 2) ^ 2 := by
-      have h0 : 0 ≤ ((g m ω - f ω) ^ 2 - δ * (g m ω + f ω) ^ 2) ^ 2 := sq_nonneg _
       have hdiv : 0 ≤ (2 * δ)⁻¹ * ((g m ω - f ω) ^ 2 - δ * (g m ω + f ω) ^ 2) ^ 2 :=
-        mul_nonneg (inv_nonneg.mpr (by positivity)) h0
+        mul_nonneg (inv_nonneg.mpr (by positivity)) (sq_nonneg _)
       have hexp : (2 * δ)⁻¹ * ((g m ω - f ω) ^ 2 - δ * (g m ω + f ω) ^ 2) ^ 2 =
           (2 * δ)⁻¹ * ((g m ω - f ω) ^ 2) ^ 2 + (δ / 2) * ((g m ω + f ω) ^ 2) ^ 2 - u ^ 2 := by
         have hδ0 : δ ≠ 0 := hδ.ne'
@@ -832,9 +818,7 @@ theorem exists_seq_unit_poly_countable {d : ℕ} {f : Lp ℝ 2 μ}
   obtain ⟨m₀, hm₀⟩ := Filter.eventually_atTop.mp
     (hnorm_tend.eventually (lt_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1)))
   let g : ℕ → Lp ℝ 2 μ := fun m ↦ ‖g₀ (m + m₀)‖⁻¹ • g₀ (m + m₀)
-  have hg_pos (m : ℕ) : 0 < ‖g₀ (m + m₀)‖ := by
-    have := hm₀ (m + m₀) (Nat.le_add_left m₀ m)
-    linarith
+  have hg_pos (m : ℕ) : 0 < ‖g₀ (m + m₀)‖ := by linarith [hm₀ (m + m₀) (Nat.le_add_left m₀ m)]
   have hg_tend : Tendsto g atTop (𝓝 f) := by
     have hshift : Tendsto (fun m ↦ g₀ (m + m₀)) atTop (𝓝 f) :=
       hgt₀.comp (tendsto_add_atTop_nat m₀)
@@ -857,9 +841,8 @@ theorem exists_seq_unit_poly_countable {d : ℕ} {f : Lp ℝ 2 μ}
     have hpull : Lp.compMeasurePreserving _ (hX Nm) h₃ = g m := by
       dsimp [h₃, g, c]
       rw [comp_smul_eq, he₂, he₁]
-    have htoLp : (memLp_eval Pm).toLp (fun x ↦ eval x Pm) = h₃ := by
-      apply Lp.ext
-      exact (MemLp.coeFn_toLp (memLp_eval Pm)).trans hrep
+    have htoLp : (memLp_eval Pm).toLp (fun x ↦ eval x Pm) = h₃ :=
+      Lp.ext ((MemLp.coeFn_toLp (memLp_eval Pm)).trans hrep)
     have hunit_m : gaussE Nm (Pm ^ 2) = 1 := by
       rw [hsq, ← Lp.norm_compMeasurePreserving h₃ (hX Nm), hpull]
       dsimp [g]

@@ -26,9 +26,7 @@ private lemma primitive_deriv (he : 0 < e) (x : ℝ) :
 private lemma primitive_abs (he : 0 < e) (x : ℝ) : |primitive e x| ≤ |x| := by
   simpa only [Real.norm_eq_abs, sub_zero, one_mul, primitive] using!
     (intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := x)
-      (f := phi e) (C := 1) (fun t _ ↦ by
-        rw [Real.norm_eq_abs]
-        exact abs_phi_le_one he t))
+      (f := phi e) (C := 1) (fun t _ ↦ abs_phi_le_one he t))
 
 private lemma primitive_test (he : 0 < e) : PolyBoundC1 (primitive e) (phi e) 1 1 where
   deriv := primitive_deriv he
@@ -54,7 +52,7 @@ lemma normal_B (he : 0 < e) :
     (primitive_deriv he x).continuousAt
   have hi : Integrable (primitive e) (gaussianReal 0 1) :=
     ((memLp_id_gaussianReal 1).integrable (by norm_num)).abs.mono'
-      hc.aestronglyMeasurable (Eventually.of_forall fun x ↦ by rw [Real.norm_eq_abs]; exact primitive_abs he x)
+      hc.aestronglyMeasurable (Eventually.of_forall (primitive_abs he))
   have hi' : Integrable (phi e) (gaussianReal 0 1) :=
     (integrable_const (1 : ℝ)).mono' (continuous_phi he).aestronglyMeasurable
       (Eventually.of_forall (abs_phi_le_one he))
@@ -82,8 +80,7 @@ private lemma phase_integral (d : ℕ) (F : MvPolynomial (Fin n) ℝ) (he : 0 < 
     fun_prop
   · rw [Real.norm_eq_abs, abs_mul, abs_div, abs_of_nonneg
       (show 0 ≤ eval p.1 F ^ 2 + p.2 ^ 2 + e by positivity)]
-    apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-    apply div_le_one_of_le₀ _ (by positivity)
+    refine mul_le_mul_of_nonneg_left (div_le_one_of_le₀ ?_ (by positivity)) (abs_nonneg _)
     exact abs_le.mpr ⟨by linarith [sq_nonneg (eval p.1 F)], by linarith [sq_nonneg p.2]⟩
 
 lemma phase_eq_B (hF : WienerChaos d F) (he : 0 < e) :

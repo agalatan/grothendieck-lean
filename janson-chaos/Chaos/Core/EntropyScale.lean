@@ -36,14 +36,13 @@ theorem minor_pos (hw : 0 < w) (hq : 1 < q) : 0 < minor w q :=
 theorem hasDerivAt_major (w : ℕ) (hq : 1 < q) :
     HasDerivAt (major w) (w * q ^ (w - 1) / (4 * major w q)) q := by
   have : 0 < q := by linarith
-  have h := ((((hasDerivAt_pow w q).add_const 1).div_const 2).sqrt (by positivity))
-  exact h.congr_deriv (by unfold major; ring)
+  exact ((((hasDerivAt_pow w q).add_const 1).div_const 2).sqrt (by positivity)).congr_deriv
+    (by unfold major; ring)
 
 theorem hasDerivAt_minor (hw : 0 < w) (hq : 1 < q) :
     HasDerivAt (minor w) (w * q ^ (w - 1) / (4 * minor w q)) q := by
-  have h := (((hasDerivAt_pow w q).sub_const 1).div_const 2).sqrt
-    (half_pos (sub_pos.2 (one_lt_pow₀ hq hw.ne'))).ne'
-  exact h.congr_deriv (by unfold minor; ring)
+  exact ((((hasDerivAt_pow w q).sub_const 1).div_const 2).sqrt
+    (half_pos (sub_pos.2 (one_lt_pow₀ hq hw.ne'))).ne').congr_deriv (by unfold minor; ring)
 
 /-- A single complex coordinate and its derivative with respect to the real scale. -/
 def ellipse (w : ℕ) (q x y : ℝ) : ℂ := major w q * (x : ℂ) + I * minor w q * y

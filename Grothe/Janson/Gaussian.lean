@@ -69,11 +69,8 @@ private lemma totalDegree_pderiv_le (i : ι) (P : MvPolynomial ι ℝ) :
   change (pderiv i P).support.sup (fun s ↦ s.sum fun _ e ↦ e) ≤ P.totalDegree - 1
   refine Finset.sup_le fun s hs ↦ ?_
   rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_pderiv] at hs
-  have hmem : s + Finsupp.single i 1 ∈ P.support := by
-    rw [MvPolynomial.mem_support_iff]
-    intro h0
-    apply hs
-    rw [h0, zero_mul]
+  have hmem : s + Finsupp.single i 1 ∈ P.support :=
+    MvPolynomial.mem_support_iff.mpr fun h0 ↦ hs (by rw [h0, zero_mul])
   have hle : (s + Finsupp.single i 1).sum (fun _ e ↦ e) ≤ P.totalDegree :=
     MvPolynomial.le_totalDegree hmem
   have hsum : (s + Finsupp.single i 1).sum (fun _ e ↦ e) = s.sum (fun _ e ↦ e) + 1 := by
@@ -206,8 +203,7 @@ private lemma ouL_monomial (s : ι →₀ ℕ) (a : ℝ) :
   classical
   rw [ouL_apply, Finset.sum_sub_distrib]
   congr 1
-  have h1 : ∀ i : ι, X i * pderiv i (monomial s a) = C (s i : ℝ) * monomial s a := by
-    intro i
+  have h1 (i : ι) : X i * pderiv i (monomial s a) = C (s i : ℝ) * monomial s a := by
     rw [pderiv_monomial]
     by_cases hi : s i = 0
     · simp [hi]
@@ -250,8 +246,7 @@ private lemma coeff_pderiv_pderiv_monomial_zero (i : ι) (s t : ι →₀ ℕ) (
       rw [h] at hsum
       omega
     · simp only [Finsupp.tsub_apply, Finsupp.single_eq_same]
-      have h01 : s i = 0 ∨ s i = 1 := by omega
-      rcases h01 with h0 | h0 <;> simp [h0]
+      rcases (show s i = 0 ∨ s i = 1 by omega) with h0 | h0 <;> simp [h0]
   · rfl
 
 /-- If `ouL P = -(k * P)` and `P ≠ 0`, then `P.totalDegree = k`. -/
@@ -266,14 +261,11 @@ lemma totalDegree_eq_of_ouL_eig {k : ℕ} {P : MvPolynomial ι ℝ}
     le_antisymm (MvPolynomial.le_totalDegree ht_mem) (Finset.sup_le ht_max)
   have hcoeff := congrArg (fun Q : MvPolynomial ι ℝ ↦ Q.coeff t) heig
   have hL : (ouL P).coeff t = -(dt : ℝ) * P.coeff t := by
-    have hPsum : P = ∑ s ∈ P.support, monomial s (P.coeff s) := P.as_sum
-    conv_lhs => rw [hPsum, map_sum]
+    conv_lhs => rw [P.as_sum, map_sum]
     simp_rw [ouL_monomial, coeff_sum, coeff_sub, coeff_sum]
     have hlap : ∀ s ∈ P.support,
-        ∑ i : ι, (pderiv i (pderiv i (monomial s (P.coeff s)))).coeff t = 0 := by
-      intro s hs
-      refine Finset.sum_eq_zero fun i _ ↦ ?_
-      exact coeff_pderiv_pderiv_monomial_zero i s t (P.coeff s) (ht_max s hs)
+        ∑ i : ι, (pderiv i (pderiv i (monomial s (P.coeff s)))).coeff t = 0 := fun s hs ↦
+      Finset.sum_eq_zero fun i _ ↦ coeff_pderiv_pderiv_monomial_zero i s t (P.coeff s) (ht_max s hs)
     have hdiag : ∑ s ∈ P.support,
         (∑ i : ι, (pderiv i (pderiv i (monomial s (P.coeff s)))).coeff t -
           (((s.sum fun _ e ↦ e : ℕ) : MvPolynomial ι ℝ) * monomial s (P.coeff s)).coeff t) =
@@ -289,26 +281,24 @@ lemma totalDegree_eq_of_ouL_eig {k : ℕ} {P : MvPolynomial ι ℝ}
         have hnat : ((ds : ℕ) : MvPolynomial ι ℝ) = C (ds : ℝ) := by rw [map_natCast]
         rw [hnat, C_mul_monomial, coeff_monomial]
         simp [hst]
-      · intro h; exact absurd ht_mem h
+      · exact fun h ↦ absurd ht_mem h
     simpa [neg_mul] using hdiag
   have hR : (-((k : MvPolynomial ι ℝ) * P)).coeff t = -(k : ℝ) * P.coeff t := by
     rw [show ((k : MvPolynomial ι ℝ)) = C (k : ℝ) by simp, coeff_neg, coeff_C_mul]
     ring
   rw [hL, hR] at hcoeff
-  have hct : P.coeff t ≠ 0 := MvPolynomial.mem_support_iff.1 ht_mem
   have hcast : (dt : ℝ) = (k : ℝ) := by
     have : (-(dt : ℝ) - -(k : ℝ)) * P.coeff t = 0 := by linarith
     rcases mul_eq_zero.1 this with h1 | h2
     · linarith
-    · exact absurd h2 hct
-  have hnat : dt = k := Nat.cast_injective hcast
-  omega
+    · exact absurd h2 (MvPolynomial.mem_support_iff.1 ht_mem)
+  exact ht_deg.symm.trans (Nat.cast_injective hcast)
 
 /-- The Ornstein–Uhlenbeck eigenvalue equation alone implies the degree bound. -/
 lemma WienerChaos.of_ouL {k : ℕ} {P : MvPolynomial ι ℝ}
     (heig : ouL P = -((k : MvPolynomial ι ℝ) * P)) : WienerChaos k P := by
   by_cases h0 : P = 0
-  · rw [h0]; exact WienerChaos.zero k
+  · exact h0 ▸ WienerChaos.zero k
   · exact ⟨(totalDegree_eq_of_ouL_eig heig h0).le, heig⟩
 
 /-! ### Section 3: Abstract Gaussian expectation on polynomials -/
@@ -322,9 +312,7 @@ structure IsGaussianExpectation (E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ) : Prop
 omit [Fintype ι] in
 lemma IsGaussianExpectation.const {E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ}
     (hE : IsGaussianExpectation E) (c : ℝ) : E (C c) = c := by
-  have h := C_mul_apply E c 1
-  rw [mul_one, hE.one, mul_one] at h
-  exact h
+  rw [← mul_one (C c), C_mul_apply, hE.one, mul_one]
 
 lemma IsGaussianExpectation.ouL_eq_zero {E : MvPolynomial ι ℝ →ₗ[ℝ] ℝ}
     (hE : IsGaussianExpectation E) (P : MvPolynomial ι ℝ) : E (ouL P) = 0 := by
@@ -405,8 +393,7 @@ lemma integrable_eval {d : ℕ} (p : MvPolynomial (Fin d) ℝ) :
 lemma integrable_of_abs_le_eval {d : ℕ} {F : (Fin d → ℝ) → ℝ}
     (hF : AEStronglyMeasurable F (stdGaussian d)) (p : MvPolynomial (Fin d) ℝ)
     (h : ∀ x, |F x| ≤ MvPolynomial.eval x p) : Integrable F (stdGaussian d) :=
-  (integrable_eval p).mono' hF (Filter.Eventually.of_forall fun x ↦ by
-    rw [Real.norm_eq_abs]; exact h x)
+  (integrable_eval p).mono' hF (Filter.Eventually.of_forall h)
 
 lemma memLp_eval {d : ℕ} (p : MvPolynomial (Fin d) ℝ) :
     MemLp (fun x ↦ MvPolynomial.eval x p) 2 (stdGaussian d) := by
@@ -418,8 +405,7 @@ theorem stein_scalar {f f' : ℝ → ℝ} (hderiv : ∀ t, HasDerivAt f (f' t) t
     (hf : Integrable f (gaussianReal 0 1)) (hf' : Integrable f' (gaussianReal 0 1))
     (hxf : Integrable (fun t ↦ t * f t) (gaussianReal 0 1)) :
     ∫ t, t * f t ∂(gaussianReal 0 1) = ∫ t, f' t ∂(gaussianReal 0 1) := by
-  have hpdf : ∀ t : ℝ, HasDerivAt (gaussianPDFReal 0 1) (-t * gaussianPDFReal 0 1 t) t := by
-    intro t
+  have hpdf (t : ℝ) : HasDerivAt (gaussianPDFReal 0 1) (-t * gaussianPDFReal 0 1 t) t := by
     have hd : HasDerivAt (fun x : ℝ ↦ -(x ^ 2) / 2) (-t) t := by
       have h := ((hasDerivAt_pow 2 t).neg).div_const 2
       have e : -(((2 : ℕ) : ℝ) * t ^ (2 - 1)) / 2 = -t := by norm_num; ring
@@ -481,9 +467,7 @@ theorem stein_coordinate {d : ℕ} (j : Fin d) (F D : (Fin d → ℝ) → ℝ)
     filter_upwards [hFi.prod_left_ae, hDi.prod_left_ae, hxFi.prod_left_ae] with y h1 h2 h3
     simp only [Fin.insertNth_apply_same] at h3 ⊢
     refine (stein_scalar (fun t ↦ ?_) h1 h2 h3).symm
-    have h := hderiv (Fin.insertNth j t y)
-    simp only [Fin.update_insertNth, Fin.insertNth_apply_same] at h
-    exact h
+    simpa only [Fin.update_insertNth, Fin.insertNth_apply_same] using hderiv (Fin.insertNth j t y)
 
 lemma hasDerivAt_eval_update {d : ℕ} (p : MvPolynomial (Fin d) ℝ) (x : Fin d → ℝ) (j : Fin d)
     (t : ℝ) :

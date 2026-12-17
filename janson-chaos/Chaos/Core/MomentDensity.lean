@@ -63,8 +63,7 @@ private lemma term_mem (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     term n t ∈ kernels.topologicalClosure := by
   induction n generalizing t with
   | zero =>
-    apply kernels.le_topologicalClosure
-    exact Submodule.subset_span ⟨⟨t, ht⟩, rfl⟩
+    exact kernels.le_topologicalClosure (Submodule.subset_span ⟨⟨t, ht⟩, rfl⟩)
   | succ n ih =>
     have hn : -((n : ℝ) + 3) ≠ 0 := neg_ne_zero.mpr (by positivity)
     apply (kernels.topologicalClosure.smul_mem_iff hn).mp
@@ -101,8 +100,8 @@ private lemma interval_approx (g : C(I, ℝ)) {ε : ℝ} (hε : 0 < ε) :
     (show h ∈ Submodule.span ℝ (range fun t : Ici (0 : ℝ) ↦ term 0 t.val) from hh)
   let e := (Fintype.equivFin ↥c.support).symm
   have hs : ∑ i, c (e i).val • term 0 (e i).val.val = h := by
-    rw [Equiv.sum_comp e (fun x : ↥c.support ↦ c x.val • term 0 x.val.val)]
-    rw [Finset.univ_eq_attach, Finset.sum_attach c.support (fun i ↦ c i • term 0 i.val)]
+    rw [Equiv.sum_comp e (fun x : ↥c.support ↦ c x.val • term 0 x.val.val),
+      Finset.univ_eq_attach, Finset.sum_attach c.support (fun i ↦ c i • term 0 i.val)]
     exact hc
   refine ⟨_, fun i ↦ c (e i).val, fun i ↦ (e i).val.val, fun i ↦ (e i).val.property, fun x ↦ ?_⟩
   have hx : |g x - h x| ≤ ε := by
@@ -112,12 +111,10 @@ private lemma interval_approx (g : C(I, ℝ)) {ε : ℝ} (hε : 0 < ε) :
   rw [map_sum] at hx'
   simp only [ContinuousMap.evalAlgHom_apply, ContinuousMap.smul_apply, smul_eq_mul, term,
     pow_zero, one_mul, zero_add, ContinuousMap.pow_apply] at hx'
-  apply le_of_eq_of_le _ hx
+  refine le_of_eq_of_le ?_ hx
   congr 2
   rw [← hx']
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [resolvent_apply (e i).val.property]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [resolvent_apply (e i).val.property]
 
 private lemma compactify {g : ℝ → ℝ} (hg : Continuous g) (hlim : Tendsto g atTop (𝓝 0)) :
     ∃ G : C(I, ℝ), ∀ x : I, x.val ≠ 0 → G x = g (x.val⁻¹ - 1) := by
@@ -133,8 +130,7 @@ private lemma compactify {g : ℝ → ℝ} (hg : Continuous g) (hlim : Tendsto g
         lt_of_le_of_ne hy.1.1 (Ne.symm hy.2))
     · have hcont : ContinuousAt (fun y : ℝ ↦ g (y⁻¹ - 1)) x :=
         hg.continuousAt.comp ((continuousAt_id.inv₀ h).sub continuousAt_const)
-      apply ContinuousAt.continuousWithinAt
-      apply hcont.congr
+      refine (hcont.congr ?_).continuousWithinAt
       filter_upwards [eventually_ne_nhds h] with z hz
       exact (Function.update_of_ne hz 0 (fun y : ℝ ↦ g (y⁻¹ - 1))).symm
   exact ⟨⟨fun x ↦ G x, continuousOn_iff_continuous_domRestrict.mp hc⟩,
@@ -183,13 +179,10 @@ theorem kernel_majorant {f : ℝ → ℝ} (hf : Continuous f)
         0 ≤ (∑ i, c i * (2 * a i ^ 2 / (s + a i) ^ 3)) - f s ∧
         (∑ i, c i * (2 * a i ^ 2 / (s + a i) ^ 3)) - f s ≤ ε * (2 * 1 ^ 2 / (s + 1) ^ 3) := by
   obtain ⟨m, c, a, ha, h⟩ := kernel_density hf hlim (half_pos hε)
-  refine ⟨m + 1, Fin.cons (ε / 2) c, Fin.cons 1 a, ?_, ?_⟩
-  · intro i
-    exact Fin.cases one_pos ha i
-  · intro s hs
-    rw [Fin.sum_univ_succ]
-    simp only [Fin.cons_zero, Fin.cons_succ]
-    obtain ⟨hl, hu⟩ := abs_le.mp (h s hs)
-    constructor <;> linarith only [hl, hu]
+  refine ⟨m + 1, Fin.cons (ε / 2) c, Fin.cons 1 a, fun i ↦ Fin.cases one_pos ha i, fun s hs ↦ ?_⟩
+  rw [Fin.sum_univ_succ]
+  simp only [Fin.cons_zero, Fin.cons_succ]
+  obtain ⟨hl, hu⟩ := abs_le.mp (h s hs)
+  constructor <;> linarith only [hl, hu]
 
 end Chaos.Core.Moments

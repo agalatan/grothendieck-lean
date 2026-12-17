@@ -256,8 +256,7 @@ private lemma wDeg_gam (hF : WienerChaos d F) :
     refine totalDegree_finsetSum_le fun i _ ↦ (totalDegree_mul _ _).trans ?_
     have := (totalDegree_pderiv_le' i F).trans (Nat.sub_le_sub_right hF.deg 1)
     omega
-  have h := (le_totalDegree hm').trans hdeg
-  simpa [Finsupp.sum_fintype] using h
+  simpa [Finsupp.sum_fintype] using (le_totalDegree hm').trans hdeg
 
 private lemma norm_ellipse_le {q : ℝ} (hq : 1 ≤ q) (x y : ℝ) :
     ‖ellipse 1 q x y‖ ≤ √(q ^ 1) * (|x| + |y|) := by
@@ -338,16 +337,14 @@ private lemma aesm_reg (ε r : ℝ) :
     AEStronglyMeasurable (fun x ↦ ‖liftA F d r x‖ ^ 2 *
       Density.planar ε (liftF F d r x).im (freshIm d r) (liftF F d r x).re (freshRe d r))
       (law n) := by
-  have hu := Complex.continuous_im.comp (continuous_liftF (F := F) (d := d) r)
-  have hv := Complex.continuous_re.comp (continuous_liftF (F := F) (d := d) r)
   have hm : Measurable (fun z : Sample n × (ℝ × ℝ) ↦ Density.bump ε
       (((liftF F d r z.1).im + freshIm d r * z.2.1) ^ 2 +
         ((liftF F d r z.1).re + freshRe d r * z.2.2) ^ 2)) := by
     refine (Density.measurable_bump ε).comp (Continuous.measurable ?_)
     have h1 : Continuous (fun z : Sample n × (ℝ × ℝ) ↦ (liftF F d r z.1).im) :=
-      hu.comp continuous_fst
+      (Complex.continuous_im.comp (continuous_liftF (F := F) (d := d) r)).comp continuous_fst
     have h2 : Continuous (fun z : Sample n × (ℝ × ℝ) ↦ (liftF F d r z.1).re) :=
-      hv.comp continuous_fst
+      (Complex.continuous_re.comp (continuous_liftF (F := F) (d := d) r)).comp continuous_fst
     fun_prop
   have hp := (hm.stronglyMeasurable.integral_prod_right'
     (ν := (gaussianReal 0 1).prod (gaussianReal 0 1))).aestronglyMeasurable (μ := law n)
@@ -429,13 +426,12 @@ private lemma reg_bound (hd : 0 < d) (hε : 0 < ε) {B : Sample n → ℝ}
 private lemma reg_tendsto (hd : 0 < d) {B : Sample n → ℝ} (hB : Integrable B (law n))
     (hBle : ∀ r, 0 < r → r ≤ 1 → ∀ x, ‖liftA F d r x‖ ^ 2 ≤ B x) (hr0 : 0 < r) (hlt : r < 1) :
     Tendsto (fun ε ↦ densityReg F d ε r) (𝓝[>] 0) (𝓝 (densityLim F d r)) := by
-  have h := (tendsto_inner hd hr0 hlt hB (hBle r hr0 hlt.le)).const_mul r
   have he : densityLim F d r = r * (1 / √(1 - r ^ (2 * d)) *
       ∫ x, ‖liftA F d r x‖ ^ 2 * Real.exp (-quadForm d r (liftF F d r x)) ∂law n) := by
     unfold densityLim
     ring
   rw [he]
-  exact h
+  exact (tendsto_inner hd hr0 hlt hB (hBle r hr0 hlt.le)).const_mul r
 
 lemma bound_integrable (C : ℝ) :
     IntervalIntegrable (fun r : ℝ ↦ C * (1 - r) ^ (-(1 / 2 : ℝ))) volume 0 1 := by
@@ -483,7 +479,7 @@ theorem density_endpoint_core (hF : WienerChaos d F) (hd : 0 < d) (hv : gaussE n
   have heq : (fun ε ↦ ∫ r in (0 : ℝ)..1, densityReg F d ε r) =ᶠ[𝓝[>] 0]
       phaseRegularized d F := by
     filter_upwards [self_mem_nhdsWithin] with ε hε
-    exact ((phase_eq_integral hF hd hε).2).symm
+    exact (phase_eq_integral hF hd hε).2.symm
   refine Tendsto.congr' heq ?_
   refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
     (fun r ↦ (∫ x, B x ∂law n) * (1 - r) ^ (-(1 / 2 : ℝ))) ?_ ?_ (bound_integrable _) ?_

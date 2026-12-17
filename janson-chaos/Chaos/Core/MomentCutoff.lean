@@ -42,26 +42,20 @@ private lemma triangle_bounds {J : ℝ → ℝ} (hJ : Continuous J)
       intervalIntegral.integral_nonneg (le_min hc hr) fun t ht ↦
         mul_nonneg (sub_nonneg.mpr (ht.2.trans (min_le_right _ _))) (h0 _)
     have he : (∫ t in min c r..r, g t) = ∫ t in min c r..r, r - t := by
-      apply intervalIntegral.integral_congr_Ioo_of_le (min_le_right _ _)
-      intro t ht
+      refine intervalIntegral.integral_congr_Ioo_of_le (min_le_right _ _) fun t ht ↦ ?_
       have hct := (min_lt_iff.mp ht.1).resolve_right (not_lt.mpr ht.2.le)
       exact (congrArg ((r - t) * ·) (hhi _ (pow_le_pow_left₀ hc hct.le 2))).trans (mul_one _)
     rw [← triangle_area, split (min c r), he]
     exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hn) zero_le_two
-  · have hz : (∫ t in 0..min b r, g t) = 0 := by
-      calc
-        _ = ∫ _ in 0..min b r, (0 : ℝ) := by
-          apply intervalIntegral.integral_congr_Ioo_of_le (le_min hb hr)
-          intro t ht
-          have htb := ht.2.le.trans (min_le_left _ _)
-          exact (congrArg ((r - t) * ·) (hlo _ (pow_le_pow_left₀ ht.1.le htb 2))).trans
-            (mul_zero _)
-        _ = 0 := intervalIntegral.integral_zero
-    rw [← triangle_area, split (min b r), hz, zero_add]
-    apply mul_le_mul_of_nonneg_left _ zero_le_two
-    apply intervalIntegral.integral_mono_on (min_le_right _ _) (hg.intervalIntegrable _ _)
-      ((continuous_const.sub continuous_id).intervalIntegrable _ _)
-    exact fun t ht ↦ mul_le_of_le_one_right (sub_nonneg.mpr ht.2) (h1 _)
+  · have hz : (∫ t in 0..min b r, g t) = ∫ _ in 0..min b r, (0 : ℝ) := by
+      refine intervalIntegral.integral_congr_Ioo_of_le (le_min hb hr) fun t ht ↦ ?_
+      have htb := ht.2.le.trans (min_le_left _ _)
+      exact (congrArg ((r - t) * ·) (hlo _ (pow_le_pow_left₀ ht.1.le htb 2))).trans
+        (mul_zero _)
+    rw [← triangle_area, split (min b r), hz, intervalIntegral.integral_zero, zero_add]
+    exact mul_le_mul_of_nonneg_left (intervalIntegral.integral_mono_on (min_le_right _ _)
+      (hg.intervalIntegrable _ _) ((continuous_const.sub continuous_id).intervalIntegrable _ _)
+      fun t ht ↦ mul_le_of_le_one_right (sub_nonneg.mpr ht.2) (h1 _)) zero_le_two
 
 /-- A monotone cutoff for a positive threshold, with bounded nonnegative derivative
 and a transition window of width `δ` in the original (unsquared) variable. -/
