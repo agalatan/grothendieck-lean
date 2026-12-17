@@ -15,6 +15,29 @@ The article `haagerup-article/` is frozen and has its own Lean package under `ha
 
 A second upper proof, of `K_G^ℂ < 1.404599395362` by a single Gaussian rounding channel (`upper_below_tight`), was removed from the libraries because the main theorem does not use it; it last existed at commit `460c76731`.
 
+**Phase correlations.** The modules in [Grothe/Phase](../Grothe/Phase) are independent of the two
+bounds on the unrestricted constant. [Result.lean](../Grothe/Phase/Result.lean) proves
+`Grothe.Phase.phase_relaxation_gap`, the least uniform conversion factor from a commuting
+phase bound to the vector optimum for two rows. `Unitary` and `Quantum` use finite Fourier
+sums on unitary orbits to prove that every scalar bound holds for cross-commuting
+unitaries. `Columns`, `Circle` and `Rounding` bound the vector optimum by rounding the two
+row vectors to conjugate scalar functions with equal pointwise moduli. `Sharp` computes
+the Fourier examples in the original `Grothe.Statement` optima and takes their limit.
+[TwoSettings.tex](TwoSettings.tex) also contains the written finite-column upper bound,
+equality cases and robust binary self-test.
+
+[MatrixCertificate.lean](../Grothe/Phase/MatrixCertificate.lean) proves the uniform
+two-multiplier inequality `matrix_envelope` with kernel reduction. From the repository root,
+`node tools/gen_matrix_phase.mjs --check` checks the Lean table against
+[data/matrix-phase.json](../data/matrix-phase.json), and `node tools/check_matrix_phase.mjs`
+independently replays the polynomial bounds with integers.
+[MatrixMoments.lean](../Grothe/Phase/MatrixMoments.lean) proves the divided-difference
+inequality, its weighted sum, the objective bound under spectral moment and averaged Stein
+hypotheses, and the bilinear bound from the objective on rotated midpoints.
+[MatrixPhase.tex](MatrixPhase.tex) supplies the matrix Gaussian integration by parts,
+the moment identities at the optimizer and the finite-matrix transfer. These analytic
+steps and the resulting theorem for the tracial constant are outside the Lean proof.
+
 **Reading this inventory.** Most paragraphs describe one module or one result.
 Where a paragraph says that a result takes an estimate as a hypothesis, or that
 it gives no numerical bound, this describes that result; it is not an open

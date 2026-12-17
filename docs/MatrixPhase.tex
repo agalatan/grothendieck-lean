@@ -1,0 +1,451 @@
+% docs/MatrixPhase.tex
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,verbatim}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\KG}{K^{\mathrm G}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\title{A lower bound above \(4/3\) for the matrix\\ Grothendieck constant}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We obtain a gap of at least \(262000/196477\) between the vector relaxation
+and normalized tracial unitary correlations. The argument subtracts a
+multiple of the identity from the first complex Gaussian projection.
+At a maximizing contraction, each left and right covariance has two
+representations as an expected function of singular values. We use both
+in a matrix Gaussian integration by parts inequality. The final scalar
+inequality has a rational certificate with quartic polynomials.
+\end{abstract}
+
+\section{The constant and the quantum model}
+
+Write \(\tau=\tr/m\) on \(M_m(\C)\), and take inner products linear in
+the second argument. For a finite complex matrix \(A\), put
+\[
+ \V(A)=\sup_{x_i,y_j}\left|\sum_{ij} A_{ij}\ip{x_i}{y_j}\right|,
+ \qquad
+ \U(A)=\sup_{m,U_i,V_j}\left|\sum_{ij} A_{ij}\tau(U_i^*V_j)\right|.
+\]
+The first supremum uses complex unit vectors of unrestricted finite
+dimension. The second uses two arbitrary lists of \(m\times m\) unitaries
+for a common \(m\ge1\). These matrices are unit vectors in normalized
+Hilbert--Schmidt norm, so \(\U(A)\le\V(A)\). Scalar phases already show
+\(\U(A)>0\) for \(A\ne0\), by orthogonality of characters on the torus.
+
+\begin{theorem}\label{thm:main}
+For the matrix Grothendieck constant of Wan and Wu,
+\[
+ \KG=\sup_{A\ne0}\frac{\V(A)}{\U(A)}
+ \ \ge\ \frac{262000}{196477}\ >\ \frac43 .
+\]
+Hermitian coefficient matrices suffice for this lower bound.
+\end{theorem}
+
+Wan and Wu identify this ratio with a supremum over fixed-point
+inclusions of finite groups and give the lower bound \(1.2363\)
+\cite[Theorem 4.7]{WW}. They report the upper bound \(1.39921778\)
+in \cite[Theorem 4.1 and Remark 4.2]{Fusion}. We use their Gaussian
+projection and the divided-difference method of their lower bound.
+The identity perturbation and midpoint argument also appear for a
+different, free-probability model in \cite[Proposition 3.26]{Early}.
+Our estimate uses stationarity for a penalized projection and keeps
+a separate moment constraint for each covariance eigenspace.
+
+\paragraph{Quantum interpretation.}
+On \(\Phi_m=m^{-1/2}\sum_{a=1}^m e_a\otimes e_a\) one has
+\[
+ \ip{\Phi_m}{(S\otimes T)\Phi_m}=\tau(S^{\mathsf T}T).
+\]
+Consider a pair of local measurements with outcomes \(\alpha,\beta\)
+on the unit circle, scored by \(\overline{\alpha}\beta\).
+For a projective measurement with first moment \(M=\sum_a\alpha_a P_a\),
+\(M\) is unitary, and every unitary arises this way. Taking Alice's
+first moment \(U_i^{\mathsf T}\) and Bob's \(V_j\) gives
+\(\E(\overline{\alpha}\beta\mid i,j)=\tau(U_i^*V_j)\).
+For a finite positive operator-valued measurement with effects \(E_a\)
+the first moment is a contraction, being the compression of the diagonal
+phase operator by the isometry \(\xi\mapsto(E_a^{1/2}\xi)_a\).
+Every square contraction is the average of two unitaries by singular
+value decomposition and the scalar identity
+\(s=(e^{i\arccos s}+e^{-i\arccos s})/2\) for \(0\le s\le1\).
+Expanding the two lists independently therefore gives the same
+supremum. A common rotation of one list converts the modulus to a
+real-part score. The theorem concerns the gap between a vector
+relaxation and this maximally entangled model, with finite outcome
+sets allowed to vary. It gives no comparison with strategies using
+arbitrary shared states.
+
+\section{An indefinite Gaussian witness}
+
+Let \(z=(z_1,\ldots,z_n)\) have independent complex Gaussian entries
+of density \(\pi^{-1}e^{-|z_j|^2}\), with joint law \(\mu\).
+Use the Hilbert space of matrix fields with
+\(\ip FG=\E\tau(F^*G)\). Entrywise orthogonal projection onto the
+span of the \(z_j\) is
+\[
+ PF=\sum_{j=1}^n z_j\,\E(\overline{z_j}F).
+\]
+The same notation applies to scalar and vector fields. Set
+\[
+ d=\frac{214}{1000},\qquad B=\frac{375431}{1000000},
+ \qquad T=\frac{P-dI}{1-d}.
+\]
+The key estimate, uniform in \(m,n\), is
+\begin{equation}\label{eq:obj}
+ \max_{\norm{W(z)}_{\rm op}\le1\ {\rm a.e.}}
+ J(W)\le B,\qquad J(W)=\norm{PW}_2^2-2d\norm W_2^2.
+\end{equation}
+We first show how this estimate proves Theorem~\ref{thm:main}.
+
+\paragraph{Two unitary lists.}
+Given unitary fields \(F,G\), multiply \(G\) by a constant phase
+to make \(\ip F{TG}\) real and nonnegative. Put
+\(W=(F+G)/2\) and \(D=(F-G)/2\). The field \(W\) is contractive
+and \(\norm W_2^2+\norm D_2^2=1\). By self-adjointness the cross
+terms cancel in the real part, giving
+\begin{align*}
+ (1-d)|\ip F{TG}|
+ &=\norm{PW}_2^2-\norm{PD}_2^2-d(\norm W_2^2-\norm D_2^2)\\
+ &= d+J(W)-\norm{PD}_2^2\le d+B .
+\end{align*}
+Thus the tracial payoff is at most \((B+d)/(1-d)=196477/262000\).
+This use of the midpoint is essential since \(T\) has negative spectrum.
+
+\paragraph{Finite matrices.}
+For a finite measurable partition \((E_i)\), write
+\(a_{ik}=\int_{E_i}z_k\,d\mu\) and set
+\[
+ A_{ij}=\ip{\mathbf 1_{E_i}}{T\mathbf 1_{E_j}}
+ =\frac{\sum_k a_{ik}\overline{a_{jk}}-d\mu(E_i)\delta_{ij}}{1-d}.
+\]
+This is Hermitian. The preceding calculation for step fields gives
+\(\U(A)\le196477/262000\) for every partition. On the vector side take
+\(v(z)=z/\norm z\), defined arbitrarily as a unit vector at zero.
+Coordinate phases and permutations give
+\(\E(\overline z_k v_j)=\delta_{kj}\E\norm z/n\), hence
+\[
+ \ip v{Tv}=\frac{(\E\norm z)^2/n-d}{1-d}\ \longrightarrow\ 1 .
+\]
+Indeed \(\norm z^2/n\to1\) in \(L^2\) by its variance \(1/n\), and
+\(|\sqrt{s}-1|\le |s-1|\) for \(s\ge0\). For each \(n\), approximate
+\(v\) by a unit-vector step field \(u\) using an \(\varepsilon\)-net
+of the sphere. Its pairing with \(T\) is feasible for \(\V(A)\) using
+the same step vectors on both sides. Since \(\norm T=1\), the difference
+of the pairings is at most \(2\varepsilon\). Taking the error to zero as
+\(n\) grows proves the claimed ratio.
+
+\paragraph{A finite size bound.}
+One can also cross \(4/3\) at a specified finite size. Let
+\(b_n=\norm{Pv}_2^2=(\E\norm z)^2/n\).
+Radial integration gives \(\E\norm z=\Gamma(n+1/2)/\Gamma(n)\), so
+\[
+ b_{n+1}/b_n=1+\frac{1}{4n(n+1)},\qquad
+ 1-b_n=\sum_{k\ge n}\frac{b_k}{4k(k+1)}\le\frac{1}{4n}.
+\]
+Thus \(\norm{(I-P)u}_2\le 1/(2\sqrt n)+\varepsilon\). Choose
+\(n=10000\) and \(\varepsilon=1/500\). A maximal separated subset of
+the unit sphere has at most \(1001^{20000}\) points, by packing disjoint
+balls of radius \(\varepsilon/2\) in the ball of radius \(1+\varepsilon/2\).
+Use its nearest-point cells, breaking ties by index. Then
+\[
+ \V(A)\ge\ip u{Tu}=1-\frac{\norm{(I-P)u}_2^2}{1-d}
+ \ge 1-\frac{49}{786000}
+ \quad\Longrightarrow\quad
+ \frac{\V(A)}{\U(A)}\ge\frac{785951}{589431}>\frac43.
+\]
+The size estimate is for existence and is too large for an experiment.
+
+\section{Two moments at the maximizer}
+
+For fixed finite \(m,n\) the admissible set in \eqref{eq:obj} is bounded,
+convex and norm closed in \(L^2\), the last fact following by passage to
+an almost everywhere convergent subsequence. It is weakly compact.
+The projection \(P\) has finite rank, so \(J\) is weakly upper
+semicontinuous. Fix a maximizer \(W\) and write
+\[
+ X=PW=\sum_j z_j A_j,\qquad A_j=\E(\overline{z_j}W),
+ \qquad Y=|X|,\qquad Z=|X^*|.
+\]
+Define \(f(y)=\min\{y/(2d),1\}\) for \(y\ge0\).
+
+\begin{lemma}\label{lem:moments}
+The two positive contractions
+\(R=\sum_j A_j^*A_j\) and \(L=\sum_j A_j A_j^*\) satisfy
+\[
+ R=\E Y^2=\E[Yf(Y)],\qquad
+ L=\E Z^2=\E[Zf(Z)].
+\]
+Moreover \(J(W)=\E\tau(g(Y))=\E\tau(g(Z))\), where
+\(g(y)=2yf(y)-2df(y)^2-y^2\).
+\end{lemma}
+\begin{proof}
+For any other admissible \(H\), expansion gives
+\[
+ J(H)-J(W)=2\Re\ip X{H-W}
+    -2d(\norm H_2^2-\norm W_2^2)+\norm{P(H-W)}_2^2 .
+\]
+Thus \(W\) maximizes \(\Re\ip XH-d\norm H_2^2\). In singular bases
+\(X=U\operatorname{diag}(y_i)V^*\), the unique pointwise maximizer is
+\(U\operatorname{diag}(f(y_i))V^*\). Indeed the off-diagonal entries of
+\(U^*HV\) only cost squared norm, and each diagonal entry \(a\) maximizes
+\(y_i\Re a-d|a|^2\) on the unit disk at \(a=f(y_i)\).
+The formula equals \(Xk(Y)\) with \(k(y)=1/\max(2d,y)\), so it is
+measurable even at zero or repeated singular values. Uniqueness forces
+\(W=Xk(Y)\) almost everywhere.
+
+Consequently \(X^*W=Yf(Y)\) and \(XW^*=Zf(Z)\). Taking expectations
+gives \(R,L\) by the definition of the \(A_j\), and the quadratic
+moments follow from \(\E[\overline z_i z_j]=\delta_{ij}\). Both matrices
+are contractions by Bessel's inequality applied to \(W\xi\) with the
+\(z_j\), and to \(W^*\xi\) with the \(\overline z_j\), for each unit
+vector \(\xi\). Finally \(\norm W_2^2=\E\tau(f(Y)^2)\) and
+\(\norm X_2^2=\E\tau(Y^2)=\E\tau(Yf(Y))\). Subtracting the quadratic
+moment from twice the latter representation gives the formula for
+\(J(W)\). The singular values of \(X\) and \(X^*\) coincide.
+\end{proof}
+
+\section{A Gaussian inequality for the singular values}
+
+\begin{lemma}\label{lem:stein}
+Let \(X=\sum_j z_j A_j\) with any fixed square complex matrices
+\(A_j\), and define \(R,L,Y,Z\) as above. Write \(s_+=\max(s,0)\).
+For \(p_i\ge0,\ t_i>0\), set
+\[
+ h(s)=\frac12\sum_i p_i\{t_i^2-(t_i-s)_+^2\},\qquad
+ h'(s)=\sum_i p_i(t_i-s)_+ .
+\]
+For every finite such sum,
+\begin{equation}\label{eq:stein}
+ \E\tau(h(Y^2))\le
+ \tfrac12\E\tau\big(Rh'(Y^2)+Lh'(Z^2)\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set \(\phi(s)=h(s)/s\) for \(s>0\) and \(\phi(0)=h'(0)\).
+Then \(\phi\) is \(C^1\) on \([0,\infty)\), affine near zero, with
+bounded value and derivative. For a \(C^1\) function \(b\), write
+\(b[s,t]=(b(s)-b(t))/(s-t)\) off the diagonal and \(b[s,s]=b'(s)\).
+In an eigenbasis of a Hermitian \(M\) with eigenvalues \(\lambda_a\),
+the derivative of \(\phi(M)\) in direction \(H\) has entries
+\(\phi[\lambda_a,\lambda_b]H_{ab}\).
+For polynomials this follows by differentiating powers.
+On a compact spectral interval, polynomials approximating \(\phi'\)
+uniformly can be integrated to approximate \(\phi\) in \(C^1\).
+Their divided differences then converge uniformly by the mean value
+theorem. Thus both the functions and their derivatives converge
+locally uniformly in Hilbert--Schmidt norm, proving the formula.
+Extend \(\phi\) linearly to negative arguments near zero if needed.
+
+For \(z_j=x_j+i w_j\), use
+\(\partial_j=(\partial_{x_j}-i\partial_{w_j})/2\).
+The one-variable Gaussian identity
+\(\E[\overline z_j H]=\E[\partial_j H]\) follows by integrating the real
+and imaginary coordinates by parts. Here \(\partial_j X=A_j\) and
+\(\partial_j X^*=0\). The derivative formula above applies by complex
+linearity to this combination of real derivatives. Boundedness of
+\(\phi,\phi'\) gives at most polynomial growth of the expressions and
+their first derivatives, so all boundary terms vanish. We obtain
+\[
+ \E\tau h(Y^2)
+ =\sum_j \E\big[\overline z_j\,\tau(A_j^*X\phi(Y^2))\big]
+ =\sum_j \E\tau\big(A_j^*\partial_j(X\phi(Y^2))\big).
+\]
+Evaluate the derivative at a fixed \(X\) in singular bases as in
+Lemma~\ref{lem:moments}. Set \(\lambda_a=y_a^2\) and \(D_j=U^*A_jV\).
+Since \(\partial_j(Y^2)=X^*A_j\), the \((a,b)\) entry in these bases is
+\[
+ (D_j)_{ab}\big(\phi(\lambda_b)+
+      \lambda_a\phi[\lambda_a,\lambda_b]\big)
+ =(D_j)_{ab}\,h[\lambda_a,\lambda_b].
+\]
+This argument never differentiates a choice of singular vectors.
+In particular it includes singular \(X\). The preceding expectation
+therefore equals
+\[
+ \frac1m\E\sum_{j,a,b}|(D_j)_{ab}|^2 h[\lambda_a,\lambda_b].
+\]
+Convexity of \(h'\) bounds each divided difference by
+\((h'(\lambda_a)+h'(\lambda_b))/2\), by integrating the chord.
+Summing row weights gives the diagonal of \(U^*LU\), and summing
+column weights gives that of \(V^*RV\). This proves \eqref{eq:stein}.
+\end{proof}
+
+\section{The scalar certificate}
+
+The appendix gives rational knots \(T_i>0\), weights \(p_i\ge0\),
+a partition \(0=r_0<\cdots<r_N=1\) and multipliers \((u_k,v_k)\).
+Use \(t_i=T_i^2\) in Lemma~\ref{lem:stein}. For every \(y\ge0\) and
+\(r\in[r_k,r_{k+1}]\) the certificate gives
+\begin{equation}\label{eq:margin}
+ B-g(y)+h(y^2)-r h'(y^2)
+ +u_k(y^2-r)+v_k(yf(y)-r)\ \ge\ 0 .
+\end{equation}
+We explain first why this suffices. For each eigenvector \(e\) of
+\(R\) of unit norm with eigenvalue \(r\), apply \eqref{eq:margin} by
+functional calculus to \(Y\), take the \(e,e\) matrix element, and
+average. The two multiplier terms vanish \emph{separately} by
+Lemma~\ref{lem:moments}. Summing over an orthonormal eigenbasis and
+dividing by \(m\) gives
+\[
+ J(W)\le B+\E\tau\big(h(Y^2)-R h'(Y^2)\big).
+\]
+No commutation of \(R\) and \(Y\) is required. Repeating with \(L,Z\)
+and averaging the two upper bounds proves \(J(W)\le B\) by
+\eqref{eq:stein}. This finishes the analytic part of \eqref{eq:obj}.
+
+\paragraph{Exact check of \eqref{eq:margin}.}
+The data were found by linear programming on sample points. Only the
+following integer check is needed. The expression is affine in \(r\)
+on each interval, so take both endpoints with that interval's multipliers.
+Divide the \(y\)-axis at \(0,2d,T_1,\ldots,T_{94}\) and keep the final
+ray. On each piece the margin is \(a+b y+c y^2+e y^4\) with \(e\le0\).
+Start with \(B-(u_k+v_k)r+(1+u_k)y^2\). Add
+\[
+ \begin{cases}
+  (v_k-1)y^2/(2d),& y\le 2d,\\
+  2d+(v_k-2)y,& y\ge 2d,
+ \end{cases}
+ \quad\text{and, for each }i,\quad
+ p_i\begin{cases}
+ -r t_i+(t_i+r)y^2-y^4/2,& y\le T_i,\\
+ t_i^2/2,& y\ge T_i .
+ \end{cases}
+\]
+On a finite piece substitute \(y=l+s x\) for \(0\le x\le1\),
+where \(l\) is its left endpoint and \(s\) its length. The cubic and
+quartic coefficients are nonpositive. Replacing \(x^3,x^4\) by \(x^2\)
+therefore gives a lower bound \(A_0+A_1x+A_2x^2\). Test both endpoints
+and at least one of
+\[
+ A_1\ge0,\qquad A_1+2A_2\le0,\qquad 4A_0 A_2\ge A_1^2 .
+\]
+Indeed only a negative left derivative and positive right derivative
+can force a lower interior minimum. If the test fails, bisect the piece
+once and repeat on the halves. On the ray \([l,\infty)\) one has
+\(e=0,\ c>0\). Check \(4ac\ge b^2\) or check both
+\(b+2cl\ge0\) and \(a+bl+cl^2\ge0\).
+The check passes on all \(7980\) finite pieces with four bisections,
+and on all \(84\) rays. Run
+\texttt{node tools/check\_matrix\_phase.mjs} from the project root.
+The checker clears positive denominators and uses integer arithmetic.
+Independently, the Lean theorem \texttt{Grothe.Phase.matrix\_envelope}
+proves the existence of the two multipliers for each \(r\), uniformly
+in \(y\). On the first piece Lean can check just the endpoints by
+concavity of the margin in \(y^2\).
+The theorem \texttt{Grothe.Phase.matrix\_objective} averages the envelope
+under the two spectral moment identities and the summed Stein inequality.
+The proofs of Gaussian integration
+by parts, stationarity and finite transfer in this note are on paper.
+
+\section{A visibility obstruction}
+For each fixed pair of list lengths let \(\mathcal Q\) be the closed
+convex hull of the arrays \((\tau(U_i^*V_j))_{ij}\), allowing shared
+randomness and limits. Write \(\mathcal H\) for the corresponding
+arrays of complex unit-vector inner products. The largest common
+visibility \(\eta\ge0\) such that \(\eta\mathcal H\subseteq\mathcal Q\)
+for all list lengths is
+\[
+ \eta_*=\frac{1}{\KG}\le\frac{196477}{262000}<\frac34 .
+\]
+Indeed every real linear functional on these arrays has the form
+\(C\mapsto\Re\sum A_{ij}C_{ij}\). Its suprema on the two sets
+are \(\U(A)\) and \(\V(A)\) by phase rotation. Separation proves the
+equivalence of inclusion and \(\eta\V(A)\le\U(A)\) for every \(A\).
+In particular, the net construction above gives a finite Gram matrix
+whose entries multiplied by \(3/4\) cannot even be approximated in
+the maximally entangled model.
+
+\section{A separate comparison with classical phases}
+
+Write \(C(A)\) for \(\U(A)\) restricted to \(m=1\). This is also the
+classical optimum for the real-part score, since shared randomness
+only averages deterministic strategies. On any sequence with
+\(\V(A)/C(A)\to K_G^{\C}\), the external estimate
+\(\U(A)\ge (71468503372/10^{11})\V(A)\) of
+\cite[Theorem 4.1]{Fusion}, together with the repository's Lean theorem
+\texttt{Grothe.Statement.half\_tilt\_endpoint},
+\(K_G^{\C}\ge10^{11}/71313546549\), gives
+\[
+ \liminf \frac{\U(A)}{C(A)} \ge
+ \frac{71468503372}{71313546549}>1.00217 .
+\]
+This inference uses the preprint's estimate as an external
+input. It concerns a different extremal problem from Theorem~\ref{thm:main}
+and does not enter its proof.
+
+\paragraph{Three settings suffice for an explicit advantage.}
+Use the triple CHSH coefficients \cite{Acin,Bowles}, now allowing
+arbitrary scalar phases. Take the real \(3\times6\) matrix with columns
+\(e_i\pm e_j\) for
+\(1\le i<j\le3\). For any three unit vectors the two columns of
+a pair contribute at most
+\(\norm{x_i+x_j}+\norm{x_i-x_j}\le 2\sqrt2\) by the parallelogram law.
+Choose \(U_i\) to be the three Pauli matrices, and for each column take
+\(V_{ij,\pm}=(U_i\pm U_j)/\sqrt2\). These are unitaries by
+anticommutation, and trace orthogonality gives
+\(\U(A)=\V(A)=6\sqrt2\).
+
+For scalar phases, identify the three choices with real unit vectors
+\(a_i\) in the plane and write \(s_{ij}=\ip{a_i}{a_j}^2\).
+Optimizing each column phase gives the pair value
+\(2\sqrt{1+\sqrt{1-s_{ij}}}\), a decreasing concave function of
+\(s_{ij}\). The Gram matrix has trace three and rank at most two,
+so its squared Frobenius norm is at least \(9/2\), giving
+\(\sum_{i<j}s_{ij}\ge 3/4\). Jensen's inequality is sharp at angles
+\(0,\pi/3,2\pi/3\), where all three squares equal \(1/4\).
+Consequently
+\[
+ C(A)=3(1+\sqrt3),\qquad \frac{\U(A)}{C(A)}
+ =\frac{2\sqrt2}{1+\sqrt3}>1 .
+\]
+This example attains the vector relaxation, whereas the matrices
+in Theorem~\ref{thm:main} separate it from the tracial optimum.
+
+\begin{thebibliography}{9}
+\bibitem{WW}
+J.~Wan and J.~Wu, \emph{Bimodule Grothendieck Inequalities},
+\href{https://arxiv.org/abs/2611.40379v2}{arXiv:2611.40379v2} (2026).
+\bibitem{Early}
+J.~Wan and J.~Wu, \emph{Bimodule Grothendieck Inequalities},
+\href{https://arxiv.org/abs/2611.40379v1}{arXiv:2611.40379v1} (2026).
+\bibitem{Fusion}
+J.~Wan and J.~Wu, \emph{Bimodule Grothendieck Inequalities for Fusion
+Categories}, \href{https://arxiv.org/abs/2612.10373}{arXiv:2612.10373}
+(2026).
+\bibitem{Acin}
+A.~Ac\'in, S.~Pironio, T.~V\'ertesi and P.~Wittek, \emph{Optimal randomness
+certification from one entangled bit},
+\href{https://arxiv.org/abs/1505.03837}{arXiv:1505.03837} (2016).
+\bibitem{Bowles}
+J.~Bowles, I.~\v{S}upi\'c, D.~Cavalcanti and A.~Ac\'in,
+\emph{Self-testing of Pauli observables for device-independent entanglement
+certification}, Eq.~(43),
+\href{https://arxiv.org/abs/1801.10446}{arXiv:1801.10446} (2018).
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Certificate data}
+Divide \texttt{d} by \(10^3\), \texttt{ts} by \(10^5\) for the \(T_i\),
+\texttt{ps} by \(10^{10}\) for the \(p_i\), \texttt{rs} by \(10^4\)
+for the \(r_k\), and \texttt{uv} by \(10^{10}\) for the pairs
+\((u_k,v_k)\) in increasing interval order. The following is the
+input file \texttt{data/matrix-phase.json}.
+{\scriptsize
+\IfFileExists{data/matrix-phase.json}
+  {\verbatiminput{data/matrix-phase.json}}
+  {\verbatiminput{../data/matrix-phase.json}}}
+\end{document}
