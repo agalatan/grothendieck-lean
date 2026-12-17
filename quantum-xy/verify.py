@@ -1,13 +1,49 @@
 #!/usr/bin/env python3
-"""Exact scalar checks for the 0.7224 XY theorem. Standard Python 3 only.
+"""Exact scalar and finite-budget checks for the 0.7301 XY theorem.
 
-The edge table is replayed by refinement.py. Polynomials are represented
-in increasing order of degree. All interval endpoints are rational.
+The cover generator is replayed in read-only mode. Lean checks the cover's
+soundness. The older 0.7224 interval proof runs as a separate regression.
+Standard Python 3 only. Polynomial coefficients start with degree zero.
 """
 from fractions import Fraction as Q
 from math import comb
+from pathlib import Path
+import subprocess
+import sys
 
-alpha, c, A = Q(9349, 10000), Q(156, 1000), Q(6337, 10000)
+alpha = Q(9349, 10000)
+pi0 = Q(31415926, 10000000)
+abs_scale = Q(6366, 10000)
+
+
+class Refined:
+    """Parameters of QuantumXY.Refined and the finite mixture coin."""
+    c, L = Q(15, 100), Q(78, 100)
+    gamma, target = Q(73011, 100000), Q(7301, 10000)
+    rho, delta = Q(31, 100), Q(127, 1000)
+    J, theta = 4*(1-c), 1-2*delta
+    prob = Q(2516583, 2**24)
+    indices = range(261)
+    loss = tuple(Q(2*k*k, 1000000+k*k) for k in indices)
+    boost = tuple(Q(2000*k, 1000000+k*k) for k in indices)
+
+    @staticmethod
+    def cost(t):
+        return alpha*(1+t)-1+Refined.delta*(1-t)/4
+
+    @staticmethod
+    def curve(t):
+        t = Q(t)
+        return abs_scale*(1+t**2/3+4*t**4/45+64*t**6/1575)
+
+    @staticmethod
+    def choose(value, fee):
+        # max returns the first maximizing index in ascending order.
+        return max(Refined.indices, key=lambda k: Refined.boost[k]*value - Refined.loss[k]*fee)
+
+
+# Keep the original module-level API for the historical refinement.py replay.
+c, A = Q(156, 1000), Q(6337, 10000)
 L, rho, target = Q(746, 1000), Q(72241, 100000), Q(7224, 10000)
 boost, loss = Q(96, 265), Q(18, 265)
 small_boost, small_loss = Q(145, 433), Q(25, 433)
@@ -16,8 +52,6 @@ intercept, gradient = 2*alpha-2+loss/2, 2-loss
 small_intercept, small_gradient = 2*alpha-2+small_loss/2, 2-small_loss
 fixed = small_loss*(small_intercept+small_gradient/2)
 pad = Q(1, 1000)
-pi0 = Q(31415926, 10000000)
-abs_scale = Q(6366, 10000)
 roof = [Q(70237, 100000), Q(-193, 1000)]
 
 def require(cond):
@@ -101,35 +135,75 @@ def series():
     return add(1, h, mul(-alpha, [1, 1]))
 
 def verify():
+    R = Refined
+    require(0 < R.c < 1 and 0 < R.rho < 1 and 0 < R.theta < 1)
+    require(0 < alpha-R.delta/4 < 1)
+    require(R.gamma > R.target > Q(73, 100))
+    require(R.target-Q(5, 7) == Q(1107, 70000))
+    require(R.target-Q(6851, 10000) == Q(9, 200))
+    for k in R.indices:
+        a, b = R.loss[k], R.boost[k]
+        require(0 <= a <= R.delta and 0 <= b <= 1)
+        require((1-a)**2 + b**2 == 1)
+        if k:
+            # At the boundary between two adjacent profiles use the lower index.
+            slope = (b-R.boost[k-1])/(a-R.loss[k-1])
+            require(R.choose(Q(1), slope) == k-1)
+    require(R.choose(Q(0), Q(0)) == 0 and R.choose(Q(1), Q(0)) == 260)
+
     # Machin's formula. Even length is lower, odd length is upper.
     require(0 < pi0 < 16*arctan_partial(5, 8) - 4*arctan_partial(239, 3))
     require((16*arctan_partial(5, 9) - 4*arctan_partial(239, 2))*abs_scale < 2)
-    require(0 < c < 1 and 0 < A < L and 0 < retain < 1)
-    require(0 < small_loss < loss)
-    for attenuation, gain in ((loss, boost), (small_loss, small_boost)):
-        require(0 < gain and (1-attenuation)**2 + gain**2 == 1)
-    require(rho > target > Q(7220, 10000) > Q(7210, 10000) > Q(5, 7))
-    require(target-Q(5, 7) == Q(71, 8750))
-    require(target-Q(6851, 10000) == Q(373, 10000))
     check("Gaussian surplus", series(), Q(0), Q(1), Q(0))
     increment = Q(1)
     for k, expected in enumerate((Q(1, 3), Q(4, 45), Q(64, 1575))):
         diff = increment/((2*k+1)*(2*k+3))
         require(diff == expected)
         increment += diff
-    check("Vertex denominator", P, Q(0), Q(1, 2), Q(1, 4))
-    check("Uniform price", add(mul(P, A+L), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
-    check("Affine price", add(mul(P, add(roof, L)), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
-    require(roof[0] + roof[1]/2 > 0)
-    require(2*Q(1, 10**22) < Q(3, 2*10**11)**2)
-    require((1-c)*alpha*Q(1, 10**22)+30000*Q(3, 2*10**11)+Q(1, 10**6) < rho-target)
-    prob = Q(2617246, 2**24)
-    require(0 <= prob-c < Q(1, 2**24))
-    require(3*(prob-c) + (1-c)*Q(2, 10**7) < Q(5, 10**7))
-    require(3*(1+target)/10**8 < Q(5, 10**7))
-    print("PASS  Gaussian moments, vertex bounds and finite error budget")
+    require(R.J*R.theta == Q(6341, 2500))
+    require(R.J*R.theta*(1-alpha) == Q(4127991, 25000000))
+
+    # K(y) = max(1/4, B(y)^2/(4P(y))-L) lies in [1/4,L].
+    p = add(mul((1-R.c)*alpha, [1, 2, 1]), [-R.gamma, -R.gamma-R.L])
+    b = add(mul(2*(R.gamma-R.c), [1, 1]), [-R.L, R.L])
+    require(R.L >= Q(1, 4))
+    check("Vertex denominator", p, Q(0), Q(1), Q(64555, 10**6))
+    check("Vertex cap", add(mul(8*R.L, p), mul(-1, b, b)), Q(0), Q(1), Q(0))
+
+    # The residual enters twice. The cover remainder costs 800000/4,
+    # and transferring the score costs 2 delta on the partial-pair branch.
+    eps, residual = Q(1, 10**22), Q(3, 2*10**11)
+    require(2*eps < residual**2)
+    error = (1-R.c)*alpha*eps + (200000 + 2*R.delta*(1-R.c))*residual
+    reserve = Q(1, 10**6)
+    require(error + reserve < R.gamma-R.target)
+    require((1-R.c)*alpha*(1-eps)+R.c >= R.target+reserve)
+
+    # Direction quantization, two endpoints, finite tickets, then two moments.
+    radius, grid = Q(1, 10**9), Q(1, 10**20)
+    require(4*radius + 6*grid/radius <= Q(1, 10**8))
+    moment = Q(1, 10**7)
+    require(Q(2, 10**8) + 2*grid <= moment)
+    require(0 <= R.prob-R.c < Q(1, 2**24))
+    require(3*(R.prob-R.c) + (1-R.c)*2*moment < reserve/2)
+    require(3*(1+R.target)/10**8 < reserve/2)
+    print("PASS  0.7301 menu, Gaussian moments, vertex bounds and finite error budget", flush=True)
+
+
+def legacy():
+    print("Historical 0.7224 comparison only")
+    check("Legacy vertex denominator", P, Q(0), Q(1, 2), Q(1, 4))
+    check("Legacy uniform price", add(mul(P, A+L), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
+    check("Legacy affine price", add(mul(P, add(roof, L)), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
+    require(roof[0] + roof[1]/2 > 0 and 0 < small_loss < loss)
+    for attenuation, gain in ((loss, boost), (small_loss, small_boost)):
+        require(0 < gain and (1-attenuation)**2 + gain**2 == 1)
+    from refinement import verify_refinement
+    verify_refinement()
+
 
 if __name__ == "__main__":
     verify()
-    from refinement import verify_refinement
-    verify_refinement()
+    subprocess.run([sys.executable, str(Path(__file__).with_name("cover.py")), "--check"],
+                   check=True)
+    legacy()

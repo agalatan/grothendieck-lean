@@ -7,7 +7,7 @@ namespace QuantumXY.Refined
 
 def c : ℝ := 15/100
 def L : ℝ := 78/100
-def γ : ℝ := 73081/100000
+def γ : ℝ := 73011/100000
 def J : ℝ := 4*(1-c)
 def ρ : ℝ := 31/100
 def δ : ℝ := 127/1000
@@ -29,7 +29,7 @@ lemma K_upper (y : ℝ) (hy : 0 ≤ y) : K y ≤ L := by
   have hp := P_pos y hy
   refine max_le (by norm_num [L]) (sub_le_iff_le_add.mpr ((div_le_iff₀ (by positivity)).mpr ?_))
   unfold B P c α γ L
-  linarith only [sq_nonneg (y-417/1000),sq_nonneg (y-418/1000)]
+  linarith only [sq_nonneg (y-410/1000),sq_nonneg (y-411/1000)]
 
 theorem square (y s : ℝ) (hy : 0 ≤ y) :
     (L+K y)*(s-center y)^2 ≤ (L+K y)*s^2-B y*s+P y := by

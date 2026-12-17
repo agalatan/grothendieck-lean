@@ -47,8 +47,8 @@ REQUIRED = {
     "QuantumXY.Pauli.gram",
     "QuantumXY.AbsPhase.lower",
     "QuantumXY.Phase.upper",
-    "QuantumXY.Matching.improvement_eq",
-    "QuantumXY.Matching.chooseSmall_symm",
+    "QuantumXY.Matching.net_eq",
+    "QuantumXY.Matching.chosen_symm",
     "QuantumXY.Matching.pairBoost_bounds",
     "QuantumXY.price_le",
     "QuantumXY.endpoint_cap",
@@ -68,6 +68,28 @@ REQUIRED = {
     "QuantumXY.absolute_phase",
     "QuantumXY.Pauli.certified_score",
     "QuantumXY.Pauli.covariance",
+    "QuantumXY.Refined.uniform",
+    "QuantumXY.Refined.global_gain",
+    "QuantumXY.Refined.score_nonneg",
+    "QuantumXY.Refined.curve_le",
+    "QuantumXY.Refined.lossK_bounds",
+    "QuantumXY.Refined.boostK_bounds",
+    "QuantumXY.Refined.bid_le",
+    "QuantumXY.Pauli.singlet_profit",
+    "QuantumXY.Refined.Cert.star_bounds",
+    "QuantumXY.Refined.Cert.phase_bounds",
+    "QuantumXY.Refined.Cert.pay_sound",
+    "QuantumXY.Refined.Cert.score_bounds",
+    "QuantumXY.Refined.Cert.leaf_sound",
+    "QuantumXY.Refined.Cert.worked_leaf",
+    "QuantumXY.Refined.Cert.Cover.valid",
+    "QuantumXY.Refined.Cert.ordered",
+    "QuantumXY.Refined.Cert.full_cover",
+    "QuantumXY.Refined.Paid.symm",
+    "QuantumXY.Matching.pairLoss_bounds",
+    "QuantumXY.Matching.net_nonneg",
+    "QuantumXY.Matching.firstBest_eq",
+    "QuantumXY.Rational.offer_eq",
     "QuantumXY.Refined.K_upper",
     "QuantumXY.Refined.square",
     "QuantumXY.Refined.move_center",
@@ -95,7 +117,6 @@ REQUIRED = {
     "QuantumXY.Matching.profit_eq",
     "QuantumXY.Matching.pack",
     "QuantumXY.Matching.lower",
-    "QuantumXY.Matching.deterministic",
     "QuantumXY.Pauli.sing_energy",
     "QuantumXY.Pauli.sing_overlap",
     "QuantumXY.Pauli.sing_cross",
@@ -162,7 +183,7 @@ REQUIRED = {
     "QuantumXY.Weights.planar_sum",
     "QuantumXY.Weights.integrable",
     "QuantumXY.Weights.guarantee",
-    "QuantumXY.Matching.optimal",
+    "QuantumXY.Refined.score_transfer",
     "QuantumXY.Qubit.for_matchings",
     "QuantumXY.Weights.edge_bound",
     "QuantumXY.Grid.quantize_error",
@@ -226,7 +247,7 @@ REQUIRED = {
     "QuantumXY.Rational.transition_eq",
     "QuantumXY.Rational.angle_eq",
     "QuantumXY.Rational.score_eq",
-    "QuantumXY.Rational.chooseSmall_eq",
+    "QuantumXY.Rational.chosen_eq",
     "QuantumXY.Rational.objective_eq",
     "QuantumXY.Rational.optimal",
     "QuantumXY.Weights.from_estimates",
@@ -282,9 +303,11 @@ def paper_errors(tex):
                 if full_name not in REQUIRED:
                     errors.append(f"untracked article reference {full_name}")
                 refs.add(full_name)
-    for name in ("Matching.signed_loss", "Rational.chooseSmall_eq", "Rational.score_eq",
-                 "Qubit.Shape.external_sites", "Qubit.partial_energy", "Matching.improvement_eq",
-                 "pay_between", "pay_pivot", "Row.price_product", "Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
+    for name in ("Matching.signed_loss", "Rational.chosen_eq", "Rational.score_eq",
+                 "Qubit.Shape.external_sites", "Qubit.partial_energy", "Matching.net_eq",
+                 "Refined.global_gain", "Refined.uniform", "Refined.Cert.full_cover",
+                 "Refined.Cert.leaf_sound", "Refined.Cert.Cover.valid", "Pauli.singlet_profit",
+                 "Matching.lower", "Refined.score_transfer", "Weights.finite_guarantee", "Weights.finite_for", "Weights.zero_output",
                  "Weights.zero_energy", "Weights.from_estimates", "Rational.optimal",
                  "Weights.from_matrix", "Elliptope.feasible_rows", "Qubit.run_product",
                  "Weights.benchmarks", "Grid.cell_mass", "Grid.ticket_error", "Grid.moments",
@@ -310,7 +333,7 @@ def main():
         errors.append(f"no full declaration audit for {module}")
     for module in sorted(modules.keys() - expected_modules):
         errors.append(f"unexpected module {module}")
-    if re.search(r"(?:^|\s)error:", text, re.MULTILINE):
+    if re.search(r"(?:^|\s)error(?:\([^)]*\))?:", text, re.MULTILINE):
         errors.append("Lean emitted an error")
     for name in sorted(REQUIRED.difference(requested)):
         errors.append(f"Axioms.lean omits required theorem {name}")

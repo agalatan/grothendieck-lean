@@ -18,18 +18,20 @@ variable (m : V → V → ℤ)
 def angle (i j : V) : ℚ := -∑ k, Chord.decode i (m i) k * Chord.decode j (m j) k
 def localMean (i : V) := ∑ j, transition w i j * angle m i j
 
-def fee (s t : ℚ) := 9349/10000*(1+t)-1+s*(1-t)/4
-def line (r t : ℚ) := 6366/10000*(1+r*(2*t-r)/3 + 4/45*r^3*(4*t-3*r) + 64/1575*r^5*(6*t-5*r))
-def floor (t : ℚ) := max (line 0 t) (max (line (-3/5) t) (line (3/5) t))
+def fee (t : ℚ) := 9349/10000*(1+t)-1+127/1000*(1-t)/4
 
-def net (s d : ℚ) (i j : V) : ℚ :=
-  d * floor (angle m i j) + 2*s*fee s (angle m i j) - s *
-    (fee s (localMean w m i)/transition w i j + fee s (localMean w m j)/transition w j i)
+def curve (t : ℚ) := 6366/10000*(1+t^2/3+4*t^4/45+64*t^6/1575)
 
-def largeScore := net w m (18/265) (96/265)
-def smallScore := net w m (25/433) (145/433)
-def score (i j : V) := max (largeScore w m i j) (smallScore w m i j)
-def chooseSmall (i j : V) : Bool := decide (largeScore w m i j < smallScore w m i j)
+def lossK (k : Fin 261) : ℚ := 2*(k.val:ℚ)^2 / (1000000+(k.val:ℚ)^2)
+def boostK (k : Fin 261) : ℚ := 2000*(k.val:ℚ) / (1000000+(k.val:ℚ)^2)
+
+def offer (i j : V) (k : Fin 261) : ℚ :=
+  boostK k * curve (angle m i j) - lossK k *
+    (fee (localMean w m i)/transition w i j + fee (localMean w m j)/transition w j i -
+      2*fee (angle m i j))
+
+def score (i j : V) := Finset.univ.sup' Finset.univ_nonempty (offer w m i j)
+def chosen (i j : V) := Matching.firstBest (offer w m i j)
 
 variable {w} {W : Weights V} {G : Graph V}
 
@@ -57,42 +59,44 @@ theorem angle_eq (i j : V) : (angle m i j : ℝ) = corr (Chord.rows m) i j := by
   push_cast
   rfl
 
-lemma line_eq (r t : ℚ) : (line r t : ℝ) = tangent r t := by
-  unfold line tangent
-  push_cast
-  rfl
-
-lemma floor_eq (t : ℚ) : (floor t : ℝ) = phaseFloor t := by
-  simp only [floor,phaseFloor,Rat.cast_max,line_eq]
-  push_cast
-  rfl
-
-private lemma net_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
+lemma offer_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
     (hs : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
-    (i j : V) :
-    (largeScore w m i j : ℝ) = Matching.largeNet G (Chord.rows m) i j ∧
-    (smallScore w m i j : ℝ) = Matching.smallNet G (Chord.rows m) i j := by
-  have he (k : V) : (localMean w m k : ℝ) = G.localX (Chord.rows m) k := by
+    (i j : V) (k : Fin 261) :
+    (offer w m i j k : ℝ) = Matching.offer G (Chord.rows m) i j k := by
+  have he (l : V) : (localMean w m l : ℝ) = G.localX (Chord.rows m) l := by
     simp only [localMean,Rat.cast_sum,Rat.cast_mul,transition_eq hw h hs,angle_eq,
       Graph.localX,mean]
-  simp only [largeScore,smallScore,net,fee,Rat.cast_sub,Rat.cast_mul,Rat.cast_div,Rat.cast_add,
-    floor_eq,angle_eq,he,transition_eq hw h hs,Matching.largeNet,Matching.smallNet,
-    reward,smallReward,charge,smallCharge,loss,smallLoss,boost,smallBoost,α]
+  simp only [offer,fee,curve,lossK,boostK,Rat.cast_sub,Rat.cast_mul,Rat.cast_div,Rat.cast_add,
+    Rat.cast_pow,angle_eq,he,transition_eq hw h hs,Matching.offer,Refined.bid,Refined.cost,
+    Refined.Cert.curve,Refined.lossK,Refined.boostK,Refined.δ,α]
   push_cast
-  exact ⟨rfl,rfl⟩
+  rfl
 
 theorem score_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
     (hs : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
     (i j : V) : (score w m i j : ℝ) = Matching.net G (Chord.rows m) i j := by
-  obtain ⟨hl,hs'⟩ := net_eq m hw h hs i j
-  rw [score,Rat.cast_max,Matching.net,hl,hs']
+  have he : ((↑) : ℚ → ℝ) ∘ offer w m i j = Matching.offer G (Chord.rows m) i j :=
+    funext (offer_eq m hw h hs i j)
+  rw [score,Finset.apply_sup'_eq_sup'_comp Finset.univ_nonempty ((↑) : ℚ → ℝ)
+    Rat.cast_mono.map_sup,he]
+  rfl
 
 /-- Rational comparison chooses the same amplitudes, including exact ties. -/
-theorem chooseSmall_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
+theorem chosen_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
     (hs : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
-    (i j : V) : chooseSmall w m i j = Matching.chooseSmall G (Chord.rows m) i j := by
-  obtain ⟨hl,hs'⟩ := net_eq m hw h hs i j
-  simp only [chooseSmall,Matching.chooseSmall,← hl,← hs',Rat.cast_lt]
+    (i j : V) : chosen w m i j = Matching.chosen G (Chord.rows m) i j := by
+  have min_congr {s t : Finset (Fin 261)} {hs : s.Nonempty} {ht : t.Nonempty}
+      (he : s = t) : s.min' hs = t.min' ht := by
+    subst t
+    rfl
+  unfold chosen Matching.chosen Matching.firstBest
+  apply min_congr
+  ext k
+  simp only [Matching.winners,Finset.mem_filter,Finset.mem_univ,true_and]
+  change offer w m i j k = score w m i j ↔ Matching.offer G (Chord.rows m) i j k =
+    Matching.net G (Chord.rows m) i j
+  rw [← offer_eq m hw h hs i j k,← score_eq m hw h hs i j]
+  exact Rat.cast_inj.symm
 
 def objective (w : V → V → ℚ) (d : Matching G) (f : V → V → ℚ) : ℚ :=
   ∑ e ∈ d.edges, pad w e.1 e.2 * f e.1 e.2

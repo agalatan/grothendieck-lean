@@ -1,6 +1,6 @@
 import QuantumXY.BlockGain
 
-/-! Two Schmidt profiles in the computational basis. Select a profile
+/-! A menu of Schmidt profiles in the computational basis. Select a profile
 from the SDP scores before drawing the planar directions. -/
 noncomputable section
 namespace QuantumXY.Qubit
@@ -13,27 +13,30 @@ variable (v : V → R)
 
 def chooseSign (d : ℝ) : ℝ := if 0 ≤ d then 1 else -1
 
-def pairCoeff (small : Bool) (s : ℝ) : ℝ :=
-  if small then (29+5*s)/Real.sqrt 866 else (16+3*s)/Real.sqrt 265
+def pairCoeff (k : Fin 261) (s : ℝ) : ℝ :=
+  (1000+(k.val:ℝ)*s) / Real.sqrt (1000000+(k.val:ℝ)^2)
+
+private lemma pairCoeff_unit (k : Fin 261) (d : ℝ) :
+    pairCoeff k (-chooseSign d)^2 + pairCoeff k (chooseSign d)^2 = 2 := by
+  unfold pairCoeff chooseSign
+  split_ifs <;> rw [div_pow,div_pow,Real.sq_sqrt (by positivity)] <;> field_simp <;> ring
 
 def partialPair (z : V → ℂ) : Shape V where
-  low e := pairCoeff (chooseSmall G v e.1 e.2) (-chooseSign (cosine z e.1 e.2))
-  high e := pairCoeff (chooseSmall G v e.1 e.2) (chooseSign (cosine z e.1 e.2))
-  unit e := by
-    unfold pairCoeff chooseSign
-    split_ifs <;> rw [div_pow, div_pow, Real.sq_sqrt (by norm_num)] <;> norm_num
+  low e := pairCoeff (chosen G v e.1 e.2) (-chooseSign (cosine z e.1 e.2))
+  high e := pairCoeff (chosen G v e.1 e.2) (chooseSign (cosine z e.1 e.2))
+  unit _ := pairCoeff_unit _ _
 
 lemma partial_product (z : V → ℂ) (e : V × V) :
     (partialPair G v z).low e * (partialPair G v z).high e =
       1-pairLoss G v e.1 e.2 := by
-  simp only [partialPair,pairCoeff,pairLoss,chooseSign]
-  split_ifs <;> rw [div_mul_div_comm, ← sq, Real.sq_sqrt (by norm_num)] <;>
-    norm_num [smallLoss,loss]
+  simp only [partialPair,pairCoeff,pairLoss,chooseSign,Refined.lossK]
+  split_ifs <;> rw [div_mul_div_comm, ← sq, Real.sq_sqrt (by positivity)] <;>
+    field_simp <;> ring
 
 lemma partial_high (z : V → ℂ) (i j : V) :
     (partialPair G v z).high (i,j) ^ 2 = 1+pairBoost G v i j*chooseSign (cosine z i j) := by
-  simp only [partialPair,pairCoeff,pairBoost,chooseSign]
-  split_ifs <;> rw [div_pow,Real.sq_sqrt (by norm_num)] <;> norm_num [smallBoost,boost]
+  simp only [partialPair,pairCoeff,pairBoost,chooseSign,Refined.boostK]
+  split_ifs <;> rw [div_pow,Real.sq_sqrt (by positivity)] <;> field_simp <;> ring
 
 lemma signed_abs (d : ℝ) : chooseSign d*d = |d| := by
   unfold chooseSign
@@ -55,7 +58,7 @@ lemma retained_bounds (loopless : ∀ i, G.q i i = 0) (i j : V) :
   have hh : ∀ a b, 0 ≤ 1-m.outerLoss v a b ∧ 1-m.outerLoss v a b ≤ 1 := by
     intro a b
     obtain ⟨hl,hu⟩ := m.outerLoss_bounds v loopless a b
-    unfold loss at hu
+    unfold Refined.δ at hu
     constructor <;> linarith
   exact ⟨mul_nonneg (hh i j).1 (hh j i).1,
     (mul_le_mul (hh i j).2 (hh j i).2 (hh j i).1 zero_le_one).trans_eq (one_mul _)⟩
