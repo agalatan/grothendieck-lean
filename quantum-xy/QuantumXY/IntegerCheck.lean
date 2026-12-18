@@ -47,17 +47,21 @@ def Box.d (b : Box) := min b.rh
 
 def Box.owed (b : Box) :=
   upper b.yl b.yh * b.a + upper b.vl b.vh * b.d -
-    (294000 + fourZetaLo b.yh + fourZetaLo b.vh)*U
+    (278000 + fourZetaLo b.yh + fourZetaLo b.vh)*U
 
 def Box.value (b : Box) (k : ℕ) :=
-  if k = 511 ∧ 1300000 ≤ b.tl ∧ 400000 ≤ b.u ∧ b.vh ≤ 30000 then 100000
+  if k = 511 ∧ 1300000 ≤ b.tl ∧ 400000 ≤ b.u ∧ b.vh ≤ 50000 then 100000
   else gain (ph b.tl b.th) b.tl b.u b.a b.yh b.rl b.d b.vh k
 
-def Box.cash (b : Box) (k : ℕ) :=
-  potLo (ex b.tl b.th) (tiltLo b.th b.yl b.vl b.u b.rl) (b.value k)
+def Box.cut (b : Box) (k : ℕ) :=
+  cutLo (tiltLo b.th b.yl b.vl b.u b.rl) (b.value k)
+
+def Box.cash (b : Box) (k : ℕ) := U*ex b.tl b.th + b.cut k
+
+def Box.due (b : Box) (k : ℕ) := b.owed - b.cut k
 
 def Box.reserve (b : Box) :=
-  (97344*b.u/(U+b.yh) + 97344*b.rl/(U+b.vh))*U
+  (92416*b.u/(U+b.yh) + 92416*b.rl/(U+b.vh))*U
 
 def tile (u a yl yh f l : ℕ) : Tile :=
   let v := f/2
@@ -75,8 +79,8 @@ def leaf (b : Box) (code : ℕ) : Bool :=
   decide (b.yh ≤ U) && decide (b.vh ≤ U) && decide (b.th ≤ 2*U) &&
   (decide (b.a < b.u) || decide (b.d < b.rl) || decide (b.yh*b.vh < b.u*b.rl) ||
     if code % 8 = 2 then
-      clearsBox (b.first code) (b.second code) b.owed (b.cash k) (specLo (b.value k)) b.reserve
-    else decide (b.owed ≤ b.cash k))
+      clearsBox (b.first code) (b.second code) (b.due k) (b.cash k) (specLo (b.value k)) b.reserve
+    else decide (b.due k ≤ b.cash k))
 
 /-- The code suggests an axis and a cut, or witnesses for a single box.
 No assumptions on the encoding, the producer or the cut are required. -/

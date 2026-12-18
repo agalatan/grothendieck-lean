@@ -42,7 +42,7 @@
 \newcommand{\secref}[1]{Section~\ref{p:#1}}
 % Attach a proof index entry to the subsection where the argument occurs.
 % The literal proofref lines are also checked by check_axioms.py.
-\newcommand{\proofrevision}{562041133bb31b60d4a34d4eb2882bb808fece17}
+\newcommand{\proofrevision}{d9eada2a82ba5665e9b0eb2962e04da5b7452c88}
 \makeatletter
 \newcommand{\proofindex}{}
 \newcommand{\indexbreak}{\g@addto@macro\proofindex{\clearpage}}
@@ -64,14 +64,14 @@
 \makeatother
 
 \title[Beyond $5/7$ for the quantum XY Hamiltonian]{Beyond $5/7$ for the quantum XY Hamiltonian:\\
-a $0.7401$ approximation with a Lean-verified guarantee}
+a $0.742$ approximation with a Lean-verified guarantee}
 \author{Alin Galatan}
 \email{alin.galatan@gmail.com}
 \date{December 2026}
 \subjclass[2020]{Primary 68W25, 81P68. Secondary 68Q25, 90C22, 68V20}
 \keywords{quantum XY Hamiltonian, approximation algorithms, semidefinite programming, randomized
 rounding, maximum-weight matching, formal verification, Lean}
-\hypersetup{pdftitle={Beyond 5/7 for the quantum XY Hamiltonian: a 0.7401 approximation with a Lean-verified guarantee},
+\hypersetup{pdftitle={Beyond 5/7 for the quantum XY Hamiltonian: a 0.742 approximation with a Lean-verified guarantee},
  pdfauthor={Alin Galatan},pdfsubject={Approximation algorithms for two-local Hamiltonians},
  pdfkeywords={quantum XY, semidefinite rounding, matching, approximation algorithms, Lean}}
 
@@ -81,13 +81,14 @@ rounding, maximum-weight matching, formal verification, Lean}
 \begin{abstract}
 We give a randomized algorithm for maximizing the energy of the antiferromagnetic quantum XY
 Hamiltonian on arbitrary finite graphs with nonnegative edge weights. The expected energy is at
-least $0.7401$ times the optimum over all quantum states. Every output is a pure state in which each
+least $0.742$ times the optimum over all quantum states. Every output is a pure state in which each
 qubit is entangled with at most one other qubit. This exceeds the previous $5/7$ existence guarantee
 for such states, whose construction used an exact maximum cut.
 Our algorithm solves one vector semidefinite program and two weighted matching problems. The second
 matching selects a strength of entanglement for each pair by balancing its gain against its own
-quadratic attenuation cost on neighboring edges. We prove two lower bounds on the profit of this
-matching. To compare them with arbitrary input states, we retain a squared norm in the dual
+quadratic attenuation cost on neighboring edges. A cut induced by the input state converts a fractional matching
+into a lower bound on this profit. A second bound uses the singlet component of each pair.
+To compare these gains with arbitrary input states, we retain a squared norm in the dual
 bound on the $-Z_iZ_j$ correlations and project the interaction at each vertex onto a triplet
 subspace of one incident pair. An accompanying Lean~4 package proves the approximation guarantee, from the Pauli
 operators to the finite distribution on normalized output states, using only the standard axioms.
@@ -119,7 +120,7 @@ tensor product of unit vectors on disjoint singletons and pairs partitioning $V$
 For every such graph there is a distribution on block states, sampled using finitely many
 independent fair bits, whose output $\Phi$ satisfies
 \[
- \boxed{\quad \EE\,E_w(\Phi)\ \ge\ \frac{7401}{10000}\, E_w(\psi)
+ \boxed{\quad \EE\,E_w(\Phi)\ \ge\ \frac{742}{1000}\, E_w(\psi)
        \qquad\text{for every unit vector }\psi.\quad}
 \]
 The distribution depends only on the weighted graph. One sampling table works for all weights
@@ -170,12 +171,12 @@ Gharibian--Parekh~\cite{GP} & Single-qubit product & $0.649$\\
 Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Rounded cut or singlets & $0.674$\\
 Eriksson~\cite{Eriksson}, working paper & Entangled pairs after projection & $0.68510$\\
 Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Exact maximum cut or singlets & $5/7$\\
-\textbf{This work} & \textbf{Two matchings fixed before sampling} & $\mathbf{0.7401}$\\
+\textbf{This work} & \textbf{Two matchings fixed before sampling} & $\mathbf{0.742}$\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-The difference from $5/7$ is $1807/70000$. Finding the maximum cut is the NP-hard step
+The difference from $5/7$ is $97/3500$. Finding the maximum cut is the NP-hard step
 identified in~\cite[p.~23]{APS}. This is a property of that construction. It gives no hardness
 threshold at $5/7$, and our algorithm avoids the exact cut.
 
@@ -183,7 +184,7 @@ For Quantum Max Cut, Lee and Parekh~\cite{LP} used maximum-weight matching to co
 blocks of size at most two. Apte, Lee, Marwaha, Parekh and Sud~\cite{ALMPS} introduced partially
 entangled matchings and optimized rescaled edge weights. Both ideas are important here. For XY,
 in a working paper that has not been peer reviewed, Eriksson~\cite[Theorem 5.1]{Eriksson} reports $0.68510$ using the full matching bound and optimizing
-paired states for prescribed one-qubit marginals. Our gain over this benchmark is $11/200$.
+paired states for prescribed one-qubit marginals. Our gain over this benchmark is $569/10000$.
 
 \subsection{The argument in brief}
 Our choice of pairs uses the SDP correlations before any random directions are drawn. A selected
@@ -201,7 +202,9 @@ The main difficulty is to compare these gains with the energy of an arbitrary in
 Consider an edge on which that state has a large singlet component. This can hurt a comparison
 based on the variances at its endpoints alone. There are three compensating effects. First, the
 singlet component forces the matching selected by the algorithm to earn a definite fraction of
-the score on that edge. Second, the $-Z_iZ_j$ correlations themselves form a negative unit-vector
+the score on that edge. We also obtain a bound from the chance that the endpoints
+are separated by a measurement in the $Z$ basis. Across any cut we can realize the
+shares of a fractional matching without loss. Second, the $-Z_iZ_j$ correlations themselves form a negative unit-vector
 Gram matrix, so the dual of the vector SDP controls them alongside the planar correlations, while
 the singlet bound for the padded weights pays for $|z_{ij}|$. Keeping the diagonal terms of a squared
 norm improves the estimate on edges that carry a large fraction of a vertex's weight.
@@ -275,7 +278,7 @@ arbitrarily.
 \proofref{Rational.objective_eq, Rational.optimal, Matching.maximum}
 
 \hdr{Step 3. Sample a block state}
-Draw a uniform integer $U$ in $\{0,\ldots,2^{24}-1\}$. For $U<1233126$ return the singlet state on
+Draw a uniform integer $U$ in $\{0,\ldots,2^{24}-1\}$. For $U<1166017$ return the singlet state on
 $\cA$. Otherwise use $\cB$ and one independent table lookup $\xi_k$ per vertex, as in
 \secref{words}. Form
 \[
@@ -284,7 +287,7 @@ $\cA$. Otherwise use $\cB$ and one independent table lookup $\xi_k$ per vertex, 
 \]
 The same vector $\xi$ is used for all sites. Return the partially entangled state below. For
 analysis we first replace $\xi$ by independent standard complex Gaussians and the singlet
-probability by $c=0.0735$.
+probability by $c=0.0695$.
 \proofref{Dyadic.mix24, Qubit.split_run, Grid.random_bits}
 
 \sect{The local states and their edge energies}{blocks}
@@ -418,7 +421,7 @@ endpoints.
 \proofref{Gaussian.raw_even, Gaussian.raw_odd, Gaussian.signed_eq, Gaussian.absolute_eq}
 
 \sect{A lower bound for a matching chosen before rounding}{matching}
-With $c=0.0735$, set $\theta=1-\lambda=0.865$, $J=4(1-c)$ and
+With $c=0.0695$, set $\theta=1-\lambda=0.865$, $J=4(1-c)$ and
 \[
  \bar F(t)=\min\{F(t),t\},\qquad E(t)=1+\bar F(t)-\alpha(1+t),\qquad
  \mathcal E(t)=J\theta E(t).
@@ -649,9 +652,9 @@ bound a second time with the scores of the partial branch.
 These steps reduce the comparison with an arbitrary input state to a test
 in five real variables. We use the exact constants
 \begin{gather*}
-  \gamma=0.74011,\qquad L=0.798,\qquad c=0.0735,\qquad \rho=0.600,
+  \gamma=0.74201,\qquad L=0.8065,\qquad c=0.0695,\qquad \rho=0.555,
   \qquad J=4(1-c),\\
-  h_Z=0.156.
+  h_Z=0.152.
 \end{gather*}
 Here $J$ is a scalar, whereas $J_i=X_iY_i$ is an operator.
 
@@ -732,12 +735,12 @@ Set
 \begin{align*}
  \mathcal P(y)&=(1-c)\alpha(1+y)^2-\omega_Z(y)-\gamma(1+y)-Ly,\\
  B(y)&=(2\gamma-2c)(1+y)-L(1-y),\\
- K(y)&=\max\left\{\frac14,\frac{B(y)^2}{4\mathcal P(y)}-L\right\},\qquad
+ K(y)&=\max\left\{\frac12,\frac{B(y)^2}{4\mathcal P(y)}-L\right\},\qquad
  s_*(y)=\frac{B(y)}{2(L+K(y))}.
 \end{align*}
 The coefficients of $\mathcal P(y)$ are positive. The quadratic $8L\mathcal P(y)-B(y)^2$ has
-positive leading coefficient and negative discriminant. Thus $1/4\le K\le L$.
-The floor $1/4$ keeps a positive coefficient on the star variance.
+positive leading coefficient and negative discriminant. Thus $1/2\le K\le L$.
+The floor $1/2$ preserves a useful variance bound even when one endpoint has small dual value.
 By construction
 \[
  (L+K(y))s^2-B(y)s+\mathcal P(y)\ge (L+K(y))(s-s_*(y))^2.
@@ -814,24 +817,41 @@ This argument allows ties in either maximization and arbitrarily small
 positive transition probabilities.
 \proofref{Refined.score_transfer, Matching.profit_eq}
 
-\hdr{Packing with weights depending on the angle}
-We can change the weights in a packing argument without changing the profit to be bounded.
-Use auxiliary weights $\widetilde w_e=w'_e(3-2t)$ and scores
-$\widetilde\sigma_e=\sigma_e/(3-2t)$. The factor lies in $[1,5]$, and the new degree at
-$i$ is $\widetilde d_i=d_i(3-2r_i)$. Put
+\hdr{A matching bound from a cut of the input state}
+Give each endpoint one unit of capacity and let it divide that unit among its
+neighbors in proportion to $\widetilde w_e=w'_e(25-18t)$. The factor lies in
+$[7,43]$, and $\widetilde d_i=d_i(25-18r_i)$. Give the edge the smaller share
 \[
- p_e=\frac{\widetilde w_e}{\widetilde d_i+\widetilde d_j-\widetilde w_e}
-     =\frac{(3-2t)qq'}{(3-2r_i)q'+(3-2r_j)q-(3-2t)qq'} .
+ f_e=\min\left\{\frac{q(25-18t)}{25-18r_i},
+                    \frac{q'(25-18t)}{25-18r_j}\right\}.
 \]
-Among the remaining positive edges select one maximizing $p_e\widetilde\sigma_e$,
-then remove all remaining edges incident to either endpoint. Their total auxiliary
-weight is at most $\widetilde d_i+\widetilde d_j-\widetilde w_e$, so the removed
-sum of $\widetilde w_f p_f\widetilde\sigma_f$ is at most
-$\widetilde w_e\widetilde\sigma_e=w'_e\sigma_e$. Iterating proves
-$\Ee[p_e\sigma_e]\le M_\sigma$. The reweighting increases the relative importance of
-an edge with smaller $t$ than its neighbors. The algorithm itself still optimizes the
-original two matching objectives.
-\proofref{Refined.tilted_pack, Refined.packing, Refined.race_eq, Refined.Cert.tilt_row}
+Thus $\sum_{e\ni i} f_e\le1$ at every vertex. On a triangle with equal weights
+and equal correlations, for instance, this gives $1/2$ on each edge. No
+distribution on matchings can attain all three marginals at once.
+
+Fix any cut. On the crossing edges, these shares can be attained simultaneously.
+Indeed, complete the symmetric matrix with off-diagonal entries $f_e$ to a
+doubly stochastic matrix by filling the diagonal with the unused capacities.
+By the Birkhoff--von Neumann theorem this is a convex combination of permutation
+matrices. In each permutation keep just the arcs from the first side to the
+second. They form a matching since distinct tails have distinct heads and
+the two sides are disjoint. Each crossing edge is retained with probability
+$f_e$. Hence $\Ee[f_e\sigma_e\mathbf 1_{\rm cross}]\le M_\sigma$ for every cut.
+
+Now choose a cut using the state $\psi$ being compared. Measuring all qubits
+in the $Z$ basis separates $i,j$ with probability $(1+z)/2$. Equivalently, in
+the real formulation fix a vertex $o$ and use the operators $T_i=J_oJ_i$.
+These are commuting isometric involutions with
+$\langle T_i\psi,T_j\psi\rangle=\langle J_i\psi,J_j\psi\rangle=-z$.
+Successively split the vector by the orthogonal projections $(I\pm T_i)/2$.
+The squared norms of the resulting components sum to one, and their signs
+give the desired cut distribution. Averaging the preceding inequality gives
+\[
+ \Ee\left[f_e\sigma_e\,\frac{1+z}{2}\right]\le M_\sigma.
+\]
+Only the analysis uses the cut. In particular, the matching objective
+does not depend on $\psi$.
+\proofref{Pauli.cut_pack, Refined.tilted_pack}
 
 \hdr{Reweighting the singlet bound}
 Write $\omega_e=(2x+z-1)_+/2$, where $a_+=\max\{a,0\}$.
@@ -845,11 +865,11 @@ This holds for every input state even though the retained subgraph depends on $\
 
 We may take a convex combination of the two lower bounds. Define
 \[
- W_e=J\bigl[\theta E(t)+(1-\rho)p_e\sigma_e\bigr],\qquad S_e=J\rho\sigma_e .
+ T_e=J(1-\rho)f_e\sigma_e/2,\qquad W_e=J\theta E(t)+T_e,\qquad S_e=J\rho\sigma_e .
 \]
 Then
 \begin{equation*}\label{eq:two-bounds}
- \Ee[W_e+S_e\omega_e]\le J\bigl[\theta\Ee E(t)+M_\sigma\bigr]. \tag{5}
+ \Ee[W_e+T_e z+S_e\omega_e]\le J\bigl[\theta\Ee E(t)+M_\sigma\bigr]. \tag{5}
 \end{equation*}
 The term $S_e \omega_e$ lets us spend more of the profit precisely on edges where
 the input has large singlet overlap. The coefficient $\rho$ enters only this
@@ -860,7 +880,7 @@ To bound the last term of \eqref{eq:vertexgain}, we seek
 \begin{equation*}\label{eq:edgegain}
  \begin{aligned}
  Y_e z-U_i-U_j\ \le\ &4c|z|+4(\zeta(y)+\zeta(y'))z\\
- &+ Z_e(1-z)+W_e+S_e\omega_e+\Xi_e
+ &+ Z_e(1-z)+W_e+T_e z+S_e\omega_e+\Xi_e
  \end{aligned}\tag{6}
 \end{equation*}
 with a small nonnegative error $\Xi_e$ independent of the input.
@@ -870,7 +890,7 @@ Otherwise $|z|=z$ and the positivity bound $2x\le1+z$ gives
 \[
   0\le \omega_e\le z\le1,\qquad x\le(1-z)/2+\omega_e.
 \]
-Let $D=Y_e-4(c+\zeta(y)+\zeta(y'))$. Choose a shift $\xi\in\RR$, a weight
+Let $D=Y_e-4(c+\zeta(y)+\zeta(y'))-T_e$. Choose a shift $\xi\in\RR$, a weight
 $l\in[0,1)$ and a coefficient $0\le d\le a(y)$ at endpoint $i$. With $m=s_*(y)$ put
 \[
  \begin{gathered}
@@ -910,14 +930,14 @@ For all real $t,y,y',q,q'$ satisfying
 \end{equation*}
 the following holds. For every $r_i,r_j$ with
 \[
- y-10^{-5}\le r_i\le1,\quad q(3-2t)\le 3-2r_i
+ y-10^{-5}\le r_i\le1,\qquad y'-10^{-5}\le r_j\le1,
 \]
-and the corresponding primed bounds at $j$, take any $0\le z\le1$ and $2x\le1+z$.
+take any $0\le z\le1$ and $2x\le1+z$.
 In~\eqref{eq:edgegain} set $U_i=a(y)V$ and $U_j=a(y')V'$, where $V,V'$ are
 any real numbers satisfying~\eqref{eq:triplet} in place of $\|R\|^2$ for all shifts
 and weights at their respective centers $s_*(y),s_*(y')$.
 Then~\eqref{eq:edgegain} holds with $\Xi_e=0$.
-A quotient with denominator zero is defined to be zero in $\sigma_e$ and $p_e$.
+A quotient with denominator zero is defined to be zero in $\sigma_e$.
 \end{lemma}
 
 Section~\ref{sec:certificate} proves Lemma~\ref{lem:edge} by exact subdivision.
@@ -932,7 +952,7 @@ objective gap at most $10^{-22}$ and any maximizer in each matching problem.
 Write $P$ for the mean normalized energy of the ideal partial branch and
 $C=1+2M$ for the singlet branch. For every unit input $\psi$,
 \[
- (1-c)P+cC\ge0.7401\,E'(\psi)+10^{-6}.
+ (1-c)P+cC\ge0.742\,E'(\psi)+10^{-6}.
 \]
 \end{proposition}
 
@@ -952,11 +972,10 @@ Both conclusions hold at $j$ as well.
 \proofref{Graph.psd_constraints, Graph.Dual.endpoint}
 
 On edges with $e_i+e_j\le10^{-5}$ all of \eqref{eq:domain} holds. Moreover,
-$r_i\ge y-e_i$ by~\eqref{eq:residual} and $q(3-2t)\le 3-2r_i$ by positivity
-of the other auxiliary weights in the row. The same holds at $j$.
+$r_i\ge y-e_i$ by~\eqref{eq:residual}, and similarly at $j$.
 Thus Lemma~\ref{lem:edge} and the case $z\le0$ give $\Xi_e=0$.
 On all other edges we may use the trivial estimate $U_i,U_j\ge0$. Since $K\le L<1$, $q,q'\le1$ and $\zeta\ge0$, we have $Y_e\le4$ and $D\le4$.
-The nonnegativity of $W_e,S_e$ gives $\Xi_e\le4$ there. Thus
+The nonnegativity of $W_e+T_e z$ and $S_e$ gives $\Xi_e\le4$ there. Thus
 \[
   \Xi_e\le400000(e_i+e_j),\qquad \tfrac14\Ee\Xi_e\le200000\Ev e_i .
 \]
@@ -982,7 +1001,7 @@ Applying \eqref{eq:scoretransfer} and \eqref{eq:residual} yields
 \proofref{Refined.triplet_gain_bound, Matching.lower}
 
 At $\epsilon=10^{-22}$ the two error terms sum to less than $4\cdot10^{-6}$.
-If $E'(\psi)\ge1$, the difference $\gamma-0.7401=10^{-5}$ covers these
+If $E'(\psi)\ge1$, the difference $\gamma-0.742=10^{-5}$ covers these
 terms and the required margin. If $E'(\psi)\le1$, then $\Ee t\ge-\epsilon$
 because $r=\Ev y\ge0$. Since $E(t),\Pi_{\cB}(g),M\ge0$, we have
 $(1-c)P+cC\ge(1-c)\alpha(1-\epsilon)+c>0.9$, which also suffices.
@@ -1020,7 +1039,7 @@ least and greatest of the corresponding control ratios, including when $l=h$.
 
 For the vertex square the two polynomials are
 \[
- \mathcal P[s,z]=0.10173885+0.08496185(s+z)+0.86618485sz,\qquad B(s)=0.535220+2.131220s .
+ \mathcal P[s,z]=0.10481045+0.08411745(s+z)+0.86992445sz,\qquad B(s)=0.538520+2.151520s .
 \]
 Bounding $a(y)/2=2K(y)/(1+y)$ and $a(y)=4K(y)/(1+y)$ directly as cubic ratios avoids separating
 $K(y)$ from $(1+y)^{-1}$. For $(a,b,w)\in\mathcal C_I$ set
@@ -1029,21 +1048,21 @@ $K(y)$ from $(1+y)^{-1}$. For $(a,b,w)\in\mathcal C_I$ set
    -\tfrac{4L}{3}\bigl(\mathcal P[a,b]+\mathcal P[a,w]+\mathcal P[b,w]\bigr),\\
  D_{abw}&=\tfrac13\bigl((1+a)\mathcal P[b,w]+(1+b)\mathcal P[a,w]+(1+w)\mathcal P[a,b]\bigr).
 \end{align*}
-The two branches of $K$ also give $s_*(y)=\min\{B(y)/(2(L+1/4)),2\mathcal P(y)/B(y)\}$.
+The two branches of $K$ also give $s_*(y)=\min\{B(y)/(2(L+1/2)),2\mathcal P(y)/B(y)\}$.
 Thus the verifier uses
 \begin{gather*}
  H = \min\left\{\operatorname{hi}\left(\frac{2L}{1+l}\right),
-   \max\left\{\operatorname{hi}\left(\frac{1/2}{1+l}\right),
+   \max\left\{\operatorname{hi}\left(\frac{1}{1+l}\right),
    \max_{\mathcal C_I}\operatorname{hi}\left(\frac{\max\{0,N_{abw}\}}{2D_{abw}}\right)\right\}\right\}
    \ge \frac{a(y)}{2},\\
- d = \max\left\{\operatorname{lo}\left(\frac{1}{1+h}\right),
+ d = \max\left\{\operatorname{lo}\left(\frac{2}{1+h}\right),
    \min_{\mathcal C_I}\operatorname{lo}\left(\frac{\max\{0,N_{abw}\}}{D_{abw}}\right)\right\}
    \le a(y),\\
- Z_- = \operatorname{lo}\left(\frac{0.146016-0.048672h}{1+h}\right) \le 4\zeta(y),\\
- X = \min\left\{\operatorname{lo}\left(\frac{B(l)}{2.096}\right),
+ Z_- = \operatorname{lo}\left(\frac{0.138624-0.046208h}{1+h}\right) \le 4\zeta(y),\\
+ X = \min\left\{\operatorname{lo}\left(\frac{B(l)}{2.613}\right),
    \min_{\mathcal T_I}\operatorname{lo}\left(\frac{4\mathcal P[s,z]}{B(s)+B(z)}\right)\right\}
    \le s_*(y),\\
- X^+ = \min\left\{\operatorname{hi}\left(\frac{B(h)}{2.096}\right),
+ X^+ = \min\left\{\operatorname{hi}\left(\frac{B(h)}{2.613}\right),
    \max_{\mathcal T_I}\operatorname{hi}\left(\frac{4\mathcal P[s,z]}{B(s)+B(z)}\right)\right\}
    \ge s_*(y).
 \end{gather*}
@@ -1067,7 +1086,7 @@ $T(x)=\operatorname{hi}(m/x)$ for $x>0$, $T(0)=1$. By $q'\le q$ and $qq'\le m$ w
  \end{aligned}
 \]
 If either interval is empty or $\underline q\,\underline q'>m$, the box contains no admissible
-point. Otherwise $D\le D^+=\max\{0,H\overline q+H'\overline q'-(4c+Z_-+Z'_-)\}$.
+point. Otherwise $D+T_e\le D_0^+=\max\{0,H\overline q+H'\overline q'-(4c+Z_-+Z'_-)\}$.
 \proofref{Refined.Cert.star_bounds}
 
 \sect{Lower bounds on both matching contributions}{cert-gain}
@@ -1108,27 +1127,29 @@ arithmetic before the single floor division gives
 \]
 For $k=0$ or a vanishing lower probability we can always use $\sigma_-=0$.
 There is one useful exception. If $t_-\ge0.3$, $\underline q\ge0.4$ and
-$y'_+\le0.03$, the bid $k=200$ has $\ell_k=1/13$ and $\delta_k=5/13$.
+$y'_+\le0.05$, the bid $k=200$ has $\ell_k=1/13$ and $\delta_k=5/13$.
 Here $\kappa(t)\ge0.63$, $c_k(y)/q\le0.17$, $c_k(y')/q'\le0$ even at $q'=0$,
 and $c_k(t)\ge0.017$. This gives $\sigma_-=0.1$ as a valid lower bound.
 The verifier designates this test by the index $511$. Other out-of-range indices
 give zero.
 \proofref{Refined.Cert.gain_le_score, Refined.small_row_score}
 
-\hdr{The packing term}
-In the formula for $p_e$ substitute $t_+$, $\underline q,\underline q'$ and
-$y_--10^{-5},y'_--10^{-5}$ for $t,q,q',r_i,r_j$, respectively. Round down
-to get $p_-$. If either lower probability vanishes, use zero.
-For positive probabilities,
+\hdr{The cut contribution}
+In the formula for $f_e$ substitute $t_+$, $\underline q,\underline q'$ and
+$y_--10^{-5},y'_--10^{-5}$ for $t,q,q',r_i,r_j$, respectively. In each fraction
+the substituted numerator is no larger and the positive denominator is no smaller. Round the smaller fraction down to get $f_-$.
+Set
 \[
- \frac1{p_e}=\frac{3-2r_i}{q(3-2t)}+\frac{3-2r_j}{q'(3-2t)}-1.
+ \begin{aligned}
+ T^-&=\operatorname{lo}_2\!\left(\frac{165629}{200000}\,f_-\sigma_-\right),
+ & S^-&=\operatorname{lo}_2\!\left(\frac{206571}{100000}\,\sigma_-\right),\\
+ W^-&=\mathcal E_-+T^-,
+ &D^+&=\max\{0,D_0^+-T^-\}.
+ \end{aligned}
 \]
-Both fractions are at least one by the row hypotheses and the substitutions
-only increase them. Since $J(1-\rho)=1853/1250$ and $J\rho=5559/2500$,
-\[
- W_e\ge W^-=\mathcal E_-+\operatorname{lo}_2\!\left(\frac{1853}{1250}\,p_-\sigma_-\right),\qquad
- S_e\ge S^-=\operatorname{lo}_2\!\left(\frac{5559}{2500}\,\sigma_-\right).
-\]
+Since $J(1-\rho)/2=165629/200000$ and $J\rho=206571/100000$, we have
+$T^-\le T_e$, $W^-\le W_e$, $S^-\le S_e$ and $D\le D^+$.
+The two occurrences of $T^-$ account for the constant and linear terms in $(1+z)/2$.
 \proofref{Refined.Cert.tiltLo_le, Refined.Cert.pot_bounds}
 
 \sect{The leaf test and coverage}{cert-cover}
@@ -1142,7 +1163,7 @@ For $0\le l<1$, the endpoint estimates are
  B_i^+&=2d(\xi_+\overline q-\xi_-\underline q),\\
  N_i^-&=\operatorname{lo}_3\left(dl(\underline q+X-\xi)_+^2/2\right),&
  R_i^+&=\operatorname{hi}_3\left(\frac{dl(1-\underline q)^2}{4(1-l)}\right),\\
- Z_i^-&=\operatorname{lo}\left(\frac{0.097344\,\underline q}{1+y_+}\right).
+ Z_i^-&=\operatorname{lo}\left(\frac{0.092416\,\underline q}{1+y_+}\right).
 \end{align*}
 For example, the positive part in $N_i^-$ ensures that squaring preserves the lower
 estimate even if $\underline q+X-\xi$ is negative. Sum the estimates for both
@@ -1162,22 +1183,22 @@ The verifier checks $y_+,y'_+\le1$ and $1+t_+\le2$ before accepting any leaf.
 
 \hdr{A point test}
 At the symmetric triangle parameters $t=y=y'=q=q'=1/2$, the bid $k=269$
-gives $\sigma_-=0.234863$. The bounds in the three comparisons are
+gives $\sigma_-=0.234863$. Here $f_-=0.499994$, $D_0^+=0.629979$ and $T^-=0.097249142563$. The bounds in the three comparisons are
 \[
  \begin{aligned}
- D^+&=0.598112,& W^-&=0.128709780208,\\
- Z^-&=0.064896,& S^-&=0.522241366800.
+ D^+&=0.532729857437,& W^-&=0.109962142563,\\
+ Z^-&=0.061610,& S^-&=0.485158847730.
  \end{aligned}
 \]
 With zero shifts and zero projection weights the second corner fails since
-$D^+>W^-$. Keep the shifts zero and take $l=l'=0.4$. The positive triplet
+$D^+>W^-$. Keep the shifts zero and take $l=l'=0.35$. The positive triplet
 term now covers the shortfall at the second corner, while $W^-+Z^-$ covers
 the cost at the first. The third comparison is unchanged.
 This separate test uses the same verifier as the full subdivision.
 \proofref{Refined.Cert.worked_leaf}
 
 \hdr{From a leaf to the full domain}
-The tree generated by \code{cover.py} has $457\,177$ leaves and depth $47$ counting a leaf as
+The tree generated by \code{cover.py} has $1\,008\,182$ leaves and depth $48$ counting a leaf as
 depth one. The data specify cuts and witnesses. A projection leaf occupies 94 bits,
 including a three-bit tag, a nine-bit bid index, two signed 21-bit shifts and two
 20-bit projection weights. The Lean verifier in \code{IntegerCheck}
@@ -1365,13 +1386,13 @@ unit states have absolute value at most three by Cauchy--Schwarz. In particular 
 and $C=1+2M\ge0$.
 \proofref{Qubit.average_lower, Weights.edge_bound, Qubit.bell_expectation}
 
-The last word sets the singlet probability to $p_0=1233126/2^{24}\ge c$. Combining
+The last word sets the singlet probability to $p_0=1166017/2^{24}\ge c$. Combining
 Proposition~\ref{prop:margin} with the loss on the partial branch and the change in probability
 gives
 \begin{align*}
  \EE E'(\Phi)&=(1-p_0)P_{\rm fin}+p_0 C\\
  &\ge (1-c)P+c C-(1-c)2\cdot10^{-7}-3(p_0-c)\\
- &\ge 0.7401\,E'(\psi)+5\cdot10^{-7}.
+ &\ge 0.742\,E'(\psi)+5\cdot10^{-7}.
 \end{align*}
 These expectations use the uniform laws on the independent words. The proof never chooses a state
 after seeing the input $\psi$.
@@ -1383,9 +1404,9 @@ The extra oriented weight is at most $T/10^8$. For any unit state $\phi$, the ed
  \big|T'E'(\phi)-2E_w(\phi)\big|\le3T'/10^8.
 \]
 Use the lower inequality at the input and the upper inequality at every output. The total cost is at
-most $3(1+0.7401)T'/10^8$, covered by the margin $5T'/10^7$. This proves
+most $3(1+0.742)T'/10^8$, covered by the margin $5T'/10^7$. This proves
 \[
-  \EE E_w(\Phi)\ge0.7401\,E_w(\psi)
+  \EE E_w(\Phi)\ge0.742\,E_w(\psi)
 \]
 for the original weights on the original register. If $T=0$, nonnegativity forces every weight to
 vanish. The all-zero basis vector is a product of one-site unit states and has energy zero.
@@ -1395,7 +1416,7 @@ vanish. The all-zero basis vector is a product of one-site unit states and has e
 
 \begin{corollary}[A single block state]\label{cor:block}
 For every instance there is a unit block state $\phi$ such that
-$E_w(\phi)\ge0.7401\,E_w(\psi)$ simultaneously for all unit vectors $\psi$.
+$E_w(\phi)\ge0.742\,E_w(\psi)$ simultaneously for all unit vectors $\psi$.
 \end{corollary}
 \begin{proof}
 Write $x$ for the $n$ table words of $k$ bits each and $u$ for the $24$-bit word. Including the
@@ -1532,7 +1553,7 @@ ECCC TR16-141, 2016.
 \section{Formal statements and reproducibility}\label{app:lean}
 The formalization uses Lean~4.36.0 and Mathlib v4.36.0. All declaration names below are relative to
 the namespace \code{QuantumXY}. The proof sources are pinned to
-\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{562041133}}. The principal statements are in
+\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{d9eada2a8}}. The principal statements are in
 \href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L494-L694}{\code{QuantumXY.lean}}.
 
 \begin{center}\small
@@ -1568,11 +1589,11 @@ the objective gap in Proposition~\ref{prop:margin}.
 \toprule
 Step & Quantity & Bound\\
 \midrule
-Proposition~\ref{prop:margin} & Margin above $0.7401 E'(\psi)$ & $\ge 10^{-6}$\\
+Proposition~\ref{prop:margin} & Margin above $0.742 E'(\psi)$ & $\ge 10^{-6}$\\
 Sections~\ref{p:words}--\ref{p:transfer} & Loss from replacing the Gaussian & $\le(1-c)\,2\cdot10^{-7}$\\
 \secref{transfer} & Loss from changing the mixture & $\le3(p_0-c)$\\
 \secref{transfer} & Remaining margin before removing padding & $\ge 5\cdot10^{-7}$\\
-\secref{transfer} & Loss from removing padding on both sides & $\le 5.2203\cdot10^{-8}$\\
+\secref{transfer} & Loss from removing padding on both sides & $\le 5.226\cdot10^{-8}$\\
 \bottomrule
 \end{tabular*}
 \end{center}

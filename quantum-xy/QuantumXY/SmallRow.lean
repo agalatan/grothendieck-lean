@@ -6,7 +6,7 @@ noncomputable section
 namespace QuantumXY.Refined
 
 lemma small_row_score {t q r y v : ℝ} (ht : 3/10 ≤ t) (hq : 4/10 ≤ q) (hr : 0 ≤ r)
-    (hy : y ≤ 1) (hv : v ≤ 3/100) : 1/10 ≤ score t q r y v := by
+    (hy : y ≤ 1) (hv : v ≤ 5/100) : 1/10 ≤ score t q r y v := by
   apply le_trans _ (bid_le 200 t q r y v)
   have hs : lossK 200 = 1/13 := by norm_num [lossK]
   have hb : boostK 200 = 5/13 := by norm_num [boostK]

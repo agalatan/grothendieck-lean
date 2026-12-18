@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the cuts and witnesses for the 0.7401 triplet proof.
+"""Reproduce the cuts and witnesses for the 0.742 triplet proof.
 
 Run with --check to compare with the committed sources without writing.
 A floating-point heuristic proposes integer witnesses. All acceptance
@@ -15,10 +15,10 @@ import sys
 U = 1000000
 cache = lru_cache(maxsize=None)
 
-C0, C1, C2 = 2034777, 1699237, 17323697
-BN0, BN1 = 535220, 2131220
-Z0, Z1 = 146016, 48672
-FOUR_C, KMIN_U, L_U = 294000, 250000, 798000
+C0, C1, C2 = 2096209, 1682349, 17398489
+BN0, BN1 = 538520, 2151520
+Z0, Z1 = 138624, 46208
+FOUR_C, KMIN_U, L_U = 278000, 500000, 806500
 A_ALPHA, K_MAX = 9349, 269
 D_SER = 671088640000000
 
@@ -38,7 +38,7 @@ def phase(l, h):
         1091475 * U**10 + 363825 * x**2 * U**8 + 97020 * x**4 * U**6
         + 44352 * x**6 * U**4 + 25344 * x**8 * U**2 + 16384 * x**10
     ) // (10914750000000 * U**9)
-    neg = 208690419 * l // 1000000000
+    neg = 209591403 * l // 1000000000
     if h <= U:
         return ph, neg
     a, b = max(0, l - U), h - U
@@ -51,7 +51,7 @@ def phase(l, h):
     def fun(t):
         return 43687870464000 * U**15 + p * t - s - 627400769536000 * U**14 * t
 
-    pos = 320569 * max(0, min(fun(a), fun(b))) // (100000 * D_SER * U**14)
+    pos = 321953 * max(0, min(fun(a), fun(b))) // (100000 * D_SER * U**14)
     return ph, (pos if l >= U else min(pos, neg))
 
 
@@ -74,8 +74,8 @@ def star(l, h):
         lo_list.append(diff // d3)
     up = min(1 + 2 * L_U * U // (U + l), max(1 + 2 * KMIN_U * U // (U + l), max(up_list)))
     lo = max(4 * KMIN_U * U // (U + h), min(lo_list))
-    mid_lo = min(B(l) // 2096000, min(centers))
-    mid_hi = min(1 + B(h) // 2096000, 1 + max(centers))
+    mid_lo = min(B(l) // 2613000, min(centers))
+    mid_hi = min(1 + B(h) // 2613000, 1 + max(centers))
     z_lo = (Z0 * U - Z1 * h) // (U + h)
     return up, lo, mid_lo, mid_hi, z_lo
 
@@ -150,16 +150,18 @@ def check(box, narrowed):
     p, extra = phase(l, h)
     if D <= extra * U:
         return 0
-    small = w == 0 and v[1] <= 30000 and u >= 400000 and l >= 1300000
+    small = w == 0 and v[1] <= 50000 and u >= 400000 and l >= 1300000
     sc, k = (100000, 511) if small else best(p, l, u, a, y[1], w, b, v[1])
-    num = (5 * U - 2 * h) * u * w
-    den = ((3 * U + 20 - 2 * y[0]) * w + (3 * U + 20 - 2 * v[0]) * u) * U - num
-    prob = num * U // den if den > 0 else 0
-    W = U * extra + 1853 * prob * sc // 1250
-    S = 5559 * U * sc // 2500
+    tilt = 43 * U - 18 * h
+    share = min(tilt * u // (25 * U + 180 - 18 * y[0]),
+                tilt * w // (25 * U + 180 - 18 * v[0]))
+    cut = 165629 * share * sc // 200000
+    W = U * extra + cut
+    D = max(0, D - cut)
+    S = 206571 * U * sc // 100000
     if D <= W:
         return 1 + 8 * k
-    W0 = W + (97344 * u // (U + y[1]) + 97344 * w // (U + v[1])) * U
+    W0 = W + (92416 * u // (U + y[1]) + 92416 * w // (U + v[1])) * U
     C0, C1, C2 = W0 * U, (W - D) * U, (W + S - D) * U
 
     # Triplet supporting planes for fixed probabilities of the three corners.
@@ -221,7 +223,7 @@ def check(box, narrowed):
     if not isinstance(t, tuple):
         return t
     lo, hi = 0.0, 1.0
-    for _ in range(10):
+    for _ in range(12):
         a0 = (lo + hi) / 2
         t = trial(a0, a0)
         if not isinstance(t, tuple):
@@ -246,10 +248,10 @@ def check(box, narrowed):
         if s2 >= min(s0, s1) and sh >= 0:
             return None
     lo, hi = 0.0, 1.0
-    for _ in range(9):
+    for _ in range(12):
         a0 = (lo + hi) / 2
         bl, bh = 0.0, a0
-        for _ in range(10):
+        for _ in range(12):
             be = (bl + bh) / 2
             t = trial(a0, be)
             if not isinstance(t, tuple):
@@ -276,7 +278,7 @@ def build(box=start, depth=0):
         return 1, 1, tag
     divisions = [*box[:3], (u, a), (w, b)]
     # Split the widest rescaled interval, emphasizing the two probabilities.
-    weights = (7, 6, 6, 14, 16)
+    weights = (4, 5, 5, 13, 13) if 1460000 < box[0][0] and box[0][1] < 1900000 else (5, 5, 5, 9, 10)
     i = max(range(5), key=lambda j: (divisions[j][1] - divisions[j][0]) * weights[j])
     low, high = divisions[i]
     if high - low <= 1 or depth > 105:

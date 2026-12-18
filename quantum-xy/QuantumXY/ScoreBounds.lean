@@ -28,7 +28,7 @@ def gain (p l u a yh w b vh k : ℕ) : ℕ :=
     let m := kk2*(10000*d*(cPos k yh u + cPos k vh w) + 20000*d*U)
     (n - m) / (10000*d*d)
 
-def specLo (sc : ℕ) : ℕ := 5559*U*sc/2500
+def specLo (sc : ℕ) : ℕ := 206571*U*sc/100000
 
 noncomputable section
 
@@ -194,8 +194,8 @@ theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
     · rw [Nat.sub_eq_zero_of_le hmn, Nat.zero_div, val_zero]
       exact hs
 
-theorem spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 5559/2500 * val sc := by
-  have hm := floor_le (5559*U*sc) 2500
+theorem spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 206571/100000 * val sc := by
+  have hm := floor_le (206571*U*sc) 100000
   simp only [specLo, U, val2, val_eq] at hm ⊢
   push_cast at hm
   linarith only [hm]

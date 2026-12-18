@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent diagnostics for the 0.7401 XY proof.
+"""Independent diagnostics for the 0.742 XY proof.
 
 Gaussian integer operations on the small Pauli matrices are exact.
 Rational arithmetic rechecks the encoded leaf witnesses directly, without
@@ -7,7 +7,7 @@ calling the subdivision generator. The formal certificate is checked in Lean.
 """
 from fractions import Fraction as Q
 from functools import lru_cache
-from itertools import permutations, product
+from itertools import product
 from math import floor
 from pathlib import Path
 import re
@@ -80,39 +80,35 @@ def pair():
     print(f"All {len(R.indices)} profiles, Schmidt signs, polarizations and transverse correlations passed")
 
 
-def clocks():
-    # Enumerate every weighted order on a graph with a triangle, a path
-    # and disjoint edges. Compare local winners with the marginal formula.
+def cuts():
+    # Check every cut of a weighted nonbipartite example. The comparison
+    # matching is unrestricted, while the fractional one uses crossing edges.
     weights = {(0, 1): 2, (0, 2): 5, (1, 2): 3, (1, 3): 7, (2, 4): 1, (3, 4): 4}
-    incident = {e: {f for f in weights if set(e) & set(f)} for e in weights}
     rows = {i: sum(w for e, w in weights.items() if i in e) for i in range(5)}
+    matchings = []
+    for mask in product((False, True), repeat=len(weights)):
+        edges = [e for e, use in zip(weights, mask) if use]
+        if len(set().union(*edges)) == 2 * len(edges):
+            matchings.append(edges)
     for angles in ((0,) * 6, (-1, Q(-1, 2), 0, Q(1, 2), 1, Q(1, 3))):
         t = dict(zip(weights, angles))
-        rates = {e: w * (3 - 2 * t[e]) for e, w in weights.items()}
-        means = {i: sum(Q(w, rows[i]) * t[e] for e, w in weights.items() if i in e)
-                 for i in rows}
-        total = Q(0)
-        marginal = dict.fromkeys(weights, Q(0))
-        for order in permutations(weights):
-            p, left = Q(1), sum(rates.values())
-            seen, won = set(), set()
-            for e in order:
-                p *= Q(rates[e], left)
-                left -= rates[e]
-                if not (seen & incident[e]):
-                    require(not (won & incident[e]))
-                    won.add(e)
-                seen.add(e)
-            total += p
-            for e in won:
-                marginal[e] += p
-        require(total == 1)
-        for e, w in weights.items():
-            i, j = e
-            q, r = Q(w, rows[i]), Q(w, rows[j])
-            n = (3 - 2 * t[e]) * q * r
-            require(marginal[e] == n / ((3 - 2 * means[i]) * r + (3 - 2 * means[j]) * q - n))
-    print("All weighted orders and both ordinary and tilted winning marginals passed")
+        rates = {e: w * (25 - 18 * t[e]) for e, w in weights.items()}
+        totals = {i: sum(rates[e] for e in weights if i in e) for i in rows}
+        shares = {}
+        for i in rows:
+            mean = sum(Q(w, rows[i]) * t[e] for e, w in weights.items() if i in e)
+            require(totals[i] == rows[i] * (25 - 18 * mean))
+        for e in weights:
+            shares[e] = min(Q(rates[e], totals[i]) for i in e)
+        for i in rows:
+            require(sum(shares[e] for e in weights if i in e) <= 1)
+        for scores in ((1,) * 6, (6, 2, 4, 1, 4, 3)):
+            profit = {e: weights[e] * s for e, s in zip(weights, scores)}
+            best = max(sum(profit[e] for e in m) for m in matchings)
+            for signs in product((-1, 1), repeat=len(rows)):
+                require(sum(shares[i, j] * profit[i, j] for i, j in weights
+                            if signs[i] != signs[j]) <= best)
+    print("Both tilt profiles and all cuts passed the matching comparison")
 
 
 def algebra():
@@ -217,10 +213,10 @@ def audit_cover(root):
             d3 = (1 + a) * P_pol(b, c) + (1 + b) * P_pol(a, c) + (1 + c) * P_pol(a, b)
             require(d3 > 0)
             ratios4.append(n3 / d3)
-        up = min(2 * R.L / (1 + lo), max(Q(1, 2) / (1 + lo), max(ratios4) / 2))
-        low_s = max(Q(1) / (1 + hi), min(ratios4))
-        center_lo = min(B(lo) / (2 * (R.L + Q(1, 4))), min(centers))
-        center_hi = min(B(hi) / (2 * (R.L + Q(1, 4))), max(centers))
+        up = min(2 * R.L / (1 + lo), max(Q(1) / (1 + lo), max(ratios4) / 2))
+        low_s = max(Q(2) / (1 + hi), min(ratios4))
+        center_lo = min(B(lo) / (2 * (R.L + Q(1, 2))), min(centers))
+        center_hi = min(B(hi) / (2 * (R.L + Q(1, 2))), max(centers))
         z_lo = 4 * R.zeta(hi)
         return above(up), down(low_s), down(center_lo), above(center_hi), down(z_lo)
 
@@ -241,7 +237,7 @@ def audit_cover(root):
     # Index 511 stands for a uniform bound using bid 200. Its second
     # endpoint costs at most zero, including totalized division at r = 0.
     s = R.loss[200]
-    require(R.alpha > s / 4 and R.unit_cost(s, Q(3, 100)) <= 0 <= R.unit_cost(s, 1))
+    require(R.alpha > s / 4 and R.unit_cost(s, Q(5, 100)) <= 0 <= R.unit_cost(s, 1))
     require(R.boost[200] * R.curve(0) - R.charge(s, 1) / Q(2, 5)
             + 2 * R.charge(s, Q(3, 10)) >= Q(1, 10))
 
@@ -260,7 +256,7 @@ def audit_cover(root):
         require(i < U and j < U)
         u, w = Q(max(u, w), U), Q(w, U)
         Y, V = Q(y[1], U), Q(v[1], U)
-        require(k in R.indices or (k == 511 and l >= 1300000 and u >= Q(2, 5) and V <= Q(3, 100)))
+        require(k in R.indices or (k == 511 and l >= 1300000 and u >= Q(2, 5) and V <= Q(5, 100)))
         m = Y * V
         a = min(Q(a, U), cap(*y, h), above(m / w) if w else Q(1))
         b = min(Q(b, U), a, cap(*v, h), above(m / u) if u else Q(1))
@@ -282,11 +278,12 @@ def audit_cover(root):
             score = down(max(0, R.boost[k] * absolute - s * cost))
         if score and u and w:
             # Primal row means may be 10^-5 below the dual endpoints.
-            rate = (3 - 2 * (Q(h, U) - 1)) * u * w
-            total = ((3 - 2 * (Q(y[0], U) - Q(1, 100000))) * w
-                     + (3 - 2 * (Q(v[0], U) - Q(1, 100000))) * u)
-            race = down(rate / (total - rate)) if total > rate else Q(0)
-            cash += down(R.J * (1 - R.rho) * race * score, U**2)
+            tilt = 25 - 18 * (Q(h, U) - 1)
+            share = down(min(tilt * u / (25 - 18 * (Q(y[0], U) - Q(1, 100000))),
+                             tilt * w / (25 - 18 * (Q(v[0], U) - Q(1, 100000)))))
+            cut = down(R.J * (1 - R.rho) * share * score / 2, U**2)
+            cash += cut
+            owed = max(0, owed - cut)
         if tag != 2:
             if owed > cash:
                 raise ArithmeticError(f"unpaid cover leaf {box}, index {k}")
@@ -340,7 +337,7 @@ def audit_cover(root):
     triangle = ((3 * U // 2,) * 2,) + ((U // 2,) * 2,) * 4
     shifts = (2001 << 12) | (2000 << 33)
     index = 2 | (269 << 3)
-    strengths = (400000 << 54) | (400000 << 74)
+    strengths = (350000 << 54) | (350000 << 74)
     require(decode(triangle, 1, index | shifts | strengths) == (94, 1))
     try:
         decode(triangle, 1, index | shifts)
@@ -428,7 +425,7 @@ def article_regressions():
     statement = lean.split("theorem finite_guarantee ", 1)[1].split(":= by", 1)[0]
     ratio = re.search(r"(\d+)\s*/\s*(\d+)\s*\*\s*W\.energy ψ ≤ meanRun", statement)
     require(ratio and Q(int(ratio[1]), int(ratio[2])) == R.target)
-    for name in ("Pauli.triplet", "Refined.Cert.Fits.project"):
+    for name in ("Pauli.triplet", "Pauli.cut_pack", "Refined.Cert.Fits.project"):
         require(any(name in (s.strip() for s in row.split(","))
                     for row in re.findall(r"^\\proofref\{([^{}]+)\}$", tex, re.M)))
     # Compare the displayed guarantee and the appendix's padding cost
@@ -489,7 +486,7 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parent
     pauli()
     pair()
-    clocks()
+    cuts()
     algebra()
     audit_cover(root / "QuantumXY")
     legacy_strips(root)

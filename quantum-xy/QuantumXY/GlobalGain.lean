@@ -1,4 +1,5 @@
 import QuantumXY.TripletBudget
+import QuantumXY.TiltedCut
 import QuantumXY.StarRemainder
 import QuantumXY.WeightedGain
 import QuantumXY.Primal
@@ -11,14 +12,14 @@ namespace QuantumXY.Refined
 variable {V H : Type*} [Fintype V] [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The matching for the dual scores is used in the analysis alone. Both
-its clock and singlet bounds transfer to the primal-score matching. -/
+its cut and singlet bounds transfer to the primal-score matching. -/
 theorem global_gain (cert : Uniform) (P : Pauli V H) (G : Graph V)
     {ψ : H} {g v : V → EuclideanSpace ℝ V} (hμ : ∀ i, 0 < G.μ i)
     (loopless : ∀ i, G.q i i = 0) (hψ : ‖ψ‖ = 1) (hg : P.Gram ψ g)
     (hv : G.Primal v (1/10^22)) (a b : Matching G)
     (ha : ∀ d : Matching G, d.mass ≤ a.mass)
     (hb : ∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) :
-    7401/10000 * G.energy g ≤ (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
+    742/1000 * G.energy g ≤ (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
   obtain ⟨w,D⟩ := G.exists_dual hμ loopless
   have gap := hv.2 w D.unit
   rw [D.value] at gap
@@ -47,11 +48,11 @@ theorem global_gain (cert : Uniform) (P : Pauli V H) (G : Graph V)
     simp only [corr, Pauli.z, hu_inner]
   have hσ (i j : V) : 0 ≤ dualScore G (G.localX w) v i j := score_nonneg _ _ _ _ _
   obtain ⟨d,hd⟩ := Matching.maximum G (dualScore G (G.localX w) v)
-  obtain ⟨p,hclock⟩ := tilted_pack G hv.1 (dualScore G (G.localX w) v) hσ
+  have hcut := tilted_pack P G hψ hv.1 (dualScore G (G.localX w) v) hd
   have hsing := P.singlet_profit G loopless hψ hg hσ (dualScore_symm G _ _) (b := d) hd
   have hgain := triplet_gain_bound cert P hψ loopless hspin D hu hzu hv.1 gap
     (fun i j hij κ l hl hl' => P.triplet G hψ hg loopless hij (center (G.localX w i)) κ l hl hl')
-    (hclock.trans (hd p)) hsing
+    hcut hsing
   have hnet := score_transfer G (G.localX w) v b d loopless hv.1 hb
   have herr := (D.stability hv.1 gap).trans (show Real.sqrt (2*(1/10^22)) ≤ 3/(2*10^11)
     from Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩)
