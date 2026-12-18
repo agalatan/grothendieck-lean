@@ -1,12 +1,13 @@
 import QuantumXY.StarBounds
 import QuantumXY.PhaseBounds
-import QuantumXY.PayBounds
-import QuantumXY.ScoreBounds
+import QuantumXY.TiltPot
+import QuantumXY.TripletPay
 
-/-! A five-coordinate cover for the covariance inequality.
+/-! A five-coordinate cover for the triplet inequality.
 
-The generator chooses only a split or a candidate triple (index, two multipliers).
-The verifier computes every interval bound itself in natural-number arithmetic. -/
+The generator chooses only a split or a candidate witness (index, two signed shifts,
+and two triplet multipliers). The verifier computes
+every interval bound itself in natural-number arithmetic. -/
 namespace QuantumXY.Refined.Cert
 
 /-- Adjacent closed rectangles may overlap at a cut. The first coordinate is 1+t. -/
@@ -45,23 +46,36 @@ def Box.d (b : Box) := min b.rh
   (min b.a (min (cap b.vl b.vh b.th) (limit (b.yh*b.vh) b.u)))
 
 def Box.owed (b : Box) :=
-  upper b.yl b.yh * b.a + upper b.vl b.vh * b.d - 600000*U
+  upper b.yl b.yh * b.a + upper b.vl b.vh * b.d -
+    (294000 + fourZetaLo b.yh + fourZetaLo b.vh)*U
 
 def Box.value (b : Box) (k : ℕ) :=
-  gain (ph b.tl b.th) b.tl b.u b.rl b.yh b.vh k
+  if k = 511 ∧ 1300000 ≤ b.tl ∧ 400000 ≤ b.u ∧ b.vh ≤ 30000 then 100000
+  else gain (ph b.tl b.th) b.tl b.u b.a b.yh b.rl b.d b.vh k
 
 def Box.cash (b : Box) (k : ℕ) :=
-  cashLo (ex b.tl b.th) b.u b.rl (b.value k)
+  potLo (ex b.tl b.th) (tiltLo b.th b.yl b.vl b.u b.rl) (b.value k)
+
+def Box.reserve (b : Box) :=
+  (97344*b.u/(U+b.yh) + 97344*b.rl/(U+b.vh))*U
+
+def tile (u a yl yh f l : ℕ) : Tile :=
+  let v := f/2
+  ⟨u, a, lower yl yh, mid yl yh, midHi yl yh,
+    if f%2 = 0 then v else 0, if f%2 = 0 then 0 else v, l⟩
+
+def Box.first (b : Box) (code : ℕ) :=
+  tile b.u b.a b.yl b.yh ((code >>> 12)%2097152) ((code >>> 54)%1048576)
+
+def Box.second (b : Box) (code : ℕ) :=
+  tile b.rl b.d b.vl b.vh ((code >>> 33)%2097152) ((code >>> 74)%1048576)
 
 def leaf (b : Box) (code : ℕ) : Bool :=
   let k := if code % 8 = 0 then 0 else (code >>> 3) % 512
-  let f := (code >>> 12) % 16777216
-  let g := (code >>> 36) % 16777216
   decide (b.yh ≤ U) && decide (b.vh ≤ U) && decide (b.th ≤ 2*U) &&
   (decide (b.a < b.u) || decide (b.d < b.rl) || decide (b.yh*b.vh < b.u*b.rl) ||
     if code % 8 = 2 then
-      pay b.a b.d (lower b.yl b.yh) (lower b.vl b.vh) (mid b.yl b.yh) (mid b.vl b.vh)
-        f g b.owed (b.cash k) (specLo (b.value k))
+      clearsBox (b.first code) (b.second code) b.owed (b.cash k) (specLo (b.value k)) b.reserve
     else decide (b.owed ≤ b.cash k))
 
 /-- The code suggests an axis and a cut, or witnesses for a single box.

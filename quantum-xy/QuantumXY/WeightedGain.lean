@@ -1,5 +1,5 @@
 import QuantumXY.SpectralArc
-import QuantumXY.Deficit
+import QuantumXY.Refined
 
 /-! Spectral lower bound on the profit of the matching chosen with
 nonnegative scores. The retained edges have positive singlet excess. -/

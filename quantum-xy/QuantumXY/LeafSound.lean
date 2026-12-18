@@ -1,8 +1,10 @@
 import QuantumXY.Domain
+import QuantumXY.TripletSound
+import QuantumXY.SmallRow
 
 /-! Soundness of a single leaf. Narrowing uses the order, triangle and
 minor constraints. The last check either pays the whole price from the
-matching budget or supplies two nonnegative covariance multipliers. -/
+matching budget or supplies a triplet witness at each endpoint. -/
 namespace QuantumXY.Refined.Cert
 noncomputable section
 
@@ -76,39 +78,72 @@ private lemma narrow {b : Box} {p : Point} (hp : Inside b p)
 
 private lemma owed_bound {b : Box} {p : Point} (ha : p.q ≤ val b.a) (hd : p.r ≤ val b.d)
     (hu : 2*K p.y/(1+p.y) ≤ val (upper b.yl b.yh))
-    (hw : 2*K p.v/(1+p.v) ≤ val (upper b.vl b.vh)) :
-    price p.y p.q + price p.v p.r - 4*c ≤ val2 b.owed := by
+    (hw : 2*K p.v/(1+p.v) ≤ val (upper b.vl b.vh))
+    (hzy : val (fourZetaLo b.yh) ≤ 4*zeta p.y)
+    (hzv : val (fourZetaLo b.vh) ≤ 4*zeta p.v) :
+    price p.y p.q + price p.v p.r - 4*(c + zeta p.y + zeta p.v) ≤ val2 b.owed := by
   have hq := mul_le_mul hu ha p.q0 (val_nonneg _)
   have hr := mul_le_mul hw hd p.r0 (val_nonneg _)
   rw [← val2_mul] at hq hr
-  have hh : upper b.yl b.yh * b.a + upper b.vl b.vh * b.d ≤ b.owed + 600000*U := by
+  have hh : upper b.yl b.yh * b.a + upper b.vl b.vh * b.d ≤
+      b.owed + (294000 + fourZetaLo b.yh + fourZetaLo b.vh)*U := by
     unfold Box.owed
     omega
   have h := val2_le_iff.mpr hh
   unfold price c
-  simp only [val2, Nat.cast_add, U] at h hq hr ⊢
+  simp only [val2, val_eq, Nat.cast_add, Nat.cast_mul, U] at h hq hr hzy hzv ⊢
   push_cast at h hq hr
-  linarith only [h, hq, hr]
+  linarith only [h, hq, hr, hzy, hzv]
 
-private lemma no_fee {y v q r W S : ℝ} (hw : 0 ≤ W) (hs : 0 ≤ S)
-    (h : price y q + price v r - 4*c ≤ W) :
-    deficit y v q r W S 0 0 = 0 := by
-  have he : max 0 (price y q + price v r - 4*c) ≤ W := max_le hw h
-  simpa [deficit, fee, max_eq_left (neg_nonpos.mpr hs)] using
-    (max_eq_left (sub_nonpos.mpr he))
+private lemma reserve_one {u i : ℕ} {q y : ℝ} (hu : val u ≤ q) (hi : y ≤ val i)
+    (hy : 0 ≤ y) :
+    val (97344*u/(U+i)) ≤ zzCredit y q := by
+  have hq := (val_nonneg u).trans hu
+  rw [zzCredit_eq y q hq]
+  have hp : 0 < 1+y := by linarith
+  apply (le_div_iff₀ hp).mpr
+  have hh : ((97344*u/(U+i) : ℕ) : ℝ) * (U+i) ≤ ((97344*u : ℕ) : ℝ) := by
+    exact_mod_cast Nat.div_mul_le_self (97344*u) (U+i)
+  refine (mul_le_mul_of_nonneg_left (add_le_add_right hi 1) (val_nonneg _)).trans ?_
+  simp only [val_eq, U] at hu hh ⊢
+  push_cast at hh ⊢
+  linarith only [hu,hh]
 
-/-- Every admissible point in an accepted box has a zero deficit witness.
+private lemma reserve_bound {b : Box} {p : Point} (hp : Inside b p) (hu : val b.u ≤ p.q) :
+    val2 b.reserve ≤ zzCredit p.y p.q + zzCredit p.v p.r := by
+  have h := add_le_add (reserve_one hu hp.yh p.y0) (reserve_one hp.rl hp.vh p.v0)
+  refine le_trans (le_of_eq ?_) h
+  simp only [Box.reserve, val2, val_eq, Nat.cast_mul, Nat.cast_add, U]
+  push_cast
+  ring
+
+private lemma bid_bound {b : Box} {p : Point} (k : ℕ) (hp : Inside b p)
+    (hu : val b.u ≤ p.q) (ha : p.q ≤ val b.a) (hd : p.r ≤ val b.d)
+    (hc : val (ph b.tl b.th) ≤ curve p.t) :
+    val (b.value k) ≤ score p.t p.q p.r p.y p.v := by
+  unfold Box.value
+  split
+  · next h =>
+      have hl := hp.tl
+      have hv := hp.vh
+      have ht := val_mono h.2.1
+      have hq := val_mono h.2.2.1
+      have hg := val_mono h.2.2.2
+      norm_num [val_eq] at hl ht hq hg hu hv ⊢
+      exact small_row_score (by linarith only [hl, ht]) (by linarith only [hu, hq])
+        p.r0 p.y1 (by linarith only [hg, hv])
+  · exact gain_le_score hp.tl hu ha hp.rl hd hp.yh hp.vh hc
+
+/-- Every admissible point in an accepted box has a valid edge comparison.
 The three early rejections of the domain are impossible for such a point. -/
 theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := by
   intro p hp
   let k := if code % 8 = 0 then 0 else (code >>> 3) % 512
-  let f := (code >>> 12) % 16777216
-  let g := (code >>> 36) % 16777216
   simp only [leaf, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨hy, hv⟩, ht⟩, h⟩ := h
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := star_bounds hp.yl hp.yh hy ht p.q0 p.side
+  obtain ⟨h₁, h₂, h₃, h₃', hzy, h₄⟩ := star_bounds hp.yl hp.yh hy ht p.q0 p.side
     (triangle p.q0 p.y0 hp.th p.tri)
-  obtain ⟨h₅, h₆, h₇, h₈⟩ := star_bounds hp.vl hp.vh hv ht p.r0 p.side'
+  obtain ⟨h₅, h₆, h₇, h₇', hzv, h₈⟩ := star_bounds hp.vl hp.vh hv ht p.r0 p.side'
     (triangle p.r0 p.v0 hp.th p.tri')
   obtain ⟨hu, ha, hd, hm⟩ := narrow hp h₄ h₈
   rcases h with ((h|h)|h)|h
@@ -116,17 +151,37 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
   · exact (not_lt_of_ge (val_le_iff.mp (hp.rl.trans hd)) h).elim
   · exact (not_lt_of_ge hm h).elim
   have hq : p.q ≤ 1 := by linarith only [p.side, p.y1]
-  have hD := owed_bound ha hd h₁ h₅
+  have hD := owed_bound ha hd h₁ h₅ hzy hzv
   obtain ⟨hc, he⟩ := phase_bounds hp.tl hp.th ht
-  obtain ⟨hw, hs⟩ := score_bounds (k := k) hp.tl hu hp.rl hq (p.order.trans hq)
-    hp.yh hp.vh hc he
+  intro a v ha1 hv1 ha0 hv0 hqa hrb x z V Y hz hz1 hx hV hY
+  have hj : b.yl ≤ U := (val_le_iff.mp (hp.yl.trans hp.yh)).trans hy
+  have hk : b.vl ≤ U := (val_le_iff.mp (hp.vl.trans hp.vh)).trans hv
+  have ht1 : p.t ≤ 1 := by
+    have hh := hp.th.trans (val_mono ht)
+    norm_num [val_eq,U] at hh
+    linarith
+  have htlt := tiltLo_le hp.th hp.yl hp.vl hu hp.rl ha0 hv0 ht hj hk ha1 hv1 ht1
+    p.q0 p.r0 hqa hrb
+  obtain ⟨hw, hs⟩ := pot_bounds he htlt (bid_bound k hp hu ha hd hc)
+  change val2 (b.cash k) ≤ _ at hw
+  have hZ := reserve_bound hp hu
+  have hD' := mul_le_mul_of_nonneg_right hD hz
+  have hr := mul_le_mul_of_nonneg_right hZ (sub_nonneg.mpr hz1)
+  have hs' := mul_le_mul_of_nonneg_right hs (singlet_bounds hx).1
   split at h
-  · refine ⟨val f, val g, val_nonneg _, val_nonneg _, ?_⟩
-    exact pay_sound p.y0 p.v0 p.q0 p.r0 ha hd h₂ h₆ h₃ h₇ hD hw hs h
+  · have hF : Fits (b.first code) p.y p.q := ⟨hu, ha, h₂, h₃, h₃', hq, p.y0⟩
+    have hG : Fits (b.second code) p.v p.r :=
+      ⟨hp.rl, hd, h₆, h₇, h₇', p.order.trans hq, p.v0⟩
+    have hm := triplet_sound (W := b.cash k) (S := specLo (b.value k))
+      hF hG hz hz1 hx hV hY h
+    linarith only [hm,hD',hr,hs',hw]
   · have hh : b.owed ≤ b.cash k := of_decide_eq_true h
-    refine ⟨0, 0, le_rfl, le_rfl, ?_⟩
-    exact no_fee ((val2_nonneg _).trans hw) ((val2_nonneg _).trans hs)
-      (hD.trans ((val2_le_iff.mpr hh).trans hw))
+    have hV0 : 0 ≤ V := by simpa using hV 0 0 le_rfl zero_lt_one
+    have hY0 : 0 ≤ Y := by simpa using hY 0 0 le_rfl zero_lt_one
+    have hsz := mul_nonneg (val2_nonneg (specLo (b.value k))) (singlet_bounds hx).1
+    linarith only [hD', mul_le_of_le_one_right (val2_nonneg b.owed) hz1,
+      val2_le_iff.mpr hh, hw, hr, hs', hsz, mul_nonneg (scale_pos p.y0).le hV0,
+      mul_nonneg (scale_pos p.v0).le hY0, mul_nonneg (val2_nonneg b.reserve) (sub_nonneg.mpr hz1)]
 
 end
 end QuantumXY.Refined.Cert

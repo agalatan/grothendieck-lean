@@ -6,7 +6,7 @@ net score before matching and before sampling the planar directions. -/
 namespace QuantumXY.Matching
 
 section Selection
-variable {A : Type*} [LinearOrder A] (f : Fin 261 → A)
+variable {A : Type*} [LinearOrder A] (f : Fin 270 → A)
 
 def winners := Finset.univ.filter fun k ↦ f k = Finset.univ.sup' Finset.univ_nonempty f
 
@@ -30,7 +30,7 @@ variable {V R : Type*} [Fintype V] [NormedAddCommGroup R] [InnerProductSpace ℝ
 section Scores
 variable (G : Graph V) (x : V → R) (i j : V)
 
-def offer (k : Fin 261) :=
+def offer (k : Fin 270) :=
   Refined.bid k (corr x i j) (G.q i j) (G.q j i) (G.localX x i) (G.localX x j)
 
 def net :=
@@ -43,7 +43,8 @@ def pairBoost := Refined.boostK (chosen G x i j)
 lemma offer_symm : offer G x i j = offer G x j i := by
   funext k
   unfold offer Refined.bid corr
-  rw [real_inner_comm (x i),add_comm (Refined.cost (G.localX x i) / G.q i j)]
+  rw [real_inner_comm (x i),
+    add_comm (Refined.charge (Refined.lossK k) (G.localX x i) / G.q i j)]
 
 lemma net_symm : net G x i j = net G x j i := by
   change Finset.univ.sup' Finset.univ_nonempty (offer G x i j) =
@@ -72,8 +73,9 @@ lemma pairBoost_bounds : 0 ≤ pairBoost G x i j ∧ pairBoost G x i j ≤ 1 :=
 
 lemma net_eq : net G x i j =
     pairBoost G x i j * Refined.Cert.curve (corr x i j) -
-    pairLoss G x i j * (Refined.cost (G.localX x i)/G.q i j +
-      Refined.cost (G.localX x j)/G.q j i - 2*Refined.cost (corr x i j)) :=
+    (Refined.charge (pairLoss G x i j) (G.localX x i)/G.q i j +
+      Refined.charge (pairLoss G x i j) (G.localX x j)/G.q j i -
+      2*Refined.charge (pairLoss G x i j) (corr x i j)) :=
   (firstBest_eq (offer G x i j)).symm
 
 end Scores
@@ -114,76 +116,120 @@ def energy : ℝ := G.arc fun i j ↦
   1 + (1-b.outerLoss v i j)*(1-b.outerLoss v j i)*signedMoment (corr v i j) +
     b.flag i j * pairBoost G v i j * absoluteMoment (corr v i j)
 
-/-- Two attenuated endpoints may use different menu entries. Their
-product is at most half the sum of their losses times the common cap. -/
+/-- The product (δ-a)(δ-d) pays for unequal attenuation. The remaining
+cross term is covered by the upper bound on the clipped surplus. -/
 theorem signed_loss {F : ℝ → ℝ} (hf : Phase F) {t a d : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (ha : 0 ≤ a) (ha' : a ≤ Refined.δ)
     (hd : 0 ≤ d) (hd' : d ≤ Refined.δ) :
-    (a+d-a*d)*F t ≤ (a+d)*Refined.cost t + (1-Refined.θ)*excess F t := by
-  have he := mul_nonneg (show 0 ≤ 2*Refined.δ-a-d+a*d by linarith [mul_nonneg ha hd])
-    (excess_nonneg hf ht ht')
+    min (F t) t - (1-a)*(1-d)*F t ≤ Refined.charge a t + Refined.charge d t +
+      (1-Refined.θ)*Refined.excess F t := by
+  have he := mul_nonneg (mul_nonneg (sub_nonneg.mpr ha') (sub_nonneg.mpr hd'))
+    (Refined.excess_nonneg hf ht ht')
   have hp := mul_nonneg (mul_nonneg ha hd)
-    (show 0 ≤ α*(1+t)-1+(1-t)/2 by unfold α; linarith)
-  have hs := mul_nonneg (show 0 ≤ Refined.δ*(a+d)-2*a*d by
-    linarith only [mul_le_mul_of_nonneg_right ha' hd,mul_le_mul_of_nonneg_left hd' ha])
-    (sub_nonneg.mpr ht')
-  unfold excess at he
-  unfold Refined.cost Refined.θ excess
-  linarith only [he,hp,hs]
+    (show 0 ≤ Refined.δ*(Refined.α*(1+t)-1+(1-t)/2) - (1-Refined.δ)*Refined.excess F t by
+      unfold Refined.excess Refined.α Refined.δ
+      linarith only [ht, min_le_right (F t) t])
+  have hs := mul_nonneg (sq_nonneg (a-d)) (sub_nonneg.mpr ht')
+  have hδ : Refined.δ ≤ 1 := by norm_num [Refined.δ]
+  have hc := mul_le_mul_of_nonneg_left (min_le_left (F t) t)
+    (mul_nonneg (sub_nonneg.mpr (ha'.trans hδ)) (sub_nonneg.mpr (hd'.trans hδ)))
+  unfold Refined.charge Refined.unitCost Refined.θ
+  unfold Refined.excess Refined.δ at he hp ⊢
+  linarith only [he, hp, hs, hc]
 
 private def transfer (i j : V) :=
-  b.flag i j * (pairLoss G v i j * (Refined.cost (G.localX v i)/G.q i j)) -
-    b.localLoss v i * Refined.cost (corr v i j)
+  b.flag i j * (Refined.charge (pairLoss G v i j) (G.localX v i)/G.q i j) -
+    Refined.charge (b.localLoss v i) (corr v i j)
 
-private lemma transfer_zero : G.arc (b.transfer v) = 0 := by
+private lemma transfer_zero (loopless : ∀ i, G.q i i = 0) : G.arc (b.transfer v) = 0 := by
   have he : ∀ i, mean (G.q i) (b.transfer v i) = 0 := by
     intro i
-    have hc : mean (G.q i) (fun j ↦ Refined.cost (corr v i j)) =
-        Refined.cost (G.localX v i) := by
-      unfold Refined.cost Graph.localX
-      simp only [mean_add,mean_sub,mean_mul,mean_const (G.row i),
-        show ∀ x : ℝ, Refined.δ*(1-x)/4 = (Refined.δ/4)*(1-x) from fun x ↦ by ring]
+    have hc (s : ℝ) : mean (G.q i) (fun j ↦ Refined.charge s (corr v i j)) =
+        Refined.charge s (G.localX v i) := by
+      have haff (x : ℝ) : Refined.charge s x =
+          s*(Refined.α - 1 + s/4) + s*(Refined.α - s/4)*x := by
+        unfold Refined.charge Refined.unitCost; ring
+      simp only [haff, mean_add, mean_mul, mean_const (G.row i)]
+      rfl
     unfold transfer
-    rw [mean_sub,mean_mul _ _ (b.localLoss v i),hc,sub_eq_zero]
-    unfold mean localLoss
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    by_cases h : G.q i j = 0
-    · simp [b.supported i j h]
-    field_simp
-
+    rw [mean_sub, hc, sub_eq_zero]
+    have hsum : mean (G.q i) (fun j ↦ b.flag i j *
+        (Refined.charge (pairLoss G v i j) (G.localX v i)/G.q i j)) =
+        ∑ j, b.flag i j * Refined.charge (pairLoss G v i j) (G.localX v i) := by
+      unfold mean
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      by_cases h : G.q i j = 0
+      · simp [b.supported i j h]
+      field_simp
+    rw [hsum]
+    by_cases hex : ∃ j, b.flag i j ≠ 0
+    · classical
+      obtain ⟨j₀, hj₀⟩ := hex
+      have hf : b.flag i j₀ = 1 := (b.capacity loopless i j₀).resolve_left hj₀
+      rw [b.localLoss_eq v i j₀ hf, Finset.sum_eq_single j₀]
+      · simp [hf]
+      · intro k _ hk
+        have hk0 : b.flag i k = 0 := by
+          by_contra ht
+          exact hk (b.unique ht hj₀)
+        simp [hk0]
+      · simp
+    · have hall : ∀ j, b.flag i j = 0 := fun j ↦ by
+        by_contra hj
+        exact hex ⟨j, hj⟩
+      simp [localLoss, hall, Refined.charge]
   unfold Graph.arc
-  simp only [he,mean_const G.total]
+  simp only [he, mean_const G.total]
 
 private lemma single_edge (loopless : ∀ i, G.q i i = 0) (hv : ∀ i, ‖v i‖ = 1) (i j : V) :
-    1+signedMoment (corr v i j)-(1-Refined.θ)*excess signedMoment (corr v i j) +
+    1+min (signedMoment (corr v i j)) (corr v i j)-(1-Refined.θ)*Refined.excess signedMoment (corr v i j) +
       b.flag i j * net G v i j + (b.transfer v i j+b.transfer v j i) ≤
     1 + (1-b.outerLoss v i j)*(1-b.outerLoss v j i)*signedMoment (corr v i j) +
       b.flag i j * pairBoost G v i j * absoluteMoment (corr v i j) := by
   obtain ⟨hl,hu⟩ := corr_bounds hv i j
-  obtain ⟨ha,ha'⟩ := b.outerLoss_bounds v loopless i j
-  obtain ⟨hd,hd'⟩ := b.outerLoss_bounds v loopless j i
-  have hs := signed_loss signed_phase hl hu ha ha' hd hd'
-  have hg := mul_le_mul_of_nonneg_left (Refined.curve_le hl hu)
-    (mul_nonneg (b.nonneg i j) (pairBoost_bounds G v i j).1)
   have ht : corr v j i = corr v i j := by unfold corr; rw [real_inner_comm]
-  unfold outerLoss at hs ⊢
-  rw [← b.symm i j,← pairLoss_symm G v i j] at hs
-  unfold transfer
-  rw [net_eq,ht,← b.symm i j,← pairLoss_symm G v i j]
-  linarith only [hs,hg]
+  by_cases h : b.flag i j = 0
+  · have hj : b.flag j i = 0 := (b.symm j i).trans h
+    obtain ⟨ha,ha'⟩ := b.outerLoss_bounds v loopless i j
+    obtain ⟨hd,hd'⟩ := b.outerLoss_bounds v loopless j i
+    have hs := signed_loss signed_phase hl hu ha ha' hd hd'
+    have hoi : b.outerLoss v i j = b.localLoss v i := by simp [outerLoss, h]
+    have hoj : b.outerLoss v j i = b.localLoss v j := by simp [outerLoss, hj]
+    rw [hoi, hoj] at hs ⊢
+    simp only [transfer, h, hj, zero_mul, zero_sub, ht]
+    linarith only [hs]
+  · have hf : b.flag i j = 1 := (b.capacity loopless i j).resolve_left h
+    have hfj : b.flag j i = 1 := (b.symm j i).trans hf
+    rw [b.outerLoss_zero v i j hf, b.outerLoss_zero v j i hfj]
+    have hli := b.localLoss_eq v i j hf
+    have hlj : b.localLoss v j = pairLoss G v i j :=
+      (b.localLoss_eq v j i hfj).trans (pairLoss_symm G v j i)
+    have hg := mul_le_mul_of_nonneg_left (Refined.curve_le hl hu)
+      (pairBoost_bounds G v i j).1
+    have he := mul_nonneg (show 0 ≤ 1-Refined.θ by norm_num [Refined.θ, Refined.δ])
+      (Refined.excess_nonneg signed_phase hl hu)
+    unfold transfer
+    rw [hf, hfj, hli, hlj, pairLoss_symm G v j i, net_eq, ht]
+    linarith only [hg, he, min_le_left (signedMoment (corr v i j)) (corr v i j)]
 
 /-- Every matching pays its menu profit in addition to the planar baseline
 and the guaranteed fraction of the signed Gaussian surplus. -/
 theorem lower (loopless : ∀ i, G.q i i = 0) (hv : ∀ i, ‖v i‖ = 1) :
-    α*(1+G.arc (corr v)) + Refined.θ*G.arc (fun i j ↦ excess signedMoment (corr v i j)) +
+    Refined.α*(1+G.arc (corr v)) +
+      Refined.θ*G.arc (fun i j ↦ Refined.excess signedMoment (corr v i j)) +
       b.profit (net G v) ≤ b.energy v := by
   have h := G.arc_mono (b.single_edge v loopless hv)
-  rw [Graph.arc_add,Graph.arc_add,Graph.arc_sub,Graph.arc_mul _ _ (1-Refined.θ),
-    Graph.arc_add _ (b.transfer v),G.swap (b.transfer v),b.transfer_zero v] at h
+  rw [Graph.arc_add, Graph.arc_add, Graph.arc_sub, Graph.arc_mul _ _ (1-Refined.θ),
+    Graph.arc_add _ (b.transfer v), G.swap (b.transfer v), b.transfer_zero v loopless] at h
   rw [b.profit_eq (net_symm G v)]
-  change G.planar signedMoment v - _ + _ + (0+0) ≤ b.energy v at h
-  rw [Graph.planar_eq] at h
+  have hp : G.arc (fun i j ↦ 1 + min (signedMoment (corr v i j)) (corr v i j)) =
+      Refined.α*(1+G.arc (corr v)) +
+      G.arc (fun i j ↦ Refined.excess signedMoment (corr v i j)) := by
+    unfold Refined.excess
+    rw [Graph.arc_sub, Graph.arc_mul, Graph.arc_add _ (fun _ _ ↦ 1) (corr v), Graph.arc_const]
+    ring
+  rw [hp] at h
+  unfold energy
   linarith only [h]
 
 end

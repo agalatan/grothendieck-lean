@@ -1,16 +1,28 @@
 import Mathlib
 
 /-!
-# Janson's first-moment problem for Gaussian polynomials
+# Definitions for the moment comparisons on Gaussian chaos
 
 Fix n independent standard real Gaussian coordinates. Their Ornstein–Uhlenbeck
 generator is the Laplacian minus the radial derivative. A real polynomial is in
-order k if it has degree at most k and generator eigenvalue −k.
+the homogeneous Wiener chaos of order k if it has degree at most k and generator
+eigenvalue −k (`IsRealChaos`). The degree bound follows from the eigenvalue
+equation (`Chaos.isRealChaos_iff_ornsteinUhlenbeck`).
 
-The sharp constant comparing the first absolute moment to the root second moment
-is √(2/π) for one component and √π/2 for two components of the same positive order.
-The companion file `Chaos.MainResult` proves both comparisons, strictness in higher
-orders, and the real equality cases. The definitions here depend only on Mathlib.
+This file contains definitions only and imports only Mathlib. The statements are
+in the companion files:
+
+* `Chaos.Moments`: for every real p ≥ 1 the p-th absolute moment of a chaos of
+  positive order is at most that of the centered Gaussian with the same second
+  moment when p ≤ 2 and at least that moment when p ≥ 2, with equality exactly
+  for p = 2, in order one, or for the zero polynomial (`janson_moments`); and the
+  comparison of squared excesses at every positive threshold.
+* `Chaos.MainResult`: the case p = 1, with the constant √(2/π) for one real
+  component and √π/2 for two components of the same positive order.
+
+The Wick presentations below give explicit elements of the chaos: the Wick
+polynomial of an arbitrary real tensor, and the complex Wick polynomial of any
+bidegree.
 
 Agent-ID: codex-4db8 · #1203
 -/
@@ -56,6 +68,7 @@ def wickWord : List (Fin n) → MvPolynomial (Fin n) ℝ
 def wickPolynomial (T : (Fin k → Fin n) → ℝ) : MvPolynomial (Fin n) ℝ :=
   ∑ a, C (T a) * wickWord (List.ofFn a)
 
+/-- The Wick polynomial of a real tensor as a function of the Gaussian coordinates. -/
 def realWick (T : (Fin k → Fin n) → ℝ) (x : Fin n → ℝ) : ℝ :=
   eval x (wickPolynomial T)
 
@@ -66,6 +79,7 @@ def stdComplexCoord (n : ℕ) (i : Fin n) (x : Fin (n + n) → ℝ) : ℂ :=
 /-- Real and imaginary polynomials on the same realification. -/
 abbrev ComplexPair (n : ℕ) := MvPolynomial (Fin (n+n)) ℝ × MvPolynomial (Fin (n+n)) ℝ
 
+/-- The complex value of a pair of real polynomials: real part first, imaginary part second. -/
 def evalPair (P : ComplexPair n) (x : Fin (n+n) → ℝ) : ℂ :=
   ⟨eval x P.1, eval x P.2⟩
 
@@ -78,6 +92,8 @@ def createComplex (i : Fin n) (bar : Bool) (P : ComplexPair n) : ComplexPair n :
   (C (√2)⁻¹ * (create a P.1 - C s * create b P.2),
    C (√2)⁻¹ * (create a P.2 + C s * create b P.1))
 
+/-- The complex Wick product of a list of coordinates, each plain (`false`) or
+conjugated (`true`). The length of the list is the total order. -/
 def complexWord : List (Fin n × Bool) → ComplexPair n
   | [] => (1, 0)
   | (i, bar) :: is => createComplex i bar (complexWord is)
@@ -91,6 +107,8 @@ def complexWickPolynomial (c : (Fin p → Fin n) → (Fin q → Fin n) → ℂ) 
   ∑ a, ∑ b, scalePair (c a b) (complexWord
     ((List.ofFn a).map (fun i ↦ (i, false)) ++ (List.ofFn b).map (fun i ↦ (i, true))))
 
+/-- The complex Wick polynomial of bidegree (p, q) as a complex-valued function of the
+2n real Gaussian coordinates. -/
 def complexWick (c : (Fin p → Fin n) → (Fin q → Fin n) → ℂ) (x : Fin (n+n) → ℝ) : ℂ :=
   evalPair (complexWickPolynomial c) x
 

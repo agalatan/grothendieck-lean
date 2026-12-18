@@ -8,10 +8,11 @@ of the positive part of the interval. -/
 
 namespace QuantumXY.Refined.Cert
 
-/-- The even polynomial at the point nearest zero, rounded down. -/
+/-- The even degree-10 polynomial at the point nearest zero, rounded down. -/
 def ph (l h : ℕ) : ℕ :=
   let x := max (l-U) (U-h)
-  6366 * (1575*U^6 + 525*x^2*U^4 + 140*x^4*U^2 + 64*x^6) / (15750000*U^5)
+  6366197 * (1091475*U^10 + 363825*x^2*U^8 + 97020*x^4*U^6 +
+    44352*x^6*U^4 + 25344*x^8*U^2 + 16384*x^10) / (10914750000000*U^9)
 
 /- For k = 0,...,7 multiply (31415926/40000000)*coeff k by the
 common denominator 671088640000000. The (2k+1) and 2k factors give
@@ -29,14 +30,14 @@ private def dropNum (r : ℕ) : ℕ :=
   40472729058762*r^15
 
 private def endpoint (r x : ℕ) : ℕ :=
-  6341 * ((43687870464000*U^15 + slopeNum r*x) -
-    (dropNum r + 627400769536000*U^14*x)) / (2500*671088640000000*U^14)
+  320569 * ((43687870464000*U^15 + slopeNum r*x) -
+    (dropNum r + 627400769536000*U^14*x)) / (100000*671088640000000*U^14)
 
 private def positive (a b : ℕ) : ℕ :=
-  let r := max a (min 617100 b)
+  let r := max a (min 616400 b)
   min (endpoint r a) (endpoint r b)
 
-private def negative (l : ℕ) : ℕ := 4127991*l / 25000000
+private def negative (l : ℕ) : ℕ := 208690419*l / 1000000000
 
 /-- Lower bound for J θ times the phase excess. -/
 def ex (l h : ℕ) : ℕ :=
@@ -81,11 +82,15 @@ private lemma ph_le {l h : ℕ} {t : ℝ} (hl : val l ≤ 1+t) (hh : 1+t ≤ val
   have h2 := pow_le_pow_left₀ (val_nonneg y) hx 2
   have h4 := pow_le_pow_left₀ (val_nonneg y) hx 4
   have h6 := pow_le_pow_left₀ (val_nonneg y) hx 6
+  have h8 := pow_le_pow_left₀ (val_nonneg y) hx 8
+  have h10 := pow_le_pow_left₀ (val_nonneg y) hx 10
   rw [Even.pow_abs (by decide : Even 2)] at h2
   rw [Even.pow_abs (by decide : Even 4)] at h4
   rw [Even.pow_abs (by decide : Even 6)] at h6
-  norm_num [curve, val_eq, U] at h2 h4 h6 ⊢
-  linarith only [h2,h4,h6]
+  rw [Even.pow_abs (by decide : Even 8)] at h8
+  rw [Even.pow_abs (by decide : Even 10)] at h10
+  norm_num [curve, val_eq, U] at h2 h4 h6 h8 h10 ⊢
+  linarith only [h2, h4, h6, h8, h10]
 
 private lemma tangent_pow (n : ℕ) {x r : ℝ} (hx : 0 ≤ x) (hr : 0 ≤ r) :
     r^n * (((n : ℝ)+1)*x - n*r) ≤ x^(n+1) := by
@@ -109,8 +114,18 @@ private def support (r t : ℝ) : ℝ :=
 private lemma support_le {F : ℝ → ℝ} (hf : Phase F) {r t : ℝ} (hr : 0 ≤ r)
     (ht : 0 ≤ t) (ht' : t ≤ 1) : support r t ≤ excess F t := by
   have h := hf.series t (by linarith) ht'
+  have hle : F t ≤ t := by
+    have hu := hf.series 1 (by norm_num) le_rfl
+    simp only [one_pow, mul_one, hf.one] at hu
+    have hmul := hu.mul_right t
+    rw [one_mul] at hmul
+    refine hasSum_le (fun k => ?_) h hmul
+    have hc := coeff_pos k
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    rw [pow_succ]
+    exact mul_le_of_le_one_left ht (pow_le_one₀ ht ht')
   unfold support excess
-  rw [show 1 + F t - α*(1+t) = 1 - α*(1+t) + F t by ring]
+  rw [min_eq_left hle, show 1 + F t - α*(1+t) = 1 - α*(1+t) + F t by ring]
   apply add_le_add_right
   have hp : (31415926 : ℝ)/40000000 ≤ Real.pi/4 := by linarith [Real.pi_gt_d20]
   refine le_trans (Finset.sum_le_sum fun k _ => ?_) (sum_le_hasSum _ ?_ h)
@@ -124,10 +139,10 @@ private lemma support_le {F : ℝ → ℝ} (hf : Phase F) {r t : ℝ} (hr : 0 �
     positivity
 
 private def slope (r : ℕ) : ℝ :=
-  6341 * ((slopeNum r : ℝ) - 627400769536000*U^14) / (2500*671088640000000*U^14)
+  320569 * ((slopeNum r : ℝ) - 627400769536000*U^14) / (100000*671088640000000*U^14)
 
 private def intercept (r : ℕ) : ℝ :=
-  6341 * (43687870464000*(U : ℝ)^15 - dropNum r) / (2500*671088640000000*U^15)
+  320569 * (43687870464000*(U : ℝ)^15 - dropNum r) / (100000*671088640000000*U^15)
 
 set_option maxHeartbeats 1500000 in
 private lemma line_eq (r : ℕ) (x : ℝ) :
@@ -151,7 +166,7 @@ private lemma endpoint_le (r x : ℕ) :
 private lemma positive_le {a b : ℕ} {t : ℝ} (ha : val a ≤ t) (hb : t ≤ val b)
     (ht : 0 ≤ t) (ht' : t ≤ 1) :
     val (positive a b) ≤ J*θ*excess signedMoment t := by
-  let r := max a (min 617100 b)
+  let r := max a (min 616400 b)
   have hc : 0 ≤ J*θ := by norm_num [J, c, θ, δ]
   have he := mul_le_mul_of_nonneg_left (support_le signed_phase (val_nonneg r) ht ht') hc
   rw [line_eq] at he
@@ -169,8 +184,10 @@ private lemma negative_le {l : ℕ} {t : ℝ} (hl : val l ≤ 1+t)
     val (negative l) ≤ J*θ*excess signedMoment t := by
   unfold negative
   refine (floor_val _ _ (by norm_num)).trans ?_
-  norm_num [J, c, θ, δ, excess, α, val_eq, U] at hl ⊢
-  linarith only [hl, negative_phase signed_phase ht ht']
+  unfold excess
+  rw [min_eq_right (negative_phase signed_phase ht ht')]
+  norm_num [J, c, θ, δ, α, val_eq, U] at hl ⊢
+  linarith only [hl]
 
 /-- Both integer phase bounds hold everywhere on a closed cell, including
 the zero crossing and the limiting correlations ±1. -/

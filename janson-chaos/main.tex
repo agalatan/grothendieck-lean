@@ -28,6 +28,10 @@
 \newcommand{\one}{\mathbf 1}
 \newcommand{\gap}{D_F}
 \newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+% The revision of the Lean sources under anc/. make_arxiv.py packages this revision and
+% refuses to run if the full hash below differs from its own.
+\newcommand{\leanrevision}{29fb43b22ecaecafcccc784c5c8f5f2edd2b3bd3}
+\newcommand{\leanrevisionshort}{29fb43b22}
 \DeclareMathOperator{\tr}{tr}
 \title[Sharp moment comparisons for Gaussian chaoses]{Sharp moment comparisons for Gaussian chaoses}
 \author{Alin Galatan}
@@ -245,8 +249,8 @@ only maximizers. He then asked whether a Wick power is a maximizer for
 the other exponents~\cite[Remark~7.37]{Janson}: ``We do not know whether
 this holds for other values of $p$.'' Larsson-Cohn~\cite[Proposition~5.1]{LC}
 showed that for each $0<p<2$ the Wick power fails to be a maximizer in
-all sufficiently high orders. He conjectured after that proposition that
-$\|\He_d(G)\|_p/\sqrt{d!}<\|G\|_p$ for every $d\ge2$ in this range.
+all sufficiently high orders. He expressed the belief that the same
+failure occurs for every $d\ge2$ in this range.
 
 Theorem~\ref{th:main} gives, for $1\le p<2$,
 \[
@@ -254,8 +258,8 @@ Theorem~\ref{th:main} gives, for $1\le p<2$,
 \]
 The supremum is attained for $d=1$. For $d\ge2$ every nonzero $F\in\HH_d$
 lies strictly below it. This answers Janson's question in the negative
-and proves the conjectured strict comparison with a Wick power for
-$1\le p<2$ and $d\ge2$. For $p>2$ the theorem determines the infimum
+and shows, as Larsson-Cohn expected, that a Wick power is not a
+maximizer for $1\le p<2$ and $d\ge2$. For $p>2$ the theorem determines the infimum
 of $\|F\|_p/\|F\|_2$ on $\HH_d\setminus\{0\}$, which is $\|G\|_p$.
 For even integers $p\ge4$ this lower bound is due to Azmoodeh, Malicet,
 Mijoule and Poly~\cite[Theorem~4.2(2)]{AMMP}. The theorem leaves open
@@ -1117,7 +1121,7 @@ python3 check_axioms.py axioms.txt
 The check accepts only the three foundational axioms of Lean
 (\code{propext}, \code{Classical.choice} and \code{Quot.sound}) and fails
 if any required public theorem is missing from the report. The archived sources are those of revision
-\href{https://github.com/agalatan/grothendieck-lean/tree/c59299c42a0284e6827dafdfe16dd059dd862555/janson-chaos}{\texttt{c59299c42}}
+\href{https://github.com/agalatan/grothendieck-lean/tree/\leanrevision/janson-chaos}{\texttt{\leanrevisionshort}}
 of the project repository.
 
 \section*{Acknowledgments}

@@ -48,6 +48,30 @@ theorem Spin.matching (S : G.Spin g z m) :
   rw [arc_add, arc_mul, arc_add, arc_const] at he
   linarith only [h, he]
 
+/-- Full-modulus singlet matching bound, retaining -z on negative-z edges. -/
+theorem Spin.matching_abs (S : G.Spin g z m) :
+    2*G.arc (corr g) + G.arc (fun i j => |z i j|) ≤ 1+2*m := by
+  let keep := fun i j => if 0 < 2*corr g i j + z i j - 1 then (1 : ℝ) else 0
+  have h := S.spectral keep (by
+    intro i j
+    unfold keep corr
+    rw [real_inner_comm (g j) (g i), S.symm i j]) (by
+    intro i j
+    unfold keep
+    split <;> simp)
+  have he := G.arc_mono (f := fun i j => 2*corr g i j + |z i j|)
+    (g := fun i j => 1 + keep i j*(2*corr g i j + z i j - 1)) (by
+      intro i j
+      unfold keep
+      have hb := S.bell i j
+      rcases le_total 0 (z i j) with hz | hz
+      · rw [abs_of_nonneg hz]
+        split <;> linarith
+      · rw [abs_of_nonpos hz]
+        split <;> linarith)
+  rw [arc_add, arc_mul, arc_add, arc_const] at he
+  linarith only [h, he]
+
 /-- The local spin and dual inequalities averaged over vertices. -/
 theorem Spin.vertices (S : G.Spin g z m) (D : G.Dual y w) :
     γ*(1+2*G.arc (corr g)) ≤ (1-c)*α*(1+mean G.μ y) + 2*c*G.arc (corr g) +
