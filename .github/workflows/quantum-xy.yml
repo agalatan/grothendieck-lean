@@ -8,6 +8,11 @@ on:
       - '!quantum-xy/**/*.md'
       - '.github/workflows/quantum-xy.yml'
   workflow_dispatch:
+    inputs:
+      landed:
+        description: "Set by the landing script: the master commit it has just pushed"
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -22,7 +27,8 @@ jobs:
   # its leaves takes about half an hour, and neither is part of the proof (the
   # Lean kernel checks the committed cover). So they run only when the cover,
   # its generator, its checkers or these scripts changed: on a branch since
-  # it left master, on master in the push itself.
+  # it left master, on master in the push itself (for a landing by CI, whose
+  # push starts no run, in the landed merge). A manual run replays everything.
   replay:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -35,6 +41,7 @@ jobs:
         id: cover
         env:
           BEFORE: ${{ github.event.before }}
+          LANDED: ${{ inputs.landed }}
         run: |
           set -euo pipefail
           paths=(quantum-xy/cover.py quantum-xy/verify.py quantum-xy/audit.py
@@ -46,11 +53,16 @@ jobs:
             if [ "$GITHUB_REF" = refs/heads/master ]; then
               base=$BEFORE
             else
-              git fetch --quiet origin master
-              base=$(git merge-base FETCH_HEAD HEAD || true)
+              base=$(git merge-base origin/master HEAD 2>/dev/null || true)
             fi
+          elif [ "$GITHUB_REF" = refs/heads/master ] && [ -n "$LANDED" ] &&
+               [ "$LANDED" = "$(git rev-parse HEAD)" ]; then
+            # Dispatched by scripts/land_ready.sh for the merge it has just pushed:
+            # its first parent is the master it was checked against.
+            base=$(git rev-parse --quiet --verify 'HEAD^1' || true)
           fi
-          # An unknown base (manual run, new branch without history) replays everything.
+          # An unknown base (manual run, master moved since the landing, a branch
+          # without history) replays everything.
           if [ -n "$base" ] && git cat-file -e "${base}^{commit}" 2>/dev/null &&
              git diff --quiet "$base" HEAD -- "${paths[@]}"; then
             echo "flag=--no-cover" >> "$GITHUB_OUTPUT"

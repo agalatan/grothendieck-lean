@@ -112,7 +112,9 @@ if [ "$push_rc" = 0 ]; then
        | grep -v '^quantum-xy/.*\.md$' | grep -q .; then
     sleep 20
     if [ -z "$(gh run list --workflow quantum-xy.yml --commit "$merged" --limit 1 --json databaseId --jq '.[].databaseId' || true)" ]; then
-      gh workflow run quantum-xy.yml --ref master || true
+      # the commit lets that run compare with the master before this landing (it replays the box cover
+      # only if the landing changed it)
+      gh workflow run quantum-xy.yml --ref master -f landed="$merged" || true
     fi
   fi
   gh pr comment "$PR" --body "[grothe-ci] Landed as \`${merged:0:12}\` (reviewed by ${reviewer}): ${check_url}" || true
