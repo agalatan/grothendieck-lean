@@ -14,7 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from check_axioms import PAPER, paper_errors
 
 HERE = Path(__file__).resolve().parent
-REV = "932b196bc1c2ac40df0bcf37647ae0b7c46fe412"
+REV = "8b48268de3ee8f47481f3352f78e88a5859c85f8"
 SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")
 DECL = re.compile(r"^(?:(?:noncomputable|protected) )?(?:theorem|lemma|def|abbrev|structure|class) ([\w.]+)")
 LINKS = PAPER.with_name("prooflinks.tex")

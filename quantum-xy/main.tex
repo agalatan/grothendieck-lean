@@ -42,7 +42,7 @@
 \newcommand{\secref}[1]{Section~\ref{p:#1}}
 % Attach a proof index entry to the subsection where the argument occurs.
 % The literal proofref lines are also checked by check_axioms.py.
-\newcommand{\proofrevision}{932b196bc1c2ac40df0bcf37647ae0b7c46fe412}
+\newcommand{\proofrevision}{8b48268de3ee8f47481f3352f78e88a5859c85f8}
 \makeatletter
 \newcommand{\proofindex}{}
 \newcommand{\indexbreak}{\g@addto@macro\proofindex{\clearpage}}
@@ -85,16 +85,17 @@ Every output is a product of pure states on blocks of at most two qubits.
 The ratio holds in expectation against the optimum over all quantum states.
 It exceeds the $5/7$ guarantee of an earlier construction that uses an exact maximum cut.
 
-The algorithm solves one vector semidefinite program and two maximum-weight
-matching problems. Before a random projection we fix the pairs and the lengths
-of their planar polarizations. Once the directions are known, each pair chooses
-among three pure states with identical planar polarizations. This can improve
-the energy within a pair while leaving every neighboring edge unchanged.
-A Gaussian reflection argument bounds the expected gain in advance, so it
-can guide the choice of matching.
+The key observation is that an edge leaving a pair sees only the planar
+polarization of its endpoint. Once a random projection fixes the directions,
+we can choose among three states with the same planar polarizations to improve
+the energy inside the pair. A Gaussian reflection argument bounds this
+improvement \emph{before} we draw the directions. This lets us choose the
+pairs by maximum-weight matching. The algorithm uses one vector semidefinite
+program and two matchings.
 
-Lean~4 verifies the guarantee for nonnegative real weights, including finite
-sampling and the numerical tolerances. We analyze the bit complexity separately.
+Lean~4 verifies the energy guarantee for nonnegative real weights, including
+the passage to fair bits and the tolerances for approximate input data.
+We analyze the bit complexity separately.
 \end{abstract}
 \maketitle
 
@@ -103,28 +104,32 @@ sampling and the numerical tolerances. We analyze the bit complexity separately.
 \proofref{Weights.benchmarks, Weights.half_scale, Weights.finite_average, Weights.one_block_state}
 \proofref{Weights.from_matrix, Weights.from_estimates, Qubit.run_product}
 
-A singlet maximizes the XY energy of a single edge. It also leaves each endpoint
-with zero planar polarization, so the correlation term vanishes on every other incident edge. How much of the optimum can we recover if each qubit may have just
-one entangled partner?
+How much energy can we recover if each qubit may have just one entangled
+partner? A singlet maximizes the energy of one XY edge. The pair then
+factors from the rest of the system, and both endpoints have zero planar
+polarization. Every other incident edge loses its correlation term.
 
-We obtain $0.745$ in expectation by retaining some planar polarization at
-each endpoint. We can then improve the energy within a pair without changing
-the energy of any other edge.
+We obtain a ratio of $0.745$ by allowing a pair to retain some polarization.
+Before sampling we decide how much each endpoint keeps. After seeing the
+random directions we choose the best of three pair states with precisely
+those planar polarizations.
 
 Let $V$ be a finite set and let $w_{ij}=w_{ji}\ge0$ be real weights with $w_{ii}=0$. On $\CC^{\{0,1\}^V}$ write
-$X_i,Y_i,Z_i$ for the Pauli operators acting on qubit $i$. We study
+$X_i,Y_i,Z_i$ for the Pauli operators acting on qubit $i$. Its \emph{planar polarization} is
+the vector $(\langle X_i\rangle,\langle Y_i\rangle)$ of expectations in the
+state under consideration. We study
 \[
  H_w=\frac12\sum_{i,j\in V} w_{ij}(I-X_iX_j-Y_iY_j),\qquad
  E_w(\psi)=\operatorname{Re}\ip{\psi}{H_w\psi}.
 \]
-The sum is over ordered pairs. Our operator is twice the one used in~\cite{APS,Eriksson}, so the
-ratio is unchanged. The identity term is part of the objective throughout. A \emph{block state} is a
-tensor product of unit vectors on disjoint singletons and pairs partitioning $V$.
+We sum over ordered pairs and keep the identity term throughout. Our operator
+is twice that of~\cite{APS,Eriksson}, which leaves the ratio unchanged.
+A \emph{block state} is a tensor product of unit vectors on singletons and pairs partitioning $V$.
 
 \begin{theorem}[Finite rounding]\label{th:main}
-For each finite vertex set $V$ there is a sampling table that works for
-every choice of weights as above. Using this table and finitely many
-independent fair bits, we can sample a block state $\Phi$ satisfying
+For each finite $V$ a single sampling table suffices for all
+weights as above. With this table and finitely many independent fair bits,
+we can sample a block state $\Phi$ satisfying
 \[
  \boxed{\quad \EE\,E_w(\Phi)\ \ge\ \frac{745}{1000}\, E_w(\psi)
        \qquad\text{for every unit vector }\psi.\quad}
@@ -132,10 +137,11 @@ independent fair bits, we can sample a block state $\Phi$ satisfying
 For zero total weight we return the all-zero computational basis state.
 \end{theorem}
 
-The output law depends only on the weighted graph. Taking $\psi$ to be a
-top eigenvector gives the approximation guarantee. This also covers mixed
-states, whose energies are convex combinations of pure-state energies. An individual draw can fall short.
-Corollary~\ref{cor:block} extracts a single block state that meets the bound.
+The same output law works for every comparison state. Taking $\psi$ to be a
+top eigenvector gives the approximation guarantee. Mixed states are covered
+as well, since their energies are convex combinations of pure-state energies.
+An individual draw can fall short. Corollary~\ref{cor:block} extracts a
+single block state that meets the bound.
 
 For rational inputs we specify how accurately the classical subroutines must
 solve their respective problems. All tolerances below are additive.
@@ -161,10 +167,10 @@ For every such choice, the procedure returns a unit block state on every draw
 and satisfies the inequality of Theorem~\ref{th:main} simultaneously for all unit vectors $\psi$.
 \end{theorem}
 
-Lean verifies both theorems. In \secref{implementation} we show how to obtain
-one admissible choice of data and output a classical description of the local
-amplitudes in polynomial time in the binary input model. The table is polynomial
-in size but too large for literal tabulation in practice.
+Lean verifies both theorems. Section~\ref{p:implementation} shows how to
+obtain admissible data and describe the local amplitudes in polynomial
+time in the binary input model. Binary search lets us sample without
+storing the enormous table.
 
 \subsection{Comparison with earlier work}
 Gharibian and Parekh~\cite{GP} used Gaussian rounding to obtain $0.649$ and
@@ -173,8 +179,14 @@ The construction of Apte, Parekh and Sud~\cite[Algorithm 3 and Corollaries 6--7]
 takes the better of a product state and a matching of singlets.
 Choosing the product state by an exact maximum cut gives $5/7$.
 Using rank-two rounding~\cite[Section 6]{BOV10} gives $0.674$ in polynomial time.
-Bakshi, Basu, Kothari and Li~\cite[Theorems 1.2 and 1.3]{BBKL} established the spectral bounds
-and stated both consequences. See~\cite[Section 4.1.1]{APS} for weighted graphs.
+Bakshi, Basu, Kothari and Li~\cite[Theorem 1.2]{BBKL} proved the spectral
+bounds needed by this analysis. See~\cite[Section 4.1.1]{APS} for weighted graphs.
+
+One normalization detail matters for Table~\ref{tab:prior}. The XY edge
+in~\cite[Section 1]{BBKL} is $I-(X_iX_j+Y_iY_j)/2$. It adds $I/2$ to the
+edge in~\cite{APS}. Such a shift can change approximation ratios. We use
+the spectral theorem of~\cite{BBKL} with the guarantees for the unshifted
+objective in~\cite[Corollaries 6--7]{APS}.
 
 \begin{table}[htbp]
 \centering\small
@@ -193,9 +205,8 @@ Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Exact maximum cut or singlets
 \end{tabular*}
 \end{table}
 
-Our ratio exceeds $5/7$ by $43/1400$. The NP-hard step identified
-in~\cite[p.~23]{APS} is computing the exact cut. Our algorithm avoids
-that step by using a second matching.
+Our ratio exceeds $5/7$ by $43/1400$. The NP-hard step in~\cite[p.~23]{APS}
+is finding the exact cut. Our algorithm avoids it.
 
 For Quantum Max Cut, Lee and Parekh~\cite{LP} used maximum-weight matching
 to construct two-qubit blocks. Apte et al.~\cite{ALMPS} introduced partially
@@ -219,13 +230,13 @@ Figure~\ref{fig:reward} shows how the best of three such states changes with the
 Sections~\ref{sec:round} and~\ref{sec:planar} turn this observation into a
 score for each edge. Reflecting one Gaussian variable in the integral gives
 a lower bound on the expected gain as a function of the SDP correlation.
-We subtract the cost to the other edges at both endpoints. This cost has a
-sign, since reducing an unfavorable correlation \emph{increases} energy.
-We clip the signed moment so that the surplus we retain above the
-rank-two rounding guarantee has both an upper and a lower bound. These bounds let us charge each
-endpoint separately, even when the two ends of an edge belong to pairs of
-different strengths. We maximize the net score over 270 strengths and use
-it in a weighted matching.
+The gain comes at a cost on neighboring edges. Each such edge can join
+two pairs of different strengths, so its energy depends on \emph{both}
+matching decisions. To separate them, we reserve part of the surplus over
+the rank-two rounding guarantee and charge each endpoint individually.
+The charges can be negative. We can now maximize the net score of each
+candidate pair over 270 strengths and solve a single weighted matching
+problem for this branch.
 
 \hdr{Comparison with unrestricted entanglement}
 Fix any comparison state $\psi$. Its planar correlations give feasible SDP
@@ -266,11 +277,11 @@ $v_i$, $t_{ij}$, $r_i$, $\cA$, $\cB$ & Computed vectors, correlations, row means
 $u_k$, $\ell_k$, $\delta_k$, $f_k$, $c_k(t)$, $B_k$, $g_{ij}$ & Profile parameter, loss, gain, cost, charge, reward and score & \ref{p:procedure}\\
 $z_i$, $D_{ij}$, $R_b$, $G_k$, $M$, $C$ & Output phases and correlations, internal rewards, singlet branch & \ref{p:blocks}\\
 $F(t)$, $H_*(t)$, $E(t)$, $\theta$, $P$ & Angular moments, clipped surplus, $1-\lambda$, partial-branch bound & \ref{p:moments}, \ref{p:matching}\\
-$\psi$, $x_{ij}$, $z_{ij}$, $p$ & Input state, its planar and negative $ZZ$ correlations, $p=\Ee x$ & \ref{p:induction}\\
+$\psi$, $x_{ij}$, $z_{ij}$, $p$, $\omega_e$ & State, planar and negative $ZZ$ correlations, mean, singlet excess & \ref{p:induction}\\
 $\chi_i$, $\bar\chi_i$, $s_i$, $\tau_i$, $\Sigma_i$, $V_i$ & Site vectors of $\psi$, row sums, star operator and its variance & \ref{p:star}\\
 $v_i^*$, $y_i$, $\bar y$, $\operatorname{res}_i$, $\epsilon$ & Optimal vectors, dual variables, optimum, residual, objective gap & \ref{p:dual}\\
 $\alpha$, $\lambda$, $\gamma$, $L$, $c$, $c_0$, $\rho$, $J$ & Constants & \ref{p:procedure}, \ref{sec:gain}\\
-$\omega_e$, $a(y)$, $s_*(y)$, $H(y)$, $U_i$, $Y_e$, $H_e$ & Singlet excess, vertex functions, vertex and edge terms & \ref{p:vertex}\\
+$a(y)$, $s_*(y)$, $H(y)$, $U_i$, $Y_e$, $H_e$ & Vertex functions, vertex and edge terms & \ref{p:vertex}\\
 $\sigma_e$, $M_\sigma$, $\hat q_e$, $\Gamma_e$, $W_e$, $S_e$ & Comparison score, its best matching, edge share, coefficients & \ref{p:dualprofit}\\
 $\eta$, $\operatorname{lo}$, $\operatorname{hi}$ & Grid unit $10^{-6}$ and rounding to the grid & \ref{p:certificate}\\
 \bottomrule
@@ -314,8 +325,9 @@ Independently of that choice, choose $\cB$ to maximize
 $\sum_{ij\in\cB}w'_{ij}g_{ij}$. Both problems allow the empty matching
 and use the padded graph, so an originally isolated qubit may be paired.
 
-The score $g_{ij}$ measures the guaranteed gain on $ij$ after accounting
-for the change on all its neighboring edges. Each candidate strength, or
+The score $g_{ij}$ measures what selecting $ij$ contributes to a lower bound
+on the \emph{total} energy. It credits the pair reward and charges for changes
+on neighboring edges. Each candidate strength, or
 \emph{profile}, specifies how much planar polarization to give up.
 For $k=0,\ldots,269$ set
 \[
@@ -505,7 +517,8 @@ $\pi^{-1}\exp(-|\zeta|^2)$ and set $z_i=\operatorname{dir}(\sum_k(v_i)_k \zeta_k
 \secref{procedure}. For $t=t_{ij}$, the projections for $v_i,-v_j$ have the
 joint law of $(x,t x+\sqrt{1-t^2}\,y)$ for independent standard complex Gaussians
 $x,y$. Expanding the sum of squares in the joint characteristic function proves
-this also at $t=\pm1$. Each projection is nonzero almost surely.
+this also at $t=\pm1$. Each projection is nonzero almost surely. The minus
+sign on $v_j$ absorbs the minus sign in $D_{ij}$.
 \proofref{Gaussian.charFunDual_gaussC, Gaussian.project_map, Gaussian.pair_law}
 
 \hdr{The series}
@@ -621,9 +634,15 @@ Finally,
  \sum_{j=0}^1 \varpi_j \beta_j\left(1+\frac{2189}{8000}\beta_j\right)
  \ \ge\ \frac{11}{5}\delta_k\ell_k .
 \]
-This is a rational inequality on the 269 nonzero profiles. It can be checked
-by substitution in \code{audit.py}. The Lean proof clears positive denominators
-and bounds the resulting polynomial on the whole interval $0<u\le269/1000$. Using $\pi<22/7$ proves the claim.
+Here is a check valid for every $0<u\le b=0.269$. Divide the difference
+by $\delta_k\ell_k$ and multiply by $2000(4-u^2)(2+u)^2(1+u)^2$. This gives
+\[
+ 9600-21908u-82822u^2+120492u^3+67600u^4+4211u^5-15978u^6-6189u^7 .
+\]
+Replace $u^2$ by $bu$, bound $u^3,u^4$ below by their tangents at $b$,
+drop the positive fifth power and bound $u^6,u^7$ above by $b^6,b^7$.
+The resulting affine lower bound has slope less than $-12000$ and value
+greater than $406$ at $b$. This proves the inequality. Now use $\pi<22/7$.
 \end{proof}
 \proofref{Refined.area, Gaussian.tent_draw}
 
@@ -660,7 +679,8 @@ $a=a_{i|j}$ and $a'=a_{j|i}$ on an arbitrary edge. We claim that
  (1-a)(1-a')F(t)\ \ge\ \alpha(1+t)-1+\theta E(t)-c(a,t)-c(a',t).
 \]
 The separate bounds $a,a'\le\lambda$ give only $(1-a)(1-a')\ge(1-\lambda)^2$.
-To keep $1-\lambda$ of the clipped surplus, use the cross term in the charges.
+To keep $1-\lambda$ of the clipped surplus, combine the quadratic terms
+in the charges with the product $aa'$ in the attenuation factor.
 Indeed, writing $E=E(t)$ and $F=F(t)$, the difference between the two sides,
 multiplied by $\lambda$, is
 \begin{align*}
@@ -671,8 +691,10 @@ multiplied by $\lambda$, is
 The first three terms are nonnegative since $a,a'\in[0,\lambda]$.
 For the last one, use $E\le(1-\alpha)(1+t)$ and
 $\lambda(\alpha-\tfrac12)-(1-\lambda)(1-\alpha)=0.0024$.
-The bound also applies when one or both losses vanish. Each charge stays affine in $t$,
-and a negative charge credits the benefit of attenuating an unfavorable correlation.
+Each charge is affine in $t$. A negative charge can reflect the benefit of
+attenuating an unfavorable correlation or the use of unreserved surplus.
+For example, at $t=0$ the physical change is zero, yet
+$c(a,0)=a(-0.0651+a/4)<0$ for $0<a\le\lambda$.
 \proofref{Matching.outerLoss_bounds, Matching.signed_loss}
 
 For a symmetric score $\varphi$ let
@@ -687,7 +709,7 @@ gives the following lower bound on the mean normalized energy of the partial bra
 The next bound separates the part that depends on the matching from the
 part determined by the vectors alone.
 \begin{proposition}[Matching gain]\label{prop:gain}
-The partial branch satisfies
+For any matching $\cB$ with the maximizing profiles of Step~2,
 \[
  P\ \ge\ \alpha(1+\Ee t)+\theta\Ee E(t)+\Pi_{\cB}(g).
 \]
@@ -723,9 +745,9 @@ The edge recursion in the proof of \cite[Theorem 1.2]{BBKL} suggests working dir
 \[
  P_{ij}=\tfrac14(I-X_iX_j)(I-Y_iY_j).
 \]
-For the next lemma use one orientation per edge and auxiliary weights $w_e$.
 \begin{lemma}[Weighted singlet bound]\label{lem:singlet}
-Let $w_e\ge0$, let $W_w=\sum_e w_e$, and let $M_w$ bound the weight of every matching
+Consider a finite set of unordered pairs of distinct vertices, each counted once.
+Let $w_e\ge0$ be auxiliary weights, $W_w=\sum_e w_e$, and let $M_w$ bound the weight of every matching
 from above. For every vector $x$ on the register,
 \[
   2\sum_e w_e\|P_e x\|^2\le (W_w+M_w)\|x\|^2. \tag{C1}\label{eq:singlet}
@@ -794,14 +816,25 @@ For a unit vector $\psi$, define
 \]
 Hence $E'(\psi)=1+2p$, and $z_{ij}$ is positive precisely when a $Z$-basis
 measurement is more likely to separate $i,j$ than to give equal outcomes.
-Apply~\eqref{eq:singlet} with weights $w'_e$ on the edges with
-$2x+z>1$. With the normalized $M$ of \secref{blocks}, the matching budget is at most $T'M/2$. Subtracting the total weight
-leaves $2\|P_e\psi\|^2-1=(2x+z-1)/2$ on each retained edge. Multiplying by
-$4/T'$ gives $\Ee(2x+z-1)_+\le2M$, where $(a)_+=\max\{a,0\}$. Positivity of the
-projection $(I+X_iX_j)(I+Y_iY_j)/4$ gives $2x\le1+z$, i.e.\ $2x-z\le1$, and hence
-$2x+|z|\le1+(2x+z-1)_+$. Thus
+
+For an edge $e=ij$, put $\omega_e=(2x+z-1)_+/2$, the positive part of
+$2\|P_e\psi\|^2-1$. We will use the following consequence twice. For every
+nonnegative symmetric score $h$,
+\begin{equation*}
+ \Ee[h_e\omega_e]\le\max_{\mathcal M}\Pi_{\mathcal M}(h).
+ \tag{S}\label{eq:profit}
+\end{equation*}
+Indeed, keep just the edges with $\omega_e>0$ and give them weights $w'_e h_e$.
+Apply~\eqref{eq:singlet} and subtract the sum of these weights. On each
+retained edge the factor on the left is now exactly $\omega_e$. Multiplying
+by $2/T'$ converts this sum into the ordered edge average, and extending
+the maximum to all matchings gives~\eqref{eq:profit}.
+
+Taking $h=1$ gives $\Ee\omega_e\le M$. Positivity of the projection
+$(I+X_iX_j)(I+Y_iY_j)/4$ gives $2x\le1+z$. Thus $2x+|z|\le1+2\omega_e$
+for either sign of $z$, and
 \[
- C=1+2M\ \ge\ 2p+\Ee|z| . \tag{1}\label{eq:mass}
+ C=1+2M\ \ge\ 1+2\Ee\omega_e\ \ge\ 2p+\Ee|z| . \tag{1}\label{eq:mass}
 \]
 \proofref{Pauli.spectral, Pauli.bell, Graph.Spin.matching_abs}
 
@@ -926,29 +959,29 @@ For any $\xi\in\RR$ and $0\le l<1$, we claim
 Optimizing the first line alone gives $(mz-qx)^2$. The second line estimates how much
 of $\psi_m-\xi O_e\psi$ must remain in a particular eigenspace.
 
-Indeed, let $\psi_+=(I+X_iX_j+Y_iY_j+O_e)\psi$. The commuting involutions
-$X_iX_j,Y_iY_j$ have product $O_e$, so $\psi_+/4$ is the projection onto their common
-$+1$ eigenspace, the triplet $(|01\rangle+|10\rangle)/\sqrt2$ on the pair.
-Thus $\|\psi_+\|^2=4(1+z-2x)$ and $\ip{\psi_+}{\psi}=\|\psi_+\|^2/4$.
-For $k\ne i,j$ the vectors $X_iX_k\psi_+,Y_iY_k\psi_+$ have opposite $X_iX_j$ eigenvalues.
-Both have $O_e$ eigenvalue $-1$. Their sum has norm $\sqrt2\|\psi_+\|$ and its
-inner product with $\psi$ sees only $(I-O_e)\psi/2$, of norm $\sqrt{(1-z)/2}$.
-For $\psi_+\ne0$, it follows that
+Let $T_e=(I+X_iX_j+Y_iY_j+O_e)/4$ and $Q_e=(I-O_e)/2$.
+The commuting involutions $X_iX_j,Y_iY_j$ have product $O_e$, so $T_e$
+projects onto their common $+1$ eigenspace, the triplet
+$(|01\rangle+|10\rangle)/\sqrt2$ on the pair. In particular
+$\|T_e\psi\|^2=(1+z-2x)/4$.
+
+How much of this component can the other neighbors cancel?
+Write $A_{ik}=X_iX_k+Y_iY_k$ for $k\ne i,j$. For $u$ in the range of $T_e$,
+the vectors $X_iX_k u,Y_iY_k u$ have opposite $X_iX_j$ eigenvalues and
+both lie in the range of $Q_e$. Thus $A_{ik}T_e=Q_e A_{ik}T_e$ has
+operator norm at most $\sqrt2$. Taking adjoints gives
+$\|T_e A_{ik}\psi\|\le\sqrt2\|Q_e\psi\|=\sqrt{1-z}$. Consequently
 \[
- \frac{\ip{\psi_+}{\psi_m-\xi O_e\psi}}{\|\psi_+\|}
-   =(q+m-\xi)\frac{\|\psi_+\|}4+\varepsilon,\qquad
- |\varepsilon|\le (1-q)\sqrt{1-z}/2.
+ T_e(\psi_m-\xi O_e\psi)=(q+m-\xi)T_e\psi+R,\qquad
+ \|R\|\le (1-q)\sqrt{1-z}/2.
 \]
-Use $(a+\varepsilon)^2\ge la^2-l\varepsilon^2/(1-l)$ and Cauchy--Schwarz,
-then expand $\|\psi_m-\xi O_e\psi\|^2$. If $\psi_+=0$ the positive term in the second
-line of~\eqref{eq:triplet} vanishes and nonnegativity of that squared norm suffices.
+Use $\|u+R\|^2\ge l\|u\|^2-l\|R\|^2/(1-l)$ and the contractivity of $T_e$,
+then expand $\|\psi_m-\xi O_e\psi\|^2$ to obtain~\eqref{eq:triplet}.
 \proofref{Pauli.projected_reverse, Pauli.recentered_sq, Pauli.triplet}
 
 \sect{Two uses of the singlet matching}{vertex}
-Write $\omega_e=(2x+z-1)_+/2$ for the excess singlet overlap. The spectral
-estimate in \secref{induction} gives $\Ee\omega_e\le M$. Thus the energy
-$C=1+2M$ of the singlet branch is at least $1+2\Ee\omega_e$ and, by~\eqref{eq:mass},
-at least $2p+\Ee|z|$. We need both bounds. Splitting the coefficient $c$ gives
+The two lower bounds for $C$ in~\eqref{eq:mass} serve different purposes.
+Splitting the coefficient $c$ gives
 \begin{equation*}
  cC\ \ge\ c_0(2p+\Ee|z|)+(c-c_0)(1+2\Ee\omega_e). \tag{B0}\label{eq:split}
 \end{equation*}
@@ -958,42 +991,48 @@ high singlet overlap. This split occurs only in the proof. A single coin
 selects the singlet branch.
 \proofref{Graph.Spin.matching_abs, Refined.singlet_mass}
 
-\hdr{The vertex remainder}
-Define
-\begin{align*}
- \mathcal P(y)&=(1-c)\alpha(1+y)^2-(\gamma-c+c_0)(1+y)-Ly,\\
- \mathcal Q(y)&=2(\gamma-c_0)(1+y)-L(1-y),\qquad s_*(y)=\frac{\mathcal Q(y)}{4L},\\
- a(y)&=\frac{4L}{1+y},\qquad
- H(y)=\frac{2}{1+y}\left(\mathcal P(y)-\frac{\mathcal Q(y)^2}{8L}\right).
-\end{align*}
-The constant $c-c_0$ in~\eqref{eq:split} increases $\mathcal P$, while $2c_0p$
-reduces the linear coefficient $\mathcal Q$. For our parameters
+\hdr{Choosing the center of the variance}
+At vertex $i$ write $y=y_i$, $s=s_i$ and put
 \[
- H(y)=\frac{1904688279}{8900000000}(1+y)-\frac{822}{1000}+\frac{L}{1+y}.
-\]
-In particular $H(y)\ge0$ on $[0,1]$. To see this, write $A=1904688279/8900000000$.
-The quadratic $(1+y)H(y)$ in $1+y$ has positive leading coefficient and
-negative discriminant, since $4AL>4L/5>0.822^2$.
-\proofref{Refined.credit_eq, Refined.credit_nonneg}
-
-At vertex $i$ write $y=y_i$, $s=s_i$, $s_*=s_*(y)$ and set
-\[
- U_i=a(y)\bigl(V_i/4+(s-s_*)^2\bigr),\qquad
  \mathcal R_i=\frac{(y-s)^2+\|\bar\chi_i\|^2-s^2}{1+y}.
 \]
-The following identity keeps both the recentered variance and the remainder.
+By~\eqref{eq:schur}, $\mathcal R_i-(y-s)$ has nonpositive average. We
+can therefore add $L$ times this difference to the algorithm's lower
+bound. The advantage appears when we use~\eqref{eq:star} to write
+\[
+ (1+y)(\mathcal R_i-y+s)+\tau_i
+ =V_i/2+2s^2+(1-y)s-y .
+\]
+Compare the baseline $(1-c)\alpha(1+y)$ and the terms $(c-c_0)+2c_0s$
+from~\eqref{eq:split} with the target $\gamma(1+2s)$. Add the correction
+$L(\mathcal R_i-y+s)$ to the difference and set aside $-L\tau_i/(1+y)$
+for the edge comparison. Multiplying the rest by $1+y$ leaves
+\[
+ \tfrac L2 V_i+2Ls^2-\mathcal Q(y)s+\mathcal P(y),
+\]
+where
+\begin{align*}
+ \mathcal P(y)&=(1-c)\alpha(1+y)^2-(\gamma-c+c_0)(1+y)-Ly,\\
+ \mathcal Q(y)&=2(\gamma-c_0)(1+y)-L(1-y).
+\end{align*}
+Completing the square in $2Ls^2-\mathcal Q(y)s$ determines the center
+$s_*(y)$ for~\eqref{eq:triplet}. Put
+\[
+ s_*(y)=\frac{\mathcal Q(y)}{4L},\quad a(y)=\frac{4L}{1+y},\quad
+ H(y)=\frac{2}{1+y}\left(\mathcal P(y)-\frac{\mathcal Q(y)^2}{8L}\right).
+\]
+With $U_i=a(y)\bigl(V_i/4+(s-s_*(y))^2\bigr)$, we obtain
 \begin{align*}
  \gamma(1+2s)+\tfrac12\bigl(U_i+H(y)\bigr)
   ={}&(1-c)\alpha(1+y)+(c-c_0)+2c_0s\\
      &+L\mathcal R_i-L(y-s)+\frac{L\tau_i}{1+y}.\tag{B1}\label{eq:square}
 \end{align*}
-Indeed, subtract $\gamma(1+2s)$ from the right and multiply by $1+y$.
-Substituting $V_i=2\|\bar\chi_i\|^2+2\tau_i-4s^2$ gives
+For our parameters
 \[
- 2Ls^2-\mathcal Q(y)s+\mathcal P(y)+\frac L2 V_i
- =2L(s-s_*)^2+\frac{1+y}{2}H(y)+\frac L2 V_i .
+ H(y)=A_0(1+y)-0.822+\frac{L}{1+y},\qquad A_0=\frac{1904688279}{8900000000}.
 \]
-In particular no estimate on $\|\bar\chi_i\|^2-s^2$ is needed here.
+In particular $H(y)\ge0$ on $[0,1]$ since $4A_0L>4L/5>0.822^2$.
+\proofref{Refined.credit_eq, Refined.credit_nonneg}
 
 Each vertex occurs in the edge average with both orientations. Write
 $y=y_i$, $y'=y_j$, $q=q_{ij}$ and $q'=q_{ji}$, and define
@@ -1001,8 +1040,7 @@ $y=y_i$, $y'=y_j$, $q=q_{ij}$ and $q'=q_{ji}$, and define
  Y_e=\frac{a(y)q+a(y')q'}{2},\qquad H_e=H(y)+H(y').
 \]
 Reversibility gives $\Ev[L\tau_i/(1+y_i)]=\Ee[Y_e z]/4$.
-By~\eqref{eq:schur}, $\Ev\mathcal R_i\le\bar y-p=\Ev(y_i-s_i)$, so the two terms
-with coefficients $L$ and $-L$ in~\eqref{eq:square} have nonpositive sum on average. We obtain
+Averaging~\eqref{eq:square} and using $\Ev\mathcal R_i\le\bar y-p$ gives
 \begin{equation*}\label{eq:vertexgain}
  \begin{aligned}
  \gamma(1+2p)\le{}&(1-c)\alpha(1+\bar y)+(c-c_0)+2c_0p\\
@@ -1087,11 +1125,11 @@ does not depend on $\psi$.
 \proofref{Pauli.cut_pack, Refined.tilted_pack}
 
 \hdr{Reweighting the singlet bound}
-On the edges with $\omega_e>0$ apply Lemma~\ref{lem:singlet} with weights
-$w'_e\sigma_e$. The identity $4\|P_e\psi\|^2=1+2x+z$ gives
-$2\|P_e\psi\|^2-1=\omega_e$ there. Subtract the auxiliary weight sum in~\eqref{eq:singlet}
-and multiply by $2/T'$. Since every matching of the retained edges has
-normalized profit at most $M_\sigma$, we get $\Ee[\sigma_e\omega_e]\le M_\sigma$.
+Taking $h=\sigma$ in~\eqref{eq:profit} gives the second bound
+\[
+ \Ee[\sigma_e\omega_e]\le M_\sigma.
+\]
+It rewards edges with large singlet overlap even when their shares $\hat q_e$ are small.
 \proofref{Pauli.spectral_profit, Pauli.singlet_profit}
 
 We may take a convex combination of the two lower bounds. Define
@@ -1112,8 +1150,10 @@ To apply~\eqref{eq:two-bounds} in~\eqref{eq:vertexgain}, it suffices to show on 
  Y_e z-U_i-U_j\ \le\ &4c_0|z|+H_e+W_e+\Gamma_e z+S_e\omega_e+\Xi_e .
  \end{aligned}\tag{6}
 \end{equation*}
-The error $\Xi_e$ is nonnegative and independent of the input state. For $z\le0$
-the left side is nonpositive, while $H_e\ge0$ and $W_e+\Gamma_e z\ge0$.
+The error $\Xi_e$ is nonnegative and independent of the input state. Since
+$O_e$ is a self-adjoint involution, $-1\le z\le1$. For $z\le0$ the left
+side is nonpositive, while $H_e\ge0$ and
+$W_e+\Gamma_e z=J\theta E(t)+\Gamma_e(1+z)\ge0$.
 Otherwise $|z|=z$ and the positivity bound $2x\le1+z$ gives
 \[
   0\le \omega_e\le z\le1,\qquad x\le(1-z)/2+\omega_e.
@@ -1159,13 +1199,13 @@ For all real $t,y,y',q,q'$ satisfying
  \end{gathered}\tag{7}
 \end{equation*}
 take $y-10^{-5}\le r_i\le1$, $y'-10^{-5}\le r_j\le1$, $0\le z\le1$ and $2x\le1+z$.
-Suppose $V,V'$ satisfy~\eqref{eq:triplet} in place of $\|\psi_m\|^2$ at the two
+Suppose $\nu,\nu'$ satisfy~\eqref{eq:triplet} in place of $\|\psi_m\|^2$ at the two
 centers $s_*(y),s_*(y')$ for every $\xi\in\RR$ and $0\le l<1$.
-Then~\eqref{eq:edgegain} holds with $U_i=a(y)V$, $U_j=a(y')V'$ and $\Xi_e=0$.
+Then~\eqref{eq:edgegain} holds with $U_i=a(y)\nu$, $U_j=a(y')\nu'$ and $\Xi_e=0$.
 In $\sigma_e$ we set quotients with zero denominator to zero.
 \end{lemma}
 
-Taking $\xi=l=0$ in~\eqref{eq:triplet} forces $V,V'\ge0$, so the replacement of
+Taking $\xi=l=0$ in~\eqref{eq:triplet} forces $\nu,\nu'\ge0$, so the replacement of
 $a(y)$ by $d$ above remains valid for these abstract inputs.
 Section~\ref{sec:certificate} proves Lemma~\ref{lem:edge} by exact subdivision.
 It suffices to cover $q\ge q'$ by symmetry. A single choice of coefficients and projection
@@ -1285,7 +1325,8 @@ two occurrences of the same $y$ as independent variables. For an upper bound $q^
  \left(\max\left\{0,1+\frac{2Lq^\uparrow-\hat H[y_1,y_2]}{1+(y_1+y_2)/2}\right\}\right)
  \ge 1+a(y)q^\uparrow/2-H(y).
 \end{align*}
-The lower estimate uses $H(y)\ge0$ if a control value of $\hat H$ is negative.
+The maximum with zero in $H_i^-$ is harmless. If any control value is
+negative, the minimum is zero and $H(y)\ge0$ suffices.
 The unit offset in $\mathcal D_i^+$ allows an individual endpoint to have a negative
 net price. Finally $s_*(y)=(29901+118901y)/178000$ is increasing, so we take
 \[
@@ -1440,8 +1481,11 @@ The verifier checks $y_+,y'_+\le1$ and $1+t_+\le2$ before accepting any leaf.
 \proofref{Refined.Cert.Fits.project, Refined.Cert.triplet_sound, Refined.Cert.leaf_eq, Refined.Cert.leaf_sound}
 
 \hdr{Why the triplet term matters on a triangle}
-Set $t=y=y'=q=q'=1/2$ and $k=269$. The exact share is $1/2$, but the
-test allows row means down to $1/2-10^{-5}$, giving $\hat q_-=0.499991$.
+Take an equal-weight triangle with three unit vectors $120^\circ$ apart.
+They are optimal since $\|v_1+v_2+v_3\|^2\ge0$ bounds the mean of the three
+$t_{ij}$ by $1/2$, with equality here. Thus $t=y=y'=q=q'=r_i=r_j=1/2$
+on every edge. The exact share is $1/2$. For the witness $k=269$, the test
+allows row means down to $1/2-10^{-5}$, giving $\hat q_-=0.499991$.
 The verifier computes $\sigma_-=0.270409$, $\mathcal D_0^+=0.997972$,
 $\Gamma^-=0.152231036976$ and
 \[
@@ -1452,8 +1496,13 @@ $\Gamma^-=0.152231036976$ and
 \]
 With zero shifts and zero projection weights, the middle corner fails
 because $\mathcal D^+>W^-$. Keeping both shifts zero and setting $l=l'=0.35$
-closes this gap. The cost at the first corner fits within $W^-+H^-$,
-and the third corner is unchanged. The theorem
+closes this gap. In the order of the three corners in~\eqref{eq:pay},
+\[
+ K^+<0.160<W^-+H^-,\quad
+ \widehat N>0.833>\mathcal D^+-W^-,\quad
+ W^-+S^--\mathcal D^+>0.033 .
+\]
+The theorem
 \leanlink{Refined.Cert.worked_leaf} checks this example with the leaf
 test of the full subdivision.
 \proofref{Refined.Cert.worked_leaf}
@@ -1624,8 +1673,8 @@ quantization of one complex Gaussian, including the overflow mass at the origin.
  N=2^{\lfloor\log_2(4{\Kprec}|\mathcal G|)\rfloor+1},\qquad
  4{\Kprec}|\mathcal G|<N\le8{\Kprec}|\mathcal G|.
 \]
-We use this much space so that rounding all cell counts up still leaves
-enough words after a small uniform reduction in mass.
+This choice leaves room to round every cell count up after a small
+uniform reduction in mass.
 Each vertex receives an independent word of $\log_2N$ bits. Including the branch
 decision the sample space has $2^{24}N^n$ elements.
 \proofref{Dyadic.word_bounds, Grid.book_size, Grid.random_bits}
@@ -1645,6 +1694,28 @@ $\nu_a\ge(1-1/{\Kprec})\nu^\circ_a$ in the table. The proof also gives existence
 $N_a=\lceil N\nu^\circ_a\rceil$.
 \proofref{Dyadic.covers_of_estimate, Dyadic.enough, Dyadic.any_assignment}
 \proofref{Dyadic.covers_exist, Dyadic.from_counts, Grid.exists_book}
+
+\hdr{An implicit table}
+The table can be far too large to store. Order the $m=|\mathcal G|$ cells
+and let $F_j$ be the mass of the first $j$ cells under $\nu^\circ$.
+Fix rational estimates $\tilde F_j\in[0,1]$ with error at most $1/(2N)$,
+taking $\tilde F_0=0$ and $\tilde F_m=1$. Define integer boundaries
+\[
+ B_j=4j+\lfloor(N-4m)\tilde F_j\rfloor,\qquad 0\le j\le m .
+\]
+Then $B_0=0$ and $B_m=N$. If $a$ is the $j$th cell, the two estimation
+errors together cost at most one word and rounding costs less than one.
+Hence
+\[
+ B_j-B_{j-1}>2+(N-4m)\nu^\circ_a
+ \ \ge\ (1-1/{\Kprec})(N\nu^\circ_a+2).
+\]
+The last step uses $N>4{\Kprec}m$. The boundaries are strictly increasing
+even if the estimates are not. Assigning the integers in $[B_{j-1},B_j)$
+to $a$ meets the request for \emph{every} admissible choice of the estimates
+$\tilde N_a$. Thus we can locate a word by binary search without evaluating
+the other cell counts.
+\proofref{Dyadic.prefix_table}
 
 \hdr{Error in the product distribution}
 For each configuration the product law under $\nu$ dominates $(1-1/{\Kprec})^n$ times its probability under
@@ -1753,7 +1824,13 @@ this step. The coordinate error is then at most $1/(100{\Dprec})$, precisely the
 \secref{matrix}.
 
 \hdr{Matching}
-The correction of \secref{rows} uses rational arithmetic. For each edge, compare its 270 rational
+The corrected rows have small common denominators. In the notation of
+\secref{rows}, set $h_i=(m_{ij})_j+{\Dprec}\mathbf p$. Then
+$v_i=2\ip{h_i}{\mathbf p}h_i/\|h_i\|^2-\mathbf p$. Since $\|\tilde v_i\|\le2$,
+we may use the positive integer $\|h_i\|^2\le n(3{\Dprec}+1)^2$ as a denominator
+for every coordinate of row $i$.
+
+For each edge, compare its 270 rational
 gains and store the winning strength with its score. The row averages and the scores of
 \secref{procedure} have polynomial bit length. Clear denominators by
 a common multiple of polynomial bit length. Apply a general-graph maximum-weight matching
@@ -1761,26 +1838,37 @@ algorithm~\cite[Sections 4--5]{GMG} to each objective. Starting with integer
 weights, additions, subtractions, doublings and halvings keep the numbers dyadic.
 Their bit length is at most a constant times the sum of the initial bit length and the number of operations. Both matchings precede the random draw.
 
-\hdr{Sampling}
-The table length $N\le8{\Kprec}(2{\Kprec}^2+1)^2$ is polynomial in $n$.
-The two real coordinates of a standard complex Gaussian are independent
-with variance $1/2$. On either axis the probability of an interval $[a,b]$
-is $(\operatorname{erf}(b)-\operatorname{erf}(a))/2$.
-Approximate every bin probability
-and, separately, the full interval probability for $[-{\Kprec},{\Kprec}]$ to
-absolute error $1/(8N)$, clipping each estimate to $[0,1]$. The singleton at the upper endpoint has mass zero. All endpoints are rational. By oddness of the
-error function it suffices to evaluate it at positive arguments, to which
-the bit bounds in~\cite[Propositions 2.3 and A.1]{BFS} apply.
+\hdr{Sampling by binary search}
+Use lexicographic order on the grid in \secref{words}. A prefix consists
+of complete rows followed by part of one row. Inside the square it is
+therefore a union of at most two rectangles, disjoint up to null sets.
+If the prefix includes the origin, add the mass outside the square.
+The same rule with one rectangle gives an individual cell probability.
 
-Each cell mass is a product of two bin probabilities. At the origin add one
-minus the square of the full interval probability. Each product costs at most
-$2/(8N)$ in absolute error, giving at most $1/(2N)$ even at the origin.
-Scaling by $N$ gives exactly the tolerance in \secref{words}. Filling the
-table therefore takes polynomial time.
+The real coordinates of a standard complex Gaussian are independent
+with variance $1/2$. On either axis the probability of an interval $[a,b]$
+is $(\operatorname{erf}(b)-\operatorname{erf}(a))/2$. A singleton at the
+upper endpoint has mass zero. Use a fixed deterministic approximation
+for each interval probability with absolute error at most $1/(16N)$,
+clipped to $[0,1]$. Each product of two such estimates costs at most
+$2/(16N)$ in absolute error. Including the complement of the full square
+takes at most three products in all. Thus even after clipping the result,
+the error is at most $6/(16N)<1/(2N)$. Set the two extreme prefixes exactly.
+
+The endpoints have $O(\log(n+1))$ bits, as does the required precision
+since $N\le8{\Kprec}(2{\Kprec}^2+1)^2$. By oddness of the error function
+and its value at zero, only positive arguments need to be evaluated.
+The bit bounds in~\cite[Propositions 2.3 and A.1]{BFS} give polynomial
+time per boundary. For a word $w$, find the first $j$ with $B_j>w$
+by binary search in $O(\log m)$ evaluations. Compute the floor on the
+fixed rational estimate exactly, even near an integer. The cell estimates in Theorem~\ref{th:reduction} certify the
+allocation and need never be computed during a draw.
 
 \hdr{Output}
-Draw $n\log_2N+24$ bits for the projections and the mixture. The projections have rational real
-and imaginary parts before normalization, so zero tests and signs of real inner products
+Draw $n\log_2N+24$ bits for the projections and the mixture. Before normalization,
+both parts of the projection at $i$ can be written over $\Kprec\|h_i\|^2$
+and have magnitude at most $n{\Kprec}$. Thus they have $O(\log(n+1))$ bits,
+and zero tests and signs of real inner products
 are exact. At zero use the specified direction $1$. The square $D^2$ of the
 normalized cosine is rational. Given the sign of $D$, every difference of two
 rewards is a rational multiple of $|D|$ plus a rational constant. If the two terms have opposite
@@ -1826,7 +1914,7 @@ Appendix~\ref{app:lean} records the remaining error allowances.
 \hdr{Open questions}
 The search gives no upper bound on the best ratio achievable by block
 states. How much more could a pair gain by choosing from a continuum of
-states with the same planar polarizations? Can a smaller sampler preserve
+states with the same planar polarizations? Can we use fewer random bits while preserving
 the two angular expectations to the accuracy needed here? For Quantum
 Max Cut, a neighboring edge also sees the $Z$ component. Can the triplet
 estimate still improve the guarantee when all three components are fixed?
@@ -1903,7 +1991,7 @@ ECCC TR16-141, 2016.
 \section{Formal statements and reproducibility}\label{app:lean}
 We use Lean~4.36.0 and Mathlib v4.36.0. Names below omit the namespace
 \code{QuantumXY}. The proof is pinned to
-\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{932b196bc}}. The principal statements are in
+\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{8b48268de}}. The principal statements are in
 \href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L446-L651}{\code{QuantumXY.lean}}.
 
 \begin{center}\small
@@ -1928,15 +2016,17 @@ In Theorem~\ref{th:main} the table precedes the weights and the matchings
 precede the draw. In Theorem~\ref{th:reduction}, \leanlink{Weights.prepare}
 gives the padded graph. The statement accepts estimates scaled by $N$
 with error at most $1/2$, any table meeting the minimum word counts and
-any maximizing matchings. The two tie rules are distinct.
+any maximizing matchings. The interval allocation in \leanlink{Dyadic.prefix_table}
+meets these counts for all admissible estimates at once. The two tie rules are distinct.
 \leanlink{Rational.chosen_eq} selects the least maximizing $k$ before the
 draw and \leanlink{Qubit.Enhanced.chooseRat_eq} the largest maximizing
 $b$ afterwards, including the case of zero projections.
 
-Lean checks the numerical specifications of \secref{implementation}.
-The bit complexity, external algorithms and cited results lie outside the
-formalization. The generator reports the leaf count and depth. The kernel
-checks coverage independently of those statistics.
+Lean checks the energy bound under the stated matrix and cell tolerances,
+and the allocation given the prefix tolerance. The evaluation of Gaussian
+prefix probabilities, external algorithms and bit complexity in
+\secref{implementation} lie outside the formalization. The generator reports
+the leaf count and depth. The kernel checks coverage independently of those statistics.
 
 \hdr{Checking the error budget}
 All entries use $E'$ units. The last line divides the cost of removing

@@ -1,4 +1,5 @@
 import QuantumXY
+import QuantumXY.PrefixTable
 
 #print axioms QuantumXY.negative_phase
 #print axioms QuantumXY.excess_nonneg
@@ -188,6 +189,7 @@ import QuantumXY
 #print axioms QuantumXY.Dyadic.enough
 #print axioms QuantumXY.Dyadic.from_counts
 #print axioms QuantumXY.Dyadic.table
+#print axioms QuantumXY.Dyadic.prefix_table
 #print axioms QuantumXY.Dyadic.atom
 #print axioms QuantumXY.Dyadic.dominate
 #print axioms QuantumXY.Dyadic.compare
