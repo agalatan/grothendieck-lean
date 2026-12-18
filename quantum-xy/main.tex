@@ -167,10 +167,10 @@ For every such choice, the procedure returns a unit block state on every draw
 and satisfies the inequality of Theorem~\ref{th:main} simultaneously for all unit vectors $\psi$.
 \end{theorem}
 
-Lean verifies both theorems. In \secref{implementation} we show how to obtain
-one admissible choice of data and output a classical description of the local
-amplitudes in polynomial time in the binary input model. The polynomial bound on the table length is far too large for direct storage.
-We show how to locate a sampled word by binary search without storing the table.
+Lean verifies both theorems. Section~\ref{p:implementation} shows how to
+obtain admissible data and describe the local amplitudes in polynomial
+time in the binary input model. Binary search lets us sample without
+storing the enormous table.
 
 \subsection{Comparison with earlier work}
 Gharibian and Parekh~\cite{GP} used Gaussian rounding to obtain $0.649$ and
@@ -179,8 +179,14 @@ The construction of Apte, Parekh and Sud~\cite[Algorithm 3 and Corollaries 6--7]
 takes the better of a product state and a matching of singlets.
 Choosing the product state by an exact maximum cut gives $5/7$.
 Using rank-two rounding~\cite[Section 6]{BOV10} gives $0.674$ in polynomial time.
-Bakshi, Basu, Kothari and Li~\cite[Theorems 1.2 and 1.3]{BBKL} established the spectral bounds
-and stated both consequences. See~\cite[Section 4.1.1]{APS} for weighted graphs.
+Bakshi, Basu, Kothari and Li~\cite[Theorem 1.2]{BBKL} proved the spectral
+bounds needed by this analysis. See~\cite[Section 4.1.1]{APS} for weighted graphs.
+
+One normalization detail matters for Table~\ref{tab:prior}. The XY edge
+in~\cite[Section 1]{BBKL} is $I-(X_iX_j+Y_iY_j)/2$. It adds $I/2$ to the
+edge in~\cite{APS}. Such a shift can change approximation ratios. We use
+the spectral theorem of~\cite{BBKL} with the guarantees for the unshifted
+objective in~\cite[Corollaries 6--7]{APS}.
 
 \begin{table}[htbp]
 \centering\small
@@ -199,9 +205,8 @@ Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Exact maximum cut or singlets
 \end{tabular*}
 \end{table}
 
-Our ratio exceeds $5/7$ by $43/1400$. The hardness observation
-in~\cite[p.~23]{APS} concerns the exact cut in that construction.
-Our algorithm exceeds the same guarantee without computing such a cut.
+Our ratio exceeds $5/7$ by $43/1400$. The NP-hard step in~\cite[p.~23]{APS}
+is finding the exact cut. Our algorithm avoids it.
 
 For Quantum Max Cut, Lee and Parekh~\cite{LP} used maximum-weight matching
 to construct two-qubit blocks. Apte et al.~\cite{ALMPS} introduced partially

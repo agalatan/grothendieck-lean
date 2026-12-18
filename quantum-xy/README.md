@@ -42,6 +42,13 @@ product-state score requires solving Max-Cut, which is NP-hard. The hardness
 applies to the exact cut step. Their result leaves open other ways of reaching
 the same guarantee.
 
+For this comparison we use the edge $(I-X_iX_j-Y_iY_j)/2$ of
+[Apte, Parekh and Sud](https://arxiv.org/pdf/2506.03441v3#page=10), which is
+half of ours. [Bakshi et al., Theorem 1.2](https://arxiv.org/pdf/2605.14994v2#page=2)
+prove the spectral bounds needed for that analysis. Their introduction writes
+the XY edge with an extra $I/2$. Such a shift can change the ratio, so the
+table below uses the guarantees for the original objective.
+
 Our algorithm solves one vector SDP and two maximum-weight matching problems.
 It draws random bits only after fixing both matchings.
 
