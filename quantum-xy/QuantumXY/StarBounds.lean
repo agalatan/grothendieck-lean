@@ -6,33 +6,6 @@ ratios of quadratics to an affine denominator. Enclose each ratio directly
 by testing the symmetric polar form at (l,l), (l,h) and (h,h). -/
 namespace QuantumXY.Refined.Cert
 
-def lower (_l h : ℕ) : ℕ := 3560000*U/(U+h)
-def mid (l _h : ℕ) : ℕ := (29901*U+118901*l)/178000
-def midHi (_l h : ℕ) : ℕ := 1+(29901*U+118901*h)/178000
-
-private def cDen (a b : ℕ) : ℕ := 4450000000*(2*U+a+b)
-private def cPlus (a b : ℕ) : ℕ := 1904688279*(U+a)*(U+b)+7921000000*U*U
-private def cMinus (a b : ℕ) : ℕ := 3657900000*U*(2*U+a+b)
-
-private def creditAt (a b : ℕ) : ℕ := (cPlus a b - cMinus a b) / cDen a b
-private def debtAt (a b q : ℕ) : ℕ :=
-  1 + (U*cDen a b + 15842000000*q*U + cMinus a b - cPlus a b) / cDen a b
-
-def creditLo (l h : ℕ) : ℕ :=
-  min (creditAt l l) (min (creditAt l h) (creditAt h h))
-
-def debtHi (l h q : ℕ) : ℕ :=
-  max (debtAt l l q) (max (debtAt l h q) (debtAt h h q))
-
--- Adding one to both numerator and denominator is safe since q ≤ 1.
--- This includes the singular endpoint y = t = 1.
-private def den (a b t : ℕ) : ℕ := 2*U*U + (a+b)*U + 1 - (a+b)*t
-private def capAt (a b t : ℕ) : ℕ :=
-  1 + U * (U*U + 40*U + 1 - a*b) / den a b t
-
-def cap (l h t : ℕ) : ℕ :=
-  min (1+(U+h)/2) (max (capAt l l t) (max (capAt l h t) (capAt h h t)))
-
 noncomputable section
 
 private lemma floor_bound {x n d : ℕ} (h : x ≤ n/d) :
@@ -119,14 +92,14 @@ private lemma polar_diag {y : ℝ} (hy : 0 ≤ y) : polar y y = (1+y)*credit y :
 
 private lemma credit_at {a b k : ℕ} (hk : 0 < k) (h : k ≤ creditAt a b) :
     0 ≤ polar (val a) (val b) - (1+(val a+val b)/2)*val k := by
-  unfold creditAt at h
+  dsimp only [creditAt, Nat.sub_eq, div_eq] at h
   have hd : cMinus a b ≤ cPlus a b := by
     by_contra ht
     rw [Nat.sub_eq_zero_of_le (le_of_not_ge ht), Nat.zero_div] at h
     exact hk.not_ge h
   have hn := floor_bound h
   rw [Nat.cast_sub hd] at hn
-  simp only [val_eq, U, cPlus, cMinus, cDen, polar, L] at hn ⊢
+  simp only [val_eq, U, cPlus, cMinus, cDen, polar, L, Nat.add_eq, Nat.mul_eq] at hn ⊢
   push_cast at hn
   linarith only [hn]
 
@@ -151,8 +124,8 @@ private lemma credit_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ 
 
 private lemma debt_at {a b q k : ℕ} (h : debtAt a b q ≤ k) :
     0 ≤ polar (val a) (val b) + (1+(val a+val b)/2)*(val k-1) - 2*L*val q := by
-  have hd : 0 < cDen a b := by unfold cDen U; positivity
-  unfold debtAt at h
+  have hd : 0 < cDen a b := by dsimp only [cDen, U, Nat.mul_eq, Nat.add_eq]; positivity
+  dsimp only [debtAt, div_eq, Nat.add_eq, Nat.mul_eq, Nat.sub_eq] at h
   have hn := ceil_bound hd h
   have hs (m n : ℕ) : (m : ℝ) - n ≤ ((m-n : ℕ) : ℝ) := by
     rcases le_total n m with hm | hm
@@ -160,7 +133,7 @@ private lemma debt_at {a b q k : ℕ} (h : debtAt a b q ≤ k) :
     · have hmn : (m : ℝ) ≤ n := by exact_mod_cast hm
       exact (sub_nonpos.mpr hmn).trans (Nat.cast_nonneg _)
   have he := (hs _ _).trans hn
-  simp only [val_eq, U, cPlus, cMinus, cDen, polar, L] at he ⊢
+  simp only [val_eq, U, cPlus, cMinus, cDen, polar, L, Nat.add_eq, Nat.mul_eq] at he ⊢
   push_cast at he
   linarith only [he]
 
@@ -201,7 +174,7 @@ private lemma cap_upper {a b k t : ℕ} (ha : a ≤ U) (hb : b ≤ U) (ht : t �
     have hj := Nat.mul_le_mul_left (a+b) ht
     rw [show (a+b)*(2*U) = 2*((a+b)*U) by ring] at hj
     omega
-  unfold capAt den at h
+  dsimp only [capAt, den, div_eq, Nat.add_eq, Nat.mul_eq, Nat.sub_eq] at h
   have he := ceil_bound (Nat.sub_pos_of_lt hd) h
   rw [Nat.cast_mul, Nat.cast_sub hn, Nat.cast_sub hd.le] at he
   simp only [U, val_eq] at he ⊢
@@ -221,7 +194,7 @@ private lemma cap_bound {l h t : ℕ} {y q : ℝ} (hl : val l ≤ y) (hh : y ≤
     unfold U
     exact_mod_cast hv
   let k := max (capAt l l t) (max (capAt l h t) (capAt h h t))
-  unfold cap
+  dsimp only [cap, Nat.add_eq, div_eq]
   rcases le_total (1 + (U+h)/2) k with h₂ | h₂
   · rw [min_eq_left h₂]
     have hn := ceil_bound (n := U+h) (by norm_num : 0 < 2) (le_refl _)

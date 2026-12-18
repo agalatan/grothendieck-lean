@@ -142,7 +142,7 @@ above the circulated Zenodo paper.
 ## What Lean checks
 
 [Appendix A](main.pdf#page=25) links the main results to their statements in the
-[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/e8894638ec28dd3e0d6bfa5380317b8f480a3822/quantum-xy).
+[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/48453b63abd21b7d82d5062b300fa589ca3f16e3/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
 The 0.745 proof rests on
 [`Refined.global_gain`](QuantumXY/GlobalGain.lean) and
@@ -169,8 +169,8 @@ The 0.745 proof rests on
 
 The result is a randomized reduction with explicit numerical tolerances. It
 uses a single vector SDP and two matching problems. The finite sampler has
-a polynomial table-size bound and uses exactly $nk+24$ fair bits when all
-words are drawn. With the grid scale $\Omega=10^{20}(n+1)$ there are at most
+a polynomial table-size bound and uses exactly $n\log_2 N+24$ fair bits when all
+words are drawn, where $N$ is the table length. With the grid scale $\Omega=10^{20}(n+1)$ there are at most
 $8\Omega(2\Omega^2+1)^2$ entries in the single-coordinate table. This is a theoretical construction
 with very large constants.
 
@@ -213,6 +213,15 @@ are allowed. [The report checker](check_axioms.py) checks the proof references i
 mathematical sections and rejects untracked names. The links help
 readers compare statements with the prose. The checker does not interpret
 natural language.
+
+To check a single part of the subdivision, run
+`lake build --wfail QuantumXY.Coverage.Part15` from this directory.
+All 16 parts import only [IntegerCheck](QuantumXY/IntegerCheck.lean), which uses
+Lean core. Changes to the real analysis alone leave the compiled parts reusable.
+The checker evaluates the endpoints as natural numbers so that the kernel can
+reuse interval bounds across leaves of the same subtree.
+[`leaf_eq`](QuantumXY/LeafSound.lean) proves by reflexivity that this computation
+is the interval test used by `leaf_sound` for every box and witness.
 
 The following scripts use only the Python standard library. The search uses
 floating point to suggest shifts and projection weights. All acceptance tests

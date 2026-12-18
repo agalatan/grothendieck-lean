@@ -6,46 +6,6 @@ triangle 0 ≤ ω ≤ z ≤ 1. Each endpoint can use its own signed shift and
 projection weight. -/
 namespace QuantumXY.Refined.Cert
 
-/-- u ≤ q ≤ a, d ≤ scale, x ≤ center ≤ X. The shift is (f−n)/U. -/
-structure Tile where
-  u : ℕ
-  a : ℕ
-  d : ℕ
-  x : ℕ
-  X : ℕ
-  f : ℕ
-  n : ℕ
-  l : ℕ
-
-namespace Tile
-
-def pos (b : Tile) := 2*b.d*b.f*b.x
-def neg (b : Tile) := 2*b.d*b.n*b.X
-def cost (b : Tile) := b.d*(b.f*b.f+b.n*b.n)
-def up (b : Tile) := b.d*b.f*b.a
-def dn (b : Tile) := b.d*b.n*b.u
-def least (b : Tile) := b.d*b.f*b.u
-def most (b : Tile) := b.d*b.n*b.a
-def bonus (b : Tile) := b.d*b.l*(b.u+b.x+b.n-b.f)^2/(2*U)
-
-/-- At the middle corner, use the upper transition endpoint when the
-projection coefficient increases no faster than the edge price. -/
-def capBonus (b : Tile) :=
-  let e := b.a+b.x+b.n-b.f
-  if 2*b.l*e ≤ U*U then b.d*b.l*e^2/(2*U) else b.bonus
-
-def risk (b : Tile) := 1+b.d*b.l*(U-b.u)^2/(4*(U-b.l))
-
-end Tile
-
-def clearsBox (b g : Tile) (D W S Z : ℕ) : Bool :=
-  decide (b.l < U) && decide (g.l < U) &&
-  decide (2*(b.most+g.most) ≤ 2*(b.least+g.least)+b.bonus+g.bonus) &&
-  decide (b.up+g.up+b.cost+g.cost+b.risk+g.risk ≤ (W+Z)*U+b.dn+g.dn) &&
-  decide (D*U+b.neg+g.neg+b.cost+g.cost ≤ W*U+b.pos+g.pos+b.capBonus+g.capBonus) &&
-  decide (D*U+b.neg+g.neg+b.cost+g.cost+2*(b.up+g.up) ≤
-    (W+S)*U+b.pos+g.pos+2*(b.dn+g.dn))
-
 noncomputable section
 
 def val3 (n : ℕ) : ℝ := (n : ℝ)/1000000000000000000
@@ -104,6 +64,7 @@ lemma Fits.bonus_le {b : Tile} {y q : ℝ} (hb : Fits b y q) :
   unfold Tile.projected
   refine (bonus_floor b.d b.l _).trans (div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_left ?_ (mul_nonneg (val_nonneg _) (val_nonneg _))) (by norm_num))
+  dsimp only [Nat.sub_eq, Nat.add_eq]
   by_cases hf : b.f ≤ b.u+b.x+b.n
   · apply pow_le_pow_left₀ (val_nonneg _) _ 2
     have hu := hb.lo
@@ -140,7 +101,7 @@ private lemma capped_square {d l e t g : ℝ} (hd : 0 ≤ d) (hl : 0 ≤ l)
 term is absorbed by the change in price. -/
 lemma Fits.capBonus_le {b : Tile} {y q : ℝ} (hb : Fits b y q) :
     val3 b.capBonus ≤ b.projected y q + (price y (val b.a) - price y q) := by
-  simp only [Tile.capBonus]
+  simp only [Tile.capBonus, Nat.mul_eq, Nat.sub_eq, Nat.add_eq]
   split
   · rename_i h
     have hs : 2*val b.l*val (b.a+b.x+b.n-b.f) ≤ 1 := by
@@ -189,14 +150,14 @@ private lemma Fits.shift_le {b : Tile} {y q : ℝ} (hb : Fits b y q) :
     val3 b.pos - val3 b.neg ≤ 2*(val b.f-val b.n)*val b.d*center y := by
   have hp := mul_le_mul_of_nonneg_left hb.x (mul_nonneg (val_nonneg b.d) (val_nonneg b.f))
   have hn := mul_le_mul_of_nonneg_left hb.X (mul_nonneg (val_nonneg b.d) (val_nonneg b.n))
-  simp only [Tile.pos, Tile.neg, val3, val_eq] at hp hn ⊢
+  simp only [Tile.pos, Tile.neg, Nat.mul_eq, val3, val_eq] at hp hn ⊢
   push_cast
   linarith only [hp, hn]
 
 private lemma Tile.cost_ge (b : Tile) :
     val b.d*(val b.f-val b.n)^2 ≤ val3 b.cost := by
   have hh := mul_nonneg (val_nonneg b.d) (mul_nonneg (val_nonneg b.f) (val_nonneg b.n))
-  simp only [Tile.cost, val3, val_eq] at hh ⊢
+  simp only [Tile.cost, Nat.mul_eq, Nat.add_eq, val3, val_eq] at hh ⊢
   push_cast
   linarith only [hh]
 
@@ -208,7 +169,7 @@ private lemma Fits.bill_bounds {b : Tile} {y q : ℝ} (hb : Fits b y q) :
   have h₂ := mul_le_mul_of_nonneg_left hb.hi hp
   have h₃ := mul_le_mul_of_nonneg_left hb.lo hn
   have h₄ := mul_le_mul_of_nonneg_left hb.hi hn
-  simp only [Tile.bill, Tile.least, Tile.most, Tile.up, Tile.dn, val3, val_eq] at h₁ h₂ h₃ h₄ ⊢
+  simp only [Tile.bill, Tile.least, Tile.most, Tile.up, Tile.dn, Nat.mul_eq, val3, val_eq] at h₁ h₂ h₃ h₄ ⊢
   push_cast
   constructor
   · linarith only [h₁, h₄]

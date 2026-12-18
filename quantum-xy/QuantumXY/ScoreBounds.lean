@@ -7,35 +7,6 @@ When an endpoint's per-profile unit cost is negative, dividing by the upper
 probability bound preserves the credit. -/
 namespace QuantumXY.Refined.Cert
 
-private def dk (k : ℕ) : ℕ := 1000000 + k*k
-private def slk (k : ℕ) : ℕ := 2 * dk k * 9349 - 10000 * (k*k)
-private def mk (k : ℕ) : ℕ := 2 * dk k * 651 * U
-
-private def cPos (k yh u : ℕ) : ℕ :=
-  let py := slk k * yh + 10000 * U * k*k
-  if mk k ≤ py then 1 + U * (py - mk k) / (20000 * dk k * u) else 0
-
-private def cNeg (k yh a : ℕ) : ℕ :=
-  let py := slk k * yh + 10000 * U * k*k
-  if mk k ≤ py then 0 else U * (mk k - py) / (20000 * dk k * a)
-
-/-- The extra angular reward is smallest at the endpoint farthest from zero.
-Intervals are stored in the shifted coordinate 1+t. -/
-def bonus (l h k : ℕ) : ℕ :=
-  let r := max (U-l) (h-U)
-  7*(2*k*k)*(U*U-r*r)/(10*dk k*U)
-
-def gain (p l u a yh w b vh k : ℕ) : ℕ :=
-  if u == 0 || w == 0 || k == 0 || 269 < k then 0 else
-    let d := dk k
-    let kk2 := 2*k*k
-    let n := 20000000*k*d*p +
-      kk2*(10000*d*(cNeg k yh a + cNeg k vh b) + slk k * l + 20000*U*k*k)
-    let m := kk2*(10000*d*(cPos k yh u + cPos k vh w) + 20000*d*U)
-    (n - m) / (10000*d*d)
-
-def specLo (sc : ℕ) : ℕ := 401024*U*sc/250000 + 280000*U
-
 noncomputable section
 
 private lemma floor_le (n d : ℕ) : ((n/d : ℕ) : ℝ) * d ≤ (n : ℝ) := by
@@ -57,10 +28,10 @@ private lemma val_pos {u : ℕ} (h : 0 < u) : 0 < val u := by
 private lemma slk_eq {k : ℕ} (hk : k ≤ 269) :
     (slk k : ℝ) = 2 * (dk k : ℝ) * 9349 - 10000 * (k : ℝ)^2 := by
   have hsub : 10000*(k*k) ≤ 2*dk k*9349 := by
-    unfold dk
+    dsimp only [dk, Nat.add_eq, Nat.mul_eq]
     have : k*k ≤ 269*269 := Nat.mul_le_mul hk hk
     omega
-  unfold slk
+  dsimp only [slk, Nat.sub_eq, Nat.mul_eq]
   rw [Nat.cast_sub hsub]
   push_cast
   ring
@@ -70,7 +41,7 @@ private lemma unitCost_bound {k u a yh : ℕ} {q y : ℝ}
     unitCost (lossK ⟨k, hk⟩) y / q ≤ val (cPos k yh u) - val (cNeg k yh a) := by
   have hk' : k ≤ 269 := by omega
   have hq0 : 0 < q := (val_pos hu).trans_le hq
-  have hd0 : 0 < dk k := by unfold dk; positivity
+  have hd0 : 0 < dk k := by dsimp only [dk, Nat.add_eq]; omega
   have hdR : (0 : ℝ) < dk k := by exact_mod_cast hd0
   have hU0 : (0 : ℝ) < U := by unfold U; positivity
   have hsl : 0 ≤ (slk k : ℝ) := Nat.cast_nonneg _
@@ -79,7 +50,7 @@ private lemma unitCost_bound {k u a yh : ℕ} {q y : ℝ}
     have hdk : (dk k : ℝ) ≠ 0 := hdR.ne'
     unfold unitCost α lossK mk
     rw [slk_eq hk']
-    unfold dk at hdk ⊢
+    dsimp only [dk, Nat.add_eq, Nat.mul_eq] at hdk ⊢
     push_cast at hdk ⊢
     field_simp
     ring
@@ -92,8 +63,7 @@ private lemma unitCost_bound {k u a yh : ℕ} {q y : ℝ}
       linarith only [hy]
     push_cast
     linarith only [mul_le_mul_of_nonneg_left hy' hsl]
-  unfold cPos cNeg
-  dsimp only
+  dsimp only [cPos, cNeg, div_eq, Nat.add_eq, Nat.mul_eq, Nat.sub_eq]
   by_cases hcmp : mk k ≤ slk k * yh + 10000 * U * k*k
   · rw [ite_eq_left hcmp, ite_eq_left hcmp, val_zero, sub_zero]
     refine (div_le_iff₀ hq0).mpr ?_
@@ -138,7 +108,7 @@ theorem bonus_bound {t : ℝ} {l h p : ℕ} (k : ℕ)
   simp only [Nat.cast_mul, Nat.cast_sub (Nat.mul_le_mul hr hr)] at hf
   have he : val (bonus l h k) ≤
       7/10 * (2*(k:ℝ)^2/(1000000+(k:ℝ)^2)) * (1-(val r)^2) := by
-    simp only [val_eq, dk, U] at hf ⊢
+    simp only [val_eq, dk, U, Nat.add_eq, Nat.mul_eq] at hf ⊢
     push_cast at hf
     field_simp
     linarith only [hf]
@@ -165,7 +135,7 @@ theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
     let j : Fin 270 := ⟨k, hk⟩
     have h₁ := unitCost_bound hk (by omega : 0 < u) hq hqa hy
     have h₂ := unitCost_bound hk (by omega : 0 < w) hr hrb hv
-    have hd0 : 0 < dk k := by unfold dk; positivity
+    have hd0 : 0 < dk k := by dsimp only [dk, Nat.add_eq]; omega
     have hdR : (0 : ℝ) < dk k := by exact_mod_cast hd0
     have hU0 : (0 : ℝ) < U := by unfold U; positivity
     have hdk : (dk k : ℝ) ≠ 0 := hdR.ne'
@@ -176,7 +146,7 @@ theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
       apply (div_le_iff₀ (by positivity : 0 < 10000 * (dk k : ℝ))).mpr
       unfold unitCost α lossK j
       rw [slk_eq hk'] at hlin ⊢
-      unfold dk at hdk hlin ⊢
+      dsimp only [dk, Nat.add_eq, Nat.mul_eq] at hdk hlin ⊢
       push_cast at hdk hlin ⊢
       field_simp
       linarith only [hlin]
@@ -203,7 +173,7 @@ theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
     · have hf := floor_le (n - m) den
       rw [Nat.cast_sub hmn] at hf
       refine le_trans ?_ hlow
-      have hden_eq : (dk k : ℝ) = 1000000 + (k : ℝ)^2 := by unfold dk; push_cast; ring
+      have hden_eq : (dk k : ℝ) = 1000000 + (k : ℝ)^2 := by dsimp only [dk, Nat.add_eq, Nat.mul_eq]; push_cast; ring
       have hboost : boostK j = 2000*(k : ℝ)/(dk k : ℝ) := by
         unfold boostK j; rw [hden_eq]
       have hloss : lossK j = 2*(k : ℝ)^2/(dk k : ℝ) := by
@@ -230,7 +200,7 @@ theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
 
 theorem spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 401024/250000 * val sc + 280/1000 := by
   have hm := floor_le (401024*U*sc) 250000
-  simp only [specLo, U, val2, val_eq, Nat.cast_add, Nat.cast_mul] at hm ⊢
+  simp only [specLo, U, val2, val_eq, Nat.cast_add, Nat.cast_mul, Nat.add_eq, Nat.mul_eq, div_eq] at hm ⊢
   push_cast at hm
   linarith only [hm]
 

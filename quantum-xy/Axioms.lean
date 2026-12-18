@@ -45,6 +45,7 @@ import QuantumXY
 #print axioms QuantumXY.Pauli.singlet_profit
 #print axioms QuantumXY.Refined.Cert.star_bounds
 #print axioms QuantumXY.Refined.Cert.phase_bounds
+#print axioms QuantumXY.Refined.Cert.leaf_eq
 #print axioms QuantumXY.Refined.Cert.leaf_sound
 #print axioms QuantumXY.Refined.Cert.worked_leaf
 #print axioms QuantumXY.Refined.Cert.Cover.valid

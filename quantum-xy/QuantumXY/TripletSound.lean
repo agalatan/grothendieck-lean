@@ -37,7 +37,7 @@ theorem triplet_sound {b g : Tile} {D W S Z : ℕ} {y v q r x z V Y : ℝ}
     (h : clearsBox b g D W S Z = true) :
     val2 D*z ≤ scale y*V + scale v*Y + val2 Z*(1-z) + val2 W + val2 S*singlet x z +
       (price y (val b.a) - price y q + (price v (val g.a) - price v r))*z := by
-  simp only [clearsBox, Bool.and_eq_true, decide_eq_true_eq] at h
+  simp only [clearsBox, Bool.and_eq_true, decide_eq_true_eq, Nat.add_eq, Nat.mul_eq] at h
   obtain ⟨⟨⟨⟨⟨hl,hk⟩,hm⟩,ha⟩,hc⟩,hd⟩ := h
   obtain ⟨bl,bu,hb'⟩ := hb.project hl hz hz1 hx hv
   obtain ⟨gl,gu,hg'⟩ := hg.project hk hz hz1 hx hu

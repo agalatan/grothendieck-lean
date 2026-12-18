@@ -1,4 +1,7 @@
 import QuantumXY.Domain
+import QuantumXY.StarBounds
+import QuantumXY.PhaseBounds
+import QuantumXY.TiltPot
 import QuantumXY.TripletSound
 import QuantumXY.SmallRow
 
@@ -7,6 +10,49 @@ minor constraints. The last check either pays the whole price from the
 matching budget or supplies a triplet witness at each endpoint. -/
 namespace QuantumXY.Refined.Cert
 noncomputable section
+
+def Box.u (b : Box) := max b.ql b.rl
+
+def Box.a (b : Box) := min b.qh
+  (min (cap b.yl b.yh b.th) (limit (b.yh*b.vh) b.rl))
+
+def Box.d (b : Box) := min b.rh
+  (min b.a (min (cap b.vl b.vh b.th) (limit (b.yh*b.vh) b.u)))
+
+/-- Enclose the price minus the vertex credit together at the two
+positive-z corners. Remove the two unit offsets after adding the bounds. -/
+def Box.owed (b : Box) :=
+  (debtHi b.yl b.yh b.a + debtHi b.vl b.vh b.d - 2004000)*U
+
+def Box.value (b : Box) (k : ℕ) :=
+  if k = 511 ∧ 1300000 ≤ b.tl ∧ 400000 ≤ b.u ∧ b.vh ≤ 50000 then 100000
+  else gain (ph b.tl b.th + bonus b.tl b.th k) b.tl b.u b.a b.yh b.rl b.d b.vh k
+
+def Box.cut (b : Box) (k : ℕ) :=
+  cutLo (tiltLo b.th b.yl b.vl b.u b.rl) (b.value k)
+
+def Box.cash (b : Box) (k : ℕ) := U*ex b.tl b.th + b.cut k
+
+def Box.due (b : Box) (k : ℕ) := b.owed - b.cut k
+
+def Box.reserve (b : Box) :=
+  (creditLo b.yl b.yh + creditLo b.vl b.vh)*U
+
+def Box.first (b : Box) (code : ℕ) :=
+  tile b.u b.a b.yl b.yh ((code >>> 12)%2097152) ((code >>> 54)%1048576)
+
+def Box.second (b : Box) (code : ℕ) :=
+  tile b.rl b.d b.vl b.vh ((code >>> 33)%2097152) ((code >>> 74)%1048576)
+
+/-- Unfolding the scalar check gives the interval test used below, on arbitrary
+boxes and codes. This is definitional equality, including the empty-box cases. -/
+theorem leaf_eq (b : Box) (code : ℕ) : leaf b code =
+  let k := if code % 8 = 0 then 0 else (code >>> 3) % 512
+  decide (b.yh ≤ U) && decide (b.vh ≤ U) && decide (b.th ≤ 2*U) &&
+  (decide (b.a < b.u) || decide (b.d < b.rl) || decide (b.yh*b.vh < b.u*b.rl) ||
+    if code % 8 = 2 then
+      clearsBox (b.first code) (b.second code) (b.due k) (b.cash k) (specLo (b.value k)) b.reserve
+    else decide (b.due k ≤ b.cash k)) := by rfl
 
 private lemma val_le_iff {a b : ℕ} : val a ≤ val b ↔ a ≤ b := by
   rw [val_eq, val_eq, div_le_div_iff_of_pos_right (by norm_num)]
@@ -127,7 +173,7 @@ The three early rejections of the domain are impossible for such a point. -/
 theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := by
   intro p hp
   let k := if code % 8 = 0 then 0 else (code >>> 3) % 512
-  simp only [leaf, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
+  simp only [leaf_eq, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨hy, hv⟩, ht⟩, h⟩ := h
   obtain ⟨h₂, h₃, h₃', hzy, h₄⟩ := star_bounds hp.yl hp.yh hy ht p.q0 p.side
     (triangle p.q0 p.y0 hp.th p.tri)

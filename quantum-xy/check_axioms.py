@@ -66,6 +66,7 @@ REQUIRED = {
     "QuantumXY.Pauli.singlet_profit",
     "QuantumXY.Refined.Cert.star_bounds",
     "QuantumXY.Refined.Cert.phase_bounds",
+    "QuantumXY.Refined.Cert.leaf_eq",
     "QuantumXY.Refined.Cert.leaf_sound",
     "QuantumXY.Refined.Cert.worked_leaf",
     "QuantumXY.Refined.Cert.Cover.valid",

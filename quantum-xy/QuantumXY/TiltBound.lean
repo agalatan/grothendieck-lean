@@ -4,11 +4,6 @@ import QuantumXY.CertBase
 /-! Round down both endpoint shares using the primal row tolerance. -/
 namespace QuantumXY.Refined.Cert
 
-private def shareLo (i j u : ℕ) : ℕ :=
-  (189*U-89*i)*u / (100*U+890-89*j)
-
-def tiltLo (i j k u w : ℕ) : ℕ := min (shareLo i j u) (shareLo i k w)
-
 private lemma shareLo_le {i j u : ℕ} {t y a q : ℝ}
     (ht : 1+t ≤ val i) (hy : val j ≤ y) (hu : val u ≤ q)
     (ha : y-1/100000 ≤ a) (hi : i ≤ 2*U) (hj : j ≤ U) (ha1 : a ≤ 1) :
@@ -27,7 +22,7 @@ private lemma shareLo_le {i j u : ℕ} {t y a q : ℝ}
   refine (mul_le_mul_of_nonneg_left hd (val_nonneg _)).trans (le_trans ?_
     (mul_le_mul hu hx (val_nonneg _) ((val_nonneg _).trans hu)))
   have h := (Nat.cast_le (α := ℝ)).mpr (Nat.div_mul_le_self ((189*U-89*i)*u) (100*U+890-89*j))
-  simp only [shareLo, val_eq]
+  simp only [shareLo, val_eq, Nat.mul_eq, Nat.add_eq, Nat.sub_eq, div_eq]
   rw [Nat.cast_mul, Nat.cast_mul] at h
   linarith only [h]
 
