@@ -51,8 +51,8 @@ import QuantumXY
 #print axioms QuantumXY.Pauli.projected_reverse
 #print axioms QuantumXY.Pauli.recentered_sq
 #print axioms QuantumXY.Pauli.triplet
-#print axioms QuantumXY.Refined.zzCredit_eq
-#print axioms QuantumXY.Refined.zz_credit_of_corr
+#print axioms QuantumXY.Refined.credit_eq
+#print axioms QuantumXY.Refined.singlet_mass
 #print axioms QuantumXY.Refined.tilted_pack
 #print axioms QuantumXY.Refined.small_row_score
 #print axioms QuantumXY.Refined.Cert.tiltLo_le
@@ -83,9 +83,10 @@ import QuantumXY
 #print axioms QuantumXY.Matching.net_nonneg
 #print axioms QuantumXY.Matching.firstBest_eq
 #print axioms QuantumXY.Rational.offer_eq
-#print axioms QuantumXY.Refined.zeta_bounds
-#print axioms QuantumXY.Refined.K_upper
-#print axioms QuantumXY.Refined.square
+#print axioms QuantumXY.Refined.credit_nonneg
+#print axioms QuantumXY.Refined.Cert.debt_bound
+#print axioms QuantumXY.Refined.Cert.Fits.bonus_le
+#print axioms QuantumXY.Refined.Cert.Fits.capBonus_le
 #print axioms QuantumXY.signed_sum
 #print axioms QuantumXY.abs_sum
 #print axioms QuantumXY.signed_phase

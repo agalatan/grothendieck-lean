@@ -19,7 +19,7 @@ theorem global_gain (cert : Uniform) (P : Pauli V H) (G : Graph V)
     (hv : G.Primal v (1/10^22)) (a b : Matching G)
     (ha : ∀ d : Matching G, d.mass ≤ a.mass)
     (hb : ∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) :
-    742/1000 * G.energy g ≤ (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
+    743/1000 * G.energy g ≤ (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
   obtain ⟨w,D⟩ := G.exists_dual hμ loopless
   have gap := hv.2 w D.unit
   rw [D.value] at gap
@@ -41,16 +41,11 @@ theorem global_gain (cert : Uniform) (P : Pauli V H) (G : Graph V)
   have hspec := P.spectral G loopless (m := a.mass) ha hψ
   simp only [P.expectation hg, neg_mul, neg_neg] at hspec
   have hspin := P.spin G hψ hg loopless hspec
-  obtain ⟨u, hu_norm, hu_inner⟩ := Graph.compress (fun i ↦ P.J i ψ)
-  have hu : ∀ i, ‖u i‖ = 1 := fun i ↦ (hu_norm i).trans ((P.normJ i ψ).trans hψ)
-  have hzu : corr u = P.z ψ := by
-    ext i j
-    simp only [corr, Pauli.z, hu_inner]
   have hσ (i j : V) : 0 ≤ dualScore G (G.localX w) v i j := score_nonneg _ _ _ _ _
   obtain ⟨d,hd⟩ := Matching.maximum G (dualScore G (G.localX w) v)
   have hcut := tilted_pack P G hψ hv.1 (dualScore G (G.localX w) v) hd
   have hsing := P.singlet_profit G loopless hψ hg hσ (dualScore_symm G _ _) (b := d) hd
-  have hgain := triplet_gain_bound cert P hψ loopless hspin D hu hzu hv.1 gap
+  have hgain := triplet_gain_bound cert P hψ loopless hspin D hv.1 gap
     (fun i j hij κ l hl hl' => P.triplet G hψ hg loopless hij (center (G.localX w i)) κ l hl hl')
     hcut hsing
   have hnet := score_transfer G (G.localX w) v b d loopless hv.1 hb

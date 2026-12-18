@@ -1,5 +1,4 @@
 import QuantumXY.TiltedPacking
-import QuantumXY.ZZCredit
 import QuantumXY.Menu
 
 /-! State-independent edge comparison for the triplet projection. -/
@@ -18,8 +17,8 @@ def pot (t a b q r σ z : ℝ) : ℝ :=
 def Clears (t y v q r : ℝ) : Prop :=
   ∀ a b : ℝ, a ≤ 1 → b ≤ 1 → y-1/100000 ≤ a → v-1/100000 ≤ b →
     ∀ x z V W : ℝ, 0 ≤ z → z ≤ 1 → 2*x ≤ 1+z → Project y q x z V → Project v r x z W →
-    (price y q + price v r - 4*(c + zeta y + zeta v))*z ≤
-      scale y*V + scale v*W + (zzCredit y q + zzCredit v r)*(1-z) +
+    (price y q + price v r - 4*c0 - credit y - credit v)*z ≤
+      scale y*V + scale v*W + (credit y + credit v)*(1-z) +
       pot t a b q r (score t q r y v) z + S (score t q r y v)*singlet x z
 
 end QuantumXY.Refined

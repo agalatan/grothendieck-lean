@@ -6,7 +6,7 @@ import QuantumXY.ScoreBounds
 The second copy reduces the coefficient of z in the triplet test. -/
 namespace QuantumXY.Refined.Cert
 
-def cutLo (p sc : ℕ) : ℕ := 165629*p*sc/200000
+def cutLo (p sc : ℕ) : ℕ := 481143*p*sc/500000
 
 theorem pot_bounds {t q r y v a b z : ℝ} {e p sc : ℕ}
     (he : val e ≤ J*θ*excess signedMoment t) (hp : val p ≤ tiltShare t a b q r)
@@ -15,8 +15,8 @@ theorem pot_bounds {t q r y v a b z : ℝ} {e p sc : ℕ}
     val2 (specLo sc) ≤ S (score t q r y v) := by
   have hc := mul_le_mul hp hs (val_nonneg _) ((val_nonneg _).trans hp)
   constructor
-  · have hm : ((165629*p*sc/200000 : ℕ) : ℝ) * 200000 ≤ ((165629*p*sc : ℕ) : ℝ) := by
-      exact_mod_cast Nat.div_mul_le_self (165629*p*sc) 200000
+  · have hm : ((481143*p*sc/500000 : ℕ) : ℝ) * 500000 ≤ ((481143*p*sc : ℕ) : ℝ) := by
+      exact_mod_cast Nat.div_mul_le_self (481143*p*sc) 500000
     have hu : val2 (cutLo p sc) ≤ J*(1-ρ)*tiltShare t a b q r * score t q r y v/2 := by
       simp only [cutLo, val2, val_eq, J, c, ρ] at hc ⊢
       push_cast at hm
@@ -30,7 +30,7 @@ theorem pot_bounds {t q r y v a b z : ℝ} {e p sc : ℕ}
     rw [hadd]
     linarith only [hu, h, he]
   · refine (spec_bound sc).trans ?_
-    unfold S J c ρ
+    unfold S J c c0 ρ
     linarith only [hs]
 
 end QuantumXY.Refined.Cert

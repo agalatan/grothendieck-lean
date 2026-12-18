@@ -45,9 +45,10 @@ def Box.a (b : Box) := min b.qh
 def Box.d (b : Box) := min b.rh
   (min b.a (min (cap b.vl b.vh b.th) (limit (b.yh*b.vh) b.u)))
 
+/-- Enclose the price minus the vertex credit together at the two
+positive-z corners. Remove the two unit offsets after adding the bounds. -/
 def Box.owed (b : Box) :=
-  upper b.yl b.yh * b.a + upper b.vl b.vh * b.d -
-    (278000 + fourZetaLo b.yh + fourZetaLo b.vh)*U
+  (debtHi b.yl b.yh b.a + debtHi b.vl b.vh b.d - 2060000)*U
 
 def Box.value (b : Box) (k : ℕ) :=
   if k = 511 ∧ 1300000 ≤ b.tl ∧ 400000 ≤ b.u ∧ b.vh ≤ 50000 then 100000
@@ -61,7 +62,7 @@ def Box.cash (b : Box) (k : ℕ) := U*ex b.tl b.th + b.cut k
 def Box.due (b : Box) (k : ℕ) := b.owed - b.cut k
 
 def Box.reserve (b : Box) :=
-  (92416*b.u/(U+b.yh) + 92416*b.rl/(U+b.vh))*U
+  (creditLo b.yl b.yh + creditLo b.vl b.vh)*U
 
 def tile (u a yl yh f l : ℕ) : Tile :=
   let v := f/2

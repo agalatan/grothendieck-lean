@@ -35,7 +35,8 @@ theorem triplet_sound {b g : Tile} {D W S Z : ℕ} {y v q r x z V Y : ℝ}
     (hb : Fits b y q) (hg : Fits g v r) (hz : 0 ≤ z) (hz1 : z ≤ 1)
     (hx : 2*x ≤ 1+z) (hv : Project y q x z V) (hu : Project v r x z Y)
     (h : clearsBox b g D W S Z = true) :
-    val2 D*z ≤ scale y*V + scale v*Y + val2 Z*(1-z) + val2 W + val2 S*singlet x z := by
+    val2 D*z ≤ scale y*V + scale v*Y + val2 Z*(1-z) + val2 W + val2 S*singlet x z +
+      (price y (val b.a) - price y q + (price v (val g.a) - price v r))*z := by
   simp only [clearsBox, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨hl,hk⟩,hm⟩,ha⟩,hc⟩,hd⟩ := h
   obtain ⟨bl,bu,hb'⟩ := hb.project hl hz hz1 hx hv
@@ -50,10 +51,12 @@ theorem triplet_sound {b g : Tile} {D W S Z : ℕ} {y v q r x z V Y : ℝ}
     (b := b.bill q + g.bill r) (f := val3 b.cost + val3 g.cost)
     (r := val3 b.risk + val3 g.risk)
     (a := val3 b.pos + val3 g.pos - val3 b.neg - val3 g.neg)
-    (j := val3 b.bonus + val3 g.bonus)
-    (d := val2 D) (w := val2 W) (s := val2 S) (h := val2 Z)
-    hz hz1 hx (by linarith only [bl,gl,hh]) (by linarith only [bu,gu,h0])
-      (by linarith only [h1]) (by linarith only [bu,gu,h2])
+    (j := b.projected y q + g.projected v r)
+    (d := val2 D - (price y (val b.a) - price y q + (price v (val g.a) - price v r)))
+    (w := val2 W) (s := val2 S) (h := val2 Z)
+    hz hz1 hx (by linarith only [bl,gl,hh,hb.bonus_le,hg.bonus_le])
+      (by linarith only [bu,gu,h0]) (by linarith only [h1,hb.capBonus_le,hg.capBonus_le])
+      (by linarith only [bu,gu,h2,hb.price_mono,hg.price_mono])
   unfold ProjectRow at hb' hg'
   linarith only [htri,hb',hg']
 

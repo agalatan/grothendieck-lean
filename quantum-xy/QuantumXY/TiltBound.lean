@@ -5,28 +5,28 @@ import QuantumXY.CertBase
 namespace QuantumXY.Refined.Cert
 
 private def shareLo (i j u : ℕ) : ℕ :=
-  (43*U-18*i)*u / (25*U+180-18*j)
+  (73*U-33*i)*u / (40*U+330-33*j)
 
 def tiltLo (i j k u w : ℕ) : ℕ := min (shareLo i j u) (shareLo i k w)
 
 private lemma shareLo_le {i j u : ℕ} {t y a q : ℝ}
     (ht : 1+t ≤ val i) (hy : val j ≤ y) (hu : val u ≤ q)
     (ha : y-1/100000 ≤ a) (hi : i ≤ 2*U) (hj : j ≤ U) (ha1 : a ≤ 1) :
-    val (shareLo i j u) ≤ q*(25-18*t)/(25-18*a) := by
-  have xeq : val (43*U-18*i) = 43-18*val i := by
-    rw [val_eq, Nat.cast_sub (show 18*i ≤ 43*U by omega), val_eq]
+    val (shareLo i j u) ≤ q*(40-33*t)/(40-33*a) := by
+  have xeq : val (73*U-33*i) = 73-33*val i := by
+    rw [val_eq, Nat.cast_sub (show 33*i ≤ 73*U by omega), val_eq]
     norm_num [U]
     ring
-  have yeq : val (25*U+180-18*j) = 25+18/100000-18*val j := by
-    rw [val_eq, Nat.cast_sub (show 18*j ≤ 25*U+180 by omega), val_eq]
+  have yeq : val (40*U+330-33*j) = 40+33/100000-33*val j := by
+    rw [val_eq, Nat.cast_sub (show 33*j ≤ 40*U+330 by omega), val_eq]
     norm_num [U]
     ring
-  have hx : val (43*U-18*i) ≤ 25-18*t := by linarith only [ht, xeq]
-  have hd : 25-18*a ≤ val (25*U+180-18*j) := by linarith only [hy, ha, yeq]
-  refine (le_div_iff₀ (by linarith only [ha1] : 0 < 25-18*a)).mpr ?_
+  have hx : val (73*U-33*i) ≤ 40-33*t := by linarith only [ht, xeq]
+  have hd : 40-33*a ≤ val (40*U+330-33*j) := by linarith only [hy, ha, yeq]
+  refine (le_div_iff₀ (by linarith only [ha1] : 0 < 40-33*a)).mpr ?_
   refine (mul_le_mul_of_nonneg_left hd (val_nonneg _)).trans (le_trans ?_
     (mul_le_mul hu hx (val_nonneg _) ((val_nonneg _).trans hu)))
-  have h := (Nat.cast_le (α := ℝ)).mpr (Nat.div_mul_le_self ((43*U-18*i)*u) (25*U+180-18*j))
+  have h := (Nat.cast_le (α := ℝ)).mpr (Nat.div_mul_le_self ((73*U-33*i)*u) (40*U+330-33*j))
   simp only [shareLo, val_eq]
   rw [Nat.cast_mul, Nat.cast_mul] at h
   linarith only [h]
