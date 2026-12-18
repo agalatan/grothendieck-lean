@@ -141,7 +141,7 @@ above the circulated Zenodo paper.
 
 ## What Lean checks
 
-[Appendix A](main.pdf#page=25) links the main results to their statements in the
+[Appendix A](main.pdf#page=26) links the main results to their statements in the
 [verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/48453b63abd21b7d82d5062b300fa589ca3f16e3/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
 The 0.745 proof rests on
