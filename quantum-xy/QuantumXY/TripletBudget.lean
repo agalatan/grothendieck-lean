@@ -8,16 +8,14 @@ occur only in the analysis. -/
 noncomputable section
 namespace QuantumXY.Refined
 
-abbrev Paid := Clears
-
 def Uniform : Prop :=
   ∀ t y v q r : ℝ, -1 ≤ t → t ≤ 1 → 0 ≤ y → y ≤ 1 → 0 ≤ v → v ≤ 1 →
     0 ≤ q → 0 ≤ r → q*r ≤ y*v → 2*q ≤ 1+y → 2*r ≤ 1+v →
     2*q*(1-y*t) ≤ 1-y^2 + 4/100000 → 2*r*(1-v*t) ≤ 1-v^2 + 4/100000 →
-    Paid t y v q r
+    Clears t y v q r
 
 /-- The two row means and the variance bounds reverse with the edge. -/
-theorem Paid.symm {t y v q r : ℝ} (h : Paid t y v q r) : Paid t v y r q := by
+theorem Clears.symm {t y v q r : ℝ} (h : Clears t y v q r) : Clears t v y r q := by
   intro b a hb ha hb' ha' hr hq x z W V hz hz' hx hw hv
   have hs : score t r q v y = score t q r y v := by
     unfold score

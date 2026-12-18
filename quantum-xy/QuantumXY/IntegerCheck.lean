@@ -2,9 +2,8 @@ import QuantumXY.StarBounds
 import QuantumXY.PhaseBounds
 import QuantumXY.TiltPot
 import QuantumXY.TripletPay
-import QuantumXY.ScoreBounds
 
-/-! A five-coordinate cover for the covariance inequality.
+/-! A five-coordinate cover for the triplet inequality.
 
 The generator chooses only a split or a candidate witness (index, two signed shifts,
 and two triplet multipliers). The verifier computes

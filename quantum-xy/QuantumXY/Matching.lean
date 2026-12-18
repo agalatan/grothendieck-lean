@@ -119,24 +119,5 @@ theorem maximum (G : Graph V) (f : V → V → ℝ) :
   exact ⟨⟨E,hp,hd⟩,fun a => hmax a.edges
     (Finset.mem_filter.mpr ⟨Finset.mem_univ _,a.pos,a.disjoint⟩)⟩
 
-/-- Drop selected edges with nonpositive profit after packing. -/
-theorem pack (G : Graph V) (f : V → V → ℝ) :
-    ∃ b : Matching G, G.arc (fun i j => race (G.q i j) (G.q j i) * max (f i j) 0) ≤
-      b.profit f := by
-  obtain ⟨E,hp,hd,h⟩ := packing G (σ := fun i j => max (f i j) 0) (fun _ _ => le_max_right _ _)
-  let s := E.filter fun e => 0 < f e.1 e.2
-  have sub : s ⊆ E := Finset.filter_subset _ _
-  refine ⟨⟨s,fun a ha => hp a (sub ha),fun a ha d h₁ => hd a (sub ha) d (sub h₁)⟩,h.trans ?_⟩
-  apply le_of_eq
-  change _ = ∑ e ∈ s, 2*weight G e*f e.1 e.2
-  unfold s
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  split
-  · rename_i h
-    rw [max_eq_left h.le]
-  · rename_i h
-    rw [max_eq_right (not_lt.mp h),mul_zero]
-
 end Matching
 end QuantumXY

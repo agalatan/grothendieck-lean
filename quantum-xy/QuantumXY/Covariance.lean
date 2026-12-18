@@ -63,35 +63,4 @@ theorem star_overlap (hg : P.Gram ψ g) (loopless : ∀ i, G.q i i = 0) (hij : i
     rw [real_inner_smul_right, P.vanish ψ hij h hkj.symm, mul_zero]
   · simp
 
-/-- Keeping the component along the centered ZZ observable strengthens the
-ordinary star variance inequality at every incident edge. -/
-theorem covariance (hψ : ‖ψ‖ = 1) (hg : P.Gram ψ g)
-    (loopless : ∀ i, G.q i i = 0) (hij : i ≠ j) :
-    4*(G.localX g i * P.z ψ i j - G.q i j * corr g i j)^2 ≤
-      (1-(P.z ψ i j)^2)*(2*G.localB g i + 2*G.localT (P.z ψ) i - 4*(G.localX g i)^2) := by
-  let a := P.J i (P.J j ψ) - P.z ψ i j • ψ
-  let b := P.star G ψ i + (2*G.localX g i) • ψ
-  have hz : inner ℝ (P.J i (P.J j ψ)) ψ = P.z ψ i j := by
-    rw [real_inner_comm, P.skew]
-    rfl
-  have h₁ : ‖a‖^2 = 1-(P.z ψ i j)^2 := by
-    unfold a
-    rw [norm_sub_sq_real, P.normJ, P.normJ, norm_smul, hψ, Real.norm_eq_abs,
-      mul_one, sq_abs, real_inner_smul_right, hz]
-    ring
-  have h₂ : ‖b‖^2 = 2*G.localB g i + 2*G.localT (P.z ψ) i - 4*(G.localX g i)^2 := by
-    unfold b
-    rw [norm_add_sq_real, P.star_sq G hψ hg loopless, norm_smul, hψ, Real.norm_eq_abs,
-      mul_one, sq_abs, real_inner_smul_right, real_inner_comm, P.star_expectation G hg]
-    ring
-  have h₃ : inner ℝ a b = 2*(G.localX g i * P.z ψ i j - G.q i j*corr g i j) := by
-    unfold a b
-    rw [inner_add_right, inner_sub_left, real_inner_smul_left, P.star_overlap G hg loopless hij,
-      P.star_expectation G hg, real_inner_smul_right, inner_sub_left, hz, real_inner_smul_left,
-      real_inner_self_eq_norm_sq, hψ]
-    ring
-  have h := pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm a b) 2
-  rw [sq_abs, h₃, mul_pow, mul_pow, h₁, h₂] at h
-  linarith only [h]
-
 end QuantumXY.Pauli

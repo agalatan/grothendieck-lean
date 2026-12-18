@@ -1,4 +1,4 @@
-import QuantumXY.Deficit
+import QuantumXY.Refined
 import QuantumXY.CertBase
 
 /-! Integer enclosures for one endpoint of an edge. On [l,h] quadratic polynomials

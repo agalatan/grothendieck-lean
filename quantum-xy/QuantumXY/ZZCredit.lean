@@ -1,5 +1,4 @@
 import QuantumXY.Refined
-import QuantumXY.Compact
 
 /-! Keeping the part of the ZZ Schur square forced by individual edge weights.
 For fixed i the vectors (Jᵢψ + Jⱼψ)/2 have nonnegative pairwise inner products.
@@ -207,17 +206,5 @@ theorem zz_credit_of_corr (hψ : ‖ψ‖ = 1) (D : G.Dual y w) (hu : ∀ i, ‖
   change _ + G.arc r ≤ _
   unfold Graph.arc at *
   linarith only [hm, ht]
-
-/-- The Pauli model is arbitrary. Compression realizes its ZZ Gram matrix
-in the space of the dual vectors. -/
-theorem zz_credit (hψ : ‖ψ‖ = 1) {w : V → EuclideanSpace ℝ V} (D : G.Dual y w)
-    (_loopless : ∀ i, G.q i i = 0) (hh : 0 < h0)
-    (hb : ∀ a : ℝ, 0 ≤ a → a ≤ 1 → 0 ≤ h0*(1-a)-tau a) :
-    G.arc (fun i j => (zeta (y i) + zeta (y j))*P.z ψ i j +
-      zzCredit (y i) (G.q i j)*(1-P.z ψ i j)/2) ≤
-      mean G.μ (fun i => zzCost (y i)/(1+y i)) := by
-  obtain ⟨u,hn,hi⟩ := Graph.compress (fun i => P.J i ψ)
-  have hu : ∀ i, ‖u i‖ = 1 := fun i => (hn i).trans ((P.normJ i ψ).trans hψ)
-  exact zz_credit_of_corr P G hψ D hu (by ext i j; simp only [corr, Pauli.z, hi]) hh hb
 
 end QuantumXY.Refined

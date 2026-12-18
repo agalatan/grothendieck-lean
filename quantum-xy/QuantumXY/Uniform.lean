@@ -11,7 +11,7 @@ theorem uniform : Uniform := by
   intro t y v q r ht ht' hy hy' hv hv' hq hr hm hb hb' hc hc'
   rcases le_total r q with hq' | hr'
   · exact Cert.ordered h ht ht' hy hy' hv hv' hq hr hq' hm hb hb' hc hc'
-  · apply Paid.symm
+  · apply Clears.symm
     exact Cert.ordered h ht ht' hv hv' hy hy' hr hq hr'
       (by rwa [mul_comm r q, mul_comm v y]) hb' hb hc' hc
 

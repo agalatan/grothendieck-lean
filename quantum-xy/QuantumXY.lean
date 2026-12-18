@@ -1,5 +1,4 @@
 import QuantumXY.Uniform
-import QuantumXY.PayBounds
 import QuantumXY.TensorBlocks
 import QuantumXY.MatrixFactor
 import QuantumXY.RationalScores

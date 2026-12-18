@@ -35,9 +35,7 @@ structure Inside (b : Box) (p : Point) : Prop where
   rl : val b.rl ≤ p.r
   rh : p.r ≤ val b.rh
 
-abbrev Cleared := Clears
-
-def Valid (b : Box) : Prop := ∀ p : Point, Inside b p → Cleared p.t p.y p.v p.q p.r
+def Valid (b : Box) : Prop := ∀ p : Point, Inside b p → Clears p.t p.y p.v p.q p.r
 
 end
 end QuantumXY.Refined.Cert
