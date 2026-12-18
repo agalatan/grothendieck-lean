@@ -82,9 +82,9 @@ private lemma owed_bound {b : Box} {p : Point} (hp : Inside b p)
   have hq := debt_bound hp.yl hp.yh hy (le_refl (val b.a))
   have hr := debt_bound hp.vl hp.vh hv (le_refl (val b.d))
   let m := debtHi b.yl b.yh b.a + debtHi b.vl b.vh b.d
-  have h : m ≤ m - 2060000 + 2060000 := by omega
+  have h : m ≤ m - 2004000 + 2004000 := by omega
   have hh := val_mono h
-  change _ ≤ val2 ((m - 2060000)*U)
+  change _ ≤ val2 ((m - 2004000)*U)
   rw [val2_mul, val_one, mul_one]
   simp only [val_eq, Nat.cast_add, c0] at hh hq hr ⊢
   have hm : (m:ℝ) = (debtHi b.yl b.yh b.a : ℝ) + (debtHi b.vl b.vh b.d : ℝ) := by
@@ -103,8 +103,12 @@ private lemma reserve_bound {b : Box} {p : Point}
 
 private lemma bid_bound {b : Box} {p : Point} (k : ℕ) (hp : Inside b p)
     (hu : val b.u ≤ p.q) (ha : p.q ≤ val b.a) (hd : p.r ≤ val b.d)
-    (hc : val (ph b.tl b.th) ≤ curve p.t) :
+    (hth : b.th ≤ 2*U) (hc : val (ph b.tl b.th) ≤ curve p.t) :
     val (b.value k) ≤ score p.t p.q p.r p.y p.v := by
+  have ht1 : p.t ≤ 1 := by
+    have h := hp.th.trans (val_mono hth)
+    norm_num [val_eq,U] at h
+    linarith only [h]
   unfold Box.value
   split
   · next h =>
@@ -114,9 +118,9 @@ private lemma bid_bound {b : Box} {p : Point} (k : ℕ) (hp : Inside b p)
       have hq := val_mono h.2.2.1
       have hg := val_mono h.2.2.2
       norm_num [val_eq] at hl ht hq hg hu hv ⊢
-      exact small_row_score (by linarith only [hl, ht]) (by linarith only [hu, hq])
+      exact small_row_score (by linarith only [hl, ht]) ht1 (by linarith only [hu, hq])
         p.r0 p.y1 (by linarith only [hg, hv])
-  · exact gain_le_score hp.tl hu ha hp.rl hd hp.yh hp.vh hc
+  · exact gain_le_score hp.tl hu ha hp.rl hd hp.yh hp.vh (bonus_bound k hp.tl hp.th hth hc)
 
 /-- Every admissible point in an accepted box has a valid edge comparison.
 The three early rejections of the domain are impossible for such a point. -/
@@ -141,7 +145,7 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
   have hj : b.yl ≤ U := (val_le_iff.mp (hp.yl.trans hp.yh)).trans hy
   have hk : b.vl ≤ U := (val_le_iff.mp (hp.vl.trans hp.vh)).trans hv
   have htlt := tiltLo_le hp.th hp.yl hp.vl hu hp.rl ha0 hv0 ht hj hk ha1 hv1
-  obtain ⟨hw, hs⟩ := pot_bounds he htlt (bid_bound k hp hu ha hd hc) hz
+  obtain ⟨hw, hs⟩ := pot_bounds he htlt (bid_bound k hp hu ha hd ht hc) hz
   change val2 (b.cash k) + val2 (b.cut k)*z ≤ _ at hw
   have hdue : val2 b.owed ≤ val2 (b.due k) + val2 (b.cut k) := by
     have hh : b.owed ≤ b.due k + b.cut k := by unfold Box.due; omega

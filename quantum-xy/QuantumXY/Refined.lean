@@ -4,12 +4,12 @@ import QuantumXY.Variance
 noncomputable section
 namespace QuantumXY.Refined
 
-def c : ℝ := 51/1000
-def c0 : ℝ := 15/1000
-def L : ℝ := 859/1000
-def γ : ℝ := 74301/100000
+def c : ℝ := 36/1000
+def c0 : ℝ := 1/1000
+def L : ℝ := 890/1000
+def γ : ℝ := 74501/100000
 def J : ℝ := 4*(1-c)
-def ρ : ℝ := 493/1000
+def ρ : ℝ := 416/1000
 def δ : ℝ := 135/1000
 def θ : ℝ := 1-δ
 def α : ℝ := 9349/10000
@@ -39,7 +39,7 @@ def center (y : ℝ) : ℝ := B y/(4*L)
 def credit (y : ℝ) : ℝ := 2*(P y-(B y)^2/(8*L))/(1+y)
 
 theorem credit_eq (y : ℝ) (hy : 0 ≤ y) :
-    credit y = 1844147317/8590000000*(1+y) - 817/1000 + L/(1+y) := by
+    credit y = 1904688279/8900000000*(1+y) - 822/1000 + L/(1+y) := by
   unfold credit P B c c0 α γ L
   field_simp
   ring
@@ -49,7 +49,7 @@ theorem credit_nonneg {y : ℝ} (hy : 0 ≤ y) : 0 ≤ credit y := by
   apply le_of_mul_le_mul_right _ (show 0 < 1+y by positivity)
   rw [add_mul, div_mul_cancel₀ _ (by positivity : 1+y ≠ 0)]
   unfold L
-  linarith only [sq_nonneg (y-9/10), sq_nonneg (y-91/100)]
+  linarith only [sq_nonneg (y-92/100), sq_nonneg (y-921/1000)]
 
 /-- The nonnegative contribution of an edge to the matching constraint. -/
 def singlet (x z : ℝ) : ℝ := max 0 ((2*x+z-1)/2)

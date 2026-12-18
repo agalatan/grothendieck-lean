@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the cuts and witnesses for the 0.743 triplet proof.
+"""Reproduce the cuts and witnesses for the 0.745 triplet proof.
 
 Run with --check to compare with the committed sources without writing.
 A floating-point heuristic proposes integer witnesses. All acceptance
@@ -34,7 +34,7 @@ def phase(l, h):
         1091475 * U**10 + 363825 * x**2 * U**8 + 97020 * x**4 * U**6
         + 44352 * x**6 * U**4 + 25344 * x**8 * U**2 + 16384 * x**10
     ) // (10914750000000 * U**9)
-    neg = 213758454 * l // 1000000000
+    neg = 217137144 * l // 1000000000
     if h <= U:
         return ph, neg
     a, b = max(0, l - U), h - U
@@ -47,7 +47,7 @@ def phase(l, h):
     def fun(t):
         return 43687870464000 * U**15 + p * t - s - 627400769536000 * U**14 * t
 
-    pos = 328354 * max(0, min(fun(a), fun(b))) // (100000 * D_SER * U**14)
+    pos = 333544 * max(0, min(fun(a), fun(b))) // (100000 * D_SER * U**14)
     return ph, (pos if l >= U else min(pos, neg))
 
 
@@ -57,19 +57,19 @@ def star(l, h):
     # All three denominators are positive, even at y=0.
     forms = []
     for a, b in ((l, l), (l, h), (h, h)):
-        den = 4295000000 * (2 * U + a + b)
-        num = (1844147317 * (U + a) * (U + b) + 7378810000 * U * U
-               - 3509015000 * U * (2 * U + a + b))
+        den = 4450000000 * (2 * U + a + b)
+        num = (1904688279 * (U + a) * (U + b) + 7921000000 * U * U
+               - 3657900000 * U * (2 * U + a + b))
         forms.append((den, num))
-    lo = 3436000 * U // (U + h)
-    mid = (29851 * U + 115751 * l) // 171800
-    mid_hi = 1 + (29851 * U + 115751 * h) // 171800
+    lo = 3560000 * U // (U + h)
+    mid = (29901 * U + 118901 * l) // 178000
+    mid_hi = 1 + (29901 * U + 118901 * h) // 178000
     credit = min(max(0, n) // d for d, n in forms)
     return forms, lo, mid, mid_hi, credit
 
 
 def debt(forms, q):
-    add = 14757620000 * q * U
+    add = 15842000000 * q * U
     return 1 + max(max(0, U * d + add - n) // d for d, n in forms)
 
 
@@ -80,7 +80,7 @@ def cap(l, h, t):
     return min(1 + (U + h) // 2, max(f(l, l), f(l, h), f(h, h)))
 
 
-def raw_num(p, l, u, a, yh, w, b, vh, k):
+def raw_num(p, radius, l, u, a, yh, w, b, vh, k):
     if k == 0:
         return 0
     dk, sl, mk, den20 = DK[k], SLK[k], MK[k], DEN_20K_DK[k]
@@ -89,22 +89,23 @@ def raw_num(p, l, u, a, yh, w, b, vh, k):
     pv = sl * vh + K2_10K_U[k]
     c_pos_v, c_neg_v = (1 + U * (pv - mk) // (den20 * w), 0) if mk <= pv else (0, U * (mk - pv) // (den20 * b))
     kk2 = 2 * k * k
+    p += 7 * kk2 * (U * U - radius * radius) // (10 * dk * U)
     n = 20000000 * k * dk * p + kk2 * (10000 * dk * (c_neg_y + c_neg_v) + sl * l + 2 * K2_10K_U[k])
     m = kk2 * (10000 * dk * (c_pos_y + c_pos_v) + 20000 * dk * U)
     return n - m
 
 
-def best(p, l, u, a, yh, w, b, vh):
+def best(p, radius, l, u, a, yh, w, b, vh):
     if not u or not w or not p:
         return 0, 0
     lo, hi = 0, K_MAX
     while lo < hi:
         mid = (lo + hi) // 2
-        if raw_num(p, l, u, a, yh, w, b, vh, mid + 1) * DK2[mid] > raw_num(p, l, u, a, yh, w, b, vh, mid) * DK2[mid + 1]:
+        if raw_num(p, radius, l, u, a, yh, w, b, vh, mid + 1) * DK2[mid] > raw_num(p, radius, l, u, a, yh, w, b, vh, mid) * DK2[mid + 1]:
             lo = mid + 1
         else:
             hi = mid
-    rn = raw_num(p, l, u, a, yh, w, b, vh, lo)
+    rn = raw_num(p, radius, l, u, a, yh, w, b, vh, lo)
     if rn <= 0:
         return 0, 0
     g = rn // DEN_GAIN[lo]
@@ -140,21 +141,22 @@ def check(box, narrowed):
         return 0
     A, d, x, X, zy = star(*y)
     B, e, z, Z, zv = star(*v)
-    D = (debt(A, a) + debt(B, b) - 2060000) * U
+    D = (debt(A, a) + debt(B, b) - 2004000) * U
     if D <= 0:
         return 0
     p, extra = phase(l, h)
     if D <= extra * U:
         return 0
+    radius = max(U - l, h - U)
     small = w == 0 and v[1] <= 50000 and u >= 400000 and l >= 1300000
-    sc, k = (100000, 511) if small else best(p, l, u, a, y[1], w, b, v[1])
-    tilt = 73 * U - 33 * h
-    share = min(tilt * u // (40 * U + 330 - 33 * y[0]),
-                tilt * w // (40 * U + 330 - 33 * v[0]))
-    cut = 481143 * share * sc // 500000
+    sc, k = (100000, 511) if small else best(p, radius, l, u, a, y[1], w, b, v[1])
+    tilt = 189 * U - 89 * h
+    share = min(tilt * u // (100 * U + 890 - 89 * y[0]),
+                tilt * w // (100 * U + 890 - 89 * v[0]))
+    cut = 562976 * share * sc // 500000
     W = U * extra + cut
     D = max(0, D - cut)
-    S = 467857 * U * sc // 250000 + 288000 * U
+    S = 401024 * U * sc // 250000 + 280000 * U
     if D <= W:
         return 1 + 8 * k
     W0 = W + (zy + zv) * U
@@ -208,7 +210,7 @@ def check(box, narrowed):
 
     # Look first for a minimum on a side, then in the interior.
     if D - W <= 2 * 10**11:
-        for zz in (0.10, 0.20, 0.27, 0.15, 0.05):
+        for zz in (0.10, 0.20, 0.27, 0.15, 0.5):
             t = trial(zz, zz, True)
             if isinstance(t, int):
                 return t

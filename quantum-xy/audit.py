@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent diagnostics for the 0.743 XY proof.
+"""Independent diagnostics for the 0.745 XY proof.
 
 Gaussian integer operations on the small Pauli matrices are exact.
 Rational arithmetic rechecks the encoded leaf witnesses directly, without
@@ -79,7 +79,29 @@ def pair():
             require(lo**2 + hi**2 == 2 * norm_sq)
             require(Q(lo * hi, norm_sq) == 1 - attenuation)
             require(Q(hi**2, norm_sq) == 1 + sign * gain)
-    print(f"All {len(R.indices)} profiles, Schmidt signs, polarizations and transverse correlations passed")
+        # Compare the three gains and the two positive parts at all
+        # breakpoints, including the two asymmetric negative thresholds.
+        if n == 0:
+            continue
+        u = Q(n, m)
+        L0, L1 = 2*u/(2+u), 6*u/((1+u)*(2+u))
+        base = (1+u*u)*(4-u*u)
+        h0, h1 = 4*u*u*(1-u*u)/base, 12*u*u/base
+        require(0 < L0 < L1 <= Q(3, 5))
+        integral = sum(h*L*(1 + Q(2189, 8000)*L) for h, L in ((h0, L0), (h1, L1)))
+        require(integral >= Q(11, 5) * gain * attenuation)
+        for x in (-1, 0, 1, L0, L1, -L0/(1-L0), -L1/(1-L1)):
+            def offer(b):
+                p = (1-attenuation)*(1+b**2)/(1-b**2)
+                require(0 <= p <= 1)
+                return p*2*b/(1+b**2)*abs(x) + (1-p)*(2-x)
+
+            def wedge(L):
+                return max(0, 1-abs(x)/L + Q(abs(x)-x, 2))
+
+            reward = max(offer(u), offer(u/2), offer(Q(0)))
+            require(reward == gain*abs(x) + h0*wedge(L0) + h1*wedge(L1))
+    print(f"All {len(R.indices)} profiles passed the polarization and angular reward checks")
 
 
 def cuts():
@@ -94,12 +116,12 @@ def cuts():
             matchings.append(edges)
     for angles in ((0,) * 6, (-1, Q(-1, 2), 0, Q(1, 2), 1, Q(1, 3))):
         t = dict(zip(weights, angles))
-        rates = {e: w * (40 - 33 * t[e]) for e, w in weights.items()}
+        rates = {e: w * (100 - 89 * t[e]) for e, w in weights.items()}
         totals = {i: sum(rates[e] for e in weights if i in e) for i in rows}
         shares = {}
         for i in rows:
             mean = sum(Q(w, rows[i]) * t[e] for e, w in weights.items() if i in e)
-            require(totals[i] == rows[i] * (40 - 33 * mean))
+            require(totals[i] == rows[i] * (100 - 89 * mean))
         for e in weights:
             shares[e] = min(Q(rates[e], totals[i]) for i in e)
         for i in rows:
@@ -227,6 +249,14 @@ def _cover_decoder():
             (1 - a * b + Q(4, 100000) + eps) / (2 - (a + b) * t + eps)
             for a, b in ((lo, lo), (lo, hi), (hi, hi)))))
 
+    @lru_cache(32768)
+    def reward(l, h, k):
+        # The two pieces round down separately at opposite extrema.
+        radius = max(1 - Q(l, U), Q(h, U) - 1)
+        bonus = down(Q(7, 10) * R.loss[k] * (1 - radius**2))
+        return R.boost[k] * (phase(l, h)[0] + bonus)
+
+    @lru_cache(32768)
     def endpoint_charge_up(s, y_up, q_lo, q_hi):
         uc = R.unit_cost(s, y_up)
         return above(uc / q_lo) if uc >= 0 else -down(-uc / q_hi)
@@ -275,7 +305,7 @@ def _cover_decoder():
         owed = max(0, debt(*y, a) + debt(*v, b) - 2 - 4 * R.c0)
         if not owed and tag != 2:
             return
-        absolute, cash = phase(l, h)
+        _, cash = phase(l, h)
         score = Q(0)
         if k == 511:
             score = Q(1, 10)
@@ -283,12 +313,12 @@ def _cover_decoder():
             s = R.loss[k]
             cost = (endpoint_charge_up(s, Y, u, a) + endpoint_charge_up(s, V, w, b)
                     - 2 * R.unit_cost(s, Q(l, U) - 1))
-            score = down(max(0, R.boost[k] * absolute - s * cost))
+            score = down(max(0, reward(l, h, k) - s * cost))
         if score and u and w:
             # Primal row means may be 10^-5 below the dual endpoints.
-            tilt = 40 - 33 * (Q(h, U) - 1)
-            share = down(min(tilt * u / (40 - 33 * (Q(y[0], U) - Q(1, 100000))),
-                             tilt * w / (40 - 33 * (Q(v[0], U) - Q(1, 100000)))))
+            tilt = 100 - 89 * (Q(h, U) - 1)
+            share = down(min(tilt * u / (100 - 89 * (Q(y[0], U) - Q(1, 100000))),
+                             tilt * w / (100 - 89 * (Q(v[0], U) - Q(1, 100000)))))
             cut = down(R.J * (1 - R.rho) * share * score / 2, U**2)
             cash += cut
             owed = max(0, owed - cut)
@@ -399,6 +429,8 @@ def audit_cover(root):
     require(len(roots) == 1 and set(trees) == set(roots))
     box, n = trees[roots[0]]
     require(box == ((0, 2 * U),) + ((0, U),) * 4)
+    manuscript = (root.parent / "main.tex").read_text()
+    require(f"{n:,}".replace(",", r"\,") + "$ leaves" in manuscript)
     print(f"All {n:,} leaves and their joins passed the rational replay")
 
 
@@ -442,6 +474,16 @@ def article_regressions():
     statement = lean.split("theorem finite_guarantee ", 1)[1].split(":= by", 1)[0]
     ratio = re.search(r"(\d+)\s*/\s*(\d+)\s*\*\s*W\.energy ψ ≤ meanRun", statement)
     require(ratio and Q(int(ratio[1]), int(ratio[2])) == R.target)
+    # Read the decimal constants as fractions so missing leading zeros
+    # or a stale coefficient in a displayed formula cannot pass silently.
+    fields = re.search(r"\\gamma=([\d.]+),\\quad L=([\d.]+),\\quad c=([\d.]+),\\quad "
+                       r"c_0=([\d.]+),\\quad\s+\\rho=([\d.]+),", tex)
+    require(fields and tuple(map(Q, fields.groups())) == (R.gamma, R.L, R.c, R.c0, R.rho))
+    center = re.search(r"s_\*\(y\)=\((\d+)\+(\d+)y\)/(\d+)", tex)
+    require(center)
+    a, b, d = map(int, center.groups())
+    require(all(Q(a+b*y, d) == R.center(y) for y in (0, 1)))
+    require(f"U<{int(2**24 * R.prob)}" in tex)
     for name in ("Pauli.triplet", "Pauli.cut_pack", "Refined.Cert.Fits.project"):
         require(any(name in (s.strip() for s in row.split(","))
                     for row in re.findall(r"^\\proofref\{([^{}]+)\}$", tex, re.M)))
@@ -461,7 +503,8 @@ def article_regressions():
         require("Weights.unproved" in str(exc))
     else:
         raise AssertionError("an unresolved source link passed")
-    for name in ("Qubit.run_product", "Weights.from_matrix", "Elliptope.feasible_rows",
+    for name in ("Qubit.run_product", "Gaussian.tent_draw", "Qubit.Enhanced.chooseRat_eq",
+                 "Refined.Cert.bonus_bound", "Weights.from_matrix", "Elliptope.feasible_rows",
                  "Refined.global_gain", "Refined.Cert.full_cover", "Rational.chosen_eq"):
         missing = tex.replace(name, "Weights.finite_guarantee")
         require(f"article omits {name}" in paper_errors(missing))

@@ -5,7 +5,7 @@ Its charge is nonpositive even with totalized division at r = 0. -/
 noncomputable section
 namespace QuantumXY.Refined
 
-lemma small_row_score {t q r y v : ℝ} (ht : 3/10 ≤ t) (hq : 4/10 ≤ q) (hr : 0 ≤ r)
+lemma small_row_score {t q r y v : ℝ} (ht : 3/10 ≤ t) (ht1 : t ≤ 1) (hq : 4/10 ≤ q) (hr : 0 ≤ r)
     (hy : y ≤ 1) (hv : v ≤ 5/100) : 1/10 ≤ score t q r y v := by
   apply le_trans _ (bid_le 200 t q r y v)
   have hs : lossK 200 = 1/13 := by norm_num [lossK]
@@ -27,6 +27,6 @@ lemma small_row_score {t q r y v : ℝ} (ht : 3/10 ≤ t) (hq : 4/10 ≤ q) (hr 
     unfold charge unitCost α
     linarith only [ht]
   rw [bid, hs, hb]
-  linarith only [hu, hw, he, hc]
+  linarith only [hu, hw, he, hc, sq_le_sq' (by linarith only [ht] : -1 ≤ t) ht1]
 
 end QuantumXY.Refined

@@ -1,5 +1,6 @@
 import QuantumXY.Weights
-import QuantumXY.GaussianRounding
+import QuantumXY.BoostLaw
+import QuantumXY.PartialPair
 
 /-! The unnormalized Hamiltonian. Each ordered pair has half the supplied
 weight. The padding error estimate is uniform over the unit sphere. -/
@@ -65,19 +66,19 @@ theorem padding_error {G : Graph V}
 lemma planar_sum {G : Graph V} (b : Matching G) (v : V → EuclideanSpace ℝ V)
     (loopless : ∀ i, G.q i i = 0)
     {z : V → ℂ} (hz : ∀ i, ‖z i‖ = 1) :
-    2 * W.energy ((partialPair G v z).state b z) =
+    2 * W.energy (pairedState G b v z) =
       ∑ e : V × V, W.w e.1 e.2 * planarValue b v z e.1 e.2 := by
-  rw [W.energy_sum (Shape.state_unit _ b loopless hz)]
+  rw [W.energy_sum (paired_unit G b v loopless hz)]
   refine Finset.sum_congr rfl ?_
   rintro ⟨i,j⟩ _
   by_cases he : i = j
   · subst j
     simp [W.diag]
-  exact congrArg (W.w i j * ·) (partial_energy b v z loopless hz he)
+  exact congrArg (W.w i j * ·) (paired_energy G b v z loopless hz he)
 
 theorem integrable {G : Graph V} (b : Matching G) (loopless : ∀ i, G.q i i = 0)
     {v : V → EuclideanSpace ℝ V} (hv : ∀ i, ‖v i‖ = 1) :
-    Integrable (fun g => W.energy ((partialPair G v (Gaussian.draw v g)).state b (Gaussian.draw v g)))
+    Integrable (fun g => W.energy (pairedState G b v (Gaussian.draw v g)))
       (Gaussian.source V) := by
   have hp := Gaussian.moments G hv
   have hi : Integrable (fun g => ∑ e : V × V,

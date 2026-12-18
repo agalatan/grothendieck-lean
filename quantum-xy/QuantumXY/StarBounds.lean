@@ -6,17 +6,17 @@ ratios of quadratics to an affine denominator. Enclose each ratio directly
 by testing the symmetric polar form at (l,l), (l,h) and (h,h). -/
 namespace QuantumXY.Refined.Cert
 
-def lower (_l h : ℕ) : ℕ := 3436000*U/(U+h)
-def mid (l _h : ℕ) : ℕ := (29851*U+115751*l)/171800
-def midHi (_l h : ℕ) : ℕ := 1+(29851*U+115751*h)/171800
+def lower (_l h : ℕ) : ℕ := 3560000*U/(U+h)
+def mid (l _h : ℕ) : ℕ := (29901*U+118901*l)/178000
+def midHi (_l h : ℕ) : ℕ := 1+(29901*U+118901*h)/178000
 
-private def cDen (a b : ℕ) : ℕ := 4295000000*(2*U+a+b)
-private def cPlus (a b : ℕ) : ℕ := 1844147317*(U+a)*(U+b)+7378810000*U*U
-private def cMinus (a b : ℕ) : ℕ := 3509015000*U*(2*U+a+b)
+private def cDen (a b : ℕ) : ℕ := 4450000000*(2*U+a+b)
+private def cPlus (a b : ℕ) : ℕ := 1904688279*(U+a)*(U+b)+7921000000*U*U
+private def cMinus (a b : ℕ) : ℕ := 3657900000*U*(2*U+a+b)
 
 private def creditAt (a b : ℕ) : ℕ := (cPlus a b - cMinus a b) / cDen a b
 private def debtAt (a b q : ℕ) : ℕ :=
-  1 + (U*cDen a b + 14757620000*q*U + cMinus a b - cPlus a b) / cDen a b
+  1 + (U*cDen a b + 15842000000*q*U + cMinus a b - cPlus a b) / cDen a b
 
 def creditLo (l h : ℕ) : ℕ :=
   min (creditAt l l) (min (creditAt l h) (creditAt h h))
@@ -82,7 +82,7 @@ private lemma lower_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ v
     val (lower l h) ≤ scale y := by
   have hy := (val_nonneg l).trans hl
   have hm := mul_le_mul_of_nonneg_left hh (val_nonneg (lower l h))
-  have hn := floor_bound (x := lower l h) (n := 3436000*U) (d := U+h) (le_refl _)
+  have hn := floor_bound (x := lower l h) (n := 3560000*U) (d := U+h) (le_refl _)
   unfold scale
   refine (le_div_iff₀ (by positivity)).mpr ?_
   simp only [val_eq, U, L] at hn hm ⊢
@@ -91,7 +91,7 @@ private lemma lower_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ v
 
 private lemma center_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (_hh : y ≤ val h) :
     val (mid l h) ≤ center y := by
-  have hn := floor_bound (x := mid l h) (n := 29851*U+115751*l) (d := 171800) (le_refl _)
+  have hn := floor_bound (x := mid l h) (n := 29901*U+118901*l) (d := 178000) (le_refl _)
   unfold center B c0 γ L
   refine (le_div_iff₀ (by norm_num)).mpr ?_
   simp only [val_eq, U] at hn hl ⊢
@@ -100,8 +100,8 @@ private lemma center_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (_hh : y ≤
 
 private lemma center_hi_bound {l h : ℕ} {y : ℝ} (_hl : val l ≤ y) (hh : y ≤ val h) :
     center y ≤ val (midHi l h) := by
-  have hn := ceil_bound (x := midHi l h) (n := 29851*U+115751*h)
-    (by norm_num : 0 < 171800) (le_refl _)
+  have hn := ceil_bound (x := midHi l h) (n := 29901*U+118901*h)
+    (by norm_num : 0 < 178000) (le_refl _)
   unfold center B c0 γ L
   refine (div_le_iff₀ (by norm_num)).mpr ?_
   simp only [val_eq, U] at hn hh ⊢
@@ -109,7 +109,7 @@ private lemma center_hi_bound {l h : ℕ} {y : ℝ} (_hl : val l ≤ y) (hh : y 
   linarith only [hn,hh]
 
 private def polar (a b : ℝ) : ℝ :=
-  1844147317/8590000000*(1+a)*(1+b) - 817/1000*(1+(a+b)/2) + L
+  1904688279/8900000000*(1+a)*(1+b) - 822/1000*(1+(a+b)/2) + L
 
 private lemma polar_diag {y : ℝ} (hy : 0 ≤ y) : polar y y = (1+y)*credit y := by
   rw [credit_eq y hy]

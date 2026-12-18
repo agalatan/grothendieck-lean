@@ -1,3 +1,4 @@
+import QuantumXY.BoostLaw
 import QuantumXY.DyadicLaw
 import QuantumXY.GridMoments
 
@@ -70,9 +71,10 @@ theorem moments (G : Graph V) (hc : Law c) (hv : ∀ i, ‖v i‖ = 1) :
   signed i j _ := by
     rw [← signed_draw hv i j]
     exact grid_compare hc hv i j id measurable_id (fun _ h => h) (fun _ _ => le_abs_self _)
-  absolute i j _ := by
-    rw [← absolute_draw hv i j]
-    exact grid_compare hc hv i j abs continuous_abs.measurable
-      (fun _ h => by rwa [abs_abs]) abs_sub_abs_le_abs_sub
+  tentIntegrable _ _ _ := Integrable.of_finite
+  tent i j k _ := by
+    refine le_trans (sub_le_sub (tent_draw hv i j k) (le_refl _)) ?_
+    exact grid_compare hc hv i j (Refined.tentGain k) (Refined.tentGain_cont k).measurable
+      (tent_abs k) (fun x y => (le_abs_self _).trans (Refined.tentGain_lipschitz k x y))
 
 end QuantumXY.Grid

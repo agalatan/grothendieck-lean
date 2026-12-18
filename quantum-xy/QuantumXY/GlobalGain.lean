@@ -19,7 +19,7 @@ theorem global_gain (cert : Uniform) (P : Pauli V H) (G : Graph V)
     (hv : G.Primal v (1/10^22)) (a b : Matching G)
     (ha : ∀ d : Matching G, d.mass ≤ a.mass)
     (hb : ∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) :
-    743/1000 * G.energy g ≤ (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
+    745/1000 * G.energy g ≤ (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
   obtain ⟨w,D⟩ := G.exists_dual hμ loopless
   have gap := hv.2 w D.unit
   rw [D.value] at gap

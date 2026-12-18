@@ -84,11 +84,4 @@ theorem absolute_draw (hv : ∀ i, ‖v i‖ = 1) (i j : V) :
   (expectation hv i j abs continuous_abs.measurable).trans
     (absolute_eq (abs_le.mpr (corr_bounds hv i j)))
 
-theorem moments (G : Graph V) (hv : ∀ i, ‖v i‖ = 1) :
-    Qubit.Moments G v (source V) (draw v) where
-  unit := draw_unit
-  integrable := draw_integrable
-  signed i j _ := by rw [signed_draw hv]; exact sub_le_self _ (by norm_num)
-  absolute i j _ := by rw [absolute_draw hv]; exact sub_le_self _ (by norm_num)
-
 end QuantumXY.Gaussian
