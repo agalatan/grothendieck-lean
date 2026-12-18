@@ -34,9 +34,6 @@ jobs:
   lean:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    permissions:
-      contents: read
-      actions: write   # master deletes this package's older build caches
     steps:
       - uses: actions/checkout@v5
 
@@ -75,7 +72,8 @@ jobs:
       # Lake reuses a compiled module only if the hashes of its source, its
       # imports and the toolchain match, so a stale cache costs time, never
       # correctness. A reused module is not rechecked by the kernel, so only
-      # master's green check writes the cache (as for the root build).
+      # master writes the cache, after this job's build and axiom report pass
+      # (as for the root build).
       - name: Restore master's build of this package
         uses: actions/cache/restore@v4
         with:
@@ -102,14 +100,25 @@ jobs:
           path: quantum-xy/.lake/build
           key: quantum-xy-build-${{ hashFiles('quantum-xy/lean-toolchain', 'quantum-xy/lake-manifest.json', 'quantum-xy/lakefile.toml') }}-${{ github.sha }}
 
-      # The repository's cache quota is shared with the root build, whose
-      # entries must not be evicted. Keep only the newest build of this package.
-      - name: Delete this package's older build caches (master only)
-        if: github.ref == 'refs/heads/master'
+  # The repository's cache quota is shared with the root build, whose entries
+  # must not be evicted. Keep only master's newest build of this package.
+  # A job of its own, so that only it holds the right to delete caches.
+  prune:
+    needs: lean
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete master's older build caches of this package
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?key=quantum-xy-build-&sort=created_at&direction=desc&per_page=100" \
-            --jq '.actions_caches[1:][].id' | while read -r id; do
-              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" || true
-            done
+          set -euo pipefail
+          ids=$(gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=refs/heads/master&key=quantum-xy-build-&sort=created_at&direction=desc&per_page=100" \
+            --jq '.actions_caches[1:][].id')
+          for id in $ids; do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}"
+            echo "deleted cache ${id}"
+          done
