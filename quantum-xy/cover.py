@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the cuts and witnesses for the 0.742 triplet proof.
+"""Reproduce the cuts and witnesses for the 0.743 triplet proof.
 
 Run with --check to compare with the committed sources without writing.
 A floating-point heuristic proposes integer witnesses. All acceptance
@@ -15,10 +15,6 @@ import sys
 U = 1000000
 cache = lru_cache(maxsize=None)
 
-C0, C1, C2 = 2096209, 1682349, 17398489
-BN0, BN1 = 538520, 2151520
-Z0, Z1 = 138624, 46208
-FOUR_C, KMIN_U, L_U = 278000, 500000, 806500
 A_ALPHA, K_MAX = 9349, 269
 D_SER = 671088640000000
 
@@ -38,7 +34,7 @@ def phase(l, h):
         1091475 * U**10 + 363825 * x**2 * U**8 + 97020 * x**4 * U**6
         + 44352 * x**6 * U**4 + 25344 * x**8 * U**2 + 16384 * x**10
     ) // (10914750000000 * U**9)
-    neg = 209591403 * l // 1000000000
+    neg = 213758454 * l // 1000000000
     if h <= U:
         return ph, neg
     a, b = max(0, l - U), h - U
@@ -51,33 +47,30 @@ def phase(l, h):
     def fun(t):
         return 43687870464000 * U**15 + p * t - s - 627400769536000 * U**14 * t
 
-    pos = 321953 * max(0, min(fun(a), fun(b))) // (100000 * D_SER * U**14)
+    pos = 328354 * max(0, min(fun(a), fun(b))) // (100000 * D_SER * U**14)
     return ph, (pos if l >= U else min(pos, neg))
 
 
 @cache
 def star(l, h):
-    def B(a):
-        return BN0 * U + BN1 * a
+    # Polar forms of credit(y) and 1 + price(y,q) - credit(y).
+    # All three denominators are positive, even at y=0.
+    forms = []
+    for a, b in ((l, l), (l, h), (h, h)):
+        den = 4295000000 * (2 * U + a + b)
+        num = (1844147317 * (U + a) * (U + b) + 7378810000 * U * U
+               - 3509015000 * U * (2 * U + a + b))
+        forms.append((den, num))
+    lo = 3436000 * U // (U + h)
+    mid = (29851 * U + 115751 * l) // 171800
+    mid_hi = 1 + (29851 * U + 115751 * h) // 171800
+    credit = min(max(0, n) // d for d, n in forms)
+    return forms, lo, mid, mid_hi, credit
 
-    def p_num(a, b):
-        return C0 * U * U + C1 * U * (a + b) + C2 * a * b
 
-    centers = [4 * p_num(a, b) // (20 * (B(a) + B(b))) for a, b in ((l, l), (l, h), (h, h))]
-    up_list, lo_list = [], []
-    for a, b, c in ((l, l, l), (l, l, h), (l, h, h), (h, h, h)):
-        n3 = 20 * U * (B(a) * B(b) + B(a) * B(c) + B(b) * B(c))
-        m3 = 4 * L_U * U * (p_num(a, b) + p_num(a, c) + p_num(b, c))
-        d3 = (U + a) * p_num(b, c) + (U + b) * p_num(a, c) + (U + c) * p_num(a, b)
-        diff = max(0, n3 - m3)
-        up_list.append(1 + diff // (2 * d3))
-        lo_list.append(diff // d3)
-    up = min(1 + 2 * L_U * U // (U + l), max(1 + 2 * KMIN_U * U // (U + l), max(up_list)))
-    lo = max(4 * KMIN_U * U // (U + h), min(lo_list))
-    mid_lo = min(B(l) // 2613000, min(centers))
-    mid_hi = min(1 + B(h) // 2613000, 1 + max(centers))
-    z_lo = (Z0 * U - Z1 * h) // (U + h)
-    return up, lo, mid_lo, mid_hi, z_lo
+def debt(forms, q):
+    add = 14757620000 * q * U
+    return 1 + max(max(0, U * d + add - n) // d for d, n in forms)
 
 
 @cache
@@ -134,7 +127,10 @@ def tile(u, a, d, m, M, k, l):
     center = 2 * d * k * (m if k >= 0 else M)
     bonus = d * l * max(0, u + m - k) ** 2 // (2 * U)
     risk = 1 + d * l * (U - u) ** 2 // (4 * (U - l))
-    return up, dn, cost, center, bonus, risk
+    # Only the middle corner can use the unused endpoint price.
+    e = max(0, a + m - k)
+    cap_bonus = d * l * e**2 // (2 * U) if 2 * l * e <= U * U else bonus
+    return up, dn, cost, center, bonus, risk, cap_bonus
 
 
 def check(box, narrowed):
@@ -144,7 +140,7 @@ def check(box, narrowed):
         return 0
     A, d, x, X, zy = star(*y)
     B, e, z, Z, zv = star(*v)
-    D = A * a + B * b - (FOUR_C + zy + zv) * U
+    D = (debt(A, a) + debt(B, b) - 2060000) * U
     if D <= 0:
         return 0
     p, extra = phase(l, h)
@@ -152,16 +148,16 @@ def check(box, narrowed):
         return 0
     small = w == 0 and v[1] <= 50000 and u >= 400000 and l >= 1300000
     sc, k = (100000, 511) if small else best(p, l, u, a, y[1], w, b, v[1])
-    tilt = 43 * U - 18 * h
-    share = min(tilt * u // (25 * U + 180 - 18 * y[0]),
-                tilt * w // (25 * U + 180 - 18 * v[0]))
-    cut = 165629 * share * sc // 200000
+    tilt = 73 * U - 33 * h
+    share = min(tilt * u // (40 * U + 330 - 33 * y[0]),
+                tilt * w // (40 * U + 330 - 33 * v[0]))
+    cut = 481143 * share * sc // 500000
     W = U * extra + cut
     D = max(0, D - cut)
-    S = 206571 * U * sc // 100000
+    S = 467857 * U * sc // 250000 + 288000 * U
     if D <= W:
         return 1 + 8 * k
-    W0 = W + (92416 * u // (U + y[1]) + 92416 * w // (U + v[1])) * U
+    W0 = W + (zy + zv) * U
     C0, C1, C2 = W0 * U, (W - D) * U, (W + S - D) * U
 
     # Triplet supporting planes for fixed probabilities of the three corners.
@@ -186,11 +182,11 @@ def check(box, narrowed):
         g, j = row(w, b, z, Z, alpha, xx, beta, p1, p2)
         if clip:
             f, g = max(f, 0), max(g, 0)
-        h1, l1, c1, m1, t1, r1 = tile(u, a, d, x, X, f, i)
-        h2, l2, c2, m2, t2, r2 = tile(w, b, e, z, Z, g, j)
+        h1, l1, c1, m1, t1, r1, n1 = tile(u, a, d, x, X, f, i)
+        h2, l2, c2, m2, t2, r2, n2 = tile(w, b, e, z, Z, g, j)
         ep = m1 + m2 - c1 - c2
         s0 = C0 - h1 - h2 - c1 - c2 - r1 - r2
-        s1 = C1 + ep + t1 + t2
+        s1 = C1 + ep + n1 + n2
         s2 = C2 + ep - 2 * (h1 + h2)
         shift = 2 * (l1 + l2) + t1 + t2
         if min(shift, s0, s1, s2) >= 0:
@@ -278,8 +274,10 @@ def build(box=start, depth=0):
         return 1, 1, tag
     divisions = [*box[:3], (u, a), (w, b)]
     # Split the widest rescaled interval, emphasizing the two probabilities.
-    weights = (4, 5, 5, 13, 13) if 1460000 < box[0][0] and box[0][1] < 1900000 else (5, 5, 5, 9, 10)
+    weights = (4, 6, 6, 11, 12) if box[0][0] >= 1500000 else (7, 6, 6, 10, 11)
     i = max(range(5), key=lambda j: (divisions[j][1] - divisions[j][0]) * weights[j])
+    if depth < 2:
+        i = 0
     low, high = divisions[i]
     if high - low <= 1 or depth > 105:
         raise ArithmeticError((box, slim, depth))

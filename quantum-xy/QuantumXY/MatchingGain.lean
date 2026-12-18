@@ -5,7 +5,7 @@ import QuantumXY.Series
 noncomputable section
 namespace QuantumXY.Refined
 
-def S (σ : ℝ) : ℝ := J*ρ*σ
+def S (σ : ℝ) : ℝ := J*ρ*σ + 8*(c-c0)
 
 variable {V R : Type*} [Fintype V] [NormedAddCommGroup R] [InnerProductSpace ℝ R] (G : Graph V)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent diagnostics for the 0.742 XY proof.
+"""Independent diagnostics for the 0.743 XY proof.
 
 Gaussian integer operations on the small Pauli matrices are exact.
 Rational arithmetic rechecks the encoded leaf witnesses directly, without
@@ -12,6 +12,8 @@ from math import floor
 from pathlib import Path
 import re
 from verify import Refined as R, require, series
+
+U = 10**6
 
 
 def matmul(a, b):
@@ -92,12 +94,12 @@ def cuts():
             matchings.append(edges)
     for angles in ((0,) * 6, (-1, Q(-1, 2), 0, Q(1, 2), 1, Q(1, 3))):
         t = dict(zip(weights, angles))
-        rates = {e: w * (25 - 18 * t[e]) for e, w in weights.items()}
+        rates = {e: w * (40 - 33 * t[e]) for e, w in weights.items()}
         totals = {i: sum(rates[e] for e in weights if i in e) for i in rows}
         shares = {}
         for i in rows:
             mean = sum(Q(w, rows[i]) * t[e] for e, w in weights.items() if i in e)
-            require(totals[i] == rows[i] * (25 - 18 * mean))
+            require(totals[i] == rows[i] * (40 - 33 * mean))
         for e in weights:
             shares[e] = min(Q(rates[e], totals[i]) for i in e)
         for i in rows:
@@ -136,33 +138,35 @@ def algebra():
                      R.delta * (a - b)**2 * (1 - t) / 4,
                      R.delta * retained * (moment - clipped))
             require(min(parts) >= 0 and R.delta * (rhs - lhs) == sum(parts))
-    # ZZ Schur vertex completion identity.
-    for y in (Q(0), Q(1, 3), Q(1)):
-        for s in (Q(-1), Q(0), Q(1, 2)):
-            b_sq = s * s + Q(1, 5)
-            res = ((y - s)**2 + b_sq - s**2) / (1 + y)
-            lhs = R.h0**2 * y + (2 * R.h0 * R.tau(y) / (1 + y)) * s
-            rhs = R.h0**2 * res + R.zz_cost(y) / (1 + y)
-            gap = ((R.h0 * (y - s) + R.tau(y))**2 + R.h0**2 * (b_sq - s**2)) / (1 + y)
-            require(gap >= 0 and rhs - lhs == gap)
-    # Moving the center in the covariance bound needs no division by 1-z^2.
-    for u, v, z, h in product([Q(k, 3) for k in range(-3, 4)], repeat=4):
-        require((h + 4 * v * v) * (h * (1 - z * z) - 4 * u * u) + (4 * u * v + z * h)**2
-                == h * (h + 4 * v * v - 4 * (u - v * z)**2))
+    # Exact completion of the vertex square, including its constant remainder.
+    require(0 < R.c0 < R.c)
+    for y, s, t in product((Q(0), Q(1, 3), Q(1)), (Q(-1), Q(0), Q(1, 2)),
+                           (Q(-1), Q(0), Q(2, 5))):
+        b = s**2 + Q(1, 5)
+        residual = ((y - s)**2 + b - s**2) / (1 + y)
+        reserve = (b + t) / 2 - s**2 + (s - R.center(y))**2
+        lhs = R.gamma * (1 + 2 * s) + (4 * R.L * reserve / (1 + y) + R.credit(y)) / 2
+        rhs = ((1 - R.c) * R.alpha * (1 + y) + R.c - R.c0 + 2 * R.c0 * s
+               + R.L * (residual - y + s + t / (1 + y)))
+        require(R.credit(y) >= 0 and lhs == rhs)
+    # Check the two contributions to the mass budget, including negative z.
+    for z in (Q(-1), Q(-1, 3), Q(0), Q(1, 3), Q(1)):
+        for x in (Q(-1), Q(0), (1 + z) / 2):
+            omega = max(0, x + (z - 1) / 2)
+            mass = max(omega, x + (abs(z) - 1) / 2)
+            used = R.c0 * (2 * x + abs(z)) + (R.c - R.c0) * (1 + 2 * omega)
+            slack = (R.c0 * (1 + 2 * mass - 2 * x - abs(z))
+                     + 2 * (R.c - R.c0) * (mass - omega))
+            require(slack >= 0 and used + slack == R.c * (1 + 2 * mass))
     # Projection at an arbitrary signed shift, including vanishing residuals.
     for a, b, weight in product((Q(-2), Q(0), Q(1, 3)), (Q(0), Q(3, 5)), (Q(0), Q(2, 5), Q(999999, 10**6))):
         gap = (a + b)**2 - weight * a**2 + weight * b**2 / (1 - weight)
         require(gap == ((1 - weight) * a + b)**2 / (1 - weight))
-    require(R.h0 == R.t0 == -R.t1)
-    for y, q in product((Q(0), Q(1, 2), Q(1)), repeat=2):
-        numerator = max(0, 2 * R.h0 * q - R.h0 * (1 - y) + R.tau(y))**2
-        require(R.zz_credit(y, q) == (numerator / (q * (1 + y)) if q else 0))
-    print("Clipped signed loss, ZZ Schur credit, projection and covariance identities passed")
+    print("Clipped signed loss, vertex credit, split mass and projection identities passed")
 
 
-def audit_cover(root):
-    """Decode the emitted proof tree and recheck all witnesses over rationals."""
-    U = 10**6
+def _cover_decoder():
+    """Build the rational checker from the analytic functions in verify.py."""
     terms = series()
 
     # Reconstruct the verifier's outward grid rounding from rational
@@ -193,32 +197,25 @@ def audit_cover(root):
     def star(l, h):
         lo, hi = Q(l, U), Q(h, U)
 
-        def B(y):
-            return 2 * (R.gamma - R.c) * (1 + y) - R.L * (1 - y)
+        # Reconstruct the mixed Bernstein coefficient from the midpoint
+        # of the unscaled quadratic. This avoids any integer coefficient table.
+        def numerator(y):
+            return 2 * R.P(y) - R.B(y)**2 / (4 * R.L)
 
-        def P_pol(a, b):
-            return ((1 - R.c) * R.alpha * (1 + a) * (1 + b)
-                    - (R.t0 + (R.h0 + R.t1) * a) * (R.t0 + (R.h0 + R.t1) * b)
-                    - R.h0**2 * (a + b) / 2
-                    - R.gamma * (1 + (a + b) / 2) - R.L * (a + b) / 2)
+        mid = (lo + hi) / 2
+        left, right = numerator(lo), numerator(hi)
+        mixed = 2 * numerator(mid) - (left + right) / 2
+        # Each pair gives credit and price slope at one polar point.
+        forms = tuple((n / (1 + y), 2 * R.L / (1 + y))
+                      for n, y in ((left, lo), (mixed, mid), (right, hi)))
+        credit = down(max(0, min(c for c, _ in forms)))
+        return (forms, down(4 * R.L / (1 + hi)), down(R.center(lo)),
+                above(R.center(hi)), credit)
 
-        centers = []
-        for a, b in ((lo, lo), (lo, hi), (hi, hi)):
-            p = P_pol(a, b)
-            require(p > 0)
-            centers.append(4 * p / (B(a) + B(b)))
-        ratios4 = []
-        for a, b, c in ((lo, lo, lo), (lo, lo, hi), (lo, hi, hi), (hi, hi, hi)):
-            n3 = B(a) * B(b) + B(a) * B(c) + B(b) * B(c) - 4 * R.L * (P_pol(a, b) + P_pol(a, c) + P_pol(b, c))
-            d3 = (1 + a) * P_pol(b, c) + (1 + b) * P_pol(a, c) + (1 + c) * P_pol(a, b)
-            require(d3 > 0)
-            ratios4.append(n3 / d3)
-        up = min(2 * R.L / (1 + lo), max(Q(1) / (1 + lo), max(ratios4) / 2))
-        low_s = max(Q(2) / (1 + hi), min(ratios4))
-        center_lo = min(B(lo) / (2 * (R.L + Q(1, 2))), min(centers))
-        center_hi = min(B(hi) / (2 * (R.L + Q(1, 2))), max(centers))
-        z_lo = 4 * R.zeta(hi)
-        return above(up), down(low_s), down(center_lo), above(center_hi), down(z_lo)
+    @lru_cache(65536)
+    def debt(l, h, q_hi):
+        forms = star(l, h)[0]
+        return above(max(0, max(1 + slope * q_hi - c for c, slope in forms)))
 
     @lru_cache(32768)
     def cap(l, h, t):
@@ -249,7 +246,18 @@ def audit_cover(root):
         center = 2 * d * shift * (m if shift >= 0 else M)
         bonus = down(d * strength * max(0, q_lo + m - shift)**2 / 2, U**3)
         risk = above(d * strength * (1 - q_lo)**2 / (4 * (1 - strength)), U**3)
-        return lo, hi, cost, center, bonus, risk
+        # At x=0, z=1 the unused price covers a larger bonus if the
+        # derivative of the quadratic stays below the price slope.
+        end = max(0, q_hi + m - shift)
+        capped = down(d * strength * end**2 / 2, U**3) if 2 * strength * end <= 1 else bonus
+        return lo, hi, cost, center, bonus, risk, capped
+
+    # Check the slope cutoff at equality and one grid step above it.
+    test_row = (Q(1, 4), Q(1, 2), Q(2), Q(1, 2), Q(1, 2), Q(0))
+    at_limit = row(*test_row, Q(1, 2))
+    beyond = row(*test_row, Q(1, 2) + Q(1, U))
+    require(at_limit[4] == Q(9, 32) and at_limit[-1] == Q(1, 2))
+    require(beyond[4] == beyond[-1])
 
     def leaf(box, tag, k, f, g, i, j):
         (l, h), y, v, (u, a), (w, b) = box
@@ -262,9 +270,9 @@ def audit_cover(root):
         b = min(Q(b, U), a, cap(*v, h), above(m / u) if u else Q(1))
         if u > a or w > b or u * w > m:
             return
-        A, d, x, X, zy = star(*y)
-        B, e, z, Z, zv = star(*v)
-        owed = max(0, A * a + B * b - (4 * R.c + zy + zv))
+        # At both z=1 corners the price and credit share a denominator.
+        # Remove the two unit offsets after rounding the combined debts.
+        owed = max(0, debt(*y, a) + debt(*v, b) - 2 - 4 * R.c0)
         if not owed and tag != 2:
             return
         absolute, cash = phase(l, h)
@@ -278,9 +286,9 @@ def audit_cover(root):
             score = down(max(0, R.boost[k] * absolute - s * cost))
         if score and u and w:
             # Primal row means may be 10^-5 below the dual endpoints.
-            tilt = 25 - 18 * (Q(h, U) - 1)
-            share = down(min(tilt * u / (25 - 18 * (Q(y[0], U) - Q(1, 100000))),
-                             tilt * w / (25 - 18 * (Q(v[0], U) - Q(1, 100000)))))
+            tilt = 40 - 33 * (Q(h, U) - 1)
+            share = down(min(tilt * u / (40 - 33 * (Q(y[0], U) - Q(1, 100000))),
+                             tilt * w / (40 - 33 * (Q(v[0], U) - Q(1, 100000)))))
             cut = down(R.J * (1 - R.rho) * share * score / 2, U**2)
             cash += cut
             owed = max(0, owed - cut)
@@ -288,19 +296,22 @@ def audit_cover(root):
             if owed > cash:
                 raise ArithmeticError(f"unpaid cover leaf {box}, index {k}")
             return
-        spec = down(R.J * R.rho * score, U**2)
-        reserve = down(R.zz_credit(Y, u)) + down(R.zz_credit(V, w))
+        spec = down(R.J * R.rho * score + 8 * (R.c - R.c0), U**2)
+        _, d, x, X, cy = star(*y)
+        _, e, z, Z, cv = star(*v)
+        reserve = cy + cv
         first = row(u, a, d, x, X, Q(f, U), Q(i, U))
         second = row(w, b, e, z, Z, Q(g, U), Q(j, U))
-        low, high, cost, center, bonus, risk = (p + q for p, q in zip(first, second))
+        low, high, cost, center, bonus, risk, capped = (p + q for p, q in zip(first, second))
         # The slack decreases in the actual XY correlation. Raise it to
         # (1-z)/2 + omega, then use the upper bill at the three corners.
+        # The slope uses the base bonus. Only (z, omega) = (1, 0) uses the cap.
         gaps = [2 * low + bonus]
         for zz, omega in ((0, 0), (1, 0), (1, 1)):
             xy = Q(1 - zz, 2) + omega
             gaps.append(cash + spec * omega + (reserve - risk) * (1 - zz)
                         + (center - owed) * zz - cost - 2 * high * xy
-                        + bonus * ((1 + zz - 2 * xy) / 2))
+                        + capped * (zz - omega))
         if min(gaps) < 0:
             raise ArithmeticError(f"failed triplet leaf {box}, index {k}, "
                                   f"shifts {(f, g)}, strengths {(i, j)}, slacks {gaps}")
@@ -346,6 +357,12 @@ def audit_cover(root):
     else:
         raise AssertionError("an underfunded triplet witness passed")
 
+    return decode, split
+
+
+def audit_cover(root):
+    """Decode the emitted proof tree and recheck all witnesses over rationals."""
+    decode, split = _cover_decoder()
     # Check that every join in FullCover.lean uses the two indicated subboxes.
     def parse_box(data):
         coords = list(map(int, data.split(',')))

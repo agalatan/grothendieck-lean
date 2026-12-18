@@ -30,14 +30,14 @@ private def dropNum (r : ℕ) : ℕ :=
   40472729058762*r^15
 
 private def endpoint (r x : ℕ) : ℕ :=
-  321953 * ((43687870464000*U^15 + slopeNum r*x) -
+  328354 * ((43687870464000*U^15 + slopeNum r*x) -
     (dropNum r + 627400769536000*U^14*x)) / (100000*671088640000000*U^14)
 
 private def positive (a b : ℕ) : ℕ :=
   let r := max a (min 616400 b)
   min (endpoint r a) (endpoint r b)
 
-private def negative (l : ℕ) : ℕ := 209591403*l / 1000000000
+private def negative (l : ℕ) : ℕ := 213758454*l / 1000000000
 
 /-- Lower bound for J θ times the phase excess. -/
 def ex (l h : ℕ) : ℕ :=
@@ -139,10 +139,10 @@ private lemma support_le {F : ℝ → ℝ} (hf : Phase F) {r t : ℝ} (hr : 0 �
     positivity
 
 private def slope (r : ℕ) : ℝ :=
-  321953 * ((slopeNum r : ℝ) - 627400769536000*U^14) / (100000*671088640000000*U^14)
+  328354 * ((slopeNum r : ℝ) - 627400769536000*U^14) / (100000*671088640000000*U^14)
 
 private def intercept (r : ℕ) : ℝ :=
-  321953 * (43687870464000*(U : ℝ)^15 - dropNum r) / (100000*671088640000000*U^15)
+  328354 * (43687870464000*(U : ℝ)^15 - dropNum r) / (100000*671088640000000*U^15)
 
 set_option maxHeartbeats 1500000 in
 private lemma line_eq (r : ℕ) (x : ℝ) :

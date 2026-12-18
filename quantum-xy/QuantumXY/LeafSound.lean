@@ -76,46 +76,30 @@ private lemma narrow {b : Box} {p : Point} (hp : Inside b p)
   rw [val2_mul]
   exact (mul_le_mul hu hp.rl (val_nonneg _) p.q0).trans hm
 
-private lemma owed_bound {b : Box} {p : Point} (ha : p.q ≤ val b.a) (hd : p.r ≤ val b.d)
-    (hu : 2*K p.y/(1+p.y) ≤ val (upper b.yl b.yh))
-    (hw : 2*K p.v/(1+p.v) ≤ val (upper b.vl b.vh))
-    (hzy : val (fourZetaLo b.yh) ≤ 4*zeta p.y)
-    (hzv : val (fourZetaLo b.vh) ≤ 4*zeta p.v) :
-    price p.y p.q + price p.v p.r - 4*(c + zeta p.y + zeta p.v) ≤ val2 b.owed := by
-  have hq := mul_le_mul hu ha p.q0 (val_nonneg _)
-  have hr := mul_le_mul hw hd p.r0 (val_nonneg _)
-  rw [← val2_mul] at hq hr
-  have hh : upper b.yl b.yh * b.a + upper b.vl b.vh * b.d ≤
-      b.owed + (278000 + fourZetaLo b.yh + fourZetaLo b.vh)*U := by
-    unfold Box.owed
-    omega
-  have h := val2_le_iff.mpr hh
-  unfold price c
-  simp only [val2, val_eq, Nat.cast_add, Nat.cast_mul, U] at h hq hr hzy hzv ⊢
-  push_cast at h hq hr
-  linarith only [h, hq, hr, hzy, hzv]
+private lemma owed_bound {b : Box} {p : Point} (hp : Inside b p)
+    (hy : b.yh ≤ U) (hv : b.vh ≤ U) :
+    price p.y (val b.a) + price p.v (val b.d) - 4*c0 - credit p.y - credit p.v ≤ val2 b.owed := by
+  have hq := debt_bound hp.yl hp.yh hy (le_refl (val b.a))
+  have hr := debt_bound hp.vl hp.vh hv (le_refl (val b.d))
+  let m := debtHi b.yl b.yh b.a + debtHi b.vl b.vh b.d
+  have h : m ≤ m - 2060000 + 2060000 := by omega
+  have hh := val_mono h
+  change _ ≤ val2 ((m - 2060000)*U)
+  rw [val2_mul, val_one, mul_one]
+  simp only [val_eq, Nat.cast_add, c0] at hh hq hr ⊢
+  have hm : (m:ℝ) = (debtHi b.yl b.yh b.a : ℝ) + (debtHi b.vl b.vh b.d : ℝ) := by
+    simp only [m, Nat.cast_add]
+  push_cast at hh
+  linarith only [hm, hh, hq, hr]
 
-private lemma reserve_one {u i : ℕ} {q y : ℝ} (hu : val u ≤ q) (hi : y ≤ val i)
-    (hy : 0 ≤ y) :
-    val (92416*u/(U+i)) ≤ zzCredit y q := by
-  have hq := (val_nonneg u).trans hu
-  rw [zzCredit_eq y q hq]
-  have hp : 0 < 1+y := by linarith
-  apply (le_div_iff₀ hp).mpr
-  have hh : ((92416*u/(U+i) : ℕ) : ℝ) * (U+i) ≤ ((92416*u : ℕ) : ℝ) := by
-    exact_mod_cast Nat.div_mul_le_self (92416*u) (U+i)
-  refine (mul_le_mul_of_nonneg_left (add_le_add_right hi 1) (val_nonneg _)).trans ?_
-  simp only [val_eq, U] at hu hh ⊢
-  push_cast at hh ⊢
-  linarith only [hu,hh]
-
-private lemma reserve_bound {b : Box} {p : Point} (hp : Inside b p) (hu : val b.u ≤ p.q) :
-    val2 b.reserve ≤ zzCredit p.y p.q + zzCredit p.v p.r := by
-  have h := add_le_add (reserve_one hu hp.yh p.y0) (reserve_one hp.rl hp.vh p.v0)
-  refine le_trans (le_of_eq ?_) h
-  simp only [Box.reserve, val2, val_eq, Nat.cast_mul, Nat.cast_add, U]
-  push_cast
-  ring
+private lemma reserve_bound {b : Box} {p : Point}
+    (hy : val (creditLo b.yl b.yh) ≤ credit p.y)
+    (hv : val (creditLo b.vl b.vh) ≤ credit p.v) :
+    val2 b.reserve ≤ credit p.y + credit p.v := by
+  unfold Box.reserve
+  rw [val2_mul, val_one, mul_one]
+  simp only [val_eq, Nat.cast_add, add_div]
+  exact add_le_add (by simpa only [val_eq] using hy) (by simpa only [val_eq] using hv)
 
 private lemma bid_bound {b : Box} {p : Point} (k : ℕ) (hp : Inside b p)
     (hu : val b.u ≤ p.q) (ha : p.q ≤ val b.a) (hd : p.r ≤ val b.d)
@@ -141,9 +125,9 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
   let k := if code % 8 = 0 then 0 else (code >>> 3) % 512
   simp only [leaf, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨hy, hv⟩, ht⟩, h⟩ := h
-  obtain ⟨h₁, h₂, h₃, h₃', hzy, h₄⟩ := star_bounds hp.yl hp.yh hy ht p.q0 p.side
+  obtain ⟨h₂, h₃, h₃', hzy, h₄⟩ := star_bounds hp.yl hp.yh hy ht p.q0 p.side
     (triangle p.q0 p.y0 hp.th p.tri)
-  obtain ⟨h₅, h₆, h₇, h₇', hzv, h₈⟩ := star_bounds hp.vl hp.vh hv ht p.r0 p.side'
+  obtain ⟨h₆, h₇, h₇', hzv, h₈⟩ := star_bounds hp.vl hp.vh hv ht p.r0 p.side'
     (triangle p.r0 p.v0 hp.th p.tri')
   obtain ⟨hu, ha, hd, hm⟩ := narrow hp h₄ h₈
   rcases h with ((h|h)|h)|h
@@ -151,7 +135,7 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
   · exact (not_lt_of_ge (val_le_iff.mp (hp.rl.trans hd)) h).elim
   · exact (not_lt_of_ge hm h).elim
   have hq : p.q ≤ 1 := by linarith only [p.side, p.y1]
-  have hD := owed_bound ha hd h₁ h₅ hzy hzv
+  have hD := owed_bound hp hy hv
   obtain ⟨hc, he⟩ := phase_bounds hp.tl hp.th ht
   intro a v ha1 hv1 ha0 hv0 x z V Y hz hz1 hx hV hY
   have hj : b.yl ≤ U := (val_le_iff.mp (hp.yl.trans hp.yh)).trans hy
@@ -163,7 +147,7 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
     have hh : b.owed ≤ b.due k + b.cut k := by unfold Box.due; omega
     simpa only [val2, Nat.cast_add, add_div] using val2_le_iff.mpr hh
   have hcut := mul_le_mul_of_nonneg_right hdue hz
-  have hZ := reserve_bound hp hu
+  have hZ := reserve_bound (p := p) (b := b) hzy hzv
   have hD' := mul_le_mul_of_nonneg_right hD hz
   have hr := mul_le_mul_of_nonneg_right hZ (sub_nonneg.mpr hz1)
   have hs' := mul_le_mul_of_nonneg_right hs (singlet_bounds hx).1
@@ -173,12 +157,16 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
       ⟨hp.rl, hd, h₆, h₇, h₇', p.order.trans hq, p.v0⟩
     have hm := triplet_sound (D := b.due k) (W := b.cash k) (S := specLo (b.value k))
       hF hG hz hz1 hx hV hY h
+    change val2 (b.due k)*z ≤ _ + (price p.y (val b.a) - price p.y p.q +
+      (price p.v (val b.d) - price p.v p.r))*z at hm
     linarith only [hm,hD',hr,hs',hw,hcut]
   · have hh : b.due k ≤ b.cash k := of_decide_eq_true h
     have hV0 : 0 ≤ V := by simpa using hV 0 0 le_rfl zero_lt_one
     have hY0 : 0 ≤ Y := by simpa using hY 0 0 le_rfl zero_lt_one
     have hsz := mul_nonneg (val2_nonneg (specLo (b.value k))) (singlet_bounds hx).1
-    linarith only [hD', hcut, mul_le_of_le_one_right (val2_nonneg (b.due k)) hz1,
+    have mono {y q r : ℝ} (hy : 0 ≤ y) (h : q ≤ r) : price y q*z ≤ price y r*z :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h (by unfold L; positivity)) hz
+    linarith only [hD', mono p.y0 ha, mono p.v0 hd, hcut, mul_le_of_le_one_right (val2_nonneg (b.due k)) hz1,
       val2_le_iff.mpr hh, hw, hr, hs', hsz, mul_nonneg (scale_pos p.y0).le hV0,
       mul_nonneg (scale_pos p.v0).le hY0, mul_nonneg (val2_nonneg b.reserve) (sub_nonneg.mpr hz1)]
 

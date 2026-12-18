@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical stress tests for the 0.742 XY proof. Requires NumPy and SciPy.
+"""Numerical stress tests for the 0.743 XY proof. Requires NumPy and SciPy.
 These tests use direct diagonalization and small-graph dynamic programming.
 They approximate the SDP and continuous angular moments on positive-degree
 graphs. The finite sampler's error budget is checked separately in verify.py.
@@ -13,7 +13,7 @@ from verify import Refined as R, abs_scale
 
 alpha, abs_scale = float(R.alpha), float(abs_scale)
 c, L, gamma, target = map(float, (R.c, R.L, R.gamma, R.target))
-h0, t0, t1 = map(float, (R.h0, R.t0, R.t1))
+c0 = float(R.c0)
 delta, theta, rho, prob = map(float, (R.delta, R.theta, R.rho, R.prob))
 loss, boost = np.array(R.loss, dtype=float), np.array(R.boost, dtype=float)
 rng = np.random.default_rng(20261213)
@@ -169,33 +169,28 @@ def check(W):
 
     # Tilt only the auxiliary rates, leaving the optimized profit unchanged.
     zz = z[I, J_idx]
-    rates = w * (25 - 18 * t)
+    rates = w * (40 - 33 * t)
     row_rates = np.bincount(np.r_[I, J_idx], weights=np.tile(rates, 2), minlength=n)
     share = rates / np.maximum(row_rates[I], row_rates[J_idx])
-    tilt = np.minimum(q / (25 - 18 * y[I]), qp / (25 - 18 * y[J_idx])) * (25 - 18 * t)
+    tilt = np.minimum(q / (40 - 33 * y[I]), qp / (40 - 33 * y[J_idx])) * (40 - 33 * t)
     cut = share * (1 + zz) / 2
     singlet = np.maximum(0, (2 * x + zz - 1) / 2)
     cut_lb, singlet_lb = dot(potential * cut), dot(potential * singlet)
     enhanced = baseline + (1 - rho) * cut_lb + rho * singlet_lb
 
-    # Check the strengthened ZZ Schur dual and triplet reserve on the actual top state.
-    tau = t0 + t1 * y
-    zz_cost = (h0 * y + tau)**2 + h0**2 * y
-    zeta = 0.5 * h0**2 + h0 * tau / (1 + y)
-    credit = 4 * h0**2 * (q / (1 + y[I]) + qp / (1 + y[J_idx]))
-    zz_slack = np.sum(d * zz_cost / (1 + y)) / 2 - dot((zeta[I] + zeta[J_idx]) * zz)
+    # Evaluate the retained vertex remainder on the actual maximizing state.
     gram = np.diag(W @ G @ W) / d**2
     variance = 2 * gram + 2 * (W**2 * z).sum(axis=1) / d**2 - 4 * s**2
-    P_vec = (1 - c) * alpha * (1 + y)**2 - zz_cost - gamma * (1 + y) - L * y
-    B_vec = (2 * gamma - 2 * c) * (1 + y) - L * (1 - y)
-    K_vec = np.maximum(.5, B_vec**2 / (4 * P_vec) - L)
-    center = B_vec / (2 * (L + K_vec))
+    P_vec = (1 - c) * alpha * (1 + y)**2 - (gamma - c + c0) * (1 + y) - L * y
+    B_vec = (2 * gamma - 2 * c0) * (1 + y) - L * (1 - y)
+    center = B_vec / (4 * L)
+    credit = 2 * (P_vec - B_vec**2 / (8 * L)) / (1 + y)
 
     def covariance(i, u):
         return (1 - zz**2) * variance[i] - 4 * (s[i] * zz - u * x)**2
 
     reserve = variance / 4 + (s - center)**2
-    scale = 4 * K_vec / (1 + y)
+    scale = 4 * L / (1 + y)
     triplet = (1 + zz - 2 * x) / 4
 
     def projected(i, u):
@@ -213,11 +208,11 @@ def check(W):
 
     first, second = projected(I, q), projected(J_idx, qp)
     debt = scale[I] * (q * zz / 2 - first) + scale[J_idx] * (qp * zz / 2 - second)
-    paid = (4 * c * np.abs(zz) + 4 * (zeta[I] + zeta[J_idx]) * zz + credit * (1 - zz)
+    paid = (4 * c0 * np.abs(zz) + 8 * (c - c0) * singlet + credit[I] + credit[J_idx]
             + 4 * (1 - c) * (theta * excess + potential * ((1 - rho) * cut + rho * singlet)))
     residual = ((y - s)**2 + gram - s**2) / (1 + y)
-    vertex = ((1 - c) * alpha * (1 + y) - zz_cost / (1 + y)
-              + 2 * c * s + L * (residual - y + s) + K_vec * (W**2 * z).sum(axis=1) / (d**2 * (1 + y))
+    vertex = ((1 - c) * alpha * (1 + y) + (c - c0)
+              + 2 * c0 * s + L * (residual - y + s) + L * (W**2 * z).sum(axis=1) / (d**2 * (1 + y))
               - gamma * (1 + 2 * s) - scale * reserve / 2)
 
     # The dyadic coin has a 24-bit cutoff. Include the two moment tolerances.
@@ -231,14 +226,14 @@ def check(W):
         "SDP comparison": r - p,
         "Bell bound": (zz - 2 * x + 1).min(),
         "singlet matching": tier - dot(2 * x + np.abs(zz)),
-        "ZZ Schur": zz_slack,
-        "ZZ Schur with credit": zz_slack - dot(credit * (1 - zz)) / 4,
+        "singlet mass": tier - 1 - 2 * dot(singlet),
+        "vertex credit": credit.min(),
         "variance": variance.min(),
         "Schur": 2 * (r - p) - np.sum(np.diag(S @ G @ S) / (Y + d)),
         "dual minor": (y[I] * y[J_idx] - q * qp).min(),
         "first endpoint": (1 - y[I]**2 - 2 * q * (1 - y[I] * t)).min(),
         "second endpoint": (1 - y[J_idx]**2 - 2 * qp * (1 - y[J_idx] * t)).min(),
-        "vertex cap": L - K_vec.max(),
+        "vertex identity": -np.max(np.abs(vertex - credit / 2)),
         "first covariance": covariance(I, q).min(),
         "second covariance": covariance(J_idx, qp).min(),
         "triplet probability": min(triplet.min(), 1 - triplet.max()),
@@ -252,7 +247,7 @@ def check(W):
         "signed loss": signed_slack.min(),
         "signed identity": -np.max(np.abs(delta * signed_slack - signed_parts)),
         "zero bid": potential.min(),
-        "tilted row sums": -np.max(np.abs(row_rates - d * (25 - 18 * y))),
+        "tilted row sums": -np.max(np.abs(row_rates - d * (40 - 33 * y))),
         "tilted share identity": -np.max(np.abs(share - tilt)),
         "tilted cut profit": profit - cut_lb,
         "singlet profit": profit - singlet_lb,

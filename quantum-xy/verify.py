@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact scalar and finite-budget checks for the 0.742 XY theorem.
+"""Exact scalar and finite-budget checks for the 0.743 XY theorem.
 
 The cover generator is replayed in read-only mode. Lean checks the cover's
 soundness. The older 0.7224 interval proof runs as a separate regression.
@@ -19,12 +19,11 @@ abs_scale = Q(6366197, 10000000)
 class Refined:
     """Parameters of QuantumXY.Refined and the finite mixture coin."""
     alpha = Q(9349, 10000)
-    c, L = Q(695, 10000), Q(8065, 10000)
-    gamma, target = Q(74201, 100000), Q(742, 1000)
-    h0, t0, t1 = Q(152, 1000), Q(152, 1000), Q(-152, 1000)
-    rho, delta = Q(555, 1000), Q(135, 1000)
+    c, c0, L = Q(51, 1000), Q(15, 1000), Q(859, 1000)
+    gamma, target = Q(74301, 100000), Q(743, 1000)
+    rho, delta = Q(493, 1000), Q(135, 1000)
     J, theta = 4 * (1 - c), 1 - delta
-    prob = Q(1166017, 2**24)
+    prob = Q(855639, 2**24)
     indices = range(270)
     loss = tuple(Q(2 * k * k, 1000000 + k * k) for k in indices)
     boost = tuple(Q(2000 * k, 1000000 + k * k) for k in indices)
@@ -38,21 +37,23 @@ class Refined:
         return s * Refined.unit_cost(s, t)
 
     @staticmethod
-    def tau(y):
-        return Refined.t0 + Refined.t1 * y
+    def P(y):
+        R = Refined
+        return (1 - R.c) * R.alpha * (1 + y)**2 - (R.gamma - R.c + R.c0) * (1 + y) - R.L * y
 
     @staticmethod
-    def zz_cost(y):
-        return (Refined.h0 * y + Refined.tau(y))**2 + Refined.h0**2 * y
+    def B(y):
+        R = Refined
+        return 2 * (R.gamma - R.c0) * (1 + y) - R.L * (1 - y)
 
     @staticmethod
-    def zeta(y):
-        return Refined.h0**2 / 2 + Refined.h0 * Refined.tau(y) / (1 + y)
+    def center(y):
+        return Refined.B(y) / (4 * Refined.L)
 
     @staticmethod
-    def zz_credit(y, q):
-        # The affine shift is zero for this choice of h0, t0, t1.
-        return 4 * Refined.h0**2 * q / (1 + y)
+    def credit(y):
+        R = Refined
+        return 2 * (R.P(y) - R.B(y)**2 / (8 * R.L)) / (1 + y)
 
     @staticmethod
     def curve(t):
@@ -182,27 +183,24 @@ def triangle():
     """
     R = Refined
     t = y = q = Q(1, 2)
-    p = (1 - R.c) * R.alpha * (1 + y)**2 - R.zz_cost(y) - R.gamma * (1 + y) - R.L * y
-    b = 2 * (R.gamma - R.c) * (1 + y) - R.L * (1 - y)
-    kappa = max(Q(1, 2), b**2 / (4 * p) - R.L)
-    center = b / (2 * (R.L + kappa))
-    scale = 4 * kappa / (1 + y)
-    debt = scale * q - 4 * (R.c + 2 * R.zeta(y))
-    credit = 2 * R.zz_credit(y, q)
+    center = R.center(y)
+    scale = 4 * R.L / (1 + y)
+    credit = 2 * R.credit(y)
+    debt = scale * q - 4 * R.c0 - credit
     bids = [gain * R.curve(t) - 2 * (1 / q - 1) * R.charge(s, y)
             for s, gain in zip(R.loss, R.boost)]
     require(bids.index(max(bids)) == 269)
     score = max(bids)
     excess = sum(v * t**i for i, v in enumerate(series()))
-    share = (25 - 18 * t) * q / (25 - 18 * y)
+    share = (40 - 33 * t) * q / (40 - 33 * y)
     require(share == Q(1, 2))
     cut = R.J * (1 - R.rho) * share * score / 2
     cash = R.J * R.theta * excess + cut
     debt -= cut
-    spec = R.J * R.rho * score
+    spec = R.J * R.rho * score + 8 * (R.c - R.c0)
 
     # At x = z = 1/3, the old covariance term alone leaves a deficit,
-    # even with the ZZ credit, for these lower bounds and these constants.
+    # even with the vertex credit, for these lower bounds and these constants.
     x = z = Q(1, 3)
     old = cash + credit * (1 - z) - debt * z + 2 * scale * (center * z - q * x)**2
     require(old < -Q(26, 1000))
@@ -223,18 +221,18 @@ def verify():
     R = Refined
     require(0 < R.c < 1 and 0 < R.rho < 1 and 0 < R.theta < 1)
     require(0 < R.alpha - R.delta / 4 < 1 and R.alpha <= alpha)
-    require(0 < R.zeta(1) <= R.zeta(0) <= R.c / 2)
-    require(R.h0 == R.t0 == -R.t1 and 4 * R.h0**2 == Q(92416, 1000000))
+    require(0 < R.c0 < R.c and 8 * (R.c - R.c0) == Q(288, 1000))
+    require(R.target - Q(742, 1000) == Q(1, 1000))
     require(R.gamma - R.target == Q(1, 100000))
-    require(R.target - Q(7401, 10000) == Q(19, 10000))
-    require(R.target - Q(7350, 10000) == Q(70, 10000))
-    require(R.target - Q(7336, 10000) == Q(84, 10000))
+    require(R.target - Q(7401, 10000) == Q(29, 10000))
+    require(R.target - Q(7350, 10000) == Q(80, 10000))
+    require(R.target - Q(7336, 10000) == Q(94, 10000))
     require(R.delta * (R.alpha - Q(1, 2)) >= R.theta * (1 - R.alpha))
-    require(R.target - Q(7301, 10000) == Q(119, 10000))
-    require(R.target - Q(7224, 10000) == Q(196, 10000))
-    require(R.target - Q(7210, 10000) == Q(210, 10000))
-    require(R.target - Q(5, 7) == Q(1940, 70000))
-    require(R.target - Q(6851, 10000) == Q(569, 10000))
+    require(R.target - Q(7301, 10000) == Q(129, 10000))
+    require(R.target - Q(7224, 10000) == Q(206, 10000))
+    require(R.target - Q(7210, 10000) == Q(220, 10000))
+    require(R.target - Q(5, 7) == Q(2010, 70000))
+    require(R.target - Q(6851, 10000) == Q(579, 10000))
     for k in R.indices:
         a, b = R.loss[k], R.boost[k]
         require(0 <= a <= R.delta and 0 <= b <= 1)
@@ -269,24 +267,24 @@ def verify():
         diff = increment / ((2 * k + 1) * (2 * k + 3))
         require(diff == expected)
         increment += diff
-    require(R.J * R.theta == Q(321953, 100000))
-    require(R.J * R.theta * (1 - R.alpha) == Q(209591403, 1000000000))
-    require(R.J * (1 - R.rho) == Q(165629, 100000))
-    require(R.J * R.rho == Q(206571, 100000))
+    require(R.J * R.theta == Q(328354, 100000))
+    require(R.J * R.theta * (1 - R.alpha) == Q(213758454, 1000000000))
+    require(R.J * (1 - R.rho) / 2 == Q(481143, 500000))
+    require(R.J * R.rho == Q(467857, 250000))
 
-    # K(y) = max(1/2, B(y)^2/(4P(y))-L) lies in [1/2, L].
-    zz_poly = add(mul([R.t0, R.h0 + R.t1], [R.t0, R.h0 + R.t1]), [Q(0), R.h0**2])
-    p = add(mul((1 - R.c) * R.alpha, [1, 2, 1]), mul(-1, zz_poly), [-R.gamma, -R.gamma - R.L])
-    b = add(mul(2 * (R.gamma - R.c), [1, 1]), [-R.L, R.L])
-    require(R.L >= Q(1, 2))
-    # Integer Bernstein data used in StarBounds.lean. The middle coefficient
-    # of the polar form is half the linear coefficient of the diagonal.
-    require([20 * 10**6 * v for v in p] == [2096209, 2 * 1682349, 17398489])
-    require([10**6 * v for v in b] == [538520, 2151520])
-    require(4 * R.zeta(0) == Q(138624, 10**6))
-    require(8 * R.zeta(1) == Q(138624 - 46208, 10**6))
-    check("Vertex denominator", p, Q(0), Q(1), Q(2096209, 20 * 10**6))
-    check("Vertex cap", add(mul(8 * R.L, p), mul(-1, b, b)), Q(0), Q(1), Q(0))
+    # Check every coefficient of the endpoint formula, including the
+    # positive unit offset used by the natural-number debt bound.
+    p = add(mul((1 - R.c) * R.alpha, [1, 2, 1]),
+            mul(R.c - R.c0 - R.gamma, [1, 1]), [0, -R.L])
+    b = add(mul(2 * (R.gamma - R.c0), [1, 1]), [-R.L, R.L])
+    require(mul(171800 / (4 * R.L), b) == [29851, 115751])
+    num = add(mul(2, p), mul(-1 / (4 * R.L), b, b))
+    den = 8590000000
+    require(mul(den, num) == add(mul(1844147317, [1, 2, 1]),
+                                  mul(-2 * 3509015000, [1, 1]), 7378810000))
+    require(2 * R.L * den == 14757620000 and 4 * R.L * 10**6 == 3436000)
+    check("Vertex credit numerator", num, Q(0), Q(1), Q(0))
+    check("Offset minus credit numerator", add([1, 1], mul(-1, num)), Q(0), Q(1), Q(0))
 
     triangle()
 
@@ -308,9 +306,9 @@ def verify():
     require(0 <= R.prob - R.c < Q(1, 2**24))
     mixture = 3 * (R.prob - R.c) + (1 - R.c) * 2 * moment
     padding = 3 * (1 + R.target) / 10**8
-    require(mixture == Q(44787499, 163840000000000) and mixture < reserve / 2)
-    require(padding == Q(52260, 10**12) and padding < reserve / 2)
-    print("PASS  0.742 menu, ZZ credit, Gaussian moments, vertex bounds and finite error budget", flush=True)
+    require(mixture == Q(59924957, 163840000000000) and mixture < reserve / 2)
+    require(padding == Q(52290, 10**12) and padding < reserve / 2)
+    print("PASS  0.743 menu, vertex credit, Gaussian moments, vertex bounds and finite error budget", flush=True)
 
 
 def legacy():
