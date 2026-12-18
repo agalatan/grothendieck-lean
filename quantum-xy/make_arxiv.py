@@ -12,7 +12,7 @@ from subprocess import check_output
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
-REV = "1d7cd15ddbd7582f6e1d93d3ca7eefbe33760241"
+REV = "9a70645cdf1d017415fd6182c284e13e83fd9a3c"
 SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")
 DECL = re.compile(r"^(?:(?:noncomputable|protected) )?(?:theorem|lemma|def|abbrev|structure|class) ([\w.]+)")
 
