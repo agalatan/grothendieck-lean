@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: >-
+  If you use this repository, please cite it as below. The papers that
+  it accompanies are listed under "references"; cite the paper that
+  states the result you use.
+title: "grothendieck-lean: bounds on the complex Grothendieck constant, formalized in Lean 4"
+type: software
+authors:
+  - family-names: Galatan
+    given-names: Alin
+repository-code: "https://github.com/agalatan/grothendieck-lean"
+license: Apache-2.0
+keywords:
+  - Grothendieck inequality
+  - complex Grothendieck constant
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - Gaussian chaos
+  - quantum XY Hamiltonian
+references:
+  - type: article
+    title: "Haagerup's Value Is a Strict Upper Bound for the Complex Grothendieck Constant"
+    authors:
+      - family-names: Galatan
+        given-names: Alin
+    year: 2026
+    doi: 10.5281/zenodo.25148967
+    notes: "Paper and Lean package in haagerup-article/."
+  - type: article
+    title: "Sharp moment comparisons for Gaussian chaoses"
+    authors:
+      - family-names: Galatan
+        given-names: Alin
+    year: 2026
+    doi: 10.5281/zenodo.25166224
+    notes: "Paper and Lean package in janson-chaos/."
+  - type: article
+    title: "Beyond 5/7 for the quantum XY Hamiltonian"
+    authors:
+      - family-names: Galatan
+        given-names: Alin
+    year: 2026
+    doi: 10.5281/zenodo.25166176
+    notes: "Paper and Lean package in quantum-xy/. The Zenodo record holds the 0.7210 version of 13 December 2026; the folder holds the current one."
