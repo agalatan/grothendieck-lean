@@ -308,15 +308,22 @@ REQUIRED = {
 }
 
 
+def unique(rows, kind):
+    """Fail closed if a second record would overwrite an earlier one."""
+    result = {}
+    for name, value in rows:
+        if name in result:
+            raise ValueError(f"duplicate {kind} for {name}")
+        result[name] = value
+    return result
+
+
 def parse(text):
     """Map each reported theorem to the set of its axioms."""
     flat = " ".join(text.split())
-    reports = {}
-    for name, body in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", flat):
-        reports[name] = {a.strip() for a in body.split(",") if a.strip()}
-    for name in re.findall(r"'([^']+)' does not depend on any axioms", flat):
-        reports[name] = set()
-    return reports
+    rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", flat)
+    return unique(((name, {a.strip() for a in body.split(",") if a.strip()})
+                   for name, body in rows), "axiom report")
 
 
 def paper_errors(tex):
@@ -357,14 +364,17 @@ def main():
     if len(sys.argv) > 2:
         sys.exit(__doc__)
     text = pathlib.Path(sys.argv[1]).read_text() if len(sys.argv) == 2 else sys.stdin.read()
-    reports = parse(text)
+    try:
+        reports = parse(text)
+        modules = unique(re.findall(r"Audited module (\S+) declarations (\d+)", text), "module audit")
+    except ValueError as exc:
+        sys.exit(str(exc))
     requested = re.findall(r"^#print axioms (\S+)", (HERE / "Axioms.lean").read_text(), re.M)
     errors = paper_errors(PAPER.read_text())
     expected_modules = {"QuantumXY"} | {
         ".".join(path.relative_to(HERE).with_suffix("").parts)
         for path in (HERE / "QuantumXY").rglob("*.lean")
     }
-    modules = dict(re.findall(r"Audited module (\S+) declarations (\d+)", text))
     for module in sorted(expected_modules - modules.keys()):
         errors.append(f"no full declaration audit for {module}")
     for module in sorted(modules.keys() - expected_modules):

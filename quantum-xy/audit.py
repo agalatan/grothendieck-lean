@@ -11,6 +11,7 @@ from itertools import product
 from math import floor
 from pathlib import Path
 import re
+from check_axioms import PAPER
 from verify import Refined as R, require, series
 
 U = 10**6
@@ -99,6 +100,14 @@ def pair():
             def wedge(L):
                 return max(0, 1-abs(x)/L + Q(abs(x)-x, 2))
 
+            if n == 200:
+                # The plotted curves are affine on each side of zero. Check
+                # their values at both endpoints, zero and every switch.
+                require((L0, L1, -L0/(1-L0), -L1/(1-L1)) ==
+                        (Q(2, 11), Q(5, 11), -Q(2, 9), -Q(5, 6)))
+                require(offer(u) == Q(5, 13)*abs(x))
+                require(offer(u/2) == Q(80*abs(x) + 25*(2-x), 429))
+                require(offer(Q(0)) == Q(2-x, 13))
             reward = max(offer(u), offer(u/2), offer(Q(0)))
             require(reward == gain*abs(x) + h0*wedge(L0) + h1*wedge(L1))
     print(f"All {len(R.indices)} profiles passed the polarization and angular reward checks")
@@ -429,7 +438,7 @@ def audit_cover(root):
     require(len(roots) == 1 and set(trees) == set(roots))
     box, n = trees[roots[0]]
     require(box == ((0, 2 * U),) + ((0, U),) * 4)
-    manuscript = (root.parent / "main.tex").read_text()
+    manuscript = PAPER.read_text()
     require(f"{n:,}".replace(",", r"\,") + "$ leaves" in manuscript)
     print(f"All {n:,} leaves and their joins passed the rational replay")
 
@@ -465,15 +474,25 @@ def legacy_strips(root):
 def article_regressions():
     """Reject missing proof links as well as typos in mathematical sections."""
     from check_axioms import paper_errors
-    from make_arxiv import check_links, proof_links
+    from make_arxiv import REV, check_links, proof_links
     check_links()
-    tex = Path(__file__).with_name("main.tex").read_text()
+    tex = PAPER.read_text()
     require(not paper_errors(tex))
     # Compare the public Lean statement independently of the typeset formula.
     lean = Path(__file__).with_name("QuantumXY.lean").read_text()
     statement = lean.split("theorem finite_guarantee ", 1)[1].split(":= by", 1)[0]
     ratio = re.search(r"(\d+)\s*/\s*(\d+)\s*\*\s*W\.energy ψ ≤ meanRun", statement)
     require(ratio and Q(int(ratio[1]), int(ratio[2])) == R.target)
+    readme = Path(__file__).with_name("README.md").read_text()
+    intro = readme.split("\n## ", 1)[0]
+    percentage = re.search(r"([\d.]+)% of the optimum", intro)
+    fraction = re.search(r"\\frac\{(\d+)\}\{(\d+)\}\\langle\\psi,", intro)
+    headline = re.search(r"\*\*([\d.]+) approximation\*\*", intro)
+    title = re.search(r"a \$([\d.]+)\$ approximation", tex)
+    require(percentage and Q(percentage[1]) == 100 * R.target)
+    require(fraction and Q(int(fraction[1]), int(fraction[2])) == R.target)
+    require(headline and title and Q(headline[1]) == Q(title[1]) == R.target)
+    require("/tree/" + REV + "/quantum-xy" in readme)
     # Read the decimal constants as fractions so missing leading zeros
     # or a stale coefficient in a displayed formula cannot pass silently.
     fields = re.search(r"\\gamma=([\d.]+),\\quad L=([\d.]+),\\quad c=([\d.]+),\\quad "
@@ -534,6 +553,13 @@ def audit_regressions():
             require(error in p.stderr)
 
     check(clean)
+    # In particular, a later clean line must never hide an unapproved axiom.
+    check(f"'{names[0]}' depends on axioms: [extraAxiom]\n" + clean,
+          f"duplicate axiom report for {names[0]}")
+    check(clean + f"'{names[0]}' does not depend on any axioms\n",
+          f"duplicate axiom report for {names[0]}")
+    check(clean + f"Audited module {modules[0]} declarations 2\n",
+          f"duplicate module audit for {modules[0]}")
     check(clean + "Axioms.lean:1:1: error(lean.unknownIdentifier): unknown theorem\n",
           "Lean emitted an error")
     check(clean.replace(f"Audited module {modules[-1]} declarations 1\n", ""),
