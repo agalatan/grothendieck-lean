@@ -205,6 +205,7 @@ REQUIRED = {
     "QuantumXY.Dyadic.enough",
     "QuantumXY.Dyadic.from_counts",
     "QuantumXY.Dyadic.table",
+    "QuantumXY.Dyadic.prefix_table",
     "QuantumXY.Dyadic.atom",
     "QuantumXY.Dyadic.dominate",
     "QuantumXY.Dyadic.compare",
