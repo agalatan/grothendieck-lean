@@ -2,20 +2,20 @@
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Main Lean theorems](QuantumXY.lean) · [CI workflow](https://github.com/agalatan/grothendieck-lean/blob/master/.github/workflows/quantum-xy.yml) · [License](#license)
 
-The current manuscript proves **0.7301**. The earlier published
+The current manuscript proves **0.7336**. The earlier published
 [0.7210 paper on Zenodo](https://doi.org/10.5281/zenodo.25166177) (13 December 2026)
 and its [Lean proof](https://github.com/agalatan/grothendieck-lean/tree/9849070de80ed78ba6964723dc73aa940c5e2d7c/quantum-xy)
 remain available separately.
 
-We give a randomized **0.7301 approximation** for the antiferromagnetic quantum XY
+We give a randomized **0.7336 approximation** for the antiferromagnetic quantum XY
 Hamiltonian. On any finite loopless graph with nonnegative weights, it produces a
 pure state on blocks of one or two qubits. Its **expected energy is at least
-73.01% of the optimum**. For the Hamiltonian below, Lean proves the comparison
+73.36% of the optimum**. For the Hamiltonian below, Lean proves the comparison
 simultaneously for every complex unit input state $\psi$.
 
 ```math
 H_w = \frac12\sum_{i,j}w_{ij}(I-X_iX_j-Y_iY_j),\qquad
-\mathbb E\langle\Phi,H_w\Phi\rangle\ \ge\ \frac{7301}{10000}\langle\psi,H_w\psi\rangle.
+\mathbb E\langle\Phi,H_w\Phi\rangle\ \ge\ \frac{7336}{10000}\langle\psi,H_w\psi\rangle.
 ```
 
 The sum counts each orientation. The same ratio holds for $H_w/2$.
@@ -46,14 +46,14 @@ and [Apte, Lee, Marwaha, Parekh and Sud](https://doi.org/10.4230/LIPIcs.ESA.2025
 for Quantum Max Cut. Section 2 of the paper gives the two matching objectives for XY.
 Figure 1 shows how pairing changes the energy on the surrounding edges.
 
-[Lean checks the exact differences](QuantumXY.lean) of $1107/70000$ above $5/7$
-(about **1.5814 percentage points**) and $9/200$ above
+[Lean checks the exact differences](QuantumXY.lean) of $169/8750$ above $5/7$
+(about **1.9314 percentage points**) and $97/2000$ above
 [Eriksson's 0.68510](https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/)
-(**4.50 percentage points**).
+(**4.85 percentage points**).
 
 ## How the approximation ratio evolved
 
-The final eight rows track the development of this proof.
+The final nine rows track the development of this proof.
 
 | Date | Result and method | Ratio |
 | --- | --- | ---: |
@@ -67,38 +67,43 @@ The final eight rows track the development of this proof.
 | 13 Dec 2026 | [Zenodo paper](https://doi.org/10.5281/zenodo.25166177) reweights the residual inequality, interpolates two edge bounds and proves the finite sampling guarantee. | 0.7210 |
 | 13 Dec 2026 | [One strength](https://github.com/agalatan/grothendieck-lean/blob/585aa6b895837b653c414fc03eef48a9f8faffbb/quantum-xy/main.pdf#page=11) retains both endpoint variables in the low-gain estimate and uses a stronger absolute phase bound. | 0.7220 |
 | 17 Dec 2026 | [Two strengths](https://github.com/agalatan/grothendieck-lean/blob/6eff84ef41d2d6601bfd8110011e3ec7b26b87e9/quantum-xy/main.pdf#page=11) selects the more profitable of two strengths per edge. | 0.7224 |
-| 17 Dec 2026 | [This proof](main.pdf#page=9) combines a covariance bound with two estimates for the same matching and a choice of 261 strengths. | **0.7301** |
+| 17 Dec 2026 | [Star covariance](https://github.com/agalatan/grothendieck-lean/blob/e693cd9bd641067a5b9e469366dacceeedadc463/quantum-xy/main.pdf#page=9) combines a covariance bound with two estimates for the same matching and a choice of 261 strengths. | 0.7301 |
+| 18 Dec 2026 | [This proof](main.pdf#page=9) adds the $-Z_iZ_j$ vector-SDP Schur bound, the $|z_{ij}|$ singlet credit, per-profile quadratic attenuation fees over 270 strengths, and degree-10 absolute-moment bounds. | **0.7336** |
 
-## What takes the guarantee past 0.73
+## What takes the guarantee past 0.733
 
 A pair gains energy on its own edge and changes every edge touching it.
-For each candidate pair we compare **261 rational scores**, one for each
-$u=k/1000$ with $0\le k\le260$. The gain coefficient is $2u/(1+u^2)$
-and the polarization loss is $2u^2/(1+u^2)$. Only the best score goes into
+For each candidate pair we compare **270 rational scores**, one for each
+$u=k/1000$ with $0\le k\le269$. The gain coefficient is $2u/(1+u^2)$
+and the polarization loss is $2u^2/(1+u^2)$, with each profile charged only its own
+quadratic attenuation fee. Only the best score goes into
 the matching problem. The zero option makes every score nonnegative.
 
 The key change in the proof is how it handles an input with strong correlations.
-A [covariance inequality](QuantumXY/Covariance.lean) limits the contribution of
-one edge relative to the sum of interactions at the same vertex. We also
-bound the same matching profit twice, by a [packing argument](QuantumXY/Packing.lean)
+Because $z_{ij}=-\langle J_i\psi,J_j\psi\rangle$ is itself a negative unit-vector Gram
+correlation, the [dual Schur inequality](QuantumXY/CovarianceBudget.lean) bounds $-Z_iZ_j$
+against vertex dual surpluses, while the [unweighted singlet bound](QuantumXY/Budgets.lean)
+credits $|z_{ij}|$. In addition, a [covariance inequality](QuantumXY/Covariance.lean)
+limits the contribution of one edge relative to the sum of interactions at the same vertex,
+and we bound the same matching profit twice, by a [packing argument](QuantumXY/Packing.lean)
 and by [weighting the singlet bound with the edge scores](QuantumXY/WeightedGain.lean).
 The algorithm still solves just two matching problems.
 
 The resulting [local inequality](QuantumXY/Uniform.lean) has five real variables.
-Lean checks the integer arithmetic in a subdivision with 93,182 leaves, proves that
+Lean checks the integer arithmetic in a subdivision with 211,054 leaves, proves that
 the boxes cover the domain, then applies the inequality to an arbitrary input state.
-The intermediate coefficient **0.73011** leaves room for approximate vectors,
-finite random words and removal of the padding. The final **0.7301** is
-**0.77 percentage points** above the two-strength version and **0.91 points**
-above the circulated paper.
+The intermediate coefficient **0.73361** leaves room for approximate vectors,
+finite random words and removal of the padding. The final **0.7336** is
+**0.35 percentage points** above the 0.7301 star-covariance bound, **1.12 points** above
+the two-strength version and **1.26 points** above the circulated Zenodo paper.
 
 ## What Lean checks
 
-[Appendix A](main.pdf#page=20) links the main results to their statements in the
-[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/e693cd9bd641067a5b9e469366dacceeedadc463/quantum-xy).
+[Appendix A](main.pdf#page=21) links the main results to their statements in the
+[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/f39e95f318eed324c4f668d21d427c2734e18fb9/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
 The two earlier lemmas `Pauli.certified_score` and `Pauli.primal_score` preserve
-the 0.7224 comparison for reference. The 0.7301 proof uses
+the 0.7224 comparison for reference. The 0.7336 proof uses
 [`Refined.global_gain`](QuantumXY/GlobalGain.lean) and
 [`Refined.uniform`](QuantumXY/Uniform.lean).
 
