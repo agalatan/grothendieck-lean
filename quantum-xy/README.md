@@ -235,6 +235,9 @@ and needs no Python output.
   leaf with exact rational arithmetic (about ten minutes). It also tests the Pauli and matching
   identities, the article links and the rejection of invalid axiom reports.
 
+Both take `--no-cover` to skip the subdivision; the rest takes seconds. CI replays
+the subdivision only when the cover, its generator or its checkers changed.
+
 The optional `python3 test_graphs.py` compares the analysis with numerical
 diagonalization on small graphs using NumPy and SciPy. These tests are separate
 from the proof.

@@ -11,6 +11,7 @@ from itertools import product
 from math import floor
 from pathlib import Path
 import re
+import sys
 from check_axioms import PAPER
 from verify import Refined as R, require, series
 
@@ -541,11 +542,16 @@ def audit_regressions():
 
 
 if __name__ == "__main__":
+    if set(sys.argv[1:]) - {"--no-cover"}:
+        sys.exit("usage: python3 audit.py [--no-cover]")
     root = Path(__file__).resolve().parent
     pauli()
     pair()
     cuts()
     algebra()
-    audit_cover(root / "QuantumXY")
+    # The replay of every leaf takes most of the time. It is needed only when the
+    # committed cover, its generator or its checker changed.
+    if "--no-cover" not in sys.argv[1:]:
+        audit_cover(root / "QuantumXY")
     article_regressions()
     audit_regressions()
