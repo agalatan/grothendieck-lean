@@ -8,42 +8,6 @@ of the positive part of the interval. -/
 
 namespace QuantumXY.Refined.Cert
 
-/-- The even degree-10 polynomial at the point nearest zero, rounded down. -/
-def ph (l h : ℕ) : ℕ :=
-  let x := max (l-U) (U-h)
-  6366197 * (1091475*U^10 + 363825*x^2*U^8 + 97020*x^4*U^6 +
-    44352*x^6*U^4 + 25344*x^8*U^2 + 16384*x^10) / (10914750000000*U^9)
-
-/- For k = 0,...,7 multiply (31415926/40000000)*coeff k by the
-common denominator 671088640000000. The (2k+1) and 2k factors give
-the slope and minus the intercept of the tangent to t^(2k+1). -/
-private def slopeNum (r : ℕ) : ℕ :=
-  527071776342016*U^14 + 197651916128256*r^2*U^12 +
-  123532447580160*r^4*U^10 + 90075743027200*r^6*U^8 +
-  70934647633920*r^8*U^6 + 58521084297984*r^10*U^4 +
-  49812589610784*r^12*U^2 + 43363638277245*r^14
-
-private def dropNum (r : ℕ) : ℕ :=
-  131767944085504*r^3*U^12 + 98825958064128*r^5*U^10 +
-  77207779737600*r^7*U^8 + 63053020119040*r^9*U^6 +
-  53200985725440*r^11*U^4 + 45980851948416*r^13*U^2 +
-  40472729058762*r^15
-
-private def endpoint (r x : ℕ) : ℕ :=
-  333544 * ((43687870464000*U^15 + slopeNum r*x) -
-    (dropNum r + 627400769536000*U^14*x)) / (100000*671088640000000*U^14)
-
-private def positive (a b : ℕ) : ℕ :=
-  let r := max a (min 616400 b)
-  min (endpoint r a) (endpoint r b)
-
-private def negative (l : ℕ) : ℕ := 217137144*l / 1000000000
-
-/-- Lower bound for J θ times the phase excess. -/
-def ex (l h : ℕ) : ℕ :=
-  if h ≤ U then negative l else if U ≤ l then positive (l-U) (h-U)
-  else min (negative l) (positive (l-U) (h-U))
-
 noncomputable section
 
 private lemma floor_val (n d : ℕ) (hd : 0 < d) :
@@ -153,7 +117,7 @@ private lemma line_eq (r : ℕ) (x : ℝ) :
 
 private lemma endpoint_le (r x : ℕ) :
     val (endpoint r x) ≤ max 0 (intercept r + slope r * val x) := by
-  unfold endpoint
+  dsimp only [endpoint, Nat.add_eq, Nat.mul_eq, Nat.sub_eq, Nat.pow_eq, div_eq]
   rcases le_total (43687870464000*U^15 + slopeNum r*x)
     (dropNum r + 627400769536000*U^14*x) with h | h
   · rw [Nat.sub_eq_zero_of_le h, mul_zero, Nat.zero_div, val_zero]
@@ -200,7 +164,7 @@ theorem phase_bounds {l h : ℕ} {t : ℝ} (hl : val l ≤ 1+t) (hh : 1+t ≤ va
     have hu := val_mono hh'
     norm_num [val_eq, U] at hu hh
     linarith
-  unfold ex
+  dsimp only [ex, Nat.sub_eq]
   by_cases hn : h ≤ U
   · rw [ite_eq_left hn]
     exact negative_le hl ht (by linarith only [hh, val_mono hn, val_one])

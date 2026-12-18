@@ -1,4 +1,5 @@
-import QuantumXY.IntegerCheck
+import QuantumXY.TripletTest
+import QuantumXY.CertBase
 
 namespace QuantumXY.Refined.Cert
 noncomputable section

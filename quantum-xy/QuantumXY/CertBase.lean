@@ -1,10 +1,13 @@
+import QuantumXY.IntegerCheck
 import QuantumXY.Vertex
 
 /-! Common denominator and the degree-10 rational absolute-moment polynomial. -/
 noncomputable section
 namespace QuantumXY.Refined.Cert
 
-def U : ℕ := 1000000
+/-- Expose the usual division notation when reasoning about the integer bounds. -/
+theorem div_eq {x y : ℕ} : Nat.div x y = x / y := rfl
+
 def val (n : ℕ) : ℝ := (n : ℝ) / U
 lemma val_eq (n : ℕ) : val n = (n:ℝ)/1000000 := by norm_num [val, U]
 lemma val_nonneg (n : ℕ) : 0 ≤ val n := by rw [val_eq]; positivity
