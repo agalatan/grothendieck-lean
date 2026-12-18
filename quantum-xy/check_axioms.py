@@ -23,6 +23,7 @@ REQUIRED = {
     "QuantumXY.vertex",
     "QuantumXY.negative_phase",
     "QuantumXY.excess_nonneg",
+    "QuantumXY.Refined.excess_nonneg",
     "QuantumXY.edge_scalar",
     "QuantumXY.phase_floor",
     "QuantumXY.edge_cost",

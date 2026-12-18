@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical stress tests for the XY proof. Requires NumPy and SciPy.
+"""Numerical stress tests for the 0.7350 XY proof. Requires NumPy and SciPy.
 These tests use direct diagonalization and small-graph dynamic programming.
 They approximate the SDP and continuous angular moments on positive-degree
 graphs. The finite sampler's error budget is checked separately in verify.py.
@@ -132,12 +132,22 @@ def check(W):
         chosen[i, j] = 1
     selected = chosen[I, J_idx]
     local = np.bincount(np.r_[I, J_idx], weights=np.tile(selected * attenuation, 2), minlength=n)
-    polarization = (1 - local[I] + selected * attenuation) * (1 - local[J_idx] + selected * attenuation)
+    a, b = local[I] - selected * attenuation, local[J_idx] - selected * attenuation
+    polarization = (1 - a) * (1 - b)
     # First six positive terms of the absolute cosine series.
     absolute = (2 / np.pi) * poly
     fixed_lb = 1 + dot(polarization * F + selected * gain * absolute)
     r, p = dot(t), dot(x)
-    excess = 1 + F - alpha * (1 + t)
+    # Clip only the baseline. The physical energy still uses the full F,
+    # which can be strictly larger than t on negatively correlated edges.
+    clipped = np.minimum(F, t)
+    excess = 1 + clipped - alpha * (1 + t)
+    signed_slack = (a * unit_cost(a, t) + b * unit_cost(b, t)
+                    + (1 - theta) * excess - clipped + polarization * F)
+    signed_parts = ((delta - a) * (delta - b) * excess
+                    + a * b * (delta * (alpha - .5) * (1 + t) - theta * excess)
+                    + delta * (a - b)**2 * (1 - t) / 4
+                    + delta * polarization * (F - clipped))
     baseline = alpha * (1 + r) + theta * dot(excess)
 
     # The clock and reweighted singlet estimates apply to the same profit.
@@ -190,6 +200,10 @@ def check(W):
         "second covariance": covariance(J_idx, qp).min(),
         "edge balance": (paid - debt).min(),
         "loss cap": delta - local.max(),
+        "clipped surplus": excess.min(),
+        "clipped cap": ((1 - alpha) * (1 + t) - excess).min(),
+        "signed loss": signed_slack.min(),
+        "signed identity": -np.max(np.abs(delta * signed_slack - signed_parts)),
         "zero bid": potential.min(),
         "clock profit": profit - clock_lb,
         "singlet profit": profit - singlet_lb,

@@ -84,7 +84,7 @@ private lemma owed_bound {b : Box} {p : Point} (ha : p.q ≤ val b.a) (hd : p.r 
   have hr := mul_le_mul hw hd p.r0 (val_nonneg _)
   rw [← val2_mul] at hq hr
   have hh : upper b.yl b.yh * b.a + upper b.vl b.vh * b.d ≤
-      b.owed + (432000 + fourZetaLo b.yh + fourZetaLo b.vh)*U := by
+      b.owed + (384000 + fourZetaLo b.yh + fourZetaLo b.vh)*U := by
     unfold Box.owed
     omega
   have h := val2_le_iff.mpr hh

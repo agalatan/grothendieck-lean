@@ -29,8 +29,8 @@ def gain (p l u a yh w b vh k : ℕ) : ℕ :=
     (n - m) / (10000*d*d)
 
 def prob (u w : ℕ) : ℕ := u*w*U/(U*(u+w)-u*w)
-def cashLo (e u w sc : ℕ) : ℕ := U*e + 28321*prob u w*sc/12500
-def specLo (sc : ℕ) : ℕ := 16279*U*sc/12500
+def cashLo (e u w sc : ℕ) : ℕ := U*e + 34691*prob u w*sc/15625
+def specLo (sc : ℕ) : ℕ := 21809*U*sc/15625
 
 noncomputable section
 
@@ -232,14 +232,14 @@ private lemma prob_le {u w : ℕ} {q r : ℝ} (hq : val u ≤ q) (hr : val w ≤
   linarith only [he]
 
 private lemma cash_bound (e u w sc : ℕ) :
-    val2 (cashLo e u w sc) ≤ val e + 28321/12500 * (val (prob u w) * val sc) := by
-  have hm := floor_le (28321*prob u w*sc) 12500
+    val2 (cashLo e u w sc) ≤ val e + 34691/15625 * (val (prob u w) * val sc) := by
+  have hm := floor_le (34691*prob u w*sc) 15625
   simp only [cashLo, U, val2, val_eq]
   push_cast at hm ⊢
   linarith only [hm]
 
-private lemma spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 16279/12500 * val sc := by
-  have hm := floor_le (16279*U*sc) 12500
+private lemma spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 21809/15625 * val sc := by
+  have hm := floor_le (21809*U*sc) 15625
   simp only [specLo, U, val2, val_eq] at hm ⊢
   push_cast at hm
   linarith only [hm]

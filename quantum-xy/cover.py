@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the cuts and witnesses for the 0.7336 covariance proof.
+"""Reproduce the cuts and witnesses for the 0.7350 covariance proof.
 
 Run with --check to compare with the committed sources without writing.
 The search uses directed integer rounding as in Section 7 of the paper.
@@ -14,10 +14,10 @@ import sys
 U = 1000000
 cache = lru_cache(maxsize=None)
 
-C0, C1, C2 = 915868, 659333, 8325838
-BN0, BN1 = 478220, 2024220
-Z0, Z1 = 111210, 56430
-FOUR_C, KMIN_U, L_U = 432000, 250000, 773000
+C0, C1, C2 = 1064796, 707666, 8360496
+BN0, BN1 = 510020, 2046020
+Z0, Z1 = 104904, 3720
+FOUR_C, KMIN_U, L_U = 384000, 250000, 768000
 A_ALPHA, K_MAX = 9334, 269
 D_SER = 671088640000000
 
@@ -37,7 +37,7 @@ def phase(l, h):
         1091475 * U**10 + 363825 * x**2 * U**8 + 97020 * x**4 * U**6
         + 44352 * x**6 * U**4 + 25344 * x**8 * U**2 + 16384 * x**10
     ) // (10914750000000 * U**9)
-    neg = 5420907 * l // 31250000
+    neg = 6509817 * l // 31250000
     if h <= U:
         return ph, neg
     a, b = max(0, l - U), h - U
@@ -50,7 +50,7 @@ def phase(l, h):
     def fun(t):
         return 44694503424000 * U**15 + p * t - s - 626394136576000 * U**14 * t
 
-    pos = 16279 * max(0, min(fun(a), fun(b))) // (6250 * D_SER * U**14)
+    pos = 19549 * max(0, min(fun(a), fun(b))) // (6250 * D_SER * U**14)
     return ph, (pos if l >= U else min(pos, neg))
 
 
@@ -73,8 +73,8 @@ def star(l, h):
         lo_list.append(diff // d3)
     up = min(1 + 2 * L_U * U // (U + l), max(1 + 2 * KMIN_U * U // (U + l), max(up_list)))
     lo = max(4 * KMIN_U * U // (U + h), min(lo_list))
-    mid_lo = min(B(l) // 2046000, min(centers))
-    mid_hi = min(1 + B(h) // 2046000, 1 + max(centers))
+    mid_lo = min(B(l) // 2036000, min(centers))
+    mid_hi = min(1 + B(h) // 2036000, 1 + max(centers))
     z_lo = (Z0 * U - Z1 * h) // (U + h)
     return up, lo, mid_lo, mid_hi, z_lo
 
@@ -141,8 +141,8 @@ def check(box, narrowed):
         return 0
     sc, k = best(p, l, u, a, y[1], w, b, v[1])
     prob = u * w * U // (U * (u + w) - u * w) if w else 0
-    W = U * extra + 28321 * prob * sc // 12500
-    S = 16279 * U * sc // 12500
+    W = U * extra + 34691 * prob * sc // 15625
+    S = 21809 * U * sc // 15625
     if D <= W:
         return 1 + 8 * k
     if W <= 2:
@@ -297,7 +297,8 @@ def build(box=start, depth=0):
     if tag is not None:
         return 1, 1, tag
     divisions = [*box[:3], (u, a), (w, b)]
-    weights = (6, 9, 4 + 10 * b // U, 14, 12)
+    # Split the widest rescaled interval, emphasizing the two probabilities.
+    weights = (7, 6, 5, 14, 19)
     i = max(range(5), key=lambda j: (divisions[j][1] - divisions[j][0]) * weights[j])
     low, high = divisions[i]
     if high - low <= 1 or depth > 105:

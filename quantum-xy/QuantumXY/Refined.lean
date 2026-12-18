@@ -6,29 +6,35 @@ variance detected by the incident ZZ correlation. -/
 noncomputable section
 namespace QuantumXY.Refined
 
-def c : ℝ := 108/1000
-def L : ℝ := 773/1000
-def γ : ℝ := 73361/100000
+def c : ℝ := 96/1000
+def L : ℝ := 768/1000
+def γ : ℝ := 73501/100000
 def J : ℝ := 4*(1-c)
-def ρ : ℝ := 365/1000
+def ρ : ℝ := 386/1000
 def δ : ℝ := 135/1000
-def θ : ℝ := 1-2*δ
+def θ : ℝ := 1-δ
 def α : ℝ := 9334/10000
-def h0 : ℝ := 165/1000
-def t0 : ℝ := 86/1000
-def t1 : ℝ := -168/1000
+def h0 : ℝ := 186/1000
+def t0 : ℝ := 48/1000
+def t1 : ℝ := -98/1000
 
 def tau (y : ℝ) : ℝ := t0 + t1*y
 def zzCost (y : ℝ) : ℝ := (h0*y + tau y)^2 + h0^2*y
 def zeta (y : ℝ) : ℝ := h0^2/2 + h0*tau y/(1+y)
-def excess (F : ℝ → ℝ) (t : ℝ) : ℝ := 1 + F t - α*(1+t)
+/-- Capping the signed moment at the input correlation bounds the surplus
+by (1-α)(1+t), even for nearly antipodal inputs. -/
+def excess (F : ℝ → ℝ) (t : ℝ) : ℝ := 1 + min (F t) t - α*(1+t)
 
 lemma excess_nonneg {F : ℝ → ℝ} (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
     0 ≤ excess F t := by
   have h := QuantumXY.excess_nonneg hf ht ht'
   unfold QuantumXY.excess QuantumXY.α at h
   unfold excess α
-  linarith only [h, ht]
+  rcases le_total (F t) t with he | he
+  · rw [min_eq_left he]
+    linarith only [h, ht]
+  · rw [min_eq_right he]
+    linarith only [ht]
 
 theorem zeta_bounds {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
     0 ≤ zeta y ∧ zeta y ≤ c/2 := by
@@ -59,7 +65,7 @@ lemma K_upper (y : ℝ) (hy : 0 ≤ y) : K y ≤ L := by
   have hp := P_pos y hy
   refine max_le (by norm_num [L]) (sub_le_iff_le_add.mpr ((div_le_iff₀ (by positivity)).mpr ?_))
   unfold B P zzCost tau c α h0 t0 t1 γ L
-  linarith only [sq_nonneg (y-532/1000), sq_nonneg (y-534/1000)]
+  linarith only [sq_nonneg (y-640/1000), sq_nonneg (y-641/1000)]
 
 theorem square (y s : ℝ) (hy : 0 ≤ y) :
     (L+K y)*(s-center y)^2 ≤ (L+K y)*s^2-B y*s+P y := by

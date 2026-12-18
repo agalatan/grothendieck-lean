@@ -6,6 +6,7 @@ import QuantumXY
 #print axioms QuantumXY.vertex
 #print axioms QuantumXY.negative_phase
 #print axioms QuantumXY.excess_nonneg
+#print axioms QuantumXY.Refined.excess_nonneg
 #print axioms QuantumXY.edge_scalar
 #print axioms QuantumXY.phase_floor
 #print axioms QuantumXY.edge_cost

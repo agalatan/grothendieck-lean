@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent diagnostics for the 0.7336 XY proof.
+"""Independent diagnostics for the 0.7350 XY proof.
 
 Gaussian integer operations on the small Pauli matrices are exact.
 Rational arithmetic rechecks the encoded leaf witnesses directly, without
@@ -94,16 +94,30 @@ def clocks():
 
 
 def algebra():
-    # Per-profile quadratic fees pay for the product of two different losses
-    # via (a - b)^2 * (1 - t) / 4 >= 0, including unmatched endpoints (loss zero).
-    for a, b in product([R.loss[i] for i in (0, 1, 130, 268, 269)] + [R.delta], repeat=2):
-        for t, ex in product([Q(-1), Q(1)], [Q(0), Q(1)]):
-            base = R.alpha * (1 + t) - 1
-            lhs = (a + b - a * b) * (base + ex)
+    # The clipped excess ranges from zero to (1-alpha)(1+t). Check
+    # signed_loss after multiplication by delta, with unmatched vertices,
+    # unequal losses, both clipping branches and the antipodal endpoints.
+    require(R.theta == 1 - R.delta and 1 - R.alpha <= R.delta / 2)
+    losses = [R.loss[i] for i in (0, 1, 130, 268, 269)] + [R.delta]
+    for t in (Q(-1), Q(-999999, 1000000), Q(-1, 2), Q(0), Q(2, 5), Q(1)):
+        base = R.alpha * (1 + t) - 1
+        moments = [t]
+        if -1 < t < 0:
+            moments.append(t / 2)
+        elif 0 < t < 1:
+            moments.extend([base, (base + t) / 2])
+        for a, b, moment in product(losses, losses, moments):
+            clipped = min(moment, t)
+            ex = clipped - base
+            require(0 <= ex <= (1 - R.alpha) * (1 + t))
+            retained = (1 - a) * (1 - b)
+            lhs = clipped - retained * moment
             rhs = R.charge(a, t) + R.charge(b, t) + (1 - R.theta) * ex
-            parts = ((2 * R.delta - a - b + a * b) * ex, a * b * (base + (1 - t) / 2),
-                     (a - b)**2 * (1 - t) / 4)
-            require(min(parts) >= 0 and rhs - lhs == sum(parts))
+            parts = ((R.delta - a) * (R.delta - b) * ex,
+                     a * b * (R.delta * (R.alpha - Q(1, 2)) * (1 + t) - R.theta * ex),
+                     R.delta * (a - b)**2 * (1 - t) / 4,
+                     R.delta * retained * (moment - clipped))
+            require(min(parts) >= 0 and R.delta * (rhs - lhs) == sum(parts))
     # ZZ Schur vertex completion identity.
     for y in (Q(0), Q(1, 3), Q(1)):
         for s in (Q(-1), Q(0), Q(1, 2)):
@@ -117,7 +131,7 @@ def algebra():
     for u, v, z, h in product([Q(k, 3) for k in range(-3, 4)], repeat=4):
         require((h + 4 * v * v) * (h * (1 - z * z) - 4 * u * u) + (4 * u * v + z * h)**2
                 == h * (h + 4 * v * v - 4 * (u - v * z)**2))
-    print("Per-profile signed loss, ZZ Schur vertex identity and covariance identities passed")
+    print("Clipped signed loss, ZZ Schur vertex identity and covariance identities passed")
 
 
 def audit_cover(root):
@@ -137,7 +151,8 @@ def audit_cover(root):
             r = max(start, min(Q(6164, 10000), hi))
             value = sum(a * r**j for j, a in enumerate(terms))
             slope = sum(j * a * r**(j - 1) for j, a in enumerate(terms) if j)
-            bounds.append(max(0, value + min(slope * (t - r) for t in (start, hi))))
+            tangent = value + min(slope * (t - r) for t in (start, hi))
+            bounds.append(max(0, min(tangent, (1 - R.alpha) * (1 + start))))
         return absolute, R.J * R.theta * min(bounds)
 
     @lru_cache(None)
@@ -262,8 +277,8 @@ def audit_cover(root):
         require((x, y) == tuple(split(box, int(axis), int(pivot))) and name not in trees)
         trees[name] = box, n + m
     root_name = re.search(r"theorem full_cover : Cover root := (\w+)", text)[1]
-    require(trees == {root_name: (((0, 2 * U),) + ((0, U),) * 4, 211054)})
-    print("All 211,054 leaves and their joins passed the rational replay")
+    require(trees == {root_name: (((0, 2 * U),) + ((0, U),) * 4, 645785)})
+    print("All 645,785 leaves and their joins passed the rational replay")
 
 
 def legacy_strips(root):

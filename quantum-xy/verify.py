@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact scalar and finite-budget checks for the 0.7336 XY theorem.
+"""Exact scalar and finite-budget checks for the 0.7350 XY theorem.
 
 The cover generator is replayed in read-only mode. Lean checks the cover's
 soundness. The older 0.7224 interval proof runs as a separate regression.
@@ -19,12 +19,12 @@ abs_scale = Q(6366197, 10000000)
 class Refined:
     """Parameters of QuantumXY.Refined and the finite mixture coin."""
     alpha = Q(9334, 10000)
-    c, L = Q(108, 1000), Q(773, 1000)
-    gamma, target = Q(73361, 100000), Q(7336, 10000)
-    h0, t0, t1 = Q(165, 1000), Q(86, 1000), Q(-168, 1000)
-    rho, delta = Q(365, 1000), Q(135, 1000)
-    J, theta = 4 * (1 - c), 1 - 2 * delta
-    prob = Q(1811940, 2**24)
+    c, L = Q(96, 1000), Q(768, 1000)
+    gamma, target = Q(73501, 100000), Q(7350, 10000)
+    h0, t0, t1 = Q(186, 1000), Q(48, 1000), Q(-98, 1000)
+    rho, delta = Q(386, 1000), Q(135, 1000)
+    J, theta = 4 * (1 - c), 1 - delta
+    prob = Q(1610613, 2**24)
     indices = range(270)
     loss = tuple(Q(2 * k * k, 1000000 + k * k) for k in indices)
     boost = tuple(Q(2000 * k, 1000000 + k * k) for k in indices)
@@ -58,9 +58,10 @@ class Refined:
         )
 
     @staticmethod
-    def choose(value, fee):
+    def choose(value, fee, quadratic=0):
         # max returns the first maximizing index in ascending order.
-        return max(Refined.indices, key=lambda k: Refined.boost[k] * value - Refined.loss[k] * fee)
+        return max(Refined.indices, key=lambda k:
+                   Refined.boost[k] * value - Refined.loss[k] * (fee + quadratic * Refined.loss[k]))
 
 
 # Keep the original module-level API for the historical refinement.py replay.
@@ -173,12 +174,14 @@ def verify():
     require(0 < R.c < 1 and 0 < R.rho < 1 and 0 < R.theta < 1)
     require(0 < R.alpha - R.delta / 4 < 1 and R.alpha <= alpha)
     require(0 < R.zeta(1) <= R.zeta(0) <= R.c / 2)
-    require(R.gamma > R.target > Q(7301, 10000))
-    require(R.target - Q(7301, 10000) == Q(7, 2000))
-    require(R.target - Q(7224, 10000) == Q(7, 625))
-    require(R.target - Q(7210, 10000) == Q(63, 5000))
-    require(R.target - Q(5, 7) == Q(169, 8750))
-    require(R.target - Q(6851, 10000) == Q(97, 2000))
+    require(R.gamma > R.target > Q(7336, 10000))
+    require(R.target - Q(7336, 10000) == Q(7, 5000))
+    require(R.delta * (R.alpha - Q(1, 2)) >= R.theta * (1 - R.alpha))
+    require(R.target - Q(7301, 10000) == Q(49, 10000))
+    require(R.target - Q(7224, 10000) == Q(63, 5000))
+    require(R.target - Q(7210, 10000) == Q(7, 500))
+    require(R.target - Q(5, 7) == Q(29, 1400))
+    require(R.target - Q(6851, 10000) == Q(499, 10000))
     for k in R.indices:
         a, b = R.loss[k], R.boost[k]
         require(0 <= a <= R.delta and 0 <= b <= 1)
@@ -187,6 +190,10 @@ def verify():
             # At the boundary between two adjacent profiles use the lower index.
             slope = (b - R.boost[k - 1]) / (a - R.loss[k - 1])
             require(R.choose(Q(1), slope) == k - 1)
+            # Exercise the actual quadratic fee as well. This shift keeps
+            # entries k-1 and k tied while lowering every other bid.
+            fee = slope - a - R.loss[k - 1]
+            require(R.choose(Q(1), fee, Q(1)) == k - 1)
     require(R.choose(Q(0), Q(0)) == 0 and R.choose(Q(1), Q(0)) == 269)
     require(Q(2 * 270 * 270, 1000000 + 270 * 270) > R.delta)
 
@@ -200,17 +207,17 @@ def verify():
         diff = increment / ((2 * k + 1) * (2 * k + 3))
         require(diff == expected)
         increment += diff
-    require(R.J * R.theta == Q(16279, 6250))
-    require(R.J * R.theta * (1 - R.alpha) == Q(5420907, 31250000))
-    require(R.J * (1 - R.rho) == Q(28321, 12500))
-    require(R.J * R.rho == Q(16279, 12500))
+    require(R.J * R.theta == Q(19549, 6250))
+    require(R.J * R.theta * (1 - R.alpha) == Q(6509817, 31250000))
+    require(R.J * (1 - R.rho) == Q(34691, 15625))
+    require(R.J * R.rho == Q(21809, 15625))
 
     # K(y) = max(1/4, B(y)^2/(4P(y))-L) lies in [1/4, L].
     zz_poly = add(mul([R.t0, R.h0 + R.t1], [R.t0, R.h0 + R.t1]), [Q(0), R.h0**2])
     p = add(mul((1 - R.c) * R.alpha, [1, 2, 1]), mul(-1, zz_poly), [-R.gamma, -R.gamma - R.L])
     b = add(mul(2 * (R.gamma - R.c), [1, 1]), [-R.L, R.L])
     require(R.L >= Q(1, 4))
-    check("Vertex denominator", p, Q(0), Q(1), Q(915868, 10**7))
+    check("Vertex denominator", p, Q(0), Q(1), Q(1064796, 10**7))
     check("Vertex cap", add(mul(8 * R.L, p), mul(-1, b, b)), Q(0), Q(1), Q(0))
 
     # The residual enters twice. The cover remainder costs 800000/4,
@@ -230,7 +237,7 @@ def verify():
     require(0 <= R.prob - R.c < Q(1, 2**24))
     require(3 * (R.prob - R.c) + (1 - R.c) * 2 * moment < reserve / 2)
     require(3 * (1 + R.target) / 10**8 < reserve / 2)
-    print("PASS  0.7336 menu, ZZ Schur bounds, Gaussian moments, vertex bounds and finite error budget", flush=True)
+    print("PASS  0.7350 menu, ZZ Schur bounds, Gaussian moments, vertex bounds and finite error budget", flush=True)
 
 
 def legacy():
