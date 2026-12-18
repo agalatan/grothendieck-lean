@@ -2,12 +2,13 @@
 
 [Read the paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [License](#license)
 
-Published on Zenodo: [doi:10.5281/zenodo.25166225](https://doi.org/10.5281/zenodo.25166225).
-Version 1 of the record (13 December 2026) holds the PDF and the Lean package of
-[revision `c59299c42`](https://github.com/agalatan/grothendieck-lean/tree/c59299c42a0284e6827dafdfe16dd059dd862555/janson-chaos).
-The paper in this folder cites the Lean sources of
-[revision `29fb43b22`](https://github.com/agalatan/grothendieck-lean/tree/29fb43b22ecaecafcccc784c5c8f5f2edd2b3bd3/janson-chaos):
-the same statements and mathematics, with shorter Lean proofs and revised docstrings.
+Published on Zenodo: [doi:10.5281/zenodo.25365616](https://doi.org/10.5281/zenodo.25365616)
+(version 2, 18 December 2026). It holds the paper in this folder and the Lean package of
+[revision `29fb43b22`](https://github.com/agalatan/grothendieck-lean/tree/29fb43b22ecaecafcccc784c5c8f5f2edd2b3bd3/janson-chaos),
+the revision the paper cites.
+[Version 1](https://doi.org/10.5281/zenodo.25166225) (13 December 2026) holds the Lean package of
+[revision `c59299c42`](https://github.com/agalatan/grothendieck-lean/tree/c59299c42a0284e6827dafdfe16dd059dd862555/janson-chaos):
+the same statements and mathematics, with longer Lean proofs and older docstrings.
 
 The paper gives a standalone proof of the sharp moment comparisons for real,
 vector and complex Gaussian chaoses. It proves strictness even for countably
