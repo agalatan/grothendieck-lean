@@ -559,8 +559,8 @@ theorem from_estimates {w : V → V → ℚ} (hw : ∀ i j, (w i j : ℝ) = W.w 
       Rational.objective w b (Rational.score w (Chord.nearest t))) :
     let v := Chord.rows (Chord.nearest t)
     (∀ y r, ‖run G v a b book y r‖ = 1 ∧ BlockProduct (run G v a b book y r)) ∧
-    ∀ ψ : State V, ‖ψ‖ = 1 → 7350/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
-  exact W.rational_for hw h hμ loopless scale t
+    ∀ ψ : State V, ‖ψ‖ = 1 → 7350/10000 * W.energy ψ ≤ meanRun G v a b book W.energy :=
+  W.rational_for hw h hμ loopless scale t
     (Chord.primal G hx (Chord.near_of_estimate t ht)) u hu book hb a b ha hp
 
 /-- Rational estimates of a Gram factor are allowed to violate the unit
@@ -583,8 +583,8 @@ theorem from_matrix {w : V → V → ℚ} (hw : ∀ i j, (w i j : ℝ) = W.w i j
       Rational.objective w b (Rational.score w (Chord.nearest t))) :
     let v := Chord.rows (Chord.nearest t)
     (∀ y r, ‖run G v a b book y r‖ = 1 ∧ BlockProduct (run G v a b book y r)) ∧
-    ∀ ψ : State V, ‖ψ‖ = 1 → 7350/10000 * W.energy ψ ≤ meanRun G v a b book W.energy := by
-  exact W.rational_for hw h hμ loopless scale t
+    ∀ ψ : State V, ‖ψ‖ = 1 → 7350/10000 * W.energy ψ ≤ meanRun G v a b book W.energy :=
+  W.rational_for hw h hμ loopless scale t
     (Elliptope.feasible_rows hx ht) u hu book hb a b ha hp
 
 /-- On a zero-weight instance return the all-zero computational basis state. -/

@@ -42,10 +42,7 @@ variable [Fintype V]
 
 def gate (i : V) (f : Bool → ℂ) : State V →ₗ[ℝ] State V where
   toFun x := WithLp.toLp 2 fun b => f (b i) * x (toggle i b)
-  map_add' x y := by
-    apply PiLp.ext
-    intro b
-    exact mul_add (f (b i)) (x (toggle i b)) (y (toggle i b))
+  map_add' x y := PiLp.ext fun b => mul_add (f (b i)) (x (toggle i b)) (y (toggle i b))
   map_smul' r x := by
     apply PiLp.ext
     intro b

@@ -94,8 +94,7 @@ private theorem ticket_bound (k : ℕ) (u : Axis K → ℚ) (w : ℚ)
   rw [← mul_sub,abs_mul,abs_of_pos (by positivity : 0 < (2:ℝ)^k)]
   have heq : (1/2:ℝ) = 2^k * (4 * (1/(8*2^k))) := by field_simp; ring
   rw [heq]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  exact combine_error hp hq (center K = a)
+  exact mul_le_mul_of_nonneg_left (combine_error hp hq (center K = a)) (by positivity)
 
 /-- The four one-dimensional errors at the central cell fit the half-ticket budget.
 This has exactly the tolerance used by the rational-input theorem. -/
@@ -103,7 +102,7 @@ theorem ticket_error (V : Type*) [Fintype V] (u : Axis (size V) → ℚ) (w : �
     (hu : ∀ i, (u i:ℝ) ∈ Icc (0:ℝ) 1) (hw : (w:ℝ) ∈ Icc (0:ℝ) 1)
     (he : ∀ i, |(u i:ℝ) - (gaussianReal 0 1).real (slice (size V) i)| ≤ 1/(8*2^depth V))
     (hf : |(w:ℝ) - (gaussianReal 0 1).real (window (size V))| ≤ 1/(8*2^depth V)) :
-    ∀ a, |(ticket (depth V) u w a : ℝ) - 2^depth V * (bins V).real {a}| ≤ 1/2 := by
-  exact ticket_bound (depth V) u w hu hw he hf
+    ∀ a, |(ticket (depth V) u w a : ℝ) - 2^depth V * (bins V).real {a}| ≤ 1/2 :=
+  ticket_bound (depth V) u w hu hw he hf
 
 end QuantumXY.Grid
