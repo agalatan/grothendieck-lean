@@ -42,7 +42,7 @@
 \newcommand{\secref}[1]{Section~\ref{p:#1}}
 % Attach a proof index entry to the subsection where the argument occurs.
 % The literal proofref lines are also checked by check_axioms.py.
-\newcommand{\proofrevision}{7d760147911faf99a2f34949250b5624cd1ca9bc}
+\newcommand{\proofrevision}{562041133bb31b60d4a34d4eb2882bb808fece17}
 \makeatletter
 \newcommand{\proofindex}{}
 \newcommand{\indexbreak}{\g@addto@macro\proofindex{\clearpage}}
@@ -590,8 +590,9 @@ $2z_{ij}$. Thus
 \[
  4s_i^2\le\|D_i\psi\|^2=2\|b_i\|^2+2T_i .\tag{2}
 \]
-The gap in (2) is the variance of $D_i$. In \secref{covariance} we lower-bound this gap
-using a single incident edge. We will also use $\|b_i\|^2\ge s_i^2$, by Cauchy--Schwarz.
+The gap in (2) is the variance $V_i$ of $D_i$. In \secref{covariance} we bound a
+recentered version of this quantity using the triplet subspace of one incident pair.
+We also use $\|b_i\|^2\ge s_i^2$, by Cauchy--Schwarz.
 \proofref{Pauli.pair_inner, Pauli.star_expectation, Pauli.star_sq, Pauli.variance, Pauli.spin}
 
 \section{Duality and the residual of the vector program}\label{sec:dual}
@@ -655,24 +656,15 @@ in five real variables. We use the exact constants
 Here $J$ is a scalar, whereas $J_i=X_iY_i$ is an operator.
 
 \sect{What the variance of a star tells us about one edge}{covariance}
-For an edge $e=ij$ let $O_e=J_iJ_j=-Z_iZ_j$, an involution with
-expectation $z=z_{ij}$. Write $x=x_{ij}$ and $q=q_{ij}$. The operator
-$O_e$ anticommutes with the terms of $D_i$ on edges other than $e$, and
+Take an edge $e=ij$ with $i\ne j$. The row weights obey $q_{ii}=0$ and
+$\sum_k q_{ik}=1$. Put $O_e=J_iJ_j=-Z_iZ_j$, an involution with expectation
+$z=z_{ij}$. Write $x=x_{ij}$ and $q=q_{ij}$. The operator $O_e$ anticommutes
+with the terms of $D_i$ on edges other than $e$, and
 $O_e(X_iX_j+Y_iY_j)=X_iX_j+Y_iY_j$. Therefore
-\[
- \ip{O_e\psi}{D_i\psi}=-2qx,\qquad
- \ip{(O_e-zI)\psi}{(D_i+2s_iI)\psi}=2(s_i z-qx).
-\]
-The two centered vectors have squared norms $1-z^2$ and
-$V_i=2\|b_i\|^2+2T_i-4s_i^2$, respectively. Cauchy--Schwarz gives
-\begin{equation*}\label{eq:covariance}
- 4(s_i z-qx)^2\le(1-z^2)V_i . \tag{B1}
-\end{equation*}
-For instance, $z=1$ forces $s_i=qx$ even if the vertex has many other neighbors.
-The inequality $V_i\ge0$ alone loses this information.
-\proofref{Pauli.covariance}
+$\ip{O_e\psi}{D_i\psi}=-2qx$ in the underlying real Hilbert space.
+\proofref{Pauli.star_overlap}
 
-\hdr{A second projection}
+\hdr{The triplet projection}
 For a real center $m$ put $R=(D_i/2+mI)\psi$. Then
 $\|R\|^2=V_i/4+(s_i-m)^2$ and $\ip{O_e\psi}{R}=mz-qx$.
 For any $\xi\in\RR$ and $0\le l<1$, we claim
@@ -733,7 +725,7 @@ The cross terms of the square on the left are nonnegative. Indeed,
 \]
 by commutation of the $J$ operators and $J_i^2=-I$. Keeping the diagonal terms
 $2q_{ij}^2(1-z_{ij})$ and using reversibility proves~\eqref{eq:zzschur}.
-\proofref{Refined.zzCredit_eq, Refined.zz_credit_of_corr, Refined.zz_credit}
+\proofref{Refined.zzCredit_eq, Refined.zz_credit_of_corr}
 
 \hdr{Choosing the center}
 Set
@@ -750,7 +742,7 @@ By construction
 \[
  (L+K(y))s^2-B(y)s+\mathcal P(y)\ge (L+K(y))(s-s_*(y))^2.
 \]
-\proofref{Refined.zeta_bounds, Refined.zz_schur, Refined.K_upper, Refined.square}
+\proofref{Refined.zeta_bounds, Refined.K_upper, Refined.square}
 
 Fix $i$ and use $y=y_i$, $s=s_i$, $K=K(y)$ and $s_*=s_*(y)$.
 At this center, the left side of~\eqref{eq:triplet} depends only on the vertex.
@@ -839,7 +831,7 @@ $\widetilde w_e\widetilde\sigma_e=w'_e\sigma_e$. Iterating proves
 $\Ee[p_e\sigma_e]\le M_\sigma$. The reweighting increases the relative importance of
 an edge with smaller $t$ than its neighbors. The algorithm itself still optimizes the
 original two matching objectives.
-\proofref{Refined.tilted_pack, Matching.pack, Refined.Cert.tilt_row}
+\proofref{Refined.tilted_pack, Refined.packing, Refined.race_eq, Refined.Cert.tilt_row}
 
 \hdr{Reweighting the singlet bound}
 Write $\omega_e=(2x+z-1)_+/2$, where $a_+=\max\{a,0\}$.
@@ -920,16 +912,18 @@ the following holds. For every $r_i,r_j$ with
 \[
  y-10^{-5}\le r_i\le1,\quad q(3-2t)\le 3-2r_i
 \]
-and the corresponding primed bounds at $j$, inequality~\eqref{eq:edgegain} holds
-with $\Xi_e=0$ whenever $0\le z\le1$, $2x\le1+z$ and the two star bounds
-\eqref{eq:triplet} hold for all shifts and weights at the prescribed centers.
+and the corresponding primed bounds at $j$, take any $0\le z\le1$ and $2x\le1+z$.
+In~\eqref{eq:edgegain} set $U_i=a(y)V$ and $U_j=a(y')V'$, where $V,V'$ are
+any real numbers satisfying~\eqref{eq:triplet} in place of $\|R\|^2$ for all shifts
+and weights at their respective centers $s_*(y),s_*(y')$.
+Then~\eqref{eq:edgegain} holds with $\Xi_e=0$.
 A quotient with denominator zero is defined to be zero in $\sigma_e$ and $p_e$.
 \end{lemma}
 
 Section~\ref{sec:certificate} proves Lemma~\ref{lem:edge} by exact subdivision.
 It suffices to cover $q\ge q'$ by symmetry. A single choice of coefficients and projection
 parameters on each box works for all compatible row means and input correlations.
-\proofref{Refined.Paid.symm}
+\proofref{Refined.Clears.symm}
 
 \sect{Combining the local inequalities}{comparison}
 \begin{proposition}[Uniform margin]\label{prop:margin}
@@ -1089,7 +1083,10 @@ $r=\max\{a,\min\{0.6164,b\}\}$ in the supporting line from \secref{matching},
 \]
 Use the smaller of its two endpoint values, clipped below at zero since $E\ge0$. This is a
 bound on the entire interval because the \emph{same} affine function is used at both endpoints.
-Take the minimum over the parts present and round down to obtain $\mathcal E_-$.
+The tangent at $0.6171$ in \secref{matching} establishes global nonnegativity.
+Here any supporting point works, and clipping $0.6164$ to the interval keeps the
+supporting point local. Take the minimum over the parts present and round down
+to obtain $\mathcal E_-$.
 \proofref{Refined.Cert.phase_bounds}
 
 \hdr{One bid suffices}
@@ -1197,7 +1194,7 @@ encoding, independently of how the generator found the cuts or the witnesses. Fi
 we exchange the endpoints and reverse the two sets of parameters. This proves
 Lemma~\ref{lem:edge} in both orientations. The subdivision is used only in the proof.
 \proofref{Refined.Cert.Cover.valid, Refined.Cert.full_cover, Refined.Cert.ordered}
-\proofref{Refined.Paid.symm, Refined.uniform}
+\proofref{Refined.Clears.symm, Refined.uniform}
 
 \section{Finite precision and finite randomness}\label{sec:finite}
 The preceding comparison separates the two tasks. First we need exactly feasible rational rows with
@@ -1535,8 +1532,8 @@ ECCC TR16-141, 2016.
 \section{Formal statements and reproducibility}\label{app:lean}
 The formalization uses Lean~4.36.0 and Mathlib v4.36.0. All declaration names below are relative to
 the namespace \code{QuantumXY}. The proof sources are pinned to
-\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{7d7601479}}. The principal statements are in
-\href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L495-L695}{\code{QuantumXY.lean}}.
+\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{562041133}}. The principal statements are in
+\href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L494-L694}{\code{QuantumXY.lean}}.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}

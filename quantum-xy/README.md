@@ -100,7 +100,7 @@ above the circulated Zenodo paper.
 ## What Lean checks
 
 [Appendix A](main.pdf#page=22) links the main results to their statements in the
-[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/7d760147911faf99a2f34949250b5624cd1ca9bc/quantum-xy).
+[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/562041133bb31b60d4a34d4eb2882bb808fece17/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
 The two earlier lemmas `Pauli.certified_score` and `Pauli.primal_score` preserve
 the 0.7224 comparison for reference. The 0.7401 proof uses
