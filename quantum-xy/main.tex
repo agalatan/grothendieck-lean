@@ -423,7 +423,9 @@ by $3.1415926$ even when $S<0$. Thus
  E(t)\ge 1-\alpha(1+t)+\frac{31415926}{40000000}
  \sum_{k=0}^7h_k r^{2k}\big((2k+1)t-2kr\big).
 \]
-With $r=0.6164$ this affine lower bound is positive at both endpoints. Hence $E\ge0$ on $[-1,1]$.
+With $r=0.6164$ this affine lower bound is positive at both endpoints. Hence $E\ge0$ on $[-1,1]$
+(in Lean, the linked lemma proves the stronger $\alpha=0.9349$ bound at $r=0.6171$, which
+\code{Refined.excess\_nonneg} specializes to $\alpha=0.9334$ by monotonicity).
 The first five increments of $a_k$ are $2/\pi$ times $1/3$, $4/45$, $64/1575$, $256/11025$ and
 $16384/1091475$. The remaining increments are nonnegative. Since $0.6366197<2/\pi$,
 \[
@@ -441,7 +443,7 @@ For the signed part, $-F_0(t)\le(1-t)/2$ and $2ad\le a^2+d^2$ give
  (a+d-ad)F_0(t)\le (a+d)F_0(t)+(a^2+d^2)(1-t)/4=c(a,t)+c(d,t).
 \]
 Thus we can charge each endpoint according to its own pair's attenuation $\ell_k$, even on an edge
-joining unequal pairs, without inflating $(1-t)/4$ to the common cap $\lambda$.
+joining unequal pairs, without replacing $\ell_k$ by the common cap $\lambda$ in $\ell_k(1-t)/4$.
 A negative charge credits the benefit of attenuating an unfavorable correlation.
 \proofref{Matching.outerLoss_bounds, Matching.signed_loss}
 
@@ -631,7 +633,7 @@ in five real variables. We use the exact constants
 \begin{gather*}
   \gamma=0.73361,\qquad L=0.773,\qquad c=0.108,\qquad \rho=0.365,
   \qquad J=4(1-c),\\
-  h_0=0.165,\qquad t_0=0.086,\qquad t_1=-0.168.
+  h_Z=0.165,\qquad t_0=0.086,\qquad t_1=-0.168.
 \end{gather*}
 Here $J$ is a scalar, whereas $J_i=X_iY_i$ is an operator.
 
@@ -655,15 +657,16 @@ The inequality $V_i\ge0$ alone loses this information.
 
 \sect{Retaining the square and the \texorpdfstring{$ZZ$}{ZZ} dual bound at the vertex}{vertex}
 Each $J_i$ is an isometry, so compressing $(J_i\psi)_{i\in V}$ to $\RR^V$ produces unit vectors
-$u_i$ with $z_{ij}=-\ip{u_i}{u_j}$. Set $s_i^Z=\sum_j q_{ij}z_{ij}$. Applying (3) to $h=u$ gives
+$u_i$ with $z_{ij}=-\ip{u_i}{u_j}$. Set $s_i^Z=\sum_j q_{ij}z_{ij}$. Applying the general
+unit-family Schur inequality of \secref{dual} to $h=u$ gives
 $\Ev[(y_i-s_i^Z)^2/(1+y_i)]\le r-\Ee z$. For $0\le y\le1$ put
 \[
  \tau(y)=t_0+t_1 y,\qquad
- \omega_Z(y)=(h_0 y+\tau(y))^2+h_0^2 y,\qquad
- \zeta(y)=\frac{h_0^2}{2}+\frac{h_0\tau(y)}{1+y}.
+ \omega_Z(y)=(h_Z y+\tau(y))^2+h_Z^2 y,\qquad
+ \zeta(y)=\frac{h_Z^2}{2}+\frac{h_Z\tau(y)}{1+y}.
 \]
-Then $0\le\zeta(y)\le c/2$ on $[0,1]$. Expanding $(h_0(y_i-s_i^Z)+\tau(y_i))^2\ge0$ and combining
-with $h_0^2(r-\Ee z)$ gives
+Then $0\le\zeta(y)\le c/2$ on $[0,1]$. Expanding $(h_Z(y_i-s_i^Z)+\tau(y_i))^2\ge0$ and combining
+with $h_Z^2(r-\Ee z)$ gives
 \begin{equation*}\label{eq:zzschur}
  \Ee\bigl[(\zeta(y_i)+\zeta(y_j))z_{ij}\bigr]\le\Ev\frac{\omega_Z(y_i)}{1+y_i}. \tag{B0}
 \end{equation*}
@@ -822,7 +825,9 @@ At its vertices $(z,\omega_e)=(0,0),(1,0),(1,1)$ the tests for zero error are
  D-A+F_0+B\le W_e+S_e .\tag{B3}
 \end{equation*}
 Take $\Xi_e$ to be the maximum of zero and the three left sides minus their
-respective right sides. This is the deficit in the formal proof. It makes
+respective right sides. This is the deficit in the formal proof (the signed pair is proved by the
+internal helper \code{pair\_tangent} inside \code{Refined.edge}, while \code{Refined.tangent}
+gives the one-sided nonnegative bound). It makes
 \eqref{eq:edgegain} valid for all input states with the same $u,v$.
 \proofref{Refined.tangent, Refined.edge}
 
@@ -1052,8 +1057,11 @@ comparisons, all on integers after scaling by $\eta^{-2}$,
  \end{aligned}
 \]
 The verifier also supports signed pairs $(u,v)=(-u_-,v)$ with $u_->0$ and $v\ge0$: requiring
-$\overline q u_-\le\underline q' v$ guarantees $B=vq'-u_-q\ge0$, while $B^+=v\overline q'-u_-\underline q$
-and $A^-=v X'-u_- X^+$ satisfy $B\le B^+$ and $A\ge A^-$ under the same three comparisons.
+$\overline q u_-\le\underline q' v$ guarantees $B=vq'-u_-q\ge0$ and $u_-\underline q\le v\overline q'$
+so that $B^+=v\overline q'-u_-\underline q\ge B$ never underflows. In the second and third
+comparisons, Lean moves $u_- X^+$ to the left-hand side and tests
+$D^++F^++u_-X^+\le W^-+vX'$ and $D^++F^++u_-X^++B^+\le W^-+vX'+S^-$, so natural-number
+subtraction never truncates the lower bound $vX'-u_-X^+\le A$.
 The verifier checks $y_+,y'_+\le1$ and $1+t_+\le2$ before accepting any leaf.
 \proofref{Refined.Cert.pay_sound, Refined.Cert.payNeg_sound, Refined.Cert.leaf_sound}
 
