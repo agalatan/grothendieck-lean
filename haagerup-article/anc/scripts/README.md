@@ -3,11 +3,9 @@
 These Python scripts recompute the numbers of the article from the certificate data, and say how each number is
 obtained. They are a reader's aid and an independent cross-check.
 
-**They are not part of the proof.** The Lean package in the parent folder never reads, runs or imports anything in
-this folder, and deleting the folder changes nothing in `lake build`. In the other direction the scripts read the
-Lean sources only as text: the certificate data are Lean literals in `../Haagerup/Parameters.lean` and
-`../Haagerup/Data/*.lean`, and `common.py` parses them into Python integers and fractions. Lean does not have to be
-installed.
+The Lean build is independent of this folder. The numbered scripts read the Lean sources as text.
+`common.py` parses the certificate literals in `../Haagerup/Parameters.lean` and `../Haagerup/Data/*.lean`
+into integers and fractions. You can run these checks without installing Lean.
 
 Each result is labelled with the arithmetic that produced it:
 
@@ -54,12 +52,12 @@ denominator Λ_β are `RtGen` and `gaussDenominator` in `SchurHardy.lean`. The s
 
 ## Requirements
 
-Python 3.9 or later. No network access; nothing is written outside this folder, except by `run_all.sh --save` (the
-reference outputs).
+Python 3.9 or later. The numbered scripts work offline. The separate `pack_cells.py` generator can rewrite
+the Lean cell tables. Use `python3 pack_cells.py --check` to compare them without writing any files.
 
 | script | third-party packages |
 |---|---|
-| `common.py`, `01_certificate_arithmetic.py`, `05_head.py`, `07_alternating_sums.py` | none (standard library) |
+| `common.py`, `pack_cells.py`, `01_certificate_arithmetic.py`, `05_head.py`, `07_alternating_sums.py` | none (standard library) |
 | `02_gamma_dagger.py` | `mpmath` (parts (a) and (c); part (b) is standard library) |
 | `03_cell_maps.py` | `numpy` (sampled maximum only; the sum-of-squares check is standard library) |
 | `04_overlaps.py` | `mpmath` |
@@ -120,17 +118,24 @@ on the stored outputs in a few seconds, without running the scripts.
 | file | definitions | meaning |
 |---|---|---|
 | `Haagerup/Parameters.lean` | `wQ`; `p0Q`, `q0Q`, `p1Q`, `q1Q`, `p2Q`, `r3Q`, `r4Q`, `p5Q`, `q5Q`; `rhoQ`, `regRQ`, `jCertQ`, `budgetQ`, `tailQ`; `cCertQ`, `headCapCertQ`, `deltaCertQ`; `ctQ`, `stQ`, `seQ`, `ceQ` | the article's table of the six channels: weights w_p, preprocessors, radii ρ_p and r_reg,p, Schur parameter j_p, budgets B_p, tail allowances τ_p; the centre c, the head cap and δ; the two rotations of the smoothing |
-| `Haagerup/Data/TigerData.lean` | `tigCreStrs`, `tigCimStrs`, `tigQreStrs`, `tigQimStrs` | the cell map f_tig and its sum-of-squares witness |
-| `Haagerup/Data/TCellData.lean` | `tcellCreStrs`, `tcellCimStrs`, `tcellQreStrs`, `tcellQimStrs` | the cell map T_cell and its witness |
+| `Haagerup/Data/TigerData.lean` | `tigRowCells0` … `tigRowCells63` | the cell map f_tig and its sum-of-squares witness |
+| `Haagerup/Data/TCellData.lean` | `tcellRowCells0` … `tcellRowCells63` | the cell map T_cell and its witness |
 | `Haagerup/Data/OverlapData.lean` | `tigMuList`; `tcellRow_0` … `tcellRow_167`, `tcellRows` | certified intervals for μ_0 … μ_250 of the reflected pair and for the 21,168 energies E(d₁, d₂) of the smoothed map |
 
-A table is 36 strings (Fourier index l = 0…35, harmonic m = l − 17) of 20,480 characters: 4,096 cells of five
-characters, each character a base-64 digit (`c − 49` if `c > 92`, else `c − 48`), least significant first, minus
-2²⁵. Cell `64·i + j` is |z₁| ∈ [3i/32, 3(i+1)/32), |z₂| ∈ [3j/32, 3(j+1)/32). An interval `⟨lo, hi⟩` is
-[lo/2¹²⁸, hi/2¹²⁸]. `common.py` checks the shape of everything it reads and stops with `DATA ERROR` (exit status 2)
-if a definition is missing.
+Each of the 64 rows contains 64 hexadecimal integers, one per cell. Cell `64·i + j` is the region
+|z₁| ∈ [3i/32, 3(i+1)/32), |z₂| ∈ [3j/32, 3(j+1)/32). Each integer stores four groups of 36 fields,
+starting at the low end. The groups hold the real and imaginary parts of the map, then the real and
+imaginary parts of its witness. Within each group, field ℓ corresponds to harmonic ℓ − 17, for ℓ = 0…35.
+To recover a signed coefficient, read its 26-bit field and subtract 2²⁵.
 
-The only numbers in the scripts that do not come from these files are the bound of the main theorem (`HEADLINE` in
+`pack_cells.py` converts the original tables in `../data/Tiger.txt` and `../data/TCell.txt` to these
+Lean literals. In the source files each line gives one Fourier index across 4,096 cells, with five
+base-64 digits per cell, least significant first. The digit for ASCII code `c` is `c − 49` when `c > 92`
+and `c − 48` otherwise. The numbered scripts read the Lean files directly.
+
+The interval notation `⟨lo, hi⟩` means [lo/2¹²⁸, hi/2¹²⁸].
+
+The only numbers in the numbered scripts that do not come from these files are the bound of the main theorem (`HEADLINE` in
 `common.py`, 1.40456); in `02_gamma_dagger.py`, the decimal bounds 0.711958633 and 0.711958683 of the enclosure of
 γ†, the bounds 1.4045758 and 1.4045760 of 1/γ†, the digits of γ_H and 1/γ_H and the bound 1.404898554746 of
 Heilman, Jones and Malavolta, all as quoted in the article; and, in `07_alternating_sums.py`, the bounds quoted in
@@ -193,8 +198,10 @@ F(u z₁, u z₂) = u·F(z₁, z₂) at random points; the reflected map f_tig(�
 *Should print*: the largest bound, `2^48 - 3991486461` for f_tig and `2^48 - 3222094` for T_cell; sampled maxima
 `0.999980344` and `0.999995209`.
 
-*Lean*: `Haagerup.Data.tig_sos_ok`, `Haagerup.Data.tcell_sos_ok` (the same integer inequality, `sosAllOK` in
-`HaagerupKernel/CellKernel.lean`); `Haagerup.norm_cellFn_le`, `Haagerup.cellFn_rot2` (`Haagerup/CellMap.lean`).
+*Lean* checks each row with `decide +kernel`. `Haagerup.CellPacking.total_eq` identifies the packed
+autocorrelation calculation with the direct integer sum above. The resulting `Haagerup.Data.tig_sos_ok`
+and `Haagerup.Data.tcell_sos_ok` establish `sosAllOK` for the two maps. The bound and rotation law are
+`Haagerup.norm_cellFn_le` and `Haagerup.cellFn_rot2` in `Haagerup/CellMap.lean`.
 
 ### `04_overlaps.py`: the overlap tables, recomputed from the cell maps
 

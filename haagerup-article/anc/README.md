@@ -63,56 +63,43 @@ lake env lean Axioms.lean | python3 check_axioms.py    # the axiom report and it
 These commands work in a plain copy of this folder; nothing else is needed. `lake exe cache get` downloads
 Mathlib's sources and compiled files into `.lake/` (about 8 GB on disk).
 
-The build takes between 20 minutes and one hour, depending on the machine. Almost all of that time is one module,
-`Haagerup/Data/OverlapData.lean`, whose two `native_decide` facts run on a single core; the other modules compile
-in parallel meanwhile. The largest Lean process uses 6 GB of memory, and 16 GB suffice for the whole build.
-Measured:
+The module `Haagerup/Data/OverlapData.lean` evaluates the overlap and energy tables. This step may take
+several minutes even when other modules have finished. CI runs `lake build --wfail` so that warnings fail
+the build.
 
-| machine | `lake exe cache get` | `lake build` | of which `OverlapData` |
-|---|---|---|---|
-| cloud server: 3 cores of an 8-core AMD virtual machine, 31 GB, Linux (from a fresh copy) | 4 min | 52 min | 48 min |
-| the CI job: GitHub-hosted runner, 4 cores, 16 GB, Linux | 1.5 min | 20 min | not timed separately |
+## What Lean checks
 
-Without `OverlapData` and the three modules that import it, the package builds in about six minutes on three cores.
-The other two `native_decide` facts (`TCellData`, `TigerData`) take one to two minutes each. The checks that the
-kernel evaluates (`decide +kernel`) take 45 seconds for the head sum (`HeadCheck`) and up to 100 seconds for each
-channel (`ContourChecks`).
+`Axioms.lean` reports the dependencies of the six public theorems and of both sum-of-squares bounds.
+The cell bounds, `certificate_value` and `inv_gammaDagger_gt` use only Lean's three standard axioms
+(`propext`, `Classical.choice` and `Quot.sound`).
 
-Every module sets `warningAsError`, so a successful build is free of warnings (`lake build --wfail`, which the CI
-job uses, is therefore equivalent); no file contains `sorry`, a declared axiom, `implemented_by`, `extern` or
-`unsafe` code, and no module raises `maxHeartbeats`.
+### Bounds on the cell maps
 
-## The axiom report: what is trusted
+For each cell, Lean computes the autocorrelations of the map and its witness by multiplying integers
+in base 2⁶⁴. The kernel checks all 64 rows of each map with `decide +kernel`.
+[`CellPacking.total_eq`](Haagerup/CellPacking.lean) identifies the result with the original integer
+sum in the article. The resulting theorems are [`tig_sos_ok`](Haagerup/Data/TigerData.lean) for
+`f_tig` and [`tcell_sos_ok`](Haagerup/Data/TCellData.lean) for `T_cell`.
+[`norm_cellFn_le`](Haagerup/CellMap.lean) then shows that each map takes values in the unit disk.
 
-`Axioms.lean` asks Lean for the axioms on which each of the six theorems depends. The report contains:
+### Overlap and energy tables
 
-- Lean's three standard axioms `propext`, `Classical.choice` and `Quot.sound`, as in Mathlib;
-- for the four theorems that use the certificate, four facts proved by `native_decide`, listed in `native.txt`:
+The four public theorems that use the six-channel certificate also depend on the entries in
+[`native.txt`](native.txt). Both facts are in [`OverlapData.lean`](Haagerup/Data/OverlapData.lean).
 
-| fact | file | what the computation checks |
-|---|---|---|
-| `tcell_sos_ok` | `Haagerup/Data/TCellData.lean` | a sum-of-squares witness for `‖T_cell‖ ≤ 1`: the cell map of channels 0, 1, 5 takes values in the unit disk |
-| `tig_sos_ok` | `Haagerup/Data/TigerData.lean` | the same for the cell map `f_tig` of channels 3, 4 |
-| `tcell_rows_ok` | `Haagerup/Data/OverlapData.lean` | the table of interval enclosures of the Hermite energies of the smoothed `T_cell` is the one that the checker computes |
-| `tig_mu_ok` | `Haagerup/Data/OverlapData.lean` | the table of interval enclosures of the 251 radial overlaps of `f_tig` is the one that the checker computes |
+| Fact | What the compiled evaluator checks |
+|---|---|
+| `tig_mu_ok` | Exact agreement with the 251 intervals for the radial overlaps of the reflected pair |
+| `tcell_rows_ok` | Exact agreement with the 21,168 intervals for the Hermite energies of the smoothed map |
 
-`certificate_value` and `inv_gammaDagger_gt` depend on the three standard axioms only.
+For these checks, `native_decide` asks Lean's compiled evaluator to run a Boolean program on the certificate
+data. The kernel accepts the result as an axiom. This adds Lean's compiler and evaluator to the trusted
+software. The kernel checks the proofs that the intervals contain the true overlaps and energies whenever
+those programs return `true`. It also checks the head sum of the mixture, disk positivity, circle means
+and all rational comparisons.
 
-A `native_decide` fact states that a Boolean program written in Lean (here: exact integer and integer-interval
-arithmetic in `HaagerupKernel/CellKernel.lean`) returns `true` on the given data. Lean's compiler evaluates the
-program, and the result is accepted as an axiom; the kernel does not re-check the evaluation. Trusting these four
-facts therefore means trusting Lean's compiler and evaluator in addition to its kernel. What the Boolean result
-implies is not trusted: the soundness of every checker (that `true` implies the mathematical statement) is proved in
-Lean and checked by the kernel.
-
-Everything else is checked by the kernel, including the other finite computations of the certificate, which are
-proved by `decide +kernel`: the 251-coefficient head sum of the six-channel mixture (`head_sum_ok`,
-`Haagerup/HeadCheck.lean`), the disk positivity and the circle mean of each channel (`reg0_ok`–`reg5_ok`,
-`mean0_ok`–`mean5_ok`, `Haagerup/ContourChecks/`), and the rational comparisons of the tails, the weights and the
-budget (`Haagerup/CertCheck.lean`).
-
-`check_axioms.py` (Python standard library) reads the report and fails unless every theorem depends only on the three
-standard axioms and the facts of `native.txt`, and every fact of `native.txt` is used.
+[`check_axioms.py`](check_axioms.py) checks the report against these restrictions and requires every entry
+of `native.txt` to occur in the dependencies of `constant_lt_inv_gammaDagger`.
 
 ## Layout
 
@@ -124,7 +111,7 @@ which do not import Mathlib.
 | the statement: `C(A)`, `V(A)`, bounds, the constant, `γ†` | `Haagerup/Statement.lean` |
 | the transfer lemma: from a dominated radial kernel with centre `c` and `ℓ¹` error `δ` to the bound `1/(c − δ)`; the Hardy tail lemma; composition of channels | `Haagerup/Transfer.lean` |
 | complex Gaussian measure, complex Hermite polynomials, Mehler's formula; Gaussian realisation of a two-coordinate channel; rotated Ornstein–Uhlenbeck smoothing; Haagerup's phase channel | `Haagerup/GaussianCore.lean`, `Haagerup/ChaosRealise.lean` |
-| the `64 × 64 × 36` Fourier cell maps and their sum-of-squares certificates | `Haagerup/CellMap.lean`, `HaagerupKernel/CellKernel.lean` |
+| the `64 × 64 × 36` Fourier cell maps and their sum-of-squares certificates | `Haagerup/CellMap.lean`, `Haagerup/CellPacking.lean`, `Haagerup/PackedDot.lean`, `HaagerupKernel/CellKernel.lean` |
 | Hermite energies of the cell maps (reflected pair and smoothed channels) and their interval enclosures | `Haagerup/CellHermite.lean`, `Haagerup/CellOverlapCore.lean`, `Haagerup/CellOverlap.lean`, `Haagerup/Smoothed*.lean`, `HaagerupKernel/SmoothedStages.lean` |
 | the head: the first 251 coefficients of the mixture | `Haagerup/FastHeadSound.lean`, `Haagerup/HeadCheck.lean`, `HaagerupKernel/FastHead.lean` |
 | the tails: holomorphic continuation, the Gaussian Schur bound, disk positivity and circle means | `Haagerup/SchurGaussian.lean`, `Haagerup/SchurHardy.lean`, `Haagerup/TaylorHardySound.lean`, `Haagerup/ContourChecks/`, `HaagerupKernel/TaylorHardy.lean` |
@@ -134,11 +121,10 @@ which do not import Mathlib.
 | the interval type shared by the checkers | `HaagerupKernel/Basic.lean` |
 | the arithmetic operations of `ℝ` kept irreducible for the elaborator (no mathematical content) | `Haagerup/RealOpaque.lean` |
 
-Every Lean file begins with a description of its contents that names the lemmas, propositions and computations of
-the article to which it corresponds; Appendix B of the article gives the same correspondence from the article's
-side. The three files of `Haagerup/Data/` consist of data (the integer tables of the two cell maps with their
-sum-of-squares witnesses, and the two tables of intervals) together with the four `native_decide` facts; their
-headers describe the encoding and the origin of the data.
+Appendix B of the article gives the same correspondence by lemma and proposition.
+`Haagerup/Data/` contains the cell maps with their witnesses, the two tables of intervals and
+the checks on these data. The original cell tables in `data/` are inputs to the optional
+[`pack_cells.py`](scripts/pack_cells.py) generator. Lean reads the committed literals directly.
 
 Other files: `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` (the package and its pinned versions);
 `Axioms.lean`, `native.txt`, `check_axioms.py` (the axiom report); `LICENSE`.
