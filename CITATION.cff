@@ -8,6 +8,7 @@ type: software
 authors:
   - family-names: Galatan
     given-names: Alin
+    orcid: "https://orcid.org/0009-0006-3180-9779"
 repository-code: "https://github.com/agalatan/grothendieck-lean"
 license: Apache-2.0
 keywords:
@@ -24,6 +25,7 @@ references:
     authors:
       - family-names: Galatan
         given-names: Alin
+        orcid: "https://orcid.org/0009-0006-3180-9779"
     year: 2026
     doi: 10.5281/zenodo.25148967
     notes: "Paper and Lean package in haagerup-article/."
@@ -32,6 +34,7 @@ references:
     authors:
       - family-names: Galatan
         given-names: Alin
+        orcid: "https://orcid.org/0009-0006-3180-9779"
     year: 2026
     doi: 10.5281/zenodo.25166224
     notes: "Paper and Lean package in janson-chaos/."
@@ -40,6 +43,7 @@ references:
     authors:
       - family-names: Galatan
         given-names: Alin
+        orcid: "https://orcid.org/0009-0006-3180-9779"
     year: 2026
     doi: 10.5281/zenodo.25166176
     notes: "Paper and Lean package in quantum-xy/. The Zenodo record holds the 0.7210 version of 13 December 2026; the folder holds the current one."
