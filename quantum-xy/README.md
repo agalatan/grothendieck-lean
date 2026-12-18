@@ -132,7 +132,7 @@ analysis. Both parts use the same matching.
 * [A cut from the input state](QuantumXY/CutPacking.lean) lets us compare a fractional matching with an ordinary one. On an equilateral triangle each edge could claim a half share, but no matching can take more than one edge. Across any cut we can realize all the crossing shares at once. Measuring the input in the $Z$ basis separates the endpoints with probability $(1+z_{ij})/2$, where $z_{ij}=-\langle Z_iZ_j\rangle$. Averaging gives a second bound on the same matching profit as the [weighted singlet bound](QuantumXY/WeightedGain.lean). The algorithm never needs the input state or the cut.
 
 The [local inequality](QuantumXY/Uniform.lean) has five subdivision variables.
-Lean checks 2,035,696 boxes and proves that they cover the entire admissible domain.
+Lean verifies that the leaf boxes of a subdivision cover the entire admissible domain.
 [Section 7](main.pdf#page=19) gives a [worked example](QuantumXY/Uniform.lean#L22-L30) at the symmetric triangle parameters.
 The local comparison uses **0.74501**. Its margin absorbs the errors from
 approximate vectors, finite random words and removal of the padding. The final **0.745** is
@@ -142,7 +142,7 @@ above the circulated Zenodo paper.
 ## What Lean checks
 
 [Appendix A](main.pdf#page=26) links the main results to their statements in the
-[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/48453b63abd21b7d82d5062b300fa589ca3f16e3/quantum-xy).
+[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/932b196bc1c2ac40df0bcf37647ae0b7c46fe412/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
 The 0.745 proof rests on
 [`Refined.global_gain`](QuantumXY/GlobalGain.lean) and
@@ -191,7 +191,10 @@ This folder is a standalone Lake package (`QuantumXY`, Mathlib only, Lean v4.36.
 repository is needed. Install [elan](https://github.com/leanprover/elan) and Python 3 (tested with 3.12).
 Run the following from the package directory. In the source archive, use `anc/`
 and leave the two TeX files one level above it. Links in this README refer to the
-repository layout.
+repository layout. Use a checkout of the commit that holds this article, or the
+archive's `anc/` directory, for the full replay. The cited proof revision contains
+the identical Lean sources, but its article link index predates this edition, so
+`audit.py` stops there at the article checks.
 
 ```sh
 set -e
@@ -216,11 +219,15 @@ natural language.
 
 To check a single part of the subdivision, run
 `lake build --wfail QuantumXY.Coverage.Part15` from this directory.
-All 16 parts import only [IntegerCheck](QuantumXY/IntegerCheck.lean), which uses
-Lean core. Changes to the real analysis alone leave the compiled parts reusable.
-The checker evaluates the endpoints as natural numbers so that the kernel can
-reuse interval bounds across leaves of the same subtree.
-[`leaf_eq`](QuantumXY/LeafSound.lean) proves by reflexivity that this computation
+All 16 parts import only [FastCheck](QuantumXY/FastCheck.lean) and
+[IntegerCheck](QuantumXY/IntegerCheck.lean), which use Lean core. Changes to the
+real analysis alone leave the compiled parts reusable.
+`IntegerCheck` states the test of a subtree. `FastCheck` restates it with the
+operations on natural numbers that the kernel computes directly, and evaluates
+the endpoints first so that the kernel can reuse interval bounds across leaves
+of the same subtree. [`checkFast_eq`](QuantumXY/FastCheck.lean) proves that the
+two accept the same subtrees, and
+[`leaf_eq`](QuantumXY/LeafSound.lean) proves by reflexivity that the test of a leaf
 is the interval test used by `leaf_sound` for every box and witness.
 
 The following scripts use only the Python standard library. The search uses

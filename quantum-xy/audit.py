@@ -427,7 +427,7 @@ def audit_cover(root, witnesses=True):
         return box
 
     trees = {}
-    pattern = r"theorem (\w+) : Cover ⟨([0-9,]+)⟩ :=\s+Cover\.verified (\d+) (0x[0-9a-f]+) \(by decide \+kernel\)"
+    pattern = r"theorem (\w+) : Cover ⟨([0-9,]+)⟩ :=\s+Cover\.fast (\d+) (0x[0-9a-f]+) \(by decide \+kernel\)"
     text = (root / "FullCover.lean").read_text()
     parts = sorted((root / "Coverage").glob("Part*.lean"))
     imports = re.findall(r"^import QuantumXY\.Coverage\.(\w+)$", text, re.M)
@@ -435,7 +435,7 @@ def audit_cover(root, witnesses=True):
     for path in parts:
         source = path.read_text()
         chunks = re.findall(pattern, source)
-        require(len(chunks) == source.count("Cover.verified"))
+        require(len(chunks) == source.count("Cover.fast"))
         for name, data, depth, code in chunks:
             box = parse_box(data)
             if witnesses:
