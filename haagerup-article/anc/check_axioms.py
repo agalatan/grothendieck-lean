@@ -9,7 +9,7 @@ error unless
   * there is a report for each of the six public theorems, and for every `#print axioms` line of `Axioms.lean`;
   * every theorem depends only on Lean's standard axioms `propext`, `Classical.choice`, `Quot.sound` and on the
     `native_decide` facts listed in `native.txt`;
-  * `certificate_value` and `inv_gammaDagger_gt` depend on the standard axioms only (no `native_decide` fact);
+  * the two cell bounds, `certificate_value` and `inv_gammaDagger_gt` use only standard axioms;
   * every fact listed in `native.txt` is used by the main theorem.
 
 Standard library only.
@@ -29,7 +29,8 @@ PUBLIC = [
     "Haagerup.constant_lt_inv_gammaDagger",
 ]
 MAIN = "Haagerup.constant_lt_inv_gammaDagger"
-STANDARD_ONLY = ["Haagerup.certificate_value", "Haagerup.inv_gammaDagger_gt"]
+CELL_BOUNDS = ["Haagerup.Data.tig_sos_ok", "Haagerup.Data.tcell_sos_ok"]
+STANDARD_ONLY = CELL_BOUNDS + ["Haagerup.certificate_value", "Haagerup.inv_gammaDagger_gt"]
 
 
 def parse(text):
@@ -52,7 +53,7 @@ def main():
     requested = re.findall(r"^#print axioms (\S+)", (HERE / "Axioms.lean").read_text(), re.M)
 
     errors = []
-    for name in PUBLIC:
+    for name in PUBLIC + CELL_BOUNDS:
         if name not in requested:
             errors.append(f"Axioms.lean does not print the axioms of {name}")
     for name in requested:
