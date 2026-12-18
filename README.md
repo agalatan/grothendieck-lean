@@ -126,8 +126,8 @@ The proof exhibits a rounding and bounds its loss. The rounding is a mixture of 
   cubics `(-R_{19995/20000}, R_{18582/20000})` and `(-R_{19995/20000}, R_{18583/20000})` on a refitted
   phase-corrected wide dyadic cell map, with head cutoff `4500` and weighted-$L^2$ Wick projection degree `8800`.
 
-For each channel a finite "head" of its expansion is computed exactly and the rest is bounded by a weighted-$L^2$
-"tail" estimate. The transfer takes absolute values after summing the weighted heads, then adds the head-error and
+For each channel a finite "head" of its expansion (the first `1920`, respectively `4500`, coefficients) is
+approximated in fixed point with a certified error, and the rest is bounded by a weighted-$L^2$ "tail" estimate. The transfer takes absolute values after summing the weighted heads, then adds the head-error and
 tail caps. The resulting factor is `10^24 / 712080647398869902808637`.
 
 The analytic ingredients (weighted-$L^2$ Schur bounds, rectangular and phase-split tails, symmetric-power
@@ -174,8 +174,8 @@ and its own CI job, and can be read and built without the rest of the repository
 | folder | result | paper |
 |---|---|---|
 | [`haagerup-article/`](haagerup-article/README.md) | $K_G^{\mathbb C} \le 1.40456 < 1/\gamma^\dagger = 1.40457593\ldots$: the constant is strictly below the value $1/\gamma^\dagger$ that Haagerup singled out in 1987 as a plausible candidate. A classical proof by a mixture of six Gaussian rounding channels, with a Lean proof of the strict inequality. Frozen: it states its own bound, which the upper bound above improves. | [PDF](haagerup-article/main.pdf) · [doi:10.5281/zenodo.25148968](https://doi.org/10.5281/zenodo.25148968) |
-| [`janson-chaos/`](janson-chaos/README.md) | Sharp moment comparison for Gaussian chaos: for $F$ in a Wiener chaos of any order, $\lVert F\rVert_p \le \lVert Z\rVert_p\lVert F\rVert_2$ for $1\le p<2$ and the reverse for $p>2$, with $Z$ a standard Gaussian, and equality only in order one. For $1\le p<2$ this answers a question Janson left open in 1997. The lower bound above uses the case $p=1$. | [PDF](janson-chaos/main.pdf) · [doi:10.5281/zenodo.25166225](https://doi.org/10.5281/zenodo.25166225) |
-| [`quantum-xy/`](quantum-xy/README.md) | A randomized $0.7301$ approximation for the antiferromagnetic quantum XY Hamiltonian on any weighted graph, above the earlier ratio $5/7$. | [PDF](quantum-xy/main.pdf) · [earlier 0.7210 version on Zenodo](https://doi.org/10.5281/zenodo.25166177) |
+| [`janson-chaos/`](janson-chaos/README.md) | Sharp moment comparison for Gaussian chaos: for real $F$ in a Wiener chaos of order $d\ge1$, $\lVert F\rVert_p \le \lVert Z\rVert_p\lVert F\rVert_2$ for $1\le p<2$ and the reverse for $p>2$, with $Z$ a standard Gaussian; for $p\ne2$ and $F\ne0$ equality holds only in order one. For $1\le p<2$ this answers a question Janson left open in 1997. The lower bound above uses the case $p=1$. | [PDF](janson-chaos/main.pdf) · [doi:10.5281/zenodo.25166225](https://doi.org/10.5281/zenodo.25166225) |
+| [`quantum-xy/`](quantum-xy/README.md) | A randomized approximation for the antiferromagnetic quantum XY Hamiltonian on finite loopless graphs with nonnegative weights: its expected energy is at least $0.7301$ of the optimum, above the earlier ratio $5/7$. | [PDF](quantum-xy/main.pdf) · [earlier 0.7210 version on Zenodo](https://doi.org/10.5281/zenodo.25166177) |
 
 ## Layout
 

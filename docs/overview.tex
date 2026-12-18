@@ -68,7 +68,7 @@ such $K$ is the \emph{complex Grothendieck constant} $\KG$.
  approximation ratio of the semidefinite relaxation, and rounding algorithms for it are exactly upper-bound proofs.
 \item \emph{Functional analysis.} $K_G$ is the norm of the identity between the injective and projective tensor
  norms on $\ell_\infty\otimes\ell_\infty$, and controls absolutely summing operators (Grothendieck's original setting).
-\item \emph{Quantum information.} The real constant $K_G^{\R}$ is the largest ratio between quantum and classical values of
+\item \emph{Quantum information.} The real constant $K_G^{\R}$ is the supremum of the ratio of entangled to classical biases of
  two-player XOR games (Tsirelson); the finite-order constants $K_G(d)$ govern the nonlocality of qubit states.
 \end{itemize}
 
@@ -117,11 +117,11 @@ The certificate mixes three channels, with weights
 \[(786172876597971,\ 3024126636745,\ 210802340833937)/999999344068653.\]
 \begin{itemize}
 \item \emph{A quartic bivariate channel.} Odd polynomial preprocessors of degrees up to $959$ and $839$ act on a
- smoothed Cayley cell map of the unit disk. The first $1920$ coefficients are enclosed exactly; the tail is bounded
+ smoothed Cayley cell map of the unit disk. The first $1920$ coefficients are approximated in fixed point with a certified error; the tail is bounded
  by a phase-split decomposition, Taylor-model contours and a credit for the projected modes.
 \item \emph{Two reflected cubic channels,} $(-R_{19995/20000},R_{18582/20000})$ and
  $(-R_{19995/20000},R_{18583/20000})$ with $R_r(t)=rt-(1-r)t^3$, on a phase-corrected wide dyadic cell map. Their
- heads run to index $4500$; their tails are bounded by weighted-$L^2$ Gaussian Schur bounds and Wick projection up
+ first $4500$ coefficients are approximated in fixed point with a certified error; their tails, from index $4500$ on, are bounded by weighted-$L^2$ Gaussian Schur bounds and Wick projection up
  to degree $8800$.
 \end{itemize}
 The signed heads are summed before absolute values are taken. The linear floor, minus the head loss, minus the
@@ -255,10 +255,12 @@ has four layers.
  the potential, with one S-lemma certificate per piece.
 \end{enumerate}
 
-To see how a row yields the desired bound for $T$, put
+To see how a row yields the desired bound, write
+$V=t^2-\|P_1k\|^2-\epsilon\|P_3h\|^2+\epsilon\|P_3k\|^2$ for the pure cubic payoff, so that the quantity to bound is
+$V-2\nu\|k\|^2$. Put
 $r=\epsilon/\hat\epsilon$, $a=2\hat\nu$ and $x=P_3h$. Then
 \[
- \Re\langle f,Tg\rangle=r\hat V+(1-r)(t^2-\|P_1k\|^2)+ra\|k\|^2.
+ V=r\hat V+(1-r)(t^2-\|P_1k\|^2)+ra\|k\|^2.
 \]
 Orthogonality gives $\|k\|^2=1-\|h\|^2\le1-t^2-\|x\|^2$.
 Since $\|v\|^2=2$, completing the square gives
@@ -268,7 +270,7 @@ Since $\|v\|^2=2$, completing the square gives
 \]
 Substituting the row estimate and using $0<r<1$ now yields
 \[
- \Re\langle f,Tg\rangle\le
+ V\le
  (1-ra)t^2-2r\ell t+r\left(C+a-\frac{2\beta^2a}{\hat\epsilon(\hat\epsilon+a)}\right).
 \]
 On the last low interval, mix rows 3 and 4 in weights $1/4$ and $3/4$ before
@@ -278,7 +280,8 @@ $3(\beta_3-\beta_4)^2/(8\hat\epsilon)$.
 On each of the five intervals with endpoints
 $0,29/100,1/2,63/100,18/25,726/1000$,
 \lean{HalfTilt.low\_amplitude} checks that the chosen row gives a quadratic
-bounded by $B$. On $[0.726,0.8012]$ let $\tau$ be the remote norm.
+bounded by the pure cubic cap $0.71313546588$, and \lean{RadialTail.Grid.low} deduces
+$V-2\nu\|k\|^2\le B-\nu(1-B)$ there. On $[0.726,0.8012]$ let $\tau$ be the remote norm.
 When $\tau>0$, take a trial parallel to the remote cubic at one of fourteen
 scales $\sigma$ between $0.14$ and $0.37$. At each scale we bound the row 4
 potential by a polynomial minus a Stein cut of nonnegative mean, with the
@@ -427,7 +430,7 @@ A separate entry in the audit checks the angular comparison for the perturbed cu
 Its finite grid and survival probabilities are generated in \path{Grothe/LowerAnalytic/RadialTail/Table.lean}.
 The lower bound uses this comparison on the seven central intervals.
 The report is \path{scratch/Axioms.lean}, with its required declarations in \path{data/axioms/required.txt}.
-No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch; a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
+No \lean{sorry}. CI builds the single target \lean{Grothe}, node caps included, and checks its one axiom report on every pushed branch whose proof-relevant files changed (a branch that changes none inherits the result of its parent, and the workflow log says so); a change reaches \texttt{master} through a pull request, after the same check has passed on its merge with the current \texttt{master}.
 The node-cap facts take about 340 CPU-hours in all, so CI replays them from a build cache that it wrote itself, and
 uses the cache only when a digest of their sources matches; when the sources change it evaluates them again. The
 facts are assembled for each row in \path{Grothe/LowerAnalytic/CapRowKK/Assembly.lean} (one folder per row
@@ -702,10 +705,12 @@ records of each problem are in \path{research/}.
  chaos, which the sharp radius $\sqrt\pi/2=0.8862$ gives. The current gated rows lose several times the room that
  game leaves.
 \item Run a complex primal/dual search, alternating linear programs over games of degree $\le D$ and pools of roundings, to
- locate $\KG$ to about $10^{-4}$ using higher-degree games. A first search
- (\path{research/higher-degree/}, [F]) gives model values $1.403648$, $1.404113$ and $1.40430$ for the best games of
- degree $5$, $7$ and $9$, so $1.4043\lesssim\KG\le1.4043353147$ in the model. No rounding built from the binding
- responses has slope above $\gamma^\dagger$ within that family; the certified mixture of Section~\ref{sec:upper} lies outside it.
+ locate $\KG$ to about $10^{-4}$ using higher-degree games. A first, restricted search
+ (\path{research/higher-degree/}, [F]) gave model values $1.403648$ and $1.404113$ for the best games of
+ degree $5$ and $7$, and $1.40430$ for one of degree $9$. A later test response scores at least $0.71214069$ against that
+ degree-nine game, so its value is at most $1.404218$ [P,C, by one author]; the game retuned against the larger pool is
+ open, and the search gives no lower end for $\KG$. Among the mixtures tested, no rounding built from the binding
+ responses has slope above $\gamma^\dagger$; the certified mixture of Section~\ref{sec:upper} is not of that form.
 \item Use the sharp first-moment bound $\E|q|<\frac{\sqrt\pi}{2}\|q\|_2$ for cubic Wick polynomials
  (\path{Grothe/Janson/}) throughout. The fixed-radius Stein estimates of row~4 already use $\sqrt\pi/2$; the node-cap
  rows are still certified for the radius $93/100$ and the constant
