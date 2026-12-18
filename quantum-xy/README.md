@@ -53,7 +53,7 @@ Figure 1 shows how pairing changes the energy on the surrounding edges.
 
 ## How the approximation ratio evolved
 
-The final ten rows track the development of this proof.
+The rows starting at 0.700 track the development of this proof.
 
 | Date | Result and method | Ratio |
 | --- | --- | ---: |
@@ -86,7 +86,7 @@ the angular surplus over $0.9349(1+t)$ after clipping. The ideal singlet
 probability is $0.0735$. Three estimates make the stronger comparison possible.
 
 * [Projecting onto a triplet](QuantumXY/StarRemainder.lean) bounds how far the interaction at a vertex can cancel on an incident pair. The other neighbors can contribute to this projection only through the opposite $-Z_iZ_j$ eigenspace. The mass in that eigenspace is known.
-* [Keeping the diagonal terms](QuantumXY/ZZCredit.lean) of a squared norm in the dual Schur inequality adds a positive contribution proportional to $q_{ij}(1-z_{ij})/(1+y_i)$. It is largest when an edge carries a large share of the weight at a vertex and its $ZZ$ correlation leaves room for improvement.
+* [Keeping the diagonal terms](QuantumXY/ZZCredit.lean) of a squared norm in the dual Schur inequality adds a positive contribution proportional to $q_{ij}(1-z_{ij})/(1+y_i)$. This term vanishes at $z_{ij}=1$ and increases with the share of the vertex weight carried by the edge at fixed $y_i,z_{ij}$.
 * [Reweighting the packing argument](QuantumXY/TiltedPacking.lean) by $3-2t$ favors edges with a smaller SDP correlation $t$ than their neighbors. Dividing the score by the same factor preserves every matching's profit. Combining this with the [weighted singlet bound](QuantumXY/WeightedGain.lean) still requires only two matching problems.
 
 The [local inequality](QuantumXY/Uniform.lean) has five subdivision variables.
