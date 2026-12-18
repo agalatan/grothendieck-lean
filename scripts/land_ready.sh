@@ -105,6 +105,16 @@ if [ "$push_rc" = 0 ]; then
   gh workflow run lean.yml --ref master || true
   gh workflow run overview.yml --ref master || true
   gh workflow run ready-sweep.yml --ref master || true
+  # the Quantum XY package has its own check, which alone writes its build cache: start it when the landing
+  # changed the package (as its push trigger would: not for Markdown alone), unless a push run of this commit
+  # exists already (a MERGE_TOKEN push does trigger workflows)
+  if git diff --name-only "$base" merge-candidate -- quantum-xy .github/workflows/quantum-xy.yml \
+       | grep -v '^quantum-xy/.*\.md$' | grep -q .; then
+    sleep 20
+    if [ -z "$(gh run list --workflow quantum-xy.yml --commit "$merged" --limit 1 --json databaseId --jq '.[].databaseId' || true)" ]; then
+      gh workflow run quantum-xy.yml --ref master || true
+    fi
+  fi
   gh pr comment "$PR" --body "[grothe-ci] Landed as \`${merged:0:12}\` (reviewed by ${reviewer}): ${check_url}" || true
   echo "landed ${BRANCH} (PR #${PR}) as ${merged:0:12} (reviewed by ${reviewer})"
 else
