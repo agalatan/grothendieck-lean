@@ -220,7 +220,6 @@ import QuantumXY
 #print axioms QuantumXY.Dyadic.any_assignment
 #print axioms QuantumXY.Dyadic.covers_of_estimate
 #print axioms QuantumXY.Chord.near_of_estimate
-#print axioms QuantumXY.Pauli.xy_eq
 #print axioms QuantumXY.Pauli.pair_inner
 #print axioms QuantumXY.Pauli.star_expectation
 #print axioms QuantumXY.Chord.length

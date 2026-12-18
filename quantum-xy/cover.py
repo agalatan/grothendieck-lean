@@ -371,5 +371,5 @@ def generate(tree):
 
 if __name__ == "__main__":
     if set(sys.argv[1:]) - {"--check"}:
-        sys.exit(__doc__)
+        sys.exit("usage: python3 cover.py [--check]")
     generate(build())

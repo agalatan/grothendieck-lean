@@ -18,7 +18,7 @@ REV = "c7f90ee0f5ef076dd8accc9df8adef1aeda9a16c"
 SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")
 DECL = re.compile(r"^(?:(?:noncomputable|protected) )?(?:theorem|lemma|def|abbrev|structure|class) ([\w.]+)")
 LINKS = PAPER.with_name("prooflinks.tex")
-REPLAY = ("check_axioms.py", "verify.py", "cover.py", "audit.py", 
+REPLAY = ("check_axioms.py", "verify.py", "cover.py", "audit.py",
           "test_graphs.py", "make_arxiv.py", "README.md", "LICENSE")
 
 

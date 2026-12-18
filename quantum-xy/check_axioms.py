@@ -237,7 +237,6 @@ REQUIRED = {
     "QuantumXY.Dyadic.any_assignment",
     "QuantumXY.Dyadic.covers_of_estimate",
     "QuantumXY.Chord.near_of_estimate",
-    "QuantumXY.Pauli.xy_eq",
     "QuantumXY.Pauli.pair_inner",
     "QuantumXY.Pauli.star_expectation",
     "QuantumXY.Chord.length",

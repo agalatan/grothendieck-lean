@@ -45,11 +45,6 @@ variable [Fintype V] (G : Graph V)
 /-- Normalized energy of the input vector for I − XX − YY. -/
 def xyEnergy (ψ : H) : ℝ := G.arc fun i j => 1 - inner ℝ ψ (P.pair ψ i j)
 
-lemma xy_eq (ψ : H) : P.xyEnergy G ψ = G.energy (P.vectors ψ) := by
-  unfold xyEnergy Graph.energy
-  simp only [P.expectation (P.gram ψ), neg_mul, sub_neg_eq_add, Graph.arc_add, Graph.arc_const,
-    Graph.arc_mul]
-
 end QuantumXY.Pauli
 
 noncomputable section
