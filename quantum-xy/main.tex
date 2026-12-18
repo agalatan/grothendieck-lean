@@ -42,7 +42,7 @@
 \newcommand{\secref}[1]{Section~\ref{p:#1}}
 % Attach a proof index entry to the subsection where the argument occurs.
 % The literal proofref lines are also checked by check_axioms.py.
-\newcommand{\proofrevision}{d52d69c45c34654e0173381915ef80e5f4b04a53}
+\newcommand{\proofrevision}{e18c81f571b11280c1aab4d0fbd0880681c764dc}
 \makeatletter
 \newcommand{\proofindex}{}
 \newcommand{\indexbreak}{\g@addto@macro\proofindex{\clearpage}}
@@ -79,23 +79,26 @@ rounding, maximum-weight matching, formal verification, Lean}
 \setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
 \setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
 \begin{abstract}
-We give a randomized algorithm for maximizing the energy of the antiferromagnetic quantum XY
-Hamiltonian on arbitrary finite graphs with nonnegative edge weights. The expected energy is at
-least $0.745$ times the optimum over all quantum states. Every output is a pure state in which each
-qubit is entangled with at most one other qubit. This exceeds the previous $5/7$ existence guarantee
-for such states, whose construction used an exact maximum cut.
-The algorithm solves one vector semidefinite program and two weighted matching problems.
-It fixes the pairs and the magnitudes of their planar polarizations before a common random projection.
-The draw supplies the directions. Each pair then chooses among three pure states
-with those planar polarizations.
-A coherent singlet component improves the energy near orthogonal directions while
-leaving every neighboring edge unchanged. We bound its expected contribution by
-pairing opposite Gaussian samples. A cut induced by the input state, two estimates
-of singlet overlap and a triplet projection reduce the comparison to a local
-inequality in five variables. An accompanying Lean~4 package proves the approximation guarantee, from the Pauli
-operators to the finite distribution on normalized output states, using only the standard axioms.
-For rational weights the algorithm runs in polynomial time, with very large constants that come
-from its sampling table. The running-time argument relies on published algorithms and is not formalized.
+We give a randomized polynomial-time $0.745$ approximation for the antiferromagnetic
+quantum XY Hamiltonian on arbitrary graphs with nonnegative rational edge weights.
+The guarantee holds in expectation against the optimum over all quantum states.
+Every output is a tensor product of pure states on one or two qubits. This improves
+on the $5/7$ guarantee for such states obtained using an exact maximum cut.
+
+The algorithm solves one vector semidefinite program and two maximum-weight
+matching problems. The key is to choose a pair's entanglement in two stages.
+Before a common random projection we fix the partners and the magnitudes of their
+planar polarizations. Once we know the directions, each pair chooses among three
+pure states. A coherent singlet component improves the energy near orthogonal
+directions while preserving the energy on every neighboring edge. Reflecting one
+of two independent Gaussians in the integral gives a lower bound on the expected
+gain before the matching is chosen.
+
+We compare the resulting energy with that of an arbitrary state using a cut in
+the computational basis, a weighted singlet bound and a triplet projection.
+Lean~4 verifies the guarantee for nonnegative real weights, including the reduction to finite
+randomness and the input tolerances for the classical algorithms. We analyze
+the bit complexity separately.
 \end{abstract}
 \maketitle
 
@@ -107,7 +110,7 @@ from its sampling table. The running-time argument relies on published algorithm
 On one edge, a singlet attains the largest possible XY energy. On a graph, giving a qubit to one
 singlet removes its planar correlations with every other neighbor. How much energy can one guarantee
 if each qubit may have just one entangled partner? We show that this restriction still permits an
-approximation ratio above $5/7$ on every weighted instance.
+expected ratio of $0.745$ on every instance, even when the optimum uses unrestricted entanglement.
 
 Let $V$ be a finite set and let $w_{ij}=w_{ji}\ge0$ with $w_{ii}=0$. On $\CC^{\{0,1\}^V}$ write
 $X_i,Y_i$ for the Pauli operators acting on qubit $i$. We study
@@ -149,19 +152,21 @@ length, and any table in which every cell receives the number of words requested
 \end{enumerate}
 \end{theorem}
 
-The data can be obtained in polynomial time in the binary input model. The output is a classical
-description of the local amplitudes. We give the implementation argument in \secref{implementation},
-including the cost of constructing the table. Both theorems and their error bounds are formalized.
-The running times of the component algorithms and the bit-complexity argument rely on the
-literature and are not formalized.
+These data can be computed in polynomial time in the binary input model.
+The algorithm outputs a classical description of the local amplitudes.
+Lean verifies both theorems and their error bounds. Section~\ref{p:implementation}
+gives the separate bit-complexity argument, including the cost of constructing the
+sampling table. Its large size makes literal tabulation impractical.
 
 \subsection{Comparison with earlier work}
 Gharibian and Parekh~\cite{GP} used Gaussian rounding to obtain $0.649$ and showed that a product of
 individual qubits cannot guarantee more than $2/3$. Apte, Parekh and Sud~\cite[Algorithm 3 and
 Corollaries 6--7]{APS} considered two alternatives, a cut state and a matching of singlets. Their
-structural estimate uses an exact maximum cut. Replacing it by an efficiently rounded state gives a
-smaller guarantee. Bakshi, Basu, Kothari and Li~\cite[Theorem 1.3]{BBKL} established the spectral
-bounds needed for both conclusions.
+structural estimate uses an exact maximum cut. Replacing it by the rank-two rounding
+of Bri\"et, de Oliveira Filho and Vallentin~\cite[Section 6]{BOV10} gives the efficient
+$0.674$ guarantee. Bakshi, Basu, Kothari and Li~\cite[Theorems 1.2 and 1.3]{BBKL}
+proved the spectral bounds and stated both consequences. The extension to weighted
+graphs is in~\cite[Section 4.1.1]{APS}.
 
 \begin{table}[htbp]
 \centering\small
@@ -172,7 +177,7 @@ NP-hard subroutine.}\label{tab:prior}
 Source & Construction & Ratio\\
 \midrule
 Gharibian--Parekh~\cite{GP} & Single-qubit product & $0.649$\\
-Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Rounded cut or singlets & $0.674$\\
+Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Rounded product state or singlets & $0.674$\\
 Eriksson~\cite{Eriksson}, working paper & Entangled pairs after projection & $0.68510$\\
 Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Exact maximum cut or singlets & $5/7$\\
 \textbf{This work} & \textbf{Two matchings fixed before sampling} & $\mathbf{0.745}$\\
@@ -187,8 +192,12 @@ threshold at $5/7$, and our algorithm avoids the exact cut.
 For Quantum Max Cut, Lee and Parekh~\cite{LP} used maximum-weight matching to construct states on
 blocks of size at most two. Apte, Lee, Marwaha, Parekh and Sud~\cite{ALMPS} introduced partially
 entangled matchings and optimized rescaled edge weights. Both ideas are important here. For XY,
-in a working paper that has not been peer reviewed, Eriksson~\cite[Theorem 5.1]{Eriksson} reports $0.68510$ using the full matching bound and optimizing
-paired states for prescribed one-qubit marginals. Our gain over this benchmark is $599/10000$.
+Eriksson~\cite[Theorem 5.1]{Eriksson} reports $0.68510$ in a working paper using
+the full matching bound and optimizing paired states for prescribed one-qubit
+marginals. Our improvement over this benchmark is $599/10000$. We need only
+prescribe the $X$ and $Y$ expectations at each endpoint, since a neighboring XY
+edge cannot detect the $Z$ component. This freedom lets us use three explicit
+pure states without solving the full marginal problem.
 
 \subsection{The argument in brief}
 The matching fixes how much planar polarization to retain at each site.
@@ -198,11 +207,10 @@ a sign for the usual partially entangled pair earns no extra energy. Mixing a
 singlet amplitude into the pair coherently earns a positive reward even then for every nonzero profile.
 We give an explicit lower bound on this gain as a function of the SDP correlation.
 
-A neighboring edge
-retains only a fraction of its \emph{signed} correlation. Scaling down an unfavorable correlation
+A neighboring edge retains only a fraction of its \emph{signed} correlation. Scaling down an unfavorable correlation
 helps. Keeping this sign lets us account for all neighboring edges by one row average at each
 endpoint. Stronger entanglement increases the gain on the pair, but it can cost too much
-on the other edges. We compare 270 rational choices on each edge, charging each profile only its
+on the other edges. We compare 270 strengths on each edge, charging each profile only its
 own quadratic attenuation cost. Only the best score enters the second matching problem.
 A useful point is that clipping the signed correlation in the analysis gives both a lower and
 an upper bound on the angular surplus. The upper bound lets a single loss allowance pay
@@ -226,7 +234,7 @@ Third, the variance at a vertex constrains the spin correlations of each inciden
 We test the star operator along the projection of the input state onto the joint
 $X_iX_j=Y_iY_j=+1$ eigenspace. The other neighbors can cancel this component only through
 a sector whose mass we also know.
-The resulting local inequality has five real variables. A finite subdivision proves it on the whole
+We subdivide five coordinates of the resulting local inequality and prove it on the whole
 domain, with strict control of the error from using approximate SDP vectors.
 
 The proof first analyzes an ideal Gaussian draw. Sections~\ref{sec:round}--\ref{sec:planar} give the
@@ -338,7 +346,8 @@ when $D\ge0$ and $s=-1$ otherwise. For $b\in\{u,u/2,0\}$ put
  p_b=(1-\ell)\frac{1+b^2}{1-b^2},\qquad
  l_b=\frac{1-sb}{\sqrt{1+b^2}},\qquad h_b=\frac{1+sb}{\sqrt{1+b^2}} .
 \]
-Since $0\le b\le u$, we have $0\le p_b\le p_u=1$. Take $r^2=z_i z_j$ and form
+Since $0\le b\le u$, we have $0\le p_b\le p_u=1$. Orient the pair by vertex order
+and take the principal square root $r=\sqrt{z_i z_j}$. Form
 \[
  \Phi_b=\frac{\sqrt{p_b}}2
     (l_b,h_b z_j,h_b z_i,l_b z_i z_j)
@@ -360,6 +369,7 @@ Choose the largest $b$ maximizing $R_b(D)$ and use $\Phi_b$.
 Write $G_k(D)=\max_{b\in\{u_k,u_k/2,0\}}R_b(D)$ for the resulting reward at profile $k$,
 with the profile understood in $p_b$. At $D=0$, the choice $b=0$ gains $2\ell$
 while $b=u$ gains zero. At every angle the choice $b=u$ guarantees $\delta_k|D|$.
+Figure~\ref{fig:reward} shows how the other two choices improve on this guarantee.
 \proofref{Refined.mixRate_bounds, Qubit.Enhanced.choose_gain, Qubit.Enhanced.pair_unit}
 \proofref{Qubit.Enhanced.pair_left, Qubit.Enhanced.pair_right, Qubit.Enhanced.pair_inner}
 
@@ -406,22 +416,49 @@ $M=2\sum_{ij\in\cA}w'_{ij}/T'$ the mean energy is $C=1+2M$.
 \proofref{Qubit.Shape.blocks, Qubit.zero_blocks, Qubit.Shape.external_sites, Qubit.Shape.internal}
 \proofref{Qubit.bell_unit, Qubit.bell_energy, Qubit.bell_expectation}
 
+\begin{figure}[tbp]
+\centering
+% At k=200 the three rewards are 5|D|/13, (80|D|+25(2-D))/429 and (2-D)/13.
+% The switches follow from the two windows in the proof of the internal reward lemma.
+\begin{tikzpicture}[x=5cm,y=7.6cm,font=\small,line join=round,line cap=round,
+ option/.style={line width=.7pt,densely dashed},chosen/.style={line width=1.6pt}]
+ \draw[black!55,->] (-1.06,0)--(1.09,0) node[right] {$D$};
+ \draw[black!50,->] (0,0)--(0,.37) node[above,black] {$R_b(D)$};
+ \foreach \x/\v in {-1/-1,-.5/{-1/2},0/0,.5/{1/2},1/1}
+   \draw[black!55] (\x,.006)--(\x,-.006) node[below,black] {$\v$};
+ \draw[ink,option] (-1,{5/13})--(0,0)--(1,{5/13});
+ \draw[accent,option] (-1,{155/429})--(0,{50/429})--(1,{105/429});
+ \draw[rust,option] (-1,{3/13})--(1,{1/13});
+ \draw[ink,chosen] (-1,{5/13})--({-5/6},{25/78});
+ \draw[accent,chosen] ({-5/6},{25/78})--({-2/9},{20/117});
+ \draw[rust,chosen] ({-2/9},{20/117})--({2/11},{20/143});
+ \draw[accent,chosen] ({2/11},{20/143})--({5/11},{25/143});
+ \draw[ink,chosen] ({5/11},{25/143})--(1,{5/13});
+ \node[ink,above left] at (.89,{.89*5/13}) {$R_u$};
+ \node[accent,above] at (-.54,.275) {$R_{u/2}$};
+ \node[rust,above right] at (0,{2/13}) {$R_0$};
+ \fill[rust] (0,{2/13}) circle (1.7pt);
+ \node[above left] at (0,{2/13}) {$2/13$};
+\end{tikzpicture}
+\caption{Internal reward for $k=200$ ($u=1/5$, $\ell=1/13$). The solid curve
+is the best reward $G_k(D)$, and dashed segments show the alternatives.
+At orthogonal directions ($D=0$), choosing $b=0$ gives $2/13$ in place of
+zero. All three choices retain $12/13$ of the planar polarization.}\label{fig:reward}
+\end{figure}
+
 \section{Expected energy of the partially entangled state}\label{sec:planar}
 \sect{Signed and absolute moments of a planar projection}{moments}
-Use independent complex Gaussian coordinates $g_k$ of density $\pi^{-1}\exp(-|z|^2)$. Put
-$z_i=\operatorname{dir}(\sum_k(v_i)_k g_k)$, where $\operatorname{dir}(x)=x/|x|$ off zero and
-$\operatorname{dir}(0)=1$. For $t=t_{ij}$, the projections for $v_i,-v_j$ have the joint law of
-\[
- (x,t x+\sqrt{1-t^2}\,y)
-\]
-for independent standard complex Gaussians $x,y$. Equality of characteristic functions follows by
-expanding the sum of squares for the two projections. Each projection is nonzero almost surely. This
-includes $t=\pm1$.
+Take independent standard complex Gaussians $g_k$ with density
+$\pi^{-1}\exp(-|z|^2)$ and set $z_i=\operatorname{dir}(\sum_k(v_i)_k g_k)$ as in
+\secref{procedure}. For $t=t_{ij}$, the projections for $v_i,-v_j$ have the
+joint law of $(x,t x+\sqrt{1-t^2}\,y)$ for independent standard complex Gaussians
+$x,y$. Expanding the sum of squares in the joint characteristic function proves
+this also at $t=\pm1$. Each projection is nonzero almost surely.
 \proofref{Gaussian.charFunDual_gaussC, Gaussian.project_map, Gaussian.pair_law}
 
 \hdr{The series}
 Write $F(t)=\EE D_{ij}$, $H_*(t)=\EE|D_{ij}|$. The first is the rank-two rounding function
-of~\cite{BOV}. The second gives the contribution of the choice $b=u$ in~\eqref{eq:partial}.
+of~\cite[Lemma 2.1]{BOV}. The second gives the contribution of the choice $b=u$ in~\eqref{eq:partial}.
 \begin{lemma}[Angular moments]\label{lem:moments}
 For $-1\le t\le1$ the following series converge and give the two moments.
 \begin{align*}
@@ -534,8 +571,8 @@ With $c=0.036$, set $\theta=1-\lambda=0.865$, $J=4(1-c)$ and
 \]
 The coefficients of $F$ are positive and sum to $F(1)=1$. Comparing each $t^{2k+1}$ with $t$
 shows $F(t)\ge t$ on $[-1,0]$ and $F(t)\le t$ on $[0,1]$. Thus clipping changes only the
-negative side and gives $E(t)\le (1-\alpha)(1+t)$ throughout. For $0\le t\le1$ and $r\ge0$,
-let $S$ denote the tangent sum below. Convexity of the first eight odd powers and positivity
+negative side and gives $E(t)\le (1-\alpha)(1+t)$ throughout. We certify the decimal $\alpha$ directly.
+For $0\le t\le1$ and $r\ge0$, let $S$ denote the tangent sum below. Convexity of the first eight odd powers and positivity
 of the remaining terms give $F(t)\ge(\pi/4)S$. Since $F(t)\ge0$ as well, we can replace $\pi$
 by $3.1415926$ even when $S<0$. Thus
 \[
@@ -678,14 +715,16 @@ For a unit vector $\psi$, define
  z_{ij}=-\ip{J_i\psi}{J_j\psi},\qquad p=\Ee x.
 \]
 The symbol $z_{ij}$ here denotes a two-site input correlation, distinct from the phases $z_i$ of the
-output. We have $E'(\psi)=1+2p$. Apply (C1) to the positive edges with $2x+z>1$. Every matching
-there has normalized weight at most $M$. Consequently $\Ee(2x+z-1)_+\le2M$. Positivity of the
+output. We have $E'(\psi)=1+2p$. Apply (C1) with weights $w'_e$ on the edges with
+$2x+z>1$. The matching budget is at most $T'M/2$. Subtracting the total weight
+leaves $2\|P_e\psi\|^2-1=(2x+z-1)/2$ on each retained edge. Multiplying by
+$4/T'$ gives $\Ee(2x+z-1)_+\le2M$. Positivity of the
 projection $(I+X_iX_j)(I+Y_iY_j)/4$ gives $2x\le1+z$, i.e.\ $2x-z\le1$, and hence
 $2x+|z|\le1+(2x+z-1)_+$. Thus
 \[
  C=1+2M\ \ge\ 2p+\Ee|z| . \tag{1}
 \]
-\proofref{Pauli.spectral, Pauli.bell, Graph.Spin.matching, Graph.Spin.matching_abs}
+\proofref{Pauli.spectral, Pauli.bell, Graph.Spin.matching_abs}
 
 \sect{The variance of a star}{star}
 Use the real Hilbert space underlying the register. Put $g_i=(X_i\psi,Y_i\psi)/\sqrt2$. Then
@@ -758,7 +797,7 @@ A positive $z_{ij}$ increases $T_i$ and hence the upper bound on $4s_i^2$ in (2)
 It also increases the chance that the endpoints are separated in a $Z$ measurement.
 We use this cut to analyze the partial matching, and split the contribution of the
 singlet matching between the two estimates that led to (1). The remaining comparison
-is local. It involves five real variables and the following rational constants.
+is local. We use five subdivision coordinates and the following rational constants.
 \[
   \gamma=0.74501,\quad L=0.890,\quad c=0.036,\quad c_0=0.001,\quad
   \rho=0.416,\quad J=4(1-c).
@@ -811,7 +850,7 @@ Write $\omega_e=(2x+z-1)_+/2$, where $a_+=\max\{a,0\}$. By the spectral estimate
 \secref{induction}, $\Ee\omega_e\le M$. With $C=1+2M$, inequality (1) gives a second
 estimate for the same quantity. In particular
 \begin{equation*}
- cC\ \ge\ c_0(2p+\Ee|z|)+(c-c_0)(1+2\Ee\omega_e). \tag{B1}
+ cC\ \ge\ c_0(2p+\Ee|z|)+(c-c_0)(1+2\Ee\omega_e). \tag{B0}
 \end{equation*}
 The parameter $c_0$ allocates part of the proof's lower bound to the mean $p$.
 The split is only in the analysis: the algorithm draws the singlet branch with one coin.
@@ -826,7 +865,7 @@ Define
  a(y)&=\frac{4L}{1+y},\qquad
  H(y)=\frac{2}{1+y}\left(\mathcal P(y)-\frac{B(y)^2}{8L}\right).
 \end{align*}
-The two terms from (B1) enter $\mathcal P$ and $B$ differently. The constant $c-c_0$
+The two terms from (B0) enter $\mathcal P$ and $B$ differently. The constant $c-c_0$
 increases $\mathcal P$, while $2c_0p$ reduces the linear coefficient $B$.
 For our parameters
 \[
@@ -845,7 +884,7 @@ The following identity keeps both the recentered variance and the remainder.
 \begin{align*}
  \gamma(1+2s)+\tfrac12\bigl(U_i+H(y)\bigr)
   ={}&(1-c)\alpha(1+y)+(c-c_0)+2c_0s\\
-     &+L R_i-L(y-s)+\frac{L T_i}{1+y}.
+     &+L R_i-L(y-s)+\frac{L T_i}{1+y}.\tag{B1}
 \end{align*}
 Indeed, subtract $\gamma(1+2s)$ from the right and multiply by $1+y$.
 Substituting $V_i=2\|b_i\|^2+2T_i-4s^2$ gives
@@ -861,7 +900,7 @@ $y=y_i$, $y'=y_j$, $q=q_{ij}$ and $q'=q_{ji}$, and define
  Y_e=\frac{a(y)q+a(y')q'}{2},\qquad H_e=H(y)+H(y').
 \]
 Reversibility gives $\Ev[L T_i/(1+y_i)]=\Ee[Y_e z]/4$, and (3) gives
-$\Ev R_i\le r-p$. Averaging the identity yields
+$\Ev R_i\le r-p$. Averaging (B1) yields
 \begin{equation*}\label{eq:vertexgain}
  \begin{aligned}
  \gamma(1+2p)\le{}&(1-c)\alpha(1+r)+(c-c_0)+2c_0p\\
@@ -927,10 +966,10 @@ $f_e$. Hence $\Ee[f_e\sigma_e\mathbf 1_{\rm cross}]\le M_\sigma$ for every cut.
 
 Now choose a cut using the state $\psi$ being compared. Measuring all qubits
 in the $Z$ basis separates $i,j$ with probability $(1+z)/2$. Equivalently, in
-the real formulation fix a vertex $o$ and use the operators $T_i=J_oJ_i$.
+the real formulation fix a vertex $o$ and use the operators $K_i=J_oJ_i$.
 These are commuting isometric involutions with
-$\langle T_i\psi,T_j\psi\rangle=\langle J_i\psi,J_j\psi\rangle=-z$.
-Successively split the vector by the orthogonal projections $(I\pm T_i)/2$.
+$\langle K_i\psi,K_j\psi\rangle=\langle J_i\psi,J_j\psi\rangle=-z$.
+Successively split the vector by the orthogonal projections $(I\pm K_i)/2$.
 The squared norms of the resulting components sum to one, and their signs
 give the desired cut distribution. Averaging the preceding inequality gives
 \[
@@ -957,7 +996,7 @@ Then
 \begin{equation*}\label{eq:two-bounds}
  \Ee[W_e+T_e z+S_e\omega_e]\le J\bigl[\theta\Ee E(t)+M_\sigma\bigr]+8(c-c_0)\Ee\omega_e. \tag{5}
 \end{equation*}
-The term $8(c-c_0)\Ee\omega_e$ comes from (B1). It lets us spend more on edges where
+The term $8(c-c_0)\Ee\omega_e$ comes from (B0). It lets us spend more on edges where
 the input has large singlet overlap. The coefficient $\rho$ enters only this
 comparison.
 
@@ -991,7 +1030,8 @@ by $A,B_0,F_0,N,R^*$, respectively. Since $\|R\|^2\ge0$, we may multiply
 \]
 If $B_0+N\ge0$, we may replace $x$ on the right by $(1-z)/2+\omega_e$.
 The resulting bound is affine in $(z,\omega_e)$, so it suffices to check
-$(0,0),(1,0),(1,1)$. The conditions for zero error are
+$(0,0),(1,0),(1,1)$. Indeed their respective convex weights are
+$1-z,z-\omega_e,\omega_e$. The conditions for zero error are
 \begin{equation*}\label{eq:pay}
  \begin{aligned}
  B_0/2+F_0+R^*&\le W_e+H_e,\\
@@ -1025,6 +1065,8 @@ Then~\eqref{eq:edgegain} holds with $\Xi_e=0$.
 A quotient with denominator zero is defined to be zero in $\sigma_e$.
 \end{lemma}
 
+Taking $\xi=l=0$ in~\eqref{eq:triplet} forces $V,V'\ge0$, so the replacement of
+$a(y)$ by $d$ above remains valid for these abstract inputs.
 Section~\ref{sec:certificate} proves Lemma~\ref{lem:edge} by exact subdivision.
 It suffices to cover $q\ge q'$ by symmetry. A single choice of coefficients and projection
 parameters on each box works for all compatible row means and input correlations.
@@ -1059,8 +1101,8 @@ Both conclusions hold at $j$ as well.
 On edges with $e_i+e_j\le10^{-5}$ all of \eqref{eq:domain} holds. Moreover,
 $r_i\ge y-e_i$ by~\eqref{eq:residual}, and similarly at $j$.
 Thus Lemma~\ref{lem:edge} and the case $z\le0$ give $\Xi_e=0$.
-On all other edges we may use the trivial estimate $U_i,U_j\ge0$. Since $L<1$, $q,q'\le1$ and $H_e\ge0$, we have $Y_e\le4$.
-The nonnegativity of $W_e+T_e z$ and $S_e$ gives $\Xi_e\le4$ there. Thus
+On every other edge set $\Xi_e=4$. This suffices since $Y_e\le4$, $z\le1$,
+and $U_i,U_j,H_e,W_e+T_e z,S_e\omega_e$ are nonnegative. Thus
 \[
   \Xi_e\le400000(e_i+e_j),\qquad \tfrac14\Ee\Xi_e\le200000\Ev e_i .
 \]
@@ -1072,7 +1114,7 @@ The $H_e$ terms cancel. The terms involving the raw singlet matching satisfy
 \[
  c-c_0+2c_0p+c_0\Ee|z|+2(c-c_0)\Ee\omega_e\le cC
 \]
-by (B1). Using \eqref{eq:two-bounds},
+by (B0). Using \eqref{eq:two-bounds},
 $J/4=1-c$ and $r\le\Ee t+\epsilon$ now gives
 \begin{align*}
  \gamma E'(\psi)
@@ -1154,7 +1196,7 @@ coefficient of $q$ vanishes. Since $q\le1$, we can add $\eta^2q$ to the left sid
 to the right. All three denominator coefficients are now strictly positive, giving
 \[
  q\le C_I=\min\left\{\operatorname{hi}\left(\frac{1+h}{2}\right),
-   \operatorname{hi}\left(\max_{\mathcal T_I}
+   \operatorname{hi}\left(\max_{(s,v)\in\mathcal T_I}
        \frac{1-sv+4\cdot10^{-5}+\eta^2}{2-(s+v)t_++\eta^2}\right)\right\}.
 \]
 Use the analogous bound $C_{I'}$ at the second endpoint. Let $m=y_+y'_+$, and write
@@ -1581,20 +1623,24 @@ The correction of \secref{rows} uses rational arithmetic. For each edge, compare
 gains and store the winning strength with its score. The row averages and the scores of
 \secref{procedure} have polynomial bit length. Clear denominators by
 a common multiple of polynomial bit length. Apply a general-graph maximum-weight matching
-algorithm~\cite{GMG} to each objective. The matchings can be found before generating any random
-words.
+algorithm~\cite[Sections 4--5]{GMG} to each objective. Starting with $B$-bit integer
+weights, additions, subtractions, doublings and halvings keep the numbers dyadic
+with $O(B+t)$ bits after $t$ operations. Both matchings precede the random draw.
 
 \hdr{Sampling}
-The bound $N\le8{\Kprec}(2{\Kprec}^2+1)^2$ is polynomial in $n$. The real and imaginary parts are independent standard
-normals divided by $\sqrt{2}$. The grid therefore assigns each cell the product of two interval
-probabilities. The upper endpoint of each axis gets its own singleton. At the origin, add one
-minus the mass of the full square. Approximate each
-one-dimensional interval probability to absolute error $1/(8N)$ using~\cite[Proposition 2.3 and
-supplement, Section 6]{BFS} and clip to $[0,1]$. A product of two such estimates incurs error at
-most $2/(8N)$. Including the overflow correction gives at most $1/(2N)$, sufficient for
-\secref{words}. The word counts and the table can therefore be constructed in polynomial time. The
-large constant in ${\Kprec}$ makes literal tabulation impractical. The table serves to certify a
-finite-randomness algorithm.
+The bound $N\le8{\Kprec}(2{\Kprec}^2+1)^2$ is polynomial in $n$. The two axes
+are independent Gaussians of variance $1/2$. Approximate every bin probability
+and, separately, the full interval probability for $[-{\Kprec},{\Kprec}]$ to
+absolute error $1/(8N)$, clipping each estimate to $[0,1]$. The upper endpoint
+singleton has mass zero. The variance makes the error-function arguments at
+rational endpoints rational, so the bit bounds in~\cite[Propositions 2.3 and A.1]{BFS}
+apply directly.
+
+Each cell mass is a product of two bin probabilities. At the origin add one
+minus the square of the full interval probability. Each product costs at most
+$2/(8N)$ in absolute error, giving at most $1/(2N)$ even at the origin.
+Scaling by $N$ gives exactly the tolerance in \secref{words}. Filling the
+table therefore takes polynomial time.
 
 \hdr{Output}
 Draw $nk+24$ bits for the projections and the mixture. The projections have rational real
@@ -1606,9 +1652,12 @@ signs, compare $a^2D^2$ and $b^2$, keeping track of which term was positive.
 This also detects ties. Thus the three-way decision takes a constant number
 of rational operations per pair.
 \proofref{Qubit.Enhanced.chooseRat_eq}
-The local formulas in \secref{blocks}
-give a description using rational numbers and square roots without enumerating $2^n$ basis
-strings. We do not discuss compiling the output to a gate set.
+For $w=z_i z_j$ the principal root has real and imaginary parts
+$\sqrt{(1+\operatorname{Re}w)/2}$ and $\pm\sqrt{(1-\operatorname{Re}w)/2}$,
+taking the plus sign when $\operatorname{Im}w\ge0$. The latter sign test reduces to
+the sign of the imaginary part of a product of unnormalized projections after
+the zero replacements. Thus \secref{blocks} describes the output with rational
+numbers and square roots without enumerating $2^n$ basis strings. The output model excludes synthesis for a specific hardware gate set.
 
 \section{Discussion}
 Fixing the magnitudes of the planar polarizations leaves room to optimize each pair after sampling.
@@ -1617,7 +1666,12 @@ angular bounds with a direct sampler small enough to use in practice?
 Can the triplet projection also improve the guarantee for Quantum Max Cut, whose objective
 includes a third spin component?
 
-\section*{Acknowledgments and disclosure}
+\section*{Version and disclosure}
+An \href{https://doi.org/10.5281/zenodo.25166177}{earlier version} (13 December 2026,
+doi:10.5281/zenodo.25166177) proved $0.7210$. This version strengthens the
+comparison with arbitrary input states and allows each matched pair to choose its
+state after projection.
+
 The argument, formalization and manuscript were developed with extensive use of OpenAI's Codex
 and Google's Gemini, with AI-assisted review also using Anthropic's Claude. The
 \href{https://github.com/agalatan/grothendieck-lean}{repository} records the
@@ -1641,7 +1695,12 @@ arXiv:2605.14994, 2026.
 
 \bibitem{BFS} A. Bhattacharyya, W. Feng and P. Srivastava.
 \href{https://proceedings.mlr.press/v258/bhattacharyya25a.html}{Approximating the total variation distance between Gaussians}.
-\emph{AISTATS 2025}, PMLR 258, 1846--1854, 2025.
+\emph{AISTATS 2025}, PMLR 258, 1846--1854, 2025. We cite the numbering of
+\href{https://arxiv.org/abs/2503.11099}{arXiv:2503.11099}.
+
+\bibitem{BOV10} J. Bri\"et, F. M. de Oliveira Filho and F. Vallentin.
+\href{https://arxiv.org/abs/0910.5765v3}{The positive semidefinite Grothendieck problem with rank constraint}.
+arXiv:0910.5765, revised May 2010.
 
 \bibitem{BOV} J. Bri\"et, F. M. de Oliveira Filho and F. Vallentin.
 \href{https://theoryofcomputing.org/articles/v010a004/}{Grothendieck inequalities for semidefinite programs with rank constraint}.
@@ -1658,7 +1717,7 @@ Working paper ARR-2026-54YTN6T1RE90K9EN, v1, AIRR, 10 December 2026. Not peer re
 
 \bibitem{GMG} Z. Galil, S. Micali and H. Gabow.
 \href{https://web.eecs.umich.edu/~pettie/matching/Galil-Micali-Gabow-EVlogV-Matching.pdf}{An $O(EV\log V)$ algorithm for finding a maximal weighted matching in general graphs}.
-\emph{SIAM Journal on Computing} 15(1), 120--130, 1986.
+\emph{SIAM Journal on Computing} 15, \href{https://doi.org/10.1137/0215009}{120--130}, 1986.
 
 \bibitem{GP} S. Gharibian and O. Parekh.
 \href{https://arxiv.org/abs/1909.08846}{Almost optimal classical approximation algorithms for a quantum generalization of Max-Cut}.
@@ -1679,8 +1738,8 @@ ECCC TR16-141, 2016.
 \section{Formal statements and reproducibility}\label{app:lean}
 The formalization uses Lean~4.36.0 and Mathlib v4.36.0. All declaration names below are relative to
 the namespace \code{QuantumXY}. The proof sources are pinned to
-\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{d52d69c45}}. The principal statements are in
-\href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L494-L695}{\code{QuantumXY.lean}}.
+\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{e18c81f57}}. The principal statements are in
+\href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L451-L656}{\code{QuantumXY.lean}}.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
@@ -1695,7 +1754,7 @@ Block factorization for every draw & \leanlink{Qubit.run_product}\\
 Proposition~\ref{prop:gain}, matching and Gaussian law & \leanlink{Matching.lower}, \leanlink{Qubit.gaussian_expectation}\\
 Lemma~\ref{lem:singlet}, spectral bound & \leanlink{Pauli.weighted_singlet}\\
 Lemma~\ref{lem:edge}, local certificate & \leanlink{Refined.uniform}\\
-Proposition~\ref{prop:margin}, ideal mixture & \leanlink{Refined.global_gain}, \leanlink{Qubit.for_matchings}\\
+Proposition~\ref{prop:margin}, analytic bound & \leanlink{Refined.global_gain}, \leanlink{Refined.uniform}\\
 \bottomrule
 \end{tabular*}
 \end{center}
@@ -1741,7 +1800,9 @@ The audit traverses the dependencies of every declaration defined in the package
 helpers. The only permitted axioms are \code{propext}, \code{Classical.choice} and
 \code{Quot.sound}. It also checks that the index below names audited declarations. Readers can
 compare the prose with the linked statements directly. No simulation or external numerical
-certificate is a premise of the approximation proof. The Lean package and the scripts are released
+certificate is a premise of the approximation proof. For independent arithmetic checks,
+run \code{python3 verify.py} and \code{python3 audit.py} in the same directory.
+The Lean package and the scripts are released
 under the Apache License~2.0 (file \code{LICENSE}). The text of this article is released under
 CC~BY~4.0.
 
