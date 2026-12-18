@@ -216,11 +216,15 @@ natural language.
 
 To check a single part of the subdivision, run
 `lake build --wfail QuantumXY.Coverage.Part15` from this directory.
-All 16 parts import only [IntegerCheck](QuantumXY/IntegerCheck.lean), which uses
-Lean core. Changes to the real analysis alone leave the compiled parts reusable.
-The checker evaluates the endpoints as natural numbers so that the kernel can
-reuse interval bounds across leaves of the same subtree.
-[`leaf_eq`](QuantumXY/LeafSound.lean) proves by reflexivity that this computation
+All 16 parts import only [FastCheck](QuantumXY/FastCheck.lean) and
+[IntegerCheck](QuantumXY/IntegerCheck.lean), which use Lean core. Changes to the
+real analysis alone leave the compiled parts reusable.
+`IntegerCheck` states the test of a subtree. `FastCheck` restates it with the
+operations on natural numbers that the kernel computes directly, and evaluates
+the endpoints first so that the kernel can reuse interval bounds across leaves
+of the same subtree. [`checkFast_eq`](QuantumXY/FastCheck.lean) proves that the
+two accept the same subtrees, and
+[`leaf_eq`](QuantumXY/LeafSound.lean) proves by reflexivity that the test of a leaf
 is the interval test used by `leaf_sound` for every box and witness.
 
 The following scripts use only the Python standard library. The search uses

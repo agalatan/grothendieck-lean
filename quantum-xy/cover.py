@@ -2,10 +2,12 @@
 """Reproduce the cuts and witnesses for the 0.745 triplet proof.
 
 Run with --check to compare with the committed sources without writing.
-A floating-point heuristic proposes integer witnesses. All acceptance
-tests use directed integer rounding as in the paper.
-A failure to find multipliers here just triggers subdivision. Each accepted
-leaf is checked again by Lean, without trusting the search or its arithmetic.
+A floating-point heuristic proposes integer witnesses and the cuts. All
+acceptance tests use directed integer rounding as in the paper.
+A failure to find multipliers here just triggers subdivision. A box that fails
+is cut where the margin of the failed inequality predicts the largest part
+that passes as one leaf. Each accepted leaf is checked again by Lean, without
+trusting the search or its arithmetic.
 """
 from functools import lru_cache
 import math
@@ -134,22 +136,48 @@ def tile(u, a, d, m, M, k, l):
     return up, dn, cost, center, bonus, risk, cap_bonus
 
 
-def check(box, narrowed):
+start = ((0, 2 * U),) + ((0, U),) * 4
+
+# Constants of the subdivision heuristic. They affect only the number of boxes.
+THETA = 0.3     # least fraction of a box worth cutting off as one leaf
+NCAND = 3       # slabs tried for one box
+STEPS = 2       # secant steps that locate the end of a slab
+SHADE = 0.985   # safety factor of a predicted slab
+WARM = 6        # recent successful multipliers tried before the search
+WARMFAIL = 4    # recent refuting multipliers tried before the search
+RECENT = []
+CERTS = []
+MEMO = {}
+
+
+def context(box, narrowed, forcek=None):
+    """Return ('leaf', tag) or ('ctx', data) for the exact slack computation."""
     (l, h), y, v, _, _ = box
     u, a, w, b = narrowed
     if u > a or w > b or u * w > y[1] * v[1]:
-        return 0
+        return 'leaf', 0
     A, d, x, X, zy = star(*y)
     B, e, z, Z, zv = star(*v)
     D = (debt(A, a) + debt(B, b) - 2004000) * U
     if D <= 0:
-        return 0
+        return 'leaf', 0
     p, extra = phase(l, h)
     if D <= extra * U:
-        return 0
+        return 'leaf', 0
     radius = max(U - l, h - U)
     small = w == 0 and v[1] <= 50000 and u >= 400000 and l >= 1300000
-    sc, k = (100000, 511) if small else best(p, radius, l, u, a, y[1], w, b, v[1])
+    if forcek is not None:
+        k = forcek
+        if k == 511:
+            sc = 100000 if (v[1] <= 50000 and u >= 400000 and l >= 1300000) else 0
+        elif k == 0 or not u or not w or not p:
+            sc = 0
+        else:
+            sc = max(0, raw_num(p, radius, l, u, a, y[1], w, b, v[1], k)) // DEN_GAIN[k]
+    elif small:
+        sc, k = 100000, 511
+    else:
+        sc, k = best(p, radius, l, u, a, y[1], w, b, v[1])
     tilt = 189 * U - 89 * h
     share = min(tilt * u // (100 * U + 890 - 89 * y[0]),
                 tilt * w // (100 * U + 890 - 89 * v[0]))
@@ -158,65 +186,82 @@ def check(box, narrowed):
     D = max(0, D - cut)
     S = 401024 * U * sc // 250000 + 280000 * U
     if D <= W:
-        return 1 + 8 * k
+        return 'leaf', 1 + 8 * k
     W0 = W + (zy + zv) * U
-    C0, C1, C2 = W0 * U, (W - D) * U, (W + S - D) * U
+    return 'ctx', (k, W0 * U, (W - D) * U, (W + S - D) * U, u, a, d, x, X, w, b, e, z, Z, D - W)
 
-    # Triplet supporting planes for fixed probabilities of the three corners.
-    # alpha is the total probability of the last two corners, beta the middle one.
-    def row(q, Q, m, M, alpha, xx, beta, p1, p2):
+
+def slacks(ctx, f, g, i, j):
+    k, C0, C1, C2, u, a, d, x, X, w, b, e, z, Z, DW = ctx
+    h1, l1, c1, m1, t1, r1, n1 = tile(u, a, d, x, X, f, i)
+    h2, l2, c2, m2, t2, r2, n2 = tile(w, b, e, z, Z, g, j)
+    ep = m1 + m2 - c1 - c2
+    return (2 * (l1 + l2) + t1 + t2, C0 - h1 - h2 - c1 - c2 - r1 - r2,
+            C1 + ep + n1 + n2, C2 + ep - 2 * (h1 + h2))
+
+
+def pack(k, f, g, i, j):
+    return (2 + 8 * k + ((2 * abs(f) + (f < 0)) << 12) + ((2 * abs(g) + (g < 0)) << 33)
+            + (i << 54) + (j << 74))
+
+
+def witness(ctx, alpha, beta, clip):
+    k, C0, C1, C2, u, a, d, x, X, w, b, e, z, Z, DW = ctx
+    xx = (1 + alpha) / 2 - beta
+    p1 = math.sqrt(beta / 2)
+    p2 = math.sqrt((1 - alpha) / 4)
+    den = 1 - beta / 2
+    out = []
+    for q, Q, m, M in ((u, a, x, X), (w, b, z, Z)):
         t = p1 * (q + m) - (U - q) * p2
-
-        def opt(kl):
-            return kl - max(0, t - kl * p1) * p1 / (1 - beta / 2)
-
-        f = max(0, opt(m * alpha - Q * xx)) + min(0, opt(M * alpha - q * xx))
+        kl = m * alpha - Q * xx
+        f = max(0, kl - max(0, t - kl * p1) * p1 / den)
+        kl = M * alpha - q * xx
+        f += min(0, kl - max(0, t - kl * p1) * p1 / den)
         ff = min(1048575, max(-1048575, round(f)))
         r = p1 * (q + m - ff)
         ll = 0 if r <= 0 else min(999999, max(0, round(U * (1 - (U - q) * p2 / r))))
-        return ff, ll
+        if clip:
+            ff = max(ff, 0)
+        out.append((ff, ll))
+    return out[0][0], out[1][0], out[0][1], out[1][1]
+
+
+def corner(ctx):
+    """The best value of the last corner inequality over the shifts (weights zero)."""
+    k, C0, C1, C2, u, a, d, x, X, w, b, e, z, Z, DW = ctx
+    f = max(0, x - a) + min(0, X - u)
+    g = max(0, z - b) + min(0, Z - w)
+    f = min(1048575, max(-1048575, f))
+    g = min(1048575, max(-1048575, g))
+    return f, g
+
+
+def search(ctx, hist):
+    """Search the multipliers of the three corners, after the caller's trial with zero weights."""
+    k = ctx[0]
 
     def trial(alpha, beta, clip=False):
-        xx = (1 + alpha) / 2 - beta
-        p1 = math.sqrt(beta / 2)
-        p2 = math.sqrt((1 - alpha) / 4)
-        f, i = row(u, a, x, X, alpha, xx, beta, p1, p2)
-        g, j = row(w, b, z, Z, alpha, xx, beta, p1, p2)
-        if clip:
-            f, g = max(f, 0), max(g, 0)
-        h1, l1, c1, m1, t1, r1, n1 = tile(u, a, d, x, X, f, i)
-        h2, l2, c2, m2, t2, r2, n2 = tile(w, b, e, z, Z, g, j)
-        ep = m1 + m2 - c1 - c2
-        s0 = C0 - h1 - h2 - c1 - c2 - r1 - r2
-        s1 = C1 + ep + n1 + n2
-        s2 = C2 + ep - 2 * (h1 + h2)
-        shift = 2 * (l1 + l2) + t1 + t2
+        wit = witness(ctx, alpha, beta, clip)
+        shift, s0, s1, s2 = slacks(ctx, *wit)
         if min(shift, s0, s1, s2) >= 0:
-            return (
-                2
-                + 8 * k
-                + ((2 * abs(f) + (f < 0)) << 12)
-                + ((2 * abs(g) + (g < 0)) << 33)
-                + (i << 54)
-                + (j << 74)
-            )
+            hist.append((alpha, beta, clip))
+            return pack(k, *wit)
         if shift < 0 and not clip and min(s0, s1, s2) > -5e16:
             tc = trial(alpha, beta, True)
             if isinstance(tc, int):
                 return tc
-        if (1 - alpha) * s0 + beta * s1 + (alpha - beta) * s2 < -1e11:
+        G = (1 - alpha) * s0 + beta * s1 + (alpha - beta) * s2
+        hist[0] = (alpha, beta, clip, G)
+        if G < -1e11:
             return None
         return s0, s1, s2, shift
 
-    # Look first for a minimum on a side, then in the interior.
-    if D - W <= 2 * 10**11:
+    if ctx[14] <= 2 * 10**11:
         for zz in (0.10, 0.20, 0.27, 0.15, 0.5):
             t = trial(zz, zz, True)
             if isinstance(t, int):
                 return t
-    t = trial(1, 0)
-    if not isinstance(t, tuple):
-        return t
     t = trial(0.30, 0.30)
     if not isinstance(t, tuple):
         return t
@@ -266,35 +311,199 @@ def check(box, narrowed):
     return None
 
 
-start = ((0, 2 * U),) + ((0, U),) * 4
+def check_raw(box):
+    """(tag, None) for a leaf; (None, (k, deficit)) when the last corner fails;
+    (None, (k, None, dual)) when another inequality fails."""
+    kind, r = context(box, bounds(box))
+    if kind == 'leaf':
+        return r, None
+    k = r[0]
+    f, g = corner(r)
+    sh, s0, s1, s2 = slacks(r, f, g, 0, 0)
+    if s2 < -100000000000:
+        return None, (k, -s2, None)
+    if min(sh, s0, s1, s2) >= 0:
+        return pack(k, f, g, 0, 0), None
+    for n, dual in enumerate(RECENT[:WARM]):
+        wit = witness(r, *dual)
+        if min(slacks(r, *wit)) >= 0:
+            if n:
+                RECENT.insert(0, RECENT.pop(n))
+            return pack(k, *wit), None
+    for n, dual in enumerate(CERTS[:WARMFAIL]):
+        alpha, beta, clip = dual
+        sh, s0, s1, s2 = slacks(r, *witness(r, alpha, beta, clip))
+        G = (1 - alpha) * s0 + beta * s1 + (alpha - beta) * s2
+        if G < -1e11:
+            if n:
+                CERTS.insert(0, CERTS.pop(n))
+            return None, (k, -G, dual)
+    hist = [None]
+    t = search(r, hist)
+    if t is not None:
+        dual = hist[-1]
+        if dual in RECENT:
+            RECENT.remove(dual)
+        RECENT.insert(0, dual)
+        del RECENT[16:]
+        return t, None
+    if hist[0] is None or hist[0][3] >= -1e11:
+        return None, (k, None, None)
+    dual = hist[0][:3]
+    if dual in CERTS:
+        CERTS.remove(dual)
+    CERTS.insert(0, dual)
+    del CERTS[16:]
+    return None, (k, -hist[0][3], dual)
+
+
+def check(box):
+    hit = MEMO.pop(box, None)
+    return hit if hit is not None else check_raw(box)
+
+
+def peek(box):
+    hit = MEMO.get(box)
+    if hit is None:
+        if len(MEMO) > 100000:
+            MEMO.clear()
+        hit = MEMO[box] = check_raw(box)
+    return hit
+
+
+def phi(box, k):
+    """Corner margin for a fixed index; None if the box needs no witness."""
+    kind, r = context(box, bounds(box), k)
+    if kind == 'leaf':
+        return None
+    return slacks(r, *corner(r), 0, 0)[3]
+
+
+def gval(box, k, dual):
+    kind, r = context(box, bounds(box), k)
+    if kind == 'leaf':
+        return None
+    alpha, beta, clip = dual[0], dual[1], dual[2]
+    sh, s0, s1, s2 = slacks(r, *witness(r, alpha, beta, clip))
+    return (1 - alpha) * s0 + beta * s1 + (alpha - beta) * s2
+
+
+def kids(box, i, pivot):
+    return (box[:i] + ((box[i][0], pivot),) + box[i + 1:], box[:i] + ((pivot, box[i][1]),) + box[i + 1:])
+
+
+def choose(box, slim, cert):
+    """Axis and cut for a box that failed."""
+    u, a, w, b = slim
+    divisions = [*box[:3], (u, a), (w, b)]
+    k = cert[0]
+    if cert[1] is None:
+        # No refuting multipliers: halve the widest rescaled interval.
+        weights = (4, 6, 6, 11, 12) if box[0][0] >= 1500000 else (7, 6, 6, 10, 11)
+        i = max(range(5), key=lambda j: (divisions[j][1] - divisions[j][0]) * weights[j])
+        return i, (divisions[i][0] + divisions[i][1]) // 2
+    dual = cert[2]
+    if dual is None:
+        def margin(kid):
+            return phi(kid, k)
+    else:
+        def margin(kid):
+            return gval(kid, k, dual)
+    delta = cert[1]
+    ax = []
+    for i in range(5):
+        lo, hi = divisions[i]
+        if hi - lo <= 1:
+            continue
+        pm = (lo + hi) // 2
+        ms = []
+        for kid in kids(box, i, pm):
+            m = margin(kid)
+            ms.append(10**30 if m is None else m)
+        ax.append((ms[0] + ms[1], ms, i, pm, lo, hi))
+    ax.sort(key=lambda t: -t[0])
+    # Two leaves by a midpoint cut.
+    for tot, ms, i, pm, lo, hi in ax:
+        if ms[0] >= 0 and ms[1] >= 0:
+            if all(peek(kid)[0] is not None for kid in kids(box, i, pm)):
+                return i, pm
+    # The largest slab that passes, located by the secant rule.
+    cand = []
+    for tot, ms, i, pm, lo, hi in ax:
+        for side in (0, 1):
+            g = 2 * (ms[side] + delta)
+            if g > delta:
+                cand.append((1 - delta / g, i, side, lo, hi, ms[side]))
+    cand.sort(key=lambda t: -t[0])
+    bestf = None
+    for pred, i, side, lo, hi, mh in cand[:NCAND]:
+        if pred < THETA * 0.9 or (bestf is not None and pred <= bestf[0]):
+            break
+        good = (0.5, mh) if mh >= 0 else None       # feasible point with the largest fraction
+        bad = (1.0, -delta) if mh >= 0 else (0.5, mh)   # infeasible point with the least fraction
+        other = (1.0, -delta) if mh < 0 else None
+        f = pred
+        for it in range(STEPS):
+            f *= SHADE
+            if good is not None and f <= good[0]:
+                break
+            wdt = int((hi - lo) * f)
+            pv = lo + wdt if side == 0 else hi - wdt
+            if not lo < pv < hi:
+                break
+            m = margin(kids(box, i, pv)[side])
+            m = 10**30 if m is None else m
+            if m >= 0:
+                good = (f, m)
+                if m > 10**29:
+                    break
+                p2 = bad
+            else:
+                p2 = good if good is not None else other
+                bad = (f, m)
+                if p2 is None:
+                    break
+            # zero of the line through (f, m) and p2
+            den = m - p2[1]
+            if den == 0:
+                break
+            f = f - m * (f - p2[0]) / den
+        if good is not None and (bestf is None or good[0] > bestf[0]):
+            bestf = (good[0], i, side, lo, hi)
+    if bestf is not None and bestf[0] >= THETA:
+        f, i, side, lo, hi = bestf
+        for shrink in (1.0, 0.97, 0.9):
+            wdt = int((hi - lo) * f * shrink)
+            pv = lo + wdt if side == 0 else hi - wdt
+            if not lo < pv < hi:
+                break
+            if peek(kids(box, i, pv)[side])[0] is not None:
+                return i, pv
+    tot, ms, i, pm, lo, hi = ax[0]
+    return i, pm
 
 
 def build(box=start, depth=0):
-    u, a, w, b = slim = bounds(box)
-    tag = check(box, slim)
+    tag, cert = check(box)
     if tag is not None:
         return 1, 1, tag
+    u, a, w, b = slim = bounds(box)
     divisions = [*box[:3], (u, a), (w, b)]
-    # Split the widest rescaled interval, emphasizing the two probabilities.
-    weights = (4, 6, 6, 11, 12) if box[0][0] >= 1500000 else (7, 6, 6, 10, 11)
-    i = max(range(5), key=lambda j: (divisions[j][1] - divisions[j][0]) * weights[j])
     if depth < 2:
         i = 0
+        pivot = (box[0][0] + box[0][1]) // 2
+    else:
+        i, pivot = choose(box, slim, cert)
     low, high = divisions[i]
-    if high - low <= 1 or depth > 105:
+    if not low < pivot < high or depth > 105:
         raise ArithmeticError((box, slim, depth))
-    pivot = (low + high) // 2
-
-    def go(interval):
-        return build(box[:i] + (interval,) + box[i + 1:], depth + 1)
-
-    left = go((box[i][0], pivot))
-    right = go((pivot, box[i][1]))
+    left = build(box[:i] + ((box[i][0], pivot),) + box[i + 1:], depth + 1)
+    right = build(box[:i] + ((pivot, box[i][1]),) + box[i + 1:], depth + 1)
     return left[0] + right[0], max(left[1], right[1]) + 1, (3 + i, pivot, left, right)
 
 
 def encode(tree):
-    """Little-endian prefix encoding for IntegerCheck.check.
+    """Little-endian prefix encoding for FastCheck.checkFast.
 
     Tags 0, 1, 2 carry respectively no data (3 bits), a 9-bit bid index (12 bits),
     or the index, two 21-bit signed shifts and two 20-bit weights (94 bits).
@@ -344,7 +553,7 @@ def generate(tree):
             weights[i] += t[0]
             text = (f"set_option maxHeartbeats 6000000 in\n"
                     f"theorem {name} : Cover {rect(b)} :=\n"
-                    f"  Cover.verified {t[1]} 0x{encode(t)[1]:x} (by decide +kernel)\n")
+                    f"  Cover.fast {t[1]} 0x{encode(t)[1]:x} (by decide +kernel)\n")
             pieces_by_file[i].append(text)
             return name
         a, p, left, right = t[2]
@@ -361,7 +570,7 @@ def generate(tree):
     for i, chunks in enumerate(pieces_by_file):
         mod = f"Part{i:02d}"
         imports.append(f"import QuantumXY.Coverage.{mod}")
-        write(folder / (mod + ".lean"), "import QuantumXY.IntegerCheck\n\n" + prefix +
+        write(folder / (mod + ".lean"), "import QuantumXY.FastCheck\n\n" + prefix +
               f"namespace {ns}\n\n" + "\n".join(chunks) + f"\nend {ns}\n")
     write(target / "FullCover.lean", "\n".join(imports) + "\n\n" + prefix +
           f"namespace {ns}\n\n" + "\n".join(branches) +

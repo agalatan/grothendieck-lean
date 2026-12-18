@@ -68,6 +68,7 @@ REQUIRED = {
     "QuantumXY.Refined.Cert.phase_bounds",
     "QuantumXY.Refined.Cert.leaf_eq",
     "QuantumXY.Refined.Cert.leaf_sound",
+    "QuantumXY.Refined.Cert.checkFast_eq",
     "QuantumXY.Refined.Cert.worked_leaf",
     "QuantumXY.Refined.Cert.Cover.valid",
     "QuantumXY.Refined.Cert.ordered",
