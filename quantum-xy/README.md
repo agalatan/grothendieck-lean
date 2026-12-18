@@ -142,7 +142,7 @@ above the circulated Zenodo paper.
 ## What Lean checks
 
 [Appendix A](main.pdf#page=24) links the main results to their statements in the
-[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/e18c81f571b11280c1aab4d0fbd0880681c764dc/quantum-xy).
+[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/c7f90ee0f5ef076dd8accc9df8adef1aeda9a16c/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
 The 0.745 proof rests on
 [`Refined.global_gain`](QuantumXY/GlobalGain.lean) and
