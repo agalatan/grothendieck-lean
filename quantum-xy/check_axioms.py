@@ -206,6 +206,10 @@ REQUIRED = {
     "QuantumXY.Dyadic.from_counts",
     "QuantumXY.Dyadic.table",
     "QuantumXY.Dyadic.prefix_table",
+    "QuantumXY.Grid.mem_before",
+    "QuantumXY.Grid.prefix_mass",
+    "QuantumXY.Grid.prefix_error",
+    "QuantumXY.Grid.prefix_book",
     "QuantumXY.Dyadic.atom",
     "QuantumXY.Dyadic.dominate",
     "QuantumXY.Dyadic.compare",
@@ -311,6 +315,12 @@ def paper_errors(tex):
                 if full_name not in REQUIRED:
                     errors.append(f"untracked article reference {full_name}")
                 refs.add(full_name)
+    # Only the index creates PDF targets. A valid theorem name without
+    # a proofref is just as broken as a typo in the inline link.
+    body = tex.split(r"\begin{document}", 1)[-1]
+    for name in re.findall(r"\\leanlink\{([^{}]*)\}", body):
+        if "QuantumXY." + name not in refs:
+            errors.append(f"inline Lean link missing from proof index: {name}")
     for name in ("Matching.signed_loss", "Rational.chosen_eq", "Rational.score_eq",
                  "Gaussian.tent_draw", "Refined.Cert.bonus_bound", "Refined.wedges_le",
                  "Qubit.enhanced_external", "Qubit.Enhanced.pair_inner", "Qubit.Enhanced.chooseRat_eq",
