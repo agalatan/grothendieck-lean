@@ -11,10 +11,15 @@ import re
 from subprocess import check_output
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from check_axioms import PAPER, paper_errors
+
 HERE = Path(__file__).resolve().parent
-REV = "d52d69c45c34654e0173381915ef80e5f4b04a53"
+REV = "e18c81f571b11280c1aab4d0fbd0880681c764dc"
 SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")
 DECL = re.compile(r"^(?:(?:noncomputable|protected) )?(?:theorem|lemma|def|abbrev|structure|class) ([\w.]+)")
+LINKS = PAPER.with_name("prooflinks.tex")
+REPLAY = ("check_axioms.py", "verify.py", "cover.py", "audit.py", "refinement.py",
+          "test_graphs.py", "make_arxiv.py", "README.md", "LICENSE")
 
 
 def lean_files():
@@ -61,22 +66,25 @@ def proof_links(tex):
 
 
 def check_links():
-    if (HERE / "prooflinks.tex").read_text() != proof_links((HERE / "main.tex").read_text()):
+    if LINKS.read_text() != proof_links(PAPER.read_text()):
         raise ValueError("Outdated proof links. Run python3 make_arxiv.py --links")
 
 
 def bundle():
-    from check_axioms import paper_errors
-    tex = (HERE / "main.tex").read_bytes()
+    tex = PAPER.read_bytes()
     errors = paper_errors(tex.decode())
     if errors:
         raise ValueError("\n".join(errors))
     data = check_output(["git", "archive", "--format=zip", REV + ":quantum-xy"], cwd=HERE.parent)
-    files = {"main.tex": tex, "prooflinks.tex": (HERE / "prooflinks.tex").read_bytes(),
-             "anc/check_axioms.py": (HERE / "check_axioms.py").read_bytes(),
-             # Not a proof file: taken from the checkout, like the checker above.
-             "anc/LICENSE": (HERE / "LICENSE").read_bytes()}
+    files = {"main.tex": tex, "prooflinks.tex": LINKS.read_bytes()}
+    # As with the manuscript, take the diagnostics and instructions from this edition.
+    files.update({"anc/" + name: (HERE / name).read_bytes() for name in REPLAY})
     with ZipFile(BytesIO(data)) as pinned:
+        # A reader following the revision link should also get a compatible
+        # manuscript. A proof-only commit can still contain the old article.
+        errors = paper_errors(pinned.read("main.tex").decode())
+        if errors:
+            raise ValueError(f"Incompatible manuscript at {REV}: " + "\n".join(errors))
         proof = {f for f in pinned.namelist() if f.endswith(".lean") or f in SUPPORT}
         local = {p.relative_to(HERE).as_posix() for p in lean_files()} | set(SUPPORT)
         if proof != local:
@@ -101,7 +109,7 @@ def main():
     modes.add_argument("--check", action="store_true", help="check the source links only")
     args = parser.parse_args()
     if args.links:
-        (HERE / "prooflinks.tex").write_text(proof_links((HERE / "main.tex").read_text()))
+        LINKS.write_text(proof_links(PAPER.read_text()))
     check_links()
     if not (args.check or args.links):
         bundle()
