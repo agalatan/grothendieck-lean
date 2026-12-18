@@ -8,7 +8,9 @@ K_G^ℂ ≤ 1.40456 < 1/γ† = 1.4045759346…,      γ† = ∫₀^{π/2} cos�
 ```
 
 **The article and its Lean package are frozen, and independent of the rest of the repository.** Nothing outside this
-folder is needed to build either of them, and they do not change when the repository's own results change.
+folder is needed to build either of them, and they do not change when the repository's own results change. The
+repository's main theorem ([top-level README](../README.md)) proves a smaller upper bound by a different
+certificate, and a lower bound; this folder is the place to read why the constant is below $1/\gamma^\dagger$.
 
 ## The article: `main.tex`, `main.pdf`
 
