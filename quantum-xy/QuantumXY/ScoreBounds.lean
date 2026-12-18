@@ -1,15 +1,15 @@
 import QuantumXY.Menu
 import QuantumXY.CertUnits
 
-/-! Lower bounds on the selected score and the two matching contributions.
+/-! Lower bounds on the selected score and the singlet contribution.
 The certificate may choose any one of the 270 bids, independently on each box.
 When an endpoint's per-profile unit cost is negative, dividing by the upper
 probability bound preserves the credit. -/
 namespace QuantumXY.Refined.Cert
 
 private def dk (k : ℕ) : ℕ := 1000000 + k*k
-private def slk (k : ℕ) : ℕ := 2 * dk k * 9334 - 10000 * (k*k)
-private def mk (k : ℕ) : ℕ := 2 * dk k * 666 * U
+private def slk (k : ℕ) : ℕ := 2 * dk k * 9349 - 10000 * (k*k)
+private def mk (k : ℕ) : ℕ := 2 * dk k * 651 * U
 
 private def cPos (k yh u : ℕ) : ℕ :=
   let py := slk k * yh + 10000 * U * k*k
@@ -28,9 +28,7 @@ def gain (p l u a yh w b vh k : ℕ) : ℕ :=
     let m := kk2*(10000*d*(cPos k yh u + cPos k vh w) + 20000*d*U)
     (n - m) / (10000*d*d)
 
-def prob (u w : ℕ) : ℕ := u*w*U/(U*(u+w)-u*w)
-def cashLo (e u w sc : ℕ) : ℕ := U*e + 34691*prob u w*sc/15625
-def specLo (sc : ℕ) : ℕ := 21809*U*sc/15625
+def specLo (sc : ℕ) : ℕ := 5559*U*sc/2500
 
 noncomputable section
 
@@ -51,8 +49,8 @@ private lemma val_pos {u : ℕ} (h : 0 < u) : 0 < val u := by
   positivity
 
 private lemma slk_eq {k : ℕ} (hk : k ≤ 269) :
-    (slk k : ℝ) = 2 * (dk k : ℝ) * 9334 - 10000 * (k : ℝ)^2 := by
-  have hsub : 10000*(k*k) ≤ 2*dk k*9334 := by
+    (slk k : ℝ) = 2 * (dk k : ℝ) * 9349 - 10000 * (k : ℝ)^2 := by
+  have hsub : 10000*(k*k) ≤ 2*dk k*9349 := by
     unfold dk
     have : k*k ≤ 269*269 := Nat.mul_le_mul hk hk
     omega
@@ -115,7 +113,8 @@ private lemma unitCost_bound {k u a yh : ℕ} {q y : ℝ}
     push_cast at hf hpy ⊢
     linarith only [hf, hpy]
 
-private lemma gain_le {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
+/-- A single menu choice gives a lower bound for the best score throughout the box. -/
+theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
     (ht : val l ≤ 1+t) (hq : val u ≤ q) (hqa : q ≤ val a)
     (hr : val w ≤ r) (hrb : r ≤ val b)
     (hy : y ≤ val yh) (hv : v ≤ val vh) (hp : val p ≤ curve t) :
@@ -195,73 +194,11 @@ private lemma gain_le {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
     · rw [Nat.sub_eq_zero_of_le hmn, Nat.zero_div, val_zero]
       exact hs
 
-private lemma racing {a b q r : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hq : a ≤ q) (hr : b ≤ r) (hq' : q ≤ 1) : race a b ≤ race q r := by
-  have h₁ : 0 < a+b-a*b := by
-    linarith only [ha, mul_le_mul_of_nonneg_right (hq.trans hq') hb.le]
-  have h₂ : 0 < q+r-q*r := by
-    linarith only [ha.trans_le hq, mul_le_mul_of_nonneg_right hq' (hb.le.trans hr)]
-  refine (div_le_div_iff₀ h₁ h₂).mpr ?_
-  have h₃ := mul_nonneg (sub_nonneg.mpr hq) (mul_nonneg hb.le (hb.le.trans hr))
-  have h₄ := mul_nonneg (sub_nonneg.mpr hr) (mul_nonneg ha.le (ha.le.trans hq))
-  linarith only [h₃, h₄]
-
-private lemma prob_le {u w : ℕ} {q r : ℝ} (hq : val u ≤ q) (hr : val w ≤ r)
-    (hq' : q ≤ 1) (hr' : r ≤ 1) : val (prob u w) ≤ race q r := by
-  have hz := (race_bounds ((val_nonneg _).trans hq) ((val_nonneg _).trans hr) hr').1
-  rcases Nat.eq_zero_or_pos u with h | hu
-  · simpa [prob, h] using hz
-  rcases Nat.eq_zero_or_pos w with h | hw
-  · simpa [prob, h] using hz
-  refine le_trans ?_ (racing (val_pos hu) (val_pos hw) hq hr hq')
-  have hd : 0 < val u + val w - val u * val w := by
-    linarith only [val_pos hu, mul_le_mul_of_nonneg_right (hq.trans hq') (val_nonneg w)]
-  have hu' : u ≤ U := by
-    have hi := hq.trans hq'
-    rw [val_eq] at hi
-    have : (u:ℝ) ≤ 1000000 := by linarith only [hi]
-    unfold U
-    exact_mod_cast this
-  have hn : u*w ≤ U*(u+w) := Nat.mul_le_mul hu' (Nat.le_add_left _ _)
-  have he := floor_le (u*w*U) (U*(u+w)-u*w)
-  change (prob u w : ℝ) * ((U*(u+w)-u*w : ℕ) : ℝ) ≤ ((u*w*U : ℕ) : ℝ) at he
-  rw [Nat.cast_sub hn] at he
-  refine (le_div_iff₀ hd).mpr ?_
-  simp only [U, val_eq] at he ⊢
-  push_cast at he
-  linarith only [he]
-
-private lemma cash_bound (e u w sc : ℕ) :
-    val2 (cashLo e u w sc) ≤ val e + 34691/15625 * (val (prob u w) * val sc) := by
-  have hm := floor_le (34691*prob u w*sc) 15625
-  simp only [cashLo, U, val2, val_eq]
-  push_cast at hm ⊢
-  linarith only [hm]
-
-private lemma spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 21809/15625 * val sc := by
-  have hm := floor_le (21809*U*sc) 15625
+theorem spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 5559/2500 * val sc := by
+  have hm := floor_le (5559*U*sc) 2500
   simp only [specLo, U, val2, val_eq] at hm ⊢
   push_cast at hm
   linarith only [hm]
-
-/-- Certified lower bounds from a single menu index and probability bounds.
-Zero lower endpoints require no division by the true probabilities. -/
-theorem score_bounds {t q r y v : ℝ} {p l u a yh w b vh k e : ℕ}
-    (ht : val l ≤ 1+t) (hq : val u ≤ q) (hqa : q ≤ val a)
-    (hr : val w ≤ r) (hrb : r ≤ val b)
-    (hq' : q ≤ 1) (hr' : r ≤ 1) (hy : y ≤ val yh) (hv : v ≤ val vh)
-    (hp : val p ≤ curve t) (he : val e ≤ J*θ*excess signedMoment t) :
-    val2 (cashLo e u w (gain p l u a yh w b vh k)) ≤ W q r t (score t q r y v) ∧
-    val2 (specLo (gain p l u a yh w b vh k)) ≤ S (score t q r y v) := by
-  have hg := gain_le (k := k) ht hq hqa hr hrb hy hv hp
-  have hm := prob_le hq hr hq' hr'
-  have hc := mul_le_mul hm hg (val_nonneg _) ((val_nonneg _).trans hm)
-  refine ⟨(cash_bound ..).trans ?_, (spec_bound ..).trans ?_⟩
-  · unfold W J c ρ
-    unfold J c at he
-    linarith only [he, hc]
-  · unfold S J c ρ
-    linarith only [hg]
 
 end
 end QuantumXY.Refined.Cert

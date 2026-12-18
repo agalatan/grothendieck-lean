@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Reproduce the cuts and witnesses for the 0.7350 covariance proof.
+"""Reproduce the cuts and witnesses for the 0.7401 triplet proof.
 
 Run with --check to compare with the committed sources without writing.
-The search uses directed integer rounding as in Section 7 of the paper.
+A floating-point heuristic proposes integer witnesses. All acceptance
+tests use directed integer rounding as in the paper.
 A failure to find multipliers here just triggers subdivision. Each accepted
 leaf is checked again by Lean, without trusting the search or its arithmetic.
 """
@@ -14,11 +15,11 @@ import sys
 U = 1000000
 cache = lru_cache(maxsize=None)
 
-C0, C1, C2 = 1064796, 707666, 8360496
-BN0, BN1 = 510020, 2046020
-Z0, Z1 = 104904, 3720
-FOUR_C, KMIN_U, L_U = 384000, 250000, 768000
-A_ALPHA, K_MAX = 9334, 269
+C0, C1, C2 = 2034777, 1699237, 17323697
+BN0, BN1 = 535220, 2131220
+Z0, Z1 = 146016, 48672
+FOUR_C, KMIN_U, L_U = 294000, 250000, 798000
+A_ALPHA, K_MAX = 9349, 269
 D_SER = 671088640000000
 
 DK = tuple(1000000 + k * k for k in range(K_MAX + 1))
@@ -37,7 +38,7 @@ def phase(l, h):
         1091475 * U**10 + 363825 * x**2 * U**8 + 97020 * x**4 * U**6
         + 44352 * x**6 * U**4 + 25344 * x**8 * U**2 + 16384 * x**10
     ) // (10914750000000 * U**9)
-    neg = 6509817 * l // 31250000
+    neg = 208690419 * l // 1000000000
     if h <= U:
         return ph, neg
     a, b = max(0, l - U), h - U
@@ -48,9 +49,9 @@ def phase(l, h):
     s = sum(2 * i * v * r**(2 * i + 1) * U**(14 - 2 * i) for i, v in enumerate(cs))
 
     def fun(t):
-        return 44694503424000 * U**15 + p * t - s - 626394136576000 * U**14 * t
+        return 43687870464000 * U**15 + p * t - s - 627400769536000 * U**14 * t
 
-    pos = 19549 * max(0, min(fun(a), fun(b))) // (6250 * D_SER * U**14)
+    pos = 320569 * max(0, min(fun(a), fun(b))) // (100000 * D_SER * U**14)
     return ph, (pos if l >= U else min(pos, neg))
 
 
@@ -62,10 +63,10 @@ def star(l, h):
     def p_num(a, b):
         return C0 * U * U + C1 * U * (a + b) + C2 * a * b
 
-    centers = [4 * p_num(a, b) // (10 * (B(a) + B(b))) for a, b in ((l, l), (l, h), (h, h))]
+    centers = [4 * p_num(a, b) // (20 * (B(a) + B(b))) for a, b in ((l, l), (l, h), (h, h))]
     up_list, lo_list = [], []
     for a, b, c in ((l, l, l), (l, l, h), (l, h, h), (h, h, h)):
-        n3 = 10 * U * (B(a) * B(b) + B(a) * B(c) + B(b) * B(c))
+        n3 = 20 * U * (B(a) * B(b) + B(a) * B(c) + B(b) * B(c))
         m3 = 4 * L_U * U * (p_num(a, b) + p_num(a, c) + p_num(b, c))
         d3 = (U + a) * p_num(b, c) + (U + b) * p_num(a, c) + (U + c) * p_num(a, b)
         diff = max(0, n3 - m3)
@@ -73,8 +74,8 @@ def star(l, h):
         lo_list.append(diff // d3)
     up = min(1 + 2 * L_U * U // (U + l), max(1 + 2 * KMIN_U * U // (U + l), max(up_list)))
     lo = max(4 * KMIN_U * U // (U + h), min(lo_list))
-    mid_lo = min(B(l) // 2036000, min(centers))
-    mid_hi = min(1 + B(h) // 2036000, 1 + max(centers))
+    mid_lo = min(B(l) // 2096000, min(centers))
+    mid_hi = min(1 + B(h) // 2096000, 1 + max(centers))
     z_lo = (Z0 * U - Z1 * h) // (U + h)
     return up, lo, mid_lo, mid_hi, z_lo
 
@@ -126,165 +127,142 @@ def bounds(box):
     return u, a, w, b
 
 
+def tile(u, a, d, m, M, k, l):
+    up = d * k * (a if k >= 0 else u)
+    dn = d * k * (u if k >= 0 else a)
+    cost = d * k * k
+    center = 2 * d * k * (m if k >= 0 else M)
+    bonus = d * l * max(0, u + m - k) ** 2 // (2 * U)
+    risk = 1 + d * l * (U - u) ** 2 // (4 * (U - l))
+    return up, dn, cost, center, bonus, risk
+
+
 def check(box, narrowed):
     (l, h), y, v, _, _ = box
     u, a, w, b = narrowed
     if u > a or w > b or u * w > y[1] * v[1]:
         return 0
-    A, d, x, x_hi, zy = star(*y)
-    B, e, z, _, zv = star(*v)
+    A, d, x, X, zy = star(*y)
+    B, e, z, Z, zv = star(*v)
     D = A * a + B * b - (FOUR_C + zy + zv) * U
     if D <= 0:
         return 0
     p, extra = phase(l, h)
     if D <= extra * U:
         return 0
-    sc, k = best(p, l, u, a, y[1], w, b, v[1])
-    prob = u * w * U // (U * (u + w) - u * w) if w else 0
-    W = U * extra + 34691 * prob * sc // 15625
-    S = 21809 * U * sc // 15625
+    small = w == 0 and v[1] <= 30000 and u >= 400000 and l >= 1300000
+    sc, k = (100000, 511) if small else best(p, l, u, a, y[1], w, b, v[1])
+    num = (5 * U - 2 * h) * u * w
+    den = ((3 * U + 20 - 2 * y[0]) * w + (3 * U + 20 - 2 * v[0]) * u) * U - num
+    prob = num * U // den if den > 0 else 0
+    W = U * extra + 1853 * prob * sc // 1250
+    S = 5559 * U * sc // 2500
     if D <= W:
         return 1 + 8 * k
-    if W <= 2:
-        return None
+    W0 = W + (97344 * u // (U + y[1]) + 97344 * w // (U + v[1])) * U
+    C0, C1, C2 = W0 * U, (W - D) * U, (W + S - D) * U
 
-    def test_pos(f, g):
-        if not (0 <= f < 2**24 and 0 <= g < 2**24):
+    # Triplet supporting planes for fixed probabilities of the three corners.
+    # alpha is the total probability of the last two corners, beta the middle one.
+    def row(q, Q, m, M, alpha, xx, beta, p1, p2):
+        t = p1 * (q + m) - (U - q) * p2
+
+        def opt(kl):
+            return kl - max(0, t - kl * p1) * p1 / (1 - beta / 2)
+
+        f = max(0, opt(m * alpha - Q * xx)) + min(0, opt(M * alpha - q * xx))
+        ff = min(1048575, max(-1048575, round(f)))
+        r = p1 * (q + m - ff)
+        ll = 0 if r <= 0 else min(999999, max(0, round(U * (1 - (U - q) * p2 / r))))
+        return ff, ll
+
+    def trial(alpha, beta, clip=False):
+        xx = (1 + alpha) / 2 - beta
+        p1 = math.sqrt(beta / 2)
+        p2 = math.sqrt((1 - alpha) / 4)
+        f, i = row(u, a, x, X, alpha, xx, beta, p1, p2)
+        g, j = row(w, b, z, Z, alpha, xx, beta, p1, p2)
+        if clip:
+            f, g = max(f, 0), max(g, 0)
+        h1, l1, c1, m1, t1, r1 = tile(u, a, d, x, X, f, i)
+        h2, l2, c2, m2, t2, r2 = tile(w, b, e, z, Z, g, j)
+        ep = m1 + m2 - c1 - c2
+        s0 = C0 - h1 - h2 - c1 - c2 - r1 - r2
+        s1 = C1 + ep + t1 + t2
+        s2 = C2 + ep - 2 * (h1 + h2)
+        shift = 2 * (l1 + l2) + t1 + t2
+        if min(shift, s0, s1, s2) >= 0:
+            return (
+                2
+                + 8 * k
+                + ((2 * abs(f) + (f < 0)) << 12)
+                + ((2 * abs(g) + (g < 0)) << 33)
+                + (i << 54)
+                + (j << 74)
+            )
+        if shift < 0 and not clip and min(s0, s1, s2) > -5e16:
+            tc = trial(alpha, beta, True)
+            if isinstance(tc, int):
+                return tc
+        if (1 - alpha) * s0 + beta * s1 + (alpha - beta) * s2 < -1e11:
             return None
-        bill = a * f + b * g
-        fee = 2 + f * f * U // (4 * d) + g * g * U // (4 * e)
-        owed = D - x * f - z * g + fee
-        if 2 * fee + bill <= 2 * W and owed <= W and owed + bill <= W + S:
-            return 2 + 8 * k + (f << 12) + (g << 36)
-        return None
+        return s0, s1, s2, shift
 
-    def test_neg(fn, g):
-        if not (0 < fn < 2**24 and 0 <= g < 2**24):
-            return None
-        if a * fn > w * g:
-            return None
-        bill = b * g - u * fn
-        fee = 2 + fn * fn * U // (4 * d) + g * g * U // (4 * e)
-        if (2 * fee + bill <= 2 * W
-                and D + fee + x_hi * fn <= W + z * g
-                and D + fee + x_hi * fn + bill <= W + z * g + S):
-            return 2 + 8 * k + (fn << 12) + (g << 36) + (1 << 60)
-        return None
-
-    w_m2, c1_req, c2_req = W - 2, D - W + 2, D - W - S + 2
-
-    def solve_1d(f0, g0, neg=False):
-        if not neg:
-            if not f0 and not g0:
-                return None
-            t = test_pos(f0, g0)
-            if t:
+    # Look first for a minimum on a side, then in the interior.
+    if D - W <= 2 * 10**11:
+        for zz in (0.10, 0.20, 0.27, 0.15, 0.05):
+            t = trial(zz, zz, True)
+            if isinstance(t, int):
                 return t
-            l1 = x * f0 + z * g0
-            b0_r = a * f0 + b * g0
-            q2_r = (f0 * f0 * U) / (4.0 * d) + (g0 * g0 * U) / (4.0 * e)
-        else:
-            if g0 <= 0 or f0 <= 0:
-                return None
-            t = test_neg(f0, g0)
-            if t:
+    t = trial(1, 0)
+    if not isinstance(t, tuple):
+        return t
+    t = trial(0.30, 0.30)
+    if not isinstance(t, tuple):
+        return t
+    lo, hi = 0.0, 1.0
+    for _ in range(10):
+        a0 = (lo + hi) / 2
+        t = trial(a0, a0)
+        if not isinstance(t, tuple):
+            return t
+        s0, s1, s2, sh = t
+        if s1 > s2 and sh > 0:
+            break
+        if sh < 0:
+            t = trial(a0, a0, True)
+            if isinstance(t, int):
                 return t
-            l1 = z * g0 - x_hi * f0
-            b0_r = b * g0 - u * f0
-            q2_r = (f0 * f0 * U) / (4.0 * d) + (g0 * g0 * U) / (4.0 * e)
-
-        if l1 <= c1_req // 2 or q2_r <= 0.0:
-            return None
-        disc1 = float(l1 * l1) - 4.0 * q2_r * c1_req
-        if disc1 < 0.0:
-            return None
-        sq1 = math.sqrt(disc1)
-        s_lo = max(0.0, (l1 - sq1) / (2.0 * q2_r))
-        s_hi = min(1.0, (l1 + sq1) / (2.0 * q2_r),
-                   (-0.5 * b0_r + math.sqrt(0.25 * b0_r * b0_r + 4.0 * q2_r * w_m2)) / (2.0 * q2_r))
-        if s_lo > s_hi:
-            return None
-        l2 = l1 - b0_r
-        if c2_req > 0:
-            if l2 <= 0:
-                return None
-            disc2 = float(l2 * l2) - 4.0 * q2_r * c2_req
-            if disc2 < 0.0:
-                return None
-            sq2 = math.sqrt(disc2)
-            s_lo = max(s_lo, (l2 - sq2) / (2.0 * q2_r))
-            s_hi = min(s_hi, (l2 + sq2) / (2.0 * q2_r))
-        elif l2 < 0:
-            s_hi = min(s_hi, (l2 + math.sqrt(float(l2 * l2) - 4.0 * q2_r * c2_req)) / (2.0 * q2_r))
-        if s_lo <= s_hi:
-            sm = 0.5 * (s_lo + s_hi)
-            if not neg:
-                fm, gm = int(round(f0 * sm)), int(round(g0 * sm))
-                for df, dg in ((0, 0), (1, 0), (0, 1)):
-                    t = test_pos(fm + df, gm + dg)
-                    if t:
-                        return t
+            if s0 < 0:
+                hi = a0
             else:
-                gm = int(round(g0 * sm))
-                fnm = min(int(round(f0 * sm)), (w * gm) // a if a else 0)
-                for df, dg in ((0, 0), (-1, 0), (0, 1)):
-                    t = test_neg(fnm + df, gm + dg)
-                    if t:
-                        return t
-        return None
-
-    def try_ray(r_fl, neg=False):
-        if not neg:
-            f0 = int(2.0 * d * max(0.0, x - r_fl * a) / U)
-            g0 = int(2.0 * e * max(0.0, z - r_fl * b) / U)
-            return solve_1d(f0, g0, False)
-        raw_fn = int(2.0 * d * max(0.0, r_fl * u - x_hi) / U)
-        g0 = int(2.0 * e * max(0.0, z - r_fl * b) / U)
-        if g0 <= 0 or raw_fn <= 0 or a == 0:
+                lo = a0
+            continue
+        if s0 < s1:
+            hi = a0
+        else:
+            lo = a0
+    else:
+        if s2 >= min(s0, s1) and sh >= 0:
             return None
-        return solve_1d(min(raw_fn, (w * g0) // a), g0, True)
-
-    t = solve_1d(0, (2 * e * z) // U + 1, False)
-    if t:
-        return t
-    t = solve_1d((2 * d * x) // U + 1, 0, False)
-    if t:
-        return t
-    den_kink = 2 * (d * a * a + e * b * b)
-    fast_rays = [0.0, 1.0]
-    if den_kink > 0:
-        rk = (2.0 * (d * a * x + e * b * z) - float(S * U)) / float(den_kink)
-        if rk > 0.0:
-            fast_rays = [rk, 0.0, 1.0, rk * 0.96, rk * 1.04]
-    for rf in fast_rays:
-        t = try_ray(rf, False)
-        if t:
-            return t
-    if w > 0 and a > 0 and x_hi * w < z * a:
-        g_zb = (2 * e * z) // U + 1
-        fn_zb = (w * g_zb) // a
-        if fn_zb > 0:
-            t = solve_1d(fn_zb, g_zb, True)
-            if t:
+    lo, hi = 0.0, 1.0
+    for _ in range(9):
+        a0 = (lo + hi) / 2
+        bl, bh = 0.0, a0
+        for _ in range(10):
+            be = (bl + bh) / 2
+            t = trial(a0, be)
+            if not isinstance(t, tuple):
                 return t
-        r_zb = (2.0 * d * x_hi * a + 2.0 * e * z * w) / float(2 * d * u * a + 2 * e * b * w)
-        for rf in (r_zb, 0.5 * (x_hi / float(u) + r_zb) if u > 0 else r_zb, 1.5, 2.5, 4.0):
-            t = try_ray(rf, True)
-            if t:
-                return t
-    if b > 0 and S > 0:
-        t = test_pos(0, S // b)
-        if t:
-            return t
-    if a > 0 and S > 0:
-        t = test_pos(S // a, 0)
-        if t:
-            return t
-    r_max = max((x / float(a) if a > 0 else 0.0), (z / float(b) if b > 0 else 0.0))
-    for j in (2, 4, 6, 8, 10, 12, 14):
-        t = try_ray(r_max * j / 16.0, False)
-        if t:
-            return t
+            s0, s1, s2, sh = t
+            if s1 > s2:
+                bh = be
+            else:
+                bl = be
+        if s0 < min(s1, s2):
+            hi = a0
+        else:
+            lo = a0
     return None
 
 
@@ -298,7 +276,7 @@ def build(box=start, depth=0):
         return 1, 1, tag
     divisions = [*box[:3], (u, a), (w, b)]
     # Split the widest rescaled interval, emphasizing the two probabilities.
-    weights = (7, 6, 5, 14, 19)
+    weights = (7, 6, 6, 14, 16)
     i = max(range(5), key=lambda j: (divisions[j][1] - divisions[j][0]) * weights[j])
     low, high = divisions[i]
     if high - low <= 1 or depth > 105:
@@ -317,13 +295,13 @@ def encode(tree):
     """Little-endian prefix encoding for IntegerCheck.check.
 
     Tags 0, 1, 2 carry respectively no data (3 bits), a 9-bit bid index (12 bits),
-    or the index, two 24-bit magnitudes and a 1-bit sign flag for f (61 bits).
+    or the index, two 21-bit signed shifts and two 20-bit weights (94 bits).
     Tags 3 through 7 select a coordinate, followed by the 21-bit cut,
     16-bit left bit length, then both children.
     """
     data = tree[2]
     if type(data) is int:
-        return (3, 0) if data == 0 else ((12 if data % 8 == 1 else 61), data)
+        return (3, 0) if data == 0 else ((12 if data % 8 == 1 else 94), data)
     axis, p, left, right = data
     nl, xl = encode(left)
     nr, xr = encode(right)

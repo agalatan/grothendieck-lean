@@ -1,22 +1,20 @@
-import QuantumXY.Covariance
+import QuantumXY.Variance
 
-/-! The covariance and ZZ-Schur refinement. The endpoint charge is reduced by
-both the vector-SDP Schur tangent on -⟨ZZ⟩ and the component of the spin
-variance detected by the incident ZZ correlation. -/
+/-! Parameters, vertex square and edge coefficients for the triplet comparison. -/
 noncomputable section
 namespace QuantumXY.Refined
 
-def c : ℝ := 96/1000
-def L : ℝ := 768/1000
-def γ : ℝ := 73501/100000
+def c : ℝ := 735/10000
+def L : ℝ := 798/1000
+def γ : ℝ := 74011/100000
 def J : ℝ := 4*(1-c)
-def ρ : ℝ := 386/1000
+def ρ : ℝ := 600/1000
 def δ : ℝ := 135/1000
 def θ : ℝ := 1-δ
-def α : ℝ := 9334/10000
-def h0 : ℝ := 186/1000
-def t0 : ℝ := 48/1000
-def t1 : ℝ := -98/1000
+def α : ℝ := 9349/10000
+def h0 : ℝ := 156/1000
+def t0 : ℝ := 156/1000
+def t1 : ℝ := -156/1000
 
 def tau (y : ℝ) : ℝ := t0 + t1*y
 def zzCost (y : ℝ) : ℝ := (h0*y + tau y)^2 + h0^2*y
@@ -65,7 +63,7 @@ lemma K_upper (y : ℝ) (hy : 0 ≤ y) : K y ≤ L := by
   have hp := P_pos y hy
   refine max_le (by norm_num [L]) (sub_le_iff_le_add.mpr ((div_le_iff₀ (by positivity)).mpr ?_))
   unfold B P zzCost tau c α h0 t0 t1 γ L
-  linarith only [sq_nonneg (y-640/1000), sq_nonneg (y-641/1000)]
+  linarith only [sq_nonneg (y-606/1000), sq_nonneg (y-605/1000)]
 
 theorem square (y s : ℝ) (hy : 0 ≤ y) :
     (L+K y)*(s-center y)^2 ≤ (L+K y)*s^2-B y*s+P y := by
@@ -78,39 +76,24 @@ theorem square (y s : ℝ) (hy : 0 ≤ y) :
   apply le_of_mul_le_mul_left _ hk
   linarith only [h]
 
-/-- Covariance and the vertex square together control the deviation at
-the center. This argument includes z = ±1 without a division by 1-z². -/
-lemma move_center {s z q x V t : ℝ} (hv : 0 ≤ V) (hz : z^2 ≤ 1)
-    (hc : 4*(s*z-q*x)^2 ≤ (1-z^2)*V) :
-    4*(t*z-q*x)^2 ≤ V+4*(s-t)^2 := by
-  rcases hv.eq_or_lt with h | h
-  · have hh : s*z-q*x = 0 := by
-      rw [← h, mul_zero] at hc
-      nlinarith
-    rw [← h, show t*z-q*x = (t-s)*z by linarith only [hh]]
-    linarith only [mul_le_mul_of_nonneg_left hz (sq_nonneg (t-s))]
-  have hm : 4*(s*z-q*x)^2+z^2*V ≤ V := by linarith only [hc]
-  apply le_of_mul_le_mul_left _ h
-  linarith only [sq_nonneg (4*(s*z-q*x)*(s-t)+z*V),
-    mul_le_mul_of_nonneg_right hm (show 0 ≤ V+4*(s-t)^2 by positivity)]
+/-- The nonnegative contribution of an edge to the matching constraint. -/
+def singlet (x z : ℝ) : ℝ := max 0 ((2*x+z-1)/2)
 
-def penalty (y q x z : ℝ) : ℝ := 4*K y/(1+y)*(center y*z-q*x)^2
+lemma singlet_bounds {x z : ℝ} (hb : 2*x ≤ 1+z) :
+    0 ≤ singlet x z ∧ singlet x z ≤ max z 0 ∧ x ≤ (1-z)/2 + singlet x z := by
+  unfold singlet
+  have hr := le_max_right (0 : ℝ) ((2*x+z-1)/2)
+  exact ⟨le_max_left _ _, max_le (le_max_right _ _) ((by linarith : (2*x+z-1)/2 ≤ z).trans
+    (le_max_left _ _)), by linarith⟩
 
-/-- Single incident edge version of the refined vertex inequality. -/
-theorem vertex {y s b T z q x : ℝ} (hy : 0 ≤ y)
-    (hgram : s^2 ≤ b) (hvar : 4*s^2 ≤ 2*b + 2*T) (hz : z^2 ≤ 1)
-    (hcov : 4*(s*z-q*x)^2 ≤ (1-z^2)*(2*b+2*T-4*s^2)) :
-    γ*(1+2*s) + penalty y q x z/2 ≤
-      (1-c)*α*(1+y) - zzCost y/(1+y) + 2*c*s + L*residual y s b - L*(y-s) + K y/(1+y)*T := by
-  have hm := move_center (t := center y) (sub_nonneg.mpr hvar) hz hcov
-  have ht := mul_le_mul_of_nonneg_left hm (K_pos y).le
-  have hl := sub_nonneg.mpr (K_upper y hy)
-  have hp : 0 < 1+y := by linarith
-  have hh := square y s hy
-  unfold B P at hh
-  unfold penalty residual
-  field_simp
-  linarith only [hh, ht, mul_nonneg hl (sq_nonneg (s-center y)),
-    mul_nonneg hl (sub_nonneg.mpr hgram)]
+def price (y q : ℝ) : ℝ := 2*K y/(1+y)*q
+def scale (y : ℝ) : ℝ := 4*K y/(1+y)
+
+lemma scale_pos {y : ℝ} (hy : 0 ≤ y) : 0 < scale y := by
+  have := K_pos y
+  unfold scale
+  positivity
+
+def race (q r : ℝ) : ℝ := q*r/(q+r-q*r)
 
 end QuantumXY.Refined

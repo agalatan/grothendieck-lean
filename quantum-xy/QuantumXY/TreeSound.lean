@@ -59,7 +59,7 @@ theorem ordered (h : Valid root) {t y v q r : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 
     (hq : 0 ≤ q) (hr : 0 ≤ r) (ho : r ≤ q) (hm : q*r ≤ y*v)
     (hb : 2*q ≤ 1+y) (hb' : 2*r ≤ 1+v)
     (hc : 2*q*(1-y*t) ≤ 1-y^2 + 4/100000)
-    (hc' : 2*r*(1-v*t) ≤ 1-v^2 + 4/100000) : Cleared t y v q r := by
+    (hc' : 2*r*(1-v*t) ≤ 1-v^2 + 4/100000) : Clears t y v q r := by
   apply h ⟨t,y,v,q,r,hy,hy',hv,hv',hq,hr,ho,hm,hb,hb',hc,hc'⟩
   constructor <;> norm_num [val_eq,root,U] <;> linarith
 

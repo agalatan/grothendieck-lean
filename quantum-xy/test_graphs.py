@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical stress tests for the 0.7350 XY proof. Requires NumPy and SciPy.
+"""Numerical stress tests for the 0.7401 XY proof. Requires NumPy and SciPy.
 These tests use direct diagonalization and small-graph dynamic programming.
 They approximate the SDP and continuous angular moments on positive-degree
 graphs. The finite sampler's error budget is checked separately in verify.py.
@@ -37,15 +37,32 @@ def optimum(n, edges):
             energy = vals[-1]
             psi = np.zeros(1 << n)
             psi[strings] = vecs[:, -1]
+    return energy, *correlations(n, psi)
+
+
+def correlations(n, psi):
     inds = np.arange(1 << n)
     G = np.eye(n)
     z = np.zeros((n, n))
     for i in range(n):
         for j in range(i):
             opp = ((inds >> i) ^ (inds >> j)) & 1
-            G[i, j] = G[j, i] = np.dot(psi * opp, psi[inds ^ (1 << i) ^ (1 << j)])
-            z[i, j] = z[j, i] = np.dot(psi**2, 2 * opp - 1)
-    return energy, G, z
+            G[i, j] = G[j, i] = np.vdot(psi * opp, psi[inds ^ (1 << i) ^ (1 << j)]).real
+            z[i, j] = z[j, i] = np.dot(np.abs(psi)**2, 2 * opp - 1)
+    return G, z
+
+
+def check_triangle():
+    # A particular top eigenvector of the equal triangle realizes x = z = 1/3
+    # on every edge, independently of the eigensolver's basis choices.
+    psi = np.zeros(8, dtype=complex)
+    psi[[1, 2, 4]] = np.exp(2j * np.pi * np.arange(3) / 3) / np.sqrt(3)
+    G, z = correlations(3, psi)
+    i, j = np.triu_indices(3, 1)
+    np.testing.assert_allclose(-G[i, j], 1 / 3, rtol=0, atol=1.e-14)
+    np.testing.assert_allclose(z[i, j], 1 / 3, rtol=0, atol=1.e-14)
+    energy, _, _ = optimum(3, [(a, b, 1 / 3) for a, b in zip(i, j)])
+    np.testing.assert_allclose(energy, 5 / 3, rtol=0, atol=1.e-14)
 
 
 def vector_solution(W):
@@ -150,17 +167,24 @@ def check(W):
                     + delta * polarization * (F - clipped))
     baseline = alpha * (1 + r) + theta * dot(excess)
 
-    # The clock and reweighted singlet estimates apply to the same profit.
+    # Tilt only the auxiliary rates, leaving the optimized profit unchanged.
     zz = z[I, J_idx]
-    race = w / (d[I] + d[J_idx] - w)
+    rates = w * (3 - 2 * t)
+    row_rates = np.bincount(np.r_[I, J_idx], weights=np.tile(rates, 2), minlength=n)
+    race = rates / (row_rates[I] + row_rates[J_idx] - rates)
+    num = (3 - 2 * t) * q * qp
+    tilt = num / ((3 - 2 * y[I]) * qp + (3 - 2 * y[J_idx]) * q - num)
+    old_race = w / (d[I] + d[J_idx] - w)
     singlet = np.maximum(0, (2 * x + zz - 1) / 2)
     clock_lb, singlet_lb = dot(potential * race), dot(potential * singlet)
     enhanced = baseline + (1 - rho) * clock_lb + rho * singlet_lb
 
-    # Check the ZZ Schur dual, covariance estimate and edge balance on the actual top state.
+    # Check the strengthened ZZ Schur dual and triplet reserve on the actual top state.
     tau = t0 + t1 * y
     zz_cost = (h0 * y + tau)**2 + h0**2 * y
     zeta = 0.5 * h0**2 + h0 * tau / (1 + y)
+    credit = 4 * h0**2 * (q / (1 + y[I]) + qp / (1 + y[J_idx]))
+    zz_slack = np.sum(d * zz_cost / (1 + y)) / 2 - dot((zeta[I] + zeta[J_idx]) * zz)
     gram = np.diag(W @ G @ W) / d**2
     variance = 2 * gram + 2 * (W**2 * z).sum(axis=1) / d**2 - 4 * s**2
     P_vec = (1 - c) * alpha * (1 + y)**2 - zz_cost - gamma * (1 + y) - L * y
@@ -171,12 +195,31 @@ def check(W):
     def covariance(i, u):
         return (1 - zz**2) * variance[i] - 4 * (s[i] * zz - u * x)**2
 
-    def balance(i, u):
-        return K_vec[i] / (1 + y[i]) * (2 * u * zz - 4 * (center[i] * zz - u * x)**2)
+    reserve = variance / 4 + (s - center)**2
+    scale = 4 * K_vec / (1 + y)
+    triplet = (1 + zz - 2 * x) / 4
 
-    debt = balance(I, q) + balance(J_idx, qp)
-    paid = (4 * c * np.abs(zz) + 4 * (zeta[I] + zeta[J_idx]) * zz
+    def projected(i, u):
+        # Maximize the supporting plane in TripletTest.Project first over
+        # 0 ≤ l < 1 and then over κ. Write A = center*z - q*x, H = triplet.
+        # After the first step the bound is A² − (κ−A)² plus the square of
+        # the positive part of √H |q+center−κ| − (1−q)√(1−z)/2.
+        # For H = 1 the state has x = −1, z = 1 and the improvement is zero.
+        A = center[i] * zz - u * x
+        gain = (np.sqrt(np.maximum(0, triplet)) * np.abs(u + center[i] - A)
+                - (1 - u) * np.sqrt(np.maximum(0, 1 - zz)) / 2)
+        extra = np.divide(np.maximum(0, gain)**2, 1 - triplet,
+                          out=np.zeros_like(A), where=triplet < 1)
+        return A**2 + extra
+
+    first, second = projected(I, q), projected(J_idx, qp)
+    debt = scale[I] * (q * zz / 2 - first) + scale[J_idx] * (qp * zz / 2 - second)
+    paid = (4 * c * np.abs(zz) + 4 * (zeta[I] + zeta[J_idx]) * zz + credit * (1 - zz)
             + 4 * (1 - c) * (theta * excess + potential * ((1 - rho) * race + rho * singlet)))
+    residual = ((y - s)**2 + gram - s**2) / (1 + y)
+    vertex = ((1 - c) * alpha * (1 + y) - zz_cost / (1 + y)
+              + 2 * c * s + L * (residual - y + s) + K_vec * (W**2 * z).sum(axis=1) / (d**2 * (1 + y))
+              - gamma * (1 + 2 * s) - scale * reserve / 2)
 
     # The dyadic coin has a 24-bit cutoff. Include the two moment tolerances.
     ideal = (1 - c) * fixed_lb + c * tier
@@ -189,7 +232,8 @@ def check(W):
         "SDP comparison": r - p,
         "Bell bound": (zz - 2 * x + 1).min(),
         "singlet matching": tier - dot(2 * x + np.abs(zz)),
-        "ZZ Schur": float(np.sum(d * zz_cost / (1 + y)) / 2.0 - dot((zeta[I] + zeta[J_idx]) * zz)),
+        "ZZ Schur": zz_slack,
+        "ZZ Schur with credit": zz_slack - dot(credit * (1 - zz)) / 4,
         "variance": variance.min(),
         "Schur": 2 * (r - p) - np.sum(np.diag(S @ G @ S) / (Y + d)),
         "dual minor": (y[I] * y[J_idx] - q * qp).min(),
@@ -198,14 +242,21 @@ def check(W):
         "vertex cap": L - K_vec.max(),
         "first covariance": covariance(I, q).min(),
         "second covariance": covariance(J_idx, qp).min(),
-        "edge balance": (paid - debt).min(),
+        "triplet probability": min(triplet.min(), 1 - triplet.max()),
+        "first triplet reserve": (reserve[I] - first).min(),
+        "second triplet reserve": (reserve[J_idx] - second).min(),
+        "vertex reserve": vertex.min(),
+        "projected edge balance": (paid - debt).min(),
         "loss cap": delta - local.max(),
         "clipped surplus": excess.min(),
         "clipped cap": ((1 - alpha) * (1 + t) - excess).min(),
         "signed loss": signed_slack.min(),
         "signed identity": -np.max(np.abs(delta * signed_slack - signed_parts)),
         "zero bid": potential.min(),
-        "clock profit": profit - clock_lb,
+        "original clock profit": profit - dot(potential * old_race),
+        "tilted row sums": -np.max(np.abs(row_rates - d * (3 - 2 * y))),
+        "tilted clock identity": -np.max(np.abs(race - tilt)),
+        "tilted clock profit": profit - clock_lb,
         "singlet profit": profit - singlet_lb,
         "fixed matching": fixed_lb - baseline - profit,
         "ideal comparison": (1 - c) * enhanced + c * tier - gamma * e,
@@ -241,6 +292,7 @@ def graphs():
 
 
 if __name__ == "__main__":
+    check_triangle()
     results = [(name, *check(W)) for name, W in graphs()]
     mixed = sum(len(r[6]) > 1 for r in results)
     if not mixed:
