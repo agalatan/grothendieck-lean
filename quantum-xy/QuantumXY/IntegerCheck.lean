@@ -5,8 +5,9 @@ import QuantumXY.ScoreBounds
 
 /-! A five-coordinate cover for the covariance inequality.
 
-The generator chooses only a split or a candidate triple (index, two multipliers).
-The verifier computes every interval bound itself in natural-number arithmetic. -/
+The generator chooses only a split or a candidate witness (index, two multipliers,
+and an optional negative-sign bit for the first multiplier). The verifier computes
+every interval bound itself in natural-number arithmetic. -/
 namespace QuantumXY.Refined.Cert
 
 /-- Adjacent closed rectangles may overlap at a cut. The first coordinate is 1+t. -/
@@ -45,10 +46,11 @@ def Box.d (b : Box) := min b.rh
   (min b.a (min (cap b.vl b.vh b.th) (limit (b.yh*b.vh) b.u)))
 
 def Box.owed (b : Box) :=
-  upper b.yl b.yh * b.a + upper b.vl b.vh * b.d - 600000*U
+  upper b.yl b.yh * b.a + upper b.vl b.vh * b.d -
+    (432000 + fourZetaLo b.yh + fourZetaLo b.vh)*U
 
 def Box.value (b : Box) (k : ℕ) :=
-  gain (ph b.tl b.th) b.tl b.u b.rl b.yh b.vh k
+  gain (ph b.tl b.th) b.tl b.u b.a b.yh b.rl b.d b.vh k
 
 def Box.cash (b : Box) (k : ℕ) :=
   cashLo (ex b.tl b.th) b.u b.rl (b.value k)
@@ -57,11 +59,16 @@ def leaf (b : Box) (code : ℕ) : Bool :=
   let k := if code % 8 = 0 then 0 else (code >>> 3) % 512
   let f := (code >>> 12) % 16777216
   let g := (code >>> 36) % 16777216
+  let neg := (code >>> 60) % 2 == 1
   decide (b.yh ≤ U) && decide (b.vh ≤ U) && decide (b.th ≤ 2*U) &&
   (decide (b.a < b.u) || decide (b.d < b.rl) || decide (b.yh*b.vh < b.u*b.rl) ||
     if code % 8 = 2 then
-      pay b.a b.d (lower b.yl b.yh) (lower b.vl b.vh) (mid b.yl b.yh) (mid b.vl b.vh)
-        f g b.owed (b.cash k) (specLo (b.value k))
+      if neg then
+        payNeg b.u b.a b.rl b.d (lower b.yl b.yh) (lower b.vl b.vh)
+          (midHi b.yl b.yh) (mid b.vl b.vh) f g b.owed (b.cash k) (specLo (b.value k))
+      else
+        pay b.a b.d (lower b.yl b.yh) (lower b.vl b.vh) (mid b.yl b.yh) (mid b.vl b.vh)
+          f g b.owed (b.cash k) (specLo (b.value k))
     else decide (b.owed ≤ b.cash k))
 
 /-- The code suggests an axis and a cut, or witnesses for a single box.

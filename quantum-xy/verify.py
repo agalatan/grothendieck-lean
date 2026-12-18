@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact scalar and finite-budget checks for the 0.7301 XY theorem.
+"""Exact scalar and finite-budget checks for the 0.7336 XY theorem.
 
 The cover generator is replayed in read-only mode. Lean checks the cover's
 soundness. The older 0.7224 interval proof runs as a separate regression.
@@ -13,33 +13,54 @@ import sys
 
 alpha = Q(9349, 10000)
 pi0 = Q(31415926, 10000000)
-abs_scale = Q(6366, 10000)
+abs_scale = Q(6366197, 10000000)
 
 
 class Refined:
     """Parameters of QuantumXY.Refined and the finite mixture coin."""
-    c, L = Q(15, 100), Q(78, 100)
-    gamma, target = Q(73011, 100000), Q(7301, 10000)
-    rho, delta = Q(31, 100), Q(127, 1000)
-    J, theta = 4*(1-c), 1-2*delta
-    prob = Q(2516583, 2**24)
-    indices = range(261)
-    loss = tuple(Q(2*k*k, 1000000+k*k) for k in indices)
-    boost = tuple(Q(2000*k, 1000000+k*k) for k in indices)
+    alpha = Q(9334, 10000)
+    c, L = Q(108, 1000), Q(773, 1000)
+    gamma, target = Q(73361, 100000), Q(7336, 10000)
+    h0, t0, t1 = Q(165, 1000), Q(86, 1000), Q(-168, 1000)
+    rho, delta = Q(365, 1000), Q(135, 1000)
+    J, theta = 4 * (1 - c), 1 - 2 * delta
+    prob = Q(1811940, 2**24)
+    indices = range(270)
+    loss = tuple(Q(2 * k * k, 1000000 + k * k) for k in indices)
+    boost = tuple(Q(2000 * k, 1000000 + k * k) for k in indices)
 
     @staticmethod
-    def cost(t):
-        return alpha*(1+t)-1+Refined.delta*(1-t)/4
+    def unit_cost(s, t):
+        return Refined.alpha * (1 + t) - 1 + s * (1 - t) / 4
+
+    @staticmethod
+    def charge(s, t):
+        return s * Refined.unit_cost(s, t)
+
+    @staticmethod
+    def tau(y):
+        return Refined.t0 + Refined.t1 * y
+
+    @staticmethod
+    def zz_cost(y):
+        return (Refined.h0 * y + Refined.tau(y))**2 + Refined.h0**2 * y
+
+    @staticmethod
+    def zeta(y):
+        return Refined.h0**2 / 2 + Refined.h0 * Refined.tau(y) / (1 + y)
 
     @staticmethod
     def curve(t):
         t = Q(t)
-        return abs_scale*(1+t**2/3+4*t**4/45+64*t**6/1575)
+        return abs_scale * (
+            1 + t**2 / 3 + 4 * t**4 / 45 + 64 * t**6 / 1575
+            + 256 * t**8 / 11025 + 16384 * t**10 / 1091475
+        )
 
     @staticmethod
     def choose(value, fee):
         # max returns the first maximizing index in ascending order.
-        return max(Refined.indices, key=lambda k: Refined.boost[k]*value - Refined.loss[k]*fee)
+        return max(Refined.indices, key=lambda k: Refined.boost[k] * value - Refined.loss[k] * fee)
 
 
 # Keep the original module-level API for the historical refinement.py replay.
@@ -47,22 +68,26 @@ c, A = Q(156, 1000), Q(6337, 10000)
 L, rho, target = Q(746, 1000), Q(72241, 100000), Q(7224, 10000)
 boost, loss = Q(96, 265), Q(18, 265)
 small_boost, small_loss = Q(145, 433), Q(25, 433)
-J, retain = 4*(1-c), 1-2*loss
-intercept, gradient = 2*alpha-2+loss/2, 2-loss
-small_intercept, small_gradient = 2*alpha-2+small_loss/2, 2-small_loss
-fixed = small_loss*(small_intercept+small_gradient/2)
+J, retain = 4 * (1 - c), 1 - 2 * loss
+intercept, gradient = 2 * alpha - 2 + loss / 2, 2 - loss
+small_intercept, small_gradient = 2 * alpha - 2 + small_loss / 2, 2 - small_loss
+fixed = small_loss * (small_intercept + small_gradient / 2)
 pad = Q(1, 1000)
 roof = [Q(70237, 100000), Q(-193, 1000)]
+
 
 def require(cond):
     if not cond:
         raise ArithmeticError("failed certificate")
 
+
 def arctan_partial(q, n):
-    return sum(Q((-1)**j, (2*j+1)*q**(2*j+1)) for j in range(n))
+    return sum(Q((-1)**j, (2 * j + 1) * q**(2 * j + 1)) for j in range(n))
+
 
 def poly(a):
     return a if isinstance(a, list) else [Q(a)]
+
 
 def add(*args):
     ps = [poly(a) for a in args]
@@ -72,6 +97,7 @@ def add(*args):
             out[i] += x
     return out
 
+
 def mul(*args):
     out = [Q(1)]
     for p in map(poly, args):
@@ -79,8 +105,9 @@ def mul(*args):
         out = [Q(0)] * (len(old) + len(p) - 1)
         for i, x in enumerate(old):
             for j, y in enumerate(p):
-                out[i+j] += x*y
+                out[i + j] += x * y
     return out
+
 
 def compose(p, q):
     out = [p[-1]]
@@ -88,21 +115,23 @@ def compose(p, q):
         out = add(x, mul(q, out))
     return out
 
+
 def split(bs):
     # de Casteljau subdivision at one half.
     a, b = [bs[0]], [bs[-1]]
     while len(bs) > 1:
-        bs = [(x+y)/2 for x, y in zip(bs, bs[1:])]
+        bs = [(x + y) / 2 for x, y in zip(bs, bs[1:])]
         a.append(bs[0])
         b.append(bs[-1])
     return a, b[::-1]
 
+
 def check(label, p, left, right, floor, *, quiet=False):
     # Represent p(left+(right-left)*x) in the degree-n Bernstein basis.
-    coeff = compose(p, [left, right-left])
-    n = len(coeff)-1
-    bs = [sum(coeff[k]*Q(comb(i,k),comb(n,k)) for k in range(i+1))
-          for i in range(n+1)]
+    coeff = compose(p, [left, right - left])
+    n = len(coeff) - 1
+    bs = [sum(coeff[k] * Q(comb(i, k), comb(n, k)) for k in range(i + 1))
+          for i in range(n + 1)]
     stack = [(bs, 0)]
     count, depth = 0, 0
     while stack:
@@ -112,92 +141,106 @@ def check(label, p, left, right, floor, *, quiet=False):
             depth = max(depth, d)
         else:
             require(d < 24)
-            stack.extend((v, d+1) for v in split(b))
+            stack.extend((v, d + 1) for v in split(b))
     if not quiet:
         print(f"{label} >= {floor} on [{left},{right}]  ({count} pieces, depth {depth})")
 
+
 def charge(t, attenuation=loss):
-    return alpha*(1+t)-1+attenuation*(1-t)/4
+    return alpha * (1 + t) - 1 + attenuation * (1 - t) / 4
+
 
 # Numerator and positive denominator of the untruncated price plus L.
-P = mul(4, [(1-c)*alpha-rho, rho-L, L])
-B2 = mul([2*c-2*rho+L, -2*L], [2*c-2*rho+L, -2*L])
+P = mul(4, [(1 - c) * alpha - rho, rho - L, L])
+B2 = mul([2 * c - 2 * rho + L, -2 * L], [2 * c - 2 * rho + L, -2 * L])
+
 
 def price(u):
-    d = (1-c)*alpha-rho*(1-u)-L*u*(1-u)
-    return max(0, (2*c-2*rho+L*(1-2*u))**2/(4*d)-L)
+    d = (1 - c) * alpha - rho * (1 - u) - L * u * (1 - u)
+    return max(0, (2 * c - 2 * rho + L * (1 - 2 * u))**2 / (4 * d) - L)
 
-def series():
-    a, h = pi0/4, []
+
+def series(a_slope=Refined.alpha):
+    a, h = pi0 / 4, []
     for k in range(8):
         h.extend([Q(0), a])
-        a *= Q((2*k+1)**2, 4*(k+1)*(k+2))
-    return add(1, h, mul(-alpha, [1, 1]))
+        a *= Q((2 * k + 1)**2, 4 * (k + 1) * (k + 2))
+    return add(1, h, mul(-a_slope, [1, 1]))
+
 
 def verify():
     R = Refined
     require(0 < R.c < 1 and 0 < R.rho < 1 and 0 < R.theta < 1)
-    require(0 < alpha-R.delta/4 < 1)
-    require(R.gamma > R.target > Q(73, 100))
-    require(R.target-Q(5, 7) == Q(1107, 70000))
-    require(R.target-Q(6851, 10000) == Q(9, 200))
+    require(0 < R.alpha - R.delta / 4 < 1 and R.alpha <= alpha)
+    require(0 < R.zeta(1) <= R.zeta(0) <= R.c / 2)
+    require(R.gamma > R.target > Q(7301, 10000))
+    require(R.target - Q(7301, 10000) == Q(7, 2000))
+    require(R.target - Q(7224, 10000) == Q(7, 625))
+    require(R.target - Q(7210, 10000) == Q(63, 5000))
+    require(R.target - Q(5, 7) == Q(169, 8750))
+    require(R.target - Q(6851, 10000) == Q(97, 2000))
     for k in R.indices:
         a, b = R.loss[k], R.boost[k]
         require(0 <= a <= R.delta and 0 <= b <= 1)
-        require((1-a)**2 + b**2 == 1)
+        require((1 - a)**2 + b**2 == 1)
         if k:
             # At the boundary between two adjacent profiles use the lower index.
-            slope = (b-R.boost[k-1])/(a-R.loss[k-1])
-            require(R.choose(Q(1), slope) == k-1)
-    require(R.choose(Q(0), Q(0)) == 0 and R.choose(Q(1), Q(0)) == 260)
+            slope = (b - R.boost[k - 1]) / (a - R.loss[k - 1])
+            require(R.choose(Q(1), slope) == k - 1)
+    require(R.choose(Q(0), Q(0)) == 0 and R.choose(Q(1), Q(0)) == 269)
+    require(Q(2 * 270 * 270, 1000000 + 270 * 270) > R.delta)
 
     # Machin's formula. Even length is lower, odd length is upper.
-    require(0 < pi0 < 16*arctan_partial(5, 8) - 4*arctan_partial(239, 3))
-    require((16*arctan_partial(5, 9) - 4*arctan_partial(239, 2))*abs_scale < 2)
+    require(0 < pi0 < 16 * arctan_partial(5, 8) - 4 * arctan_partial(239, 3))
+    require((16 * arctan_partial(5, 9) - 4 * arctan_partial(239, 2)) * abs_scale < 2)
     check("Gaussian surplus", series(), Q(0), Q(1), Q(0))
+    check("Legacy Gaussian surplus", series(alpha), Q(0), Q(1), Q(0), quiet=True)
     increment = Q(1)
-    for k, expected in enumerate((Q(1, 3), Q(4, 45), Q(64, 1575))):
-        diff = increment/((2*k+1)*(2*k+3))
+    for k, expected in enumerate((Q(1, 3), Q(4, 45), Q(64, 1575), Q(256, 11025), Q(16384, 1091475))):
+        diff = increment / ((2 * k + 1) * (2 * k + 3))
         require(diff == expected)
         increment += diff
-    require(R.J*R.theta == Q(6341, 2500))
-    require(R.J*R.theta*(1-alpha) == Q(4127991, 25000000))
+    require(R.J * R.theta == Q(16279, 6250))
+    require(R.J * R.theta * (1 - R.alpha) == Q(5420907, 31250000))
+    require(R.J * (1 - R.rho) == Q(28321, 12500))
+    require(R.J * R.rho == Q(16279, 12500))
 
-    # K(y) = max(1/4, B(y)^2/(4P(y))-L) lies in [1/4,L].
-    p = add(mul((1-R.c)*alpha, [1, 2, 1]), [-R.gamma, -R.gamma-R.L])
-    b = add(mul(2*(R.gamma-R.c), [1, 1]), [-R.L, R.L])
+    # K(y) = max(1/4, B(y)^2/(4P(y))-L) lies in [1/4, L].
+    zz_poly = add(mul([R.t0, R.h0 + R.t1], [R.t0, R.h0 + R.t1]), [Q(0), R.h0**2])
+    p = add(mul((1 - R.c) * R.alpha, [1, 2, 1]), mul(-1, zz_poly), [-R.gamma, -R.gamma - R.L])
+    b = add(mul(2 * (R.gamma - R.c), [1, 1]), [-R.L, R.L])
     require(R.L >= Q(1, 4))
-    check("Vertex denominator", p, Q(0), Q(1), Q(64555, 10**6))
-    check("Vertex cap", add(mul(8*R.L, p), mul(-1, b, b)), Q(0), Q(1), Q(0))
+    check("Vertex denominator", p, Q(0), Q(1), Q(915868, 10**7))
+    check("Vertex cap", add(mul(8 * R.L, p), mul(-1, b, b)), Q(0), Q(1), Q(0))
 
     # The residual enters twice. The cover remainder costs 800000/4,
     # and transferring the score costs 2 delta on the partial-pair branch.
-    eps, residual = Q(1, 10**22), Q(3, 2*10**11)
-    require(2*eps < residual**2)
-    error = (1-R.c)*alpha*eps + (200000 + 2*R.delta*(1-R.c))*residual
+    eps, residual = Q(1, 10**22), Q(3, 2 * 10**11)
+    require(2 * eps < residual**2)
+    error = (1 - R.c) * R.alpha * eps + (200000 + 2 * R.delta * (1 - R.c)) * residual
     reserve = Q(1, 10**6)
-    require(error + reserve < R.gamma-R.target)
-    require((1-R.c)*alpha*(1-eps)+R.c >= R.target+reserve)
+    require(error + reserve < R.gamma - R.target)
+    require((1 - R.c) * R.alpha * (1 - eps) + R.c >= R.target + reserve)
 
     # Direction quantization, two endpoints, finite tickets, then two moments.
     radius, grid = Q(1, 10**9), Q(1, 10**20)
-    require(4*radius + 6*grid/radius <= Q(1, 10**8))
+    require(4 * radius + 6 * grid / radius <= Q(1, 10**8))
     moment = Q(1, 10**7)
-    require(Q(2, 10**8) + 2*grid <= moment)
-    require(0 <= R.prob-R.c < Q(1, 2**24))
-    require(3*(R.prob-R.c) + (1-R.c)*2*moment < reserve/2)
-    require(3*(1+R.target)/10**8 < reserve/2)
-    print("PASS  0.7301 menu, Gaussian moments, vertex bounds and finite error budget", flush=True)
+    require(Q(2, 10**8) + 2 * grid <= moment)
+    require(0 <= R.prob - R.c < Q(1, 2**24))
+    require(3 * (R.prob - R.c) + (1 - R.c) * 2 * moment < reserve / 2)
+    require(3 * (1 + R.target) / 10**8 < reserve / 2)
+    print("PASS  0.7336 menu, ZZ Schur bounds, Gaussian moments, vertex bounds and finite error budget", flush=True)
 
 
 def legacy():
     print("Historical 0.7224 comparison only")
     check("Legacy vertex denominator", P, Q(0), Q(1, 2), Q(1, 4))
-    check("Legacy uniform price", add(mul(P, A+L), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
+    check("Legacy uniform price", add(mul(P, A + L), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
     check("Legacy affine price", add(mul(P, add(roof, L)), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
-    require(roof[0] + roof[1]/2 > 0 and 0 < small_loss < loss)
+    require(roof[0] + roof[1] / 2 > 0 and 0 < small_loss < loss)
     for attenuation, gain in ((loss, boost), (small_loss, small_boost)):
-        require(0 < gain and (1-attenuation)**2 + gain**2 == 1)
+        require(0 < gain and (1 - attenuation)**2 + gain**2 == 1)
     from refinement import verify_refinement
     verify_refinement()
 

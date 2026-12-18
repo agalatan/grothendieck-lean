@@ -13,10 +13,10 @@ variable (v : V → R)
 
 def chooseSign (d : ℝ) : ℝ := if 0 ≤ d then 1 else -1
 
-def pairCoeff (k : Fin 261) (s : ℝ) : ℝ :=
+def pairCoeff (k : Fin 270) (s : ℝ) : ℝ :=
   (1000+(k.val:ℝ)*s) / Real.sqrt (1000000+(k.val:ℝ)^2)
 
-private lemma pairCoeff_unit (k : Fin 261) (d : ℝ) :
+private lemma pairCoeff_unit (k : Fin 270) (d : ℝ) :
     pairCoeff k (-chooseSign d)^2 + pairCoeff k (chooseSign d)^2 = 2 := by
   unfold pairCoeff chooseSign
   split_ifs <;> rw [div_pow,div_pow,Real.sq_sqrt (by positivity)] <;> field_simp <;> ring

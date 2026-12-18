@@ -46,18 +46,20 @@ def lower (v : V → R) (m M : ℝ) : ℝ :=
   (1-c)*(α*(1+G.arc (corr v))+θ*G.arc (fun i j => excess signedMoment (corr v i j))+M)
     +c*(1+2*m)
 
-variable {G} (P : Pauli V H) {ψ : H} {g v w : V → R} {m M ε : ℝ} {y : V → ℝ}
+variable {G} (P : Pauli V H) {ψ : H} {g v w u : V → R} {m M ε : ℝ} {y : V → ℝ}
 
 /-- The two lower bounds for the same maximum-weight score matching enter
 with weights 1-ρ and ρ. The multipliers f can be chosen after the SDP. -/
 theorem gain_bound (hψ : ‖ψ‖ = 1) (hg : P.Gram ψ g) (loopless : ∀ i, G.q i i = 0)
     (spin : G.Spin g (P.z ψ) m) (D : G.Dual y w)
+    (hu : ∀ i, ‖u i‖ = 1) (hzu : corr u = P.z ψ)
     (hv : ∀ i, ‖v i‖ = 1) (hgap : mean G.μ y - G.arc (corr v) ≤ ε)
-    {σ f : V → V → ℝ} (hσ : ∀ i j, 0 ≤ σ i j) (hf : ∀ i j, 0 ≤ f i j)
+    {σ f : V → V → ℝ} (hσ : ∀ i j, 0 ≤ σ i j)
+    (hf : ∀ i j, 0 ≤ f i j * G.q i j + f j i * G.q j i)
     (hclock : G.arc (fun i j => race (G.q i j) (G.q j i)*σ i j) ≤ M)
     (hsing : G.arc (fun i j => σ i j*singlet (corr g i j) (P.z ψ i j)) ≤ M) :
     γ*G.energy g ≤ lower G v m M + (1-c)*α*ε + remainder G y v σ f/4 := by
-  have h := comparison P hψ hg loopless spin D (cash G v σ) (fun i j => S (σ i j)) f
+  have h := comparison P hψ hg loopless spin D hu hzu (cash G v σ) (fun i j => S (σ i j)) f
     (cash_nonneg G hv hσ) hf
   have he : G.arc (cash G v σ) =
       J*(θ*G.arc (fun i j => excess signedMoment (corr v i j)) +

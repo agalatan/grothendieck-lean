@@ -21,18 +21,18 @@ namespace QuantumXY.Refined.Cert
 
 /-- All scaled values and slacks in the worked example of the paper. -/
 theorem worked_leaf :
-    let b : Box := ⟨375000,500000,125000,250000,0,250000,375000,500000,83333,250000⟩
-    let f := 65019
-    let g := 195057
+    let b : Box := ⟨750000,1000000,0,250000,0,500000,500000,1000000,250000,1000000⟩
+    let f := 104791
+    let g := 199485
     let bill := b.a*f + b.d*g
     let fee := 2 + f*f*U/(4*lower b.yl b.yh) + g*g*U/(4*lower b.vl b.vh)
-    let paid := b.cash 86 + mid b.yl b.yh*f + mid b.vl b.vh*g
-    b.a = 463255 ∧ b.d = 166667 ∧ b.value 86 = 59422 ∧
-    b.owed = b.cash 86 + 41171801880 ∧
-    2*b.cash 86 = 2*fee + bill + 55863154398 ∧
-    paid = b.owed + fee + 98046335 ∧
-    paid + specLo (b.value 86) = b.owed + fee + bill + 98892471 ∧
-    leaf b (2+8*86+f*2^12+g*2^36) = true := by
+    let paid := b.cash 123 + mid b.yl b.yh*f + mid b.vl b.vh*g
+    b.a = 500001 ∧ b.d = 250001 ∧ b.value 123 = 78527 ∧
+    b.owed = b.cash 123 + 43270727531 ∧
+    2*b.cash 123 = 2*fee + bill + 192392817250 ∧
+    paid = b.owed + fee + 9494444144 ∧
+    paid + specLo (b.value 123) = b.owed + fee + bill + 9494672508 ∧
+    leaf b (2+8*123+f*2^12+g*2^36) = true := by
   decide +kernel
 
 end QuantumXY.Refined.Cert

@@ -2,7 +2,7 @@ import QuantumXY.Domain
 
 /-! Soundness of a single leaf. Narrowing uses the order, triangle and
 minor constraints. The last check either pays the whole price from the
-matching budget or supplies two nonnegative covariance multipliers. -/
+matching budget or supplies two shared-x covariance multipliers. -/
 namespace QuantumXY.Refined.Cert
 noncomputable section
 
@@ -76,24 +76,27 @@ private lemma narrow {b : Box} {p : Point} (hp : Inside b p)
 
 private lemma owed_bound {b : Box} {p : Point} (ha : p.q ≤ val b.a) (hd : p.r ≤ val b.d)
     (hu : 2*K p.y/(1+p.y) ≤ val (upper b.yl b.yh))
-    (hw : 2*K p.v/(1+p.v) ≤ val (upper b.vl b.vh)) :
-    price p.y p.q + price p.v p.r - 4*c ≤ val2 b.owed := by
+    (hw : 2*K p.v/(1+p.v) ≤ val (upper b.vl b.vh))
+    (hzy : val (fourZetaLo b.yh) ≤ 4*zeta p.y)
+    (hzv : val (fourZetaLo b.vh) ≤ 4*zeta p.v) :
+    price p.y p.q + price p.v p.r - 4*(c + zeta p.y + zeta p.v) ≤ val2 b.owed := by
   have hq := mul_le_mul hu ha p.q0 (val_nonneg _)
   have hr := mul_le_mul hw hd p.r0 (val_nonneg _)
   rw [← val2_mul] at hq hr
-  have hh : upper b.yl b.yh * b.a + upper b.vl b.vh * b.d ≤ b.owed + 600000*U := by
+  have hh : upper b.yl b.yh * b.a + upper b.vl b.vh * b.d ≤
+      b.owed + (432000 + fourZetaLo b.yh + fourZetaLo b.vh)*U := by
     unfold Box.owed
     omega
   have h := val2_le_iff.mpr hh
   unfold price c
-  simp only [val2, Nat.cast_add, U] at h hq hr ⊢
+  simp only [val2, val_eq, Nat.cast_add, Nat.cast_mul, U] at h hq hr hzy hzv ⊢
   push_cast at h hq hr
-  linarith only [h, hq, hr]
+  linarith only [h, hq, hr, hzy, hzv]
 
 private lemma no_fee {y v q r W S : ℝ} (hw : 0 ≤ W) (hs : 0 ≤ S)
-    (h : price y q + price v r - 4*c ≤ W) :
+    (h : price y q + price v r - 4*(c + zeta y + zeta v) ≤ W) :
     deficit y v q r W S 0 0 = 0 := by
-  have he : max 0 (price y q + price v r - 4*c) ≤ W := max_le hw h
+  have he : max 0 (price y q + price v r - 4*(c + zeta y + zeta v)) ≤ W := max_le hw h
   simpa [deficit, fee, max_eq_left (neg_nonpos.mpr hs)] using
     (max_eq_left (sub_nonpos.mpr he))
 
@@ -106,9 +109,9 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
   let g := (code >>> 36) % 16777216
   simp only [leaf, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨hy, hv⟩, ht⟩, h⟩ := h
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := star_bounds hp.yl hp.yh hy ht p.q0 p.side
+  obtain ⟨h₁, h₂, h₃, h₃', hzy, h₄⟩ := star_bounds hp.yl hp.yh hy ht p.q0 p.side
     (triangle p.q0 p.y0 hp.th p.tri)
-  obtain ⟨h₅, h₆, h₇, h₈⟩ := star_bounds hp.vl hp.vh hv ht p.r0 p.side'
+  obtain ⟨h₅, h₆, h₇, _h₇', hzv, h₈⟩ := star_bounds hp.vl hp.vh hv ht p.r0 p.side'
     (triangle p.r0 p.v0 hp.th p.tri')
   obtain ⟨hu, ha, hd, hm⟩ := narrow hp h₄ h₈
   rcases h with ((h|h)|h)|h
@@ -116,15 +119,19 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
   · exact (not_lt_of_ge (val_le_iff.mp (hp.rl.trans hd)) h).elim
   · exact (not_lt_of_ge hm h).elim
   have hq : p.q ≤ 1 := by linarith only [p.side, p.y1]
-  have hD := owed_bound ha hd h₁ h₅
+  have hD := owed_bound ha hd h₁ h₅ hzy hzv
   obtain ⟨hc, he⟩ := phase_bounds hp.tl hp.th ht
-  obtain ⟨hw, hs⟩ := score_bounds (k := k) hp.tl hu hp.rl hq (p.order.trans hq)
+  obtain ⟨hw, hs⟩ := score_bounds (k := k) hp.tl hu ha hp.rl hd hq (p.order.trans hq)
     hp.yh hp.vh hc he
   split at h
-  · refine ⟨val f, val g, val_nonneg _, val_nonneg _, ?_⟩
-    exact pay_sound p.y0 p.v0 p.q0 p.r0 ha hd h₂ h₆ h₃ h₇ hD hw hs h
+  · split at h
+    · obtain ⟨hbill, hdef⟩ := payNeg_sound hu ha hp.rl hd h₂ h₆ h₃' h₇ hD hw hs h
+      exact ⟨-val f, val g, hbill, hdef⟩
+    · refine ⟨val f, val g, add_nonneg (mul_nonneg (val_nonneg f) p.q0)
+        (mul_nonneg (val_nonneg g) p.r0), ?_⟩
+      exact pay_sound p.y0 p.v0 p.q0 p.r0 ha hd h₂ h₆ h₃ h₇ hD hw hs h
   · have hh : b.owed ≤ b.cash k := of_decide_eq_true h
-    refine ⟨0, 0, le_rfl, le_rfl, ?_⟩
+    refine ⟨0, 0, by simp, ?_⟩
     exact no_fee ((val2_nonneg _).trans hw) ((val2_nonneg _).trans hs)
       (hD.trans ((val2_le_iff.mpr hh).trans hw))
 

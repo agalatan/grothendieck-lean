@@ -11,20 +11,34 @@ def dualScore (i j : V) :=
   score (corr v i j) (G.q i j) (G.q j i) (y i) (y j)
 
 lemma dualScore_symm (i j : V) : dualScore G y v i j = dualScore G y v j i := by
-  unfold dualScore score bid corr
-  rw [real_inner_comm (v i),add_comm (cost (y i) / G.q i j)]
+  unfold dualScore score
+  congr 1
+  funext k
+  unfold bid corr
+  rw [real_inner_comm (v i), add_comm (charge (lossK k) (y i) / G.q i j)]
 
-private lemma cost_shift (hv : ∀ i, ‖v i‖ = 1) (k : Fin 261) (i j : V) :
-    lossK k * (cost (G.localX v i)/G.q i j - cost (y i)/G.q i j) ≤
+private lemma cost_shift (hv : ∀ i, ‖v i‖ = 1) (k : Fin 270) (i j : V) :
+    charge (lossK k) (G.localX v i)/G.q i j - charge (lossK k) (y i)/G.q i j ≤
       δ * (G.err y v i/G.q i j) := by
   have he : 0 ≤ G.err y v i := norm_nonneg _
-  have hc : cost (G.localX v i)-cost (y i) ≤ G.err y v i := by
-    unfold cost α δ
-    linarith only [G.row_le y hv i,he]
-  rw [← sub_div]
-  exact (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hc (G.q0 i j))
-    (lossK_bounds k).1).trans
-    (mul_le_mul_of_nonneg_right (lossK_bounds k).2 (div_nonneg he (G.q0 i j)))
+  obtain ⟨hl0, hlu⟩ := lossK_bounds k
+  have hc : unitCost (lossK k) (G.localX v i) - unitCost (lossK k) (y i) ≤ G.err y v i := by
+    have hdiff : unitCost (lossK k) (G.localX v i) - unitCost (lossK k) (y i) =
+        (α - lossK k / 4) * (G.localX v i - y i) := by
+      unfold unitCost; ring
+    rw [hdiff]
+    have hrow : G.localX v i - y i ≤ G.err y v i := by linarith only [G.row_le y hv i]
+    have hslope : 0 ≤ α - lossK k / 4 ∧ α - lossK k / 4 ≤ 1 := by
+      unfold δ at hlu
+      unfold α
+      constructor <;> linarith
+    exact (mul_le_mul_of_nonneg_left hrow hslope.1).trans (mul_le_of_le_one_left he hslope.2)
+  have hchg : charge (lossK k) (G.localX v i) - charge (lossK k) (y i) ≤ δ * G.err y v i := by
+    unfold charge
+    rw [← mul_sub]
+    exact (mul_le_mul_of_nonneg_left hc hl0).trans (mul_le_mul_of_nonneg_right hlu he)
+  rw [← sub_div, mul_div_assoc']
+  exact div_le_div_of_nonneg_right hchg (G.q0 i j)
 
 private lemma score_shift (hv : ∀ i, ‖v i‖ = 1) (i j : V) :
     dualScore G y v i j ≤ Matching.net G v i j +

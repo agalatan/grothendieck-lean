@@ -16,6 +16,7 @@ import QuantumXY
 #print axioms QuantumXY.Graph.Dual.value
 #print axioms QuantumXY.Graph.Dual.stability
 #print axioms QuantumXY.Graph.Spin.matching
+#print axioms QuantumXY.Graph.Spin.matching_abs
 #print axioms QuantumXY.Graph.Spin.vertices
 #print axioms QuantumXY.Graph.double_count
 #print axioms QuantumXY.Graph.Spin.edges
@@ -57,6 +58,7 @@ import QuantumXY
 #print axioms QuantumXY.Refined.Cert.star_bounds
 #print axioms QuantumXY.Refined.Cert.phase_bounds
 #print axioms QuantumXY.Refined.Cert.pay_sound
+#print axioms QuantumXY.Refined.Cert.payNeg_sound
 #print axioms QuantumXY.Refined.Cert.score_bounds
 #print axioms QuantumXY.Refined.Cert.leaf_sound
 #print axioms QuantumXY.Refined.Cert.worked_leaf
@@ -68,12 +70,14 @@ import QuantumXY
 #print axioms QuantumXY.Matching.net_nonneg
 #print axioms QuantumXY.Matching.firstBest_eq
 #print axioms QuantumXY.Rational.offer_eq
+#print axioms QuantumXY.Refined.zeta_bounds
 #print axioms QuantumXY.Refined.K_upper
 #print axioms QuantumXY.Refined.square
 #print axioms QuantumXY.Refined.move_center
 #print axioms QuantumXY.Refined.vertex
 #print axioms QuantumXY.Refined.tangent
 #print axioms QuantumXY.Refined.edge
+#print axioms QuantumXY.Refined.zz_schur
 #print axioms QuantumXY.Refined.vertices
 #print axioms QuantumXY.Refined.edges
 #print axioms QuantumXY.Refined.comparison
