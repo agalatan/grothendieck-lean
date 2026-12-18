@@ -1,5 +1,5 @@
 import QuantumXY
-import QuantumXY.PrefixTable
+import QuantumXY.PrefixGrid
 
 #print axioms QuantumXY.negative_phase
 #print axioms QuantumXY.excess_nonneg
@@ -190,6 +190,10 @@ import QuantumXY.PrefixTable
 #print axioms QuantumXY.Dyadic.from_counts
 #print axioms QuantumXY.Dyadic.table
 #print axioms QuantumXY.Dyadic.prefix_table
+#print axioms QuantumXY.Grid.mem_before
+#print axioms QuantumXY.Grid.prefix_mass
+#print axioms QuantumXY.Grid.prefix_error
+#print axioms QuantumXY.Grid.prefix_book
 #print axioms QuantumXY.Dyadic.atom
 #print axioms QuantumXY.Dyadic.dominate
 #print axioms QuantumXY.Dyadic.compare

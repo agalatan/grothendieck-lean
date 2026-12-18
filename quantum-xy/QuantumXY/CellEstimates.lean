@@ -58,7 +58,7 @@ theorem cell_mass (a : Cell K) :
       measureReal_prod_prod,measureReal_prod_prod,sq]
   · rw [union_empty,measureReal_prod_prod,add_zero]
 
-private lemma product_error {x y u v ε : ℝ} (hx : x ∈ Icc (0:ℝ) 1) (hv : v ∈ Icc (0:ℝ) 1)
+lemma product_error {x y u v ε : ℝ} (hx : x ∈ Icc (0:ℝ) 1) (hv : v ∈ Icc (0:ℝ) 1)
     (hu : |u-x| ≤ ε) (hw : |v-y| ≤ ε) : |u*v-x*y| ≤ 2*ε := by
   rw [show u*v-x*y = (u-x)*v+x*(v-y) by ring]
   refine (abs_add_le _ _).trans ?_
@@ -66,7 +66,7 @@ private lemma product_error {x y u v ε : ℝ} (hx : x ∈ Icc (0:ℝ) 1) (hv : 
   exact add_le_add ((mul_le_of_le_one_right (abs_nonneg _) hv.2).trans hu)
     ((mul_le_of_le_one_left (abs_nonneg _) hx.2).trans hw)
 
-private lemma combine_error {p q w z ε : ℝ} (hp : |p-q| ≤ 2*ε)
+lemma combine_error {p q w z ε : ℝ} (hp : |p-q| ≤ 2*ε)
     (hw : |w*w-z*z| ≤ 2*ε) (b : Prop) [Decidable b] :
     |(p + if b then 1-w^2 else 0) - (q + if b then 1-z^2 else 0)| ≤ 4*ε := by
   have he : 0 ≤ 2*ε := (abs_nonneg _).trans hp

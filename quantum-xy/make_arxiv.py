@@ -14,7 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from check_axioms import PAPER, paper_errors
 
 HERE = Path(__file__).resolve().parent
-REV = "8b48268de3ee8f47481f3352f78e88a5859c85f8"
+REV = "6255d25b8dcd132f856fb528cefdab58b9d7ea71"
 SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")
 DECL = re.compile(r"^(?:(?:noncomputable|protected) )?(?:theorem|lemma|def|abbrev|structure|class) ([\w.]+)")
 LINKS = PAPER.with_name("prooflinks.tex")
@@ -32,6 +32,9 @@ def proof_links(tex):
     Deliberately fail for ambiguous names. This is a navigation aid, while
     Lean itself checks the qualified declarations and their dependencies.
     """
+    errors = paper_errors(tex)
+    if errors:
+        raise ValueError("\n".join(errors))
     refs = {name.strip() for line in re.findall(r"^\\proofref\{([^{}]+)\}$", tex, re.M)
             for name in line.split(",")}
     if not refs or (r"\newcommand{\proofrevision}{" + REV + "}") not in tex:
@@ -84,10 +87,8 @@ def check_links():
 
 
 def bundle():
+    check_links()
     tex = PAPER.read_bytes()
-    errors = paper_errors(tex.decode())
-    if errors:
-        raise ValueError("\n".join(errors))
     data = check_output(["git", "archive", "--format=zip", REV + ":quantum-xy"], cwd=HERE.parent)
     files = {"main.tex": tex, "prooflinks.tex": LINKS.read_bytes()}
     # As with the manuscript, take the diagnostics and instructions from this edition.
@@ -123,8 +124,9 @@ def main():
     args = parser.parse_args()
     if args.links:
         LINKS.write_text(proof_links(PAPER.read_text()))
-    check_links()
-    if not (args.check or args.links):
+    if args.check or args.links:
+        check_links()
+    else:
         bundle()
 
 
