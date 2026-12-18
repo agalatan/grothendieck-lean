@@ -35,9 +35,7 @@ structure Inside (b : Box) (p : Point) : Prop where
   rl : val b.rl ≤ p.r
   rh : p.r ≤ val b.rh
 
-def Cleared (t y v q r : ℝ) : Prop :=
-  ∃ f g : ℝ, 0 ≤ f*q + g*r ∧
-    deficit y v q r (W q r t (score t q r y v)) (S (score t q r y v)) f g = 0
+abbrev Cleared := Clears
 
 def Valid (b : Box) : Prop := ∀ p : Point, Inside b p → Cleared p.t p.y p.v p.q p.r
 

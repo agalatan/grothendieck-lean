@@ -18,7 +18,7 @@ variable (m : V → V → ℤ)
 def angle (i j : V) : ℚ := -∑ k, Chord.decode i (m i) k * Chord.decode j (m j) k
 def localMean (i : V) := ∑ j, transition w i j * angle m i j
 
-def unitCost (s t : ℚ) := 9334/10000*(1+t)-1+s*(1-t)/4
+def unitCost (s t : ℚ) := 9349/10000*(1+t)-1+s*(1-t)/4
 def charge (s t : ℚ) := s * unitCost s t
 
 def curve (t : ℚ) :=

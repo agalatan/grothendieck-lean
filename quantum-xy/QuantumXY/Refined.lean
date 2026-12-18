@@ -6,17 +6,17 @@ variance detected by the incident ZZ correlation. -/
 noncomputable section
 namespace QuantumXY.Refined
 
-def c : ℝ := 96/1000
-def L : ℝ := 768/1000
-def γ : ℝ := 73501/100000
+def c : ℝ := 735/10000
+def L : ℝ := 798/1000
+def γ : ℝ := 74011/100000
 def J : ℝ := 4*(1-c)
-def ρ : ℝ := 386/1000
+def ρ : ℝ := 600/1000
 def δ : ℝ := 135/1000
 def θ : ℝ := 1-δ
-def α : ℝ := 9334/10000
-def h0 : ℝ := 186/1000
-def t0 : ℝ := 48/1000
-def t1 : ℝ := -98/1000
+def α : ℝ := 9349/10000
+def h0 : ℝ := 156/1000
+def t0 : ℝ := 156/1000
+def t1 : ℝ := -156/1000
 
 def tau (y : ℝ) : ℝ := t0 + t1*y
 def zzCost (y : ℝ) : ℝ := (h0*y + tau y)^2 + h0^2*y
@@ -65,7 +65,7 @@ lemma K_upper (y : ℝ) (hy : 0 ≤ y) : K y ≤ L := by
   have hp := P_pos y hy
   refine max_le (by norm_num [L]) (sub_le_iff_le_add.mpr ((div_le_iff₀ (by positivity)).mpr ?_))
   unfold B P zzCost tau c α h0 t0 t1 γ L
-  linarith only [sq_nonneg (y-640/1000), sq_nonneg (y-641/1000)]
+  linarith only [sq_nonneg (y-606/1000), sq_nonneg (y-605/1000)]
 
 theorem square (y s : ℝ) (hy : 0 ≤ y) :
     (L+K y)*(s-center y)^2 ≤ (L+K y)*s^2-B y*s+P y := by

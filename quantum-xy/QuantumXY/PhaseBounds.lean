@@ -30,14 +30,14 @@ private def dropNum (r : ℕ) : ℕ :=
   40472729058762*r^15
 
 private def endpoint (r x : ℕ) : ℕ :=
-  19549 * ((44694503424000*U^15 + slopeNum r*x) -
-    (dropNum r + 626394136576000*U^14*x)) / (6250*671088640000000*U^14)
+  320569 * ((43687870464000*U^15 + slopeNum r*x) -
+    (dropNum r + 627400769536000*U^14*x)) / (100000*671088640000000*U^14)
 
 private def positive (a b : ℕ) : ℕ :=
   let r := max a (min 616400 b)
   min (endpoint r a) (endpoint r b)
 
-private def negative (l : ℕ) : ℕ := 6509817*l / 31250000
+private def negative (l : ℕ) : ℕ := 208690419*l / 1000000000
 
 /-- Lower bound for J θ times the phase excess. -/
 def ex (l h : ℕ) : ℕ :=
@@ -139,10 +139,10 @@ private lemma support_le {F : ℝ → ℝ} (hf : Phase F) {r t : ℝ} (hr : 0 �
     positivity
 
 private def slope (r : ℕ) : ℝ :=
-  19549 * ((slopeNum r : ℝ) - 626394136576000*U^14) / (6250*671088640000000*U^14)
+  320569 * ((slopeNum r : ℝ) - 627400769536000*U^14) / (100000*671088640000000*U^14)
 
 private def intercept (r : ℕ) : ℝ :=
-  19549 * (44694503424000*(U : ℝ)^15 - dropNum r) / (6250*671088640000000*U^15)
+  320569 * (43687870464000*(U : ℝ)^15 - dropNum r) / (100000*671088640000000*U^15)
 
 set_option maxHeartbeats 1500000 in
 private lemma line_eq (r : ℕ) (x : ℝ) :
@@ -154,8 +154,8 @@ private lemma line_eq (r : ℕ) (x : ℝ) :
 private lemma endpoint_le (r x : ℕ) :
     val (endpoint r x) ≤ max 0 (intercept r + slope r * val x) := by
   unfold endpoint
-  rcases le_total (44694503424000*U^15 + slopeNum r*x)
-    (dropNum r + 626394136576000*U^14*x) with h | h
+  rcases le_total (43687870464000*U^15 + slopeNum r*x)
+    (dropNum r + 627400769536000*U^14*x) with h | h
   · rw [Nat.sub_eq_zero_of_le h, mul_zero, Nat.zero_div, val_zero]
     exact le_max_left _ _
   refine (floor_val _ _ (by norm_num [U])).trans (le_trans ?_ (le_max_right _ _))
