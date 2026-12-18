@@ -17,9 +17,26 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
+  # The Python replays need no Lean toolchain. They run beside the build
+  # instead of delaying it (about ten minutes for the box cover).
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Replay the independent exact arithmetic checks
+        working-directory: quantum-xy
+        run: |
+          python3 verify.py
+          python3 audit.py
+
   lean:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: write   # master deletes this package's older build caches
     steps:
       - uses: actions/checkout@v5
 
@@ -47,12 +64,6 @@ jobs:
                       raise SystemExit(f"{p}:{i}: review option or public notation: {line}")
           PYTHON
 
-      - name: Replay the independent exact arithmetic checks
-        working-directory: quantum-xy
-        run: |
-          python3 verify.py
-          python3 audit.py
-
       - name: Lean toolchain and Mathlib
         uses: leanprover/lean-action@v1
         with:
@@ -60,6 +71,18 @@ jobs:
           use-mathlib-cache: true
           use-github-cache: false
           build: false
+
+      # Lake reuses a compiled module only if the hashes of its source, its
+      # imports and the toolchain match, so a stale cache costs time, never
+      # correctness. A reused module is not rechecked by the kernel, so only
+      # master's green check writes the cache (as for the root build).
+      - name: Restore master's build of this package
+        uses: actions/cache/restore@v4
+        with:
+          path: quantum-xy/.lake/build
+          key: quantum-xy-build-${{ hashFiles('quantum-xy/lean-toolchain', 'quantum-xy/lake-manifest.json', 'quantum-xy/lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            quantum-xy-build-${{ hashFiles('quantum-xy/lean-toolchain', 'quantum-xy/lake-manifest.json', 'quantum-xy/lakefile.toml') }}-
 
       - name: Build every module with warnings as errors
         working-directory: quantum-xy
@@ -71,3 +94,22 @@ jobs:
           set -o pipefail
           lake env lean Axioms.lean | tee axioms.txt
           python3 check_axioms.py axioms.txt
+
+      - name: Save the build for later checks (master only)
+        if: github.ref == 'refs/heads/master'
+        uses: actions/cache/save@v4
+        with:
+          path: quantum-xy/.lake/build
+          key: quantum-xy-build-${{ hashFiles('quantum-xy/lean-toolchain', 'quantum-xy/lake-manifest.json', 'quantum-xy/lakefile.toml') }}-${{ github.sha }}
+
+      # The repository's cache quota is shared with the root build, whose
+      # entries must not be evicted. Keep only the newest build of this package.
+      - name: Delete this package's older build caches (master only)
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?key=quantum-xy-build-&sort=created_at&direction=desc&per_page=100" \
+            --jq '.actions_caches[1:][].id' | while read -r id; do
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" || true
+            done
