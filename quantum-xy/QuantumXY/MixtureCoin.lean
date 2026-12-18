@@ -33,10 +33,10 @@ lemma mix {k l : ℕ} (h : l ≤ 2^k) (A B : ℝ) :
   rw [fair_mass,initial,Finset.card_map,Finset.card_univ,Fintype.card_fin]
   ring
 
-def prob : ℝ := 1811940 / 2^24
+def prob : ℝ := 1610613 / 2^24
 
 theorem mix24 (A B : ℝ) :
-    (∫ w, if w.val < 1811940 then A else B ∂fair 24) = (1-prob)*B + prob*A :=
-  mix (by norm_num : 1811940 ≤ 2^24) A B
+    (∫ w, if w.val < 1610613 then A else B ∂fair 24) = (1-prob)*B + prob*A :=
+  mix (by norm_num : 1610613 ≤ 2^24) A B
 
 end QuantumXY.Dyadic

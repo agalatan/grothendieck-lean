@@ -47,7 +47,7 @@ def Box.d (b : Box) := min b.rh
 
 def Box.owed (b : Box) :=
   upper b.yl b.yh * b.a + upper b.vl b.vh * b.d -
-    (432000 + fourZetaLo b.yh + fourZetaLo b.vh)*U
+    (384000 + fourZetaLo b.yh + fourZetaLo b.vh)*U
 
 def Box.value (b : Box) (k : ℕ) :=
   gain (ph b.tl b.th) b.tl b.u b.a b.yh b.rl b.d b.vh k

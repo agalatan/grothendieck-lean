@@ -30,14 +30,14 @@ private def dropNum (r : ℕ) : ℕ :=
   40472729058762*r^15
 
 private def endpoint (r x : ℕ) : ℕ :=
-  16279 * ((44694503424000*U^15 + slopeNum r*x) -
+  19549 * ((44694503424000*U^15 + slopeNum r*x) -
     (dropNum r + 626394136576000*U^14*x)) / (6250*671088640000000*U^14)
 
 private def positive (a b : ℕ) : ℕ :=
   let r := max a (min 616400 b)
   min (endpoint r a) (endpoint r b)
 
-private def negative (l : ℕ) : ℕ := 5420907*l / 31250000
+private def negative (l : ℕ) : ℕ := 6509817*l / 31250000
 
 /-- Lower bound for J θ times the phase excess. -/
 def ex (l h : ℕ) : ℕ :=
@@ -114,8 +114,18 @@ private def support (r t : ℝ) : ℝ :=
 private lemma support_le {F : ℝ → ℝ} (hf : Phase F) {r t : ℝ} (hr : 0 ≤ r)
     (ht : 0 ≤ t) (ht' : t ≤ 1) : support r t ≤ excess F t := by
   have h := hf.series t (by linarith) ht'
+  have hle : F t ≤ t := by
+    have hu := hf.series 1 (by norm_num) le_rfl
+    simp only [one_pow, mul_one, hf.one] at hu
+    have hmul := hu.mul_right t
+    rw [one_mul] at hmul
+    refine hasSum_le (fun k => ?_) h hmul
+    have hc := coeff_pos k
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    rw [pow_succ]
+    exact mul_le_of_le_one_left ht (pow_le_one₀ ht ht')
   unfold support excess
-  rw [show 1 + F t - α*(1+t) = 1 - α*(1+t) + F t by ring]
+  rw [min_eq_left hle, show 1 + F t - α*(1+t) = 1 - α*(1+t) + F t by ring]
   apply add_le_add_right
   have hp : (31415926 : ℝ)/40000000 ≤ Real.pi/4 := by linarith [Real.pi_gt_d20]
   refine le_trans (Finset.sum_le_sum fun k _ => ?_) (sum_le_hasSum _ ?_ h)
@@ -129,10 +139,10 @@ private lemma support_le {F : ℝ → ℝ} (hf : Phase F) {r t : ℝ} (hr : 0 �
     positivity
 
 private def slope (r : ℕ) : ℝ :=
-  16279 * ((slopeNum r : ℝ) - 626394136576000*U^14) / (6250*671088640000000*U^14)
+  19549 * ((slopeNum r : ℝ) - 626394136576000*U^14) / (6250*671088640000000*U^14)
 
 private def intercept (r : ℕ) : ℝ :=
-  16279 * (44694503424000*(U : ℝ)^15 - dropNum r) / (6250*671088640000000*U^15)
+  19549 * (44694503424000*(U : ℝ)^15 - dropNum r) / (6250*671088640000000*U^15)
 
 set_option maxHeartbeats 1500000 in
 private lemma line_eq (r : ℕ) (x : ℝ) :
@@ -174,8 +184,10 @@ private lemma negative_le {l : ℕ} {t : ℝ} (hl : val l ≤ 1+t)
     val (negative l) ≤ J*θ*excess signedMoment t := by
   unfold negative
   refine (floor_val _ _ (by norm_num)).trans ?_
-  norm_num [J, c, θ, δ, excess, α, val_eq, U] at hl ⊢
-  linarith only [hl, negative_phase signed_phase ht ht']
+  unfold excess
+  rw [min_eq_right (negative_phase signed_phase ht ht')]
+  norm_num [J, c, θ, δ, α, val_eq, U] at hl ⊢
+  linarith only [hl]
 
 /-- Both integer phase bounds hold everywhere on a closed cell, including
 the zero crossing and the limiting correlations ±1. -/

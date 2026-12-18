@@ -116,21 +116,26 @@ def energy : ℝ := G.arc fun i j ↦
   1 + (1-b.outerLoss v i j)*(1-b.outerLoss v j i)*signedMoment (corr v i j) +
     b.flag i j * pairBoost G v i j * absoluteMoment (corr v i j)
 
-/-- Two attenuated endpoints may use different menu entries. Each endpoint
-need only pay its own quadratic attenuation fee, thanks to (a-d)²(1-t)/4 ≥ 0. -/
+/-- The product (δ-a)(δ-d) pays for unequal attenuation. The remaining
+cross term is covered by the upper bound on the clipped surplus. -/
 theorem signed_loss {F : ℝ → ℝ} (hf : Phase F) {t a d : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (ha : 0 ≤ a) (ha' : a ≤ Refined.δ)
     (hd : 0 ≤ d) (hd' : d ≤ Refined.δ) :
-    (a+d-a*d)*F t ≤ Refined.charge a t + Refined.charge d t +
+    min (F t) t - (1-a)*(1-d)*F t ≤ Refined.charge a t + Refined.charge d t +
       (1-Refined.θ)*Refined.excess F t := by
-  have he := mul_nonneg (show 0 ≤ 2*Refined.δ-a-d+a*d by
-    nlinarith [ha, ha', hd, hd']) (Refined.excess_nonneg hf ht ht')
+  have he := mul_nonneg (mul_nonneg (sub_nonneg.mpr ha') (sub_nonneg.mpr hd'))
+    (Refined.excess_nonneg hf ht ht')
   have hp := mul_nonneg (mul_nonneg ha hd)
-    (show 0 ≤ Refined.α*(1+t)-1+(1-t)/2 by unfold Refined.α; linarith)
+    (show 0 ≤ Refined.δ*(Refined.α*(1+t)-1+(1-t)/2) - (1-Refined.δ)*Refined.excess F t by
+      unfold Refined.excess Refined.α Refined.δ
+      linarith only [ht, min_le_right (F t) t])
   have hs := mul_nonneg (sq_nonneg (a-d)) (sub_nonneg.mpr ht')
-  unfold Refined.excess at he
-  unfold Refined.charge Refined.unitCost Refined.θ Refined.excess
-  nlinarith [he, hp, hs]
+  have hδ : Refined.δ ≤ 1 := by norm_num [Refined.δ]
+  have hc := mul_le_mul_of_nonneg_left (min_le_left (F t) t)
+    (mul_nonneg (sub_nonneg.mpr (ha'.trans hδ)) (sub_nonneg.mpr (hd'.trans hδ)))
+  unfold Refined.charge Refined.unitCost Refined.θ
+  unfold Refined.excess Refined.δ at he hp ⊢
+  linarith only [he, hp, hs, hc]
 
 private def transfer (i j : V) :=
   b.flag i j * (Refined.charge (pairLoss G v i j) (G.localX v i)/G.q i j) -
@@ -177,7 +182,7 @@ private lemma transfer_zero (loopless : ∀ i, G.q i i = 0) : G.arc (b.transfer 
   simp only [he, mean_const G.total]
 
 private lemma single_edge (loopless : ∀ i, G.q i i = 0) (hv : ∀ i, ‖v i‖ = 1) (i j : V) :
-    1+signedMoment (corr v i j)-(1-Refined.θ)*Refined.excess signedMoment (corr v i j) +
+    1+min (signedMoment (corr v i j)) (corr v i j)-(1-Refined.θ)*Refined.excess signedMoment (corr v i j) +
       b.flag i j * net G v i j + (b.transfer v i j+b.transfer v j i) ≤
     1 + (1-b.outerLoss v i j)*(1-b.outerLoss v j i)*signedMoment (corr v i j) +
       b.flag i j * pairBoost G v i j * absoluteMoment (corr v i j) := by
@@ -192,7 +197,7 @@ private lemma single_edge (loopless : ∀ i, G.q i i = 0) (hv : ∀ i, ‖v i‖
     have hoj : b.outerLoss v j i = b.localLoss v j := by simp [outerLoss, hj]
     rw [hoi, hoj] at hs ⊢
     simp only [transfer, h, hj, zero_mul, zero_sub, ht]
-    nlinarith [hs]
+    linarith only [hs]
   · have hf : b.flag i j = 1 := (b.capacity loopless i j).resolve_left h
     have hfj : b.flag j i = 1 := (b.symm j i).trans hf
     rw [b.outerLoss_zero v i j hf, b.outerLoss_zero v j i hfj]
@@ -205,7 +210,7 @@ private lemma single_edge (loopless : ∀ i, G.q i i = 0) (hv : ∀ i, ‖v i‖
       (Refined.excess_nonneg signed_phase hl hu)
     unfold transfer
     rw [hf, hfj, hli, hlj, pairLoss_symm G v j i, net_eq, ht]
-    linarith only [hg, he]
+    linarith only [hg, he, min_le_left (signedMoment (corr v i j)) (corr v i j)]
 
 /-- Every matching pays its menu profit in addition to the planar baseline
 and the guaranteed fraction of the signed Gaussian surplus. -/
@@ -217,7 +222,7 @@ theorem lower (loopless : ∀ i, G.q i i = 0) (hv : ∀ i, ‖v i‖ = 1) :
   rw [Graph.arc_add, Graph.arc_add, Graph.arc_sub, Graph.arc_mul _ _ (1-Refined.θ),
     Graph.arc_add _ (b.transfer v), G.swap (b.transfer v), b.transfer_zero v loopless] at h
   rw [b.profit_eq (net_symm G v)]
-  have hp : G.arc (fun i j ↦ 1 + signedMoment (corr v i j)) =
+  have hp : G.arc (fun i j ↦ 1 + min (signedMoment (corr v i j)) (corr v i j)) =
       Refined.α*(1+G.arc (corr v)) +
       G.arc (fun i j ↦ Refined.excess signedMoment (corr v i j)) := by
     unfold Refined.excess
