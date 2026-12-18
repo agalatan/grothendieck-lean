@@ -194,6 +194,7 @@ copies of the product of `d` distinct coordinates, written as a sum of Wick prod
 def sharpPoly (d n : ℕ) : MvPolynomial (Fin ((n + 1) * d)) ℝ :=
   ∑ j : Fin (n + 1), C (√((n : ℝ) + 1))⁻¹ * wickWord (List.ofFn (blockIdx d n j))
 
+/-- The normalized block sum lies in the chaos of order `d`. -/
 theorem sharpPoly_chaos (d n : ℕ) : IsRealChaos d (sharpPoly d n) := by
   have h : Core.WienerChaos d (sharpPoly d n) := by
     unfold sharpPoly
@@ -1384,7 +1385,7 @@ private lemma sharpComplex_second {k l : ℕ} (hd : 0 < k + l) (n : ℕ) :
   exact h2'
 
 /-- **Complex sharpness at every bidegree.** For every bidegree `(k, l)` with `k + l ≥ 1`,
-normalized sums of independent copies of `Z₁ ⋯ Z_k \overline{Z'₁} ⋯ \overline{Z'_l}` are
+normalized sums of independent copies of `Z₁ ⋯ Z_k · conj(Z_{k+1}) ⋯ conj(Z_{k+l})` are
 unit-energy complex Wick polynomials of bidegree `(k, l)` whose `Lᵖ` modulus moments converge
 to `Γ(1 + p / 2)` for every `p ≥ 1`. -/
 theorem complexWick_sharp {k l : ℕ} (hd : 0 < k + l) :

@@ -6,7 +6,7 @@ import Chaos.Core.DensityFlow
 
 For a real chaos `F` of order `d ≥ 1` with unit variance, the deficit
 `2d(1 - E|F|/√(2/π))` is an integral over `r ∈ (0, 1)` of a nonnegative
-density (Proposition `prop:density`, equation `eq:endpoint`, of the paper).
+density (the formula at the origin in Proposition 3.2 of the paper).
 
 At scale `r` the inputs are lifted to the complex Gaussians
 `z_i = √((1/r + 1)/2) X_i + i √((1/r - 1)/2) Y_i` with independent standard

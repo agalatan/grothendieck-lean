@@ -5,8 +5,7 @@ import Chaos.Core.DensityShell
 # The density of the squared-excess gap on spheres
 
 For a real chaos `F` of order `d ≥ 1` with unit variance and a standard Gaussian `G`, let
-`Δ(b) = E(|F| - b)₊² - E(|G| - b)₊²`. Proposition `prop:density` of the paper, equation
-`eq:sphere`, states that for `b > 0`
+`Δ(b) = E(|F| - b)₊² - E(|G| - b)₊²`. Proposition 3.2 of the paper states that for `b > 0`
 `Δ(b)/b = (2π/d) ∫₀¹ r E[|A_r|² ∫_{S²} p_r(bθ) dσ₂(θ)] dr`,
 where `σ₂` is the uniform probability measure on the unit sphere `S² ⊂ ℝ³` and `p_r` is the
 conditional density, given the inputs, of `(Re(F_r + iW_r), Im(F_r + iW_r), N)`: the fresh
