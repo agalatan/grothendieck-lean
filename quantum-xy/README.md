@@ -132,7 +132,7 @@ analysis. Both parts use the same matching.
 * [A cut from the input state](QuantumXY/CutPacking.lean) lets us compare a fractional matching with an ordinary one. On an equilateral triangle each edge could claim a half share, but no matching can take more than one edge. Across any cut we can realize all the crossing shares at once. Measuring the input in the $Z$ basis separates the endpoints with probability $(1+z_{ij})/2$, where $z_{ij}=-\langle Z_iZ_j\rangle$. Averaging gives a second bound on the same matching profit as the [weighted singlet bound](QuantumXY/WeightedGain.lean). The algorithm never needs the input state or the cut.
 
 The [local inequality](QuantumXY/Uniform.lean) has five subdivision variables.
-Lean checks 2,035,696 boxes and proves that they cover the entire admissible domain.
+Lean verifies that the leaf boxes of a subdivision cover the entire admissible domain.
 [Section 7](main.pdf#page=19) gives a [worked example](QuantumXY/Uniform.lean#L22-L30) at the symmetric triangle parameters.
 The local comparison uses **0.74501**. Its margin absorbs the errors from
 approximate vectors, finite random words and removal of the padding. The final **0.745** is
@@ -191,7 +191,10 @@ This folder is a standalone Lake package (`QuantumXY`, Mathlib only, Lean v4.36.
 repository is needed. Install [elan](https://github.com/leanprover/elan) and Python 3 (tested with 3.12).
 Run the following from the package directory. In the source archive, use `anc/`
 and leave the two TeX files one level above it. Links in this README refer to the
-repository layout.
+repository layout. Use a checkout of the commit that holds this article, or the
+archive's `anc/` directory, for the full replay. The cited proof revision contains
+the identical Lean sources, but its article link index predates this edition, so
+`audit.py` stops there at the article checks.
 
 ```sh
 set -e

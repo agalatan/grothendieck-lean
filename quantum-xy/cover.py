@@ -312,8 +312,9 @@ def search(ctx, hist):
 
 
 def check_raw(box):
-    """(tag, None) for a leaf; (None, (k, deficit)) when the last corner fails;
-    (None, (k, None, dual)) when another inequality fails."""
+    """(tag, None) for a leaf. Otherwise (None, (k, deficit, dual)): dual is None when the
+    last corner fails with zero weights, else the multipliers of the three corners that
+    refute the search; (None, (k, None, None)) when the search ends without either."""
     kind, r = context(box, bounds(box))
     if kind == 'leaf':
         return r, None
@@ -483,7 +484,7 @@ def choose(box, slim, cert):
     return i, pm
 
 
-def build(box=start, depth=0):
+def grow(box, depth):
     tag, cert = check(box)
     if tag is not None:
         return 1, 1, tag
@@ -497,9 +498,18 @@ def build(box=start, depth=0):
     low, high = divisions[i]
     if not low < pivot < high or depth > 105:
         raise ArithmeticError((box, slim, depth))
-    left = build(box[:i] + ((box[i][0], pivot),) + box[i + 1:], depth + 1)
-    right = build(box[:i] + ((pivot, box[i][1]),) + box[i + 1:], depth + 1)
+    left = grow(box[:i] + ((box[i][0], pivot),) + box[i + 1:], depth + 1)
+    right = grow(box[:i] + ((pivot, box[i][1]),) + box[i + 1:], depth + 1)
     return left[0] + right[0], max(left[1], right[1]) + 1, (3 + i, pivot, left, right)
+
+
+def build(box=start, depth=0):
+    """The tree of a box. The memory of earlier searches starts empty, so the result
+    depends only on the box and its depth."""
+    RECENT.clear()
+    CERTS.clear()
+    MEMO.clear()
+    return grow(box, depth)
 
 
 def encode(tree):
