@@ -115,8 +115,8 @@ theorem refl_channel_head_err {ι : Type*} [Fintype ι] (σ : ℕ → ι) (odd :
     (ms : ι → List ℕ) (U1 U2 : ι → ℕ → Array (Array Int))
     {cre32 cim32 qre32 qim32 : Array Int}
     (hsos : sosAllOKWide32 82 16128 cre32 cim32 qre32 qim32 = true)
-    {aFast N L_err : ℕ} (ha_le : aFast ≤ 20000) (hN : N ≤ 10000)
-    (h5 : (2 * (N : ℝ)) * (1 - ((aFast : ℕ) : ℝ) / ((20000 : ℕ) : ℝ)) ≤ 5)
+    {aFast N L_err : ℕ} (ha_le : aFast ≤ 100000) (hN : N ≤ 10000)
+    (h5 : (2 * (N : ℝ)) * (1 - ((aFast : ℕ) : ℝ) / ((100000 : ℕ) : ℝ)) ≤ 5)
     (hNL : N * 160 ≤ L_err ^ 2)
     (hBl : 13 * (L_err * 160 + 2 * 160 + L_err + 161 * L_err + N) ≤ 2 ^ 58)
     (hσ : ∀ m < 82, m ∈ ms (σ m))
@@ -131,12 +131,12 @@ theorem refl_channel_head_err {ι : Type*} [Fintype ι] (σ : ℕ → ι) (odd :
     (hU2enc : ∀ s, ∀ m ∈ ms s, ∀ j < N, ∀ l < 160,
       |((((U2 s (41 - (m : ℤ)).natAbs).getD j #[]).getD l 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
         normLagBin 1 wideTigU2 (41 - (m : ℤ)).natAbs j l| ≤ 1 / ((2 : ℝ) ^ 58))
-    {b : ℕ} (hb : b ≤ 20000) (out : ι → Array Int)
+    {b : ℕ} (hb : b ≤ 100000) (out : ι → Array Int)
     (hout : ∀ s, ∀ k < N, (out s).getD k 0 = (if odd s then -1 else 1) *
-      evalSlow (20000 : ℤ) N (aFast : ℤ) (b : ℤ) (odd s)
+      evalSlow (100000 : ℤ) N (aFast : ℤ) (b : ℤ) (odd s)
         (fastShardCols 11 144 N (buildTreeMasks 128 11)
           (reflModePacks 11 N (ms s) (U1 s) (U2 s) (reflModeColsOf cre32 cim32))
-          (buildReflFastWeights96 N 20000 aFast 45)) k) :
+          (buildReflFastWeights96 N 100000 aFast 45)) k) :
     let cre82 := scaleArray46 cre32
     let cim82 := scaleArray46 cim32
     let F := reflChannelFn cre82 cim82
@@ -147,8 +147,8 @@ theorem refl_channel_head_err {ι : Type*} [Fintype ι] (σ : ℕ → ι) (odd :
       MemLp.of_bound hFm.aestronglyMeasurable 1 (Filter.Eventually.of_forall hF1)
     ∑ k ∈ range N,
       |((∑ s, (out s).getD k 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) -
-        bivarKernel (-reflPoly (((aFast : ℤ) : ℝ) / ((20000 : ℤ) : ℝ)))
-          (reflPoly (((b : ℤ) : ℝ) / ((20000 : ℤ) : ℝ))) (energy (hFL.toLp F)) k| ≤
+        bivarKernel (-reflPoly (((aFast : ℤ) : ℝ) / ((100000 : ℤ) : ℝ)))
+          (reflPoly (((b : ℤ) : ℝ) / ((100000 : ℤ) : ℝ))) (energy (hFL.toLp F)) k| ≤
       reflHeadErr (Fintype.card ι) N (L_err * 160 + 2 * 160 + L_err + 161 * L_err + N) := by
   intro cre82 cim82 F hFm
   have hsz16 : (wideTigU1.size - 1) * (wideTigU2.size - 1) = 16128 := by
@@ -316,16 +316,16 @@ theorem refl_channel_head_err {ι : Type*} [Fintype ι] (σ : ℕ → ι) (odd :
       exact hne ((hms s₁ m (List.mem_toFinset.1 h1)).2.symm.trans
         (hms s₂ m (List.mem_toFinset.1 h2)).2)
   -- Weights
-  obtain ⟨_, hW⟩ := buildReflFastWeights96_sound hN (by norm_num : 0 < 20000) ha_le h5
-  have haq : ((aFast : ℕ) : ℝ) / ((20000 : ℕ) : ℝ) = ((aFast : ℤ) : ℝ) / ((20000 : ℤ) : ℝ) := by
+  obtain ⟨_, hW⟩ := buildReflFastWeights96_sound hN (by norm_num : 0 < 100000) ha_le h5
+  have haq : ((aFast : ℕ) : ℝ) / ((100000 : ℕ) : ℝ) = ((aFast : ℤ) : ℝ) / ((100000 : ℤ) : ℝ) := by
     push_cast; ring
   rw [haq] at hW
-  have hres := refl_shards_total_l1_err_le (univ : Finset ι) odd (B := B) (R_DEN := 20000)
+  have hres := refl_shards_total_l1_err_le (univ : Finset ι) odd (B := B) (R_DEN := 100000)
     (a := (aFast : ℤ)) (b := (b : ℤ)) rfl (by norm_num) (by positivity) (by exact_mod_cast ha_le)
     (by positivity) (by exact_mod_cast hb) (N := N) (L_ref := L_ref)
     (by rw [hBdef]; push_cast; exact_mod_cast hBl) hnorm hre_err him_err hparE hμ_eq
     (T := 2 * (5 : ℝ) ^ 46 / ((46 : ℕ).factorial : ℝ)) (by positivity)
-    (fun i r ↦ ((buildReflFastWeights96 N 20000 aFast 45).getD i #[]).getD r 0)
+    (fun i r ↦ ((buildReflFastWeights96 N 100000 aFast 45).getD i #[]).getD r 0)
     (fun i hi r hr ↦ (hW i hi).2.1 r hr) (fun i hi ↦ (hW i hi).2.2)
     E hE_bdd (hE_par 0 (by norm_num) false (by simp))
     (hE_par 1 (by norm_num) true (by simp))
@@ -349,8 +349,8 @@ theorem refl_channel_tail {ι : Type*} [Fintype ι] [DecidableEq ι] (mL : ι �
     (hsos : sosAllOKWide32 82 16128 cre32 cim32 qre32 qim32 = true)
     (hmL_le : ∀ s, ∀ m ∈ mL s, m ≤ 41) (hnodup : ∀ s, (mL s).Nodup)
     (hdisj : ∀ s₁ s₂ m, m ∈ mL s₁ → m ∈ mL s₂ → s₁ = s₂)
-    (hlagT : ∀ s, normLagMulti58 9216 99 100 wideTigU1
-      ((mL s).map fun m ↦ (m, (8800 - m) / 2 + 1)) = (true, lagT s))
+    (hlagT : ∀ s, normLagMulti58 20480 99 100 wideTigU1
+      ((mL s).map fun m ↦ (m, (19600 - m) / 2 + 1)) = (true, lagT s))
     {xwRow ywRow projTot : Array Int}
     (hxw : ∀ b1 < 112,
       |((xwRow.getD b1 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) - normLagBin (99 / 100) wideTigU1 0 0 b1| ≤
@@ -385,7 +385,7 @@ theorem refl_channel_tail {ι : Type*} [Fintype ι] [DecidableEq ι] (mL : ι �
         reflWeightedProjLo ywRow projTot : ℤ) : ℝ) / ((2 : ℝ) ^ 330) ≤ E_res)
     (hCpoly_le : 3 * (detCost1 α' 0 / (99 / 100)) ≤ C_poly)
     (hcmp_res : (D_cap * E_res) ^ 2 * ρ⁻¹ ^ (2 * (2 * K + 1)) ≤ T_res ^ 2 * (1 - ρ⁻¹ ^ 4))
-    (hcmp_poly : (C_poly * (s₁ * ρ' + (1 - s₁) * ρ' ^ 3) ^ 8800) ^ 2 *
+    (hcmp_poly : (C_poly * (s₁ * ρ' + (1 - s₁) * ρ' ^ 3) ^ 19600) ^ 2 *
         ρ'⁻¹ ^ (2 * (2 * K + 1)) ≤ T_poly ^ 2 * (1 - ρ'⁻¹ ^ 4)) :
     let cre82 := scaleArray46 cre32
     let cim82 := scaleArray46 cim32
@@ -406,7 +406,7 @@ theorem refl_channel_tail {ι : Type*} [Fintype ι] [DecidableEq ι] (mL : ι �
   refine ⟨hF1, ?_⟩
   intro hFL
   -- Shard projections
-  have hsh := fun s ↦ reflTailOrigProjShard_sound (shLag := 9216) wide_tig_u1_ok wide_tig_u2_ok
+  have hsh := fun s ↦ reflTailOrigProjShard_sound (shLag := 20480) wide_tig_u1_ok wide_tig_u2_ok
     wide_tig_lut1_ok wide_tig_lut2_ok wideTigU1_size wideTigU2_size
     (fun k hk c hc ↦ (hcoef k hk c hc).1) (fun k hk c hc ↦ (hcoef k hk c hc).2)
     (hmL_le s) (hnodup s) rfl (hlagT s)
@@ -462,7 +462,7 @@ theorem refl_channel_tail {ι : Type*} [Fintype ι] [DecidableEq ι] (mL : ι �
     positivity
   have hres := reflWeightedOrigProj_sound wide_tig_u1_ok wide_tig_u2_ok wide_tig_lut1_ok
     wide_tig_lut2_ok wideTigU1_size wideTigU2_size hF1 horig hproj_nn hproj_le hxw hyw
-  have hS₁_deg : ∀ i ∈ S₁, i.1 + i.2 ≤ 8800 := by
+  have hS₁_deg : ∀ i ∈ S₁, i.1 + i.2 ≤ 19600 := by
     intro i hi
     rcases mem_biUnion.1 hi with ⟨m, hm, him⟩
     exact reflModeSet1_deg_le (hM_le m hm) i him

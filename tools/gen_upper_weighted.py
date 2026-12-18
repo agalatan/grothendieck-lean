@@ -247,7 +247,7 @@ def quarticCInt : Int := (b58Int * {cp[0]}) / {cp[2]}
 def quarticSInt : Int := (b58Int * {cp[1]}) / {cp[2]}
 def quarticNuInt : Int := (b58Int * {cp[3]}) / {cp[5]}
 
-def reflRateDen : Nat := 20000
+def reflRateDen : Nat := 100000
 def reflFastRate : Nat := {mdata["first"]}
 def reflSlowRate0 : Nat := {r0}
 def reflSlowRate1 : Nat := {r1}
@@ -538,11 +538,11 @@ def gen_plan(mdata: dict) -> str:
     lines.append("")
     lines += getd_fin_def("reflHeadOut0", 14, "Array Int",
                           [f"reflHeadOut0_{s:02d}" for s in range(14)], "#[]",
-                          f"Reflected head outputs for the slow rate `{r0} / 20000` (scale `2 ^ 90`).")
+                          f"Reflected head outputs for the slow rate `{r0} / 100000` (scale `2 ^ 90`).")
     lines.append("")
     lines += getd_fin_def("reflHeadOut1", 14, "Array Int",
                           [f"reflHeadOut1_{s:02d}" for s in range(14)], "#[]",
-                          f"Reflected head outputs for the slow rate `{r1} / 20000` (scale `2 ^ 90`).")
+                          f"Reflected head outputs for the slow rate `{r1} / 100000` (scale `2 ^ 90`).")
     lines += [
         "",
         "theorem refl_head_all : ∀ s, reflHeadShardOK reflCre32 reflCim32 reflFastRate",
@@ -646,10 +646,10 @@ def compute_budget(mdata: dict, cert: dict) -> dict:
     r0, r1 = int(mdata["r"][0]), int(mdata["r"][1])
     rho_num, rho_den = int(cert["refl_rho"][0]), int(cert["refl_rho"][1])
     rho_s = Fr(rho_num, rho_den)
-    fast = Fr(a_fast, 20000)
+    fast = Fr(a_fast, 100000)
     a1 = fast * rho_s - (1 - fast) * rho_s ** 3
     d_cap = ceil_to(max(det_cost1(Fr(99, 100), a1) * det_cost1(
-        Fr(1, 2), Fr(b, 20000) * rho_s - (1 - Fr(b, 20000)) * rho_s ** 3)
+        Fr(1, 2), Fr(b, 100000) * rho_s - (1 - Fr(b, 100000)) * rho_s ** 3)
         for b in (r0, r1)), 10 ** 12)
     yw = cert["refl_yw"]
     proj = [sum(parse_hex(sh["proj"])[j] for sh in cert["refl_tail"]) for j in range(144)]
@@ -658,11 +658,11 @@ def compute_budget(mdata: dict, cert: dict) -> dict:
     r_res = ceil_to(Fr(orig_hi * 2 ** 58 - proj_lo, 2 ** 330), 10 ** 24)
     assert r_res > 0
     r_poly = ceil_to(3 * det_cost1(Fr(4, 100), Fr(0)) / Fr(99, 100), 10 ** 9)
-    ordr = 2 * (2 * 4500 + 1)
+    ordr = 2 * (2 * 10000 + 1)
     t_res = sqrt_ceil((d_cap * r_res) ** 2 * (1 / rho_s) ** ordr / (1 - (1 / rho_s) ** 4),
                       10 ** 24)
     growth = fast * RHO_L + (1 - fast) * RHO_L ** 3
-    t_rpoly = sqrt_ceil((r_poly * growth ** 8800) ** 2 * (1 / RHO_L) ** ordr /
+    t_rpoly = sqrt_ceil((r_poly * growth ** 19600) ** 2 * (1 / RHO_L) ** ordr /
                         (1 - (1 / RHO_L) ** 4), 10 ** 24)
     # heads
     nums = [parse_hex(sh["nums90"]) for sh in cert["quartic_head"]]
@@ -672,19 +672,19 @@ def compute_budget(mdata: dict, cert: dict) -> dict:
     def g(a, n):
         return a[n] if n < len(a) else 0
 
-    hat = [[Fr(sum(g(a, n) for a in nums), 2 ** 90) if n < 1920 else Fr(0) for n in range(4500)],
-           [Fr(sum(g(a, n) for a in out0), 2 ** 90) for n in range(4500)],
-           [Fr(sum(g(a, n) for a in out1), 2 ** 90) for n in range(4500)]]
+    hat = [[Fr(sum(g(a, n) for a in nums), 2 ** 90) if n < 1920 else Fr(0) for n in range(10000)],
+           [Fr(sum(g(a, n) for a in out0), 2 ** 90) for n in range(10000)],
+           [Fr(sum(g(a, n) for a in out1), 2 ** 90) for n in range(10000)]]
     lin = floor_to(sum(wq[p] * hat[p][0] for p in range(3)), 10 ** 24)
-    loss = ceil_to(sum(abs(sum(wq[p] * hat[p][n] for p in range(3))) for n in range(1, 4500)),
+    loss = ceil_to(sum(abs(sum(wq[p] * hat[p][n] for p in range(3))) for n in range(1, 10000)),
                    10 ** 24)
     eps_q = Fr(6 * (555 * 160 + 2 * 160 + 555 + 161 * 555 + 1920) + 4 * 1920
                + 4 * (18 * 1921 ** 2) + 4 * 1920 ** 2, 2 ** 58)
     err_q = Fr(15 * 1920, 2 ** 90) + 3 * eps_q + 4 * beta ** 14 / factorial(14)
-    lref = 849 * 160 + 2 * 160 + 849 + 161 * 849 + 4500
-    err_r = (14 * (2 * Fr(4500) ** 2 + (Fr(92, 2 ** 96) + 2 * Fr(5) ** 46 / factorial(46))
-                   * (82 * 2 ** 91 * Fr(4500) ** 2)) / 2 ** 90
-             + 3 * Fr(13 * lref, 2 ** 58) + Fr(82 * 4500 ** 2, 2 ** 90))
+    lref = 1265 * 160 + 2 * 160 + 1265 + 161 * 1265 + 10000
+    err_r = (14 * (2 * Fr(10000) ** 2 + (Fr(92, 2 ** 96) + 2 * Fr(5) ** 46 / factorial(46))
+                   * (82 * 2 ** 91 * Fr(10000) ** 2)) / 2 ** 90
+             + 3 * Fr(13 * lref, 2 ** 58) + Fr(82 * 10000 ** 2, 2 ** 90))
     cost = ceil_to(wq[0] * (err_q + t1 + t2 + t3 + tpoly)
                    + (wq[1] + wq[2]) * (err_r + t_res + t_rpoly), 10 ** 24)
     slope = lin - loss - cost
@@ -699,8 +699,8 @@ def compute_budget(mdata: dict, cert: dict) -> dict:
 
 def gen_final(b: dict) -> str:
     slope = b["slope"]
-    assert slope.denominator == 10 ** 24
-    snum = slope.numerator
+    assert (10 ** 24) % slope.denominator == 0
+    snum = slope.numerator * (10 ** 24 // slope.denominator)
     r0, r1 = b["r0"], b["r1"]
     rho_num, rho_den = b["rho_num"], b["rho_den"]
     growth = b["growth"]
@@ -847,29 +847,29 @@ def gen_final(b: dict) -> str:
         "    0 ≤ reflTRes ∧",
         "    0 ≤ reflTPoly)",
         "",
-        "set_option exponentiation.threshold 32768 in",
+        "set_option exponentiation.threshold 65536 in",
         "/-- Budget check part 4: reflected Hardy tails and global mixture slope/cost budget. -/",
         "def weightedBudgetsPart4 : Bool :=",
         "  decide (",
         f"    ({cr.numerator} : ℤ) *",
-        f"      ({tres.denominator} : ℤ) ^ 2 * ({rho_den} : ℤ) ^ (2 * (2 * 4500 + 1)) ≤",
+        f"      ({tres.denominator} : ℤ) ^ 2 * ({rho_den} : ℤ) ^ (2 * (2 * 10000 + 1)) ≤",
         f"      ({tres.numerator} : ℤ) ^ 2 *",
         f"      ({cr.denominator} : ℤ) *",
         f"      (({rho_num} : ℤ) ^ 4 - ({rho_den} : ℤ) ^ 4) *",
-        f"      ({rho_num} : ℤ) ^ (2 * (2 * 4500 + 1) - 4) ∧",
-        f"    (({rpoly.numerator} : ℤ) ^ 2 * ({growth.numerator} : ℤ) ^ (8800 * 2)) *",
-        f"      ({trpoly.denominator} : ℤ) ^ 2 * (100 : ℤ) ^ (2 * (2 * 4500 + 1)) ≤",
+        f"      ({rho_num} : ℤ) ^ (2 * (2 * 10000 + 1) - 4) ∧",
+        f"    (({rpoly.numerator} : ℤ) ^ 2 * ({growth.numerator} : ℤ) ^ (19600 * 2)) *",
+        f"      ({trpoly.denominator} : ℤ) ^ 2 * (100 : ℤ) ^ (2 * (2 * 10000 + 1)) ≤",
         f"      ({trpoly.numerator} : ℤ) ^ 2 *",
-        f"      (({rpoly.denominator} : ℤ) ^ 2 * ({growth.denominator} : ℤ) ^ (8800 * 2)) *",
-        "      ((118 : ℤ) ^ 4 - (100 : ℤ) ^ 4) * (118 : ℤ) ^ (2 * (2 * 4500 + 1) - 4) ∧",
+        f"      (({rpoly.denominator} : ℤ) ^ 2 * ({growth.denominator} : ℤ) ^ (19600 * 2)) *",
+        "      ((118 : ℤ) ^ 4 - (100 : ℤ) ^ 4) * (118 : ℤ) ^ (2 * (2 * 10000 + 1) - 4) ∧",
         "    ∑ p, weightedW p = 1 ∧",
         f"    ({lin.numerator} : ℤ) * ({wd} * (2 : ℤ) ^ 90) ≤",
         f"      weightedCombArr.getD 0 0 * {lin.denominator} ∧",
-        "    (sumInt 4499 fun i ↦ |weightedCombArr.getD (i + 1) 0|) *",
+        "    (sumInt 9999 fun i ↦ |weightedCombArr.getD (i + 1) 0|) *",
         f"      {loss.denominator} ≤ ({loss.numerator} : ℤ) * ({wd} * (2 : ℤ) ^ 90) ∧",
         "    weightedW 0 * (quarticHeadErrQ weightedBeta +",
         "      (quarticT1 + quarticT2 + quarticT3 + quarticTPoly)) +",
-        "      (weightedW 1 + weightedW 2) * (reflHeadErrQ 14 4500 reflLRef +",
+        "      (weightedW 1 + weightedW 2) * (reflHeadErrQ 14 10000 reflLRef +",
         "      (reflTRes + reflTPoly)) ≤ weightedCost ∧",
         "    0 < weightedLin - weightedLoss - weightedCost ∧",
         "    1 / (weightedLin - weightedLoss - weightedCost) ≤ weightedU)",
@@ -898,6 +898,7 @@ def gen_final(b: dict) -> str:
         "theorem weighted_budgets_ok : weightedBudgetsOK = true := by",
         "  native_decide",
         "",
+        "set_option exponentiation.threshold 65536 in",
         "/-- **The weighted mixture certifies `K_G^ℂ ≤ weightedU`.** -/",
         "theorem weighted_isBound : Grothe.Upper.Optima.IsBound ((weightedU : ℚ) : ℝ) := by",
         "  have hB := weighted_budgets_ok",
@@ -942,7 +943,7 @@ def gen_final(b: dict) -> str:
         "    rw [hc]",
         "    exact hardy_cmp_of_int (by norm_num) (by norm_num) (by norm_num) (by norm_num) hcmp3I",
         "  have hcmp_res : (reflDCap * reflERes) ^ 2 *",
-        "      reflRho⁻¹ ^ (2 * (2 * 4500 + 1)) ≤",
+        "      reflRho⁻¹ ^ (2 * (2 * 10000 + 1)) ≤",
         "      reflTRes ^ 2 * (1 - reflRho⁻¹ ^ 4) := by",
         "    have hc : (reflDCap * reflERes) ^ 2 =",
         f"        ({cr.numerator} : ℚ) /",
@@ -1031,7 +1032,7 @@ def generate(root: Path) -> dict[Path, str]:
     data = root / REL_DATA
     mdata = json.loads((data / "map.json").read_text())
     cert = json.loads((data / "certificate.json").read_text())
-    assert cert["n_main"] == 1920 and cert["nref"] == 4500
+    assert cert["n_main"] == 1920 and cert["nref"] == 10000
     assert sum(mdata["w_ints"]) == 10 ** 15
     cre32, cim32, qre32, qim32 = load_refl_sos(data / "refl_sos.json")
     out = root / REL_OUT

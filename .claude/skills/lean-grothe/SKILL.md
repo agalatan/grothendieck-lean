@@ -12,7 +12,7 @@ version plus what the rulebook does not say.
 
 `Grothe.Statement.main_bounds` (`Grothe/MainResult.lean`), without hypotheses:
 
-    1.402258124 < K_G^ℂ ≤ 1.4043232202 < 1/γ† = 1.40457593…
+    1.402258124 < K_G^ℂ ≤ 1.4043225837 < 1/γ† = 1.40457593…
 
 - The strict lower bound is `14022581240 / 10000000000`. The exact endpoint is `100000000000/71313546549`
   (`Grothe.Statement.half_tilt_endpoint`). The witness `(P₁,₀ − (756372/1000000) P₂,₁ + νI)/(1+ν)`
@@ -20,7 +20,7 @@ version plus what the rulebook does not say.
   See `Grothe/LowerAnalytic/RadialTail/PairCap.lean` for the comparisons,
   `Grothe/LowerAnalytic/RadialTail/Transfer.lean` for the transfer and
   `Grothe/Lower/Cert/HalfTilt.lean` for the rounding.
-- Upper bound: `14043232202 / 10000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
+- Upper bound: `14043225837 / 10000000000`, weak (≤). A mixture of Gaussian rounding channels, named by role, never by
   count: the weighted-$L^2$ Wick-projected quartic and reflected channels in `Grothe/Upper/Weighted/` with their sharded
   certificate `Grothe/Upper/Weighted/Cert/` (generated from `data/upper-weighted/` by `tools/gen_upper_weighted.py`),
   building on `Grothe/Upper/Rounding/` and `Grothe/Upper/Kernel/` (with earlier certificates in

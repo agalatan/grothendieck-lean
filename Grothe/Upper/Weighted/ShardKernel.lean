@@ -33,10 +33,10 @@ kernel at cutoff `4500` (fast rate `aFast / 20000`, slow rates `b0, b1 / 20000`)
 SOS-32 reflected cell table `(cre32, cim32)`. -/
 @[irreducible] def reflHeadShardOK (cre32 cim32 : Array Int) (aFast b0 b1 : Nat) (isOdd : Bool)
     (aOrds bOrds mIdxs : List Nat) (out0 out1 : Array Int) : Bool :=
-  let r1 := normLagMulti58 8960 1 1 wideTigU1 (aOrds.map fun a ↦ (a, 4500))
-  let r2 := normLagMulti58 8960 1 1 wideTigU2 (bOrds.map fun b ↦ (b, 4500))
+  let r1 := normLagMulti58 18432 1 1 wideTigU1 (aOrds.map fun a ↦ (a, 10000))
+  let r2 := normLagMulti58 18432 1 1 wideTigU2 (bOrds.map fun b ↦ (b, 10000))
   r1.1 && r2.1 &&
-    fastReflSameParityHorner 11 4500 20000 aFast b0 b1 isOdd
+    fastReflSameParityHorner 11 10000 100000 aFast b0 b1 isOdd
       mIdxs (lagMapOf aOrds r1.2) (lagMapOf bOrds r2.2)
       (buildReflSosModeCols82 112 144 cre32 cim32) == (true, out0, out1)
 
@@ -50,7 +50,7 @@ def reflCellsOK (cre32 cim32 qre32 qim32 : Array Int) : Bool :=
     (proj : Array Int) : Bool :=
   let cre82 := scaleArray46 cre32
   let cim82 := scaleArray46 cim32
-  let rl := normLagMulti58 9216 99 100 wideTigU1 (mList.map fun m ↦ (m, (8800 - m) / 2 + 1))
+  let rl := normLagMulti58 20480 99 100 wideTigU1 (mList.map fun m ↦ (m, (19600 - m) / 2 + 1))
   rl.1 && (reflTailOrigProjShard mList rl.2 cre82 cim82).2 == proj
 
 /-- Weight row `xw` of the reflected tail. -/

@@ -4,7 +4,7 @@ This repository contains a proof, checked by the Lean 4 proof assistant, of the 
 Grothendieck constant:
 
 $$
-1.402258124 < K_G^{\mathbb C} \le 1.4043232202 .
+1.402258124 < K_G^{\mathbb C} \le 1.4043225837 .
 $$
 
 Both bounds are one Lean theorem, [`Grothe.Statement.main_bounds`](Grothe/MainResult.lean), with no hypotheses
@@ -36,7 +36,7 @@ and, in the real case, the gap between classical and quantum correlations in two
 | | bound | Lean theorem |
 |---|---|---|
 | lower bound | $1.402258124 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
-| upper bound | $K_G^{\mathbb C} \le 1.4043232202$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
+| upper bound | $K_G^{\mathbb C} \le 1.4043225837$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
 
 - **The lower bound** comes from one explicit operator on Gaussian space (a "witness"): unit vectors give it a
   value tending to one, and complex numbers of modulus one are proved to give at most $0.71313546549$. So
@@ -56,7 +56,7 @@ and, in the real case, the gap between classical and quantum correlations in two
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
-| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402258124 < K}$ | $\mathbf{K\le 1.4043232202}$ |
+| Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402258124 < K}$ | $\mathbf{K\le 1.4043225837}$ |
 
 Here $K = K_G^{\mathbb C}$ and $\gamma$ is Euler's constant. Before this repository the two bounds were about
 $0.0049$ apart; they are now about $0.0021$ apart.
@@ -75,9 +75,9 @@ definitions, so reading it is enough to know what the theorems say:
 - `Grothe.Statement.main_bounds`: the two bounds of the table above, as the rationals given there. Since
   $K_G^{\mathbb C}$ is the infimum of the Grothendieck bounds, the first part says that every $K$ with `IsBound K`
   is above the lower bound.
-- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 24 / 712086780046178746654217)`: for every finite complex matrix
-  $A$, $V(A) \le 1.4043232201771\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
-  `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4043232202$.
+- `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 24 / 712087102812007067291547)`: for every finite complex matrix
+  $A$, $V(A) \le 1.4043225836432\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
+  `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4043225837$.
 - `Grothe.Statement.half_tilt_endpoint` proves $100000000000/71313546549 \le K_G^{\mathbb C}$.
   The lower bound in `main_bounds` rounds this reciprocal strictly downward.
 
@@ -123,13 +123,13 @@ The proof exhibits a rounding and bounds its loss. The rounding is a mixture of 
   polynomial preprocessors of degrees up to `959` and `839` on a refitted smoothed algebraic unit-disk Cayley cell map,
   with head cutoff `1920`, depth-10 Estrin Taylor-model contours, and projected-mode residual credit;
 - **two reflected cubic channels** ([`ReflChannel.lean`](Grothe/Upper/Weighted/ReflChannel.lean)): the reflected
-  cubics `(-R_{19992/20000}, R_{18580/20000})` and `(-R_{19992/20000}, R_{18581/20000})` on a direct 82-mode 32-bit
-  Fejér–Riesz SOS wide dyadic cell map, with head cutoff `4500` and weighted-$L^2$ Wick projection degree `8800`.
+  cubics `(-R_{99977/100000}, R_{92900/100000})` and `(-R_{99977/100000}, R_{92901/100000})` on a direct 82-mode 32-bit
+  Fejér–Riesz SOS wide dyadic cell map, with head cutoff `10000` and weighted-$L^2$ Wick projection degree `19600`.
 
-For each channel a finite "head" of its expansion (the first `1920`, respectively `4500`, coefficients) is
+For each channel a finite "head" of its expansion (the first `1920`, respectively `10000`, coefficients) is
 approximated in fixed point with a certified error, and the rest is bounded by a weighted-$L^2$ "tail" estimate. The
 transfer takes absolute values after summing the weighted heads, then adds the head-error and tail caps. The resulting
-factor is `10^24 / 712086780046178746654217`.
+factor is `10^24 / 712087102812007067291547`.
 
 The analytic ingredients (weighted-$L^2$ Schur bounds, rectangular and phase-split tails, symmetric-power
 Frobenius and dyadic Wick projection bounds, and the soundness of the fast Laguerre and Chebyshev transforms) are

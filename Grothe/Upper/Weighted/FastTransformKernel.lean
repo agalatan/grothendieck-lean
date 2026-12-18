@@ -563,7 +563,7 @@ def reflTailOrigProjShard (mList : List Nat) (lagOrders : Array (Array (Array In
   let initProj := Array.replicate w (0 : Int)
   (List.range mList.length).foldl (fun (acc : Array Int × Array Int) idx ↦
     let m := mList.getD idx 0
-    let nCut := (8800 - m) / 2 + 1
+    let nCut := (19600 - m) / 2 + 1
     let leftRows := lagOrders.getD idx #[]
     let kIdxs : List Nat :=
       if m == 0 then [40]

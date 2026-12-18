@@ -39,16 +39,16 @@ private def quarticHeadB6413 : List String := [
   "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
   "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
   "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-  "0000000000000000000000000000000000000000^UYPFWPkZNk^af0^aVp>QUkYZ<^ZYgJQgXoZBb^QeJRPdkcD",
-  "cW[o6R_ZQU6Zg^cFSQjoTDYXe@SelYkFVi`[?TRjk^H[]oU=T_jQc>eQ[X5UPplp0QXgTl=VQYjW8R]fTc=",
-  "W_STWLSgZXY1Xhhp`HTeUfg3Y`jdZ@UP^aPCYj_n_2UVaSlCZTedh>Uhdmg?[QlpX<WQne`5]mRRk<YZdo_G",
-  "`bT^nF]V[j_=c^UQlN_ki[SCedgSm2a_]`X=fclfm:akQfmCf_faW8a[i^]1emRnRJ`mZQcOeekcT>aTeThG",
-  "faYYnFbkSai3iPpUUFfYnU`Im[U_o:k[Pik9QQf_WV:pcjQc1QUp^Wj:QSV^_^CQWf^bXDQSdkPP7QVSdpb<",
-  "QPpQadEQQpkaVBmcdg]InWUPi@iYjmj1jTdRoNfS[oQCg_[ip>dfXbm9fpa_V@eoZYUEihioQJjdY]XCofZcc:",
-  "QPdVSZCQUdUjT6QVkkWbMQYli[m@QXgP]Q3QXboloNQTcQbm1QQk_aS4m]`hUGjRRaiHe]fQoOca[emLaPe`WG",
-  "aVooR@`gYd[3bSkom0bY`TYEccnpd>cXonW7cega]Bb`oeY1bQYgX2``lVj=_lUYk<^bc[`A^Wjgi>]aRk_9",
-  "]fkQfD]bjhRE^^gQRD_aRiQ1bZYdX>fgnTc5ndbRk0QY^nTj7Ql[ZSSBReRhhS9SfdlY`>UP`SnS1VfoXlR2",
-  "XfmWYf="
+  "0000000000000000000000000000000000000000^[SkJWSo^4kjVYD^gWW:QVZmnN^aWp:QhPem<beil8RQZ[[8",
+  "c]``0R`Pgn>Zf`f<SReP[4SlZ>SfghXHWR^aKTShPp2[jRVET`fj_:e_SgCUQmbZ>QYWWm5VR]TS<R^cWe;",
+  "W`cYVJShghWGXjdbTDTflR_=YbhnW:UQpma3YlTcaHUWhQWOZUnZR>UibeVE[SPVWDWSQPWC]ne]^<Y]aQUG",
+  "`dfUV:]YZ]P5cagRi0_objfKehhei2acZQdCfgdX_FanXak7fb[gPJa^hnZAenaTYJ`nUXQ3ef[mQHaUPo`9",
+  "falPS<blQpmCiRcTfBf]]R[Em_d]k4k`b[REQQknVjFpjSdmGQVVSSU<QS^_fT?QWlil_JQSjigPIQVWmX[4",
+  "QQRZUP1QRPhof8mcajj=nTncRHiVpjgAjP]pd:ep[WUGgYlPPHdbhQcAfmYkR4emid]MihTocJjeiUP?oiQP]H",
+  "QPhpnc3QUjPUR0QWRRc`AQZSRTj<QXn]URMQXhlel2QTg_n]5QQmTWaNm[lgaAiob`VBeWYfZAcYW`_0`jVb[C",
+  "`paTT:`aSn[Oaonfp>bVbgYOcb^m`4cYP^V=cfZio8bbRTlAbQodgN`aScfM_k_WQ8^aXnS5^Ug][<]^kPcA",
+  "]dYe]L]`glfK^[p`nL_`]nkEbZhSQJfjX][MniZYV>QYg`ni5QlinojFReh`ne5SgbhPm2UQiiP[EVhfobTN",
+  "XiTbYe;"
 ]
 
 @[irreducible] def quarticHeadNums13 : Array Int := decodeVarintB64 quarticHeadB6413
