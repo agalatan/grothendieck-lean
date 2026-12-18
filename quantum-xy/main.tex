@@ -42,7 +42,7 @@
 \newcommand{\secref}[1]{Section~\ref{p:#1}}
 % Attach a proof index entry to the subsection where the argument occurs.
 % The literal proofref lines are also checked by check_axioms.py.
-\newcommand{\proofrevision}{e693cd9bd641067a5b9e469366dacceeedadc463}
+\newcommand{\proofrevision}{f39e95f318eed324c4f668d21d427c2734e18fb9}
 \makeatletter
 \newcommand{\proofindex}{}
 \newcommand{\indexbreak}{\g@addto@macro\proofindex{\clearpage}}
@@ -64,14 +64,14 @@
 \makeatother
 
 \title[Beyond $5/7$ for the quantum XY Hamiltonian]{Beyond $5/7$ for the quantum XY Hamiltonian:\\
-a $0.7301$ approximation with a Lean-verified guarantee}
+a $0.7336$ approximation with a Lean-verified guarantee}
 \author{Alin Galatan}
 \email{alin.galatan@gmail.com}
 \date{December 2026}
 \subjclass[2020]{Primary 68W25, 81P68. Secondary 68Q25, 90C22, 68V20}
 \keywords{quantum XY Hamiltonian, approximation algorithms, semidefinite programming, randomized
 rounding, maximum-weight matching, formal verification, Lean}
-\hypersetup{pdftitle={Beyond 5/7 for the quantum XY Hamiltonian: a 0.7301 approximation with a Lean-verified guarantee},
+\hypersetup{pdftitle={Beyond 5/7 for the quantum XY Hamiltonian: a 0.7336 approximation with a Lean-verified guarantee},
  pdfauthor={Alin Galatan},pdfsubject={Approximation algorithms for two-local Hamiltonians},
  pdfkeywords={quantum XY, semidefinite rounding, matching, approximation algorithms, Lean}}
 
@@ -81,13 +81,14 @@ rounding, maximum-weight matching, formal verification, Lean}
 \begin{abstract}
 We give a randomized algorithm for maximizing the energy of the antiferromagnetic quantum XY
 Hamiltonian on arbitrary finite graphs with nonnegative edge weights. The expected energy is at
-least $0.7301$ times the optimum over all quantum states. Every output is a pure state in which each
+least $0.7336$ times the optimum over all quantum states. Every output is a pure state in which each
 qubit is entangled with at most one other qubit. This exceeds the previous $5/7$ existence guarantee
 for such states, whose construction used an exact maximum cut.
 Our algorithm solves one vector semidefinite program and two weighted matching problems. The second
-matching selects a strength of entanglement for each pair by balancing its gain against the cost
-on neighboring edges. We prove two lower bounds on the profit of this matching and combine them
-with a covariance inequality for interactions at a common vertex. An accompanying Lean~4 package proves the approximation guarantee, from the Pauli
+matching selects a strength of entanglement for each pair by balancing its gain against its own
+quadratic attenuation cost on neighboring edges. We prove two lower bounds on the profit of this
+matching and combine them with a dual Schur bound on the $-Z_iZ_j$ correlations and a covariance
+inequality for interactions at a common vertex. An accompanying Lean~4 package proves the approximation guarantee, from the Pauli
 operators to the finite distribution on normalized output states, using only the standard axioms.
 For rational inputs, the classical running-time argument uses standard polynomial-time algorithms.
 \end{abstract}
@@ -117,7 +118,7 @@ tensor product of unit vectors on disjoint singletons and pairs partitioning $V$
 For every such graph there is a distribution on block states, sampled using finitely many
 independent fair bits, whose output $\Phi$ satisfies
 \[
- \boxed{\quad \EE\,E_w(\Phi)\ \ge\ \frac{7301}{10000}\, E_w(\psi)
+ \boxed{\quad \EE\,E_w(\Phi)\ \ge\ \frac{7336}{10000}\, E_w(\psi)
        \qquad\text{for every unit vector }\psi.\quad}
 \]
 The distribution depends only on the weighted graph. One sampling table works for all weights
@@ -168,12 +169,12 @@ Gharibian--Parekh~\cite{GP} & Single-qubit product & $0.649$\\
 Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Rounded cut or singlets & $0.674$\\
 Eriksson~\cite{Eriksson}, working paper & Entangled pairs after projection & $0.68510$\\
 Apte--Parekh--Sud, Bakshi et al.~\cite{APS,BBKL} & Exact maximum cut or singlets & $5/7$\\
-\textbf{This work} & \textbf{Two matchings fixed before sampling} & $\mathbf{0.7301}$\\
+\textbf{This work} & \textbf{Two matchings fixed before sampling} & $\mathbf{0.7336}$\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-The difference from $5/7$ is exactly $1107/70000$. Finding the maximum cut is the NP-hard step
+The difference from $5/7$ is $169/8750$. Finding the maximum cut is the NP-hard step
 identified in~\cite[p.~23]{APS}. This is a property of that construction. It gives no hardness
 threshold at $5/7$, and our algorithm avoids the exact cut.
 
@@ -181,7 +182,7 @@ For Quantum Max Cut, Lee and Parekh~\cite{LP} used maximum-weight matching to co
 blocks of size at most two. Apte, Lee, Marwaha, Parekh and Sud~\cite{ALMPS} introduced partially
 entangled matchings and optimized rescaled edge weights. Both ideas are important here. For XY,
 in a working paper that has not been peer reviewed, Eriksson~\cite[Theorem 5.1]{Eriksson} reports $0.68510$ using the full matching bound and optimizing
-paired states for prescribed one-qubit marginals. Our gain over this benchmark is $9/200$.
+paired states for prescribed one-qubit marginals. Our gain over this benchmark is $97/2000$.
 
 \subsection{The argument in brief}
 Our choice of pairs uses the SDP correlations before any random directions are drawn. A selected
@@ -189,15 +190,18 @@ edge receives a bonus proportional to the \emph{absolute} planar correlation. A 
 retains only a fraction of its \emph{signed} correlation. Scaling down an unfavorable correlation
 helps. Keeping this sign lets us account for all neighboring edges by one row average at each
 endpoint. Stronger entanglement increases the gain on the pair, but it can cost too much
-on the other edges. We compare 261 rational choices on each edge. Only the best score enters the
-second matching problem.
+on the other edges. We compare 270 rational choices on each edge, charging each profile only its
+own quadratic attenuation cost. Only the best score enters the second matching problem.
 
 The main difficulty is to compare these gains with the energy of an arbitrary input state.
 Consider an edge on which that state has a large singlet component. This can hurt a comparison
-based on the variances at its endpoints alone. There are two compensating effects. First, the
+based on the variances at its endpoints alone. There are three compensating effects. First, the
 singlet component forces the matching selected by the algorithm to earn a definite fraction of
-the score on that edge. Second, the covariance between this interaction and the sum of the others
-limits their simultaneous contribution. We quantify both effects with the same input correlations.
+the score on that edge. Second, the $-Z_iZ_j$ correlations themselves form a negative unit-vector
+Gram matrix, so the dual of the vector SDP controls them alongside the planar correlations, while
+the unweighted singlet bound pays for $|z_{ij}|$. Third, the covariance between an edge interaction
+and the sum of the others at the same vertex limits their simultaneous contribution. We quantify
+these effects with the same input correlations.
 The resulting local inequality has five real variables. A finite subdivision proves it on the whole
 domain, with strict control of the error from using approximate SDP vectors.
 
@@ -234,26 +238,28 @@ conversion to rational rows is in \secref{rows}. Let $r_i=\sum_j q_{ij}t_{ij}$.
 \hdr{Step 2. Choose two matchings before drawing any bits}
 Let $\cA$ maximize the sum of $w'_{ij}$. Let $\cB$ maximize the sum of $w'_{ij}g_{ij}$, with the
 score $g_{ij}$ defined below, allowing the empty matching. The matchings are optimized separately on the padded graph, so even an originally
-isolated qubit may be paired. For $k=0,\ldots,260$ set
+isolated qubit may be paired. For $k=0,\ldots,269$ set
 \[
  u_k=k/1000,\qquad \ell_k=\frac{2u_k^2}{1+u_k^2},\qquad
  \delta_k=\frac{2u_k}{1+u_k^2}.
 \]
 Here $\ell_k$ is the loss of polarization and $\delta_k$ is the gain coefficient inside a pair.
-Use $\alpha=0.9349$, $\lambda=0.127$ and define
-\[
- f(t)=\alpha(1+t)-1+\frac{\lambda}{4}(1-t),\qquad
- \kappa(t)=0.6366\,P_6(t),\quad P_6(t)=1+\frac{t^2}{3}+\frac{4t^4}{45}+\frac{64t^6}{1575}.
-\]
+Use $\alpha=0.9334$, $\lambda=0.135$ and define
+\begin{gather*}
+ f_k(t)=\alpha(1+t)-1+\frac{\ell_k}{4}(1-t),\qquad c_k(t)=\ell_k f_k(t),\\
+ \kappa(t)=0.6366197\,P_{10}(t),\quad
+ P_{10}(t)=1+\frac{t^2}{3}+\frac{4t^4}{45}+\frac{64t^6}{1575}
+   +\frac{256t^8}{11025}+\frac{16384t^{10}}{1091475}.
+\end{gather*}
 The bound $0\le\ell_k\le\lambda$ holds for every choice. For a positive edge put
 \[
- g_{ij}=\max_{0\le k\le260}
+ g_{ij}=\max_{0\le k\le269}
  \left\{\delta_k\kappa(t_{ij})-
- \ell_k\left(\frac{f(r_i)}{q_{ij}}+\frac{f(r_j)}{q_{ji}}-2f(t_{ij})\right)\right\}.
+ \left(\frac{c_k(r_i)}{q_{ij}}+\frac{c_k(r_j)}{q_{ji}}-2c_k(t_{ij})\right)\right\}.
 \]
 Record the least maximizing $k$ and write $u_{ij},\ell_{ij},\delta_{ij}$ for the corresponding
 parameters. The choice $k=0$ ensures $g_{ij}\ge0$. Every comparison is rational for rational
-weights and rows. The two row terms account for neighboring edges. Subtracting $2f(t_{ij})$
+weights and rows. The two row terms account for neighboring edges. Subtracting $2c_k(t_{ij})$
 excludes the chosen edge itself at both ends. Ties between maximizing matchings may be resolved
 arbitrarily.
 \proofref{Refined.lossK_bounds, Refined.boostK_bounds, Refined.score_nonneg, Matching.net_eq}
@@ -262,7 +268,7 @@ arbitrarily.
 \proofref{Rational.objective_eq, Rational.optimal, Matching.maximum}
 
 \hdr{Step 3. Sample a block state}
-Draw a uniform integer $U$ in $\{0,\ldots,2^{24}-1\}$. For $U<2516583$ return the singlet state on
+Draw a uniform integer $U$ in $\{0,\ldots,2^{24}-1\}$. For $U<1811940$ return the singlet state on
 $\cA$. Otherwise use $\cB$ and one independent table lookup $\xi_k$ per vertex, as in
 \secref{words}. Form
 \[
@@ -271,7 +277,7 @@ $\cA$. Otherwise use $\cB$ and one independent table lookup $\xi_k$ per vertex, 
 \]
 The same vector $\xi$ is used for all sites. Return the partially entangled state below. For
 analysis we first replace $\xi$ by independent standard complex Gaussians and the singlet
-probability by $c=0.15$.
+probability by $c=0.108$.
 \proofref{Dyadic.mix24, Qubit.split_run, Grid.random_bits}
 
 \sect{The local states and their edge energies}{blocks}
@@ -405,7 +411,7 @@ endpoints.
 \proofref{Gaussian.raw_even, Gaussian.raw_odd, Gaussian.signed_eq, Gaussian.absolute_eq}
 
 \sect{A lower bound for a matching chosen before rounding}{matching}
-With $c=0.15$, set $\theta=1-2\lambda=0.746$, $J=4(1-c)$ and
+With $c=0.108$, set $\theta=1-2\lambda=0.73$, $J=4(1-c)$ and
 \[
  E(t)=1+F(t)-\alpha(1+t),\qquad \mathcal E(t)=J\theta E(t).
 \]
@@ -417,23 +423,27 @@ by $3.1415926$ even when $S<0$. Thus
  E(t)\ge 1-\alpha(1+t)+\frac{31415926}{40000000}
  \sum_{k=0}^7h_k r^{2k}\big((2k+1)t-2kr\big).
 \]
-With $r=0.6171$ this affine lower bound is positive at both endpoints. Hence $E\ge0$ on $[-1,1]$.
-The first three increments of $a_k$ are $2/\pi$ times $1/3$, $4/45$ and $64/1575$.
-The remaining increments are nonnegative. Since $0.6366<2/\pi$,
+With $r=0.6164$ this affine lower bound is positive at both endpoints. Hence $E\ge0$ on $[-1,1]$
+(in Lean, the linked lemma proves the stronger $\alpha=0.9349$ bound at $r=0.6171$, which
+\code{Refined.excess\_nonneg} specializes to $\alpha=0.9334$ by monotonicity).
+The first five increments of $a_k$ are $2/\pi$ times $1/3$, $4/45$, $64/1575$, $256/11025$ and
+$16384/1091475$. The remaining increments are nonnegative. Since $0.6366197<2/\pi$,
 \[
- H_*(t)\ge(2/\pi)P_6(t)\ge\kappa(t).
+ H_*(t)\ge(2/\pi)P_{10}(t)\ge\kappa(t).
 \]
 \proofref{negative_phase, excess_nonneg, Refined.curve_le}
 
-\hdr{A signed charge for neighboring edges}
+\hdr{A per-profile signed charge for neighboring edges}
 In Figure~\ref{fig:retain} the two solid pairs can have different strengths. Write
+$c(s,t)=s\bigl(\alpha(1+t)-1+s(1-t)/4\bigr)$, so $c(\ell_k,t)=c_k(t)$ and $c(0,t)=0$. Put
 $a=a_{i|j}$, $d=a_{j|i}$ on an arbitrary edge $ij$, and $F=F_0+E$ with
 $F_0(t)=\alpha(1+t)-1$. Since $0\le a,d\le\lambda$, at least $\theta E$ survives.
-For the signed part, $-F_0(t)\le(1-t)/2$ and $2ad\le\lambda(a+d)$ give
+For the signed part, $-F_0(t)\le(1-t)/2$ and $2ad\le a^2+d^2$ give
 \[
- (a+d-ad)F_0(t)\le (a+d)F_0(t)+\lambda(a+d)(1-t)/4=(a+d)f(t).
+ (a+d-ad)F_0(t)\le (a+d)F_0(t)+(a^2+d^2)(1-t)/4=c(a,t)+c(d,t).
 \]
-Thus we can charge each endpoint separately, even on an edge joining unequal pairs.
+Thus we can charge each endpoint according to its own pair's attenuation $\ell_k$, even on an edge
+joining unequal pairs, without replacing $\ell_k$ by the common cap $\lambda$ in $\ell_k(1-t)/4$.
 A negative charge credits the benefit of attenuating an unfavorable correlation.
 \proofref{Matching.outerLoss_bounds, Matching.signed_loss}
 
@@ -446,10 +456,12 @@ The partial branch satisfies
 \]
 \end{proposition}
 \begin{proof}
-The weighted average of $f(t_{ij})$ in row $i$ equals $f(r_i)$ by affinity.
-Pairing $i$ with $j$ excludes that edge from the neighboring charges at both ends. Per unit
-of its weight, the charge at $i$ is $\ell_{ij}(f(r_i)/q_{ij}-f(t_{ij}))$, and likewise at
-$j$. Subtracting these charges from the guaranteed gain $\delta_{ij}\kappa(t_{ij})$ in
+Let $a_i$ be the loss on the pair of $\cB$ containing $i$, or zero if $i$ is unmatched. For fixed
+$a_i$, $t\mapsto c(a_i,t)$ is affine, so its weighted average in row $i$ equals $c(a_i,r_i)$.
+On an edge outside $\cB$, $a_{i|j}=a_i$ and $a_{j|i}=a_j$. On a matched pair $ij\in\cB$,
+$a_{i|j}=a_{j|i}=0$ while $a_i=a_j=\ell_{ij}$, so excluding $ij$ from the neighboring charges at
+both ends leaves $c(\ell_{ij},r_i)/q_{ij}-c(\ell_{ij},t_{ij})$ at $i$ and likewise at $j$.
+Subtracting these charges from the guaranteed gain $\delta_{ij}\kappa(t_{ij})$ in
 \eqref{eq:partial} leaves exactly $g_{ij}$ for the recorded choice. Summing over the disjoint
 pairs and including the surviving surplus gives the result.
 \end{proof}
@@ -537,11 +549,12 @@ For a unit vector $\psi$, define
 The symbol $z_{ij}$ here denotes a two-site input correlation, distinct from the phases $z_i$ of the
 output. We have $E'(\psi)=1+2p$. Apply (C1) to the positive edges with $2x+z>1$. Every matching
 there has normalized weight at most $M$. Consequently $\Ee(2x+z-1)_+\le2M$. Positivity of the
-projection $(I+X_iX_j)(I+Y_iY_j)/4$ gives $2x\le1+z$, and hence $2x+z_+\le1+(2x+z-1)_+$. Thus
+projection $(I+X_iX_j)(I+Y_iY_j)/4$ gives $2x\le1+z$, i.e.\ $2x-z\le1$, and hence
+$2x+|z|\le1+(2x+z-1)_+$. Thus
 \[
- C=1+2M\ \ge\ 2p+\Ee z_+ . \tag{1}
+ C=1+2M\ \ge\ 2p+\Ee|z| . \tag{1}
 \]
-\proofref{Pauli.spectral, Pauli.bell, Graph.Spin.matching}
+\proofref{Pauli.spectral, Pauli.bell, Graph.Spin.matching, Graph.Spin.matching_abs}
 
 \sect{The variance of a star}{star}
 Use the real Hilbert space underlying the register. Put $g_i=(X_i\psi,Y_i\psi)/\sqrt2$. Then
@@ -611,14 +624,17 @@ by taking the inner product with $v_i$ and by the triangle inequality.
 \section{Paying for correlated edges}\label{sec:gain}
 
 A positive $z_{ij}$ increases $T_i$ and hence the upper bound on $4s_i^2$ in (2).
-The covariance of the star $D_i$ with the observable $-Z_iZ_j$ gives a second constraint on this correlation. We will retain this covariance and use the weighted
-singlet bound a second time, now with the scores of the partial branch.
-These two steps reduce the comparison with an arbitrary input state to a test
+Because $z_{ij}=-\ip{J_i\psi}{J_j\psi}$ is itself a negative correlation of unit vectors, the dual
+Schur bound (3) applies to $z$ as well as to $x$. In addition, the covariance of the star $D_i$
+with the observable $-Z_iZ_j$ constrains each incident edge, and we apply the weighted singlet
+bound a second time with the scores of the partial branch.
+These steps reduce the comparison with an arbitrary input state to a test
 in five real variables. We use the exact constants
-\[
-  \gamma=0.73011,\qquad L=0.78,\qquad c=0.15,\qquad \rho=0.31,
-  \qquad J=4(1-c).
-\]
+\begin{gather*}
+  \gamma=0.73361,\qquad L=0.773,\qquad c=0.108,\qquad \rho=0.365,
+  \qquad J=4(1-c),\\
+  h_Z=0.165,\qquad t_0=0.086,\qquad t_1=-0.168.
+\end{gather*}
 Here $J$ is a scalar, whereas $J_i=X_iY_i$ is an operator.
 
 \sect{What the variance of a star tells us about one edge}{covariance}
@@ -639,11 +655,25 @@ For instance, $z=1$ forces $s_i=qx$ even if the vertex has many other neighbors.
 The inequality $V_i\ge0$ alone loses this information.
 \proofref{Pauli.covariance}
 
-\sect{Retaining the square at the vertex}{vertex}
-We want to replace the unknown $s_i$ in \eqref{eq:covariance} by a quantity
-determined by $y_i$. For $0\le y\le1$ set
+\sect{Retaining the square and the \texorpdfstring{$ZZ$}{ZZ} dual bound at the vertex}{vertex}
+Each $J_i$ is an isometry, so compressing $(J_i\psi)_{i\in V}$ to $\RR^V$ produces unit vectors
+$u_i$ with $z_{ij}=-\ip{u_i}{u_j}$. Set $s_i^Z=\sum_j q_{ij}z_{ij}$. Applying the general
+unit-family Schur inequality of \secref{dual} to $h=u$ gives
+$\Ev[(y_i-s_i^Z)^2/(1+y_i)]\le r-\Ee z$. For $0\le y\le1$ put
+\[
+ \tau(y)=t_0+t_1 y,\qquad
+ \omega_Z(y)=(h_Z y+\tau(y))^2+h_Z^2 y,\qquad
+ \zeta(y)=\frac{h_Z^2}{2}+\frac{h_Z\tau(y)}{1+y}.
+\]
+Then $0\le\zeta(y)\le c/2$ on $[0,1]$. Expanding $(h_Z(y_i-s_i^Z)+\tau(y_i))^2\ge0$ and combining
+with $h_Z^2(r-\Ee z)$ gives
+\begin{equation*}\label{eq:zzschur}
+ \Ee\bigl[(\zeta(y_i)+\zeta(y_j))z_{ij}\bigr]\le\Ev\frac{\omega_Z(y_i)}{1+y_i}. \tag{B0}
+\end{equation*}
+We next replace the unknown $s_i$ in \eqref{eq:covariance} by a quantity
+determined by $y_i$. Set
 \begin{align*}
- \mathcal P(y)&=(1-c)\alpha(1+y)^2-\gamma(1+y)-Ly,\\
+ \mathcal P(y)&=(1-c)\alpha(1+y)^2-\omega_Z(y)-\gamma(1+y)-Ly,\\
  B(y)&=(2\gamma-2c)(1+y)-L(1-y),\\
  K(y)&=\max\left\{\frac14,\frac{B(y)^2}{4\mathcal P(y)}-L\right\},\qquad
  s_*(y)=\frac{B(y)}{2(L+K(y))}.
@@ -655,7 +685,7 @@ By construction
 \[
  (L+K(y))s^2-B(y)s+\mathcal P(y)\ge (L+K(y))(s-s_*(y))^2.
 \]
-\proofref{Refined.K_upper, Refined.square}
+\proofref{Refined.zeta_bounds, Refined.zz_schur, Refined.K_upper, Refined.square}
 
 Fix $i$ and use $y=y_i$, $s=s_i$, $K=K(y)$ and $s_*=s_*(y)$.
 For every incident edge, \eqref{eq:covariance} implies
@@ -671,7 +701,7 @@ This holds also at $z=\pm1$. Define
 Then
 \[
  \gamma(1+2s)+\tfrac12 U_{i,e}
- \le (1-c)\alpha(1+y)+2cs+L R_i-L(y-s)+\frac{K T_i}{1+y}.
+ \le (1-c)\alpha(1+y)-\frac{\omega_Z(y)}{1+y}+2cs+L R_i-L(y-s)+\frac{K T_i}{1+y}.
 \]
 Indeed, subtract $\gamma(1+2s)$ from the right and multiply by $1+y$.
 The result is
@@ -692,7 +722,7 @@ $y=y_i$, $y'=y_j$, $q=q_{ij}$, $q'=q_{ji}$ and put
 Reversibility gives $\Ev[K(y_i)T_i/(1+y_i)]=\Ee[Y_e z]/4$.
 Counting the savings in both orientations in the same way yields
 \begin{equation*}\label{eq:vertexgain}
- \gamma(1+2p)\le(1-c)\alpha(1+r)+2cp
+ \gamma(1+2p)\le(1-c)\alpha(1+r)-\Ev\frac{\omega_Z(y_i)}{1+y_i}+2cp
       +\tfrac14\Ee[Y_e z-U_{i,e}-U_{j,e}]. \tag{B2}
 \end{equation*}
 \proofref{Refined.vertices}
@@ -701,8 +731,8 @@ Counting the savings in both orientations in the same way yields
 For the comparison, replace the computed row means $r_i,r_j$ in the edge
 score by $y,y'$, keeping the computed angle $t=t_{ij}$. Thus
 \[
- \sigma_e=\max_{0\le k\le260}
- \left\{\delta_k\kappa(t)-\ell_k\left(\frac{f(y)}q+\frac{f(y')}{q'}-2f(t)\right)\right\},
+ \sigma_e=\max_{0\le k\le269}
+ \left\{\delta_k\kappa(t)-\left(\frac{c_k(y)}q+\frac{c_k(y')}{q'}-2c_k(t)\right)\right\},
 \]
 where the maximum is over the same set of parameters as in \secref{procedure}.
 The zero entry gives $\sigma_e\ge0$. Let
@@ -714,9 +744,9 @@ over matchings of positive edges. The algorithm never needs the $y_i$ or
 a maximizing $\mathcal D$ for these scores.
 
 \hdr{Transferring the score}
-Since $f$ has slope $\alpha-\lambda/4\in[0,1]$, \eqref{eq:residual} implies
-$f(r_i)-f(y_i)\le e_i$. Evaluate the primal score on a choice attaining
-$\sigma_{ij}$. The primal maximum can only improve this value, so
+Since $f_k$ has slope $\alpha-\ell_k/4\in[0,1]$ and $0\le\ell_k\le\lambda$, \eqref{eq:residual}
+implies $c_k(r_i)-c_k(y_i)\le\ell_k e_i\le\lambda e_i$. Evaluate the primal score on a choice
+attaining $\sigma_{ij}$. The primal maximum can only improve this value, so
 \[
  \sigma_{ij}\le g_{ij}+\lambda(e_i/q+e_j/q').
 \]
@@ -766,21 +796,23 @@ comparison.
 \sect{Eliminating the quantum state from the edge test}{tangents}
 To bound the last term of \eqref{eq:vertexgain}, we seek
 \begin{equation*}\label{eq:edgegain}
- Y_e z-U_{i,e}-U_{j,e}\le 4c z_++W_e+S_e \omega_e+\Xi_e \tag{6}
+ Y_e z-U_{i,e}-U_{j,e}\le 4c|z|+4(\zeta(y)+\zeta(y'))z+W_e+S_e \omega_e+\Xi_e \tag{6}
 \end{equation*}
 with a small nonnegative error $\Xi_e$ independent of the input.
-For $z\le0$ the left side is nonpositive. Otherwise the positivity bound
-$2x\le1+z$ gives
+For $z\le0$ the left side is nonpositive, while
+$4c|z|+4(\zeta(y)+\zeta(y'))z=4(c-\zeta(y)-\zeta(y'))(-z)\ge0$ because $\zeta\le c/2$.
+Otherwise $|z|=z$ and the positivity bound $2x\le1+z$ gives
 \[
   0\le \omega_e\le z\le1,\qquad x\le(1-z)/2+\omega_e.
 \]
-For any $u,v\ge0$ put
+For any real $u,v$ satisfying $uq+vq'\ge0$ put
 \[
- D=Y_e-4c,\quad A=u s_*(y)+v s_*(y'),\quad B=uq+vq',\quad
+ D=Y_e-4(c+\zeta(y)+\zeta(y')),\quad A=u s_*(y)+v s_*(y'),\quad B=uq+vq',\quad
  F_0=\frac{u^2}{4a(y)}+\frac{v^2}{4a(y')}.
 \]
-Using $a\xi^2\ge u\xi-u^2/(4a)$ at one endpoint and the corresponding
-inequality with $v$ at the other gives
+Because both orientations of $e$ share the same planar correlation $x$, applying
+$a\xi^2\ge u\xi-u^2/(4a)$ at one endpoint and the corresponding inequality with $v$ at the other
+requires only $B\ge0$ to eliminate $x$:
 \[
  U_{i,e}+U_{j,e}\ge Az-Bx-F_0\ge Az-B\bigl((1-z)/2+\omega_e\bigr)-F_0 .
 \]
@@ -793,7 +825,9 @@ At its vertices $(z,\omega_e)=(0,0),(1,0),(1,1)$ the tests for zero error are
  D-A+F_0+B\le W_e+S_e .\tag{B3}
 \end{equation*}
 Take $\Xi_e$ to be the maximum of zero and the three left sides minus their
-respective right sides. This is the deficit in the formal proof. It makes
+respective right sides. This is the deficit in the formal proof (the signed pair is proved by the
+internal helper \code{pair\_tangent} inside \code{Refined.edge}, while \code{Refined.tangent}
+gives the one-sided nonnegative bound). It makes
 \eqref{eq:edgegain} valid for all input states with the same $u,v$.
 \proofref{Refined.tangent, Refined.edge}
 
@@ -807,7 +841,7 @@ For all real $t,y,y',q,q'$ satisfying
  2q'(1-y't)\le1-(y')^2+4\cdot10^{-5},
  \end{gathered}\tag{7}
 \end{equation*}
-there exist $u,v\ge0$ satisfying all three inequalities \eqref{eq:pay}.
+there exist real $u,v$ with $uq+vq'\ge0$ satisfying all three inequalities \eqref{eq:pay}.
 For this scalar statement a quotient with denominator zero is defined to be
 zero, both in $\sigma_e$ and in $p_e$.
 \end{lemma}
@@ -825,7 +859,7 @@ objective gap at most $10^{-22}$ and any maximizer in each matching problem.
 Write $P$ for the mean normalized energy of the ideal partial branch and
 $C=1+2M$ for the singlet branch. For every unit input $\psi$,
 \[
- (1-c)P+cC\ge0.7301\,E'(\psi)+10^{-6}.
+ (1-c)P+cC\ge0.7336\,E'(\psi)+10^{-6}.
 \]
 \end{proposition}
 
@@ -846,7 +880,7 @@ Both conclusions hold at $j$ as well.
 
 On edges with $e_i+e_j\le10^{-5}$ all of \eqref{eq:domain} holds, so choose
 the witnesses of Lemma~\ref{lem:edge} and obtain $\Xi_e=0$. On all other
-edges take $u=v=0$. Since $K\le L<1$ and $q,q'\le1$, we have $Y_e\le4$.
+edges take $u=v=0$. Since $K\le L<1$, $q,q'\le1$ and $\zeta\ge0$, we have $Y_e\le4$ and $D\le4$.
 The nonnegativity of $W_e,S_e$ gives $\Xi_e\le4$ there. Thus
 \[
   \Xi_e\le400000(e_i+e_j),\qquad \tfrac14\Ee\Xi_e\le200000\Ev e_i .
@@ -855,7 +889,8 @@ The second inequality uses reversibility, so that each endpoint has
 distribution $\mu$.
 
 Average \eqref{eq:edgegain} and substitute in \eqref{eq:vertexgain}.
-By (1), $2cp+c\Ee z_+\le cC$. Using \eqref{eq:two-bounds},
+By (1), $2cp+c\Ee|z|\le cC$, and by \eqref{eq:zzschur} the $\zeta$ and $\omega_Z$ expectations
+have nonpositive difference. Using \eqref{eq:two-bounds},
 $J/4=1-c$ and $r\le\Ee t+\epsilon$ now gives
 \begin{align*}
  \gamma E'(\psi)
@@ -872,7 +907,7 @@ Applying \eqref{eq:scoretransfer} and \eqref{eq:residual} yields
 \proofref{Refined.edges, Refined.comparison, Refined.gain_bound, Matching.lower}
 
 At $\epsilon=10^{-22}$ the two error terms sum to less than $4\cdot10^{-6}$.
-If $E'(\psi)\ge1$, the difference $\gamma-0.7301=10^{-5}$ covers these
+If $E'(\psi)\ge1$, the difference $\gamma-0.7336=10^{-5}$ covers these
 terms and the required margin. If $E'(\psi)\le1$, then $\Ee t\ge-\epsilon$
 because $r=\Ev y\ge0$. Since $E(t),\Pi_{\cB}(g),M\ge0$, we have
 $(1-c)P+cC\ge(1-c)\alpha(1-\epsilon)+c>0.9$, which also suffices.
@@ -899,35 +934,44 @@ Thus even an exact division may lose one unit in an upper bound. We omit the sub
 Products of two grid values are exact at scale $\eta^2$. The verifier uses natural numbers
 throughout, so subtraction gives the positive part of a difference.
 
-\hdr{Quadratic ratios}
-On $I=[l,h]=[y_-,y_+]$ consider the three pairs
-$\mathcal T_I=\{(l,l),(l,h),(h,h)\}$. For a quadratic $R$ let $R[s,z]$ be the symmetric form
-obtained by replacing $y$ by $(s+z)/2$ and $y^2$ by $sz$. If $y=(1-b)l+bh$, $0\le b\le1$, then
-\[
- R(y)=(1-b)^2R[l,l]+2b(1-b)R[l,h]+b^2R[h,h].
-\]
-Consequently, when all three denominator coefficients are positive, a quotient of quadratics lies
-between the least and greatest of the three corresponding ratios. Indeed, after clearing the
-denominator the claim follows from the same identity. These are precisely the degree-two Bernstein coefficients.
-The argument also applies if $l=h$.
+\hdr{Quadratic and cubic Bernstein ratios}
+On $I=[l,h]=[y_-,y_+]$ consider the three pairs $\mathcal T_I=\{(l,l),(l,h),(h,h)\}$ and the four
+triples $\mathcal C_I=\{(l,l,l),(l,l,h),(l,h,h),(h,h,h)\}$. For a quadratic $R$ let $R[s,z]$ be
+the symmetric form obtained by replacing $y$ by $(s+z)/2$ and $y^2$ by $sz$. Similarly, any cubic
+evaluates on the diagonal of a unique symmetric tri-affine form $Q[a,b,w]$. If $y=(1-t)l+th$,
+$0\le t\le1$, then $R(y)$ and $Q(y,y,y)$ are convex combinations of their values on $\mathcal T_I$
+and $\mathcal C_I$ (the degree-two and degree-three Bernstein coefficients). Consequently, when
+the denominator control values are positive, a quotient of quadratics or cubics lies between the
+least and greatest of the corresponding control ratios, including when $l=h$.
 
 For the vertex square the two polynomials are
 \[
- \mathcal P[s,z]=0.064555+0.039610(s+z)+0.794665sz,\qquad B(s)=0.380220+1.940220s .
+ \mathcal P[s,z]=0.0915868+0.0659333(s+z)+0.8325838sz,\qquad B(s)=0.478220+2.024220s .
 \]
-In the following bounds the extrema range over $\mathcal T_I$. Write $R_{sz}=B(s)B(z)/(4\mathcal P[s,z])$.
-Using $K\le L$ gives $K_-\le K(y)\le K_+$ with
-\[
- K_-=\max\{1/4,\operatorname{lo}(\min R_{sz})-L\},\qquad
- K_+=\min\{L,\max\{1/4,\operatorname{hi}(\max R_{sz})-L\}\}.
-\]
-The two branches of $K$ give
-$s_*(y)=\min\{B(y)/(2(L+1/4)),2\mathcal P(y)/B(y)\}$. Thus the verifier can use
+Bounding $a(y)/2=2K(y)/(1+y)$ and $a(y)=4K(y)/(1+y)$ directly as cubic ratios avoids separating
+$K(y)$ from $(1+y)^{-1}$. For $(a,b,w)\in\mathcal C_I$ set
+\begin{align*}
+ N_{abw}&=\tfrac13\bigl(B(a)B(b)+B(a)B(w)+B(b)B(w)\bigr)
+   -\tfrac{4L}{3}\bigl(\mathcal P[a,b]+\mathcal P[a,w]+\mathcal P[b,w]\bigr),\\
+ D_{abw}&=\tfrac13\bigl((1+a)\mathcal P[b,w]+(1+b)\mathcal P[a,w]+(1+w)\mathcal P[a,b]\bigr).
+\end{align*}
+The two branches of $K$ also give $s_*(y)=\min\{B(y)/(2(L+1/4)),2\mathcal P(y)/B(y)\}$.
+Thus the verifier uses
 \begin{gather*}
- H = \operatorname{hi}\big(2K_+/(1+l)\big)\ \ge a(y)/2,\qquad
- d = \operatorname{lo}\big(4K_-/(1+h)\big)\ \le a(y),\\
- X = \operatorname{lo}\left(\min\left\{\frac{B(l)}{2(L+1/4)},
-               \min\frac{4\mathcal P[s,z]}{B(s)+B(z)}\right\}\right)\ \le s_*(y).
+ H = \min\left\{\operatorname{hi}\left(\frac{2L}{1+l}\right),
+   \max\left\{\operatorname{hi}\left(\frac{1/2}{1+l}\right),
+   \max_{\mathcal C_I}\operatorname{hi}\left(\frac{\max\{0,N_{abw}\}}{2D_{abw}}\right)\right\}\right\}
+   \ge \frac{a(y)}{2},\\
+ d = \max\left\{\operatorname{lo}\left(\frac{1}{1+h}\right),
+   \min_{\mathcal C_I}\operatorname{lo}\left(\frac{\max\{0,N_{abw}\}}{D_{abw}}\right)\right\}
+   \le a(y),\\
+ Z_- = \operatorname{lo}\left(\frac{0.111210-0.056430h}{1+h}\right) \le 4\zeta(y),\\
+ X = \min\left\{\operatorname{lo}\left(\frac{B(l)}{2.046}\right),
+   \min_{\mathcal T_I}\operatorname{lo}\left(\frac{4\mathcal P[s,z]}{B(s)+B(z)}\right)\right\}
+   \le s_*(y),\\
+ X^+ = \min\left\{\operatorname{hi}\left(\frac{B(h)}{2.046}\right),
+   \max_{\mathcal T_I}\operatorname{hi}\left(\frac{4\mathcal P[s,z]}{B(s)+B(z)}\right)\right\}
+   \ge s_*(y).
 \end{gather*}
 The primed quantities use $[y'_-,y'_+]$.
 
@@ -949,7 +993,7 @@ $T(x)=\operatorname{hi}(m/x)$ for $x>0$, $T(0)=1$. By $q'\le q$ and $qq'\le m$ w
  \end{aligned}
 \]
 If either interval is empty or $\underline q\,\underline q'>m$, the box contains no admissible
-point. Otherwise $D\le D^+=\max\{0,H\overline q+H'\overline q'-4c\}$.
+point. Otherwise $D\le D^+=\max\{0,H\overline q+H'\overline q'-(4c+Z_-+Z'_-)\}$.
 \proofref{Refined.Cert.star_bounds}
 
 \sect{Lower bounds on both matching contributions}{cert-gain}
@@ -958,7 +1002,7 @@ The polynomial $\kappa$ is even with nonnegative coefficients. Evaluate it at th
 $[t_-,t_+]$ closest to zero and round down to get $\kappa_-$. For a lower bound on $J\theta E(t)$
 split the interval at zero if needed. On the nonpositive part use
 $J\theta(1-\alpha)(1+t_-)$, since $F(t)\ge t$. On a nonnegative part $[a,b]$ take
-$r=\max\{a,\min\{0.6171,b\}\}$ in the supporting line from \secref{matching},
+$r=\max\{a,\min\{0.6164,b\}\}$ in the supporting line from \secref{matching},
 \[
  J\theta\left(1-\alpha(1+t)+\frac{31415926}{40000000}
          \sum_{i=0}^7h_i r^{2i}\big((2i+1)t-2ir\big)\right).
@@ -969,26 +1013,29 @@ Take the minimum over the parts present and round down to obtain $\mathcal E_-$.
 \proofref{Refined.Cert.phase_bounds}
 
 \hdr{One bid suffices}
-Suppose $\underline q,\underline q'>0$. The signed charge $f(s)=0.90315s-0.03335$ is increasing.
-For an upper bound on the incidence charge we first discard any negative contribution, then
-divide by the lower probability. Set
+Suppose $\underline q,\underline q'>0$. For each $k\in\{1,\ldots,269\}$, the per-profile unit cost
+$f_k(s)=\alpha(1+s)-1+\ell_k(1-s)/4$ is increasing in $s$. When $f_k(y_+)\ge0$, divide by the
+lower probability $\underline q$ and round up; when $f_k(y_+)<0$, divide by the upper probability
+$\overline q$ and round toward zero, retaining the negative-charge credit:
 \[
- C_i=\operatorname{hi}\left(\frac{\max\{0,f(y_+)\}}{\underline q}\right),\qquad
- C_j=\operatorname{hi}\left(\frac{\max\{0,f(y'_+)\}}{\underline q'}\right).
+ C_{i,k}=\begin{cases}
+   \operatorname{hi}\bigl(f_k(y_+)/\underline q\bigr) & f_k(y_+)\ge0,\\
+   -\operatorname{lo}\bigl((-f_k(y_+))/\overline q\bigr) & f_k(y_+)<0,
+ \end{cases}
 \]
-For the integer $k\in\{0,\ldots,260\}$ suggested by the certificate, the bid at amplitude ratio
-$k/1000$ and the zero bid give
+and analogously $C_{j,k}$ at the second endpoint. Clearing $(10^6+k^2)^2$ in natural-number
+arithmetic before the single floor division gives
 \[
- \sigma\ \ge\ \sigma_-=\operatorname{lo}\left(
-   \max\left\{0,\frac{2000k\,\kappa_- -2k^2(C_i+C_j-2f(t_-))}{10^6+k^2}\right\}\right).
+ \sigma\ \ge\ \sigma_-=\operatorname{lo}\Bigl(
+   \max\bigl\{0,\,\delta_k\kappa_- -\ell_k(C_{i,k}+C_{j,k}-2f_k(t_-))\bigr\}\Bigr).
 \]
-If either lower probability vanishes, or the index exceeds $260$, use $\sigma_-=0$.
+If either lower probability vanishes, $k=0$, or $k>269$, use $\sigma_-=0$.
 The factor $p_e$ is increasing in both arguments, as seen from $1/p_e=1/q+1/q'-1$ in the
 positive case. Round its value at $\underline q,\underline q'$ down to obtain $p_-$, taking
-zero if either argument is zero. Since $J(1-\rho)=2.346$ and $J\rho=1.054$ we have
+zero if either argument is zero. Since $J(1-\rho)=28321/12500$ and $J\rho=16279/12500$ we have
 \[
- W_e\ge W^-=\mathcal E_-+\operatorname{lo}_2(2.346\,p_-\sigma_-),\qquad
- S_e\ge S^-=\operatorname{lo}_2(1.054\,\sigma_-).
+ W_e\ge W^-=\mathcal E_-+\operatorname{lo}_2\!\left(\frac{28321}{12500}\,p_-\sigma_-\right),\qquad
+ S_e\ge S^-=\operatorname{lo}_2\!\left(\frac{16279}{12500}\,\sigma_-\right).
 \]
 \proofref{Refined.Cert.score_bounds}
 
@@ -1009,25 +1056,32 @@ comparisons, all on integers after scaling by $\eta^{-2}$,
   D^+ + F^+ + B^+ &\le W^-+A^-+S^- .
  \end{aligned}
 \]
-The verifier also checks $y_+,y'_+,t_+\le1$ before accepting any leaf.
-\proofref{Refined.Cert.pay_sound, Refined.Cert.leaf_sound}
+The verifier also supports signed pairs $(u,v)=(-u_-,v)$ with $u_->0$ and $v\ge0$: requiring
+$\overline q u_-\le\underline q' v$ guarantees $B=vq'-u_-q\ge0$ and $u_-\underline q\le v\overline q'$
+so that $B^+=v\overline q'-u_-\underline q\ge B$ never underflows. In the second and third
+comparisons, Lean moves $u_- X^+$ to the left-hand side and tests
+$D^++F^++u_-X^+\le W^-+vX'$ and $D^++F^++u_-X^++B^+\le W^-+vX'+S^-$, so natural-number
+subtraction never truncates the lower bound $vX'-u_-X^+\le A$.
+The verifier checks $y_+,y'_+\le1$ and $1+t_+\le2$ before accepting any leaf.
+\proofref{Refined.Cert.pay_sound, Refined.Cert.payNeg_sound, Refined.Cert.leaf_sound}
 
 \hdr{One leaf}
 Consider the following box, with the shift in the first coordinate undone,
 \[
  \begin{gathered}
- t\in[-0.625,-0.5],\qquad y\in[0.125,0.25],\qquad y'\in[0,0.25],\\
- q\in[0.375,0.5],\qquad q'\in[0.083333,0.25].
+ t\in[-0.25,0],\qquad y\in[0,0.25],\qquad y'\in[0,0.5],\\
+ q\in[0.5,1],\qquad q'\in[0.25,1].
  \end{gathered}
 \]
-The upper probabilities narrow to $0.463255$ and $0.166667$. The bid $k=86$ gives
-$\sigma_-=0.059422$. The zero multipliers fail the box test since $D^+-W^-=0.041171801880$. Taking $u=0.065019$ and $v=0.195057$ gives respective slacks
-$55\,863\,154\,398$, $98\,046\,335$ and $98\,892\,471$ in the three scaled comparisons.
+The upper probabilities narrow to $0.500001$ and $0.250001$. The bid $k=123$ gives
+$\sigma_-=0.078527$. The zero multipliers fail the box test since $D^+-W^-=0.043270727531$.
+Taking $u=0.104791$ and $v=0.199485$ gives respective slacks
+$192\,392\,817\,250$, $9\,494\,444\,144$ and $9\,494\,672\,508$ in the three scaled comparisons.
 
 \proofref{Refined.Cert.worked_leaf}
 
 \hdr{From a leaf to the full domain}
-The tree generated by \code{cover.py} has $93\,182$ leaves and depth $38$ counting a leaf as
+The tree generated by \code{cover.py} has $211\,054$ leaves and depth $43$ counting a leaf as
 depth one. The data specify cuts and witnesses. The Lean verifier in \code{IntegerCheck}
 recomputes the bounds, reading a small subtree from a natural number. At a cut it checks both
 children, one with the chosen upper endpoint replaced by the cut, the other with the corresponding
@@ -1213,13 +1267,13 @@ unit states have absolute value at most three by Cauchy--Schwarz. In particular 
 and $C=1+2M\ge0$.
 \proofref{Qubit.average_lower, Weights.edge_bound, Qubit.bell_expectation}
 
-The last word sets the singlet probability to $p_0=2516583/2^{24}\ge c$. Combining
+The last word sets the singlet probability to $p_0=1811940/2^{24}\ge c$. Combining
 Proposition~\ref{prop:margin} with the loss on the partial branch and the change in probability
 gives
 \begin{align*}
  \EE E'(\Phi)&=(1-p_0)P_{\rm fin}+p_0 C\\
  &\ge (1-c)P+c C-(1-c)2\cdot10^{-7}-3(p_0-c)\\
- &\ge 0.7301\,E'(\psi)+5\cdot10^{-7}.
+ &\ge 0.7336\,E'(\psi)+5\cdot10^{-7}.
 \end{align*}
 These expectations use the uniform laws on the independent words. The proof never chooses a state
 after seeing the input $\psi$.
@@ -1231,9 +1285,9 @@ The extra oriented weight is at most $T/10^8$. For any unit state $\phi$, the ed
  \big|T'E'(\phi)-2E_w(\phi)\big|\le3T'/10^8.
 \]
 Use the lower inequality at the input and the upper inequality at every output. The total cost is at
-most $3(1+0.7301)T'/10^8$, covered by the margin $5T'/10^7$. This proves
+most $3(1+0.7336)T'/10^8$, covered by the margin $5T'/10^7$. This proves
 \[
-  \EE E_w(\Phi)\ge0.7301\,E_w(\psi)
+  \EE E_w(\Phi)\ge0.7336\,E_w(\psi)
 \]
 for the original weights on the original register. If $T=0$, nonnegativity forces every weight to
 vanish. The all-zero basis vector is a product of one-site unit states and has energy zero.
@@ -1243,7 +1297,7 @@ vanish. The all-zero basis vector is a product of one-site unit states and has e
 
 \begin{corollary}[A single block state]\label{cor:block}
 For every instance there is a unit block state $\phi$ such that
-$E_w(\phi)\ge0.7301\,E_w(\psi)$ simultaneously for all unit vectors $\psi$.
+$E_w(\phi)\ge0.7336\,E_w(\psi)$ simultaneously for all unit vectors $\psi$.
 \end{corollary}
 \begin{proof}
 Write $x$ for the $n$ table words of $k$ bits each and $u$ for the $24$-bit word. Including the
@@ -1288,7 +1342,7 @@ this step. The coordinate error is then at most $1/(100{\Dprec})$, precisely the
 \secref{matrix}.
 
 \hdr{Matching}
-The correction of \secref{rows} uses rational arithmetic. For each edge, compare its 261 rational
+The correction of \secref{rows} uses rational arithmetic. For each edge, compare its 270 rational
 gains and store the winning strength with its score. The row averages and the scores of
 \secref{procedure} have polynomial bit length. Clear denominators by
 a common multiple of polynomial bit length. Apply a general-graph maximum-weight matching
@@ -1328,8 +1382,8 @@ vertex variance bound improve the guarantee for Quantum Max Cut, where a third s
 the objective?
 
 \section*{Acknowledgments and disclosure}
-The argument, formalization and manuscript were developed with extensive use of OpenAI's Codex.
-AI-assisted review also used Anthropic's Claude and Google's Gemini. The repository records the
+The argument, formalization and manuscript were developed with extensive use of OpenAI's Codex
+and Google's Gemini, with AI-assisted review also using Anthropic's Claude. The repository records the
 development and review history. The kernel checks the formal statements. The interpretation of those
 statements and the implementation discussion require mathematical review.
 
@@ -1387,8 +1441,8 @@ ECCC TR16-141, 2016.
 \section{Formal statements and reproducibility}\label{app:lean}
 The formalization uses Lean~4.36.0 and Mathlib v4.36.0. All declaration names below are relative to
 the namespace \code{QuantumXY}. The proof sources are pinned to
-\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{e693cd9bd}}. The principal statements are in
-\href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L494-L690}{\code{QuantumXY.lean}}.
+\href{https://github.com/agalatan/grothendieck-lean/tree/\proofrevision/quantum-xy}{revision \code{f39e95f31}}. The principal statements are in
+\href{https://github.com/agalatan/grothendieck-lean/blob/\proofrevision/quantum-xy/QuantumXY.lean\#L494-L691}{\code{QuantumXY.lean}}.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
@@ -1423,11 +1477,11 @@ the objective gap in Proposition~\ref{prop:margin}.
 \toprule
 Step & Quantity & Bound\\
 \midrule
-Proposition~\ref{prop:margin} & Margin above $0.7301 E'(\psi)$ & $\ge 10^{-6}$\\
+Proposition~\ref{prop:margin} & Margin above $0.7336 E'(\psi)$ & $\ge 10^{-6}$\\
 Sections~\ref{p:words}--\ref{p:transfer} & Loss from replacing the Gaussian & $\le(1-c)\,2\cdot10^{-7}$\\
 \secref{transfer} & Loss from changing the mixture & $\le3(p_0-c)$\\
 \secref{transfer} & Remaining margin before removing padding & $\ge 5\cdot10^{-7}$\\
-\secref{transfer} & Loss from removing padding on both sides & $\le 5.1903\cdot10^{-8}$\\
+\secref{transfer} & Loss from removing padding on both sides & $\le 5.2008\cdot10^{-8}$\\
 \bottomrule
 \end{tabular*}
 \end{center}

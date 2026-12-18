@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent diagnostics for the 0.7301 XY proof.
+"""Independent diagnostics for the 0.7336 XY proof.
 
 Gaussian integer operations on the small Pauli matrices are exact.
 Rational arithmetic rechecks the encoded leaf witnesses directly, without
@@ -10,66 +10,74 @@ from functools import lru_cache
 from itertools import permutations, product
 from pathlib import Path
 import re
-from verify import Refined as R, alpha, require, series
+from verify import Refined as R, require, series
+
 
 def matmul(a, b):
-    return [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)] for row in a]
+    return [[sum(x * y for x, y in zip(row, col)) for col in zip(*b)] for row in a]
+
 
 def kron(a, b):
-    return [[x*y for x in row for y in row2] for row in a for row2 in b]
+    return [[x * y for x in row for y in row2] for row in a for row2 in b]
+
 
 def combine(*terms):
     n = len(terms[0][1])
-    return [[sum(t*m[i][j] for t,m in terms) for j in range(n)] for i in range(n)]
+    return [[sum(t * m[i][j] for t, m in terms) for j in range(n)] for i in range(n)]
+
 
 def pauli():
-    I, X, Y, Z = [[1,0],[0,1]], [[0,1],[1,0]], [[0,-1j],[1j,0]], [[1,0],[0,-1]]
-    XX, YY, ZZ, II = [kron(P,P) for P in [X,Y,Z,I]]
-    H = combine((1,XX),(1,YY))
-    require(matmul(H,H) == combine((2,II),(-2,ZZ)))
-    v = [0,1,1,0]
-    require(combine((1,II),(1,H),(-1,ZZ)) == [[2*i*j for j in v] for i in v])
+    I, X, Y, Z = [[1, 0], [0, 1]], [[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]
+    XX, YY, ZZ, II = [kron(P, P) for P in [X, Y, Z, I]]
+    H = combine((1, XX), (1, YY))
+    require(matmul(H, H) == combine((2, II), (-2, ZZ)))
+    v = [0, 1, 1, 0]
+    require(combine((1, II), (1, H), (-1, ZZ)) == [[2 * i * j for j in v] for i in v])
     # Off-diagonal coefficient of q_ij q_ik in the squared local interaction.
-    a = kron(H,I)
-    b = combine((1,kron(kron(X,I),X)),(1,kron(kron(Y,I),Y)))
-    require(combine((1,matmul(a,b)),(1,matmul(b,a))) == kron(I,combine((2,H))))
+    a = kron(H, I)
+    b = combine((1, kron(kron(X, I), X)), (1, kron(kron(Y, I), Y)))
+    require(combine((1, matmul(a, b)), (1, matmul(b, a))) == kron(I, combine((2, H))))
     print("Pauli squares, cross terms and Bell projector passed")
+
 
 def pair():
     # Coordinates are in the two local eigenbases. Z is the in-plane
     # longitudinal axis, X the in-plane transverse one in these coordinates.
-    I, X, Z = [[1,0],[0,1]], [[0,1],[1,0]], [[1,0],[0,-1]]
+    I, X, Z = [[1, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 0], [0, -1]]
     for n in R.indices:
         m, attenuation, gain = 1000, R.loss[n], R.boost[n]
-        norm_sq = m*m+n*n
+        norm_sq = m * m + n * n
         for sign in (-1, 1):
-            v = [m, 0, 0, n*sign]
-            def expect(P, R):
-                M = kron(P,R)
-                return Q(sum(v[i]*M[i][j]*v[j] for i in range(4) for j in range(4)), norm_sq)
-            require(expect(I,I)==expect(Z,Z)==1)
-            require(expect(I,Z)==expect(Z,I)==1-attenuation)
-            require(expect(I,X)==expect(X,I)==expect(X,Z)==expect(Z,X)==0)
-            require(expect(X,X)==sign*gain)
+            v = [m, 0, 0, n * sign]
+
+            def expect(P, Op):
+                M = kron(P, Op)
+                return Q(sum(v[i] * M[i][j] * v[j] for i in range(4) for j in range(4)), norm_sq)
+
+            require(expect(I, I) == expect(Z, Z) == 1)
+            require(expect(I, Z) == expect(Z, I) == 1 - attenuation)
+            require(expect(I, X) == expect(X, I) == expect(X, Z) == expect(Z, X) == 0)
+            require(expect(X, X) == sign * gain)
             # Equal-bit and unequal-bit amplitudes before the common normalization.
-            lo, hi = m-n*sign, m+n*sign
-            require(lo**2+hi**2 == 2*norm_sq)
-            require(Q(lo*hi, norm_sq) == 1-attenuation)
-            require(Q(hi**2, norm_sq) == 1+sign*gain)
-    print("All 261 profiles, Schmidt signs, polarizations and transverse correlations passed")
+            lo, hi = m - n * sign, m + n * sign
+            require(lo**2 + hi**2 == 2 * norm_sq)
+            require(Q(lo * hi, norm_sq) == 1 - attenuation)
+            require(Q(hi**2, norm_sq) == 1 + sign * gain)
+    print(f"All {len(R.indices)} profiles, Schmidt signs, polarizations and transverse correlations passed")
+
 
 def clocks():
     # Enumerate every weighted order on a graph with a triangle, a path
     # and disjoint edges. Compare local winners with the marginal formula.
-    weights = {(0,1):2, (0,2):5, (1,2):3, (1,3):7, (2,4):1, (3,4):4}
+    weights = {(0, 1): 2, (0, 2): 5, (1, 2): 3, (1, 3): 7, (2, 4): 1, (3, 4): 4}
     incident = {e: {f for f in weights if set(e) & set(f)} for e in weights}
     total = Q(0)
-    marginal = dict.fromkeys(weights,Q(0))
+    marginal = dict.fromkeys(weights, Q(0))
     for order in permutations(weights):
         p, left = Q(1), sum(weights.values())
         seen, won = set(), set()
         for e in order:
-            p *= Q(weights[e],left)
+            p *= Q(weights[e], left)
             left -= weights[e]
             if not (seen & incident[e]):
                 require(not (won & incident[e]))
@@ -78,28 +86,38 @@ def clocks():
         total += p
         for e in won:
             marginal[e] += p
-    require(total==1)
+    require(total == 1)
     for e, w in weights.items():
-        a,b = (Q(w,sum(x for f,x in weights.items() if i in f)) for i in e)
-        require(marginal[e]==a*b/(a+b-a*b))
+        a, b = (Q(w, sum(x for f, x in weights.items() if i in f)) for i in e)
+        require(marginal[e] == a * b / (a + b - a * b))
     print("All weighted orders and local winning marginals passed")
 
+
 def algebra():
-    # The affine fees pay for the product of two different losses by
-    # delta*(a+b) >= 2*a*b, including unmatched endpoints (loss zero).
-    for a,b in product([R.loss[i] for i in (0,1,125,259,260)] + [R.delta], repeat=2):
-        for t,ex in product([Q(-1),Q(1)], [Q(0),Q(1)]):
-            base = alpha*(1+t)-1
-            lhs = (a+b-a*b)*(base+ex)
-            rhs = (a+b)*R.cost(t)+(1-R.theta)*ex
-            parts = ((2*R.delta-a-b+a*b)*ex, a*b*(base+(1-t)/2),
-                     (R.delta*(a+b)-2*a*b)*(1-t)/4)
-            require(min(parts) >= 0 and rhs-lhs == sum(parts))
+    # Per-profile quadratic fees pay for the product of two different losses
+    # via (a - b)^2 * (1 - t) / 4 >= 0, including unmatched endpoints (loss zero).
+    for a, b in product([R.loss[i] for i in (0, 1, 130, 268, 269)] + [R.delta], repeat=2):
+        for t, ex in product([Q(-1), Q(1)], [Q(0), Q(1)]):
+            base = R.alpha * (1 + t) - 1
+            lhs = (a + b - a * b) * (base + ex)
+            rhs = R.charge(a, t) + R.charge(b, t) + (1 - R.theta) * ex
+            parts = ((2 * R.delta - a - b + a * b) * ex, a * b * (base + (1 - t) / 2),
+                     (a - b)**2 * (1 - t) / 4)
+            require(min(parts) >= 0 and rhs - lhs == sum(parts))
+    # ZZ Schur vertex completion identity.
+    for y in (Q(0), Q(1, 3), Q(1)):
+        for s in (Q(-1), Q(0), Q(1, 2)):
+            b_sq = s * s + Q(1, 5)
+            res = ((y - s)**2 + b_sq - s**2) / (1 + y)
+            lhs = R.h0**2 * y + (2 * R.h0 * R.tau(y) / (1 + y)) * s
+            rhs = R.h0**2 * res + R.zz_cost(y) / (1 + y)
+            gap = ((R.h0 * (y - s) + R.tau(y))**2 + R.h0**2 * (b_sq - s**2)) / (1 + y)
+            require(gap >= 0 and rhs - lhs == gap)
     # Moving the center in the covariance bound needs no division by 1-z^2.
-    for u,v,z,h in product([Q(k,3) for k in range(-3,4)], repeat=4):
-        require((h+4*v*v)*(h*(1-z*z)-4*u*u)+(4*u*v+z*h)**2
-                == h*(h+4*v*v-4*(u-v*z)**2))
-    print("Signed loss and covariance identities passed")
+    for u, v, z, h in product([Q(k, 3) for k in range(-3, 4)], repeat=4):
+        require((h + 4 * v * v) * (h * (1 - z * z) - 4 * u * u) + (4 * u * v + z * h)**2
+                == h * (h + 4 * v * v - 4 * (u - v * z)**2))
+    print("Per-profile signed loss, ZZ Schur vertex identity and covariance identities passed")
 
 
 def audit_cover(root):
@@ -108,118 +126,144 @@ def audit_cover(root):
     terms = series()
 
     @lru_cache(None)
-    def phase(l,h):
-        lo, hi = Q(l,U)-1, Q(h,U)-1
+    def phase(l, h):
+        lo, hi = Q(l, U) - 1, Q(h, U) - 1
         absolute = R.curve(max(Q(0), lo, -hi))
         bounds = []
         if lo <= 0:
-            bounds.append((1-alpha)*(1+lo))
+            bounds.append((1 - R.alpha) * (1 + lo))
         if hi >= 0:
-            start = max(Q(0),lo)
-            r = max(start,min(Q(6171,10000),hi))
-            value = sum(a*r**j for j,a in enumerate(terms))
-            slope = sum(j*a*r**(j-1) for j,a in enumerate(terms) if j)
-            bounds.append(max(0, value + min(slope*(t-r) for t in (start,hi))))
-        return absolute, R.J*R.theta*min(bounds)
+            start = max(Q(0), lo)
+            r = max(start, min(Q(6164, 10000), hi))
+            value = sum(a * r**j for j, a in enumerate(terms))
+            slope = sum(j * a * r**(j - 1) for j, a in enumerate(terms) if j)
+            bounds.append(max(0, value + min(slope * (t - r) for t in (start, hi))))
+        return absolute, R.J * R.theta * min(bounds)
 
     @lru_cache(None)
-    def star(l,h):
-        lo, hi = Q(l,U), Q(h,U)
+    def star(l, h):
+        lo, hi = Q(l, U), Q(h, U)
+
         def B(y):
-            return 2*(R.gamma-R.c)*(1+y)-R.L*(1-y)
-        # Bernstein coefficients of the numerator and denominator quadratics.
-        ratios, centers = [], []
-        for a,b in ((lo,lo),(lo,hi),(hi,hi)):
-            p = (1-R.c)*alpha*(1+a)*(1+b)-R.gamma*(1+(a+b)/2)-R.L*(a+b)/2
+            return 2 * (R.gamma - R.c) * (1 + y) - R.L * (1 - y)
+
+        def P_pol(a, b):
+            return ((1 - R.c) * R.alpha * (1 + a) * (1 + b)
+                    - (R.t0 + (R.h0 + R.t1) * a) * (R.t0 + (R.h0 + R.t1) * b)
+                    - R.h0**2 * (a + b) / 2
+                    - R.gamma * (1 + (a + b) / 2) - R.L * (a + b) / 2)
+
+        centers = []
+        for a, b in ((lo, lo), (lo, hi), (hi, hi)):
+            p = P_pol(a, b)
             require(p > 0)
-            ratios.append(B(a)*B(b)/(4*p))
-            centers.append(4*p/(B(a)+B(b)))
-        low = max(Q(1,4),min(ratios)-R.L)
-        high = min(R.L,max(Q(1,4),max(ratios)-R.L))
-        center = min(B(lo)/(2*(R.L+Q(1,4))),min(centers))
-        return 2*high/(1+lo), 4*low/(1+hi), center
+            centers.append(4 * p / (B(a) + B(b)))
+        ratios4 = []
+        for a, b, c in ((lo, lo, lo), (lo, lo, hi), (lo, hi, hi), (hi, hi, hi)):
+            n3 = B(a) * B(b) + B(a) * B(c) + B(b) * B(c) - 4 * R.L * (P_pol(a, b) + P_pol(a, c) + P_pol(b, c))
+            d3 = (1 + a) * P_pol(b, c) + (1 + b) * P_pol(a, c) + (1 + c) * P_pol(a, b)
+            require(d3 > 0)
+            ratios4.append(n3 / d3)
+        up = min(2 * R.L / (1 + lo), max(Q(1, 2) / (1 + lo), max(ratios4) / 2))
+        low_s = max(Q(1) / (1 + hi), min(ratios4))
+        center_lo = min(B(lo) / (2 * (R.L + Q(1, 4))), min(centers))
+        center_hi = min(B(hi) / (2 * (R.L + Q(1, 4))), max(centers))
+        z_lo = 4 * R.zeta(hi)
+        return up, low_s, center_lo, center_hi, z_lo
 
     @lru_cache(None)
-    def cap(l,h,t):
-        lo, hi, t = Q(l,U), Q(h,U), Q(t,U)-1
-        if hi*t == 1:
+    def cap(l, h, t):
+        lo, hi, t = Q(l, U), Q(h, U), Q(t, U) - 1
+        if hi * t == 1:
             return Q(1)
-        return min((1+hi)/2, max((1-a*b+Q(4,100000))/(2-(a+b)*t)
-            for a,b in ((lo,lo),(lo,hi),(hi,hi))))
+        return min((1 + hi) / 2, max((1 - a * b + Q(4, 100000)) / (2 - (a + b) * t)
+            for a, b in ((lo, lo), (lo, hi), (hi, hi))))
 
-    def leaf(box,k,f,g):
-        (l,h), y, v, (u,a), (w,b) = box
+    def endpoint_charge_up(s, y_up, q_lo, q_hi):
+        uc = R.unit_cost(s, y_up)
+        return uc / q_lo if uc >= 0 else uc / q_hi
+
+    def leaf(box, k, f, g, neg):
+        (l, h), y, v, (u, a), (w, b) = box
         require(k in R.indices)
-        u,w = Q(max(u,w),U), Q(w,U)
-        Y,V = Q(y[1],U), Q(v[1],U)
-        m = Y*V
-        a = min(Q(a,U), cap(*y,h), m/w if w else 1)
-        b = min(Q(b,U), a, cap(*v,h), m/u if u else 1)
-        if u>a or w>b or u*w>m:
+        u, w = Q(max(u, w), U), Q(w, U)
+        Y, V = Q(y[1], U), Q(v[1], U)
+        m = Y * V
+        a = min(Q(a, U), cap(*y, h), m / w if w else 1)
+        b = min(Q(b, U), a, cap(*v, h), m / u if u else 1)
+        if u > a or w > b or u * w > m:
             return
-        A,d,x = star(*y)
-        B,e,z = star(*v)
-        owed = A*a+B*b-4*R.c
+        A, d, x, x_hi, zy = star(*y)
+        B, e, z, _, zv = star(*v)
+        owed = A * a + B * b - (4 * R.c + zy + zv)
         if owed <= 0 and not (f or g):
             return
-        absolute, cash = phase(l,h)
-        spec = 0
+        absolute, cash = phase(l, h)
+        spec = Q(0)
         if k and u and w:
-            cost = max(0,R.cost(Y)/u)+max(0,R.cost(V)/w)-2*R.cost(Q(l,U)-1)
-            score = max(0,R.boost[k]*absolute-R.loss[k]*cost)
-            cash += R.J*(1-R.rho)*u*w/(u+w-u*w)*score
-            spec = R.J*R.rho*score
-        # Both branches of the inner maximum in Refined.deficit.
-        f,g = Q(f,U),Q(g,U)
-        fee = f*f/(4*d)+g*g/(4*e)
-        bill = a*f+b*g
-        if max(fee+bill/2, owed+fee-x*f-z*g+max(0,bill-spec)) > cash:
-            raise ArithmeticError(f"unpaid cover leaf {box}, index {k}, multipliers {f}, {g}")
+            s = R.loss[k]
+            cost = endpoint_charge_up(s, Y, u, a) + endpoint_charge_up(s, V, w, b) - 2 * R.unit_cost(s, Q(l, U) - 1)
+            score = max(Q(0), R.boost[k] * absolute - s * cost)
+            cash += R.J * (1 - R.rho) * u * w / (u + w - u * w) * score
+            spec = R.J * R.rho * score
+        f, g = Q(f, U), Q(g, U)
+        fee = f * f / (4 * d) + g * g / (4 * e)
+        if not neg:
+            bill = a * f + b * g
+            lhs = max(fee + bill / 2, owed + fee - x * f - z * g + max(0, bill - spec))
+        else:
+            require(a * f <= w * g)
+            bill = b * g - u * f
+            lhs = max(fee + bill / 2, owed + fee + x_hi * f - z * g + max(0, bill - spec))
+        if lhs > cash:
+            raise ArithmeticError(f"unpaid cover leaf {box}, index {k}, multipliers {f}, {g}, neg={neg}")
 
-    def split(box,axis,pivot):
-        i = axis-3
-        lo,hi = box[i]
+    def split(box, axis, pivot):
+        i = axis - 3
+        lo, hi = box[i]
         require(lo < pivot < hi)
-        return (box[:i]+(pair,)+box[i+1:] for pair in ((lo,pivot),(pivot,hi)))
+        return (box[:i] + (pair,) + box[i + 1:] for pair in ((lo, pivot), (pivot, hi)))
 
-    def decode(box,depth,code):
+    def decode(box, depth, code):
         require(depth > 0)
         tag = code & 7
         if tag < 3:
-            width = (3,12,60)[tag]
-            witness = code % (1<<width)
-            leaf(box,(witness>>3)&511,(witness>>12)&0xffffff,witness>>36)
-            return width,1
-        left,right = split(box,tag,(code>>3)&0x1fffff)
-        width,n = decode(left,depth-1,code>>40)
-        require(width == ((code>>24)&0xffff))
-        tail,m = decode(right,depth-1,code>>(40+width))
-        return 40+width+tail,n+m
+            width = (3, 12, 61)[tag]
+            witness = code % (1 << width)
+            leaf(box, (witness >> 3) & 511, (witness >> 12) & 0xffffff,
+                 (witness >> 36) & 0xffffff, bool(witness >> 60))
+            return width, 1
+        left, right = split(box, tag, (code >> 3) & 0x1fffff)
+        width, n = decode(left, depth - 1, code >> 40)
+        require(width == ((code >> 24) & 0xffff))
+        tail, m = decode(right, depth - 1, code >> (40 + width))
+        return 40 + width + tail, n + m
 
     # Check that every join in FullCover.lean uses the two indicated subboxes.
     def parse_box(data):
-        coords = list(map(int,data.split(',')))
+        coords = list(map(int, data.split(',')))
         require(len(coords) == 10)
-        return tuple(zip(coords[::2],coords[1::2]))
+        return tuple(zip(coords[::2], coords[1::2]))
+
     trees = {}
     pattern = r"theorem (\w+) : Cover ⟨([0-9,]+)⟩ :=\s+Cover\.verified (\d+) (0x[0-9a-f]+)"
-    for path in sorted((root/"Coverage").glob("Part*.lean")):
-        for name,data,depth,code in re.findall(pattern,path.read_text()):
+    for path in sorted((root / "Coverage").glob("Part*.lean")):
+        for name, data, depth, code in re.findall(pattern, path.read_text()):
             box = parse_box(data)
-            width,n = decode(box,int(depth),int(code,16))
-            require(int(code,16) < 1<<width and name not in trees)
-            trees[name] = box,n
-    text = (root/"FullCover.lean").read_text()
+            width, n = decode(box, int(depth), int(code, 16))
+            require(int(code, 16) < 1 << width and name not in trees)
+            trees[name] = box, n
+    text = (root / "FullCover.lean").read_text()
     pattern = r"theorem (\w+) : Cover ⟨([0-9,]+)⟩ :=\s+Cover\.join (\d+) (\d+) (\w+) (\w+)"
-    for name,data,axis,pivot,left,right in re.findall(pattern,text):
+    for name, data, axis, pivot, left, right in re.findall(pattern, text):
         box = parse_box(data)
-        x,n = trees.pop(left)
-        y,m = trees.pop(right)
-        require((x,y) == tuple(split(box,int(axis),int(pivot))) and name not in trees)
-        trees[name] = box,n+m
-    root_name = re.search(r"theorem full_cover : Cover root := (\w+)",text)[1]
-    require(trees == {root_name: (((0,2*U),)+((0,U),)*4, 93182)})
-    print("All 93,182 leaves and their joins passed the rational replay")
+        x, n = trees.pop(left)
+        y, m = trees.pop(right)
+        require((x, y) == tuple(split(box, int(axis), int(pivot))) and name not in trees)
+        trees[name] = box, n + m
+    root_name = re.search(r"theorem full_cover : Cover root := (\w+)", text)[1]
+    require(trees == {root_name: (((0, 2 * U),) + ((0, U),) * 4, 211054)})
+    print("All 211,054 leaves and their joins passed the rational replay")
 
 
 def legacy_strips(root):
@@ -227,8 +271,8 @@ def legacy_strips(root):
     from verify import c
     from refinement import ROWS
 
-    lean = (root/"QuantumXY"/"Bands.lean").read_text()
-    phase = (root/"QuantumXY"/"Phase.lean").read_text()
+    lean = (root / "QuantumXY" / "Bands.lean").read_text()
+    phase = (root / "QuantumXY" / "Phase.lean").read_text()
     strips = re.findall(r"^lemma strip(\d+) : Strip (.*?) (true|false) := by", lean, re.M | re.S)
     require(len(strips) == len(ROWS))
     for i, row in enumerate(ROWS):
@@ -242,8 +286,8 @@ def legacy_strips(root):
         index, body, low = strips[i]
         require(int(index) == i and (low == "true") == (q <= 30))
         require(r == (-3 if p < 0 else 0 if p == 0 else 3))
-        v = 4*c*10**7+100*a+min(b*p, b*q)
-        vv = 4*c*10**7+100*a+b*q
+        v = 4 * c * 10**7 + 100 * a + min(b * p, b * q)
+        vv = 4 * c * 10**7 + 100 * a + b * q
         numerators = (p, q, h, k, a, b, r, l, ll, j, jj, v, vv)
         scales = (100, 100, 10000, 10000, 100000, 100000, 5, 100, 100, 100, 100, 10**7, 10**7)
         require(body.split() == [f"({num}/{den})" for num, den in zip(numerators, scales)])
@@ -280,16 +324,16 @@ def audit_regressions():
     import subprocess
     import sys
     root = Path(__file__).resolve().parent
-    names = re.findall(r"^#print axioms (\S+)", (root/"Axioms.lean").read_text(), re.M)
+    names = re.findall(r"^#print axioms (\S+)", (root / "Axioms.lean").read_text(), re.M)
     modules = ["QuantumXY"] + [
         ".".join(p.relative_to(root).with_suffix("").parts)
-        for p in sorted((root/"QuantumXY").rglob("*.lean"))
+        for p in sorted((root / "QuantumXY").rglob("*.lean"))
     ]
     clean = "".join(f"'{name}' depends on axioms: [propext]\n" for name in names)
     clean += "".join(f"Audited module {name} declarations 1\n" for name in modules)
 
     def check(report, error=None):
-        p = subprocess.run([sys.executable, str(root/"check_axioms.py")],
+        p = subprocess.run([sys.executable, str(root / "check_axioms.py")],
                            input=report, capture_output=True, text=True)
         if p.returncode != (1 if error else 0):
             raise AssertionError(p.stderr or f"checker accepted malformed report: {error}")
@@ -304,13 +348,14 @@ def audit_regressions():
     check(clean.replace("[propext]", "[extraAxiom]", 1), "Quot.sound: extraAxiom")
     print("Axiom report rejects missing modules and unapproved dependencies")
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     root = Path(__file__).resolve().parent
     pauli()
     pair()
     clocks()
     algebra()
-    audit_cover(root/"QuantumXY")
+    audit_cover(root / "QuantumXY")
     legacy_strips(root)
     article_regressions()
     audit_regressions()

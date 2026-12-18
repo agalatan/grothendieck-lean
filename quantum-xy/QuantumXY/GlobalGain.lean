@@ -9,7 +9,7 @@ noncomputable section
 namespace QuantumXY.Refined
 
 def Paid (t y v q r : ℝ) : Prop :=
-  ∃ f g : ℝ, 0 ≤ f ∧ 0 ≤ g ∧
+  ∃ f g : ℝ, 0 ≤ f*q + g*r ∧
     deficit y v q r (W q r t (score t q r y v)) (S (score t q r y v)) f g = 0
 
 def Uniform : Prop :=
@@ -22,17 +22,20 @@ private lemma swap_deficit (t y v q r f g : ℝ) :
     deficit y v q r (W q r t (score t q r y v)) (S (score t q r y v)) f g =
     deficit v y r q (W r q t (score t r q v y)) (S (score t r q v y)) g f := by
   have hs : score t q r y v = score t r q v y := by
-    unfold score bid
-    rw [add_comm (cost y/q)]
+    unfold score
+    congr 1
+    funext k
+    unfold bid
+    rw [add_comm (charge (lossK k) y / q)]
   have hw : race q r = race r q := by unfold race; rw [mul_comm q r, add_comm q r]
   unfold deficit W
-  rw [hs, hw, add_comm (price y q), add_comm (f*q), sub_right_comm _ (f*slope y q),
-    add_right_comm _ (fee y q f)]
+  rw [hs, hw, add_comm (price y q), add_right_comm c (zeta y) (zeta v),
+    add_comm (f*q), sub_right_comm _ (f*slope y q), add_right_comm _ (fee y q f)]
 
 /-- Reversing an edge also reverses its two witnesses. -/
 theorem Paid.symm {t y v q r : ℝ} (h : Paid t y v q r) : Paid t v y r q := by
-  obtain ⟨f,g,hf,hg,h⟩ := h
-  exact ⟨g,f,hg,hf,(swap_deficit t v y r q g f).trans h⟩
+  obtain ⟨f, g, hbill, h⟩ := h
+  exact ⟨g, f, by linarith only [hbill], (swap_deficit t v y r q g f).trans h⟩
 
 private lemma triangle_slack {y q t e : ℝ} (h : EndPoint y q t e) (he : e ≤ 1/100000) :
     2*q*(1-y*t) ≤ 1-y^2 + 4/100000 := by
@@ -52,27 +55,29 @@ zero multipliers suffice, charging at most four units to the two endpoints. -/
 private lemma local_gain (cert : Uniform) {t y v q r e d : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (hy : EndPoint y q t e) (hv : EndPoint v r t d)
     (hm : q*r ≤ y*v) (hw : 0 ≤ W q r t (score t q r y v)) :
-    ∃ f g : ℝ, 0 ≤ f ∧ 0 ≤ g ∧
+    ∃ f g : ℝ, 0 ≤ f*q + g*r ∧
       deficit y v q r (W q r t (score t q r y v)) (S (score t q r y v)) f g ≤
         400000*(e+d) := by
   rcases le_total (e+d) (1/100000) with h | h
-  · obtain ⟨f,g,hf,hg,he⟩ := cert t y v q r ht ht' hy.y0 hy.y1 hv.y0 hv.y1 hy.q0 hv.q0 hm
+  · obtain ⟨f, g, hbill, he⟩ := cert t y v q r ht ht' hy.y0 hy.y1 hv.y0 hv.y1 hy.q0 hv.q0 hm
       (by linarith only [hy.cap]) (by linarith only [hv.cap])
       (triangle_slack hy (by linarith only [h,hv.e0]))
       (triangle_slack hv (by linarith only [h,hy.e0]))
-    refine ⟨f,g,hf,hg,he.le.trans ?_⟩
+    refine ⟨f, g, hbill, he.le.trans ?_⟩
     exact mul_nonneg (by norm_num) (add_nonneg hy.e0 hv.e0)
   have hs : 0 ≤ S (score t q r y v) :=
     mul_nonneg (by norm_num [S,J,c,ρ] : 0 ≤ J*ρ) (score_nonneg _ _ _ _ _)
   have hz : 0 ≤ 400000*(e+d) := by linarith only [h]
-  refine ⟨0,0,le_rfl,le_rfl,?_⟩
+  refine ⟨0, 0, by simp, ?_⟩
   simp only [deficit, fee, zero_mul, mul_zero, zero_pow (by decide : 2 ≠ 0),
     zero_div, add_zero, sub_zero, zero_sub, max_eq_left (neg_nonpos.mpr hs)]
   apply max_le hz
   rw [sub_le_iff_le_add, max_le_iff]
   refine ⟨add_nonneg hz hw, ?_⟩
+  have hzy := (zeta_bounds hy.y0 hy.y1).1
+  have hzv := (zeta_bounds hv.y0 hv.y1).1
   unfold c
-  linarith only [price_bound hy, price_bound hv, hw, h]
+  linarith only [price_bound hy, price_bound hv, hzy, hzv, hw, h]
 
 variable {V H R : Type*} [Fintype V] [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup R] [InnerProductSpace ℝ R]
@@ -81,23 +86,29 @@ variable {V H R : Type*} [Fintype V] [NormedAddCommGroup H] [InnerProductSpace �
 are used together. The diagonal has zero weight. -/
 private lemma remainder_bound (cert : Uniform) {G : Graph V} {v w : V → R} {y : V → ℝ}
     (loopless : ∀ i, G.q i i = 0) (D : G.Dual y w) (hv : ∀ i, ‖v i‖ = 1) :
-    ∃ f : V → V → ℝ, (∀ i j, 0 ≤ f i j) ∧
+    ∃ f : V → V → ℝ, (∀ i j, 0 ≤ f i j * G.q i j + f j i * G.q j i) ∧
       remainder G y v (dualScore G y v) f ≤ 800000*mean G.μ (G.err y v) := by
   classical
   have hw := cash_nonneg G hv (σ := dualScore G y v) (fun _ _ ↦ score_nonneg _ _ _ _ _)
   have hrev (i j : V) : EndPoint (y j) (G.q j i) (corr v i j) (G.err y v j) := by
     rw [show corr v i j = corr v j i by unfold corr; rw [real_inner_comm]]
     exact D.endpoint hv j i
-  choose p q hp hq h using fun i j ↦
+  choose p q hbill h using fun i j ↦
     local_gain cert (corr_bounds hv i j).1 (corr_bounds hv i j).2
       (D.endpoint hv i j) (hrev i j) (D.minor i j) (hw i j)
   let r := Fintype.equivFin V
   let f := fun i j ↦ if r i < r j then p i j else q j i
   refine ⟨f, fun i j ↦ ?_, ?_⟩
-  · unfold f
-    split
-    · exact hp i j
-    · exact hq j i
+  · by_cases hij : i = j
+    · subst j
+      simp [loopless]
+    have hn : r i ≠ r j := fun he ↦ hij (r.injective he)
+    dsimp only [f]
+    rcases lt_or_gt_of_ne hn with hl | hl
+    · rw [ite_eq_left hl, ite_eq_right (not_lt.mpr hl.le)]
+      exact hbill i j
+    · rw [ite_eq_right (not_lt.mpr hl.le), ite_eq_left hl]
+      linarith only [hbill j i]
   have ht : G.arc (fun i j ↦ 400000*(G.err y v i + G.err y v j)) =
       800000*mean G.μ (G.err y v) := by
     rw [Graph.arc_mul, Graph.arc_add, G.left, G.right]
@@ -130,7 +141,7 @@ theorem global_gain (cert : Uniform) (P : Pauli V H) (G : Graph V)
     (hv : G.Primal v (1/10^22)) (a b : Matching G)
     (ha : ∀ d : Matching G, d.mass ≤ a.mass)
     (hb : ∀ d : Matching G, d.profit (Matching.net G v) ≤ b.profit (Matching.net G v)) :
-    7301/10000 * G.energy g ≤ (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
+    7336/10000 * G.energy g ≤ (1-c)*b.energy v + c*(1+2*a.mass) - 1/10^6 := by
   obtain ⟨w,D⟩ := G.exists_dual hμ loopless
   have gap := hv.2 w D.unit
   rw [D.value] at gap
@@ -152,13 +163,18 @@ theorem global_gain (cert : Uniform) (P : Pauli V H) (G : Graph V)
   have hspec := P.spectral G loopless (m := a.mass) ha hψ
   simp only [P.expectation hg, neg_mul, neg_neg] at hspec
   have hspin := P.spin G hψ hg loopless hspec
+  obtain ⟨u, hu_norm, hu_inner⟩ := Graph.compress (fun i ↦ P.J i ψ)
+  have hu : ∀ i, ‖u i‖ = 1 := fun i ↦ (hu_norm i).trans ((P.normJ i ψ).trans hψ)
+  have hzu : corr u = P.z ψ := by
+    ext i j
+    simp only [corr, Pauli.z, hu_inner]
   have hσ (i j : V) : 0 ≤ dualScore G (G.localX w) v i j := score_nonneg _ _ _ _ _
   obtain ⟨d,hd⟩ := Matching.maximum G (dualScore G (G.localX w) v)
   obtain ⟨p,hclock⟩ := Matching.pack G (dualScore G (G.localX w) v)
   simp only [max_eq_left (hσ _ _)] at hclock
   have hsing := P.singlet_profit G loopless hψ hg hσ (dualScore_symm G _ _) (b := d) hd
   obtain ⟨f,hf,hr⟩ := remainder_bound cert loopless D hv.1
-  have hgain := gain_bound P hψ hg loopless hspin D hv.1 gap hσ hf
+  have hgain := gain_bound P hψ hg loopless hspin D hu hzu hv.1 gap hσ hf
     (hclock.trans (hd p)) hsing
   have hnet := score_transfer G (G.localX w) v b d loopless hv.1 hb
   have herr := (D.stability hv.1 gap).trans (show Real.sqrt (2*(1/10^22)) ≤ 3/(2*10^11)

@@ -18,17 +18,20 @@ variable (m : V → V → ℤ)
 def angle (i j : V) : ℚ := -∑ k, Chord.decode i (m i) k * Chord.decode j (m j) k
 def localMean (i : V) := ∑ j, transition w i j * angle m i j
 
-def fee (t : ℚ) := 9349/10000*(1+t)-1+127/1000*(1-t)/4
+def unitCost (s t : ℚ) := 9334/10000*(1+t)-1+s*(1-t)/4
+def charge (s t : ℚ) := s * unitCost s t
 
-def curve (t : ℚ) := 6366/10000*(1+t^2/3+4*t^4/45+64*t^6/1575)
+def curve (t : ℚ) :=
+  6366197/10000000*(1+t^2/3+4*t^4/45+64*t^6/1575+256*t^8/11025+16384*t^10/1091475)
 
-def lossK (k : Fin 261) : ℚ := 2*(k.val:ℚ)^2 / (1000000+(k.val:ℚ)^2)
-def boostK (k : Fin 261) : ℚ := 2000*(k.val:ℚ) / (1000000+(k.val:ℚ)^2)
+def lossK (k : Fin 270) : ℚ := 2*(k.val:ℚ)^2 / (1000000+(k.val:ℚ)^2)
+def boostK (k : Fin 270) : ℚ := 2000*(k.val:ℚ) / (1000000+(k.val:ℚ)^2)
 
-def offer (i j : V) (k : Fin 261) : ℚ :=
-  boostK k * curve (angle m i j) - lossK k *
-    (fee (localMean w m i)/transition w i j + fee (localMean w m j)/transition w j i -
-      2*fee (angle m i j))
+def offer (i j : V) (k : Fin 270) : ℚ :=
+  boostK k * curve (angle m i j) -
+    (charge (lossK k) (localMean w m i)/transition w i j +
+      charge (lossK k) (localMean w m j)/transition w j i -
+      2*charge (lossK k) (angle m i j))
 
 def score (i j : V) := Finset.univ.sup' Finset.univ_nonempty (offer w m i j)
 def chosen (i j : V) := Matching.firstBest (offer w m i j)
@@ -61,14 +64,14 @@ theorem angle_eq (i j : V) : (angle m i j : ℝ) = corr (Chord.rows m) i j := by
 
 lemma offer_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
     (hs : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
-    (i j : V) (k : Fin 261) :
+    (i j : V) (k : Fin 270) :
     (offer w m i j k : ℝ) = Matching.offer G (Chord.rows m) i j k := by
   have he (l : V) : (localMean w m l : ℝ) = G.localX (Chord.rows m) l := by
     simp only [localMean,Rat.cast_sum,Rat.cast_mul,transition_eq hw h hs,angle_eq,
       Graph.localX,mean]
-  simp only [offer,fee,curve,lossK,boostK,Rat.cast_sub,Rat.cast_mul,Rat.cast_div,Rat.cast_add,
-    Rat.cast_pow,angle_eq,he,transition_eq hw h hs,Matching.offer,Refined.bid,Refined.cost,
-    Refined.Cert.curve,Refined.lossK,Refined.boostK,Refined.δ,α]
+  simp only [offer,charge,unitCost,curve,lossK,boostK,Rat.cast_sub,Rat.cast_mul,Rat.cast_div,
+    Rat.cast_add,Rat.cast_pow,angle_eq,he,transition_eq hw h hs,Matching.offer,Refined.bid,
+    Refined.charge,Refined.unitCost,Refined.Cert.curve,Refined.lossK,Refined.boostK,Refined.α]
   push_cast
   rfl
 
@@ -85,7 +88,7 @@ theorem score_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
 theorem chosen_eq (hw : ∀ i j, (w i j : ℝ) = W.w i j) (h : 0 < W.total)
     (hs : ∀ e : V × V, W.padded.total * Refined.weight G e = W.padded.w e.1 e.2)
     (i j : V) : chosen w m i j = Matching.chosen G (Chord.rows m) i j := by
-  have min_congr {s t : Finset (Fin 261)} {hs : s.Nonempty} {ht : t.Nonempty}
+  have min_congr {s t : Finset (Fin 270)} {hs : s.Nonempty} {ht : t.Nonempty}
       (he : s = t) : s.min' hs = t.min' ht := by
     subst t
     rfl

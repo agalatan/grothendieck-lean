@@ -1,29 +1,45 @@
 import QuantumXY.Deficit
 import QuantumXY.CertBase
 
-/-! Integer enclosures for one endpoint of an edge. On [l,h] the three
-Bernstein coefficients of each quadratic are its symmetric polar form
-at (l,l), (l,h) and (h,h). All rounding is postponed until division. -/
+/-! Integer enclosures for one endpoint of an edge. On [l,h] quadratic polynomials
+use their symmetric polar form at (l,l), (l,h), (h,h), while 2K(y)/(1+y) and
+4K(y)/(1+y) use the four-point cubic Bernstein form on [l,h]. -/
 namespace QuantumXY.Refined.Cert
 
 private def pNum (a b : ℕ) : ℕ :=
-  64555*U*U + 39610*U*(a+b) + 794665*a*b
+  915868*U*U + 659333*U*(a+b) + 8325838*a*b
 
-private def bNum (a : ℕ) : ℕ := 380220*U + 1940220*a
+private def bNum (a : ℕ) : ℕ := 478220*U + 2024220*a
 
-private def ratioAt (a b : ℕ) : ℕ := bNum a * bNum b / (4*pNum a b)
-private def centerAt (a b : ℕ) : ℕ := 4*pNum a b / (bNum a + bNum b)
+private def centerAt (a b : ℕ) : ℕ := 4*pNum a b / (10*(bNum a + bNum b))
 
-private def hiK (l h : ℕ) : ℕ :=
-  min 780000 (max 250000 (1 + max (ratioAt l l) (max (ratioAt l h) (ratioAt h h)) - 780000))
+private def n3 (a b c : ℕ) : ℕ :=
+  10*U*(bNum a * bNum b + bNum a * bNum c + bNum b * bNum c)
 
-private def loK (l h : ℕ) : ℕ :=
-  max 250000 (min (ratioAt l l) (min (ratioAt l h) (ratioAt h h)) - 780000)
+private def m3 (a b c : ℕ) : ℕ :=
+  4*773000*U*(pNum a b + pNum a c + pNum b c)
 
-def upper (l h : ℕ) : ℕ := 1 + 2 * hiK l h * U / (U+l)
-def lower (l h : ℕ) : ℕ := 4 * loK l h * U / (U+h)
+private def d3 (a b c : ℕ) : ℕ :=
+  (U+a)*pNum b c + (U+b)*pNum a c + (U+c)*pNum a b
+
+private def uAt (a b c : ℕ) : ℕ := 1 + (n3 a b c - m3 a b c) / (2*d3 a b c)
+private def lAt (a b c : ℕ) : ℕ := (n3 a b c - m3 a b c) / d3 a b c
+
+def upper (l h : ℕ) : ℕ :=
+  min (1 + 2*773000*U/(U+l)) (max (1 + 2*250000*U/(U+l))
+    (max (uAt l l l) (max (uAt l l h) (max (uAt l h h) (uAt h h h)))))
+
+def lower (l h : ℕ) : ℕ :=
+  max (4*250000*U/(U+h))
+    (min (lAt l l l) (min (lAt l l h) (min (lAt l h h) (lAt h h h))))
+
 def mid (l h : ℕ) : ℕ :=
-  min (bNum l / 2060000) (min (centerAt l l) (min (centerAt l h) (centerAt h h)))
+  min (bNum l / 2046000) (min (centerAt l l) (min (centerAt l h) (centerAt h h)))
+
+def midHi (l h : ℕ) : ℕ :=
+  min (1 + bNum h / 2046000) (1 + max (centerAt l l) (max (centerAt l h) (centerAt h h)))
+
+def fourZetaLo (h : ℕ) : ℕ := (111210*U - 56430*h) / (U+h)
 
 -- Adding one to both numerator and denominator is safe since q ≤ 1.
 -- This includes the singular endpoint y = t = 1.
@@ -79,15 +95,30 @@ private lemma quadratic_in (f : ℝ → ℝ → ℝ) (sym : ∀ a b, f a b = f b
     ((sym y l) ▸ affine_in (fun a ↦ f a l) (fun a b t ↦ aff a b t l) hl hh u mid')
     ((sym y h) ▸ affine_in (fun a ↦ f a h) (fun a b t ↦ aff a b t h) hl hh v w)
 
+private lemma cubic_in (f : ℝ → ℝ → ℝ → ℝ)
+    (sym12 : ∀ a b c, f a b c = f b a c) (sym23 : ∀ a b c, f a b c = f a c b)
+    (aff : ∀ a b t u v, f ((1-t)*a+t*b) u v = (1-t)*f a u v+t*f b u v)
+    {l h y : ℝ} (hl : l ≤ y) (hh : y ≤ h)
+    (h0 : 0 ≤ f l l l) (h1 : 0 ≤ f l l h) (h2 : 0 ≤ f l h h) (h3 : 0 ≤ f h h h) :
+    0 ≤ f y y y := by
+  have hl_yy : 0 ≤ f y y l := quadratic_in (fun a b ↦ f a b l)
+    (fun a b ↦ sym12 a b l) (fun a b t z ↦ aff a b t z l) hl hh
+    h0 (by rw [sym23]; exact h1) (by rw [sym23 h h l, sym12 h l h]; exact h2)
+  have hh_yy : 0 ≤ f y y h := quadratic_in (fun a b ↦ f a b h)
+    (fun a b ↦ sym12 a b h) (fun a b t z ↦ aff a b t z h) hl hh h1 h2 h3
+  exact affine_in (fun a ↦ f a y y) (fun a b t ↦ aff a b t y y) hl hh
+    (by rw [sym12 l y y, sym23 y l y]; exact hl_yy)
+    (by rw [sym12 h y y, sym23 y h y]; exact hh_yy)
+
 private def polar (a b : ℝ) : ℝ :=
-  (64555 + 39610*(a+b) + 794665*a*b) / 1000000
+  (915868 + 659333*(a+b) + 8325838*a*b) / 10000000
 
 private lemma polar_diag (y : ℝ) : polar y y = P y := by
-  unfold polar P c α γ L
+  unfold polar P zzCost tau c α h0 t0 t1 γ L
   ring
 
 private lemma p_cast (a b : ℕ) :
-    (pNum a b : ℝ) = polar (val a) (val b) * 10^18 := by
+    (pNum a b : ℝ) = polar (val a) (val b) * 10^19 := by
   unfold pNum polar
   simp only [val_eq, U]
   push_cast
@@ -99,22 +130,164 @@ private lemma b_cast (a : ℕ) : (bNum a : ℝ) = B (val a) * 10^12 := by
   push_cast
   ring
 
-private lemma ratio_lower {a b k : ℕ} (h : k ≤ ratioAt a b) :
-    0 ≤ B (val a) * B (val b) - 4*polar (val a) (val b)*val k := by
-  unfold ratioAt at h
-  have hn := floor_bound h
+private def B3 (a b c : ℝ) : ℝ := B a * B b + B a * B c + B b * B c
+private def P3 (a b c : ℝ) : ℝ := polar a b + polar a c + polar b c
+private def D3 (a b c : ℝ) : ℝ := (1+a)*polar b c + (1+b)*polar a c + (1+c)*polar a b
+
+private lemma n3_cast (a b c : ℕ) :
+    (n3 a b c : ℝ) = B3 (val a) (val b) (val c) * 10^31 := by
+  unfold n3 B3
+  push_cast
+  simp only [b_cast, U]
+  push_cast
+  ring
+
+private lemma m3_cast (a b c : ℕ) :
+    (m3 a b c : ℝ) = 4*L*P3 (val a) (val b) (val c) * 10^31 := by
+  unfold m3 P3 L
+  push_cast
+  simp only [p_cast, U]
+  push_cast
+  ring
+
+private lemma d3_cast (a b c : ℕ) :
+    (d3 a b c : ℝ) = D3 (val a) (val b) (val c) * 10^25 := by
+  unfold d3 D3
+  push_cast
+  simp only [p_cast, val_eq, U]
+  push_cast
+  ring
+
+private lemma d3_pos (a b c : ℕ) : 0 < d3 a b c := by
+  unfold d3 pNum U
+  positivity
+
+private lemma uAt_upper {a b c k : ℕ} (h : uAt a b c ≤ k) :
+    0 ≤ 2*D3 (val a) (val b) (val c)*val k -
+      (B3 (val a) (val b) (val c) - 4*L*P3 (val a) (val b) (val c)) := by
+  have hd : 0 < 2*d3 a b c := Nat.mul_pos (by decide) (d3_pos a b c)
+  unfold uAt at h
+  have hn := ceil_bound hd h
+  have hsub : (n3 a b c : ℝ) - (m3 a b c : ℝ) ≤ ((n3 a b c - m3 a b c : ℕ) : ℝ) := by
+    rcases le_total (m3 a b c) (n3 a b c) with hm | hm
+    · rw [Nat.cast_sub hm]
+    · have hmc : (n3 a b c : ℝ) ≤ (m3 a b c : ℝ) := by exact_mod_cast hm
+      have h0 : (0 : ℝ) ≤ ((n3 a b c - m3 a b c : ℕ) : ℝ) := Nat.cast_nonneg _
+      linarith only [hmc, h0]
   push_cast at hn
-  rw [b_cast, b_cast, p_cast] at hn
+  rw [n3_cast, m3_cast] at hsub
+  rw [d3_cast] at hn
+  linarith only [hsub, hn]
+
+private lemma lAt_lower {a b c k : ℕ} (hk : 0 < k) (h : k ≤ lAt a b c) :
+    0 ≤ (B3 (val a) (val b) (val c) - 4*L*P3 (val a) (val b) (val c)) -
+      D3 (val a) (val b) (val c)*val k := by
+  unfold lAt at h
+  have hpos : 0 < n3 a b c - m3 a b c := by
+    by_contra hz
+    have h0 : n3 a b c - m3 a b c = 0 := by omega
+    rw [h0, Nat.zero_div] at h
+    omega
+  have hm : m3 a b c ≤ n3 a b c := by omega
+  have hn := floor_bound h
+  rw [Nat.cast_sub hm, n3_cast, m3_cast, d3_cast] at hn
   linarith only [hn]
 
-private lemma ratio_upper {a b k : ℕ} (h : ratioAt a b ≤ k) :
-    0 ≤ 4*polar (val a) (val b)*val (1+k) - B (val a) * B (val b) := by
-  have hp : 0 < 4*pNum a b := by unfold pNum U; positivity
-  unfold ratioAt at h
-  have hn := ceil_bound hp (Nat.add_le_add_left h 1)
-  push_cast at hn
-  rw [b_cast, b_cast, p_cast] at hn
-  linarith only [hn]
+private lemma upper_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ val h) :
+    2*K y/(1+y) ≤ val (upper l h) := by
+  have hy := (val_nonneg l).trans hl
+  have hp1 : 0 < 1+y := by linarith
+  have hp := P_pos y hy
+  let uMax := max (uAt l l l) (max (uAt l l h) (max (uAt l h h) (uAt h h h)))
+  let m := max (1 + 2*250000*U/(U+l)) uMax
+  change 2*K y/(1+y) ≤ val (min (1 + 2*773000*U/(U+l)) m)
+  rcases le_total (1 + 2*773000*U/(U+l)) m with h₁ | h₁
+  · rw [min_eq_left h₁]
+    have hK := K_upper y hy
+    have hn := ceil_bound (x := 1 + 2*773000*U/(U+l)) (n := 2*773000*U)
+      (by unfold U; positivity : 0 < U+l) (le_refl _)
+    have hm' := mul_le_mul_of_nonneg_left hl (val_nonneg (1 + 2*773000*U/(U+l)))
+    refine (div_le_iff₀ hp1).mpr ?_
+    unfold L at hK
+    simp only [val_eq, U] at hn hm' ⊢
+    push_cast at hn hm' ⊢
+    linarith only [hn, hm', hK]
+  rw [min_eq_right h₁]
+  unfold K
+  rcases le_total (B y ^ 2 / (4*P y) - L) (1/4) with ht | ht
+  · rw [max_eq_left ht]
+    refine le_trans ?_ (val_mono (le_max_left _ uMax))
+    have hn := ceil_bound (x := 1 + 2*250000*U/(U+l)) (n := 2*250000*U)
+      (by unfold U; positivity : 0 < U+l) (le_refl _)
+    have hm' := mul_le_mul_of_nonneg_left hl (val_nonneg (1 + 2*250000*U/(U+l)))
+    refine (div_le_iff₀ hp1).mpr ?_
+    simp only [val_eq, U] at hn hm' ⊢
+    push_cast at hn hm' ⊢
+    linarith only [hn, hm']
+  rw [max_eq_right ht]
+  refine le_trans ?_ (val_mono (le_max_right _ uMax))
+  have hs : 0 ≤ 2*D3 y y y*val uMax - (B3 y y y - 4*L*P3 y y y) := by
+    refine cubic_in (fun a b c ↦ 2*D3 a b c*val uMax - (B3 a b c - 4*L*P3 a b c))
+      ?_ ?_ ?_ hl hh
+      (uAt_upper (le_max_left _ _))
+      (uAt_upper ((le_max_left _ _).trans (le_max_right _ _)))
+      (uAt_upper ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))
+      (uAt_upper ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))
+    · intro a b c; unfold D3 B3 P3 polar; ring
+    · intro a b c; unfold D3 B3 P3 polar; ring
+    · intro a b t u v; unfold D3 B3 P3 polar B; ring
+  have hd : D3 y y y = 3*(1+y)*P y := by unfold D3; rw [polar_diag]; ring
+  have hb : B3 y y y = 3*(B y)^2 := by unfold B3; ring
+  have hP : P3 y y y = 3*P y := by unfold P3; rw [polar_diag]; ring
+  rw [hd, hb, hP] at hs
+  refine (div_le_iff₀ hp1).mpr ?_
+  apply le_of_mul_le_mul_left _ (show 0 < 3*P y by positivity)
+  field_simp at hs ⊢
+  linarith only [hs]
+
+private lemma lower_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ val h) :
+    val (lower l h) ≤ scale y := by
+  have hy := (val_nonneg l).trans hl
+  have hp1 : 0 < 1+y := by linarith
+  have hp := P_pos y hy
+  let lMin := min (lAt l l l) (min (lAt l l h) (min (lAt l h h) (lAt h h h)))
+  have hfloor : val (4*250000*U/(U+h)) ≤ scale y := by
+    unfold scale
+    refine (le_div_iff₀ hp1).mpr ?_
+    have hK : (1 : ℝ)/4 ≤ K y := le_max_left _ _
+    have hn := floor_bound (x := 4*250000*U/(U+h)) (n := 4*250000*U) (d := U+h) (le_refl _)
+    have hm' := mul_le_mul_of_nonneg_left hh (val_nonneg (4*250000*U/(U+h)))
+    simp only [val_eq, U] at hn hm' ⊢
+    push_cast at hn
+    linarith only [hn, hm', hK]
+  change val (max (4*250000*U/(U+h)) lMin) ≤ scale y
+  rcases le_total lMin (4*250000*U/(U+h)) with h₁ | h₁
+  · rw [max_eq_left h₁]; exact hfloor
+  rw [max_eq_right h₁]
+  rcases Nat.eq_zero_or_pos lMin with hz | hpos
+  · rw [hz, val_zero]; exact (scale_pos hy).le
+  have hs : 0 ≤ (B3 y y y - 4*L*P3 y y y) - D3 y y y*val lMin := by
+    refine cubic_in (fun a b c ↦ (B3 a b c - 4*L*P3 a b c) - D3 a b c*val lMin)
+      ?_ ?_ ?_ hl hh
+      (lAt_lower hpos (min_le_left _ _))
+      (lAt_lower hpos ((min_le_right _ _).trans (min_le_left _ _)))
+      (lAt_lower hpos ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))))
+      (lAt_lower hpos ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))))
+    · intro a b c; unfold D3 B3 P3 polar; ring
+    · intro a b c; unfold D3 B3 P3 polar; ring
+    · intro a b t u v; unfold D3 B3 P3 polar B; ring
+  have hd : D3 y y y = 3*(1+y)*P y := by unfold D3; rw [polar_diag]; ring
+  have hb : B3 y y y = 3*(B y)^2 := by unfold B3; ring
+  have hP : P3 y y y = 3*P y := by unfold P3; rw [polar_diag]; ring
+  rw [hd, hb, hP] at hs
+  have hK : B y ^ 2 / (4*P y) - L ≤ K y := le_max_right _ _
+  unfold scale
+  refine (le_div_iff₀ hp1).mpr ?_
+  have hlin : val lMin * (1+y) ≤ 4*(B y ^ 2 / (4*P y) - L) := by
+    apply le_of_mul_le_mul_left _ (show 0 < 3*P y by positivity)
+    field_simp
+    linarith only [hs]
+  linarith only [hlin, hK]
 
 private lemma mid_lower {a b k : ℕ} (h : k ≤ centerAt a b) :
     0 ≤ 4*polar (val a) (val b) - (B (val a) + B (val b))*val k := by
@@ -124,62 +297,15 @@ private lemma mid_lower {a b k : ℕ} (h : k ≤ centerAt a b) :
   rw [b_cast, b_cast, p_cast] at hn
   linarith only [hn]
 
-private lemma low_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ val h) :
-    val (loK l h) ≤ K y := by
-  let k := min (ratioAt l l) (min (ratioAt l h) (ratioAt h h))
-  have hs : 0 ≤ B y * B y - 4*polar y y*val k := by
-    refine quadratic_in (fun a b ↦ B a * B b - 4*polar a b*val k) ?_ ?_ hl hh
-      (ratio_lower (min_le_left _ _))
-      (ratio_lower ((min_le_right _ _).trans (min_le_left _ _)))
-      (ratio_lower ((min_le_right _ _).trans (min_le_right _ _)))
-    · intro a b; unfold polar; ring
-    · intro a b t z; unfold polar B; ring
-  rw [polar_diag] at hs
-  have hp := P_pos y ((val_nonneg l).trans hl)
-  have he : val k ≤ B y ^ 2 / (4*P y) :=
-    (le_div_iff₀ (by positivity)).mpr (by linarith only [hs])
-  have ha : val 250000 ≤ K y :=
-    le_trans (by norm_num [val_eq] : val 250000 ≤ 1/4) (le_max_left _ _)
-  change val (max 250000 (k - 780000)) ≤ K y
-  rcases le_total (k - 780000) 250000 with h₁ | h₁
-  · rw [max_eq_left h₁]; exact ha
-  rw [max_eq_right h₁, val_eq, Nat.cast_sub (by omega : 780000 ≤ k)]
-  refine le_trans ?_ (le_max_right _ _)
-  rw [val_eq] at he
-  unfold L
-  push_cast
-  linarith only [he]
-
-private lemma high_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ val h) :
-    K y ≤ val (hiK l h) := by
-  let k := max (ratioAt l l) (max (ratioAt l h) (ratioAt h h))
-  have hs : 0 ≤ 4*polar y y*val (1+k) - B y * B y := by
-    refine quadratic_in (fun a b ↦ 4*polar a b*val (1+k) - B a * B b) ?_ ?_ hl hh
-      (ratio_upper (le_max_left _ _))
-      (ratio_upper ((le_max_left _ _).trans (le_max_right _ _)))
-      (ratio_upper ((le_max_right _ _).trans (le_max_right _ _)))
-    · intro a b; unfold polar; ring
-    · intro a b t z; unfold polar B; ring
-  rw [polar_diag] at hs
-  have hy := (val_nonneg l).trans hl
-  have hp := P_pos y hy
-  have he : B y ^ 2 / (4*P y) ≤ val (1+k) :=
-    (div_le_iff₀ (by positivity)).mpr (by linarith only [hs])
-  let m := max 250000 (1 + k - 780000)
-  change K y ≤ val (min 780000 m)
-  rcases le_total 780000 m with h₁ | h₁
-  · rw [min_eq_left h₁]
-    exact (K_upper _ hy).trans (by norm_num [L, val_eq])
-  rw [min_eq_right h₁]
-  apply max_le
-  · exact le_trans (by norm_num [val_eq] : 1/4 ≤ val 250000) (val_mono (le_max_left _ _))
-  have hb : 1+k ≤ m + 780000 := by unfold m; omega
-  have ht := he.trans (val_mono hb)
-  rw [val_eq] at ht
-  rw [val_eq]
-  unfold L
-  push_cast at ht
-  linarith only [ht]
+private lemma mid_upper {a b k : ℕ} (h : centerAt a b + 1 ≤ k) :
+    0 ≤ (B (val a) + B (val b))*val k - 4*polar (val a) (val b) := by
+  have hd : 0 < 10*(bNum a + bNum b) := by unfold bNum U; positivity
+  unfold centerAt at h
+  rw [add_comm] at h
+  have hn := ceil_bound hd h
+  push_cast at hn
+  rw [b_cast, b_cast, p_cast] at hn
+  linarith only [hn]
 
 private lemma center_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ val h) :
     val (mid l h) ≤ center y := by
@@ -189,7 +315,7 @@ private lemma center_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ 
   have hk := K_pos y
   have hL : 0 < L := by norm_num [L]
   refine (le_div_iff₀ (by positivity : 0 < 2*(L+K y))).mpr ?_
-  have hd : mid l h ≤ bNum l / 2060000 := min_le_left _ _
+  have hd : mid l h ≤ bNum l / 2046000 := min_le_left _ _
   have hm : mid l h ≤ min (centerAt l l) (min (centerAt l h) (centerAt h h)) :=
     min_le_right _ _
   unfold K
@@ -211,6 +337,65 @@ private lemma center_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ 
   rw [polar_diag] at hs
   field_simp
   linarith only [hs, mul_nonneg hb.le hs]
+
+private lemma center_hi_bound {l h : ℕ} {y : ℝ} (hl : val l ≤ y) (hh : y ≤ val h) :
+    center y ≤ val (midHi l h) := by
+  have hy := (val_nonneg l).trans hl
+  have hp := P_pos y hy
+  have hb : 0 < B y := by unfold B c γ L; linarith
+  have hk := K_pos y
+  have hL : 0 < L := by norm_num [L]
+  let cMax := 1 + max (centerAt l l) (max (centerAt l h) (centerAt h h))
+  unfold midHi
+  rcases le_total (1 + bNum h / 2046000) cMax with h₁ | h₁
+  · rw [min_eq_left h₁]
+    have hK : (1 : ℝ)/4 ≤ K y := le_max_left _ _
+    have hc1 : center y ≤ B y / (2*(L + 1/4)) := by
+      unfold center
+      exact div_le_div_of_nonneg_left hb.le (by positivity) (by linarith only [hK])
+    refine hc1.trans ?_
+    have hn := ceil_bound (x := 1 + bNum h / 2046000) (n := bNum h)
+      (by norm_num : 0 < 2046000) (le_refl _)
+    rw [b_cast] at hn
+    unfold B c γ L at hn ⊢
+    norm_num at hn ⊢
+    linarith only [hn, hh]
+  rw [min_eq_right h₁]
+  have hK : B y ^ 2 / (4*P y) - L ≤ K y := le_max_right _ _
+  have hc2 : center y ≤ 2*P y / B y := by
+    unfold center
+    rw [div_le_div_iff₀ (by positivity : 0 < 2*(L+K y)) hb]
+    have hK' : B y ^ 2 ≤ 4*P y*(L+K y) := by
+      have := (div_le_iff₀ (by positivity : 0 < 4*P y)).mp (sub_le_iff_le_add.mp hK)
+      linarith only [this]
+    linarith only [hK']
+  refine hc2.trans ?_
+  have hs : 0 ≤ (B y + B y)*val cMax - 4*polar y y := by
+    refine quadratic_in (fun a b ↦ (B a + B b)*val cMax - 4*polar a b) ?_ ?_ hl hh
+      (mid_upper (by unfold cMax; omega))
+      (mid_upper (by unfold cMax; omega))
+      (mid_upper (by unfold cMax; omega))
+    · intro a b; unfold polar; ring
+    · intro a b t z; unfold polar B; ring
+  rw [polar_diag] at hs
+  exact (div_le_iff₀ hb).mpr (by linarith only [hs])
+
+private lemma zeta_lo_bound {h : ℕ} {y : ℝ} (hy0 : 0 ≤ y) (hh : y ≤ val h) (hh' : h ≤ U) :
+    val (fourZetaLo h) ≤ 4*zeta y := by
+  have hp1 : 0 < 1+y := by linarith
+  have hsub : 56430*h ≤ 111210*U := by unfold U at hh' ⊢; omega
+  have hn := floor_bound (x := fourZetaLo h) (n := 111210*U - 56430*h) (d := U+h) (le_refl _)
+  rw [Nat.cast_sub hsub] at hn
+  have hm := mul_le_mul_of_nonneg_left hh (val_nonneg (fourZetaLo h))
+  have hz : 4*zeta y = (111210/1000000 - 56430/1000000*y)/(1+y) := by
+    unfold zeta tau h0 t0 t1
+    field_simp
+    ring
+  rw [hz]
+  refine (le_div_iff₀ hp1).mpr ?_
+  simp only [val_eq, U] at hn hm hh ⊢
+  push_cast at hn
+  linarith only [hn, hm, hh]
 
 private lemma cap_upper {a b k t : ℕ} (ha : a ≤ U) (hb : b ≤ U) (ht : t ≤ 2*U)
     (h : capAt a b t ≤ k) :
@@ -269,29 +454,16 @@ private lemma cap_bound {l h t : ℕ} {y q : ℝ} (hl : val l ≤ y) (hh : y ≤
   apply le_of_mul_le_mul_left _ hd
   linarith only [hs,hc,hb,h₁]
 
-/-- Every dual endpoint in the closed interval satisfies the four one-sided
+/-- Every dual endpoint in the closed interval satisfies the six one-sided
 bounds. The last bound allows the triangle error of the finite algorithm. -/
 theorem star_bounds {l h t : ℕ} {y q : ℝ} (hl : val l ≤ y) (hh : y ≤ val h)
     (hh' : h ≤ U) (ht : t ≤ 2*U) (_hq : 0 ≤ q) (hb : 2*q ≤ 1+y)
     (hc : 2*q*(1-y*(val t - 1)) ≤ 1-y^2 + 4/100000) :
     2*K y/(1+y) ≤ val (upper l h) ∧ val (lower l h) ≤ scale y ∧
-    val (mid l h) ≤ center y ∧ q ≤ val (cap l h t) := by
-  have hy := (val_nonneg l).trans hl
-  refine ⟨(div_le_iff₀ (by positivity)).mpr ?_, (le_div_iff₀ (by positivity)).mpr ?_,
-    center_bound hl hh, cap_bound hl hh hh' ht hb hc⟩
-  · have hn := ceil_bound (x := upper l h) (n := 2*hiK l h*U)
-      (by unfold U; positivity : 0 < U+l) (le_refl _)
-    have hm := mul_le_mul_of_nonneg_left hl (val_nonneg (upper l h))
-    have hu := high_bound hl hh
-    simp only [val_eq, U] at hn hm hu ⊢
-    push_cast at hn
-    linarith only [hn, hm, hu]
-  · have hn := floor_bound (x := lower l h) (n := 4*loK l h*U) (d := U+h) (le_refl _)
-    have hm := mul_le_mul_of_nonneg_left hh (val_nonneg (lower l h))
-    have hu := low_bound hl hh
-    simp only [val_eq, U] at hn hm hu ⊢
-    push_cast at hn
-    linarith only [hn, hm, hu]
+    val (mid l h) ≤ center y ∧ center y ≤ val (midHi l h) ∧
+    val (fourZetaLo h) ≤ 4*zeta y ∧ q ≤ val (cap l h t) :=
+  ⟨upper_bound hl hh, lower_bound hl hh, center_bound hl hh, center_hi_bound hl hh,
+    zeta_lo_bound ((val_nonneg l).trans hl) hh hh', cap_bound hl hh hh' ht hb hc⟩
 
 end
 end QuantumXY.Refined.Cert
