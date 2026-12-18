@@ -13,7 +13,7 @@ theorem tilted_pack (P : Pauli V H) (G : Graph V) {ψ : H} (hψ : ‖ψ‖ = 1)
     (best : ∀ b : Matching G, b.profit σ ≤ d.profit σ) :
     G.arc (fun i j => tiltShare (corr v i j) (G.localX v i) (G.localX v j)
       (G.q i j) (G.q j i) * ((1+P.z ψ i j)/2) * σ i j) ≤ d.profit σ := by
-  have h := P.cut_pack G hψ (fun i j => 40-33*corr v i j) (tiltWeight_pos hv) σ best
+  have h := P.cut_pack G hψ (fun i j => 100-89*corr v i j) (tiltWeight_pos hv) σ best
   refine le_trans (le_of_eq ?_) h
   congr 1
   funext i j

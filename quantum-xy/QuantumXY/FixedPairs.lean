@@ -72,7 +72,8 @@ lemma pairBoost_bounds : 0 ≤ pairBoost G x i j ∧ pairBoost G x i j ≤ 1 :=
   Refined.boostK_bounds _
 
 lemma net_eq : net G x i j =
-    pairBoost G x i j * Refined.Cert.curve (corr x i j) -
+    pairBoost G x i j * (Refined.Cert.curve (corr x i j) +
+      7/10 * pairLoss G x i j * (1-(corr x i j)^2)) -
     (Refined.charge (pairLoss G x i j) (G.localX x i)/G.q i j +
       Refined.charge (pairLoss G x i j) (G.localX x j)/G.q j i -
       2*Refined.charge (pairLoss G x i j) (corr x i j)) :=
@@ -114,7 +115,8 @@ lemma outerLoss_bounds (loopless : ∀ i, G.q i i = 0) (i j : V) :
 the signed moment by the polarization retained at each endpoint. -/
 def energy : ℝ := G.arc fun i j ↦
   1 + (1-b.outerLoss v i j)*(1-b.outerLoss v j i)*signedMoment (corr v i j) +
-    b.flag i j * pairBoost G v i j * absoluteMoment (corr v i j)
+    b.flag i j * pairBoost G v i j * (absoluteMoment (corr v i j) +
+        7/10 * pairLoss G v i j * (1-(corr v i j)^2))
 
 /-- The product (δ-a)(δ-d) pays for unequal attenuation. The remaining
 cross term is covered by the upper bound on the clipped surplus. -/
@@ -185,7 +187,8 @@ private lemma single_edge (loopless : ∀ i, G.q i i = 0) (hv : ∀ i, ‖v i‖
     1+min (signedMoment (corr v i j)) (corr v i j)-(1-Refined.θ)*Refined.excess signedMoment (corr v i j) +
       b.flag i j * net G v i j + (b.transfer v i j+b.transfer v j i) ≤
     1 + (1-b.outerLoss v i j)*(1-b.outerLoss v j i)*signedMoment (corr v i j) +
-      b.flag i j * pairBoost G v i j * absoluteMoment (corr v i j) := by
+      b.flag i j * pairBoost G v i j * (absoluteMoment (corr v i j) +
+        7/10 * pairLoss G v i j * (1-(corr v i j)^2)) := by
   obtain ⟨hl,hu⟩ := corr_bounds hv i j
   have ht : corr v j i = corr v i j := by unfold corr; rw [real_inner_comm]
   by_cases h : b.flag i j = 0

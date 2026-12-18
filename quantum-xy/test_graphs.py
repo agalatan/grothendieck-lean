@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical stress tests for the 0.743 XY proof. Requires NumPy and SciPy.
+"""Numerical stress tests for the 0.745 XY proof. Requires NumPy and SciPy.
 These tests use direct diagonalization and small-graph dynamic programming.
 They approximate the SDP and continuous angular moments on positive-degree
 graphs. The finite sampler's error budget is checked separately in verify.py.
@@ -50,6 +50,29 @@ def correlations(n, psi):
             G[i, j] = G[j, i] = np.vdot(psi * opp, psi[inds ^ (1 << i) ^ (1 << j)]).real
             z[i, j] = z[j, i] = np.dot(np.abs(psi)**2, 2 * opp - 1)
     return G, z
+
+
+def check_pairs():
+    """Contract all three complex blocks directly, including both square roots."""
+    phi = np.linspace(-np.pi, np.pi, 137)
+    z, w = np.exp(1j*phi), np.exp(-2j*phi)
+    x = -(z.conj()*w).real
+    s = np.where(x < 0, -1, 1)
+    u = np.asarray(list(R.indices))[:, None] / 1000
+    retention = 1 - loss[:, None]
+    for b in (u, u/2, 0*u):
+        p = np.minimum(1, retention * (1+b*b)/(1-b*b))
+        lo = np.sqrt(p/(4*(1+b*b))) * (1-s*b)
+        hi = np.sqrt(p/(4*(1+b*b))) * (1+s*b)
+        for root in (np.sqrt(z*w), -np.sqrt(z*w)):
+            r = np.sqrt((1-p)/2) * root
+            A, B, C, D = lo, hi*w+r, hi*z-r, lo*z*w
+            close = lambda a, b: np.testing.assert_allclose(a, b, atol=6.e-15, rtol=0)
+            close(sum(np.abs(v)**2 for v in (A, B, C, D)), 1)
+            close(A*C + B.conj()*D, retention*z/2)
+            close(A*B + C.conj()*D, retention*w/2)
+            close(-4*(B.conj()*C).real, x+p*2*b/(1+b*b)*abs(x)+(1-p)*(2-x))
+    print("PASS complex pair amplitudes, both square roots and all three choices")
 
 
 def check_triangle():
@@ -137,7 +160,7 @@ def check(W):
     fee = (unit_cost(loss[:, None], y[I]) / q
            + unit_cost(loss[:, None], y[J_idx]) / qp
            - 2 * unit_cost(loss[:, None], t))
-    bids = boost[:, None] * (abs_scale * poly) - loss[:, None] * fee
+    bids = boost[:, None] * (abs_scale * poly + .7 * loss[:, None] * (1 - t**2)) - loss[:, None] * fee
     k = bids.argmax(axis=0)
     potential = bids[k, np.arange(len(w))]
     attenuation, gain = loss[k], boost[k]
@@ -153,7 +176,7 @@ def check(W):
     polarization = (1 - a) * (1 - b)
     # First six positive terms of the absolute cosine series.
     absolute = (2 / np.pi) * poly
-    fixed_lb = 1 + dot(polarization * F + selected * gain * absolute)
+    fixed_lb = 1 + dot(polarization * F + selected * gain * (absolute + .7 * attenuation * (1 - t**2)))
     r, p = dot(t), dot(x)
     # Clip only the baseline. The physical energy still uses the full F,
     # which can be strictly larger than t on negatively correlated edges.
@@ -169,10 +192,10 @@ def check(W):
 
     # Tilt only the auxiliary rates, leaving the optimized profit unchanged.
     zz = z[I, J_idx]
-    rates = w * (40 - 33 * t)
+    rates = w * (100 - 89 * t)
     row_rates = np.bincount(np.r_[I, J_idx], weights=np.tile(rates, 2), minlength=n)
     share = rates / np.maximum(row_rates[I], row_rates[J_idx])
-    tilt = np.minimum(q / (40 - 33 * y[I]), qp / (40 - 33 * y[J_idx])) * (40 - 33 * t)
+    tilt = np.minimum(q / (100 - 89 * y[I]), qp / (100 - 89 * y[J_idx])) * (100 - 89 * t)
     cut = share * (1 + zz) / 2
     singlet = np.maximum(0, (2 * x + zz - 1) / 2)
     cut_lb, singlet_lb = dot(potential * cut), dot(potential * singlet)
@@ -247,7 +270,7 @@ def check(W):
         "signed loss": signed_slack.min(),
         "signed identity": -np.max(np.abs(delta * signed_slack - signed_parts)),
         "zero bid": potential.min(),
-        "tilted row sums": -np.max(np.abs(row_rates - d * (40 - 33 * y))),
+        "tilted row sums": -np.max(np.abs(row_rates - d * (100 - 89 * y))),
         "tilted share identity": -np.max(np.abs(share - tilt)),
         "tilted cut profit": profit - cut_lb,
         "singlet profit": profit - singlet_lb,
@@ -285,6 +308,7 @@ def graphs():
 
 
 if __name__ == "__main__":
+    check_pairs()
     check_triangle()
     results = [(name, *check(W)) for name, W in graphs()]
     mixed = sum(len(r[6]) > 1 for r in results)

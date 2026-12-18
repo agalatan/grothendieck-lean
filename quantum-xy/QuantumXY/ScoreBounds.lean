@@ -19,6 +19,12 @@ private def cNeg (k yh a : ℕ) : ℕ :=
   let py := slk k * yh + 10000 * U * k*k
   if mk k ≤ py then 0 else U * (mk k - py) / (20000 * dk k * a)
 
+/-- The extra angular reward is smallest at the endpoint farthest from zero.
+Intervals are stored in the shifted coordinate 1+t. -/
+def bonus (l h k : ℕ) : ℕ :=
+  let r := max (U-l) (h-U)
+  7*(2*k*k)*(U*U-r*r)/(10*dk k*U)
+
 def gain (p l u a yh w b vh k : ℕ) : ℕ :=
   if u == 0 || w == 0 || k == 0 || 269 < k then 0 else
     let d := dk k
@@ -28,7 +34,7 @@ def gain (p l u a yh w b vh k : ℕ) : ℕ :=
     let m := kk2*(10000*d*(cPos k yh u + cPos k vh w) + 20000*d*U)
     (n - m) / (10000*d*d)
 
-def specLo (sc : ℕ) : ℕ := 467857*U*sc/250000 + 288000*U
+def specLo (sc : ℕ) : ℕ := 401024*U*sc/250000 + 280000*U
 
 noncomputable section
 
@@ -113,11 +119,39 @@ private lemma unitCost_bound {k u a yh : ℕ} {q y : ℝ}
     push_cast at hf hpy ⊢
     linarith only [hf, hpy]
 
+theorem bonus_bound {t : ℝ} {l h p : ℕ} (k : ℕ)
+    (hl : val l ≤ 1+t) (hh : 1+t ≤ val h) (hh' : h ≤ 2*U) (hp : val p ≤ curve t) :
+    val (p + bonus l h k) ≤ curve t +
+      7/10 * (2*(k:ℝ)^2/(1000000+(k:ℝ)^2)) * (1-t^2) := by
+  let r := max (U-l) (h-U)
+  have hr : r ≤ U := by unfold r; omega
+  have ha : U ≤ l+r := by unfold r; omega
+  have hb : h ≤ U+r := by unfold r; omega
+  have hv : t^2 ≤ (val r)^2 := by
+    have hu := val_mono ha
+    have hw := val_mono hb
+    simp only [val_eq, U, Nat.cast_add] at hl hh hu hw ⊢
+    norm_num at hu hw
+    exact sq_le_sq' (by linarith only [hu,hl]) (by linarith only [hw,hh])
+  have hf := floor_le (7*(2*k*k)*(U*U-r*r)) (10*dk k*U)
+  change ((bonus l h k:ℕ):ℝ) * _ ≤ _ at hf
+  simp only [Nat.cast_mul, Nat.cast_sub (Nat.mul_le_mul hr hr)] at hf
+  have he : val (bonus l h k) ≤
+      7/10 * (2*(k:ℝ)^2/(1000000+(k:ℝ)^2)) * (1-(val r)^2) := by
+    simp only [val_eq, dk, U] at hf ⊢
+    push_cast at hf
+    field_simp
+    linarith only [hf]
+  rw [show val (p + bonus l h k) = val p + val (bonus l h k) by
+    simp only [val_eq,Nat.cast_add,add_div]]
+  exact add_le_add hp (he.trans (mul_le_mul_of_nonneg_left (sub_le_sub_left hv _) (by positivity)))
+
 /-- A single menu choice gives a lower bound for the best score throughout the box. -/
 theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
     (ht : val l ≤ 1+t) (hq : val u ≤ q) (hqa : q ≤ val a)
     (hr : val w ≤ r) (hrb : r ≤ val b)
-    (hy : y ≤ val yh) (hv : v ≤ val vh) (hp : val p ≤ curve t) :
+    (hy : y ≤ val yh) (hv : v ≤ val vh) (hp : val p ≤ curve t +
+      7/10 * (2*(k:ℝ)^2/(1000000+(k:ℝ)^2)) * (1-t^2)) :
     val (gain p l u a yh w b vh k) ≤ score t q r y v := by
   have hs := score_nonneg t q r y v
   unfold gain
@@ -152,7 +186,7 @@ theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
         ((slk k : ℝ) * val l + 20000 * (k : ℝ)^2 - 20000 * (dk k : ℝ)) /
         (10000 * (dk k : ℝ))) ≤ score t q r y v := by
       refine le_trans ?_ hbid
-      have hrew : bid j t q r y v = boostK j * curve t -
+      have hrew : bid j t q r y v = boostK j * (curve t + 7/10 * lossK j * (1-t^2)) -
           lossK j * (unitCost (lossK j) y / q + unitCost (lossK j) v / r -
             2 * unitCost (lossK j) t) := by
         unfold bid charge; ring
@@ -194,8 +228,8 @@ theorem gain_le_score {t q r y v : ℝ} {p l u a yh w b vh k : ℕ}
     · rw [Nat.sub_eq_zero_of_le hmn, Nat.zero_div, val_zero]
       exact hs
 
-theorem spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 467857/250000 * val sc + 288/1000 := by
-  have hm := floor_le (467857*U*sc) 250000
+theorem spec_bound (sc : ℕ) : val2 (specLo sc) ≤ 401024/250000 * val sc + 280/1000 := by
+  have hm := floor_le (401024*U*sc) 250000
   simp only [specLo, U, val2, val_eq, Nat.cast_add, Nat.cast_mul] at hm ⊢
   push_cast at hm
   linarith only [hm]

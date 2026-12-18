@@ -28,7 +28,7 @@ def lossK (k : Fin 270) : ℚ := 2*(k.val:ℚ)^2 / (1000000+(k.val:ℚ)^2)
 def boostK (k : Fin 270) : ℚ := 2000*(k.val:ℚ) / (1000000+(k.val:ℚ)^2)
 
 def offer (i j : V) (k : Fin 270) : ℚ :=
-  boostK k * curve (angle m i j) -
+  boostK k * (curve (angle m i j) + 7/10 * lossK k * (1-(angle m i j)^2)) -
     (charge (lossK k) (localMean w m i)/transition w i j +
       charge (lossK k) (localMean w m j)/transition w j i -
       2*charge (lossK k) (angle m i j))

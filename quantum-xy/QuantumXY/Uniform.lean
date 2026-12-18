@@ -23,9 +23,9 @@ namespace QuantumXY.Refined.Cert
 theorem worked_leaf :
     let b : Box := ⟨1500000,1500000,500000,500000,500000,500000,500000,500000,500000,500000⟩
     let code := 2+8*269+350000*2^54+350000*2^74
-    b.value 269 = 234863 ∧ b.owed = 929944000000 ∧ b.cut 269 = 113000880365 ∧
-    b.cash 269 = 125966880365 ∧ b.reserve = 155388000000 ∧
-    specLo (b.value 269) = 727529194364 ∧ leaf b code = true := by
+    b.value 269 = 270409 ∧ b.owed = 997972000000 ∧ b.cut 269 = 152231036976 ∧
+    b.cash 269 = 165402036976 ∧ b.reserve = 184696000000 ∧
+    specLo (b.value 269) = 713761995264 ∧ leaf b code = true := by
   decide +kernel
 
 end QuantumXY.Refined.Cert

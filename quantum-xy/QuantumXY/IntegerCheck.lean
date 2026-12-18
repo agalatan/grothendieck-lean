@@ -48,11 +48,11 @@ def Box.d (b : Box) := min b.rh
 /-- Enclose the price minus the vertex credit together at the two
 positive-z corners. Remove the two unit offsets after adding the bounds. -/
 def Box.owed (b : Box) :=
-  (debtHi b.yl b.yh b.a + debtHi b.vl b.vh b.d - 2060000)*U
+  (debtHi b.yl b.yh b.a + debtHi b.vl b.vh b.d - 2004000)*U
 
 def Box.value (b : Box) (k : ℕ) :=
   if k = 511 ∧ 1300000 ≤ b.tl ∧ 400000 ≤ b.u ∧ b.vh ≤ 50000 then 100000
-  else gain (ph b.tl b.th) b.tl b.u b.a b.yh b.rl b.d b.vh k
+  else gain (ph b.tl b.th + bonus b.tl b.th k) b.tl b.u b.a b.yh b.rl b.d b.vh k
 
 def Box.cut (b : Box) (k : ℕ) :=
   cutLo (tiltLo b.th b.yl b.vl b.u b.rl) (b.value k)

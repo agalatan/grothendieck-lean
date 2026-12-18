@@ -1,7 +1,7 @@
 import QuantumXY.CertBase
 import QuantumXY.MatchingGain
 
-/-! A rational choice of Schmidt amplitudes made before drawing the finite words. -/
+/-! A rational choice of retention factors made before drawing the finite words. -/
 noncomputable section
 namespace QuantumXY.Refined
 
@@ -23,7 +23,7 @@ lemma boostK_bounds (k : Fin 270) : 0 ≤ boostK k ∧ boostK k ≤ 1 := by
     (by linarith only [sq_nonneg ((k.val:ℝ)-1000)])⟩
 
 def bid (k : Fin 270) (t q r y v : ℝ) : ℝ :=
-  boostK k * Cert.curve t -
+  boostK k * (Cert.curve t + 7/10 * lossK k * (1-t^2)) -
     (charge (lossK k) y/q + charge (lossK k) v/r - 2*charge (lossK k) t)
 
 def score (t q r y v : ℝ) : ℝ :=
