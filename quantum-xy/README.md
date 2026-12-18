@@ -2,20 +2,20 @@
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Main Lean theorems](QuantumXY.lean) · [CI workflow](https://github.com/agalatan/grothendieck-lean/blob/master/.github/workflows/quantum-xy.yml) · [License](#license)
 
-Published on Zenodo: [doi:10.5281/zenodo.25166177](https://doi.org/10.5281/zenodo.25166177)
-(version 1, 13 December 2026). The record holds the PDF built from this `main.tex` and the
-Lean package of the arXiv source archive (`make_arxiv.py`), pinned to
-[revision `9849070de`](https://github.com/agalatan/grothendieck-lean/tree/9849070de80ed78ba6964723dc73aa940c5e2d7c/quantum-xy).
+The current manuscript proves **0.7301**. The earlier published
+[0.7210 paper on Zenodo](https://doi.org/10.5281/zenodo.25166177) (13 December 2026)
+and its [Lean proof](https://github.com/agalatan/grothendieck-lean/tree/9849070de80ed78ba6964723dc73aa940c5e2d7c/quantum-xy)
+remain available separately.
 
-We give a randomized **0.7210 approximation** for the antiferromagnetic quantum XY
+We give a randomized **0.7301 approximation** for the antiferromagnetic quantum XY
 Hamiltonian. On any finite loopless graph with nonnegative weights, it produces a
 pure state on blocks of one or two qubits. Its **expected energy is at least
-72.10% of the optimum**. For the Hamiltonian below, Lean proves the comparison
+73.01% of the optimum**. For the Hamiltonian below, Lean proves the comparison
 simultaneously for every complex unit input state $\psi$.
 
 ```math
 H_w = \frac12\sum_{i,j}w_{ij}(I-X_iX_j-Y_iY_j),\qquad
-\mathbb E\langle\Phi,H_w\Phi\rangle\ \ge\ \frac{7210}{10000}\langle\psi,H_w\psi\rangle.
+\mathbb E\langle\Phi,H_w\Phi\rangle\ \ge\ \frac{7301}{10000}\langle\psi,H_w\psi\rangle.
 ```
 
 The sum counts each orientation. The same ratio holds for $H_w/2$.
@@ -36,7 +36,9 @@ the same guarantee.
 Our algorithm uses a vector SDP, two maximum-weight matchings and finite random
 words. One matching carries singlets. The other entangles selected pairs after
 a common planar projection. Its score subtracts the loss on neighboring edges
-from the gain on the pair, preserving the benefit of reducing a negative correlation. Both matchings are fixed before sampling. The proof
+from the gain on the pair, preserving the benefit of reducing a negative
+correlation. Both matchings and the strength on each selected pair are fixed
+before sampling. The proof
 derives the weighted spectral inequality directly and uses no maximum-cut oracle.
 
 The use of matched pairs builds on [Lee and Parekh](https://doi.org/10.4230/LIPIcs.ICALP.2024.105)
@@ -44,14 +46,14 @@ and [Apte, Lee, Marwaha, Parekh and Sud](https://doi.org/10.4230/LIPIcs.ESA.2025
 for Quantum Max Cut. Section 2 of the paper gives the two matching objectives for XY.
 Figure 1 shows how pairing changes the energy on the surrounding edges.
 
-[Lean checks the exact differences](QuantumXY.lean) of $47/7000$ above $5/7$
-(about **0.6714 percentage points**) and $359/10000$ above
+[Lean checks the exact differences](QuantumXY.lean) of $1107/70000$ above $5/7$
+(about **1.5814 percentage points**) and $9/200$ above
 [Eriksson's 0.68510](https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/)
-(**3.59 percentage points**).
+(**4.50 percentage points**).
 
 ## How the approximation ratio evolved
 
-The final five rows track earlier versions and the current theorem in this repository.
+The final eight rows track the development of this proof.
 
 | Date | Result and method | Ratio |
 | --- | --- | ---: |
@@ -62,17 +64,49 @@ The final five rows track earlier versions and the current theorem in this repos
 | 13 Dec 2026 | [First Lean certificate, PR #1404](https://github.com/agalatan/grothendieck-lean/pull/1404) coupled the local spin variance to the dual vector SDP. | 0.709 |
 | 13 Dec 2026 | [PR #1414](https://github.com/agalatan/grothendieck-lean/pull/1414) added partially entangled pairs to the planar state. | 0.7165 |
 | 13 Dec 2026 | [Previous analysis](https://github.com/agalatan/grothendieck-lean/blob/64cae3c122823a57ce10851cf8f923160391de5f/quantum-xy/main.pdf#page=10) kept the sign of the change on neighboring edges and chose a separate variance bound at each vertex. | 0.7202 |
-| 13 Dec 2026 | [Current theorem](main.pdf) reweights the residual inequality, interpolates two edge bounds and proves the finite sampling guarantee. | **0.7210** |
+| 13 Dec 2026 | [Zenodo paper](https://doi.org/10.5281/zenodo.25166177) reweights the residual inequality, interpolates two edge bounds and proves the finite sampling guarantee. | 0.7210 |
+| 13 Dec 2026 | [One strength](https://github.com/agalatan/grothendieck-lean/blob/585aa6b895837b653c414fc03eef48a9f8faffbb/quantum-xy/main.pdf#page=11) retains both endpoint variables in the low-gain estimate and uses a stronger absolute phase bound. | 0.7220 |
+| 17 Dec 2026 | [Two strengths](https://github.com/agalatan/grothendieck-lean/blob/6eff84ef41d2d6601bfd8110011e3ec7b26b87e9/quantum-xy/main.pdf#page=11) selects the more profitable of two strengths per edge. | 0.7224 |
+| 17 Dec 2026 | [This proof](main.pdf#page=9) combines a covariance bound with two estimates for the same matching and a choice of 261 strengths. | **0.7301** |
+
+## What takes the guarantee past 0.73
+
+A pair gains energy on its own edge and changes every edge touching it.
+For each candidate pair we compare **261 rational scores**, one for each
+$u=k/1000$ with $0\le k\le260$. The gain coefficient is $2u/(1+u^2)$
+and the polarization loss is $2u^2/(1+u^2)$. Only the best score goes into
+the matching problem. The zero option makes every score nonnegative.
+
+The key change in the proof is how it handles an input with strong correlations.
+A [covariance inequality](QuantumXY/Covariance.lean) limits the contribution of
+one edge relative to the sum of interactions at the same vertex. We also
+bound the same matching profit twice, by a [packing argument](QuantumXY/Packing.lean)
+and by [weighting the singlet bound with the edge scores](QuantumXY/WeightedGain.lean).
+The algorithm still solves just two matching problems.
+
+The resulting [local inequality](QuantumXY/Uniform.lean) has five real variables.
+Lean checks the integer arithmetic in a subdivision with 93,182 leaves, proves that
+the boxes cover the domain, then applies the inequality to an arbitrary input state.
+The intermediate coefficient **0.73011** leaves room for approximate vectors,
+finite random words and removal of the padding. The final **0.7301** is
+**0.77 percentage points** above the two-strength version and **0.91 points**
+above the circulated paper.
 
 ## What Lean checks
 
-[Appendix A](main.pdf#page=17) links the main results to their statements in the
-[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/9849070de80ed78ba6964723dc73aa940c5e2d7c/quantum-xy).
+[Appendix A](main.pdf#page=20) links the main results to their statements in the
+[verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/e693cd9bd641067a5b9e469366dacceeedadc463/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
+The two earlier lemmas `Pauli.certified_score` and `Pauli.primal_score` preserve
+the 0.7224 comparison for reference. The 0.7301 proof uses
+[`Refined.global_gain`](QuantumXY/GlobalGain.lean) and
+[`Refined.uniform`](QuantumXY/Uniform.lean).
 
 * [`Weights.finite_guarantee`](QuantumXY.lean) proves that a table for the vertex type exists and that, for every positive-total instance, rational unit vectors and both matchings exist for which the guarantee holds. This is an existence statement. The algorithmic statements are [`Weights.finite_for`](QuantumXY.lean), [`Weights.from_matrix`](QuantumXY.lean) and [`Weights.from_estimates`](QuantumXY.lean) below, which accept any data computed to the stated accuracy. Every draw is normalized and [factors into local unit states](QuantumXY/TensorBlocks.lean) over a [partition into singletons and pairs](QuantumXY/Partition.lean). [`Weights.zero_output`](QuantumXY.lean) covers zero total.
-* For rational weights, [`Weights.from_matrix`](QuantumXY.lean) accepts a feasible unit-diagonal positive semidefinite matrix within $10^{-24}$ of the optimum of the normalized, padded objective and a rational factor whose Gram matrix differs entrywise by at most $10^{-25}$. Lean proves the inner and outer radii for weak optimization, repairs the approximate rows to exact rational unit vectors and controls the objective loss.
+* [`Weights.finite_average`](QuantumXY.lean) expands the expectation into a uniform sum over all bit strings, including the zero-total case. [`Weights.one_block_state`](QuantumXY.lean) proves that a single normalized block state works simultaneously for every unit input on the original weighted graph. This existence argument gives no efficient way to find the best draw.
+* For rational weights, [`Weights.from_matrix`](QuantumXY.lean) accepts a feasible unit-diagonal positive semidefinite matrix within $10^{-24}$ of the optimum of the normalized, padded objective and a rational factor whose Gram matrix differs entrywise by at most $10^{-25}$. Lean proves the inner and outer radii for weak optimization, repairs the approximate rows to exact rational unit vectors and controls the objective loss. [`Elliptope.accurate_of_pivots`](QuantumXY/MatrixFactor.lean) translates relative square-root accuracy into the required Gram-matrix accuracy, including zero pivots.
 * For rational weights, [`Weights.from_estimates`](QuantumXY.lean) gives an alternative starting from a feasible unit-vector solution. Both versions accept **any** rational estimates within their stated error bounds, any allocation satisfying the ticket counts for the estimated Gaussian cell masses, and any maximizers of the two rational matching objectives. [`Weights.finite_for`](QuantumXY.lean) gives the underlying comparison for real edge weights.
+* [`Grid.ticket_error`](QuantumXY/CellEstimates.lean) proves that approximating each one-dimensional Gaussian interval probability to within $1/(8N)$ suffices for the ticket estimates, including the overflow mass at the origin. Here $N$ is the table length.
 * [`Qubit.run`](QuantumXY.lean) is the state sampled from the finite law. [`Qubit.meanRun`](QuantumXY.lean) averages its energy over the uniform words. The continuous Gaussian draw is an intermediate proof device.
 
 | Paper | Proof entry points |
@@ -80,9 +114,10 @@ The index that follows links the steps of the argument to individual lines of Le
 | §§1–2. Main theorems, graph normalization and physical amplitudes | [Theorems](QuantumXY.lean), [Weights](QuantumXY/Weights.lean), [Qubit](QuantumXY/Qubit.lean), [Blocks](QuantumXY/Blocks.lean), [Amplitude](QuantumXY/Amplitude.lean), [PartialPair](QuantumXY/PartialPair.lean), [BellState](QuantumXY/BellState.lean) |
 | §3. The two angular moments and the fixed matching | [Projection](QuantumXY/Projection.lean), [Tilt](QuantumXY/Tilt.lean), [Series](QuantumXY/Series.lean), [GaussianRounding](QuantumXY/GaussianRounding.lean), [FixedPairs](QuantumXY/FixedPairs.lean) |
 | §§4–5. Weighted spectral bound, variance and duality | [Spectral](QuantumXY/Spectral.lean), [SpectralArc](QuantumXY/SpectralArc.lean), [Variance](QuantumXY/Variance.lean), [Perturb](QuantumXY/Perturb.lean), [Primal](QuantumXY/Primal.lean) |
-| §§5–6. Vertex and edge inequalities | [Vertex](QuantumXY/Vertex.lean), [Cap](QuantumXY/Cap.lean), [Bands](QuantumXY/Bands.lean), [Cover](QuantumXY/Cover.lean), [Edge](QuantumXY/Edge.lean), [Guarantee](QuantumXY/Guarantee.lean) |
-| §§7.1–7.2 and 8. Matrix SDP, rational rows and matching weights | [Chord](QuantumXY/Chord.lean), [RationalRows](QuantumXY/RationalRows.lean), [RationalPrimal](QuantumXY/RationalPrimal.lean), [RationalScores](QuantumXY/RationalScores.lean), [Elliptope](QuantumXY/Elliptope.lean), [MatrixFactor](QuantumXY/MatrixFactor.lean), [FactorRepair](QuantumXY/FactorRepair.lean) |
-| §§7.3–7.5. Grid error, finite sampling and original energy | [GridCost](QuantumXY/GridCost.lean), [GridMoments](QuantumXY/GridMoments.lean), [Tickets](QuantumXY/Tickets.lean), [DyadicLaw](QuantumXY/DyadicLaw.lean), [FiniteLaw](QuantumXY/FiniteLaw.lean), [MixtureCoin](QuantumXY/MixtureCoin.lean), [RawEnergy](QuantumXY/RawEnergy.lean) |
+| §6. Covariance and the matching comparison | [Covariance](QuantumXY/Covariance.lean), [Refined](QuantumXY/Refined.lean), [WeightedGain](QuantumXY/WeightedGain.lean), [ScoreTransfer](QuantumXY/ScoreTransfer.lean), [GlobalGain](QuantumXY/GlobalGain.lean) |
+| §7. The local inequality over the full real domain | [IntegerCheck](QuantumXY/IntegerCheck.lean), [LeafSound](QuantumXY/LeafSound.lean), [TreeSound](QuantumXY/TreeSound.lean), [FullCover](QuantumXY/FullCover.lean), [Uniform](QuantumXY/Uniform.lean) |
+| §§8.1–8.2 and 9. Matrix SDP, rational rows and matching weights | [Chord](QuantumXY/Chord.lean), [RationalRows](QuantumXY/RationalRows.lean), [RationalPrimal](QuantumXY/RationalPrimal.lean), [RationalScores](QuantumXY/RationalScores.lean), [Elliptope](QuantumXY/Elliptope.lean), [MatrixFactor](QuantumXY/MatrixFactor.lean), [FactorRepair](QuantumXY/FactorRepair.lean) |
+| §§8.3–8.5. Grid error, finite sampling and original energy | [GridCost](QuantumXY/GridCost.lean), [GridMoments](QuantumXY/GridMoments.lean), [CellEstimates](QuantumXY/CellEstimates.lean), [Tickets](QuantumXY/Tickets.lean), [DyadicLaw](QuantumXY/DyadicLaw.lean), [FiniteLaw](QuantumXY/FiniteLaw.lean), [MixtureCoin](QuantumXY/MixtureCoin.lean), [RawEnergy](QuantumXY/RawEnergy.lean) |
 
 ### Computational scope
 
@@ -93,7 +128,7 @@ words are drawn. With the grid scale $\Omega=10^{20}(n+1)$ there are at most
 $8\Omega(2\Omega^2+1)^2$ entries in the single-coordinate table. This is a theoretical construction
 with very large constants.
 
-Section 8 cites the external algorithms for weak SDP optimization, weighted
+Section 9 cites the external algorithms for weak SDP optimization, weighted
 matching and Gaussian probabilities. The Lean proof verifies the approximation
 math and the accuracy needed from these routines. It does not implement these
 solvers or certify an end-to-end bit-complexity bound for them.
@@ -130,17 +165,17 @@ mathematical sections and rejects untracked names. The links help
 readers compare statements with the prose. The checker does not interpret
 natural language.
 
-The Python scripts use exact rational arithmetic and the standard library only. They are independent
-diagnostics, not premises of the Lean proof.
+The following checks use exact arithmetic and the Python standard library. The
+Lean proof works from the committed subdivisions and needs no Python output.
 
-* [`refinement.py`](refinement.py) checks the edge certificate of the 0.7210 theorem ($\gamma=0.72101$,
-  $L=0.75$, $A=0.628$ and the table of $H$ in Section 6 of the paper).
-* [`verify.py`](verify.py) first replays the earlier, coarser certificate for 0.7202 ($L=0.72021$,
-  $A=0.6151$), whose constants and polynomial helpers the other scripts share, and then runs
-  `refinement.py`. Its first `PASS` line says that it is not the paper's certificate.
-* [`audit.py`](audit.py) checks the Pauli algebra, the pair states, the matching marginals and the scalar
-  identities of the dual edge geometry, tests the article's proof references and the axiom-report checker on
-  synthetic input, and runs `refinement.py`.
+* [`verify.py`](verify.py) checks the coefficients and error budget, then runs
+  [`cover.py --check`](cover.py) to regenerate the entire subdivision in memory
+  and compare it with the committed Lean sources.
+* [`audit.py`](audit.py) decodes the subdivision independently and checks every
+  leaf with exact rational arithmetic. It also tests the Pauli and matching
+  identities, the article links and the rejection of invalid axiom reports.
+* [`refinement.py`](refinement.py) preserves the earlier 0.7224 calculation
+  as a regression test.
 
 The optional `python3 test_graphs.py` compares
 small graphs with numerical diagonalization using NumPy and SciPy.

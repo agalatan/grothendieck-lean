@@ -3801,6 +3801,15 @@ import Grothe.LowerAnalytic.WickSix
 import Grothe.LowerAnalytic.Witness
 import Grothe.LowerAnalytic.WitnessCap
 import Grothe.MainResult
+import Grothe.Phase.Circle
+import Grothe.Phase.Columns
+import Grothe.Phase.MatrixCertificate
+import Grothe.Phase.MatrixMoments
+import Grothe.Phase.Quantum
+import Grothe.Phase.Result
+import Grothe.Phase.Rounding
+import Grothe.Phase.Sharp
+import Grothe.Phase.Unitary
 import Grothe.RealOpaque
 import Grothe.Statement
 import Grothe.StatementBridges

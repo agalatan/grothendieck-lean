@@ -62,29 +62,30 @@ theorem padding_error {G : Graph V}
       rw [← Finset.mul_sum]
       linarith only [W.budget,W.total_le]
 
-lemma planar_sum {G : Graph V} (b : Matching G) (loopless : ∀ i, G.q i i = 0)
+lemma planar_sum {G : Graph V} (b : Matching G) (v : V → EuclideanSpace ℝ V)
+    (loopless : ∀ i, G.q i i = 0)
     {z : V → ℂ} (hz : ∀ i, ‖z i‖ = 1) :
-    2 * W.energy ((partialPair z).state b z) =
-      ∑ e : V × V, W.w e.1 e.2 * planarValue b z e.1 e.2 := by
+    2 * W.energy ((partialPair G v z).state b z) =
+      ∑ e : V × V, W.w e.1 e.2 * planarValue b v z e.1 e.2 := by
   rw [W.energy_sum (Shape.state_unit _ b loopless hz)]
   refine Finset.sum_congr rfl ?_
   rintro ⟨i,j⟩ _
   by_cases he : i = j
   · subst j
     simp [W.diag]
-  exact congrArg (W.w i j * ·) (partial_energy b z loopless hz he)
+  exact congrArg (W.w i j * ·) (partial_energy b v z loopless hz he)
 
 theorem integrable {G : Graph V} (b : Matching G) (loopless : ∀ i, G.q i i = 0)
     {v : V → EuclideanSpace ℝ V} (hv : ∀ i, ‖v i‖ = 1) :
-    Integrable (fun g => W.energy ((partialPair (Gaussian.draw v g)).state b (Gaussian.draw v g)))
+    Integrable (fun g => W.energy ((partialPair G v (Gaussian.draw v g)).state b (Gaussian.draw v g)))
       (Gaussian.source V) := by
   have hp := Gaussian.moments G hv
   have hi : Integrable (fun g => ∑ e : V × V,
-      W.w e.1 e.2 * planarValue b (Gaussian.draw v g) e.1 e.2) (Gaussian.source V) :=
+      W.w e.1 e.2 * planarValue b v (Gaussian.draw v g) e.1 e.2) (Gaussian.source V) :=
     integrable_finsetSum _ (fun e _ => (avg_integrable b hp e.1 e.2).const_mul _)
   refine (hi.const_mul (1/2:ℝ)).congr (Filter.Eventually.of_forall fun g => ?_)
   beta_reduce
-  rw [← W.planar_sum b loopless (Gaussian.draw_unit g)]
+  rw [← W.planar_sum b v loopless (Gaussian.draw_unit g)]
   ring
 
 end QuantumXY.Weights

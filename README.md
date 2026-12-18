@@ -1,81 +1,65 @@
 # The complex Grothendieck constant, in Lean
 
-This repository proves, in Lean 4 with Mathlib and without hypotheses ([what is trusted](#what-the-computer-checks-and-what-is-trusted)),
+This repository contains a proof, checked by the Lean 4 proof assistant, of the best known bounds on the complex
+Grothendieck constant:
 
 $$
-1.402258124 < K_G^{\mathbb C} \le 1.4043232202 < 1/\gamma^\dagger = 1.40457593\ldots
+1.402258124 < K_G^{\mathbb C} \le 1.4043232202 .
 $$
 
-$K_G^{\mathbb C}$ is the complex Grothendieck constant ([definition below](#the-constant)), and $1/\gamma^\dagger$
-is the value that Haagerup proposed for it in 1987, with
-$\gamma^\dagger=\int_0^{\pi/2}\frac{\cos^2 t}{\sqrt{1+\sin^2 t}}dt$. So the constant is strictly below Haagerup's
-value.
+Both bounds are one Lean theorem, [`Grothe.Statement.main_bounds`](Grothe/MainResult.lean), with no hypotheses
+([what is trusted](#what-the-computer-checks-and-what-is-trusted)). They are about $0.00207$ apart.
 
-## The constants
+**New here?** Read [OVERVIEW.pdf](OVERVIEW.pdf): the problem, the two constructions, what exactly the computer
+checks, and why the remaining gap is hard.
 
-| | value | theorem |
+## The problem
+
+For a complex matrix $A = (a_{ij})$ compare two optimisation problems. Over complex numbers of modulus one,
+
+$$C(A) = \sup_{|\varepsilon_i| = |\delta_j| = 1} \Big| \sum_{i,j} a_{ij} \, \overline{\varepsilon_i} \, \delta_j \Big|,$$
+
+and over unit vectors of a complex Hilbert space,
+
+$$V(A) = \sup_{\lVert x_i \rVert = \lVert y_j \rVert = 1} \Big| \sum_{i,j} a_{ij} \, \langle x_i, y_j \rangle \Big|.$$
+
+Clearly $C(A)\le V(A)$. **Grothendieck's inequality** (1953) says that, conversely, $V(A) \le K \cdot C(A)$ for a
+universal constant $K$ that depends neither on the size of the matrix nor on the dimension of the Hilbert space.
+The smallest such $K$ is the **complex Grothendieck constant** $K_G^{\mathbb{C}}$.
+
+Its exact value is unknown, as is that of the real constant $K_G^{\mathbb{R}}$. The inequality governs tensor
+norms, absolutely summing operators, the approximation ratio of semidefinite relaxations of quadratic optimisation,
+and, in the real case, the gap between classical and quantum correlations in two-party Bell experiments.
+
+## The result
+
+| | bound | Lean theorem |
 |---|---|---|
 | lower bound | $1.402258124 < K_G^{\mathbb C}$ | `Grothe.Statement.main_bounds` (first part) |
 | upper bound | $K_G^{\mathbb C} \le 1.4043232202$ | `Grothe.Statement.main_bounds` (second part), `Grothe.Upper.constant_le` |
-| Haagerup's value | $K_G^{\mathbb C} < 1/\gamma^\dagger = 1.40457593\ldots$ | the article's package [`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger` |
 
-The two bounds are about 0.00207 apart. [`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the
-parameters behind it and the other numbers that appear in the repository (earlier bounds, thresholds, targets).
-Theorems: [both bounds](Grothe/MainResult.lean) · [upper bound](Grothe/Upper/Result.lean) ·
-[the definitions they are stated with](Grothe/Statement.lean).
+- **The lower bound** comes from one explicit operator on Gaussian space (a "witness"): unit vectors give it a
+  value tending to one, and complex numbers of modulus one are proved to give at most $0.71313546549$. So
+  $K_G^{\mathbb C}\ge 1/0.71313546549$. [How](#the-lower-bound).
+- **The upper bound** comes from an explicit way of turning unit vectors into complex numbers of modulus one (a
+  "rounding"), a mixture of three Gaussian rounding channels. [How](#the-upper-bound).
 
-## History of the bounds
+[`docs/CONSTANTS.md`](docs/CONSTANTS.md) states every constant exactly, with the parameters behind it.
+
+## History of the constant
 
 | year | who | lower bound | upper bound |
 |---|---|---|---|
 | 1953 | [Grothendieck](https://csg.igrothendieck.org/published-works/) (Résumé, Bol. Soc. Mat. São Paulo 8) | | $K < \infty$ |
+| 1978 | [Pisier](https://doi.org/10.1016/0022-1236(78)90038-1) (J. Funct. Anal. 29) | | $K \le e^{1-\gamma} = 1.5262\ldots$ |
 | 1984 | [Davie](https://arxiv.org/abs/1101.4195) (unpublished note; reported in Pisier's survey) | $1.33807 < K$ | |
 | 1987 | [Haagerup](https://doi.org/10.1007/BF02790792) (Israel J. Math. 60) | | $K < 1.40490913\ldots$ |
 | Sept 2026 | [Guo, Fang, Lu](https://arxiv.org/abs/2609.07000) | $1.35584631827168 < K$ | |
 | Sept 2026 | [Heilman, Jones, Malavolta](https://arxiv.org/abs/2609.25462) | $1.4 < K$ | $K < 1.404898554746$ |
 | Oct–Dec 2026 | **this repository (Lean theorem)** | $\mathbf{1.402258124 < K}$ | $\mathbf{K\le 1.4043232202}$ |
 
-## Haagerup's value is a strict upper bound
-
-**The article: [haagerup-article/main.pdf](haagerup-article/main.pdf)**, published on Zenodo as
-[doi:10.5281/zenodo.25148968](https://doi.org/10.5281/zenodo.25148968). It proves that
-$K_G^{\mathbb{C}}$ is strictly below Haagerup's value:
-
-$$K_G^{\mathbb{C}} \le 1.40456 < 1/\gamma^\dagger = 1.40457593\ldots,$$
-
-where $1/\gamma^\dagger$ is the value that Haagerup proposed in 1987.
-
-- **The bound.** It comes from an explicit rounding scheme: a mixture of six Gaussian rounding channels. One of them
-  rounds two complex coordinates and is the one that crosses $\gamma^\dagger$.
-- **The Lean proof.** The article's ancillary folder [`haagerup-article/anc/`](haagerup-article/anc) is a
-  Lean package of its own that proves the article's bound without hypotheses. The article is frozen: it states
-  its own bound and is not updated when the bounds of this repository change. The upper bound of `main_bounds`
-  adds bivariate polynomial preprocessors and weighted-$L^2$ Wick projection tails on refitted smoothed Cayley and
-  phase-corrected wide dyadic cell maps ([the upper bound](#the-upper-bound)).
-  [Build instructions and trust](haagerup-article/anc/README.md) · [The article's exact bound](docs/CONSTANTS.md#other-numbers-you-will-meet).
-- **How it was found.** The construction was found by numerical optimisation with the assistance of AI systems,
-  at the end of this project; the search is not part of the proof.
-
-**New here? Read [OVERVIEW.pdf](OVERVIEW.pdf)** — an explanation of the problem, the two
-constructions, what exactly the computer checks, the new inequalities and obstructions found along
-the way, and why the remaining gap is hard.
-
-## The constant
-
-For a complex matrix $A = (a_{ij})$ compare two optimisation problems: over unimodular scalars,
-
-$$C(A) = \sup_{|\varepsilon_i| = |\delta_j| = 1} \Big| \sum_{i,j} a_{ij} \, \overline{\varepsilon_i} \, \delta_j \Big|,$$
-
-and over unit vectors in a complex Hilbert space,
-
-$$V(A) = \sup_{\lVert x_i \rVert = \lVert y_j \rVert = 1} \Big| \sum_{i,j} a_{ij} \, \langle x_i, y_j \rangle \Big|.$$
-
-Grothendieck's inequality (1953) says that $V(A) \le K \cdot C(A)$ for a universal constant $K$,
-independent of the matrix size and of the Hilbert-space dimension. The smallest such $K$ is the
-complex Grothendieck constant $K_G^{\mathbb{C}}$. Its exact value is unknown, as is that of the real
-constant $K_G^{\mathbb{R}}$. The inequality governs tensor norms, absolutely summing operators, the
-approximation ratio of semidefinite relaxations of quadratic optimisation, and the gap between
-classical and quantum correlations in two-party Bell experiments (real case).
+Here $K = K_G^{\mathbb C}$ and $\gamma$ is Euler's constant. Before this repository the two bounds were about
+$0.0049$ apart; they are now about $0.0021$ apart.
 
 ## What is proved
 
@@ -84,8 +68,7 @@ definitions, so reading it is enough to know what the theorems say:
 
 - `scalarOpt A` and `vectorOpt A` are $C(A)$ and $V(A)$ above, for a finite complex matrix $A$;
 - `IsBound K` says that $V(A) \le K \cdot C(A)$ for every finite complex matrix $A$ of every size;
-- `complexGrothendieckConstant` is the infimum of all such $K$, that is, $K_G^{\mathbb C}$;
-- `UpperBelow c` says that some such $K$ is below $c$.
+- `complexGrothendieckConstant` is the infimum of all such $K$, that is, $K_G^{\mathbb C}$.
 
 **The theorems.**
 
@@ -95,8 +78,6 @@ definitions, so reading it is enough to know what the theorems say:
 - `Grothe.Upper.bound : IsBound ((10 : ℝ) ^ 24 / 712086780046178746654217)`: for every finite complex matrix
   $A$, $V(A) \le 1.4043232201771\ldots \cdot C(A)$. This is what the upper bound means for a single matrix;
   `Grothe.Upper.constant_le` restates it, rounded up to ten decimals, as $K_G^{\mathbb C} \le 1.4043232202$.
-- $K_G^{\mathbb C} < 1/\gamma^\dagger$ is proved in the article's own Lean package ([`haagerup-article/anc`](haagerup-article/anc), `Haagerup.constant_lt_inv_gammaDagger`), not in
-  this target.
 - `Grothe.Statement.half_tilt_endpoint` proves $100000000000/71313546549 \le K_G^{\mathbb C}$.
   The lower bound in `main_bounds` rounds this reciprocal strictly downward.
 
@@ -136,9 +117,25 @@ $B=71313546549/100000000000$, so $1/B=100000000000/71313546549$.
 
 ### The upper bound
 
-The certificate mixes a quartic bivariate channel (`Grothe/Upper/Weighted/QuarticChannel.lean`, odd polynomial preprocessors of degrees up to `959` and `839` on a refitted smoothed algebraic unit-disk Cayley cell map through head cutoff `1920`, with depth-10 Estrin Taylor-model contours and projected-mode residual credit) and two reflected cubic channels (`Grothe/Upper/Weighted/ReflChannel.lean`, bivariate reflected cubics `(-R_{19992/20000}, R_{18580/20000})` and `(-R_{19992/20000}, R_{18581/20000})` on a direct 82-mode 32-bit Fejér–Riesz SOS wide dyadic cell map through head cutoff `4500` and weighted-$L^2$ Wick projection degree `8800`), generated from `data/upper-weighted/` by `tools/gen_upper_weighted.py`.
+The proof exhibits a rounding and bounds its loss. The rounding is a mixture of three channels:
 
-The analytic weighted-$L^2$ Schur bounds, rectangular and phase-split tails, symmetric-power Frobenius and dyadic Wick projection bounds, and fast Laguerre/Chebyshev transform soundness theorems are checked in Lean's kernel (`Grothe/Upper/Weighted/`). The transfer takes absolute values after summing the weighted heads, then adds the head-error and tail caps. The resulting factor is `10^24 / 712086780046178746654217`. [Weighted mixture](Grothe/Upper/Weighted/WeightedBound.lean) · [Certificate](Grothe/Upper/Weighted/Cert/Final.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
+- **one quartic bivariate channel** ([`QuarticChannel.lean`](Grothe/Upper/Weighted/QuarticChannel.lean)): odd
+  polynomial preprocessors of degrees up to `959` and `839` on a refitted smoothed algebraic unit-disk Cayley cell map,
+  with head cutoff `1920`, depth-10 Estrin Taylor-model contours, and projected-mode residual credit;
+- **two reflected cubic channels** ([`ReflChannel.lean`](Grothe/Upper/Weighted/ReflChannel.lean)): the reflected
+  cubics `(-R_{19992/20000}, R_{18580/20000})` and `(-R_{19992/20000}, R_{18581/20000})` on a direct 82-mode 32-bit
+  Fejér–Riesz SOS wide dyadic cell map, with head cutoff `4500` and weighted-$L^2$ Wick projection degree `8800`.
+
+For each channel a finite "head" of its expansion (the first `1920`, respectively `4500`, coefficients) is
+approximated in fixed point with a certified error, and the rest is bounded by a weighted-$L^2$ "tail" estimate. The
+transfer takes absolute values after summing the weighted heads, then adds the head-error and tail caps. The resulting
+factor is `10^24 / 712086780046178746654217`.
+
+The analytic ingredients (weighted-$L^2$ Schur bounds, rectangular and phase-split tails, symmetric-power
+Frobenius and dyadic Wick projection bounds, and the soundness of the fast Laguerre and Chebyshev transforms) are
+proved in Lean (`Grothe/Upper/Weighted/`). The certificate modules are generated from `data/upper-weighted/` by
+`tools/gen_upper_weighted.py`.
+[Weighted mixture](Grothe/Upper/Weighted/WeightedBound.lean) · [Certificate](Grothe/Upper/Weighted/Cert/Final.lean) · [Exact parameters and budgets](docs/CONSTANTS.md#behind-the-upper-bound).
 
 ### What the computer checks and what is trusted
 
@@ -170,6 +167,17 @@ The analytic weighted-$L^2$ Schur bounds, rectangular and phase-split tails, sym
   facts, the node caps, CI also checks a source digest before using the cache. A run marked
   “no proof change” inherits the parent’s proof result. The workflow log records whether it ran the Lean build and axiom audits. [Cache check](scripts/caps_stamp.py) · [Proof workflow](.github/workflows/lean.yml).
 
+## Other results in this repository
+
+Three self-contained results grew out of this work. Each has its own folder, its own paper, its own Lean package
+and its own CI job, and can be read and built without the rest of the repository.
+
+| folder | result | paper |
+|---|---|---|
+| [`haagerup-article/`](haagerup-article/README.md) | $K_G^{\mathbb C} \le 1.40456 < 1/\gamma^\dagger = 1.40457593\ldots$: the constant is strictly below the value $1/\gamma^\dagger$ that Haagerup singled out in 1987 as a plausible candidate. A classical proof by a mixture of six Gaussian rounding channels, with a Lean proof of the strict inequality. Frozen: it states its own bound, which the upper bound above improves. | [PDF](haagerup-article/main.pdf) · [doi:10.5281/zenodo.25148968](https://doi.org/10.5281/zenodo.25148968) |
+| [`janson-chaos/`](janson-chaos/README.md) | Sharp moment comparison for Gaussian chaos: for real $F$ in a Wiener chaos of order $d\ge1$, $\lVert F\rVert_p \le \lVert Z\rVert_p\lVert F\rVert_2$ for $1\le p<2$ and the reverse for $p>2$, with $Z$ a standard Gaussian; for $p\ne2$ and $F\ne0$ equality holds only in order one. For $1\le p<2$ this answers a question Janson left open in 1997. The lower bound above uses the case $p=1$. | [PDF](janson-chaos/main.pdf) · [doi:10.5281/zenodo.25166225](https://doi.org/10.5281/zenodo.25166225) |
+| [`quantum-xy/`](quantum-xy/README.md) | A randomized approximation for the antiferromagnetic quantum XY Hamiltonian on finite loopless graphs with nonnegative weights: its expected energy is at least $0.7301$ of the optimum, above the earlier ratio $5/7$. | [PDF](quantum-xy/main.pdf) · [earlier 0.7210 version on Zenodo](https://doi.org/10.5281/zenodo.25166177) |
+
 ## Layout
 
 | path | content |
@@ -177,7 +185,7 @@ The analytic weighted-$L^2$ Schur bounds, rectangular and phase-split tails, sym
 | `Grothe/Statement.lean`, `Grothe/StatementBridges.lean` | the statement (definitions only) and what its targets say about the constant |
 | `Grothe/MainResult.lean`, `Grothe/Upper/Result.lean` | the theorem `main_bounds` with both bounds; the upper bound |
 | `Grothe/Upper/` | the upper proof: `Rounding/` and `Kernel/` (channels, transfer theorem, interval and Hardy soundness, cell data), `Certificate/` (parameters, head, contour of the first channel, unequal cutoffs), `Bivariate/` (the bivariate channels, generated from `data/upper-bivar/`), `Weighted/` (the weighted-$L^2$ Wick projection proof and sharded `Cert/` generated from `data/upper-weighted/`), `Result.lean` |
-| `haagerup-article/` | the article, frozen, with its own Lean package under `anc/` |
+| `haagerup-article/`, `janson-chaos/`, `quantum-xy/` | the three [other results](#other-results-in-this-repository), each with its paper and its own Lean package |
 | `Grothe/Transfer.lean` | `IsGrothendieckBound`, dominated kernels, the transfer inequality |
 | `Grothe/Lower/` | the lower certificate: its checker in exact rational arithmetic with the soundness of rows, Stein cuts, the mass row and the envelope; the generated row data; the transfer to finite matrices |
 | `Grothe/LowerAnalytic/` | Gaussian analysis of the lower bound: the witness, chaos projections, the law of cubic chaos (moments, spectral and Gram budgets, Wick expansions), the potentials $\Psi_r$ and the row reduction; the node caps (`Cap*.lean`, the generated rows `CapRowKK` and pieces `CapPieces/`) |
@@ -188,7 +196,7 @@ The analytic weighted-$L^2$ Schur bounds, rectangular and phase-split tails, sym
 | `scratch/Axioms.lean`, `scratch/UpperAxioms.lean`, `scripts/check_axioms.py` | the repository-wide axiom report, the report of the upper proof alone, and their checker |
 | `scripts/`, `.github/workflows/`, `AGENTS.md` | CI, its helper scripts, and the working rules of the agents that maintain the repository |
 | `docs/` | `LEAN_DETAILS.md` (inventory), `overview.tex` (source of `OVERVIEW.pdf`), and design and status notes, each describing the state at its date |
-| `research/` | organised records of the open problems behind the bounds (Conjecture K, higher-degree games), with their status ledgers; not built or checked |
+| `research/` | organised records of the open problems behind the bounds, with their status ledgers; not built or checked |
 | `abandonware/` | archive: a few removed Lean modules that later work would reuse. Outside the Lake libraries: never built or imported. `handoff/` is a git-ignored local folder for research files |
 
 Most modules are generated: certificate data, and small modules that each check one part of it, in the kernel or
@@ -219,7 +227,7 @@ CI runs `lake build Grothe` for the combined development, then checks the genera
 
 ## Related work
 
-The table at the top lists the published bounds on the complex constant. Two recent preprints of Heilman, Jones and
+The [history table](#history-of-the-constant) lists the published bounds on the complex constant. Two recent preprints of Heilman, Jones and
 Malavolta bear directly on this repository:
 
 - S. Heilman, C. Jones, G. Malavolta, *Sharper bounds for the complex Grothendieck constant*,
@@ -228,8 +236,8 @@ Malavolta bear directly on this repository:
   [arXiv:2610.10477](https://arxiv.org/abs/2610.10477): a primal/dual search over Hermite projection games and
   roundings for the real constant. Its viewpoint is behind the complex search recorded in
   [`research/higher-degree/`](research/higher-degree/README.md). Its Example 3.1, a sharp $L^1$ bound on each real
-  Hermite chaos, would imply by phase averaging the sharp complex bound that is an open problem here
-  ([`research/conjecture-K/STATUS.md`](research/conjecture-K/STATUS.md), row 3.6).
+  Hermite chaos, is stated there without proof; it is proved in [`janson-chaos/`](janson-chaos/README.md), and by
+  phase averaging it gives the sharp complex bound that the lower bound uses.
 
 For the complex constant see also S. Guo, E. X. Fang, J. Lu, *An improved lower bound for the complex Grothendieck
 constant*, [arXiv:2609.07000](https://arxiv.org/abs/2609.07000). For the real constant, the first improvements of

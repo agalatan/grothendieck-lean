@@ -199,6 +199,24 @@ takes the analytic estimates as hypotheses.
 | `1.33807` | Davie's lower bound, 1984 | prior work |
 | `1.403`, `1.4023`, … | research targets and ceilings of methods, not theorems | `research/` |
 
+## Phase correlations and the two-row constant
+
+These comparisons use different optima from the unrestricted ratio in `main_bounds`.
+Let $Q$ be the commuting-unitary first-moment optimum, and $U$ its restriction to normalized
+matrix traces (maximally entangled states). In all sizes $C \le U \le Q \le V$.
+
+- For two rows, $Q=C$. The least uniform factor in $V\le KQ$ is $\pi/(2\sqrt2)$
+  ([Lean](../Grothe/Phase/Result.lean)). With $n\ge2$ columns the sharp factor is
+  $k_n=n\sin(\pi/(2n))/\sqrt2$. [TwoSettings.tex](TwoSettings.tex) gives the finite upper
+  bound and the sharp binary Bell bias ratio $k_n^2$ for real positive semidefinite
+  coefficient matrices of size $n$ and rank at most two.
+- [MatrixPhase.tex](MatrixPhase.tex) proves $\sup_{A\ne0}V(A)/U(A)\ge262000/196477>4/3$.
+  The witness $(P-dI)/(1-d)$ uses $d=214/1000$ and the penalized objective cap
+  $B=375431/1000000$. The tracial cap is $(B+d)/(1-d)=196477/262000$.
+  [Lean](../Grothe/Phase/MatrixMoments.lean) checks the scalar certificate and implications
+  from moment and projection estimates. The Gaussian analysis and the passage to finite
+  matrices are proved in the note.
+
 ## When a bound changes
 
 1. Change the Lean statements (`Grothe/MainResult.lean`, `Grothe/Upper/Result.lean`) and prove them.

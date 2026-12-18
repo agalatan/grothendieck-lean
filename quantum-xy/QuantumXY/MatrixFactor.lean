@@ -48,6 +48,23 @@ theorem accurate_of_entries {x : V → EuclideanSpace ℝ V} (hx : ∀ i, ‖x i
   rw [Matrix.gram_apply,abs_le]
   constructor <;> linarith only [hl.1,hl.2,hr.1,hr.2,hb,he i]
 
+/-- Relative square-root accuracy suffices even for very small pivots.
+The exact factor has entries Lᵢⱼ dⱼ, where dⱼ is the square root of the
+j-th diagonal pivot. Zero columns require only the exact estimate zero. -/
+theorem accurate_of_pivots {x : V → EuclideanSpace ℝ V} (hx : ∀ i, ‖x i‖ = 1)
+    (L : V → V → ℚ) (d : V → ℝ) (r : V → ℚ)
+    (hf : ∀ i j, x i j = (L i j : ℝ) * d j)
+    (hr : ∀ j, |(r j : ℝ) - d j| ≤ |d j| * (1/(100 * scale V : ℝ))) :
+    Accurate (Matrix.gram ℝ x) (fun i j => L i j * r j) := by
+  apply accurate_of_entries hx
+  intro i j
+  have hb : |x i j| ≤ 1 := by
+    simpa only [Real.norm_eq_abs] using (PiLp.norm_apply_le (x i) j).trans_eq (hx i)
+  rw [Rat.cast_mul, hf, ← mul_sub, abs_mul]
+  refine (mul_le_mul_of_nonneg_left (hr j) (abs_nonneg _)).trans ?_
+  rw [← mul_assoc, ← abs_mul, ← hf]
+  exact mul_le_of_le_one_left (by positivity) hb
+
 theorem exists_accurate (h : Feasible X) : ∃ t : V → V → ℚ, Accurate X t := by
   obtain ⟨x,hx,rfl⟩ := realize h
   have hp : 0 < 1 / (100 * scale V : ℝ) := by unfold scale; positivity

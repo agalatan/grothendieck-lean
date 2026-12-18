@@ -84,8 +84,7 @@ private lemma average_quadForm [NeZero m] (C : Matrix (Fin m) (Fin m) ℝ) (a : 
     simp_rw [← Finset.sum_mul, signed_pair]
     rw [Finset.sum_eq_single i]
     · simp [N]
-    · intro j _ hj
-      simp [Ne.symm hj]
+    · exact fun j _ hj ↦ by simp [Ne.symm hj]
     · simp
   simp_rw [quadForm_eq]
   rw [Finset.sum_comm]
@@ -126,23 +125,19 @@ private lemma sqrt_jensen_strict {α : Type*} [Fintype α] [Nonempty α]
     simp only [w, smul_eq_mul, ← Finset.mul_sum]
   refine ⟨?_, fun hp₂ ⟨j, k, hjk⟩ ↦ ?_⟩
   · rcases le_total p 2 with h | h
-    · apply mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr h)
-      apply sub_nonpos.mpr
+    · refine mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr h) (sub_nonpos.mpr ?_)
       simpa only [hsm] using
         (Real.concaveOn_rpow (p := p / 2) (by linarith) (by linarith)).le_map_sum hw' hsum hm
-    · apply mul_nonneg (sub_nonneg.mpr h)
-      apply sub_nonneg.mpr
+    · refine mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr ?_)
       simpa only [hsm] using (convexOn_rpow (p := p / 2) (by linarith)).map_sum_le hw' hsum hm
   have hne : ∃ j ∈ Finset.univ, ∃ k ∈ Finset.univ, v j ≠ v k :=
     ⟨j, Finset.mem_univ _, k, Finset.mem_univ _, hjk⟩
   rcases lt_or_gt_of_ne hp₂ with h | h
-  · apply mul_pos_of_neg_of_neg (sub_neg.mpr h)
-    apply sub_neg.mpr
+  · refine mul_pos_of_neg_of_neg (sub_neg.mpr h) (sub_neg.mpr ?_)
     simpa only [hsm] using
       (Real.strictConcaveOn_rpow (p := p / 2) (by linarith) (by linarith)).lt_map_sum
         hw hsum hm hne
-  · apply mul_pos (sub_pos.mpr h)
-    apply sub_pos.mpr
+  · refine mul_pos (sub_pos.mpr h) (sub_pos.mpr ?_)
     simpa only [hsm] using (strictConvexOn_rpow (p := p / 2) (by linarith)).map_sum_lt
       hw hsum hm hne
 

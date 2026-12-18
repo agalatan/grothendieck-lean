@@ -151,17 +151,11 @@ theorem mehler_resolvent_le {u u' u'' : ℝ → ℝ} {C B_max : ℝ} {p : ℕ}
     s * ∫ y, (2 * u (mehlerZ x s y) + mehlerZ x s y * u' (mehlerZ x s y) -
       u'' (mehlerZ x s y)) ∂gaussianReal 0 1
   have hg_deriv : ∀ s ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt g (g' s) s := by
-    intro s hs
-    have hs0 : 0 < s := hs.1
-    have hs1 : s < 1 := hs.2
+    rintro s ⟨hs0, hs1⟩
     let δ := min (s / 2) ((1 - s) / 2)
     have hδ : 0 < δ := lt_min (half_pos hs0) (half_pos (sub_pos.mpr hs1))
-    have hδ_lo : 0 < s - δ := by
-      have : δ ≤ s / 2 := min_le_left _ _
-      linarith
-    have hδ_hi : s + δ < 1 := by
-      have : δ ≤ (1 - s) / 2 := min_le_right _ _
-      linarith
+    have hδ_lo : 0 < s - δ := by linarith [(min_le_left _ _ : δ ≤ s / 2)]
+    have hδ_hi : s + δ < 1 := by linarith [(min_le_right _ _ : δ ≤ (1 - s) / 2)]
     have hrad_pos : 0 < 1 - (s + δ) ^ 2 := by nlinarith
     let K := 1 / √(1 - (s + δ) ^ 2)
     have hK0 : 0 ≤ K := by positivity
@@ -280,10 +274,10 @@ theorem mehler_resolvent_le {u u' u'' : ℝ → ℝ} {C B_max : ℝ} {p : ℕ}
         2 * s * I_u s + s ^ 2 * x * (∫ y, u' (mehlerZ x s y) ∂gaussianReal 0 1) -
           s ^ 3 * (∫ y, u'' (mehlerZ x s y) ∂gaussianReal 0 1) := by
       unfold g'
+      have hzeq : (fun y ↦ mehlerZ x s y * u' (mehlerZ x s y)) =
+          fun y ↦ (s * x) * u' (mehlerZ x s y) + √(1 - s ^ 2) * (y * u' (mehlerZ x s y)) := by
+        ext y; unfold mehlerZ; ring
       have hint_zu' : Integrable (fun y ↦ mehlerZ x s y * u' (mehlerZ x s y)) (gaussianReal 0 1) := by
-        have hzeq : (fun y ↦ mehlerZ x s y * u' (mehlerZ x s y)) =
-            fun y ↦ (s * x) * u' (mehlerZ x s y) + √(1 - s ^ 2) * (y * u' (mehlerZ x s y)) := by
-          ext y; unfold mehlerZ; ring
         rw [hzeq]
         exact (hint_u'.const_mul _).add (hint_yu'.const_mul _)
       have hint_sum : Integrable (fun y ↦ 2 * u (mehlerZ x s y) +
@@ -294,9 +288,6 @@ theorem mehler_resolvent_le {u u' u'' : ℝ → ℝ} {C B_max : ℝ} {p : ℕ}
       have hzu'_int : (∫ y, mehlerZ x s y * u' (mehlerZ x s y) ∂gaussianReal 0 1) =
           (s * x) * (∫ y, u' (mehlerZ x s y) ∂gaussianReal 0 1) +
             (1 - s ^ 2) * (∫ y, u'' (mehlerZ x s y) ∂gaussianReal 0 1) := by
-        have hzeq : (fun y ↦ mehlerZ x s y * u' (mehlerZ x s y)) =
-            fun y ↦ (s * x) * u' (mehlerZ x s y) + √(1 - s ^ 2) * (y * u' (mehlerZ x s y)) := by
-          ext y; unfold mehlerZ; ring
         rw [hzeq, integral_add (hint_u'.const_mul _) (hint_yu'.const_mul _),
           integral_const_mul, integral_const_mul, hstein, ← mul_assoc, Real.mul_self_sqrt h1s.le]
       rw [hzu'_int]
@@ -367,14 +358,11 @@ private lemma extTest_of_nonneg (f : ℝ → ℝ) {s : ℝ} (hs : 0 ≤ s) : ext
   simp [extTest, hs]
 
 private lemma extTest_eq_zero_of_le (f : ℝ → ℝ) {s : ℝ} (hs : s ≤ -1) : extTest f s = 0 := by
-  have hlt : ¬(0 ≤ s) := by linarith
-  have hle : 1 + s ≤ 0 := by linarith
-  simp [extTest, hlt, max_eq_right hle]
+  simp [extTest, (by linarith : ¬(0 ≤ s)), max_eq_right (by linarith : 1 + s ≤ 0)]
 
 private lemma extTest_eq_zero_of_ge {f : ℝ → ℝ} {R : ℝ} (hR₀ : 0 < R)
     (hR : ∀ s, R ≤ s → f s = 0) {s : ℝ} (hs : R ≤ s) : extTest f s = 0 := by
-  have h0 : 0 ≤ s := hR₀.le.trans hs
-  simp [extTest, h0, hR s hs]
+  simp [extTest, hR₀.le.trans hs, hR s hs]
 
 private lemma exists_extTest_bounds {f : ℝ → ℝ} (hf : Continuous f) {R : ℝ} (hR₀ : 0 < R)
     (hR : ∀ s, R ≤ s → f s = 0) :
@@ -389,9 +377,7 @@ private lemma exists_extTest_bounds {f : ℝ → ℝ} (hf : Continuous f) {R : �
     · rw [extTest_eq_zero_of_le f h1.le, abs_zero]; exact hMf0
     · by_cases h2 : R < s
       · rw [extTest_eq_zero_of_ge hR₀ hR h2.le, abs_zero]; exact hMf0
-      · have h1' : -1 ≤ s := not_lt.mp h1
-        have h2' : s ≤ R := not_lt.mp h2
-        have hmem := hM₀ s ⟨h1', h2'⟩
+      · have hmem := hM₀ s ⟨not_lt.mp h1, not_lt.mp h2⟩
         rw [Real.norm_eq_abs] at hmem
         exact hmem.trans (le_max_left _ _)
   refine ⟨M_f, hMf0, hb_f, fun s ↦ ?_⟩
@@ -666,8 +652,8 @@ theorem polarized_excess_le {n d k p_α : ℕ} {F M : MvPolynomial (Fin n) ℝ}
           ((∫ x, max (|eval x F| - b) 0 ^ 2 ∂stdGaussian n) -
             (∫ y, max (|y| - b) 0 ^ 2 ∂gaussianReal 0 1)) := by
   have h2dk : 0 < 2 * (d : ℝ) - (k : ℝ) := by
-    have : (k : ℝ) < (2 * d : ℕ) := by exact_mod_cast hk
-    push_cast at this; linarith
+    have : (k : ℝ) < 2 * d := by exact_mod_cast hk
+    linarith
   have hX2 : Integrable (fun x ↦ eval x F ^ 2) (stdGaussian n) :=
     (integrable_eval (F ^ 2)).congr (Eventually.of_forall fun x ↦ map_pow _ F 2)
   have hv' : (∫ x, eval x F ^ 2 ∂stdGaussian n) = 1 := by
@@ -678,9 +664,8 @@ theorem polarized_excess_le {n d k p_α : ℕ} {F M : MvPolynomial (Fin n) ℝ}
     simp only [map_mul, map_natCast, integral_const_mul] at he
     exact (mul_eq_zero.mp he).resolve_left (Nat.cast_ne_zero.mpr hk₀.ne')
   have hα_cont : Continuous α := continuous_iff_continuousAt.mpr fun t ↦ (hα' t).continuousAt
-  have hMα_int : Integrable (fun x ↦ eval x M * α (eval x F)) (stdGaussian n) := by
-    have hpb : PolyBoundC1 α α' C_α p_α := ⟨hα', hCα, fun x ↦ (hpoly x).1, fun x ↦ (hpoly x).2.1⟩
-    exact hpb.integrable M F
+  have hMα_int : Integrable (fun x ↦ eval x M * α (eval x F)) (stdGaussian n) :=
+    PolyBoundC1.integrable ⟨hα', hCα, fun x ↦ (hpoly x).1, fun x ↦ (hpoly x).2.1⟩ M F
   -- Prepare extended `f₁`, `J₁` and `f₂ = f₁²`, `J₂`:
   let f₁ := extTest f
   have hf₁_cont : Continuous f₁ := continuous_extTest hf
@@ -908,8 +893,7 @@ theorem polarized_excess_le {n d k p_α : ℕ} {F M : MvPolynomial (Fin n) ℝ}
         rw [Real.norm_eq_abs, integral_mul_const] at hl
         exact hl.trans_eq (by unfold M_L1; ring)
       have hIα_sq : I_α ^ 2 ≤ (1 + η) * I_approx ^ 2 + (1 + 1 / η) * (5 * δ * M_L1) ^ 2 := by
-        have h1 : I_α = I_approx + (I_α - I_approx) := by ring
-        rw [h1]
+        rw [show I_α = I_approx + (I_α - I_approx) by ring]
         refine (sq_add_le_eta hη I_approx (I_α - I_approx)).trans (add_le_add le_rfl ?_)
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
         rw [← sq_abs (I_α - I_approx), abs_sub_comm]
@@ -1082,29 +1066,7 @@ theorem polarized_excess_le {n d k p_α : ℕ} {F M : MvPolynomial (Fin n) ℝ}
               intervalIntegral.integral_const_mul]
           rw [heq]
           fun_prop
-        have hTF_int : Integrable (fun x ↦ T_prim (eval x F)) (stdGaussian n) := by
-          refine (hX2.const_mul (2 * (R + 1) * M₂)).mono'
-            (hT_cont.comp (MvPolynomial.continuous_eval F)).aestronglyMeasurable
-            (Eventually.of_forall fun x ↦ ?_)
-          rw [Real.norm_eq_abs]
-          have heq : T_prim (eval x F) =
-              2 * ∫ t in 0..|eval x F|, (|eval x F| - t) * J₂ (t ^ 2) :=
-            congrArg (2 * ·) (intervalIntegral.integral_congr fun t _ ↦
-              (congrArg ((|eval x F| - t) * ·) (hJ₂_nonneg (t ^ 2) (sq_nonneg t))).symm)
-          rw [heq, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-          have hl := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := |eval x F|)
-            (f := fun t ↦ (|eval x F| - t) * J₂ (t ^ 2)) (C := |eval x F| * ((R + 1) * M₂))
-            (fun t ht ↦ by
-              rw [Set.uIoc_of_le (abs_nonneg _)] at ht
-              rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (sub_nonneg.mpr ht.2)]
-              exact mul_le_mul (sub_le_self _ ht.1.le) (hb_J₂ _) (abs_nonneg _)
-                (abs_nonneg _))
-          rw [Real.norm_eq_abs, sub_zero, abs_abs] at hl
-          refine (mul_le_mul_of_nonneg_left hl zero_le_two).trans_eq ?_
-          rw [← sq_abs (eval x F)]; ring
-        have hTG_int : Integrable T_prim (gaussianReal 0 1) := by
-          refine (normal_sq_integrable.const_mul (2 * (R + 1) * M₂)).mono'
-            hT_cont.aestronglyMeasurable (Eventually.of_forall fun y ↦ ?_)
+        have hT_le (y : ℝ) : ‖T_prim y‖ ≤ 2 * (R + 1) * M₂ * y ^ 2 := by
           rw [Real.norm_eq_abs]
           have heq : T_prim y = 2 * ∫ t in 0..|y|, (|y| - t) * J₂ (t ^ 2) :=
             congrArg (2 * ·) (intervalIntegral.integral_congr fun t _ ↦
@@ -1120,6 +1082,13 @@ theorem polarized_excess_le {n d k p_α : ℕ} {F M : MvPolynomial (Fin n) ℝ}
           rw [Real.norm_eq_abs, sub_zero, abs_abs] at hl
           refine (mul_le_mul_of_nonneg_left hl zero_le_two).trans_eq ?_
           rw [← sq_abs y]; ring
+        have hTF_int : Integrable (fun x ↦ T_prim (eval x F)) (stdGaussian n) :=
+          (hX2.const_mul (2 * (R + 1) * M₂)).mono'
+            (hT_cont.comp (MvPolynomial.continuous_eval F)).aestronglyMeasurable
+            (Eventually.of_forall fun x ↦ hT_le (eval x F))
+        have hTG_int : Integrable T_prim (gaussianReal 0 1) :=
+          (normal_sq_integrable.const_mul (2 * (R + 1) * M₂)).mono'
+            hT_cont.aestronglyMeasurable (Eventually.of_forall hT_le)
         have hle_F : (∫ x, obs (eval x F) ∂stdGaussian n) ≤
             (∫ x, T_prim (eval x F) ∂stdGaussian n) + 10 * ε := by
           have hTF_eps : Integrable (fun x ↦ T_prim (eval x F) + 10 * ε * eval x F ^ 2)

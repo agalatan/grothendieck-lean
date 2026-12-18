@@ -1,0 +1,653 @@
+% docs/TwoSettings.tex
+% Agent-ID: codex-733b
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Sharp two-row Grothendieck inequalities and rank-two Bell functionals}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathbb T}
+\newcommand{\D}{\mathbb D}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1em}
+\title{Sharp two-row Grothendieck inequalities\\and rank-two Bell functionals}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.7em}
+\begin{abstract}
+For a complex matrix with two rows and $n\ge2$ columns, the largest ratio
+between the Hilbert-space optimum and the scalar phase optimum is
+$k_n=n\sin(\pi/(2n))/\sqrt2$. The first two Fourier rows attain it.
+For unitary phase correlations with two settings on one side, even commuting
+operators give exactly the local correlation body. Thus $k_n$ measures the
+gap between the vector relaxation and the quantum value in this model.
+For binary outcomes a different consequence of the same planar estimate
+is a sharp quantum-to-classical ratio of $k_n^2$ for real positive
+semidefinite Bell matrices of size $n$ and rank at most two.
+For $n\ge3$ we classify both families of extremizers and prove a robust
+Bell-pair self-test with constants independent of $n$. We also derive the
+two-row Grothendieck--H\"older constants for $1\le p\le2$.
+\end{abstract}
+
+\section{Two settings and phase outcomes}
+Write $\T=\{z\in\C:|z|=1\}$ and let $\D$ be the open unit disk.
+Use inner products linear in the second variable.
+For $A=(a_{ij})\in\C^{2\times n}$ define
+\begin{align*}
+ C(A)&=\max_{s_i,t_j\in\T}\left|\sum_{i,j}a_{ij}\overline{s_i}t_j\right|,
+ &
+ V(A)&=\max_{\|x_i\|=\|y_j\|=1}
+       \left|\sum_{i,j}a_{ij}\langle x_i,y_j\rangle\right| .
+\end{align*}
+The vectors lie in a complex Hilbert space of unrestricted dimension.
+For $Q(A)$ the entries in place of $\langle x_i,y_j\rangle$ are
+$\langle U_i\psi,W_j\psi\rangle$, where $\psi$ is a unit vector
+and the unitaries $U_i,W_j$ commute across the two parties.
+We take the supremum over all such strategies. For phase-valued projective
+measurements these entries record the expectations of the conjugate of
+Alice's outcome times Bob's outcome. Only these first moments are scored.
+Each optimum is unchanged if we take the real part in place of the modulus,
+by applying one common phase to Bob's side.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge2$ and $A\in\C^{2\times n}$,
+\[
+  C(A)=Q(A)\le V(A)\le k_n C(A),
+  \qquad k_n=\frac{n}{\sqrt2}\sin\frac{\pi}{2n}.
+\]
+The last inequality is sharp for
+$F_n=\bigl(\begin{smallmatrix}1&1&\cdots&1\\1&\omega&\cdots&\omega^{n-1}\end{smallmatrix}\bigr)$,
+where $\omega=e^{2\pi\ii/n}$. For $n\ge3$ all nonzero extremizers are $F_n$
+up to scaling, permutations, and multiplying individual rows and columns by phases.
+\end{theorem}
+
+The parameter here is the number of settings. A bound on the dimension of
+the vectors alone defines a different Grothendieck constant.
+Pisier \cite[p.~22]{Pisier} attributes the $2\times2$ case independently
+to Davie, Haagerup and Tonge. Bagchi and Misra \cite[Theorem~1]{BM} give
+a disk argument in that case. Santos and Serrano-Rodr\'iguez
+\cite[Proposition~4.8, (75)]{SS} obtain the lower bound $k_n$.
+Our upper bound uses a version of the planar signed-sum inequality
+that allows a linear map of prescribed Hilbert--Schmidt norm.
+
+\paragraph{The quantum value.}
+Put $a_j=a_{1j}$ and $b_j=a_{2j}$. Optimizing the phases on the second side gives
+\begin{equation}\label{eq:scalar}
+ C(A)=\max_{w\in\T}\sum_j|a_j+b_jw|.
+\end{equation}
+The Bell operator factors as
+\[
+  \sum_j(a_j U_1^*+b_j U_2^*)W_j
+   = U_1^*\sum_j (a_j I+b_j D)W_j,
+  \qquad D=U_1U_2^* .
+\]
+Every spectral projection of $D$ commutes with every $W_j$.
+Approximate $D$ in operator norm by $\sum_\ell w_\ell P_\ell$
+using finite partitions of $\T$, $w_\ell\in\T$ and the corresponding
+spectral projections. On the range of $P_\ell$ the norm of the approximating
+sum after the factor $U_1^*$ is at most $\sum_j|a_j+b_jw_\ell|$.
+The sum preserves these orthogonal subspaces, so its norm is bounded by
+\eqref{eq:scalar}. Passing to the limit proves $Q(A)\le C(A)$.
+Scalar strategies give the reverse inequality.
+
+In fact the set of these quantum correlation matrices equals
+\[
+  \mathcal L=\conv\{(\overline{s_i}t_j)_{ij}:s_i,t_j\in\T\}.
+\]
+Indeed $\mathcal L$ is compact, and equality of the real support
+functions puts every quantum matrix in $\mathcal L$ by separation.
+Finite convex mixtures are realized with diagonal local unitaries on
+a shared state $\sum_\ell\sqrt{p_\ell}\,|\ell\ell\rangle$.
+Thus finite tensor-product strategies already give the same set.
+The conclusion concerns unrestricted phases. Imposing a fixed finite
+alphabet, scoring higher moments or retaining full outcome distributions
+changes the problem.
+
+\section{A sharp planar inequality}
+For $v_1,\ldots,v_n\in\R^2$ set
+\[
+ R(v)=\max_{\varepsilon_j\in\{\pm1\}}\left\|\sum_j\varepsilon_j v_j\right\|
+     =\max_{\|u\|=1}\sum_j|u\cdot v_j|.
+\]
+The second expression follows by duality. Write $e(\theta)=(\cos\theta,\sin\theta)$.
+
+\begin{lemma}\label{lem:planar}
+If $n\ge2$ and $T$ is a real linear map from $\R^2$ into a Euclidean space, then
+\begin{equation}\label{eq:planar}
+     \sum_j\|Tv_j\|\le k_n\|T\|_{\HS} R(v).
+\end{equation}
+For $n\ge3$, $T\ne0$ and $R(v)>0$, equality holds precisely when
+$T^\top T$ is scalar and $\{\pm v_j\}_{j=1}^n$ is the vertex set
+of a regular $2n$-gon centered at the origin.
+\end{lemma}
+
+For $T=I$ this is the planar result of Ambrus and Grundbacher
+\cite[Corollary~3]{AG}. The freedom to stretch the plane in
+\eqref{eq:planar} will account for all possible complex overlaps
+of the two row vectors. The next angular estimate controls this distortion.
+
+\begin{lemma}\label{lem:angles}
+Let $0\le\alpha_j<\pi/2$ and $\sum_{j=1}^n\alpha_j=\pi/2$. Then
+\begin{equation}\label{eq:trig}
+ P=\Big(\sum_j\tan\alpha_j\Big)
+   \Big(\sum_j\sin\alpha_j\cos\alpha_j\Big)
+ \le n^2\sin^2\frac{\pi}{2n}.
+\end{equation}
+For $n\ge3$, equality requires all angles to be equal.
+\end{lemma}
+
+For the centrally symmetric polygon inscribed in the unit circle with
+successive gaps $2\alpha_1,\ldots,2\alpha_n$ repeated twice, the area is
+$2\sum\sin\alpha_j\cos\alpha_j$ and the area of its polar is
+$2\sum\tan\alpha_j$, by decomposing into triangles. Its Santal\'o point is
+the origin by symmetry. Thus the bound on $4P$ also follows from the
+polygonal volume product theorem of Meyer and Reisner
+\cite[Theorem~4.1]{AFZ}. We give a direct proof.
+\begin{proof}
+Extend $P$ continuously to a corner by the value $2$.
+Indeed if $\alpha_1=\pi/2-\delta$ with $\delta\downarrow0$, the first factor
+is asymptotic to $1/\delta$ and the second to $2\delta$.
+For $n=2$ the product is identically $2$. Induct on $n$.
+The right side increases strictly with $n$, since $\sin x/x$ decreases on
+$(0,\pi/2]$. Thus every boundary point gives a strictly smaller value
+by deleting zero angles or evaluating at a corner.
+
+At an interior maximum fix all angles except a pair $\alpha,\beta$.
+Put $\gamma=\alpha+\beta$, $s=\sin\gamma$, $c=\cos\gamma$ and
+$t=\cos(\alpha-\beta)\in(c,1]$. Write $A,B$ for the two sums omitting this pair.
+Then
+\[
+ P=\left(A+\frac{2s}{c+t}\right)(B+st)
+   = AB+2s^2+Ast+\frac{2s(B-sc)}{c+t}.
+\]
+The other angles sum to $\pi/2-\gamma$. The inequality
+$\sin(x+y)\le\sin x+\sin y$ for $x,y\ge0$, $x+y\le\pi$,
+applied to their doubles, gives $B\ge sc$.
+As a function of $t$, this expression is either strictly convex
+or affine with positive slope. Neither has a maximum at an interior
+point of $[c,1]$. Hence $t=1$ and the chosen pair is equal.
+Substituting the common angle proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:planar}]
+We can replace $T$ by $(T^\top T)^{1/2}$ and normalize
+$\|T\|_{\HS}^2=2$. The zero cases are immediate.
+Choose unit vectors $t_j$ with $t_j\cdot Tv_j=\|Tv_j\|$.
+By changing the signs of $t_j,v_j$ together and ordering the pairs we may
+assume $t_j=e(\theta_j)$ with $0\le\theta_1\le\dots\le\theta_n<\pi$.
+Set $\theta_{n+1}=\theta_1+\pi$, $t_{n+1}=-t_1$, and put
+\[
+  p_j=\sum_{k\le j}v_k-\sum_{k>j}v_k
+  \quad(0\le j\le n).
+\]
+Since $p_0=-p_n$ and $p_j-p_{j-1}=2v_j$, summation by parts gives
+\begin{equation}\label{eq:parts}
+ \sum_j\|Tv_j\|=\frac12\sum_j p_j\cdot T^\top(t_j-t_{j+1})
+  \le \frac{R(v)}2\sum_j\|T^\top(t_j-t_{j+1})\|.
+\end{equation}
+Let $\alpha_j=(\theta_{j+1}-\theta_j)/2$ and
+$m_j=(\theta_{j+1}+\theta_j)/2$. The half-chord $\tfrac12(t_j-t_{j+1})$
+is $\sin\alpha_j\,e(m_j-\pi/2)$. Write
+$q_j=\|T^\top e(m_j-\pi/2)\|$.
+If one $\alpha_j=\pi/2$, there is only one nonzero chord and
+$\sum_j\sin\alpha_j\,q_j\le\sqrt2\le n\sin(\pi/(2n))$.
+
+Otherwise use $\tr(TT^\top)=2$ to write
+$q_j^2=1+a\cos(2m_j)+b\sin(2m_j)$ for fixed $a,b\in\R$.
+The weighted nonconstant terms cancel because
+\[
+ \sum_j\sin(2\alpha_j)e^{2\ii m_j}
+   =\frac{1}{2\ii}\sum_j
+     \big(e^{2\ii\theta_{j+1}}-e^{2\ii\theta_j}\big)=0.
+\]
+Consequently Cauchy--Schwarz and Lemma~\ref{lem:angles} give
+\begin{align*}
+ \left(\sum_j\sin\alpha_j\,q_j\right)^2
+ &\le \Big(\sum_j\tan\alpha_j\Big)
+     \Big(\sum_j\sin\alpha_j\cos\alpha_j\,q_j^2\Big)\\
+ &=P\le n^2\sin^2\frac{\pi}{2n}.
+\end{align*}
+This proves \eqref{eq:planar} by \eqref{eq:parts}.
+
+Suppose equality holds and $n\ge3$. The single-chord case is strict.
+The angles $\alpha_j$ are equal, so Cauchy--Schwarz forces the $q_j$ to be
+equal as well. A line intersects the unit circle in at most two points,
+and the $e(2m_j)$ are $n$ distinct points. Hence $a=b=0$ and
+$TT^\top=I$. Equality in \eqref{eq:parts} now gives
+$p_j=R(v)T^\top e(m_j-\pi/2)$ for every $j$.
+Thus $p_0,\ldots,p_n$ are consecutive vertices along half a regular
+$2n$-gon. Their half-differences $v_j$ have a common length and
+equally spaced directions modulo $\pi$.
+
+Conversely, for $u_j=e((j-1)\pi/n)$,
+\begin{equation}\label{eq:regular}
+ R(u)=\csc\frac{\pi}{2n}.
+\end{equation}
+Indeed, for a generic projection direction, choosing the sign of each
+$u_j$ for positive projection selects $n$ consecutive vertices of the
+regular $2n$-gon. The geometric series gives a sum of norm
+$2/|1-e^{\ii\pi/n}|$. By continuity every projected sum is bounded by
+this norm, and such a signed sum realizes it. This proves the converse.
+\end{proof}
+
+\section{From the disk to the plane}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+Optimizing Bob's vectors gives a sum of norms
+$\sum_j\|\overline{a_j}x_1+\overline{b_j}x_2\|$.
+Every overlap $z=\langle x_1,x_2\rangle\in\overline\D$ is realized in $\C^2$.
+Identify $\C$ with $\R^2$, so $d\cdot z=\operatorname{Re}(\bar d z)$. Write
+\[
+ A_j=|a_j|^2+|b_j|^2,\qquad B_j=2|a_j b_j|,\qquad
+ d_j=\frac{\overline{a_j}b_j}{|a_j b_j|}
+\]
+with any $d_j\in\T$ when $B_j=0$. Define
+$f_j(z)=\sqrt{A_j+B_j d_j\cdot z}$ and $f=\sum_j f_j$.
+Then
+\[
+ V(A)=\max_{z\in\overline\D} f(z),\qquad
+ C(A)=\max_{z\in\T} f(z).
+\]
+The second expression agrees with \eqref{eq:scalar} after conjugating $w$.
+If a maximizing $z_0$ for the disk lies on the boundary, we are done.
+
+For $z_0\in\D$ and every nonzero column, use Cauchy--Schwarz on the
+two coordinates $\sqrt{A_j-B_j}$ and $\sqrt{B_j(1+d_j\cdot z)}$,
+pairing them with their values at $z_0$. This gives
+\begin{equation}\label{eq:touch}
+ f_j(z)\ge
+ \frac{A_j-B_j}{f_j(z_0)}
+  +\frac{B_j\sqrt{1+d_j\cdot z_0}}{f_j(z_0)}
+      \sqrt{1+d_j\cdot z}.
+\end{equation}
+Equality holds at $z_0$. Take both coefficients to be zero for a zero
+column. Denote the sum of the constant terms by $c$ and the coefficient
+of the last radical by $h_j$. With $d_j=e^{2\ii\phi_j}$ set
+\[
+ v_j=h_j e(\phi_j),\qquad
+ M(z)=\begin{pmatrix}1+\operatorname{Re}z&\operatorname{Im}z\\
+                      \operatorname{Im}z&1-\operatorname{Re}z\end{pmatrix}.
+\]
+This positive semidefinite matrix has trace two and
+$\|M(z)^{1/2}v_j\|=h_j\sqrt{1+d_j\cdot z}$.
+On the boundary $M(e^{2\ii\theta})=2e(\theta)e(\theta)^\top$.
+Taking the maximum of the minorant on that circle and using
+Lemma~\ref{lem:planar} at $z_0$ gives
+\[
+ C(A)\ge c+\sqrt2 R(v),\qquad
+ V(A)=c+\sum_j\|M(z_0)^{1/2}v_j\|
+ \le c+\sqrt2 k_n R(v)\le k_n C(A).
+\]
+
+For $n\ge3$ we have $k_n>1$. Equality for a nonzero matrix therefore
+requires $c=0$, so $|a_j|=|b_j|$ for each column. Lemma~\ref{lem:planar}
+forces $M(z_0)=I$ and $\{\pm v_j\}$ to form a regular $2n$-gon.
+Now $h_j=\sqrt2 |a_j|$, so all entries have the same positive modulus
+and the ratios $b_j/a_j$ are the $n$th roots of unity up to a common phase.
+This gives the claimed classification.
+
+Finally for $F_n$ the boundary formula and \eqref{eq:regular} give
+$C(F_n)=2\csc(\pi/(2n))$. Orthogonal row vectors give $n\sqrt2$,
+which equals $k_n C(F_n)$.
+\end{proof}
+
+\paragraph{The smallest separation.}
+For $F_3$ we have $Q=C=4$ and $V=3\sqrt2$.
+One row or column gives equality by direct optimization, and $k_2=1$.
+Thus $2\times3$ is minimal up to transposition. In fact the vector
+correlation matrix $G=\overline{F_n}/\sqrt2$ has the exact entrywise distance
+\[
+  \min_{L\in\mathcal L}\max_{i,j}|G_{ij}-L_{ij}|
+      =\frac{1-1/k_n}{\sqrt2}.
+\]
+Indeed, writing $\mathcal V$ for the complex unit-vector correlation
+body, Theorem~\ref{thm:main} and separation give
+$k_n^{-1}\mathcal V\subseteq\mathcal L$. This gives the upper bound
+by scaling $G$, which is realized by the two coordinate vectors and
+the columns of $G$. For the reverse bound pair $G-L$ with $F_n$,
+whose $2n$ entries have modulus one. The real part of this pairing
+is at least $n\sqrt2-C(F_n)$.
+The optimal inclusion factor tends to $2\sqrt2/\pi$.
+It describes the visibility of the vector relaxation. The unitary
+correlations themselves are local here at full visibility.
+
+\section{Dichotomic Bell functionals of rank at most two}
+We now change the outputs to signs and allow $n$ settings on each side.
+For a real $n\times n$ matrix $B$ put
+\[
+ L_{\pm}(B)=\max_{s,t\in\{\pm1\}^n}\sum_{j,k}B_{jk}s_j t_k,
+ \qquad
+ Q_{\pm}(B)=\sup\sum_{j,k}B_{jk}\langle\psi,A_j B'_k\psi\rangle ,
+\]
+where $A_j,B'_k$ are self-adjoint unitaries commuting across parties
+and $\|\psi\|=1$. Flipping all of one party's signs reverses the score.
+For the XOR game that samples $(j,k)$ proportionally to $|B_{jk}|$
+and asks for product $\operatorname{sgn} B_{jk}$, the ratio below
+compares biases. Each bias is the corresponding score divided by
+$\sum_{j,k}|B_{jk}|$.
+
+\begin{theorem}\label{thm:bell}
+For $n\ge2$ and real positive semidefinite $B$ of rank at most two,
+\[
+  Q_{\pm}(B)\le k_n^2 L_{\pm}(B).
+\]
+A single Bell pair suffices to attain $Q_{\pm}(B)$. The sharp example
+with indices $0\le j,k<n$ is
+\[
+   B^{(n)}_{jk}=\cos((j-k)\pi/n),\qquad
+   Q_{\pm}(B^{(n)})=n^2/2,\qquad
+   L_{\pm}(B^{(n)})=\csc^2(\pi/(2n)).
+\]
+For $n\ge3$ every nonzero extremizer is a positive multiple of
+$B^{(n)}$ up to conjugation by a signed permutation matrix.
+\end{theorem}
+
+The regular example comes from the aligned polygons in
+P\'al and V\'ertesi \cite[Sections~4 and~6]{PV}, after identifying
+antipodal settings by output flips. Our comparison is over all
+positive semidefinite coefficient matrices of rank at most two,
+including unequal diagonal entries. The rank constraint here is on
+the input matrix. In the formulation of Bri\"et, de Oliveira Filho and
+Vallentin \cite{BOV}, the rank constraint is on the Gram matrix
+of the optimizing vectors.
+
+\begin{proof}
+Write $B_{jk}=v_j\cdot v_k$ with $v_j\in\R^2$. Cauchy--Schwarz and
+the same maximizing signs on both sides give $L_{\pm}(B)=R(v)^2$.
+The vectors $A_j\psi,B'_k\psi$ in the underlying real Hilbert space
+have cross inner products equal to the scored correlations.
+For arbitrary real unit vectors $x_j,y_k$, the payoff is the
+Hilbert--Schmidt inner product of $\sum_j x_jv_j^\top$ and
+$\sum_k y_kv_k^\top$. By Cauchy--Schwarz its maximum is $H^2$, where
+\[
+ H=\max_{\|x_j\|=1}\left\|\sum_j x_jv_j^\top\right\|_{\HS}
+   =\max_{\|T\|_{\HS}=1}\sum_j\|Tv_j\|.
+\]
+The last step uses Hilbert--Schmidt duality and optimizes each $x_j$
+separately. We may work in $\R^{2n}$ to start, and then replace $T$
+by $(T^\top T)^{1/2}$. Maximizing $x_j$ can therefore be chosen in
+a common plane. Both parties can realize these vectors on the Bell pair
+$\Phi^+=(|00\rangle+|11\rangle)/\sqrt2$ using
+\[
+  D(\theta)=\cos\theta\, Z+\sin\theta\, X,
+  \qquad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},
+  \qquad X=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+\]
+since $\langle\Phi^+,D(\theta)\otimes D(\varphi)\Phi^+\rangle
+=\tfrac12\tr(D(\theta)D(\varphi))=\cos(\theta-\varphi)$.
+Thus $Q_{\pm}(B)=H^2$ and Lemma~\ref{lem:planar} proves the bound
+and the necessity in the equality statement. For $v_j=e(j\pi/n)$,
+take $T=I/\sqrt2$ and apply \eqref{eq:regular} to get both values.
+\end{proof}
+
+\section{A uniform self-test from the first harmonic}
+The regular Bell functional has a stability estimate whose constants
+are independent of the number of settings. We prove it for any finite
+weighted set of angles satisfying
+\begin{equation}\label{eq:design}
+  \mathbb E_j e^{2\ii\theta_j}=\mathbb E_j e^{4\ii\theta_j}=0.
+\end{equation}
+We use the support of a fixed probability distribution as the setting set.
+Uniform weights and $\theta_j=j\pi/n$ satisfy \eqref{eq:design} for
+every $n\ge3$. The ideal qubit observables in this section are
+\[
+  D_j=\begin{pmatrix}0&e^{-\ii\theta_j}\\e^{\ii\theta_j}&0\end{pmatrix}
+  \quad\text{on Alice's qubit},\qquad
+  \overline{D_j}\quad\text{on Bob's}.
+\]
+Their correlations on $\Phi^+$ are $\cos(\theta_j-\theta_k)$.
+
+\begin{theorem}\label{thm:robust}
+For a tensor-product strategy with a unit vector $\psi$ and
+self-adjoint unitary observables $A_j,B'_j$, define the relative deficit
+\[
+ \epsilon=1-2\mathbb E_{j,k}\cos(\theta_j-\theta_k)
+        \langle\psi,A_j B'_k\psi\rangle,
+\]
+where $j,k$ are independent and identity factors are suppressed.
+Under \eqref{eq:design} we have $\epsilon\ge0$, with zero attained
+by the ideal strategy. There exist local isometries $V_A,V_B$ and a
+unit auxiliary vector $\xi$ such that, writing $V=V_A\otimes V_B$
+with output qubits grouped together and $\Omega=\Phi^+\otimes\xi$,
+\begin{align*}
+ \|V\psi-\Omega\|&\le \sqrt{10\epsilon},\\
+ \big(\mathbb E_j\|V A_j\psi-D_j\Omega\|^2\big)^{1/2}
+   &\le 11\sqrt\epsilon,\\
+ \big(\mathbb E_j\|V B'_j\psi-\overline{D_j}\Omega\|^2\big)^{1/2}
+   &\le 11\sqrt\epsilon.
+\end{align*}
+The squared norm of the projection of $V\psi$ onto the Bell-pair
+subspace $\Phi^+\otimes\mathcal H_{\rm aux}$ is at least $1-17\epsilon/2$.
+\end{theorem}
+
+\begin{proof}
+Use the norm $\|f\|_{\rm av}^2=\mathbb E_j\|f_j\|^2$ on lists of
+vectors. Put
+\begin{align*}
+ L&=\mathbb E_j e^{\ii\theta_j} A_j,
+ &\widehat A_j&=e^{-\ii\theta_j}L+e^{\ii\theta_j}L^*,\\
+ M&=\mathbb E_j e^{-\ii\theta_j} B'_j,
+ &\widehat B_j&=e^{\ii\theta_j}M+e^{-\ii\theta_j}M^*.
+\end{align*}
+The hatted lists applied to any vector are the orthogonal projections
+onto the modes $e^{\pm\ii\theta_j}$ in the setting index. Indeed these
+modes are orthonormal by \eqref{eq:design}, and the projection kernel
+is $2\cos(\theta_j-\theta_k)$ with respect to the given weights.
+Since all input observables are unitary, the operators
+\[
+ R_A=I-L^*L-LL^*,\qquad R_B=I-M^*M-MM^*
+\]
+are positive contractions. Write $\delta_i=\langle\psi,R_i\psi\rangle$
+for $i=A,B$. These are the squared norms of the projection residuals
+on $\psi$. Define
+\[
+ d=\|(L-M^*)\psi\|^2+\|(L^*-M)\psi\|^2
+   =\|(\widehat A-\widehat B)\psi\|_{\rm av}^2.
+\]
+The projected inner product has real part $1-\epsilon$, so
+\begin{equation}\label{eq:budget}
+   \delta_A+\delta_B+d=2\epsilon.
+\end{equation}
+This proves nonnegativity. The ideal score follows from
+$\mathbb E_{j,k}\cos^2(\theta_j-\theta_k)=1/2$.
+
+\paragraph{Suppressing the second harmonics.}
+By \eqref{eq:design}, the three modes $1,e^{\pm2\ii\theta_j}$ are
+orthonormal. Let $\Pi$ project onto the latter two modes.
+Put $r_j=(\widehat B_j-B'_j)\psi$. This list is orthogonal to the two
+first harmonics, so the coefficients of $\Pi(\widehat A r)$ are
+\[
+  \mathbb E_j e^{-3\ii\theta_j}Lr_j,\qquad
+  \mathbb E_j e^{3\ii\theta_j}L^*r_j.
+\]
+By Jensen, the sum of their squared norms is at most
+$\mathbb E_j(\|Lr_j\|^2+\|L^*r_j\|^2)\le\delta_B$.
+This uses no orthogonality of the third harmonics.
+Now use cross-party commutation to write
+\[
+ \widehat A_j\widehat B_j-I
+   =\widehat A_j(\widehat B_j-B'_j)+ B'_j(\widehat A_j-B'_j).
+\]
+The second term applied to $\psi$ has list norm
+$\sqrt{\delta_B+d}$ by orthogonality and unitarity.
+Applying $\Pi$ to the left side on $\psi$ retains exactly the
+coefficients $LM^*\psi$ and $L^*M\psi$. Exchanging the parties
+gives the same bound with $\delta_A$. Since
+$\min(\delta_A,\delta_B)\le\epsilon-d/2$, we obtain
+\begin{equation}\label{eq:off}
+ \|LM^*\psi\|^2+\|L^*M\psi\|^2
+   \le \left(\sqrt{\epsilon-d/2}+\sqrt{\epsilon+d/2}\right)^2
+   \le 4\epsilon .
+\end{equation}
+
+\paragraph{Extracting the state.}
+Let $P=L^*L$, $Q=M^*M$, $K=\sqrt{I-P}$ and $N=\sqrt{I-Q}$.
+The block columns
+\[
+ V_A=\binom{K}{L},\qquad V_B=\binom{N}{M}
+\]
+are isometries into a qubit tensored with the respective original space.
+The $00,01,10,11$ components of $V\psi$ are
+$KN\psi,KM\psi,LN\psi,LM\psi$. Because $K^2=LL^*+R_A$ and
+$M$ commutes with Alice's operators,
+$\|KM\psi\|^2\le\|L^*M\psi\|^2+\delta_A$. The other mixed
+component has the analogous estimate. Thus
+\begin{equation}\label{eq:mixed}
+  u=\|KM\psi\|^2+\|LN\psi\|^2
+    =\langle\psi,(P+Q-2PQ)\psi\rangle\le6\epsilon .
+\end{equation}
+For $H=I-(P+Q)/2$, joint functional calculus gives
+$(H-KN)^2\le(P-Q)^2/4\le(P+Q-2PQ)/4$.
+The first inequality uses $|\sqrt x-\sqrt y|^2\le |x-y|$ for
+$x,y\ge0$. Also
+\[
+  2(H-LM)=R_A+R_B+L(L^*-M)+M(M^*-L).
+\]
+View the right side on $\psi$ as the row operator
+$[\sqrt{R_A},L,\sqrt{R_B},M]$ applied to the column with entries
+$\sqrt{R_A}\psi,(L^*-M)\psi,\sqrt{R_B}\psi,(M^*-L)\psi$.
+The squared norm of the row is $\|2I-P-Q\|\le2$, and the squared
+norm of the column is $2\epsilon$ by \eqref{eq:budget}.
+It follows that $\|(H-LM)\psi\|\le\sqrt\epsilon$. Hence
+\begin{equation}\label{eq:diagonal}
+ h=\|(KN-LM)\psi\|\le \sqrt u/2+\sqrt{\epsilon}
+  \le\sqrt{5\epsilon}.
+\end{equation}
+The squared norm outside the Bell-pair subspace is
+$u+h^2/2\le17\epsilon/2$. Let $p$ be the length of the projection.
+If $p^2<1/2$, then $\epsilon>1/17$. In this case simply append
+a local $|0\rangle$ qubit on each side, which gives $p^2=1/2$
+and preserves the claimed lower bound. For either choice,
+normalize the projection to obtain $\Omega$. Then
+\[
+  \|V\psi-\Omega\|^2=2(1-p)
+  =\frac{2(1-p^2)}{1+p}
+  \le\frac{17\epsilon}{1+1/\sqrt2}\le10\epsilon .
+\]
+When we append local qubits the two measurement errors are at most
+$2\le11\sqrt\epsilon$, so it remains to consider the block isometries.
+
+\paragraph{Extracting the measurements.}
+We compare Alice's measurement with Bob's first harmonic.
+By orthogonality,
+$\|(A-\widehat B)\psi\|_{\rm av}^2=\delta_A+d\le2\epsilon$.
+For $(V_A\widehat B_j-D_jV_A)\psi$ the two Fourier coefficients
+are the following block columns applied to $\psi$,
+\[
+  \binom{KM^*-L}{LM^*},\qquad
+  \binom{KM}{LM-K}.
+\]
+Set $x=\|LM^*\psi\|$, $y=\|KM\psi\|$ and
+$z=\|(M^*-L)\psi\|$. From the estimates leading to
+\eqref{eq:mixed}, $x^2+y^2\le6\epsilon$.
+Since $(I-K)^2\le P$, we have $\|(KM^*-L)\psi\|\le x+z$.
+Since $(I-N)^2\le Q$, we also have
+$\|(LM-K)\psi\|\le h+y$.
+Orthogonality of the modes, the triangle inequality in $\R^2$ and
+$z^2+h^2\le7\epsilon$ give
+\begin{align*}
+ \|(V_A\widehat B-D V_A)\psi\|_{\rm av}^2
+ &\le x^2+y^2+(x+z)^2+(h+y)^2\\
+ &\le \big(6+(\sqrt6+\sqrt7)^2\big)\epsilon
+  \le32\epsilon .
+\end{align*}
+Applying $V_B$ preserves the norm. The total error in Alice's claim is
+bounded by $(\sqrt2+\sqrt{32}+\sqrt{10})\sqrt\epsilon\le11\sqrt\epsilon$.
+Exchanging parties and negating the angles proves Bob's claim.
+\end{proof}
+
+The state estimate uses the relative deficit of the correlation score.
+The measurement estimate controls the root mean square on the shared
+state. It permits individual settings of small weight to have larger
+errors. In the exact case all positive-weight settings agree with
+the ideal measurements on the state after the same two local isometries.
+
+\section{The Grothendieck--H\"older scale}
+For $r\ge2$, write $G_p^{(r)}(A)$ for the optimum obtained by using
+the unit balls of $\ell_p^r(\C)$ and $\ell_{p'}^r(\C)$ on the first and
+second sides, with $1/p+1/p'=1$. By duality, conjugating the first
+side if necessary,
+\[
+ G_p^{(r)}(A)=\max_{\|x\|_p,\|y\|_p\le1}\sum_j\|a_j x+b_j y\|_p.
+\]
+The next identity attains the first lower bound in
+\cite[Proposition~4.8, (72)]{SS} throughout $1\le p\le2$.
+It also follows from their interpolation estimate (73) and
+Theorem~\ref{thm:main}. We give a direct argument.
+
+\begin{corollary}
+For every $r,n\ge2$ and $1\le p\le2$,
+\[
+ \Gamma_p^{\C}(r;2,n)=\sup_{A\ne0}\frac{G_p^{(r)}(A)}{C(A)}
+    =2^{1/p-1}n\sin\frac{\pi}{2n}.
+\]
+\end{corollary}
+\begin{proof}
+By convexity we may take $\|x\|_p=\|y\|_p=1$. Put
+$\lambda_k=(|x_k|^p+|y_k|^p)/2$, omitting coordinates with
+$\lambda_k=0$. For $v$ supported on the remaining coordinates define
+$(Dv)_k=\lambda_k^{1/2-1/p}v_k$. Comparison of $L^p$ and $L^2$
+on the probability space with weights $\lambda_k$ gives
+$\|v\|_p\le\|Dv\|_2$ by applying it to $\lambda_k^{-1/p}v_k$.
+Since $1-2/p\le0$ and $\lambda_k\ge |x_k|^p/2$, we have
+\[
+  \|Dx\|_2^2=\sum_k |x_k|^2\lambda_k^{1-2/p}
+   \le 2^{2/p-1}\sum_k|x_k|^p=2^{2/p-1},
+\]
+and similarly for $y$. It follows that
+$G_p^{(r)}(A)\le 2^{1/p-1/2} V(A)$, since the Hilbert-ball and
+Hilbert-sphere optima coincide by convexity.
+For $F_n$ use two distinct coordinate vectors. Each of the $n$ column
+norms is $2^{1/p}$, which gives equality after division by $C(F_n)$.
+\end{proof}
+
+\section*{Lean coverage}
+The modules in \path{Grothe/Phase/} use the matrix optima in
+\path{Grothe/Statement.lean}. The theorem
+\texttt{Grothe.Phase.commuting\_iff} proves equality of the quantum
+and scalar bounds using finite Fourier sums of unitary orbits.
+The theorem \texttt{Grothe.Phase.phase\_relaxation\_gap} proves the
+least factor uniform in $n$ is $\pi/(2\sqrt2)$.
+For the upper bound its proof writes the overlap as $2ab$ with
+$|a|^2+|b|^2=1$ and rounds with $g(t)=ae^{\ii t}+be^{-\ii t}$
+and its conjugate. These have the same modulus pointwise.
+The lower bound uses the Fourier examples, with midpoint phases
+equivalent to $F_n$ up to phases and permutations.
+The finite-$n$ upper bound, equality classification, binary results
+and H\"older extension have written proofs in this note.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{AFZ} M.~Alexander, M.~Fradelizi and A.~Zvavitch.
+\emph{Polytopes of maximal volume product}. \arxiv{1708.07914}.
+\bibitem{AG} G.~Ambrus and F.~Grundbacher.
+\emph{Large signed sums and the polarization constant of convex bodies}.
+\arxiv{2502.13752v2}, 2026.
+\bibitem{BM} B.~Bagchi and G.~Misra.
+\href{https://www.isibang.ac.in/~gm/gmhomefiles/papers/kgc2.pdf}{\emph{On Grothendieck constants}}.
+Manuscript, 2008.
+\bibitem{BOV} J.~Bri\"et, F.~M.~de Oliveira Filho and F.~Vallentin.
+\emph{The positive semidefinite Grothendieck problem with rank constraint}.
+\arxiv{0910.5765}, 2009.
+\bibitem{Pisier} G.~Pisier.
+\emph{Grothendieck's theorem, past and present}. \arxiv{1101.4195}.
+\bibitem{PV} K.~F.~P\'al and T.~V\'ertesi.
+\emph{Platonic Bell inequalities for all dimensions}. \arxiv{2112.03887v2}, 2022.
+\bibitem{SS} J.~Santos and D.~Serrano-Rodr\'iguez.
+\emph{Effective dimensions in Grothendieck--H\"older inequalities}.
+\arxiv{2610.04398v1}, 2026.
+\end{thebibliography}
+\end{document}

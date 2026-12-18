@@ -86,7 +86,9 @@ private lemma cross_bound {u v a b t e d : ℝ} (h : Side u a (beta t) e)
 gain. The last two inputs are the primal row means. This evaluates to zero
 on an absent edge when both directed transition probabilities vanish. -/
 def bonus (t q q' r r' : ℝ) : ℝ :=
-  max ((q*q'*reward t - loss*(charge r*q'+charge r'*q)) / (q+q'-q*q')) 0
+  max (max ((q*q'*reward t - loss*(charge r*q'+charge r'*q)) / (q+q'-q*q'))
+    ((q*q'*smallReward t - smallLoss*(smallCharge r*q'+smallCharge r'*q)) /
+      (q+q'-q*q'))) 0
 
 set_option maxHeartbeats 800000 in
 private lemma race {t q q' r r' y y' e d : ℝ}
@@ -109,7 +111,7 @@ private lemma race {t q q' r r' y y' e d : ℝ}
       rw [← hD, h, h']
       simp
     rw [mul_comm D]
-    exact (div_le_iff₀ hD).mp (le_max_left _ _)
+    exact (div_le_iff₀ hD).mp ((le_max_left _ _).trans (le_max_left _ _))
   have he := hy.e0
   have he' := hy'.e0
   have hh : q*q'*reward t - loss*(charge y*q'+charge y'*q) ≤ D*(G+(e+d)) := by
@@ -121,6 +123,42 @@ private lemma race {t q q' r r' y y' e d : ℝ}
   have hp' : 0 < 1+y' := by linarith [hy'.y0]
   unfold G D charge loss α at hh
   unfold share U intercept gradient loss α
+  field_simp
+  linarith only [hh]
+
+set_option maxHeartbeats 800000 in
+private lemma race_small {t q q' r r' y y' e d : ℝ}
+    (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
+    (hr : r ≤ y+e) (hr' : r' ≤ y'+d) :
+    smallReward t*(share y q * share y' q') -
+      smallLoss*(smallIntercept*(share y q + share y' q')+smallGradient*(share y' q'*U y+share y q*U y')) ≤
+      (2*(share y q + share y' q')-2*(share y' q'*U y+share y q*U y')-share y q*share y' q') *
+      (bonus t q q' r r' + (e+d)) := by
+  let G := bonus t q q' r r'
+  let D := q+q'-q*q'
+  have hq := hy.q0
+  have hq' := hy'.q0
+  have h₁ : q ≤ D := by unfold D; nlinarith [hy.cap, hy.y1]
+  have h₂ : q' ≤ D := by unfold D; nlinarith [hy'.cap, hy'.y1]
+  have hn : q*q'*smallReward t - smallLoss*(smallCharge r*q'+smallCharge r'*q) ≤ D*G := by
+    rcases (hq.trans h₁).eq_or_lt with hD | hD
+    · have h : q = 0 := by linarith
+      have h' : q' = 0 := by linarith
+      rw [← hD, h, h']
+      simp
+    rw [mul_comm D]
+    exact (div_le_iff₀ hD).mp ((le_max_right _ _).trans (le_max_left _ _))
+  have he := hy.e0
+  have he' := hy'.e0
+  have hh : q*q'*smallReward t - smallLoss*(smallCharge y*q'+smallCharge y'*q) ≤ D*(G+(e+d)) := by
+    unfold smallCharge smallLoss α at hn ⊢
+    linarith only [hn, mul_le_mul_of_nonneg_right hr hq', mul_le_mul_of_nonneg_right hr' hq,
+      mul_le_mul_of_nonneg_left h₂ he, mul_le_mul_of_nonneg_left h₁ he',
+      mul_nonneg he hq', mul_nonneg he' hq]
+  have hp : 0 < 1+y := by linarith [hy.y0]
+  have hp' : 0 < 1+y' := by linarith [hy'.y0]
+  unfold G D smallCharge smallLoss α at hh
+  unfold share U smallIntercept smallGradient smallLoss α
   field_simp
   linarith only [hh]
 
@@ -136,10 +174,44 @@ private lemma cost_bounds {F : ℝ → ℝ} {x : Row} {f : Bool} (hc : x.Certifi
   constructor
   · linarith only [mul_le_mul_of_nonneg_left (price_le u) h.a0,
       mul_le_mul_of_nonneg_left (price_le v) k.a0]
-  have h₁ := endpoint_cap hc.knot hc.right h.u0 h.u1 h.a1 h.e0 h.triangle
-  have h₂ := endpoint_cap hc.knot hc.right k.u0 k.u1 k.a1 k.e0 k.triangle
-  exact pair_cap hp hc.pos hc.nonneg (by positivity) hc.product
-    (by linarith only [h₁, h.e0, k.e0]) (by linarith only [h₂, h.e0, k.e0]) hmul
+  have h₁ := endpoint_cap hc.knot hc.right le_rfl (by norm_num) h.u0 h.u1 h.a1 h.e0 h.triangle
+  have h₂ := endpoint_cap hc.knot hc.right le_rfl (by norm_num) k.u0 k.u1 k.a1 k.e0 k.triangle
+  exact pair_cap hp hc.pos hc.nonneg (by positivity)
+    (by linarith only [h₁, h.e0, k.e0]) (by linarith only [h₂, h.e0, k.e0])
+    (hmul.trans (mul_le_mul_of_nonneg_right hc.product hp))
+
+/-- Keep u+v in the triangle bound. The resulting product coefficient
+is exactly the one paid by the two shifted prices. -/
+private lemma shifted_cost {F : ℝ → ℝ} {x : Row} (hc : x.Certified F false)
+    {u v a b e d : ℝ} (h : Side u a (beta x.t) e) (k : Side v b (beta x.t) d) :
+    a*price u + b*price v ≤ x.w + x.l*smallMargin x (a+b) (a*b) (b*u+a*v) + 2*(4000*(e+d)) := by
+  have ht := hc.tilt rfl
+  have hl := hc.valid.2.1
+  have hj := hc.valid.2.2.1.trans hc.valid.2.2.2.1
+  have hs : 0 ≤ x.l*fixedCost :=
+    mul_nonneg hl (by norm_num [fixedCost,smallLoss,smallGradient,smallIntercept,α])
+  have hs' : x.l*fixedCost ≤ 3/10 := by
+    unfold fixedCost smallLoss smallIntercept smallGradient α
+    linarith only [hj]
+  have h₁ := endpoint_cap ht.2.2.1 ht.2.2.2.1 hs hs' h.u0 h.u1 h.a1 h.e0 h.triangle
+  have h₂ := endpoint_cap ht.2.2.1 ht.2.2.2.1 hs hs' k.u0 k.u1 k.a1 k.e0 k.triangle
+  have hp := Row.price_product ht hl h.u0 h.u1 k.u0 k.u1
+  have hd := nonneg_of_mul_nonneg_right
+    ((mul_nonneg (add_nonneg (price_nonneg u) hs)
+      (add_nonneg (price_nonneg v) hs)).trans hp) ht.1
+  have hm := mul_nonneg h.a0 k.a0
+  have he := add_nonneg h.e0 k.e0
+  have hh := pair_cap hm ht.1 hd (show 0 ≤ 4000*(e+d) by positivity)
+    (show a*(price u+x.l*fixedCost) ≤ x.v+4000*(e+d) by linarith only [h₁,h.e0,k.e0])
+    (show b*(price v+x.l*fixedCost) ≤ x.v+4000*(e+d) by linarith only [h₂,h.e0,k.e0])
+    (by linarith only [mul_le_mul_of_nonneg_right hp hm])
+  have hx : b*u+a*v ≤ (a+b)/2-a*b+beta x.t*(a*b)*(u+v)+2*(e+d) := by
+    linarith only [mul_le_mul_of_nonneg_left h.triangle k.a0,
+      mul_le_mul_of_nonneg_left k.triangle h.a0,
+      mul_le_mul_of_nonneg_right k.a1 h.e0, mul_le_mul_of_nonneg_right h.a1 k.e0]
+  simp only [smallMargin, fixedCost, smallIntercept, smallGradient, smallLoss, α] at hh ⊢
+  linarith only [hh, ht.2.1, he, mul_le_mul_of_nonneg_left hx hl,
+    mul_le_mul_of_nonneg_right hj he]
 
 theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d r r' : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (hy : EndPoint y q t e) (hy' : EndPoint y' q' t d)
@@ -164,10 +236,15 @@ theorem edge_cost {F : ℝ → ℝ} (hf : Phase F) {t y y' q q' e d r r' : ℝ}
   have ha := mul_le_mul_of_nonneg_left k.a1 h.a0
   have hb := mul_le_mul_of_nonneg_right h.a1 k.a0
   obtain ⟨hfl, hcap⟩ := cost_bounds hc h k
-  have hh := edge_scalar hf hc ht ht' h₀ (by linarith [h.a1]) (by linarith only [ha,hb])
+  have hd : 0 ≤ 2*(share y q + share y' q') -
+      2*(share y' q'*U y+share y q*U y')-share y q*share y' q' := by
+    linarith only [ha,k.a0,mul_le_mul_of_nonneg_left h.u1 k.a0,
+      mul_le_mul_of_nonneg_left k.u1 h.a0]
+  have hh := edge_scalar hf hc ht ht' h₀ hd (by linarith only [ha,hb])
     (by linarith only [h.a1, k.a1])
     (sum_bound h k ht hm) hX (cross_bound h k ht) (by positivity) (add_nonneg hG he)
-    hfl hcap (race hy hy' hr hr')
+    hfl hcap (by intro hf; subst f; exact shifted_cost hc h k) (race_small hy hy' hr hr')
+    (race hy hy' hr hr')
   unfold J c at hh ⊢
   linarith only [he, hh]
 

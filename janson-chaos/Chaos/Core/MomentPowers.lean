@@ -86,9 +86,7 @@ private lemma factor_pos (hp : 1 < p) (hp₂ : p ≠ 2) : 0 < factor p := by
   refine positive_near_zero (powerKernel_one_integrable hp hp₂) (fun _ hb ↦
     powerKernel_nonneg p zero_le_one hb) ?_
   refine (nhdsGT_basis _).eventually_iff.mpr ⟨1, zero_lt_one, ?_⟩
-  intro b hb
-  have hb₁ := hb.1
-  have hb₂ := hb.2
+  rintro b ⟨hb₁, hb₂⟩
   unfold powerKernel
   rw [max_eq_left (sub_nonneg.mpr hb₂.le)]
   refine mul_pos (Real.rpow_pos_of_pos hb₁ _) ?_
@@ -186,9 +184,8 @@ private lemma profile_below (hp : p < 2) (mX : Measurable X)
     (sX : Integrable (fun x ↦ X x ^ 2) μ) (hb : 0 < b) :
     profile p μ X b = b ^ (p - 3) *
       ((∫ x, X x ^ 2 ∂μ) - ∫ x, max (|X x| - b) 0 ^ 2 ∂μ) := by
-  have he := excess_integrable mX sX hb
   simp only [profile, powerKernel, ite_eq_left hp, sq_abs]
-  rw [integral_const_mul, integral_sub sX he]
+  rw [integral_const_mul, integral_sub sX (excess_integrable mX sX hb)]
 
 omit [IsProbabilityMeasure μ] in
 private lemma profile_above (hp : 2 < p) (μ : Measure Ω) (X : Ω → ℝ) (b : ℝ) :
@@ -347,14 +344,12 @@ theorem moment_compare :
   have iX := integrable_abs_rpow_of_nat (zero_le_one.trans hp) mX hX
   have iY := integrable_abs_rpow_of_nat (zero_le_one.trans hp) mY hY
   rcases lt_or_ge p 2 with hp₂ | hp₂
-  · apply mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hp₂.le)
-    apply sub_nonpos.mpr
+  · refine mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hp₂.le) (sub_nonpos.mpr ?_)
     rcases hp.eq_or_lt with rfl | hp
     · simp only [Real.rpow_one]
       by_contra! hrev
-      have hpos : ∀ᶠ b in 𝓝[>] (0 : ℝ), 0 < b := self_mem_nhdsWithin
-      obtain ⟨b, hb, hbad⟩ := (hpos.and
-        (squared_excess_lt_near_zero mY mX (hY 2) (hX 2) hs.symm hrev)).exists
+      obtain ⟨b, hbad, hb⟩ := ((squared_excess_lt_near_zero mY mX (hY 2) (hX 2) hs.symm
+        hrev).and self_mem_nhdsWithin).exists
       exact (h b hb).not_gt hbad
     · exact moment_le_of_squared_excess hp hp₂ mX mY (hX 2) (hY 2) iX iY hs h
   · rcases hp₂.eq_or_lt with rfl | hp₂
@@ -371,8 +366,7 @@ theorem moment_compare_strict
   have iX := integrable_abs_rpow_of_nat (zero_le_one.trans hp) mX hX
   have iY := integrable_abs_rpow_of_nat (zero_le_one.trans hp) mY hY
   rcases lt_or_gt_of_ne hp₂ with hlt | hgt
-  · apply mul_pos_of_neg_of_neg (sub_neg.mpr hlt)
-    apply sub_neg.mpr
+  · refine mul_pos_of_neg_of_neg (sub_neg.mpr hlt) (sub_neg.mpr ?_)
     rcases hp.eq_or_lt with rfl | hp
     · simpa only [Real.rpow_one] using hfirst
     · exact moment_lt_of_squared_excess hp hlt mX mY (hX 2) (hY 2) iX iY hs h hnear
