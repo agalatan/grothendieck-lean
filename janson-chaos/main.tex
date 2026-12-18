@@ -28,6 +28,10 @@
 \newcommand{\one}{\mathbf 1}
 \newcommand{\gap}{D_F}
 \newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+% The revision of the Lean sources under anc/. make_arxiv.py packages this revision and
+% refuses to run if the full hash below differs from its own.
+\newcommand{\leanrevision}{29fb43b22ecaecafcccc784c5c8f5f2edd2b3bd3}
+\newcommand{\leanrevisionshort}{29fb43b22}
 \DeclareMathOperator{\tr}{tr}
 \title[Sharp moment comparisons for Gaussian chaoses]{Sharp moment comparisons for Gaussian chaoses}
 \author{Alin Galatan}
@@ -1117,7 +1121,7 @@ python3 check_axioms.py axioms.txt
 The check accepts only the three foundational axioms of Lean
 (\code{propext}, \code{Classical.choice} and \code{Quot.sound}) and fails
 if any required public theorem is missing from the report. The archived sources are those of revision
-\href{https://github.com/agalatan/grothendieck-lean/tree/c59299c42a0284e6827dafdfe16dd059dd862555/janson-chaos}{\texttt{c59299c42}}
+\href{https://github.com/agalatan/grothendieck-lean/tree/\leanrevision/janson-chaos}{\texttt{\leanrevisionshort}}
 of the project repository.
 
 \section*{Acknowledgments}

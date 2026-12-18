@@ -2,10 +2,12 @@
 
 [Read the paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [License](#license)
 
-Published on Zenodo: [doi:10.5281/zenodo.25166225](https://doi.org/10.5281/zenodo.25166225)
-(version 1, 13 December 2026). The record holds the PDF built from this `main.tex` and the
-Lean package of the arXiv source archive (`make_arxiv.py`), pinned to
+Published on Zenodo: [doi:10.5281/zenodo.25166225](https://doi.org/10.5281/zenodo.25166225).
+Version 1 of the record (13 December 2026) holds the PDF and the Lean package of
 [revision `c59299c42`](https://github.com/agalatan/grothendieck-lean/tree/c59299c42a0284e6827dafdfe16dd059dd862555/janson-chaos).
+The paper in this folder cites the Lean sources of
+[revision `29fb43b22`](https://github.com/agalatan/grothendieck-lean/tree/29fb43b22ecaecafcccc784c5c8f5f2edd2b3bd3/janson-chaos):
+the same statements and mathematics, with shorter Lean proofs and revised docstrings.
 
 The paper gives a standalone proof of the sharp moment comparisons for real,
 vector and complex Gaussian chaoses. It proves strictness even for countably
@@ -115,7 +117,8 @@ In particular the answer to Janson's question is no for $`1\le p<2`$ in every or
 $`d\ge 2`$: the Wick power is not a maximizer.
 
 For $`p>2`$ the same proof solves the opposite problem: the **infimum** of the ratio is
-$`\lVert Z\rVert_p`$, attained only for $`d=1`$.
+$`\lVert Z\rVert_p`$, attained only for $`d=1`$. For even integers $`p\ge4`$ this lower
+bound is due to Azmoodeh, Malicet, Mijoule and Poly (2016, Theorem 4.2).
 
 | Exponent | Supremum of the ratio on $`\mathcal H_d`$ | Attained? |
 |---|---|---|
@@ -193,6 +196,11 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
 
 ## How the proof works
 
+This section follows the Lean proof, and each step links to its file. The paper uses the
+same monotone functional with a different choice of test functions: it obtains the
+squared-excess comparison and an exact formula for the gap first, and deduces the case
+$`p=1`$ and strictness from that formula. Appendix A of the paper compares the two routes.
+
 **The case $`p=1`$.** Normalize $`\lVert F\rVert_2=1`$.
 
 1. [Add an independent Gaussian](Chaos/Core/EntropyFresh.lean) $`G`$ in a fresh
@@ -232,11 +240,19 @@ Import [`JansonChaos`](JansonChaos.lean) and open `Chaos`.
 
 Run `latexmk -pdf main.tex` here. The bibliography is in the source.
 Run `python3 make_arxiv.py` from a checkout with the cited Git history to
-create `arxiv.zip`. It includes `main.tex` and the Lean package from
-[the verified revision](https://github.com/agalatan/grothendieck-lean/tree/c59299c42a0284e6827dafdfe16dd059dd862555/janson-chaos)
-under `anc/`. Run the verification commands below inside the extracted
+create `arxiv.zip`. It includes `main.tex` and, under `anc/`, the Lean package
+(the Lean sources, the Lake files, `check_axioms.py` and the license) from
+[the cited revision](https://github.com/agalatan/grothendieck-lean/tree/29fb43b22ecaecafcccc784c5c8f5f2edd2b3bd3/janson-chaos).
+Run the verification commands below inside the extracted
 `anc/` directory, omitting `cd janson-chaos`. The archived package depends on
 Mathlib only.
+
+The revision is written in three places: `REV` in `make_arxiv.py`,
+`\leanrevision` (and its short form) in `main.tex`, and the two links on this page.
+`python3 make_arxiv.py --check` fails if the Lean package in the working tree differs
+from that revision. After a change to a Lean file, to the Lake files or to
+`check_axioms.py`, commit it first, then set the three places to that commit and
+rebuild `main.pdf`.
 
 ## Verification
 
@@ -272,7 +288,9 @@ Mathematics 129, Cambridge University Press, 1997, p. 104, quoted above. L. Lars
 *$`L^p`$-norms of Hermite polynomials and an extremal problem on Wiener chaos*, Ark. Mat.
 40 (2002), 133–144, shows that the Wick power is not extremal for $`0<p<2`$ and large
 order; see also the synopsis of his thesis *Gaussian structures and orthogonal
-polynomials* (Uppsala, 2002), §3, p. 12.
+polynomials* (Uppsala, 2002), §3, p. 12. The lower bound for even moments is Theorem 4.2(2)
+of E. Azmoodeh, D. Malicet, G. Mijoule and G. Poly, *Generalization of the Nualart–Peccati
+criterion*, Ann. Probab. 44 (2016), 924–954.
 
 The [earlier paper proof](https://github.com/agalatan/grothendieck-lean/blob/10d8dde96c226aa8151d0812865fac4b52401ada/janson-chaos/ENTROPY.md)
 and the [Lean formalization](https://github.com/agalatan/grothendieck-lean/issues/1203)
