@@ -316,6 +316,12 @@ def article_regressions():
     check_links()
     tex = Path(__file__).with_name("main.tex").read_text()
     require(not paper_errors(tex))
+    # Compare the displayed guarantee and the appendix's padding cost
+    # directly with the rational target. Either can change between editions.
+    ratio = re.search(r"\\frac\{(\d+)\}\{(\d+)\}\\, E_w\(\\psi\)", tex)
+    require(ratio and Q(int(ratio[1]), int(ratio[2])) == R.target)
+    padding = re.search(r"Loss from removing padding on both sides & \$\\le ([\d.]+)\\cdot10\^\{-8\}", tex)
+    require(padding and Q(padding[1]) == 3 * (1 + R.target))
     bad = tex.replace("Weights.finite_guarantee", "Weights.unproved")
     errors = paper_errors(bad)
     require("untracked article reference QuantumXY.Weights.unproved" in errors)
