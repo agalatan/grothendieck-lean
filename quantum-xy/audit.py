@@ -409,7 +409,7 @@ def leaves(word):
 
 def stated(n, manuscript):
     """Whether the manuscript gives n as the number of leaves."""
-    return f"{n:,}".replace(",", r"\,") + "$ leaves" in manuscript
+    return "$" + f"{n:,}".replace(",", r"\,") + "$ leaves" in manuscript
 
 
 def audit_cover(root, witnesses=True):
@@ -463,7 +463,10 @@ def audit_cover(root, witnesses=True):
     # A manuscript with another count must fail this comparison.
     wrong = manuscript.replace(f"{n:,}".replace(",", r"\,") + "$ leaves",
                                f"{n + 1:,}".replace(",", r"\,") + "$ leaves")
+    longer = manuscript.replace("$" + f"{n:,}".replace(",", r"\,") + "$ leaves",
+                                "$1" + f"{n:,}".replace(",", r"\,") + "$ leaves")
     require(wrong != manuscript and not stated(n, wrong) and not stated(n + 2, manuscript))
+    require(longer != manuscript and not stated(n, longer))
     if witnesses:
         print(f"All {n:,} leaves and their joins passed the rational replay")
     else:

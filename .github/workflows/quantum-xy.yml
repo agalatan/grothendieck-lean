@@ -13,6 +13,10 @@ on:
         description: "Set by the landing script: the master commit it has just pushed"
         required: false
         default: ''
+      before:
+        description: "Set by the landing script: the master commit that the landing replaced"
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -42,6 +46,7 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           LANDED: ${{ inputs.landed }}
+          LANDED_ON: ${{ inputs.before }}
         run: |
           set -euo pipefail
           paths=(quantum-xy/cover.py quantum-xy/verify.py quantum-xy/audit.py
@@ -55,11 +60,14 @@ jobs:
             else
               base=$(git merge-base origin/master HEAD 2>/dev/null || true)
             fi
-          elif [ "$GITHUB_REF" = refs/heads/master ] && [ -n "$LANDED" ] &&
-               [ "$LANDED" = "$(git rev-parse HEAD)" ]; then
-            # Dispatched by scripts/land_ready.sh for the merge it has just pushed:
-            # its first parent is the master it was checked against.
-            base=$(git rev-parse --quiet --verify 'HEAD^1' || true)
+          elif [ "$GITHUB_REF" = refs/heads/master ] && [ -n "$LANDED" ] && [ -n "$LANDED_ON" ] &&
+               [ "$LANDED" = "$(git rev-parse HEAD)" ] &&
+               git merge-base --is-ancestor "$LANDED_ON" HEAD 2>/dev/null; then
+            # Dispatched by scripts/land_ready.sh for the landing it has just pushed.
+            # The landing may be a merge followed by a commit that regenerates the
+            # roots, so the script names the master it replaced; a parent of HEAD
+            # would hide the merge in that case.
+            base=$LANDED_ON
           fi
           # An unknown base (manual run, master moved since the landing, a branch
           # without history) replays everything.
