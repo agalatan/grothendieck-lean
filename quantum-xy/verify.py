@@ -284,6 +284,11 @@ def verify():
 
 
 if __name__ == "__main__":
+    if set(sys.argv[1:]) - {"--no-cover"}:
+        sys.exit("usage: python3 verify.py [--no-cover]")
     verify()
-    subprocess.run([sys.executable, str(Path(__file__).with_name("cover.py")), "--check"],
-                   check=True)
+    # Regenerating the subdivision takes most of the time. It is needed only when
+    # the generator or the committed cover changed.
+    if "--no-cover" not in sys.argv[1:]:
+        subprocess.run([sys.executable, str(Path(__file__).with_name("cover.py")), "--check"],
+                       check=True)

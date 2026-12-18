@@ -8,6 +8,15 @@ on:
       - '!quantum-xy/**/*.md'
       - '.github/workflows/quantum-xy.yml'
   workflow_dispatch:
+    inputs:
+      landed:
+        description: "Set by the landing script: the master commit it has just pushed"
+        required: false
+        default: ''
+      before:
+        description: "Set by the landing script: the master commit that the landing replaced"
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -18,18 +27,64 @@ concurrency:
 
 jobs:
   # The Python replays need no Lean toolchain. They run beside the build
-  # instead of delaying it (about ten minutes for the box cover).
+  # instead of delaying it. Regenerating the box cover and replaying each of
+  # its leaves takes about half an hour, and neither is part of the proof (the
+  # Lean kernel checks the committed cover). So they run only when the cover,
+  # its generator, its checkers or these scripts changed: on a branch since
+  # it left master, on master in the push itself (for a landing by CI, whose
+  # push starts no run, in the landed merge). A manual run replays everything.
   replay:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Did the box cover change?
+        id: cover
+        env:
+          BEFORE: ${{ github.event.before }}
+          LANDED: ${{ inputs.landed }}
+          LANDED_ON: ${{ inputs.before }}
+        run: |
+          set -euo pipefail
+          paths=(quantum-xy/cover.py quantum-xy/verify.py quantum-xy/audit.py
+                 quantum-xy/QuantumXY/Coverage quantum-xy/QuantumXY/FullCover.lean
+                 quantum-xy/QuantumXY/IntegerCheck.lean quantum-xy/QuantumXY/FastCheck.lean
+                 .github/workflows/quantum-xy.yml)
+          base=
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            if [ "$GITHUB_REF" = refs/heads/master ]; then
+              base=$BEFORE
+            else
+              base=$(git merge-base origin/master HEAD 2>/dev/null || true)
+            fi
+          elif [ "$GITHUB_REF" = refs/heads/master ] && [ -n "$LANDED" ] && [ -n "$LANDED_ON" ] &&
+               [ "$LANDED" = "$(git rev-parse HEAD)" ] &&
+               git merge-base --is-ancestor "$LANDED_ON" HEAD 2>/dev/null; then
+            # Dispatched by scripts/land_ready.sh for the landing it has just pushed.
+            # The landing may be a merge followed by a commit that regenerates the
+            # roots, so the script names the master it replaced; a parent of HEAD
+            # would hide the merge in that case.
+            base=$LANDED_ON
+          fi
+          # An unknown base (manual run, master moved since the landing, a branch
+          # without history) replays everything.
+          if [ -n "$base" ] && git cat-file -e "${base}^{commit}" 2>/dev/null &&
+             git diff --quiet "$base" HEAD -- "${paths[@]}"; then
+            echo "flag=--no-cover" >> "$GITHUB_OUTPUT"
+            echo "Cover unchanged since ${base}: the cover replay is skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "flag=" >> "$GITHUB_OUTPUT"
+            echo "Cover replay runs (base: ${base:-none})." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Replay the independent exact arithmetic checks
         working-directory: quantum-xy
         run: |
-          python3 verify.py
-          python3 audit.py
+          python3 verify.py ${{ steps.cover.outputs.flag }}
+          python3 audit.py ${{ steps.cover.outputs.flag }}
 
   lean:
     runs-on: ubuntu-24.04

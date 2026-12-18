@@ -11,6 +11,7 @@ from itertools import product
 from math import floor
 from pathlib import Path
 import re
+import sys
 from check_axioms import PAPER
 from verify import Refined as R, require, series
 
@@ -399,8 +400,23 @@ def _cover_decoder():
     return decode, split
 
 
-def audit_cover(root):
-    """Decode the emitted proof tree and recheck all witnesses over rationals."""
+def leaves(word):
+    """The number of leaves that a subtree word encodes, without its witnesses."""
+    if word % 8 < 3:
+        return 1
+    return leaves(word >> 40) + leaves(word >> (40 + ((word >> 24) & 0xffff)))
+
+
+def stated(n, manuscript):
+    """Whether the manuscript gives n as the number of leaves."""
+    return "$" + f"{n:,}".replace(",", r"\,") + "$ leaves" in manuscript
+
+
+def audit_cover(root, witnesses=True):
+    """Decode the emitted proof tree and recheck all witnesses over rationals.
+
+    Without witnesses, only count the leaves and check the joins and the manuscript.
+    """
     decode, split = _cover_decoder()
     # Check that every join in FullCover.lean uses the two indicated subboxes.
     def parse_box(data):
@@ -422,8 +438,12 @@ def audit_cover(root):
         require(len(chunks) == source.count("Cover.fast"))
         for name, data, depth, code in chunks:
             box = parse_box(data)
-            width, n = decode(box, int(depth), int(code, 16))
-            require(int(code, 16) < 1 << width and name not in trees)
+            if witnesses:
+                width, n = decode(box, int(depth), int(code, 16))
+                require(int(code, 16) < 1 << width)
+            else:
+                n = leaves(int(code, 16))
+            require(name not in trees)
             trees[name] = box, n
     pattern = r"theorem (\w+) : Cover ⟨([0-9,]+)⟩ :=\s+Cover\.join (\d+) (\d+) (\w+) (\w+)"
     branches = re.findall(pattern, text)
@@ -439,8 +459,18 @@ def audit_cover(root):
     box, n = trees[roots[0]]
     require(box == ((0, 2 * U),) + ((0, U),) * 4)
     manuscript = PAPER.read_text()
-    require(f"{n:,}".replace(",", r"\,") + "$ leaves" in manuscript)
-    print(f"All {n:,} leaves and their joins passed the rational replay")
+    require(stated(n, manuscript))
+    # A manuscript with another count must fail this comparison.
+    wrong = manuscript.replace(f"{n:,}".replace(",", r"\,") + "$ leaves",
+                               f"{n + 1:,}".replace(",", r"\,") + "$ leaves")
+    longer = manuscript.replace("$" + f"{n:,}".replace(",", r"\,") + "$ leaves",
+                                "$1" + f"{n:,}".replace(",", r"\,") + "$ leaves")
+    require(wrong != manuscript and not stated(n, wrong) and not stated(n + 2, manuscript))
+    require(longer != manuscript and not stated(n, longer))
+    if witnesses:
+        print(f"All {n:,} leaves and their joins passed the rational replay")
+    else:
+        print(f"The manuscript states the {n:,} leaves of the committed tree, and the joins match")
 
 
 def article_regressions():
@@ -541,11 +571,16 @@ def audit_regressions():
 
 
 if __name__ == "__main__":
+    if set(sys.argv[1:]) - {"--no-cover"}:
+        sys.exit("usage: python3 audit.py [--no-cover]")
     root = Path(__file__).resolve().parent
     pauli()
     pair()
     cuts()
     algebra()
-    audit_cover(root / "QuantumXY")
+    # The replay of every witness takes most of the time. It is needed only when the
+    # committed cover, its generator or its checker changed. The leaf count of the
+    # manuscript, the joins and the decoder's own tests are checked in both cases.
+    audit_cover(root / "QuantumXY", witnesses="--no-cover" not in sys.argv[1:])
     article_regressions()
     audit_regressions()
