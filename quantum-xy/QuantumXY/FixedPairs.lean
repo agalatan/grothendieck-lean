@@ -61,10 +61,6 @@ lemma pairLoss_symm : pairLoss G x i j = pairLoss G x j i := by
   unfold pairLoss
   rw [chosen_symm G x i j]
 
-lemma pairBoost_symm : pairBoost G x i j = pairBoost G x j i := by
-  unfold pairBoost
-  rw [chosen_symm G x i j]
-
 lemma pairLoss_bounds : 0 ≤ pairLoss G x i j ∧ pairLoss G x i j ≤ Refined.δ :=
   Refined.lossK_bounds _
 

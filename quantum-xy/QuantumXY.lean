@@ -45,49 +45,6 @@ variable [Fintype V] (G : Graph V)
 /-- Normalized energy of the input vector for I − XX − YY. -/
 def xyEnergy (ψ : H) : ℝ := G.arc fun i j => 1 - inner ℝ ψ (P.pair ψ i j)
 
-lemma xy_eq (ψ : H) : P.xyEnergy G ψ = G.energy (P.vectors ψ) := by
-  unfold xyEnergy Graph.energy
-  simp only [P.expectation (P.gram ψ), neg_mul, sub_neg_eq_add, Graph.arc_add, Graph.arc_const,
-    Graph.arc_mul]
-
-/-- A direct lower bound on an explicit analytic score. This version does
-not quantify over output energies, angular functions or pair probabilities.
-The proof of attainability by a sampler is a separate question. -/
-theorem certified_score {ψ : H} (hψ : ‖ψ‖ = 1) (loopless : ∀ i, G.q i i = 0)
-    {m : ℝ} (spectral : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
-      (∀ i j, keep i j = 0 ∨ keep i j = 1) →
-      G.arc (fun i j => keep i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤ 2*m)
-    {y : V → ℝ} {w v : V → WithLp 2 (H × H)} (D : G.Dual y w)
-    (hv : ∀ i, ‖v i‖ = 1) (hgap : mean G.μ y - G.arc (corr v) ≤ 1 / 10^22)
-    (hopt : 1 ≤ P.xyEnergy G ψ) :
-    7224 / 10000 * P.xyEnergy G ψ ≤ G.mixture signedMoment v m - 1 / 10^6 := by
-  simp only [P.expectation (P.gram ψ), neg_mul, neg_neg] at spectral
-  have hs := P.spin G hψ (P.gram ψ) loopless spectral
-  rw [P.xy_eq] at hopt ⊢
-  exact hs.finite_precision D signed_phase hv hgap hopt le_rfl
-
-/-- The input vector need not maximize the Hamiltonian. For any accurate
-primal family, the only nonlocal quantum input is the spectral bound. -/
-theorem primal_score (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
-    {ψ : H} (hψ : ‖ψ‖ = 1) {m : ℝ}
-    (spectral : ∀ keep : V → V → ℝ, (∀ i j, keep i j = keep j i) →
-      (∀ i j, keep i j = 0 ∨ keep i j = 1) →
-      G.arc (fun i j => keep i j * (-inner ℝ ψ (P.pair ψ i j) + P.z ψ i j - 1)) ≤ 2*m)
-    {v : V → EuclideanSpace ℝ V} (hv : G.Primal v (1/10^22)) :
-    7224/10000 * P.xyEnergy G ψ ≤ G.mixture signedMoment v m - 1/10^6 := by
-  obtain ⟨g,_,hinner⟩ := Graph.compress (P.vectors ψ)
-  have hg : P.Gram ψ g := by
-    intro i j
-    rw [hinner]
-    exact P.gram ψ i j
-  simp only [P.expectation hg,neg_mul,neg_neg] at spectral
-  have hs := P.spin G hψ hg loopless spectral
-  have he : P.xyEnergy G ψ = G.energy g := by
-    unfold xyEnergy Graph.energy
-    simp only [P.expectation hg,neg_mul,sub_neg_eq_add,Graph.arc_add,Graph.arc_const,Graph.arc_mul]
-  rw [he]
-  exact hs.primal_score hμ loopless hv
-
 end QuantumXY.Pauli
 
 noncomputable section
@@ -280,7 +237,7 @@ theorem gaussian_bound (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
   obtain ⟨b,hb⟩ := Matching.maximum G (Matching.net G v)
   exact ⟨a,b,ha,hb,for_matchings G hμ loopless hv a b ha hb⟩
 
-/-- The frozen 0.745 guarantee. The only hypotheses concern the normalized
+/-- The 0.745 guarantee. The only hypotheses concern the normalized
 graph. The two matchings and the vector family work simultaneously for the
 entire complex unit sphere. Both outputs are normalized for every draw. -/
 theorem guarantee (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0) :
@@ -488,7 +445,7 @@ theorem finite_for (hμ : ∀ i, 0 < G.μ i) (loopless : ∀ i, G.q i i = 0)
 
 /-- A single table for a vertex type works for all weighted instances.
 The output is a genuine normalized state for every realization of the bits.
-The zero-total case is covered by `Weights.zero_energy`. -/
+The zero-total case is covered by `Weights.zero_output`. -/
 theorem finite_guarantee (V : Type*) [Fintype V] [DecidableEq V] :
     ∃ book : Grid.Book V, Grid.Law book ∧
     ∀ W : Weights V, 0 < W.total →

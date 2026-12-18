@@ -14,11 +14,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from check_axioms import PAPER, paper_errors
 
 HERE = Path(__file__).resolve().parent
-REV = "e18c81f571b11280c1aab4d0fbd0880681c764dc"
+REV = "e8894638ec28dd3e0d6bfa5380317b8f480a3822"
 SUPPORT = ("lakefile.toml", "lake-manifest.json", "lean-toolchain")
 DECL = re.compile(r"^(?:(?:noncomputable|protected) )?(?:theorem|lemma|def|abbrev|structure|class) ([\w.]+)")
 LINKS = PAPER.with_name("prooflinks.tex")
-REPLAY = ("check_axioms.py", "verify.py", "cover.py", "audit.py", "refinement.py",
+REPLAY = ("check_axioms.py", "verify.py", "cover.py", "audit.py",
           "test_graphs.py", "make_arxiv.py", "README.md", "LICENSE")
 
 
@@ -66,8 +66,21 @@ def proof_links(tex):
 
 
 def check_links():
-    if LINKS.read_text() != proof_links(PAPER.read_text()):
+    tex = PAPER.read_text()
+    if LINKS.read_text() != proof_links(tex):
         raise ValueError("Outdated proof links. Run python3 make_arxiv.py --links")
+    # The appendix and the README also quote the revision and a line range by hand.
+    lines = (HERE / "QuantumXY.lean").read_text().splitlines()
+    start = next(i for i, line in enumerate(lines, 1) if line.startswith("theorem finite_guarantee"))
+    while not lines[start - 1].startswith("/--"):
+        start -= 1
+    anchor = rf"QuantumXY.lean\#L{start}-L{len(lines)}"
+    if anchor not in tex:
+        raise ValueError(f"The appendix should link the main statements as {anchor}")
+    if rf"revision \code{{{REV[:9]}}}" not in tex:
+        raise ValueError(f"The appendix should name revision {REV[:9]}")
+    if f"/tree/{REV}/quantum-xy" not in (HERE / "README.md").read_text():
+        raise ValueError(f"README.md should link the proof snapshot {REV}")
 
 
 def bundle():

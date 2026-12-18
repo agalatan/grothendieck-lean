@@ -3,8 +3,9 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
-/-! Gaussian phase rounding. The input is the published series identity.
-The supporting lines below are proved directly from the first eight terms. -/
+/-! Gaussian phase rounding. The series identity is a hypothesis of this file;
+`signed_phase` in `QuantumXY/Series.lean` proves it for the signed moment.
+The supporting line below is proved directly from the first eight terms. -/
 noncomputable section
 namespace QuantumXY
 
@@ -86,116 +87,6 @@ theorem excess_nonneg (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
     linarith [negative_phase hf ht h]
   refine le_trans ?_ (support_le hf (by norm_num : (0 : ℝ) ≤ 6171/10000) h ht')
   norm_num [support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-def loss : ℝ := 18/265
-def boost : ℝ := 96/265
-def smallLoss : ℝ := 25/433
-def smallBoost : ℝ := 145/433
-def keep : ℝ := 1-2*loss
-def surplus (F : ℝ → ℝ) (t : ℝ) : ℝ := J * keep * excess F t
-
-lemma surplus_nonneg (hf : Phase F) {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :
-    0 ≤ surplus F t :=
-  mul_nonneg (by norm_num [J, c, keep, loss]) (excess_nonneg hf ht ht')
-
-set_option maxHeartbeats 2000000 in
-lemma line265 (hf : Phase F) {t : ℝ} (ht : 0/100 ≤ t) (ht' : t ≤ 30/100) :
-    (17866/100000)+(-37303/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 265/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 2000000 in
-lemma line350 (hf : Phase F) {t : ℝ} (ht : 30/100 ≤ t) (ht' : t ≤ 39/100) :
-    (16286/100000)+(-32205/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 350/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 2000000 in
-lemma line425 (hf : Phase F) {t : ℝ} (ht : 39/100 ≤ t) (ht' : t ≤ 46/100) :
-    (13900/100000)+(-26074/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 425/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 2000000 in
-lemma line480 (hf : Phase F) {t : ℝ} (ht : 46/100 ≤ t) (ht' : t ≤ 51/100) :
-    (11319/100000)+(-20382/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 480/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 2000000 in
-lemma line535 (hf : Phase F) {t : ℝ} (ht : 51/100 ≤ t) (ht' : t ≤ 56/100) :
-    (7786/100000)+(-13434/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 535/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 2000000 in
-lemma line594 (hf : Phase F) {t : ℝ} (ht : 56/100 ≤ t) (ht' : t ≤ 64/100) :
-    (2576/100000)+(-4222/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 594/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 2000000 in
-lemma line672 (hf : Phase F) {t : ℝ} (ht : 64/100 ≤ t) (ht' : t ≤ 69/100) :
-    (-7573/100000)+(11760/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 672/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 2000000 in
-lemma line705 (hf : Phase F) {t : ℝ} (ht : 69/100 ≤ t) (ht' : t ≤ 76/100) :
-    (-13447/100000)+(20286/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 705/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
-  linarith
-
-set_option maxHeartbeats 2000000 in
-lemma line800 (hf : Phase F) {t : ℝ} (ht : 76/100 ≤ t) (ht' : t ≤ 100/100) :
-    (-38837/100000)+(53859/100000)*t ≤ surplus F t := by
-  have h := mul_le_mul_of_nonneg_left
-    (support_le hf (by norm_num : (0 : ℝ) ≤ 800/1000) (by linarith : 0 ≤ t) (by linarith))
-    (by norm_num [J, c, keep, loss] : 0 ≤ J * keep)
-  unfold surplus
-  refine le_trans ?_ h
-  norm_num [J, c, keep, loss, support, α, Finset.sum_range_succ, coeff]
   linarith
 
 end QuantumXY

@@ -1,4 +1,4 @@
-import QuantumXY.Guarantee
+import QuantumXY.Budgets
 
 /-! Local Pauli algebra on the underlying real inner product space.
 J = XY represents iZ, so that -⟪Jᵢψ,Jⱼψ⟫ is the negative ZZ correlation.
