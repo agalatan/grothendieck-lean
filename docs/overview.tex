@@ -461,11 +461,11 @@ Spaces} (1997). The Lean package proves the comparisons and their sharpness with
 (\href{https://doi.org/10.5281/zenodo.25166225}{doi:10.5281/zenodo.25166225}). The lower bound of this note uses the
 case $p=1$ for cubic chaoses.
 
-\paragraph{A $0.7301$ approximation for the quantum XY Hamiltonian (\texttt{quantum-xy/}).}
+\paragraph{A $0.745$ approximation for the quantum XY Hamiltonian (\texttt{quantum-xy/}).}
 For $H_w=\frac12\sum_{i,j}w_{ij}(I-X_iX_j-Y_iY_j)$ on a finite loopless graph with nonnegative weights, a randomized
 procedure (one vector semidefinite program, two maximum-weight matchings and finite random words) outputs a pure
 state $\Phi$ on blocks of one or two qubits with
-$\E\langle\Phi,H_w\Phi\rangle\ge\frac{7301}{10000}\langle\psi,H_w\psi\rangle$ for every unit state $\psi$. This is
+$\E\langle\Phi,H_w\Phi\rangle\ge\frac{745}{1000}\langle\psi,H_w\psi\rangle$ for every unit state $\psi$. This is
 above the ratio $5/7$ that Apte, Parekh and Sud obtain with an exact maximum cut, and it uses no maximum-cut oracle.
 Lean proves the comparison (\path{quantum-xy/QuantumXY.lean}); the semidefinite and matching solvers are not
 formalized.

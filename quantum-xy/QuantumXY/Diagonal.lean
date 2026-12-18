@@ -2,7 +2,8 @@ import QuantumXY.SDP
 import Mathlib.Algebra.QuadraticDiscriminant
 
 /-! Deriving the diagonal and two-vertex constraints from positivity.
-Strictly positive vertex masses are obtained by discarding isolated vertices. -/
+Strictly positive vertex masses are a hypothesis here. `Weights.prepare` obtains
+them by padding the weights, which keeps isolated vertices in the register. -/
 noncomputable section
 namespace QuantumXY.Graph
 variable {V H : Type*} [Fintype V] [NormedAddCommGroup H] [InnerProductSpace ℝ H]

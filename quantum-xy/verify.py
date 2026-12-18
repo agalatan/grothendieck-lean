@@ -2,7 +2,7 @@
 """Exact scalar and finite-budget checks for the 0.745 XY theorem.
 
 The cover generator is replayed in read-only mode. Lean checks the cover's
-soundness. The older 0.7224 interval proof runs as a separate regression.
+soundness.
 Standard Python 3 only. Polynomial coefficients start with degree zero.
 """
 from fractions import Fraction as Q
@@ -11,7 +11,6 @@ from pathlib import Path
 import subprocess
 import sys
 
-alpha = Q(9349, 10000)
 pi0 = Q(31415926, 10000000)
 abs_scale = Q(6366197, 10000000)
 
@@ -68,19 +67,6 @@ class Refined:
         # max returns the first maximizing index in ascending order.
         return max(Refined.indices, key=lambda k:
                    Refined.boost[k] * value - Refined.loss[k] * (fee + quadratic * Refined.loss[k]))
-
-
-# Keep the original module-level API for the historical refinement.py replay.
-c, A = Q(156, 1000), Q(6337, 10000)
-L, rho, target = Q(746, 1000), Q(72241, 100000), Q(7224, 10000)
-boost, loss = Q(96, 265), Q(18, 265)
-small_boost, small_loss = Q(145, 433), Q(25, 433)
-J, retain = 4 * (1 - c), 1 - 2 * loss
-intercept, gradient = 2 * alpha - 2 + loss / 2, 2 - loss
-small_intercept, small_gradient = 2 * alpha - 2 + small_loss / 2, 2 - small_loss
-fixed = small_loss * (small_intercept + small_gradient / 2)
-pad = Q(1, 1000)
-roof = [Q(70237, 100000), Q(-193, 1000)]
 
 
 def require(cond):
@@ -153,26 +139,12 @@ def check(label, p, left, right, floor, *, quiet=False):
         print(f"{label} >= {floor} on [{left},{right}]  ({count} pieces, depth {depth})")
 
 
-def charge(t, attenuation=loss):
-    return alpha * (1 + t) - 1 + attenuation * (1 - t) / 4
-
-
-# Numerator and positive denominator of the untruncated price plus L.
-P = mul(4, [(1 - c) * alpha - rho, rho - L, L])
-B2 = mul([2 * c - 2 * rho + L, -2 * L], [2 * c - 2 * rho + L, -2 * L])
-
-
-def price(u):
-    d = (1 - c) * alpha - rho * (1 - u) - L * u * (1 - u)
-    return max(0, (2 * c - 2 * rho + L * (1 - 2 * u))**2 / (4 * d) - L)
-
-
-def series(a_slope=Refined.alpha):
+def series():
     a, h = pi0 / 4, []
     for k in range(8):
         h.extend([Q(0), a])
         a *= Q((2 * k + 1)**2, 4 * (k + 1) * (k + 2))
-    return add(1, h, mul(-a_slope, [1, 1]))
+    return add(1, h, mul(-Refined.alpha, [1, 1]))
 
 
 def triangle():
@@ -220,7 +192,7 @@ def triangle():
 def verify():
     R = Refined
     require(0 < R.c < 1 and 0 < R.rho < 1 and 0 < R.theta < 1)
-    require(0 < R.alpha - R.delta / 4 < 1 and R.alpha <= alpha)
+    require(0 < R.alpha - R.delta / 4 < 1)
     require(0 < R.c0 < R.c and 8 * (R.c - R.c0) == Q(280, 1000))
     require(R.target - Q(743, 1000) == Q(2, 1000))
     require(R.target - Q(742, 1000) == Q(3, 1000))
@@ -262,7 +234,6 @@ def verify():
     require(0 < pi0 < 16 * arctan_partial(5, 8) - 4 * arctan_partial(239, 3))
     require((16 * arctan_partial(5, 9) - 4 * arctan_partial(239, 2)) * abs_scale < 2)
     check("Gaussian surplus", series(), Q(0), Q(1), Q(0))
-    check("Legacy Gaussian surplus", series(alpha), Q(0), Q(1), Q(0), quiet=True)
     increment = Q(1)
     for k, expected in enumerate((Q(1, 3), Q(4, 45), Q(64, 1575), Q(256, 11025), Q(16384, 1091475))):
         diff = increment / ((2 * k + 1) * (2 * k + 3))
@@ -312,20 +283,7 @@ def verify():
     print("PASS  0.745 menu, vertex credit, Gaussian moments, vertex bounds and finite error budget", flush=True)
 
 
-def legacy():
-    print("Historical 0.7224 comparison only")
-    check("Legacy vertex denominator", P, Q(0), Q(1, 2), Q(1, 4))
-    check("Legacy uniform price", add(mul(P, A + L), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
-    check("Legacy affine price", add(mul(P, add(roof, L)), mul(-1, B2)), Q(0), Q(1, 2), Q(0))
-    require(roof[0] + roof[1] / 2 > 0 and 0 < small_loss < loss)
-    for attenuation, gain in ((loss, boost), (small_loss, small_boost)):
-        require(0 < gain and (1 - attenuation)**2 + gain**2 == 1)
-    from refinement import verify_refinement
-    verify_refinement()
-
-
 if __name__ == "__main__":
     verify()
     subprocess.run([sys.executable, str(Path(__file__).with_name("cover.py")), "--check"],
                    check=True)
-    legacy()

@@ -91,13 +91,6 @@ lemma inner_nbr (g : V → H) (i : V) :
   simp only [localX, corr, mean, nbr, inner_sum, real_inner_smul_right, mul_neg,
     Finset.sum_neg_distrib, neg_neg]
 
-lemma local_gram {g : V → H} (hg : ∀ i, ‖g i‖ = 1) (i : V) :
-    (G.localX g i)^2 ≤ G.localB g i := by
-  have h := abs_real_inner_le_norm (g i) (G.nbr g i)
-  rw [inner_nbr, abs_neg, hg, one_mul] at h
-  unfold localB
-  nlinarith [sq_abs (G.localX g i), abs_nonneg (G.localX g i)]
-
 /-- Inequality (3), including the exact loss of the quantum Gram vectors. -/
 theorem trace_bound {y : V → ℝ} (hy : ∀ i, 0 ≤ y i)
     (psd : ∀ f : V → H, 0 ≤ G.form y f f) {g : V → H} (hg : ∀ i, ‖g i‖ = 1) :

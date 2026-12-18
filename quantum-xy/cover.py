@@ -307,7 +307,8 @@ def encode(tree):
     axis, p, left, right = data
     nl, xl = encode(left)
     nr, xr = encode(right)
-    assert nl < 65536
+    if nl >= 65536:
+        raise ArithmeticError("left subtree too long for its 16-bit length field")
     return 40 + nl + nr, axis + (p << 3) + (nl << 24) + (xl << 40) + (xr << (40 + nl))
 
 
@@ -365,8 +366,10 @@ def generate(tree):
     write(target / "FullCover.lean", "\n".join(imports) + "\n\n" + prefix +
           f"namespace {ns}\n\n" + "\n".join(branches) +
           f"\ntheorem full_cover : Cover root := {result}\n\nend {ns}\n")
-    print(f"Verified subdivision data for {tree[0]} boxes, depth {tree[1]}, {num} parts")
+    print(f"{'Verified' if check_only else 'Wrote'} subdivision data for {tree[0]} boxes, depth {tree[1]}, {num} parts")
 
 
 if __name__ == "__main__":
+    if set(sys.argv[1:]) - {"--check"}:
+        sys.exit(__doc__)
     generate(build())

@@ -94,7 +94,8 @@ pairing opposite Gaussian samples. A cut induced by the input state, two estimat
 of singlet overlap and a triplet projection reduce the comparison to a local
 inequality in five variables. An accompanying Lean~4 package proves the approximation guarantee, from the Pauli
 operators to the finite distribution on normalized output states, using only the standard axioms.
-For rational inputs, the classical running-time argument uses standard polynomial-time algorithms.
+For rational weights the algorithm runs in polynomial time, with very large constants that come
+from its sampling table. The running-time argument relies on published algorithms and is not formalized.
 \end{abstract}
 \maketitle
 
@@ -144,14 +145,15 @@ admissible choice of the following data in the procedure of \secref{procedure}.
 normalized, padded objective, and rational rows $t_i\in\mathbb Q^V$ whose Gram matrix agrees with it entrywise to $10^{-25}$.
 \item Maximizers of the two rational matching objectives computed from the corrected rows.
 \item Rational estimates of the grid cell probabilities to within $1/(2N)$, where $N$ is the table
-length, and any table satisfying the resulting ticket requests.
+length, and any table in which every cell receives the number of words requested in \secref{words}.
 \end{enumerate}
 \end{theorem}
 
 The data can be obtained in polynomial time in the binary input model. The output is a classical
 description of the local amplitudes. We give the implementation argument in \secref{implementation},
 including the cost of constructing the table. Both theorems and their error bounds are formalized.
-The running times of the component algorithms and the bit-complexity argument use the literature.
+The running times of the component algorithms and the bit-complexity argument rely on the
+literature and are not formalized.
 
 \subsection{Comparison with earlier work}
 Gharibian and Parekh~\cite{GP} used Gaussian rounding to obtain $0.649$ and showed that a product of
@@ -429,7 +431,7 @@ For $-1\le t\le1$ the following series converge and give the two moments.
  a_0&=\frac2\pi,& a_{k+1}/a_k&=1+\frac1{(2k+1)(2k+3)} .
 \end{align*}
 \end{lemma}
-\proofref{Gaussian.signed_draw, Gaussian.absolute_draw, signed_sum, abs_sum}
+\proofref{Gaussian.signed_draw, Gaussian.absolute_draw, signed_sum, abs_sum, signed_phase, absolute_phase}
 \begin{proof}
 Write $d(x,y)=\operatorname{Re}(\bar x y)/(|x||y|)$, with value zero when a denominator vanishes.
 For $s=\sqrt{1-t^2}>0$, scaling the first Gaussian by $s$ in the integral and translating the second
@@ -451,8 +453,8 @@ $1-t^2$.
 \]
 Here $C_0=1$, $C_1=2/\pi$. The recurrences give $b_{2k}=a_k$ and $b_{2k+1}=(\pi/4)(2k+1)^2h_k$.
 Taking first differences gives the two series. At $t=\pm1$ the projected cosine is $t$ almost
-surely. The coefficient sums at one follow from the Wallis product, so the formulas hold at both
-endpoints.
+surely. The partial sums of the coefficients converge to the values at $t=1$ by the Wallis product, so the
+formulas hold at both endpoints.
 \end{proof}
 \proofref{Gaussian.tilt, Gaussian.expansion, Gaussian.radial_pair, Gaussian.circle_eq}
 \proofref{Gaussian.raw_even, Gaussian.raw_odd, Gaussian.signed_eq, Gaussian.absolute_eq}
@@ -520,17 +522,15 @@ Finally,
  \ \ge\ \frac{11}{5}\delta_k\ell_k .
 \]
 This is a rational inequality on the 269 nonzero profiles. It can be checked
-by substitution in \code{audit.py}. Lean proves it on the whole interval
-$0<u\le269/1000$ by clearing positive denominators and bounding the
-resulting polynomial. Using $\pi<22/7$ proves the claim.
+by substitution in \code{audit.py}. The Lean proof clears positive denominators
+and bounds the resulting polynomial on the whole interval $0<u\le269/1000$. Using $\pi<22/7$ proves the claim.
 \end{proof}
 \proofref{Refined.area, Gaussian.tent_draw}
 
 \sect{A lower bound for a matching chosen before rounding}{matching}
 With $c=0.036$, set $\theta=1-\lambda=0.865$, $J=4(1-c)$ and
 \[
- \bar F(t)=\min\{F(t),t\},\qquad E(t)=1+\bar F(t)-\alpha(1+t),\qquad
- \mathcal E(t)=J\theta E(t).
+ \bar F(t)=\min\{F(t),t\},\qquad E(t)=1+\bar F(t)-\alpha(1+t).
 \]
 The coefficients of $F$ are positive and sum to $F(1)=1$. Comparing each $t^{2k+1}$ with $t$
 shows $F(t)\ge t$ on $[-1,0]$ and $F(t)\le t$ on $[0,1]$. Thus clipping changes only the
@@ -542,7 +542,8 @@ by $3.1415926$ even when $S<0$. Thus
  E(t)\ge 1-\alpha(1+t)+\frac{31415926}{40000000}
  \sum_{k=0}^7h_k r^{2k}\big((2k+1)t-2kr\big).
 \]
-With $r=0.6171$ this affine lower bound is positive at both endpoints. Hence $E\ge0$ on $[-1,1]$.
+With $r=0.6171$ this affine lower bound is positive at both endpoints, so $E\ge0$ on $[0,1]$.
+On $[-1,0]$ the clipping gives $E(t)=(1-\alpha)(1+t)\ge0$. Hence $E\ge0$ on $[-1,1]$.
 The first five increments of $a_k$ are $2/\pi$ times $1/3$, $4/45$, $64/1575$, $256/11025$ and
 $16384/1091475$. The remaining increments are nonnegative. Since $0.6366197<2/\pi$,
 \[
@@ -610,7 +611,7 @@ The edge recursion in the proof of \cite[Theorem 1.2]{BBKL} suggests working dir
 \]
 For the next lemma use one orientation per edge and auxiliary weights $w_e$.
 \begin{lemma}[Weighted singlet bound]\label{lem:singlet}
-For any nonnegative weights $w_e$, total weight $W$, and any upper bound $M$ on the weight of a matching,
+For any nonnegative weights $w_e$, total weight $W$, and any upper bound $M$ on the weight of every matching,
 \[
   2\sum_e w_e\|P_e x\|^2\le (W+M)\|x\|^2. \tag{C1}
 \]
@@ -705,7 +706,6 @@ $2z_{ij}$. Thus
 \]
 The gap in (2) is the variance $V_i$ of $D_i$. In \secref{covariance} we bound a
 recentered version of this quantity using the triplet subspace of one incident pair.
-We also use $\|b_i\|^2\ge s_i^2$, by Cauchy--Schwarz.
 \proofref{Pauli.pair_inner, Pauli.star_expectation, Pauli.star_sq, Pauli.variance, Pauli.spin}
 
 \section{Duality and the residual of the vector program}\label{sec:dual}
@@ -811,12 +811,11 @@ Write $\omega_e=(2x+z-1)_+/2$, where $a_+=\max\{a,0\}$. By the spectral estimate
 \secref{induction}, $\Ee\omega_e\le M$. With $C=1+2M$, inequality (1) gives a second
 estimate for the same quantity. In particular
 \begin{equation*}
- cC\ \ge\ c_0(2p+\Ee|z|)+(c-c_0)(1+2\Ee\omega_e). \tag{B0}
+ cC\ \ge\ c_0(2p+\Ee|z|)+(c-c_0)(1+2\Ee\omega_e). \tag{B1}
 \end{equation*}
 The parameter $c_0$ allocates part of the proof's lower bound to the mean $p$.
-The algorithm still draws the singlet branch with just one coin. Although the
-second term uses the stronger of the two lower bounds, they contribute
-differently when we complete the vertex square.
+The split is only in the analysis: the algorithm draws the singlet branch with one coin.
+The two terms contribute differently when we complete the vertex square.
 \proofref{Graph.Spin.matching_abs, Refined.singlet_mass}
 
 \hdr{The vertex remainder}
@@ -827,7 +826,7 @@ Define
  a(y)&=\frac{4L}{1+y},\qquad
  H(y)=\frac{2}{1+y}\left(\mathcal P(y)-\frac{B(y)^2}{8L}\right).
 \end{align*}
-The two terms from (B0) enter $\mathcal P$ and $B$ differently. The constant $c-c_0$
+The two terms from (B1) enter $\mathcal P$ and $B$ differently. The constant $c-c_0$
 increases $\mathcal P$, while $2c_0p$ reduces the linear coefficient $B$.
 For our parameters
 \[
@@ -958,7 +957,7 @@ Then
 \begin{equation*}\label{eq:two-bounds}
  \Ee[W_e+T_e z+S_e\omega_e]\le J\bigl[\theta\Ee E(t)+M_\sigma\bigr]+8(c-c_0)\Ee\omega_e. \tag{5}
 \end{equation*}
-The term $8(c-c_0)\Ee\omega_e$ comes from (B0). It lets us spend more on edges where
+The term $8(c-c_0)\Ee\omega_e$ comes from (B1). It lets us spend more on edges where
 the input has large singlet overlap. The coefficient $\rho$ enters only this
 comparison.
 
@@ -1060,7 +1059,7 @@ Both conclusions hold at $j$ as well.
 On edges with $e_i+e_j\le10^{-5}$ all of \eqref{eq:domain} holds. Moreover,
 $r_i\ge y-e_i$ by~\eqref{eq:residual}, and similarly at $j$.
 Thus Lemma~\ref{lem:edge} and the case $z\le0$ give $\Xi_e=0$.
-On all other edges we may use the trivial estimate $U_i,U_j\ge0$. Since $L<1$, $q,q'\le1$ and $H_e\ge0$, we have $Y_e\le4$ and $D\le4$.
+On all other edges we may use the trivial estimate $U_i,U_j\ge0$. Since $L<1$, $q,q'\le1$ and $H_e\ge0$, we have $Y_e\le4$.
 The nonnegativity of $W_e+T_e z$ and $S_e$ gives $\Xi_e\le4$ there. Thus
 \[
   \Xi_e\le400000(e_i+e_j),\qquad \tfrac14\Ee\Xi_e\le200000\Ev e_i .
@@ -1073,7 +1072,7 @@ The $H_e$ terms cancel. The terms involving the raw singlet matching satisfy
 \[
  c-c_0+2c_0p+c_0\Ee|z|+2(c-c_0)\Ee\omega_e\le cC
 \]
-by (B0). Using \eqref{eq:two-bounds},
+by (B1). Using \eqref{eq:two-bounds},
 $J/4=1-c$ and $r\le\Ee t+\epsilon$ now gives
 \begin{align*}
  \gamma E'(\psi)
@@ -1100,8 +1099,8 @@ $(1-c)P+cC\ge(1-c)\alpha(1-\epsilon)+c>0.9$, which also suffices.
 \section{Checking the triplet inequality}\label{sec:certificate}
 
 We prove Lemma~\ref{lem:edge} by exhibiting parameters for~\eqref{eq:pay}.
-Each box uses a single bid as a lower bound for the score, even if the maximizing
-bid changes inside the box. The search for shifts and projection weights may use
+On each box a single profile $k$ bounds the score from below, even if the maximizing
+profile changes inside the box. The search for shifts and projection weights may use
 floating point. Acceptance uses only integer inequalities.
 
 \sect{Enclosing one endpoint}{certificate}
@@ -1156,7 +1155,7 @@ to the right. All three denominator coefficients are now strictly positive, givi
 \[
  q\le C_I=\min\left\{\operatorname{hi}\left(\frac{1+h}{2}\right),
    \operatorname{hi}\left(\max_{\mathcal T_I}
-       \frac{1-sz+4\cdot10^{-5}+\eta^2}{2-(s+z)t_++\eta^2}\right)\right\}.
+       \frac{1-sv+4\cdot10^{-5}+\eta^2}{2-(s+v)t_++\eta^2}\right)\right\}.
 \]
 Use the analogous bound $C_{I'}$ at the second endpoint. Let $m=y_+y'_+$, and write
 $T(x)=\operatorname{hi}(m/x)$ for $x>0$, $T(0)=1$. By $q'\le q$ and $qq'\le m$ we can use
@@ -1180,7 +1179,7 @@ $\Delta_i=\pi(y,\overline q)-\pi(y,q)\ge0$ and $\Delta_j$ is defined at the othe
 The polynomial $\kappa$ is even with nonnegative coefficients. Evaluate it at the point of
 $[t_-,t_+]$ closest to zero and round down to get $\kappa_-$. For a lower bound on $J\theta E(t)$
 split the interval at zero if needed. On the nonpositive part use
-$J\theta(1-\alpha)(1+t_-)$, since $F(t)\ge t$. On a nonnegative part $[a,b]$ take
+$J\theta(1-\alpha)(1+t_-)$, since $\bar F(t)=t$ there. On a nonnegative part $[a,b]$ take
 $r=\max\{a,\min\{0.6164,b\}\}$ in the supporting line from \secref{matching},
 \[
  J\theta\left(1-\alpha(1+t)+\frac{31415926}{40000000}
@@ -1194,7 +1193,7 @@ supporting point local. Take the minimum over the parts present and round down
 to obtain $\mathcal E_-$.
 \proofref{Refined.Cert.phase_bounds}
 
-\hdr{One bid suffices}
+\hdr{One profile suffices}
 Suppose $\underline q,\underline q'>0$. For each $k\in\{1,\ldots,269\}$, the per-profile unit cost
 $f_k(s)=\alpha(1+s)-1+\ell_k(1-s)/4$ is increasing in $s$. When $f_k(y_+)\ge0$, divide by the
 lower probability $\underline q$ and round up; when $f_k(y_+)<0$, divide by the upper probability
@@ -1218,7 +1217,7 @@ arithmetic before the single floor division gives
 \]
 For $k=0$ or a vanishing lower probability we can always use $\sigma_-=0$.
 There is one useful exception. If $t_-\ge0.3$, $\underline q\ge0.4$ and
-$y'_+\le0.05$, the bid $k=200$ has $\ell_k=1/13$ and $\delta_k=5/13$.
+$y'_+\le0.05$, the profile $k=200$ has $\ell_k=1/13$ and $\delta_k=5/13$.
 Here $\kappa(t)\ge0.63$, $c_k(y)/q\le0.17$, $c_k(y')/q'\le0$ even at $q'=0$,
 and $c_k(t)\ge0.017$. This gives $\sigma_-=0.1$ as a valid lower bound.
 The verifier designates this test by the index $511$. Other out-of-range indices
@@ -1293,7 +1292,7 @@ The verifier checks $y_+,y'_+\le1$ and $1+t_+\le2$ before accepting any leaf.
 \proofref{Refined.Cert.Fits.project, Refined.Cert.triplet_sound, Refined.Cert.leaf_sound}
 
 \hdr{A point test}
-At the symmetric triangle parameters $t=y=y'=q=q'=1/2$, the bid $k=269$
+At the symmetric triangle parameters $t=y=y'=q=q'=1/2$, the profile $k=269$
 gives $\sigma_-=0.270409$. Here $f_-=0.499991$, $D_0^+=0.997972$ and $T^-=0.152231036976$. The bounds in the three comparisons are
 \[
  \begin{aligned}
@@ -1311,12 +1310,12 @@ This separate test uses the same verifier as the full subdivision.
 \hdr{From a leaf to the full domain}
 The tree generated by \code{cover.py} has $2\,035\,696$ leaves and depth $40$ counting a leaf as
 depth one. The data specify cuts and witnesses. A projection leaf occupies 94 bits,
-including a three-bit tag, a nine-bit bid index, two signed 21-bit shifts and two
+including a three-bit tag, a nine-bit profile index, two signed 21-bit shifts and two
 20-bit projection weights. The Lean verifier in \code{IntegerCheck}
 recomputes the bounds, reading a small subtree from a natural number. At a cut it checks both
 children, one with the chosen upper endpoint replaced by the cut, the other with the corresponding
 lower endpoint replaced. Every point belongs to at least one child, including a point on the cut.
-This implication holds even for a cut outside the parent interval. Running out of recursion depth
+The two children cover the parent even when the cut lies outside the parent interval. Running out of recursion depth
 rejects the subtree.
 
 Induction on the depth therefore proves validity of every accepted subtree. The Lean kernel
@@ -1491,7 +1490,7 @@ For Theorem~\ref{th:main}, first choose the table of \secref{words} using the ex
 any positive-total instance choose rational unit rows by \secref{rows} and maximizing matchings,
 which exist by finiteness. For Theorem~\ref{th:reduction} use the supplied data instead.
 Section~\ref{p:matrix} ensures that the corrected rows meet the same tolerance, and the prescribed
-ticket counts ensure the same domination of the cell law. The rest of the proof applies to both
+word counts ensure the same domination of the cell law. The rest of the proof applies to both
 choices.
 \hdr{The finite mixture}
 Let $P_{\rm fin}$ be the mean energy of the partial branch with the finite table. By
@@ -1565,7 +1564,7 @@ meet the hypotheses of the weak optimization theorem of Gr\"otschel, Lov\'asz an
 stated in~\cite[Theorem 1.1]{KV}. Applied with the sign reversed, it gives a \emph{feasible rational
 matrix} $X$ in polynomial time. The additive tolerance $10^{-24}$ concerns the objective alone.
 
-For clarity, the approximate Gram factor can be obtained even when $X$ is singular. Use exact
+The approximate Gram factor can be obtained even when $X$ is singular. Use exact
 rational $LDL^{\mathsf T}$ elimination~\cite[Section 4]{OD}, permuting indices to use positive
 pivots and undoing the row permutation in the factor. A zero diagonal of a positive semidefinite
 residual forces the corresponding row to vanish by its two-by-two minors. Skip zero pivots and pad
@@ -1593,7 +1592,7 @@ minus the mass of the full square. Approximate each
 one-dimensional interval probability to absolute error $1/(8N)$ using~\cite[Proposition 2.3 and
 supplement, Section 6]{BFS} and clip to $[0,1]$. A product of two such estimates incurs error at
 most $2/(8N)$. Including the overflow correction gives at most $1/(2N)$, sufficient for
-\secref{words}. The ticket counts and the table can therefore be constructed in polynomial time. The
+\secref{words}. The word counts and the table can therefore be constructed in polynomial time. The
 large constant in ${\Kprec}$ makes literal tabulation impractical. The table serves to certify a
 finite-randomness algorithm.
 
@@ -1609,7 +1608,7 @@ of rational operations per pair.
 \proofref{Qubit.Enhanced.chooseRat_eq}
 The local formulas in \secref{blocks}
 give a description using rational numbers and square roots without enumerating $2^n$ basis
-strings. The output model excludes synthesis for a specific hardware gate set.
+strings. We do not discuss compiling the output to a gate set.
 
 \section{Discussion}
 Fixing the magnitudes of the planar polarizations leaves room to optimize each pair after sampling.
@@ -1620,9 +1619,11 @@ includes a third spin component?
 
 \section*{Acknowledgments and disclosure}
 The argument, formalization and manuscript were developed with extensive use of OpenAI's Codex
-and Google's Gemini, with AI-assisted review also using Anthropic's Claude. The repository records the
-development and review history. The kernel checks the formal statements. The interpretation of those
-statements and the implementation discussion require mathematical review.
+and Google's Gemini, with AI-assisted review also using Anthropic's Claude. The
+\href{https://github.com/agalatan/grothendieck-lean}{repository} records the
+development and review history. Lean's kernel checks the proofs of the formal statements. The
+correspondence between those statements and the prose, and the implementation discussion of
+\secref{implementation}, are not machine-checked.
 
 \begingroup\small
 \begin{thebibliography}{99}
@@ -1648,7 +1649,7 @@ arXiv:2605.14994, 2026.
 
 \bibitem{KV} E. de Klerk and F. Vallentin.
 \href{https://arxiv.org/abs/1507.03549}{On the Turing model complexity of interior point methods for semidefinite programming}.
-arXiv:1507.03549, 2015.
+\emph{SIAM Journal on Optimization} 26(3), 1944--1961, 2016. arXiv:1507.03549.
 
 \bibitem{Eriksson} L. Eriksson.
 \href{https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/versions/v1/}{Breaking 0.674 for the quantum XY Hamiltonian via exact three-branch two-qubit extremal states}.
@@ -1657,11 +1658,11 @@ Working paper ARR-2026-54YTN6T1RE90K9EN, v1, AIRR, 10 December 2026. Not peer re
 
 \bibitem{GMG} Z. Galil, S. Micali and H. Gabow.
 \href{https://web.eecs.umich.edu/~pettie/matching/Galil-Micali-Gabow-EVlogV-Matching.pdf}{An $O(EV\log V)$ algorithm for finding a maximal weighted matching in general graphs}.
-\emph{SIAM Journal on Computing} 15, 1986.
+\emph{SIAM Journal on Computing} 15(1), 120--130, 1986.
 
 \bibitem{GP} S. Gharibian and O. Parekh.
 \href{https://arxiv.org/abs/1909.08846}{Almost optimal classical approximation algorithms for a quantum generalization of Max-Cut}.
-arXiv:1909.08846, 2019.
+\emph{APPROX/RANDOM 2019}, LIPIcs 145, 31:1--31:17, 2019. arXiv:1909.08846.
 
 \bibitem{LP} E. Lee and O. Parekh.
 \href{https://doi.org/10.4230/LIPIcs.ICALP.2024.105}{An improved Quantum Max Cut approximation via maximum matching}.
@@ -1694,16 +1695,21 @@ Block factorization for every draw & \leanlink{Qubit.run_product}\\
 Proposition~\ref{prop:gain}, matching and Gaussian law & \leanlink{Matching.lower}, \leanlink{Qubit.gaussian_expectation}\\
 Lemma~\ref{lem:singlet}, spectral bound & \leanlink{Pauli.weighted_singlet}\\
 Lemma~\ref{lem:edge}, local certificate & \leanlink{Refined.uniform}\\
-Proposition~\ref{prop:margin}, ideal mixture & \leanlink{Qubit.for_matchings}\\
+Proposition~\ref{prop:margin}, ideal mixture & \leanlink{Refined.global_gain}, \leanlink{Qubit.for_matchings}\\
 \bottomrule
 \end{tabular*}
 \end{center}
 
 \leanlink{Rational.chosen_eq} verifies the comparison and its tie rule. Theorem~\ref{th:main} fixes the table before the weights and fixes both matchings before the input
-state. Its expectation is an integral over finite uniform words. Theorem~\ref{th:reduction} takes
-estimates scaled by $N$ with error at most $1/2$. It accepts any table meeting the ticket counts and
+state. Its expectation is a finite average over uniform words. Theorem~\ref{th:reduction} takes
+estimates scaled by $N$ with error at most $1/2$. It accepts any table meeting the requested word counts and
 any maximizers of the rational objectives. The two theorems make no assumptions about an unknown
-optimizing quantum state.
+optimizing quantum state. In the Lean statement of Theorem~\ref{th:reduction} the graph is the
+normalized, padded graph of the weights, which \leanlink{Weights.prepare} constructs.
+
+Not formalized: running times and bit lengths, the external algorithms of
+\secref{implementation}, the leaf count and depth of the subdivision (properties of the generated
+data that the scripts report), and the results quoted from the literature.
 
 \hdr{Checking the error budget}
 All entries below use $E'$ units. The last line divides the cost of removing the padding by $T'$ and

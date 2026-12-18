@@ -10,7 +10,7 @@ remain available separately.
 We give a randomized **0.745 approximation** for the antiferromagnetic quantum XY
 Hamiltonian. On any finite loopless graph with nonnegative weights, it produces a
 pure state on blocks of one or two qubits. Its **expected energy is at least
-74.3% of the optimum**. For the Hamiltonian below, Lean proves the comparison
+74.5% of the optimum**. For the Hamiltonian below, Lean proves the comparison
 simultaneously for every complex unit input state $\psi$.
 
 ```math
@@ -60,10 +60,10 @@ The rows starting at 0.700 track the development of this proof.
 | 2019 | [Gharibian and Parekh, Theorem 6](https://arxiv.org/pdf/1909.08846#page=8) used Gaussian rounding to produce product states. | 0.649 |
 | 2025–26 | [Apte, Parekh and Sud, Corollary 7](https://arxiv.org/pdf/2506.03441#page=23) combined product states and a singlet matching. [Bakshi, Basu, Kothari and Li](https://arxiv.org/abs/2605.14994) proved the required spectral conjecture in 2026. | 0.674 |
 | 10 Dec 2026 | [Eriksson, working paper v1 (not peer reviewed), Theorem 5.1](https://airr.science/papers/ARR-2026-54YTN6T1RE90K9EN/) reports a bound using two-qubit states with prescribed marginals and the matching theorem. | 0.68510 |
-| 13 Dec 2026 | [First proof, §5](https://github.com/agalatan/grothendieck-lean/blob/5796b19a15216f58bdded7b854b139c3e28f0e65/quantum-xy/main.pdf#page=6) with parameters that can be checked by hand. | 0.700 |
+| 13 Dec 2026 | [First proof, §5 of the 0.709 paper](https://github.com/agalatan/grothendieck-lean/blob/5796b19a15216f58bdded7b854b139c3e28f0e65/quantum-xy/main.pdf#page=6) with parameters that can be checked by hand. | 0.700 |
 | 13 Dec 2026 | [First Lean certificate, PR #1404](https://github.com/agalatan/grothendieck-lean/pull/1404) coupled the local spin variance to the dual vector SDP. | 0.709 |
 | 13 Dec 2026 | [PR #1414](https://github.com/agalatan/grothendieck-lean/pull/1414) added partially entangled pairs to the planar state. | 0.7165 |
-| 13 Dec 2026 | [Previous analysis](https://github.com/agalatan/grothendieck-lean/blob/64cae3c122823a57ce10851cf8f923160391de5f/quantum-xy/main.pdf#page=10) kept the sign of the change on neighboring edges and chose a separate variance bound at each vertex. | 0.7202 |
+| 13 Dec 2026 | [Signed neighbor change](https://github.com/agalatan/grothendieck-lean/blob/64cae3c122823a57ce10851cf8f923160391de5f/quantum-xy/main.pdf#page=10) kept the sign of the change on neighboring edges and chose a separate variance bound at each vertex. | 0.7202 |
 | 13 Dec 2026 | [Zenodo paper](https://doi.org/10.5281/zenodo.25166177) reweights the residual inequality, interpolates two edge bounds and proves the finite sampling guarantee. | 0.7210 |
 | 13 Dec 2026 | [One strength](https://github.com/agalatan/grothendieck-lean/blob/585aa6b895837b653c414fc03eef48a9f8faffbb/quantum-xy/main.pdf#page=11) retains both endpoint variables in the low-gain estimate and uses a stronger absolute phase bound. | 0.7220 |
 | 17 Dec 2026 | [Two strengths](https://github.com/agalatan/grothendieck-lean/blob/6eff84ef41d2d6601bfd8110011e3ec7b26b87e9/quantum-xy/main.pdf#page=11) selects the more profitable of two strengths per edge. | 0.7224 |
@@ -77,8 +77,8 @@ The rows starting at 0.700 track the development of this proof.
 
 ## How the proof reaches 0.745
 
-When the projected directions on a pair are orthogonal, the previous
-state earns no gain on that edge. The new state can gain $2\ell$, where
+When the projected directions on a pair are orthogonal, the partially
+entangled pair state of the 0.743 proof earns no gain on that edge. The new state can gain $2\ell$, where
 $\ell$ is the loss of planar polarization, while leaving every neighboring
 edge unchanged.
 
@@ -124,8 +124,7 @@ above the circulated Zenodo paper.
 [Appendix A](main.pdf#page=24) links the main results to their statements in the
 [verified proof snapshot](https://github.com/agalatan/grothendieck-lean/tree/d52d69c45c34654e0173381915ef80e5f4b04a53/quantum-xy).
 The index that follows links the steps of the argument to individual lines of Lean.
-The two earlier lemmas `Pauli.certified_score` and `Pauli.primal_score` preserve
-the 0.7224 comparison for reference. The 0.745 proof uses
+The 0.745 proof rests on
 [`Refined.global_gain`](QuantumXY/GlobalGain.lean) and
 [`Refined.uniform`](QuantumXY/Uniform.lean).
 
@@ -197,12 +196,10 @@ Lean proof works from the committed subdivisions and needs no Python output.
 
 * [`verify.py`](verify.py) checks the coefficients and error budget, then runs
   [`cover.py --check`](cover.py) to regenerate the entire subdivision in memory
-  and compare it with the committed Lean sources.
+  and compare it with the committed Lean sources (about ten minutes).
 * [`audit.py`](audit.py) decodes the subdivision independently and checks every
-  leaf with exact rational arithmetic. It also tests the Pauli and matching
+  leaf with exact rational arithmetic (about ten minutes). It also tests the Pauli and matching
   identities, the article links and the rejection of invalid axiom reports.
-* [`refinement.py`](refinement.py) preserves the earlier 0.7224 calculation
-  as a regression test.
 
 The optional `python3 test_graphs.py` compares
 small graphs with numerical diagonalization using NumPy and SciPy.
@@ -225,5 +222,7 @@ To replay from the archive, compile the paper at the top level and run the first
 four commands under **Replay** inside `anc/`. The Lean replay downloads the pinned
 dependencies. The independent Python diagnostics need this folder, not the archive.
 
-For a new proof revision, update the revision in the paper and packager, run
-`python3 make_arxiv.py --links`, then repeat the checks above.
+For a new proof revision, update the revision in the packager (`REV`), in the paper
+(`\proofrevision`, and the short hash and line range in Appendix A) and in the snapshot link
+under **What Lean checks**. Then run `python3 make_arxiv.py --links` and repeat the checks
+above. The check names any of these that is out of date.

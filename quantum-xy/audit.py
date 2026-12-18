@@ -434,34 +434,6 @@ def audit_cover(root):
     print(f"All {n:,} leaves and their joins passed the rational replay")
 
 
-def legacy_strips(root):
-    """Check the separate 0.7224 replay against its original Lean table."""
-    from verify import c
-    from refinement import ROWS
-
-    lean = (root / "QuantumXY" / "Bands.lean").read_text()
-    phase = (root / "QuantumXY" / "Phase.lean").read_text()
-    strips = re.findall(r"^lemma strip(\d+) : Strip (.*?) (true|false) := by", lean, re.M | re.S)
-    require(len(strips) == len(ROWS))
-    for i, row in enumerate(ROWS):
-        p, q, h, k, center, a, b, r, l, ll, j, jj = row
-        if center > 0:
-            marker = f"lemma line{center} "
-            require(marker in phase)
-            proof = phase.split(marker, 1)[1].split("\n\n", 1)[0]
-            require(f"({a}/100000)+({b}/100000)*t ≤ surplus F t" in proof)
-            require(f"≤ {center}/1000)" in proof)
-        index, body, low = strips[i]
-        require(int(index) == i and (low == "true") == (q <= 30))
-        require(r == (-3 if p < 0 else 0 if p == 0 else 3))
-        v = 4 * c * 10**7 + 100 * a + min(b * p, b * q)
-        vv = 4 * c * 10**7 + 100 * a + b * q
-        numerators = (p, q, h, k, a, b, r, l, ll, j, jj, v, vv)
-        scales = (100, 100, 10000, 10000, 100000, 100000, 5, 100, 100, 100, 100, 10**7, 10**7)
-        require(body.split() == [f"({num}/{den})" for num, den in zip(numerators, scales)])
-    print("Historical 0.7224 rows agree in Lean and the rational replay")
-
-
 def article_regressions():
     """Reject missing proof links as well as typos in mathematical sections."""
     from check_axioms import paper_errors
@@ -549,6 +521,5 @@ if __name__ == "__main__":
     cuts()
     algebra()
     audit_cover(root / "QuantumXY")
-    legacy_strips(root)
     article_regressions()
     audit_regressions()

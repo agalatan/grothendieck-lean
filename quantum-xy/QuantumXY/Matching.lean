@@ -26,7 +26,6 @@ def dir (i j : V) : ℝ := if (i,j) ∈ b.edges then 1 else 0
 
 def flag (i j : V) := b.dir i j + b.dir j i
 def degree (i : V) := ∑ j, b.flag i j
-def outside (i j : V) := b.degree i - b.flag i j
 
 lemma symm (i j : V) : b.flag i j = b.flag j i := add_comm _ _
 
@@ -73,12 +72,6 @@ lemma degree_le (loopless : ∀ i, G.q i i = 0) (i : V) : b.degree i ≤ 1 := by
     · simp
   simp only [not_exists,not_not] at h
   simp [degree,h]
-
-lemma bounds (loopless : ∀ i, G.q i i = 0) (i j : V) :
-    0 ≤ b.outside i j ∧ b.outside i j ≤ 1 := by
-  have hh : b.flag i j ≤ b.degree i :=
-    Finset.single_le_sum (fun k _ => b.nonneg i k) (Finset.mem_univ j)
-  exact ⟨sub_nonneg.mpr hh,(sub_le_self _ (b.nonneg i j)).trans (b.degree_le loopless i)⟩
 
 lemma supported (i j : V) (h : G.q i j = 0) : b.flag i j = 0 := by
   by_contra hh

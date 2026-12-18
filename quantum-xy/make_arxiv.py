@@ -61,8 +61,21 @@ def proof_links(tex):
 
 
 def check_links():
-    if (HERE / "prooflinks.tex").read_text() != proof_links((HERE / "main.tex").read_text()):
+    tex = (HERE / "main.tex").read_text()
+    if (HERE / "prooflinks.tex").read_text() != proof_links(tex):
         raise ValueError("Outdated proof links. Run python3 make_arxiv.py --links")
+    # The appendix and the README also quote the revision and a line range by hand.
+    lines = (HERE / "QuantumXY.lean").read_text().splitlines()
+    start = next(i for i, line in enumerate(lines, 1) if line.startswith("theorem finite_guarantee"))
+    while not lines[start - 1].startswith("/--"):
+        start -= 1
+    anchor = rf"QuantumXY.lean\#L{start}-L{len(lines)}"
+    if anchor not in tex:
+        raise ValueError(f"The appendix should link the main statements as {anchor}")
+    if rf"revision \code{{{REV[:9]}}}" not in tex:
+        raise ValueError(f"The appendix should name revision {REV[:9]}")
+    if f"/tree/{REV}/quantum-xy" not in (HERE / "README.md").read_text():
+        raise ValueError(f"README.md should link the proof snapshot {REV}")
 
 
 def bundle():

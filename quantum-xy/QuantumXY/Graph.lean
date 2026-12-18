@@ -1,9 +1,10 @@
-import QuantumXY.Edge
+import QuantumXY.Phase
 import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-! A normalized undirected weighted graph as a reversible transition matrix.
-Zero-weight edges are harmless. For a graph with positive degrees take
-μ i = d i / (2 W) and q i j = w i j / d i. -/
+Zero-weight edges are harmless. For a graph with positive degrees d i = ∑ j, w i j
+take μ i = d i / T and q i j = w i j / d i, where T = ∑ i, d i is the sum of the
+weights over ordered pairs (`Weights.normalize`). -/
 noncomputable section
 namespace QuantumXY
 
