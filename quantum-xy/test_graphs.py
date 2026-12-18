@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numerical stress tests for the 0.7401 XY proof. Requires NumPy and SciPy.
+"""Numerical stress tests for the 0.742 XY proof. Requires NumPy and SciPy.
 These tests use direct diagonalization and small-graph dynamic programming.
 They approximate the SDP and continuous angular moments on positive-degree
 graphs. The finite sampler's error budget is checked separately in verify.py.
@@ -169,15 +169,14 @@ def check(W):
 
     # Tilt only the auxiliary rates, leaving the optimized profit unchanged.
     zz = z[I, J_idx]
-    rates = w * (3 - 2 * t)
+    rates = w * (25 - 18 * t)
     row_rates = np.bincount(np.r_[I, J_idx], weights=np.tile(rates, 2), minlength=n)
-    race = rates / (row_rates[I] + row_rates[J_idx] - rates)
-    num = (3 - 2 * t) * q * qp
-    tilt = num / ((3 - 2 * y[I]) * qp + (3 - 2 * y[J_idx]) * q - num)
-    old_race = w / (d[I] + d[J_idx] - w)
+    share = rates / np.maximum(row_rates[I], row_rates[J_idx])
+    tilt = np.minimum(q / (25 - 18 * y[I]), qp / (25 - 18 * y[J_idx])) * (25 - 18 * t)
+    cut = share * (1 + zz) / 2
     singlet = np.maximum(0, (2 * x + zz - 1) / 2)
-    clock_lb, singlet_lb = dot(potential * race), dot(potential * singlet)
-    enhanced = baseline + (1 - rho) * clock_lb + rho * singlet_lb
+    cut_lb, singlet_lb = dot(potential * cut), dot(potential * singlet)
+    enhanced = baseline + (1 - rho) * cut_lb + rho * singlet_lb
 
     # Check the strengthened ZZ Schur dual and triplet reserve on the actual top state.
     tau = t0 + t1 * y
@@ -189,7 +188,7 @@ def check(W):
     variance = 2 * gram + 2 * (W**2 * z).sum(axis=1) / d**2 - 4 * s**2
     P_vec = (1 - c) * alpha * (1 + y)**2 - zz_cost - gamma * (1 + y) - L * y
     B_vec = (2 * gamma - 2 * c) * (1 + y) - L * (1 - y)
-    K_vec = np.maximum(.25, B_vec**2 / (4 * P_vec) - L)
+    K_vec = np.maximum(.5, B_vec**2 / (4 * P_vec) - L)
     center = B_vec / (2 * (L + K_vec))
 
     def covariance(i, u):
@@ -215,7 +214,7 @@ def check(W):
     first, second = projected(I, q), projected(J_idx, qp)
     debt = scale[I] * (q * zz / 2 - first) + scale[J_idx] * (qp * zz / 2 - second)
     paid = (4 * c * np.abs(zz) + 4 * (zeta[I] + zeta[J_idx]) * zz + credit * (1 - zz)
-            + 4 * (1 - c) * (theta * excess + potential * ((1 - rho) * race + rho * singlet)))
+            + 4 * (1 - c) * (theta * excess + potential * ((1 - rho) * cut + rho * singlet)))
     residual = ((y - s)**2 + gram - s**2) / (1 + y)
     vertex = ((1 - c) * alpha * (1 + y) - zz_cost / (1 + y)
               + 2 * c * s + L * (residual - y + s) + K_vec * (W**2 * z).sum(axis=1) / (d**2 * (1 + y))
@@ -253,10 +252,9 @@ def check(W):
         "signed loss": signed_slack.min(),
         "signed identity": -np.max(np.abs(delta * signed_slack - signed_parts)),
         "zero bid": potential.min(),
-        "original clock profit": profit - dot(potential * old_race),
-        "tilted row sums": -np.max(np.abs(row_rates - d * (3 - 2 * y))),
-        "tilted clock identity": -np.max(np.abs(race - tilt)),
-        "tilted clock profit": profit - clock_lb,
+        "tilted row sums": -np.max(np.abs(row_rates - d * (25 - 18 * y))),
+        "tilted share identity": -np.max(np.abs(share - tilt)),
+        "tilted cut profit": profit - cut_lb,
         "singlet profit": profit - singlet_lb,
         "fixed matching": fixed_lb - baseline - profit,
         "ideal comparison": (1 - c) * enhanced + c * tier - gamma * e,

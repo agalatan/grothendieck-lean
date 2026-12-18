@@ -22,10 +22,10 @@ namespace QuantumXY.Refined.Cert
 /-- A point test for the triplet payment, with the triangle parameters of the paper. -/
 theorem worked_leaf :
     let b : Box := ⟨1500000,1500000,500000,500000,500000,500000,500000,500000,500000,500000⟩
-    let code := 2+8*269+400000*2^54+400000*2^74
-    b.value 269 = 234863 ∧ b.owed = 598112000000 ∧
-    b.cash 269 = 128709780208 ∧ b.reserve = 64896000000 ∧
-    specLo (b.value 269) = 522241366800 ∧ leaf b code = true := by
+    let code := 2+8*269+350000*2^54+350000*2^74
+    b.value 269 = 234863 ∧ b.owed = 629979000000 ∧ b.cut 269 = 97249142563 ∧
+    b.cash 269 = 109962142563 ∧ b.reserve = 61610000000 ∧
+    specLo (b.value 269) = 485158847730 ∧ leaf b code = true := by
   decide +kernel
 
 end QuantumXY.Refined.Cert

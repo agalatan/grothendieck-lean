@@ -12,8 +12,8 @@ def zzCredit (y q : ℝ) : ℝ :=
 /-- The selected affine correction cancels the shift for every vertex.
 The identity also holds for a zero transition probability. -/
 theorem zzCredit_eq (y q : ℝ) (hq : 0 ≤ q) :
-    zzCredit y q = 97344/1000000*q/(1+y) := by
-  have he : 2*h0*q-h0*(1-y)+tau y = 312/1000*q := by
+    zzCredit y q = 92416/1000000*q/(1+y) := by
+  have he : 2*h0*q-h0*(1-y)+tau y = 304/1000*q := by
     unfold h0 tau t0 t1
     ring
   unfold zzCredit

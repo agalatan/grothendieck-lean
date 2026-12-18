@@ -86,7 +86,7 @@ private lemma owed_bound {b : Box} {p : Point} (ha : p.q ≤ val b.a) (hd : p.r 
   have hr := mul_le_mul hw hd p.r0 (val_nonneg _)
   rw [← val2_mul] at hq hr
   have hh : upper b.yl b.yh * b.a + upper b.vl b.vh * b.d ≤
-      b.owed + (294000 + fourZetaLo b.yh + fourZetaLo b.vh)*U := by
+      b.owed + (278000 + fourZetaLo b.yh + fourZetaLo b.vh)*U := by
     unfold Box.owed
     omega
   have h := val2_le_iff.mpr hh
@@ -97,13 +97,13 @@ private lemma owed_bound {b : Box} {p : Point} (ha : p.q ≤ val b.a) (hd : p.r 
 
 private lemma reserve_one {u i : ℕ} {q y : ℝ} (hu : val u ≤ q) (hi : y ≤ val i)
     (hy : 0 ≤ y) :
-    val (97344*u/(U+i)) ≤ zzCredit y q := by
+    val (92416*u/(U+i)) ≤ zzCredit y q := by
   have hq := (val_nonneg u).trans hu
   rw [zzCredit_eq y q hq]
   have hp : 0 < 1+y := by linarith
   apply (le_div_iff₀ hp).mpr
-  have hh : ((97344*u/(U+i) : ℕ) : ℝ) * (U+i) ≤ ((97344*u : ℕ) : ℝ) := by
-    exact_mod_cast Nat.div_mul_le_self (97344*u) (U+i)
+  have hh : ((92416*u/(U+i) : ℕ) : ℝ) * (U+i) ≤ ((92416*u : ℕ) : ℝ) := by
+    exact_mod_cast Nat.div_mul_le_self (92416*u) (U+i)
   refine (mul_le_mul_of_nonneg_left (add_le_add_right hi 1) (val_nonneg _)).trans ?_
   simp only [val_eq, U] at hu hh ⊢
   push_cast at hh ⊢
@@ -153,17 +153,16 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
   have hq : p.q ≤ 1 := by linarith only [p.side, p.y1]
   have hD := owed_bound ha hd h₁ h₅ hzy hzv
   obtain ⟨hc, he⟩ := phase_bounds hp.tl hp.th ht
-  intro a v ha1 hv1 ha0 hv0 hqa hrb x z V Y hz hz1 hx hV hY
+  intro a v ha1 hv1 ha0 hv0 x z V Y hz hz1 hx hV hY
   have hj : b.yl ≤ U := (val_le_iff.mp (hp.yl.trans hp.yh)).trans hy
   have hk : b.vl ≤ U := (val_le_iff.mp (hp.vl.trans hp.vh)).trans hv
-  have ht1 : p.t ≤ 1 := by
-    have hh := hp.th.trans (val_mono ht)
-    norm_num [val_eq,U] at hh
-    linarith
-  have htlt := tiltLo_le hp.th hp.yl hp.vl hu hp.rl ha0 hv0 ht hj hk ha1 hv1 ht1
-    p.q0 p.r0 hqa hrb
-  obtain ⟨hw, hs⟩ := pot_bounds he htlt (bid_bound k hp hu ha hd hc)
-  change val2 (b.cash k) ≤ _ at hw
+  have htlt := tiltLo_le hp.th hp.yl hp.vl hu hp.rl ha0 hv0 ht hj hk ha1 hv1
+  obtain ⟨hw, hs⟩ := pot_bounds he htlt (bid_bound k hp hu ha hd hc) hz
+  change val2 (b.cash k) + val2 (b.cut k)*z ≤ _ at hw
+  have hdue : val2 b.owed ≤ val2 (b.due k) + val2 (b.cut k) := by
+    have hh : b.owed ≤ b.due k + b.cut k := by unfold Box.due; omega
+    simpa only [val2, Nat.cast_add, add_div] using val2_le_iff.mpr hh
+  have hcut := mul_le_mul_of_nonneg_right hdue hz
   have hZ := reserve_bound hp hu
   have hD' := mul_le_mul_of_nonneg_right hD hz
   have hr := mul_le_mul_of_nonneg_right hZ (sub_nonneg.mpr hz1)
@@ -172,14 +171,14 @@ theorem leaf_sound {b : Box} {code : ℕ} (h : leaf b code = true) : Valid b := 
   · have hF : Fits (b.first code) p.y p.q := ⟨hu, ha, h₂, h₃, h₃', hq, p.y0⟩
     have hG : Fits (b.second code) p.v p.r :=
       ⟨hp.rl, hd, h₆, h₇, h₇', p.order.trans hq, p.v0⟩
-    have hm := triplet_sound (W := b.cash k) (S := specLo (b.value k))
+    have hm := triplet_sound (D := b.due k) (W := b.cash k) (S := specLo (b.value k))
       hF hG hz hz1 hx hV hY h
-    linarith only [hm,hD',hr,hs',hw]
-  · have hh : b.owed ≤ b.cash k := of_decide_eq_true h
+    linarith only [hm,hD',hr,hs',hw,hcut]
+  · have hh : b.due k ≤ b.cash k := of_decide_eq_true h
     have hV0 : 0 ≤ V := by simpa using hV 0 0 le_rfl zero_lt_one
     have hY0 : 0 ≤ Y := by simpa using hY 0 0 le_rfl zero_lt_one
     have hsz := mul_nonneg (val2_nonneg (specLo (b.value k))) (singlet_bounds hx).1
-    linarith only [hD', mul_le_of_le_one_right (val2_nonneg b.owed) hz1,
+    linarith only [hD', hcut, mul_le_of_le_one_right (val2_nonneg (b.due k)) hz1,
       val2_le_iff.mpr hh, hw, hr, hs', hsz, mul_nonneg (scale_pos p.y0).le hV0,
       mul_nonneg (scale_pos p.v0).le hY0, mul_nonneg (val2_nonneg b.reserve) (sub_nonneg.mpr hz1)]
 

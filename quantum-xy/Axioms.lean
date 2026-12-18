@@ -56,7 +56,7 @@ import QuantumXY
 #print axioms QuantumXY.Refined.tilted_pack
 #print axioms QuantumXY.Refined.small_row_score
 #print axioms QuantumXY.Refined.Cert.tiltLo_le
-#print axioms QuantumXY.Refined.Cert.tilt_row
+#print axioms QuantumXY.Pauli.cut_pack
 #print axioms QuantumXY.Refined.Cert.tilt_row_lower
 #print axioms QuantumXY.Refined.Cert.gain_le_score
 #print axioms QuantumXY.Refined.Cert.pot_bounds
@@ -86,7 +86,6 @@ import QuantumXY
 #print axioms QuantumXY.Refined.zeta_bounds
 #print axioms QuantumXY.Refined.K_upper
 #print axioms QuantumXY.Refined.square
-#print axioms QuantumXY.Refined.packing
 #print axioms QuantumXY.signed_sum
 #print axioms QuantumXY.abs_sum
 #print axioms QuantumXY.signed_phase
@@ -234,7 +233,6 @@ import QuantumXY
 #print axioms QuantumXY.base_pos
 #print axioms QuantumXY.Chord.length
 #print axioms QuantumXY.Graph.row_le
-#print axioms QuantumXY.Refined.race_eq
 #print axioms QuantumXY.Rational.pad_eq
 #print axioms QuantumXY.Rational.transition_eq
 #print axioms QuantumXY.Rational.angle_eq

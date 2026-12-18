@@ -1,9 +1,9 @@
-import QuantumXY.TiltRaceBound
+import QuantumXY.TiltBound
 import QuantumXY.TripletTest
 import QuantumXY.ScoreTransfer
 
-/-! Averaging the triplet projection and the ZZ credit. The matching
-probabilities are computed from the actual row means. The dual variables
+/-! Averaging the triplet projection and the ZZ credit. The cut
+weights use the actual row means and the input state's ZZ correlations. The dual variables
 occur only in the analysis. -/
 noncomputable section
 namespace QuantumXY.Refined
@@ -16,17 +16,17 @@ def Uniform : Prop :=
 
 /-- The two row means and the variance bounds reverse with the edge. -/
 theorem Clears.symm {t y v q r : ℝ} (h : Clears t y v q r) : Clears t v y r q := by
-  intro b a hb ha hb' ha' hr hq x z W V hz hz' hx hw hv
+  intro b a hb ha hb' ha' x z W V hz hz' hx hw hv
   have hs : score t r q v y = score t q r y v := by
     unfold score
     congr 1
     funext k
     unfold bid
     rw [add_comm (charge (lossK k) v / r)]
-  have ht : tiltRace t b a r q = tiltRace t a b q r := by
-    unfold tiltRace
-    rw [mul_right_comm _ r q, add_comm ((3-2*b)*q)]
-  have he := h a b ha hb ha' hb' hq hr x z V W hz hz' hx hv hw
+  have ht : tiltShare t b a r q = tiltShare t a b q r := by
+    unfold tiltShare
+    rw [min_comm]
+  have he := h a b ha hb ha' hb' x z V W hz hz' hx hv hw
   unfold pot at he ⊢
   rw [hs, ht]
   linarith only [he]
@@ -64,15 +64,15 @@ residual, charge the two endpoint prices to the error budget instead. -/
 private lemma local_gain (cert : Uniform) {t y v q r e d a b x z A B : ℝ}
     (ht : -1 ≤ t) (ht' : t ≤ 1) (hy : EndPoint y q t e) (hv : EndPoint v r t d)
     (hm : q*r ≤ y*v) (ha : a ≤ 1) (hb : b ≤ 1) (ha' : y-e ≤ a) (hb' : v-d ≤ b)
-    (hq : q*(3-2*t) ≤ 3-2*a) (hr : r*(3-2*t) ≤ 3-2*b)
-    (htr : 0 ≤ tiltRace t a b q r) (hz : z ≤ 1) (hx : 2*x ≤ 1+z)
+    (htr : 0 ≤ tiltShare t a b q r) (hz0 : -1 ≤ z) (hz : z ≤ 1) (hx : 2*x ≤ 1+z)
     (hA : Project y q x z A) (hB : Project v r x z B) :
     (price y q + price v r)*z - scale y*A - scale v*B ≤
       4*c*|z| + 4*(zeta y+zeta v)*z + (zzCredit y q + zzCredit v r)*(1-z) +
-      pot t a b q r (score t q r y v) + S (score t q r y v)*singlet x z + 400000*(e+d) := by
+      pot t a b q r (score t q r y v) z + S (score t q r y v)*singlet x z + 400000*(e+d) := by
   have hsc := score_nonneg t q r y v
-  have hp : 0 ≤ pot t a b q r (score t q r y v) := by
+  have hp : 0 ≤ pot t a b q r (score t q r y v) z := by
     have := excess_nonneg signed_phase ht ht'
+    have hz' : 0 ≤ 1+z := by linarith only [hz0]
     unfold pot J θ δ ρ c
     norm_num
     positivity
@@ -108,7 +108,7 @@ private lemma local_gain (cert : Uniform) {t y v q r e d a b x z A B : ℝ}
       (triangle_slack hy (by linarith only [h,hv.e0]))
       (triangle_slack hv (by linarith only [h,hy.e0]))
     have hl := hc a b ha hb (by linarith only [ha', h, hv.e0]) (by linarith only [hb', h, hy.e0])
-      hq hr x z A B hz' hz hx hA hB
+      x z A B hz' hz hx hA hB
     linarith only [hl, he]
   have hc : 0 ≤ c+zeta y+zeta v :=
     add_nonneg (add_nonneg (by norm_num [c]) (zeta_bounds hy.y0 hy.y1).1)
@@ -128,8 +128,8 @@ private def ledger (y : V → ℝ) (g : V → R) (z : V → V → ℝ) (i j : V)
 private def schurTerm (y : V → ℝ) (z : V → V → ℝ) (i j : V) : ℝ :=
   (zeta (y i)+zeta (y j))*z i j + zzCredit (y i) (G.q i j)*(1-z i j)/2
 
-private def tiltedCash (v : V → R) (σ : V → V → ℝ) (i j : V) : ℝ :=
-  pot (corr v i j) (G.localX v i) (G.localX v j) (G.q i j) (G.q j i) (σ i j)
+private def tiltedCash (v : V → R) (z σ : V → V → ℝ) (i j : V) : ℝ :=
+  pot (corr v i j) (G.localX v i) (G.localX v j) (G.q i j) (G.q j i) (σ i j) (z i j)
 
 variable {G} {g v w u : V → R} {m M ε : ℝ} {y : V → ℝ} {z : V → V → ℝ}
 
@@ -158,12 +158,12 @@ private lemma triplet_vertices (spin : G.Spin g z m) (D : G.Dual y w) :
   linarith only [h, mul_le_mul_of_nonneg_left ht (by norm_num [L] : 0 ≤ L)]
 
 private lemma triplet_edges (cert : Uniform) (loopless : ∀ i, G.q i i = 0)
-    (spin : G.Spin g z m) (D : G.Dual y w) (hv : ∀ i, ‖v i‖ = 1)
+    (spin : G.Spin g z m) (hz : ∀ i j, -1 ≤ z i j) (D : G.Dual y w) (hv : ∀ i, ‖v i‖ = 1)
     (hp : ∀ i j, i ≠ j →
       Project (y i) (G.q i j) (corr g i j) (z i j) (starReserve G y g z i)) :
     2*G.arc (ledger G y g z) ≤
       4*c*G.arc (fun i j => |z i j|) + 4*G.arc (schurTerm G y z) +
-      G.arc (tiltedCash G v (dualScore G y v)) +
+      G.arc (tiltedCash G v z (dualScore G y v)) +
       G.arc (fun i j => S (dualScore G y v i j)*singlet (corr g i j) (z i j)) +
       800000*mean G.μ (G.err y v) := by
   have ha (i : V) : G.localX v i ≤ 1 := by
@@ -173,7 +173,7 @@ private lemma triplet_edges (cert : Uniform) (loopless : ∀ i, G.q i i = 0)
     exact h
   have h : G.arc (fun i j => ledger G y g z i j + ledger G y g z j i) ≤
       G.arc (fun i j => 4*c*|z i j| + 2*(schurTerm G y z i j + schurTerm G y z j i) +
-        tiltedCash G v (dualScore G y v) i j +
+        tiltedCash G v z (dualScore G y v) i j +
         S (dualScore G y v i j)*singlet (corr g i j) (z i j) +
         400000*(G.err y v i + G.err y v j)) := by
     rw [arc_sum, arc_sum]
@@ -186,15 +186,13 @@ private lemma triplet_edges (cert : Uniform) (loopless : ∀ i, G.q i i = 0)
     have ht : corr v j i = corr v i j := by unfold corr; rw [real_inner_comm]
     have hx : corr g j i = corr g i j := by unfold corr; rw [real_inner_comm]
     have hrev := D.endpoint hv j i
-    have hrate := Cert.tilt_row G hv j i
     have hproj := hp j i (Ne.symm hij)
-    rw [ht] at hrev hrate
+    rw [ht] at hrev
     rw [hx, spin.symm j i] at hproj
     have he := local_gain cert (corr_bounds hv i j).1 (corr_bounds hv i j).2
       (D.endpoint hv i j) hrev (D.minor i j) (ha i) (ha j)
       (Cert.tilt_row_lower G y hv i) (Cert.tilt_row_lower G y hv j)
-      (Cert.tilt_row G hv i j) hrate (tiltRace_nonneg G hv i j)
-      (spin.upper i j) (spin.bell i j) (hp i j hij) hproj
+      (tiltShare_nonneg G hv i j) (hz i j) (spin.upper i j) (spin.bell i j) (hp i j hij) hproj
     dsimp only [ledger, schurTerm, tiltedCash, dualScore]
     rw [spin.symm j i]
     linarith only [he]
@@ -211,22 +209,25 @@ theorem triplet_gain_bound (cert : Uniform) (P : Pauli V H) {ψ : H}
     (hv : ∀ i, ‖v i‖ = 1) (hgap : mean G.μ y - G.arc (corr v) ≤ ε)
     (hp : ∀ i j, i ≠ j →
       Project (y i) (G.q i j) (corr g i j) (P.z ψ i j) (starReserve G y g (P.z ψ) i))
-    (hclock : G.arc (fun i j => tiltRace (corr v i j) (G.localX v i) (G.localX v j)
-      (G.q i j) (G.q j i)*dualScore G y v i j) ≤ M)
+    (hcut : G.arc (fun i j => tiltShare (corr v i j) (G.localX v i) (G.localX v j)
+      (G.q i j) (G.q j i)*((1+P.z ψ i j)/2)*dualScore G y v i j) ≤ M)
     (hsing : G.arc (fun i j => dualScore G y v i j*singlet (corr g i j) (P.z ψ i j)) ≤ M) :
     γ*G.energy g ≤ lower G v m M + (1-c)*α*ε + 200000*mean G.μ (G.err y v) := by
   have hver := triplet_vertices spin D
-  have hedge := triplet_edges cert loopless spin D hv hp
+  have hz (i j : V) : -1 ≤ P.z ψ i j := by
+    rw [← hzu]
+    exact (corr_bounds hu i j).1
+  have hedge := triplet_edges cert loopless spin hz D hv hp
   have hm := spin.matching_abs
   have hzz : G.arc (schurTerm G y (P.z ψ)) ≤ mean G.μ (fun i => zzCost (y i)/(1+y i)) :=
     zz_credit_of_corr P G hψ D hu hzu (by norm_num [h0]) (by
       intro a _ _
       unfold h0 tau t0 t1
       linarith)
-  have he : G.arc (tiltedCash G v (dualScore G y v)) =
+  have he : G.arc (tiltedCash G v (P.z ψ) (dualScore G y v)) =
       J*(θ*G.arc (fun i j => excess signedMoment (corr v i j)) +
-      (1-ρ)*G.arc (fun i j => tiltRace (corr v i j) (G.localX v i) (G.localX v j)
-        (G.q i j) (G.q j i)*dualScore G y v i j)) := by
+      (1-ρ)*G.arc (fun i j => tiltShare (corr v i j) (G.localX v i) (G.localX v j)
+        (G.q i j) (G.q j i)*((1+P.z ψ i j)/2)*dualScore G y v i j)) := by
     unfold tiltedCash pot
     simp only [mul_assoc, Graph.arc_mul, Graph.arc_add]
   have hs : G.arc (fun i j => S (dualScore G y v i j)*singlet (corr g i j) (P.z ψ i j)) =
@@ -236,6 +237,6 @@ theorem triplet_gain_bound (cert : Uniform) (P : Pauli V H) {ψ : H}
   unfold J ρ c at hedge
   unfold c α at hver
   unfold lower Graph.energy c α
-  linarith only [hver, hedge, hm, hzz, hgap, hclock, hsing]
+  linarith only [hver, hedge, hm, hzz, hgap, hcut, hsing]
 
 end QuantumXY.Refined
