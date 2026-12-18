@@ -10,10 +10,9 @@ space `(Ω, μ)` (encoded by `MeasurePreserving` finite prefixes), `Core.countab
 is the closed linear subspace of `L²(μ)` spanned by all multivariate Hermite products of total
 degree `d` (`countableChaosSubmodule`).
 
-This module establishes the full scalar, vector, and complex chaos comparisons—including
-unconditional strictness in every order `d ≥ 2` and complete equality criteria—on the entire
-infinite-dimensional closed chaos `ℋ_d`, matching Theorems 1.1, 1.2, and 5.1 of the paper
-without any finite-input restriction.
+This module states the scalar, vector and complex comparisons on the closed chaos `ℋ_d` of
+countably many inputs, as in Theorems 1.1, 1.2 and 5.1 of the paper: the inequalities,
+strictness for every nonzero element in every order `d ≥ 2`, and the equality cases.
 
 Agent-ID: gemini-fc45 · #1430
 -/
@@ -347,9 +346,10 @@ theorem vector_moment_compare_countable {U : Fin m → Lp ℝ 2 μ} (hd : 0 < d)
     rw [Function.mem_support, hD_eq]
     exact (Core.moment_compare_countable_strict hd₂ (hL_mem a) hp hp₂ hLa_ne).ne'
 
-/-- **Full Theorem 5.1 chain on `ℋ_d`**: compares a vector of countable chaoses against both
-its covariance-matched Gaussian vector and the isotropic Gaussian of equal trace, with
-strictness for `d ≥ 2` and non-scalar covariance. -/
+/-- **Both inequalities of Theorem 5.1 on `ℋ_d`**, combined: a vector of elements of `ℋ_d`
+with covariance `C` against the isotropic Gaussian of the same trace. The gap is nonnegative.
+For `p ≠ 2` it is positive if `d ≥ 2` and some component is nonzero, or if `C` is not
+scalar. -/
 theorem vector_moment_trace_countable {U : Fin m → Lp ℝ 2 μ} (hm : 0 < m) (hd : 0 < d)
     (hU : ∀ i, U i ∈ Core.countableWienerChaos X hX d) (hp : 1 ≤ p) :
     let C := Matrix.of fun i j ↦ ∫ ω, U i ω * U j ω ∂μ
