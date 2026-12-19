@@ -102,7 +102,6 @@ and the least such $K$ is the Grothendieck constant $K_G^{\mathbb F}$ (see Pisie
 By convexity in each variable we may restrict to unit vectors and to scalars of modulus one.
 The vectors span a space of dimension at most $m+n$.
 Thus $V(A)$ is the supremum over all $N\ge1$ and unit vectors in $\mathbb F^N$, and $N=m+n$ already suffices.
-If $m$ or $n$ is zero, both optima vanish.
 The table traces the upper bound in the complex case.
 \begin{center}\footnotesize
 \begin{tabular}{@{}lll@{}}
@@ -513,7 +512,10 @@ For $G(z_1,z_2)=\ph(z_1)$ one has $E_G(2k+1,0)=r_k$ for $k\ge0$, with $r_k$ as i
 \end{lemma}
 
 \begin{proof}
-By~\eqref{eq:polar}, \eqref{eq:hermite-polar} and Lemma~\ref{lem:charge}, the only possibly nonzero coefficients are
+Since $G$ depends only on $z_1$, integrating in $z_2$ gives the factor $\langle\mathcal H_{a_2,b_2},1\rangle$.
+By Lemma~\ref{lem:mehler} this vanishes unless $a_2=b_2=0$, since $\mathcal H_{0,0}=1$.
+Lemma~\ref{lem:charge} then gives $a_1-b_1=1$.
+By~\eqref{eq:polar} and~\eqref{eq:hermite-polar},
 \[
   \widehat G(k+1,k,0,0)=\frac{(-1)^k}{\sqrt{k+1}}
        \int_0^\infty s^{1/2}L_k^{(1)}(s)e^{-s}\,ds .
@@ -1093,10 +1095,10 @@ In the sum and difference coordinates, the covariance $\Sigma$ has blocks $I+\Ga
 Thus $\det\Sigma=\det(I-\Gamma^2)$ and
 $\Sigma^{-1}=\bigl(\begin{smallmatrix}\sA&-\sC\\ -\sC&\sA\end{smallmatrix}\bigr)$.
 Multiplying the two Gaussian densities gives the factor $(\det\Sigma)^{-1}$ and the exponent in Definition~\ref{def:theta-matrix}.
-
-In particular $\Theta_{G,G}[\diag(\rho_1,\rho_2)]=\Theta_G(\rho_1,\rho_2)$ for real $|\rho_j|<1$.
-For complex $t$ the brackets will denote the continued integral.
 \end{proof}
+
+In particular $\Theta_{G,G}[\diag(\rho_1,\rho_2)]=\Theta_G(\rho_1,\rho_2)$ for $\rho_1,\rho_2\in(-1,1)$.
+For complex $t$ the brackets denote the continued integral.
 
 \begin{lemma}[Holomorphy]\label{lem:holo}
 Let $\mathcal{U}\subset\C$ be open and $t\mapsto\Gamma(t)\in\Om$ holomorphic on $\mathcal{U}$. Then $t\mapsto\Theta_{F,G}[\Gamma(t)]$ is holomorphic on $\mathcal{U}$ for all bounded Borel $F,G$.
@@ -1362,7 +1364,9 @@ Thus $\E a^3\ge3s^2\E a-2s^3>s^3$.
 The second gives $J_0-|J_1|<0.771-0.08s^3<0.710$.
 \end{proof}
 
-In particular, a mixture of the six channels in Table~\ref{tab:cert} can beat $\gd$ in slope only if it uses both groups.
+Thus a mixture of the six channels in Table~\ref{tab:cert} can beat $\gd$ in slope only if it uses both groups.
+Lean verifies the obstruction for the reflected pair in Proposition~\ref{prop:reflected-slope}.
+For the other four channels the argument uses Remark~\ref{rem:W-tig} and Proposition~\ref{prop:phase-ceiling}, both outside the formalization.
 
 \subsection{How close the certificate is to its ceiling}
 For the actual mixture $H$ we can say more.
@@ -1745,7 +1749,9 @@ The computation checks that models of $\upsilon_0$, $1-\beta\varsigma$, $1-2\bet
 The ancillary directory \path{anc/} is a self-contained Lean~4 package with Mathlib \texttt{v4.36.0} and a pinned toolchain. It proves Theorem~\ref{thm:main} without hypotheses. The sources include the certificate data and the procedures for generating intermediate values, each checked against its defining equations or inequalities.
 
 \subsection{The statement}
-\path{Haagerup/Statement.lean} defines \texttt{scalarOpt}~$A$ and \texttt{vectorOpt}~$A$ (the quantities $C(A)$ and $V(A)$, over unimodular scalars and over unit vectors of $\C^\iota$ for all finite types $\iota$), \texttt{IsBound}~$K$ ($V(A)\le K\,C(A)$ for every finite complex matrix $A$), \texttt{complexGrothendieckConstant} (the infimum of such $K$) and \texttt{gammaDagger} ($\int_0^{\pi/2}\cos^2t/\sqrt{1+\sin^2t}\,dt$). The six public theorems, in the namespace \texttt{Haagerup}, are (the first in \path{Haagerup/CertCheck.lean}, the others in \path{Haagerup.lean}):
+\path{Haagerup/Statement.lean} defines \texttt{scalarOpt}~$A$ and \texttt{vectorOpt}~$A$ (the quantities $C(A)$ and $V(A)$, over unimodular scalars and over unit vectors of $\C^\iota$ for all finite types $\iota$), \texttt{IsBound}~$K$ ($V(A)\le K\,C(A)$ for every finite complex matrix $A$), \texttt{complexGrothendieckConstant} (the infimum of such $K$) and \texttt{gammaDagger} ($\int_0^{\pi/2}\cos^2t/\sqrt{1+\sin^2t}\,dt$). Lean also covers empty matrices, for which both optima vanish.
+The six main theorems belong to the namespace \texttt{Haagerup}.
+The first is in \path{Haagerup/CertCheck.lean} and the other five are in \path{Haagerup.lean}.
 \begin{quote}\footnotesize\ttfamily
 theorem isBound\_cert : Statement.IsBound (1 / ((cCertQ : $\R$) - (deltaCertQ : $\R$)))\\[2pt]
 theorem certificate\_value :\\

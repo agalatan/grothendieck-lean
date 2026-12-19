@@ -82,5 +82,7 @@ when a file under `anc/` or the workflow changes, and can also be started by han
 - It rejects `sorry`, declared axioms, `implemented_by`, `extern`, `unsafe` and unchecked code.
 - It builds the package with the pinned Lean and Mathlib versions and treats warnings as errors.
 - It checks the axiom reports of the six main theorems, the reflected slope bound and key intermediate results.
-  [`anc/check_axioms.py`](anc/check_axioms.py) accepts only the three standard axioms.
+  [`anc/check_axioms.py`](anc/check_axioms.py) accepts only the three standard axioms
+  and requires [`native.txt`](anc/native.txt) to be empty. The header comment in
+  [`anc/lakefile.toml`](anc/lakefile.toml) describes an older version of the proof.
 - It checks that the Python scripts under `anc/scripts/` compile.
