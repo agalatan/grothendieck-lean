@@ -140,7 +140,7 @@ The reader checks both the definition `⟨0, 2^90⟩` and the position of every 
 The scripts compare their results with the paper's main bound of 1.40456 (`HEADLINE` in
 `common.py`). Script 02 also checks the stated enclosures of γ† and 1/γ†, the digits of γ_H
 and 1/γ_H and the comparison with the bound 1.404898554746 of Heilman, Jones and Malavolta.
-Script 07 collects the article's comparison values in `QUOTED`.
+Script 07 collects the article's comparison values in `TARGET`.
 
 ## The scripts
 

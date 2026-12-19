@@ -20,6 +20,11 @@ read alone:
 These are the quantities `C(A)`, `V(A)`, `K_G^ℂ` and `γ†` of equations (1.1), (1.2) and (1.4) of the article. The
 article defines the two optima with `|εᵢ| ≤ 1` and `‖xᵢ‖ ≤ 1` in an arbitrary Hilbert space and notes that the
 restrictions to unit scalars and unit vectors in finite dimensions preserve both optima.
+[`unit_vector_realization`](Haagerup/UnitBall.lean) adds one coordinate for the rows
+and a second for the columns, then takes an orthonormal basis of their joint span.
+The resulting unit vectors preserve every cross inner product. The inequalities
+`vector_ball_le` and [`norm_pairing_le_scalarOpt`](Haagerup/ChaosRealise.lean)
+give the two reductions used in Section 1.1.
 
 The two sets of values are nonempty and bounded above by the sum of the absolute values of the matrix
 entries. See [`Transfer.lean`](Haagerup/Transfer.lean) for the supremum arguments. The set of admissible
@@ -197,6 +202,7 @@ which do not import Mathlib.
 | step of the article | files |
 |---|---|
 | the statement: `C(A)`, `V(A)`, bounds, the constant, `γ†` | `Haagerup/Statement.lean` |
+| reduction to unit vectors and unit scalars | `Haagerup/UnitBall.lean`, `Haagerup/ChaosRealise.lean` |
 | the transfer lemma: from a dominated radial kernel with centre `c` and `ℓ¹` error `δ` to the bound `1/(c − δ)`; the Hardy tail lemma; composition of channels | `Haagerup/Transfer.lean` |
 | complex Gaussian measure, complex Hermite polynomials, Mehler's formula; Gaussian realisation of a two-coordinate channel; rotated Ornstein–Uhlenbeck smoothing; Haagerup's phase channel | `Haagerup/GaussianCore.lean`, `Haagerup/ChaosRealise.lean` |
 | the `64 × 64 × 36` Fourier cell maps and their sum-of-squares certificates | `Haagerup/CellMap.lean`, `Haagerup/CellPacking.lean`, `Haagerup/PackedDot.lean`, `HaagerupKernel/CellKernel.lean` |

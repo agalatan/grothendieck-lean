@@ -13,6 +13,9 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 PUBLIC = [
+    "Haagerup.unit_vector_realization",
+    "Haagerup.vector_ball_le",
+    "Haagerup.norm_pairing_le_scalarOpt",
     "Haagerup.Head.estimates",
     "Haagerup.certificate_readouts",
     "Haagerup.table_reflected",

@@ -5,6 +5,7 @@ Authors: Alin Galatan
 import Haagerup
 import Haagerup.ReflectedSlope
 import Haagerup.Mixture
+import Haagerup.UnitBall
 
 /-!
 # Axioms of the public theorems
@@ -46,6 +47,11 @@ standard axioms. To inspect and check the report, run
 #print axioms Haagerup.inv_gammaDagger_gt
 #print axioms Haagerup.constant_lt_inv_gammaDagger
 #print axioms Haagerup.reflected_slope_lt
+
+-- Unit vectors and unimodular scalars in (1.1)
+#print axioms Haagerup.unit_vector_realization
+#print axioms Haagerup.vector_ball_le
+#print axioms Haagerup.norm_pairing_le_scalarOpt
 
 -- Gaussian channels and transfer
 #print axioms Haagerup.integral_moment

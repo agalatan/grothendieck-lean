@@ -90,18 +90,27 @@ Lean~4 verifies the bound, the obstructions and the finite computations using on
 \section{Introduction}
 
 \subsection{Grothendieck's inequality}
-For a complex $m\times n$ matrix $A=(A_{rs})$, compare the two suprema
+For a complex $m\times n$ matrix $A=(A_{rs})$, with $m,n\ge1$, compare the two suprema
 \begin{equation}\label{eq:CV-def}
-  V(A)=\sup_{\|u_r\|=\|v_s\|=1}
+  V(A)=\sup_{\|u_r\|,\|v_s\|\le1}
   \Bigl|\sum_{r,s}A_{rs}\langle u_r,v_s\rangle\Bigr|,
   \qquad
-  C(A)=\sup_{|\epsilon_r|=|\delta_s|=1}
+  C(A)=\sup_{|\epsilon_r|,|\delta_s|\le1}
   \Bigl|\sum_{r,s}A_{rs}\overline{\epsilon_r}\,\delta_s\Bigr|.
 \end{equation}
-In $V(A)$ the vectors range over all finite-dimensional complex Hilbert spaces, with the inner product conjugate-linear in its first variable.
+In $V(A)$ the vectors lie in an arbitrary complex Hilbert space, with the inner product conjugate-linear in its first variable.
 In $C(A)$ the variables are complex scalars.
-Allowing the scalars to range over the closed unit disk gives the same supremum.
-Indeed, with all other variables fixed, the modulus of the form attains its maximum on the boundary in each variable.
+
+We can restrict both suprema to unit norms.
+For scalars, maximize in one variable at a time on the boundary of the disk.
+For vectors, adjoin two orthogonal coordinates and replace
+\[
+ u_r\ \mapsto\ (u_r,\sqrt{1-\|u_r\|^2},0),\qquad
+ v_s\ \mapsto\ (v_s,0,\sqrt{1-\|v_s\|^2}).
+\]
+All cross inner products are unchanged.
+The new vectors span a finite-dimensional space, so unit vectors in $\C^N$ with $N\ge1$ suffice.
+
 The question is how much one gains by allowing vectors in place of scalars.
 Grothendieck's inequality~\cite{Gro53} says that a single finite constant $K$ suffices in
 \begin{equation}\label{eq:groth-def}
@@ -307,14 +316,15 @@ and $\{\mathcal{H}_{a,b}\}_{a,b\ge0}$ is an orthonormal basis of $L^2(\C,\gC)$.
 \end{lemma}
 
 \begin{proof}
-We use generating functions as formal power series, taking expectations coefficient by coefficient.
-By Lemma~\ref{lem:expmoment}, $\E\exp(aX+b\overline X)=\exp(ab)$.
+Use four real indeterminates $\lambda,\lambda',\nu,\nu'$ and take expectations coefficient by coefficient.
+Conjugation acts only on the coefficients.
+By Lemma~\ref{lem:expmoment}, the formal identity $\E\exp(uX+v\overline X)=\exp(uv)$ holds in the variables $u,v$.
 Apply this identity to the two independent Gaussians in $Y=\rho X+\sqrt{1-|\rho|^2}\,X'$.
 The terms involving only one of the two parameter pairs cancel, leaving
 \[
   \E\bigl[\overline{\mathcal G_{\lambda,\lambda'}(X)}\,
              \mathcal G_{\nu,\nu'}(Y)\bigr]
-   =\exp(\rho\,\overline{\lambda}\nu+\overline\rho\,\overline{\lambda'}\nu').
+   =\exp(\rho\,\lambda\nu+\overline\rho\,\lambda'\nu').
 \]
 Comparing coefficients gives~\eqref{eq:mehler}. Taking $\rho=1$ gives orthonormality.
 
@@ -799,7 +809,8 @@ One calculation suffices for every such $R$.
 Take channel~$4$ in Table~\ref{tab:cert}, use Computation~\ref{comp:head}(c) for its first $251$ terms and add the tail allowance $\tau_4$ from Proposition~\ref{prop:tails} on either side.
 For $G=\fsm$ with $P(-1)=Q(-1)=1$, the same argument with channel~$0$ gives $W(h)<0.711921<\gd$.
 The phase channel has $W(h)\le\gd$ by Proposition~\ref{prop:phase-ceiling}.
-Thus only channels~$3$ and~$4$ in the table clear the threshold $\gd$.
+In Table~\ref{tab:cert}, $P_p(-1)=Q_p(-1)=1$ for $p=0,1,5$, and $R_p(-1)=1$ for $p=3,4$.
+Thus precisely channels~$3$ and~$4$ have $W>\gd$.
 \end{remark}
 
 \section{The certificate}\label{sec:cert}
@@ -1434,7 +1445,7 @@ Indeed, taking a convex combination preserves the error bound, and
 $|D(h)-D(h')|\le\sum_k|h_k-h'_k|$.
 
 We first replace the map $G$ by maps of modulus one while preserving its low-degree Hermite coefficients in the limit.
-Let $u(z)=\ph(G(z))$ where $G(z)\ne0$, and $u(z)=\ph(z_1)$ elsewhere.
+Let $u(z)=\ph(G(z))$ where $G(z)\ne0$, and $u(z)=\ph(z_1)$ elsewhere, with $\ph(0)=0$.
 For $w\in\C$ let $s(w)$ be the sign of $\RePart w$ if this is nonzero and the sign of $\ImPart w$ otherwise, with $s(0)=0$.
 Put
 \[
@@ -1699,10 +1710,13 @@ The final multiplication by $\widetilde P$ and division by $2^{80}$ add at most 
 \end{proof}
 
 \paragraph{Two more estimates from the same integers.}
-To obtain~\eqref{eq:readouts}, let $Q$ be one of the six integer polynomials before mixing, stored as $z=Q(B)$ with $B=2^{224}$.
-The second balanced digit of $z$ is $[X]Q$.
-For the alternating sum use $z\equiv Q(-1)\pmod{B+1}$.
-Since $\lone{Q}\le2\cdot2^{80}$, the unique representative in $[-2^{81},2^{81}]$ is $Q(-1)$.
+To obtain~\eqref{eq:readouts}, write $z=U_p(B)$ with $B=2^{224}$.
+Each accumulator $\mathcal A_0$ has norm at most $2^{80}$ by Lemma~\ref{lem:block-err}.
+Multiplication by $\widetilde P$ followed by division by $2^{80}$ preserves this bound by~\eqref{eq:trunc}, since $\lone{\widetilde P}\le2^{80}$.
+Even for a smoothed channel, which combines two accumulators, we therefore have $\lone{U_p}\le2\cdot2^{80}$.
+The second balanced digit of $z$ is $[X]U_p$.
+For the alternating sum use $z\equiv U_p(-1)\pmod{B+1}$.
+The norm bound makes $U_p(-1)$ the unique representative in $[-2^{81},2^{81}]$.
 After scaling by $10^8/2^{80}$, the kernel checks that these two integers lie within one unit of $a_p,b_p$, respectively.
 Both linear functionals have norm one on coefficient $\ell^1$.
 The preceding error bound thus adds at most $10^8\cdot19\cdot10^{16}/2^{80}<16$ units to either estimate.
@@ -1814,9 +1828,11 @@ The theorem \texttt{certificate\_value} evaluates the reciprocal. The last four 
 \subsection{The files}
 The following files connect the statements in the paper with the proofs and calculations in the package.
 \begin{itemize}\raggedright
-\item \path{Haagerup/Transfer.lean} proves Lemma~\ref{lem:transfer} (\texttt{transfer}), absolute summability in~\eqref{eq:bivar-kernel} (\texttt{summable\_abs\_bivarKernel}), Lemma~\ref{lem:banded} and the Cauchy--Schwarz step of Lemma~\ref{lem:hardy} (\texttt{hardy\_tail}).
+\item \path{Haagerup/UnitBall.lean} reduces the vector supremum in~\eqref{eq:CV-def} to finite-dimensional unit vectors. For scalars see \texttt{norm\_pairing\_le\_scalarOpt} in \path{Haagerup/ChaosRealise.lean}.
+  \item \path{Haagerup/Transfer.lean} proves Lemma~\ref{lem:transfer} (\texttt{transfer}), absolute summability in~\eqref{eq:bivar-kernel} (\texttt{summable\_abs\_bivarKernel}), Lemma~\ref{lem:banded} and the Cauchy--Schwarz step of Lemma~\ref{lem:hardy} (\texttt{hardy\_tail}).
   \item \path{Haagerup/GaussianCore.lean} and \path{Haagerup/ChaosRealise.lean} cover Section~\ref{sec:prelim}, Lemmas~\ref{lem:lift}, \ref{lem:proj}, \ref{lem:smooth-basic}, \ref{lem:smooth-hermite} and~\ref{lem:phase-energy}.
   For Proposition~\ref{prop:channel}, follow the construction from \texttt{Bm\_polyKernel} through \texttt{rounding\_diskKernel} to \texttt{DiskKernel.dominated}.
+  \item \path{Haagerup/Alternating.lean} and \path{Haagerup/PhaseCeiling.lean} prove the alternating and phase ceilings. The files \path{Haagerup/Mixture.lean} and \path{Haagerup/Unimodular.lean} treat arbitrary weights and approximation by unimodular maps in Section~\ref{sec:remarks}.
   \item \path{Haagerup/CellMap.lean} and \path{Haagerup/CellHermite.lean} prove Lemmas~\ref{lem:cell-basic}, \ref{lem:sos}, \ref{lem:cell-hermite} and~\ref{lem:anti}, Proposition~\ref{prop:mu} and the energy formula~\eqref{eq:energy-sm} (\texttt{smoothed\_energy\_eq}).
   The identity \texttt{tig\_bivarKernel\_eq} combines the reflected channel formula with the cell overlaps.
   \item \path{Haagerup/CellPacking.lean} and \path{Haagerup/PackedDot.lean} implement the exact integer calculation for Computation~\ref{comp:sos}. The theorem \texttt{CellPacking.total\_eq} identifies the packed calculation with the left side of~\eqref{eq:sos-cond}.
