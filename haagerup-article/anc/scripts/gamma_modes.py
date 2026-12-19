@@ -34,6 +34,13 @@ def aggregate():
     return HEADER + f"""\
 {imports}
 
+/-!
+# Packed smoothed Fourier-mode witnesses
+
+Aggregates the 36 per-mode sample tables `Mode00`–`Mode35` into `words` and
+`samples` for the smoothed energy verification in `Haagerup/GammaChecks.lean`.
+-/
+
 set_option warningAsError true
 
 namespace Haagerup.ChiPacked

@@ -40,6 +40,13 @@ import Haagerup.GammaModes.Mode33
 import Haagerup.GammaModes.Mode34
 import Haagerup.GammaModes.Mode35
 
+/-!
+# Packed smoothed Fourier-mode witnesses
+
+Aggregates the 36 per-mode sample tables `Mode00`–`Mode35` into `words` and
+`samples` for the smoothed energy verification in `Haagerup/GammaChecks.lean`.
+-/
+
 set_option warningAsError true
 
 namespace Haagerup.ChiPacked

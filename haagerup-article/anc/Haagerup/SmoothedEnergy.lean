@@ -7,11 +7,11 @@ import Haagerup.CellOverlapCore
 /-!
 # The energies of the smoothed map: from the outer sum to one term of the energy
 
-Step (5) of Appendix A.4 (the energies of the smoothed map) of the article. The outer sum `𝒯` of step (4) is known
-through an integer dot product with an error bound at scale `2⁻⁸⁰⁰`, for the real and for the imaginary part.
+The final enclosure step of Appendix A.4 (the energies of the smoothed map) of the article. The outer sum `A_{p,q}` in (A.5)
+is known through an integer dot product with an error bound at scale `2⁻⁸⁰⁰`, for the real and for the imaginary part.
 `energyBox` divides by `2⁵¹²` with outward rounding (scale `2⁻²⁸⁸`), squares and adds (scale `2⁻⁵⁷⁶`), multiplies by
 the product of binomial coefficients and divides by `(k + 1) * 2⁴⁴⁸`; `energyBox_sound` states that the result is an
-interval at scale `2⁻¹²⁸` which contains the term `binom * ‖𝒯‖² / (k + 1)` of the energy formula (A.5).
+interval at scale `2⁻¹²⁸` which contains the term `binom * ‖A_{p,q}‖² / (k + 1)` of the energy formula (A.5).
 -/
 
 set_option warningAsError true
@@ -30,7 +30,7 @@ private lemma shrinkDot {x : ℝ} {dot err : ℤ}
   exact ⟨ediv_le_of_mul hp (by rw [hs, Int.cast_sub]; linarith),
     le_neg_ediv_neg_of_mul hp (by rw [hs, Int.cast_add]; linarith)⟩
 
-/-- The interval of step (5) of Appendix A.4 for one term of the energy formula (A.5). The integers `r ± e` and
+/-- The outward-rounded interval of Appendix A.4 for one summand of the energy formula (A.5). The integers `r ± e` and
 `i ± f` enclose the real and the imaginary part of a complex number `z` at scale `2⁻⁸⁰⁰`; the result is an interval at
 scale `2⁻¹²⁸` for `binom * ‖z‖² / (k + 1)` (`energyBox_sound`). -/
 def energyBox (k binom : Nat) (r e i f : Int) : Ival :=

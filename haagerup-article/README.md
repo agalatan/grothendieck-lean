@@ -91,6 +91,5 @@ when a file under `anc/` or the workflow changes, and can also be started by han
 - It builds the package with the pinned Lean and Mathlib versions and treats warnings as errors.
 - It checks the axiom reports of the main theorems, the supplementary results and the finite certificates.
   [`anc/check_axioms.py`](anc/check_axioms.py) accepts only the three standard axioms
-  and requires [`native.txt`](anc/native.txt) to be empty. The header comment in
-  [`anc/lakefile.toml`](anc/lakefile.toml) describes an older version of the proof.
+  and requires [`native.txt`](anc/native.txt) to be empty.
 - It checks that the Python scripts under `anc/scripts/` compile.

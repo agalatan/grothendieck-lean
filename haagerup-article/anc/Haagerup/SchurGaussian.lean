@@ -32,8 +32,8 @@ statement, is the Schur denominator
 7. `SchurMain`, `SchurMainGaussian`: the factorisation of the kernel through the weight `φ_j` (`kHol_eq`), the
    Cauchy–Schwarz step and the theorem `norm_HholPair_sq_le`.
 
-Unlike Lemma 7.8, the theorem does not use Lemma 7.7: it assumes only `0 < j` and the positive definiteness of `𝖹`
-and `𝖳`, and every integrability statement is proved from these.
+Unlike Lemma 7.8, the theorem does not assume membership in `Ω` (Lemma 7.1): it assumes only `0 < j` and the
+positive definiteness of `𝖹` and `𝖳`, and every integrability statement is proved from these.
 -/
 
 set_option warningAsError true
