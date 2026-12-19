@@ -26,28 +26,28 @@ private theorem sum_eq (n : ℕ) (f : ℕ → ℤ) :
   | zero => simp [sumInt]
   | succ n ih => rw [sumInt, sum_range_succ, ih]
 
-theorem band_eq (k i : ℕ) (f : ℕ → ℤ) (hi : i ≤ k+1)
+/-- The angular support restricts row i to [i−18, i+18). The same truncation works
+for the integer product and for the real sum bounding the total mass. -/
+theorem sum_band {α : Type*} [AddCommMonoid α] (k i : ℕ) (f : ℕ → α)
+    (hf : ∀ j ≤ k, j+18 < i ∨ i+17 < j → f j = 0) :
+    ∑ j ∈ range (k+1), f j =
+    ∑ t ∈ range (min (k+1) (i+18) - (i-18)), f (i-18+t) := by
+  rw [← sum_Ico_eq_sum_range]
+  symm
+  apply sum_subset
+  · intro j hj
+    simp only [mem_Ico, mem_range] at hj ⊢
+    omega
+  · intro j hj hj'
+    simp only [mem_Ico, mem_range] at hj hj'
+    exact hf _ (by omega) (by omega)
+
+theorem band_eq (k i : ℕ) (f : ℕ → ℤ)
     (hf : ∀ j ≤ k, j+18 < i ∨ i+17 < j → f j = 0) :
     band k i f = ∑ j ∈ range (k+1), f j := by
-  let a := i-18
-  let b := min (k+1) (i+18)
-  change sumInt (b-a) (fun t => f (a+t)) = _
+  unfold band
   rw [sum_eq]
-  have low : (∑ j ∈ range a, f j) = 0 := by
-    refine sum_eq_zero fun j hj => ?_
-    have := mem_range.mp hj
-    unfold a at *
-    exact hf _ (by omega) (by omega)
-  have high : (∑ t ∈ range (k+1-b), f (b+t)) = 0 := by
-    refine sum_eq_zero fun t ht => ?_
-    have := mem_range.mp ht
-    unfold b at *
-    exact hf _ (by omega) (by omega)
-  have h₁ := sum_range_add f a (b-a)
-  rw [Nat.add_sub_of_le (by unfold a b; omega), low, zero_add] at h₁
-  have h₂ := sum_range_add f b (k+1-b)
-  rw [Nat.add_sub_of_le (by unfold b; omega), high, add_zero] at h₂
-  exact h₁.symm.trans h₂.symm
+  exact (sum_band k i f hf).symm
 
 private theorem sum_pack (w n m : ℕ) (f : ℕ → ℕ → ℤ) :
     (∑ j ∈ range m, pack w n (f j)) = pack w n (fun i => ∑ j ∈ range m, f j i) := by
@@ -61,7 +61,7 @@ theorem manyInner_eq {k : ℕ} (hk : k ≤ 250) (g : ℕ → ℕ → ℤ) (hband
     manyInner k g i = pack 1536 (k+1) (fun q => inner k q (g i)) := by
   have he : band k i (fun j => g i j * row k j) =
       pack 1536 (k+1) (fun q => dot k q (g i)) := by
-    rw [band_eq _ _ _ hi (by
+    rw [band_eq _ _ _ (by
       intro j hj h
       rw [hband i hi j hj h, zero_mul])]
     simp only [row_eq _ _ (by omega : k ≤ 251), ← pack_mul]

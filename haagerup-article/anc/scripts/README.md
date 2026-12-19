@@ -71,9 +71,8 @@ PYTHON=~/haagerup-venv/bin/python ./run_all.sh
 A script whose package is missing prints a failed check `mpmath is installed` (or `numpy is installed`) and exits
 with status 1.
 
-Tested: the reference outputs were produced on Linux (x86-64) with Python 3.12.3, mpmath 1.4.1 and numpy 2.5.5.
-The same Python with the minimum versions of `requirements.txt` (mpmath 1.3.0, numpy 1.26.4) gives identical outputs, and so do the standard-library scripts 01, 05 and 07 with Python 3.9.6
-on macOS (arm64).
+The scripts have been tested with Python 3.12.3 on Linux (x86-64) and macOS (arm64).
+The Python dependencies for the numerical checks are listed in [`requirements.txt`](requirements.txt).
 
 ## Running
 
@@ -149,7 +148,7 @@ Script 07 collects the article's comparison values in `QUOTED`.
 
 *Computes* (exact): prints the parameters as read, in the form of the article's table of the six channels, for
 comparison by eye; the weights are positive and sum to 1; each polynomial P_p, Q_p, R_p has coefficient ℓ¹ norm
-at most 1 (all equal 1); the rotations satisfy c² + s² = 1; 1 < ϱ_p < r_reg,p and 0 < β_p < 1; the six tail
+at most 1 (each nonzero polynomial has norm 1); the rotations satisfy c² + s² = 1; 1 < ϱ_p < r_reg,p and 0 < β_p < 1; the six tail
 inequalities of the Hardy tail lemma in the square-root-free form
 
     B_p · ρ_p^(−1006) ≤ τ_p² · (1 − ρ_p^(−4)),        1006 = 4K + 6 with K = 250
@@ -170,18 +169,27 @@ comparison with `deltaCertQ`), `Haagerup.certificate_value` and `Haagerup.isBoun
 *Computes*: (a) floating point, 50 digits: γ† by quadrature of cos²t/√(1 + sin²t) over [0, π/2], as
 (π/4)·₂F₁(½, ½; 2; −1), and as the alternating series Σ (−1)^k r_k with r_k = (π/4)·C(2k,k)²/(16^k (k+1)) (summed
 with convergence acceleration, and bracketed by two consecutive partial sums); 1/γ†.
-(b) exact: the steps of the lemma "Enclosure of γ†", recomputed rather than copied: the Taylor polynomial P₁₄ of
-(1 − x)^(−1/2); the identity (1 − x)·P₁₄(x)² = 1 − Σ_{m=15}^{29} d_m x^m with d_m > 0 and Σ d_m = 1; the constant
-q₀ = (2/π)∫₀^{π/2} cos²t·P₁₄(cos(2t)/3) dt from the means of cosⁿ; the best prefactors with denominator 5·10¹⁰
-below √(2/(3(1 + 3⁻¹⁵))) and above √(2/(3(1 − 3⁻¹⁵))); the enclosure of π to 20 decimals, from Machin's formula
-in exact arithmetic; the consequence 1.4045758 < 1/γ† < 1.4045760 quoted in the introduction.
+
+(b) **Exact rational bounds.** Section 8.2 uses a polynomial in x = cos(2t). The script computes its
+coefficients directly as aₖ = C(2k,k)/12ᵏ and sets P₁₄(x) = Σₖ₌₀¹⁴ aₖ xᵏ. It checks the cancellation
+
+    2(3 − x) P₁₄′(x) − P₁₄(x) = −29 a₁₄ x¹⁴.
+
+Hence √((3 − x)/2) P₁₄(x) decreases from √2 P₁₄(−1) to P₁₄(1). If q is the mean of
+cos²t P₁₄(cos(2t)) on [0, π/2], integration gives
+
+    P₁₄(1) γ† ≤ q π/2 ≤ √2 P₁₄(−1) γ†.
+
+The script computes q from the cosine moments, bounds √2 by 1.41421357 and encloses π to
+20 decimal places by Machin's formula. It also checks the comparison with 1.40456.
+
 (c) floating point, 50 digits: Haagerup's constant γ_H of 1987, the solution of Σ_k |b_k| γ^(2k+1) = 1 for the
 coefficients b_k of φ⁻¹. By Haagerup's theorem that b_k ≤ 0 for k ≥ 1 (used, not rechecked) the equation is
 φ(s) = π(s + 1)/8 with γ_H = φ(s); it is solved numerically. The article quotes γ_H and 1/γ_H for orientation only.
 
 *Should print*: `0.7119586597782638015124585488054` three times, `1 / gamma-dagger = 1.4045759346637420327739584715481`,
-`q_0 = 40545758045051663/73040694872113152`, the prefactors `40824827623` and `40824830469` over 5·10¹⁰, the
-bounds `0.711958633093928…` and `0.711958682726330…` (so 0.711958633 < γ† < 0.711958683),
+`q = 40545758045051663/73040694872113152`, the lower bound `0.711958647819986…` and the
+upper bound `0.711958666564311…` (so 0.711958633 < γ† < 0.711958683),
 `140456 * 711958683 = 99998868779448` < 10¹⁴, and `gamma_H = 0.71178980668499792911`,
 `1 / gamma_H = 1.4049091327357955355`.
 
@@ -211,7 +219,7 @@ and `Haagerup.Data.tcell_sos_ok` establish `sosAllOK` for the two maps. The boun
 in fixed point for the sums): from the decoded tables,
 
 - the overlaps of the reflected pair by the article's Laguerre formula (the proposition "Overlaps of a cell map"),
-  μ_n = Σ_{m=−17}^{18} (−1)^m Σ_{k₀(m)+n₁+n₂=n} |Σ_{i,j} c_{m,i,j}/2²⁴ · J_{n₁,|m|,i} · J_{n₂,|1−m|,j}|², with
+  μ_n = Σ_{m=−17}^{18} (−1)^m Σ_{k₀(m)+n₁+n₂=n} |Σ_{i,j} c_{m+17,i,j}/2²⁴ · J_{n₁,|m|,i} · J_{n₂,|1−m|,j}|², with
   J_{n,α,i} = √(n!/(n+α)!)·∫ over the cell of s^(α/2) L_n^(α)(s) e^(−s) ds, for n = 0…N (default N = 40; `--all`: 250);
 - the energies E(d₁, d₂) of the smoothed map f_sm for d₁ + 3d₂ ≤ E (default E = 41, 161 values; `--all`: 501, all
   21,168 values), by the article's formula for the energies of f_sm (its appendix on the computations; the
@@ -323,7 +331,7 @@ does not state them.
 for all values in the intervals, and `D >= 2 mu_0 - 1 >= 0.540337 > 0.54` (the slope D of the channel without
 preprocessor is positive because Σ_n |μ_n| ≤ 1, and D ≤ D₂₅₀; so the transfer lemma cannot give a constant below
 1.66406 from this channel alone; this is not a bound that the channel proves); W of channels 0, 1, 5 in `[0.711919810782, 0.711919948722]`, below
-0.7119200; W of channels 3, 4 in `[0.712901282238531, 0.712901282244532]`; `W(H) < 0.711975480275656`, below the
+0.7119200; W of channels 3, 4 in `[0.712901282238531, 0.712901282244532]`; `W(H) < 0.711975480275699`, below the
 article's 0.711975481; `c - delta = 0.711967553274152`; `1 / 0.712901282245 = 1.402718756`.
 
 *Lean*: none of these statements; they rest on `Haagerup.Data.tig_mu_ok`, `Haagerup.Data.tcell_rows_ok` and the

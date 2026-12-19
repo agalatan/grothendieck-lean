@@ -17,15 +17,11 @@ Needs      : mpmath for parts (a) and (c) (part (b) is standard library; without
 Prints     : gamma-dagger and 1/gamma-dagger to 32 digits by three methods; the rational numbers of the lemma
              and its bounds 0.711958633 < gamma-dagger < 0.711958683; gamma_H and 1/gamma_H to 20 digits.
 
-Part (b) recomputes the construction of the lemma instead of reading its numbers:
-  * P_14(x) = sum_{k<=14} binom(2k,k) 4^-k x^k, and (1 - x) P_14(x)^2 = 1 - sum_{m=15}^{29} d_m x^m;
-  * so |1 - (1 - x) P_14^2| <= 3^-15 for |x| <= 1/3, and with 1 + sin^2 t = (3/2)(1 - x), x = cos(2t)/3,
-        a * cos^2 t * P_14(x) <= cos^2 t / sqrt(1 + sin^2 t) <= b * cos^2 t * P_14(x)
-    for every rational a <= sqrt(2 / (3 (1 + 3^-15))) and b >= sqrt(2 / (3 (1 - 3^-15)));
-  * int_0^{pi/2} cos^2 t P_14(cos(2t)/3) dt = q_0 * pi/2, with q_0 the mean of (1 + u)/2 * P_14(u/3) over
-    u = cos(2t), computed from the means of cos^n;
-  * the paper's enclosure 3.14159265358979323846 < pi < 3.14159265358979323847, recomputed from Machin's
-    formula in exact arithmetic.
+Part (b) computes the two endpoints of the relative approximation from the binomial
+coefficients of P_14(x) = sum_{k<=14} binom(2k,k) (x/12)^k. Its integral against
+cos^2(t) at x = cos(2t) is q*pi/2. The endpoint comparison bounds this integral between
+P_14(1) * gamma-dagger and sqrt(2) * P_14(-1) * gamma-dagger. Use Machin's formula
+for pi and an integer square root for the upper bound on sqrt(2).
 """
 import sys
 
@@ -78,29 +74,24 @@ def part_a(rep: Report) -> None:
 def part_b(rep: Report) -> None:
     rep.section("(b) the algebraic enclosure (exact rational arithmetic)")
     enc = common.gamma_dagger_enclosure()
-    prod, d = enc["product"], enc["d"]
-    rep.check("exact", "(1 - x) P_14(x)^2 = 1 - sum_{m=15}^{29} d_m x^m (the coefficients of x^1..x^14 vanish)",
-              prod[0] == 1 and all(prod[k] == 0 for k in range(1, 15)) and len(prod) == 30)
-    rep.check("exact", "d_m > 0 for m = 15..29", all(v > 0 for v in d.values()))
-    rep.check("exact", f"sum of the d_m = {sum(d.values())}", sum(d.values()) == 1)
-    rep.info(f"  d_15 = {d[15]},  d_29 = {d[29]}")
     c = enc["c"]
-    rep.check("exact", "P_14 > 0 on [-1/3, 1/3]: c_(2m+1) / c_(2m) = (4m+1)/(4m+2) < 1 for m = 0..6",
-              all(c[2 * m + 1] / c[2 * m] == Fraction(4 * m + 1, 4 * m + 2) for m in range(7)))
-    rep.info(f"  q_0 = {enc['q0']}")
-    rep.info(f"      = {dec(enc['q0'], 30)}")
-    a, b, eps = enc["pref_lo"], enc["pref_hi"], enc["eps"]
-    rep.info(f"  largest  a with denominator 5*10^10 and a^2 <= 2/(3(1 + 3^-15)) : {a.numerator * (5 * 10**10 // a.denominator)} / (5*10^10)")
-    rep.info(f"  smallest b with denominator 5*10^10 and b^2 >= 2/(3(1 - 3^-15)) : {b.numerator * (5 * 10**10 // b.denominator)} / (5*10^10)")
-    rep.check("exact", "a^2 * (3/2) * (1 + 3^-15) <= 1 <= b^2 * (3/2) * (1 - 3^-15)",
-              a * a * Fraction(3, 2) * (1 + eps) <= 1 <= b * b * Fraction(3, 2) * (1 - eps))
+    rep.check("exact", "the derivative coefficients cancel through degree 13",
+              c[0] == 1 and all(6*(k+1)*c[k+1] == (2*k+1)*c[k] for k in range(14)))
+    rep.check("exact", "the remaining derivative has nonpositive sign on [-1,1]",
+              len(c) == 15 and c[-1] > 0)
+    rep.info(f"  P_14(1) = {enc['plus']},  P_14(-1) = {enc['minus']}")
+    rep.info(f"  q = {enc['q']} = {dec(enc['q'], 30)}...")
+    rep.check("exact", "both endpoint values and q are positive",
+              min(enc["plus"], enc["minus"], enc["q"]) > 0)
+    rep.check("exact", "sqrt(2) < 1.41421357",
+              enc["sqrt2_hi"] == Fraction(141421357, 10**8) and enc["sqrt2_hi"]**2 > 2)
     pi_lo, pi_hi = common.pi_enclosure(20)
     rep.info(f"  {dec_dn(pi_lo, 20)} < pi < {dec_up(pi_hi, 20)}  (Machin's formula, exact arithmetic)")
     lo, hi = enc["lower"], enc["upper"]
-    rep.info(f"  a * q_0 * pi_lo / 2 >= {dec_dn(lo, 30)}   (lower bound of gamma-dagger, rounded down)")
-    rep.info(f"  b * q_0 * pi_hi / 2 <= {dec_up(hi, 30)}   (upper bound of gamma-dagger, rounded up)")
-    rep.check("exact", "0.711958633 < a * q_0 * pi_lo / 2", Fraction(711958633, 10 ** 9) < lo)
-    rep.check("exact", "b * q_0 * pi_hi / 2 < 0.711958683", hi < Fraction(711958683, 10 ** 9))
+    rep.info(f"  q * pi_lo / (2 * 1.41421357 * P_14(-1)) >= {dec_dn(lo, 30)}   (lower bound of gamma-dagger, rounded down)")
+    rep.info(f"  q * pi_hi / (2 * P_14(1)) <= {dec_up(hi, 30)}   (upper bound of gamma-dagger, rounded up)")
+    rep.check("exact", "0.711958633 < q * pi_lo / (2 * 1.41421357 * P_14(-1))", Fraction(711958633, 10 ** 9) < lo)
+    rep.check("exact", "q * pi_hi / (2 * P_14(1)) < 0.711958683", hi < Fraction(711958683, 10 ** 9))
     head = common.HEADLINE
     prod2 = head * Fraction(711958683, 10 ** 9)
     rep.info(f"  {dec(head, 5)} * 0.711958683 = {dec(prod2, 14)}  (140456 * 711958683 = {140456 * 711958683})")

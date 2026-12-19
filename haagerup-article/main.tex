@@ -47,7 +47,7 @@
 \newcommand{\sZ}{\mathsf{Z}}
 \newcommand{\sT}{\mathsf{T}}
 \newcommand{\sE}{\mathsf{E}}
-\newcommand{\sK}{\mathsf{K}}
+
 \newcommand{\Tcell}{T_{\mathrm{cell}}}
 \newcommand{\Trot}{T_{\mathrm{rot}}}
 \newcommand{\ftig}{f_{\mathrm{tig}}}
@@ -62,7 +62,7 @@
 \title[Haagerup's value is a strict upper bound for \texorpdfstring{$\KGC$}{KGC}]{Haagerup's Value Is a Strict Upper Bound for the Complex Grothendieck Constant}
 \author{Alin Galatan}
 \email{alin.galatan@gmail.com}
-\date{November 2026}
+\date{November 2026, revised December 2026}
 \subjclass[2020]{Primary 46B28; Secondary 46B07, 60G15, 65G30, 68V20}
 \keywords{Grothendieck inequality, complex Grothendieck constant, Gaussian rounding, computer-assisted proof, formal verification, Lean}
 \hypersetup{pdftitle={Haagerup's Value Is a Strict Upper Bound for the Complex Grothendieck Constant},pdfauthor={Alin Galatan}}
@@ -71,13 +71,18 @@
 \begin{document}
 
 \begin{abstract}
-We show that $\KGC \le 1.40456 < 1/\gd$ for the complex Grothendieck constant $\KGC$, where
+We prove that the complex Grothendieck constant satisfies
 \[
-  \gd \;=\; \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}\,dt \;=\; 0.71195\ldots,
-  \qquad
-  \frac{1}{\gd} \;=\; 1.40457\ldots
+  \KGC \le 1.40456 < 1/\gd,\qquad
+  \gd=\int_0^{\pi/2}\frac{\cos^2 t}{\sqrt{1+\sin^2 t}}\,dt .
 \]
-This improves on Haagerup's 1987 bound $1.404909\ldots$~\cite{Haa87} and the recent bound $1.404898\ldots$ of Heilman, Jones, and Malavolta~\cite{HJM26}. In particular, $1/\gd$, mentioned by Haagerup~\cite{Haa87} as a perhaps more plausible candidate for $\KGC$, is a strict upper bound. Inspired by the Gaussian rounding and \emph{tiger} partition of Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} for the real constant, we round pairs of complex coordinates. We mix six channels built from a reflected pair of maps on $\C^2$, a smoothed map on $\C^2$, and phase rounding. Lean~4's kernel checks the proof, including all finite computations.
+Haagerup~\cite{Haa87} suggested $1/\gd=1.40457593\ldots$ as a possible value of $\KGC$.
+We show that this value is a strict upper bound.
+Earlier upper bounds of $1.404909\ldots$ and $1.404898\ldots$ are due to Haagerup and to Heilman, Jones, and Malavolta~\cite{HJM26}, respectively.
+We identify an obstruction to improving on $1/\gd$ by mixing polynomially preprocessed phase roundings.
+To overcome it, we round two complex Gaussian coordinates and reflect one of them on one side of the bilinear form.
+A mixture of six rounding schemes then cancels most of the higher-order terms.
+Lean~4 verifies the bound, including the finite computations, in its kernel.
 \end{abstract}
 
 \maketitle
@@ -95,7 +100,11 @@ where the first supremum is over vectors $u_r,v_s$ in a Hilbert space over $\mat
 \begin{equation}\label{eq:groth-def}
   V(A) \;\le\; K\, C(A)\qquad\text{for every matrix } A ,
 \end{equation}
-and the Grothendieck constant $K_G^{\mathbb{F}}$ is the least such $K$; see Pisier's survey~\cite{Pis12}. Both suprema in~\eqref{eq:CV-def} are suprema of convex functions of each variable separately, so they are unchanged if one restricts to $\|u_r\|=\|v_s\|=1$ and $|\epsilon_r|=|\delta_s|=1$; and since only the span of the vectors matters, the Hilbert space may be taken to be $\C^N$ (respectively $\R^N$) with $N$ arbitrary. For $\mathbb{F}=\C$, the history of upper bounds is as follows:
+and the least such $K$ is the Grothendieck constant $K_G^{\mathbb F}$ (see Pisier's survey~\cite{Pis12}).
+The objective in each supremum is convex in each variable separately.
+We may therefore restrict to unit vectors and to scalars of modulus one.
+The vectors span a finite-dimensional space, so we may take the Hilbert space to be $\mathbb F^N$ for some $N\le m+n$.
+The table gives successive upper bounds in the complex case.
 \begin{center}\footnotesize
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -109,7 +118,9 @@ Nov 2026 & \textbf{this paper (Theorem~\ref{thm:main})} & $\mathbf{\KGC \le 1.40
 \bottomrule
 \end{tabular}
 \end{center}
-Here $\gamma$ is Euler's constant. Over $\R$, Krivine proved $\KGR \le \pi / (2\ln(1 + \sqrt{2})) = 1.78221\ldots$ and conjectured equality~\cite{Kri77,Kri79}; Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} proved that the inequality is strict, using a rounding of two Gaussian coordinates in place of Krivine's rounding of one.
+Here $\gamma$ is Euler's constant.
+Over $\R$, Krivine conjectured equality in his bound $\KGR\le\pi/(2\ln(1+\sqrt2))$~\cite{Kri77,Kri79}.
+Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} proved strict inequality by rounding two Gaussian coordinates.
 
 \subsection{Haagerup's value and the result}
 Haagerup~\cite{Haa87} adapted Krivine's method to complex Gaussian phase rounding. Write $\ph(z) := z/|z|$ for $z \ne 0$ and $\ph(0) := 0$. If $(X, Y)$ is a Gaussian pair with correlation $t \in [-1,1]$ (Definition~\ref{def:pair}), then
@@ -120,7 +131,7 @@ Haagerup~\cite{Haa87} adapted Krivine's method to complex Gaussian phase roundin
   \qquad
   r_k \;:=\; \frac{\pi}{4(k+1)}\binom{2k}{k}^{\!2} 16^{-k} ,
 \end{equation}
-so that $r_0 = \frac{\pi}{4}$ and $r_{k+1}/r_k = \frac{(2k+1)^2}{4(k+1)(k+2)}$. Writing $\varphi^{-1}(u) = \sum_{k\ge0} b_k u^{2k+1}$, Haagerup proves $\KGC\le1/\gamma_H=1.4049091327\ldots$, where $\gamma_H=0.7117898066\ldots$ solves $\sum_{k\ge0} |b_k| \gamma_H^{2k+1}=1$. The value of the series~\eqref{eq:phi-haagerup} at the imaginary unit is Haagerup's integral
+so that $r_0 = \frac{\pi}{4}$ and $r_{k+1}/r_k = \frac{(2k+1)^2}{4(k+1)(k+2)}$. Writing $\varphi^{-1}(u) = \sum_{k\ge0} b_k u^{2k+1}$, Haagerup proves $\KGC\le1/\gamma_H=1.4049091327\ldots$, where $\gamma_H=0.7117898066\ldots$ solves $\sum_{k\ge0} |b_k| \gamma_H^{2k+1}=1$. At the imaginary unit the series~\eqref{eq:phi-haagerup} sums to $\ii\gd$, where
 \begin{equation}\label{eq:gd-def}
   \begin{gathered}
   \gd \;:=\; |\varphi(\ii)| \;=\; \sum_{k=0}^\infty (-1)^k r_k
@@ -129,7 +140,7 @@ so that $r_0 = \frac{\pi}{4}$ and $r_{k+1}/r_k = \frac{(2k+1)^2}{4(k+1)(k+2)}$. 
   \frac{1}{\gd} \;=\; 1.4045759346637420\ldots
   \end{gathered}
 \end{equation}
-Haagerup~\cite[p.~202]{Haa87} remarked that $1/\gamma_H$ is probably not sharp and called $1/\gd$ ``a perhaps more plausible candidate'' for $\KGC$. We call $1/\gd$ \emph{Haagerup's value}. Pisier's survey~\cite[Section~4]{Pis12} records the inequality $\KGC\le1/\gd$ as a conjecture. Heilman, Jones, and Malavolta~\cite{HJM26} first improved Haagerup's bound, proving $1.4 < \KGC < 1.404898554746 < 1/\gamma_H - 10^{-5}$. Their upper bound mixes six correlation kernels: five preprocessed phase kernels and a sixth kernel built from perturbed phase functions, related to the rounding of Naor, Regev, and Vidick~\cite{NRV14}; their lower bound improves on Davie's $1.33807$~\cite{Dav84} and on the bound $1.35584$ of Guo, Fang, and Lu~\cite{GFL26}. We prove that $\KGC$ is strictly below Haagerup's value.
+Haagerup~\cite[p.~202]{Haa87} remarked that $1/\gamma_H$ is probably not sharp and called $1/\gd$ ``a perhaps more plausible candidate'' for $\KGC$. We call $1/\gd$ \emph{Haagerup's value}. Pisier's survey~\cite[Section~4]{Pis12} records the inequality $\KGC\le1/\gd$ as a conjecture. Heilman, Jones, and Malavolta~\cite{HJM26} first improved Haagerup's bound, proving $1.4 < \KGC < 1.404898554746 < 1/\gamma_H - 10^{-5}$. Their upper bound mixes six correlation kernels: five preprocessed phase kernels and a sixth kernel built from perturbed phase functions, related to the rounding of Naor, Regev, and Vidick~\cite{NRV14}; their lower bound improves on Davie's $1.33807$~\cite{Dav84} and on the bound $1.35584$ of Guo, Fang, and Lu~\cite{GFL26}. Our result is the following.
 
 \begin{theorem}\label{thm:main}
 The complex Grothendieck constant satisfies
@@ -137,31 +148,71 @@ The complex Grothendieck constant satisfies
   \KGC \;\le\; 1.40456
   \;<\; \frac{1}{\gd} .
 \]
-In particular, $\KGC$ is strictly below Haagerup's value $1/\gd$.
 \end{theorem}
 
-The decimal expansions of $\gd$, $1/\gd$, $\gamma_H$ and $1/\gamma_H$ above are numerical evaluations, given for orientation. The proof uses only the rational enclosure $0.711958633<\gd<0.711958683$ of Lemma~\ref{lem:gd-upper}, which gives $1.4045758<1/\gd<1.4045760$. Together with the lower bound of~\cite{HJM26}, $1.4 < \KGC \le 1.40456$. The certificate below proves the slightly smaller rational bound $\KGC\le 1.4045583894\ldots$ (Theorem~\ref{thm:cert}); the fifth decimal is all that the comparison with $1/\gd$ needs.
+The long decimal expansions above are for orientation.
+Lemma~\ref{lem:gd-upper} proves $0.711958633<\gd<0.711958683$, which gives $1.4045758<1/\gd<1.4045760$.
+Theorem~\ref{thm:cert} gives the rational bound $1.4045583894\ldots$ before rounding.
+Together with the lower bound of~\cite{HJM26}, this yields $1.4<\KGC\le1.40456$.
 
 \subsection{Overview of the proof}\label{sec:overview}
-A Gaussian rounding scheme turns unit vectors $u_r,v_s$ with inner products $\zeta_{rs}=\langle u_r,v_s\rangle$ into random scalars $Z_r,Z'_s$ of modulus at most one with $\E[\overline{Z_r}\,Z'_s] = \sum_{k\ge0} h_k\,\zeta_{rs}\,|\zeta_{rs}|^{2k}$, $h_k\in\R$. We call such a scheme a \emph{channel} and $(h_k)_{k\ge0}$ its series. Averaging over the randomness shows that the bilinear form of $A$ evaluated on the right-hand side is at most $C(A)$ in modulus. The proof rests on three ideas.
-
-\emph{Direct transfer.} Each monomial $\zeta|\zeta|^{2k}$ is itself the inner product of unit vectors (tensor powers of the original ones), so the terms with $k\ge1$ can be moved to the other side at the cost of $|h_k|\,V(A)$ each: $\KGC\le 1/D(h)$ with the \emph{slope} $D(h) := h_0-\sum_{k\ge1}|h_k|$, whenever $D(h)>0$ (Lemma~\ref{lem:transfer}). No inversion of power series is needed, and the admissible series form a convex set, so channels may be mixed.
-
-\emph{The alternating ceiling.} For every series, $D(h)\le W(h):=\sum_{k\ge0}(-1)^kh_k$, and $W$ is linear in $h$ (Proposition~\ref{prop:nogo}). For phase rounding preceded by any contractive polynomial preprocessing, $W\le\gd$ (Proposition~\ref{prop:phase-ceiling}). So no mixture of such channels gives a bound below Haagerup's value: a channel with $W>\gd$ is necessary.
-
-\emph{A reflected pair of two-coordinate maps.} We construct a rounding map $\ftig$ of two complex Gaussian coordinates and pair it with its reflection $\gtig(z_1,z_2)=\ftig(-z_1,z_2)$. In the resulting channel the Hermite components of odd degree in the first coordinate enter the alternating sum with the opposite sign, and $W=0.712901\ldots>\gd$ (Section~\ref{sec:tiger}).
-
-The reflected channels have a large slope deficit $W-D$ of their own. We give them about $5.65\%$ of the total weight. Four more channels nearly cancel their higher coefficients. Three use a second map $\fsm$ on $\C^2$, obtained by smoothing a cell map with a Gaussian average, and one uses phase rounding. For the mixture we certify
+How can one design a rounding scheme that gets past $1/\gd$?
+Given unit vectors $u_r,v_s$ with $\zeta_{rs}=\langle u_r,v_s\rangle$, a Gaussian rounding scheme produces random scalars $Z_r,Z'_s$ in the closed unit disk.
+We call the scheme a \emph{channel} if its correlations have the form
 \[
-  H_0-\sum_{k\ge1}|H_k|\;>\;0.7119675532>\gd .
+ \E[\overline{Z_r}\,Z'_s]
+    =\sum_{k\ge0} h_k\,\zeta_{rs}|\zeta_{rs}|^{2k},
+\qquad h_k\in\R,\quad \sum_k|h_k|<\infty.
 \]
-For $k\le250$ we enclose the coefficients using integrals of Laguerre functions over cells (Section~\ref{sec:head}). An identity for the total Hermite energy at each degree lets us bound more than half of the required energies without computing their individual coefficients. For the tails we continue the correlation functions holomorphically, bound them on a circle and apply Parseval's identity (Section~\ref{sec:tails}). Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}, the numerical remarks and Section~\ref{sec:remarks} explain the construction and are independent of the proof of Theorem~\ref{thm:main}.
+We seek a large linear coefficient $h_0$ and small higher coefficients.
+
+\emph{What a channel proves.}
+The rounded bilinear form has modulus at most $C(A)$.
+Each monomial $\zeta_{rs}|\zeta_{rs}|^{2k}$ is itself an inner product of unit vectors, by taking tensor powers.
+We can therefore move the higher terms to the other side at a cost of at most $\sum_{k\ge1}|h_k|\,V(A)$.
+This gives
+\[
+  D(h)\,V(A)\le C(A),\qquad D(h):=h_0-\sum_{k\ge1}|h_k|.
+\]
+We call $D(h)$ the \emph{slope}. A slope of at least $1/1.40456$ gives the upper bound on $\KGC$ in Theorem~\ref{thm:main}.
+
+\emph{Why phase rounding falls short.}
+Mixing channels can raise the slope by cancellation.
+But the alternating sum $W(h):=\sum_{k\ge0}(-1)^kh_k$ is linear under mixing and always bounds $D(h)$ from above.
+For phase rounding with any real polynomial preprocessor whose coefficients have absolute sum at most one, $W(h)\le\gd$.
+Thus every successful mixture needs at least one channel with $W(h)>\gd$.
+
+\emph{What reflection changes.}
+Inspired by the two-coordinate rounding of Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11}, we pair a map $\ftig$ on $\C^2$ with its reflection $\gtig(z_1,z_2)=\ftig(-z_1,z_2)$.
+Reflection reverses the signs of the contributions to $W$ from Hermite components of odd degree in the first coordinate.
+For our map this gives $W=0.712901\ldots$.
+The reflected pair alone has a large gap between $W$ and $D$.
+We give its two channels about $5.65\%$ of the total weight.
+Three channels from a smoothed map $\fsm$ and one phase channel cancel most of the higher coefficients.
+The resulting mixture $H$ satisfies
+\[
+  D(H)>0.7119675532>\gd .
+\]
+Section~\ref{sec:head} bounds the coefficients through $k=250$.
+A rotation identity determines the total Hermite energy at each degree, so we can bound more than half of the required energies by subtraction.
+Section~\ref{sec:tails} controls the remaining coefficients by analytic continuation and Parseval's identity.
+The discussion of $W$ motivates the construction. The proof of the bound uses $D(H)$ directly.
 
 \subsection{Relation to earlier work}\label{sec:prior}
-In the real case, Naor and Regev~\cite{NR14} showed that Krivine-type schemes approximate $\KGR$ arbitrarily well, and explicit improvements of both bounds followed recently~\cite{Hei26,LSX26,SLX26,Hei26b,JM26}, up to $1.773\le\KGR\le1.7799$~\cite{HJM26b}. Haagerup's value comes from one-coordinate phase rounding, as Krivine's bound comes from one-coordinate sign rounding, and, as in~\cite{BMMN11}, we go below it with two coordinates. We owe three ideas to~\cite{HJM26}: mixtures of kernels, as in the real case~\cite{BMMN11,NR14,LSX26,SLX26}; the slope $a-\delta$ of a realizable kernel $a\,\zeta$ plus a remainder of $\ell^1$ size $\delta$, obtained there by an inverse germ~\cite[Lemma~3.6]{HJM26} and here by tensor powers (Lemma~\ref{lem:transfer}); and rounding maps other than the phase, expanded in the Laguerre basis $z\,L_k^{(1)}(|z|^2)/\sqrt{k+1}$, which we use in two variables. The verification also has the same form: interval arithmetic for a head and an analytic bound for the tail. New here are the obstruction of Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}, a two-coordinate map with $W>\gd$, disk-valued piecewise trigonometric rounding maps bounded by sums of squares (unimodular maps give the same bounds, Proposition~\ref{prop:unimodular}), and a formalization of the whole proof.
+Naor and Regev~\cite{NR14} showed that Krivine-type schemes approximate $\KGR$ arbitrarily well.
+Recent work on the real constant~\cite{Hei26,LSX26,SLX26,Hei26b,JM26,HJM26b} gives $1.773\le\KGR\le1.7799$.
+
+In the complex case we build on three ideas of Heilman, Jones, and Malavolta~\cite{HJM26}.
+First, we mix kernels, as in the real case~\cite{BMMN11,NR14,LSX26,SLX26}.
+Second, a realizable kernel with linear part $a\zeta$ and remainder of $\ell^1$ norm $\delta$ gives a slope of $a-\delta$.
+They use a local inverse~\cite[Lemma~3.6]{HJM26}, whereas Lemma~\ref{lem:transfer} below uses tensor powers.
+Third, they expand rounding maps in the Laguerre basis $z\,L_k^{(1)}(|z|^2)/\sqrt{k+1}$.
+We use its two-variable counterpart to design the reflected pair.
+The two underlying cell maps are trigonometric polynomials on radial cells, with a sum-of-squares certificate on each cell.
+As in~\cite{HJM26}, we combine interval arithmetic for a finite set of coefficients with an analytic bound for the tail.
 
 \subsection{Formal verification}
-Section~\ref{sec:computations} isolates the eight finite computations used in the proof. Appendix~\ref{app:comp} explains why they suffice. The ancillary Lean~4 package proves Theorem~\ref{thm:main} without hypotheses (Appendix~\ref{app:lean}). The kernel checks the analytic arguments and the integer calculations, including the two tables of overlaps and energies. The package is independent of the development~\cite{Gal26} from which it was extracted.
+Section~\ref{sec:computations} lists the eight finite computations used in the proof. Appendix~\ref{app:comp} explains why they suffice. The ancillary Lean~4 package proves Theorem~\ref{thm:main} without hypotheses (Appendix~\ref{app:lean}). The kernel checks the analytic arguments and the integer calculations, including the two tables of overlaps and energies. The package is independent of the development~\cite{Gal26} from which it was extracted.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -262,7 +313,7 @@ The set $\Scl$ is convex. If $h\in\Scl$ and $D(h) > 0$, then $\KGC \le 1 / D(h)$
 \end{lemma}
 
 \begin{proof}
-Convexity is clear, since~\eqref{eq:dominated} is linear in $h$. Fix $A$ and unit vectors $u_r, v_s \in \C^N$. For $k \ge 0$ and $x \in \C^N$ let $\Psi_k(x) := x^{\otimes (k+1)} \otimes \overline{x}^{\,\otimes k} \in \C^{N^{2k+1}}$, with $\overline{x}$ the coordinatewise conjugate. Inner products are multiplicative under tensor products, so $\Psi_k$ maps unit vectors to unit vectors and
+Convexity follows from the triangle inequality in~\eqref{eq:dominated}. Fix $A$ and unit vectors $u_r, v_s \in \C^N$. For $k \ge 0$ and $x \in \C^N$ let $\Psi_k(x) := x^{\otimes (k+1)} \otimes \overline{x}^{\,\otimes k} \in \C^{N^{2k+1}}$, with $\overline{x}$ the coordinatewise conjugate. Inner products are multiplicative under tensor products, so $\Psi_k$ maps unit vectors to unit vectors and
 \begin{equation}\label{eq:tensor-power}
   \langle \Psi_k(u_r), \Psi_k(v_s) \rangle
   \;=\; \langle u_r, v_s \rangle^{k+1}\; \overline{\langle u_r, v_s \rangle}^{\,k}
@@ -279,10 +330,14 @@ For every absolutely summable real sequence $h$ one has $D(h) \le W(h)$. Consequ
 \end{proposition}
 
 \begin{proof}
-$-|h_k|\le(-1)^kh_k$ for $k\ge1$, and $W$ is linear.
+Subtracting the slope from the alternating sum gives the identity
+\[
+  W(h)-D(h)=2\sum_{k\ge1}\max\{0,(-1)^kh_k\}.
+\]
+Hence $D(h)\le W(h)$, and the assertion about mixtures follows by linearity of $W$.
 \end{proof}
 
-Thus $D(h)$ is the least value of $\sum_kh_k$ after each term with $k\ge1$ has been multiplied by a factor in $[-1,1]$, and $W(h)$ is the value for the factors $(-1)^k$.
+This identity tells us which coefficients need to cancel. A positive coefficient of even index $k\ge2$ or a negative coefficient of odd index costs twice its magnitude in the gap $W-D$.
 
 \subsection{Gaussian realization of a channel}\label{sec:realization}
 
@@ -352,7 +407,17 @@ Let $P$ be a real polynomial with $\lone{P}\le1$ and let $h$ be the series~\eqre
 \end{proposition}
 
 \begin{proof}
-With $\varkappa:=P(-1)\in[-1,1]$, $W(h)=\sum_{m}(-1)^m r_m\,\varkappa^{2m+1}=:\psi(\varkappa)$. Expanding $(1+\tau^2\sin^2t)^{-1/2}$ and using $\int_0^{\pi/2}\cos^2t\,\sin^{2m}t\,dt=\frac{\pi}{4(m+1)}\binom{2m}{m}4^{-m}$ gives $\psi(\tau)=\tau\int_0^{\pi/2}\cos^2t\,(1+\tau^2\sin^2t)^{-1/2}\,dt$ on $[0,1]$. The integrand is non-negative and nondecreasing in $\tau$, so $0\le\psi\le\psi(1)=\gd$ on $[0,1]$; $\psi$ is odd. The last assertion follows from Proposition~\ref{prop:nogo}.
+Put $\tau=P(-1)$. Then $|\tau|\le1$ and~\eqref{eq:phase-series} gives
+\[
+ W(h)=\sum_{m\ge0}(-1)^m r_m\tau^{2m+1}
+     =\int_0^{\pi/2}\frac{\tau\cos^2t}{\sqrt{1+\tau^2\sin^2t}}\,dt .
+\]
+For $|\tau|<1$, expand the reciprocal square root by the binomial series and use
+$\int_0^{\pi/2}\cos^2t\,\sin^{2m}t\,dt=\frac{\pi}{4(m+1)}\binom{2m}{m}4^{-m}$.
+The identity extends to $\tau=\pm1$ by continuity, since $\sum_m r_m=1$.
+For fixed $t$ the integrand is odd in $\tau$ and has derivative $\cos^2t\,(1+\tau^2\sin^2t)^{-3/2}\ge0$.
+Its integral therefore lies between $-\gd$ and $\gd$.
+Apply Proposition~\ref{prop:nogo} to conclude.
 \end{proof}
 
 So a mixture can only reach a slope above $\gd$ if it contains a channel with $W>\gd$, and such a channel is not a phase channel. The next section constructs one.
@@ -370,7 +435,7 @@ A \emph{cell table} is a family of integers $c^{\mathrm{re}}_{\ell,i,j}, c^{\mat
 \end{equation}
 \end{definition}
 
-In polar coordinates $z_r=|z_r|e^{\ii\theta_r}$, on the cell $I_i\times I_j$,
+For $z_1z_2\ne0$, write $z_r=|z_r|e^{\ii\theta_r}$. On the cell $I_i\times I_j$ we have
 \begin{equation}\label{eq:cell-fourier}
   F(z_1,z_2)\;=\;\sum_{m=-17}^{18}\frac{c_{m+17,i,j}}{2^{24}}\;e^{\ii m\theta_1+\ii(1-m)\theta_2} .
 \end{equation}
@@ -396,10 +461,12 @@ then $|F(z_1, z_2)| \le 1$ for all $(z_1,z_2)\in\C^2$.
 \end{lemma}
 
 \begin{proof}
-With $C_{i,j}(\mathsf{u}) := \sum_{\ell} c_{\ell,i,j}\, \mathsf{u}^\ell$ and $S_{i,j}(\mathsf{u}) := \sum_{\ell} s_{\ell,i,j}\, \mathsf{u}^\ell$, for $|\mathsf{u}|=1$ we have $|C_{i,j}(\mathsf{u})|^2 + |S_{i,j}(\mathsf{u})|^2 = \kappa_0+2\sum_{m\ge1}\RePart(\kappa_m\mathsf{u}^m)\le2^{48}$ by~\eqref{eq:sos-cond}, and $|F|=2^{-24}|C_{i,j}(\mathsf{u})|$ on the cell.
+With $C_{i,j}(\mathsf{u}) := \sum_{\ell} c_{\ell,i,j}\, \mathsf{u}^\ell$ and $S_{i,j}(\mathsf{u}) := \sum_{\ell} s_{\ell,i,j}\, \mathsf{u}^\ell$, for $|\mathsf{u}|=1$ we have $|C_{i,j}(\mathsf{u})|^2 + |S_{i,j}(\mathsf{u})|^2 = \kappa_0+2\sum_{m\ge1}\RePart(\kappa_m\mathsf{u}^m)\le2^{48}$ by~\eqref{eq:sos-cond}, and $|F|=2^{-24}|C_{i,j}(\mathsf{u})|$ on the cell away from the axes. On the axes and outside the cells $F$ vanishes.
 \end{proof}
 
-Condition~\eqref{eq:sos-cond} involves only integers. If $|C_{i,j}|<2^{24}$ on $\T$, the Fej\'er--Riesz theorem gives a polynomial $S$ with $|C_{i,j}|^2+|S|^2$ constant on $\T$, and an integer approximation of it serves as witness; for Lemma~\ref{lem:sos} the origin of the witness is irrelevant.
+When $|C_{i,j}|\le2^{24}$ on the unit circle, the Fej\'er--Riesz theorem factors $2^{48}-|C_{i,j}|^2$ as $|S|^2$.
+Rounding the coefficients of $S$ to Gaussian integers gives a candidate witness.
+Rounding may spoil the inequality. We accept a witness only after checking~\eqref{eq:sos-cond} in integers.
 
 Put $s_i:=(3i/32)^2$ for $0\le i\le64$ and, with $\phi_{n,\alpha}$ as in~\eqref{eq:hermite-polar},
 \begin{equation}\label{eq:J-def}
@@ -490,7 +557,19 @@ Let $X\sim\gCC$ and $\xi\sim\gC$ be independent, $\Upsilon_1:=c_\theta X_1+s_\th
 \begin{equation}\label{eq:gen-smooth}
   \langle \mathcal{G}_\lambda,\fsm\rangle\;=\;\langle \mathcal{G}_\nu,\Tcell\rangle .
 \end{equation}
-Expand both sides by~\eqref{eq:genfn}; since $\nu_1x+\nu_2y=\lambda_1(c_\theta x-s_\eta s_\theta y)+\lambda_2(s_\theta x+s_\eta c_\theta y)$, the coefficient of $x^ky^{k'}$ gives $\nu_1^{k}\nu_2^{k'}/(k!\,k'!)=\sum_{a_1+a_2=k+k'}\chi(a_1,a_2;k)\lambda_1^{a_1}\lambda_2^{a_2}/(a_1!\,a_2!)$, and comparing coefficients proves the lemma.
+Take the four parameters real and differentiate~\eqref{eq:gen-smooth} at zero.
+By~\eqref{eq:genfn} the derivatives on the left give the Wick monomials, with the factorials canceled.
+On the right the chain rule gives
+\[
+  \partial_{\lambda_1}=c_\theta\partial_{\nu_1}-s_\eta s_\theta\partial_{\nu_2},
+  \qquad
+  \partial_{\lambda_2}=s_\theta\partial_{\nu_1}+s_\eta c_\theta\partial_{\nu_2},
+\]
+and the same relations for the primed parameters.
+The coefficient of $\partial_{\nu_1}^k\partial_{\nu_2}^{a_1+a_2-k}$ in
+$\partial_{\lambda_1}^{a_1}\partial_{\lambda_2}^{a_2}$ is exactly $\chi(a_1,a_2;k)$.
+The primed derivatives give the second factor.
+Gaussian exponential moments justify differentiation under the integral.
 \end{proof}
 
 In the certificate the map $\fsm$ is always used with $Q(X)=-X$.
@@ -514,11 +593,26 @@ The following estimates explain the role of reflection. They follow from Computa
 \]
 For $\epsilon_1=\epsilon_2=1$ a Hermite component of degree $2n+1$ contributes with sign $(-1)^n$. For $(P,Q)=(-R,R)$ with $R(-1)=1$ the sign becomes $(-1)^{n+d_1}$. In particular the cubic components $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ now contribute positively, at the price of changing the sign of the linear component $z_1$. This trade makes $W>\gd$ possible.
 
-For $\ftig$, $\mu_0=0.770168\ldots$, $\mu_1=0.081076\ldots$, $\mu_2=0.033522\ldots$, and $\sum_{n=0}^{250} (-1)^n \mu_n(\ftig) = 0.71290157\ldots > \gd + 9.429 \times 10^{-4}$. Channels~$3$ and~$4$ have $R(X)=a-bX$ with $a,b>0$, $a+b=1$, hence the alternating sum $W=\sum_{n\ge0}(-1)^n\mu_n(\ftig)$, and $\tau_4=3\times10^{-12}$ gives
+For $G=\ftig$ and $R=1$ the series is $\mu=(\mu_n(\ftig))_{n\ge0}$.
+Its first three terms are $0.770168\ldots$, $0.081076\ldots$ and $0.033522\ldots$.
+Since $\sum_n|\mu_n|\le1$,
+\[
+  0.54<2\mu_0-1\le D(\mu)\le\mu_0-\sum_{n=1}^{250}|\mu_n|\le0.60093810 .
+\]
+Thus the reflected pair without preprocessing gives no bound below $1.66406$ by transfer alone.
+Its advantage appears in the alternating sum.
+The partial alternating sum of $\mu$ through $250$ is $0.71290157\ldots>\gd+9.429\times10^{-4}$.
+Channels~$3$ and~$4$ of Table~\ref{tab:cert} have $R_p(-1)=1$, so preprocessing preserves the full alternating sum $W=\sum_{n\ge0}(-1)^n\mu_n$.
+For channel~$4$ the partial sum through $250$ is $0.712901282241531559\ldots$.
+Its tail allowance $\tau_4=3\times10^{-12}$ gives
 \begin{equation}\label{eq:W-tig}
   0.712901282238\;<\;W\;<\;0.712901282245 ,
 \end{equation}
-so $W-\gd=9.42622\ldots\times10^{-4}$ ($\tau_3$ alone would only give $W<0.7129013931$). Alone, this channel is poor: its slope lies between $2\mu_0-1>0.54$ and $\mu_0-\sum_{n=1}^{250}|\mu_n|\approx0.600938$, so it gives no constant below $1.66406$. Channels $0$, $1$, $5$ have $P(-1)=Q(-1)=1$ and the common alternating sum $W=\sum_{d_1+d_2\,\mathrm{odd}}(-1)^{(d_1+d_2-1)/2}E_{\fsm}(d_1,d_2)<0.7119200<\gd$; by Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}, the reflected channels are therefore necessary.
+so $W-\gd=9.42622\ldots\times10^{-4}$.
+Using channel~$3$ alone would give the weaker upper bound $W<0.7129013931$.
+Channels~$0$, $1$ and $5$ have $P(-1)=Q(-1)=1$ and share an alternating sum below $0.7119200<\gd$.
+The phase channel also has $W\le\gd$ by Proposition~\ref{prop:phase-ceiling}.
+Among these six channels only the reflected pair can raise the alternating sum above $\gd$.
 \end{remark}
 
 \section{The certificate}\label{sec:cert}
@@ -537,7 +631,7 @@ We write $h^{(p)}$ for the channel series of channel $p$ and $H_k:=\sum_{p=0}^5w
 
 \begin{table}[htbp]
 \centering
-\caption{The rational parameters of the six-channel certificate, with $\Delta = 10^{12}$ and $\Delta_6 = 10^6$. Here $P_2(X) = \Delta^{-1}(91987193366 - 494518221970 X + 403975324766 X^2 - 99055436 X^3 - 27080072 X^7 - 217490491 X^8 - 7730415 X^9 - 10946266 X^{11} + 475570792 X^{13} + 8681386426 X^{14})$ and $P_5(X) = \Delta^{-1}(963782504048 - 7609745775 X - 26371854429 X^3 + 2235895748 X^{12})$.}\label{tab:cert}
+\caption{The six channels, with $\Delta=10^{12}$ and $\Delta_6=10^6$.}\label{tab:cert}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.32}
@@ -553,6 +647,14 @@ $4$ & $\ftig$ & $\dfrac{56415370682}{\Delta}$ & $\Big(\dfrac{109}{100},\,\dfrac{
 $5$ & $\fsm$ & $\dfrac{350873570}{\Delta}$ & $\Big(\dfrac{1037}{1000},\,\dfrac{4153}{4000},\,\dfrac{1}{5}\Big)$ & $\dfrac{3355048}{\Delta_6}$ & $\dfrac{57619}{\Delta}$ & $P_5(X)$ (degree $12$),\; $Q_5 = -X$ \\
 \bottomrule
 \end{tabular}
+\[
+\begin{aligned}
+ \Delta P_2(X) &= 91987193366 - 494518221970 X + 403975324766 X^2 - 99055436 X^3\\
+   &\quad -27080072 X^7 - 217490491 X^8 - 7730415 X^9 - 10946266 X^{11}\\
+   &\quad +475570792 X^{13} + 8681386426 X^{14},\\
+ \Delta P_5(X) &= 963782504048 - 7609745775 X - 26371854429 X^3 + 2235895748 X^{12}.
+\end{aligned}
+\]
 \end{table}
 
 \begin{theorem}[Six-channel certificate]\label{thm:cert}
@@ -601,7 +703,12 @@ with entrywise real and imaginary parts. The pair $(\Gamma,\beta)$ is \emph{admi
 \end{definition}
 
 \subsection{The finite computations}\label{sec:computations}
-The following eight computations state the finite checks used in the proof. Lean's kernel verifies each one and the argument that turns it into the required estimate. Appendix~\ref{app:comp} describes the algorithms. We give the corresponding Lean declarations and, for comparison, the scripts in \path{anc/scripts/}. The proof is independent of the scripts.
+We group the finite checks by their role in the proof.
+Computations~\ref{comp:sos}--\ref{comp:head} control the maps and the first $251$ coefficients.
+Computations~\ref{comp:reg} and~\ref{comp:mean} control the tails.
+The last two computations assemble the error budget and compare the result with Haagerup's value.
+Lean verifies the estimates needed from each computation.
+Appendix~\ref{app:comp} describes the algorithms, and the scripts in \path{anc/scripts/} provide independent checks.
 
 \begin{computation}[Sums of squares]\label{comp:sos}
 For each of the two cell tables, that of $\ftig$ and that of $\Tcell$, with its witness table, the integer inequality~\eqref{eq:sos-cond} holds for all $4096$ cells, in exact integer arithmetic. \emph{Lean:} \texttt{tig\_sos\_ok}, \texttt{tcell\_sos\_ok} (kernel). \emph{Script:} \path{03_cell_maps.py}.
@@ -656,25 +763,34 @@ The integrand is bounded above on a dyadic partition of $[0,1]$ by quadratic pol
 \end{computation}
 
 \begin{computation}[Rational arithmetic of the certificate]\label{comp:rat}
-The parameters of Table~\ref{tab:cert}, \eqref{eq:smooth-params} and~\eqref{eq:cert-consts} satisfy, in exact rational arithmetic:
-(1) $w_p>0$ and $\sum_{p=0}^5w_p=1$;
-(2) $\lone{P_p}\le1$ for $p\in\{0,1,2,5\}$ and $\lone{R_p}\le1$ for $p\in\{3,4\}$ (in fact with equality); $c_\theta^2+s_\theta^2=1$ and $s_\eta^2+c_\eta^2=1$;
-(3) $1<\varrho_p<r_{\mathrm{reg},p}$, $\beta_p>0$, and $B_p\,\varrho_p^{-1006}\le\tau_p^2\,(1-\varrho_p^{-4})$ for all $p$;
-(4) $\eta_{\mathrm{cert}}+\sum_pw_p\tau_p=\dcert<\ccert$; $\ccert-\dcert=711967553274152967940951/10^{24}$; and $(\ccert-\dcert)^{-1}=10^{24}/711967553274152967940951\le140456/100000$.
+The parameters in Table~\ref{tab:cert}, \eqref{eq:smooth-params} and~\eqref{eq:cert-consts} satisfy the following rational relations.
+\begin{enumerate}
+\item The weights satisfy $w_p\ge0$ and $\sum_{p=0}^5w_p=1$.
+\item We have $\lone{P_p}\le1$ for $p\in\{0,1,2,5\}$ and $\lone{R_p}\le1$ for $p\in\{3,4\}$.
+The rotations satisfy $c_\theta^2+s_\theta^2=s_\eta^2+c_\eta^2=1$.
+\item For each $p$ we have $1<\varrho_p<r_{\mathrm{reg},p}$, $\beta_p>0$, $\tau_p\ge0$ and
+$B_p\,\varrho_p^{-1006}\le\tau_p^2\,(1-\varrho_p^{-4})$.
+\item The total allowance satisfies $\eta_{\mathrm{cert}}+\sum_pw_p\tau_p\le\dcert<\ccert$, with
+\[
+  \ccert-\dcert=\frac{711967553274152967940951}{10^{24}},\quad
+  \frac1{\ccert-\dcert}=\frac{10^{24}}{711967553274152967940951}\le1.40456.
+\]
+\end{enumerate}
 \emph{Lean:} within the proofs of \texttt{isBound\_cert}, \texttt{certificate\_value} and \texttt{isBound} (kernel). \emph{Script:} \path{01_certificate_arithmetic.py}.
 \end{computation}
 
 \begin{computation}[Rational arithmetic for $\gd$]\label{comp:gd}
-Let $\mathsf{c}_k:=\binom{2k}{k}4^{-k}$, the Taylor coefficients of $(1-x)^{-1/2}$, and $P_{14}(x) := \sum_{k=0}^{14} \mathsf{c}_k x^k$; let $\mathsf{m}_k:=\binom{k}{k/2}2^{-k}$ for even $k$ and $\mathsf{m}_k:=0$ for odd $k$; and put
+Set $m_0=1$, $m_1=0$ and $m_{j+2}=\frac{j+1}{j+2}m_j$. Define
 \[
-  a_-:=\frac{40824827623}{5\times10^{10}},\qquad a_+:=\frac{40824830469}{5\times10^{10}},\qquad
-  q_0:=\sum_{k=0}^{14}\frac{\mathsf{c}_k}{3^k}\cdot\frac{\mathsf{m}_k+\mathsf{m}_{k+1}}{2} .
+  a_k=\frac{m_{2k}}{3^k},\qquad p_n(x)=\sum_{k=0}^n a_k x^k,\qquad
+  q=\frac12\sum_{k=0}^{14}a_k(m_k+m_{k+1}).
 \]
-Then, in exact rational arithmetic:
-(1) $1-(1-x)P_{14}(x)^2=\sum_{m=15}^{29}d_mx^m$ with $d_m>0$ for all $15\le m\le29$;
-(2) $a_-^2\cdot\frac32\,(1+3^{-15})\le1\le a_+^2\cdot\frac32\,(1-3^{-15})$;
-(3) $q_0=40545758045051663/73040694872113152$ $(=0.55511\ldots)$, and with the rational bounds $\pi_\pm$ of~\eqref{eq:pi}, $0.711958633<a_-\,q_0\,\pi_-/2$ and $a_+\,q_0\,\pi_+/2<0.711958683$;
-(4) $140456 \times 711958683 = 99998868779448 < 10^{14}$.
+With $\pi_\pm$ as in~\eqref{eq:pi} and $s=1.41421357$, we have $s^2>2$, $p_{14}(\pm1)>0$ and
+\[
+ 0.711958633 < \frac{q\pi_-}{2s\,p_{14}(-1)},\qquad
+ \frac{q\pi_+}{2p_{14}(1)} < 0.711958683,\qquad
+ 1.40456\cdot0.711958683<1 .
+\]
 \emph{Lean:} in the proofs of \texttt{gammaDagger\_bounds} and \texttt{inv\_gammaDagger\_gt} (kernel). \emph{Script:} \path{02_gamma_dagger.py}.
 \end{computation}
 
@@ -716,7 +832,10 @@ By Proposition~\ref{prop:head-formulas} and Computations~\ref{comp:mu} and~\ref{
 
 \section{The tails}\label{sec:tails}
 
-We prove $\sum_{k>250}|h^{(p)}_k|\le\tau_p$ (Proposition~\ref{prop:tails}). For real $t$, $\sum_kh^{(p)}_kt^{2k+1}$ is a Gaussian correlation whose covariance depends polynomially on $t$; we write it as an integral against an explicit Gaussian kernel, continue it holomorphically to a disk of radius $r_{\mathrm{reg},p}>1$, bound it on the circle of radius $\varrho_p$, and apply Parseval's identity.
+We prove $\sum_{k>250}|h^{(p)}_k|\le\tau_p$ (Proposition~\ref{prop:tails}).
+For $0<t<1$, the series $\sum_kh^{(p)}_kt^{2k+1}$ represents a Gaussian correlation whose covariance depends polynomially on $t$.
+We write the correlation as an integral and continue it holomorphically to a disk of radius $r_{\mathrm{reg},p}>1$.
+A bound on the circle of radius $\varrho_p$ then gives the tail estimate by Parseval's identity.
 
 \subsection{Correlations as Gaussian integrals}
 For a complex symmetric $2\times2$ matrix $\Gamma$ with $\det(I-\Gamma^2)\ne0$ let $\sA$, $\sC$ be as in Definition~\ref{def:schur}, and for $x,y\in\R^2$ put $q_\Gamma(x,y):=x^{\mathsf{T}}\sA\,x+y^{\mathsf{T}}\sA\,y-2\,x^{\mathsf{T}}\sC\,y$. Let $\Om$ be the set of complex symmetric $2\times2$ matrices $\Gamma$ such that $I-\RePart\Gamma$ and $I+\RePart\Gamma$ are positive definite.
@@ -746,7 +865,7 @@ Let $\Gamma\in\Om$ be real, and let $X,Y$ be random vectors in $\C^2$ such that 
 \end{lemma}
 
 \begin{proof}
-The covariance $\Sigma$ is positive definite, $\det\Sigma=\det(I-\Gamma^2)$ and $\Sigma^{-1}=\bigl(\begin{smallmatrix}\sA&-\sC\\ -\sC&\sA\end{smallmatrix}\bigr)$; the kernel is the product of the two densities, in which the square roots of the determinant cancel.
+The covariance $\Sigma$ is positive definite, $\det\Sigma=\det(I-\Gamma^2)$ and $\Sigma^{-1}=\bigl(\begin{smallmatrix}\sA&-\sC\\ -\sC&\sA\end{smallmatrix}\bigr)$; multiplying the two Gaussian densities gives the factor $(\det\Sigma)^{-1}$ and the exponent in Definition~\ref{def:theta-matrix}.
 \end{proof}
 
 \begin{lemma}[Holomorphy]\label{lem:holo}
@@ -777,7 +896,7 @@ Let $(P,Q)$ be the polynomials of channel $p$, $\rho_1:=tP(t^2)$, $\rho_2:=tQ(t^
 \end{proof}
 
 \subsection{A pointwise bound}
-The next lemma is a weighted Schur test: the Gaussian kernel is split into two Gaussian weights of parameter $\beta$ and a remaining kernel whose action is computed exactly.
+We split off two Gaussian weights with parameter $\beta$. Estimating the resulting operator through its squared norm preserves the cancellation from the imaginary part of the exponent.
 
 \begin{lemma}\label{lem:adm-omega}
 If $\beta>0$ and the pair $(\Gamma,\beta)$ is admissible, then $\Gamma\in\Om$.
@@ -794,17 +913,45 @@ Let $\beta>0$, let $(\Gamma,\beta)$ be an admissible pair, so that $\Gamma\in\Om
 \]
 \end{lemma}
 
-\begin{proof}[Proof (sketch)]
-Put $\sB:=\sA-\beta I$, so that $\sZ=\RePart\sB$, $\sK_r:=\sC_r\sZ^{-1}\sC_r$, $\sK_i:=\sC_i\sZ^{-1}\sC_i$, $\mathfrak{k}(x,y):=\exp(-\tfrac12x^{\mathsf{T}}\sB x-\tfrac12y^{\mathsf{T}}\sB y+x^{\mathsf{T}}\sC y)$ and $\varphi_\beta(\mathbf{x}):=\frac\beta\pi e^{-\beta|\mathbf{x}|^2/2}$ on $\R^4$. The kernel of Definition~\ref{def:theta-matrix} is $(\pi/\beta)^2\varphi_\beta(\mathbf{x})\,\mathfrak{k}(x,y)\mathfrak{k}(\xi,\upsilon)\,\varphi_\beta(\mathbf{y})$ for $\mathbf{x}=(x,\xi)$, $\mathbf{y}=(y,\upsilon)$, so $\Theta_{F,G}[\Gamma]$ is $\mathfrak{c}_\beta:=(\pi/\beta)^2/((2\pi)^4\det(I-\Gamma^2))$ times a bilinear form of this kernel in two functions bounded by $\varphi_\beta$.
-\emph{Step 1.} For $\mathfrak{m}(y,y'):=\int_{\R^2}\overline{\mathfrak{k}(x,y)}\,\mathfrak{k}(x,y')\,dx$, a Gaussian integral with a complex linear term gives
+\begin{proof}
+Write $\mathbf{x}=(x,\xi)$ and $\mathbf{y}=(y,\upsilon)$ in $\R^4$.
+Set $\varphi_\beta(\mathbf{x})=(\beta/\pi)e^{-\beta|\mathbf{x}|^2/2}$ and
+$F_\beta(\mathbf{x})=\varphi_\beta(\mathbf{x})F((x+\ii\xi)/\sqrt2)$, and define $G_\beta$ likewise.
+Then $\|F_\beta\|_2,\|G_\beta\|_2\le\|\varphi_\beta\|_2=1$.
+With $\sB=\sA-\beta I$, let $L$ be the integral operator with kernel
+\[
+ L(\mathbf{x},\mathbf{y})=\mathfrak{k}(x,y)\mathfrak{k}(\xi,\upsilon),\qquad
+ \mathfrak{k}(x,y)=\exp\bigl(-\tfrac12x^{\mathsf T}\sB x-\tfrac12y^{\mathsf T}\sB y+x^{\mathsf T}\sC y\bigr).
+\]
+Separating the two weights in Definition~\ref{def:theta-matrix} gives
+\[
+ \Theta_{F,G}[\Gamma]=\mathfrak{c}_\beta\langle F_\beta,LG_\beta\rangle,\qquad
+ \mathfrak{c}_\beta=\frac{(\pi/\beta)^2}{(2\pi)^4\det(I-\Gamma^2)} .
+\]
+The real block matrix with diagonal blocks $\sZ$ and off-diagonal blocks $-\sC_r$ is positive definite, since its Schur complement is $\sT$.
+Thus $|\mathfrak{k}|$ has Gaussian decay, justifying the uses of Fubini below.
+
+To retain the cancellation from the imaginary part of $\sC$, we form $L^*L$ before taking absolute values.
+Its kernel is $\mathfrak m(y,y')\mathfrak m(\upsilon,\upsilon')$, where
+$\mathfrak m(y,y')=\int_{\R^2}\overline{\mathfrak k(x,y)}\,\mathfrak k(x,y')\,dx$.
+The terms involving $x$ in the exponent are $-x^{\mathsf T}\sZ x+x^{\mathsf T}b$, with
+$b=\sC_r(y+y')+\ii\sC_i(y'-y)$.
+Integrating them gives $\pi\exp(b^{\mathsf T}\sZ^{-1}b/4)/\sqrt{\det\sZ}$, hence
 \begin{equation}\label{eq:m-abs}
   |\mathfrak{m}(y,y')|=\frac{\pi}{\sqrt{\det\sZ}}\;\exp\bigl(-\tfrac12y^{\mathsf{T}}(\sT+\sE)y-\tfrac12y'^{\mathsf{T}}(\sT+\sE)y'+y^{\mathsf{T}}\sE\,y'\bigr).
 \end{equation}
-\emph{Step 2.} In the variables $(y\pm y')/\sqrt2$,
+In the variables $(y\pm y')/\sqrt2$,
 \begin{equation}\label{eq:I-def}
   \mathcal{I}:=\int_{\R^2}\!\int_{\R^2}e^{-\beta|y|^2/2}\,|\mathfrak{m}(y,y')|\,e^{-\beta|y'|^2/2}\,dy\,dy'=\frac{\pi}{\sqrt{\det\sZ}}\cdot\frac{(2\pi)^2}{\sqrt{\det(\sT+\beta I)\,\det(\sT+2\sE+\beta I)}} .
 \end{equation}
-\emph{Step 3.} By Fubini's theorem the $L^2(\R^4)$ norm of the kernel applied to the second function is at most $\frac\beta\pi\mathcal{I}$, and the Cauchy--Schwarz inequality gives $|\Theta_{F,G}[\Gamma]|\le|\mathfrak{c}_\beta|\frac\beta\pi\mathcal{I}$; squaring and inserting~\eqref{eq:I-def} gives $1/\Lambda_\beta(\Gamma)$. The full argument, including the convergence of all integrals, is formalized in \path{Haagerup/SchurGaussian.lean}.
+Indeed, the two quadratic forms after the substitution have matrices $\sT+\beta I$ and $\sT+2\sE+\beta I$.
+Since $|G_\beta|\le\varphi_\beta$, the product kernel gives
+\[
+ \|LG_\beta\|_2^2=\langle G_\beta,L^*LG_\beta\rangle
+   \le(\beta/\pi)^2\mathcal I^2 .
+\]
+Cauchy--Schwarz now yields $|\Theta_{F,G}[\Gamma]|^2\le|\mathfrak c_\beta|^2(\beta/\pi)^2\mathcal I^2$.
+Substituting~\eqref{eq:I-def} gives $1/\Lambda_\beta(\Gamma)$.
 \end{proof}
 
 \begin{lemma}[Symmetries]\label{lem:symm}
@@ -812,7 +959,8 @@ Let $(\Gamma,\beta)$ be admissible. Then $(-\Gamma,\beta)$ and $(\overline{\Gamm
 \end{lemma}
 
 \begin{proof}
-$-\Gamma$ replaces $\sC$ by $-\sC$, and $\overline\Gamma$ replaces $\sA,\sC$ by their conjugates; neither changes $\sZ$, $\sK_r$, $\sK_i$ or $|\det(I-\Gamma^2)|$.
+Replacing $\Gamma$ by $-\Gamma$ negates $\sC$, and conjugating $\Gamma$ conjugates $\sA$ and $\sC$.
+Both operations preserve $\sZ$, $\sT$, $\sE$ and $|\det(I-\Gamma^2)|$.
 \end{proof}
 
 \subsection{From a circle mean to the tail}
@@ -853,22 +1001,37 @@ By Proposition~\ref{prop:channels-dominated}, $H\in\Scl$. Since $H_0\ge\ccert-|H
 By Propositions~\ref{prop:head} and~\ref{prop:tails}, \eqref{eq:cert-consts} and Computation~\ref{comp:rat}(4), $D(H)\ge\ccert-\dcert>0$, and Lemma~\ref{lem:transfer} gives $\KGC\le1/(\ccert-\dcert)$. Numerically, $\eta_{\mathrm{cert}}=6.65785\times10^{-6}$ and $\sum_pw_p\tau_p=4.7464\ldots\times10^{-8}$: the tails contribute less than one percent of the error budget. \qed
 
 \subsection{Comparison with \texorpdfstring{$\gd$}{gamma-dagger}}
-We use no numerical quadrature; $\gd$ is defined by the integral in~\eqref{eq:gd-def}, as in the Lean package.
+It remains to compare a rational number with a single integral.
+We use the same recurrence twice, first to build a polynomial approximation and then to integrate it.
 
 \begin{lemma}[Enclosure of $\gd$]\label{lem:gd-upper}
 Haagerup's integral satisfies $0.711958633 < \gd < 0.711958683$. In particular, $1.40456 < 1/\gd$.
 \end{lemma}
 
 \begin{proof}
-We use the notation of Computation~\ref{comp:gd}.
-\emph{Step 1.} Write $1 + \sin^2 t = \frac{3}{2}(1 - x)$ with $x := \frac{1}{3}\cos 2t \in [-\tfrac{1}{3}, \tfrac{1}{3}]$. Grouping the terms of $P_{14}$ in pairs shows $P_{14}>0$ on $[-\frac13,\frac13]$. The coefficients of $(1-x)P_{14}^2$ up to degree $14$ agree with those of $(1-x)(1-x)^{-1}=1$, so $(1-x)P_{14}(x)^2=1-\sum_{m=15}^{29}d_mx^m$, where $d_m>0$ by Computation~\ref{comp:gd}(1) and $\sum d_m=1$ (evaluate at $x=1$). Hence $|1-(1-x)P_{14}(x)^2|\le3^{-15}$ for $|x|\le\frac13$, and Computation~\ref{comp:gd}(2) gives, for all $t\in\R$,
+Use the notation of Computation~\ref{comp:gd} and set $x=\cos 2t$, so $1+\sin^2t=(3-x)/2$.
+We compare the polynomial $p_n(x)$ with the reciprocal square root by considering their ratio
+\[
+  F_n(x)=\sqrt{(3-x)/2}\,p_n(x).
+\]
+The recurrence for the moments gives $6(k+1)a_{k+1}=(2k+1)a_k$.
+Consequently all but the last term cancel on differentiation,
+\[
+ 4\sqrt{(3-x)/2}\,F_n'(x)
+   =2(3-x)p_n'(x)-p_n(x)=-(2n+1)a_nx^n .
+\]
+This is why we use an even degree. On $[-1,1]$ the function $F_{14}$ decreases from $\sqrt2\,p_{14}(-1)$ to $p_{14}(1)$.
+Multiplying these bounds by the nonnegative integrand in~\eqref{eq:gd-def} and integrating gives
 \begin{equation}\label{eq:gd-integrand}
-  a_-\, \cos^2 t\, P_{14}\!\left(\tfrac{1}{3}\cos 2t\right)
-  \;\le\; \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}
-  \;\le\; a_+\, \cos^2 t\, P_{14}\!\left(\tfrac{1}{3}\cos 2t\right).
+  p_{14}(1)\,\gd
+  \le \int_0^{\pi/2}\cos^2t\,p_{14}(\cos 2t)\,dt
+  \le \sqrt2\,p_{14}(-1)\,\gd .
 \end{equation}
-\emph{Step 2.} Since $\cos^2t=\frac12(1+\cos2t)$ and $\cos^ku-\mathsf{m}_k$ is the derivative of $\sin u$ times a polynomial in $\cos u$, $\int_0^{\pi/2} \cos^2 t\, P_{14}(\tfrac{1}{3}\cos 2t)\,dt = q_0\,\pi/2$.
-\emph{Step 3.} Integrating~\eqref{eq:gd-integrand} and using~\eqref{eq:pi} and Computation~\ref{comp:gd}(3) gives the enclosure; Computation~\ref{comp:gd}(4) gives $1.40456\times0.711958683<1$.
+To evaluate the middle integral, observe that
+$m_j=\pi^{-1}\int_0^\pi\cos^j u\,du$.
+Indeed, integrating the derivative of $\sin u\cos^{j+1}u$ gives precisely the recurrence for $m_j$.
+Substitution of $u=2t$ and $\cos^2t=(1+\cos u)/2$ now gives $q\pi/2$.
+The rational comparisons in Computation~\ref{comp:gd} finish the proof.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:main}}
@@ -884,17 +1047,43 @@ By Proposition~\ref{prop:nogo}, $D(H)\le W(H)=\sum_p w_p W(h^{(p)})$. With the b
 Thus the certified slope lies within $8\times10^{-6}$ of the ceiling. The head allowance alone accounts for $6.65785\times10^{-6}$ of the error budget. Any mixture of channels $(\fsm,P,Q)$ with $P(-1)=Q(-1)=1$, $(\ftig,-R,R)$ with $R(-1)=1$, and phase channels has $D(H)<0.712901282245$, so gives no bound below $1.40271$.
 
 \subsection{Unimodular rounding maps}\label{sec:unimodular}
-The maps $\ftig$ and $\fsm$ take values in the closed unit disk, whereas those of~\cite{Haa87,HJM26} are unimodular. This is a convenience, not a restriction.
+The maps $\ftig$ and $\fsm$ take values in the closed unit disk.
+We can approximate their channel series arbitrarily well using maps of modulus one, as in~\cite{Haa87,HJM26}.
 
 \begin{proposition}[Unimodular maps suffice]\label{prop:unimodular}
 Let $H=\sum_pw_ph^{(p)}$ be a convex combination of channel series of triples $(G_p,P_p,Q_p)$ as in Proposition~\ref{prop:channel}. For every $\epsilon>0$ there are triples $(G'_p,P'_p,Q'_p)$ as in Proposition~\ref{prop:channel} with $|G'_p|=1$ almost everywhere whose mixture $H'$ with the same weights satisfies $\sum_{k\ge0}|H'_k-H_k|<\epsilon$, hence $D(H')>D(H)-\epsilon$. In particular, the bound $\KGC\le1.40456$ is obtained from Lemma~\ref{lem:transfer} with rounding maps of two Gaussian coordinates that are unimodular almost everywhere.
 \end{proposition}
 
-\begin{proof}[Proof (sketch)]
-Since $|D(h)-D(h')|\le\sum_k|h_k-h'_k|$, it suffices to approximate one channel series $h$ of $(G,P,Q)$ in $\ell^1$. \emph{Dilation:} for $r<1$, $(G,rP(r^2X),rQ(r^2X))$ has the series $(r^{2k+1}h_k)$, which tends to $h$ as $r\to1$. \emph{Dithering:} let $u$ be a measurable unimodular phase of charge one with $G=|G|u$ (e.g.\ $\ph(G)$ where $G\ne0$, else $\ph(z_1)$ or $\ph(z_2)$), let $T(z):=1-e^{-|z_1|^2}$, which is uniform on $[0,1]$ under $\gCC$, and let $s_j$ be the Rademacher functions. The maps $G_j:=G+\ii\,u\sqrt{1-|G|^2}\,s_j(T)$ are of charge one and unimodular off the origin, and $G_j\to G$ weakly in $L^2(\gCC)$ by Bessel's inequality, so $E_{G_j}(d_1,d_2)\to E_G(d_1,d_2)$ for each $(d_1,d_2)$. As the dilated polynomials weight bidegree $(d_1,d_2)$ by at most $r^{d_1+d_2}$, the channel series of $(G_j,rP(r^2X),rQ(r^2X))$ converge in $\ell^1$ as $j\to\infty$. Choose $r$ close to $1$, then $j$ large.
+\begin{proof}
+Since $|D(h)-D(h')|\le\sum_k|h_k-h'_k|$, it suffices to approximate a single channel $(G,P,Q)$ in $\ell^1$.
+For $0<r<1$, replace $P,Q$ by $rP(r^2X),rQ(r^2X)$.
+By~\eqref{eq:bivar-kernel} this replaces $h_k$ by $r^{2k+1}h_k$.
+The resulting sequence tends to $h$ in $\ell^1$ as $r\uparrow1$.
+
+Choose a measurable phase $u$ with $G=|G|u$.
+Where $G\ne0$ take $u=\ph(G)$. At a zero of $G$ take the phase of the first nonzero coordinate, and set $u(0)=0$.
+Then $u$ has charge one and $|u|=1$ off the origin.
+Under $\gCC$ the variable $T(z)=1-e^{-|z_1|^2}$ is uniform on $[0,1]$.
+Let $s_j$ be the Rademacher functions on this interval, with values in $\{-1,1\}$ even at dyadic endpoints. Put
+\[
+  G_j=G+\ii\,u\sqrt{1-|G|^2}\,s_j(T).
+\]
+Each $G_j$ has charge one and is unimodular off the origin.
+The functions $s_j(T)$ are orthonormal, hence weakly null by Bessel's inequality.
+Multiplication by the fixed bounded factor preserves weak convergence, so $G_j$ tends weakly to $G$.
+Each bidegree involves finitely many Hermite coefficients, and therefore $E_{G_j}(d_1,d_2)\to E_G(d_1,d_2)$.
+
+For fixed $r$, the polynomial multiplying each energy in~\eqref{eq:bivar-kernel} has coefficient norm at most $r^{d_1+d_2}$.
+The terms of total degree greater than $N$ thus contribute at most $2r^{N+1}$ to the $\ell^1$ difference, uniformly in $j$.
+This proves convergence for the dilated channels. Choose $r$ close to one and then $j$ large.
+The strict margin $1/(\ccert-\dcert)<1.40456$ allows this approximation in the certificate.
 \end{proof}
 
-With one more Gaussian coordinate on each side, uncorrelated between the two sides, no approximation is needed: choosing $\pm\ph(G)$ according to that coordinate, with conditional mean $G$, realizes every channel series of Proposition~\ref{prop:channel} exactly with maps that are unimodular almost everywhere.
+With an additional independent Gaussian coordinate on each side, one can preserve the channel series exactly.
+Given $z$, use the uniform variable $1-e^{-|w|^2}$ from the additional coordinate $w$ to choose $u(z)$ or $-u(z)$ with respective probabilities $(1+|G(z)|)/2$ and $(1-|G(z)|)/2$.
+The choice depends only on the moduli of $G(z)$ and $w$, so the map still has charge one.
+The conditional mean is $G(z)$ even where $G$ vanishes.
+Independence of the two choices preserves the correlation.
 
 \subsection{Computer assistance}
 The certificate (the integer tables of the two cell maps, the sums-of-squares witnesses, the polynomials and the weights) was found by numerical optimization; the search is not part of the proof, which uses only the properties of the resulting data stated in Section~\ref{sec:computations}. The verification is the Lean~4 development of Appendix~\ref{app:lean}, which checks the whole proof of Theorem~\ref{thm:main}.
@@ -906,9 +1095,13 @@ The certificate (the integer tables of the two cell maps, the sums-of-squares wi
 This appendix describes the algorithms behind Computations~\ref{comp:sos}--\ref{comp:mean}, as implemented in the Lean package, and why their outcomes imply the assertions of Section~\ref{sec:computations}; the Lean package proves each implication. Computations~\ref{comp:rat} and~\ref{comp:gd} are evaluations of explicit rational expressions.
 
 \subsection{Interval arithmetic}\label{app:interval}
-Integers $\mathrm{lo}\le\mathrm{hi}$ \emph{enclose} $x$ at scale $2^{-b}$ if $\mathrm{lo}\le2^bx\le\mathrm{hi}$. Sums are exact; products and divisions are rounded outward, so every algorithm composed of these operations maps enclosures to enclosures. An enclosure is \emph{reduced to a midpoint} at a coarser scale $2^{-b'}$ by rounding its endpoints outward and taking the floor of their mean $\mathrm{mid}$; if the rounded endpoints differ by at most $2$, then $|2^{b'}x-\mathrm{mid}|\le1$, and the algorithms check this condition at every reduction and fail otherwise. If $|X_i-\tilde X_i|\le1$ and $|Y_i-\tilde Y_i|\le1$ for $i\in\mathcal{J}$, then
+Integers $\mathrm{lo}\le\mathrm{hi}$ \emph{enclose} $x$ at scale $2^{-b}$ if $\mathrm{lo}\le2^bx\le\mathrm{hi}$.
+We add endpoints exactly and round products and quotients outward.
+To reduce an enclosure to a midpoint at a coarser scale, round the endpoints outward at that scale and take the floor of their mean.
+The algorithm checks that the new endpoints differ by at most two, so the midpoint error is at most one unit.
+For $|x-a|\le1$ and $|y-b|\le1$ we use
 \begin{equation}\label{eq:dot-err}
-  \Bigl|\sum_{i\in\mathcal{J}}X_iY_i-\sum_{i\in\mathcal{J}}\tilde X_i\tilde Y_i\Bigr|\;\le\;\sum_{i\in\mathcal{J}}|\tilde X_i|+\sum_{i\in\mathcal{J}}|\tilde Y_i|+|\mathcal{J}| .
+  |xy-ab|=|a(y-b)+(x-a)y|\le |a|+|b|+1 .
 \end{equation}
 Computation~\ref{comp:sos} is exact. In each cell we encode the real and imaginary coefficient lists of $C_{i,j}$ and $S_{i,j}$ in base $B=2^{64}$. For two such lists $u,v$, the product of $\sum_{\ell=0}^{35}u_\ell B^\ell$ and $\sum_{\ell=0}^{35}v_\ell B^{35-\ell}$ has coefficient $\sum_{d=0}^{35-m}u_{d+m}v_d$ at $B^{35+m}$. Adding and subtracting these products gives the real and imaginary parts of $\kappa_m$ at this position. Since the inputs have magnitude at most $2^{25}$, each combined coefficient has magnitude at most $36^2\cdot4\cdot2^{50}<2^{63}$. Adding $2^{63}$ in every position puts all digits in $[0,B)$, so they can be read off exactly. The kernel checks~\eqref{eq:sos-cond} one row of $64$ cells at a time.
 
@@ -932,7 +1125,7 @@ By~\eqref{eq:I-lag}, each term of~\eqref{eq:mu-tiger} is
   \Bigl|\sum_{i,j} \frac{c_{m+17,i,j}}{2^{24}}\, J_{n_1,|m|,i}\, J_{n_2,|1-m|,j}\Bigr|^2
   =\frac{2^{-48}\ \bigl|\sum_{i,j} c_{m+17,i,j}\, I_{n_1,|m|,i}\, I_{n_2,|1-m|,j}\bigr|^2}{\prod_{r=1}^{|m|}(n_1+r)\ \prod_{r=1}^{|1-m|}(n_2+r)} .
 \end{equation}
-For a fixed mode $m$, write $a_i,b_j$ for the two sets of midpoints at scale $2^{-192}$ and $C_{ij}$ for either the real or the imaginary part of $c_{m+17,i,j}$. In the units of the integer product, \eqref{eq:dot-err} bounds the error of $\sum_{i,j}C_{ij}a_i b_j$ by
+For a fixed mode $m$, write $a_i,b_j$ for the two sets of midpoints at scale $2^{-192}$ and $C_{ij}$ for either the real or the imaginary part of $c_{m+17,i,j}$. In the units of the integer product, summing~\eqref{eq:dot-err} with weights $|C_{ij}|$ bounds the error of $\sum_{i,j}C_{ij}a_i b_j$ by
 \[
   64\,\max_{i,j}|C_{ij}|\Bigl(\sum_i|a_i|+\sum_j|b_j|\Bigr)+\sum_{i,j}|C_{ij}|.
 \]
@@ -958,7 +1151,13 @@ By Lemma~\ref{lem:cell-hermite}, $g_{ij}=0$ unless $-17\le i-j\le18$. On this ba
  g_{ij}=\frac{(-1)^{n_1+n_2}n_1!\,n_2!}{2^{24}k!}
    \sum_{u,v=0}^{63}c_{m+17,u,v}\,I_{n_1,|m|,u}\,I_{n_2,|1-m|,v}.
 \]
-We enclose this sum as in Appendix~\ref{app:overlaps}, using the finer midpoints at scale $2^{-608}$. Dividing the integer endpoints by $2^{680}$ with outward rounding leaves $560$ fractional bits after accounting for $2^{-24}$. Since $n_1+n_2\le k$, the remaining divisor $k!/(n_1!n_2!)$ is an integer. The kernel checks integers $r_{ij},s_{ij}$ of magnitude at most $2^{520}$ against these enclosures, so that
+We enclose this sum as in Appendix~\ref{app:overlaps}, using the finer midpoints at scale $2^{-608}$. Dividing the integer endpoints by $2^{680}$ with outward rounding leaves $560$ fractional bits after accounting for $2^{-24}$. Since $n_1+n_2\le k$, the remaining divisor $k!/(n_1!n_2!)$ is an integer. For example, if $[\ell,h]$ encloses the signed real component at this stage, the test for the proposed midpoint $r_{ij}$ is
+\[
+ [\ell,h]\subseteq[(r_{ij}-1)D,(r_{ij}+1)D],\qquad
+ D=2^{48}k!/(n_1!n_2!).
+\]
+The factor $2^{48}$ converts from $560$ to $512$ fractional bits.
+We use the same test for the imaginary component $s_{ij}$ and check that both integers have magnitude at most $2^{520}$. Thus
 \[
  |2^{512}\RePart g_{ij}-r_{ij}|\le1,\qquad
  |2^{512}\ImPart g_{ij}-s_{ij}|\le1 .
@@ -981,7 +1180,7 @@ Each real or imaginary dot product in~\eqref{eq:energy-sm} thus multiplies a vec
 \[
   252\bigl(2^{722}+(2^{520}+1)2^{84}\bigr)\le 2^{731}.
 \]
-Dividing the inner sum by $2^{752}$ and rounding to the nearest integer gives $400$ fractional bits, with error at most one and magnitude at most $2^{520}$, as required for the outer sum. For the latter we divide by $2^{240}$ and round to the nearest integer, obtaining $800$ fractional bits with error at most $2^{509}$. We enlarge the two components by this error and divide outward by $2^{512}$. After squaring and adding, multiplication by the binomial factors and outward division by $(k+1)2^{448}$ yield the summand at scale $2^{-128}$.
+Dividing the inner sum by $2^{752}$ and rounding to the nearest integer gives $400$ fractional bits, with error at most $2^{731-752}+\tfrac12<1$ and magnitude at most $2^{520}$, as required for the outer sum. For the latter we divide by $2^{240}$ and round to the nearest integer, obtaining $800$ fractional bits with error at most $2^{731-240}+\tfrac12<2^{509}$. We enlarge the two components by this error and divide outward by $2^{512}$. After squaring and adding, multiplication by the binomial factors and outward division by $(k+1)2^{448}$ yield the summand at scale $2^{-128}$.
 
 As in Appendix~\ref{app:overlaps}, the kernel checks many values at once. For example, the inner sums for all $q$ occupy successive $1536$-bit positions of one integer. The size bounds keep these positions separate, even after adding the rounding offsets. The checks at degree $2k+1$ verify the coefficient recurrences, the inner products, and the partial sums over blocks of $p$ in~\eqref{eq:energy-sm}. Finally they test that each resulting interval for $d\le L_k$ lies in its proposed enclosure.
 
@@ -1075,9 +1274,37 @@ The final multiplication by $\widetilde P$ and division by $2^{80}$ add at most 
 \end{proof}
 
 \subsection{Taylor models on the circle}\label{app:taylor}
-Computations~\ref{comp:reg} and~\ref{comp:mean} are checked on dyadic subintervals $[\sigma_0-\varepsilon,\sigma_0+\varepsilon]$ of $[0,1]$ (listed in \path{Haagerup/ContourChecks/}). A \emph{Taylor model} of $g$ is a quadruple of integers $(\mathfrak{a}_0,\mathfrak{a}_1,\mathfrak{a}_2;\mathfrak{r})$ with $|2^{64}g(\sigma_0+\varepsilon u)-(\mathfrak{a}_0+\mathfrak{a}_1u+\mathfrak{a}_2u^2)|\le\mathfrak{r}$ for $u\in[-1,1]$. Sums are termwise; products are truncated to degree two, the discarded terms, the remainders and the roundings being added to the remainder; a reciprocal of a model with positive lower bound $\mathfrak{a}_{\min}:=\mathfrak{a}_0-|\mathfrak{a}_1|-|\mathfrak{a}_2|-\mathfrak{r}$ is a proposed quadratic $\mathfrak{p}$ with the remainder $\lceil2^{64}(|\mathfrak{d}|+\mathfrak{t})/\mathfrak{a}_{\min}\rceil$, where $(\mathfrak{d};\mathfrak{t})$ is a model of $1-g\,2^{-64}\mathfrak{p}$. Positivity is certified only by a positive lower bound $\mathfrak{a}_{\min}$. For Computation~\ref{comp:reg}, the upper left entries and determinants of $I\pm\RePart\Gamma_p$ (with $\varrho=r_{\mathrm{reg},p}$) are checked to be positive.
+The files in \path{Haagerup/ContourChecks/} partition $[0,1]$ into dyadic subintervals $[\sigma_0-\varepsilon,\sigma_0+\varepsilon]$.
+On each subinterval use the coordinate $u=(\sigma-\sigma_0)/\varepsilon$.
+A \emph{Taylor model} consists of an integer quadratic $\mathfrak a$ and an integer remainder $\mathfrak r\ge0$ such that
+\[
+  |2^{64}g(\sigma_0+\varepsilon u)-\mathfrak a(u)|\le \mathfrak r
+  \qquad(-1\le u\le1).
+\]
+We add models termwise. In a product we keep terms through degree two and include discarded terms, input errors and rounding errors in the new remainder.
+We certify positivity by checking
+$\mathfrak a_{\min}=\mathfrak a_0-|\mathfrak a_1|-|\mathfrak a_2|-\mathfrak r>0$.
 
-For Computation~\ref{comp:mean} and $p\in\{0,1,5\}$, with $\Gamma=\Gamma_p(t_\varrho(\sigma))$: (1) $(I\mp\Gamma)^{-1}$ are computed, after checking that $|\det(I\mp\Gamma)|^2$ are positive; (2) $\mathsf{G}_\pm:=\RePart((I\mp\Gamma)^{-1})-\beta I$ and $\sZ=\frac12(\mathsf{G}_++\mathsf{G}_-)$, checked positive definite; (3) $\sT=\mathsf{G}_-\sZ^{-1}\mathsf{G}_+$, checked positive definite, so $(\Gamma,\beta)$ is admissible; (4) $\sC_i$, $\sT+2\sE=\sZ+\sC_i\sZ^{-1}\sC_i$, and the determinants $\det(\sT+\beta I)$, $\det(\sT+2\sE+\beta I)$, checked positive; (5) a model $(\mathfrak{p};\mathfrak{r})$ of the reciprocal of $(1+\sigma^2)\Lambda_\beta(\Gamma)$. Then
+To enclose $1/g$, propose an integer quadratic $\mathfrak p$ and compute a model $(\mathfrak d,\mathfrak t)$ of the residual $1-g\,2^{-64}\mathfrak p$.
+Dividing by the lower bound for $g$ shows that $\mathfrak p$ is a model of the reciprocal with remainder
+\[
+ \left\lceil 2^{64}\frac{|\mathfrak d_0|+|\mathfrak d_1|+|\mathfrak d_2|+\mathfrak t}{\mathfrak a_{\min}}\right\rceil .
+\]
+
+For Computation~\ref{comp:reg}, take $\varrho=r_{\mathrm{reg},p}$.
+To prove $I\pm\RePart\Gamma_p$ positive definite, test the upper left entry and determinant of each matrix.
+For diagonal channels $2,3,4$ the tests reduce to $1\pm\RePart\gamma>0$ for the scalar $\gamma$ specified below.
+
+For Computation~\ref{comp:mean} take $\varrho=\varrho_p$ and $\Gamma=\Gamma_p(t_\varrho(\sigma))$.
+For $p\in\{0,1,5\}$ we first verify $|\det(I\mp\Gamma)|^2>0$ and compute both inverses.
+Write $\mathsf G_\pm=\RePart((I\mp\Gamma)^{-1})-\beta I=\sZ\pm\sC_r$.
+We check positive definiteness of $\sZ=(\mathsf G_++\mathsf G_-)/2$ and then of
+\[
+  \mathsf G_-\sZ^{-1}\mathsf G_+
+  =\sZ-\sC_r\sZ^{-1}\sC_r=\sT.
+\]
+This certifies admissibility. Using $\sT+2\sE=\sZ+\sC_i\sZ^{-1}\sC_i$, we also verify positive lower bounds for $\det(\sT+\beta I)$ and $\det(\sT+2\sE+\beta I)$.
+A reciprocal model $(\mathfrak p,\mathfrak r)$ for $1/((1+\sigma^2)\Lambda_\beta(\Gamma))$ now gives
 \begin{equation}\label{eq:leaf-int}
   \int_{\sigma_0-\varepsilon}^{\sigma_0+\varepsilon}\frac{d\sigma}{(1+\sigma^2)\,\Lambda_\beta(\Gamma_p(t_\varrho(\sigma)))}\;\le\;\frac{\varepsilon}{2^{64}}\Bigl(2\mathfrak{p}_0+\tfrac23\mathfrak{p}_2+2\mathfrak{r}\Bigr),
 \end{equation}
@@ -1138,7 +1365,7 @@ The following files connect the statements in the paper with the proofs and calc
 To check the proof with the pinned toolchain, run \texttt{lake exe cache get} and \texttt{lake build} in \path{anc/}.
 
 \subsection{What is trusted}
-Lean's kernel checks all eight computations. It verifies large tables one piece at a time by reducing closed integer expressions with \texttt{decide +kernel}. Auxiliary programs can supply intermediate values, but every such value used in the proof must pass the corresponding equality or inequality check.
+Lean's kernel checks every estimate the proof uses from the eight computations. It verifies large tables one piece at a time by reducing closed integer expressions with \texttt{decide +kernel}. Auxiliary programs can supply intermediate values, but every such value used in the proof must pass the corresponding equality or inequality check.
 
 The command
 \begin{quote}\ttfamily
@@ -1147,10 +1374,30 @@ lake env lean Axioms.lean | python3 check\_axioms.py
 checks the axiom report for all six public theorems and the supporting certificates listed in \path{Axioms.lean}. The only permitted axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It also requires \path{native.txt} to be empty. No result of \texttt{native\_decide} is assumed.
 
 \subsection{Differences between the paper and the formalization}
-The transfer lemma is stated with a center $c$ and residual bound $\delta<c$, concluding $\texttt{IsBound}\,(1/(c-\delta))$: Lemma~\ref{lem:transfer} combined with~\eqref{eq:budget-split}. $\Theta_{F,G}[\Gamma]$ is \texttt{HholPair}, the $\Gamma_p(t)$ are instances of \texttt{RtGen}, $\Lambda_\beta$ is \texttt{gaussDenominator}, and $\Om$ is replaced by the conclusion of Lemma~\ref{lem:kerpos} (\texttt{KerPos}). The smoothing~\eqref{eq:smooth-map} integrates over $\gCC$ with an unused coordinate. Lemma~\ref{lem:adm-omega} is not formalized: the formal Lemma~\ref{lem:schur} assumes only $\beta>0$ and $\sZ,\sT$ positive definite. Lemma~\ref{lem:proj} is the private lemma \texttt{map\_pairProj}; \texttt{phase\_bivarKernel\_eq} is stated for $Q=0$ only; the formal \texttt{energy} sums over all multi-indices of the bidegree (equivalent by Lemma~\ref{lem:charge}); in Lemma~\ref{lem:maxprinc} the formal proof uses the maximum modulus principle for $\exp(\pm v^{\mathsf{T}}\Gamma(t)v)$; the Laguerre polynomials carry the sign $(-1)^n$. Propositions~\ref{prop:nogo}, \ref{prop:phase-ceiling} and~\ref{prop:unimodular} and the numerical values of Remark~\ref{rem:W-tig} and Section~\ref{sec:remarks} are not formalized.
+\emph{Transfer and the certificate.}
+Lean combines Lemma~\ref{lem:transfer} with~\eqref{eq:budget-split}.
+For a center $c$ and residual bound $\delta<c$, it concludes $\texttt{IsBound}\,(1/(c-\delta))$.
+In Computation~\ref{comp:rat}(4), Lean checks the upper bound on the total allowance.
+The exact equality in~\eqref{eq:cert-consts} can also be checked with \path{01_certificate_arithmetic.py}.
+
+\emph{Gaussian channels.}
+Lemma~\ref{lem:proj} is the private lemma \texttt{map\_pairProj}.
+The formal \texttt{energy} sums over all multi-indices of a given bidegree, which is equivalent by Lemma~\ref{lem:charge}.
+The phase identity \texttt{phase\_bivarKernel\_eq} specializes to $Q=0$.
+The smoothing in~\eqref{eq:smooth-map} integrates over $\gCC$ with one unused coordinate.
+The formal Laguerre polynomials carry the sign $(-1)^n$.
+
+\emph{Continuation.}
+The names for $\Theta_{F,G}[\Gamma]$, $\Gamma_p(t)$ and $\Lambda_\beta$ are \texttt{HholPair}, \texttt{RtGen} and \texttt{gaussDenominator}.
+Lean uses the conclusion of Lemma~\ref{lem:kerpos} (\texttt{KerPos}) in place of membership in $\Om$.
+For Lemma~\ref{lem:maxprinc} it applies the maximum modulus principle to $\exp(\pm v^{\mathsf T}\Gamma(t)v)$.
+The pointwise bound uses $\beta>0$ and positive definiteness of $\sZ,\sT$ directly, so the formal proof does not need Lemma~\ref{lem:adm-omega}.
+
+\emph{Scope.}
+The motivational results in Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}, the numerical illustrations in Remarks~\ref{rem:W-tig} and~\ref{rem:cancel}, and Section~\ref{sec:remarks} are outside the formal proof.
 
 \section*{Use of AI tools}
-This work was carried out with substantial assistance from large language model systems: Claude (Anthropic), GPT (OpenAI), and Gemini (Google). Working under the author's direction, these systems contributed to the proof strategy, to the numerical search for the certificate, to the Lean formalization, and to the text of this paper. Every step of the proof of Theorem~\ref{thm:main}, including the eight finite computations of Section~\ref{sec:computations}, is formalized in Lean~4 with Mathlib. Appendix~\ref{app:lean} describes how to verify the proofs and audit their axioms. The numerical search that produced the certificate is independent of its verification and is recorded in \url{https://github.com/agalatan/grothendieck-lean}~\cite{Gal26}. AI systems are not authors of this paper; the author takes full responsibility for its content.
+This work was carried out with substantial assistance from large language model systems: Claude (Anthropic), GPT (OpenAI), and Gemini (Google). Working under the author's direction, these systems contributed to the proof strategy, to the numerical search for the certificate, to the Lean formalization, and to the text of this paper. Lean~4 with Mathlib verifies Theorem~\ref{thm:main}, including the estimates required from all eight computations in Section~\ref{sec:computations}. Appendix~\ref{app:lean} describes how to verify the proofs and audit their axioms. The numerical search that produced the certificate is independent of its verification and is recorded in \url{https://github.com/agalatan/grothendieck-lean}~\cite{Gal26}. AI systems are not authors of this paper; the author takes full responsibility for its content.
 
 {\footnotesize
 \begin{thebibliography}{99}

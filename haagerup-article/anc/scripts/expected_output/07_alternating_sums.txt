@@ -43,7 +43,7 @@ The ceiling W(H) = sum_p w_p W(h^(p)) of the mixture
 ----------------------------------------------------
   from the enclosures above:  W(H) in [0.711975171735200, 0.711975302412106]
   from the paper's three rounded bounds (0.7119200; gamma-dagger < 0.711958683; 0.712901282245):
-      W(H) < 0.711975480275656
+      W(H) < 0.711975480275699
   [ok] (interval) W(H) < 0.711975481 (paper)
   c - delta = 0.711967553274152
   [ok] (exact) 0.711967553 < c - delta

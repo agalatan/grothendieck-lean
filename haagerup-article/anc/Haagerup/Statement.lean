@@ -18,16 +18,16 @@ and (1.4) of the article. For a complex `m × n` matrix `A`:
 * `IsBound K`: `V(A) ≤ K * C(A)` for all `m`, `n` and all `A`;
 * `complexGrothendieckConstant = K_G^ℂ = sInf {K | IsBound K}`;
 * Haagerup's integral `gammaDagger = γ† = ∫₀^{π/2} cos² t / √(1 + sin² t) dt` (`= 0.711958659778…`); Haagerup's value
-  is `1 / gammaDagger = 1.404575934664…`.
+  is `1 / gammaDagger = 1.404575934663…`.
 
 The file imports only Mathlib and can be read alone. Remarks on the definitions:
 
 * The article defines `C(A)` and `V(A)` with `|εᵢ| ≤ 1` and `‖xᵢ‖ ≤ 1`, in an arbitrary Hilbert space, and notes that
   the suprema do not change under the restrictions made here (convexity; only the span of the vectors matters).
-* `sSup` and `sInf` of real sets are the supremum and the infimum only for nonempty bounded sets. All sets here are
-  such: the two sets of values are nonempty and bounded above by `∑ᵢⱼ |aᵢⱼ|` (`scalarValues_bddAbove`,
-  `vectorValues_bddAbove`, `vectorValues_nonempty` in `Haagerup/Transfer.lean`); the set of bounds is bounded below
-  (`bounds_bddBelow`, proved here) and nonempty (`Haagerup.isBound` in `Haagerup.lean`).
+* For `sSup` we need a nonempty set bounded above. Both sets of values are nonempty and bounded above
+  by `∑ᵢⱼ |aᵢⱼ|` (see `scalarValues_bddAbove`, `vectorValues_bddAbove` and `vectorValues_nonempty` in
+  `Haagerup/Transfer.lean`). For `sInf` we need a nonempty set bounded below. The set of admissible
+  bounds contains `1.40456` (`Haagerup.isBound` in `Haagerup.lean`) and has lower bound `1` (below).
 
 Besides the definitions the file proves three elementary facts: every bound is at least `1` (`one_le_of_isBound`),
 so the set of bounds is bounded below (`bounds_bddBelow`), and a number above a bound is a bound (`IsBound.mono`).
@@ -97,9 +97,9 @@ theorem one_le_of_isBound {K : ℝ} (hK : IsBound K) : 1 ≤ K := by
     linarith
   nlinarith [mul_le_mul_of_nonneg_left hS_le hK0]
 
-/-- The set of Grothendieck bounds is bounded below (by `0`), so its infimum is the greatest lower bound. -/
+/-- The set of Grothendieck bounds is bounded below by `1`, so its infimum is the greatest lower bound. -/
 theorem bounds_bddBelow : BddBelow {K | IsBound K} :=
-  ⟨0, fun _ hK => zero_le_one.trans (one_le_of_isBound hK)⟩
+  ⟨1, fun _ hK => one_le_of_isBound hK⟩
 
 /-- A number above a Grothendieck bound is a Grothendieck bound. -/
 theorem IsBound.mono {K K' : ℝ} (hK : IsBound K) (h : K ≤ K') : IsBound K' :=

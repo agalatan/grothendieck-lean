@@ -32,6 +32,7 @@ from common import Report, dec, dec_dn, dec_up, sci, sci_dn, sci_up
 
 # Bounds quoted in the paper's text, against which the computed enclosures are compared.
 QUOTED = {
+    "gamma-dagger upper": Fraction(711958683, 10 ** 9),
     "W smoothed upper": Fraction(7119200, 10 ** 7),                    # W < 0.7119200 for channels 0, 1, 5
     "W reflected lower": Fraction(712901282238, 10 ** 12),             # 0.712901282238 < W
     "W reflected upper": Fraction(712901282245, 10 ** 12),             #                  W < 0.712901282245
@@ -117,8 +118,8 @@ def main() -> int:
     direct_lo = sum(w[p] * best[p][0] for p in range(6))
     direct_hi = sum(w[p] * best[p][1] for p in range(6))
     rep.info(f"  from the enclosures above:  W(H) in [{dec_dn(direct_lo, 15)}, {dec_up(direct_hi, 15)}]")
-    enc14 = common.gamma_dagger_enclosure()
-    paper = ((w[0] + w[1] + w[5]) * QUOTED["W smoothed upper"] + w[2] * enc14["upper"]
+    assert g_hi < QUOTED["gamma-dagger upper"]
+    paper = ((w[0] + w[1] + w[5]) * QUOTED["W smoothed upper"] + w[2] * QUOTED["gamma-dagger upper"]
              + (w[3] + w[4]) * QUOTED["W reflected upper"])
     rep.info("  from the paper's three rounded bounds (0.7119200; gamma-dagger < 0.711958683; 0.712901282245):")
     rep.info(f"      W(H) < {dec_up(paper, 15)}")
