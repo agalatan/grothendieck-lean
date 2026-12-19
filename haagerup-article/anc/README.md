@@ -142,7 +142,6 @@ took about 55 minutes to compile the package on Ubuntu.
 [`Axioms.lean`](Axioms.lean) lists the main bounds, the supporting results including Section 9, and the finite certificates.
 [`check_axioms.py`](check_axioms.py) rejects missing reports, any axiom outside
 `propext`, `Classical.choice` and `Quot.sound`, and any entry in [`native.txt`](native.txt).
-The comment about native evaluation in the pinned `lakefile.toml` describes an earlier version.
 Lean computes candidate integers during elaboration. The kernel checks their defining relations with
 `decide +kernel`. A mistake in a candidate can cause the build to fail, but cannot certify a false inequality.
 

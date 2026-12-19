@@ -21,7 +21,7 @@ the smoothed map (Appendix A.4, The energies of `f_sm`). No square roots occur i
 * `modeOverlap creArr cimArr (m + 17) n₁ n₂`: the sum
   `∑_{i,j} (c_{m+17,i,j} / 2²⁴) * cellLagInt |m| n₁ i * cellLagInt |1-m| n₂ j` of Lemma 4.4.
 * `muTigOf creArr cimArr n`: the right-hand side of equation (4.6), which is the overlap `μ_n(F)` of the cell map.
-* `gScaled creArr cimArr n k l`: the number `t_{k,l} / n!` of equation (A.5).
+* `gScaled creArr cimArr n k l`: the unrotated scaled coefficient `g_{k,l}` of Appendix A.4 (before equation (A.5)).
 
 ## Main results
 
@@ -1074,8 +1074,8 @@ theorem tig_bivarKernel_eq {creArr cimArr qreArr qimArr : Array Int}
 
 /-! ### 5. The energies of the smoothed map: `smoothed_energy_eq` -/
 
-/-- The number `t_{j₁,j₂} / k!` of equation (A.5) of the article, where
-`t_{j₁,j₂} = ⟨:z^(j₁, j₂, k+1-j₁, k-j₂):, F⟩` for the cell map `F` (`integral_H2_cellFn_eq_gScaled`). With
+/-- The unrotated scaled coefficient `g_{j₁,j₂}` of Appendix A.4 of the article (entering equation (A.5)),
+namely `⟨:z^(j₁, j₂, k+1-j₁, k-j₂):, F⟩ / k!` for the cell map `F` (`integral_H2_cellFn_eq_gScaled`). With
 `m = j₁ - j₂`, `n₁ = min(j₁, j₂)`, `n₂ = min(k+1-j₁, k-j₂)` and `k₀ = (|m| + |1-m| - 1) / 2`, it is
 `modeOverlap (m + 17) n₁ n₂ / (binom(n₁+n₂, n₁) * (n₁+n₂+1)⋯(n₁+n₂+k₀))` if `-17 ≤ m ≤ 18`, and `0` otherwise. -/
 def gScaled (creArr cimArr : Array Int) (k j1 j2 : ℕ) : ℂ :=

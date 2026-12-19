@@ -3,14 +3,14 @@
 # A self-contained Lake package: it depends on Mathlib only, at the version pinned below and in
 # `lake-manifest.json`, with the Lean version of `lean-toolchain`.
 #
-#   lake exe cache get              # Mathlib's compiled files
-#   lake build                      # every module of the two libraries below
-#   lake env lean Axioms.lean       # the axioms of the six public theorems
+#   lake exe cache get                                   # Mathlib's compiled files
+#   lake build --wfail                                   # every module of the two libraries below
+#   lake env lean Axioms.lean | python3 check_axioms.py  # audit the axiom report (standard axioms only)
 #
 # `HaagerupKernel` holds the executable checkers (integer and interval arithmetic; no Mathlib import);
 # `Haagerup` holds the mathematics, the certificate data and the theorems (`Haagerup.lean`).
-# The checkers are ordinary modules, not `precompileModules`: the kernel evaluates them in the `decide +kernel`
-# checks, and the four `native_decide` facts (`native.txt`) run them in Lean's own evaluator, so the build needs no
+# The checkers are ordinary modules, not `precompileModules`: Lean's kernel evaluates them directly via
+# `decide +kernel`, with no `native_decide` assumptions (`native.txt` is empty), so the build needs no
 # C compiler.
 name = "haagerup"
 defaultTargets = ["HaagerupKernel", "Haagerup"]

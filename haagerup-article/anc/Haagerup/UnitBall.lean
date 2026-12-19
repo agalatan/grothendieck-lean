@@ -11,7 +11,9 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 A row and a column have separate extra coordinates. This makes their
 norms one without changing any cross inner product. The finitely many
 padded vectors span a finite-dimensional space, even for an arbitrary
-ambient complex inner product space.
+ambient complex inner product space. For the companion scalar unit-disk
+reduction in (1.1), see `Haagerup.norm_pairing_le_scalarOpt` in
+`Haagerup/ChaosRealise.lean`.
 -/
 
 set_option warningAsError true
