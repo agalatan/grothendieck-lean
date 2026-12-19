@@ -20,7 +20,7 @@ shared ingredients of Appendix A.4 (the energies of the smoothed map).
    boundary terms (`f0AndBdy0_sound`), the recurrences (A.3), and `lagTable1024_sound`: the table `lagTable1024`
    encloses `I_{n,α,i}` for `α ≤ 18`, `n ≤ 250`, `i < 64`.
 4. Reduction to midpoints (`midpoint_err_le_one`, `toMid_sound_lag`), the error (A.1) of a dot product of midpoints
-   (`dotMidErr`), the table of binomial coefficients, and `modeOverlapsAt_sound`: steps (1)–(3) of Appendix A.3.
+   (`dotMidErr`), and `modeOverlapsAt_sound`: steps (1)–(3) of Appendix A.3.
 5. `mem_muTigOf`, the soundness of Computation 2 (overlaps): if `tigMuCheck creArr cimArr tigMuList = true`, the
    `k`-th interval of `tigMuList` contains the overlap `muTigOf creArr cimArr k` for every `k < 251`.
 As in `CellHermite.lean`, the polynomials are `rTilde n α = (-1)ⁿ L_n^{(α)}`, and the integrals are written in the
@@ -881,7 +881,7 @@ theorem lagTable1024_sound {a n i : ℕ} (ha : a < 19) (hn : n ≤ 250) (hi : i 
     (fun m hm => by simpa using hbm1 m hm) hb0
   exact hout.2 n (by omega) i hi
 
-/-! ### 4. Midpoint, Dot-Product, Binomial, and `modeOverlapsAt` Soundness -/
+/-! ### 4. Midpoint, Dot-Product, and `modeOverlapsAt` Soundness -/
 
 lemma sqIntIval_sound {x : ℝ} {lo hi : ℤ} (hlo : (lo : ℝ) ≤ x) (hhi : x ≤ (hi : ℝ)) :
     ((sqIntIval lo hi).1 : ℝ) ≤ x ^ 2 ∧ x ^ 2 ≤ ((sqIntIval lo hi).2 : ℝ) := by
@@ -1087,59 +1087,6 @@ private lemma bilinear_midpoint_error
         push_cast
         simp only [sumInt_cast, habs_int, M]
         ring
-
-private lemma binomRowsLoop_sound :
-    ∀ (rem n : ℕ) (cur : Array ℕ) (acc : Array (Array ℕ)),
-      acc.size = n + 1 →
-      cur.size = n + 1 →
-      (∀ m ≤ n, ∀ k ≤ m, (acc.getD m #[]).getD k 0 = m.choose k) →
-      (∀ k ≤ n, cur.getD k 0 = n.choose k) →
-      let out := binomRowsLoop rem cur acc
-      out.size = n + 1 + rem ∧
-        ∀ m ≤ n + rem, ∀ k ≤ m, (out.getD m #[]).getD k 0 = m.choose k
-  | 0, n, _, acc, hsize, _, hacc, _ => by
-    simp only [binomRowsLoop, add_zero]
-    exact ⟨hsize, hacc⟩
-  | rem + 1, n, cur, acc, hsize, hcur_sz, hacc, hcur => by
-    simp only [binomRowsLoop]
-    set nxt := binomNextRow cur
-    have hnxt_sz : nxt.size = n + 2 := by simp [nxt, binomNextRow, hcur_sz]
-    have hnxt : ∀ k ≤ n + 1, nxt.getD k 0 = (n + 1).choose k := by
-      intro k hk
-      dsimp only [nxt]
-      rw [binomNextRow, array_ofFn_getD _ k 0 (by omega)]
-      dsimp only
-      simp only [hcur_sz]
-      rcases Nat.eq_zero_or_pos k with rfl | hk_pos
-      · simp
-      · rw [show (k == 0) = false from beq_false_of_ne hk_pos.ne']
-        by_cases hkn : k = n + 1
-        · subst hkn; simp
-        · rw [show (k == n + 1) = false from beq_false_of_ne hkn]
-          obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk_pos.ne'
-          change cur.getD j 0 + cur.getD (j + 1) 0 = (n + 1).choose (j + 1)
-          rw [hcur j (by omega), hcur (j + 1) (by omega), Nat.choose_succ_succ]
-    have hacc' : ∀ m ≤ n + 1, ∀ k ≤ m, ((acc.push nxt).getD m #[]).getD k 0 = m.choose k := by
-      intro m hm k hk
-      rcases Nat.of_le_succ hm with hle | rfl
-      · rw [array_push_getD_lt acc nxt #[] (by omega)]
-        exact hacc m hle k hk
-      · rw [array_push_getD_eq acc nxt #[] hsize]
-        exact hnxt k hk
-    have ih := binomRowsLoop_sound rem (n + 1) nxt (acc.push nxt) (by simp [hsize]) hnxt_sz hacc' hnxt
-    simpa [show n + 1 + rem = n + (rem + 1) by omega,
-      show n + 1 + 1 + rem = n + 1 + (rem + 1) by omega] using ih
-
-lemma getBinom_binomArr251 {n k : ℕ} (hn : n ≤ 251) (hk : k ≤ n) :
-    getBinom binomArr251 n k = n.choose k := by
-  have h0 : ∀ m ≤ 0, ∀ j ≤ m, (#[#[1]].getD m #[]).getD j 0 = m.choose j := by
-    intro m hm j hj; obtain rfl := Nat.le_zero.1 hm; obtain rfl := Nat.le_zero.1 hj; rfl
-  have hc0 : ∀ j ≤ 0, (#[1] : Array ℕ).getD j 0 = (0 : ℕ).choose j := by
-    intro j hj; obtain rfl := Nat.le_zero.1 hj; rfl
-  have hb := (binomRowsLoop_sound 251 0 #[1] #[#[1]] rfl rfl h0 hc0).2 n (by omega) k hk
-  unfold getBinom binomArr251
-  generalize binomRowsLoop 251 #[1] #[#[1]] = tbl at hb ⊢
-  exact hb
 
 private theorem sumInt_congr_lt {n : ℕ} {f g : ℕ → ℤ} (h : ∀ i < n, f i = g i) :
     sumInt n f = sumInt n g := by

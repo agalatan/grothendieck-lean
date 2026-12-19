@@ -170,7 +170,7 @@ def lagTable1024 : Array (Array (Array (Int × Int))) :=
     let bdym1 := Array.replicate 65 (0, 0)
     lagRecLoop a 250 0 j0 bdym1 bdy0 #[j0]
 
-/-! ### 3. Binomial coefficients, rising factorials, and the shared evaluator `modeOverlapsAt` -/
+/-! ### 3. Rising factorials and the shared evaluator `modeOverlapsAt` -/
 
 /-- Rising factorial `∏_{r=1}^a (n + r) = (n + a)! / n!`. -/
 def risingFact (n : Nat) : Nat → Nat
@@ -187,29 +187,6 @@ def risingFact (n : Nat) : Nat → Nat
 def sumIval : Nat → (Nat → Ival) → Ival
   | 0, _ => zeroI
   | n + 1, f => addI (sumIval n f) (f n)
-
-/-- Next row of Pascal's triangle (`prev` has length `d`, output has length `d + 1`). -/
-def binomNextRow (prev : Array Nat) : Array Nat :=
-  let d := prev.size
-  Array.ofFn fun (j : Fin (d + 1)) =>
-    if j.val == 0 then 1
-    else if j.val == d then 1
-    else prev.getD (j.val - 1) 0 + prev.getD j.val 0
-
-/-- Append the next `n` rows of Pascal's triangle to `acc`, `cur` being the last row computed. -/
-def binomRowsLoop : Nat → Array Nat → Array (Array Nat) → Array (Array Nat)
-  | 0, _, acc => acc
-  | rem + 1, cur, acc =>
-    let nxt := binomNextRow cur
-    binomRowsLoop rem nxt (acc.push nxt)
-
-/-- Exact binomial table `binomArr251[n][k] = n.choose k` for `0 ≤ k ≤ n ≤ 251`. -/
-def binomArr251 : Array (Array Nat) :=
-  binomRowsLoop 251 #[1] #[#[1]]
-
-/-- The entry `(n, k)` of a table of binomial coefficients, `0` outside the table. -/
-@[inline] def getBinom (tbl : Array (Array Nat)) (n k : Nat) : Nat :=
-  (tbl.getD n #[]).getD k 0
 
 /-- Shared midpoint-radius evaluator for `modeOverlap(idxM, n1, n2)`:
 divides `lagTable1024` by `shLag` and divides the `(creArr, cimArr)` bilinear product by `shDot`. -/
