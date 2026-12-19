@@ -635,7 +635,8 @@ private lemma conj_phaseOf_mul (b : ℂ) : conj (phaseOf b) * b = ((‖b‖ : �
   · have hn : ((‖b‖ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 h
     rw [map_div₀, Complex.conj_ofReal]; field_simp; rw [mul_comm, Complex.mul_conj', sq]
 
-private lemma norm_pairing_le_scalarOpt {m n : ℕ} (A : Fin m → Fin n → ℂ)
+/-- Restricting the scalar supremum in (1.1) to the unit circle loses nothing. -/
+theorem norm_pairing_le_scalarOpt {m n : ℕ} (A : Fin m → Fin n → ℂ)
     {ε : Fin m → ℂ} {δ : Fin n → ℂ} (hε : ∀ i, ‖ε i‖ ≤ 1) (hδ : ∀ j, ‖δ j‖ ≤ 1) :
     ‖∑ i, ∑ j, A i j * (conj (ε i) * δ j)‖ ≤ scalarOpt A := by
   have hsum_le : ∀ {ι : Type} (s : Finset ι) (e b : ι → ℂ), (∀ i, ‖e i‖ ≤ 1) →

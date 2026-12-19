@@ -5,21 +5,17 @@ Arithmetic : interval, with exact rational endpoints (`fractions.Fraction`); sta
 Paper      : the subsection "The alternating ceiling" (W(h) = sum_k (-1)^k h_k >= D(h)), the end of the
              subsections "The reflected pair" and "The smoothed map" (the enclosures of W), and "How close the
              certificate is to its ceiling" in the last section.
-Lean       : these numbers explain the construction and are NOT used in the proof of the main theorem; the Lean
-             package does not state them.  What they rest on is in the package: the certified intervals
-             (`Haagerup.Data.tig_mu_ok`, `Haagerup.Data.tcell_rows_ok`) and the tail allowances tau_p (the tail
-             bounds inside `Haagerup.isBound_cert`).
+Lean       : Haagerup.channel_ceilings and Haagerup.certificate_ceiling use the packed heads.
+             Here exact rational interval arithmetic gives a second, more precise calculation.
 Runtime    : about 10 to 30 seconds.
-Prints     : enclosures of S_250, of W for each channel and of W(H), each next to the bound that the paper
-             quotes, and one line per check.
+Prints     : enclosures of S_250, W for each channel, and W(H).
 
 For each channel p the head sum  sum_{k=0}^{250} (-1)^k h_k^(p)  is enclosed with `common.channel_head` (exact
 interval arithmetic on the certified tables), and |sum_{k>250} (-1)^k h_k^(p)| <= sum_{k>250} |h_k^(p)| <= tau_p.
 So  W(h^(p)) in [head_lo - tau_p, head_hi + tau_p].  The enclosure of W holds given the Lean theorems above;
 this script does not re-derive the tables or the tails (04 and 06 recompute them numerically).
 
-The values compared with are the bounds quoted in the paper's text (QUOTED below); the computed enclosures come
-from the Lean data.
+The reference bounds below also check the extra digits obtained by this independent calculation.
 """
 import sys
 
@@ -30,8 +26,8 @@ from fractions import Fraction
 import common
 from common import Report, dec, dec_dn, dec_up, sci, sci_dn, sci_up
 
-# Bounds quoted in the paper's text, against which the computed enclosures are compared.
-QUOTED = {
+# Independent interval targets and the two bounds on the mixture in Section 9.2.
+TARGET = {
     "gamma-dagger upper": Fraction(711958683, 10 ** 9),
     "W smoothed upper": Fraction(7119200, 10 ** 7),                    # W < 0.7119200 for channels 0, 1, 5
     "W reflected lower": Fraction(712901282238, 10 ** 12),             # 0.712901282238 < W
@@ -39,7 +35,7 @@ QUOTED = {
     "W reflected upper, channel 3": Fraction(7129013931, 10 ** 10),    # from tau_3 alone: W < 0.7129013931
     "W reflected excess": (Fraction(942622, 10 ** 9), Fraction(942623, 10 ** 9)),   # W - gamma-dagger = 9.42622...e-4
     "ceiling gap": Fraction(8, 10 ** 6),                               # W(H) - (c - delta) < 8e-6
-    "W(H) upper": Fraction(711975481, 10 ** 9),                        # W(H) < 0.711975481
+    "W(H) upper": Fraction(711975455, 10 ** 9),                        # W(H) < 0.711975455
     "slope lower": Fraction(711967553, 10 ** 9),                       # 0.711967553 < c - delta
 }
 
@@ -58,7 +54,7 @@ def main() -> int:
     s_lo, s_hi = Fraction(lo, common.SCALE), Fraction(hi, common.SCALE)
     rep.info(f"  S_250 in [{dec_dn(s_lo, 24)}, {dec_up(s_hi, 24)}]")
     rep.info(f"  S_250 - gamma-dagger in [{sci_dn(s_lo - g_hi, 8)}, {sci_up(s_hi - g_lo, 8)}]")
-    rep.check("interval", "S_250 > gamma-dagger + 9.429e-4 (as stated in the paper)",
+    rep.check("interval", "S_250 > gamma-dagger + 9.429e-4 (direct head)",
               s_lo - g_hi > Fraction(9429, 10 ** 7))
     mid = [Fraction(a + b, 2 * common.SCALE) for a, b in mu]
     s_abs = sum(abs(x) for x in mid[1:])
@@ -88,24 +84,24 @@ def main() -> int:
     sm_lo, sm_hi = max(W[p][0] for p in common.SMOOTHED), min(W[p][1] for p in common.SMOOTHED)
     rep.check("interval", "channels 0, 1, 5 (same map, P(-1) = Q(-1) = 1) have one common value of W: their "
                           f"enclosures intersect in [{dec_dn(sm_lo, 12)}, {dec_up(sm_hi, 12)}]", sm_lo <= sm_hi)
-    rep.check("interval", f"W < {dec(QUOTED['W smoothed upper'], 7)} for channels 0, 1, 5 (paper), and this is "
+    rep.check("interval", f"W < {dec(TARGET['W smoothed upper'], 7)} for channels 0, 1, 5 (direct intervals), and this is "
                           "below gamma-dagger",
-              all(W[p][1] < QUOTED["W smoothed upper"] for p in common.SMOOTHED)
-              and QUOTED["W smoothed upper"] < g_lo)
+              all(W[p][1] < TARGET["W smoothed upper"] for p in common.SMOOTHED)
+              and TARGET["W smoothed upper"] < g_lo)
     rep.info(f"  gamma-dagger - W(smoothed) in [{sci_dn(g_lo - sm_hi, 6)}, {sci_up(g_hi - sm_lo, 6)}]")
     rf_lo, rf_hi = max(W[p][0] for p in common.REFLECTED), min(W[p][1] for p in common.REFLECTED)
     rep.check("interval", "channels 3, 4 (R(-1) = 1) have one common value of W: their enclosures intersect in "
                           f"[{dec_dn(rf_lo, 15)}, {dec_up(rf_hi, 15)}]", rf_lo <= rf_hi)
-    rep.check("interval", f"{dec(QUOTED['W reflected lower'], 12)} < W < {dec(QUOTED['W reflected upper'], 12)} "
-                          "for channel 4 (paper)",
-              QUOTED["W reflected lower"] < W[4][0] and W[4][1] < QUOTED["W reflected upper"])
+    rep.check("interval", f"{dec(TARGET['W reflected lower'], 12)} < W < {dec(TARGET['W reflected upper'], 12)} "
+                          "for channel 4 (direct intervals)",
+              TARGET["W reflected lower"] < W[4][0] and W[4][1] < TARGET["W reflected upper"])
     rep.info(f"  W(reflected) - gamma-dagger in [{sci_dn(W[4][0] - g_hi, 8)}, {sci_up(W[4][1] - g_lo, 8)}]")
-    ex_lo, ex_hi = QUOTED["W reflected excess"]
-    rep.check("interval", "W - gamma-dagger = 9.42622...e-4 for channels 3, 4 (paper)",
+    ex_lo, ex_hi = TARGET["W reflected excess"]
+    rep.check("interval", "W - gamma-dagger = 9.42622...e-4 for channels 3, 4 (direct intervals)",
               ex_lo < W[4][0] - g_hi and W[4][1] - g_lo < ex_hi)
-    rep.check("interval", f"the tail bound of channel 3 alone gives W < {dec(QUOTED['W reflected upper, channel 3'], 10)} "
-                          f"(paper), and not W < {dec(QUOTED['W reflected upper'], 12)}",
-              QUOTED["W reflected upper"] < W[3][1] < QUOTED["W reflected upper, channel 3"])
+    rep.check("interval", f"the tail bound of channel 3 alone gives W < {dec(TARGET['W reflected upper, channel 3'], 10)} "
+                          f"and does not establish W < {dec(TARGET['W reflected upper'], 12)}",
+              TARGET["W reflected upper"] < W[3][1] < TARGET["W reflected upper, channel 3"])
     sigma = common.poly_eval(par["p2Q"], Fraction(-1))
     rep.info(f"  channel 2: sigma = P_2(-1) = {dec(sigma, 12)}; W = sum_m (-1)^m r_m sigma^(2m+1)")
     rep.check("interval", "|W| <= gamma-dagger for channel 2", -g_lo <= W[2][0] and W[2][1] <= g_lo)
@@ -118,29 +114,32 @@ def main() -> int:
     direct_lo = sum(w[p] * best[p][0] for p in range(6))
     direct_hi = sum(w[p] * best[p][1] for p in range(6))
     rep.info(f"  from the enclosures above:  W(H) in [{dec_dn(direct_lo, 15)}, {dec_up(direct_hi, 15)}]")
-    assert g_hi < QUOTED["gamma-dagger upper"]
-    paper = ((w[0] + w[1] + w[5]) * QUOTED["W smoothed upper"] + w[2] * QUOTED["gamma-dagger upper"]
-             + (w[3] + w[4]) * QUOTED["W reflected upper"])
-    rep.info("  from the paper's three rounded bounds (0.7119200; gamma-dagger < 0.711958683; 0.712901282245):")
-    rep.info(f"      W(H) < {dec_up(paper, 15)}")
-    rep.check("interval", f"W(H) < {dec(QUOTED['W(H) upper'], 9)} (paper)", paper < QUOTED["W(H) upper"]
-              and direct_hi < QUOTED["W(H) upper"])
+    assert g_hi < TARGET["gamma-dagger upper"]
+    # In the paper, each alternating head is within 17 units of its centre, at scale 10^-8.
+    centres = [71191988, 71191988, 71112804, 71290128, 71290128, 71191988]
+    packed_upper = sum(w[p] * (Fraction(centres[p] + 17, 10**8) + tau[p]) for p in range(6))
+    rep.check("interval", "all six individual enclosures fit the bounds from the packed heads",
+              all(Fraction(b - 17, 10**8) - tau[p] <= W[p][0] <= W[p][1]
+                  <= Fraction(b + 17, 10**8) + tau[p] for p, b in enumerate(centres)))
+    rep.info(f"  from the six head bounds and tails: W(H) <= {dec_up(packed_upper, 15)}")
+    rep.check("interval", f"W(H) < {dec(TARGET['W(H) upper'], 9)} (Section 9.2)",
+              direct_hi <= packed_upper < TARGET["W(H) upper"])
     slope = par["cCertQ"] - par["deltaCertQ"]
     rep.info(f"  c - delta = {dec(slope, 15)}")
-    rep.check("exact", f"{dec(QUOTED['slope lower'], 9)} < c - delta", QUOTED["slope lower"] < slope)
-    rep.check("exact", f"{dec(QUOTED['W(H) upper'], 9)} - {dec(QUOTED['slope lower'], 9)} = "
-                       f"{sci(QUOTED['W(H) upper'] - QUOTED['slope lower'], 3)} < 8e-6 (paper: the certified slope "
+    rep.check("exact", f"{dec(TARGET['slope lower'], 9)} < c - delta", TARGET["slope lower"] < slope)
+    rep.check("exact", f"{dec(TARGET['W(H) upper'], 9)} - {dec(TARGET['slope lower'], 9)} = "
+                       f"{sci(TARGET['W(H) upper'] - TARGET['slope lower'], 3)} < 8e-6 (paper: the certified slope "
                        "is within 8e-6 of the alternating sum)",
-              QUOTED["W(H) upper"] - QUOTED["slope lower"] < QUOTED["ceiling gap"])
+              TARGET["W(H) upper"] - TARGET["slope lower"] < TARGET["ceiling gap"])
     rep.check("interval", "c - delta <= W(H) (consistent with D(H) <= W(H)); "
                           f"W(H) - (c - delta) in [{sci_dn(direct_lo - slope, 6)}, {sci_up(direct_hi - slope, 6)}]",
               slope <= direct_lo)
-    rep.check("interval", f"max_p W(h^(p)) < {dec(QUOTED['W reflected upper'], 12)}: no mixture of these six "
+    rep.check("interval", f"max_p W(h^(p)) < {dec(TARGET['W reflected upper'], 12)}: no mixture of these six "
                           "channels has slope above it",
-              all(best[p][1] < QUOTED["W reflected upper"] for p in range(6)))
-    inv = 1 / QUOTED["W reflected upper"]
-    rep.info(f"  1 / 0.712901282245 = {dec(inv, 9)}")
-    rep.check("exact", "1 / 0.712901282245 > 1.40271: such mixtures give no bound below 1.40271 (paper)",
+              all(best[p][1] < TARGET["W reflected upper"] for p in range(6)))
+    inv = 1 / Fraction(7129015, 10**7)
+    rep.info(f"  1 / 0.7129015 = {dec(inv, 9)}")
+    rep.check("exact", "1 / 0.7129015 > 1.40271: such mixtures give no bound below 1.40271 (direct intervals)",
               inv > Fraction(140271, 10 ** 5))
     return rep.finish()
 

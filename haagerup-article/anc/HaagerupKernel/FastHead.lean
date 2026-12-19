@@ -48,7 +48,7 @@ operations on `Nat` literals that the kernel evaluates with arbitrary-precision 
 
 `Haagerup.head_residual_of_fastHeadOK` in `Haagerup/FastHeadSound.lean` proves that `fastHeadOK … = true` implies
 the bound (5.6) of Computation 4 (head) for all values of the overlaps and energies in the intervals of the two
-tables; this is Proposition A.3 (soundness of the head algorithm) of Appendix A.5, with larger error constants.
+tables; this is Proposition A.3 (soundness of the head algorithm) of Appendix A.5.
 
 -/
 

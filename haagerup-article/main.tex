@@ -65,7 +65,7 @@
 \date{November 2026, revised December 2026}
 \subjclass[2020]{Primary 46B28; Secondary 46B07, 60G15, 65G30, 68V20}
 \keywords{Grothendieck inequality, complex Grothendieck constant, Gaussian rounding, computer-assisted proof, formal verification, Lean}
-\hypersetup{pdftitle={Haagerup's Value Is a Strict Upper Bound for the Complex Grothendieck Constant},pdfauthor={Alin Galatan}}
+\hypersetup{pdfsubject={A certified bound for the complex Grothendieck constant},pdfkeywords={Grothendieck inequality, Haagerup, Gaussian rounding, Lean 4},pdftitle={Haagerup's Value Is a Strict Upper Bound for the Complex Grothendieck Constant},pdfauthor={Alin Galatan}}
 
 \thanks{As of 19 December 2026, the broader Lean development at \url{https://github.com/agalatan/grothendieck-lean} proves $1.402258124<\KGC\le1.4043353147$ using separate certificates. This paper gives a self-contained proof of the comparison with Haagerup's value.}
 \begin{document}
@@ -76,11 +76,13 @@ We prove that the complex Grothendieck constant satisfies
   \KGC \le 1.40456 < 1/\gd,\qquad
   \gd=\int_0^{\pi/2}\frac{\cos^2 t}{\sqrt{1+\sin^2 t}}\,dt .
 \]
-Haagerup~\cite[p.~202]{Haa87} suggested $1/\gd\approx1.404576$ as ``a perhaps more plausible candidate'' for the constant than his upper bound of approximately $1.404909$.
-For the polynomial preprocessors considered here, the alternating sum of the correlation coefficients limits what a mixture of Gaussian phase roundings can prove by our transfer argument.
-We exceed this limit by rounding two complex Gaussian coordinates and reflecting one coordinate on one side of the bilinear form.
-Combining six rounding schemes then cancels most of the higher-order terms.
-A Lean~4 proof verifies the bound, including the finite computations.
+Haagerup~\cite[p.~202]{Haa87} proposed $1/\gd$ as a candidate for the constant.
+We identify an obstruction to improving on this value by Gaussian phase rounding.
+For every polynomial preprocessor in our class, the alternating sum of the correlation coefficients is at most $\gd$, and this constraint persists under mixing.
+A map on two complex Gaussian coordinates, paired with its reflection in one coordinate, has a larger alternating sum.
+Its first two coefficients explain why reflection alone still falls short.
+We combine two channels from this pair with four others so that their nonlinear terms nearly cancel.
+Lean~4 verifies the bound, the obstructions and the finite computations using only the three standard axioms.
 \end{abstract}
 
 \maketitle
@@ -88,21 +90,35 @@ A Lean~4 proof verifies the bound, including the finite computations.
 \section{Introduction}
 
 \subsection{Grothendieck's inequality}
-Let $\mathbb{F}\in\{\R,\C\}$. For $m,n\ge1$ and $A=(A_{rs})\in\mathbb{F}^{m\times n}$ put
+For a complex $m\times n$ matrix $A=(A_{rs})$, with $m,n\ge1$, compare the two suprema
 \begin{equation}\label{eq:CV-def}
-  V(A) \;:=\; \sup_{\|u_r\| \le 1,\ \|v_s\| \le 1}\ \Bigl| \sum_{r=1}^m \sum_{s=1}^n A_{rs}\, \langle u_r, v_s \rangle \Bigr|,
+  V(A)=\sup_{\|u_r\|,\|v_s\|\le1}
+  \Bigl|\sum_{r,s}A_{rs}\langle u_r,v_s\rangle\Bigr|,
   \qquad
-  C(A) \;:=\; \sup_{|\epsilon_r| \le 1,\ |\delta_s| \le 1}\ \Bigl|\sum_{r=1}^m \sum_{s=1}^n A_{rs}\, \overline{\epsilon_r}\, \delta_s\Bigr|,
+  C(A)=\sup_{|\epsilon_r|,|\delta_s|\le1}
+  \Bigl|\sum_{r,s}A_{rs}\overline{\epsilon_r}\,\delta_s\Bigr|.
 \end{equation}
-where the first supremum is over vectors $u_r,v_s$ in a Hilbert space over $\mathbb{F}$ of arbitrary dimension and the second over scalars $\epsilon_r,\delta_s\in\mathbb{F}$. Grothendieck's inequality~\cite{Gro53} asserts that there is a constant $K<\infty$, independent of $m$, $n$ and $A$, such that
+In $V(A)$ the vectors lie in an arbitrary complex Hilbert space, with the inner product conjugate-linear in its first variable.
+In $C(A)$ the variables are complex scalars.
+
+We can restrict both suprema to unit norms.
+For scalars, maximize in one variable at a time on the boundary of the disk.
+For vectors, adjoin two orthogonal coordinates and replace
+\[
+ u_r\ \mapsto\ (u_r,\sqrt{1-\|u_r\|^2},0),\qquad
+ v_s\ \mapsto\ (v_s,0,\sqrt{1-\|v_s\|^2}).
+\]
+All cross inner products are unchanged.
+The new vectors span a finite-dimensional space, so unit vectors in $\C^N$ with $N\ge1$ suffice.
+
+The question is how much one gains by allowing vectors in place of scalars.
+Grothendieck's inequality~\cite{Gro53} says that a single finite constant $K$ suffices in
 \begin{equation}\label{eq:groth-def}
-  V(A) \;\le\; K\, C(A)\qquad\text{for every matrix } A ,
+  V(A)\le K\,C(A)\qquad\text{for every }m,n\ge1\text{ and every }A .
 \end{equation}
-and the least such $K$ is the Grothendieck constant $K_G^{\mathbb F}$ (see Pisier's survey~\cite{Pis12}).
-By convexity in each variable we may restrict to unit vectors and to scalars of modulus one.
-The vectors span a space of dimension at most $m+n$.
-Thus $V(A)$ is the supremum over all $N\ge1$ and unit vectors in $\mathbb F^N$, and $N=m+n$ already suffices.
-The table traces the upper bound in the complex case.
+The infimum of these constants is the complex Grothendieck constant $\KGC$.
+Replacing $\C$ by $\R$ defines $\KGR$ (see Pisier's survey~\cite{Pis12}).
+The table lists successive upper bounds for $\KGC$.
 \begin{center}\footnotesize
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -112,7 +128,7 @@ Year & Reference & Upper bound \\
 1978 & Pisier~\cite{Pis78} & $\KGC \le e^{1-\gamma} = 1.5262\ldots$ \\
 1987 & Haagerup~\cite{Haa87} & $\KGC \le 1/\gamma_H = 1.40490913\ldots$ \\
 Sep 2026 & Heilman, Jones, Malavolta~\cite{HJM26} & $\KGC < 1.404898554746$ \\
-Nov 2026 & \textbf{this paper (Theorem~\ref{thm:main})} & $\mathbf{\KGC \le 1.40456 < 1/\gd = 1.40457593\ldots}$ \\
+Nov 2026 & \textbf{this paper (Theorem~\ref{thm:main})} & $\mathbf{\KGC \le 1.40456 < 1/\gd \approx 1.404576}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -131,7 +147,7 @@ For a Gaussian pair $(X,Y)$ with \emph{real} correlation $t\in[-1,1]$ (Definitio
   \qquad
   r_k \;:=\; \frac{\pi}{4(k+1)}\binom{2k}{k}^{\!2} 16^{-k} .
 \end{equation}
-Here $r_0=\pi/4$ and $r_{k+1}/r_k=(2k+1)^2/(4(k+1)(k+2))$.
+Thus $r_0=\pi/4$ and $r_{k+1}/r_k=(2k+1)^2/(4(k+1)(k+2))$.
 Writing $\varphi^{-1}(u)=\sum_{k\ge0}b_k u^{2k+1}$ near zero, Haagerup obtained
 $\KGC\le1/\gamma_H=1.4049091327\ldots$, where $\gamma_H=0.7117898066\ldots$ solves
 $\sum_{k\ge0}|b_k|\gamma_H^{2k+1}=1$.
@@ -140,8 +156,8 @@ Since $r_k\ge0$ and $\sum_k r_k=\varphi(1)=1$, the series defines $\varphi$ on t
 Put
 \begin{equation}\label{eq:gd-def}
   \gd:=\int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1+\sin^2 t}}\,dt
-       \approx 0.711958659778,\qquad
-  \frac1{\gd}\approx 1.404575934664 .
+       \approx 0.711959,\qquad
+  \frac1{\gd}\approx 1.404576 .
 \end{equation}
 At $\ii$ the series gives $\varphi(\ii)=\ii\sum_k(-1)^k r_k=\ii\gd$.
 The integral identity follows from the proof of Proposition~\ref{prop:phase-ceiling} with $\tau=1$.
@@ -168,13 +184,12 @@ The complex Grothendieck constant satisfies
 \]
 \end{theorem}
 
-Thus Haagerup's value is a strict upper bound.
-The long decimals above are for orientation.
-Theorem~\ref{thm:cert} gives an exact rational bound of $1.4045583894\ldots$ before rounding.
+Thus the proposed value strictly exceeds the constant.
 Lemma~\ref{lem:gd-upper} places $1/\gd$ between $1.4045758$ and $1.4045760$.
+The exact rational bound in Theorem~\ref{thm:cert} is $1.4045583894\ldots$ before rounding.
 
 \subsection{Overview of the proof}\label{sec:overview}
-How can one design a rounding scheme that gets past $1/\gd$?
+We first explain how the correlation of a rounding scheme gives a bound on $\KGC$. This will reveal both the limitation of phase rounding and the reason to try reflection.
 Given unit vectors $u_r,v_s$ with $\zeta_{rs}=\langle u_r,v_s\rangle$, a Gaussian rounding scheme produces random scalars $Z_r,Z'_s$ in the closed unit disk.
 We call the scheme a \emph{channel} if its correlations have the form
 \[
@@ -195,7 +210,7 @@ This gives
 We call $D(h)$ the \emph{slope}. A slope of at least $1/1.40456$ gives the upper bound on $\KGC$ in Theorem~\ref{thm:main}.
 
 \emph{Why phase rounding falls short.}
-Choosing a channel at random averages its coefficients. Opposite signs can cancel, raising the slope.
+A random choice of channel averages the coefficients before we take their absolute values. Opposite signs can therefore cancel, raising the slope.
 The alternating sum $W(h)=\sum_{k\ge0}(-1)^k h_k$ behaves differently.
 It averages exactly under mixing and bounds $D(h)$ from above.
 For ordinary phase rounding $W(r)=\gd$ by~\eqref{eq:gd-def}.
@@ -205,7 +220,7 @@ To get past $1/\gd$ by transfer we therefore need at least one channel with $W(h
 \emph{What reflection changes.}
 Inspired by the two-coordinate rounding of Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11}, we pair a map $\ftig$ on $\C^2$ with its reflection $\gtig(z_1,z_2)=\ftig(-z_1,z_2)$.
 Reflection reverses the signs of the contributions to $W$ from Hermite components of odd degree in the first coordinate.
-For our map this gives $W\approx0.71290128$.
+For our map this gives $W>0.712901$ (Remark~\ref{rem:W-tig}).
 Yet the reflected pair on its own has too small a slope, even if we vary its common polynomial preprocessor (Section~\ref{sec:why-mix}).
 We give two channels built from this pair about $5.65\%$ of the total weight.
 Three channels from a smoothed map $\fsm$ and one phase channel cancel most of the higher coefficients.
@@ -213,7 +228,7 @@ The resulting mixture $H$ satisfies
 \[
   D(H)>0.7119675532>\gd .
 \]
-To prove the estimate we return to $D(H)$.
+The order of the estimates matters.
 For the first $251$ coefficients we add the weighted channels \emph{before} taking absolute values (Section~\ref{sec:head}).
 A rotation identity determines the total Hermite energy at each degree, so more than half of the required energies can be bounded by subtraction.
 For the remaining coefficients we can afford to bound each channel separately, using analytic continuation and Parseval's identity (Section~\ref{sec:tails}).
@@ -233,7 +248,11 @@ The two underlying cell maps are trigonometric polynomials on radial cells, with
 As in~\cite{HJM26}, we combine interval arithmetic for a finite set of coefficients with an analytic bound for the tail.
 
 \subsection{Formal verification}
-Section~\ref{sec:computations} lists the eight finite computations used in the proof. Appendix~\ref{app:comp} explains why they suffice. The ancillary Lean~4 package proves Theorem~\ref{thm:main} without hypotheses (Appendix~\ref{app:lean}). The kernel checks the analytic arguments and the integer calculations, including the two tables of overlaps and energies. The package is independent of the development~\cite{Gal26} from which it was extracted.
+The ancillary Lean~4 package proves Theorem~\ref{thm:main} without hypotheses.
+It also verifies the slope and the alternating sum of the mixture, the limits on phase and reflected channels, and the approximation by unimodular maps.
+Section~\ref{sec:computations} states the eight finite computations.
+Appendix~\ref{app:comp} explains the algorithms, and Appendix~\ref{app:lean} connects the arguments to the Lean declarations.
+The package builds independently of the larger development~\cite{Gal26}.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -261,11 +280,12 @@ Together with these identities, the entries $\E[\overline{\xi_i}\xi_j]$ determin
 In particular $\E[\overline{\xi_i}\xi_j]=0$ implies independence of the two components.
 
 \begin{lemma}\label{lem:expmoment}
-Let $(X,Y)\sim\mathcal{N}_\rho$ and $a,b,c,d\in\C$. Then $\E\exp\bigl(aX+b\overline{X}+cY+d\overline{Y}\bigr) = \exp\bigl(ab+cd+\overline{\rho}\,ad+\rho\,bc\bigr)$.
+If $X\sim\gC$ and $a,b$ are nonnegative integers, then
+$\E[X^a\overline X^{\,b}]=\delta_{a,b}\,a!$.
 \end{lemma}
 
 \begin{proof}
-The exponent $S$ is a complex combination $\sum_iv_ig_i$ of four independent real standard Gaussians, and $\E e^{S}=e^{\frac12\sum_iv_i^2}$ for real $v$, hence for complex $v$ by analyticity. Finally $\sum_iv_i^2=\E[S^2]=2ab+2cd+2\overline{\rho}\,ad+2\rho\,bc$, because $\E[X^2]=\E[Y^2]=\E[XY]=0$.
+Rotation invariance gives zero unless $a=b$. In that case $|X|^2$ has the exponential distribution of mean one, whose $a$th moment is $a!$.
 \end{proof}
 
 \subsection{Complex Hermite polynomials}\label{sec:hermite}
@@ -296,14 +316,16 @@ and $\{\mathcal{H}_{a,b}\}_{a,b\ge0}$ is an orthonormal basis of $L^2(\C,\gC)$.
 \end{lemma}
 
 \begin{proof}
-By Lemma~\ref{lem:expmoment},
+Use four real indeterminates $\lambda,\lambda',\nu,\nu'$ and take expectations coefficient by coefficient.
+Conjugation acts only on the coefficients.
+By Lemma~\ref{lem:expmoment}, the formal identity $\E\exp(uX+v\overline X)=\exp(uv)$ holds in the variables $u,v$.
+Apply this identity to the two independent Gaussians in $Y=\rho X+\sqrt{1-|\rho|^2}\,X'$.
+The terms involving only one of the two parameter pairs cancel, leaving
 \[
   \E\bigl[\overline{\mathcal G_{\lambda,\lambda'}(X)}\,
              \mathcal G_{\nu,\nu'}(Y)\bigr]
-   =\exp(\rho\,\overline{\lambda}\nu+\overline\rho\,\overline{\lambda'}\nu').
+   =\exp(\rho\,\lambda\nu+\overline\rho\,\lambda'\nu').
 \]
-The series of absolute values in~\eqref{eq:genfn} is bounded by
-$\exp((|\lambda|+|\lambda'|)|z|+|\lambda\lambda'|)$, so Gaussian integrability permits termwise integration.
 Comparing coefficients gives~\eqref{eq:mehler}. Taking $\rho=1$ gives orthonormality.
 
 For completeness, the leading term of each Wick monomial is $z^a\bar z^{\,b}$, so their span contains every polynomial in $z,\bar z$.
@@ -546,9 +568,17 @@ We obtain
  W(h)=\sum_{m\ge0}(-1)^m r_m\tau^{2m+1}
      =\int_0^{\pi/2}\frac{\tau\cos^2t}{\sqrt{1+\tau^2\sin^2t}}\,dt .
 \]
-For $|\tau|<1$, expand the reciprocal square root by the binomial series and use
-$\int_0^{\pi/2}\cos^2t\,\sin^{2m}t\,dt=\frac{\pi}{4(m+1)}\binom{2m}{m}4^{-m}$.
-Absolute summability and dominated convergence extend the identity to $\tau=\pm1$.
+Here is a direct proof of the integral identity, including the endpoints.
+Put $b_m=4^{-m}\binom{2m}{m}$ and $S_n(x)=\sum_{m=0}^n(-1)^m b_m x^m$.
+The recurrence for $b_m$ cancels all but the last term in the derivative
+\[
+  \frac{d}{dx}\bigl(\sqrt{1+x}\,S_n(x)\bigr)
+   =\frac{(-1)^n(2n+1)b_n x^n}{2\sqrt{1+x}} .
+\]
+Thus for $x\ge0$ the even partial sums bound $(1+x)^{-1/2}$ from above and the odd ones from below.
+Substitute $x=\tau^2\sin^2t$, multiply by $\cos^2t$ and integrate.
+Since $\int_0^{\pi/2}\cos^2t\,\sin^{2m}t\,dt=\pi b_m/(4(m+1))$, the two bounds converge to the same sum by $\sum_m r_m=1$.
+Multiplication by $\tau$ proves the identity.
 For $|\tau|\le1$,
 \[
  \frac{|\tau|}{\sqrt{1+\tau^2\sin^2t}}\le\frac{1}{\sqrt{1+\sin^2t}},
@@ -717,7 +747,7 @@ For $\Phi\in L^2(\gCC)$, conditioning on $X$ in~\eqref{eq:smooth-map} gives
  \langle\Phi,\fsm\rangle=\E[\overline{\Phi(X)}\,\Tcell(\Upsilon_1,\Upsilon_2)].
 \]
 
-Take $\Phi=\mathcal G_\lambda$, the product of the generating functions in~\eqref{eq:genfn} with four real parameters $\lambda=(\lambda_1,\lambda_1',\lambda_2,\lambda_2')$.
+Apply this identity coefficient by coefficient to the product $\mathcal G_\lambda$ of the generating functions in~\eqref{eq:genfn}, with four real indeterminates $\lambda=(\lambda_1,\lambda_1',\lambda_2,\lambda_2')$.
 Set
 \[
  \nu_1=c_\theta\lambda_1+s_\theta\lambda_2,\qquad
@@ -733,7 +763,7 @@ Thus for $\nu=(\nu_1,\nu_1',\nu_2,\nu_2')$ we obtain
 \begin{equation}\label{eq:gen-smooth}
   \langle \mathcal{G}_\lambda,\fsm\rangle\;=\;\langle \mathcal{G}_\nu,\Tcell\rangle .
 \end{equation}
-Differentiate~\eqref{eq:gen-smooth} at zero.
+Take formal derivatives of~\eqref{eq:gen-smooth} at zero.
 By~\eqref{eq:genfn} the derivatives on the left give the Wick monomials, with the factorials canceled.
 On the right the chain rule gives
 \[
@@ -745,7 +775,6 @@ and the same relations for the primed parameters.
 The coefficient of $\partial_{\nu_1}^k\partial_{\nu_2}^{a_1+a_2-k}$ in
 $\partial_{\lambda_1}^{a_1}\partial_{\lambda_2}^{a_2}$ is exactly $\chi(a_1,a_2;k)$.
 The primed derivatives give the second factor.
-Gaussian exponential moments justify differentiation under the integral.
 \end{proof}
 
 In the certificate the map $\fsm$ is always used with $Q(X)=-X$.
@@ -762,37 +791,26 @@ In particular, $h_0,\dots,h_{250}$ depend only on the energies with $d_1+d_2$ od
 For $Q=-X$ the polynomial in~\eqref{eq:bivar-kernel} is $(-1)^{d_2}X^{(d_1+3d_2-1)/2}P^{d_1}$.
 \end{proof}
 
-\begin{remark}[Numerical values]\label{rem:W-tig}
-The calculations below explain why reflection helps.
-The script \path{anc/scripts/07_alternating_sums.py} uses the intervals of Computations~\ref{comp:mu} and~\ref{comp:energies} and the tail bounds in Proposition~\ref{prop:tails}.
-For the differences involving $\gd$, it repeats the argument of Lemma~\ref{lem:gd-upper} at degree $80$ with tighter rational bounds on $\pi$ and $\sqrt2$, giving $0.71195865977826<\gd<0.71195865977827$.
-
-If $P(-1)=\epsilon_1$ and $Q(-1)=\epsilon_2$ with $\epsilon_1,\epsilon_2\in\{\pm1\}$, evaluating~\eqref{eq:bivar-kernel} at $X=-1$ gives
+\begin{remark}[What reflection changes]\label{rem:W-tig}
+For a fixed map $G$, the alternating sum depends on the preprocessing polynomials only through $\epsilon_1=P(-1)$ and $\epsilon_2=Q(-1)$.
+Indeed, absolute convergence lets us evaluate~\eqref{eq:bivar-kernel} at $X=-1$, giving
 \[
-  W(h)=\sum_{d_1+d_2\ \mathrm{odd}}(-1)^{(d_1+d_2-1)/2}\epsilon_1^{d_1}\epsilon_2^{d_2}E_G(d_1,d_2).
+  W(h)=\sum_{n\ge0}\ \sum_{d_1+d_2=2n+1}(-1)^n\epsilon_1^{d_1}\epsilon_2^{d_2}E_G(d_1,d_2).
 \]
-For $\epsilon_1=\epsilon_2=1$ a Hermite component of degree $2n+1$ contributes with sign $(-1)^n$. For $(P,Q)=(-R,R)$ with $R(-1)=1$ the sign becomes $(-1)^{n+d_1}$. In particular the cubic components $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ now contribute positively, at the price of changing the sign of the linear component $z_1$. The other linear component $z_2$ keeps its positive sign because $d_1=0$.
+Changing $(\epsilon_1,\epsilon_2)$ from $(1,1)$ to $(-1,1)$ reverses the sign precisely when $d_1$ is odd.
+This makes the cubic components $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ contribute positively.
+It costs the positive contribution of $z_1$ but leaves that of $z_2$ intact.
 
-For $G=\ftig$ and $R=1$ the series is $\mu=(\mu_n(\ftig))_{n\ge0}$.
-To six decimal places, its first three terms are $0.770169$, $0.081076$ and $0.033522$.
-Since $\sum_n|\mu_n|\le1$,
-\[
-  0.54<2\mu_0-1\le D(\mu)\le\mu_0-\sum_{n=1}^{250}|\mu_n|\le0.60093810 .
-\]
-Thus the reflected pair without preprocessing gives no bound below $1.66406$ by transfer alone.
-Its advantage appears in the alternating sum.
-The partial alternating sum of $\mu$ through $250$ is $0.71290157\ldots>\gd+9.429\times10^{-4}$.
-Channels~$3$ and~$4$ of Table~\ref{tab:cert} have $R_p(-1)=1$, so preprocessing preserves the full alternating sum $W=\sum_{n\ge0}(-1)^n\mu_n$.
-For channel~$4$ the partial sum through $250$ lies between $0.71290128224153$ and $0.71290128224154$.
-Its tail allowance $\tau_4=3\times10^{-12}$ gives
+For $G=\ftig$ and $(P,Q)=(-R,R)$ with $R(-1)=1$ we obtain
 \begin{equation}\label{eq:W-tig}
-  0.712901282238\;<\;W\;<\;0.712901282245 ,
+  0.712901<W(h)<0.7129015 .
 \end{equation}
-so $W-\gd=9.42622\ldots\times10^{-4}$.
-Using channel~$3$ alone would give the weaker upper bound $W<0.7129013931$.
-Channels~$0$, $1$ and $5$ have $P(-1)=Q(-1)=1$ and share an alternating sum below $0.7119200<\gd$.
-The phase channel also has $W\le\gd$ by Proposition~\ref{prop:phase-ceiling}.
-Among these six channels only the reflected pair can raise the alternating sum above $\gd$.
+One calculation suffices for every such $R$.
+Take channel~$4$ in Table~\ref{tab:cert}, use Computation~\ref{comp:head}(c) for its first $251$ terms and add the tail allowance $\tau_4$ from Proposition~\ref{prop:tails} on either side.
+For $G=\fsm$ with $P(-1)=Q(-1)=1$, the same argument with channel~$0$ gives $W(h)<0.711921<\gd$.
+The phase channel has $W(h)\le\gd$ by Proposition~\ref{prop:phase-ceiling}.
+In Table~\ref{tab:cert}, $P_p(-1)=Q_p(-1)=1$ for $p=0,1,5$, and $R_p(-1)=1$ for $p=3,4$.
+Thus precisely channels~$3$ and~$4$ have $W>\gd$.
 \end{remark}
 
 \section{The certificate}\label{sec:cert}
@@ -864,14 +882,16 @@ The exact values of $\ccert-\dcert$ and $1/(\ccert-\dcert)$ are given in Computa
 \begin{remark}[Cancellation across channels]\label{rem:cancel}
 The first nonlinear coefficient already shows how cancellation works.
 Split $H_1=A+B$, where $A=w_3h^{(3)}_1+w_4h^{(4)}_1$ comes from the reflected pair and $B$ from the other four channels.
-Using only the terms through $k=1$ in~\eqref{eq:head-sm}--\eqref{eq:head-tig}, the interval tables of Computations~\ref{comp:mu} and~\ref{comp:energies} give
+Weighting the coefficient estimates in Computation~\ref{comp:head}(c) gives
 \[
-  687.262<10^6 A<687.263,\qquad
-  -686.012<10^6 B<-686.011 .
+ \begin{aligned}
+   687.25&<10^6 A<687.28,\\
+  -686.18&<10^6 B<-685.85,\\
+     1.08&<10^6 H_1<1.43 .
+ \end{aligned}
 \]
-Adding the intervals before rounding gives $1.251<10^6 H_1<1.252$.
-Thus the two contributions almost cancel.
-The script \path{05_head.py} checks these inequalities with rational endpoints.
+In the last line we sum all six contributions before rounding.
+The remaining coefficient is about two thousandths of either contribution.
 Section~\ref{sec:why-mix} explains why mixing the two groups is necessary.
 \end{remark}
 
@@ -961,9 +981,25 @@ If $\tilde h^{(p)}_k$ denotes the resulting coefficients, then
 \begin{equation}\label{eq:head-all}
   \Bigl|\sum_{p=0}^5w_p\tilde h^{(p)}_0-\ccert\Bigr|+\sum_{k=1}^{250}\Bigl|\sum_{p=0}^5w_p\tilde h^{(p)}_k\Bigr|\;\le\;\eta_{\mathrm{cert}} .
 \end{equation}
-In Lean, \texttt{head\_sum\_ok} checks (a) and (b).
-The implication is \texttt{head\_residual\_of\_fastHeadOK}.
-The script \path{05_head.py} propagates rational endpoints directly to~\eqref{eq:head-all}.
+
+\emph{(c)} We also record two quantities for each channel separately.
+Write $W_{250}(h)=\sum_{k=0}^{250}(-1)^k h_k$.
+The integers in the following table satisfy
+\begin{equation}\label{eq:readouts}
+ |10^8\tilde h^{(p)}_1-a_p|\le17,\qquad
+ |10^8 W_{250}(\tilde h^{(p)})-b_p|\le17 .
+\end{equation}
+\[
+\begin{array}{c|rrrrrr}
+p&0&1&2&3&4&5\\\hline
+a_p & -57423&-151310&-38831729&6145049&1205473&-542090\\
+b_p &71191988&71191988&71112804&71290128&71290128&71191988
+\end{array}
+\]
+The first row measures cancellation in the mixture.
+Together with Proposition~\ref{prop:tails}, the second row gives
+$|W(h^{(p)})-10^{-8}b_p|\le17\cdot10^{-8}+\tau_p$.
+Both rows use the same integer polynomials as (b), as explained in Appendix~\ref{app:head}.
 \end{computation}
 
 \begin{computation}[Positivity on the outer circles]\label{comp:reg}
@@ -975,11 +1011,14 @@ The script \path{06_tails.py} checks the outer circles numerically.
 \end{computation}
 
 \begin{computation}[Circle means]\label{comp:mean}
-For every $p\in\{0,\dots,5\}$ and $\sigma\in[0,1]$, with $t=t_{\varrho_p}(\sigma)$, the pair $(\Gamma_p(t),\beta_p)$ is admissible, and
+Fix $p\in\{0,\dots,5\}$. For $0\le\sigma\le1$ the pair $(\Gamma_p(t_{\varrho_p}(\sigma)),\beta_p)$ is admissible.
+For every continuous $g:[0,1]\to\R$ we have
 \[
-  \frac4\pi\int_0^1\frac{d\sigma}{(1+\sigma^2)\;\Lambda_{\beta_p}\bigl(\Gamma_p(t_{\varrho_p}(\sigma))\bigr)}\;\le\;B_p .
+  g(\sigma)\le\frac{1}{(1+\sigma^2)\,\Lambda_{\beta_p}(\Gamma_p(t_{\varrho_p}(\sigma)))}\quad(0\le\sigma\le1)
+  \quad\Longrightarrow\quad
+  \frac4\pi\int_0^1g(\sigma)\,d\sigma\le B_p .
 \]
-On each dyadic subinterval we use a Taylor model at scale $2^{-64}$ to bound the integrand above by a quadratic polynomial, then integrate the polynomial exactly (Appendix~\ref{app:taylor}).
+On each dyadic subinterval we use a Taylor model at scale $2^{-64}$ to bound the displayed majorant by a quadratic polynomial, then integrate the polynomial exactly (Appendix~\ref{app:taylor}).
 In Lean, \texttt{mean0\_ok} through \texttt{mean5\_ok} yield the three mean-square bounds listed in Appendix~\ref{app:lean}.
 The script \path{06_tails.py} computes the integrals numerically.
 \end{computation}
@@ -992,13 +1031,13 @@ The parameters in Table~\ref{tab:cert}, \eqref{eq:smooth-params} and~\eqref{eq:c
 The rotations satisfy $c_\theta^2+s_\theta^2=s_\eta^2+c_\eta^2=1$.
 \item For each $p$ we have $1<\varrho_p<r_{\mathrm{reg},p}$, $\beta_p>0$, $\tau_p\ge0$ and
 $B_p\,\varrho_p^{-1006}\le\tau_p^2\,(1-\varrho_p^{-4})$.
-\item The total allowance satisfies $\eta_{\mathrm{cert}}+\sum_pw_p\tau_p\le\dcert<\ccert$, with
+\item The total allowance satisfies $\eta_{\mathrm{cert}}+\sum_pw_p\tau_p=\dcert<\ccert$, with
 \[
   \ccert-\dcert=\frac{711967553274152967940951}{10^{24}},\quad
   \frac1{\ccert-\dcert}=\frac{10^{24}}{711967553274152967940951}\le1.40456.
 \]
 \end{enumerate}
-Lean checks these comparisons in the proofs of \texttt{isBound\_cert}, \texttt{certificate\_value} and \texttt{isBound}.
+Lean checks these comparisons in \texttt{certificate\_allowance}, \texttt{isBound\_cert}, \texttt{certificate\_value} and \texttt{isBound}.
 The script \path{01_certificate_arithmetic.py} uses exact rational arithmetic.
 \end{computation}
 
@@ -1079,7 +1118,7 @@ and $\mathfrak{c}$ is the smaller of the least eigenvalues of the two real parts
 \end{proof}
 
 \begin{definition}\label{def:theta-matrix}
-Let $F,G:\C^2\to\C$ be bounded Borel functions and $\Gamma\in\Om$. Define
+Let $F,G:\C^2\to\overline{\D}$ be Borel functions and $\Gamma\in\Om$. Define
 \[
   \Theta_{F,G}[\Gamma]\;:=\;\frac{1}{(2\pi)^{4}\det(I-\Gamma^2)}\int_{(\R^2)^4}\overline{F\Bigl(\frac{x+\ii\xi}{\sqrt2}\Bigr)}\;G\Bigl(\frac{y+\ii\upsilon}{\sqrt2}\Bigr)\;e^{-\frac12q_\Gamma(x,y)-\frac12q_\Gamma(\xi,\upsilon)}\;dx\,d\xi\,dy\,d\upsilon ,
 \]
@@ -1087,7 +1126,7 @@ and $\Theta_F[\Gamma]:=\Theta_{F,F}[\Gamma]$. The integral converges absolutely 
 \end{definition}
 
 \begin{lemma}[Real covariances]\label{lem:real-cov}
-Let $\Gamma\in\Om$ be real, and let $X,Y$ be random vectors in $\C^2$ such that $\sqrt2\,(\RePart X,\RePart Y)$ and $\sqrt2\,(\ImPart X,\ImPart Y)$ are independent centered Gaussian vectors in $\R^4$, each with covariance $\bigl(\begin{smallmatrix}I&\Gamma\\ \Gamma&I\end{smallmatrix}\bigr)$. Then $\E[\overline{F(X)}\,G(Y)]=\Theta_{F,G}[\Gamma]$ for all bounded Borel $F,G$.
+Let $\Gamma\in\Om$ be real, and let $X,Y$ be random vectors in $\C^2$ such that $\sqrt2\,(\RePart X,\RePart Y)$ and $\sqrt2\,(\ImPart X,\ImPart Y)$ are independent centered Gaussian vectors in $\R^4$, each with covariance $\bigl(\begin{smallmatrix}I&\Gamma\\ \Gamma&I\end{smallmatrix}\bigr)$. Then $\E[\overline{F(X)}\,G(Y)]=\Theta_{F,G}[\Gamma]$ for Borel $F,G:\C^2\to\overline{\D}$.
 \end{lemma}
 
 \begin{proof}
@@ -1100,19 +1139,26 @@ Multiplying the two Gaussian densities gives the factor $(\det\Sigma)^{-1}$ and 
 In particular $\Theta_{G,G}[\diag(\rho_1,\rho_2)]=\Theta_G(\rho_1,\rho_2)$ for $\rho_1,\rho_2\in(-1,1)$.
 For complex $t$ the brackets denote the continued integral.
 
+We need continuation only along the polynomial paths
+\[
+  \Gamma(t)=N\diag\bigl(tP(t^2),tQ(t^2)\bigr)N ,
+\]
+where $N$ is real symmetric and $P,Q$ have real coefficients.
+
 \begin{lemma}[Holomorphy]\label{lem:holo}
-Let $\mathcal{U}\subset\C$ be open and $t\mapsto\Gamma(t)\in\Om$ holomorphic on $\mathcal{U}$. Then $t\mapsto\Theta_{F,G}[\Gamma(t)]$ is holomorphic on $\mathcal{U}$ for all bounded Borel $F,G$.
+Suppose $\Gamma(t)\in\Om$ for $|t|<r$ along such a path.
+For Borel maps $F,G:\C^2\to\overline{\D}$ the function $t\mapsto\Theta_{F,G}[\Gamma(t)]$ is holomorphic on this disk.
 \end{lemma}
 
 \begin{proof}
-On any compact subset of $\mathcal U$ the smallest eigenvalues in Lemma~\ref{lem:kerpos} have a common positive lower bound and $|\det(I-\Gamma(t)^2)|$ stays away from zero.
+On any compact subset of this disk the smallest eigenvalues in Lemma~\ref{lem:kerpos} have a common positive lower bound and $|\det(I-\Gamma(t)^2)|$ stays away from zero.
 A single integrable Gaussian therefore dominates the integrand including its prefactor.
 This gives continuity by dominated convergence and allows us to integrate around triangles under the integral sign.
 The inner contour integrals vanish by holomorphy in $t$, so Morera's theorem applies.
 \end{proof}
 
 \begin{lemma}[Reduction to the boundary]\label{lem:maxprinc}
-Let $\Gamma(t)$ be a complex symmetric $2\times2$ matrix whose entries are odd polynomials in $t$ with real coefficients, and let $r>0$. If $I\pm\RePart\Gamma(t)$ are positive definite for all $t=t_r(\sigma)$, $\sigma\in[0,1]$, then $\Gamma(t)\in\Om$ for all $|t|\le r$.
+Let $\Gamma$ be a path of the above form and let $r>0$. If $I\pm\RePart\Gamma(t)$ are positive definite for all $t=t_r(\sigma)$, $\sigma\in[0,1]$, then $\Gamma(t)\in\Om$ for all $|t|\le r$.
 \end{lemma}
 
 \begin{proof}
@@ -1155,16 +1201,14 @@ Thus $MDM\in\Om$ and Lemma~\ref{lem:real-cov} applies again.
 \subsection{A pointwise bound}
 We split off two Gaussian weights with parameter $\beta$. Estimating the resulting operator through its squared norm preserves the cancellation from the imaginary part of the exponent.
 
-\begin{lemma}\label{lem:adm-omega}
-If $\beta>0$ and the pair $(\Gamma,\beta)$ is admissible, then $\Gamma\in\Om$.
-\end{lemma}
-
-\begin{proof}
-By the Schur complement criterion $\bigl(\begin{smallmatrix}\sZ&\sC_r\\ \sC_r&\sZ\end{smallmatrix}\bigr)$ is positive definite, hence so are $\sZ\pm\sC_r=\RePart\bigl((I\mp\Gamma)^{-1}\bigr)-\beta I$. The argument of Lemma~\ref{lem:kerpos}, applied to the complex symmetric matrices $(I\mp\Gamma)^{-1}$, shows that $\RePart(I\mp\Gamma)$ is positive definite.
-\end{proof}
+\begin{remark}
+The two circle checks play different roles.
+Positivity on the outer circle puts the whole inner circle in $\Om$, by Lemma~\ref{lem:maxprinc}.
+Admissibility on the inner circle gives the quantitative estimate below.
+\end{remark}
 
 \begin{lemma}[Pointwise bound]\label{lem:schur}
-Let $\beta>0$, let $(\Gamma,\beta)$ be an admissible pair, so that $\Gamma\in\Om$ by Lemma~\ref{lem:adm-omega}, and let $F,G:\C^2\to\overline{\D}$ be Borel maps. Then
+Let $\Gamma\in\Om$, let $\beta>0$ with $(\Gamma,\beta)$ admissible, and let $F,G:\C^2\to\overline{\D}$ be Borel maps. Then
 \[
   \bigl|\Theta_{F,G}[\Gamma]\bigr|^2\;\le\;\frac{1}{\Lambda_\beta(\Gamma)} .
 \]
@@ -1264,10 +1308,12 @@ On $0<t<1$ it agrees with $f_{h^{(p)}}$ by Lemma~\ref{lem:six-corr}.
 
 Each point of $|t|=\varrho$ has the form $\pm t_0$ or $\pm\overline{t_0}$ with $t_0=t_\varrho(\sigma)$ on the first quadrant.
 By Computation~\ref{comp:mean} and Lemmas~\ref{lem:symm} and~\ref{lem:schur}, all four values of $|f_p(t)|^2$ are bounded by $1/\Lambda_\beta(\Gamma_p(t_0))$.
-Summing over the quadrants and using $d\vartheta=2\,d\sigma/(1+\sigma^2)$ gives
+Let $g(\sigma)$ be the average of these four squared moduli divided by $1+\sigma^2$.
+It is continuous and satisfies the hypothesis of Computation~\ref{comp:mean}.
+Summing over the four quadrants with $d\vartheta=2\,d\sigma/(1+\sigma^2)$ therefore gives
 \[
   \frac1{2\pi}\int_0^{2\pi}\bigl|f_p(\varrho e^{\ii\vartheta})\bigr|^2d\vartheta
-  \;\le\;\frac4\pi\int_0^1\frac{d\sigma}{(1+\sigma^2)\,\Lambda_\beta(\Gamma_p(t_\varrho(\sigma)))}\;\le\;B_p .
+  =\frac4\pi\int_0^1g(\sigma)\,d\sigma\le B_p .
 \]
 Lemma~\ref{lem:hardy} with $K=250$ ($4K+6=1006$) and Computation~\ref{comp:rat}(3) give the claim.
 \end{proof}
@@ -1337,7 +1383,8 @@ Then
 \end{proposition}
 
 \begin{proof}
-It suffices to bound $J_0-|J_1|$. The first inequality follows by discarding the terms of index at least two in the penalty defining $D(J)$, and the last follows from Lemma~\ref{lem:gd-upper}.
+The first inequality follows by keeping just the first term in the penalty defining $D(J)$, and the last follows from Lemma~\ref{lem:gd-upper}.
+We prove the middle inequality.
 Write $a=R(0)$ and $b=[X]R$, so $|a|+|b|\le1$.
 With $\mu_j=\mu_j(\ftig)$, the first two coefficients in~\eqref{eq:anti-series} are
 \[
@@ -1346,45 +1393,43 @@ With $\mu_j=\mu_j(\ftig)$, the first two coefficients in~\eqref{eq:anti-series} 
 To keep $h_0$ large one must take $a$ close to one.
 This leaves little room for $b$ to offset the cubic term in $h_1$.
 
-Write $\E$ for the average over the mixture.
+Regard $a,b$ as random variables on the channels with probabilities given by the mixture weights.
 Computation~\ref{comp:mu} gives $0<\mu_0<0.771$ and $\mu_1>0.08$.
 Since $a-b\le1$,
 \[
-  J_0=\mu_0\E a,\qquad
-  J_0-J_1=\mu_0\E(a-b)-\mu_1\E a^3\le\mu_0-\mu_1\E a^3 .
+  J_0=\mu_0\E[a],\qquad
+  J_0-J_1=\mu_0\E[a-b]-\mu_1\E[a^3]\le\mu_0-\mu_1\E[a^3] .
 \]
 Both expressions bound $J_0-|J_1|$ from above.
-Set $s=0.92$. If $\E a\le s$, the first gives $J_0-|J_1|<0.771s<0.710$.
+Set $s=0.92$. If $\E[a]\le s$, the first gives $J_0-|J_1|<0.771s<0.710$.
 Otherwise use the tangent to the cubic at $s$.
 Even for negative $a$ we have
 \[
   a^3-3s^2a+2s^3=(a-s)^2(a+2s)\ge0\qquad(-1\le a\le1).
 \]
-Thus $\E a^3\ge3s^2\E a-2s^3>s^3$.
+Hence $\E[a^3]\ge3s^2\E[a]-2s^3>s^3$.
 The second gives $J_0-|J_1|<0.771-0.08s^3<0.710$.
 \end{proof}
 
-Thus a mixture of the six channels in Table~\ref{tab:cert} can beat $\gd$ in slope only if it uses both groups.
-Lean verifies the obstruction for the reflected pair in Proposition~\ref{prop:reflected-slope}.
-For the other four channels the argument uses Remark~\ref{rem:W-tig} and Proposition~\ref{prop:phase-ceiling}, both outside the formalization.
+A mixture of the six channels in Table~\ref{tab:cert} can therefore have slope greater than $\gd$ only if it gives positive weight to both groups.
 
 \subsection{How close the certificate is to its ceiling}
-For the actual mixture $H$ we can say more.
-The smoothed channels have total weight $0.943311378927$, the reflected channels $0.056532391737$, and the phase channel the remaining $0.000156229336$.
-Using their exact weights in $W(H)=\sum_p w_p W(h^{(p)})$ with the bounds of Remark~\ref{rem:W-tig} and Proposition~\ref{prop:phase-ceiling} gives
+How much could we gain by sharpening the error estimates while keeping the six channels and their weights fixed?
+Using $W(h^{(p)})\le10^{-8}(b_p+17)+\tau_p$ from Computation~\ref{comp:head}(c) and Proposition~\ref{prop:tails}, we find
 \[
-  0.711967553 \;<\; \ccert-\dcert \;\le\; D(H) \;\le\; W(H) \;<\; 0.711975481 .
+  0.711967553 < \ccert-\dcert \le D(H) \le W(H)
+  =\sum_p w_p W(h^{(p)}) < 0.711975455 .
 \]
-Thus the certified slope lies within $8\times10^{-6}$ of the ceiling for these weights.
-The head allowance alone accounts for $6.65785\times10^{-6}$ of the error budget.
+Thus even exact knowledge of the slope could improve the certified lower bound on $D(H)$ by less than $8\times10^{-6}$.
 
 There is also a limit independent of the weights.
-Consider channels as in Proposition~\ref{prop:channel} of the forms
+Consider any finite mixture of channels as in Proposition~\ref{prop:channel} of the forms
 $(\fsm,P,Q)$ with $P(-1)=Q(-1)=1$,
 $(\ftig,-R,R)$ with $R(-1)=1$, or phase channels.
-By Remark~\ref{rem:W-tig} and Proposition~\ref{prop:phase-ceiling}, each has $W<0.712901282245$.
-Hence every convex mixture of them has slope below this number.
-The transfer lemma alone therefore gives no bound below $1.40271$ for such mixtures.
+Remark~\ref{rem:W-tig} and Proposition~\ref{prop:phase-ceiling} give $W<0.7129015$ for each channel.
+Hence the slope of the mixture is at most $0.7129015$.
+Whenever the slope is positive, its reciprocal exceeds $1.40271$.
+This limitation concerns the transfer argument for this family of maps.
 
 \subsection{Unimodular rounding maps}\label{sec:unimodular}
 The maps $\ftig$ and $\fsm$ take values in the closed unit disk.
@@ -1395,38 +1440,40 @@ Let $H=\sum_pw_ph^{(p)}$ be a convex combination of channel series of triples $(
 \end{proposition}
 
 \begin{proof}
-Since $|D(h)-D(h')|\le\sum_k|h_k-h'_k|$, it suffices to approximate a single channel $(G,P,Q)$ in $\ell^1$.
-For $0<r<1$, replace $P,Q$ by $rP(r^2X),rQ(r^2X)$.
-By~\eqref{eq:bivar-kernel} this replaces $h_k$ by $r^{2k+1}h_k$.
-The resulting sequence tends to $h$ in $\ell^1$ as $r\uparrow1$.
+It suffices to approximate one channel in $\ell^1$.
+Indeed, taking a convex combination preserves the error bound, and
+$|D(h)-D(h')|\le\sum_k|h_k-h'_k|$.
 
-Choose a measurable phase $u$ with $G=|G|u$.
-Where $G\ne0$ take $u=\ph(G)$. At a zero of $G$ take the phase of the first nonzero coordinate, and set $u(0)=0$.
-Then $u$ has charge one and $|u|=1$ off the origin.
-Under $\gCC$ the variable $T(z)=1-e^{-|z_1|^2}$ is uniform on $[0,1]$.
-Let $s_j$ be the Rademacher functions on this interval, with values in $\{-1,1\}$ even at dyadic endpoints. Put
+We first replace the map $G$ by maps of modulus one while preserving its low-degree Hermite coefficients in the limit.
+Let $u(z)=\ph(G(z))$ where $G(z)\ne0$, and $u(z)=\ph(z_1)$ elsewhere, with $\ph(0)=0$.
+For $w\in\C$ let $s(w)$ be the sign of $\RePart w$ if this is nonzero and the sign of $\ImPart w$ otherwise, with $s(0)=0$.
+Put
 \[
-  G_j=G+\ii\,u\sqrt{1-|G|^2}\,s_j(T).
+  s_j(z)=s\bigl((z_1\overline{z_2})^{2^j}\bigr),\qquad
+  G_j(z)=G(z)+\ii\,u(z)\sqrt{1-|G(z)|^2}\,s_j(z).
 \]
-Each $G_j$ has charge one and is unimodular off the origin.
-The functions $s_j(T)$ are orthonormal, hence weakly null by Bessel's inequality.
-Multiplication by the fixed bounded factor preserves weak convergence, so $G_j$ tends weakly to $G$.
-Each bidegree involves finitely many Hermite coefficients, and therefore $E_{G_j}(d_1,d_2)\to E_G(d_1,d_2)$.
+Simultaneous rotation leaves $s_j$ invariant, so $G_j$ has charge one.
+Off the coordinate axes the added term is perpendicular to $G$ and has squared modulus $1-|G|^2$.
+On the axes it vanishes. Thus $|G_j|\le1$ everywhere with equality almost everywhere.
 
-For fixed $r$, the polynomial multiplying each energy in~\eqref{eq:bivar-kernel} has coefficient norm at most $r^{d_1+d_2}$.
-The terms of total degree greater than $N$ thus contribute at most $2r^{N+1}$ to the $\ell^1$ difference, uniformly in $j$.
-This proves convergence for the dilated channels. Choose $r$ close to one and then $j$ large.
-The strict margin $1/(\ccert-\dcert)<1.40456$ allows this approximation in the certificate.
+The functions $s_j$ are orthonormal in $L^2(\gCC)$.
+Indeed, rotating $z_1$ alone by $\pi/2^j$ changes the sign of $s_j$ and fixes every $s_k$ with $k>j$.
+By Bessel's inequality $s_j$ tends weakly to zero.
+Multiplication by the fixed bounded factor preserves weak convergence, so $G_j$ tends weakly to $G$.
+Each bidegree involves only finitely many Hermite coefficients. Thus $E_{G_j}(d_1,d_2)\to E_G(d_1,d_2)$.
+
+To control all degrees at once, replace $P,Q$ by $rP,rQ$ with $0<r<1$.
+In~\eqref{eq:bivar-kernel} this multiplies the term of bidegree $(d_1,d_2)$ by $r^{d_1+d_2}$.
+For $G$ the dilated series tends in $\ell^1$ to the original series as $r\uparrow1$, by summability of the energies.
+For fixed $r$, the difference between the dilated series for $G_j$ and $G$ tends to zero in $\ell^1$ by dominated convergence, with summable majorant $2r^{d_1+d_2}$.
+Choose $r$ close to one and then $j$ large.
+For our certificate $\epsilon=10^{-7}$ suffices, since $0.711967553-10^{-7}>1/1.40456$.
 \end{proof}
 
-With an additional independent Gaussian coordinate on each side, one can preserve the channel series exactly.
-Given $z$, use the uniform variable $1-e^{-|w|^2}$ from the additional coordinate $w$ to choose $u(z)$ or $-u(z)$ with respective probabilities $(1+|G(z)|)/2$ and $(1-|G(z)|)/2$.
-The choice depends only on the moduli of $G(z)$ and $w$, so the map still has charge one.
-The conditional mean is $G(z)$ even where $G$ vanishes.
-Independence of the two choices preserves the correlation.
-
 \subsection{Computer assistance}
-The certificate (the integer tables of the two cell maps, the sums-of-squares witnesses, the polynomials and the weights) was found by numerical optimization; the search is not part of the proof, which uses only the properties of the resulting data stated in Section~\ref{sec:computations}. The verification is the Lean~4 development of Appendix~\ref{app:lean}, which checks the whole proof of Theorem~\ref{thm:main}.
+Numerical optimization supplied the two cell maps, their sums-of-squares witnesses, the polynomials and the weights.
+To verify the result one needs only the resulting data.
+Appendix~\ref{app:comp} explains the eight computations, and Appendix~\ref{app:lean} gives instructions for checking the proof in Lean~4.
 
 \appendix
 
@@ -1662,6 +1709,18 @@ For the reflected pair, the rescaled input error is at most $251\cdot2^{48}/2^{4
 The final multiplication by $\widetilde P$ and division by $2^{80}$ add at most $16+251$ units by Lemma~\ref{lem:fp-mult}. The error of a smoothed channel, at most $2\cdot94\cdot10^{15}+267$, therefore lies below $19\cdot10^{16}$. The weights form a convex combination, and rounding the mixture adds at most $251$ units. The center costs at most one more unit. Since $19\cdot10^{16}+252<2\cdot10^{17}$, the triangle inequality gives~\eqref{eq:head-all}.
 \end{proof}
 
+\paragraph{Two more estimates from the same integers.}
+To obtain~\eqref{eq:readouts}, write $z=U_p(B)$ with $B=2^{224}$.
+Each accumulator $\mathcal A_0$ has norm at most $2^{80}$ by Lemma~\ref{lem:block-err}.
+Multiplication by $\widetilde P$ followed by division by $2^{80}$ preserves this bound by~\eqref{eq:trunc}, since $\lone{\widetilde P}\le2^{80}$.
+Even for a smoothed channel, which combines two accumulators, we therefore have $\lone{U_p}\le2\cdot2^{80}$.
+The second balanced digit of $z$ is $[X]U_p$.
+For the alternating sum use $z\equiv U_p(-1)\pmod{B+1}$.
+The norm bound makes $U_p(-1)$ the unique representative in $[-2^{81},2^{81}]$.
+After scaling by $10^8/2^{80}$, the kernel checks that these two integers lie within one unit of $a_p,b_p$, respectively.
+Both linear functionals have norm one on coefficient $\ell^1$.
+The preceding error bound thus adds at most $10^8\cdot19\cdot10^{16}/2^{80}<16$ units to either estimate.
+
 \subsection{Taylor models on the circle}\label{app:taylor}
 The files in \path{Haagerup/ContourChecks/} partition $[0,1]$ into dyadic subintervals $[\sigma_0-\varepsilon,\sigma_0+\varepsilon]$.
 On each subinterval use the coordinate $u=(\sigma-\sigma_0)/\varepsilon$.
@@ -1702,9 +1761,9 @@ We check positive definiteness of $\sZ=(\mathsf G_++\mathsf G_-)/2$ and then of
   =\sZ-\sC_r\sZ^{-1}\sC_r=\sT.
 \]
 This certifies admissibility. Using $\sT+2\sE=\sZ+\sC_i\sZ^{-1}\sC_i$, we also verify positive lower bounds for $\det(\sT+\beta I)$ and $\det(\sT+2\sE+\beta I)$.
-A reciprocal model $(\mathfrak p,\mathfrak r)$ for $1/((1+\sigma^2)\Lambda_\beta(\Gamma))$ now gives
+A reciprocal model $(\mathfrak p,\mathfrak r)$ for $1/((1+\sigma^2)\Lambda_\beta(\Gamma))$ now gives, for every $g$ as in Computation~\ref{comp:mean},
 \begin{equation}\label{eq:leaf-int}
-  \int_{\sigma_0-\varepsilon}^{\sigma_0+\varepsilon}\frac{d\sigma}{(1+\sigma^2)\,\Lambda_\beta(\Gamma_p(t_\varrho(\sigma)))}\;\le\;\frac{\varepsilon}{2^{64}}\Bigl(2\mathfrak{p}_0+\tfrac23\mathfrak{p}_2+2\mathfrak{r}\Bigr),
+  \int_{\sigma_0-\varepsilon}^{\sigma_0+\varepsilon}g(\sigma)\,d\sigma\;\le\;\frac{\varepsilon}{2^{64}}\Bigl(2\mathfrak{p}_0+\tfrac23\mathfrak{p}_2+2\mathfrak{r}\Bigr),
 \end{equation}
 and the sum over the partition is checked to be at most $\frac14\cdot3.14159265358979323846\cdot B_p$, which is less than $\frac\pi4B_p$. For $p\in\{2,3,4\}$, $\Gamma_p(t)$ is $\diag(\gamma,0)$ or $\diag(-\gamma,\gamma)$ with $\gamma=tP_2(t^2)$ or $tR_p(t^2)$, and the following lemma reduces everything to scalars.
 
@@ -1763,14 +1822,17 @@ theorem inv\_gammaDagger\_gt :\\
 theorem constant\_lt\_inv\_gammaDagger :\\
 \hspace*{2em}Statement.complexGrothendieckConstant < 1 / Statement.gammaDagger
 \end{quote}
-Here \texttt{cCertQ} and \texttt{deltaCertQ} are $\ccert$ and $\dcert$ of~\eqref{eq:cert-consts} (\path{Haagerup/Parameters.lean}). The theorem \texttt{isBound\_cert} is the last assertion of Theorem~\ref{thm:cert}; the inequality $D(H)\ge\ccert-\dcert$ is not a separate Lean theorem, since the formal proof passes from Propositions~\ref{prop:head} and~\ref{prop:tails} directly to \texttt{isBound\_cert} by \texttt{convex\_transfer\_head}. The theorem \texttt{certificate\_value} evaluates $1/(\ccert-\dcert)$, and the last four theorems are Theorem~\ref{thm:main}.
+Here \texttt{cCertQ} and \texttt{deltaCertQ} are $\ccert$ and $\dcert$ of~\eqref{eq:cert-consts} (\path{Haagerup/Parameters.lean}). Theorem~\ref{thm:cert} is split into \texttt{certificate\_slope}, which proves summability, domination and $D(H)\ge\ccert-\dcert$, and \texttt{isBound\_cert}, which applies transfer.
+The theorem \texttt{certificate\_value} evaluates the reciprocal. The last four statements give Theorem~\ref{thm:main}.
 
 \subsection{The files}
 The following files connect the statements in the paper with the proofs and calculations in the package.
 \begin{itemize}\raggedright
-\item \path{Haagerup/Transfer.lean} proves Lemma~\ref{lem:transfer} (\texttt{transfer}), absolute summability in~\eqref{eq:bivar-kernel} (\texttt{summable\_abs\_bivarKernel}), Lemma~\ref{lem:banded} and the Cauchy--Schwarz step of Lemma~\ref{lem:hardy} (\texttt{hardy\_tail}).
+\item \path{Haagerup/UnitBall.lean} reduces the vector supremum in~\eqref{eq:CV-def} to finite-dimensional unit vectors. For scalars see \texttt{norm\_pairing\_le\_scalarOpt} in \path{Haagerup/ChaosRealise.lean}.
+  \item \path{Haagerup/Transfer.lean} proves Lemma~\ref{lem:transfer} (\texttt{transfer}), absolute summability in~\eqref{eq:bivar-kernel} (\texttt{summable\_abs\_bivarKernel}), Lemma~\ref{lem:banded} and the Cauchy--Schwarz step of Lemma~\ref{lem:hardy} (\texttt{hardy\_tail}).
   \item \path{Haagerup/GaussianCore.lean} and \path{Haagerup/ChaosRealise.lean} cover Section~\ref{sec:prelim}, Lemmas~\ref{lem:lift}, \ref{lem:proj}, \ref{lem:smooth-basic}, \ref{lem:smooth-hermite} and~\ref{lem:phase-energy}.
   For Proposition~\ref{prop:channel}, follow the construction from \texttt{Bm\_polyKernel} through \texttt{rounding\_diskKernel} to \texttt{DiskKernel.dominated}.
+  \item \path{Haagerup/Alternating.lean} and \path{Haagerup/PhaseCeiling.lean} prove the alternating and phase ceilings. The files \path{Haagerup/Mixture.lean} and \path{Haagerup/Unimodular.lean} treat arbitrary weights and approximation by unimodular maps in Section~\ref{sec:remarks}.
   \item \path{Haagerup/CellMap.lean} and \path{Haagerup/CellHermite.lean} prove Lemmas~\ref{lem:cell-basic}, \ref{lem:sos}, \ref{lem:cell-hermite} and~\ref{lem:anti}, Proposition~\ref{prop:mu} and the energy formula~\eqref{eq:energy-sm} (\texttt{smoothed\_energy\_eq}).
   The identity \texttt{tig\_bivarKernel\_eq} combines the reflected channel formula with the cell overlaps.
   \item \path{Haagerup/CellPacking.lean} and \path{Haagerup/PackedDot.lean} implement the exact integer calculation for Computation~\ref{comp:sos}. The theorem \texttt{CellPacking.total\_eq} identifies the packed calculation with the left side of~\eqref{eq:sos-cond}.
@@ -1779,7 +1841,8 @@ The following files connect the statements in the paper with the proofs and calc
 \item \path{Haagerup/ChiBatch.lean} checks the blocks. The degree checks and table comparison enter \texttt{ChiPacked.table\_sound} in \path{Haagerup/ChiTable.lean}. The two tables meet in \path{Haagerup/VerifiedOverlaps.lean}.
   \item \path{Haagerup/SchurGaussian.lean}: Lemma~\ref{lem:schur} (\texttt{norm\_HholPair\_sq\_le}).
   \item \path{Haagerup/SchurHardy.lean}, \path{Haagerup/TaylorHardySound.lean}, \path{Haagerup/ContourChecks/}: Lemmas~\ref{lem:kerpos}--\ref{lem:six-corr} and~\ref{lem:symm}, the continuation and Parseval steps of Lemma~\ref{lem:hardy}, the Taylor models of Appendix~\ref{app:taylor}, the mean-square bounds of Proposition~\ref{prop:tails} (\texttt{hardy\_smoothed\_channel\_tm}, \texttt{hardy\_phase\_channel\_tm}, \texttt{hardy\_anti\_channel\_tm}), and the twelve checks of Computations~\ref{comp:reg} and~\ref{comp:mean}.
-  \item \path{Haagerup/HeadCheck.lean}, \path{Haagerup/FastHeadSound.lean}: Computation~\ref{comp:head} and Appendix~\ref{app:head}, and the combination of head and tails (\texttt{convex\_transfer\_head}).
+  \item \path{Haagerup/HeadCheck.lean}, \path{Haagerup/FastHeadSound.lean}: Computation~\ref{comp:head} and Appendix~\ref{app:head}, and the combination of head and tails (\texttt{convex\_residual\_head}).
+  \item \path{Haagerup/HeadReadout.lean} and \path{Haagerup/HeadSamples.lean} recover the two rows in~\eqref{eq:readouts}. The file \path{Haagerup/ChannelBounds.lean} combines these intervals with the weights and tail bounds. See \texttt{certificate\_readouts} for the estimates on the six channels.
   \item \path{Haagerup/GammaDagger.lean} proves Lemma~\ref{lem:gd-upper} (\texttt{gammaDagger\_bounds}).
   \item \path{Haagerup/ReflectedSlope.lean} proves Proposition~\ref{prop:reflected-slope} (\texttt{reflected\_slope\_lt}). The bounds on $\mu_0,\mu_1$ follow from \texttt{tig\_mu\_ok} in \path{Haagerup/VerifiedTiger.lean}.
   \item \path{Haagerup/CertCheck.lean}, \path{Haagerup/Parameters.lean}, \path{Haagerup/Data/}: the parameters of Table~\ref{tab:cert}, the cell tables with their witnesses, the tables of Computations~\ref{comp:mu} and~\ref{comp:energies}, and the assembly (\texttt{isBound\_cert}).
@@ -1798,22 +1861,22 @@ To audit the dependencies, run the following command in \path{anc/}.
 lake env lean Axioms.lean | python3 check\_axioms.py
 \end{quote}
 \end{samepage}
-The checker reads the axiom report for the six main results, Proposition~\ref{prop:reflected-slope} and the supporting certificates listed in \path{Axioms.lean}.
+The checker audits the main results, the additional statements in Section~\ref{sec:remarks} and the supporting lemmas and certificates listed in \path{Axioms.lean}.
 It permits only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and requires \path{native.txt} to be empty.
 No result of \texttt{native\_decide} is assumed.
 
-\subsection{Differences between the paper and the formalization}
+\subsection{Reading the formal proofs}
+\begingroup\raggedright
 \emph{Transfer and the certificate.}
-Lean combines Lemma~\ref{lem:transfer} with~\eqref{eq:budget-split}.
-For a center $c$ and residual bound $\delta<c$, it concludes $\texttt{IsBound}\,(1/(c-\delta))$.
-In Computation~\ref{comp:rat}(4), Lean checks the upper bound on the total allowance.
-The exact equality in~\eqref{eq:cert-consts} can also be checked with \path{01_certificate_arithmetic.py}.
+Lean first combines the head and tail estimates to obtain~\eqref{eq:budget-split}.
+The theorem \texttt{certificate\_allowance} proves the exact equality of Computation~\ref{comp:rat}(4).
+The same residual estimate gives both the slope bound and the transfer inequality.
 
 \emph{Gaussian channels.}
 In Lemma~\ref{lem:proj}, \texttt{map\_pairProj} treats an orthonormal pair.
 The general case uses \texttt{exists\_decomp} to resolve the second vector along the first and an orthogonal direction, then \texttt{projC\_linear} to pass to the projections.
 The formal \texttt{energy} sums over all multi-indices of a given bidegree, which is equivalent by Lemma~\ref{lem:charge}.
-The phase identity \texttt{phase\_bivarKernel\_eq} specializes to $Q=0$.
+The phase identity \texttt{phase\_channel\_eq} works for every $Q$ because the second coordinate has degree zero.
 The smoothing in~\eqref{eq:smooth-map} integrates over $\gCC$ with one unused coordinate.
 The formal Laguerre polynomials carry the sign $(-1)^n$.
 
@@ -1821,20 +1884,29 @@ The formal Laguerre polynomials carry the sign $(-1)^n$.
 The names for $\Theta_{F,G}[\Gamma]$, $\Gamma_p(t)$ and $\Lambda_\beta$ are \texttt{HholPair}, \texttt{RtGen} and \texttt{gaussDenominator}.
 Lean uses the conclusion of Lemma~\ref{lem:kerpos} (\texttt{KerPos}) in place of membership in $\Om$.
 For Lemma~\ref{lem:maxprinc} it applies the maximum modulus principle to $\exp(\pm v^{\mathsf T}\Gamma(t)v)$.
-The pointwise bound uses $\beta>0$ and positive definiteness of $\sZ,\sT$ directly, so the formal proof does not need Lemma~\ref{lem:adm-omega}.
+The pointwise bound uses $\beta>0$ and positive definiteness of $\sZ,\sT$ directly.
 For Computation~\ref{comp:mean}, \texttt{Q1\_cert\_of\_sumSimpsonPart} bounds the integral of every continuous function below the certified integrand on $[0,1]$.
 Lean applies this comparison directly to the squared correlation with the change-of-variable weight.
 
-\emph{Scope.}
-Proposition~\ref{prop:reflected-slope} has its own Lean proof.
-It shares the overlap certificate with Theorem~\ref{thm:main}, but neither result depends on the other.
-Lean derives the first two coefficients from~\eqref{eq:bivar-kernel} and sums the tangent inequality with the mixture weights.
+\emph{Alternating sums and obstructions.}
+In \path{Haagerup/Alternating.lean}, \texttt{slope\_mix\_le} proves Proposition~\ref{prop:nogo} and \texttt{alternating\_bivarKernel} evaluates the series at $-1$.
+In \path{Haagerup/PhaseCeiling.lean}, \texttt{phase\_series\_eq\_integral} and \texttt{phase\_mix\_ceiling} give Proposition~\ref{prop:phase-ceiling}.
+The two-coefficient proof in \path{Haagerup/ReflectedSlope.lean} shares the overlap certificate with the main theorem.
+In \path{Haagerup/CertCheck.lean}, \texttt{channel\_ceilings} and \texttt{certificate\_cancellation} give the numerical estimates of Remarks~\ref{rem:W-tig} and~\ref{rem:cancel}, and \texttt{certificate\_ceiling} bounds the gap for the fixed weights.
+The file \path{Haagerup/Mixture.lean} proves that both groups must receive positive weight (\texttt{both\_groups\_needed}) and gives the limit for arbitrary mixtures of the three families (\texttt{family\_transfer\_floor}).
 
-Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}, the numerical illustrations in Remarks~\ref{rem:W-tig} and~\ref{rem:cancel}, and the rest of Section~\ref{sec:remarks} lie outside the formalization.
-The script \path{05_head.py} checks the intervals in Remark~\ref{rem:cancel} and independently checks the numerical inputs to Proposition~\ref{prop:reflected-slope}.
+\emph{Unimodular maps.}
+The proof of Proposition~\ref{prop:unimodular} uses \texttt{exists\_bivarKernel\_approx} in \path{Haagerup/Alternating.lean} to pass from convergence of the energies to convergence in $\ell^1$.
+The theorem \texttt{Waves.unimodular\_mixture} in \path{Haagerup/Unimodular.lean} constructs the approximating channels.
+The final application to the six fixed weights is \texttt{unimodular\_certificate}.
+
+\par\endgroup
 
 \section*{Use of AI tools}
-This work was carried out with substantial assistance from large language model systems: Claude (Anthropic), GPT (OpenAI), and Gemini (Google). Working under the author's direction, these systems contributed to the proof strategy, to the numerical search for the certificate, to the Lean formalization, and to the text of this paper. Lean~4 with Mathlib verifies Theorem~\ref{thm:main}, including the estimates required from all eight computations in Section~\ref{sec:computations}. Appendix~\ref{app:lean} describes how to verify the proofs and audit their axioms. The numerical search that produced the certificate is independent of its verification and is recorded in \url{https://github.com/agalatan/grothendieck-lean}~\cite{Gal26}. AI systems are not authors of this paper; the author takes full responsibility for its content.
+The author used Claude (Anthropic), GPT (OpenAI) and Gemini (Google) extensively to develop the argument, search for the certificate, formalize the proofs in Lean and edit the manuscript.
+The author takes responsibility for the content.
+The search is recorded in the project repository~\cite{Gal26}.
+The verification is independent of that search and can be reproduced from the accompanying Lean package alone (Appendix~\ref{app:lean}).
 
 {\footnotesize
 \begin{thebibliography}{99}

@@ -6,7 +6,7 @@ Haagerup suggested $1/\gamma^\dagger$ as a possible value of the complex Grothen
 We prove the strict inequality
 
 $$
-K_G^{\mathbb C} \le 1.40456 < 1/\gamma^\dagger = 1.4045759346\ldots,
+K_G^{\mathbb C} \le 1.40456 < 1/\gamma^\dagger \approx 1.404576,
 \qquad \gamma^\dagger = \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1+\sin^2 t}}\,dt.
 $$
 
@@ -65,11 +65,19 @@ For the comparison with Haagerup's value, [`GammaDagger.lean`](anc/Haagerup/Gamm
 uses a single recurrence both to construct a polynomial and to integrate it.
 Monotonicity then reduces the estimate to two endpoint values.
 
-Appendix B maps the proof to Lean. The separate theorem
-[`reflected_slope_lt`](anc/Haagerup/ReflectedSlope.lean) proves $D(J) \le J_0-|J_1| < 0.710 < \gamma^\dagger$
-for every finite mixture of the reflected pair allowed by Proposition 9.1.
-It uses the same certified overlap table as the main theorem.
-The [reproduction scripts](anc/scripts/README.md) check the certificate independently.
+Appendix B connects each part of the argument to its Lean proof. These are useful entry points.
+
+| Question | Lean result |
+|---|---|
+| Why can no finite mixture of the phase channels beat $\gamma^\dagger$ in slope? | [`phase_mix_ceiling`](anc/Haagerup/PhaseCeiling.lean) |
+| Why does reflection alone fall short even with different preprocessors? | [`reflected_slope_lt`](anc/Haagerup/ReflectedSlope.lean) bounds the slope by two coefficients. |
+| Where does cancellation occur? | [`certificate_cancellation`](anc/Haagerup/CertCheck.lean) bounds the two contributions to $H_1$. |
+| How close is the certified slope to its ceiling? | [`certificate_ceiling`](anc/Haagerup/CertCheck.lean) puts the gap below $8\times 10^{-6}$. |
+| Can we drop either group by changing the weights? | [`both_groups_needed`](anc/Haagerup/Mixture.lean) shows why positive weight on each group is necessary. |
+| Can the maps have modulus one? | [`Waves.unimodular_mixture`](anc/Haagerup/Unimodular.lean) proves approximation on two coordinates, and [`unimodular_certificate`](anc/Haagerup/CertCheck.lean) recovers the rounded bound. |
+
+The [reproduction scripts](anc/scripts/README.md) independently check the calculations.
+They also report more digits for the numerical illustrations. The paper uses the intervals certified in Lean.
 
 The [Apache License 2.0](anc/LICENSE) covers the Lean code and scripts. The Zenodo record licenses the text
 of the article under CC BY 4.0.
@@ -81,7 +89,7 @@ when a file under `anc/` or the workflow changes, and can also be started by han
 
 - It rejects `sorry`, declared axioms, `implemented_by`, `extern`, `unsafe` and unchecked code.
 - It builds the package with the pinned Lean and Mathlib versions and treats warnings as errors.
-- It checks the axiom reports of the six main theorems, the reflected slope bound and key intermediate results.
+- It checks the axiom reports of the main theorems, the supplementary results and the finite certificates.
   [`anc/check_axioms.py`](anc/check_axioms.py) accepts only the three standard axioms
   and requires [`native.txt`](anc/native.txt) to be empty. The header comment in
   [`anc/lakefile.toml`](anc/lakefile.toml) describes an older version of the proof.

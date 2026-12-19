@@ -4,6 +4,7 @@ Authors: Alin Galatan
 -/
 import HaagerupKernel.FastHead
 import Haagerup.CellOverlapCore
+import Haagerup.HeadReadout
 
 /-!
 # Soundness of the head computation
@@ -14,8 +15,8 @@ intervals enclose the overlaps of the reflected pair and the energies of the smo
 `∑ n ∈ Finset.range 251, |(∑ p : Fin 6, w p * h p n) - (if n = 0 then c else 0)| ≤ headCap`
 for the six channel series `h p` (`head_residual_of_fastHeadOK`). This is the implication from the integer
 inequality (5.5) to the bound (5.6), and with it Proposition 6.2 (head bound), which `CertCheck.lean` derives from
-the evaluation `head_sum_ok` of the checker. The file also contains `convex_transfer_head`, the combination of the
-head bound with the tail bounds: Lemma 3.2 (transfer) in the form used for Theorem 5.1 (six-channel certificate).
+the evaluation `head_sum_ok` of the checker. The file also contains `convex_residual_head`, the combination of the
+head bound with the tail bounds to obtain the residual estimate needed by Lemma 3.2 (transfer).
 
 ## Contents
 
@@ -33,7 +34,7 @@ head bound with the tail bounds: Lemma 3.2 (transfer) in the form used for Theor
 6. The identity of Appendix A.5 which writes the head of a channel series of the smoothed map through the
    polynomials `EPoly`, `OPoly` (`smoothed_bivarKernel_eq_EO`).
 7. The three kinds of channels (`kronRep_evalSmoothed`, `kronRep_eval1D_haag`, `kronRep_eval1D_tig`).
-8. The mixture and the theorems `head_residual_of_fastHeadOK` and `convex_transfer_head`.
+8. The mixture and the theorems `head_residual_of_fastHeadOK` and `convex_residual_head`.
 
 The smoothed energy table allows intervals of width `2^90` at scale `2^128`.
 The width bound corresponds to `2^42` units at the head scale `2^-80`.
@@ -3065,7 +3066,26 @@ private lemma kronRep_eval1D_tig {tigMu : List Ival} {ν : ℕ → ℝ} {P : ℝ
   rw [hpoly_eq] at hmul
   exact hmul.mono (by linarith [show (0 : ℝ) ≤ (D80N : ℝ) by positivity]) (by norm_num)
 
-/-! ### 8. The mixture: `head_residual_of_fastHeadOK` and `convex_transfer_head` -/
+/-- The first two balanced divisions recover the second coefficient. -/
+private lemma kronRep.read {F : ℝ[X]} {z : ℤ} {h : ℕ → ℝ}
+    (hr : kronRep D80N (2 * (D80N : ℝ)) 190000000000000000 F z)
+    (hc : ∀ j < 251, F.coeff j = h j) : Head.Accurate h z := by
+  obtain ⟨Q, hs, rfl, hm, he⟩ := hr
+  apply Head.accurate hs hm he hc
+  have hb (j : ℕ) (hj : j < 251) : |Q.coeff j| ≤ B1I / 4 :=
+    int_abs_le_B1_div4 ((coeff_abs_le_of_sum_abs_le hm hj).trans (by
+      rw [D80N_eq, show B1I / 4 = (2 : ℤ) ^ 222 by decide +kernel]
+      norm_num))
+  have hb' (j : ℕ) (hj : j < 1) : |(polyShiftDown 1 Q).coeff j| ≤ B1I / 4 := by
+    rw [coeff_polyShiftDown]
+    exact hb _ (by omega)
+  rw [Head.second, balDivMod_eval_poly (k := 1) (by decide) (pow_one _).symm two_mul_H1I
+    (fun j hj ↦ hb j (by omega))]
+  simp only
+  rw [balDivMod_eval_poly (k := 1) (by decide) (pow_one _).symm two_mul_H1I hb']
+  simp [eval_polyTrunc, coeff_polyShiftDown]
+
+/-! ### 8. The mixture: `head_residual_of_fastHeadOK` and `convex_residual_head` -/
 
 private lemma abs_add6_le (a0 a1 a2 a3 a4 a5 : ℝ) :
     |a0 + a1 + a2 + a3 + a4 + a5| ≤ |a0| + |a1| + |a2| + |a3| + |a4| + |a5| := by
@@ -3251,7 +3271,8 @@ enclose the numbers `μ_sm (d₁, d₂)` (the energies of the smoothed map) and 
 to index `250` with the channel series formed with these numbers, with Haagerup's coefficients `haagCoeff` for
 channel `2`, and with the polynomials given by the sparse lists. Then the mixture with the weights `wᵢ / wDen`
 satisfies `∑_{n ≤ 250} |∑ₚ wₚ hₚ(n) - δ_{n,0} cNum / cDen| ≤ capNum / capDen`: the integer inequality (5.5)
-implies the bound (5.6). -/
+implies the bound (5.6). The same computation also encloses each first nonlinear coefficient and
+alternating partial sum. -/
 theorem head_residual_of_fastHeadOK
     {rows : List RowI} {tigMu : List Ival}
     {p0 p1 p2 r3 r4 p5 : List (Nat × Int)}
@@ -3274,7 +3295,13 @@ theorem head_residual_of_fastHeadOK
     (hh4 : ∀ n < 251, h 4 n = bivarKernel (sparsePoly r4 d4) 0 (onedTable ν_tig) n)
     (hh5 : ∀ n < 251, h 5 n = bivarKernel (sparsePoly p5 d5) (-Polynomial.X) μ_sm n) :
     ∑ n ∈ range 251, |(∑ p : Fin 6, w p * h p n) -
-        (if n = 0 then (cNum : ℝ) / (cDen : ℝ) else 0)| ≤ (capNum : ℝ) / (capDen : ℝ) := by
+        (if n = 0 then (cNum : ℝ) / (cDen : ℝ) else 0)| ≤ (capNum : ℝ) / (capDen : ℝ) ∧
+    Head.Accurate (h 0) (Head.smooth rows p0 d0) ∧
+    Head.Accurate (h 1) (Head.smooth rows p1 d1) ∧
+    Head.Accurate (h 2) (Head.phase p2 d2) ∧
+    Head.Accurate (h 3) (Head.reflected tigMu r3 d3) ∧
+    Head.Accurate (h 4) (Head.reflected tigMu r4 d4) ∧
+    Head.Accurate (h 5) (Head.smooth rows p5 d5) := by
   unfold fastHeadOK at hok
   dsimp only at hok
   split_ifs at hok with hguards
@@ -3321,6 +3348,27 @@ theorem head_residual_of_fastHeadOK
   generalize hpack_eq : packRowsNat (revL rows []) [] [] = evod at hrep0 hrep1 hrep5 hok
   obtain ⟨evN, odN⟩ := evod
   dsimp only at hrep0 hrep1 hrep5 hok
+  have hF0c (n : ℕ) (hn : n < 251) : F0.coeff n = h 0 n := by
+    rw [hh0 n hn, smoothed_bivarKernel_eq_EO _ _ hpar hn]
+  have hF1c (n : ℕ) (hn : n < 251) : F1.coeff n = h 1 n := by
+    rw [hh1 n hn, smoothed_bivarKernel_eq_EO _ _ hpar hn]
+  have hF2c (n : ℕ) (hn : n < 251) : F2.coeff n = h 2 n := by
+    rw [hh2 n hn, bivarKernel_oned_eq_head _ _ _ hn]
+    simp only [F2, finsetSum_coeff, coeff_C_mul]
+  have hF3c (n : ℕ) (hn : n < 251) : F3.coeff n = h 3 n := by
+    rw [hh3 n hn, bivarKernel_oned_eq_head _ _ _ hn]
+    simp only [F3, finsetSum_coeff, coeff_C_mul]
+  have hF4c (n : ℕ) (hn : n < 251) : F4.coeff n = h 4 n := by
+    rw [hh4 n hn, bivarKernel_oned_eq_head _ _ _ hn]
+    simp only [F4, finsetSum_coeff, coeff_C_mul]
+  have hF5c (n : ℕ) (hn : n < 251) : F5.coeff n = h 5 n := by
+    rw [hh5 n hn, smoothed_bivarKernel_eq_EO _ _ hpar hn]
+  constructor
+  case right =>
+    unfold Head.smooth
+    rw [hpack_eq]
+    exact ⟨kronRep.read hrep0 hF0c, kronRep.read hrep1 hF1c, kronRep.read hrep2 hF2c,
+      kronRep.read hrep3 hF3c, kronRep.read hrep4 hF4c, kronRep.read hrep5 hF5c⟩
   set wSum : ℤ :=
     iAdd (iMul (Int.ofNat w0)
         (evalSmoothed (chunk16Rev 16 (natListToIntAcc odN []) []) (chunk16Rev 16 (natListToIntAcc evN []) [])
@@ -3390,23 +3438,8 @@ theorem head_residual_of_fastHeadOK
       (Fcomb - Polynomial.C ((cNum : ℝ) / (cDen : ℝ))).coeff n =
         (∑ p : Fin 6, w p * h p n) - (if n = 0 then (cNum : ℝ) / (cDen : ℝ) else 0) := by
     intro n hn
-    have hF0c : F0.coeff n = h 0 n := by
-      rw [hh0 n hn, smoothed_bivarKernel_eq_EO _ _ hpar hn]
-    have hF1c : F1.coeff n = h 1 n := by
-      rw [hh1 n hn, smoothed_bivarKernel_eq_EO _ _ hpar hn]
-    have hF2c : F2.coeff n = h 2 n := by
-      rw [hh2 n hn, bivarKernel_oned_eq_head _ _ _ hn]
-      simp only [F2, finsetSum_coeff, coeff_C_mul]
-    have hF3c : F3.coeff n = h 3 n := by
-      rw [hh3 n hn, bivarKernel_oned_eq_head _ _ _ hn]
-      simp only [F3, finsetSum_coeff, coeff_C_mul]
-    have hF4c : F4.coeff n = h 4 n := by
-      rw [hh4 n hn, bivarKernel_oned_eq_head _ _ _ hn]
-      simp only [F4, finsetSum_coeff, coeff_C_mul]
-    have hF5c : F5.coeff n = h 5 n := by
-      rw [hh5 n hn, smoothed_bivarKernel_eq_EO _ _ hpar hn]
     rw [coeff_sub, coeff_C, Fin.sum_univ_six]
-    simp only [Fcomb, coeff_add, coeff_C_mul, hF0c, hF1c, hF2c, hF3c, hF4c, hF5c,
+    simp only [Fcomb, coeff_add, coeff_C_mul, hF0c n hn, hF1c n hn, hF2c n hn, hF3c n hn, hF4c n hn, hF5c n hn,
       hw.1, hw.2.1, hw.2.2.1, hw.2.2.2.1, hw.2.2.2.2.1, hw.2.2.2.2.2]
   -- Finish by triangle inequality and dividing by `D80N > 0`
   have hD80R : (0 : ℝ) < (D80N : ℝ) := by exact_mod_cast D80N_pos
@@ -3432,28 +3465,26 @@ theorem head_residual_of_fastHeadOK
         linarith
     _ ≤ (capNum : ℝ) / (capDen : ℝ) * (D80N : ℝ) := hok_R
 
-/-- **Transfer for a mixture of channels, from a head bound and tail bounds.** Let `h p` be absolutely summable
-series with dominated kernels and `w` weights with `w p ≥ 0`, `∑ₚ w p = 1`. If
-`∑_{n ≤ K} |∑ₚ w p * h p n - δ_{n,0} c| ≤ headCap` (Proposition 6.2 (head bound)), `∑_{n > K} |h p n| ≤ tl p` for
-every `p` (Proposition 7.11 (tail bounds)) and `headCap + ∑ₚ w p * tl p ≤ δ < c`, then `1 / (c - δ)` is a bound in
-Grothendieck's inequality: Lemma 3.2 (transfer) with the splitting (8.1), as used for Theorem 5.1 (six-channel
-certificate). -/
-theorem convex_transfer_head {k : ℕ} {w : Fin k → ℝ} {h : Fin k → ℕ → ℝ}
+/-- **The residual of a mixture.** Combine the head bound and the weighted tail bounds,
+retaining summability and domination so that both the slope and the Grothendieck bound
+can be read off the same certificate. -/
+theorem convex_residual_head {k : ℕ} {w : Fin k → ℝ} {h : Fin k → ℕ → ℝ}
     {tl : Fin k → ℝ} {K : ℕ} {c headCap δ : ℝ}
     (hw0 : ∀ p, 0 ≤ w p) (hw1 : ∑ p, w p = 1)
     (hs : ∀ p, Summable fun n => |h p n|)
     (hdom : ∀ p, DominatedKernel (radialKernel (h p)))
     (hhead : ∑ n ∈ range (K + 1), |(∑ p, w p * h p n) - (if n = 0 then c else 0)| ≤ headCap)
     (htail : ∀ p, ∑' n, |h p (n + (K + 1))| ≤ tl p)
-    (hδ : headCap + ∑ p, w p * tl p ≤ δ)
-    (hδc : δ < c) :
-    Statement.IsBound (1 / (c - δ)) := by
-  let H : ℕ → ℝ := fun n => ∑ p, w p * h p n
+    (hδ : headCap + ∑ p, w p * tl p ≤ δ) :
+    let H := fun n => ∑ p, w p * h p n
+    (Summable fun n => |H n|) ∧ DominatedKernel (radialKernel H) ∧
+      |H 0 - c| + ∑' n, |H (n + 1)| ≤ δ := by
+  intro H
   have hsH : Summable fun n => |H n| := summable_convex_comb w hs
   have hdomH : DominatedKernel (radialKernel H) :=
     dominatedKernel_congr_ball (dominatedKernel_convex_comb hw0 hw1 hdom) fun _ hz =>
       (radialKernel_convex_comb w hs hz).symm
-  refine transfer H hsH hdomH hδc ?_
+  refine ⟨hsH, hdomH, ?_⟩
   rw [residual_split H hsH c K]
   have hH_tail : ∑' n, |H (n + (K + 1))| ≤ ∑ p, w p * tl p := by
     refine Real.tsum_le_of_sum_range_le (fun _ => abs_nonneg _) fun J => ?_

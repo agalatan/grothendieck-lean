@@ -9,7 +9,7 @@ import Haagerup.CertCheck
 /-!
 # The complex Grothendieck constant is strictly below Haagerup's value
 
-The theorems of the package. The last four are Theorem 1.1 of the article; `isBound_cert` is the last assertion of
+The principal bounds of the package. The last four are Theorem 1.1 of the article; `isBound_cert` is the last assertion of
 Theorem 5.1 (six-channel certificate).
 
 Notation (all defined in `Haagerup/Statement.lean`): for a finite complex matrix `A`, `C(A)` is the supremum of
@@ -17,7 +17,7 @@ Notation (all defined in `Haagerup/Statement.lean`): for a finite complex matrix
 `ℂ^ι`, `ι` any finite type; `IsBound K` says `V(A) ≤ K · C(A)` for every `A`; `complexGrothendieckConstant`
 (`K_G^ℂ`) is the infimum of such `K`; `gammaDagger` (`γ†`) is Haagerup's integral `∫₀^{π/2} cos² t / √(1 + sin² t) dt`.
 
-The public theorems, all without hypotheses:
+These six statements are unconditional.
 
 * `Haagerup.isBound_cert : IsBound (1 / (cCertQ - deltaCertQ))` (in `Haagerup/CertCheck.lean`): the value proved by
   the six-channel certificate;
@@ -28,7 +28,7 @@ The public theorems, all without hypotheses:
 * `Haagerup.inv_gammaDagger_gt : 140456 / 100000 < 1 / gammaDagger`;
 * `Haagerup.constant_lt_inv_gammaDagger : complexGrothendieckConstant < 1 / gammaDagger`, the main theorem:
 
-  `K_G^ℂ ≤ 1.40456 < 1 / γ† = 1.4045759346…`.
+  `K_G^ℂ ≤ 1.40456 < 1 / γ† ≈ 1.404576`.
 -/
 
 set_option warningAsError true
@@ -51,14 +51,15 @@ theorem isBound : Statement.IsBound (140456 / 100000 : ℝ) :=
 theorem constant_le : Statement.complexGrothendieckConstant ≤ 140456 / 100000 :=
   csInf_le Statement.bounds_bddBelow isBound
 
-/-- **Haagerup's value.** `1.40456` is strictly less than `1 / γ†`, where `γ†` is Haagerup's integral
-`∫₀^{π/2} cos² t / √(1 + sin² t) dt` (`1 / γ† = 1.4045759346…`). -/
-theorem inv_gammaDagger_gt : (140456 / 100000 : ℝ) < 1 / Statement.gammaDagger := by
-  rw [lt_div_iff₀ gammaDagger_pos]
-  calc (140456 / 100000 : ℝ) * Statement.gammaDagger
-      < (140456 / 100000 : ℝ) * (711958683 / 1000000000) := by
-        gcongr; exact gammaDagger_bounds.2
-    _ < 1 := by norm_num
+/-- The interval in the introduction, obtained by inverting the bounds on the integral. -/
+theorem inv_gammaDagger_bounds :
+    1.4045758 < 1 / Statement.gammaDagger ∧ 1 / Statement.gammaDagger < 1.4045760 := by
+  rw [lt_div_iff₀ gammaDagger_pos, div_lt_iff₀ gammaDagger_pos]
+  constructor <;> linarith only [gammaDagger_bounds]
+
+/-- **Haagerup's value.** The rounded bound is strictly below the proposed constant. -/
+theorem inv_gammaDagger_gt : (140456 / 100000 : ℝ) < 1 / Statement.gammaDagger :=
+  lt_trans (by norm_num) inv_gammaDagger_bounds.1
 
 /-- **Main theorem.** The complex Grothendieck constant is strictly less than Haagerup's value `1 / γ†`. -/
 theorem constant_lt_inv_gammaDagger :
