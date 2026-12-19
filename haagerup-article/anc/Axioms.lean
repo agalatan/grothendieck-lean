@@ -3,6 +3,7 @@ Copyright (c) 2026 Alin Galatan. Released under Apache 2.0 license as described 
 Authors: Alin Galatan
 -/
 import Haagerup
+import Haagerup.ReflectedSlope
 
 /-!
 # Axioms of the public theorems
@@ -27,3 +28,4 @@ standard axioms. To inspect and check the report, run
 #print axioms Haagerup.constant_le
 #print axioms Haagerup.inv_gammaDagger_gt
 #print axioms Haagerup.constant_lt_inv_gammaDagger
+#print axioms Haagerup.reflected_slope_lt

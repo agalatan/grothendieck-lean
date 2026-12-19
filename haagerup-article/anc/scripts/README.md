@@ -244,8 +244,8 @@ Options: `--all`, `--n-mu N`, `--e-max E`, `--jobs J`, `--precision-check`.
 `21168 of 21168`), the largest interval widths (`8730 / 2^128` for μ and `2^90 / 2^128` for E with `--all`), and
 for instance `mu_0 = 0.770168709770562472651062547744228817`, `E(1, 0) = 0.718322044213912553426076056910239414`.
 
-*Lean* certifies the two tables in `Haagerup/VerifiedOverlaps.lean` with `Haagerup.Data.tig_mu_ok`
-and `Haagerup.Data.tcell_rows_ok`. In `ChiIsometry.lean`, `ChiPacked.smoothed_energy_total`
+*Lean* certifies the overlaps in `Haagerup/VerifiedTiger.lean` (`Haagerup.Data.tig_mu_ok`)
+and the energies in `Haagerup/VerifiedOverlaps.lean` (`Haagerup.Data.tcell_rows_ok`). In `ChiIsometry.lean`, `ChiPacked.smoothed_energy_total`
 computes the energy of an entire degree before the rotation. Subtracting the certified lower
 endpoints of the prefix bounds the remaining nonnegative energies. This is the argument of
 `ChiPacked.residual_mem` in `ChiResidual.lean`.
@@ -262,6 +262,12 @@ h_k = Σ_n μ_n [X^(k−n)] R^(2n+1); channel 2 as h_k = Σ_m r_m [X^(k−m)] P�
 and 3.14159265358979323846 < π < 3.14159265358979323847. Then H_k = Σ_p w_p h_k^(p), and the quantity of the
 computation "Head", |H₀ − c| + Σ_{k=1}^{250} |H_k|, for all values in the intervals, against the head cap; and
 part (a) of that computation (the widths and the sums of the integer endpoints), exactly.
+The script checks the overlap bounds and the two rational comparisons used in Section 9.1
+to limit the slope of mixtures built from the reflected pair alone. It then checks the two
+contributions to the first nonlinear coefficient in Remark 5.2. In units of 10⁻⁶ the reflected pair contributes between
+687.262 and 687.263, the other four channels between −686.012 and −686.011.
+The combined coefficient lies between 1.251 and 1.252 in those units.
+
 For the head bound, the script allows every energy to vary independently within its interval.
 It also prints D₂₅₀ = h₀ − Σ_{k=1}^{250} |h_k|, its reciprocal for positive D₂₅₀, and the largest
 |H_k| for the illustrative table of interval midpoints. The residual midpoints need not be
@@ -282,6 +288,11 @@ value after the constant term is `H_10 = 2.0117960057e-06`.
 (`Haagerup/FastHeadSound.lean`). Lean evaluates the lower endpoints in fixed point at scale 2⁻⁸⁰
 and allows 2·10¹⁷ units at that scale for input widths and rounding. The Python calculation
 propagates the full input intervals with rational endpoints.
+
+For Proposition 9.1, [`Haagerup.reflected_slope_lt`](../Haagerup/ReflectedSlope.lean)
+derives the two overlap bounds from the certified intervals and proves the slope
+inequality for every allowed finite mixture. The script also checks the numerical
+illustration in Remark 5.2, which is outside the formal proof.
 
 ### `06_tails.py`: the Hardy tails (numerical illustration)
 

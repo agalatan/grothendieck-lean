@@ -2,7 +2,7 @@
 Copyright (c) 2026 Alin Galatan. Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alin Galatan
 -/
-import Haagerup.TigerModes
+import Haagerup.VerifiedTiger
 import Haagerup.GammaChecks
 import Haagerup.ChiExpected
 import Haagerup.ChiDegrees
@@ -20,11 +20,6 @@ set_option warningAsError true
 
 namespace Haagerup.Data
 open HaagerupKernel HaagerupKernel.Cell
-
-set_option maxRecDepth 8192 in
-/-- All 251 intervals match the original reflected-pair evaluator. -/
-theorem tig_mu_ok : tigMuCheck tigCreArr tigCimArr tigMuList = true :=
-  TigerBatch.sufficient TigerBatch.rows TigerBatch.rows_ok (by decide +kernel)
 
 open ChiPacked SmoothCoeffs in
 /-- All the smoothed energies required by the head certificate. -/

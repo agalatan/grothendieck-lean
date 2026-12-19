@@ -9,7 +9,7 @@ Arithmetic : floating point at high precision (non-rigorous): the incomplete gam
 Paper      : the computations "Overlaps of f_tig" and "Energies of f_sm"; the proposition "Overlaps of a cell
              map" (the Laguerre formula for mu_n), the lemma "Hermite coefficients of the smoothed map", and the
              appendix sections on the Laguerre integrals, the overlaps of f_tig and the energies of f_sm.
-Lean       : `Haagerup.Data.tig_mu_ok` and `Haagerup.Data.tcell_rows_ok` (VerifiedOverlaps.lean).
+Lean       : `Haagerup.Data.tig_mu_ok` (VerifiedTiger.lean) and `Haagerup.Data.tcell_rows_ok` (VerifiedOverlaps.lean).
              The script evaluates `Haagerup.smoothed_energy_eq` (CellHermite.lean) even for entries that
              Lean bounds together using `Haagerup.ChiPacked.smoothed_energy_total` (ChiIsometry.lean).
 Runtime    : default (mu_0..mu_40, E for d1 + 3 d2 <= 41) about 15 seconds;

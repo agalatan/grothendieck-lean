@@ -19,6 +19,7 @@ PUBLIC = [
     "Haagerup.constant_le",
     "Haagerup.inv_gammaDagger_gt",
     "Haagerup.constant_lt_inv_gammaDagger",
+    "Haagerup.reflected_slope_lt",
 ]
 KERNEL_FACTS = [
     "Haagerup.Data.tig_sos_ok", "Haagerup.Data.tcell_sos_ok", "Haagerup.Lag.hw",

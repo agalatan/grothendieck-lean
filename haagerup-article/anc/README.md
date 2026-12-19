@@ -26,7 +26,7 @@ entries. See [`Transfer.lean`](Haagerup/Transfer.lean) for the supremum argument
 bounds contains `1.40456` by `Haagerup.isBound`, and every member is at least `1` by
 [`one_le_of_isBound`](Haagerup/Statement.lean). These are the bounds needed for `sSup` and `sInf`.
 
-The six public theorems (namespace `Haagerup`; the first is in `Haagerup/CertCheck.lean`, the others in
+The six main theorems (namespace `Haagerup`; the first is in `Haagerup/CertCheck.lean`, the others in
 [`Haagerup.lean`](Haagerup.lean)):
 
 ```lean
@@ -50,6 +50,22 @@ Theorem 5.1 gives the bound `1/(c − δ)` for the six channels, with the ration
 The exact quotient is `10²⁴/711967553274152967940951 = 1.4045583894…`.
 Rounding up gives `K_G^ℂ ≤ 1.40456`. The last four theorems establish Theorem 1.1.
 
+## Why the reflected pair needs other channels
+
+[Proposition 9.1](Haagerup/ReflectedSlope.lean) is a separate result. Import
+`Haagerup.ReflectedSlope` to use `Haagerup.reflected_slope_lt`. For any finite convex
+mixture `J` of the fixed reflected map with preprocessors `(−R, R)`, it proves
+
+```text
+J 0 − ∑' n, |J (n + 1)| ≤ J 0 − |J 1| < 0.710 < γ†.
+```
+
+Each channel may choose a different real polynomial of coefficient norm at most one.
+Lean derives the two coefficient identities from the channel series, reads the bounds
+on the first two overlaps from [the verified table](Haagerup/VerifiedTiger.lean) and
+sums the cubic tangent inequality with the mixture weights. Absolute summability
+justifies bounding the whole penalty below by its first term.
+
 ## Build
 
 The Lean version is pinned in `lean-toolchain` and Mathlib in `lake-manifest.json` (both `v4.36.0`). With
@@ -64,6 +80,10 @@ lake env lean Axioms.lean | python3 check_axioms.py    # the axiom report and it
 These commands work in a plain copy of this folder; nothing else is needed. `lake exe cache get` downloads
 Mathlib's sources and compiled files into `.lake/` (about 8 GB on disk).
 
+To check only Proposition 9.1 after fetching Mathlib, run
+`lake build --wfail Haagerup.ReflectedSlope`. This target verifies the reflected overlaps
+without building the smoothed energy table or the contour certificates.
+
 The most expensive part of a first build is checking the numerical certificates. Lake can build the
 different Fourier modes and degrees in parallel. On a machine with limited memory, set
 `LEAN_NUM_THREADS=2` before building. For a reference time, the [isolated build of the preceding revision](https://github.com/agalatan/grothendieck-lean/actions/runs/50417664971)
@@ -71,7 +91,7 @@ took about 55 minutes to compile the package on Ubuntu.
 
 ## What Lean checks
 
-[`Axioms.lean`](Axioms.lean) lists the six public theorems and their key intermediate checks.
+[`Axioms.lean`](Axioms.lean) lists the six main theorems, the reflected slope bound and key intermediate checks.
 [`check_axioms.py`](check_axioms.py) rejects missing reports, any axiom outside
 `propext`, `Classical.choice` and `Quot.sound`, and any entry in [`native.txt`](native.txt).
 Lean computes candidate integers during elaboration. The kernel checks their defining relations with
@@ -121,7 +141,7 @@ every omitted term, even when some terms of that degree lie outside the head.
 Of the 21,168 entries, 10,508 receive individual enclosures. The other 10,660 share the interval
 `[0, 2⁻³⁸]`. The head allowance is `6657850/10¹²`.
 
-[`VerifiedOverlaps.lean`](Haagerup/VerifiedOverlaps.lean) combines the two table proofs.
+[`VerifiedOverlaps.lean`](Haagerup/VerifiedOverlaps.lean) imports the reflected table proof and verifies the smoothed energy table.
 [`CertCheck.lean`](Haagerup/CertCheck.lean) then combines the head, disk positivity, circle means
 and tail bounds to prove `isBound_cert`.
 
@@ -136,12 +156,13 @@ which do not import Mathlib.
 | the transfer lemma: from a dominated radial kernel with centre `c` and `ℓ¹` error `δ` to the bound `1/(c − δ)`; the Hardy tail lemma; composition of channels | `Haagerup/Transfer.lean` |
 | complex Gaussian measure, complex Hermite polynomials, Mehler's formula; Gaussian realisation of a two-coordinate channel; rotated Ornstein–Uhlenbeck smoothing; Haagerup's phase channel | `Haagerup/GaussianCore.lean`, `Haagerup/ChaosRealise.lean` |
 | the `64 × 64 × 36` Fourier cell maps and their sum-of-squares certificates | `Haagerup/CellMap.lean`, `Haagerup/CellPacking.lean`, `Haagerup/PackedDot.lean`, `HaagerupKernel/CellKernel.lean` |
-| Hermite energies of the cell maps (reflected pair and smoothed channels) and their interval enclosures | `Haagerup/CellHermite.lean`, `Haagerup/CellOverlapCore.lean`, `Haagerup/Tiger*.lean`, `Haagerup/SmoothedEnergy.lean`, `Haagerup/Chi*.lean`, `Haagerup/VerifiedOverlaps.lean` |
+| Hermite energies of the cell maps (reflected pair and smoothed channels) and their interval enclosures | `Haagerup/CellHermite.lean`, `Haagerup/CellOverlapCore.lean`, `Haagerup/Tiger*.lean`, `Haagerup/SmoothedEnergy.lean`, `Haagerup/Chi*.lean`, `Haagerup/VerifiedTiger.lean`, `Haagerup/VerifiedOverlaps.lean` |
 | the head: the first 251 coefficients of the mixture | `Haagerup/FastHeadSound.lean`, `Haagerup/HeadCheck.lean`, `HaagerupKernel/FastHead.lean` |
 | the tails: holomorphic continuation, the Gaussian Schur bound, disk positivity and circle means | `Haagerup/SchurGaussian.lean`, `Haagerup/SchurHardy.lean`, `Haagerup/TaylorHardySound.lean`, `Haagerup/ContourChecks/`, `HaagerupKernel/TaylorHardy.lean` |
 | the certificate: parameters, data, and the assembly of the six channels (`isBound_cert`) | `Haagerup/Parameters.lean`, `Haagerup/Data/`, `Haagerup/CertCheck.lean` |
 | the rational enclosure `0.711958633 < γ† < 0.711958683` | `Haagerup/GammaDagger.lean` |
-| the theorems | `Haagerup.lean` |
+| the six main results | `Haagerup.lean` |
+| the two-coefficient bound (Proposition 9.1) | `Haagerup/ReflectedSlope.lean` |
 | the interval type shared by the checkers | `HaagerupKernel/Basic.lean` |
 | the arithmetic operations of `ℝ` kept irreducible for the elaborator (no mathematical content) | `Haagerup/RealOpaque.lean` |
 

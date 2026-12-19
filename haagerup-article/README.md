@@ -10,14 +10,28 @@ K_G^{\mathbb C} \le 1.40456 < 1/\gamma^\dagger = 1.4045759346\ldots,
 \qquad \gamma^\dagger = \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1+\sin^2 t}}\,dt.
 $$
 
-**The idea.** The proof needs a rounding scheme with a large linear coefficient and small
-higher-order terms. Mixing schemes can cancel those terms. The alternating sum of the coefficients
-places a ceiling on what cancellation can achieve. For phase rounding with the polynomial
-preprocessors in the paper, that ceiling is at most $\gamma^\dagger$.
+## Why six rounding schemes?
 
-We get past this obstruction by rounding two Gaussian coordinates and reflecting one coordinate on
-one side of the bilinear form. Two schemes built from this reflected pair raise the ceiling.
-Four more cancel most of the higher-order terms. Section 1.3 explains how the six fit together.
+Section 1.3 introduces the quantity we want to maximize. A rounding scheme with coefficients
+$h_0,h_1,\ldots$ gives an upper bound of $1/D$ when its slope $D$ is positive, where
+
+$$
+D=h_0-\sum_{k\ge 1}|h_k|.
+$$
+
+We want $D>\gamma^\dagger$. Two facts explain the choice of schemes.
+
+- **Phase rounding has a ceiling.** The alternating sum $W=\sum_{k\ge 0}(-1)^k h_k$
+  bounds $D$ from above and averages linearly under mixing. Section 3 shows that
+  $W\le\gamma^\dagger$ for every phase channel with the polynomial preprocessing allowed here.
+- **Reflection raises the ceiling.** We round two Gaussian coordinates and reflect one
+  coordinate on one side of the bilinear form. This gives $W>0.7129$ for the reflected pair.
+  Proposition 9.1 uses just two coefficients to show why this pair alone still falls short.
+
+Two channels built from the reflected pair supply about 5.65% of the weight. The other four
+cancel most of their contribution to the first nonlinear coefficient. Remark 5.2 shows the
+cancellation explicitly. Sections 6 and 7 control the first 251 coefficients together and
+the tails separately. Section 8 combines the bounds.
 
 This article and its Lean package stand on their own. The [main project](../README.md) proves a
 smaller upper bound with a different certificate. Changes to that bound do not change this article.
@@ -39,8 +53,8 @@ theorem Haagerup.constant_lt_inv_gammaDagger :
     Haagerup.Statement.complexGrothendieckConstant < 1 / Haagerup.Statement.gammaDagger
 ```
 
-[`anc/README.md`](anc/README.md) states the six public theorems and explains the layout, the build and the axiom
-report. The kernel checks every numerical certificate. The main theorem
+[`anc/README.md`](anc/README.md) lists the main results and the separate slope bound. It also explains
+how to build the package and read the axiom report. The kernel checks every numerical certificate. The main theorem
 depends only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 For the largest numerical table, the proof uses a rotation identity to bound whole groups of energies at once.
@@ -51,7 +65,12 @@ For the comparison with Haagerup's value, [`GammaDagger.lean`](anc/Haagerup/Gamm
 uses a single recurrence both to construct a polynomial and to integrate it.
 Monotonicity then reduces the estimate to two endpoint values.
 
-The [reproduction scripts](anc/scripts/README.md) let readers cross-check the certificate independently.
+Appendix B maps the proof to Lean. The separate theorem
+[`reflected_slope_lt`](anc/Haagerup/ReflectedSlope.lean) proves $D(J) \le J_0-|J_1| < 0.710 < \gamma^\dagger$
+for every finite mixture of the reflected pair allowed by Proposition 9.1.
+It uses the same certified overlap table as the main theorem.
+The [reproduction scripts](anc/scripts/README.md) check the certificate independently.
+
 The [Apache License 2.0](anc/LICENSE) covers the Lean code and scripts. The Zenodo record licenses the text
 of the article under CC BY 4.0.
 
@@ -62,6 +81,8 @@ when a file under `anc/` or the workflow changes, and can also be started by han
 
 - It rejects `sorry`, declared axioms, `implemented_by`, `extern`, `unsafe` and unchecked code.
 - It builds the package with the pinned Lean and Mathlib versions and treats warnings as errors.
-- It checks the axiom reports of all six public theorems and key intermediate results.
-  [`anc/check_axioms.py`](anc/check_axioms.py) accepts only the three standard axioms.
+- It checks the axiom reports of the six main theorems, the reflected slope bound and key intermediate results.
+  [`anc/check_axioms.py`](anc/check_axioms.py) accepts only the three standard axioms
+  and requires [`native.txt`](anc/native.txt) to be empty. The header comment in
+  [`anc/lakefile.toml`](anc/lakefile.toml) describes an older version of the proof.
 - It checks that the Python scripts under `anc/scripts/` compile.
