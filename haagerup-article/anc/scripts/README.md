@@ -244,8 +244,8 @@ Options: `--all`, `--n-mu N`, `--e-max E`, `--jobs J`, `--precision-check`.
 `21168 of 21168`), the largest interval widths (`8730 / 2^128` for μ and `2^90 / 2^128` for E with `--all`), and
 for instance `mu_0 = 0.770168709770562472651062547744228817`, `E(1, 0) = 0.718322044213912553426076056910239414`.
 
-*Lean* certifies the two tables in `Haagerup/VerifiedOverlaps.lean` with `Haagerup.Data.tig_mu_ok`
-and `Haagerup.Data.tcell_rows_ok`. In `ChiIsometry.lean`, `ChiPacked.smoothed_energy_total`
+*Lean* certifies the overlaps in `Haagerup/VerifiedTiger.lean` (`Haagerup.Data.tig_mu_ok`)
+and the energies in `Haagerup/VerifiedOverlaps.lean` (`Haagerup.Data.tcell_rows_ok`). In `ChiIsometry.lean`, `ChiPacked.smoothed_energy_total`
 computes the energy of an entire degree before the rotation. Subtracting the certified lower
 endpoints of the prefix bounds the remaining nonnegative energies. This is the argument of
 `ChiPacked.residual_mem` in `ChiResidual.lean`.
@@ -288,6 +288,11 @@ value after the constant term is `H_10 = 2.0117960057e-06`.
 (`Haagerup/FastHeadSound.lean`). Lean evaluates the lower endpoints in fixed point at scale 2⁻⁸⁰
 and allows 2·10¹⁷ units at that scale for input widths and rounding. The Python calculation
 propagates the full input intervals with rational endpoints.
+
+For Proposition 9.1, [`Haagerup.reflected_slope_lt`](../Haagerup/ReflectedSlope.lean)
+derives the two overlap bounds from the certified intervals and proves the slope
+inequality for every allowed finite mixture. The script also checks the numerical
+illustration in Remark 5.2, which is outside the formal proof.
 
 ### `06_tails.py`: the Hardy tails (numerical illustration)
 
