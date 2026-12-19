@@ -104,8 +104,7 @@ every omitted term, even when some terms of that degree lie outside the head.
 [`table_sound`](Haagerup/ChiTable.lean) puts the intervals in the order used by the head calculation.
 
 Of the 21,168 entries, 10,508 receive individual enclosures. The other 10,660 share the interval
-`[0, 2⁻³⁸]`. The wider intervals increase the head allowance to `6657850/10¹²`. This changes the
-unrounded certificate but preserves the bound `1.40456`.
+`[0, 2⁻³⁸]`. The head allowance is `6657850/10¹²`.
 
 [`VerifiedOverlaps.lean`](Haagerup/VerifiedOverlaps.lean) combines the two table proofs.
 [`CertCheck.lean`](Haagerup/CertCheck.lean) then combines the head, disk positivity, circle means

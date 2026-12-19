@@ -883,12 +883,6 @@ theorem lagTable1024_sound {a n i : ℕ} (ha : a < 19) (hn : n ≤ 250) (hi : i 
 
 /-! ### 4. Midpoint, Dot-Product, Binomial, and `modeOverlapsAt` Soundness -/
 
-@[simp] lemma mulSkipZero_eq (g b : ℤ) : mulSkipZero g b = g * b := by
-  unfold mulSkipZero
-  by_cases h : g = 0
-  · subst h; simp
-  · rw [beq_false_of_ne h]; rfl
-
 lemma sqIntIval_sound {x : ℝ} {lo hi : ℤ} (hlo : (lo : ℝ) ≤ x) (hhi : x ≤ (hi : ℝ)) :
     ((sqIntIval lo hi).1 : ℝ) ≤ x ^ 2 ∧ x ^ 2 ≤ ((sqIntIval lo hi).2 : ℝ) := by
   unfold sqIntIval

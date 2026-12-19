@@ -33,10 +33,9 @@ theorem Haagerup.constant_lt_inv_gammaDagger :
 report. The kernel checks every numerical certificate. The main theorem
 depends only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-The new proof uses a rotation identity to bound whole groups of energies at once.
+The proof uses a rotation identity to bound whole groups of energies at once.
 It computes 10,508 entries individually and bounds the remaining 10,660 by subtraction.
-The resulting certificate gives `1.4045583894…`, still below the stated `1.40456`.
-The archived version has a slightly sharper unrounded value and relies on compiled evaluation.
+The resulting certificate gives `1.4045583894…`, which rounds up to `1.40456`.
 
 The [reproduction scripts](anc/scripts/README.md) let readers cross-check the certificate independently.
 The [Apache License 2.0](anc/LICENSE) covers the Lean code and scripts. The Zenodo record licenses the text
