@@ -132,11 +132,11 @@ Nov 2026 & \textbf{this paper (Theorem~\ref{thm:main})} & $\mathbf{\KGC \le 1.40
 \bottomrule
 \end{tabular}
 \end{center}
-Here $\gamma$ is Euler's constant.
+Here $\gamma$ is Euler's constant, and $\gamma_H$ and $\gd$ are defined in Section~\ref{sec:haagerup-val}.
 Over $\R$, Krivine conjectured equality in his bound $\KGR\le\pi/(2\ln(1+\sqrt2))$~\cite{Kri77,Kri79}.
 Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} proved strict inequality by rounding two Gaussian coordinates.
 
-\subsection{Haagerup's value and the result}
+\subsection{Haagerup's value and the result}\label{sec:haagerup-val}
 Haagerup~\cite{Haa87} adapted Krivine's method to complex Gaussian rounding.
 The rounding map keeps the phase of a complex number, $\ph(z)=z/|z|$ for $z\ne0$, with $\ph(0)=0$.
 For a Gaussian pair $(X,Y)$ with \emph{real} correlation $t\in[-1,1]$ (Definition~\ref{def:pair}),
@@ -213,7 +213,7 @@ We call $D(h)$ the \emph{slope}. A slope of at least $1/1.40456$ gives the upper
 A random choice of channel averages the coefficients before we take their absolute values. Opposite signs can therefore cancel, raising the slope.
 The alternating sum $W(h)=\sum_{k\ge0}(-1)^k h_k$ behaves differently.
 It averages exactly under mixing and bounds $D(h)$ from above.
-For ordinary phase rounding $W(r)=\gd$ by~\eqref{eq:gd-def}.
+For ordinary phase rounding $W(r)=\gd$ by Proposition~\ref{prop:phase-ceiling} with $P=1$.
 Even if we first replace $\zeta$ by $\zeta P(|\zeta|^2)$, with $P$ a real polynomial whose coefficients have absolute sum at most one, the alternating sum is at most $\gd$.
 To get past $1/\gd$ by transfer we therefore need at least one channel with $W(h)>\gd$.
 
@@ -779,8 +779,9 @@ The primed derivatives give the second factor.
 
 In the certificate the map $\fsm$ is always paired with $Q(X)=-X$.
 This choice serves three purposes at once.
-First, $Q(-1)=1$, so the alternating-sum signs in Remark~\ref{rem:W-tig} below match $(1,1)$ while the cubic correlation $-\zeta|\zeta|^2$ in the second coordinate helps cancel the first nonlinear coefficient of the reflected pair (Remark~\ref{rem:cancel}).
-Second, $Q(0)=0$ restricts each coefficient of the head to finitely many bidegrees, and the attenuation factor $s_\eta<1$ from~\eqref{eq:smooth-params} makes the energies $E_{\fsm}(d_1,d_2)$ decay rapidly with $d_2$, so more than half of those bidegrees can be bounded collectively by subtraction (Computation~\ref{comp:energies}).
+First, $Q(-1)=1$, so the alternating-sum signs in Remark~\ref{rem:W-tig} below match $(1,1)$.
+Second, in $h_1=[X]P\,E_{\fsm}(1,0)+P(0)^3E_{\fsm}(3,0)-E_{\fsm}(0,1)$, the term $-E_{\fsm}(0,1)$ nearly cancels the map's own cubic contribution $P(0)^3E_{\fsm}(3,0)$; together with $[X]P<0$, this leaves a small negative $h_1$ that helps offset the reflected pair (Computation~\ref{comp:head}(c) and Remark~\ref{rem:cancel}).
+Third, $Q(0)=0$ restricts each coefficient of the head to finitely many bidegrees, and for $d_2>14+\lfloor k/3\rfloor$ the energies $E_{\fsm}(2k+1-d_2,d_2)$ are at most $2^{-38}$, so more than half of the required bidegrees can be bounded collectively by subtraction (Computation~\ref{comp:energies}).
 
 \begin{lemma}[Banded head]\label{lem:banded}
 Let $G:\C^2\to\overline{\D}$ be measurable of charge one, and let $P$ be a real polynomial with $\lone{P}\le1$. Then the channel series of $(G,P,-X)$ is
@@ -1007,6 +1008,7 @@ The first row measures cancellation in the mixture.
 Together with Proposition~\ref{prop:tails}, the second row gives
 $|W(h^{(p)})-10^{-8}b_p|\le17\cdot10^{-8}+\tau_p$.
 Both rows use the same integer polynomials as (b), as explained in Appendix~\ref{app:head}.
+In Lean, \texttt{head\_sum\_ok} and \texttt{Head.samples\_ok} verify (a)--(c); the scripts \path{05_head.py} and \path{07_alternating_sums.py} check the head bound and the alternating sums in rational interval arithmetic.
 \end{computation}
 
 \begin{computation}[Positivity on the outer circles]\label{comp:reg}
@@ -1144,13 +1146,13 @@ Multiplying the two Gaussian densities gives the factor $(\det\Sigma)^{-1}$ and 
 \end{proof}
 
 In particular $\Theta_{G,G}[\diag(\rho_1,\rho_2)]=\Theta_G(\rho_1,\rho_2)$ for real $\rho_1,\rho_2\in(-1,1)$.
-For complex $t$ the brackets denote the continued integral.
 
 We need continuation only along the polynomial paths
 \[
   \Gamma(t)=N\diag\bigl(tP(t^2),tQ(t^2)\bigr)N ,
 \]
 where $N$ is real symmetric and $P,Q$ have real coefficients.
+For complex $t$ the brackets in $\Theta_{F,G}[\Gamma(t)]$ denote the continued integral.
 
 \begin{lemma}[Holomorphy]\label{lem:holo}
 Suppose $\Gamma(t)\in\Om$ for $|t|<r$ along such a path.
@@ -1658,13 +1660,13 @@ All polynomials are taken modulo $X^{251}$. An integer polynomial $\widetilde F$
 Let $\widetilde F_1$ represent $F_1$ at scale $2^{-b_1}$ with error $e_1$, and $\widetilde F_2$ represent $F_2$ at scale $2^{-b_2}$ with error $e_2$. If $\lone{F_2}\le1$, then $\widetilde F_1\widetilde F_2$ represents $F_1F_2$ at scale $2^{-b_1-b_2}$ with error $2^{b_2}\,e_1+\lone{\widetilde F_1}\,e_2$.
 \end{lemma}
 
-The lemma follows by adding and subtracting $2^{b_2}\widetilde F_1F_2$ and using submultiplicativity of the $\ell^1$ norm. For the polynomial $P$ of a channel ($P_p$ or $R_p$), set $Q:=XP^2$. The algorithm rounds $P$ toward zero at scale $2^{-80}$, then forms $\widetilde Q_1=(X\widetilde P^2)\div2^{80}$ and successively multiplies by $\widetilde Q_1$, dividing by $2^{80}$ each time. This gives representations $\widetilde Q_r$ of $Q^r$ for $0\le r\le16$, with $\widetilde Q_0=2^{80}$. They have norm at most $2^{80}$ and error at most $9000$. Each polynomial in Table~\ref{tab:cert} has at most $16$ nonzero coefficients, as verified by \texttt{checkSparse}.
+The lemma follows by adding and subtracting $2^{b_2}\widetilde F_1F_2$ and using submultiplicativity of the $\ell^1$ norm. For the polynomial $P$ of a channel ($P_p$ or $R_p$), set $S:=XP^2$. The algorithm rounds $P$ toward zero at scale $2^{-80}$, then forms $\widetilde S_1=(X\widetilde P^2)\div2^{80}$ and successively multiplies by $\widetilde S_1$, dividing by $2^{80}$ each time. This gives representations $\widetilde S_r$ of $S^r$ for $0\le r\le16$, with $\widetilde S_0=2^{80}$. They have norm at most $2^{80}$ and error at most $9000$. Each polynomial in Table~\ref{tab:cert} has at most $16$ nonzero coefficients, as verified by \texttt{checkSparse}.
 Rounding each toward zero costs at most one unit, so $\widetilde P$ has error at most $16$.
-Thus the error in $\widetilde Q_1$ is at most $2\cdot16+251$ by Lemma~\ref{lem:fp-mult} and~\eqref{eq:trunc}. Each further multiplication adds at most $2\cdot16+2\cdot251$.
+Thus the error in $\widetilde S_1$ is at most $2\cdot16+251$ by Lemma~\ref{lem:fp-mult} and~\eqref{eq:trunc}. Each further multiplication adds at most $2\cdot16+2\cdot251$.
 
-We evaluate $\sum_{j=0}^{255}C_jQ^j$ by Horner's scheme in blocks of sixteen, padding the data with zeros. For inputs $\widetilde C_j$ at scale $2^{-128}$ set $\mathcal{A}_{16}=0$ and, for $\mathsf{b}=15,\dots,0$,
+We evaluate $\sum_{j=0}^{255}C_jS^j$ by Horner's scheme in blocks of sixteen, padding the data with zeros. For inputs $\widetilde C_j$ at scale $2^{-128}$ set $\mathcal{A}_{16}=0$ and, for $\mathsf{b}=15,\dots,0$,
 \begin{equation}\label{eq:block-horner}
-  \mathcal{A}_{\mathsf{b}}:=\Bigl(2^{48}\,\mathcal{A}_{\mathsf{b}+1}\,\widetilde Q_{16}+\sum_{r=0}^{15}\widetilde C_{16\mathsf{b}+r}\,\widetilde Q_r\Bigr)\div2^{128}.
+  \mathcal{A}_{\mathsf{b}}:=\Bigl(2^{48}\,\mathcal{A}_{\mathsf{b}+1}\,\widetilde S_{16}+\sum_{r=0}^{15}\widetilde C_{16\mathsf{b}+r}\,\widetilde S_r\Bigr)\div2^{128}.
 \end{equation}
 For the reflected pair $\widetilde C_j=\mu_j^-$ and the channel polynomial is $(\mathcal A_0\widetilde P)\div2^{80}$. The phase channel uses the same formula with the inputs $\tilde r_j$ at scale $2^{-80}$, so we omit the factor $2^{48}$ and divide by $2^{80}$ in~\eqref{eq:block-horner}. The $\tilde r_j$ start at $\lfloor 2^{80}\pi_-/4\rfloor$ and follow the recurrence of $r_j$ with downward rounding.
 
@@ -1684,7 +1686,7 @@ Kronecker substitution $X=2^{224}$ with balanced digits implements the polynomia
 The formal proof bounds each coefficient in magnitude by $2^{222}$ whenever the digits are read out.
 
 \begin{lemma}\label{lem:block-err}
-In~\eqref{eq:block-horner} suppose that $\sum_j\lone{\widetilde C_j}\le 2^{128}$ and that $\widetilde C_j$ represents $C_j$ with error $\epsilon_j$ at scale $2^{-128}$. Then $\lone{\mathcal A_{\mathsf b}}\le2^{80}$ at every step, and $\mathcal A_0$ represents $\sum_j C_jQ^j$ at scale $2^{-80}$ with error at most
+In~\eqref{eq:block-horner} suppose that $\sum_j\lone{\widetilde C_j}\le 2^{128}$ and that $\widetilde C_j$ represents $C_j$ with error $\epsilon_j$ at scale $2^{-128}$. Then $\lone{\mathcal A_{\mathsf b}}\le2^{80}$ at every step, and $\mathcal A_0$ represents $\sum_j C_jS^j$ at scale $2^{-80}$ with error at most
 \[
     2^{-48}\sum_j\epsilon_j+16\cdot9251+9000 .
 \]
@@ -1692,9 +1694,9 @@ For inputs at scale $2^{-80}$ the same statement holds with $2^{80}$ in the hypo
 \end{lemma}
 
 \begin{proof}
-At step $\mathsf b$ the accumulator represents $\sum_{j=16\mathsf b}^{255} C_j Q^{j-16\mathsf b}$ at scale $2^{-80}$.
+At step $\mathsf b$ the accumulator represents $\sum_{j=16\mathsf b}^{255} C_j S^{j-16\mathsf b}$ at scale $2^{-80}$.
 Its norm divided by $2^{80}$ is bounded by the sum of the norms of the inputs processed so far, divided by their scale factor.
-This follows by induction from~\eqref{eq:trunc} and $\lone{\widetilde Q_r}\le2^{80}$.
+This follows by induction from~\eqref{eq:trunc} and $\lone{\widetilde S_r}\le2^{80}$.
 By Lemma~\ref{lem:fp-mult}, propagating the previous accumulator adds at most $9000$ units of error per step, and division adds at most $251$.
 The products of the inputs with the powers contribute their rescaled input errors plus at most $9000$ units over all blocks, by the same norm bound on the inputs.
 \end{proof}
