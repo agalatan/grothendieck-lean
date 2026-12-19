@@ -57,7 +57,7 @@ theorem inv_gammaDagger_bounds :
   rw [lt_div_iff₀ gammaDagger_pos, div_lt_iff₀ gammaDagger_pos]
   constructor <;> linarith only [gammaDagger_bounds]
 
-/-- **Haagerup's value.** The rounded bound is strictly below the proposed constant. -/
+/-- **Haagerup's value.** The rounded bound is strictly below `1/γ†`. -/
 theorem inv_gammaDagger_gt : (140456 / 100000 : ℝ) < 1 / Statement.gammaDagger :=
   lt_trans (by norm_num) inv_gammaDagger_bounds.1
 
