@@ -32,8 +32,8 @@
 Grothendieck's inequality bounds how far the semidefinite (vector) relaxation of a bilinear optimisation problem
 over complex numbers of modulus one can exceed the true optimum. The best constant in the complex case, $\KG$, is
 unknown. We prove
-\[1.402258124\;<\;\KG\;\le\;1.4043353147,\]
-an interval of width $0.0020771907$, and verify both bounds in Lean. Before this work the best bounds were
+\[1.402258124\;<\;\KG\;\le\;1.4043225837,\]
+an interval of width $0.0020644597$, and verify both bounds in Lean. Before this work the best bounds were
 $1.4<\KG<1.404898554746$ (Heilman, Jones and Malavolta, September 2026). This note explains the problem, the two
 constructions, exactly what the computer checks, the inequalities and obstructions found along the way, and why the
 remaining gap is hard: the two sides are dual optimisation problems, and the obstruction on both is the nonlinear
@@ -43,12 +43,11 @@ packages are summarised in Section~\ref{sec:aux}.
 
 \begin{center}
 \fbox{\begin{minipage}{0.86\textwidth}\centering\vspace{4pt}
-\Large $1.402258124\;<\;\KG\;\le\;1.4043353147$\\[6pt]
+\Large $1.402258124\;<\;\KG\;\le\;1.4043225837$\\[6pt]
 \normalsize Theorem \lean{Grothe.Statement.main\_bounds}, proved in Lean~4 with Mathlib, without hypotheses.\\
 Section~\ref{sec:trust} says what is trusted.\vspace{4pt}
 \end{minipage}}
 \end{center}
-
 
 \section{The question}
 Let $A=(a_{ij})$ be an $m\times n$ complex matrix. Compare
@@ -82,18 +81,18 @@ year & who & lower bound & upper bound\\\midrule
 1987 & Haagerup & & $1.40490913\ldots$\\
 Sep 2026 & Guo, Fang, Lu & $1.35584631827$ & \\
 Sep 2026 & Heilman, Jones, Malavolta & $1.4$ & $1.404898554746$\\
-Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.402258124}$ & $\mathbf{1.4043353147}$\\\bottomrule
+Oct--Dec 2026 & \textbf{this work} & $\mathbf{1.402258124}$ & $\mathbf{1.4043225837}$\\\bottomrule
 \end{tabular}
 \end{center}
-Here $\gamma$ is Euler's constant. Before this work the two bounds were about $0.0049$ apart; they are now $0.0020771907$ apart. Haagerup's paper also
+Here $\gamma$ is Euler's constant. Before this work the two bounds were about $0.0049$ apart; they are now $0.0020644597$ apart. Haagerup's paper also
 singles out a number below his bound, $1/\gamma^\dagger=1.40457593\ldots$; Section~\ref{sec:aux} says how $\KG$
 compares with it. For the real constant the corresponding recent results are $1.773\le K_G^{\R}\le1.7799$
 (Heilman--Jones--Malavolta, arXiv:2610.10477).
 
 \begin{theorem*}
-$\dfrac{100000000000}{71313546549}\le\KG\le\dfrac{10^{24}}{712080647398869902808637}$; in particular
-$1.402258124<\KG\le1.4043353147$. That is: for every finite complex matrix $A$,
-$V(A)\le1.4043353146204\ldots\,C(A)$, and for every $K<100000000000/71313546549$ some matrix has $V(A)>K\,C(A)$.
+$\dfrac{100000000000}{71313546549}\le\KG\le\dfrac{10^{24}}{712087102812007067291547}$; in particular
+$1.402258124<\KG\le1.4043225837$. That is: for every finite complex matrix $A$,
+$V(A)\le1.4043225836432\ldots\,C(A)$, and for every $K<100000000000/71313546549$ some matrix has $V(A)>K\,C(A)$.
 \end{theorem*}
 In Lean these are \lean{Grothe.Statement.half\_tilt\_endpoint}, \lean{Grothe.Upper.bound} and, for the decimal
 form, \lean{Grothe.Statement.main\_bounds}.
@@ -114,21 +113,21 @@ $\lambda<c_1$, then $V(A)\le C(A)/(c_1-\lambda)$ for every matrix $A$. So an upp
 together with a certified lower bound for its \emph{slope} $c_1-\lambda$.
 
 The certificate mixes three channels, with weights
-\[(786172876597971,\ 3024126636745,\ 210802340833937)/999999344068653.\]
+\[(785068370487681,\ 5736987479966,\ 209194642032353)/1000000000000000.\]
 \begin{itemize}
 \item \emph{A quartic bivariate channel.} Odd polynomial preprocessors of degrees up to $959$ and $839$ act on a
- smoothed Cayley cell map of the unit disk. The first $1920$ coefficients are approximated in fixed point with a certified error; the tail is bounded
- by a phase-split decomposition, Taylor-model contours and a credit for the projected modes.
-\item \emph{Two reflected cubic channels,} $(-R_{19995/20000},R_{18582/20000})$ and
- $(-R_{19995/20000},R_{18583/20000})$ with $R_r(t)=rt-(1-r)t^3$, on a phase-corrected wide dyadic cell map. Their
- first $4500$ coefficients are approximated in fixed point with a certified error; their tails, from index $4500$ on, are bounded by weighted-$L^2$ Gaussian Schur bounds and Wick projection up
- to degree $8800$.
+ refitted smoothed algebraic Cayley cell map of the unit disk. The first $1920$ coefficients are approximated in fixed point with a certified error; the tail is bounded
+ by a phase-split decomposition, depth-$10$ Estrin Taylor-model contours and a credit for the projected modes.
+\item \emph{Two reflected cubic channels,} $(-R_{99977/100000},R_{92900/100000})$ and
+ $(-R_{99977/100000},R_{92901/100000})$ with $R_r(t)=rt-(1-r)t^3$, on a direct $82$-mode $32$-bit Fej\'er--Riesz SOS wide dyadic cell map. Their
+ first $10000$ coefficients are approximated in fixed point with a certified error; their tails, from index $10000$ on, are bounded by weighted-$L^2$ Gaussian Schur bounds and Wick projection up
+ to degree $19600$.
 \end{itemize}
 The signed heads are summed before absolute values are taken. The linear floor, minus the head loss, minus the
-head-error and tail cost, gives the certified slope $712080647398869902808637/10^{24}$. The theorem
+head-error and tail cost, gives the certified slope $712087102812007067291547/10^{24}$. The theorem
 \lean{Grothe.Upper.bound} states
-$V(A)\le[10^{24}/712080647398869902808637]\,C(A)$ for every finite complex matrix $A$; the factor is
-$1.4043353146204\ldots$, and \lean{Grothe.Upper.constant\_le} rounds it up to $\KG\le1.4043353147$
+$V(A)\le[10^{24}/712087102812007067291547]\,C(A)$ for every finite complex matrix $A$; the factor is
+$1.4043225836432\ldots$, and \lean{Grothe.Upper.constant\_le} rounds it up to $\KG\le1.4043225837$
 (\path{Grothe/Upper/Weighted/}; exact parameters in \path{docs/CONSTANTS.md}).
 
 
@@ -385,8 +384,7 @@ and a lower bound from a game with a uniform scalar norm cap. Finite-pool dualit
 symmetric-power and dyadic Wick projection bounds, and the soundness of the fast Laguerre and Chebyshev transforms
 are proved and checked by the kernel (\path{Grothe/Upper/Weighted/}), as are the physical meaning and the error
 budget of each integer of the certificate. \lean{native\_decide} evaluates the Cayley harmonic bound
-(\lean{Grothe.Upper.Data.cayley\_harm\_ok}), the witness of the wide reflected cell map
-(\lean{Grothe.Upper.Data.wide\_tig\_sos\_ok}), and the sharded checks under \path{Grothe/Upper/Weighted/Cert/}: the
+(\lean{Grothe.Upper.Data.cayley\_harm\_ok}) and the sharded checks under \path{Grothe/Upper/Weighted/Cert/}: the
 quartic contour and projected credit, the quartic and reflected fixed-point heads, the reflected cell,
 projection-energy and origin second-moment bounds, and the integer-cleared budget inequalities.
 The report of the upper proof alone is in \path{scratch/UpperAxioms.lean}.
@@ -488,7 +486,7 @@ still require certified input integrals; a favorable relaxation value is not an 
 
 \textbf{[P,C; polynomial certificate in Lean, archived]} The entire Gaussian-phase cubic-preprocessor family
 $H_{\rm phys}(A\rho+B\rho^3)$, $|A|+|B|\le1$, including arbitrary complex phases and convex mixtures,
-has full reciprocal score at most $0.71186$. The certified slope of the current mixture, $0.7120806\ldots$, is above
+has full reciprocal score at most $0.71186$. The certified slope of the current mixture, $0.7120867\ldots$, is above
 this ceiling, so the current certificate lies outside this class.
 The separator is $\Re(c_0-\frac9{25}c_1-c_2-c_3)$; positive polynomial certificates handle all complex phases.
 Optimizing this class further therefore cannot improve the upper bound. General non-Gaussian cubic

@@ -242,25 +242,25 @@ lemma refl_eres_of_int {num rNum rDen : ℤ} {e : ℕ} (hrD : 0 < rDen)
   rw [div_le_div_iff₀ (pow_pos (by norm_num) e) (by exact_mod_cast hrD)]
   exact_mod_cast h
 
-lemma refl_rpoly_cmp_of_int {rNum rDen tNum tDen : ℤ} {n m : ℕ}
-    (hrD : 0 < rDen) (htD : 0 < tDen) (hm : 4 ≤ m)
-    (h : (rNum ^ 2 * (590057879 : ℤ) ^ (n * 2)) * tDen ^ 2 * (100 : ℤ) ^ m ≤
-      tNum ^ 2 * (rDen ^ 2 * (500000000 : ℤ) ^ (n * 2)) *
+lemma refl_rpoly_cmp_of_int {aFast : ℕ} {gNum gDen rNum rDen tNum tDen : ℤ} {n m : ℕ}
+    (hgD : 0 < gDen) (hrD : 0 < rDen) (htD : 0 < tDen) (hm : 4 ≤ m)
+    (hg : ((aFast : ℚ) / 100000 * (118 / 100 : ℚ) +
+        (1 - (aFast : ℚ) / 100000) * (118 / 100 : ℚ) ^ 3) = (gNum : ℚ) / gDen)
+    (h : (rNum ^ 2 * gNum ^ (n * 2)) * tDen ^ 2 * (100 : ℤ) ^ m ≤
+      tNum ^ 2 * (rDen ^ 2 * gDen ^ (n * 2)) *
         ((118 : ℤ) ^ 4 - (100 : ℤ) ^ 4) * (118 : ℤ) ^ (m - 4)) :
-    (((rNum : ℚ) / rDen) * (19995 / 20000 * (118 / 100 : ℚ) +
-        (1 - 19995 / 20000) * (118 / 100 : ℚ) ^ 3) ^ n) ^ 2 *
+    (((rNum : ℚ) / rDen) * ((aFast : ℚ) / 100000 * (118 / 100 : ℚ) +
+        (1 - (aFast : ℚ) / 100000) * (118 / 100 : ℚ) ^ 3) ^ n) ^ 2 *
         (118 / 100 : ℚ)⁻¹ ^ m ≤
       ((tNum : ℚ) / tDen) ^ 2 * (1 - (118 / 100 : ℚ)⁻¹ ^ 4) := by
-  have hg : (19995 / 20000 * (118 / 100 : ℚ) + (1 - 19995 / 20000) * (118 / 100 : ℚ) ^ 3) =
-      (590057879 : ℚ) / 500000000 := by norm_num
-  have hlhs : (((rNum : ℚ) / rDen) * ((590057879 : ℚ) / 500000000) ^ n) ^ 2 =
-      ((rNum ^ 2 * (590057879 : ℤ) ^ (n * 2) : ℤ) : ℚ) /
-        ((rDen ^ 2 * (500000000 : ℤ) ^ (n * 2) : ℤ) : ℚ) := by
+  have hlhs : (((rNum : ℚ) / rDen) * ((gNum : ℚ) / gDen) ^ n) ^ 2 =
+      ((rNum ^ 2 * gNum ^ (n * 2) : ℤ) : ℚ) /
+        ((rDen ^ 2 * gDen ^ (n * 2) : ℤ) : ℚ) := by
     rw [mul_pow, ← pow_mul, div_pow, div_pow, div_mul_div_comm]
     push_cast
     rfl
   rw [hg, hlhs]
-  exact hardy_cmp_of_int (mul_pos (pow_pos hrD 2) (pow_pos (by norm_num) (n * 2)))
+  exact hardy_cmp_of_int (mul_pos (pow_pos hrD 2) (pow_pos hgD (n * 2)))
     htD (by norm_num) hm h
 
 /-- Pre-summed integer head array `w₀ qTot[n] + w₁ r0Tot[n] + w₂ r1Tot[n]` for `n < 4500`. -/
@@ -269,7 +269,7 @@ def weightedCombHeadInt (w0 w1 w2 : ℤ) (nums : ℕ → Array Int)
   let qArr := Array.ofFn (n := 15) fun s ↦ nums s.val
   let r0Arr := Array.ofFn (n := 14) fun s ↦ out0 s
   let r1Arr := Array.ofFn (n := 14) fun s ↦ out1 s
-  Array.ofFn (n := 4500) fun idx ↦
+  Array.ofFn (n := 10000) fun idx ↦
     let n := idx.val
     let qv : ℤ := if n < 1920 then sumInt 15 fun s ↦ (qArr.getD s #[]).getD n 0 else 0
     let r0v : ℤ := sumInt 14 fun s ↦ (r0Arr.getD s #[]).getD n 0
@@ -277,7 +277,7 @@ def weightedCombHeadInt (w0 w1 w2 : ℤ) (nums : ℕ → Array Int)
     w0 * qv + w1 * r0v + w2 * r1v
 
 lemma weightedCombHeadInt_spec (w0 w1 w2 wDen : ℤ) (hwD : 0 < wDen)
-    (nums : ℕ → Array Int) (out0 out1 : Fin 14 → Array Int) {n : ℕ} (hn : n < 4500) :
+    (nums : ℕ → Array Int) (out0 out1 : Fin 14 → Array Int) {n : ℕ} (hn : n < 10000) :
     let wQ : Fin 3 → ℚ := ![(w0 : ℚ) / wDen, (w1 : ℚ) / wDen, (w2 : ℚ) / wDen]
     ∑ p, wQ p * weightedHatQ nums out0 out1 p n =
       (((weightedCombHeadInt w0 w1 w2 nums out0 out1).getD n 0 : ℤ) : ℚ) /
@@ -326,12 +326,12 @@ lemma lin_loss_of_int {w0 w1 w2 wDen linNum linDen lossNum lossDen : ℤ}
     {nums : ℕ → Array Int} {out0 out1 : Fin 14 → Array Int}
     (hlin : linNum * (wDen * (2 : ℤ) ^ 90) ≤
       (weightedCombHeadInt w0 w1 w2 nums out0 out1).getD 0 0 * linDen)
-    (hloss : (sumInt 4499 fun i ↦
+    (hloss : (sumInt 9999 fun i ↦
       |(weightedCombHeadInt w0 w1 w2 nums out0 out1).getD (i + 1) 0|) * lossDen ≤
         lossNum * (wDen * (2 : ℤ) ^ 90)) :
     let wQ : Fin 3 → ℚ := ![(w0 : ℚ) / wDen, (w1 : ℚ) / wDen, (w2 : ℚ) / wDen]
     (linNum : ℚ) / linDen ≤ ∑ p, wQ p * weightedHatQ nums out0 out1 p 0 ∧
-      ∑ n ∈ Ico 1 4500, |∑ p, wQ p * weightedHatQ nums out0 out1 p n| ≤
+      ∑ n ∈ Ico 1 10000, |∑ p, wQ p * weightedHatQ nums out0 out1 p n| ≤
         (lossNum : ℚ) / lossDen := by
   intro wQ
   have hD : (0 : ℚ) < (wDen : ℚ) * (2 : ℚ) ^ 90 :=
@@ -340,15 +340,15 @@ lemma lin_loss_of_int {w0 w1 w2 wDen linNum linDen lossNum lossDen : ℤ}
   · rw [weightedCombHeadInt_spec w0 w1 w2 wDen hwD nums out0 out1 (by norm_num),
       div_le_div_iff₀ (by exact_mod_cast hlinD) hD]
     exact_mod_cast hlin
-  · have hsum : ∑ n ∈ Ico 1 4500, |∑ p, wQ p * weightedHatQ nums out0 out1 p n| =
-        (((sumInt 4499 fun i ↦
+  · have hsum : ∑ n ∈ Ico 1 10000, |∑ p, wQ p * weightedHatQ nums out0 out1 p n| =
+        (((sumInt 9999 fun i ↦
           |(weightedCombHeadInt w0 w1 w2 nums out0 out1).getD (i + 1) 0|) : ℤ) : ℚ) /
           ((wDen : ℚ) * (2 : ℚ) ^ 90) := by
       rw [sumInt_eq_finset_sum, Finset.sum_Ico_eq_sum_range]
       push_cast
       rw [Finset.sum_div]
       refine Finset.sum_congr rfl fun i hi ↦ ?_
-      have hi' : 1 + i < 4500 := by have := Finset.mem_range.1 hi; omega
+      have hi' : 1 + i < 10000 := by have := Finset.mem_range.1 hi; omega
       rw [weightedCombHeadInt_spec w0 w1 w2 wDen hwD nums out0 out1 hi', abs_div,
         abs_of_pos hD, add_comm 1 i]
     rw [hsum, div_le_div_iff₀ hD (by exact_mod_cast hlossD)]

@@ -6,17 +6,24 @@ Agent-ID: gemini-753f. Refs #1394.
 Inputs (pure Python stdlib, deterministic):
   data/upper-weighted/map.json          mixture weights, quartic polynomials, cell parameters
   data/upper-weighted/sines.txt         quartic cell sines (delta-encoded)
-  data/upper-weighted/phase.txt         reflected phase parameters (delta-encoded)
+  data/upper-weighted/refl_sos.json     82-mode 32-bit Fejér–Riesz SOS witness (xz/base85)
   data/upper-weighted/certificate.json  recorded shard outputs and budget constants
 
-Outputs: `CellData.lean`, one file per shard check (`QuarticTail`, `QuarticHeadNN`, `ReflHeadNN`,
-`ReflTailN`), `Plan.lean` (shard plans and aggregated outputs) and `Final.lean`.
+Outputs: `CellData.lean`, `ReflCellData.lean`, `ReflSosData.lean`, one file per shard check
+(`QuarticTail`, `QuarticHeadNN`, `ReflHeadNN`, `ReflTailN`), `Plan.lean` (shard plans and
+aggregated outputs) and `Final.lean`.
 Use `--check` to verify the committed files are up to date.
 """
 import argparse
+from array import array
+import base64
+from fractions import Fraction as Fr
 import json
+import lzma
+from math import comb, factorial, isqrt
 from pathlib import Path
 import sys
+from typing import Sequence
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 REL_DATA = Path("data/upper-weighted")
@@ -28,28 +35,79 @@ QUARTIC_CUTS = [0, 480, 780, 960, 1080, 1200, 1320, 1440, 1500, 1560, 1620, 1680
 REFL_TAIL_GROUPS = [list(range(0, 11)), list(range(11, 21)), list(range(21, 31)),
                     list(range(31, 42))]
 
-
-def fmt_hex(v: int) -> str:
-    return f"-{-v:x}" if v < 0 else f"{v:x}"
+ENC_CHAR64: list[str] = [chr(v + 49 if (v + 48) >= 92 else v + 48) for v in range(64)]
 
 
-def hex_string_lit(vals: list[int], width: int = 88) -> str:
-    """A Lean string literal of whitespace-separated hex tokens, wrapped with `\\` continuations."""
-    toks = [fmt_hex(v) for v in vals]
+def encode_varint_b64(x: int) -> str:
+    """PR #1359 big-endian 5-bit zigzag base-64 varint matching `decodeVarintB64`."""
+    u = (2 * x) if x >= 0 else (2 * (-x) - 1)
+    digits = [u & 31]
+    u >>= 5
+    while u > 0:
+        digits.append(32 + (u & 31))
+        u >>= 5
+    digits.reverse()
+    return "".join(ENC_CHAR64[d] for d in digits)
+
+
+def varint_b64_lines(vals: Sequence[int], width: int = 88) -> list[str]:
+    """Pack integer sequence into 5-bit zigzag base-64 varint lines of length <= `width`."""
     lines: list[str] = []
     cur: list[str] = []
     cur_len = 0
-    for t in toks:
-        add = len(t) + (1 if cur else 0)
-        if cur and cur_len + add > width:
-            lines.append(" ".join(cur))
-            cur, cur_len = [t], len(t)
+    for v in vals:
+        tok = encode_varint_b64(int(v))
+        if cur and cur_len + len(tok) > width:
+            lines.append("".join(cur))
+            cur = [tok]
+            cur_len = len(tok)
         else:
-            cur.append(t)
-            cur_len += add
+            cur.append(tok)
+            cur_len += len(tok)
     if cur:
-        lines.append(" ".join(cur))
-    return '"' + "\\n\\\n  ".join(lines) + '"'
+        lines.append("".join(cur))
+    return lines
+
+
+def varint_list_expr(vals: Sequence[int], width: int = 88) -> str:
+    lines = varint_b64_lines(vals, width=width)
+    if not lines:
+        return "[]"
+    body = ",\n".join(f'  "{ln}"' for ln in lines)
+    return "[\n" + body + "\n]"
+
+
+def emit_chunked_varint_defs(prefix: str, arr_name: str, vals: Sequence[int],
+                             lines_per_chunk: int = 128, width: int = 88) -> list[str]:
+    """Emit chunked `private def <prefix>Chunk_k : List String` + flattened `decodeVarintB64`."""
+    lines = varint_b64_lines(vals, width=width)
+    out: list[str] = []
+    chunk_names: list[str] = []
+    for ci in range(0, len(lines), lines_per_chunk):
+        k = ci // lines_per_chunk
+        cname = f"{prefix}Chunk_{k}"
+        chunk_names.append(cname)
+        part = lines[ci : ci + lines_per_chunk]
+        out.append(f"private def {cname} : List String := [")
+        for idx, ln in enumerate(part):
+            comma = "," if idx + 1 < len(part) else ""
+            out.append(f'  "{ln}"{comma}')
+        out.append("]")
+        out.append("")
+    out.append(f"def {arr_name} : Array Int :=")
+    out.append("  decodeVarintB64 (([")
+    cur = "    "
+    for idx, cname in enumerate(chunk_names):
+        piece = cname + ("," if idx + 1 < len(chunk_names) else "")
+        if cur != "    " and len(cur) + 1 + len(piece) > 96:
+            out.append(cur)
+            cur = "    " + piece
+        else:
+            cur = cur + piece if cur == "    " else cur + " " + piece
+    if cur != "    ":
+        out.append(cur)
+    out.append("  ] : List (List String)).flatten)")
+    return out
 
 
 def parse_hex(s: str) -> list[int]:
@@ -77,27 +135,41 @@ def decode_sines(path: Path) -> list[int]:
     return flat
 
 
-def decode_phase(path: Path) -> list[int]:
-    lines = path.read_text().splitlines()
-    n, m = 112, 144
-    assert len(lines) == 7 * n
-    blocks = []
-    for block in range(7):
-        a: list[int] = []
-        for i in range(n):
-            row = list(map(int, lines[block * n + i].split()))
-            assert len(row) == m
-            partial = 0
-            for j, v in enumerate(row):
-                partial += v
-                a.append(partial + (a[(i - 1) * m + j] if i else 0))
-        blocks.append(a)
-    flat: list[int] = []
-    for idx in range(n * m):
-        c = [blocks[b][idx] for b in range(7)]
-        assert abs(c[0]) + 2 * sum(abs(x) for x in c[1:]) <= (1 << 15)
-        flat.extend(c)
-    return flat
+def decode_delta2d_xz_b85(b85_str: str, n_modes: int, n1: int, n2: int) -> list[int]:
+    """Decode a 2D-differenced int64 `(n_modes, n1, n2)` array from xz+base85 (pure stdlib)."""
+    raw = lzma.decompress(base64.b85decode(b85_str.encode("ascii")))
+    arr = array("q")
+    arr.frombytes(raw)
+    if sys.byteorder != "little":
+        arr.byteswap()
+    n_cells = n1 * n2
+    assert len(arr) == n_modes * n_cells
+    out = [0] * (n_modes * n_cells)
+    for m in range(n_modes):
+        base = m * n_cells
+        prev_row = [0] * n2
+        for i in range(n1):
+            row_off = base + i * n2
+            acc = 0
+            for j in range(n2):
+                acc += arr[row_off + j]
+                val = prev_row[j] + acc
+                prev_row[j] = val
+                out[row_off + j] = val
+    return out
+
+
+def load_refl_sos(path: Path) -> tuple[list[int], list[int], list[int], list[int]]:
+    doc = json.loads(path.read_text())
+    assert doc["format"] == "delta2d_int64_xz_b85_v1"
+    nm, n1, n2 = int(doc["n_modes"]), int(doc["n1"]), int(doc["n2"])
+    assert (nm, n1, n2) == (82, 112, 144)
+    return (
+        decode_delta2d_xz_b85(doc["cre_b85"], nm, n1, n2),
+        decode_delta2d_xz_b85(doc["cim_b85"], nm, n1, n2),
+        decode_delta2d_xz_b85(doc["qre_b85"], nm, n1, n2),
+        decode_delta2d_xz_b85(doc["qim_b85"], nm, n1, n2),
+    )
 
 
 def header(imports: list[str], title: str, extra_doc: str = "") -> str:
@@ -137,10 +209,24 @@ def lean_list_wrapped(xs, indent: str = "  ", width: int = 96) -> str:
     return "[\n" + "\n".join(lines) + "]"
 
 
-def gen_cell_data(mdata: dict, sines: list[int], phase: list[int]) -> str:
+def int_def(name: str, v: int) -> str:
+    line = f"def {name} : Int := {v}"
+    if len(line) <= 100:
+        return line
+    sign, digits = ("-", str(-v)) if v < 0 else ("", str(v))
+    chunks = [digits[max(0, i - 80):i] for i in range(len(digits), 0, -80)][::-1]
+    body = [f"  {sign}({chunks[0]}"]
+    for c in chunks[1:]:
+        body.append(f"    * 10 ^ {len(c)} + {c}")
+    body[-1] += ")"
+    return f"def {name} : Int :=\n" + "\n".join(body)
+
+
+def gen_cell_data(mdata: dict, sines: list[int]) -> str:
     cp = mdata["cell_params"]
     w = mdata["w_ints"]
     r0, r1 = mdata["r"]
+    sines_defs = "\n".join(emit_chunked_varint_defs("quarticSines", "quarticSines", sines))
     body = f"""
 /-- Mixture weights of the four channels, scaled by `10 ^ 15`. -/
 def mixWeightsInt : Array Int := #[{", ".join(str(x) for x in w)}]
@@ -161,19 +247,17 @@ def quarticCInt : Int := (b58Int * {cp[0]}) / {cp[2]}
 def quarticSInt : Int := (b58Int * {cp[1]}) / {cp[2]}
 def quarticNuInt : Int := (b58Int * {cp[3]}) / {cp[5]}
 
-def reflRateDen : Nat := 20000
+def reflRateDen : Nat := 100000
 def reflFastRate : Nat := {mdata["first"]}
 def reflSlowRate0 : Nat := {r0}
 def reflSlowRate1 : Nat := {r1}
 
-def quarticPIntsHex : String :=
-  {hex_string_lit(mdata["p_ints"])}
+private def quarticPIntsB64 : List String := {varint_list_expr(mdata["p_ints"])}
 
-def quarticQIntsHex : String :=
-  {hex_string_lit(mdata["q_ints"])}
+private def quarticQIntsB64 : List String := {varint_list_expr(mdata["q_ints"])}
 
-def quarticPInts : Array Int := decodeHexInts quarticPIntsHex
-def quarticQInts : Array Int := decodeHexInts quarticQIntsHex
+def quarticPInts : Array Int := decodeVarintB64 quarticPIntsB64
+def quarticQInts : Array Int := decodeVarintB64 quarticQIntsB64
 
 def quarticPL : List Rat :=
   quarticPInts.toList.map fun (z : Int) ↦ (z : Rat) / ((10 : Rat) ^ 15)
@@ -181,24 +265,56 @@ def quarticPL : List Rat :=
 def quarticQL : List Rat :=
   quarticQInts.toList.map fun (z : Int) ↦ (z : Rat) / ((10 : Rat) ^ 15)
 
-def quarticSinesHex : String :=
-  {hex_string_lit(sines)}
-
-def reflPhaseHex : String :=
-  {hex_string_lit(phase)}
-
-def quarticSines : Array Int := decodeHexInts quarticSinesHex
-def reflPhaseParams : Array Int := decodeHexInts reflPhaseHex
+{sines_defs}
 """
     return (header(["Grothe.Upper.Rounding.Data.CayleyTCellData",
                     "Grothe.Upper.Rounding.Data.WideTigerData",
                     "Grothe.Upper.Weighted.ContourKernel",
                     "Grothe.Upper.Weighted.FastTransformKernel"],
-                   "Witness parameters and cell arrays of the weighted upper certificate")
+                   "Witness parameters and quartic cell arrays of the weighted upper certificate")
+            + "\n" + OPENS + body + FOOT)
+
+
+def gen_refl_cell_data(cre32: list[int], cim32: list[int]) -> str:
+    opens = "namespace Grothe.Upper.Weighted.Cert\n\nopen Grothe.Upper.Weighted.FastTransformKernel\n"
+    lines = [""]
+    lines += emit_chunked_varint_defs("reflCre32", "reflCre32", cre32)
+    lines.append("")
+    lines += emit_chunked_varint_defs("reflCim32", "reflCim32", cim32)
+    return (header(["Grothe.Upper.Weighted.FastTransformKernel"],
+                   "82-mode 32-bit reflected cell Fourier tables (base-64 varint)")
+            + "\n" + opens + "\n".join(lines) + "\n" + FOOT)
+
+
+def gen_refl_sos_data(qre32: list[int], qim32: list[int]) -> str:
+    opens = "namespace Grothe.Upper.Weighted.Cert\n\nopen Grothe.Upper.Weighted.FastTransformKernel\n"
+    lines = [""]
+    lines += emit_chunked_varint_defs("reflQre32", "reflQre32", qre32)
+    lines.append("")
+    lines += emit_chunked_varint_defs("reflQim32", "reflQim32", qim32)
+    return (header(["Grothe.Upper.Weighted.FastTransformKernel"],
+                   "82-mode 32-bit reflected Fejér–Riesz SOS witness (base-64 varint)")
+            + "\n" + opens + "\n".join(lines) + "\n" + FOOT)
+
+
+def gen_refl_sos_check() -> str:
+    body = """
+theorem refl_cells_ok : reflCellsOK reflCre32 reflCim32 reflQre32 reflQim32 = true := by
+  native_decide
+"""
+    return (header(["Grothe.Upper.Weighted.Cert.ReflCellData",
+                    "Grothe.Upper.Weighted.Cert.ReflSosData",
+                    "Grothe.Upper.Weighted.ShardKernel"],
+                   "82-mode 32-bit reflected Fejér–Riesz SOS unit-disk check")
             + "\n" + OPENS + body + FOOT)
 
 
 SHARD_IMPORTS = ["Grothe.Upper.Weighted.Cert.CellData", "Grothe.Upper.Weighted.ShardKernel"]
+REFL_SHARD_IMPORTS = [
+    "Grothe.Upper.Weighted.Cert.CellData",
+    "Grothe.Upper.Weighted.Cert.ReflCellData",
+    "Grothe.Upper.Weighted.ShardKernel",
+]
 
 
 def gen_quartic_tail(qt: dict) -> str:
@@ -227,10 +343,9 @@ def gen_quartic_head(s: int, sh: dict) -> str:
     assert (sh["k_lo"], sh["k_hi"]) == (k_lo, k_hi)
     nums = parse_hex(sh["nums90"])
     body = f"""
-def quarticHeadHex{s:02d} : String :=
-  {hex_string_lit(nums)}
+private def quarticHeadB64{s:02d} : List String := {varint_list_expr(nums)}
 
-@[irreducible] def quarticHeadNums{s:02d} : Array Int := decodeHexInts quarticHeadHex{s:02d}
+@[irreducible] def quarticHeadNums{s:02d} : Array Int := decodeVarintB64 quarticHeadB64{s:02d}
 
 theorem quartic_head_shard_{s:02d} :
     quarticHeadShardOK quarticSines quarticPInts quarticQInts quarticCNum quarticSNum quarticHDen
@@ -266,22 +381,20 @@ def gen_refl_head(s: int, sh: dict, pl) -> str:
                                                                         m_idxs)
     o0, o1 = parse_hex(sh["out0"]), parse_hex(sh["out1"])
     body = f"""
-def reflHeadHex0_{s:02d} : String :=
-  {hex_string_lit(o0)}
+private def reflHeadB640_{s:02d} : List String := {varint_list_expr(o0)}
 
-def reflHeadHex1_{s:02d} : String :=
-  {hex_string_lit(o1)}
+private def reflHeadB641_{s:02d} : List String := {varint_list_expr(o1)}
 
-@[irreducible] def reflHeadOut0_{s:02d} : Array Int := decodeHexInts reflHeadHex0_{s:02d}
-@[irreducible] def reflHeadOut1_{s:02d} : Array Int := decodeHexInts reflHeadHex1_{s:02d}
+@[irreducible] def reflHeadOut0_{s:02d} : Array Int := decodeVarintB64 reflHeadB640_{s:02d}
+@[irreducible] def reflHeadOut1_{s:02d} : Array Int := decodeVarintB64 reflHeadB641_{s:02d}
 
 theorem refl_head_shard_{s:02d} :
-    reflHeadShardOK reflPhaseParams {"true" if odd else "false"} {lean_list(a_ords)} \
-{lean_list(b_ords)}
+    reflHeadShardOK reflCre32 reflCim32 reflFastRate reflSlowRate0 reflSlowRate1
+      {"true" if odd else "false"} {lean_list(a_ords)} {lean_list(b_ords)}
       {lean_list(m_idxs)} reflHeadOut0_{s:02d} reflHeadOut1_{s:02d} = true := by
   native_decide
 """
-    return (header(SHARD_IMPORTS, f"Reflected head shard {s:02d}") + "\n" + OPENS + body
+    return (header(REFL_SHARD_IMPORTS, f"Reflected head shard {s:02d}") + "\n" + OPENS + body
             + FOOT)
 
 
@@ -292,44 +405,23 @@ def gen_refl_tail(s: int, sh: dict, orig_hi: int | None) -> str:
     extra = ""
     if s == 0:
         extra = f"""
-theorem refl_cells_ok : reflCellsOK reflPhaseParams = true := by
-  native_decide
-
 /-- Weighted original reflected energy (upper rounding, scale `2 ^ 272`). -/
 {int_def("reflOrigHi", orig_hi)}
 
-theorem refl_tail_orig_ok : reflTailOrigOK reflPhaseParams reflOrigHi = true := by
+theorem refl_tail_orig_ok : reflTailOrigOK reflCre32 reflCim32 reflOrigHi = true := by
   native_decide
 """
     body = f"""
-def reflTailHex{s} : String :=
-  {hex_string_lit(proj)}
+private def reflTailB64{s} : List String := {varint_list_expr(proj)}
 
-@[irreducible] def reflTailProj{s} : Array Int := decodeHexInts reflTailHex{s}
+@[irreducible] def reflTailProj{s} : Array Int := decodeVarintB64 reflTailB64{s}
 
 theorem refl_tail_shard_{s} :
-    reflTailShardOK reflPhaseParams {lean_list(m_list)}
+    reflTailShardOK reflCre32 reflCim32 {lean_list(m_list)}
       reflTailProj{s} = true := by
   native_decide
 {extra}"""
-    return (header(SHARD_IMPORTS, f"Reflected tail shard {s}") + "\n" + OPENS + body + FOOT)
-
-
-def int_def(name: str, v: int) -> str:
-    line = f"def {name} : Int := {v}"
-    if len(line) <= 100:
-        return line
-    sign, digits = ("-", str(-v)) if v < 0 else ("", str(v))
-    chunks = [digits[max(0, i - 80):i] for i in range(len(digits), 0, -80)][::-1]
-    body = [f"  {sign}({chunks[0]}"]
-    for c in chunks[1:]:
-        body.append(f"    * 10 ^ {len(c)} + {c}")
-    body[-1] += ")"
-    return f"def {name} : Int :=\n" + "\n".join(body)
-
-
-def vec(xs: list[str]) -> str:
-    return "![" + ", ".join(xs) + "]"
+    return (header(REFL_SHARD_IMPORTS, f"Reflected tail shard {s}") + "\n" + OPENS + body + FOOT)
 
 
 def match_nat(name: str, ty: str, vals: list[str], default: str, doc: str) -> list[str]:
@@ -395,12 +487,14 @@ def rw_steps(defs: list[str], s: int, reps: int = 1) -> list[str]:
     return chunks
 
 
-def gen_plan() -> str:
+def gen_plan(mdata: dict) -> str:
     plan = refl_plan()
+    r0, r1 = mdata["r"]
     imports = ([f"Grothe.Upper.Weighted.Cert.QuarticHead{s:02d}" for s in range(15)]
                + [f"Grothe.Upper.Weighted.Cert.ReflHead{s:02d}" for s in range(14)]
                + [f"Grothe.Upper.Weighted.Cert.ReflTail{s}" for s in range(4)]
-               + ["Grothe.Upper.Weighted.Cert.QuarticTail"])
+               + ["Grothe.Upper.Weighted.Cert.ReflSosCheck",
+                  "Grothe.Upper.Weighted.Cert.QuarticTail"])
     lines = [
         "",
         "private theorem getD_zero {α : Type} (x : α) (xs : List α) (d : α) :",
@@ -444,15 +538,16 @@ def gen_plan() -> str:
     lines.append("")
     lines += getd_fin_def("reflHeadOut0", 14, "Array Int",
                           [f"reflHeadOut0_{s:02d}" for s in range(14)], "#[]",
-                          "Reflected head outputs for the slow rate `18582 / 20000` (scale `2 ^ 90`).")
+                          f"Reflected head outputs for the slow rate `{r0} / 100000` (scale `2 ^ 90`).")
     lines.append("")
     lines += getd_fin_def("reflHeadOut1", 14, "Array Int",
                           [f"reflHeadOut1_{s:02d}" for s in range(14)], "#[]",
-                          "Reflected head outputs for the slow rate `18583 / 20000` (scale `2 ^ 90`).")
+                          f"Reflected head outputs for the slow rate `{r1} / 100000` (scale `2 ^ 90`).")
     lines += [
         "",
-        "theorem refl_head_all : ∀ s, reflHeadShardOK reflPhaseParams (reflHeadOdd s)",
-        "    (reflHeadA s) (reflHeadB s) (reflHeadM s) (reflHeadOut0 s) (reflHeadOut1 s) = true := by",
+        "theorem refl_head_all : ∀ s, reflHeadShardOK reflCre32 reflCim32 reflFastRate",
+        "    reflSlowRate0 reflSlowRate1 (reflHeadOdd s) (reflHeadA s) (reflHeadB s)",
+        "    (reflHeadM s) (reflHeadOut0 s) (reflHeadOut1 s) = true := by",
         "  intro ⟨s, hs⟩",
         "  match s with",
     ]
@@ -468,7 +563,7 @@ def gen_plan() -> str:
                           "#[]", "Projected reflected energies of the tail shards.")
     lines += [
         "",
-        "theorem refl_tail_all : ∀ s, reflTailShardOK reflPhaseParams (reflTailM s)",
+        "theorem refl_tail_all : ∀ s, reflTailShardOK reflCre32 reflCim32 (reflTailM s)",
         "    (reflTailProj s) = true := by",
         "  intro ⟨s, hs⟩",
         "  match s with",
@@ -482,16 +577,11 @@ def gen_plan() -> str:
             + "\n" + OPENS + "\n".join(lines) + "\n" + FOOT)
 
 
-
 # ---------------------------------------------------------------------------------------------
 # Budget (exact rationals) and the final assembly
 # ---------------------------------------------------------------------------------------------
 
-from fractions import Fraction as Fr
-from math import comb, factorial, isqrt
-
 PI_LO = Fr(314159265358979323846, 10 ** 20)
-RHO_S = Fr(100050037, 10 ** 8)
 RHO_L = Fr(118, 100)
 
 
@@ -552,11 +642,15 @@ def compute_budget(mdata: dict, cert: dict) -> dict:
     tpoly = ceil_to((2 * c_poly + c_poly ** 2) * b_poly ** 751 * Fr(50, 51) ** (2 * 1920 + 1),
                     10 ** 24)
     # reflected
-    fast = Fr(19995, 20000)
-    a1 = fast * RHO_S - (1 - fast) * RHO_S ** 3
+    a_fast = int(mdata["first"])
+    r0, r1 = int(mdata["r"][0]), int(mdata["r"][1])
+    rho_num, rho_den = int(cert["refl_rho"][0]), int(cert["refl_rho"][1])
+    rho_s = Fr(rho_num, rho_den)
+    fast = Fr(a_fast, 100000)
+    a1 = fast * rho_s - (1 - fast) * rho_s ** 3
     d_cap = ceil_to(max(det_cost1(Fr(99, 100), a1) * det_cost1(
-        Fr(1, 2), Fr(b, 20000) * RHO_S - (1 - Fr(b, 20000)) * RHO_S ** 3)
-        for b in mdata["r"]), 10 ** 12)
+        Fr(1, 2), Fr(b, 100000) * rho_s - (1 - Fr(b, 100000)) * rho_s ** 3)
+        for b in (r0, r1)), 10 ** 12)
     yw = cert["refl_yw"]
     proj = [sum(parse_hex(sh["proj"])[j] for sh in cert["refl_tail"]) for j in range(144)]
     proj_lo = sum(max(0, yw[j] - 1) * max(0, proj[j]) for j in range(144))
@@ -564,11 +658,11 @@ def compute_budget(mdata: dict, cert: dict) -> dict:
     r_res = ceil_to(Fr(orig_hi * 2 ** 58 - proj_lo, 2 ** 330), 10 ** 24)
     assert r_res > 0
     r_poly = ceil_to(3 * det_cost1(Fr(4, 100), Fr(0)) / Fr(99, 100), 10 ** 9)
-    ordr = 2 * (2 * 4500 + 1)
-    t_res = sqrt_ceil((d_cap * r_res) ** 2 * (1 / RHO_S) ** ordr / (1 - (1 / RHO_S) ** 4),
+    ordr = 2 * (2 * 10000 + 1)
+    t_res = sqrt_ceil((d_cap * r_res) ** 2 * (1 / rho_s) ** ordr / (1 - (1 / rho_s) ** 4),
                       10 ** 24)
     growth = fast * RHO_L + (1 - fast) * RHO_L ** 3
-    t_rpoly = sqrt_ceil((r_poly * growth ** 8800) ** 2 * (1 / RHO_L) ** ordr /
+    t_rpoly = sqrt_ceil((r_poly * growth ** 19600) ** 2 * (1 / RHO_L) ** ordr /
                         (1 - (1 / RHO_L) ** 4), 10 ** 24)
     # heads
     nums = [parse_hex(sh["nums90"]) for sh in cert["quartic_head"]]
@@ -578,19 +672,19 @@ def compute_budget(mdata: dict, cert: dict) -> dict:
     def g(a, n):
         return a[n] if n < len(a) else 0
 
-    hat = [[Fr(sum(g(a, n) for a in nums), 2 ** 90) if n < 1920 else Fr(0) for n in range(4500)],
-           [Fr(sum(g(a, n) for a in out0), 2 ** 90) for n in range(4500)],
-           [Fr(sum(g(a, n) for a in out1), 2 ** 90) for n in range(4500)]]
+    hat = [[Fr(sum(g(a, n) for a in nums), 2 ** 90) if n < 1920 else Fr(0) for n in range(10000)],
+           [Fr(sum(g(a, n) for a in out0), 2 ** 90) for n in range(10000)],
+           [Fr(sum(g(a, n) for a in out1), 2 ** 90) for n in range(10000)]]
     lin = floor_to(sum(wq[p] * hat[p][0] for p in range(3)), 10 ** 24)
-    loss = ceil_to(sum(abs(sum(wq[p] * hat[p][n] for p in range(3))) for n in range(1, 4500)),
+    loss = ceil_to(sum(abs(sum(wq[p] * hat[p][n] for p in range(3))) for n in range(1, 10000)),
                    10 ** 24)
     eps_q = Fr(6 * (555 * 160 + 2 * 160 + 555 + 161 * 555 + 1920) + 4 * 1920
                + 4 * (18 * 1921 ** 2) + 4 * 1920 ** 2, 2 ** 58)
     err_q = Fr(15 * 1920, 2 ** 90) + 3 * eps_q + 4 * beta ** 14 / factorial(14)
-    lref = 849 * 160 + 2 * 160 + 849 + 161 * 849 + 4500
-    err_r = (14 * (2 * Fr(4500) ** 2 + (Fr(92, 2 ** 96) + 2 * Fr(5) ** 46 / factorial(46))
-                   * (82 * 2 ** 91 * Fr(4500) ** 2)) / 2 ** 90
-             + 3 * Fr(13 * lref, 2 ** 58) + Fr(82 * 4500 ** 2, 2 ** 90))
+    lref = 1265 * 160 + 2 * 160 + 1265 + 161 * 1265 + 10000
+    err_r = (14 * (2 * Fr(10000) ** 2 + (Fr(92, 2 ** 96) + 2 * Fr(5) ** 46 / factorial(46))
+                   * (82 * 2 ** 91 * Fr(10000) ** 2)) / 2 ** 90
+             + 3 * Fr(13 * lref, 2 ** 58) + Fr(82 * 10000 ** 2, 2 ** 90))
     cost = ceil_to(wq[0] * (err_q + t1 + t2 + t3 + tpoly)
                    + (wq[1] + wq[2]) * (err_r + t_res + t_rpoly), 10 ** 24)
     slope = lin - loss - cost
@@ -599,17 +693,17 @@ def compute_budget(mdata: dict, cert: dict) -> dict:
     return dict(wden=wden, w=w[1:], beta=beta, e_ph=e_ph, e_res=e_res, c_poly=c_poly,
                 b_poly=b_poly, t1=t1, t2=t2, t3=t3, tpoly=tpoly, d_cap=d_cap, r_res=r_res,
                 r_poly=r_poly, t_res=t_res, t_rpoly=t_rpoly, lin=lin, loss=loss, cost=cost,
-                upper=upper, slope=slope)
-
-
-def qlit(x: Fr) -> str:
-    return f"({x.numerator} / {x.denominator} : ℚ)" if x.denominator != 1 else f"({x.numerator} : ℚ)"
+                upper=upper, slope=slope, a_fast=a_fast, r0=r0, r1=r1, rho_num=rho_num,
+                rho_den=rho_den, rho_s=rho_s, growth=growth)
 
 
 def gen_final(b: dict) -> str:
     slope = b["slope"]
-    assert slope.denominator == 10 ** 24
-    snum = slope.numerator
+    assert (10 ** 24) % slope.denominator == 0
+    snum = slope.numerator * (10 ** 24 // slope.denominator)
+    r0, r1 = b["r0"], b["r1"]
+    rho_num, rho_den = b["rho_num"], b["rho_den"]
+    growth = b["growth"]
     consts = [("weightedBeta", "beta", "Quartic perturbation budget `β`."),
               ("quarticEPhase", "e_ph", "Quartic phase residual energy cap."),
               ("quarticERes", "e_res", "Quartic projected residual energy cap."),
@@ -619,6 +713,7 @@ def gen_final(b: dict) -> str:
               ("quarticT2", "t2", "Quartic Hardy tail, block 2."),
               ("quarticT3", "t3", "Quartic Hardy tail, block 3."),
               ("quarticTPoly", "tpoly", "Quartic polynomial tail."),
+              ("reflRho", "rho_s", "Reflected residual Hardy radius `ρ`."),
               ("reflDCap", "d_cap", "Reflected determinant cost cap."),
               ("reflERes", "r_res", "Reflected projected residual energy cap."),
               ("reflCPoly", "r_poly", "Reflected polynomial-tail constant."),
@@ -658,7 +753,7 @@ def gen_final(b: dict) -> str:
         "/-- Exact rational transfer endpoint `1 / (weightedLin - weightedLoss - weightedCost)`. -/",
         f"def weightedU : ℚ := (10 : ℚ) ^ 24 / {snum}",
         "",
-        "/-- Mixture weights (quartic, reflected `18582`, reflected `18583`). -/",
+        f"/-- Mixture weights (quartic, reflected `{r0}`, reflected `{r1}`). -/",
         "def weightedW : Fin 3 → ℚ :=",
         f"  ![({w0} : ℚ) / {wd}, ({w1} : ℚ) / {wd},",
         f"    ({w2} : ℚ) / {wd}]",
@@ -752,29 +847,29 @@ def gen_final(b: dict) -> str:
         "    0 ≤ reflTRes ∧",
         "    0 ≤ reflTPoly)",
         "",
-        "set_option exponentiation.threshold 32768 in",
+        "set_option exponentiation.threshold 65536 in",
         "/-- Budget check part 4: reflected Hardy tails and global mixture slope/cost budget. -/",
         "def weightedBudgetsPart4 : Bool :=",
         "  decide (",
         f"    ({cr.numerator} : ℤ) *",
-        f"      ({tres.denominator} : ℤ) ^ 2 * (100000000 : ℤ) ^ (2 * (2 * 4500 + 1)) ≤",
+        f"      ({tres.denominator} : ℤ) ^ 2 * ({rho_den} : ℤ) ^ (2 * (2 * 10000 + 1)) ≤",
         f"      ({tres.numerator} : ℤ) ^ 2 *",
         f"      ({cr.denominator} : ℤ) *",
-        "      ((100050037 : ℤ) ^ 4 - (100000000 : ℤ) ^ 4) *",
-        "      (100050037 : ℤ) ^ (2 * (2 * 4500 + 1) - 4) ∧",
-        f"    (({rpoly.numerator} : ℤ) ^ 2 * (590057879 : ℤ) ^ (8800 * 2)) *",
-        f"      ({trpoly.denominator} : ℤ) ^ 2 * (100 : ℤ) ^ (2 * (2 * 4500 + 1)) ≤",
+        f"      (({rho_num} : ℤ) ^ 4 - ({rho_den} : ℤ) ^ 4) *",
+        f"      ({rho_num} : ℤ) ^ (2 * (2 * 10000 + 1) - 4) ∧",
+        f"    (({rpoly.numerator} : ℤ) ^ 2 * ({growth.numerator} : ℤ) ^ (19600 * 2)) *",
+        f"      ({trpoly.denominator} : ℤ) ^ 2 * (100 : ℤ) ^ (2 * (2 * 10000 + 1)) ≤",
         f"      ({trpoly.numerator} : ℤ) ^ 2 *",
-        f"      (({rpoly.denominator} : ℤ) ^ 2 * (500000000 : ℤ) ^ (8800 * 2)) *",
-        "      ((118 : ℤ) ^ 4 - (100 : ℤ) ^ 4) * (118 : ℤ) ^ (2 * (2 * 4500 + 1) - 4) ∧",
+        f"      (({rpoly.denominator} : ℤ) ^ 2 * ({growth.denominator} : ℤ) ^ (19600 * 2)) *",
+        "      ((118 : ℤ) ^ 4 - (100 : ℤ) ^ 4) * (118 : ℤ) ^ (2 * (2 * 10000 + 1) - 4) ∧",
         "    ∑ p, weightedW p = 1 ∧",
         f"    ({lin.numerator} : ℤ) * ({wd} * (2 : ℤ) ^ 90) ≤",
         f"      weightedCombArr.getD 0 0 * {lin.denominator} ∧",
-        "    (sumInt 4499 fun i ↦ |weightedCombArr.getD (i + 1) 0|) *",
+        "    (sumInt 9999 fun i ↦ |weightedCombArr.getD (i + 1) 0|) *",
         f"      {loss.denominator} ≤ ({loss.numerator} : ℤ) * ({wd} * (2 : ℤ) ^ 90) ∧",
         "    weightedW 0 * (quarticHeadErrQ weightedBeta +",
         "      (quarticT1 + quarticT2 + quarticT3 + quarticTPoly)) +",
-        "      (weightedW 1 + weightedW 2) * (reflHeadErrQ 14 4500 reflLRef +",
+        "      (weightedW 1 + weightedW 2) * (reflHeadErrQ 14 10000 reflLRef +",
         "      (reflTRes + reflTPoly)) ≤ weightedCost ∧",
         "    0 < weightedLin - weightedLoss - weightedCost ∧",
         "    1 / (weightedLin - weightedLoss - weightedCost) ≤ weightedU)",
@@ -803,6 +898,7 @@ def gen_final(b: dict) -> str:
         "theorem weighted_budgets_ok : weightedBudgetsOK = true := by",
         "  native_decide",
         "",
+        "set_option exponentiation.threshold 65536 in",
         "/-- **The weighted mixture certifies `K_G^ℂ ≤ weightedU`.** -/",
         "theorem weighted_isBound : Grothe.Upper.Optima.IsBound ((weightedU : ℚ) : ℝ) := by",
         "  have hB := weighted_budgets_ok",
@@ -847,14 +943,14 @@ def gen_final(b: dict) -> str:
         "    rw [hc]",
         "    exact hardy_cmp_of_int (by norm_num) (by norm_num) (by norm_num) (by norm_num) hcmp3I",
         "  have hcmp_res : (reflDCap * reflERes) ^ 2 *",
-        "      (100050037 / 10 ^ 8 : ℚ)⁻¹ ^ (2 * (2 * 4500 + 1)) ≤",
-        "      reflTRes ^ 2 * (1 - (100050037 / 10 ^ 8 : ℚ)⁻¹ ^ 4) := by",
+        "      reflRho⁻¹ ^ (2 * (2 * 10000 + 1)) ≤",
+        "      reflTRes ^ 2 * (1 - reflRho⁻¹ ^ 4) := by",
         "    have hc : (reflDCap * reflERes) ^ 2 =",
         f"        ({cr.numerator} : ℚ) /",
         f"          {cr.denominator} := by",
         "      norm_num [reflDCap, reflERes]",
-        "    have h10 : (100050037 / 10 ^ 8 : ℚ) = (100050037 : ℚ) / (100000000 : ℤ) := by norm_num",
-        "    rw [hc, h10]",
+        f"    have hrho : reflRho = ({rho_num} : ℚ) / ({rho_den} : ℤ) := by norm_num [reflRho]",
+        "    rw [hc, hrho]",
         "    exact hardy_cmp_of_int (by norm_num) (by norm_num) (by norm_num) (by norm_num) hcmpResI",
         f"  have hll := lin_loss_of_int (by norm_num : (0 : ℤ) < {wd})",
         f"    (by norm_num : (0 : ℤ) < {lin.denominator})",
@@ -893,6 +989,11 @@ def gen_final(b: dict) -> str:
         "    (hQ_w := weighted_poly_mass_of_int (by omega) (by norm_num) hQ_wI)",
         "    (hcmp1 := hcmp1) (hcmp2 := hcmp2) (hcmp3 := hcmp3)",
         "    (hcmp_poly := poly_cmp_of_int (by norm_num) (by norm_num) (by norm_num) hcmpPolyI)",
+        "    (cre32 := reflCre32) (cim32 := reflCim32) (qre32 := reflQre32) (qim32 := reflQim32)",
+        "    (aFast := reflFastRate) (b0 := reflSlowRate0) (b1 := reflSlowRate1)",
+        "    (ha_le := by decide +kernel) (hb0_le := by decide +kernel)",
+        "    (hb1_le := by decide +kernel) (hb_ne := by decide +kernel)",
+        "    (h5 := by norm_num [reflFastRate])",
         "    (odd := reflHeadOdd) (A := reflHeadA) (B := reflHeadB)",
         "    (M := reflHeadM) (out0 := reflHeadOut0) (out1 := reflHeadOut1)",
         "    (hrhead := refl_head_all) (hcellsOK := refl_cells_ok) (σ := reflSigma)",
@@ -901,13 +1002,18 @@ def gen_final(b: dict) -> str:
         "    (hMlen := hMlen) (TM := reflTailM) (proj := reflTailProj)",
         "    (hrtail := refl_tail_all) (hTle := hTle) (hTnodup := hTnodup)",
         "    (hTdisj := fun s₁ s₂ m h1 h2 ↦ hTdisjB s₁ s₂ m h1 h2)",
-        "    (horig := refl_tail_orig_ok) (D_cap := reflDCap) (R_res := reflERes)",
+        "    (horig := refl_tail_orig_ok) (ρQ := reflRho) (hρQ1 := by decide +kernel)",
+        "    (D_cap := reflDCap) (R_res := reflERes)",
         "    (R_poly := reflCPoly) (T_res := reflTRes) (T_poly' := reflTPoly)",
         "    (hE := refl_eres_of_int (by norm_num) hEI)",
         "    (hD0 := hD0) (hTres0 := hTres0) (hTpoly0 := hTpoly0)",
         "    (hRpoly_le := by norm_num [detCost1, reflCPoly]) (hcmp_res := hcmp_res)",
-        "    (hcmp_rpoly := refl_rpoly_cmp_of_int (by norm_num) (by norm_num) (by norm_num) hcmpRpolyI)",
-        "    (hgate := by intro b hb; rcases hb with rfl | rfl <;> norm_num [detCost1, reflDCap])",
+        "    (hcmp_rpoly := refl_rpoly_cmp_of_int (by norm_num) (by norm_num) (by norm_num)",
+        "      (by norm_num) (by norm_num [reflFastRate]) hcmpRpolyI)",
+        "    (hgate := by",
+        "      intro b hb",
+        "      rcases hb with rfl | rfl <;>",
+        "        norm_num [detCost1, reflDCap, reflRho, reflFastRate, reflSlowRate0, reflSlowRate1])",
         "    (wQ := weightedW) (linQ := weightedLin) (lossQ := weightedLoss) (costQ := weightedCost)",
         "    (hw0 := by decide +kernel) (hw1 := hw1) (hlin := hll.1) (hloss := hll.2)",
         "    (hcost := hcost) (hslope := hslope) (hU := hU)",
@@ -921,16 +1027,20 @@ def gen_final(b: dict) -> str:
     return (header(imports, "Budget constants and the final weighted upper bound")
             + "\n" + OPENS + "\n".join(lines) + "\n" + FOOT)
 
+
 def generate(root: Path) -> dict[Path, str]:
     data = root / REL_DATA
     mdata = json.loads((data / "map.json").read_text())
     cert = json.loads((data / "certificate.json").read_text())
-    assert cert["n_main"] == 1920 and cert["nref"] == 4500
+    assert cert["n_main"] == 1920 and cert["nref"] == 10000
     assert sum(mdata["w_ints"]) == 10 ** 15
+    cre32, cim32, qre32, qim32 = load_refl_sos(data / "refl_sos.json")
     out = root / REL_OUT
     files: dict[Path, str] = {}
-    files[out / "CellData.lean"] = gen_cell_data(mdata, decode_sines(data / "sines.txt"),
-                                                 decode_phase(data / "phase.txt"))
+    files[out / "CellData.lean"] = gen_cell_data(mdata, decode_sines(data / "sines.txt"))
+    files[out / "ReflCellData.lean"] = gen_refl_cell_data(cre32, cim32)
+    files[out / "ReflSosData.lean"] = gen_refl_sos_data(qre32, qim32)
+    files[out / "ReflSosCheck.lean"] = gen_refl_sos_check()
     files[out / "QuarticTail.lean"] = gen_quartic_tail(cert["quartic_tail"])
     assert len(cert["quartic_head"]) == 15
     for s, sh in enumerate(cert["quartic_head"]):
@@ -943,7 +1053,7 @@ def generate(root: Path) -> dict[Path, str]:
     for s, sh in enumerate(cert["refl_tail"]):
         orig = int(cert["refl_orig_hi"], 16) if s == 0 else None
         files[out / f"ReflTail{s}.lean"] = gen_refl_tail(s, sh, orig)
-    files[out / "Plan.lean"] = gen_plan()
+    files[out / "Plan.lean"] = gen_plan(mdata)
     files[out / "Final.lean"] = gen_final(compute_budget(mdata, cert))
     for p, txt in files.items():
         for i, ln in enumerate(txt.splitlines()):

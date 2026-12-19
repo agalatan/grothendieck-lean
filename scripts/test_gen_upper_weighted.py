@@ -31,7 +31,7 @@ class OwnershipTest(unittest.TestCase):
     def test_fresh_write_then_check(self):
         self.assertEqual(self.run_gen()[0], 0)
         self.assertEqual(self.run_gen("--check")[0], 0)
-        self.assertEqual(len(list(self.out.glob("*.lean"))), 37)
+        self.assertEqual(len(list(self.out.glob("*.lean"))), 40)
 
     def test_handwritten_file_is_kept(self):
         self.run_gen()

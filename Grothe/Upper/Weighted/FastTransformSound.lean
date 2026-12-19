@@ -897,6 +897,128 @@ lemma buildReflModeCols82_eq (shCell h w : ℕ) (cParams cre64 cim64 : Array Int
       rw [array_ofFn_getD _ idxM (0, 0) hidx]
     · simp [hpl])
 
+lemma getWideCoeff_scaleArray46 (nCells : ℕ) (arr : Array Int) (k cell : ℕ) :
+    getWideCoeff nCells (scaleArray46 arr) k cell =
+      getWideCoeff nCells arr k cell * (2 : ℤ) ^ 46 := by
+  unfold getWideCoeff scaleArray46
+  simp only [Array.getD_eq_getD_getElem?, Array.getElem?_map]
+  cases arr[k * nCells + cell]? <;> simp
+
+/-- Direct soundness of 32-bit 82-mode Fejér–Riesz SOS tables (`sosAllOKWide32 82`): certifies
+`‖scaledWideCellFn 54 u1 u2 lut1 lut2 82 40 (scaleArray46 cre32) (scaleArray46 cim32) u‖ ≤ 1`
+AND entrywise coefficient bounds `|c| ≤ 2 ^ 78`. -/
+theorem sos32_to_refl82_sound {u1 u2 lut1 lut2 : Array ℕ}
+    (hu1 : dyadEdges256OK u1 = true) (hu2 : dyadEdges256OK u2 = true)
+    (hlut1 : binLUT256OK u1 lut1 = true) (hlut2 : binLUT256OK u2 lut2 = true)
+    {cre32 cim32 qre32 qim32 : Array Int}
+    (hsos_ok : sosAllOKWide32 82 ((u1.size - 1) * (u2.size - 1))
+      cre32 cim32 qre32 qim32 = true) :
+    let nCells := (u1.size - 1) * (u2.size - 1)
+    let cre82 := scaleArray46 cre32
+    let cim82 := scaleArray46 cim32
+    (∀ u : ℂ × ℂ,
+      ‖scaledWideCellFn 54 u1 u2 lut1 lut2 82 40 cre82 cim82 u‖ ≤ 1) ∧
+    (∀ k < 82, ∀ cell < nCells,
+      |getWideCoeff nCells cre82 k cell| ≤ (2 ^ 78 : ℤ) ∧
+        |getWideCoeff nCells cim82 k cell| ≤ (2 ^ 78 : ℤ)) := by
+  intro nCells cre82 cim82
+  have hsos_cell : ∀ cell < nCells,
+      sosCellTotWide 82 nCells cre32 cim32 qre32 qim32 cell ≤ sosCap32 := by
+    unfold sosAllOKWide32 at hsos_ok
+    simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at hsos_ok
+    exact hsos_ok.2
+  have hcircle82 : ∀ cell < nCells, ∀ w : ℂ, ‖w‖ = 1 →
+      ‖∑ k ∈ range 82,
+        cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+          (fun k ↦ getWideCoeff nCells cim82 k cell) k * w ^ k‖ ≤ (2 : ℝ) ^ 78 := by
+    intro cell hcell w hw
+    have hsq32 := norm_sq_poly_pair_le_sos_wide 82
+      (fun k ↦ getWideCoeff nCells cre32 k cell)
+      (fun k ↦ getWideCoeff nCells cim32 k cell)
+      (fun k ↦ getWideCoeff nCells qre32 k cell)
+      (fun k ↦ getWideCoeff nCells qim32 k cell) hw
+    have hcap32 : ((sosCellTotWide 82 nCells cre32 cim32 qre32 qim32 cell : ℤ) : ℝ) ≤
+        ((2 : ℝ) ^ 32) ^ 2 := by
+      have h1 : ((sosCellTotWide 82 nCells cre32 cim32 qre32 qim32 cell : ℤ) : ℝ) ≤
+          (sosCap32 : ℝ) := Int.cast_le.2 (hsos_cell cell hcell)
+      exact h1.trans_eq (by unfold sosCap32; push_cast; norm_num)
+    have h32 : ‖∑ k ∈ range 82,
+        cellIntC (fun k ↦ getWideCoeff nCells cre32 k cell)
+          (fun k ↦ getWideCoeff nCells cim32 k cell) k * w ^ k‖ ≤ (2 : ℝ) ^ 32 :=
+      le_of_sq_le_sq (hsq32.trans hcap32) (by positivity)
+    have hfac : ∑ k ∈ range 82,
+        cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+          (fun k ↦ getWideCoeff nCells cim82 k cell) k * w ^ k =
+        (((2 : ℝ) ^ 46 : ℝ) : ℂ) * ∑ k ∈ range 82,
+          cellIntC (fun k ↦ getWideCoeff nCells cre32 k cell)
+            (fun k ↦ getWideCoeff nCells cim32 k cell) k * w ^ k := by
+      rw [Finset.mul_sum]
+      refine sum_congr rfl fun k _ ↦ ?_
+      simp only [cellIntC, cre82, cim82, getWideCoeff_scaleArray46]
+      push_cast; ring
+    rw [hfac, norm_mul, Complex.norm_real,
+      Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 46)]
+    calc (2 : ℝ) ^ 46 * _ ≤ (2 : ℝ) ^ 46 * (2 : ℝ) ^ 32 :=
+          mul_le_mul_of_nonneg_left h32 (by positivity)
+      _ = (2 : ℝ) ^ 78 := by norm_num
+  refine ⟨fun u ↦ ?_, fun k hk cell hcell ↦ ?_⟩
+  · unfold scaledWideCellFn wideCellFn
+    split_ifs with h
+    · simp
+    · push Not at h
+      obtain ⟨hz1, hz2, hr1, hr2⟩ := h
+      have hph1 : ‖ph u.1‖ = 1 := by simp [ph, div_self (norm_ne_zero_iff.2 hz1)]
+      have hph2 : ‖ph u.2‖ = 1 := by simp [ph, div_self (norm_ne_zero_iff.2 hz2)]
+      set w := ph u.1 * conj (ph u.2)
+      have hw : ‖w‖ = 1 := by rw [norm_mul, Complex.norm_conj, hph1, hph2, mul_one]
+      have hb1 := (dyadBin256_spec hu1 hlut1 hr1).1
+      have hb2 := (dyadBin256_spec hu2 hlut2 hr2).1
+      set cell := wideCellIdx (u2.size - 1) lut1 lut2 u.1 u.2
+      have hcell : cell < nCells := by dsimp only [cell, wideCellIdx, nCells]; nlinarith
+      have hsum_eq : ∑ k ∈ range 82, wideCoeffC nCells cre82 cim82 k cell * w ^ k =
+          (∑ k ∈ range 82,
+            cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+              (fun k ↦ getWideCoeff nCells cim82 k cell) k * w ^ k) /
+            (((2 : ℝ) ^ 24 : ℝ) : ℂ) := by
+        rw [Finset.sum_div]
+        refine sum_congr rfl fun k _ ↦ ?_
+        unfold wideCoeffC cellIntC
+        rw [div_mul_eq_mul_div]
+      dsimp only
+      rw [hsum_eq, norm_div, norm_mul, norm_mul, norm_pow, Complex.norm_conj, hph2, hw, one_pow,
+        mul_one, one_mul, norm_div, Complex.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 24),
+        Complex.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 54), div_div]
+      rw [div_le_one (by positivity)]
+      exact (hcircle82 cell hcell w hw).trans_eq (by norm_num)
+  · have hcauchy := norm_fourier_coeff_le_of_circle_bound (hcircle82 cell hcell) hk
+    have hre_le : |(getWideCoeff nCells cre82 k cell : ℝ)| ≤ (2 : ℝ) ^ 78 := by
+      have h1 := (Complex.abs_re_le_norm (cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+        (fun k ↦ getWideCoeff nCells cim82 k cell) k)).trans hcauchy
+      simpa [cellIntC] using h1
+    have him_le : |(getWideCoeff nCells cim82 k cell : ℝ)| ≤ (2 : ℝ) ^ 78 := by
+      have h1 := (Complex.abs_im_le_norm (cellIntC (fun k ↦ getWideCoeff nCells cre82 k cell)
+        (fun k ↦ getWideCoeff nCells cim82 k cell) k)).trans hcauchy
+      simpa [cellIntC] using h1
+    exact ⟨by exact_mod_cast hre_le, by exact_mod_cast him_le⟩
+
+lemma buildReflSosModeCols82_eq (h w : ℕ) (cre32 cim32 : Array Int) (idxM : ℕ) :
+    buildReflSosModeCols82 h w cre32 cim32 idxM =
+      (shiftCellCols 20 h w (scaleArray46 cre32) idxM,
+       shiftCellCols 20 h w (scaleArray46 cim32) idxM) := by
+  unfold buildReflSosModeCols82 shiftCellCols
+  refine Prod.ext ?_ ?_ <;> (
+    refine Array.ext ?_ fun l hl1 hl2 ↦ ?_
+    · simp only [Array.size_ofFn]
+    · simp only [Array.getElem_ofFn]
+      refine Array.ext ?_ fun p hp1 hp2 ↦ ?_
+      · simp only [Array.size_ofFn]
+      · simp only [Array.getElem_ofFn]
+        by_cases hpl : p < h ∧ l < w
+        · simp only [decide_eq_true hpl, ↓reduceIte, getWideCoeff_scaleArray46]
+          have hpow : (2 : ℤ) ^ 46 = (2 : ℤ) ^ 26 * (2 : ℤ) ^ 20 := by norm_num
+          rw [hpow, ← mul_assoc, Int.mul_ediv_cancel _ (by norm_num : (2 : ℤ) ^ 20 ≠ 0)]
+        · simp [hpl])
+
 /-! ### 3. Exact `Nat`-SWAR algebra (`packTree`, `unpackTree`, matrix contractions) -/
 
 private lemma shiftLeft_eq_mul_pow (a s : ℕ) : a <<< s = a * 2 ^ s :=
@@ -2190,12 +2312,12 @@ private lemma reflIdx1_inj {k₁ r₁ k₂ r₂ : ℕ} (h : reflIdx1 k₁ r₁ =
   omega
 
 @[irreducible] def reflModeSet1 (m : ℕ) : Finset (ℕ × ℕ) :=
-  let nCut := (8800 - m) / 2 + 1
+  let nCut := (19600 - m) / 2 + 1
   (reflKIdxs m).toFinset.biUnion fun k ↦ (range nCut).image (reflIdx1 k)
 
 private lemma reflModeSet1_def (m : ℕ) :
     reflModeSet1 m =
-      let nCut := (8800 - m) / 2 + 1
+      let nCut := (19600 - m) / 2 + 1
       (reflKIdxs m).toFinset.biUnion fun k ↦ (range nCut).image (reflIdx1 k) := by
   unfold reflModeSet1; rfl
 
@@ -2285,7 +2407,7 @@ private def reflSingleArrStep (nCut : ℕ) (leftRows : Array (Array Int)) (k : �
 
 private lemma reflSingleArrStep_spec
     {u1 : Array ℕ} (hu1 : dyadEdges256OK u1 = true)
-    {m nCut k : ℕ} (hnCut : nCut = (8800 - m) / 2 + 1)
+    {m nCut k : ℕ} (hnCut : nCut = (19600 - m) / 2 + 1)
     {leftRows : Array (Array Int)}
     (hl_sz : leftRows.size = nCut)
     (hl_bdd : ∀ r_i < nCut, ∀ b1 < 112,
@@ -2406,7 +2528,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
     (hcim_bdd : ∀ k < 82, ∀ cell < 16128, |getWideCoeff 16128 cim82 k cell| ≤ (2 ^ 78 : ℤ))
     {mList : List ℕ} (hm_le : ∀ m ∈ mList, m ≤ 41) (hm_nodup : mList.Nodup)
     {orders : List (ℕ × ℕ)} {lagOrders : Array (Array (Array Int))}
-    (horders : orders = mList.map fun m ↦ (m, (8800 - m) / 2 + 1))
+    (horders : orders = mList.map fun m ↦ (m, (19600 - m) / 2 + 1))
     (hok_lag : normLagMulti58 shLag 99 100 u1 orders = (true, lagOrders)) :
     let F := scaledWideCellFn 54 u1 u2 lut1 lut2 82 40 cre82 cim82
     let pr := reflTailOrigProjShard mList lagOrders cre82 cim82
@@ -2425,7 +2547,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
   obtain ⟨_, hlag_spec⟩ := normLagMulti58_sound hu1 hok_lag
   have hord_len : orders.length = mList.length := by rw [horders, List.length_map]
   -- Step invariant for one mode `k < 82` (`[cre82, cim82].foldl`)
-  have hmode_step : ∀ (m nCut k : ℕ), m ≤ 41 → nCut = (8800 - m) / 2 + 1 →
+  have hmode_step : ∀ (m nCut k : ℕ), m ≤ 41 → nCut = (19600 - m) / 2 + 1 →
       k < 82 → ((k : ℤ) - 40).natAbs = m →
       ∀ (leftRows : Array (Array Int)),
         leftRows.size = nCut →
@@ -2516,14 +2638,14 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
   -- Fold over `kIdxs = reflKIdxs m`
   have hklist_step : ∀ (m : ℕ), m ≤ 41 →
       ∀ (leftRows : Array (Array Int)),
-        leftRows.size = (8800 - m) / 2 + 1 →
-        (∀ r_i < (8800 - m) / 2 + 1, ∀ b1 < 112,
+        leftRows.size = (19600 - m) / 2 + 1 →
+        (∀ r_i < (19600 - m) / 2 + 1, ∀ b1 < 112,
           |((leftRows.getD r_i #[]).getD b1 0 : ℤ)| ≤ b58Int ∧
           |(((leftRows.getD r_i #[]).getD b1 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
             normLagBin (99 / 100) u1 m r_i b1| ≤ 1 / ((2 : ℝ) ^ 58)) →
         ∀ (acc : Array Int × Array Int),
           acc.1.size = 16128 → acc.2.size = 144 →
-          let nCut := (8800 - m) / 2 + 1
+          let nCut := (19600 - m) / 2 + 1
           let nxt := (reflKIdxs m).foldl (fun acc2 k ↦
             [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) acc
           nxt.1.size = 16128 ∧ nxt.2.size = 144 ∧
@@ -2540,7 +2662,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
     obtain ⟨hk_nodup, hk_props⟩ := reflKIdxs_props hm
     rw [reflModeSet1_def]
     have hdisj_k : ((reflKIdxs m).toFinset : Set ℕ).PairwiseDisjoint
-        (fun k ↦ (range ((8800 - m) / 2 + 1)).image (reflIdx1 k)) := by
+        (fun k ↦ (range ((19600 - m) / 2 + 1)).image (reflIdx1 k)) := by
       intro k1 _ k2 _ hne
       dsimp only [Function.onFun]
       rw [Finset.disjoint_left]
@@ -2553,7 +2675,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
     suffices hgen : ∀ (ks : List ℕ),
         (∀ k ∈ ks, k < 82 ∧ ((k : ℤ) - 40).natAbs = m) →
         ∀ (a0 : Array Int × Array Int), a0.1.size = 16128 → a0.2.size = 144 →
-          let nCut := (8800 - m) / 2 + 1
+          let nCut := (19600 - m) / 2 + 1
           let fn := ks.foldl (fun acc2 k ↦
             [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) a0
           fn.1.size = 16128 ∧ fn.2.size = 144 ∧
@@ -2580,7 +2702,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
       rw [List.foldl_cons, List.map_cons, List.sum_cons]
       obtain ⟨hk_lt, hk_abs⟩ := hks k List.mem_cons_self
       obtain ⟨h1_s1, h1_s2, h1_o, h1_p, h1_sum⟩ :=
-        hmode_step m ((8800 - m) / 2 + 1) k hm rfl hk_lt hk_abs leftRows hl_sz hl_bdd a0
+        hmode_step m ((19600 - m) / 2 + 1) k hm rfl hk_lt hk_abs leftRows hl_sz hl_bdd a0
       obtain ⟨h2_s1, h2_s2, h2_o, h2_p, h2_sum⟩ :=
         ih (fun k' hk' ↦ hks k' (List.mem_cons_of_mem k hk')) _ h1_s1 h1_s2
       refine ⟨h2_s1, h2_s2, fun c hc ↦ ?_,
@@ -2590,23 +2712,23 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 ((((ks.foldl (fun acc2 k' ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k')
+                  [cre82, cim82].foldl (reflSingleArrStep ((19600 - m) / 2 + 1) leftRows k')
                     acc2) ([cre82, cim82].foldl
-                      (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k) a0)).2.getD b2 0 -
+                      (reflSingleArrStep ((19600 - m) / 2 + 1) leftRows k) a0)).2.getD b2 0 -
                   a0.2.getD b2 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 272))) =
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 (((([cre82, cim82].foldl
-                    (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k) a0).2.getD b2 0 -
+                    (reflSingleArrStep ((19600 - m) / 2 + 1) leftRows k) a0).2.getD b2 0 -
                   a0.2.getD b2 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 272))) +
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 ((((ks.foldl (fun acc2 k' ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k')
+                  [cre82, cim82].foldl (reflSingleArrStep ((19600 - m) / 2 + 1) leftRows k')
                     acc2) ([cre82, cim82].foldl
-                      (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k) a0)).2.getD b2 0 -
+                      (reflSingleArrStep ((19600 - m) / 2 + 1) leftRows k) a0)).2.getD b2 0 -
                   ([cre82, cim82].foldl
-                    (reflSingleArrStep ((8800 - m) / 2 + 1) leftRows k) a0).2.getD b2 0 :
+                    (reflSingleArrStep ((19600 - m) / 2 + 1) leftRows k) a0).2.getD b2 0 :
                     ℤ) : ℝ) / ((2 : ℝ) ^ 272))) := by
           rw [← sum_add_distrib]
           exact sum_congr rfl fun b2 _ ↦ by push_cast; ring
@@ -2616,7 +2738,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
   have hpr_eq : pr =
       (List.range mList.length).foldl (fun acc idx ↦
         let m := mList.getD idx 0
-        let nCut := (8800 - m) / 2 + 1
+        let nCut := (19600 - m) / 2 + 1
         let leftRows := lagOrders.getD idx #[]
         (reflKIdxs m).foldl (fun acc2 k ↦
           [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) acc)
@@ -2625,7 +2747,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
   have houter : ∀ (n : ℕ), n ≤ mList.length →
       let cur := (List.range n).foldl (fun acc idx ↦
         let m := mList.getD idx 0
-        let nCut := (8800 - m) / 2 + 1
+        let nCut := (19600 - m) / 2 + 1
         let leftRows := lagOrders.getD idx #[]
         (reflKIdxs m).foldl (fun acc2 k ↦
           [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) acc)
@@ -2651,7 +2773,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       set prev := (List.range n).foldl (fun acc idx ↦
         let m := mList.getD idx 0
-        let nCut := (8800 - m) / 2 + 1
+        let nCut := (19600 - m) / 2 + 1
         let leftRows := lagOrders.getD idx #[]
         (reflKIdxs m).foldl (fun acc2 k ↦
           [cre82, cim82].foldl (reflSingleArrStep nCut leftRows k) acc2) acc)
@@ -2660,7 +2782,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
       have hm_mem : m ∈ mList := by
         dsimp [m]; rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn_lt]; simp
       have hm_41 : m ≤ 41 := hm_le m hm_mem
-      have hord_n : orders.getD n (0, 0) = (m, (8800 - m) / 2 + 1) := by
+      have hord_n : orders.getD n (0, 0) = (m, (19600 - m) / 2 + 1) := by
         rw [horders, List.getD_eq_getElem?_getD, List.getElem?_map,
           List.getElem?_eq_getElem hn_lt]
         dsimp [m]
@@ -2669,7 +2791,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
       dsimp only at hsp_n
       rw [hord_n] at hsp_n
       obtain ⟨_, _, _, hl_sz, hl_rows⟩ := hsp_n
-      have hl_bdd : ∀ r_i < (8800 - m) / 2 + 1, ∀ b1 < 112,
+      have hl_bdd : ∀ r_i < (19600 - m) / 2 + 1, ∀ b1 < 112,
           |(((lagOrders.getD n #[]).getD r_i #[]).getD b1 0 : ℤ)| ≤ b58Int ∧
           |((((lagOrders.getD n #[]).getD r_i #[]).getD b1 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 58) -
             normLagBin (99 / 100) u1 m r_i b1| ≤ 1 / ((2 : ℝ) ^ 58) := by
@@ -2691,7 +2813,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 ((((reflKIdxs m).foldl (fun acc2 k ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1)
+                  [cre82, cim82].foldl (reflSingleArrStep ((19600 - m) / 2 + 1)
                     (lagOrders.getD n #[]) k) acc2) prev).2.getD b2 0 : ℤ) : ℝ) /
                   ((2 : ℝ) ^ 272)) =
             (∑ b2 ∈ range 144,
@@ -2700,7 +2822,7 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 (((((reflKIdxs m).foldl (fun acc2 k ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1)
+                  [cre82, cim82].foldl (reflSingleArrStep ((19600 - m) / 2 + 1)
                     (lagOrders.getD n #[]) k) acc2) prev).2.getD b2 0 -
                   prev.2.getD b2 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 272))) := by
           rw [← sum_add_distrib]
@@ -2709,13 +2831,13 @@ theorem reflTailOrigProjShard_sound {shLag : ℕ}
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 (((((reflKIdxs m).foldl (fun acc2 k ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1)
+                  [cre82, cim82].foldl (reflSingleArrStep ((19600 - m) / 2 + 1)
                     (lagOrders.getD n #[]) k) acc2) prev).2.getD b2 0 : ℤ) : ℝ) /
                   ((2 : ℝ) ^ 272))) =
             (∑ b2 ∈ range 144,
               weightedBinMass (1 / 2) u2 b2 *
                 ((((reflKIdxs m).foldl (fun acc2 k ↦
-                  [cre82, cim82].foldl (reflSingleArrStep ((8800 - m) / 2 + 1)
+                  [cre82, cim82].foldl (reflSingleArrStep ((19600 - m) / 2 + 1)
                     (lagOrders.getD n #[]) k) acc2) prev).2.getD b2 0 : ℤ) : ℝ) /
                   ((2 : ℝ) ^ 272)) := by
           exact sum_congr rfl fun b2 _ ↦ by ring
@@ -2767,7 +2889,7 @@ private lemma reflKIdxs_range42_perm :
     · intro hmem; rw [List.mem_range] at hmem; exact (hk hmem).elim
 
 lemma reflModeSet1_deg_le {m : ℕ} (hm : m ≤ 41) :
-    ∀ i₁ ∈ reflModeSet1 m, i₁.1 + i₁.2 ≤ 8800 := by
+    ∀ i₁ ∈ reflModeSet1 m, i₁.1 + i₁.2 ≤ 19600 := by
   intro i₁ hi
   rw [reflModeSet1_def] at hi
   rcases mem_biUnion.1 hi with ⟨k, hk, hr⟩

@@ -118,9 +118,9 @@ piece facts; CI replays them from a verified build cache. No per-fact timing is 
 
 ## Upper bound
 
-The upper bound of `main_bounds`, `K ≤ 1.4043353147`, comes from the weighted-$L^2$ Wick-projected mixture on the
-refitted smoothed algebraic unit-disk Cayley cell map (`Grothe/Upper/Weighted/QuarticChannel.lean`) and the refitted
-phase-corrected wide dyadic cell map (`Grothe/Upper/Weighted/ReflChannel.lean`). It uses `Grothe.Upper.Data.cayley_harm_ok`
+The upper bound of `main_bounds`, `K ≤ 1.4043225837`, comes from the weighted-$L^2$ Wick-projected mixture on the
+refitted smoothed algebraic unit-disk Cayley cell map (`Grothe/Upper/Weighted/QuarticChannel.lean`) and the direct
+82-mode 32-bit Fejér–Riesz SOS wide dyadic cell map (`Grothe/Upper/Weighted/ReflChannel.lean`). It uses `Grothe.Upper.Data.cayley_harm_ok`
 (`Grothe/Upper/Rounding/Data/CayleyTCellData.lean`) and `Grothe.Upper.Data.wide_tig_sos_ok`
 (`Grothe/Upper/Rounding/Data/WideTigerData.lean`) together with the sharded quartic Estrin contour and tail check
 (`Grothe.Upper.Weighted.Cert.quartic_tail_ok`), the sharded quartic and reflected fixed-point head checks

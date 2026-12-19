@@ -66,6 +66,26 @@ def decodeHexInts (s : String) : Array Int :=
   let ba := s.toUTF8
   decodeHexLoop ba ba.size 0 false false 0 #[]
 
+@[inline] private def decZigzagB64 (u : Nat) : Int :=
+  if u % 2 == 0 then Int.ofNat (u / 2) else -(Int.ofNat (u / 2 + 1))
+
+private def decodeVarintB64Loop (ba : ByteArray) (sz : Nat) :
+    Nat → Nat → Array Int → Array Int
+  | 0, _, acc => acc
+  | rem + 1, cur, acc =>
+    let idx := sz - (rem + 1)
+    let v := decByte64 (ba.get! idx)
+    if 32 ≤ v then
+      decodeVarintB64Loop ba sz rem ((cur <<< 5) + (v - 32)) acc
+    else
+      decodeVarintB64Loop ba sz rem 0 (acc.push (decZigzagB64 ((cur <<< 5) + v)))
+
+/-- Decode big-endian 5-bit zigzag base-64 varints across string chunks (`ENC_CHAR64` alphabet). -/
+def decodeVarintB64 (ss : List String) : Array Int :=
+  ss.foldl (fun acc s ↦
+    let ba := s.toUTF8
+    decodeVarintB64Loop ba ba.size ba.size 0 acc) #[]
+
 /-! ### 2. Quartic 33-mode and Reflected 82-mode cell builders -/
 
 def polyConvRK (m n : Nat) (A B : Nat → Int) (k : Nat) : Int :=
@@ -260,6 +280,27 @@ def buildReflModeCols82 (shCell h w : Nat) (cParams cre64 cim64 : Array Int) (id
     Array.ofFn fun (pIdx : Fin 160) ↦
       let p := pIdx.val
       if decide (p < h ∧ l < w) then (cellReIm.getD (w * p + l) (0, 0)).2 else 0)
+
+/-- Scale a `2^32`-precision SOS cell table to `2^78` (`× 2^46`) for `scaledWideCellFn 54`. -/
+def scaleArray46 (arr : Array Int) : Array Int :=
+  arr.map (fun x ↦ x * (2 : Int) ^ 46)
+
+/-- Directly build `(shiftCellCols 20 h w (scaleArray46 cre32) idxM,
+shiftCellCols 20 h w (scaleArray46 cim32) idxM)` (`× 2^26`) for an 82-mode SOS-32 cell table. -/
+def buildReflSosModeCols82 (h w : Nat) (cre32 cim32 : Array Int) (idxM : Nat) :
+    Array (Array Int) × Array (Array Int) :=
+  let nCells := h * w
+  let sh : Int := (2 : Int) ^ 26
+  (Array.ofFn fun (lIdx : Fin 160) ↦
+    let l := lIdx.val
+    Array.ofFn fun (pIdx : Fin 160) ↦
+      let p := pIdx.val
+      if decide (p < h ∧ l < w) then getWideCoeff nCells cre32 idxM (w * p + l) * sh else 0,
+   Array.ofFn fun (lIdx : Fin 160) ↦
+    let l := lIdx.val
+    Array.ofFn fun (pIdx : Fin 160) ↦
+      let p := pIdx.val
+      if decide (p < h ∧ l < w) then getWideCoeff nCells cim32 idxM (w * p + l) * sh else 0)
 
 /-- Extract transposed `160 × 160` column-first integer matrix `cols[l][p] = C[p, l] / 2^shCell`
 (`shCell = 30` for quartic `2^88 → 2^58`, `shCell = 20` for reflected `2^78 → 2^58`). -/
@@ -522,7 +563,7 @@ def reflTailOrigProjShard (mList : List Nat) (lagOrders : Array (Array (Array In
   let initProj := Array.replicate w (0 : Int)
   (List.range mList.length).foldl (fun (acc : Array Int × Array Int) idx ↦
     let m := mList.getD idx 0
-    let nCut := (8800 - m) / 2 + 1
+    let nCut := (19600 - m) / 2 + 1
     let leftRows := lagOrders.getD idx #[]
     let kIdxs : List Nat :=
       if m == 0 then [40]

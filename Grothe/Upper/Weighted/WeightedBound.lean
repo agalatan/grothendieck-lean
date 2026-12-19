@@ -424,7 +424,7 @@ lemma projSum_getD (proj : Fin 4 → Array Int) {j : ℕ} (hj : j < 144) :
   simp [hj]
 
 /-- `L_ref` of the reflected head error at `L_err = 849`, `N = 4500`. -/
-def reflLRef : ℕ := 849 * 160 + 2 * 160 + 849 + 161 * 849 + 4500
+def reflLRef : ℕ := 1265 * 160 + 2 * 160 + 1265 + 161 * 1265 + 10000
 
 lemma l1_neg_reflPoly_le {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) : l1 (-reflPoly s) ≤ 1 := by
   have h : l1 (-reflPoly s) = l1 (reflPoly s) := by
@@ -434,58 +434,63 @@ lemma l1_neg_reflPoly_le {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) : l1 (-reflPo
   rw [h]
   exact l1_reflPoly_le_one hs0 hs1
 
-set_option exponentiation.threshold 1024 in
-/-- **Reflected channel** at slow rate `b / 20000` (`b ∈ {18582, 18583}`): kernel, summability,
-domination, head error and Hardy tail from the reflected shard checks. -/
-theorem refl_channel_full {cParams : Array Int} {odd : Fin 14 → Bool} {A B M : Fin 14 → List ℕ}
+set_option exponentiation.threshold 65536 in
+/-- **Reflected channel** at fast rate `aFast / 20000` and slow rate `b / 20000` (`b ∈ {b0, b1}`):
+kernel, summability, domination, head error and Hardy tail from the reflected shard checks. -/
+theorem refl_channel_full {cre32 cim32 qre32 qim32 : Array Int} {aFast b0 b1 : ℕ}
+    (ha_le : aFast ≤ 100000) (hb0_le : b0 ≤ 100000) (hb1_le : b1 ≤ 100000) (hb_ne : b0 ≠ b1)
+    (h5 : (2 * (10000 : ℝ)) * (1 - ((aFast : ℕ) : ℝ) / ((100000 : ℕ) : ℝ)) ≤ 5)
+    {odd : Fin 14 → Bool} {A B M : Fin 14 → List ℕ}
     {out0 out1 : Fin 14 → Array Int}
-    (hhead : ∀ s, reflHeadShardOK cParams (odd s) (A s) (B s) (M s) (out0 s) (out1 s) = true)
-    (hcellsOK : reflCellsOK cParams = true)
+    (hhead : ∀ s, reflHeadShardOK cre32 cim32 aFast b0 b1 (odd s) (A s) (B s) (M s)
+      (out0 s) (out1 s) = true)
+    (hcellsOK : reflCellsOK cre32 cim32 qre32 qim32 = true)
     (σ : ℕ → Fin 14) (hσ : ∀ m < 82, m ∈ M (σ m)) (hms : ∀ s, ∀ m ∈ M s, m < 82 ∧ σ m = s)
     (hnodup : ∀ s, (M s).Nodup)
     (hpar : ∀ s, ∀ m ∈ M s, (((m : ℤ) - 40).natAbs % 2 = 1 ↔ odd s = true))
     (hA : ∀ s, ∀ m ∈ M s, ((m : ℤ) - 40).natAbs ∈ A s)
     (hB : ∀ s, ∀ m ∈ M s, (41 - (m : ℤ)).natAbs ∈ B s) (hMlen : ∀ s, (M s).length ≤ 82)
     {TM : Fin 4 → List ℕ} {proj : Fin 4 → Array Int}
-    (htail : ∀ s, reflTailShardOK cParams (TM s) (proj s) = true)
+    (htail : ∀ s, reflTailShardOK cre32 cim32 (TM s) (proj s) = true)
     (hTle : ∀ s, ∀ m ∈ TM s, m ≤ 41) (hTnodup : ∀ s, (TM s).Nodup)
     (hTdisj : ∀ s₁ s₂ m, m ∈ TM s₁ → m ∈ TM s₂ → s₁ = s₂)
-    {origHi : ℤ} (horig : reflTailOrigOK cParams origHi = true)
-    {D_cap E_res C_poly T_res T_poly : ℚ}
+    {origHi : ℤ} (horig : reflTailOrigOK cre32 cim32 origHi = true)
+    {ρQ D_cap E_res C_poly T_res T_poly : ℚ} (hρQ1 : 1 < ρQ)
     (hE : ((origHi * 2 ^ 58 - reflWeightedProjLo reflTailYW (projSum proj) : ℤ) : ℚ) / 2 ^ 330 ≤
       E_res)
     (hD0 : 0 ≤ D_cap) (hTres0 : 0 ≤ T_res) (hTpoly0 : 0 ≤ T_poly)
     (hCpoly_le : 3 * (detCost1 (4 / 100) 0 / (99 / 100)) ≤ (C_poly : ℝ))
-    (hcmp_res : (D_cap * E_res) ^ 2 * (100050037 / 10 ^ 8 : ℚ)⁻¹ ^ (2 * (2 * 4500 + 1)) ≤
-      T_res ^ 2 * (1 - (100050037 / 10 ^ 8 : ℚ)⁻¹ ^ 4))
-    (hcmp_poly : (C_poly * (19995 / 20000 * (118 / 100 : ℚ) +
-        (1 - 19995 / 20000) * (118 / 100 : ℚ) ^ 3) ^ 8800) ^ 2 *
-        (118 / 100 : ℚ)⁻¹ ^ (2 * (2 * 4500 + 1)) ≤ T_poly ^ 2 * (1 - (118 / 100 : ℚ)⁻¹ ^ 4))
-    {b : ℕ} (hb : b = 18582 ∨ b = 18583)
-    (hgate : let ρ : ℝ := 100050037 / 10 ^ 8
+    (hcmp_res : (D_cap * E_res) ^ 2 * ρQ⁻¹ ^ (2 * (2 * 10000 + 1)) ≤
+      T_res ^ 2 * (1 - ρQ⁻¹ ^ 4))
+    (hcmp_poly : (C_poly * ((aFast : ℚ) / 100000 * (118 / 100 : ℚ) +
+        (1 - (aFast : ℚ) / 100000) * (118 / 100 : ℚ) ^ 3) ^ 19600) ^ 2 *
+        (118 / 100 : ℚ)⁻¹ ^ (2 * (2 * 10000 + 1)) ≤ T_poly ^ 2 * (1 - (118 / 100 : ℚ)⁻¹ ^ 4))
+    {b : ℕ} (hb : b = b0 ∨ b = b1)
+    (hgate : let ρ : ℝ := (ρQ : ℝ)
       let ρ' : ℝ := 118 / 100
-      let s₂ : ℝ := (b : ℝ) / 20000
-      0 < (1 - 19995 / 20000) * ρ ^ 3 ∧ (1 - 19995 / 20000) * ρ ^ 3 < 19995 / 20000 * ρ ∧
-      19995 / 20000 * ρ - (1 - 19995 / 20000) * ρ ^ 3 < 1 ∧
-      4 * (99 / 100) * (19995 / 20000 * ρ) * ((1 - 19995 / 20000) * ρ ^ 3) ≤
-        (1 - 99 / 100) * (19995 / 20000 * ρ - 9 * ((1 - 19995 / 20000) * ρ ^ 3)) ∧
+      let s₁ : ℝ := (aFast : ℝ) / 100000
+      let s₂ : ℝ := (b : ℝ) / 100000
+      0 < (1 - s₁) * ρ ^ 3 ∧ (1 - s₁) * ρ ^ 3 < s₁ * ρ ∧
+      s₁ * ρ - (1 - s₁) * ρ ^ 3 < 1 ∧
+      4 * (99 / 100) * (s₁ * ρ) * ((1 - s₁) * ρ ^ 3) ≤
+        (1 - 99 / 100) * (s₁ * ρ - 9 * ((1 - s₁) * ρ ^ 3)) ∧
       0 < (1 - s₂) * ρ ^ 3 ∧ (1 - s₂) * ρ ^ 3 < s₂ * ρ ∧ s₂ * ρ - (1 - s₂) * ρ ^ 3 < 1 ∧
       4 * (1 / 2) * (s₂ * ρ) * ((1 - s₂) * ρ ^ 3) ≤
         (1 - 1 / 2) * (s₂ * ρ - 9 * ((1 - s₂) * ρ ^ 3)) ∧
       0 < (1 - s₂) * ρ' ^ 3 ∧ (1 - s₂) * ρ' ^ 3 < s₂ * ρ' ∧ s₂ * ρ' - (1 - s₂) * ρ' ^ 3 < 1 ∧
       4 * (4 / 100) * (s₂ * ρ') * ((1 - s₂) * ρ' ^ 3) ≤
         (1 - 4 / 100) * (s₂ * ρ' - 9 * ((1 - s₂) * ρ' ^ 3)) ∧
-      detCost1 (99 / 100) (19995 / 20000 * ρ - (1 - 19995 / 20000) * ρ ^ 3) *
+      detCost1 (99 / 100) (s₁ * ρ - (1 - s₁) * ρ ^ 3) *
         detCost1 (1 / 2) (s₂ * ρ - (1 - s₂) * ρ ^ 3) ≤ (D_cap : ℝ)) :
     ∃ h : ℕ → ℝ, (Summable fun n ↦ |h n|) ∧ DominatedKernel (radialKernel h) ∧
-      ∑ n ∈ range 4500,
-        |((∑ s, (if b = 18582 then out0 s else out1 s).getD n 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) -
-          h n| ≤ reflHeadErr 14 4500 reflLRef ∧
-      ∑' n, |h (n + 4500)| ≤ ((T_res + T_poly : ℚ) : ℝ) := by
+      ∑ n ∈ range 10000,
+        |((∑ s, (if b = b0 then out0 s else out1 s).getD n 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) -
+          h n| ≤ reflHeadErr 14 10000 reflLRef ∧
+      ∑' n, |h (n + 10000)| ≤ ((T_res + T_poly : ℚ) : ℝ) := by
   obtain ⟨hg1, hg2, hg3, hg4, hg5, hg6, hg7, hg8, hg9, hg10, hg11, hg12, hgD⟩ := hgate
-  have hcells := reflCellsOK_spec hcellsOK
-  set cre82 := (buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr).2.1
-  set cim82 := (buildReflCreCim82 16128 cParams wideTigCreArr wideTigCimArr).2.2
+  have hsos := reflCellsOK_spec hcellsOK
+  set cre82 := scaleArray46 cre32
+  set cim82 := scaleArray46 cim32
   obtain ⟨hxwOK, hywOK, horigEq⟩ := reflTailOrigOK_spec horig
   obtain ⟨-, -, -, -, hxw_rows⟩ := normLagOrder58_sound wide_tig_u1_ok hxwOK
   obtain ⟨-, -, -, -, hyw_rows⟩ := normLagOrder58_sound wide_tig_u2_ok hywOK
@@ -503,20 +508,26 @@ theorem refl_channel_full {cParams : Array Int} {odd : Fin 14 → Bool} {A B M :
     simpa only [Nat.cast_ofNat, Nat.cast_one] using h
   have hlagT := fun s ↦ (reflTailShardOK_spec (htail s)).1
   have hprojEq := fun s ↦ (reflTailShardOK_spec (htail s)).2
-  have hb20 : b ≤ 20000 := by rcases hb with rfl | rfl <;> norm_num
-  set s₂ : ℝ := (b : ℝ) / 20000 with hs₂
+  have hb20 : b ≤ 100000 := by rcases hb with rfl | rfl <;> assumption
+  set s₁ : ℝ := (aFast : ℝ) / 100000 with hs₁
+  set s₂ : ℝ := (b : ℝ) / 100000 with hs₂
+  have hs₁0 : 0 ≤ s₁ := by positivity
+  have hs₁1 : s₁ ≤ 1 := by
+    rw [hs₁, div_le_one (by norm_num)]
+    exact_mod_cast ha_le
   have hs₂0 : 0 ≤ s₂ := by positivity
   have hs₂1 : s₂ ≤ 1 := by
     rw [hs₂, div_le_one (by norm_num)]
     exact_mod_cast hb20
+  have hρR1 : (1 : ℝ) < (ρQ : ℝ) := by exact_mod_cast hρQ1
   obtain ⟨hF1, htl⟩ := refl_channel_tail TM
-    (fun s ↦ (normLagMulti58 9216 99 100 wideTigU1
-      ((TM s).map fun m ↦ (m, (8800 - m) / 2 + 1))).2) hcells hTle hTnodup hTdisj hlagT
+    (fun s ↦ (normLagMulti58 20480 99 100 wideTigU1
+      ((TM s).map fun m ↦ (m, (19600 - m) / 2 + 1))).2) hsos hTle hTnodup hTdisj hlagT
     hxw hyw (projTot := projSum proj)
     (fun b2 hb2 ↦ by rw [projSum_getD proj hb2]; exact sum_congr rfl fun s _ ↦ by rw [hprojEq s])
-    hs₂0 hs₂1 (α' := 4 / 100) (ρ := 100050037 / 10 ^ 8) (ρ' := 118 / 100) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) hg1 hg2 hg3 hg4 hg5 hg6 hg7 hg8 hg9 hg10 hg11 hg12
-    (K := 4500) (D_cap := (D_cap : ℝ)) (E_res := (E_res : ℝ)) (C_poly := (C_poly : ℝ))
+    hs₁0 hs₁1 hs₂0 hs₂1 (α' := 4 / 100) (ρ := (ρQ : ℝ)) (ρ' := 118 / 100) (by norm_num)
+    (by norm_num) hρR1 (by norm_num) hg1 hg2 hg3 hg4 hg5 hg6 hg7 hg8 hg9 hg10 hg11 hg12
+    (K := 10000) (D_cap := (D_cap : ℝ)) (E_res := (E_res : ℝ)) (C_poly := (C_poly : ℝ))
     (T_res := (T_res : ℝ)) (T_poly := (T_poly : ℝ)) (by exact_mod_cast hD0)
     (by exact_mod_cast hTres0) (by exact_mod_cast hTpoly0) hgD
     (by rw [horigEq]; rat_cast_le hE) hCpoly_le (by rat_cast_le hcmp_res)
@@ -526,26 +537,26 @@ theorem refl_channel_full {cParams : Array Int} {odd : Fin 14 → Bool} {A B M :
     measurable_scaledWideCellFn 54 wideTigU1 wideTigU2 wideTigLut1 wideTigLut2 82 40 cre82 cim82
   set hFL : MemLp F 2 mu2 :=
     MemLp.of_bound hFm.aestronglyMeasurable 1 (Filter.Eventually.of_forall hF1) with hFLdef
-  have hP : l1 (-reflPoly (19995 / 20000)) ≤ 1 := l1_neg_reflPoly_le (by norm_num) (by norm_num)
+  have hP : l1 (-reflPoly s₁) ≤ 1 := l1_neg_reflPoly_le hs₁0 hs₁1
   have hQ : l1 (reflPoly s₂) ≤ 1 := l1_reflPoly_le_one hs₂0 hs₂1
-  refine ⟨bivarKernel (-reflPoly (19995 / 20000)) (reflPoly s₂) (energy (hFL.toLp F)), ?_, ?_,
+  refine ⟨bivarKernel (-reflPoly s₁) (reflPoly s₂) (energy (hFL.toLp F)), ?_, ?_,
     ?_, htl.trans (le_of_eq (by push_cast; ring))⟩
   · exact summable_abs_bivarKernel _ _ hP hQ _ (summable_abs_energy _)
   · exact (rounding_diskKernel hFm hF1
       (fun c u hc ↦ scaledWideCellFn_rot2 54 _ _ _ _ 82 40 cre82 cim82 hc u) hFL hP hQ).dominated
   · -- Head: lag maps, fast kernel identities, and the head error theorem
     set U1 : Fin 14 → ℕ → Array (Array Int) := fun s ↦ lagMapOf (A s)
-      (normLagMulti58 8960 1 1 wideTigU1 ((A s).map fun a ↦ (a, 4500))).2
+      (normLagMulti58 18432 1 1 wideTigU1 ((A s).map fun a ↦ (a, 10000))).2
     set U2 : Fin 14 → ℕ → Array (Array Int) := fun s ↦ lagMapOf (B s)
-      (normLagMulti58 8960 1 1 wideTigU2 ((B s).map fun b ↦ (b, 4500))).2
+      (normLagMulti58 18432 1 1 wideTigU2 ((B s).map fun b ↦ (b, 10000))).2
     have hsp := fun s ↦ reflHeadShardOK_spec (hhead s)
     have hU1s := fun s ↦ lagMapOf_sound wide_tig_u1_ok (hsp s).1
     have hU2s := fun s ↦ lagMapOf_sound wide_tig_u2_ok (hsp s).2.1
     have hb58 : (b58Int : ℤ) = 2 ^ 58 := rfl
     have hout := fun s ↦ fastReflSameParityHorner_eq (d := 11) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (hMlen s) (hsp s).2.2
-    have hhd := refl_channel_head_err σ odd M U1 U2 hcells (N := 4500) (L_err := 849)
-      (by norm_num) (by norm_num) (by norm_num) hσ hms hnodup hpar
+      ha_le (by norm_num at h5 ⊢; linarith) (hMlen s) (hsp s).2.2
+    have hhd := refl_channel_head_err σ odd M U1 U2 hsos (aFast := aFast) (N := 10000)
+      (L_err := 1265) ha_le (by norm_num) h5 (by norm_num) (by norm_num) hσ hms hnodup hpar
       (fun s a i p _ ↦ by rw [hb58]; exact (hU1s s).1 a i p)
       (fun s b' v l _ ↦ by rw [hb58]; exact (hU2s s).1 b' v l)
       (fun s m hm i hi p hp ↦ by
@@ -554,17 +565,21 @@ theorem refl_channel_full {cParams : Array Int} {odd : Fin 14 → Bool} {A B M :
       (fun s m hm j hj l hl ↦ by
         have h := (hU2s s).2 _ (hB s m hm) j hj l hl
         simpa only [Nat.cast_one, div_one] using h)
-      hb20 (fun s ↦ if b = 18582 then out0 s else out1 s)
+      hb20 (fun s ↦ if b = b0 then out0 s else out1 s)
       (fun s k hk ↦ by
         rcases hb with rfl | rfl
         · simpa using ((hout s) k hk).1
-        · simpa using ((hout s) k hk).2)
+        · simpa [hb_ne.symm] using ((hout s) k hk).2)
     obtain ⟨_, hhd⟩ := hhd
     have hcard : Fintype.card (Fin 14) = 14 := Fintype.card_fin 14
     rw [hcard] at hhd
     refine le_of_eq_of_le ?_ hhd
     refine sum_congr rfl fun n _ ↦ ?_
-    congr 2
+    have hs1_eq : (((aFast : ℤ) : ℝ) / ((100000 : ℤ) : ℝ)) = s₁ := by
+      simp [s₁]
+    have hs2_eq : (((b : ℤ) : ℝ) / ((100000 : ℤ) : ℝ)) = s₂ := by
+      simp [s₂]
+    rw [hs1_eq, hs2_eq]
 
 /-- Rational mirror of `quarticHeadErr`. -/
 def quarticHeadErrQ (β : ℚ) : ℚ :=
@@ -595,10 +610,10 @@ lemma reflHeadErr_eq (S N L_ref : ℕ) :
 def weightedHatQ (nums : ℕ → Array Int) (out0 out1 : Fin 14 → Array Int) :
     Fin 3 → ℕ → ℚ :=
   ![fun n ↦ if n < 1920 then ((∑ s ∈ range 15, (nums s).getD n 0 : ℤ) : ℚ) / 2 ^ 90 else 0,
-    fun n ↦ if n < 4500 then ((∑ s, (out0 s).getD n 0 : ℤ) : ℚ) / 2 ^ 90 else 0,
-    fun n ↦ if n < 4500 then ((∑ s, (out1 s).getD n 0 : ℤ) : ℚ) / 2 ^ 90 else 0]
+    fun n ↦ if n < 10000 then ((∑ s, (out0 s).getD n 0 : ℤ) : ℚ) / 2 ^ 90 else 0,
+    fun n ↦ if n < 10000 then ((∑ s, (out1 s).getD n 0 : ℤ) : ℚ) / 2 ^ 90 else 0]
 
-set_option exponentiation.threshold 1024 in
+set_option exponentiation.threshold 65536 in
 /-- **Weighted four-channel upper bound** (three active channels) from the shard checks and the
 rational budget inequalities. -/
 theorem weighted_isBound_of_checks
@@ -648,72 +663,78 @@ theorem weighted_isBound_of_checks
     (hcmp_poly : (2 * C_poly + C_poly ^ 2) * b_poly ^ 751 * (51 / 50 : ℚ)⁻¹ ^ (2 * 1920 + 1) ≤
       T_poly)
     -- reflected channels data and checks
-    {cParams : Array Int} {odd : Fin 14 → Bool} {A B M : Fin 14 → List ℕ}
+    {cre32 cim32 qre32 qim32 : Array Int} {aFast b0 b1 : ℕ}
+    (ha_le : aFast ≤ 100000) (hb0_le : b0 ≤ 100000) (hb1_le : b1 ≤ 100000) (hb_ne : b0 ≠ b1)
+    (h5 : (2 * (10000 : ℝ)) * (1 - ((aFast : ℕ) : ℝ) / ((100000 : ℕ) : ℝ)) ≤ 5)
+    {odd : Fin 14 → Bool} {A B M : Fin 14 → List ℕ}
     {out0 out1 : Fin 14 → Array Int}
-    (hrhead : ∀ s, reflHeadShardOK cParams (odd s) (A s) (B s) (M s) (out0 s) (out1 s) = true)
-    (hcellsOK : reflCellsOK cParams = true)
+    (hrhead : ∀ s, reflHeadShardOK cre32 cim32 aFast b0 b1 (odd s) (A s) (B s) (M s)
+      (out0 s) (out1 s) = true)
+    (hcellsOK : reflCellsOK cre32 cim32 qre32 qim32 = true)
     (σ : ℕ → Fin 14) (hσ : ∀ m < 82, m ∈ M (σ m)) (hms : ∀ s, ∀ m ∈ M s, m < 82 ∧ σ m = s)
     (hnodup : ∀ s, (M s).Nodup)
     (hpar : ∀ s, ∀ m ∈ M s, (((m : ℤ) - 40).natAbs % 2 = 1 ↔ odd s = true))
     (hA : ∀ s, ∀ m ∈ M s, ((m : ℤ) - 40).natAbs ∈ A s)
     (hB : ∀ s, ∀ m ∈ M s, (41 - (m : ℤ)).natAbs ∈ B s) (hMlen : ∀ s, (M s).length ≤ 82)
     {TM : Fin 4 → List ℕ} {proj : Fin 4 → Array Int}
-    (hrtail : ∀ s, reflTailShardOK cParams (TM s) (proj s) = true)
+    (hrtail : ∀ s, reflTailShardOK cre32 cim32 (TM s) (proj s) = true)
     (hTle : ∀ s, ∀ m ∈ TM s, m ≤ 41) (hTnodup : ∀ s, (TM s).Nodup)
     (hTdisj : ∀ s₁ s₂ m, m ∈ TM s₁ → m ∈ TM s₂ → s₁ = s₂)
-    {origHi : ℤ} (horig : reflTailOrigOK cParams origHi = true)
-    {D_cap R_res R_poly T_res T_poly' : ℚ}
+    {origHi : ℤ} (horig : reflTailOrigOK cre32 cim32 origHi = true)
+    {ρQ D_cap R_res R_poly T_res T_poly' : ℚ} (hρQ1 : 1 < ρQ)
     (hE : ((origHi * 2 ^ 58 - reflWeightedProjLo reflTailYW (projSum proj) : ℤ) : ℚ) / 2 ^ 330 ≤
       R_res)
     (hD0 : 0 ≤ D_cap) (hTres0 : 0 ≤ T_res) (hTpoly0 : 0 ≤ T_poly')
     (hRpoly_le : 3 * (detCost1 (4 / 100) 0 / (99 / 100)) ≤ (R_poly : ℝ))
-    (hcmp_res : (D_cap * R_res) ^ 2 * (100050037 / 10 ^ 8 : ℚ)⁻¹ ^ (2 * (2 * 4500 + 1)) ≤
-      T_res ^ 2 * (1 - (100050037 / 10 ^ 8 : ℚ)⁻¹ ^ 4))
-    (hcmp_rpoly : (R_poly * (19995 / 20000 * (118 / 100 : ℚ) +
-        (1 - 19995 / 20000) * (118 / 100 : ℚ) ^ 3) ^ 8800) ^ 2 *
-        (118 / 100 : ℚ)⁻¹ ^ (2 * (2 * 4500 + 1)) ≤ T_poly' ^ 2 * (1 - (118 / 100 : ℚ)⁻¹ ^ 4))
-    (hgate : ∀ b : ℕ, (b = 18582 ∨ b = 18583) →
-      let ρ : ℝ := 100050037 / 10 ^ 8
+    (hcmp_res : (D_cap * R_res) ^ 2 * ρQ⁻¹ ^ (2 * (2 * 10000 + 1)) ≤
+      T_res ^ 2 * (1 - ρQ⁻¹ ^ 4))
+    (hcmp_rpoly : (R_poly * ((aFast : ℚ) / 100000 * (118 / 100 : ℚ) +
+        (1 - (aFast : ℚ) / 100000) * (118 / 100 : ℚ) ^ 3) ^ 19600) ^ 2 *
+        (118 / 100 : ℚ)⁻¹ ^ (2 * (2 * 10000 + 1)) ≤ T_poly' ^ 2 * (1 - (118 / 100 : ℚ)⁻¹ ^ 4))
+    (hgate : ∀ b : ℕ, (b = b0 ∨ b = b1) →
+      let ρ : ℝ := (ρQ : ℝ)
       let ρ' : ℝ := 118 / 100
-      let s₂ : ℝ := (b : ℝ) / 20000
-      0 < (1 - 19995 / 20000) * ρ ^ 3 ∧ (1 - 19995 / 20000) * ρ ^ 3 < 19995 / 20000 * ρ ∧
-      19995 / 20000 * ρ - (1 - 19995 / 20000) * ρ ^ 3 < 1 ∧
-      4 * (99 / 100) * (19995 / 20000 * ρ) * ((1 - 19995 / 20000) * ρ ^ 3) ≤
-        (1 - 99 / 100) * (19995 / 20000 * ρ - 9 * ((1 - 19995 / 20000) * ρ ^ 3)) ∧
+      let s₁ : ℝ := (aFast : ℝ) / 100000
+      let s₂ : ℝ := (b : ℝ) / 100000
+      0 < (1 - s₁) * ρ ^ 3 ∧ (1 - s₁) * ρ ^ 3 < s₁ * ρ ∧
+      s₁ * ρ - (1 - s₁) * ρ ^ 3 < 1 ∧
+      4 * (99 / 100) * (s₁ * ρ) * ((1 - s₁) * ρ ^ 3) ≤
+        (1 - 99 / 100) * (s₁ * ρ - 9 * ((1 - s₁) * ρ ^ 3)) ∧
       0 < (1 - s₂) * ρ ^ 3 ∧ (1 - s₂) * ρ ^ 3 < s₂ * ρ ∧ s₂ * ρ - (1 - s₂) * ρ ^ 3 < 1 ∧
       4 * (1 / 2) * (s₂ * ρ) * ((1 - s₂) * ρ ^ 3) ≤
         (1 - 1 / 2) * (s₂ * ρ - 9 * ((1 - s₂) * ρ ^ 3)) ∧
       0 < (1 - s₂) * ρ' ^ 3 ∧ (1 - s₂) * ρ' ^ 3 < s₂ * ρ' ∧ s₂ * ρ' - (1 - s₂) * ρ' ^ 3 < 1 ∧
       4 * (4 / 100) * (s₂ * ρ') * ((1 - s₂) * ρ' ^ 3) ≤
         (1 - 4 / 100) * (s₂ * ρ' - 9 * ((1 - s₂) * ρ' ^ 3)) ∧
-      detCost1 (99 / 100) (19995 / 20000 * ρ - (1 - 19995 / 20000) * ρ ^ 3) *
+      detCost1 (99 / 100) (s₁ * ρ - (1 - s₁) * ρ ^ 3) *
         detCost1 (1 / 2) (s₂ * ρ - (1 - s₂) * ρ ^ 3) ≤ (D_cap : ℝ))
     -- transfer budget
     {wQ : Fin 3 → ℚ} {linQ lossQ costQ U : ℚ}
     (hw0 : ∀ p, 0 ≤ wQ p) (hw1 : ∑ p, wQ p = 1)
     (hlin : linQ ≤ ∑ p, wQ p * weightedHatQ nums out0 out1 p 0)
-    (hloss : ∑ n ∈ Ico 1 4500, |∑ p, wQ p * weightedHatQ nums out0 out1 p n| ≤ lossQ)
+    (hloss : ∑ n ∈ Ico 1 10000, |∑ p, wQ p * weightedHatQ nums out0 out1 p n| ≤ lossQ)
     (hcost : wQ 0 * (quarticHeadErrQ β + (T₁ + T₂ + T₃ + T_poly)) +
-      (wQ 1 + wQ 2) * (reflHeadErrQ 14 4500 reflLRef + (T_res + T_poly')) ≤ costQ)
+      (wQ 1 + wQ 2) * (reflHeadErrQ 14 10000 reflLRef + (T_res + T_poly')) ≤ costQ)
     (hslope : 0 < linQ - lossQ - costQ) (hU : 1 / (linQ - lossQ - costQ) ≤ U) :
     IsBound (U : ℝ) := by
   obtain ⟨hq, hq_s, hq_d, hq_err, hq_tl⟩ := quartic_channel_full hpl hql hcs hh hse he hct hst
     hseQ hceQ hcI hsI hnuI hqtail hcut0 hcut15 hmono σq hσq hqhead hp_sz hq_sz hq0 hpl1 hql1
     hβ0 hβ_half hβP hβQ hEph hEph0 hEres hEres0 hCpoly0 hCpoly hT₁0 hT₂0 hT₃0 hb_poly1 hP_w
     hQ_w hcmp1 hcmp2 hcmp3 hcmp_poly
-  have hrefl := fun (b : ℕ) (hb : b = 18582 ∨ b = 18583) ↦ refl_channel_full hrhead hcellsOK σ
-    hσ hms hnodup hpar hA hB hMlen hrtail hTle hTnodup hTdisj horig hE hD0 hTres0 hTpoly0
-    hRpoly_le hcmp_res hcmp_rpoly hb (hgate b hb)
-  obtain ⟨h1, h1_s, h1_d, h1_err, h1_tl⟩ := hrefl 18582 (Or.inl rfl)
-  obtain ⟨h2, h2_s, h2_d, h2_err, h2_tl⟩ := hrefl 18583 (Or.inr rfl)
+  have hrefl := fun (b : ℕ) (hb : b = b0 ∨ b = b1) ↦ refl_channel_full ha_le hb0_le hb1_le hb_ne
+    h5 hrhead hcellsOK σ hσ hms hnodup hpar hA hB hMlen hrtail hTle hTnodup hTdisj horig hρQ1
+    hE hD0 hTres0 hTpoly0 hRpoly_le hcmp_res hcmp_rpoly hb (hgate b hb)
+  obtain ⟨h1, h1_s, h1_d, h1_err, h1_tl⟩ := hrefl b0 (Or.inl rfl)
+  obtain ⟨h2, h2_s, h2_d, h2_err, h2_tl⟩ := hrefl b1 (Or.inr rfl)
   let H : Fin 3 → ℕ → ℝ := ![hq, h1, h2]
   let Hhat : Fin 3 → ℕ → ℝ := fun p n ↦ (weightedHatQ nums out0 out1 p n : ℝ)
-  let Kc : Fin 3 → ℕ := ![1920, 4500, 4500]
-  let err : Fin 3 → ℝ := ![((quarticHeadErrQ β : ℚ) : ℝ), ((reflHeadErrQ 14 4500 reflLRef : ℚ) : ℝ),
-    ((reflHeadErrQ 14 4500 reflLRef : ℚ) : ℝ)]
+  let Kc : Fin 3 → ℕ := ![1920, 10000, 10000]
+  let err : Fin 3 → ℝ :=
+    ![((quarticHeadErrQ β : ℚ) : ℝ), ((reflHeadErrQ 14 10000 reflLRef : ℚ) : ℝ),
+      ((reflHeadErrQ 14 10000 reflLRef : ℚ) : ℝ)]
   let tl : Fin 3 → ℝ := ![((T₁ + T₂ + T₃ + T_poly : ℚ) : ℝ), ((T_res + T_poly' : ℚ) : ℝ),
     ((T_res + T_poly' : ℚ) : ℝ)]
-  refine multi_cutoff_l1_transfer (k := 3) (K_top := 4500) (by norm_num)
+  refine multi_cutoff_l1_transfer (k := 3) (K_top := 10000) (by norm_num)
     (w := fun p ↦ (wQ p : ℝ)) (K := Kc) (h := H) (h_hat := Hhat) (err := err) (tl := tl)
     (lin_floor := (linQ : ℝ)) (loss_ceil := (lossQ : ℝ)) (cost_ceil := (costQ : ℝ))
     (fun p ↦ by exact_mod_cast hw0 p) (by exact_mod_cast hw1) (fun p ↦ by fin_cases p <;> simp [Kc])
@@ -731,21 +752,21 @@ theorem weighted_isBound_of_checks
           ((∑ s ∈ range 15, (nums s).getD n 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) := by
         simp [weightedHatQ, mem_range.1 hn]
       rw [hv]
-    · change ∑ n ∈ range 4500, |((weightedHatQ nums out0 out1 1 n : ℚ) : ℝ) - h1 n| ≤
-        ((reflHeadErrQ 14 4500 reflLRef : ℚ) : ℝ)
+    · change ∑ n ∈ range 10000, |((weightedHatQ nums out0 out1 1 n : ℚ) : ℝ) - h1 n| ≤
+        ((reflHeadErrQ 14 10000 reflLRef : ℚ) : ℝ)
       rw [← reflHeadErr_eq]
       refine le_of_eq_of_le (sum_congr rfl fun n hn ↦ ?_) h1_err
       have hv : ((weightedHatQ nums out0 out1 1 n : ℚ) : ℝ) =
-          ((∑ s, (if (18582 : ℕ) = 18582 then out0 s else out1 s).getD n 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) := by
+          ((∑ s, (if b0 = b0 then out0 s else out1 s).getD n 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) := by
         simp [weightedHatQ, mem_range.1 hn]
       rw [hv]
-    · change ∑ n ∈ range 4500, |((weightedHatQ nums out0 out1 2 n : ℚ) : ℝ) - h2 n| ≤
-        ((reflHeadErrQ 14 4500 reflLRef : ℚ) : ℝ)
+    · change ∑ n ∈ range 10000, |((weightedHatQ nums out0 out1 2 n : ℚ) : ℝ) - h2 n| ≤
+        ((reflHeadErrQ 14 10000 reflLRef : ℚ) : ℝ)
       rw [← reflHeadErr_eq]
       refine le_of_eq_of_le (sum_congr rfl fun n hn ↦ ?_) h2_err
       have hv : ((weightedHatQ nums out0 out1 2 n : ℚ) : ℝ) =
-          ((∑ s, (if (18583 : ℕ) = 18582 then out0 s else out1 s).getD n 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) := by
-        simp [weightedHatQ, mem_range.1 hn]
+          ((∑ s, (if b1 = b0 then out0 s else out1 s).getD n 0 : ℤ) : ℝ) / ((2 : ℝ) ^ 90) := by
+        simp [weightedHatQ, mem_range.1 hn, hb_ne.symm]
       rw [hv]
   · fin_cases p
     · exact hq_tl
