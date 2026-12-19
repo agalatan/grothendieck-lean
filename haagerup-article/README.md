@@ -15,9 +15,8 @@ certificate, and a lower bound; this folder is the place to read why the constan
 ## The article: `main.tex`, `main.pdf`
 
 - Build with `latexmk -pdf main.tex` (pdflatex). The bibliography is inside the file.
-- Published on Zenodo: [doi:10.5281/zenodo.25148968](https://doi.org/10.5281/zenodo.25148968) (version 1, 13 December
-  2026; all versions: [doi:10.5281/zenodo.25148967](https://doi.org/10.5281/zenodo.25148967)). The record holds
-  the PDF built from this `main.tex` and the Lean package of `anc/`.
+- [Zenodo version 1](https://doi.org/10.5281/zenodo.25148968) archives the article and Lean package released on
+  13 December 2026. See [all versions](https://doi.org/10.5281/zenodo.25148967) for the release history.
 
 ## The Lean package: `anc/`
 
@@ -31,23 +30,24 @@ theorem Haagerup.constant_lt_inv_gammaDagger :
 ```
 
 [`anc/README.md`](anc/README.md) states the six public theorems and explains the layout, the build and the axiom
-report. `anc/scripts/` contains Python scripts that reproduce numbers of the article; they are not part
-of the proof. The Lean code and the scripts are released under the Apache License 2.0 (`anc/LICENSE`); the text of
-the article is released under CC BY 4.0 (Zenodo record above).
+report. The kernel checks every numerical certificate. The main theorem
+depends only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+
+The proof uses a rotation identity to bound whole groups of energies at once.
+It computes 10,508 entries individually and bounds the remaining 10,660 by subtraction.
+The resulting certificate gives `1.4045583894…`, which rounds up to `1.40456`.
+
+The [reproduction scripts](anc/scripts/README.md) let readers cross-check the certificate independently.
+The [Apache License 2.0](anc/LICENSE) covers the Lean code and scripts. The Zenodo record licenses the text
+of the article under CC BY 4.0.
 
 ## The CI job
 
-`.github/workflows/haagerup-article.yml` tests the package alone. It runs when a file under `anc/` or the workflow
-changes, or by hand, and fails unless:
+The [article workflow](../.github/workflows/haagerup-article.yml) tests the package in isolation. It runs
+when a file under `anc/` or the workflow changes, and can also be started by hand.
 
-- no Lean file contains `sorry`, a declared axiom, `implemented_by`, `extern`, `unsafe` or unchecked code;
-- the package builds with its pinned Lean and Mathlib, with warnings as errors (`lake build --wfail`);
-- the six public theorems depend only on `propext`, `Classical.choice`, `Quot.sound` and the `native_decide` facts
-  listed in `anc/native.txt`, and each listed fact is used (`anc/check_axioms.py`);
-- the Python scripts under `anc/scripts/` compile (they are not run).
-
-## Rules
-
-- The article states exactly what the Lean package proves, and says exactly what Lean checks: everything, with the
-  four finite computations listed in `anc/native.txt` run by Lean's compiled evaluator (`native_decide`).
-- A change to the proof is a change under `anc/`: the CI job above checks it.
+- It rejects `sorry`, declared axioms, `implemented_by`, `extern`, `unsafe` and unchecked code.
+- It builds the package with the pinned Lean and Mathlib versions and treats warnings as errors.
+- It checks the axiom reports of all six public theorems and key intermediate results.
+  [`anc/check_axioms.py`](anc/check_axioms.py) accepts only the three standard axioms.
+- It checks that the Python scripts under `anc/scripts/` compile.

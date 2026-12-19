@@ -8,9 +8,8 @@ Paper      : the proposition "Head formulas" (the three finite forms of the chan
              "Head" and the proposition "Head bound"; the remark "Cancellation across channels".
 Lean       : `Haagerup.head_sum_ok` (HeadCheck.lean) with `Haagerup.head_residual_of_fastHeadOK`
              (FastHeadSound.lean): |H_0 - c| + sum_{k=1}^{250} |H_k| <= head cap.  Lean evaluates the same sums
-             in fixed-point arithmetic at scale 2^-80 with a rounding budget; here the arithmetic is exact, so the
-             enclosure below is slightly tighter than what Lean certifies, and the two need not agree digit by
-             digit.
+             in fixed-point arithmetic at scale 2^-80 with an allowance for enclosure and rounding errors.
+             Here all input intervals, including the shared residual interval, are propagated exactly.
 Runtime    : about 20 to 40 seconds.
 Prints     : per channel h_0, sum |h_k| and D_250 at the midpoints; the enclosure of H_0, of sum |H_k| and of
              the quantity compared with the head cap; the largest coefficients of the mixture.
@@ -45,13 +44,17 @@ def main() -> int:
     rep.check("interval", f"the energies of the table sum to at most 1 (upper bound {dec_up(Fraction(total, common.SCALE), 12)})",
               total <= common.SCALE and all(a >= 0 for a, _ in en.values()))
     # part (a) of the paper's computation "Head", on the integer endpoints (mu^-, mu^+) and (e^-, e^+)
+    residual_count = sum(common.uses_residual(*key) for key in en)
+    rep.info(f"  {len(en) - residual_count} individual energy intervals, "
+             f"{residual_count} entries with the shared interval [0, 2^-38]")
     rep.check("exact", "part (a) of the computation: mu^+ - mu^- <= 2^48, sum_n |mu_n^-| <= 2^128; "
-                       "e^- >= 0, e^+ - e^- <= 2^48, sum e^- <= 2^128",
+                       "e^- >= 0, e^+ - e^- <= 2^90, sum e^- <= 2^128",
               all(b - a <= 1 << 48 for a, b in mu) and sum(abs(a) for a, _ in mu) <= common.SCALE
-              and all(a >= 0 and b - a <= 1 << 48 for a, b in en.values())
+              and all(a >= 0 and b - a <= 1 << common.RESIDUAL_BITS for a, b in en.values())
               and sum(a for a, _ in en.values()) <= common.SCALE)
 
     rep.section("Per channel, at the midpoints of the intervals (exact arithmetic on the midpoints)")
+    rep.info("  These are illustrative values. Residual midpoints need not occur simultaneously.")
     rep.info("  p   h_0                      sum_{k=1..250}|h_k|       D_250 = h_0 - sum       1/D_250")
     for p in range(6):
         h = [v for v, _ in common.channel_head(p, "midpoint")]

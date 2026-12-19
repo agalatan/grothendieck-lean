@@ -50,7 +50,7 @@ sys.dont_write_bytecode = True  # leave no __pycache__ next to the scripts
 import math
 
 import common
-from common import Report, dec, dec_up, sci
+from common import Report, dec, dec_dn, dec_up, sci, sci_up
 
 
 def gamma_matrix(p: int, t):
@@ -201,9 +201,14 @@ def main() -> int:
     rep.info("  (a lower bound of the circle mean of |f_p|^2, which is at most the mean of 1/Lambda, hence at most B_p)")
     for p in range(6):
         head = common.channel_head(p, "interval")
+        # A partial sum bounds the true circle mean from below. An upper
+        # bound on that partial sum need not itself be a lower bound.
+        low = sum((min(abs(lo), abs(hi)) if lo * hi > 0 else 0) ** 2 * rho[p] ** (4 * k + 2)
+                  for k, (lo, hi) in enumerate(head))
         up = sum(common.abs_sup(lo, hi) ** 2 * rho[p] ** (4 * k + 2) for k, (lo, hi) in enumerate(head))
         last = common.abs_sup(*head[250]) ** 2 * rho[p] ** 1002
-        rep.info(f"  channel {p}: partial sum <= {dec_up(up, 9)}; its last term (k = 250) is {sci(last, 3)}; "
+        rep.info(f"  channel {p}: partial sum in [{dec_dn(low, 9)}, {dec_up(up, 9)}]; "
+                 f"last term (k = 250) <= {sci_up(last, 3)}; "
                  f"mean of 1/Lambda = {means[p]:.7f}; B_p = {dec(B[p], 6)}")
         rep.check("interval", f"channel {p}: the Parseval sum over the head is <= B_p", up <= B[p])
         rep.check("floating point", f"channel {p}: the Parseval sum over the head is <= the mean of 1/Lambda",

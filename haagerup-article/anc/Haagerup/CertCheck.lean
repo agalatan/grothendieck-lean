@@ -2,7 +2,7 @@
 Copyright (c) 2026 Alin Galatan. Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alin Galatan
 -/
-import Haagerup.CellOverlap
+import Haagerup.VerifiedOverlaps
 import Haagerup.HeadCheck
 import Haagerup.FastHeadSound
 import Haagerup.TaylorHardySound
@@ -21,7 +21,7 @@ The assembly of the proof of Theorem 5.1 of the article (six-channel certificate
   `isBound_cert : Statement.IsBound (1 / ((cCertQ : ℝ) - (deltaCertQ : ℝ)))`,
 
 with the centre `c = cCertQ` and the error budget `δ = deltaCertQ` of `Haagerup/Parameters.lean`
-(`1 / (c − δ) = 1.4045574031…`). The six channels of Table 1 are:
+(`1 / (c − δ) = 1.4045583894…`). The six channels of Table 1 are:
 
 * channels 0, 1, 5: the smoothed map of the cell map `T_cell` (Section 4.3), which is bounded by one by
   `tcell_sos_ok` (Computation 1) and whose energies are enclosed by `tcell_rows_ok` (Computation 3);
@@ -218,9 +218,7 @@ private lemma hChan_dominated (p : Fin 6) : DominatedKernel (radialKernel (hChan
 private lemma hHead_res :
     ∑ n ∈ range 251, |(∑ p : Fin 6, (wQ p : ℝ) * hChan p n) -
       (if n = 0 then (cCertQ : ℝ) else 0)| ≤ (headCapCertQ : ℝ) := by
-  have hdR : ((23187 : ℝ) / 24245) ^ 2 + ((7084 : ℝ) / 24245) ^ 2 = 1 := by norm_num
-  have heR : ((87841 : ℝ) / 98209) ^ 2 + ((43920 : ℝ) / 98209) ^ 2 = 1 := by norm_num
-  obtain ⟨hpar, _, _, _, hrow⟩ := smoothedRowsCheck_table_sound tcell_sos_ok hdR heR tcell_rows_ok
+  obtain ⟨hpar, hrow⟩ := tcell_rows_ok
   rw [← gSmoothedLp_eq_nat] at hpar hrow
   have hc_eq : ((cCertNum : ℝ) / (d12Sparse : ℝ)) = (cCertQ : ℝ) := by
     norm_num [cCertNum, d12Sparse, cCertQ, d12Q]
@@ -228,7 +226,7 @@ private lemma hHead_res :
     norm_num [headCapNum, d12Sparse, headCapCertQ, d12Q]
   rw [← hc_eq, ← hcap_eq]
   refine head_residual_of_fastHeadOK head_sum_ok hpar
-    (fun r hr e he => ((hrow r hr).2 e he).2)
+    hrow
     (fun k hk => mem_muTigOf tig_mu_ok hk)
     ⟨by norm_num [wQ, w0Sparse, d12Sparse, d12Q],
      by norm_num [wQ, w1Sparse, d12Sparse, d12Q],
@@ -286,7 +284,7 @@ private lemma hChan_tail (p : Fin 6) :
 
 /-- **The certificate's bound.** `1 / (c − δ)` is a complex Grothendieck bound: `V(A) ≤ (c − δ)⁻¹ · C(A)` for every
 finite complex matrix `A`, where `c = cCertQ` is the centre of the six-channel kernel and `δ = deltaCertQ` is the head
-cap plus the weighted tail caps (`Parameters.lean`). The value is `1.4045574031…` (`Haagerup.certificate_value`). -/
+cap plus the weighted tail caps (`Parameters.lean`). The value is `1.4045583894…` (`Haagerup.certificate_value`). -/
 theorem isBound_cert : Statement.IsBound (1 / ((cCertQ : ℝ) - (deltaCertQ : ℝ))) := by
   have hw0 : ∀ p : Fin 6, 0 ≤ (wQ p : ℝ) := fun p => by fin_cases p <;> norm_num [wQ, d12Q]
   have hw1 : ∑ p : Fin 6, (wQ p : ℝ) = 1 := by

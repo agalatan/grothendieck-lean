@@ -67,21 +67,20 @@
 \keywords{Grothendieck inequality, complex Grothendieck constant, Gaussian rounding, computer-assisted proof, formal verification, Lean}
 \hypersetup{pdftitle={Haagerup's Value Is a Strict Upper Bound for the Complex Grothendieck Constant},pdfauthor={Alin Galatan}}
 
+\thanks{As of 19 December 2026, the broader Lean development at \url{https://github.com/agalatan/grothendieck-lean} proves $1.402258124<\KGC\le1.4043353147$ using separate certificates. This paper gives a self-contained proof of the comparison with Haagerup's value.}
 \begin{document}
 
-
 \begin{abstract}
-We show that $\KGC \le 1.40456\footnotemark < 1/\gd$ for the complex Grothendieck constant $\KGC$, where
+We show that $\KGC \le 1.40456 < 1/\gd$ for the complex Grothendieck constant $\KGC$, where
 \[
   \gd \;=\; \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1 + \sin^2 t}}\,dt \;=\; 0.71195\ldots,
   \qquad
   \frac{1}{\gd} \;=\; 1.40457\ldots
 \]
-This improves on Haagerup's 1987 bound $1.404909\ldots$~\cite{Haa87} and the recent bound $1.404898\ldots$ of Heilman, Jones, and Malavolta~\cite{HJM26}, and shows that $1/\gd$---mentioned by Haagerup~\cite{Haa87} as a perhaps more plausible candidate for $\KGC$---is a strict upper bound. Inspired by the $\R^2$ Gaussian rounding and ``tiger'' partition of Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} for the real constant, we round pairs of coordinates in $\C^2$ rather than single coordinates in $\C$: whereas~\cite{BMMN11} mixed two rounding schemes in $\R^2$ (and~\cite{HJM26} mixed six one-coordinate kernels in $\C$), we mix six channels built from a complex tiger-type reflected pair, a smoothed $\C^2$ map, and phase rounding. The proof and all finite computations are formalized in Lean~4.
+This improves on Haagerup's 1987 bound $1.404909\ldots$~\cite{Haa87} and the recent bound $1.404898\ldots$ of Heilman, Jones, and Malavolta~\cite{HJM26}. In particular, $1/\gd$, mentioned by Haagerup~\cite{Haa87} as a perhaps more plausible candidate for $\KGC$, is a strict upper bound. Inspired by the Gaussian rounding and \emph{tiger} partition of Braverman, Makarychev, Makarychev, and Naor~\cite{BMMN11} for the real constant, we round pairs of complex coordinates. We mix six channels built from a reflected pair of maps on $\C^2$, a smoothed map on $\C^2$, and phase rounding. Lean~4's kernel checks the proof, including all finite computations.
 \end{abstract}
 
 \maketitle
-\footnotetext{The Lean development in which this work was carried out, \url{https://github.com/agalatan/grothendieck-lean}, continues to improve the bounds; at the time of writing it proves $1.4020271923<\KGC\le1.4044933607$. These further bounds rest on other certificates and are not part of this paper.}
 
 \section{Introduction}
 
@@ -141,7 +140,7 @@ The complex Grothendieck constant satisfies
 In particular, $\KGC$ is strictly below Haagerup's value $1/\gd$.
 \end{theorem}
 
-The decimal expansions of $\gd$, $1/\gd$, $\gamma_H$ and $1/\gamma_H$ above are numerical evaluations, given for orientation. The proof uses only the rational enclosure $0.711958633<\gd<0.711958683$ of Lemma~\ref{lem:gd-upper}, which gives $1.4045758<1/\gd<1.4045760$. Together with the lower bound of~\cite{HJM26}, $1.4 < \KGC \le 1.40456$. The certificate below proves the slightly smaller rational bound $\KGC\le 1.4045574031\ldots$ (Theorem~\ref{thm:cert}); the fifth decimal is all that the comparison with $1/\gd$ needs.
+The decimal expansions of $\gd$, $1/\gd$, $\gamma_H$ and $1/\gamma_H$ above are numerical evaluations, given for orientation. The proof uses only the rational enclosure $0.711958633<\gd<0.711958683$ of Lemma~\ref{lem:gd-upper}, which gives $1.4045758<1/\gd<1.4045760$. Together with the lower bound of~\cite{HJM26}, $1.4 < \KGC \le 1.40456$. The certificate below proves the slightly smaller rational bound $\KGC\le 1.4045583894\ldots$ (Theorem~\ref{thm:cert}); the fifth decimal is all that the comparison with $1/\gd$ needs.
 
 \subsection{Overview of the proof}\label{sec:overview}
 A Gaussian rounding scheme turns unit vectors $u_r,v_s$ with inner products $\zeta_{rs}=\langle u_r,v_s\rangle$ into random scalars $Z_r,Z'_s$ of modulus at most one with $\E[\overline{Z_r}\,Z'_s] = \sum_{k\ge0} h_k\,\zeta_{rs}\,|\zeta_{rs}|^{2k}$, $h_k\in\R$. We call such a scheme a \emph{channel} and $(h_k)_{k\ge0}$ its series. Averaging over the randomness shows that the bilinear form of $A$ evaluated on the right-hand side is at most $C(A)$ in modulus. The proof rests on three ideas.
@@ -152,13 +151,17 @@ A Gaussian rounding scheme turns unit vectors $u_r,v_s$ with inner products $\ze
 
 \emph{A reflected pair of two-coordinate maps.} We construct a rounding map $\ftig$ of two complex Gaussian coordinates and pair it with its reflection $\gtig(z_1,z_2)=\ftig(-z_1,z_2)$. In the resulting channel the Hermite components of odd degree in the first coordinate enter the alternating sum with the opposite sign, and $W=0.712901\ldots>\gd$ (Section~\ref{sec:tiger}).
 
-The reflected channels have a large slope deficit $W-D$ of their own. They are therefore mixed, with total weight about $5.65\%$, with four channels whose higher coefficients nearly cancel theirs: three built from a second two-coordinate map $\fsm$ (a cell map smoothed by a Gaussian average) and one phase channel. The mixture has $H_0=0.711974\ldots$ and $\sum_{k\ge1}|H_k|<6.21\times10^{-6}$, which gives the slope $0.711968\ldots>\gd$. The coefficients with $k\le250$ are enclosed in interval arithmetic from integrals of Laguerre functions over cells (Section~\ref{sec:head}); the tails are bounded by holomorphic continuation of the correlation functions, an explicit Gaussian bound on a circle, and Parseval's identity (Section~\ref{sec:tails}). Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}, the remarks containing numerical values, and Section~\ref{sec:remarks} explain the construction and are not used in the proof of Theorem~\ref{thm:main}.
+The reflected channels have a large slope deficit $W-D$ of their own. We give them about $5.65\%$ of the total weight. Four more channels nearly cancel their higher coefficients. Three use a second map $\fsm$ on $\C^2$, obtained by smoothing a cell map with a Gaussian average, and one uses phase rounding. For the mixture we certify
+\[
+  H_0-\sum_{k\ge1}|H_k|\;>\;0.7119675532>\gd .
+\]
+For $k\le250$ we enclose the coefficients using integrals of Laguerre functions over cells (Section~\ref{sec:head}). An identity for the total Hermite energy at each degree lets us bound more than half of the required energies without computing their individual coefficients. For the tails we continue the correlation functions holomorphically, bound them on a circle and apply Parseval's identity (Section~\ref{sec:tails}). Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}, the numerical remarks and Section~\ref{sec:remarks} explain the construction and are independent of the proof of Theorem~\ref{thm:main}.
 
 \subsection{Relation to earlier work}\label{sec:prior}
 In the real case, Naor and Regev~\cite{NR14} showed that Krivine-type schemes approximate $\KGR$ arbitrarily well, and explicit improvements of both bounds followed recently~\cite{Hei26,LSX26,SLX26,Hei26b,JM26}, up to $1.773\le\KGR\le1.7799$~\cite{HJM26b}. Haagerup's value comes from one-coordinate phase rounding, as Krivine's bound comes from one-coordinate sign rounding, and, as in~\cite{BMMN11}, we go below it with two coordinates. We owe three ideas to~\cite{HJM26}: mixtures of kernels, as in the real case~\cite{BMMN11,NR14,LSX26,SLX26}; the slope $a-\delta$ of a realizable kernel $a\,\zeta$ plus a remainder of $\ell^1$ size $\delta$, obtained there by an inverse germ~\cite[Lemma~3.6]{HJM26} and here by tensor powers (Lemma~\ref{lem:transfer}); and rounding maps other than the phase, expanded in the Laguerre basis $z\,L_k^{(1)}(|z|^2)/\sqrt{k+1}$, which we use in two variables. The verification also has the same form: interval arithmetic for a head and an analytic bound for the tail. New here are the obstruction of Propositions~\ref{prop:nogo} and~\ref{prop:phase-ceiling}, a two-coordinate map with $W>\gd$, disk-valued piecewise trigonometric rounding maps bounded by sums of squares (unimodular maps give the same bounds, Proposition~\ref{prop:unimodular}), and a formalization of the whole proof.
 
 \subsection{Formal verification}
-The proof is complete as a mathematical text up to eight finite computations, stated in Section~\ref{sec:computations} and justified in Appendix~\ref{app:comp}. The ancillary Lean~4 package (Appendix~\ref{app:lean}) proves Theorem~\ref{thm:main} without hypotheses and carries out the computations, three of them (Computations~\ref{comp:sos}--\ref{comp:energies}, four Boolean facts) with Lean's compiled evaluator (\texttt{native\_decide}) and five in Lean's kernel. It was extracted from the development~\cite{Gal26}, on which nothing here depends.
+Section~\ref{sec:computations} isolates the eight finite computations used in the proof. Appendix~\ref{app:comp} explains why they suffice. The ancillary Lean~4 package proves Theorem~\ref{thm:main} without hypotheses (Appendix~\ref{app:lean}). The kernel checks the analytic arguments and the integer calculations, including the two tables of overlaps and energies. The package is independent of the development~\cite{Gal26} from which it was extracted.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -435,7 +438,6 @@ In~\eqref{eq:bivar-kernel}, for $d_1+d_2=2n+1$ the polynomial is $(-1)^{d_1}X^nR
 
 We call the $\mu_n(G)$ the \emph{overlaps} of $G$. Since $(-X_1,Y_1)\sim\mathcal{N}_{-\rho}$ when $(X_1,Y_1)\sim\mathcal{N}_\rho$, $\Theta_G(-\rho,\rho) = \E[\overline{G^-(X)}\,G(Y)]$ with $G^-(z_1,z_2):=G(-z_1,z_2)$ and both pairs of correlation $\rho$: the channel rounds the $u_r$ with the reflected map ($\gtig$ for $G=\ftig$) and the $v_s$ with $G$.
 
-
 \begin{proposition}[Overlaps of a cell map]\label{prop:mu}
 Let $F$ be the cell map of the table $(c_{\ell,i,j})$ and assume $|F|\le1$. For $m\in\Z$ put $k_0(m) := (|m| + |1-m| - 1)/2$. Then for every $n\ge0$,
 \begin{equation}\label{eq:mu-tiger}
@@ -484,7 +486,7 @@ For every multi-index $\mathbf{a}=(a_1,b_1,a_2,b_2)$,
 \end{lemma}
 
 \begin{proof}
-Let $X\sim\gCC$ and $\xi\sim\gC$ be independent, $\Upsilon_1:=c_\theta X_1+s_\theta X_2$, $\Upsilon_0:=-s_\theta X_1+c_\theta X_2$, $\Upsilon_2:=s_\eta \Upsilon_0+c_\eta\xi$ and $\Upsilon_2':=-c_\eta \Upsilon_0+s_\eta\xi$; these are independent standard complex Gaussians, and $\langle\Phi,\fsm\rangle=\E[\overline{\Phi(X)}\,\Tcell(\Upsilon_1,\Upsilon_2)]$. Let $\mathcal{G}_\lambda$, $\lambda=(\lambda_1,\lambda_1',\lambda_2,\lambda_2')$, be the product of the generating functions~\eqref{eq:genfn} in $z_1$ and $z_2$. Then $\lambda_1X_1+\lambda_2X_2=\nu_1\Upsilon_1+\nu_2\Upsilon_2-c_\eta\nu_0\Upsilon_2'$ with $\nu_1:=c_\theta\lambda_1+s_\theta\lambda_2$, $\nu_0:=-s_\theta\lambda_1+c_\theta\lambda_2$, $\nu_2:=s_\eta\nu_0$, likewise for the primed variables, and $\lambda_1\lambda_1'+\lambda_2\lambda_2'=\nu_1\nu_1'+\nu_0\nu_0'$. Integrating out $\Upsilon_2'$ by Lemma~\ref{lem:expmoment} gives, with $\nu:=(\nu_1,\nu_1',\nu_2,\nu_2')$,
+Let $X\sim\gCC$ and $\xi\sim\gC$ be independent, $\Upsilon_1:=c_\theta X_1+s_\theta X_2$, $\Upsilon_0:=-s_\theta X_1+c_\theta X_2$, $\Upsilon_2:=s_\eta \Upsilon_0+c_\eta\xi$ and $\Upsilon_2':=-c_\eta \Upsilon_0+s_\eta\xi$; the triple $(\Upsilon_1,\Upsilon_2,\Upsilon_2')$ consists of independent standard complex Gaussians by orthogonal invariance, and $\langle\Phi,\fsm\rangle=\E[\overline{\Phi(X)}\,\Tcell(\Upsilon_1,\Upsilon_2)]$. Let $\mathcal{G}_\lambda$, $\lambda=(\lambda_1,\lambda_1',\lambda_2,\lambda_2')$, be the product of the generating functions~\eqref{eq:genfn} in $z_1$ and $z_2$. Then $\lambda_1X_1+\lambda_2X_2=\nu_1\Upsilon_1+\nu_2\Upsilon_2-c_\eta\nu_0\Upsilon_2'$ with $\nu_1:=c_\theta\lambda_1+s_\theta\lambda_2$, $\nu_0:=-s_\theta\lambda_1+c_\theta\lambda_2$, $\nu_2:=s_\eta\nu_0$, likewise for the primed variables, and $\lambda_1\lambda_1'+\lambda_2\lambda_2'=\nu_1\nu_1'+\nu_0\nu_0'$. Integrating out $\Upsilon_2'$ by Lemma~\ref{lem:expmoment} gives, with $\nu:=(\nu_1,\nu_1',\nu_2,\nu_2')$,
 \begin{equation}\label{eq:gen-smooth}
   \langle \mathcal{G}_\lambda,\fsm\rangle\;=\;\langle \mathcal{G}_\nu,\Tcell\rangle .
 \end{equation}
@@ -506,7 +508,11 @@ For $Q=-X$ the polynomial in~\eqref{eq:bivar-kernel} is $(-1)^{d_2}X^{(d_1+3d_2-
 \end{proof}
 
 \begin{remark}[Numerical values]\label{rem:W-tig}
-The numbers in this remark explain the construction; they are not used in the proof of Theorem~\ref{thm:main}, are not part of the Lean package, and follow from Computations~\ref{comp:mu} and~\ref{comp:energies} and Proposition~\ref{prop:tails}; \path{anc/scripts/07_alternating_sums.py} reproduces them. If $P(-1)=\epsilon_1$, $Q(-1)=\epsilon_2\in\{\pm1\}$, then~\eqref{eq:bivar-kernel} at $X=-1$ gives $W(h)=\sum_{d_1+d_2\ \mathrm{odd}}(-1)^{(d_1+d_2-1)/2}\epsilon_1^{d_1}\epsilon_2^{d_2}E_G(d_1,d_2)$. For $\epsilon_1=\epsilon_2=1$ a Hermite component of degree $2n+1$ contributes with the sign $(-1)^n$, whatever $G$; for $(P,Q)=(-R,R)$ with $R(-1)=1$ the sign is $(-1)^{n+d_1}$, so that, e.g., the cubic components $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ contribute positively, at the price of $z_1$. This is what allows $W>\gd$.
+The following estimates explain the role of reflection. They follow from Computations~\ref{comp:mu} and~\ref{comp:energies} and Proposition~\ref{prop:tails}. The script \path{anc/scripts/07_alternating_sums.py} reproduces them. If $P(-1)=\epsilon_1$ and $Q(-1)=\epsilon_2$ with $\epsilon_1,\epsilon_2\in\{\pm1\}$, evaluating~\eqref{eq:bivar-kernel} at $X=-1$ gives
+\[
+  W(h)=\sum_{d_1+d_2\ \mathrm{odd}}(-1)^{(d_1+d_2-1)/2}\epsilon_1^{d_1}\epsilon_2^{d_2}E_G(d_1,d_2).
+\]
+For $\epsilon_1=\epsilon_2=1$ a Hermite component of degree $2n+1$ contributes with sign $(-1)^n$. For $(P,Q)=(-R,R)$ with $R(-1)=1$ the sign becomes $(-1)^{n+d_1}$. In particular the cubic components $z_1(|z_2|^2-1)$ and $z_1(|z_1|^2-2)$ now contribute positively, at the price of changing the sign of the linear component $z_1$. This trade makes $W>\gd$ possible.
 
 For $\ftig$, $\mu_0=0.770168\ldots$, $\mu_1=0.081076\ldots$, $\mu_2=0.033522\ldots$, and $\sum_{n=0}^{250} (-1)^n \mu_n(\ftig) = 0.71290157\ldots > \gd + 9.429 \times 10^{-4}$. Channels~$3$ and~$4$ have $R(X)=a-bX$ with $a,b>0$, $a+b=1$, hence the alternating sum $W=\sum_{n\ge0}(-1)^n\mu_n(\ftig)$, and $\tau_4=3\times10^{-12}$ gives
 \begin{equation}\label{eq:W-tig}
@@ -525,8 +531,8 @@ Table~\ref{tab:cert} lists the rational parameters of the certificate. It define
 We write $h^{(p)}$ for the channel series of channel $p$ and $H_k:=\sum_{p=0}^5w_p\,h^{(p)}_k$ for the series of the mixture with the weights $w_p$ of the table. The other columns serve the tail estimates of Section~\ref{sec:tails}: $\varrho_p$ is the radius of a circle, $r_{\mathrm{reg},p}>\varrho_p$ the radius of a disk of holomorphy, $\beta_p$ a weight parameter, $B_p$ a bound for a mean square on the circle, and $\tau_p$ the resulting tail bound. We also fix
 \begin{equation}\label{eq:cert-consts}
   \ccert := \frac{711974258589}{10^{12}},\qquad
-  \eta_{\mathrm{cert}} := \frac{6157850}{10^{12}},\qquad
-  \dcert := \eta_{\mathrm{cert}}+\sum_{p=0}^5w_p\,\tau_p=\frac{6205314847032059049}{10^{24}} .
+  \eta_{\mathrm{cert}} := \frac{6657850}{10^{12}},\qquad
+  \dcert := \eta_{\mathrm{cert}}+\sum_{p=0}^5w_p\,\tau_p=\frac{6705314847032059049}{10^{24}} .
 \end{equation}
 
 \begin{table}[htbp]
@@ -552,14 +558,14 @@ $5$ & $\fsm$ & $\dfrac{350873570}{\Delta}$ & $\Big(\dfrac{1037}{1000},\,\dfrac{4
 \begin{theorem}[Six-channel certificate]\label{thm:cert}
 The sequence $H=(H_k)_{k\ge0}$ is dominated, and
 \[
-  D(H)\;=\;H_0-\sum_{k=1}^\infty|H_k|\;\ge\;\ccert-\dcert\;=\;0.7119680532\ldots,
+  D(H)\;=\;H_0-\sum_{k=1}^\infty|H_k|\;\ge\;\ccert-\dcert\;=\;0.7119675532\ldots,
 \]
-hence $\KGC\le1/(\ccert-\dcert)=1.4045574031\ldots$
+hence $\KGC\le1/(\ccert-\dcert)\approx1.4045583894957867$.
 The exact values of $\ccert-\dcert$ and $1/(\ccert-\dcert)$ are given in Computation~\ref{comp:rat}(4).
 \end{theorem}
 
 \begin{remark}[Cancellation across channels]\label{rem:cancel}
-With $D_{250}(h):=h_0-\sum_{k=1}^{250}|h_k|$, the midpoints of the enclosures below give $1/D_{250}(h^{(p)})\approx1.40750$, $1.41162$, $1.56696$, $1.44599$, $1.52614$ for $p=0,1,3,4,5$, and $D_{250}(h^{(2)})\approx-0.76048$; since $D\le D_{250}$, no channel alone comes close to $1/\gd$. For the mixture, $H_0=0.71197425858998\ldots$ and $\sum_{k=1}^{250}|H_k|\approx6.1578477\times10^{-6}$. The reflected channels carry weight $w_3+w_4=0.056532\ldots$ and raise the alternating sum above $\gd$; the other four reduce the higher coefficients. These figures are for orientation only.
+Write $D_{250}(h):=h_0-\sum_{k=1}^{250}|h_k|$. At the midpoints of the intervals below, $1/D_{250}(h^{(p)})$ is approximately $1.40750$, $1.41162$, $1.56696$, $1.44599$, $1.52614$ for $p=0,1,3,4,5$, respectively, while $D_{250}(h^{(2)})\approx-0.76048$. Since $D\le D_{250}$, these figures illustrate the cost of using a single channel. At the same midpoints the mixture has $H_0\approx0.711974258590$ and $\sum_{k=1}^{250}|H_k|\approx6.15796\times10^{-6}$. The reflected channels, of total weight $w_3+w_4=0.056532\ldots$, raise the alternating sum above $\gd$. The other four reduce the higher coefficients. The proof below allows every value in each interval.
 \end{remark}
 
 \subsection{Correlation matrices and Schur denominators}\label{sec:schur-def}
@@ -595,29 +601,39 @@ with entrywise real and imaginary parts. The pair $(\Gamma,\beta)$ is \emph{admi
 \end{definition}
 
 \subsection{The finite computations}\label{sec:computations}
-The proof uses the following eight finite computations, each a precise assertion about explicitly given finite data. Appendix~\ref{app:comp} describes the algorithms and why their outcome implies the assertion; the Lean package runs them and proves this implication (Appendix~\ref{app:lean}). We name the Lean declarations and say whether Lean's kernel or its evaluator (\texttt{native\_decide}) checks them. The scripts in \path{anc/scripts/} recompute the quantities (\path{anc/scripts/README.md} says how); no step of the proof relies on them.
+The following eight computations state the finite checks used in the proof. Lean's kernel verifies each one and the argument that turns it into the required estimate. Appendix~\ref{app:comp} describes the algorithms. We give the corresponding Lean declarations and, for comparison, the scripts in \path{anc/scripts/}. The proof is independent of the scripts.
 
 \begin{computation}[Sums of squares]\label{comp:sos}
-For each of the two cell tables, that of $\ftig$ and that of $\Tcell$, with its witness table, the integer inequality~\eqref{eq:sos-cond} holds for all $4096$ cells, in exact integer arithmetic. \emph{Lean:} \texttt{tig\_sos\_ok}, \texttt{tcell\_sos\_ok} (evaluator). \emph{Script:} \path{03_cell_maps.py}.
+For each of the two cell tables, that of $\ftig$ and that of $\Tcell$, with its witness table, the integer inequality~\eqref{eq:sos-cond} holds for all $4096$ cells, in exact integer arithmetic. \emph{Lean:} \texttt{tig\_sos\_ok}, \texttt{tcell\_sos\_ok} (kernel). \emph{Script:} \path{03_cell_maps.py}.
 \end{computation}
 
 \begin{computation}[Overlaps of $\ftig$]\label{comp:mu}
-There are integers $\mu_n^-\le\mu_n^+$ with $\mu_n^+-\mu_n^-\le8730$ such that $2^{-128}\mu_n^-\le\mu_n(\ftig)\le2^{-128}\mu_n^+$ for $0\le n\le250$. They are obtained by evaluating~\eqref{eq:mu-tiger} in integer interval arithmetic, with the integrals $I_{n,\alpha,i}$ of~\eqref{eq:I-lag} enclosed at scale $2^{-1024}$ (Appendix~\ref{app:laguerre}). \emph{Lean:} the table \texttt{tigMuList} and \texttt{tig\_mu\_ok} (evaluator); soundness: \texttt{mem\_muTigOf}. \emph{Script:} \path{04_overlaps.py}.
+For $0\le n\le250$ the integer endpoints $\mu_n^-,\mu_n^+$ of the table \texttt{tigMuList} satisfy
+\[
+   \mu_n^-\le 2^{128}\mu_n(\ftig)\le \mu_n^+,\qquad
+   \mu_n^+-\mu_n^-\le 2^{48}.
+\]
+We evaluate~\eqref{eq:mu-tiger} by integer interval arithmetic, starting with enclosures of the integrals $I_{n,\alpha,i}$ at scale $2^{-1024}$ (Appendices~\ref{app:laguerre} and~\ref{app:overlaps}). \emph{Lean:} \texttt{tig\_mu\_ok} and \texttt{mem\_muTigOf}. \emph{Script:} \path{04_overlaps.py}.
 \end{computation}
 
 \begin{computation}[Energies of $\fsm$]\label{comp:energies}
-For each of the $21168$ pairs $(d_1,d_2)$ with $d_1+d_2$ odd and $d_1+3d_2\le501$ there are integers $e^-_{d_1,d_2}\le e^+_{d_1,d_2}$ with $e^+_{d_1,d_2}-e^-_{d_1,d_2}\le126$ such that $2^{-128}e^-_{d_1,d_2}\le E_{\fsm}(d_1,d_2)\le2^{-128}e^+_{d_1,d_2}$. They are obtained by evaluating the formula~\eqref{eq:energy-sm} of Appendix~\ref{app:smooth}, which combines Lemmas~\ref{lem:cell-hermite} and~\ref{lem:smooth-hermite}, in integer interval arithmetic. \emph{Lean:} the table \texttt{tcellRows} and \texttt{tcell\_rows\_ok} (evaluator); soundness: \texttt{smoothedRowsCheck\_table\_sound}. \emph{Script:} \path{04_overlaps.py}.
+For the $21168$ pairs $(d_1,d_2)$ with $d_1+d_2$ odd and $d_1+3d_2\le501$, the integer endpoints in \texttt{tcellRows} satisfy
+\[
+   0\le e^-_{d_1,d_2}\le 2^{128}E_{\fsm}(d_1,d_2)\le e^+_{d_1,d_2},\qquad
+   e^+_{d_1,d_2}-e^-_{d_1,d_2}\le2^{90}.
+\]
+At total degree $2k+1$, we evaluate~\eqref{eq:energy-sm} only for $d_2\le14+\lfloor k/3\rfloor$. This gives $10508$ individual enclosures. Subtracting their lower bounds from an upper bound on the total energy at each degree gives a common enclosure $[0,2^{-38}]$ for the remaining $10660$ entries (Appendix~\ref{app:smooth}). \emph{Lean:} \texttt{tcell\_rows\_ok}, via \texttt{ChiPacked.table\_sound}. \emph{Script:} \path{04_overlaps.py}.
 \end{computation}
 
 \begin{computation}[Head]\label{comp:head}
-\emph{(a)} The tables of Computations~\ref{comp:mu} and~\ref{comp:energies} satisfy
+\emph{(a)} The tables have the widths stated in Computations~\ref{comp:mu} and~\ref{comp:energies}, and their lower endpoints satisfy
 \[
-  \mu_n^+-\mu_n^-\le2^{48},\quad\sum_{n=0}^{250}|\mu_n^-|\le2^{128},\qquad
-  e^-_{d_1,d_2}\ge0,\quad e^+_{d_1,d_2}-e^-_{d_1,d_2}\le2^{48},\quad\sum_{d_1,d_2}e^-_{d_1,d_2}\le2^{128} .
+  \sum_{n=0}^{250}|\mu_n^-|\le2^{128},\qquad e^-_{d_1,d_2}\ge0,\qquad\sum_{d_1,d_2}e^-_{d_1,d_2}\le2^{128} .
 \]
+
 \emph{(b)} Let $\widetilde H$ be the integer polynomial of degree at most $250$ produced by the fixed-point algorithm of Appendix~\ref{app:head} from the lower endpoints $\mu_n^-$, $e^-_{d_1,d_2}$ and the parameters of Table~\ref{tab:cert}. Then, in exact integer arithmetic,
 \begin{equation}\label{eq:head-int}
-  \sum_{k=0}^{250}\bigl|[X^k]\widetilde H-\lfloor2^{80}\ccert\rfloor\,\delta_{k,0}\bigr|+2\times10^6\;\le\;\lfloor2^{80}\,\eta_{\mathrm{cert}}\rfloor .
+  \sum_{k=0}^{250}\bigl|[X^k]\widetilde H-\lfloor2^{80}\ccert\rfloor\,\delta_{k,0}\bigr|+2\times10^{17}\;\le\;\lfloor2^{80}\,\eta_{\mathrm{cert}}\rfloor .
 \end{equation}
 By Proposition~\ref{prop:head-sound}, (a) and (b) imply: if $\tilde h^{(p)}_k$, $0\le k\le250$, are defined by the formulas~\eqref{eq:head-sm}--\eqref{eq:head-tig} of Proposition~\ref{prop:head-formulas} with the numbers $\mu_n(\ftig)$ and $E_{\fsm}(d_1,d_2)$ replaced by arbitrary real numbers in the intervals of Computations~\ref{comp:mu} and~\ref{comp:energies}, then
 \begin{equation}\label{eq:head-all}
@@ -628,7 +644,7 @@ By Proposition~\ref{prop:head-sound}, (a) and (b) imply: if $\tilde h^{(p)}_k$, 
 \end{computation}
 
 \begin{computation}[Positivity on the outer circles]\label{comp:reg}
-For every $p\in\{0,\dots,5\}$ and $\sigma\in[0,1]$, with $t=t_{r_{\mathrm{reg},p}}(\sigma)$, the matrices $I-\RePart\Gamma_p(t)$ and $I+\RePart\Gamma_p(t)$ are positive definite. This is verified on a partition of $[0,1]$ into dyadic intervals by Taylor models of degree two at scale $2^{-64}$ (Appendix~\ref{app:taylor}). \emph{Lean:} \texttt{reg0\_ok}, \dots, \texttt{reg5\_ok} (kernel); soundness: \texttt{kerPos\_on\_ball\_of\_regQ1SmoothedOK}, \texttt{kerPos\_on\_ball\_of\_regQ1PhaseOK}, \texttt{kerPos\_on\_ball\_of\_regQ1AntiOK}. \emph{Script:} \path{06_tails.py}.
+For every $p\in\{0,\dots,5\}$ and $\sigma\in[0,1]$, with $t=t_{r_{\mathrm{reg},p}}(\sigma)$, the matrices $I-\RePart\Gamma_p(t)$ and $I+\RePart\Gamma_p(t)$ are positive definite. This is verified on a partition of $[0,1]$ into dyadic intervals by Taylor models of degree two at scale $2^{-64}$ (Appendix~\ref{app:taylor}). \emph{Lean:} \texttt{reg0\_ok}, \dots, \texttt{reg5\_ok} and the three \texttt{kerPos\_on\_ball} lemmas in \path{Haagerup/TaylorHardySound.lean}. \emph{Script:} \path{06_tails.py}.
 \end{computation}
 
 \begin{computation}[Circle means]\label{comp:mean}
@@ -636,7 +652,7 @@ For every $p\in\{0,\dots,5\}$ and $\sigma\in[0,1]$, with $t=t_{\varrho_p}(\sigma
 \[
   \frac4\pi\int_0^1\frac{d\sigma}{(1+\sigma^2)\;\Lambda_{\beta_p}\bigl(\Gamma_p(t_{\varrho_p}(\sigma))\bigr)}\;\le\;B_p .
 \]
-The integrand is bounded above on a dyadic partition of $[0,1]$ by quadratic polynomials obtained from Taylor models at scale $2^{-64}$, which are integrated exactly (Appendix~\ref{app:taylor}). \emph{Lean:} \texttt{mean0\_ok}, \dots, \texttt{mean5\_ok} (kernel); soundness: within \texttt{hardy\_smoothed\_channel\_tm}, \texttt{hardy\_phase\_channel\_tm}, \texttt{hardy\_anti\_channel\_tm}. \emph{Script:} \path{06_tails.py}.
+The integrand is bounded above on a dyadic partition of $[0,1]$ by quadratic polynomials obtained from Taylor models at scale $2^{-64}$, which are integrated exactly (Appendix~\ref{app:taylor}). \emph{Lean:} \texttt{mean0\_ok}, \dots, \texttt{mean5\_ok} and the three mean-square bounds listed in Appendix~\ref{app:lean}. \emph{Script:} \path{06_tails.py}.
 \end{computation}
 
 \begin{computation}[Rational arithmetic of the certificate]\label{comp:rat}
@@ -644,7 +660,7 @@ The parameters of Table~\ref{tab:cert}, \eqref{eq:smooth-params} and~\eqref{eq:c
 (1) $w_p>0$ and $\sum_{p=0}^5w_p=1$;
 (2) $\lone{P_p}\le1$ for $p\in\{0,1,2,5\}$ and $\lone{R_p}\le1$ for $p\in\{3,4\}$ (in fact with equality); $c_\theta^2+s_\theta^2=1$ and $s_\eta^2+c_\eta^2=1$;
 (3) $1<\varrho_p<r_{\mathrm{reg},p}$, $\beta_p>0$, and $B_p\,\varrho_p^{-1006}\le\tau_p^2\,(1-\varrho_p^{-4})$ for all $p$;
-(4) $\eta_{\mathrm{cert}}+\sum_pw_p\tau_p=\dcert<\ccert$; $\ccert-\dcert=711968053274152967940951/10^{24}$; and $(\ccert-\dcert)^{-1}=10^{24}/711968053274152967940951\le140456/100000$.
+(4) $\eta_{\mathrm{cert}}+\sum_pw_p\tau_p=\dcert<\ccert$; $\ccert-\dcert=711967553274152967940951/10^{24}$; and $(\ccert-\dcert)^{-1}=10^{24}/711967553274152967940951\le140456/100000$.
 \emph{Lean:} within the proofs of \texttt{isBound\_cert}, \texttt{certificate\_value} and \texttt{isBound} (kernel). \emph{Script:} \path{01_certificate_arithmetic.py}.
 \end{computation}
 
@@ -691,7 +707,7 @@ The numbers on the right are enclosed by Computations~\ref{comp:mu} and~\ref{com
 \end{equation}
 
 \begin{proposition}[Head bound]\label{prop:head}
-$|H_0-\ccert|+\sum_{k=1}^{250}|H_k|\le\eta_{\mathrm{cert}}=6157850/10^{12}$.
+$|H_0-\ccert|+\sum_{k=1}^{250}|H_k|\le\eta_{\mathrm{cert}}=6657850/10^{12}$.
 \end{proposition}
 
 \begin{proof}
@@ -809,7 +825,7 @@ Let $(h_k)_{k\ge0}$ be an absolutely summable real sequence, let $r>1$, and let 
 \end{lemma}
 
 \begin{proof}
-By the identity theorem the $h_k$ are the Taylor coefficients of $f$. Parseval's identity gives $\sum_k|h_k|^2\varrho^{4k+2}\le B$, and the Cauchy--Schwarz inequality gives $\sum_{k>K}|h_k|\le\sqrt B\,(\sum_{k>K}\varrho^{-(4k+2)})^{1/2}$.
+The identity theorem identifies the given series with the Taylor series of $f$ at zero. Parseval's identity gives $\sum_k|h_k|^2\varrho^{4k+2}\le B$. Applying Cauchy--Schwarz to $|h_k|\varrho^{2k+1}$ and $\varrho^{-(2k+1)}$ for $k>K$ and summing the geometric series gives the bound.
 \end{proof}
 
 \begin{proposition}[Tail bounds]\label{prop:tails}
@@ -834,7 +850,7 @@ By Proposition~\ref{prop:channels-dominated}, $H\in\Scl$. Since $H_0\ge\ccert-|H
   \;\ge\; \ccert \;-\; \Bigl(|H_0 - \ccert| + \sum_{k=1}^{250} |H_k|\Bigr)
   \;-\; \sum_{p=0}^5 w_p \sum_{k=251}^\infty \bigl|h_k^{(p)}\bigr| .
 \end{equation}
-By Propositions~\ref{prop:head} and~\ref{prop:tails}, \eqref{eq:cert-consts} and Computation~\ref{comp:rat}(4), $D(H)\ge\ccert-\dcert>0$, and Lemma~\ref{lem:transfer} gives $\KGC\le1/(\ccert-\dcert)$. Numerically, $\eta_{\mathrm{cert}}=6.15785\times10^{-6}$ and $\sum_pw_p\tau_p=4.7464\ldots\times10^{-8}$: the tails contribute less than one percent of the error budget. \qed
+By Propositions~\ref{prop:head} and~\ref{prop:tails}, \eqref{eq:cert-consts} and Computation~\ref{comp:rat}(4), $D(H)\ge\ccert-\dcert>0$, and Lemma~\ref{lem:transfer} gives $\KGC\le1/(\ccert-\dcert)$. Numerically, $\eta_{\mathrm{cert}}=6.65785\times10^{-6}$ and $\sum_pw_p\tau_p=4.7464\ldots\times10^{-8}$: the tails contribute less than one percent of the error budget. \qed
 
 \subsection{Comparison with \texorpdfstring{$\gd$}{gamma-dagger}}
 We use no numerical quadrature; $\gd$ is defined by the integral in~\eqref{eq:gd-def}, as in the Lean package.
@@ -863,9 +879,9 @@ By Theorem~\ref{thm:cert} and Computation~\ref{comp:rat}(4), $\KGC\le(\ccert-\dc
 \subsection{How close the certificate is to its ceiling}
 By Proposition~\ref{prop:nogo}, $D(H)\le W(H)=\sum_p w_p W(h^{(p)})$. With the bounds of Remark~\ref{rem:W-tig}, Proposition~\ref{prop:phase-ceiling} for channel~$2$, and the weights (total $0.943311\ldots$ for the channels built from $\fsm$ and $0.056532\ldots$ for the reflected pair),
 \[
-  0.711968053 \;<\; \ccert-\dcert \;\le\; D(H) \;\le\; W(H) \;<\; 0.711975481 .
+  0.711967553 \;<\; \ccert-\dcert \;\le\; D(H) \;\le\; W(H) \;<\; 0.711975481 .
 \]
-So the certified slope is within $7.5\times10^{-6}$ of the ceiling, most of it the head sum $6.16\times10^{-6}$, which other weights and polynomials could lower. Any mixture of channels $(\fsm,P,Q)$ with $P(-1)=Q(-1)=1$, $(\ftig,-R,R)$ with $R(-1)=1$, and phase channels has $D(H)<0.712901282245$, so gives no bound below $1.40271$.
+Thus the certified slope lies within $8\times10^{-6}$ of the ceiling. The head allowance alone accounts for $6.65785\times10^{-6}$ of the error budget. Any mixture of channels $(\fsm,P,Q)$ with $P(-1)=Q(-1)=1$, $(\ftig,-R,R)$ with $R(-1)=1$, and phase channels has $D(H)<0.712901282245$, so gives no bound below $1.40271$.
 
 \subsection{Unimodular rounding maps}\label{sec:unimodular}
 The maps $\ftig$ and $\fsm$ take values in the closed unit disk, whereas those of~\cite{Haa87,HJM26} are unimodular. This is a convenience, not a restriction.
@@ -894,7 +910,7 @@ Integers $\mathrm{lo}\le\mathrm{hi}$ \emph{enclose} $x$ at scale $2^{-b}$ if $\m
 \begin{equation}\label{eq:dot-err}
   \Bigl|\sum_{i\in\mathcal{J}}X_iY_i-\sum_{i\in\mathcal{J}}\tilde X_i\tilde Y_i\Bigr|\;\le\;\sum_{i\in\mathcal{J}}|\tilde X_i|+\sum_{i\in\mathcal{J}}|\tilde Y_i|+|\mathcal{J}| .
 \end{equation}
-Computation~\ref{comp:sos} uses no rounding: the $\kappa_m$ are Gaussian integers.
+Computation~\ref{comp:sos} is exact. In each cell we encode the real and imaginary coefficient lists of $C_{i,j}$ and $S_{i,j}$ in base $B=2^{64}$. For two such lists $u,v$, the product of $\sum_{\ell=0}^{35}u_\ell B^\ell$ and $\sum_{\ell=0}^{35}v_\ell B^{35-\ell}$ has coefficient $\sum_{d=0}^{35-m}u_{d+m}v_d$ at $B^{35+m}$. Adding and subtracting these products gives the real and imaginary parts of $\kappa_m$ at this position. Since the inputs have magnitude at most $2^{25}$, each combined coefficient has magnitude at most $36^2\cdot4\cdot2^{50}<2^{63}$. Adding $2^{63}$ in every position puts all digits in $[0,B)$, so they can be read off exactly. The kernel checks~\eqref{eq:sos-cond} one row of $64$ cells at a time.
 
 \subsection{Laguerre integrals over the cells}\label{app:laguerre}
 By~\eqref{eq:hermite-polar} and~\eqref{eq:J-def},
@@ -908,7 +924,7 @@ The computations need $0\le\alpha\le18$, $0\le n\le250$, $0\le i<64$; since $s_i
   (n+1)\,b_{n+1,\alpha}(s)&=(2n+1+\alpha-s)\,b_{n,\alpha}(s)-(n+\alpha)\,b_{n-1,\alpha}(s),
 \end{aligned}
 \end{equation}
-which are run in interval arithmetic for $n=0,\dots,249$. (The Lean code works with $(-1)^nL_n^{(\alpha)}$.) Loss of precision is detected at the reductions to midpoints.
+which we run in interval arithmetic for $n=0,\dots,249$. In the code the Laguerre polynomial includes the factor $(-1)^n$ from~\eqref{eq:hermite-polar}. The kernel checks all $251$ degrees together for each of the $19\cdot64$ choices of $(\alpha,i)$. It verifies the midpoint $u$ at scale $2^{-608}$, the midpoint $\lfloor u/2^{416}\rfloor$ at scale $2^{-192}$, and the bound $|u|\le2^{676}$. In particular the coarser midpoint has magnitude at most $2^{260}$.
 
 \subsection{The overlaps of \texorpdfstring{$\ftig$}{f-tig}}\label{app:overlaps}
 By~\eqref{eq:I-lag}, each term of~\eqref{eq:mu-tiger} is
@@ -916,15 +932,93 @@ By~\eqref{eq:I-lag}, each term of~\eqref{eq:mu-tiger} is
   \Bigl|\sum_{i,j} \frac{c_{m+17,i,j}}{2^{24}}\, J_{n_1,|m|,i}\, J_{n_2,|1-m|,j}\Bigr|^2
   =\frac{2^{-48}\ \bigl|\sum_{i,j} c_{m+17,i,j}\, I_{n_1,|m|,i}\, I_{n_2,|1-m|,j}\bigr|^2}{\prod_{r=1}^{|m|}(n_1+r)\ \prod_{r=1}^{|1-m|}(n_2+r)} .
 \end{equation}
-The algorithm: (1) the integrals are reduced to midpoints $\tilde I_{n,\alpha,i}$ at scale $2^{-192}$; (2) for each $(m,n_1,n_2)$, the real and imaginary parts of $\sum_{i,j}c_{m+17,i,j}\tilde I_{n_1,|m|,i}\tilde I_{n_2,|1-m|,j}$ are computed exactly, with the error bound $\max|c|\cdot64(\sum_i|a_i|+\sum_j|b_j|)+\sum_{i,j}|c_{i,j}|$ from~\eqref{eq:dot-err}, at scale $2^{-384}$; (3) they are divided by $2^{216}$ with outward rounding (scale $2^{-168}$); (4) squared, added, and divided by $2^{256}\prod_{r=1}^{|m|}(n_1+r)\prod_{r=1}^{|1-m|}(n_2+r)$, which encloses the term~\eqref{eq:mu-term} at scale $2^{-128}$; (5) the terms are added with the signs $(-1)^m$. Computation~\ref{comp:mu} records that the algorithm does not fail and returns the table $(\mu_n^-,\mu_n^+)$.
+For a fixed mode $m$, write $a_i,b_j$ for the two sets of midpoints at scale $2^{-192}$ and $C_{ij}$ for either the real or the imaginary part of $c_{m+17,i,j}$. In the units of the integer product, \eqref{eq:dot-err} bounds the error of $\sum_{i,j}C_{ij}a_i b_j$ by
+\[
+  64\,\max_{i,j}|C_{ij}|\Bigl(\sum_i|a_i|+\sum_j|b_j|\Bigr)+\sum_{i,j}|C_{ij}|.
+\]
+We enlarge the integer sum by this amount in both directions and divide the endpoints by $2^{216}$, rounding outward. Including the factor $2^{-24}$ from the cell table, the resulting intervals are at scale $2^{-192}$. We square the two intervals, add them, and divide by $2^{256}$ times the denominator in~\eqref{eq:mu-term}. This gives an enclosure at scale $2^{-128}$. Summing first over $n_1+n_2=n-k_0(m)$ and then over the modes with signs $(-1)^m$ gives the table of Computation~\ref{comp:mu}.
+
+\emph{Packing several degrees in one integer.}
+The products here and in Appendix~\ref{app:smooth} differ only in precision. For example, replace $a_i$ by $\sum_{n_1=0}^{250}a_i(n_1)B^{n_1}$ in the double sum. Its coefficient at $B^{n_1}$ is the required product for that degree. With $B=2^{576}$, its absolute value is at most $64^2\,2^{25}\,(2^{260})^2=2^{557}<B/2$. For the finer midpoints we pack the second degree instead, using $B=2^{1408}$ and the bound $64^2\,2^{25}\,(2^{676})^2=2^{1389}<B/2$. Adding $B/2$ at each position makes every digit nonnegative and smaller than $B$. Each digit can therefore be recovered exactly by division and reduction modulo $B$. The kernel verifies the intermediate products as well as the final sums.
 
 \subsection{The energies of \texorpdfstring{$\fsm$}{f-sm}}\label{app:smooth}
-Let $d_1+d_2=2n+1$. The multi-indices of charge one with bidegree $(d_1,d_2)$ have $a_1+a_2=n+1$, $b_1+b_2=n$, and by Lemma~\ref{lem:smooth-hermite}
+Fix $0\le k\le250$ and put $E_d:=E_{\fsm}(2k+1-d,d)$. The head uses $0\le d\le D_k:=\min(2k+1,250-k)$. We compute the first $L_k+1$ entries individually, where
+\[
+   L_k:=\min\bigl(D_k,14+\lfloor k/3\rfloor\bigr).
+\]
+To enclose the rest, we use the fact that rotation redistributes energy within a total degree but preserves its sum.
+
+\emph{The coefficients before rotation.}
+For $0\le i\le k+1$, $0\le j\le k$, let
+\[
+   g_{ij}:=\frac1{k!}\bigl\langle\wick{z^{(i,\,j,\,k+1-i,\,k-j)}},\Tcell\bigr\rangle_{L^2(\gCC)} .
+\]
+By Lemma~\ref{lem:cell-hermite}, $g_{ij}=0$ unless $-17\le i-j\le18$. On this band put $m=i-j$, $n_1=\min(i,j)$ and $n_2=\min(k+1-i,k-j)$. Formula~\eqref{eq:I-lag} gives
+\[
+ g_{ij}=\frac{(-1)^{n_1+n_2}n_1!\,n_2!}{2^{24}k!}
+   \sum_{u,v=0}^{63}c_{m+17,u,v}\,I_{n_1,|m|,u}\,I_{n_2,|1-m|,v}.
+\]
+We enclose this sum as in Appendix~\ref{app:overlaps}, using the finer midpoints at scale $2^{-608}$. Dividing the integer endpoints by $2^{680}$ with outward rounding leaves $560$ fractional bits after accounting for $2^{-24}$. Since $n_1+n_2\le k$, the remaining divisor $k!/(n_1!n_2!)$ is an integer. The kernel checks integers $r_{ij},s_{ij}$ of magnitude at most $2^{520}$ against these enclosures, so that
+\[
+ |2^{512}\RePart g_{ij}-r_{ij}|\le1,\qquad
+ |2^{512}\ImPart g_{ij}-s_{ij}|\le1 .
+\]
+
+\emph{The individual energies.}
+Charge one forces $a_1+a_2=k+1$ and $b_1+b_2=k$. Set $p=a_2$ and $q=b_2$. By Lemma~\ref{lem:smooth-hermite},
 \begin{equation}\label{eq:energy-sm}
-  E_{\fsm}(d_1,d_2)=\sum_{\mathbf{a}}\frac{1}{\mathbf{a}!}\;\Bigl|\sum_{k=0}^{n+1}\sum_{l=0}^{n}\chi(a_1,a_2;k)\,\chi(b_1,b_2;l)\ t_{k,l}\Bigr|^2,
-  \qquad t_{k,l}:=\bigl\langle\wick{z^{(k,\,l,\,n+1-k,\,n-l)}},\,\Tcell\bigr\rangle ,
+ \begin{aligned}
+   E_d&=\frac1{k+1}\sum_{p+q=d}\binom{k+1}{p}\binom{k}{q}\,|A_{pq}|^2,\\
+   A_{pq}&=\sum_{i=0}^{k+1}\chi(k+1-p,p;i)
+                     \sum_{j=0}^k g_{ij}\,\chi(k-q,q;j),
+ \end{aligned}
 \end{equation}
-where $t_{k,l}$ is given by Lemma~\ref{lem:cell-hermite} and~\eqref{eq:I-lag} with $m=k-l$, $n_1=\min(k,l)$, $n_2=\min(n+1-k,n-l)$, without square roots. With $g_{k,l}:=t_{k,l}/n!$ (a cell sum divided by $2^{24}\binom{n_1+n_2}{n_1}\prod_{r=1}^{k_0(m)}(n_1+n_2+r)$) and $\mathcal{T}:=\sum_k\chi(a_1,a_2;k)\sum_lg_{k,l}\chi(b_1,b_2;l)$, the term of index $\mathbf{a}$ is $\binom{n+1}{a_1}\binom{n}{b_1}|\mathcal{T}|^2/(n+1)$. The algorithm: (1) the rational numbers $\chi$ are computed by their recurrences in $a_1$ and $a_2$ at scale $2^{-1024}$ and reduced to midpoints at scales $2^{-512}$ and $2^{-400}$; (2) the cell sums are enclosed as in steps (1)--(3) of Appendix~\ref{app:overlaps}, with midpoints at scale $2^{-608}$, products at scale $2^{-1216}$ and division by $2^{680}$, then divided and reduced to midpoints $\tilde g_{k,l}$ at scale $2^{-512}$; (3) the inner sums over $l$ are computed from midpoints with the error~\eqref{eq:dot-err} at scale $2^{-1024}$ and reduced to scale $2^{-400}$; (4) the outer sum over $k$ likewise, at scale $2^{-800}$, divided by $2^{512}$, encloses $\mathcal{T}$ at scale $2^{-288}$; (5) the squared modulus is multiplied by the binomials and divided by $(n+1)\,2^{448}$, which encloses the term at scale $2^{-128}$, and the terms are added. Computation~\ref{comp:energies} records the outcome.
+where $0\le p\le k+1$ and $0\le q\le k$. Indeed the normalization factor is $(k!)^2/((k+1-p)!\,p!\,(k-q)!\,q!)$.
+
+We form the coefficients in~\eqref{eq:beta-def} by successive multiplication by the two linear forms. Their coefficients are rounded toward zero at scale $2^{-768}$, and after each multiplication the result is rounded to the nearest multiple of $2^{-640}$. In units of $2^{-640}$ the error after $n$ factors is at most $8((5/4)^n-1)$. To see this, both linear forms have coefficient sum in absolute value at most $5/4$, even after rounding. Thus each step multiplies the preceding error by at most $5/4$ and adds at most $\tfrac12+2\cdot 2^{-128}(5/4)^{n-1}\le2$. Since $(5/4)^{251}\le2^{81}$, the integer coefficients have magnitude at most $2^{722}$ and error at most $2^{84}$.
+
+Each real or imaginary dot product in~\eqref{eq:energy-sm} thus multiplies a vector of integers of magnitude at most $2^{520}$ and error at most one by a vector of these coefficients. With at most $252$ terms, the integer dot product has magnitude at most $2^{1250}$ and error at most
+\[
+  252\bigl(2^{722}+(2^{520}+1)2^{84}\bigr)\le 2^{731}.
+\]
+Dividing the inner sum by $2^{752}$ and rounding to the nearest integer gives $400$ fractional bits, with error at most one and magnitude at most $2^{520}$, as required for the outer sum. For the latter we divide by $2^{240}$ and round to the nearest integer, obtaining $800$ fractional bits with error at most $2^{509}$. We enlarge the two components by this error and divide outward by $2^{512}$. After squaring and adding, multiplication by the binomial factors and outward division by $(k+1)2^{448}$ yield the summand at scale $2^{-128}$.
+
+As in Appendix~\ref{app:overlaps}, the kernel checks many values at once. For example, the inner sums for all $q$ occupy successive $1536$-bit positions of one integer. The size bounds keep these positions separate, even after adding the rounding offsets. The checks at degree $2k+1$ verify the coefficient recurrences, the inner products, and the partial sums over blocks of $p$ in~\eqref{eq:energy-sm}. Finally they test that each resulting interval for $d\le L_k$ lies in its proposed enclosure.
+
+\emph{The missing energy.}
+For a complex vector $x=(x_0,\dots,x_n)$ the change of variables in~\eqref{eq:beta-def} satisfies
+\[
+ \sum_{p=0}^n\binom np\left|\sum_{j=0}^n\chi(n-p,p;j)\,x_j\right|^2
+   =\sum_{j=0}^n\binom nj\,s_\eta^{2(n-j)}|x_j|^2 .
+\]
+Here is a direct proof. The case $n=0$ is immediate. At degree $n+1$, split the left side by Pascal's identity. Removing one factor of the first or the second linear form gives the two degree-$n$ sums with $x_j$ replaced, respectively, by
+\[
+  c_\theta x_{j+1}-s_\theta s_\eta x_j,\qquad
+  s_\theta x_{j+1}+c_\theta s_\eta x_j .
+\]
+Their squared moduli add to $|x_{j+1}|^2+s_\eta^2|x_j|^2$. The induction hypothesis and Pascal's identity now give the right side at degree $n+1$.
+
+Summing~\eqref{eq:energy-sm} over all $d$ counts each pair $(p,q)$ once. Applying the identity first to the $p$-sum and then to the $q$-sum gives
+\[
+  \sum_{d=0}^{2k+1} E_d
+    =\frac{1}{k+1}\sum_{i,j}
+         \binom{k+1}{i}\binom{k}{j}\,s_\eta^{2(2k+1-i-j)}|g_{ij}|^2 ,
+\]
+where the sum on the right can be restricted to the $36$ diagonals. In particular we need no rotated coefficients to evaluate the total.
+
+For an integer upper bound take $u_0=2^{192}$ and $u_{h+1}=\lceil s_\eta^2u_h\rceil$. Then $u_h\ge2^{192}s_\eta^{2h}$. With the same band restriction, put
+\[
+  M_k:=\left\lceil
+     \frac{\sum_{i,j}\binom{k+1}{i}\binom{k}{j}\,
+        u_{2k+1-i-j}\bigl((|r_{ij}|+1)^2+(|s_{ij}|+1)^2\bigr)}
+          {(k+1)2^{1088}}
+     \right\rceil .
+\]
+Thus $2^{128}\sum_d E_d\le M_k$, since $1088=2\cdot512+192-128$. Whenever $L_k<D_k$, the kernel checks
+\[
+  M_k-\sum_{d=0}^{L_k}e^-_{2k+1-d,d}\le 2^{90}.
+\]
+Every $E_d$ is nonnegative, so the left side bounds $2^{128}E_d$ for each $d>L_k$, even when the head uses only part of the degree. This proves the common enclosure $[0,2^{-38}]$. In all, $\sum_{k=0}^{250}(L_k+1)=10508$ entries use~\eqref{eq:energy-sm} directly and $\sum_{k=0}^{250}(D_k-L_k)=10660$ use the common enclosure. The final check compares these degree-by-degree enclosures with the table indexed by $(d_1,d_2)$.
 
 \subsection{The head}\label{app:head}
 All polynomials are taken modulo $X^{251}$. An integer polynomial $\widetilde F$ \emph{represents} $F$ at scale $2^{-b}$ with error $e$ if $\sum_{k\le250}|2^{b}[X^k]F-[X^k]\widetilde F|\le e$. For an integer polynomial $A$ and an integer $D\ge1$, $A\div D$ divides the coefficients by $D$, rounding toward zero; then
@@ -936,21 +1030,49 @@ All polynomials are taken modulo $X^{251}$. An integer polynomial $\widetilde F$
 Let $\widetilde F_1$ represent $F_1$ at scale $2^{-b_1}$ with error $e_1$, and $\widetilde F_2$ represent $F_2$ at scale $2^{-b_2}$ with error $e_2$. If $\lone{F_2}\le1$, then $\widetilde F_1\widetilde F_2$ represents $F_1F_2$ at scale $2^{-b_1-b_2}$ with error $2^{b_2}\,e_1+\lone{\widetilde F_1}\,e_2$.
 \end{lemma}
 
-For a channel with polynomial $P$ (that is, $P_p$ or $R_p$) and $Q:=XP^2$, the algorithm computes $\widetilde P$ at scale $2^{-80}$ and the powers $\widetilde Q_r$, $r\le16$, at scale $2^{-80}$, and evaluates $\sum_{j\le255}C_jQ^j$, with coefficients $C_j$ given at scale $2^{-128}$, by Horner's scheme in blocks of sixteen: $\mathcal{A}_{16}:=0$ and, for $\mathsf{b}=15,\dots,0$,
+The lemma follows by adding and subtracting $2^{b_2}\widetilde F_1F_2$ and using submultiplicativity of the $\ell^1$ norm. For the polynomial $P$ of a channel ($P_p$ or $R_p$), set $Q:=XP^2$. The algorithm rounds $P$ toward zero at scale $2^{-80}$, then forms $\widetilde Q_1=(X\widetilde P^2)\div2^{80}$ and successively multiplies by $\widetilde Q_1$, dividing by $2^{80}$ each time. This gives representations $\widetilde Q_r$ of $Q^r$ for $0\le r\le16$, with $\widetilde Q_0=2^{80}$. They have norm at most $2^{80}$ and error at most $9000$. Indeed $\widetilde P$ has error at most $16$, so the error in $\widetilde Q_1$ is at most $2\cdot16+251$ by Lemma~\ref{lem:fp-mult} and~\eqref{eq:trunc}. Each further multiplication adds at most $2\cdot16+2\cdot251$.
+
+We evaluate $\sum_{j=0}^{255}C_jQ^j$ by Horner's scheme in blocks of sixteen, padding the data with zeros. For inputs $\widetilde C_j$ at scale $2^{-128}$ set $\mathcal{A}_{16}=0$ and, for $\mathsf{b}=15,\dots,0$,
 \begin{equation}\label{eq:block-horner}
   \mathcal{A}_{\mathsf{b}}:=\Bigl(2^{48}\,\mathcal{A}_{\mathsf{b}+1}\,\widetilde Q_{16}+\sum_{r=0}^{15}\widetilde C_{16\mathsf{b}+r}\,\widetilde Q_r\Bigr)\div2^{128}.
 \end{equation}
-For $p\in\{3,4\}$ the data are $\widetilde C_j=\mu_j^-$ and the channel polynomial is $(\mathcal{A}_0\widetilde P)\div2^{80}$; for $p=2$ the data are integers $\tilde r_j$ at scale $2^{-80}$ computed from $3.14159265358979323846/4$ by the recurrence of $r_j$; for $p\in\{0,1,5\}$ the pairs $(d_1,d_2)$ of~\eqref{eq:head-sm} are sorted by the parity of $d_1$, the data being the $e^-_{d_1,d_2}$. The mixture is $\widetilde H:=(\sum_p\mathsf{w}_p\widetilde h^{(p)})\div10^{12}$ with $w_p=\mathsf{w}_p/10^{12}$. Polynomials are multiplied as integers by Kronecker substitution $X=2^{224}$ with balanced digits, which is exact since all coefficients are smaller than $2^{222}$.
+For the reflected pair $\widetilde C_j=\mu_j^-$ and the channel polynomial is $(\mathcal A_0\widetilde P)\div2^{80}$. The phase channel uses the same formula with the inputs $\tilde r_j$ at scale $2^{-80}$, so we omit the factor $2^{48}$ and divide by $2^{80}$ in~\eqref{eq:block-horner}. The $\tilde r_j$ start at $\lfloor 2^{80}\pi_-/4\rfloor$ and follow the recurrence of $r_j$ with downward rounding.
+
+For a smoothed channel, separate the even and odd values of $d_2$ in~\eqref{eq:head-sm}. The two families of inputs are
+\[
+  \widetilde C^{\mathrm{even}}_j=\sum_a e^-_{2j+1,2a}X^{3a},
+  \qquad
+  \widetilde C^{\mathrm{odd}}_j=\sum_a e^-_{2j,2a+1}X^{3a},
+\]
+where the sums range over the pairs in the table. The output is $(\mathcal A^{\mathrm{even}}_0\widetilde P)\div2^{80}-X\mathcal A^{\mathrm{odd}}_0$. This accounts for both the sign and the power of $X$ in~\eqref{eq:head-sm}.
+
+Finally $\widetilde H=(\sum_p\mathsf{w}_p\widetilde h^{(p)})\div10^{12}$ with $w_p=\mathsf{w}_p/10^{12}$. Kronecker substitution $X=2^{224}$ with balanced digits implements the polynomial arithmetic exactly. The coefficient bounds in the formal proof keep the magnitudes at most $2^{222}$ whenever the digits are read out.
 
 \begin{lemma}\label{lem:block-err}
-In~\eqref{eq:block-horner}, let $\mathsf{M}:=\sum_j\lone{\widetilde C_j}\le2^{128}$ and let $\mathsf{N}$ be the number of coefficients of the $\widetilde C_j$. Then $\lone{\mathcal{A}_{\mathsf{b}}}\le2^{80}$ for all $\mathsf{b}$, and $\mathcal{A}_0$ represents $\sum_jC_jQ^j$ at scale $2^{-80}$ with error at most $136170+\mathsf{N}$.
+In~\eqref{eq:block-horner} suppose that $\sum_j\lone{\widetilde C_j}\le 2^{128}$ and that $\widetilde C_j$ represents $C_j$ with error $\epsilon_j$ at scale $2^{-128}$. Then $\lone{\mathcal A_{\mathsf b}}\le2^{80}$ at every step, and $\mathcal A_0$ represents $\sum_j C_jQ^j$ at scale $2^{-80}$ with error at most
+\[
+    2^{-48}\sum_j\epsilon_j+16\cdot9251+9000 .
+\]
+For inputs at scale $2^{-80}$ the same statement holds with $2^{80}$ in the hypothesis and the factor $2^{-48}$ replaced by $1$.
 \end{lemma}
 
+\begin{proof}
+After each step the accumulator norm divided by $2^{80}$ is bounded by the sum of the norms of the inputs processed so far, divided by their scale factor. This follows by induction from~\eqref{eq:trunc} and $\lone{\widetilde Q_r}\le2^{80}$. By Lemma~\ref{lem:fp-mult}, propagating the previous accumulator adds at most $9000$ units of error per step, and the final division in that step adds at most $251$. The products of the inputs with the powers contribute their input errors rescaled to $2^{-80}$, plus at most $9000$ units in total by the same norm bound on the inputs.
+\end{proof}
+
 \begin{proposition}\label{prop:head-sound}
-Let $\tilde h^{(p)}_k$ be the numbers of Computation~\ref{comp:head}, defined with values $\nu_n$, $E(d_1,d_2)$ in the intervals of Computations~\ref{comp:mu} and~\ref{comp:energies}. Then each $\widetilde h^{(p)}$ represents $\sum_{k\le250}\tilde h^{(p)}_kX^k$ at scale $2^{-80}$ with error at most $293775$, and $\widetilde H$ represents $\sum_pw_p\sum_{k\le250}\tilde h^{(p)}_kX^k$ with error at most $294026$. Consequently~\eqref{eq:head-int} implies~\eqref{eq:head-all}.
+Let $\tilde h^{(p)}_k$ be as in Computation~\ref{comp:head}, with arbitrary choices in the intervals of Computations~\ref{comp:mu} and~\ref{comp:energies}. At scale $2^{-80}$, each $\widetilde h^{(p)}$ represents $\sum_{k\le250}\tilde h^{(p)}_k X^k$ with error at most $19\cdot10^{16}$. The mixture $\widetilde H$ represents $\sum_pw_p\sum_{k\le250}\tilde h^{(p)}_kX^k$ with error at most $19\cdot10^{16}+251$. Consequently~\eqref{eq:head-int} implies~\eqref{eq:head-all}.
 \end{proposition}
 
-Lemmas~\ref{lem:fp-mult} and~\ref{lem:block-err} follow from~\eqref{eq:trunc} and the submultiplicativity of the $\ell^1$ norm, and Proposition~\ref{prop:head-sound} from them and part~(a) of Computation~\ref{comp:head}; all three are proved in \path{Haagerup/FastHeadSound.lean}, with the less careful constants $1100000$ per channel and $1100251$ for the mixture, which also lie below the allowance $2\times10^6$ of~\eqref{eq:head-int}. The left-hand side of~\eqref{eq:head-int} without the allowance is smaller than the right-hand side by about $1.5\times10^{12}$ units.
+\begin{proof}
+For either parity of the energy table, Computation~\ref{comp:head}(a) gives the norm hypothesis of Lemma~\ref{lem:block-err}, and each entry contributes at most $2^{90}$ to the input error. Thus the error in each Horner sum is at most
+\[
+  21168\cdot2^{42}+16\cdot9251+9000 < 94\cdot10^{15} .
+\]
+For the reflected pair, the rescaled input error is at most $251\cdot2^{48}/2^{48}=251$. For the phase channel the kernel checks $\sum_j|\tilde r_j|\le2^{80}$. By~\eqref{eq:pi}, the initial error is at most $3025$ and the recurrence adds at most one unit per step, giving a total input error of at most $\sum_{j=0}^{250}(3025+j)<800000$. The same bound of $94\cdot10^{15}$ therefore applies to both of these Horner sums as well.
+
+The final multiplication by $\widetilde P$ and division by $2^{80}$ add at most $16+251$ units by Lemma~\ref{lem:fp-mult}. The error of a smoothed channel, at most $2\cdot94\cdot10^{15}+267$, therefore lies below $19\cdot10^{16}$. The weights form a convex combination, and rounding the mixture adds at most $251$ units. The center costs at most one more unit. Since $19\cdot10^{16}+252<2\cdot10^{17}$, the triangle inequality gives~\eqref{eq:head-all}.
+\end{proof}
 
 \subsection{Taylor models on the circle}\label{app:taylor}
 Computations~\ref{comp:reg} and~\ref{comp:mean} are checked on dyadic subintervals $[\sigma_0-\varepsilon,\sigma_0+\varepsilon]$ of $[0,1]$ (listed in \path{Haagerup/ContourChecks/}). A \emph{Taylor model} of $g$ is a quadruple of integers $(\mathfrak{a}_0,\mathfrak{a}_1,\mathfrak{a}_2;\mathfrak{r})$ with $|2^{64}g(\sigma_0+\varepsilon u)-(\mathfrak{a}_0+\mathfrak{a}_1u+\mathfrak{a}_2u^2)|\le\mathfrak{r}$ for $u\in[-1,1]$. Sums are termwise; products are truncated to degree two, the discarded terms, the remainders and the roundings being added to the remainder; a reciprocal of a model with positive lower bound $\mathfrak{a}_{\min}:=\mathfrak{a}_0-|\mathfrak{a}_1|-|\mathfrak{a}_2|-\mathfrak{r}$ is a proposed quadratic $\mathfrak{p}$ with the remainder $\lceil2^{64}(|\mathfrak{d}|+\mathfrak{t})/\mathfrak{a}_{\min}\rceil$, where $(\mathfrak{d};\mathfrak{t})$ is a model of $1-g\,2^{-64}\mathfrak{p}$. Positivity is certified only by a positive lower bound $\mathfrak{a}_{\min}$. For Computation~\ref{comp:reg}, the upper left entries and determinants of $I\pm\RePart\Gamma_p$ (with $\varrho=r_{\mathrm{reg},p}$) are checked to be positive.
@@ -962,25 +1084,29 @@ For Computation~\ref{comp:mean} and $p\in\{0,1,5\}$, with $\Gamma=\Gamma_p(t_\va
 and the sum over the partition is checked to be at most $\frac14\cdot3.14159265358979323846\cdot B_p$, which is less than $\frac\pi4B_p$. For $p\in\{2,3,4\}$, $\Gamma_p(t)$ is $\diag(\gamma,0)$ or $\diag(-\gamma,\gamma)$ with $\gamma=tP_2(t^2)$ or $tR_p(t^2)$, and the following lemma reduces everything to scalars.
 
 \begin{lemma}\label{lem:lambda-scalar}
-Let $\gamma=x+\ii y\in\C$ with $\gamma^2\ne1$ and $\beta>0$, and put $\upsilon_0:=1-x^2+y^2$, $\omega:=y^2/\upsilon_0$ and $\varsigma:=\upsilon_0+4x^2\omega$. For the scalar versions $\sZ$, $\sT$, $\sE$ of the quantities of Definition~\ref{def:schur}, $\sZ>0$ and $\sT>0$ hold if and only if
+Let $\gamma=x+\ii y\in\C$ and $\beta>0$. Put $\upsilon_0:=1-x^2+y^2$ and, when $\upsilon_0>0$, set $\omega:=y^2/\upsilon_0$ and $\varsigma:=\upsilon_0+4x^2\omega$. Suppose that
 \begin{equation}\label{eq:scalar-gates}
-  \upsilon_0>0,\qquad1-\beta\varsigma>0,\qquad1-2\beta-\omega+\beta^2\varsigma>0 ,
+  \upsilon_0>0,\qquad1-\beta\varsigma>0,\qquad1-2\beta-\omega+\beta^2\varsigma>0 .
 \end{equation}
-and then $\lambda_\beta(\gamma):=|1-\gamma^2|^2\,\sZ\,(\sT+\beta)\,(\sT+2\sE+\beta)=(1-\beta-\omega)(1+y^2-\beta\upsilon_0)/(1-\beta\varsigma)$. For $\Gamma=\diag(\gamma_1,\gamma_2)$ the pair $(\Gamma,\beta)$ is admissible if and only if~\eqref{eq:scalar-gates} holds for $\gamma_1$ and $\gamma_2$, and then $\Lambda_\beta(\Gamma)=16\beta^2\lambda_\beta(\gamma_1)\lambda_\beta(\gamma_2)$. Moreover $\lambda_\beta(-\gamma)=\lambda_\beta(\gamma)$, and for $\gamma=0$ the conditions reduce to $\beta<1$, with $\lambda_\beta(0)=1-\beta$.
+Write $\lambda_\beta(\gamma):=(1-\beta-\omega)(1+y^2-\beta\upsilon_0)/(1-\beta\varsigma)$.
+Then $(\diag(-\gamma,\gamma),\beta)$ is admissible and its Schur denominator is
+$16\beta^2\lambda_\beta(\gamma)^2$. If also $\beta<1$, then $(\diag(\gamma,0),\beta)$ is admissible with denominator $16\beta^2(1-\beta)\lambda_\beta(\gamma)$.
 \end{lemma}
 
-The proof is elementary algebra ($|1-\gamma^2|^2=\upsilon_0\varsigma$ and $\RePart\sA=1/\varsigma$), carried out in \path{Haagerup/TaylorHardySound.lean}. The computation checks that models of $\upsilon_0$, $1-\beta\varsigma$, $1-2\beta-\omega+\beta^2\varsigma$, $1-\beta-\omega$ and $1+y^2-\beta\upsilon_0$ have positive lower bounds, and bounds the integral by~\eqref{eq:leaf-int} as before.
+Indeed, $|1-\gamma^2|^2=\upsilon_0\varsigma>0$. In the $\gamma$ coordinate the second inequality gives $\sZ=1/\varsigma-\beta>0$, so that $\sT$ is defined. The third gives $\sT>0$ after clearing the positive denominators. Substitution in Definition~\ref{def:schur} gives the two formulas, as verified in \path{Haagerup/TaylorHardySound.lean}.
+
+The computation checks that models of $\upsilon_0$, $1-\beta\varsigma$, $1-2\beta-\omega+\beta^2\varsigma$, $1-\beta-\omega$ and $1+y^2-\beta\upsilon_0$ have positive lower bounds, and bounds the integral by~\eqref{eq:leaf-int} as before.
 
 \section{The Lean package}\label{app:lean}
 
-The ancillary directory \path{anc/} is a self-contained Lean~4 package which depends only on Mathlib (version \texttt{v4.36.0}, pinned together with the Lean toolchain). It proves Theorem~\ref{thm:main} without hypotheses; all certificate data are Lean literals in the source tree.
+The ancillary directory \path{anc/} is a self-contained Lean~4 package with Mathlib \texttt{v4.36.0} and a pinned toolchain. It proves Theorem~\ref{thm:main} without hypotheses. The sources include the certificate data and the procedures for generating intermediate values, each checked against its defining equations or inequalities.
 
 \subsection{The statement}
 \path{Haagerup/Statement.lean} defines \texttt{scalarOpt}~$A$ and \texttt{vectorOpt}~$A$ (the quantities $C(A)$ and $V(A)$, over unimodular scalars and over unit vectors of $\C^\iota$ for all finite types $\iota$), \texttt{IsBound}~$K$ ($V(A)\le K\,C(A)$ for every finite complex matrix $A$), \texttt{complexGrothendieckConstant} (the infimum of such $K$) and \texttt{gammaDagger} ($\int_0^{\pi/2}\cos^2t/\sqrt{1+\sin^2t}\,dt$). The six public theorems, in the namespace \texttt{Haagerup}, are (the first in \path{Haagerup/CertCheck.lean}, the others in \path{Haagerup.lean}):
 \begin{quote}\footnotesize\ttfamily
 theorem isBound\_cert : Statement.IsBound (1 / ((cCertQ : $\R$) - (deltaCertQ : $\R$)))\\[2pt]
 theorem certificate\_value :\\
-\hspace*{2em}1 / ((cCertQ : $\R$) - (deltaCertQ : $\R$)) = 10 \^{} 24 / 711968053274152967940951\\[2pt]
+\hspace*{2em}1 / ((cCertQ : $\R$) - (deltaCertQ : $\R$)) = 10 \^{} 24 / 711967553274152967940951\\[2pt]
 theorem isBound : Statement.IsBound (140456 / 100000 : $\R$)\\[2pt]
 theorem constant\_le : Statement.complexGrothendieckConstant $\le$ 140456 / 100000\\[2pt]
 theorem inv\_gammaDagger\_gt :\\
@@ -991,31 +1117,40 @@ theorem constant\_lt\_inv\_gammaDagger :\\
 Here \texttt{cCertQ} and \texttt{deltaCertQ} are $\ccert$ and $\dcert$ of~\eqref{eq:cert-consts} (\path{Haagerup/Parameters.lean}). The theorem \texttt{isBound\_cert} is the last assertion of Theorem~\ref{thm:cert}; the inequality $D(H)\ge\ccert-\dcert$ is not a separate Lean theorem, since the formal proof passes from Propositions~\ref{prop:head} and~\ref{prop:tails} directly to \texttt{isBound\_cert} by \texttt{convex\_transfer\_head}. The theorem \texttt{certificate\_value} evaluates $1/(\ccert-\dcert)$, and the last four theorems are Theorem~\ref{thm:main}.
 
 \subsection{The files}
-The Lean files correspond to the article as follows; each file begins with a description naming the items of the article that it formalizes, and \path{README.md} gives the same correspondence.
+The following files connect the statements in the paper with the proofs and calculations in the package.
 \begin{itemize}\raggedright
   \item \path{Haagerup/Transfer.lean}: Lemma~\ref{lem:transfer} (\texttt{transfer}), the series~\eqref{eq:bivar-kernel} and Lemma~\ref{lem:banded}, and the Cauchy--Schwarz step of Lemma~\ref{lem:hardy} (\texttt{hardy\_tail}).
   \item \path{Haagerup/GaussianCore.lean}, \path{Haagerup/ChaosRealise.lean}: Section~\ref{sec:prelim}, Lemmas~\ref{lem:lift} and~\ref{lem:proj}, Proposition~\ref{prop:channel} (\texttt{DiskKernel.dominated}), Lemmas~\ref{lem:smooth-basic}, \ref{lem:smooth-hermite} and~\ref{lem:phase-energy}.
   \item \path{Haagerup/CellMap.lean}, \path{Haagerup/CellHermite.lean}: Lemmas~\ref{lem:cell-basic}, \ref{lem:sos}, \ref{lem:cell-hermite}, \ref{lem:anti}, Proposition~\ref{prop:mu}, and the energy formula~\eqref{eq:energy-sm} (\texttt{smoothed\_energy\_eq}).
-  \item \path{Haagerup/CellOverlapCore.lean}, \path{Haagerup/CellOverlap.lean}, \path{Haagerup/Smoothed*.lean}: soundness of the algorithms of Appendices~\ref{app:laguerre}--\ref{app:smooth} (\texttt{lagTable1024\_sound}, \texttt{mem\_muTigOf}, \texttt{smoothedRowsCheck\_table\_sound}).
+  \item \path{Haagerup/CellPacking.lean} and \path{Haagerup/PackedDot.lean} implement the exact integer calculation for Computation~\ref{comp:sos}. The theorem \texttt{CellPacking.total\_eq} identifies the packed calculation with the left side of~\eqref{eq:sos-cond}.
+  \item \path{Haagerup/CellOverlapCore.lean} and \path{Haagerup/LagCertificate.lean} justify the Laguerre recurrences and the two midpoint scales. The files \path{Haagerup/ModePacking.lean} and \path{Haagerup/SmoothPacking.lean} identify the packed products with the sums over cells. The files \path{Haagerup/Tiger*.lean} check the contributions of the reflected pair and their signed sum.
+  \item \path{Haagerup/ChiGamma.lean}, \path{Haagerup/ChiProduct.lean}, \path{Haagerup/ChiEnergy.lean} and \path{Haagerup/SmoothedEnergy.lean} bound the errors in the two matrix products and the individual energies. The total energy identity is \texttt{smoothed\_energy\_total} in \path{Haagerup/ChiIsometry.lean}. The files \path{Haagerup/ChiMass.lean} and \path{Haagerup/ChiResidual.lean} turn it into the common enclosure for the remaining entries.
+  \item \path{Haagerup/ChiBatch.lean} verifies the division of the calculation into blocks. The degree checks and the comparison with the table enter \texttt{ChiPacked.table\_sound} in \path{Haagerup/ChiTable.lean}. The two certified tables meet in \path{Haagerup/VerifiedOverlaps.lean} (\texttt{tig\_mu\_ok} and \texttt{tcell\_rows\_ok}).
   \item \path{Haagerup/SchurGaussian.lean}: Lemma~\ref{lem:schur} (\texttt{norm\_HholPair\_sq\_le}).
   \item \path{Haagerup/SchurHardy.lean}, \path{Haagerup/TaylorHardySound.lean}, \path{Haagerup/ContourChecks/}: Lemmas~\ref{lem:kerpos}--\ref{lem:six-corr} and~\ref{lem:symm}, the continuation and Parseval steps of Lemma~\ref{lem:hardy}, the Taylor models of Appendix~\ref{app:taylor}, the mean-square bounds of Proposition~\ref{prop:tails} (\texttt{hardy\_smoothed\_channel\_tm}, \texttt{hardy\_phase\_channel\_tm}, \texttt{hardy\_anti\_channel\_tm}), and the twelve checks of Computations~\ref{comp:reg} and~\ref{comp:mean}.
   \item \path{Haagerup/HeadCheck.lean}, \path{Haagerup/FastHeadSound.lean}: Computation~\ref{comp:head} and Appendix~\ref{app:head}, and the combination of head and tails (\texttt{convex\_transfer\_head}).
   \item \path{Haagerup/GammaDagger.lean}: Lemma~\ref{lem:gd-upper} (\texttt{gammaDagger\_bounds}).
   \item \path{Haagerup/CertCheck.lean}, \path{Haagerup/Parameters.lean}, \path{Haagerup/Data/}: the parameters of Table~\ref{tab:cert}, the cell tables with their witnesses, the tables of Computations~\ref{comp:mu} and~\ref{comp:energies}, and the assembly (\texttt{isBound\_cert}).
   \item \path{Haagerup/RealOpaque.lean}: no mathematical content; it keeps the arithmetic operations of $\R$ irreducible for Lean's elaborator, which only changes how definitions are unfolded during elaboration.
-  \item \path{HaagerupKernel/}: the executable checkers, which do not import Mathlib. \path{Axioms.lean}, \path{native.txt}, \path{check_axioms.py}: the axiom report and the list of the four \texttt{native\_decide} facts. \path{README.md}, \path{LICENSE} (Apache License~2.0 for the code and scripts; the article is licensed separately, through arXiv).
+  \item \path{HaagerupKernel/} contains integer arithmetic and interval checkers that can be evaluated without Mathlib. The files \path{Axioms.lean} and \path{check_axioms.py} audit the dependencies of the proofs. The license for the code and scripts is Apache~2.0 (\path{LICENSE}).
   \item \path{scripts/}: recomputations of the finite computations (\path{01_certificate_arithmetic.py}, \path{02_gamma_dagger.py}, \path{03_cell_maps.py}, \path{04_overlaps.py}, \path{05_head.py}, \path{06_tails.py}) and of the alternating sums of Remark~\ref{rem:W-tig} and Section~\ref{sec:remarks} (\path{07_alternating_sums.py}), with a driver, recorded outputs and a \path{README.md}. Scripts 01, 02, 03, 05 and 07 use exact arithmetic for the rational parts; 04 and 06 use floating point without rigorous error control. The scripts are not part of the proof.
 \end{itemize}
-With the pinned toolchain, \texttt{lake exe cache get} and \texttt{lake build} check the proof, and \texttt{lake env lean Axioms.lean} prints the axioms used; the build takes between twenty minutes and one hour, mostly in \path{Haagerup/Data/OverlapData.lean}, and 16\,GB of memory suffice.
+To check the proof with the pinned toolchain, run \texttt{lake exe cache get} and \texttt{lake build} in \path{anc/}.
 
 \subsection{What is trusted}
-The axiom report lists Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and four facts established by \texttt{native\_decide}, that is, by Lean's evaluator rather than its kernel, each asserting that a closed Boolean expression evaluates to \texttt{true}: \texttt{tig\_sos\_ok} and \texttt{tcell\_sos\_ok} (Computation~\ref{comp:sos}), \texttt{tig\_mu\_ok} (Computation~\ref{comp:mu}) and \texttt{tcell\_rows\_ok} (Computation~\ref{comp:energies}). Everything else, including \texttt{head\_sum\_ok}, the twelve checks \texttt{reg0\_ok}--\texttt{reg5\_ok}, \texttt{mean0\_ok}--\texttt{mean5\_ok} and all rational comparisons, is checked by the kernel.
+Lean's kernel checks all eight computations. It verifies large tables one piece at a time by reducing closed integer expressions with \texttt{decide +kernel}. Auxiliary programs can supply intermediate values, but every such value used in the proof must pass the corresponding equality or inequality check.
+
+The command
+\begin{quote}\ttfamily
+lake env lean Axioms.lean | python3 check\_axioms.py
+\end{quote}
+checks the axiom report for all six public theorems and the supporting certificates listed in \path{Axioms.lean}. The only permitted axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It also requires \path{native.txt} to be empty. No result of \texttt{native\_decide} is assumed.
 
 \subsection{Differences between the paper and the formalization}
 The transfer lemma is stated with a center $c$ and residual bound $\delta<c$, concluding $\texttt{IsBound}\,(1/(c-\delta))$: Lemma~\ref{lem:transfer} combined with~\eqref{eq:budget-split}. $\Theta_{F,G}[\Gamma]$ is \texttt{HholPair}, the $\Gamma_p(t)$ are instances of \texttt{RtGen}, $\Lambda_\beta$ is \texttt{gaussDenominator}, and $\Om$ is replaced by the conclusion of Lemma~\ref{lem:kerpos} (\texttt{KerPos}). The smoothing~\eqref{eq:smooth-map} integrates over $\gCC$ with an unused coordinate. Lemma~\ref{lem:adm-omega} is not formalized: the formal Lemma~\ref{lem:schur} assumes only $\beta>0$ and $\sZ,\sT$ positive definite. Lemma~\ref{lem:proj} is the private lemma \texttt{map\_pairProj}; \texttt{phase\_bivarKernel\_eq} is stated for $Q=0$ only; the formal \texttt{energy} sums over all multi-indices of the bidegree (equivalent by Lemma~\ref{lem:charge}); in Lemma~\ref{lem:maxprinc} the formal proof uses the maximum modulus principle for $\exp(\pm v^{\mathsf{T}}\Gamma(t)v)$; the Laguerre polynomials carry the sign $(-1)^n$. Propositions~\ref{prop:nogo}, \ref{prop:phase-ceiling} and~\ref{prop:unimodular} and the numerical values of Remark~\ref{rem:W-tig} and Section~\ref{sec:remarks} are not formalized.
 
 \section*{Use of AI tools}
-This work was carried out with substantial assistance from large language model systems: Claude (Anthropic), GPT (OpenAI), and Gemini (Google). Working under the author's direction, these systems contributed to the proof strategy, to the numerical search for the certificate, to the Lean formalization, and to the text of this paper. For this reason the correctness of the result was not left to depend on reading alone: every step of the proof of Theorem~\ref{thm:main}, including the eight finite computations of Section~\ref{sec:computations}, is formalized in Lean~4 with Mathlib (Appendix~\ref{app:lean}). Lean's kernel checks all of it except four Boolean facts (Computations~\ref{comp:sos}--\ref{comp:energies}), which are evaluated by Lean's compiled evaluator through \texttt{native\_decide}; that the outcome of each computation implies the mathematical statement in which it is used is itself proved in Lean and checked by the kernel. The formal theorem has no hypotheses and depends only on Lean's three standard axioms and these four facts. The search that produced the certificate is not part of the proof; it was carried out in the development \url{https://github.com/agalatan/grothendieck-lean}~\cite{Gal26}, which also records the history of this work. AI systems are not authors of this paper; the author takes full responsibility for its content.
+This work was carried out with substantial assistance from large language model systems: Claude (Anthropic), GPT (OpenAI), and Gemini (Google). Working under the author's direction, these systems contributed to the proof strategy, to the numerical search for the certificate, to the Lean formalization, and to the text of this paper. Every step of the proof of Theorem~\ref{thm:main}, including the eight finite computations of Section~\ref{sec:computations}, is formalized in Lean~4 with Mathlib. Appendix~\ref{app:lean} describes how to verify the proofs and audit their axioms. The numerical search that produced the certificate is independent of its verification and is recorded in \url{https://github.com/agalatan/grothendieck-lean}~\cite{Gal26}. AI systems are not authors of this paper; the author takes full responsibility for its content.
 
 {\footnotesize
 \begin{thebibliography}{99}

@@ -75,8 +75,8 @@ def w5Sparse : Nat := 350873570
 
 /-- The numerator of the centre `c_cert = 711974258589 / 10^12` (`Haagerup.cCertQ`). -/
 def cCertNum : Nat := 711974258589
-/-- The numerator of the head cap `η_cert = 6157850 / 10^12` (`Haagerup.headCapCertQ`). -/
-def headCapNum : Nat := 6157850
+/-- The numerator of the head cap `η_cert = 6657850 / 10^12` (`Haagerup.headCapCertQ`). -/
+def headCapNum : Nat := 6657850
 
 /-- Computation 4 (head) of the article, parts (a) and (b): the checker `fastHeadOK` returns `true` on the two
 tables and the parameters of the certificate. The proof is an evaluation in Lean's kernel. -/

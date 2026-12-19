@@ -33,7 +33,7 @@
   1.40456 * 0.711958683 = 0.99998868779448  (140456 * 711958683 = 99998868779448)
   [ok] (exact) 1.40456 * 0.711958683 < 1, hence 1.40456 < 1/gamma-dagger
   [ok] (exact) 1.4045758 < 1/0.711958683 = 1.404575888851... and 1/0.711958633 = 1.404575987492... < 1.4045760, hence 1.4045758 < 1/gamma-dagger < 1.4045760
-  [ok] (exact) the certified slope c - delta exceeds the upper bound of gamma-dagger (c - delta - upper = 9.370547e-06)
+  [ok] (exact) the certified slope c - delta exceeds the upper bound of gamma-dagger (c - delta - upper = 8.870547e-06)
 
 (c) Haagerup's bound of 1987, for orientation (floating point, mpmath, 50 digits)
 ---------------------------------------------------------------------------------

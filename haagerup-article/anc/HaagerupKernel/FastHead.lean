@@ -60,8 +60,10 @@ open HaagerupKernel
 
 /-! ### 1. Scales and Kronecker base constants -/
 
-/-- `2^48`: the ratio of the scales `2^128` and `2^80`, and the bound for the lengths of the table intervals. -/
+/-- `2^48`: the ratio of the scales `2^128` and `2^80`, and the width bound for reflected overlaps. -/
 def D48N : Nat := Nat.pow 2 48
+/-- `2^90`: allowed width of each smoothed energy enclosure, at scale `2^128`. -/
+def D90N : Nat := Nat.pow 2 90
 /-- `2^80`: the scale of the fixed-point polynomials. -/
 def D80N : Nat := Nat.pow 2 80
 /-- `2^128`: the scale of the tables of overlaps and energies (the scale `HaagerupKernel.D`). -/
@@ -69,6 +71,8 @@ def D128N : Nat := Nat.pow 2 128
 
 /-- `2^48` as an integer. -/
 def D48I : Int := Int.ofNat D48N
+/-- `2^90` as an integer. -/
+def D90I : Int := Int.ofNat D90N
 /-- `2^80` as an integer. -/
 def D80I : Int := Int.ofNat D80N
 /-- `2^128` as an integer. -/
@@ -284,11 +288,11 @@ def revL {α : Type} : List α → List α → List α
   Nat.sub base (Nat.mul 3 (Nat.div m 2))
 
 /-- Tail-recursive validation of one row of `tcellRows`: exact `n = expN, expN+2, ...`,
-exact length `len`, `0 ≤ iv.lo ≤ D128`, `iv.hi - iv.lo ≤ D48`, accumulating `∑ iv.lo`. -/
+exact length `len`, `0 ≤ iv.lo ≤ D128`, `iv.hi - iv.lo ≤ D90`, accumulating `∑ iv.lo`. -/
 def checkEntries : Nat → Nat → List (Nat × Ival) → Nat → Option Nat
   | _, 0, [], tot => some tot
   | expN, len + 1, (n, iv) :: es, tot =>
-    if Nat.beq n expN && iLe 0 iv.lo && iLe iv.lo D128I && iLe (iSub iv.hi iv.lo) D48I then
+    if Nat.beq n expN && iLe 0 iv.lo && iLe iv.lo D128I && iLe (iSub iv.hi iv.lo) D90I then
       checkEntries (Nat.add expN 2) len es (Nat.add tot (toNat0 iv.lo))
     else none
   | _, _, _, _ => none
@@ -512,9 +516,9 @@ def tigMu128Acc : List Ival → List Int → List Int
 
 /-! ### 8. Complete 6-channel head residual checker -/
 
-/-- The allowance `2 × 10^6`, in units of `2^-80`, for the total rounding error of the fixed-point algorithm in the
+/-- The allowance `2 × 10^17`, in units of `2^-80`, for the total enclosure and rounding error of the fixed-point algorithm in the
 inequality (5.5) of the article. -/
-def errBudget80 : Int := 2000000
+def errBudget80 : Int := 200000000000000000
 
 /-- The checker of Computation 4 (head) of the article.
 
@@ -526,7 +530,7 @@ the weights are `w0 / wDen`, …, `w5 / wDen`; the centre is `cNum / cDen` and t
 `fastHeadOK … = true` if and only if the following two conditions hold.
 
 * The data are well formed: `rows` has the rows `d₂ = 0, …, 167` in this order, each with the expected indices
-  `d₁`, with lower endpoints in `[0, 2^128]`, intervals of length at most `2^48`, and sum of the lower endpoints
+  `d₁`, with lower endpoints in `[0, 2^128]`, intervals of length at most `2^90`, and sum of the lower endpoints
   at most `2^128` (`checkRowsShape`); `tigMu` has `251` entries with intervals of length at most `2^48` and sum of
   the absolute values of the lower endpoints at most `2^128` (`checkTigMu`); the sum of the numbers `haagMu80` is at
   most `2^80`; each sparse list passes `checkSparse`; `1 ≤ wDen ≤ 2^80` and the weights sum to `wDen`;

@@ -3,7 +3,7 @@ Copyright (c) 2026 Alin Galatan. Released under Apache 2.0 license as described 
 Authors: Alin Galatan
 -/
 import HaagerupKernel.FastHead
-import Haagerup.CellOverlap
+import Haagerup.CellOverlapCore
 
 /-!
 # Soundness of the head computation
@@ -35,8 +35,12 @@ head bound with the tail bounds: Lemma 3.2 (transfer) in the form used for Theor
 7. The three kinds of channels (`kronRep_evalSmoothed`, `kronRep_eval1D_haag`, `kronRep_eval1D_tig`).
 8. The mixture and the theorems `head_residual_of_fastHeadOK` and `convex_transfer_head`.
 
-The error constants are `1100000` for each channel and `1100251` for the mixture, larger than the constants
-`293775` and `294026` of Proposition A.3 and below the allowance `2 × 10⁶` (`errBudget80`) of (5.5).
+The smoothed energy table allows intervals of width `2^90` at scale `2^128`.
+The width bound corresponds to `2^42` units at the head scale `2^-80`.
+Each of the even and odd Horner sums has error at most `94 × 10¹⁵`, since
+`21168 × 2^42 + 16 × 9251 + 9000 < 94 × 10¹⁵`. The bound for each channel is
+`19 × 10¹⁶`, with 251 more units for the mixture and one for the centre.
+All of these fit in the allowance `2 × 10¹⁷` of `errBudget80`.
 -/
 
 set_option warningAsError true
@@ -1318,8 +1322,8 @@ private lemma kronRep_hornerD128 {Q : ℝ[X]} {qows16 : List ℤ} {q16 : ℤ}
     (hrep : ∀ k < xs.length, kronRep D128N (Ms.getD k 0) (Es.getD k 0) (Cs.getD k 0) (xs.getD k 0))
     (hM0 : ∀ k < xs.length, 0 ≤ Ms.getD k 0)
     (hMtot : ∑ k ∈ range xs.length, Ms.getD k 0 ≤ (D128N : ℝ))
-    (hEtot : ∑ k ∈ range xs.length, Es.getD k 0 ≤ 21168 * (D48N : ℝ)) :
-    kronRep D80N (D80N : ℝ) 200000
+    (hEtot : ∑ k ∈ range xs.length, Es.getD k 0 ≤ 21168 * (D90N : ℝ)) :
+    kronRep D80N (D80N : ℝ) 94000000000000000
       (∑ k ∈ range xs.length, Cs.getD k 0 * Q ^ k)
       (hornerD128 qows16 q16 (chunk16Rev 16 xs []) 0) := by
   let zip4 : List (ℤ × ℝ[X] × ℝ × ℝ) :=
@@ -1378,7 +1382,7 @@ private lemma kronRep_hornerD128 {Q : ℝ[X]} {qows16 : List ℤ} {q16 : ℤ}
     simp only [List.map_nil, List.sum_nil, add_zero]
     rw [hzip_Ms, list_sum_eq_range Ms, hM]
     exact hMtot
-  have hEsum_ch : (chunks.map fun b => (b.map fun t => t.2.2.2).sum).sum ≤ 21168 * (D48N : ℝ) := by
+  have hEsum_ch : (chunks.map fun b => (b.map fun t => t.2.2.2).sum).sum ≤ 21168 * (D90N : ℝ) := by
     rw [chunk16RevG_sum_eq (fun t => t.2.2.2) 16 zip4 [] (by omega)]
     simp only [List.map_nil, List.sum_nil, add_zero]
     rw [hzip_Es, list_sum_eq_range Es, hE]
@@ -1581,8 +1585,10 @@ private lemma kronRep_hornerD128 {Q : ℝ[X]} {qows16 : List ℤ} {q16 : ℤ}
   refine hfinal.mono ?_ ?_
   · rw [zero_add, div_le_iff₀ hD48R, ← hDmul]; exact hMsum_ch
   · have hcl : (chunks.length : ℝ) ≤ 16 := by exact_mod_cast hch_cnt
-    have hEdiv : (chunks.map fun b => (b.map fun t => t.2.2.2).sum).sum / (D48N : ℝ) ≤ 21168 := by
-      rw [div_le_iff₀ hD48R]; exact hEsum_ch
+    have hEdiv : (chunks.map fun b => (b.map fun t => t.2.2.2).sum).sum / (D48N : ℝ) ≤ 21168 * 2^42 := by
+      rw [div_le_iff₀ hD48R, mul_assoc,
+        show (2:ℝ)^42 * D48N = D90N by norm_num [D48N, D90N]]
+      exact hEsum_ch
     have hMdiv : (chunks.map fun b => (b.map fun t => t.2.2.1).sum).sum / (D128N : ℝ) ≤ 1 :=
       (div_le_one hD128R).2 hMsum_ch
     linarith
@@ -2127,7 +2133,7 @@ private lemma checkEntries_spec {expN len : ℕ} {es : List (ℕ × Ival)} {tot 
       (es.getD j (0, zeroI)).1 = expN + 2 * j ∧
       0 ≤ (es.getD j (0, zeroI)).2.lo ∧
       (es.getD j (0, zeroI)).2.lo ≤ D128I ∧
-      (es.getD j (0, zeroI)).2.hi - (es.getD j (0, zeroI)).2.lo ≤ D48I) ∧
+      (es.getD j (0, zeroI)).2.hi - (es.getD j (0, zeroI)).2.lo ≤ D90I) ∧
     tot' = tot + ∑ j ∈ range len, toNat0 (es.getD j (0, zeroI)).2.lo := by
   induction len generalizing expN es tot with
   | zero =>
@@ -2246,15 +2252,15 @@ private lemma kronRepDeg_to_kronRep {deg S : ℕ} {M err : ℝ} {F : ℝ[X]} {z 
   exact ⟨Q, fun j hj => hs j (by omega), hev, hm, he⟩
 
 private lemma kronRepDeg_const_mem {deg : ℕ} (hd : 1 ≤ deg) {v : ℝ} {iv : Ival}
-    (hlo0 : 0 ≤ iv.lo) (hwid : iv.hi - iv.lo ≤ D48I) (hmem : mem v iv) :
-    kronRepDeg deg D128N (toNat0 iv.lo : ℝ) (D48N : ℝ)
+    (hlo0 : 0 ≤ iv.lo) (hwid : iv.hi - iv.lo ≤ D90I) (hmem : mem v iv) :
+    kronRepDeg deg D128N (toNat0 iv.lo : ℝ) (D90N : ℝ)
       (Polynomial.C v) (Int.ofNat (toNat0 iv.lo)) := by
   have hlo_eq : (toNat0 iv.lo : ℤ) = iv.lo := toNat0_eq hlo0
   have hloR : (toNat0 iv.lo : ℝ) = (iv.lo : ℝ) := by exact_mod_cast hlo_eq
-  have herr : |v * (D128N : ℝ) - (iv.lo : ℝ)| ≤ (D48N : ℝ) := by
+  have herr : |v * (D128N : ℝ) - (iv.lo : ℝ)| ≤ (D90N : ℝ) := by
     obtain ⟨h1, h2⟩ := hmem
     rw [← D128_eq_D] at h1 h2
-    have hwidR : (iv.hi : ℝ) - (iv.lo : ℝ) ≤ (D48N : ℝ) := by exact_mod_cast hwid
+    have hwidR : (iv.hi : ℝ) - (iv.lo : ℝ) ≤ (D90N : ℝ) := by exact_mod_cast hwid
     rw [abs_le]; constructor <;> linarith
   refine ⟨Polynomial.C iv.lo, fun j hj => by rw [coeff_C, ite_eq_right (by omega)],
     by rw [eval_C, Int.ofNat_eq_natCast, hlo_eq], ?_, ?_⟩
@@ -2275,17 +2281,17 @@ private lemma kronRepDeg_const_mem {deg : ℕ} (hd : 1 ≤ deg) {v : ℝ} {iv : 
 
 private lemma kronRepDeg_B3_add {d : ℕ} (hd : d + 3 ≤ 251)
     {F_old : ℝ[X]} {v : ℝ} {b_old : ℕ} {iv : Ival} {M_old E_old : ℝ}
-    (hlo0 : 0 ≤ iv.lo) (hwid : iv.hi - iv.lo ≤ D48I) (hmem : mem v iv)
+    (hlo0 : 0 ≤ iv.lo) (hwid : iv.hi - iv.lo ≤ D90I) (hmem : mem v iv)
     (hold : kronRepDeg d D128N M_old E_old F_old (Int.ofNat b_old)) :
-    kronRepDeg (d + 3) D128N (M_old + (toNat0 iv.lo : ℝ)) (E_old + (D48N : ℝ))
+    kronRepDeg (d + 3) D128N (M_old + (toNat0 iv.lo : ℝ)) (E_old + (D90N : ℝ))
       (Polynomial.C v + Polynomial.X ^ 3 * F_old) (Int.ofNat (b_old * B3N + toNat0 iv.lo)) := by
   obtain ⟨Q_old, hs, hev, hm, he⟩ := hold
   have hlo_eq : (toNat0 iv.lo : ℤ) = iv.lo := toNat0_eq hlo0
   have hloR : (toNat0 iv.lo : ℝ) = (iv.lo : ℝ) := by exact_mod_cast hlo_eq
-  have herr : |v * (D128N : ℝ) - (iv.lo : ℝ)| ≤ (D48N : ℝ) := by
+  have herr : |v * (D128N : ℝ) - (iv.lo : ℝ)| ≤ (D90N : ℝ) := by
     obtain ⟨h1, h2⟩ := hmem
     rw [← D128_eq_D] at h1 h2
-    have hwidR : (iv.hi : ℝ) - (iv.lo : ℝ) ≤ (D48N : ℝ) := by exact_mod_cast hwid
+    have hwidR : (iv.hi : ℝ) - (iv.lo : ℝ) ≤ (D90N : ℝ) := by exact_mod_cast hwid
     rw [abs_le]; constructor <;> linarith
   let Q' : ℤ[X] := Polynomial.C iv.lo + Polynomial.X ^ 3 * Q_old
   refine ⟨Q', ?_, ?_, ?_, ?_⟩
@@ -2416,8 +2422,8 @@ private lemma packRowsNat_kronRep_go (μ : ℕ × ℕ → ℝ) :
         kronRepDeg (251 - 3 * (rem / 2)) D128N (MO.getD j 0) (EO.getD j 0)
           (OPolyFrom μ (rem / 2) j) (Int.ofNat (ev.getD j 0))) →
       (∑ j ∈ range od.length, ME.getD j 0) + (∑ j ∈ range ev.length, MO.getD j 0) = (tot : ℝ) →
-      (∀ j < od.length, EE.getD j 0 = (((250 - j) / 3 + 1 - (rem + 1) / 2 : ℕ) : ℝ) * (D48N : ℝ)) →
-      (∀ j < ev.length, EO.getD j 0 = (((249 - j) / 3 + 1 - rem / 2 : ℕ) : ℝ) * (D48N : ℝ)) →
+      (∀ j < od.length, EE.getD j 0 = (((250 - j) / 3 + 1 - (rem + 1) / 2 : ℕ) : ℝ) * (D90N : ℝ)) →
+      (∀ j < ev.length, EO.getD j 0 = (((249 - j) / 3 + 1 - rem / 2 : ℕ) : ℝ) * (D90N : ℝ)) →
       let (evF, odF) := packRowsNat rs ev od
       evF.length = 250 ∧ odF.length = 251 ∧
       ∃ (ME' EE' MO' EO' : List ℝ),
@@ -2427,8 +2433,8 @@ private lemma packRowsNat_kronRep_go (μ : ℕ × ℕ → ℝ) :
         (∀ j < 250, 0 ≤ MO'.getD j 0 ∧
           kronRepDeg 251 D128N (MO'.getD j 0) (EO'.getD j 0) (OPolyFrom μ 0 j) (Int.ofNat (evF.getD j 0))) ∧
         (∑ j ∈ range 251, ME'.getD j 0) + (∑ j ∈ range 250, MO'.getD j 0) ≤ (D128N : ℝ) ∧
-        (∀ j < 251, EE'.getD j 0 = (((250 - j) / 3 + 1 : ℕ) : ℝ) * (D48N : ℝ)) ∧
-        (∀ j < 250, EO'.getD j 0 = (((249 - j) / 3 + 1 : ℕ) : ℝ) * (D48N : ℝ)) := by
+        (∀ j < 251, EE'.getD j 0 = (((250 - j) / 3 + 1 : ℕ) : ℝ) * (D90N : ℝ)) ∧
+        (∀ j < 250, EO'.getD j 0 = (((249 - j) / 3 + 1 : ℕ) : ℝ) * (D90N : ℝ)) := by
   intro rem
   induction rem with
   | zero =>
@@ -2486,12 +2492,12 @@ private lemma packRowsNat_kronRep_go (μ : ℕ × ℕ → ℝ) :
           let MO_new : List ℝ := (List.range es.length).map fun j =>
             (if j < ev.length then MO.getD j 0 else 0) + (toNat0 (es.getD j (0, zeroI)).2.lo : ℝ)
           let EO_new : List ℝ := (List.range es.length).map fun j =>
-            (((249 - j) / 3 + 1 - a : ℕ) : ℝ) * (D48N : ℝ)
+            (((249 - j) / 3 + 1 - a : ℕ) : ℝ) * (D90N : ℝ)
           have hMO_get : ∀ j < es.length, MO_new.getD j 0 =
               (if j < ev.length then MO.getD j 0 else 0) + (toNat0 (es.getD j (0, zeroI)).2.lo : ℝ) :=
             fun j hj => getD_map_range _ _ _ _ hj
           have hEO_get : ∀ j < es.length, EO_new.getD j 0 =
-              (((249 - j) / 3 + 1 - a : ℕ) : ℝ) * (D48N : ℝ) :=
+              (((249 - j) / 3 + 1 - a : ℕ) : ℝ) * (D90N : ℝ) :=
             fun j hj => getD_map_range _ _ _ _ hj
           have hMO_sum : ∑ j ∈ range (zipNat es ev []).length, MO_new.getD j 0 =
               (∑ j ∈ range ev.length, MO.getD j 0) +
@@ -2543,8 +2549,8 @@ private lemma packRowsNat_kronRep_go (μ : ℕ × ℕ → ℝ) :
               have hstep := kronRepDeg_B3_add (d := 251 - 3 * (a + 1)) (by omega)
                 hlo0 hwid hmem_j hOold
               rw [hdeg_eq, ← hstep_poly] at hstep
-              have hEO_eq : EO.getD j 0 + (D48N : ℝ) =
-                  (((249 - j) / 3 + 1 - a : ℕ) : ℝ) * (D48N : ℝ) := by
+              have hEO_eq : EO.getD j 0 + (D90N : ℝ) =
+                  (((249 - j) / 3 + 1 - a : ℕ) : ℝ) * (D90N : ℝ) := by
                 rw [hEOold]
                 have hnat : ((249 - j) / 3 + 1 - (a + 1)) + 1 = (249 - j) / 3 + 1 - a := by
                   rw [hevL, hrem_o_old] at hj_old; unfold lenO at hj_old; rw [ite_eq_left ha82] at hj_old; omega
@@ -2580,12 +2586,12 @@ private lemma packRowsNat_kronRep_go (μ : ℕ × ℕ → ℝ) :
           let ME_new : List ℝ := (List.range es.length).map fun j =>
             (if j < od.length then ME.getD j 0 else 0) + (toNat0 (es.getD j (0, zeroI)).2.lo : ℝ)
           let EE_new : List ℝ := (List.range es.length).map fun j =>
-            (((250 - j) / 3 + 1 - a : ℕ) : ℝ) * (D48N : ℝ)
+            (((250 - j) / 3 + 1 - a : ℕ) : ℝ) * (D90N : ℝ)
           have hME_get : ∀ j < es.length, ME_new.getD j 0 =
               (if j < od.length then ME.getD j 0 else 0) + (toNat0 (es.getD j (0, zeroI)).2.lo : ℝ) :=
             fun j hj => getD_map_range _ _ _ _ hj
           have hEE_get : ∀ j < es.length, EE_new.getD j 0 =
-              (((250 - j) / 3 + 1 - a : ℕ) : ℝ) * (D48N : ℝ) :=
+              (((250 - j) / 3 + 1 - a : ℕ) : ℝ) * (D90N : ℝ) :=
             fun j hj => getD_map_range _ _ _ _ hj
           have hME_sum : ∑ j ∈ range (zipNat es od []).length, ME_new.getD j 0 =
               (∑ j ∈ range od.length, ME.getD j 0) +
@@ -2640,8 +2646,8 @@ private lemma packRowsNat_kronRep_go (μ : ℕ × ℕ → ℝ) :
               have hstep := kronRepDeg_B3_add (d := 251 - 3 * (a + 1)) (by omega)
                 hlo0 hwid hmem_j hEold
               rw [hdeg_eq, ← hstep_poly] at hstep
-              have hEE_eq : EE.getD j 0 + (D48N : ℝ) =
-                  (((250 - j) / 3 + 1 - a : ℕ) : ℝ) * (D48N : ℝ) := by
+              have hEE_eq : EE.getD j 0 + (D90N : ℝ) =
+                  (((250 - j) / 3 + 1 - a : ℕ) : ℝ) * (D90N : ℝ) := by
                 rw [hEEold]
                 have hnat : ((250 - j) / 3 + 1 - (a + 1)) + 1 = (250 - j) / 3 + 1 - a := by
                   rw [hodL, hrem_e_old] at hj_old; unfold lenE at hj_old; rw [ite_eq_left ha82] at hj_old; omega
@@ -2661,7 +2667,7 @@ private lemma packRowsNat_kronRep_go (μ : ℕ × ℕ → ℝ) :
             linarith
 
 /-- Soundness of `packRowsNat`: produces `(evN, odN)` encoding `OPoly μ` and `EPoly μ`
-at scale `D128` with total L1 norm `≤ D128` and total error `≤ 21168 * D48`. -/
+at scale `D128` with total L1 norm `≤ D128` and total error `≤ 21168 * D90`. -/
 private lemma packRowsNat_kronRep {rows : List RowI} {μ : ℕ × ℕ → ℝ}
     (hshape : checkRowsShape 168 (revL rows []) 0 = true)
     (hmem : ∀ r ∈ rows, ∀ e ∈ r.2, mem (μ (e.1, r.1)) e.2) :
@@ -2675,8 +2681,8 @@ private lemma packRowsNat_kronRep {rows : List RowI} {μ : ℕ × ℕ → ℝ}
         kronRep D128N (MO.getD j 0) (EO.getD j 0) (OPoly μ j) (Int.ofNat (evN.getD j 0))) ∧
       (∑ j ∈ range 251, ME.getD j 0) ≤ (D128N : ℝ) ∧
       (∑ j ∈ range 250, MO.getD j 0) ≤ (D128N : ℝ) ∧
-      (∑ j ∈ range 251, EE.getD j 0) ≤ 21168 * (D48N : ℝ) ∧
-      (∑ j ∈ range 250, EO.getD j 0) ≤ 21168 * (D48N : ℝ) := by
+      (∑ j ∈ range 251, EE.getD j 0) ≤ 21168 * (D90N : ℝ) ∧
+      (∑ j ∈ range 250, EO.getD j 0) ≤ 21168 * (D90N : ℝ) := by
   have hmem_rev : ∀ r ∈ revL rows [], ∀ e ∈ r.2, mem (μ (e.1, r.1)) e.2 := by
     intro r hr e he
     rw [revL_eq, List.append_nil, List.mem_reverse] at hr
@@ -2692,24 +2698,24 @@ private lemma packRowsNat_kronRep {rows : List RowI} {μ : ℕ × ℕ → ℝ}
     simp only [OPolyFrom, OPoly, Nat.sub_zero, zero_add]
   have hME_nn : 0 ≤ ∑ j ∈ range 251, ME.getD j 0 := sum_nonneg fun j hj => (hE j (mem_range.1 hj)).1
   have hMO_nn : 0 ≤ ∑ j ∈ range 250, MO.getD j 0 := sum_nonneg fun j hj => (hO j (mem_range.1 hj)).1
-  have hEE_sum : ∑ j ∈ range 251, EE.getD j 0 ≤ 21168 * (D48N : ℝ) := by
+  have hEE_sum : ∑ j ∈ range 251, EE.getD j 0 ≤ 21168 * (D90N : ℝ) := by
     calc ∑ j ∈ range 251, EE.getD j 0
-        = ∑ j ∈ range 251, (((250 - j) / 3 + 1 : ℕ) : ℝ) * (D48N : ℝ) :=
+        = ∑ j ∈ range 251, (((250 - j) / 3 + 1 : ℕ) : ℝ) * (D90N : ℝ) :=
           sum_congr rfl fun j hj => hEEv j (mem_range.1 hj)
-      _ ≤ ∑ _j ∈ range 251, (84 : ℝ) * (D48N : ℝ) :=
+      _ ≤ ∑ _j ∈ range 251, (84 : ℝ) * (D90N : ℝ) :=
           sum_le_sum fun j _ => mul_le_mul_of_nonneg_right
             (by exact_mod_cast (show (250 - j) / 3 + 1 ≤ 84 by omega)) (Nat.cast_nonneg _)
-      _ = 251 * (84 * (D48N : ℝ)) := by simp [Finset.sum_const]
-      _ ≤ 21168 * (D48N : ℝ) := by linarith [show (0 : ℝ) ≤ (D48N : ℝ) by positivity]
-  have hEO_sum : ∑ j ∈ range 250, EO.getD j 0 ≤ 21168 * (D48N : ℝ) := by
+      _ = 251 * (84 * (D90N : ℝ)) := by simp [Finset.sum_const]
+      _ ≤ 21168 * (D90N : ℝ) := by linarith [show (0 : ℝ) ≤ (D90N : ℝ) by positivity]
+  have hEO_sum : ∑ j ∈ range 250, EO.getD j 0 ≤ 21168 * (D90N : ℝ) := by
     calc ∑ j ∈ range 250, EO.getD j 0
-        = ∑ j ∈ range 250, (((249 - j) / 3 + 1 : ℕ) : ℝ) * (D48N : ℝ) :=
+        = ∑ j ∈ range 250, (((249 - j) / 3 + 1 : ℕ) : ℝ) * (D90N : ℝ) :=
           sum_congr rfl fun j hj => hEOv j (mem_range.1 hj)
-      _ ≤ ∑ _j ∈ range 250, (84 : ℝ) * (D48N : ℝ) :=
+      _ ≤ ∑ _j ∈ range 250, (84 : ℝ) * (D90N : ℝ) :=
           sum_le_sum fun j _ => mul_le_mul_of_nonneg_right
             (by exact_mod_cast (show (249 - j) / 3 + 1 ≤ 84 by omega)) (Nat.cast_nonneg _)
-      _ = 250 * (84 * (D48N : ℝ)) := by simp [Finset.sum_const]
-      _ ≤ 21168 * (D48N : ℝ) := by linarith [show (0 : ℝ) ≤ (D48N : ℝ) by positivity]
+      _ = 250 * (84 * (D90N : ℝ)) := by simp [Finset.sum_const]
+      _ ≤ 21168 * (D90N : ℝ) := by linarith [show (0 : ℝ) ≤ (D90N : ℝ) by positivity]
   refine ⟨hevL, hodL, ME, EE, MO, EO, hME, hEE, hMO, hEO, ?_, ?_, by linarith, by linarith, hEE_sum, hEO_sum⟩
   · intro j hj
     refine ⟨(hE j hj).1, ?_⟩
@@ -2860,7 +2866,7 @@ private lemma kronRep_evalSmoothed {rows : List RowI} {μ : ℕ × ℕ → ℝ} 
     let (evN, odN) := packRowsNat (revL rows []) [] []
     let revO := chunk16Rev 16 (natListToIntAcc evN []) []
     let revE := chunk16Rev 16 (natListToIntAcc odN []) []
-    kronRep D80N (2 * (D80N : ℝ)) 1100000
+    kronRep D80N (2 * (D80N : ℝ)) 190000000000000000
       ((∑ j ∈ range 251, EPoly μ j * (Polynomial.X * P ^ 2) ^ j) * P -
        Polynomial.X * ∑ j ∈ range 250, OPoly μ j * (Polynomial.X * P ^ 2) ^ j)
       (evalSmoothed revE revO pEnc) := by
@@ -2882,7 +2888,7 @@ private lemma kronRep_evalSmoothed {rows : List RowI} {μ : ℕ × ℕ → ℝ} 
   have hxsE_eq : xsE = odN.map Int.ofNat := by simp [xsE, natListToIntAcc_eq]
   have hxsE_len : xsE.length = 251 := by rw [hxsE_eq, List.length_map, hodL]
   let CsE : List ℝ[X] := (List.range 251).map (EPoly μ)
-  have hsE : kronRep D80N (D80N : ℝ) 200000
+  have hsE : kronRep D80N (D80N : ℝ) 94000000000000000
       (∑ j ∈ range 251, EPoly μ j * (Polynomial.X * P ^ 2) ^ j)
       (hornerD128 qows16 q16 (chunk16Rev 16 xsE []) 0) := by
     have h := kronRep_hornerD128 (Q := Polynomial.X * P ^ 2) hQ1 hqlen hqows hq16
@@ -2909,7 +2915,7 @@ private lemma kronRep_evalSmoothed {rows : List RowI} {μ : ℕ × ℕ → ℝ} 
   have hxsO_eq : xsO = evN.map Int.ofNat := by simp [xsO, natListToIntAcc_eq]
   have hxsO_len : xsO.length = 250 := by rw [hxsO_eq, List.length_map, hevL]
   let CsO : List ℝ[X] := (List.range 250).map (OPoly μ)
-  have hsO : kronRep D80N (D80N : ℝ) 200000
+  have hsO : kronRep D80N (D80N : ℝ) 94000000000000000
       (∑ j ∈ range 250, OPoly μ j * (Polynomial.X * P ^ 2) ^ j)
       (hornerD128 qows16 q16 (chunk16Rev 16 xsO []) 0) := by
     have h := kronRep_hornerD128 (Q := Polynomial.X * P ^ 2) hQ1 hqlen hqows hq16
@@ -2941,7 +2947,7 @@ private lemma kronRep_evalSmoothed {rows : List RowI} {μ : ℕ × ℕ → ℝ} 
 private lemma kronRep_eval1D_haag {P : ℝ[X]} {pEnc : ℤ}
     (hsum_ok : Nat.ble (sumNatAbs haagMu80 0) D80N = true)
     (hP1 : l1 P ≤ 1) (hp : kronRep D80N (D80N : ℝ) 16 P pEnc) :
-    kronRep D80N (2 * (D80N : ℝ)) 1100000
+    kronRep D80N (2 * (D80N : ℝ)) 190000000000000000
       (∑ k ∈ range 251, Polynomial.C (haagCoeff k) * (Polynomial.X ^ k * P ^ (2 * k + 1)))
       (eval1D_D80 (chunk16Rev 16 haagMu80 []) pEnc) := by
   obtain ⟨hQ1, hqEnc⟩ := kronRep_qEnc hP1 hp
@@ -2999,7 +3005,7 @@ private lemma kronRep_eval1D_tig {tigMu : List Ival} {ν : ℕ → ℝ} {P : ℝ
     (htig_ok : checkTigMu 251 tigMu 0 = true)
     (hν : ∀ k < 251, mem (ν k) (tigMu.getD k zeroI))
     (hP1 : l1 P ≤ 1) (hp : kronRep D80N (D80N : ℝ) 16 P pEnc) :
-    kronRep D80N (2 * (D80N : ℝ)) 1100000
+    kronRep D80N (2 * (D80N : ℝ)) 190000000000000000
       (∑ k ∈ range 251, Polynomial.C (ν k) * (Polynomial.X ^ k * P ^ (2 * k + 1)))
       (eval1D_D128 (chunk16Rev 16 (tigMu128Acc tigMu []) []) pEnc) := by
   obtain ⟨hQ1, hqEnc⟩ := kronRep_qEnc hP1 hp
@@ -3049,7 +3055,7 @@ private lemma kronRep_eval1D_tig {tigMu : List Ival} {ν : ℕ → ℝ} {P : ℝ
         have hcongr : ∑ k ∈ range 251, Es.getD k 0 = ∑ _k ∈ range 251, (D48N : ℝ) :=
           sum_congr rfl fun k hk => getD_map_range _ 251 k 0 (mem_range.1 hk)
         rw [hcongr, Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_ofNat]
-      rw [h1]; linarith [show (0 : ℝ) ≤ (D48N : ℝ) by positivity])
+      rw [h1]; norm_num [D48N, D90N])
   have hmul := kronRep_kronMul_D80 hs hp hP1
   have hpoly_eq : (∑ k ∈ range xs.length, Cs.getD k 0 * (Polynomial.X * P ^ 2) ^ k) * P =
       ∑ k ∈ range 251, Polynomial.C (ν k) * (Polynomial.X ^ k * P ^ (2 * k + 1)) := by
@@ -3070,13 +3076,13 @@ private lemma kronRep_comb6 {w0 w1 w2 w3 w4 w5 wDen : ℕ}
     (hwDen_pos : 0 < wDen) (hwDen_le_D80 : wDen ≤ D80N)
     (hw_eq_nat : w0 + w1 + w2 + w3 + w4 + w5 = wDen)
     {F0 F1 F2 F3 F4 F5 : ℝ[X]} {z0 z1 z2 z3 z4 z5 : ℤ}
-    (hrep0 : kronRep D80N (2 * (D80N : ℝ)) 1100000 F0 z0)
-    (hrep1 : kronRep D80N (2 * (D80N : ℝ)) 1100000 F1 z1)
-    (hrep2 : kronRep D80N (2 * (D80N : ℝ)) 1100000 F2 z2)
-    (hrep3 : kronRep D80N (2 * (D80N : ℝ)) 1100000 F3 z3)
-    (hrep4 : kronRep D80N (2 * (D80N : ℝ)) 1100000 F4 z4)
-    (hrep5 : kronRep D80N (2 * (D80N : ℝ)) 1100000 F5 z5) :
-    kronRep D80N (2 * (D80N : ℝ)) 1100251
+    (hrep0 : kronRep D80N (2 * (D80N : ℝ)) 190000000000000000 F0 z0)
+    (hrep1 : kronRep D80N (2 * (D80N : ℝ)) 190000000000000000 F1 z1)
+    (hrep2 : kronRep D80N (2 * (D80N : ℝ)) 190000000000000000 F2 z2)
+    (hrep3 : kronRep D80N (2 * (D80N : ℝ)) 190000000000000000 F3 z3)
+    (hrep4 : kronRep D80N (2 * (D80N : ℝ)) 190000000000000000 F4 z4)
+    (hrep5 : kronRep D80N (2 * (D80N : ℝ)) 190000000000000000 F5 z5) :
+    kronRep D80N (2 * (D80N : ℝ)) 190000000000000251
       (Polynomial.C ((w0 : ℝ) / wDen) * F0 + Polynomial.C ((w1 : ℝ) / wDen) * F1 +
        Polynomial.C ((w2 : ℝ) / wDen) * F2 + Polynomial.C ((w3 : ℝ) / wDen) * F3 +
        Polynomial.C ((w4 : ℝ) / wDen) * F4 + Polynomial.C ((w5 : ℝ) / wDen) * F5)
@@ -3157,10 +3163,10 @@ private lemma kronRep_comb6 {w0 w1 w2 w3 w4 w5 wDen : ℕ}
       have := two_D160_le_B1_div4; linarith
     exact (mul_le_mul_of_nonneg_right h1 (by positivity)).trans h2
   have hterm_e : ∀ (wk : ℕ) (Fk : ℝ[X]) (Qk : ℤ[X]),
-      (∑ j ∈ range 251, |Fk.coeff j * (D80N : ℝ) - (Qk.coeff j : ℝ)|) ≤ 1100000 →
+      (∑ j ∈ range 251, |Fk.coeff j * (D80N : ℝ) - (Qk.coeff j : ℝ)|) ≤ 190000000000000000 →
       (∑ j ∈ range 251,
         |(Polynomial.C ((wk : ℝ) / wDen) * Fk).coeff j * ((D80N : ℝ) * (wDen : ℝ)) -
-          ((Polynomial.C (Int.ofNat wk) * Qk).coeff j : ℝ)|) ≤ (wk : ℝ) * 1100000 := by
+          ((Polynomial.C (Int.ofNat wk) * Qk).coeff j : ℝ)|) ≤ (wk : ℝ) * 190000000000000000 := by
     intro wk Fk Qk hek
     calc ∑ j ∈ range 251,
           |(Polynomial.C ((wk : ℝ) / wDen) * Fk).coeff j * ((D80N : ℝ) * (wDen : ℝ)) -
@@ -3174,9 +3180,9 @@ private lemma kronRep_comb6 {w0 w1 w2 w3 w4 w5 wDen : ℕ}
               (wk : ℝ) * (Qk.coeff j : ℝ) = (wk : ℝ) * (Fk.coeff j * (D80N : ℝ) - (Qk.coeff j : ℝ)) := by
             field_simp
           rw [heq, abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-      _ ≤ (wk : ℝ) * 1100000 := mul_le_mul_of_nonneg_left hek (Nat.cast_nonneg _)
+      _ ≤ (wk : ℝ) * 190000000000000000 := mul_le_mul_of_nonneg_left hek (Nat.cast_nonneg _)
   have hQw_e : ∑ j ∈ range 251, |Fcomb.coeff j * ((D80N : ℝ) * (wDen : ℝ)) - (Qw.coeff j : ℝ)| ≤
-      (wDen : ℝ) * 1100000 := by
+      (wDen : ℝ) * 190000000000000000 := by
     have htri : ∀ j, |Fcomb.coeff j * ((D80N : ℝ) * (wDen : ℝ)) - (Qw.coeff j : ℝ)| ≤
         |(Polynomial.C ((w0 : ℝ) / wDen) * F0).coeff j *
             ((D80N : ℝ) * (wDen : ℝ)) - ((Polynomial.C (Int.ofNat w0) * Q0).coeff j : ℝ)| +
@@ -3219,12 +3225,12 @@ private lemma kronRep_comb6 {w0 w1 w2 w3 w4 w5 wDen : ℕ}
           (∑ j ∈ range 251, |(Polynomial.C ((w5 : ℝ) / wDen) * F5).coeff j *
               ((D80N : ℝ) * (wDen : ℝ)) - ((Polynomial.C (Int.ofNat w5) * Q5).coeff j : ℝ)|) := by
             simp only [← sum_add_distrib]; exact sum_le_sum fun j _ => htri j
-      _ ≤ (w0 : ℝ) * 1100000 + (w1 : ℝ) * 1100000 + (w2 : ℝ) * 1100000 +
-          (w3 : ℝ) * 1100000 + (w4 : ℝ) * 1100000 + (w5 : ℝ) * 1100000 :=
+      _ ≤ (w0 : ℝ) * 190000000000000000 + (w1 : ℝ) * 190000000000000000 + (w2 : ℝ) * 190000000000000000 +
+          (w3 : ℝ) * 190000000000000000 + (w4 : ℝ) * 190000000000000000 + (w5 : ℝ) * 190000000000000000 :=
             add_le_add (add_le_add (add_le_add (add_le_add (add_le_add
               (hterm_e w0 F0 Q0 he0) (hterm_e w1 F1 Q1 he1)) (hterm_e w2 F2 Q2 he2))
               (hterm_e w3 F3 Q3 he3)) (hterm_e w4 F4 Q4 he4)) (hterm_e w5 F5 Q5 he5)
-      _ = (wDen : ℝ) * 1100000 := by rw [← hwR_sum]; ring
+      _ = (wDen : ℝ) * 190000000000000000 := by rw [← hwR_sum]; ring
   have hQw_bnd : ∀ j < 251, |Qw.coeff j| ≤ B1I / 4 := fun j hj =>
     int_abs_le_B1_div4 ((coeff_abs_le_of_sum_abs_le hQw_m hj).trans hQw_safe)
   have htr_id : trunc251 (Qw.eval B1I) = Qw.eval B1I := by
@@ -3328,7 +3334,7 @@ theorem head_residual_of_fastHeadOK
           (iMul (Int.ofNat w5)
               (evalSmoothed (chunk16Rev 16 (natListToIntAcc odN []) []) (chunk16Rev 16 (natListToIntAcc evN []) [])
                   (encPolyAux p5 d5 0)))))))
-  have hsd_wSum : kronRep D80N (2 * (D80N : ℝ)) 1100251 Fcomb (sd8 wSum wDen) :=
+  have hsd_wSum : kronRep D80N (2 * (D80N : ℝ)) 190000000000000251 Fcomb (sd8 wSum wDen) :=
     kronRep_comb6 hwDen_pos hwDen_le_D80 hw_eq_nat hrep0 hrep1 hrep2 hrep3 hrep4 hrep5
   -- Subtract `c80`
   set c80 := tdivNat (iMul (Int.ofNat cNum) D80I) cDen
@@ -3420,9 +3426,9 @@ theorem head_residual_of_fastHeadOK
     _ = (∑ n ∈ range 251,
           |(Fcomb - Polynomial.C ((cNum : ℝ) / (cDen : ℝ))).coeff n * (D80N : ℝ) - (Qres.coeff n : ℝ)|) +
         (∑ n ∈ range 251, |(Qres.coeff n : ℝ)|) := sum_add_distrib
-    _ ≤ (1100251 + 1) + (∑ n ∈ range 251, |(Qres.coeff n : ℝ)|) := add_le_add hQres_e le_rfl
+    _ ≤ (190000000000000251 + 1) + (∑ n ∈ range 251, |(Qres.coeff n : ℝ)|) := add_le_add hQres_e le_rfl
     _ ≤ (∑ n ∈ range 251, |(Qres.coeff n : ℝ)|) + (errBudget80 : ℝ) := by
-        have herr : (1100251 : ℝ) + 1 ≤ (errBudget80 : ℝ) := by unfold errBudget80; norm_num
+        have herr : (190000000000000251 : ℝ) + 1 ≤ (errBudget80 : ℝ) := by unfold errBudget80; norm_num
         linarith
     _ ≤ (capNum : ℝ) / (capDen : ℝ) * (D80N : ℝ) := hok_R
 

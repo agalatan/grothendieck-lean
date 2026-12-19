@@ -37,9 +37,9 @@ QUOTED = {
     "W reflected upper": Fraction(712901282245, 10 ** 12),             #                  W < 0.712901282245
     "W reflected upper, channel 3": Fraction(7129013931, 10 ** 10),    # from tau_3 alone: W < 0.7129013931
     "W reflected excess": (Fraction(942622, 10 ** 9), Fraction(942623, 10 ** 9)),   # W - gamma-dagger = 9.42622...e-4
-    "ceiling gap": Fraction(75, 10 ** 7),                              # W(H) - (c - delta) < 7.5e-6
+    "ceiling gap": Fraction(8, 10 ** 6),                               # W(H) - (c - delta) < 8e-6
     "W(H) upper": Fraction(711975481, 10 ** 9),                        # W(H) < 0.711975481
-    "slope lower": Fraction(711968053, 10 ** 9),                       # 0.711968053 < c - delta
+    "slope lower": Fraction(711967553, 10 ** 9),                       # 0.711967553 < c - delta
 }
 
 
@@ -128,8 +128,8 @@ def main() -> int:
     rep.info(f"  c - delta = {dec(slope, 15)}")
     rep.check("exact", f"{dec(QUOTED['slope lower'], 9)} < c - delta", QUOTED["slope lower"] < slope)
     rep.check("exact", f"{dec(QUOTED['W(H) upper'], 9)} - {dec(QUOTED['slope lower'], 9)} = "
-                       f"{sci(QUOTED['W(H) upper'] - QUOTED['slope lower'], 3)} < 7.5e-6 (paper: the certified slope "
-                       "is within 7.5e-6 of the alternating sum)",
+                       f"{sci(QUOTED['W(H) upper'] - QUOTED['slope lower'], 3)} < 8e-6 (paper: the certified slope "
+                       "is within 8e-6 of the alternating sum)",
               QUOTED["W(H) upper"] - QUOTED["slope lower"] < QUOTED["ceiling gap"])
     rep.check("interval", "c - delta <= W(H) (consistent with D(H) <= W(H)); "
                           f"W(H) - (c - delta) in [{sci_dn(direct_lo - slope, 6)}, {sci_up(direct_hi - slope, 6)}]",

@@ -122,9 +122,9 @@ def tailQ : Fin 6 → ℚ
 /-- The centre `c_cert` of (5.2). -/
 def cCertQ : ℚ := 711974258589 / d12Q
 /-- The head bound `η_cert` of (5.2): the bound of Computation 4 for the first 251 coefficients of the mixture. -/
-def headCapCertQ : ℚ := 6157850 / d12Q
+def headCapCertQ : ℚ := 6657850 / d12Q
 /-- The error budget `δ_cert` of (5.2). It equals `headCapCertQ + ∑ p, wQ p * tailQ p`; the proof of `isBound_cert`
 checks and uses the inequality `headCapCertQ + ∑ p, wQ p * tailQ p ≤ deltaCertQ`. -/
-def deltaCertQ : ℚ := 6205314847032059049 / 1000000000000000000000000
+def deltaCertQ : ℚ := 6705314847032059049 / 1000000000000000000000000
 
 end Haagerup

@@ -7,14 +7,20 @@ import Haagerup
 /-!
 # Axioms of the public theorems
 
-Lean prints, for each of the six public theorems, the axioms on which its proof depends. The reports may contain only
-Lean's three standard axioms `propext`, `Classical.choice` and `Quot.sound`, and the four facts evaluated by
-`native_decide` that are listed in `native.txt` (for a fact `f` proved by `native_decide`, Lean records the axiom
-`f._native.native_decide.ax_1_1`). The script `check_axioms.py` checks the report:
+The public theorems and their finite certificates must use only Lean's
+standard axioms. To inspect and check the report, run
 
   lake env lean Axioms.lean | python3 check_axioms.py
 -/
 
+#print axioms Haagerup.SmoothGamma.gamma_ok
+#print axioms Haagerup.ChiPacked.rows_ok
+#print axioms Haagerup.ChiPacked.degrees_ok
+#print axioms Haagerup.Data.tcell_rows_ok
+#print axioms Haagerup.Data.tig_sos_ok
+#print axioms Haagerup.Data.tcell_sos_ok
+#print axioms Haagerup.Data.tig_mu_ok
+#print axioms Haagerup.Lag.hw
 #print axioms Haagerup.isBound_cert
 #print axioms Haagerup.certificate_value
 #print axioms Haagerup.isBound

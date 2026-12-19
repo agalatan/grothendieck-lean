@@ -13,21 +13,19 @@ What is read, and from where (all as text; every number becomes a Python `int` o
       rhoQ, regRQ, jCertQ, budgetQ, tailQ           per channel: circle radius, disk radius, Schur parameter,
                                                     circle-mean budget B_p, tail allowance tau_p
       cCertQ, headCapCertQ, deltaCertQ   the centre c, the head cap, and delta
-  ../Haagerup/Data/TigerData.lean        tigCreStrs, tigCimStrs (cell map f_tig), tigQreStrs, tigQimStrs (its
-                                         sum-of-squares witness)
-  ../Haagerup/Data/TCellData.lean        tcellCreStrs, tcellCimStrs, tcellQreStrs, tcellQimStrs (the same for T_cell)
+  ../Haagerup/Data/TigerData.lean        tigRowCells0 .. tigRowCells63 (cell map f_tig and its witness)
+  ../Haagerup/Data/TCellData.lean        tcellRowCells0 .. tcellRowCells63 (the same for T_cell)
   ../Haagerup/Data/OverlapData.lean      tigMuList (251 intervals for mu_0..mu_250 of the reflected pair),
-                                         tcellRow_0 .. tcellRow_167 and tcellRows (21,168 intervals for the
+                                         residual, tcellRow_0 .. tcellRow_167 and tcellRows (21,168 intervals for the
                                          energies E(d1, d2) of the smoothed map, d1 + 3 d2 <= 501)
 
-The files are generated literals.  The reader checks the shape of everything it reads (number of strings, their
-length, the number of intervals, the index set) and raises `DataError` if a definition is missing or malformed.
+The files are generated literals.  The reader checks the shape of everything it reads (number of cells, field
+widths, the number of intervals, the index set) and raises `DataError` if a definition is missing or malformed.
 
-Encodings (copied from the Lean definitions that decode them, HaagerupKernel/CellKernel.lean and Basic.lean):
-  * a table is 36 strings (Fourier index l = 0..35, harmonic m = l - 17), each of 20480 ASCII characters:
-    4096 cells of 5 characters; a character c stands for the digit (c - 49 if c > 92 else c - 48) in base 64,
-    least significant first, and the cell value is the 30-bit number minus 2^25.  Cell number 64*i + j belongs to
-    |z_1| in [3i/32, 3(i+1)/32), |z_2| in [3j/32, 3(j+1)/32).  The map uses the value divided by 2^24.
+Encodings (Haagerup/CellPacking.lean and HaagerupKernel/Basic.lean)
+  * The literal at row i, column j contains 144 fields of 26 bits each. From the least significant end
+    they give 36 real parts, 36 imaginary parts and then the two witness columns. Subtract 2^25 from
+    each field and divide by 2^24 to recover the corresponding Fourier coefficient.
   * an interval <lo, hi> stands for [lo / 2^128, hi / 2^128].
 
 Python >= 3.9, standard library only.
@@ -54,9 +52,9 @@ SMOOTHED = (0, 1, 5)       # channels built on the smoothed map f_sm
 PHASE = (2,)               # the scalar phase channel
 REFLECTED = (3, 4)         # channels built on the reflected pair of f_tig
 
-# The bound stated in the paper's main theorem and proved in Haagerup.lean (`Haagerup.isBound`).  It is the only
-# number below that is not read from the data files; 01 and 02 recompute what it is compared with.
+# The bound stated in the paper's main theorem and proved in Haagerup.lean (`Haagerup.isBound`).
 HEADLINE = Fraction(140456, 100000)
+RESIDUAL_BITS = 90          # shared upper endpoint in integer units, checked against OverlapData.lean
 
 
 class DataError(RuntimeError):
@@ -307,30 +305,22 @@ def _section(text: str, name: str) -> str:
     return text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
 
 
-def _decode_string(s: str) -> list:
-    """One slice of 4096 signed integers (mirror of HaagerupKernel.Cell.decodeSlice4096)."""
-    b = s.encode("ascii")
-    if len(b) != 20480:
-        raise DataError(f"a table string has {len(b)} characters, expected 20480")
-    d = [c - 49 if c > 92 else c - 48 for c in b]
-    if min(d) < 0 or max(d) > 63:
-        raise DataError("a table string contains a character outside the base-64 alphabet")
-    return [d[o] + (d[o + 1] << 6) + (d[o + 2] << 12) + (d[o + 3] << 18) + (d[o + 4] << 24) - 33554432
-            for o in range(0, 20480, 5)]
-
-
 @lru_cache(maxsize=None)
 def cell_tables(which: str) -> dict:
-    """The four integer tables of a cell map.  `which` is "tig" (f_tig) or "tcell" (T_cell).
-    Returns {"cre", "cim", "qre", "qim"}, each a list of 36 lists of 4096 ints: table[l][64*i + j]."""
+    """Read the four mode-major arrays from Lean's cell-major literals."""
     fname = {"tig": "TigerData.lean", "tcell": "TCellData.lean"}[which]
     text = (DATA / fname).read_text(encoding="utf-8")
+    fields = []
+    for i in range(64):
+        block = _section(text, f"{which}RowCells{i}")
+        row = [int(x, 16) for x in re.findall(r"0x[0-9a-f]+", block)]
+        if len(row) != 64 or any(x.bit_length() > 144 * 26 for x in row):
+            raise DataError(f"{which} cell row {i} has invalid dimensions")
+        fields.extend(row)
     out = {}
-    for key, suffix in (("cre", "CreStrs"), ("cim", "CimStrs"), ("qre", "QreStrs"), ("qim", "QimStrs")):
-        strs = re.findall(r'"([^"]*)"', _section(text, which + suffix))
-        if len(strs) != 36:
-            raise DataError(f"{which}{suffix}: {len(strs)} strings, expected 36")
-        out[key] = [_decode_string(s) for s in strs]
+    for c, key in enumerate(("cre", "cim", "qre", "qim")):
+        out[key] = [[((v >> (26 * (36*c + m))) & ((1 << 26) - 1)) - (1 << 25)
+                     for v in fields] for m in range(36)]
     return out
 
 
@@ -354,11 +344,20 @@ def tig_mu_intervals() -> tuple:
     return tuple(pairs)
 
 
+def uses_residual(d1: int, d2: int) -> bool:
+    """For total degree 2k + 1 the prefix includes d2 = 14 + floor(k/3)."""
+    k = (d1 + d2 - 1) // 2
+    return d2 > 14 + k // 3
+
+
 @lru_cache(maxsize=None)
 def tcell_energy_intervals() -> dict:
     """{(d1, d2): (lo, hi)} for the 21,168 pairs with d1 + d2 odd and d1 + 3 d2 <= 501: the energy
     E(d1, d2) of the smoothed map lies in [lo, hi] / 2^128."""
     text = _overlap_text()
+    if not re.fullmatch(rf"\s*:\s*Ival\s*:=\s*⟨\s*0,\s*2\s*\^\s*{RESIDUAL_BITS}\s*⟩\s*",
+                        _section(text, "residual")):
+        raise DataError("residual: expected the shared interval [0, 2^90] at scale 2^128")
     order = [int(n) for n in re.findall(r"tcellRow_(\d+)", _section(text, "tcellRows"))]
     if order != list(range(168)):
         raise DataError("tcellRows: expected tcellRow_0 .. tcellRow_167 in order")
@@ -368,16 +367,19 @@ def tcell_energy_intervals() -> dict:
         head = re.match(r"\s*:\s*RowI\s*:=\s*\(\s*(\d+)\s*,", sec)
         if not head or int(head.group(1)) != d2:
             raise DataError(f"tcellRow_{d2}: the row does not start with its index")
-        entries = re.findall(r"\((\d+),\s*⟨(-?\d+),\s*(-?\d+)⟩\)", sec)
+        entries = re.findall(r"\((\d+),\s*(?:(residual)|⟨(-?\d+),\s*(-?\d+)⟩)\)", sec)
         start = 1 - d2 % 2
         expect = list(range(start, 501 - 3 * d2 + 1, 2))
         if [int(e[0]) for e in entries] != expect:
             raise DataError(f"tcellRow_{d2}: unexpected list of d1")
-        for d1, lo, hi in entries:
-            lo, hi = int(lo), int(hi)
+        for index, residual, lo, hi in entries:
+            d1 = int(index)
+            if bool(residual) != uses_residual(d1, d2):
+                raise DataError(f"tcellRow_{d2}: wrong enclosure type at d1 = {d1}")
+            lo, hi = (0, 1 << RESIDUAL_BITS) if residual else (int(lo), int(hi))
             if lo > hi:
                 raise DataError(f"tcellRow_{d2}: an interval has lo > hi")
-            out[(int(d1), d2)] = (lo, hi)
+            out[(d1, d2)] = (lo, hi)
     if len(out) != 21168:
         raise DataError(f"tcellRows: {len(out)} entries, expected 21168")
     return out

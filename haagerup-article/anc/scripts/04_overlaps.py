@@ -9,10 +9,9 @@ Arithmetic : floating point at high precision (non-rigorous): the incomplete gam
 Paper      : the computations "Overlaps of f_tig" and "Energies of f_sm"; the proposition "Overlaps of a cell
              map" (the Laguerre formula for mu_n), the lemma "Hermite coefficients of the smoothed map", and the
              appendix sections on the Laguerre integrals, the overlaps of f_tig and the energies of f_sm.
-Lean       : `Haagerup.Data.tig_mu_ok` and `Haagerup.Data.tcell_rows_ok` (OverlapData.lean) check the tables;
-             `Haagerup.mem_muTigOf` (CellOverlapCore.lean) and `Haagerup.smoothedRowsCheck_table_sound`
-             (CellOverlap.lean) prove that the tables enclose the true values; the formula for the smoothed
-             energies is `Haagerup.smoothed_energy_eq` (CellHermite.lean).
+Lean       : `Haagerup.Data.tig_mu_ok` and `Haagerup.Data.tcell_rows_ok` (VerifiedOverlaps.lean).
+             The script evaluates `Haagerup.smoothed_energy_eq` (CellHermite.lean) even for entries that
+             Lean bounds together using `Haagerup.ChiPacked.smoothed_energy_total` (ChiIsometry.lean).
 Runtime    : default (mu_0..mu_40, E for d1 + 3 d2 <= 41) about 15 seconds;
              --all (mu_0..mu_250 and all 21,168 energies) about 12 minutes on one core (4 minutes with --jobs 3).
 Needs      : mpmath.
@@ -49,6 +48,8 @@ integrated in closed form).
    factorials distributed as binomial coefficients, as in `Haagerup.smoothed_energy_eq`.
 
 Each recomputed value v is compared with its interval: lo <= v * 2^128 <= hi.
+For each total degree we also sum the recomputed entries outside the prefix and compare that sum
+with the common residual bound. A partial run includes only the requested nonnegative terms.
 """
 import sys
 
@@ -340,9 +341,13 @@ def main() -> int:
     inside = 0
     margin = None
     width = 0
+    residual_by_degree = {}
     for key in expected:
         lo, hi = table[key]
         x = energies[key] * common.SCALE
+        if common.uses_residual(*key):
+            k = (sum(key) - 1) // 2
+            residual_by_degree[k] = residual_by_degree.get(k, 0) + x
         if lo <= x <= hi:
             inside += 1
         mg = min(x - lo, hi - x)
@@ -355,6 +360,11 @@ def main() -> int:
               inside == len(expected))
     rep.info(f"  largest width among these intervals: {width} / 2^128; "
              f"smallest distance of a value to an endpoint: {sci(margin, 2)} / 2^128")
+    if residual_by_degree:
+        k = max(residual_by_degree, key=residual_by_degree.get)
+        rep.info(f"  largest recomputed residual sum: {sci(residual_by_degree[k] / common.SCALE, 8)} at k = {k}")
+        rep.check("floating point", "at each degree the recomputed entries beyond d2 = 14 + floor(k/3) "
+                  "sum to at most 2^-38", residual_by_degree[k] <= 1 << common.RESIDUAL_BITS)
     total = sum(energies.values())
     rep.info(f"  sum of the recomputed energies: {dec(total, 12)} (at most ||f_sm||^2 <= 1)")
     rep.check("floating point", "every recomputed energy is >= 0 and their sum is <= 1",
