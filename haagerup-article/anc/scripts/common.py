@@ -16,7 +16,7 @@ What is read, and from where (all as text; every number becomes a Python `int` o
   ../Haagerup/Data/TigerData.lean        tigRowCells0 .. tigRowCells63 (cell map f_tig and its witness)
   ../Haagerup/Data/TCellData.lean        tcellRowCells0 .. tcellRowCells63 (the same for T_cell)
   ../Haagerup/Data/OverlapData.lean      tigMuList (251 intervals for mu_0..mu_250 of the reflected pair),
-                                         tcellRow_0 .. tcellRow_167 and tcellRows (21,168 intervals for the
+                                         residual, tcellRow_0 .. tcellRow_167 and tcellRows (21,168 intervals for the
                                          energies E(d1, d2) of the smoothed map, d1 + 3 d2 <= 501)
 
 The files are generated literals.  The reader checks the shape of everything it reads (number of cells, field
@@ -52,9 +52,9 @@ SMOOTHED = (0, 1, 5)       # channels built on the smoothed map f_sm
 PHASE = (2,)               # the scalar phase channel
 REFLECTED = (3, 4)         # channels built on the reflected pair of f_tig
 
-# The bound stated in the paper's main theorem and proved in Haagerup.lean (`Haagerup.isBound`).  It is the only
-# number below that is not read from the data files; 01 and 02 recompute what it is compared with.
+# The bound stated in the paper's main theorem and proved in Haagerup.lean (`Haagerup.isBound`).
 HEADLINE = Fraction(140456, 100000)
+RESIDUAL_BITS = 90          # shared upper endpoint in integer units, checked against OverlapData.lean
 
 
 class DataError(RuntimeError):
@@ -344,11 +344,20 @@ def tig_mu_intervals() -> tuple:
     return tuple(pairs)
 
 
+def uses_residual(d1: int, d2: int) -> bool:
+    """For total degree 2k + 1 the prefix includes d2 = 14 + floor(k/3)."""
+    k = (d1 + d2 - 1) // 2
+    return d2 > 14 + k // 3
+
+
 @lru_cache(maxsize=None)
 def tcell_energy_intervals() -> dict:
     """{(d1, d2): (lo, hi)} for the 21,168 pairs with d1 + d2 odd and d1 + 3 d2 <= 501: the energy
     E(d1, d2) of the smoothed map lies in [lo, hi] / 2^128."""
     text = _overlap_text()
+    if not re.fullmatch(rf"\s*:\s*Ival\s*:=\s*⟨\s*0,\s*2\s*\^\s*{RESIDUAL_BITS}\s*⟩\s*",
+                        _section(text, "residual")):
+        raise DataError("residual: expected the shared interval [0, 2^90] at scale 2^128")
     order = [int(n) for n in re.findall(r"tcellRow_(\d+)", _section(text, "tcellRows"))]
     if order != list(range(168)):
         raise DataError("tcellRows: expected tcellRow_0 .. tcellRow_167 in order")
@@ -358,16 +367,19 @@ def tcell_energy_intervals() -> dict:
         head = re.match(r"\s*:\s*RowI\s*:=\s*\(\s*(\d+)\s*,", sec)
         if not head or int(head.group(1)) != d2:
             raise DataError(f"tcellRow_{d2}: the row does not start with its index")
-        entries = re.findall(r"\((\d+),\s*⟨(-?\d+),\s*(-?\d+)⟩\)", sec)
+        entries = re.findall(r"\((\d+),\s*(?:(residual)|⟨(-?\d+),\s*(-?\d+)⟩)\)", sec)
         start = 1 - d2 % 2
         expect = list(range(start, 501 - 3 * d2 + 1, 2))
         if [int(e[0]) for e in entries] != expect:
             raise DataError(f"tcellRow_{d2}: unexpected list of d1")
-        for d1, lo, hi in entries:
-            lo, hi = int(lo), int(hi)
+        for index, residual, lo, hi in entries:
+            d1 = int(index)
+            if bool(residual) != uses_residual(d1, d2):
+                raise DataError(f"tcellRow_{d2}: wrong enclosure type at d1 = {d1}")
+            lo, hi = (0, 1 << RESIDUAL_BITS) if residual else (int(lo), int(hi))
             if lo > hi:
                 raise DataError(f"tcellRow_{d2}: an interval has lo > hi")
-            out[(int(d1), d2)] = (lo, hi)
+            out[(d1, d2)] = (lo, hi)
     if len(out) != 21168:
         raise DataError(f"tcellRows: {len(out)} entries, expected 21168")
     return out

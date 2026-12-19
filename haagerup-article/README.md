@@ -30,8 +30,13 @@ theorem Haagerup.constant_lt_inv_gammaDagger :
 ```
 
 [`anc/README.md`](anc/README.md) states the six public theorems and explains the layout, the build and the axiom
-report. Lean's kernel checks both sum-of-squares bounds, one for each cell map. The overlap and energy tables
-are checked by Lean's compiled evaluator. Their soundness proofs are checked by the kernel.
+report. The kernel checks every numerical certificate. The main theorem
+depends only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+
+The new proof uses a rotation identity to bound whole groups of energies at once.
+It computes 10,508 entries individually and bounds the remaining 10,660 by subtraction.
+The resulting certificate gives `1.4045583894…`, still below the stated `1.40456`.
+The archived version has a slightly sharper unrounded value and relies on compiled evaluation.
 
 The [reproduction scripts](anc/scripts/README.md) let readers cross-check the certificate independently.
 The [Apache License 2.0](anc/LICENSE) covers the Lean code and scripts. The Zenodo record licenses the text
@@ -44,13 +49,6 @@ when a file under `anc/` or the workflow changes, and can also be started by han
 
 - It rejects `sorry`, declared axioms, `implemented_by`, `extern`, `unsafe` and unchecked code.
 - It builds the package with the pinned Lean and Mathlib versions and treats warnings as errors.
-- It checks that both cell bounds, `certificate_value` and `inv_gammaDagger_gt` use only Lean's standard
-  axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- The other public theorems may also use the `native_decide` facts in [`anc/native.txt`](anc/native.txt).
-  [`anc/check_axioms.py`](anc/check_axioms.py) requires the main theorem to use every listed fact.
+- It checks the axiom reports of all six public theorems and key intermediate results.
+  [`anc/check_axioms.py`](anc/check_axioms.py) accepts only the three standard axioms.
 - It checks that the Python scripts under `anc/scripts/` compile.
-
-## Rules
-
-- The article must identify every computation that relies on Lean's compiled evaluator.
-- A change to the proof is a change under `anc/`: the CI job above checks it.

@@ -5,30 +5,24 @@ Authors: Alin Galatan
 import HaagerupKernel.Basic
 
 /-!
-# The checkers of the cell maps: sums of squares, Laguerre integrals, overlaps and energies
+# Cell maps, Laguerre integrals and reflected overlaps
 
-Executable integer and integer-interval programs; the file imports only `HaagerupKernel.Basic` (no Mathlib). These
-are the programs that the four `native_decide` facts of `Haagerup/Data/` evaluate (Computations 1–3 of the article).
-A *cell table* is an array of `36 × 64 × 64` integers, entry `(ℓ, i, j)` at position `4096 ℓ + 64 i + j`
-(Definition 4.1 of the article); a cell map has a table of real parts and a table of imaginary parts, at scale `2⁻²⁴`.
+The four arrays of a map contain its real and imaginary parts and a
+sum-of-squares witness. Each array has 36 slices of 64 × 64 signed integers.
+The coefficient of mode ℓ and cell (i,j) is at position 4096 ℓ + 64 i + j.
 
-1. `decodeTable36`: the decoder of the cell tables, which are stored as strings (5 characters per integer).
-2. `sosAllOK`: the integer inequality (4.3) of Lemma 4.3 (sum-of-squares bound) for all `4096` cells, in exact integer
-   arithmetic (Computation 1).
-3. `lagTable1024`: enclosures at scale `2⁻¹⁰²⁴` of the Laguerre integrals `I_{n,α,i}` of (A.2) over the cells
-   `[s_i, s_{i+1}]`, `s_i = (3i/32)²`, for `α ≤ 18`, `n ≤ 250`, `i < 64` (Appendix A.2). Only rational operations
-   occur: no square roots, no `π`, no Gamma function.
-4. `modeOverlapsAt`: enclosures of the sums `∑_{i,j} c_{m+17,i,j} I_{n₁,|m|,i} I_{n₂,|1−m|,j}`, from midpoints of the
-   Laguerre integrals and an explicit error term (steps (1)–(3) of Appendix A.3). It feeds
-   * `computeTigMu` / `tigMuCheck`: the `251` overlaps `μ₀, …, μ₂₅₀` of the reflected pair (Computation 2,
-     Appendix A.3), and
-   * `computeSmoothedRows` / `smoothedRowsCheck`: the energies `E(d₁, d₂)` of the smoothed map for `d₁ + d₂` odd,
-     `d₁ + 3 d₂ ≤ 501` (Computation 3, Appendix A.4).
+* `CellPacking.total_eq` identifies the packed check with `sosCellTot`.
+  The bound on the cell map follows from `norm_cellFn_le`.
+* `lagTable1024` encloses the Laguerre integrals of Appendix A.2.
+  `modeOverlapsAt` combines their midpoints with certified error bounds.
+* `mem_muTigOf` turns `tigMuCheck` into the reflected overlap enclosures.
+  The smoothed energies use the same integrals at higher precision.
+  The certificate uses `Haagerup.ChiPacked.table_sound`, proved by
+  a change of basis and a bound on the missing energy.
 
-Each checker returns a Boolean; that `true` implies the mathematical statement is proved in `Haagerup/CellMap.lean`
-(`norm_cellFn_le`), `Haagerup/CellOverlapCore.lean` (`lagTable1024_sound`, `mem_muTigOf`) and
-`Haagerup/CellOverlap.lean` (`smoothedRowsCheck_table_sound`).
-
+The string decoder and the direct energy calculation at the end of this file
+describe the original certificate format. They are retained for comparison.
+The current proof reads the packed tables and checks a prefix at each degree.
 -/
 
 set_option warningAsError true
@@ -359,7 +353,7 @@ theorem tigMuCheck_iff (creArr cimArr : Array Int) (expected : List Ival) :
   | mk b l =>
     simp only [Bool.and_eq_true, ivalListEq_iff, Prod.mk.injEq]
 
-/-! ### 5. The energies of the smoothed map: `computeSmoothedRows` and `smoothedRowsCheck` (Appendix A.4) -/
+/-! ### 5. Shared scales and the direct calculation in Appendix A.4 of version 1 -/
 
 /-- `2⁴⁸`: with the division by the binomial coefficient and the rising factorial, reduces the sums of products from
 scale `2⁻⁵⁶⁰` to midpoints at scale `2⁻⁵¹²` (Appendix A.4, step 2). -/
@@ -461,12 +455,12 @@ outside `[-17, 18]`. -/
     ((gMid.getD idxM #[]).getD n1 #[]).getD n2 (0, 0)
   else (0, 0)
 
-/-- The algorithm of Appendix A.4 for the cell table `(creArr, cimArr)` and the smoothing parameters
+/-- The direct algorithm of version 1 for the cell table `(creArr, cimArr)` and the smoothing parameters
 `c_θ = cn / chyp`, `s_θ = sn / chyp`, `s_η = se / ehyp` (the argument `_ce` is not used: `c_η` does not occur in the
 formula). The result is `(ok, rows)`: `rows` has one row `(d₂, [(d₁, I_{d₁,d₂}), …])` for each `d₂ ≤ 167`, with `d₁`
 of the parity opposite to `d₂` and `d₁ + 3 d₂ ≤ 501`, and `ok` says that every reduction to a midpoint succeeded. If
-`ok = true`, the interval `I_{d₁,d₂}` (scale `2⁻¹²⁸`) contains the energy `E(d₁, d₂)` of the smoothed cell map
-(`smoothedRowsCheck_table_sound` in `Haagerup/CellOverlap.lean`). -/
+`ok = true`, the interval `I_{d₁,d₂}` (scale `2⁻¹²⁸`) contains the energy `E(d₁, d₂)` of the smoothed cell map.
+The new certificate avoids evaluating the entire table. -/
 def computeSmoothedRows (creArr cimArr : Array Int) (cn sn chyp se _ce ehyp : Nat) :
     Bool × List RowI :=
   let binom := binomArr251
@@ -623,7 +617,7 @@ theorem rowListEq_iff : ∀ l m : List RowI, rowListEq l m = true ↔ l = m
       List.cons.injEq, Prod.mk.injEq, and_assoc]
     rw [rowListEq_iff l m]
 
-/-- Computation 3: `computeSmoothedRows` succeeds and returns exactly the table `expected`. -/
+/-- Original full-table comparison for version 1. `computeSmoothedRows` succeeds and returns exactly the table `expected`. -/
 def smoothedRowsCheck (creArr cimArr : Array Int) (cn sn chyp se ce ehyp : Nat)
     (expected : List RowI) : Bool :=
   let res := computeSmoothedRows creArr cimArr cn sn chyp se ce ehyp

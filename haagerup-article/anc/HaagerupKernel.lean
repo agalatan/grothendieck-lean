@@ -4,7 +4,6 @@ Authors: Alin Galatan
 -/
 import HaagerupKernel.Basic
 import HaagerupKernel.CellKernel
-import HaagerupKernel.SmoothedStages
 import HaagerupKernel.FastHead
 import HaagerupKernel.TaylorHardy
 
@@ -19,8 +18,6 @@ Mathlib. Their soundness (that the result `true` implies the mathematical statem
 * `HaagerupKernel.Basic`: intervals at scale `2⁻¹²⁸`;
 * `HaagerupKernel.CellKernel`: sums of squares, Laguerre integrals, overlaps and energies of the cell maps
   (Computations 1–3);
-* `HaagerupKernel.SmoothedStages`: the algorithm of the energies (Computation 3) split into stages, for its soundness
-  proof;
 * `HaagerupKernel.FastHead`: the head sum (Computation 4);
 * `HaagerupKernel.TaylorHardy`: Taylor models on circles (Computations 5 and 6).
 -/

@@ -3,7 +3,6 @@ Copyright (c) 2026 Alin Galatan. Released under Apache 2.0 license as described 
 Authors: Alin Galatan
 -/
 import Haagerup.CellOverlapCore
-import HaagerupKernel.SmoothedStages
 
 /-!
 # The energies of the smoothed map: from the outer sum to one term of the energy

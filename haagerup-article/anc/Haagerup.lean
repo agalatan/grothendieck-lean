@@ -21,8 +21,8 @@ The public theorems, all without hypotheses:
 
 * `Haagerup.isBound_cert : IsBound (1 / (cCertQ - deltaCertQ))` (in `Haagerup/CertCheck.lean`): the value proved by
   the six-channel certificate;
-* `Haagerup.certificate_value : 1 / (cCertQ - deltaCertQ) = 10 ^ 24 / 711968053274152967940951`, which is
-  `1.4045574031…`;
+* `Haagerup.certificate_value : 1 / (cCertQ - deltaCertQ) = 10 ^ 24 / 711967553274152967940951`, which is
+  `1.4045583894…`;
 * `Haagerup.isBound : IsBound (140456 / 100000)`: the same bound, rounded up to `1.40456`;
 * `Haagerup.constant_le : complexGrothendieckConstant ≤ 140456 / 100000`;
 * `Haagerup.inv_gammaDagger_gt : 140456 / 100000 < 1 / gammaDagger`;
@@ -37,9 +37,9 @@ namespace Haagerup
 
 /-- **The value of the certificate** (Computation 7, part 4, of the article). With the centre `c = cCertQ` and the
 error budget `δ = deltaCertQ` of `Haagerup/Parameters.lean`, `1 / (c − δ)` is the rational number
-`10²⁴ / 711968053274152967940951 = 1.4045574031…`. -/
+`10²⁴ / 711967553274152967940951 = 1.4045583894…`. -/
 theorem certificate_value :
-    1 / ((cCertQ : ℝ) - (deltaCertQ : ℝ)) = 10 ^ 24 / 711968053274152967940951 := by
+    1 / ((cCertQ : ℝ) - (deltaCertQ : ℝ)) = 10 ^ 24 / 711967553274152967940951 := by
   norm_num [cCertQ, deltaCertQ, d12Q]
 
 /-- **The upper bound.** `1.40456` is a complex Grothendieck bound: for every finite complex matrix `A`, the optimum

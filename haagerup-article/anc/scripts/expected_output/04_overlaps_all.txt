@@ -28,7 +28,9 @@ Smoothed map: E(d1, d2), d1 + d2 odd, d1 + 3 d2 <= 501, against tcellRows
   E(0, 3) = 0.000078026832086888049476229588597261   interval [26551155105868893903909880592195851, 26551155105868893903909880592195852] / 2^128
   E(501, 0) = 0.000000000000000000764281267412166696   interval [260071438668346796770, 260071438668346796771] / 2^128
   [ok] (floating point) 21168 of 21168 recomputed values lie inside their certified intervals
-  largest width among these intervals: 126 / 2^128; smallest distance of a value to an endpoint: 1.54e-03 / 2^128
+  largest width among these intervals: 1237940039285380274899124224 / 2^128; smallest distance of a value to an endpoint: 1.54e-03 / 2^128
+  largest recomputed residual sum: 3.02594543e-12 at k = 9
+  [ok] (floating point) at each degree the recomputed entries beyond d2 = 14 + floor(k/3) sum to at most 2^-38
   sum of the recomputed energies: 0.998795520242 (at most ||f_sm||^2 <= 1)
   [ok] (floating point) every recomputed energy is >= 0 and their sum is <= 1
 
@@ -36,4 +38,4 @@ Summary
 -------
   values checked: 251 overlaps mu_n and 21168 energies E(d1, d2)
 
-RESULT: all 5 checks passed
+RESULT: all 6 checks passed

@@ -29,7 +29,7 @@ The article lists eight finite computations used in the proof. The scripts follo
 |---|---|---|
 | Sums of squares | `03_cell_maps.py` | `tig_sos_ok`, `tcell_sos_ok` |
 | Overlaps of f_tig | `04_overlaps.py` | `tig_mu_ok`; `mem_muTigOf` |
-| Energies of f_sm | `04_overlaps.py` | `tcell_rows_ok`; `smoothedRowsCheck_table_sound` |
+| Energies of f_sm | `04_overlaps.py` | `tcell_rows_ok`, `smoothed_energy_total`, `residual_mem` |
 | Head | `05_head.py` | `head_sum_ok`; `head_residual_of_fastHeadOK` |
 | Positivity on the outer circles | `06_tails.py` | `reg0_ok` … `reg5_ok` |
 | Circle means | `06_tails.py` | `mean0_ok` … `mean5_ok` |
@@ -120,7 +120,7 @@ on the stored outputs in a few seconds, without running the scripts.
 | `Haagerup/Parameters.lean` | `wQ`; `p0Q`, `q0Q`, `p1Q`, `q1Q`, `p2Q`, `r3Q`, `r4Q`, `p5Q`, `q5Q`; `rhoQ`, `regRQ`, `jCertQ`, `budgetQ`, `tailQ`; `cCertQ`, `headCapCertQ`, `deltaCertQ`; `ctQ`, `stQ`, `seQ`, `ceQ` | the article's table of the six channels: weights w_p, preprocessors, radii ρ_p and r_reg,p, Schur parameter j_p, budgets B_p, tail allowances τ_p; the centre c, the head cap and δ; the two rotations of the smoothing |
 | `Haagerup/Data/TigerData.lean` | `tigRowCells0` … `tigRowCells63` | the cell map f_tig and its sum-of-squares witness |
 | `Haagerup/Data/TCellData.lean` | `tcellRowCells0` … `tcellRowCells63` | the cell map T_cell and its witness |
-| `Haagerup/Data/OverlapData.lean` | `tigMuList`; `tcellRow_0` … `tcellRow_167`, `tcellRows` | certified intervals for μ_0 … μ_250 of the reflected pair and for the 21,168 energies E(d₁, d₂) of the smoothed map |
+| `Haagerup/Data/OverlapData.lean` | `tigMuList`, `residual`, `tcellRow_0` … `tcellRow_167`, `tcellRows` | certified intervals for μ_0 … μ_250 of the reflected pair and for the 21,168 energies E(d₁, d₂) of the smoothed map |
 
 Each of the 64 rows contains 64 hexadecimal integers, one per cell. Cell `64·i + j` is the region
 |z₁| ∈ [3i/32, 3(i+1)/32), |z₂| ∈ [3j/32, 3(j+1)/32). Each integer stores four groups of 36 fields,
@@ -133,13 +133,15 @@ Lean literals. In the source files each line gives one Fourier index across 4,09
 base-64 digits per cell, least significant first. The digit for ASCII code `c` is `c − 49` when `c > 92`
 and `c − 48` otherwise. The numbered scripts read the Lean files directly.
 
-The interval notation `⟨lo, hi⟩` means [lo/2¹²⁸, hi/2¹²⁸].
+The interval notation `⟨lo, hi⟩` means [lo/2¹²⁸, hi/2¹²⁸]. At total degree d₁ + d₂ = 2k + 1,
+Lean checks the entries with d₂ ≤ 14 + ⌊k/3⌋ individually. This accounts for 10,508 energies.
+For the other 10,660 entries, the name `residual` denotes the common interval [0, 2⁻³⁸].
+The reader checks both the definition `⟨0, 2^90⟩` and the position of every occurrence.
 
-The only numbers in the numbered scripts that do not come from these files are the bound of the main theorem (`HEADLINE` in
-`common.py`, 1.40456); in `02_gamma_dagger.py`, the decimal bounds 0.711958633 and 0.711958683 of the enclosure of
-γ†, the bounds 1.4045758 and 1.4045760 of 1/γ†, the digits of γ_H and 1/γ_H and the bound 1.404898554746 of
-Heilman, Jones and Malavolta, all as quoted in the article; and, in `07_alternating_sums.py`, the bounds quoted in
-the article's text (`QUOTED`). The quantities compared with them are computed.
+The scripts compare their results with the paper's main bound of 1.40456 (`HEADLINE` in
+`common.py`). Script 02 also checks the stated enclosures of γ† and 1/γ†, the digits of γ_H
+and 1/γ_H and the comparison with the bound 1.404898554746 of Heilman, Jones and Malavolta.
+Script 07 collects the article's comparison values in `QUOTED`.
 
 ## The scripts
 
@@ -156,9 +158,9 @@ inequalities of the Hardy tail lemma in the square-root-free form
 end of the proof of the six-channel certificate, head cap + Σ_p w_p τ_p = δ exactly; c − δ and 1/(c − δ) as
 rationals and to 30 digits.
 
-*Should print*: `sum_p w_p tau_p = 4.746484e-08`, `delta = 6.20531484e-06`,
-`c - delta = 711968053274152967940951/10^24`, `1 / (c - delta) = 1.404557403104344654205304924616`, and that this
-is at most 1.40456 (equivalently, c − δ > 1/1.40456).
+*Should print* `sum_p w_p tau_p = 4.746484e-08`, `delta = 6.70531484e-06`,
+`c - delta = 711967553274152967940951/10^24` and `1 / (c - delta) = 1.404558389495786683516696477262`.
+The last value rounds up to 1.40456 at five decimal places.
 
 *Lean*: `Haagerup.isBound_cert` (`Haagerup/CertCheck.lean`; inside it `tails_rat_ok`, the ℓ¹ checks and the
 comparison with `deltaCertQ`), `Haagerup.certificate_value` and `Haagerup.isBound` (`Haagerup.lean`).
@@ -216,9 +218,13 @@ in fixed point for the sums): from the decoded tables,
   coefficients χ of the rotation, called `beta` in the script, and the Hermite coefficients of T_cell), in the form of
   `Haagerup.smoothed_energy_eq`, where the factorials are distributed as binomial coefficients.
 
-Each value is compared with its certified interval in `OverlapData.lean`. The method differs from the algorithm
-of the article, which Lean runs: there the cell integrals are propagated by three-term recurrences in the Laguerre
-index, in interval arithmetic at scale 2⁻¹⁰²⁴; the script expands each Laguerre polynomial in monomials and
+Each value is compared with its certified interval in `OverlapData.lean`. With `--all`, the script
+recomputes even the entries that Lean bounds collectively. At each total degree it checks that the
+recomputed energies beyond the prefix sum to at most 2⁻³⁸. A shorter run checks just the requested
+terms. The first such entry is E(0, 17), included from `--e-max 51` onwards.
+
+Lean evaluates the cell integrals by three-term recurrences in the Laguerre index, using
+interval arithmetic at scale 2⁻¹⁰²⁴. The script expands each Laguerre polynomial in monomials and
 integrates them in closed form (incomplete gamma functions, by a series at the top order and a downward
 recurrence), checking the result at the lowest order against 1 − e^(−s) and the error function. Unless `--all` is
 given (or with `--precision-check`), everything is computed a second time with 192 more bits and the two results
@@ -227,12 +233,14 @@ are compared.
 Options: `--all`, `--n-mu N`, `--e-max E`, `--jobs J`, `--precision-check`.
 
 *Should print*: `41 of 41` and `161 of 161` values inside their intervals (with `--all`: `251 of 251` and
-`21168 of 21168`), the largest interval widths (`8730 / 2^128` for μ and `126 / 2^128` for E with `--all`), and
+`21168 of 21168`), the largest interval widths (`8730 / 2^128` for μ and `2^90 / 2^128` for E with `--all`), and
 for instance `mu_0 = 0.770168709770562472651062547744228817`, `E(1, 0) = 0.718322044213912553426076056910239414`.
 
-*Lean*: `Haagerup.Data.tig_mu_ok`, `Haagerup.Data.tcell_rows_ok` (`Haagerup/Data/OverlapData.lean`);
-`Haagerup.mem_muTigOf` (`CellOverlapCore.lean`), `Haagerup.smoothedRowsCheck_table_sound` (`CellOverlap.lean`),
-`Haagerup.smoothed_energy_eq` (`CellHermite.lean`).
+*Lean* certifies the two tables in `Haagerup/VerifiedOverlaps.lean` with `Haagerup.Data.tig_mu_ok`
+and `Haagerup.Data.tcell_rows_ok`. In `ChiIsometry.lean`, `ChiPacked.smoothed_energy_total`
+computes the energy of an entire degree before the rotation. Subtracting the certified lower
+endpoints of the prefix bounds the remaining nonnegative energies. This is the argument of
+`ChiPacked.residual_mem` in `ChiResidual.lean`.
 
 ### `05_head.py`: the head of the mixture
 
@@ -245,21 +253,27 @@ Q = −X, h_k = Σ_{d₁+3d₂≤2k+1} (−1)^d₂ E(d₁, d₂) [X^(k−(d₁+3
 h_k = Σ_n μ_n [X^(k−n)] R^(2n+1); channel 2 as h_k = Σ_m r_m [X^(k−m)] P₂^(2m+1) with r_m = (π/4)·C(2m,m)²/(16^m (m+1))
 and 3.14159265358979323846 < π < 3.14159265358979323847. Then H_k = Σ_p w_p h_k^(p), and the quantity of the
 computation "Head", |H₀ − c| + Σ_{k=1}^{250} |H_k|, for all values in the intervals, against the head cap; and
-part (a) of that computation (the widths and the sums of the integer endpoints), exactly. Also, at
-the midpoints of the intervals: D₂₅₀ = h₀ − Σ_{k=1}^{250} |h_k| and 1/D₂₅₀ for each channel (D₂₅₀ is an upper bound
-of the slope D of the channel, so 1/D₂₅₀ is a lower bound of the constant it can give; the remark
-"Cancellation across channels"), and the largest |H_k|.
+part (a) of that computation (the widths and the sums of the integer endpoints), exactly.
+For the head bound, the script allows every energy to vary independently within its interval.
+It also prints D₂₅₀ = h₀ − Σ_{k=1}^{250} |h_k|, its reciprocal for positive D₂₅₀, and the largest
+|H_k| for the illustrative table of interval midpoints. The residual midpoints need not be
+simultaneously attainable, so the interval calculation supplies the bound.
 
-*Should print*: `1/D_250` = `1.407500`, `1.411619`, `1.566964`, `1.445990`, `1.526136` for channels 0, 1, 3, 4, 5
-and `D_250 = -0.760480358130` for channel 2; at the midpoints `H_0 = 0.711974258589983158243587861128`;
-`|H_0 - c| <= 9.831582435879e-13`; `sum_{k=1..250} |H_k| in [6.1578477290589133e-06, 6.1578477290589134e-06]`;
-`|H_0 - c| + sum |H_k| <= 6.1578487122171570e-06`, below the head cap `6.157850e-06` by `1.287782e-12`; the largest
-coefficient `H_10 = 2.0117960057e-06`.
+*Expected interval results*
+
+- `|H_0 - c| <= 9.831582435879e-13`
+- `sum_{k=1..250} |H_k| in [6.1566156726905380e-06, 6.1760468038040935e-06]`
+- `|H_0 - c| + sum |H_k| <= 6.1760477869623371e-06`, below the head cap `6.657850e-06` by at least `4.818022e-07`
+
+At the midpoints, `1/D_250` is `1.407500`, `1.411619`, `1.566964`, `1.445990` and `1.526136`
+for channels 0, 1, 3, 4 and 5 respectively. Channel 2 has `D_250 = -0.760480358130`.
+The mixture has `H_0 = 0.711974258589983158243587861128`. The largest coefficient in absolute
+value after the constant term is `H_10 = 2.0117960057e-06`.
 
 *Lean*: `Haagerup.head_sum_ok` (`Haagerup/HeadCheck.lean`), `Haagerup.head_residual_of_fastHeadOK`
-(`Haagerup/FastHeadSound.lean`). Lean evaluates the same sums in fixed point at scale 2⁻⁸⁰ with a bound for the
-rounding error, so its internal enclosure is slightly wider than the exact one printed here; both leave the
-margin of about 1.3·10⁻¹² that the article mentions.
+(`Haagerup/FastHeadSound.lean`). Lean evaluates the lower endpoints in fixed point at scale 2⁻⁸⁰
+and allows 2·10¹⁷ units at that scale for input widths and rounding. The Python calculation
+propagates the full input intervals with rational endpoints.
 
 ### `06_tails.py`: the Hardy tails (numerical illustration)
 
@@ -280,7 +294,8 @@ f_p(t) = Σ_k h_k^(p) t^(2k+1) is holomorphic on |t| < r_reg,p if I ± Re Γ_p(t
 4. prints the tail bound √(B_p ϱ_p^(−1006)/(1 − ϱ_p^(−4))) next to τ_p.
 
 The circle mean of |f_p|² itself is not computed directly (it would need the Gaussian integral of the cell maps at
-complex correlations); step 3 gives it from below, step 2 bounds it from above.
+complex correlations). The lower endpoint in step 3 bounds the true mean from below.
+Step 2 estimates an upper bound numerically.
 
 *Should print*: means of 1/Λ `2.3163625`, `2.2861955`, `2.6601267`, `1.2758698`, `1.2377288`, `3.0931913` for
 p = 0…5 (the budgets B_p exceed them by 8% to 34%); Parseval sums over the head between `0.32` and `0.62`; tail
@@ -299,7 +314,7 @@ k ≤ 250 (from `common.channel_head`) plus or minus the tail allowance τ_p; th
 S₂₅₀ = Σ_{n≤250} (−1)^n μ_n of the reflected pair and its distance to γ†; the ceiling W(H) = Σ_p w_p W(h^(p)) of
 the mixture, both from these enclosures and from the article's three rounded bounds; and the other numbers of
 those paragraphs of the article (W − γ† = 9.42622…·10⁻⁴; W < 0.7129013931 from the tail bound of channel 3 alone;
-the distance 7.5·10⁻⁶ between the certified slope and the ceiling).
+the gap of less than 8·10⁻⁶ between the certified slope and the ceiling).
 These numbers explain the construction; the proof of the main theorem does not use them, and the Lean package
 does not state them.
 
@@ -307,9 +322,9 @@ does not state them.
 `D_250 = 0.60093809`, `1/D_250 = 1.664064` at the midpoints, and `D_250 <= 0.60093810, hence 1/D_250 >= 1.66406`
 for all values in the intervals, and `D >= 2 mu_0 - 1 >= 0.540337 > 0.54` (the slope D of the channel without
 preprocessor is positive because Σ_n |μ_n| ≤ 1, and D ≤ D₂₅₀; so the transfer lemma cannot give a constant below
-1.66406 from this channel alone; this is not a bound that the channel proves); W of channels 0, 1, 5 in `[0.711919829934, 0.711919929567]`, below
+1.66406 from this channel alone; this is not a bound that the channel proves); W of channels 0, 1, 5 in `[0.711919810782, 0.711919948722]`, below
 0.7119200; W of channels 3, 4 in `[0.712901282238531, 0.712901282244532]`; `W(H) < 0.711975480275656`, below the
-article's 0.711975481; `c - delta = 0.711968053274152`; `1 / 0.712901282245 = 1.402718756`.
+article's 0.711975481; `c - delta = 0.711967553274152`; `1 / 0.712901282245 = 1.402718756`.
 
 *Lean*: none of these statements; they rest on `Haagerup.Data.tig_mu_ok`, `Haagerup.Data.tcell_rows_ok` and the
 tail bounds inside `Haagerup.isBound_cert`.

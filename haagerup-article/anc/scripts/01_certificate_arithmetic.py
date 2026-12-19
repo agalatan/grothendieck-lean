@@ -4,7 +4,7 @@
 Arithmetic : exact (`fractions.Fraction`); standard library only.
 Paper      : the computation "Rational arithmetic of the certificate" in the list of finite computations (the
              table of the six channels; the Hardy tail lemma for the six tail inequalities; the proof of the
-             six-channel certificate for the assembly); the bound 1/(c - delta) = 1.4045574031... of the
+             six-channel certificate for the assembly); the bound 1/(c - delta) = 1.4045583894... of the
              certificate theorem and the bound 1.40456 of the main theorem.
 Lean       : the same facts are checked by the kernel inside `Haagerup.isBound_cert` (CertCheck.lean: weights,
              l1 norms, `tails_rat_ok`, head cap + weighted tails <= delta), `Haagerup.certificate_value` and
