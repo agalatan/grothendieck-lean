@@ -89,28 +89,6 @@ theorem fold_eq (n : ℕ) (f : ℕ → ℕ) : fold n f = ∑ i ∈ range n, f i 
     rw [sum_range_succ, ← ih]
     rfl
 
-private theorem sum_band (k i : ℕ) (hi : i ≤ k+1) (f : ℕ → ℝ)
-    (hf : ∀ j ≤ k, j+18 < i ∨ i+17 < j → f j = 0) :
-    ∑ j ∈ range (k+1), f j =
-    ∑ t ∈ range (min (k+1) (i+18) - (i-18)), f (i-18+t) := by
-  let a := i-18
-  let b := min (k+1) (i+18)
-  have low : (∑ j ∈ range a, f j) = 0 := by
-    refine sum_eq_zero fun j hj => ?_
-    have := mem_range.mp hj
-    unfold a at *
-    exact hf _ (by omega) (by omega)
-  have high : (∑ t ∈ range (k+1-b), f (b+t)) = 0 := by
-    refine sum_eq_zero fun t ht => ?_
-    have := mem_range.mp ht
-    unfold b at *
-    exact hf _ (by omega) (by omega)
-  have h₁ := sum_range_add f a (b-a)
-  rw [Nat.add_sub_of_le (by unfold a b; omega), low, zero_add] at h₁
-  have h₂ := sum_range_add f b (k+1-b)
-  rw [Nat.add_sub_of_le (by unfold b; omega), high, add_zero] at h₂
-  exact h₂.trans h₁
-
 theorem numerator_bound {cr ci : Array ℤ} {k : ℕ} {r s : ℕ → ℕ → ℤ}
     (h : Samples cr ci k r s) :
     (∑ i ∈ range (k+2), ∑ j ∈ range (k+1),
@@ -119,7 +97,7 @@ theorem numerator_bound {cr ci : Array ℤ} {k : ℕ} {r s : ℕ → ℕ → ℤ
   simp only [numerator, fold_eq, evalAt_eq, Nat.cast_sum, sum_mul]
   refine sum_le_sum fun i hi => ?_
   have hi' := Nat.le_of_lt_succ (mem_range.mp hi)
-  rw [sum_band k i hi' _ (by
+  rw [sum_band k i _ (by
     intro j _ hj
     have hg : gScaled cr ci k i j = 0 := by
       unfold gScaled

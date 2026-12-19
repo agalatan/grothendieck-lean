@@ -19,8 +19,8 @@ shared ingredients of Appendix A.4 (the energies of the smoothed map).
 3. The Laguerre integrals `I_{n,α,i}` of (A.2), which are `cellLagInt α n i` in Lean: the case `n = 0` and the
    boundary terms (`f0AndBdy0_sound`), the recurrences (A.3), and `lagTable1024_sound`: the table `lagTable1024`
    encloses `I_{n,α,i}` for `α ≤ 18`, `n ≤ 250`, `i < 64`.
-4. Reduction to midpoints (`midpoint_err_le_one`, `toMid_sound_lag`), the error (A.1) of a dot product of midpoints
-   (`dotMidErr`), and `modeOverlapsAt_sound`: steps (1)–(3) of Appendix A.3.
+4. Reduction to midpoints (`midpoint_err_le_one`, `toMid_sound_lag`), the scalar product error
+   (`midpoint_product_error`) and its use in `bilinear_midpoint_error` and `modeOverlapsAt_sound`.
 5. `mem_muTigOf`, the soundness of Computation 2 (overlaps): if `tigMuCheck creArr cimArr tigMuList = true`, the
    `k`-th interval of `tigMuList` contains the overlap `muTigOf creArr cimArr k` for every `k < 251`.
 As in `CellHermite.lean`, the polynomials are `rTilde n α = (-1)ⁿ L_n^{(α)}`, and the integrals are written in the
@@ -954,45 +954,19 @@ lemma toMid_sound_lag {x : ℝ} {iv : Int × Int} {bOut : ℕ} (hb : bOut ≤ 10
   rw [memLag, hsc] at hbp
   exact midpoint_err_le_one hbp.1 hbp.2 hok
 
-lemma dotMidErr (L : ℕ) (x y : ℕ → ℝ) (a b : ℕ → ℤ)
-    (hx : ∀ i < L, |x i - (a i : ℝ)| ≤ 1)
-    (hy : ∀ i < L, |y i - (b i : ℝ)| ≤ 1) :
-    |∑ i ∈ range L, x i * y i - ((sumInt L fun i => a i * b i : ℤ) : ℝ)| ≤
-      (((sumInt L fun i => Int.ofNat (a i).natAbs) +
-        (sumInt L fun i => Int.ofNat (b i).natAbs) + Int.ofNat L : ℤ) : ℝ) := by
-  rw [sumInt_cast]
-  simp_rw [Int.cast_mul]
-  rw [← sum_sub_distrib]
-  have habs_int : ∀ z : ℤ, ((Int.ofNat z.natAbs : ℤ) : ℝ) = |(z : ℝ)| := fun z => by
-    rw [Int.ofNat_eq_natCast, ← Int.abs_eq_natAbs, Int.cast_abs]
-  have hterm : ∀ i ∈ range L, |x i * y i - (a i : ℝ) * (b i : ℝ)| ≤
-      |(a i : ℝ)| + |(b i : ℝ)| + 1 := fun i hi => by
-    have hxi := hx i (mem_range.1 hi)
-    have hyi := hy i (mem_range.1 hi)
-    have hid : x i * y i - (a i : ℝ) * (b i : ℝ) =
-        (a i : ℝ) * (y i - (b i : ℝ)) + (x i - (a i : ℝ)) * (b i : ℝ) +
-          (x i - (a i : ℝ)) * (y i - (b i : ℝ)) := by ring
-    rw [hid]
-    have h1 : |(a i : ℝ) * (y i - (b i : ℝ)) + (x i - (a i : ℝ)) * (b i : ℝ) +
-        (x i - (a i : ℝ)) * (y i - (b i : ℝ))| ≤
-        |(a i : ℝ) * (y i - (b i : ℝ))| + |(x i - (a i : ℝ)) * (b i : ℝ)| +
-          |(x i - (a i : ℝ)) * (y i - (b i : ℝ))| :=
-      (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-    rw [abs_mul, abs_mul, abs_mul] at h1
-    have hxy : |x i - (a i : ℝ)| * |y i - (b i : ℝ)| ≤ 1 :=
-      (mul_le_mul hxi hyi (abs_nonneg _) zero_le_one).trans_eq (one_mul 1)
-    have hay : |(a i : ℝ)| * |y i - (b i : ℝ)| ≤ |(a i : ℝ)| :=
-      mul_le_of_le_one_right (abs_nonneg _) hyi
-    have hxb : |x i - (a i : ℝ)| * |(b i : ℝ)| ≤ |(b i : ℝ)| :=
-      mul_le_of_le_one_left (abs_nonneg _) hxi
-    linarith
-  calc |∑ i ∈ range L, (x i * y i - (a i : ℝ) * (b i : ℝ))|
-      ≤ ∑ i ∈ range L, (|(a i : ℝ)| + |(b i : ℝ)| + 1) :=
-        (abs_sum_le_sum_abs _ _).trans (sum_le_sum hterm)
-    _ = _ := by
-        simp only [sum_add_distrib, sum_const, card_range, nsmul_eq_mul, mul_one]
-        push_cast [Int.ofNat_eq_natCast, sumInt_cast, habs_int]
-        ring
+-- Separate the two errors before summing over the cells.
+private lemma midpoint_product_error {x y a b : ℝ} (hx : |x - a| ≤ 1) (hy : |y - b| ≤ 1) :
+    |x * y - a * b| ≤ |a| + |b| + 1 := by
+  have hy' : |y| ≤ |b| + 1 := by
+    calc |y| = |b + (y - b)| := by ring_nf
+      _ ≤ |b| + |y - b| := abs_add_le _ _
+      _ ≤ _ := by gcongr
+  rw [show x * y - a * b = a * (y - b) + (x - a) * y by ring, add_assoc]
+  refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+  · rw [abs_mul]
+    exact mul_le_of_le_one_right (abs_nonneg _) hy
+  · rw [abs_mul]
+    exact (mul_le_of_le_one_left (abs_nonneg _) hx).trans hy'
 
 private lemma bilinear_midpoint_error
     (x y : ℕ → ℝ) (ma mb : ℕ → ℤ) (c : ℕ → ℤ)
@@ -1014,46 +988,21 @@ private lemma bilinear_midpoint_error
     refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
     push_cast; ring
   rw [hmat, ← sum_sub_distrib]
-  have hrow_diff : ∀ i ∈ range 64,
-      (∑ j ∈ range 64, (c (64 * i + j) : ℝ) * x i * y j -
-       ∑ j ∈ range 64, (c (64 * i + j) : ℝ) * (ma i : ℝ) * (mb j : ℝ)) =
-      ∑ j ∈ range 64, (c (64 * i + j) : ℝ) *
-        ((ma i : ℝ) * (y j - (mb j : ℝ)) +
-         (x i - (ma i : ℝ)) * (mb j : ℝ) +
-         (x i - (ma i : ℝ)) * (y j - (mb j : ℝ))) := fun i _ => by
-    rw [← sum_sub_distrib]
-    exact sum_congr rfl fun j _ => by ring
-  rw [sum_congr rfl hrow_diff]
+  simp_rw [← sum_sub_distrib, mul_assoc (c _ : ℝ), ← mul_sub]
   set M := ((maxAbsInt 4096 c : ℤ) : ℝ)
   have hc_le : ∀ i < 64, ∀ j < 64, |(c (64 * i + j) : ℝ)| ≤ M := fun i hi j hj =>
     maxAbsInt_ge 4096 c (64 * i + j) (by omega)
   have habs_int : ∀ z : ℤ, ((Int.ofNat z.natAbs : ℤ) : ℝ) = |(z : ℝ)| := fun z => by
     rw [Int.ofNat_eq_natCast, ← Int.abs_eq_natAbs, Int.cast_abs]
   calc |∑ i ∈ range 64, ∑ j ∈ range 64, (c (64 * i + j) : ℝ) *
-          ((ma i : ℝ) * (y j - (mb j : ℝ)) +
-           (x i - (ma i : ℝ)) * (mb j : ℝ) +
-           (x i - (ma i : ℝ)) * (y j - (mb j : ℝ)))|
+          (x i * y j - (ma i : ℝ) * (mb j : ℝ))|
       ≤ ∑ i ∈ range 64, ∑ j ∈ range 64,
           |(c (64 * i + j) : ℝ)| * (|(ma i : ℝ)| + |(mb j : ℝ)| + 1) := by
         refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i hi => ?_)
         refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun j hj => ?_)
         rw [abs_mul]
-        refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-        have h1 : |(ma i : ℝ) * (y j - (mb j : ℝ)) + (x i - (ma i : ℝ)) * (mb j : ℝ) +
-            (x i - (ma i : ℝ)) * (y j - (mb j : ℝ))| ≤
-            |(ma i : ℝ) * (y j - (mb j : ℝ))| + |(x i - (ma i : ℝ)) * (mb j : ℝ)| +
-              |(x i - (ma i : ℝ)) * (y j - (mb j : ℝ))| :=
-          (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-        rw [abs_mul, abs_mul, abs_mul] at h1
-        have hyj := hy j (mem_range.1 hj)
-        have hxi := hx i (mem_range.1 hi)
-        have hxy : |x i - (ma i : ℝ)| * |y j - (mb j : ℝ)| ≤ 1 :=
-          (mul_le_mul hxi hyj (abs_nonneg _) zero_le_one).trans_eq (one_mul 1)
-        have hmy : |(ma i : ℝ)| * |y j - (mb j : ℝ)| ≤ |(ma i : ℝ)| :=
-          mul_le_of_le_one_right (abs_nonneg _) hyj
-        have hxm : |x i - (ma i : ℝ)| * |(mb j : ℝ)| ≤ |(mb j : ℝ)| :=
-          mul_le_of_le_one_left (abs_nonneg _) hxi
-        linarith
+        exact mul_le_mul_of_nonneg_left
+          (midpoint_product_error (hx i (mem_range.mp hi)) (hy j (mem_range.mp hj))) (abs_nonneg _)
     _ = (∑ i ∈ range 64, ∑ j ∈ range 64, |(c (64 * i + j) : ℝ)| * |(ma i : ℝ)|) +
         (∑ i ∈ range 64, ∑ j ∈ range 64, |(c (64 * i + j) : ℝ)| * |(mb j : ℝ)|) +
         (∑ i ∈ range 64, ∑ j ∈ range 64, |(c (64 * i + j) : ℝ)|) := by

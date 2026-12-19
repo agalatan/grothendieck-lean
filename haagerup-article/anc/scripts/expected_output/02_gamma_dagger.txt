@@ -15,25 +15,21 @@
 
 (b) the algebraic enclosure (exact rational arithmetic)
 -------------------------------------------------------
-  [ok] (exact) (1 - x) P_14(x)^2 = 1 - sum_{m=15}^{29} d_m x^m (the coefficients of x^1..x^14 vanish)
-  [ok] (exact) d_m > 0 for m = 15..29
-  [ok] (exact) sum of the d_m = 1
-  d_15 = 9694845/33554432,  d_29 = 25145962430625/1125899906842624
-  [ok] (exact) P_14 > 0 on [-1/3, 1/3]: c_(2m+1) / c_(2m) = (4m+1)/(4m+2) < 1 for m = 0..6
-  q_0 = 40545758045051663/73040694872113152
-      = 0.555111888188401995185603879059
-  largest  a with denominator 5*10^10 and a^2 <= 2/(3(1 + 3^-15)) : 40824827623 / (5*10^10)
-  smallest b with denominator 5*10^10 and b^2 >= 2/(3(1 - 3^-15)) : 40824830469 / (5*10^10)
-  [ok] (exact) a^2 * (3/2) * (1 + 3^-15) <= 1 <= b^2 * (3/2) * (1 - 3^-15)
+  [ok] (exact) the derivative coefficients cancel through degree 13
+  [ok] (exact) the remaining derivative has nonpositive sign on [-1,1]
+  P_14(1) = 65519688985081/53496602689536,  P_14(-1) = 46329417352481/53496602689536
+  q = 40545758045051663/73040694872113152 = 0.555111888188401995185603879059...
+  [ok] (exact) both endpoint values and q are positive
+  [ok] (exact) sqrt(2) < 1.41421357
   3.14159265358979323846 < pi < 3.14159265358979323847  (Machin's formula, exact arithmetic)
-  a * q_0 * pi_lo / 2 >= 0.711958633093928652687779454562   (lower bound of gamma-dagger, rounded down)
-  b * q_0 * pi_hi / 2 <= 0.711958682726330986307633137037   (upper bound of gamma-dagger, rounded up)
-  [ok] (exact) 0.711958633 < a * q_0 * pi_lo / 2
-  [ok] (exact) b * q_0 * pi_hi / 2 < 0.711958683
+  q * pi_lo / (2 * 1.41421357 * P_14(-1)) >= 0.711958647819986942725601781891   (lower bound of gamma-dagger, rounded down)
+  q * pi_hi / (2 * P_14(1)) <= 0.711958666564311778189835192995   (upper bound of gamma-dagger, rounded up)
+  [ok] (exact) 0.711958633 < q * pi_lo / (2 * 1.41421357 * P_14(-1))
+  [ok] (exact) q * pi_hi / (2 * P_14(1)) < 0.711958683
   1.40456 * 0.711958683 = 0.99998868779448  (140456 * 711958683 = 99998868779448)
   [ok] (exact) 1.40456 * 0.711958683 < 1, hence 1.40456 < 1/gamma-dagger
   [ok] (exact) 1.4045758 < 1/0.711958683 = 1.404575888851... and 1/0.711958633 = 1.404575987492... < 1.4045760, hence 1.4045758 < 1/gamma-dagger < 1.4045760
-  [ok] (exact) the certified slope c - delta exceeds the upper bound of gamma-dagger (c - delta - upper = 8.870547e-06)
+  [ok] (exact) the certified slope c - delta exceeds the upper bound of gamma-dagger (c - delta - upper = 8.886709e-06)
 
 (c) Haagerup's bound of 1987, for orientation (floating point, mpmath, 50 digits)
 ---------------------------------------------------------------------------------
@@ -45,4 +41,4 @@
   [ok] (floating point) 1.404898554746 < 1/gamma_H - 10^-5 (the upper bound of Heilman, Jones and Malavolta quoted in the paper)
   [ok] (floating point) gamma_H < gamma-dagger: 1/gamma_H - 1/gamma-dagger = 0.000333198
 
-RESULT: all 18 checks passed
+RESULT: all 17 checks passed

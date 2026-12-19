@@ -1,9 +1,8 @@
 # The Lean proof
 
-This folder is a Lean 4 package that proves the theorem of the article: the complex Grothendieck constant is strictly
-below Haagerup's value `1/γ†`. The package is self-contained. It depends on Mathlib and on nothing else; the
-theorems have no hypotheses; the certificate data are Lean literals inside the package, and no external program or
-data file takes part in the proof.
+This self-contained Lean 4 package proves that the complex Grothendieck constant is strictly
+below Haagerup's value `1/γ†`. Its only direct dependency is Mathlib. All certificate data are
+Lean literals. Every estimate needed for the theorem is proved in the package.
 
 ## What is proved
 
@@ -20,10 +19,12 @@ read alone:
 
 These are the quantities `C(A)`, `V(A)`, `K_G^ℂ` and `γ†` of equations (1.1), (1.2) and (1.4) of the article. The
 article defines the two optima with `|εᵢ| ≤ 1` and `‖xᵢ‖ ≤ 1` in an arbitrary Hilbert space and notes that the
-restrictions to modulus one and to `ℂ^ι` do not change them. All suprema and the infimum are taken over nonempty
-bounded sets of real numbers (`scalarValues_bddAbove`, `vectorValues_bddAbove`, `vectorValues_nonempty` in
-`Haagerup/Transfer.lean`; `bounds_bddBelow` in `Haagerup/Statement.lean`; `isBound` below), so Lean's `sSup` and
-`sInf` have their usual meaning.
+restrictions to unit scalars and unit vectors in finite dimensions preserve both optima.
+
+The two sets of values are nonempty and bounded above by the sum of the absolute values of the matrix
+entries. See [`Transfer.lean`](Haagerup/Transfer.lean) for the supremum arguments. The set of admissible
+bounds contains `1.40456` by `Haagerup.isBound`, and every member is at least `1` by
+[`one_le_of_isBound`](Haagerup/Statement.lean). These are the bounds needed for `sSup` and `sInf`.
 
 The six public theorems (namespace `Haagerup`; the first is in `Haagerup/CertCheck.lean`, the others in
 [`Haagerup.lean`](Haagerup.lean)):
@@ -44,10 +45,10 @@ theorem constant_lt_inv_gammaDagger :
     Statement.complexGrothendieckConstant < 1 / Statement.gammaDagger
 ```
 
-In words: the six-channel certificate proves the bound `1/(c − δ)`, where `c = cCertQ` and `δ = deltaCertQ` are the
-rational numbers of `Haagerup/Parameters.lean`; this number is `10²⁴/711967553274152967940951 = 1.4045583894…`;
-rounded up, `K_G^ℂ ≤ 1.40456`; and `1.40456 < 1/γ† = 1.4045759346…`. The last four theorems are Theorem 1.1 of the
-article, and `isBound_cert` is the last assertion of its Theorem 5.1.
+Theorem 5.1 gives the bound `1/(c − δ)` for the six channels, with the rational parameters
+`cCertQ` and `deltaCertQ` from [`Parameters.lean`](Haagerup/Parameters.lean).
+The exact quotient is `10²⁴/711967553274152967940951 = 1.4045583894…`.
+Rounding up gives `K_G^ℂ ≤ 1.40456`. The last four theorems establish Theorem 1.1.
 
 ## Build
 
@@ -56,7 +57,7 @@ The Lean version is pinned in `lean-toolchain` and Mathlib in `lake-manifest.jso
 
 ```sh
 lake exe cache get                                     # download Mathlib's compiled files
-lake build                                             # every module of the package
+lake build --wfail                                     # build the package, treating warnings as errors
 lake env lean Axioms.lean | python3 check_axioms.py    # the axiom report and its check
 ```
 
@@ -65,7 +66,8 @@ Mathlib's sources and compiled files into `.lake/` (about 8 GB on disk).
 
 The most expensive part of a first build is checking the numerical certificates. Lake can build the
 different Fourier modes and degrees in parallel. On a machine with limited memory, set
-`LEAN_NUM_THREADS=2` before building. The article's CI job treats warnings as errors.
+`LEAN_NUM_THREADS=2` before building. For a reference time, the [isolated build of the preceding revision](https://github.com/agalatan/grothendieck-lean/actions/runs/50417664971)
+took about 55 minutes to compile the package on Ubuntu.
 
 ## What Lean checks
 
@@ -74,6 +76,15 @@ different Fourier modes and degrees in parallel. On a machine with limited memor
 `propext`, `Classical.choice` and `Quot.sound`, and any entry in [`native.txt`](native.txt).
 Lean computes candidate integers during elaboration. The kernel checks their defining relations with
 `decide +kernel`. A mistake in a candidate can cause the build to fail, but cannot certify a false inequality.
+
+### Comparison with Haagerup’s value
+
+[`GammaDagger.lean`](Haagerup/GammaDagger.lean) proves `0.711958633 < γ† < 0.711958683`.
+Write `mₙ` for the mean of `cosⁿ(2t)` on `[0, π/2]`. The recurrence
+`mₙ₊₂ = (n+1)mₙ/(n+2)` does two jobs. It makes the derivative of
+`√((3−x)/2) ∑ₖ₌₀¹⁴ (m₂ₖ/3ᵏ)xᵏ` nonpositive on `[−1,1]`, and it evaluates the integral
+of the polynomial against `cos² t` at `x = cos(2t)`. The endpoint values then bound the original
+integral, as in Section 8.2.
 
 ### Bounds on the cell maps
 
@@ -87,7 +98,9 @@ sum in the article. The resulting theorems are [`tig_sos_ok`](Haagerup/Data/Tige
 ### Overlaps of the reflected pair
 
 Both cell maps use the same integrals of Laguerre polynomials. [`Lag.hw`](Haagerup/LagWords.lean)
-certifies the two resolutions of this table in one pass. Each angular mode then contributes a row
+certifies the two resolutions of this table in one pass.
+[`ModePacking.lookup_of_rows`](Haagerup/ModePacking.lean) justifies the same interval calculation at
+both resolutions. Each angular mode then contributes a row
 of 251 intervals. [`TigerBatch.sufficient`](Haagerup/TigerBatch.lean) proves that adding the signed
 rows yields exactly the intervals of the original overlap algorithm.
 
@@ -95,7 +108,9 @@ rows yields exactly the intervals of the original overlap algorithm.
 
 At total degree `2k+1`, rotation preserves the binomially weighted sum of squared amplitudes.
 Smoothing multiplies the coefficients by known powers. Consequently we can compute the total energy
-before the change of basis. The proof is [`smoothed_energy_total`](Haagerup/ChiIsometry.lean).
+before the change of basis. Only 36 angular modes occur. The same
+[`sum_band`](Haagerup/ChiProduct.lean) lemma restricts both the integer calculation and the real
+energy estimate to the corresponding band of indices. The rotation identity is [`smoothed_energy_total`](Haagerup/ChiIsometry.lean).
 
 We compute the individual energies only for `d₂ ≤ 14 + ⌊k/3⌋` within the head. Subtract their lower
 bounds from an upper bound on the total. Since every energy is nonnegative, the difference bounds
@@ -154,6 +169,6 @@ The Python scripts are optional. The Lean build reads the committed files direct
 
 ## License
 
-The Lean code of this package and the scripts in `scripts/` are released under the Apache License, Version 2.0; see
-[`LICENSE`](LICENSE). Copyright 2026 Alin Galatan. The text of the article is not part of this package and is
-licensed separately, through arXiv.
+The [Apache License 2.0](LICENSE) covers the Lean code and the scripts.
+Copyright 2026 Alin Galatan. The article text has a separate license, CC BY 4.0, on
+[Zenodo](https://doi.org/10.5281/zenodo.25148968).

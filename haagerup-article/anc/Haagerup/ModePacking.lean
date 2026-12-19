@@ -52,7 +52,7 @@ def entry (W : ℕ → ℕ → ℕ) (idxM : ℕ) (Cr Ci : ℕ → ℕ → ℤ)
   let b := (1 - m).natAbs
   (component W a b Cr (stats Cr) n₁ n₂, component W a b Ci (stats Ci) n₁ n₂)
 
-private theorem sum_congr {n : ℕ} {f g : ℕ → ℤ} (h : ∀ i < n, f i = g i) :
+theorem sumInt_congr {n : ℕ} {f g : ℕ → ℤ} (h : ∀ i < n, f i = g i) :
     sumInt n f = sumInt n g := by
   induction n with
   | zero => rfl
@@ -115,9 +115,91 @@ theorem stats_eq {arr : Array ℤ} {idxM : ℕ} {C : ℕ → ℕ → ℤ}
        maxAbsInt 4096 (fun c => getCoeff arr idxM c)) := by
   unfold stats
   rw [show 4096 = 64 * 64 from rfl, sum_block, max_block]
-  refine Prod.ext (sum_congr fun i hi => sum_congr fun j hj => ?_)
+  refine Prod.ext (sumInt_congr fun i hi => sumInt_congr fun j hj => ?_)
     (max_congr fun i hi => max_congr fun j hj => hC i hi j hj)
   rw [hC i hi j hj]
+
+/-! ### Reading either resolution of the Laguerre table
+
+The array lookup and the midpoint error formula are independent of the packing.
+We identify them with an ordinary double sum once. Each resolution then needs
+only its row certificate and its own proof of the packed product.
+-/
+
+/-- One interval before packing, with arbitrary midpoint rows and output divisor. -/
+def midpointComponent (shDot : ℤ) (x y : ℕ → ℤ) (C : ℕ → ℕ → ℤ) : ℤ × ℤ :=
+  let p := sumInt 64 fun j => (sumInt 64 fun i => x i * C i j) * y j
+  let size (z : ℕ → ℤ) := sumInt 64 fun i => Int.ofNat (z i).natAbs
+  let e := (stats C).2 * (64 * size x + 64 * size y) + (stats C).1
+  ivDivPosL (p - e, p + e) shDot
+
+private theorem component_get (shDot : ℤ) {idxM nr n₁ : ℕ} (hr : n₁ ≤ nr)
+    {arr : Array ℤ} {C : ℕ → ℕ → ℤ}
+    (hC : ∀ i < 64, ∀ j < 64, C i j = getCoeff arr idxM (64 * i + j))
+    {rows : Array (Bool × Array ℤ × ℤ)} {row : Bool × Array ℤ × ℤ} {x y : ℕ → ℤ}
+    (hx : rows.getD n₁ (false, #[], 0) = Lag.checkedRow x)
+    (hy : row = Lag.checkedRow y) :
+    let g := Array.ofFn fun r : Fin (nr + 1) =>
+      let ma := (rows.getD r.val (false, #[], 0)).2.1
+      Array.ofFn fun j : Fin 64 =>
+        sumInt 64 fun i => ma.getD i 0 * getCoeff arr idxM (64 * i + j.val)
+    let p := sumInt 64 fun j => (g.getD n₁ #[]).getD j 0 * row.2.1.getD j 0
+    let sa := (rows.getD n₁ (false, #[], 0)).2.2
+    let e := maxAbsInt 4096 (fun c => getCoeff arr idxM c) * (64 * sa + 64 * row.2.2) +
+      sumInt 4096 (fun c => Int.ofNat (getCoeff arr idxM c).natAbs)
+    ivDivPosL (p - e, p + e) shDot = midpointComponent shDot x y C := by
+  subst row
+  have value (z : ℕ → ℤ) (i : ℕ) (hi : i < 64) :
+      (Lag.checkedRow z).2.1.getD i 0 = z i :=
+    getD_ofFn (fun j : Fin 64 => z j.val) i 0 hi
+  have size (z : ℕ → ℤ) :
+      (Lag.checkedRow z).2.2 = sumInt 64 fun i => Int.ofNat (z i).natAbs := by
+    refine sumInt_congr fun i hi => ?_
+    rw [getD_ofFn _ i 0 hi]
+  intro g p sa e
+  have hp : p = sumInt 64 fun j => (sumInt 64 fun i => x i * C i j) * y j := by
+    unfold p g
+    refine sumInt_congr fun j hj => ?_
+    rw [getD_ofFn _ n₁ #[] (by omega), getD_ofFn _ j 0 hj, value y j hj]
+    dsimp only
+    rw [hx]
+    refine congrArg (· * y j) (sumInt_congr fun i hi => ?_)
+    rw [value x i hi, hC i hi j hj]
+  unfold e sa midpointComponent
+  rw [hp, hx, size, size, stats_eq hC]
+
+/-- At both scales, the same triangular indices select a pair of midpoint intervals. -/
+theorem lookup_of_rows (shLag shDot : ℤ) (M : ℕ → ℕ → ℕ → ℤ)
+    (hrow : ∀ a < 19, ∀ n ≤ 250,
+      ((Lag.mAndOk shLag).getD a #[]).getD n (false, #[], 0) = Lag.checkedRow (M a n))
+    {cr ci : Array ℤ} {idxM : ℕ} (hM : idxM < 36) {Cr Ci : ℕ → ℕ → ℤ}
+    (hCr : ∀ i < 64, ∀ j < 64, Cr i j = getCoeff cr idxM (64 * i + j))
+    (hCi : ∀ i < 64, ∀ j < 64, Ci i j = getCoeff ci idxM (64 * i + j)) :
+    let m := (idxM : ℤ) - 17
+    let k₀ := (m.natAbs + (1 - m).natAbs - 1) / 2
+    ∀ n₁ ≤ 250 - k₀, ∀ n₂ ≤ 250 - k₀ - n₁,
+      ((((modeOverlapsAt shLag shDot cr ci lagTable1024).2.getD idxM #[]).getD n₁ #[]).getD
+        n₂ ((0, 0), (0, 0))) =
+      (midpointComponent shDot (M m.natAbs n₁) (M (1 - m).natAbs n₂) Cr,
+       midpointComponent shDot (M m.natAbs n₁) (M (1 - m).natAbs n₂) Ci) := by
+  intro m k₀ n₁ h₁ n₂ h₂
+  have hx := hrow m.natAbs (by omega) n₁ (by omega)
+  have hy := hrow (1 - m).natAbs (by omega) n₂ (by omega)
+  unfold modeOverlapsAt
+  rw [getD_ofFn _ idxM #[] hM]
+  dsimp only
+  simp only [Int.ofNat_eq_natCast]
+  rw [getD_ofFn _ n₁ #[] (show n₁ < 250 - k₀ + 1 by omega),
+    getD_ofFn _ n₂ ((0, 0), (0, 0)) (show n₂ < 250 - k₀ + 1 - n₁ by omega)]
+  exact Prod.ext (component_get shDot h₁ hCr hx hy) (component_get shDot h₁ hCi hx hy)
+
+theorem coeff_bound {arr : Array ℤ} {idxM : ℕ} {C : ℕ → ℕ → ℤ}
+    (hC : ∀ i < 64, ∀ j < 64, C i j = getCoeff arr idxM (64 * i + j))
+    (h : ∀ c < 4096, |getCoeff arr idxM c| ≤ 2 ^ 25) :
+    ∀ i < 64, ∀ j < 64, |C i j| ≤ 2 ^ 25 := by
+  intro i hi j hj
+  rw [hC i hi j hj]
+  exact h _ (by omega)
 
 variable {W : ℕ → ℕ → ℕ}
     (hw : ∀ a < 19, ∀ i < 64, Lag.stripeOK a i (W a i) = true)
@@ -132,22 +214,6 @@ theorem coarse_bound {a n i : ℕ} (ha : a < 19) (hn : n ≤ 250) (hi : i < 64) 
   rw [Int.natCast_pow, Nat.cast_ofNat, Int.natCast_natAbs] at hc
   exact hc
 
-private theorem row_value {a n i : ℕ} (ha : a < 19) (hn : n ≤ 250) (hi : i < 64) :
-    (((Lag.mAndOk sh832).getD a #[]).getD n (false, #[], 0)).2.1.getD i 0 =
-      coarse W a n i := by
-  rw [(Lag.mAndOk_spec ha hn (W a) (hw a ha)).2, Lag.checkedRow]
-  dsimp only
-  rw [getD_ofFn _ i 0 hi]
-  rfl
-
-private theorem row_sum {a n : ℕ} (ha : a < 19) (hn : n ≤ 250) :
-    (((Lag.mAndOk sh832).getD a #[]).getD n (false, #[], 0)).2.2 = lagSum W a n := by
-  rw [(Lag.mAndOk_spec ha hn (W a) (hw a ha)).2, Lag.checkedRow, lagSum]
-  dsimp only
-  refine sum_congr fun i hi => ?_
-  rw [getD_ofFn _ i 0 hi]
-  rfl
-
 /-- Packed evaluation recovers the integer double sum before adding its error radius. -/
 theorem dot_eq {a b n₁ n₂ : ℕ} (ha : a < 19) (hb : b < 19)
     (h₁ : n₁ ≤ 250) (h₂ : n₂ ≤ 250) (C : ℕ → ℕ → ℤ)
@@ -158,54 +224,6 @@ theorem dot_eq {a b n₁ n₂ : ℕ} (ha : a < 19) (hb : b < 19)
     (by decide) (coarse W a) C (coarse W b) (i := n₁) (j := n₂) (by omega)
     (fun _ hr _ hi => coarse_bound hw ha (by omega) hi) hC
     (fun _ hj => coarse_bound hw hb h₂ hj) (by decide +kernel)
-
--- One component of the original array calculation, before packing.
-private def arrayComponent (arr : Array ℤ) (idxM a b nr n₁ n₂ : ℕ) : ℤ × ℤ :=
-  let maRows := (Lag.mAndOk sh832).getD a #[]
-  let mbRows := (Lag.mAndOk sh832).getD b #[]
-  let g := Array.ofFn fun r : Fin (nr + 1) =>
-    let ma := (maRows.getD r.val (false, #[], 0)).2.1
-    Array.ofFn fun j : Fin 64 =>
-      sumInt 64 fun i => ma.getD i 0 * getCoeff arr idxM (64 * i + j.val)
-  let gr := g.getD n₁ #[]
-  let mb := (mbRows.getD n₂ (false, #[], 0)).2.1
-  let p := sumInt 64 fun j => gr.getD j 0 * mb.getD j 0
-  let sa := (maRows.getD n₁ (false, #[], 0)).2.2
-  let sb := (mbRows.getD n₂ (false, #[], 0)).2.2
-  let e := maxAbsInt 4096 (fun c => getCoeff arr idxM c) * (64 * sa + 64 * sb) +
-    sumInt 4096 (fun c => Int.ofNat (getCoeff arr idxM c).natAbs)
-  ivDivPosL (p - e, p + e) sh216
-
-private theorem component_eq {idxM a b nr n₁ n₂ : ℕ} (ha : a < 19) (hb : b < 19)
-    (h₁ : n₁ ≤ 250) (h₂ : n₂ ≤ 250) (hr : n₁ ≤ nr)
-    {arr : Array ℤ} {C : ℕ → ℕ → ℤ}
-    (hC : ∀ i < 64, ∀ j < 64, C i j = getCoeff arr idxM (64 * i + j))
-    (hbound : ∀ c < 4096, |getCoeff arr idxM c| ≤ 2 ^ 25) :
-    arrayComponent arr idxM a b nr n₁ n₂ = component W a b C (stats C) n₁ n₂ := by
-  have hc : ∀ i < 64, ∀ j < 64, |C i j| ≤ 2 ^ 25 := by
-    intro i hi j hj
-    rw [hC i hi j hj]
-    exact hbound _ (by omega)
-  let maRows := (Lag.mAndOk sh832).getD a #[]
-  let mbRows := (Lag.mAndOk sh832).getD b #[]
-  let g := Array.ofFn fun r : Fin (nr + 1) =>
-    let ma := (maRows.getD r.val (false, #[], 0)).2.1
-    Array.ofFn fun j : Fin 64 =>
-      sumInt 64 fun i => ma.getD i 0 * getCoeff arr idxM (64 * i + j.val)
-  have hp :
-      (sumInt 64 fun j => (g.getD n₁ #[]).getD j 0 *
-        (mbRows.getD n₂ (false, #[], 0)).2.1.getD j 0) = dot W a b C n₁ n₂ := by
-    rw [dot_eq hw ha hb h₁ h₂ C hc]
-    refine sum_congr fun j hj => ?_
-    unfold g maRows mbRows
-    rw [getD_ofFn _ n₁ #[] (by omega), getD_ofFn _ j 0 hj, row_value hw hb h₂ hj]
-    dsimp only
-    refine congrArg (· * coarse W b n₂ j) (sum_congr fun i hi => ?_)
-    rw [row_value hw ha h₁ hi, hC i hi j hj]
-  unfold g maRows mbRows at hp
-  unfold arrayComponent component
-  dsimp only
-  rw [hp, row_sum hw ha h₁, row_sum hw hb h₂, stats_eq hC]
 
 /-- Every legal lookup of the triangular table of reflected overlaps is reproduced by
 two signed packed products. The coefficient functions may use any storage layout. -/
@@ -221,44 +239,14 @@ theorem modeOverlapsAt_get (cr ci : Array ℤ) {idxM : ℕ} (hM : idxM < 36)
       ((((modeOverlapsAt sh832 sh216 cr ci lagTable1024).2.getD idxM #[]).getD n₁ #[]).getD
         n₂ ((0, 0), (0, 0))) = entry W idxM Cr Ci n₁ n₂ := by
   intro m k₀ n₁ h₁ n₂ h₂
-  let a := m.natAbs
-  let b := (1 - m).natAbs
-  have ha : a < 19 := by omega
-  have hb : b < 19 := by omega
-  have h₁' : n₁ ≤ 250 := by omega
-  have h₂' : n₂ ≤ 250 := by omega
-  unfold modeOverlapsAt
-  rw [getD_ofFn _ idxM #[] hM]
+  have ha : m.natAbs < 19 := by omega
+  have hb : (1 - m).natAbs < 19 := by omega
+  have product := dot_eq hw ha hb (show n₁ ≤ 250 by omega) (show n₂ ≤ 250 by omega)
+  rw [lookup_of_rows sh832 sh216 (coarse W)
+    (fun a ha n hn => (Lag.mAndOk_spec ha hn (W a) (hw a ha)).2) hM hCr hCi n₁ h₁ n₂ h₂]
+  unfold entry component
   dsimp only
-  simp only [Int.ofNat_eq_natCast]
-  rw [getD_ofFn _ n₁ #[] (show n₁ < 250 - k₀ + 1 by omega),
-    getD_ofFn _ n₂ ((0, 0), (0, 0)) (show n₂ < 250 - k₀ + 1 - n₁ by omega)]
-  exact Prod.ext (component_eq hw ha hb h₁' h₂' h₁ hCr hr)
-    (component_eq hw ha hb h₁' h₂' h₁ hCi hi)
-
-/-- The same identity with the original coefficient statistics left explicit. -/
-theorem modeOverlapsAt_get_explicit (cr ci : Array ℤ) {idxM : ℕ} (hM : idxM < 36)
-    (Cr Ci : ℕ → ℕ → ℤ)
-    (hCr : ∀ i < 64, ∀ j < 64, Cr i j = getCoeff cr idxM (64 * i + j))
-    (hCi : ∀ i < 64, ∀ j < 64, Ci i j = getCoeff ci idxM (64 * i + j))
-    (hr : ∀ c < 4096, |getCoeff cr idxM c| ≤ 2 ^ 25)
-    (hi : ∀ c < 4096, |getCoeff ci idxM c| ≤ 2 ^ 25) :
-    let m := (idxM : ℤ) - 17
-    let a := m.natAbs
-    let b := (1 - m).natAbs
-    let k₀ := (a + b - 1) / 2
-    ∀ n₁ ≤ 250 - k₀, ∀ n₂ ≤ 250 - k₀ - n₁,
-      let part := fun (arr : Array ℤ) (C : ℕ → ℕ → ℤ) =>
-        let s := sumInt 4096 fun c => Int.ofNat (getCoeff arr idxM c).natAbs
-        let peak := maxAbsInt 4096 fun c => getCoeff arr idxM c
-        let p := bilinear 576 251 64 64 (coarse W a) C (coarse W b) n₁ n₂
-        let e := peak * (64 * lagSum W a n₁ + 64 * lagSum W b n₂) + s
-        ivDivPosL (p - e, p + e) sh216
-      ((((modeOverlapsAt sh832 sh216 cr ci lagTable1024).2.getD idxM #[]).getD n₁ #[]).getD
-        n₂ ((0, 0), (0, 0))) = (part cr Cr, part ci Ci) := by
-  intro m a b k₀ n₁ h₁ n₂ h₂ part
-  rw [modeOverlapsAt_get hw cr ci hM Cr Ci hCr hCi hr hi n₁ h₁ n₂ h₂, entry]
-  rw [stats_eq hCr, stats_eq hCi]
+  rw [product Cr (coeff_bound hCr hr), product Ci (coeff_bound hCi hi)]
   rfl
 
 end Haagerup.ModePacking

@@ -604,49 +604,30 @@ def alternating_head(p: int, mode: str = "interval"):
 # --------------------------------------------------------------------------------------------------------------
 
 @lru_cache(maxsize=None)
-def gamma_dagger_enclosure(degree: int = 14, den: int = 5 * 10 ** 10, pi_digits: int = 20):
-    """The enclosure of gamma-dagger of the paper's lemma, recomputed from its construction, with the Taylor
-    polynomial P_N of (1 - x)^(-1/2) of even degree N = `degree` (the paper uses N = 14, prefactors with the
-    denominator 5*10^10 and pi to 20 decimals; larger values give a tighter enclosure by the same argument).
+def gamma_dagger_enclosure(degree: int = 14, den: int = 10 ** 8, pi_digits: int = 20):
+    """Bound γ† by the two endpoint values of sqrt((3-x)/2) P_N(x) for even N.
 
-    Returns a dict: the coefficients c_k of P_N, the coefficients of (1 - x) P_N(x)^2, the remainder
-    coefficients d_(N+1)..d_(2N+1), eps = 3^-(N+1), q_0, the two prefactors (the best ones with denominator
-    `den`) and the resulting rational bounds lower < gamma-dagger < upper."""
-    n = degree
-    assert n % 2 == 0
-    c = [Fraction(math.comb(2 * k, k), 4 ** k) for k in range(n + 1)]              # Taylor coefficients of (1-x)^(-1/2)
-    sq = [sum(c[i] * c[k - i] for i in range(max(0, k - n), min(k, n) + 1)) for k in range(2 * n + 1)]
-    prod = [(sq[k] if k <= 2 * n else 0) - (sq[k - 1] if k >= 1 else 0) for k in range(2 * n + 2)]   # (1 - x) P_N^2
-    d = {m: -prod[m] for m in range(n + 1, 2 * n + 2)}
-    eps = Fraction(1, 3 ** (n + 1))
-    # mean of cos^j over a period: binom(j, j/2) / 2^j for even j, 0 for odd j
-    mean = [Fraction(math.comb(j, j // 2), 2 ** j) if j % 2 == 0 else Fraction(0) for j in range(n + 3)]
-    # (2/pi) * int_0^{pi/2} cos^2 t P_N(cos(2t)/3) dt = mean over u = cos 2t of (1 + u)/2 * P_N(u/3)
-    q0 = sum(c[k] / 3 ** k * (mean[k] + mean[k + 1]) / 2 for k in range(n + 1))
-    # largest a/den with (a/den)^2 <= 2 / (3 (1 + eps)), smallest b/den with (b/den)^2 >= 2 / (3 (1 - eps))
-    t_lo = Fraction(2) / (3 * (1 + eps))
-    t_hi = Fraction(2) / (3 * (1 - eps))
-    a = math.isqrt(t_lo.numerator * den * den // t_lo.denominator)
-    while Fraction(a + 1, den) ** 2 <= t_lo:
-        a += 1
-    while Fraction(a, den) ** 2 > t_lo:
-        a -= 1
-    b = math.isqrt(t_hi.numerator * den * den // t_hi.denominator)
-    while Fraction(b, den) ** 2 < t_hi:
-        b += 1
-    while Fraction(b - 1, den) ** 2 >= t_hi:
-        b -= 1
+    Use the closed form of the cosine moments to cross-check the recurrence used by Lean.
+    The denominator den controls the outward rounding of sqrt(2).
+    """
+    if degree < 0 or degree % 2 or den <= 0:
+        raise ValueError("need a nonnegative even degree and a positive denominator")
+    c = [Fraction(math.comb(2*k, k), 12**k) for k in range(degree + 1)]
+    moments = [Fraction(math.comb(j, j // 2), 2**j) if j % 2 == 0 else Fraction(0)
+               for j in range(degree + 2)]
+    q = sum(a * (moments[k] + moments[k+1]) / 2 for k, a in enumerate(c))
+    plus = sum(c)
+    minus = sum(c[::2]) - sum(c[1::2])
+    sqrt2_hi = Fraction(math.isqrt(2 * den**2) + 1, den)
     pi_lo, pi_hi = pi_enclosure(pi_digits)
-    return {"c": c, "product": prod, "d": d, "eps": eps, "q0": q0, "pref_lo": Fraction(a, den),
-            "pref_hi": Fraction(b, den), "lower": Fraction(a, den) * q0 * pi_lo / 2,
-            "upper": Fraction(b, den) * q0 * pi_hi / 2}
+    return {"c": c, "q": q, "plus": plus, "minus": minus, "sqrt2_hi": sqrt2_hi,
+            "lower": q * pi_lo / (2 * sqrt2_hi * minus), "upper": q * pi_hi / (2 * plus)}
 
 
 def gamma_dagger_tight():
     """A 30-digit exact enclosure (lo, hi) of gamma-dagger: the same construction with N = 80."""
     enc = gamma_dagger_enclosure(80, 10 ** 45, 60)
-    assert all(v > 0 for v in enc["d"].values()) and sum(enc["d"].values()) == 1
-    assert enc["upper"] - enc["lower"] < Fraction(1, 10 ** 30)
+    assert 0 < enc["upper"] - enc["lower"] < Fraction(1, 10 ** 30)
     return enc["lower"], enc["upper"]
 
 
