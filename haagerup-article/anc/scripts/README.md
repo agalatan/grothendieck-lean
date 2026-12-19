@@ -262,6 +262,12 @@ h_k = Σ_n μ_n [X^(k−n)] R^(2n+1); channel 2 as h_k = Σ_m r_m [X^(k−m)] P�
 and 3.14159265358979323846 < π < 3.14159265358979323847. Then H_k = Σ_p w_p h_k^(p), and the quantity of the
 computation "Head", |H₀ − c| + Σ_{k=1}^{250} |H_k|, for all values in the intervals, against the head cap; and
 part (a) of that computation (the widths and the sums of the integer endpoints), exactly.
+The script checks the overlap bounds and the two rational comparisons used in Section 9.1
+to limit the slope of mixtures built from the reflected pair alone. It then checks the two
+contributions to the first nonlinear coefficient in Remark 5.2. In units of 10⁻⁶ the reflected pair contributes between
+687.262 and 687.263, the other four channels between −686.012 and −686.011.
+The combined coefficient lies between 1.251 and 1.252 in those units.
+
 For the head bound, the script allows every energy to vary independently within its interval.
 It also prints D₂₅₀ = h₀ − Σ_{k=1}^{250} |h_k|, its reciprocal for positive D₂₅₀, and the largest
 |H_k| for the illustrative table of interval midpoints. The residual midpoints need not be

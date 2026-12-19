@@ -10,14 +10,28 @@ K_G^{\mathbb C} \le 1.40456 < 1/\gamma^\dagger = 1.4045759346\ldots,
 \qquad \gamma^\dagger = \int_0^{\pi/2} \frac{\cos^2 t}{\sqrt{1+\sin^2 t}}\,dt.
 $$
 
-**The idea.** The proof needs a rounding scheme with a large linear coefficient and small
-higher-order terms. Mixing schemes can cancel those terms. The alternating sum of the coefficients
-places a ceiling on what cancellation can achieve. For phase rounding with the polynomial
-preprocessors in the paper, that ceiling is at most $\gamma^\dagger$.
+## Why six rounding schemes?
 
-We get past this obstruction by rounding two Gaussian coordinates and reflecting one coordinate on
-one side of the bilinear form. Two schemes built from this reflected pair raise the ceiling.
-Four more cancel most of the higher-order terms. Section 1.3 explains how the six fit together.
+Section 1.3 introduces the quantity we want to maximize. A rounding scheme with coefficients
+$h_0,h_1,\ldots$ gives an upper bound of $1/D$ when its slope $D$ is positive, where
+
+$$
+D=h_0-\sum_{k\ge 1}|h_k|.
+$$
+
+We want $D>\gamma^\dagger$. Two facts explain the choice of schemes.
+
+- **Phase rounding has a ceiling.** The alternating sum $W=\sum_{k\ge 0}(-1)^k h_k$
+  bounds $D$ from above and averages linearly under mixing. Section 3 shows that
+  $W\le\gamma^\dagger$ for every phase channel with the polynomial preprocessing allowed here.
+- **Reflection raises the ceiling.** We round two Gaussian coordinates and reflect one
+  coordinate on one side of the bilinear form. This gives $W>0.7129$ for the reflected pair.
+  Section 9.1 uses just two coefficients to show why this pair alone still falls short.
+
+Two channels built from the reflected pair supply about 5.65% of the weight. The other four
+cancel most of their contribution to the first nonlinear coefficient. Remark 5.2 shows the
+cancellation explicitly. Sections 6 and 7 control the first 251 coefficients together and
+the tails separately. Section 8 combines the bounds.
 
 This article and its Lean package stand on their own. The [main project](../README.md) proves a
 smaller upper bound with a different certificate. Changes to that bound do not change this article.
@@ -51,7 +65,9 @@ For the comparison with Haagerup's value, [`GammaDagger.lean`](anc/Haagerup/Gamm
 uses a single recurrence both to construct a polynomial and to integrate it.
 Monotonicity then reduces the estimate to two endpoint values.
 
-The [reproduction scripts](anc/scripts/README.md) let readers cross-check the certificate independently.
+Appendix B maps the proof to Lean. The explanation of why the two groups are needed is
+separate from the formal proof. The [reproduction scripts](anc/scripts/README.md) check
+the certificate independently, including the numerical inputs to that explanation.
 The [Apache License 2.0](anc/LICENSE) covers the Lean code and scripts. The Zenodo record licenses the text
 of the article under CC BY 4.0.
 

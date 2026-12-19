@@ -5,13 +5,15 @@ Arithmetic : interval, with exact rational endpoints (`fractions.Fraction`), for
              cap; exact rational arithmetic at the midpoints of the certified intervals for the descriptive
              figures.  Standard library only.
 Paper      : the proposition "Head formulas" (the three finite forms of the channel series), the computation
-             "Head" and the proposition "Head bound"; the remark "Cancellation across channels".
+             "Head" and the proposition "Head bound"; the remark "Cancellation across channels"
+             and the two-coefficient argument in Section 9.1.
 Lean       : `Haagerup.head_sum_ok` (HeadCheck.lean) with `Haagerup.head_residual_of_fastHeadOK`
              (FastHeadSound.lean): |H_0 - c| + sum_{k=1}^{250} |H_k| <= head cap.  Lean evaluates the same sums
              in fixed-point arithmetic at scale 2^-80 with an allowance for enclosure and rounding errors.
              Here all input intervals, including the shared residual interval, are propagated exactly.
 Runtime    : about 20 to 40 seconds.
-Prints     : per channel h_0, sum |h_k| and D_250 at the midpoints; the enclosure of H_0, of sum |H_k| and of
+Prints     : inputs to the two-coefficient bound for the reflected family, cancellation in H_1,
+             per channel h_0, sum |h_k| and D_250 at the midpoints; the enclosure of H_0, of sum |H_k| and of
              the quantity compared with the head cap; the largest coefficients of the mixture.
 
 Inputs: the certified intervals of Haagerup/Data/OverlapData.lean (mu_n of the reflected pair, the energies
@@ -52,6 +54,27 @@ def main() -> int:
               all(b - a <= 1 << 48 for a, b in mu) and sum(abs(a) for a, _ in mu) <= common.SCALE
               and all(a >= 0 and b - a <= 1 << common.RESIDUAL_BITS for a, b in en.values())
               and sum(a for a, _ in en.values()) <= common.SCALE)
+
+    rep.section("Why the two groups are combined")
+    # The bound in Section 9.1 uses the first two overlaps and the tangent to x^3 at s = 0.92.
+    s = Fraction(92, 100)
+    m0, m1 = Fraction(771, 1000), Fraction(8, 100)
+    rep.check("interval", "0 < mu_0 < 0.771 and mu_1 > 0.08",
+              0 < mu[0][0] <= mu[0][1] < m0 * common.SCALE and mu[1][0] > m1 * common.SCALE)
+    rep.check("exact", "both reflected-only slope bounds are below 0.710",
+              2 * s >= 1 and max(m0 * s, m0 - m1 * s**3) < Fraction(710, 1000))
+
+    # Check the displayed bounds for every allowed choice in the overlap and energy intervals.
+    first = [common.channel_head(p, k_max=1)[1] for p in range(6)]
+    # Each row specifies a strict interval (lower, lower + 1) in units of 10^-9.
+    for name, channels, lower in (
+        ("reflected", common.REFLECTED, 687262),
+        ("remaining", (*common.SMOOTHED, 2), -686012),
+        ("mixture", range(6), 1251),
+    ):
+        lo, hi = (10**6 * sum(w[p] * first[p][j] for p in channels) for j in (0, 1))
+        rep.check("interval", f"{name}: 10^6 * contribution to H_1 in [{dec_dn(lo, 3)}, {dec_up(hi, 3)}]",
+                  lower < 1000 * lo <= 1000 * hi < lower + 1)
 
     rep.section("Per channel, at the midpoints of the intervals (exact arithmetic on the midpoints)")
     rep.info("  These are illustrative values. Residual midpoints need not occur simultaneously.")
