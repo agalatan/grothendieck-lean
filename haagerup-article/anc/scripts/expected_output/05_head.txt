@@ -13,6 +13,7 @@ Why the two groups are combined
 -------------------------------
   [ok] (interval) 0 < mu_0 < 0.771 and mu_1 > 0.08
   [ok] (exact) both reflected-only slope bounds are below 0.710
+  [ok] (interval) all six first nonlinear coefficients fit the packed head bounds
   [ok] (interval) reflected: 10^6 * contribution to H_1 in [687.262, 687.263]
   [ok] (interval) remaining: 10^6 * contribution to H_1 in [-686.012, -686.011]
   [ok] (interval) mixture: 10^6 * contribution to H_1 in [1.251, 1.252]
@@ -65,4 +66,4 @@ The same at the midpoints
   sum of |H_k| for k = 151..250: 8.67977014e-11
   signs of H_1..H_250: 92 positive, 158 negative
 
-RESULT: all 9 checks passed
+RESULT: all 10 checks passed

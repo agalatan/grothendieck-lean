@@ -291,8 +291,9 @@ propagates the full input intervals with rational endpoints.
 
 For Proposition 9.1, [`Haagerup.reflected_slope_lt`](../Haagerup/ReflectedSlope.lean)
 derives the two overlap bounds from the certified intervals and proves the slope
-inequality for every allowed finite mixture. The script also checks the numerical
-illustration in Remark 5.2, which is outside the formal proof.
+inequality for every allowed finite mixture. The script gives narrower intervals than Remark 5.2.
+Lean proves the printed estimates in [`certificate_cancellation`](../Haagerup/CertCheck.lean)
+using the six coefficient intervals in Computation 4(c).
 
 ### `06_tails.py`: the Hardy tails (numerical illustration)
 
@@ -304,8 +305,8 @@ f_p(t) = Σ_k h_k^(p) t^(2k+1) is holomorphic on |t| < r_reg,p if I ± Re Γ_p(t
 
 1. samples the positivity of I ± Re Γ_p(t) on the disk |t| ≤ r_reg,p (60 radii × 1,440 angles; the smallest
    eigenvalue is found on the boundary circle, as the maximum principle says);
-2. computes the mean of 1/Λ over the circle |t| = ϱ_p by the trapezoidal rule (4,096 and 8,192 points) and as the
-   article's integral (4/π)∫₀¹ dσ/((1 + σ²)·Λ) over the first-quadrant arc, and compares it with the budget B_p; Λ
+2. computes the mean of 1/Λ over the circle |t| = ϱ_p by the trapezoidal rule (4,096 and 8,192 points) and using the
+   integral of the majorant from Computation 6, (4/π)∫₀¹ dσ/((1 + σ²)·Λ) over the first-quadrant arc, and compares it with the budget B_p; Λ
    is evaluated from its definition, in the second form through (I ∓ Γ)⁻¹ that the Lean checker uses, and for the
    diagonal matrices of channels 2, 3, 4 from the closed form 16β²·λ_β(γ₁)·λ_β(γ₂); the three agree;
 3. compares the partial Parseval sum Σ_{k≤250} (h_k^(p))² ϱ_p^(4k+2), from the certified tables (interval), with
@@ -328,25 +329,19 @@ of B_p with τ_p is in 01.
 
 ### `07_alternating_sums.py`: the alternating sums and the ceiling
 
-*Computes* (interval arithmetic with exact endpoints): W(h) = Σ_k (−1)^k h_k for each channel as the head sum over
-k ≤ 250 (from `common.channel_head`) plus or minus the tail allowance τ_p; the partial sum
-S₂₅₀ = Σ_{n≤250} (−1)^n μ_n of the reflected pair and its distance to γ†; the ceiling W(H) = Σ_p w_p W(h^(p)) of
-the mixture, both from these enclosures and from the article's three rounded bounds; and the other numbers of
-those paragraphs of the article (W − γ† = 9.42622…·10⁻⁴; W < 0.7129013931 from the tail bound of channel 3 alone;
-the gap of less than 8·10⁻⁶ between the certified slope and the ceiling).
-These numbers explain the construction; the proof of the main theorem does not use them, and the Lean package
-does not state them.
+The script computes the alternating sum through degree 250 with rational endpoints,
+adds the tail allowance on both sides and checks the resulting intervals against
+Computation 4(c). It also reports finer numerical diagnostics for the unprocessed
+reflected map. See [the complete output](expected_output/07_alternating_sums.txt).
 
-*Should print*: `S_250 in [0.712901574109461445113829, 0.712901574109461445113830]`, `S_250 - gamma-dagger in [9.42914331e-04, 9.42914332e-04]`;
-`D_250 = 0.60093809`, `1/D_250 = 1.664064` at the midpoints, and `D_250 <= 0.60093810, hence 1/D_250 >= 1.66406`
-for all values in the intervals, and `D >= 2 mu_0 - 1 >= 0.540337 > 0.54` (the slope D of the channel without
-preprocessor is positive because Σ_n |μ_n| ≤ 1, and D ≤ D₂₅₀; so the transfer lemma cannot give a constant below
-1.66406 from this channel alone; this is not a bound that the channel proves); W of channels 0, 1, 5 in `[0.711919810782, 0.711919948722]`, below
-0.7119200; W of channels 3, 4 in `[0.712901282238531, 0.712901282244532]`; `W(H) < 0.711975480275699`, below the
-article's 0.711975481; `c - delta = 0.711967553274152`; `1 / 0.712901282245 = 1.402718756`.
+The direct interval calculation gives `0.711975171735200 ≤ W(H) ≤ 0.711975302412106`.
+Using just the six printed bounds and tail allowances gives `W(H) ≤ 0.711975454645461`,
+which suffices for `W(H) < 0.711975455` and `W(H) − (c − δ) < 8·10⁻⁶`.
 
-*Lean*: none of these statements; they rest on `Haagerup.Data.tig_mu_ok`, `Haagerup.Data.tcell_rows_ok` and the
-tail bounds inside `Haagerup.isBound_cert`.
+Lean checks the enclosures used in the paper in [`channel_ceilings` and `certificate_ceiling`](../Haagerup/CertCheck.lean).
+The equality of the two reflected alternating sums allows the use of channel 4's smaller
+tail allowance for both. [`transfer_floor`](../Haagerup/Alternating.lean) checks the
+weight-independent comparison `1 / 0.7129015 > 1.40271` for positive slopes up to the ceiling.
 
 ### `common.py`
 

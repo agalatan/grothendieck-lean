@@ -66,6 +66,11 @@ def main() -> int:
 
     # Check the displayed bounds for every allowed choice in the overlap and energy intervals.
     first = [common.channel_head(p, k_max=1)[1] for p in range(6)]
+    # The kernel uses the same fixed-point error for all six channels.
+    centres = [-57423, -151310, -38831729, 6145049, 1205473, -542090]
+    rep.check("interval", "all six first nonlinear coefficients fit the packed head bounds",
+              all(a - 17 <= 10**8 * first[p][0] <= 10**8 * first[p][1] <= a + 17
+                  for p, a in enumerate(centres)))
     # Each row specifies a strict interval (lower, lower + 1) in units of 10^-9.
     for name, channels, lower in (
         ("reflected", common.REFLECTED, 687262),
